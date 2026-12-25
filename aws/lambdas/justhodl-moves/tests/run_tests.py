@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "source"))
 import lambda_function as F  # noqa: E402
 import mv_core as C  # noqa: E402
 import mv_list as L  # noqa: E402
+import mv_money as Y  # noqa: E402
 
 DAYS = [(date(2000, 1, 3) + timedelta(days=i)).isoformat() for i in range(6000)]
 
@@ -101,7 +102,8 @@ class Whole(unittest.TestCase):
         s["fred"]["DGS10"] = [(d, 4 + 0.001 * (i % 7)) for i, d in enumerate(DAYS[:-1])] + [(DAYS[-1], 4.6)]
         rows = [{"auction_date": DAYS[i * 28], "security_type": "Note", "security_term": "10-Year", "original_security_term": "10-Year", "bid_to_cover_ratio": str(2.5 + 0.1 * r.random()), "primary_dealer_accepted": str(2e9 + 1e8 * r.random()), "comp_accepted": "3e10", "total_accepted": "3.1e10"} for i in range(200)]
         rows.append({**rows[0], "auction_date": DAYS[-2], "bid_to_cover_ratio": "2.0"})
-        s["auctions"] = F.auction_measures(rows)
+        s["auctions"] = F.auction_measures(F.sales(rows))
+        s["sales"] = F.sales(rows)
         s["releases"] = F.release_measures({"CPI": [[DAYS[i * 30], 3 + 0.1 * (i % 3), 3.1, 3] for i in range(190)] + [[DAYS[-1], 4.4, 3.1, 3]], "10-Year Note Auction": [[DAYS[i], 4, 4] for i in range(90)]})
         return s
 
@@ -126,6 +128,26 @@ class Whole(unittest.TestCase):
             s["stocks"]["S%d" % k] = w
         d = F.build(s, log=lambda *a: None)
         self.assertEqual(sum(m["grp"] == "Stocks" and m["day"] == DAYS[-1] for m in d["moves"]), L.MOST["Stocks"])
+
+    def test_money(self):
+        m = Y.build({**self.src(), "upcoming": [], "buyers": {"fed_weekly": [{"week": "b", "bought_in_operations_bn": 2, "change_bn": 1}, {"week": "a", "bought_in_operations_bn": 3, "change_bn": 1}]}})
+        a = m["auctions"]["recent"][0]
+        self.assertEqual((a["t"], a["btc"], a["rank"]), ("10-Year", 2.0, 2))
+        self.assertAlmostEqual(a["btc0"], 2.55, delta=0.06)
+        self.assertEqual([w[0] for w in m["fed"]["weeks"]], ["a", "b"])
+        self.assertEqual(len(m["auctions"]["terms"]["10-Year"]["btc"]), 60)
+
+    def test_desk_fills_what_the_data_set_lacks(self):
+        desk = {"auctions": [{"auction_date": "2026-12-08", "type": "Note", "term": "9-Year 11-Month", "original_term": "10-Year", "tips": False, "floating_rate": False, "btc": 2.64, "pd": 1.5e9, "indirect": 28.5e9, "competitive_accepted": 38.8e9, "total_accepted": 39e9, "high_yield": 4.977},
+                             {"auction_date": "2026-12-23", "type": "Note", "term": "4-Year 10-Month", "original_term": "5-Year", "tips": True, "btc": 2.62}]}
+        by = F.sales(F.desk_rows(desk))
+        self.assertEqual(list(by), ["10-Year"])
+        self.assertEqual((by["10-Year"]["2026-12-08"]["btc"], round(by["10-Year"]["2026-12-08"]["pd"])), (2.64, 4))
+
+    def test_stale(self):
+        d = [((date(2026, 11, 1) - timedelta(days=i)).isoformat(), 1) for i in range(60)][::-1]
+        self.assertTrue(F.stale(d, "2026-12-24"))
+        self.assertFalse(F.stale(d, "2026-11-10"))
 
     def test_expiry_days(self):
         self.assertEqual([F.expiry(d) for d in ("2026-12-18", "2026-12-17", "2026-11-20", "2026-09-18")], [True, False, False, True])

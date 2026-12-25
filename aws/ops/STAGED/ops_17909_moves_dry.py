@@ -27,7 +27,7 @@ def main():
     print("worked out in", round(time.time() - t), "s, bytes", len(json.dumps(doc)))
     with tempfile.TemporaryDirectory() as d:
         a, b = Path(d) / "a", Path(d) / "b"
-        a.write_bytes(gzip.compress(json.dumps(doc).encode()))
+        a.write_bytes(gzip.compress(json.dumps({"moves": doc, "money": F.Y.build(src)}).encode()))
         subprocess.run(["openssl", "cms", "-encrypt", "-binary", "-aes-256-cbc", "-outform", "DER", "-in", str(a), "-out", str(b), str(ROOT / "mobile" / "test" / "pictures.pem")], check=True)
         print("sealed notes " + base64.b64encode(b.read_bytes()).decode())
 

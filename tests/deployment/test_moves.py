@@ -23,7 +23,7 @@ def test_engine_tests_pass():
 def test_known_hosts_and_pure_parts():
     code = text(SRC, 'source', 'lambda_function.py').split('"""', 2)[2]
     assert set(re.findall(r'https?://([^/"\'{?%]+)', code)) == {'api.fiscaldata.treasury.gov', 'justhodl-data-proxy.raafouis.workers.dev'}
-    for f in ('mv_core.py', 'mv_list.py'):
+    for f in ('mv_core.py', 'mv_list.py', 'mv_money.py'):
         for word in ('urllib', 'boto3', 'os.environ', 'requests', 'random'):
             assert word not in text(SRC, 'source', f), (f, word)
     for word in ('lambda_client', '.invoke(', 'put_events', 'sqs', 'sns', 'anthropic', 'openai', 'log_signal'):
