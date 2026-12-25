@@ -29,7 +29,7 @@ LIB = {"ns-imf-money": "IMF", "ns-imf-gdp": "IMF", "ns-imf-prices": "IMF", "ns-i
 PUBLISHER_X = {"claims": "Department of Labor", "nyfed": "New York Fed", "bts": "Bureau of Transportation Statistics", "kcfed": "Kansas City Fed", "dallas": "Dallas Fed", "atlanta": "Atlanta Fed", "philly": "Philadelphia Fed",
                "fhfa": "Federal Housing Finance Agency", "boe": "Bank of England", "ust": "US Treasury", "imf": "IMF", "boj": "Bank of Japan", "indeed": "Indeed", "epu": "Economic Policy Uncertainty (Baker, Bloom, Davis)", "zillow": "Zillow", "cleveland": "Cleveland Fed", "nber": "NBER"}
 # two of a publisher's series can carry the same numbers for years; these are the ones FRED itself names as its source
-SAME = {"DFEDTARU": ("nyfed:rates", "EFFR.targetRateTo", 0), "DFEDTARL": ("nyfed:rates", "EFFR.targetRateFrom", 0)}
+SAME = {"USREC": ("nber:dates", "USREC", 0), "USRECM": ("nber:dates", "USREC", 0), "DFEDTARU": ("nyfed:rates", "EFFR.targetRateTo", 0), "DFEDTARL": ("nyfed:rates", "EFFR.targetRateFrom", 0)}
 SECOND_HAND = ("wb", "lib")                                     # they pass on what others make: taken only when nobody closer carries it
 # worked out by FRED from published parts: id -> (rule, parts, rule's own words)
 CALC = {"T10Y2Y": ("minus", ["DGS10", "DGS2"], {}), "T10Y3M": ("minus", ["DGS10", "DGS3MO"], {}), "T10YFF": ("minus", ["DGS10", "DFF"], {}), "T5YFF": ("minus", ["DGS5", "DFF"], {}), "T1YFF": ("minus", ["DGS1", "DFF"], {}), "T3MFF": ("minus", ["DGS3MO", "DFF"], {}),
@@ -56,9 +56,10 @@ def rows(paths):
             if ln.startswith("## "):
                 on = ln.startswith("## matches")
                 continue
-            c = ln.split("|")
-            if not on or len(c) < 13 or not re.fullmatch(r"-?\d+", c[3]):
+            g = re.match(r"([^|]+)\|([^|]+)\|(.+?)\|(-?\d+)\|(\d+)\|(\d+)\|([\d.e-]+)\|(\d{4}-.*)$", ln) if on else None      # a workbook's own column name can hold a bar
+            if not g:
                 continue
+            c = list(g.groups()[:7]) + g.group(8).split("|")
             out.setdefault(c[0], []).append({"f": c[1], "s": c[2], "k": int(c[3]), "n": int(c[4]), "eq": int(c[5]), "gap": float(c[6]), "f0": c[7], "f1": c[8], "d0": c[9], "d1": c[10], "bad": c[11], "name": "|".join(c[12:])})
     return out
 
@@ -110,7 +111,7 @@ def file_of(f):
         rd, url, kw, form = M.EXTRA[f]
         if f == "claims:us":
             form = dict(form, strtdate="{year-6}")
-        return {"kind": rd, "url": url, **({"kw": kw} if kw else {}), **({"form": form} if form else {}), **({"first": FIRST[f]} if f in FIRST else {})}
+        return {"kind": rd, "url": url, **({"always": 1} if f == "nber:dates" else {}), **({"kw": kw} if kw else {}), **({"form": form} if form else {}), **({"first": FIRST[f]} if f in FIRST else {})}
     return {"kind": {"wb": "worldbank", "eia": "eia"}.get(kind, "sdmx"), "url": M.WORLD[f]}
 
 
@@ -136,6 +137,7 @@ def main(paths):
         m["series"][sid] = x
         m["files"].setdefault(r["f"], file_of(r["f"]))
     for sid, (f, s, k) in SAME.items():
+        m["files"].setdefault(f, file_of(f))
         m["series"][sid] = {"f": f, "s": s, "p": who(f), "n": used[sid][-1][:90], "u": int(used[sid][1]) + int(used[sid][2]), **({"k": k} if k else {})}
     for f in m["files"]:                                        # the OECD answers a narrower question much faster: only the wanted keys
         if f.startswith("oecd:") and f != "oecd:CPI":
