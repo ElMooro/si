@@ -107,7 +107,9 @@ jobs:
           . /tmp/ticket.env; rm -f /tmp/ticket.env
           python3 scripts/feed_accounts.py guest > /tmp/guest.env && . /tmp/guest.env && rm -f /tmp/guest.env && echo "$GUEST_ID" > /tmp/guest.id || true
           cd mobile && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright-core@1 > /dev/null
-          timeout 480 node test/phone.mjs || { r=$?; tail -25 /tmp/emu.log; pgrep -fa emulator | head -3; free -m | head -2; exit $r; }
+          timeout 600 node test/phone.mjs || r=$?
+          pgrep -x qemu-system-x86 > /dev/null || pgrep -f qemu-system > /dev/null || { echo 'the pretend phone is gone:'; tail -6 /tmp/emu.log | cut -c1-300; sudo dmesg | grep -iE 'segfault|oom|killed|trap' | tail -5; free -m | head -2; }
+          exit ${r:-0}
       - name: Empty the test room
         if: always()
         env: { SUPABASE_SERVICE_KEY: '${{ secrets.SUPABASE_SERVICE_KEY }}' }

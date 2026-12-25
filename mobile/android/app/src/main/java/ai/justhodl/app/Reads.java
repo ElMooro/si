@@ -161,7 +161,7 @@ final class Reads {
 
     private static void keep(File body, File head, Answer a, String tag) {
         try {
-            File t = File.createTempFile("in", "", shelf);
+            File t = File.createTempFile("part", ".in", shelf);
             try (OutputStream o = new FileOutputStream(t)) { o.write(a.body); }
             JSONObject h = new JSONObject().put("type", a.type).put("tag", tag == null ? "" : tag);
             if (!t.renameTo(body)) { if (!t.delete()) Log.w("JustHodl", "left a part"); return; }
