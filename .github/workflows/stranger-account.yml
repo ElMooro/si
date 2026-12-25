@@ -1,0 +1,28 @@
+# What a stranger's own account gets from the site (Khalid, 2026-12-25: "Run the test"). By hand only. It makes one test account,
+# deletes that same one, and prints nothing but an encrypted report (scripts/stranger_account.py).
+name: Stranger account test
+on:
+  workflow_dispatch:
+    inputs:
+      how: { description: "rehearse (as if the lock were on) or now (as it is)", default: rehearse }
+permissions:
+  contents: read
+concurrency: { group: stranger-account, cancel-in-progress: false }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - run: python3 -m pip install -q boto3
+      - run: python3 scripts/stranger_account.py "$HOW"
+        env:
+          HOW: ${{ inputs.how || 'rehearse' }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
