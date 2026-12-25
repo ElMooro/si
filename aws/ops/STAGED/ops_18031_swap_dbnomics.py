@@ -22,7 +22,7 @@ UA = {"User-Agent": "Mozilla/5.0 (compatible; research data reader)"}
 O, E = "https://sdmx.oecd.org/public/rest/data/%s/%s?format=csvfile", "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/%s?format=SDMX-CSV"
 LFS = "OECD.SDD.TPS,DSD_LFS@%s,1.0"
 NEW = {"NZUP": {"kind": "oecdsdmx", "flow": LFS % "DF_IALFS_INDIC", "key": "NZL.UNE.PS._Z.N._T.Y15T64._Z.Q", "scale": 1000},
-       "JPUP": {"kind": "oecdsdmx", "flow": LFS % "DF_IALFS_UNE_M", "key": "JPN.UNE_M.PS._Z.Y._T.Y_GE15._Z.M", "scale": 1000, "name": "Japan unemployed persons, seasonally adjusted, monthly (OECD)"},
+       "JPUP": {"kind": "oecdsdmx", "flow": LFS % "DF_IALFS_INDIC", "key": "JPN.UNE_M.PS._Z.Y._T.Y_GE15._Z.M", "scale": 1000, "name": "Japan unemployed persons, seasonally adjusted, monthly (OECD)"},
        "EULTUR": {"kind": "oecdsdmx", "flow": "OECD.CFE.EDS,DSD_REG_LABOUR@DF_LAB,", "key": "A.CTRY.EA21._Z.UNE_LT_RATE.Y_GT15._T.PT_LF_SUB"},
        "ALRSYY": {"kind": "route", "target": "eurostat:STS_TRTU_M:M.NETTUR.G47.CA.PCH_SM.AL"}, "FIWM": {"kind": "route", "target": "eurostat:STS_INLB_Q:Q.WAGE.C.NSA.I21.FI"},
        "MTCU": {"kind": "route", "target": "eurostat:EI_BSIN_Q_R2:Q.BS-ICU-PC.SA.MT"}, "BNINTR": {"kind": "route", "target": "lib:ns-imf-money/BRN.MFS162_RT_PT_A_PT.M"}}
@@ -45,13 +45,30 @@ def period(p):
 
 def main():
     from ops_report import report
-    import jh_pass
-    proxy = "https://justhodl-data-proxy.raafouis.workers.dev/series?id="
+    lam = boto3.client("lambda", region_name="us-east-1")
+
+    def lib(sid):
+        import gzip
+        import hashlib
+        prov = sid[4:].split("/")[0]
+        n = json.loads(s3.get_object(Bucket=B, Key="data/library/x/index.json")["Body"].read())["providers"][prov]["shards"]
+        b = s3.get_object(Bucket=B, Key="data/library/x/%s/s/%d.json.gz" % (prov, int(hashlib.sha1(sid.encode()).hexdigest()[:8], 16) % n))["Body"].read()
+        return {o[0][:7]: o[1] for o in json.loads(gzip.decompress(b))[sid]["o"] if o[1] is not None}
+
+    def there(target):
+        if target.startswith("lib:"):
+            return lib(target)
+        _, flow, key = target.split(":")
+        return {period(o["TIME_PERIOD"]): float(o["OBS_VALUE"]) for o in rows(E % ("%s/%s" % (flow, key))) if o.get("OBS_VALUE") not in (None, "", "NaN")}
 
     def series(sid):
-        u = proxy + urllib.parse.quote(sid, safe="")
-        d = json.loads(urllib.request.urlopen(urllib.request.Request(u, headers=dict(UA, **jh_pass.headers(u))), timeout=90).read())
-        return {str(o[0])[:7]: float(o[4] if len(o) > 4 else o[1]) for o in (d.get("ohlc") or d.get("obs") or []) if (o[4] if len(o) > 4 else o[1]) is not None}
+        """the chart directory's own answer, asked inside AWS."""
+        a = json.loads(lam.invoke(FunctionName="justhodl-symdir", Payload=json.dumps({"rawPath": "/series", "rawQueryString": "id=" + urllib.parse.quote(sid, safe=""), "queryStringParameters": {"id": sid}, "headers": {}, "requestContext": {"http": {"method": "GET", "path": "/series"}}}).encode())["Payload"].read())
+        d = json.loads(a.get("body") or "{}")
+        got = d.get("ohlc") or d.get("obs") or []
+        if not got:
+            raise ValueError(str(a)[:160])
+        return {str(o[0])[:7]: float(o[4] if len(o) > 4 else o[1]) for o in got if (o[4] if len(o) > 4 else o[1]) is not None}
     fails = 0
     with report("ops_18031_swap_dbnomics") as r:
         cur = json.loads(s3.get_object(Bucket=B, Key=KEY)["Body"].read())
@@ -70,7 +87,7 @@ def main():
                         e["flow"] += re.search(r"\((\d+\.\d+)\)", x[0].get("DATAFLOW") or x[0].get("STRUCTURE_ID") or "").group(1)
                     b = {period(o["TIME_PERIOD"]): float(o["OBS_VALUE"]) for o in x if o.get("OBS_VALUE") not in (None, "", "NaN")}
                 else:
-                    b = series(e["target"])
+                    b = there(e["target"])
                 both = [(a[i], b[i]) for i in a if i in b]
                 eq = sum(1 for p, q in both if abs(p - q) <= 0.006 * abs(p) + 1e-6)
                 r.log("%s: old %d readings to %s, new %d to %s %s; shared %d, equal %d" % (k, len(a), max(a), len(b), max(b), b[max(b)], len(both), eq))
@@ -80,7 +97,7 @@ def main():
                 r.log("%s: %s" % (k, str(ex)[:160]))
         for u in ("https://data-api.ecb.europa.eu/service/data/RAS/M.N.U2.W1.S121.S1.LE.A.FA.R.F._Z.USD.X1._X.N.ALL?format=csvdata",):
             try:
-                a, b = {o["TIME_PERIOD"]: float(o["OBS_VALUE"]) for o in rows(u) if o.get("OBS_VALUE")}, series("lib:ns-imf-money/G163.TRGNV_REVS_USD.M")
+                a, b = {o["TIME_PERIOD"]: float(o["OBS_VALUE"]) for o in rows(u) if o.get("OBS_VALUE")}, lib("lib:ns-imf-money/G163.TRGNV_REVS_USD.M")
                 both = [(a[i], b[i] / 1e6) for i in a if i in b]
                 r.log("ECB reserves: %d readings %s to %s %s; IMF to %s; shared %d, within 1%%: %d" % (len(a), min(a), max(a), a[max(a)], max(b), len(both), sum(1 for p, q in both if abs(p - q) < 0.01 * p)))
             except Exception as ex:  # noqa: BLE001
@@ -96,7 +113,7 @@ def main():
             s3.put_object(Bucket=B, Key=KEY, Body=json.dumps(cur, indent=1).encode(), ContentType="application/json", CacheControl="no-store")
             r.ok("swapped: %s" % ", ".join(sorted(take)))
             time.sleep(330)                                       # the directory reads the map again every few minutes
-            for k in sorted(take):
+            for k in sorted("ECONOMICS:" + x for x in NEW):
                 try:
                     v = series(k)
                     r.log("%s now draws %d readings to %s %s" % (k, len(v), max(v), v[max(v)]))
