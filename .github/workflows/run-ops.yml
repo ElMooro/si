@@ -169,7 +169,7 @@ jobs:
               fi
             fi
             # A line that tells GitHub what to hide holds the very value: it goes to GitHub and never into the committed log (2026-12-25).
-            if ( set -o pipefail; python3 "$s" "${OPS_ARGS[@]}" 2>&1 | awk -v log=aws/ops/reports/_lastrun.log '{ print; fflush() } !/::add-mask::/ { print >> log; fflush(log) }' ); then
+            if ( set -o pipefail; python3 "$s" "${OPS_ARGS[@]}" 2>&1 | awk -v kept=aws/ops/reports/_lastrun.log '{ print; fflush() } !/::add-mask::/ { print >> kept; fflush(kept) }' ); then
               echo "✅ $s completed"
               python3 scripts/ops_queue.py record "$s" success --run-id "${{ github.run_id }}" --commit "$(git rev-parse HEAD)"
               # Auto-move successful scripts to ran/ so the pending dir
