@@ -1,6 +1,6 @@
-executing-against: dd46e1c6270afe182281d8c85b0c2d77219f22b2
-ops 17229 - why the runaway fuse stopped the symbol engine (read only)
-[14:47:36] sealed: 20 parts
-[14:47:36] ✅ read only
+executing-against: a41d2b89588890db6cf626010524d847556d053b
+ops 17230 - which symbols and which page kept the symbol engine busy (read only)
+[14:57:53] sealed: 4 parts
+[14:57:53] ✅ read only
 
-→ Report written to aws/ops/reports/latest/ops_17229_symdir_fuse_cause.md
+→ Report written to aws/ops/reports/latest/ops_17230_symdir_who_asked.md
