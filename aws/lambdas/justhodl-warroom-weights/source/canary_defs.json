@@ -434,7 +434,8 @@
    "limit": 200,
    "name": "3m Euribor repricing (euro rate path)",
    "sources": [
-    "ecb:FM/M.U2.EUR.RT.MM.EURIBOR3MD_.HSTA"
+    "ecb:FM/M.U2.EUR.RT.MM.EURIBOR3MD_.HSTA",
+    "IR3TIB01EZM156N"
    ],
    "win": 6
   },

@@ -281,7 +281,7 @@ SIGNALS = [
              "risk assets (the operator's cross-CB reserve composite).",
          cool="Global FX reserves are growing -- official liquidity is expanding beneath risk assets."),
     dict(key="euribor3m", name="3m Euribor repricing (euro rate path)", grid="funding_plumbing",
-         fred="ecb:FM/M.U2.EUR.RT.MM.EURIBOR3MD_.HSTA", kind="diff", win=6, dir="rise", lead=2,
+         fred=["ecb:FM/M.U2.EUR.RT.MM.EURIBOR3MD_.HSTA", "IR3TIB01EZM156N"], kind="diff", win=6, dir="rise", lead=2,
          limit=200, unit="ppt 6m",
          hot="3-month Euribor is repricing sharply higher -- the euro front end (the successor to the "
              "eurodollar-futures signal, which died with LIBOR) is tightening global funding conditions.",

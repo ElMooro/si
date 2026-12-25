@@ -308,7 +308,7 @@ def test_a_run_writes_one_document_and_a_dry_run_writes_none():
     s3, ask = _world()
     summary, rec = IO.run(s3, "bucket", dry_run=True, ask=ask, sleep=lambda s: None, log=lambda *a: None)
     assert summary["ok"] and summary["written"] is False and s3.puts == []
-    assert rec["tested"] == 164 and rec["inputs"]["series_missing"] == ["LRUNTTTTCHM156S", "LRHUTTTTCHM156S"] and rec["inputs"]["closes_dropped"] == DROPPED
+    assert rec["tested"] == 164 and rec["inputs"]["series_missing"] == ["LRUNTTTTCHM156S", "LRHUTTTTCHM156S", "IR3TIB01EZM156N"] and rec["inputs"]["closes_dropped"] == DROPPED
     assert rec["barometer"]["turns"]["3"]["earned"]["auc_early"] == record()["barometer"]["turns"]["3"]["earned"]["auc_early"]   # the same record through the reader
     summary, rec = IO.run(s3, "bucket", dry_run=False, ask=ask, sleep=lambda s: None, log=lambda *a: None)
     assert summary["written"] and [p["Key"] for p in s3.puts] == ["data/canary-record.json"]
