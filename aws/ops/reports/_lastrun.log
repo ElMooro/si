@@ -1,15 +1,25 @@
-executing-against: b6f2f5c863231cc90e38a3af0968e3da637a4b20
-ops 17243 - charts, watchlist and series while the symbol engine is off
-[16:47:13] chart SPY 1D: 200, 8535 readings [728317800, 1798122600], source warehouse, saved copy None, 2.2 s
-[16:47:14] chart AAPL 1W: 200, 2403 readings [345081600, 1797811200], source warehouse, saved copy None, 1.3 s
-[16:47:16] second chart ^GSPC: 200, 24864 readings [-1325583000, 1798070400], source warehouse+yahoo, saved copy None, 1.8 s
-[16:47:18] second chart BTC-USD: 200, 6195 readings [1254700800, 1798156800], source warehouse+yahoo+deep+coinbase, saved copy None, 1.7 s
-[16:47:19] second chart EURUSD: 200, 12134 readings [315619200, 1798156800], source warehouse+yahoo, saved copy None, 1.4 s
-[16:47:23] second chart KMT: 200, 13576 readings [99153000, 1798122600], source yahoo, saved copy None, 3.2 s
-[16:47:23] series unemployment: 200, 946 readings ['1948-01-01', '2026-11-01'], source warehouse:fred-scoped/Population,_Employment,_&_Labor_Markets + warehouse:fred-cache (fresh within 36h), saved copy True, 0.8 s
-[16:47:24] series 10-year: 200, 16228 readings ['1962-01-02', '2026-12-22'], source warehouse:fred-scoped/Interest_Rates + warehouse:fred-cache (fresh within 36h), saved copy True, 1.0 s
-[16:47:25] series US10Y: 200, 9250 readings ['1990-01-02', '2026-12-23'], source warehouse:treasury-par (home.treasury.gov daily_treasury_yield_curve) (US10Y → ustpar:10Y), saved copy True, 1.1 s
-[16:47:27] watchlist rows: 200, 5 of 6 rows have a price, saved copy True, 1.2 s
-[16:47:27] ✅ 0 of 10 asks came back empty
+executing-against: dff47d906aea02aa054898027f17823ce29a015e
+ops 17244 - the $400 month
+[16:52:59] ✅ at $400 the month so far is below every line: nothing is paused by the change
+[16:52:59] ✅ the guard's settings: $400, narrower lines, quicker fuses
+[16:53:03] ✅ AWS alert JustHodl-Monthly-Hard-Cap-400: 5 notices
+[16:53:03] ✅ the daily alert: $20
 
-→ Report written to aws/ops/reports/latest/ops_17243_saved_copies_live.md
+→ Report written to aws/ops/reports/latest/ops_17244_limit_400_now.md
+Traceback (most recent call last):
+  File "/home/runner/work/si/si/aws/ops/STAGED/ops_17244_limit_400_now.py", line 79, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/runner/work/si/si/aws/ops/STAGED/ops_17244_limit_400_now.py", line 69, in main
+    out = json.loads(lam.invoke(FunctionName=GOV, Payload=json.dumps({"action": "tick", "source": "ops"}).encode())["Payload"].read())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/client.py", line 659, in _api_call
+    return self._make_api_call(operation_name, kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/context.py", line 123, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/client.py", line 1147, in _make_api_call
+    raise error_class(parsed_response, operation_name)
+botocore.errorfactory.TooManyRequestsException: An error occurred (TooManyRequestsException) when calling the Invoke operation (reached max retries: 1): Rate Exceeded.
+❌ OPS-FAIL: aws/ops/STAGED/ops_17244_limit_400_now.py
