@@ -40,6 +40,8 @@ def main():
         if not any(n == NAME for n, _, _ in p):
             r.log("the key is not saved yet: the daily run at 21:40 UTC looks for it too")
             return
+        g = ssm.get_parameter(Name=NAME, WithDecryption=True)["Parameter"]
+        r.log("%s: type %s, blank or line break around it: %s, inside it: %s, long enough to be a key: %s" % (NAME, g["Type"], g["Value"] != g["Value"].strip(), len(g["Value"].split()) > 1, len(g["Value"].strip()) >= 20))
         # fresh code = fresh containers: one that looked before the key was there remembers that there was none
         lam.update_function_code(FunctionName=FN, ZipFile=build_zip(ROOT / "aws/lambdas" / FN / "source"), Architectures=["arm64"])
         for _ in range(40):

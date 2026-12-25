@@ -33,7 +33,7 @@ import ds_core as C
 import ds_read as R
 from managed_secret import managed_secret
 
-ENGINE, VERSION = "justhodl-direct-sources", "1.3.0"
+ENGINE, VERSION = "justhodl-direct-sources", "1.3.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 ROOT, OUT, LATE = "data/warm/direct/", "data/direct-sources.json", "data/direct-late.json"
 STATE = ROOT + "_state.json"
@@ -130,7 +130,7 @@ def download(k, f, seen, tmp):
             json.dump(rows, out)
         return tmp, mark
     if f["kind"] == "dol_api":                                           # one row a week since 1967: one question a day
-        key = managed_secret((), (f["secret"],))
+        key = managed_secret((), (f["secret"],)).strip()              # pasted by hand: a line break around it is no part of it
         q = {"limit": 10000, "offset": 0, "sort": "asc", "sort_by": "rptdate", "X-API-KEY": key}
         try:
             with ask(f["url"] + "?" + urllib.parse.urlencode(q)) as r:
