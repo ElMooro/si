@@ -6,11 +6,18 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'look and cors = change nothing, setup = add the zone and its records where missing'
+        description: 'look, cors and check = change nothing, setup = add the zone and its records where missing'
         type: choice
-        options: ['look', 'cors', 'setup']
+        options: ['look', 'cors', 'check', 'setup']
         default: 'look'
         required: true
+      live:
+        description: 'check: ask the real 00s.co (after the nameserver change), not the rehearsal'
+        type: boolean
+        default: false
+      only:
+        description: 'check: these pages only (chart.html,ai.html); empty = every page'
+        default: ''
 
 permissions:
   contents: read
@@ -21,6 +28,7 @@ concurrency:
 
 jobs:
   run:
+    if: inputs.action != 'check'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -33,3 +41,58 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           ACTION: ${{ inputs.action }}
         run: python3 -u cloudflare/second_address.py "$ACTION"
+
+  answers:
+    if: inputs.action == 'check'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            cloudflare
+            aws/ops/checks
+            aws/shared
+      - name: The answers themselves
+        run: python3 -u cloudflare/second_address_check.py --plain ${{ inputs.live && '--live' || '' }}
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        if: always()
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - name: The sign-in lock, rehearsed
+        if: always()
+        run: |
+          python3 -m pip install -q boto3
+          python3 -u cloudflare/second_address_check.py --lock ${{ inputs.live && '--live' || '' }}
+
+  pages:
+    if: inputs.action == 'check'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ['--shard 1/6', '--shard 2/6', '--shard 3/6', '--shard 4/6', '--shard 5/6', '--shard 6/6', '--shard 1/2 --phone', '--shard 2/2 --phone']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            cloudflare
+            config
+      - name: Browser
+        run: |
+          python3 -m pip install -q playwright
+          python3 -m playwright install --with-deps chromium-headless-shell > /dev/null
+      - name: Every page beside the first address
+        env:
+          ONLY: ${{ inputs.only }}
+        run: python3 -u cloudflare/second_address_check.py ${{ matrix.part }} ${{ inputs.live && '--live' || '' }} ${{ inputs.only != '' && '--shots' || '' }} --only "$ONLY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures-${{ strategy.job-index }}
+          path: shots
+          retention-days: 3
+          if-no-files-found: ignore
