@@ -18,9 +18,9 @@ only = sys.argv[1] if len(sys.argv) > 1 else ""
 
 
 class Phone:
-    def __init__(self, browser, who, size=(412, 892)):
+    def __init__(self, browser, who, size=(412, 892), zone="America/Chicago"):
         self.who, self.n = who, 0
-        self.c = browser.new_context(viewport={"width": size[0], "height": size[1]}, device_scale_factor=2, is_mobile=True, has_touch=True, locale="en-US", timezone_id="America/Chicago")
+        self.c = browser.new_context(viewport={"width": size[0], "height": size[1]}, device_scale_factor=2, is_mobile=True, has_touch=True, locale="en-US", timezone_id=zone)
         self.c.add_init_script("window.__floor='floor:';window.__join=true")
         self.p = self.c.new_page()
         self.p.set_default_timeout(20000)
@@ -103,8 +103,8 @@ def phase(k, name, f):
         k.clear()
 
 
-def owner(b, size=(412, 892), who="owner", parts="calendar chart share more small rough"):
-    k = Phone(b, who, size)
+def owner(b, size=(412, 892), who="owner", parts="calendar chart share more small rough", zone="America/Chicago"):
+    k = Phone(b, who, size, zone)
     today(k)
     for n, f in (("calendar", calendar), ("chart", chart), ("share", share), ("more", more), ("small", small), ("rough", rough)):
         if n in parts.split():
@@ -543,7 +543,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(args=["--enable-features=OverlayScrollbar"])
     try:
         o = owner(b)
-        owner(b, (360, 720), "small", "calendar small")
+        owner(b, (360, 720), "small", "calendar small", "Asia/Tokyo")    # a narrow phone whose clock stands elsewhere: the app speaks Central time all the same
         if only != "owner":
             a = newcomer(b, "ana", "Bitcoin", "Bitcoin holds its trend. I stay in.")
             n = newcomer(b, "ben", "US 10-year yield", "Yields look tired up here.")

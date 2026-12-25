@@ -19,10 +19,10 @@ export function ago(ms, now = Date.now()) {
   if (s < 3600) return Math.round(s / 60) + 'm';
   if (s < 86400) return Math.round(s / 3600) + 'h';
   if (s < 86400 * 7) return Math.round(s / 86400) + 'd';
-  return new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return new Date(ms).toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric' });
 }
-export const day = (d) => { const t = typeof d === 'number' ? new Date(d) : new Date(String(d).length === 10 ? d + 'T12:00:00Z' : d); return isNaN(t) ? '' : t.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
-export const dayYear = (d) => { const t = new Date(String(d).length === 10 ? d + 'T12:00:00Z' : d); return isNaN(t) ? '' : t.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
-export const clock = (ms) => new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+export const day = (d) => { const t = typeof d === 'number' ? new Date(d) : new Date(String(d).length === 10 ? d + 'T12:00:00Z' : d); return isNaN(t) ? '' : t.toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric' }); };
+export const dayYear = (d) => { const t = new Date(String(d).length === 10 ? d + 'T12:00:00Z' : d); return isNaN(t) ? '' : t.toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', year: 'numeric' }); };
+export const clock = (ms) => new Date(ms).toLocaleTimeString('en-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit' });
 export const cap = (s) => { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); };
 export const low = (s) => cap(String(s || '').toLowerCase());

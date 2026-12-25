@@ -26,7 +26,7 @@ export function draw({ shot, sym, name, px: p, pct: ch, r, view, source }) {
   x.textAlign = 'left';
   const sh = ph / k; x.drawImage(shot, 0, 0, shot.width, Math.min(shot.height, sh), 0, 150, W, Math.min(ph, shot.height * k));
   x.fillStyle = '#ffc145'; x.font = '700 27px Geist'; x.fillText('justhodl.ai', 40, H - 20);
-  x.fillStyle = '#7f879e'; x.font = '450 23px Geist'; x.textAlign = 'right'; x.fillText((source ? source + ' · ' : '') + new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }), W - 40, H - 20);
+  x.fillStyle = '#7f879e'; x.font = '450 23px Geist'; x.textAlign = 'right'; x.fillText((source ? source + ' · ' : '') + new Date().toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', year: 'numeric' }), W - 40, H - 20);
   return c;
 }
 const MAX = 70;

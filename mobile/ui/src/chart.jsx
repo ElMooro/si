@@ -136,7 +136,7 @@ const when = (t, daily) => new Date(t * 1000).toLocaleString('en-US', daily ? { 
 const srcOf = (sym) => (sym.startsWith('feed:') ? 'Open data' : /-USD$/.test(sym) ? 'In US dollars' : /=F$/.test(sym) ? 'Futures, US dollars' : /^\^/.test(sym) ? 'Index' : ' ');
 // A day's bar carries only its day (midnight), not an hour.
 const fresh = (at) => { if (at % 86400000 === 0) return Date.now() - at < 86400000 ? 'Today' : new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); return since(at); };
-const since = (at) => { const m = (Date.now() - at) / 60000; return m < 3 ? 'Live' : m < 60 ? Math.round(m) + ' min ago' : new Date(at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
+const since = (at) => { const m = (Date.now() - at) / 60000; return m < 3 ? 'Live' : m < 60 ? Math.round(m) + ' min ago' : new Date(at).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
 
 function askNote(done) {
   let v = '', ended = false;
