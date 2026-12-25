@@ -89,7 +89,7 @@ export function ChartTab({ on }) {
 
   const mine = (useSignal(me), owns());
   const turn = (w) => { setWide(w); native('turn', { wide: w }).catch(() => {}); };
-  const starred = stars.includes(sym), title = (kind === 'series' && !sym.startsWith('feed:') && (name || nameOf(sym))) || shortOf(sym);
+  const starred = stars.includes(sym), code = sym.startsWith('^') && shortOf(sym) === sym, title = ((kind === 'series' || code) && !sym.startsWith('feed:') && (name || nameOf(sym)).replace(/ \([A-Z]+\)$/, '')) || shortOf(sym);
   const last = st.last, prev = q && q.prev, shown = hover || null;
   const pxNow = q ? q.px : last && last.close, move = shown && data.current ? null : q ? q.pct : null;
   const ho = shown && set.view !== 'yoy' ? shown : null;
@@ -120,7 +120,7 @@ export function ChartTab({ on }) {
       <div class="pens">{PENS.map(([k, ic, l]) => <button key={k} aria-label={l} class={tool === k ? 'on' : ''} onClick={() => { buzz(); setTool(k); setSel(null); if (k !== 'pick') toast(l); }}>{k === 'pick' ? <svg class="i" viewBox="0 0 24 24"><path d="M6 3.500l12.500 9-6 .8-3 5.700z" /></svg> : k === 'arrow' ? <Icon n="arrow" /> : <Icon n={ic} />}</button>)}</div>
       <div class="pens" style="padding-top:0">{INKS.map((c) => <button key={c} aria-label="Colour" class={ink === c ? 'on' : ''} onClick={() => setInk(c)}><i class="c" style={{ background: c }} /></button>)}<i class="sp" /><button aria-label={sel != null ? 'Delete drawing' : 'Undo'} onClick={undo}><Icon n={sel != null ? 'bin' : 'undo'} /></button><span style="flex:1" /><button style="width:auto;padding:0 var(--pad);color:var(--gold);font-weight:620" onClick={() => setDraw(false)}>Done</button></div>
     </> : <>
-      {mine && kind !== 'series' && kind !== 'fx' ? <button class="depth" onClick={() => open(() => <ReadSheet sym={sym} name={name} />, { key: 'read' })}><Icon n="read" s={20} style="color:var(--gold)" /><span>{shortOf(sym)} in depth</span><Icon n="next" s={17} style="color:var(--dim)" /></button> : null}
+      {mine && kind !== 'series' && kind !== 'fx' && !code ? <button class="depth" onClick={() => open(() => <ReadSheet sym={sym} name={name} />, { key: 'read' })}><Icon n="read" s={20} style="color:var(--gold)" /><span>{shortOf(sym)} in depth</span><Icon n="next" s={17} style="color:var(--dim)" /></button> : null}
       <div class="rng">{RANGES.filter(([k]) => intra || !['1D', '1W'].includes(k)).map(([k, i]) => <button key={k} class={r === k ? 'on' : ''} onClick={() => { buzz(); patch({ r: k, iv: !intra && k === '1M' ? '1d' : i }); }}>{k}</button>)}</div>
       <div class="kit">
         <button class="k" onClick={() => open((p) => <StyleSheet {...p} intra={intra} />, { low: true, title: 'Chart', key: 'style' })}><Icon n="style" /><span>Style</span></button>

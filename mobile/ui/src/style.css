@@ -306,7 +306,7 @@ body:has(.tab.on .plot.drawing) .toast{bottom:auto;top:calc(var(--st) + 150px);a
 .plt{position:relative;touch-action:pan-y}.plt .rd{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}.plt .rd b{font-size:21px;font-weight:650;letter-spacing:-.02em}.plt .rd span{color:var(--mut);font-size:14px;margin-left:auto}
 .plt .ax{fill:var(--dim);font-size:12.5px}
 .sale{display:block;width:100%;text-align:left;margin-bottom:10px}.sale .h{display:flex;align-items:baseline;gap:10px}.sale .h b{flex:1;font-size:18px;font-weight:640;letter-spacing:-.015em}.sale .h .n{color:var(--mut);font-size:15.5px}
-.sale .gauge{display:block;height:8px;border-radius:4px;background:var(--s2);margin:13px 0 11px;overflow:hidden}.sale .gauge i{display:block;height:100%;border-radius:4px}
+.sale .dm{display:block;height:8px;border-radius:4px;background:var(--s2);margin:13px 0 11px;overflow:hidden}.sale .dm i{display:block;height:100%;border-radius:4px}
 .sale .w{display:block;font-size:16px;font-weight:560}.sale .s{display:block;color:var(--mut);font-size:14.5px;line-height:1.4;margin-top:3px}
 .who{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px;background:var(--s2)}.who i{display:block}
 /* news, share */

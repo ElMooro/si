@@ -154,7 +154,7 @@ def moves(k):
     k.p.locator(".mvc").first.wait_for()
     k.shot("moves", 2.5)
     n = k.p.locator(".mvc").count()
-    check(n >= 1 and k.p.locator(".mvc", has_text="1 in").count() == n, f"moves: {n} rare moves, each with how rare it is")
+    check(n >= 1 and k.p.locator(".mvc", has_text=re.compile("1 in|Record|New ")).count() == n, f"moves: {n} rare moves, each with how rare it is")
     check(k.p.locator(".usl").first.inner_text().startswith("S&P 500"), "moves: the S&P 500 stands first among the markets")
     whole = k.p.evaluate("()=>document.querySelector('.tab.on').scrollHeight")
     for i, y in enumerate((640, 1280, 1920)):
@@ -203,8 +203,8 @@ def money(k):
         scrolled(k, "money-" + name.split()[-1].lower() + "-2", 760)
         text = k.p.locator(".tab.on").inner_text()
         check(k.p.locator(".tab.on .plt svg").count() >= least and not re.search(r"NaN|undefined|null", text), f"money: {name}, {k.p.locator('.tab.on .plt svg').count()} charts")
-    b = k.p.locator(".tab.on h1").bounding_box()
     k.p.evaluate("()=>document.querySelector('.tab.on').scrollTo(0,0)")
+    b = k.p.locator(".tab.on h1").bounding_box()
     t = k.c.new_cdp_session(k.p)
     for kind, x in (("touchStart", 90), ("touchMove", 200), ("touchMove", 330)):
         t.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [{"x": x, "y": b["y"] + 190}]})

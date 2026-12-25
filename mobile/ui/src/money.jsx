@@ -12,30 +12,31 @@ import { auctionWord, billions, lastWeek, repoWord } from './lib/cash.js';
 const DOC = 'data/moves/money.json', PANES = [['auctions', 'Auctions'], ['repo', 'Repo'], ['fed', 'The Fed']];
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
 const ahead = (d) => { const n = Math.round((Date.parse(d) - Date.parse(today())) / 864e5); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'short', day: 'numeric' }); };
+const tl = (t) => t.replace(/-([WYD])/, (m) => m.toLowerCase());        // "10-Year" in the source, "10-year" on the screen
 const kind = (t) => (/Week|Day/.test(t) ? 'bill' : /^(20|30)-/.test(t) ? 'bond' : 'note');
 const groups = (l, k) => { const m = new Map(); for (const x of l) { if (!m.has(x[k])) m.set(x[k], []); m.get(x[k]).push(x); } return [...m.entries()]; };
 const rankHue = (r) => (r == null ? 'var(--dim)' : r >= 65 ? 'var(--up)' : r <= 25 ? 'var(--dn)' : 'var(--blue)');
 
 function Sale({ a, go }) {
-  return <button class="card pad sale" onClick={() => go(a)}><span class="h"><b>{a.t} {kind(a.t)}</b><span class="n">{billions(a.size)}</span></span>
-    <span class="gauge"><i style={{ width: (a.rank == null ? 50 : Math.max(3, a.rank)) + '%', background: rankHue(a.rank) }} /></span>
+  return <button class="card pad sale" onClick={() => go(a)}><span class="h"><b>{tl(a.t)} {kind(a.t)}</b><span class="n">{billions(a.size)}</span></span>
+    <span class="dm"><i style={{ width: (a.rank == null ? 50 : Math.max(3, a.rank)) + '%', background: rankHue(a.rank) }} /></span>
     <span class="w">{auctionWord(a)}</span>
     <span class="s n">{a.btc.toFixed(2)} bids per dollar sold, usually {a.btc0 == null ? '–' : a.btc0.toFixed(2)}{a.pd != null ? `. Dealers left with ${Math.round(a.pd)}%, usually ${Math.round(a.pd0)}%` : ''}</span></button>;
 }
 function SaleHistory({ d, a }) {
   const t = d.auctions.terms[a.t], usual = a.btc0;
   return <><div class="sec" style="padding-top:6px"><p class="say">{auctionWord(a)}.</p></div>
-    {t ? <><Sec title="Bids for each dollar sold"><div class="card pad"><Plot v={t.d.map((x, i) => [x, t.btc[i]])} bars mid={usual} color="var(--blue)" say={(v) => v.toFixed(2)} words={`Bids per dollar sold at the last ${t.d.length} ${a.t} auctions`} /></div><p class="note" style="padding:10px 4px 0">The dashed line is the middle of the twelve sales before this one. Fewer bids mean the Treasury had to look harder for buyers.</p></Sec>
+    {t ? <><Sec title="Bids for each dollar sold"><div class="card pad"><Plot v={t.d.map((x, i) => [x, t.btc[i]])} mid={usual} color="var(--blue)" say={(v) => v.toFixed(2)} words={`Bids per dollar sold at the last ${t.d.length} ${tl(a.t)} auctions`} /></div><p class="note" style="padding:10px 4px 0">The dashed line is the middle of the twelve sales before this one. Fewer bids mean the Treasury had to look harder for buyers.</p></Sec>
       <Sec title="Yield it paid"><div class="card pad"><Plot v={t.d.map((x, i) => [x, t.y[i]])} color="var(--gold)" say={(v) => v.toFixed(3) + '%'} words="The yield at each auction" /></div></Sec></> : <p class="note">This maturity is sold too rarely for a chart.</p>}
     <Sec title="Who took it"><div class="card pad"><div class="who"><i style={{ width: (a.pd || 0) + '%', background: 'var(--dn)' }} /><i style={{ width: (a.ind || 0) + '%', background: 'var(--up)' }} /><i style="flex:1;background:var(--s3)" /></div><p class="why" style="margin-top:12px">Dealers, who must bid: {Math.round(a.pd || 0)}%. Indirect bidders, foreign central banks among them: {Math.round(a.ind || 0)}%. Direct bidders: the rest.</p></div></Sec><div style="height:30px" /></>;
 }
 function Auctions({ d }) {
-  const l = groups(d.auctions.recent, 'd'), nx = groups((d.auctions.next || []).filter((x) => x.d >= today()), 'd'), T = Object.keys(d.auctions.terms).filter((t) => !/^(4|8|52)-Week|20/.test(t)), [t, setT] = useStore('term', '10-Year'), c = d.auctions.terms[t], go = (a) => page(`${a.t} ${kind(a.t)}`, <SaleHistory d={d} a={a} />, { sub: `Sold ${dayName(a.d, today()).toLowerCase() === 'today' ? 'today' : dayName(a.d, today())}, ${billions(a.size)}`, key: 'sale' }), [more, setMore] = useState(false);
+  const l = groups(d.auctions.recent, 'd'), nx = groups((d.auctions.next || []).filter((x) => x.d >= today() && !d.auctions.recent.some((r) => r.d === x.d && r.t === x.t)), 'd'), T = Object.keys(d.auctions.terms).filter((t) => !/^(4|8|52)-Week|20/.test(t)), [t, setT] = useStore('term', '10-Year'), c = d.auctions.terms[t], go = (a) => page(`${tl(a.t)} ${kind(a.t)}`, <SaleHistory d={d} a={a} />, { sub: `Sold ${dayName(a.d, today()).toLowerCase() === 'today' ? 'today' : dayName(a.d, today())}, ${billions(a.size)}`, key: 'sale' }), [more, setMore] = useState(false);
   return <>
-    {nx.length ? <Sec title="Coming up"><div class="card">{nx.slice(0, 4).map(([day, x]) => <div class="row" key={day}><div class="m"><b>{ahead(day)}</b><small class="wrap">{x.map((q) => `${q.t} ${q.kind === 'TIPS' ? 'inflation note' : q.kind === 'FRN' ? 'floating note' : kind(q.t)}`).join(', ')}</small></div><div class="r n"><b>{billions(x.reduce((s, q) => s + q.size, 0))}</b></div></div>)}</div></Sec> : null}
+    {nx.length ? <Sec title="Coming up"><div class="card">{nx.slice(0, 4).map(([day, x]) => <div class="row" key={day}><div class="m"><b>{ahead(day)}</b><small class="wrap">{x.map((q) => `${tl(q.t)} ${q.kind === 'TIPS' ? 'inflation note' : q.kind === 'FRN' ? 'floating note' : kind(q.t)}`).join(', ')}</small></div><div class="r n">{x.some((q) => q.size) ? <b>{billions(x.reduce((s, q) => s + q.size, 0))}</b> : <span class="mut">Size to come</span>}</div></div>)}</div></Sec> : null}
     {l.slice(0, more ? 12 : 3).map(([day, x], i) => <section class="sec dy" key={day}><h3>{i === 0 ? 'Latest results, ' + dayName(day, today()).replace(/^(Today|Yesterday)$/, (w) => w.toLowerCase()) : dayName(day, today())}</h3>{x.map((a) => <Sale key={a.t} a={a} go={go} />)}</section>)}
     {l.length > 3 ? <div class="acts" style="padding-top:4px"><button class="btn line" onClick={() => { buzz(); setMore(!more); }}>{more ? 'Show fewer' : 'Earlier results'}</button></div> : null}
-    <Sec title="Demand over time"><div style="margin:0 calc(-1*var(--pad)) 12px"><Chips of={T.map((x) => [x, x])} v={t} set={setT} /></div>{c ? <div class="card pad"><Plot v={c.d.map((x, i) => [x, c.btc[i]])} bars say={(v) => v.toFixed(2) + ' bids per dollar'} words={`Bids per dollar sold, ${t}`} /></div> : null}</Sec>
+    <Sec title="Demand over time"><div style="margin:0 calc(-1*var(--pad)) 12px"><Chips of={T.map((x) => [x, tl(x)])} v={t} set={setT} /></div>{c ? <div class="card pad"><Plot v={c.d.map((x, i) => [x, c.btc[i]])} say={(v) => v.toFixed(2) + ' bids per dollar'} words={`Bids per dollar sold, ${t}`} /></div> : null}</Sec>
     {d.buybacks.length ? <Sec title="Treasury buying back its bonds"><div class="card pad"><Plot v={[...d.buybacks].reverse().map((b) => [b.d, b.bn])} bars color="var(--violet)" say={(v) => billions(v)} words="Bonds the Treasury bought back at each operation" /></div></Sec> : null}</>;
 }
 function Repo({ d }) {

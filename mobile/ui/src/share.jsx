@@ -34,7 +34,7 @@ function Ready() {
   return <div class="sec" style="padding-top:6px">
     <button class="card pad any" onClick={() => { buzz(); window.__go('chart'); toast('Set up the chart, then press Share'); }}><Icon n="chart" s={26} /><span><b>Any other chart</b><small>Last open: {shortOf(sym)}. Draw on it, then press Share.</small></span><Icon n="next" s={18} /></button>
     <h3 class="rdy">Ready to post</h3>
-    {l.map((p) => <button class="card pad rp" key={p.id} onClick={() => postIt(p)}><span class="a"><b>{p.name}</b><strong class="n">{p.big}</strong></span><Trail v={p.v.map((x) => x[1])} h={54} color={p.color || 'var(--blue)'} /></button>)}
+    {l.map((p) => <button class="card pad rp" key={p.id} onClick={() => postIt(p)}><span class="a"><b>{p.name}</b><strong class="n">{p.short || p.big}</strong></span><Trail v={p.v.map((x) => x[1])} h={54} color={p.color || 'var(--blue)'} /></button>)}
     <p class="note" style="padding:10px 4px 0">All official figures, from the Treasury and the Federal Reserve, so anyone may see them.</p><div style="height:32px" /></div>;
 }
 export function ShareTab({ on }) {

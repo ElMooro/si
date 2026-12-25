@@ -13,12 +13,12 @@ import * as M from './lib/moves.js';
 
 const EACH = 7000, hue = (t) => (t > 0 ? 'var(--up)' : t < 0 ? 'var(--dn)' : 'var(--gold)');
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
-export function useMinute(on) {
-  const [band] = useDoc('data/top-band.json', { ttl: 110000 }), [moves] = useDoc('data/moves.json'), [money] = useDoc('data/moves/money.json'), { list, now } = useCal(on);
-  return band && moves ? minute({ band, moves, money, list, now, today: today(), open: session().open }) : null;
+function useMinute(on, band) {
+  const [moves] = useDoc('data/moves.json'), [money] = useDoc('data/moves/money.json'), { list, now } = useCal(on);
+  return band && band.items.length && moves ? minute({ band, moves, money, list, now, today: today(), open: session().open }) : null;
 }
-export function MinuteCard({ on }) {
-  const d = useMinute(on); if (!d || d.cards.length < 3) return null;
+export function MinuteCard({ on, band }) {
+  const d = useMinute(on, band); if (!d || d.cards.length < 3) return null;
   return <button class="card mnt" onClick={() => { buzz(); open(() => <Story d={d} />, { key: 'minute' }); }}><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z" /></svg></span><span class="m"><b>{d.title}</b><small>{d.cards.length} cards: {d.cards.slice(0, 2).map((c) => c.k.replace(/,.*/, '')).join(', ').replace(/^./, (c) => c)} and more</small></span></button>;
 }
 function Story({ d }) {
