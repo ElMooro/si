@@ -25,7 +25,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: stranger-watch
+  group: stranger-watch-${{ github.event_name == 'workflow_dispatch' && 'by-hand' || 'timed' }}      # a burst of timed ones drops the waiting one, never one started by hand
   cancel-in-progress: false
 jobs:
   look:
