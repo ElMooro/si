@@ -1,14 +1,14 @@
-- `03:25:11` not running on AWS (retired or never put there): []
-- `03:25:11` ✗ 79 of 172 engines carry the publishers' stand-in; without it: [('justhodl-fleet-monitor', 'Active'), ('justhodl-flow-dates', 'Active'), ('justhodl-fomc-reaction', 'Active'), ('justhodl-foreign-flows', 'Active'), ('justhodl-forward-returns', 'Active'), ('justhodl-fred-catalog', 'Active'), ('justhodl-fred-tag-crawler', 'Active'), ('justhodl-freight-pulse', 'Active'), ('justhodl-funding-plumbing', 'Active'), ('justhodl-fx-decomposition', 'Active'), ('justhodl-gamma-vol', 'Active'), ('justhodl-gap-metrics', 'Active'), ('justhodl-global-liquidity', 'Active'), ('justhodl-global-recession', 'Active'), ('justhodl-global-tide', 'Active'), ('justhodl-gov-sources', 'Active'), ('justhodl-historical-analogs', 'Active'), ('justhodl-hkma-monitor', 'Active'), ('justhodl-implied-prob', 'Active'), ('justhodl-industry-cycle', 'Active'), ('justhodl-inventory-drawdown', 'Active'), ('justhodl-investor-lenses', 'Active'), ('justhodl-investor-styles', 'Active'), ('justhodl-jsi-calibrator', 'Active'), ('justhodl-ka-metrics', 'Active'), ('justhodl-kb-matcher', 'Active'), ('justhodl-khalid-metrics', 'Active'), ('justhodl-labor-leading', 'Active'), ('justhodl-liquidity-credit-engine', 'Active'), ('justhodl-live-scorecard', 'Active'), ('justhodl-macro-attribution', 'Active'), ('justhodl-manufacturing', 'Active'), ('justhodl-margin-lending', 'Active'), ('justhodl-market-machine', 'Active'), ('justhodl-market-tape', 'Active'), ('justhodl-nowcast-desk', 'Active'), ('justhodl-official-pulse', 'Active'), ('justhodl-opportunity-finder', 'Active'), ('justhodl-options-flow', 'Active'), ('justhodl-pick-models', 'Active'), ('justhodl-plumbing-aggregator', 'Active'), ('justhodl-portfolio-builder', 'Active'), ('justhodl-ppi-acceleration', 'Active'), ('justhodl-provider-window-sentinel', 'Active'), ('justhodl-quant-tools', 'Active'), ('justhodl-real-economy-collector', 'Active'), ('justhodl-refining-stress', 'Active'), ('justhodl-regime-board', 'Active'), ('justhodl-regime-engine', 'Active'), ('justhodl-repo', 'Active'), ('justhodl-repo-lending', 'Active'), ('justhodl-repo-market', 'Active'), ('justhodl-repo-monitor', 'Active'), ('justhodl-return-outlook', 'Active'), ('justhodl-risk-engine', 'Active'), ('justhodl-risk-gate', 'Active'), ('justhodl-risk-ratios', 'Active'), ('justhodl-risk-regime', 'Active'), ('justhodl-risk-reward', 'Active'), ('justhodl-rv-iv-scanner', 'Active'), ('justhodl-sell-rules', 'Active'), ('justhodl-skew-tail-hedging', 'Active'), ('justhodl-smart-money-heat', 'Active'), ('justhodl-smart-money-reads', 'Active'), ('justhodl-snb-detail', 'Active'), ('justhodl-sovereign-fiscal', 'Active'), ('justhodl-sovereign-stress', 'Active'), ('justhodl-sp500', 'Active'), ('justhodl-stress-index', 'Active'), ('justhodl-supply-inflection-scanner', 'Active'), ('justhodl-switzerland', 'Active'), ('justhodl-symbol-dictionary', 'Active'), ('justhodl-symbol-resolver', 'Active'), ('justhodl-systematic-flows', 'Active'), ('justhodl-te-fred-mirror', 'Active'), ('justhodl-tenor-signal-inte
-**Status:** failure  
-**Duration:** 112.7s  
-**Finished:** 2026-12-25T03:27:00+00:00  
+- `04:40:36` not running on AWS (retired or never put there): []
+- `04:40:36` ✅ 172 of 172 engines carry the publishers' stand-in; without it: []
+**Status:** success  
+**Duration:** 129.3s  
+**Finished:** 2026-12-25T04:42:32+00:00  
 
 ## Data
 
 | problems |
 |---|
-| 1 |
+| 0 |
 
 ## Log
 ## FRED cut off on purpose: series | FRED readings | publisher readings | days that differ | newest day of each
@@ -45,7 +45,7 @@ DFII10 | 5997 | 5997 | 0 [] | 2026-12-22 2026-12-22 | FRED only 0 []
 DCOILWTICO | 7180 | 0 | 0 [] | 2026-12-22 - | FRED only 7180 ['2026-12-18', '2026-12-21', '2026-12-22']
 JTSJOL | 311 | 311 | 0 [] | 2026-10-01 2026-10-01 | FRED only 0 []
 TOTBKCR | 1615 | 1615 | 0 [] | 2026-12-09 2026-12-09 | FRED only 0 []
-- `03:26:25` ✅ 28 of 30 core series read the same with FRED cut off
+- `04:41:54` ✅ 28 of 30 core series read the same with FRED cut off
 ## newer at the publisher: series | an engine's newest reading before | after | engines that read it
 
 AISRSA | 2026-10-01 1.425 | 2026-11-01 1.397 | 2: justhodl-inventory-drawdown, justhodl-tradingview
@@ -66,11 +66,11 @@ MICH | 2026-11-01 3.7 | 2026-12-01 3.5 | 4: justhodl-canary-macro, justhodl-fred
 RAILFRTINTERMODAL | 2026-09-01 1258906 | 2026-10-01 1322351.0 | 1: justhodl-macro-leads
 SLOAS | 2024-10-01 1777101.97 | 2026-07-01 1883616.0 | 1: justhodl-fred-cache
 UMCSENT | 2026-11-01 51.5 | 2026-12-01 56.4 | 10: justhodl-anomaly-detector, justhodl-canary-macro, justhodl-consumer-pulse, justhodl-divergence-engine-v2, justhodl-fred-cache, justhodl-macro-nowcast, justhodl-macro-surprise, justhodl-put-call-extreme
-- `03:26:58` 93 series are newer at their publisher right now
+- `04:42:27` 93 series are newer at their publisher right now
 ## the charts: series | newest reading they draw | FRED's newest | where the chart says it comes from
 
 UMCSENT | ['2026-12-01', 56.4] | 2026-11-01 | warehouse:fred-scoped/Financial_Indicators + warehouse:fred-cache (fresh within 36h) + 1 newer from the publisher: University of Michigan
 MICH | ['2026-12-01', 3.5] | 2026-11-01 | warehouse:fred-scoped/Prices + warehouse:fred-cache (fresh within 36h) + 1 newer from the publisher: University of Michigan
 IRLTLT01EZM156N | ['2026-11-01', 4.0101971] | 2026-01-01 | warehouse:fred-scoped/On_Demand + warehouse:fred-cache (fresh within 36h) + 10 newer from the publisher: OECD
 DGS10 | ['2026-12-22', 5.02] | None | warehouse:fred-scoped/Interest_Rates + warehouse:fred-cache (fresh within 36h)
-- `03:27:00` ✅ 3 of the charts tried draw a reading FRED does not have yet
+- `04:42:32` ✅ 3 of the charts tried draw a reading FRED does not have yet
