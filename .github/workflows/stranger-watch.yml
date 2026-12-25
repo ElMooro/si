@@ -1,7 +1,15 @@
 # Khalid, 2026-12-25: "Let's monitor to see if any more scrapping is successful first". Counts who got something without being his app, his engines
 # or our own checks. docs/ops/STRANGER_WATCH.md says what counts, where the result is and what it cannot see. Costs next to nothing: public-repo minutes.
 name: Stranger watch
+# GitHub starts a timed job far less often than it is asked to, so it is asked four times an hour and also after other runs; a look less than 50 minutes
+# after the last one ends at once. Exempt in config/cadence-floor.json.
 on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_run:
+    workflows: [Run ops script (direct), Deploy Lambdas, Deploy site to Pages, Desktop app, Spend backstop]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       mode:

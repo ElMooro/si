@@ -21,6 +21,8 @@ nothing anywhere else. The update feed and the installer stay open, so that a co
 
 **Locked out?** (1) "E-mail me a code" on the sign-in page, in the app. (2) GitHub → Actions → *Site sign-in door* → Run workflow → `off`.
 
+**Did a stranger get anything all the same?** Workflow *Stranger watch*, `STRANGER_WATCH.md`.
+
 **A second address:** 00s.co hands everything to justhodl.ai and holds no key, so this lock covers it too (`SECOND_ADDRESS.md`).
 
 **New work**

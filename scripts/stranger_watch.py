@@ -485,7 +485,7 @@ def run():
     f_since, f_until = max(at("file_until"), floor), max(at("file_until"), (now - timedelta(minutes=150)))
     f_until = min(f_until, f_since + timedelta(hours=20))
     a_since, a_until = max(at("addr_until"), floor), (now - timedelta(minutes=20)).replace(minute=0, second=0, microsecond=0)
-    if a_until - a_since < timedelta(hours=3) and state.get("addr_until"):
+    if a_until - a_since < timedelta(hours=6) and state.get("addr_until"):
         a_until = a_since
     if "--survey" in sys.argv:
         state = {k: state.get(k) or v for k, v in (("his", {}), ("marks", []))}
@@ -534,9 +534,9 @@ def test():
         if not said or not count("justhodl-door", [STATUS], [rule(PLANT, "eq", tag)], a, b):
             continue
         findings, by_place, _ = look(a, b, b, b, b, b, store.get("state.json", {}), config["harmless"], tag, two)
-        plain, plain_place, _ = look(a, b, b, b, b, b, store.get("state.json", {}), config["harmless"], "", two)
-        alarm = by_place["the pages"][0] == 1 and findings["the pages"][0][2] == "a planted test"
-        quiet = by_place["the data proxy"][0] == 0 and by_place["the data proxy"][1] >= 1 and plain_place["the pages"][0] == 0
+        _, plain_place, _ = look(a, b, b, b, b, b, store.get("state.json", {}), config["harmless"], "", two)
+        alarm = by_place["the pages"][0] >= 1 and [1, "nothing carried", "a planted test", ""] in findings["the pages"]
+        quiet = by_place["the data proxy"][0] == 0 and by_place["the data proxy"][1] >= 1 and plain_place["the pages"][0] == by_place["the pages"][0] - 1
         print("the planted success is seen and counted: %s; the refusal is counted as refused and raises nothing: %s" % (alarm, quiet))
         record = store.get("counts.json", {})
         record["last_test"] = {"at": b.isoformat(), "planted_success_raised_the_alarm": alarm, "refusal_stayed_quiet": quiet}
