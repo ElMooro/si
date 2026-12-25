@@ -26,6 +26,8 @@ def main():
         lam = boto3.client("lambda", region_name="us-east-1", config=Config(read_timeout=120, retries={"max_attempts": 8, "mode": "adaptive"}))
         s3, cw = boto3.client("s3", region_name="us-east-1"), boto3.client("cloudwatch", region_name="us-east-1")
         doc = lambda k: json.loads(s3.get_object(Bucket=B, Key=k)["Body"].read())  # noqa: E731
+        f = lambda v: str(int(v)) if isinstance(v, bool) else str(v or "")  # noqa: E731
+        (ROOT / "aws/ops/reports/latest/ops_18033_live_days.md").write_text("".join("|".join(f(x.get(k)) for k in ("id", "first", "last", "fred_last", "same", "goes_on", "stopped_on_fred")) + "\n" for x in doc("data/direct-sources.json")["series"]))
         names = [p.parent.parent.name for p in sorted((ROOT / "aws/lambdas").glob("*/source/lambda_function.py")) if "import direct_stand_in" in p.read_text(encoding="utf-8", errors="ignore")]
 
         def look(n):
