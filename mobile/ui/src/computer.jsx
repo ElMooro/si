@@ -16,20 +16,34 @@ async function ask(what, body) {
 const seen = new Set();         // asked about already since the app was opened
 
 function Allow({ first, close: x }) {
-  const [n, setN] = useState(''), [b, busy] = useState(false), here = first && first.number, digits = n.replace(/\D/g, '');
+  const [n, setN] = useState(''), [b, busy] = useState(false), [after, setAfter] = useState(null), here = first && first.number, digits = n.replace(/\D/g, '');
   const go = async (body, said) => {
     busy(true);
     const r = await ask('answer', body).catch(() => ({ status: 0, body: {} })); busy(false);
-    if (r.status === 200) { buzz('ok'); x(); toast(said); return; }
+    if (r.status === 200 && said) { buzz('ok'); x(); toast(said); return; }
+    if (r.status === 200) { buzz('ok'); setAfter({ name: r.body.name || 'Your computer', id: r.body.id, at: 'wait' }); return; }
     toast(r.status === 404 ? 'No computer is waiting with that number.' : r.status === 409 ? 'Type the number your computer shows.' : r.status === 401 ? 'Sign in on this phone again first.' : 'No answer right now. Try again.');
   };
-  const DONE = 'Allowed. It opens on your computer in up to a minute.';
+  // The computer collects the answer by itself every few seconds; this sheet says when it has.
+  useEffect(() => {
+    if (!after || after.at !== 'wait') return undefined;
+    let on = true, k = 0;
+    const t = setInterval(async () => {
+      const r = await ask('connected', { id: after.id }).catch(() => null); if (!on) return;
+      if (r && r.body.connected) { buzz('ok'); setAfter({ ...after, at: 'yes' }); } else if (++k > 30) setAfter({ ...after, at: 'late' });
+    }, 3000);
+    return () => { on = false; clearInterval(t); };
+  }, [after]);
+  if (after) return <div style="padding:0 var(--pad) 8px;text-align:center" role="status">
+    <p style="font-size:22px;font-weight:650;margin:18px 0 8px">{after.at === 'yes' ? 'Connected' : 'Allowed'}</p>
+    <p class="mut" style="margin-bottom:18px">{after.at === 'yes' ? `${after.name} opens JustHodl without a sign-in from now on.` : after.at === 'late' ? `${after.name} has not answered yet. Close JustHodl there and open it again. You don't have to allow it twice.` : `Connecting ${after.name}. This takes a few seconds.`}</p>
+    <button class="btn line" onClick={x}>{after.at === 'wait' ? 'Close' : 'Done'}</button></div>;
   return <div style="padding:0 var(--pad) 8px">
     {here ? <><p class="mut">{first.name} wants to open JustHodl. Allow it only if your computer shows this number.</p>
       <p class="n goldc" style="font-size:40px;font-weight:650;text-align:center;margin:18px 0">{spaced(first.number)}</p>
-      <button class="btn gold" disabled={b} onClick={() => go({ id: first.id }, DONE)}>Allow</button><div style="height:10px" />
+      <button class="btn gold" disabled={b} onClick={() => go({ id: first.id })}>Allow</button><div style="height:10px" />
       <button class="btn line" disabled={b} onClick={() => go({ id: first.id, no: true }, 'Turned down.')}>Not my computer</button></>
-      : <form onSubmit={(e) => { e.preventDefault(); if (digits.length === 6) go({ number: digits }, DONE); }}>
+      : <form onSubmit={(e) => { e.preventDefault(); if (digits.length === 6) go({ number: digits }); }}>
         <p class="mut" style="margin-bottom:14px">{first ? `${first.name} wants to open JustHodl from another network. If it is yours, type the number it shows.` : 'Open JustHodl on your computer. Type the number it shows.'}</p>
         <input class="fld n" inputmode="numeric" autocomplete="off" maxLength={7} placeholder="000 000" aria-label="Number on your computer" value={n} onInput={(e) => setN(e.target.value)} /><div style="height:12px" />
         <button class="btn gold" disabled={b || digits.length !== 6}>Allow</button></form>}

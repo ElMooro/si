@@ -277,8 +277,9 @@
     }, 500);
   }
 
+  function inApp() { try { var d = win.jhDesktop || (win.top !== win && win.top.jhDesktop); return !!(d && typeof d.link === "function"); } catch (e) { return false; } }
   function start() {
-    if (win.jhDesktop && typeof win.jhDesktop.link === "function") return;   // the Windows app has no sign-in (2026-12-25): the owner allows a computer once on his phone
+    if (inApp()) return;   // the Windows app has no sign-in (2026-12-25): the owner allows a computer once on his phone
     var held = heldSession(win.localStorage);
     // Already let in at the site's door (justhodl-door Worker, 2026-12-23): the desk, whichever way in was used.
     if (win.__jhDoor && !wantsNewPassword() && !arrived) return;
@@ -291,7 +292,7 @@
   // Signing out on the desk brings the landing page back.
   function watch() {
     var s = win.JustHodlAuth;
-    if (win.__jhDoor || (win.jhDesktop && typeof win.jhDesktop.link === "function") || !s || typeof s.onChange !== "function") return;   // the door shows its own page after a sign-out
+    if (win.__jhDoor || inApp() || !s || typeof s.onChange !== "function") return;   // the door shows its own page after a sign-out
     s.onChange(function () {
       win.setTimeout(function () {
         var held = heldSession(win.localStorage);

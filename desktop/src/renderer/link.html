@@ -20,10 +20,10 @@ input{font:inherit;width:150px;border:1px solid #2a3140;border-radius:9px;backgr
 </style>
 </head>
 <body>
-<h1>Allow this computer once</h1>
+<h1 id="title">Allow this computer once</h1>
 <p id="how">Open JustHodl on your phone and tap Allow. It shows this number:</p>
 <div id="num" aria-live="polite">&nbsp;</div>
-<p id="say" role="status">This window closes by itself.</p>
+<p id="say" role="status">After your tap this window says Connected, within a few seconds.</p>
 <div class="row" id="usual"><button class="link" id="mail">No phone? E-mail me a code</button><button id="later">Later</button></div>
 <form class="row" id="code" hidden><input id="c" maxlength="12" placeholder="Code" aria-label="Code from the e-mail" autocomplete="off" spellcheck="false"><button type="submit">Allow</button><button type="button" id="back" style="margin-left:auto">Later</button></form>
 <script src="link.js"></script>

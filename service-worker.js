@@ -1,8 +1,8 @@
-// JustHodl.AI Service Worker — v1.1.0 (self-healing)
+// JustHodl.AI Service Worker — v1.4.0 (self-healing)
 // Network-first for HTML so no client can wedge on a stale shell; old caches
 // are purged and control is claimed immediately. /data/* is NEVER cached —
 // live feeds must always be live.
-const VERSION = "v1.3.0-3309";
+const VERSION = "v1.4.0-20261225";
 const CACHE_NAME = `justhodl-${VERSION}`;
 
 self.addEventListener("install", (e) => { self.skipWaiting(); });
@@ -37,6 +37,21 @@ self.addEventListener("fetch", (e) => {
         const hit = await caches.match(e.request);
         return hit || Response.error();
       }
+    })());
+    return;
+  }
+
+  // A file whose address names its content (?v=<8 hex>, scripts/stamp_assets.py) may come from the cache. Any other file is
+  // asked for first: on 2026-12-25 an old /auth.js?v=20260909 kept here showed the old sign-in in the Windows app.
+  const v = url.searchParams.get("v") || "";
+  if (!/^[0-9a-f]{8}$/.test(v) || /^20\d{6}$/.test(v)) {
+    e.respondWith((async () => {
+      const c = await caches.open(CACHE_NAME);
+      try {
+        const res = await fetch(e.request, { cache: "no-cache" });
+        if (res.ok) c.put(e.request, res.clone()).catch(() => {});
+        return res;
+      } catch (_) { return (await c.match(e.request)) || Response.error(); }
     })());
     return;
   }

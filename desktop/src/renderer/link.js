@@ -2,6 +2,10 @@
 const $ = (id) => document.getElementById(id);
 const say = (t) => { $('say').textContent = t; };
 window.jhLink.onState((s) => {
+  if (s && s.linked) {
+    $('title').textContent = 'Connected'; $('how').textContent = 'This computer is allowed. JustHodl opens here without a sign-in from now on.';
+    $('num').textContent = '\u2713'; $('usual').hidden = true; $('code').hidden = true; say('This window closes by itself.'); return;
+  }
   $('num').textContent = s && s.number ? s.number.replace(/(\d{3})(\d{3})/, '$1 $2') : '\u00a0';
   if (s && s.refused) { $('how').textContent = 'This computer was turned down on the phone.'; say('It can ask again tomorrow, or use a code by e-mail.'); }
 });

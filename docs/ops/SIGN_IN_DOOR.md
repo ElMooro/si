@@ -53,3 +53,14 @@ door workflow) forgets every allowed computer. A computer allowed by a build's o
 `desktop/src/main/link.js`, `mobile/ui/src/computer.jsx`. Every Windows build proves it on the live site (`desktop/e2e/link.e2e.mjs`):
 a fresh copy gets no owner's data, an allowed one opens Sharadar, the next copy is still shut out. In a page, "are we in the app
 with no sign-in" is `window.jhDesktop && typeof window.jhDesktop.link === "function"`; ask for the owner with `jhDesktop.link()`.
+
+## 2026-12-25, first use on his own laptop
+
+His tap was counted at once, but his computer kept hearing the store's old "no" for up to a minute, and in that minute Sharadar
+opened Google's page: the service worker had kept an old copy of `/auth.js?v=20260909` (an address that does not name its content),
+from before the app lost its sign-in. Repaired:
+- the answer is also left in the data centre's own cache, so the computer hears it within seconds (`link.js` `quick`); both screens
+  say Connected (`/_door/link/connected`);
+- the service worker asks first for every script whose address does not name its content, and a new app version starts with no kept copies;
+- the Windows app opens no sign-in page at all (`links.js`, kind `auth` answers `link`), and a page inside the chart's window knows the app too;
+- a page that lost its sign-in on an allowed computer gets a new one by itself.

@@ -49,7 +49,11 @@
 
   // The Windows app has no sign-in (Khalid, 2026-12-25: "The desktop app shouldnt have no sign in bcs you are just complicating
   // stuff"). His phone allows the computer once and the app puts the sign-in here itself (desktop/src/main/link.js).
-  const inApp = () => !!(window.jhDesktop && typeof window.jhDesktop.link === "function");
+  // A page opened inside the chart's own window asks through the chart's bridge.
+  const bridge = () => { try { const d = window.jhDesktop || (window.top !== window && window.top.jhDesktop); return d && typeof d.link === "function" ? d : null; } catch (e) { return null; } };
+  const inApp = () => !!bridge();
+  const kept = () => { try { return Object.keys(localStorage).some((k) => /^sb-[a-z0-9]+-auth-token$/.test(k)); } catch (e) { return false; } };
+  const noUser = () => { const d = bridge(); if (d && !currentUser && typeof d.noSession === "function" && !kept()) d.noSession(); };   // the app fetches one, if this computer is allowed
 
   // ── Device ID fallback (anonymous mode) ──
   function deviceId() {
@@ -90,7 +94,7 @@
         }
         supabase.auth.onAuthStateChange((_event, s) => {
           currentUser = s ? s.user : null;
-          this._resetTier(); this._renderAuthUI(); notify();
+          this._resetTier(); this._renderAuthUI(); notify(); noUser();
           // Session callbacks run inside the auth client's lock. Defer calls
           // back into that client, and clear private UI before any network wait.
           if (currentUser) setTimeout(() => {
@@ -100,6 +104,7 @@
       } catch (e) {
         console.error("[auth] init error:", e);
       }
+      noUser();
       this._renderAuthUI();
       notify();
     },
@@ -281,7 +286,7 @@
     },
 
     openSignIn() {
-      if (inApp()) { window.jhDesktop.link(); return; }
+      if (inApp()) { bridge().link(); return; }
       if (!ENABLED) {
         alert("Sign-in isn't configured yet. (Set your Supabase keys in auth-config.js)");
         return;

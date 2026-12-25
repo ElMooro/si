@@ -17,6 +17,7 @@ if (onSite()) {
     isDesktop: true,
     // Khalid 2026-12-25: no sign-in in this app. A page that needs the owner asks the app, which shows how this computer is allowed.
     link: () => ipcRenderer.send('page:link'),
+    noSession: () => ipcRenderer.send('page:nosession'),
     notify: (title, body) => ipcRenderer.send('page:notify', String(title || ''), String(body || '')),
     openDesk: (key, newTab) => ipcRenderer.send('page:open', { desk: String(key), newTab: !!newTab }),
     openPage: (path, newTab) => ipcRenderer.send('page:open', { path: String(path), newTab: !!newTab }),

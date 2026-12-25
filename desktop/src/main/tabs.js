@@ -7,7 +7,7 @@ const { classify, decide, toSiteUrl, samePage, chartState, chartUrl } = require(
 let nextId = 1;
 
 class Tabs {
-  constructor({ win, session, xSession, pagePreload, offlineFile, store, homeUrl, getBounds, onState, onKey, log }) {
+  constructor({ win, session, xSession, pagePreload, offlineFile, store, homeUrl, getBounds, onState, onKey, onSignIn, log }) {
     this.win = win;
     this.session = session;
     this.xSession = xSession; // X's tabs only
@@ -18,6 +18,7 @@ class Tabs {
     this.getBounds = getBounds;
     this.onState = onState || (() => {});
     this.onKey = onKey || (() => false);
+    this.onSignIn = onSignIn || (() => {}); // a page tried to open a sign-in page
     this.log = log || (() => {});
     this.tabs = [];
     this.activeId = null;
@@ -255,6 +256,8 @@ class Tabs {
       if (to === 'tab') {
         const bg = disposition === 'background-tab';
         setImmediate(() => (!tab.x && classify(url) === 'x' ? this.openX(url, { activate: !bg }) : this.create(url, { activate: !bg })));
+      } else if (to === 'link') {
+        this.onSignIn();
       } else if (to === 'browser') {
         shell.openExternal(url).catch(() => {});
       }
@@ -273,6 +276,7 @@ class Tabs {
       if (to === 'stay') return;
       e.preventDefault();
       if (to === 'tab') setImmediate(() => this.openX(url)); // X, asked for in one of our own tabs
+      else if (to === 'link') this.onSignIn();
       else if (to === 'browser') shell.openExternal(url).catch(() => {});
     };
     wc.on('will-navigate', (e, url) => guard(e, url, false, true));

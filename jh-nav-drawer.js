@@ -350,7 +350,7 @@
   }
   function renderAccount(){
     var el = document.getElementById("jhnav-account"); if (!el) return;
-    var t = sbToken(), app = !!(window.jhDesktop && typeof window.jhDesktop.link === "function");   /* Khalid 2026-12-25: no sign-in in the Windows app */
+    var t = sbToken(), app = (function () { try { var d = window.jhDesktop || (window.top !== window && window.top.jhDesktop); return !!(d && typeof d.link === "function"); } catch (e) { return false; } })();   /* Khalid 2026-12-25: no sign-in in the Windows app */
     if (app && !t) { el.innerHTML = ""; return; }
     if (t) {
       var em = jwtEmail(t) || "signed in";

@@ -191,7 +191,7 @@
     }
     var LOCK = "<div class='sd-lock'><b>Sign in to see the figures.</b><span>Sharadar licenses them to you alone, so they open only in your own account. Everyone else sees only the counts.</span><button type='button' data-signin='1'>Sign in</button></div>";
     // Khalid 2026-12-25: no sign-in in the Windows app; his phone allows the computer once and the figures open by themselves.
-    if (win.jhDesktop && typeof win.jhDesktop.link === "function") LOCK = "<div class='sd-lock'><b>Allow this computer once.</b><span>Open JustHodl on your phone and tap Allow. The figures open here by themselves after that.</span><button type='button' data-signin='1'>Show the number</button></div>";
+    if ((function () { try { var d = win.jhDesktop || (win.top !== win && win.top.jhDesktop); return !!(d && typeof d.link === "function"); } catch (e) { return false; } })()) LOCK = "<div class='sd-lock'><b>Allow this computer once.</b><span>Open JustHodl on your phone and tap Allow. The figures open here by themselves after that.</span><button type='button' data-signin='1'>Show the number</button></div>";
     function shut(other) {
       OPEN = false; doc.body.setAttribute("data-sd-open", "0");
       ["sd-boardbox", "sd-onebox", "sd-rowsbox"].forEach(function (id) { $(id).hidden = true; });

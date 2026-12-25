@@ -566,6 +566,7 @@ function startTabs(ses, xSes) {
     store, homeUrl, getBounds: pageBounds, log,
     onState: (s) => { send('tabs', withQuotes(s)); followChartSymbol(); },
     onKey: (input) => handleKey(input, 'page'),
+    onSignIn: () => { if (link) link.ask(); },
   });
   // After the app updated itself it comes back on the same chart (symbol and settings live in the address).
   const resume = store.get('resumeChart');
@@ -839,7 +840,10 @@ function showLink() {
 }
 function closeLink() { if (linkWin && !linkWin.isDestroyed()) linkWin.close(); }
 function tellLink(s) {
-  if (s.linked === true) return closeLink();
+  if (s.linked === true) {
+    if (linkWin && !linkWin.isDestroyed()) { linkWin.webContents.send('link:state', { linked: true }); setTimeout(closeLink, 5000); }
+    return;
+  }
   if (linkWin && !linkWin.isDestroyed()) linkWin.webContents.send('link:state', { number: s.number || '', refused: !!s.refused });
 }
 // The pages get the sign-in where the site keeps one; a page that was drawn without it is drawn again.
@@ -853,7 +857,7 @@ async function giveSession(session) {
 function startLink() {
   link = new Link({
     post: (p, b) => door.post(p, b), name: require('node:os').hostname(), show: showLink, state: tellLink, session: giveSession, log,
-    linked: () => toast({ title: 'This computer is allowed', body: 'JustHodl opens here without a sign-in from now on.' }),
+    linked: () => toast({ title: 'Connected', body: 'This computer is allowed. JustHodl opens here without a sign-in from now on.' }),
   });
   const fromLink = (e) => !!linkWin && !linkWin.isDestroyed() && e.sender === linkWin.webContents;
   let codeId = '';
@@ -911,6 +915,11 @@ app.whenReady().then(async () => {
   // Tests only: the owner's cookie for a run, made by the build from the service secret.
   if (process.env.JH_E2E === '1' && process.env.JH_DOOR_COOKIE) {
     await ses.cookies.set({ url: SITE, name: DOOR_COOKIE, value: process.env.JH_DOOR_COOKIE, path: '/', secure: true, httpOnly: true, sameSite: 'lax', expirationDate: Date.now() / 1000 + 7200 }).catch((e) => log(`door cookie ${e && e.message}`));
+  }
+  // A new version starts without the pages' kept copies: an old one of the site's sign-in script opened Google's page (2026-12-25).
+  if (store.get('cleanFor') !== app.getVersion()) {
+    await ses.clearStorageData({ storages: ['serviceworkers', 'cachestorage'] }).catch((e) => log(`kept copies ${e && e.message}`));
+    store.set('cleanFor', app.getVersion());
   }
   await door.start().catch((e) => log(`door ${e && e.message}`));
 

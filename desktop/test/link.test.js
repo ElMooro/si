@@ -46,3 +46,15 @@ test('the bridge gives pages no key and no sign-in, and test runs never start it
   assert.match(page, /link: \(\) => ipcRenderer\.send\('page:link'\)/); assert.doesNotMatch(page, /X-JH-App|access_token|sendSync/);
   assert.match(main, /JH_E2E !== '1' \|\| process\.env\.JH_E2E_LINK === '1'\) startLink\(\)/); assert.doesNotMatch(read('renderer/link.html'), /src="http|script-src [^;"]*unsafe/);
 });
+test('a page that lost its sign-in on an allowed computer gets a new one, also when the first try brings none', async () => {
+  const { l, asked, waits, got } = make([{ linked: true }, { linked: true, session: null }, { linked: true, session: { access_token: 'c' } }]);
+  await l.start(); await l.ask(); assert.equal(got.shown, 0, 'no number is shown again'); assert.equal(got.sessions.length, 0); assert.equal(waits.at(-1), WAIT_MS, 'soon again, by itself');
+  await l.look(); assert.equal(got.sessions[0].access_token, 'c'); assert.deepEqual(asked.map((a) => a[1].session), [false, true, true]); assert.equal(waits.at(-1), RENEW_MS);
+});
+test('an old sign-in that has run out is replaced', () => {
+  const m = new Map([['k', JSON.stringify({ access_token: 'old', expires_at: 5 })]]), localStorage = { getItem: (k) => m.get(k) || null, setItem: (k, v) => m.set(k, v) };
+  assert.equal(new Function('localStorage', 'return ' + putSession('k', { access_token: 'new' }))(localStorage), true); assert.equal(JSON.parse(m.get('k')).access_token, 'new');
+});
+test('the window says Connected, and a new version starts without old kept copies of the pages', () => {
+  assert.match(read('renderer/link.js'), /'Connected'/); assert.match(read('main/main.js'), /cleanFor[\s\S]{0,200}serviceworkers/); assert.match(read('main/main.js'), /onSignIn: \(\) => \{ if \(link\) link\.ask\(\); \}/);
+});

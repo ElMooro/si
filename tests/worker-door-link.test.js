@@ -103,3 +103,18 @@ test('only the door can ask the data proxy for a sign-in, and only for the owner
   const hash = (s) => crypto.createHash('sha256').update(s).digest('hex'), H = require('./helpers/worker-userstore-preservation.cjs'), t = require('./fixtures/worker-owner-session/transition.json'), raw = read('justhodl-data-proxy', 'index.js');
   assert.equal(hash(H.peelSavedCopies(raw, t.path)), t.after_sha256); assert.equal(hash(H.peelOwnerSession(raw, t.path)), t.before_sha256);
 });
+test('the tap counts at once even while the store still says no, and the phone hears when the computer has it', async () => {
+  const { go, cookie, kv } = await world(), a = await go('open', {}), m = new Map();
+  globalThis.caches = { default: { match: async (r) => (m.has(r.url) ? new Response(m.get(r.url)) : undefined), put: async (r, v) => { m.set(r.url, await v.text()); } } };
+  try {
+    const old = kv.get.bind(kv); kv.get = async (k) => (k.startsWith('door:device:') ? null : old(k));            // a stale "no" near him
+    const said = await go('answer', { number: a.body.number }, { app: PHONE, cookie }); assert.equal(said.status, 200); assert.match(said.body.id, /^[A-Za-z0-9_-]{16}$/);
+    assert.equal((await go('connected', { id: said.body.id }, { app: PHONE, cookie })).body.connected, false, 'not before the computer asked');
+    assert.equal((await go('connected', { id: said.body.id }, { app: OTHER })).status, 401);
+    const b = await go('open', { session: true }); assert.equal(b.body.linked, true); assert.equal(b.body.session.access_token, 'a');
+    assert.equal((await go('open', {}, { app: OTHER, ip: '9.9.9.9' })).body.linked, false, 'only that computer');
+    assert.equal((await go('connected', { id: said.body.id }, { app: PHONE, cookie })).body.connected, true);
+    kv.get = old; kv.m.set('door:epoch', '5'); globalThis.__jhDoor = undefined;
+    assert.equal((await go('open', {})).body.linked, false, 'signing out everywhere forgets it, the quick copy too');
+  } finally { delete globalThis.caches; }
+});

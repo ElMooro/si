@@ -22,7 +22,7 @@ function classify(url) {
 }
 
 // Where an address goes when a page asks for it. fromX: the asking tab is X's own. how: 'here' (the same tab) or 'window' (a new one).
-// Answers 'stay' | 'tab' (a new tab of the app) | 'popup' (X's sign-in window) | 'browser' | 'deny'.
+// Answers 'stay' | 'tab' (a new tab of the app) | 'popup' (X's sign-in window) | 'browser' | 'link' (never a sign-in page: the app asks for this computer) | 'deny'.
 // X's tab holds other people's posts, so only X stays in it: every other link, the site's own included, goes to the browser.
 function decide(fromX, url, how) {
   const kind = classify(url);
@@ -37,7 +37,8 @@ function decide(fromX, url, how) {
     return 'deny';
   }
   if (kind === 'x') return 'tab';
-  if (kind === 'app' || kind === 'auth') return how === 'window' ? 'tab' : 'stay';
+  if (kind === 'auth') return 'link'; // no sign-in page in this app (2026-12-25): the computer's own recognition instead
+  if (kind === 'app') return how === 'window' ? 'tab' : 'stay';
   return kind === 'external' ? 'browser' : 'deny';
 }
 

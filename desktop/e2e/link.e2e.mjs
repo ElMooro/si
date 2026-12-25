@@ -36,9 +36,16 @@ const mine = fresh(); let a = await start(mine);
 const n = await until(a.number, 60000); check('a fresh copy shows a number and waits', !!n);
 await a.open(); let s = await until(async () => { const v = await a.sharadar(); return v && v.open === '0' && v.allow && v; }, 60000);
 check('before it is allowed Sharadar shows no rows and no sign-in', !!s && s.rows === 0 && !s.ask && !s.button, s);
+// The ways that showed him Google's page on 2026-12-25: Sharadar inside the chart's window, and a page that goes to a sign-in page.
+const framed = await until(() => a.page('/chart.html', "new Promise(function(ok){var f=document.getElementById('jh-t-frame');if(!f){f=document.createElement('iframe');f.id='jh-t-frame';f.src='/sharadar.html';document.body.appendChild(f);}var d=f.contentDocument,l=d&&d.getElementById('sd-lock1');ok(l&&l.innerText?{ask:/sign in/i.test(l.innerText),allow:/allow this computer/i.test(l.innerText)}:null)})"), 60000, 2000);
+check('Sharadar inside the chart window shows no sign-in either', !!framed && framed.allow && !framed.ask, framed);
+await a.page('/sharadar.html', "setTimeout(function(){location.href='https://accounts.google.com/'},50);1"); await sleep(6000);
+const went = await a.app.evaluate(({ webContents }) => webContents.getAllWebContents().map((x) => x.getURL()).filter((u) => /accounts\.google|supabase\.co/.test(u)).length);
+check('no page can open a sign-in page in the app', went === 0 && !!(await a.sharadar()), went);
 check('a wrong number allows nothing', (await phone('answer', { number: n === '111111' ? '222222' : '111111' })) === 404);
-let st = 0; await until(async () => { st = await phone('answer', { number: n }); return st === 200; }, 90000, 5000); allowed = a; check('the phone allows it', st === 200, st);
+let st = 0; await until(async () => { st = await phone('answer', { number: n }); return st === 200; }, 90000, 5000); allowed = a; const tapped = Date.now(); check('the phone allows it', st === 200, st);
 s = await until(async () => { const v = await a.sharadar(); return v && v.open === '1' && v.rows > 10 && v; }, 150000, 2000);
+check('it opens within half a minute of the tap', Date.now() - tapped < 30000, Math.round((Date.now() - tapped) / 1000) + ' s');
 check('Sharadar opens on the computer by itself, with its rows', !!s, s || await a.sharadar().catch(() => null));
 check('the window with the number is gone', !(await a.number().catch(() => '')));
 const kinds = await a.page('/sharadar.html', "Promise.all(['watchlist','trades'].map(function(k){return JustHodlAuth.getAccessToken().then(function(t){return fetch('https://api.justhodl.ai/owner-api/'+k,{headers:{Authorization:'Bearer '+t}}).then(function(r){return r.status})})}))").catch((e) => String(e).slice(0, 80));

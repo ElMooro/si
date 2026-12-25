@@ -25,7 +25,7 @@ test('X stays in the app, in a tab that lets nothing else in', () => {
   assert.equal(decide(false, 'https://x.com/ecb', 'here'), 'tab');
   assert.equal(decide(false, 'https://justhodl.ai/chart.html', 'window'), 'tab');
   assert.equal(decide(false, 'https://justhodl.ai/chart.html', 'here'), 'stay');
-  assert.equal(decide(false, 'https://accounts.google.com/o/oauth2', 'here'), 'stay');
+  for (const how of ['here', 'window']) for (const u of ['https://accounts.google.com/o/oauth2', 'https://abc.supabase.co/auth/v1/authorize?provider=google', 'https://www.facebook.com/login']) assert.equal(decide(false, u, how), 'link', 'no sign-in page opens in the app');
   assert.equal(decide(false, 'https://www.sec.gov/', 'window'), 'browser');
   assert.equal(decide(false, 'javascript:alert(1)', 'here'), 'deny');
   // from X's tab
