@@ -749,4 +749,17 @@ def eia_api(raw, wanted=None):
         yield sid, sorted(map(list, o.items()))
 
 
-READERS = {"table_csv": table_csv, "sdmx": sdmx_csv, "worldbank": worldbank, "eia": eia_xls, "after_notes": after_notes, "named": named, "nyfed_rates": nyfed_rates, "claims": claims, "desk": desk_operations, "fhfa": fhfa, "book": book, "hqm": hqm, "cslt": cslt, "sdmx_xml": sdmx_xml, "boj": boj, "fiscal": fiscal, "recessions": recessions, "html_table": html_table, "long_csv": long_csv, "wide_csv": wide_csv, "dfa": dfa, "panel": panel, "partners": partners, "bis_wide": bis_wide, "eia_api": eia_api}
+def bea_api(raw, wanted=None):
+    """BEA's own data service (balance of payments, investment position), one answer: [{TimeSeriesId, TimePeriod, DataValue}]."""
+    acc = {}
+    for r in json.loads(raw):
+        k, t = r.get("TimeSeriesId"), str(r.get("TimePeriod"))
+        v = num(str(r.get("DataValue")).replace(",", ""))
+        g = re.fullmatch(r"(\d{4})Q([1-4])", t)
+        if v is not None and (g or re.fullmatch(r"\d{4}", t)) and (wanted is None or k in wanted):
+            acc.setdefault(k, {})["%s-%02d-01" % (g.group(1), 3 * int(g.group(2)) - 2) if g else t + "-01-01"] = v
+    for k, o in acc.items():
+        yield k, sorted(map(list, o.items()))
+
+
+READERS = {"bea_api": bea_api, "table_csv": table_csv, "sdmx": sdmx_csv, "worldbank": worldbank, "eia": eia_xls, "after_notes": after_notes, "named": named, "nyfed_rates": nyfed_rates, "claims": claims, "desk": desk_operations, "fhfa": fhfa, "book": book, "hqm": hqm, "cslt": cslt, "sdmx_xml": sdmx_xml, "boj": boj, "fiscal": fiscal, "recessions": recessions, "html_table": html_table, "long_csv": long_csv, "wide_csv": wide_csv, "dfa": dfa, "panel": panel, "partners": partners, "bis_wide": bis_wide, "eia_api": eia_api}
