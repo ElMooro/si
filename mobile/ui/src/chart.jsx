@@ -1,5 +1,5 @@
 // The Chart tab: search, ranges, styles, indicators, compare, drawing, what the engines say, and Share.
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Icon, open, close, toast, backs, Skel, Empty, Seg } from './lib/ui.jsx';
 import { get, set as keep, signal, useSignal, useStore } from './lib/store.js';
 import { buzz, native } from './lib/native.js';
@@ -45,7 +45,7 @@ export function ChartTab({ on }) {
   const inksOf = (s) => get('ink:' + s, []);
 
   useEffect(() => {
-    const c = chart.current = new Chart(plot.current, inkEl.current, { onMove: (b) => setHover(b), onInk: (what, v) => {
+    const c = chart.current = new Chart(plot.current, inkEl.current, { onMove: (b, i, before) => setHover(b && { ...b, was: before ? before.close : null }), onInk: (what, v) => {
       const s = symbol.value;
       if (what === 'add') {
         if (v.k === 'text') { askNote((t) => { if (t) put([...inksOf(s), { ...v, t }]); }); return; }
@@ -80,9 +80,10 @@ export function ChartTab({ on }) {
   useEffect(() => { setHover(null); setSel(null); setName(nameOf(sym)); setCmp((c) => c.filter((x) => x !== sym)); }, [sym]);
   useEffect(() => { load(); }, [sym, iv, r, set.style, set.view, set.log, set.inds.join(), cmp.join()]);
   useEffect(() => { if (q && chart.current) chart.current.tick(q.px); }, [q && q.px]);
-  useEffect(() => { const c = chart.current; c.setTool(draw ? tool : null); c.color = ink; }, [draw, tool, ink]);
+  // before the screen shows the pen, so the first stroke counts however quick the finger is
+  useLayoutEffect(() => { const c = chart.current; if (!c) return; c.setTool(draw ? tool : null); c.color = ink; }, [draw, tool, ink]);
+  useEffect(() => { const c = chart.current; c.setTool(draw ? tool : null); c.color = ink; }, []);
   useEffect(() => { const b = () => { if (draw) { setDraw(false); return true; } if (wide) { turn(false); return true; } return false; }; backs.push(b); return () => backs.splice(backs.indexOf(b), 1); }, [draw, wide]);
-  useEffect(() => { if (!on || !draw) return undefined; return undefined; }, [on]);
 
   const mine = (useSignal(me), owns());
   const turn = (w) => { setWide(w); native('turn', { wide: w }).catch(() => {}); };
@@ -103,8 +104,8 @@ export function ChartTab({ on }) {
     </div>
     <div class="quote">
       {pxNow != null ? <><span class="v n">{ho ? px(ho.close) : px(pxNow)}</span>
-        {ho ? <span class={'c n ' + tone(ho.close - ho.open)}>{pct((ho.close / ho.open - 1) * 100)}</span> : move != null ? <span class={'c n ' + tone(move)}>{pct(move)}</span> : null}
-        {ho ? <span class="o n">{when(ho.time, daily)}<br />{ho.open !== ho.close ? `High ${px(ho.high)}, low ${px(ho.low)}` : ' '}</span> : shown && set.view === 'yoy' ? <span class={'o n ' + tone(shown.close)}>{pct(shown.close, 1)}<br />{when(shown.time, daily)}</span> : q && q.at ? <span class="o">{!daily && followOf(sym) ? <>Hours from {followOf(sym)}<br /></> : null}{fresh(q.at)}</span> : last ? <span class="o">{when(last.time, daily)}</span> : null}</> : null}
+        {ho ? ho.was > 0 ? <span class={'c n ' + tone((ho.close / ho.was - 1) * 100)}>{pct((ho.close / ho.was - 1) * 100)}</span> : null : move != null ? <span class={'c n ' + tone(move)}>{pct(move)}</span> : null}
+        {ho ? <span class="o n">{when(ho.time, daily)}<br />{ho.high !== ho.low ? `High ${px(ho.high)}, low ${px(ho.low)}` : ' '}</span> : shown && set.view === 'yoy' ? <span class={'o n ' + tone(shown.close)}>{pct(shown.close, 1)}<br />{when(shown.time, daily)}</span> : q && q.at ? <span class="o">{!daily && followOf(sym) ? <>Hours from {followOf(sym)}<br /></> : null}{fresh(q.at)}</span> : last ? <span class="o">{when(last.time, daily)}</span> : null}</> : null}
     </div>
     <div class={'plot' + (draw ? ' drawing' : '')}>
       <div class="lw" ref={plot} /><canvas class="ink" ref={inkEl} />

@@ -85,7 +85,7 @@ function Past({ p, unit, how }) {
 const WHICH = [['key', 'Big ones'], ['us', 'All US'], ['world', 'World'], ['earn', 'Earnings']];
 export function CalendarTab({ on }) {
   const { list, now, c } = useCal(on), [f, setF] = useStore('calWhich', 'key'), box = useRef(null), strip = useRef(null), today = E.dayKey(now), [sel, setSel] = useState(today), jump = useRef(0), put = useRef('');
-  const [e] = useDoc(f === 'earn' ? 'data/earnings.json' : null), er = useMemo(() => (e ? quickfeeds.earningsSoon(e, Date.now(), { days: 21, limit: 120 }) : null), [e]);
+  const [e] = useDoc(f === 'earn' ? 'data/earnings.json' : null), er = useMemo(() => (e ? quickfeeds.earningsSoon({ upcoming: (e.upcoming || []).filter((x) => x && (x.sp500 || +x.mcap_b >= 0.5)) }, Date.now(), { days: 21, limit: 300 }) : null), [e]);
   const days = useMemo(() => { const m = new Map(); if (f === 'earn') { for (const x of er || []) { if (!m.has(x.date)) m.set(x.date, []); m.get(x.date).push(x); } return m; } for (const r of list || []) if (E.FILTER[f](r)) { const k = E.dayKey(r.at); if (!m.has(k)) m.set(k, []); m.get(k).push(r); } return m; }, [list, f, er]);
   const marks = useMemo(() => { const m = {}; for (const r of list || []) { const k = E.dayKey(r.at); if (E.FILTER.key(r)) m[k] = 'key'; else if (!m[k] && r.c === 'US' && r.i > 1) m[k] = 'has'; } return m; }, [list]);
   const all = useMemo(() => { const k0 = E.noon(today); return Array.from({ length: 7 + 22 }, (_, i) => E.dayKey(k0 + (i - 7) * 86400000)).filter((k) => ![0, 6].includes(new Date(E.noon(k)).getUTCDay()) || k === today || days.has(k)); }, [today, days]);

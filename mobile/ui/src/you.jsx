@@ -1,6 +1,6 @@
 // The You tab: the account, his name on the feed, price alerts, his computer's watchlists, updates. Also signing in.
 import { useEffect, useState } from 'preact/hooks';
-import { Icon, open, close, page, toast, Sec, Avatar, Empty, Skel, Canvas } from './lib/ui.jsx';
+import { Icon, open, close, page, stack, toast, Sec, Avatar, Empty, Skel, Canvas } from './lib/ui.jsx';
 import { native, buzz, on } from './lib/native.js';
 import { get, set as keep, useStore, useSignal } from './lib/store.js';
 import { me, owns, token, withPassword, withGoogle, withLink, signUp, askCode, giveCode, arrived, out, JOIN } from './lib/auth.js';
@@ -26,8 +26,8 @@ export function SignIn({ done, isNew }) {
       <input class="fld" type="email" autocomplete="username" placeholder="E-mail" aria-label="E-mail" value={e} onInput={(x) => setE(x.target.value)} /><div style="height:8px" />
       <input class="fld" type="password" autocomplete={fresh ? 'new-password' : 'current-password'} placeholder="Password" aria-label="Password" value={p} onInput={(x) => setP(x.target.value)} /><div style="height:12px" />
       <button class="btn gold" disabled={b || !e.includes('@') || p.length < (fresh ? 8 : 1)}>{fresh ? 'Create account' : 'Sign in'}</button>
-      {fresh ? null : <button type="button" class="lnk" style="width:100%;padding:14px" disabled={b || !e.includes('@')} onClick={() => go(async () => { await withLink(e.trim()); setNote('Check your mail and open the link on this phone.'); })}>E-mail me a link instead</button>}</form>}
-    {JOIN ? <button class="lnk goldc" style="width:100%;padding:14px" onClick={() => { setFresh(!fresh); setNote(''); }}>{fresh ? 'I have an account' : 'New here? Create an account'}</button> : null}
+      {fresh ? null : <button type="button" class="lnk" style="width:100%;padding:14px;margin:0" disabled={b || !e.includes('@')} onClick={() => go(async () => { await withLink(e.trim()); setNote('Check your mail and open the link on this phone.'); })}>E-mail me a link instead</button>}</form>}
+    {JOIN ? <button class="lnk goldc" style="width:100%;padding:14px;margin:0" onClick={() => { setFresh(!fresh); setNote(''); }}>{fresh ? 'I have an account' : 'New here? Create an account'}</button> : null}
     {note ? <p role="alert" class="mut" style="padding:12px 0 0;text-align:center">{note}</p> : b ? <p class="mut" style="padding:12px 0 0;text-align:center">One moment…</p> : null}
   </div>;
 }
@@ -39,7 +39,9 @@ function Code({ done }) {
 }
 export function Welcome() {
   const start = (isNew) => open(({ close: x }) => <SignIn done={x} isNew={isNew} />, { low: true, title: isNew ? 'Create an account' : 'Sign in', key: 'signin' });
-  return <main class="tab on" style="bottom:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 24px calc(var(--sb) + 26px)"><Rays /><div class="brand" style="font-size:46px;flex:none">JustHodl</div><p class="say" style="margin:10px 0 28px;color:#c5c9d1">{JOIN ? <>Charts, views and votes.<br />The best chart rises to the top.</> : <>Your whole system,<br />on your phone.</>}</p>{JOIN ? <><button class="btn gold" onClick={() => start(true)}>Create an account</button><div style="height:10px" /></> : null}<button class={'btn ' + (JOIN ? 'line' : 'gold')} onClick={() => start(false)}>Sign in</button><button class="lnk" style="padding:16px 0 0" onClick={() => open(({ close: x }) => <Code done={x} />, { low: true, title: 'Trouble signing in?' })}>Trouble signing in?</button></main>;
+  // Android may have closed the app while the browser was open: what the browser brought back still opens the sheet that says it.
+  const back = useSignal(arrived); useEffect(() => { if (back && (back.err || back.busy) && !stack.value.some((x) => x.key === 'signin')) start(false); }, [back]);
+  return <main class="tab on" style="bottom:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 24px calc(var(--sb) + 26px)"><Rays /><div class="brand" style="font-size:46px;flex:none">JustHodl</div><p class="say" style="margin:10px 0 28px;color:#c5c9d1">{JOIN ? <>Charts, views and votes.<br />The best chart rises to the top.</> : <>Your whole system,<br />on your phone.</>}</p>{JOIN ? <><button class="btn gold" onClick={() => start(true)}>Create an account</button><div style="height:10px" /></> : null}<button class={'btn ' + (JOIN ? 'line' : 'gold')} onClick={() => start(false)}>Sign in</button><button class="lnk" style="padding:16px 0;margin:0 0 -12px" onClick={() => open(({ close: x }) => <Code done={x} />, { low: true, title: 'Trouble signing in?' })}>Trouble signing in?</button></main>;
 }
 const Rays = () => <Canvas h={() => window.innerHeight * 0.56} style={{ position: 'absolute', top: 0, left: 0 }} draw={(x, w, h) => { let raf = 0; const t0 = performance.now(), N = 180, v = Array.from({ length: N }, (_, i) => Math.sin(i * 0.31) * 0.5 + Math.sin(i * 0.083 + 1) * 0.8 + Math.sin(i * 1.7) * 0.25); const go = (t) => { const e = Math.min(1, (t - t0) / 1400), k = 1 - (1 - e) ** 3; x.clearRect(0, 0, w, h); const cx = w / 2, cy = h * 0.52, R = Math.min(w, h) * 0.29; for (let i = 0; i < N; i++) { const a = i / N * 6.2832 - 1.57 + (t - t0) / 90000, q = v[i] * Math.min(1, Math.max(0, k * 1.7 - i / N * 0.7)), r = R + q * R * 0.42; x.strokeStyle = q >= 0 ? `rgba(255,193,69,${0.35 + q * 0.6})` : `rgba(140,146,158,${0.25 - q * 0.4})`; x.lineWidth = 2.4; x.lineCap = 'round'; x.beginPath(); x.moveTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); x.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); x.stroke(); } raf = requestAnimationFrame(go); }; raf = requestAnimationFrame(go); return () => cancelAnimationFrame(raf); }} />;
 

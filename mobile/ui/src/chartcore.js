@@ -27,7 +27,12 @@ export class Chart {
       trackingMode: { exitMode: 0 },
     });
     this.series = []; this.bars = []; this.shapes = []; this.pat = null; this.sel = null; this.tool = null; this.color = C.gold;
-    this.c.subscribeCrosshairMove((p) => { const i = p && p.time != null && p.point ? this.indexOf(p.time) : -1; this.onMove(i >= 0 ? this.view[i] || null : null, i); });
+    this.c.subscribeCrosshairMove((p) => { const i = p && p.time != null && p.point ? this.indexOf(p.time) : -1; 
+      // A reading belongs to a finger that is down. The phone also sends a made-up mouse after every tap, and that one leaves no reading.
+      if (i >= 0 && !this.down) { clearTimeout(this.wipe); this.wipe = setTimeout(() => this.c && !this.over && this.c.clearCrosshairPosition(), 0); return; }
+      this.onMove(i >= 0 ? this.view[i] || null : null, i, i > 0 ? this.view[i - 1] : null); });
+    el.addEventListener('pointerdown', () => { this.down = true; }, { passive: true, capture: true });
+    for (const e of ['pointerup', 'pointercancel']) window.addEventListener(e, this.lift = this.lift || (() => { if (!this.down) return; this.down = false; setTimeout(() => { if (this.over || this.down) return; this.c.clearCrosshairPosition(); this.onMove(null, -1); }, 0); }), { passive: true, capture: true });
     // Our ink follows the library's chart: looked at while something moves and a little after, then the phone rests.
     this.loop = () => { this.paint(); this.raf = performance.now() < this.until ? requestAnimationFrame(this.loop) : 0; };
     this.stir = (ms) => { this.until = Math.max(this.until || 0, performance.now() + (typeof ms === 'number' ? ms : 2500)); if (!this.raf) this.raf = requestAnimationFrame(this.loop); };
@@ -36,7 +41,7 @@ export class Chart {
     this.c.timeScale().subscribeVisibleLogicalRangeChange(() => this.stir(500));
     this.hold();
   }
-  gone() { cancelAnimationFrame(this.raf); this.until = 0; this.stir = () => {}; this.ro.disconnect(); this.c.remove(); }
+  gone() { this.over = true; for (const e of ['pointerup', 'pointercancel']) window.removeEventListener(e, this.lift, { capture: true }); cancelAnimationFrame(this.raf); this.until = 0; this.stir = () => {}; this.ro.disconnect(); this.c.remove(); }
 
   // times are sorted, so a drawing keeps its place when the bars behind it change
   indexOf(t) { const b = this.view || []; let lo = 0, hi = b.length - 1; while (lo <= hi) { const m = (lo + hi) >> 1; if (b[m].time === t) return m; b[m].time < t ? lo = m + 1 : hi = m - 1; } return -1; }
@@ -87,12 +92,14 @@ export class Chart {
         this.c.priceScale('vol').applyOptions({ scaleMargins: { top: 0.84, bottom: 0 } });
         s.setData(bars.map((b) => ({ time: b.time, value: b.value || 0, color: b.close >= b.open ? 'rgba(47,219,147,.32)' : 'rgba(255,96,118,.32)' })));
       }
-      if (has('ma')) for (const [n, col] of [[20, C.cyan], [50, C.gold], [200, C.violet]]) { const m = sma(cl, n); if (m[m.length - 1] != null) { line(from(m), col, 1); this.legend.push([`Average ${n}`, col, m[m.length - 1]]); } }
-      if (has('ema')) for (const [n, col] of [[9, '#7fd1ae'], [21, '#f29b8b']]) { const m = ema(cl, n); line(from(m), col, 1); this.legend.push([`Fast ${n}`, col, m[m.length - 1]]); }
+      // inside the day the long averages lie far away: they may not squeeze the price
+      const calm = daily ? {} : { autoscaleInfoProvider: () => null };
+      if (has('ma')) for (const [n, col] of daily ? [[20, C.cyan], [50, C.gold], [200, C.violet]] : [[20, C.cyan], [50, C.gold]]) { const m = sma(cl, n); if (m[m.length - 1] != null) { line(from(m), col, 1, 0, calm); this.legend.push([`Average ${n}`, col, m[m.length - 1]]); } }
+      if (has('ema')) for (const [n, col] of [[9, '#7fd1ae'], [21, '#f29b8b']]) { const m = ema(cl, n); line(from(m), col, 1, 0, calm); this.legend.push([`Fast ${n}`, col, m[m.length - 1]]); }
       if (has('bb')) { const b = boll(cl); for (const k of [0, 2]) line(from(b.map((x) => x && x[k])), 'rgba(90,162,255,.75)', 1); line(from(b.map((x) => x && x[1])), 'rgba(90,162,255,.4)', 1, 0, { lineStyle: 2 }); }
       if (has('vwap') && !daily) line(from(vwap(bars)), '#fff', 1, 0, { lineStyle: 2 });
       compare.forEach((k, i) => { const col = [C.cyan, C.violet, '#f29b8b'][i % 3]; line(k.bars.map((b) => ({ time: b.time, value: b.close })), col, 2); this.legend.push([k.name, col, null]); });
-      if (has('pat') && daily) { try { const d = bars.slice(-900), t0 = d[Math.max(0, d.length - 130)].time; let r = patterns.detect(d); this.pat = r = { ...r, zones: r.zones.filter((z) => z.t1 >= t0).slice(-2), shapes: r.shapes.filter((s) => s.pts[s.pts.length - 1].t >= t0).slice(-3), lines: r.lines.filter((l) => l.t1 >= t0).slice(-5) }; createSeriesMarkers(this.main, r.markers.filter((m) => m.text).slice(-6).map((m) => ({ ...m, size: 0.8 }))); } catch (e) { this.pat = null; } }
+      if (has('pat') && daily) { try { const d = bars.slice(-900), t0 = d[Math.max(0, d.length - 130)].time; let r = patterns.detect(d); this.pat = r = { ...r, zones: r.zones.filter((z) => z.t1 >= t0).slice(-2), shapes: r.shapes.filter((s) => s.pts[s.pts.length - 1].t >= t0).slice(-3), lines: r.lines.filter((l) => l.t1 >= t0).slice(-5) }; createSeriesMarkers(this.main, r.markers.filter((m) => m.text).slice(-4).map((m, i, l) => ({ ...m, text: i === l.length - 1 ? m.text : '', size: 0.8 }))); } catch (e) { this.pat = null; } }
     }
     let pane = 1;
     for (const k of LOWER.filter(has)) {
@@ -183,7 +190,7 @@ export class Chart {
     for (const z of this.pat.zones.slice(-3)) { const a = P(z.t0, z.hi), b = P(z.t1, z.lo); if (!a || !b) continue; x.fillStyle = z.color; x.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); x.strokeStyle = rgba(z.stroke); x.globalAlpha = 0.5; x.strokeRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); x.globalAlpha = 1; }
     for (const s of this.pat.shapes) { const q = s.pts.map((p) => P(p.t, p.p)); if (q.some((k) => !k)) continue; x.strokeStyle = rgba(s.color); x.lineWidth = s.w || 1.5; x.setLineDash(s.dash ? [4, 3] : []); x.beginPath(); q.forEach((k, i) => (i ? x.lineTo(...k) : x.moveTo(...k))); x.stroke(); }
     let used = [];
-    for (const l of [...this.pat.lines].reverse()) { const a = P(l.t0, l.px), b = P(l.t1, l.px); if (!a || !b || b[0] < 0) continue; x.strokeStyle = rgba(l.color); x.lineWidth = l.w || 1; x.setLineDash(l.dash ? [5, 4] : []); x.beginPath(); x.moveTo(...a); x.lineTo(b[0], a[1]); x.stroke(); if (l.lab && !used.some((y) => Math.abs(y - a[1]) < 14) && used.length < 3) { used.push(a[1]); x.font = '500 10px Geist'; x.fillStyle = rgba(l.color); const tw = x.measureText(l.lab).width; x.fillText(l.lab, Math.max(6, Math.min(a[0] + 2, b[0] - tw)), a[1] - 4); } }
+    for (const l of [...this.pat.lines].reverse()) { const a = P(l.t0, l.px), b = P(l.t1, l.px); if (!a || !b || b[0] < 0) continue; x.strokeStyle = rgba(l.color); x.lineWidth = l.w || 1; x.setLineDash(l.dash ? [5, 4] : []); x.beginPath(); x.moveTo(...a); x.lineTo(b[0], a[1]); x.stroke(); if (l.lab && !used.some((y) => Math.abs(y - a[1]) < 14) && used.length < 1) { used.push(a[1]); x.font = '500 10px Geist'; x.fillStyle = rgba(l.color); const tw = x.measureText(l.lab).width; x.fillText(l.lab, Math.max(6, Math.min(a[0] + 2, b[0] - tw)), a[1] - 4); } }
     x.setLineDash([]);
   }
   shape(x, s, right, on) {

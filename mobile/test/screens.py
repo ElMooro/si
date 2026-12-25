@@ -103,10 +103,10 @@ def phase(k, name, f):
         k.clear()
 
 
-def owner(b, size=(412, 892), who="owner", parts="calendar chart share more small"):
+def owner(b, size=(412, 892), who="owner", parts="calendar chart share more small rough"):
     k = Phone(b, who, size)
     today(k)
-    for n, f in (("calendar", calendar), ("chart", chart), ("share", share), ("more", more), ("small", small)):
+    for n, f in (("calendar", calendar), ("chart", chart), ("share", share), ("more", more), ("small", small), ("rough", rough)):
         if n in parts.split():
             phase(k, n, f)
     k.tab("More")
@@ -192,6 +192,8 @@ def calendar(k):
     k.p.wait_for_timeout(5000)
     k.shot("release-chart")
     check(k.p.locator(".plot .wait").count() == 0, "calendar: a release opens its chart")
+    said = k.p.evaluate("()=>[document.querySelector('.quote .v').innerText.replace(/[^0-9.]/g,''), window.__chart.bars.slice(-1)[0].close, document.querySelector('.quote .o').innerText]")
+    check(float(said[0]) == round(said[1], 2), f"chart: opened by a tap it shows the latest figure, not one under the tap ({said})")
     k.back()
     check(k.p.locator(".sheet .tab3").count() == 1 and k.p.locator("nav.bar .on").inner_text().strip() == "Calendar", "back from the chart returns to the release")
     k.clear()
@@ -261,6 +263,7 @@ def chart(k):
     k.back()
     k.p.wait_for_timeout(1500)
     k.tap("Draw")
+    k.p.wait_for_timeout(500)
     box = k.p.locator("canvas.ink").first.bounding_box()
     def drag(a, b_):
         k.p.mouse.move(box["x"] + a[0] * box["width"], box["y"] + a[1] * box["height"]); k.p.mouse.down()
@@ -288,6 +291,67 @@ def chart(k):
     k.p.locator(".low .chip").last.tap()
     k.p.wait_for_timeout(500)
     k.p.get_by_label("Add to watchlist").tap()
+
+
+def hold(k, x, y, after):
+    """A finger that stays on the glass, moves and lifts."""
+    t = k.c.new_cdp_session(k.p)
+    at = lambda a, b: [{"x": a, "y": b}]
+    t.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": at(x, y)})
+    k.p.wait_for_timeout(500)
+    t.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": at(x + 25, y)})
+    k.p.wait_for_timeout(250)
+    after()
+    t.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    k.p.wait_for_timeout(400)
+
+
+def rough(k):
+    """A bad day: a finger resting on the chart, no signal, a slow signal, and the way back from both."""
+    k.tab("Chart")
+    k.p.wait_for_timeout(2500)
+    now = k.p.locator(".quote").inner_text()
+    held = []
+    b = k.p.locator(".plot").bounding_box()
+    hold(k, b["x"] + b["width"] * 0.4, b["y"] + b["height"] * 0.5, lambda: (held.append(k.p.locator(".quote").inner_text()), k.shot("chart-held", 0.1)))
+    check(held[0] != now and "High" in held[0], f"chart: a resting finger reads one bar ({held[0]!r})")
+    check("High" not in k.p.locator(".quote").inner_text(), "chart: the reading goes when the finger lifts")
+    k.p.evaluate("()=>{for(const x of Object.keys(sessionStorage))sessionStorage.removeItem(x)}")
+    k.c.route("**/_jh/**", lambda r: r.abort())
+    for tool in ("Best trades", "Heat map", "Alarms"):
+        k.tab("More")
+        k.p.locator(".tab.on .tool, .tab.on .row", has_text=tool).first.tap()
+        k.p.wait_for_timeout(1500)
+        check(len(k.p.locator(".sheet").inner_text()) > 40, f"no signal: {tool} still says something")
+        k.shot("nosignal-" + tool.split()[0].lower())
+    k.tab("Chart")
+    k.p.locator(".rng button", has_text="1W").tap()
+    k.p.wait_for_timeout(3000)
+    k.shot("nosignal-chart")
+    said = k.p.locator(".ch").inner_text()
+    k.c.unroute("**/_jh/**")
+    if k.p.locator(".plot .wait").count():
+        check("Try again" in said, "no signal: the chart offers to try again")
+        k.tap("Try again")
+        k.p.wait_for_timeout(5000)
+    check(k.p.locator(".plot .wait").count() == 0, "the chart is back when the signal is")
+    k.p.locator(".rng button", has_text="1Y").tap()
+
+    def slow(r):
+        time.sleep(1.2)
+        r.continue_()
+    k.c.route("**/_jh/**", slow)
+    k.p.locator(".ch .sy").tap()
+    k.p.get_by_role("textbox", name="Search").fill("AMD")
+    k.p.wait_for_timeout(5000)
+    k.p.locator(".sheet .scroll .row").first.tap()
+    k.p.wait_for_timeout(300)
+    k.shot("slow-chart")
+    for t in ("Today", "Calendar", "Feed", "Chart"):
+        k.tab(t)
+    k.p.wait_for_timeout(9000)
+    check(k.p.locator(".plot .wait").count() == 0 and "AMD" in k.p.locator(".ch .sy").inner_text(), "slow signal: the chart still comes")
+    k.c.unroute("**/_jh/**")
 
 
 def share(k):

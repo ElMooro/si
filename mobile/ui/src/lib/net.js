@@ -43,7 +43,7 @@ export function proxy(path, { ttl = 60000, ms } = {}) {
   const key = 'p:' + path, hit = mem.get(key), now = Date.now();
   if (hit && hit.doc !== undefined && now - hit.at < ttl) return Promise.resolve(hit.doc);
   if (hit && hit.p) return hit.p;
-  const p = ask('/_jh/p/' + path, ms).then((r) => { mem.set(key, { at: Date.now(), doc: r.doc }); return r.doc; }, (e) => { mem.delete(key); throw e; });
+  const p = ask('/_jh/p/' + path, ms).then((r) => { mem.set(key, { at: Date.now(), doc: r.doc }); return r.doc; }, (e) => { if (hit && hit.doc !== undefined) { mem.set(key, { at: hit.at, doc: hit.doc }); return hit.doc; } mem.delete(key); throw e; });
   mem.set(key, { ...(hit || { at: 0 }), p });
   return p;
 }

@@ -137,6 +137,13 @@ check(await p.evaluate(() => /Bitcoin/i.test((document.querySelector('.ch .sy') 
 sh("am start -W -a android.intent.action.VIEW -d 'ai.justhodl.app://signin?code=made-up'"); await wait(4000);
 check(top().includes('.Main'), 'the way back from the sign-in reaches the app');
 
+// 5b. large words, as set in the phone's own settings: nothing is cut off at the side and nothing stands on something else
+sh('settings put system font_scale 1.3'); await wait(1500); sh(`am force-stop ${APP}`); await wait(800); start(); await wait(6000); p = await page();
+await until(() => p.evaluate(() => /^\d,\d{3}\./.test((document.querySelector('.hero .v') || {}).innerText || '')), 45000, 'Today in large words');
+const cut = () => p.evaluate(() => { const o = []; for (const e of document.querySelectorAll('.tab.on *, nav.bar *')) { const r = e.getBoundingClientRect(); if (r.width && r.right > innerWidth + 2 && !e.closest('.hs,.strip,.pens,svg,canvas,.lw')) o.push(e.className + ' ' + Math.round(r.right)); } for (const e of document.querySelectorAll('.tab.on button b, nav.bar span, .rng button, .pills button, .kit span, .fig b')) if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).textOverflow !== 'ellipsis' && getComputedStyle(e).display !== 'inline') o.push('cut: ' + e.innerText.slice(0, 20)); return o.slice(0, 6); });
+for (const t of ['Today', 'Calendar', 'Chart', 'Feed', 'More']) { await tab(t); await wait(t === 'Chart' ? 5000 : 2500); shot('large-' + t.toLowerCase()); const c = await cut(); check(!c.length, `large words: ${t} fits ${c.join(' | ')}`); }
+sh('settings put system font_scale 1.0'); await wait(1500); sh(`am force-stop ${APP}`); await wait(800); start(); await wait(6000); p = await page();
+
 // 6. no signal, then a newer file over the old one
 await tab('Today'); await wait(3000);
 sh('cmd connectivity airplane-mode enable'); await wait(3000); sh(`am force-stop ${APP}`); await wait(800); start(); await wait(7000);

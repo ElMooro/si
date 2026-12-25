@@ -85,7 +85,7 @@ function Compose({ ctx }) {
       {svOn ? <div class="card pad"><div class="hs" style="padding:0;margin:0 -16px 12px;padding-left:16px">{ASK(s).map(([a, o]) => <button class={'chip' + (q === a ? ' on' : '')} key={a} onClick={() => { buzz(); setQ(a); setOps(o); }}>{a}</button>)}</div>
         <input class="fld" value={q} maxLength={120} aria-label="Question" onInput={(e) => setQ(e.target.value)} />
         {ops.map((o, i) => <div style="display:flex;gap:6px;margin-top:8px;align-items:center" key={i}><input class="fld" value={o} maxLength={40} aria-label={'Answer ' + (i + 1)} placeholder={'Answer ' + (i + 1)} onInput={(e) => setOps((l) => l.map((x, j) => (j === i ? e.target.value : x)))} />{ops.length > 2 ? <button class="ib" aria-label="Remove answer" onClick={() => setOps((l) => l.filter((_, j) => j !== i))}><Icon n="close" s={18} /></button> : null}</div>)}
-        {ops.length < 5 ? <button class="lnk" style="padding:12px 2px" onClick={() => setOps((l) => [...l, ''])}>Add an answer</button> : null}
+        {ops.length < 5 ? <button class="lnk" style="padding:12px 2px;margin:0" onClick={() => setOps((l) => [...l, ''])}>Add an answer</button> : null}
         <div class="lab" style="padding-left:0">Open for</div><Seg of={ENDS} v={ends} set={setEnds} /></div> : null}
       <div class="row" style="padding:12px 2px"><div class="m"><b>My levels</b><small>Entry, target and stop</small></div><Switch on={lvOn} set={setLvOn} label="My levels" /></div>
       {lvOn ? <div style="display:flex;gap:8px;padding-bottom:12px">{lvl('entry', 'Entry')}{lvl('target', 'Target')}{lvl('stop', 'Stop')}</div> : null}

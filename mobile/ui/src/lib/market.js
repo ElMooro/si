@@ -3,6 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import alerts from 'desk/main/alerts';
 import { proxy, proxyOrNull, docOrNull } from './net.js';
 import { api } from './floor.js';
+import { endOf } from './session.js';
 
 export const SPX = '^GSPC';
 export const NAMES = { '^GSPC': 'S&P 500', '^IXIC': 'Nasdaq Composite', '^NDX': 'Nasdaq 100', '^DJI': 'Dow Jones Industrial Average', '^RUT': 'Russell 2000', '^VIX': 'VIX volatility index', '^TNX': 'US 10-year yield', 'DX-Y.NYB': 'US dollar index', 'GC=F': 'Gold', 'SI=F': 'Silver', 'CL=F': 'Crude oil (WTI)', 'BZ=F': 'Brent oil', 'NG=F': 'Natural gas', 'HG=F': 'Copper', 'BTC-USD': 'Bitcoin', 'ETH-USD': 'Ether', 'EURUSD=X': 'Euro in dollars', SPY: 'S&P 500 fund (SPY)' };
@@ -91,7 +92,7 @@ const minutes = async (t, m, s, d) => toBars(await proxy(`ohlc?ticker=${enc(t.re
 export async function insideDay(sym, m, s, d) {
   if (!FOLLOWS[sym]) return minutes(sym, m, s, d);
   const [b, own] = await Promise.all([minutes(FOLLOWS[sym], m, s, d), proxy(`yf-ohlc?symbol=${enc(sym)}&range=${d > 60 ? '1y' : d > 20 ? '3mo' : '1mo'}&nowarehouse=1`, { ttl: 60000 }).then((x) => toBars(x))]);
-  const close = new Map(own.map((x) => [x.time, x.close])), last = new Map(), reg = b.filter((x) => { const q = x.time % DAY; return q >= 570 * 60 && q < 960 * 60; });
+  const close = new Map(own.map((x) => [x.time, x.close])), last = new Map(), reg = b.filter((x) => { const q = x.time % DAY; return q >= 570 * 60 && q < endOf(Math.floor(x.time / DAY) * DAY); });
   for (const x of reg) last.set(Math.floor(x.time / DAY) * DAY, x.close);
   let k = 0; const f = new Map(); for (const [t, c] of last) { if (close.has(t)) k = close.get(t) / c; if (k) f.set(t, k); }
   const first = [...f.values()][0]; if (!first) throw new Error('no scale');
@@ -107,7 +108,7 @@ export async function season(sym) {
 // The big line on Today: as much as the span needs and no more. [{ t, v }] and the close it is measured from.
 export async function lineOf(sym, r) {
   const y = (range, interval = '1d') => proxy(`yf-ohlc?symbol=${enc(sym)}&range=${range}&interval=${interval}&nowarehouse=1`, { ttl: 300000 }).then((d) => toBars(d));
-  if (r === '1D') { const [b, d] = await Promise.all([insideDay(sym, 5, 'minute', 6), y('1mo')]), day = Math.floor(b[b.length - 1].time / DAY) * DAY, l = b.filter((x) => x.time >= day), before = d.filter((x) => x.time < day).pop(); return { l: l.map((x) => ({ t: x.time, v: x.close })), base: before ? before.close : l[0].open, day, inside: true, whole: 78 }; }
+  if (r === '1D') { const [b, d] = await Promise.all([insideDay(sym, 5, 'minute', 6), y('1mo')]), day = Math.floor(b[b.length - 1].time / DAY) * DAY, l = b.filter((x) => x.time >= day), before = d.filter((x) => x.time < day).pop(); return { l: l.map((x) => ({ t: x.time, v: x.close })), base: before ? before.close : l[0].open, day, inside: true, whole: (endOf(day) / 60 - 570) / 5 }; }
   const b = r === 'All' ? await y('max', '1mo') : r === '5Y' ? await y('5y', '1wk') : await y('1y'), end = b[b.length - 1].time, n = { '1M': 31, '6M': 184 }[r], l = n ? b.filter((x) => x.time >= end - n * DAY) : b;
   return { l: l.map((x) => ({ t: x.time, v: x.close })), base: l[0].close };
 }

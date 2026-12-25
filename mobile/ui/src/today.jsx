@@ -69,13 +69,13 @@ export function Readings() {
 export function TodayTab({ on }) {
   const [stars] = useStore('stars', []), mine = stars.length ? [...stars].sort((a, b) => (b === SPX) - (a === SPX)) : FIRST, live = useLive(on ? [SPX, ...MARKETS, ...mine] : []), s = session();
   return <>
-    <div class="top"><h1>Today<small>{s.open ? <span class="live" style="margin-right:7px" /> : null}{s.open ? s.text : s.text}</small></h1><Lens /></div>
+    <div class="top"><h1>Today<small>{s.open ? <span class="live" style="margin-right:7px" /> : null}{s.text}</small></h1><Lens /></div>
     <Hero on={on} q={live.get(SPX)} />
     <Breadth />
     <Sec title="Next release" more="Calendar" on={() => window.__go('cal')}><NextUp on={on} /></Sec>
-    <Sec title="Markets"><div class="mk">{MARKETS.map((m) => { const q = live.get(m); return <button key={m} onClick={() => openChart(m)}><span class="a"><b>{shortOf(m)}</b><MiniBars sym={m} w={54} h={26} /></span><span class="p n">{q ? px(q.px) + (m === '^TNX' ? '%' : '') : '–'}</span><span class={'q n ' + tone(q && q.pct)}>{!q ? ' ' : m === '^TNX' ? `${q.chg < 0 ? '−' : '+'}${Math.abs(q.chg).toFixed(2)} points` : pct(q.pct)}</span></button>; })}</div></Sec>
+    <Sec title="Markets"><div class="mk">{MARKETS.map((m) => { const q = live.get(m); return <button key={m} onClick={() => openChart(m)}><span class="a"><b>{shortOf(m)}</b><MiniBars sym={m} w={54} h={26} /></span><span class="p n">{q ? px(q.px) + (m === '^TNX' ? '%' : '') : '–'}</span><span class={'q n ' + tone(q && (m === '^TNX' ? q.chg : q.pct))}>{!q ? ' ' : m === '^TNX' ? `${Math.abs(q.chg) < 0.005 ? '' : q.chg < 0 ? '−' : '+'}${Math.abs(q.chg).toFixed(2)} points` : pct(q.pct)}</span></button>; })}</div></Sec>
     <Sec title="Best trades"><Verdict /></Sec>
-    <Sec title={stars.length ? 'Your list' : 'Leaders'} more="Add" on={() => open(() => <Add />, { key: 'search' })}><div class="card">{mine.map((m) => { const q = live.get(m); return <button class="row" key={m} onClick={() => openChart(m)}><div class="m"><b>{shortOf(m)}</b><small>{nameOf(m) === shortOf(m) ? '500 largest US companies' : nameOf(m) || LEAD[m] || ''}</small></div><MiniBars sym={m} /><div class="r n" style="min-width:82px"><b>{q ? px(q.px) : '–'}</b><small class={tone(q && q.pct)} style="font-weight:580">{q ? pct(q.pct) : ' '}</small></div></button>; })}</div></Sec>
+    <Sec title={stars.length ? 'Your list' : 'Leaders'} more="Add" on={() => open(() => <Add />, { key: 'search' })}><div class="card">{mine.map((m) => { const q = live.get(m); return <button class="row" key={m} onClick={() => openChart(m)}><div class="m"><b>{shortOf(m)}</b><small>{nameOf(m) === shortOf(m) ? 'The whole market' : nameOf(m) || LEAD[m] || ''}</small></div><MiniBars sym={m} /><div class="r n" style="min-width:82px"><b>{q ? px(q.px) : '–'}</b><small class={tone(q && q.pct)} style="font-weight:580">{q ? pct(q.pct) : ' '}</small></div></button>; })}</div></Sec>
     <Sec title="Risk"><Risk /></Sec>
     <div style="height:32px" /></>;
 }

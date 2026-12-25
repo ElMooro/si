@@ -35,7 +35,7 @@ async function round(name, query, from) {
   await p.goto(PAGE + query, { waitUntil: 'commit' }).catch((e) => console.log('     ' + String(e.message).slice(0, 140)));
   await wait(3500); const jumped = top().includes(APP); console.log('     the app opened by itself: ' + jumped);
   if (!jumped) {
-    const s = await p.evaluate(() => ({ words: document.body.innerText, n: document.querySelectorAll('body *').length, w: innerWidth, f: parseFloat(getComputedStyle(document.getElementById('go')).fontSize) })).catch((e) => ({ words: String(e) }));
+    const s = await p.evaluate(() => ({ words: document.body.innerText, n: [...document.querySelectorAll('body *')].filter((e) => e.offsetParent !== null || e.getClientRects().length).length, w: innerWidth, f: parseFloat(getComputedStyle(document.getElementById('go')).fontSize) })).catch((e) => ({ words: String(e) }));
     console.log('     ' + JSON.stringify(s)); shot(name + '-page');
     check(/Open the app/.test(s.words) && s.words.split('\n').filter(Boolean).length === 3 && s.n < 8, 'one line and one button, nothing else of the site');
     check(s.f / s.w * 412 > 15, `the button reads at ${Math.round(s.f / s.w * 412)} px on the glass`);

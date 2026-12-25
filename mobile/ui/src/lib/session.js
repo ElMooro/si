@@ -26,4 +26,6 @@ export function session(now = Date.now(), tz = 'America/Chicago') {
   const why = k.shut && k.shut !== 'weekend' ? k.shut : '';
   return { open: false, early: !k.shut && k.end < 960, text: `${why ? 'Closed for ' + why : 'Closed'}, opens ${when}` };
 }
+// When that New York day ends, in seconds after its midnight (13:00 before some holidays).
+export const endOf = (day) => (kind(day * 1000).end || 960) * 60;
 export const tradingDay = (ms) => { const p = nyParts(ms); return !kind(U(p.year, p.month, p.day)).shut; };

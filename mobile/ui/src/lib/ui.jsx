@@ -54,7 +54,11 @@ export function toast(text) { clearTimeout(sayT); say.set({ text, k: Date.now() 
 export function Toast() { const t = useSignal(say); return t ? <div class="toast" role="status"><span key={t.k}>{t.text}</span></div> : null; }
 
 export const Seg = ({ of, v, set }) => <div class="seg" role="tablist">{of.map(([k, l]) => <button key={k} role="tab" aria-selected={v === k} class={v === k ? 'on' : ''} onClick={() => { buzz(); set(k); }}>{l}</button>)}</div>;
-export const Chips = ({ of, v, set, gold }) => <div class="hs">{of.map(([k, l]) => <button key={k} class={'chip' + (gold ? ' gold' : '') + (v === k ? ' on' : '')} onClick={() => { buzz(); set(k); }}>{l}</button>)}</div>;
+export function Chips({ of, v, set, gold }) {
+  const box = useRef(null);           // the chosen one is always in view, also when the list opens on a late one
+  useEffect(() => { const b = box.current, el = b && b.querySelector('.on'); if (el) b.scrollTo({ left: Math.max(0, el.offsetLeft - b.offsetLeft - (b.clientWidth - el.offsetWidth) / 2) }); }, [v]);
+  return <div class="hs" ref={box}>{of.map(([k, l]) => <button key={k} class={'chip' + (gold ? ' gold' : '') + (v === k ? ' on' : '')} onClick={() => { buzz(); set(k); }}>{l}</button>)}</div>;
+}
 export const Sec = ({ title, more, on: go, children, style }) => <section class="sec" style={style}><header><h2>{title}</h2>{more ? <button class="lnk" onClick={go}>{more}</button> : null}</header>{children}</section>;
 export const Skel = ({ h = 64, n = 1 }) => Array.from({ length: n }, (_, i) => <div class="sk" key={i} style={{ height: h, margin: '0 0 8px' }} />);
 export const Empty = ({ title, children }) => <div class="empty"><h3>{title}</h3><div>{children}</div></div>;

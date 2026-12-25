@@ -61,7 +61,7 @@ export function HeatMap() {
       if (top) { x.fillStyle = '#a7aec2'; x.font = '560 10.5px Geist'; x.textAlign = 'left'; let n = g.r.k; while (n && x.measureText(n).width > g.w - 8) n = n.slice(0, -1); x.fillText(n, g.x + 4, g.y + 9); x.textAlign = 'center'; }
       for (const b of inner) {
         const v = b.r.t[k]; x.fillStyle = heat(v, FULL[k]); x.fillRect(b.x + 0.5, b.y + 0.5, Math.max(0, b.w - 1), Math.max(0, b.h - 1)); boxes.current.push({ ...b, t: b.r.t });
-        const f = Math.min(30, b.w / (b.r.t.t.length * 0.72), b.h / 2.1); if (f < 7) continue;
+        const f = Math.min(30, (b.w - 5) / (b.r.t.t.length * 0.74), b.h / 2.1); if (f < 7) continue;
         const two = b.h > f * 2.3 && b.w > 30; x.fillStyle = '#fff'; x.font = `640 ${f}px Geist`; x.fillText(b.r.t.t, b.x + b.w / 2, b.y + b.h / 2 - (two ? f * 0.45 : 0));
         if (two) { x.font = `500 ${Math.max(8, f * 0.62)}px Geist`; x.fillStyle = 'rgba(255,255,255,.85)'; x.fillText(pct(v, 1), b.x + b.w / 2, b.y + b.h / 2 + f * 0.6); }
       }
@@ -124,7 +124,14 @@ const BAND = (b) => (/CALM|NORMAL|LOW/.test(b) ? 'up' : /WATCH/.test(b) ? 'warn'
 export function Alarms() {
   const [d, s] = useDoc('data/alarm-board.json'), a = useMemo(() => d && alarms.alarmsFrom(d), [d]);
   if (!a) return <Wait s={s} h={120} n={4} />;
-  return <><div class="sec"><p class="say">{a.headline}</p></div>{a.blocks.map((b) => <Sec key={b.id} title={b.title}><div class="card pad"><div style="display:flex;align-items:center;gap:10px"><span class={'tag ' + BAND(b.band)}>{low(b.band)}</span><span class="mut" style="font-size:13.5px">{b.flagged} of {b.parts} parts flag stress</span><b class="n" style="margin-left:auto;font-size:18px">{Math.round(b.score)}</b></div>{b.why.slice(0, 2).map((w) => <p class="why" key={w} style="margin-top:10px">{w}</p>)}</div>{b.top.length ? <div class="card" style="margin-top:8px">{b.top.map((t) => <button class="row" key={t.id} onClick={() => openPage(b.href, b.title)}><div class="m"><b style="white-space:normal;font-size:14.5px">{t.name}</b><small>{day(t.date)}</small></div><div class="r"><b class="n">{t.value}</b><small class={BAND(t.band) === 'up' ? '' : BAND(t.band)}>{low(t.band)}</small></div></button>)}</div> : null}</Sec>)}<More href="/alarm-board.html" /></>;
+  const up = a.blocks.filter((b) => BAND(b.band) !== 'up').length, l = [...a.blocks].sort((x, y) => HARD(y.band) - HARD(x.band) || y.score - x.score);
+  return <><div class="sec" style="padding-top:8px"><p class="say">{up ? `${up} of ${a.blocks.length} alarms are up.` : 'All calm.'}</p></div>
+    <div class="sec" style="padding-top:18px">{l.map((b) => <button class="card pad alarm" key={b.id} onClick={() => page(b.title, <AlarmPage b={b} />, { key: 'alarm' })}><div style="display:flex;align-items:center;gap:10px"><b style="font-size:18px;font-weight:640;letter-spacing:-.02em;flex:1">{b.title}</b><span class={'tag ' + BAND(b.band)}>{low(b.band)}</span></div><div style="display:flex;align-items:center;gap:14px;margin-top:14px"><div class="gbar"><i style={{ width: Math.max(2, Math.min(100, b.score)) + '%', background: INK[BAND(b.band)] }} /></div><b class="n" style="font-size:20px;font-weight:660;letter-spacing:-.03em;min-width:30px;text-align:right">{Math.round(b.score)}</b></div><small class="mut" style="display:block;margin-top:10px;font-size:14.5px">{b.flagged ? `${b.flagged} of ${b.parts} parts show stress` : 'No part shows stress'}</small></button>)}<p class="note" style="padding:6px 4px 0">Each from 0 to 100, against its own past.</p></div><More href="/alarm-board.html" /></>;
+}
+const HARD = (b) => ['CALM', 'NORMAL', 'LOW', 'WATCH', 'ELEVATED', 'STRESSED', 'CRISIS'].indexOf(String(b).toUpperCase()), INK = { up: 'var(--up)', warn: 'var(--warn)', dn: 'var(--dn)' };
+function AlarmPage({ b }) {
+  return <><div class="sec" style="padding-top:8px"><div class="card pad"><div style="display:flex;align-items:flex-end;gap:10px"><span class="big n">{Math.round(b.score)}</span><span class="mut" style="padding-bottom:3px">of 100</span><b style={{ marginLeft: 'auto', color: INK[BAND(b.band)], fontWeight: 640, fontSize: 18 }}>{low(b.band)}</b></div>{b.why.slice(0, 2).map((w) => <p class="why" key={w} style="margin-top:14px">{w}</p>)}</div></div>
+    {b.top.length ? <Sec title="What moves it"><div class="card">{b.top.map((t) => <button class="row" key={t.id} onClick={() => openPage(b.href, b.title)}><div class="m"><b style="white-space:normal;font-size:14.5px">{t.name}</b><small>{day(t.date)}</small></div><div class="r"><b class="n">{t.value}</b><small class={BAND(t.band) === 'up' ? '' : BAND(t.band)}>{low(t.band)}</small></div></button>)}</div></Sec> : null}<div class="acts"><button class="btn line" onClick={() => openPage(b.href, b.title)}>Open the full page</button></div></>;
 }
 
 /* ---------- smart money, S&P 500 screens ---------- */
