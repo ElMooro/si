@@ -1,6 +1,6 @@
-executing-against: 1b34bf2a32622a09651daf99a22e5a9505d8467c
+executing-against: 6b4dca40a8f709c8aeeeb4e5902c191f2966f737
 ops 17253 - what each secret opens and who uses the second
-[22:21:20] places opened by the first: 13 of 16; by the second: 13; with nothing: 1; kinds counted: {'service': 2, 'door': 3, 'cookie-second': 4, 'cookie': 388, 'pass': 3}
+[22:27:27] places opened by the first: 13 of 16; by the second: 13; with nothing: 0; kinds counted: {'service': 8, 'door': 20, 'pass': 12}
 <unknown>:45: SyntaxWarning: invalid escape sequence '\$'
 
 → Report written to aws/ops/reports/latest/ops_17253_who_uses_which_secret.md

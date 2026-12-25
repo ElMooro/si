@@ -324,10 +324,10 @@
    "status": "success"
   },
   "aws/ops/STAGED/ops_17253_who_uses_which_secret.py": {
-   "commit": "1b34bf2a32622a09651daf99a22e5a9505d8467c",
-   "recorded_at": "2026-12-25T22:22:18Z",
-   "run_id": "51856234014",
-   "sha256": "9624a6256f0df5f5beb5bec24056f9556702860703dffeb9db1cdbda73f0d2eb",
+   "commit": "6b4dca40a8f709c8aeeeb4e5902c191f2966f737",
+   "recorded_at": "2026-12-25T22:28:31Z",
+   "run_id": "51856895302",
+   "sha256": "2888b03d7154d87f3c6a81d2d754592d693fe3ebf0e81c7eeaf9c6246852c33b",
    "status": "success"
   },
   "aws/ops/STAGED/ops_17254_first_and_second_change_places.py": {
