@@ -57,7 +57,7 @@ def ask(url, headers=None, body=None, method=None, most=3000):
 
 
 def admin(path, body=None, method=None):
-    s, b, h = ask(SUPA + "admin/" + path, {"apikey": KEY, **({"Authorization": "Bearer " + KEY} if KEY.count(".") == 2 else {})}, body, method, most=3000000)
+    s, b, h = ask(SUPA + "admin/" + path, {"User-Agent": "JustHodl checks", "apikey": KEY, **({"Authorization": "Bearer " + KEY} if KEY.count(".") == 2 else {})}, body, method, most=3000000)
     try:
         return s, json.loads(b or b"{}"), h
     except ValueError:
