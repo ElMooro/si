@@ -21,7 +21,7 @@ def main():
         mine = [o for o in got if MINE.match(o["Key"])]
         r.log("in the folder: %s" % [(o["Key"][len(PRE):], o["Size"], str(o["LastModified"])[:16]) for o in got])
         r.log("staying: %s" % [o["Key"][len(PRE):] for o in got if o not in mine])
-        assert len(mine) <= 40 and all(str(o["LastModified"]) >= "2026-12-25" or "_match_" in o["Key"] or "_fred_now" in o["Key"] for o in mine)
+        assert len(mine) <= 40 and all(str(o["LastModified"]) >= "2026-12-24 23:41" for o in mine)          # written since this task began
         for o in mine:
             s3.delete_object(Bucket=BUCKET, Key=o["Key"])
         r.ok("%d working files removed, %.1f MB" % (len(mine), sum(o["Size"] for o in mine) / 1e6))
