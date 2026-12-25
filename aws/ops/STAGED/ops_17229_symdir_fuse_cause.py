@@ -62,7 +62,7 @@ def main():
         do("status", gov)
         do("fn", lambda: {"reserved": lam.get_function_concurrency(FunctionName=FN).get("ReservedConcurrentExecutions"), **{k: lam.get_function_configuration(FunctionName=FN).get(k) for k in ("LastModified", "MemorySize", "Architectures", "Handler")}})
         r.log("sealed: %d parts" % len(OUT))
-        r.log("```\n%s\n```" % sealed_report.seal(base64.b64encode(gzip.compress(json.dumps(OUT, default=str).encode())).decode()))
+        r.lines += ["<!-- SEALED", sealed_report.seal(base64.b64encode(gzip.compress(json.dumps(OUT, default=str).encode())).decode(), (ROOT / "aws/ops/checks/sealed_report_172.pem").read_text()), "SEALED-END -->"]
         r.ok("read only")
 
 
