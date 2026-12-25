@@ -692,6 +692,8 @@ def panel(raw, wanted=None, sheet="Data", key="countrycode", year="year", cols=(
             if key in r:
                 head = {h: i for i, h in enumerate(r)}
             continue
+        if len(r) <= max(head[key], head[year]) or not r[head[key]] or num(r[head[year]]) is None:
+            continue
         for c in cols:
             sid, v = "%s|%s" % (r[head[key]], c), num(r[head[c]]) if head[c] < len(r) else None
             if v is not None and (wanted is None or sid in wanted):
