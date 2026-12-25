@@ -122,6 +122,7 @@ EXTRA = {"claims:us": ("claims", "https://oui.doleta.gov/unemploy/wkclaims/repor
          "atlanta:sticky": ("book", ATL + "sticky-price/sticky-price.xlsx", {}, None), "atlanta:wages": ("book", ATL + "wage-growth-tracker/wage-growth-data.xlsx", {}, None),
          "dallas:pce": ("book", "https://www.dallasfed.org/-/media/documents/research/pce/pcedata.xlsx", {}, None), "dallas:debt": ("book", "https://www.dallasfed.org/~/media/documents/research/govdebt.xlsx", {}, None),
          "epu:equityd": ("table_csv", "https://www.policyuncertainty.com/media/All_Daily_Equity_Data.csv", {"dates": ["day", "month", "year"]}, None),
+         "nber:dates": ("recessions", "https://www.nber.org/sites/default/files/2023-03/BCDC_spreadsheet_for_website.xlsx", {}, None),
          "ust:hqmpar": ("book", "https://home.treasury.gov/system/files/226/hqm_qh_pars.xls", {}, None)}
 LIB_SKIP = {"fed-board", "bea", "census-us", "cftc", "finra", "te-mirror", "coinmetrics", "cmc", "cryptoquant", "cryptovenues", "defillama", "deribit", "coinbase", "altsbtc", "occ", "sec-midas", "dtcc",
             "taiwan-revenue", "ici-flows", "nasa", "embaskets"}

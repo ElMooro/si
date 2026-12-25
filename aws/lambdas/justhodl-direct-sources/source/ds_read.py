@@ -572,7 +572,9 @@ def fiscal(raw, wanted=None, last="", by=""):
     """the Treasury's Fiscal Data: every number column by record date. last="Q": the last reading of each quarter.
     by="month": the monthly statement's row of the month itself, with receipts minus outlays as `balance`."""
     acc = {}
-    for r in sorted(json.loads(raw)["data"], key=lambda r: r["record_date"]):
+    rows = sorted(json.loads(raw)["data"], key=lambda r: (r["record_date"], int(num(r.get("src_line_nbr")) or 0)))     # last year's row of a month comes first
+    end = rows[-1]["record_date"] if rows else ""
+    for r in rows:
         d, vals = r["record_date"], {k: num(v) for k, v in r.items() if k.endswith("_amt") and num(v) is not None}
         if by == "month":
             m = str(r.get("classification_desc")).strip()[:3].lower()
@@ -584,6 +586,8 @@ def fiscal(raw, wanted=None, last="", by=""):
             d = d[:7] + "-01"
         elif last:
             d = start(d, last)
+            if d == start(end, last) and int(end[8:]) < 28 or d == start(end, last) and last == "Q" and int(end[5:7]) % 3:
+                continue                                                  # the running quarter isn't over yet
         for k, v in vals.items():
             if wanted is None or k in wanted:
                 acc.setdefault(k, {})[d] = v
@@ -591,4 +595,29 @@ def fiscal(raw, wanted=None, last="", by=""):
         yield k, sorted(map(list, o.items()))
 
 
-READERS = {"table_csv": table_csv, "sdmx": sdmx_csv, "worldbank": worldbank, "eia": eia_xls, "after_notes": after_notes, "named": named, "nyfed_rates": nyfed_rates, "claims": claims, "desk": desk_operations, "fhfa": fhfa, "book": book, "hqm": hqm, "cslt": cslt, "sdmx_xml": sdmx_xml, "boj": boj, "fiscal": fiscal}
+def recessions(raw, wanted=None):
+    """the NBER's business cycle dates: 1 from the month after a peak through the trough, 0 otherwise, up to last month."""
+    spans, last = [], None
+    for rows in sheets(raw).values():
+        for r in rows:
+            ds = []
+            for c in r:
+                m = re.search(r"([A-Z][a-z]{2,8})\.?\s+(1[89]\d\d|20\d\d)", str(c or ""))
+                d = "%s-%02d" % (m.group(2), MON[m.group(1)[:3].lower()]) if m and m.group(1)[:3].lower() in MON else (cell_day(c) or "")[:7]
+                if d:
+                    ds.append(d)
+            if len(ds) >= 2 and ds[0] < ds[1] and int(ds[1][:4]) - int(ds[0][:4]) < 7:
+                spans.append((ds[0], ds[1]))
+        if spans:
+            break
+    if len(spans) < 20:
+        return
+    now, out, y, m = date.today().strftime("%Y-%m"), [], 1854, 12
+    while "%d-%02d" % (y, m) < now:
+        k = "%d-%02d" % (y, m)
+        out.append([k + "-01", 1.0 if any(a < k <= b for a, b in spans) else 0.0])
+        y, m = y + (m == 12), m % 12 + 1
+    yield "USREC", out
+
+
+READERS = {"table_csv": table_csv, "sdmx": sdmx_csv, "worldbank": worldbank, "eia": eia_xls, "after_notes": after_notes, "named": named, "nyfed_rates": nyfed_rates, "claims": claims, "desk": desk_operations, "fhfa": fhfa, "book": book, "hqm": hqm, "cslt": cslt, "sdmx_xml": sdmx_xml, "boj": boj, "fiscal": fiscal, "recessions": recessions}

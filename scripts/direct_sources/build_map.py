@@ -25,9 +25,9 @@ FIRST = {"claims:us": [{"form": {"strtdate": "1967", "enddate": "1996"}}, {"form
          "ust:hqm": [{"url": "https://home.treasury.gov/system/files/226/hqm_%s.xls" % x} for x in "84_88 89_93 94_98 99_03 04_08 09_13 14_18 19_23".split()],
          "ust:hqmeom": [{"url": "https://home.treasury.gov/system/files/226/hqmeom_%s.xls" % x} for x in "84_88_0 89_93 94_98 99_03 04_08 09_13 14_18 19_23".split()]}
 LIB = {"ns-imf-money": "IMF", "ns-imf-gdp": "IMF", "ns-imf-prices": "IMF", "ns-imf-trade": "IMF", "snb": "Swiss National Bank", "atlantafed": "Atlanta Fed", "china-money": "People's Bank of China",
-       "ns-denmark": "Statistics Denmark", "ofr": "Office of Financial Research", "nyfed": "New York Fed", "dol": "Department of Labor", "fiscaldata": "US Treasury"}
+       "ns-denmark": "Statistics Denmark", "ns-germany-bundesbank": "Deutsche Bundesbank", "ns-japan": "Japan's statistics portal", "ofr": "Office of Financial Research", "nyfed": "New York Fed", "dol": "Department of Labor", "fiscaldata": "US Treasury"}
 PUBLISHER_X = {"claims": "Department of Labor", "nyfed": "New York Fed", "bts": "Bureau of Transportation Statistics", "kcfed": "Kansas City Fed", "dallas": "Dallas Fed", "atlanta": "Atlanta Fed", "philly": "Philadelphia Fed",
-               "fhfa": "Federal Housing Finance Agency", "boe": "Bank of England", "ust": "US Treasury"}
+               "fhfa": "Federal Housing Finance Agency", "boe": "Bank of England", "ust": "US Treasury", "imf": "IMF", "boj": "Bank of Japan", "indeed": "Indeed", "epu": "Economic Policy Uncertainty (Baker, Bloom, Davis)", "zillow": "Zillow", "cleveland": "Cleveland Fed", "nber": "NBER"}
 # two of a publisher's series can carry the same numbers for years; these are the ones FRED itself names as its source
 SAME = {"DFEDTARU": ("nyfed:rates", "EFFR.targetRateTo", 0), "DFEDTARL": ("nyfed:rates", "EFFR.targetRateFrom", 0)}
 SECOND_HAND = ("wb", "lib")                                     # they pass on what others make: taken only when nobody closer carries it
