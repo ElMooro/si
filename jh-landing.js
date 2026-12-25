@@ -89,6 +89,8 @@
   }
   function site() { return win.JustHodlAuth && win.supabase && win.supabase.createClient ? win.JustHodlAuth : null; }
   function home() { return win.location.origin + "/"; }
+  // the sign-in service sends people back to justhodl.ai only; on the second address (00s.co) a page there hands them on
+  function backTo() { return win.__jhSecond ? win.__jhSecond.back(home()) : home(); }
 
   function store(session) {
     var k = storageKey(config(win).url);
@@ -138,7 +140,7 @@
     if (btn && btn.getAttribute("data-off")) return say("That way in is not switched on yet. Use another one.", true);
     working(true); say("Opening " + (name === "google" ? "Google" : "Facebook") + "…");
     var s = site(), c = config(win);
-    var direct = function () { win.location.assign(c.url + "/auth/v1/authorize?provider=" + name + "&redirect_to=" + encodeURIComponent(home())); };
+    var direct = function () { win.location.assign(c.url + "/auth/v1/authorize?provider=" + name + "&redirect_to=" + encodeURIComponent(backTo())); };
     if (!s) return c.url ? direct() : (working(false), say(plain(""), true));
     (name === "google" ? s.signInWithGoogle() : s.signInWithFacebook()).then(function (r) {
       if (r && r.error) { if (r.error === "auth disabled" && c.url) return direct(); working(false); say(plain(r.error), true); }
@@ -168,7 +170,7 @@
     if (busy) return;
     if (!email) return say("Type the e-mail first; the link is sent to it.", true);
     working(true); say("Sending…");
-    ask("/auth/v1/otp?redirect_to=" + encodeURIComponent(home()), { email: email, create_user: false }).then(function (r) {
+    ask("/auth/v1/otp?redirect_to=" + encodeURIComponent(backTo()), { email: email, create_user: false }).then(function (r) {
       working(false);
       var sent = r.ok || /signups not allowed/i.test(JSON.stringify(r.body || {}));      // the same words whether or not the address has an account
       say(sent ? "If that e-mail has an account, a sign-in link is on its way. Open it on this device." : failed(r), !sent);
@@ -179,7 +181,7 @@
     if (busy) return;
     if (!email) return say("Type the e-mail first; the link to set a password is sent to it.", true);
     working(true); say("Sending…");
-    ask("/auth/v1/recover?redirect_to=" + encodeURIComponent(home()), { email: email }).then(function (r) {
+    ask("/auth/v1/recover?redirect_to=" + encodeURIComponent(backTo()), { email: email }).then(function (r) {
       working(false);
       say(r.ok ? "If that e-mail has an account, a link to set its password is on its way. Open it on this device." : failed(r), !r.ok);
     });

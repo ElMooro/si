@@ -40,6 +40,13 @@
     changeListeners.forEach((cb) => { try { cb(currentUser, JustHodlAuth.getTier()); } catch (e) {} });
   }
 
+  // Where the sign-in service sends the browser back to. It knows justhodl.ai only; the second address (00s.co, 2026-12-25)
+  // gets its people through address-return.html there.
+  function returnTo() {
+    const here = window.location.href;
+    return window.__jhSecond ? window.__jhSecond.back(here) : here;
+  }
+
   // ── Device ID fallback (anonymous mode) ──
   function deviceId() {
     let did = localStorage.getItem("jh_device_id");
@@ -124,7 +131,7 @@
       if (!supabase) return { error: "auth disabled" };
       const { error } = await supabase.auth.signInWithOtp({
         email,
-        options: { emailRedirectTo: window.location.href },
+        options: { emailRedirectTo: returnTo() },
       });
       return { error: error ? error.message : null, sent: !error };
     },
@@ -139,7 +146,7 @@
       if (!supabase) return { error: "auth disabled" };
       const { error } = await supabase.auth.signUp({
         email, password,
-        options: { emailRedirectTo: window.location.href },
+        options: { emailRedirectTo: returnTo() },
       });
       return { error: error ? error.message : null };
     },
@@ -148,7 +155,7 @@
       if (!supabase) return { error: "auth disabled" };
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: window.location.href },
+        options: { redirectTo: returnTo() },
       });
       return { error: error ? error.message : null };
     },
@@ -157,7 +164,7 @@
       if (!supabase) return { error: "auth disabled" };
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "facebook",
-        options: { redirectTo: window.location.href },
+        options: { redirectTo: returnTo() },
       });
       return { error: error ? error.message : null };
     },
