@@ -7,9 +7,13 @@ import { buzz } from './lib/native.js';
 import { useStore } from './lib/store.js';
 import { Plot } from './lib/plot.jsx';
 import { dayName } from './lib/moves.js';
+import { posts } from './lib/posts.js';
+import { postIt } from './share.jsx';
 import { auctionWord, billions, lastWeek, repoWord } from './lib/cash.js';
 
 const DOC = 'data/moves/money.json', PANES = [['auctions', 'Auctions'], ['repo', 'Repo'], ['fed', 'The Fed']];
+// Every chart here rests on official figures, so each can go out as a picture.
+const send = (d, id) => { const p = posts(d).find((x) => x.id === id); return p ? { more: 'Post', on: () => { buzz(); postIt(p); } } : {}; };
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
 const ahead = (d) => { const n = Math.round((Date.parse(d) - Date.parse(today())) / 864e5); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'short', day: 'numeric' }); };
 const tl = (t) => t.replace(/-([WYD])/, (m) => m.toLowerCase());        // "10-Year" in the source, "10-year" on the screen
@@ -37,25 +41,25 @@ function Auctions({ d }) {
     {l.slice(0, more ? 12 : 3).map(([day, x], i) => <section class="sec dy" key={day}><h3>{i === 0 ? 'Latest results, ' + dayName(day, today()).replace(/^(Today|Yesterday)$/, (w) => w.toLowerCase()) : dayName(day, today())}</h3>{x.map((a) => <Sale key={a.t} a={a} go={go} />)}</section>)}
     {l.length > 3 ? <div class="acts" style="padding-top:4px"><button class="btn line" onClick={() => { buzz(); setMore(!more); }}>{more ? 'Show fewer' : 'Earlier results'}</button></div> : null}
     <Sec title="Demand over time"><div style="margin:0 calc(-1*var(--pad)) 12px"><Chips of={T.map((x) => [x, tl(x)])} v={t} set={setT} /></div>{c ? <div class="card pad"><Plot v={c.d.map((x, i) => [x, c.btc[i]])} say={(v) => v.toFixed(2) + ' bids per dollar'} words={`Bids per dollar sold, ${t}`} /></div> : null}</Sec>
-    {d.buybacks.length ? <Sec title="Treasury buying back its bonds"><div class="card pad"><Plot v={[...d.buybacks].reverse().map((b) => [b.d, b.bn])} bars color="var(--violet)" say={(v) => billions(v)} words="Bonds the Treasury bought back at each operation" /></div></Sec> : null}</>;
+    {d.buybacks.length ? <Sec title="Treasury buying back its bonds" {...send(d, 'buybacks')}><div class="card pad"><Plot v={[...d.buybacks].reverse().map((b) => [b.d, b.bn])} bars color="var(--violet)" say={(v) => billions(v)} words="Bonds the Treasury bought back at each operation" /></div></Sec> : null}</>;
 }
 function Repo({ d }) {
   const r = d.repo, w = repoWord(r);
   return <>
     <div class="sec"><p class="say">{w.text}</p></div>
-    <Sec title="Overnight repo rate"><div class="card pad"><Plot v={r.sofr} band={[r.low, r.high]} say={(v) => v.toFixed(2) + '%'} words="SOFR with the Fed's target range" /></div><p class="note" style="padding:10px 4px 0">SOFR, what it costs to borrow cash overnight against Treasuries. The shaded band is the Fed's target range. Above it, cash is short.</p></Sec>
+    <Sec title="Overnight repo rate" {...send(d, 'repo')}><div class="card pad"><Plot v={r.sofr} band={[r.low, r.high]} say={(v) => v.toFixed(2) + '%'} words="SOFR with the Fed's target range" /></div><p class="note" style="padding:10px 4px 0">SOFR, what it costs to borrow cash overnight against Treasuries. The shaded band is the Fed's target range. Above it, cash is short.</p></Sec>
     <Sec title="Borrowed each night"><div class="card pad"><Plot v={r.vol} color="var(--violet)" say={(v) => billions(v)} words="Overnight repo volume" /></div></Sec>
-    <Sec title="Deliveries that failed"><div class="card pad"><Plot v={r.fails} color="var(--dn)" zero say={(v) => billions(v)} words="Treasuries dealers did not deliver on time" /></div><p class="note" style="padding:10px 4px 0">Treasuries that dealers did not hand over on time, week by week. Jumps mean a bond is hard to find.</p></Sec>
-    <Sec title="Cash parked at the Fed"><div class="card pad"><Plot v={r.rrp} color="var(--gold)" zero say={(v) => billions(v)} words="The Fed's reverse repo" /></div><p class="note" style="padding:10px 4px 0">The reverse repo facility. When it is empty, there is no spare cash left to draw on before bank reserves shrink.</p></Sec></>;
+    <Sec title="Deliveries that failed" {...send(d, 'fails')}><div class="card pad"><Plot v={r.fails} color="var(--dn)" zero say={(v) => billions(v)} words="Treasuries dealers did not deliver on time" /></div><p class="note" style="padding:10px 4px 0">Treasuries that dealers did not hand over on time, week by week. Jumps mean a bond is hard to find.</p></Sec>
+    <Sec title="Cash parked at the Fed" {...send(d, 'rrp')}><div class="card pad"><Plot v={r.rrp} color="var(--gold)" zero say={(v) => billions(v)} words="The Fed's reverse repo" /></div><p class="note" style="padding:10px 4px 0">The reverse repo facility. When it is empty, there is no spare cash left to draw on before bank reserves shrink.</p></Sec></>;
 }
 function Fed({ d }) {
   const f = d.fed, t = (v) => `$${v.toFixed(2)} trillion`;
   return <>
     <div class="sec"><p class="say">{lastWeek(f)}</p></div>
-    <Sec title="Bought each week"><div class="card pad"><Plot v={f.weeks.map((x) => [x[0], x[1] || 0])} bars color="var(--up)" say={(v) => billions(v)} words="Treasuries the Fed bought each week" /></div></Sec>
-    <Sec title="The Fed's balance sheet"><div class="card pad"><Plot v={f.assets} color="var(--blue)" say={t} zero words="Everything the Fed owns" /></div></Sec>
-    <Sec title="Bank reserves"><div class="card pad"><Plot v={f.reserves} color="var(--violet)" zero say={t} words="Cash banks hold at the Fed" /></div><p class="note" style="padding:10px 4px 0">Cash that banks keep at the Fed. Repo trouble in 2019 began when it had shrunk for two years.</p></Sec>
-    <Sec title="The Treasury's cash"><div class="card pad"><Plot v={f.cash} color="var(--gold)" zero say={(v) => billions(v)} words="The Treasury's account at the Fed" /></div><p class="note" style="padding:10px 4px 0">When this account fills up it takes cash out of the markets. When it is spent the cash comes back.</p></Sec></>;
+    <Sec title="Bought each week" {...send(d, 'buying')}><div class="card pad"><Plot v={f.weeks.map((x) => [x[0], x[1] || 0])} bars color="var(--up)" say={(v) => billions(v)} words="Treasuries the Fed bought each week" /></div></Sec>
+    <Sec title="The Fed's balance sheet" {...send(d, 'assets')}><div class="card pad"><Plot v={f.assets} color="var(--blue)" say={t} zero words="Everything the Fed owns" /></div></Sec>
+    <Sec title="Bank reserves" {...send(d, 'reserves')}><div class="card pad"><Plot v={f.reserves} color="var(--violet)" zero say={t} words="Cash banks hold at the Fed" /></div><p class="note" style="padding:10px 4px 0">Cash that banks keep at the Fed. Repo trouble in 2019 began when it had shrunk for two years.</p></Sec>
+    <Sec title="The Treasury's cash" {...send(d, 'cash')}><div class="card pad"><Plot v={f.cash} color="var(--gold)" zero say={(v) => billions(v)} words="The Treasury's account at the Fed" /></div><p class="note" style="padding:10px 4px 0">When this account fills up it takes cash out of the markets. When it is spent the cash comes back.</p></Sec></>;
 }
 export function MoneyTab({ on }) {
   const [d, s] = useDoc(DOC, { every: on ? 900000 : 0 }), [k, set] = useStore('moneyPane', 'auctions'), from = useRef(null), turn = (n) => { const i = PANES.findIndex((p) => p[0] === k) + n; if (PANES[i]) { buzz(); set(PANES[i][0]); const e = document.querySelector('.tab.on'); if (e) e.scrollTo({ top: 0 }); } };
