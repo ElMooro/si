@@ -83,6 +83,9 @@ test('only our own API and the named engines are reached, never any other addres
   await w.fetch(new Request(HERE + '/_two/e/' + m.ENGINES[0] + '/x?y=1')); assert.equal(asked[1].request.url, `https://${m.ENGINES[0]}.lambda-url.us-east-1.on.aws/x?y=1`);
   for (const p of ['/_two/e/' + 'a'.repeat(32) + '/', '/_two/e/evil.example/', '/_two/x/', '/_two/']) assert.equal((await w.fetch(new Request(HERE + p))).status, 404, p);
   assert.equal(asked.length, 2);
+  const at = (f) => m.target(new URL(HERE + '/api/warehouse?file=' + encodeURIComponent(f)));
+  assert.equal(at('warm/a_b-c/US__SPY.json.gz'), HOME + '/data/warm/a_b-c/US__SPY.json.gz');
+  for (const f of ['../auth.js', 'a/../../x', '//evil.example', '']) assert.ok(at(f).startsWith(HOME + '/api/warehouse?file='), f);
   const door = fs.readFileSync(path.join(DIR, '../justhodl-door/src/door-pass.js'), 'utf8');
   for (const e of m.ENGINES) assert.ok(door.includes(e), 'an engine the lock knows');
 });

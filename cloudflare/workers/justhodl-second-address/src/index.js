@@ -8,6 +8,7 @@
 //   /robots.txt         keeps search engines away, so they see the site once
 //   /_two/shim.js       the script put first in every page (src/shim.js)
 //   /_two/a/*           api.justhodl.ai, and /_two/e/<id>/* the few engines that answer pages of the first address only
+//   /api/warehouse      the data file it names
 //   everything else     the same path on justhodl.ai
 import { SHIM } from './shim.js';
 
@@ -27,6 +28,9 @@ export const here = (u) => (FIRST.test(u || '') ? String(u).replace(FIRST, '') |
 
 // Where a path of ours leads. null: nowhere.
 export function target(url) {
+  // The chart asks here first on any address but justhodl.ai, where it goes to the data itself (jh-chart-engine.js).
+  const file = url.pathname === '/api/warehouse' ? url.searchParams.get('file') || '' : '';
+  if (/^[\w-][\w./-]*$/.test(file) && !file.includes('..')) return HOME + '/data/' + file;
   const m = /^\/_two\/(a|e)(\/.*)$/.exec(url.pathname);
   if (!m) return url.pathname.startsWith('/_two/') ? null : HOME + url.pathname + url.search;
   if (m[1] === 'a') return 'https://api.justhodl.ai' + m[2] + url.search;
