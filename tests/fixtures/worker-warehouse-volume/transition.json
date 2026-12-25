@@ -1,7 +1,7 @@
 {
   "path": "cloudflare/workers/justhodl-data-proxy/src/warehouse-ohlc.js",
   "source_sha256": "3ee22a32a1cdd9a30c968012fcb3d4dda93308af576bae5b573270b4d1927202",
-  "candidate_sha256": "629bb4d3b63f7c037547c6d395687314a76beb182059b8bbf1389bd992b66b74",
+  "candidate_sha256": "14cfc220db551dae5123dc0fd5f3a0586b9eb8e1dba76c169248ce4e554094db",
   "replacements": [
     {
       "before": "const DAY = 86400;",
@@ -50,6 +50,18 @@
     {
       "before": "  if (!r.ok) throw new Error('warehouse lookup failed');\n",
       "after": "  /* 2026-12-25: the symbol engine is off (its spending guard holds it at no runs at all). A chart then asks the next source, as for a symbol\n     the bank does not hold; any other trouble still stops here. */\n  if (r.status === 429 && /ReservedFunctionConcurrentInvocationLimitExceeded/.test(await r.clone().text())) return null;\n  if (!r.ok) throw new Error('warehouse lookup failed');\n"
+    },
+    {
+      "before": "import {ownDays} from './currency-days.js';\n",
+      "after": "import {ownDays} from './currency-days.js';\nimport {isHeld, savedBank} from './saved-copies.js';\n"
+    },
+    {
+      "before": "  /* 2026-12-25: the symbol engine is off (its spending guard holds it at no runs at all). A chart then asks the next source, as for a symbol\n     the bank does not hold; any other trouble still stops here. */\n  if (r.status === 429 && /ReservedFunctionConcurrentInvocationLimitExceeded/.test(await r.clone().text())) return null;\n  if (!r.ok) throw new Error('warehouse lookup failed');\n  const doc = await r.json();\n",
+      "after": "  /* 2026-12-25: the symbol engine is off (its spending guard holds it at no runs at all). The chart then reads the same bank files itself\n     (saved-copies.js), and asks the next source for a symbol the bank does not hold; any other trouble still stops here. */\n  const read = d => aggregateBars(normalizeBars(d.bars),span,mult,d.source_span,d.source_mult);\n  const off = isHeld(r.status) && /ReservedFunctionConcurrentInvocationLimitExceeded/.test(await r.clone().text());\n  const doc = r.ok ? await r.json() : isHeld(r.status) ? await savedBank(base,symbol,d => read(d).length > 0) : null;\n  if (!doc && off) return null;\n  if (!doc) throw new Error('warehouse lookup failed');\n"
+    },
+    {
+      "before": "  const bars = aggregateBars(normalizeBars(doc.bars),span,mult,doc.source_span,doc.source_mult);\n",
+      "after": "  const bars = read(doc);\n"
     }
   ],
   "documentation": "https://developers.binance.com/en/docs/catalog/core-trading-spot-trading/api/rest-api/market#klinecandlestick-data",

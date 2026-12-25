@@ -91,12 +91,12 @@ export async function warehouseOHLC(base, symbol, span, mult = 1, configuredEndp
   }
   if (!endpoint) throw new Error('warehouse endpoint missing');
   const r = await fetch(endpoint.replace(/\/$/,'')+'/warehouse-ohlc?symbol='+encodeURIComponent(symbol)+'&span='+span+'&mult='+mult, {cf:{cacheTtl:60,cacheEverything:true}});
-  /* 2026-12-25: the symbol engine is off (its spending guard holds it at no runs at all). A chart then asks the next source, as for a symbol
-     the bank does not hold; any other trouble still stops here. */
-  if (r.status === 429 && /ReservedFunctionConcurrentInvocationLimitExceeded/.test(await r.clone().text())) return null;
+  /* 2026-12-25: the symbol engine is off (its spending guard holds it at no runs at all). The chart then reads the same bank files itself
+     (saved-copies.js), and asks the next source for a symbol the bank does not hold; any other trouble still stops here. */
   const read = d => aggregateBars(normalizeBars(d.bars),span,mult,d.source_span,d.source_mult);
-  // 2026-12-25: the engine is switched off (429): the same bank files, read here (saved-copies.js)
+  const off = isHeld(r.status) && /ReservedFunctionConcurrentInvocationLimitExceeded/.test(await r.clone().text());
   const doc = r.ok ? await r.json() : isHeld(r.status) ? await savedBank(base,symbol,d => read(d).length > 0) : null;
+  if (!doc && off) return null;
   if (!doc) throw new Error('warehouse lookup failed');
   if (doc.warehouse_empty === true) return null;
   if (doc.warehouse_empty !== false || !doc.warehouse_key) throw new Error('invalid warehouse receipt');
