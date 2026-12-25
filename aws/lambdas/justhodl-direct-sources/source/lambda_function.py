@@ -394,6 +394,14 @@ def look(m):
 def lambda_handler(event=None, context=None):
     t0, event = time.time(), event or {}
     m = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ds_map.json")))
+    if event.get("look") == "release":                                   # one polite question: does the Department's weekly release answer this engine?
+        try:
+            with ask(m["files"].get("dol_release", {}).get("url") or "https://www.dol.gov/ui/data.pdf", timeout=60) as r:
+                b = r.read(8 << 20)
+                s3.put_object(Bucket=BUCKET, Key=ROOT + "_release.pdf", Body=b, ContentType="application/pdf")
+                return {"ok": True, "status": r.status, "bytes": len(b), "type": r.headers.get("Content-Type"), "changed": r.headers.get("Last-Modified")}
+        except Exception as e:  # noqa: BLE001
+            return {"ok": False, "status": getattr(e, "code", None), "error": "%s %s" % (type(e).__name__, str(e)[:100])}
     if event.get("look"):
         return look(m)
     m = with_keys(m)
