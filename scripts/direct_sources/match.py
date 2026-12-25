@@ -13,6 +13,7 @@ import math
 import os
 import statistics as st
 import sys
+import urllib.parse
 import urllib.request
 from datetime import date
 
@@ -47,12 +48,19 @@ BLS_SURVEYS = {"cu": None, "ce": ("ce.data.0.AllCESSeries",), "ln": ("ln.data.1.
 TABLE_KW = {"csv:sca": {"dates": ("Month", "YYYY")}, "csv:scapx": {"dates": ("Month", "YYYY")}, "csv:epu": {"dates": ("day", "month", "year")}}
 
 
+def dated(u):
+    return u.replace("{year}", str(date.today().year)).replace("{today}", date.today().isoformat())
+
+
 def fetch(job):
     k, u, d = job
+    form = None
+    if k in EXTRA:
+        u, form = dated(u), EXTRA[k][3] and urllib.parse.urlencode({a: dated(b) for a, b in EXTRA[k][3].items()}).encode()
     p = os.path.join(d, k.replace(":", "_").replace("/", "_"))
     for i in range(3):
         try:
-            with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=300) as r, open(p, "wb") as f:
+            with urllib.request.urlopen(urllib.request.Request(u, headers=UA, data=form), timeout=300) as r, open(p, "wb") as f:
                 while True:
                     b = r.read(1 << 20)
                     if not b:
@@ -80,6 +88,21 @@ for _i in "FP.CPI.TOTL.ZG SP.POP.TOTL NY.GDP.MKTP.CD NY.GDP.PCAP.KD NY.GDP.MKTP.
 for _g, _s in [("pet", x) for x in "RWTCd RWTCm RWTCw RBRTEd RBRTEm EMM_EPMR_PTE_NUS_DPGw EMM_EPM0_PTE_NUS_DPGw EMD_EPD2D_PTE_NUS_DPGw EER_EPMRU_PF4_RGC_DPGd EER_EPD2F_PF4_Y35NY_DPGd EER_EPJK_PF4_RGC_DPGd EER_EPLLPA_PF4_Y44MB_DPGd WCESTUS1w WCSSTUS1w WGTSTUS1w WDISTUS1w".split()] + \
              [("ng", x) for x in "RNGWHHDd RNGWHHDw RNGWHHDm N9140US2m".split()]:
     WORLD["eia:" + _s] = EIA % (_g, _s)
+BOE = "https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=01/Jan/1997&Dateto=now&SeriesCodes=IUDSOIA&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N"
+NYF, FRBP = "https://markets.newyorkfed.org/api/", "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/"
+# key: (reader, address, words for the reader, form)
+EXTRA = {"claims:us": ("claims", "https://oui.doleta.gov/unemploy/wkclaims/report.asp", {}, {"level": "us", "final_yr": "{year}", "strtdate": "1967", "enddate": "{year}", "filetype": "xml", "submit": "Submit"}),
+         "nyfed:rates": ("nyfed_rates", NYF + "rates/all/search.json?startDate=2000-07-03&endDate={today}&type=rate", {}, None), "nyfed:volumes": ("nyfed_rates", NYF + "rates/all/search.json?startDate=2016-03-01&endDate={today}&type=volume", {}, None),
+         "nyfed:averages": ("nyfed_rates", NYF + "rates/secured/sofrai/search.json?startDate=2020-03-02&endDate={today}", {}, None),
+         "nyfed:rrp": ("desk", NYF + "rp/reverserepo/propositions/search.json?startDate=2003-01-01", {}, None), "nyfed:ops": ("desk", NYF + "rp/results/search.json?startDate=2000-07-01", {}, None),
+         "bts:tsi": ("table_csv", "https://data.bts.gov/resource/bw6n-ddqk.csv?$limit=5000&$order=obs_date", {"dates": ["obs_date"]}, None),
+         "kcfed:fsi": ("table_csv", "https://kcresearch-share.kansascityfed.org/kc-fsi/kcfsi.csv", {}, None), "kcfed:fsih": ("table_csv", "https://kcresearch-share.kansascityfed.org/kc-fsi/KCFSI_History.csv", {}, None),
+         "dallas:igrea": ("book", "https://www.dallasfed.org/-/media/Documents/research/igrea/igrea.xlsx", {}, None), "dallas:wei": ("book", "https://www.dallasfed.org/-/media/documents/research/wei/weekly-economic-index.xlsx", {}, None),
+         "dallas:tmos": ("book", "https://www.dallasfed.org/~/media/Documents/research/surveys/tmos/documents/index_sa.xls", {}, None),
+         "atlanta:gdpnow": ("book", "https://www.atlantafed.org/-/media/Project/Atlanta/FRBA/Documents/research-and-data/data/gdpnow/GDPTrackingModelDataAndForecasts.xlsx", {}, None),
+         "philly:coin": ("book", FRBP + "coincident/coincident-revised.xls", {}, None), "fhfa:hpi": ("fhfa", "https://www.fhfa.gov/hpi/download/monthly/hpi_master.csv", {}, None),
+         "boe:sonia": ("table_csv", BOE, {}, None), "ust:hqm": ("hqm", "https://home.treasury.gov/system/files/226/hqm_24_28.xls", {}, None), "ust:hqmeom": ("hqm", "https://home.treasury.gov/system/files/226/hqmeom_24_28.xls", {}, None),
+         "ust:hqmpar": ("book", "https://home.treasury.gov/system/files/226/hqm_qh_pars.xls", {}, None)}
 LIB_SKIP = {"fed-board", "bea", "census-us", "cftc", "finra", "te-mirror", "coinmetrics", "cmc", "cryptoquant", "cryptovenues", "defillama", "deribit", "coinbase", "altsbtc", "occ", "sec-midas", "dtcc",
             "taiwan-revenue", "ici-flows", "nasa", "embaskets"}
 
@@ -106,6 +129,8 @@ def read(k, p, wanted=None, names=None):
     if kind == "census":
         return R.census(open(p, "rb").read(), wanted, names)
     raw = open(p, "rb").read()
+    if k in EXTRA:
+        return R.READERS[EXTRA[k][0]](raw, wanted=wanted, **EXTRA[k][2])
     if kind == "lib":
         d = json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
         if names is not None:

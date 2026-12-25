@@ -49,10 +49,12 @@ def start(day, freq):
 SER, OBS, ATT = re.compile(rb"<(?:\w+:)?Series\b([^>]*)>"), re.compile(rb"<(?:\w+:)?Obs\b([^>]*?)/?>"), re.compile(rb'(\w+)="([^"]*)"')
 
 
-def frb_freq(sid):
-    """the ending of the Board's series name says how often it is published: .B business days, .D days, .W* weeks, .M, .Q, .A."""
-    t = sid.rsplit(".", 1)[-1][:1]
-    return {"B": "D", "D": "D", "W": "W", "T": "W", "M": "M", "Q": "Q", "A": "A"}.get(t, "D")
+def spacing(days):
+    """how far apart the newest dates are: D, W, M, Q or A."""
+    o = [date.fromisoformat(d).toordinal() for d in sorted(days)[-24:]]
+    g = sorted(b - a for a, b in zip(o, o[1:]))
+    g = g[len(g) // 2] if g else 1
+    return "D" if g < 5 else "W" if g < 25 else "M" if g < 40 else "Q" if g < 100 else "A" if g > 300 else "W"
 
 
 def frb(raw, wanted=None, names=None):
@@ -77,15 +79,16 @@ def frb(raw, wanted=None, names=None):
                     if names is not None:
                         d = re.search(rb"Long Description</[^>]*>\s*<[^>]*>([^<]*)<", b)
                         names[sid] = (at.get(b"UNIT", b"").decode(), at.get(b"UNIT_MULT", b"1").decode(), d.group(1).decode("utf-8", "replace").strip() if d else "")
-                    q, out = frb_freq(sid), {}
+                    out = {}
                     for o in OBS.finditer(b, m.end()):
                         a = dict(ATT.findall(o.group(1)))
                         v = num(a.get(b"OBS_VALUE", b"").decode())
                         t = a.get(b"TIME_PERIOD", b"").decode()[:10]
                         if v is None or len(t) != 10 or a.get(b"OBS_STATUS") in (b"ND", b"NC", b"NA") or v == -9999:
                             continue
-                        out[start(t, q)] = v
-                    yield sid, sorted(map(list, out.items()))
+                        out[t] = v
+                    q = spacing(out)
+                    yield sid, sorted([start(d, q), v] for d, v in out.items())
                 if not part:
                     break
 
@@ -150,11 +153,14 @@ def census_day(name):
     return s + "-01-01" if re.fullmatch(r"\d{4}", s) else None
 
 
+COLS = ["per_idx", "cat_idx", "dt_idx", "et_idx", "geo_idx", "is_adj", "val"]
+
+
 def census(raw, wanted=None, names=None):
     """one economic indicator program: <category>.<data type>.<place>.<SA|NSA>."""
     z = zipfile.ZipFile(io.BytesIO(raw))
     for member in [n for n in z.namelist() if n.lower().endswith(".csv")]:
-        sec, tab, acc = None, {}, {}
+        sec, tab, acc, cols = None, {}, {}, COLS
         for r in csv.reader(io.TextIOWrapper(z.open(member), "utf-8", "replace")):
             if not r:
                 continue
@@ -165,14 +171,17 @@ def census(raw, wanted=None, names=None):
                     continue
             if sec in ("CATEGORIES", "DATA TYPES", "GEO LEVELS", "TIME PERIODS") and r[0].strip().isdigit():
                 tab.setdefault(sec, {})[r[0].strip()] = [x.strip() for x in r[1:]]
-            elif sec == "DATA" and r[0].strip().isdigit() and len(r) >= 7:
-                per, cat, dt, et, geo, adj, val = [x.strip() for x in r[:7]]
+            elif sec == "DATA" and r[0].strip() == "per_idx":
+                cols = [x.strip() for x in r]                              # some programs have no place column
+            elif sec == "DATA" and r[0].strip().isdigit() and len(r) >= len(cols):
+                w = dict(zip(cols, [x.strip() for x in r]))
+                per, cat, dt, et, geo, adj, val = (w.get(c, "") for c in COLS)
                 if et not in ("0", ""):
                     continue
                 v, day = num(val), census_day((tab.get("TIME PERIODS", {}).get(per) or [""])[0])
                 if v is None or not day:
                     continue
-                c, t, g = tab["CATEGORIES"].get(cat, [cat]), tab["DATA TYPES"].get(dt, [dt]), tab.get("GEO LEVELS", {}).get(geo, [geo])
+                c, t, g = tab["CATEGORIES"].get(cat, [cat]), tab["DATA TYPES"].get(dt, [dt]), tab.get("GEO LEVELS", {}).get(geo, [geo or "US"])
                 sid = "%s.%s.%s.%s" % (c[0], t[0], g[0], "SA" if adj == "1" else "NSA")
                 if wanted is not None and sid not in wanted:
                     continue
@@ -312,3 +321,200 @@ def eia_xls(raw, wanted=None):
             if gap and 25 < gap[len(gap) // 2] < 40:
                 o = [[start(d, "M"), v] for d, v in o]
             yield k, o
+
+
+def named(raw, wanted=None, columns=None, **kw):
+    """a table whose columns are asked for by a name of ours: columns = {name: header}."""
+    back = {v: k for k, v in (columns or {}).items()}
+    for h, o in table_csv(raw, wanted=set(back), **kw):
+        yield back[h], o
+
+
+def after_notes(raw, wanted=None, head="date"):
+    """a csv with notes above its header row (the Board's yield curve files)."""
+    t = raw.decode("latin-1").splitlines()
+    i = next(i for i, x in enumerate(t) if x.lower().lstrip('"').startswith(head))
+    return table(csv.reader(t[i:]), wanted=wanted)
+
+
+def nyfed_rates(raw, wanted=None):
+    """the New York Fed's reference rates: <type>.<field>, e.g. SOFR.percentRate, EFFR.volumeInBillions."""
+    acc = {}
+    for r in json.loads(raw).get("refRates") or []:
+        for f, v in r.items():
+            k = "%s.%s" % (r.get("type"), f)
+            if f in ("effectiveDate", "type") or (wanted is not None and k not in wanted) or num(v) is None:
+                continue
+            acc.setdefault(k, {})[r["effectiveDate"]] = num(v)
+    for k, o in acc.items():
+        yield k, sorted(map(list, o.items()))
+
+
+def claims(raw, wanted=None):
+    """the Labor Department's weekly claims report (r539cy, xml): InitialClaims.SA, ContinuedClaims.NSA, IUR.SA ... by the
+    Saturday each week ends on."""
+    acc = {}
+    for w in re.findall(r"<week>(.*?)</week>", raw.decode("latin-1"), re.S):
+        d = day_of(re.search(r"<weekEnded>([^<]*)<", w).group(1))
+        for g, body in re.findall(r"<(InitialClaims|ContinuedClaims|IUR)>(.*?)</\1>", w, re.S):
+            for k, v in re.findall(r"<(\w+)>([^<]*)<", body):
+                if num(v) is not None and (wanted is None or g + "." + k in wanted):
+                    acc.setdefault(g + "." + k, {})[d] = num(v)
+        m = re.search(r"<CoveredEmployment>([^<]*)<", w)
+        if m and num(m.group(1)) is not None and (wanted is None or "CoveredEmployment" in wanted):
+            acc.setdefault("CoveredEmployment", {})[d] = num(m.group(1))
+    for k, o in acc.items():
+        yield k, sorted(map(list, o.items()))
+
+
+def desk_operations(raw, wanted=None):
+    """the New York Fed's repo and reverse repo operations added up by day, in billions: total, and by kind of security; the
+    rate of the day's overnight operations."""
+    acc = {}
+
+    def add(k, d, v, how="sum"):
+        if v is not None and (wanted is None or k in wanted):
+            x = acc.setdefault(k, {})
+            x[d] = v if how == "last" else round(x.get(d, 0) + v, 6)
+    for o in ((json.loads(raw).get("repo") or {}).get("operations")) or []:
+        d, kind = o["operationDate"], "RRP" if "everse" in o.get("operationType", "") else "RP"
+        term = "ON" if (o.get("term") or "Overnight") == "Overnight" else "TERM"
+        if num(o.get("totalAmtAccepted")) is None:
+            continue
+        for g in (kind + ".all", "%s.%s" % (kind, term)):
+            add(g, d, num(o["totalAmtAccepted"]) / 1e9)
+        for x in o.get("details") or []:
+            s = str(x.get("securityType")).split(" ")[0].split("-")[0]
+            if num(x.get("amtAccepted")) is not None:
+                add("%s.%s.%s" % (kind, term, s), d, num(x["amtAccepted"]) / 1e9)
+                add("%s.%s" % (kind, s), d, num(x["amtAccepted"]) / 1e9)
+            if term == "ON":
+                add("%s.rate" % kind, d, num(x.get("percentOfferingRate") or x.get("percentAwardRate")), "last")
+    for k, v in acc.items():
+        yield k, sorted(map(list, v.items()))
+
+
+def fhfa(raw, wanted=None):
+    """the house price master file: <type>.<flavor>.<frequency>.<place>.<NSA|SA>."""
+    acc = {}
+    for r in csv.DictReader(io.StringIO(raw.decode("utf-8-sig", "replace"))):
+        k = ".".join((r["hpi_type"], r["hpi_flavor"], r["frequency"], r["place_id"]))
+        q = "Q" if r["frequency"].startswith("q") else "M"
+        for c, nm in (("index_nsa", "NSA"), ("index_sa", "SA")):
+            if (wanted is None or "%s.%s" % (k, nm) in wanted) and num(r.get(c)) is not None:
+                acc.setdefault("%s.%s" % (k, nm), {})[period(r["yr"], q + r["period"].zfill(2))] = num(r[c])
+    for k, o in acc.items():
+        yield k, sorted(map(list, o.items()))
+
+
+def xlsx_sheets(raw):
+    """{sheet name: rows}, blanks kept in place (plain zip and text, no spreadsheet library)."""
+    from html import unescape
+    z = zipfile.ZipFile(io.BytesIO(raw))
+    ss = []
+    if "xl/sharedStrings.xml" in z.namelist():
+        ss = [unescape("".join(re.findall(r"<t[^>]*>([^<]*)</t>", x))) for x in re.findall(r"<si>(.*?)</si>", z.read("xl/sharedStrings.xml").decode("utf-8", "replace"), re.S)]
+    rel = dict(re.findall(r'<Relationship\b(?=[^>]*Id="([^"]+)")(?=[^>]*Target="([^"]+)")', z.read("xl/_rels/workbook.xml.rels").decode("utf-8", "replace")))
+    out = {}
+    for m in re.finditer(r"<sheet\b([^>]*)/>", z.read("xl/workbook.xml").decode("utf-8", "replace")):
+        a = dict(re.findall(r'([\w:]+)="([^"]*)"', m.group(1)))
+        path = rel.get(a.get("r:id"), "")
+        path = path[1:] if path.startswith("/") else "xl/" + path
+        if path not in z.namelist():
+            continue
+        rows = []
+        for rm in re.finditer(r"<row\b[^>]*?(?:/>|>(.*?)</row>)", z.read(path).decode("utf-8", "replace"), re.S):
+            row = []
+            for cm in re.finditer(r"<c\b([^>]*?)(?:/>|>(.*?)</c>)", rm.group(1) or "", re.S):
+                b = dict(re.findall(r'(\w+)="([^"]*)"', cm.group(1)))
+                col = 0
+                for ch in re.match(r"[A-Z]+", b.get("r", "A")).group(0):
+                    col = col * 26 + ord(ch) - 64
+                row += [None] * (col - 1 - len(row))
+                v = re.search(r"<v>([^<]*)</v>", cm.group(2) or "")
+                if b.get("t") == "s" and v:
+                    row.append(ss[int(v.group(1))])
+                elif b.get("t") == "inlineStr":
+                    row.append(unescape("".join(re.findall(r"<t[^>]*>([^<]*)</t>", cm.group(2) or ""))))
+                else:
+                    row.append(unescape(v.group(1)) if v else None)
+            rows.append(row)
+        out[unescape(a.get("name", ""))] = rows
+    return out
+
+
+def sheets(raw):
+    if raw[:2] == b"PK":
+        return xlsx_sheets(raw)
+    import xlrd
+    b = xlrd.open_workbook(file_contents=raw)
+    return {s.name: [[s.cell_value(r, c) if s.cell_value(r, c) != "" else None for c in range(s.ncols)] for r in range(s.nrows)] for s in b.sheets()}
+
+
+def cell_day(v):
+    """a workbook's date: an Excel day number between 1919 and 2064, or words day_of reads."""
+    x = num(v)
+    if x is not None and 7000 < x < 60000 and x == int(x):
+        return date.fromordinal(693594 + int(x)).isoformat()
+    return day_of(v) if v is not None and x is None or (x is not None and 190000 < x < 206000) else None
+
+
+def book(raw, wanted=None, freq=None):
+    """every sheet of a workbook with dates down one of its first three columns: <sheet>|<header>, or <sheet>|#<column> when
+    the header is blank or repeats."""
+    for name, rows in sheets(raw).items():
+        best = max(((sum(1 for r in rows if len(r) > c and cell_day(r[c])), -c) for c in (0, 1, 2)), default=(0, 0))
+        c = -best[1]
+        if best[0] < 8:
+            continue
+        top = next(i for i, r in enumerate(rows) if len(r) > c and cell_day(r[c]))
+        days = [cell_day(r[c]) if len(r) > c else None for r in rows]
+        o = [date.fromisoformat(d).toordinal() for d in days if d][-30:]
+        gap = sorted(b - a for a, b in zip(o, o[1:]))[len(o) // 2 - 1]
+        q = freq or ("M" if 25 < gap < 40 else "Q" if 80 < gap < 100 else "A" if 350 < gap < 380 else "D")
+        width = max(len(r) for r in rows[top:])
+        heads = []
+        for j in range(width):
+            h = next((str(rows[i][j]).strip() for i in range(top - 1, -1, -1) if len(rows[i]) > j and rows[i][j] not in (None, "")), "")
+            heads.append(h)
+        for j in range(width):
+            if j == c:
+                continue
+            k = "%s|%s" % (name, heads[j] if heads[j] and heads.count(heads[j]) == 1 else "#%d" % j)
+            if wanted is not None and k not in wanted:
+                continue
+            out = {}
+            for r, d in zip(rows, days):
+                v = num(r[j]) if d and len(r) > j and r[j] is not None else None
+                if v is not None:
+                    out[start(d, q)] = v
+            if out:
+                yield k, sorted(map(list, out.items()))
+
+
+def hqm(raw, wanted=None):
+    """the Treasury's high quality corporate bond spot rates: maturities down the side, months across. <maturity in years>."""
+    for rows in sheets(raw).values():
+        acc, months = {}, {}
+        for i, r in enumerate(rows):
+            if not months:
+                m = {j: MON[str(x).strip()[:3].lower()] for j, x in enumerate(r) if x is not None and str(x).strip()[:3].lower() in MON}
+                if len(m) >= 1 and i:
+                    yr = None
+                    for j in range(max(m) + 1):
+                        y = num(rows[i - 1][j]) if len(rows[i - 1]) > j else None
+                        yr = int(y) if y and 1980 < y < 2100 else yr
+                        if j in m and yr:
+                            months[j] = "%d-%02d-01" % (yr, m[j])
+                continue
+            k = num(r[0]) if r else None
+            if k is None or (wanted is not None and "%g" % k not in wanted):
+                continue
+            for j, d in months.items():
+                if len(r) > j and num(r[j]) is not None:
+                    acc.setdefault("%g" % k, {})[d] = num(r[j])
+        for k, o in acc.items():
+            yield k, sorted(map(list, o.items()))
+
+
+READERS = {"table_csv": table_csv, "sdmx": sdmx_csv, "worldbank": worldbank, "eia": eia_xls, "after_notes": after_notes, "named": named, "nyfed_rates": nyfed_rates, "claims": claims, "desk": desk_operations, "fhfa": fhfa, "book": book, "hqm": hqm}

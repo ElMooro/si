@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""build_map - writes the daily reader's list (aws/lambdas/justhodl-direct-sources/source/ds_map.json) from the comparisons.
+
+usage: build_map.py <match report> [<match report> ...]
+A series goes in when its publisher's readings equal FRED's on 98% of the shared days and reach FRED's last day.  When several
+files carry it, the agency that makes the number goes before one that passes it on.  What is left without a free publisher is
+listed with its owner (OWNERS)."""
+import json
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import match as M
+
+OUT = HERE.parents[1] / "aws/lambdas/justhodl-direct-sources/source/ds_map.json"
+PUBLISHER = {"frb": "Federal Reserve Board", "bea": "Bureau of Economic Analysis", "bls": "Bureau of Labor Statistics", "census": "Census Bureau", "oecd": "OECD", "bis": "Bank for International Settlements",
+             "ecb": "European Central Bank", "estat": "Eurostat", "wb": "World Bank", "eia": "Energy Information Administration",
+             "csv:nfci": "Chicago Fed", "csv:cfnai": "Chicago Fed", "csv:pmms": "Freddie Mac", "csv:epu": "Economic Policy Uncertainty (Baker, Bloom, Davis)", "csv:mbos": "Philadelphia Fed", "csv:empire": "New York Fed",
+             "csv:kimw": "Federal Reserve Board (Kim and Wright)", "csv:realtor": "Realtor.com", "csv:sca": "University of Michigan", "csv:scapx": "University of Michigan"}
+LIB = {}                                                       # slug: publisher name, filled from the data library's own list
+SECOND_HAND = ("wb", "lib")                                     # they pass on what others make: taken only when nobody closer carries it
+# worked out by FRED from published parts: id -> (rule, parts, rule's own words)
+CALC = {"T10Y2Y": ("minus", ["DGS10", "DGS2"], {}), "T10Y3M": ("minus", ["DGS10", "DGS3MO"], {}), "T10YFF": ("minus", ["DGS10", "DFF"], {}), "T5YFF": ("minus", ["DGS5", "DFF"], {}), "T1YFF": ("minus", ["DGS1", "DFF"], {}), "T3MFF": ("minus", ["DGS3MO", "DFF"], {}),
+        "T6MFF": ("minus", ["DGS6MO", "DFF"], {}), "T5YIE": ("minus", ["DGS5", "DFII5"], {}), "T7YIE": ("minus", ["DGS7", "DFII7"], {}), "T10YIE": ("minus", ["DGS10", "DFII10"], {}), "T20YIEM": ("month_mean", ["_T20YIE"], {}), "T30YIEM": ("month_mean", ["_T30YIE"], {}),
+        "T5YIFR": ("forward5", ["DGS10", "DFII10", "DGS5", "DFII5"], {}), "T10Y2YM": ("month_mean", ["T10Y2Y"], {}), "T10Y3MM": ("month_mean", ["T10Y3M"], {}), "T10YIEM": ("month_mean", ["T10YIE"], {}), "T5YIEM": ("month_mean", ["T5YIE"], {}), "T5YIFRM": ("month_mean", ["T5YIFR"], {}),
+        "CPFF": ("minus", ["DCPF3M", "DFF"], {}), "TB3SMFFM": ("minus", ["TB3MS", "FEDFUNDS"], {}), "T10YFFM": ("minus", ["GS10", "FEDFUNDS"], {}), "IC4WSA": ("average4", ["ICSA"], {}), "CC4WSA": ("average4", ["CCSA"], {}), "IC4WNSA": ("average4", ["ICNSA"], {}), "SAHMCURRENT": ("sahm", ["UNRATE"], {}),
+        "M2V": ("ratio_q", ["GDP", "M2SL"], {}), "M1V": ("ratio_q", ["GDP", "M1SL"], {}), "GFDEGDQ188S": ("over", ["GFDEBTN", "GDP"], {"k": 0.1, "r": 5}), "TEMPHELPN": None}
+CALC = {k: v for k, v in CALC.items() if v}
+OWNERS = [("ICE Data Indices (the ICE BofA bond indexes)", "sold under licence; the index pages show only a rolling window", r"^BAML"),
+          ("S&P Dow Jones Indices", "sold under licence (the S&P 500, the Dow Jones averages, Case-Shiller home prices)", r"^(SP500|DJIA|DJTA|DJUA|DJCA|CSUSHP|SPCS|[A-Z]{2,4}XR[N]?SA$|[A-Z]{2,4}XR.*SA$|SFXRSA|LXXRSA)"),
+          ("Moody's", "sold under licence (the Aaa and Baa company bond yields)", r"^(D?AAA|D?BAA)"),
+          ("Cboe", "free to look at, but its terms want approval for any use", r"^(VIX|VXV|VXN|VXD|VXO|RVX|GVZ|OVX|VXEEM|VXEFA|VXEW|VXFX|VXGD|VXSL|VXXL|VXAZ|VXAP|VXGO|VXIB|VXGS|EVZ|VXV|VXT)[A-Z]*$"),
+          ("Nasdaq", "sold under licence", r"^(NASDAQ|NDX|NQ)"), ("Nikkei Inc.", "sold under licence", r"^NIKKEI"),
+          ("National Association of Realtors", "free releases carry only the latest months; history is for members or sold", r"^(EXHO|EXSF|HOSINV|HOSSUP|HOSMED|MEDDAY|FIXHAI|COMPHAI|HSFMED)"),
+          ("The Conference Board", "sold under licence", r"^(CONCCONF|USALOLIT?CB|HELPW)"),
+          ("ICE Benchmark Administration", "Libor and the swap rates have ended or are sold under licence", r"^(USD\dMTD|USDONTD|USD1WKD|USD12MD|USD\d+MD|GBP\dMTD|EUR\dMTD|JPY\dMTD|CHF\dMTD|ICERATES|TEDRATE)")]
+
+
+def rows(paths):
+    out = {}
+    for p in paths:
+        on = False
+        for ln in Path(p).read_text(encoding="utf-8").splitlines():
+            if ln.startswith("## "):
+                on = ln.startswith("## matches")
+                continue
+            c = ln.split("|")
+            if not on or len(c) < 13 or not re.fullmatch(r"-?\d+", c[3]):
+                continue
+            out.setdefault(c[0], []).append({"f": c[1], "s": c[2], "k": int(c[3]), "n": int(c[4]), "eq": int(c[5]), "gap": float(c[6]), "f0": c[7], "f1": c[8], "d0": c[9], "d1": c[10], "bad": c[11], "name": "|".join(c[12:])})
+    return out
+
+
+def good(r):
+    return r["eq"] >= 0.98 * r["n"] and r["n"] >= 8 and r["d1"] >= r["f1"]
+
+
+def who(f):
+    kind = f.split(":")[0]
+    if kind == "lib":
+        s = f.split(":")[1].split("#")[0]
+        return LIB.get(s, s)
+    return PUBLISHER.get(f) or PUBLISHER[kind]
+
+
+def file_of(f):
+    kind, rest = f.split(":", 1)
+    if kind == "lib":
+        slug, n = rest.split("#")
+        return {"kind": "lib", "url": "data/library/x/%s/s/%s.json.gz" % (slug, n)}
+    if kind in ("frb", "bea", "census"):
+        x = {"kind": kind, "url": M.FILES[f]}
+        if kind == "frb":
+            x["stamp"] = False
+            if rest == "Z1":
+                x["every"] = 7
+        return x
+    if kind == "bls":
+        return {"kind": "bls", "url": M.BLS + rest[:2] + "/" + rest}
+    if kind == "csv":
+        x = {"kind": "after_notes" if f == "csv:kimw" else "table_csv", "url": M.FILES[f]}
+        if f in M.TABLE_KW:
+            x["kw"] = {k: list(v) for k, v in M.TABLE_KW[f].items()}
+        return x
+    return {"kind": {"wb": "worldbank", "eia": "eia"}.get(kind, "sdmx"), "url": M.WORLD[f]}
+
+
+def main(paths):
+    used = {ln.split("|")[0]: ln.rstrip("\n").split("|") for ln in open("/home/user/w/used.txt", encoding="utf-8")}
+    m, left = {"files": {}, "series": {}, "calc": {}, "none": []}, {}
+    for sid, c in sorted(rows(paths).items()):
+        c = [r for r in c if good(r)]
+        if not c:
+            continue
+        c.sort(key=lambda r: (r["f"].split(":")[0] in SECOND_HAND, -r["eq"] / r["n"], r["d0"]))
+        r = c[0]
+        u = used.get(sid) or [sid, "0", "0"] + [""] * 9
+        x = {"f": r["f"], "s": r["s"], "p": who(r["f"]), "n": (u[-1] or r["name"])[:90], "u": int(u[1] or 0) + int(u[2] or 0)}
+        if r["k"]:
+            x["k"] = r["k"]
+        m["series"][sid] = x
+        m["files"].setdefault(r["f"], file_of(r["f"]))
+    for sid, (fn, of, kw) in CALC.items():
+        if sid in used and sid not in m["series"] and all(p in m["series"] or p in m["calc"] for p in of):
+            u = used[sid]
+            m["calc"][sid] = {"fn": fn, "of": of, "p": m["series"].get(of[0], m["calc"].get(of[0]))["p"], "n": u[-1][:90], "u": int(u[1] or 0) + int(u[2] or 0), **({"kw": kw} if kw else {})}
+    have = set(m["series"]) | set(m["calc"])
+    for sid in used:
+        if sid in have:
+            continue
+        g = next((i for i, o in enumerate(OWNERS) if re.search(o[2], sid)), None)
+        left.setdefault(g, []).append(sid)
+    m["none"] = [{"owner": o[0], "why": o[1], "ids": sorted(left[i])} for i, o in enumerate(OWNERS) if left.get(i)]
+    OUT.write_text(json.dumps(m, indent=0, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+    print("%d series, %d worked out, %d files, %d without a free publisher, %d still open" % (len(m["series"]), len(m["calc"]), len(m["files"]), sum(len(g["ids"]) for g in m["none"]), len(left.get(None, []))))
+    return left.get(None, [])
+
+
+if __name__ == "__main__":
+    print(" ".join(main(sys.argv[1:])))
