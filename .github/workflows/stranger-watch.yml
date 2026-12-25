@@ -5,11 +5,15 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'run = the hourly look; survey = what the logs know (sealed)'
+        description: 'run = the hourly look; test = plant one success and one refusal; survey = look without counting (sealed); detail = the findings of the last looks (sealed)'
         required: true
         default: run
         type: choice
-        options: [run, survey]
+        options: [run, test, survey, detail]
+      seal_to:
+        description: 'survey and detail only: whose key the answer is sealed to (a certificate, base64 in one line)'
+        required: false
+        default: ''
 permissions:
   contents: write
 concurrency:
@@ -35,11 +39,12 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           GH_TOKEN: ${{ github.token }}
+          SEAL_TO: ${{ inputs.seal_to }}
         run: |
           python3 -m pip install -q boto3
-          if [ "$MODE" = survey ]; then
-            python3 aws/ops/ran/ops_16041_who_got_an_answer_2.py
-            sed -n '/BEGIN CMS/,/END CMS/p' aws/ops/reports/latest/ops_16041_who_got_an_answer_2.md
-          else
-            python3 scripts/stranger_watch.py
-          fi
+          case "$MODE" in
+            survey) python3 scripts/stranger_watch.py --survey ;;
+            test) python3 scripts/stranger_watch.py --test && python3 scripts/stranger_watch.py --now ;;
+            detail) python3 scripts/stranger_watch.py --detail ;;
+            *) python3 scripts/stranger_watch.py ;;
+          esac
