@@ -8,6 +8,7 @@ listed with its owner (OWNERS)."""
 import json
 import re
 import sys
+from datetime import date
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -19,10 +20,16 @@ PUBLISHER = {"frb": "Federal Reserve Board", "bea": "Bureau of Economic Analysis
              "ecb": "European Central Bank", "estat": "Eurostat", "wb": "World Bank", "eia": "Energy Information Administration",
              "csv:nfci": "Chicago Fed", "csv:cfnai": "Chicago Fed", "csv:pmms": "Freddie Mac", "csv:epu": "Economic Policy Uncertainty (Baker, Bloom, Davis)", "csv:mbos": "Philadelphia Fed", "csv:empire": "New York Fed",
              "csv:kimw": "Federal Reserve Board (Kim and Wright)", "csv:realtor": "Realtor.com", "csv:sca": "University of Michigan", "csv:scapx": "University of Michigan"}
+# the publisher serves these a few years at a time: the older pieces are read once and kept
+FIRST = {"claims:us": [{"form": {"strtdate": "1967", "enddate": "1996"}}, {"form": {"strtdate": "1996", "enddate": "2020"}}],
+         "ust:hqm": [{"url": "https://home.treasury.gov/system/files/226/hqm_%s.xls" % x} for x in "84_88 89_93 94_98 99_03 04_08 09_13 14_18 19_23".split()],
+         "ust:hqmeom": [{"url": "https://home.treasury.gov/system/files/226/hqmeom_%s.xls" % x} for x in "84_88_0 89_93 94_98 99_03 04_08 09_13 14_18 19_23".split()]}
 LIB = {"ns-imf-money": "IMF", "ns-imf-gdp": "IMF", "ns-imf-prices": "IMF", "ns-imf-trade": "IMF", "snb": "Swiss National Bank", "atlantafed": "Atlanta Fed", "china-money": "People's Bank of China",
        "ns-denmark": "Statistics Denmark", "ofr": "Office of Financial Research", "nyfed": "New York Fed", "dol": "Department of Labor", "fiscaldata": "US Treasury"}
 PUBLISHER_X = {"claims": "Department of Labor", "nyfed": "New York Fed", "bts": "Bureau of Transportation Statistics", "kcfed": "Kansas City Fed", "dallas": "Dallas Fed", "atlanta": "Atlanta Fed", "philly": "Philadelphia Fed",
                "fhfa": "Federal Housing Finance Agency", "boe": "Bank of England", "ust": "US Treasury"}
+# two of a publisher's series can carry the same numbers for years; these are the ones FRED itself names as its source
+SAME = {"DFEDTARU": ("nyfed:rates", "EFFR.targetRateTo", 0), "DFEDTARL": ("nyfed:rates", "EFFR.targetRateFrom", 0)}
 SECOND_HAND = ("wb", "lib")                                     # they pass on what others make: taken only when nobody closer carries it
 # worked out by FRED from published parts: id -> (rule, parts, rule's own words)
 CALC = {"T10Y2Y": ("minus", ["DGS10", "DGS2"], {}), "T10Y3M": ("minus", ["DGS10", "DGS3MO"], {}), "T10YFF": ("minus", ["DGS10", "DFF"], {}), "T5YFF": ("minus", ["DGS5", "DFF"], {}), "T1YFF": ("minus", ["DGS1", "DFF"], {}), "T3MFF": ("minus", ["DGS3MO", "DFF"], {}),
@@ -59,7 +66,17 @@ def rows(paths):
 def good(r):
     if r["f"].startswith(("lib:", "bls:")) and r["n"] < 60 and r["f0"][:4] < r["d0"][:4]:
         return False                                            # a few shared readings can agree by chance
-    return r["eq"] >= 0.98 * r["n"] and r["n"] >= 8 and r["d1"] >= r["f1"]
+    if r["d1"] < r["f1"] and not (r["f1"][8:] != "01" and (date.fromisoformat(r["f1"]) - date.fromisoformat(r["d1"])).days <= (40 if r["f"] in FIRST else 7)):
+        return False                                            # FRED carries a daily target through weekends; a month must be there
+    return r["n"] >= 8 and (r["eq"] >= 0.98 * r["n"] or bool(since(r)))
+
+
+def since(r):
+    """equal for years up to now but not further back (a history one side did not redo): used from the month after the last difference."""
+    if r["eq"] < 0.98 * r["n"] and r["n"] >= 100 and r["eq"] >= 0.5 * r["n"] and re.fullmatch(r"\d{4}-\d\d-\d\d", r["bad"]) and int(r["f1"][:4]) - int(r["bad"][:4]) >= 5:
+        b = date.fromisoformat(r["bad"])
+        return date(b.year + (b.month == 12), b.month % 12 + 1, 1).isoformat()
+    return None
 
 
 def who(f):
@@ -91,7 +108,9 @@ def file_of(f):
         return x
     if f in M.EXTRA:
         rd, url, kw, form = M.EXTRA[f]
-        return {"kind": rd, "url": url, **({"kw": kw} if kw else {}), **({"form": form} if form else {})}
+        if f == "claims:us":
+            form = dict(form, strtdate="{year-6}")
+        return {"kind": rd, "url": url, **({"kw": kw} if kw else {}), **({"form": form} if form else {}), **({"first": FIRST[f]} if f in FIRST else {})}
     return {"kind": {"wb": "worldbank", "eia": "eia"}.get(kind, "sdmx"), "url": M.WORLD[f]}
 
 
@@ -108,10 +127,16 @@ def main(paths):
         x = {"f": r["f"], "s": r["s"], "p": who(r["f"]), "n": (u[-1] or r["name"])[:90], "u": int(u[1] or 0) + int(u[2] or 0)}
         if r["k"]:
             x["k"] = r["k"]
-        if r["d0"][:4] > r["f0"][:4]:
+        if r["f"] in FIRST:
+            x["join"] = 1
+        if since(r):
+            x["since"] = since(r)
+        if x.get("since") or (r["d0"][:4] > r["f0"][:4] and r["f"] not in FIRST):
             x["short"] = r["f0"]                                # FRED's own history starts here, the publisher's file later
         m["series"][sid] = x
         m["files"].setdefault(r["f"], file_of(r["f"]))
+    for sid, (f, s, k) in SAME.items():
+        m["series"][sid] = {"f": f, "s": s, "p": who(f), "n": used[sid][-1][:90], "u": int(used[sid][1]) + int(used[sid][2]), **({"k": k} if k else {})}
     for f in m["files"]:                                        # the OECD answers a narrower question much faster: only the wanted keys
         if f.startswith("oecd:") and f != "oecd:CPI":
             ks = [x["s"].split(".") for x in m["series"].values() if x["f"] == f]

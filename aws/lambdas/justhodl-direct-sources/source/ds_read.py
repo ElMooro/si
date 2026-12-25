@@ -464,6 +464,15 @@ def book(raw, wanted=None, freq=None):
     """every sheet of a workbook with dates down one of its first three columns: <sheet>|<header>, or <sheet>|#<column> when
     the header is blank or repeats."""
     for name, rows in sheets(raw).items():
+        for r in rows:                                                  # month and year in two columns become one date
+            a, b = (r + [None, None])[:2]
+            if a is None or b is None:
+                continue
+            m, y = MON.get(str(a).strip()[:3].lower()), num(b)
+            if not m and num(a) and 1900 < num(a) < 2100 and num(b) and 1 <= num(b) <= 12:
+                m, y = int(num(b)), num(a)
+            if m and y and 1900 < y < 2100:
+                r[0], r[1] = "%d-%02d" % (y, m), None
         best = max(((sum(1 for r in rows if len(r) > c and cell_day(r[c])), -c) for c in (0, 1, 2)), default=(0, 0))
         c = -best[1]
         if best[0] < 8:

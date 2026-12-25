@@ -91,6 +91,7 @@ for _g, _s in [("pet", x) for x in "RWTCd RWTCm RWTCw RBRTEd RBRTEm EMM_EPMR_PTE
 BOE = "https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=01/Jan/1997&Dateto=now&SeriesCodes=IUDSOIA&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N"
 NYF, FRBP = "https://markets.newyorkfed.org/api/", "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/"
 # key: (reader, address, words for the reader, form)
+CLE, ATL = "https://www.clevelandfed.org/-/media/files/webcharts/", "https://www.atlantafed.org/-/media/Project/Atlanta/FRBA/Documents/research-and-data/data/"
 FD, BISV = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/", "https://stats.bis.org/api/v2/data/dataflow/BIS/"
 EXTRA = {"claims:us": ("claims", "https://oui.doleta.gov/unemploy/wkclaims/report.asp", {}, {"level": "us", "final_yr": "{year}", "strtdate": "1967", "enddate": "{year}", "filetype": "xml", "submit": "Submit"}),
          "nyfed:rates": ("nyfed_rates", NYF + "rates/all/search.json?startDate=2000-07-03&endDate={today}&type=rate", {}, None), "nyfed:volumes": ("nyfed_rates", NYF + "rates/all/search.json?startDate=2016-03-01&endDate={today}&type=volume", {}, None),
@@ -116,6 +117,11 @@ EXTRA = {"claims:us": ("claims", "https://oui.doleta.gov/unemploy/wkclaims/repor
          "epu:equity": ("table_csv", "https://www.policyuncertainty.com/media/All_Infectious_EMV_Data.csv", {"dates": ["day", "month", "year"]}, None),
          "epu:global": ("book", "https://www.policyuncertainty.com/media/Global_Policy_Uncertainty_Data.xlsx", {}, None),
          "zillow:us": ("table_csv", "https://files.zillowstatic.com/research/public_csvs/zhvi/Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv", {}, None),
+         "cleveland:median": ("table_csv", CLE + "mediancpi/mcpi_revised.csv?sc_lang=en", {}, None), "cleveland:trim": ("table_csv", CLE + "mediancpi/trim_revised.csv?sc_lang=en", {}, None),
+         "cleveland:mchart": ("table_csv", CLE + "mediancpi/mediancpi_chartdata.csv?sc_lang=en", {}, None), "cleveland:exp": ("book", CLE + "inflationexpectations/inflation-expectations.xlsx?sc_lang=en", {}, None),
+         "atlanta:sticky": ("book", ATL + "sticky-price/sticky-price.xlsx", {}, None), "atlanta:wages": ("book", ATL + "wage-growth-tracker/wage-growth-data.xlsx", {}, None),
+         "dallas:pce": ("book", "https://www.dallasfed.org/-/media/documents/research/pce/pcedata.xlsx", {}, None), "dallas:debt": ("book", "https://www.dallasfed.org/~/media/documents/research/govdebt.xlsx", {}, None),
+         "epu:equityd": ("table_csv", "https://www.policyuncertainty.com/media/All_Daily_Equity_Data.csv", {"dates": ["day", "month", "year"]}, None),
          "ust:hqmpar": ("book", "https://home.treasury.gov/system/files/226/hqm_qh_pars.xls", {}, None)}
 LIB_SKIP = {"fed-board", "bea", "census-us", "cftc", "finra", "te-mirror", "coinmetrics", "cmc", "cryptoquant", "cryptovenues", "defillama", "deribit", "coinbase", "altsbtc", "occ", "sec-midas", "dtcc",
             "taiwan-revenue", "ici-flows", "nasa", "embaskets"}
