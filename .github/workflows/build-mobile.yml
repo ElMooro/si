@@ -68,6 +68,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: phone-app, path: mobile/out, retention-days: 7 }
   phone:
+    concurrency: { group: phone-test-room, cancel-in-progress: false }      # one test phone at a time: they share the feed's test room
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 35
