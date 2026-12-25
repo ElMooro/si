@@ -2,6 +2,8 @@
 comes with the second one (kinds of caller, no values), and which installed apps came with a cookie.  Sealed; public: counts only."""
 from collections import Counter
 from pathlib import Path
+import base64
+import gzip
 import json
 import sys
 
@@ -27,9 +29,12 @@ def main():
         opened = lambda d: sum(v == 200 for v in (d or {}).values())  # noqa: E731
         kinds = Counter(w.split(" | ")[0].split(":")[0] for _, _, w, _ in out["uses"])
         r.log("places opened by the first: %d of %d; by the second: %d; with nothing: %d; kinds counted: %s" % (opened(out["first"]), len(out["first"]), opened(out["second"]), opened(out["nothing"]), dict(kinds)))
-        r.section("details (sealed)")
-        for line in sealed_report.seal(json.dumps(out)).splitlines():
-            r.log(line)
+        names, setting = s.holders(c)
+        out["engines"], out["setting"] = names, sorted(setting)
+        for k in s.kv_keys("door:device:"):
+            d = json.loads(s.kv(k))
+            out.setdefault("computers", []).append({**{x: d.get(x) for x in ("name", "at", "by", "ep", "until", "got")}, "mark": k.split(":")[-1][:12]})
+        r.lines += ["<!-- SEALED", sealed_report.seal(base64.b64encode(gzip.compress(json.dumps(out, default=str).encode())).decode(), (ROOT / "aws/ops/checks/sealed_report_172.pem").read_text()), "SEALED-END -->"]
         return 0
 
 
