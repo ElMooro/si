@@ -15,7 +15,7 @@ from botocore.config import Config
 
 FN, NAME, BUCKET = "justhodl-direct-sources", "/justhodl/dol/api-key", "justhodl-dashboard-live"
 IDS = ("ICSA", "ICNSA", "IC4WSA", "CCSA", "CC4WSA", "IURSA")
-WAIT_S = 40 * 60
+WAIT_S = 45                                          # short: this lane runs one script at a time and others wait behind it
 
 
 def main():
