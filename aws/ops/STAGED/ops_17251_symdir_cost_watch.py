@@ -7,6 +7,7 @@ import gzip
 import json
 import sys
 import time
+import urllib.error
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -54,6 +55,16 @@ def main():
         u = "https://justhodl-data-proxy.raafouis.workers.dev/browse?ds=ecb:EXR&limit=20&nocache=1"
         with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "justhodl-ops/17251", **jh_pass.headers(u)}), timeout=90) as h:
             d = json.loads(h.read())
+        shut = []
+        for path in ("/ohlc?ticker=SPY&span=day&mult=1", "/yf-ohlc?symbol=SPY&range=1y&interval=1d", "/quotes?tickers=SPY", "/series?id=fred:DGS10", "/symsearch?q=spy", "/quote?ids=AMEX:SPY"):
+            for base in ("https://justhodl-data-proxy.raafouis.workers.dev", "https://api.justhodl.ai"):
+                try:
+                    with jh_pass.plain_open(urllib.request.build_opener(), urllib.request.Request(base + path, headers={"User-Agent": "Mozilla/5.0"}), timeout=40) as h:
+                        shut.append(h.status)
+                except urllib.error.HTTPError as e:
+                    shut.append(e.code)
+        out["strangers"] = shut
+        (r.ok if all(x in (401, 403) for x in shut) else r.fail)("strangers at the roads that lead to it: %d of %d refused" % (sum(x in (401, 403) for x in shut), len(shut)))
         r.log("list of a dataset's series: %d rows" % len(d.get("rows") or []))
         r.log("since 20:11 UTC, %.2f h: %d runs, $%.3f, that is $%.2f a day; longest run %.0f s, memory up to %s MB" % (hours, n, usd, usd / hours * 24, float((out["all"] or [{}])[0].get("longest") or 0) / 1000, (out["all"] or [{}])[0].get("mb", "")[:6]))
         r.log("throttled %d, errors %d, at most %s copies of %s" % (sum(v for _, v in out["metrics"]["Throttles"]), sum(v for _, v in out["metrics"]["Errors"]), max([v for _, v in out["metrics"]["ConcurrentExecutions"]] or [0]), out["copies"]))
