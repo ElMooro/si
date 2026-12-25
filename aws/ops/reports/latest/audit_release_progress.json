@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-25T15:48:13.158203+00:00",
+  "observed_at": "2026-12-25T15:48:40.741362+00:00",
   "runs": [
     {
       "id": 51809537796,
@@ -29,57 +29,57 @@
             {
               "number": 2,
               "name": "Checkout",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-25T15:47:41Z",
-              "completed_at": null
+              "completed_at": "2026-12-25T15:48:11Z"
             },
             {
               "number": 3,
               "name": "Set up Python",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T15:48:11Z",
+              "completed_at": "2026-12-25T15:48:11Z"
             },
             {
               "number": 4,
               "name": "Install dependencies",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T15:48:11Z",
+              "completed_at": "2026-12-25T15:48:17Z"
             },
             {
               "number": 5,
               "name": "Configure AWS credentials",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T15:48:17Z",
+              "completed_at": "2026-12-25T15:48:17Z"
             },
             {
               "number": 6,
               "name": "Sync to freshest main (kill stale-checkout race)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T15:48:17Z",
+              "completed_at": "2026-12-25T15:48:18Z"
             },
             {
               "number": 7,
               "name": "Determine script(s) to run (ops queue)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T15:48:18Z",
+              "completed_at": "2026-12-25T15:48:18Z"
             },
             {
               "number": 8,
               "name": "Refresh engine manifest (fleet self-knowledge)",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-25T15:48:18Z",
               "completed_at": null
             },
             {
@@ -125,6 +125,22 @@
             {
               "number": 14,
               "name": "Summary",
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "number": 26,
+              "name": "Post Configure AWS credentials",
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "number": 27,
+              "name": "Post Set up Python",
               "status": "pending",
               "conclusion": null,
               "started_at": null,
