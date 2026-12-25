@@ -296,11 +296,11 @@
    "status": "success"
   },
   "aws/ops/STAGED/ops_17249_symdir_back_on.py": {
-   "commit": "b852515c6f9ae44dc5b7c4cb6d484593c7203bd8",
-   "recorded_at": "2026-12-25T20:05:49Z",
-   "run_id": "51840409115",
-   "sha256": "f4dd16f2aeade2c5999b816875bd45c4d6ab6ba942d55416d191f631597a2ed5",
-   "status": "failure"
+   "commit": "5f046dbb36a418b19208a66e9dec374793ef4f79",
+   "recorded_at": "2026-12-25T20:11:54Z",
+   "run_id": "51840968059",
+   "sha256": "fc5a5e936aed38e24fe16ab69aebcf53e6f066905f118909904d7ebf0c68a16f",
+   "status": "success"
   },
   "aws/ops/STAGED/ops_17906_phone_update_asks.py": {
    "commit": "8c68a113c979ea2f81349040c929b8e459eca450",

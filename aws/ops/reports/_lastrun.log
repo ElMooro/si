@@ -1,33 +1,18 @@
-executing-against: b852515c6f9ae44dc5b7c4cb6d484593c7203bd8
+executing-against: 5f046dbb36a418b19208a66e9dec374793ef4f79
 ops 17249 - the symbol engine goes back on
+[20:11:15] ✅ held; its code, the 60-second limit and the lock's switch are as they should be: True
+[20:11:25] ✅ strangers in front of it: 182 of 182 refused
+[20:11:28] released: {"restored": 1}; at most 10 copies at once
+[20:11:31] ✅ strangers at its own addresses, now that it runs: 29 of 29 refused
+[20:11:42] FRED 10-year: 200, 16228 rows, live True, 10.5 s
+[20:11:42] FRED jobless rate: 200, 946 rows, live True, 0.5 s
+[20:11:47] ECB euro rate: 200, 7165 rows, live True, 4.7 s
+[20:11:49] symbol search nvidia: 200, 2 rows, live True, 2.4 s
+[20:11:50] symbol search us10y: 200, 5 rows, live True, 0.2 s
+[20:11:53] watchlist rows: 200, 6 rows, live True, 2.9 s
+[20:11:53] chart SPY: 200, 8535 rows, live True, 0.5 s
+[20:11:53] browse: 200, 0 rows, live True, 0.3 s
+[20:11:53] ⚠ 7 of 8 asks with our pass answered live
+[20:11:54] stop at one look over $2.5, off until released over $5.0; engine month $29.51 counted of $50; exempt from the guard: False; held by the guard now: False
 
 → Report written to aws/ops/reports/latest/ops_17249_symdir_back_on.md
-Traceback (most recent call last):
-  File "/home/runner/work/si/si/aws/ops/STAGED/ops_17249_symdir_back_on.py", line 185, in <module>
-    raise SystemExit(main())
-                     ^^^^^^
-  File "/home/runner/work/si/si/aws/ops/STAGED/ops_17249_symdir_back_on.py", line 97, in main
-    for x in (y for p in v1.get_paginator("get_resources").paginate(restApiId=a["id"], embed=["methods"]) for y in p["items"]):
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/si/si/aws/ops/STAGED/ops_17249_symdir_back_on.py", line 97, in <genexpr>
-    for x in (y for p in v1.get_paginator("get_resources").paginate(restApiId=a["id"], embed=["methods"]) for y in p["items"]):
-                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/paginate.py", line 272, in __iter__
-    response = self._make_request(current_kwargs)
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/context.py", line 123, in wrapper
-    return func(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/paginate.py", line 360, in _make_request
-    return self._method(**current_kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/client.py", line 659, in _api_call
-    return self._make_api_call(operation_name, kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/context.py", line 123, in wrapper
-    return func(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/client.py", line 1147, in _make_api_call
-    raise error_class(parsed_response, operation_name)
-botocore.errorfactory.TooManyRequestsException: An error occurred (TooManyRequestsException) when calling the GetResources operation (reached max retries: 2): Too Many Requests
-❌ OPS-FAIL: aws/ops/STAGED/ops_17249_symdir_back_on.py

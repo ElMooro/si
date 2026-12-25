@@ -1,41 +1,132 @@
 # ops 17249 - the symbol engine goes back on
 
-**Status:** failure  
-**Duration:** 4.8s  
-**Finished:** 2026-12-25T20:05:49+00:00  
-
-## Error
-
-```
-Traceback (most recent call last):
-  File "/home/runner/work/si/si/aws/ops/ops_report.py", line 116, in report
-    yield r
-  File "/home/runner/work/si/si/aws/ops/STAGED/ops_17249_symdir_back_on.py", line 97, in main
-    for x in (y for p in v1.get_paginator("get_resources").paginate(restApiId=a["id"], embed=["methods"]) for y in p["items"]):
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/si/si/aws/ops/STAGED/ops_17249_symdir_back_on.py", line 97, in <genexpr>
-    for x in (y for p in v1.get_paginator("get_resources").paginate(restApiId=a["id"], embed=["methods"]) for y in p["items"]):
-                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/paginate.py", line 272, in __iter__
-    response = self._make_request(current_kwargs)
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/context.py", line 123, in wrapper
-    return func(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/paginate.py", line 360, in _make_request
-    return self._method(**current_kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/client.py", line 659, in _api_call
-    return self._make_api_call(operation_name, kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/context.py", line 123, in wrapper
-    return func(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/client.py", line 1147, in _make_api_call
-    raise error_class(parsed_response, operation_name)
-botocore.errorfactory.TooManyRequestsException: An error occurred (TooManyRequestsException) when calling the GetResources operation (reached max retries: 2): Too Many Requests
-
-```
+**Status:** success  
+**Duration:** 59.1s  
+**Finished:** 2026-12-25T20:11:54+00:00  
 
 ## Log
+- `20:11:15` ✅ held; its code, the 60-second limit and the lock's switch are as they should be: True
+- `20:11:25` ✅ strangers in front of it: 182 of 182 refused
+- `20:11:28` released: {"restored": 1}; at most 10 copies at once
+- `20:11:31` ✅ strangers at its own addresses, now that it runs: 29 of 29 refused
+- `20:11:42` FRED 10-year: 200, 16228 rows, live True, 10.5 s
+- `20:11:42` FRED jobless rate: 200, 946 rows, live True, 0.5 s
+- `20:11:47` ECB euro rate: 200, 7165 rows, live True, 4.7 s
+- `20:11:49` symbol search nvidia: 200, 2 rows, live True, 2.4 s
+- `20:11:50` symbol search us10y: 200, 5 rows, live True, 0.2 s
+- `20:11:53` watchlist rows: 200, 6 rows, live True, 2.9 s
+- `20:11:53` chart SPY: 200, 8535 rows, live True, 0.5 s
+- `20:11:53` browse: 200, 0 rows, live True, 0.3 s
+- `20:11:53` ⚠ 7 of 8 asks with our pass answered live
+- `20:11:54` stop at one look over $2.5, off until released over $5.0; engine month $29.51 counted of $50; exempt from the guard: False; held by the guard now: False
+<!-- SEALED
+-----BEGIN CMS-----
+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
+HfDY7r36j/SXex4HQUqlbblI3gE=
+-----END CMS-----
 
+SEALED-END -->
