@@ -1,6 +1,6 @@
 // JustHodl on the phone: five tabs and whatever is open on top of them.
 import { Component, render } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import './style.css';
 import { Icon, Stack, Toast, Empty, stack, close } from './lib/ui.jsx';
 import { native, buzz, on } from './lib/native.js';
@@ -9,6 +9,7 @@ import { useLive } from './lib/market.js';
 import { me, owns } from './lib/auth.js';
 import { whoami } from './lib/floor.js';
 import { at as place, note } from './lib/trace.js';
+import { again, start } from './lib/renew.js';
 import { TodayTab } from './today.jsx';
 import { CalendarTab } from './calendar.jsx';
 import { ChartTab, onTab, openChart, symbol } from './chart.jsx';
@@ -18,6 +19,7 @@ import { YouTab, Welcome, saveAlerts, alertsList, checkAlerts } from './you.jsx'
 
 const TABS = [['today', 'today', 'Today', TodayTab], ['cal', 'cal', 'Calendar', CalendarTab], ['chart', 'chart', 'Chart', ChartTab], ['feed', 'floor', 'Feed', FeedTab], ['more', 'more', 'More', MoreTab], ['you', 'you', 'You', YouTab]];
 const PANE = { chart: ' fixed', cal: ' pane' };
+const same = again();           // the tab he was on when new screens took over
 let trail = [];                 // where a chart was opened from, so "back" goes there and not home
 
 // One screen that stumbles does not take the app with it.
@@ -28,21 +30,23 @@ class Safe extends Component {
 }
 function App() {
   const who = useSignal(me), all = owns(), home = all ? 'today' : 'feed', tabs = TABS.filter(([k]) => (all ? k !== 'you' : ['feed', 'chart', 'you'].includes(k)));
-  const [tab, setTab] = useState(home), [been, setBeen] = useState({ [home]: 1 }), [al] = useStore('alerts', []);
+  const first = tabs.some(([k]) => k === same) ? same : home, begun = useRef(false);
+  const [tab, setTab] = useState(first), [been, setBeen] = useState({ [first]: 1 }), [al] = useStore('alerts', []);
   const live = useLive(al.filter((a) => !a.hit).map((a) => a.sym));
   useEffect(() => { checkAlerts(); }, [[...live.values()].map((q) => q.px).join()]);
   const show = (t) => { setBeen((b) => ({ ...b, [t]: 1 })); setTab(t); };
   const clear = () => { const l = stack.value; stack.set([]); for (const s of l) if (s.onClose) s.onClose(); trail = []; };
   const go = (t) => { clear(); show(t); };
   const toChart = (_, was) => { const up = stack.value.filter((s) => !s.away).map((s) => s.id); if (tab !== 'chart' || up.length) { trail.push({ tab, up, sym: was }); trail = trail.slice(-12); stack.set((l) => l.map((s) => (up.includes(s.id) ? { ...s, away: true } : s))); } show('chart'); };
-  window.__go = go; onTab(toChart); place.tab = tab;
+  window.__go = go; window.__tab = () => tab; onTab(toChart); place.tab = tab;
   window.__home = () => {
     const t = tab === 'chart' && trail.pop();
     if (t) { if (t.sym) symbol.set(t.sym); stack.set((l) => l.map((s) => (t.up.includes(s.id) ? { ...s, away: false } : s))); show(t.tab); } else if (who && tab !== home) go(home); else native('leave').catch(() => {});
   };
   useEffect(() => { if (who) whoami().catch(() => {}); }, [who && who.email]);
-  useEffect(() => { if (who) go(home); }, [who && who.role]);
+  useEffect(() => { if (who && (begun.current || !same)) go(home); begun.current = true; }, [who && who.role]);
   useEffect(() => {
+    start();
     saveAlerts(alertsList());
     native('ready').catch(() => {});
     return on('open', (a) => { if (a && a.sym) openChart(a.sym); else if (a && a.tab) go({ tools: 'more', you: all ? 'more' : 'you' }[a.tab] || a.tab); });

@@ -7,7 +7,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const DIST = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist'), PORT = +(process.env.PORT || 8866);
+const DIST = process.env.JH_DIST || path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist'), PORT = +(process.env.PORT || 8866);
 const { JH_COOKIE: COOKIE, JH_APP: APP, JH_REHEARSE: REH, JH_FLOOR: FLOOR, JH_PEOPLE: PEOPLE } = process.env;
 const SITE = 'https://justhodl.ai', TO = COOKIE ? { s: SITE + '/', p: SITE + '/_door/p/', b: SITE + '/_door/b/' } : { s: SITE + '/', p: 'https://justhodl-data-proxy.raafouis.workers.dev/', b: 'https://justhodl-dashboard-live.s3.amazonaws.com/' };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.json': 'application/json' };

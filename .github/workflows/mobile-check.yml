@@ -56,6 +56,9 @@ jobs:
           (cd mobile && JH_PEOPLE=1 JH_FLOOR=http://127.0.0.1:8899/ node scripts/dev.mjs) &
           for i in $(seq 60); do curl -sf localhost:8866/ > /dev/null && curl -s localhost:8899 -d '{"op":"me"}' > /dev/null && break; sleep 2; done
           python3 mobile/test/screens.py $ONLY
+      - name: It keeps itself current without being closed
+        if: always()
+        run: python3 mobile/test/renew.py
       - name: Pictures, encrypted (they show the owner's system)
         if: always()
         run: sh mobile/test/seal.sh mobile/out/screens screens
