@@ -15,6 +15,7 @@ import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import zipfile
 
@@ -110,9 +111,10 @@ def main():
             time.sleep(0.6)
         r.log("%d series are newer at their publisher right now" % len(late))
         r.section("the charts: series | newest reading they draw | FRED's newest | where the chart says it comes from")
-        import urllib.parse
         web = lambda u: ask(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/128 Safari/537.36"}))
         doc = json.loads(web("https://justhodl-data-proxy.raafouis.workers.dev/data/direct-late.json"))["series"]
+        live = json.loads(web("https://justhodl-data-proxy.raafouis.workers.dev/data/direct-sources.json"))
+        (ROOT / "aws/ops/reports/latest/ops_18012_live_days.md").write_text("".join("%s|%s|%s|%s\n" % (x["id"], x["first"], x["last"], x["fred_last"]) for x in live["series"]))
         drawn = 0
         for sid in ("UMCSENT", "MICH", "IRLTLT01EZM156N", "DGS10"):
             try:
