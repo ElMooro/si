@@ -6,9 +6,11 @@ on:
     branches: [main, 'way-back*']
     paths: ['app-return.html', 'mobile/test/way-back.mjs', '.github/workflows/mobile-return.yml']
   workflow_dispatch:
+    inputs:
+      current: { description: 'yes = the released app waits in the background for the next version', default: '' }
 permissions:
   contents: write                # one loose object for the encrypted pictures (test/seal.sh)
-concurrency: { group: 'mobile-return-${{ github.ref }}', cancel-in-progress: true }
+concurrency: { group: 'mobile-return-${{ github.ref }}${{ github.event.inputs.current }}', cancel-in-progress: true }
 jobs:
   back:
     runs-on: ubuntu-latest
@@ -19,7 +21,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - name: Wait for the page to be live
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && !github.event.inputs.current
         run: |
           H=$(grep -o "sha256-[A-Za-z0-9+/=]*" app-return.html | head -1)
           for i in $(seq 100); do curl -s "https://justhodl.ai/app-return.html?t=$i" | grep -qF "$H" && { echo "live after $i looks"; exit 0; }; sleep 15; done; exit 1
@@ -35,7 +37,14 @@ jobs:
           nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 4096 -cores 4 -no-snapshot > /tmp/emu.log 2>&1 &
           timeout 180 "$ANDROID_HOME/platform-tools/adb" wait-for-device
           for i in $(seq 90); do [ "$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done
+      - name: Left in the background while a newer version comes out
+        if: github.event.inputs.current
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          curl -sf https://justhodl-dashboard-live.s3.amazonaws.com/data/desktop/phone/JustHodl.apk -o mobile/out/JustHodl.apk
+          cd mobile && timeout 2300 node test/stays-current.mjs
       - name: Out to the browser and back
+        if: ${{ !github.event.inputs.current }}
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           curl -sf https://justhodl-dashboard-live.s3.amazonaws.com/data/desktop/phone/JustHodl.apk -o mobile/out/JustHodl.apk
