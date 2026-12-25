@@ -1,32 +1,122 @@
 # ops 17256 - the old service secret opens nothing
 
-**Status:** failure  
-**Duration:** 119.5s  
-**Finished:** 2026-12-25T22:42:14+00:00  
-
-## Error
-
-```
-Traceback (most recent call last):
-  File "/home/runner/work/si/si/aws/ops/ops_report.py", line 124, in report
-    yield r
-  File "/home/runner/work/si/si/aws/ops/STAGED/ops_17256_the_old_secret_opens_nothing.py", line 35, in main
-    gates, sockets = proof.gateways([boto3.client(n, region_name=s.REGION) for n in ("apigatewayv2", "apigateway")])
-                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/si/si/aws/ops/checks/service_secret_proof.py", line 114, in gateways
-    paths = [r["path"] for r in a1.get_resources(restApiId=x["id"], limit=500)["items"] if set(r.get("resourceMethods", {})) & {"GET", "ANY"}][:2] or ["/"]
-                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/client.py", line 659, in _api_call
-    return self._make_api_call(operation_name, kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/context.py", line 123, in wrapper
-    return func(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/client.py", line 1147, in _make_api_call
-    raise error_class(parsed_response, operation_name)
-botocore.errorfactory.TooManyRequestsException: An error occurred (TooManyRequestsException) when calling the GetResources operation (reached max retries: 2): Too Many Requests
-
-```
+**Status:** success  
+**Duration:** 157.2s  
+**Finished:** 2026-12-25T22:49:53+00:00  
 
 ## Log
+- `22:49:53` asked with the old one: 16 ways at the site, proxies and stored files, 144 engine addresses, 156 gateway ways, 9 push channel ways; it opens: 3; the new one is answered at 13 of 16; engine addresses that did not refuse a stranger just now: 1
+<!-- SEALED
+-----BEGIN CMS-----
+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
+4NtijLIIPJwFeukki109JWrpKB8=
+-----END CMS-----
 
+SEALED-END -->
