@@ -65,6 +65,17 @@ def zone():
     return (j.get("result") or [None])[0]
 
 
+def rights():
+    """What the key may do, asked on the first address (yes or no only)."""
+    s, j = call("GET", "/zones?name=justhodl.ai")
+    z = (j.get("result") or [{}])[0]
+    print("on justhodl.ai the key may:", sorted(z.get("permissions") or []))
+    if z:
+        print("  read records: HTTP %s, read routes: HTTP %s" % (call("GET", "/zones/%s/dns_records?per_page=1" % z["id"])[0], call("GET", "/zones/%s/workers/routes" % z["id"])[0]))
+    s, j = call("GET", "/zones?per_page=50")
+    print("zones it sees: %s" % (j.get("result_info") or {}).get("total_count"))
+
+
 def show(z):
     print("zone: %s, plan %s, nameservers %s" % (z["status"], z["plan"]["name"], " and ".join(z["name_servers"])))
     s, j = call("GET", "/zones/%s/dns_records?per_page=100" % z["id"])
@@ -100,6 +111,7 @@ if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) > 1 else "look"
     today()
     print("== Cloudflare")
+    rights()
     if what == "setup":
         setup()
     else:
