@@ -45,7 +45,7 @@ def main():
                 p = str(Path(d) / "page")
                 k, got, n = M.fetch(("page", u, d))
                 t = open(got, encoding="utf-8", errors="replace").read() if got else ""
-                ln = sorted({urljoin(u, x) for x in _re.findall(r'["\\'(]([^"\\'()\s]+\.(?:csv|xlsx?|zip)[^"\\'()\s]*)', t, _re.I)})
+                ln = sorted({urljoin(u, x) for x in _re.findall(r"""["'(]([^"'()\s]+\.(?:csv|xlsx?|zip)[^"'()\s]*)""", t, _re.I)})
                 r.lines.append("- page %s: %s bytes: %s" % (u, n, " ; ".join(ln)[:1500] or t[:600].replace("\n", " ")))
             except Exception as e:  # noqa: BLE001
                 r.lines.append("- page %s: %r" % (u, e))
