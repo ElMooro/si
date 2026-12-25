@@ -1,14 +1,14 @@
 {
-  "observed_at": "2026-12-25T00:59:08.809269+00:00",
+  "observed_at": "2026-12-25T00:59:33.795861+00:00",
   "runs": [
     {
       "id": 51698035214,
       "path": ".github/workflows/deploy-workers.yml",
       "head_sha": "ea45e2e5a925eb4d8572feb4138026835ccad66c",
-      "status": "queued",
+      "status": "in_progress",
       "conclusion": null,
       "created_at": "2026-12-25T00:58:56Z",
-      "updated_at": "2026-12-25T00:58:56Z",
+      "updated_at": "2026-12-25T00:59:04Z",
       "jobs": [
         {
           "id": 159812434773,
@@ -21,9 +21,73 @@
             {
               "number": 1,
               "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T00:59:04Z",
+              "completed_at": "2026-12-25T00:59:05Z"
+            },
+            {
+              "number": 2,
+              "name": "Checkout",
               "status": "in_progress",
               "conclusion": null,
-              "started_at": "2026-12-25T00:59:04Z",
+              "started_at": "2026-12-25T00:59:05Z",
+              "completed_at": null
+            },
+            {
+              "number": 3,
+              "name": "Set up Node",
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "number": 4,
+              "name": "Block published credentials",
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "number": 5,
+              "name": "Brain publication boundaries",
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "number": 6,
+              "name": "Syntax-check every worker entrypoint",
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "number": 7,
+              "name": "Run worker test suites",
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "number": 8,
+              "name": "Complete Worker evidence tests",
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "number": 16,
+              "name": "Post Checkout",
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
               "completed_at": null
             }
           ]
