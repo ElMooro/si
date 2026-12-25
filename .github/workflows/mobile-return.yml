@@ -14,4 +14,4 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
-      - run: pip install -q boto3 && python3 aws/ops/STAGED/ops_17904_phone_error_notes.py
+      - run: pip install -q boto3 && python3 aws/ops/STAGED/ops_17908_moves_sources.py
