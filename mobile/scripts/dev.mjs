@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const DIST = process.env.JH_DIST || path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist'), PORT = +(process.env.PORT || 8866);
-const { JH_COOKIE: COOKIE, JH_APP: APP, JH_REHEARSE: REH, JH_FLOOR: FLOOR, JH_PEOPLE: PEOPLE } = process.env;
+const { JH_COOKIE: COOKIE, JH_APP: APP, JH_REHEARSE: REH, JH_FLOOR: FLOOR, JH_PEOPLE: PEOPLE, JH_LINK: LINK } = process.env;
 const SITE = 'https://justhodl.ai', TO = COOKIE ? { s: SITE + '/', p: SITE + '/_door/p/', b: SITE + '/_door/b/' } : { s: SITE + '/', p: 'https://justhodl-data-proxy.raafouis.workers.dev/', b: 'https://justhodl-dashboard-live.s3.amazonaws.com/' };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.json': 'application/json' };
 const asApp = (url) => (url.startsWith(SITE + '/') ? { ...(APP ? { 'X-JH-App': APP } : {}), ...(COOKIE ? { Cookie: '__Secure-jh_door=' + COOKIE } : {}), ...(REH ? { 'X-JH-Rehearse': REH } : {}) } : {});
@@ -25,6 +25,9 @@ async function carry(url) {
 function people(q) {
   const u = new URL(q.url), b = JSON.parse(q.body || '{}'), ok = (who) => ({ status: 200, body: JSON.stringify({ access_token: 'tok-' + who, refresh_token: 'ref-' + who, expires_in: 3600, user: { id: 'u-' + who, email: who + '@example.com' } }) });
   if (u.pathname === '/_door/session') return { status: b.access_token === 'tok-owner' ? 200 : 403, body: '{}' };
+  // JH_LINK=here|far: his computer asks to be allowed (ui/src/computer.jsx), on this network or on another one
+  if (LINK && u.pathname === '/_door/link/waiting') return { status: 200, body: JSON.stringify({ asks: [{ id: 'a'.repeat(16), name: 'HP-LAPTOP', at: Date.now(), ...(LINK === 'here' ? { number: '482913' } : {}) }] }) };
+  if (LINK && u.pathname === '/_door/link/answer') return b.id || b.number === '482913' ? { status: 200, body: '{"ok":true}' } : { status: 404, body: '{}' };
   if (u.pathname === '/_door/out' || u.pathname.endsWith('/logout')) return { status: 200, body: '{}' };
   const g = u.searchParams.get('grant_type');
   if (g === 'password') return b.password === 'test-pass' ? ok(b.email.split('@')[0]) : { status: 400, body: '{"error":"invalid_grant"}' };

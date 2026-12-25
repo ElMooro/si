@@ -5,7 +5,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { Door, deviceKey, COOKIE, APP_COOKIE } = require('../src/main/door');
+const { Door, deviceKey, COOKIE, APP_COOKIE, KIND_COOKIE } = require('../src/main/door');
 const APP = 'k'.repeat(43);
 const SITE = 'https://justhodl.ai', PROXY = 'https://justhodl-data-proxy.raafouis.workers.dev', BUCKET = 'https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com';
 
@@ -40,13 +40,14 @@ test('signing out goes back to asking without a cookie', async () => {
   assert.equal(d.pass(BUCKET + '/data/a.json')[0], BUCKET + '/data/a.json');
 });
 test('the app says which app it is with every request to the site, with or without a sign-in, and never listens in on requests', async () => {
-  const { d, put, gone, signed } = make(); await d.start();
-  const { expirationDate, ...c } = put[0];
+  const { d, put: all, gone, signed } = make(); await d.start();
+  assert.equal(all.find((c) => c.name === KIND_COOKIE).value, 'windows', 'the site shows this app no sign-in page');
+  const mine = () => all.filter((c) => c.name === APP_COOKIE), { expirationDate, ...c } = mine()[0];
   assert.deepEqual(c, { url: SITE, name: APP_COOKIE, value: APP, path: '/', secure: true, httpOnly: true, sameSite: 'lax' });
   assert.ok(expirationDate > Date.now() / 1000 + 300 * 86400);
   assert.deepEqual(d.pass(SITE + '/build-manifest.json')[1].headers, { 'X-JH-App': APP });
-  gone('overwrite'); await new Promise((r) => setTimeout(r, 260)); assert.equal(put.length, 1);
-  gone('explicit'); await new Promise((r) => setTimeout(r, 260)); assert.equal(put.length, 2);   // cleared: put back
+  gone('overwrite'); await new Promise((r) => setTimeout(r, 260)); assert.equal(mine().length, 1);
+  gone('explicit'); await new Promise((r) => setTimeout(r, 260)); assert.equal(mine().length, 2);   // cleared: put back
   assert.equal(signed(), 0);
 });
 test('the app key is made once, kept on this computer, and locked when Windows can', () => {
@@ -59,4 +60,11 @@ test('the app key is made once, kept on this computer, and locked when Windows c
   fs.writeFileSync(file, 'damaged');
   const b = deviceKey(file, { isEncryptionAvailable: () => false, decryptString: () => { throw new Error('no'); } });
   assert.notEqual(b, a); assert.equal(deviceKey(file, null), b);
+});
+test('a question to the door: the pages\' session keeps the cookie; if it did not, it is put by hand', async () => {
+  const { d, put } = make(); await d.start();
+  const yes = (set) => async (u, o) => { yes.last = [u, o]; return new Response(JSON.stringify({ linked: true }), { status: 200, headers: set ? { 'Set-Cookie': COOKIE + '=new.sig; Path=/; HttpOnly' } : {} }); };
+  const r = await d.post('/_door/link/open', { name: 'PC' }, { fetch: yes(false), node: yes(true) });
+  assert.equal(r.body.linked, true); assert.equal(put.at(-1).name, COOKIE); assert.equal(put.at(-1).value, 'new.sig'); assert.equal(yes.last[1].headers['X-JH-App'], APP); assert.equal(yes.last[0], SITE + '/_door/link/open');
+  let twice = 0; await d.post('/_door/code/check', {}, { fetch: async () => { twice++; return new Response('{}'); }, node: async () => { twice++; return new Response('{}'); } }); assert.equal(twice, 1, 'a code works once');
 });

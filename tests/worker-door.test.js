@@ -7,6 +7,8 @@ const read = (w, f) => fs.readFileSync(path.join(W, w, 'src', f), 'utf8');
 const asData = (s) => 'data:text/javascript;base64,' + Buffer.from(s).toString('base64');
 function load(worker) {
   let s = read(worker, 'index.js');
+  const linkJs = read(worker, 'link.js').replace("'./door-pass.js'", `'${asData(read(worker, 'door-pass.js'))}'`);
+  s = s.replace("'./link.js'", `'${asData(linkJs)}'`);
   for (const f of ['door-pass.js', 'shim.js', 'page.js']) s = s.replace(`'./${f}'`, `'${asData(read(worker, f))}'`);
   return import(asData(s));
 }

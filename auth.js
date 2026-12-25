@@ -47,6 +47,10 @@
     return window.__jhSecond ? window.__jhSecond.back(here) : here;
   }
 
+  // The Windows app has no sign-in (Khalid, 2026-12-25: "The desktop app shouldnt have no sign in bcs you are just complicating
+  // stuff"). His phone allows the computer once and the app puts the sign-in here itself (desktop/src/main/link.js).
+  const inApp = () => !!(window.jhDesktop && typeof window.jhDesktop.link === "function");
+
   // ── Device ID fallback (anonymous mode) ──
   function deviceId() {
     let did = localStorage.getItem("jh_device_id");
@@ -187,7 +191,7 @@
     // makes Sign In actually visible on pages that never added the slot markup —
     // matches jh-nav-drawer.js's zero-per-page-setup pattern. ──
     _ensureSlot() {
-      if (document.querySelector("[data-auth-slot]")) return;
+      if (inApp() || document.querySelector("[data-auth-slot]")) return;
       const host = document.createElement("div");
       host.setAttribute("data-auth-slot", "");
       host.id = "jh-auth-auto-slot";
@@ -257,15 +261,18 @@
               </div>
               <div class="jh-user-dropdown">
                 <div class="jh-user-email">${email}</div>
-                <a href="#" class="jh-menu-link" id="jh-signout">Sign Out</a>
+                ${inApp() ? "" : `<a href="#" class="jh-menu-link" id="jh-signout">Sign Out</a>`}
               </div>
             </div>`;
           const trigger = slot.querySelector(".jh-user-trigger");
           const menu = slot.querySelector(".jh-user-menu");
           trigger.addEventListener("click", () => menu.classList.toggle("open"));
-          slot.querySelector("#jh-signout").addEventListener("click", (e) => {
+          const leave = slot.querySelector("#jh-signout");
+          if (leave) leave.addEventListener("click", (e) => {
             e.preventDefault(); this.signOut();
           });
+        } else if (inApp()) {
+          slot.innerHTML = "";
         } else {
           slot.innerHTML = `<button class="jh-signin-btn" id="jh-signin-btn">Sign In</button>`;
           slot.querySelector("#jh-signin-btn").addEventListener("click", () => this.openSignIn());
@@ -274,6 +281,7 @@
     },
 
     openSignIn() {
+      if (inApp()) { window.jhDesktop.link(); return; }
       if (!ENABLED) {
         alert("Sign-in isn't configured yet. (Set your Supabase keys in auth-config.js)");
         return;

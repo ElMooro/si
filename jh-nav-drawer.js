@@ -350,14 +350,15 @@
   }
   function renderAccount(){
     var el = document.getElementById("jhnav-account"); if (!el) return;
-    var t = sbToken();
+    var t = sbToken(), app = !!(window.jhDesktop && typeof window.jhDesktop.link === "function");   /* Khalid 2026-12-25: no sign-in in the Windows app */
+    if (app && !t) { el.innerHTML = ""; return; }
     if (t) {
       var em = jwtEmail(t) || "signed in";
       el.innerHTML = '<div style="display:flex;align-items:center;gap:8px;font-size:11px;color:#8a836f;padding:2px 2px">'
         + '<span style="width:7px;height:7px;border-radius:50%;background:#6fce8a;flex:none"></span>'
         + '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1" title="favorites + theme sync to your account">' + em + '</span>'
         + '<a href="/settings.html" title="Account & settings" style="color:#F0B429;text-decoration:none;flex:none;margin-right:2px">\u2699</a>'
-        + '<a href="#" id="jhnav-signout" style="color:#3A3628;text-decoration:none;flex:none">sign out</a></div>';
+        + (app ? '' : '<a href="#" id="jhnav-signout" style="color:#3A3628;text-decoration:none;flex:none">sign out</a>') + '</div>';
       var so = document.getElementById("jhnav-signout");
       if (so) so.addEventListener("click", function(e){ e.preventDefault();
         ensureAuth(function(){ window.JustHodlAuth.signOut().then(function(){ renderAccount(); }); }); });

@@ -66,8 +66,21 @@ def peel_massive_standin(raw, file):
     assert hashlib.sha256(raw.encode()).hexdigest() == t['before_sha256'], file
     return raw
 
+def peel_owner_session(raw, file):
+    """2026-12-25: the sign-in for the owner's allowed computer; same peel as peelOwnerSession in the .cjs helper (the newest layer, taken off inside peel_sharadar_desk)."""
+    t = json.loads((R/'tests/fixtures/worker-owner-session/transition.json').read_bytes())
+    if file != t['path'] or hashlib.sha256(raw.encode()).hexdigest() != t['after_sha256']:
+        return raw
+    for e in reversed(t['replacements']):
+        assert raw.count(e['after']) == 1, "owner session hunk"
+        raw = raw.replace(e['after'], e['before'], 1)
+    assert hashlib.sha256(raw.encode()).hexdigest() == t['before_sha256'], file
+    return raw
+
+
 def peel_sharadar_desk(raw, file):
     """2026-12-24: the owner's Sharadar route; same peel as peelSharadarDesk in the .cjs helper (the newest layer, taken off inside peel_sign_in_door)."""
+    raw = peel_owner_session(raw, file)
     t = json.loads((R/'tests/fixtures/worker-sharadar-desk/transition.json').read_bytes())
     if file != t['path'] or hashlib.sha256(raw.encode()).hexdigest() != t['after_sha256']:
         return raw

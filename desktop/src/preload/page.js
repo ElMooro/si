@@ -11,8 +11,12 @@ function onSite() {
 }
 
 if (onSite()) {
+  // A page with no sign-in kept on this computer: the app fetches one when the computer is allowed (src/main/link.js).
+  try { if (location.hostname === 'justhodl.ai' && window.top === window && !Object.keys(localStorage).some((k) => /^sb-[a-z0-9]+-auth-token$/.test(k))) ipcRenderer.send('page:nosession'); } catch (e) { /* storage refused */ }
   contextBridge.exposeInMainWorld('jhDesktop', {
     isDesktop: true,
+    // Khalid 2026-12-25: no sign-in in this app. A page that needs the owner asks the app, which shows how this computer is allowed.
+    link: () => ipcRenderer.send('page:link'),
     notify: (title, body) => ipcRenderer.send('page:notify', String(title || ''), String(body || '')),
     openDesk: (key, newTab) => ipcRenderer.send('page:open', { desk: String(key), newTab: !!newTab }),
     openPage: (path, newTab) => ipcRenderer.send('page:open', { path: String(path), newTab: !!newTab }),

@@ -38,7 +38,7 @@ test('the question goes out in a way Cloudflare accepts, and a redirect is never
 test('the Worker change is three ledgered hunks and both preservation chains know it', () => {
   const hash = (s) => crypto.createHash('sha256').update(s).digest('hex'), H = require('./helpers/worker-userstore-preservation.cjs');
   const t = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/worker-sharadar-desk/transition.json'), 'utf8'));
-  const raw = fs.readFileSync(path.join(ROOT, t.path), 'utf8');
+  const raw = H.peelOwnerSession(fs.readFileSync(path.join(ROOT, t.path), 'utf8'), t.path);   // the newer layer first
   assert.equal(hash(raw), t.after_sha256); assert.equal(t.replacements.length, 3);
   assert.equal(hash(H.peelSharadarDesk(raw, t.path)), t.before_sha256);
   assert.match(fs.readFileSync(path.join(__dirname, 'deployment/worker_userstore_preservation.py'), 'utf8'), /peel_sharadar_desk\(raw, file\)/);

@@ -42,7 +42,8 @@ import {deepCryptoHistory} from './crypto-deep.js';
 import { handleFusionApi } from "./fusion_api.js";
 import { handleAccountState } from "./account_state.js";
 import { crawlerGate } from "./crawler-gate.js";
-import { doorCheck, openBucket } from "./door-pass.js";
+import { doorCheck, doorKeys, openBucket } from "./door-pass.js";
+import { ownerSession } from "./owner-session.js";
 import { sharadarDesk } from "./sharadar-desk.js";
 
 const BUCKET_BASE = "https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com";
@@ -811,6 +812,8 @@ export default {
         status: raw ? 200 : 503, headers: { ...corsHeaders(), "Content-Type": "application/json", "Cache-Control": "private, no-store", Vary: "Authorization" },
       });
     }
+    // 2026-12-25: a sign-in for the owner's allowed computer, asked for by the door Worker alone (owner-session.js)
+    if (url.pathname === '/owner-session') return ownerSession(request, env, { same: timingSafeEqual, key: (await doorKeys(env)).key, ownerBinding });
     // 2026-12-24: his Sharadar data, for his own signed-in account only (sharadar-desk.js)
     if (url.pathname.startsWith('/owner-api/sharadar/')) return sharadarDesk(request, env, url, { resolveIdentity, corsHeaders });
     if (url.pathname.startsWith('/owner-api/')) {

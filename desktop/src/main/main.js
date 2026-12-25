@@ -7,8 +7,9 @@ const path = require('path');
 const fs = require('fs');
 
 const zlib = require('zlib');
-const { SITE, LAYOUT, dataUrls, S3_ROOT, PROXY, SITE_MANIFEST_URL, SITE_CHECK_MS, SITE_IDLE_S } = require('./config');
+const { SITE, SESSION_KEY, LAYOUT, dataUrls, S3_ROOT, PROXY, SITE_MANIFEST_URL, SITE_CHECK_MS, SITE_IDLE_S } = require('./config');
 const { Door, deviceKey, COOKIE: DOOR_COOKIE } = require('./door');
+const { Link, putSession } = require('./link');
 const { classify, toSiteUrl, parseDeepLink, cleanUserAgent, cleanSymbol, cleanSeriesId, seriesUrl } = require('./links');
 const { Store } = require('./store');
 const ToolCats = require('../shared/toolcats');   // Khalid 2026-12-19: icon order record (shared with the site's jh-tool-cats.js)
@@ -44,6 +45,7 @@ const ROOT = path.join(__dirname, '..');
 const RENDERER = path.join(ROOT, 'renderer');
 const PRELOAD_SHELL = path.join(ROOT, 'preload', 'shell.js');
 const PRELOAD_PAGE = path.join(ROOT, 'preload', 'page.js');
+const PRELOAD_LINK = path.join(ROOT, 'preload', 'link.js');
 const BUNDLED_INDEX = app.isPackaged ? path.join(process.resourcesPath, 'app-index.json') : path.join(ROOT, '..', 'build', 'app-index.json');
 // The site's series search (jh-search-lib.js), copied into the app at build time; in a dev run, the repo's own copy.
 const LIBRARY_FILES = app.isPackaged ? [path.join(process.resourcesPath, 'jh-search-lib.js')]
@@ -762,6 +764,8 @@ function wireIpc() {
     n.on('click', () => { if (win) { win.show(); win.focus(); } });
     n.show();
   });
+  ipcMain.on('page:link', (e) => { if (fromSitePage(e) && link) link.ask(); });
+  ipcMain.on('page:nosession', (e) => { if (fromSitePage(e) && link) link.pageWithout(); });
   ipcMain.handle('page:favs', (e) => (fromSitePage(e) ? pageFavs() : null));
   // The site's side drawer keeps the same icon order in his account; the newer copy wins both ways.
   ipcMain.handle('page:iconOrder', (e) => (fromSitePage(e) ? ToolCats.clean(store.get('iconOrder')) : null));
@@ -817,15 +821,69 @@ app.on('second-instance', (e, argv) => {
 });
 app.on('open-url', (e, url) => { e.preventDefault(); handleDeepLink(url); });
 
-// Signed in on one tab: read everything again and open the other tabs that were showing the sign-in page.
+// ---------- this computer, allowed once on his phone (link.js) ----------
+let link = null, linkWin = null;
+function showLink() {
+  if (!win) return;
+  if (linkWin && !linkWin.isDestroyed()) { linkWin.focus(); return; }
+  linkWin = new BrowserWindow({
+    parent: win, width: 460, height: 300, resizable: false, minimizable: false, maximizable: false, fullscreenable: false, frame: false, show: false,
+    title: 'Allow this computer', backgroundColor: '#0b0d11',
+    webPreferences: { preload: PRELOAD_LINK, contextIsolation: true, nodeIntegration: false, sandbox: true },
+  });
+  linkWin.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  linkWin.webContents.on('will-navigate', (e) => e.preventDefault());
+  linkWin.once('ready-to-show', () => { if (linkWin) linkWin.show(); });
+  linkWin.on('closed', () => { linkWin = null; if (link) link.closed(); });
+  linkWin.loadFile(path.join(RENDERER, 'link.html'));
+}
+function closeLink() { if (linkWin && !linkWin.isDestroyed()) linkWin.close(); }
+function tellLink(s) {
+  if (s.linked === true) return closeLink();
+  if (linkWin && !linkWin.isDestroyed()) linkWin.webContents.send('link:state', { number: s.number || '', refused: !!s.refused });
+}
+// The pages get the sign-in where the site keeps one; a page that was drawn without it is drawn again.
+async function giveSession(session) {
+  const code = putSession(SESSION_KEY, session);
+  for (const t of tabs ? tabs.tabs : []) {
+    if (t.x || classify(t.view.webContents.getURL()) !== 'app') continue;
+    try { const put = await t.view.webContents.executeJavaScript(code); if (put || !t.signedIn) { t.signedIn = true; t.view.webContents.reload(); } } catch (e) { log(`session ${e && e.message}`); }
+  }
+}
+function startLink() {
+  link = new Link({
+    post: (p, b) => door.post(p, b), name: require('node:os').hostname(), show: showLink, state: tellLink, session: giveSession, log,
+    linked: () => toast({ title: 'This computer is allowed', body: 'JustHodl opens here without a sign-in from now on.' }),
+  });
+  const fromLink = (e) => !!linkWin && !linkWin.isDestroyed() && e.sender === linkWin.webContents;
+  let codeId = '';
+  ipcMain.on('link:ready', (e) => { if (fromLink(e)) tellLink(link.is); });
+  ipcMain.on('link:close', (e) => { if (fromLink(e)) closeLink(); });
+  ipcMain.handle('link:sendCode', async (e) => {
+    if (!fromLink(e)) return null;
+    const r = await door.post('/_door/code/send', {}).catch(() => null);
+    codeId = (r && r.body.id) || '';
+    return { ok: !!codeId, status: r && r.status };
+  });
+  ipcMain.handle('link:useCode', async (e, code) => {
+    if (!fromLink(e) || !codeId) return null;
+    const r = await door.post('/_door/code/check', { id: codeId, code: String(code).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) }).catch(() => null);
+    const ok = !!r && r.status === 200;
+    if (ok) await link.look();
+    return { ok };
+  });
+  link.start();
+}
+
+// Allowed, or signed in: read everything again and open the other tabs that were showing the closed page.
 function afterSignIn() {
   for (const x of [catalog, smartBoards, sectorBoard, marketPulse, symbolIndex, dayMovers]) { try { if (x) Promise.resolve(x.refresh()).catch(() => {}); } catch (e) { /* its own timer reads again */ } }
   if (watcher) for (const m of ['refreshTape', 'refreshWatch', 'refreshAlarms', 'refreshLeverage', 'refreshSpx', 'refreshMomentum', 'refreshCalendar', 'refreshFeeds']) Promise.resolve(watcher[m]()).catch(() => {});
   if (tabQuotes) tabQuotes.check().catch(() => {});
   for (const t of tabs ? tabs.tabs : []) {
-    if (t.x || t.id === tabs.activeId) continue; // the page they signed in on goes on by itself
+    if (t.x) continue;
     const wc = t.view.webContents;
-    wc.executeJavaScript('!!document.querySelector("script[src^=\\"/_door/door.js\\"]")').then((shut) => { if (shut) wc.reload(); }).catch(() => {});
+    wc.executeJavaScript('!!document.querySelector("script[src^=\\"/_door/door.js\\"],meta[name=jh-closed]")').then((shut) => { if (shut) wc.reload(); }).catch(() => {});
   }
 }
 
@@ -866,6 +924,7 @@ app.whenReady().then(async () => {
   createWindow();
   startTabs(ses, xSes);
   wireIpc();
+  if (process.env.JH_E2E !== '1' || process.env.JH_E2E_LINK === '1') startLink();
   catalog.start();
   updater = startUpdater({
     log, onStatus: (s) => { updateStatus = { ...updateStatus, ...s }; send('update', updateStatus); },

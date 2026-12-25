@@ -120,6 +120,20 @@
     });
     return base;
   }
+  // 2026-12-25: the Windows app kept its lists on this computer only until it was allowed (no sign-in there). The first time the
+  // account opens in it nothing is lost: the copy edited last leads, and lists only the other copy has are added after it.
+  function joinLists(cloud, cloudAt, device) {
+    if (!device || !device.lists || !Object.keys(device.lists).length) return { doc: cloud, added: 0 };
+    var newer = (+device.updated || 0) > (+cloudAt || 0), base = JSON.parse(JSON.stringify(newer ? device : cloud)), other = newer ? cloud : device, names = {}, added = 0;
+    Object.keys(base.lists).forEach(function (id) { names[String(base.lists[id].name || "").trim().toLowerCase()] = 1; });
+    (other.order || []).concat(Object.keys(other.lists)).forEach(function (id) {
+      var l = other.lists[id]; if (!l || base.lists[id] || names[String(l.name || "").trim().toLowerCase()]) return;
+      base.lists[id] = JSON.parse(JSON.stringify(l)); if (!Array.isArray(base.order)) base.order = []; base.order.push(id); added++;
+    });
+    base.alias = Object.assign({}, other.alias || {}, base.alias || {});
+    (other.stars || []).forEach(function (id) { if (base.lists[id] && Array.isArray(base.stars) && base.stars.indexOf(id) < 0) base.stars.push(id); });
+    return { doc: base, added: added, changed: newer || added > 0 };
+  }
   function load() {
     try { D = JSON.parse(root.localStorage.getItem(storeKey()) || "null"); } catch (e) { D = null; }
     if (!D || D.v !== 1 || typeof D.lists !== "object") D = blank();
@@ -179,6 +193,11 @@
       var mergedN = mergeNotes(cloud && cloud.notes, (cached || device || {}).notes), notesDiffer = cloud && JSON.stringify(mergedN) !== JSON.stringify(cloud.notes || {});
       if (cloud) cloud.notes = mergedN;
       var tagsDiffer = cloud && JSON.stringify(mergeTagLogs(cloud.ctags, (cached || device || {}).ctags)) !== JSON.stringify(cloud.ctags || {});
+      if (cloud && !cached && root.jhDesktop && typeof root.jhDesktop.link === "function") {
+        try { root.localStorage.setItem(KEY + ":account-before", JSON.stringify(cloud)); } catch (e) { /* no room: the account's own copy was read a moment ago */ }
+        var both = joinLists(cloud, cu, device); cloud = both.doc; cloud.notes = mergeNotes(cloud.notes, mergedN);
+        if (both.changed) tagsDiffer = true;
+      }
       if (cloud && (!cached || cu >= (cached.updated || 0))) { applyDoc(joinTags(cloud, cached || device)); toast("Watchlists loaded from your account"); if (notesDiffer || tagsDiffer) { D.updated = Date.now(); S().put("chart-watchlist", D, D.updated); } }
       else {
         // first sign-in on this account (or a newer edit made here): this browser's lists become the account's lists

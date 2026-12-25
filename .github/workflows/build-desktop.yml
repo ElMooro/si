@@ -117,6 +117,15 @@ jobs:
         env:
           JH_APP: ${{ github.workspace }}\desktop\dist\win-unpacked\JustHodl AI.exe
         run: node e2e/app.e2e.mjs
+      # A fresh copy of the app (no sign-in anywhere in it), allowed once by the owner's phone, which the service secret plays here.
+      - name: No sign-in in the app, and no way in for another copy
+        timeout-minutes: 12
+        env:
+          JH_APP: ${{ github.workspace }}\desktop\dist\win-unpacked\JustHodl AI.exe
+        run: |
+          read -r C A <<< "$(python -c "import sys; sys.path.insert(0, '../aws/ops/checks'); import door_browser as d; print(d.cookie_value(1500, uid='code'), d.APP)" | tail -1 | tr -d '\r')"
+          echo "::add-mask::$C"; echo "::add-mask::$A"
+          JH_PHONE_COOKIE="$C" JH_PHONE_APP="$A" node e2e/link.e2e.mjs
       - name: Keep the screenshots and the test report
         if: always()
         uses: actions/upload-artifact@v4

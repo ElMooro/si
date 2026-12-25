@@ -12,16 +12,17 @@
 //   POST /_door/code/send   a one-time code e-mailed to the owner by AWS - needs nothing from the sign-in service, so the
 //   POST /_door/code/check  site opens even when that service is paused or down
 // Way out: POST /_door/out. Off switch: .github/workflows/site-door.yml, or KV door:mode = off.
-import { COOKIE, ENGINES, appOf, doorKeys, doorState, known, mint, modeFor, refusal, sign, openBucket } from './door-pass.js';
+import { COOKIE, ENGINES, appOf, cookieOf, doorKeys, doorState, known, mint, modeFor, refusal, sign, openBucket } from './door-pass.js';
 import { SHIM } from './shim.js';
 import { DOOR_JS, PAGE } from './page.js';
+import { LINK_PAGE, link } from './link.js';
 
 const SITE = 'https://justhodl.ai';
 const BUCKET = 'https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com';
 const DAYS = 180, RENEW_AFTER_S = 7 * 86400;
 // What the sign-in page itself needs. Nothing here holds data.
 const PUBLIC = new Set(['/auth-config.js', '/jh-landing.js', '/jh-landing.css', '/favicon.ico', '/robots.txt']);
-const TAG = '-door1';
+const TAG = '-door1', KIND = '__Secure-jh_kind';
 
 const json = (obj, status = 200, headers = {}) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...headers } });
 const script = (text) => new Response(text, { headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' } });
@@ -39,8 +40,9 @@ function nothing(request) {
   return new Response(request.method === 'HEAD' || !page ? null : NOTHING, { status: 404, headers: { 'Content-Type': page ? 'text/html; charset=utf-8' : 'text/plain', 'Cache-Control': 'no-store, no-transform', 'X-Robots-Tag': 'noindex, nofollow' } });
 }
 
-function signInPage() {
-  return new Response(PAGE, { status: 401, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'same-origin' } });
+// The Windows app has no sign-in (link.js): it says which kind it is by a cookie of its own.
+function signInPage(request) {
+  return new Response(request && cookieOf(request, KIND) === 'windows' ? LINK_PAGE : PAGE, { status: 401, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'same-origin' } });
 }
 
 async function bodyOf(request, most = 8192) {
@@ -145,7 +147,7 @@ async function handOn(request, env, url) {
 async function own(request, env, url, state, who) {
   const post = request.method === 'POST';
   switch (url.pathname) {
-    case '/_door/': return signInPage();
+    case '/_door/': return signInPage(request);
     case '/_door/door.js': return script(DOOR_JS);
     case '/_door/shim.js': return script(SHIM);
     case '/_door/status': return json({ signed_in: !!who, mode: who ? state.mode : undefined, until: who && who.exp ? new Date(who.exp * 1000).toISOString().slice(0, 10) : undefined });
@@ -154,6 +156,7 @@ async function own(request, env, url, state, who) {
     case '/_door/code/send': return post && fromHere(request) ? sendCode(env) : json({ error: 'post only' }, 405);
     case '/_door/code/check': return post && fromHere(request) ? checkCode(request, env, state) : json({ error: 'post only' }, 405);
   }
+  if (url.pathname.startsWith('/_door/link/')) return post && fromHere(request) && appOf(request) ? link(request, env, url, { state, who, body: await bodyOf(request), json, setCookie, days: DAYS }) : json({ error: 'post only' }, 405);
   return who ? handOn(request, env, url) : refusal();
 }
 
@@ -203,7 +206,7 @@ async function handle(request, env) {
   if (mine) return own(request, env, url, state, who);
   if (!who) {
     if (PUBLIC.has(url.pathname)) return fetch(request);
-    return opensPage(request) ? signInPage() : refusal();
+    return opensPage(request) ? signInPage(request) : refusal();
   }
   // Checks that compare the page's bytes ask with the pass and get the page as it was published.
   const answer = await page(request, who.how !== 'cookie');

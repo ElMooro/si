@@ -34,3 +34,22 @@ re-run deploy-workers for all three Workers, write the bucket policy's value aga
 
 **Switching on** also means: `UNREAD = "on"` in `door_guard.py` and `DEFAULT_MODE = 'on'` in the three `door-pass.js` (a test
 keeps the two together), and the bucket policy.
+
+## No sign-in in the Windows app (Khalid, 2026-12-25)
+
+"The desktop app shouldnt have no sign in bcs you are just complicating stuff." Google also refuses sign-ins inside an app window.
+
+Each installed app has a random key of its own. The installer is a public download, so a key alone is nothing: it counts once the
+owner's phone app, already signed in, has allowed that one computer.
+
+| Step | Who | What |
+|---|---|---|
+| 1 | Windows app, at start | `POST /_door/link/open`: not allowed yet, so a small window shows a six-digit number |
+| 2 | phone app | shows the same number with **Allow** (same network), or Account > Allow your computer to type it |
+| 3 | Windows app | asks again: gets the door's cookie and, for its pages, an ordinary sign-in (`/owner-session` in the data proxy, asked for by the door alone), kept where the site keeps one |
+
+After that nothing is asked again. No phone at hand: "E-mail me a code" in the same window. **Sign out everywhere** (the Site sign-in
+door workflow) forgets every allowed computer. A computer allowed by a build's own test is forgotten after 25 minutes. Code: `justhodl-door/src/link.js`, `justhodl-data-proxy/src/owner-session.js`,
+`desktop/src/main/link.js`, `mobile/ui/src/computer.jsx`. Every Windows build proves it on the live site (`desktop/e2e/link.e2e.mjs`):
+a fresh copy gets no owner's data, an allowed one opens Sharadar, the next copy is still shut out. In a page, "are we in the app
+with no sign-in" is `window.jhDesktop && typeof window.jhDesktop.link === "function"`; ask for the owner with `jhDesktop.link()`.

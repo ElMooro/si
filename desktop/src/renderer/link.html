@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'">
+<title>Allow this computer</title>
+<style>
+html,body{margin:0;height:100%;background:#0b0d11;color:#f4f5f8;font:15px/1.5 "Segoe UI",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+body{box-sizing:border-box;border:1px solid #2a3140;padding:26px 28px 20px;display:flex;flex-direction:column;-webkit-app-region:drag}
+h1{margin:0 0 6px;font-size:20px;font-weight:650}
+p{margin:0;color:#b9bfcc}
+#num{margin:20px 0 4px;font:650 44px/1.1 "Segoe UI",system-ui,sans-serif;letter-spacing:.04em;color:#ffc145;font-variant-numeric:tabular-nums}
+#say{min-height:23px}
+.row{margin-top:auto;display:flex;gap:10px;align-items:center;-webkit-app-region:no-drag}
+button{font:inherit;border:0;border-radius:9px;padding:9px 16px;background:#1b2130;color:#f4f5f8;cursor:pointer}
+button:hover{background:#252d40}button:focus-visible,input:focus-visible{outline:2px solid #ffc145;outline-offset:2px}
+.link{background:none;color:#8f97a8;padding:9px 4px;margin-right:auto}.link:hover{background:none;color:#f4f5f8}
+input{font:inherit;width:150px;border:1px solid #2a3140;border-radius:9px;background:#0f131c;color:#fff;padding:8px 12px;text-transform:uppercase}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<h1>Allow this computer once</h1>
+<p id="how">Open JustHodl on your phone and tap Allow. It shows this number:</p>
+<div id="num" aria-live="polite">&nbsp;</div>
+<p id="say" role="status">This window closes by itself.</p>
+<div class="row" id="usual"><button class="link" id="mail">No phone? E-mail me a code</button><button id="later">Later</button></div>
+<form class="row" id="code" hidden><input id="c" maxlength="12" placeholder="Code" aria-label="Code from the e-mail" autocomplete="off" spellcheck="false"><button type="submit">Allow</button><button type="button" id="back" style="margin-left:auto">Later</button></form>
+<script src="link.js"></script>
+</body>
+</html>

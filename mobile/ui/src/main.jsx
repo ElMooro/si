@@ -17,6 +17,7 @@ import { NewsTab } from './news.jsx';
 import { ShareTab } from './share.jsx';
 import { CalendarTab } from './calendar.jsx';
 import { ChartTab, onTab, openChart, symbol } from './chart.jsx';
+import { useComputer } from './computer.jsx';
 import { You, YouTab, Welcome, saveAlerts, alertsList, checkAlerts } from './you.jsx';
 
 const TABS = [['moves', 'moves', 'Moves', MovesTab], ['cal', 'cal', 'Calendar', CalendarTab], ['money', 'money', 'Money', MoneyTab], ['news', 'news', 'News', NewsTab], ['share', 'share', 'Share', ShareTab], ['chart', 'chart', 'Chart', ChartTab], ['you', 'you', 'You', YouTab]];
@@ -38,6 +39,7 @@ function App() {
   const first = tabs.some(([k]) => k === same) ? same : home, begun = useRef(false);
   const [tab, setTab] = useState(first), [been, setBeen] = useState({ [first]: 1 }), [al] = useStore('alerts', []);
   const live = useLive(al.filter((a) => !a.hit).map((a) => a.sym));
+  useComputer();
   useEffect(() => { checkAlerts(); }, [[...live.values()].map((q) => q.px).join()]);
   const show = (t) => { setBeen((b) => ({ ...b, [t]: 1 })); setTab(t); };
   const clear = () => { const l = stack.value; stack.set([]); for (const s of l) if (s.onClose) s.onClose(); trail = []; };
