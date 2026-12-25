@@ -1,5 +1,7 @@
 // ops 5300 -- /ai/* bridge on justhodl-data-proxy: owner/service only, service token forwarded, control pointer resolved.
 const test = require("node:test");
+// These tests are about what lies behind the sign-in door (tests/worker-door.test.js is about the door): it stands open here.
+globalThis.__jhDoor = { at: Infinity, mode: 'off', epoch: 0 };
 const assert = require("node:assert/strict");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");

@@ -78,6 +78,10 @@ def crawl(base, pages, workers=4, settle_ms=4500, per_page_timeout=45000, log=pr
     from playwright.sync_api import sync_playwright
     import subprocess, threading
     results, lock = {}, threading.Lock()
+    door = None
+    if base.startswith("https://justhodl.ai"):
+        sys.path.insert(0, os.path.join(ROOT, "aws/ops/checks"))
+        import door_browser as door
 
     def launch(p):
         try:
@@ -88,6 +92,9 @@ def crawl(base, pages, workers=4, settle_ms=4500, per_page_timeout=45000, log=pr
 
     def one(browser, key, title):
         ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+        if door:                                                                 # justhodl.ai opens for the owner's app only (docs/ops/SIGN_IN_DOOR.md)
+            ctx.add_cookies([door.cookie(7200)])
+            ctx.route("**/*", door.as_the_app())
         pg = ctx.new_page()
         pg.set_default_timeout(per_page_timeout)
         rec = {"title": title, "sections": [], "ok": False, "ms": 0, "error": ""}

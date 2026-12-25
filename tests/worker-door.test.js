@@ -111,6 +111,13 @@ test('a fault in the door never opens it', async (t) => {
   assert.equal((await door.fetch(nav('/'), broken)).status, 503);
 });
 
+test('a switch that is missing or cannot be read counts as on', async () => {
+  const p = await pass(), ctx = { waitUntil() {} }, ask = (e) => { globalThis.__jhDoor = undefined; return p.doorCheck(new Request('https://justhodl-data-proxy.raafouis.workers.dev/data/x.json'), e, ctx); };
+  assert.equal((await ask(env())).status, 401);
+  const down = env(); down.USER_DATA.get = async () => { throw new Error('down'); };
+  assert.equal((await ask(down)).status, 401);
+});
+
 test('the pass and the service role are let through; watching refuses nobody', async () => {
   const p = await pass(), e = env(), k = await p.doorKeys(e), ctx = { waitUntil() {} };
   const ask = async (mode, headers) => { globalThis.__jhDoor = undefined; e.USER_DATA.m.set('door:mode', mode); return p.doorCheck(new Request('https://justhodl-data-proxy.raafouis.workers.dev/data/x.json', { headers }), e, ctx); };
