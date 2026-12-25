@@ -1,0 +1,47 @@
+# The page that ends the phone app's sign-in, tried with the released app on a phone whose browser asks for computer pages.
+# On main it waits until the new page is live and tries that one.
+name: Phone sign-in return
+on:
+  push:
+    branches: [main, 'way-back*']
+    paths: ['app-return.html', 'mobile/test/way-back.mjs', '.github/workflows/mobile-return.yml']
+  workflow_dispatch:
+permissions:
+  contents: write                # one loose object for the encrypted pictures (test/seal.sh)
+concurrency: { group: 'mobile-return-${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  back:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "mobile\n/app-return.html\n/tests/app-return.test.js", sparse-checkout-cone-mode: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Wait for the page to be live
+        if: github.ref == 'refs/heads/main'
+        run: |
+          H=$(grep -o "sha256-[A-Za-z0-9+/=]*" app-return.html | head -1)
+          for i in $(seq 100); do curl -s "https://justhodl.ai/app-return.html?t=$i" | grep -qF "$H" && { echo "live after $i looks"; exit 0; }; sleep 15; done; exit 1
+      - name: An Android 15 phone
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules > /dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          S="$ANDROID_HOME/cmdline-tools/latest/bin"; export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME" mobile/out/phone
+          "$S/sdkmanager" --install "emulator" "platform-tools" "system-images;android-35;google_apis;x86_64" > /tmp/sdk.log 2>&1 < /dev/null || { tail -20 /tmp/sdk.log; exit 1; }
+          echo no | "$S/avdmanager" create avd -n phone -k "system-images;android-35;google_apis;x86_64" -d pixel_7 > /dev/null
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 4096 -cores 4 -no-snapshot > /tmp/emu.log 2>&1 &
+          timeout 180 "$ANDROID_HOME/platform-tools/adb" wait-for-device
+          for i in $(seq 90); do [ "$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done
+      - name: Out to the browser and back
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          curl -sf https://justhodl-dashboard-live.s3.amazonaws.com/data/desktop/phone/JustHodl.apk -o mobile/out/JustHodl.apk
+          [ "$GITHUB_REF" = refs/heads/main ] && export LIVE=1 || { (python3 -m http.server 8870 > /dev/null 2>&1 &) ; }
+          cd mobile && npm install --no-save --no-audit --no-fund playwright-core@1 > /dev/null && timeout 420 node test/way-back.mjs
+      - name: Pictures, encrypted
+        if: always()
+        run: sh mobile/test/seal.sh mobile/out/phone back
+        env: { GH_TOKEN: '${{ github.token }}' }
