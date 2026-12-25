@@ -10,6 +10,7 @@ import { buzz } from './lib/native.js';
 import { big, cap } from './lib/fmt.js';
 import * as E from './lib/econ.js';
 import { openChart } from './chart.jsx';
+import { holidays } from './lib/session.js';
 
 /* ---------- one calendar for the whole app: the copy on the phone first, then the live one, else the day's document ---------- */
 const cal = signal(get('cal', null) ? { ...get('cal', null), kept: true } : null);          // { at, rows, live, kept, err }
@@ -82,6 +83,8 @@ function Past({ p, unit, how }) {
 }
 
 /* ---------- the tab ---------- */
+// A day without anything is said, so the list always starts from today.
+const quiet = (k, f) => { const h = holidays(+k.slice(0, 4)).h.get(Date.parse(k + 'T00:00:00Z')); return `${h ? `${h}: the US market is closed. ` : ''}${f === 'earn' ? 'No company of size reports today.' : f === 'key' ? 'Nothing big is due today.' : 'Nothing is due today.'}`; };
 const WHICH = [['key', 'Big ones'], ['us', 'All US'], ['world', 'World'], ['earn', 'Earnings']];
 export function CalendarTab({ on }) {
   const { list, now, c } = useCal(on), [f, setF] = useStore('calWhich', 'key'), box = useRef(null), strip = useRef(null), today = E.dayKey(now), [sel, setSel] = useState(today), jump = useRef(0), put = useRef('');
@@ -89,7 +92,7 @@ export function CalendarTab({ on }) {
   const days = useMemo(() => { const m = new Map(); if (f === 'earn') { for (const x of er || []) { if (!m.has(x.date)) m.set(x.date, []); m.get(x.date).push(x); } return m; } for (const r of list || []) if (E.FILTER[f](r)) { const k = E.dayKey(r.at); if (!m.has(k)) m.set(k, []); m.get(k).push(r); } return m; }, [list, f, er]);
   const marks = useMemo(() => { const m = {}; for (const r of list || []) { const k = E.dayKey(r.at); if (E.FILTER.key(r)) m[k] = 'key'; else if (!m[k] && r.c === 'US' && r.i > 1) m[k] = 'has'; } return m; }, [list]);
   const all = useMemo(() => { const k0 = E.noon(today); return Array.from({ length: 7 + 22 }, (_, i) => E.dayKey(k0 + (i - 7) * 86400000)).filter((k) => ![0, 6].includes(new Date(E.noon(k)).getUTCDay()) || k === today || days.has(k)); }, [today, days]);
-  const shown = [...days.keys()].sort(), scroller = () => box.current && box.current.parentElement;
+  const shown = [...new Set([...days.keys(), ...(days.size ? [today] : [])])].sort(), scroller = () => box.current && box.current.parentElement;
   const go = (k, smooth) => { const t = scroller(); if (!t || !box.current) return; const target = shown.find((x) => x >= k) || shown[shown.length - 1], el = target && box.current.querySelector(`[data-day="${target}"]`); if (!el) return; jump.current = Date.now(); setSel(k); t.scrollTo({ top: el.offsetTop - 2, behavior: smooth ? 'smooth' : 'auto' }); };
   const centre = (k) => { const b = strip.current && strip.current.querySelector(`[data-k="${k}"]`); if (b) strip.current.scrollTo({ left: b.offsetLeft - strip.current.clientWidth / 2 + 24, behavior: 'smooth' }); };
   // It opens on today, and stays where he left it afterwards.
@@ -105,7 +108,7 @@ export function CalendarTab({ on }) {
     <div class="scroller">
     {f === 'earn' ? (er ? null : <div class="sec"><Skel h={64} n={6} /></div>) : !list ? (c && c.err ? <Empty title="The calendar did not come"><p>Check your connection.</p><button class="btn line" style="margin-top:18px" onClick={() => refresh(true)}>Try again</button></Empty> : <div class="sec"><Skel h={150} n={4} /></div>) : null}
     <div ref={box} style="position:relative">{shown.map((k) => <section class="day" key={k} data-day={k}><h2>{E.dayWord(k, now) || new Date(E.noon(k)).toLocaleDateString('en-US', { weekday: 'long' })}<span>{new Date(E.noon(k)).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}</span></h2>
-      {f === 'earn' ? <div class="card">{days.get(k).sort((a, b) => (b.capB || 0) - (a.capB || 0)).map((x) => <button class="row" key={x.t} onClick={() => openChart(x.t, x.name)}><div class="m"><b>{x.t}</b><small>{x.name}</small></div><div class="r"><b class="n">{x.capB ? big(x.capB * 1e9, '$') : ''}</b><small>{x.time === 'BMO' ? 'Before the open' : x.time === 'AMC' ? 'After the close' : ''}</small></div></button>)}</div> : days.get(k).map((r) => <Card key={r.id} r={r} now={now} />)}</section>)}
+      {!days.has(k) ? <div class="card pad mut">{quiet(k, f)}</div> : f === 'earn' ? <div class="card">{days.get(k).sort((a, b) => (b.capB || 0) - (a.capB || 0)).map((x) => <button class="row" key={x.t} onClick={() => openChart(x.t, x.name)}><div class="m"><b>{x.t}</b><small>{x.name}</small></div><div class="r"><b class="n">{x.capB ? big(x.capB * 1e9, '$') : ''}</b><small>{x.time === 'BMO' ? 'Before the open' : x.time === 'AMC' ? 'After the close' : ''}</small></div></button>)}</div> : days.get(k).map((r) => <Card key={r.id} r={r} now={now} />)}</section>)}
       {(f === 'earn' ? er : list) && !shown.length ? <Empty title="Nothing in these weeks">Choose another list above.</Empty> : null}</div>
     {list && f !== 'earn' ? <p class="note" style="padding-top:18px">Hours are Central time. {c.live && !c.kept ? 'Figures arrive the minute they are published.' : `No live answer right now: this is the copy of ${E.shortDay(c.at)}, ${E.hour(c.at)}.`}</p> : null}
     <div style="height:30vh" /></div></>;
