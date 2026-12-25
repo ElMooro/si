@@ -27,12 +27,15 @@ def main():
 
     def one(fn):
         t = datetime.strptime(lam.get_function_configuration(FunctionName=fn)["LastModified"][:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
+        if t < datetime(2026, 12, 25, 0, 40, tzinfo=timezone.utc):                               # its group has not gone out yet
+            return fn, t, (0, 0), (0, 0)
         a = (t + timedelta(minutes=59)).replace(minute=0, second=0, microsecond=0)               # the first whole hour after the change
         after = (total(fn, "Invocations", a, now), total(fn, "Errors", a, now)) if a < now else (0, 0)
         return fn, t, after, (total(fn, "Invocations", t - timedelta(days=7), t), total(fn, "Errors", t - timedelta(days=7), t))
     with report("ops_18020_engines_after_stand_in") as r:
         with ThreadPoolExecutor(8) as ex:
             got = list(ex.map(one, names))
+        got = [g for g in got if g[1] >= datetime(2026, 12, 25, 0, 40, tzinfo=timezone.utc)]
         ran = [g for g in got if g[2][0]]
         r.log("%d engines carry it, %d have run since, %d runs, %d errors" % (len(got), len(ran), sum(g[2][0] for g in ran), sum(g[2][1] for g in ran)))
         r.section("engines with an error since: engine | changed | runs, errors since | runs, errors in the week before")
