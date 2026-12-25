@@ -157,6 +157,31 @@ class Whole(unittest.TestCase):
     def test_expiry_days(self):
         self.assertEqual([F.expiry(d) for d in ("2026-12-18", "2026-12-17", "2026-11-20", "2026-09-18")], [True, False, False, True])
 
+    def test_money_passing_through_a_fund_is_no_move(self):
+        def days(a, n):
+            out, x = [], date.fromisoformat(a)
+            while len(out) < n:
+                if x.weekday() < 5:
+                    out.append(x.isoformat())
+                x += timedelta(days=1)
+            return out
+
+        def week(flows):
+            return [(flows[i][0], sum(r[1] for r in flows[i - 4:i + 1])) for i in range(4, len(flows))]
+        ds = days("2026-06-22", 130)
+        quiet = [[d, 0.1] for d in ds]
+        june = {"2026-06-23": 3, "2026-06-24": 3}
+        dec = {"2026-12-17": 3, "2026-12-18": 3.2}
+        roll = [[d, june.get(d, dec.get(d, 0.1))] for d in ds]           # as large every quarter's end
+        self.assertIn("2026-12-18", F.passing(week(roll), roll))
+        new = [[d, dec.get(d, 0.1) if d > "2026-07-10" else 0.1] for d in ds]     # never before
+        self.assertNotIn("2026-12-18", F.passing(week(new), new))
+        back = [[d, {"2026-10-20": -4, "2026-10-30": 5}.get(d, 0)] for d in ds]   # comes back within four weeks
+        self.assertIn("2026-10-30", F.passing(week(back), back))
+        self.assertNotIn("2026-10-20", F.passing(week(back), back))
+        self.assertEqual(F.passing(week(quiet), quiet) & {"2026-10-20", "2026-11-20"}, set())
+        self.assertEqual([F.turn(d) for d in ("2026-12-09", "2026-12-10", "2027-01-05", "2026-10-07", "2026-10-08")], [None, "2026-4", "2026-4", "2026-3", None])
+
     def test_the_file_is_plain_json(self):
         import json
         json.dumps(F.build(self.src(), log=lambda *a: None), allow_nan=False)
