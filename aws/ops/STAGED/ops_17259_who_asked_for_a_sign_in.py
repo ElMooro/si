@@ -41,7 +41,21 @@ def main():
                 out[name] = {"events": len(ev), "kinds": sorted(seen.items())}
             except urllib.error.HTTPError as e:
                 out[name] = {"refused": e.code, "says": e.read(300).decode(errors="replace")}
-        r.log("; ".join("%s: %s" % (k, ("log not open to us (%s)" % v["refused"]) if "refused" in v else "%d events, %d kinds" % (v["events"], len(v["kinds"]))) for k, v in out.items()))
+        # Everybody who brought one of our own headers, by network and program: was there anyone but our engines, checks and apps?  Only that the header was there.
+        for header in ("x-jh-pass", "x-jh-door", "x-jh-service-token"):
+            q = {"queryId": "jh-17259-" + header, "timeframe": {"from": now - 7 * 86400000, "to": now}, "view": "calculations", "limit": 200,
+                 "parameters": {"calculations": [{"operator": "count"}], "filters": [{"key": "$workers.event.request.headers." + header, "operation": "exists", "type": "string"}],
+                                "groupBys": [{"type": "string", "value": k} for k in ("$workers.scriptName", "$workers.event.request.cf.asn", "$workers.event.request.headers.user-agent")]}}
+            req = urllib.request.Request("https://api.cloudflare.com/client/v4/accounts/%s/workers/observability/telemetry/query" % os.environ["CLOUDFLARE_ACCOUNT_ID"], data=json.dumps(q).encode(), method="POST",
+                                         headers={"Authorization": "Bearer " + os.environ["CLOUDFLARE_API_TOKEN"], "Content-Type": "application/json"})
+            try:
+                with urllib.request.urlopen(req, timeout=90) as f:
+                    res = json.loads(f.read()).get("result") or {}
+                rows = [(a.get("value") or a.get("count"), [g.get("value") for g in a.get("groups", [])]) for c in res.get("calculations") or [] for a in c.get("aggregates") or []]
+                out[header] = {"rows": [[n, [str(x)[:60] for x in g]] for n, g in rows][:200], "stats": res.get("statistics"), "run": {k: (res.get("run") or {}).get(k) for k in ("status", "timeframe")}}
+            except urllib.error.HTTPError as e:
+                out[header] = {"refused": e.code, "says": e.read(400).decode(errors="replace")}
+        r.log("; ".join("%s: %s" % (k, ("log not open to us (%s)" % v["refused"]) if "refused" in v else "%d events, %d kinds" % (v["events"], len(v["kinds"])) if "events" in v else "%d kinds of caller" % len(v["rows"])) for k, v in out.items()))
         r.lines += ["<!-- SEALED", sealed_report.seal(base64.b64encode(gzip.compress(json.dumps(out, default=str).encode())).decode(), (ROOT / "aws/ops/checks/sealed_report_172.pem").read_text()), "SEALED-END -->"]
         return 0
 
