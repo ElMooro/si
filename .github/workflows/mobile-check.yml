@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: 'owner = only the owner''s screens, renew = only how it updates itself'
+        description: 'one part only: first, data, chart, people or renew'
         default: ''
 permissions:
   contents: write                # one loose object for the encrypted pictures (test/seal.sh)
@@ -16,7 +16,12 @@ concurrency:
   group: mobile-check-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  screens:
+  screens:                       # the parts run side by side, so the whole answer is there in a few minutes
+    name: ${{ matrix.part }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(github.event.inputs.only && format('["{0}"]', github.event.inputs.only) || '["first","data","chart","people","renew"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -30,10 +35,11 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
+      - name: What the parts need
+        run: python3 -m pip install -q boto3 'moto[dynamodb]' playwright && python3 -m playwright install --with-deps chromium > /dev/null
       - name: The feed's engine, its own tests
-        run: |
-          python3 -m pip install -q boto3 'moto[dynamodb]' playwright
-          python3 aws/lambdas/justhodl-community/tests/run_tests.py
+        if: matrix.part == 'people'
+        run: python3 aws/lambdas/justhodl-community/tests/run_tests.py
       - name: Build the screens
         working-directory: mobile
         run: |
@@ -41,11 +47,8 @@ jobs:
           node --test test/*.test.mjs
           node scripts/build.mjs
       - name: Press everything
-        if: github.event.inputs.only != 'renew'
-        env:
-          ONLY: ${{ github.event.inputs.only }}
+        if: matrix.part != 'renew'
         run: |
-          python3 -m playwright install --with-deps chromium > /dev/null
           python3 - > /tmp/door.env <<'P'
           import sys; sys.path.insert(0, 'aws/ops/checks')
           import door_browser as d, jh_pass
@@ -56,13 +59,11 @@ jobs:
           python3 aws/lambdas/justhodl-community/tests/serve.py 8899 & 
           (cd mobile && JH_PEOPLE=1 JH_FLOOR=http://127.0.0.1:8899/ node scripts/dev.mjs) &
           for i in $(seq 60); do curl -sf localhost:8866/ > /dev/null && curl -s localhost:8899 -d '{"op":"me"}' > /dev/null && break; sleep 2; done
-          python3 mobile/test/screens.py $ONLY
+          python3 mobile/test/screens.py ${{ matrix.part }}
       - name: It keeps itself current without being closed
-        if: always()
-        run: |
-          python3 -c 'import playwright' && python3 -m playwright install --with-deps chromium > /dev/null
-          python3 mobile/test/renew.py
+        if: matrix.part == 'renew'
+        run: python3 mobile/test/renew.py
       - name: Pictures, encrypted (they show the owner's system)
-        if: always()
+        if: always() && matrix.part != 'renew'
         run: sh mobile/test/seal.sh mobile/out/screens screens
         env: { GH_TOKEN: '${{ github.token }}' }

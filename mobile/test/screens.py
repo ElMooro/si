@@ -14,7 +14,7 @@ from playwright.sync_api import sync_playwright
 OUT = Path(__file__).resolve().parents[1] / "out" / "screens"
 OUT.mkdir(parents=True, exist_ok=True)
 BASE, bad, notes = "http://127.0.0.1:8866/", [], []
-only = sys.argv[1] if len(sys.argv) > 1 else ""
+only = sys.argv[1] if len(sys.argv) > 1 else ""         # "" = everything, or one part so that parts run side by side
 
 
 class Phone:
@@ -115,10 +115,15 @@ def phase(k, name, f):
         k.clear()
 
 
-def owner(b, size=(412, 892), who="owner", parts="calendar money news ready chart share small rough", zone="America/Chicago"):
+PARTS = {"first": "moves calendar small", "data": "money news ready", "chart": "chart rough", "": "moves calendar money news ready chart share small rough", "owner": "moves calendar money news ready chart share small rough", "people": "share"}
+
+
+def owner(b, size=(412, 892), who="owner", parts=PARTS.get(only, only), zone="America/Chicago"):
     k = Phone(b, who, size, zone)
-    moves(k)
-    for n, f in (("calendar", calendar), ("money", money), ("news", news), ("ready", ready), ("chart", chart), ("share", share), ("small", small), ("rough", rough)):
+    k.shot("welcome", 1.6)
+    k.sign_in("owner@example.com")
+    price(k)
+    for n, f in (("moves", moves), ("calendar", calendar), ("money", money), ("news", news), ("ready", ready), ("chart", chart), ("share", share), ("small", small), ("rough", rough)):
         if n in parts.split():
             phase(k, n, f)
     k.tab("Moves")
@@ -143,8 +148,6 @@ def price(k):
 
 
 def moves(k):
-    k.shot("welcome", 1.6)
-    k.sign_in("owner@example.com")
     got = price(k)
     check(re.match(r"^\d,\d{3}\.\d\d$", got) is not None, "moves: the S&P 500 " + got)
     check(k.p.locator("nav.bar button").all_inner_texts() == ["Moves", "Calendar", "Money", "News", "Share"], "five tabs: " + ", ".join(k.p.locator("nav.bar button").all_inner_texts()))
@@ -615,8 +618,9 @@ with sync_playwright() as p:
     b = p.chromium.launch(args=["--enable-features=OverlayScrollbar"])
     try:
         o = owner(b)
-        owner(b, (360, 720), "small", "calendar small", "Asia/Tokyo")    # a narrow phone whose clock stands elsewhere: the app speaks Central time all the same
-        if only != "owner":
+        if only in ("", "owner", "first"):
+            owner(b, (360, 720), "small", "calendar small", "Asia/Tokyo")    # a narrow phone whose clock stands elsewhere: the app speaks Central time all the same
+        if only in ("", "people"):
             a = newcomer(b, "ana", "Bitcoin", "Bitcoin holds its trend. I stay in.")
             n = newcomer(b, "ben", "US 10-year yield", "Yields look tired up here.")
             c = newcomer(b, "cy", "Ether", "Ether needs to clear the old high first.")

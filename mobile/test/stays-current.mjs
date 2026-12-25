@@ -15,8 +15,9 @@ const until = async (v, ms) => { const t = Date.now(); let s = 0; while (Date.no
 
 const first = await live();
 adb('install', '-r', process.env.APK || 'out/JustHodl.apk');
-start(); await wait(14000); sh(`am force-stop ${APP}`); await wait(800); start();
-check(await until(first, 40000) >= 0, `opened twice, the installed file runs version ${first}`); shot('before');
+// The screens inside the installed file fetch the released ones at a start and show them at the next: a test phone can need longer.
+let up = -1; for (let i = 0; i < 4 && up < 0; i++) { start(); await wait(35000); sh(`am force-stop ${APP}`); await wait(1000); start(); up = await until(first, 25000); }
+check(up >= 0, `the installed file runs version ${first}`); shot('before'); if (up < 0) process.exit(1);
 const was = pid(); sh('input keyevent 3'); await wait(2000);
 console.log(`     process ${was} is in the background, waiting for a newer version`);
 let next = first; const t = Date.now(); while (next === first && Date.now() - t < 32 * 60000) { await wait(5000); next = await live().catch(() => first); }
