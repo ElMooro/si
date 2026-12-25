@@ -33,7 +33,7 @@ import ds_core as C
 import ds_read as R
 from managed_secret import managed_secret
 
-ENGINE, VERSION = "justhodl-direct-sources", "1.2.2"
+ENGINE, VERSION = "justhodl-direct-sources", "1.3.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 ROOT, OUT, LATE = "data/warm/direct/", "data/direct-sources.json", "data/direct-late.json"
 STATE = ROOT + "_state.json"
@@ -123,6 +123,20 @@ def download(k, f, seen, tmp):
                 if i == 3:
                     raise ValueError(("%s %s" % (type(e).__name__, e)).replace(key or "\0", "[key]")[:110]) from None
                 time.sleep(5 * (i + 1))
+        mark = C.digest(rows)
+        if mark == seen:
+            raise Same()
+        with open(tmp, "w") as out:
+            json.dump(rows, out)
+        return tmp, mark
+    if f["kind"] == "dol_api":                                           # one row a week since 1967: one question a day
+        key = managed_secret((), (f["secret"],))
+        q = {"limit": 10000, "offset": 0, "sort": "asc", "sort_by": "rptdate", "X-API-KEY": key}
+        try:
+            with ask(f["url"] + "?" + urllib.parse.urlencode(q)) as r:
+                rows = json.loads(r.read())["data"]
+        except Exception as e:  # noqa: BLE001 - the key stands in the address: it must never reach a note
+            raise ValueError(("%s %s" % (type(e).__name__, e)).replace(urllib.parse.quote_plus(key) or "\0", "[key]").replace(key or "\0", "[key]")[:110]) from None
         mark = C.digest(rows)
         if mark == seen:
             raise Same()
@@ -352,9 +366,37 @@ def fred_tail(sid, key, n=40):
     return None
 
 
+def with_keys(m, secret=managed_secret):
+    """publishers that answer only with a key of the owner's join the list on the first run that finds the key; until then
+    their numbers stay with FRED and the list says why."""
+    for w in m.get("waiting") or []:
+        if secret((), (w["secret"],)):
+            m["files"].update(w["files"])
+            m["series"].update(w["series"])
+            m["refused"] = [g for g in ({**g, "ids": [i for i in g["ids"] if i not in w["series"]]} for g in m.get("refused") or []) if g["ids"]]
+    return m
+
+
+def look(m):
+    """does the service of each publisher in waiting answer this engine at all?  Asks its public catalog, which needs no key."""
+    out = []
+    for w in m.get("waiting") or []:
+        d = {"owner": w["owner"], "key_saved": bool(managed_secret((), (w["secret"],)))}
+        try:
+            with ask(w["catalog"], headers={"Accept": "application/json"}, timeout=40) as r:
+                d.update(status=r.status, updated_at=json.loads(r.read())["dataset"].get("updated_at"))
+        except Exception as e:  # noqa: BLE001
+            d.update(status=getattr(e, "code", None), error="%s %s" % (type(e).__name__, str(e)[:100]))
+        out.append(d)
+    return {"ok": True, "look": out}
+
+
 def lambda_handler(event=None, context=None):
     t0, event = time.time(), event or {}
     m = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ds_map.json")))
+    if event.get("look"):
+        return look(m)
+    m = with_keys(m)
     st = load(STATE, {}) or {}
     rows = st.setdefault("series", {})
     notes = []

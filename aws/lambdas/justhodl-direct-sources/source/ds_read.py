@@ -762,4 +762,23 @@ def bea_api(raw, wanted=None):
         yield k, sorted(map(list, o.items()))
 
 
-READERS = {"bea_api": bea_api, "table_csv": table_csv, "sdmx": sdmx_csv, "worldbank": worldbank, "eia": eia_xls, "after_notes": after_notes, "named": named, "nyfed_rates": nyfed_rates, "claims": claims, "desk": desk_operations, "fhfa": fhfa, "book": book, "hqm": hqm, "cslt": cslt, "sdmx_xml": sdmx_xml, "boj": boj, "fiscal": fiscal, "recessions": recessions, "html_table": html_table, "long_csv": long_csv, "wide_csv": wide_csv, "dfa": dfa, "panel": panel, "partners": partners, "bis_wide": bis_wide, "eia_api": eia_api}
+def dol_api(raw, wanted=None):
+    """the Labor Department's open data service, national weekly claims since 1967, one row a week by the Saturday it ends on:
+    c3 covered employment, c4/c5 initial claims plain and adjusted, c6/c7 continued claims, c8/c9 their four-week averages.
+    IUR = adjusted continued claims as a percent of covered employment, the insured unemployment rate as it is published."""
+    acc = {}
+    for r in json.loads(raw):
+        d = day_of(str(r.get("rptdate"))[:10])
+        if not d:
+            continue
+        v = {k: num(r.get(k)) for k in ("c3", "c4", "c5", "c6", "c7", "c8", "c9")}
+        if v["c7"] and v["c3"]:
+            v["IUR"] = round(100.0 * v["c7"] / v["c3"], 1)
+        for k, x in v.items():
+            if x and (wanted is None or k in wanted):                     # the averages stand at 0 until there are four weeks
+                acc.setdefault(k, {})[d] = x
+    for k, o in acc.items():
+        yield k, sorted(map(list, o.items()))
+
+
+READERS = {"dol_api": dol_api, "bea_api": bea_api, "table_csv": table_csv, "sdmx": sdmx_csv, "worldbank": worldbank, "eia": eia_xls, "after_notes": after_notes, "named": named, "nyfed_rates": nyfed_rates, "claims": claims, "desk": desk_operations, "fhfa": fhfa, "book": book, "hqm": hqm, "cslt": cslt, "sdmx_xml": sdmx_xml, "boj": boj, "fiscal": fiscal, "recessions": recessions, "html_table": html_table, "long_csv": long_csv, "wide_csv": wide_csv, "dfa": dfa, "panel": panel, "partners": partners, "bis_wide": bis_wide, "eia_api": eia_api}

@@ -336,4 +336,34 @@ def a_file_its_page_links_to():
         L.ask = keep
 
 
+@test
+def the_labor_departments_service_and_the_wait_for_its_key():
+    import lambda_function as L
+    rows = [{"rptdate": "1967-01-07", "c1": 166.5, "c2": 140.6, "c3": None, "c4": 346000, "c5": 208000, "c6": 1594000, "c7": 1134000, "c8": 0, "c9": 0},
+            {"rptdate": "2026-12-12", "c1": 1, "c2": 1, "c3": 153000000, "c4": 250000, "c5": 224000, "c6": 1900000, "c7": 1897000, "c8": 217500, "c9": 1902000}]
+    d = dict(R.dol_api(json.dumps(rows).encode()))
+    assert d["c5"] == [["1967-01-07", 208000.0], ["2026-12-12", 224000.0]] and d["c8"] == [["2026-12-12", 217500.0]]      # no average before four weeks
+    assert d["IUR"] == [["2026-12-12", 1.2]] and "c1" not in d
+    m = {"files": {}, "series": {}, "refused": [{"owner": "Department of Labor", "ids": ["ICSA"]}, {"owner": "EIA", "ids": ["DCOILWTICO"]}],
+         "waiting": [{"owner": "Department of Labor", "secret": "/k", "files": {"dol_api:claims": {"kind": "dol_api"}}, "series": {"ICSA": {"f": "dol_api:claims", "s": "c5"}}}]}
+    a = L.with_keys(json.loads(json.dumps(m)), lambda *_: "")
+    assert not a["series"] and len(a["refused"]) == 2                                      # no key: they stay with FRED
+    b = L.with_keys(json.loads(json.dumps(m)), lambda *_: "x")
+    assert list(b["series"]) == ["ICSA"] and [g["owner"] for g in b["refused"]] == ["EIA"]
+    keep, was = L.ask, L.managed_secret
+    try:
+        L.managed_secret = lambda *a, **k: "se/cret"
+
+        def broken(url, *a, **k):
+            raise ValueError("bad address " + url)
+        L.ask = broken
+        try:
+            L.download("k", {"kind": "dol_api", "url": "https://a.example/x", "secret": "/k"}, None, "/tmp/ds_test")
+            raise AssertionError("no error")
+        except ValueError as e:
+            assert "se/cret" not in str(e) and "se%2Fcret" not in str(e)                   # the key never reaches a note
+    finally:
+        L.ask, L.managed_secret = keep, was
+
+
 print("%d tests passed" % N)

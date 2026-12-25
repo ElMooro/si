@@ -19028,5 +19028,63 @@
 "s": "ZAF.M.TOVM.GR.G47.Y.GY",
 "u": 1
 }
+},
+"waiting": [
+{
+"catalog": "https://apiprod.dol.gov/v4/datasets/10305",
+"files": {
+"dol_api:claims": {
+"kind": "dol_api",
+"secret": "/justhodl/dol/api-key",
+"url": "https://apiprod.dol.gov/v4/get/ETA/ui_national_weekly_claims/json"
 }
+},
+"owner": "Department of Labor",
+"secret": "/justhodl/dol/api-key",
+"series": {
+"CC4WSA": {
+"f": "dol_api:claims",
+"n": "4-Week Moving Average of Continued Claims (Insured Unemployment)",
+"p": "Department of Labor",
+"s": "c9",
+"u": 2
+},
+"CCSA": {
+"f": "dol_api:claims",
+"n": "Continued Claims (Insured Unemployment)",
+"p": "Department of Labor",
+"s": "c7",
+"u": 38
+},
+"IC4WSA": {
+"f": "dol_api:claims",
+"n": "4-Week Moving Average of Initial Claims",
+"p": "Department of Labor",
+"s": "c8",
+"u": 18
+},
+"ICNSA": {
+"f": "dol_api:claims",
+"n": "Initial Claims",
+"p": "Department of Labor",
+"s": "c4",
+"u": 1
+},
+"ICSA": {
+"f": "dol_api:claims",
+"n": "Initial Claims",
+"p": "Department of Labor",
+"s": "c5",
+"u": 60
+},
+"IURSA": {
+"f": "dol_api:claims",
+"n": "Insured Unemployment Rate",
+"p": "Department of Labor",
+"s": "IUR",
+"u": 2
+}
+}
+}
+]
 }
