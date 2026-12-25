@@ -1,6 +1,5 @@
-executing-against: 6b4dca40a8f709c8aeeeb4e5902c191f2966f737
-ops 17253 - what each secret opens and who uses the second
-[22:27:27] places opened by the first: 13 of 16; by the second: 13; with nothing: 0; kinds counted: {'service': 8, 'door': 20, 'pass': 12}
-<unknown>:45: SyntaxWarning: invalid escape sequence '\$'
+executing-against: 1ce011fddd2658fdc6fe029ef06ea2f4e422094c
+ops 17255 - the old service secret is taken out
+[22:33:53] the bucket answers 1 word; the second one gone, the way back still readable in the store's own history: True
 
-→ Report written to aws/ops/reports/latest/ops_17253_who_uses_which_secret.md
+→ Report written to aws/ops/reports/latest/ops_17255_the_old_secret_is_forgotten.md

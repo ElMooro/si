@@ -337,6 +337,13 @@
    "sha256": "61f3d491de478f9d550bb42c4897a6dab0a1db552d1e8348820d90e5bad18abd",
    "status": "success"
   },
+  "aws/ops/STAGED/ops_17255_the_old_secret_is_forgotten.py": {
+   "commit": "1ce011fddd2658fdc6fe029ef06ea2f4e422094c",
+   "recorded_at": "2026-12-25T22:33:54Z",
+   "run_id": "51857605581",
+   "sha256": "575d9e6834b976d1326a6e77fcdfdeb5374152b0310f5a821b3932b7fa00ecf7",
+   "status": "success"
+  },
   "aws/ops/STAGED/ops_17906_phone_update_asks.py": {
    "commit": "8c68a113c979ea2f81349040c929b8e459eca450",
    "recorded_at": "2026-12-25T03:06:15Z",
