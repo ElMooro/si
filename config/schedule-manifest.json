@@ -16487,6 +16487,21 @@
    ]
   },
   {
+   "expr": "cron(40 21 * * ? *)",
+   "group": "default",
+   "kind": "scheduler",
+   "name": "justhodl-direct-sources-daily",
+   "state": "ENABLED",
+   "timezone": "UTC",
+   "targets": [
+    {
+     "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-direct-sources",
+     "input": "{}",
+     "path": null
+    }
+   ]
+  },
+  {
    "expr": "cron(35 7 * * ? *)",
    "group": "default",
    "kind": "scheduler",

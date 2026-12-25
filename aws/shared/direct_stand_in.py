@@ -83,6 +83,11 @@ def late():
     return _late
 
 
+def _reaches(d, start, asked=None):
+    """a publisher's file that starts later than FRED's history answers only questions it holds whole."""
+    return not d.get("short") or start >= d["obs"][0][0] or (asked is not None and asked <= len(d["obs"]) - 13)
+
+
 def _shift(day, months):
     y, m = int(day[:4]), int(day[5:7]) - months
     while m < 1:
@@ -113,7 +118,7 @@ def answer(url):
     if GRAPH in url:
         sid = q.get("id", "")
         d = read(sid) if sid and "," not in sid and set(q) <= {"id", "cosd", "coed"} else None
-        if not d:
+        if not d or not _reaches(d, q.get("cosd", "")):
             return None
         rows = [o for o in d["obs"] if q.get("cosd", "") <= o[0] <= q.get("coed", "9999")]
         return Answer(("observation_date,%s\n" % sid + "".join("%s,%s\n" % (a, repr(b)) for a, b in rows)).encode(), url)
@@ -128,6 +133,8 @@ def answer(url):
     except ValueError:
         return None
     a, b = q.get("observation_start", "1776-07-04"), q.get("observation_end", "9999-12-31")
+    if not _reaches(d, a, limit + off if q.get("sort_order") == "desc" and "observation_end" not in q else None):
+        return None
     rows = [o for o in transform(d["obs"], units) if a <= o[0] <= b]
     if q.get("sort_order", "asc") == "desc":
         rows = rows[::-1]

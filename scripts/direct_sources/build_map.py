@@ -27,25 +27,35 @@ FIRST = {"claims:us": [{"form": {"strtdate": "1967", "enddate": "1996"}}, {"form
 LIB = {"ns-imf-money": "IMF", "ns-imf-gdp": "IMF", "ns-imf-prices": "IMF", "ns-imf-trade": "IMF", "snb": "Swiss National Bank", "atlantafed": "Atlanta Fed", "china-money": "People's Bank of China",
        "ns-denmark": "Statistics Denmark", "ns-germany-bundesbank": "Deutsche Bundesbank", "ns-japan": "Japan's statistics portal", "ofr": "Office of Financial Research", "nyfed": "New York Fed", "dol": "Department of Labor", "fiscaldata": "US Treasury"}
 PUBLISHER_X = {"claims": "Department of Labor", "nyfed": "New York Fed", "bts": "Bureau of Transportation Statistics", "kcfed": "Kansas City Fed", "dallas": "Dallas Fed", "atlanta": "Atlanta Fed", "philly": "Philadelphia Fed",
-               "fhfa": "Federal Housing Finance Agency", "boe": "Bank of England", "ust": "US Treasury", "imf": "IMF", "boj": "Bank of Japan", "indeed": "Indeed", "epu": "Economic Policy Uncertainty (Baker, Bloom, Davis)", "zillow": "Zillow", "cleveland": "Cleveland Fed", "nber": "NBER"}
+               "fhfa": "Federal Housing Finance Agency", "boe": "Bank of England", "ust": "US Treasury", "imf": "IMF", "boj": "Bank of Japan", "indeed": "Indeed", "epu": "Economic Policy Uncertainty (Baker, Bloom, Davis)", "zillow": "Zillow", "cleveland": "Cleveland Fed", "vehicles": "Bureau of Economic Analysis", "h10": "Federal Reserve Board", "nber": "NBER"}
 # two of a publisher's series can carry the same numbers for years; these are the ones FRED itself names as its source
-SAME = {"USREC": ("nber:dates", "USREC", 0), "USRECM": ("nber:dates", "USREC", 0), "DFEDTARU": ("nyfed:rates", "EFFR.targetRateTo", 0), "DFEDTARL": ("nyfed:rates", "EFFR.targetRateFrom", 0)}
+_YR = "-- seasonally adjusted at annual rates (Millions)"
+SAME = {"TOTALSA": ("vehicles:bea", "Table 6|Total " + _YR, 0), "ALTSALES": ("vehicles:bea", "Table 6|Light Total " + _YR, 0), "HTRUCKSSA": ("vehicles:bea", "Table 5|Seasonally adjusted at annual rates (Millions)", 0),
+        "LTOTALNSA": ("vehicles:bea", "Table 6|Light Total  --not seasonally adjusted (Thousands)", 0), "RTWEXBGS": ("h10:broad", "value", 0), "RTWEXAFEGS": ("h10:advanced", "value", 0), "RTWEXEMEGS": ("h10:emerging", "value", 0),
+        "TRUCKD11": ("bts:tsi", "truck_d11", 0), "TSIFRGHT": ("bts:tsi", "tsi_freight", 0), "RAILFRTCARLOADSD11": ("bts:tsi", "rail_frt_carloads_d11", 0), "RAILFRTINTERMODALD11": ("bts:tsi", "rail_frt_intermodal_d11", 0),
+        "NATURALGAS": ("bts:tsi", "natural_gas", 0), "AIRRPMTSID11": ("bts:tsi", "air_rpm_tsi_d11", 0), "WTISPLC": ("eia:RWTCm", "RWTC", 0), "USREC": ("nber:dates", "USREC", 0), "USRECM": ("nber:dates", "USREC", 0), "DFEDTARU": ("nyfed:rates", "EFFR.targetRateTo", 0), "DFEDTARL": ("nyfed:rates", "EFFR.targetRateFrom", 0)}
 SECOND_HAND = ("wb", "lib")                                     # they pass on what others make: taken only when nobody closer carries it
 # worked out by FRED from published parts: id -> (rule, parts, rule's own words)
 CALC = {"T10Y2Y": ("minus", ["DGS10", "DGS2"], {}), "T10Y3M": ("minus", ["DGS10", "DGS3MO"], {}), "T10YFF": ("minus", ["DGS10", "DFF"], {}), "T5YFF": ("minus", ["DGS5", "DFF"], {}), "T1YFF": ("minus", ["DGS1", "DFF"], {}), "T3MFF": ("minus", ["DGS3MO", "DFF"], {}),
         "T6MFF": ("minus", ["DGS6MO", "DFF"], {}), "T5YIE": ("minus", ["DGS5", "DFII5"], {}), "T7YIE": ("minus", ["DGS7", "DFII7"], {}), "T10YIE": ("minus", ["DGS10", "DFII10"], {}), "T20YIEM": ("month_mean", ["_T20YIE"], {}), "T30YIEM": ("month_mean", ["_T30YIE"], {}),
         "T5YIFR": ("forward5", ["DGS10", "DFII10", "DGS5", "DFII5"], {}), "T10Y2YM": ("month_mean", ["T10Y2Y"], {}), "T10Y3MM": ("month_mean", ["T10Y3M"], {}), "T10YIEM": ("month_mean", ["T10YIE"], {}), "T5YIEM": ("month_mean", ["T5YIE"], {}), "T5YIFRM": ("month_mean", ["T5YIFR"], {}),
         "CPFF": ("minus", ["DCPF3M", "DFF"], {}), "TB3SMFFM": ("minus", ["TB3MS", "FEDFUNDS"], {}), "T10YFFM": ("minus", ["GS10", "FEDFUNDS"], {}), "IC4WSA": ("average4", ["ICSA"], {}), "CC4WSA": ("average4", ["CCSA"], {}), "IC4WNSA": ("average4", ["ICNSA"], {}), "SAHMCURRENT": ("sahm", ["UNRATE"], {}),
-        "M2V": ("ratio_q", ["GDP", "M2SL"], {}), "M1V": ("ratio_q", ["GDP", "M1SL"], {}), "GFDEGDQ188S": ("over", ["GFDEBTN", "GDP"], {"k": 0.1, "r": 5}), "TEMPHELPN": None}
+        "M2V": ("ratio_q", ["GDP", "M2SL"], {}), "M1V": ("ratio_q", ["GDP", "M1SL"], {}), "M2REAL": ("over", ["M2SL", "CPIAUCSL"], {"k": 100, "r": 1}), "RRSFS": ("over", ["RSAFS", "CPIAUCSL"], {"k": 100, "r": 0}), "GFDEGDQ188S": ("over", ["GFDEBTN", "GDP"], {"k": 0.1, "r": 5}), "TEMPHELPN": None}
 CALC = {k: v for k, v in CALC.items() if v}
 OWNERS = [("ICE Data Indices (the ICE BofA bond indexes)", "sold under licence; the index pages show only a rolling window", r"^BAML"),
           ("S&P Dow Jones Indices", "sold under licence (the S&P 500, the Dow Jones averages, Case-Shiller home prices)", r"^(SP500|DJIA|DJTA|DJUA|DJCA|CSUSHP|SPCS|[A-Z]{2,4}XR[N]?SA$|[A-Z]{2,4}XR.*SA$|SFXRSA|LXXRSA)"),
           ("Moody's", "sold under licence (the Aaa and Baa company bond yields)", r"^(D?AAA|D?BAA)"),
           ("Cboe", "free to look at, but its terms want approval for any use", r"^(VIX|VXV|VXN|VXD|VXO|RVX|GVZ|OVX|VXEEM|VXEFA|VXEW|VXFX|VXGD|VXSL|VXXL|VXAZ|VXAP|VXGO|VXIB|VXGS|EVZ|VXV|VXT)[A-Z]*$"),
           ("Nasdaq", "sold under licence", r"^(NASDAQ|NDX|NQ)"), ("Nikkei Inc.", "sold under licence", r"^NIKKEI"),
-          ("National Association of Realtors", "free releases carry only the latest months; history is for members or sold", r"^(EXHO|EXSF|HOSINV|HOSSUP|HOSMED|MEDDAY|FIXHAI|COMPHAI|HSFMED)"),
+          ("National Association of Realtors", "free releases carry only the latest months; history is for members or sold", r"^(EXHO|EXSF|HSFINV|HOSINV|HOSSUP|HOSMED|MEDDAY|FIXHAI|COMPHAI|HSFMED)"),
           ("The Conference Board", "sold under licence", r"^(CONCCONF|USALOLIT?CB|HELPW)"),
-          ("ICE Benchmark Administration", "Libor and the swap rates have ended or are sold under licence", r"^(USD\dMTD|USDONTD|USD1WKD|USD12MD|USD\d+MD|GBP\dMTD|EUR\dMTD|JPY\dMTD|CHF\dMTD|ICERATES|TEDRATE)")]
+          ("ICE Benchmark Administration", "Libor and the swap rates have ended or are sold under licence", r"^(USD\dMTD|USDONTD|USD1WKD|USD12MD|USD\d+MD|GBP\dMTD|EUR\dMTD|JPY\dMTD|CHF\dMTD|ICERATES|TEDRATE)"),
+          ("Cass Information Systems", "its own site gives only the newest months", r"^FRG(SHP|EXP)US"), ("American Financial Exchange (AMERIBOR)", "sold under licence", r"^(AMERIBOR|AMBOR)"),
+          ("ADP", "free to look at, not to store or pass on", r"^ADP"), ("Coinbase", "his system reads crypto prices directly already", r"^CB(BTC|ETH|LTC|BCH)USD"),
+          ("St. Louis Fed itself", "FRED is the original source: the bank works these out or keeps them itself", r"^(STLFSI\d?|STLPPM|STLPPMDEF|STLENI|SAHMREALTIME|RECPROUSM156N|JHDUSRGDPBR|JHGDPBRINDX|BASE|MZM|MZMSL|MZMNS|MULT|M2MSL|MYAGM\dCNM189N|OILPRICE|RETAIL|USARECDM?|[A-Z]{3}RECDM?)$")]
+# free at the publisher, but the figures there are not the ones FRED carries, or could not be read
+APART = [("OECD", "the OECD has since revised, renamed or ended these; its own figures no longer equal FRED's", r"(LOLITOA?A?S?T?S?A?M?|LOLITONOSTSAM|LOLITOAASTSAM|PROINDMISMEI|IXOBM|GYSAM|LORSGPNOSTSAM|^XT(EX|NT|IM)VA|^LR|^LFEM|^LMUN|^NAEXKP|^MA[BN]MM|^[BC]S[A-Z]{3,4}\d\d|^IR(STCB|3TIB|LTLT)|^CPALTT|^CPGRLE|^PITGCG|QDSMEI$|BCABP6USD$)"),
+         ("Bank for International Settlements", "its data service has not answered yet; it is asked again", r"(BIS$|PAM770A$|^Q[A-Z]{2}[PNR]628|^TDSAMR)")]
 
 
 def rows(paths):
@@ -137,8 +147,10 @@ def main(paths):
         m["series"][sid] = x
         m["files"].setdefault(r["f"], file_of(r["f"]))
     for sid, (f, s, k) in SAME.items():
+        if sid not in used:
+            continue
         m["files"].setdefault(f, file_of(f))
-        m["series"][sid] = {"f": f, "s": s, "p": who(f), "n": used[sid][-1][:90], "u": int(used[sid][1]) + int(used[sid][2]), **({"k": k} if k else {})}
+        m["series"][sid] = {"f": f, "s": s, "p": who(f), "n": used[sid][-1][:90], "u": int(used[sid][1]) + int(used[sid][2]), **({"k": k} if k else {}), **({"since": "2013-08-01", "short": "1946-01-01"} if sid == "WTISPLC" else {})}
     for f in m["files"]:                                        # the OECD answers a narrower question much faster: only the wanted keys
         if f.startswith("oecd:") and f != "oecd:CPI":
             ks = [x["s"].split(".") for x in m["series"].values() if x["f"] == f]
@@ -155,6 +167,12 @@ def main(paths):
         g = next((i for i, o in enumerate(OWNERS) if re.search(o[2], sid)), None)
         left.setdefault(g, []).append(sid)
     m["none"] = [{"owner": o[0], "why": o[1], "ids": sorted(left[i])} for i, o in enumerate(OWNERS) if left.get(i)]
+    rest, apart = [], {}
+    for sid in left.get(None, []):
+        g = next((i for i, o in enumerate(APART) if re.search(o[2], sid)), None)
+        (rest if g is None else apart.setdefault(g, [])).append(sid)
+    m["apart"] = [{"owner": APART[i][0], "why": APART[i][1], "ids": sorted(v)} for i, v in sorted(apart.items())]
+    left[None] = rest
     OUT.write_text(json.dumps(m, indent=0, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
     print("%d series, %d worked out, %d files, %d without a free publisher, %d still open" % (len(m["series"]), len(m["calc"]), len(m["files"]), sum(len(g["ids"]) for g in m["none"]), len(left.get(None, []))))
     return left.get(None, [])

@@ -620,4 +620,14 @@ def recessions(raw, wanted=None):
     yield "USREC", out
 
 
-READERS = {"table_csv": table_csv, "sdmx": sdmx_csv, "worldbank": worldbank, "eia": eia_xls, "after_notes": after_notes, "named": named, "nyfed_rates": nyfed_rates, "claims": claims, "desk": desk_operations, "fhfa": fhfa, "book": book, "hqm": hqm, "cslt": cslt, "sdmx_xml": sdmx_xml, "boj": boj, "fiscal": fiscal, "recessions": recessions}
+def html_table(raw, wanted=None):
+    """a page's table of dates and one number, as `value` (the Board's real dollar indexes)."""
+    out = {}
+    for a, b in re.findall(r"<th[^>]*>\s*([^<]+?)\s*</th>\s*<td[^>]*>\s*([^<]*?)\s*</td>", raw.decode("latin-1"), re.S):
+        if day_of(a.title()) and num(b) is not None:
+            out[day_of(a.title())] = num(b)
+    if out:
+        yield "value", sorted(map(list, out.items()))
+
+
+READERS = {"table_csv": table_csv, "sdmx": sdmx_csv, "worldbank": worldbank, "eia": eia_xls, "after_notes": after_notes, "named": named, "nyfed_rates": nyfed_rates, "claims": claims, "desk": desk_operations, "fhfa": fhfa, "book": book, "hqm": hqm, "cslt": cslt, "sdmx_xml": sdmx_xml, "boj": boj, "fiscal": fiscal, "recessions": recessions, "html_table": html_table}

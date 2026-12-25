@@ -112,7 +112,7 @@ EXTRA = {"claims:us": ("claims", "https://oui.doleta.gov/unemploy/wkclaims/repor
          "bis:EER2": ("sdmx", BISV + "WS_EER/1.0/M.R+N.B+N.US+CH+XM+CN+JP+GB+CA?format=csv", {}, None), "bis:TC2": ("sdmx", BISV + "WS_TC/2.0/Q.US+CN+JP+DE+GB+XM....?format=csv", {}, None),
          "estat:HICP2": ("sdmx", "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/prc_hicp_midx/M.I15.CP00.EA+EA19+EA20+DE+FR+IT+ES?format=SDMX-CSV", {}, None),
          "estat:HICP3": ("sdmx", "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/prc_hicp_minr/M..TOTAL.EA+EA19+EA20+DE+FR+IT+ES?format=SDMX-CSV", {}, None),
-         "bea:autos": ("book", "https://apps.bea.gov/national/xls/gap_hist.xlsx", {}, None),
+         "vehicles:bea": ("book", "https://apps.bea.gov/national/xls/gap_hist.xlsx", {}, None),
          "indeed:us": ("table_csv", "https://raw.githubusercontent.com/hiring-lab/job_postings_tracker/master/US/aggregate_job_postings_US.csv", {}, None),
          "epu:equity": ("table_csv", "https://www.policyuncertainty.com/media/All_Infectious_EMV_Data.csv", {"dates": ["day", "month", "year"]}, None),
          "epu:global": ("book", "https://www.policyuncertainty.com/media/Global_Policy_Uncertainty_Data.xlsx", {}, None),
@@ -123,6 +123,8 @@ EXTRA = {"claims:us": ("claims", "https://oui.doleta.gov/unemploy/wkclaims/repor
          "dallas:pce": ("book", "https://www.dallasfed.org/-/media/documents/research/pce/pcedata.xlsx", {}, None), "dallas:debt": ("book", "https://www.dallasfed.org/~/media/documents/research/govdebt.xlsx", {}, None),
          "epu:equityd": ("table_csv", "https://www.policyuncertainty.com/media/All_Daily_Equity_Data.csv", {"dates": ["day", "month", "year"]}, None),
          "nber:dates": ("recessions", "https://www.nber.org/sites/default/files/2023-03/BCDC_spreadsheet_for_website.xlsx", {}, None),
+         "h10:broad": ("html_table", "https://www.federalreserve.gov/releases/h10/summary/jrxwtfbc_nm.htm", {}, None), "h10:advanced": ("html_table", "https://www.federalreserve.gov/releases/h10/summary/jrxwtfnc_nm.htm", {}, None),
+         "h10:emerging": ("html_table", "https://www.federalreserve.gov/releases/h10/summary/jrxwtfoc_nm.htm", {}, None),
          "ust:hqmpar": ("book", "https://home.treasury.gov/system/files/226/hqm_qh_pars.xls", {}, None)}
 LIB_SKIP = {"fed-board", "bea", "census-us", "cftc", "finra", "te-mirror", "coinmetrics", "cmc", "cryptoquant", "cryptovenues", "defillama", "deribit", "coinbase", "altsbtc", "occ", "sec-midas", "dtcc",
             "taiwan-revenue", "ici-flows", "nasa", "embaskets"}
