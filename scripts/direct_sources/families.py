@@ -2,6 +2,7 @@
 only a claim: ops 18025 compares every one with FRED's full history, and build_map.py takes it when the numbers are equal,
 or when FRED's copy has stopped or lags and the publisher's current figures plainly carry the same series on."""
 import re
+from datetime import date
 
 ISO = dict(zip("AT AU BE BR CA CH CL CN CO CR CZ DE DK EE ES EZ FI FR GB GR HU ID IE IL IN IS IT JP KR LT LU LV MX NL NO NZ PL PT RU SE SI SK TR US ZA AR TW".split(),
                "AUT AUS BEL BRA CAN CHE CHL CHN COL CRI CZE DEU DNK EST ESP EA20 FIN FRA GBR GRC HUN IDN IRL ISR IND ISL ITA JPN KOR LTU LUX LVA MEX NLD NOR NZL POL PRT RUS SWE SVN SVK TUR USA ZAF ARG TWN".split()))
@@ -50,4 +51,7 @@ def verdict(row):
         return None
     if row["eq"] >= 0.98 * row["n"]:
         return "equal"
-    return "carried on" if row["n"] >= 24 and row["corr"] >= 0.97 and row["raw"] <= 0.12 else None
+    if row["n"] >= 24 and row["corr"] >= 0.97 and row["raw"] <= 0.12:
+        return "carried on"
+    gone = (date.fromisoformat(row["d1"]) - date.fromisoformat(row["f1"])).days > 120      # rescaled since FRED's copy stopped: the same line on a new scale
+    return "carried on" if gone and row["n"] >= 24 and row["corr"] >= 0.999 and row["raw"] <= 0.25 else None

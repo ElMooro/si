@@ -3,7 +3,7 @@ FRED itself works out, and compare the two (no network, no AWS)."""
 import hashlib
 import json
 from datetime import date
-from statistics import median
+from statistics import correlation, median, pstdev
 
 
 def scaled(obs, k):
@@ -114,6 +114,27 @@ def compare(fred, direct, soft=0):
     behind = sum(1 for d, _ in fred if d > (ld or ""))                   # a publisher's copy that has fallen behind must not stand in with old news
     ok = ok and behind <= {"D": 3, "W": 1}.get(freq(fred), 0)
     return {"ok": bool(ok), "behind": behind, "n": len(both), "off": len(off), "off_days": off[-3:], "fred_last": lf, "direct_last": ld}
+
+
+STOPPED = {"D": 30, "W": 45, "BW": 60, "M": 120, "Q": 270, "S": 500, "A": 800}      # days FRED's copy may lie behind before it counts as stopped
+
+
+def carried_on(fred, direct):
+    """a series the publisher has revised since: not the same numbers any more, but plainly the same line.  ok when both move
+    together over their newest shared readings and the usual gap is small beside the line's own swings.  whole = FRED's copy
+    has stopped, so the publisher's history (one vintage, never glued to FRED's) is the one to read."""
+    y = dict(map(tuple, direct))
+    both = [(d, v, y[d]) for d, v in fred if d in y][-240:]
+    lf, ld = fred[-1][0] if fred else None, direct[-1][0] if direct else None
+    a, b = [x[1] for x in both], [x[2] for x in both]
+    sa, sb = (pstdev(a), pstdev(b)) if len(both) >= 5 else (0, 0)
+    corr = correlation(a, b) if sa and sb else 0.0
+    gap = median(abs(p - q) for p, q in zip(a, b)) / sa if sa else 9.0
+    tol = 0.5001 * 10.0 ** -min(decimals(a), 6)
+    off = [d for d, p, q in both if abs(p - q) > max(tol, 2e-6 * abs(p))]
+    ok = corr >= 0.95 and gap <= 0.3 and (ld or "") >= (lf or "9999")
+    days = (date.fromisoformat(ld) - date.fromisoformat(lf)).days if lf and ld else 0
+    return {"ok": ok, "behind": 0, "n": len(both), "off": len(off), "off_days": off[-3:], "fred_last": lf, "direct_last": ld, "whole": ok and days > STOPPED.get(freq(direct), 120), "corr": round(corr, 4), "gap": round(gap, 4)}
 
 
 def late_rows(direct, fred_last, cap=40):

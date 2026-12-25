@@ -285,4 +285,54 @@ def a_worked_out_series_seen_for_the_first_time():
         L.stored = keep
 
 
+@test
+def a_series_that_goes_on_after_fred_stopped():
+    import direct_stand_in as D
+    fred = [["%d-%02d-01" % (2010 + i // 12, i % 12 + 1), 100 + (i * 7 % 12) / 4] for i in range(168)]                       # ends December 2023
+    own = [[d, round(v + 0.05, 4)] for d, v in fred] + [["%d-%02d-01" % (2024 + i // 12, i % 12 + 1), 101.0 + i % 3] for i in range(30)]
+    c = C.carried_on(fred, own)
+    assert c["ok"] and c["whole"] and c["n"] == 168 and c["off"] == 168, c
+    assert not C.compare(fred[-40:], own)["ok"]                                               # not FRED's numbers any more, and never called the same
+    near = C.carried_on(fred, own[:170])
+    assert near["ok"] and not near["whole"]                                                   # two months behind is late, not stopped
+    assert not C.carried_on(fred, [[d, -v] for d, v in own])["ok"] and not C.carried_on(fred, own[:160])["ok"]
+    D._s3, D._late, D._seen, D.time.sleep = Bank(), None, {}, lambda s: None
+    D._s3.put_object(Bucket="", Key=D.SERIES % "CLI", Body=json.dumps({"ok": True, "obs": own, "freq": "M", "source": "OECD", "native": "X", "rev": 1, "whole": 1}).encode())
+    D._s3.put_object(Bucket="", Key=D.LATE, Body=json.dumps({"series": {"CLI": {"after": "2023-12-01", "rows": [], "source": "OECD", "whole": 1}}}).encode())
+    old = json.dumps({"count": 168, "observations": [{"date": a, "value": str(b)} for a, b in fred]}).encode()
+    D._real = lambda *a, **k: Reply(old)
+    url = "https://api.stlouisfed.org/fred/series/observations?series_id=CLI&api_key=k&file_type=json"
+    d = json.loads(D.urlopen(url).read())
+    assert [float(o["value"]) for o in d["observations"]] == [v for _, v in own] and d["_direct"]["why"] == "FRED's copy has stopped"      # one vintage from first to last
+    assert json.loads(D.urlopen(url + "&frequency=q").read())["count"] == 168                 # a question it can't answer exactly keeps FRED's answer
+    assert D.urlopen("https://fred.stlouisfed.org/graph/fredgraph.csv?id=CLI").read().decode().strip().splitlines()[-1] == "2026-06-01,103.0"
+
+
+@test
+def a_file_its_page_links_to():
+    import lambda_function as L
+    f, keep, asked = {"kind": "book", "url": "https://www.example.org/page/", "find": r'href="([^"]*lmci[^"]*\.xlsx)"'}, L.ask, []
+
+    def ask(url, *a, **k):
+        asked.append(url)
+        return Reply(b'<a href="%s">' % link if url.endswith("/page/") else b"new")
+    try:
+        L.ask, link = ask, b"/files/lmci-dec.xlsx"
+        L.download("k", f, None, "/tmp/ds_test")
+        assert asked[-1] == "https://www.example.org/files/lmci-dec.xlsx"
+        link = b"https://elsewhere.example/lmci.xlsx"
+        try:
+            L.download("k", f, None, "/tmp/ds_test")
+            raise AssertionError("followed a link to another site")
+        except ValueError:
+            pass
+        L.ask = lambda url, *a, **k: Reply(json.dumps({"BEAAPI": {"Results": {"Data": [{"TimeSeriesId": "A", "TimePeriod": "2026Q3", "DataValue": "-1,234", "x": 1}]}}}).encode())
+        L.managed_secret, was = lambda *a, **k: "key", L.managed_secret
+        p, _ = L.download("b", {"kind": "bea_api", "url": "https://apps.bea.gov/api/data", "ask": {"datasetname": "ITA"}}, None, "/tmp/ds_test")
+        L.managed_secret = was
+        assert list(L.parse({"kind": "bea_api"}, p, {"A"})) == [("A", [["2026-07-01", -1234.0]])]
+    finally:
+        L.ask = keep
+
+
 print("%d tests passed" % N)

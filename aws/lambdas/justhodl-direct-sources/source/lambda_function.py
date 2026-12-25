@@ -11,10 +11,13 @@ the few series FRED works out itself from the same parts, and compares what chan
                                          and the series that have no free direct source with their owner
   data/warm/direct/_state.json           which file was read when (a file that did not change is not read again)
 
+A series the publisher has revised since (rev in ds_map.json) is judged by its line, not by equal numbers; when FRED's copy of it
+has stopped, the publisher's whole history takes its place ("whole" in both files), never glued to FRED's.
 A series that no longer matches FRED is kept and shown but never stands in.  It starts nothing and logs no signal."""
 import gzip
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -29,7 +32,7 @@ import ds_core as C
 import ds_read as R
 from managed_secret import managed_secret
 
-ENGINE, VERSION = "justhodl-direct-sources", "1.1.2"
+ENGINE, VERSION = "justhodl-direct-sources", "1.2.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 ROOT, OUT, LATE = "data/warm/direct/", "data/direct-sources.json", "data/direct-late.json"
 STATE = ROOT + "_state.json"
@@ -98,6 +101,34 @@ def download(k, f, seen, tmp):
         with open(tmp, "w") as out:
             json.dump(rows, out)
         return tmp, mark
+    if f["kind"] == "bea_api":                                           # the balance of payments and the investment position
+        key = managed_secret(("BEA_API_KEY",), ("/justhodl/bea-api-key",))
+        q = dict(f["ask"], method="GetData", ResultFormat="JSON", Year="ALL", UserID=key)
+        for i in range(4):                                               # this service answers 503 now and then
+            try:
+                with ask("https://apps.bea.gov/api/data?" + urllib.parse.urlencode(q)) as r:
+                    d = json.loads(r.read())["BEAAPI"]["Results"]
+                rows = [{a: o.get(a) for a in ("TimeSeriesId", "TimePeriod", "DataValue")} for o in (d[0] if isinstance(d, list) else d)["Data"]]
+                break
+            except Exception as e:  # noqa: BLE001
+                if i == 3:
+                    raise ValueError(("%s %s" % (type(e).__name__, e)).replace(key or "\0", "[key]")[:110]) from None
+                time.sleep(5 * (i + 1))
+        mark = C.digest(rows)
+        if mark == seen:
+            raise Same()
+        with open(tmp, "w") as out:
+            json.dump(rows, out)
+        return tmp, mark
+    if f.get("find"):                                                    # the file's address changes with every release: its page links to it
+        page = f["url"]
+        with ask(page) as r:
+            g = re.search(f["find"], r.read().decode("utf-8", "replace"))
+        if not g:
+            raise ValueError("the page no longer links to its file")
+        f = dict(f, url=urllib.parse.urljoin(page, g.group(1)))
+        if urllib.parse.urlparse(f["url"]).hostname != urllib.parse.urlparse(page).hostname:
+            raise ValueError("the page links to another site")
     url, form = dated(f["url"]), urllib.parse.urlencode({a: dated(b) for a, b in f["form"].items()}).encode() if f.get("form") else None
     last = None
     for i in range(3):
@@ -348,20 +379,21 @@ def lambda_handler(event=None, context=None):
     for sid in due:
         if n >= int(event.get("checks") or CHECKS) or time.time() - t0 > BUDGET_S - 60 or silent >= 8 or not key:
             break
-        t1, f = time.time(), fred_tail(sid, key)
+        rev = allm[sid].get("rev")
+        t1, f = time.time(), fred_tail(sid, key, 240 if rev else 40)
         n += 1
         if f is None:
             silent += 1
         elif f:
             silent = 0
             obs = docs.get(sid) or (stored(sid) or {}).get("obs") or []
-            c = C.compare(f, obs, allm[sid].get("soft", 0))
-            was = rows[sid].get("ok")
-            rows[sid].update(ok=c["ok"], shared=c["n"], off=c["off"], off_days=c["off_days"], fred_last=c["fred_last"], fred_v=f[-1][1], checked=today)
-            rows[sid]["late"] = C.late_rows(obs, c["fred_last"]) if c["ok"] and not allm[sid].get("no_late") else []
-            if was != c["ok"]:
+            c = C.carried_on(f, obs) if rev else C.compare(f, obs, allm[sid].get("soft", 0))
+            was, whole = rows[sid].get("ok"), rows[sid].get("whole")
+            rows[sid].update(ok=c["ok"], shared=c["n"], off=c["off"], off_days=c["off_days"], fred_last=c["fred_last"], fred_v=f[-1][1], checked=today, whole=bool(c.get("whole")))
+            rows[sid]["late"] = C.late_rows(obs, c["fred_last"]) if c["ok"] and not c.get("whole") and not allm[sid].get("no_late") else []
+            if was != c["ok"] or bool(whole) != bool(c.get("whole")):
                 docs.setdefault(sid, obs)
-                if was is not None:
+                if was is not None and was != c["ok"]:
                     log("%s: %s FRED now (%d of %d days differ)" % (sid, "matches" if c["ok"] else "differs from", c["off"], c["n"]))
         time.sleep(max(0, GAP_S - (time.time() - t1)))
     if silent >= 8:
@@ -369,7 +401,7 @@ def lambda_handler(event=None, context=None):
 
     def write(sid):
         x, r = allm[sid], rows[sid]
-        put(ROOT + "s/%s.json.gz" % sid, {"id": sid, "source": x["p"], "native": x.get("s") or "worked out from " + ", ".join(x["of"]), "freq": C.freq(docs[sid]), "ok": bool(r.get("ok")), **({"short": x["short"]} if x.get("short") else {}),
+        put(ROOT + "s/%s.json.gz" % sid, {"id": sid, "source": x["p"], "native": x.get("s") or "worked out from " + ", ".join(x["of"]), "freq": C.freq(docs[sid]), "ok": bool(r.get("ok")), **({"short": x["short"]} if x.get("short") else {}), **({"rev": 1} if x.get("rev") else {}), **({"whole": 1} if r.get("ok") and r.get("whole") else {}),
                                           "check": {k: r.get(k) for k in ("shared", "off", "fred_last", "checked")}, "at": now().isoformat(timespec="seconds"), "obs": docs[sid]})
     with ThreadPoolExecutor(12) as ex:
         list(ex.map(write, docs))
@@ -378,18 +410,19 @@ def lambda_handler(event=None, context=None):
         if d and d.get("ok"):
             put(ROOT + "s/%s.json.gz" % sid, dict(d, ok=False, retired=today))
         rows.pop(sid)
-    put(LATE, {"engine": ENGINE, "generated_at": now().isoformat(timespec="seconds"), "note": "Readings the publisher has and FRED does not have yet. after = FRED's last day.",
-               "series": {s: {"after": r["fred_last"], "rows": r["late"], "source": allm[s]["p"]} for s, r in sorted(rows.items()) if s in allm and r.get("ok") and r.get("late")}}, public=True)
+    put(LATE, {"engine": ENGINE, "generated_at": now().isoformat(timespec="seconds"), "note": "Readings the publisher has and FRED does not have yet. after = FRED's last day. whole = FRED's copy has stopped: read the publisher's own history instead.",
+               "series": {s: {"after": r["fred_last"], "rows": r["late"], "source": allm[s]["p"], **({"whole": 1} if r.get("whole") else {})}
+                          for s, r in sorted(rows.items()) if s in allm and r.get("ok") and (r.get("late") or r.get("whole"))}}, public=True)
     st["files"] = {k: v for k, v in st["files"].items() if k in m["files"]}
     st["at"] = now().isoformat(timespec="seconds")
     put(STATE, st)
     ok = [s for s in rows if s in allm and rows[s].get("ok")]
     table = [{"id": s, "name": x.get("n"), "source": x["p"], "native": x.get("s") or "worked out from " + ", ".join(x["of"]), "first": r.get("first"), "last": r.get("last"), "value": r.get("v"),
-              "fred_last": r.get("fred_last"), "fred_value": r.get("fred_v"), "same": r.get("ok"), "shared": r.get("shared"), "off": r.get("off"), "checked": r.get("checked"), "note": x.get("x"), "used": x.get("u", 0)}
+              "fred_last": r.get("fred_last"), "fred_value": r.get("fred_v"), "same": r.get("ok") if not x.get("rev") else False, **({"goes_on": bool(r.get("ok")), "stopped_on_fred": bool(r.get("whole"))} if x.get("rev") else {}), "shared": r.get("shared"), "off": r.get("off"), "checked": r.get("checked"), "note": x.get("x"), "used": x.get("u", 0)}
              for s, x in allm.items() for r in [rows.get(s) or {}]]
     table.sort(key=lambda r: (-r["used"], r["id"]))
     put(OUT, {"engine": ENGINE, "version": VERSION, "generated_at": now().isoformat(timespec="seconds"), "as_of": today,
-              "counts": {"series": len(allm), "same_as_fred": len(ok), "ahead_of_fred": sum(1 for s in ok if rows[s].get("late")), "read_today": len(got), "changed_today": len(changed), "compared_today": n,
+              "counts": {"series": len(allm), "same_as_fred": sum(1 for s in ok if not allm[s].get("rev")), "revised_since": sum(1 for s in ok if allm[s].get("rev")), "stopped_on_fred": sum(1 for s in ok if rows[s].get("whole")), "ahead_of_fred": sum(1 for s in ok if rows[s].get("late")), "read_today": len(got), "changed_today": len(changed), "compared_today": n,
                          "publishers": len({x["p"] for x in allm.values()}), "no_free_source": sum(len(g["ids"]) for g in m["none"])},
               "files": {k: {"at": v.get("at"), "changed": v.get("changed"), "error": v.get("error"), "series": v.get("n")} for k, v in st["files"].items() if k in m["files"]},
               "series": table, "no_free_direct_source": m["none"], "refused_by_the_publisher": m.get("refused") or [], "notes": notes[-60:]}, public=True)

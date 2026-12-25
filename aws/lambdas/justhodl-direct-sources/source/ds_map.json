@@ -2,497 +2,55 @@
 "apart": [
 {
 "ids": [
-"AUSLOLITOAASTSAM",
-"AUSLOLITONOSTSAM",
-"AUTPRINTO01GYSAM",
-"AUTPRMNTO01GYSAM",
-"AUTPROINDMISMEI",
-"BELPRINTO01GYSAM",
-"BELPRMNTO01GYSAM",
 "BELPROINDMISMEI",
-"BRALOLITOAASTSAM",
-"BRALOLITONOSTSAM",
-"BRAPROINDMISMEI",
-"BSCICP02EZM460S",
-"BSCICP03ATM665S",
-"BSCICP03AUM665S",
-"BSCICP03BEM665S",
-"BSCICP03BRM665S",
-"BSCICP03CHM665S",
-"BSCICP03CLM665S",
-"BSCICP03CNM665S",
-"BSCICP03CZM665S",
-"BSCICP03DEM665S",
-"BSCICP03DKM665S",
-"BSCICP03EEM665S",
-"BSCICP03ESM665S",
-"BSCICP03EZM665S",
-"BSCICP03FIM665S",
-"BSCICP03FRM665S",
-"BSCICP03GBM665S",
-"BSCICP03GRM665S",
-"BSCICP03HUM665S",
-"BSCICP03IDM665S",
-"BSCICP03INM665S",
-"BSCICP03ITM665S",
-"BSCICP03JPM665S",
-"BSCICP03KRM665S",
-"BSCICP03LUM665S",
-"BSCICP03MXM665S",
-"BSCICP03NLM665S",
-"BSCICP03NOM665S",
-"BSCICP03NZM665S",
-"BSCICP03PLM665S",
-"BSCICP03PTM665S",
-"BSCICP03SEM665S",
-"BSCICP03SIM665S",
-"BSCICP03SKM665S",
-"BSCICP03USM665S",
-"BSCICP03ZAM665S",
-"BSFGLV02EZM460S",
-"BSOBLV02EZM460S",
-"CANLOLITOAASTSAM",
-"CANLOLITONOSTSAM",
-"CANPROINDMISMEI",
 "CHLLOLITONOSTSAM",
-"CHLPRMNTO01IXOBM",
-"CHLPROINDMISMEI",
 "CHLSLRTTO01GYSAM",
 "CHNBCABP6USD",
 "CHNGDPNQDSMEI",
-"CHNLOLITOAASTSAM",
 "CHNLOLITONOSTSAM",
-"CHNLORSGPNOSTSAM",
-"CPALTT01ATM657N",
-"CPALTT01BEM657N",
-"CPALTT01CAM657N",
-"CPALTT01CHM657N",
-"CPALTT01CLM657N",
-"CPALTT01DEM657N",
-"CPALTT01DKM657N",
-"CPALTT01EEM657N",
-"CPALTT01ESM657N",
-"CPALTT01FIM657N",
-"CPALTT01FRM657N",
-"CPALTT01GRM657N",
-"CPALTT01HUM657N",
-"CPALTT01IEM657N",
-"CPALTT01ILM657N",
-"CPALTT01ISM657N",
-"CPALTT01ITM657N",
-"CPALTT01KRM657N",
-"CPALTT01KRM659N",
-"CPALTT01LUM657N",
-"CPALTT01MXM657N",
-"CPALTT01NLM657N",
-"CPALTT01NOM657N",
-"CPALTT01PLM657N",
-"CPALTT01PTM657N",
-"CPALTT01SEM657N",
-"CPALTT01SIM657N",
-"CPALTT01SKM657N",
-"CPALTT01TRM657N",
-"CPGRLE01USM659N",
 "CPGRLE01USQ657N",
-"CRIPRMNTO01GYSAM",
-"CSCICP02EZM460S",
-"CSCICP03AUM665S",
-"CSCICP03BEM665S",
-"CSCICP03CHM665S",
-"CSCICP03CNM665S",
-"CSCICP03DEM665S",
-"CSCICP03DKM665S",
-"CSCICP03ESM665S",
-"CSCICP03EZM665S",
-"CSCICP03FIM665S",
-"CSCICP03FRM665S",
-"CSCICP03GBM665S",
-"CSCICP03IDM665S",
-"CSCICP03ITM665S",
-"CSCICP03JPM665S",
-"CSCICP03KRM665S",
-"CSCICP03LUM665S",
-"CSCICP03NLM665S",
-"CSCICP03NZM665S",
-"CSCICP03SEM665S",
-"CSCICP03USM665S",
-"CZEPRINTO01GYSAM",
-"CZEPRMNTO01GYSAM",
 "CZEPROINDMISMEI",
-"CZESLRTTO01GYSAM",
-"DEULOLITONOSTSAM",
-"DEUPRMNTO01GYSAM",
-"DEUPRMNTO01IXOBM",
-"DEUPROINDMISMEI",
-"DNKPRINTO01GYSAM",
-"DNKPRMNTO01GYSAM",
-"DNKPROINDMISMEI",
 "EA19PRINTO01GYSAM",
 "EA19PRMNTO01GYSAM",
 "EA19SLRTTO01GYSAM",
-"ESPPRMNTO01GYSAM",
-"ESPPROINDMISMEI",
-"ESTPRINTO01GYSAM",
-"ESTPRMNTO01GYSAM",
 "FINLOLITONOSTSAM",
-"FINPRMNTO01GYSAM",
-"FINPROINDMISMEI",
-"FRALOLITONOSTSAM",
-"FRAPRMNTO01IXOBM",
-"FRAPROINDMISMEI",
-"FRASLRTTO01GYSAM",
-"GBRLOLITOAASTSAM",
-"GBRLOLITONOSTSAM",
 "GBRPRMNTO01IXOBM",
 "GBRPROINDMISMEI",
-"GBRSLRTTO01GYSAM",
-"GRCPRINTO01GYSAM",
-"GRCPRMNTO01GYSAM",
-"GRCPROINDMISMEI",
-"GRCSLRTTO01GYSAM",
-"HUNPRINTO01GYSAM",
-"HUNPROINDMISMEI",
-"IDNLOLITOAASTSAM",
-"IDNLOLITONOSTSAM",
-"INDLOLITOAASTSAM",
-"INDLOLITONOSTSAM",
-"INDPROINDMISMEI",
-"IR3TIB01ATM156N",
-"IR3TIB01BEM156N",
-"IR3TIB01CZM156N",
-"IR3TIB01EEM156N",
-"IR3TIB01ESM156N",
-"IR3TIB01EZM156N",
-"IR3TIB01GRM156N",
-"IR3TIB01HUM156N",
-"IR3TIB01ILM156N",
-"IR3TIB01LUM156N",
-"IR3TIB01PLM156N",
-"IR3TIB01PTM156N",
-"IR3TIB01SIM156N",
-"IR3TIB01SKM156N",
 "IR3TIB01USA156N",
-"IRLPRINTO01GYSAM",
-"IRLPRMNTO01GYSAM",
-"IRLPROINDMISMEI",
 "IRLSLRTTO01GYSAM",
-"IRLTLT01RUM156N",
 "IRSTCB01BRM156N",
 "IRSTCB01CAM156N",
 "IRSTCB01CZM156N",
 "IRSTCB01JPM156N",
 "ISRPROINDMISMEI",
-"ITALOLITONOSTSAM",
-"ITAPRINTO01GYSAM",
-"ITAPRMNTO01GYSAM",
-"ITAPROINDMISMEI",
-"JPNLOLITONOSTSAM",
-"JPNPRMNTO01IXOBM",
-"JPNPROINDMISMEI",
-"KORLOLITONOSTSAM",
-"KORPROINDMISMEI",
-"LFEMTTTTFIQ647S",
-"LMUNRLTTATM647S",
-"LMUNRLTTBEM647S",
-"LMUNRLTTCHM647S",
-"LMUNRLTTCZM647S",
-"LMUNRLTTDEM647S",
-"LMUNRLTTEEM647S",
-"LMUNRLTTESM647S",
-"LMUNRLTTFIM647S",
-"LMUNRLTTFRM647S",
-"LMUNRLTTGBM647S",
-"LMUNRLTTHUM647S",
-"LMUNRLTTIEM647S",
-"LMUNRLTTLUM647S",
-"LMUNRLTTNOM647S",
-"LMUNRLTTPLM647S",
-"LMUNRLTTRUM647S",
-"LMUNRLTTSEM647S",
-"LMUNRLTTTRM647S",
-"LMUNRRTTCHM156S",
-"LREM64TTCLM156S",
-"LREM64TTFIQ156S",
-"LRHUTTTTAUM156S",
 "LRHUTTTTEZA156N",
 "LRHUTTTTEZM156S",
-"LRUN64TTUSA156N",
-"LRUN64TTUSQ156S",
-"LRUNTTTTRUQ156S",
-"LRUNTTTTZAQ156S",
-"LUXPRINTO01GYSAM",
-"LUXPRMNTO01GYSAM",
-"LUXSLRTTO01GYSAM",
 "MABMM301CLM189S",
 "MABMM301CNM189S",
 "MABMM301CNQ189S",
-"MABMM301EZM189S",
-"MABMM301JPM189S",
 "MABMM301USM189S",
 "MANMM101CLM189S",
 "MANMM101CNM189S",
 "MANMM101CNQ189S",
-"MANMM101EZM189S",
-"MANMM101JPM189S",
 "MANMM101USM189S",
-"MEXLOLITOAASTSAM",
-"MEXLOLITONOSTSAM",
-"MEXPRMNTO01GYSAM",
-"MEXSLRTTO01GYSAM",
-"NAEXKP01ESQ657S",
-"NAEXKP01FIQ657S",
 "NORLOLITONOSTSAM",
-"NORPRINTO01GYSAM",
-"NORPRMNTO01GYSAM",
 "NORPROINDMISMEI",
-"NORSLRTTO01GYSAM",
 "ONMLOLITOAASTSAM",
 "PITGCG01JPM661N",
-"POLPROINDMISMEI",
-"PRTPROINDMISMEI",
-"SVKPRINTO01GYSAM",
-"SVKPROINDMISMEI",
-"SVNPRINTO01GYSAM",
-"SVNPRMNTO01GYSAM",
-"SVNPROINDMISMEI",
-"SVNSLRTTO01GYSAM",
-"SWEPRINTO01GYSAM",
-"SWEPRMNTO01GYSAM",
-"SWEPROINDMISMEI",
 "SWESLRTTO01GYSAM",
-"TURLOLITOAASTSAM",
-"TURLOLITONOSTSAM",
-"TURPRINTO01GYSAM",
-"TURPRMNTO01GYSAM",
-"TURPROINDMISMEI",
-"TURSLRTTO01GYSAM",
 "USAGFCFQDSMEI",
-"USALOLITONOSTSAM",
-"USALORSGPNOSTSAM",
 "USAPFCEQDSMEI",
-"XTEXVA01CLM664S",
-"XTEXVA01CNM659S",
-"XTEXVA01CNM664S",
-"XTEXVA01FIM664S",
-"XTEXVA01INM664S",
-"XTEXVA01JPM659S",
-"XTEXVA01KRM664S",
-"XTEXVA01KRM667N",
-"XTEXVA01USM667S",
-"XTIMVA01USM667S",
-"XTNTVA01ATM664S",
-"XTNTVA01ATM667S",
-"XTNTVA01AUM664S",
-"XTNTVA01AUM667S",
 "XTNTVA01BEM664S",
 "XTNTVA01BEM667S",
-"XTNTVA01BRM664S",
-"XTNTVA01CAM664S",
-"XTNTVA01CAM667S",
-"XTNTVA01CHM664S",
-"XTNTVA01CHM667S",
-"XTNTVA01CLM664S",
-"XTNTVA01CLM667S",
-"XTNTVA01CNM664S",
-"XTNTVA01CZM664S",
-"XTNTVA01CZM667S",
-"XTNTVA01DEM664S",
-"XTNTVA01DEM667S",
 "XTNTVA01DKM664S",
 "XTNTVA01DKM667S",
-"XTNTVA01EEM664S",
-"XTNTVA01EEM667S",
-"XTNTVA01ESM664S",
-"XTNTVA01ESM667S",
-"XTNTVA01FIM664S",
-"XTNTVA01FIM667S",
-"XTNTVA01FRM664S",
-"XTNTVA01FRM667S",
-"XTNTVA01GBM664S",
-"XTNTVA01GBM667S",
-"XTNTVA01GRM664S",
-"XTNTVA01GRM667S",
-"XTNTVA01HUM664S",
-"XTNTVA01HUM667S",
-"XTNTVA01IDM664S",
-"XTNTVA01IEM664S",
-"XTNTVA01IEM667S",
-"XTNTVA01ILM664S",
-"XTNTVA01ILM667S",
-"XTNTVA01INM664S",
-"XTNTVA01ISM664S",
-"XTNTVA01ISM667S",
-"XTNTVA01ITM664S",
-"XTNTVA01ITM667S",
-"XTNTVA01JPM664S",
-"XTNTVA01JPM667S",
-"XTNTVA01KRM664S",
-"XTNTVA01KRM667S",
-"XTNTVA01LUM664S",
-"XTNTVA01LUM667S",
-"XTNTVA01MXM664S",
-"XTNTVA01MXM667S",
-"XTNTVA01NLM664S",
-"XTNTVA01NLM667S",
-"XTNTVA01NOM664S",
-"XTNTVA01NOM667S",
-"XTNTVA01NZM664S",
-"XTNTVA01NZM667S",
-"XTNTVA01PLM664S",
-"XTNTVA01PLM667S",
-"XTNTVA01PTM664S",
-"XTNTVA01PTM667S",
-"XTNTVA01RUM664S",
-"XTNTVA01SEM664S",
-"XTNTVA01SEM667S",
-"XTNTVA01SIM664S",
-"XTNTVA01SIM667S",
-"XTNTVA01SKM664S",
-"XTNTVA01SKM667S",
-"XTNTVA01TRM664S",
-"XTNTVA01TRM667S",
-"XTNTVA01ZAM664S",
-"ZAFLOLITOAASTSAM",
-"ZAFLOLITONOSTSAM",
-"ZAFSLRTTO01GYSAM"
+"XTNTVA01HUM664S"
 ],
 "owner": "OECD",
 "why": "the OECD has since revised, renamed or ended these; its own figures no longer equal FRED's"
 },
 {
 "ids": [
-"RGDPNAALA666NRUG",
-"RGDPNAAMA666NRUG",
-"RGDPNAATA666NRUG",
-"RGDPNAAZA666NRUG",
-"RGDPNABBA666NRUG",
-"RGDPNABDA666NRUG",
-"RGDPNABEA666NRUG",
-"RGDPNABGA666NRUG",
-"RGDPNABHA666NRUG",
-"RGDPNABIA666NRUG",
-"RGDPNABJA666NRUG",
-"RGDPNABMA666NRUG",
-"RGDPNABNA666NRUG",
-"RGDPNABOA666NRUG",
-"RGDPNABSA666NRUG",
-"RGDPNABTA666NRUG",
-"RGDPNABWA666NRUG",
-"RGDPNABYA666NRUG",
-"RGDPNACDA666NRUG",
-"RGDPNACHA666NRUG",
-"RGDPNACIA666NRUG",
-"RGDPNACLA666NRUG",
-"RGDPNACMA666NRUG",
-"RGDPNACNA666NRUG",
-"RGDPNACOA666NRUG",
-"RGDPNACRA666NRUG",
-"RGDPNACVA666NRUG",
-"RGDPNACYA666NRUG",
-"RGDPNACZA666NRUG",
-"RGDPNADJA666NRUG",
-"RGDPNADKA666NRUG",
-"RGDPNAECA666NRUG",
-"RGDPNAEEA666NRUG",
-"RGDPNAEGA666NRUG",
-"RGDPNAESA666NRUG",
-"RGDPNAETA666NRUG",
-"RGDPNAFIA666NRUG",
-"RGDPNAFJA666NRUG",
-"RGDPNAGAA666NRUG",
-"RGDPNAGBA666NRUG",
-"RGDPNAGEA666NRUG",
-"RGDPNAGHA666NRUG",
-"RGDPNAGMA666NRUG",
-"RGDPNAGNA666NRUG",
-"RGDPNAGRA666NRUG",
-"RGDPNAGTA666NRUG",
-"RGDPNAHKA666NRUG",
-"RGDPNAHNA666NRUG",
-"RGDPNAHRA666NRUG",
-"RGDPNAHUA666NRUG",
-"RGDPNAIEA666NRUG",
-"RGDPNAILA666NRUG",
-"RGDPNAINA666NRUG",
-"RGDPNAIQA666NRUG",
-"RGDPNAIRA666NRUG",
-"RGDPNAISA666NRUG",
-"RGDPNAITA666NRUG",
-"RGDPNAJMA666NRUG",
-"RGDPNAJOA666NRUG",
-"RGDPNAJPA666NRUG",
-"RGDPNAKEA666NRUG",
-"RGDPNAKHA666NRUG",
-"RGDPNAKMA666NRUG",
-"RGDPNAKWA666NRUG",
-"RGDPNAKZA666NRUG",
-"RGDPNALAA666NRUG",
-"RGDPNALBA666NRUG",
-"RGDPNALKA666NRUG",
-"RGDPNALRA666NRUG",
-"RGDPNALSA666NRUG",
-"RGDPNALTA666NRUG",
-"RGDPNALUA666NRUG",
-"RGDPNALVA666NRUG",
-"RGDPNAMAA666NRUG",
-"RGDPNAMDA666NRUG",
-"RGDPNAMEA666NRUG",
-"RGDPNAMGA666NRUG",
-"RGDPNAMKA666NRUG",
-"RGDPNAMLA666NRUG",
-"RGDPNAMNA666NRUG",
-"RGDPNAMRA666NRUG",
-"RGDPNAMTA666NRUG",
-"RGDPNAMUA666NRUG",
-"RGDPNAMVA666NRUG",
-"RGDPNAMWA666NRUG",
-"RGDPNAMYA666NRUG",
-"RGDPNAMZA666NRUG",
-"RGDPNANAA666NRUG",
-"RGDPNANEA666NRUG",
-"RGDPNANGA666NRUG",
-"RGDPNANLA666NRUG",
-"RGDPNANOA666NRUG",
-"RGDPNANPA666NRUG",
-"RGDPNANZA666NRUG",
-"RGDPNAOMA666NRUG",
-"RGDPNAPAA666NRUG",
-"RGDPNAPEA666NRUG",
-"RGDPNAPHA666NRUG",
-"RGDPNAPKA666NRUG",
-"RGDPNAPTA666NRUG",
-"RGDPNAPYA666NRUG",
-"RGDPNAQAA666NRUG",
-"RGDPNAROA666NRUG",
-"RGDPNARSA666NRUG",
-"RGDPNARUA666NRUG",
-"RGDPNARWA666NRUG",
-"RGDPNASDA666NRUG",
-"RGDPNASEA666NRUG",
-"RGDPNASGA666NRUG",
-"RGDPNASIA666NRUG",
-"RGDPNASKA666NRUG",
-"RGDPNASNA666NRUG",
-"RGDPNASRA666NRUG",
-"RGDPNASVA666NRUG",
-"RGDPNASZA666NRUG",
-"RGDPNATDA666NRUG",
-"RGDPNATGA666NRUG",
-"RGDPNATHA666NRUG",
-"RGDPNATJA666NRUG",
-"RGDPNATNA666NRUG",
-"RGDPNATRA666NRUG",
-"RGDPNATWA666NRUG",
-"RGDPNATZA666NRUG",
-"RGDPNAUAA666NRUG",
-"RGDPNAUGA666NRUG",
-"RGDPNAUYA666NRUG",
-"RGDPNAUZA666NRUG",
-"RGDPNAVEA666NRUG",
-"RGDPNAVNA666NRUG",
-"RGDPNAYEA666NRUG",
-"RGDPNAZMA666NRUG",
-"RGDPNAZWA666NRUG",
 "RKNANPUSA666NRUG"
 ],
 "owner": "University of Groningen (Penn World Table)",
@@ -538,6 +96,20 @@
 ],
 "p": "Federal Reserve Board",
 "u": 9
+},
+"FYGFGDQ188S": {
+"fn": "over",
+"kw": {
+"k": 0.1,
+"r": 5
+},
+"n": "Federal Debt Held by the Public as Percent of Gross Domestic Product",
+"of": [
+"FYGFDPUN",
+"GDP"
+],
+"p": "US Treasury",
+"u": 1
 },
 "GFDEGDQ188S": {
 "fn": "over",
@@ -743,43 +315,24 @@
 "CES3231600001",
 "CHNPIEATI01GYM",
 "CURRCIR",
-"DDDI06USA156NWDB",
-"DDDM01USA156NWDB",
 "DDDM03USA156NWDB",
-"DDSI02USA156NWDB",
 "DEBTTLJPA188A",
+"DFEDTAR",
 "DISCOUNT",
 "EXCSRESNS",
 "EXCSRESNW",
 "EXGEUS",
 "FBLL",
-"FPCPITOTLZGARG",
 "FPCPITOTLZGNPL",
 "FREQ",
 "FYGFD",
 "GFDGDPA188S",
-"GGGDTAARA188N",
-"GGGDTAAUA188N",
-"GGGDTACAA188N",
-"GGGDTACNA188N",
-"GGGDTADEA188N",
-"GGGDTAESA188N",
-"GGGDTAFRA188N",
-"GGGDTAGBA188N",
-"GGGDTAIDA188N",
-"GGGDTAINA188N",
 "GGGDTAIRA188N",
-"GGGDTAITA188N",
 "GGGDTAJPA188N",
 "GGGDTAKRA188N",
-"GGGDTAMXA188N",
-"GGGDTAPLA188N",
-"GGGDTARUA188N",
-"GGGDTATRA188N",
-"GGGDTATWA188N",
-"GGGDTAZAA188N",
 "IHLCHGUS",
 "INTDSREZQ193N",
+"INTDSRJPM193N",
 "INTDSRUSM193N",
 "INTGSBJPM193N",
 "IPG211111CS",
@@ -787,7 +340,6 @@
 "LAUST480000000000003A",
 "LMJVTTUVUSQ647S",
 "MIRVAC",
-"MKTGNIUSA646NWDB",
 "MVLOAS",
 "MYAGM0GBM189N",
 "MYAGM0PLM189N",
@@ -804,60 +356,7 @@
 "NPPTTL",
 "PCU316316",
 "PCU33299233299207",
-"PRMNTO01ITA657S",
-"RTWVDAK684NMFRBDAL",
-"RTWVDAL684NMFRBDAL",
-"RTWVDAR684NMFRBDAL",
-"RTWVDAZ684NMFRBDAL",
-"RTWVDCA684NMFRBDAL",
-"RTWVDCO684NMFRBDAL",
-"RTWVDCT684NMFRBDAL",
-"RTWVDDE684NMFRBDAL",
-"RTWVDFL684NMFRBDAL",
-"RTWVDGA684NMFRBDAL",
-"RTWVDHI684NMFRBDAL",
-"RTWVDIA684NMFRBDAL",
-"RTWVDID684NMFRBDAL",
-"RTWVDIL684NMFRBDAL",
-"RTWVDIN684NMFRBDAL",
-"RTWVDKS684NMFRBDAL",
-"RTWVDKY684NMFRBDAL",
-"RTWVDLA684NMFRBDAL",
-"RTWVDMA684NMFRBDAL",
-"RTWVDMD684NMFRBDAL",
-"RTWVDME684NMFRBDAL",
-"RTWVDMI684NMFRBDAL",
-"RTWVDMN684NMFRBDAL",
-"RTWVDMO684NMFRBDAL",
-"RTWVDMS684NMFRBDAL",
-"RTWVDMT684NMFRBDAL",
-"RTWVDNC684NMFRBDAL",
-"RTWVDND684NMFRBDAL",
-"RTWVDNE684NMFRBDAL",
-"RTWVDNH684NMFRBDAL",
-"RTWVDNJ684NMFRBDAL",
-"RTWVDNM684NMFRBDAL",
-"RTWVDNV684NMFRBDAL",
-"RTWVDNY684NMFRBDAL",
-"RTWVDOH684NMFRBDAL",
-"RTWVDOK684NMFRBDAL",
-"RTWVDOR684NMFRBDAL",
-"RTWVDPA684NMFRBDAL",
-"RTWVDRI684NMFRBDAL",
-"RTWVDSC684NMFRBDAL",
-"RTWVDSD684NMFRBDAL",
-"RTWVDTN684NMFRBDAL",
-"RTWVDTX684NMFRBDAL",
-"RTWVDUT684NMFRBDAL",
-"RTWVDVA684NMFRBDAL",
-"RTWVDVT684NMFRBDAL",
-"RTWVDWA684NMFRBDAL",
-"RTWVDWI684NMFRBDAL",
-"RTWVDWV684NMFRBDAL",
-"RTWVDWY684NMFRBDAL",
-"SIPOVGINIUSA",
 "SLRTTO01USQ659S",
-"SPPOPGROWUSA",
 "TCD",
 "TDSAMRIAONCUS",
 "TOTBORR",
@@ -902,6 +401,46 @@
 "bea:Q": {
 "kind": "bea",
 "url": "https://apps.bea.gov/national/Release/TXT/NipaDataQ.txt"
+},
+"bea_api:CA": {
+"ask": {
+"AreaOrCountry": "AllCountries",
+"Frequency": "QSA",
+"Indicator": "BalCurrAcct",
+"datasetname": "ITA"
+},
+"kind": "bea_api",
+"url": "https://apps.bea.gov/api/data"
+},
+"bea_api:IIP": {
+"ask": {
+"Component": "Pos",
+"Frequency": "QNSA",
+"TypeOfInvestment": "Net",
+"datasetname": "IIP"
+},
+"kind": "bea_api",
+"url": "https://apps.bea.gov/api/data"
+},
+"bea_api:KA": {
+"ask": {
+"AreaOrCountry": "AllCountries",
+"Frequency": "QSA",
+"Indicator": "BalCapAcct",
+"datasetname": "ITA"
+},
+"kind": "bea_api",
+"url": "https://apps.bea.gov/api/data"
+},
+"bea_api:KAN": {
+"ask": {
+"AreaOrCountry": "AllCountries",
+"Frequency": "QNSA",
+"Indicator": "BalCapAcct",
+"datasetname": "ITA"
+},
+"kind": "bea_api",
+"url": "https://apps.bea.gov/api/data"
 },
 "bis:credit": {
 "kind": "bis_wide",
@@ -1389,6 +928,11 @@
 "kind": "book",
 "url": "https://www.dallasfed.org/~/media/Documents/research/surveys/tmos/documents/index_sa.xls"
 },
+"dallas:twvd": {
+"every": 7,
+"kind": "book",
+"url": "https://www.dallasfed.org/~/media/documents/research/econdata/twvd/rtwvd-web.xlsx"
+},
 "dallas:wei": {
 "kind": "book",
 "url": "https://www.dallasfed.org/-/media/documents/research/wei/weekly-economic-index.xlsx"
@@ -1449,6 +993,11 @@
 "kind": "frb",
 "stamp": false,
 "url": "https://www.federalreserve.gov/datadownload/Output.aspx?rel=CP&filetype=zip"
+},
+"frb:DSR": {
+"kind": "frb",
+"stamp": false,
+"url": "https://www.federalreserve.gov/datadownload/Output.aspx?rel=DSR&filetype=zip"
 },
 "frb:FOR": {
 "kind": "frb",
@@ -1543,6 +1092,11 @@
 "kcfed:fsi": {
 "kind": "table_csv",
 "url": "https://kcresearch-share.kansascityfed.org/kc-fsi/kcfsi.csv"
+},
+"kcfed:lmci": {
+"find": "href=\"([^\"]*lmcicharts[^\"]*\\.xlsx)\"",
+"kind": "book",
+"url": "https://www.kansascityfed.org/data-and-trends/labor-market-conditions-indicators/"
 },
 "lib:atlantafed#0": {
 "kind": "lib",
@@ -1643,11 +1197,11 @@
 },
 "oecd:BTS": {
 "kind": "sdmx",
-"url": "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_BTS,4.0/AUT+BEL+BRA+CHE+DEU+DNK+ESP+FIN+FRA+GBR+GRC+HUN+IDN+IND+ITA+JPN+KOR+LUX+MEX+NLD+NOR+NZL+POL+PRT+SVK+SVN+SWE+TUR+USA+ZAF.M+Q.CURT+OB.PB.C.Y._Z.C.N?format=csvfile"
+"url": "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_BTS,4.0/AUT+BEL+BRA+CHE+DEU+DNK+EA20+ESP+FIN+FRA+GBR+GRC+HUN+IDN+IND+ITA+JPN+KOR+LUX+MEX+NLD+NOR+NZL+POL+PRT+SVK+SVN+SWE+TUR+USA+ZAF.M+Q.CURT+FG+OB.PB.C.Y._Z.C.N?format=csvfile"
 },
 "oecd:CLI": {
 "kind": "sdmx",
-"url": "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_CLI,4.1/RUS.M.BCICP.IX._Z.AA.IX._Z.H?format=csvfile"
+"url": "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_CLI,4.1/AUS+AUT+BEL+BRA+CAN+CHE+CHL+CHN+CZE+DEU+DNK+EA20+ESP+EST+FIN+FRA+GBR+GRC+HUN+IDN+IND+ITA+JPN+KOR+LUX+MEX+NLD+NOR+NZL+POL+PRT+RUS+SVK+SVN+SWE+TUR+USA+ZAF.M.BCICP+CCICP+LI+RS.IX._Z.AA+NOR.IX._Z.H?format=csvfile"
 },
 "oecd:CPI": {
 "kind": "sdmx",
@@ -1657,13 +1211,33 @@
 "kind": "sdmx",
 "url": "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_FINMARK,4.0/USA.A+M+Q.CCRE+CCULC+SHARE.IX._Z._Z._Z._Z.N?format=csvfile"
 },
+"oecd:IMTS": {
+"kind": "sdmx",
+"url": "https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_IMTS@DF_IMTS,1.0/AUS+AUT+BRA+CAN+CHE+CHL+CHN+CZE+DEU+ESP+EST+FIN+FRA+GBR+GRC+HUN+IDN+IND+IRL+ISL+ISR+ITA+JPN+KOR+LUX+MEX+NLD+NOR+NZL+POL+PRT+RUS+SVK+SVN+SWE+TUR+USA+ZAF.W.M+TB+X.C.M.USD_EXC+XDC.N+Y.N?format=csvfile"
+},
+"oecd:INDSERV": {
+"kind": "sdmx",
+"url": "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_INDSERV,4.3/CHL+DEU+FRA+JPN.M.PRVM.IX.C.N._Z._Z.N?format=csvfile"
+},
 "oecd:KEI": {
 "kind": "sdmx",
-"url": "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_KEI@DF_KEI,4.0/AUS+AUT+BEL+BRA+CAN+CHE+CHL+CHN+COL+CZE+DEU+DNK+EA20+ESP+EST+FIN+FRA+G7+GBR+GRC+HUN+IDN+IND+IRL+ISL+ISR+ITA+JPN+KOR+LTU+LUX+LVA+MEX+NLD+NOR+NZL+POL+PRT+RUS+SVK+SVN+SWE+TUR+USA+ZAF.A+M+Q.B1GQ_Q+BCICP+CCICP+CP+EMP+EX+H_EARN+IR3TIB+IRLT+IRSTCI+LI+MABM+PRVM+TOVM.GR+IX+PA+PB+PS+USD.BTE+C+G47+_T+_Z.AA+Y+_Z.G1+GY+_Z?format=csvfile"
+"url": "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_KEI@DF_KEI,4.0/AUS+AUT+BEL+BRA+CAN+CHE+CHL+CHN+COL+CRI+CZE+DEU+DNK+EA20+ESP+EST+FIN+FRA+G7+GBR+GRC+HUN+IDN+IND+IRL+ISL+ISR+ITA+JPN+KOR+LTU+LUX+LVA+MEX+NLD+NOR+NZL+POL+PRT+RUS+SVK+SVN+SWE+TUR+USA+ZAF.A+M+Q.B1GQ_Q+BCICP+CCICP+CP+EMP+EX+H_EARN+IR3TIB+IRLT+IRSTCI+LI+MABM+PRVM+TOVM.GR+IX+PA+PB+PS+USD.BTE+C+G47+_T+_Z.AA+Y+_Z.G1+GY+_Z?format=csvfile"
+},
+"oecd:LFS": {
+"kind": "sdmx",
+"url": "https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_LFS@DF_IALFS_INDIC,1.0/CHL+FIN+RUS+USA+ZAF.EMP+EMP_WAP+UNE_LF.PS+PT_LF_SUB+PT_WAP_SUB._Z.Y._T.Y15T64+Y_GE15._Z.A+M+Q?format=csvfile"
+},
+"oecd:MONAGG": {
+"kind": "sdmx",
+"url": "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_MONAGG,4.0/EA20+JPN.M.MABM+MANM.XDC._Z.Y._Z._Z.N?format=csvfile"
+},
+"oecd:REGUN": {
+"kind": "sdmx",
+"url": "https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_OLAB@DF_OIALAB_INDIC,1.1/AUT+BEL+CHE+CZE+DEU+ESP+EST+FIN+FRA+GBR+HUN+IRL+LUX+NOR+POL+RUS+SWE+TUR.REG_UNE.PS.G1+_Z.Y.S1.M?format=csvfile"
 },
 "oecd:UNE": {
 "kind": "sdmx",
-"url": "https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_LFS@DF_IALFS_UNE_M,1.0/AUT+BEL+CAN+CHE+CHL+CZE+DEU+DNK+ESP+EST+FIN+FRA+GBR+GRC+HUN+IRL+ISL+ISR+ITA+JPN+KOR+LUX+MEX+NLD+NOR+NZL+POL+PRT+SVK+SVN+SWE+TUR.UNE_LF_M.PT_LF_SUB._Z.Y._T.Y15T24+Y_GE15._Z.M+Q?format=csvfile"
+"url": "https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_LFS@DF_IALFS_UNE_M,1.0/AUS+AUT+BEL+CAN+CHE+CHL+CZE+DEU+DNK+ESP+EST+FIN+FRA+GBR+GRC+HUN+IRL+ISL+ISR+ITA+JPN+KOR+LUX+MEX+NLD+NOR+NZL+POL+PRT+SVK+SVN+SWE+TUR.UNE_LF_M.PT_LF_SUB._Z.Y._T.Y15T24+Y_GE15._Z.M+Q?format=csvfile"
 },
 "partners:census": {
 "kind": "partners",
@@ -1672,6 +1246,17 @@
 "philly:coin": {
 "kind": "book",
 "url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/coincident/coincident-revised.xls"
+},
+"pwt:data": {
+"every": 30,
+"kind": "panel",
+"kw": {
+"cols": [
+"rgdpna",
+"rkna"
+]
+},
+"url": "https://dataverse.nl/api/access/datafile/554105"
 },
 "ust:debt": {
 "kind": "fiscal",
@@ -1740,6 +1325,21 @@
 "kind": "worldbank",
 "url": "https://api.worldbank.org/v2/country/all/indicator/FP.CPI.TOTL.ZG?format=json&per_page=25000"
 },
+"wb:GFDD.DI.06": {
+"every": 7,
+"kind": "worldbank",
+"url": "https://api.worldbank.org/v2/country/all/indicator/GFDD.DI.06?format=json&per_page=25000&source=32"
+},
+"wb:GFDD.DM.01": {
+"every": 7,
+"kind": "worldbank",
+"url": "https://api.worldbank.org/v2/country/all/indicator/GFDD.DM.01?format=json&per_page=25000&source=32"
+},
+"wb:GFDD.SI.02": {
+"every": 7,
+"kind": "worldbank",
+"url": "https://api.worldbank.org/v2/country/all/indicator/GFDD.SI.02?format=json&per_page=25000&source=32"
+},
 "wb:NY.GDP.MKTP.CD": {
 "kind": "worldbank",
 "url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.CD?format=json&per_page=25000"
@@ -1747,6 +1347,21 @@
 "wb:NY.GDP.PCAP.KD": {
 "kind": "worldbank",
 "url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.PCAP.KD?format=json&per_page=25000"
+},
+"wb:NY.GNP.MKTP.CD": {
+"every": 7,
+"kind": "worldbank",
+"url": "https://api.worldbank.org/v2/country/all/indicator/NY.GNP.MKTP.CD?format=json&per_page=25000"
+},
+"wb:SI.POV.GINI": {
+"every": 7,
+"kind": "worldbank",
+"url": "https://api.worldbank.org/v2/country/all/indicator/SI.POV.GINI?format=json&per_page=25000"
+},
+"wb:SP.POP.GROW": {
+"every": 7,
+"kind": "worldbank",
+"url": "https://api.worldbank.org/v2/country/all/indicator/SP.POP.GROW?format=json&per_page=25000"
 },
 "wb:SP.POP.TOTL": {
 "kind": "worldbank",
@@ -2112,7 +1727,6 @@
 "open": [
 "BOGZ1LM193064005Q",
 "BOPGTB",
-"CDSP",
 "CGMD25O",
 "CLVMNACSCAB1GQFI",
 "COMREPUSQ159N",
@@ -2121,24 +1735,17 @@
 "FDHBFRBN",
 "FEDTARMDLR",
 "FLNA",
-"FRBKCLMCIM",
 "FYFSD",
-"FYGFDPUN",
-"FYGFGDQ188S",
 "GDPC1MDLR",
 "GOAI",
 "HDTGPDUSQ163N",
-"IEABC",
-"IEABCP",
-"IEABCPN",
-"IIPUSNETIQ",
+"INTDSRKRM193N",
 "INTDSRTRM193N",
 "JPNRGDPEXP",
 "LASV832URN",
 "M12MTVUSM227NFWA",
 "MANA",
 "MAPOP",
-"MDSP",
 "MEDCPIM158SFRBCLE",
 "MINA",
 "MSPUS",
@@ -2147,7 +1754,6 @@
 "PCETRIM12M159SFRBDAL",
 "POP",
 "QBPBSTAS",
-"TDSP",
 "TOTDTEUSQ163N",
 "TRMMEANCPIM158SFRBCLE",
 "UNRATEMDLR",
@@ -2509,6 +2115,45 @@
 "s": "Table 10|Seasonally Adjusted Level",
 "u": 1
 },
+"AUSLOLITOAASTSAM": {
+"f": "oecd:KEI",
+"n": "Leading Indicators OECD: Leading Indicators: Composite Leading Indicator: Amplitude Adjust",
+"p": "OECD",
+"s": "AUS.M.LI.IX._T.AA._Z",
+"u": 1
+},
+"AUSLOLITONOSTSAM": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Leading Indicator (CLI) Normalized for Australia",
+"p": "OECD",
+"rev": 1,
+"s": "AUS.M.LI.IX._Z.NOR.IX._Z.H",
+"u": 1
+},
+"AUTPRINTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Austria",
+"p": "OECD",
+"rev": 1,
+"s": "AUT.M.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"AUTPRMNTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Manufacturing: Total Manufacturing for Austria",
+"p": "OECD",
+"rev": 1,
+"s": "AUT.M.PRVM.GR.C.Y.GY",
+"u": 1
+},
+"AUTPROINDMISMEI": {
+"f": "oecd:KEI",
+"n": "Production, Sales, Work Started and Orders: Production Volume: Economic Activity: Industry",
+"p": "OECD",
+"rev": 1,
+"s": "AUT.M.PRVM.IX.BTE.Y._Z",
+"u": 1
+},
 "AUTSLRTTO01GYSAM": {
 "f": "oecd:KEI",
 "n": "Sales: Retail Trade: Total Retail Trade: Volume for Austria",
@@ -2594,6 +2239,22 @@
 "p": "Federal Reserve Board",
 "s": "LA104104005.Q",
 "u": 3
+},
+"BELPRINTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Belgium",
+"p": "OECD",
+"rev": 1,
+"s": "BEL.M.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"BELPRMNTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Manufacturing: Total Manufacturing for Belgium",
+"p": "OECD",
+"rev": 1,
+"s": "BEL.M.PRVM.GR.C.Y.GY",
+"u": 1
 },
 "BELSLRTTO01GYSAM": {
 "f": "oecd:KEI",
@@ -2944,6 +2605,21 @@
 "s": "RESBR14A_N.M",
 "u": 4
 },
+"BRALOLITOAASTSAM": {
+"f": "oecd:KEI",
+"n": "Leading Indicators OECD: Leading Indicators: Composite Leading Indicator: Amplitude Adjust",
+"p": "OECD",
+"s": "BRA.M.LI.IX._T.AA._Z",
+"u": 1
+},
+"BRALOLITONOSTSAM": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Leading Indicator (CLI) Normalized for Brazil",
+"p": "OECD",
+"rev": 1,
+"s": "BRA.M.LI.IX._Z.NOR.IX._Z.H",
+"u": 3
+},
 "BRAPRINTO01GYSAM": {
 "f": "oecd:KEI",
 "n": "Production: Industry: Total Industry Excluding Construction for Brazil",
@@ -2957,6 +2633,14 @@
 "p": "OECD",
 "s": "BRA.M.PRVM.GR.C.Y.GY",
 "u": 1
+},
+"BRAPROINDMISMEI": {
+"f": "oecd:KEI",
+"n": "Production, Sales, Work Started and Orders: Production Volume: Economic Activity: Industry",
+"p": "OECD",
+"rev": 1,
+"s": "BRA.M.PRVM.IX.BTE.Y._Z",
+"u": 4
 },
 "BRASLRTTO01GYSAM": {
 "f": "oecd:KEI",
@@ -2972,6 +2656,14 @@
 "s": "CHE.M.BCICP.PB.C.Y._Z",
 "u": 1
 },
+"BSCICP02EZM460S": {
+"f": "oecd:KEI",
+"n": "Business Tendency Surveys (Manufacturing): Confidence Indicators: Composite Indicators: Na",
+"p": "OECD",
+"rev": 1,
+"s": "EA20.M.BCICP.PB.C.Y._Z",
+"u": 3
+},
 "BSCICP02USM460S": {
 "f": "oecd:KEI",
 "n": "Business Tendency Surveys (Manufacturing): Confidence Indicators: Composite Indicators: Na",
@@ -2979,11 +2671,291 @@
 "s": "USA.M.BCICP.PB.C.Y._Z",
 "u": 1
 },
+"BSCICP03ATM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for Austria",
+"p": "OECD",
+"rev": 1,
+"s": "AUT.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"BSCICP03AUM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for Austral",
+"p": "OECD",
+"rev": 1,
+"s": "AUS.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"BSCICP03BEM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for Belgium",
+"p": "OECD",
+"rev": 1,
+"s": "BEL.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"BSCICP03BRM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for Brazil",
+"p": "OECD",
+"rev": 1,
+"s": "BRA.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"BSCICP03CHM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for Switzer",
+"p": "OECD",
+"rev": 1,
+"s": "CHE.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 2
+},
+"BSCICP03CLM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for Chile",
+"p": "OECD",
+"rev": 1,
+"s": "CHL.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"BSCICP03CNM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for China",
+"p": "OECD",
+"rev": 1,
+"s": "CHN.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"BSCICP03CZM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for Czechia",
+"p": "OECD",
+"rev": 1,
+"s": "CZE.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"BSCICP03DEM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for Germany",
+"p": "OECD",
+"rev": 1,
+"s": "DEU.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"BSCICP03DKM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for Denmark",
+"p": "OECD",
+"rev": 1,
+"s": "DNK.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"BSCICP03EEM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for Estonia",
+"p": "OECD",
+"rev": 1,
+"s": "EST.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"BSCICP03ESM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for Spain",
+"p": "OECD",
+"rev": 1,
+"s": "ESP.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"BSCICP03EZM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for Euro Ar",
+"p": "OECD",
+"rev": 1,
+"s": "EA20.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 2
+},
+"BSCICP03FIM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for Finland",
+"p": "OECD",
+"rev": 1,
+"s": "FIN.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"BSCICP03FRM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for France",
+"p": "OECD",
+"rev": 1,
+"s": "FRA.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"BSCICP03GBM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for United ",
+"p": "OECD",
+"rev": 1,
+"s": "GBR.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 2
+},
+"BSCICP03GRM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for Greece",
+"p": "OECD",
+"rev": 1,
+"s": "GRC.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"BSCICP03HUM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for Hungary",
+"p": "OECD",
+"rev": 1,
+"s": "HUN.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"BSCICP03IDM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for Indones",
+"p": "OECD",
+"rev": 1,
+"s": "IDN.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"BSCICP03INM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for India",
+"p": "OECD",
+"rev": 1,
+"s": "IND.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"BSCICP03ITM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for Italy",
+"p": "OECD",
+"rev": 1,
+"s": "ITA.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 2
+},
+"BSCICP03JPM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for Japan",
+"p": "OECD",
+"rev": 1,
+"s": "JPN.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"BSCICP03KRM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for Korea",
+"p": "OECD",
+"rev": 1,
+"s": "KOR.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"BSCICP03LUM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for Luxembo",
+"p": "OECD",
+"rev": 1,
+"s": "LUX.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"BSCICP03MXM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for Mexico",
+"p": "OECD",
+"rev": 1,
+"s": "MEX.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 2
+},
+"BSCICP03NLM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for Netherl",
+"p": "OECD",
+"rev": 1,
+"s": "NLD.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 2
+},
+"BSCICP03NOM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for Norway",
+"p": "OECD",
+"rev": 1,
+"s": "NOR.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"BSCICP03NZM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for New Zea",
+"p": "OECD",
+"rev": 1,
+"s": "NZL.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"BSCICP03PLM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for Poland",
+"p": "OECD",
+"rev": 1,
+"s": "POL.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"BSCICP03PTM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for Portuga",
+"p": "OECD",
+"rev": 1,
+"s": "PRT.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
 "BSCICP03RUM665S": {
 "f": "oecd:CLI",
 "n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for Russia",
 "p": "OECD",
 "s": "RUS.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"BSCICP03SEM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for Sweden",
+"p": "OECD",
+"rev": 1,
+"s": "SWE.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"BSCICP03SIM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for Sloveni",
+"p": "OECD",
+"rev": 1,
+"s": "SVN.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"BSCICP03SKM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for Slovak ",
+"p": "OECD",
+"rev": 1,
+"s": "SVK.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"BSCICP03USM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for United ",
+"p": "OECD",
+"rev": 1,
+"s": "USA.M.BCICP.IX._Z.AA.IX._Z.H",
+"u": 2
+},
+"BSCICP03ZAM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Business Confidence Amplitude Adjusted for South A",
+"p": "OECD",
+"rev": 1,
+"s": "ZAF.M.BCICP.IX._Z.AA.IX._Z.H",
 "u": 1
 },
 "BSCURT02ATQ160S": {
@@ -3189,12 +3161,28 @@
 "s": "ZAF.Q.CURT.PB.C.Y._Z.C.N",
 "u": 1
 },
+"BSFGLV02EZM460S": {
+"f": "oecd:BTS",
+"n": "Business Tendency Surveys: Finished Goods Stocks: Economic Activity: Manufacturing: Curren",
+"p": "OECD",
+"rev": 1,
+"s": "EA20.M.FG.PB.C.Y._Z.C.N",
+"u": 1
+},
 "BSOBLV02DEM460S": {
 "f": "oecd:BTS",
 "n": "Business Tendency Surveys: Order Books: Economic Activity: Manufacturing: Current for Germ",
 "p": "OECD",
 "s": "DEU.M.OB.PB.C.Y._Z.C.N",
 "u": 1
+},
+"BSOBLV02EZM460S": {
+"f": "oecd:BTS",
+"n": "Business Tendency Surveys: Order Books: Economic Activity: Manufacturing: Current for Euro",
+"p": "OECD",
+"rev": 1,
+"s": "EA20.M.OB.PB.C.Y._Z.C.N",
+"u": 2
 },
 "BSOBLV02USM460S": {
 "f": "oecd:BTS",
@@ -3232,6 +3220,21 @@
 "s": "C_H",
 "u": 1
 },
+"CANLOLITOAASTSAM": {
+"f": "oecd:KEI",
+"n": "Leading Indicators OECD: Leading Indicators: Composite Leading Indicator: Amplitude Adjust",
+"p": "OECD",
+"s": "CAN.M.LI.IX._T.AA._Z",
+"u": 1
+},
+"CANLOLITONOSTSAM": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Leading Indicator (CLI) Normalized for Canada",
+"p": "OECD",
+"rev": 1,
+"s": "CAN.M.LI.IX._Z.NOR.IX._Z.H",
+"u": 3
+},
 "CANPRINTO01GYSAM": {
 "f": "oecd:KEI",
 "n": "Production: Industry: Total Industry Excluding Construction for Canada",
@@ -3245,6 +3248,14 @@
 "p": "OECD",
 "s": "CAN.M.PRVM.GR.C.Y.GY",
 "u": 1
+},
+"CANPROINDMISMEI": {
+"f": "oecd:KEI",
+"n": "Production, Sales, Work Started and Orders: Production Volume: Economic Activity: Industry",
+"p": "OECD",
+"rev": 1,
+"s": "CAN.M.PRVM.IX.BTE.Y._Z",
+"u": 2
 },
 "CANSLRTTO01GYSAM": {
 "f": "oecd:KEI",
@@ -3609,6 +3620,13 @@
 "p": "OECD",
 "s": "USA.Q.CCULC.IX._Z._Z._Z._Z.N",
 "u": 3
+},
+"CDSP": {
+"f": "frb:DSR",
+"n": "Consumer Debt Service Payments as a Percent of Disposable Personal Income",
+"p": "Federal Reserve Board",
+"s": "CONSUMER_DSR_RATIO",
+"u": 1
 },
 "CE16OV": {
 "f": "bls:ln.data.1.AllData",
@@ -3975,6 +3993,22 @@
 "s": "CHL.M.PRVM.GR.C.Y.GY",
 "u": 1
 },
+"CHLPRMNTO01IXOBM": {
+"f": "oecd:INDSERV",
+"n": "Production, Sales, Work Started and Orders: Production Volume: Economic Activity: Manufact",
+"p": "OECD",
+"rev": 1,
+"s": "CHL.M.PRVM.IX.C.N._Z._Z.N",
+"u": 1
+},
+"CHLPROINDMISMEI": {
+"f": "oecd:KEI",
+"n": "Production, Sales, Work Started and Orders: Production Volume: Economic Activity: Industry",
+"p": "OECD",
+"rev": 1,
+"s": "CHL.M.PRVM.IX.BTE.Y._Z",
+"u": 3
+},
 "CHNBSCICP02STSAM": {
 "f": "oecd:KEI",
 "n": "Business Tendency Surveys (Manufacturing): Confidence Indicators: Composite Indicators: Na",
@@ -3988,6 +4022,21 @@
 "p": "OECD",
 "s": "CHN.M.CP.IX._Z._Z._Z",
 "u": 5
+},
+"CHNLOLITOAASTSAM": {
+"f": "oecd:KEI",
+"n": "Leading Indicators OECD: Leading Indicators: Composite Leading Indicator: Amplitude Adjust",
+"p": "OECD",
+"s": "CHN.M.LI.IX._T.AA._Z",
+"u": 1
+},
+"CHNLORSGPNOSTSAM": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Reference Series (GDP) Normalized for China",
+"p": "OECD",
+"rev": 1,
+"s": "CHN.M.RS.IX._Z.NOR.IX._Z.H",
+"u": 2
 },
 "CHNTOT": {
 "f": "bls:ei.data.07.LocalityofOrigin",
@@ -4133,6 +4182,13 @@
 "s": "H0.RIFSPPCM03_N.M",
 "u": 1
 },
+"CPALTT01ATM657N": {
+"f": "oecd:KEI",
+"n": "Consumer Price Index: All Items: Total for Austria",
+"p": "OECD",
+"s": "AUT.M.CP.GR._Z._Z.G1",
+"u": 1
+},
 "CPALTT01ATM659N": {
 "f": "oecd:KEI",
 "n": "Consumer Price Indices (CPIs, HICPs), COICOP 1999: Consumer Price Index: Total for Austria",
@@ -4145,6 +4201,13 @@
 "n": "Consumer Price Indices (CPIs, HICPs), COICOP 1999: Consumer Price Index: Total for Austral",
 "p": "OECD",
 "s": "AUS.Q.CP.GR._Z._Z.GY",
+"u": 1
+},
+"CPALTT01BEM657N": {
+"f": "oecd:KEI",
+"n": "Consumer Price Index: All Items: Total for Belgium",
+"p": "OECD",
+"s": "BEL.M.CP.GR._Z._Z.G1",
 "u": 1
 },
 "CPALTT01BEM659N": {
@@ -4161,6 +4224,13 @@
 "s": "lib:ns-imf-prices/BRA.CPI_T_YOY_PCH_PA_PT.M",
 "u": 1
 },
+"CPALTT01CAM657N": {
+"f": "oecd:KEI",
+"n": "Consumer Price Index: All Items: Total for Canada",
+"p": "OECD",
+"s": "CAN.M.CP.GR._Z._Z.G1",
+"u": 1
+},
 "CPALTT01CAM659N": {
 "f": "oecd:KEI",
 "n": "Consumer Price Indices (CPIs, HICPs), COICOP 1999: Consumer Price Index: Total for Canada",
@@ -4168,11 +4238,25 @@
 "s": "CAN.M.CP.GR._Z._Z.GY",
 "u": 1
 },
+"CPALTT01CHM657N": {
+"f": "oecd:KEI",
+"n": "Consumer Price Index: All Items: Total for Switzerland",
+"p": "OECD",
+"s": "CHE.M.CP.GR._Z._Z.G1",
+"u": 1
+},
 "CPALTT01CHM659N": {
 "f": "oecd:KEI",
 "n": "Consumer Price Indices (CPIs, HICPs), COICOP 1999: Consumer Price Index: Total for Switzer",
 "p": "OECD",
 "s": "CHE.M.CP.GR._Z._Z.GY",
+"u": 1
+},
+"CPALTT01CLM657N": {
+"f": "oecd:KEI",
+"n": "Consumer Price Index: All Items: Total for Chile",
+"p": "OECD",
+"s": "CHL.M.CP.GR._Z._Z.G1",
 "u": 1
 },
 "CPALTT01CLM659N": {
@@ -4196,11 +4280,25 @@
 "s": "CHN.M.CP.GR._Z._Z.GY",
 "u": 1
 },
+"CPALTT01DEM657N": {
+"f": "oecd:KEI",
+"n": "Consumer Price Index: All Items: Total for Germany",
+"p": "OECD",
+"s": "DEU.M.CP.GR._Z._Z.G1",
+"u": 1
+},
 "CPALTT01DEM659N": {
 "f": "oecd:KEI",
 "n": "Consumer Price Indices (CPIs, HICPs), COICOP 1999: Consumer Price Index: Total for Germany",
 "p": "OECD",
 "s": "DEU.M.CP.GR._Z._Z.GY",
+"u": 1
+},
+"CPALTT01DKM657N": {
+"f": "oecd:KEI",
+"n": "Consumer Price Index: All Items: Total for Denmark",
+"p": "OECD",
+"s": "DNK.M.CP.GR._Z._Z.G1",
 "u": 1
 },
 "CPALTT01DKM659N": {
@@ -4210,11 +4308,25 @@
 "s": "DNK.M.CP.GR._Z._Z.GY",
 "u": 1
 },
+"CPALTT01EEM657N": {
+"f": "oecd:KEI",
+"n": "Consumer Price Index: All Items: Total for Estonia",
+"p": "OECD",
+"s": "EST.M.CP.GR._Z._Z.G1",
+"u": 1
+},
 "CPALTT01EEM659N": {
 "f": "oecd:KEI",
 "n": "Consumer Price Indices (CPIs, HICPs), COICOP 1999: Consumer Price Index: Total for Estonia",
 "p": "OECD",
 "s": "EST.M.CP.GR._Z._Z.GY",
+"u": 1
+},
+"CPALTT01ESM657N": {
+"f": "oecd:KEI",
+"n": "Consumer Price Index: All Items: Total for Spain",
+"p": "OECD",
+"s": "ESP.M.CP.GR._Z._Z.G1",
 "u": 1
 },
 "CPALTT01ESM659N": {
@@ -4224,11 +4336,25 @@
 "s": "ESP.M.CP.GR._Z._Z.GY",
 "u": 1
 },
+"CPALTT01FIM657N": {
+"f": "oecd:KEI",
+"n": "Consumer Price Index: All Items: Total for Finland",
+"p": "OECD",
+"s": "FIN.M.CP.GR._Z._Z.G1",
+"u": 1
+},
 "CPALTT01FIM659N": {
 "f": "oecd:KEI",
 "n": "Consumer Price Indices (CPIs, HICPs), COICOP 1999: Consumer Price Index: Total for Finland",
 "p": "OECD",
 "s": "FIN.M.CP.GR._Z._Z.GY",
+"u": 1
+},
+"CPALTT01FRM657N": {
+"f": "oecd:KEI",
+"n": "Consumer Price Index: All Items: Total for France",
+"p": "OECD",
+"s": "FRA.M.CP.GR._Z._Z.G1",
 "u": 1
 },
 "CPALTT01FRM659N": {
@@ -4238,11 +4364,25 @@
 "s": "FRA.M.CP.GR._Z._Z.GY",
 "u": 1
 },
+"CPALTT01GRM657N": {
+"f": "oecd:KEI",
+"n": "Consumer Price Index: All Items: Total for Greece",
+"p": "OECD",
+"s": "GRC.M.CP.GR._Z._Z.G1",
+"u": 1
+},
 "CPALTT01GRM659N": {
 "f": "oecd:KEI",
 "n": "Consumer Price Indices (CPIs, HICPs), COICOP 1999: Consumer Price Index: Total for Greece",
 "p": "OECD",
 "s": "GRC.M.CP.GR._Z._Z.GY",
+"u": 1
+},
+"CPALTT01HUM657N": {
+"f": "oecd:KEI",
+"n": "Consumer Price Index: All Items: Total for Hungary",
+"p": "OECD",
+"s": "HUN.M.CP.GR._Z._Z.G1",
 "u": 1
 },
 "CPALTT01HUM659N": {
@@ -4259,11 +4399,26 @@
 "s": "IDN.M.CP.GR._Z._Z.GY",
 "u": 1
 },
+"CPALTT01IEM657N": {
+"f": "oecd:KEI",
+"n": "Consumer Price Index: All Items: Total for Ireland",
+"p": "OECD",
+"s": "IRL.M.CP.GR._Z._Z.G1",
+"u": 1
+},
 "CPALTT01IEM659N": {
 "f": "oecd:KEI",
 "n": "Consumer Price Indices (CPIs, HICPs), COICOP 1999: Consumer Price Index: Total for Ireland",
 "p": "OECD",
 "s": "IRL.M.CP.GR._Z._Z.GY",
+"u": 1
+},
+"CPALTT01ILM657N": {
+"f": "oecd:KEI",
+"n": "Consumer Price Index: All Items: Total for Israel",
+"p": "OECD",
+"rev": 1,
+"s": "ISR.M.CP.GR._Z._Z.G1",
 "u": 1
 },
 "CPALTT01ILM659N": {
@@ -4280,11 +4435,25 @@
 "s": "IND.M.CP.GR._Z._Z.GY",
 "u": 1
 },
+"CPALTT01ISM657N": {
+"f": "oecd:KEI",
+"n": "Consumer Price Index: All Items: Total for Iceland",
+"p": "OECD",
+"s": "ISL.M.CP.GR._Z._Z.G1",
+"u": 1
+},
 "CPALTT01ISM659N": {
 "f": "oecd:KEI",
 "n": "Consumer Price Indices (CPIs, HICPs), COICOP 1999: Consumer Price Index: Total for Iceland",
 "p": "OECD",
 "s": "ISL.M.CP.GR._Z._Z.GY",
+"u": 1
+},
+"CPALTT01ITM657N": {
+"f": "oecd:KEI",
+"n": "Consumer Price Index: All Items: Total for Italy",
+"p": "OECD",
+"s": "ITA.M.CP.GR._Z._Z.G1",
 "u": 1
 },
 "CPALTT01ITM659N": {
@@ -4303,11 +4472,41 @@
 "s": "JPN.M.CP.GR._Z._Z.G1",
 "u": 2
 },
+"CPALTT01KRM657N": {
+"f": "oecd:KEI",
+"n": "Consumer Price Index: All Items: Total for Korea",
+"p": "OECD",
+"s": "KOR.M.CP.GR._Z._Z.G1",
+"u": 1
+},
+"CPALTT01KRM659N": {
+"f": "oecd:KEI",
+"n": "Consumer Price Indices (CPIs, HICPs), COICOP 1999: Consumer Price Index: Total for Korea",
+"p": "OECD",
+"rev": 1,
+"s": "KOR.M.CP.GR._Z._Z.GY",
+"short": "1960-01-01",
+"u": 1
+},
+"CPALTT01LUM657N": {
+"f": "oecd:KEI",
+"n": "Consumer Price Index: All Items: Total for Luxembourg",
+"p": "OECD",
+"s": "LUX.M.CP.GR._Z._Z.G1",
+"u": 1
+},
 "CPALTT01LUM659N": {
 "f": "oecd:KEI",
 "n": "Consumer Price Indices (CPIs, HICPs), COICOP 1999: Consumer Price Index: Total for Luxembo",
 "p": "OECD",
 "s": "LUX.M.CP.GR._Z._Z.GY",
+"u": 1
+},
+"CPALTT01MXM657N": {
+"f": "oecd:KEI",
+"n": "Consumer Price Index: All Items: Total for Mexico",
+"p": "OECD",
+"s": "MEX.M.CP.GR._Z._Z.G1",
 "u": 1
 },
 "CPALTT01MXM659N": {
@@ -4317,11 +4516,25 @@
 "s": "MEX.M.N.CPI.PA._T.N.GY",
 "u": 1
 },
+"CPALTT01NLM657N": {
+"f": "oecd:KEI",
+"n": "Consumer Price Index: All Items: Total for Netherlands",
+"p": "OECD",
+"s": "NLD.M.CP.GR._Z._Z.G1",
+"u": 1
+},
 "CPALTT01NLM659N": {
 "f": "oecd:KEI",
 "n": "Consumer Price Indices (CPIs, HICPs), COICOP 1999: Consumer Price Index: Total for Netherl",
 "p": "OECD",
 "s": "NLD.M.CP.GR._Z._Z.GY",
+"u": 1
+},
+"CPALTT01NOM657N": {
+"f": "oecd:KEI",
+"n": "Consumer Price Index: All Items: Total for Norway",
+"p": "OECD",
+"s": "NOR.M.CP.GR._Z._Z.G1",
 "u": 1
 },
 "CPALTT01NOM659N": {
@@ -4338,11 +4551,25 @@
 "s": "NZL.Q.CP.GR._Z._Z.GY",
 "u": 1
 },
+"CPALTT01PLM657N": {
+"f": "oecd:KEI",
+"n": "Consumer Price Index: All Items: Total for Poland",
+"p": "OECD",
+"s": "POL.M.CP.GR._Z._Z.G1",
+"u": 1
+},
 "CPALTT01PLM659N": {
 "f": "oecd:KEI",
 "n": "Consumer Price Indices (CPIs, HICPs), COICOP 1999: Consumer Price Index: Total for Poland",
 "p": "OECD",
 "s": "POL.M.CP.GR._Z._Z.GY",
+"u": 1
+},
+"CPALTT01PTM657N": {
+"f": "oecd:KEI",
+"n": "Consumer Price Index: All Items: Total for Portugal",
+"p": "OECD",
+"s": "PRT.M.CP.GR._Z._Z.G1",
 "u": 1
 },
 "CPALTT01PTM659N": {
@@ -4359,11 +4586,25 @@
 "s": "RUS.M.CP.GR._Z._Z.GY",
 "u": 1
 },
+"CPALTT01SEM657N": {
+"f": "oecd:KEI",
+"n": "Consumer Price Index: All Items: Total for Sweden",
+"p": "OECD",
+"s": "SWE.M.CP.GR._Z._Z.G1",
+"u": 1
+},
 "CPALTT01SEM659N": {
 "f": "oecd:KEI",
 "n": "Consumer Price Indices (CPIs, HICPs), COICOP 1999: Consumer Price Index: Total for Sweden",
 "p": "OECD",
 "s": "SWE.M.CP.GR._Z._Z.GY",
+"u": 1
+},
+"CPALTT01SIM657N": {
+"f": "oecd:KEI",
+"n": "Consumer Price Index: All Items: Total for Slovenia",
+"p": "OECD",
+"s": "SVN.M.CP.GR._Z._Z.G1",
 "u": 1
 },
 "CPALTT01SIM659N": {
@@ -4373,11 +4614,25 @@
 "s": "SVN.M.CP.GR._Z._Z.GY",
 "u": 1
 },
+"CPALTT01SKM657N": {
+"f": "oecd:KEI",
+"n": "Consumer Price Index: All Items: Total for Slovak Republic",
+"p": "OECD",
+"s": "SVK.M.CP.GR._Z._Z.G1",
+"u": 1
+},
 "CPALTT01SKM659N": {
 "f": "oecd:KEI",
 "n": "Consumer Price Indices (CPIs, HICPs), COICOP 1999: Consumer Price Index: Total for Slovak ",
 "p": "OECD",
 "s": "SVK.M.CP.GR._Z._Z.GY",
+"u": 1
+},
+"CPALTT01TRM657N": {
+"f": "oecd:KEI",
+"n": "Consumer Price Index: All Items: Total for Turkey",
+"p": "OECD",
+"s": "TUR.M.CP.GR._Z._Z.G1",
 "u": 1
 },
 "CPALTT01TRM659N": {
@@ -4571,6 +4826,13 @@
 "s": "TUR.M.N.CPI.PA._TXCP01_NRG.N.GY",
 "u": 2
 },
+"CPGRLE01USM659N": {
+"f": "oecd:CPI",
+"n": "Consumer Price Indices (CPIs, HICPs), COICOP 1999: Consumer Price Index: All Items Non-Foo",
+"p": "OECD",
+"s": "USA.M.N.CPI.PA._TXCP01_NRG.N.GY",
+"u": 1
+},
 "CPIAUCNS": {
 "f": "bls:cu.data.20.USCommoditiesServicesSpecial",
 "n": "Consumer Price Index for All Urban Consumers: All Items in U.S. City Average",
@@ -4656,6 +4918,182 @@
 "p": "Federal Reserve Board",
 "s": "B3219NCBDM",
 "u": 1
+},
+"CRIPRMNTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Manufacturing: Total Manufacturing for Costa Rica",
+"p": "OECD",
+"rev": 1,
+"s": "CRI.M.PRVM.GR.C.Y.GY",
+"u": 1
+},
+"CSCICP02EZM460S": {
+"f": "oecd:KEI",
+"n": "Consumer Opinion Surveys: Composite Consumer Confidence for Euro Area (19 Countries)",
+"p": "OECD",
+"rev": 1,
+"s": "EA20.M.CCICP.PB._Z.Y._Z",
+"u": 2
+},
+"CSCICP03AUM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Consumer Confidence Amplitude Adjusted for Austral",
+"p": "OECD",
+"rev": 1,
+"s": "AUS.M.CCICP.IX._Z.AA.IX._Z.H",
+"u": 2
+},
+"CSCICP03BEM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Consumer Confidence Amplitude Adjusted for Belgium",
+"p": "OECD",
+"rev": 1,
+"s": "BEL.M.CCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"CSCICP03CHM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Consumer Confidence Amplitude Adjusted for Switzer",
+"p": "OECD",
+"rev": 1,
+"s": "CHE.M.CCICP.IX._Z.AA.IX._Z.H",
+"u": 2
+},
+"CSCICP03CNM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Consumer Confidence Amplitude Adjusted for China",
+"p": "OECD",
+"rev": 1,
+"s": "CHN.M.CCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"CSCICP03DEM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Consumer Confidence Amplitude Adjusted for Germany",
+"p": "OECD",
+"rev": 1,
+"s": "DEU.M.CCICP.IX._Z.AA.IX._Z.H",
+"u": 2
+},
+"CSCICP03DKM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Consumer Confidence Amplitude Adjusted for Denmark",
+"p": "OECD",
+"rev": 1,
+"s": "DNK.M.CCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"CSCICP03ESM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Consumer Confidence Amplitude Adjusted for Spain",
+"p": "OECD",
+"rev": 1,
+"s": "ESP.M.CCICP.IX._Z.AA.IX._Z.H",
+"u": 2
+},
+"CSCICP03EZM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Consumer Confidence Amplitude Adjusted for Euro Ar",
+"p": "OECD",
+"rev": 1,
+"s": "EA20.M.CCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"CSCICP03FIM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Consumer Confidence Amplitude Adjusted for Finland",
+"p": "OECD",
+"rev": 1,
+"s": "FIN.M.CCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"CSCICP03FRM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Consumer Confidence Amplitude Adjusted for France",
+"p": "OECD",
+"rev": 1,
+"s": "FRA.M.CCICP.IX._Z.AA.IX._Z.H",
+"u": 2
+},
+"CSCICP03GBM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Consumer Confidence Amplitude Adjusted for United ",
+"p": "OECD",
+"rev": 1,
+"s": "GBR.M.CCICP.IX._Z.AA.IX._Z.H",
+"u": 2
+},
+"CSCICP03IDM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Consumer Confidence Amplitude Adjusted for Indones",
+"p": "OECD",
+"rev": 1,
+"s": "IDN.M.CCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"CSCICP03ITM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Consumer Confidence Amplitude Adjusted for Italy",
+"p": "OECD",
+"rev": 1,
+"s": "ITA.M.CCICP.IX._Z.AA.IX._Z.H",
+"u": 2
+},
+"CSCICP03JPM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Consumer Confidence Amplitude Adjusted for Japan",
+"p": "OECD",
+"rev": 1,
+"s": "JPN.M.CCICP.IX._Z.AA.IX._Z.H",
+"u": 2
+},
+"CSCICP03KRM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Consumer Confidence Amplitude Adjusted for Korea",
+"p": "OECD",
+"rev": 1,
+"s": "KOR.M.CCICP.IX._Z.AA.IX._Z.H",
+"u": 2
+},
+"CSCICP03LUM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Consumer Confidence Amplitude Adjusted for Luxembo",
+"p": "OECD",
+"rev": 1,
+"s": "LUX.M.CCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"CSCICP03NLM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Consumer Confidence Amplitude Adjusted for Netherl",
+"p": "OECD",
+"rev": 1,
+"s": "NLD.M.CCICP.IX._Z.AA.IX._Z.H",
+"u": 2
+},
+"CSCICP03NZM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Consumer Confidence Amplitude Adjusted for New Zea",
+"p": "OECD",
+"rev": 1,
+"s": "NZL.M.CCICP.IX._Z.AA.IX._Z.H",
+"u": 1
+},
+"CSCICP03SEM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Consumer Confidence Amplitude Adjusted for Sweden",
+"p": "OECD",
+"rev": 1,
+"s": "SWE.M.CCICP.IX._Z.AA.IX._Z.H",
+"u": 2
+},
+"CSCICP03USM665S": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Consumer Confidence Amplitude Adjusted for United ",
+"p": "OECD",
+"rev": 1,
+"s": "USA.M.CCICP.IX._Z.AA.IX._Z.H",
+"u": 3
 },
 "CUMFNS": {
 "f": "frb:G17",
@@ -4746,6 +5184,31 @@
 "n": "Consumer Price Index for All Urban Consumers: Shelter in U.S. City Average",
 "p": "Bureau of Labor Statistics",
 "s": "CUUR0000SAH1",
+"u": 1
+},
+"CZEPRINTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Czech Republic",
+"p": "OECD",
+"rev": 1,
+"s": "CZE.M.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"CZEPRMNTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Manufacturing: Total Manufacturing for Czech Republic",
+"p": "OECD",
+"rev": 1,
+"s": "CZE.M.PRVM.GR.C.Y.GY",
+"u": 1
+},
+"CZESLRTTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for Czech Republic",
+"p": "OECD",
+"rev": 1,
+"s": "CZE.M.TOVM.GR.G47.Y.GY",
+"short": "1996-01-01",
 "u": 1
 },
 "D10WSHOBL": {
@@ -5441,6 +5904,27 @@
 "s": "RIFSPPNAAD90_N.B",
 "u": 12
 },
+"DDDI06USA156NWDB": {
+"f": "wb:GFDD.DI.06",
+"n": "Central Bank Assets to GDP for United States",
+"p": "World Bank",
+"s": "GFDD.DI.06.USA",
+"u": 2
+},
+"DDDM01USA156NWDB": {
+"f": "wb:GFDD.DM.01",
+"n": "Stock Market Capitalization to GDP for United States",
+"p": "World Bank",
+"s": "GFDD.DM.01.USA",
+"u": 3
+},
+"DDSI02USA156NWDB": {
+"f": "wb:GFDD.SI.02",
+"n": "Bank Non-Performing Loans to Gross Loans for United States",
+"p": "World Bank",
+"s": "GFDD.SI.02.USA",
+"u": 1
+},
 "DEMDEPSL": {
 "f": "frb:H6",
 "n": "Demand Deposits",
@@ -5455,12 +5939,45 @@
 "s": "DEU.M.CP.IX._Z._Z._Z",
 "u": 5
 },
+"DEULOLITONOSTSAM": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Leading Indicator (CLI) Normalized for Germany",
+"p": "OECD",
+"rev": 1,
+"s": "DEU.M.LI.IX._Z.NOR.IX._Z.H",
+"u": 1
+},
 "DEUPRINTO01GYSAM": {
 "f": "oecd:KEI",
 "n": "Production: Industry: Total Industry Excluding Construction for Germany",
 "p": "OECD",
 "s": "DEU.M.PRVM.GR.BTE.Y.GY",
 "u": 1
+},
+"DEUPRMNTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Manufacturing: Total Manufacturing for Germany",
+"p": "OECD",
+"rev": 1,
+"s": "DEU.M.PRVM.GR.C.Y.GY",
+"short": "1951-01-01",
+"u": 1
+},
+"DEUPRMNTO01IXOBM": {
+"f": "oecd:INDSERV",
+"n": "Production, Sales, Work Started and Orders: Production Volume: Economic Activity: Manufact",
+"p": "OECD",
+"rev": 1,
+"s": "DEU.M.PRVM.IX.C.N._Z._Z.N",
+"u": 1
+},
+"DEUPROINDMISMEI": {
+"f": "oecd:KEI",
+"n": "Production, Sales, Work Started and Orders: Production Volume: Economic Activity: Industry",
+"p": "OECD",
+"rev": 1,
+"s": "DEU.M.PRVM.IX.BTE.Y._Z",
+"u": 3
 },
 "DEUR": {
 "f": "bls:la.data.3.AllStatesS",
@@ -5782,6 +6299,28 @@
 "n": "Treasury Long-Term Average (Over 10 Years), Inflation-Indexed",
 "p": "Federal Reserve Board",
 "s": "RIFLGFL_XII_N.B",
+"u": 1
+},
+"DNKPRINTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Denmark",
+"p": "OECD",
+"s": "DNK.M.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"DNKPRMNTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Manufacturing: Total Manufacturing for Denmark",
+"p": "OECD",
+"s": "DNK.M.PRVM.GR.C.Y.GY",
+"u": 1
+},
+"DNKPROINDMISMEI": {
+"f": "oecd:KEI",
+"n": "Production, Sales, Work Started and Orders: Production Volume: Economic Activity: Industry",
+"p": "OECD",
+"rev": 1,
+"s": "DNK.M.PRVM.IX.BTE.Y._Z",
 "u": 1
 },
 "DNKSLRTTO01GYSAM": {
@@ -6183,11 +6722,45 @@
 "s": "ESP.M.PRVM.GR.BTE.Y.GY",
 "u": 1
 },
+"ESPPRMNTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Manufacturing: Total Manufacturing for Spain",
+"p": "OECD",
+"rev": 1,
+"s": "ESP.M.PRVM.GR.C.Y.GY",
+"short": "1962-01-01",
+"u": 1
+},
+"ESPPROINDMISMEI": {
+"f": "oecd:KEI",
+"n": "Production, Sales, Work Started and Orders: Production Volume: Economic Activity: Industry",
+"p": "OECD",
+"rev": 1,
+"s": "ESP.M.PRVM.IX.BTE.Y._Z",
+"u": 5
+},
 "ESPSLRTTO01GYSAM": {
 "f": "oecd:KEI",
 "n": "Sales: Retail Trade: Total Retail Trade: Volume for Spain",
 "p": "OECD",
 "s": "ESP.M.TOVM.GR.G47.Y.GY",
+"u": 1
+},
+"ESTPRINTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Estonia",
+"p": "OECD",
+"rev": 1,
+"s": "EST.M.PRVM.GR.BTE.Y.GY",
+"short": "1998-01-01",
+"u": 1
+},
+"ESTPRMNTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Manufacturing: Total Manufacturing for Estonia",
+"p": "OECD",
+"rev": 1,
+"s": "EST.M.PRVM.GR.C.Y.GY",
 "u": 1
 },
 "ESTSLRTTO01GYSAM": {
@@ -6368,6 +6941,22 @@
 "p": "OECD",
 "s": "FIN.M.PRVM.GR.BTE.Y.GY",
 "u": 1
+},
+"FINPRMNTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Manufacturing: Total Manufacturing for Finland",
+"p": "OECD",
+"rev": 1,
+"s": "FIN.M.PRVM.GR.C.Y.GY",
+"u": 1
+},
+"FINPROINDMISMEI": {
+"f": "oecd:KEI",
+"n": "Production, Sales, Work Started and Orders: Production Volume: Economic Activity: Industry",
+"p": "OECD",
+"rev": 1,
+"s": "FIN.M.PRVM.IX.BTE.Y._Z",
+"u": 3
 },
 "FINSLC1": {
 "f": "bea:Q",
@@ -6732,6 +7321,13 @@
 "n": "Inflation, consumer prices for Albania",
 "p": "World Bank",
 "s": "FP.CPI.TOTL.ZG.ALB",
+"u": 1
+},
+"FPCPITOTLZGARG": {
+"f": "wb:FP.CPI.TOTL.ZG",
+"n": "Inflation, consumer prices for Argentina",
+"p": "World Bank",
+"s": "FP.CPI.TOTL.ZG.ARG",
 "u": 1
 },
 "FPCPITOTLZGARM": {
@@ -7406,6 +8002,14 @@
 "s": "FP.CPI.TOTL.ZG.ZWE",
 "u": 1
 },
+"FRALOLITONOSTSAM": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Leading Indicator (CLI) Normalized for France",
+"p": "OECD",
+"rev": 1,
+"s": "FRA.M.LI.IX._Z.NOR.IX._Z.H",
+"u": 3
+},
 "FRAPRINTO01GYSAM": {
 "f": "oecd:KEI",
 "n": "Production: Industry: Total Industry Excluding Construction for France",
@@ -7418,6 +8022,30 @@
 "n": "Production: Manufacturing: Total Manufacturing for France",
 "p": "OECD",
 "s": "FRA.M.PRVM.GR.C.Y.GY",
+"u": 1
+},
+"FRAPRMNTO01IXOBM": {
+"f": "oecd:INDSERV",
+"n": "Production, Sales, Work Started and Orders: Production Volume: Economic Activity: Manufact",
+"p": "OECD",
+"rev": 1,
+"s": "FRA.M.PRVM.IX.C.N._Z._Z.N",
+"u": 2
+},
+"FRAPROINDMISMEI": {
+"f": "oecd:KEI",
+"n": "Production, Sales, Work Started and Orders: Production Volume: Economic Activity: Industry",
+"p": "OECD",
+"rev": 1,
+"s": "FRA.M.PRVM.IX.BTE.Y._Z",
+"u": 3
+},
+"FRASLRTTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for France",
+"p": "OECD",
+"rev": 1,
+"s": "FRA.M.TOVM.GR.G47.Y.GY",
 "u": 1
 },
 "FRBATLWGT12MMUMHWGJST": {
@@ -7440,6 +8068,23 @@
 "p": "Atlanta Fed",
 "s": "data_overall|Overall",
 "u": 2
+},
+"FRBKCLMCIM": {
+"f": "kcfed:lmci",
+"n": "KC Fed Labor Market Conditions Index, Momentum Indicator",
+"p": "Kansas City Fed",
+"s": "Sheet1|Momentum",
+"u": 1
+},
+"FYGFDPUN": {
+"f": "ust:debt",
+"k": -6,
+"n": "Federal Debt Held by the Public",
+"p": "US Treasury",
+"s": "debt_held_public_amt",
+"short": "1970-01-01",
+"since": "2020-02-01",
+"u": 6
 },
 "G7LOLITOAASTSAM": {
 "f": "oecd:KEI",
@@ -7504,6 +8149,21 @@
 "s": "GBR.M.CP.IX._Z._Z._Z",
 "u": 2
 },
+"GBRLOLITOAASTSAM": {
+"f": "oecd:KEI",
+"n": "Leading Indicators OECD: Leading Indicators: Composite Leading Indicator: Amplitude Adjust",
+"p": "OECD",
+"s": "GBR.M.LI.IX._T.AA._Z",
+"u": 1
+},
+"GBRLOLITONOSTSAM": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Leading Indicator (CLI) Normalized for United King",
+"p": "OECD",
+"rev": 1,
+"s": "GBR.M.LI.IX._Z.NOR.IX._Z.H",
+"u": 1
+},
 "GBRPRINTO01GYSAM": {
 "f": "oecd:KEI",
 "n": "Production: Industry: Total Industry Excluding Construction for United Kingdom",
@@ -7516,6 +8176,14 @@
 "n": "Production: Manufacturing: Total Manufacturing for United Kingdom",
 "p": "OECD",
 "s": "GBR.M.PRVM.GR.C.Y.GY",
+"u": 1
+},
+"GBRSLRTTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for United Kingdom",
+"p": "OECD",
+"rev": 1,
+"s": "GBR.M.TOVM.GR.G47.Y.GY",
 "u": 1
 },
 "GCEC1": {
@@ -7581,11 +8249,147 @@
 "since": "2020-02-01",
 "u": 14
 },
+"GGGDTAARA188N": {
+"f": "lib:ns-imf-gdp#1",
+"n": "General government gross debt for Argentina",
+"p": "IMF",
+"rev": 1,
+"s": "lib:ns-imf-gdp/ARG.GGXWDG_NGDP.A",
+"u": 1
+},
+"GGGDTAAUA188N": {
+"f": "lib:ns-imf-gdp#0",
+"n": "General government gross debt for Australia",
+"p": "IMF",
+"rev": 1,
+"s": "lib:ns-imf-gdp/AUS.GGXWDG_NGDP.A",
+"u": 1
+},
 "GGGDTABRA188N": {
 "f": "lib:ns-imf-gdp#3",
 "n": "General government gross debt for Brazil",
 "p": "IMF",
 "s": "lib:ns-imf-gdp/BRA.GGXWDG_NGDP.A",
+"u": 1
+},
+"GGGDTACAA188N": {
+"f": "lib:ns-imf-gdp#1",
+"n": "General government gross debt for Canada",
+"p": "IMF",
+"rev": 1,
+"s": "lib:ns-imf-gdp/CAN.GGXWDG_NGDP.A",
+"u": 1
+},
+"GGGDTACNA188N": {
+"f": "lib:ns-imf-gdp#3",
+"n": "General government gross debt for China",
+"p": "IMF",
+"rev": 1,
+"s": "lib:ns-imf-gdp/CHN.GGXWDG_NGDP.A",
+"u": 1
+},
+"GGGDTADEA188N": {
+"f": "lib:ns-imf-gdp#0",
+"n": "General government gross debt for Germany",
+"p": "IMF",
+"rev": 1,
+"s": "lib:ns-imf-gdp/DEU.GGXWDG_NGDP.A",
+"u": 1
+},
+"GGGDTAESA188N": {
+"f": "lib:ns-imf-gdp#2",
+"n": "General government gross debt for Spain",
+"p": "IMF",
+"rev": 1,
+"s": "lib:ns-imf-gdp/ESP.GGXWDG_NGDP.A",
+"u": 1
+},
+"GGGDTAFRA188N": {
+"f": "lib:ns-imf-gdp#1",
+"n": "General government gross debt for France",
+"p": "IMF",
+"rev": 1,
+"s": "lib:ns-imf-gdp/FRA.GGXWDG_NGDP.A",
+"u": 1
+},
+"GGGDTAGBA188N": {
+"f": "lib:ns-imf-gdp#3",
+"n": "General government gross debt for United Kingdom",
+"p": "IMF",
+"rev": 1,
+"s": "lib:ns-imf-gdp/GBR.GGXWDG_NGDP.A",
+"u": 1
+},
+"GGGDTAIDA188N": {
+"f": "lib:ns-imf-gdp#0",
+"n": "General government gross debt for Indonesia",
+"p": "IMF",
+"rev": 1,
+"s": "lib:ns-imf-gdp/IDN.GGXWDG_NGDP.A",
+"u": 1
+},
+"GGGDTAINA188N": {
+"f": "lib:ns-imf-gdp#1",
+"n": "General government gross debt for India",
+"p": "IMF",
+"rev": 1,
+"s": "lib:ns-imf-gdp/IND.GGXWDG_NGDP.A",
+"u": 1
+},
+"GGGDTAITA188N": {
+"f": "lib:ns-imf-gdp#1",
+"n": "General government gross debt for Italy",
+"p": "IMF",
+"rev": 1,
+"s": "lib:ns-imf-gdp/ITA.GGXWDG_NGDP.A",
+"u": 1
+},
+"GGGDTAMXA188N": {
+"f": "lib:ns-imf-gdp#3",
+"n": "General government gross debt for Mexico",
+"p": "IMF",
+"rev": 1,
+"s": "lib:ns-imf-gdp/MEX.GGXWDG_NGDP.A",
+"u": 1
+},
+"GGGDTAPLA188N": {
+"f": "lib:ns-imf-gdp#0",
+"n": "General government gross debt for Poland",
+"p": "IMF",
+"rev": 1,
+"s": "lib:ns-imf-gdp/POL.GGXWDG_NGDP.A",
+"u": 1
+},
+"GGGDTARUA188N": {
+"f": "lib:ns-imf-gdp#3",
+"n": "General government gross debt for Russia",
+"p": "IMF",
+"rev": 1,
+"s": "lib:ns-imf-gdp/RUS.GGXWDG_NGDP.A",
+"u": 1
+},
+"GGGDTATRA188N": {
+"f": "lib:ns-imf-gdp#2",
+"n": "General government gross debt for Turkey",
+"p": "IMF",
+"rev": 1,
+"s": "lib:ns-imf-gdp/TUR.GGXWDG_NGDP.A",
+"u": 1
+},
+"GGGDTATWA188N": {
+"f": "lib:ns-imf-gdp#2",
+"n": "General government gross debt for Taiwan Province of China",
+"p": "IMF",
+"rev": 1,
+"s": "lib:ns-imf-gdp/TWN.GGXWDG_NGDP.A",
+"u": 1
+},
+"GGGDTAZAA188N": {
+"f": "lib:ns-imf-gdp#3",
+"n": "General government gross debt for South Africa",
+"p": "IMF",
+"rev": 1,
+"s": "lib:ns-imf-gdp/ZAF.GGXWDG_NGDP.A",
 "u": 1
 },
 "GNP": {
@@ -7602,6 +8406,38 @@
 "n": "Real Gross Private Domestic Investment",
 "p": "Bureau of Economic Analysis",
 "s": "A006RX",
+"u": 1
+},
+"GRCPRINTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Greece",
+"p": "OECD",
+"rev": 1,
+"s": "GRC.M.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"GRCPRMNTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Manufacturing: Total Manufacturing for Greece",
+"p": "OECD",
+"rev": 1,
+"s": "GRC.M.PRVM.GR.C.Y.GY",
+"u": 1
+},
+"GRCPROINDMISMEI": {
+"f": "oecd:KEI",
+"n": "Production, Sales, Work Started and Orders: Production Volume: Economic Activity: Industry",
+"p": "OECD",
+"rev": 1,
+"s": "GRC.M.PRVM.IX.BTE.Y._Z",
+"u": 1
+},
+"GRCSLRTTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for Greece",
+"p": "OECD",
+"rev": 1,
+"s": "GRC.M.TOVM.GR.G47.Y.GY",
 "u": 1
 },
 "GS10": {
@@ -8083,6 +8919,22 @@
 "s": "TEMH",
 "u": 7
 },
+"HUNPRINTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Hungary",
+"p": "OECD",
+"rev": 1,
+"s": "HUN.M.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"HUNPROINDMISMEI": {
+"f": "oecd:KEI",
+"n": "Production, Sales, Work Started and Orders: Production Volume: Economic Activity: Industry",
+"p": "OECD",
+"rev": 1,
+"s": "HUN.M.PRVM.IX.BTE.Y._Z",
+"u": 1
+},
 "HUNSLRTTO01GYSAM": {
 "f": "oecd:KEI",
 "n": "Sales: Retail Trade: Total Retail Trade: Volume for Hungary",
@@ -8096,6 +8948,21 @@
 "p": "Bureau of Labor Statistics",
 "s": "EIUID10",
 "u": 3
+},
+"IDNLOLITOAASTSAM": {
+"f": "oecd:KEI",
+"n": "Leading Indicators OECD: Leading Indicators: Composite Leading Indicator: Amplitude Adjust",
+"p": "OECD",
+"s": "IDN.M.LI.IX._T.AA._Z",
+"u": 1
+},
+"IDNLOLITONOSTSAM": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Leading Indicator (CLI) Normalized for Indonesia",
+"p": "OECD",
+"rev": 1,
+"s": "IDN.M.LI.IX._Z.NOR.IX._Z.H",
+"u": 1
 },
 "IDUR": {
 "f": "bls:la.data.3.AllStatesS",
@@ -8116,6 +8983,27 @@
 "n": "Export Price Index (Harmonized System): Miscellaneous Manufactured Articles",
 "p": "Bureau of Labor Statistics",
 "s": "EIUIDXX",
+"u": 1
+},
+"IEABC": {
+"f": "bea_api:CA",
+"n": "Balance on current account",
+"p": "Bureau of Economic Analysis",
+"s": "TSI_ItaBalCurrAcct_QSA",
+"u": 5
+},
+"IEABCP": {
+"f": "bea_api:KA",
+"n": "Balance on capital account",
+"p": "Bureau of Economic Analysis",
+"s": "TSI_ItaBalCapAcct_QSA",
+"u": 1
+},
+"IEABCPN": {
+"f": "bea_api:KAN",
+"n": "Balance on capital account",
+"p": "Bureau of Economic Analysis",
+"s": "TSI_ItaBalCapAcct_QNSA",
 "u": 1
 },
 "IHLIDXNEWUS": {
@@ -8142,6 +9030,13 @@
 "soft": 0.0003,
 "u": 3
 },
+"IIPUSNETIQ": {
+"f": "bea_api:IIP",
+"n": "U.S. Net International Investment Position",
+"p": "Bureau of Economic Analysis",
+"s": "TSI_IipNetPos_QNSA",
+"u": 1
+},
 "ILUR": {
 "f": "bls:la.data.3.AllStatesS",
 "n": "Unemployment Rate in Illinois",
@@ -8164,6 +9059,21 @@
 "s": "B021RC",
 "u": 4
 },
+"INDLOLITOAASTSAM": {
+"f": "oecd:KEI",
+"n": "Leading Indicators OECD: Leading Indicators: Composite Leading Indicator: Amplitude Adjust",
+"p": "OECD",
+"s": "IND.M.LI.IX._T.AA._Z",
+"u": 1
+},
+"INDLOLITONOSTSAM": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Leading Indicator (CLI) Normalized for India",
+"p": "OECD",
+"rev": 1,
+"s": "IND.M.LI.IX._Z.NOR.IX._Z.H",
+"u": 3
+},
 "INDPRINTO01GYSAM": {
 "f": "oecd:KEI",
 "n": "Production: Industry: Total Industry Excluding Construction for India",
@@ -8184,6 +9094,14 @@
 "p": "Federal Reserve Board",
 "s": "IP.B50001.S",
 "u": 54
+},
+"INDPROINDMISMEI": {
+"f": "oecd:KEI",
+"n": "Production, Sales, Work Started and Orders: Production Volume: Economic Activity: Industry",
+"p": "OECD",
+"rev": 1,
+"s": "IND.M.PRVM.IX.BTE.Y._Z",
+"u": 1
 },
 "INTDSRCNM193N": {
 "f": "oecd:KEI",
@@ -8603,12 +9521,26 @@
 "since": "2013-07-01",
 "u": 2
 },
+"IR3TIB01ATM156N": {
+"f": "oecd:KEI",
+"n": "Interest Rates: 3-Month or 90-Day Rates and Yields: Interbank Rates: Total for Austria",
+"p": "OECD",
+"s": "AUT.M.IR3TIB.PA._Z._Z._Z",
+"u": 1
+},
 "IR3TIB01AUM156N": {
 "f": "oecd:KEI",
 "n": "Interest Rates: 3-Month or 90-Day Rates and Yields: Interbank Rates: Total for Australia",
 "p": "OECD",
 "s": "AUS.M.IR3TIB.PA._Z._Z._Z",
 "u": 3
+},
+"IR3TIB01BEM156N": {
+"f": "oecd:KEI",
+"n": "Interest Rates: 3-Month or 90-Day Rates and Yields: Interbank Rates: Total for Belgium",
+"p": "OECD",
+"s": "BEL.M.IR3TIB.PA._Z._Z._Z",
+"u": 1
 },
 "IR3TIB01CAM156N": {
 "f": "oecd:KEI",
@@ -8638,6 +9570,13 @@
 "s": "CHN.M.IR3TIB.PA._Z._Z._Z",
 "u": 4
 },
+"IR3TIB01CZM156N": {
+"f": "oecd:KEI",
+"n": "Interest Rates: 3-Month or 90-Day Rates and Yields: Interbank Rates: Total for Czech Repub",
+"p": "OECD",
+"s": "CZE.M.IR3TIB.PA._Z._Z._Z",
+"u": 1
+},
 "IR3TIB01DEM156N": {
 "f": "oecd:KEI",
 "n": "Interest Rates: 3-Month or 90-Day Rates and Yields: Interbank Rates: Total for Germany",
@@ -8652,6 +9591,28 @@
 "p": "OECD",
 "s": "DNK.M.IR3TIB.PA._Z._Z._Z",
 "u": 3
+},
+"IR3TIB01EEM156N": {
+"f": "oecd:KEI",
+"n": "Interest Rates: 3-Month or 90-Day Rates and Yields: Interbank Rates: Total for Estonia",
+"p": "OECD",
+"s": "EST.M.IR3TIB.PA._Z._Z._Z",
+"u": 1
+},
+"IR3TIB01ESM156N": {
+"f": "oecd:KEI",
+"n": "Interest Rates: 3-Month or 90-Day Rates and Yields: Interbank Rates: Total for Spain",
+"p": "OECD",
+"s": "ESP.M.IR3TIB.PA._Z._Z._Z",
+"u": 1
+},
+"IR3TIB01EZM156N": {
+"f": "oecd:KEI",
+"n": "Interest Rates: 3-Month or 90-Day Rates and Yields: Interbank Rates: Total for Euro Area (",
+"p": "OECD",
+"rev": 1,
+"s": "EA20.M.IR3TIB.PA._Z._Z._Z",
+"u": 6
 },
 "IR3TIB01FIM156N": {
 "f": "oecd:KEI",
@@ -8675,6 +9636,20 @@
 "short": "1957-01-01",
 "u": 3
 },
+"IR3TIB01GRM156N": {
+"f": "oecd:KEI",
+"n": "Interest Rates: 3-Month or 90-Day Rates and Yields: Interbank Rates: Total for Greece",
+"p": "OECD",
+"s": "GRC.M.IR3TIB.PA._Z._Z._Z",
+"u": 1
+},
+"IR3TIB01HUM156N": {
+"f": "oecd:KEI",
+"n": "Interest Rates: 3-Month or 90-Day Rates and Yields: Interbank Rates: Total for Hungary",
+"p": "OECD",
+"s": "HUN.M.IR3TIB.PA._Z._Z._Z",
+"u": 1
+},
 "IR3TIB01IDM156N": {
 "f": "oecd:KEI",
 "n": "Interest Rates: 3-Month or 90-Day Rates and Yields: Interbank Rates: Total for Indonesia",
@@ -8688,6 +9663,13 @@
 "p": "OECD",
 "s": "IRL.M.IR3TIB.PA._Z._Z._Z",
 "u": 2
+},
+"IR3TIB01ILM156N": {
+"f": "oecd:KEI",
+"n": "Interest Rates: 3-Month or 90-Day Rates and Yields: Interbank Rates: Total for Israel",
+"p": "OECD",
+"s": "ISR.M.IR3TIB.PA._Z._Z._Z",
+"u": 1
 },
 "IR3TIB01ISM156N": {
 "f": "oecd:KEI",
@@ -8717,6 +9699,13 @@
 "s": "KOR.M.IR3TIB.PA._Z._Z._Z",
 "u": 4
 },
+"IR3TIB01LUM156N": {
+"f": "oecd:KEI",
+"n": "Interest Rates: 3-Month or 90-Day Rates and Yields: Interbank Rates: Total for Luxembourg",
+"p": "OECD",
+"s": "LUX.M.IR3TIB.PA._Z._Z._Z",
+"u": 1
+},
 "IR3TIB01MXM156N": {
 "f": "oecd:KEI",
 "n": "Interest Rates: 3-Month or 90-Day Rates and Yields: Interbank Rates: Total for Mexico",
@@ -8745,12 +9734,40 @@
 "s": "NZL.M.IR3TIB.PA._Z._Z._Z",
 "u": 3
 },
+"IR3TIB01PLM156N": {
+"f": "oecd:KEI",
+"n": "Interest Rates: 3-Month or 90-Day Rates and Yields: Interbank Rates: Total for Poland",
+"p": "OECD",
+"s": "POL.M.IR3TIB.PA._Z._Z._Z",
+"u": 1
+},
+"IR3TIB01PTM156N": {
+"f": "oecd:KEI",
+"n": "Interest Rates: 3-Month or 90-Day Rates and Yields: Interbank Rates: Total for Portugal",
+"p": "OECD",
+"s": "PRT.M.IR3TIB.PA._Z._Z._Z",
+"u": 1
+},
 "IR3TIB01SEM156N": {
 "f": "oecd:KEI",
 "n": "Interest Rates: 3-Month or 90-Day Rates and Yields: Interbank Rates: Total for Sweden",
 "p": "OECD",
 "s": "SWE.M.IR3TIB.PA._Z._Z._Z",
 "u": 3
+},
+"IR3TIB01SIM156N": {
+"f": "oecd:KEI",
+"n": "Interest Rates: 3-Month or 90-Day Rates and Yields: Interbank Rates: Total for Slovenia",
+"p": "OECD",
+"s": "SVN.M.IR3TIB.PA._Z._Z._Z",
+"u": 1
+},
+"IR3TIB01SKM156N": {
+"f": "oecd:KEI",
+"n": "Interest Rates: 3-Month or 90-Day Rates and Yields: Interbank Rates: Total for Slovak Repu",
+"p": "OECD",
+"s": "SVK.M.IR3TIB.PA._Z._Z._Z",
+"u": 1
 },
 "IR3TIB01TRM156N": {
 "f": "oecd:KEI",
@@ -8778,6 +9795,31 @@
 "n": "Interest Rates: 3-Month or 90-Day Rates and Yields: Treasury Securities: Total for China",
 "p": "OECD",
 "s": "CHN.M.IR3TIB.PA._Z._Z._Z",
+"u": 1
+},
+"IRLPRINTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Ireland",
+"p": "OECD",
+"rev": 1,
+"s": "IRL.M.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"IRLPRMNTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Manufacturing: Total Manufacturing for Ireland",
+"p": "OECD",
+"rev": 1,
+"s": "IRL.M.PRVM.GR.C.Y.GY",
+"short": "1976-07-01",
+"u": 1
+},
+"IRLPROINDMISMEI": {
+"f": "oecd:KEI",
+"n": "Production, Sales, Work Started and Orders: Production Volume: Economic Activity: Industry",
+"p": "OECD",
+"rev": 1,
+"s": "IRL.M.PRVM.IX.BTE.Y._Z",
 "u": 1
 },
 "IRLTLT01ATM156N": {
@@ -8969,6 +10011,13 @@
 "s": "PRT.M.IRLT.PA._Z._Z._Z",
 "u": 4
 },
+"IRLTLT01RUM156N": {
+"f": "oecd:KEI",
+"n": "Interest Rates: Long-Term Government Bond Yields: 10-Year: Main (Including Benchmark) for ",
+"p": "OECD",
+"s": "RUS.M.IRLT.PA._Z._Z._Z",
+"u": 1
+},
 "IRLTLT01SEM156N": {
 "f": "oecd:KEI",
 "n": "Interest Rates: Long-Term Government Bond Yields: 10-Year: Main (Including Benchmark) for ",
@@ -9154,6 +10203,38 @@
 "s": "ISR.M.TOVM.GR.G47.Y.GY",
 "u": 1
 },
+"ITALOLITONOSTSAM": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Leading Indicator (CLI) Normalized for Italy",
+"p": "OECD",
+"rev": 1,
+"s": "ITA.M.LI.IX._Z.NOR.IX._Z.H",
+"u": 1
+},
+"ITAPRINTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Italy",
+"p": "OECD",
+"rev": 1,
+"s": "ITA.M.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"ITAPRMNTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Manufacturing: Total Manufacturing for Italy",
+"p": "OECD",
+"rev": 1,
+"s": "ITA.M.PRVM.GR.C.Y.GY",
+"u": 1
+},
+"ITAPROINDMISMEI": {
+"f": "oecd:KEI",
+"n": "Production, Sales, Work Started and Orders: Production Volume: Economic Activity: Industry",
+"p": "OECD",
+"rev": 1,
+"s": "ITA.M.PRVM.IX.BTE.Y._Z",
+"u": 5
+},
 "ITASLRTTO01GYSAM": {
 "f": "oecd:KEI",
 "n": "Sales: Retail Trade: Total Retail Trade: Volume for Italy",
@@ -9189,6 +10270,14 @@
 "s": "JPN.M.CP.IX._Z._Z._Z",
 "u": 6
 },
+"JPNLOLITONOSTSAM": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Leading Indicator (CLI) Normalized for Japan",
+"p": "OECD",
+"rev": 1,
+"s": "JPN.M.LI.IX._Z.NOR.IX._Z.H",
+"u": 3
+},
 "JPNPRINTO01GYSAM": {
 "f": "oecd:KEI",
 "n": "Production: Industry: Total Industry Excluding Construction for Japan",
@@ -9201,6 +10290,22 @@
 "n": "Production: Manufacturing: Total Manufacturing for Japan",
 "p": "OECD",
 "s": "JPN.M.PRVM.GR.C.Y.GY",
+"u": 3
+},
+"JPNPRMNTO01IXOBM": {
+"f": "oecd:INDSERV",
+"n": "Production, Sales, Work Started and Orders: Production Volume: Economic Activity: Manufact",
+"p": "OECD",
+"rev": 1,
+"s": "JPN.M.PRVM.IX.C.N._Z._Z.N",
+"u": 1
+},
+"JPNPROINDMISMEI": {
+"f": "oecd:KEI",
+"n": "Production, Sales, Work Started and Orders: Production Volume: Economic Activity: Industry",
+"p": "OECD",
+"rev": 1,
+"s": "JPN.M.PRVM.IX.BTE.Y._Z",
 "u": 3
 },
 "JPNSLRTTO01GYSAM": {
@@ -9322,6 +10427,14 @@
 "s": "KCFSI",
 "u": 20
 },
+"KORLOLITONOSTSAM": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Leading Indicator (CLI) Normalized for Korea",
+"p": "OECD",
+"rev": 1,
+"s": "KOR.M.LI.IX._Z.NOR.IX._Z.H",
+"u": 5
+},
 "KORPRINTO01GYSAM": {
 "f": "oecd:KEI",
 "n": "Production: Industry: Total Industry Excluding Construction for Korea",
@@ -9335,6 +10448,14 @@
 "p": "OECD",
 "s": "KOR.M.PRVM.GR.C.Y.GY",
 "u": 1
+},
+"KORPROINDMISMEI": {
+"f": "oecd:KEI",
+"n": "Production, Sales, Work Started and Orders: Production Volume: Economic Activity: Industry",
+"p": "OECD",
+"rev": 1,
+"s": "KOR.M.PRVM.IX.BTE.Y._Z",
+"u": 4
 },
 "KORSLRTTO01GYSAM": {
 "f": "oecd:KEI",
@@ -9364,6 +10485,166 @@
 "p": "OECD",
 "s": "CHL.M.EMP.PS._T.Y._Z",
 "u": 1
+},
+"LFEMTTTTFIQ647S": {
+"f": "oecd:LFS",
+"k": 3,
+"n": "Infra-Annual Labor Statistics: Employment Total: 15 Years or over for Finland",
+"p": "OECD",
+"rev": 1,
+"s": "FIN.EMP.PS._Z.Y._T.Y_GE15._Z.Q",
+"u": 1
+},
+"LMUNRLTTATM647S": {
+"f": "oecd:REGUN",
+"n": "Infra-Annual Registered Unemployment and Job Vacancies: Total Economy: Registered Unemploy",
+"p": "OECD",
+"rev": 1,
+"s": "AUT.REG_UNE.PS._Z.Y.S1.M",
+"u": 1
+},
+"LMUNRLTTBEM647S": {
+"f": "oecd:REGUN",
+"n": "Infra-Annual Registered Unemployment and Job Vacancies: Total Economy: Registered Unemploy",
+"p": "OECD",
+"rev": 1,
+"s": "BEL.REG_UNE.PS._Z.Y.S1.M",
+"u": 1
+},
+"LMUNRLTTCHM647S": {
+"f": "oecd:REGUN",
+"n": "Infra-Annual Registered Unemployment and Job Vacancies: Total Economy: Registered Unemploy",
+"p": "OECD",
+"rev": 1,
+"s": "CHE.REG_UNE.PS._Z.Y.S1.M",
+"u": 1
+},
+"LMUNRLTTCZM647S": {
+"f": "oecd:REGUN",
+"n": "Infra-Annual Registered Unemployment and Job Vacancies: Total Economy: Registered Unemploy",
+"p": "OECD",
+"rev": 1,
+"s": "CZE.REG_UNE.PS._Z.Y.S1.M",
+"u": 1
+},
+"LMUNRLTTDEM647S": {
+"f": "oecd:REGUN",
+"n": "Infra-Annual Registered Unemployment and Job Vacancies: Total Economy: Registered Unemploy",
+"p": "OECD",
+"rev": 1,
+"s": "DEU.REG_UNE.PS._Z.Y.S1.M",
+"u": 1
+},
+"LMUNRLTTEEM647S": {
+"f": "oecd:REGUN",
+"n": "Infra-Annual Registered Unemployment and Job Vacancies: Total Economy: Registered Unemploy",
+"p": "OECD",
+"rev": 1,
+"s": "EST.REG_UNE.PS._Z.Y.S1.M",
+"u": 1
+},
+"LMUNRLTTESM647S": {
+"f": "oecd:REGUN",
+"n": "Infra-Annual Registered Unemployment and Job Vacancies: Total Economy: Registered Unemploy",
+"p": "OECD",
+"rev": 1,
+"s": "ESP.REG_UNE.PS._Z.Y.S1.M",
+"u": 1
+},
+"LMUNRLTTFIM647S": {
+"f": "oecd:REGUN",
+"n": "Infra-Annual Registered Unemployment and Job Vacancies: Total Economy: Registered Unemploy",
+"p": "OECD",
+"rev": 1,
+"s": "FIN.REG_UNE.PS._Z.Y.S1.M",
+"u": 1
+},
+"LMUNRLTTFRM647S": {
+"f": "oecd:REGUN",
+"n": "Infra-Annual Registered Unemployment and Job Vacancies: Total Economy: Registered Unemploy",
+"p": "OECD",
+"rev": 1,
+"s": "FRA.REG_UNE.PS._Z.Y.S1.M",
+"u": 1
+},
+"LMUNRLTTGBM647S": {
+"f": "oecd:REGUN",
+"n": "Infra-Annual Registered Unemployment and Job Vacancies: Total Economy: Registered Unemploy",
+"p": "OECD",
+"rev": 1,
+"s": "GBR.REG_UNE.PS._Z.Y.S1.M",
+"u": 1
+},
+"LMUNRLTTHUM647S": {
+"f": "oecd:REGUN",
+"n": "Infra-Annual Registered Unemployment and Job Vacancies: Total Economy: Registered Unemploy",
+"p": "OECD",
+"rev": 1,
+"s": "HUN.REG_UNE.PS._Z.Y.S1.M",
+"u": 1
+},
+"LMUNRLTTIEM647S": {
+"f": "oecd:REGUN",
+"n": "Infra-Annual Registered Unemployment and Job Vacancies: Total Economy: Registered Unemploy",
+"p": "OECD",
+"rev": 1,
+"s": "IRL.REG_UNE.PS._Z.Y.S1.M",
+"u": 1
+},
+"LMUNRLTTLUM647S": {
+"f": "oecd:REGUN",
+"n": "Infra-Annual Registered Unemployment and Job Vacancies: Total Economy: Registered Unemploy",
+"p": "OECD",
+"rev": 1,
+"s": "LUX.REG_UNE.PS._Z.Y.S1.M",
+"u": 1
+},
+"LMUNRLTTNOM647S": {
+"f": "oecd:REGUN",
+"n": "Infra-Annual Registered Unemployment and Job Vacancies: Total Economy: Registered Unemploy",
+"p": "OECD",
+"rev": 1,
+"s": "NOR.REG_UNE.PS._Z.Y.S1.M",
+"u": 1
+},
+"LMUNRLTTPLM647S": {
+"f": "oecd:REGUN",
+"n": "Infra-Annual Registered Unemployment and Job Vacancies: Total Economy: Registered Unemploy",
+"p": "OECD",
+"rev": 1,
+"s": "POL.REG_UNE.PS._Z.Y.S1.M",
+"u": 1
+},
+"LMUNRLTTRUM647S": {
+"f": "oecd:REGUN",
+"n": "Infra-Annual Registered Unemployment and Job Vacancies: Total Economy: Registered Unemploy",
+"p": "OECD",
+"s": "RUS.REG_UNE.PS._Z.Y.S1.M",
+"u": 1
+},
+"LMUNRLTTSEM647S": {
+"f": "oecd:REGUN",
+"n": "Infra-Annual Registered Unemployment and Job Vacancies: Total Economy: Registered Unemploy",
+"p": "OECD",
+"rev": 1,
+"s": "SWE.REG_UNE.PS._Z.Y.S1.M",
+"u": 1
+},
+"LMUNRLTTTRM647S": {
+"f": "oecd:REGUN",
+"n": "Infra-Annual Registered Unemployment and Job Vacancies: Total Economy: Registered Unemploy",
+"p": "OECD",
+"rev": 1,
+"s": "TUR.REG_UNE.PS._Z.Y.S1.M",
+"u": 1
+},
+"LMUNRRTTCHM156S": {
+"f": "oecd:REGUN",
+"n": "Infra-Annual Registered Unemployment and Job Vacancies: Total Economy: Registered Unemploy",
+"p": "OECD",
+"rev": 1,
+"s": "CHE.REG_UNE.PS.G1.Y.S1.M",
+"u": 5
 },
 "LNS11300060": {
 "f": "bls:ln.data.1.AllData",
@@ -9696,6 +10977,21 @@
 "s": "B1020NCBAM",
 "u": 2
 },
+"LREM64TTCLM156S": {
+"f": "oecd:LFS",
+"n": "Infra-Annual Labor Statistics: Employment Rate Total: From 15 to 64 Years for Chile",
+"p": "OECD",
+"s": "CHL.EMP_WAP.PT_WAP_SUB._Z.Y._T.Y15T64._Z.M",
+"u": 1
+},
+"LREM64TTFIQ156S": {
+"f": "oecd:LFS",
+"n": "Infra-Annual Labor Statistics: Employment Rate Total: From 15 to 64 Years for Finland",
+"p": "OECD",
+"rev": 1,
+"s": "FIN.EMP_WAP.PT_WAP_SUB._Z.Y._T.Y15T64._Z.Q",
+"u": 1
+},
 "LRHU24TTJPM156S": {
 "f": "oecd:UNE",
 "n": "Infra-Annual Labor Statistics: Monthly Unemployment Rate Total: From 15 to 24 Years for Ja",
@@ -9709,6 +11005,14 @@
 "p": "OECD",
 "s": "AUT.UNE_LF_M.PT_LF_SUB._Z.Y._T.Y_GE15._Z.M",
 "u": 2
+},
+"LRHUTTTTAUM156S": {
+"f": "oecd:UNE",
+"n": "Infra-Annual Labor Statistics: Monthly Unemployment Rate Total: 15 Years or over for Austr",
+"p": "OECD",
+"rev": 1,
+"s": "AUS.UNE_LF_M.PT_LF_SUB._Z.Y._T.Y_GE15._Z.M",
+"u": 3
 },
 "LRHUTTTTBEM156S": {
 "f": "oecd:UNE",
@@ -9927,11 +11231,40 @@
 "s": "TUR.UNE_LF_M.PT_LF_SUB._Z.Y._T.Y_GE15._Z.M",
 "u": 2
 },
+"LRUN64TTUSA156N": {
+"f": "oecd:LFS",
+"n": "Infra-Annual Labor Statistics: Unemployment Rate Total: From 15 to 64 Years for United Sta",
+"p": "OECD",
+"s": "USA.UNE_LF.PT_LF_SUB._Z.Y._T.Y15T64._Z.A",
+"u": 1
+},
+"LRUN64TTUSQ156S": {
+"f": "oecd:LFS",
+"n": "Infra-Annual Labor Statistics: Unemployment Rate Total: From 15 to 64 Years for United Sta",
+"p": "OECD",
+"rev": 1,
+"s": "USA.UNE_LF.PT_LF_SUB._Z.Y._T.Y15T64._Z.Q",
+"u": 1
+},
 "LRUNTTTTCAM156S": {
 "f": "oecd:UNE",
 "n": "Infra-Annual Labor Statistics: Unemployment Rate Total: 15 Years or over for Canada",
 "p": "OECD",
 "s": "CAN.UNE_LF_M.PT_LF_SUB._Z.Y._T.Y_GE15._Z.M",
+"u": 1
+},
+"LRUNTTTTRUQ156S": {
+"f": "oecd:LFS",
+"n": "Infra-Annual Labor Statistics: Unemployment Rate Total: 15 Years or over for Russia",
+"p": "OECD",
+"s": "RUS.UNE_LF.PT_LF_SUB._Z.Y._T.Y_GE15._Z.Q",
+"u": 1
+},
+"LRUNTTTTZAQ156S": {
+"f": "oecd:LFS",
+"n": "Infra-Annual Labor Statistics: Unemployment Rate Total: 15 Years or over for South Africa",
+"p": "OECD",
+"s": "ZAF.UNE_LF.PT_LF_SUB._Z.Y._T.Y_GE15._Z.Q",
 "u": 1
 },
 "LTDACBW027SBOG": {
@@ -9975,6 +11308,30 @@
 "n": "Sales: Retail Trade: Total Retail Trade: Volume for Lithuania",
 "p": "OECD",
 "s": "LTU.M.TOVM.GR.G47.Y.GY",
+"u": 1
+},
+"LUXPRINTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Luxembourg",
+"p": "OECD",
+"rev": 1,
+"s": "LUX.M.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"LUXPRMNTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Manufacturing: Total Manufacturing for Luxembourg",
+"p": "OECD",
+"rev": 1,
+"s": "LUX.M.PRVM.GR.C.Y.GY",
+"u": 1
+},
+"LUXSLRTTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for Luxembourg",
+"p": "OECD",
+"rev": 1,
+"s": "LUX.M.TOVM.GR.G47.Y.GY",
 "u": 1
 },
 "LVAPRINTO01GYSAM": {
@@ -10026,6 +11383,24 @@
 "s": "M2.M",
 "u": 58
 },
+"MABMM301EZM189S": {
+"f": "oecd:MONAGG",
+"k": 6,
+"n": "Monetary Aggregates and Their Components: Broad Money and Components: M3 for Euro Area (19",
+"p": "OECD",
+"rev": 1,
+"s": "EA20.M.MABM.XDC._Z.Y._Z._Z.N",
+"u": 4
+},
+"MABMM301JPM189S": {
+"f": "oecd:MONAGG",
+"k": 6,
+"n": "Monetary Aggregates and Their Components: Broad Money and Components: M3 for Japan",
+"p": "OECD",
+"rev": 1,
+"s": "JPN.M.MABM.XDC._Z.Y._Z._Z.N",
+"u": 6
+},
 "MABMM301USA657S": {
 "f": "oecd:KEI",
 "n": "Monetary Aggregates and Their Components: Broad Money and Components: M3 for United States",
@@ -10039,6 +11414,24 @@
 "p": "Bureau of Labor Statistics",
 "s": "CES3000000001",
 "u": 21
+},
+"MANMM101EZM189S": {
+"f": "oecd:MONAGG",
+"k": 6,
+"n": "Monetary Aggregates and Their Components: Narrow Money and Components: M1 and Components: ",
+"p": "OECD",
+"rev": 1,
+"s": "EA20.M.MANM.XDC._Z.Y._Z._Z.N",
+"u": 4
+},
+"MANMM101JPM189S": {
+"f": "oecd:MONAGG",
+"k": 6,
+"n": "Monetary Aggregates and Their Components: Narrow Money and Components: M1 and Components: ",
+"p": "OECD",
+"rev": 1,
+"s": "JPN.M.MANM.XDC._Z.Y._Z._Z.N",
+"u": 2
 },
 "MAUR": {
 "f": "bls:la.data.3.AllStatesS",
@@ -10117,6 +11510,13 @@
 "s": "MDL.M",
 "u": 1
 },
+"MDSP": {
+"f": "frb:DSR",
+"n": "Mortgage Debt Service Payments as a Percent of Disposable Personal Income",
+"p": "Federal Reserve Board",
+"s": "MORTGAGE_DSR_RATIO",
+"u": 1
+},
 "MDUR": {
 "f": "bls:la.data.3.AllStatesS",
 "n": "Unemployment Rate in Maryland",
@@ -10155,6 +11555,37 @@
 "s": "LASST230000000000003",
 "u": 2
 },
+"MEXLOLITOAASTSAM": {
+"f": "oecd:KEI",
+"n": "Leading Indicators OECD: Leading Indicators: Composite Leading Indicator: Amplitude Adjust",
+"p": "OECD",
+"s": "MEX.M.LI.IX._T.AA._Z",
+"u": 1
+},
+"MEXLOLITONOSTSAM": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Leading Indicator (CLI) Normalized for Mexico",
+"p": "OECD",
+"rev": 1,
+"s": "MEX.M.LI.IX._Z.NOR.IX._Z.H",
+"u": 3
+},
+"MEXPRMNTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Manufacturing: Total Manufacturing for Mexico",
+"p": "OECD",
+"rev": 1,
+"s": "MEX.M.PRVM.GR.C.Y.GY",
+"u": 1
+},
+"MEXSLRTTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for Mexico",
+"p": "OECD",
+"rev": 1,
+"s": "MEX.M.TOVM.GR.G47.Y.GY",
+"u": 1
+},
 "MICH": {
 "f": "csv:scapx",
 "n": "University of Michigan: Inflation Expectation",
@@ -10174,6 +11605,13 @@
 "n": "Gross Domestic Product for Morocco",
 "p": "World Bank",
 "s": "NY.GDP.MKTP.CD.MAR",
+"u": 1
+},
+"MKTGNIUSA646NWDB": {
+"f": "wb:NY.GNP.MKTP.CD",
+"n": "Gross National Income for United States",
+"p": "World Bank",
+"s": "NY.GNP.MKTP.CD.USA",
 "u": 1
 },
 "MMMFFAQ027S": {
@@ -10376,6 +11814,22 @@
 "n": "National Accounts: GDP by Expenditure: Constant Prices: Gross Domestic Product: Total for ",
 "p": "OECD",
 "s": "DEU.Q.B1GQ_Q.GR._T.Y.G1",
+"u": 1
+},
+"NAEXKP01ESQ657S": {
+"f": "oecd:KEI",
+"n": "National Accounts: GDP by Expenditure: Constant Prices: Gross Domestic Product: Total for ",
+"p": "OECD",
+"rev": 1,
+"s": "ESP.Q.B1GQ_Q.GR._T.Y.G1",
+"u": 1
+},
+"NAEXKP01FIQ657S": {
+"f": "oecd:KEI",
+"n": "National Accounts: GDP by Expenditure: Constant Prices: Gross Domestic Product: Total for ",
+"p": "OECD",
+"rev": 1,
+"s": "FIN.Q.B1GQ_Q.GR._T.Y.G1",
 "u": 1
 },
 "NAEXKP01FRQ657S": {
@@ -10781,6 +12235,31 @@
 "p": "Federal Reserve Board",
 "s": "DTCTLN.M",
 "u": 5
+},
+"NORPRINTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Norway",
+"p": "OECD",
+"rev": 1,
+"s": "NOR.M.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"NORPRMNTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Manufacturing: Total Manufacturing for Norway",
+"p": "OECD",
+"rev": 1,
+"s": "NOR.M.PRVM.GR.C.Y.GY",
+"u": 1
+},
+"NORSLRTTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for Norway",
+"p": "OECD",
+"rev": 1,
+"s": "NOR.M.TOVM.GR.G47.Y.GY",
+"short": "1961-01-01",
+"u": 1
 },
 "NVUR": {
 "f": "bls:la.data.3.AllStatesS",
@@ -11558,6 +13037,14 @@
 "s": "POL.M.PRVM.GR.C.Y.GY",
 "u": 1
 },
+"POLPROINDMISMEI": {
+"f": "oecd:KEI",
+"n": "Production, Sales, Work Started and Orders: Production Volume: Economic Activity: Industry",
+"p": "OECD",
+"rev": 1,
+"s": "POL.M.PRVM.IX.BTE.Y._Z",
+"u": 1
+},
 "POLSLRTTO01GYSAM": {
 "f": "oecd:KEI",
 "n": "Sales: Retail Trade: Total Retail Trade: Volume for Poland",
@@ -11650,11 +13137,260 @@
 "s": "A011RC",
 "u": 2
 },
+"PRINTO01ATQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Austria",
+"p": "OECD",
+"rev": 1,
+"s": "AUT.Q.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"PRINTO01AUQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Australia",
+"p": "OECD",
+"s": "AUS.Q.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"PRINTO01BEQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Belgium",
+"p": "OECD",
+"rev": 1,
+"s": "BEL.Q.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"PRINTO01BRQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Brazil",
+"p": "OECD",
+"s": "BRA.Q.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"PRINTO01CAQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Canada",
+"p": "OECD",
+"s": "CAN.Q.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
 "PRINTO01CHQ657S": {
 "f": "oecd:KEI",
 "n": "Production: Industry: Total Industry Excluding Construction for Switzerland",
 "p": "OECD",
 "s": "CHE.Q.PRVM.GR.BTE.Y.G1",
+"u": 1
+},
+"PRINTO01CHQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Switzerland",
+"p": "OECD",
+"s": "CHE.Q.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"PRINTO01CLQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Chile",
+"p": "OECD",
+"s": "CHL.Q.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"PRINTO01CZQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Czech Republic",
+"p": "OECD",
+"rev": 1,
+"s": "CZE.Q.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"PRINTO01DEQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Germany",
+"p": "OECD",
+"s": "DEU.Q.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"PRINTO01DKQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Denmark",
+"p": "OECD",
+"s": "DNK.Q.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"PRINTO01EEQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Estonia",
+"p": "OECD",
+"rev": 1,
+"s": "EST.Q.PRVM.GR.BTE.Y.GY",
+"short": "1998-01-01",
+"u": 1
+},
+"PRINTO01ESQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Spain",
+"p": "OECD",
+"s": "ESP.Q.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"PRINTO01EZQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Euro Area (19 Countries)",
+"p": "OECD",
+"rev": 1,
+"s": "EA20.Q.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"PRINTO01FIQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Finland",
+"p": "OECD",
+"s": "FIN.Q.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"PRINTO01FRQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for France",
+"p": "OECD",
+"s": "FRA.Q.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"PRINTO01GBQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for United Kingdom",
+"p": "OECD",
+"s": "GBR.Q.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"PRINTO01GRQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Greece",
+"p": "OECD",
+"rev": 1,
+"s": "GRC.Q.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"PRINTO01HUQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Hungary",
+"p": "OECD",
+"rev": 1,
+"s": "HUN.Q.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"PRINTO01IEQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Ireland",
+"p": "OECD",
+"rev": 1,
+"s": "IRL.Q.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"PRINTO01ILQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Israel",
+"p": "OECD",
+"s": "ISR.Q.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"PRINTO01INQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for India",
+"p": "OECD",
+"s": "IND.Q.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"PRINTO01ITQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Italy",
+"p": "OECD",
+"rev": 1,
+"s": "ITA.Q.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"PRINTO01LUQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Luxembourg",
+"p": "OECD",
+"rev": 1,
+"s": "LUX.Q.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"PRINTO01NLQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Netherlands",
+"p": "OECD",
+"s": "NLD.Q.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"PRINTO01NOQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Norway",
+"p": "OECD",
+"rev": 1,
+"s": "NOR.Q.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"PRINTO01NZQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for New Zealand",
+"p": "OECD",
+"rev": 1,
+"s": "NZL.Q.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"PRINTO01PLQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Poland",
+"p": "OECD",
+"s": "POL.Q.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"PRINTO01PTQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Portugal",
+"p": "OECD",
+"s": "PRT.Q.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"PRINTO01RUQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Russia",
+"p": "OECD",
+"s": "RUS.Q.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"PRINTO01SEQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Sweden",
+"p": "OECD",
+"rev": 1,
+"s": "SWE.Q.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"PRINTO01SIQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Slovenia",
+"p": "OECD",
+"rev": 1,
+"s": "SVN.Q.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"PRINTO01SKQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Slovak Republic",
+"p": "OECD",
+"rev": 1,
+"s": "SVK.Q.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"PRINTO01TRQ659S": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Turkey",
+"p": "OECD",
+"rev": 1,
+"s": "TUR.Q.PRVM.GR.BTE.Y.GY",
+"short": "1985-01-01",
 "u": 1
 },
 "PRINTO01USQ659S": {
@@ -11671,6 +13407,13 @@
 "s": "price_reduced_count",
 "u": 1
 },
+"PRMNTO01BRA657S": {
+"f": "oecd:KEI",
+"n": "Production: Manufacturing: Total Manufacturing for Brazil",
+"p": "OECD",
+"s": "BRA.A.PRVM.GR.C.Y.GY",
+"u": 1
+},
 "PRMNTO01CHQ657S": {
 "f": "oecd:KEI",
 "n": "Production: Manufacturing: Total Manufacturing for Switzerland",
@@ -11683,6 +13426,15 @@
 "n": "Production: Manufacturing: Total Manufacturing for France",
 "p": "OECD",
 "s": "FRA.A.PRVM.GR.C.Y.GY",
+"u": 1
+},
+"PRMNTO01ITA657S": {
+"f": "oecd:KEI",
+"n": "Production: Manufacturing: Total Manufacturing for Italy",
+"p": "OECD",
+"rev": 1,
+"s": "ITA.A.PRVM.GR.C.Y.GY",
+"short": "1956-01-01",
 "u": 1
 },
 "PRMNTO01USA657S": {
@@ -11732,6 +13484,14 @@
 "n": "Production: Manufacturing: Total Manufacturing for Portugal",
 "p": "OECD",
 "s": "PRT.M.PRVM.GR.C.Y.GY",
+"u": 1
+},
+"PRTPROINDMISMEI": {
+"f": "oecd:KEI",
+"n": "Production, Sales, Work Started and Orders: Production Volume: Economic Activity: Industry",
+"p": "OECD",
+"rev": 1,
+"s": "PRT.M.PRVM.IX.BTE.Y._Z",
 "u": 1
 },
 "PRTSLRTTO01GYSAM": {
@@ -12490,6 +14250,930 @@
 "s": "DTCTLR.M",
 "u": 9
 },
+"RGDPNAALA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Albania",
+"p": "Penn World Table",
+"s": "ALB|rgdpna",
+"u": 1
+},
+"RGDPNAAMA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Armenia",
+"p": "Penn World Table",
+"s": "ARM|rgdpna",
+"u": 1
+},
+"RGDPNAATA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Austria",
+"p": "Penn World Table",
+"s": "AUT|rgdpna",
+"u": 1
+},
+"RGDPNAAZA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Azerbaijan",
+"p": "Penn World Table",
+"s": "AZE|rgdpna",
+"u": 1
+},
+"RGDPNABBA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Barbados",
+"p": "Penn World Table",
+"s": "BRB|rgdpna",
+"u": 1
+},
+"RGDPNABDA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Bangladesh",
+"p": "Penn World Table",
+"s": "BGD|rgdpna",
+"u": 1
+},
+"RGDPNABEA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Belgium",
+"p": "Penn World Table",
+"s": "BEL|rgdpna",
+"u": 1
+},
+"RGDPNABGA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Bulgaria",
+"p": "Penn World Table",
+"s": "BGR|rgdpna",
+"u": 1
+},
+"RGDPNABHA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Bahrain",
+"p": "Penn World Table",
+"s": "BHR|rgdpna",
+"u": 1
+},
+"RGDPNABIA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Burundi",
+"p": "Penn World Table",
+"s": "BDI|rgdpna",
+"u": 1
+},
+"RGDPNABJA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Benin",
+"p": "Penn World Table",
+"s": "BEN|rgdpna",
+"u": 1
+},
+"RGDPNABMA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Bermuda",
+"p": "Penn World Table",
+"s": "BMU|rgdpna",
+"u": 1
+},
+"RGDPNABNA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Brunei Darussalam",
+"p": "Penn World Table",
+"s": "BRN|rgdpna",
+"u": 1
+},
+"RGDPNABOA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for the Plurinational State of Bolivia",
+"p": "Penn World Table",
+"s": "BOL|rgdpna",
+"u": 1
+},
+"RGDPNABSA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Bahamas",
+"p": "Penn World Table",
+"s": "BHS|rgdpna",
+"u": 1
+},
+"RGDPNABTA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Bhutan",
+"p": "Penn World Table",
+"s": "BTN|rgdpna",
+"u": 1
+},
+"RGDPNABWA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Botswana",
+"p": "Penn World Table",
+"s": "BWA|rgdpna",
+"u": 1
+},
+"RGDPNABYA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Belarus",
+"p": "Penn World Table",
+"s": "BLR|rgdpna",
+"u": 1
+},
+"RGDPNACDA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for the Democratic Republic of the Congo",
+"p": "Penn World Table",
+"s": "COD|rgdpna",
+"u": 1
+},
+"RGDPNACHA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Switzerland",
+"p": "Penn World Table",
+"s": "CHE|rgdpna",
+"u": 1
+},
+"RGDPNACIA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Cote d'Ivoire",
+"p": "Penn World Table",
+"s": "CIV|rgdpna",
+"u": 1
+},
+"RGDPNACLA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Chile",
+"p": "Penn World Table",
+"s": "CHL|rgdpna",
+"u": 1
+},
+"RGDPNACMA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Cameroon",
+"p": "Penn World Table",
+"s": "CMR|rgdpna",
+"u": 1
+},
+"RGDPNACNA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for China",
+"p": "Penn World Table",
+"s": "CHN|rgdpna",
+"u": 1
+},
+"RGDPNACOA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Colombia",
+"p": "Penn World Table",
+"s": "COL|rgdpna",
+"u": 1
+},
+"RGDPNACRA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Costa Rica",
+"p": "Penn World Table",
+"s": "CRI|rgdpna",
+"u": 1
+},
+"RGDPNACVA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Cape Verde",
+"p": "Penn World Table",
+"s": "CPV|rgdpna",
+"u": 1
+},
+"RGDPNACYA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Cyprus",
+"p": "Penn World Table",
+"s": "CYP|rgdpna",
+"u": 1
+},
+"RGDPNACZA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Czech Republic",
+"p": "Penn World Table",
+"s": "CZE|rgdpna",
+"u": 1
+},
+"RGDPNADJA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Djibouti",
+"p": "Penn World Table",
+"s": "DJI|rgdpna",
+"u": 1
+},
+"RGDPNADKA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Denmark",
+"p": "Penn World Table",
+"s": "DNK|rgdpna",
+"u": 1
+},
+"RGDPNAECA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Ecuador",
+"p": "Penn World Table",
+"s": "ECU|rgdpna",
+"u": 1
+},
+"RGDPNAEEA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Estonia",
+"p": "Penn World Table",
+"s": "EST|rgdpna",
+"u": 1
+},
+"RGDPNAEGA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Egypt",
+"p": "Penn World Table",
+"s": "EGY|rgdpna",
+"u": 1
+},
+"RGDPNAESA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Spain",
+"p": "Penn World Table",
+"s": "ESP|rgdpna",
+"u": 1
+},
+"RGDPNAETA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Ethiopia",
+"p": "Penn World Table",
+"s": "ETH|rgdpna",
+"u": 1
+},
+"RGDPNAFIA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Finland",
+"p": "Penn World Table",
+"s": "FIN|rgdpna",
+"u": 1
+},
+"RGDPNAFJA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Fiji",
+"p": "Penn World Table",
+"s": "FJI|rgdpna",
+"u": 1
+},
+"RGDPNAGAA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Gabon",
+"p": "Penn World Table",
+"s": "GAB|rgdpna",
+"u": 1
+},
+"RGDPNAGBA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for United Kingdom",
+"p": "Penn World Table",
+"s": "GBR|rgdpna",
+"u": 1
+},
+"RGDPNAGEA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Georgia",
+"p": "Penn World Table",
+"s": "GEO|rgdpna",
+"u": 1
+},
+"RGDPNAGHA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Ghana",
+"p": "Penn World Table",
+"s": "GHA|rgdpna",
+"u": 1
+},
+"RGDPNAGMA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Gambia",
+"p": "Penn World Table",
+"s": "GMB|rgdpna",
+"u": 1
+},
+"RGDPNAGNA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Guinea",
+"p": "Penn World Table",
+"s": "GIN|rgdpna",
+"u": 1
+},
+"RGDPNAGRA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Greece",
+"p": "Penn World Table",
+"s": "GRC|rgdpna",
+"u": 1
+},
+"RGDPNAGTA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Guatemala",
+"p": "Penn World Table",
+"s": "GTM|rgdpna",
+"u": 1
+},
+"RGDPNAHKA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Hong Kong",
+"p": "Penn World Table",
+"s": "HKG|rgdpna",
+"u": 1
+},
+"RGDPNAHNA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Honduras",
+"p": "Penn World Table",
+"s": "HND|rgdpna",
+"u": 1
+},
+"RGDPNAHRA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Croatia",
+"p": "Penn World Table",
+"s": "HRV|rgdpna",
+"u": 1
+},
+"RGDPNAHUA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Hungary",
+"p": "Penn World Table",
+"s": "HUN|rgdpna",
+"u": 1
+},
+"RGDPNAIEA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Ireland",
+"p": "Penn World Table",
+"s": "IRL|rgdpna",
+"u": 1
+},
+"RGDPNAILA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Israel",
+"p": "Penn World Table",
+"s": "ISR|rgdpna",
+"u": 1
+},
+"RGDPNAINA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for India",
+"p": "Penn World Table",
+"s": "IND|rgdpna",
+"u": 1
+},
+"RGDPNAIQA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Iraq",
+"p": "Penn World Table",
+"s": "IRQ|rgdpna",
+"u": 1
+},
+"RGDPNAIRA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Islamic Republic of Iran",
+"p": "Penn World Table",
+"s": "IRN|rgdpna",
+"u": 1
+},
+"RGDPNAISA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Iceland",
+"p": "Penn World Table",
+"s": "ISL|rgdpna",
+"u": 1
+},
+"RGDPNAITA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Italy",
+"p": "Penn World Table",
+"s": "ITA|rgdpna",
+"u": 1
+},
+"RGDPNAJMA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Jamaica",
+"p": "Penn World Table",
+"s": "JAM|rgdpna",
+"u": 1
+},
+"RGDPNAJOA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Jordan",
+"p": "Penn World Table",
+"s": "JOR|rgdpna",
+"u": 1
+},
+"RGDPNAJPA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Japan",
+"p": "Penn World Table",
+"s": "JPN|rgdpna",
+"u": 1
+},
+"RGDPNAKEA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Kenya",
+"p": "Penn World Table",
+"s": "KEN|rgdpna",
+"u": 1
+},
+"RGDPNAKHA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Cambodia",
+"p": "Penn World Table",
+"s": "KHM|rgdpna",
+"u": 1
+},
+"RGDPNAKMA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Comoros",
+"p": "Penn World Table",
+"s": "COM|rgdpna",
+"u": 1
+},
+"RGDPNAKWA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Kuwait",
+"p": "Penn World Table",
+"s": "KWT|rgdpna",
+"u": 1
+},
+"RGDPNAKZA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Kazakhstan",
+"p": "Penn World Table",
+"s": "KAZ|rgdpna",
+"u": 1
+},
+"RGDPNALAA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Lao People's Democratic Republic",
+"p": "Penn World Table",
+"s": "LAO|rgdpna",
+"u": 1
+},
+"RGDPNALBA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Lebanon",
+"p": "Penn World Table",
+"s": "LBN|rgdpna",
+"u": 1
+},
+"RGDPNALKA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Sri Lanka",
+"p": "Penn World Table",
+"s": "LKA|rgdpna",
+"u": 1
+},
+"RGDPNALRA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Liberia",
+"p": "Penn World Table",
+"s": "LBR|rgdpna",
+"u": 1
+},
+"RGDPNALSA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Lesotho",
+"p": "Penn World Table",
+"s": "LSO|rgdpna",
+"u": 1
+},
+"RGDPNALTA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Lithuania",
+"p": "Penn World Table",
+"s": "LTU|rgdpna",
+"u": 1
+},
+"RGDPNALUA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Luxembourg",
+"p": "Penn World Table",
+"s": "LUX|rgdpna",
+"u": 1
+},
+"RGDPNALVA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Latvia",
+"p": "Penn World Table",
+"s": "LVA|rgdpna",
+"u": 1
+},
+"RGDPNAMAA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Morocco",
+"p": "Penn World Table",
+"s": "MAR|rgdpna",
+"u": 1
+},
+"RGDPNAMDA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Republic of Moldova",
+"p": "Penn World Table",
+"s": "MDA|rgdpna",
+"u": 1
+},
+"RGDPNAMEA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Montenegro",
+"p": "Penn World Table",
+"s": "MNE|rgdpna",
+"u": 1
+},
+"RGDPNAMGA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Madagascar",
+"p": "Penn World Table",
+"s": "MDG|rgdpna",
+"u": 1
+},
+"RGDPNAMKA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for the former Yugoslav Republic of Macedonia",
+"p": "Penn World Table",
+"s": "MKD|rgdpna",
+"u": 1
+},
+"RGDPNAMLA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Mali",
+"p": "Penn World Table",
+"s": "MLI|rgdpna",
+"u": 1
+},
+"RGDPNAMNA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Mongolia",
+"p": "Penn World Table",
+"s": "MNG|rgdpna",
+"u": 1
+},
+"RGDPNAMRA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Mauritania",
+"p": "Penn World Table",
+"s": "MRT|rgdpna",
+"u": 1
+},
+"RGDPNAMTA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Malta",
+"p": "Penn World Table",
+"s": "MLT|rgdpna",
+"u": 1
+},
+"RGDPNAMUA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Mauritius",
+"p": "Penn World Table",
+"s": "MUS|rgdpna",
+"u": 1
+},
+"RGDPNAMVA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Maldives",
+"p": "Penn World Table",
+"s": "MDV|rgdpna",
+"u": 1
+},
+"RGDPNAMWA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Malawi",
+"p": "Penn World Table",
+"s": "MWI|rgdpna",
+"u": 1
+},
+"RGDPNAMYA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Malaysia",
+"p": "Penn World Table",
+"s": "MYS|rgdpna",
+"u": 1
+},
+"RGDPNAMZA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Mozambique",
+"p": "Penn World Table",
+"s": "MOZ|rgdpna",
+"u": 1
+},
+"RGDPNANAA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Namibia",
+"p": "Penn World Table",
+"s": "NAM|rgdpna",
+"u": 1
+},
+"RGDPNANEA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Niger",
+"p": "Penn World Table",
+"s": "NER|rgdpna",
+"u": 1
+},
+"RGDPNANGA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Nigeria",
+"p": "Penn World Table",
+"s": "NGA|rgdpna",
+"u": 1
+},
+"RGDPNANLA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Netherlands",
+"p": "Penn World Table",
+"s": "NLD|rgdpna",
+"u": 1
+},
+"RGDPNANOA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Norway",
+"p": "Penn World Table",
+"s": "NOR|rgdpna",
+"u": 1
+},
+"RGDPNANPA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Nepal",
+"p": "Penn World Table",
+"s": "NPL|rgdpna",
+"u": 1
+},
+"RGDPNANZA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for New Zealand",
+"p": "Penn World Table",
+"s": "NZL|rgdpna",
+"u": 1
+},
+"RGDPNAOMA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Oman",
+"p": "Penn World Table",
+"s": "OMN|rgdpna",
+"u": 1
+},
+"RGDPNAPAA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Panama",
+"p": "Penn World Table",
+"s": "PAN|rgdpna",
+"u": 1
+},
+"RGDPNAPEA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Peru",
+"p": "Penn World Table",
+"s": "PER|rgdpna",
+"u": 1
+},
+"RGDPNAPHA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Philippines",
+"p": "Penn World Table",
+"s": "PHL|rgdpna",
+"u": 1
+},
+"RGDPNAPKA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Pakistan",
+"p": "Penn World Table",
+"s": "PAK|rgdpna",
+"u": 1
+},
+"RGDPNAPTA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Portugal",
+"p": "Penn World Table",
+"s": "PRT|rgdpna",
+"u": 1
+},
+"RGDPNAPYA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Paraguay",
+"p": "Penn World Table",
+"s": "PRY|rgdpna",
+"u": 1
+},
+"RGDPNAQAA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Qatar",
+"p": "Penn World Table",
+"s": "QAT|rgdpna",
+"u": 1
+},
+"RGDPNAROA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Romania",
+"p": "Penn World Table",
+"s": "ROU|rgdpna",
+"u": 1
+},
+"RGDPNARSA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Serbia",
+"p": "Penn World Table",
+"s": "SRB|rgdpna",
+"u": 1
+},
+"RGDPNARUA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Russian Federation",
+"p": "Penn World Table",
+"s": "RUS|rgdpna",
+"u": 1
+},
+"RGDPNARWA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Rwanda",
+"p": "Penn World Table",
+"s": "RWA|rgdpna",
+"u": 1
+},
+"RGDPNASDA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Sudan",
+"p": "Penn World Table",
+"s": "SDN|rgdpna",
+"u": 1
+},
+"RGDPNASEA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Sweden",
+"p": "Penn World Table",
+"s": "SWE|rgdpna",
+"u": 1
+},
+"RGDPNASGA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Singapore",
+"p": "Penn World Table",
+"s": "SGP|rgdpna",
+"u": 1
+},
+"RGDPNASIA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Slovenia",
+"p": "Penn World Table",
+"s": "SVN|rgdpna",
+"u": 1
+},
+"RGDPNASKA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Slovakia",
+"p": "Penn World Table",
+"s": "SVK|rgdpna",
+"u": 1
+},
+"RGDPNASNA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Senegal",
+"p": "Penn World Table",
+"s": "SEN|rgdpna",
+"u": 1
+},
+"RGDPNASRA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Suriname",
+"p": "Penn World Table",
+"s": "SUR|rgdpna",
+"u": 1
+},
+"RGDPNASVA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for El Salvador",
+"p": "Penn World Table",
+"s": "SLV|rgdpna",
+"u": 1
+},
+"RGDPNASZA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Swaziland",
+"p": "Penn World Table",
+"s": "SWZ|rgdpna",
+"u": 1
+},
+"RGDPNATDA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Chad",
+"p": "Penn World Table",
+"s": "TCD|rgdpna",
+"u": 1
+},
+"RGDPNATGA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Togo",
+"p": "Penn World Table",
+"s": "TGO|rgdpna",
+"u": 1
+},
+"RGDPNATHA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Thailand",
+"p": "Penn World Table",
+"s": "THA|rgdpna",
+"u": 1
+},
+"RGDPNATJA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Tajikistan",
+"p": "Penn World Table",
+"s": "TJK|rgdpna",
+"u": 1
+},
+"RGDPNATNA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Tunisia",
+"p": "Penn World Table",
+"s": "TUN|rgdpna",
+"u": 1
+},
+"RGDPNATRA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Turkey",
+"p": "Penn World Table",
+"s": "TUR|rgdpna",
+"u": 1
+},
+"RGDPNATWA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Taiwan Province of China",
+"p": "Penn World Table",
+"s": "TWN|rgdpna",
+"u": 1
+},
+"RGDPNATZA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for United Republic of Tanzania",
+"p": "Penn World Table",
+"s": "TZA|rgdpna",
+"u": 1
+},
+"RGDPNAUAA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Ukraine",
+"p": "Penn World Table",
+"s": "UKR|rgdpna",
+"u": 1
+},
+"RGDPNAUGA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Uganda",
+"p": "Penn World Table",
+"s": "UGA|rgdpna",
+"u": 1
+},
+"RGDPNAUYA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Uruguay",
+"p": "Penn World Table",
+"s": "URY|rgdpna",
+"u": 1
+},
+"RGDPNAUZA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Uzbekistan",
+"p": "Penn World Table",
+"s": "UZB|rgdpna",
+"u": 1
+},
+"RGDPNAVEA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Bolivarian Republic of Venezuela",
+"p": "Penn World Table",
+"s": "VEN|rgdpna",
+"u": 1
+},
+"RGDPNAVNA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Viet Nam",
+"p": "Penn World Table",
+"s": "VNM|rgdpna",
+"u": 1
+},
+"RGDPNAYEA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Yemen",
+"p": "Penn World Table",
+"s": "YEM|rgdpna",
+"u": 1
+},
+"RGDPNAZMA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Zambia",
+"p": "Penn World Table",
+"s": "ZMB|rgdpna",
+"u": 1
+},
+"RGDPNAZWA666NRUG": {
+"f": "pwt:data",
+"n": "Real GDP at Constant National Prices for Zimbabwe",
+"p": "Penn World Table",
+"s": "ZWE|rgdpna",
+"u": 1
+},
 "RHEACBM027SBOG": {
 "f": "frb:H8",
 "k": -3,
@@ -12794,6 +15478,356 @@
 "s": "value",
 "u": 7
 },
+"RTWVDAK684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Alaska (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Alaska",
+"u": 3
+},
+"RTWVDAL684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Alabama (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Alabama",
+"u": 3
+},
+"RTWVDAR684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Arkansas (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Arkansas",
+"u": 3
+},
+"RTWVDAZ684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Arizona (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Arizona",
+"u": 3
+},
+"RTWVDCA684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for California (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|California",
+"u": 3
+},
+"RTWVDCO684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Colorado (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Colorado",
+"u": 3
+},
+"RTWVDCT684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Connecticut (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Connecticut",
+"u": 3
+},
+"RTWVDDE684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Delaware (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Delaware",
+"u": 3
+},
+"RTWVDFL684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Florida (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Florida",
+"u": 3
+},
+"RTWVDGA684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Georgia (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Georgia",
+"u": 3
+},
+"RTWVDHI684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Hawaii (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Hawaii",
+"u": 3
+},
+"RTWVDIA684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Iowa (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Iowa",
+"u": 3
+},
+"RTWVDID684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Idaho (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Idaho",
+"u": 3
+},
+"RTWVDIL684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Illinois (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Illinois",
+"u": 3
+},
+"RTWVDIN684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Indiana (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Indiana",
+"u": 3
+},
+"RTWVDKS684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Kansas (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Kansas",
+"u": 3
+},
+"RTWVDKY684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Kentucky (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Kentucky",
+"u": 3
+},
+"RTWVDLA684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Louisiana (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Louisiana",
+"u": 3
+},
+"RTWVDMA684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Massachusetts (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Massachusetts",
+"u": 3
+},
+"RTWVDMD684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Maryland (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Maryland",
+"u": 3
+},
+"RTWVDME684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Maine (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Maine",
+"u": 3
+},
+"RTWVDMI684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Michigan (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Michigan",
+"u": 3
+},
+"RTWVDMN684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Minnesota (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Minnesota",
+"u": 3
+},
+"RTWVDMO684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Missouri (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Missouri",
+"u": 3
+},
+"RTWVDMS684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Mississippi (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Mississippi",
+"u": 3
+},
+"RTWVDMT684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Montana (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Montana",
+"u": 3
+},
+"RTWVDNC684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for North Carolina (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|North Carolina",
+"u": 3
+},
+"RTWVDND684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for North Dakota (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|North Dakota",
+"u": 3
+},
+"RTWVDNE684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Nebraska (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Nebraska",
+"u": 3
+},
+"RTWVDNH684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for New Hampshire (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|New Hampshire",
+"u": 3
+},
+"RTWVDNJ684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for New Jersey (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|New Jersey",
+"u": 3
+},
+"RTWVDNM684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for New Mexico (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|New Mexico",
+"u": 3
+},
+"RTWVDNV684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Nevada (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Nevada",
+"u": 3
+},
+"RTWVDNY684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for New York (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|New York",
+"u": 3
+},
+"RTWVDOH684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Ohio (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Ohio",
+"u": 3
+},
+"RTWVDOK684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Oklahoma (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Oklahoma",
+"u": 3
+},
+"RTWVDOR684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Oregon (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Oregon",
+"u": 3
+},
+"RTWVDPA684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Pennsylvania (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Pennsylvania",
+"u": 3
+},
+"RTWVDRI684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Rhode Island (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Rhode Island",
+"u": 3
+},
+"RTWVDSC684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for South Carolina (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|South Carolina",
+"u": 3
+},
+"RTWVDSD684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for South Dakota (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|South Dakota",
+"u": 3
+},
+"RTWVDTN684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Tennessee (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Tennessee",
+"u": 3
+},
+"RTWVDTX684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Texas (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Texas",
+"u": 3
+},
+"RTWVDUT684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Utah (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Utah",
+"u": 3
+},
+"RTWVDVA684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Virginia (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Virginia",
+"u": 3
+},
+"RTWVDVT684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Vermont (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Vermont",
+"u": 3
+},
+"RTWVDWA684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Washington (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Washington",
+"u": 3
+},
+"RTWVDWI684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Wisconsin (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Wisconsin",
+"u": 3
+},
+"RTWVDWV684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for West Virginia (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|West Virginia",
+"u": 3
+},
+"RTWVDWY684NMFRBDAL": {
+"f": "dallas:twvd",
+"n": "Real Trade-Weighted Value of the dollar for Wyoming (DISCONTINUED)",
+"p": "Dallas Fed",
+"s": "rtwvd-web|Wyoming",
+"u": 3
+},
 "RUSPRINTO01GYSAM": {
 "f": "oecd:KEI",
 "n": "Production: Industry: Total Industry Excluding Construction for Russia",
@@ -12865,6 +15899,13 @@
 "s": "SHCDISA",
 "u": 1
 },
+"SIPOVGINIUSA": {
+"f": "wb:SI.POV.GINI",
+"n": "GINI Index for the United States",
+"p": "World Bank",
+"s": "SI.POV.GINI.USA",
+"u": 1
+},
 "SLGSDODNS": {
 "f": "frb:Z1",
 "n": "State and Local Governments; Debt Securities and Loans; Liability, Level",
@@ -12878,6 +15919,205 @@
 "p": "Federal Reserve Board",
 "s": "FL153166220.Q",
 "u": 3
+},
+"SLRTTO01ATQ659S": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for Austria",
+"p": "OECD",
+"s": "AUT.Q.TOVM.GR.G47.Y.GY",
+"u": 1
+},
+"SLRTTO01BEQ659S": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for Belgium",
+"p": "OECD",
+"s": "BEL.Q.TOVM.GR.G47.Y.GY",
+"u": 1
+},
+"SLRTTO01BRQ659S": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for Brazil",
+"p": "OECD",
+"s": "BRA.Q.TOVM.GR.G47.Y.GY",
+"u": 1
+},
+"SLRTTO01CHQ659S": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for Switzerland",
+"p": "OECD",
+"s": "CHE.Q.TOVM.GR.G47.Y.GY",
+"u": 1
+},
+"SLRTTO01CZQ659S": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for Czech Republic",
+"p": "OECD",
+"rev": 1,
+"s": "CZE.Q.TOVM.GR.G47.Y.GY",
+"short": "1996-01-01",
+"u": 1
+},
+"SLRTTO01DEQ659S": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for Germany",
+"p": "OECD",
+"s": "DEU.Q.TOVM.GR.G47.Y.GY",
+"u": 1
+},
+"SLRTTO01DKQ659S": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for Denmark",
+"p": "OECD",
+"s": "DNK.Q.TOVM.GR.G47.Y.GY",
+"u": 1
+},
+"SLRTTO01EEQ659S": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for Estonia",
+"p": "OECD",
+"s": "EST.Q.TOVM.GR.G47.Y.GY",
+"u": 1
+},
+"SLRTTO01ESQ659S": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for Spain",
+"p": "OECD",
+"s": "ESP.Q.TOVM.GR.G47.Y.GY",
+"u": 1
+},
+"SLRTTO01EZQ659S": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for Euro Area (19 Countries)",
+"p": "OECD",
+"rev": 1,
+"s": "EA20.Q.TOVM.GR.G47.Y.GY",
+"u": 1
+},
+"SLRTTO01FIQ659S": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for Finland",
+"p": "OECD",
+"s": "FIN.Q.TOVM.GR.G47.Y.GY",
+"u": 1
+},
+"SLRTTO01FRQ659S": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for France",
+"p": "OECD",
+"rev": 1,
+"s": "FRA.Q.TOVM.GR.G47.Y.GY",
+"u": 1
+},
+"SLRTTO01GBQ659S": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for United Kingdom",
+"p": "OECD",
+"rev": 1,
+"s": "GBR.Q.TOVM.GR.G47.Y.GY",
+"u": 1
+},
+"SLRTTO01GRQ659S": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for Greece",
+"p": "OECD",
+"s": "GRC.Q.TOVM.GR.G47.Y.GY",
+"u": 1
+},
+"SLRTTO01HUQ659S": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for Hungary",
+"p": "OECD",
+"s": "HUN.Q.TOVM.GR.G47.Y.GY",
+"u": 1
+},
+"SLRTTO01ILQ659S": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for Israel",
+"p": "OECD",
+"s": "ISR.Q.TOVM.GR.G47.Y.GY",
+"u": 1
+},
+"SLRTTO01ITQ659S": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for Italy",
+"p": "OECD",
+"s": "ITA.Q.TOVM.GR.G47.Y.GY",
+"u": 1
+},
+"SLRTTO01JPQ659S": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for Japan",
+"p": "OECD",
+"s": "JPN.Q.TOVM.GR.G47.Y.GY",
+"u": 1
+},
+"SLRTTO01LUQ659S": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for Luxembourg",
+"p": "OECD",
+"rev": 1,
+"s": "LUX.Q.TOVM.GR.G47.Y.GY",
+"u": 1
+},
+"SLRTTO01MXQ659S": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for Mexico",
+"p": "OECD",
+"rev": 1,
+"s": "MEX.Q.TOVM.GR.G47.Y.GY",
+"u": 1
+},
+"SLRTTO01NLQ659S": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for Netherlands",
+"p": "OECD",
+"s": "NLD.Q.TOVM.GR.G47.Y.GY",
+"u": 1
+},
+"SLRTTO01NOQ659S": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for Norway",
+"p": "OECD",
+"rev": 1,
+"s": "NOR.Q.TOVM.GR.G47.Y.GY",
+"short": "1961-01-01",
+"u": 1
+},
+"SLRTTO01NZQ659S": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for New Zealand",
+"p": "OECD",
+"s": "NZL.Q.TOVM.GR.G47.Y.GY",
+"u": 1
+},
+"SLRTTO01PLQ659S": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for Poland",
+"p": "OECD",
+"s": "POL.Q.TOVM.GR.G47.Y.GY",
+"u": 1
+},
+"SLRTTO01RUQ659S": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for Russia",
+"p": "OECD",
+"s": "RUS.Q.TOVM.GR.G47.Y.GY",
+"u": 1
+},
+"SLRTTO01SIQ659S": {
+"f": "oecd:KEI",
+"n": "Volume of Total Retail Trade sales for Slovenia",
+"p": "OECD",
+"rev": 1,
+"s": "SVN.Q.TOVM.GR.G47.Y.GY",
+"u": 1
+},
+"SLRTTO01SKQ659S": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for Slovak Republic",
+"p": "OECD",
+"s": "SVK.Q.TOVM.GR.G47.Y.GY",
+"u": 1
 },
 "SNBFORCURPOS": {
 "f": "lib:snb#68",
@@ -12981,6 +16221,13 @@
 "s": "USA.M.SHARE.IX._Z._Z._Z._Z.N",
 "u": 2
 },
+"SPPOPGROWUSA": {
+"f": "wb:SP.POP.GROW",
+"n": "Population Growth for the United States",
+"p": "World Bank",
+"s": "SP.POP.GROW.USA",
+"u": 1
+},
 "SRPSABSNNCB": {
 "f": "frb:Z1",
 "n": "Nonfinancial Corporate Business; Security Repurchase Agreements; Asset, Level",
@@ -13066,6 +16313,14 @@
 "s": "SUBLPDRCSN_N.Q",
 "u": 1
 },
+"SVKPRINTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Slovak Republic",
+"p": "OECD",
+"rev": 1,
+"s": "SVK.M.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
 "SVKPRMNTO01GYSAM": {
 "f": "oecd:KEI",
 "n": "Production: Manufacturing: Total Manufacturing for Slovak Republic",
@@ -13073,11 +16328,75 @@
 "s": "SVK.M.PRVM.GR.C.Y.GY",
 "u": 1
 },
+"SVKPROINDMISMEI": {
+"f": "oecd:KEI",
+"n": "Production, Sales, Work Started and Orders: Production Volume: Economic Activity: Industry",
+"p": "OECD",
+"rev": 1,
+"s": "SVK.M.PRVM.IX.BTE.Y._Z",
+"u": 1
+},
 "SVKSLRTTO01GYSAM": {
 "f": "oecd:KEI",
 "n": "Sales: Retail Trade: Total Retail Trade: Volume for Slovak Republic",
 "p": "OECD",
 "s": "SVK.M.TOVM.GR.G47.Y.GY",
+"u": 1
+},
+"SVNPRINTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Slovenia",
+"p": "OECD",
+"rev": 1,
+"s": "SVN.M.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"SVNPRMNTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Manufacturing: Total Manufacturing for Slovenia",
+"p": "OECD",
+"rev": 1,
+"s": "SVN.M.PRVM.GR.C.Y.GY",
+"u": 1
+},
+"SVNPROINDMISMEI": {
+"f": "oecd:KEI",
+"n": "Production, Sales, Work Started and Orders: Production Volume: Economic Activity: Industry",
+"p": "OECD",
+"rev": 1,
+"s": "SVN.M.PRVM.IX.BTE.Y._Z",
+"u": 1
+},
+"SVNSLRTTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Sales: Retail trade: Total retail trade: Volume for Slovenia",
+"p": "OECD",
+"rev": 1,
+"s": "SVN.M.TOVM.GR.G47.Y.GY",
+"u": 1
+},
+"SWEPRINTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Sweden",
+"p": "OECD",
+"rev": 1,
+"s": "SWE.M.PRVM.GR.BTE.Y.GY",
+"u": 1
+},
+"SWEPRMNTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Manufacturing: Total Manufacturing for Sweden",
+"p": "OECD",
+"rev": 1,
+"s": "SWE.M.PRVM.GR.C.Y.GY",
+"u": 1
+},
+"SWEPROINDMISMEI": {
+"f": "oecd:KEI",
+"n": "Production, Sales, Work Started and Orders: Production Volume: Economic Activity: Industry",
+"p": "OECD",
+"rev": 1,
+"s": "SWE.M.PRVM.IX.BTE.Y._Z",
 "u": 1
 },
 "SWP15": {
@@ -13157,6 +16476,13 @@
 "p": "Federal Reserve Board",
 "s": "CAPUTL.B50001.S",
 "u": 32
+},
+"TDSP": {
+"f": "frb:DSR",
+"n": "Household Debt Service Payments as a Percent of Disposable Personal Income",
+"p": "Federal Reserve Board",
+"s": "DSR_RATIO",
+"u": 1
 },
 "TEMPHELPS": {
 "f": "bls:ce.data.0.AllCESSeries",
@@ -13658,6 +16984,54 @@
 "short": "1993-01-01",
 "u": 8
 },
+"TURLOLITOAASTSAM": {
+"f": "oecd:KEI",
+"n": "Leading Indicators OECD: Leading Indicators: Composite Leading Indicator: Amplitude Adjust",
+"p": "OECD",
+"s": "TUR.M.LI.IX._T.AA._Z",
+"u": 1
+},
+"TURLOLITONOSTSAM": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Leading Indicator (CLI) Normalized for Turkiye",
+"p": "OECD",
+"rev": 1,
+"s": "TUR.M.LI.IX._Z.NOR.IX._Z.H",
+"u": 1
+},
+"TURPRINTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Industry: Total Industry Excluding Construction for Turkey",
+"p": "OECD",
+"rev": 1,
+"s": "TUR.M.PRVM.GR.BTE.Y.GY",
+"short": "1985-01-01",
+"u": 1
+},
+"TURPRMNTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Production: Manufacturing: Total Manufacturing for Turkey",
+"p": "OECD",
+"rev": 1,
+"s": "TUR.M.PRVM.GR.C.Y.GY",
+"u": 1
+},
+"TURPROINDMISMEI": {
+"f": "oecd:KEI",
+"n": "Production, Sales, Work Started and Orders: Production Volume: Economic Activity: Industry",
+"p": "OECD",
+"rev": 1,
+"s": "TUR.M.PRVM.IX.BTE.Y._Z",
+"u": 1
+},
+"TURSLRTTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for Turkey",
+"p": "OECD",
+"rev": 1,
+"s": "TUR.M.TOVM.GR.G47.Y.GY",
+"u": 1
+},
 "TWEXAFEGSANL": {
 "f": "frb:H10",
 "n": "Nominal Advanced Foreign Economies U.S. Dollar Index",
@@ -13874,6 +17248,22 @@
 "p": "OECD",
 "s": "USA.M.LI.IX._T.AA._Z",
 "u": 3
+},
+"USALOLITONOSTSAM": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Leading Indicator (CLI) Normalized for United Stat",
+"p": "OECD",
+"rev": 1,
+"s": "USA.M.LI.IX._Z.NOR.IX._Z.H",
+"u": 8
+},
+"USALORSGPNOSTSAM": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Reference Series (GDP) Normalized for United States",
+"p": "OECD",
+"rev": 1,
+"s": "USA.M.RS.IX._Z.NOR.IX._Z.H",
+"u": 1
 },
 "USAUCSFRCONDOSMSAMID": {
 "f": "zillow:us",
@@ -14959,12 +18349,691 @@
 "s": "LASST540000000000003",
 "u": 1
 },
+"XTEXVA01CLM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Exports: Commodities for Chile",
+"p": "OECD",
+"s": "CHL.W.X.C.M.XDC.Y.N",
+"u": 3
+},
+"XTEXVA01CNM659S": {
+"f": "oecd:KEI",
+"n": "International Merchandise Trade Statistics: Exports: Commodities for China",
+"p": "OECD",
+"s": "CHN.M.EX.GR._T.Y.GY",
+"u": 1
+},
+"XTEXVA01CNM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Exports: Commodities for China",
+"p": "OECD",
+"s": "CHN.W.X.C.M.XDC.Y.N",
+"u": 3
+},
 "XTEXVA01CNM667S": {
 "f": "oecd:KEI",
 "k": 9,
 "n": "International Merchandise Trade Statistics: Exports: Commodities for China",
 "p": "OECD",
 "s": "CHN.M.EX.USD._T.Y._Z",
+"u": 1
+},
+"XTEXVA01FIM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Exports: Commodities for Finland",
+"p": "OECD",
+"rev": 1,
+"s": "FIN.W.X.C.M.XDC.Y.N",
+"u": 3
+},
+"XTEXVA01INM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Exports: Commodities for India",
+"p": "OECD",
+"s": "IND.W.X.C.M.XDC.Y.N",
+"u": 1
+},
+"XTEXVA01JPM659S": {
+"f": "oecd:KEI",
+"n": "International Merchandise Trade Statistics: Exports: Commodities for Japan",
+"p": "OECD",
+"rev": 1,
+"s": "JPN.M.EX.GR._T.Y.GY",
+"u": 1
+},
+"XTEXVA01KRM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Exports: Commodities for Korea",
+"p": "OECD",
+"s": "KOR.W.X.C.M.XDC.Y.N",
+"u": 2
+},
+"XTEXVA01KRM667N": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Exports: Commodities for Korea",
+"p": "OECD",
+"s": "KOR.W.X.C.M.USD_EXC.N.N",
+"u": 7
+},
+"XTEXVA01USM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Exports: Commodities for United States",
+"p": "OECD",
+"s": "USA.W.X.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTIMVA01USM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Imports: Commodities for United States",
+"p": "OECD",
+"s": "USA.W.M.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTNTVA01ATM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Austria",
+"p": "OECD",
+"rev": 1,
+"s": "AUT.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01ATM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Austria",
+"p": "OECD",
+"rev": 1,
+"s": "AUT.W.TB.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTNTVA01AUM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Australia",
+"p": "OECD",
+"s": "AUS.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01AUM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Australia",
+"p": "OECD",
+"s": "AUS.W.TB.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTNTVA01BRM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Brazil",
+"p": "OECD",
+"s": "BRA.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01CAM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Canada",
+"p": "OECD",
+"s": "CAN.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01CAM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Canada",
+"p": "OECD",
+"s": "CAN.W.TB.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTNTVA01CHM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Switzerland",
+"p": "OECD",
+"s": "CHE.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01CHM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Switzerland",
+"p": "OECD",
+"s": "CHE.W.TB.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTNTVA01CLM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Chile",
+"p": "OECD",
+"s": "CHL.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01CLM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Chile",
+"p": "OECD",
+"s": "CHL.W.TB.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTNTVA01CNM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for China",
+"p": "OECD",
+"s": "CHN.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01CZM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Czechia",
+"p": "OECD",
+"s": "CZE.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01CZM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Czechia",
+"p": "OECD",
+"s": "CZE.W.TB.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTNTVA01DEM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Germany",
+"p": "OECD",
+"rev": 1,
+"s": "DEU.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01DEM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Germany",
+"p": "OECD",
+"rev": 1,
+"s": "DEU.W.TB.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTNTVA01EEM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Estonia",
+"p": "OECD",
+"rev": 1,
+"s": "EST.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01EEM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Estonia",
+"p": "OECD",
+"rev": 1,
+"s": "EST.W.TB.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTNTVA01ESM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Spain",
+"p": "OECD",
+"rev": 1,
+"s": "ESP.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01ESM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Spain",
+"p": "OECD",
+"rev": 1,
+"s": "ESP.W.TB.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTNTVA01FIM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Finland",
+"p": "OECD",
+"rev": 1,
+"s": "FIN.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01FIM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Finland",
+"p": "OECD",
+"rev": 1,
+"s": "FIN.W.TB.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTNTVA01FRM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for France",
+"p": "OECD",
+"rev": 1,
+"s": "FRA.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01FRM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for France",
+"p": "OECD",
+"rev": 1,
+"s": "FRA.W.TB.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTNTVA01GBM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for United Kingdom",
+"p": "OECD",
+"s": "GBR.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01GBM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for United Kingdom",
+"p": "OECD",
+"s": "GBR.W.TB.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTNTVA01GRM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Greece",
+"p": "OECD",
+"rev": 1,
+"s": "GRC.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01GRM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Greece",
+"p": "OECD",
+"rev": 1,
+"s": "GRC.W.TB.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTNTVA01HUM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Hungary",
+"p": "OECD",
+"s": "HUN.W.TB.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTNTVA01IDM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Indonesia",
+"p": "OECD",
+"s": "IDN.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01IEM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Ireland",
+"p": "OECD",
+"rev": 1,
+"s": "IRL.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01IEM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Ireland",
+"p": "OECD",
+"rev": 1,
+"s": "IRL.W.TB.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTNTVA01ILM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Israel",
+"p": "OECD",
+"s": "ISR.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01ILM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Israel",
+"p": "OECD",
+"s": "ISR.W.TB.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTNTVA01INM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for India",
+"p": "OECD",
+"s": "IND.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01ISM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Iceland",
+"p": "OECD",
+"s": "ISL.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01ISM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Iceland",
+"p": "OECD",
+"s": "ISL.W.TB.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTNTVA01ITM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Italy",
+"p": "OECD",
+"rev": 1,
+"s": "ITA.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01ITM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Italy",
+"p": "OECD",
+"rev": 1,
+"s": "ITA.W.TB.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTNTVA01JPM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Japan",
+"p": "OECD",
+"rev": 1,
+"s": "JPN.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01JPM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Japan",
+"p": "OECD",
+"rev": 1,
+"s": "JPN.W.TB.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTNTVA01KRM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Korea",
+"p": "OECD",
+"rev": 1,
+"s": "KOR.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01KRM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Korea",
+"p": "OECD",
+"rev": 1,
+"s": "KOR.W.TB.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTNTVA01LUM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Luxembourg",
+"p": "OECD",
+"rev": 1,
+"s": "LUX.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01LUM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Luxembourg",
+"p": "OECD",
+"rev": 1,
+"s": "LUX.W.TB.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTNTVA01MXM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Mexico",
+"p": "OECD",
+"rev": 1,
+"s": "MEX.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01MXM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Mexico",
+"p": "OECD",
+"rev": 1,
+"s": "MEX.W.TB.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTNTVA01NLM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Netherlands",
+"p": "OECD",
+"rev": 1,
+"s": "NLD.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01NLM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Netherlands",
+"p": "OECD",
+"rev": 1,
+"s": "NLD.W.TB.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTNTVA01NOM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Norway",
+"p": "OECD",
+"s": "NOR.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01NOM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Norway",
+"p": "OECD",
+"s": "NOR.W.TB.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTNTVA01NZM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for New Zealand",
+"p": "OECD",
+"rev": 1,
+"s": "NZL.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01NZM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for New Zealand",
+"p": "OECD",
+"rev": 1,
+"s": "NZL.W.TB.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTNTVA01PLM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Poland",
+"p": "OECD",
+"rev": 1,
+"s": "POL.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01PLM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Poland",
+"p": "OECD",
+"rev": 1,
+"s": "POL.W.TB.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTNTVA01PTM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Portugal",
+"p": "OECD",
+"rev": 1,
+"s": "PRT.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01PTM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Portugal",
+"p": "OECD",
+"rev": 1,
+"s": "PRT.W.TB.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTNTVA01RUM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Russia",
+"p": "OECD",
+"s": "RUS.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01SEM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Sweden",
+"p": "OECD",
+"rev": 1,
+"s": "SWE.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01SEM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Sweden",
+"p": "OECD",
+"rev": 1,
+"s": "SWE.W.TB.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTNTVA01SIM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Slovenia",
+"p": "OECD",
+"rev": 1,
+"s": "SVN.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01SIM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Slovenia",
+"p": "OECD",
+"rev": 1,
+"s": "SVN.W.TB.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTNTVA01SKM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Slovak Republic",
+"p": "OECD",
+"rev": 1,
+"s": "SVK.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01SKM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Slovak Republic",
+"p": "OECD",
+"rev": 1,
+"s": "SVK.W.TB.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTNTVA01TRM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Turkiye",
+"p": "OECD",
+"s": "TUR.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"XTNTVA01TRM667S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Turkiye",
+"p": "OECD",
+"s": "TUR.W.TB.C.M.USD_EXC.Y.N",
+"u": 1
+},
+"XTNTVA01ZAM664S": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Trade Balance: Commodities for South Africa",
+"p": "OECD",
+"s": "ZAF.W.TB.C.M.XDC.Y.N",
+"u": 1
+},
+"ZAFLOLITOAASTSAM": {
+"f": "oecd:KEI",
+"n": "Leading Indicators OECD: Leading Indicators: Composite Leading Indicator: Amplitude Adjust",
+"p": "OECD",
+"s": "ZAF.M.LI.IX._T.AA._Z",
+"u": 1
+},
+"ZAFLOLITONOSTSAM": {
+"f": "oecd:CLI",
+"n": "Composite Leading Indicators: Composite Leading Indicator (CLI) Normalized for South Afric",
+"p": "OECD",
+"rev": 1,
+"s": "ZAF.M.LI.IX._Z.NOR.IX._Z.H",
+"u": 1
+},
+"ZAFSLRTTO01GYSAM": {
+"f": "oecd:KEI",
+"n": "Sales: Retail Trade: Total Retail Trade: Volume for South Africa",
+"p": "OECD",
+"rev": 1,
+"s": "ZAF.M.TOVM.GR.G47.Y.GY",
 "u": 1
 }
 }

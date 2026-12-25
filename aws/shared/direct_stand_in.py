@@ -8,6 +8,8 @@ still asked first. Two things change:
             data/warm/direct/s/<FRED id>.json.gz, in FRED's own answer shape.
   late      FRED answers, but the publisher already has newer readings: data/direct-late.json (one small file, read once
             per start) names those rows and they are added at the end.
+  stopped   FRED's copy ended months ago and the publisher goes on (revised since, so its numbers are not FRED's old ones):
+            the same file marks it "whole" and the publisher's own history answers, never glued to FRED's.
 
 justhodl-direct-sources writes both files. A series stands in only while its last comparison with FRED found the same
 numbers ("ok" in the file), so a rebased or redefined series never slips in. Questions the stored readings can't answer
@@ -111,7 +113,7 @@ def transform(obs, units):
     return out
 
 
-def answer(url):
+def answer(url, why="FRED did not answer"):
     """FRED's answer to this address, built from the publisher's readings; None when they can't answer it exactly."""
     u = urllib.parse.urlparse(url)
     q = dict(urllib.parse.parse_qsl(u.query))
@@ -142,8 +144,15 @@ def answer(url):
     doc = {"realtime_start": today, "realtime_end": today, "observation_start": a, "observation_end": b, "units": units, "output_type": 1, "file_type": "json",
            "order_by": "observation_date", "sort_order": q.get("sort_order", "asc"), "count": len(rows), "offset": off, "limit": limit,
            "observations": [{"realtime_start": today, "realtime_end": today, "date": x, "value": repr(round(v, 9))} for x, v in rows[off:off + limit]],
-           "_direct": {"why": "FRED did not answer", "source": d.get("source"), "series": d.get("native")}}
+           "_direct": {"why": why, "source": d.get("source"), "series": d.get("native")}}
     return Answer(json.dumps(doc).encode(), url)
+
+
+def instead(url):
+    """the publisher's whole history for a series whose copy at FRED has stopped; None for every other question."""
+    q = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(url).query))
+    x = late().get(q.get("series_id") or q.get("id") or "")
+    return answer(url, "FRED's copy has stopped") if x and x.get("whole") else None
 
 
 def add_late(url, body):
@@ -200,7 +209,15 @@ def urlopen(req, *a, **k):
                 raise
             print("[direct] FRED did not answer for %s: the publisher's own number is used" % urllib.parse.parse_qs(urllib.parse.urlparse(url).query).get("series_id", ["?"])[0])
             return got
-    if API not in url or not late():
+    if not late():
+        return r
+    try:
+        got = instead(url)
+    except Exception:  # noqa: BLE001
+        got = None
+    if got is not None:
+        return got
+    if API not in url:
         return r
     q = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
     if (q.get("series_id") or [""])[0] not in late():

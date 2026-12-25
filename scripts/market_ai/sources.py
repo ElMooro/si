@@ -98,7 +98,7 @@ DIRECT, DIRECT_ON = "data/warm/direct/s/%s.json.gz", True       # justhodl-direc
 def direct(sid):
     """the publisher's own readings, only while their last comparison with FRED found the same numbers. -> (readings, publisher)"""
     d = S.get(DIRECT % sid) if DIRECT_ON else None
-    return ([(a, b) for a, b in d["obs"] if a >= "1985-01-01"], d.get("source")) if d and d.get("ok") and d.get("obs") else ([], None)
+    return ([(a, b) for a, b in d["obs"] if a >= "1985-01-01"], d.get("source")) if d and d.get("ok") and not d.get("rev") and d.get("obs") else ([], None)
 
 
 def both(sid, key):

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """build_map - writes the daily reader's list (aws/lambdas/justhodl-direct-sources/source/ds_map.json) from the comparisons.
 
-usage: build_map.py <match report> [<match report> ...]
+usage: build_map.py <match report> [<match report> ...] [--families <ops 18025 report>]
 A series goes in when its publisher's readings equal FRED's on 98% of the shared days and reach FRED's last day.  When several
 files carry it, the agency that makes the number goes before one that passes it on.  What is left without a free publisher is
 listed with its owner (OWNERS)."""
@@ -13,6 +13,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import check_families as CF
 import match as M
 
 OUT = HERE.parents[1] / "aws/lambdas/justhodl-direct-sources/source/ds_map.json"
@@ -27,18 +28,20 @@ FIRST = {"claims:us": [{"form": {"strtdate": "1967", "enddate": "1996"}}, {"form
 LIB = {"ns-imf-money": "IMF", "ns-imf-gdp": "IMF", "ns-imf-prices": "IMF", "ns-imf-trade": "IMF", "snb": "Swiss National Bank", "atlantafed": "Atlanta Fed", "china-money": "People's Bank of China",
        "ns-denmark": "Statistics Denmark", "ns-germany-bundesbank": "Deutsche Bundesbank", "ns-japan": "Japan's statistics portal", "ofr": "Office of Financial Research", "nyfed": "New York Fed", "dol": "Department of Labor", "fiscaldata": "US Treasury"}
 PUBLISHER_X = {"claims": "Department of Labor", "nyfed": "New York Fed", "bts": "Bureau of Transportation Statistics", "kcfed": "Kansas City Fed", "dallas": "Dallas Fed", "atlanta": "Atlanta Fed", "philly": "Philadelphia Fed",
-               "fhfa": "Federal Housing Finance Agency", "boe": "Bank of England", "ust": "US Treasury", "imf": "IMF", "boj": "Bank of Japan", "indeed": "Indeed", "epu": "Economic Policy Uncertainty (Baker, Bloom, Davis)", "zillow": "Zillow", "cleveland": "Cleveland Fed", "vehicles": "Bureau of Economic Analysis", "h10": "Federal Reserve Board", "dfa": "Federal Reserve Board", "housedebt": "Federal Reserve Board", "indeed": "Indeed Hiring Lab", "zillow": "Zillow", "pwt": "Penn World Table", "partners": "Census Bureau", "nber": "NBER"}
+               "fhfa": "Federal Housing Finance Agency", "boe": "Bank of England", "ust": "US Treasury", "imf": "IMF", "boj": "Bank of Japan", "indeed": "Indeed", "epu": "Economic Policy Uncertainty (Baker, Bloom, Davis)", "zillow": "Zillow", "cleveland": "Cleveland Fed", "vehicles": "Bureau of Economic Analysis", "h10": "Federal Reserve Board", "dfa": "Federal Reserve Board", "housedebt": "Federal Reserve Board", "indeed": "Indeed Hiring Lab", "zillow": "Zillow", "pwt": "Penn World Table", "partners": "Census Bureau", "nber": "NBER", "bea_api": "Bureau of Economic Analysis"}
 # two of a publisher's series can carry the same numbers for years; these are the ones FRED itself names as its source
 _YR = "-- seasonally adjusted at annual rates (Millions)"
 _IX = "indeed_job_postings_index_"
 SOFT = {"MEDCPIM159SFRBCLE": 2e-4, "TRMMEANCPIM159SFRBCLE": 2e-4, "IHLIDXUS": 3e-4, "IHLIDXNSAUS": 3e-4, "IHLIDXNEWUS": 3e-4}       # the publisher's file is rounded, FRED's copy is not
-STARTS = {"FDHBFIN": ("", "1970-01-01"), "FDHBPIN": ("", "1970-01-01"), "WTISPLC": ("2013-08-01", "1946-01-01"), "MEDCPIM159SFRBCLE": ("2017-01-01", "1983-12-01"), "TRMMEANCPIM159SFRBCLE": ("2017-01-01", "1983-12-01")}
+STARTS = {"FYGFDPUN": ("2020-02-01", "1970-01-01"), "FDHBFIN": ("", "1970-01-01"), "FDHBPIN": ("", "1970-01-01"), "WTISPLC": ("2013-08-01", "1946-01-01"), "MEDCPIM159SFRBCLE": ("2017-01-01", "1983-12-01"), "TRMMEANCPIM159SFRBCLE": ("2017-01-01", "1983-12-01")}
 SAME = {"MEDCPIM159SFRBCLE": ("cleveland:mchart", "mediancpi", 0), "TRMMEANCPIM159SFRBCLE": ("cleveland:mchart", "trimmedmeancpi", 0), "IHLIDXUS": ("indeed:us", "total postings|" + _IX + "SA", 0),
         "IHLIDXNSAUS": ("indeed:us", "total postings|" + _IX + "NSA", 0), "IHLIDXNEWUS": ("indeed:us", "new postings|" + _IX + "SA", 0), "TOTALSA": ("vehicles:bea", "Table 6|Total " + _YR, 0), "ALTSALES": ("vehicles:bea", "Table 6|Light Total " + _YR, 0), "HTRUCKSSA": ("vehicles:bea", "Table 5|Seasonally adjusted  (Thousands)", 0),
         "RBUSBIS": ("bis:eer", "M.R.B.US", 0), "NBUSBIS": ("bis:eer", "M.N.B.US", 0), "RNUSBIS": ("bis:eer", "M.R.N.US", 0), "NNUSBIS": ("bis:eer", "M.N.N.US", 0), "RBCHBIS": ("bis:eer", "M.R.B.CH", 0), "RBCNBIS": ("bis:eer", "M.R.B.CN", 0),
         "CRDQCNAPABIS": ("bis:credit", "Q.CN.P.A.M.XDC.A", 0), "CRDQCNBPABIS": ("bis:credit", "Q.CN.P.B.M.XDC.A", 0), "QCNPAM770A": ("bis:credit", "Q.CN.P.A.M.770.A", 0), "QUSPAM770A": ("bis:credit", "Q.US.P.A.M.770.A", 0),
         "GASREGW": ("eialib:gnd", "eia:EMM_EPMR_PTE_NUS_DPG", 0), "GASDESW": ("eialib:gnd", "eia:EMD_EPD2D_PTE_NUS_DPG", 0), "FDHBFIN": ("ust:owners", "Foreign And International", 0), "FDHBPIN": ("ust:owners", "Total Privately Held", 0),
         "LTOTALNSA": ("vehicles:bea", "Table 6|Light Total  --not seasonally adjusted (Thousands)", 0), "RTWEXBGS": ("h10:broad", "value", 0), "RTWEXAFEGS": ("h10:advanced", "value", 0), "RTWEXEMEGS": ("h10:emerging", "value", 0),
+        "FYGFDPUN": ("ust:debt", "debt_held_public_amt", -6), "IEABC": ("bea_api:CA", "TSI_ItaBalCurrAcct_QSA", 0), "IIPUSNETIQ": ("bea_api:IIP", "TSI_IipNetPos_QNSA", 0),
+        "TDSP": ("frb:DSR", "DSR_RATIO", 0), "MDSP": ("frb:DSR", "MORTGAGE_DSR_RATIO", 0), "CDSP": ("frb:DSR", "CONSUMER_DSR_RATIO", 0),
         "TRUCKD11": ("bts:tsi", "truck_d11", 0), "TSIFRGHT": ("bts:tsi", "tsi_freight", 0), "RAILFRTCARLOADSD11": ("bts:tsi", "rail_frt_carloads_d11", 0), "RAILFRTINTERMODALD11": ("bts:tsi", "rail_frt_intermodal_d11", 0),
         "NATURALGAS": ("bts:tsi", "natural_gas", 0), "AIRRPMTSID11": ("bts:tsi", "air_rpm_tsi_d11", 0), "WTISPLC": ("eia:RWTCm", "RWTC", 0), "USREC": ("nber:dates", "USREC", 0), "USRECM": ("nber:dates", "USRECM", 0), "DFEDTARU": ("nyfed:rates", "EFFR.targetRateTo", 0), "DFEDTARL": ("nyfed:rates", "EFFR.targetRateFrom", 0)}
 SECOND_HAND = ("wb", "lib")                                     # they pass on what others make: taken only when nobody closer carries it
@@ -47,7 +50,7 @@ CALC = {"T10Y2Y": ("minus", ["DGS10", "DGS2"], {}), "T10Y3M": ("minus", ["DGS10"
         "T6MFF": ("minus", ["DGS6MO", "DFF"], {}), "T5YIE": ("minus", ["DGS5", "DFII5"], {}), "T7YIE": ("minus", ["DGS7", "DFII7"], {}), "T10YIE": ("minus", ["DGS10", "DFII10"], {}), "T7YIEM": ("gap_mean", ["DGS7", "DFII7"], {}), "T20YIEM": ("gap_mean", ["DGS20", "DFII20"], {}), "T30YIEM": ("gap_mean", ["DGS30", "DFII30"], {}), "PRIME": ("changes", ["DPRIME"], {}),
         "T5YIFR": ("forward5", ["DGS10", "DFII10", "DGS5", "DFII5"], {}), "T10Y2YM": ("month_mean", ["T10Y2Y"], {}), "T10Y3MM": ("month_mean", ["T10Y3M"], {}), "T10YIEM": ("month_mean", ["T10YIE"], {}), "T5YIEM": ("month_mean", ["T5YIE"], {}), "T5YIFRM": ("month_mean", ["T5YIFR"], {}),
         "CPFF": ("minus", ["DCPF3M", "DFF"], {}), "TB3SMFFM": ("minus", ["TB3MS", "FEDFUNDS"], {}), "T10YFFM": ("minus", ["GS10", "FEDFUNDS"], {}), "IC4WSA": ("average4", ["ICSA"], {}), "CC4WSA": ("average4", ["CCSA"], {}), "IC4WNSA": ("average4", ["ICNSA"], {}), "SAHMCURRENT": ("sahm", ["UNRATE"], {}),
-        "M2V": ("ratio_q", ["GDP", "M2SL"], {}), "M1V": ("ratio_q", ["GDP", "M1SL"], {}), "M2REAL": ("over", ["M2SL", "CPIAUCSL"], {"k": 100, "r": 1}), "RRSFS": ("over", ["RSAFS", "CPIAUCSL"], {"k": 100, "r": 0}), "GFDEGDQ188S": ("over", ["GFDEBTN", "GDP"], {"k": 0.1, "r": 5}), "TEMPHELPN": None}
+        "M2V": ("ratio_q", ["GDP", "M2SL"], {}), "M1V": ("ratio_q", ["GDP", "M1SL"], {}), "M2REAL": ("over", ["M2SL", "CPIAUCSL"], {"k": 100, "r": 1}), "RRSFS": ("over", ["RSAFS", "CPIAUCSL"], {"k": 100, "r": 0}), "GFDEGDQ188S": ("over", ["GFDEBTN", "GDP"], {"k": 0.1, "r": 5}), "FYGFGDQ188S": ("over", ["FYGFDPUN", "GDP"], {"k": 0.1, "r": 5}), "TEMPHELPN": None}
 CALC = {k: v for k, v in CALC.items() if v}
 OWNERS = [("ICE Data Indices (the ICE BofA bond indexes)", "sold under licence; the index pages show only a rolling window", r"^BAML"),
           ("S&P Dow Jones Indices", "sold under licence (the S&P 500, the Dow Jones averages, Case-Shiller home prices)", r"^(SP500|DJIA|DJTA|DJUA|DJCA|CSUSHP|SPCS|[A-Z]{2,4}XR[N]?SA$|[A-Z]{2,4}XR.*SA$|SFXRSA|LXXRSA)"),
@@ -76,13 +79,29 @@ def rows(paths):
         on = False
         for ln in Path(p).read_text(encoding="utf-8").splitlines():
             if ln.startswith("## "):
-                on = ln.startswith("## matches")
+                on = ln.startswith("## matches") or ln.startswith("## equal")
                 continue
             g = re.match(r"([^|]+)\|([^|]+)\|(.+?)\|(-?\d+)\|(\d+)\|(\d+)\|([\d.e-]+)\|(\d{4}-.*)$", ln) if on else None      # a workbook's own column name can hold a bar
             if not g:
                 continue
             c = list(g.groups()[:7]) + g.group(8).split("|")
             out.setdefault(c[0], []).append({"f": c[1], "s": c[2], "k": int(c[3]), "n": int(c[4]), "eq": int(c[5]), "gap": float(c[6]), "f0": c[7], "f1": c[8], "d0": c[9], "d1": c[10], "bad": c[11], "name": "|".join(c[12:])})
+    return out
+
+
+def families(path):
+    """the comparisons of check_families.py that passed: equal, or carried on by the publisher after FRED's copy stopped or lags."""
+    import families as FA
+    out = {}
+    for ln in Path(path).read_text(encoding="utf-8").splitlines():
+        c = ln.split("|")
+        if len(c) < 13 or c[0] in ("missing", "fred"):
+            continue
+        h, t = c[:2], c[-10:]
+        r = {"f": h[1], "s": "|".join(c[2:-10]), "k": int(t[0]), "n": int(t[1]), "eq": int(t[2]), "corr": float(t[3]), "raw": float(t[4]), "f0": t[5], "f1": t[6], "d0": t[7], "d1": t[8]}
+        v = FA.verdict(r)
+        if v:
+            out[h[0]] = dict(r, rev=v == "carried on")
     return out
 
 
@@ -116,7 +135,7 @@ def file_of(f):
         slug, n = rest.split("#")
         return {"kind": "lib", "url": "data/library/x/%s/s/%s.json.gz" % (slug, n)}
     if kind in ("frb", "bea", "census"):
-        x = {"kind": kind, "url": M.FILES[f]}
+        x = {"kind": kind, "url": M.FILES.get(f) or M.FRB % rest}
         if kind == "frb":
             x["stamp"] = False
             if rest == "Z1":
@@ -129,6 +148,16 @@ def file_of(f):
         if f in M.TABLE_KW:
             x["kw"] = {k: list(v) for k, v in M.TABLE_KW[f].items()}
         return x
+    if kind == "bea_api":                                       # the balance of payments: BEA's own data service, with the system's key
+        return {"kind": "bea_api", "url": "https://apps.bea.gov/api/data", "ask": {a: b for a, b in CF.BEA[f].items() if a != "Year"}}
+    if f == "kcfed:lmci":                                       # the workbook's name changes every month: its page links to it
+        return {"kind": "book", "url": "https://www.kansascityfed.org/data-and-trends/labor-market-conditions-indicators/", "find": r'href="([^"]*lmcicharts[^"]*\.xlsx)"'}
+    if f == "dallas:twvd":
+        return {"kind": "book", "url": "https://www.dallasfed.org/~/media/documents/research/econdata/twvd/rtwvd-web.xlsx", "every": 7}
+    if f == "pwt:data":                                         # a yearly study
+        return {"kind": "panel", "url": M.EXTRA[f][1], "kw": M.EXTRA[f][2], "every": 30}
+    if f in CF.OECD or f.startswith("wb:"):
+        return {"kind": "worldbank" if kind == "wb" else "sdmx", "url": CF.address(f), **({"every": 7} if kind == "wb" and f not in M.WORLD else {})}
     if f in M.EXTRA:
         rd, url, kw, form = M.EXTRA[f]
         if f == "claims:us":
@@ -143,7 +172,7 @@ def file_of(f):
     return {"kind": {"wb": "worldbank"}.get(kind, "sdmx"), "url": M.WORLD[f]}
 
 
-def main(paths):
+def main(paths, fam=None):
     used = {ln.split("|")[0]: ln.rstrip("\n").split("|") for ln in open(HERE / "names.txt", encoding="utf-8")}
     m, left = {"files": {}, "series": {}, "calc": {}, "none": []}, {}
     for sid, c in sorted(rows(paths).items()):
@@ -165,6 +194,13 @@ def main(paths):
         if x.get("since") or (r["d0"][:4] > r["f0"][:4] and r["f"] not in FIRST):
             x["short"] = r["f0"]                                # FRED's own history starts here, the publisher's file later
         m["series"][sid] = x
+        m["files"].setdefault(r["f"], file_of(r["f"]))
+    for sid, r in sorted((families(fam) if fam else {}).items()):
+        if sid in m["series"] or sid not in used:
+            continue
+        u = used[sid]
+        m["series"][sid] = {"f": r["f"], "s": r["s"], "p": who(r["f"]), "n": u[-1][:90], "u": int(u[1] or 0) + int(u[2] or 0), **({"k": r["k"]} if r["k"] else {}), **({"rev": 1} if r["rev"] else {}),
+                            **({"short": r["f0"]} if r["d0"][:4] > r["f0"][:4] else {})}
         m["files"].setdefault(r["f"], file_of(r["f"]))
     for sid, (f, s, k) in SAME.items():
         if sid not in used:
@@ -209,4 +245,6 @@ def main(paths):
 
 
 if __name__ == "__main__":
-    print(" ".join(main(sys.argv[1:])))
+    a = sys.argv[1:]
+    i = a.index("--families") if "--families" in a else len(a)
+    print(" ".join(main(a[:i], a[i + 1] if i < len(a) else None)))
