@@ -131,7 +131,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: desktop-e2e
-          path: desktop/e2e/out/
+          # The pictures show the owner's system and this repository is public: they go to the private bucket only (below).
+          path: |
+            desktop/e2e/out/
+            !desktop/e2e/out/**/*.png
+            !desktop/e2e/out/shots/**
           retention-days: 14
       - name: Keep the installer
         uses: actions/upload-artifact@v4
