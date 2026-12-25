@@ -26,7 +26,7 @@
 
 export const COOKIE = '__Secure-jh_door', APP_COOKIE = '__Secure-jh_app';
 const MODES = new Set(['off', 'watch', 'on']);
-const DEFAULT_MODE = 'off';
+const DEFAULT_MODE = 'on';
 const MODE_MS = 30000;
 const te = new TextEncoder();
 

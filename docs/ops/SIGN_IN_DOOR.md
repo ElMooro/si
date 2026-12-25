@@ -32,8 +32,9 @@ nothing anywhere else. The update feed and the installer stay open, so that a co
 **The service secret** (`/justhodl/api-admin/token`) makes the door key, the pass and the bucket value. Changing it means, in one step:
 re-run deploy-workers for all three Workers, write the bucket policy's value again, and everyone signs in again.
 
-**Switching on** also means: `UNREAD = "on"` in `door_guard.py` and `DEFAULT_MODE = 'on'` in the three `door-pass.js` (a test
-keeps the two together), and the bucket policy.
+**On since 2026-12-25 19:29 UTC** (Khalid: "Yes, switch it on"). `UNREAD` in `door_guard.py` and `DEFAULT_MODE` in the three `door-pass.js` say
+"on" as well (a test keeps them together), so a store that cannot be read stays shut. `off` in the workflow still opens everything.
+What anybody outside gets: workflow **Stranger account test** with `outside` (no account is made; the result is encrypted).
 
 ## No sign-in in the Windows app (Khalid, 2026-12-25)
 

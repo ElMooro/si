@@ -22,7 +22,7 @@ import time
 import jh_pass
 
 MODE_PARAM = "/justhodl/door/mode"
-UNREAD = "watch"
+UNREAD = "on"
 _mode = {"at": 0.0, "is": None}
 
 
