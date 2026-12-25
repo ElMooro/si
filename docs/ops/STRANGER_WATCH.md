@@ -40,7 +40,7 @@ A success is an answer with content (200, 206, 304) to a request that is not his
 - **The public code on GitHub.** Whoever copies the repository is not in any log of ours. GitHub shows visits and copies of the last 14 days to the owner only: repository, Insights, Traffic. Our own runners copy it on every run (`github.our_own_runs_today`), so only a jump beside that number means anything, and it never says who or what they read.
 - Somebody with a present or earlier pass who asks from a GitHub runner, from Amazon in Virginia or from a Cloudflare Worker looks like us. The earlier pass opens nothing since it was replaced on 2026-12-25.
 - The stored files are read as a sample: a single download can be missed, fifty are seen 96 times in 100.
-- GitHub's own servers hold a copy of the pages (not the data), and answer whoever asks them directly under our name.
+- The pages themselves, without the data, are the same files as in the public code; whoever reads them there is not seen here.
 - What a signed-in device of his does with the data afterwards.
 
 ## Run it
