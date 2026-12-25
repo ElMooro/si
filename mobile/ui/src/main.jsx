@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import './style.css';
 import { Icon, Stack, Toast, Empty, stack, close, page } from './lib/ui.jsx';
 import { native, buzz, on } from './lib/native.js';
-import { get, useSignal, useStore } from './lib/store.js';
+import { useSignal, useStore } from './lib/store.js';
 import { useLive } from './lib/market.js';
 import { me, owns } from './lib/auth.js';
 import { whoami } from './lib/floor.js';
@@ -49,7 +49,7 @@ function App() {
     if (t) { if (t.sym) symbol.set(t.sym); stack.set((l) => l.map((s) => (t.up.includes(s.id) ? { ...s, away: false } : s))); show(t.tab); } else if (who && tab !== home) go(home); else native('leave').catch(() => {});
   };
   useEffect(() => { if (who) whoami().catch(() => {}); }, [who && who.email]);
-  useEffect(() => { if (all && !get('sym', '')) symbol.set('^GSPC'); }, [all]);          // the owner's first chart is the S&P 500
+  useEffect(() => { if (all && !localStorage.getItem('jh:sym')) symbol.set('^GSPC'); }, [all]);          // the owner's first chart is the S&P 500
   useEffect(() => { if (who && (begun.current || !same)) go(home); begun.current = true; }, [who && who.role]);
   useEffect(() => {
     start();
