@@ -1,6 +1,5 @@
-executing-against: 90684332c88690ce2e0c7da5392c2f136a907357
-ops 17253 - what each secret opens and who uses the second
-[23:03:10] places opened by the first: 13 of 16; by the second: 0; with nothing: 0; kinds counted: {'service': 8, 'pass': 12, 'door': 20}
-<unknown>:45: SyntaxWarning: invalid escape sequence '\$'
+executing-against: f0d6ff5dd0149c684d5530ee10632be143bd5b2a
+ops 17259 - who asked for the owner's sign-in
+[23:09:14] data proxy: 44 events, 24 kinds; door: 41 events, 40 kinds; door link: 242 events, 26 kinds; x-jh-pass: 0 kinds of caller; x-jh-door: 0 kinds of caller; x-jh-service-token: 0 kinds of caller
 
-→ Report written to aws/ops/reports/latest/ops_17253_who_uses_which_secret.md
+→ Report written to aws/ops/reports/latest/ops_17259_who_asked_for_a_sign_in.md
