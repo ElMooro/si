@@ -1,16 +1,11 @@
-executing-against: 4a725fc7cd6bf96c7b56868ec18e13b17ddeb050
-ops 17235 - still trying, and the earlier busy hours (read only)
-[15:57:36] now5: read
-[15:57:36] tallies: read
-[15:57:36] cflog: read
-[15:57:36] sockets: read
-[15:57:36] log 2026-11-30T14: read
-[15:57:36] log 2026-12-03T14: read
-[15:57:36] log 2026-12-07T12: read
-[15:57:36] log 2026-12-11T20: read
-[15:57:36] log 2026-12-22T05: read
-[15:57:36] log 2026-12-24T13: read
-[15:57:36] log 2026-12-25T12: read
-[15:57:37] ✅ read only
+executing-against: 265cd18b9a5fd073675daa175302e86562d37101
+ops 17236 - the December bill, engine by engine (read only)
+[16:02:26] bill: read
+[16:02:26] control: read
+[16:02:26] meter: read
+[16:02:26] last: read
+[16:02:26] budgets: read
+[16:02:26] budget_notices: read
+[16:02:26] ✅ read only
 
-→ Report written to aws/ops/reports/latest/ops_17235_visitor_trail.md
+→ Report written to aws/ops/reports/latest/ops_17236_december_bill.md
