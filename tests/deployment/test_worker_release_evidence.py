@@ -191,6 +191,18 @@ def test_worker_release_before_refuses_every_other_configuration_change():
             refuses(lambda:cli.execute('before',build,root/'evidence','a'*40,'123'))
 
 
+def test_the_second_service_secret_may_come_and_go_while_the_first_is_being_changed():
+    second={'name':'ADMIN_TOKEN_2','type':'secret_text'}
+    for live in ((None,second),(second,second),(second,None)):
+        with tempfile.TemporaryDirectory() as tmp:
+            result,root=run_release(*live,tmp)
+            assert result['status']=='matched'
+            assert json.loads((root/'evidence/before.json').read_bytes()).get('second_service_secret_present',False)==(live[0] is not None)
+    for other in ({'name':'ADMIN_TOKEN_2','type':'plain_text','text':'1'},{'name':'ADMIN_TOKEN_3','type':'secret_text'}):
+        with tempfile.TemporaryDirectory() as tmp:
+            refuses(lambda:run_release(None,other,tmp))
+
+
 def test_worker_release_unchanged_live_configuration_needs_no_allowance():
     with tempfile.TemporaryDirectory() as tmp:
         result,root=run_release(None,None,tmp)

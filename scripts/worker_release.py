@@ -32,10 +32,16 @@ TOOLS = ['.github/workflows/deploy-workers.yml', 'scripts/worker_release.py', 's
 STRAY_BINDING = ('JH_EDGE_REVALIDATE', 'plain_text')
 
 
+# 2026-12-25: while the service secret is being changed (docs/ops/SIGN_IN_DOOR.md) the Worker holds a second one beside
+# ADMIN_TOKEN, and this same workflow puts it there and takes it out again. It is not part of the reviewed configuration:
+# both phases compare without it, and the capture says that it was there. A secret_text of this name and nothing else.
+SECOND_SECRET = ('ADMIN_TOKEN_2', 'secret_text')
+
+
 class HidingStrayBinding:
     """Read-only wrapper: /settings is returned without the one allowed stray binding (and that is recorded)."""
-    def __init__(self, client):
-        self.client, self.stray_seen = client, False
+    def __init__(self, client, binding=STRAY_BINDING):
+        self.client, self.stray_seen, self.binding = client, False, binding
 
     @property
     def read_count(self):
@@ -44,7 +50,7 @@ class HidingStrayBinding:
     def get(self, suffix):
         value = self.client.get(suffix)
         if suffix == '/settings' and isinstance(value, dict) and isinstance(value.get('bindings'), list):
-            kept = [b for b in value['bindings'] if not (isinstance(b, dict) and (b.get('name'), b.get('type')) == STRAY_BINDING)]
+            kept = [b for b in value['bindings'] if not (isinstance(b, dict) and (b.get('name'), b.get('type')) == self.binding)]
             if len(kept) != len(value['bindings']):
                 self.stray_seen = True
                 value = dict(value, bindings=kept)
@@ -87,8 +93,10 @@ def build_identity(build_dir, commit, root=None):
 
 def safe_capture(tolerate_stray=False):
     client = ControlPlane(os.environ.get('CLOUDFLARE_ACCOUNT_ID'),os.environ.get('CLOUDFLARE_API_TOKEN'))
+    client = second = HidingStrayBinding(client, SECOND_SECRET)
     if tolerate_stray: client = HidingStrayBinding(client)
     result = capture(client)
+    if second.stray_seen: result['second_service_secret_present'] = True
     if tolerate_stray and client.stray_seen: result['tolerated_stray_bindings'] = [STRAY_BINDING[0]]
     retired = set(json.loads((ROOT/'tests/security/retired-secret-sha256.json').read_bytes())['sha256'])
     bodies = source_bodies(base64.b64decode(result['transport']['raw_body_base64'],validate=True),result['transport']['headers'])
