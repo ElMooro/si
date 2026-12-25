@@ -8,6 +8,9 @@ import base64
 import hashlib
 import hmac
 import json
+import os
+import socket
+import ssl
 import sys
 import time
 import urllib.error
@@ -64,7 +67,7 @@ def ways(secret):
 
 def sites(secret):
     """Our Workers and the stored files. An accepted secret reads one small file; nothing is run or written."""
-    asks = [("%s %s" % (n, w), u, h) for n, u in (("data proxy", DATA + FILE), ("ai proxy", AI + "/quotes?tickers=SPY"), ("site", SITE + "/robots.txt")) for w, h in ways(secret)]
+    asks = [("%s %s" % (n, w), u, h) for n, u in (("data proxy", DATA + FILE), ("ai proxy", AI + "/quotes?tickers=SPY"), ("site", SITE + "/build-manifest.json")) for w, h in ways(secret)]
     if secret:
         c = {"Cookie": cookie(secret), "X-JH-App": APP}
         asks += [("site cookie", SITE + "/build-manifest.json", c), ("site cookie page", SITE + "/downloads.html", {**c, "Accept": "text/html"}), ("site cookie data", SITE + "/_door/p" + FILE, c), ("data proxy cookie", DATA + FILE, c)]
@@ -96,3 +99,29 @@ def addresses(lam, names):
             return n, []
     with ThreadPoolExecutor(8) as ex:
         return {n: u[0] for n, u in ex.map(one, names) if u}
+
+
+def gateways(clients):
+    """([web gateway address], [push channel (host, path)]) of this account."""
+    a2, a1 = clients
+    gates, sockets = [], []
+    for x in a2.get_apis(MaxResults="500")["Items"]:
+        for g in a2.get_stages(ApiId=x["ApiId"])["Items"] or [{"StageName": "$default"}]:
+            path = "" if g["StageName"] == "$default" else "/" + g["StageName"]
+            host = "%s.execute-api.us-east-1.amazonaws.com" % x["ApiId"]
+            sockets.append((host, path or "/")) if x["ProtocolType"] == "WEBSOCKET" else gates.append("https://%s%s/" % (host, path))
+    for x in a1.get_rest_apis(limit=500)["items"]:
+        paths = [r["path"] for r in a1.get_resources(restApiId=x["id"], limit=500)["items"] if set(r.get("resourceMethods", {})) & {"GET", "ANY"}][:2] or ["/"]
+        gates += ["https://%s.execute-api.us-east-1.amazonaws.com/%s%s" % (x["id"], g["stageName"], p.replace("{proxy+}", "x")) for g in a1.get_stages(restApiId=x["id"])["item"] for p in paths]
+    return gates, sockets
+
+
+def channel(host, path, headers):
+    """What a push channel says to somebody who wants to open it: 101 = open."""
+    try:
+        with ssl.create_default_context().wrap_socket(socket.create_connection((host, 443), timeout=15), server_hostname=host) as c:
+            c.sendall(("GET %s HTTP/1.1\r\nHost: %s\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: %s\r\nSec-WebSocket-Version: 13\r\n%s\r\n" % (
+                path, host, base64.b64encode(os.urandom(16)).decode(), "".join("%s: %s\r\n" % h for h in headers.items()))).encode())
+            return int(c.recv(200).split(b" ")[1])
+    except Exception as e:  # noqa: BLE001
+        return type(e).__name__
