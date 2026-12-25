@@ -1,22 +1,48 @@
 # ops 17259 - who asked for the owner's sign-in
 
-**Status:** failure  
-**Duration:** 0.0s  
-**Finished:** 2026-12-25T22:54:45+00:00  
-
-## Error
-
-```
-Traceback (most recent call last):
-  File "/home/runner/work/si/si/aws/ops/ops_report.py", line 124, in report
-    yield r
-  File "/home/runner/work/si/si/aws/ops/STAGED/ops_17259_who_asked_for_a_sign_in.py", line 28, in main
-    req = urllib.request.Request("https://api.cloudflare.com/client/v4/accounts/%s/workers/observability/telemetry/query" % os.environ["CLOUDFLARE_ACCOUNT_ID"], data=json.dumps(q).encode(), method="POST",
-                                                                                                                            ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "<frozen os>", line 715, in __getitem__
-KeyError: 'CLOUDFLARE_ACCOUNT_ID'
-
-```
+**Status:** success  
+**Duration:** 11.7s  
+**Finished:** 2026-12-25T22:58:23+00:00  
 
 ## Log
+- `22:58:23` data proxy: 44 events, 24 kinds; door: 41 events, 40 kinds; door link: 242 events, 26 kinds
+<!-- SEALED
+-----BEGIN CMS-----
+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
+-----END CMS-----
 
+SEALED-END -->
