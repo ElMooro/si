@@ -204,9 +204,9 @@ Dry run any time: `{"action":"fast_fuse"}` (same path as an alarm).
 ## Layer 5 - money backstops
 
 * Spend governor v1.2.0 (hourly): two-strike runaway fuse, diffuse-storm fuse (fleet >= $75/day with no single
-  hot function), BRAKE/FREEZE against the **$600** monthly budget `JustHodl-Monthly-Hard-Cap-600`
+  hot function), BRAKE/FREEZE against the **$400** monthly budget `JustHodl-Monthly-Hard-Cap-400` (since 2026-12-25)
   (`docs/ops/SPEND_GOVERNOR.md`). With the once-a-day cadence a normal day is projected at ~$10 (~$300/month).
-* AWS Budgets `JustHodl-Daily-Spend-Guard`: $30/day actual -> e-mail (same address as the monthly budget, no
+* AWS Budgets `JustHodl-Daily-Spend-Guard`: $20/day actual -> e-mail (same address as the monthly budget, no
   confirmation needed) + the governor.
 * Cost Anomaly Detection `Default-Services-Subscription`: daily e-mail at >= $25 and >= 20% impact (was $100 and 40%).
 * `justhodl-s3-live-bucket-size`: Standard storage of `justhodl-dashboard-live` > 2 TB (normal 0.6-1.0 TB).

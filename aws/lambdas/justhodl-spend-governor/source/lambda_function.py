@@ -2,7 +2,7 @@
 
 Triggers
   * EventBridge Scheduler justhodl-spend-governor-tick  cron(7 * * * ? *)        {"action": "tick"}
-  * SNS justhodl-spend-governor  <- AWS Budget JustHodl-Monthly-Hard-Cap-600 alerts  -> tick
+  * SNS justhodl-spend-governor  <- AWS Budget JustHodl-Monthly-Hard-Cap-400 alerts  -> tick
   * direct invoke from ops: {"action": "status" | "plan" | "force" | "restore" | "selftest" | "fuse_check"
                              | "cadence_check" | "cadence_restore" | "caps" | "release_cap" | "cap_selftest"}
 
@@ -55,7 +55,7 @@ import storage_writers as sw
 REGION = os.environ.get("AWS_REGION", "us-east-1")
 ACCOUNT = os.environ.get("ACCOUNT_ID", "857687956942")
 SELF = os.environ.get("AWS_LAMBDA_FUNCTION_NAME", "justhodl-spend-governor")
-BUDGET_NAME = os.environ.get("BUDGET_NAME", "JustHodl-Monthly-Hard-Cap-600")
+BUDGET_NAME = os.environ.get("BUDGET_NAME", "JustHodl-Monthly-Hard-Cap-400")
 STATE_BUCKET = os.environ.get("STATE_BUCKET", "justhodl-ops-private-857687956942")
 PREFIX = "spend-governor/"
 ALERT_TOPIC = os.environ.get("ALERT_TOPIC_ARN", "arn:aws:sns:us-east-1:857687956942:justhodl-fleet-alerts")
