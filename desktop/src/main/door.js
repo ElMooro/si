@@ -31,7 +31,10 @@ function deviceKey(file, safe, log = () => {}) {
 class Door {
   constructor({ ses, site, proxy, bucket, app, name = COOKIE, onSignIn = () => {}, log = () => {} }) {
     Object.assign(this, { ses, site, app, name, onSignIn, log, value: '' });
-    this.rules = [[proxy, '/_door/p'], [bucket, '/_door/b']];
+    // The bucket answers under two spellings, with and without its region; the series search uses the short one (the full Windows
+    // test of 2026-12-25 with the lock on: every search "could not be read").
+    const other = /\.s3\.us-east-1\./.test(bucket || '') ? bucket.replace('.s3.us-east-1.', '.s3.') : null;
+    this.rules = [[proxy, '/_door/p'], [bucket, '/_door/b'], ...(other ? [[other, '/_door/b']] : [])];
   }
   async start() {
     await this.say();

@@ -25,6 +25,7 @@ test('signed in: the bucket, the proxy and the site are read through the door wi
   const { d, set, signed } = make(); await d.start(); set('abc.def');
   assert.equal(signed(), 1);
   assert.equal(d.pass(BUCKET + '/data/a.json?t=1')[0], SITE + '/_door/b/data/a.json?t=1');
+  assert.equal(d.pass(BUCKET.replace('.s3.us-east-1.', '.s3.') + '/data/search-lib/v2/manifest.json')[0], SITE + '/_door/b/data/search-lib/v2/manifest.json', 'the series search writes the bucket without its region');
   assert.equal(d.pass(PROXY + '/quotes?tickers=SPY')[0], SITE + '/_door/p/quotes?tickers=SPY');
   assert.equal(d.pass(SITE + '/build-manifest.json')[0], SITE + '/build-manifest.json');
   assert.equal(d.pass(SITE + '/build-manifest.json', { headers: { A: '1' } })[1].headers.Cookie, COOKIE + '=abc.def');
