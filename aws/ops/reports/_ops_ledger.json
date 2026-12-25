@@ -7854,6 +7854,13 @@
    "run_id": "51828690471",
    "sha256": "c7b9ac4ca81452da55e6adc18bd1396caae5928ec33f56179624f640b3f599f5",
    "status": "success"
+  },
+  "aws/ops/ran/ops_16029_who_is_refused_now.py": {
+   "commit": "bb90670ec598257cbb83b8d5f634396b6a67e17f",
+   "recorded_at": "2026-12-25T19:37:30Z",
+   "run_id": "51837042408",
+   "sha256": "4804f6c859db48d8085d12d203393b04d31e7a49c50146f2b0abe43091d92237",
+   "status": "success"
   }
  },
  "schema": "ops-ledger.v1"

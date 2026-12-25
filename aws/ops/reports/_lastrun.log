@@ -1,4 +1,5 @@
-executing-against: c0cbc639c5eaa2faf8ea5d6ffba18b7a09bf7a0d
-[19:28:27] read, sealed; nothing changed
+executing-against: bb90670ec598257cbb83b8d5f634396b6a67e17f
+16009 - who the lock would refuse (it only watches)
+[19:37:30] done, findings sealed
 
-→ Report written to aws/ops/reports/latest/ops_16025_was_the_computer_allowed.md
+→ Report written to aws/ops/reports/latest/ops_16029_who_is_refused_now.md
