@@ -1,25 +1,5 @@
-executing-against: dff47d906aea02aa054898027f17823ce29a015e
-ops 17244 - the $400 month
-[16:52:59] ✅ at $400 the month so far is below every line: nothing is paused by the change
-[16:52:59] ✅ the guard's settings: $400, narrower lines, quicker fuses
-[16:53:03] ✅ AWS alert JustHodl-Monthly-Hard-Cap-400: 5 notices
-[16:53:03] ✅ the daily alert: $20
+executing-against: 36262ab9e8b841ddd501f0b8d9d27f700120de63
+ops 17245 - the symbol engine's size, the runaway alarm, the paid storage reports
+[16:59:17] ✗ runaway alarm: 20000000 -> 10000000 ms per 5 minutes, everything else as it was: False
 
-→ Report written to aws/ops/reports/latest/ops_17244_limit_400_now.md
-Traceback (most recent call last):
-  File "/home/runner/work/si/si/aws/ops/STAGED/ops_17244_limit_400_now.py", line 79, in <module>
-    raise SystemExit(main())
-                     ^^^^^^
-  File "/home/runner/work/si/si/aws/ops/STAGED/ops_17244_limit_400_now.py", line 69, in main
-    out = json.loads(lam.invoke(FunctionName=GOV, Payload=json.dumps({"action": "tick", "source": "ops"}).encode())["Payload"].read())
-                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/client.py", line 659, in _api_call
-    return self._make_api_call(operation_name, kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/context.py", line 123, in wrapper
-    return func(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/client.py", line 1147, in _make_api_call
-    raise error_class(parsed_response, operation_name)
-botocore.errorfactory.TooManyRequestsException: An error occurred (TooManyRequestsException) when calling the Invoke operation (reached max retries: 1): Rate Exceeded.
-❌ OPS-FAIL: aws/ops/STAGED/ops_17244_limit_400_now.py
+→ Report written to aws/ops/reports/latest/ops_17245_symbol_engine_size.md
