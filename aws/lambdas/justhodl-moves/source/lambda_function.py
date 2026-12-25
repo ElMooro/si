@@ -19,7 +19,7 @@ except Exception:  # noqa: BLE001 - never blocks the engine
     pass
 
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timezone
 import gzip
 import json
 import os
@@ -74,7 +74,7 @@ def bank(s3, sym):
 
 def fred(sid):
     d = http_json(PROXY + "/series?id=" + urllib.parse.quote("fred:" + sid))
-    pts = d.get("points") or d.get("observations") or d.get("data") or []
+    pts = d.get("obs") or d.get("points") or []
     out = []
     for p in pts:
         t, v = (p[0], p[1]) if isinstance(p, (list, tuple)) else (p.get("date") or p.get("t") or p.get("time"), p.get("value", p.get("v")))
@@ -84,7 +84,16 @@ def fred(sid):
             out.append((str(t)[:10], float(v)))
         except (TypeError, ValueError):
             continue
+    if not out:
+        raise ValueError("no readings")
     return sorted(dict(out).items())
+
+
+def expiry(d):
+    """The third Friday of March, June, September and December: options and futures run out and funds rebalance, so every
+    stock trades several times its usual volume. Known in advance, so it is no news."""
+    y, m, x = int(d[:4]), int(d[5:7]), int(d[8:10])
+    return m % 3 == 0 and 15 <= x <= 21 and date(y, m, x).weekday() == 4
 
 
 def auctions():
@@ -163,7 +172,7 @@ def build(src, log=print):
         add({"id": "mkt:" + sym, "kind": "pct", "horizons": L.D, "bar": L.BAR["Markets"], "least": 750}, src["markets"].get(sym), grp="Markets", name=name, sym=chart, tone=lambda m: 1 if m["up"] else -1)
     for sym, rows in src["stocks"].items():
         add({"id": "stk:" + sym, "kind": "pct", "horizons": L.D, "bar": L.BAR["Stocks"], "least": 750, "floor": 6}, [(r[0], r[1]) for r in rows], grp="Stocks", name=sym, sym=sym, tone=lambda m: 1 if m["up"] else -1)
-        vol = [(r[0], r[2]) for r in rows if len(r) > 2 and r[2]]
+        vol = [(r[0], r[2]) for r in rows if len(r) > 2 and r[2] and not expiry(r[0])]
         if len(vol) > 800:
             # Shares changing hands against the middle of the 50 sessions before
             ratio = [(vol[i][0], vol[i][1] / (C.median([x[1] for x in vol[i - 50:i]]) or 1)) for i in ([*range(50, len(vol) - SHOW_DAYS - 5, 3), *range(max(50, len(vol) - SHOW_DAYS - 5), len(vol))])]
