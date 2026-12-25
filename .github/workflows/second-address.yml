@@ -1,20 +1,20 @@
 name: Second address (00s.co)
 
-# Khalid, 2026-12-25: "Yes, use 00s.co": the same site on a second address. This looks at the domain or ties the
-# Worker to it (cloudflare/second_address.py). Free plan. The nameservers are changed by the owner at GoDaddy.
+# Khalid, 2026-12-25: "Yes, use 00s.co": the same site on a second address. This looks at the domain
+# and checks every page on it. Changes nothing. How it is tied together: docs/ops/SECOND_ADDRESS.md.
 on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'look, cors and check = change nothing, setup = tie the Worker to 00s.co once the domain is in the account'
+        description: 'look = records and zone, cors = which engines answer both addresses, check = every page'
         type: choice
-        options: ['look', 'cors', 'check', 'setup']
+        options: ['look', 'cors', 'check']
         default: 'look'
         required: true
       live:
-        description: 'check: ask the real 00s.co (after the nameserver change), not the rehearsal'
+        description: 'check: ask the real 00s.co; off = a rehearsal, which needs workers_dev = true in the Worker'
         type: boolean
-        default: false
+        default: true
       only:
         description: 'check: these pages only (chart.html,ai.html); empty = every page'
         default: ''
@@ -35,7 +35,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: cloudflare
-      - name: Look or set up
+      - name: Look
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

@@ -5,9 +5,9 @@ compatibility_date = "2025-10-01"
 # 00s.co, the second address of the site (Khalid, 2026-12-25: "Yes, use 00s.co"). It holds nothing: every request is handed
 # to justhodl.ai and the answer handed back, so both addresses are always the same, and the sign-in lock of justhodl.ai
 # decides for both. It has no key, no pass and no storage, and must never be given one.
-# The two addresses are put in front of it by cloudflare/second_address.py (workflow "Second address (00s.co)", action
-# setup), because the deploy would fail while the domain is not in the Cloudflare account yet.
-workers_dev = true
+# Its two routes (00s.co/* and www.00s.co/*) live in the Cloudflare dashboard, zone 00s.co, Workers Routes: the deploy key
+# may not write to that zone, so do not add `routes` here (the deploy would fail). A deploy leaves them alone.
+workers_dev = false
 
 [observability]
 enabled = true

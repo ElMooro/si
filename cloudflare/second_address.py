@@ -2,8 +2,6 @@
 
 Run by .github/workflows/second-address.yml. Prints public facts only (this repository and its logs are public).
   look    which DNS records the domain answers with today, and how its zone stands. Changes nothing.
-  setup   ties the Worker to 00s.co and www.00s.co once the owner has added the domain (Free plan). Safe to repeat.
-          Nothing changes for a visitor until the owner points the domain at the nameservers this prints.
   cors    which of our own addresses answer a page of the second address differently from a page of the first. Changes nothing.
 The Worker itself (cloudflare/workers/justhodl-second-address) is deployed by deploy-workers.yml like the others."""
 import json
@@ -18,8 +16,6 @@ CF = "https://api.cloudflare.com/client/v4"
 NAMES = ["", "www", "mail", "email", "smtp", "imap", "pop", "webmail", "ftp", "autodiscover", "_autodiscover._tcp", "_dmarc",
          "default._domainkey", "google._domainkey", "selector1._domainkey", "selector2._domainkey", "k1._domainkey",
          "_domainconnect", "api", "app", "shop", "blog", "m", "calendar", "sip", "lyncdiscover", "_acme-challenge"]
-WORKER, HOSTS = "justhodl-second-address", (DOMAIN, "www." + DOMAIN)
-SETTINGS = {"always_use_https": "on", "min_tls_version": "1.2"}
 
 
 def call(method, path, body=None):
@@ -80,28 +76,8 @@ def show(z):
     print("zone: %s, plan %s, nameservers %s" % (z["status"], z["plan"]["name"], " and ".join(z["name_servers"])))
     s, j = call("GET", "/zones/%s/dns_records?per_page=100" % z["id"])
     print("records:", [(x["type"], x["name"], x["content"][:80], x.get("proxied")) for x in j.get("result") or []] if s == 200 else (s, errors(j)))
-    s, j = call("GET", "/accounts/%s/workers/domains?zone_id=%s" % (os.environ["CLOUDFLARE_ACCOUNT_ID"], z["id"]))
-    print("Worker names:", [(x["hostname"], x.get("service")) for x in j.get("result") or []] if s == 200 else (s, errors(j)))
-
-
-def setup():
-    """The key may run Workers but not add a domain or edit its records: the owner adds 00s.co (Free plan) in the Cloudflare
-    dashboard, and the Worker is then tied to both names, which writes the records it needs by itself."""
-    z = zone()
-    if not z:
-        sys.exit("00s.co is not in the Cloudflare account yet: its owner adds it there (Free plan)")
-    acc = os.environ["CLOUDFLARE_ACCOUNT_ID"]
-    # the way wrangler ties a custom domain; the records copied from GoDaddy's old page are replaced
-    s, j = call("PUT", "/accounts/%s/workers/scripts/%s/domains/records" % (acc, WORKER), {
-        "override_scope": True, "override_existing_origin": True, "override_existing_dns_record": True,
-        "origins": [{"hostname": h, "zone_id": z["id"]} for h in HOSTS]})
-    print("tie the Worker to %s: HTTP %s %s" % (" and ".join(HOSTS), s, errors(j)))
-    for name, value in SETTINGS.items():
-        t, k = call("PATCH", "/zones/%s/settings/%s" % (z["id"], name), {"value": value})
-        print("setting %s: HTTP %s %s" % (name, t, errors(k) or (k.get("result") or {}).get("value")))
-    show(z)
-    if s != 200:
-        sys.exit(1)
+    s, j = call("GET", "/zones/%s/workers/routes" % z["id"])
+    print("Worker routes:", [(x["pattern"], x.get("script")) for x in j.get("result") or []] if s == 200 else (s, errors(j)))
 
 
 def allows(url, origin, method="OPTIONS", timeout=25):
@@ -153,8 +129,5 @@ if __name__ == "__main__":
     today()
     print("== Cloudflare")
     rights()
-    if what == "setup":
-        setup()
-    else:
-        z = zone()
-        show(z) if z else print("the zone is not in the account")
+    z = zone()
+    show(z) if z else print("the zone is not in the account")
