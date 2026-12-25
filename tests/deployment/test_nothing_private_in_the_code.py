@@ -32,6 +32,16 @@ def test_a_key_written_into_code_is_found_however_it_is_written():
     assert kinds("12345678" + "90:AA" + "b1C" * 11) == ["telegram-bot"]
 
 
+def test_what_github_is_told_to_hide_never_reaches_the_kept_log():
+    assert kinds("::add-mask::" + KEY) == ["value-to-be-hidden"] and kinds('print("::add-mask::" + got)') == [] == kinds('echo "::add-mask::$TOKEN"')
+    body = (ROOT / ".github/workflows/run-ops.yml").read_text()
+    pipe = re.search(r"2>&1 \| (awk -v log=\S+ '[^']+') \)", body).group(1)
+    with tempfile.TemporaryDirectory() as tmp:
+        log = Path(tmp) / "log"
+        p = subprocess.run(["bash", "-c", "set -o pipefail; (printf 'one\\n::add-mask::%s\\ntwo\\n'; exit 3) | " % KEY + pipe.replace("aws/ops/reports/_lastrun.log", str(log))], capture_output=True, text=True)
+        assert p.returncode == 3 and p.stdout.splitlines() == ["one", "::add-mask::" + KEY, "two"] and log.read_text() == "one\ntwo\n"
+
+
 def test_ordinary_code_is_left_alone():
     for line in ('KEY = "data/finnhub-signals.json"', 'OUT_KEY = "data/warm/history-2026-12-25"', 'NAME = "/justhodl/finnhub/api-key"', 'api_key = "REDACTED"',
                  'managed_secret(("FMP_KEY",), ("/justhodl/fmp/api-key",))', '"row_key": "current_component_score_2"', 'sha = "%s"' % (HEXED * 2)):

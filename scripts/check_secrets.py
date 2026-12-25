@@ -33,8 +33,12 @@ FORMATS = [
     ("payment-key", re.compile(r"(?:sk|rk)_live_[A-Za-z0-9]{16,}|whsec_[A-Za-z0-9]{24,}")),
     ("sign-in-service-key", re.compile(r"sb_secret_[A-Za-z0-9_-]{20,}")),
     ("eodhd-key", re.compile(r"\.(?<=[0-9a-f]{14}\.)\d{8}(?![0-9A-Za-z.])")),
+    ("value-to-be-hidden", re.compile(r"(?<=::add-mask::)[A-Za-z0-9_+/=.-]{12,}")),      # GitHub hides it from its log; in a kept file it stands open
     ("tradingeconomics-key", re.compile(r":(?<=[0-9A-F]{15}:)[0-9A-F]{15}(?![0-9A-Za-z:])")),
 ]
+# What a text must hold for a format to be worth looking for: a plain search is many times faster than the pattern.
+HINTS = {"value-to-be-hidden": ("::add-mask::",), "telegram-bot": (":AA",), "payment-key": ("_live_", "whsec_"), "anthropic-key": ("sk-ant-",), "sign-in-service-key": ("sb_secret_",),
+         "private-key": ("PRIVATE KEY",), "aws-access-id": ("AKIA", "ASIA"), "github-token": ("gh", "github_pat_")}
 # A provider's key written into code: a long random value as text, right after a name that says what it is.
 VALUE = re.compile(r"""["']([A-Za-z0-9_.\-]{20,80}=?=?)["']""")
 NAME = re.compile(
@@ -75,9 +79,10 @@ def named(before):
 
 
 def findings(text, retired):
-    at = [(m.start(), "retired-provider-credential") for m in TOKENS.finditer(text) if hashlib.sha256(m.group().encode()).hexdigest() in retired]
+    at = [(m.start(), "retired-provider-credential") for m in TOKENS.finditer(text) if len(m.group()) <= 200 and hashlib.sha256(m.group().encode()).hexdigest() in retired]
     for name, pattern in FORMATS:
-        at += [(m.start(), name) for m in pattern.finditer(text)]
+        if any(hint in text for hint in HINTS.get(name, ("",))):
+            at += [(m.start(), name) for m in pattern.finditer(text)]
     for m in VALUE.finditer(text):
         if random_looking(m.group(1)) and hashlib.sha256(m.group(1).encode()).hexdigest() not in PUBLIC:
             before = text[max(0, m.start() - 170):m.start()].rpartition("\n")[2]
