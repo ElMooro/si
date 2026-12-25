@@ -31,7 +31,7 @@ def main():
             for sha in found:
                 kind = git("cat-file", "-t", sha).strip()
                 seen = git("log", "--all", "--format=%H %cI %an", "--name-status", "--find-object=" + sha).strip().splitlines()
-                commits = [x.split()[0] for x in seen if len(x.split()[0]) == 40]
+                commits = [x.split()[0] for x in seen if x.strip() and len(x.split()[0]) == 40]
                 on_main = [c for c in commits if subprocess.run(["git", "merge-base", "--is-ancestor", c, "refs/heads/main"], cwd=m).returncode == 0]
                 refs = git("for-each-ref", "--contains", commits[-1], "--format=%(refname)").split()[:6] if commits else []
                 out.append({"version": sha[:12], "kind": kind, "bytes": int(git("cat-file", "-s", sha)), "seen": seen[:30], "on_main": len(on_main), "refs": refs})
