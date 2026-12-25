@@ -1,5 +1,5 @@
-executing-against: 36262ab9e8b841ddd501f0b8d9d27f700120de63
-ops 17245 - the symbol engine's size, the runaway alarm, the paid storage reports
-[16:59:17] ✗ runaway alarm: 20000000 -> 10000000 ms per 5 minutes, everything else as it was: False
+executing-against: d7b01a2434946bad9dcea386e00909649a11297f
+ops 17246 - the symbol engine's size, the runaway alarm, the paid storage reports
+[17:04:09] ✅ runaway alarm: over 10M ms in three 5-minute points, still tells the governor: True
 
-→ Report written to aws/ops/reports/latest/ops_17245_symbol_engine_size.md
+→ Report written to aws/ops/reports/latest/ops_17246_symbol_engine_size.md
