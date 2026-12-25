@@ -91,7 +91,7 @@ from directory_index import (descriptor as index_descriptor, refresh as refresh_
 from warehouse_cache import materialize as warehouse_materialize, evidence as warehouse_cache_evidence
 from directory_publication import publish as publish_directory
 
-VERSION = "1.10.4"   # 1.10.4: a row wired to the library is read from it, not from the saved answer of its first opening; 1.10.3: TVC:XX03Y (3-year yield) no longer falls back to the 3-month interbank rate; 1.10.2: standard trader names (US10Y, DXY, SPX, ES1!, ICE BofA YTW) from std-names.json, first in /search; 1.10.1: mode=titles stamps fred-titles.json when it finds nothing to fetch (freshness = last check)
+VERSION = "1.10.5"   # 1.10.5: a FRED series carries its publisher's newer readings, and opens from the publisher's copy when FRED has none stored; 1.10.4: a row wired to the library is read from it, not from the saved answer of its first opening; 1.10.3: TVC:XX03Y (3-year yield) no longer falls back to the 3-month interbank rate; 1.10.2: standard trader names (US10Y, DXY, SPX, ES1!, ICE BofA YTW) from std-names.json, first in /search; 1.10.1: mode=titles stamps fred-titles.json when it finds nothing to fetch (freshness = last check)
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 POLYGON_KEY = os.environ.get("POLYGON_KEY", "")
 FRED_KEY = os.environ.get("FRED_KEY", "")
@@ -2348,6 +2348,10 @@ def r_fred(sid, rest, d):
     if fresh_cache:
         obs.extend((o.get("date"), o.get("value")) for o in fresh_cache)
         src = (src + " + " if src else "") + "warehouse:fred-cache (fresh within 36h)"
+    direct = _get_json("data/warm/direct/s/%s.json.gz" % rest) or {}           # the same series in its publisher's own file (justhodl-direct-sources);
+    direct = direct if direct.get("ok") and direct.get("obs") else {}         # "ok" = its last comparison with FRED found the same numbers
+    if not obs and direct and not direct.get("short"):
+        obs, src = [tuple(o) for o in direct["obs"]], "publisher: %s" % direct.get("source")
     if not obs and FRED_KEY:
         j = fred_get("https://api.stlouisfed.org/fred/series/observations?series_id=%s&api_key=%s&file_type=json&observation_start=1776-07-04&limit=100000"
                      % (urllib.parse.quote(rest), FRED_KEY), timeout=30)
@@ -2373,6 +2377,12 @@ def r_fred(sid, rest, d):
                 pass
     ex = (d[D_EXTRA] if d else None) or {}
     merged = {norm_period(a): _f(b) for a, b in obs if norm_period(a) and _f(b) is not None}
+    if merged and direct:                                                     # FRED first; what the publisher has and FRED does not yet goes after it
+        newest = max(merged)
+        late = {a: _f(b) for a, b in direct["obs"][-60:] if a > newest}
+        if late:
+            merged.update(late)
+            src = "%s + %d newer from the publisher: %s" % (src, len(late), direct.get("source"))
     added = 0
     for flag, key in (("te", "data/warm/te-mirror/%s.json" % rest), ("arch", "data/warm/archived-fred/%s.json" % rest)):
         if ex.get(flag):

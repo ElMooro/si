@@ -21,6 +21,10 @@ data/unemployment/history.json (US and state history for the charts and the stat
 world-history.json (every country's rate history), and logs graded signals (unemployment_turn) for country funds
 when a country's own unemployment turns, once per new data month.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 from datetime import datetime, timezone
 import json
 import os

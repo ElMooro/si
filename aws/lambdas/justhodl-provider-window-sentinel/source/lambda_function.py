@@ -22,6 +22,10 @@ appends WINDOWED events to provider-window-sentinel/events.json.
 The sentinel never writes to the banks -- read-only vs providers
 AND banks; the OUT doc + events log are its only writes.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import gzip
 import json
 import os

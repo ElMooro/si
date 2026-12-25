@@ -83,7 +83,17 @@ def month_mean(p, r=2):
     return [[d, round(sum(v) / len(v), r)] for d, v in sorted(acc.items()) if d != last]
 
 
-CALC = {"minus": minus, "forward5": forward5, "average4": average4, "sahm": sahm, "ratio_q": ratio_q, "over": over, "month_mean": month_mean}
+def gap_mean(p, r=2):
+    """a month's average of the daily difference of two rates."""
+    return month_mean([minus(p, r)], r)
+
+
+def changes(p):
+    """only the days on which a rate moved (the prime rate's own list of changes)."""
+    return [o for i, o in enumerate(p[0]) if i == 0 or o[1] != p[0][i - 1][1]]
+
+
+CALC = {"gap_mean": gap_mean, "changes": changes, "minus": minus, "forward5": forward5, "average4": average4, "sahm": sahm, "ratio_q": ratio_q, "over": over, "month_mean": month_mean}
 
 
 # ------------------------------------------------------------------ the two sides against each other

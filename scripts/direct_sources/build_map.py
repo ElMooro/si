@@ -30,14 +30,18 @@ PUBLISHER_X = {"claims": "Department of Labor", "nyfed": "New York Fed", "bts": 
                "fhfa": "Federal Housing Finance Agency", "boe": "Bank of England", "ust": "US Treasury", "imf": "IMF", "boj": "Bank of Japan", "indeed": "Indeed", "epu": "Economic Policy Uncertainty (Baker, Bloom, Davis)", "zillow": "Zillow", "cleveland": "Cleveland Fed", "vehicles": "Bureau of Economic Analysis", "h10": "Federal Reserve Board", "dfa": "Federal Reserve Board", "housedebt": "Federal Reserve Board", "indeed": "Indeed Hiring Lab", "zillow": "Zillow", "pwt": "Penn World Table", "partners": "Census Bureau", "nber": "NBER"}
 # two of a publisher's series can carry the same numbers for years; these are the ones FRED itself names as its source
 _YR = "-- seasonally adjusted at annual rates (Millions)"
-SAME = {"TOTALSA": ("vehicles:bea", "Table 6|Total " + _YR, 0), "ALTSALES": ("vehicles:bea", "Table 6|Light Total " + _YR, 0), "HTRUCKSSA": ("vehicles:bea", "Table 5|Seasonally adjusted at annual rates (Millions)", 0),
+_IX = "indeed_job_postings_index_"
+SOFT = {"MEDCPIM159SFRBCLE": 2e-4, "TRMMEANCPIM159SFRBCLE": 2e-4, "IHLIDXUS": 3e-4, "IHLIDXNSAUS": 3e-4, "IHLIDXNEWUS": 3e-4}       # the publisher's file is rounded, FRED's copy is not
+STARTS = {"WTISPLC": ("2013-08-01", "1946-01-01"), "MEDCPIM159SFRBCLE": ("2017-01-01", "1983-12-01"), "TRMMEANCPIM159SFRBCLE": ("2017-01-01", "1983-12-01")}
+SAME = {"MEDCPIM159SFRBCLE": ("cleveland:mchart", "mediancpi", 0), "TRMMEANCPIM159SFRBCLE": ("cleveland:mchart", "trimmedmeancpi", 0), "IHLIDXUS": ("indeed:us", "total postings|" + _IX + "SA", 0),
+        "IHLIDXNSAUS": ("indeed:us", "total postings|" + _IX + "NSA", 0), "IHLIDXNEWUS": ("indeed:us", "new postings|" + _IX + "SA", 0), "TOTALSA": ("vehicles:bea", "Table 6|Total " + _YR, 0), "ALTSALES": ("vehicles:bea", "Table 6|Light Total " + _YR, 0), "HTRUCKSSA": ("vehicles:bea", "Table 5|Seasonally adjusted at annual rates (Millions)", 0),
         "LTOTALNSA": ("vehicles:bea", "Table 6|Light Total  --not seasonally adjusted (Thousands)", 0), "RTWEXBGS": ("h10:broad", "value", 0), "RTWEXAFEGS": ("h10:advanced", "value", 0), "RTWEXEMEGS": ("h10:emerging", "value", 0),
         "TRUCKD11": ("bts:tsi", "truck_d11", 0), "TSIFRGHT": ("bts:tsi", "tsi_freight", 0), "RAILFRTCARLOADSD11": ("bts:tsi", "rail_frt_carloads_d11", 0), "RAILFRTINTERMODALD11": ("bts:tsi", "rail_frt_intermodal_d11", 0),
         "NATURALGAS": ("bts:tsi", "natural_gas", 0), "AIRRPMTSID11": ("bts:tsi", "air_rpm_tsi_d11", 0), "WTISPLC": ("eia:RWTCm", "RWTC", 0), "USREC": ("nber:dates", "USREC", 0), "USRECM": ("nber:dates", "USREC", 0), "DFEDTARU": ("nyfed:rates", "EFFR.targetRateTo", 0), "DFEDTARL": ("nyfed:rates", "EFFR.targetRateFrom", 0)}
 SECOND_HAND = ("wb", "lib")                                     # they pass on what others make: taken only when nobody closer carries it
 # worked out by FRED from published parts: id -> (rule, parts, rule's own words)
 CALC = {"T10Y2Y": ("minus", ["DGS10", "DGS2"], {}), "T10Y3M": ("minus", ["DGS10", "DGS3MO"], {}), "T10YFF": ("minus", ["DGS10", "DFF"], {}), "T5YFF": ("minus", ["DGS5", "DFF"], {}), "T1YFF": ("minus", ["DGS1", "DFF"], {}), "T3MFF": ("minus", ["DGS3MO", "DFF"], {}),
-        "T6MFF": ("minus", ["DGS6MO", "DFF"], {}), "T5YIE": ("minus", ["DGS5", "DFII5"], {}), "T7YIE": ("minus", ["DGS7", "DFII7"], {}), "T10YIE": ("minus", ["DGS10", "DFII10"], {}), "T20YIEM": ("month_mean", ["_T20YIE"], {}), "T30YIEM": ("month_mean", ["_T30YIE"], {}),
+        "T6MFF": ("minus", ["DGS6MO", "DFF"], {}), "T5YIE": ("minus", ["DGS5", "DFII5"], {}), "T7YIE": ("minus", ["DGS7", "DFII7"], {}), "T10YIE": ("minus", ["DGS10", "DFII10"], {}), "T7YIEM": ("gap_mean", ["DGS7", "DFII7"], {}), "T20YIEM": ("gap_mean", ["DGS20", "DFII20"], {}), "T30YIEM": ("gap_mean", ["DGS30", "DFII30"], {}), "PRIME": ("changes", ["DPRIME"], {}),
         "T5YIFR": ("forward5", ["DGS10", "DFII10", "DGS5", "DFII5"], {}), "T10Y2YM": ("month_mean", ["T10Y2Y"], {}), "T10Y3MM": ("month_mean", ["T10Y3M"], {}), "T10YIEM": ("month_mean", ["T10YIE"], {}), "T5YIEM": ("month_mean", ["T5YIE"], {}), "T5YIFRM": ("month_mean", ["T5YIFR"], {}),
         "CPFF": ("minus", ["DCPF3M", "DFF"], {}), "TB3SMFFM": ("minus", ["TB3MS", "FEDFUNDS"], {}), "T10YFFM": ("minus", ["GS10", "FEDFUNDS"], {}), "IC4WSA": ("average4", ["ICSA"], {}), "CC4WSA": ("average4", ["CCSA"], {}), "IC4WNSA": ("average4", ["ICNSA"], {}), "SAHMCURRENT": ("sahm", ["UNRATE"], {}),
         "M2V": ("ratio_q", ["GDP", "M2SL"], {}), "M1V": ("ratio_q", ["GDP", "M1SL"], {}), "M2REAL": ("over", ["M2SL", "CPIAUCSL"], {"k": 100, "r": 1}), "RRSFS": ("over", ["RSAFS", "CPIAUCSL"], {"k": 100, "r": 0}), "GFDEGDQ188S": ("over", ["GFDEBTN", "GDP"], {"k": 0.1, "r": 5}), "TEMPHELPN": None}
@@ -55,7 +59,10 @@ OWNERS = [("ICE Data Indices (the ICE BofA bond indexes)", "sold under licence; 
           ("St. Louis Fed itself", "FRED is the original source: the bank works these out or keeps them itself", r"^(STLFSI\d?|STLPPM|STLPPMDEF|STLENI|SAHMREALTIME|RECPROUSM156N|JHDUSRGDPBR|JHGDPBRINDX|BASE|MZM|MZMSL|MZMNS|MULT|M2MSL|MYAGM\dCNM189N|OILPRICE|RETAIL|USARECDM?|[A-Z]{3}RECDM?)$")]
 # free at the publisher, but the figures there are not the ones FRED carries, or could not be read
 APART = [("OECD", "the OECD has since revised, renamed or ended these; its own figures no longer equal FRED's", r"(LOLITOA?A?S?T?S?A?M?|LOLITONOSTSAM|LOLITOAASTSAM|PROINDMISMEI|IXOBM|GYSAM|LORSGPNOSTSAM|^XT(EX|NT|IM)VA|^LR|^LFEM|^LMUN|^NAEXKP|^MA[BN]MM|^[BC]S[A-Z]{3,4}\d\d|^IR(STCB|3TIB|LTLT)|^CPALTT|^CPGRLE|^PITGCG|QDSMEI$|BCABP6USD$)"),
-         ("Bank for International Settlements", "its data service has not answered yet; it is asked again", r"(BIS$|PAM770A$|^Q[A-Z]{2}[PNR]628|^TDSAMR)")]
+         ("Bank for International Settlements", "its data service has not answered yet; it is asked again", r"(BIS$|PAM770A$|^Q[A-Z]{2}[PNR]628|^TDSAMR)"),
+         ("University of Groningen (Penn World Table)", "a yearly study that ends in 2023; nothing newer to fetch until its next edition", r"^(RGDPNA|RKNANP)"),
+         ("NBER (its closed historical archive)", "tables that ended decades ago; nothing newer exists", r"(NNBR|SNBR)$|^RAGSO"),
+         ("Dallas Fed", "the whole index is worked out again every month, so FRED's copy never equals it", r"^IGREA$")]
 
 
 def rows(paths):
@@ -150,7 +157,7 @@ def main(paths):
         if sid not in used:
             continue
         m["files"].setdefault(f, file_of(f))
-        m["series"][sid] = {"f": f, "s": s, "p": who(f), "n": used[sid][-1][:90], "u": int(used[sid][1]) + int(used[sid][2]), **({"k": k} if k else {}), **({"since": "2013-08-01", "short": "1946-01-01"} if sid == "WTISPLC" else {})}
+        m["series"][sid] = {"f": f, "s": s, "p": who(f), "n": used[sid][-1][:90], "u": int(used[sid][1]) + int(used[sid][2]), **({"k": k} if k else {}), **({"since": STARTS[sid][0], "short": STARTS[sid][1]} if sid in STARTS else {}), **({"soft": SOFT[sid]} if sid in SOFT else {})}
     for f in m["files"]:                                        # the OECD answers a narrower question much faster: only the wanted keys
         if f.startswith("oecd:") and f != "oecd:CPI":
             ks = [x["s"].split(".") for x in m["series"].values() if x["f"] == f]
@@ -172,7 +179,13 @@ def main(paths):
         g = next((i for i, o in enumerate(APART) if re.search(o[2], sid)), None)
         (rest if g is None else apart.setdefault(g, [])).append(sid)
     m["apart"] = [{"owner": APART[i][0], "why": APART[i][1], "ids": sorted(v)} for i, v in sorted(apart.items())]
-    left[None] = rest
+    ends = {}                                                   # FRED's newest day of each series no publisher file matched
+    for p in paths:
+        for a, b in re.findall(r"\b([A-Z0-9]+):(\d{4}-\d\d)\b", Path(p).read_text(encoding="utf-8").split("## no candidate")[-1]):
+            ends[a] = b
+    m["ended"] = sorted(s for s in rest if ends.get(s, "9") < "2026-01")
+    m["open"] = sorted(s for s in rest if "2026-01" <= ends.get(s, "") < "9")          # the others are tickers or words, not FRED series
+    left[None] = m["open"]
     OUT.write_text(json.dumps(m, indent=0, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
     print("%d series, %d worked out, %d files, %d without a free publisher, %d still open" % (len(m["series"]), len(m["calc"]), len(m["files"]), sum(len(g["ids"]) for g in m["none"]), len(left.get(None, []))))
     return left.get(None, [])

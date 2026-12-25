@@ -39,6 +39,10 @@ Telegram alerts:
   - Margin debt % of cap crosses 2.5% from below
   - Squeeze risk score >= 65 (was below 50 last run)
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import json
 import os
 import time

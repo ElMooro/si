@@ -27,6 +27,10 @@ BANK FUNDING STRESS SCORE 0-100 (higher = more stress) -> regime:
 Telegram on regime change or any meaningful emergency draw.
 Output: data/bank-stress.json   Schedule: daily.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import json, os, time
 from datetime import datetime, timezone
 from urllib import request, error

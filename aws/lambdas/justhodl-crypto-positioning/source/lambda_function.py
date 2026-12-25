@@ -10,6 +10,10 @@ premium and realized funding; and two spot demand gauges since 2017: the Korea p
 Writes data/crypto-positioning.json (BTC first), data/crypto-positioning/<SYM>.json (full daily history) and its bank under
 data/warm/crypto-positioning/. Event {"symbols": ["BTC"]} limits a run; the daily run only fetches new days.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import gzip
 import io
 import json

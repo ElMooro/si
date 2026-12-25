@@ -53,6 +53,10 @@ INSTITUTIONAL-GRADE
   ✓ Failure-safe — RV always computed even if IV missing
   ✓ Cross-asset coverage: equities + gold + oil + treasuries (RV only)
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 
 try:  # bank-first Polygon (aws/shared/polygon_bankfirst): /v2/aggs daily bars answered from the warehouse when complete, else live
     from polygon_bankfirst import install as _polygon_bankfirst_install

@@ -23,6 +23,10 @@ Writes data/smart-money-heat.json (every heat map ready to draw), data/smart-mon
 quarterly flows since 1996, money fund assets by month, ICI weeks and this engine's daily bucket flows) and its own
 state (data/smart-money-heat/_state.json). Starts nothing and asks no paid provider.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import csv

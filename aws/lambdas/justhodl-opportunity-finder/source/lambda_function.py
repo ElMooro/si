@@ -18,6 +18,10 @@ spreads, the smart money mood history, Damodaran's implied equity premium. Write
   data/opportunity-finder/a/<sym>.json      one asset's monthly record since 1996
   opportunity-finder-bank/cache.json.gz     private: side series and fitted models
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 import csv

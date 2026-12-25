@@ -24,6 +24,10 @@ Writes data/asset-picker.json, data/asset-picker/record.json, data/asset-picker/
 builder), data/asset-picker/live.json (every day's picks, graded as months pass) and data/asset-picker/_state.json.
 """
 from __future__ import annotations
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone

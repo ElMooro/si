@@ -12,6 +12,10 @@ Publishers' own numbers only: the New York Fed's markets data and schedule, and 
 by FRED).  The arithmetic is in fb_build, the file readers in fb_read.  Keeps the operations and each last good answer in a private
 bank, fed-buying-bank/v1/, so a source that does not answer costs a day, not the page.
 Writes data/fed-buying.json and data/fed-buying/history.json.  Starts nothing, logs no signal."""
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import gzip
 import json
 import os

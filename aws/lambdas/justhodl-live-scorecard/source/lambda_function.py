@@ -13,6 +13,10 @@ the few things the bank does not hold (crypto, four futures, some currencies) an
 has. Writes data/live-scorecard.json, data/live-scorecard/calls.json and its own private bank. Starts nothing, sends nothing.
 """
 from __future__ import annotations
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone

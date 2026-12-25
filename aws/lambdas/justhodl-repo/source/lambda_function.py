@@ -27,6 +27,10 @@ Design:
     contribution; score = 50 + 10*mean(clipped z), 0..100
 Explicit failures per series; a missing doc becomes a skipped row with
 a reason, never a fabricated number."""
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import gzip
 import json
 import os

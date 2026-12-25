@@ -47,6 +47,10 @@ What this adds that `justhodl-eurodollar-plumbing` does not carry:
 
 Explicit failures. Never fabricates. stdlib-only.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import gzip
 import json
 import os

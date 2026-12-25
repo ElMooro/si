@@ -27,6 +27,10 @@ refinancing / marginal lending), it builds:
 OUTPUT: data/ecb-detail.json   SCHEDULE: daily 11:00 UTC
 Real data only — ECB Data Portal + FRED. Not investment advice.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import csv
 import io
 import json

@@ -6,7 +6,7 @@
   "memory": 1024,
   "timeout": 420,
   "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
-  "description": "ops 4929: offshore-USD funding feeds absent from eurodollar-plumbing - NY Fed TGCR/BGCR direct (rate+volume+percentile fan), H.8 wholesale funding, CP outstandings incl ABCP + tenor grid, SOFR term, BIS LBS USD claims/liabilities, z-score composite -> data/usd-funding.json",
+  "description": "Offshore dollar funding feeds absent from eurodollar-plumbing: NY Fed TGCR/BGCR direct (rate, volume, percentiles), H.8 wholesale funding, CP incl ABCP and tenors, SOFR term, BIS LBS USD claims/liabilities, z-score composite (data/usd-funding.json)",
   "env": {
     "S3_BUCKET": "justhodl-dashboard-live"
   },

@@ -8,6 +8,10 @@ with the features that match and diverge, what followed each episode (real
 SPX sequels from the deep base), a tail-event checklist — and a server-side
 Claude briefing bound to those measured tables.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import anthropic_shim  # resilient LLM fallback (Anthropic->GLM via llm_router)
 import json, os, time, re, urllib.request, urllib.parse, bisect
 from datetime import datetime, timezone, timedelta

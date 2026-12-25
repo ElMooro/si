@@ -10,6 +10,10 @@ volatility engine stores each day. Each input keeps a private copy, so a source 
 What it writes: data/flow-dates.json and data/flow-dates/history.json. It logs one graded signal, only on the day the month's
 gap is final and only when that gap is large enough for the rule that held in both halves of the record.
 The dates come from aws/shared/flow_calendar, which every engine that needs an expiry or a quarter-end should use."""
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import gzip
 import io
 import json

@@ -16,6 +16,10 @@ Built from Khalid's brain audit (ops 1580). Each pillar carries its note-spec:
 
 Composite 0–100 coverage-honest; ≥70 logs us_cycle DOWN vs SPY (closed loop).
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 
 try:  # bank-first Polygon (aws/shared/polygon_bankfirst): /v2/aggs daily bars answered from the warehouse when complete, else live
     from polygon_bankfirst import install as _polygon_bankfirst_install

@@ -22,6 +22,10 @@ Output: data/symbol-dictionary.json  {SYMBOL: {name, source, source_id,
         units, frequency, history, category}}
 The dictionary is cached and only fills the gaps on each run.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 
 import json
 import os

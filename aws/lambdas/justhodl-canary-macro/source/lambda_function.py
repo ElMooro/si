@@ -4,6 +4,10 @@ labor block via keyed v2 batch, Cleveland yield-curve model xlsx, Atlanta
 GDPNow tracking xlsx, DOL ar539 claims â€” warm archives + ONE hot
 enveloped feed data/canary-macro.json with computed trigger flags
 (Sahm >=0.50, 10y3m inversion, claims 4wk rising). Explicit failures."""
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import gzip
 import io
 import json

@@ -26,6 +26,10 @@ Since 2.0 (Khalid 2026-11-25: audit and improve; more companies, every asset cla
       warehouse's own documents, read from S3;
     * the prints behind every single-name level of the last 30 days are published (data/cds-desk-tape.json).
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import gzip
 import io
 import json

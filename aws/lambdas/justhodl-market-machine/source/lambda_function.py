@@ -29,6 +29,10 @@ v1.3.0 (2026-12-24, one engine per job): the flow pillar reads the S&P 500
 line of justhodl-smart-money-footprints in place of accum-composite,
 which had no names to score since its inputs were withheld.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import json
 import math
 import os

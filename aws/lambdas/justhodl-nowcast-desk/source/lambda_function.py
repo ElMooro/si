@@ -14,6 +14,10 @@ Combined into a growth x inflation nowcast quadrant. All series from FRED (free)
 Real data only; a series that can't fetch reports null, never fake. Writes
 data/nowcast-desk.json.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import os
 import json
 import statistics

@@ -31,6 +31,10 @@ SPY history at curated historical trigger dates.
 Output: data/breadth-thrust.json (consumed by breadth-thrust.html)
 Schedule: daily 22:00 UTC (after US close).
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 
 try:  # bank-first Polygon (aws/shared/polygon_bankfirst): /v2/aggs daily bars answered from the warehouse when complete, else live
     from polygon_bankfirst import install as _polygon_bankfirst_install

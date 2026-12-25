@@ -34,6 +34,10 @@ TG: regime change, sovereign spread blowout, bank stress acceleration.
 NOTE: This is a proxy; not real CDS prints. For institutional accuracy,
 upgrade to ICE Data Services or Markit when budget allows.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import json
 import os
 import time

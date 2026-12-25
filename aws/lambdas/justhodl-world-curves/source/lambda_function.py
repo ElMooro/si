@@ -14,6 +14,10 @@ published.  Reads the warehouse first, then the central banks' open files; keeps
 world-curves-bank/v1/, so a publisher that does not answer costs a day, not a line.
 Writes data/world-curves.json, data/world-curves/spark.json, data/world-curves/h/<ID>.json and
 data/warm/world-curves/series.json.gz (search and chart).  Starts nothing, logs no signal."""
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
     import jh_pass  # noqa: F401
 except Exception:  # noqa: BLE001 - never blocks the engine

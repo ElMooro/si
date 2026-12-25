@@ -19,6 +19,10 @@ data/risk-engine/calendar.json, data/risk-engine/s/<SYMBOL>.json and data/risk-e
 signal is logged, nothing is started. A run that runs short of time keeps what it fetched and finishes on the next run.
 """
 from __future__ import annotations
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone

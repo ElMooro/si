@@ -1,3 +1,7 @@
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import _fred_shim  # noqa: F401 — ops 4286: cache-first FRED + gold heal
 import json
 import urllib.request

@@ -13,6 +13,10 @@ Writes
   data/debt-due/history.json     month by month since 2010: members squeezed, the index's cover, change on a year
 Starts nothing and logs no signal."""
 from __future__ import annotations
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 try:  # the site's sign-in door (aws/shared/jh_pass)
     import jh_pass  # noqa: F401
 except Exception:  # noqa: BLE001

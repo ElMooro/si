@@ -3,6 +3,10 @@
 The previous implementation below is retained for review only. Its first-release,
 append-only and look-ahead-free claims do not describe the active producer.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 """justhodl-vintage-fred — point-in-time (as-reported) macro data via FRED ALFRED
 
 THE PROBLEM IT SOLVES (the look-ahead killer):

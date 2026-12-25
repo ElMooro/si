@@ -49,6 +49,10 @@ OUTPUT:
 
 SCHEDULE: every 3 hours (matches signal-board cadence)
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import os
 import json
 import time

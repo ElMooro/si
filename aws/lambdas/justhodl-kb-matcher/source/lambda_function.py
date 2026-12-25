@@ -14,6 +14,10 @@ Schema-adaptive by design: if rules carry machine-evaluable conditions
 (method="keyword-heuristic-v1") with coverage statistics — never faked
 precision. Inputs are the platform's own live briefs + FRED.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import json, os, re, time, urllib.request, urllib.parse
 from datetime import datetime, timezone
 import boto3

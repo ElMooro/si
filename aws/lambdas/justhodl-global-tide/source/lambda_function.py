@@ -16,6 +16,10 @@ Inputs: own platform briefs first (boj-detail, china-liquidity, ecb-detail,
 ecb-derived, vix-curve) + FRED for the Fed leg + spreads.
 Output: data/global-tide.json  ·  Telegram on regime change.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import json, os, time, urllib.request
 from datetime import datetime, timezone
 

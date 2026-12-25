@@ -22,6 +22,10 @@ future series that hits it is visible, not silently truncated.
 Converges the full worklist, then maintains (re-pulls to catch new
 observations + keep the cross-check current) on an hourly schedule.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import json
 import time
 from datetime import datetime, timezone

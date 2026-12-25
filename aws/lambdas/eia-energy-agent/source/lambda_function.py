@@ -9,6 +9,10 @@ forecasts) is kept as a BONUS that only populates if a VALID EIA_API_KEY is set 
 otherwise it honestly reports that it needs a key. Writes data/eia-energy.json.
 Real data only. Also serves the same payload over its HTTP endpoint.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import json, os, urllib.error, urllib.request, traceback
 from datetime import date, datetime, timedelta
 

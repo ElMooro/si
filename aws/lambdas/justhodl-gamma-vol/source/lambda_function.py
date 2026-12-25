@@ -20,6 +20,10 @@ keeps each day's compact chains privately under gamma-vol-bank/ (history for lat
 estimate under the usual convention (dealers long the calls and short the puts the public holds). Asks no paid
 provider and no AI, starts nothing.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 import gzip

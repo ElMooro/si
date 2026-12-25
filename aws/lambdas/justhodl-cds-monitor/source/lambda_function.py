@@ -35,6 +35,10 @@ one consolidated global credit-stress composite and an ALARM BOARD.
 OUTPUT: data/cds-monitor.json   SCHEDULE: daily 13:00 UTC
 Real data only — FMP + FRED + platform engines. Not investment advice.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 
 try:  # bank-first FMP (aws/shared/fmp_bankfirst): /stable answered from the warehouse banks when fresh, else live
     from fmp_bankfirst import install as _fmp_bankfirst_install

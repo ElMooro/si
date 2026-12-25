@@ -23,6 +23,10 @@ Writes data/industry-cycle.json (tables, leaders first, S&P 500 and all manufact
 data/industry-cycle/history.json (monthly readings since 2000 for the charts) and logs graded signals
 (industry_cycle) for industries with a fund when a new data month arrives.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 from datetime import datetime, timezone
 import gzip
 import json

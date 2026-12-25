@@ -4,6 +4,10 @@ The entrypoint at the end delegates to risk_gate_research_store. The prior
 threshold implementation below is retained for historical/offline review only;
 it is not a qualified regime forecast or capital-allocation model.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 # Historical v1/v2 documentation and implementation (inactive).
 """
 justhodl-risk-gate v1.0 — THE MASTER RISK GATE (BRAIN-CONSTITUTIONAL).

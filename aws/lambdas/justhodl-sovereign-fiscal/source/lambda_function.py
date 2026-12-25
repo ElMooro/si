@@ -12,6 +12,10 @@ Three things the platform was blind to:
 OUTPUT: data/sovereign-fiscal.json     SCHEDULE: daily 07:10 UTC
 Real official data only — not investment advice.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import json
 import time
 import calendar

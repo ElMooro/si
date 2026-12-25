@@ -3,6 +3,10 @@
 Legacy signal keys remain aliases of descriptive measurements. No policy-path,
 QE, offshore-dollar, allocation or alert authority is emitted. No paid AI.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import hashlib
 import json
 import os

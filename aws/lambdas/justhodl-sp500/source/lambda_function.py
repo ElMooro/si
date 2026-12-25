@@ -35,6 +35,10 @@ MODES  {}                     full run (scheduled daily 21:45 UTC)
        {"compare":"NVDA"}     stock vs index side-by-side + percentiles
 Real data only; every layer degrades independently and reports itself.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import gzip
 import json
 import math

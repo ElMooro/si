@@ -36,6 +36,10 @@ SNB injection score and a carry/eurodollar read.
 OUTPUT: data/snb-detail.json   SCHEDULE: daily 11:40 UTC
 Real data only — FRED. Not investment advice.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import json
 import os
 import time

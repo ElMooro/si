@@ -14,6 +14,10 @@ Sources: IMF DataMapper API, FRED / ALFRED (St. Louis Fed), Philadelphia Fed. Wr
 data/econ-forecasts/history.json (gzipped) and data/econ-forecasts/_state.json. Runs once a day. No signal.
 """
 from __future__ import annotations
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 
 from datetime import datetime, timezone
 import gzip

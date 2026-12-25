@@ -1,6 +1,10 @@
 """v1.4.0 retained research. Legacy calculations below are unvalidated diagnostics.
 No recession probability, sizing or execution authority is granted.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 """
 justhodl-global-recession v1.0.0 — GDP-WEIGHTED GLOBAL RECESSION PROBABILITY
 =============================================================================

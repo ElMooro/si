@@ -60,6 +60,10 @@ data. OUTPUT: data/asset-compass.json  Schedule: daily 22:15 UTC.
 STATUS: PROVISIONAL per Edge-Accuracy standard — enters the alpha-grading
 loop; no edge is claimed until excess-vs-SPY stats prove it.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
     import jh_pass  # noqa: F401
 except Exception:  # noqa: BLE001 - never blocks the engine

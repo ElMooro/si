@@ -18,6 +18,10 @@ Emits data/trade-nowcast.json with per-series yoy + a composite rate-pressure
 score and a plain read. stdlib only; nothing is fabricated — a source that
 fails is reported as null with its error.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import json
 import re
 import urllib.parse

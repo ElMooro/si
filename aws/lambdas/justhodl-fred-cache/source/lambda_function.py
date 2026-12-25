@@ -7,6 +7,10 @@ from FRED once a day (newest 120 observations each, about one request every half
 second, under FRED's 120 a minute) and writes the same document shape back.
 A series FRED does not answer keeps its old list, so its old fetched_at shows
 readers it is stale. It starts nothing and logs no signal."""
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import json
 import os
 import time

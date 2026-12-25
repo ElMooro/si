@@ -27,6 +27,10 @@ official reads sit side by side.
 OUTPUT: data/consumer-pulse.json (+ daily snapshot)   SCHEDULE: daily
 Built on real FRED data — not investment advice.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import json
 import os
 import time

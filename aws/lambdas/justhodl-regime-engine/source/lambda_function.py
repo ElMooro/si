@@ -16,6 +16,10 @@ Every engine that logs to the closed loop can stamp this regime; AI briefs,
 hedge-planner and the opportunity ranker condition on data/regime.json.
 Regime TRANSITIONS log to the closed loop with playbook-derived direction.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import json, os, time, urllib.request, urllib.parse, bisect
 from datetime import datetime, timezone, timedelta
 from statistics import mean, stdev

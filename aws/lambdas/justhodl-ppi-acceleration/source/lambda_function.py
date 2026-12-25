@@ -38,6 +38,10 @@ GUARD: z requires >=36 monthly observations; below that the line reports its
 level honestly and is excluded from the ranked board rather than being scored
 against a base rate that does not exist yet.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import json
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed

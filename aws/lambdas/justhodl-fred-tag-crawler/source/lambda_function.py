@@ -6,6 +6,10 @@ frequency, units, seasonal adj, popularity, last_updated ->
 data/warm/fred-catalog.json.gz + summary. This is the census that upgrades
 E11's fred_feeds_in_use PROXY into a real numerator. Full ~800k enumeration
 = E10 backfill territory, stated not silent. F4 snapshot per page."""
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import gzip
 import json
 import os

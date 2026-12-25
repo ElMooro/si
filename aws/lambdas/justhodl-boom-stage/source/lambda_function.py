@@ -18,6 +18,10 @@ portwatch exporters (volume), industry-boom (industry composite context),
 air-cargo (high-value volume when live). Emits data/boom-stage.json.
 stdlib-only; never fabricates; missing legs stay null with NA stage.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import json
 import urllib.parse
 import urllib.request

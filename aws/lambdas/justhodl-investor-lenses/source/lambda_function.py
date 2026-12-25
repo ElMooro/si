@@ -21,6 +21,10 @@ Design:
 Schedule suggestion:  cron(15 13 * * ? *)  (after fundamentals refresh)
 Payload: {"ticker": "AAPL"}  or  {"tickers": ["AAPL","MSFT",...]}
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 
 try:  # bank-first FMP (aws/shared/fmp_bankfirst): /stable answered from the warehouse banks when fresh, else live
     from fmp_bankfirst import install as _fmp_bankfirst_install

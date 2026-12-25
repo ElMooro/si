@@ -1,0 +1,22 @@
+{
+ "changes": {
+  "aws/lambdas/justhodl-symdir/source/lambda_function.py": {
+   "before_sha256": "95ac847ad12435854e582d46ff70e62c45da99f1911e33d2363df947b3deaa82",
+   "after_sha256": "4ff1f0e6ebf280843a4cde54c04ee506a5ad6610660677d87f18444a2e7d5944",
+   "replacements": [
+    {
+     "before": "VERSION = \"1.10.4\"   # 1.10.4: a row wired to the library is read from it, not from the saved answer of its first opening; 1.10.3: TVC:XX03Y (3-year yield) no longer falls back to the 3-month interbank rate; 1.10.2: standard trader names (US10Y, DXY, SPX, ES1!, ICE BofA YTW) from std-names.json, first in /search; 1.10.1: mode=titles stamps fred-titles.json when it finds nothing to fetch (freshness = last check)",
+     "after": "VERSION = \"1.10.5\"   # 1.10.5: a FRED series carries its publisher's newer readings, and opens from the publisher's copy when FRED has none stored; 1.10.4: a row wired to the library is read from it, not from the saved answer of its first opening; 1.10.3: TVC:XX03Y (3-year yield) no longer falls back to the 3-month interbank rate; 1.10.2: standard trader names (US10Y, DXY, SPX, ES1!, ICE BofA YTW) from std-names.json, first in /search; 1.10.1: mode=titles stamps fred-titles.json when it finds nothing to fetch (freshness = last check)"
+    },
+    {
+     "before": "    if not obs and FRED_KEY:\n        j = fred_get(\"https://api.stlouisfed.org/fred/series/observations?series_id=%s&api_key=%s&file_type=json&observation_start=1776-07-04&limit=100000\"\n",
+     "after": "    direct = _get_json(\"data/warm/direct/s/%s.json.gz\" % rest) or {}           # the same series in its publisher's own file (justhodl-direct-sources);\n    direct = direct if direct.get(\"ok\") and direct.get(\"obs\") else {}         # \"ok\" = its last comparison with FRED found the same numbers\n    if not obs and direct and not direct.get(\"short\"):\n        obs, src = [tuple(o) for o in direct[\"obs\"]], \"publisher: %s\" % direct.get(\"source\")\n    if not obs and FRED_KEY:\n        j = fred_get(\"https://api.stlouisfed.org/fred/series/observations?series_id=%s&api_key=%s&file_type=json&observation_start=1776-07-04&limit=100000\"\n"
+    },
+    {
+     "before": "    merged = {norm_period(a): _f(b) for a, b in obs if norm_period(a) and _f(b) is not None}\n    added = 0\n    for flag, key in ((\"te\", \"data/warm/te-mirror/%s.json\" % rest)",
+     "after": "    merged = {norm_period(a): _f(b) for a, b in obs if norm_period(a) and _f(b) is not None}\n    if merged and direct:                                                     # FRED first; what the publisher has and FRED does not yet goes after it\n        newest = max(merged)\n        late = {a: _f(b) for a, b in direct[\"obs\"][-60:] if a > newest}\n        if late:\n            merged.update(late)\n            src = \"%s + %d newer from the publisher: %s\" % (src, len(late), direct.get(\"source\"))\n    added = 0\n    for flag, key in ((\"te\", \"data/warm/te-mirror/%s.json\" % rest)"
+    }
+   ]
+  }
+ }
+}

@@ -30,6 +30,10 @@ MASTER SCORE -> DEFCON:
 Each level carries a decisive playbook. Telegram fires on a DEFCON change.
 Output: data/crisis-composite.json   Schedule: hourly.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import json, os, time
 from datetime import datetime, timezone
 from urllib import request, error

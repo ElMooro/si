@@ -19,6 +19,10 @@ Blocks (each normalized to [-1..+1], + = risk-on), reweighted over whatever is l
 
 OUTPUT: data/risk-regime.json  (+ data/risk-regime-state.json for transition alerts)
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 try:  # the day Massive refuses, the warehouse answers in its place (aws/shared/polygon_bankfirst + massive_standin)
     from polygon_bankfirst import install as _polygon_bankfirst_install
     _polygon_bankfirst_install()

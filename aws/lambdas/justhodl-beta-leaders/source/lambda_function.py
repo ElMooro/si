@@ -22,6 +22,10 @@ companies, developed vs emerging markets, investment-grade vs CCC junk bonds (IC
   BANK beta-leaders-bank/v2/px/<T>.json.gz (daily close and dollars traded per symbol), v2/meta.json.gz (lists, profiles)
 """
 from __future__ import annotations
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
     import jh_pass  # noqa: F401
 except Exception:  # noqa: BLE001 - never blocks the engine

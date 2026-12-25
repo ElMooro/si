@@ -375,6 +375,174 @@
 ],
 "owner": "Bank for International Settlements",
 "why": "its data service has not answered yet; it is asked again"
+},
+{
+"ids": [
+"RGDPNAALA666NRUG",
+"RGDPNAAMA666NRUG",
+"RGDPNAATA666NRUG",
+"RGDPNAAZA666NRUG",
+"RGDPNABBA666NRUG",
+"RGDPNABDA666NRUG",
+"RGDPNABEA666NRUG",
+"RGDPNABGA666NRUG",
+"RGDPNABHA666NRUG",
+"RGDPNABIA666NRUG",
+"RGDPNABJA666NRUG",
+"RGDPNABMA666NRUG",
+"RGDPNABNA666NRUG",
+"RGDPNABOA666NRUG",
+"RGDPNABSA666NRUG",
+"RGDPNABTA666NRUG",
+"RGDPNABWA666NRUG",
+"RGDPNABYA666NRUG",
+"RGDPNACDA666NRUG",
+"RGDPNACHA666NRUG",
+"RGDPNACIA666NRUG",
+"RGDPNACLA666NRUG",
+"RGDPNACMA666NRUG",
+"RGDPNACNA666NRUG",
+"RGDPNACOA666NRUG",
+"RGDPNACRA666NRUG",
+"RGDPNACVA666NRUG",
+"RGDPNACYA666NRUG",
+"RGDPNACZA666NRUG",
+"RGDPNADJA666NRUG",
+"RGDPNADKA666NRUG",
+"RGDPNAECA666NRUG",
+"RGDPNAEEA666NRUG",
+"RGDPNAEGA666NRUG",
+"RGDPNAESA666NRUG",
+"RGDPNAETA666NRUG",
+"RGDPNAFIA666NRUG",
+"RGDPNAFJA666NRUG",
+"RGDPNAGAA666NRUG",
+"RGDPNAGBA666NRUG",
+"RGDPNAGEA666NRUG",
+"RGDPNAGHA666NRUG",
+"RGDPNAGMA666NRUG",
+"RGDPNAGNA666NRUG",
+"RGDPNAGRA666NRUG",
+"RGDPNAGTA666NRUG",
+"RGDPNAHKA666NRUG",
+"RGDPNAHNA666NRUG",
+"RGDPNAHRA666NRUG",
+"RGDPNAHUA666NRUG",
+"RGDPNAIEA666NRUG",
+"RGDPNAILA666NRUG",
+"RGDPNAINA666NRUG",
+"RGDPNAIQA666NRUG",
+"RGDPNAIRA666NRUG",
+"RGDPNAISA666NRUG",
+"RGDPNAITA666NRUG",
+"RGDPNAJMA666NRUG",
+"RGDPNAJOA666NRUG",
+"RGDPNAJPA666NRUG",
+"RGDPNAKEA666NRUG",
+"RGDPNAKHA666NRUG",
+"RGDPNAKMA666NRUG",
+"RGDPNAKWA666NRUG",
+"RGDPNAKZA666NRUG",
+"RGDPNALAA666NRUG",
+"RGDPNALBA666NRUG",
+"RGDPNALKA666NRUG",
+"RGDPNALRA666NRUG",
+"RGDPNALSA666NRUG",
+"RGDPNALTA666NRUG",
+"RGDPNALUA666NRUG",
+"RGDPNALVA666NRUG",
+"RGDPNAMAA666NRUG",
+"RGDPNAMDA666NRUG",
+"RGDPNAMEA666NRUG",
+"RGDPNAMGA666NRUG",
+"RGDPNAMKA666NRUG",
+"RGDPNAMLA666NRUG",
+"RGDPNAMNA666NRUG",
+"RGDPNAMRA666NRUG",
+"RGDPNAMTA666NRUG",
+"RGDPNAMUA666NRUG",
+"RGDPNAMVA666NRUG",
+"RGDPNAMWA666NRUG",
+"RGDPNAMYA666NRUG",
+"RGDPNAMZA666NRUG",
+"RGDPNANAA666NRUG",
+"RGDPNANEA666NRUG",
+"RGDPNANGA666NRUG",
+"RGDPNANLA666NRUG",
+"RGDPNANOA666NRUG",
+"RGDPNANPA666NRUG",
+"RGDPNANZA666NRUG",
+"RGDPNAOMA666NRUG",
+"RGDPNAPAA666NRUG",
+"RGDPNAPEA666NRUG",
+"RGDPNAPHA666NRUG",
+"RGDPNAPKA666NRUG",
+"RGDPNAPTA666NRUG",
+"RGDPNAPYA666NRUG",
+"RGDPNAQAA666NRUG",
+"RGDPNAROA666NRUG",
+"RGDPNARSA666NRUG",
+"RGDPNARUA666NRUG",
+"RGDPNARWA666NRUG",
+"RGDPNASDA666NRUG",
+"RGDPNASEA666NRUG",
+"RGDPNASGA666NRUG",
+"RGDPNASIA666NRUG",
+"RGDPNASKA666NRUG",
+"RGDPNASNA666NRUG",
+"RGDPNASRA666NRUG",
+"RGDPNASVA666NRUG",
+"RGDPNASZA666NRUG",
+"RGDPNATDA666NRUG",
+"RGDPNATGA666NRUG",
+"RGDPNATHA666NRUG",
+"RGDPNATJA666NRUG",
+"RGDPNATNA666NRUG",
+"RGDPNATRA666NRUG",
+"RGDPNATWA666NRUG",
+"RGDPNATZA666NRUG",
+"RGDPNAUAA666NRUG",
+"RGDPNAUGA666NRUG",
+"RGDPNAUYA666NRUG",
+"RGDPNAUZA666NRUG",
+"RGDPNAVEA666NRUG",
+"RGDPNAVNA666NRUG",
+"RGDPNAYEA666NRUG",
+"RGDPNAZMA666NRUG",
+"RGDPNAZWA666NRUG",
+"RKNANPUSA666NRUG"
+],
+"owner": "University of Groningen (Penn World Table)",
+"why": "a yearly study that ends in 2023; nothing newer to fetch until its next edition"
+},
+{
+"ids": [
+"A14187USA163NNBR",
+"M0264AUSM500NNBR",
+"M0892AUSM156SNBR",
+"M0892BUSM156SNBR",
+"M0892CUSM156NNBR",
+"M1329AUSM193NNBR",
+"M14062USM027NNBR",
+"M1490AUSM157SNBR",
+"Q09084USQ507NNBR",
+"RAGSOCID",
+"RAGSOSTC",
+"RAGSOUSCID1PA",
+"RAGSOUSCIDO",
+"RAGSOUSTB",
+"RAGSOUSTN",
+"RAGSOUSVN"
+],
+"owner": "NBER (its closed historical archive)",
+"why": "tables that ended decades ago; nothing newer exists"
+},
+{
+"ids": [
+"IGREA"
+],
+"owner": "Dallas Fed",
+"why": "the whole index is worked out again every month, so FRED's copy never equals it"
 }
 ],
 "calc": {
@@ -436,6 +604,15 @@
 "p": "Bureau of Economic Analysis",
 "u": 7
 },
+"PRIME": {
+"fn": "changes",
+"n": "Bank Prime Loan Rate Changes: Historical Dates of Changes and Rates",
+"of": [
+"DPRIME"
+],
+"p": "Federal Reserve Board",
+"u": 7
+},
 "RRSFS": {
 "fn": "over",
 "kw": {
@@ -488,6 +665,26 @@
 "p": "Federal Reserve Board",
 "u": 2
 },
+"T20YIEM": {
+"fn": "gap_mean",
+"n": "20-year Breakeven Inflation Rate",
+"of": [
+"DGS20",
+"DFII20"
+],
+"p": "Federal Reserve Board",
+"u": 1
+},
+"T30YIEM": {
+"fn": "gap_mean",
+"n": "30-year Breakeven Inflation Rate",
+"of": [
+"DGS30",
+"DFII30"
+],
+"p": "Federal Reserve Board",
+"u": 1
+},
 "T5YFF": {
 "fn": "minus",
 "n": "5-Year Treasury Constant Maturity Minus Federal Funds Rate",
@@ -520,6 +717,16 @@
 "p": "Federal Reserve Board",
 "u": 20
 },
+"T7YIEM": {
+"fn": "gap_mean",
+"n": "7-year Breakeven Inflation Rate",
+"of": [
+"DGS7",
+"DFII7"
+],
+"p": "Federal Reserve Board",
+"u": 1
+},
 "TB3SMFFM": {
 "fn": "minus",
 "n": "3-Month Treasury Bill Minus Federal Funds Rate",
@@ -531,6 +738,166 @@
 "u": 1
 }
 },
+"ended": [
+"BOEBSTAUKA",
+"BPBLTT01CLQ637S",
+"BPBLTT01CNQ637S",
+"BPBLTT01DEQ637S",
+"BPBLTT01ESQ637S",
+"BPBLTT01EZQ637S",
+"BPBLTT01FIQ637S",
+"BPBLTT01FRQ637S",
+"BPBLTT01GBQ637S",
+"BPBLTT01GRQ637S",
+"BPBLTT01INQ637S",
+"BPBLTT01ITQ637S",
+"BPBLTT01JPQ637S",
+"BPBLTT01MXQ637S",
+"BPBLTT01RUQ637S",
+"BPBLTT01TRQ637S",
+"BPBLTT01USQ188S",
+"CES3231200001",
+"CES3231600001",
+"CHNPIEATI01GYM",
+"CURRCIR",
+"DDDI06USA156NWDB",
+"DDDM01USA156NWDB",
+"DDDM03USA156NWDB",
+"DDSI02USA156NWDB",
+"DEBTTLJPA188A",
+"DISCOUNT",
+"EXCSRESNS",
+"EXCSRESNW",
+"EXGEUS",
+"FBLL",
+"FPCPITOTLZGARG",
+"FPCPITOTLZGNPL",
+"FREQ",
+"FYGFD",
+"GFDGDPA188S",
+"GGGDTAARA188N",
+"GGGDTAAUA188N",
+"GGGDTACAA188N",
+"GGGDTACNA188N",
+"GGGDTADEA188N",
+"GGGDTAESA188N",
+"GGGDTAFRA188N",
+"GGGDTAGBA188N",
+"GGGDTAIDA188N",
+"GGGDTAINA188N",
+"GGGDTAIRA188N",
+"GGGDTAITA188N",
+"GGGDTAJPA188N",
+"GGGDTAKRA188N",
+"GGGDTAMXA188N",
+"GGGDTAPLA188N",
+"GGGDTARUA188N",
+"GGGDTATRA188N",
+"GGGDTATWA188N",
+"GGGDTAZAA188N",
+"IHLCHGUS",
+"INTDSREZQ193N",
+"INTDSRUSM193N",
+"INTGSBJPM193N",
+"IPG211111CS",
+"IR3TED01USM156N",
+"LAUST480000000000003A",
+"LMJVTTUVUSQ647S",
+"MIRVAC",
+"MKTGNIUSA646NWDB",
+"MVLOAS",
+"MYAGM0GBM189N",
+"MYAGM0PLM189N",
+"MYAGM0ZAM189N",
+"MYAGM1DEM189S",
+"MYAGM1ESM189N",
+"MYAGM1EZM196N",
+"MYAGM2ESM189N",
+"MYAGM2EZM196N",
+"MYAGM2FRM189N",
+"MYAGM2ITM189N",
+"MYAGM2USM052S",
+"MYAGM3JPM189N",
+"NPPTTL",
+"PCU316316",
+"PCU33299233299207",
+"PRMNTO01ITA657S",
+"RTWVDAK684NMFRBDAL",
+"RTWVDAL684NMFRBDAL",
+"RTWVDAR684NMFRBDAL",
+"RTWVDAZ684NMFRBDAL",
+"RTWVDCA684NMFRBDAL",
+"RTWVDCO684NMFRBDAL",
+"RTWVDCT684NMFRBDAL",
+"RTWVDDE684NMFRBDAL",
+"RTWVDFL684NMFRBDAL",
+"RTWVDGA684NMFRBDAL",
+"RTWVDHI684NMFRBDAL",
+"RTWVDIA684NMFRBDAL",
+"RTWVDID684NMFRBDAL",
+"RTWVDIL684NMFRBDAL",
+"RTWVDIN684NMFRBDAL",
+"RTWVDKS684NMFRBDAL",
+"RTWVDKY684NMFRBDAL",
+"RTWVDLA684NMFRBDAL",
+"RTWVDMA684NMFRBDAL",
+"RTWVDMD684NMFRBDAL",
+"RTWVDME684NMFRBDAL",
+"RTWVDMI684NMFRBDAL",
+"RTWVDMN684NMFRBDAL",
+"RTWVDMO684NMFRBDAL",
+"RTWVDMS684NMFRBDAL",
+"RTWVDMT684NMFRBDAL",
+"RTWVDNC684NMFRBDAL",
+"RTWVDND684NMFRBDAL",
+"RTWVDNE684NMFRBDAL",
+"RTWVDNH684NMFRBDAL",
+"RTWVDNJ684NMFRBDAL",
+"RTWVDNM684NMFRBDAL",
+"RTWVDNV684NMFRBDAL",
+"RTWVDNY684NMFRBDAL",
+"RTWVDOH684NMFRBDAL",
+"RTWVDOK684NMFRBDAL",
+"RTWVDOR684NMFRBDAL",
+"RTWVDPA684NMFRBDAL",
+"RTWVDRI684NMFRBDAL",
+"RTWVDSC684NMFRBDAL",
+"RTWVDSD684NMFRBDAL",
+"RTWVDTN684NMFRBDAL",
+"RTWVDTX684NMFRBDAL",
+"RTWVDUT684NMFRBDAL",
+"RTWVDVA684NMFRBDAL",
+"RTWVDVT684NMFRBDAL",
+"RTWVDWA684NMFRBDAL",
+"RTWVDWI684NMFRBDAL",
+"RTWVDWV684NMFRBDAL",
+"RTWVDWY684NMFRBDAL",
+"SIPOVGINIUSA",
+"SLRTTO01USQ659S",
+"SPPOPGROWUSA",
+"TCD",
+"TOTBORR",
+"TREASURY",
+"TWEX",
+"TWEXB",
+"TWEXBPA",
+"TWEXM",
+"TWEXMPA",
+"TWEXMTHY",
+"TWEXO",
+"TWEXOPA",
+"USAGDPDEFQISMEI",
+"USAGFCFADSMEI",
+"USNIM",
+"USROA",
+"USROE",
+"USSLIND",
+"WILLR",
+"WPU041",
+"WSCNDW01CAQ489S",
+"WSCNDW01FRQ489S",
+"WSCNDW01JPQ489S"
+],
 "files": {
 "atlanta:sticky": {
 "kind": "book",
@@ -903,6 +1270,10 @@
 "kind": "book",
 "url": "https://www.clevelandfed.org/-/media/files/webcharts/inflationexpectations/inflation-expectations.xlsx?sc_lang=en"
 },
+"cleveland:mchart": {
+"kind": "table_csv",
+"url": "https://www.clevelandfed.org/-/media/files/webcharts/mediancpi/mediancpi_chartdata.csv?sc_lang=en"
+},
 "csv:cfnai": {
 "kind": "table_csv",
 "url": "https://api.data.chicagofed.org/CFNAI/cfnai-data-series-csv.csv"
@@ -973,6 +1344,10 @@
 "dallas:wei": {
 "kind": "book",
 "url": "https://www.dallasfed.org/-/media/documents/research/wei/weekly-economic-index.xlsx"
+},
+"dfa:board": {
+"kind": "dfa",
+"url": "https://www.federalreserve.gov/releases/z1/dataviz/download/zips/dfa.zip"
 },
 "ecb:EST": {
 "kind": "sdmx",
@@ -1132,6 +1507,19 @@
 "kind": "sdmx_xml",
 "url": "https://api.imf.org/external/sdmx/2.1/data/PCPS"
 },
+"indeed:us": {
+"kind": "long_csv",
+"kw": {
+"by": [
+"variable"
+],
+"cols": [
+"indeed_job_postings_index_SA",
+"indeed_job_postings_index_NSA"
+]
+},
+"url": "https://raw.githubusercontent.com/hiring-lab/job_postings_tracker/master/US/aggregate_job_postings_US.csv"
+},
 "kcfed:fsi": {
 "kind": "table_csv",
 "url": "https://kcresearch-share.kansascityfed.org/kc-fsi/kcfsi.csv"
@@ -1257,6 +1645,10 @@
 "kind": "sdmx",
 "url": "https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_LFS@DF_IALFS_UNE_M,1.0/AUT+BEL+CAN+CHE+CHL+CZE+DEU+DNK+ESP+EST+FIN+FRA+GBR+GRC+HUN+IRL+ISL+ISR+ITA+JPN+KOR+LUX+MEX+NLD+NOR+NZL+POL+PRT+SVK+SVN+SWE+TUR.UNE_LF_M.PT_LF_SUB._Z.Y._T.Y15T24+Y_GE15._Z.M+Q?format=csvfile"
 },
+"partners:census": {
+"kind": "partners",
+"url": "https://www.census.gov/foreign-trade/balance/country.xlsx"
+},
 "philly:coin": {
 "kind": "book",
 "url": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/coincident/coincident-revised.xls"
@@ -1332,6 +1724,13 @@
 "wb:SP.POP.TOTL": {
 "kind": "worldbank",
 "url": "https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL?format=json&per_page=25000"
+},
+"zillow:us": {
+"kind": "wide_csv",
+"kw": {
+"only": "United States"
+},
+"url": "https://files.zillowstatic.com/research/public_csvs/zhvi/Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv"
 }
 },
 "none": [
@@ -1683,6 +2082,53 @@
 "why": "FRED is the original source: the bank works these out or keeps them itself"
 }
 ],
+"open": [
+"BOGZ1LM193064005Q",
+"BOPGTB",
+"CDSP",
+"CGMD25O",
+"CLVMNACSCAB1GQFI",
+"COMREPUSQ159N",
+"DENA",
+"DTP10J28",
+"FDHBFIN",
+"FDHBFRBN",
+"FDHBPIN",
+"FEDTARMDLR",
+"FLNA",
+"FRBKCLMCIM",
+"FYFSD",
+"FYGFDPUN",
+"FYGFGDQ188S",
+"GDPC1MDLR",
+"GOAI",
+"HDTGPDUSQ163N",
+"IEABC",
+"IEABCP",
+"IEABCPN",
+"IIPUSNETIQ",
+"INTDSRTRM193N",
+"JPNRGDPEXP",
+"LASV832URN",
+"M12MTVUSM227NFWA",
+"MANA",
+"MAPOP",
+"MDSP",
+"MEDCPIM158SFRBCLE",
+"MINA",
+"MSPUS",
+"NROU",
+"PCECTPIMDLR",
+"PCETRIM12M159SFRBDAL",
+"POP",
+"QBPBSTAS",
+"TDSP",
+"TOTDTEUSQ163N",
+"TRMMEANCPIM158SFRBCLE",
+"UNRATEMDLR",
+"VAR",
+"VAW"
+],
 "series": {
 "A053RC1Q027SBEA": {
 "f": "bea:Q",
@@ -2002,6 +2448,13 @@
 "n": "Manufacturers' New Orders: Capital Goods",
 "p": "Census Bureau",
 "s": "TCG.NO.US.SA",
+"u": 1
+},
+"AUINSA": {
+"f": "vehicles:bea",
+"n": "Domestic Auto Inventories",
+"p": "Bureau of Economic Analysis",
+"s": "Table 10|Seasonally Adjusted Level",
 "u": 1
 },
 "AUTSLRTTO01GYSAM": {
@@ -4917,6 +5370,13 @@
 "s": "RESPPALSP_F09_N.WW",
 "u": 2
 },
+"DAUTOSA": {
+"f": "vehicles:bea",
+"n": "Motor Vehicle Retail Sales: Domestic Autos",
+"p": "Bureau of Economic Analysis",
+"s": "Table 1|Seasonally adjusted  (Thousands)",
+"u": 1
+},
 "DCOILBRENTEU": {
 "f": "eia:RBRTEd",
 "n": "Crude Oil Prices: Brent - Europe",
@@ -7650,12 +8110,43 @@
 "s": "EIUIDXX",
 "u": 1
 },
+"IHLIDXNEWUS": {
+"f": "indeed:us",
+"n": "New Job Postings on Indeed in the United States",
+"p": "Indeed Hiring Lab",
+"s": "new postings|indeed_job_postings_index_SA",
+"soft": 0.0003,
+"u": 1
+},
+"IHLIDXNSAUS": {
+"f": "indeed:us",
+"n": "Job Postings on Indeed in the United States",
+"p": "Indeed Hiring Lab",
+"s": "total postings|indeed_job_postings_index_NSA",
+"soft": 0.0003,
+"u": 1
+},
+"IHLIDXUS": {
+"f": "indeed:us",
+"n": "Job Postings on Indeed in the United States",
+"p": "Indeed Hiring Lab",
+"s": "total postings|indeed_job_postings_index_SA",
+"soft": 0.0003,
+"u": 3
+},
 "ILUR": {
 "f": "bls:la.data.3.AllStatesS",
 "n": "Unemployment Rate in Illinois",
 "p": "Bureau of Labor Statistics",
 "s": "LASST170000000000003",
 "u": 3
+},
+"IMPCH": {
+"f": "partners:census",
+"n": "U.S. Imports of Goods by Customs Basis from China",
+"p": "Census Bureau",
+"s": "5700|I",
+"u": 2
 },
 "IMPGS": {
 "f": "bea:Q",
@@ -9458,6 +9949,13 @@
 "s": "Table 6|Light Total  --not seasonally adjusted (Thousands)",
 "u": 1
 },
+"LTRUCKSA": {
+"f": "vehicles:bea",
+"n": "Motor Vehicle Retail Sales: Light Weight Trucks",
+"p": "Bureau of Economic Analysis",
+"s": "Table 6|Light Trucks -- seasonally adjusted at annual rates (Millions)",
+"u": 1
+},
 "LTUPRINTO01GYSAM": {
 "f": "oecd:KEI",
 "n": "Production: Industry: Total Industry Excluding Construction for Lithuania",
@@ -9631,6 +10129,16 @@
 "n": "Unemployment Rate in Maryland",
 "p": "Bureau of Labor Statistics",
 "s": "LASST240000000000003",
+"u": 2
+},
+"MEDCPIM159SFRBCLE": {
+"f": "cleveland:mchart",
+"n": "Median Consumer Price Index",
+"p": "Cleveland Fed",
+"s": "mediancpi",
+"short": "1983-12-01",
+"since": "2017-01-01",
+"soft": 0.0002,
 "u": 2
 },
 "MEDDAYONMARUS": {
@@ -11977,6 +12485,13 @@
 "s": "RATE.HVR.US.NSA",
 "u": 2
 },
+"RIFLPBCIANM60NM": {
+"f": "frb:G19",
+"n": "Finance Rate on Consumer Installment Loans at Commercial Banks, New Autos 60 Month Loan",
+"p": "Federal Reserve Board",
+"s": "RIFLPBCIANM60_N.M",
+"u": 1
+},
 "RIFSPFFNA": {
 "f": "frb:H15",
 "n": "Federal Funds Effective Rate",
@@ -12615,6 +13130,34 @@
 "s": "RESPPALT_N.WW",
 "u": 2
 },
+"TERMCBAUTO48NS": {
+"f": "frb:G19",
+"n": "Finance Rate on Consumer Installment Loans at Commercial Banks, New Autos 48 Month Loan",
+"p": "Federal Reserve Board",
+"s": "RIFLPBCIANM48_N.M",
+"u": 1
+},
+"TERMCBCCALLNS": {
+"f": "frb:G19",
+"n": "Commercial Bank Interest Rate on Credit Card Plans, All Accounts",
+"p": "Federal Reserve Board",
+"s": "RIFSPBCICC_N.M",
+"u": 1
+},
+"TERMCBCCINTNS": {
+"f": "frb:G19",
+"n": "Commercial Bank Interest Rate on Credit Card Plans, Accounts Assessed Interest",
+"p": "Federal Reserve Board",
+"s": "RIFSPBCICCI_N.M",
+"u": 1
+},
+"TERMCBPER24NS": {
+"f": "frb:G19",
+"n": "Finance Rate on Personal Loans at Commercial Banks, 24 Month Loan",
+"p": "Federal Reserve Board",
+"s": "RIFLPBCIPLM24_N.M",
+"u": 1
+},
 "TERMT": {
 "f": "frb:H41",
 "n": "Liabilities and Capital: Liabilities: Deposits with F.R. Banks, Other Than Reserve Balance",
@@ -13041,6 +13584,16 @@
 "s": "lib:ns-imf-money/ZAF.RXF11_REVS_USD.M",
 "u": 1
 },
+"TRMMEANCPIM159SFRBCLE": {
+"f": "cleveland:mchart",
+"n": "16% Trimmed-Mean Consumer Price Index",
+"p": "Cleveland Fed",
+"s": "trimmedmeancpi",
+"short": "1983-12-01",
+"since": "2017-01-01",
+"soft": 0.0002,
+"u": 2
+},
 "TRUCKD11": {
 "f": "bts:tsi",
 "n": "Truck Tonnage Index",
@@ -13279,6 +13832,13 @@
 "p": "OECD",
 "s": "USA.M.LI.IX._T.AA._Z",
 "u": 3
+},
+"USAUCSFRCONDOSMSAMID": {
+"f": "zillow:us",
+"n": "Zillow Home Value Index (ZHVI) for All Homes Including Single-Family Residences, Condos, a",
+"p": "Zillow",
+"s": "United States",
+"u": 1
 },
 "USCONS": {
 "f": "bls:ce.data.0.AllCESSeries",
@@ -13528,6 +14088,34 @@
 "p": "Federal Reserve Board",
 "s": "RESPPALGAO_XAW_N.WW",
 "u": 2
+},
+"WFRBLB50107": {
+"f": "dfa:board",
+"n": "Net Worth Held by the Bottom 50% (1st to 50th Wealth Percentiles)",
+"p": "Federal Reserve Board",
+"s": "dfa-networth-levels|Bottom50|Net worth",
+"u": 1
+},
+"WFRBLT01026": {
+"f": "dfa:board",
+"n": "Net Worth Held by the Top 1% (99th to 100th Wealth Percentiles)",
+"p": "Federal Reserve Board",
+"s": "dfa-networth-levels|Top1|Net worth",
+"u": 1
+},
+"WFRBSB50215": {
+"f": "dfa:board",
+"n": "Share of Net Worth Held by the Bottom 50% (1st to 50th Wealth Percentiles)",
+"p": "Federal Reserve Board",
+"s": "dfa-networth-shares|Bottom50|Net worth",
+"u": 1
+},
+"WFRBST01134": {
+"f": "dfa:board",
+"n": "Share of Net Worth Held by the Top 1% (99th to 100th Wealth Percentiles)",
+"p": "Federal Reserve Board",
+"s": "dfa-networth-shares|Top1|Net worth",
+"u": 1
 },
 "WGCAL": {
 "f": "frb:H41",

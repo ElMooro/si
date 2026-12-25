@@ -26,6 +26,10 @@ Writes data/manufacturing.json and data/manufacturing/history.json (monthly sinc
 at data/manufacturing/aisi-bank.json; logs a graded signal (manufacturing_cycle) on XLI vs SPY when a new data month
 moves the cycle-ahead score past 65 or below 35.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 from datetime import date, datetime, timezone
 import csv
 import gzip

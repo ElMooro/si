@@ -18,6 +18,10 @@ this engine reads the same snapshots with the free CoinMarketCap key already in 
            alts-vs-btc-bank/v1/             private: listings by month, coin list, ISM
   Runs once a day, starts nothing, logs no signal.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import gzip
 import json
 import os

@@ -19,6 +19,10 @@ actually lead risk-asset stress into ONE regime + 0-100 stress score:
 OUTPUT: data/funding-plumbing.json
 SCHEDULE: daily 13:15 UTC (after FRED updates).
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import json, time
 import urllib.request, urllib.parse
 from datetime import datetime, timezone

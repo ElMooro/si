@@ -15,6 +15,10 @@ Boom Score = company capture (z-blend → 0-100) shaded by its industry's pressu
 Top calls are logged to the closed loop (canonical schema v2) and graded like
 every other engine — this signal must EARN its place on the scorecard.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 
 try:  # bank-first FMP (aws/shared/fmp_bankfirst): /stable answered from the warehouse banks when fresh, else live
     from fmp_bankfirst import install as _fmp_bankfirst_install

@@ -20,6 +20,10 @@ Treasury bill rate DTB3, 10-year Treasury yield DGS10). Descriptive: logs no sig
 short of time keeps what it fetched and finishes on the next run.
 """
 from __future__ import annotations
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 
 from array import array
 from bisect import bisect_right

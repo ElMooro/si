@@ -74,6 +74,10 @@ INSTITUTIONAL-GRADE
 ✓ NY Fed fails: tries OFR API → Treasury Direct → falls through gracefully
 ✓ Defensive timeout handling (Lambda runs in AWS, endpoints accessible)
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import bisect
 import json
 import math

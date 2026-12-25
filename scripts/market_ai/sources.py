@@ -92,6 +92,32 @@ def fred(sid, key, **more):
             return out
 
 
+DIRECT, DIRECT_ON = "data/warm/direct/s/%s.json.gz", False       # justhodl-direct-sources: the same series in its publisher's own file; off until studies/direct_inputs.py has judged it
+
+
+def direct(sid):
+    """the publisher's own readings, only while their last comparison with FRED found the same numbers. -> (readings, publisher)"""
+    d = S.get(DIRECT % sid) if DIRECT_ON else None
+    return ([(a, b) for a, b in d["obs"] if a >= "1985-01-01"], d.get("source")) if d and d.get("ok") and d.get("obs") else ([], None)
+
+
+def both(sid, key):
+    """(Khalid, 2026-12-24: "Keep fred and also get those numbers from their main sources directly".) The publisher's reading for
+    every day its file carries, FRED's for the others; either one alone when the other doesn't answer. -> (readings, source)"""
+    own, who = direct(sid)
+    try:
+        f = [(o["date"], float(o["value"])) for o in fred(sid, key) if o["value"] != "."]
+    except Exception:  # noqa: BLE001
+        if not own or own[0][0] > "1994" and (S.get(DIRECT % sid) or {}).get("short"):
+            raise                                                      # the publisher's file alone would cut the past it learns from
+        return own, who
+    if not own:
+        return f, "FRED"
+    out = dict(f)
+    out.update(own)
+    return sorted(out.items()), "%s, FRED beside it" % who
+
+
 def warehouse(sid):
     d = json.loads(S.http(RESOLVER + "/series?id=" + urllib.parse.quote("FRED:" + sid), 90))
     return [(str(o[0])[:10], o[1]) for o in d.get("obs") or [] if isinstance(o, (list, tuple)) and len(o) > 1 and o[1] is not None]
@@ -186,8 +212,8 @@ def load(log=print):
         except Exception as ex:  # noqa: BLE001
             return job, ex, time.time() - t0
 
-    fjobs = [(("d", s), lambda s=s: [(o["date"], o["value"]) for o in fred(s, key) if o["value"] != "."]) for s in FRED_DAILY]
-    fjobs += [(("w", s), lambda s=s: [(o["date"], o["value"]) for o in fred(s, key) if o["value"] != "."]) for s in FRED_WEEKLY]
+    fjobs = [(("d", s), lambda s=s: both(s, key)) for s in FRED_DAILY]
+    fjobs += [(("w", s), lambda s=s: both(s, key)) for s in FRED_WEEKLY]
     fjobs += [(("v", s), lambda s=s: [(o["date"], o["realtime_start"], o["realtime_end"], float(o["value"])) for o in
                                      fred(s, key, realtime_start="1994-01-01", realtime_end="9999-12-31", observation_start="1992-01-01") if o["value"] != "."])
               for s in list(FRED_VINTAGE) + list(FRED_VINTAGE_LEVEL)]
@@ -206,13 +232,13 @@ def load(log=print):
     for s, g in FRED_DAILY.items():
         p = got.get(("d", s))
         if p:
-            F[s] = [(d, float(v)) for d, v in p]
-            add("fred:" + s, g, PLAIN[s], "FRED", F[s], 1)
+            F[s] = p[0]
+            add("fred:" + s, g, PLAIN[s], p[1], F[s], 1)
     for s, lag in FRED_WEEKLY.items():
         p = got.get(("w", s))
         if p:
-            F[s] = [(d, float(v)) for d, v in p]
-            add("fred:" + s, "macro" if s in ("ICSA", "CCSA", "GASREGW") else "money", PLAIN[s], "FRED", F[s], lag, "price" if s not in ("SWPT", "WLCFLPCL") else "level")
+            F[s] = p[0]
+            add("fred:" + s, "macro" if s in ("ICSA", "CCSA", "GASREGW") else "money", PLAIN[s], p[1], F[s], lag, "price" if s not in ("SWPT", "WLCFLPCL") else "level")
     for s, name in FRED_VINTAGE.items():
         p = got.get(("v", s))
         if p:

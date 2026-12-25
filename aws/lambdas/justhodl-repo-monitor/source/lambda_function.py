@@ -1,3 +1,7 @@
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import json,boto3,os,ssl,time,traceback
 from datetime import datetime,timezone,timedelta
 from urllib import request as urllib_request

@@ -1,4 +1,8 @@
 """Dated central-bank component stocks and rates; no unidentifiable policy-flow score."""
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import math
 import calendar
 import csv

@@ -52,6 +52,10 @@ components renormalise over what is live. Regime flips into ELEVATED or
 worse push a Telegram alert. Output: data/repo-market.json. All data is
 NY Fed + FRED -- real, keyless-or-owned, auto-updating.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import json
 import os
 import time

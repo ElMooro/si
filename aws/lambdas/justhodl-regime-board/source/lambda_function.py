@@ -24,6 +24,10 @@ monthly top picks since 2001, top-pick portfolios), data/regime-board/picks.json
 portfolio builder and sell rules) and data/regime-board/_state.json. Descriptive: logs no signal, starts nothing.
 """
 from __future__ import annotations
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone

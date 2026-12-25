@@ -48,6 +48,10 @@ Discipline:
     prior doc; releases are appended to foreign-flows/releases.json
     as the alert substrate ("alert me on TIC release" -- Khalid).
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import gzip
 import json
 import os

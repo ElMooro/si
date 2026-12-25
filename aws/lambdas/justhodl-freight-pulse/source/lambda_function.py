@@ -10,6 +10,10 @@ sign diverges from yoy (turning points). Feeds data/freight-pulse.json.
 Pairs with portwatch exporters pulse (origin gateways) for the full chain:
 foreign port -> US freight -> economy. stdlib-only; never fabricates.
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import json
 import os
 import urllib.request

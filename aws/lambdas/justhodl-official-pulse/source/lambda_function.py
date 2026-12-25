@@ -27,6 +27,10 @@ calm.  Output data/official-pulse.json; banks under
 data/providers/h41/.  Weekly Fri 09:00 UTC (H.4.1 lands Thu).
 Consumed by justhodl-risk-gate as an advisory leg (ops 4864).
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import gzip
 import json
 import os

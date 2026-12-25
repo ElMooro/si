@@ -34,6 +34,10 @@ country over the 150 bp line counts, not Italy alone.
 v2.2 (2026-12-17): the ECB series named in this file are read six at a time at the start of a run
 (Dec 17 the ECB was slow again and the one-after-another reads skipped part of the brief).
 """
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 import anthropic_shim  # resilient LLM fallback (Anthropic->GLM via llm_router)
 import json, time, ssl, statistics, os, bisect
 import urllib.request

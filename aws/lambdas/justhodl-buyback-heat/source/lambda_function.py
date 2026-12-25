@@ -9,6 +9,10 @@ before and as a check on share counts; the Fed's Z.1 net issuance of US companie
 Everything is plain arithmetic in bh_build.py. FMP rows are kept in a private bank and read again every 90 days.
 """
 from __future__ import annotations
+try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
+    import direct_stand_in  # noqa: F401
+except Exception:  # noqa: BLE001 - it never blocks the engine
+    pass
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
