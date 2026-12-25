@@ -127,7 +127,7 @@ def main():
         return {"sample": name, "files": len(keys), "read": n[0], "proxy": proxy.most_common(90), "proxy_total": sum(proxy.values()), "direct": [[*k, v] for k, v in direct.most_common(60)], "ips": [[*k, v] for k, v in ips.most_common(200)]}
 
     def sockets():
-        t = boto3.resource("dynamodb", region_name="us-east-1").Table("openbb-websocket-connections")
+        t = boto3.resource("dynamodb", region_name="us-east-1").Table("WebSocketConnections")
         rows, k = [], {}
         while True:
             r = t.scan(**k)
