@@ -33,8 +33,7 @@ def main():
         m = json.loads(s3.get_object(Bucket="justhodl-dashboard-live", Key="data/warm/free-lanes/alias-map.json")["Body"].read())["map"]
         r.log("alias map: %s" % {k: m["ECONOMICS:" + k]["kind"] for k in WANT})
         if c == 0:
-            r.log("the engine is still off: nothing to check yet")
-            return
+            r.log("the engine is still off: only data.html can be read")
         with A.ensure_playwright(r.log)() as p:
             b = A.launch(p, r.log)
             ctx = b.new_context(viewport={"width": 1440, "height": 900})
@@ -56,7 +55,7 @@ def main():
                         except Exception as e:  # noqa: BLE001
                             seen.setdefault(k, (res.status, 0, type(e).__name__))
             page.on("response", answer)
-            for k, day in WANT.items():
+            for k, day in (WANT.items() if c != 0 else ()):
                 page.goto("about:blank")
                 page.goto("%s/chart.html#s=ECONOMICS:%s&tf=1M" % (BASE, k), wait_until="domcontentloaded")
                 end = time.time() + 45
