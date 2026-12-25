@@ -339,7 +339,7 @@
       "asset-picker.html": ["stop","Financial Modeling Prep, TradingView"],
       "asset-returns.html": ["stop","Financial Modeling Prep"],
       "ath.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
-      "attention.html": ["stop","StockTwits"],
+      "attention.html": ["stop","Financial Modeling Prep, StockTwits"],
       "auction-crisis.html": ["stop","Financial Modeling Prep"],
       "auction-inputs.html": ["stop","Financial Modeling Prep, Yahoo Finance"],
       "auctions.html": ["ok","U.S. Treasury"],
