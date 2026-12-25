@@ -85,6 +85,7 @@ nav.bar .badge{position:absolute;top:7px;left:calc(50% + 7px);min-width:16px;hei
 .low>.scroll{padding-bottom:4px}
 .toast{position:absolute;left:16px;right:16px;bottom:calc(var(--nav) + var(--sb) + 14px);z-index:60;display:flex;justify-content:center;pointer-events:none}
 .toast span{background:#f3f4f6;color:#0a0a0a;font-weight:560;font-size:14px;padding:11px 17px;border-radius:14px;animation:rise .25s var(--ease);max-width:100%}
+body:has(.fab:not(.away)) .toast{bottom:calc(var(--nav) + var(--sb) + 82px)}
 
 /* today */
 .ring{position:relative;display:grid;place-items:center;margin:2px auto 0}
