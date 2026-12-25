@@ -109,6 +109,21 @@ def main():
                 r.lines.append("%s | %s" % (sid, type(x).__name__))
             time.sleep(0.6)
         r.log("%d series are newer at their publisher right now" % len(late))
+        r.section("the charts: series | newest reading they draw | FRED's newest | where the chart says it comes from")
+        import urllib.parse
+        web = lambda u: ask(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/128 Safari/537.36"}))
+        doc = json.loads(web("https://justhodl-data-proxy.raafouis.workers.dev/data/direct-late.json"))["series"]
+        drawn = 0
+        for sid in ("UMCSENT", "MICH", "IRLTLT01EZM156N", "DGS10"):
+            try:
+                d = json.loads(web("https://justhodl-data-proxy.raafouis.workers.dev/series?id=" + urllib.parse.quote("fred:" + sid) + "&nocache=1"))
+                rows = d.get("rows") or d.get("observations") or d.get("data") or []
+                last = rows[-1]
+                r.lines.append("%s | %s | %s | %s" % (sid, last, (doc.get(sid) or {}).get("after"), d.get("source")))
+                drawn += sid in doc and str(last[0] if isinstance(last, list) else last.get("date"))[:10] > doc[sid]["after"]
+            except Exception as x:  # noqa: BLE001
+                r.lines.append("%s | %s %s" % (sid, type(x).__name__, str(x)[:80]))
+        check(drawn >= 1, "%d of the charts tried draw a reading FRED does not have yet" % drawn)
         r.kv(problems=len(fails))
     if fails:
         sys.exit(1)
