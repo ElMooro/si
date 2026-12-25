@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'look = change nothing, setup = add the zone and its records where missing'
+        description: 'look and cors = change nothing, setup = add the zone and its records where missing'
         type: choice
-        options: ['look', 'setup']
+        options: ['look', 'cors', 'setup']
         default: 'look'
         required: true
 
