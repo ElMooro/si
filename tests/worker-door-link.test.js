@@ -101,5 +101,5 @@ test('only the door can ask the data proxy for a sign-in, and only for the owner
   const r = await go(U); assert.equal(r.status, 200); const j = await r.json(); assert.equal(j.user.id, U); assert.ok(j.expires_at > 0); assert.equal((await go('code')).status, 200);
   assert.match(read('justhodl-data-proxy', 'index.js'), /url\.pathname === '\/owner-session'\) return ownerSession/);
   const hash = (s) => crypto.createHash('sha256').update(s).digest('hex'), H = require('./helpers/worker-userstore-preservation.cjs'), t = require('./fixtures/worker-owner-session/transition.json'), raw = read('justhodl-data-proxy', 'index.js');
-  assert.equal(hash(raw), t.after_sha256); assert.equal(hash(H.peelOwnerSession(raw, t.path)), t.before_sha256);
+  assert.equal(hash(H.peelSavedCopies(raw, t.path)), t.after_sha256); assert.equal(hash(H.peelOwnerSession(raw, t.path)), t.before_sha256);
 });

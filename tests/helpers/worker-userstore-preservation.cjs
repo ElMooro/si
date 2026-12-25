@@ -58,7 +58,17 @@ function peelMassiveStandin(raw,file){
 // first, inside peelSignInDoor.
 // 2026-12-25: peel the sign-in for the owner's allowed computer (hunks and hashes in fixtures/worker-owner-session); the newest
 // layer, taken off first, inside peelSharadarDesk.
+// 2026-12-25: peel the saved copies served while the symbol engine is switched off (hunks and hashes in fixtures/worker-saved-copies); the newest
+// layer, taken off first, inside peelOwnerSession.
+function peelSavedCopies(raw,file){
+ const t=require('../fixtures/worker-saved-copies/transition.json');
+ if(file!==t.path||hash(raw)!==t.after_sha256)return raw;
+ for(const e of [...t.replacements].reverse()){assert.equal(raw.split(e.after).length,2,'saved copies hunk');raw=raw.replace(e.after,()=>e.before);}
+ assert.equal(hash(raw),t.before_sha256,file);
+ return raw;
+}
 function peelOwnerSession(raw,file){
+ raw=peelSavedCopies(raw,file);
  const t=require('../fixtures/worker-owner-session/transition.json');
  if(file!==t.path||hash(raw)!==t.after_sha256)return raw;
  for(const e of [...t.replacements].reverse()){assert.equal(raw.split(e.after).length,2,'owner session hunk');raw=raw.replace(e.after,()=>e.before);}
@@ -123,4 +133,4 @@ function peelStaleTail(raw,file){
  return raw;
 }
 function normalize(raw,file){raw=peelStaleTail(raw,file);raw=peelMassiveStandin(raw,file);raw=peelCryptoTape(raw,file);raw=peelCrawlerGate(raw,file);raw=peelEdgeRevalidate(raw,file);raw=peelHeatRange(raw,file);const t=manifest.entries[file];if(!t)return raw;assert.equal(hash(raw),t.after_sha256,file);for(const e of [...t.replacements].reverse()){assert.equal(raw.split(e.after).length,2,file);raw=raw.replace(e.after,e.before);}assert.equal(hash(raw),t.before_sha256,file);assert.equal(raw,fs.readFileSync(path.join(R,t.before_path),'utf8'),file);return raw;}
-module.exports={normalize,manifest,peelDeepIntraday,peelCoinHistory,peelCryptoDeep,peelTickerChanges,peelSignInDoor,peelSharadarDesk,peelOwnerSession};
+module.exports={peelSavedCopies,normalize,manifest,peelDeepIntraday,peelCoinHistory,peelCryptoDeep,peelTickerChanges,peelSignInDoor,peelSharadarDesk,peelOwnerSession};

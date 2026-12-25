@@ -1,0 +1,16 @@
+{
+ "path": "cloudflare/workers/justhodl-data-proxy/src/index.js",
+ "why": "2026-12-25 (Khalid: \"Keep it off until we investigate\"): while the symbol engine is switched off, its own saved answers are served from the bucket (saved-copies.js).",
+ "before_sha256": "e7056b2fd78aaccb162b665a9b3f1e8140936991c1252e95301298c660f2955f",
+ "after_sha256": "fdc5c5e48a4bd948a9b5a771603239dc447c6b3438cfdc2dc12ac37d555c2314",
+ "replacements": [
+  {
+   "before": "import { ownerSession } from \"./owner-session.js\";\n",
+   "after": "import { ownerSession } from \"./owner-session.js\";\nimport { orSaved } from \"./saved-copies.js\";\n"
+  },
+  {
+   "before": "          up = await fetch(base + upath + url.search, { headers: { \"User-Agent\": \"justhodl-data-proxy\" } });\n",
+   "after": "          up = await orSaved(await fetch(base + upath + url.search, { headers: { \"User-Agent\": \"justhodl-data-proxy\" } }), upath, url, BUCKET_BASE);   /* its saved answers while the engine is switched off (saved-copies.js) */\n"
+  }
+ ]
+}

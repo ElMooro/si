@@ -44,6 +44,7 @@ import { handleAccountState } from "./account_state.js";
 import { crawlerGate } from "./crawler-gate.js";
 import { doorCheck, doorKeys, openBucket } from "./door-pass.js";
 import { ownerSession } from "./owner-session.js";
+import { orSaved } from "./saved-copies.js";
 import { sharadarDesk } from "./sharadar-desk.js";
 
 const BUCKET_BASE = "https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com";
@@ -2549,7 +2550,7 @@ export default {
         let up;
         const started = Date.now();
         try {
-          up = await fetch(base + upath + url.search, { headers: { "User-Agent": "justhodl-data-proxy" } });
+          up = await orSaved(await fetch(base + upath + url.search, { headers: { "User-Agent": "justhodl-data-proxy" } }), upath, url, BUCKET_BASE);   /* its saved answers while the engine is switched off (saved-copies.js) */
         } catch (e) {
           return new Response(JSON.stringify({ error: "symdir fetch failed", detail: String(e), rows: [], obs: [] }),
             { status: 502, headers: { "Content-Type": "application/json", ...(isSearch ? { "Cache-Control": "no-store" } : {}), ...corsHeaders() } });

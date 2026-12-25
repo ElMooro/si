@@ -3,6 +3,7 @@
  * are permitted only for an empty bank or an explicit forming-session tail.
  */
 import {ownDays} from './currency-days.js';
+import {isHeld, savedBank} from './saved-copies.js';
 const DAY = 86400;
 
 // Typed quantities stay distinct from missing, invalid and conflicting aliases.
@@ -93,11 +94,13 @@ export async function warehouseOHLC(base, symbol, span, mult = 1, configuredEndp
   /* 2026-12-25: the symbol engine is off (its spending guard holds it at no runs at all). A chart then asks the next source, as for a symbol
      the bank does not hold; any other trouble still stops here. */
   if (r.status === 429 && /ReservedFunctionConcurrentInvocationLimitExceeded/.test(await r.clone().text())) return null;
-  if (!r.ok) throw new Error('warehouse lookup failed');
-  const doc = await r.json();
+  const read = d => aggregateBars(normalizeBars(d.bars),span,mult,d.source_span,d.source_mult);
+  // 2026-12-25: the engine is switched off (429): the same bank files, read here (saved-copies.js)
+  const doc = r.ok ? await r.json() : isHeld(r.status) ? await savedBank(base,symbol,d => read(d).length > 0) : null;
+  if (!doc) throw new Error('warehouse lookup failed');
   if (doc.warehouse_empty === true) return null;
   if (doc.warehouse_empty !== false || !doc.warehouse_key) throw new Error('invalid warehouse receipt');
-  const bars = aggregateBars(normalizeBars(doc.bars),span,mult,doc.source_span,doc.source_mult);
+  const bars = read(doc);
   if (!bars.length) throw new Error('invalid banked bars');
   return {bars,source:'warehouse',warehouse_key:doc.warehouse_key,last_modified:doc.last_modified,span,mult};
 }
