@@ -224,8 +224,21 @@ def build(src, log=print):
     got = C.thin(moves, L.MOST)
     got.sort(key=lambda m: (m["day"], C.score(m)), reverse=True)
     log(f"{seen} measures, {len(moves)} rare readings, {len(got)} cards")
-    return {"engine": ENGINE, "version": VERSION, "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "as_of": days[-1], "days": days[::-1], "watched": seen, "bars": L.BAR,
+    return {"engine": ENGINE, "version": VERSION, "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "as_of": days[-1], "days": days[::-1], "watched": seen, "bars": L.BAR, "usual": usual(src),
             "how": "Each move is compared with every other move of the same length in that measure's own record. One in 200 means one day in 200 moved as much, that way.", "missing": src.get("missing") or [], "moves": [card(m) for m in got]}
+
+
+def usual(src):
+    """What an ordinary day is for each market: the spread of its daily moves over the last year, and its last session's move.
+    The app holds the live price against it. The 10-year yield is in points, all others in per cent."""
+    out = []
+    for sym, chart, name in L.MARKETS + [("DGS10", "^TNX", "10-year yield")]:
+        v = [r[1] for r in ((src["fred"] if sym == "DGS10" else src["markets"]).get(sym) or [])[-253:]]
+        d = [b - a if sym == "DGS10" else (b / a - 1) * 100 for a, b in zip(v, v[1:]) if a]
+        if len(d) > 120:
+            m = sum(d) / len(d)
+            out.append({"sym": chart, "name": name, "sd": round((sum((x - m) ** 2 for x in d) / (len(d) - 1)) ** 0.5, 4), "chg": round(d[-1], 4)})
+    return out
 
 
 def collect(s3, log=print):

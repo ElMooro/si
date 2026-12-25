@@ -149,6 +149,11 @@ class Whole(unittest.TestCase):
         self.assertTrue(F.stale(d, "2026-12-24"))
         self.assertFalse(F.stale(d, "2026-11-10"))
 
+    def test_usual_day(self):
+        u = F.usual(self.src())
+        self.assertEqual(u[0]["sym"], "^GSPC")
+        self.assertTrue(all(0 < x["sd"] < 12 for x in u))
+
     def test_expiry_days(self):
         self.assertEqual([F.expiry(d) for d in ("2026-12-18", "2026-12-17", "2026-11-20", "2026-09-18")], [True, False, False, True])
 
