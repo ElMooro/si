@@ -29,9 +29,8 @@ def main():
             b = s3.get_object(Bucket=BUCKET, Key=k)["Body"].read()
             return json.loads(gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b)
 
-        def saved():
-            d = ssm.describe_parameters(ParameterFilters=[{"Key": "Name", "Option": "BeginsWith", "Values": ["/justhodl/dol"]}])["Parameters"]
-            return [(p["Name"], p["Type"], p["LastModifiedDate"].isoformat()[:19]) for p in d]
+        def saved():                                                      # the service's own name filter missed it: the whole list is read
+            return [(p["Name"], p["Type"], p["LastModifiedDate"].isoformat()[:19]) for g in ssm.get_paginator("describe_parameters").paginate() for p in g["Parameters"] if p["Name"].startswith("/justhodl/dol")]
         t0 = time.time()
         while not any(n == NAME for n, _, _ in saved()) and time.time() - t0 < WAIT_S:
             time.sleep(15)
