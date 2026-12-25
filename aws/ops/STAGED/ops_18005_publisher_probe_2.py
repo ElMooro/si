@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import re
 import sys
+import time
 import urllib.parse
 import urllib.request
 
@@ -48,23 +49,38 @@ def raw(u):
         return u, "%s %s" % (type(e).__name__, str(e)[:100])
 
 
+def limited(fn, items, secs):
+    """each answer within secs, or a note that the site never finished; a slow site holds nobody up."""
+    import threading
+    out = {}
+    ts = [threading.Thread(target=lambda u=u: out.__setitem__(u, fn(u)), daemon=True) for u in items]
+    for t in ts:
+        t.start()
+    end = time.time() + secs
+    for t in ts:
+        t.join(max(0.1, end - time.time()))
+    return [out.get(u) or (u, "no answer in %d seconds" % secs) for u in items]
+
+
+def claims(ft):
+    try:
+        b = get("https://oui.doleta.gov/unemploy/wkclaims/report.asp", urllib.parse.urlencode({"level": "us", "final_yr": "2026", "strtdate": "2026", "enddate": "2026", "filetype": ft, "submit": "Submit"}).encode())
+        return ft, "%d bytes %s" % (len(b), re.sub(r"\s+", " ", b.decode("latin-1"))[:1500])
+    except Exception as e:  # noqa: BLE001
+        return ft, repr(e)
+
+
 def main():
     from ops_report import report
     with report("ops_18005_publisher_probe_2") as r:
-        r.section("pages")
-        with ThreadPoolExecutor(8) as ex:
-            for u, s in ex.map(page, PAGES):
+        for title, fn, items in (("pages", page, PAGES), ("answers", raw, RAW), ("claims form", claims, ["xls", "xml", "html"])):
+            r.section(title)
+            for u, s in limited(fn, items, 75):
                 r.lines.append("- **%s** %s" % (u, s))
-            r.section("answers")
-            for u, s in ex.map(raw, RAW):
-                r.lines.append("- **%s** %s" % (u, s))
-        for ft in ("xls", "xml", "html"):
-            try:
-                b = get("https://oui.doleta.gov/unemploy/wkclaims/report.asp", urllib.parse.urlencode({"level": "us", "final_yr": "2026", "strtdate": "2026", "enddate": "2026", "filetype": ft, "submit": "Submit"}).encode())
-                r.lines.append("- claims %s: %d bytes %s" % (ft, len(b), re.sub(r"\s+", " ", b.decode("latin-1"))[:1500]))
-            except Exception as e:  # noqa: BLE001
-                r.lines.append("- claims %s: %r" % (ft, e))
 
 
 if __name__ == "__main__":
     main()
+    sys.stdout.flush()
+    import os
+    os._exit(0)
