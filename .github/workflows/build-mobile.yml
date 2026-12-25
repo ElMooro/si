@@ -100,7 +100,7 @@ jobs:
           for i in $(seq 90); do [ "$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done
           timeout 20 "$ANDROID_HOME/platform-tools/adb" shell getprop ro.build.version.release || { tail -40 /tmp/emu.log; exit 1; }
       - name: Try the app on it
-        env: { SUPABASE_SERVICE_KEY: '${{ secrets.SUPABASE_SERVICE_KEY }}' }
+        env: { SUPABASE_SERVICE_KEY: '${{ secrets.SUPABASE_SERVICE_KEY }}', CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}', CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}' }
         run: |
           set -euo pipefail
           export PATH="$ANDROID_HOME/platform-tools:$PATH"

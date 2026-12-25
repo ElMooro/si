@@ -73,6 +73,7 @@ check(await p.evaluate(() => fetch('https://justhodl.ai/').then(() => false, () 
 // 3. the owner's screens on live data
 await p.evaluate(() => { localStorage.setItem('jh:me', JSON.stringify({ email: 'test@example.com', role: 'owner' })); localStorage.setItem('jh:stars', JSON.stringify(['^GSPC', 'NVDA', 'BTC-USD'])); });
 if (process.env.SEAT) { await call('keySet', { name: 'floor', value: process.env.SEAT }); await p.evaluate((u) => localStorage.setItem('jh:floorUrl', JSON.stringify(u)), process.env.FLOOR); }
+if (process.env.DOOR_CODE) check((await call('post', { url: 'https://justhodl.ai/_door/code/check', method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: process.env.DOOR_ID, code: process.env.DOOR_CODE }) })).status === 200, 'the locked site lets this phone in');
 const t0 = Date.now();
 await p.reload();
 await until(() => p.evaluate(() => /^\d,\d{3}\./.test((document.querySelector('.hero .v') || {}).innerText || '')), 45000, 'the S&P 500 on Moves');

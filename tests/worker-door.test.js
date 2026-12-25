@@ -103,6 +103,14 @@ test('with the sign-in service down an e-mailed code still opens the site, once'
   let last; for (let i = 0; i < 7; i++) last = await door.fetch(post('code/send'), e); assert.equal(last.status, 429);
 });
 
+test('the code our own test writes for its pretend phone gives an hour and no power to allow a computer', async (t) => {
+  world(t); const door = (await load('justhodl-door')).default, e = env({ 'door:mode': 'on' }), p = await pass(), id = '11111111-2222-3333-4444-555555555555';
+  e.USER_DATA.m.set('door:code:' + id, await p.sign('code:' + id + ':ABCDEFGH', (await p.doorKeys(e)).key) + '.proof');
+  const r = await door.fetch(post('code/check', { id, code: 'ABCDEFGH' }), e), set = r.headers.get('Set-Cookie'); assert.match(set, /Max-Age=3600;/);
+  const Cookie = set.split(';')[0]; assert.equal((await door.fetch(nav('/', { Cookie }), e)).status, 200);
+  assert.equal((await door.fetch(post('link/waiting', {}, { Cookie }), e)).status, 401);
+});
+
 test('a fault in the door never opens it', async (t) => {
   world(t); const door = (await load('justhodl-door')).default;
   assert.equal((await door.fetch(nav('/', { Cookie: '__Secure-jh_door=%' }), env({ 'door:mode': 'on' }))).status, 401);

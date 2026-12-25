@@ -106,13 +106,14 @@ async function checkCode(request, env, state) {
   if (!/^[0-9a-f-]{36}$/.test(String(id || '')) || !/^[A-Z0-9]{8}$/.test(String(code || ''))) return json({ error: 'wrong code' }, 401);
   const tries = 'door:tries:' + id, n = parseInt(await env.USER_DATA.get(tries) || '0', 10) || 0;
   if (n >= 8) return json({ error: 'too many tries' }, 429);
-  const want = await env.USER_DATA.get('door:code:' + id);
+  // A code our own test wrote for its pretend phone (it ends in .proof): an hour's cookie that may read and allow nothing.
+  const kept = await env.USER_DATA.get('door:code:' + id) || '', proof = kept.endsWith('.proof'), want = proof ? kept.slice(0, -6) : kept;
   if (!want || want !== await sign('code:' + id + ':' + code, (await doorKeys(env)).key)) {
     await env.USER_DATA.put(tries, String(n + 1), { expirationTtl: 900 });
     return json({ error: 'wrong code' }, 401);
   }
   await env.USER_DATA.delete('door:code:' + id);
-  return json({ ok: true }, 200, { 'Set-Cookie': setCookie(await mint(env, { uid: 'code', app: appOf(request), days: DAYS, epoch: state.epoch }), DAYS * 86400) });
+  return json({ ok: true }, 200, { 'Set-Cookie': setCookie(await mint(env, { uid: proof ? 'proof' : 'code', app: appOf(request), days: proof ? 1 / 24 : DAYS, epoch: state.epoch }), proof ? 3600 : DAYS * 86400) });
 }
 
 // ---- handing the pages' own calls on, once the caller is known
