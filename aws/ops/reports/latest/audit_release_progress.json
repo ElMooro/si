@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-25T00:59:01.578260+00:00",
+  "observed_at": "2026-12-25T00:59:08.809269+00:00",
   "runs": [
     {
       "id": 51698035214,
@@ -13,11 +13,20 @@
         {
           "id": 159812434773,
           "name": "Worker behavioural tests",
-          "status": "queued",
+          "status": "in_progress",
           "conclusion": null,
-          "started_at": "2026-12-25T00:58:56Z",
+          "started_at": "2026-12-25T00:59:03Z",
           "completed_at": null,
-          "steps": []
+          "steps": [
+            {
+              "number": 1,
+              "name": "Set up job",
+              "status": "in_progress",
+              "conclusion": null,
+              "started_at": "2026-12-25T00:59:04Z",
+              "completed_at": null
+            }
+          ]
         }
       ]
     },
