@@ -1,11 +1,11 @@
 export const num = (v) => (typeof v === 'number' && isFinite(v) ? v : typeof v === 'string' && v.trim() !== '' && isFinite(+v) ? +v : null);
 export function px(v) {
   v = num(v); if (v == null) return '–';
-  const a = Math.abs(v), d = a >= 1000 ? 2 : a >= 1 ? 2 : a >= 0.01 ? 4 : 6;
+  const a = Math.abs(v), d = a >= 100000 ? 0 : a >= 1 ? 2 : a >= 0.01 ? 4 : 6;
   return v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 }
 // Percent already in percent; the minus is a real minus sign so columns line up.
-export function pct(v, d = 2, plus = true) { v = num(v); if (v == null) return '–'; const t = Math.abs(v).toFixed(d); return (v < 0 && +t !== 0 ? '−' : plus && v > 0 && +t !== 0 ? '+' : '') + t + '%'; }
+export function pct(v, d = 2, plus = true) { v = num(v); if (v == null) return '–'; const t = Math.abs(v) >= 1000 ? Math.round(Math.abs(v)).toLocaleString('en-US') : Math.abs(v).toFixed(d); return (v < 0 && t !== (0).toFixed(d) ? '−' : plus && v > 0 && t !== (0).toFixed(d) ? '+' : '') + t + '%'; }
 export function big(v, cur = '') {
   v = num(v); if (v == null) return '–';
   const a = Math.abs(v), s = v < 0 ? '−' : '';

@@ -34,6 +34,9 @@ const until = async (f, ms, w) => {
 const start = (...a) => adb('shell', 'am', 'start', '-W', '-n', `${APP}/.Main`, ...a);
 const back = () => sh('input keyevent 4');
 
+// a phone with three buttons at the bottom, as his is
+try { sh('cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton'); await wait(3000); } catch (e) { console.log('     three buttons: ' + String(e.message).slice(0, 120)); }
+
 // 1. the file people install
 adb('logcat', '-c');
 console.log(adb('install', '-r', 'out/JustHodl.apk').trim());
@@ -72,10 +75,15 @@ await p.evaluate(() => { localStorage.setItem('jh:me', JSON.stringify({ email: '
 if (process.env.SEAT) { await call('keySet', { name: 'floor', value: process.env.SEAT }); await p.evaluate((u) => localStorage.setItem('jh:floorUrl', JSON.stringify(u)), process.env.FLOOR); }
 const t0 = Date.now();
 await p.reload();
-await until(() => p.evaluate(() => /^\d,\d{3}\./.test((document.querySelector('.ring .v') || {}).innerText || '')), 45000, 'the S&P 500 on Today');
+await until(() => p.evaluate(() => /^\d,\d{3}\./.test((document.querySelector('.hero .v') || {}).innerText || '')), 45000, 'the S&P 500 on Today');
 console.log('     Today with live prices after', Date.now() - t0, 'ms');
 await wait(5000); shot('today');
 const tab = (t) => p.evaluate((x) => [...document.querySelectorAll('nav.bar button')].find((b) => b.innerText.trim() === x).click(), t);
+await tab('Calendar'); await until(() => p.evaluate(() => document.querySelectorAll('.rel').length > 5), 25000, 'the calendar'); await wait(1200); shot('calendar');
+check(await p.evaluate(() => /7:30 AM/.test(document.querySelector('.scroller').innerText)), 'the calendar speaks Chicago time');
+await p.evaluate(() => document.querySelector('.rel').click()); await wait(3500); shot('release');
+back(); await wait(900);
+check(await p.evaluate(() => !document.querySelector('.sheet') && document.querySelector('nav.bar .on').innerText.trim() === 'Calendar'), 'back closes the release and stays on the calendar');
 await tab('Chart'); await wait(6000); shot('chart');
 check(await p.evaluate(() => !document.querySelector('.plot .wait')), 'the chart draws');
 const [bx, by, bw, bh, d] = await p.evaluate(() => { const r = document.querySelector('.plot').getBoundingClientRect(); return [r.left, r.top, r.width, r.height, devicePixelRatio]; });
@@ -84,6 +92,8 @@ sh(`input swipe ${at(0.3, 0.4)} ${at(0.8, 0.4)} 300`); await wait(900); shot('ch
 await p.evaluate(() => document.querySelector('[aria-label="Full screen"]').click()); await wait(2500); shot('chart-turned');
 check(await p.evaluate(() => innerWidth > innerHeight), 'full screen turns the phone');
 check(await p.evaluate(() => document.querySelector('.plot').getBoundingClientRect().height > innerHeight * 0.55), 'and the chart takes most of it');
+const turned = await p.evaluate(() => { const g = getComputedStyle(document.documentElement), r = document.querySelector('.plot').getBoundingClientRect(); return JSON.stringify({ sl: g.getPropertyValue('--sl'), sr: g.getPropertyValue('--sr'), left: r.left, right: innerWidth - r.right, angle: screen.orientation.angle }); });
+check(JSON.parse(turned).right >= 40, 'and leaves the three buttons their strip ' + turned);
 back(); await wait(2500);
 check(await p.evaluate(() => innerWidth < innerHeight), 'the back button turns it back');
 await p.evaluate(() => document.querySelector('.ch .sy').click()); await wait(1500);
@@ -93,6 +103,7 @@ check(await p.evaluate(() => /NVIDIA/i.test(document.querySelector('.sheet').inn
 await p.evaluate(() => [...document.querySelectorAll('.sheet .row')].find((r) => /NVDA/.test(r.innerText)).click()); await wait(5000); shot('nvda');
 back(); await wait(1200);
 check(await p.evaluate(() => document.querySelector('nav.bar .on').innerText.trim() === 'Today'), 'back goes to Today');
+check(top().includes('.Main'), 'and the app is still in front');
 
 // 4. sharing
 await tab('Chart'); await wait(2500);
@@ -131,12 +142,21 @@ check(await p.evaluate(() => /Bitcoin/i.test((document.querySelector('.ch .sy') 
 sh("am start -W -a android.intent.action.VIEW -d 'ai.justhodl.app://signin?code=made-up'"); await wait(4000);
 check(top().includes('.Main'), 'the way back from the sign-in reaches the app');
 
+// 5b. large words, as set in the phone's own settings: nothing is cut off at the side and nothing stands on something else
+sh('settings put system font_scale 1.3'); await wait(1500); sh(`am force-stop ${APP}`); await wait(800); start(); await wait(6000); p = await page();
+await until(() => p.evaluate(() => /^\d,\d{3}\./.test((document.querySelector('.hero .v') || {}).innerText || '')), 45000, 'Today in large words');
+const cut = () => p.evaluate(() => { const o = []; for (const e of document.querySelectorAll('.tab.on *, nav.bar *')) { const r = e.getBoundingClientRect(); if (r.width && r.right > innerWidth + 2 && !e.closest('.hs,.strip,.pens,svg,canvas,.lw')) o.push(e.className + ' ' + Math.round(r.right)); } for (const e of document.querySelectorAll('.tab.on button b, nav.bar span, .rng button, .pills button, .kit span, .fig b')) if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).textOverflow !== 'ellipsis' && getComputedStyle(e).display !== 'inline') o.push('cut: ' + e.innerText.slice(0, 20)); return o.slice(0, 6); });
+for (const t of ['Today', 'Calendar', 'Chart', 'Feed', 'More']) { await tab(t); await wait(t === 'Chart' ? 5000 : 2500); shot('large-' + t.toLowerCase()); const c = await cut(); check(!c.length, `large words: ${t} fits ${c.join(' | ')}`); }
+sh('settings put system font_scale 1.0'); await wait(1500); sh(`am force-stop ${APP}`); await wait(800); start(); await wait(6000); p = await page();
+
 // 6. no signal, then a newer file over the old one
 await tab('Today'); await wait(3000);
 sh('cmd connectivity airplane-mode enable'); await wait(3000); sh(`am force-stop ${APP}`); await wait(800); start(); await wait(7000);
 p = await page();
-await until(() => p.evaluate(() => /\d+ up/.test((document.querySelector('.ring .s') || {}).innerText || '')), 30000, 'Today without a signal'); await wait(3000); shot('no-signal');
-check(await p.evaluate(() => document.querySelectorAll('.gauge').length > 5), 'without a signal the last figures stay on screen');
+await until(() => p.evaluate(() => /\d+ up/.test((document.querySelector('.breadth') || {}).innerText || '')), 30000, 'Today without a signal'); await wait(3000); shot('no-signal');
+check(await p.evaluate(() => document.querySelectorAll('.meter .g').length >= 3 && !!document.querySelector('.line canvas') && /^\d,\d{3}\./.test(document.querySelector('.hero .v').innerText)), 'without a signal the last figures stay on screen');
+await tab('Calendar'); await wait(2500); shot('no-signal-calendar');
+check(await p.evaluate(() => document.querySelectorAll('.rel').length > 5), 'the calendar too');
 sh('cmd connectivity airplane-mode disable'); await wait(4000);
 adb('install', '-r', 'out/checked.apk'); start(); await wait(6000); p = await page();
 check(await p.evaluate(() => JSON.parse(localStorage.getItem('jh:stars')).length === 3), 'installing over it keeps the list');

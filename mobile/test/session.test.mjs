@@ -1,0 +1,19 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { session, holidays } from '../ui/src/lib/session.js';
+const at = (s) => session(Date.parse(s)), day = (y) => [...holidays(y).h.keys()].map((t) => new Date(t).toISOString().slice(5, 10));
+test('the exchange\'s own holiday list', () => {
+  assert.deepEqual(day(2026), ['01-01', '01-19', '02-16', '04-03', '05-25', '06-19', '07-03', '09-07', '11-26', '12-25']);
+  assert.deepEqual(day(2027), ['01-01', '01-18', '02-15', '03-26', '05-31', '06-18', '07-05', '09-06', '11-25', '12-24']);
+  assert.ok(!day(2028).includes('01-01') && !day(2027).includes('12-31'));
+});
+test('Christmas week as he sees it in Chicago', () => {
+  assert.equal(at('2026-12-24T17:00:00Z').text, 'Open until 12:00 PM');
+  assert.equal(at('2026-12-25T01:30:00Z').text, 'Closed, opens Monday 8:30 AM');
+  assert.equal(at('2026-12-25T15:00:00Z').text, 'Closed for Christmas, opens Monday 8:30 AM');
+  assert.equal(at('2026-12-27T15:00:00Z').text, 'Closed, opens tomorrow 8:30 AM');
+  assert.equal(at('2026-12-28T13:00:00Z').text, 'Closed, opens 8:30 AM');
+  assert.equal(at('2026-12-28T14:30:00Z').text, 'Open until 3:00 PM');
+  assert.equal(at('2027-07-14T14:30:00Z').open, true);
+  assert.equal(at('2027-07-14T20:00:00Z').text, 'Closed, opens tomorrow 8:30 AM');
+});

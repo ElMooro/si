@@ -1,44 +1,64 @@
 // JustHodl on the phone: five tabs and whatever is open on top of them.
-import { render } from 'preact';
+import { Component, render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import './style.css';
-import { Icon, Stack, Toast, stack, close } from './lib/ui.jsx';
+import { Icon, Stack, Toast, Empty, stack, close } from './lib/ui.jsx';
 import { native, buzz, on } from './lib/native.js';
 import { useSignal, useStore } from './lib/store.js';
 import { useLive } from './lib/market.js';
 import { me, owns } from './lib/auth.js';
 import { whoami } from './lib/floor.js';
+import { at as place, note } from './lib/trace.js';
 import { TodayTab } from './today.jsx';
-import { ChartTab, onTab, openChart } from './chart.jsx';
+import { CalendarTab } from './calendar.jsx';
+import { ChartTab, onTab, openChart, symbol } from './chart.jsx';
 import { FeedTab } from './feed.jsx';
-import { ToolsTab } from './tools.jsx';
+import { MoreTab } from './tools.jsx';
 import { YouTab, Welcome, saveAlerts, alertsList, checkAlerts } from './you.jsx';
 
-const TABS = [['today', 'today', 'Today', TodayTab], ['chart', 'chart', 'Chart', ChartTab], ['feed', 'floor', 'Feed', FeedTab], ['tools', 'tools', 'Tools', ToolsTab], ['you', 'you', 'You', YouTab]];
+const TABS = [['today', 'today', 'Today', TodayTab], ['cal', 'cal', 'Calendar', CalendarTab], ['chart', 'chart', 'Chart', ChartTab], ['feed', 'floor', 'Feed', FeedTab], ['more', 'more', 'More', MoreTab], ['you', 'you', 'You', YouTab]];
+const PANE = { chart: ' fixed', cal: ' pane' };
+let trail = [];                 // where a chart was opened from, so "back" goes there and not home
+
+// One screen that stumbles does not take the app with it.
+class Safe extends Component {
+  constructor() { super(); this.state = { bad: false }; }
+  componentDidCatch(e) { note('screen', e && (e.stack || e.message)); this.setState({ bad: true }); }
+  render() { return this.state.bad ? <Empty title="This screen stumbled"><p>It's been noted.</p><button class="btn line" style="margin-top:18px" onClick={() => this.setState({ bad: false })}>Open it again</button></Empty> : this.props.children; }
+}
 function App() {
-  const who = useSignal(me), all = owns(), home = all ? 'today' : 'feed', tabs = TABS.filter(([k]) => all || ['feed', 'chart', 'you'].includes(k));
+  const who = useSignal(me), all = owns(), home = all ? 'today' : 'feed', tabs = TABS.filter(([k]) => (all ? k !== 'you' : ['feed', 'chart', 'you'].includes(k)));
   const [tab, setTab] = useState(home), [been, setBeen] = useState({ [home]: 1 }), [al] = useStore('alerts', []);
   const live = useLive(al.filter((a) => !a.hit).map((a) => a.sym));
   useEffect(() => { checkAlerts(); }, [[...live.values()].map((q) => q.px).join()]);
-  const go = (t) => { while (stack.value.length) close(); setBeen((b) => ({ ...b, [t]: 1 })); setTab(t); };
-  window.__go = go; onTab(go);
-  window.__home = () => { if (who && tab !== home) go(home); else native('leave').catch(() => {}); };
+  const show = (t) => { setBeen((b) => ({ ...b, [t]: 1 })); setTab(t); };
+  const clear = () => { const l = stack.value; stack.set([]); for (const s of l) if (s.onClose) s.onClose(); trail = []; };
+  const go = (t) => { clear(); show(t); };
+  const toChart = (_, was) => { const up = stack.value.filter((s) => !s.away).map((s) => s.id); if (tab !== 'chart' || up.length) { trail.push({ tab, up, sym: was }); trail = trail.slice(-12); stack.set((l) => l.map((s) => (up.includes(s.id) ? { ...s, away: true } : s))); } show('chart'); };
+  window.__go = go; onTab(toChart); place.tab = tab;
+  window.__home = () => {
+    const t = tab === 'chart' && trail.pop();
+    if (t) { if (t.sym) symbol.set(t.sym); stack.set((l) => l.map((s) => (t.up.includes(s.id) ? { ...s, away: false } : s))); show(t.tab); } else if (who && tab !== home) go(home); else native('leave').catch(() => {});
+  };
   useEffect(() => { if (who) whoami().catch(() => {}); }, [who && who.email]);
   useEffect(() => { if (who) go(home); }, [who && who.role]);
   useEffect(() => {
     saveAlerts(alertsList());
     native('ready').catch(() => {});
-    return on('open', (a) => { if (a && a.sym) openChart(a.sym); else if (a && a.tab) go(a.tab); });
+    return on('open', (a) => { if (a && a.sym) openChart(a.sym); else if (a && a.tab) go({ tools: 'more', you: all ? 'more' : 'you' }[a.tab] || a.tab); });
   }, []);
   if (!who) return <><Welcome /><Stack /><Toast /></>;
   return <>
-    {tabs.map(([k, , , T]) => (been[k] ? <main key={k} class={'tab' + (tab === k ? ' on' : '') + (k === 'chart' ? ' fixed' : '')}><T on={tab === k} /></main> : null))}
-    <nav class="bar">{tabs.map(([k, i, l]) => <button key={k} class={tab === k ? 'on' : ''} aria-current={tab === k ? 'page' : undefined} onClick={() => { buzz(); if (tab === k) { const el = document.querySelector('.tab.on'); if (el) el.scrollTo({ top: 0, behavior: 'smooth' }); } else go(k); }}><Icon n={i} /><span>{l}</span></button>)}</nav>
-    <Stack /><Toast />
+    {tabs.map(([k, , , T]) => (been[k] ? <main key={k} class={'tab' + (tab === k ? ' on' : '') + (PANE[k] || '')}><Safe><T on={tab === k} /></Safe></main> : null))}
+    <nav class="bar">{tabs.map(([k, i, l]) => <button key={k} class={tab === k ? 'on' : ''} aria-current={tab === k ? 'page' : undefined} onClick={() => { buzz(); if (tab === k) { clear(); const el = document.querySelector('.tab.on .scroller') || document.querySelector('.tab.on'); if (el && k !== 'cal') el.scrollTo({ top: 0, behavior: 'smooth' }); } else go(k); }}><Icon n={i} /><span>{l}</span></button>)}</nav>
+    <Safe><Stack /></Safe><Toast />
   </>;
 }
 // The phone tells the page how much room its bars and the keyboard take.
-on('room', ({ top, bottom, keys }) => { const s = document.documentElement.style; s.setProperty('--st', top + 'px'); s.setProperty('--sb', bottom + 'px'); s.setProperty('--kb', Math.max(0, keys - bottom) + 'px'); const f = document.activeElement; if (keys && f && /INPUT|TEXTAREA/.test(f.tagName)) setTimeout(() => f.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60); });
+// Turned on its side, a phone with three buttons keeps them at the edge, over the page: that strip is left free too.
+let upright = 0, last = null;
+const sides = () => { if (!last) return; const wide = innerWidth > innerHeight; if (!wide && last.bottom) upright = last.bottom; const strip = wide && upright >= 40 && last.bottom < 10 ? upright : 0, left = strip && (screen.orientation || {}).angle === 270, s = document.documentElement.style; s.setProperty('--sl', left ? strip + 'px' : '0px'); s.setProperty('--sr', strip && !left ? strip + 'px' : '0px'); };
+addEventListener('resize', sides);
+on('room', ({ top, bottom, keys }) => { last = { bottom }; sides(); const s = document.documentElement.style; s.setProperty('--st', top + 'px'); s.setProperty('--sb', bottom + 'px'); s.setProperty('--kb', Math.max(0, keys - bottom) + 'px'); const f = document.activeElement; if (keys && f && /INPUT|TEXTAREA/.test(f.tagName)) setTimeout(() => f.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60); });
 document.addEventListener('contextmenu', (e) => { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
 render(<App />, document.getElementById('app'));
-
