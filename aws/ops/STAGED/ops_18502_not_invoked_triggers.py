@@ -196,7 +196,7 @@ def main():
         r.section("C. reading")
         for k, v in findings.items():
             r.log("%s (%d): %s" % (k, len(v), "; ".join(v) or "-"))
-        r.kv(**{k: str(len(v)) for k, v in findings.items()}, silent_dailies=";".join(findings["daily_trigger_on_but_silent"])[:900],
+        r.kv(**{"n_" + k: str(len(v)) for k, v in findings.items()}, silent_dailies=";".join(findings["daily_trigger_on_but_silent"])[:900],
              no_trigger=";".join(findings["no_trigger"])[:400], disabled=";".join(findings["trigger_disabled"])[:400])
         if findings["daily_trigger_on_but_silent"]:
             r.warn("%d engine(s) have an ENABLED daily trigger and were not invoked on its last slot: %s - EventBridge did not start them, or the "
@@ -205,7 +205,21 @@ def main():
         if findings["no_trigger"]:
             r.log("%d engine(s) have no rule and no schedule - run by a chain / coordinator event, by hand, or retired in place: %s" % (len(findings["no_trigger"]), ", ".join(findings["no_trigger"])))
         if findings["trigger_disabled"]:
-            r.log("%d engine(s) have only DISABLED triggers (an operator or a hold switched them off): %s" % (len(findings["trigger_disabled"]), "; ".join(findings["trigger_disabled"])))
+            retired = set()
+            try:
+                rj = json.loads((ROOT / "config" / "retired-engines.json").read_text(encoding="utf-8"))
+                retired = {str(x).replace("justhodl-", "") for v in rj.values() if isinstance(v, list) for x in v}
+            except Exception as exc:  # noqa: BLE001
+                r.warn("config/retired-engines.json unreadable: %s" % type(exc).__name__)
+            names = [x.split(" (")[0] for x in findings["trigger_disabled"]]
+            in_retired = [n for n in names if n in retired]
+            r.log("%d engine(s) have only DISABLED triggers: %s | of these %d are in config/retired-engines.json (switched off on purpose): %s" % (
+                len(names), "; ".join(findings["trigger_disabled"]), len(in_retired), ", ".join(in_retired)))
+            not_retired = [n for n in names if n not in retired]
+            if not_retired:
+                r.warn("disabled but NOT in retired-engines.json: %s - a hold or an operator switched them off without a record" % ", ".join(not_retired))
+            else:
+                r.log("every disabled one is a retired engine; their daily 1-invocation rows are the fleet redeploys' smoke tests (the deploy helper invokes each function once), which is what kept their outputs looking fresh")
         r.ok("read %d suspects + %d controls; silent dailies %d, no trigger %d, disabled %d, weekly/monthly %d" % (
             len(SUSPECTS), len(CONTROLS), len(findings["daily_trigger_on_but_silent"]), len(findings["no_trigger"]), len(findings["trigger_disabled"]), len(findings["weekly_or_monthly"])))
     sys.exit(0)
