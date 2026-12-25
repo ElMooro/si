@@ -64,6 +64,8 @@ test('data goes through as it is, both ways', async (t) => {
   assert.equal(r.headers.get('Access-Control-Allow-Origin'), HERE);
   await w.fetch(new Request(HERE + '/data/x.json', { headers: { Origin: 'https://evil.example' } }));
   assert.equal(asked[1].request.headers.get('Origin'), 'https://evil.example', 'another site is never said to be ours');
+  await w.fetch(new Request(HERE + '/_two/a/agent/chart-data', { headers: { 'Sec-Fetch-Site': 'same-origin' } })); assert.equal(asked[2].request.headers.get('Origin'), HOME, 'our own page reading the API');
+  await w.fetch(new Request(HERE + '/_two/a/agent/chart-data')); assert.equal(asked[3].request.headers.get('Origin'), null);
 });
 
 test('it is no way round the sign-in lock: it holds nothing and adds nothing', async (t) => {

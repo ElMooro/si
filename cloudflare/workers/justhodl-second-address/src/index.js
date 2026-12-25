@@ -42,7 +42,9 @@ export function target(url) {
 function sent(request, page) {
   const h = new Headers(request.headers);
   h.delete('Host');
-  if (h.get('Origin') === HERE) h.set('Origin', HOME);
+  // A browser leaves Origin out when a page reads its own address; over there the same read says which page asked.
+  const own = !h.get('Origin') && h.get('Sec-Fetch-Site') === 'same-origin' && new URL(request.url).pathname.startsWith('/_two/');
+  if (h.get('Origin') === HERE || own) h.set('Origin', HOME);
   const ref = h.get('Referer');
   if (ref && ref.startsWith(HERE + '/')) h.set('Referer', HOME + ref.slice(HERE.length));
   if (page) {                                              // a copy kept from before a change of the script is not confirmed as current
