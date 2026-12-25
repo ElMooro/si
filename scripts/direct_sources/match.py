@@ -49,7 +49,7 @@ TABLE_KW = {"csv:sca": {"dates": ("Month", "YYYY")}, "csv:scapx": {"dates": ("Mo
 
 
 def dated(u):
-    return u.replace("{year}", str(date.today().year)).replace("{today}", date.today().isoformat())
+    return u.replace("{year}", str(date.today().year)).replace("{ym}", date.today().strftime("%Y%m")).replace("{today}", date.today().isoformat())
 
 
 def fetch(job):
@@ -91,6 +91,7 @@ for _g, _s in [("pet", x) for x in "RWTCd RWTCm RWTCw RBRTEd RBRTEm EMM_EPMR_PTE
 BOE = "https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=01/Jan/1997&Dateto=now&SeriesCodes=IUDSOIA&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N"
 NYF, FRBP = "https://markets.newyorkfed.org/api/", "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/"
 # key: (reader, address, words for the reader, form)
+FD, BISV = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/", "https://stats.bis.org/api/v2/data/dataflow/BIS/"
 EXTRA = {"claims:us": ("claims", "https://oui.doleta.gov/unemploy/wkclaims/report.asp", {}, {"level": "us", "final_yr": "{year}", "strtdate": "1967", "enddate": "{year}", "filetype": "xml", "submit": "Submit"}),
          "nyfed:rates": ("nyfed_rates", NYF + "rates/all/search.json?startDate=2000-07-03&endDate={today}&type=rate", {}, None), "nyfed:volumes": ("nyfed_rates", NYF + "rates/all/search.json?startDate=2016-03-01&endDate={today}&type=volume", {}, None),
          "nyfed:averages": ("nyfed_rates", NYF + "rates/secured/sofrai/search.json?startDate=2020-03-02&endDate={today}", {}, None),
@@ -102,6 +103,19 @@ EXTRA = {"claims:us": ("claims", "https://oui.doleta.gov/unemploy/wkclaims/repor
          "atlanta:gdpnow": ("book", "https://www.atlantafed.org/-/media/Project/Atlanta/FRBA/Documents/research-and-data/data/gdpnow/GDPTrackingModelDataAndForecasts.xlsx", {}, None),
          "philly:coin": ("book", FRBP + "coincident/coincident-revised.xls", {}, None), "fhfa:hpi": ("fhfa", "https://www.fhfa.gov/hpi/download/monthly/hpi_master.csv", {}, None),
          "boe:sonia": ("table_csv", BOE, {}, None), "ust:hqm": ("hqm", "https://home.treasury.gov/system/files/226/hqm_24_28.xls", {}, None), "ust:hqmeom": ("hqm", "https://home.treasury.gov/system/files/226/hqmeom_24_28.xls", {}, None),
+         "ust:tic": ("cslt", "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/cslt.zip", {}, None),
+         "ust:debt": ("fiscal", FD + "v2/accounting/od/debt_to_penny?fields=record_date,debt_held_public_amt,intragov_hold_amt,tot_pub_debt_out_amt&page[size]=10000&sort=record_date", {"last": "Q"}, None),
+         "ust:mts": ("fiscal", FD + "v1/accounting/mts/mts_table_1?page[size]=10000&sort=record_date", {"by": "month"}, None),
+         "imf:PCPS": ("sdmx_xml", "https://api.imf.org/external/sdmx/2.1/data/PCPS", {}, None),
+         "boj:assets": ("boj", "https://www.stat-search.boj.or.jp/api/v1/getDataCode?format=json&lang=en&db=BS01&startDate=199001&endDate={ym}&code=MABJMTA", {}, None),
+         "bis:EER2": ("sdmx", BISV + "WS_EER/1.0/M.R+N.B+N.US+CH+XM+CN+JP+GB+CA?format=csv", {}, None), "bis:TC2": ("sdmx", BISV + "WS_TC/2.0/Q.US+CN+JP+DE+GB+XM....?format=csv", {}, None),
+         "estat:HICP2": ("sdmx", "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/prc_hicp_midx/M.I15.CP00.EA+EA19+EA20+DE+FR+IT+ES?format=SDMX-CSV", {}, None),
+         "estat:HICP3": ("sdmx", "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/prc_hicp_minr/M..TOTAL.EA+EA19+EA20+DE+FR+IT+ES?format=SDMX-CSV", {}, None),
+         "bea:autos": ("book", "https://apps.bea.gov/national/xls/gap_hist.xlsx", {}, None),
+         "indeed:us": ("table_csv", "https://raw.githubusercontent.com/hiring-lab/job_postings_tracker/master/US/aggregate_job_postings_US.csv", {}, None),
+         "epu:equity": ("table_csv", "https://www.policyuncertainty.com/media/All_Infectious_EMV_Data.csv", {"dates": ["day", "month", "year"]}, None),
+         "epu:global": ("book", "https://www.policyuncertainty.com/media/Global_Policy_Uncertainty_Data.xlsx", {}, None),
+         "zillow:us": ("table_csv", "https://files.zillowstatic.com/research/public_csvs/zhvi/Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv", {}, None),
          "ust:hqmpar": ("book", "https://home.treasury.gov/system/files/226/hqm_qh_pars.xls", {}, None)}
 LIB_SKIP = {"fed-board", "bea", "census-us", "cftc", "finra", "te-mirror", "coinmetrics", "cmc", "cryptoquant", "cryptovenues", "defillama", "deribit", "coinbase", "altsbtc", "occ", "sec-midas", "dtcc",
             "taiwan-revenue", "ici-flows", "nasa", "embaskets"}
@@ -169,7 +183,7 @@ def anchors(fred, n=14):
     ix, cnt = defaultdict(list), {}
     for sid, obs in fred.items():
         f = freq(obs)
-        a = [(d, mant(v)) for d, v in obs[-n:] if mant(v)]
+        a = [(d, mant(v)) for d, v in obs[-1500:] if mant(v)][-n:]          # days with a zero say nothing about which series it is
         cnt[sid] = len(a)
         for d, m in a:
             ix[(f, d, m)].append(sid)

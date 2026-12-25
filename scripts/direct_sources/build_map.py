@@ -19,7 +19,10 @@ PUBLISHER = {"frb": "Federal Reserve Board", "bea": "Bureau of Economic Analysis
              "ecb": "European Central Bank", "estat": "Eurostat", "wb": "World Bank", "eia": "Energy Information Administration",
              "csv:nfci": "Chicago Fed", "csv:cfnai": "Chicago Fed", "csv:pmms": "Freddie Mac", "csv:epu": "Economic Policy Uncertainty (Baker, Bloom, Davis)", "csv:mbos": "Philadelphia Fed", "csv:empire": "New York Fed",
              "csv:kimw": "Federal Reserve Board (Kim and Wright)", "csv:realtor": "Realtor.com", "csv:sca": "University of Michigan", "csv:scapx": "University of Michigan"}
-LIB = {}                                                       # slug: publisher name, filled from the data library's own list
+LIB = {"ns-imf-money": "IMF", "ns-imf-gdp": "IMF", "ns-imf-prices": "IMF", "ns-imf-trade": "IMF", "snb": "Swiss National Bank", "atlantafed": "Atlanta Fed", "china-money": "People's Bank of China",
+       "ns-denmark": "Statistics Denmark", "ofr": "Office of Financial Research", "nyfed": "New York Fed", "dol": "Department of Labor", "fiscaldata": "US Treasury"}
+PUBLISHER_X = {"claims": "Department of Labor", "nyfed": "New York Fed", "bts": "Bureau of Transportation Statistics", "kcfed": "Kansas City Fed", "dallas": "Dallas Fed", "atlanta": "Atlanta Fed", "philly": "Philadelphia Fed",
+               "fhfa": "Federal Housing Finance Agency", "boe": "Bank of England", "ust": "US Treasury"}
 SECOND_HAND = ("wb", "lib")                                     # they pass on what others make: taken only when nobody closer carries it
 # worked out by FRED from published parts: id -> (rule, parts, rule's own words)
 CALC = {"T10Y2Y": ("minus", ["DGS10", "DGS2"], {}), "T10Y3M": ("minus", ["DGS10", "DGS3MO"], {}), "T10YFF": ("minus", ["DGS10", "DFF"], {}), "T5YFF": ("minus", ["DGS5", "DFF"], {}), "T1YFF": ("minus", ["DGS1", "DFF"], {}), "T3MFF": ("minus", ["DGS3MO", "DFF"], {}),
@@ -54,6 +57,8 @@ def rows(paths):
 
 
 def good(r):
+    if r["f"].startswith(("lib:", "bls:")) and r["n"] < 60 and r["f0"][:4] < r["d0"][:4]:
+        return False                                            # a few shared readings can agree by chance
     return r["eq"] >= 0.98 * r["n"] and r["n"] >= 8 and r["d1"] >= r["f1"]
 
 
@@ -62,7 +67,7 @@ def who(f):
     if kind == "lib":
         s = f.split(":")[1].split("#")[0]
         return LIB.get(s, s)
-    return PUBLISHER.get(f) or PUBLISHER[kind]
+    return PUBLISHER.get(f) or PUBLISHER.get(kind) or PUBLISHER_X[kind]
 
 
 def file_of(f):
@@ -84,11 +89,14 @@ def file_of(f):
         if f in M.TABLE_KW:
             x["kw"] = {k: list(v) for k, v in M.TABLE_KW[f].items()}
         return x
+    if f in M.EXTRA:
+        rd, url, kw, form = M.EXTRA[f]
+        return {"kind": rd, "url": url, **({"kw": kw} if kw else {}), **({"form": form} if form else {})}
     return {"kind": {"wb": "worldbank", "eia": "eia"}.get(kind, "sdmx"), "url": M.WORLD[f]}
 
 
 def main(paths):
-    used = {ln.split("|")[0]: ln.rstrip("\n").split("|") for ln in open("/home/user/w/used.txt", encoding="utf-8")}
+    used = {ln.split("|")[0]: ln.rstrip("\n").split("|") for ln in open(HERE / "names.txt", encoding="utf-8")}
     m, left = {"files": {}, "series": {}, "calc": {}, "none": []}, {}
     for sid, c in sorted(rows(paths).items()):
         c = [r for r in c if good(r)]
@@ -100,8 +108,15 @@ def main(paths):
         x = {"f": r["f"], "s": r["s"], "p": who(r["f"]), "n": (u[-1] or r["name"])[:90], "u": int(u[1] or 0) + int(u[2] or 0)}
         if r["k"]:
             x["k"] = r["k"]
+        if r["d0"][:4] > r["f0"][:4]:
+            x["short"] = r["f0"]                                # FRED's own history starts here, the publisher's file later
         m["series"][sid] = x
         m["files"].setdefault(r["f"], file_of(r["f"]))
+    for f in m["files"]:                                        # the OECD answers a narrower question much faster: only the wanted keys
+        if f.startswith("oecd:") and f != "oecd:CPI":
+            ks = [x["s"].split(".") for x in m["series"].values() if x["f"] == f]
+            u = m["files"][f]["url"]
+            m["files"][f]["url"] = u.rsplit("/", 1)[0] + "/" + ".".join("+".join(sorted({k[i] for k in ks})) for i in range(len(ks[0]))) + "?format=csvfile"
     for sid, (fn, of, kw) in CALC.items():
         if sid in used and sid not in m["series"] and all(p in m["series"] or p in m["calc"] for p in of):
             u = used[sid]

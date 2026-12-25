@@ -248,7 +248,8 @@ def table(rows, wanted=None, dates=(0,), order="mdy", skip=()):
             if v is not None:
                 acc.setdefault(h, {})[d] = v
     for h, o in acc.items():
-        yield h, sorted(map(list, o.items()))
+        q = spacing(o)
+        yield h, sorted([start(d, q) if q in "MQ" else d, v] for d, v in o.items())
 
 
 def table_csv(raw, **kw):
@@ -517,4 +518,68 @@ def hqm(raw, wanted=None):
             yield k, sorted(map(list, o.items()))
 
 
-READERS = {"table_csv": table_csv, "sdmx": sdmx_csv, "worldbank": worldbank, "eia": eia_xls, "after_notes": after_notes, "named": named, "nyfed_rates": nyfed_rates, "claims": claims, "desk": desk_operations, "fhfa": fhfa, "book": book, "hqm": hqm}
+def cslt(raw, wanted=None):
+    """the Treasury's cross-border flows (TIC): cslt.json inside cslt.zip, one list of dated numbers a series."""
+    z = zipfile.ZipFile(io.BytesIO(raw))
+    for s in json.loads(z.read(next(n for n in z.namelist() if n.lower().endswith(".json"))))["series"]:
+        if wanted is None or s["source_id"] in wanted:
+            o = [[d[:10], num(v)] for d, v in s["observations"] if num(v) is not None]
+            if o:
+                yield s["source_id"], sorted(o)
+
+
+def sdmx_xml(raw, wanted=None):
+    """SDMX as xml (IMF): the series' own code attributes joined by dots."""
+    for b in re.split(rb"</(?:[\w.-]+:)?Series>", raw):
+        m = re.search(rb"<(?:[\w.-]+:)?Series\b([^>]*)>", b)
+        if not m:
+            continue
+        a = dict((k.decode(), v.decode()) for k, v in ATT.findall(m.group(1)))
+        k = ".".join(a[c] for c in ("FREQUENCY", "FREQ", "COUNTRY", "REF_AREA", "INDICATOR", "DATA_TRANSFORMATION", "UNIT", "TYPE_OF_TRANSFORMATION") if c in a)
+        if wanted is not None and k not in wanted:
+            continue
+        out = {}
+        for o in re.finditer(rb"<(?:[\w.-]+:)?Obs\b([^>]*?)/?>", b):
+            x = dict(ATT.findall(o.group(1)))
+            tp, v = x.get(b"TIME_PERIOD", b"").decode(), num(x.get(b"OBS_VALUE", b"").decode())
+            d = tp + "-01-01" if re.fullmatch(r"\d{4}", tp) else day_of(tp.replace("-M", "-"))
+            if d and v is not None:
+                out[d] = v
+        if out:
+            yield k, sorted(map(list, out.items()))
+
+
+def boj(raw, wanted=None):
+    """the Bank of Japan's own interface."""
+    for s in json.loads(raw).get("RESULTSET") or []:
+        k, v = s.get("SERIES_CODE"), s.get("VALUES") or {}
+        if wanted is None or k in wanted:
+            o = [[day_of(str(d)), num(x)] for d, x in zip(v.get("SURVEY_DATES") or [], v.get("VALUES") or []) if num(x) is not None and day_of(str(d))]
+            if o:
+                yield k, sorted(o)
+
+
+def fiscal(raw, wanted=None, last="", by=""):
+    """the Treasury's Fiscal Data: every number column by record date. last="Q": the last reading of each quarter.
+    by="month": the monthly statement's row of the month itself, with receipts minus outlays as `balance`."""
+    acc = {}
+    for r in sorted(json.loads(raw)["data"], key=lambda r: r["record_date"]):
+        d, vals = r["record_date"], {k: num(v) for k, v in r.items() if k.endswith("_amt") and num(v) is not None}
+        if by == "month":
+            m = str(r.get("classification_desc")).strip()[:3].lower()
+            if MON.get(m) != int(d[5:7]):
+                continue
+            a, b = vals.get("current_month_gross_rcpt_amt"), vals.get("current_month_gross_outly_amt")
+            if a is not None and b is not None:
+                vals["balance"] = round(a - b, 2)
+            d = d[:7] + "-01"
+        elif last:
+            d = start(d, last)
+        for k, v in vals.items():
+            if wanted is None or k in wanted:
+                acc.setdefault(k, {})[d] = v
+    for k, o in acc.items():
+        yield k, sorted(map(list, o.items()))
+
+
+READERS = {"table_csv": table_csv, "sdmx": sdmx_csv, "worldbank": worldbank, "eia": eia_xls, "after_notes": after_notes, "named": named, "nyfed_rates": nyfed_rates, "claims": claims, "desk": desk_operations, "fhfa": fhfa, "book": book, "hqm": hqm, "cslt": cslt, "sdmx_xml": sdmx_xml, "boj": boj, "fiscal": fiscal}
