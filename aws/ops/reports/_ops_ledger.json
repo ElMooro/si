@@ -302,6 +302,13 @@
    "sha256": "fc5a5e936aed38e24fe16ab69aebcf53e6f066905f118909904d7ebf0c68a16f",
    "status": "success"
   },
+  "aws/ops/STAGED/ops_17250_symdir_in_the_app.py": {
+   "commit": "d71f2bf110b86d652177867c7aec12007958a4f8",
+   "recorded_at": "2026-12-25T20:16:32Z",
+   "run_id": "51841673900",
+   "sha256": "0bf68e08fccffc36b0bdbb39c8f31ab34a0ba086efc47bac71c59618f5321071",
+   "status": "success"
+  },
   "aws/ops/STAGED/ops_17906_phone_update_asks.py": {
    "commit": "8c68a113c979ea2f81349040c929b8e459eca450",
    "recorded_at": "2026-12-25T03:06:15Z",
