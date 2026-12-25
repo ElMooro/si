@@ -47,6 +47,13 @@ def pages():
 
 
 async def look(browser, args, device, base, name):
+    try:
+        return await asyncio.wait_for(open_page(browser, args, device, base, name), 110)
+    except asyncio.TimeoutError:                             # a page too busy to answer the check itself
+        return {"chars": 0, "drawn": 0, "title": "", "at": "", "shim": True, "bad": ["no answer in 110 s"], "astray": []}
+
+
+async def open_page(browser, args, device, base, name):
     ctx = await browser.new_context(**device, service_workers="block")
     page, bad, astray = await ctx.new_page(), [], []
     if base == TWO and not args.live:
