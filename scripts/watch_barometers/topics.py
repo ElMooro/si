@@ -148,8 +148,11 @@ def build(g, T, C, Y, index, docs, now):
             if z["q"] not in seen:
                 seen.add(z["q"])
                 one.append(z)
-        n0 = max(i[0], int(np.searchsorted(g.days, G.dn("1970-01-01"))))
+        p = T[s]                                                        # the market itself, for the picture: every second week from 1990
+        w = np.arange(g.n - 1, max(i[0], int(np.searchsorted(g.days, G.dn("1990-01-01")))) - 1, -2)[::-1]
+        p = p if s in M.POINTS or s == "rec" else np.exp(p)
         out.append({"id": t[0], "g": t[1], "q": t[2], "hi": t[3], "lo": t[4], "hit": t[8], "bad": t[9], "o": t[5], "s": s, "sign": t[6], "h": h, "now": at(0), "m": at(4), "y": at(52),
                     "lists": say, "n": len(L), "cut": int(G.iso(cut)[:4]), "from": int(G.iso(g.days[i[0]])[:4]), "odds": o, "v": verdict(o, q), "t": [round(float(q[k][1]), 1) for k in "ab"] if q else None,
-                    "own": [round(float(q[k][3]), 1) for k in "ab"] if q else None, "ideas": one, "hist": {"d0": int(g.days[n0]), "v": [None if not np.isfinite(x) else int(round(float(x))) for x in r[n0:]]}})
+                    "own": [round(float(q[k][3]), 1) for k in "ab"] if q else None, "ideas": one,
+                    "hist": {"d0": int(g.days[w[0]]), "step": 14, "v": [None if not np.isfinite(r[k]) else int(round(float(r[k]))) for k in w], "p": [None if not np.isfinite(p[k]) else float("%.4g" % p[k]) for k in w]}})
     return {"contract": "watch-topics.v1", "engine": "watch-barometers", "generated_at": now.isoformat(timespec="seconds"), "day": now.date().isoformat(), "topics": out, "pages": pages()}

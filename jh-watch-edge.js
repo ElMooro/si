@@ -7,6 +7,7 @@
 (function (root) {
   "use strict";
   var TOPICS = "/data/watch-barometers/topics.json", EDGE = "/data/watch-barometers/edge.json", BLUE = "#6fb2ff", ORANGE = "#ff9458", GREY = "#8a91a0", FALL = { fall: 1, recession: 1 };
+  var NAMES = { spx: "S&P 500", us2y: "US 2-year yield", us10y: "US 10-year yield", credit: "Company credit spreads", cpi: "US inflation", rec: "US business activity", dxy: "Dollar index", jpy: "Dollar against the yen", eur: "Euro", gold: "Gold", oil: "Oil", copper: "Copper", btc: "Bitcoin", housing: "US home building", em: "Emerging-market stocks", china: "Shanghai stocks", world: "World stocks outside the US" };
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function page(p) { return String(p || "").replace(/^\/+/, "").replace(/\.html$/, "").toLowerCase(); }
   function pct(v) { return Math.round(v * 100) + "%"; }
@@ -17,7 +18,6 @@
   function say(t) { var s = side(t), far = t.now >= 80 || t.now <= 20; return !s ? "No clear answer today" : (far ? "" : "Leaning: ") + (far ? (s > 0 ? t.hi : t.lo) : low(s > 0 ? t.hi : t.lo)); }
   function color(t) { var s = side(t); return !s ? "#c3c8d2" : (s > 0) === !!t.bad ? ORANGE : BLUE; }
   function fifth(v) { return Math.min(4, Math.floor(v / 20)); }
-  var STAND = { held: "It held up before " , leans: "It leaned the right way before " };
   /* the odds after readings like today's, in one sentence */
   function proof(t) {
     var k = fifth(t.now), a = t.odds[0], b = t.odds[1], pa = a[1][k][0], pb = b[1][k][0];
@@ -41,14 +41,19 @@
     }
     return "<div style='font-size:12px;color:" + GREY + ";margin-bottom:2px'>How often it followed, by reading: bars since " + t.cut + ", dashes before</div><svg viewBox='0 0 " + W + " " + H + "' style='width:100%;max-width:380px;display:block' role='img' aria-label='How often it followed, by reading'>" + g + "</svg>";
   }
+  /* the market itself, colored where his lists stood far to one side: whether the warnings came before the falls is seen at once */
   function line(t, h) {
-    var a = t.hist, n = a.v.length, s = Math.max(0, Math.ceil((9496 - a.d0) / 7)), W = 600, H = h || 84, c = color(t), g = "", d = "", up = false; if (n - s < 60) s = 0;       // from 1996 where it exists
-    var X = function (i) { return (i - s) / (n - 1 - s) * W; }, Y = function (v) { return 4 + (H - 20) * (1 - v / 100); };
-    [20, 80].forEach(function (v) { g += "<line x1='0' x2='" + W + "' y1='" + Y(v) + "' y2='" + Y(v) + "' stroke='rgba(127,140,165,.28)' stroke-dasharray='3 4'/>"; });
-    var step = Math.max(1, Math.round((n - s) / 420)), q = [], i; for (i = s; i < n; i++) { q.push(a.v[i]); if ((i - s) % step === step - 1 || i === n - 1) { var z = q.filter(ok); if (z.length) { d += (up ? "L" : "M") + X(i).toFixed(1) + " " + Y(z.reduce(function (x, y) { return x + y; }, 0) / z.length).toFixed(1); up = true; } else up = false; q = []; } }
-    var y0 = new Date((a.d0 + s * 7) * 864e5).getUTCFullYear(), y1 = new Date((a.d0 + n * 7) * 864e5).getUTCFullYear(), e = y1 - y0 > 24 ? 10 : 5, yr = "";
-    for (var y = Math.ceil((y0 + 1) / e) * e; y < y1; y += e) { var x = X((Date.UTC(y, 0, 1) / 864e5 - a.d0) / 7); yr += "<text x='" + x.toFixed(1) + "' y='" + (H - 2) + "' font-size='10' fill='" + GREY + "' text-anchor='middle'>" + y + "</text>"; }
-    return "<svg viewBox='0 0 " + W + " " + H + "' preserveAspectRatio='none' style='width:100%;height:" + H + "px;display:block' role='img' aria-label='The reading since " + y0 + "'>" + g + "<path d='" + d + "' fill='none' stroke='" + c + "' stroke-width='1.6' vector-effect='non-scaling-stroke'/>" + "</svg><div style='position:relative;height:0'>" + "</div>" + "<div style='display:flex;justify-content:space-between;font-size:11px;color:" + GREY + "'><span>" + y0 + "</span><span>the reading, week by week</span><span>now</span></div>";
+    var a = t.hist, D = a.step || 7, n = a.v.length, s = Math.max(0, Math.ceil((9496 - a.d0) / D)), W = 600, H = h || 128, g = "", P = a.p || [], i; if (n - s < 60) s = 0;       // from 1996 where it exists
+    while (s < n && !ok(P[s])) s++;
+    var z = P.slice(s).filter(ok), lg = z.length && Math.min.apply(null, z) > 0 && !/^(us2y|us10y|credit|cpi|rec)$/.test(t.s), f = function (v) { return lg ? Math.log(v) : v; };
+    if (z.length < 30) return "";
+    var lo = Math.min.apply(null, z.map(f)), hi = Math.max.apply(null, z.map(f)), X = function (k) { return (k - s) / (n - 1 - s) * W; }, Y = function (v) { return 5 + (H - 24) * (hi - f(v)) / (hi - lo || 1); };
+    var cH = t.bad ? ORANGE : BLUE, cL = t.bad ? BLUE : ORANGE, seg = { "0": "", "1": "", "-1": "" }, was = null, old = null;
+    for (i = s; i < n; i++) { if (!ok(P[i])) { old = null; continue; } var c = !ok(a.v[i]) ? 0 : a.v[i] >= 80 ? 1 : a.v[i] <= 20 ? -1 : 0, q = X(i).toFixed(1) + " " + Y(P[i]).toFixed(1); if (old) seg[c] += (was === c ? "L" : "M" + old + "L") + q; old = q; was = c; }
+    var y0 = new Date((a.d0 + s * D) * 864e5).getUTCFullYear(), y1 = new Date((a.d0 + n * D) * 864e5).getUTCFullYear(), e = y1 - y0 > 20 ? 5 : 2, yr = "";
+    for (var y = Math.ceil((y0 + 1) / e) * e; y < y1; y += e) { var x = X((Date.UTC(y, 0, 1) / 864e5 - a.d0) / D); g += "<line x1='" + x.toFixed(1) + "' x2='" + x.toFixed(1) + "' y1='0' y2='" + (H - 16) + "' stroke='rgba(127,140,165,.14)'/>"; yr += "<span style='position:absolute;left:" + (x / W * 100).toFixed(1) + "%;transform:translateX(-50%)'>" + y + "</span>"; }
+    var path = function (d, c, w) { return d ? "<path d='" + d + "' fill='none' stroke='" + c + "' stroke-width='" + w + "' stroke-linejoin='round' vector-effect='non-scaling-stroke'/>" : ""; }, dot = function (c, w) { return "<i style='display:inline-block;width:14px;height:3px;border-radius:2px;background:" + c + ";vertical-align:middle;margin:0 5px 0 " + (w ? "12px" : "0") + "'></i>"; };
+    return "<div style='font-size:12px;color:" + GREY + ";margin-bottom:4px'>" + esc(NAMES[t.s] || "The market") + ", with your lists: " + dot(cH) + esc(low(t.hi)) + dot(cL, 1) + esc(low(t.lo)) + "</div><svg viewBox='0 0 " + W + " " + (H - 16) + "' preserveAspectRatio='none' style='width:100%;height:" + (H - 16) + "px;display:block' role='img' aria-label='The market since " + y0 + ", colored where your lists stood far to one side'>" + g + path(seg[0], "#5b6270", 1.3) + path(seg[1], cH, 2.4) + path(seg[-1], cL, 2.4) + "</svg><div style='position:relative;height:15px;font-size:11px;color:" + GREY + "'>" + yr + "</div>";
   }
   function href(id) { return "/barometers.html#l=" + encodeURIComponent(id); }
   function lists(t, n) {
