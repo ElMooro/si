@@ -18,6 +18,7 @@ import base64
 import fnmatch
 import gzip
 import hashlib
+import http.client
 import ipaddress
 import json
 import os
@@ -25,6 +26,7 @@ import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,6 +42,7 @@ PLACES = [*WORKERS.values(), "the stored files", "the engines' own addresses", "
 H, STATUS, PATHKEY, IP = "$workers.event.request.headers.", "$workers.event.response.status", "$workers.event.path", "$workers.event.request.headers.cf-connecting-ip"
 PLANT = "$workers.event.search.planted"
 CARRIED = ("x-jh-pass", "x-jh-door", "x-jh-service-token", "x-jh-app", "cookie")
+CHECK, A_CHECK = "x-jh-check", "a check of ours"                                 # aws/ops/checks/own_check.py
 CONTENT = (200, 206, 304)
 # Open on purpose, and nothing in them is data: the phone's way back after a sign-in, search engines' rules, the app's own files, the health lines.
 OPEN = {
@@ -171,6 +174,17 @@ def judge_file(row, label, nets, since, until):
     return "nothing carried"
 
 
+def says_nothing(status, body):
+    """An answer that gives nothing away: empty, or a few words without a single figure ({"ok": true}, a rule for crawlers)."""
+    return status in CONTENT and len(body) <= 64 and not re.search(rb"[0-9]", body)
+
+
+def split_checks(rows, label, nets):
+    """[count, path, ip, mark] -> (our own checks, everybody else). A mark that isn't ours, or that comes from another network, makes nobody one of us."""
+    ours = [r for r in rows if label.get(r[3]) == A_CHECK and nets.of(r[2]) in ("github", "amazon")]
+    return sum(r[0] for r in ours), [r[:3] for r in rows if r not in ours]
+
+
 def summed(findings):
     c = Counter()
     for n, why, *_ in findings:
@@ -182,14 +196,14 @@ def totals(record):
     record["total_since_the_lock"] = {k: sum(v[k] for v in record["days"].values()) + record.get("before", {}).get(k, 0) for k in ("strangers_who_got_something", "refused", "old_pass_tried_by_strangers")}
 
 
-def settle(record, details, now):
+def settle(record, details, now, empty=lambda place, row, d: False):
     """Earlier findings judged again by today's list of what is open on purpose: what turns out to be on it is taken off the count, and the record says so. -> the details that changed"""
     worker_of, changed = {v: k for k, v in WORKERS.items()}, []
     for name, d in details:
         off = 0
         for place, rows in d.get("findings", {}).items():
             known = OPEN[worker_of[place]] if place in worker_of else OPEN_FILES if place == "the stored files" else None
-            fine = [x for x in rows if known and x[1] == "nothing carried" and known.match(x[2] or "")]
+            fine = [x for x in rows if known and x[1] == "nothing carried" and (known.match(x[2] or "") or not d.get("asked_again") and empty(place, x, d))]
             day = record.get("days", {}).get(d["until"][:10])
             if not fine or not day:
                 continue
@@ -228,7 +242,7 @@ def add_window(record, window, now):
 
 
 # ---- reading
-def http(url, body=None, headers=None, method=None, timeout=90):
+def call(url, body=None, headers=None, method=None, timeout=90):
     req = urllib.request.Request(url, data=json.dumps(body).encode() if body is not None else None, method=method,
                                  headers={"Content-Type": "application/json", "User-Agent": "justhodl-ops", **(headers or {})})
     with urllib.request.urlopen(req, timeout=timeout) as f:
@@ -238,7 +252,7 @@ def http(url, body=None, headers=None, method=None, timeout=90):
 def cloudflare(path, body=None):
     for i in range(4):
         try:
-            return http(API + "/accounts/" + os.environ["CLOUDFLARE_ACCOUNT_ID"] + path, body, {"Authorization": "Bearer " + os.environ["CLOUDFLARE_API_TOKEN"]})
+            return call(API + "/accounts/" + os.environ["CLOUDFLARE_ACCOUNT_ID"] + path, body, {"Authorization": "Bearer " + os.environ["CLOUDFLARE_API_TOKEN"]})
         except urllib.error.HTTPError as e:
             if i == 3 or e.code not in (429, 500, 502, 503, 504):
                 raise SystemExit("Cloudflare's log answered %s" % e.code)
@@ -275,7 +289,8 @@ def content(rows):
 def worker_window(worker, since, until, label, nets, marks, planted_id=""):
     q = lambda groups, rules: count(worker, groups, rules, since, until)  # noqa: E731
     jobs = {
-        "bare": lambda: content(q([STATUS, PATHKEY, IP], GOT + without(*CARRIED))),
+        "bare": lambda: content(q([STATUS, PATHKEY, IP], GOT + without(*CARRIED, CHECK))),
+        "checks": lambda: content(q([STATUS, PATHKEY, IP, H + CHECK], GOT + [having(CHECK)] + without(*CARRIED))),
         "passes": lambda: content(q([STATUS, H + "x-jh-pass", IP], GOT + [having("x-jh-pass")] + without("x-jh-door"))),
         "doors": lambda: content(q([STATUS, H + "x-jh-door", IP], GOT + [having("x-jh-door")])),
         "signed": lambda: content(q([STATUS, IP], GOT + [having("cookie")] + without("x-jh-pass", "x-jh-door", "x-jh-service-token"))),
@@ -301,14 +316,22 @@ def worker_window(worker, since, until, label, nets, marks, planted_id=""):
         d["signed"] += [[n, ip]] if n else []
     d["signed"] += strange[40:]
     planted = sum(r[0] for r in d.get("planted", []))
-    got, old, his = judge_worker(worker, d["bare"] + d["copies"], d["passes"], d["doors"], d["signed"], d["apps"], marks, nets, label, planted)
+    checks, others = split_checks(d["checks"], label, nets)
+    bare, empty = [], 0
+    few = sum(not OPEN[worker].match(r[1] or "") for r in d["bare"] + others) <= 20      # a real run on the data is not asked again, it counts
+    for row in d["bare"] + others:                                            # asked once more, as nobody: does it give anything?
+        if OPEN[worker].match(row[1] or "") or not few or not empty_answer(worker, row, since, until):
+            bare.append(row)
+        else:
+            empty += row[0]
+    got, old, his = judge_worker(worker, bare + d["copies"], d["passes"], d["doors"], d["signed"], d["apps"], marks, nets, label, planted)
     got += [[n, "the service token", "", ip] for n, ip in d["service"] if not nets.of(ip) and around(ip) not in his]
     if worker == "justhodl-door":
         _seen_at_door.update(ip for _, ip in d["signed"])
         _seen_at_door.update(ip for _, _, ip in d["apps"])
     tried = [[n, "the old pass", "", ip] for n, v, ip in d["tried"] if label.get(v, "").endswith("old") and not nets.of(ip) and around(ip) not in his]
     own_tests = sum(n for n, ip in d["refused_by"] if nets.of(ip))             # our own checks ask as strangers too
-    return {"got": got, "refused": sum(r[0] for r in d["refused"]) - own_tests, "visitors": sum(not nets.of(ip) for _, ip in d["refused_by"]), "old_ours": old, "his": sorted(his), "tried": tried,
+    return {"got": got, "refused": sum(r[0] for r in d["refused"]) - own_tests, "visitors": sum(not nets.of(ip) for _, ip in d["refused_by"]), "old_ours": old, "his": sorted(his), "tried": tried, "checks": checks, "empty": empty,
             "full": max(len(v) for k, v in d.items() if k != "refused_by") >= 1000}
 
 
@@ -396,6 +419,7 @@ def address_window(since, until, harmless):
 def values(ssm):
     """Every value the lock has had, with what it is: the ones before the one in use are "old"."""
     import door_bucket
+    import own_check
     import service_secret as s
     now_used, label = s.value(ssm), {}
     for name in (s.FIRST, s.SECOND):
@@ -404,14 +428,16 @@ def values(ssm):
                 for v in page["Parameters"]:
                     for use in ("key", "pass", "bucket"):
                         label.setdefault(door_bucket.made(v["Value"], use), "%s, %s" % (use, "in use" if v["Value"] == now_used else "old"))
+                    for day in own_check.days(datetime.now(timezone.utc)):
+                        label.setdefault(door_bucket.made(v["Value"], own_check.use(day)), A_CHECK)
         except ssm.exceptions.ParameterNotFound:
             pass
     return label
 
 
 def networks(his=()):
-    meta = http("https://api.github.com/meta", headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"]} if os.environ.get("GH_TOKEN") else None)
-    amazon = http("https://ip-ranges.amazonaws.com/ip-ranges.json")
+    meta = call("https://api.github.com/meta", headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"]} if os.environ.get("GH_TOKEN") else None)
+    amazon = call("https://ip-ranges.amazonaws.com/ip-ranges.json")
     return Networks({"github": meta["actions"], "amazon": [p["ip_prefix"] for p in amazon["prefixes"] if p["region"] == "us-east-1"] + [p["ipv6_prefix"] for p in amazon["ipv6_prefixes"] if p["region"] == "us-east-1"],
                      "cloudflare": CLOUDFLARE, "his": list(his)})
 
@@ -451,7 +477,7 @@ def traffic():
     out = {}
     for what in ("views", "clones"):
         try:
-            j = http("https://api.github.com/repos/%s/traffic/%s" % (REPO, what), headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"]})
+            j = call("https://api.github.com/repos/%s/traffic/%s" % (REPO, what), headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"]})
             out[what] = [[d["timestamp"][:10], d["count"], d["uniques"]] for d in j[what]]
         except (urllib.error.HTTPError, KeyError):
             out[what] = "GitHub shows this to the owner only"
@@ -459,7 +485,7 @@ def traffic():
 
 
 def our_runs(day):
-    j = http("https://api.github.com/repos/%s/actions/runs?per_page=1&created=%s" % (REPO, day), headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"]})
+    j = call("https://api.github.com/repos/%s/actions/runs?per_page=1&created=%s" % (REPO, day), headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"]})
     return j["total_count"]
 
 
@@ -484,24 +510,24 @@ def publish(record):
     rows = "\n".join("| %s | %d | %d | %d |" % (k, v["strangers_who_got_something"], v["refused"], v["old_pass_tried_by_strangers"]) for k, v in sorted(record["days"].items(), reverse=True)[:14])
     files = {"counts.json": json.dumps(record, indent=1) + "\n", "README.md": READ_ME % (said, record["looked_at"][:16].replace("T", " "), rows)}
     try:
-        parent = http(base + "/git/ref/heads/" + BRANCH, headers=head)["object"]["sha"]
+        parent = call(base + "/git/ref/heads/" + BRANCH, headers=head)["object"]["sha"]
     except urllib.error.HTTPError as e:
         if e.code != 404:
             raise
         parent = None
-    tree = http(base + "/git/trees", {"tree": [{"path": p, "mode": "100644", "type": "blob", "content": t} for p, t in files.items()]}, head)["sha"]
-    commit = http(base + "/git/commits", {"message": "Stranger watch %s [skip-deploy] [skip-ops]" % record["looked_at"][:16], "tree": tree, "parents": [parent] if parent else []}, head)["sha"]
+    tree = call(base + "/git/trees", {"tree": [{"path": p, "mode": "100644", "type": "blob", "content": t} for p, t in files.items()]}, head)["sha"]
+    commit = call(base + "/git/commits", {"message": "Stranger watch %s [skip-deploy] [skip-ops]" % record["looked_at"][:16], "tree": tree, "parents": [parent] if parent else []}, head)["sha"]
     if parent:
-        http(base + "/git/refs/heads/" + BRANCH, {"sha": commit}, head, "PATCH")
+        call(base + "/git/refs/heads/" + BRANCH, {"sha": commit}, head, "PATCH")
     else:
-        http(base + "/git/refs", {"ref": "refs/heads/" + BRANCH, "sha": commit}, head)
+        call(base + "/git/refs", {"ref": "refs/heads/" + BRANCH, "sha": commit}, head)
 
 
 def look(since, until, file_since, file_until, addr_since, addr_until, state, harmless, planted_id="", workers=WORKERS):
     import boto3
     ssm = boto3.client("ssm", region_name="us-east-1")
     label, marks, nets = values(ssm), devices() | set(state.get("marks", [])), networks(state.get("his", {}).keys())
-    findings, by_place, extra = defaultdict(list), {}, {"old_ours": 0, "tried": [], "his": set(), "full": False, "visitors": 0}
+    findings, by_place, extra = defaultdict(list), {}, {"old_ours": 0, "tried": [], "his": set(), "full": False, "visitors": 0, "checks": 0, "empty": 0}
     for worker, place in workers.items():
         w = worker_window(worker, since, until, label, nets, marks, planted_id)
         findings[place] += w["got"]
@@ -509,7 +535,8 @@ def look(since, until, file_since, file_until, addr_since, addr_until, state, ha
         extra["old_ours"] += w["old_ours"]
         extra["tried"] += w["tried"]
         extra["his"] |= set(w["his"])
-        extra["visitors"] += w["visitors"]
+        for k in ("visitors", "checks", "empty"):
+            extra[k] += w[k]
         extra["full"] = extra["full"] or w["full"]
     if file_until > file_since:
         f = file_window(boto3.client("s3", region_name="us-east-1", config=__import__("botocore.config", fromlist=["Config"]).Config(max_pool_connections=64)), file_since, file_until, label, nets)
@@ -547,7 +574,7 @@ def run():
     findings, by_place, extra = look(since, until, f_since, f_until, a_since, a_until, state, config["harmless"])
     window = {"day": until.date().isoformat(), "strangers_who_got_something": sum(v[0] for v in by_place.values()), "refused": sum(v[1] for v in by_place.values()), "by_place": by_place,
               "old_pass_used_by_us": extra["old_ours"], "old_pass_tried_by_strangers": sum(x[0] for x in extra["tried"])}
-    detail = {"since": since.isoformat(), "until": until.isoformat(), "findings": {k: v[:400] for k, v in findings.items() if v}, "tried": extra["tried"][:200], "files": extra.get("files"), "known": extra.get("known"), "full": extra["full"], "visitors_refused": extra["visitors"]}
+    detail = {"since": since.isoformat(), "until": until.isoformat(), "findings": {k: v[:400] for k, v in findings.items() if v}, "tried": extra["tried"][:200], "files": extra.get("files"), "known": extra.get("known"), "full": extra["full"], "visitors_refused": extra["visitors"], "asked_again": True}
     if "--survey" in sys.argv:
         return sealed({**detail, "window": window, "traffic": traffic()})
     if store.get("state.json", {}).get("looked_at") != state.get("looked_at"):    # a look by hand and a timed one side by side: only the first counts
@@ -559,11 +586,11 @@ def run():
     his = {k: v for k, v in state.get("his", {}).items() if v >= (now - timedelta(days=45)).isoformat()}
     his.update({n: now.isoformat() for n in extra["his"]})
     if record.get("total_since_the_lock", {}).get("strangers_who_got_something"):
-        for name, d in settle(record, earlier(store), now.isoformat()):
+        for name, d in settle(record, earlier(store), now.isoformat(), lambda place, x, d: place in WORKERS.values() and empty_answer({v: k for k, v in WORKERS.items()}[place], [x[0], x[2], x[3]], datetime.fromisoformat(d["since"]), datetime.fromisoformat(d["until"]))):
             store.put(name, d)
     record = add_window(record, window, now.isoformat())
     record.update(looked_at=now.isoformat(), looks=record.get("looks", 0) + 1, covers_until={"requests": until.isoformat(), "stored_files": f_until.isoformat(), "engine_addresses": a_until.isoformat()},
-                  alarm=bool(window["strangers_who_got_something"]), last_look={"strangers_who_got_something": window["strangers_who_got_something"], "refused": window["refused"], "why": {k: summed(v) for k, v in findings.items() if v}},
+                  alarm=bool(window["strangers_who_got_something"]), last_look={"strangers_who_got_something": window["strangers_who_got_something"], "refused": window["refused"], "why": {k: summed(v) for k, v in findings.items() if v}, "answers_with_nothing_in_them": extra["empty"], "our_own_checks": extra["checks"]},
                   gap=record.get("gap") or missed, cut_short=extra["full"], github={"visits_and_copies": traffic(), "our_own_runs_today": our_runs(now.date().isoformat())})
     store.put("counts.json", record)
     store.put("state.json", {"looked_at": now.isoformat(), "until": until.isoformat(), "file_until": f_until.isoformat(), "addr_until": a_until.isoformat(), "his": his, "marks": extra["marks"]})
@@ -623,13 +650,51 @@ def earlier(store):
         return list(zip(keys, ex.map(lambda k: store.get(k, {}), keys)))
 
 
-def trace(worker, since, until, path, ip=""):
-    """The requests behind one finding, as Cloudflare kept them: when, what was asked, by what program, from where. Never a header that opens something."""
+def events(worker, since, until, path, ip=""):
     j = cloudflare("/workers/observability/telemetry/query", {
         "queryId": "justhodl-stranger-trace", "timeframe": {"from": int(since.timestamp() * 1000), "to": int(until.timestamp() * 1000)}, "view": "events", "limit": 20, "dry": True,
         "parameters": {"datasets": ["cloudflare-workers"], "limit": 20, "filters": [rule("$metadata.service", "eq", worker), rule(PATHKEY, "eq", path), rule(IP, "eq", ip) if ip else rule(IP, "is_null"), *GOT, *without(*CARRIED)]}})
+    return (((j.get("result") or {}).get("events") or {}).get("events")) or []
+
+
+def empty_answer(worker, row, since, until):
+    """Did these requests by nobody get an answer that gives nothing away? Each is asked once more, word for word, as nobody. Only a plain read or a
+    preflight, only at our own addresses, and only if it answers as it did then: in any doubt it stays a success."""
+    import own_check
+    n, path, ip = row
+    asked = events(worker, since, until, path, ip) if ip and n <= 10 else []
+    if not asked or len(asked) < n:
+        return False
+    for e in asked:
+        ev = (e.get("$workers") or {}).get("event") or {}
+        q, was = ev.get("request") or {}, (ev.get("response") or {}).get("status")
+        url, method = q.get("url") or "", q.get("method")
+        if method not in ("GET", "OPTIONS") or not own_check.OURS.match(url):
+            return False
+        try:
+            status, body = ask_as_nobody(url, method, own_check.headers(url))
+        except OSError:
+            return False
+        if status != was or not says_nothing(status, body):
+            return False
+    return True
+
+
+def ask_as_nobody(url, method, headers):
+    u = urllib.parse.urlsplit(url)
+    c = http.client.HTTPSConnection(u.netloc, timeout=40)                     # follows no redirect and adds nothing of ours
+    try:
+        c.request(method, (u.path or "/") + ("?" + u.query if u.query else ""), headers={"User-Agent": "Mozilla/5.0 (a check of the lock)", "Accept": "*/*", "Origin": "https://elsewhere.example", **headers})
+        r = c.getresponse()
+        return r.status, r.read(4000)
+    finally:
+        c.close()
+
+
+def trace(worker, since, until, path, ip=""):
+    """The requests behind one finding, as Cloudflare kept them: when, what was asked, by what program, from where. Never a header that opens something."""
     out = []
-    for e in (((j.get("result") or {}).get("events") or {}).get("events")) or []:
+    for e in events(worker, since, until, path, ip):
         ev = (e.get("$workers") or {}).get("event") or {}
         q = ev.get("request") or {}
         out.append({"at": e.get("timestamp"), "method": q.get("method"), "url": (q.get("url") or "").split("?")[0], "asked_with": sorted((ev.get("search") or {}).keys()), "program": (q.get("headers") or {}).get("user-agent"),

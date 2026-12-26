@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "aws/ops/checks"), str(ROOT / "aws/ops"), str(ROOT / "aws/shared")]
 import door_browser as door  # noqa: E402
 import jh_pass  # noqa: E402
+import own_check  # noqa: E402
 import sealed_report  # noqa: E402
 from ops_report import report  # noqa: E402
 
@@ -22,7 +23,7 @@ def ask(url, method="GET", headers=None):
     u = urlsplit(url)
     c = http.client.HTTPSConnection(u.netloc, timeout=40)
     try:
-        c.request(method, u.path + ("?" + u.query if u.query else ""), headers={"User-Agent": "Mozilla/5.0 JustHodl-ops", "Accept": "*/*", **(headers or {})})
+        c.request(method, u.path + ("?" + u.query if u.query else ""), headers={"User-Agent": "Mozilla/5.0 JustHodl-ops", "Accept": "*/*", **own_check.headers(url), **(headers or {})})
         r = c.getresponse()
         return r.status, len(r.read())
     except Exception as e:  # noqa: BLE001

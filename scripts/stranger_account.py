@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 for p in ("aws/shared", "aws/ops/checks"):
     sys.path.insert(0, str(ROOT / p))
 import jh_pass  # noqa: E402
+import own_check  # noqa: E402
 import sealed_report  # noqa: E402
 
 SUPA, PUB = "https://bdmjenqcyvzouusfcgow.supabase.co/auth/v1/", "sb_publishable_W6V6OaQ9aXvpVVV9k4Lrpg_pCPuBLvB"
@@ -44,7 +45,7 @@ def ask(url, headers=None, body=None, method=None, most=3000):
     for k in range(3):
         c = http.client.HTTPSConnection(u.netloc, timeout=45)
         try:
-            h = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/143.0", **(headers or {})}
+            h = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/143.0", **own_check.headers(url), **(headers or {})}      # our own check, not a stranger (scripts/stranger_watch.py)
             if body is not None:
                 h["Content-Type"] = "application/json"
             c.request(method or ("GET" if body is None else "POST"), (u.path or "/") + ("?" + u.query if u.query else ""), body=None if body is None else json.dumps(body), headers=h)

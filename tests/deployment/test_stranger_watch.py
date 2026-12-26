@@ -12,6 +12,7 @@ import stranger_watch as w  # noqa: E402
 NETS = w.Networks({"github": ["20.0.0.0/11", "20.1.0.0/16"], "amazon": ["44.192.0.0/11"], "cloudflare": w.CLOUDFLARE, "his": ["198.51.100.0/24"]})
 LABEL = {"p-new": "pass, in use", "p-old": "pass, old", "k-new": "key, in use", "k-old": "key, old", "b-new": "bucket, in use", "b-old": "bucket, old"}
 OUT = "203.0.113.9"
+RUNNER = "20.1.2.3"
 
 
 def judge(worker="justhodl-data-proxy", **k):
@@ -112,3 +113,38 @@ def test_the_files_left_open_are_the_bucket_policys_own_list_and_nothing_more():
     w.add_window(r, {"day": "2026-12-26", "strangers_who_got_something": 1, "refused": 1, "by_place": {"the stored files": (1, 16)}}, "2026-12-26T07:17:00")
     docs = [("a", {"until": "2026-12-26T07:12:00+00:00", "findings": {"the stored files": [[1, "nothing carried", "data/desktop/app-index.json", OUT]]}})]
     assert w.settle(r, docs, "2026-12-26T16:00:00") and r["total_since_the_lock"]["strangers_who_got_something"] == 0 and "last_success_seen" not in r
+
+
+def test_only_our_own_mark_from_our_own_network_makes_a_question_ours():
+    from datetime import datetime, timezone
+    import door_bucket
+    import own_check
+    now = datetime(2026, 12, 26, 18, tzinfo=timezone.utc)
+    good, late = (door_bucket.made("secret-one", own_check.use(d)) for d in (now, datetime(2026, 12, 1, tzinfo=timezone.utc)))
+    label = {door_bucket.made("secret-one", own_check.use(d)): w.A_CHECK for d in own_check.days(now)}
+    rows = [[1, "/data/a.json", RUNNER, good], [2, "/data/a.json", OUT, good], [3, "/data/a.json", RUNNER, "made-up"], [4, "/data/a.json", RUNNER, late]]
+    ours, others = w.split_checks(rows, label, NETS)
+    assert ours == 1 and [r[0] for r in others] == [2, 3, 4]
+    assert good not in (door_bucket.made("secret-one", u) for u in ("key", "pass", "bucket")), "the mark opens nothing"
+    assert own_check.headers("https://example.com/data/a.json") == {} and not own_check.OURS.match("https://justhodl.ai.example.com/") and not own_check.OURS.match("http://justhodl.ai/")
+
+
+def test_an_answer_counts_unless_asking_again_shows_that_it_gives_nothing(monkeypatch):
+    assert w.says_nothing(200, b'{"ok":true}') and w.says_nothing(200, b"") and w.says_nothing(200, b"User-agent: *\nDisallow: /\n")
+    assert not w.says_nothing(200, b'{"last":512.3}') and not w.says_nothing(200, b"x" * 65) and not w.says_nothing(401, b"") and not w.says_nothing(204, b"")
+    asked, answers = [], {}
+
+    def event(url, method="GET", status=200):
+        return {"$workers": {"event": {"request": {"url": url, "method": method}, "response": {"status": status}}}}
+    import own_check
+    monkeypatch.setattr(own_check, "headers", lambda url: {"X-JH-Check": "m"})
+    monkeypatch.setattr(w, "ask_as_nobody", lambda url, method, headers: asked.append((url, method)) or answers[url])
+    base = "https://justhodl-data-proxy.raafouis.workers.dev"
+    say = lambda evs, n=1, ip=OUT: (monkeypatch.setattr(w, "events", lambda *a: evs), w.empty_answer("justhodl-data-proxy", [n, "/p", ip], None, None))[1]  # noqa: E731
+    answers.update({base + "/p?u=1": (200, b'{"ok":true}'), base + "/p?id=SPY": (200, b'{"rows":[1,2]}'), base + "/shut": (401, b""), base + "/now-empty": (204, b"")})
+    assert say([event(base + "/p?u=1", "OPTIONS")]) and asked == [(base + "/p?u=1", "OPTIONS")]
+    assert not say([event(base + "/p?id=SPY")]), "it gives data"
+    assert not say([event(base + "/shut")]) and not say([event(base + "/now-empty", "OPTIONS")]), "a gap closed since then still counts"
+    assert not say([event(base + "/p?u=1"), event(base + "/p?id=SPY")], 2) and not say([event(base + "/p?u=1")], 2) and not say([]) and not say([event(base + "/p?u=1")], 1, "")
+    before = len(asked)
+    assert not say([event(base + "/p?u=1", "POST")]) and not say([event("https://elsewhere.example/p?u=1")]) and len(asked) == before, "nothing is written, nobody else is asked"

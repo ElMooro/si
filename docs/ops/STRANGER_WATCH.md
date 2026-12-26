@@ -35,6 +35,16 @@ A success is an answer with content (200, 206, 304) to a request that is not his
 | the stored files | the bucket's access log, one sixteenth of it, two and a half hours late | as long as the log is kept |
 | the engines' own addresses and the gateways | Amazon's counts of requests and refusals, every six hours | 15 months |
 
+Before a request that carried nothing is called a success (three false alarms on 2026-12-26):
+
+- what is open on purpose is read from the lock's own lists (the bucket's policy, the Workers' code), not kept beside them;
+- it is asked once more, word for word, as nobody. Only if the answer is the same as then and gives nothing away (empty, or at most 64 characters without a single figure) it isn't
+  counted; `last_look.answers_with_nothing_in_them` says how many. Data, another answer than then, or any doubt: it counts, also when the gap has been closed since;
+- our own checks that ask as strangers carry a mark (`aws/ops/checks/own_check.py`): it opens nothing, lasts a day, and is believed only from a GitHub runner or our Amazon region.
+  `last_look.our_own_checks` says how many were answered. **A new check that asks as a stranger must send `own_check.headers(url)`**, or it raises the alarm.
+
+A request with a pass, a key or a cookie from a strange network is never asked again: it always counts.
+
 ## What it cannot see
 
 - **The public code on GitHub.** Whoever copies the repository is not in any log of ours. GitHub shows visits and copies of the last 14 days to the owner only: repository, Insights, Traffic. Our own runners copy it on every run (`github.our_own_runs_today`), so only a jump beside that number means anything, and it never says who or what they read.
