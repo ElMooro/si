@@ -2107,7 +2107,7 @@ try {
     check('the right bar holds the watchlist icons, on the window\'s right edge', !!wr && wr.lists >= 10 && wr.kinds >= 20 && wr.right === 0 && wr.total >= 400, wr);
     const p0 = await T((t) => t.pageBounds());
     const w0 = await shell.evaluate(() => innerWidth);
-    check('the page stops before the right bar', Math.abs(p0.x + p0.width + 46 - w0) <= 2, { p0, w0 });
+    check('the page stops before the right bar and keeps the width its full tools need', Math.abs(p0.x + p0.width + 46 - w0) <= 2 && p0.width >= 760, { p0, w0 });
     await shell.locator('#wr-bar [data-wr-g="CR"]').click({ timeout: 20000 });
     const p1 = await until(async () => { const b = await T((t) => t.pageBounds()); return b.x + b.width <= w0 - 380 ? b : null; }, 8000, 300);
     const pn = await shell.evaluate(() => ({ rows: document.querySelectorAll('#wr-panel .wr-r').length, swan: /black swan/i.test(document.getElementById('wr-panel').textContent) }));

@@ -106,7 +106,9 @@ function send(channel, payload) {
 
 // Khalid 2026-12-16: the coloured buttons under Chart open one section in a panel beside the left bar; the page moves over by its width.
 let quickPanelW = 0;
-function sidebarWidth() { return (store.get('sidebarCollapsed') ? LAYOUT.sidebarCollapsed : LAYOUT.sidebar) + quickPanelW; }
+// In a small window the menu gives the right bar its room, so the page keeps the 760 points its full tools need (shell.css --side is the same sum).
+function menuWidth(w) { return Math.min(LAYOUT.sidebar, Math.max(180, w - LAYOUT.rightbar - 760)); }
+function sidebarWidth(w) { return (store.get('sidebarCollapsed') ? LAYOUT.sidebarCollapsed : menuWidth(w)) + quickPanelW; }
 
 // Khalid 2026-12-26: "create an icon for each one [of my TradingView watchlists] on the right hand side the opposite from where
 // go.icon is": a bar of icons on the right, on every page; its panel moves the page over by its width.
@@ -120,7 +122,7 @@ function pageBounds() {
   const [w, h] = win.getContentSize();
   const a = tabs && tabs.active;
   if (fullViewWc && !fullViewWc.isDestroyed() && a && a.view.webContents === fullViewWc) return { x: 0, y: 0, width: w, height: h };
-  const x = sidebarWidth();
+  const x = sidebarWidth(w);
   return { x, y: LAYOUT.topbar, width: Math.max(100, w - x - rightWidth()), height: Math.max(100, h - LAYOUT.topbar - LAYOUT.statusbar) };
 }
 
