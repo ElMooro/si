@@ -156,7 +156,7 @@ def main(argv):
     events = (ST.get("data/market-events.json") or {}).get("events") or []
     frozen = json.loads(ST.private(RECORD) or b"{}")
     t, frozen, out, index, market, fresh = compute(bank, lists, cat, frozen, events, today, now.strftime("%Y-%m"), ST.get("watch-barometers/v1/names.json.gz", ST.PRIVATE))
-    publish(now, groups, lists, frozen, out, index, market, fresh, len(t.names), len(rows), tv, log)
+    publish(now, groups, lists, frozen, out, index, market, fresh, len(set(t.names) & set(rows)), len(rows), tv, log)   # his own tickers only: the table also holds the markets a list is judged on
     print("done", round(time.time() - t0), "s; read %d files, %.0f MB; wrote %d files, %.1f MB" % (ST.READ[0], ST.READ[1] / 1e6, ST.WROTE[0], ST.WROTE[1] / 1e6))
 
 

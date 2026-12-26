@@ -83,7 +83,7 @@
   }
   function board() {
     var d = S.ix, L = d.lists, c = d.counts, q = S.q.toLowerCase().split(/\s+/).filter(Boolean);
-    $('wb-status').textContent = c.lists + ' lists · ' + num(c.live, 0) + ' of ' + num(c.rows, 0) + ' rows live · read ' + day(iso(d.day)) + ' · lists as captured ' + day(iso(d.captured.slice(0, 10))) + ' · updated once a day';
+    $('wb-status').textContent = c.lists + ' lists · ' + num(c.live, 0) + ' of ' + num(c.rows, 0) + ' tickers live · read ' + day(iso(d.day)) + ' · lists as captured ' + day(iso(d.captured.slice(0, 10))) + ' · updated once a day';
     var bad = L.filter(function (x) { return x.f === 'a' && x.k === 'b' && ok(x.v); }), hot = bad.filter(function (x) { return x.v >= 80; });
     $('wb-say').innerHTML = '<p><b>' + hot.length + ' of your ' + bad.length + ' warning lists stand at alarm today.</b> A reading of 80 or more is higher than four fifths of its own past.</p>' +
       '<p>' + c.before + ' lists came before something in both test periods. ' + c['with'] + ' move with the market they are about, so they describe today and have not foretold it. ' + (c.none + c.short + c.blank) + ' show no steady signal, are too young to test or have no live rows.</p>' +
