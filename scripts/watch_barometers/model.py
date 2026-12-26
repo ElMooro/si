@@ -50,7 +50,7 @@ class Table:
                 continue
             if np.isfinite(x).sum() >= 60:
                 V[s], t.sp[s] = x.astype(np.float32), max(t.sp[k] for k in G.legs(e))
-                t.rt[s] = bool(np.nanmin(x) <= 0 or (("-" in s or "+" in s) and not s.startswith("1/")))
+                t.rt[s] = bool(np.nanmin(x) <= 0 or ("-" in s and not s.startswith("1/") and np.nanmin(x) < .2 * np.nanmedian(x)))
         t.names = sorted(V)
         t.ix = {s: i for i, s in enumerate(t.names)}
         t.X = np.stack([V[s] for s in t.names])
@@ -167,8 +167,10 @@ def subject(c):
     return c["s"] if c["s"] in SUBJECTS else "spx"
 
 
-def votes(t, T, lists, cat, only=None):
-    """The vote of every list in each way of reading its rows: {list: {variant: weekly vote}}; `only` keeps the one frozen variant."""
+def votes(t, T, lists, cat, only=None, side=None, group=None):
+    """The vote of every list in each way of reading its rows: {list: {variant: weekly vote}}; `only` keeps the one frozen variant.
+    group: row -> family; a frozen variant then also returns each family's part of the vote, week by week.
+    side(list, row): what the row itself says about the subject (1 for it, -1 against it, 0 nothing: then its own past decides)."""
     out, memo, rows = {}, {}, {}
     for lid, ids in lists.items():
         if cat[lid]["k"] == "b":
@@ -188,7 +190,13 @@ def votes(t, T, lists, cat, only=None):
                     r = sorted(rows[s])
                     memo[s, v] = {k: i for i, k in enumerate(r)}, signs(t.g, t.F[v][r], T[s] - G.shift(T[s], 13))
                 at, S = memo[s, v]
-                x, w = composite(t.F[v][m], S[[at[k] for k in m]])
+                S = S[[at[k] for k in m]]
+                if side is not None:
+                    for i, k in enumerate(m):
+                        said = side(lid, t.names[k])
+                        if said:
+                            S[i] = said
+                x, w = composite(t.F[v][m], S)
             else:
                 x, w = composite(t.F[v][m])
             if np.isfinite(x).sum() >= 60:
@@ -198,6 +206,21 @@ def votes(t, T, lists, cat, only=None):
                 every = np.zeros(len(full), np.float32)
                 every[once] = w[:, -1]
                 out[lid][v] = (x, every, [t.ix[k] for k in full])
+                if group:
+                    out[lid]["parts"] = parts(t.F[v][m], w, [group(t.names[k]) for k in m], turn(c))
+    return out
+
+
+def parts(Z, w, fam, k):
+    """How the vote splits by family: {family: (rows, share of them pointing to the high answer each week, 50 when split evenly)}."""
+    out = {}
+    for f in dict.fromkeys(fam):
+        i = [j for j, x in enumerate(fam) if x == f]
+        a = Z[i] * w[i] * k
+        n = (np.isfinite(a) & (w[i] != 0)).sum(0)
+        with np.errstate(all="ignore"):
+            s = 50 + 50 * ((a > .25).sum(0) - (a < -.25).sum(0)) / n
+        out[f] = (len(i), np.where(n >= max(1, .25 * len(i)), s, np.nan))
     return out
 
 

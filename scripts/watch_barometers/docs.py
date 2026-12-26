@@ -9,7 +9,7 @@ import grid as G
 import model as M
 import record as R
 
-VERSION = "2.0.0"
+VERSION = "3.0.0"
 OPEN = ("fred", "worldbank", "bis", "oecd", "eurostat", "imf", "treasury", "ustpar", "official-yields", "cftc", "bisfx", "regionalfed", "census", "lib")
 WORDS = {"before": "Came before", "with": "Moves with it", "none": "No steady signal", "short": "Too short to judge"}
 
@@ -156,7 +156,7 @@ def list_doc(t, T, rec, lid, name, ids, c, r, x, w, m, facts, tops, today, Y, st
     end = None if not len(seen) or seen[-1] == g.n - 1 else [num(gauge[seen[-1]], 0), g.dates[seen[-1]]]
     # what followed the fifth of the gauge we are in now
     q = None if gauge[-1] != gauge[-1] else int(min(gauge[-1] // 20, 4))
-    doc = {"v": VERSION, "id": lid, "t": c["t"], "n": name, "l": c["l"], "g": c["g"], "k": c["k"], "f": c["f"], "s": s, "new": c.get("new", 0),
+    doc = {"ver": VERSION, "id": lid, "t": c["t"], "n": name, "l": c["l"], "g": c["g"], "k": c["k"], "f": c["f"], "s": s, "new": c.get("new", 0),
            "asof": g.dates[-1] if g.days[-1] <= today else G.iso(today), "read": r["v"], "rows_n": len(ids), "live": len(m), "call": the_call(t, T, c, r, x, w, m, Y), "strip": st[1:],
            "blank": [x for x in ids if x not in have][:1500],
            "hist": {"d0": int(g.days[first]), "g": [None if z != z else int(round(float(z))) for z in gauge[first:]]},
@@ -169,11 +169,151 @@ def list_doc(t, T, rec, lid, name, ids, c, r, x, w, m, facts, tops, today, Y, st
     return doc
 
 
+GROWS = {"GDPQ": 0, "GDPY": 0, "GGDP": 0, "GDPM": 0, "RSY": 0, "IPY1": 0, "IPY2": 0, "MPRY": 0, "LGRY": 0, "GPMI": 50, "PMI": 50, "MPMI": 50, "PMSV": 50, "PMCO": 50}
+
+
+def counted(d, t, m, spx):
+    """The answer of a table of countries or a shelf of stocks: how many rise, or how many beat the S&P 500, and which ones lead."""
+    R_, tag = d["rows"], d["t"]
+    word = lambda s, w: ["Few", "Mixed", "Most"][w + 1]
+    if d["v"] == "map":
+        L = [r for r in R_ if r["s"].startswith("ECONOMICS:") and len(r["s"]) > 12 and r["y"] is not None]
+        if len(L) < 5:
+            return None
+        X = {r["s"]: ago(t.X[t.ix[r["s"]]], 0) for r in L}
+        at = GROWS.get(tag)
+        up = sum(X[r["s"]] > at for r in L) if at is not None else sum(r["y"] > 0 for r in L)
+        z = sorted((r for r in L if r["z"] is not None), key=lambda r: -r["z"])
+        sh = up / len(L)
+        return [1 if sh >= .6 else -1 if sh <= .4 else 0, int(sh >= .8 or sh <= .2), "%s in %d of %d %s" % ("Growing" if at is not None else "Rising", up, len(L), "figures" if len({r["s"][10:12] for r in L}) < .8 * len(L) else "countries")], [r["s"] for r in z[:5]], [r["s"] for r in z[-5:][::-1]]
+    L = [r for r in R_ if not r["u"] and r["q"] is not None]
+    if len(L) < 3:
+        return None
+    z = sorted(L, key=lambda r: -r["q"])
+    lead = [r["s"] for r in z[:5]], [r["s"] for r in z[-5:][::-1]]
+    if d["g"] in ("IX", "ET", "ST", "CT", "CM", "HS", "RO", "CY") and tag not in ("WBUY", "PARK", "SHRT"):
+        n, w = sum(r["q"] > spx for r in L), "%d of %d beat the S&P 500"
+    elif tag == "WBUY":
+        n, w = sum(r["q"] < 0 for r in L), "%d of %d are cheaper than 13 weeks ago"
+    else:
+        n, w = sum(r["q"] > 0 for r in L), "%d of %d are rising"
+    sh = n / len(L)
+    return [1 if sh >= .6 else -1 if sh <= .4 else 0, int(sh >= .8 or sh <= .2), w % (n, len(L))], *lead
+
+
+def answer(d, t, m, plain):
+    """The answer to the list's own question, in words that are true as they stand: [side, sure, words]. A list that asks whether its rows
+    rise is checked against how many of them really did, since a reading only says how unusual the move is."""
+    v = d["now"]["g"]
+    if v is None:
+        return [0, 0, "No answer today"]
+    side = 1 if v >= 60 else -1 if v <= 40 else 0
+    if not d.get("hi"):
+        up = [r["y"] if r["q"] is None else r["q"] for r in d["rows"]]
+        up = [x for x in up if x]
+        n = sum(x > 0 for x in up)
+        sh = n / len(up) if up else .5
+        return [1 if sh >= .6 else -1 if sh <= .4 else 0, 0, "%d of %d are rising" % (n, len(up))]
+    if plain:
+        h = 13 if d["read"] == "q" else 52
+        mv = [t.X[i, -1] - ago(t.X[i], h) for i in m]
+        mv = [x for x in mv if x == x and x != 0]
+        up = sum(x > 0 for x in mv) / len(mv) if mv else .5
+        yes = d["ask"].split(" ")[0] in ("Is", "Are", "Do", "Does", "Has")
+        if side <= 0 and up > .6:
+            return [side, 0, "Yes, but more slowly than usual" if yes else "Rising, but more slowly than usual"]
+        if side >= 0 and up < .4:
+            return [side, 0, "No, but the fall is slowing" if yes else "Falling, but less than usual"]
+    return [side, int(v >= 80 or v <= 20), d["hi"] if side > 0 else d["lo"] if side < 0 else "No clear answer today"]
+
+
+def picture(d, t, T, rec, c, x, w, m, parts, fam, facts):
+    """What the page needs to draw a list by what it is for: its families through time, what followed the same reading, the lines or the
+    basket behind it. Added to the document in place."""
+    g = t.g
+    for r in d["rows"]:
+        r["f"] = fam.get(r["s"], "OTH")
+    q = [i for i in range(g.n) if g.dates[i] >= "1996" and (i == g.n - 1 or (g.dates[i][5:7] in ("03", "06", "09", "12") and g.dates[i + 1][5:7] != g.dates[i][5:7]))]
+    d["fam"] = [{"c": f, "n": n, "g": num(a[-1], 0), "w13": num(ago(a, 13), 0), "w52": num(ago(a, 52), 0), "h": "".join("." if a[i] != a[i] else "abcdefghijklmnopqrstu"[int(round(a[i] / 5))] for i in q)}
+                for f, (n, a) in sorted(parts.items(), key=lambda p: -p[1][0])]
+    s, b = d["s"], c["k"] == "b"
+    if b and d["now"]["q"] is not None:
+        rk = M.rank(x)
+        gauge = rk if d["turn"] > 0 else 100 - rk
+        d["cone"] = cone(g, T[s], gauge, d["now"]["q"], s)
+    live = [t.names[i] for i in m]
+    if d["v"] in ("race", "picks") or c["k"] in ("s", "p"):
+        d["basket"] = basket(t, live, T)
+    if len(live) <= 6 or d["v"] == "line":
+        push = {r["s"]: abs(r["p"] or 0) for r in d["rows"]}
+        d["own"] = [own(t, k, facts.get(k, {}).get("open")) for k in (live if len(live) <= 6 else sorted(live, key=lambda k: -push[k])[:4])]
+
+
+def cone(g, y, gauge, fifth, s):
+    """What the market did after every week whose reading stood in today's fifth of its past, beside what it did after any week:
+    the tenth, quarter, middle, three-quarter and ninetieth of the moves, 2 to 26 weeks on."""
+    ok = np.isfinite(gauge) & (g.days >= G.dn(R.START))
+    same = ok & (np.minimum(gauge // 20, 4) == fifth)
+    i = np.flatnonzero(same)
+    out = {"w": [], "q": [], "u": [], "n": int(1 + (np.diff(i) > 13).sum()) if len(i) else 0, "weeks": int(len(i)), "from": g.dates[np.flatnonzero(ok)[0]][:4] if ok.any() else None}
+    for h in range(2, 27, 2):
+        f = np.full(len(y), np.nan)
+        f[:-h] = y[h:] - y[:-h]
+        a, u = f[same & np.isfinite(f)], f[ok & np.isfinite(f)]
+        if len(a) < 26:
+            return None
+        mv = (lambda v: v) if s in M.POINTS else (lambda v: (np.exp(v) - 1) * 100)
+        out["w"].append(h)
+        out["q"].append([num(v, 2) for v in mv(np.percentile(a, [10, 25, 50, 75, 90]))])
+        out["u"].append([num(v, 2) for v in mv(np.percentile(u, [10, 25, 50, 75, 90]))])
+        out["up"] = [num(np.mean(a > 0), 3), num(np.mean(u > 0), 3)] if h == 26 or h == 12 else out.get("up")
+    return out
+
+
+def basket(t, live, T):
+    """An equal part in every row that is a price, set back to equal each week, beside the S&P 500: both 100 at the start."""
+    g = t.g
+    i = [t.ix[k] for k in live if not t.rt[k] and t.sp[k] <= 10]
+    if len(i) < 2:
+        return None
+    with np.errstate(all="ignore"):
+        L = np.log(np.where(t.X[i] > 0, t.X[i], np.nan)).astype(float)
+    r = L - G.shift(L, 1)
+    r = np.where(np.abs(r) > .8, np.nan, r)                                   # a split or a new base, not a week's move
+    n = np.isfinite(r).sum(0)
+    first = np.flatnonzero((n >= max(2, min(5, .2 * len(i)))) & (g.days >= G.dn("1996-01-01")))
+    if len(first) < 26:
+        return None
+    a = first[0]
+    with np.errstate(all="ignore"):
+        wk = np.where(n > 0, np.nansum(np.expm1(r), 0) / np.maximum(n, 1), 0)
+    v, sp = np.cumprod(1 + np.where(np.arange(g.n) > a, wk, 0))[a:] * 100, np.exp(T["spx"][a:] - T["spx"][a]) * 100
+    k = np.arange(len(v) - 1, -1, -4)[::-1]
+    beat = [j for j in i if np.isfinite(ago(t.X[j], 52)) and np.isfinite(t.X[j, -1]) and ago(t.X[j], 52) > 0 and np.isfinite(sp[-1])]
+    base = float(np.exp(T["spx"][-1] - T["spx"][-53]) - 1)
+    return {"d0": int(g.days[a + k[0]]), "v": [sig(z, 4) for z in v[k]], "s": [sig(z, 4) for z in sp[k]], "n": len(i), "n0": int(n[a]), "y": num((v[-1] / v[-53] - 1) * 100, 1) if len(v) > 53 else None,
+            "sy": num(base * 100, 1), "q": num((v[-1] / v[-14] - 1) * 100, 1), "sq": num((np.exp(T["spx"][-1] - T["spx"][-14]) - 1) * 100, 1),
+            "beat": int(sum(t.X[j, -1] / ago(t.X[j], 52) - 1 > base for j in beat)), "of": len(beat)}
+
+
+def own(t, k, free):
+    """One row's own line, a point every four weeks: its figures where the source is open, otherwise 100 at its start."""
+    a = t.X[t.ix[k]].astype(float)
+    i = np.flatnonzero(np.isfinite(a) & (t.g.days >= t.g.days[t.g.at("1980-01-01")]))
+    e = np.arange(i[-1], i[0] - 1, -4)[::-1]
+    v = a[e]
+    if not free and not t.rt[k] and np.isfinite(v[0]) and v[0] > 0:
+        v = v / v[0] * 100
+    z = a[max(0, i[-1] - 520):i[-1] + 1]
+    z = z / (1 if free or t.rt[k] else a[e[0]] / 100)
+    return {"s": k, "d0": int(t.g.days[e[0]]), "v": [sig(z_, 5) for z_ in v], "base": 0 if free or t.rt[k] else 1, "band": [sig(b, 5) for b in np.nanpercentile(z, [10, 50, 90])]}
+
+
 def index_row(d):
     g = [x for x in d["hist"]["g"]]
     sp = g[::-13][:41][::-1]                           # the last ten years, one reading a quarter
     return {"id": d["id"], "t": d["t"], "n": d["n"], "l": d["l"], "g": d["g"], "k": d["k"], "f": d["f"], "s": d["s"], "v": d["now"]["g"], "a": d["now"]["w4"],
-            "b": d["now"]["w52"], "vd": d["verdict"], "on": d["on"], "r": d["live"], "m": d["rows_n"], "sp": sp,
+            "b": d["now"]["w52"], "w": d["v"], "ask": d["ask"], "ans": d["ans"], "vd": d["verdict"], "on": d["on"], "r": d["live"], "m": d["rows_n"], "sp": sp,
             "c": [d["call"][q] for q in ("d", "up", "dn", "mid")] + [d["call"].get("o"), d["call"].get("f")], **({"e": d["now"]["end"]} if d["now"]["end"] else {})}
 
 

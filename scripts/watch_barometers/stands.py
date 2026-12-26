@@ -1087,9 +1087,11 @@ def _more():
         for k in ("TR", "ER", "SP"):
             put("ICE:MLCX%s%s" % (c, k), "near" if c in ("AG", "IM", "QS") else "calc", src)
     # bonds quoted by price: TVC writes the yield with a Y and the bond without it
-    for c in ("GB", "JP", "IT", "DE", "EU", "TR", "GR", "FI", "HK", "SG", "VN", "FR", "ES"):
-        for m in (1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 40, 50):
+    for c in ("GB", "JP", "IT", "DE", "EU", "TR", "GR", "FI", "HK", "SG", "VN", "FR", "ES", "US", "CN", "RU"):
+        for m in (1, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 30, 40, 50):
             put("TVC:%s%02d" % (c, m), "calc", "price(TVC:%s%02dY,%d)" % (c, m, m))
+        for m in (1, 2, 3, 6):
+            put("TVC:%s%02dM" % (c, m), "calc", "100-TVC:%s%02dMY*%s" % (c, m, round(m / 12, 4)))
     for row, src, m in (("TVC:EUBUND", "TVC:DE10Y", 10), ("EUREX:FGBL1!", "TVC:DE10Y", 10), ("ICEEUR:G101!", "TVC:DE10Y", 10), ("ICEEUR:G301!", "TVC:DE30Y", 30), ("ICEEUR:G051!", "TVC:DE05Y", 5),
                         ("ICEEUR:G021!", "TVC:DE02Y", 2), ("FX:BOBL", "TVC:DE05Y", 5), ("FX:SCHATZ", "TVC:DE02Y", 2), ("EUREX:FBTS1!", "TVC:IT02Y", 2), ("ICEEUR:I101!", "TVC:IT10Y", 10),
                         ("ICEEUR:I051!", "TVC:IT05Y", 5), ("ICEEUR:I021!", "TVC:IT02Y", 2), ("EUREX:FBON1!", "TVC:ES10Y", 10), ("ICEEUR:S101!", "TVC:ES10Y", 10), ("ICEEUR:S021!", "TVC:ES02Y", 2),
@@ -1183,6 +1185,7 @@ def table(rows=()):
     return out
 
 
+BOND = re.compile(r"^TVC:(GB|JP|IT|DE|EU|TR|GR|FI|HK|SG|VN|FR|ES|US|CN|RU)\d\dM?$")   # the bond itself: a bank that holds a yield or a stock index (US30, DE30) under this code holds something else
 PRICE = re.compile(r"^price\(([^,]+),(\d+)\)$")
 
 
@@ -1232,7 +1235,7 @@ def fill(series, rows, g, G, least=52):
             memo[k] = G.onto(g, d, v)[0].astype(float), unit
         return memo[k][0]
     for s in rows:
-        if s not in T or (s in series and len(series[s][0]) >= least):
+        if s not in T or (s in series and len(series[s][0]) >= least and not BOND.match(s)):
             continue
         how, src = T[s]
         try:

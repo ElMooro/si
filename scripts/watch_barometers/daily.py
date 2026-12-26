@@ -16,6 +16,7 @@ import docs
 import edge
 import feeds
 import grid as G
+import meaning as W
 import model as M
 import names as N
 import record as R
@@ -27,7 +28,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 INDEX, DIR = "data/watch-barometers.json", "data/watch-barometers/"
 RECORD = "watch-barometers/v1/record.json"
-RULES = 7                                              # one more whenever the way rows are read changes: every record is judged again
+RULES = 8                                              # one more whenever the way rows are read changes: every record is judged again
 
 
 def load_lists():
@@ -56,13 +57,16 @@ def catalog(lists):
     return c["groups"], cat
 
 
-def compute(bank, lists, cat, frozen, events, today, month, names=None):
-    """names: ticker -> what TradingView calls it. Everything between the histories and the documents; no storage in here, so a test can run it."""
+def compute(bank, lists, cat, frozen, events, today, month, called=None):
+    """called: ticker -> what TradingView calls it. Everything between the histories and the documents; no storage in here, so a test can run it."""
+    called = called or {}
     g = G.Grid(today=G.iso(today))
     S = bank.series()
     ids = {k: v[1] for k, v in lists.items()}
     every = sorted({s for v in ids.values() for s in v})
     like, how = stands.fill(S, sorted(set(every) | {k for s in every if G.is_expr(s) for k in G.legs(G.parse(s))}), g, G)
+    for k in [k for k in S if stands.BOND.match(k) and k not in like]:
+        del S[k]
     S.update(like)
     key = {s: src for s, (_, src) in how.items()}
     key.update({s: m["name"] for s, m in bank.m.items() if m.get("p") == "jh-sizes" and s in S})
@@ -70,13 +74,30 @@ def compute(bank, lists, cat, frozen, events, today, month, names=None):
     T, rec = M.targets(t, S)
     tops = [e["d"] for e in events if e["kind"] == "top"]
     keys = {k: "%s|%d" % (cat[k]["k"] + cat[k]["s"] + cat[k]["f"], sum(s in t.ix for s in v)) for k, v in ids.items()}
+    W.table({s: called.get(s) or docs.plain(bank.m.get(s, {}).get("name"), s) for s in {*every, *(k for s in every if G.is_expr(s) for k in G.legs(G.parse(s)))}})
+    fam, sd = {}, {}
+
+    def family(s):
+        if s not in fam:
+            fam[s] = W.family(s, W.NAMES.get(s, ""))
+        return fam[s]
+
+    def said(lid, s):
+        """What a row says about its list's subject, by what it is."""
+        c = cat[lid]
+        if c["t"] in W.PLAIN:
+            return M.turn(c)
+        k = s, M.subject(c)
+        if k not in sd:
+            sd[k] = W.side(s, W.NAMES.get(s, ""), k[1], family(s))
+        return sd[k]
     fresh = frozen.get("month") != month or frozen.get("rules") != RULES or set(frozen.get("lists") or {}) != set(ids) or any(frozen["keys"].get(k, "").split("|")[0] != keys[k].split("|")[0] for k in ids)
     if fresh:
-        A, n = R.build(g, t, T, rec, M.votes(t, T, ids, cat), cat, tops)
+        A, n = R.build(g, t, T, rec, M.votes(t, T, ids, cat, side=said), cat, tops, {k for k in ids if cat[k]["t"] in W.PLAIN})
         frozen = {"month": month, "rules": RULES, "keys": keys, "lists": A, "n": n, "judged": G.iso(today)}
     A = frozen["lists"]
-    V = M.votes(t, T, ids, cat, {k: r["v"] for k, r in A.items()})
-    facts, names = {}, names or {}
+    V = M.votes(t, T, ids, cat, {k: r["v"] for k, r in A.items()}, said, family)
+    facts, names = {}, called
     for s in t.names:
         h = S.get(s)
         m = bank.m.get(s, {})
@@ -88,6 +109,10 @@ def compute(bank, lists, cat, frozen, events, today, month, names=None):
             facts[s].update(name=names.get(s) or "", by=S[s][3], how=how[s][0], open=all(docs.provider_open(bank.m.get(p, {}).get("p"), bank.m.get(p, {}).get("via")) for p in part), **({"from": part[0]} if len(part) == 1 else {}))
         elif m.get("p") in ("jh-sizes", "jh-breadth"):
             facts[s]["how"] = "built"
+    spx13 = float(np.exp(T["spx"][-1] - T["spx"][-14]) - 1) * 100
+    why = W.purposes()
+    for p in why.values():
+        p["v"] = W.VIEWS[p["v"]]
     Y, strip = R.outcomes(g, T, rec), docs.strips(t)
     out, index = {}, []
     for lid, (name, rows) in lists.items():
@@ -95,10 +120,16 @@ def compute(bank, lists, cat, frozen, events, today, month, names=None):
         got = V[lid].get(r["v"]) if r["v"] else None
         if got is None:
             index.append(docs.blank_row(lid, name, rows, cat[lid]))
-            out[lid] = {"v": docs.VERSION, "id": lid, "t": cat[lid]["t"], "n": name, "l": cat[lid]["l"], "g": cat[lid]["g"], "k": cat[lid]["k"], "verdict": "blank",
+            out[lid] = {**(why.get(cat[lid]["t"]) or {}), "ver": docs.VERSION, "id": lid, "t": cat[lid]["t"], "n": name, "l": cat[lid]["l"], "g": cat[lid]["g"], "k": cat[lid]["k"], "verdict": "blank",
                         "rows_n": len(rows), "live": 0, "blank": rows[:1500], "rows": []}
             continue
         d = docs.list_doc(t, T, rec, lid, name, rows, cat[lid], r, *got, facts, tops, today, Y, strip)
+        d.update(why.get(cat[lid]["t"]) or {"v": "tide", "ask": "What does this list say?", "hi": "It points up", "lo": "It points down"}, ver=docs.VERSION)
+        won = None if d["hi"] else docs.counted(d, t, got[2], spx13)
+        d["ans"] = won[0] if won else docs.answer(d, t, got[2], cat[lid]["t"] in W.PLAIN)
+        if won:
+            d["top"], d["low"] = won[1:]
+        docs.picture(d, t, T, rec, cat[lid], *got, V[lid].get("parts") or {}, fam, facts)
         out[lid] = d
         index.append(docs.index_row(d))
     market = docs.markets(t, T, rec, events)
@@ -187,7 +218,7 @@ def publish(now, groups, lists, frozen, out, index, market, fresh, live, total, 
         ST.put(RECORD, frozen, ST.PRIVATE)
     n = {k: sum(1 for x in index if x["vd"] == k) for k in ("before", "with", "none", "short", "blank")}
     doc = {"contract": "watch-barometers.v1", "engine": "watch-barometers", "version": docs.VERSION, "day": now.date().isoformat(),
-           "generated_at": now.isoformat(timespec="seconds"), "captured": tv.get("generated_at"), "judged": frozen["judged"], "groups": groups,
+           "generated_at": now.isoformat(timespec="seconds"), "captured": tv.get("generated_at"), "judged": frozen["judged"], "groups": groups, "families": W.FAMILY,
            "names": {k: v[0] for k, v in M.SUBJECTS.items()}, "counts": dict(n, lists=len(index), rows=total, live=live, how=how), "together": together,
            "tried": frozen["n"], "signals": [s for d in out.values() for s in (docs.signals(d) if d.get("on") else [])], "lists": index}
     ST.put(INDEX, doc)
