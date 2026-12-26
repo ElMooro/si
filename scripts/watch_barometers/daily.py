@@ -120,6 +120,11 @@ def main(argv):
     ids = {s for s in rows if not G.is_expr(s)} | {k for s in rows if G.is_expr(s) for k in G.legs(G.parse(s))} | set(M.CORE)
     like = stands.table(ids)
     ids = sorted(ids | {k for s in ids if s in like and len(bank.h.get(s, ((), ()))[0]) < 52 for k in stands.legs(like[s][1], G)})
+    if bank.state.get("rules") != RULES:                                 # new ways to read a row: every blank one is asked again today
+        for s in ids:
+            if s not in bank.h:
+                bank.m.get(s, {}).pop("tried", None)
+        bank.state["rules"] = RULES
     tickers = ST.digest([s for s in ids if feeds.US.match(s)])            # a US row he added is read from its first day on
     log = {"us": feeds.us(bank, ids, today, full=(now.day <= 3 and bank.state.get("us_full", 0) < today - 5) or bank.state.get("us_for") != tickers)}
     bank.state["us_for"] = tickers

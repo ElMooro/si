@@ -101,7 +101,7 @@ def weights(pl, mc, sector, industry, member):
     return W
 
 
-def chain(P, days, ends, pl, facts, L=None):
+def chain(P, days, ends, pl, L=None):
     """The levels of every group. ends: [(column of a month end, weights matrix)], each held until the next one. L: levels at the first
     end (100 when new). Returns (columns, levels [group, column], levels at the last end)."""
     L = np.full(len(pl), 100.0) if L is None else L.copy()
@@ -198,10 +198,10 @@ def update(b, ids, today, P, days, allt, doc, full):
             mc = np.where(us & np.isfinite(P[:, end[m]]), MC[:, i], np.nan)
             if np.isfinite(mc).sum() > 1500:
                 ends.append((end[m], weights(pl, mc, sect, ind, mem[:, i])))
-        cols, lv, L = chain(P, days, ends[:-1] + ends[-1:], pl, None)
+        cols, lv, L = chain(P, days, ends, pl)
         # levels at the last month end, and that month's market values, are all the daily run needs
         j = ends[-1][0]
-        base = chain(P[:, :j + 1], days[:j + 1], ends[:-1], pl, None)[2]
+        base = chain(P[:, :j + 1], days[:j + 1], ends[:-1], pl)[2]
         m = sorted(end)[-1]
         keep = {t: round(float(MC[i, mi[m]]), 2) for t, i in ix.items() if us[i] and np.isfinite(MC[i, mi[m]])}
         ST.put(KEEP, {"end": days[j], "mc": keep}, ST.PRIVATE)
@@ -219,7 +219,7 @@ def update(b, ids, today, P, days, allt, doc, full):
         mc = np.array([old["mc"].get(t, np.nan) for t in allt], float)
         md = members(days, allt)
         L = np.array([st["L"].get(s, 100.0) for s in pl])
-        cols, lv, _ = chain(P, days, [(j, weights(pl, np.where(us, mc, np.nan), sect, ind, md[:, j]))], pl, None, L)
+        cols, lv, _ = chain(P, days, [(j, weights(pl, np.where(us, mc, np.nan), sect, ind, md[:, j]))], pl, L)
         row = np.flatnonzero(md.any(1))
         hi = highs(P[row], days, md[row], sect[row], np.repeat(mc[row][:, None], len(days), 1))
         y0 = next((i for i, d in enumerate(days) if G.iso(d)[:4] == G.iso(days[-1])[:4]), 0)

@@ -794,7 +794,7 @@ def yields(b, ids, today):
             continue
         q = dict(got[0]) if got else {}
         if own and s in b.h:                                             # weekly rows: what was read before stays under what came now
-            q = dict(zip(b.h[s][0].tolist(), b.h[s][1].tolist()), **q)
+            q = {**dict(zip(b.h[s][0].tolist(), b.h[s][1].tolist())), **q}
         cc, mat = s[4:6], s[6:]
         new = {G.dn(d): float(x) for d, x in file("%s-%d%s-tv" % (cc.lower(), int(mat[:2]), "m" if mat.endswith("MY") else "y"))}
         last = max(q)
