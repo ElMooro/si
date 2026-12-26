@@ -9,7 +9,7 @@
   var TOPICS = "/data/watch-barometers/topics.json", EDGE = "/data/watch-barometers/edge.json", BLUE = "#6fb2ff", ORANGE = "#ff9458", GREY = "#8a91a0", FALL = { fall: 1, recession: 1 };
   var NAMES = { spx: "S&P 500", us2y: "US 2-year yield", us10y: "US 10-year yield", credit: "Company credit spreads", cpi: "US inflation", rec: "US business activity", dxy: "Dollar index", jpy: "Dollar against the yen", eur: "Euro", gold: "Gold", oil: "Oil", copper: "Copper", btc: "Bitcoin", housing: "US home building", em: "Emerging-market stocks", china: "Shanghai stocks", world: "World stocks outside the US" };
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function page(p) { return String(p || "").replace(/^\/+/, "").replace(/\.html$/, "").toLowerCase(); }
+  function page(p) { return String(p || "").replace(/^\/+/, "").replace(/\/(index\.html)?$|\.html$/, "").toLowerCase(); }
   function pct(v) { return Math.round(v * 100) + "%"; }
   function ok(v) { return typeof v === "number" && isFinite(v); }
   function low(s) { return /^(US|S&P)\b/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1); }
@@ -17,6 +17,7 @@
   function side(t) { var v = t.now; return v >= 60 ? 1 : v <= 40 ? -1 : 0; }
   function say(t) { var s = side(t), far = t.now >= 80 || t.now <= 20; return !s ? "No clear answer today" : (far ? "" : "Leaning: ") + (far ? (s > 0 ? t.hi : t.lo) : low(s > 0 ? t.hi : t.lo)); }
   function color(t) { var s = side(t); return !s ? "#c3c8d2" : (s > 0) === !!t.bad ? ORANGE : BLUE; }
+  var NAMES_L = { fall: "crash ", recession: "economy " };
   function fifth(v) { return Math.min(4, Math.floor(v / 20)); }
   /* the odds after readings like today's, in one sentence */
   function proof(t) {
@@ -49,11 +50,11 @@
     if (z.length < 30) return "";
     var lo = Math.min.apply(null, z.map(f)), hi = Math.max.apply(null, z.map(f)), X = function (k) { return (k - s) / (n - 1 - s) * W; }, Y = function (v) { return 5 + (H - 24) * (hi - f(v)) / (hi - lo || 1); };
     var cH = t.bad ? ORANGE : BLUE, cL = t.bad ? BLUE : ORANGE, seg = { "0": "", "1": "", "-1": "" }, was = null, old = null;
-    for (i = s; i < n; i++) { if (!ok(P[i])) { old = null; continue; } var c = !ok(a.v[i]) ? 0 : a.v[i] >= 80 ? 1 : a.v[i] <= 20 ? -1 : 0, q = X(i).toFixed(1) + " " + Y(P[i]).toFixed(1); if (old) seg[c] += (was === c ? "L" : "M" + old + "L") + q; old = q; was = c; }
+    for (i = s; i < n; i++) { if (!ok(P[i])) { old = was = null; continue; } var c = !ok(a.v[i]) ? 0 : a.v[i] >= 80 ? 1 : a.v[i] <= 20 ? -1 : 0, q = X(i).toFixed(1) + " " + Y(P[i]).toFixed(1); if (old) { seg[c] += (was === c ? "L" : "M" + old + "L") + q; was = c; } old = q; }
     var y0 = new Date((a.d0 + s * D) * 864e5).getUTCFullYear(), y1 = new Date((a.d0 + n * D) * 864e5).getUTCFullYear(), e = y1 - y0 > 20 ? 5 : 2, yr = "";
     for (var y = Math.ceil((y0 + 1) / e) * e; y < y1; y += e) { var x = X((Date.UTC(y, 0, 1) / 864e5 - a.d0) / D); g += "<line x1='" + x.toFixed(1) + "' x2='" + x.toFixed(1) + "' y1='0' y2='" + (H - 16) + "' stroke='rgba(127,140,165,.14)'/>"; yr += "<span style='position:absolute;left:" + (x / W * 100).toFixed(1) + "%;transform:translateX(-50%)'>" + y + "</span>"; }
     var path = function (d, c, w) { return d ? "<path d='" + d + "' fill='none' stroke='" + c + "' stroke-width='" + w + "' stroke-linejoin='round' vector-effect='non-scaling-stroke'/>" : ""; }, dot = function (c, w) { return "<i style='display:inline-block;width:14px;height:3px;border-radius:2px;background:" + c + ";vertical-align:middle;margin:0 5px 0 " + (w ? "12px" : "0") + "'></i>"; };
-    return "<div style='font-size:12px;color:" + GREY + ";margin-bottom:4px'>" + esc(NAMES[t.s] || "The market") + ", with your lists: " + dot(cH) + esc(low(t.hi)) + dot(cL, 1) + esc(low(t.lo)) + "</div><svg viewBox='0 0 " + W + " " + (H - 16) + "' preserveAspectRatio='none' style='width:100%;height:" + (H - 16) + "px;display:block' role='img' aria-label='The market since " + y0 + ", colored where your lists stood far to one side'>" + g + path(seg[0], "#5b6270", 1.3) + path(seg[1], cH, 2.4) + path(seg[-1], cL, 2.4) + "</svg><div style='position:relative;height:15px;font-size:11px;color:" + GREY + "'>" + yr + "</div>";
+    return "<div style='font-size:12px;color:" + GREY + ";margin-bottom:4px'>" + esc(NAMES[t.s] || "The market") + ", with your lists: " + dot(cH) + esc(low(t.hi)) + dot(cL, 1) + esc(low(t.lo)) + "</div><svg viewBox='0 0 " + W + " " + (H - 16) + "' preserveAspectRatio='none' style='width:100%;height:" + (H - 16) + "px;display:block' role='img' aria-label='The market since " + y0 + ", colored where your lists stood far to one side'>" + g + path(seg[0], "#6b7280", 1.4) + path(seg[1], cH, 2.4) + path(seg[-1], cL, 2.4) + "</svg><div style='position:relative;height:15px;font-size:11px;color:" + GREY + "'>" + yr + "</div>";
   }
   function href(id) { return "/barometers.html#l=" + encodeURIComponent(id); }
   function lists(t, n) {
@@ -66,7 +67,7 @@
   function helps(e, T) {
     var q = e && e.topic; if (!q || !q.adds || !ok(q.both)) return "";
     var t = T[q.id], f = FALL[t.o], v = function (x) { return f ? pct(x) : (x >= 0 ? "+" : "−") + Math.abs((Math.exp(x) - 1) * 100).toFixed(1) + "%"; };
-    return "<div style='margin-top:10px;padding:8px 12px;border-radius:8px;background:rgba(111,178,255,.09);font-size:13px'><b>They add to this engine.</b> Its " + esc(e.what) + " alone puts the chance at <b>" + v(q.alone) + "</b>. Read together with your lists: <b>" + v(q.both) + "</b>. The gain held before " + q.cut + " and since.</div>";
+    return "<div style='margin-top:10px;padding:8px 12px;border-radius:8px;background:rgba(111,178,255,.09);font-size:13px'><b>They add to this engine.</b> Its " + esc(e.what) + " " + (f ? "alone puts the chance that " + esc(t.hit.replace("fell", "falls").replace("began", "begins")) + " at <b>" : "alone points to <b>") + v(q.alone) + "</b>. Read together with your " + t.n + " " + (NAMES_L[q.id] || "") + "lists: <b>" + v(q.both) + "</b>. The gain held before " + q.cut + " and since.</div>";
   }
   function full(t, e, T) {
     return "<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px 30px'><div style='min-width:0'><div style='color:#a7adba;font-size:13px'>" + esc(t.q) + "</div><div style='font-size:21px;font-weight:700;line-height:1.25;color:" + color(t) + "'>" + esc(say(t)) + "</div>" + bar(t) + "<p style='margin:8px 0 0;font-size:13.5px'>" + proof(t) + "</p>" + helps(e, T) + ideas(t) + "</div><div style='min-width:0'>" + line(t) + "<div style='margin-top:10px'>" + odds(t) + "</div></div></div>" + lists(t, 8);
@@ -81,6 +82,7 @@
     var ids = ((doc && doc.pages || {})[at] || []).filter(function (k) { return T[k]; }); if (!ids.length) return "";
     var e = (edge && edge.engines || []).filter(function (x) { return x.page === at; })[0], all = ids.length > 5;
     if (all) ids.sort(function (a, b) { return rank(T[a]) - rank(T[b]); });
+    if (e && e.topic && e.topic.adds && T[e.topic.id]) ids = [e.topic.id].concat(ids.filter(function (k) { return k !== e.topic.id; }));      // the subject its lists were shown to help with
     var first = ids[0], rest = ids.slice(1), grid = "<div style='display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px;margin-top:12px'>";
     return "<section class='jh-we' data-jh-chrome='1' style='margin:14px 0;padding:14px 18px;border:1px solid rgba(127,140,165,.28);border-left:3px solid " + color(T[first]) + ";border-radius:10px;background:#0f1218;font:14px/1.5 Inter,system-ui,sans-serif;color:#e8ebf1;text-align:left'><div style='font-size:12px;color:#a7adba;margin-bottom:6px'>What your watchlists say here <span style='color:" + GREY + "'>· " + T[first].n + " lists read as one</span></div>" + full(T[first], e, T) +
       (rest.length ? all ? "<details style='margin-top:12px'><summary style='cursor:pointer;color:" + BLUE + "'>The other " + rest.length + " subjects of your lists</summary>" + grid + rest.map(function (k) { return small(T[k]); }).join("") + "</div></details>" : grid + rest.map(function (k) { return small(T[k]); }).join("") + "</div>" : "") + "</section>";
@@ -94,11 +96,15 @@
     var at = page(location.pathname); if (at === "barometers") return;
     Promise.all([get(TOPICS), get(EDGE).catch(function () { return null; })]).then(function (a) {
       var h = html(a[0], a[1], at); if (!h || document.querySelector(".jh-we")) return;
-      var h1 = document.querySelector(".container h1, main h1, h1"); if (!h1) return;
-      var box = h1.closest(".container") || h1.closest("main") || document.body, first = box.querySelector("section"), d = document.createElement("div"); d.innerHTML = h; d = d.firstChild;
-      if (first && first.parentNode && !first.contains(h1)) first.parentNode.insertBefore(d, first); else { var p = h1; while (p.parentNode && p.parentNode !== box) p = p.parentNode; box.insertBefore(d, p.nextSibling); }
+      var d = document.createElement("div"); d.innerHTML = h; d = d.firstChild;
+      var h1 = document.querySelector(".container h1, main h1, h1"), box = h1 ? h1.closest(".container") || h1.closest("main") || document.body : document.querySelector("main, .container, .wrap, #app, #root");
+      if (!box) return;
+      var first = box.querySelector("section:not([data-jh-chrome])"), p = h1;
+      if (first && first.parentNode && !(h1 && first.contains(h1))) first.parentNode.insertBefore(d, first);
+      else if (h1) { while (p.parentNode && p.parentNode !== box) p = p.parentNode; box.insertBefore(d, p.nextSibling); }
+      else box.insertBefore(d, box.firstChild);
       document.body.setAttribute("data-jh-we", at);
-    }).catch(function () {});
+    }).catch(function (x) { if (root.console) root.console.warn("watchlist lines:", x && x.message || x); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
 })(typeof window !== "undefined" ? window : this);
