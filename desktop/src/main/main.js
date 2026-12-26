@@ -108,6 +108,11 @@ function send(channel, payload) {
 let quickPanelW = 0;
 function sidebarWidth() { return (store.get('sidebarCollapsed') ? LAYOUT.sidebarCollapsed : LAYOUT.sidebar) + quickPanelW; }
 
+// Khalid 2026-12-26: "create an icon for each one [of my TradingView watchlists] on the right hand side the opposite from where
+// go.icon is": a bar of icons on the right, on every page; its panel moves the page over by its width.
+let watchPanelW = 0;
+function rightWidth() { return LAYOUT.rightbar + watchPanelW; }
+
 // Khalid 2026-12-16: "the Go engine should always open full screen and have the mark to close it". While GO is open the page
 // that asked gets the whole window (side bar, top bar and status bar covered) until its X, Esc or a new page ends it.
 let fullViewWc = null;
@@ -116,7 +121,7 @@ function pageBounds() {
   const a = tabs && tabs.active;
   if (fullViewWc && !fullViewWc.isDestroyed() && a && a.view.webContents === fullViewWc) return { x: 0, y: 0, width: w, height: h };
   const x = sidebarWidth();
-  return { x, y: LAYOUT.topbar, width: Math.max(100, w - x), height: Math.max(100, h - LAYOUT.topbar - LAYOUT.statusbar) };
+  return { x, y: LAYOUT.topbar, width: Math.max(100, w - x - rightWidth()), height: Math.max(100, h - LAYOUT.topbar - LAYOUT.statusbar) };
 }
 
 function layout() {
@@ -682,6 +687,8 @@ function wireIpc() {
   // Khalid 2026-12-19: icons dragged into a new order in the left bar (or "Default icon order", an empty order).
   ipcMain.on('ui:iconOrder', (e, o) => { if (!fromAppShell(e) || !o) return; store.set('iconOrder', ToolCats.clean(o)); send('prefs', prefs()); });
   ipcMain.on('ui:qpanel', (e, width) => { if (!fromAppShell(e)) return; const w = Math.max(0, Math.min(480, Math.round(Number(width) || 0))); if (w !== quickPanelW) { quickPanelW = w; layout(); } });
+  ipcMain.on('ui:watchpanel', (e, width) => { if (!fromAppShell(e)) return; const w = Math.max(0, Math.min(480, Math.round(Number(width) || 0))); if (w !== watchPanelW) { watchPanelW = w; layout(); } });
+  ipcMain.handle('watchlists:get', async (e) => (fromAppShell(e) ? fetchDoc('data/watch-barometers.json') : null));
   ipcMain.on('ui:section', (e, id, collapsed) => {
     if (!fromAppShell(e)) return;
     const s = new Set(store.get('collapsedSections') || []);

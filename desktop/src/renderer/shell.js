@@ -1619,6 +1619,8 @@ setInterval(() => { renderStatus(); if ((S.watch || S.alerts) && !document.query
       if (changed || S.sidebarPending) renderSidebar();
     },
   });
+  if (typeof JHWatchRail !== 'undefined') window.jhWatchRail = JHWatchRail.mount({ bar: $('#wr-bar'), panel: $('#wr-panel'), load: () => jh.watchlists(),
+    open: (href, title) => jh.open({ type: 'page', href, title }), width: (w) => { document.body.classList.toggle('wr-open', w > 0); jh.setWatchPanel(w); } });
   jh.onTabs((t) => { S.tabs = t; renderTabs(); });
   jh.onIndex((x) => { S.index = x.index; S.source = x.source; sidebarSoon(); renderStatus(); });
   jh.onPrefs((p) => { const favChanged = JSON.stringify([p.favorites, p.favColors, p.favFilter, p.recent, p.workspaces, p.iconOrder]) !== JSON.stringify([S.prefs.favorites, S.prefs.favColors, S.prefs.favFilter, S.prefs.recent, S.prefs.workspaces, S.prefs.iconOrder]); S.prefs = p; applyPrefs(); if (favChanged) renderSidebar(); });

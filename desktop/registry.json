@@ -117,7 +117,7 @@
       "items": [
         "desk:bonds", "page:/world-curves.html|Yield curves worldwide: US, BTP-Bund, Europe, carry trade", "desk:auction", "desk:credit", "desk:heldby", "desk:corpbonds", "desk:cds",
         "desk:bofa", "desk:repo", "desk:soma", "page:/auction-inputs.html|Treasury auctions: every input and grade", "page:/fed-buying.html|Fed Treasury buying: bought today, totals, planned", "page:/treasury-buyers.html|Treasury buyers", "desk:plumbing", "desk:liquidity", "desk:sov",
-        "desk:eurodollar", "desk:dollar", "desk:canaries", "page:/crisis-score.html|Crisis score", "page:/crisis.html|Crisis plumbing research", "page:/alarm-board.html|Alarm board"
+        "desk:eurodollar", "desk:dollar", "desk:canaries", "page:/crisis-score.html|Crisis score", "page:/crisis.html|Crisis plumbing research", "page:/barometers.html|Your watchlists as barometers", "page:/alarm-board.html|Alarm board"
       ]
     },
     {

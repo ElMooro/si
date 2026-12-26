@@ -73,6 +73,7 @@
         ["/who-buys.html", "Who is buying: insiders and big funds, tested"],
         ["/risk-engine.html", "Risk engine"],
         ["/crisis-score.html", "Crisis score"],
+        ["/barometers.html", "Your watchlists as barometers"],
         ["/alarm-board.html", "Alarm board"],
         ["/regime-map.html", "Risk map: booming vs destroyed"]] },
     { id: "t-timing", label: "Timing tools", icon: "timer", rgb: "14,165,233",

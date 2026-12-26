@@ -39,7 +39,7 @@ const X_AUTH_HOSTS = ['accounts.google.com', 'appleid.apple.com'];
 // Where the site's pages keep a sign-in (auth-config.js; the project's name is public by design).
 const SESSION_KEY = 'sb-bdmjenqcyvzouusfcgow-auth-token';
 
-const LAYOUT = { topbar: 44, statusbar: 26, sidebar: 264, sidebarCollapsed: 56 };
+const LAYOUT = { topbar: 44, statusbar: 26, sidebar: 264, sidebarCollapsed: 56, rightbar: 46 };
 
 // 2026-12-14: faster looks so changes reach the app soon after they're published (each look is one small file).
 const INDEX_REFRESH_MS = 10 * 60 * 1000;

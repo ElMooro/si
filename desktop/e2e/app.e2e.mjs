@@ -2099,6 +2099,29 @@ try {
     report.updateState = u;
   }
 
+  // ---- an icon for each of his TradingView watchlists on the right side, opposite GO (Khalid, 2026-12-26) ----
+  {
+    const wr = await until(async () => { const x = await shell.evaluate(() => ({ lists: document.querySelectorAll('#wr-bar [data-wr-l]').length, kinds: document.querySelectorAll('#wr-bar [data-wr-g]').length,
+      right: Math.round(innerWidth - document.getElementById('rightbar').getBoundingClientRect().right), total: window.jhWatchRail && window.jhWatchRail.state.doc ? window.jhWatchRail.state.doc.lists.length : 0 })); return x.lists ? x : null; }, 60000, 1000);
+    report.watchBar = wr;
+    check('the right bar holds the watchlist icons, on the window\'s right edge', !!wr && wr.lists >= 10 && wr.kinds >= 20 && wr.right === 0 && wr.total >= 400, wr);
+    const p0 = await T((t) => t.pageBounds());
+    const w0 = await shell.evaluate(() => innerWidth);
+    check('the page stops before the right bar', Math.abs(p0.x + p0.width + 46 - w0) <= 2, { p0, w0 });
+    await shell.locator('#wr-bar [data-wr-g="CR"]').click({ timeout: 20000 });
+    const p1 = await until(async () => { const b = await T((t) => t.pageBounds()); return b.x + b.width <= w0 - 380 ? b : null; }, 8000, 300);
+    const pn = await shell.evaluate(() => ({ rows: document.querySelectorAll('#wr-panel .wr-r').length, swan: /black swan/i.test(document.getElementById('wr-panel').textContent) }));
+    check('a kind of list opens a panel with every one of its lists, and the page moves over', !!p1 && pn.rows >= 5 && pn.swan, { p1, pn });
+    await windowShot('19w-watchlists');
+    await shell.locator('#wr-panel [data-wr-close]').click({ timeout: 8000 });
+    await shell.locator('#wr-bar [data-wr-l]').first().click({ timeout: 8000 });
+    const bt = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find((y) => y.id === s.active); return x && /barometers\.html/.test(x.url) ? x : null; }, 20000, 500);
+    const ready = bt && await until(async () => { const v = await T((t, i) => t.execInTab(i, "document.body.getAttribute('data-wb-ready') || ''"), bt.id).catch(() => ''); return v || null; }, 45000, 1000);
+    check('an icon opens its list\'s barometer', !!ready, { url: bt && bt.url, ready });
+    await sleep(1200);
+    await windowShot('19x-barometer');
+  }
+
   // ---- back to the chart with Ctrl+H, menu collapse ----
   await shell.locator('#home-item').click({ timeout: 60000 }).catch(async (e) => { console.log('home click: ' + String(e.message).split('\n')[0]); await shell.evaluate(() => document.getElementById('home-item').click()).catch(() => {}); });
   const s3 = (await until(async () => { const x = await T((t) => t.tabs()); return x.active === 'chart' ? x : null; }, 15000, 500)) || await T((t) => t.tabs());
