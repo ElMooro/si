@@ -758,7 +758,7 @@ export default {
     if (url.pathname.startsWith('/api/v1/factory/')) return factoryGateway(request, env, url, { resolveIdentity, aiLambdaUrl, corsHeaders, boundedBody, jsonResp });
     // ops 5215: JustHodl Intelligence Network read API (fusion / signals / regime / opportunities)
     if (url.pathname === "/api/v1" || url.pathname.startsWith("/api/v1/")) { return handleFusionApi(request, env, ctx, url); }
-    if (url.pathname === "/gov") { return handleGov(url); }
+    if (url.pathname === "/gov" && request.method !== "OPTIONS") { return handleGov(url); }   // a preflight comes past the door unasked, so it never gets an answer with content
 
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: corsHeaders() });

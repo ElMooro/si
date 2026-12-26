@@ -637,14 +637,14 @@ def trace(worker, since, until, path, ip=""):
     return out
 
 
-def trace_file(s3, d, key, ip):
+def trace_file(s3, d, key, ip, nets):
     """The lines of the bucket's log behind one finding: when, how much, by what program. The word itself is never shown, only whether there was one."""
     since, until = (datetime.fromisoformat(d[k]) - timedelta(minutes=145) for k in ("since", "until"))   # the same stretch as that look, so the same sixteenth
     out = []
     for row in file_rows(s3, since, until):
         m = LINE.match(row)
         if m and m.group(5) == key and m.group(2) == ip:
-            out.append(dict(zip(("at", "from", "signed_as", "what", "file", "status", "error", "bytes", "size", "ms", "ms_first"), m.groups()), carried_a_word=m.group(12) not in ("-", '"-"'), program=m.group(13)))
+            out.append(dict(zip(("at", "from", "signed_as", "what", "file", "status", "error", "bytes", "size", "ms", "ms_first"), m.groups()), carried_a_word=m.group(12) not in ("-", '"-"'), program=m.group(13), network=nets.of(ip) or "not one of ours"))
     return out[:20]
 
 
@@ -657,7 +657,7 @@ def detail():
         rows = [(place, *x) for place, v in d.get("findings", {}).items() for x in v] + [tuple(x) for x in d.get("open_on_purpose", [])]
         for place, n, why, path, ip in rows[:10]:
             if place == "the stored files" and datetime.fromisoformat(d["since"]) > now - timedelta(hours=36):
-                traces.append({"place": place, "path": path, "requests": trace_file(store.s3, d, path, ip)})
+                traces.append({"place": place, "path": path, "requests": trace_file(store.s3, d, path, ip, networks())})
             if place in worker_of and why == "nothing carried" and datetime.fromisoformat(d["since"]) > floor:
                 traces.append({"place": place, "path": path, "requests": trace(worker_of[place], datetime.fromisoformat(d["since"]), datetime.fromisoformat(d["until"]), path, ip)})
     every = {place: content(count(worker, [STATUS, PATHKEY], GOT + without(*CARRIED), max(LOCK_ON, floor), now)) for worker, place in WORKERS.items()}

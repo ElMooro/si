@@ -66,8 +66,21 @@ def peel_massive_standin(raw, file):
     assert hashlib.sha256(raw.encode()).hexdigest() == t['before_sha256'], file
     return raw
 
+def peel_empty_preflight(raw, file):
+    """2026-12-26: a preflight is always answered empty; same peel as peelEmptyPreflight in the .cjs helper (the newest layer, taken off inside peel_second_secret)."""
+    t = json.loads((R/'tests/fixtures/worker-empty-preflight/transition.json').read_bytes())
+    if file != t['path'] or hashlib.sha256(raw.encode()).hexdigest() != t['after_sha256']:
+        return raw
+    for e in reversed(t['replacements']):
+        assert raw.count(e['after']) == 1, "empty preflight hunk"
+        raw = raw.replace(e['after'], e['before'], 1)
+    assert hashlib.sha256(raw.encode()).hexdigest() == t['before_sha256'], file
+    return raw
+
+
 def peel_second_secret(raw, file):
     """2026-12-25: a second service secret accepted while the pass is being changed; same peel as peelSecondSecret in the .cjs helper (the newest layer, taken off inside peel_saved_copies)."""
+    raw = peel_empty_preflight(raw, file)
     t = json.loads((R/'tests/fixtures/worker-second-secret/transition.json').read_bytes())
     if file != t['path'] or hashlib.sha256(raw.encode()).hexdigest() != t['after_sha256']:
         return raw

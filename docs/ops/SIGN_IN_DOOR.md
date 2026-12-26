@@ -78,3 +78,5 @@ from before the app lost its sign-in. Repaired:
 - the service worker asks first for every script whose address does not name its content, and a new app version starts with no kept copies;
 - the Windows app opens no sign-in page at all (`links.js`, kind `auth` answers `link`), and a page inside the chart's window knows the app too;
 - a page that lost its sign-in on an allowed computer gets a new one by itself.
+
+A browser's preflight (OPTIONS) can't say who asks, so it passes the door; no route of a Worker may answer one with content or fetch anything for it (`tests/worker-preflight.test.js`, 2026-12-26).
