@@ -438,6 +438,13 @@ def curves(b, today):
             Y[c] = (d[ok], w[ok] + sign * v[ok])
     put = {"TVC:%s10Y" % c: y for c, y in Y.items() if c != "US"}
     put["TVC:BTPBUND"] = L["BTPBUND"]
+    # the 10-year less the engine's own gap gives the 3-year (euro countries) and the 3-month rate (the others)
+    for c, tail, kind in [(x, "3S10S", "03Y") for x in ("FR", "IT", "ES", "PT", "IE", "NL", "BE", "AT", "FI")] + [(x, "3M10Y", "03MY") for x in ("CN", "KR", "NZ", "PL", "CL", "CZ", "HU", "DK", "NO", "IN")]:
+        ten = Y.get(c) or b.h.get("TVC:%s10Y" % c)
+        if c + tail in L and ten is not None and len(ten[0]):
+            d, v = L[c + tail]
+            ok, w = near(ten, d, 40)
+            put["TVC:%s%s" % (c, kind)] = (d[ok], w[ok] - v[ok])
     n = 0
     for s, (d, v) in put.items():
         old, m = b.h.get(s), b.m.setdefault(s, {})

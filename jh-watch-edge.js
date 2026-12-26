@@ -1,4 +1,4 @@
-/* jh-watch-edge.js 1.0.0 (2026-12-26) jh-reskin-skip - on an engine's own page: what his watchlists add to its reading.
+/* jh-watch-edge.js 1.0.1 (2026-12-26) jh-reskin-skip - on an engine's own page: what his watchlists add to its reading.
  * Khalid, 2026-12-26 14:48 UTC: "make sure you implement those finding into all my different engines where needed to enehance them".
  * Every day scripts/watch_barometers/edge.py tests each engine's published history with and without the lists whose record held; this line
  * shows only where they helped in both test periods. The engine's own score stays as it is. jh-nav-drawer.js loads it on these pages. */
@@ -29,7 +29,7 @@
     if (!a && !b) return "";
     return "<div class='jh-we' data-jh-chrome='1' style='margin:14px 0;padding:12px 16px;border:1px solid rgba(127,140,165,.28);border-left:3px solid " + BLUE + ";border-radius:10px;font:14px/1.5 Inter,system-ui,sans-serif;color:#e8ebf1'><div style='font-size:12px;color:#a7adba;margin-bottom:8px'>What your watchlists add here</div><div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px 28px'>" + a + b + "</div></div>";
   }
-  var api = { version: "1.0.0", html: html, page: page };
+  var api = { version: "1.0.1", html: html, page: page };
   root.JHWatchEdge = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (!root.document) return;
@@ -39,7 +39,7 @@
       var h = html(doc, at); if (!h || document.querySelector(".jh-we")) return;
       var h1 = document.querySelector(".container h1, main h1, h1"); if (!h1) return;
       var box = h1.closest(".container") || h1.closest("main") || document.body, first = box.querySelector("section"), d = document.createElement("div"); d.innerHTML = h; d = d.firstChild;
-      if (first && first.parentNode) first.parentNode.insertBefore(d, first.nextSibling); else { var p = h1; while (p.parentNode && p.parentNode !== box) p = p.parentNode; box.insertBefore(d, p.nextSibling); }
+      if (first && first.parentNode) first.parentNode.insertBefore(d, first); else { var p = h1; while (p.parentNode && p.parentNode !== box) p = p.parentNode; box.insertBefore(d, p.nextSibling); }
       document.body.setAttribute("data-jh-we", at);
     }).catch(function () {});
   }

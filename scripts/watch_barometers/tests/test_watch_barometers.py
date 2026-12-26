@@ -370,6 +370,7 @@ class Edge(unittest.TestCase):
         d, v = edge.pick({"weeks": ["2020-01-03", "2020-01-10"], "blocks": {"a": {"score": [1, None]}}}, "blocks.a.score")
         self.assertEqual((d.tolist(), v.tolist()), ([G.dn("2020-01-03")], [1.0]))
         self.assertEqual(edge.pick({"rows": [["2020-02", 5, 7]]}, "rows[].2")[1].tolist(), [7.0])
+        self.assertEqual(edge.pick({"r": {"x": {"2020-01": 1, "2020-02": 2}}}, "r.x")[0].tolist(), [G.dn("2020-01-28"), G.dn("2020-02-28")])
 
     def test_only_a_score_that_helps_in_both_periods_is_told_to_an_engine(self):
         g = G.Grid(today="2026-12-26")

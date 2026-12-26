@@ -26,7 +26,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 INDEX, DIR = "data/watch-barometers.json", "data/watch-barometers/"
 RECORD = "watch-barometers/v1/record.json"
-RULES = 5                                              # one more whenever the way rows are read changes: every record is judged again
+RULES = 6                                              # one more whenever the way rows are read changes: every record is judged again
 
 
 def load_lists():
@@ -123,7 +123,10 @@ def main(argv):
     rows = sorted({s for _, v in lists.values() for s in v})
     ids = {s for s in rows if not G.is_expr(s)} | {k for s in rows if G.is_expr(s) for k in G.legs(G.parse(s))} | set(M.CORE)
     like = stands.table(ids)
-    ids = sorted(ids | {k for s in ids if s in like and len(bank.h.get(s, ((), ()))[0]) < 52 for k in stands.legs(like[s][1], G)})
+    for _ in range(2):                                                    # a stand-in's own source may be read from another
+        like.update(stands.table(ids))
+        ids = ids | {k for s in ids if s in like and len(bank.h.get(s, ((), ()))[0]) < 52 for k in stands.legs(like[s][1], G)}
+    ids = sorted(ids)
     if bank.state.get("rules") != RULES:                                 # new ways to read a row: every blank one is asked again today
         for s in ids:
             if s not in bank.h:

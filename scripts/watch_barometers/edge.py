@@ -64,6 +64,8 @@ def pick(doc, path):
         for k in path.split("."):
             up.append(doc)
             doc = doc[k]
+        if isinstance(doc, dict):                                                  # {date: value}
+            up, doc = [{"dates": list(doc)}], list(doc.values())
         dates = next((q for o in reversed(up) for k, v in o.items() if isinstance(v, list) and v and v is not doc and len(v) == len(doc) for q in [when(k, v)] if q), None)
         if dates is None:
             raise KeyError("no dates")

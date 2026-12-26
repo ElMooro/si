@@ -907,9 +907,6 @@ fund TSE:WT TSE:1306
 near TSX:TXN3 TSX:XIU
 near TSX:TXOE TSX:XEG
 near TSX:TXGE TSX:XGD
-near TSX:TXIE TSX:ZIN
-near TSX:TXBE TSX:XBM
-near TSX:TXBM TSX:XBM
 near BME:INDAT TVC:IBEX35
 near BCS:SP_IPSA AMEX:ECH
 near NSE:CNXSMALLCAP AMEX:EPI
@@ -948,7 +945,65 @@ def family(row):
         return "near", TWICE[m.group(1)]
     if re.match(r"^DJ:(D0\d{5}T?|W\dBSCT?)$", row):        # his shelf of Dow Jones basic-materials and basic-resources indexes, by region and size
         return "near", "AMEX:MXI"
+    for rule, src in KIN:                                   # an index with no free history: its country's, region's or trade's closest free relative
+        if rule.match(row):
+            return "near", src
     return None
+
+
+KIN = [(re.compile("^(?:%s)$" % a), b) for a, b in (ln.split() for ln in r"""
+ADX:FAD.*|FTSE:FAD.*|DFM:DFM[A-Z]*(I|I1!) NASDAQ:UAE
+ATHEX:(DTR|FTSE.*) AMEX:GREK
+FTSE:XIN4\d* SSE:000300
+FTSE:IT(LMS|MCN|GRW|PIR|BRAND).* AMEX:EWI
+FTSE:(AIM\d|TASX) AMEX:EWU
+FTSE:FCNBCA\d* NASDAQ:AAXJ
+FTSE:FCNBCG3510 AMEX:RWO
+FTSE:FN26 NASDAQ:WOOD
+FTSE:N(099|\d{2}|\d{4}) AMEX:EZA
+HSI:(HSCA|HSC80|HSSCMCI).* SSE:000300
+HSI:HSUST.* AMEX:KWEB
+HSI:HS(CE|CH|CSHE|CNE|MCHY|SCC|SCS|H40|HFI|CGSI|CI|NCON|SNCON|LMMCI).* AMEX:FXI
+HSI:HS(ESG|HDY|HKI|HKLB|HKMS|HKS|I|SUS).* TVC:HSI
+SGX:LHSS AMEX:KWEB
+SGX:SEMC10NR NASDAQ:SOXX
+SGX:(AIUS40NR|IEAIEWNR) NASDAQ:BOTZ
+SGX:(DEFENSNR|IEDEFTNR|EUDEFNR) AMEX:ITA
+SGX:(HCARETNR|HEALTHNR|IETHC30N) AMEX:IXJ
+SGX:(TECHTNR|TTEC10NR) AMEX:IXN
+SGX:(CIRUSNR|CLEANUNR|ESGU20NR|ESGUS2NR|SDGSU[A-Z]*NR|SDGUSNR) SP:SPX
+SGX:(CIRJPNR|SDGJPNR|SDGSJPNR) AMEX:EWJ
+SGX:(ESGEZ2NR|ESGLEANR|SDGE35NR|SDGEZNR|SDGSEZNR|WELLBENR) AMEX:EZU
+SGX:(BIOEUNR|CIREUNR|CLEANENR|CLIMATNR|ESGEFNR|IEEL15N|IEUSO10N) AMEX:VGK
+SGX:(CIRWONR|ELIT20NR|ESGSTNR|ESGT[A-Z0-9]*NR|JUMBO40N|LEAD.*|NTRLEANR|SDGS?T[A-Z0-9]*NR|SDGS?WONR|TR30NR) AMEX:IOO
+SGX:(REITN|SREITL.*) AMEX:EWS
+SGX:(APACFINN|ASIATECN|ADLNS?) NASDAQ:AAXJ
+KRX:KOSPI27 TVC:KOSPI
+KRX:KOSPI200MCEEI KRX:KOSPI200
+SIX:(SB[FR]\d+T|S61T|VTCCB[A-Z]) price(TVC:CH10Y,7)
+SIX:(SMCI|SPI[MR]P.*) SIX:SMI
+TSX:(TXGM|TXBM|TXBE) AMEX:PICK
+TSX:TTGD AMEX:GDX
+TSX:(TXIE|TXEW) AMEX:EWC
+NASDAQ:QAUTOX? NASDAQ:CARZ
+NASDAQ:HXC NASDAQ:PGJ
+NASDAQ:NQBUYT? NASDAQ:PKW
+NASDAQ:GBKX[NT] NASDAQ:GBKX
+NASDAQ:(NCID|NQCRD) CRYPTOCAP:TOTAL
+NASDAQ:XAI CRYPTOCAP:TOTAL3
+CRYPTOCAP:TOTAL2ES CRYPTOCAP:TOTAL2
+CRYPTOCAP:TOTAL3ES CRYPTOCAP:TOTAL3
+CRYPTOCAP:TOTAL3ESBTC CRYPTOCAP:TOTAL3/COINBASE:BTCUSD
+CRYPTOCAP:TOTALE\d+ CRYPTOCAP:OTHERS
+CRYPTOCAP:TOTALE\d+\.D CRYPTOCAP:OTHERS.D
+SIX:XUTD.*|MIL:XUTD AMEX:GOVT
+MIL:VUCP NASDAQ:VCIT
+CBOE:(AMERIBOR|AMBOR30) FRED:FEDFUNDS
+CBOE:(AMBOR90T|AMT3M) FRED:DTB3
+FRED:WILL5000PR(FC)? TVC:RUA
+FRED:WILLREITIND AMEX:IYR
+CME:LB[RS]1! FRED:WPU081
+""".replace("\\\\", "\\").strip().split("\n"))]
 
 LEAD = {"LL": "PINK:LEAD", "LA": "FRED:PALUMUSDM", "LX": "PINK:ZINC", "LN": "FRED:PNICKUSDM", "LP": "COMEX:HG1!", "CO": "ICEEUR:EON2!",
         "PM": "TVC:GOLD", "QS": "FRED:DDFUELUSGULF", "IM": "FRED:PMETAINDEXM", "AG": "AMEX:DBA"}     # ICE BofA commodity indexes, one commodity each
@@ -965,7 +1020,7 @@ def _more():
             put("ICE:MLCX%s%s" % (c, k), "near" if c in ("AG", "IM", "QS") else "calc", src)
     # bonds quoted by price: TVC writes the yield with a Y and the bond without it
     for c in ("GB", "JP", "IT", "DE", "EU", "TR", "GR", "FI", "HK", "SG", "VN", "FR", "ES"):
-        for m in (1, 2, 3, 4, 5, 6, 8, 15, 20, 30, 40):
+        for m in (1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 40, 50):
             put("TVC:%s%02d" % (c, m), "calc", "price(TVC:%s%02dY,%d)" % (c, m, m))
     for row, src, m in (("TVC:EUBUND", "TVC:DE10Y", 10), ("EUREX:FGBL1!", "TVC:DE10Y", 10), ("ICEEUR:G101!", "TVC:DE10Y", 10), ("ICEEUR:G301!", "TVC:DE30Y", 30), ("ICEEUR:G051!", "TVC:DE05Y", 5),
                         ("ICEEUR:G021!", "TVC:DE02Y", 2), ("FX:BOBL", "TVC:DE05Y", 5), ("FX:SCHATZ", "TVC:DE02Y", 2), ("EUREX:FBTS1!", "TVC:IT02Y", 2), ("ICEEUR:I101!", "TVC:IT10Y", 10),
@@ -999,7 +1054,8 @@ def _more():
                            ("NQUSS302010JPYT", "NQUSS302010T", "JPY"), 
                            ("NQMAEUR", "NQMA", "EUR"), ("NQFISCEURN", "NQFISCN", "EUR")):
         per = {"HKD": "/1", "JPY": "*FX:USDJPY", "EUR": "/FX:EURUSD", "AUD": "/FX:AUDUSD", "CAD": "*FX:USDCAD", "GBP": "/(%s)" % GBP}[cur]
-        put("NASDAQ:" + row, "same", "NASDAQ:" + base + per)
+        rel = {"NQG": "NASDAQ:ACWI", "NQGR": "AMEX:RWO", "NQGRT": "AMEX:RWO", "NQDE": "AMEX:EWG"}.get(base)      # not in the free Nasdaq history: the fund closest to it
+        put("NASDAQ:" + row, "near" if rel else "same", (rel or "NASDAQ:" + base) + per)
     for row, cur in (("NQUSB302010EURT", "/FX:EURUSD"), ("NQUSB302010GBPT", "/(%s)" % GBP), ("NQUSB302010LMCAD", "*FX:USDCAD"), ("NQUSM302010AUDT", "/FX:AUDUSD"), ("NQUSM302010GBP", "/(%s)" % GBP), ("NQUSM302010JPY", "*FX:USDJPY")):
         put("NASDAQ:" + row, "near", "NASDAQ:NQUSS302010T" + cur)
     # maturities nobody publishes free: the nearest one that is
@@ -1010,6 +1066,26 @@ FI04Y>FI05Y FI06Y>FI05Y FI08Y>FI10Y FI15Y>FI10Y HK01MY>HK03MY GR30Y>GR10Y TR05Y>
             m = int(row[2:4])
             if row.endswith("Y") and not row.endswith("MY"):
                 out["TVC:" + row[:4]] = ("near", "price(TVC:%s,%d)" % (src, m))
+    # countries whose bond yields are free only at 3 months, 3 and 10 years (the yield curve engine's banks): the closest of those
+    for c in ("FR", "IT", "ES", "PT", "IE", "NL", "BE", "AT", "FI"):
+        for m, src in ((1, "03Y"), (2, "03Y"), (4, "03Y"), (6, "10Y"), (8, "10Y"), (15, "10Y"), (20, "10Y"), (30, "10Y"), (50, "10Y")):
+            put("TVC:%s%02dY" % (c, m), "near", "TVC:%s%s" % (c, src))
+        put("TVC:%s05Y" % c, "near", "TVC:%s03Y*0.7+TVC:%s10Y*0.3" % (c, c))
+    for c in ("CN", "KR", "NZ", "PL", "CL", "CZ", "HU", "DK", "NO", "IN"):
+        for m, src in ((1, "03MY"), (2, "03MY"), (5, "10Y"), (30, "10Y")):
+            put("TVC:%s%02dY" % (c, m), "near", "TVC:%s%s" % (c, src))
+        put("TVC:%s03Y" % c, "near", "(TVC:%s03MY+TVC:%s10Y)/2" % (c, c))
+    for row, src in (("RO02Y", "RO10Y"), ("CH03Y", "CH02Y"), ("CH05Y", "CH10Y"), ("CH30Y", "CH10Y"), ("HK03Y", "HK02Y"), ("HK10Y", "US10Y"), ("HK20Y", "US20Y")):
+        put("TVC:" + row, "near", "TVC:" + src)                # Hong Kong's dollar is tied to the US dollar, and its long yields to the US ones
+    for row in ("MNTH", "MOTH", "MPTH"):
+        put("INDEX:" + row, "calc", "INDEX:MMTH")
+    for row, src in (("ADDT", "ADVDEC.US"), ("ADVT", "ADVN.US"), ("DECT", "DECL.US")):
+        put("INDEX:" + row, "same", "USI:" + src)
+    for row, src in (("LSE:0LMD", "NASDAQ:BND"), ("LSE:0LMP", "AMEX:VWO"), ("LSE:0LMQ", "AMEX:VPL"), ("LSE:0LN3", "NASDAQ:VCSH"), ("LSE:0VOO", "NASDAQ:VCLT"), ("LSE:0JLA", "AMEX:MTUM"),
+                     ("FRED:NDQ100", "TVC:NDQ"), ("NASDAQ:BKO", "NASDAQ:BKX"), ("NASDAQ:KRZ", "NASDAQ:KRX")):
+        put(row, "same", src)
+    for row, src in (("NASDAQ:BKXTR", "NASDAQ:BKX"), ("NASDAQ:BKXNTR", "NASDAQ:BKX"), ("NASDAQ:KRXTR", "NASDAQ:KRX"), ("NASDAQ:XNDX", "TVC:NDQ")):
+        put(row, "px", src)
     put("TVC:IT15Y", "near", "(TVC:IT10Y+TVC:IT20Y)/2")
     for row, m, src in (("HK01M", 12, "HK03MY"), ("HK03M", 4, "HK03MY"), ("HK06M", 2, "HK03MY"), ("EU01M", 12, "EU03MY")):
         put("TVC:" + row, "calc" if row == "HK03M" else "near", "100-TVC:%s/%d" % (src, m))
@@ -1076,8 +1152,11 @@ def fill(series, rows, g, G, least=52):
     `series` as Bank.series() gives it. Weekly, dated from the week each part was out."""
     T, out, what, memo = table(rows), {}, {}, {}
 
-    def line(k):
+    def line(k, deep=0):
         if k not in memo:
+            if (k not in series or len(series[k][0]) < least) and k in T and deep < 3:       # a source that is itself read from another
+                memo[k] = np.asarray(value(T[k][1], lambda q: line(q, deep + 1), G), float), None
+                return memo[k][0]
             if k not in series:
                 raise KeyError(k)
             d, v, mode, _, unit = series[k]
