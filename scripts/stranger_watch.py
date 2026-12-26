@@ -639,9 +639,9 @@ def trace(worker, since, until, path, ip=""):
 
 def trace_file(s3, d, key, ip):
     """The lines of the bucket's log behind one finding: when, how much, by what program. The word itself is never shown, only whether there was one."""
-    until = datetime.fromisoformat(d["until"]) - timedelta(minutes=145)
+    since, until = (datetime.fromisoformat(d[k]) - timedelta(minutes=145) for k in ("since", "until"))   # the same stretch as that look, so the same sixteenth
     out = []
-    for row in file_rows(s3, until - timedelta(hours=4), until):
+    for row in file_rows(s3, since, until):
         m = LINE.match(row)
         if m and m.group(5) == key and m.group(2) == ip:
             out.append(dict(zip(("at", "from", "signed_as", "what", "file", "status", "error", "bytes", "size", "ms", "ms_first"), m.groups()), carried_a_word=m.group(12) not in ("-", '"-"'), program=m.group(13)))
