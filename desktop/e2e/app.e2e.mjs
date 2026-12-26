@@ -1838,7 +1838,9 @@ try {
     // ---- Headlines for the stock on the chart, from the news engine ----
     const nvB = await until(async () => { const b = await T((t) => t.brief()); return b && b.symbol === 'NVDA' && Array.isArray(b.news) ? b : null; }, 20000, 1000);
     report.headlines = nvB && nvB.news.map(n => `${n.title} | ${n.source} | ${n.date}`);
-    check('This stock lists the news engine\'s latest headlines for it (https links, three at most)', !!nvB && nvB.news.length <= 3 && nvB.news.every(n => /^https:\/\//.test(n.url)) && (await shell.locator('.bn[data-url]').count()) === nvB.news.length, report.headlines);
+    // the list redraws a moment after the engine's answer: wait for it, as with the search list above
+    const nvDrawn = !!nvB && await until(async () => (await shell.locator('.bn[data-url]').count()) === nvB.news.length, 8000, 300);
+    check('This stock lists the news engine\'s latest headlines for it (https links, three at most)', !!nvB && nvB.news.length <= 3 && nvB.news.every(n => /^https:\/\//.test(n.url)) && !!nvDrawn, { headlines: report.headlines, drawn: await shell.locator('.bn[data-url]').count(), https: !!nvB && nvB.news.every(n => /^https:\/\//.test(n.url)) });
 
     // ---- Sectors: the 11 sector funds against the S&P 500, best first; a row opens its chart ----
     const sc = await until(async () => { const x = await T((t) => t.sectors()); return x && x.rows && x.rows.length >= 9 ? x : null; }, 30000, 1000);
@@ -2118,12 +2120,14 @@ try {
     const tags = () => shell.evaluate(() => [...document.querySelectorAll('#wr-bar [data-wr-l]')].slice(0, 25).map((b) => { const x = window.jhWatchRail.state.doc.lists.find((l) => l.id === b.dataset.wrL); return [x ? x.t : '', !!x && /predict/i.test(x.n)]; }));
     const t0 = await tags();
     check('his lists that say "predict" come first', t0.length >= 20 && t0.slice(0, 20).every((x) => x[1]), t0.map((x) => x[0]).join(' '));
+    // the click on a kind of list above scrolled the bar down to it, and the first icons went out of sight: back to the top before the mouse goes there
+    await shell.evaluate(() => { document.getElementById('wr-bar').scrollTop = 0; }); await sleep(300);
     const ba = await shell.locator('#wr-bar [data-wr-l]').nth(0).boundingBox(), bb = await shell.locator('#wr-bar [data-wr-l]').nth(3).boundingBox();
     await shell.mouse.move(ba.x + 14, ba.y + 14); await shell.mouse.down();
     for (let i = 1; i <= 10; i++) await shell.mouse.move(ba.x + 14, ba.y + 14 + (bb.y - ba.y + 8) * i / 10);
     await shell.mouse.up(); await sleep(500);
     const t1 = await tags(), kept = await shell.evaluate(() => (JSON.parse(localStorage.getItem('jh-watch-pins') || '{}').order || []).length);
-    check('an icon he drags stays where he drops it, and the order is kept', t1[0][0] === t0[1][0] && t1[3][0] === t0[0][0] && kept > 0, { before: t0.slice(0, 5).map((x) => x[0]), after: t1.slice(0, 5).map((x) => x[0]), kept });
+    check('an icon he drags stays where he drops it, and the order is kept', t1[0][0] === t0[1][0] && t1[3][0] === t0[0][0] && kept > 0, { before: t0.slice(0, 5).map((x) => x[0]), after: t1.slice(0, 5).map((x) => x[0]), kept, from: Math.round(ba.y), to: Math.round(bb.y) });
     await shell.locator('#wr-bar [data-wr-l]').first().click({ timeout: 8000 });
     const bt = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find((y) => y.id === s.active); return x && /barometers\.html/.test(x.url) ? x : null; }, 20000, 500);
     const ready = bt && await until(async () => { const v = await T((t, i) => t.execInTab(i, "document.body.getAttribute('data-wb-ready') || ''"), bt.id).catch(() => ''); return v || null; }, 45000, 1000);
