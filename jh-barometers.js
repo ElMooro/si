@@ -96,6 +96,16 @@
       return '<div class="qq"><div class="t"><span style="color:rgb(' + R.rgb(q[0]) + ')">' + R.svg(q[0]) + '</span><p>' + esc(q[1]) + '</p></div><h3 style="color:' + col + '">' + txt + '</h3>' + '<div class="wb-split"><i style="width:' + (y.length / A.length * 100).toFixed(1) + '%;background:' + hi + '"></i><i style="width:' + (m / A.length * 100).toFixed(1) + '%;background:#4a4e58"></i><i style="width:' + (n.length / A.length * 100).toFixed(1) + '%;background:' + lo + '"></i></div><div class="n"><span><b>' + y.length + '</b> ' + q[4] + '</span><span><b>' + m + '</b> between</span><span><b>' + n.length + '</b> ' + q[5] + '</span></div>' + top.map(function (a) { return '<a href="' + esc(R.href(a[0])) + '"><b>' + esc(a[0].n.length > 46 ? a[0].n.slice(0, 45) + '…' : a[0].n) + '</b><span style="color:' + tint(a[0]) + '">' + esc((a[0].ans || [])[2]) + '</span></a>'; }).join('') + '<p class="pf">' + proven(A) + '</p></div>';
     }).join('');
   }
+  /* every subject with all its lists read as one: the crash lists in full, the rest as cards, those whose link held up first */
+  function subjects() {
+    var E = window.JHWatchEdge; if (!E) return;
+    (S.tp ? Promise.resolve(S.tp) : get('/data/watch-barometers/topics.json')).then(function (d) {
+      S.tp = d; var T = d.topics.filter(function (t) { return ok(t.now); }), a = T.filter(function (t) { return t.id === 'fall'; })[0] || T[0]; if (!a) return;
+      var el = $('wb-ask'), rest = T.filter(function (t) { return t !== a; }).sort(function (x, y) { return E.rank(x) - E.rank(y); }); el.className = 'wb-top';
+      el.innerHTML = '<div class="qq big">' + E.full(a, null, {}) + '</div><div class="wb-asks">' + rest.map(E.small).join('') + '</div>';
+      document.body.setAttribute('data-wb-topics', T.length);
+    }).catch(function () {});
+  }
   /* one line a market: every barometer about it, taken together, and how that call did before */
   function together() {
     var T = (S.ix.together || []).slice().sort(function (a, b) { return (b.s === 'spx') - (a.s === 'spx') || b.n - a.n; }); $('s-tog').hidden = !T.length; if (!T.length) return;
@@ -113,7 +123,7 @@
   function board() {
     var d = S.ix, L = d.lists, c = d.counts, q = S.q.toLowerCase().split(/\s+/).filter(Boolean);
     $('wb-status').textContent = c.lists + ' lists · ' + num(c.live, 0) + ' of ' + num(c.rows, 0) + ' tickers live · read ' + day(iso(d.day)) + ' · lists as captured ' + day(iso(d.captured.slice(0, 10))) + ' · updated once a day';
-asked(L); together();
+asked(L); subjects(); together();
     var F = [['all', 'All', c.lists], ['before', 'Came before', c.before], ['with', 'Moves with it', c['with']], ['none', 'No steady signal', c.none], ['short', 'Too short', c.short], ['blank', 'No live rows', c.blank]];
     chips('wb-f', F, S.f, function (k) { S.f = k; board(); });
     $('wb-g').innerHTML = '<option value="all">Every kind of list</option>' + d.groups.map(function (g) { return '<option value="' + g[0] + '"' + (S.g === g[0] ? ' selected' : '') + '>' + esc(g[1]) + '</option>'; }).join('');

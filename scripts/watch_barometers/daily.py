@@ -24,6 +24,7 @@ import record as R
 import shards
 import sizes
 import stands
+import topics
 import store as ST
 from pathlib import Path
 
@@ -142,7 +143,10 @@ def compute(bank, lists, cat, frozen, events, today, month, called=None):
     market["together"] = docs.together(t, T, cat, {l: V[l][A[l]["v"]][0] for l in V if A[l]["v"] and V[l].get(A[l]["v"])}, Y, lists)
     market["by"] = {s: f.get("by") or ("counted from its member stocks" if f.get("how") == "built" else "") for s, f in facts.items() if f.get("how")}
     market["shards"] = shards.build(t, S, bank, facts)
-    market["edge"] = (g, edge.scores(A, V, cat), Y)
+    X = {l: V[l][A[l]["v"]][0] for l in V if A[l]["v"] and V[l].get(A[l]["v"])}
+    C = topics.combine(g, X, cat, {l: d.get("v") for l, d in out.items()}, Y, T)
+    market["edge"] = (g, edge.scores(A, V, cat), Y, C)
+    market["topics"] = (g, T, C, Y, index, out)
     market["how"] = {k: sum(1 for s in every if facts.get(s, {}).get("how") == k) for k in ("same", "px", "fund", "calc", "near", "built")}
     return t, frozen, out, index, market, fresh
 
@@ -218,8 +222,11 @@ def publish(now, groups, lists, frozen, out, index, market, fresh, live, total, 
     with ThreadPoolExecutor(16) as ex:
         list(ex.map(lambda a: ST.put(DIR + (a[0][3:] + ".json" if a[0].startswith("../") else "l/%s.json" % a[0]), a[1]), todo))
     how, together, edges = market.pop("how", {}), market.pop("together", []), market.pop("edge", None)
+    subject = market.pop("topics", None)
+    if subject:
+        ST.put(topics.KEY, topics.build(*subject, now))
     if edges:
-        ST.put(edge.KEY, edge.build(*edges, lambda k: ST.get(k), {x["id"]: [x["t"], x["l"]] for x in index}, now))
+        ST.put(edge.KEY, edge.build(*edges[:3], lambda k: ST.get(k), {x["id"]: [x["t"], x["l"]] for x in index}, now, edges[3]))
     ST.put(DIR + "market.json", market)
     if fresh:
         ST.put(RECORD, frozen, ST.PRIVATE)
