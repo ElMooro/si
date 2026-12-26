@@ -1,4 +1,4 @@
-/* jh-watch-rail.js 1.0.0 -- an icon for each of Khalid's TradingView watchlists, on the right side, opposite GO.
+/* jh-watch-rail.js 2.0.0 -- an icon for each of Khalid's TradingView watchlists, on the right side, opposite GO.
  *
  * Khalid, 2026-12-26 01:33 UTC: "My tradingview watchlists such as blackswan and others have great barometers to predict all kind of
  * stuff. Make sure you materialize them and create an icon for each one on the right hand side the opposite from where go.icon is".
@@ -7,8 +7,11 @@
  *   - the site:        /jh-watch-rail.js, the chart's right rail and the tiles on barometers.html
  *   - the Windows app: desktop/src/shared/watchrail.js, the app's right bar, on every page (desktop/src/renderer/shell.js)
  *
- * 492 icons do not fit one screen, so the bar holds: "All", the lists whose record holds, his main warning lists, then one icon for each
- * kind of list. A kind opens a panel with every one of its lists, each with its own icon (its letters, its kind's sign, its reading).
+ * 14:36 UTC the same day: "with the watchlists that say predict at the top of the icons and also i should move icons".
+ *
+ * 499 icons do not fit one screen, so the bar holds: "All", the lists with "predict" in their name, the lists whose record holds, his main
+ * warning lists, then one icon for each kind of list. An icon moves where he drags it (on a touch screen: hold it first; with keys: Alt and
+ * an arrow), and the order is kept on that computer. A kind opens a panel with every one of its lists, each with its own icon (its letters, its kind's sign, its reading).
  * The pin beside a list puts its icon on the bar itself, or takes it off. The icons under GO are not touched.
  * Reads data/watch-barometers.json (scripts/watch_barometers, once a day). Every click opens /barometers.html#l=<list>.
  */
@@ -61,38 +64,68 @@
     return { w: ["Weak", "Soft", "Middle", "Firm", "Strong"][i], c: ["#ff5d5d", "#ff9458", "#a6acb8", "#6fb2ff", "#338ced"][i] };
   }
   var VERDICT = { before: "Came before", "with": "Moves with it", none: "No steady signal", short: "Too short to judge", blank: "No live rows" };
+  var ABOUT = { spx: "S&P 500", world: "World stocks", em: "Emerging markets", china: "Shanghai stocks", hsi: "Hong Kong stocks", nikkei: "Nikkei", btc: "Bitcoin", gold: "Gold", oil: "Oil", copper: "Copper", dxy: "Dollar", eur: "Euro", jpy: "Dollar-yen", us2y: "US 2-year yield", us10y: "US 10-year yield", credit: "Credit spreads", cpi: "US inflation", housing: "US home building", rec: "US business activity" };
+  /* the call of the whole list, in two or three words: what all its tickers together point to. w: words, d: 1 up, -1 down, 0 no side */
+  function call(x) {
+    var c = x.c;
+    if (!Array.isArray(c) || c[0] == null) return null;
+    if (c[4] && c[5]) { var f = c[4] === "fall" || c[4] === "recession"; return { d: f ? -c[5] : c[5], proven: 1, w: f ? (c[5] > 0 ? "more " : "fewer ") + (c[4] === "fall" ? "S&P 500 falls ahead" : "recessions ahead") : (ABOUT[c[4]] || c[4]) + (c[5] > 0 ? " up next" : " down next") }; }
+    if (x.k !== "b") return { d: c[0], w: c[0] > 0 ? "rising" : c[0] < 0 ? "falling" : "mixed" };
+    return { d: c[0], w: (ABOUT[x.s] || "S&P 500") + (c[0] > 0 ? " up" : c[0] < 0 ? " down" : ": no side") };
+  }
+  function votes(x) { var c = x.c || []; return c[1] + c[2] + c[3] ? c[1] + " up, " + c[2] + " down" : ""; }
   function tile(x, big) {
     return '<span class="wb-tag' + (big ? " big" : "") + '" style="color:rgb(' + rgb(x.g) + ");border-color:rgba(" + rgb(x.g) + ',.45)">' + svg(x.g) + "<b>" + esc(x.t) + "</b></span>";
   }
   function tip(x) {
-    var s = state(x);
-    return x.n + "\n" + (x.v == null ? s.w : s.w + ", " + x.v + " of 100" + (x.a != null ? " (" + x.a + " a month ago)" : "")) + (x.vd && VERDICT[x.vd] ? "\nRecord: " + VERDICT[x.vd].toLowerCase() : "");
+    var s = state(x), c = call(x);
+    return x.n + "\n" + (c ? "The call: " + c.w + " (" + votes(x) + " of " + x.r + " tickers)\n" : "") + (x.v == null ? s.w : s.w + ", " + x.v + " of 100" + (x.a != null ? " (" + x.a + " a month ago)" : "")) + (x.vd && VERDICT[x.vd] ? "\nRecord: " + VERDICT[x.vd].toLowerCase() : "");
   }
   function href(x) { return PAGE + "#l=" + encodeURIComponent(x.id); }
 
   /* ---------- the pins: his own choice of icons on the bar ---------- */
-  function pins() { try { var p = JSON.parse(root.localStorage.getItem(PINS) || "{}"); return { on: Array.isArray(p.on) ? p.on : [], off: Array.isArray(p.off) ? p.off : [] }; } catch (e) { return { on: [], off: [] }; } }
+  function pins() { try { var p = JSON.parse(root.localStorage.getItem(PINS) || "{}"); var a = function (x) { return Array.isArray(x) ? x : []; }; return { on: a(p.on), off: a(p.off), order: a(p.order), kinds: a(p.kinds) }; } catch (e) { return { on: [], off: [], order: [], kinds: [] }; } }
+  function keep(p) { try { root.localStorage.setItem(PINS, JSON.stringify({ on: p.on.slice(0, 60), off: p.off.slice(0, 200), order: p.order.slice(0, 200), kinds: p.kinds.slice(0, 60) })); } catch (e) {} }
+  function predicts(x) { return /predict/i.test(x.n || ""); }
+  /* his own order first; what he never moved keeps its usual place after the icon it usually follows */
+  function ordered(usual, his) {
+    var out = his.filter(function (id) { return usual.indexOf(id) >= 0; });
+    if (!out.length) return usual.slice();
+    usual.forEach(function (id, i) { if (out.indexOf(id) < 0) { var j = i; while (j > 0 && out.indexOf(usual[j - 1]) < 0) j--; out.splice(j > 0 ? out.indexOf(usual[j - 1]) + 1 : 0, 0, id); } });
+    return out;
+  }
   function onBar(doc) {
     var p = pins(), by = {}, out = [], seen = {};
     (doc.lists || []).forEach(function (x) { by[x.id] = x; });
     function add(x) { if (x && !seen[x.id] && p.off.indexOf(x.id) < 0) { seen[x.id] = 1; out.push(x); } }
     p.on.forEach(function (id) { add(by[id]); });
+    (doc.lists || []).filter(predicts).sort(function (a, b) { return (a.vd === "before" ? 0 : 1) - (b.vd === "before" ? 0 : 1) || (a.n.toLowerCase() < b.n.toLowerCase() ? -1 : 1); }).forEach(add);
     (doc.lists || []).filter(function (x) { return x.vd === "before"; }).forEach(add);
     MAIN.forEach(function (t) { add((doc.lists || []).filter(function (x) { return x.t === t; })[0]); });
-    return out;
+    return ordered(out.map(function (x) { return x.id; }), p.order).map(function (id) { return by[id]; });
   }
+  function kinds(doc) {
+    var n = {};
+    (doc.lists || []).forEach(function (x) { n[x.g] = (n[x.g] || 0) + 1; });
+    var by = {}, L = (doc.groups || []).filter(function (g) { by[g[0]] = g; return n[g[0]]; }).map(function (g) { return g[0]; });
+    return ordered(L, pins().kinds).map(function (k) { return [k, by[k][1], n[k]]; });
+  }
+  /* the icons as they stand on the bar now, kept as his order */
+  function arrange(lists, groups) { var p = pins(); if (lists) p.order = lists; if (groups) p.kinds = groups; keep(p); }
+  function moved() { var p = pins(); return !!(p.order.length || p.kinds.length || p.on.length || p.off.length); }
+  function usual() { try { root.localStorage.removeItem(PINS); } catch (e) {} }
   function pin(doc, id) {
     var p = pins(), on = onBar(doc).some(function (x) { return x.id === id; });
     p.on = p.on.filter(function (x) { return x !== id; }); p.off = p.off.filter(function (x) { return x !== id; });
-    if (on) p.off.push(id); else p.on.unshift(id);
-    try { root.localStorage.setItem(PINS, JSON.stringify({ on: p.on.slice(0, 60), off: p.off.slice(0, 200) })); } catch (e) {}
+    p.order = p.order.filter(function (x) { return x !== id; });
+    if (on) p.off.push(id); else { p.on.unshift(id); if (p.order.length) p.order.unshift(id); }
+    keep(p);
     return !on;
   }
 
   /* ---------- drawing ---------- */
   function railHtml(doc, open) {
-    var bar = onBar(doc), n = {};
-    (doc.lists || []).forEach(function (x) { n[x.g] = (n[x.g] || 0) + 1; });
+    var bar = onBar(doc);
     function kind(k, label, title) {
       return '<button type="button" class="wr-k' + (open === k ? " on" : "") + '" data-wr-g="' + k + '" title="' + esc(title) + '" aria-label="' + esc(title) + '" style="color:rgb(' + rgb(k) + ')">' + svg(k) + "<b>" + esc(label) + "</b></button>";
     }
@@ -101,9 +134,9 @@
         var s = state(x);
         return '<button type="button" class="wr-l" data-wr-l="' + esc(x.id) + '" title="' + esc(tip(x)) + '" aria-label="' + esc(x.n + ", " + s.w) + '" style="color:rgb(' + rgb(x.g) + ')">' + svg(x.g) + "<b>" + esc(x.t) + '</b><i style="background:' + s.c + '"></i>' + (x.vd === "before" ? '<u title="Its record holds"></u>' : "") + "</button>";
       }).join("") + '<span class="wr-sep"></span>' +
-      (doc.groups || []).filter(function (g) { return n[g[0]]; }).map(function (g) { return kind(g[0], String(n[g[0]]), g[1] + ", " + n[g[0]] + " lists"); }).join("");
+      kinds(doc).map(function (g) { return kind(g[0], String(g[2]), g[1] + ", " + g[2] + " lists"); }).join("");
   }
-  function rank(x) { return (x.vd === "before" ? 0 : x.vd === "with" ? 1 : x.vd === "blank" ? 3 : 2) * 1000 - Math.abs((x.v == null ? 50 : x.v) - 50); }
+  function rank(x) { return (predicts(x) ? -5000 : 0) + (x.vd === "before" ? 0 : x.vd === "with" ? 1 : x.vd === "blank" ? 3 : 2) * 1000 - Math.abs((x.v == null ? 50 : x.v) - 50); }
   function panelRows(doc, open, q) {
     var p = {}, words = String(q || "").toLowerCase().split(/\s+/).filter(Boolean);
     onBar(doc).forEach(function (x) { p[x.id] = 1; });
@@ -114,13 +147,14 @@
     }).sort(function (a, b) { return rank(a) - rank(b) || (a.n < b.n ? -1 : 1); });
     return L.map(function (x) {
       var s = state(x);
-      return '<div class="wr-r"><button type="button" class="wr-o" data-wr-l="' + esc(x.id) + '" title="' + esc(tip(x)) + '">' + tile(x) + '<span class="wr-n">' + esc(x.n) + "<em>" + (x.vd === "before" ? '<strong>Came before</strong> · ' : "") + esc(s.w) + '</em></span><span class="wr-v" style="color:' + s.c + '">' + (x.v == null ? "–" : x.v) + "</span></button>" +
+      return '<div class="wr-r"><button type="button" class="wr-o" data-wr-l="' + esc(x.id) + '" title="' + esc(tip(x)) + '">' + tile(x) + '<span class="wr-n">' + esc(x.n) + "<em>" + (x.vd === "before" ? '<strong>Came before</strong> · ' : "") + esc(call(x) ? call(x).w : s.w) + '</em></span><span class="wr-v" style="color:' + s.c + '">' + (x.v == null ? "–" : x.v) + "</span></button>" +
         '<button type="button" class="wr-p' + (p[x.id] ? " on" : "") + '" data-wr-pin="' + esc(x.id) + '" title="' + (p[x.id] ? "Take its icon off the bar" : "Put its icon on the bar") + '" aria-label="' + (p[x.id] ? "Unpin" : "Pin") + '"><svg viewBox="0 0 24 24" width="14" height="14" fill="' + (p[x.id] ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/></svg></button></div>';
     }).join("") || '<div class="wr-none">No list by that name.</div>';
   }
   function title(doc, open) { var g = (doc.groups || []).filter(function (x) { return x[0] === open; })[0]; return g ? g[1] : "All watchlists"; }
   function panelHtml(doc, open, q) {
     return '<div class="wr-h" style="color:rgb(' + rgb(open) + ')">' + svg(open) + "<span>" + esc(title(doc, open)) + '</span><a href="' + PAGE + '" data-wr-page="1">Full page</a><button type="button" class="wr-x" data-wr-close="1" title="Close" aria-label="Close">&#10005;</button></div>' +
+      (open === "ALL" ? '<div class="wr-t">Drag an icon on the bar to move it. On a touch screen, hold it first.' + (moved() ? ' <button type="button" data-wr-usual="1">Back to the usual order</button>' : "") + "</div>" : "") +
       '<input class="wr-q" type="search" placeholder="Find one of ' + (doc.lists || []).length + ' lists" aria-label="Find a list" autocomplete="off" value="' + esc(q || "") + '"><div class="wr-b">' + panelRows(doc, open, q) + "</div>";
   }
   var CSS = ".wr-bar{display:flex;flex-direction:column;align-items:center;gap:3px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:4px 0 10px;min-height:0;flex:1 1 0;width:100%}.wr-bar::-webkit-scrollbar{display:none}" +
@@ -128,27 +162,85 @@
     ".wr-bar svg{width:17px;height:17px}.wr-bar b{font:700 9px/1.1 'IBM Plex Mono',Consolas,monospace;color:#c3c8d2}.wr-l i{position:absolute;left:3px;top:7px;bottom:7px;width:3px;border-radius:2px}.wr-l u{position:absolute;right:3px;top:3px;width:6px;height:6px;border-radius:50%;background:#fcd34d}.wr-sep{flex:none;width:24px;height:1px;background:#2a2e39;margin:4px 0}" +
     ".wr-panel{background:#0f1218;color:#d1d4dc;display:flex;flex-direction:column;font:13px/1.35 Inter,'Segoe UI',system-ui,sans-serif}.wr-h{display:flex;align-items:center;gap:8px;padding:11px 12px;border-bottom:1px solid #232733}.wr-h span{flex:1;font-weight:700;color:#e8ebf1}.wr-h a{color:#4da3ff;font-size:12px;text-decoration:none}.wr-x{border:0;background:transparent;color:#a6acb8;cursor:pointer;font-size:13px;padding:4px 6px}" +
     ".wr-q{margin:10px 12px 6px;padding:8px 10px;border:1px solid #2a2e39;border-radius:8px;background:#0b0c0f;color:#e8ebf1;font:inherit}.wr-b{overflow-y:auto;flex:1;padding:0 6px 14px;min-height:0}.wr-r{display:flex;align-items:center}.wr-o{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;border:0;background:transparent;color:inherit;font:inherit;padding:5px 6px;border-radius:8px;cursor:pointer}.wr-o:hover{background:#1a1f2a}" +
-    ".wr-n{flex:1;min-width:0;font-size:12.5px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere}.wr-n em{display:block;font-style:normal;color:#8a91a0;font-size:11px}.wr-n strong{color:#fcd34d;font-weight:600}.wr-v{font-weight:700;font-size:15px}.wr-p{border:0;background:transparent;color:#5b6270;cursor:pointer;padding:6px}.wr-p:hover,.wr-p.on{color:#fcd34d}.wr-none{padding:14px;color:#8a91a0}" +
+    ".wr-n{flex:1;min-width:0;font-size:12.5px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere}.wr-n em{display:block;font-style:normal;color:#8a91a0;font-size:11px}.wr-n strong{color:#fcd34d;font-weight:600}.wr-v{font-weight:700;font-size:15px}.wr-p{border:0;background:transparent;color:#5b6270;cursor:pointer;padding:6px}.wr-p:hover,.wr-p.on{color:#fcd34d}.wr-none{padding:14px;color:#8a91a0}.wr-t{padding:9px 14px 0;color:#8a91a0;font-size:11.5px}.wr-t button{border:0;background:transparent;color:#4da3ff;font:inherit;padding:0;cursor:pointer}.wr-bar button.wr-drag{background:#2b3550;box-shadow:0 0 0 1px #4da3ff,0 6px 16px rgba(0,0,0,.5);z-index:2;cursor:grabbing}.wr-bar.wr-moving{touch-action:none;user-select:none}" +
     ".wr-panel .wb-tag{width:44px;height:40px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1px solid;background:#0b0c0f;flex:none}.wr-panel .wb-tag svg{width:17px;height:17px}.wr-panel .wb-tag b{font:700 9.5px/1 'IBM Plex Mono',Consolas,monospace}";
 
   /* one bar and its panel, wired. o: bar (element), panel (element), load (→ Promise of the document), open(href, name), width(px of the panel or 0) */
   function mount(o) {
     var d = o.bar.ownerDocument, S = { doc: null, open: null, q: "" };
     if (!d.getElementById("wr-css")) { var st = d.createElement("style"); st.id = "wr-css"; st.textContent = CSS; d.head.appendChild(st); }
-    function draw() { if (S.doc) { var y = o.bar.scrollTop; o.bar.innerHTML = railHtml(S.doc, S.open); o.bar.scrollTop = y; } }
+    function draw() { if (S.doc && !(M && M.up)) { var y = o.bar.scrollTop; o.bar.innerHTML = railHtml(S.doc, S.open); o.bar.scrollTop = y; } }
     function panel(k) {
       S.open = k && k !== S.open ? k : null; S.q = "";
       o.panel.hidden = !S.open; if (S.open) o.panel.innerHTML = panelHtml(S.doc, S.open, "");
       draw(); if (o.width) o.width(S.open ? 340 : 0);
     }
     function go(id) { var x = S.doc.lists.filter(function (l) { return l.id === id; })[0]; if (x) o.open(href(x), x.n); }
+    /* ---- moving an icon: drag it up or down. Lists stay with lists and kinds with kinds; the click that ends a drag opens nothing. */
+    var M = null;
+    function mates(b) { var k = b.classList.contains("wr-l") ? "wr-l" : "wr-k"; return [].filter.call(o.bar.children, function (x) { return x.classList && x.classList.contains(k) && x.getAttribute("data-wr-g") !== "ALL"; }); }
+    function kept() {
+      var a = [], k = [];
+      [].forEach.call(o.bar.children, function (x) { if (x.hasAttribute("data-wr-l")) a.push(x.getAttribute("data-wr-l")); else if (x.hasAttribute("data-wr-g") && x.getAttribute("data-wr-g") !== "ALL") k.push(x.getAttribute("data-wr-g")); });
+      return [a, k];
+    }
+    function save(b) { var k = kept(); if (b.classList.contains("wr-l")) arrange(k[0], null); else arrange(null, k[1]); }
+    function lift() { if (!M || M.up) return; M.up = true; M.b.classList.add("wr-drag"); o.bar.classList.add("wr-moving"); try { M.b.setPointerCapture(M.id); } catch (e) {} }
+    function place(y) {
+      var L = mates(M.b), i = L.indexOf(M.b);
+      for (var j = 0; j < L.length; j++) {
+        var q = L[j].getBoundingClientRect(), mid = q.top + q.height / 2;
+        if (j < i && y < mid) { o.bar.insertBefore(M.b, L[j]); M.changed = true; return; }
+        if (j > i && y > mid && (j === L.length - 1 || y < L[j + 1].getBoundingClientRect().top + q.height / 2)) { o.bar.insertBefore(M.b, L[j].nextSibling); M.changed = true; return; }
+      }
+    }
+    function edge() {
+      if (!M || !M.up) return;
+      var q = o.bar.getBoundingClientRect(), s = M.y < q.top + 34 ? -9 : M.y > q.bottom - 34 ? 9 : 0;
+      if (s) { o.bar.scrollTop += s; place(M.y); }
+      M.f = root.requestAnimationFrame ? root.requestAnimationFrame(edge) : 0;
+    }
+    function drop(cancel) {
+      if (!M) return;
+      clearTimeout(M.t); if (M.f && root.cancelAnimationFrame) root.cancelAnimationFrame(M.f);
+      var m = M; M = null;
+      m.b.classList.remove("wr-drag"); o.bar.classList.remove("wr-moving");
+      if (m.up) { S.quiet = Date.now(); if (cancel) draw(); else if (m.changed) save(m.b); }
+    }
+    o.bar.addEventListener("pointerdown", function (e) {
+      var b = e.target.closest ? e.target.closest("button") : null;
+      if (!b || e.button || b.getAttribute("data-wr-g") === "ALL") return;
+      M = { b: b, id: e.pointerId, y0: e.clientY, y: e.clientY, touch: e.pointerType === "touch" };
+      if (M.touch) M.t = setTimeout(function () { lift(); edge(); }, 380);
+    });
+    o.bar.addEventListener("pointermove", function (e) {
+      if (!M || e.pointerId !== M.id) return;
+      M.y = e.clientY;
+      if (!M.up) { if (Math.abs(e.clientY - M.y0) < 6) return; if (M.touch) { drop(true); return; } lift(); edge(); }
+      e.preventDefault(); place(e.clientY);
+    });
+    o.bar.addEventListener("pointerup", function () { drop(false); });
+    o.bar.addEventListener("pointercancel", function () { drop(true); });
+    o.bar.addEventListener("touchmove", function (e) { if (M && M.up) e.preventDefault(); }, { passive: false });
+    o.bar.addEventListener("contextmenu", function (e) { if (M && M.touch) e.preventDefault(); });
+    o.bar.addEventListener("dragstart", function (e) { e.preventDefault(); });
+    o.bar.addEventListener("keydown", function (e) {
+      var b = e.target, up = e.key === "ArrowUp";
+      if (!e.altKey || !(up || e.key === "ArrowDown") || !b.closest || !b.closest("button") || b.getAttribute("data-wr-g") === "ALL") return;
+      var L = mates(b), i = L.indexOf(b), n = L[i + (up ? -1 : 1)];
+      e.preventDefault(); e.stopPropagation();
+      if (!n) return;
+      o.bar.insertBefore(b, up ? n : n.nextSibling); save(b); b.focus();
+    });
     function click(e) {
-      var t = e.target.closest ? e.target.closest("[data-wr-l],[data-wr-g],[data-wr-pin],[data-wr-close],[data-wr-page]") : null;
+      if (S.quiet && Date.now() - S.quiet < 350 && o.bar.contains(e.target)) { S.quiet = 0; e.preventDefault(); e.stopPropagation(); return; }
+      var t = e.target.closest ? e.target.closest("[data-wr-l],[data-wr-g],[data-wr-pin],[data-wr-close],[data-wr-page],[data-wr-usual]") : null;
       if (!t) return;
       e.preventDefault(); e.stopPropagation();
       if (t.hasAttribute("data-wr-g")) panel(t.getAttribute("data-wr-g"));
       else if (t.hasAttribute("data-wr-l")) go(t.getAttribute("data-wr-l"));
       else if (t.hasAttribute("data-wr-pin")) { pin(S.doc, t.getAttribute("data-wr-pin")); var b = o.panel.querySelector(".wr-b"), y = b.scrollTop; b.innerHTML = panelRows(S.doc, S.open, S.q); b.scrollTop = y; draw(); }
+      else if (t.hasAttribute("data-wr-usual")) { usual(); draw(); o.panel.innerHTML = panelHtml(S.doc, S.open, ""); }
       else if (t.hasAttribute("data-wr-close")) panel(null);
       else o.open(PAGE, "Watchlist barometers");
     }
@@ -176,7 +268,7 @@
       open: function (h, n) { m.close(); var f = root.jhBbGo && root.jhBbGo.openPage; if (f) f(h, n); else root.location.href = h; } });
     d.addEventListener("pointerdown", function (e) { if (!pn.hidden && !pn.contains(e.target) && !bar.contains(e.target)) m.close(); });
   }
-  var api = { DOC: DOC, PAGE: PAGE, MAIN: MAIN, GROUPS: G, CSS: CSS, VERDICT: VERDICT, esc: esc, svg: svg, rgb: rgb, state: state, tile: tile, tip: tip, href: href, onBar: onBar, pin: pin, railHtml: railHtml, panelHtml: panelHtml, panelRows: panelRows, mount: mount };
+  var api = { DOC: DOC, PAGE: PAGE, MAIN: MAIN, GROUPS: G, CSS: CSS, VERDICT: VERDICT, esc: esc, svg: svg, rgb: rgb, state: state, call: call, votes: votes, ABOUT: ABOUT, tile: tile, tip: tip, href: href, onBar: onBar, kinds: kinds, arrange: arrange, usual: usual, predicts: predicts, ordered: ordered, pin: pin, railHtml: railHtml, panelHtml: panelHtml, panelRows: panelRows, mount: mount };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.JHWatchRail = api;
   if (root.document && root.document.addEventListener) { if (root.document.readyState === "loading") root.document.addEventListener("DOMContentLoaded", chart); else chart(); }
