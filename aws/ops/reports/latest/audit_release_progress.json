@@ -1,14 +1,24 @@
 {
-  "observed_at": "2026-12-26T18:33:51.140241+00:00",
+  "observed_at": "2026-12-26T18:38:53.107019+00:00",
   "runs": [
+    {
+      "id": 51991070394,
+      "path": ".github/workflows/pages.yml",
+      "head_sha": "cfd756263495b8fce0744aead192edc1df2adc6a",
+      "status": "pending",
+      "conclusion": null,
+      "created_at": "2026-12-26T18:37:56Z",
+      "updated_at": "2026-12-26T18:37:57Z",
+      "jobs": []
+    },
     {
       "id": 51990484022,
       "path": ".github/workflows/pages.yml",
       "head_sha": "65d3c1d28a79d51877edb86f263a92a7e9302bdb",
-      "status": "pending",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "cancelled",
       "created_at": "2026-12-26T18:33:04Z",
-      "updated_at": "2026-12-26T18:33:05Z",
+      "updated_at": "2026-12-26T18:37:57Z",
       "jobs": []
     },
     {
@@ -25,10 +35,10 @@
       "id": 51990339329,
       "path": ".github/workflows/deploy-workers.yml",
       "head_sha": "d8dce3029fdf0f93eb0ca33480dcd1a0cceea13d",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-12-26T18:31:53Z",
-      "updated_at": "2026-12-26T18:33:41Z",
+      "updated_at": "2026-12-26T18:35:25Z",
       "jobs": [
         {
           "id": 160746857865,
@@ -131,10 +141,10 @@
         {
           "id": 160747500960,
           "name": "Deploy changed Workers",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "started_at": "2026-12-26T18:33:40Z",
-          "completed_at": null,
+          "completed_at": "2026-12-26T18:35:24Z",
           "steps": [
             {
               "number": 1,
@@ -147,90 +157,114 @@
             {
               "number": 2,
               "name": "Checkout",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-26T18:33:43Z",
-              "completed_at": null
+              "completed_at": "2026-12-26T18:34:31Z"
             },
             {
               "number": 3,
               "name": "Configure AWS credentials",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T18:34:31Z",
+              "completed_at": "2026-12-26T18:34:31Z"
             },
             {
               "number": 4,
               "name": "Set up Node",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T18:34:31Z",
+              "completed_at": "2026-12-26T18:34:34Z"
             },
             {
               "number": 5,
               "name": "Install wrangler",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T18:34:34Z",
+              "completed_at": "2026-12-26T18:34:40Z"
             },
             {
               "number": 6,
               "name": "Detect changed Workers",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T18:34:40Z",
+              "completed_at": "2026-12-26T18:34:40Z"
             },
             {
               "number": 7,
               "name": "Fetch AI_CHAT_TOKEN from SSM",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T18:34:40Z",
+              "completed_at": "2026-12-26T18:34:49Z"
             },
             {
               "number": 8,
               "name": "Deploy each changed Worker",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T18:34:49Z",
+              "completed_at": "2026-12-26T18:35:16Z"
             },
             {
               "number": 9,
               "name": "Retain complete Worker evidence",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T18:35:16Z",
+              "completed_at": "2026-12-26T18:35:17Z"
             },
             {
               "number": 10,
               "name": "Commit exact Worker receipt and full code capture",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T18:35:17Z",
+              "completed_at": "2026-12-26T18:35:21Z"
             },
             {
               "number": 11,
               "name": "Summary",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T18:35:21Z",
+              "completed_at": "2026-12-26T18:35:21Z"
+            },
+            {
+              "number": 20,
+              "name": "Post Set up Node",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T18:35:21Z",
+              "completed_at": "2026-12-26T18:35:21Z"
+            },
+            {
+              "number": 21,
+              "name": "Post Configure AWS credentials",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T18:35:21Z",
+              "completed_at": "2026-12-26T18:35:21Z"
             },
             {
               "number": 22,
               "name": "Post Checkout",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T18:35:21Z",
+              "completed_at": "2026-12-26T18:35:21Z"
+            },
+            {
+              "number": 23,
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T18:35:21Z",
+              "completed_at": "2026-12-26T18:35:21Z"
             }
           ]
         }
@@ -469,65 +503,65 @@
             {
               "number": 7,
               "name": "Frontend + worker behavioural tests",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-26T18:30:57Z",
-              "completed_at": null
+              "completed_at": "2026-12-26T18:36:22Z"
             },
             {
               "number": 8,
               "name": "Public page source syntax and regression gate",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T18:36:22Z",
+              "completed_at": "2026-12-26T18:36:30Z"
             },
             {
               "number": 9,
               "name": "Required sovereign page dependency reaches the artifact",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T18:36:30Z",
+              "completed_at": "2026-12-26T18:36:30Z"
             },
             {
               "number": 10,
               "name": "Engine wiring registry must match what the pages declare (audit 2026-09-08 C-6)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T18:36:30Z",
+              "completed_at": "2026-12-26T18:36:31Z"
             },
             {
               "number": 11,
               "name": "Forbid [object Object] / undefined% literals in any page (page-gate, now blocking)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T18:36:31Z",
+              "completed_at": "2026-12-26T18:36:31Z"
             },
             {
               "number": 12,
               "name": "Offline build boundary regression gate",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T18:36:31Z",
+              "completed_at": "2026-12-26T18:36:32Z"
             },
             {
               "number": 13,
               "name": "Public artifact boundary regression",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T18:36:32Z",
+              "completed_at": "2026-12-26T18:36:32Z"
             },
             {
               "number": 14,
               "name": "Assemble lean site artifact",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-26T18:36:32Z",
               "completed_at": null
             },
             {
