@@ -185,7 +185,11 @@ def counted(d, t, m, spx):
         if len(L) < 5:
             return None
         X = {r["s"]: ago(t.X[t.ix[r["s"]]], 0) for r in L}
-        at = GROWS.get(tag)
+        at, kind = GROWS.get(tag), {}
+        for r in L:
+            kind.setdefault(r["s"][12:], []).append(r)
+        if max(map(len, kind.values())) >= 8:
+            L = max(kind.values(), key=len)                                            # one measure, so that a country counts once
         up = int(sum(X[r["s"]] > at for r in L)) if at is not None else int(sum(r["y"] > 0 for r in L))
         z = sorted((r for r in L if r["z"] is not None), key=lambda r: -r["z"])
         sh = up / len(L)

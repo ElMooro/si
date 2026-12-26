@@ -16,6 +16,7 @@ import docs
 import edge
 import feeds
 import grid as G
+import ideas
 import meaning as W
 import model as M
 import names as N
@@ -109,6 +110,7 @@ def compute(bank, lists, cat, frozen, events, today, month, called=None):
             facts[s].update(name=names.get(s) or "", by=S[s][3], how=how[s][0], open=all(docs.provider_open(bank.m.get(p, {}).get("p"), bank.m.get(p, {}).get("via")) for p in part), **({"from": part[0]} if len(part) == 1 else {}))
         elif m.get("p") in ("jh-sizes", "jh-breadth"):
             facts[s]["how"] = "built"
+    claims = ideas.build(t, T, rec, events)
     spx13 = float(np.exp(T["spx"][-1] - T["spx"][-14]) - 1) * 100
     why = W.purposes()
     for p in why.values():
@@ -125,6 +127,7 @@ def compute(bank, lists, cat, frozen, events, today, month, called=None):
             continue
         d = docs.list_doc(t, T, rec, lid, name, rows, cat[lid], r, *got, facts, tops, today, Y, strip)
         d.update(why.get(cat[lid]["t"]) or {"v": "tide", "ask": "What does this list say?", "hi": "It points up", "lo": "It points down"}, ver=docs.VERSION)
+        d["idea"] = claims.get(cat[lid]["t"], [])
         won = None if d["hi"] else docs.counted(d, t, got[2], spx13)
         d["ans"] = won[0] if won else docs.answer(d, t, got[2], cat[lid]["t"] in W.PLAIN)
         if won:
