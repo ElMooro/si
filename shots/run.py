@@ -14,6 +14,10 @@ def go(route):
     x=headers_for(route.request.url,False); route.continue_(headers={**route.request.headers,**x}) if x else route.continue_()
 with sync_playwright() as p:
     b=p.chromium.launch(channel='chrome')
+    if P.get('chart'):
+        sys.path.insert(0,'shots'); import chart
+        def ctx(b,vp): c=b.new_context(viewport={'width':vp[0],'height':vp[1]}); c.add_cookies([cookie()]); c.route('**/*',go); return c
+        chart.run(b,ctx,S)
     for vp in P['sizes']:
         c=b.new_context(viewport={'width':vp[0],'height':vp[1]}); c.add_cookies([cookie()]); c.route('**/*',go); g=c.new_page(); er=[]; g.on('pageerror',lambda e:er.append(str(e)[:200]))
         for s in P['shots']:
