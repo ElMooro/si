@@ -1,10 +1,17 @@
 import asyncio,json,os
 from playwright.async_api import async_playwright
-async def main(P,S,O,cookie,headers_for,W=8):
+async def main(P,S,O,cookie,headers_for,W=10):
     out=[]; q=list(P['sweep']); vp=P.get('sweep_size',[1440,900])
     async with async_playwright() as p:
         b=await p.chromium.launch(channel='chrome')
+        T={}
         async def go(route):
+            path=route.request.url.split('?')[0].split('justhodl.ai/',1)[-1]
+            if 'justhodl.ai/' in route.request.url and path in P['files'] and os.path.isfile(path): return await route.fulfill(status=200,body=open(path,'rb').read(),headers={'content-type':'application/javascript; charset=utf-8'})
+            if path=='data/watch-barometers/topics.json':
+                if not T:
+                    r=await route.fetch(headers={**route.request.headers,**(headers_for(route.request.url,False) or {})}); T['d']=await r.json(); T['d']['pages']=json.load(open('shots/pages.json'))
+                return await route.fulfill(status=200,body=json.dumps(T['d']),headers={'content-type':'application/json'})
             x=headers_for(route.request.url,False)
             await (route.continue_(headers={**route.request.headers,**x}) if x else route.continue_())
         async def work():
@@ -14,8 +21,9 @@ async def main(P,S,O,cookie,headers_for,W=8):
                     await g.goto(S+'/'+n+'.html',wait_until='domcontentloaded',timeout=40000)
                     try: await g.wait_for_selector('[data-jh-we]',timeout=20000,state='attached')
                     except Exception: r['no']=1
-                    await g.wait_for_timeout(700)
+                    await g.wait_for_timeout(2500)
                     r.update(await g.evaluate("""()=>{const e=document.querySelector('.jh-we');const q=e&&e.getBoundingClientRect();return {over:document.documentElement.scrollWidth-innerWidth,h:q?Math.round(q.height):null,top:q?Math.round(q.top+scrollY):null,url:location.pathname,t:e?e.innerText.slice(0,90):null}}"""))
+                    await g.screenshot(path=O+'/p-%s-%d.jpg'%(n,vp[0]),type='jpeg',quality=45)
                 except Exception as e: r['err']=str(e)[:160]
                 r['er']=er[:2]; out.append(r); await c.close()
         await asyncio.gather(*[work() for _ in range(W)])

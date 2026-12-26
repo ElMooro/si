@@ -1,4 +1,4 @@
-/* jh-watch-edge.js 2.0.0 (2026-12-26) jh-reskin-skip - on an engine's own page: what his watchlists say about the same subject.
+/* jh-watch-edge.js 2.1.0 (2026-12-26) jh-reskin-skip - on an engine's own page: what his watchlists say about the same subject.
  * Khalid, 2026-12-26: "make sure you implement those finding into all my different engines where needed to enehance them"; 21:02 UTC: "enrich all
  * my different engines from there. I have spent years in these watchlists so i trust them a lot".
  * topics.json (scripts/watch_barometers/topics.py) holds one reading for each subject, made of all his lists about it, with what followed
@@ -72,6 +72,11 @@
   function full(t, e, T) {
     return "<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px 30px'><div style='min-width:0'><div style='color:#a7adba;font-size:13px'>" + esc(t.q) + "</div><div style='font-size:21px;font-weight:700;line-height:1.25;color:" + color(t) + "'>" + esc(say(t)) + "</div>" + bar(t) + "<p style='margin:8px 0 0;font-size:13.5px'>" + proof(t) + "</p>" + helps(e, T) + ideas(t) + "</div><div style='min-width:0'>" + line(t) + "<div style='margin-top:10px'>" + odds(t) + "</div></div></div>" + lists(t, 8);
   }
+  /* on an engine's page: the answer beside the market's line, the odds and the lists one press away, open where the link held up or helps the engine */
+  function brief(t, e, T) {
+    var open = t.v === "held" || (e && e.topic && e.topic.adds && e.topic.id === t.id);
+    return "<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:10px 30px'><div style='min-width:0'><div style='color:#a7adba;font-size:13px'>" + esc(t.q) + "</div><div style='font-size:21px;font-weight:700;line-height:1.25;color:" + color(t) + "'>" + esc(say(t)) + "</div>" + bar(t) + "<p style='margin:8px 0 0;font-size:13.5px'>" + proof(t) + "</p>" + helps(e, T) + ideas(t) + "</div><div style='min-width:0'>" + line(t) + "</div></div><details" + (open ? " open" : "") + " style='margin-top:10px'><summary style='cursor:pointer;color:" + BLUE + ";font-size:13px'>The " + (t.n > 1 ? t.n + " lists" : "list") + " behind it, and how often it followed</summary><div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:4px 30px;margin-top:4px'><div style='min-width:0'>" + lists(t, 8) + "</div><div style='min-width:0;margin-top:8px'>" + odds(t) + "</div></div></details>";
+  }
   function small(t) {
     var k = fifth(t.now), p = t.odds[1][1][k][0], u = t.odds[1][0][0], l = t.lists.filter(function (x) { return x[4] === (side(t) || 1); })[0] || t.lists[0];
     return "<div style='min-width:0;padding:10px 12px;border:1px solid rgba(127,140,165,.22);border-radius:9px'><div style='color:#a7adba;font-size:12.5px'>" + esc(t.q) + "</div><div style='font-weight:700;color:" + color(t) + "'>" + esc(say(t)) + "</div>" + bar(t) + "<div style='font-size:12px;color:" + GREY + "'>" + (ok(p) ? "After readings like this " + esc(t.hit) + " " + pct(p) + " of the time since " + t.cut + ", usual " + pct(u) + "." : "") + (t.v === "held" ? " Held up in both periods." : t.v === "leans" ? " Leaned the right way in both." : "") + "</div>" + (l ? "<a href='" + href(l[0]) + "' style='font-size:12px;color:" + BLUE + "'>" + t.n + " lists, first " + esc(l[1]) + "</a>" : "") + "</div>";
@@ -84,26 +89,41 @@
     if (all) ids.sort(function (a, b) { return rank(T[a]) - rank(T[b]); });
     if (e && e.topic && e.topic.adds && T[e.topic.id]) ids = [e.topic.id].concat(ids.filter(function (k) { return k !== e.topic.id; }));      // the subject its lists were shown to help with
     var first = ids[0], rest = ids.slice(1), grid = "<div style='display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px;margin-top:12px'>";
-    return "<section class='jh-we' data-jh-chrome='1' style='margin:14px 0;padding:14px 18px;border:1px solid rgba(127,140,165,.28);border-left:3px solid " + color(T[first]) + ";border-radius:10px;background:#0f1218;font:14px/1.5 Inter,system-ui,sans-serif;color:#e8ebf1;text-align:left'><div style='font-size:12px;color:#a7adba;margin-bottom:6px'>What your watchlists say here <span style='color:" + GREY + "'>· " + T[first].n + " lists read as one</span></div>" + full(T[first], e, T) +
+    return "<section class='jh-we' data-jh-chrome='1' style='margin:14px 0;padding:14px 18px;border:1px solid rgba(127,140,165,.28);border-left:3px solid " + color(T[first]) + ";border-radius:10px;background:#0f1218;font:14px/1.5 Inter,system-ui,sans-serif;color:#e8ebf1;text-align:left'><div style='font-size:12px;color:#a7adba;margin-bottom:6px'>What your watchlists say here <span style='color:" + GREY + "'>· " + T[first].n + " lists read as one</span></div>" + brief(T[first], e, T) +
       (rest.length ? all ? "<details style='margin-top:12px'><summary style='cursor:pointer;color:" + BLUE + "'>The other " + rest.length + " subjects of your lists</summary>" + grid + rest.map(function (k) { return small(T[k]); }).join("") + "</div></details>" : grid + rest.map(function (k) { return small(T[k]); }).join("") + "</div>" : "") + "</section>";
   }
-  var api = { version: "2.0.0", html: html, page: page, say: say, proof: proof, small: small, full: full, color: color, side: side, rank: rank };
+  var api = { version: "2.1.0", html: html, page: page, say: say, proof: proof, small: small, full: full, brief: brief, color: color, side: side, rank: rank };
   root.JHWatchEdge = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (!root.document) return;
   function get(u) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
+  /* right under the page's title and its first lines, whatever the page is built of */
+  var BIG = "section:not(.jh-we),table,canvas,article,[class*=card],[class*=panel],[class*=grid],[class*=chart],[class*=tile],[id*=chart]", ROOM = "main, .container, .wrap, .page, .shell, #app, #root";
+  function seat(d) {
+    var h = [].filter.call(document.querySelectorAll("h1"), function (x) { return x.offsetHeight && !x.closest("nav,footer,dialog,.jhnav-drawer"); })[0], p = h, q, room;
+    if (!h) { room = document.querySelector(ROOM); if (!room || !room.offsetHeight) return false; room.insertBefore(d, room.firstChild); return true; }
+    while ((q = p.parentElement) && q !== document.body) {
+      var row = /flex|grid/.test(getComputedStyle(q).display) && !/column/.test(getComputedStyle(q).flexDirection);
+      if (q.matches(ROOM) && !row || !row && q.querySelector(BIG)) break;
+      p = q;
+    }
+    while (p.nextElementSibling && /^(P|SMALL|NAV)$/.test(p.nextElementSibling.tagName) && p.parentElement !== document.body) p = p.nextElementSibling;          // the lines that say what the page is stay with its title
+    if (p.parentElement === document.body) {
+      room = [].filter.call(document.querySelectorAll(ROOM), function (x) { return !x.contains(p) && !p.contains(x) && x.offsetHeight; })[0];
+      if (room) { room.insertBefore(d, room.firstChild); return true; }
+      d.style.margin = "14px auto"; d.style.maxWidth = "min(1400px, calc(100% - 32px))";
+    }
+    p.parentNode.insertBefore(d, p.nextSibling); return true;
+  }
   function mount() {
     var at = page(location.pathname); if (at === "barometers") return;
     Promise.all([get(TOPICS), get(EDGE).catch(function () { return null; })]).then(function (a) {
       var h = html(a[0], a[1], at); if (!h || document.querySelector(".jh-we")) return;
-      var d = document.createElement("div"); d.innerHTML = h; d = d.firstChild;
-      var h1 = document.querySelector(".container h1, main h1, h1"), box = h1 ? h1.closest(".container") || h1.closest("main") || document.body : document.querySelector("main, .container, .wrap, #app, #root");
-      if (!box) return;
-      var first = box.querySelector("section:not([data-jh-chrome])"), p = h1;
-      if (first && first.parentNode && !(h1 && first.contains(h1))) first.parentNode.insertBefore(d, first);
-      else if (h1) { while (p.parentNode && p.parentNode !== box) p = p.parentNode; box.insertBefore(d, p.nextSibling); }
-      else box.insertBefore(d, box.firstChild);
-      document.body.setAttribute("data-jh-we", at);
+      var d = document.createElement("div"), n = 0; d.innerHTML = h; d = d.firstChild;
+      (function put() {                                                             // a page that draws itself late, or draws itself again, gets it back
+        if (!document.contains(d) && seat(d)) document.body.setAttribute("data-jh-we", at);
+        if (n++ < 9) setTimeout(put, n < 5 ? 900 : 3000);
+      })();
     }).catch(function (x) { if (root.console) root.console.warn("watchlist lines:", x && x.message || x); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
