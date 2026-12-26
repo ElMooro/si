@@ -48,6 +48,15 @@ OPEN = {
     "justhodl-ai-proxy": re.compile(r"^$"),
     "justhodl-yahoo-proxy": re.compile(r"^/(health)?$"),
 }
+
+
+def answered_before_the_lock():
+    """What the data proxy's crawler gate answers itself, with a fixed text of its own, before the lock is asked. Read from the Worker, so the two can't drift apart."""
+    gate = (ROOT / "cloudflare/workers/justhodl-data-proxy/src/crawler-gate.js").read_text()
+    return set(re.findall(r'if \(url\.pathname === "([^"]+)" && url\.hostname\.endsWith\("\.workers\.dev"\)\) \{\s*return new Response\(method === "HEAD" \? null : WORKER_ROBOTS,', gate))
+
+
+OPEN["justhodl-data-proxy"] = re.compile("%s|^(%s)$" % (OPEN["justhodl-data-proxy"].pattern, "|".join(map(re.escape, sorted(answered_before_the_lock()))) or "(?!)"))
 OPEN_FILES = re.compile(r"^data/desktop/(latest\.yml|JustHodl-Setup[\w.-]*|phone/(latest\.json|ui-\d+\.json|[\w.-]+\.apk)|[\w.-]+\.(exe|blockmap|yml|apk))$")
 LINE = re.compile(r'^\S+ \S+ \[([^\]]+)\] (\S+) (\S+) \S+ (\S+) (\S+) (?:"[^"]*"|-) (\S+) (\S+) (\S+) (\S+) (\S+) (\S+) ("[^"]*"|-) ("[^"]*"|-)')
 CLOUDFLARE = """173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17
@@ -160,6 +169,36 @@ def summed(findings):
     return dict(c)
 
 
+def totals(record):
+    record["total_since_the_lock"] = {k: sum(v[k] for v in record["days"].values()) + record.get("before", {}).get(k, 0) for k in ("strangers_who_got_something", "refused", "old_pass_tried_by_strangers")}
+
+
+def settle(record, details, now):
+    """Earlier findings judged again by today's list of what is open on purpose: what turns out to be on it is taken off the count, and the record says so. -> the details that changed"""
+    worker_of, changed = {v: k for k, v in WORKERS.items()}, []
+    for name, d in details:
+        off = 0
+        for place, rows in d.get("findings", {}).items():
+            fine = [x for x in rows if place in worker_of and x[1] == "nothing carried" and OPEN[worker_of[place]].match(x[2] or "")]
+            day = record.get("days", {}).get(d["until"][:10])
+            if not fine or not day:
+                continue
+            n = sum(x[0] for x in fine)
+            day["strangers_who_got_something"] -= n
+            day["by_place"][place]["got"] -= n
+            d["findings"][place] = [x for x in rows if x not in fine]
+            d.setdefault("open_on_purpose", []).extend([place, *x] for x in fine)
+            off += n
+        if off:
+            changed.append((name, d))
+            record.setdefault("corrected", []).append({"day": d["until"][:10], "counted_by_mistake": off, "corrected_at": now})
+    if changed:
+        totals(record)
+        if not record["total_since_the_lock"]["strangers_who_got_something"]:
+            record.pop("last_success_seen", None)
+    return changed
+
+
 def add_window(record, window, now):
     """The window's counts go into its day. A record holds 60 days."""
     days = record.setdefault("days", {})
@@ -172,7 +211,7 @@ def add_window(record, window, now):
         x["refused"] += refused
     for k in sorted(days)[:-60]:
         del days[k]
-    record["total_since_the_lock"] = {k: sum(v[k] for v in days.values()) + record.get("before", {}).get(k, 0) for k in ("strangers_who_got_something", "refused", "old_pass_tried_by_strangers")}
+    totals(record)
     if window.get("strangers_who_got_something"):
         record["last_success_seen"] = now
     return record
@@ -498,6 +537,9 @@ def run():
     store.put("detail/%s.json" % until.strftime("%Y-%m-%dT%H%M"), detail)
     his = {k: v for k, v in state.get("his", {}).items() if v >= (now - timedelta(days=45)).isoformat()}
     his.update({n: now.isoformat() for n in extra["his"]})
+    if record.get("total_since_the_lock", {}).get("strangers_who_got_something"):
+        for name, d in settle(record, earlier(store), now.isoformat()):
+            store.put(name, d)
     record = add_window(record, window, now.isoformat())
     record.update(looked_at=now.isoformat(), looks=record.get("looks", 0) + 1, covers_until={"requests": until.isoformat(), "stored_files": f_until.isoformat(), "engine_addresses": a_until.isoformat()},
                   alarm=bool(window["strangers_who_got_something"]), last_look={"strangers_who_got_something": window["strangers_who_got_something"], "refused": window["refused"], "why": {k: summed(v) for k, v in findings.items() if v}},
@@ -554,11 +596,38 @@ def sealed(doc):
     return 0
 
 
+def earlier(store):
+    """[(name, detail)] of the last looks."""
+    keys = [o["Key"][len(HOME):] for p in store.s3.get_paginator("list_objects_v2").paginate(Bucket=PRIVATE, Prefix=HOME + "detail/") for o in p.get("Contents", [])][-200:]
+    with ThreadPoolExecutor(8) as ex:
+        return list(zip(keys, ex.map(lambda k: store.get(k, {}), keys)))
+
+
+def trace(worker, since, until, path, ip):
+    """The requests behind one finding, as Cloudflare kept them: when, what was asked, by what program, from where. Never a header that opens something."""
+    j = cloudflare("/workers/observability/telemetry/query", {
+        "queryId": "justhodl-stranger-trace", "timeframe": {"from": int(since.timestamp() * 1000), "to": int(until.timestamp() * 1000)}, "view": "events", "limit": 20, "dry": True,
+        "parameters": {"datasets": ["cloudflare-workers"], "limit": 20, "filters": [rule("$metadata.service", "eq", worker), rule(PATHKEY, "eq", path), rule(IP, "eq", ip), *GOT, *without(*CARRIED)]}})
+    out = []
+    for e in (((j.get("result") or {}).get("events") or {}).get("events")) or []:
+        ev = (e.get("$workers") or {}).get("event") or {}
+        q = ev.get("request") or {}
+        out.append({"at": e.get("timestamp"), "method": q.get("method"), "url": (q.get("url") or "").split("?")[0], "asked_with": sorted((ev.get("search") or {}).keys()), "program": (q.get("headers") or {}).get("user-agent"),
+                    "from": {k: (q.get("cf") or {}).get(k) for k in ("asn", "asOrganization", "country", "city")}, "answer": ev.get("response")})
+    return out
+
+
 def detail():
-    store = Store()
-    keys = [o["Key"] for p in store.s3.get_paginator("list_objects_v2").paginate(Bucket=PRIVATE, Prefix=HOME + "detail/") for o in p.get("Contents", [])][-200:]
-    docs = [store.get(k[len(HOME):], {}) for k in keys]
-    return sealed({"with_findings": [d for d in docs if d.get("findings") or d.get("tried")][-60:], "looks": len(docs)})
+    docs, worker_of, now = [d for _, d in earlier(Store())], {v: k for k, v in WORKERS.items()}, datetime.now(timezone.utc)
+    shown = [d for d in docs if d.get("findings") or d.get("tried") or d.get("open_on_purpose")][-60:]
+    traces, floor = [], now - timedelta(days=6, hours=20)
+    for d in shown[-10:]:
+        rows = [(place, *x) for place, v in d.get("findings", {}).items() for x in v] + [tuple(x) for x in d.get("open_on_purpose", [])]
+        for place, n, why, path, ip in rows[:10]:
+            if place in worker_of and why == "nothing carried" and datetime.fromisoformat(d["since"]) > floor:
+                traces.append({"place": place, "path": path, "requests": trace(worker_of[place], datetime.fromisoformat(d["since"]), datetime.fromisoformat(d["until"]), path, ip)})
+    every = {place: content(count(worker, [STATUS, PATHKEY], GOT + without(*CARRIED), max(LOCK_ON, floor), now)) for worker, place in WORKERS.items()}
+    return sealed({"with_findings": shown, "looks": len(docs), "traces": traces, "every_answer_to_nobody_in_particular": every})
 
 
 if __name__ == "__main__":

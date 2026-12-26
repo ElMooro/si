@@ -10,7 +10,7 @@ nuclear about it". The lock (`SIGN_IN_DOOR.md`) refuses strangers; this watch lo
 
 | Field | Meaning |
 |---|---|
-| `total_since_the_lock.strangers_who_got_something` | the answer. 0 = nobody. It never goes down |
+| `total_since_the_lock.strangers_who_got_something` | the answer. 0 = nobody. It goes down only when something counted turns out to be open on purpose; `corrected` then says how many and when |
 | `days.<date>.strangers_who_got_something`, `.by_place` | the same by day (UTC) and by place |
 | `last_success_seen` | when a look last found one; missing = never |
 | `last_look.why` | how many of each kind the last look found, by place |
@@ -50,3 +50,4 @@ By hand: `run`; `test` plants one harmless success and one refusal and reads the
 paths and addresses, sealed to the certificate given in `seal_to` (never put a detail in a public place). Details lie in the private bucket under `stranger-watch/detail/`.
 Costs about a dollar a month of log reads. Rules: `scripts/stranger_watch.py`; tests: `tests/deployment/test_stranger_watch.py`.
 A new address that is open on purpose goes into `OPEN` there, or it raises the alarm.
+The next look then takes it off the count by itself. What the data proxy's crawler gate answers with a fixed text of its own is read from the Worker's code.

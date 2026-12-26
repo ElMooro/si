@@ -82,3 +82,23 @@ def test_the_open_list_is_what_the_workers_leave_open():
     public = re.search(r"const PUBLIC = new Set\(\[([^\]]*)\]", door).group(1)
     assert all(w.OPEN["justhodl-door"].match(p) for p in re.findall(r"'([^']+)'", public)) and w.OPEN["justhodl-door"].match("/app-return.html")
     assert not any(w.OPEN["justhodl-door"].match(p) for p in ("/", "/chart.html", "/_door/p/quotes", "/_door/b/data/ai.json", "/nav-manifest.json"))
+
+
+def test_what_the_gate_answers_itself_is_a_fixed_text_and_no_alarm():
+    gate = (ROOT / "cloudflare/workers/justhodl-data-proxy/src/crawler-gate.js").read_text()
+    fixed = w.answered_before_the_lock()
+    assert len(fixed) == 1 and re.search(r'WORKER_ROBOTS = "User-agent: \*\\nDisallow: /\\n";', gate), "a rule for crawlers, 26 characters, and no data"
+    path = next(iter(fixed))
+    assert judge("justhodl-data-proxy", bare=[[1, path, OUT]])[0] == []
+    for other in ("/", "/health", path + "/x", "/data" + path, "/data/market-tape.json", ""):
+        assert judge("justhodl-data-proxy", bare=[[1, other, OUT]])[0] == [[1, "nothing carried", other, OUT]]
+
+
+def test_a_finding_that_was_on_purpose_comes_off_the_count_and_a_real_one_stays():
+    path, r = next(iter(w.answered_before_the_lock())), {}
+    w.add_window(r, {"day": "2026-12-26", "strangers_who_got_something": 3, "refused": 10, "by_place": {"the data proxy": (3, 10)}}, "2026-12-26T02:38:00")
+    docs = [("a", {"until": "2026-12-26T02:33:00+00:00", "findings": {"the data proxy": [[1, "nothing carried", path, OUT], [2, "nothing carried", "/data/market-tape.json", OUT]]}}), ("b", {"until": "2026-12-26T01:00:00+00:00", "findings": {}})]
+    changed = w.settle(r, docs, "2026-12-26T04:00:00")
+    assert [n for n, _ in changed] == ["a"] and changed[0][1]["findings"]["the data proxy"] == [[2, "nothing carried", "/data/market-tape.json", OUT]]
+    assert r["total_since_the_lock"]["strangers_who_got_something"] == 2 and r["days"]["2026-12-26"]["by_place"]["the data proxy"]["got"] == 2 and r["last_success_seen"]
+    assert r["corrected"] == [{"day": "2026-12-26", "counted_by_mistake": 1, "corrected_at": "2026-12-26T04:00:00"}] and w.settle(r, docs, "x") == []
