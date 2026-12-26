@@ -7945,6 +7945,13 @@
    "run_id": "51837704262",
    "sha256": "e25e7eede2a9e3789b348b400d4b463b3431ad095cb2ccec49b53b1502eac47a",
    "status": "success"
+  },
+  "aws/ops/ran/ops_16042_after_the_preflight_repair.py": {
+   "commit": "d9ab7354fe880ebda3a615e7fdb05617806f933c",
+   "recorded_at": "2026-12-26T15:47:29Z",
+   "run_id": "51969702849",
+   "sha256": "3d853bb448e124a63c53e83485efd966fa72e33e1d2dbdb38b77ffd4ef6c941f",
+   "status": "failure"
   }
  },
  "schema": "ops-ledger.v1"
