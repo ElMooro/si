@@ -602,20 +602,7 @@ same FTSE:SSSTMPA NYSE:STM
 same FTSE:SSNGT NYSE:NGG
 same FTSE:SSDBKG NYSE:DB
 same FTSE:SSDBKG.TR NYSE:DB
-same FTSE:SSVOLVB OTC:VLVLY
-same FTSE:SSISP OTC:ISNPY
-same FTSE:SSDAN OTC:DNKEY
-same FTSE:SSDAN.TR OTC:DNKEY
-same FTSE:SSAIR OTC:EADSY
-same FTSE:SSSRE.TR OTC:SSREY
-same FTSE:SSNDA OTC:NRDBY
-same FTSE:SSNDAS OTC:NRDBY
-same FTSE:SSUPM.TR OTC:UPMMY
 same FTSE:SSSTER.TR OTC:SEOAY
-same FTSE:SSUU OTC:UUGRY
-same FTSE:SSSTAN OTC:SCBFY
-same FTSE:SSDNB OTC:DNBBY
-same FTSE:SSSCAR OTC:SVCBY
 near DJ:P1ATO NYSE:TM
 near INDEX:DUTH INDEX:SUTH
 near INDEX:DTTH INDEX:SITH
@@ -742,23 +729,24 @@ near ICE:IC2LTSM NYSE:TSM
 # the second look, by what each ticker really is (2026-12-26, "We should keep working to fullfill the most"): an index of one share is
 # that share; a fund's other listing is the fund; a contract follows its commodity; a young fund follows the older one that holds the same
 SECOND = """
-near FTSE:SSAIR EURONEXT:AIR
-near FTSE:SSMCFP EURONEXT:MC
-near FTSE:SSDAN OTC:DNKEY
-near FTSE:SSDAN.TR OTC:DNKEY
-near FTSE:SSDNB OTC:DNBBY
-near FTSE:SSISP OTC:ISNPY
-near FTSE:SSKESK OTC:KKOYY
-near FTSE:SSNDA OTC:NRDBY
-near FTSE:SSNDAS OTC:NRDBY
-near FTSE:SSSAAB OTC:SAABY
-near FTSE:SSSCAR OTC:SVCBY
-near FTSE:SSSRE.TR OTC:SSREY
-near FTSE:SSSTAN OTC:SCBFY
-near FTSE:SSUPM.TR OTC:UPMMY
-near FTSE:SSUU OTC:UUGRY
-near FTSE:SSVAL OTC:VLMTY
-near FTSE:SSVOLVB OTC:VLVLY
+same FTSE:SSAIR EURONEXT:AIR
+same FTSE:SSMCFP EURONEXT:MC
+same FTSE:SSDAN OMXCOP:DANSKE
+px FTSE:SSDAN.TR OMXCOP:DANSKE
+same FTSE:SSDNB OSL:DNB
+same FTSE:SSISP MIL:ISP
+same FTSE:SSKESK OMXHEX:KESKOB
+same FTSE:SSNDA OMXHEX:NDA_FI
+same FTSE:SSNDAS OMXSTO:NDA_SE
+same FTSE:SSSAAB OMXSTO:SAAB_B
+same FTSE:SSSCAR OMXSTO:SCA_B
+px FTSE:SSSRE.TR SIX:SREN
+same FTSE:SSSTAN LSE:STAN
+px FTSE:SSUPM.TR OMXHEX:UPM
+same FTSE:SSUU LSE:UU.
+same FTSE:SSNIBEB OMXSTO:NIBE_B
+same FTSE:SSVAL OMXHEX:VALMT
+same FTSE:SSVOLVB OMXSTO:VOLV_B
 fund FTSE:FR10N.TR AMEX:PRF
 near FTSE:FR10QN AMEX:PRF
 near FTSE:FR10QN.TR AMEX:PRF
@@ -799,7 +787,7 @@ same PEPPERSTONE:OATS CBOT:ZO1!
 near PSECZ:PX-TR PSECZ:PX
 near PSECZ:PX-TRNET PSECZ:PX
 same NSE:BANKNIFTY1! NSE:BANKNIFTY
-near TSE:2066 TSE:1343
+near TSE:2066 AMEX:EWJ
 same FX_IDC:GIPUSD FX:GBPUSD
 same SIX:BARC NYSE:BCS/FX:GBPUSD/4
 near LUXSE:LU0310511422 AMEX:EMLC
@@ -831,7 +819,7 @@ near NASDAQ:MSSYX AMEX:IWO
 near NASDAQ:UTSNX AMEX:VT
 near NASDAQ:UTSSX AMEX:VT
 near NASDAQ:UTVFX AMEX:DSI
-near COMEX:HRC1! FRED:WPU101703
+near COMEX:HRC1! FRED:WPU1017
 same NYMEX:AA51! FRED:GASDESW
 near MCX:ZINC1! FRED:PZINCUSDM
 near ICEUS:OJ1! FRED:PORANGUSDM
@@ -866,25 +854,38 @@ near TVC:ID10Y TVC:ID03Y
 near TVC:JP05 price(TVC:JP03Y,5)
 same CRYPTOCAP:USDC.D CRYPTOCAP:USDC/CRYPTOCAP:TOTAL*100
 same CRYPTOCAP:USDT.D CRYPTOCAP:USDT/CRYPTOCAP:TOTAL*100
-near CBOE:VCHY AMEX:HYG
-near CBOE:USLN AMEX:BKLN
-near CBOE:GOVM NASDAQ:IEI
-near CBOE:MBBA NASDAQ:MBB
-near AMEX:BTOT NASDAQ:IUSB
-near NASDAQ:BNDP NASDAQ:IUSB
-near NASDAQ:IQQ NASDAQ:QQQ
-near AMEX:PCEB AMEX:HYXU
-near CBOE:VDG AMEX:EFG
-near CBOE:VUSG AMEX:VUG
-near CBOE:VUSV AMEX:VTV
-near CBOE:VDIG AMEX:VIG
-near CBOE:DRAM NASDAQ:MU
-near AMEX:DISK NASDAQ:MU
-near CBOE:EUV NASDAQ:ASML
 near CBOE:SISB AMEX:XLB
 near FTSE:UKXS 1/TVC:UKX
+near FX:EMBASKET FRED:DTWEXEMEGS
 near FTSE:FRSDEURS NASDAQ:DFE
 near KRX:KOSDAQ24 AMEX:EWY
+near CBOE:HYGD 1/AMEX:HYG
+near CBOE:HYGU AMEX:HYG
+near CBOE:TLTPRO NASDAQ:TLT
+near CBOE:SRVIX TVC:MOVE
+near CBOE:SMLCW AMEX:IWM
+near CBOE:CLLR AMEX:IWM
+near NASDAQ:NETX AMEX:FDN
+near DJ:P1ATOT NYSE:TM
+near CBOE:LTQDLXN AMEX:SCHD
+near CBOE:LTQDLXT AMEX:SCHD
+near CBOE:LTQDMXN AMEX:REGL
+near CBOE:LTQDMXT AMEX:REGL
+near CBOE:LTQDSXN AMEX:DES
+near CBOE:LTQDSXT AMEX:DES
+near CBOE:LTACQGN AMEX:QUAL
+near CBOE:LTACQGT AMEX:QUAL
+near FX_IDC:USDWCU TVC:DXY
+near FX_IDC:JPYWCU 1/FX:USDJPY
+near FX_IDC:SGDWCU 1/FX_IDC:USDSGD
+near NASDAQ:NQUSS40501030 AMEX:XLY
+calc ICE:ICET1MD bondlife(TVC:US02Y,2)
+calc ICE:ICET3MD bondlife(TVC:US05Y,5)
+calc ICE:ICET7MD bondlife(TVC:US07Y,8)
+calc ICE:ICET10MD bondlife(TVC:US20Y,17)
+calc ICE:ICET20MD bondlife(TVC:US30Y,25)
+calc ICE:ICETCMD bondlife(TVC:US10Y,8)
+calc ICE:ICETIPMD bondlife(FRED:DFII10,8)
 """
 
 LISTED = """
@@ -1334,7 +1335,7 @@ def table(rows=()):
 
 
 BOND = re.compile(r"^TVC:(GB|JP|IT|DE|EU|TR|GR|FI|HK|SG|VN|FR|ES|US|CN|RU)\d\dM?$")   # the bond itself: a bank that holds a yield or a stock index (US30, DE30) under this code holds something else
-PRICE = re.compile(r"^price\(([^,]+),(\d+)\)$")
+PRICE = re.compile(r"^(price|bondlife)\(([^,]+),(\d+)\)$")
 
 
 def price(y, years, coupon=.06):
@@ -1347,21 +1348,29 @@ def price(y, years, coupon=.06):
         return 100 * (coupon / 2 * (1 - d) / r + d)
 
 
+def bondlife(y, years):
+    """The modified duration of a bond sold at par at the yield y (per cent) with `years` to run: how far its price moves when yields move by one point."""
+    with np.errstate(all="ignore"):
+        r = np.asarray(y, float) / 200
+        r = np.where(np.abs(r) < 1e-6, 1e-6, r)
+        return (1 - (1 + r) ** (-2 * int(years))) / (2 * r)
+
+
 def legs(src, G):
     m = PRICE.match(src)
-    return [m.group(1)] if m else list(G.legs(G.parse(src)))
+    return [m.group(2)] if m else list(G.legs(G.parse(src)))
 
 
 def value(src, get, G):
     """The stand-in's weekly line. get(id) -> weekly values, KeyError when the source is not there."""
     m = PRICE.match(src)
-    return price(get(m.group(1)), int(m.group(2))) if m else G.ev(G.parse(src), get)
+    return (price if m.group(1) == "price" else bondlife)(get(m.group(2)), int(m.group(3))) if m else G.ev(G.parse(src), get)
 
 
 def words(how, src):
     """What the page says beside the row."""
     m = PRICE.match(src)
-    short = src if not m else "%s, as the price of a %s-year bond" % (m.group(1), m.group(2))
+    short = src if not m else "%s, as the price of a %s-year bond" % m.groups()[1:] if m.group(1) == "price" else "%s: how far a %s-year bond moves when yields move by one point" % m.groups()[1:]
     short = re.sub(r"\b[A-Z_]+:", "", short).replace("*", " x ")
     return {"same": "the same as ", "px": "the same index without its dividends: ", "fund": "read from a fund that holds this index: ", "calc": "worked out from ", "near": "closest stand-in: "}[how] + short
 

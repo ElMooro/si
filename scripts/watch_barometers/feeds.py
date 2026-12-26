@@ -816,7 +816,8 @@ def extra(b, ids, today, margin=0):
         o = []
         for x in json.loads(_open(PERU % G.iso(today)))["periods"]:
             if x["values"][0] not in ("n.d.", None, ""):
-                o.append((G.dn(D.datetime.strptime(x["name"], "%d.%b.%y").strftime("%Y-%m-%d")), x["values"][0]))
+                a, m, y = x["name"].split(".")
+                o.append((G.dn("20%s-%02d-%s" % (y[-2:], "ene feb mar abr may jun jul ago set oct nov dic".split().index(m.lower()[:3].replace("sep", "set")) + 1, a.zfill(2))), x["values"][0]))
         put("TVC:PE10Y", o, "Peru 10-year government bond yield (Central Reserve Bank of Peru)", "Percent", "bcrp:PD31893DD")
 
     def gold():

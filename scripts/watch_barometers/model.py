@@ -24,6 +24,13 @@ CORE = ("SPCFD:SPX", "XETR:DAX", "TVC:NI225", "TVC:HSI", "AMEX:EEM", "SSE:000001
 VARIANTS = ("q", "y", "l")                             # each row's 13-week change, 52-week change, level (rates only)
 
 
+def enough(x):
+    """A year and a month of weeks; or four weeks and still trading: a share or fund that has just been listed has its price and its chart on
+    the page, and no say in the gauge until it has two years of its own (z needs 104 weeks)."""
+    k = np.isfinite(x)
+    return k.sum() >= 60 or (k.sum() >= 4 and k[-9:].any() and np.flatnonzero(k)[0] > len(x) - 70)
+
+
 class Table:
     """Every usable row on the weekly grid: X values, rt moves in points, sp spacing in days."""
 
@@ -35,7 +42,7 @@ class Table:
         for s, (d, v, mode, name, unit) in series.items():
             d, v = G.changed(d, v, mode)
             x, sp = G.onto(g, d, v)
-            if np.isfinite(x).sum() >= 60:
+            if enough(x):
                 V[s], t.sp[s] = x, sp
                 t.rt[s] = mode in ("yoy", "mom", "chg") or G.is_rate(s, name, unit, x)
         t.missing_leg = 0
