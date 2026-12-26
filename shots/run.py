@@ -27,7 +27,7 @@ with sync_playwright() as p:
                 er.clear(); g.goto('about:blank'); g.goto(S+s['u'],wait_until='load',timeout=60000)
                 if s.get('ready'): g.wait_for_selector(s['ready'],timeout=30000)
                 g.wait_for_timeout(s.get('wait',900))
-                for js in s.get('js',[]): r=g.evaluate(js); print(n,'js',str(r)[:300]); g.wait_for_timeout(s.get('after',500))
+                for js in s.get('js',[]): r=g.evaluate(js); print(n,'js',str(r)[:3000]); g.wait_for_timeout(s.get('after',500))
                 if s.get('full'): g.screenshot(path=O+'/'+n+'.png',full_page=True,clip={'x':0,'y':0,'width':vp[0],'height':min(s['full'],g.evaluate('document.documentElement.scrollHeight'))})
                 else: g.screenshot(path=O+'/'+n+'.png')
                 print(n,'over',g.evaluate('document.documentElement.scrollWidth-innerWidth'),'errors',er[:3],flush=True)

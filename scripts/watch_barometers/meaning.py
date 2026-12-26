@@ -144,6 +144,8 @@ def side(s, name, subject, fam=None):
     fx, both = pair(s), s + " " + n
     has = lambda p, w=both: bool(re.search(p, w, re.I))
     if subject == "dxy":
+        if s == "AMEX:UDN":
+            return -1
         if fx:
             return 1 if fx[0] == "USD" else -1 if fx[1] == "USD" else 0
         if has(r"^TVC:DXY|dollar index|broad.*dollar|^ICEUS:S?DX"):
@@ -173,6 +175,10 @@ def side(s, name, subject, fam=None):
         return {"STR": 1, "CRS": -1 if is_price(s, n) else 1, "VOL": 1, "EQU": -1, "EQW": -1, "SEC": -1}.get(f, 0)
     if subject not in GOOD:
         return 0
+    if s in ("AMEX:UDN", "CRYPTOCAP:TOTALES.D", "CRYPTOCAP:TOTALDEFI.D"):          # the dollar's bear fund rises when it falls; a dominance is a share, no side
+        return 1 if s == "AMEX:UDN" else 0
+    if s == "FTSE:SLQSPS1X":
+        return -1
     if (s in INVERSE or BAD_NAME.search(n)) and f in ("EQU", "EQW", "SEC", "BND", "CRY", "COM", "CRS"):
         return -1 if f != "BND" or RISKBOND.search(n) else 0
     if f == "STR":

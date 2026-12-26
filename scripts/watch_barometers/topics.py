@@ -65,7 +65,7 @@ PAGES = {
     "gold": "gold-rotation metals-miners reserves-production",
     "oil": "commodity-monitor eia commodity-map pjm-grid",
     "copper": "commodity-monitor commodity-map metals-miners supply-chain bottleneck",
-    "crypto": "crypto crypto-confluence crypto-emergence crypto-liquidity crypto-map crypto-narratives crypto-opportunities crypto-positioning crypto-pressure crypto-risk btc-cycle altseason alts-vs-btc onchain stablecoin-flow",
+    "crypto": "crypto-confluence crypto-emergence crypto-liquidity crypto-map crypto-narratives crypto-opportunities crypto-positioning crypto-pressure crypto-risk btc-cycle altseason alts-vs-btc onchain stablecoin-flow",
     "housing": "rents-housing construction-housing housing-predict-future housing-tv-extras fhfa-hpi",
     "em": "em-baskets global-markets world-indices korea-trade taiwan-revenue",
     "china": "china-money apac port-cargo portwatch import-canary",

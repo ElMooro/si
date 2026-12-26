@@ -40,7 +40,7 @@
     return '<a target="_blank" rel="noopener noreferrer" href="https://fred.stlouisfed.org/searchresults/?st=' + q + '">FRED</a><a target="_blank" rel="noopener noreferrer" href="https://finance.yahoo.com/lookup/?s=' + q + '">Yahoo</a><a target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q=' + q + '">Google</a>';
   }
   function row(r) {
-    return '<li class="jtn-r"><div class="jtn-t"><a href="/chart.html?symbol=' + encodeURIComponent(r.t) + '" title="Open its chart">' + esc(r.t.length > 60 ? r.t.slice(0, 58) + "\u2026" : r.t) + "</a>" +
+    return '<li class="jtn-r"><div class="jtn-t"><a href="/chart.html?symbol=' + encodeURIComponent(r.t) + '" data-tick="' + esc(r.t) + '" data-tn="' + esc(r.n) + '"' + (r.live ? "" : " data-dead") + ' title="' + (r.live ? "Open its chart" : "Why it has no chart") + '">' + esc(r.t.length > 60 ? r.t.slice(0, 58) + "\u2026" : r.t) + "</a>" +
       '<span class="jtn-s ' + (r.live ? "jtn-on" : "jtn-off") + '">' + (r.live ? "Live data" : "No live data") + "</span></div>" +
       '<div class="jtn-m"><div class="jtn-n' + (r.n ? "" : " jtn-no") + '">' + (r.n ? esc(r.n) : "No name found") + "</div>" +
       '<div class="jtn-g">' + [r.k, r.place, r.land].filter(Boolean).map(esc).join(" \u00b7 ") + "</div>" +
@@ -113,6 +113,7 @@
   function start() {
     var host = doc.getElementById("jh-ticker-names"), gone = false;
     if (!host) return;
+    if (!root.JHTicker && !doc.querySelector("script[src*='jh-ticker-pop.js']")) { var tp = doc.createElement("script"); tp.src = "/jh-ticker-pop.js?v=20261226-1"; tp.defer = true; doc.head.appendChild(tp); }      // a click opens the chart in a window over the page
     css(); host.innerHTML = '<div class="jtn"><h2>Your TradingView tickers by their real names</h2><p>Reading the list.</p></div>';
     function load() {
       if (gone) return; gone = true;
