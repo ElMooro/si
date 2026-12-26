@@ -1,7 +1,13 @@
-import re,urllib.request as U
-def g(u):
-    return U.urlopen(U.Request(u,headers={'User-Agent':'python-requests/2.31'}),timeout=60).read().decode('utf-8','replace')
-for u in ("https://www.cbr.ru/hd_base/zcyc_params/zcyc/?UniDbQuery.Posted=True&UniDbQuery.From=01.12.2026&UniDbQuery.To=26.12.2026","https://www.cbr.ru/hd_base/zcyc_params/?UniDbQuery.Posted=True&UniDbQuery.From=01.12.2026&UniDbQuery.To=26.12.2026","https://www.cbr.ru/hd_base/zcyc_params/zcyc/?DateTo=01.12.2026"):
-    t=g(u); r=re.findall(r'<tr[^>]*>(.*?)</tr>',t,re.S); print(u,len(t),len(r)); 
-    for x in r[:4]: print('  ',re.sub(r'\s+',' ',re.sub('<[^>]+>','|',x))[:300])
-    print(re.findall(r'<(?:input|form)[^>]+>',t)[:14])
+import sys,json,os,collections; O=sys.argv[1]; sys.path.insert(0,'scripts/watch_barometers')
+import store as ST
+from concurrent.futures import ThreadPoolExecutor as T
+os.makedirs(O+'/data/watch-barometers/l',exist_ok=True)
+def f(k):
+    d=ST.get('data/'+k); open(O+'/data/'+k,'w').write(json.dumps(d)); return d
+D=f('watch-barometers.json'); N=f('watch-barometers/names.json'); E=f('watch-barometers/edge.json'); P=f('watch-barometers/topics.json'); f('watch-barometers/market.json')
+with T(16) as x: list(x.map(lambda i:f('watch-barometers/l/%s.json'%i['id']),D['lists']))
+print('live',N['live'],'of',N['n'],'missing',N['n']-N['live'],'named',N['named'])
+print('why',collections.Counter(N['why'][r[7]] for r in N['rows'] if not r[6]).most_common())
+print('adds',[(x['page'],x['topic']['id']) for x in E['engines'] if (x.get('topic') or {}).get('adds')])
+print('topics',[(t['id'],t['now'],t['v'],t['n']) for t in P['topics']],len(P['pages'])); print('vd',collections.Counter(x['vd'] for x in D['lists']),[x['n'] for x in D['lists'] if x['vd']=='before'])
+open(O+'/bank.npz','wb').write(ST.private('watch-barometers/v1/bank.npz'))
