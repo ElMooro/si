@@ -105,7 +105,7 @@ try {
     if (ms > 3000 || !ok) console.log(`menu busy ${ms} ms after picture ${name}`, JSON.stringify(ok));
   };
   await sleep(6000);
-  await shell.evaluate(() => jh.open({ id: 'lib-check', name: 'Data', href: '/data.html' }, { newTab: true })).catch((e) => console.log('open ' + e));
+  await shell.evaluate(() => jh.open({ type: 'page', name: 'Data', href: '/data.html' }, { newTab: true })).catch((e) => console.log('open ' + e));
   const tab = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find((y) => /data\.html/.test(y.url)); return x || null; }, 20000, 500);
   check('data.html opens in the app', !!tab, tab && tab.url);
   const js = (src) => T((t, [i, q]) => t.execInTab(i, q), [tab.id, src]);
