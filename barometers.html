@@ -49,6 +49,8 @@ table.wb-m{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-num
 .wb-tog .r{display:grid;grid-template-columns:minmax(120px,190px) 150px minmax(90px,1fr) minmax(130px,210px);gap:12px;align-items:center;font-size:13px;padding:6px 0;border-bottom:1px solid #14161c}.wb-tog .r .wb-split{height:14px}.wb-tog .h{color:var(--tx3);font-size:11px}.wb-card .cl{grid-column:1/-1;font-size:12px;color:var(--tx2)}.wb-card .cl b{color:#fff}
 .wb-blank{font-family:var(--mono);font-size:11.5px;color:var(--tx3);line-height:1.7;overflow-wrap:anywhere}details summary{cursor:pointer;color:var(--tx2);font-size:13px}
 #wb-tip{position:fixed;z-index:99;pointer-events:none;background:#14171e;border:1px solid #343a47;border-radius:8px;padding:7px 10px;font-size:12px;line-height:1.5;max-width:270px}
+.wb-asks{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px;margin:0 0 14px}.qq{background:var(--bg1);border:1px solid var(--line);border-radius:14px;padding:15px 16px;min-width:0}.qq .t{display:flex;gap:9px;align-items:center}.qq .t p{margin:0;font-size:14.5px;color:#c3c8d2}.qq .t svg{display:block;width:20px;height:20px}.qq h3{font-size:25px;font-weight:800;letter-spacing:-.015em;margin:6px 0 10px;line-height:1.1}.qq .wb-split{height:16px}.qq .n{display:flex;justify-content:space-between;font-size:12px;color:var(--tx2);margin:6px 0 9px}.qq .n b{color:#fff;font-size:13px}.qq a{display:block;text-decoration:none;color:inherit;border-top:1px solid #171a21;padding:7px 0 6px;font-size:12.5px}.qq a b{display:block;font-weight:500;color:var(--tx2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qq a span{font-weight:700;font-size:13px}.qq a:hover b{color:#fff;text-decoration:underline}
+.wb-card .qa{grid-column:1/-1}.wb-card .qa i{display:block;font-style:normal;font-size:11.5px;color:var(--tx3)}.wb-card .qa b{font-size:15px;line-height:1.25}
 .wb-hero{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:22px;background:var(--bg1);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:6px 0 14px;align-items:start}.wb-hero.one{display:block}.wb-hero>*{min-width:0}
 .wb-hero .nmr{display:flex;gap:12px;align-items:center}.wb-hero h1{font-size:15px;font-weight:600;color:var(--tx2);margin:0;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .wb-hero .ask{font-size:17px;color:#fff;margin:18px 0 2px}.wb-hero .ans{font-size:38px;font-weight:800;line-height:1.08;margin:0 0 16px;letter-spacing:-.02em;overflow-wrap:anywhere}.wb-hero .say{font-size:14.5px;line-height:1.55;color:#c3c8d2;margin:10px 0 0}.wb-hero .say b{color:#fff}.lk{color:#9ccbff;border-bottom:1px solid #29507c}
@@ -70,11 +72,12 @@ table.wb-m{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-num
 <main class="wrap">
 <div id="wb-board">
   <h1>Watchlist barometers</h1>
-  <p class="sub">Every one of your TradingView lists as one live reading, 0 to 100. A list named for trouble reads as an alarm; the others read as strength. Each one says what it came before, and what it did not.</p>
+  <p class="sub">What your TradingView lists say today, taken together by the question you built them for. Open any list for its answer, its picture and every ticker behind it.</p>
   <div class="wb-status" id="wb-status">Loading the readings…</div>
-  <div class="wb-say" id="wb-say"></div>
   <div class="wb-spx" id="wb-spx" hidden></div>
-  <section id="s-tog" hidden><h2>All your lists together <span>one call for each market, from every barometer about it</span></h2><div class="wb-tog" id="wb-tog"></div><p class="wb-note" id="wb-tog-n"></p></section>
+  <div class="wb-asks" id="wb-ask"></div>
+  <section id="s-tog" hidden><details><summary>One call for each market, from every list about it, with its record</summary><div class="wb-tog" id="wb-tog"></div><p class="wb-note" id="wb-tog-n"></p></details></section>
+  <h2>Every list</h2>
   <div class="wb-bar"><input class="wb-in" id="wb-q" type="search" placeholder="Find a list" aria-label="Find a list" autocomplete="off"><div class="wb-chips" id="wb-f"></div><select class="wb-pick" id="wb-g" aria-label="Kind of list"></select></div>
   <div id="wb-lists"></div>
 </div>
@@ -88,6 +91,7 @@ table.wb-m{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-num
     <div class="onums" id="o-nums"></div><p class="rd" id="o-read"></p>
     <p class="prf" id="o-proof"></p></div><div class="rgt" id="o-view"></div></section>
   <div class="wb-idea" id="o-idea" hidden></div>
+  <section id="s-map" hidden><div id="v-map"></div></section>
   <section id="s-behind"><h2>The tickers behind it <span>click any one for its full chart</span></h2><div class="wb-two" id="o-behind"></div></section>
   <section id="s-parts"><h2 id="o-parts-h"></h2><div class="wb-fams" id="o-parts"></div></section>
   <section id="s-tick"><h2>Every ticker <span id="o-tick-sub"></span></h2>

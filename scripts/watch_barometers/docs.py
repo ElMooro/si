@@ -136,10 +136,14 @@ def list_doc(t, T, rec, lid, name, ids, c, r, x, w, m, facts, tops, today, Y, st
         slow = t.sp[sid] > 45
         z, last = F[i, -1], ago(a, 0)
 
+        big = rt and abs(last) > 1000 and G.is_expr(sid) and np.nanmin(a[-53:]) > 0          # a sum of amounts, not a rate: read in per cent
+
         def ch(h):
             o = ago(a, h)
+            if big:
+                return num((last / o - 1) * 100 if o > 0 else None, 2)
             return num(last - o if rt else (last / o - 1) * 100 if o > 0 else None, 3 if rt else 2)
-        row = {"s": sid, "n": f.get("name") or "", "d": f.get("last"), "u": 1 if rt else 0, "q": None if slow else ch(13), "y": ch(52),
+        row = {"s": sid, "n": f.get("name") or "", "d": f.get("last"), "u": 1 if rt and not big else 0, "q": None if slow else ch(13), "y": ch(52),
                "z": num(z, 2), "p": num(float(wt) * z / n * k, 4) if np.isfinite(z) else None,
                "w": int(np.sign(wt)) * k, "h": st[0][i]}
         for key in ("how", "from", "by"):
@@ -185,7 +189,7 @@ def counted(d, t, m, spx):
         up = sum(X[r["s"]] > at for r in L) if at is not None else sum(r["y"] > 0 for r in L)
         z = sorted((r for r in L if r["z"] is not None), key=lambda r: -r["z"])
         sh = up / len(L)
-        return [1 if sh >= .6 else -1 if sh <= .4 else 0, int(sh >= .8 or sh <= .2), "%s in %d of %d %s" % ("Growing" if at is not None else "Rising", up, len(L), "figures" if len({r["s"][10:12] for r in L}) < .8 * len(L) else "countries")], [r["s"] for r in z[:5]], [r["s"] for r in z[-5:][::-1]]
+        return [1 if sh >= .6 else -1 if sh <= .4 else 0, int(sh >= .8 or sh <= .2), "%s in %d of %d %s" % ("Growing" if at is not None else "Rising", up, len(L), "figures" if len({r["s"][10:12] for r in L}) < .8 * len(L) else "countries"), up, len(L)], [r["s"] for r in z[:5]], [r["s"] for r in z[-5:][::-1]]
     L = [r for r in R_ if not r["u"] and r["q"] is not None]
     if len(L) < 3:
         return None
@@ -198,7 +202,7 @@ def counted(d, t, m, spx):
     else:
         n, w = sum(r["q"] > 0 for r in L), "%d of %d are rising"
     sh = n / len(L)
-    return [1 if sh >= .6 else -1 if sh <= .4 else 0, int(sh >= .8 or sh <= .2), w % (n, len(L))], *lead
+    return [1 if sh >= .6 else -1 if sh <= .4 else 0, int(sh >= .8 or sh <= .2), w % (n, len(L)), n, len(L)], *lead
 
 
 def answer(d, t, m, plain):
@@ -213,7 +217,7 @@ def answer(d, t, m, plain):
         up = [x for x in up if x]
         n = sum(x > 0 for x in up)
         sh = n / len(up) if up else .5
-        return [1 if sh >= .6 else -1 if sh <= .4 else 0, 0, "%d of %d are rising" % (n, len(up))]
+        return [1 if sh >= .6 else -1 if sh <= .4 else 0, 0, ("It is rising" if n else "It is falling") if len(up) == 1 else "%d of %d are rising" % (n, len(up))]
     if plain:
         h = 13 if d["read"] == "q" else 52
         mv = [t.X[i, -1] - ago(t.X[i], h) for i in m]
@@ -301,7 +305,7 @@ def own(t, k, free):
     a = t.X[t.ix[k]].astype(float)
     i = np.flatnonzero(np.isfinite(a) & (t.g.days >= t.g.days[t.g.at("1980-01-01")]))
     e = np.arange(i[-1], i[0] - 1, -4)[::-1]
-    v = a[e]
+    v = np.array([next((a[k] for k in range(j, max(-1, j - 14), -1) if np.isfinite(a[k])), np.nan) for j in e])
     if not free and not t.rt[k] and np.isfinite(v[0]) and v[0] > 0:
         v = v / v[0] * 100
     z = a[max(0, i[-1] - 520):i[-1] + 1]
