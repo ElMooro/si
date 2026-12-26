@@ -8,6 +8,7 @@ import numpy as np
 import breadth
 import daily
 import docs
+import edge
 import feeds
 import grid as G
 import model as M
@@ -361,6 +362,23 @@ class Store(unittest.TestCase):
         for k, b, w in (("data/watch-barometers.json", ST.BUCKET, 1), ("data/watch-barometers/l/1.json", ST.BUCKET, 1), ("watch-barometers/v1/bank.npz", ST.PRIVATE, 1),
                         ("watch-barometers/v1/bank.npz", ST.BUCKET, 0), ("data/tv-watchlists.json", ST.BUCKET, 0), ("data/watch-barometers.json", ST.PRIVATE, 0)):
             self.assertEqual(bool(ST.allowed(k, b)), bool(w), k)
+
+
+
+class Edge(unittest.TestCase):
+    def test_reads_a_column_beside_its_dates_and_dated_rows(self):
+        d, v = edge.pick({"weeks": ["2020-01-03", "2020-01-10"], "blocks": {"a": {"score": [1, None]}}}, "blocks.a.score")
+        self.assertEqual((d.tolist(), v.tolist()), ([G.dn("2020-01-03")], [1.0]))
+        self.assertEqual(edge.pick({"rows": [["2020-02", 5, 7]]}, "rows[].2")[1].tolist(), [7.0])
+
+    def test_only_a_score_that_helps_in_both_periods_is_told_to_an_engine(self):
+        g = G.Grid(today="2026-12-26")
+        z = np.random.default_rng(3)
+        slow = lambda: np.convolve(z.normal(0, 1, g.n + 60), np.ones(30) / 5.5, "same")[:g.n]
+        e, c, noise = slow(), slow(), slow()
+        y = .4 * e + .9 * c + z.normal(0, 1, g.n)
+        self.assertTrue(edge.test(g, e, c, y, 13, (-99, 99))["adds"])
+        self.assertFalse(edge.test(g, e, noise, y, 13, (-99, 99))["adds"])
 
 
 if __name__ == "__main__":
