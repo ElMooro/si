@@ -21,6 +21,7 @@ import meaning as W
 import model as M
 import names as N
 import record as R
+import shards
 import sizes
 import stands
 import store as ST
@@ -140,6 +141,7 @@ def compute(bank, lists, cat, frozen, events, today, month, called=None):
     market["strip"] = [strip[0][t.ix["SPCFD:SPX"]], *strip[1:]] if "SPCFD:SPX" in t.ix else None
     market["together"] = docs.together(t, T, cat, {l: V[l][A[l]["v"]][0] for l in V if A[l]["v"] and V[l].get(A[l]["v"])}, Y, lists)
     market["by"] = {s: f.get("by") or ("counted from its member stocks" if f.get("how") == "built" else "") for s, f in facts.items() if f.get("how")}
+    market["shards"] = shards.build(t, S, bank, facts)
     market["edge"] = (g, edge.scores(A, V, cat), Y)
     market["how"] = {k: sum(1 for s in every if facts.get(s, {}).get("how") == k) for k in ("same", "px", "fund", "calc", "near", "built")}
     return t, frozen, out, index, market, fresh
@@ -211,8 +213,10 @@ def publish(now, groups, lists, frozen, out, index, market, fresh, live, total, 
         if seen.get(lid) != h:
             todo.append((lid, d))
             seen[lid] = h
+    lines = market.pop("shards", [])
+    todo += [("../s/%02x" % i, d) for i, d in enumerate(lines)]
     with ThreadPoolExecutor(16) as ex:
-        list(ex.map(lambda a: ST.put(DIR + "l/%s.json" % a[0], a[1]), todo))
+        list(ex.map(lambda a: ST.put(DIR + (a[0][3:] + ".json" if a[0].startswith("../") else "l/%s.json" % a[0]), a[1]), todo))
     how, together, edges = market.pop("how", {}), market.pop("together", []), market.pop("edge", None)
     if edges:
         ST.put(edge.KEY, edge.build(*edges, lambda k: ST.get(k), {x["id"]: [x["t"], x["l"]] for x in index}, now))
@@ -226,7 +230,7 @@ def publish(now, groups, lists, frozen, out, index, market, fresh, live, total, 
            "tried": frozen["n"], "signals": [s for d in out.values() for s in (docs.signals(d) if d.get("on") else [])], "lists": index}
     ST.put(INDEX, doc)
     ST.put("watch-barometers/v1/digests.json", seen, ST.PRIVATE)
-    print("lists", len(index), n, "written", len(todo), "judged again" if fresh else "record as judged " + frozen["judged"])
+    print("lists", len(index), n, "written", len(todo) - len(lines), "judged again" if fresh else "record as judged " + frozen["judged"])
 
 
 if __name__ == "__main__":
