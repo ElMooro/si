@@ -132,16 +132,17 @@
     var d = S.d, c = d.call, x = { k: d.k, s: d.s, c: [c.d, c.up, c.dn, c.mid, c.o, c.f] }, w = R.call(x); $('s-call').hidden = !w; if (!w) return;
     var n = c.up + c.dn + c.mid, b = d.k === 'b', who = the(d.s), side = c.d > 0 ? c.up : c.d < 0 ? c.dn : c.mid, say;
     var plain = !b ? (c.d > 0 ? 'Rising' : c.d < 0 ? 'Falling' : 'Mixed') : c.d ? cap(name(d.s)) + (c.d > 0 ? ' up' : ' down') : cap(name(d.s)) + ': no side';
-    var badge = d.verdict === 'before' ? '<span class="wb-vd before">Proven in both test periods</span>' : d.hind ? '<span class="wb-vd">Picked with hindsight, not testable</span>' : d.verdict === 'with' ? '<span class="wb-vd with">Describes today, no proven forecast</span>' : '<span class="wb-vd">No proven forecast</span>';
-    if (w.proven) plain = cap(w.w);
+    var badge = d.verdict === 'before' ? '<span class="wb-vd before">' + (w.proven ? 'Proven in both test periods' : 'Its warnings held in both test periods, today is no such reading') + '</span>' : d.hind ? '<span class="wb-vd">Picked with hindsight, not testable</span>' : d.verdict === 'with' ? '<span class="wb-vd with">Describes today, no proven forecast</span>' : '<span class="wb-vd">No proven forecast</span>';
+    if (w.held) plain = cap(w.w);
     if (!b) say = side + ' of its ' + n + ' voting tickers are ' + (c.d > 0 ? 'rising more than usual for them.' : c.d < 0 ? 'falling, or rising less than usual for them.' : 'close to their usual pace.');
     else say = c.d ? 'Today ' + side + ' of its ' + n + ' voting tickers stand where they usually do while ' + esc(who) + (points(d.s) || d.s === 'cpi' ? ' is ' : ' is ') + (c.d > 0 ? 'rising' : 'falling') + '. ' + (c.d > 0 ? c.dn : c.up) + ' point the other way.' : 'Its ' + n + ' voting tickers do not lean one way today: ' + c.up + ' point up and ' + c.dn + ' down.';
-    if (w.proven) say = 'In both test periods, readings on this side came before ' + claim(c.o, c.f) + '. ' + say;
+    if (w.proven) say = 'In both test periods, readings like today\'s came before ' + claim(c.o, c.f) + '. ' + say;
+    else if (w.held) say = 'This list did come before ' + claim(c.o, 1) + ' or ' + claim(c.o, -1).replace(/ over the next.*| within.*/, '') + ' in both test periods, but a reading like today\'s did no better than usual. ' + say;
     $('o-call').innerHTML = '<div class="lab">The call of the whole list</div><div class="big">' + arrow(w.d) + ' ' + esc(plain) + '</div>' + split(c.up, c.mid, c.dn) + '<div class="wb-keys"><span class="wb-key"><i style="background:' + BLUE + '"></i>' + c.up + (b ? ' point up' : ' rising') + '</span><span class="wb-key"><i style="background:#4a4e58"></i>' + c.mid + ' near usual</span><span class="wb-key"><i style="background:' + ORANGE + '"></i>' + c.dn + (b ? ' point down' : ' falling') + '</span></div><p>' + say + '</p><p style="margin-top:10px">' + badge + '</p>';
-    var P = c.past[c.d < 0 ? 'down' : 'up'], o = c.d ? P : null, y = dt(c.cut).getUTCFullYear(), cell = function (v, f) { return '<td>' + (v == null ? '–' : f(v)) + '</td>'; }, pc = function (v) { return num(v * 100, 0) + '%'; }, av = function (v) { return outTxt(d.s, outVal(d.s, v)); };
-    $('o-past').innerHTML = !o ? '<div class="lab">Its record</div><p>The list takes no side today, so there is no call to check.</p>' : '<div class="lab">When it said the same before, ' + esc(who) + ' over the next ' + c.h + ' weeks</div><table class="wb-m"><thead><tr><th></th><th>Before ' + y + '</th><th>Since ' + y + '</th></tr></thead><tbody>' +
-      '<tr><th>Moved ' + (c.d > 0 ? 'up' : 'down') + '</th>' + o.map(function (p) { return '<td>' + (p[2] == null ? '–' : '<b>' + pc(p[2]) + '</b> of the time') + '</td>'; }).join('') + '</tr><tr><th class="mut">In any week</th>' + o.map(function (p) { return cell(p[3], pc); }).join('') + '</tr>' +
-      '<tr><th>Average move</th>' + o.map(function (p) { return cell(p[4], av); }).join('') + '</tr><tr><th class="mut">In any week</th>' + o.map(function (p) { return cell(p[5], av); }).join('') + '</tr><tr><th class="mut">Separate times</th>' + o.map(function (p) { return '<td>' + p[1] + '</td>'; }).join('') + '</tr></tbody></table>';
+    var H = c.held && c.lean, dir = H ? c.lean : c.d, su = H ? c.o : d.s, bin = su === 'fall' || su === 'recession', P = (H ? c.held : c.past)[dir < 0 ? 'down' : 'up'], o = dir ? P : null, y = dt(c.cut).getUTCFullYear(), cell = function (v, f) { return '<td>' + (v == null ? '–' : f(v)) + '</td>'; }, pc = function (v) { return num(v * 100, 0) + '%'; }, av = function (v) { return outTxt(su, outVal(su, v)); };
+    $('o-past').innerHTML = !o ? '<div class="lab">Its record</div><p>The list takes no side today, so there is no call to check.</p>' : '<div class="lab">When it stood on this side before, ' + esc(bin ? (su === 'fall' ? 'an S&P 500 fall of 10% or more' : 'a recession') : the(su)) + (bin ? ' within ' : ' over the next ') + (H ? c.hh : c.h) + ' weeks</div><table class="wb-m"><thead><tr><th></th><th>Before ' + y + '</th><th>Since ' + y + '</th></tr></thead><tbody>' +
+      '<tr><th>' + (bin ? (dir > 0 ? 'It came' : 'It did not come') : 'Moved ' + (dir > 0 ? 'up' : 'down')) + '</th>' + o.map(function (p) { return '<td>' + (p[2] == null ? '–' : '<b>' + pc(p[2]) + '</b> of the time') + '</td>'; }).join('') + '</tr><tr><th class="mut">In any week</th>' + o.map(function (p) { return cell(p[3], pc); }).join('') + '</tr>' + (bin ? '' :
+      '<tr><th>Average move</th>' + o.map(function (p) { return cell(p[4], av); }).join('') + '</tr><tr><th class="mut">In any week</th>' + o.map(function (p) { return cell(p[5], av); }).join('') + '</tr>') + '<tr><th class="mut">Separate times</th>' + o.map(function (p) { return '<td>' + p[1] + '</td>'; }).join('') + '</tr></tbody></table>';
   }
 
   /* ---------- every ticker ---------- */
@@ -166,7 +167,7 @@
       var lay = [].concat.apply([], L.map(function (x) {
         var by = {}, v = []; Object.keys(x[1]).forEach(function (c) { var i = M.iso3Of(c); if (i) { by[i] = x[1][c]; all[i] = all[i] || []; all[i].push([x[0], x[1][c]]); if (ok(x[1][c].y)) v.push(Math.abs(x[1][c].y)); } });
         v.sort(function (a, b) { return a - b; }); var nm = CODE[x[0]] || (Object.keys(x[1]).map(function (c) { return x[1][c].n; })[0] || x[0]).replace(/^[^:]*: /, '').slice(0, 34) || x[0], sp = v[Math.floor(v.length * .8)] || 1;
-        return [{ key: x[0] + '_z', label: nm, title: nm + ': how unusual its change on a year is, in its own last ten years', span: 3, legend: function (t) { return sg(t, 0); }, value: function (i) { var r = by[i]; return r && ok(r.z) ? { v: r.z, text: r.y != null ? chTxt(r.y, r) + ' on a year' : sg(r.z, 1), note: unusual(r.z) } : null; } }];
+        return [{ key: x[0] + '_z', label: nm, title: nm + ': how unusual its last change on a year is, in its own ten years before', span: 3, legend: function (t) { return t ? (t > 0 ? 'above usual ' : 'below usual ') + sg(t, 0) : 'usual'; }, value: function (i) { var r = by[i], z = r ? (ok(r.z) ? r.z : lastOf(r)) : null; return ok(z) ? { v: z, text: ok(r.y) ? chTxt(r.y, r).replace(/ pt$/, '') : sg(z, 1), note: unusual(z) } : null; } }];
       }));
       M.mount(h, { key: 'barometer-' + id, title: 'Where it rises and where it falls', noneWord: 'not on this list, or no figure', source: 'from this list, read ' + day(iso(S.ix.day)), layers: lay, countries: function () { return Object.keys(all); },
         columns: function () { return lay.map(function (l) { var k = l.key.slice(0, -2); return { k: k, label: l.label, get: function (i) { var r = (all[i] || []).filter(function (q) { return q[0] === k; })[0]; return r ? r[1].y : null; } }; }); },
@@ -176,8 +177,8 @@
   function ticks_() {
     var d = S.d, k = S.ts, spxr = { s: 'SPX', n: 'S&P 500', spx: 1, u: 0, q: chg('spx', 13), y: chg('spx', 52), h: (S.m.strip || [''])[0], w: 0 }, L = lands(), views = [['rib', 'Heat since 1996'], ['tiles', 'Tiles, today']]; if (L.length) views.unshift(['map', 'World map']);
     if (!S.view || !views.some(function (v) { return v[0] === S.view; })) S.view = L.length ? 'map' : d.k === 'b' ? 'rib' : 'tiles';
-    var by = { push: function (r) { return ok(r.p) ? r.p : -9; }, y: function (r) { return ok(r.z) ? r.z : -99; }, list: null }[k];
-    var rows = d.rows.slice(); if (by) rows.sort(function (a, b) { return by(b) - by(a); }); S.rows = [spxr].concat(rows);
+    var rk = { push: function (r) { return ok(r.p) ? r.p : -9; }, y: function (r) { return ok(r.z) ? r.z : -99; }, list: null }[k];
+    var rows = d.rows.slice(); if (rk) rows.sort(function (a, b) { return rk(b) - rk(a); }); S.rows = [spxr].concat(rows);
     chips('t-view', views, S.view, function (x) { S.view = x; ticks_(); }); $('t-val').hidden = $('t-sort').hidden = S.view === 'map';
     chips('t-val', [['y', 'How it moves'], ['w', 'How it votes']], S.val, function (x) { S.val = x; ticks_(); });
     chips('t-sort', [['push', 'By its push on the reading'], ['y', 'Rising most first'], ['list', 'In your order']], k, function (x) { S.ts = x; ticks_(); });
@@ -188,9 +189,9 @@
     $('t-keys').innerHTML = S.view === 'map' ? '' : '<span class="wb-key">' + (S.val === 'w' ? 'Pulls the reading down' : 'Falling more than usual') + '<span class="wb-ramp" style="background:linear-gradient(90deg,' + [-3, -1.5, 0, 1.5, 3].map(shade).join(',') + ')"></span>' + (S.val === 'w' ? 'Pushes it up' : 'Rising more than usual') + '</span><span class="wb-key"><i style="background:#15171d"></i>no figure' + (S.val === 'w' ? ', or no vote' : '') + '</span><span class="mut" style="font-size:12px">' + (S.view === 'rib' ? 'Each square is a quarter: the change on a year against the ticker\'s own ten years before.' : 'Colour: the latest quarter\'s change on a year against the ticker\'s own last ten years.') + '</span>';
     pickOne();
   }
-  function lastOf(r) { for (var i = (r.h || '').length - 1; i >= 0 && i > (r.h || '').length - 4; i--) if (r.h[i] !== '.') return lvl(r.h[i]); return null; }
+  function lastOf(r) { for (var i = (r.h || '').length - 1; i >= 0 && i > (r.h || '').length - 9; i--) if (r.h[i] !== '.') return lvl(r.h[i]); return null; }
   function tiles() {
-    $('t-tiles').innerHTML = S.rows.map(function (r, i) { var v = sway(r, S.val === 'w' || r.spx ? lastOf(r) : ok(r.z) && S.d.read === 'y' ? r.z : lastOf(r)); return '<button type="button" class="wb-tile' + (r.spx ? ' spx' : '') + '" data-i="' + i + '" style="background:' + shade(v) + '" title="' + esc((r.spx ? 'S&P 500' : r.s) + (r.n && !r.spx ? '\n' + r.n : '')) + '"><b>' + esc(r.spx ? 'S&P 500' : r.s.length > 30 ? r.n || r.s : r.s.split(':').pop()) + '</b><span>' + (r.y != null ? chTxt(r.y, r) : r.q != null ? chTxt(r.q, r) : '–') + '</span><small>' + esc(r.spx ? 'on a year' : label(r)) + '</small></button>'; }).join('');
+    $('t-tiles').innerHTML = S.rows.map(function (r, i) { var v = sway(r, S.val === 'w' || r.spx ? lastOf(r) : ok(r.z) && S.d.read === 'y' ? r.z : lastOf(r)); return '<button type="button" class="wb-tile' + (r.spx ? ' spx' : '') + '" data-i="' + i + '" style="background:' + shade(v) + '" title="' + esc((r.spx ? 'S&P 500' : r.s) + (r.n && !r.spx ? '\n' + r.n : '') + (r.by ? '\n' + by(r) : '')) + '"><b>' + esc(r.spx ? 'S&P 500' : r.s.length > 30 ? r.n || r.s : r.s.split(':').pop()) + '</b><span>' + (r.y != null ? chTxt(r.y, r) : r.q != null ? chTxt(r.q, r) : '–') + '</span><small>' + esc(r.spx ? 'on a year' : label(r)) + '</small></button>'; }).join('');
     $('t-tiles').onclick = function (e) { var t = near(e, '[data-i]'); if (t) { S.pick = S.rows[+t.getAttribute('data-i')]; pickOne(true); } };
   }
   /* the heat ribbon: a row a ticker, a square a quarter. Only what is in view is drawn, so 900 tickers scroll like 9. */
@@ -220,7 +221,7 @@
     cv.onpointermove = function (e) {
       var p = at(e); hov = p[0]; hq = p[1]; draw(); cv.style.cursor = hov >= 0 ? 'pointer' : 'default'; var q = hq >= 0 ? qd(hq) : null;
       if (hov < 0) return tip(q && ok(share[hq]) ? '<b>Quarter ' + q[1] + ', ' + q[0] + '</b><br>' + num(share[hq] * 100, 0) + '% of the tickers ' + (S.val === 'w' ? 'pushed the reading up' : 'rose more than usual') : null, e);
-      var r = rows[hov]; tip('<b>' + esc(r.spx ? 'S&P 500' : sid(r)) + '</b>' + (r.n && !r.spx ? '<br>' + esc(r.n) : '') + (q ? '<br>Quarter ' + q[1] + ', ' + q[0] + ': ' + unusual(lvl((r.h || '')[hq])) : '') + '<br>Now ' + (r.y != null ? chTxt(r.y, r) + ' on a year' : r.q != null ? chTxt(r.q, r) + ' in 13 weeks' : '–') + (r.spx ? '' : r.w ? '<br>Votes ' + (r.w > 0 ? 'with' : 'against') + ' its own move' : '<br>No vote: ' + (r.how ? 'counted once with its twin, or no link yet' : 'no link yet')), e);
+      var r = rows[hov]; tip('<b>' + esc(r.spx ? 'S&P 500' : sid(r)) + '</b>' + (r.n && !r.spx ? '<br>' + esc(r.n) : '') + (r.by ? '<br><i>' + esc(by(r)) + '</i>' : '') + (q ? '<br>Quarter ' + q[1] + ', ' + q[0] + ': ' + unusual(lvl((r.h || '')[hq])) : '') + '<br>Now ' + (r.y != null ? chTxt(r.y, r) + ' on a year' : r.q != null ? chTxt(r.q, r) + ' in 13 weeks' : '–') + (r.spx ? '' : r.w ? '<br>Votes ' + (r.w > 0 ? 'with' : 'against') + ' its own move' : '<br>No vote: ' + (r.how ? 'counted once with its twin, or no link yet' : 'no link yet')), e);
     };
     cv.onpointerleave = function () { hov = hq = -1; draw(); tip(null); };
     cv.onclick = function (e) { var p = at(e); if (p[0] >= 0) { S.pick = rows[p[0]]; pickOne(true); } };
@@ -231,7 +232,7 @@
   function pickOne(go) {
     var r = S.pick, el = $('t-one'); el.hidden = !r; if (!r) return;
     var sp = (S.m.strip || [''])[0], src = r.from || r.s, expr = /[()*\/+]|[A-Za-z0-9]-[A-Za-z(]/.test(r.s.replace(/^[^:]*:/, ''));
-    el.innerHTML = '<h3>' + esc(r.spx ? 'S&P 500' : r.s) + '</h3><div class="lab mut" style="font-size:12.5px">' + esc(r.spx ? '' : r.n || '') + '</div><div class="wb-keys"><span class="wb-key">13 weeks <b class="' + cls(r.q) + '">' + (ok(r.q) ? chTxt(r.q, r) : '–') + '</b></span><span class="wb-key">a year <b class="' + cls(r.y) + '">' + (ok(r.y) ? chTxt(r.y, r) : '–') + '</b></span>' + (r.spx ? '' : '<span class="wb-key">' + (r.w ? 'votes ' + (r.w > 0 ? 'with' : 'against') + ' its own move' : 'no vote today') + '</span>') +
+    el.innerHTML = '<h3>' + esc(r.spx ? 'S&P 500' : r.s) + '</h3><div class="lab mut" style="font-size:12.5px">' + esc(r.spx ? '' : r.n || '') + (r.by ? ' <i>· ' + esc(by(r)) + '</i>' : '') + '</div><div class="wb-keys"><span class="wb-key">13 weeks <b class="' + cls(r.q) + '">' + (ok(r.q) ? chTxt(r.q, r) : '–') + '</b></span><span class="wb-key">a year <b class="' + cls(r.y) + '">' + (ok(r.y) ? chTxt(r.y, r) : '–') + '</b></span>' + (r.spx ? '' : '<span class="wb-key">' + (r.w ? 'votes ' + (r.w > 0 ? 'with' : 'against') + ' its own move' : 'no vote today') + '</span>') +
       '<a style="font-size:12.5px" href="/chart.html?symbol=' + encodeURIComponent(r.spx ? 'SPCFD:SPX' : src) + '">Open the full chart' + (r.from ? ' of ' + esc(r.from) : '') + '</a><button type="button" class="wb-chip" id="t-x">Close</button></div><svg class="wb-svg" id="t-svg"></svg><p class="wb-note">Bars: its change on a year against its own ten years before, quarter by quarter.' + (r.spx ? '' : ' Line: the same for the S&P 500.') + '</p>';
     $('t-x').onclick = function () { S.pick = null; el.hidden = true; };
     var svg = $('t-svg'), wh = size(svg, 170), W = wh[0], H = wh[1], n = (r.h || '').length, w = (W - 60) / Math.max(1, n), Y = function (v) { return 10 + (H - 34) * (3 - v) / 6; }, g = '', q0 = S.m.strip ? S.m.strip[1] : S.d.strip[0], y0 = dt(q0).getUTCFullYear(), p = '', on = false;
@@ -294,6 +295,8 @@
     chips('o-range', [['all', 'All'], ['1996', 'Since 1996'], ['10', '10 years'], ['3', '3 years']], S.range, function (x) { S.range = x; hist(); });
   }
   function label(r) { return r.n && r.n !== r.s ? r.n : r.s; }
+  /* where a row without a history of its own is read */
+  function by(r) { return r.by ? cap(r.by) : ''; }
   function bars(el, list, val, txt, o) {
     var mx = Math.max.apply(null, list.map(function (r) { return Math.abs(val(r)); }).concat([1e-9]));
     el.innerHTML = list.map(function (r) {
@@ -366,7 +369,7 @@
     var L = d.rows.filter(function (r) { return w.every(function (x) { return (r.s + ' ' + r.n).toLowerCase().indexOf(x) >= 0; }); }).sort(function (a, b) { var x = a[k], y = b[k]; return (x == null) - (y == null) || (x < y ? 1 : x > y ? -1 : 0); });
     var sp = { s: 'S&P 500', n: '', spx: 1, u: 0, q: chg('spx', 13), y: chg('spx', 52), v: S.m.s.spx[S.m.s.spx.length - 1], b: S.m.s.spx[S.m.s.spx.length - 53], d: S.m.to || S.ix.day };
     var cell = function (r, c) { var v = r[c]; return c === 'd' ? '<td class="mut">' + (v ? day(iso(v)) : '–') + '</td>' : c === 'q' || c === 'y' ? '<td class="' + cls(v) + '">' + (ok(v) ? chTxt(v, r) : '–') + '</td>' : c === 'z' ? '<td>' + sg(v, 1) + '</td>' : c === 'p' ? '<td class="' + cls(v) + '">' + (ok(v) ? sg(v * 100, 1) : '–') + '</td>' : '<td>' + big(v) + '</td>'; };
-    $('o-rows').innerHTML = '<thead><tr><th class="n">Row</th>' + C.map(function (c) { return '<th data-c="' + c[0] + '"' + (c[0] === k ? ' style="color:#4da3ff"' : '') + '>' + c[1] + '</th>'; }).join('') + '</tr></thead><tbody>' + [sp].concat(L).map(function (r) { return '<tr' + (r.spx ? ' class="spx"' : '') + '><th class="n" title="' + esc(r.s + '\n' + (r.n || '')) + '">' + (r.spx ? 'S&amp;P 500' : esc(r.s) + (r.n && r.n !== r.s ? '<small>' + esc(r.n) + '</small>' : '')) + '</th>' + C.map(function (c) { return cell(r, c[0]); }).join('') + '</tr>'; }).join('') + '</tbody>';
+    $('o-rows').innerHTML = '<thead><tr><th class="n">Row</th>' + C.map(function (c) { return '<th data-c="' + c[0] + '"' + (c[0] === k ? ' style="color:#4da3ff"' : '') + '>' + c[1] + '</th>'; }).join('') + '</tr></thead><tbody>' + [sp].concat(L).map(function (r) { return '<tr' + (r.spx ? ' class="spx"' : '') + '><th class="n" title="' + esc(r.s + '\n' + (r.n || '')) + '">' + (r.spx ? 'S&amp;P 500' : esc(r.s) + (r.n && r.n !== r.s ? '<small>' + esc(r.n) + '</small>' : '') + (r.by ? '<small>' + esc(by(r)) + '</small>' : '')) + '</th>' + C.map(function (c) { return cell(r, c[0]); }).join('') + '</tr>'; }).join('') + '</tbody>';
     $('o-rows').onclick = function (e) { var t = near(e, 'th[data-c]'); if (t) { S.sort = t.getAttribute('data-c'); rows(); } };
     $('o-rows-sub').textContent = d.live + ' of ' + d.rows_n + ' live. "How unusual" is in standard deviations of its own last ten years';
     $('o-cut').textContent = '';

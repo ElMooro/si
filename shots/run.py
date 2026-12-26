@@ -23,7 +23,7 @@ with sync_playwright() as p:
         except Exception as e: errs.append('act '+str(e)[:400])
         g.screenshot(path=O+'/'+name+'.png',full_page=full); print(name,r.status,round(time.time()-t,1),'overflow',g.evaluate('document.documentElement.scrollWidth-innerWidth'),errs[:5],x,flush=True); c.close()
     page(1440,1400,'/barometers.html','board','[data-wb-ready]',False)
-    for t in ('SPPR','CHIL','GINF',sh): page(1440,900,'/barometers.html#l='+t,t,'[data-wb-ready="%s"]'%t)
+    for t in ('SPPR','CHIL','GINF','KOR',sh): page(1440,900,'/barometers.html#l='+t,t,'[data-wb-ready="%s"]'%t)
     def big_(g):
         g.click('#t-view [data-k="rib"]'); t=g.evaluate("(()=>{const b=document.getElementById('t-rib');const s=performance.now();for(let i=0;i<30;i++){b.scrollTop=i*300;b.onscroll()}return performance.now()-s})()"); g.locator('#t-rib canvas').click(position={'x':500,'y':200}); g.wait_for_timeout(300); g.click('#t-val [data-k="w"]'); g.wait_for_timeout(200); return round(t),g.inner_text('#t-one h3')
     page(1440,900,'/barometers.html#l='+big,'big','[data-wb-ready="%s"]'%big,True,big_)

@@ -69,7 +69,8 @@
   function call(x) {
     var c = x.c;
     if (!Array.isArray(c) || c[0] == null) return null;
-    if (c[4] && c[5]) { var f = c[4] === "fall" || c[4] === "recession"; return { d: f ? -c[5] : c[5], proven: 1, w: f ? (c[5] > 0 ? "more " : "fewer ") + (c[4] === "fall" ? "S&P 500 falls ahead" : "recessions ahead") : (ABOUT[c[4]] || c[4]) + (c[5] > 0 ? " up next" : " down next") }; }
+    /* a list whose record holds is called on what it held for, and only on a side that did better than usual in both periods */
+    if (c[4]) { var f = c[4] === "fall" || c[4] === "recession", w = f ? (c[4] === "fall" ? "S&P 500 falls" : "recessions") : ABOUT[c[4]] || c[4]; return !c[5] ? { d: 0, held: 1, w: (f && c[4] === "fall" ? "S&P 500" : w) + ": no side" } : { d: f ? -c[5] : c[5], held: 1, proven: 1, w: f ? (c[5] > 0 ? "more " : "fewer ") + w + " ahead" : w + (c[5] > 0 ? " up next" : " down next") }; }
     if (x.k !== "b") return { d: c[0], w: c[0] > 0 ? "rising" : c[0] < 0 ? "falling" : "mixed" };
     return { d: c[0], w: (ABOUT[x.s] || "S&P 500") + (c[0] > 0 ? " up" : c[0] < 0 ? " down" : ": no side") };
   }
