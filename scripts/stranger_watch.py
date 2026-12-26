@@ -15,6 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import base64
+import fnmatch
 import gzip
 import hashlib
 import ipaddress
@@ -57,7 +58,15 @@ def answered_before_the_lock():
 
 
 OPEN["justhodl-data-proxy"] = re.compile("%s|^(%s)$" % (OPEN["justhodl-data-proxy"].pattern, "|".join(map(re.escape, sorted(answered_before_the_lock()))) or "(?!)"))
-OPEN_FILES = re.compile(r"^data/desktop/(latest\.yml|JustHodl-Setup[\w.-]*|phone/(latest\.json|ui-\d+\.json|[\w.-]+\.apk)|[\w.-]+\.(exe|blockmap|yml|apk))$")
+
+
+def left_open_in_the_bucket():
+    """The files the bucket's own policy hands to anybody: what an app needs before it can sign in. Read from the lock's list, so the two can't drift apart."""
+    from door_bucket import OPEN as files
+    return re.compile("|".join(fnmatch.translate(f) for f in files))
+
+
+OPEN_FILES = left_open_in_the_bucket()
 LINE = re.compile(r'^\S+ \S+ \[([^\]]+)\] (\S+) (\S+) \S+ (\S+) (\S+) (?:"[^"]*"|-) (\S+) (\S+) (\S+) (\S+) (\S+) (\S+) ("[^"]*"|-) ("[^"]*"|-)')
 CLOUDFLARE = """173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17
 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32""".split()
@@ -179,7 +188,8 @@ def settle(record, details, now):
     for name, d in details:
         off = 0
         for place, rows in d.get("findings", {}).items():
-            fine = [x for x in rows if place in worker_of and x[1] == "nothing carried" and OPEN[worker_of[place]].match(x[2] or "")]
+            known = OPEN[worker_of[place]] if place in worker_of else OPEN_FILES if place == "the stored files" else None
+            fine = [x for x in rows if known and x[1] == "nothing carried" and known.match(x[2] or "")]
             day = record.get("days", {}).get(d["until"][:10])
             if not fine or not day:
                 continue
@@ -304,26 +314,32 @@ def worker_window(worker, since, until, label, nets, marks, planted_id=""):
 
 def file_window(s3, since, until, label, nets):
     """The bucket's own access log, one of its sixteen name parts: files arrive up to two hours late, so this looks two and a half hours back."""
+    tally, found, read = Counter(), Counter(), []
+    for row in file_rows(s3, since, until, read):
+        v = judge_file(row, label, nets, since, until)
+        if v in (None, "refused", "ours", "open"):
+            tally[v or "signed"] += 1
+        else:
+            m = LINE.match(row)
+            found[(v, m.group(5), m.group(2))] += 1
+    return {"got": [[n, *k] for k, n in found.items()], "refused": tally["refused"] * 16, "read": len(read), "tally": dict(tally)}
+
+
+def file_rows(s3, since, until, read=None):
     lg = s3.get_bucket_logging(Bucket=LIVE)["LoggingEnabled"]
     keys, day = [], since.date()
     while day <= until.date():
         root = "%s857687956942/us-east-1/%s/%s/%s-00-00-00-%s" % (lg.get("TargetPrefix") or "", LIVE, day.isoformat().replace("-", "/"), day.isoformat(), "0123456789ABCDEF"[since.hour % 16])
         keys += [o["Key"] for p in s3.get_paginator("list_objects_v2").paginate(Bucket=lg["TargetBucket"], Prefix=root) for o in p.get("Contents", []) if o["LastModified"] >= since]
         day += timedelta(days=1)
-    tally, found = Counter(), Counter()
+    if read is not None:
+        read += keys
 
     def one(key):
         return s3.get_object(Bucket=lg["TargetBucket"], Key=key)["Body"].read().decode("utf-8", "replace").splitlines()
     with ThreadPoolExecutor(48) as ex:
         for rows in ex.map(one, keys):
-            for row in rows:
-                v = judge_file(row, label, nets, since, until)
-                if v in (None, "refused", "ours", "open"):
-                    tally[v or "signed"] += 1
-                else:
-                    m = LINE.match(row)
-                    found[(v, m.group(5), m.group(2))] += 1
-    return {"got": [[n, *k] for k, n in found.items()], "refused": tally["refused"] * 16, "read": len(keys), "tally": dict(tally)}
+            yield from rows
 
 
 def gives_nothing(url):
@@ -607,31 +623,46 @@ def earlier(store):
         return list(zip(keys, ex.map(lambda k: store.get(k, {}), keys)))
 
 
-def trace(worker, since, until, path, ip):
+def trace(worker, since, until, path, ip=""):
     """The requests behind one finding, as Cloudflare kept them: when, what was asked, by what program, from where. Never a header that opens something."""
     j = cloudflare("/workers/observability/telemetry/query", {
         "queryId": "justhodl-stranger-trace", "timeframe": {"from": int(since.timestamp() * 1000), "to": int(until.timestamp() * 1000)}, "view": "events", "limit": 20, "dry": True,
-        "parameters": {"datasets": ["cloudflare-workers"], "limit": 20, "filters": [rule("$metadata.service", "eq", worker), rule(PATHKEY, "eq", path), rule(IP, "eq", ip), *GOT, *without(*CARRIED)]}})
+        "parameters": {"datasets": ["cloudflare-workers"], "limit": 20, "filters": [rule("$metadata.service", "eq", worker), rule(PATHKEY, "eq", path), rule(IP, "eq", ip) if ip else rule(IP, "is_null"), *GOT, *without(*CARRIED)]}})
     out = []
     for e in (((j.get("result") or {}).get("events") or {}).get("events")) or []:
         ev = (e.get("$workers") or {}).get("event") or {}
         q = ev.get("request") or {}
         out.append({"at": e.get("timestamp"), "method": q.get("method"), "url": (q.get("url") or "").split("?")[0], "asked_with": sorted((ev.get("search") or {}).keys()), "program": (q.get("headers") or {}).get("user-agent"),
-                    "from": {k: (q.get("cf") or {}).get(k) for k in ("asn", "asOrganization", "country", "city")}, "answer": ev.get("response")})
+                    "from": {k: (q.get("cf") or {}).get(k) for k in ("asn", "asOrganization", "country", "city")}, "answer": ev.get("response"), "part": {k: (e.get("$workers") or {}).get(k) for k in ("executionModel", "entrypoint", "durableObjectId")}, "headers": sorted((q.get("headers") or {}).keys())})
     return out
 
 
+def trace_file(s3, d, key, ip):
+    """The lines of the bucket's log behind one finding: when, how much, by what program. The word itself is never shown, only whether there was one."""
+    until = datetime.fromisoformat(d["until"]) - timedelta(minutes=145)
+    out = []
+    for row in file_rows(s3, until - timedelta(hours=4), until):
+        m = LINE.match(row)
+        if m and m.group(5) == key and m.group(2) == ip:
+            out.append(dict(zip(("at", "from", "signed_as", "what", "file", "status", "error", "bytes", "size", "ms", "ms_first"), m.groups()), carried_a_word=m.group(12) not in ("-", '"-"'), program=m.group(13)))
+    return out[:20]
+
+
 def detail():
-    docs, worker_of, now = [d for _, d in earlier(Store())], {v: k for k, v in WORKERS.items()}, datetime.now(timezone.utc)
+    store = Store()
+    docs, worker_of, now = [d for _, d in earlier(store)], {v: k for k, v in WORKERS.items()}, datetime.now(timezone.utc)
     shown = [d for d in docs if d.get("findings") or d.get("tried") or d.get("open_on_purpose")][-60:]
     traces, floor = [], now - timedelta(days=6, hours=20)
     for d in shown[-10:]:
         rows = [(place, *x) for place, v in d.get("findings", {}).items() for x in v] + [tuple(x) for x in d.get("open_on_purpose", [])]
         for place, n, why, path, ip in rows[:10]:
+            if place == "the stored files" and datetime.fromisoformat(d["since"]) > now - timedelta(hours=36):
+                traces.append({"place": place, "path": path, "requests": trace_file(store.s3, d, path, ip)})
             if place in worker_of and why == "nothing carried" and datetime.fromisoformat(d["since"]) > floor:
                 traces.append({"place": place, "path": path, "requests": trace(worker_of[place], datetime.fromisoformat(d["since"]), datetime.fromisoformat(d["until"]), path, ip)})
     every = {place: content(count(worker, [STATUS, PATHKEY], GOT + without(*CARRIED), max(LOCK_ON, floor), now)) for worker, place in WORKERS.items()}
-    return sealed({"with_findings": shown, "looks": len(docs), "traces": traces, "every_answer_to_nobody_in_particular": every})
+    inner = [{"place": place, "path": path, "requests": trace(worker, max(LOCK_ON, floor), now, path)} for worker, place in WORKERS.items() for _, path in every[place] if not OPEN[worker].match(path or "")]
+    return sealed({"asked_by_the_worker_itself": inner[:20], "with_findings": shown, "looks": len(docs), "traces": traces, "every_answer_to_nobody_in_particular": every})
 
 
 if __name__ == "__main__":

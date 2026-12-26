@@ -102,3 +102,13 @@ def test_a_finding_that_was_on_purpose_comes_off_the_count_and_a_real_one_stays(
     assert [n for n, _ in changed] == ["a"] and changed[0][1]["findings"]["the data proxy"] == [[2, "nothing carried", "/data/market-tape.json", OUT]]
     assert r["total_since_the_lock"]["strangers_who_got_something"] == 2 and r["days"]["2026-12-26"]["by_place"]["the data proxy"]["got"] == 2 and r["last_success_seen"]
     assert r["corrected"] == [{"day": "2026-12-26", "counted_by_mistake": 1, "corrected_at": "2026-12-26T04:00:00"}] and w.settle(r, docs, "x") == []
+
+
+def test_the_files_left_open_are_the_bucket_policys_own_list_and_nothing_more():
+    import door_bucket
+    assert all(w.OPEN_FILES.match(k.replace("*", "x")) for k in door_bucket.OPEN)
+    assert not any(w.OPEN_FILES.match(k) for k in ("data/ai.json", "data/desktop/e2e/shot.png", "data/desktop/app-index.json.bak", "x/data/desktop/latest.yml", "data/market-tape.json", "index.html"))
+    r = {}
+    w.add_window(r, {"day": "2026-12-26", "strangers_who_got_something": 1, "refused": 1, "by_place": {"the stored files": (1, 16)}}, "2026-12-26T07:17:00")
+    docs = [("a", {"until": "2026-12-26T07:12:00+00:00", "findings": {"the stored files": [[1, "nothing carried", "data/desktop/app-index.json", OUT]]}})]
+    assert w.settle(r, docs, "2026-12-26T16:00:00") and r["total_since_the_lock"]["strangers_who_got_something"] == 0 and "last_success_seen" not in r
