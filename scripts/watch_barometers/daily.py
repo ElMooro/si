@@ -23,7 +23,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 INDEX, DIR = "data/watch-barometers.json", "data/watch-barometers/"
 RECORD = "watch-barometers/v1/record.json"
-RULES = 2                                              # one more whenever the way rows are read changes: every record is judged again
+RULES = 3                                              # one more whenever the way rows are read changes: every record is judged again
 
 
 def load_lists():

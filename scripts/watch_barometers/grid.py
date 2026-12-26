@@ -189,8 +189,8 @@ def is_rate(s, name, unit, v):
     x = v[np.isfinite(v)]
     if not len(x) or x.min() <= 0 or RATEID.match(s):
         return True
-    if s.upper().startswith(("COT", "CFTC")):
-        return False
+    if s.upper().startswith(("COT", "CFTC", "FX", "NASDAQ:", "NYSE:", "AMEX:", "CRYPTO", "COINBASE:", "BINANCE:")):
+        return False                                       # positions, currencies and listed prices move in per cent, whatever their name says
     if unit and re.search(r"percent|index points|basis", str(unit), re.I) and x.max() < 200 and not re.search(r"index \d{4}", str(unit), re.I):
         return True
     return bool(name and RATE.search(str(name)) and x.max() < 200 and np.nanmedian(x) < 60)
