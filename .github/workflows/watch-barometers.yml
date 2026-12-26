@@ -33,7 +33,8 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install the exact packages
-        run: python3 -m pip install -q --require-hashes --only-binary=:all: -r scripts/watch_barometers/requirements.txt
+        run: |
+          python3 -m pip install -q --require-hashes --only-binary=:all: -r scripts/watch_barometers/requirements.txt
       - name: Test before reading
         run: python3 scripts/watch_barometers/run_tests.py
       - uses: aws-actions/configure-aws-credentials@v4
