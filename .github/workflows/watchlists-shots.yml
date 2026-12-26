@@ -18,7 +18,7 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
-      - run: python3 -m pip install -q boto3 playwright
+      - run: python3 -m pip install -q boto3 playwright numpy
       - run: mkdir -p "$RUNNER_TEMP/out" && python3 shots/run.py "$RUNNER_TEMP/out" > "$RUNNER_TEMP/out/log.txt" 2>&1 || echo "rc $?" >> "$RUNNER_TEMP/out/log.txt"
       - name: Encrypted result
         if: always()
