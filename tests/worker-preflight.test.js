@@ -17,10 +17,10 @@ test('with the lock on a stranger\'s preflight gets no content on any route, and
   const ask = (p, method, headers) => worker.fetch(new Request(BASE + p + '?u=' + encodeURIComponent('https://www.customs.go.kr/x') + '&ids=SPY&id=SPY&symbol=SPY', { method, headers }), env, ctx);
   for (const p of routes) {
     const r = await ask(p, 'OPTIONS', { Origin: 'https://elsewhere.example' }), body = await r.text();
-    assert.ok(['', '{}'].includes(body) || /^\{\s*"ok":\s*true\s*\}$/.test(body), p + ' answered a preflight with content');
+    assert.equal(body, '', p + ' answered a preflight with content'); assert.equal(r.status, 204, p + ': the watch on strangers counts any other answer');
   }
   assert.deepEqual(calls, [], 'nothing is fetched for a preflight');
-  for (const p of routes) if (!['/stripe-webhook', '/robots.txt'].includes(p)) assert.equal((await ask(p, 'GET')).status, 401, p);
+  for (const m of ['GET', 'HEAD', 'POST', 'PUT', 'DELETE', 'PATCH']) for (const p of routes) if (!['/stripe-webhook', '/robots.txt'].includes(p)) assert.equal((await ask(p, m)).status, 401, m + ' ' + p);
   assert.deepEqual(calls, []);
   const ours = await ask('/' + 'gov', 'GET', { 'X-JH-Service-Token': env.ADMIN_TOKEN });
   assert.notEqual(ours.status, 401, 'our own engines still get their answer');

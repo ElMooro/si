@@ -627,8 +627,11 @@ def test():
         _, plain_place, _ = look(a, b, b, b, b, b, store.get("state.json", {}), config["harmless"], "", two)
         alarm = by_place["the pages"][0] >= 1 and [1, "nothing carried", "a planted test", ""] in findings["the pages"]
         quiet = by_place["the data proxy"][0] == 0 and [r[1] for r in said] == [401] and plain_place["the pages"][0] == by_place["the pages"][0] - 1
-        print("the planted success is seen and counted: %s; the refusal is in the log and raises nothing: %s" % (alarm, quiet))
-        last = {"at": b.isoformat(), "planted_success_raised_the_alarm": alarm, "refusal_stayed_quiet": quiet}
+        ip = count("justhodl-door", [IP], [rule(PLANT, "eq", tag)], a, b)[0][1]
+        stays = not empty_answer("justhodl-door", [1, "/app-return.html", ip], a, b)      # asked again it gives a page, so it would still count
+        alarm = alarm and stays
+        print("the planted success is seen and counted: %s; the refusal is in the log and raises nothing: %s; asked again the success still counts: %s" % (alarm, quiet, stays))
+        last = {"at": b.isoformat(), "planted_success_raised_the_alarm": alarm, "refusal_stayed_quiet": quiet, "asked_again_it_still_counts": stays}
         store.put("test.json", last)                                          # a file of its own: a timed look may be writing the counts at this moment
         return 0 if alarm and quiet else 1
     print("the log did not show the planted requests within ten minutes")

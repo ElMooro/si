@@ -225,7 +225,7 @@ function screenerRow(eid, e) {
 function num(v, d) { const n = v === null || v === "" ? NaN : Number(v); return Number.isFinite(n) ? n : d; }
 
 export async function handleFusionApi(request, env, ctx, url) {
-  if (request.method === "OPTIONS") return api({ ok: true });
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: api({}).headers });   // a preflight passes the door unasked: no words, no content
   if (!["GET", "HEAD"].includes(request.method)) return api({ error: "method not allowed" }, 405);
   const parts = url.pathname.replace(/^\/api\/v1\/?/, "").split("/").filter(Boolean), head = parts[0], p = url.searchParams;
   const validRoute = (head === "health" && parts.length === 1) || (head === "opportunities" && parts.length === 1)
