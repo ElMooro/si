@@ -115,7 +115,7 @@ def members(days, tickers):
     return M
 
 
-def update(b, today, full=False):
+def update(b, today, full=False, ids=()):
     """Adds the days since the last run to the bank's breadth rows. The first run (and a full one) counts everything since 1998."""
     full = full or b.m.get("INDEX:S5TH", {}).get("p") != "jh-breadth"
     raw = None if full else ST.private(PANEL)
@@ -168,6 +168,8 @@ def update(b, today, full=False):
         for k, v in count(P[:, a0:a1], exch, members(days[a0:a1], allt), sect, s - a0).items():
             got.setdefault(k, []).append(v)
     import feeds
+    import sizes
+    log = sizes.update(b, ids, today, P, days, allt, doc, full)
     for k, v in got.items():
         v = np.concatenate(v)
         d, w = feeds.weekly(days[first:], v)
@@ -186,4 +188,4 @@ def update(b, today, full=False):
     f = io.BytesIO()
     np.savez_compressed(f, days=np.array(days[-KEEP:], np.int32), tick=np.array([t for t, k in zip(allt, keep) if k]), C=P[keep][:, -KEEP:])
     ST.put(PANEL, f.getvalue(), ST.PRIVATE)
-    return {"files": len(files), "days": len(new), "stocks": len(allt), "ids": len(got), "to": G.iso(days[-1])}
+    return {"files": len(files), "days": len(new), "stocks": len(allt), "ids": len(got), "sizes": log, "to": G.iso(days[-1])}

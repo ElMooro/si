@@ -39,6 +39,15 @@ WRONG_NAME = {"BR": r"interest rate|lending", "INTR": r"long-term|10-year", "INB
               "LEI": r"coincident"}
 
 
+OFFICE = ("fred", "worldbank", "eurostat", "oecd", "imf", "bis", "census", "bls", "bea", "eia", "ecb", "lib")
+NOT_HIS = {"ATHEX:FTSE"}                                 # Athens' large-cap index: the directory answers with London's
+
+
+def stranger(sid, name, provider):
+    """A US ticker answered with a statistic or a coin that happens to share its letters (IDNA is a fund, not jobs in Idaho)."""
+    return sid in NOT_HIS or bool(US.match(sid) and (((provider or "").lower() in OFFICE and "AMERIBOR" not in (name or "")) or re.search(r"/USD\b", name or "")))
+
+
 def another_thing(sid, name):
     w = WRONG_NAME.get(sid.split(":")[-1][2:]) if sid.startswith("ECONOMICS:") else None
     return bool(w and re.search(w, name or "", re.I))
@@ -59,7 +68,7 @@ def same_maturity(row, fred):
 
 def ways(saved=None):
     """The reviewed routes of the chart itself: {row: (series id, mode)}. `saved` is the site's symbol map (data/symbol-map.json)."""
-    out = {}
+    out = {"PINK:" + x.upper(): ("lib:ns-pink-sheet/" + x, None) for x in ("lead", "zinc")}
     for a, e in ((saved or {}).get("map") or {}).items():
         i = str(e.get("id") or "")
         if e.get("source") == "WORLDBANK" and "|" in i:
@@ -75,6 +84,9 @@ def ways(saved=None):
     doc = json.JSONDecoder().raw_decode(js[js.index("{", js.index("JH_ECON_MAP")):])[0]
     for a, e in doc["map"].items():
         out[a] = (e["id"], e.get("mode") if e.get("mode") != "price" else None)
+    # his country rows matched to the publisher's own series: same country, same measure, read against TradingView's latest figure
+    for a, (i, mode) in json.loads((Path(__file__).resolve().parent / "nations.json").read_text(encoding="utf-8")).items():
+        out.setdefault(a, (i, mode))
     return out
 
 
@@ -118,7 +130,7 @@ class Bank:
         doc = json.loads(bytes(z["meta"]).decode())
         ids, off, day, val = doc["ids"], z["off"], z["day"], z["val"]
         b.m, b.state = doc["m"], doc["state"]
-        b.h = {s: (day[off[i]:off[i + 1]], val[off[i]:off[i + 1]]) for i, s in enumerate(ids) if not another_thing(s, b.m.get(s, {}).get("name"))}
+        b.h = {s: (day[off[i]:off[i + 1]], val[off[i]:off[i + 1]]) for i, s in enumerate(ids) if not another_thing(s, b.m.get(s, {}).get("name")) and not stranger(s, b.m.get(s, {}).get("name"), b.m.get(s, {}).get("p"))}
 
     def bytes(b):
         import io
@@ -260,7 +272,7 @@ class Reader:
             except Exception:  # noqa: BLE001 - a row no bank holds stays blank and is counted
                 continue
             o = [(str(a)[:10], v) for a, v in d.get("obs") or [] if v is not None]
-            if len(o) < 2 or another_thing(sid, d.get("name")):
+            if len(o) < 2 or another_thing(sid, d.get("name")) or stranger(sid, d.get("name"), d.get("provider")):
                 continue
             days = [G.dn(a if len(a) == 10 else a + "-01") for a, _ in o]
             w = weekly(days, [float(v) for _, v in o])
@@ -508,6 +520,56 @@ EUROZONE = dict(dict.fromkeys("AT BE DE ES FI FR IE IT LU NL PT".split(), "1998-
 FAILED = "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/sts_rb_q?format=SDMX-CSV"
 
 
+ESTAT = "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/%s?format=SDMX-CSV"
+EURO = {"EL": "GR", "UK": "GB", "EA21": "EU"}
+EUROSTAT = [("sts_inpi_m/M.PRC_IMP.CPA_B-D.NSA.I21.", "import prices, 2021 = 100", "Index", 1, ("IPRI",)),
+            ("ei_bsin_q_r2/Q.BS-ICU-PC.SA.", "factory capacity in use", "Percent", 1, ("CU",)),
+            ("ei_bsin_m_r2/M.BS-IOB.SA.BAL.", "factory order books, balance of answers", "Balance", 1, ("NO", "FO")),
+            ("une_rt_m/M.SA.TOTAL.PC_ACT.T.", "unemployment rate", "Percent", 1, ("UR",)),
+            ("une_rt_m/M.SA.TOTAL.THS_PER.T.", "people out of work", "Persons", 1000, ("UP",)),
+            ("ei_bsco_m/M.BS-PT-LY.SA.BAL.EA21", "consumers on past prices, balance of answers", "Balance", 1, ("CCPT",)),
+            ("namq_10_gdp/Q.CLV_PCH_PRE.SCA.B1GQ.", "gross domestic product, change on a quarter", "Percent", 1, ("GDPQQ",)),
+            ("namq_10_gdp/Q.CP_MEUR.SCA.P52.", "change in stocks of goods", "Euros", 1e6, ("IC",)),
+            ("namq_10_gdp/Q.CLV20_MEUR.SCA.P3_S13.", "government spending, 2020 prices", "Euros", 1e6, ("GSP",)),
+            ("namq_10_gdp/Q.PD20_EUR.SCA.B1GQ.", "prices of all output (GDP deflator)", "Index", 1, ("GDPD",))]
+ECBD = "https://data-api.ecb.europa.eu/service/data/%s?format=csvdata&detail=dataonly"
+ECB = [("ECB:EURIBOR3M", "FM/M.U2.EUR.RT.MM.EURIBOR3MD_.HSTA", "3-month Euribor", "Percent", 1), ("ECONOMICS:EUM2", "BSI/M.U2.Y.V.M20.X.1.U2.2300.Z01.E", "Euro area money, M2", "Euros", 1e6),
+       ("ECONOMICS:EUM3", "BSI/M.U2.Y.V.M30.X.1.U2.2300.Z01.E", "Euro area money, M3", "Euros", 1e6), ("ECONOMICS:EUBLR", "MIR/M.U2.B.A2A.A.R.A.2240.EUR.N", "Euro area bank loans to companies, rate", "Percent", 1),
+       ("ECONOMICS:EULR", "FM/D.U2.EUR.4F.KR.MLFR.LEV", "ECB marginal lending rate", "Percent", 1), ("ECONOMICS:EUHPI", "RPP/Q.I8.N.TD.00.3.00", "Euro area house prices", "Index", 1),
+       ("ECONOMICS:EULG", "BSI/M.U2.Y.U.A20T.A.I.U2.2250.Z01.A", "Euro area loans to households, change on a year", "Percent", 1), ("ECONOMICS:EULPS", "BSI/M.U2.Y.U.A20.A.1.U2.2240.Z01.E", "Euro area loans to companies", "Euros", 1e6)]
+BOE = "https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=01/Jan/1997&Dateto=now&SeriesCodes=IUDSOIA&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N"
+SHILLER = "https://raw.githubusercontent.com/datasets/s-and-p-500/main/data/data.csv"
+DVOL = "https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=BTC&start_timestamp=1616544000000&end_timestamp=%d&resolution=1D"
+
+
+def shiller(text):
+    """MULTPL's S&P 500 rows from Shiller's monthly table: {row: ({month: value}, name, unit)}."""
+    import csv
+    import io
+    R, out = {}, {}
+    for r in csv.DictReader(io.StringIO(text)):
+        R[r["Date"][:7]] = {k: float(v) for k, v in r.items() if k != "Date" and v and float(v) > 0}
+    last = max(R)
+
+    def back(m, n):
+        y, k = int(m[:4]), int(m[5:7]) - n
+        return "%04d-%02d" % (y + (k - 1) // 12, (k - 1) % 12 + 1)
+
+    def growth(f, n):
+        return {m: 100 * (r[f] / R[back(m, n)][f] - 1) for m, r in R.items() if f in r and f in R.get(back(m, n), {})}
+    lines = {"DIV": ({m: r["Real Dividend"] for m, r in R.items() if "Real Dividend" in r}, "S&P 500 dividend, in today's dollars", "US dollars"),
+             "DIV_YIELD": ({m: 100 * r["Dividend"] / r["SP500"] for m, r in R.items() if "Dividend" in r and "SP500" in r}, "S&P 500 dividend yield", "Percent"),
+             "DIV_GROWTH": (growth("Real Dividend", 12), "S&P 500 dividend growth on a year, after inflation", "Percent"),
+             "REAL_PRICE": ({m: r["Real Price"] for m, r in R.items() if "Real Price" in r}, "S&P 500 in today's dollars", "US dollars"),
+             "INFLADJ": ({m: r["Real Price"] for m, r in R.items() if "Real Price" in r}, "S&P 500 in today's dollars", "US dollars"),
+             "REAL_EARNINGS_GROWTH": (growth("Real Earnings", 12), "S&P 500 earnings growth on a year, after inflation", "Percent")}
+    for k, (v, n, u) in lines.items():
+        out["MULTPL:SP500_%s_MONTH" % k] = (v, n, u)
+        out["MULTPL:SP500_%s_QUARTER" % k] = ({"%s-Q%d" % (m[:4], int(m[5:7]) // 3): x for m, x in v.items() if m[5:7] in ("03", "06", "09", "12")}, n, u)
+        out["MULTPL:SP500_%s_YEAR" % k] = ({m: x for m, x in v.items() if m[5:7] == "01" or m == last}, n, u)
+    return out
+
+
 def _open(u, timeout=150):
     import urllib.request
     return urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "JustHodl-WatchBarometers/1.0", "Accept-Encoding": "identity"}), timeout=timeout).read()
@@ -517,7 +579,8 @@ def official(b, ids, today):
     """Rows whose copy elsewhere stopped (FRED dropped many OECD series in 2024) or never came, straight from the publishers: the OECD's
     monthly tables, the BIS's policy rates, Eurostat's count of bankruptcies. Once a week; a row that is up to date is left alone."""
     want = {s for s in ids if s.startswith("ECONOMICS:")}
-    if not want or today - b.state.get("official", -999) < 7:
+    want |= {s for s in ids if s.startswith(("MULTPL:", "ECB:")) or s == "DERIBIT:DVOL"}
+    if not want or (today - b.state.get("official", -999) < 7 and b.state.get("official_v") == 2):
         return {"skipped": 1}
     import csv
     import io
@@ -582,8 +645,62 @@ def official(b, ids, today):
             take("ECONOMICS:%sBR" % {"EL": "GR", "UK": "GB"}.get(c, c), q[best], c + " bankruptcies, index (Eurostat)", "Index", "eurostat:sts_rb_q:" + c)
     except Exception as e:  # noqa: BLE001
         err.append("bankruptcies " + type(e).__name__)
+    # one question per table, only the lines his rows ask for
+    for key, words, unit, scale, codes in EUROSTAT:
+        try:
+            q = {}
+            for r in csv.DictReader(io.StringIO(_open(ESTAT % key).decode("utf-8-sig"))):
+                if r.get("OBS_VALUE") not in (None, "", ":"):
+                    q.setdefault(EURO.get(r["geo"], r["geo"]), {})[r["TIME_PERIOD"]] = float(r["OBS_VALUE"]) * scale
+            for c, v in q.items():
+                for k in codes:
+                    s, via = "ECONOMICS:" + c + k, "eurostat:%s:%s" % (key.split("/")[0], c + k)
+                    if s not in b.h or b.m.get(s, {}).get("via") == via:     # only for a row nothing else answers
+                        take(s, v, "%s %s (Eurostat)" % (c, words), unit, via)
+        except Exception as e:  # noqa: BLE001
+            err.append(key[:18] + " " + type(e).__name__)
+    for s, key, words, unit, scale in ECB:
+        if s in want:
+            try:
+                v = {}
+                for r in csv.DictReader(io.StringIO(_open(ECBD % key).decode("utf-8-sig"))):
+                    if r.get("OBS_VALUE"):
+                        v[r["TIME_PERIOD"] if "Q" in r["TIME_PERIOD"] else r["TIME_PERIOD"][:7]] = float(r["OBS_VALUE"]) * scale
+                take(s, v, words + " (ECB)", unit, "ecb:" + key)
+            except Exception as e:  # noqa: BLE001
+                err.append(key[:18] + " " + type(e).__name__)
+    if "ECONOMICS:GBOIAR" in want:
+        try:
+            v = {}
+            for r in list(csv.reader(io.StringIO(_open(BOE).decode("utf-8-sig"))))[1:]:
+                v[D.datetime.strptime(r[0], "%d %b %Y").strftime("%Y-%m")] = float(r[1])
+            take("ECONOMICS:GBOIAR", v, "UK overnight rate, SONIA (Bank of England)", "Percent", "boe:IUDSOIA")
+        except Exception as e:  # noqa: BLE001
+            err.append("BOE " + type(e).__name__)
+    if any(s.startswith("MULTPL:") for s in want):
+        try:
+            for s, v in shiller(_open(SHILLER).decode("utf-8-sig")).items():
+                take(s, v[0], v[1] + " (Robert Shiller, Yale)", v[2], "shiller:" + s[7:])
+        except Exception as e:  # noqa: BLE001
+            err.append("SHILLER " + type(e).__name__)
+    if "DERIBIT:DVOL" in want:
+        try:
+            v, end = {}, 86400000 * (today + 1)
+            for _ in range(6):
+                j = json.loads(_open(DVOL % end))["result"]
+                v.update({G.iso(x[0] // 86400000): float(x[4]) for x in j["data"]})
+                if not j.get("continuation"):
+                    break
+                end = j["continuation"]
+            k = sorted(v)
+            if len(k) > 100:
+                d, x = weekly([G.dn(a) for a in k], [v[a] for a in k])
+                b.h["DERIBIT:DVOL"] = (d.astype(np.int32), x)
+                b.m.setdefault("DERIBIT:DVOL", {}).update(name="Bitcoin's expected volatility, from options (Deribit)", unit="Index", p="deribit", via="deribit:DVOL", mode=None, sp=7.0, tried=today)
+        except Exception as e:  # noqa: BLE001
+            err.append("DERIBIT " + type(e).__name__)
     if len(err) < 4:
-        b.state["official"] = today
+        b.state["official"], b.state["official_v"] = today, 2
     return {"rows": n, "errors": err}
 
 

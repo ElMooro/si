@@ -98,6 +98,62 @@
 ]
 ],
 "lists":{
+"349334319":{
+"g":"ST",
+"s":"spx",
+"f":"s",
+"k":"p",
+"t":"ACCU",
+"l":"Accumulation"
+},
+"108355328":{
+"g":"GL",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"GNL",
+"l":"Global net liquidity"
+},
+"122467076":{
+"g":"IX",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"MAG7",
+"l":"The seven largest technology stocks together"
+},
+"344387838":{
+"g":"ST",
+"s":"spx",
+"f":"s",
+"k":"p",
+"t":"GRID",
+"l":"Electric grid and transformers"
+},
+"344720828":{
+"g":"CD",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"PDEA",
+"l":"Exchanges, brokers and dealers"
+},
+"344231118":{
+"g":"BD",
+"s":"us10y",
+"f":"s",
+"k":"b",
+"t":"TFUT",
+"l":"Treasury and government bond futures"
+},
+"348210845":{
+"g":"ST",
+"s":"spx",
+"f":"s",
+"k":"p",
+"t":"WSTK",
+"l":"Watchlist stocks"
+},
 "163605178":{
 "g":"GL",
 "s":"spx",
