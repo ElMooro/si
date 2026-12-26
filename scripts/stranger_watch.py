@@ -558,7 +558,7 @@ def run():
     state, config = store.get("state.json", {}), store.get("config.json", {"harmless": {}})
     record = store.get("counts.json", {})
     at = lambda k: datetime.fromisoformat(state[k]) if state.get(k) else LOCK_ON  # noqa: E731
-    if state.get("looked_at") and (now - at("looked_at")).total_seconds() < 3000 and "--now" not in sys.argv:
+    if state.get("looked_at") and (now - at("looked_at")).total_seconds() < 3000 and not {"--now", "--survey"} & set(sys.argv):
         print("looked less than 50 minutes ago")
         return 0
     floor = now - timedelta(days=6, hours=20)                                   # Cloudflare keeps seven days
