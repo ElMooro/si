@@ -186,6 +186,7 @@ def main(argv):
     log["extra"] = feeds.extra(bank, ids, today, next((int(a[9:]) for a in argv if a.startswith("--margin=")), 0))
     log["yields"] = feeds.yields(bank, ids, today)
     log["world_bank"] = feeds.world_bank(bank, ids, today)
+    log["yearly"] = feeds.yearly(bank, ids, today)
     new = set(sizes.plan(ids)) - set((bank.state.get("sizes") or {}).get("tried") or [])
     log["breadth"] = breadth.update(bank, today, full=log["us"].get("full", False) or bool(new), ids=ids)
     print(log, flush=True)

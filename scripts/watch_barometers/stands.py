@@ -857,6 +857,30 @@ same CRYPTOCAP:USDT.D CRYPTOCAP:USDT/CRYPTOCAP:TOTAL*100
 near CBOE:SISB AMEX:XLB
 near FTSE:UKXS 1/TVC:UKX
 near FX:EMBASKET FRED:DTWEXEMEGS
+same FRBP:GAC FRED:GACDFSA066MSFRBPHI
+same FRBNY:GACDISA FRED:GACDISA066MSFRBNY
+near ISM:MAN_PMI ECONOMICS:USBCOI
+near ISM:MAN_PROD FRED:SHCDFSA066MSFRBPHI
+near ISM:MAN_EMPL FRED:NECDFSA066MSFRBPHI
+near ISM:MAN_INVENT FRED:IVCDFSA066MSFRBPHI
+near FRED:ICERATES1100USD1Y TVC:US01Y
+near FRED:ICERATES1100USD3Y TVC:US03Y
+near FRED:ICERATES1100USD4Y TVC:US05Y
+near FRED:ICERATES1100USD5Y TVC:US05Y
+near FRED:ICERATES1100USD10Y TVC:US10Y
+near FRED:ICERATES1100USD30Y TVC:US30Y
+near FRED:ICERATES1100EUR10Y TVC:EU10Y
+near FRED:ICERATES1100EUR20Y TVC:EU20Y
+near FRED:ICERATES1200EUR5Y TVC:EU05Y
+near FRED:ICERATES1200EUR30Y TVC:EU30Y
+near FRED:FEDTARMD FRED:DFEDTARU
+near CME:SDA1! MULTPL:SP500_DIV_MONTH
+near TVC:HK06M ECONOMICS:HKINBR
+near SGX:ID31! price(TVC:ID03Y,3)
+near SGX:ID101! price(TVC:ID03Y,10)
+near ECONOMICS:USCSC ECONOMICS:USCOSC
+near ECONOMICS:USCSS ECONOMICS:USRSYY
+near ECONOMICS:USRI ECONOMICS:USRSYY
 near FTSE:FRSDEURS NASDAQ:DFE
 near KRX:KOSDAQ24 AMEX:EWY
 near CBOE:HYGD 1/AMEX:HYG
@@ -1148,6 +1172,12 @@ TWICE = {"NVDA": "NASDAQ:NVDA", "AMZN": "NASDAQ:AMZN", "AAPL": "NASDAQ:AAPL", "G
          "FB": "NASDAQ:META", "ORCL": "NYSE:ORCL", "SBUX": "NASDAQ:SBUX", "PYPL": "NASDAQ:PYPL", "PFE": "NYSE:PFE"}
 
 
+YEARLY = set("IPYY MPRYY IPRI EP UP RSYY BOT DIR INTR IRYY FI CIR GDG CA GDPYY IC LG M0 M1 M2 M3 GSG TR EDTGDP".split())   # feeds.yearly banks them as WB:<country><code>
+COUSIN = {"IPMM": "IPYY", "GDPQQ": "GDPYY", "PPIMM": "PPI", "RSMM": "RSYY"}
+SURVEY = {"MPMI", "COMPPMI", "SPMI", "NMPMI", "NO", "SBSI", "SS"}
+BUSINESS = set("AT AU BE BG BR CA CH CL CN CO CZ DE DK EE ES EU FI FR GB GR HR HU ID IE IL IN IT JP KR LT LU LV MX NL NO NZ PL PT RO RU SE SI SK TR US ZA".split())
+
+
 def family(row):
     """Rows that follow a rule of naming: (how, source) or None."""
     m = re.match(r"^FTSE:(?:E3X|EB|E|UB|NMX)(\d{2,8})(\.TR)?$", row)
@@ -1162,6 +1192,15 @@ def family(row):
         return "near", TWICE[m.group(1)]
     if re.match(r"^DJ:(D0\d{5}T?|W\dBSCT?)$", row):        # his shelf of Dow Jones basic-materials and basic-resources indexes, by region and size
         return "near", "AMEX:MXI"
+    m = re.match(r"^ECONOMICS:([A-Z]{2})([A-Z0-9]+)$", row)
+    if m:
+        c, k = m.groups()
+        if k in SURVEY and c in BUSINESS:                   # a survey sold by its publisher: the country's own free survey of the same companies
+            return "near", "ECONOMICS:%sBCOI" % c
+        if k in COUSIN:                                     # the same count over another stretch of time
+            return "near", "ECONOMICS:%s%s" % (c, COUSIN[k])
+        if k in YEARLY:
+            return "near", "WB:" + c + k
     for rule, src in KIN:                                   # an index with no free history: its country's, region's or trade's closest free relative
         if rule.match(row):
             return "near", src
@@ -1370,6 +1409,13 @@ def value(src, get, G):
 def words(how, src):
     """What the page says beside the row."""
     m = PRICE.match(src)
+    if src.startswith("WB:"):
+        import feeds
+        return "closest free relative: %s, once a year, from the World Bank" % feeds.WB_NEAR[src[5:]][1]
+    if how == "near" and src.startswith("ECONOMICS:") and src[12:] == "BCOI":
+        return "closest free relative: the business confidence survey" + (" of the same country" if src[10:12] != "US" else "")
+    if how == "near" and src.startswith("ECONOMICS:") and src[12:] in COUSIN.values():
+        return "closest free relative: the same count, on a year"
     short = src if not m else "%s, as the price of a %s-year bond" % m.groups()[1:] if m.group(1) == "price" else "%s: how far a %s-year bond moves when yields move by one point" % m.groups()[1:]
     short = re.sub(r"\b[A-Z_]+:", "", short).replace("*", " x ")
     return {"same": "the same as ", "px": "the same index without its dividends: ", "fund": "read from a fund that holds this index: ", "calc": "worked out from ", "near": "closest stand-in: "}[how] + short
