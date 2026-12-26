@@ -602,20 +602,7 @@ same FTSE:SSSTMPA NYSE:STM
 same FTSE:SSNGT NYSE:NGG
 same FTSE:SSDBKG NYSE:DB
 same FTSE:SSDBKG.TR NYSE:DB
-same FTSE:SSVOLVB OTC:VLVLY
-same FTSE:SSISP OTC:ISNPY
-same FTSE:SSDAN OTC:DNKEY
-same FTSE:SSDAN.TR OTC:DNKEY
-same FTSE:SSAIR OTC:EADSY
-same FTSE:SSSRE.TR OTC:SSREY
-same FTSE:SSNDA OTC:NRDBY
-same FTSE:SSNDAS OTC:NRDBY
-same FTSE:SSUPM.TR OTC:UPMMY
 same FTSE:SSSTER.TR OTC:SEOAY
-same FTSE:SSUU OTC:UUGRY
-same FTSE:SSSTAN OTC:SCBFY
-same FTSE:SSDNB OTC:DNBBY
-same FTSE:SSSCAR OTC:SVCBY
 near DJ:P1ATO NYSE:TM
 near INDEX:DUTH INDEX:SUTH
 near INDEX:DTTH INDEX:SITH
@@ -739,6 +726,168 @@ near ICE:IC2LTSM NYSE:TSM
 """ % {"GBP": GBP}
 
 # Listings and funds no free feed carries under their own code, by what they hold
+# the second look, by what each ticker really is (2026-12-26, "We should keep working to fullfill the most"): an index of one share is
+# that share; a fund's other listing is the fund; a contract follows its commodity; a young fund follows the older one that holds the same
+SECOND = """
+same FTSE:SSAIR EURONEXT:AIR
+same FTSE:SSMCFP EURONEXT:MC
+same FTSE:SSDAN OMXCOP:DANSKE
+px FTSE:SSDAN.TR OMXCOP:DANSKE
+same FTSE:SSDNB OSL:DNB
+same FTSE:SSISP MIL:ISP
+same FTSE:SSKESK OMXHEX:KESKOB
+same FTSE:SSNDA OMXHEX:NDA_FI
+same FTSE:SSNDAS OMXSTO:NDA_SE
+same FTSE:SSSAAB OMXSTO:SAAB_B
+same FTSE:SSSCAR OMXSTO:SCA_B
+px FTSE:SSSRE.TR SIX:SREN
+same FTSE:SSSTAN LSE:STAN
+px FTSE:SSUPM.TR OMXHEX:UPM
+same FTSE:SSUU LSE:UU.
+same FTSE:SSNIBEB OMXSTO:NIBE_B
+same FTSE:SSVAL OMXHEX:VALMT
+same FTSE:SSVOLVB OMXSTO:VOLV_B
+fund FTSE:FR10N.TR AMEX:PRF
+near FTSE:FR10QN AMEX:PRF
+near FTSE:FR10QN.TR AMEX:PRF
+fund FTSE:FR15 NASDAQ:PRFZ
+fund FTSE:FR15N NASDAQ:PRFZ
+fund FTSE:FR15N.TR NASDAQ:PRFZ
+near FTSE:FR15QN NASDAQ:PRFZ
+near FTSE:FRD AMEX:PXF
+near FTSE:FRGBR1N AMEX:EWU
+near FTSE:FRSWEAC AMEX:EWD
+near FTSE:FRTW100 AMEX:EWT
+near FTSE:FRTW50 AMEX:EWT
+near FTSE:FN1100 NASDAQ:GLPI
+near FTSE:FCNBCG3510 AMEX:REET
+near FTSE:NMXDEN TVC:UKX
+near NASDAQ:KSXTR AMEX:KCE
+near NASDAQ:KIXTR AMEX:KIE
+fund NASDAQ:KDX NASDAQ:KBWD
+fund NASDAQ:DAA NASDAQ:PFM
+fund NASDAQ:NQERR NASDAQ:EQRR
+fund NASDAQ:BSJKR NASDAQ:BSJR
+fund NASDAQ:BSJKS NASDAQ:BSJS
+fund NASDAQ:BSJKU NASDAQ:BSJU
+near DJCFD:DJCICC FRED:PCOCOUSDM
+near ICE:ICEUACN AMEX:KEUA
+near ICE:ICEUANI 1/AMEX:KEUA
+same CBOE:EVZ FRED:EVZCLS
+same CBOE:VXEEM FRED:VXEEMCLS
+near CBOE:BXEF AMEX:EFA
+near CBOE:MINERS AMEX:GDX
+same BER:ISQR AMEX:IXG
+same BER:025L NASDAQ:BNDX
+same BER:0BYQ NASDAQ:IUSB
+same BER:P3WC AMEX:GGME
+same MUN:1OBG AMEX:YYY
+near GPW:WIG20TR GPW:WIG20
+same PEPPERSTONE:OATS CBOT:ZO1!
+near PSECZ:PX-TR PSECZ:PX
+near PSECZ:PX-TRNET PSECZ:PX
+same NSE:BANKNIFTY1! NSE:BANKNIFTY
+near TSE:2066 AMEX:EWJ
+same FX_IDC:GIPUSD FX:GBPUSD
+same SIX:BARC NYSE:BCS/FX:GBPUSD/4
+near LUXSE:LU0310511422 AMEX:EMLC
+near LUXSE:LU0297942194 AMEX:CORP
+near LUXSE:LU0666200349 AMEX:FM
+near LUXSE:LU0666200935 AMEX:FM
+near BOATS:AKAF AMEX:FM
+near SWB:EMAB AMEX:EMLC
+near EURONEXT:SEUC AMEX:IBND
+near MIL:XJSE TVC:JP10
+near FX:EURDLR3M FRED:SOFR90DAYAVG
+same VOLMEX:BVIV DERIBIT:DVOL
+same COT3:11700_F_AMP_L COT3:1170E1_F_AMP_L
+same COT3:11700_F_AMP_S COT3:1170E1_F_AMP_S
+near NASDAQ:HLFMX AMEX:FM
+near NASDAQ:EICOX AMEX:FM
+near NASDAQ:EACOX AMEX:FM
+near NASDAQ:AGBGX AMEX:BNDW
+near NASDAQ:DRESX AMEX:EEMS
+near NASDAQ:GMOQX AMEX:EMB
+near NASDAQ:FMSRX AMEX:URTH
+near NASDAQ:RGECX AMEX:URTH
+near NASDAQ:RGESX AMEX:URTH
+near NASDAQ:RLGYX AMEX:URTH
+near NASDAQ:MWEBX AMEX:URTH
+near NASDAQ:BERYX AMEX:DBC
+near NASDAQ:MSSCX AMEX:IWO
+near NASDAQ:MSSYX AMEX:IWO
+near NASDAQ:UTSNX AMEX:VT
+near NASDAQ:UTSSX AMEX:VT
+near NASDAQ:UTVFX AMEX:DSI
+near COMEX:HRC1! FRED:WPU1017
+same NYMEX:AA51! FRED:GASDESW
+near MCX:ZINC1! FRED:PZINCUSDM
+near ICEUS:OJ1! FRED:PORANGUSDM
+same CBOT:QCW1! CBOT:ZW1!-CBOT:ZC1!
+near CME:CCI1! AMEX:DBC
+calc ICEEUR:BFL1! price(TVC:FR10Y,10)
+calc ICEEUR:BFM1! price(TVC:FR03Y,5)
+calc ICEEUR:BFS1! price(TVC:FR03Y,2)
+near ICEUS:EHY1! AMEX:HYXU
+near ICEUS:EIG1! AMEX:IBND
+near ICEUS:MHY1! AMEX:HYG
+near ICEUS:MIH1! AMEX:LQD
+near ICEUS:MGE1! AMEX:IEUR
+near ICEEUR:MPE2! AMEX:VGK
+near ICEEUR:ME32! NASDAQ:EUFN
+near ICEEUR:ME72! AMEX:MXI
+near ICEEUR:MWC2! AMEX:RWO
+near TAIFEX:UKF1! NASDAQ:TLT
+near TAIFEX:SIF1! NASDAQ:SHY
+near TAIFEX:SQF1! AMEX:IGLB
+same TFEX:USD1! FX_IDC:USDTHB
+near EUREX:XLEN2! AMEX:XLE
+near EUREX:FVS2! CBOE:VIX3M
+near CME:GE1! 100-FRED:SOFR90DAYAVG
+near CME:GE2! 100-FRED:SOFR90DAYAVG
+near CME:SED1! 100-FRED:SOFR90DAYAVG
+near CME:SED2! 100-FRED:SOFR90DAYAVG
+near TMX:CRA2! 100-ECONOMICS:CAINTR
+fund NASDAQ:NDXT NASDAQ:QTEC
+fund NASDAQ:CRSPLCT AMEX:VV
+near TVC:ID10Y TVC:ID03Y
+near TVC:JP05 price(TVC:JP03Y,5)
+same CRYPTOCAP:USDC.D CRYPTOCAP:USDC/CRYPTOCAP:TOTAL*100
+same CRYPTOCAP:USDT.D CRYPTOCAP:USDT/CRYPTOCAP:TOTAL*100
+near CBOE:SISB AMEX:XLB
+near FTSE:UKXS 1/TVC:UKX
+near FX:EMBASKET FRED:DTWEXEMEGS
+near FTSE:FRSDEURS NASDAQ:DFE
+near KRX:KOSDAQ24 AMEX:EWY
+near CBOE:HYGD 1/AMEX:HYG
+near CBOE:HYGU AMEX:HYG
+near CBOE:TLTPRO NASDAQ:TLT
+near CBOE:SRVIX TVC:MOVE
+near CBOE:SMLCW AMEX:IWM
+near CBOE:CLLR AMEX:IWM
+near NASDAQ:NETX AMEX:FDN
+near DJ:P1ATOT NYSE:TM
+near CBOE:LTQDLXN AMEX:SCHD
+near CBOE:LTQDLXT AMEX:SCHD
+near CBOE:LTQDMXN AMEX:REGL
+near CBOE:LTQDMXT AMEX:REGL
+near CBOE:LTQDSXN AMEX:DES
+near CBOE:LTQDSXT AMEX:DES
+near CBOE:LTACQGN AMEX:QUAL
+near CBOE:LTACQGT AMEX:QUAL
+near FX_IDC:USDWCU TVC:DXY
+near FX_IDC:JPYWCU 1/FX:USDJPY
+near FX_IDC:SGDWCU 1/FX_IDC:USDSGD
+near NASDAQ:NQUSS40501030 AMEX:XLY
+calc ICE:ICET1MD bondlife(TVC:US02Y,2)
+calc ICE:ICET3MD bondlife(TVC:US05Y,5)
+calc ICE:ICET7MD bondlife(TVC:US07Y,8)
+calc ICE:ICET10MD bondlife(TVC:US20Y,17)
+calc ICE:ICET20MD bondlife(TVC:US30Y,25)
+calc ICE:ICETCMD bondlife(TVC:US10Y,8)
+calc ICE:ICETIPMD bondlife(FRED:DFII10,8)
+"""
+
 LISTED = """
 same FX_IDC:XDRNOX FX_IDC:XDRNOK
 same FX_IDC:XDRBRX FX_IDC:XDRBRL
@@ -1170,7 +1319,7 @@ FI04Y>FI05Y FI06Y>FI05Y FI08Y>FI10Y FI15Y>FI10Y HK01MY>HK03MY GR30Y>GR10Y TR05Y>
 def table(rows=()):
     """{row: (how, source)}; `rows` adds the ones that follow a family's rule."""
     out = {}
-    for ln in (TABLE + WORLD + LISTED).split("\n"):
+    for ln in (TABLE + WORLD + SECOND + LISTED).split("\n"):
         if not ln.strip():
             continue
         how, row, src = ln.split(None, 2)
@@ -1186,7 +1335,7 @@ def table(rows=()):
 
 
 BOND = re.compile(r"^TVC:(GB|JP|IT|DE|EU|TR|GR|FI|HK|SG|VN|FR|ES|US|CN|RU)\d\dM?$")   # the bond itself: a bank that holds a yield or a stock index (US30, DE30) under this code holds something else
-PRICE = re.compile(r"^price\(([^,]+),(\d+)\)$")
+PRICE = re.compile(r"^(price|bondlife)\(([^,]+),(\d+)\)$")
 
 
 def price(y, years, coupon=.06):
@@ -1199,21 +1348,29 @@ def price(y, years, coupon=.06):
         return 100 * (coupon / 2 * (1 - d) / r + d)
 
 
+def bondlife(y, years):
+    """The modified duration of a bond sold at par at the yield y (per cent) with `years` to run: how far its price moves when yields move by one point."""
+    with np.errstate(all="ignore"):
+        r = np.asarray(y, float) / 200
+        r = np.where(np.abs(r) < 1e-6, 1e-6, r)
+        return (1 - (1 + r) ** (-2 * int(years))) / (2 * r)
+
+
 def legs(src, G):
     m = PRICE.match(src)
-    return [m.group(1)] if m else list(G.legs(G.parse(src)))
+    return [m.group(2)] if m else list(G.legs(G.parse(src)))
 
 
 def value(src, get, G):
     """The stand-in's weekly line. get(id) -> weekly values, KeyError when the source is not there."""
     m = PRICE.match(src)
-    return price(get(m.group(1)), int(m.group(2))) if m else G.ev(G.parse(src), get)
+    return (price if m.group(1) == "price" else bondlife)(get(m.group(2)), int(m.group(3))) if m else G.ev(G.parse(src), get)
 
 
 def words(how, src):
     """What the page says beside the row."""
     m = PRICE.match(src)
-    short = src if not m else "%s, as the price of a %s-year bond" % (m.group(1), m.group(2))
+    short = src if not m else "%s, as the price of a %s-year bond" % m.groups()[1:] if m.group(1) == "price" else "%s: how far a %s-year bond moves when yields move by one point" % m.groups()[1:]
     short = re.sub(r"\b[A-Z_]+:", "", short).replace("*", " x ")
     return {"same": "the same as ", "px": "the same index without its dividends: ", "fund": "read from a fund that holds this index: ", "calc": "worked out from ", "near": "closest stand-in: "}[how] + short
 

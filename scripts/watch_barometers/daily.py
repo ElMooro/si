@@ -183,6 +183,7 @@ def main(argv):
     log["central_banks"] = feeds.central_banks(bank, ids, today)
     log["official"] = feeds.official(bank, ids, today)
     log["curves"] = feeds.curves(bank, today)
+    log["extra"] = feeds.extra(bank, ids, today, next((int(a[9:]) for a in argv if a.startswith("--margin=")), 0))
     log["yields"] = feeds.yields(bank, ids, today)
     log["world_bank"] = feeds.world_bank(bank, ids, today)
     new = set(sizes.plan(ids)) - set((bank.state.get("sizes") or {}).get("tried") or [])

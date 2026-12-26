@@ -36,7 +36,7 @@ def build(t, S, bank, facts):
         v = np.asarray(v, float)
         k = np.isfinite(v)
         d, v = np.asarray(d)[k], v[k]
-        if len(d) < 8:
+        if len(d) < 4:
             continue
         step = np.diff(d)
         keep = np.concatenate([[True], step > 0])

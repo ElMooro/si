@@ -773,6 +773,137 @@ def official(b, ids, today):
     return {"rows": n, "errors": err}
 
 
+EXTRA_V = 1
+IMF = "https://api.imf.org/external/sdmx/2.1/data/%s?detail=dataonly"
+IMF_ROWS = [("ECONOMICS:ARFI", "CPI/ARG.CPI.CP01.YOY_PCH_PA_PT.M", "Argentina, food prices, change on a year", "Percent"),
+            ("ECONOMICS:ARM3", "MFS_MA/ARG.BM_MAI.XDC.M", "Argentina, broad money", "Peso"), ("ECONOMICS:BDM2", "MFS_MA/BGD.BM_MAI.XDC.M", "Bangladesh, broad money", "Taka"),
+            ("ECONOMICS:KEM3", "MFS_MA/KEN.BM_MAI.XDC.M", "Kenya, broad money", "Shilling"), ("ECONOMICS:TRM2", "MFS_MA/TUR.BM_MAI.XDC.M", "Turkey, broad money", "Lira"),
+            ("ECONOMICS:TRM3", "MFS_MA/TUR.BM_MAI.XDC.M", "Turkey, broad money", "Lira")]
+PERU = "https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PD31893DD/json/2005-5-1/%s"
+ECBGOLD = "https://data-api.ecb.europa.eu/service/data/RAS/M.N.4F.W1.S121.S1.LE.A.FA.R.F11._Z.XGO.XAU._Z.N.ALL?format=csvdata&detail=dataonly"
+LLAMA = "https://stablecoins.llama.fi/stablecoincharts/all?stablecoin=%d"
+SHORT = "https://cdn.finra.org/equity/regsho/daily/CNMSshvol%s.txt"
+BITFINEX = "https://api-pub.bitfinex.com/v2/stats1/pos.size:1m:tBTCUSD:%s/hist?limit=1&end=%d"
+
+
+def extra(b, ids, today, margin=0):
+    """The last rows a publisher gives for nothing and no other reader carries: Peru's ten-year yield, the ECB's own gold, the two large
+    stablecoins, FINRA's short sales before the year the directory keeps, IMF tables, Bitcoin's own swings. Once a week."""
+    want = set(ids)
+    if today - b.state.get("extra", -999) < 7 and b.state.get("extra_v") == EXTRA_V and not margin:
+        return {"skipped": 1}
+    import csv
+    n, err = [], []
+
+    def put(s, rows, name, unit, via, least=30):
+        rows = sorted((d, float(v)) for d, v in rows if v == v)
+        if len(rows) < least:
+            return
+        d, v = np.array([x for x, _ in rows], np.int32), np.array([x for _, x in rows], float)
+        if len(d) > 700 and np.median(np.diff(d)) < 5:
+            d, v = weekly(d, v)
+        b.h[s] = (d.astype(np.int32), v)
+        b.m[s] = dict(b.m.get(s) or {}, name=name, unit=unit, p=via.split(":")[0], via=via, mode=None, sp=G.spacing(d), tried=today)
+        n.append(s)
+
+    def attempt(what, f):
+        try:
+            f()
+        except Exception as e:  # noqa: BLE001 - next week asks again; the row keeps what it has
+            err.append(what + " " + type(e).__name__)
+
+    def peru():
+        o = []
+        for x in json.loads(_open(PERU % G.iso(today)))["periods"]:
+            if x["values"][0] not in ("n.d.", None, ""):
+                a, m, y = x["name"].split(".")
+                o.append((G.dn("20%s-%02d-%s" % (y[-2:], "ene feb mar abr may jun jul ago set oct nov dic".split().index(m.lower()[:3].replace("sep", "set")) + 1, a.zfill(2))), x["values"][0]))
+        put("TVC:PE10Y", o, "Peru 10-year government bond yield (Central Reserve Bank of Peru)", "Percent", "bcrp:PD31893DD")
+
+    def gold():
+        o = [(G.dn(r["TIME_PERIOD"] + "-01"), float(r["OBS_VALUE"]) * 31.1034768) for r in csv.DictReader(io.StringIO(_open(ECBGOLD).decode("utf-8-sig"))) if r.get("OBS_VALUE")]
+        put("ECONOMICS:EUGRES", o, "Gold held by the European Central Bank (ECB)", "Tonnes", "ecb:gold")
+
+    def coin(k, i, name):
+        o = [(int(x["date"]) // 86400, x["totalCirculatingUSD"]["peggedUSD"]) for x in json.loads(_open(LLAMA % i)) if (x.get("totalCirculatingUSD") or {}).get("peggedUSD", 0) > 1e6]
+        put("CRYPTOCAP:" + k, o, name + ", all coins in circulation (DefiLlama)", "US dollars", "defillama:" + k)
+
+    def imf(s, key, name, unit):
+        o = {}
+        for r in csv.reader(io.StringIO(_imf(IMF % key).decode("utf-8-sig"))):
+            if r[0] == "DATAFLOW":
+                f = r.index("FREQUENCY")
+            elif len(r) > f + 2 and r[f + 2]:
+                o[G.dn(r[f + 1].replace("-M", "-") + "-01")] = float(r[f + 2])
+        put(s, o.items(), name + " (IMF)", unit, "imf:" + key)
+
+    def shorts():
+        rows = {s[6:-13]: s for s in want if s.startswith("FINRA:") and s.endswith("_SHORT_VOLUME")}
+        rows = {k: s for k, s in rows.items() if len(b.h.get(s, ((),))[0]) < 200}
+        if not rows:
+            return
+        days = [d for d in range(today - 5 * 365, today - 2) if (d + 3) % 7 == 4]                     # every Friday of five years
+        got = {k: [] for k in rows}
+
+        def one(d):
+            try:
+                t = _open(SHORT % G.iso(d).replace("-", ""), 40).decode("utf-8", "replace")
+            except Exception:  # noqa: BLE001 - a holiday has no file
+                return
+            for ln in t.splitlines():
+                x = ln.split("|")
+                if len(x) > 4 and x[1] in got:
+                    got[x[1]].append((d, float(x[2])))
+        with ThreadPoolExecutor(8) as ex:
+            list(ex.map(one, days))
+        for k, s in rows.items():
+            put(s, got[k], k + ", shares sold short off the exchange in a day (FINRA)", "Shares", "finra:" + k, 52)
+
+    def swings():
+        h = b.h.get("COINBASE:BTCUSD")
+        day = b.h.get("BITSTAMP:BTCUSD") or h
+        if day is None or len(day[0]) < 400:
+            return
+        d, v = day
+        r, gap = np.diff(np.log(v)), np.maximum(np.diff(d), 1)
+        z = r / np.sqrt(gap)
+        w = 30 if np.median(gap) < 3 else 9                                                                      # 30 days, or nine weeks of weekly closes
+        q = np.array([np.nan if i < w else np.std(z[i - w:i]) for i in range(1, len(z) + 1)]) * np.sqrt(365) * 100
+        for s in ("BITMEX:BVOL", "BITMEX:BVOL24H", "BITMEX:BVOL7D"):
+            if s in want:
+                put(s, zip(d[1:].tolist(), q), "Bitcoin's own swings, at a yearly rate, counted from its price", "Percent", "calc:btc-vol")
+
+    def longs(side, k):
+        s = "BITFINEX:BTCUSD" + k
+        h = dict(zip(*(x.tolist() for x in b.h[s]))) if s in b.h else {}
+        ask = [d for d in range(today - 1, today - 1 - 7 * 420, -7) if not any(abs(d - x) < 4 for x in h)][:margin or 2]
+        for d in ask:
+            j = json.loads(_open(BITFINEX % (side, 86400000 * (d + 1)), 30))
+            if j:
+                h[int(j[0][0] // 86400000)] = float(j[0][1])
+            time.sleep(4.2)
+        put(s, h.items(), "Bitcoin bought on margin at Bitfinex" if side == "long" else "Bitcoin sold short on margin at Bitfinex", "Bitcoin", "bitfinex:" + side, 8)
+    for s, f in (("TVC:PE10Y", peru), ("ECONOMICS:EUGRES", gold), ("FINRA:", shorts), ("BITMEX:BVOL", swings)):
+        if any(x.startswith(s) for x in want):
+            attempt(s, f)
+    attempt("USDT", lambda: coin("USDT", 1, "Tether"))
+    attempt("USDC", lambda: coin("USDC", 2, "USD Coin"))
+    for r in IMF_ROWS:
+        if r[0] in want:
+            attempt(r[0], lambda r=r: imf(*r))
+    for side, k in (("long", "LONGS"), ("short", "SHORTS")):
+        if "BITFINEX:BTCUSD" + k in want:
+            attempt(k, lambda side=side, k=k: longs(side, k))
+    if len(err) < 4:
+        b.state["extra"], b.state["extra_v"] = today, EXTRA_V
+    return {"rows": n, "errors": err}
+
+
+def _imf(u):
+    import urllib.request
+    return urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "JustHodl-WatchBarometers/1.0", "Accept": "application/vnd.sdmx.data+csv;version=1.0.0", "Accept-Encoding": "identity"}), timeout=120).read()
+
+
 WC, OY = "world-curves-bank/v1/%s.json.gz", "data/warm/official-yields/%s.json"
 LAND = {"DE": "Germany", "GB": "UK", "JP": "Japan", "CH": "Switzerland", "EU": "Euro area (AAA)", "HK": "Hong Kong", "SG": "Singapore", "SE": "Sweden", "AU": "Australia", "CA": "Canada", "FR": "France",
         "IT": "Italy", "ES": "Spain", "PT": "Portugal", "IE": "Ireland", "NL": "Netherlands", "BE": "Belgium", "AT": "Austria", "FI": "Finland"}
