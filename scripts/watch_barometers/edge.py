@@ -42,6 +42,15 @@ def day(x):
     return None
 
 
+def when(k, v):
+    """A list of dates under the name k as day numbers, or None: written out, or counted in days since 1970."""
+    if day(v[0]) is not None and day(v[-1]) is not None:
+        return [day(x) for x in v]
+    if k in ("d", "dates", "days", "t", "x", "weeks", "months") and all(isinstance(x, int) and 0 < x < 30000 for x in (v[0], v[-1])) and v[0] < v[-1]:
+        return v
+    return None
+
+
 def pick(doc, path):
     """(days, values) of one column. a.b.c names a list beside a list of dates of the same length (looked for on the way up); a.b[].2 names
     the third item of dated rows."""
@@ -55,10 +64,10 @@ def pick(doc, path):
         for k in path.split("."):
             up.append(doc)
             doc = doc[k]
-        dates = next((v for o in reversed(up) for v in o.values() if isinstance(v, list) and len(v) == len(doc) and v and day(v[0]) is not None and day(v[-1]) is not None), None)
+        dates = next((q for o in reversed(up) for k, v in o.items() if isinstance(v, list) and v and v is not doc and len(v) == len(doc) for q in [when(k, v)] if q), None)
         if dates is None:
             raise KeyError("no dates")
-        q = [(day(a), b) for a, b in zip(dates, doc)]
+        q = list(zip(dates, doc))
     q = sorted((a, float(b)) for a, b in q if a is not None and isinstance(b, (int, float)))
     return np.array([a for a, _ in q]), np.array([b for _, b in q])
 
@@ -111,7 +120,7 @@ def test(g, e, c, y, h, bounds):
     t = [R.hac(R.resid(c[j], [e[j]]), R.resid(y[j], [e[j]]), h)[1] for j in (a, b)]
     base = ((y[b] - y[a].mean()) ** 2).sum()
     r = [1 - ((y[b] - say(fit(a, X), X, b)) ** 2).sum() / base for X in ([e], [e, c])]
-    adds = bool(min(t) >= 2 and r[1] > r[0] + .005)
+    adds = bool(min(t) >= 2 and r[1] > max(0, r[0] + .005))       # and together they beat the usual odds since the cut
     out = {"from": int(G.iso(g.days[a[0]])[:4]), "cut": int(G.iso(cut)[:4]), "t": [round(float(x), 1) for x in t], "r": [round(100 * float(x), 1) for x in r], "adds": adds}
     n = g.n - 1
     if np.isfinite(e[n]) and np.isfinite(c[n]):

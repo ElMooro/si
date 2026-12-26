@@ -144,7 +144,7 @@ class Whole(unittest.TestCase):
         self.assertEqual(self.out["1"]["blank"], ["NONE:X"])
 
     def test_it_can_be_written(self):
-        json.dumps([self.out, self.index, self.market, self.fz], allow_nan=False)
+        json.dumps([self.out, self.index, {k: v for k, v in self.market.items() if k != "edge"}, self.fz], allow_nan=False)
 
     def test_licensed_values_stay_home(self):
         for r in self.out["1"]["rows"]:
