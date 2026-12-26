@@ -134,12 +134,13 @@ def update(b, today, full=False, ids=()):
 
     def rd(f):
         j = json.loads(ST.raw(f[1]))
-        return f[0], {t: v[3] for t, v in j.items() if v[3] and v[3] > 0}
+        q = [(t, v[3]) for t, v in j.items() if v[3] and v[3] > 0]
+        return f[0], np.array([t for t, _ in q]), np.array([v for _, v in q], np.float32)       # arrays: a whole read as dicts fills the machine
     with ThreadPoolExecutor(24) as ex:
         new = [x for x in ex.map(rd, files) if len(x[1]) > 2000]
     if not new:
         return {"files": len(files), "days": 0}
-    allt = sorted(set(tick) | {t for _, r in new for t in r})
+    allt = sorted(set(tick).union(np.unique(np.concatenate([t for _, t, _ in new])).tolist()))
     ix = {t: i for i, t in enumerate(allt)}
     P = np.full((len(allt), len(days) + len(new)), np.nan, np.float32)
     if days:
@@ -151,10 +152,11 @@ def update(b, today, full=False, ids=()):
             if r[c["action"]] == "split" and r[c["value"]] and r[c["ticker"]] in at and last < G.dn(r[c["date"]][:10]) <= new[-1][0]:
                 cut[at[r[c["ticker"]]]] *= float(r[c["value"]])
         P[[ix[t] for t in tick], :len(days)] = C / cut[:, None]
-    for j, (_, r) in enumerate(new):
-        P[[ix[t] for t in r], len(days) + j] = list(r.values())
-    first = len(days)
-    days = [int(x) for x in days] + [d for d, _ in new]
+    for j, (_, t, v) in enumerate(new):
+        P[[ix[x] for x in t.tolist()], len(days) + j] = v
+    first, read = len(days), len(new)
+    days = [int(x) for x in days] + [d for d, _, _ in new]
+    del new
     doc = ST.get("sharadar-bank/tickers.json.gz") or {}
     c = {n: i for i, n in enumerate(doc.get("columns") or [])}
     info = {r[c["ticker"]]: (EXCH.get(str(r[c["exchange"]] or "").upper().replace(" ", ""), ""), SECTOR.get(r[c["sector"]], "")) for r in doc.get("rows") or []
@@ -188,4 +190,4 @@ def update(b, today, full=False, ids=()):
     f = io.BytesIO()
     np.savez_compressed(f, days=np.array(days[-KEEP:], np.int32), tick=np.array([t for t, k in zip(allt, keep) if k]), C=P[keep][:, -KEEP:])
     ST.put(PANEL, f.getvalue(), ST.PRIVATE)
-    return {"files": len(files), "days": len(new), "stocks": len(allt), "ids": len(got), "sizes": log, "to": G.iso(days[-1])}
+    return {"files": len(files), "days": read, "stocks": len(allt), "ids": len(got), "sizes": log, "to": G.iso(days[-1])}

@@ -101,8 +101,8 @@ def weights(pl, mc, sector, industry, member):
     return W
 
 
-def chain(P, days, ends, pl, L=None):
-    """The levels of every group. ends: [(column of a month end, weights matrix)], each held until the next one. L: levels at the first
+def chain(P, days, ends, pl, L=None, marks=None):
+    """The levels of every group. ends: [(column of a month end, weights matrix or a call that makes it)], each held until the next one. marks: a list that gets the levels at each end. L: levels at the first
     end (100 when new). Returns (columns, levels [group, column], levels at the last end)."""
     L = np.full(len(pl), 100.0) if L is None else L.copy()
     alive = np.zeros(len(pl), bool)
@@ -115,6 +115,9 @@ def chain(P, days, ends, pl, L=None):
         j1 = ends[i + 1][0] if i + 1 < len(ends) else P.shape[1] - 1
         if j1 <= j0:
             continue
+        W = W() if callable(W) else W                        # made when needed: 28 years of them at once fill the machine
+        if marks is not None:
+            marks.append(L.copy())
         use = np.flatnonzero(W.any(0))
         A = P[use, j0:j1 + 1].astype(np.float64)
         for c in range(1, A.shape[1]):                       # a company that stops trading is held at its last close to the month end
@@ -197,11 +200,12 @@ def update(b, ids, today, P, days, allt, doc, full):
             i = mi[m]
             mc = np.where(us & np.isfinite(P[:, end[m]]), MC[:, i], np.nan)
             if np.isfinite(mc).sum() > 1500:
-                ends.append((end[m], weights(pl, mc, sect, ind, mem[:, i])))
-        cols, lv, L = chain(P, days, ends, pl)
+                ends.append((end[m], lambda mc=mc.astype(np.float32), k=mem[:, i]: weights(pl, mc.astype(float), sect, ind, k)))
+        at_end = []
+        cols, lv, L = chain(P, days, ends, pl, marks=at_end)
         # levels at the last month end, and that month's market values, are all the daily run needs
         j = ends[-1][0]
-        base = chain(P[:, :j + 1], days[:j + 1], ends[:-1], pl)[2]
+        base = at_end[-1]
         m = sorted(end)[-1]
         keep = {t: round(float(MC[i, mi[m]]), 2) for t, i in ix.items() if us[i] and np.isfinite(MC[i, mi[m]])}
         ST.put(KEEP, {"end": days[j], "mc": keep}, ST.PRIVATE)

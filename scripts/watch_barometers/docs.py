@@ -69,7 +69,8 @@ def sides(rk):
 
 def the_call(t, T, c, r, x, w, m, Y):
     """The call of the whole list, from all its rows at once: what they say together about its subject today (d), how many agree, and what
-    followed when it said the same before. A list whose record holds also says what its past points to (o, f)."""
+    followed when it said the same before. A list whose record holds is called on what it held for (o), and takes a side (f) only when this
+    side, and the fifth of its past it stands in now, both did better than any other week in both periods."""
     s = M.subject(c)
     rk = M.rank(x)
     sd = sides(rk)
@@ -80,8 +81,20 @@ def the_call(t, T, c, r, x, w, m, Y):
     out = {"s": s, "d": d, "r": num(rk[-1], 0), "up": up, "dn": dn, "mid": int(live.sum()) - up - dn, "h": Y[s][1], "cut": int(r["tests"].get(s, {}).get("cut", G.dn(R.SPLIT)))}
     out["past"] = past(t.g, Y[s][0], sd, out["cut"], s)
     if r.get("on") and d is not None:
-        o = r["on"][0]
-        out["o"], out["f"] = o, d * (1 if r["tests"][o]["a"][0] > 0 else -1)
+        o = next((x for x in ("spx", "fall") if x in r["on"]), r["on"][0])
+        sign = 1 if r["tests"][o]["a"][0] > 0 else -1
+        y, cut = Y[o][0], int(r["tests"][o]["cut"])
+        if o in ("fall", "recession"):
+            y = np.where(np.isfinite(y), 2 * y - 1, np.nan)                 # happened: 1, did not: -1
+        fifth = np.where(np.isfinite(rk), np.minimum(rk // 20, 4), -1)
+        f, side = d * sign, past(t.g, y, sd * sign, cut, o)
+        now = past(t.g, y, np.where(fifth == fifth[-1], f or 1, 0), cut, o)["up" if (f or 1) > 0 else "down"]
+        better = lambda p: all(q[2] is not None and q[2] > q[3] and (q[4] - q[5]) * f > 0 for q in p)
+        out["o"], out["f"] = o, f if f and better(side["up" if f > 0 else "down"]) and better(now) else 0
+        out["held"], out["hh"], out["lean"] = side, Y[o][1], f
+        if o in ("fall", "recession"):
+            for q in side["up"] + side["down"]:
+                q[4:] = [None, None]
     return out
 
 
@@ -129,7 +142,7 @@ def list_doc(t, T, rec, lid, name, ids, c, r, x, w, m, facts, tops, today, Y, st
         row = {"s": sid, "n": f.get("name") or "", "d": f.get("last"), "u": 1 if rt else 0, "q": None if slow else ch(13), "y": ch(52),
                "z": num(z, 2), "p": num(float(wt) * z / n * k, 4) if np.isfinite(z) else None,
                "w": int(np.sign(wt)) * k, "h": st[0][i]}
-        for key in ("how", "from"):
+        for key in ("how", "from", "by"):
             if f.get(key):
                 row[key] = f[key]
         if f.get("open"):

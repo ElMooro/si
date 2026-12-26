@@ -54,8 +54,8 @@ def catalog(lists):
     return c["groups"], cat
 
 
-def compute(bank, lists, cat, frozen, events, today, month):
-    """Everything between the histories and the documents; no storage in here, so a test can run it."""
+def compute(bank, lists, cat, frozen, events, today, month, names=None):
+    """names: ticker -> what TradingView calls it. Everything between the histories and the documents; no storage in here, so a test can run it."""
     g = G.Grid(today=G.iso(today))
     S = bank.series()
     ids = {k: v[1] for k, v in lists.items()}
@@ -74,14 +74,16 @@ def compute(bank, lists, cat, frozen, events, today, month):
         frozen = {"month": month, "rules": RULES, "keys": keys, "lists": A, "n": n, "judged": G.iso(today)}
     A = frozen["lists"]
     V = M.votes(t, T, ids, cat, {k: r["v"] for k, r in A.items()})
-    facts = {}
+    facts, names = {}, names or {}
     for s in t.names:
         h = S.get(s)
         m = bank.m.get(s, {})
         facts[s] = {"name": docs.plain(m.get("name"), s), "last": G.iso(min(h[0][-1], today)) if h else None, "open": bool(h) and docs.provider_open(m.get("p"), m.get("via"))}
+        if names.get(s):
+            facts[s]["name"] = names[s]
         if s in how:
             part = stands.legs(how[s][1], G)
-            facts[s].update(name=S[s][3], how=how[s][0], open=all(docs.provider_open(bank.m.get(p, {}).get("p"), bank.m.get(p, {}).get("via")) for p in part), **({"from": part[0]} if len(part) == 1 else {}))
+            facts[s].update(name=names.get(s) or "", by=S[s][3], how=how[s][0], open=all(docs.provider_open(bank.m.get(p, {}).get("p"), bank.m.get(p, {}).get("via")) for p in part), **({"from": part[0]} if len(part) == 1 else {}))
         elif m.get("p") in ("jh-sizes", "jh-breadth"):
             facts[s]["how"] = "built"
     Y, strip = R.outcomes(g, T, rec), docs.strips(t)
@@ -148,7 +150,7 @@ def main(argv):
     ST.put(feeds.Bank.KEY, bank.bytes(), ST.PRIVATE)
     events = (ST.get("data/market-events.json") or {}).get("events") or []
     frozen = json.loads(ST.private(RECORD) or b"{}")
-    t, frozen, out, index, market, fresh = compute(bank, lists, cat, frozen, events, today, now.strftime("%Y-%m"))
+    t, frozen, out, index, market, fresh = compute(bank, lists, cat, frozen, events, today, now.strftime("%Y-%m"), ST.get("watch-barometers/v1/names.json.gz", ST.PRIVATE))
     publish(now, groups, lists, frozen, out, index, market, fresh, len(t.names), len(rows), tv, log)
     print("done", round(time.time() - t0), "s; read %d files, %.0f MB; wrote %d files, %.1f MB" % (ST.READ[0], ST.READ[1] / 1e6, ST.WROTE[0], ST.WROTE[1] / 1e6))
 
