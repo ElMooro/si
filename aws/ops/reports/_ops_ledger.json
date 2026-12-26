@@ -386,6 +386,13 @@
    "sha256": "d5449e6274fdc7ece777560a89ae9983c10a8755e41fc0d5c29d50b4bdb5db91",
    "status": "success"
   },
+  "aws/ops/STAGED/ops_18605_fmp_in_the_app.py": {
+   "commit": "63455d1d3ec7ca116d3351f9acfecd0ec315aae9",
+   "recorded_at": "2026-12-26T00:01:33Z",
+   "run_id": "51867446857",
+   "sha256": "168a0025339fa5cdf6daea3907ca47883458c9649e2205b8c55eddcf230d2446",
+   "status": "success"
+  },
   "aws/ops/STAGED/ops_7352_cloudflare_radar_token.py": {
    "commit": "8a1bf6ac9e46952539210d88aa855c4b1ac083ac",
    "recorded_at": "2026-12-10T23:04:57Z",
