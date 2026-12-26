@@ -224,6 +224,25 @@ class Breadth(unittest.TestCase):
         np.testing.assert_allclose(breadth.rolling(C[:, :], 252)[:, t], np.nanmax(C[:, t - 251:t + 1], 1))
 
 
+class Yields(unittest.TestCase):
+    def test_a_banked_curve_fills_a_blank_yield_and_its_closes_carry_it_on(self):
+        days = [G.iso(G.dn("2020-01-03") + 7 * i) for i in range(300)]
+        bank = {"world-curves-bank/v1/bundesbank.json.gz": {"v": {"D02": [[d, 2.0, "D"] for d in days], "M02": [["2019-11-30", 1.9, "E"], ["2024-01-31", 9.9, "E"]]}},
+                "data/warm/official-yields/de-2y-tv.json": {"observations": [{"date": G.iso(G.dn(days[-1]) + 7), "value": 2.1}]},
+                "data/warm/official-yields/de-1y-tv.json": {"observations": [{"date": days[-1], "value": 3.0}]}}
+        keep, ST.get = ST.get, lambda k, *a, **kw: bank.get(k)
+        try:
+            b, today = feeds.Bank(), G.dn(days[-1]) + 8
+            b.state["yields"] = today                           # nothing is asked outside in a test
+            feeds.yields(b, ["TVC:DE02Y", "TVC:DE01Y"], today)
+        finally:
+            ST.get = keep
+        d, v = b.h["TVC:DE02Y"]
+        self.assertEqual((v[0], v[-1], v.max()), (1.9, 2.1, 2.1))   # older months in front, never on top; the newest close at the end
+        self.assertNotIn("TVC:DE01Y", b.h)                          # one close is no history
+        self.assertFalse([s for s, _ in feeds.due(b, ["TVC:DE02Y"], today + 60)])
+
+
 class Store(unittest.TestCase):
     def test_it_writes_nowhere_else(self):
         for k, b, w in (("data/watch-barometers.json", ST.BUCKET, 1), ("data/watch-barometers/l/1.json", ST.BUCKET, 1), ("watch-barometers/v1/bank.npz", ST.PRIVATE, 1),

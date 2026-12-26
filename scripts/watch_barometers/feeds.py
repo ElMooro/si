@@ -148,7 +148,7 @@ def due(b, ids, today):
             if tried >= 30:
                 out.append((s, 9999))
             continue
-        if m.get("p") == "sharadar":
+        if m.get("p") in ("sharadar", "curves"):
             continue
         d = b.h[s][0]
         sp, age = m.get("sp") or G.spacing(d), today - int(d[-1])
@@ -569,12 +569,158 @@ def official(b, ids, today):
     return {"rows": n, "errors": err}
 
 
+WC, OY = "world-curves-bank/v1/%s.json.gz", "data/warm/official-yields/%s.json"
+LAND = {"DE": "Germany", "GB": "UK", "JP": "Japan", "CH": "Switzerland", "EU": "Euro area (AAA)", "HK": "Hong Kong", "SG": "Singapore", "SE": "Sweden", "AU": "Australia", "CA": "Canada", "FR": "France",
+        "IT": "Italy", "ES": "Spain", "PT": "Portugal", "IE": "Ireland", "NL": "Netherlands", "BE": "Belgium", "AT": "Austria", "FI": "Finland"}
+SPAIN3 = {"FR": "D_1NBBP303", "IT": "D_1NBBP309", "PT": "D_1NBBP316", "IE": "D_1NBBP305", "NL": "D_1NBBP310", "BE": "D_1NBBP307", "AT": "D_1NBBP315", "FI": "D_1NBBP314", "ES": "D_G2B1F0ZN"}
+MOF = "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/historical/jgbcme_all.csv"
+ECBYC = "https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_%s?format=csvdata&detail=dataonly"
+
+
+def yields(b, ids, today):
+    """Government yields at every maturity his lists use, from the publishers' own curves: what the yield curve engine and the bond war
+    room already keep (Bundesbank, Bank of England, Bank of Spain, Hong Kong, Switzerland ...), and once a week the maturities they do
+    not keep (Japan's Ministry of Finance, ECB). The newest days come from the war room's daily closes."""
+    want = {s for s in ids if re.match(r"^TVC:[A-Z]{2}\d\d(Y|MY)$", s)}
+    if not want:
+        return {"skipped": 1}
+    import csv
+    import io
+    Q, err = {}, []                                                      # row -> {day: yield}
+
+    def add(s, rows, src):
+        if s in want:
+            q = Q.setdefault(s, ({}, []))
+            q[1].append(src)
+            for r in rows or []:
+                if r[1] is not None and str(r[0])[:4] > "1900":
+                    q[0].setdefault(G.dn(str(r[0])[:10]), float(r[1]))
+
+    def kept(name):
+        v = (ST.get(WC % name) or {}).get("v")
+        if not v:
+            err.append(name)
+        return v or {}
+
+    def file(slug):
+        return [(o["date"], o["value"]) for o in (ST.get(OY % slug) or {}).get("observations") or [] if o.get("value") is not None]
+    v = kept("bundesbank")
+    for m in ("01", "02", "05", "10", "30"):
+        D_, M_ = v.get("D" + m) or [], v.get("M" + m) or []
+        add("TVC:DE%sY" % m, D_ + [r for r in M_ if not D_ or r[0] < D_[0][0]], "Bundesbank")
+    for m in ("7", "15", "20"):
+        add("TVC:DE%02dY" % int(m), file("de-%sy-bbk" % m), "Bundesbank")
+    v = kept("gilts")
+    for m in (1, 2, 3, 5, 7, 10, 15, 20, 25, 30):
+        add("TVC:GB%02dY" % m, [(d, q.get(str(m))) for d, q in v.items()], "Bank of England")
+    v = kept("snb")
+    add("TVC:CH02Y", v.get("2"), "Swiss National Bank")
+    v = kept("hkma")
+    add("TVC:HK02Y", v.get("2y"), "Hong Kong Monetary Authority")
+    add("TVC:HK03MY", v.get("91d"), "Hong Kong Monetary Authority")
+    v = kept("ecb")
+    add("TVC:EU02Y", v.get("YC.AAA.2"), "European Central Bank")
+    add("TVC:EU10Y", v.get("YC.AAA.10"), "European Central Bank")
+    v = kept("rba_before_2013")
+    for m in ("2", "3", "5"):
+        add("TVC:AU0%sY" % m, file("au-%sy-rba" % m) + (v.get("FCMYGBAG%sD" % m) or []), "Reserve Bank of Australia")
+    v = kept("banco_de_espana")
+    for c, k in SPAIN3.items():
+        add("TVC:%s03Y" % c, v.get(k), "Banco de Espana, monthly")
+    for slug, c, pick in (("ns-riksbank", "SE", {"SEGVB2YC": "02", "SEGVB5YC": "05"}), ("ns-singapore", "SG", {"M700071.13": "02", "M700071.14": "05", "M700071.15": "10"})):
+        for x in (ST.get("data/warm/natstats/%s/series.json.gz" % slug) or {}).get("series") or []:
+            if x.get("id") in pick:
+                add("TVC:%s%sY" % (c, pick[x["id"]]), x["obs"], {"SE": "Sveriges Riksbank", "SG": "Singapore statistics"}[c])
+    if today - b.state.get("yields", -999) >= 7:
+        bad = len(err)
+        try:
+            R = [r for u in (MOF, MOF.replace("historical/jgbcme_all", "jgbcme")) for r in csv.reader(io.StringIO(_open(u).decode("utf-8-sig", "replace")))]
+            h = next(i for i, r in enumerate(R) if r and r[0].strip() == "Date")
+            for j, t in enumerate(R[h]):
+                if re.match(r"^\d+Y$", t.strip()):
+                    add("TVC:JP%02dY" % int(t.strip()[:-1]), [("%04d-%02d-%02d" % tuple(map(int, r[0].split("/"))), float(r[j])) for r in R[h + 1:]
+                                                             if len(r) > j and re.match(r"^\d+(/\d+){2}$", r[0]) and re.match(r"^-?[\d.]+$", r[j].strip())], "Japan's Ministry of Finance")
+        except Exception as e:  # noqa: BLE001 - next run asks again; the rows keep what they have
+            err.append("MOF " + type(e).__name__)
+        for t in ("3M", "6M", "1Y", "3Y", "4Y", "5Y", "15Y", "20Y", "25Y", "30Y"):
+            s = "TVC:EU%02d%s" % (int(t[:-1]), "MY" if t[-1] == "M" else "Y")
+            if s in want:
+                try:
+                    add(s, [(r["TIME_PERIOD"], float(r["OBS_VALUE"])) for r in csv.DictReader(io.StringIO(_open(ECBYC % t).decode("utf-8-sig"))) if r.get("OBS_VALUE")], "European Central Bank")
+                except Exception as e:  # noqa: BLE001
+                    err.append("ECB %s %s" % (t, type(e).__name__))
+        if len(err) == bad:
+            b.state["yields"] = today
+    n = 0
+    for s in sorted(want):
+        got, m = Q.get(s), b.m.setdefault(s, {})
+        own = m.get("p") == "curves"
+        if not (got and got[0]) and not own:
+            continue
+        q = dict(got[0]) if got else {}
+        if own and s in b.h:                                             # weekly rows: what was read before stays under what came now
+            q = dict(zip(b.h[s][0].tolist(), b.h[s][1].tolist()), **q)
+        cc, mat = s[4:6], s[6:]
+        new = {G.dn(d): float(x) for d, x in file("%s-%d%s-tv" % (cc.lower(), int(mat[:2]), "m" if mat.endswith("MY") else "y"))}
+        last = max(q)
+        near = [x for d, x in new.items() if d <= last + 40]
+        if near and abs(near[0] - q[last]) <= .4:                        # same bond, a few basis points apart: its closes carry the line on
+            q.update({d: x for d, x in new.items() if d > last})
+        d, x = weekly(sorted(q), [q[k] for k in sorted(q)])
+        if len(d) < 60 or (not own and s in b.h and len(b.h[s][0]) > .8 * len(d) and b.h[s][0][-1] >= d[-1] - 10):
+            continue                                                     # what the row has is as long and as new
+        if not own and s in b.h and len(b.h[s][0]) > 24 and b.h[s][0][0] < d[0] - 300:
+            d0, v0 = b.h[s]                                              # an older history stays in front where the two meet
+            i = int(np.searchsorted(d0, d[0], side="right")) - 1
+            if d[0] - d0[i] <= 45 and abs(v0[i] - x[0]) <= .5:
+                d, x = np.concatenate([d0[:i + 1][d0[:i + 1] < d[0]], d]), np.concatenate([v0[:i + 1][d0[:i + 1] < d[0]], x])
+        b.h[s] = (d.astype(np.int32), x)
+        src = got[1][0] if got else m.get("src", "")
+        m.update(name="%s %d-%s government bond yield (%s)" % (LAND.get(cc, cc), int(mat[:2]), "month" if mat.endswith("MY") else "year", src), src=src, unit="Percent", p="curves",
+                 via="curves:" + s[4:], mode=None, sp=G.spacing(d), tried=today)
+        n += 1
+    return {"rows": n, "errors": err}
+
+
+WBANK = "https://api.worldbank.org/v2/country/all/indicator/%s?format=json&per_page=20000"
+
+
+def world_bank(b, ids, today):
+    """Blank rows the World Bank answers for free, once a month: external debt (xxED) and gross domestic product (xxGDP), in dollars."""
+    if today - b.state.get("wbank", -999) < 30:
+        return {"skipped": 1}
+    n, err = 0, []
+    for code, ind, words in (("ED", "DT.DOD.DECT.CD", "external debt"), ("GDP", "NY.GDP.MKTP.CD", "gross domestic product")):
+        want = {s for s in ids if re.match(r"^ECONOMICS:[A-Z]{2}%s$" % code, s) and (s not in b.h or b.m.get(s, {}).get("via") == "worldbank:%s:%s" % (ind, s[10:12]))}
+        if not want:
+            continue
+        try:
+            q = {}
+            for r in json.loads(_open(WBANK % ind))[1]:
+                c = {"XC": "EU"}.get(r["country"]["id"], r["country"]["id"])
+                if r["value"] is not None and "ECONOMICS:%s%s" % (c, code) in want:
+                    q.setdefault((c, r["country"]["value"]), {})[int(r["date"])] = float(r["value"])
+        except Exception as e:  # noqa: BLE001
+            err.append(code + " " + type(e).__name__)
+            continue
+        for (c, land), v in q.items():
+            y, s = sorted(v), "ECONOMICS:%s%s" % (c, code)
+            if len(y) >= 8:
+                d = np.array([G.dn("%d-01-01" % k) for k in y], np.int32)
+                b.h[s] = (d, np.array([v[k] for k in y]))
+                b.m.setdefault(s, {}).update(name="%s, %s, current US$ (World Bank)" % (land, words), unit="US dollars", p="worldbank", via="worldbank:%s:%s" % (ind, c), mode=None, sp=G.spacing(d), tried=today)
+                n += 1
+    if not err:
+        b.state["wbank"] = today
+    return {"rows": n, "errors": err}
+
+
 def ask(b, ids, today):
     """Hand the stalest daily rows to the symbol directory's own top-up (one start a day, ASK rows at most)."""
     old = []
     for s in ids:
         m = b.m.get(s, {})
-        if s in b.h and m.get("p") not in ("sharadar", "fred", "cftc") and (m.get("sp") or 99) <= 8 and not s.startswith(("ECONOMICS:", "FRED:")):
+        if s in b.h and m.get("p") not in ("sharadar", "fred", "cftc", "curves") and (m.get("sp") or 99) <= 8 and not s.startswith(("ECONOMICS:", "FRED:")):
             a = today - int(b.h[s][0][-1])
             if 4 <= a <= 120 and today - m.get("asked", -999) >= 6:
                 old.append((a, s))

@@ -23,7 +23,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 INDEX, DIR = "data/watch-barometers.json", "data/watch-barometers/"
 RECORD = "watch-barometers/v1/record.json"
-RULES = 3                                              # one more whenever the way rows are read changes: every record is judged again
+RULES = 4                                              # one more whenever the way rows are read changes: every record is judged again
 
 
 def load_lists():
@@ -108,6 +108,8 @@ def main(argv):
     log["central_banks"] = feeds.central_banks(bank, ids, today)
     log["official"] = feeds.official(bank, ids, today)
     log["curves"] = feeds.curves(bank, today)
+    log["yields"] = feeds.yields(bank, ids, today)
+    log["world_bank"] = feeds.world_bank(bank, ids, today)
     log["breadth"] = breadth.update(bank, today, full=log["us"].get("full", False))
     print(log, flush=True)
     if "--quiet" not in argv:
