@@ -5,6 +5,10 @@ and what followed readings like it before 2011 and since. data/watch-barometers/
 the page of every engine that speaks about the same thing (PAGES)."""
 from __future__ import annotations
 
+import json
+import re
+from pathlib import Path
+
 import numpy as np
 
 import grid as G
@@ -48,9 +52,9 @@ PAGES = {
             "drawdowns market-extremes top-signals early-signals horizons tail-hedge vol-desk volatility vix-curve vol-regime vol vol-radar vrp dealer-gamma gsi-calibration fragile-states-index geo-risk firm-stress dislocations "
             "vol-target-unwind leverage systematic-flows ciss sell hedge-pnl cross-asset cross-asset-rv analogs episode-compass regime-map",
     "stocks": "regime-verdict combined-score buy-check return-outlook sp500 spx-beaters market-map trend-engine trend-reversal trend-turns bottom-signals bottom capitulation-desk strategist allocator master-allocator cockpit leaders strong "
-              "sectors sector-flow sector-tilt market-machine quant-tools smart-beta factor-regime earnings-growth equity-confluence index-movers best-trades asset-compass asset-picker pick-models ma200-radar market-leaders industry-cycle theme-heat ticker "
+              "sectors sector-flow sector-tilt market-machine quant-tools smart-beta factor-regime earnings-growth equity-confluence index-movers best-trades asset-compass asset-picker pick-models ma200-radar market-leaders industry-cycle theme-heat "
               "livermore wyckoff-desk accumulation comeback vix-capitulation valuations value-bands predictability ml-predictions global-flow-desk portfolio-engine investor-styles",
-    "breadth": "breadth-thrust market-internals sentiment aaii positioning cot-extremes smart-money-footprints retail-flow highs-lows momentum rotation-dashboard rotation-chains industry-rotation short-book dark-pool options-flow",
+    "breadth": "breadth-thrust market-internals sentiment aaii positioning cot-extremes smart-money-footprints retail-flow highs-lows momentum rotation-dashboard rotation-chains industry-rotation short-book dark-pool signal-board",
     "liquidity": "liquidity liq-indicators liquidity-reversal liquidity-capacity global-liquidity global-tide plumbing funding-plumbing repo fed-buying cb-injection central-banks ofr ny-fed nyfed-cmdi eurodollar inflows-outflows money-flow capital-flow "
                  "capital-inflows primary-dealers securities-held-outright stablecoin-flow flow-dates treasury-rehypo auction-crisis",
     "recession": "global-recession us-cycle cycle-clock global-cycle activity-nowcast macro-nowcast nowcast-desk economic-surprise econ-forecasts macro-leads macro-predict unemployment consumer-pulse manufacturing physical-economy "
@@ -60,11 +64,11 @@ PAGES = {
     "credit": "credit-desk credit-before-equity cds cds-monitor ice-bofa-indices corpbonds debt-wall debt-due sovereign-stress sovereign-desk fdic-bankfind firm-risk-board private-markets",
     "inflation": "ppi-acceleration fao-food-price-index regime-verdict macro-data",
     "dollar": "dollar dxy dxy-predict dollar-indexes fx-matrix foreign-flows fx-research fifx-vol",
-    "yen": "carry-trade yen-carry carry-surface carry boj-detail",
+    "yen": "carry-trade yen-carry carry boj-detail",
     "euro": "ecb ecb-detail euro-fragmentation eu-dump-radar switzerland snb-detail",
     "gold": "gold-rotation metals-miners reserves-production",
     "oil": "commodity-monitor eia commodity-map pjm-grid",
-    "copper": "commodity-monitor commodity-map metals-miners supply-chain bottleneck",
+    "copper": "commodity-monitor commodity-map metals-miners supply-chain bottleneck-boom",
     "crypto": "crypto-confluence crypto-emergence crypto-liquidity crypto-map crypto-narratives crypto-opportunities crypto-positioning crypto-pressure crypto-risk btc-cycle altseason alts-vs-btc onchain stablecoin-flow",
     "housing": "rents-housing construction-housing housing-predict-future housing-tv-extras fhfa-hpi",
     "em": "em-baskets global-markets world-indices korea-trade taiwan-revenue",
@@ -73,11 +77,34 @@ PAGES = {
 EVERY = ("decisions", "start-of-day")                           # these speak about everything
 
 
-def pages():
+def folded():
+    """{a page that was folded: the page it is part of now}, from the site's own list."""
+    try:
+        F = json.loads((Path(__file__).resolve().parents[2] / "config/folded-pages.json").read_text())["pages"]
+    except (OSError, ValueError, KeyError):
+        return {}
+    name = lambda x: re.sub(r"(/index)?\.html$|/$", "", re.split(r"[?#]", x)[0].strip("/"))  # noqa: E731
+    F = {name(a): name(b) for a, b in F.items()}
     out = {}
+    for a in F:
+        b, n = F[a], 0
+        while b in F and F[b] != b and n < 5:
+            b, n = F[b], n + 1
+        if b and b != a:
+            out[a] = b
+    return out
+
+
+def pages():
+    """{page: its topics, the one it is mostly about first}. A page that was folded into another gives it its topics, after the page's own."""
+    own, late, F = {}, {}, folded()
     for t, p in PAGES.items():
         for x in p.split():
-            out.setdefault(x, []).append(t)
+            to = own if x not in F else late
+            a = to.setdefault(F.get(x, x), [])
+            if t not in a:
+                a.append(t)
+    out = {x: (own.get(x, []) + [t for t in late.get(x, []) if t not in own.get(x, [])])[:max(4, len(own.get(x, [])))] for x in {**own, **late}}
     for x in EVERY:
         out[x] = [t[0] for t in TOPICS]
     return out

@@ -21,3 +21,5 @@ test("the words follow the reading", () => {
   assert.equal(W.say(topic({ now: 50 })), "No clear answer today"); assert.equal(W.say(topic({ now: 65 })), "Leaning: your crash lists are warning"); assert.equal(W.say(topic({ now: 10 })), "Your crash lists are calm");
 });
 test("grey, warning and calm parts of the market's line are each a whole path", () => { const h = W.full(topic(), null, {}); const P = [...h.matchAll(/<path d='([^']+)'/g)].map((m) => m[1]); assert.equal(P.length, 3); for (const p of P) assert.ok(p.startsWith("M")); });
+
+test("the line under the title says the answer and what followed", () => { const h = W.strip(topic()); for (const x of ["Your crash lists are warning", "26% of the time", "usual 18%", "See the lists"]) assert.ok(h.includes(x), x); assert.ok(!/NaN|undefined/.test(h)); });

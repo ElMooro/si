@@ -60,7 +60,7 @@ def onto(g, day, val, early=0):
     ok = np.isfinite(v)
     d, v = d[ok], v[ok]
     out = np.full(g.n, np.nan, np.float32)
-    if len(d) < 8:
+    if len(d) < 4:
         return out, 0.0
     sp = spacing(d)
     lag, keep = lag_of(sp)

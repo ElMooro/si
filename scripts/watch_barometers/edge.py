@@ -43,7 +43,7 @@ ENGINES = [
     ("auctions", "Treasury auctions", "data/auction-lab/history.json", "cols.cov", "auction demand", "yields"),
     ("fx-matrix", "Currency matrix", "data/fx-matrix/history.json", "series.EUR.yc[].1", "euro's change on a year", "euro"),
     ("crypto-pressure", "Crypto pressure", "data/crypto-pressure/history.json", "rows[].1", "pressure reading", "crypto"),
-    ("stablecoin-flow", "Stablecoins", "data/stablecoin-supply-history.json", "series[].total", "stablecoin supply", "crypto"),
+    ("crypto-liquidity", "Stablecoins", "data/stablecoin-supply-history.json", "series[].total", "stablecoin supply", "crypto"),
     ("commodity-monitor", "Commodity monitor", "data/commodity-monitor/history.json", "weekly.CLUSD[].1", "oil price", "oil"),
 ]
 DATED = re.compile(r"^(19|20)\d\d-\d\d(-\d\d)?")

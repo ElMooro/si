@@ -73,7 +73,7 @@ def compute(bank, lists, cat, frozen, events, today, month, called=None):
     S.update(like)
     key = {s: src for s, (_, src) in how.items()}
     key.update({s: m["name"] for s, m in bank.m.items() if m.get("p") == "jh-sizes" and s in S})
-    t = M.Table(g, S, every, key)
+    t = M.Table(g, S, every, key, {s: max([G.spacing(bank.h[k][0]) for k in stands.legs(src, G) if k in bank.h and len(bank.h[k][0]) > 1] or [0]) for s, (_, src) in how.items()})
     T, rec = M.targets(t, S)
     tops = [e["d"] for e in events if e["kind"] == "top"]
     keys = {k: "%s|%d" % (cat[k]["k"] + cat[k]["s"] + cat[k]["f"], sum(s in t.ix for s in v)) for k, v in ids.items()}
@@ -109,6 +109,9 @@ def compute(bank, lists, cat, frozen, events, today, month, called=None):
             facts[s]["name"] = names[s]
         if s in how:
             part = stands.legs(how[s][1], G)
+            ends = [int(bank.h[p][0][-1]) for p in part if p in bank.h]                  # the day of what it is read from, not of the week it is carried to
+            if ends:
+                facts[s]["last"] = G.iso(min(*ends, today))
             facts[s].update(name=names.get(s) or "", by=S[s][3], how=how[s][0], open=all(docs.provider_open(bank.m.get(p, {}).get("p"), bank.m.get(p, {}).get("via")) for p in part), **({"from": part[0]} if len(part) == 1 else {}))
         elif m.get("p") in ("jh-sizes", "jh-breadth"):
             facts[s]["how"] = "built"
@@ -186,6 +189,7 @@ def main(argv):
     log["extra"] = feeds.extra(bank, ids, today, next((int(a[9:]) for a in argv if a.startswith("--margin=")), 0))
     log["yields"] = feeds.yields(bank, ids, today)
     log["world_bank"] = feeds.world_bank(bank, ids, today)
+    log["yearly"] = feeds.yearly(bank, ids, today)
     new = set(sizes.plan(ids)) - set((bank.state.get("sizes") or {}).get("tried") or [])
     log["breadth"] = breadth.update(bank, today, full=log["us"].get("full", False) or bool(new), ids=ids)
     print(log, flush=True)

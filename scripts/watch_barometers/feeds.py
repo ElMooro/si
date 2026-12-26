@@ -773,7 +773,7 @@ def official(b, ids, today):
     return {"rows": n, "errors": err}
 
 
-EXTRA_V = 1
+EXTRA_V = 2
 IMF = "https://api.imf.org/external/sdmx/2.1/data/%s?detail=dataonly"
 IMF_ROWS = [("ECONOMICS:ARFI", "CPI/ARG.CPI.CP01.YOY_PCH_PA_PT.M", "Argentina, food prices, change on a year", "Percent"),
             ("ECONOMICS:ARM3", "MFS_MA/ARG.BM_MAI.XDC.M", "Argentina, broad money", "Peso"), ("ECONOMICS:BDM2", "MFS_MA/BGD.BM_MAI.XDC.M", "Bangladesh, broad money", "Taka"),
@@ -781,6 +781,7 @@ IMF_ROWS = [("ECONOMICS:ARFI", "CPI/ARG.CPI.CP01.YOY_PCH_PA_PT.M", "Argentina, f
             ("ECONOMICS:TRM3", "MFS_MA/TUR.BM_MAI.XDC.M", "Turkey, broad money", "Lira")]
 PERU = "https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PD31893DD/json/2005-5-1/%s"
 ECBGOLD = "https://data-api.ecb.europa.eu/service/data/RAS/M.N.4F.W1.S121.S1.LE.A.FA.R.F11._Z.XGO.XAU._Z.N.ALL?format=csvdata&detail=dataonly"
+CBRZ = "https://www.cbr.ru/hd_base/zcyc_params/?UniDbQuery.Posted=True&UniDbQuery.From=01.01.%d&UniDbQuery.To=31.12.%d"
 LLAMA = "https://stablecoins.llama.fi/stablecoincharts/all?stablecoin=%d"
 SHORT = "https://cdn.finra.org/equity/regsho/daily/CNMSshvol%s.txt"
 BITFINEX = "https://api-pub.bitfinex.com/v2/stats1/pos.size:1m:tBTCUSD:%s/hist?limit=1&end=%d"
@@ -837,6 +838,18 @@ def extra(b, ids, today, margin=0):
                 o[G.dn(r[f + 1].replace("-M", "-") + "-01")] = float(r[f + 2])
         put(s, o.items(), name + " (IMF)", unit, "imf:" + key)
 
+    def russia():
+        o = {}
+        for y in range(2014, D.date.fromisoformat(G.iso(today)).year + 1):                    # a year at a time; the table's columns run from three months to thirty years
+            t = _open(CBRZ % (y, y), 90).decode("utf-8", "replace")
+            for r in re.findall(r"<tr[^>]*>(.*?)</tr>", t, re.S):
+                c = [re.sub(r"<[^>]+>|\s", "", x).replace(",", ".") for x in re.findall(r"<td[^>]*>(.*?)</td>", r, re.S)]
+                if len(c) == 13 and re.match(r"^\d\d\.\d\d\.\d{4}$", c[0]):
+                    o[G.dn("-".join(c[0].split(".")[::-1]))] = c[9]
+        for s in ("TVC:RU10", "TVC:RU10Y"):
+            if s in want:
+                put(s, o.items(), "Russia 10-year government bond yield, zero-coupon curve (Bank of Russia)", "Percent", "cbr:zcyc10")
+
     def shorts():
         rows = {s[6:-13]: s for s in want if s.startswith("FINRA:") and s.endswith("_SHORT_VOLUME")}
         rows = {k: s for k, s in rows.items() if len(b.h.get(s, ((),))[0]) < 200}
@@ -886,6 +899,8 @@ def extra(b, ids, today, margin=0):
     for s, f in (("TVC:PE10Y", peru), ("ECONOMICS:EUGRES", gold), ("FINRA:", shorts), ("BITMEX:BVOL", swings)):
         if any(x.startswith(s) for x in want):
             attempt(s, f)
+    if {"TVC:RU10", "TVC:RU10Y"} & want:
+        attempt("RU10Y", russia)
     attempt("USDT", lambda: coin("USDT", 1, "Tether"))
     attempt("USDC", lambda: coin("USDC", 2, "USD Coin"))
     for r in IMF_ROWS:
@@ -1015,6 +1030,59 @@ def yields(b, ids, today):
                  via="curves:" + s[4:], mode=None, sp=G.spacing(d), tried=today)
         n += 1
     return {"rows": n, "errors": err}
+
+
+# what the World Bank counts once a year, as the closest free relative of a row nobody gives for nothing: code -> (its series, words, unit)
+WB_NEAR = {
+    "IPYY": ("NV.IND.TOTL.KD.ZG", "growth of industry's output", "Percent"), "MPRYY": ("NV.IND.MANF.KD.ZG", "growth of factories' output", "Percent"),
+    "IPRI": ("TM.UVI.MRCH.XD.WD", "prices of imported goods", "Index, 2015 = 100"), "EP": ("TX.UVI.MRCH.XD.WD", "prices of exported goods", "Index, 2015 = 100"),
+    "UP": ("SL.UEM.TOTL.ZS*SL.TLF.TOTL.IN", "people without work", "Persons"), "RSYY": ("NE.CON.PRVT.KD.ZG", "growth of what households spend", "Percent"),
+    "BOT": ("TX.VAL.MRCH.CD.WT-TM.VAL.MRCH.CD.WT", "goods sold abroad less goods bought", "US dollars"), "DIR": ("FR.INR.DPST", "interest banks pay on deposits", "Percent"),
+    "INTR": ("FR.INR.LEND", "interest banks charge on loans", "Percent"), "IRYY": ("FP.CPI.TOTL.ZG", "inflation", "Percent"), "FI": ("FP.CPI.TOTL.ZG", "inflation, all goods", "Percent"),
+    "CIR": ("FP.CPI.TOTL.ZG", "inflation, all goods", "Percent"), "GDG": ("GC.DOD.TOTL.GD.ZS", "government debt to output", "Percent"), "CA": ("BN.CAB.XOKA.CD", "current account", "US dollars"),
+    "GDPYY": ("NY.GDP.MKTP.KD.ZG", "growth of the economy", "Percent"), "IC": ("NE.GDI.STKB.CD", "change in stocks of goods", "US dollars"), "LG": ("FS.AST.PRVT.GD.ZS", "loans to companies and people, to output", "Percent"),
+    "M0": ("FM.LBL.BMNY.CN", "all money", "Local currency"), "M1": ("FM.LBL.BMNY.CN", "all money", "Local currency"), "M2": ("FM.LBL.BMNY.CN", "all money", "Local currency"), "M3": ("FM.LBL.BMNY.CN", "all money", "Local currency"),
+    "GSG": ("GC.XPN.TOTL.GD.ZS", "government spending to output", "Percent"), "TR": ("ST.INT.RCPT.CD", "money spent by visitors", "US dollars"), "EDTGDP": ("DT.DOD.DECT.GN.ZS", "debt abroad to national income", "Percent")}
+
+
+def yearly(b, ids, today):
+    """The World Bank's yearly relatives under names of their own, WB:<country><code>, once a month. stands.py reads them for the rows that have
+    no history, and says on the row what it is."""
+    want = {s[10:] for s in ids if re.match(r"^ECONOMICS:[A-Z]{2}(%s)$" % "|".join(WB_NEAR), s) and (len(b.h.get(s, ((),))[0]) < 24)}
+    if (today - b.state.get("yearly", -999) < 30 and b.state.get("yearly_n") == len(want)) or not want:
+        return {"skipped": 1}
+    codes, err, n = sorted({k[2:] for k in want}), [], 0
+    parts = sorted({p for c in codes for p in re.split(r"[*-]", WB_NEAR[c][0])})
+
+    def one(p):
+        try:
+            return p, {(r["country"]["id"], int(r["date"])): (float(r["value"]), r["country"]["value"]) for r in json.loads(_open(WBANK % p, 90))[1] if r["value"] is not None}
+        except Exception as e:  # noqa: BLE001
+            err.append(p + " " + type(e).__name__)
+            return p, {}
+    with ThreadPoolExecutor(4) as ex:
+        Q = dict(ex.map(one, parts))
+    for k in sorted(want):
+        ind, words, unit = WB_NEAR[k[2:]]
+        p = re.split(r"[*-]", ind)
+        o, land = {}, k[:2]
+        for (c, y), (v, name) in Q[p[0]].items():
+            if c == k[:2]:
+                land = name
+                if len(p) == 1:
+                    o[y] = v
+                elif (c, y) in Q[p[1]]:
+                    w = Q[p[1]][c, y][0]
+                    o[y] = v * w / 100 if "*" in ind else v - w
+        y = sorted(o)
+        if len(y) >= 10 and y[-1] >= 2020:
+            d = np.array([G.dn("%d-01-01" % x) for x in y], np.int32)
+            b.h["WB:" + k] = (d, np.array([o[x] for x in y]))
+            b.m["WB:" + k] = {"name": "%s, %s, yearly (World Bank)" % (land, words), "unit": unit, "p": "worldbank", "via": "worldbank:%s:%s" % (ind, k[:2]), "mode": None, "sp": G.spacing(d), "tried": today}
+            n += 1
+    if not err:
+        b.state["yearly"], b.state["yearly_n"] = today, len(want)
+    return {"wanted": len(want), "rows": n, "errors": err}
 
 
 WBANK = "https://api.worldbank.org/v2/country/all/indicator/%s?format=json&per_page=20000"

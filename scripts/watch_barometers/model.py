@@ -34,16 +34,17 @@ def enough(x):
 class Table:
     """Every usable row on the weekly grid: X values, rt moves in points, sp spacing in days."""
 
-    def __init__(t, g, series, ids, key=None):
+    def __init__(t, g, series, ids, key=None, pace=None):
         """series: id -> (days, values, mode, name, unit); ids: every row of every list, spreads included; key: row -> what it is read
-        from, so that ten codes for one thing are ten rows on the page and one vote in the gauge."""
+        from, so that ten codes for one thing are ten rows on the page and one vote in the gauge; pace: row -> days between the readings of
+        what it is read from (a yearly figure carried week by week is still a yearly figure)."""
         t.key = key or {}
         t.g, V, t.sp, t.rt = g, {}, {}, {}
         for s, (d, v, mode, name, unit) in series.items():
             d, v = G.changed(d, v, mode)
             x, sp = G.onto(g, d, v)
             if enough(x):
-                V[s], t.sp[s] = x, sp
+                V[s], t.sp[s] = x, max(sp, (pace or {}).get(s, 0))
                 t.rt[s] = mode in ("yoy", "mom", "chg") or G.is_rate(s, name, unit, x)
         t.missing_leg = 0
         for s in ids:
