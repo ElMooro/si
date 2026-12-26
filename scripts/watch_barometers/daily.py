@@ -13,6 +13,7 @@ import numpy as np
 
 import breadth
 import docs
+import edge
 import feeds
 import grid as G
 import model as M
@@ -103,6 +104,7 @@ def compute(bank, lists, cat, frozen, events, today, month, names=None):
     market["to"] = facts.get("SPCFD:SPX", {}).get("last")
     market["strip"] = [strip[0][t.ix["SPCFD:SPX"]], *strip[1:]] if "SPCFD:SPX" in t.ix else None
     market["together"] = docs.together(t, T, cat, {l: V[l][A[l]["v"]][0] for l in V if A[l]["v"] and V[l].get(A[l]["v"])}, Y, lists)
+    market["edge"] = (g, edge.scores(A, V, cat), Y)
     market["how"] = {k: sum(1 for s in every if facts.get(s, {}).get("how") == k) for k in ("same", "px", "fund", "calc", "near", "built")}
     return t, frozen, out, index, market, fresh
 
@@ -166,7 +168,9 @@ def publish(now, groups, lists, frozen, out, index, market, fresh, live, total, 
             seen[lid] = h
     with ThreadPoolExecutor(16) as ex:
         list(ex.map(lambda a: ST.put(DIR + "l/%s.json" % a[0], a[1]), todo))
-    how, together = market.pop("how", {}), market.pop("together", [])
+    how, together, edges = market.pop("how", {}), market.pop("together", []), market.pop("edge", None)
+    if edges:
+        ST.put(edge.KEY, edge.build(*edges, lambda k: ST.get(k), {x["id"]: [x["t"], x["l"]] for x in index}, now))
     ST.put(DIR + "market.json", market)
     if fresh:
         ST.put(RECORD, frozen, ST.PRIVATE)

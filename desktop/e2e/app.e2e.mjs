@@ -2114,6 +2114,16 @@ try {
     check('a kind of list opens a panel with every one of its lists, and the page moves over', !!p1 && pn.rows >= 5 && pn.swan, { p1, pn });
     await windowShot('19w-watchlists');
     await shell.locator('#wr-panel [data-wr-close]').click({ timeout: 8000 });
+    // Khalid, 2026-12-26: "the watchlists that say predict at the top of the icons and also i should move icons"
+    const tags = () => shell.evaluate(() => [...document.querySelectorAll('#wr-bar [data-wr-l]')].slice(0, 25).map((b) => { const x = window.jhWatchRail.state.doc.lists.find((l) => l.id === b.dataset.wrL); return [x ? x.t : '', !!x && /predict/i.test(x.n)]; }));
+    const t0 = await tags();
+    check('his lists that say "predict" come first', t0.length >= 20 && t0.slice(0, 20).every((x) => x[1]), t0.map((x) => x[0]).join(' '));
+    const ba = await shell.locator('#wr-bar [data-wr-l]').nth(0).boundingBox(), bb = await shell.locator('#wr-bar [data-wr-l]').nth(3).boundingBox();
+    await shell.mouse.move(ba.x + 14, ba.y + 14); await shell.mouse.down();
+    for (let i = 1; i <= 10; i++) await shell.mouse.move(ba.x + 14, ba.y + 14 + (bb.y - ba.y + 8) * i / 10);
+    await shell.mouse.up(); await sleep(500);
+    const t1 = await tags(), kept = await shell.evaluate(() => (JSON.parse(localStorage.getItem('jh-watch-pins') || '{}').order || []).length);
+    check('an icon he drags stays where he drops it, and the order is kept', t1[0][0] === t0[1][0] && t1[3][0] === t0[0][0] && kept > 0, { before: t0.slice(0, 5).map((x) => x[0]), after: t1.slice(0, 5).map((x) => x[0]), kept });
     await shell.locator('#wr-bar [data-wr-l]').first().click({ timeout: 8000 });
     const bt = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find((y) => y.id === s.active); return x && /barometers\.html/.test(x.url) ? x : null; }, 20000, 500);
     const ready = bt && await until(async () => { const v = await T((t, i) => t.execInTab(i, "document.body.getAttribute('data-wb-ready') || ''"), bt.id).catch(() => ''); return v || null; }, 45000, 1000);

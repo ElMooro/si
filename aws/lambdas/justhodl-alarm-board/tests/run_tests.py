@@ -188,6 +188,18 @@ class Core(unittest.TestCase):
         self.assertAlmostEqual(rows[0]["pd"], 30.0)
         self.assertAlmostEqual(rows[0]["spread"], 1.0, places=6)
 
+    def test_watchlist_sign(self):
+        from datetime import date
+        today = date.today().toordinal() - date(1970, 1, 1).toordinal()
+        doc = {"fall": {"now": 91.4, "usual": .18, "lists": [["1", "CHIL", "Chile, early warning"], ["2", "KOR", "South Korea"]],
+                        "fifths": [{}, {"q": [[.03, 90], [.06, 190], [.14, 210], [.2, 160], [.46, 140]]}], "hist": {"d0": today - 21, "v": [10, None, 85, 91]}}}
+        x = L.watchlist_sign(doc)
+        self.assertEqual((x["level"], [r[1] for r in x["_state"]]), (2, [0, 1, 2]))
+        self.assertIn("Chile and South Korea lists read 91 of 100; from there a 10% S&P 500 fall followed within 26 weeks 46% of the time since 2011, against 18% usually", x["why"])
+        doc["fall"]["hist"]["d0"] = today - 90
+        self.assertIsNone(L.watchlist_sign(doc))
+        self.assertIsNone(L.watchlist_sign({}))
+
     def test_reinversion(self):
         rows = series("2018-01-01", 900, 1, lambda i: -0.5 if i < 700 else 0.3)
         st = C.reinversion(rows)
@@ -320,7 +332,7 @@ class Handler(unittest.TestCase):
 
         s3 = S3()
         got, missing = L.gather(s3, serve=lambda sid: inputs["fred"][sid] if sid in inputs["fred"] else (_ for _ in ()).throw(KeyError(sid)), log=lambda *a: None)
-        self.assertEqual(missing, ["FRED WSHOSHO (KeyError)"])
+        self.assertEqual(missing, ["data/watch-barometers/edge.json (KeyError)", "FRED WSHOSHO (KeyError)"])
         doc, hist = L.build(got)
         self.assertEqual(len(doc["blocks"]), 4)
 

@@ -28,7 +28,7 @@ import urllib.request
 import ab_core as C
 
 ENGINE = "justhodl-alarm-board"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT = "data/alarm-board.json"
 OUT_HISTORY = "data/alarm-board-history.json"
@@ -44,6 +44,7 @@ DOCS = {
     "crisis": "data/crisis-score.json",
     "canary": "data/canary-warroom.json",
     "early": "data/early-warning.json",
+    "lists": "data/watch-barometers/edge.json",
 }
 FRED = ("TREAST", "WSHOSHO", "WALCL", "WTREGEN", "RRPONTSYD", "WRESBAL", "VIXCLS", "BAMLH0A0HYM2", "BAMLC0A0CM",
         "NFCI", "STLFSI4", "T10Y3M", "WLCFLL", "TERAUCT")
@@ -331,6 +332,32 @@ def stress_block(inputs):
     return b
 
 
+def watchlist_sign(doc):
+    """Khalid, 2026-12-26: "implement those finding into all my different engines where needed to enehance them". His watchlists whose record
+    held as warnings of an S&P 500 fall of 10% or more within 26 weeks (South Korea; Chile), joined into one score from 0 to 100
+    (scripts/watch_barometers/edge.py). On from 80 up. With it, this board's own test gets better at every count of signs, on 1996-2026:
+    a listed crisis began within six months of 27% of the weeks with a sign on (25% without it), 26% with two (24%), 29% with three (28%)."""
+    f = (doc or {}).get("fall") or {}
+    h = f.get("hist") or {}
+    if f.get("now") is None or not h.get("v"):
+        return None
+    start = datetime.fromtimestamp(h["d0"] * 86400, timezone.utc).date().toordinal()
+    end = datetime.now(timezone.utc).date().toordinal()
+    state = [(datetime.fromordinal(min(start + 7 * i, end)).date().isoformat(), 2 if v >= 90 else 1 if v >= 80 else 0) for i, v in enumerate(h["v"]) if v is not None]
+    if not state or C.ordinal(state[-1][0]) < end - 21:
+        return None                                                # a score that stopped coming is no sign
+    names = " and ".join(str(x[2]).split(",")[0] for x in f.get("lists") or [])
+    q = ((f.get("fifths") or [{}])[-1].get("q") or [[None, 0]] * 5)[int(min(f["now"] // 20, 4))][0]
+    lvl = state[-1][1]
+    return {"id": "watchlists", "name": "Your watchlists' fall warning", "unit": "", "places": 0, "direction": "higher",
+            "what": "Your %s watchlists, the two whose record held as warnings of a 10%% fall in the S&P 500. 80 or more of 100 is a sign." % names,
+            "source": "Your watchlists, JustHodl", "date": state[-1][0], "value": f["now"], "rank": None, "band": C.BAND_NAMES[lvl], "level": lvl,
+            "since": state[0][0], "worst": None, "episodes": {}, "like": None, "like_name": None, "href": "/barometers.html",
+            "why": "Your %s lists read %d of 100%s." % (names, round(f["now"]), "" if q is None else "; from there a 10%% S&P 500 fall followed within 26 weeks %d%% of the time since 2011, against %d%% usually" % (
+                round(100 * q), round(100 * (f.get("usual") or 0)))),
+            "_ranks": None, "_state": state}
+
+
 def black_swan_block(inputs, weeks):
     """Early signs, each with its own record: fear (VIX), credit widening fast, financial conditions, St. Louis stress,
     the curve turning back up after an inversion; plus the fleet's own crisis score, canaries, early warning and plumbing."""
@@ -360,6 +387,9 @@ def black_swan_block(inputs, weeks):
                       "why": ("10-year less 3-month curve %s: %s." % (C.fmt(curve[-1][1], "%", 2),
                               "back above zero within a year of an inversion, the step that came before past recessions" if now else "no turn after an inversion")),
                       "_ranks": None, "_state": rows_on})
+    lists = watchlist_sign(inputs.get("lists"))
+    if lists:
+        signs.append(lists)
     # Fleet readings, today only
     fleet = []
     cs = inputs.get("crisis") or {}
