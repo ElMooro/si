@@ -15,7 +15,7 @@
   function late(p, ms) { return new Promise(function (y, n) { var t = setTimeout(function () { y({ late: 1 }); }, ms); Promise.resolve(p).then(function (v) { clearTimeout(t); y({ v: v }); }, function () { clearTimeout(t); y({ v: null }); }); }); }
   function days(o) { var d = 0; return o.d.map(function (x, i) { d = i ? d + x : x; return d; }); }
   /* closes only: each bar runs from the close before to its own, which is what the line did, and the source line says it */
-  function bars(D, V) { return D.map(function (d, i) { var c = V[i], b = i ? V[i - 1] : c; return { time: d * 86400, open: b, high: Math.max(b, c), low: Math.min(b, c), close: c, volume: 0 }; }); }
+  function bars(D, V) { return D.map(function (d, i) { var c = V[i], b = i ? V[i - 1] : c; return { time: d * 86400, open: b, high: Math.max(b, c), low: Math.min(b, c), close: c }; }); }
   function pack(sym, o) {
     var D = days(o), src = 'Your watchlist line · weekly closes' + (o.h ? ' · ' + o.h : '') + ' · updated once a day', C = root.JHChartCatalog, H = root.JHObservationSeries;
     if (H && typeof H.warehouse === 'function' && C && typeof C.isWarehouse === 'function' && (C.isWarehouse(sym) || root.JHChartExpr && root.JHChartExpr.isExpr(sym))) {
