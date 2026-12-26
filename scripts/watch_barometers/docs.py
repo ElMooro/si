@@ -186,7 +186,7 @@ def counted(d, t, m, spx):
             return None
         X = {r["s"]: ago(t.X[t.ix[r["s"]]], 0) for r in L}
         at = GROWS.get(tag)
-        up = sum(X[r["s"]] > at for r in L) if at is not None else sum(r["y"] > 0 for r in L)
+        up = int(sum(X[r["s"]] > at for r in L)) if at is not None else int(sum(r["y"] > 0 for r in L))
         z = sorted((r for r in L if r["z"] is not None), key=lambda r: -r["z"])
         sh = up / len(L)
         return [1 if sh >= .6 else -1 if sh <= .4 else 0, int(sh >= .8 or sh <= .2), "%s in %d of %d %s" % ("Growing" if at is not None else "Rising", up, len(L), "figures" if len({r["s"][10:12] for r in L}) < .8 * len(L) else "countries"), up, len(L)], [r["s"] for r in z[:5]], [r["s"] for r in z[-5:][::-1]]
@@ -202,7 +202,7 @@ def counted(d, t, m, spx):
     else:
         n, w = sum(r["q"] > 0 for r in L), "%d of %d are rising"
     sh = n / len(L)
-    return [1 if sh >= .6 else -1 if sh <= .4 else 0, int(sh >= .8 or sh <= .2), w % (n, len(L)), n, len(L)], *lead
+    return [1 if sh >= .6 else -1 if sh <= .4 else 0, int(sh >= .8 or sh <= .2), w % (n, len(L)), int(n), len(L)], *lead
 
 
 def answer(d, t, m, plain):
