@@ -166,7 +166,7 @@ def rows(docs):
             lean = {1: "up", -1: "down"}.get((s.get("lean") or 0) * good, "flat")
             what = {"fall": "10%+ falls within 26 weeks"}.get(s["on"], "the next %s weeks" % s.get("h"))
             pct = s["on"] == "fall"
-            val = (lambda x: "-" if _num(x) is None else "%.0f%%" % (100 * x) if pct else "%+.1f" % (x if s["on"] in ("us10y", "us2y", "credit", "cpi") else 100 * (math.exp(x) - 1)))
+            val = (lambda x: "-" if _num(x) is None else "%.0f%%" % (100 * x) if pct else "%+.2f points" % x if s["on"] in ("us10y", "us2y", "credit", "cpi") else "%+.1f%%" % (100 * (math.exp(x) - 1)))
             add("data/watch-barometers.json", "Watchlist: %s" % s.get("n"), s.get("page") or "/barometers.html",
                 "Your list %s reads %s of 100. From there %s came to %s since %s, against %s usually" % (s.get("n"), _f(s.get("v"), 0), what, val(s.get("after")), s.get("since"), val(s.get("usual"))),
                 {t: lean}, d.get("day"), own={"verdict": "edge", "text": "held in both test periods (t %s before %s, %s since), false hits held to one in ten" % (_f(_g(s, "t", 0)), s.get("since"), _f(_g(s, "t", 1)))})

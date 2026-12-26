@@ -53,8 +53,10 @@ PLATFORM = {
 
 def gj(key):
     try:
-        return __import__("nowcast_research").guard(key,__import__("cycle_research").guard(key,json.loads(S3.get_object(Bucket=BUCKET, Key=key)
-                          ["Body"].read())))
+        raw = S3.get_object(Bucket=BUCKET, Key=key)["Body"].read()
+        if raw[:2] == b"\x1f\x8b":        # some documents are stored packed
+            raw = __import__("gzip").decompress(raw)
+        return __import__("nowcast_research").guard(key,__import__("cycle_research").guard(key,json.loads(raw)))
     except Exception:
         return None
 
