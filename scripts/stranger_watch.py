@@ -49,7 +49,7 @@ OPEN = {
     "justhodl-door": re.compile(r"^/(app-return\.html|robots\.txt|favicon\.ico|auth-config\.js|jh-landing\.(js|css)|_door/(|door\.js|shim\.js|status|out|session|code/\w+|link/\w+|b/data/desktop/phone/(latest\.json|ui-\d+\.json)))$"),
     "justhodl-second-address": re.compile(r"^/(robots\.txt|app-return\.html|favicon\.ico|auth-config\.js|jh-landing\.(js|css)|_two/shim\.js|_door/(|door\.js|shim\.js|status|link/\w+))$"),
     "justhodl-data-proxy": re.compile(r"^/(data/desktop/JustHodl-Setup\.exe|stripe-webhook)$"),
-    "justhodl-ai-proxy": re.compile(r"^$"),
+    "justhodl-ai-proxy": re.compile(r"^/robots\.txt$"),                         # Cloudflare's own rules for crawlers stand in front of it
     "justhodl-yahoo-proxy": re.compile(r"^/(health)?$"),
 }
 
