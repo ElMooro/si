@@ -1,6 +1,410 @@
 {
-  "observed_at": "2026-12-25T23:30:12.024407+00:00",
+  "observed_at": "2026-12-26T00:02:45.551052+00:00",
   "runs": [
+    {
+      "id": 51867446857,
+      "path": ".github/workflows/run-ops.yml",
+      "head_sha": "63455d1d3ec7ca116d3351f9acfecd0ec315aae9",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-25T23:57:06Z",
+      "updated_at": "2026-12-26T00:01:39Z",
+      "jobs": [
+        {
+          "id": 160356377286,
+          "name": "Execute ops script",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-25T23:57:14Z",
+          "completed_at": "2026-12-26T00:01:39Z",
+          "steps": [
+            {
+              "number": 1,
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:57:14Z",
+              "completed_at": "2026-12-25T23:57:15Z"
+            },
+            {
+              "number": 2,
+              "name": "Checkout",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:57:15Z",
+              "completed_at": "2026-12-25T23:57:41Z"
+            },
+            {
+              "number": 3,
+              "name": "Set up Python",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:57:41Z",
+              "completed_at": "2026-12-25T23:57:42Z"
+            },
+            {
+              "number": 4,
+              "name": "Install dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:57:42Z",
+              "completed_at": "2026-12-25T23:57:45Z"
+            },
+            {
+              "number": 5,
+              "name": "Configure AWS credentials",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:57:45Z",
+              "completed_at": "2026-12-25T23:57:45Z"
+            },
+            {
+              "number": 6,
+              "name": "Sync to freshest main (kill stale-checkout race)",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:57:45Z",
+              "completed_at": "2026-12-25T23:57:47Z"
+            },
+            {
+              "number": 7,
+              "name": "Determine script(s) to run (ops queue)",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:57:47Z",
+              "completed_at": "2026-12-25T23:57:47Z"
+            },
+            {
+              "number": 8,
+              "name": "Refresh engine manifest (fleet self-knowledge)",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:57:47Z",
+              "completed_at": "2026-12-26T00:00:43Z"
+            },
+            {
+              "number": 9,
+              "name": "Preserve long verification connections on the ephemeral runner",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T00:00:43Z",
+              "completed_at": "2026-12-26T00:00:43Z"
+            },
+            {
+              "number": 10,
+              "name": "Run script(s)",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T00:00:43Z",
+              "completed_at": "2026-12-26T00:01:33Z"
+            },
+            {
+              "number": 11,
+              "name": "Regenerate STATE.md snapshot",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T00:01:33Z",
+              "completed_at": "2026-12-26T00:01:33Z"
+            },
+            {
+              "number": 12,
+              "name": "Preserve reviewed audit receipts before commit",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T00:01:33Z",
+              "completed_at": "2026-12-26T00:01:34Z"
+            },
+            {
+              "number": 13,
+              "name": "Commit any new/changed reports or imports",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T00:01:34Z",
+              "completed_at": "2026-12-26T00:01:37Z"
+            },
+            {
+              "number": 14,
+              "name": "Summary",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T00:01:37Z",
+              "completed_at": "2026-12-26T00:01:37Z"
+            },
+            {
+              "number": 26,
+              "name": "Post Configure AWS credentials",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T00:01:37Z",
+              "completed_at": "2026-12-26T00:01:37Z"
+            },
+            {
+              "number": 27,
+              "name": "Post Set up Python",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T00:01:37Z",
+              "completed_at": "2026-12-26T00:01:37Z"
+            },
+            {
+              "number": 28,
+              "name": "Post Checkout",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T00:01:37Z",
+              "completed_at": "2026-12-26T00:01:37Z"
+            },
+            {
+              "number": 29,
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T00:01:37Z",
+              "completed_at": "2026-12-26T00:01:37Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 51865055385,
+      "path": ".github/workflows/deploy-workers.yml",
+      "head_sha": "92f1d4f717c6de7311e8fca6e1812e24514b0df9",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-25T23:35:09Z",
+      "updated_at": "2026-12-25T23:38:05Z",
+      "jobs": [
+        {
+          "id": 160348718439,
+          "name": "Worker behavioural tests",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-25T23:35:16Z",
+          "completed_at": "2026-12-25T23:36:28Z",
+          "steps": [
+            {
+              "number": 1,
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:35:16Z",
+              "completed_at": "2026-12-25T23:35:17Z"
+            },
+            {
+              "number": 2,
+              "name": "Checkout",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:35:17Z",
+              "completed_at": "2026-12-25T23:35:45Z"
+            },
+            {
+              "number": 3,
+              "name": "Set up Node",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:35:45Z",
+              "completed_at": "2026-12-25T23:35:46Z"
+            },
+            {
+              "number": 4,
+              "name": "Block published credentials",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:35:46Z",
+              "completed_at": "2026-12-25T23:36:12Z"
+            },
+            {
+              "number": 5,
+              "name": "Brain publication boundaries",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:36:12Z",
+              "completed_at": "2026-12-25T23:36:13Z"
+            },
+            {
+              "number": 6,
+              "name": "Syntax-check every worker entrypoint",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:36:13Z",
+              "completed_at": "2026-12-25T23:36:14Z"
+            },
+            {
+              "number": 7,
+              "name": "Run worker test suites",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:36:14Z",
+              "completed_at": "2026-12-25T23:36:23Z"
+            },
+            {
+              "number": 8,
+              "name": "Complete Worker evidence tests",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:36:23Z",
+              "completed_at": "2026-12-25T23:36:27Z"
+            },
+            {
+              "number": 15,
+              "name": "Post Set up Node",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:36:27Z",
+              "completed_at": "2026-12-25T23:36:27Z"
+            },
+            {
+              "number": 16,
+              "name": "Post Checkout",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:36:27Z",
+              "completed_at": "2026-12-25T23:36:27Z"
+            },
+            {
+              "number": 17,
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:36:27Z",
+              "completed_at": "2026-12-25T23:36:27Z"
+            }
+          ]
+        },
+        {
+          "id": 160349196725,
+          "name": "Deploy changed Workers",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-25T23:36:35Z",
+          "completed_at": "2026-12-25T23:38:05Z",
+          "steps": [
+            {
+              "number": 1,
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:36:36Z",
+              "completed_at": "2026-12-25T23:36:37Z"
+            },
+            {
+              "number": 2,
+              "name": "Checkout",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:36:37Z",
+              "completed_at": "2026-12-25T23:37:21Z"
+            },
+            {
+              "number": 3,
+              "name": "Configure AWS credentials",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:37:21Z",
+              "completed_at": "2026-12-25T23:37:22Z"
+            },
+            {
+              "number": 4,
+              "name": "Set up Node",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:37:22Z",
+              "completed_at": "2026-12-25T23:37:22Z"
+            },
+            {
+              "number": 5,
+              "name": "Install wrangler",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:37:22Z",
+              "completed_at": "2026-12-25T23:37:28Z"
+            },
+            {
+              "number": 6,
+              "name": "Detect changed Workers",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:37:28Z",
+              "completed_at": "2026-12-25T23:37:28Z"
+            },
+            {
+              "number": 7,
+              "name": "Fetch AI_CHAT_TOKEN from SSM",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:37:28Z",
+              "completed_at": "2026-12-25T23:37:37Z"
+            },
+            {
+              "number": 8,
+              "name": "Deploy each changed Worker",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:37:37Z",
+              "completed_at": "2026-12-25T23:37:57Z"
+            },
+            {
+              "number": 9,
+              "name": "Retain complete Worker evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:37:57Z",
+              "completed_at": "2026-12-25T23:37:58Z"
+            },
+            {
+              "number": 10,
+              "name": "Commit exact Worker receipt and full code capture",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:37:58Z",
+              "completed_at": "2026-12-25T23:38:02Z"
+            },
+            {
+              "number": 11,
+              "name": "Summary",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:38:02Z",
+              "completed_at": "2026-12-25T23:38:02Z"
+            },
+            {
+              "number": 20,
+              "name": "Post Set up Node",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:38:02Z",
+              "completed_at": "2026-12-25T23:38:02Z"
+            },
+            {
+              "number": 21,
+              "name": "Post Configure AWS credentials",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:38:02Z",
+              "completed_at": "2026-12-25T23:38:02Z"
+            },
+            {
+              "number": 22,
+              "name": "Post Checkout",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:38:02Z",
+              "completed_at": "2026-12-25T23:38:02Z"
+            },
+            {
+              "number": 23,
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T23:38:02Z",
+              "completed_at": "2026-12-25T23:38:02Z"
+            }
+          ]
+        }
+      ]
+    },
     {
       "id": 51863984125,
       "path": ".github/workflows/run-ops.yml",
@@ -704,336 +1108,6 @@
           "started_at": "2026-12-25T23:18:04Z",
           "completed_at": "2026-12-25T23:18:03Z",
           "steps": []
-        }
-      ]
-    },
-    {
-      "id": 51860435595,
-      "path": ".github/workflows/run-ops.yml",
-      "head_sha": "62d23d287eba98c591a4f7df6f76faf4633b6339",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-25T22:54:21Z",
-      "updated_at": "2026-12-25T23:04:25Z",
-      "jobs": [
-        {
-          "id": 160335342860,
-          "name": "Execute ops script",
-          "status": "completed",
-          "conclusion": "success",
-          "started_at": "2026-12-25T22:58:37Z",
-          "completed_at": "2026-12-25T23:04:24Z",
-          "steps": [
-            {
-              "number": 1,
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T22:58:38Z",
-              "completed_at": "2026-12-25T22:58:39Z"
-            },
-            {
-              "number": 2,
-              "name": "Checkout",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T22:58:39Z",
-              "completed_at": "2026-12-25T22:59:05Z"
-            },
-            {
-              "number": 3,
-              "name": "Set up Python",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T22:59:05Z",
-              "completed_at": "2026-12-25T22:59:05Z"
-            },
-            {
-              "number": 4,
-              "name": "Install dependencies",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T22:59:05Z",
-              "completed_at": "2026-12-25T22:59:10Z"
-            },
-            {
-              "number": 5,
-              "name": "Configure AWS credentials",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T22:59:10Z",
-              "completed_at": "2026-12-25T22:59:10Z"
-            },
-            {
-              "number": 6,
-              "name": "Sync to freshest main (kill stale-checkout race)",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T22:59:10Z",
-              "completed_at": "2026-12-25T22:59:12Z"
-            },
-            {
-              "number": 7,
-              "name": "Determine script(s) to run (ops queue)",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T22:59:12Z",
-              "completed_at": "2026-12-25T22:59:12Z"
-            },
-            {
-              "number": 8,
-              "name": "Refresh engine manifest (fleet self-knowledge)",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T22:59:12Z",
-              "completed_at": "2026-12-25T23:03:03Z"
-            },
-            {
-              "number": 9,
-              "name": "Preserve long verification connections on the ephemeral runner",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T23:03:03Z",
-              "completed_at": "2026-12-25T23:03:04Z"
-            },
-            {
-              "number": 10,
-              "name": "Run script(s)",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T23:03:04Z",
-              "completed_at": "2026-12-25T23:04:16Z"
-            },
-            {
-              "number": 11,
-              "name": "Regenerate STATE.md snapshot",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T23:04:16Z",
-              "completed_at": "2026-12-25T23:04:16Z"
-            },
-            {
-              "number": 12,
-              "name": "Preserve reviewed audit receipts before commit",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T23:04:16Z",
-              "completed_at": "2026-12-25T23:04:17Z"
-            },
-            {
-              "number": 13,
-              "name": "Commit any new/changed reports or imports",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T23:04:17Z",
-              "completed_at": "2026-12-25T23:04:20Z"
-            },
-            {
-              "number": 14,
-              "name": "Summary",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T23:04:20Z",
-              "completed_at": "2026-12-25T23:04:20Z"
-            },
-            {
-              "number": 26,
-              "name": "Post Configure AWS credentials",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T23:04:20Z",
-              "completed_at": "2026-12-25T23:04:20Z"
-            },
-            {
-              "number": 27,
-              "name": "Post Set up Python",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T23:04:20Z",
-              "completed_at": "2026-12-25T23:04:20Z"
-            },
-            {
-              "number": 28,
-              "name": "Post Checkout",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T23:04:20Z",
-              "completed_at": "2026-12-25T23:04:21Z"
-            },
-            {
-              "number": 29,
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T23:04:21Z",
-              "completed_at": "2026-12-25T23:04:21Z"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": 51860418445,
-      "path": ".github/workflows/run-ops.yml",
-      "head_sha": "62d23d287eba98c591a4f7df6f76faf4633b6339",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-25T22:54:11Z",
-      "updated_at": "2026-12-25T22:58:29Z",
-      "jobs": [
-        {
-          "id": 160333854990,
-          "name": "Execute ops script",
-          "status": "completed",
-          "conclusion": "success",
-          "started_at": "2026-12-25T22:54:20Z",
-          "completed_at": "2026-12-25T22:58:28Z",
-          "steps": [
-            {
-              "number": 1,
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T22:54:20Z",
-              "completed_at": "2026-12-25T22:54:21Z"
-            },
-            {
-              "number": 2,
-              "name": "Checkout",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T22:54:21Z",
-              "completed_at": "2026-12-25T22:54:52Z"
-            },
-            {
-              "number": 3,
-              "name": "Set up Python",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T22:54:52Z",
-              "completed_at": "2026-12-25T22:54:52Z"
-            },
-            {
-              "number": 4,
-              "name": "Install dependencies",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T22:54:52Z",
-              "completed_at": "2026-12-25T22:54:57Z"
-            },
-            {
-              "number": 5,
-              "name": "Configure AWS credentials",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T22:54:57Z",
-              "completed_at": "2026-12-25T22:54:58Z"
-            },
-            {
-              "number": 6,
-              "name": "Sync to freshest main (kill stale-checkout race)",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T22:54:58Z",
-              "completed_at": "2026-12-25T22:54:58Z"
-            },
-            {
-              "number": 7,
-              "name": "Determine script(s) to run (ops queue)",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T22:54:58Z",
-              "completed_at": "2026-12-25T22:54:59Z"
-            },
-            {
-              "number": 8,
-              "name": "Refresh engine manifest (fleet self-knowledge)",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T22:54:59Z",
-              "completed_at": "2026-12-25T22:58:10Z"
-            },
-            {
-              "number": 9,
-              "name": "Preserve long verification connections on the ephemeral runner",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T22:58:10Z",
-              "completed_at": "2026-12-25T22:58:11Z"
-            },
-            {
-              "number": 10,
-              "name": "Run script(s)",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T22:58:11Z",
-              "completed_at": "2026-12-25T22:58:23Z"
-            },
-            {
-              "number": 11,
-              "name": "Regenerate STATE.md snapshot",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T22:58:23Z",
-              "completed_at": "2026-12-25T22:58:23Z"
-            },
-            {
-              "number": 12,
-              "name": "Preserve reviewed audit receipts before commit",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T22:58:23Z",
-              "completed_at": "2026-12-25T22:58:23Z"
-            },
-            {
-              "number": 13,
-              "name": "Commit any new/changed reports or imports",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T22:58:23Z",
-              "completed_at": "2026-12-25T22:58:27Z"
-            },
-            {
-              "number": 14,
-              "name": "Summary",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T22:58:27Z",
-              "completed_at": "2026-12-25T22:58:27Z"
-            },
-            {
-              "number": 26,
-              "name": "Post Configure AWS credentials",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T22:58:27Z",
-              "completed_at": "2026-12-25T22:58:27Z"
-            },
-            {
-              "number": 27,
-              "name": "Post Set up Python",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T22:58:27Z",
-              "completed_at": "2026-12-25T22:58:27Z"
-            },
-            {
-              "number": 28,
-              "name": "Post Checkout",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T22:58:27Z",
-              "completed_at": "2026-12-25T22:58:27Z"
-            },
-            {
-              "number": 29,
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-25T22:58:27Z",
-              "completed_at": "2026-12-25T22:58:27Z"
-            }
-          ]
         }
       ]
     },
