@@ -217,9 +217,10 @@
       var v = typeof s === "string" ? s
         : (s && (s.symbol || s.s || s.full_name || s.name)) || "";
       v = String(v).trim().toUpperCase();
-      if (v && v.length <= 40) out.push(v);
+      if (v && v.length <= 160) out.push(v);   // spreads run long
     });
-    return out.slice(0, 500);
+    // six of his lists hold more than 500 rows; the saver keeps up to 2,000
+    return out.slice(0, 2000);
   }
 
   function harvestLists(data) {
