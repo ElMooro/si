@@ -12,6 +12,8 @@ def go(route):
         f=SITE+'/'+p if p.startswith('data/watch-barometers') else p if p in P['files'] else ''
         if f and os.path.isfile(f): return route.fulfill(status=200,body=open(f,'rb').read(),headers={'content-type':MIME[os.path.splitext(f)[1]]})
     x=headers_for(route.request.url,False); route.continue_(headers={**route.request.headers,**x}) if x else route.continue_()
+if P.get('sweep'):
+    sys.path.insert(0,'shots'); import sweep,asyncio; asyncio.run(sweep.main(P,S,O,cookie,headers_for)); 
 with sync_playwright() as p:
     b=p.chromium.launch(channel='chrome')
     if P.get('chart'):
