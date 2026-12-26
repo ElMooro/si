@@ -4,7 +4,7 @@
 
 | Day (UTC) | Strangers who got something | Refused | Tried the old pass and were refused |
 |---|---|---|---|
-| 2026-12-26 | 0 | 15914 | 0 |
+| 2026-12-26 | 0 | 15928 | 0 |
 | 2026-12-25 | 0 | 21261 | 0 |
 
 Made by the workflow "Stranger watch" on main. Only counts are here; docs/ops/STRANGER_WATCH.md on main says what counts and what this cannot see.
