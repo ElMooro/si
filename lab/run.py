@@ -9,7 +9,8 @@ like=stands.table(ids)
 for _ in range(3):
     like.update(stands.table(ids)); ids=ids|{k for s in ids if s in like and len(b.h.get(s,((),()))[0])<52 for k in stands.legs(like[s][1],G)}
 ids=sorted(ids); new=[s for s in ids if s not in b.h]; print('ids',len(ids),'new',len(new),flush=True)
-for s in ids:
+src={k for l in stands.SECOND.strip().split('\n') for k in stands.legs(l.split(None,2)[2],G)}
+for s in src:
     if s not in b.h: b.m.get(s,{}).pop('tried',None)
 print('extra',feeds.extra(b,ids,today),round(time.time()-t0),flush=True)
 print('us',feeds.us(b,ids,today,full=True),round(time.time()-t0),flush=True)
