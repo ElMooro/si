@@ -1,0 +1,32 @@
+# A work branch only, never merged: opens one page inside the Windows app (its own code, nothing built or published).
+name: Watchlists app check
+on:
+  push:
+    branches: [watchlists-lab]
+    paths: ['desktop/e2e/lib.e2e.mjs']
+permissions: { contents: read }
+jobs:
+  app:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults: { run: { shell: bash, working-directory: desktop } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm, cache-dependency-path: desktop/package-lock.json }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run index
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - name: Sign the test in
+        run: |
+          python -m pip install -q boto3
+          read -r C A <<< "$(python -c "import sys; sys.path.insert(0, '../aws/ops/checks'); import door_browser as d; print(d.cookie_value(3000), d.APP)" | tail -1 | tr -d '\r')"
+          echo "::add-mask::$C"; echo "::add-mask::$A"
+          [ ${#C} -gt 60 ] && [ ${#A} -eq 43 ]
+          { echo "JH_DOOR_COOKIE=$C"; echo "JH_DOOR_APP=$A"; } >> "$GITHUB_ENV"
+      - run: node e2e/lib.e2e.mjs
+        env: { JH_E2E_LIMIT_MIN: '10' }
