@@ -12,6 +12,7 @@ import edge
 import feeds
 import grid as G
 import model as M
+import names as N
 import record as R
 import sizes
 import stands
@@ -380,6 +381,52 @@ class Edge(unittest.TestCase):
         y = .4 * e + .9 * c + z.normal(0, 1, g.n)
         self.assertTrue(edge.test(g, e, c, y, 13, (-99, 99))["adds"])
         self.assertFalse(edge.test(g, e, noise, y, 13, (-99, 99))["adds"])
+
+
+class Names(unittest.TestCase):
+    def doc(self, rows, tv, ident=None, live=()):
+        return N.library({"1": ("a", rows), "2": ("b", rows[:1])}, tv, ident or {}, feeds.Bank(), set(live), {}, "2026-12-26")
+
+    def test_the_s_and_p_500_leads_and_every_row_says_where_its_name_is_from(self):
+        d = self.doc(["ECONOMICS:DECIR", "SP:SPX", "ECONOMICS:FRMPMI", "TVC:DE10Y-TVC:US10Y", "NYSE:ZZQQX"],
+                     {"ECONOMICS:DECIR": "Germany Core Inflation Rate", "SP:SPX": "S&P 500", "TVC:DE10Y": "Germany 10 Year Government Bonds Yield", "TVC:US10Y": "United States 10 Year Government Bonds Yield"}, live=["SP:SPX"])
+        r = {x[0]: x for x in d["rows"]}
+        self.assertEqual(d["rows"][0][0], "SP:SPX")
+        self.assertEqual((r["ECONOMICS:FRMPMI"][1], r["ECONOMICS:FRMPMI"][2]), ("France Manufacturing PMI", 3))
+        self.assertIn("Germany 10 Year Government Bonds Yield - United States 10 Year", r["TVC:DE10Y-TVC:US10Y"][1])
+        self.assertEqual((r["NYSE:ZZQQX"][1], r["NYSE:ZZQQX"][2]), ("", -1))                     # no name: it says so, nothing is made up
+        self.assertEqual((d["n"], d["named"], d["live"]), (5, 4, 1))
+        self.assertEqual(d["places"][r["ECONOMICS:DECIR"][4]][1], "Germany")
+        self.assertEqual(r["ECONOMICS:DECIR"][8], 2)
+
+    def test_a_country_code_follows_tradingviews_own_rule_only_when_others_prove_it(self):
+        tv = {"ECONOMICS:DEXYZ": "Germany Paper Output", "ECONOMICS:FRXYZ": "France Paper Output"}
+        self.assertEqual(self.doc(["ECONOMICS:ITXYZ"], tv)["rows"][0][1:3], ["Italy Paper Output", 3])
+        self.assertEqual(self.doc(["ECONOMICS:ITXYZ"], {"ECONOMICS:DEXYZ": "Germany Paper Output"})["rows"][0][1], "")
+
+    def test_a_wrong_or_empty_name_is_refused(self):
+        self.assertTrue(N.wrong("Northern Trust iBoxx 5-Year Target Duration TIPS ETF", "ICE:ICEUSM8"))
+        self.assertTrue(N.wrong("GREI (AMEX)", "AMEX:GREI") and N.wrong("abc", "NYSE:ABC") and N.wrong("", "NYSE:ABC"))
+        self.assertFalse(N.wrong("Northern Trust Corporation", "NASDAQ:NTRS"))
+
+    def test_codes_in_other_databases(self):
+        self.assertEqual(N.elsewhere("NYSE:BRK.B", {}, "Stock", ""), ["Yahoo BRK-B"])
+        self.assertEqual(N.elsewhere("LSE:VUSA", {}, "Fund or ETF", "IE00B3XXRP09"), ["Yahoo VUSA.L", "ISIN IE00B3XXRP09"])
+        self.assertEqual(N.elsewhere("ECONOMICS:DECIR", {"via": "worldbank:FP.CPI.TOTL.ZG:DE"}, "Economic figure", ""), ["World Bank FP.CPI.TOTL.ZG (DE)"])
+        self.assertEqual(N.elsewhere("FX:EURUSD", {}, "Currency", ""), ["Yahoo EURUSD=X"])
+
+
+class Sources(unittest.TestCase):
+    def test_a_matched_country_series_goes_before_the_world_banks_yearly_points(self):
+        a = next(k for k, v in feeds.nations().items() if v[0].startswith("lib:ns-imf-gdp/"))
+        w = feeds.ways({"map": {a: {"source": "WORLDBANK", "id": "US|X.Y"}}})
+        self.assertEqual(w[a][0], feeds.nations()[a][0])
+
+    def test_japans_weekly_securities_table(self):
+        line = ["2026.12.27\uff5e2027.1.2"] + ["1"] * 14
+        line[feeds.JAPAN_ROWS["ECONOMICS:JPFBI"][0]] = "-13,617"
+        d = feeds.japan_weeks(",".join('"%s"' % x for x in line) + "\nnotes,1,2\n")
+        self.assertEqual(d["ECONOMICS:JPFBI"], [("2027-01-02", -13617e8)])
 
 
 if __name__ == "__main__":

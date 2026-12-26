@@ -17,6 +17,7 @@ import edge
 import feeds
 import grid as G
 import model as M
+import names as N
 import record as R
 import sizes
 import stands
@@ -26,7 +27,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 INDEX, DIR = "data/watch-barometers.json", "data/watch-barometers/"
 RECORD = "watch-barometers/v1/record.json"
-RULES = 6                                              # one more whenever the way rows are read changes: every record is judged again
+RULES = 7                                              # one more whenever the way rows are read changes: every record is judged again
 
 
 def load_lists():
@@ -104,6 +105,7 @@ def compute(bank, lists, cat, frozen, events, today, month, names=None):
     market["to"] = facts.get("SPCFD:SPX", {}).get("last")
     market["strip"] = [strip[0][t.ix["SPCFD:SPX"]], *strip[1:]] if "SPCFD:SPX" in t.ix else None
     market["together"] = docs.together(t, T, cat, {l: V[l][A[l]["v"]][0] for l in V if A[l]["v"] and V[l].get(A[l]["v"])}, Y, lists)
+    market["by"] = {s: f.get("by") or ("counted from its member stocks" if f.get("how") == "built" else "") for s, f in facts.items() if f.get("how")}
     market["edge"] = (g, edge.scores(A, V, cat), Y)
     market["how"] = {k: sum(1 for s in every if facts.get(s, {}).get("how") == k) for k in ("same", "px", "fund", "calc", "near", "built")}
     return t, frozen, out, index, market, fresh
@@ -155,7 +157,13 @@ def main(argv):
     ST.put(feeds.Bank.KEY, bank.bytes(), ST.PRIVATE)
     events = (ST.get("data/market-events.json") or {}).get("events") or []
     frozen = json.loads(ST.private(RECORD) or b"{}")
-    t, frozen, out, index, market, fresh = compute(bank, lists, cat, frozen, events, today, now.strftime("%Y-%m"), ST.get("watch-barometers/v1/names.json.gz", ST.PRIVATE))
+    known = ST.get(N.KNOWN, ST.PRIVATE) or {}
+    t, frozen, out, index, market, fresh = compute(bank, lists, cat, frozen, events, today, now.strftime("%Y-%m"), known)
+    called = N.library(lists, known, ST.get(N.IDENT, ST.PRIVATE) or {}, bank, set(t.names), market.pop("by"), now.date().isoformat())
+    if called["named"] < 0.9 * called["n"]:
+        raise SystemExit("only %d of %d tickers have a name; yesterday's list stays" % (called["named"], called["n"]))
+    ST.put(N.KEY, called)
+    print("names", called["named"], "of", called["n"], called["by"], flush=True)
     publish(now, groups, lists, frozen, out, index, market, fresh, len(set(t.names) & set(rows)), len(rows), tv, log)   # his own tickers only: the table also holds the markets a list is judged on
     print("done", round(time.time() - t0), "s; read %d files, %.0f MB; wrote %d files, %.1f MB" % (ST.READ[0], ST.READ[1] / 1e6, ST.WROTE[0], ST.WROTE[1] / 1e6))
 

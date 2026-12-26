@@ -85,9 +85,14 @@ def ways(saved=None):
     for a, e in doc["map"].items():
         out[a] = (e["id"], e.get("mode") if e.get("mode") != "price" else None)
     # his country rows matched to the publisher's own series: same country, same measure, read against TradingView's latest figure
-    for a, (i, mode) in json.loads((Path(__file__).resolve().parent / "nations.json").read_text(encoding="utf-8")).items():
-        out.setdefault(a, (i, mode))
+    for a, (i, mode) in nations().items():
+        if out.get(a, ("worldbank:",))[0].startswith("worldbank:"):       # the publisher's own series goes before the World Bank's few yearly points
+            out[a] = (i, mode)
     return out
+
+
+def nations():
+    return json.loads((Path(__file__).resolve().parent / "nations.json").read_text(encoding="utf-8"))
 
 
 def mode_of(sid, name, mode):
@@ -264,9 +269,10 @@ class Reader:
         import urllib.request
         urllib.request.urlopen = r.net
 
-    def one(r, sid, way):
-        """(days, values, facts) of a row, or None: the id as the chart's directory answers it, then its reviewed route."""
-        for c, mode in [(sid, None)] + ([way] if way else []):
+    def one(r, sid, way, first=False):
+        """(days, values, facts) of a row, or None: the id as the chart's directory answers it, then its reviewed route (`first`: before it)."""
+        a = [way] if way else []
+        for c, mode in a + [(sid, None)] if first else [(sid, None)] + a:
             try:
                 d = r.L.fetch_series(c)
             except Exception:  # noqa: BLE001 - a row no bank holds stays blank and is counted
@@ -283,7 +289,16 @@ class Reader:
 
 def refresh(b, ids, today, budget=900, limit=4000):
     """Read again whatever may be newer. A shorter answer than the bank's never replaces it; the two are joined where they agree."""
-    t0, W = time.time(), ways(ST.get("data/symbol-map.json"))
+    t0, W, own = time.time(), ways(ST.get("data/symbol-map.json")), nations()
+    own = {a for a, (i, _) in own.items() if W[a][0] == i}
+    mark = ST.digest(sorted((a, *W[a]) for a in own))
+    if b.state.get("nations") != mark:                                    # a series matched by its name since the last run is read today, in place of a short answer
+        for a in own:
+            m = b.m.get(a, {})
+            m.pop("tried", None)
+            if a in b.h and (len(b.h[a][0]) < 24 or str(m.get("via")).startswith("worldbank:")):
+                del b.h[a]
+        b.state["nations"] = mark
     todo = due(b, ids, today)[:limit]
     r = Reader()
     print("reader ready", round(time.time() - t0), "s; due", len(todo), flush=True)
@@ -293,7 +308,7 @@ def refresh(b, ids, today, budget=900, limit=4000):
         if time.time() - t0 > budget:
             return x[0], "late"
         try:
-            return x[0], r.one(x[0], W.get(x[0]))
+            return x[0], r.one(x[0], W.get(x[0]), x[0] in own)
         except Exception as e:  # noqa: BLE001
             return x[0], None if "read" not in str(e) else None
     with ThreadPoolExecutor(24) as ex:
@@ -518,6 +533,7 @@ OFFICIAL = [
      ("PRVM", "C", "GY"): (("MPRYY",), "factory output, change on a year (OECD)", "Percent"), ("PRVM", "C", "G1"): (("MPRMM",), "factory output, change on a month (OECD)", "Percent")}),
     (KEI % "TOVM.GR.G47.Y.GY+G1", {("TOVM", "G47", "GY"): (("RSYY",), "retail sales, change on a year (OECD)", "Percent"), ("TOVM", "G47", "G1"): (("RSMM",), "retail sales, change on a month (OECD)", "Percent")}),
     (KEI % "IR3TIB....", {("IR3TIB", "_Z", "_Z"): (("INBR",), "3-month interbank rate (OECD)", "Percent")})]
+OFFICIAL_V = 3                                          # one more whenever a table is added: read today, not next week
 ISO3 = dict(x.split(":") for x in """ARG:AR AUS:AU AUT:AT BEL:BE BGR:BG BRA:BR CAN:CA CHE:CH CHL:CL CHN:CN COL:CO CRI:CR CZE:CZ DEU:DE DNK:DK EA20:EU EA:EU ESP:ES EST:EE FIN:FI
 FRA:FR GBR:GB GRC:GR HRV:HR HUN:HU IDN:ID IND:IN IRL:IE ISL:IS ISR:IL ITA:IT JPN:JP KOR:KR LTU:LT LUX:LU LVA:LV MEX:MX NLD:NL NOR:NO NZL:NZ POL:PL PRT:PT ROU:RO
 RUS:RU SAU:SA SVK:SK SVN:SI SWE:SE TUR:TR USA:US ZAF:ZA""".split())
@@ -544,6 +560,15 @@ ECB = [("ECB:EURIBOR3M", "FM/M.U2.EUR.RT.MM.EURIBOR3MD_.HSTA", "3-month Euribor"
        ("ECONOMICS:EUM3", "BSI/M.U2.Y.V.M30.X.1.U2.2300.Z01.E", "Euro area money, M3", "Euros", 1e6), ("ECONOMICS:EUBLR", "MIR/M.U2.B.A2A.A.R.A.2240.EUR.N", "Euro area bank loans to companies, rate", "Percent", 1),
        ("ECONOMICS:EULR", "FM/D.U2.EUR.4F.KR.MLFR.LEV", "ECB marginal lending rate", "Percent", 1), ("ECONOMICS:EUHPI", "RPP/Q.I8.N.TD.00.3.00", "Euro area house prices", "Index", 1),
        ("ECONOMICS:EULG", "BSI/M.U2.Y.U.A20T.A.I.U2.2250.Z01.A", "Euro area loans to households, change on a year", "Percent", 1), ("ECONOMICS:EULPS", "BSI/M.U2.Y.U.A20.A.1.U2.2240.Z01.E", "Euro area loans to companies", "Euros", 1e6)]
+# one line each, every one read against TradingView's own latest figure (2026-12-26)
+EURO_LINE = [("EUBOT", "ext_st_easitc/M.BAL_RT.TRD_VAL.EXT_EA21.TOTAL.EA21", "Euro area trade balance in goods", "Euros", 1e6), ("EUEXP", "ext_st_easitc/M.EXP.TRD_VAL.EXT_EA21.TOTAL.EA21", "Euro area exports of goods", "Euros", 1e6),
+             ("EUIMP", "ext_st_easitc/M.IMP.TRD_VAL.EXT_EA21.TOTAL.EA21", "Euro area imports of goods", "Euros", 1e6), ("EUDPI", "nasq_10_nf_tr/Q.CP_MEUR.PAID.S14_S15.B6G.SCA.EA21", "Euro area households' disposable income", "Euros", 1e6),
+             ("EUNGIR", "nrg_ti_gasm/M.G3000.RU.TJ_GCV.EA21", "Euro area natural gas imports from Russia", "Joules", 1e12), ("EUNGI", "nrg_ti_gasm/M.G3000.TOTAL.TJ_GCV.EU27_2020", "EU natural gas imports", "Joules", 1e12),
+             ("EUEMC", "namq_10_pe/Q.PCH_PRE_PER.SCA.EMP_DC.EA21", "Euro area employment, change on a quarter", "Percent", 1), ("EUPROD", "namq_10_lp_ulc/Q.I15.SCA.RLPR_HW.EA21", "Euro area output per hour worked, 2015 = 100", "Index", 1),
+             ("EUHDI", "nasa_10_ki/A.PC.DIR_S14_S15.S14_S15.EA21", "Euro area household debt to income", "Percent", 1), ("EUCAG", "tipsbp20/A.PC_GDP.CA.S1.S1.BAL.EXT_EA21.NSA.EA21", "Euro area current account to GDP", "Percent", 1),
+             ("FIEP", "sts_inppnd_m/M.PRC_PRR_NDOM.B-D.NSA.I21.FI", "Finland prices of exported goods, 2021 = 100", "Index", 1)]
+JAPAN = "https://www.mof.go.jp/policy/international_policy/reference/itn_transactions_in_securities/week.csv"
+JAPAN_ROWS = {"ECONOMICS:JPFBI": (6, "Japanese net purchases of foreign bonds, weekly (Japan's Ministry of Finance)"), "ECONOMICS:JPFSI": (14, "Foreign net purchases of Japanese shares, weekly (Japan's Ministry of Finance)")}
 BOE = "https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=01/Jan/1997&Dateto=now&SeriesCodes=IUDSOIA&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N"
 SHILLER = "https://raw.githubusercontent.com/datasets/s-and-p-500/main/data/data.csv"
 DVOL = "https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=BTC&start_timestamp=1616544000000&end_timestamp=%d&resolution=1D"
@@ -577,6 +602,25 @@ def shiller(text):
     return out
 
 
+def japan_weeks(text):
+    """{row: [(day, yen)]} from the Ministry of Finance's table: one line a week, 100 million yen, dated at the week's last day."""
+    import csv
+    import io
+    import unicodedata
+    out = {s: [] for s in JAPAN_ROWS}
+    for r in csv.reader(io.StringIO(text)):
+        m = re.match(r"^(\d{4})\.(\d+)\.(\d+)\D+?(?:(\d{4})\.)?(\d+)\.(\d+)$", re.sub(r"\s", "", unicodedata.normalize("NFKC", r[0]))) if r else None
+        if not m or len(r) < 15:
+            continue
+        y, mo, _, y2, mo2, d2 = m.groups()
+        end = "%04d-%02d-%02d" % (int(y2 or int(y) + (int(mo2) < int(mo))), int(mo2), int(d2))
+        for s, (i, _) in JAPAN_ROWS.items():
+            v = r[i].replace(",", "").strip()
+            if re.match(r"^-?\d+$", v):
+                out[s].append((end, float(v) * 1e8))
+    return out
+
+
 def _open(u, timeout=150):
     import urllib.request
     return urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "JustHodl-WatchBarometers/1.0", "Accept-Encoding": "identity"}), timeout=timeout).read()
@@ -587,7 +631,7 @@ def official(b, ids, today):
     monthly tables, the BIS's policy rates, Eurostat's count of bankruptcies. Once a week; a row that is up to date is left alone."""
     want = {s for s in ids if s.startswith("ECONOMICS:")}
     want |= {s for s in ids if s.startswith(("MULTPL:", "ECB:")) or s == "DERIBIT:DVOL"}
-    if not want or (today - b.state.get("official", -999) < 7 and b.state.get("official_v") == 2):
+    if not want or (today - b.state.get("official", -999) < 7 and b.state.get("official_v") == OFFICIAL_V):
         return {"skipped": 1}
     import csv
     import io
@@ -595,11 +639,11 @@ def official(b, ids, today):
     n, err = {}, []
 
     def take(s, q, name, unit, via):
-        """q: {'YYYY-MM' or 'YYYY-Qn': value}"""
+        """q: {'YYYY-MM', 'YYYY-Qn' or 'YYYY': value}"""
         k = sorted(x for x in q if x >= "1955")
         if s not in want or len(k) < 24:
             return
-        day = np.array([G.dn("%s-%02d-01" % (x[:4], 3 * int(x[-1]) - 2) if "Q" in x else x[:7] + "-01") for x in k], np.int32)
+        day = np.array([G.dn("%s-%02d-01" % (x[:4], 3 * int(x[-1]) - 2) if "Q" in x else (x + "-01" if len(x) == 4 else x[:7]) + "-01") for x in k], np.int32)
         v = np.array([q[x] for x in k], float)
         old, m = b.h.get(s), b.m.setdefault(s, {})
         if old is not None and len(old[0]) and m.get("via") != via and old[0][-1] >= day[-1] - 45:
@@ -666,6 +710,24 @@ def official(b, ids, today):
                         take(s, v, "%s %s (Eurostat)" % (c, words), unit, via)
         except Exception as e:  # noqa: BLE001
             err.append(key[:18] + " " + type(e).__name__)
+    for c, key, words, unit, scale in EURO_LINE:
+        s, via = "ECONOMICS:" + c, "eurostat:%s:%s" % (key.split("/")[0], c)
+        if s in want and (s not in b.h or len(b.h[s][0]) < 24 or b.m.get(s, {}).get("via") == via):
+            try:
+                v = {r["TIME_PERIOD"]: float(r["OBS_VALUE"]) * scale for r in csv.DictReader(io.StringIO(_open(ESTAT % key).decode("utf-8-sig"))) if r.get("OBS_VALUE") not in (None, "", ":")}
+                b.h.pop(s, None)
+                take(s, v, words + " (Eurostat)", unit, via)
+            except Exception as e:  # noqa: BLE001
+                err.append(key[:18] + " " + type(e).__name__)
+    if set(JAPAN_ROWS) & want:
+        try:
+            for s, o in japan_weeks(_open(JAPAN).decode("cp932", "replace")).items():
+                if s in want and len(o) > 100:
+                    d, x = weekly([G.dn(a) for a, _ in o], [v for _, v in o])
+                    b.h[s] = (d.astype(np.int32), x)
+                    b.m.setdefault(s, {}).update(name=JAPAN_ROWS[s][1], unit="Yen", p="mof", via="mof:" + s[10:], mode=None, sp=7.0, tried=today)
+        except Exception as e:  # noqa: BLE001
+            err.append("JAPAN " + type(e).__name__)
     for s, key, words, unit, scale in ECB:
         if s in want:
             try:
@@ -707,7 +769,7 @@ def official(b, ids, today):
         except Exception as e:  # noqa: BLE001
             err.append("DERIBIT " + type(e).__name__)
     if len(err) < 4:
-        b.state["official"], b.state["official_v"] = today, 2
+        b.state["official"], b.state["official_v"] = today, OFFICIAL_V
     return {"rows": n, "errors": err}
 
 
