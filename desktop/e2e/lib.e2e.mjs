@@ -105,25 +105,24 @@ try {
     if (ms > 3000 || !ok) console.log(`menu busy ${ms} ms after picture ${name}`, JSON.stringify(ok));
   };
   await sleep(6000);
-  await shell.evaluate(() => jh.open({ type: 'page', name: 'Data', href: '/data.html' }, { newTab: true })).catch((e) => console.log('open ' + e));
-  const tab = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find((y) => /data\.html/.test(y.url)); return x || null; }, 20000, 500);
-  check('data.html opens in the app', !!tab, tab && tab.url);
-  const js = (src) => T((t, [i, q]) => t.execInTab(i, q), [tab.id, src]);
-  await js("document.getElementById('jh-ticker-names').scrollIntoView(); 1");
-  const n = await until(async () => (await js("(document.getElementById('jh-ticker-names')||{getAttribute(){}}).getAttribute('data-jtn-ready')")) || null, 45000, 1000);
-  check('the ticker library reads every ticker of his lists', Number(n) > 11000, n);
-  const ask = async (q) => { await js("(()=>{const i=document.getElementById('jtn-q'); i.value=" + JSON.stringify(q) + "; i.dispatchEvent(new Event('input',{bubbles:true})); return 1})()"); await sleep(500); return js("[document.getElementById('jtn-k').textContent, [...document.querySelectorAll('.jtn-r')].slice(0,2).map(x=>x.innerText.replace(/\\n/g,' | '))]"); };
-  const r1 = await ask('SP:SPX'), r2 = await ask('germany core inflation'), r3 = await ask('CPGRLE01DEM659N');
-  check('a ticker gives its name', /S&P 500/.test(r1[1][0]), r1); check('a name gives its ticker', /ECONOMICS:DECIR/.test(r2[1][0]), r2); check('a FRED code gives its row or says nothing matches', !!r3[0], r3);
-  await ask('SP:SPX');
-  await T((t, i) => t.focusTab && t.focusTab(i), tab.id).catch(() => {});
-  await js("document.querySelector('.jtn-copy').click(); 1"); await sleep(400);
-  const lab2 = await js("document.querySelector('.jtn-copy').textContent"), clip = await app.evaluate(({ clipboard }) => clipboard.readText());
-  check('Copy name puts the name on the clipboard', lab2 === 'Copied' && clip === 'S&P 500', { lab2, clip });
-  const w = await js("[document.documentElement.scrollWidth-innerWidth, innerWidth, document.getElementById('jh-ticker-names').getBoundingClientRect().width]");
-  check('the page fits the window', w[0] <= 1, w);
-  await js("document.querySelector('[data-show=unnamed]').click(); 1"); await sleep(300);
-  await windowShot('lib');
+  const openPage = async (name, href, re) => {
+    await shell.evaluate(([n, h]) => jh.open({ type: 'page', name: n, href: h }, { newTab: true }), [name, href]).catch((e) => console.log('open ' + e));
+    const t = await until(async () => { const s = await T((t) => t.tabs()); return s.tabs.find((y) => new RegExp(re).test(y.url)) || null; }, 25000, 500);
+    return { t, js: (src) => T((t, [i, q]) => t.execInTab(i, q), [t.id, src]) };
+  };
+  const a = await openPage('Barometers', '/barometers.html', 'barometers\\.html'); check('barometers open in the app', !!a.t);
+  await until(async () => (await a.js("document.body.getAttribute('data-wb-ready')")) || null, 45000, 1000);
+  const board = await a.js("[document.body.innerText.match(/Your crash lists[^\\n]*/)?.[0]||'', document.body.innerText.match(/[\\d,]+ of [\\d,]+ tickers live/)?.[0]||'', document.documentElement.scrollWidth-innerWidth]");
+  check('the board gives the call of the crash lists', !!board[0] && board[2] <= 1, board); await windowShot('board');
+  await a.js("location.hash='#l='+(window.__x='');1"); 
+  const list = await a.js("(async()=>{const L=(await (await fetch('/data/watch-barometers.json')).json()).lists;const x=L.find(y=>/black ?swan/i.test(y.n));location.hash='#l='+x.id;await new Promise(r=>setTimeout(r,3500));return [x.n,document.getElementById('s-hero')?.innerText.slice(0,140),document.querySelectorAll('[data-tick]').length]})()");
+  check('the Black Swan list opens with its answer and tickers', !!list[1] && list[2] > 3, list); await windowShot('swan');
+  await a.js("(()=>{const e=[...document.querySelectorAll('[data-tick]')].find(x=>x.offsetHeight);e.click();return 1})()");
+  const chart = await until(async () => { const f = app.windows().flatMap((p) => p.frames()).find((x) => /\/chart\.html/.test(x.url())); return f ? f.url() : null; }, 30000, 1000);
+  check('a click on a ticker opens the full chart', !!chart, chart); await sleep(12000); await windowShot('swan-chart');
+  const b = await openPage('Alarm board', '/alarm-board.html', 'alarm-board'); check('alarm board opens', !!b.t);
+  const we = await until(async () => (await b.js("document.body.getAttribute('data-jh-we') && document.querySelector('.jh-we').innerText.slice(0,120)")) || null, 40000, 1000);
+  check('the engine page says what his lists say', !!we, we); await windowShot('alarm');
 } catch (e) {
   check('no crash in the test', false, String(e && e.stack || e));
   try {   // what the app looked like when it stopped, to find the cause
