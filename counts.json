@@ -1,6 +1,6 @@
 {
  "last_test": {
-  "at": "2026-12-26T15:37:29.610765+00:00",
+  "at": "2026-12-26T18:29:32.333159+00:00",
   "planted_success_raised_the_alarm": true,
   "refusal_stayed_quiet": true
  },
@@ -46,24 +46,24 @@
    "old_pass_tried_by_strangers": 0
   },
   "2026-12-26": {
-   "strangers_who_got_something": 2,
-   "refused": 46612,
+   "strangers_who_got_something": 0,
+   "refused": 47310,
    "by_place": {
     "the pages": {
      "got": 0,
-     "refused": 38616
+     "refused": 39213
     },
     "the pages on the second address": {
      "got": 0,
-     "refused": 4031
+     "refused": 4047
     },
     "the data proxy": {
-     "got": 2,
-     "refused": 1497
+     "got": 0,
+     "refused": 1559
     },
     "the AI proxy": {
      "got": 0,
-     "refused": 186
+     "refused": 209
     },
     "the price proxy": {
      "got": 0,
@@ -87,22 +87,24 @@
   }
  },
  "total_since_the_lock": {
-  "strangers_who_got_something": 2,
-  "refused": 67873,
+  "strangers_who_got_something": 0,
+  "refused": 68571,
   "old_pass_tried_by_strangers": 0
  },
- "looked_at": "2026-12-26T17:31:41.575094+00:00",
- "looks": 18,
+ "looked_at": "2026-12-26T18:29:44.282831+00:00",
+ "looks": 19,
  "covers_until": {
-  "requests": "2026-12-26T17:26:41.575094+00:00",
-  "stored_files": "2026-12-26T15:01:41.575094+00:00",
+  "requests": "2026-12-26T18:24:44.282831+00:00",
+  "stored_files": "2026-12-26T15:59:44.282831+00:00",
   "engine_addresses": "2026-12-26T17:00:00+00:00"
  },
  "alarm": false,
  "last_look": {
   "strangers_who_got_something": 0,
-  "refused": 920,
-  "why": {}
+  "refused": 698,
+  "why": {},
+  "answers_with_nothing_in_them": 0,
+  "our_own_checks": 0
  },
  "gap": false,
  "cut_short": false,
@@ -111,7 +113,7 @@
    "views": "GitHub shows this to the owner only",
    "clones": "GitHub shows this to the owner only"
   },
-  "our_own_runs_today": 365
+  "our_own_runs_today": 407
  },
  "corrected": [
   {
@@ -123,7 +125,11 @@
    "day": "2026-12-26",
    "counted_by_mistake": 1,
    "corrected_at": "2026-12-26T15:27:57.799166+00:00"
+  },
+  {
+   "day": "2026-12-26",
+   "counted_by_mistake": 2,
+   "corrected_at": "2026-12-26T18:29:44.282831+00:00"
   }
- ],
- "last_success_seen": "2026-12-26T16:30:08.965352+00:00"
+ ]
 }
