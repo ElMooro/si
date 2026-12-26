@@ -13,25 +13,38 @@ import numpy as np
 import grid as G
 import model as M
 import record as R
+import topics
 
 KEY = "data/watch-barometers/edge.json"
-# page, the engine's name, its history, the column that is its headline reading, what that reading is
+# page, the engine's name, its history, the column that is its headline reading, what that reading is, the topic of his lists it speaks about
 ENGINES = [
-    ("alarm-board", "Alarm board", "data/alarm-board-history.json", "blocks.black_swan.signs_on", "early signs on"),
-    ("crisis-score", "Crisis score", "data/crisis-scorecard-history.json", "crisis_score", "crisis score"),
-    ("decisions", "Final decisions", "data/decision-desk/history.json", "topics.spy", "S&P 500 call"),
-    ("regime-verdict", "Regime verdict", "data/regime-verdict/history.json", "axes.risk", "risk reading"),
-    ("combined-score", "Combined score", "data/combined-score/history.json", "assets.SPY[].1", "S&P 500 score"),
-    ("buy-check", "Buy checklist", "data/buy-check/history.json", "gate", "market gate"),
-    ("carry-trade", "Carry trade", "data/carry-trade/history.json", "cols.gauge", "unwind gauge"),
-    ("vol-desk", "Volatility desk", "data/vol-desk/history.json", "weekly[].2", "VIX"),
-    ("quant-tools", "Quant tools", "data/quant-tools/timing.json", "rai", "risk appetite index"),
-    ("systematic-flows", "Systematic flows", "data/systematic-flows/history.json", "cta.cols.SPX", "trend funds' S&P 500 position"),
-    ("regime-board", "Regime board", "data/regime-board/history.json", "readings.nfci", "financial conditions"),
-    ("return-outlook", "Return outlook", "data/return-outlook/history.json", "calls[].2", "one-month call"),
-    ("earnings-growth", "Earnings growth", "data/earnings-growth/history.json", "fields.net", "share of companies growing less falling"),
-    ("smart-money-footprints", "Smart money", "data/smart-money-reads/history.json", "cols.fear", "fear reading"),
-    ("ciss", "Systemic stress", "data/ciss-sovereign-history.json", "series.CISS_US.v", "US systemic stress"),
+    ("alarm-board", "Alarm board", "data/alarm-board-history.json", "blocks.black_swan.signs_on", "early signs on", "fall"),
+    ("crisis-score", "Crisis score", "data/crisis-scorecard-history.json", "crisis_score", "crisis score", "fall"),
+    ("decisions", "Final decisions", "data/decision-desk/history.json", "topics.spy", "S&P 500 call", "fall"),
+    ("regime-verdict", "Regime verdict", "data/regime-verdict/history.json", "axes.risk", "risk reading", "fall"),
+    ("combined-score", "Combined score", "data/combined-score/history.json", "assets.SPY[].1", "S&P 500 score", "fall"),
+    ("buy-check", "Buy checklist", "data/buy-check/history.json", "gate", "market gate", "fall"),
+    ("carry-trade", "Carry trade", "data/carry-trade/history.json", "cols.gauge", "unwind gauge", "fall"),
+    ("vol-desk", "Volatility desk", "data/vol-desk/history.json", "weekly[].2", "VIX", "fall"),
+    ("quant-tools", "Quant tools", "data/quant-tools/timing.json", "rai", "risk appetite index", "fall"),
+    ("systematic-flows", "Systematic flows", "data/systematic-flows/history.json", "cta.cols.SPX", "trend funds' S&P 500 position", "fall"),
+    ("regime-board", "Regime board", "data/regime-board/history.json", "readings.nfci", "financial conditions", "fall"),
+    ("return-outlook", "Return outlook", "data/return-outlook/history.json", "calls[].2", "one-month call", "fall"),
+    ("earnings-growth", "Earnings growth", "data/earnings-growth/history.json", "fields.net", "share of companies growing less falling", "recession"),
+    ("smart-money-footprints", "Smart money", "data/smart-money-reads/history.json", "cols.crowd", "crowding reading", "fall"),
+    ("ciss", "Systemic stress", "data/ciss-sovereign-history.json", "series.CISS_US.v", "US systemic stress", "fall"),
+    ("liquidity", "Liquidity", "data/liquidity-history.json", "weekly.net", "net liquidity", "liquidity"),
+    ("unemployment", "Unemployment", "data/unemployment/history.json", "us.UNRATE[].1", "unemployment rate", "recession"),
+    ("manufacturing", "Manufacturing", "data/manufacturing/history.json", "world.USA[].1", "US factory confidence", "recession"),
+    ("industry-cycle", "Industry cycle", "data/industry-cycle.json", "tide.0.history[].1", "tide", "recession"),
+    ("fails-to-deliver", "Fails to deliver", "data/fails-to-deliver/market-history.json", "cols.n10k", "stocks with large fails", "fall"),
+    ("em-baskets", "Emerging markets", "data/em-baskets/history.json", "s.EMFX.p[].1", "currency basket", "em"),
+    ("fed-buying", "Fed buying", "data/fed-buying/history.json", "share", "share of Treasuries the Fed holds", "yields"),
+    ("auctions", "Treasury auctions", "data/auction-lab/history.json", "cols.cov", "auction demand", "yields"),
+    ("fx-matrix", "Currency matrix", "data/fx-matrix/history.json", "series.EUR.yc[].1", "euro's change on a year", "euro"),
+    ("crypto-pressure", "Crypto pressure", "data/crypto-pressure/history.json", "rows[].1", "pressure reading", "crypto"),
+    ("stablecoin-flow", "Stablecoins", "data/stablecoin-supply-history.json", "series[].total", "stablecoin supply", "crypto"),
+    ("commodity-monitor", "Commodity monitor", "data/commodity-monitor/history.json", "weekly.CLUSD[].1", "oil price", "oil"),
 ]
 DATED = re.compile(r"^(19|20)\d\d-\d\d(-\d\d)?")
 
@@ -57,7 +70,7 @@ def pick(doc, path):
     if "[]" in path:
         a, c = path.split("[].")
         for k in a.split("."):
-            doc = doc[k]
+            doc = doc[int(k) if isinstance(doc, list) else k]
         q = [(day(r[0]), r[int(c)]) for r in doc if isinstance(r, list) and len(r) > int(c)]
     else:
         up = []
@@ -140,7 +153,7 @@ def fifths(g, c, y):
     return out
 
 
-def build(g, S, Y, read, tag, now):
+def build(g, S, Y, read, tag, now, C=None):
     """S: scores(); Y: record.outcomes(); read(key) -> document or None; tag: list id -> [tag, name]."""
     doc = {"contract": "watch-edge.v1", "engine": "watch-barometers", "generated_at": now.isoformat(timespec="seconds"), "day": now.date().isoformat(),
            "words": {"fall": "an S&P 500 fall of 10% or more within 26 weeks", "up": "the S&P 500 over the next 13 weeks"}, "engines": []}
@@ -153,7 +166,8 @@ def build(g, S, Y, read, tag, now):
             doc[k] = {"now": round(float(c[-1]), 1) if np.isfinite(c[-1]) else None, "lists": [[l] + tag[l] for l in ids], "fifths": f, "usual": f[1]["all"], "h": Y[o][1],
                       "hist": {"d0": int(g.days[i[0]]), "v": [None if not np.isfinite(x) else int(round(float(x))) for x in c[i[0]:]]} if len(i) else None}
     cache = {}
-    for page, name, key, path, what in ENGINES:
+    outcome = {t[0]: t[5] for t in topics.TOPICS}
+    for page, name, key, path, what, topic in ENGINES:
         row = {"page": page, "name": name, "what": what}
         try:
             cache[key] = cache[key] if key in cache else read(key)
@@ -163,6 +177,12 @@ def build(g, S, Y, read, tag, now):
                     q = test(g, e, S[k][0], Y[o][0], Y[o][1], bounds)
                     if q:
                         row[k] = q
+            if topic in (C or {}):                                 # beside the lists that speak about what this engine speaks about
+                y, h, _ = Y[outcome[topic]]
+                odds = outcome[topic] in ("fall", "recession")
+                q = test(g, e, C[topic][2], y, h, (.01, .95) if odds else (float(np.nanmin(y)), float(np.nanmax(y))))
+                if q:
+                    row["topic"] = dict(q, id=topic)
         except (KeyError, TypeError, IndexError, ValueError) as x:
             row["error"] = type(x).__name__
         doc["engines"].append(row)

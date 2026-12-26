@@ -1,9 +1,11 @@
-/* jh-barometers.js 2.0.0 -- barometers.html: Khalid's TradingView watchlists, each as one live reading with its record.
+/* jh-barometers.js 3.0.0 -- barometers.html: Khalid's TradingView watchlists, each as one live reading with its record.
    Reads data/watch-barometers.json (every list), data/watch-barometers/l/<id>.json (one list) and data/watch-barometers/market.json
    (the S&P 500 and the other markets week by week), all written once a day by scripts/watch_barometers.
    Khalid, 2026-12-26: "best visuals throughout all lists ... so you can have all the different tickers there and then combine them all to
    come up with single verdict that would be the call of the whole list".
    Nothing is worked out here that the engine did not publish, but the change on a year of the reading and of a market line.
+   Its second word, the same day: read each list's name first, work out what it is trying to achieve, then pick the picture. So a list opens
+   on its question, the answer in words, one picture chosen by its purpose (jh-watch-views.js) and the tickers behind it.
    jh-reskin-skip: blue and orange carry meaning here and lose it when the site build remaps them. */
 (function () {
   'use strict';
@@ -62,10 +64,47 @@
     $('wb-spx').hidden = false;
     $('wb-spx').innerHTML = '<b>S&amp;P 500</b><b>' + num(a[z], 0) + '</b><span>13 weeks <span class="' + cls(chg('spx', 13)) + '">' + sg(chg('spx', 13), 1) + '%</span></span><span>a year <span class="' + cls(chg('spx', 52)) + '">' + sg(chg('spx', 52), 1) + '%</span></span>' + spark(w.map(function (v) { return ok(v) ? (v - lo) / (hi - lo) * 100 : null; }), '#6fb2ff') + '<span class="mut">last five years</span>';
   }
+  function tint(x) { var a = x.ans || [0]; if (!a[0] || x.v == null) return '#c3c8d2'; var bad = x.f === 'a' || x.t === 'INFL'; return (a[0] > 0) === bad ? '#ff9458' : '#6fb2ff'; }
   function card(x) {
-    var s = R.state(x);
-    return '<a class="wb-card" href="' + esc(R.href(x)) + '" title="' + esc(R.tip(x)) + '">' + R.tile(x) + '<span class="nm">' + esc(x.n) + '</span><span class="v" style="color:' + s.c + '">' + (x.v == null ? '–' : x.v) + '<i>' + esc(s.w) + '</i></span>' + (R.call(x) ? '<span class="cl">' + arrow(R.call(x).d) + ' <b>' + esc(cap(R.call(x).w)) + '</b> · ' + R.votes(x) + '</span>' : '') +
-      '<span class="ft">' + spark(x.sp, s.c) + (x.v == null ? '' : '<span title="Change on a month and on a year">' + sg(ok(x.a) ? x.v - x.a : null, 0) + ' mo · ' + sg(ok(x.b) ? x.v - x.b : null, 0) + ' yr</span>') + '<span class="wb-vd ' + x.vd + '">' + esc(R.VERDICT[x.vd] || '') + '</span></span></a>';
+    var s = R.state(x), a = x.ans || [0, 0, x.v == null ? 'No live tickers yet' : ''];
+    return '<a class="wb-card" href="' + esc(R.href(x)) + '" title="' + esc(x.n) + '">' + R.tile(x) + '<span class="nm">' + esc(x.n) + '</span><span class="v">' + (x.v == null ? '–' : x.v) + '</span>' +
+      '<span class="qa"><i>' + esc(x.ask || '') + '</i><b style="color:' + tint(x) + '">' + esc(a[2]) + '</b></span><span class="ft">' + spark(x.sp, s.c) + (x.v == null ? '' : '<span title="Change on a month and on a year">' + sg(ok(x.a) ? x.v - x.a : null, 0) + ' mo · ' + sg(ok(x.b) ? x.v - x.b : null, 0) + ' yr</span>') + (x.vd === 'before' ? '<span class="wb-vd before">Held up in tests</span>' : '') + '</span></a>';
+  }
+  /* his 499 lists read as answers to the questions they were built for */
+  var ASK = [
+    ['CR', 'Is a large fall near?', function (x) { return x.f === 'a' && x.k === 'b' && x.s === 'spx' ? side(x) : null; }, 1, 'warn', 'calm'],
+    ['GL', 'Is liquidity coming in?', function (x) { return x.g === 'GL' && x.w !== 'race' ? side(x) : x.g === 'FD' && x.f !== 'a' && (x.w === 'line' || x.w === 'tide') ? side(x) : null; }, 0, 'coming in', 'draining'],
+    ['DX', 'Is the dollar getting stronger?', function (x) { return x.k === 'b' && x.s === 'dxy' ? call0(x) : null; }, 0, 'stronger', 'weaker'],
+    ['US', 'Is the US economy growing?', function (x) { return x.k === 'b' && x.s === 'rec' ? call0(x) : null; }, 0, 'growing', 'slowing'],
+    ['WE', 'Is the rest of the world growing?', function (x) { return /^(WE|CT)$/.test(x.g) && x.w !== 'race' && x.k !== 's' ? side(x) : null; }, 0, 'growing', 'slowing'],
+    ['IN', 'Is inflation rising?', function (x) { return x.k === 'b' && x.s === 'cpi' || x.g === 'IN' && x.k === 'w' ? side(x) : null; }, 1, 'rising', 'cooling'],
+    ['RT', 'Are interest rates heading up?', function (x) { return x.k === 'b' && /^us(2|10)y$/.test(x.s) ? call0(x) : null; }, 0, 'up', 'down'],
+    ['CD', 'Are credit and banks healthy?', function (x) { return x.g === 'CD' && x.k === 'b' ? side(x) * (x.f === 'a' ? -1 : 1) : null; }, 0, 'healthy', 'strained'],
+    ['RO', 'Is the market taking risk?', function (x) { return /^(RO|BS)$/.test(x.g) && x.k === 'b' ? side(x) * (x.f === 'a' ? -1 : 1) : null; }, 0, 'risk on', 'risk off'],
+    ['CY', 'Do the signs favor crypto?', function (x) { return x.k === 'b' && x.s === 'btc' ? call0(x) : null; }, 0, 'for it', 'against it'],
+    ['CM', 'Are gold, oil and copper strong?', function (x) { return x.k === 'b' && /^(gold|oil|copper)$/.test(x.s) || x.g === 'CM' && x.k === 's' ? side(x) : null; }, 0, 'strong', 'weak'],
+    ['HS', 'Is housing strong?', function (x) { return x.g === 'HS' ? side(x) : null; }, 0, 'strong', 'weak'],
+    ['IX', 'Do your stock shelves beat the S&P 500?', function (x) { return /^(IX|ET|ST)$/.test(x.g) && /beat/.test((x.ans || [])[2] || '') ? side(x) : null; }, 0, 'ahead', 'behind']];
+  function side(x) { return x.v == null || !x.ans ? null : x.ans[0]; }
+  function call0(x) { return x.v == null || !x.c || x.c[0] == null ? null : x.c[0]; }
+  function proven(A) { var k = A.filter(function (a) { return a[0].vd === 'before'; }).length; return k ? k + (k === 1 ? ' of them has' : ' of them have') + ' held up as a forecast in both test periods.' : 'None of them has held up as a forecast in both test periods.'; }
+  function asked(L) {
+    $('wb-ask').innerHTML = ASK.map(function (q) {
+      var A = L.map(function (x) { return [x, q[2](x)]; }).filter(function (a) { return a[1] != null && !isNaN(a[1]); }), y = A.filter(function (a) { return a[1] > 0; }), n = A.filter(function (a) { return a[1] < 0; }), m = A.length - y.length - n.length; if (A.length < 3) return '';
+      var w = y.length > n.length * 1.5 && y.length >= A.length * .4 ? 1 : n.length > y.length * 1.5 && n.length >= A.length * .4 ? -1 : 0, hi = q[3] ? ORANGE : BLUE, lo = q[3] ? BLUE : ORANGE, txt = w > 0 ? 'Yes, most say so' : w < 0 ? 'No, most say not' : 'Split', col = !w ? '#e8ebf1' : w > 0 === !q[3] ? '#6fb2ff' : '#ff9458';
+      var top = (w < 0 ? n : w > 0 ? y : A).slice().sort(function (a, b) { return R.predicts(b[0]) - R.predicts(a[0]) || (b[0].vd === 'before') - (a[0].vd === 'before') || Math.abs(b[0].v - 50) * Math.sqrt(b[0].r) - Math.abs(a[0].v - 50) * Math.sqrt(a[0].r); }).slice(0, 3);
+      return '<div class="qq"><div class="t"><span style="color:rgb(' + R.rgb(q[0]) + ')">' + R.svg(q[0]) + '</span><p>' + esc(q[1]) + '</p></div><h3 style="color:' + col + '">' + txt + '</h3>' + '<div class="wb-split"><i style="width:' + (y.length / A.length * 100).toFixed(1) + '%;background:' + hi + '"></i><i style="width:' + (m / A.length * 100).toFixed(1) + '%;background:#4a4e58"></i><i style="width:' + (n.length / A.length * 100).toFixed(1) + '%;background:' + lo + '"></i></div><div class="n"><span><b>' + y.length + '</b> ' + q[4] + '</span><span><b>' + m + '</b> between</span><span><b>' + n.length + '</b> ' + q[5] + '</span></div>' + top.map(function (a) { return '<a href="' + esc(R.href(a[0])) + '"><b>' + esc(a[0].n.length > 46 ? a[0].n.slice(0, 45) + '…' : a[0].n) + '</b><span style="color:' + tint(a[0]) + '">' + esc((a[0].ans || [])[2]) + '</span></a>'; }).join('') + '<p class="pf">' + proven(A) + '</p></div>';
+    }).join('');
+  }
+  /* every subject with all its lists read as one: the crash lists in full, the rest as cards, those whose link held up first */
+  function subjects() {
+    var E = window.JHWatchEdge; if (!E) return;
+    (S.tp ? Promise.resolve(S.tp) : get('/data/watch-barometers/topics.json')).then(function (d) {
+      S.tp = d; var T = d.topics.filter(function (t) { return ok(t.now); }), a = T.filter(function (t) { return t.id === 'fall'; })[0] || T[0]; if (!a) return;
+      var el = $('wb-ask'), rest = T.filter(function (t) { return t !== a; }).sort(function (x, y) { return E.rank(x) - E.rank(y); }); el.className = 'wb-top';
+      el.innerHTML = '<div class="qq big">' + E.full(a, null, {}) + '</div><div class="wb-asks">' + rest.map(E.small).join('') + '</div>';
+      document.body.setAttribute('data-wb-topics', T.length);
+    }).catch(function () {});
   }
   /* one line a market: every barometer about it, taken together, and how that call did before */
   function together() {
@@ -84,10 +123,7 @@
   function board() {
     var d = S.ix, L = d.lists, c = d.counts, q = S.q.toLowerCase().split(/\s+/).filter(Boolean);
     $('wb-status').textContent = c.lists + ' lists · ' + num(c.live, 0) + ' of ' + num(c.rows, 0) + ' tickers live · read ' + day(iso(d.day)) + ' · lists as captured ' + day(iso(d.captured.slice(0, 10))) + ' · updated once a day';
-    var bad = L.filter(function (x) { return x.f === 'a' && x.k === 'b' && ok(x.v); }), hot = bad.filter(function (x) { return x.v >= 80; });
-    $('wb-say').innerHTML = '<p><b>' + hot.length + ' of your ' + bad.length + ' warning lists stand at alarm today.</b> A reading of 80 or more is higher than four fifths of its own past.</p>' +
-      '<p>' + c.before + ' lists came before something in both test periods. ' + c['with'] + ' move with the market they are about, so they describe today and have not foretold it. ' + (c.none + c.short + c.blank) + ' show no steady signal, are too young to test or have no live rows.</p>' +
-      '<p class="mut">Drag the icons on the right side of the app or the chart into your own order.</p>'; together();
+asked(L); subjects(); together();
     var F = [['all', 'All', c.lists], ['before', 'Came before', c.before], ['with', 'Moves with it', c['with']], ['none', 'No steady signal', c.none], ['short', 'Too short', c.short], ['blank', 'No live rows', c.blank]];
     chips('wb-f', F, S.f, function (k) { S.f = k; board(); });
     $('wb-g').innerHTML = '<option value="all">Every kind of list</option>' + d.groups.map(function (g) { return '<option value="' + g[0] + '"' + (S.g === g[0] ? ' selected' : '') + '>' + esc(g[1]) + '</option>'; }).join('');
@@ -118,32 +154,80 @@
   function outVal(o, v) { return !ok(v) ? null : o === 'fall' || o === 'recession' ? v * 100 : points(o) ? v : (Math.exp(v) - 1) * 100; }
   function outTxt(o, v, plain) { return !ok(v) ? '–' : o === 'fall' || o === 'recession' ? num(v, 0) + '%' : points(o) ? (plain ? num(v, 2) : sg(v, 2)) + ' points' : (plain ? num(v, 1) : sg(v, 1)) + '%'; }
   function what(o) { return o === 'fall' ? 'an S&P 500 fall of 10% or more within 26 weeks' : o === 'recession' ? 'a US recession within a year' : the(o) + ' over the next ' + (o === 'cpi' || o === 'housing' || o === 'rec' ? 26 : 13) + ' weeks'; }
-  function head() {
-    var d = S.d, x = { v: d.now ? d.now.g : null, f: d.f, k: d.k, s: d.s, g: d.g, t: d.t, n: d.n, e: d.now && d.now.end }, st = R.state(x), v = x.v;
-    $('o-tag').innerHTML = R.tile(x, true); $('o-name').textContent = d.n || d.l; $('o-label').textContent = d.l !== d.n ? d.l : '';
-    $('o-vd').innerHTML = '<span class="wb-vd ' + d.verdict + '">' + esc(R.VERDICT[d.verdict]) + '</span>';
-    var a = function (p, r) { var t = Math.PI * (1 - p / 100); return (105 + r * Math.cos(t)).toFixed(1) + ' ' + (104 - r * Math.sin(t)).toFixed(1); }, g = '';
-    for (var i = 0; i < 5; i++) { var y = R.state({ v: i * 20 + 10, f: d.f, k: d.k, s: d.s }); g += '<path d="M' + a(i * 20 + .8, 84) + 'A84 84 0 0 1 ' + a(i * 20 + 19.2, 84) + '" fill="none" stroke="' + y.c + '" stroke-opacity="' + (ok(v) && Math.min(4, Math.floor(v / 20)) === i ? 1 : .3) + '" stroke-width="13"/>'; }
-    $('o-dial').setAttribute('viewBox', '0 0 210 128');
-    $('o-dial').innerHTML = g + (ok(v) ? '<path d="M105 104L' + a(v, 66) + '" stroke="#e8ebf1" stroke-width="3" stroke-linecap="round"/><circle cx="105" cy="104" r="5" fill="#e8ebf1"/>' : '') + '<text x="105" y="84" text-anchor="middle" style="font-size:0"></text><text x="105" y="125" text-anchor="middle" style="font-size:14px;fill:' + st.c + '">' + esc(st.w) + (ok(v) ? ' · ' + v + ' of 100' : '') + '</text>';
+  function yes(d) { return d.f === 'a' || d.t === 'INFL' ? ORANGE : BLUE; }
+  function code(x) { var t = formula(x) ? x.replace(/[A-Z_0-9]+:/gi, '') : x.split(':').pop(); return t.length > 24 ? t.slice(0, 23) + '…' : t; }
+  function formula(x) { return /[()*\/+]|[A-Za-z0-9]-[A-Za-z(]/.test(x.replace(/^[^:]*:/, '')); }
+  /* a fund's own name without its maker, so that what it holds is read first */
+  function brief(n) { var t = n.replace(/^(State Street|iShares|Invesco|Vanguard|ProShares|Direxion Daily|First Trust|WisdomTree|VanEck|Global X|Schwab|Franklin|Xtrackers|JPMorgan|Goldman Sachs|PIMCO|Fidelity|SPDR)\s+(SPDR\s+|ActiveBeta\s+)?/i, '').replace(/,? (Inc\.?|Corporation|Corp\.?|Company|Co\.|plc|Ltd\.?|N\.V\.|S\.A\.)(?= |$)/gi, '').replace(/ (Class [A-C]|Common Stock|Shares|UCITS|ETF|Fund|Index Fund|Trust)\b/g, '').trim(); return t.length > 3 ? t : n; }
+  function nm(r) { if (S.d && formula(r.s) && S.d.rows.length < 3) return S.d.n; var n = r.n && r.n !== r.s ? r.n : ''; return n.length > 54 ? n.slice(0, 53) + '…' : n || (r.s.length > 34 ? r.s.slice(0, 33) + '…' : r.s); }
+  /* the rows of each family: how many point to the answer when the list reads high, how many against */
+  function families() {
+    var d = S.d, by = {}, N = S.ix.families || {};
+    (d.fam || []).forEach(function (f) { by[f.c] = { c: f.c, name: N[f.c] || f.c, g: f.g, w13: f.w13, w52: f.w52, h: f.h, rows: [], yes: 0, no: 0, live: 0 }; });
+    d.rows.forEach(function (r) { var f = by[r.f]; if (!f) return; f.rows.push(r); if (!ok(r.p) || !r.p) return; f.live++; if (Math.abs(r.z) > .25) f[r.p > 0 ? 'yes' : 'no']++; });
+    return Object.keys(by).map(function (k) { by[k].rows.sort(function (a, b) { return Math.abs(b.p || 0) - Math.abs(a.p || 0); }); return by[k]; }).filter(function (f) { return f.rows.length; }).sort(function (a, b) { return b.live - a.live; });
   }
-  /* ---------- the call of the whole list ---------- */
-  function callOf() {
-    var d = S.d, c = d.call, x = { k: d.k, s: d.s, c: [c.d, c.up, c.dn, c.mid, c.o, c.f] }, w = R.call(x); $('s-call').hidden = !w; if (!w) return;
-    var n = c.up + c.dn + c.mid, b = d.k === 'b', who = the(d.s), side = c.d > 0 ? c.up : c.d < 0 ? c.dn : c.mid, say;
-    var plain = !b ? (c.d > 0 ? 'Rising' : c.d < 0 ? 'Falling' : 'Mixed') : c.d ? cap(name(d.s)) + (c.d > 0 ? ' up' : ' down') : cap(name(d.s)) + ': no side';
-    var badge = d.verdict === 'before' ? '<span class="wb-vd before">' + (w.proven ? 'Proven in both test periods' : 'Its warnings held in both test periods, today is no such reading') + '</span>' : d.hind ? '<span class="wb-vd">Picked with hindsight, not testable</span>' : d.verdict === 'with' ? '<span class="wb-vd with">Describes today, no proven forecast</span>' : '<span class="wb-vd">No proven forecast</span>';
-    if (w.held) plain = cap(w.w);
-    if (!b) say = side + ' of its ' + n + ' voting tickers are ' + (c.d > 0 ? 'rising more than usual for them.' : c.d < 0 ? 'falling, or rising less than usual for them.' : 'close to their usual pace.');
-    else say = c.d ? 'Today ' + side + ' of its ' + n + ' voting tickers stand where they usually do while ' + esc(who) + (/(stocks|spreads)/.test(name(d.s)) ? ' are ' : ' is ') + (c.d > 0 ? 'rising' : 'falling') + '. ' + (c.d > 0 ? c.dn : c.up) + ' point the other way.' : 'Its ' + n + ' voting tickers do not lean one way today: ' + c.up + ' point up and ' + c.dn + ' down.';
-    if (w.proven) say = 'In both test periods, readings like today\'s came before ' + claim(c.o, c.f) + '. ' + say;
-    else if (w.held) say = 'This list did come before ' + claim(c.o, 1) + ' or ' + claim(c.o, -1).replace(/ over the next.*| within.*/, '') + ' in both test periods, but a reading like today\'s did no better than usual. ' + say;
-    $('o-call').innerHTML = '<div class="lab">The call of the whole list</div><div class="big">' + arrow(w.d) + ' ' + esc(plain) + '</div>' + split(c.up, c.mid, c.dn) + '<div class="wb-keys"><span class="wb-key"><i style="background:' + BLUE + '"></i>' + c.up + (b ? ' point up' : ' rising') + '</span><span class="wb-key"><i style="background:#4a4e58"></i>' + c.mid + ' near usual</span><span class="wb-key"><i style="background:' + ORANGE + '"></i>' + c.dn + (b ? ' point down' : ' falling') + '</span></div><p>' + say + '</p><p style="margin-top:10px">' + badge + '</p>';
-    var H = c.held && c.lean, dir = H ? c.lean : c.d, su = H ? c.o : d.s, bin = su === 'fall' || su === 'recession', P = (H ? c.held : c.past)[dir < 0 ? 'down' : 'up'], o = dir ? P : null, y = dt(c.cut).getUTCFullYear(), cell = function (v, f) { return '<td>' + (v == null ? '–' : f(v)) + '</td>'; }, pc = function (v) { return num(v * 100, 0) + '%'; }, av = function (v) { return outTxt(su, outVal(su, v)); };
-    $('o-past').innerHTML = !o ? '<div class="lab">Its record</div><p>The list takes no side today, so there is no call to check.</p>' : '<div class="lab">When it stood on this side before, ' + esc(bin ? (su === 'fall' ? 'an S&P 500 fall of 10% or more' : 'a recession') : the(su)) + (bin ? ' within ' : ' over the next ') + (H ? c.hh : c.h) + ' weeks</div><table class="wb-m"><thead><tr><th></th><th>Before ' + y + '</th><th>Since ' + y + '</th></tr></thead><tbody>' +
-      '<tr><th>' + (bin ? (dir > 0 ? 'It came' : 'It did not come') : 'Moved ' + (dir > 0 ? 'up' : 'down')) + '</th>' + o.map(function (p) { return '<td>' + (p[2] == null ? '–' : '<b>' + pc(p[2]) + '</b> of the time') + '</td>'; }).join('') + '</tr><tr><th class="mut">In any week</th>' + o.map(function (p) { return cell(p[3], pc); }).join('') + '</tr>' + (bin ? '' :
-      '<tr><th>Average move</th>' + o.map(function (p) { return cell(p[4], av); }).join('') + '</tr><tr><th class="mut">In any week</th>' + o.map(function (p) { return cell(p[5], av); }).join('') + '</tr>') + '<tr><th class="mut">Separate times</th>' + o.map(function (p) { return '<td>' + p[1] + '</td>'; }).join('') + '</tr></tbody></table>';
+  /* 'Turkey Inflation Rate' says Turkey on a map */
+  function place(r) { if (!r) return ''; var m = S.d.v === 'map' && r.n.match(/^(.*?) (Central Bank|Money|Loan|Bank Loan|Interest|Interbank|Deposit|Inflation|Core|Food|Producer|GDP|Full Year|Monthly GDP|Unemploy|Consumer|Business|Retail|Industrial|Manufacturing|New Orders|Factory|Services|Composite|Balance|Current|Foreign|Gold|Government|Import|Export|Terms|Bankrupt|Changes|Real Effective|ZEW|Economic|Crude|External|Capacity|Leading|Private|Cash|Lending|10 Year|2 Year|Construction|Mining)/); var t = m ? m[1] : brief(nm(r)); return t.length > 34 ? t.slice(0, 33) + '…' : t; }
+  function join(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+  function low(t) { return /^(US|S&P)/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1); }
+  /* the record of this very list, in one plain sentence */
+  function proof() {
+    var d = S.d, c = d.call || {}, x = { k: d.k, s: d.s, c: [c.d, c.up, c.dn, c.mid, c.o, c.f] }, w = R.call(x);
+    if (d.hind) return ['', 'Picked with hindsight', 'You wrote this list down after its stocks had risen, so its past can\'t be tested fairly.'];
+    if (d.verdict === 'before') return ['before', 'Held up in both test periods', w && w.proven ? 'In both periods, readings like today\'s came before ' + claim(c.o, c.f) + '.' : 'It came before ' + claim(c.o, 1) + ' or ' + claim(c.o, -1).replace(/ over the next.*| within.*/, '') + ' in both periods, though a reading like today\'s did no better than usual.'];
+    if (d.verdict === 'with') return ['with', 'Describes today', 'It moves together with ' + the(d.s) + '. In two separate test periods it did not tell in advance where that goes next.'];
+    if (d.verdict === 'short') return ['', 'Too short to test', 'Its tickers don\'t go back far enough for two separate test periods.'];
+    return ['', 'No proven forecast', 'In two separate test periods, readings like these did not come before the same thing twice.'];
   }
+  function ctx(el) {
+    var d = S.d, a = d.ans || [0, 0, ''], hi = yes(d), C = { d: d, m: S.m, view: d.v, fams: S.fams, by: S.by, col: a[0] > 0 ? hi : a[0] < 0 ? (hi === BLUE ? ORANGE : BLUE) : '#a6acb8', hiCol: hi, small: innerWidth < 820, asof: d.asof, esc: esc, tip: tip, day: day, iso: iso, big: big, num: num, sg: sg, cls: cls, ticks: ticks, cap: cap, name: name, points: points, chg: chg, code: code, nm: nm, place: place, the: the, ch: chTxt };
+    return C;
+  }
+  function hero() {
+    var d = S.d, a = d.ans || [0, 0, 'No answer today'], n = d.now, F = S.fams, C = S.C = ctx(), g = n.g, rowsY = 0, rowsN = 0, all = 0;
+    F.forEach(function (f) { rowsY += f.yes; rowsN += f.no; all += f.live; });
+    $('o-tag').innerHTML = R.tile({ g: d.g, t: d.t, n: d.n }, true); $('o-name').textContent = d.n || d.l;
+    $('o-ask').textContent = d.ask; $('o-ans').textContent = a[2]; $('o-ans').style.color = a[0] ? C.col : '#e8ebf1';
+    var side = a[0] >= 0 ? rowsY : rowsN, oth = a[0] >= 0 ? rowsN : rowsY, hiC = C.hiCol, loC = hiC === BLUE ? ORANGE : BLUE, mid = all - rowsY - rowsN;
+    var bar = function (v, c) { return v ? '<i style="width:' + (v / Math.max(1, all) * 100).toFixed(1) + '%;background:' + c + '"></i>' : ''; };
+    var big3 = F.filter(function (f) { return f.live >= Math.max(1, all * .02); }), say = function (s) { return big3.filter(function (f) { return (f.yes - f.no) * s > 0 && Math.abs(f.yes - f.no) / f.live >= .25; }).sort(function (x, y) { return Math.abs(y.yes - y.no) * Math.sqrt(y.live) / y.live - Math.abs(x.yes - x.no) * Math.sqrt(x.live) / x.live; }).slice(0, 3).map(function (f) { return low(f.name); }); };
+    var w = a[0] || (g >= 50 ? 1 : -1), forIt = say(w), against = say(-w), t = '';
+    if (all > 3) {
+      t = '<b>' + side + ' of ' + all + '</b> voting tickers point this way, ' + oth + ' the other way' + (mid ? ' and ' + mid + ' are near their usual' : '') + '. ';
+      if (!a[0]) t = 'Its ' + all + ' voting tickers are split: <b>' + rowsY + '</b> say "' + esc(low(d.hi || 'rising')) + '", <b>' + rowsN + '</b> say "' + esc(low(d.lo || 'falling')) + '". ';
+      if (F.length > 2 && forIt.length) t += (a[0] ? 'Behind it: ' : 'On the first side: ') + '<b>' + esc(join(forIt)) + '</b>. ' + (against.length ? (a[0] ? 'Against it: ' : 'On the other: ') + esc(join(against)) + '.' : '');
+    }
+    if (d.top && d.top.length) { var pick = function (L) { return join(L.slice(0, 3).map(function (k) { return '<span class="lk" data-tick="' + esc(k) + '" data-tn="' + esc((S.by[k] || {}).n || '') + '">' + esc(place(S.by[k])) + '</span>'; })); }; t = (d.v === 'map' ? 'Change on a year. Furthest above their usual: ' : 'Over the last 13 weeks. Leading: ') + pick(d.top) + '. ' + (d.v === 'map' ? 'Furthest below: ' : 'Last: ') + pick(d.low) + '.'; }
+    $('o-say').innerHTML = t; var won = a.length > 3; $('o-split').innerHTML = won ? '<div class="wb-split"><i style="width:' + (a[3] / a[4] * 100).toFixed(1) + '%;background:' + BLUE + '"></i><i style="width:' + (100 - a[3] / a[4] * 100).toFixed(1) + '%;background:' + (d.v === 'map' ? ORANGE : ORANGE) + '"></i></div>' : all > 1 ? '<div class="wb-split">' + bar(rowsY, hiC) + bar(mid, '#4a4e58') + bar(rowsN, loC) + '</div>' : '';
+    var mv = function (l, v) { return '<div><span>' + l + '</span><b>' + (ok(v) ? v : '–') + '</b></div>'; };
+    $('o-nums').innerHTML = '<div class="on"><span>Reading today</span><b style="color:' + (a[0] ? C.col : '#fff') + '">' + (ok(g) ? g : '–') + '</b></div>' + mv('A month ago', n.w4) + mv('3 months ago', n.w13) + mv('A year ago', n.w52);
+    $('o-read').textContent = ok(g) ? 'Out of 100: ' + (g >= 50 ? 'higher than ' + g + '% of its own past.' : 'lower than ' + (100 - g) + '% of its own past.') : '';
+    var p = proof(); $('o-proof').innerHTML = '<span class="wb-vd ' + p[0] + '">' + p[1] + '</span> ' + esc(p[2]);
+    $('o-idea').hidden = !(d.idea || []).length; $('o-idea').innerHTML = (d.idea || []).map(function (x) { return '<div class="' + (x.ok ? 'yes' : 'no') + '"><span>' + (x.ok ? '✓ Your idea, tested: it held' : 'Your idea, tested: not borne out') + (x.now ? ' · ' + (x.now.lit ? 'warning now' : 'quiet now') : '') + '</span><b>' + esc(x.q) + '</b><p>' + esc(x.a) + '</p></div>'; }).join('');
+    var LD = d.v === 'map' ? lands() : []; $('s-map').hidden = !LD.length; if (LD.length) { C.land = Object.keys(LD[0][1]).map(function (k) { return LD[0][1][k]; }); map(LD, $('v-map')); } window.JHWatchViews.draw($('o-view'), C);
+  }
+  function chip(r, k) { var c = ok(r.q) ? r.q : r.y; return '<div class="tk" data-tick="' + esc(r.s) + '" data-tn="' + esc(r.n || '') + '" title="' + esc(r.s + (r.n ? '\n' + r.n : '') + (r.by ? '\n' + by(r) : '')) + '"><b>' + esc(code(r.s)) + '</b><span>' + esc(nm(r)) + '</span>' + strip(r) + '<em class="' + cls(c) + '">' + (ok(c) ? chTxt(c, r) : '–') + '</em></div>'; }
+  /* a year and a half to now, a square a quarter */
+  function strip(r) { var h = (r.h || '').slice(-20); return '<i class="st">' + h.split('').map(function (c) { return '<u style="background:' + shade(lvl(c)) + '"></u>'; }).join('') + '</i>'; }
+  function behind() {
+    var d = S.d, hi = S.C.hiCol, lo = hi === BLUE ? ORANGE : BLUE, a = (d.ans || [0])[0] || (d.now.g >= 50 ? 1 : -1), P = d.rows.filter(function (r) { return ok(r.p) && r.p && Math.abs(r.z) > .25; }).sort(function (x, y) { return y.p - x.p; }), up = P.filter(function (r) { return r.p > 0; }).slice(0, 8), dn = P.filter(function (r) { return r.p < 0; }).reverse().slice(0, 8);
+    var one = function (l, c, t) { return '<div><h3><i style="background:' + c + '"></i>' + t + '</h3><div data-ticks>' + (l.map(chip).join('') || '<p class="wb-note">None today.</p>') + '</div></div>'; }, H = d.k === 'b' ? [d.hi, d.lo] : ['Rising most, for them', 'Falling most, for them'], x = [one(up, hi, esc(H[0])), one(dn, lo, esc(H[1]))];
+    $('s-behind').hidden = d.rows.length < 3; $('o-behind').innerHTML = (a > 0 ? x : x.reverse()).join('');
+  }
+  var PART = { alarm: 'Where the trouble shows', ahead: 'What your predictors say, group by group', tide: 'What moves the tide', signs: 'The signs, group by group', cycle: 'Every part of it', map: 'What is in it', race: 'What is in it', picks: 'What is in it', line: 'What is in it', curve: 'What is in it', currency: 'What is in it' };
+  function parts() {
+    var F = S.fams.filter(function (f) { return f.live; }), hi = S.C.hiCol, lo = hi === BLUE ? ORANGE : BLUE; $('s-parts').hidden = F.length < 2; if (F.length < 2) return;
+    var big = F.filter(function (f) { return f.live >= 2; }); if (big.length >= 4) F = big;
+    F = F.slice().sort(function (a, b) { return (b.yes - b.no) / (b.live + 1.5) - (a.yes - a.no) / (a.live + 1.5); });
+    $('o-parts-h').innerHTML = PART[S.d.v] + ' <span>most ' + (hi === ORANGE ? 'worrying' : 'supportive') + ' first, each square a quarter since 1996</span>';
+    $('o-parts').innerHTML = F.map(function (f) {
+      var m = f.live - f.yes - f.no, w = function (v, c) { return v ? '<i style="width:' + (v / f.live * 100).toFixed(1) + '%;background:' + c + '"></i>' : ''; }, h = f.h.split('').map(function (c) { if (c === '.') return '<u></u>'; var v = (c.charCodeAt(0) - 97) * 5 - 50, k = v * (hi === ORANGE ? -1 : 1) / 50 * 3; return '<u style="background:' + shade(k) + '"></u>'; }).join('');
+      return '<div class="fam" data-f="' + f.c + '"><div class="t"><b>' + esc(f.name) + '</b><span>' + (f.yes >= f.no ? f.yes : f.no) + ' of ' + f.live + ' ' + (f.yes === f.no ? 'each side' : f.yes > f.no ? (hi === ORANGE ? 'warn' : 'support it') : (hi === ORANGE ? 'calm' : 'against')) + '</span></div><div class="wb-split">' + w(f.yes, hi) + w(m, '#4a4e58') + w(f.no, lo) + '</div><div class="fh" role="img" aria-label="Since 1996">' + h + '</div><div class="ft2" data-ticks>' + f.rows.filter(function (r) { return ok(r.p) && r.p; }).slice(0, 4).map(function (r) { var c = ok(r.q) ? r.q : r.y; return '<span data-tick="' + esc(r.s) + '" data-tn="' + esc(r.n || '') + '" title="' + esc(r.n || r.s) + '"><i style="background:' + (r.p > 0 ? hi : lo) + '"></i>' + esc(code(r.s)) + ' <em>' + (ok(c) ? chTxt(c, r) : '') + '</em></span>'; }).join('') + (f.rows.length > 4 ? '<button type="button" data-more="' + f.c + '">All ' + f.rows.length + '</button>' : '') + '</div></div>';
+    }).join('');
+    $('o-parts').onclick = function (e) { var b = near(e, '[data-more]'); if (b) family(b.getAttribute('data-more')); };
+  }
+  function family(c) { S.fam = c; ticks_(); $('s-tick').scrollIntoView({ block: 'start' }); }
 
   /* ---------- every ticker ---------- */
   var RAMP = [[231, 102, 36], [122, 66, 38], [38, 41, 50], [34, 78, 128], [51, 140, 237]];
@@ -159,14 +243,14 @@
     return Object.keys(by).filter(function (k) { return Object.keys(by[k]).length >= 8; }).sort(function (a, b) { return Object.keys(by[b]).length - Object.keys(by[a]).length; }).slice(0, 8).map(function (k) { return [k, by[k]]; });
   }
   function script(u) { return new Promise(function (y, n) { if (window.JHWorldMap) return y(); var t = document.createElement('script'); t.src = u; t.onload = y; t.onerror = n; document.head.appendChild(t); }); }
-  function map(L) {
-    var el = $('t-map'), id = S.d.id; if (el.getAttribute('data-id') === id) return; el.setAttribute('data-id', id); el.innerHTML = '';
+  function map(L, el) {
+    el = el || $('t-map'); var id = S.d.id; if (el.getAttribute('data-id') === id) return; el.setAttribute('data-id', id); el.innerHTML = '';
     script('/jh-world-map.js?v=20261226-2').then(function () {
       if (S.d.id !== id) return;
       var M = window.JHWorldMap, all = {}, h = document.createElement('div'); el.appendChild(h);
       var lay = [].concat.apply([], L.map(function (x) {
         var by = {}, v = []; Object.keys(x[1]).forEach(function (c) { var i = M.iso3Of(c); if (i) { by[i] = x[1][c]; all[i] = all[i] || []; all[i].push([x[0], x[1][c]]); if (ok(x[1][c].y)) v.push(Math.abs(x[1][c].y)); } });
-        v.sort(function (a, b) { return a - b; }); var nm = CODE[x[0]] || (Object.keys(x[1]).map(function (c) { return x[1][c].n; })[0] || x[0]).replace(/^[^:]*: /, '').slice(0, 34) || x[0], sp = v[Math.floor(v.length * .8)] || 1;
+        v.sort(function (a, b) { return a - b; }); var nm = CODE[x[0]] || (function (r) { var p = r ? place(r) : ''; return r && r.n.indexOf(p) === 0 ? r.n.slice(p.length).trim() : r ? r.n : ''; })(x[1][Object.keys(x[1])[0]]) || x[0], sp = v[Math.floor(v.length * .8)] || 1;
         return [{ key: x[0] + '_z', label: nm, title: nm + ': how unusual its last change on a year is, in its own ten years before', span: 3, legend: function (t) { return t ? (t > 0 ? 'above usual ' : 'below usual ') + sg(t, 0) : 'usual'; }, value: function (i) { var r = by[i], z = r ? (ok(r.z) ? r.z : lastOf(r)) : null; return ok(z) ? { v: z, text: ok(r.y) ? chTxt(r.y, r).replace(/ pt$/, '') : '', note: unusual(z) } : null; } }];
       }));
       M.mount(h, { key: 'barometer-' + id, title: 'Where it rises and where it falls', noneWord: 'not on this list, or no figure', source: 'from this list, read ' + day(iso(S.ix.day)), layers: lay, countries: function () { return Object.keys(all); },
@@ -175,24 +259,24 @@
     }).catch(function () { el.innerHTML = '<p class="wb-note">The map could not be loaded just now.</p>'; });
   }
   function ticks_() {
-    var d = S.d, k = S.ts, spxr = { s: 'SPX', n: 'S&P 500', spx: 1, u: 0, q: chg('spx', 13), y: chg('spx', 52), h: (S.m.strip || [''])[0], w: 0 }, L = lands(), views = [['rib', 'Heat since 1996'], ['tiles', 'Tiles, today']]; if (L.length) views.unshift(['map', 'World map']);
-    if (!S.view || !views.some(function (v) { return v[0] === S.view; })) S.view = L.length ? 'map' : d.k === 'b' ? 'rib' : 'tiles';
+    var d = S.d, k = S.ts, spxr = { s: 'SPX', n: 'S&P 500', spx: 1, u: 0, q: chg('spx', 13), y: chg('spx', 52), h: (S.m.strip || [''])[0], w: 0 }, L = lands(), views = [['rib', 'Heat since 1996'], ['tiles', 'Tiles, today']]; if (L.length && d.v !== 'map') views.unshift(['map', 'World map']);
+    if (!S.view || !views.some(function (v) { return v[0] === S.view; })) S.view = 'tiles';
     var rk = { push: function (r) { return ok(r.p) ? r.p : -9; }, y: function (r) { return ok(r.z) ? r.z : -99; }, list: null }[k];
-    var rows = d.rows.slice(); if (rk) rows.sort(function (a, b) { return rk(b) - rk(a); }); S.rows = [spxr].concat(rows);
+    var rows = d.rows.filter(function (r) { return !S.fam || r.f === S.fam; }); if (rk) rows.sort(function (a, b) { return rk(b) - rk(a); }); S.rows = [spxr].concat(rows);
     chips('t-view', views, S.view, function (x) { S.view = x; ticks_(); }); $('t-val').hidden = $('t-sort').hidden = S.view === 'map';
     chips('t-val', [['y', 'How it moves'], ['w', 'How it votes']], S.val, function (x) { S.val = x; ticks_(); });
     chips('t-sort', [['push', 'By its push on the reading'], ['y', 'Rising most first'], ['list', 'In your order']], k, function (x) { S.ts = x; ticks_(); });
     $('t-map').hidden = S.view !== 'map'; $('t-tiles').hidden = S.view !== 'tiles'; $('t-rib').hidden = S.view !== 'rib';
     var st = {}; d.rows.forEach(function (r) { if (r.how) st[r.how] = (st[r.how] || 0) + 1; }); var ns = (st.fund || 0) + (st.near || 0) + (st.calc || 0) + (st.built || 0) + (st.same || 0) + (st.px || 0);
-    $('o-tick-sub').textContent = d.live + ' of ' + d.rows_n + ' live' + (ns ? ', ' + ns + ' of them read from a match or a close relative' : '') + '. Click one for its own history';
+    var fam = S.fam && (S.fams.filter(function (f) { return f.c === S.fam; })[0] || {}).name; $('t-fam').innerHTML = fam ? '<button type="button" class="wb-chip on" id="t-famx">' + esc(fam) + ' ✕</button>' : ''; if (fam) $('t-famx').onclick = function () { S.fam = null; ticks_(); };
+    $('o-tick-sub').textContent = d.live + ' of ' + d.rows_n + ' live' + (ns ? ', ' + ns + ' of them read from a match or a close relative' : '') + '. Click any of them for its full chart';
     if (S.view === 'map') map(L); else if (S.view === 'tiles') tiles(); else rib();
     $('t-keys').innerHTML = S.view === 'map' ? '' : '<span class="wb-key">' + (S.val === 'w' ? 'Pulls the reading down' : 'Falling more than usual') + '<span class="wb-ramp" style="background:linear-gradient(90deg,' + [-3, -1.5, 0, 1.5, 3].map(shade).join(',') + ')"></span>' + (S.val === 'w' ? 'Pushes it up' : 'Rising more than usual') + '</span><span class="wb-key"><i style="background:#15171d"></i>no figure' + (S.val === 'w' ? ', or no vote' : '') + '</span><span class="mut" style="font-size:12px">' + (S.view === 'rib' ? 'Each square is a quarter: the change on a year against the ticker\'s own ten years before.' : 'Colour: the latest quarter\'s change on a year against the ticker\'s own last ten years.') + '</span>';
-    pickOne();
   }
   function lastOf(r) { for (var i = (r.h || '').length - 1; i >= 0 && i > (r.h || '').length - 9; i--) if (r.h[i] !== '.') return lvl(r.h[i]); return null; }
   function tiles() {
     $('t-tiles').innerHTML = S.rows.map(function (r, i) { var v = sway(r, S.val === 'w' || r.spx ? lastOf(r) : ok(r.z) && S.d.read === 'y' ? r.z : lastOf(r)); return '<button type="button" class="wb-tile' + (r.spx ? ' spx' : '') + '" data-i="' + i + '" style="background:' + shade(v) + '" title="' + esc((r.spx ? 'S&P 500' : r.s) + (r.n && !r.spx ? '\n' + r.n : '') + (r.by ? '\n' + by(r) : '')) + '"><b>' + esc(r.spx ? 'S&P 500' : r.s.length > 30 ? r.n || r.s : r.s.split(':').pop()) + '</b><span>' + (r.y != null ? chTxt(r.y, r) : r.q != null ? chTxt(r.q, r) : '–') + '</span><small>' + esc(r.spx ? 'on a year' : label(r)) + '</small></button>'; }).join('');
-    $('t-tiles').onclick = function (e) { var t = near(e, '[data-i]'); if (t) { S.pick = S.rows[+t.getAttribute('data-i')]; pickOne(true); } };
+    $('t-tiles').onclick = function (e) { var t = near(e, '[data-i]'); if (t) pop(S.rows[+t.getAttribute('data-i')], S.rows); };
   }
   /* the heat ribbon: a row a ticker, a square a quarter. Only what is in view is drawn, so 900 tickers scroll like 9. */
   function rib() {
@@ -224,40 +308,12 @@
       var r = rows[hov]; tip('<b>' + esc(r.spx ? 'S&P 500' : sid(r)) + '</b>' + (r.n && !r.spx ? '<br>' + esc(r.n) : '') + (r.by ? '<br><i>' + esc(by(r)) + '</i>' : '') + (q ? '<br>Quarter ' + q[1] + ', ' + q[0] + ': ' + unusual(lvl((r.h || '')[hq])) : '') + '<br>Now ' + (r.y != null ? chTxt(r.y, r) + ' on a year' : r.q != null ? chTxt(r.q, r) + ' in 13 weeks' : '–') + (r.spx ? '' : r.w ? '<br>Votes ' + (r.w > 0 ? 'with' : 'against') + ' its own move' : '<br>No vote: ' + (r.how ? 'counted once with its twin, or no link yet' : 'no link yet')), e);
     };
     cv.onpointerleave = function () { hov = hq = -1; draw(); tip(null); };
-    cv.onclick = function (e) { var p = at(e); if (p[0] >= 0) { S.pick = rows[p[0]]; pickOne(true); } };
-    box.onkeydown = function (e) { if (e.key !== 'Enter') return; S.pick = rows[Math.floor(box.scrollTop / RH)]; pickOne(true); };
+    cv.onclick = function (e) { var p = at(e); if (p[0] >= 0) pop(rows[p[0]], rows); };
+    box.onkeydown = function (e) { if (e.key !== 'Enter') return; pop(rows[Math.floor(box.scrollTop / RH)], rows); };
     draw();
   }
-  /* one ticker by itself: its change on a year against its own usual, quarter by quarter, the S&P 500 behind it, and the way to its full chart */
-  function pickOne(go) {
-    var r = S.pick, el = $('t-one'); el.hidden = !r; if (!r) return;
-    var sp = (S.m.strip || [''])[0], src = r.from || r.s, expr = /[()*\/+]|[A-Za-z0-9]-[A-Za-z(]/.test(r.s.replace(/^[^:]*:/, ''));
-    el.innerHTML = '<h3>' + esc(r.spx ? 'S&P 500' : r.s) + '</h3><div class="lab mut" style="font-size:12.5px">' + esc(r.spx ? '' : r.n || '') + (r.by ? ' <i>· ' + esc(by(r)) + '</i>' : '') + '</div><div class="wb-keys"><span class="wb-key">13 weeks <b class="' + cls(r.q) + '">' + (ok(r.q) ? chTxt(r.q, r) : '–') + '</b></span><span class="wb-key">a year <b class="' + cls(r.y) + '">' + (ok(r.y) ? chTxt(r.y, r) : '–') + '</b></span>' + (r.spx ? '' : '<span class="wb-key">' + (r.w ? 'votes ' + (r.w > 0 ? 'with' : 'against') + ' its own move' : 'no vote today') + '</span>') +
-      '<a style="font-size:12.5px" href="/chart.html?symbol=' + encodeURIComponent(r.spx ? 'SPCFD:SPX' : src) + '">Open the full chart' + (r.from ? ' of ' + esc(r.from) : '') + '</a><button type="button" class="wb-chip" id="t-x">Close</button></div><svg class="wb-svg" id="t-svg"></svg><p class="wb-note">Bars: its change on a year against its own ten years before, quarter by quarter.' + (r.spx ? '' : ' Line: the same for the S&P 500.') + '</p>';
-    $('t-x').onclick = function () { S.pick = null; el.hidden = true; };
-    var svg = $('t-svg'), wh = size(svg, 170), W = wh[0], H = wh[1], n = (r.h || '').length, w = (W - 60) / Math.max(1, n), Y = function (v) { return 10 + (H - 34) * (3 - v) / 6; }, g = '', q0 = S.m.strip ? S.m.strip[1] : S.d.strip[0], y0 = dt(q0).getUTCFullYear(), p = '', on = false;
-    [-3, 0, 3].forEach(function (v) { g += '<line class="' + (v ? 'g' : 'z') + '" x1="6" x2="' + (W - 54) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text x="' + (W - 50) + '" y="' + (Y(v) + 4) + '">' + (v > 0 ? 'high' : v ? 'low' : 'usual') + '</text>'; });
-    for (var i = 0; i < n; i++) { var v = lvl(r.h[i]), m = lvl(sp[i]); if (ok(v)) g += '<rect x="' + (6 + i * w).toFixed(1) + '" y="' + Math.min(Y(v), Y(0)).toFixed(1) + '" width="' + Math.max(1, w - 1).toFixed(1) + '" height="' + Math.max(1.5, Math.abs(Y(v) - Y(0))).toFixed(1) + '" fill="' + (v >= 0 ? BLUE : ORANGE) + '"/>'; if (ok(m) && !r.spx) { p += (on ? 'L' : 'M') + (6 + (i + .5) * w).toFixed(1) + ' ' + Y(m).toFixed(1); on = true; } }
-    for (i = 0; i < n; i += 4) { var yy = y0 + i / 4; if (yy % (W < 600 ? 10 : 5) === 0) g += '<text text-anchor="middle" x="' + Math.max(18, 6 + (i + 2) * w).toFixed(1) + '" y="' + (H - 6) + '">' + yy + '</text>'; }
-    svg.innerHTML = g + '<path d="' + p + '" fill="none" stroke="#e8ebf1" stroke-opacity=".8" stroke-width="1.3"/>';
-    if (go) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  }
-  function sayNow() {
-    var d = S.d, n = d.now, say = [], st = R.state({ v: n.g, f: d.f, k: d.k, s: d.s });
-    if (!ok(n.g)) say.push('<b>No reading today.</b> ' + (n.end ? 'Too few of its rows still update. The last reading was ' + n.end[0] + ' of 100 on ' + day(iso(n.end[1])) + '.' : 'Its rows have too little history for one.'));
-    else say.push('<b>' + esc(st.w) + ', at ' + n.g + ' of 100.</b> ' + (ok(n.w4) ? 'It was ' + n.w4 + ' a month ago' + (ok(n.w52) ? ' and ' + n.w52 + ' a year ago.' : '.') : ''));
-    if (d.verdict === 'before') {
-      say.push(d.on.map(function (o, i) { var t = d.tests[o]; return (i ? 'and ' : 'Its record holds: in both periods a high reading came before ') + claim(o, t.a[0] * d.turn); }).join(', ') + '.');
-      var o = d.on[0], f = d.ev.fifths[o] && d.ev.fifths[o][1];
-      if (f && n.q != null && f.q[n.q][0] != null) say.push('From readings like today\'s, ' + (o === 'fall' ? 'such a fall followed ' + outTxt(o, outVal(o, f.q[n.q][0])) + ' of the time since ' + dt(d.ev.cut).getUTCFullYear() + ', against ' + outTxt(o, outVal(o, f.all[0])) + ' usually.' : name(o) + ' then made ' + outTxt(o, outVal(o, f.q[n.q][0])) + ' since ' + dt(d.ev.cut).getUTCFullYear() + ', against ' + outTxt(o, outVal(o, f.all[0])) + ' usually.'));
-    } else if (d.hind) say.push('These are single stocks chosen once their moves were known, so the list\'s past proves nothing about what comes next.');
-    else if (d.verdict === 'with') say.push('It moves with ' + esc(the(d.s)) + ' at the same time, so it tells you what is happening now. It has not told what comes next.');
-    else if (d.verdict === 'short') say.push('Its rows are too young to test in two separate periods, so treat it as a description of today.');
-    else say.push('It showed no steady link with ' + esc(the(d.s)) + ', before or at the same time.');
-    if (ABOUT[d.k]) say.push('<span class="mut">' + ABOUT[d.k] + '</span>');
-    $('o-say').innerHTML = say.map(function (x) { return '<p>' + x + '</p>'; }).join('');
-  }
-  /* the reading under the market it is read against */
+  /* any ticker, anywhere on the page: the full chart over it, the arrows go on through the rows as they stand */
+  function pop(r, rows) { window.JHTicker.open(r.spx ? 'SPCFD:SPX' : r.s, { name: r.spx ? 'S&P 500' : r.n, list: rows.map(function (x) { return x.spx ? { s: 'SPCFD:SPX', n: 'S&P 500' } : { s: x.s, n: x.n || '' }; }) }); }
   function hist() {
     var d = S.d, m = S.m, k = S.on, svg = $('o-hist'), wh = size(svg, 420), W = wh[0], H = wh[1], L = 6, RR = 54, T = 14, B = 22, mid = Math.round(H * .56), g = '';
     var g0 = d.hist.d0, G = d.hist.g, a = m.s[k], off = Math.round((g0 - m.d0) / 7), n = Math.max(G.length + off, a.length), yr = S.mode === 'year';
@@ -301,17 +357,10 @@
     var mx = Math.max.apply(null, list.map(function (r) { return Math.abs(val(r)); }).concat([1e-9]));
     el.innerHTML = list.map(function (r) {
       var v = val(r), w = Math.abs(v) / mx * 50;
-      return '<div class="r' + (r.spx ? ' spx' : '') + '" title="' + esc(r.s + (r.n ? '\n' + r.n : '')) + '"><span class="n">' + esc(label(r)) + '</span><span class="b"><i style="' + (v >= 0 ? 'left:50%' : 'right:50%') + ';width:' + w.toFixed(1) + '%;background:' + (v >= 0 ? BLUE : ORANGE) + '"></i></span><b class="' + cls(v) + '">' + txt(v, r) + '</b></div>';
+      return '<div class="r' + (r.spx ? ' spx' : '') + '" data-tick="' + (r.spx ? 'SPCFD:SPX' : esc(r.s)) + '" data-tn="' + esc(r.n || '') + '" title="' + esc(r.s + (r.n ? '\n' + r.n : '')) + '"><span class="n">' + esc(label(r)) + '</span><span class="b"><i style="' + (v >= 0 ? 'left:50%' : 'right:50%') + ';width:' + w.toFixed(1) + '%;background:' + (v >= 0 ? BLUE : ORANGE) + '"></i></span><b class="' + cls(v) + '">' + txt(v, r) + '</b></div>';
     }).join('') || '<p class="wb-note">' + (o || 'None.') + '</p>';
   }
   function chTxt(v, r) { return r.u ? (Math.abs(v) >= 100 ? (v > 0 ? '+' : '') + big(v) : sg(v, 2) + ' pt') : sg(v, 1) + '%'; }
-  function drive() {
-    var P = S.d.rows.filter(function (r) { return ok(r.p) && r.p; }).sort(function (a, b) { return b.p - a.p; });
-    var T = function (v, r) { return r.q != null ? chTxt(r.q, r) : r.y != null ? chTxt(r.y, r) : ''; };
-    bars($('o-up'), P.filter(function (r) { return r.p > 0; }).slice(0, 10), function (r) { return r.p; }, T, 'Nothing pushes it up today.');
-    bars($('o-dn'), P.filter(function (r) { return r.p < 0; }).reverse().slice(0, 10), function (r) { return r.p; }, T, 'Nothing pulls it down today.');
-    [].forEach.call(document.querySelectorAll('#o-up .r b,#o-dn .r b'), function (b) { b.className = 'mut'; });
-  }
   /* shelves and country tables: leaders and laggards, the S&P 500 beside them */
   function rankv() {
     var d = S.d, k = S.rank, shelf = d.k === 's' || d.k === 'p'; $('s-rank').hidden = d.k === 'b' || d.rows.length < 4; if ($('s-rank').hidden) return;
@@ -369,32 +418,33 @@
     var L = d.rows.filter(function (r) { return w.every(function (x) { return (r.s + ' ' + r.n).toLowerCase().indexOf(x) >= 0; }); }).sort(function (a, b) { var x = a[k], y = b[k]; return (x == null) - (y == null) || (x < y ? 1 : x > y ? -1 : 0); });
     var sp = { s: 'S&P 500', n: '', spx: 1, u: 0, q: chg('spx', 13), y: chg('spx', 52), v: S.m.s.spx[S.m.s.spx.length - 1], b: S.m.s.spx[S.m.s.spx.length - 53], d: S.m.to || S.ix.day };
     var cell = function (r, c) { var v = r[c]; return c === 'd' ? '<td class="mut">' + (v ? day(iso(v)) : '–') + '</td>' : c === 'q' || c === 'y' ? '<td class="' + cls(v) + '">' + (ok(v) ? chTxt(v, r) : '–') + '</td>' : c === 'z' ? '<td>' + sg(v, 1) + '</td>' : c === 'p' ? '<td class="' + cls(v) + '">' + (ok(v) ? sg(v * 100, 1) : '–') + '</td>' : '<td>' + big(v) + '</td>'; };
-    $('o-rows').innerHTML = '<thead><tr><th class="n">Row</th>' + C.map(function (c) { return '<th data-c="' + c[0] + '"' + (c[0] === k ? ' style="color:#4da3ff"' : '') + '>' + c[1] + '</th>'; }).join('') + '</tr></thead><tbody>' + [sp].concat(L).map(function (r) { return '<tr' + (r.spx ? ' class="spx"' : '') + '><th class="n" title="' + esc(r.s + '\n' + (r.n || '')) + '">' + (r.spx ? 'S&amp;P 500' : esc(r.s) + (r.n && r.n !== r.s ? '<small>' + esc(r.n) + '</small>' : '') + (r.by ? '<small>' + esc(by(r)) + '</small>' : '')) + '</th>' + C.map(function (c) { return cell(r, c[0]); }).join('') + '</tr>'; }).join('') + '</tbody>';
+    $('o-rows').innerHTML = '<thead><tr><th class="n">Row</th>' + C.map(function (c) { return '<th data-c="' + c[0] + '"' + (c[0] === k ? ' style="color:#4da3ff"' : '') + '>' + c[1] + '</th>'; }).join('') + '</tr></thead><tbody>' + [sp].concat(L).map(function (r) { return '<tr' + (r.spx ? ' class="spx"' : '') + '><th class="n" data-tick="' + (r.spx ? 'SPCFD:SPX' : esc(r.s)) + '" data-tn="' + esc(r.n || '') + '" title="' + esc(r.s + '\n' + (r.n || '')) + '">' + (r.spx ? 'S&amp;P 500' : esc(r.s) + (r.n && r.n !== r.s ? '<small>' + esc(r.n) + '</small>' : '') + (r.by ? '<small>' + esc(by(r)) + '</small>' : '')) + '</th>' + C.map(function (c) { return cell(r, c[0]); }).join('') + '</tr>'; }).join('') + '</tbody>';
     $('o-rows').onclick = function (e) { var t = near(e, 'th[data-c]'); if (t) { S.sort = t.getAttribute('data-c'); rows(); } };
     $('o-rows-sub').textContent = d.live + ' of ' + d.rows_n + ' live. "How unusual" is in standard deviations of its own last ten years';
     $('o-cut').textContent = '';
-    $('o-blank-d').hidden = !(d.blank || []).length; $('o-blank-s').textContent = (d.blank || []).length + ' rows without a free source or too young to read'; $('o-blank').textContent = (d.blank || []).join(' · ');
+    $('o-blank-d').hidden = !(d.blank || []).length; $('o-blank-s').textContent = (d.blank || []).length + ' rows without a free source or too young to read'; $('o-blank').innerHTML = (d.blank || []).map(function (x) { return '<span data-tick="' + esc(x) + '" data-dead data-check>' + esc(x) + '</span>'; }).join('');
   }
   function one() {
-    var d = S.d; $('wb-board').hidden = true; $('wb-one').hidden = false; $('wb-all').classList.remove('on');
+    var d = S.d, live = d.verdict !== 'blank'; $('wb-board').hidden = true; $('wb-one').hidden = false; $('wb-all').classList.remove('on');
     document.title = (d.n || d.l) + ' — watchlist barometer — JustHodl AI';
-    head(); var live = d.verdict !== 'blank';
-    ['s-call', 's-tick', 's-hist', 's-drive', 's-rec', 's-rank'].forEach(function (i) { $(i).hidden = !live; });
-    if (!live) { $('o-status').textContent = d.rows_n + ' rows, none live'; $('o-say').innerHTML = '<p><b>None of its rows has a free source with enough history yet.</b> The list keeps its place and starts reading by itself once a row does.</p>'; d.live = 0; rows(); return; }
-    $('o-status').textContent = d.live + ' of ' + d.rows_n + ' rows live · as of ' + day(iso(d.asof)) + ' · read against ' + the(d.s) + ' · record judged ' + day(iso(S.ix.judged));
-    S.on = 'spx'; S.out = null; S.sort = null; S.rank = 'q'; S.rq = ''; S.view = null; S.pick = null; S.val = 'y'; S.ts = 'push'; $('o-q').value = ''; callOf(); sayNow(); ticks_(); hist(); drive(); rankv(); record(); rows();
+    ['s-hero', 's-map', 's-behind', 's-parts', 's-tick', 's-hist', 's-rec', 's-rank'].forEach(function (i) { $(i).hidden = !live; }); $('s-dead').hidden = live;
+    if (!live) { $('s-dead').innerHTML = '<h1>' + esc(d.n || d.l) + '</h1><p>' + esc(d.ask || '') + '</p><p><b>None of its ' + d.rows_n + ' tickers has a free source with enough history yet.</b> The list keeps its place and starts reading by itself once one does.</p>'; $('o-status').textContent = ''; d.live = 0; S.sort = null; rows(); return; }
+    $('o-status').textContent = d.live + ' of ' + d.rows_n + ' tickers live · as of ' + day(iso(d.asof)) + ' · updated once a day';
+    S.on = d.s; S.out = null; S.sort = null; S.rank = 'q'; S.rq = ''; S.view = null; S.val = 'y'; S.ts = 'push'; S.fam = null; $('o-q').value = '';
+    S.by = {}; d.rows.forEach(function (r) { S.by[r.s] = r; }); S.fams = families();
+    hero(); behind(); parts(); ticks_(); hist(); rankv(); record(); rows();
   }
   function route() {
     var m = /[#&]l=([^&]+)/.exec(location.hash), id = m && decodeURIComponent(m[1]); tip(null);
     if (!id) { S.d = null; $('wb-one').hidden = true; $('wb-board').hidden = false; $('wb-all').classList.add('on'); document.title = 'Watchlist barometers — JustHodl AI'; if (S.ix) { spx(); board(); } return; }
     var x = S.ix.lists.filter(function (l) { return l.id === id || l.t === id; })[0];
     if (!x) { location.hash = ''; return; }
-    get('/data/watch-barometers/l/' + encodeURIComponent(x.id) + '.json').then(function (d) { S.d = d; one(); scrollTo(0, 0); document.body.setAttribute('data-wb-ready', x.t); }).catch(function () { $('wb-board').hidden = true; $('wb-one').hidden = false; $('o-name').textContent = x.n; $('o-say').innerHTML = '<p>This list could not be read just now. Try again in a minute.</p>'; });
+    get('/data/watch-barometers/l/' + encodeURIComponent(x.id) + '.json').then(function (d) { S.d = d; one(); scrollTo(0, 0); document.body.setAttribute('data-wb-ready', x.t); }).catch(function () { $('wb-board').hidden = true; $('wb-one').hidden = false; $('s-dead').hidden = false; $('s-dead').innerHTML = '<h1>' + esc(x.n) + '</h1><p>This list could not be read just now. Try again in a minute.</p>'; });
   }
   Promise.all([get('/data/watch-barometers.json'), get('/data/watch-barometers/market.json')]).then(function (a) {
     S.ix = a[0]; S.m = a[1]; route(); addEventListener('hashchange', route);
     $('wb-q').oninput = function () { S.q = this.value; board(); }; $('wb-g').onchange = function () { S.g = this.value; board(); }; $('o-q').oninput = function () { S.rq = this.value; rows(); };
-    var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { if (S.d && S.d.verdict !== 'blank') { hist(); record(); ticks_(); } }, 150); });
+    var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { if (S.d && S.d.verdict !== 'blank') { hero(); hist(); record(); ticks_(); } }, 150); });
     if (!S.d) document.body.setAttribute('data-wb-ready', 'board');
   }).catch(function () { $('wb-status').textContent = 'The readings could not be read just now. Try again in a minute.'; });
 })();

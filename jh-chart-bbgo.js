@@ -953,11 +953,20 @@
     }
   } catch (e) {}
 
+  /* a ticker of his watchlists the chart has no history for is drawn from the weekly line his barometers read: jh-chart-own.js */
+  try {
+    if (!window.JHChartOwn && document.getElementById("rrail") && !document.querySelector("script[src*='jh-chart-own.js']")) {
+      var ow = document.createElement("script");
+      ow.src = "/jh-chart-own.js?v=20261226-1";
+      (document.head || document.documentElement).appendChild(ow);
+    }
+  } catch (e) {}
+
   /* an icon for each of his TradingView watchlists on the right side, opposite GO (Khalid, 2026-12-26): jh-watch-rail.js */
   try {
     if (!window.JHWatchRail && !window.jhDesktop && document.getElementById("rrail") && !document.querySelector("script[src*='jh-watch-rail.js']")) {
       var wr = document.createElement("script");
-      wr.src = "/jh-watch-rail.js?v=20261226-2";
+      wr.src = "/jh-watch-rail.js?v=20261226-3";
       wr.defer = true;
       (document.head || document.documentElement).appendChild(wr);
     }

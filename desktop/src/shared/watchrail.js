@@ -74,13 +74,15 @@
     if (x.k !== "b") return { d: c[0], w: c[0] > 0 ? "rising" : c[0] < 0 ? "falling" : "mixed" };
     return { d: c[0], w: (ABOUT[x.s] || "S&P 500") + (c[0] > 0 ? " up" : c[0] < 0 ? " down" : ": no side") };
   }
+  /* the list's own question answered in words; empty for a document written before it had them */
+  function said(x) { return x.ans && x.ans[2] || ""; }
   function votes(x) { var c = x.c || []; return c[1] + c[2] + c[3] ? c[1] + " up, " + c[2] + " down" : ""; }
   function tile(x, big) {
     return '<span class="wb-tag' + (big ? " big" : "") + '" style="color:rgb(' + rgb(x.g) + ");border-color:rgba(" + rgb(x.g) + ',.45)">' + svg(x.g) + "<b>" + esc(x.t) + "</b></span>";
   }
   function tip(x) {
     var s = state(x), c = call(x);
-    return x.n + "\n" + (c ? "The call: " + c.w + " (" + votes(x) + " of " + x.r + " tickers)\n" : "") + (x.v == null ? s.w : s.w + ", " + x.v + " of 100" + (x.a != null ? " (" + x.a + " a month ago)" : "")) + (x.vd && VERDICT[x.vd] ? "\nRecord: " + VERDICT[x.vd].toLowerCase() : "");
+    return x.n + "\n" + (said(x) ? (x.ask ? x.ask + "\n" : "") + said(x) + (votes(x) ? " (" + votes(x) + " of " + x.r + " tickers)" : "") + "\n" : c ? "The call: " + c.w + " (" + votes(x) + " of " + x.r + " tickers)\n" : "") + (x.v == null ? s.w : s.w + ", " + x.v + " of 100" + (x.a != null ? " (" + x.a + " a month ago)" : "")) + (x.vd && VERDICT[x.vd] ? "\nRecord: " + VERDICT[x.vd].toLowerCase() : "");
   }
   function href(x) { return PAGE + "#l=" + encodeURIComponent(x.id); }
 
@@ -148,7 +150,7 @@
     }).sort(function (a, b) { return rank(a) - rank(b) || (a.n < b.n ? -1 : 1); });
     return L.map(function (x) {
       var s = state(x);
-      return '<div class="wr-r"><button type="button" class="wr-o" data-wr-l="' + esc(x.id) + '" title="' + esc(tip(x)) + '">' + tile(x) + '<span class="wr-n">' + esc(x.n) + "<em>" + (x.vd === "before" ? '<strong>Came before</strong> · ' : "") + esc(call(x) ? call(x).w : s.w) + '</em></span><span class="wr-v" style="color:' + s.c + '">' + (x.v == null ? "–" : x.v) + "</span></button>" +
+      return '<div class="wr-r"><button type="button" class="wr-o" data-wr-l="' + esc(x.id) + '" title="' + esc(tip(x)) + '">' + tile(x) + '<span class="wr-n">' + esc(x.n) + "<em>" + (x.vd === "before" ? '<strong>Came before</strong> · ' : "") + esc(said(x) || (call(x) ? call(x).w : s.w)) + '</em></span><span class="wr-v" style="color:' + s.c + '">' + (x.v == null ? "–" : x.v) + "</span></button>" +
         '<button type="button" class="wr-p' + (p[x.id] ? " on" : "") + '" data-wr-pin="' + esc(x.id) + '" title="' + (p[x.id] ? "Take its icon off the bar" : "Put its icon on the bar") + '" aria-label="' + (p[x.id] ? "Unpin" : "Pin") + '"><svg viewBox="0 0 24 24" width="14" height="14" fill="' + (p[x.id] ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/></svg></button></div>';
     }).join("") || '<div class="wr-none">No list by that name.</div>';
   }
@@ -269,7 +271,7 @@
       open: function (h, n) { m.close(); var f = root.jhBbGo && root.jhBbGo.openPage; if (f) f(h, n); else root.location.href = h; } });
     d.addEventListener("pointerdown", function (e) { if (!pn.hidden && !pn.contains(e.target) && !bar.contains(e.target)) m.close(); });
   }
-  var api = { DOC: DOC, PAGE: PAGE, MAIN: MAIN, GROUPS: G, CSS: CSS, VERDICT: VERDICT, esc: esc, svg: svg, rgb: rgb, state: state, call: call, votes: votes, ABOUT: ABOUT, tile: tile, tip: tip, href: href, onBar: onBar, kinds: kinds, arrange: arrange, usual: usual, predicts: predicts, ordered: ordered, pin: pin, railHtml: railHtml, panelHtml: panelHtml, panelRows: panelRows, mount: mount };
+  var api = { DOC: DOC, PAGE: PAGE, MAIN: MAIN, GROUPS: G, CSS: CSS, VERDICT: VERDICT, esc: esc, svg: svg, rgb: rgb, state: state, call: call, said: said, votes: votes, ABOUT: ABOUT, tile: tile, tip: tip, href: href, onBar: onBar, kinds: kinds, arrange: arrange, usual: usual, predicts: predicts, ordered: ordered, pin: pin, railHtml: railHtml, panelHtml: panelHtml, panelRows: panelRows, mount: mount };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.JHWatchRail = api;
   if (root.document && root.document.addEventListener) { if (root.document.readyState === "loading") root.document.addEventListener("DOMContentLoaded", chart); else chart(); }

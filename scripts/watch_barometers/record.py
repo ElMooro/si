@@ -183,7 +183,7 @@ def _r(x, n=3):
     return None if x is None or x != x else round(float(x), n)
 
 
-def build(g, t, T, rec, comps, cat, tops):
+def build(g, t, T, rec, comps, cat, tops, plain=()):
     """comps: list id -> {variant: vote}. Returns the frozen record of every list: the change it reads, the verdict, the evidence."""
     Y, own = outcomes(g, T, rec), {s: own_path(T, s) for s in M.SUBJECTS}
     now = {s: T[s] - G.shift(T[s], 13) for s in M.SUBJECTS}
@@ -198,7 +198,9 @@ def build(g, t, T, rec, comps, cat, tops):
         full = max(seen.values(), default=0)
         ok = [v for v in V if seen[v] >= .6 * full] or list(V)
         v = max(ok, key=lambda k: (round(score[k], 6), seen[k])) if ok else None
-        if v and score[v] < 2:                                   # nothing to go by: the plain 13-week change if it covers the list
+        if lid in plain and "y" in ok:                           # a list that asks "is it rising?" is read on a year, with no choice to make
+            v = "y"
+        elif v and score[v] < 2:                                   # nothing to go by: the plain 13-week change if it covers the list
             v = "q" if seen.get("q", 0) >= .8 * full else max(ok, key=lambda k: seen[k])
         R[lid] = r = {"v": v, "weeks": seen.get(v, 0), "s": s, "tests": {}, "hind": int(c0["k"] == "p" or c0["g"] == "ST")}
         if not v:

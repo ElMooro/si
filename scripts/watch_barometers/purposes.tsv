@@ -1,0 +1,500 @@
+#tag	view	what the list is trying to answer	the answer when it stands high	the answer when it stands low
+SWAN	A	Is a black swan forming?	Black swan risk is high	No black swan is forming
+NFCI	A	Are financial conditions in the US getting tight?	Financial conditions are tightening	Financial conditions are easing
+DAY	A	Does anything look wrong in today's daily check?	The daily check looks bad	The daily check looks clean
+DAYM	A	Do the daily metrics point to trouble?	The daily metrics point to trouble	The daily metrics are calm
+DNGR	A	Is the market in danger?	The market is in danger	No danger showing
+EMST	A	Are emerging markets under stress?	Emerging markets are under stress	Emerging markets are calm
+EMCR	A	Is an emerging market debt crisis building?	Emerging market debt is under strain	No emerging debt crisis showing
+BTPL	A	Is the Eurozone financially sound?	The Eurozone is under strain	The Eurozone looks sound
+FCON	A	Are financial conditions tightening?	Conditions are tightening	Conditions are easing
+CRIS	A	Is a financial crisis coming?	Crisis risk is high	No crisis showing
+CRSG	A	How many of the usual crisis signs are on?	Many crisis signs are on	Few crisis signs are on
+FSTR	A	Is stress building in the financial system?	Financial stress is high	Financial stress is low
+EPU	L	How uncertain is economic policy?	Policy is getting more uncertain	Policy is getting calmer
+RICK	A	Is a world liquidity crisis building?	Liquidity crisis risk is high	No liquidity crisis showing
+KHAL	A	Does your own list warn of trouble?	Your own list is warning	Your own list is calm
+LEVR	A	Is leverage building toward a big fall?	Leverage is stretched	Leverage is not stretched
+MCRM	P	Where do the macro predictors point?	The macro predictors warn	The macro predictors are calm
+NATI	L	Do the tail indexes see a large fall?	Tail risk is rising	Tail risk is fading
+FUTR	P	Where is the S&P 500 heading?	Your predictors warn of a fall	Your predictors see no fall
+RED	A	How red is the market today?	The red list is lit	The red list is quiet
+RN6	A	Are credit and market swings warning?	Credit and swings are warning	Credit and swings are calm
+BSTR	A	Is the US bond market under stress?	The bond market is under stress	The bond market is calm
+STLF	L	How high is the St. Louis Fed's stress index?	Stress is rising	Stress is falling
+STRS	A	How much stress is there now?	Stress is high	Stress is low
+STRI	A	Is stress showing right now, with no lag?	Stress is showing now	No stress right now
+VIX	A	How afraid is the market?	Fear is high	Fear is low
+DUMP	A	Is a dump coming?	Dump risk is high	No dump showing
+PUMP	U	Is a pump starting?	Pump signs are on	Pump signs are off
+SPPR	P	Where is the S&P 500 heading?	Your predictors warn of a fall	Your predictors see no fall
+SPX	T	Do bonds back the S&P 500?	Bonds back the S&P 500	Bonds don't back the S&P 500
+RALY	U	Is a rally about to start?	Rally signs are on	Rally signs are off
+BULL	U	Is a new bull run starting?	Bull run signs are on	Bull run signs are off
+TOP	A	Is the market at a top?	Top signs are on	Top signs are off
+TOPI	A	How many top signs are on?	Many top signs are on	Few top signs are on
+TREV	U	Is the trend turning up?	The trend is turning up	The trend is turning down
+BOT	U	Is the bottom in?	Bottom signs are on	Bottom signs are off
+HQM	P	Is liquidity about to turn?	The quality bond yield is rising	The quality bond yield is falling
+CB4	T	Are the main central banks adding money?	Central banks are adding	Central banks are draining
+RSV	T	Are bank reserves rising?	Reserves are rising	Reserves are falling
+CBBS	M	Which central banks are adding money?
+DRAN	A	Is liquidity being drained?	Liquidity is being drained	Liquidity is not being drained
+GLLA	T	Is world liquidity rising or draining?	World liquidity is rising	World liquidity is draining
+GLME	T	How much liquidity is in the system?	The system has plenty of liquidity	The system is short of liquidity
+GLPR	P	Where is world liquidity heading?	Liquidity looks set to rise	Liquidity looks set to drain
+GLRS	M	Whose reserves are growing?
+GLIN	T	Is world liquidity rising or draining?	World liquidity is rising	World liquidity is draining
+GLTR	U	Is world liquidity turning up?	World liquidity is turning up	World liquidity is turning down
+GLEM	T	Do emerging markets show liquidity and appetite for risk?	Emerging markets show rising liquidity	Emerging markets show draining liquidity
+M0	M	Where is base money growing?
+GNL	L	Is net liquidity rising?	Net liquidity is rising	Net liquidity is falling
+JLIQ	T	Is Japan adding liquidity?	Japan is adding liquidity	Japan is draining liquidity
+CLIQ	L	Is China adding liquidity?	China is adding	China is draining
+LSEN	R	Are the assets that live on liquidity rising?
+USLQ	T	Are US banks full of cash?	US banks are full of cash	US banks are losing cash
+LQIN	T	Do the liquidity indicators point up?	Liquidity is rising	Liquidity is draining
+MSUP	M	Where is money growing?
+QE	P	Is QE or QT coming?	The signals point to tighter money	The signals point to easier money
+RSRV	L	Are US reserves rising?	US reserves are rising	US reserves are falling
+USL	T	Is US liquidity rising?	US liquidity is rising	US liquidity is draining
+USL4	T	Is US liquidity rising?	US liquidity is rising	US liquidity is draining
+LIQ	T	Do the liquidity ratios point up?	Liquidity ratios are rising	Liquidity ratios are falling
+COLL	T	Is good collateral easy to get?	Collateral is plentiful	Collateral is scarce
+CPAP	A	Is commercial paper under strain?	Commercial paper is under strain	Commercial paper is calm
+FBS2	L	Is the Fed's balance sheet growing?	The Fed is adding	The Fed is draining
+FEDA	T	Is the Fed adding or draining money?	The Fed is adding money	The Fed is draining money
+FBS	T	Is the Fed's balance sheet growing?	The Fed's balance sheet is growing	The Fed's balance sheet is shrinking
+FLIQ	L	Is Fed liquidity rising?	Fed liquidity is rising	Fed liquidity is falling
+FEDS	T	Are the Fed's operations adding money?	Fed operations are adding	Fed operations are draining
+FPOL	T	Is the Fed loosening or tightening?	The Fed is loosening	The Fed is tightening
+INJ	T	Is liquidity being injected?	Liquidity is being injected	Liquidity is not being injected
+IBSP	A	Do banks trust each other?	Banks charge each other more	Banks trust each other
+MMF	T	Is cash piling up in money funds?	Cash is piling up	Cash is leaving money funds
+REPO	T	Is repo money flowing?	Repo is flowing	Repo is shrinking
+RN1	T	Is the Fed's plumbing adding money?	The plumbing is adding	The plumbing is draining
+RN2	T	Is the Fed's plumbing adding money?	The plumbing is adding	The plumbing is draining
+SRF	L	Are banks using the Fed's standing repo?	Banks are using it more	Banks are not using it more
+RPMK	T	Does the repo market have cash?	The repo market has cash	The repo market is short of cash
+RRP	A	Is reverse repo draining cash?	Reverse repo is draining cash	Reverse repo is not draining cash
+RRP2	L	Is reverse repo draining cash?	Reverse repo is draining cash	Reverse repo is not draining cash
+SOFR	A	Is overnight borrowing getting expensive?	Overnight money is getting dearer	Overnight money is getting cheaper
+SSWP	Y	Where do swaps see rates going?	Swaps see higher rates	Swaps see lower rates
+SWSP	L	Are swap spreads healthy?	Swap spreads are wide	Swap spreads are squeezed
+STL	A	Is short-term funding under strain?	Short-term funding is under strain	Short-term funding is calm
+TED	L	Do banks see risk in each other?	Banks see more risk	Banks see less risk
+THR3	T	Do the three pillars point up?	The three pillars point up	The three pillars point down
+TBAL	A	Is the Treasury pulling cash out of markets?	The Treasury is pulling cash out	The Treasury is letting cash out
+USCB	T	Is US central bank liquidity rising?	US central bank liquidity is rising	US central bank liquidity is falling
+PLMB	T	Is the Fed's plumbing adding money?	The plumbing is adding	The plumbing is draining
+SWPT	L	Are foreign banks borrowing dollars from the Fed?	Swap lines are being used more	Swap lines are quiet
+BRJ	P	Is the dollar on the way to the top of the world?	The dollar's milkshake is working	The dollar is losing ground
+DXYP	P	Where is the dollar heading?	The dollar looks set to rise	The dollar looks set to fall
+DXY	X	How strong is the dollar, and against whom?	The dollar is getting stronger	The dollar is getting weaker
+DXYK	T	Do all the dollar indexes agree?	The dollar indexes are rising	The dollar indexes are falling
+USDS	T	Is the world short of dollars?	Dollars are short	Dollars are easy to get
+EDCO	T	Is there enough collateral behind eurodollars?	Eurodollar collateral is healthy	Eurodollar collateral is short
+EDSQ	T	Is a eurodollar squeeze on?	Eurodollars are being squeezed	No eurodollar squeeze
+EDIR	T	Where are eurodollar rates going?	Eurodollar rates are rising	Eurodollar rates are falling
+EDPR	P	Where is the dollar heading?	Eurodollars point to a stronger dollar	Eurodollars point to a weaker dollar
+EDBD	T	Do eurodollar bonds see dollar trouble?	Eurodollar bonds favor the dollar	Eurodollar bonds see a weaker dollar
+EDFT	Y	What do eurodollar futures say about rates?	Futures see higher rates	Futures see lower rates
+EDLQ	T	Is eurodollar liquidity rising?	Eurodollar liquidity is rising	Eurodollar liquidity is drying up
+EDPX	P	Where is the dollar heading?	Eurodollars point to a stronger dollar	Eurodollars point to a weaker dollar
+EDBK	R	Are the eurodollar banks healthy?
+ED	T	Is the eurodollar system tightening?	The eurodollar system is tightening	The eurodollar system is easing
+EDPL	A	Is the eurodollar system working as it should?	The eurodollar plumbing is under strain	The eurodollar plumbing works
+EDIB	M	Where is interbank money getting dearer?
+DXYF	P	Where is the dollar heading?	The dollar looks set to rise	The dollar looks set to fall
+CBIR	M	Which currency is cheap to borrow, and which pays?
+EUPR	P	Where is the euro heading?	The euro looks set to rise	The euro looks set to fall
+FX	X	Which currencies are strong?	The dollar is getting stronger	The dollar is getting weaker
+FUND	X	Are the funding currencies being borrowed or paid back?	The yen is falling, carry trades are on	The yen is rising, carry trades are closing
+JPY	X	Is the yen turning?	The yen is falling	The yen is rising
+REER	M	Which currency is dear in real terms?
+ROC3	X	Do currencies say risk on or risk off?	Currencies say risk on	Currencies say risk off
+ROC1	X	Do currencies say risk on or risk off?	Currencies say risk on	Currencies say risk off
+SING	M	Is Singapore, Asia's money center, growing?
+SDR	X	Is the dollar rising against the world's basket?	The dollar is rising against the basket	The dollar is falling against the basket
+SWE	X	Does Sweden's currency show carry money?	The krona is strong	The krona is weak
+CHF	X	Is the franc being borrowed for carry trades?	The franc side looks strong	The franc side looks weak
+TWD	X	Is the Taiwan dollar funding carry trades?	Taiwan points up	Taiwan points down
+YEN	X	Is the yen turning, by its critical pairs?	The yen is falling, which feeds risk assets	The yen is rising, which starves risk assets
+JPN	T	Is Japan feeding risk assets?	Japan feeds risk assets	Japan is pulling money home
+BTPB	A	Is Italy's spread over Germany a warning?	The spread is warning	The spread is calm
+BANK	R	Do bank stocks show rising liquidity?
+CAPD	C	Are banks putting their capital to work?	Banks are deploying capital	Banks are holding back
+TGHT	A	Are banks tightening loans?	Banks are tightening	Banks are easing
+HYXU	L	Is high yield outside the US rising?	Foreign high yield is rising	Foreign high yield is falling
+CBK2	C	Are commercial banks growing?	Banks are growing	Banks are shrinking
+CBK3	C	Are commercial banks growing?	Banks are growing	Banks are shrinking
+CBK1	C	Are commercial banks growing?	Banks are growing	Banks are shrinking
+CYLD	A	Are corporate borrowing costs rising?	Company borrowing costs are rising	Company borrowing costs are falling
+EEMS	P	Does credit see good markets ahead?	Credit points up	Credit points down
+CRNC	A	Is a credit crunch on?	A credit crunch is on	No credit crunch
+CRSK	A	Is credit risk rising?	Credit risk is high	Credit risk is low
+CSPR	A	Are credit spreads warning?	Spreads are warning	Spreads are calm
+CRMK	A	Is the credit market under stress?	The credit market is stressed	The credit market is calm
+DLQ	A	Are borrowers falling behind?	More borrowers fall behind	Fewer borrowers fall behind
+DFLT	A	Are loans going bad?	Loans are going bad	Loans are being repaid
+FALN	R	Are fallen angel bonds beating stocks?
+FLOT	L	Are floating-rate loans rising?	Floating loans are rising	Floating loans are falling
+GCRD	A	Is credit under stress around the world?	World credit is stressed	World credit is calm
+JNK	R	Do junk bonds show appetite for risk?
+HYF	R	Which high yield funds lead?
+ICE	A	Do investors believe the economy is in dire shape?	Bond investors see trouble	Bond investors see no trouble
+LGRY	M	Where are loans growing?
+LGRC	M	Where are loans growing?
+PRC3	H	How are the private credit companies doing?
+PDEA	R	How are exchanges, brokers and dealers doing?
+PRCR	H	How are the private credit companies doing?
+KRE	L	Are regional banks healthy?	Regional banks are rising	Regional banks are falling
+RN4	C	Are bank balance sheets growing?	Bank balance sheets are growing	Bank balance sheets are shrinking
+SRLN	R	Are senior loans rising?
+BOND	R	What are bonds saying about the economy?
+BUYB	H	Is it time for the bonds you want to buy?
+BTRS	T	Do Treasuries back the stock market?	Treasuries back stocks	Treasuries don't back stocks
+BCRP	R	Do corporate bonds show a healthy stock market?
+BSOV	R	Are sovereign bonds being dumped?
+CBND	R	Which corporate bonds lead?
+EMB	R	Is money going into emerging market bonds?
+EUCB	R	Which European corporate bonds lead?
+EUBD	T	Are European bonds rising?	European bonds are strong	European bonds are weak
+GBDM	R	Which bond markets lead?
+GBND	A	Are the world's bonds under stress?	World bonds are under stress	World bonds are calm
+GOVT	T	Are government bonds rising?	Government bonds are strong	Government bonds are weak
+IGOV	L	Are world government bonds rising?	World government bonds are rising	World government bonds are falling
+GVTF	R	Which government bond fund leads?
+HINC	R	Which high income funds lead?
+SBND	T	How strong are stocks, measured by bonds?	Bonds say stocks are strong	Bonds say stocks are weak
+SEC	T	Are banks and the Fed buying government securities?	Securities holdings are growing	Securities holdings are shrinking
+SOVB	R	Which sovereign bond funds lead?
+TFUT	Y	Where do Treasury futures see rates?	Futures point to higher yields	Futures point to lower yields
+USBD	T	Are US bonds rising?	US bonds are strong	US bonds are weak
+VBND	R	Which Vanguard bond fund leads?
+LTT	L	Are long Treasuries rising?	Long Treasuries are rising	Long Treasuries are falling
+MA	T	How many stocks stand above their averages?	More stocks stand above their averages	Fewer stocks stand above their averages
+BRTH	T	Is the market broad or thin?	The market is broad	The market is thin
+BUYK	T	Are companies buying back stock?	Buybacks are rising	Buybacks are falling
+BUYP	T	Is buying pressure rising?	Buyers are pushing	Buyers are stepping back
+DIP	T	Are people buying the dip?	The dip is being bought	The dip is not being bought
+EURP	T	How are traders placed in the euro?	Traders are long the euro	Traders are short the euro
+PCR	A	Is there fear or greed in options?	Options show fear	Options show greed
+GPOS	L	How are traders placed in gold?	Traders are adding gold	Traders are cutting gold
+LOWS	A	Are new lows spreading?	New lows are spreading	New lows are rare
+BURY	A	Does Burry's math say stocks are overvalued?	Stocks are getting dearer by these measures	Stocks are getting cheaper by these measures
+NQSU	L	Are Nasdaq stocks rising?	Most Nasdaq stocks rise	Most Nasdaq stocks fall
+OI	L	Is money flowing into gold futures?	Gold interest is rising	Gold interest is falling
+PE	A	Are stocks dear for what they earn?	Stocks are getting dearer	Stocks are getting cheaper
+POS2	T	How are traders placed in bitcoin and the euro?	Traders are long	Traders are short
+POS1	T	How are traders placed in dollar rates?	Traders bet on higher rates	Traders bet on lower rates
+RTIN	T	Are retail investors buying?	Retail investors are buying	Retail investors are leaving
+SELL	A	Is selling pressure rising?	Sellers are pushing	Sellers are quiet
+SENT	T	Is the mood good or bad?	The mood is good	The mood is bad
+VSET	A	Is volatility being priced up?	Volatility is being priced up	Volatility is being priced down
+SPEC	L	How strong is speculation?	Speculation is rising	Speculation is fading
+STK	T	Is the market healthy under the surface?	The market is healthy inside	The market is weak inside
+T1PC	L	What are the top 1% doing?	The top 1% are buying	The top 1% are selling
+ZEW	M	How do investors feel about each economy?
+CMDT	T	Are commodities rising?	Commodities are rising	Commodities are falling
+COP	T	Is copper strong?	Copper is rising	Copper is falling
+COPP	P	Where is copper heading?	Copper looks set to rise	Copper looks set to fall
+ENRG	R	Which energy stocks lead?
+FERT	R	How are fertilizer stocks doing?
+FRT	T	Is freight moving?	Freight is strong	Freight is weak
+GCMP	T	Are commodity prices rising around the world?	Commodity prices are rising	Commodity prices are falling
+GCSG	T	Do the growth commodities signal growth?	Commodities signal growth	Commodities signal a slowdown
+FRTT	T	Are goods moving around the world?	Goods are moving	Goods are slowing
+GPRE	P	Where is gold heading?	Gold looks set to rise	Gold looks set to fall
+GOLD	T	Is gold pumping?	Gold is pumping	Gold is falling
+GBOT	U	Has gold bottomed, ahead of stocks?	Gold is strong	Gold is weak
+OIL	T	Is oil strong?	Oil is strong	Oil is weak
+OILP	P	Where is oil heading?	Oil looks set to rise	Oil looks set to fall
+OILC	M	Who is pumping more oil?
+PULP	L	Are pulp and paper prices rising?	Paper prices are rising	Paper prices are falling
+PMF	R	Which precious metal funds lead?
+PM	T	Are precious metals strong?	Precious metals are rising	Precious metals are falling
+FRT1	T	Is world freight rising?	World freight is rising	World freight is falling
+AFR	L	Is Africa rising?	Africa is rising	Africa is falling
+BRZ	L	Does Brazil show healthy commodity exporters?	Brazil is growing	Brazil is slowing
+CHIL	P	Does Chile warn of a turn in the world economy?	Chile sees a healthy world economy	Chile warns of a turn down
+CHNL	T	Is China adding liquidity?	China is adding liquidity	China is draining liquidity
+CETF	R	Which country funds lead?
+DUB	R	How is Dubai doing?
+EMGR	C	Are emerging economies growing?	Emerging economies are growing	Emerging economies are slowing
+EMLQ	T	Are dollars flowing into emerging markets?	Dollars flow into emerging markets	Dollars flow out of emerging markets
+EM	R	Do emerging markets show appetite for risk?
+EUR	C	How is Europe doing?	Europe is doing well	Europe is doing badly
+EUGV	C	How is Europe's economy doing?	Europe's economy is improving	Europe's economy is worsening
+EUGR	M	Where in Europe is there growth?
+FIN	C	Does Finland show a healthy world?	Finland is improving	Finland is worsening
+FRA	C	How is France doing?	France is improving	France is worsening
+FRON	R	Which frontier markets lead?
+GER	P	Does Germany show a turn in world liquidity?	Germany points up	Germany points down
+CHNG	C	Is China growing?	China is growing	China is slowing
+PACG	C	Is the Pacific growing?	The Pacific is growing	The Pacific is slowing
+HK	P	Does Hong Kong show appetite for risk?	Hong Kong says risk on	Hong Kong says risk off
+IFO	L	How do German companies feel?	German companies feel good	German companies feel bad
+IND	T	Is India rising?	India is rising	India is falling
+INDO	L	Is Indonesia rising?	Indonesia is rising	Indonesia is falling
+ITA	C	How is Italy doing?	Italy is doing well	Italy is doing badly
+LATM	L	Is Latin America rising?	Latin America is rising	Latin America is falling
+MOR	C	How is Morocco's economy doing?	Morocco is improving	Morocco is worsening
+MORX	L	Is Morocco's stock market rising?	Morocco's stocks are rising	Morocco's stocks are falling
+NETH	C	Does the Netherlands show healthy trade?	The Netherlands is improving	The Netherlands is worsening
+PAC	R	Which Pacific markets lead?
+PERU	P	Do Peru and Chile see a healthy world economy?	Peru and Chile see a healthy world	Peru and Chile warn of a turn down
+KOR	P	Does South Korea warn of a fall?	South Korea sees no trouble	South Korea warns of trouble
+SPA	C	How is Spain doing?	Spain is improving	Spain is worsening
+UK	C	How is the United Kingdom doing?	The UK is improving	The UK is worsening
+CHN	C	How is China doing?	China is doing well	China is doing badly
+ALTS	T	Is it altcoin season?	Altcoins are gaining share	Altcoins are losing share
+BTCL	P	Does world liquidity favor Bitcoin?	Liquidity favors Bitcoin	Liquidity works against Bitcoin
+BTC	P	Is Bitcoin near a top or a bottom?	The signs favor Bitcoin	The signs are against Bitcoin
+CRYP	P	Is crypto near a top or a bottom?	The signs favor crypto	The signs are against crypto
+CDOM	T	Which crypto projects gain share?	Crypto projects are gaining share	Crypto projects are losing share
+ETHT	H	How are the Ethereum treasury companies doing?
+MATI	P	What drives Polygon, and does it help now?	The drivers favor Polygon	The drivers are against Polygon
+SECT	R	Do sector tops say a crypto top is near?
+3X	R	Which triple-leverage funds are running?
+BLK	R	Which BlackRock funds lead?
+KCE	L	Are capital markets stocks rising?	Capital markets are rising	Capital markets are falling
+CWB	L	Are convertible bonds rising?	Convertibles are rising	Convertibles are falling
+GETF	R	Which world funds lead?
+CHII	L	Is world trade building?	China building is rising	China building is falling
+HEDG	R	Which hedge fund strategies work?
+IPO	L	Is the new-listings market open?	New listings are doing well	New listings are doing badly
+ISHG	R	Which world funds lead?
+MOMF	R	Is momentum working?
+PIMC	R	Which Pimco funds lead?
+XRT	L	Is the shopper spending?	Retail stocks are rising	Retail stocks are falling
+SPDR	R	Which sectors lead?
+SPAC	R	Are SPACs alive?
+ISH1	R	Which iShares funds lead?
+ISH3	R	Which iShares funds lead?
+ISH2	R	Which iShares funds lead?
+VNGF	R	Which Vanguard funds lead?
+WETF	R	Which world funds lead?
+CRE	L	Is commercial real estate healthy?	Commercial real estate is rising	Commercial real estate is falling
+HOUS	C	How is US housing doing?	Housing is strong	Housing is weak
+HPRE	P	Where is housing heading?	Housing looks set to rise	Housing looks set to fall
+STRT	C	Are homes being built?	Building is rising	Building is falling
+MSPR	L	Are mortgages dear next to Treasuries?	Mortgages are getting dearer next to Treasuries	The mortgage gap is closing
+RETR	R	Which countries' real estate leads?
+RTYP	R	Which kind of real estate leads?
+REIT	R	Which real estate leads?
+IMPP	M	Where are import prices rising?
+FOOD	M	Where is food getting dearer?
+GINF	M	Where is inflation rising?
+INFC	M	Where is inflation rising?
+INFP	P	Where is US inflation heading?	Inflation looks set to rise	Inflation looks set to fall
+INFL	C	Is US inflation coming down?	Inflation pressure is high	Inflation pressure is low
+JINF	A	Is Japan's inflation spiking, the end of a crypto rally?	Japan's inflation is rising	Japan's inflation is falling
+MISR	L	How miserable is the US household?	Misery is rising	Misery is falling
+PPI	M	Where are producer prices rising?
+XUS	R	Which markets outside the US lead?
+BMAT	R	Do basic materials signal growth?
+DM	R	Which developed markets lead?
+IDXT	R	Which kind of stock index leads?
+EQW	R	Does the average stock keep up with the big ones?
+EUST	R	Which European markets lead?
+FTSE	R	Which FTSE indexes lead?
+FUT	T	Do futures point to risk on?	Futures say risk on	Futures say risk off
+GEQ	R	Which world stock groups lead?
+GSMR	R	Which stock markets earned the most?
+NTR	R	Which countries earned the most?
+GMAT	R	Which materials companies and markets lead?
+GSTK	R	Which stock markets lead?
+GS	R	Which Goldman Sachs indexes lead?
+SETL	R	Where do the option settlements stand?
+INDS	R	Are industrials leading?
+INDG	R	Which industrials lead around the world?
+LEIS	R	Is money being spent on leisure?
+MAG7	L	Are the seven largest technology stocks rising?	The seven are rising	The seven are falling
+MICR	R	Do the smallest stocks take part?
+MOM	R	Is momentum working?
+NQIX	R	Which Nasdaq groups lead?
+NQGI	R	Which countries lead on Nasdaq's indexes?
+NQI2	R	Which Nasdaq groups lead?
+SCG	R	Is small cap growth working?
+SMKT	R	Which stock markets lead?
+TRET	R	What earned the most with dividends counted?
+WMKT	L	Are world markets rising?	World markets are rising	World markets are falling
+INDX	R	Which indexes lead?
+SMLC	R	Are small caps cracking first?
+AUTO	C	Are cars being sold?	Car sales are strong	Car sales are weak
+CCON	M	Where are consumers confident?
+CSPD	C	Is the consumer spending?	Consumers are spending	Consumers are cutting back
+CONF	M	Where is confidence rising?
+CNS1	M	How do consumers feel?
+CNS	C	Is the US consumer healthy?	The consumer is healthy	The consumer is weak
+CSRV	L	How confident are consumers?	Consumers are confident	Consumers are worried
+EMPL	C	Are Americans working?	Employment is strong	Employment is weak
+RTL	C	Are stores selling or piling up stock?	Stores are busy	Stores are slow
+RSI	C	Are stores selling or piling up stock?	Stores are busy	Stores are slow
+RSY	M	Where are shops selling more?
+USCN	C	Is the US consumer healthy?	The consumer is healthy	The consumer is weak
+UNEM	M	Where is unemployment rising?
+UPRE	P	Is a wave of layoffs starting?	Layoffs look set to rise	No wave of layoffs showing
+UPER	M	Where are more people out of work?
+UROW	M	Where is unemployment rising?
+BCI	M	Where are companies confident?
+CAPU	C	How hard are US factories working?	Factories are busy	Factories are idle
+CINV	M	Where are stocks of goods building?
+FORD	M	Where are factory orders rising?
+NORD	M	Where are new orders rising?
+DURG	C	Are durable goods being ordered?	Orders are strong	Orders are weak
+FACO	M	Where are factory orders rising?
+GCAP	M	Where are factories slowing first?
+GNO1	M	Where are new orders rising?
+GNO2	M	Where are new orders rising?
+GPMI	M	Where is industry growing?
+IPRO	M	Where is industry making more?
+IPY1	M	Where is industry making more?
+IPY2	M	Where is industry making more?
+ISEN	L	How does industry feel?	Industry feels good	Industry feels bad
+INVT	C	Are stocks of goods piling up?	Inventories are building	Inventories are being run down
+ISAL	A	Are goods piling up unsold?	Goods are piling up unsold	Goods are selling
+ISM	C	Is US industry growing?	Industry is growing	Industry is shrinking
+MANI	C	Is US manufacturing turning, ahead of the rest?	Manufacturing is strong	Manufacturing is weak
+MNO	C	Are factories getting new orders?	Orders are strong	Orders are weak
+MPMI	M	Where is manufacturing growing?
+MPRM	M	Where are factories making more?
+MPRY	M	Where are factories making more?
+NO52	C	Are new orders coming in?	Orders are strong	Orders are weak
+NO3	C	Are new orders coming in?	Orders are strong	Orders are weak
+PMI	M	Where is business growing?
+PMIC	L	Is China's business growing?	China's business is growing	China's business is shrinking
+PMCO	M	Where is business growing?
+PMSV	M	Where are services growing?
+USIS	C	Is US business growing?	US business is growing	US business is shrinking
+USPM	C	Is US business growing?	US business is growing	US business is shrinking
+L681	T	What does the cyan list say about stocks?	The cyan list is strong	The cyan list is weak
+L716	T	What does the orange list say about stocks?	The orange list is strong	The orange list is weak
+L825	H	How are the pink list's picks doing?
+L826	T	What does the green list say about stocks?	The green list is strong	The green list is weak
+L877	T	What does the purple list say about stocks?	The purple list is strong	The purple list is weak
+L913	T	What does the blue list say about stocks?	The blue list is strong	The blue list is weak
+GWL	T	What does your world list say?	Your world list is strong	Your world list is weak
+WL	T	What does your main watchlist say?	Your watchlist is strong	Your watchlist is weak
+ALOC	R	Do big allocators say risk on or risk off?
+GRSK	A	Is risk rising around the world?	World risk is high	World risk is low
+MINE	T	What do the ratios you built say?	Your ratios say risk on	Your ratios say risk off
+MINV	R	Is money hiding in low volatility?
+RN5	T	Do the risk ratios say risk on or off?	The ratios say risk on	The ratios say risk off
+RSKI	A	Is risk rising?	Risk is high	Risk is low
+ROFF	A	Are the yen and the dollar rising together, the sign of a scramble for cash?	Risk is coming off	No rush to safety
+RORO	T	Is the market risk on or risk off?	The market is risk on	The market is risk off
+ROIN	T	Are institutions risk on or risk off?	Institutions are risk on	Institutions are risk off
+ROPR	P	Is risk about to come on or off?	Risk on lies ahead	Risk off lies ahead
+ROCT	T	Is the carry trade on or closing?	The carry trade is on	The carry trade is closing
+ROGI	T	Are world investors risk on or risk off?	World investors are risk on	World investors are risk off
+RUN	A	Is money running for safety?	Money is running for safety	Money is not running for safety
+2Y	T	Where is the 2-year yield going?	The 2-year yield is rising	The 2-year yield is falling
+3Y	T	Do 3-year yields show appetite for risk?	3-year yields show appetite for risk	3-year yields show caution
+DEPO	M	Where do banks pay more on deposits?
+EUYC	L	Is Europe's yield curve steepening?	Europe's curve is steepening	Europe's curve is flattening
+FEXP	P	What will the Fed do?	Markets see higher Fed rates	Markets see lower Fed rates
+FRAT	T	Where is the Fed holding rates?	Fed rates are rising	Fed rates are falling
+FPRE	P	What will the Fed do next?	The signals say hikes	The signals say cuts
+FEDR	T	Where are the Fed's own rates?	The Fed's rates are rising	The Fed's rates are falling
+FWD	Y	Where do forward rates see yields?	Forwards see higher yields	Forwards see lower yields
+FUTP	P	What will the Fed do next?	The signals say hikes	The signals say cuts
+G10Y	M	Where are 10-year yields rising?
+G2Y	M	Where are 2-year yields rising?
+GDEP	M	Where do deposit rates drain liquidity?
+SRVX	L	How nervous is the swap market?	The swap market is nervous	The swap market is calm
+EURI	L	Where are Europe's rates heading?	Europe's rates look set to rise	Europe's rates look set to fall
+IRS	Y	What do swaps say about rates?	Swaps see higher rates	Swaps see lower rates
+INTR	M	Which central banks are raising rates?
+FFUT	P	What will the Fed do next?	The signals say hikes	The signals say cuts
+RN3	A	Is funding under stress?	Funding is under stress	Funding is calm
+TP1	T	Are investors asking more to hold long bonds?	The term premium is rising	The term premium is falling
+TP2	T	Are investors asking more to hold long bonds?	The term premium is rising	The term premium is falling
+TSY	Y	What is the Treasury market saying?	Treasury yields are rising	Treasury yields are falling
+USBY	Y	What shape is the US yield curve?	US yields are rising	US yields are falling
+USY	Y	What shape is the US yield curve?	US yields are rising	US yields are falling
+USTS	T	Who holds and buys Treasuries?	Treasury holdings are growing	Treasury holdings are shrinking
+USYC	Y	Is the yield curve warning of a recession?	The curve is steepening	The curve is flattening or upside down
+YCPR	L	Is the yield curve warning of a recession?	The curve is steepening	The curve is flattening
+YC	P	What do the yield curves say comes next?	The curves point to growth	The curves point to a slowdown
+YLDW	M	Where are yields rising?
+YLD	Y	What are yields and credit saying?	Yields are rising	Yields are falling
+ACCU	H	Are the stocks you accumulate working?
+GRID	H	How are the electric grid stocks doing?
+WSTK	H	How are the stocks you watch doing?
+ADV	R	Are companies spending on advertising?
+AIHF	H	How are the AI hedge fund stocks doing?
+AI	H	How are your AI stocks doing?
+AIR	R	How are airport stocks doing?
+SAFE	H	Does the crisis-proof portfolio hold up?
+DEF	R	How are defense stocks doing?
+DRON	H	How are the drone stocks doing?
+DRUG	R	Which drug makers lead?
+POWL	H	How would Powell's holdings have done?
+FIDP	H	How is the Fidelity portfolio doing?
+HOLD	H	How are your holdings doing?
+INFR	R	How are infrastructure stocks doing?
+KPF	H	How is your portfolio doing?
+MED	R	How are medical stocks doing?
+MISL	H	How are the missile stocks doing?
+MYPF	H	How is your portfolio doing?
+NITE	R	How are night life stocks doing?
+PARK	H	Is parked cash earning its keep?
+PROF	H	How is the professional portfolio doing?
+QTM4	H	How are the quantum stocks doing?
+QTM	H	How are the quantum stocks doing?
+RARE	H	How are the rare earth stocks doing?
+SFSC	H	Do the safe sectors hold up?
+SHRT	R	Is it paying to be short the S&P 500?
+WBUY	H	Are the stocks you want to buy getting cheaper?
+UTIL	R	Is money hiding in utilities?
+VNGP	H	How is the Vanguard portfolio doing?
+WPN	H	How are the weapons stocks doing?
+ZOMB	H	Are the zombie companies dying?
+BNKR	M	Where are bankruptcies rising?
+CYCL	C	Where is the US in its business cycle?	The cycle is in good shape	The cycle is weakening
+COIN	L	Is the US economy growing now?	The economy is growing	The economy is slowing
+CPR1	C	Are company profits growing?	Profits are growing	Profits are shrinking
+CPR	C	Are company profits growing?	Profits are growing	Profits are shrinking
+EPS	C	Are earnings growing?	Earnings are growing	Earnings are shrinking
+ECIX	C	How is the US economy doing?	The economy is strong	The economy is weak
+ECON	C	How is the US economy doing?	The economy is strong	The economy is weak
+ECTR	P	Is the US economy about to turn?	The economy points up	The economy points down
+EXCO	C	Is the US expanding or contracting?	The US is expanding	The US is contracting
+LEAD	P	What do the leading indicators say comes next?	The leaders point up	The leaders point down
+NBER	C	Is this a recession turning point?	No recession in these figures	These figures look like a recession
+RECF	R	Do recession funds see a recession?
+REC	A	Is a recession coming?	Recession signs are on	Recession signs are off
+RECS	R	Do the recession warning stocks warn?
+SALE	C	Are US companies selling more?	Sales are growing	Sales are shrinking
+USGD	C	Do all the GDP measures agree?	GDP is growing	GDP is slowing
+USEH	C	Is the US economy healthy?	The economy is healthy	The economy is weak
+USGV	C	What do the government's figures say?	The figures are strong	The figures are weak
+SLOW	A	Is the economy slowing down?	The economy is slowing	The economy is not slowing
+TRAD	M	Whose trade is improving?
+CACC	M	Whose current account is improving?
+CAGD	M	Whose current account is improving?
+DEBT	M	Where is debt growing against the economy?
+ECUR	C	How are economies doing now?	Conditions are good	Conditions are bad
+RGDP	M	Whose reserves are growing against GDP?
+RDBT	M	Who can cover their foreign debt?
+FXR	M	Whose reserves are growing?
+RM3	M	Whose money is backed by reserves?
+FINV	T	Is foreign money coming in?	Foreign money is coming in	Foreign money is leaving
+GDPQ	M	Which economies are growing?
+GDM3	M	Whose currency is backed by its economy?
+GDPY	M	Which economies are growing?
+GHLT	C	Is the world economy healthy?	The world economy is healthy	The world economy is weak
+GEXC	C	Is the world expanding or contracting?	The world is expanding	The world is contracting
+GGDP	M	Which economies are growing?
+GGRW	C	Is world growth rising?	World growth is rising	World growth is slowing
+GIND	C	What do the world indicators say?	World indicators are strong	World indicators are weak
+TOT	M	Whose exports buy more?
+GRES	M	Who is buying gold?
+GOVB	M	Whose budget is improving?
+GDPM	M	Which economies are growing now?
+TIC	T	Is foreign money buying US assets?	Foreign money is buying US assets	Foreign money is leaving US assets
+TOT2	M	Whose exports buy more?
+SHRP	L	Are share prices rising?	Share prices are rising	Share prices are falling
+WRLD	M	How is the world doing?
