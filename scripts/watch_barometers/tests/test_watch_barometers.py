@@ -243,6 +243,25 @@ class Yields(unittest.TestCase):
         self.assertFalse([s for s, _ in feeds.due(b, ["TVC:DE02Y"], today + 60)])
 
 
+class Lean(unittest.TestCase):
+    def test_a_shared_list_leaves_aws_once_a_run(self):
+        import io
+        asked = []
+
+        def get(**kw):
+            asked.append(kw["Key"])
+            return {"Body": io.BytesIO(b'{"map":{}}'), "ContentLength": 10, "LastModified": 1}
+        read, kept = feeds.lean(get, {}), "data/symbol-map.json"
+        for _ in range(500):
+            o = read(Bucket="b", Key=kept)
+            self.assertEqual((o["Body"].read(), o["LastModified"]), (b'{"map":{}}', 1))
+        self.assertEqual(asked, [kept])
+        for k in ("data/warm/tv-bars/x.json", "data/series-cache/a1/x.json"):      # a row's own history is read as before
+            read(Bucket="b", Key=k), read(Bucket="b", Key=k)
+        read(Bucket="b", Key=kept, Range="bytes=0-3")
+        self.assertEqual(len(asked), 6)
+
+
 class Store(unittest.TestCase):
     def test_it_writes_nowhere_else(self):
         for k, b, w in (("data/watch-barometers.json", ST.BUCKET, 1), ("data/watch-barometers/l/1.json", ST.BUCKET, 1), ("watch-barometers/v1/bank.npz", ST.PRIVATE, 1),

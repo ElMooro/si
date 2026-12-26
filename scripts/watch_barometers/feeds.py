@@ -7,6 +7,7 @@ be out. Once a day the oldest daily rows (at most ASK) are handed to the directo
 from __future__ import annotations
 
 import datetime as D
+import io
 import json
 import re
 import sys
@@ -165,6 +166,29 @@ def due(b, ids, today):
     return sorted(out, key=lambda x: -x[1])
 
 
+def once(kw):
+    """A shared list at the top of data/ (data/<name>.json), asked for whole: the same bytes serve every row of a run."""
+    return set(kw) <= {"Bucket", "Key"} and bool(re.fullmatch(r"data/[^/]+\.json", kw.get("Key") or ""))
+
+
+def lean(get, kept):
+    """Reading, counted. The directory opens a few shared lists (the symbol map above all) again for every row: each leaves AWS once a run."""
+    def counted(**kw):
+        k = (kw.get("Bucket"), kw.get("Key")) if once(kw) else None
+        if k in kept:
+            o, body = kept[k]
+            return {**o, "Body": io.BytesIO(body)}
+        o = get(**kw)
+        ST.READ[0] += 1
+        ST.READ[1] += o.get("ContentLength") or 0
+        if k and (o.get("ContentLength") or 0) <= 8e6:
+            body = o["Body"].read()
+            kept[k] = ({x: y for x, y in o.items() if x != "Body"}, body)
+            return {**o, "Body": io.BytesIO(body)}
+        return o
+    return counted
+
+
 class Reader:
     """The symbol directory's fetch_series with everything but reading taken away."""
 
@@ -172,6 +196,7 @@ class Reader:
         import boto3
         import botocore.config
         real = boto3.client
+        kept = {}
 
         def off(**_):
             raise RuntimeError("this read starts nothing")
@@ -182,14 +207,7 @@ class Reader:
             c = real(name, *a, **k)
             if name == "s3":
                 c.put_object = c.delete_object = c.copy_object = lambda **_: {}
-                get = c.get_object
-
-                def counted(**kw):
-                    o = get(**kw)
-                    ST.READ[0] += 1
-                    ST.READ[1] += o.get("ContentLength") or 0
-                    return o
-                c.get_object = counted
+                c.get_object = lean(c.get_object, kept)
             elif name == "lambda":
                 c.invoke = off
             elif name == "dynamodb":
