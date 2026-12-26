@@ -4,6 +4,7 @@ from pathlib import Path
 from urllib.parse import quote, urlsplit
 import http.client
 import re
+import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -31,6 +32,8 @@ def ask(url, method="GET", headers=None):
 
 
 def main():
+    for a in (["-m", "pip", "install", "-q", "playwright"], ["-m", "playwright", "install", "--with-deps", "chromium"]):      # as the other browser proofs do
+        subprocess.run([sys.executable, *a], check=True, stdout=subprocess.DEVNULL)
     from playwright.sync_api import sync_playwright
     out, bad = [], 0
     src = (ROOT / "cloudflare/workers/justhodl-data-proxy/src/index.js").read_text()
