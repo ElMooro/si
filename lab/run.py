@@ -1,24 +1,22 @@
-import sys,os,json,requests,concurrent.futures as F
-O=sys.argv[1]; H={'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) research'}
-c={**H,'Accept':'application/vnd.sdmx.data+csv;version=1.0.0','Accept-Encoding':'gzip'}
-I='https://api.imf.org/external/sdmx/2.1/data/'
-J={('imf_'+f):(I+f+'/all?startPeriod=2024-10&detail=dataonly',c) for f in ('MFS_IR','MFS_MA','MFS_CBS','PI','LS','PPI','ITG','CPI','QNEA','IL','MFS_DC','MFS_FMP','NSDP')}
-J.update({
- 'bcrpj':('https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PD31893DD/json/2026-10-1/2026-12-20',{'User-Agent':'python-requests/2.32'}),
- 'bcrpj2':('https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PD31893DD/csv',H),
- 'ecb_ras':('https://data-api.ecb.europa.eu/service/data/RAS?lastNObservations=1&format=csvdata&detail=dataonly',H),
- 'ecb_m2':('https://data-api.ecb.europa.eu/service/data/BSI/M..N.V.M20.X.1.U2.2300.Z01.E?startPeriod=2026-06&format=csvdata',H),
- 'ecb_ratings':('https://data-api.ecb.europa.eu/service/data/BSI/M.AT+DE+ES+FR+GR+IT.N.A.L22+L23+M20+M30.X.1.U2.2300.Z01.E?startPeriod=2026-06&format=csvdata',H),
- 'abo_data':('https://asianbondsonline.adb.org/data-portal/',H),
- 'tw10':('https://cpx.cbc.gov.tw/API/DataAPI/Get?FileName=EG2AM01',H),'twlist':('https://data.gov.tw/api/v2/rest/dataset/6028',H),
- 'usdc':('https://stablecoins.llama.fi/stablecoins?includePrices=false',H),
- 'defi':('https://api.llama.fi/protocols',H),
- 'dbn_tw':('https://api.db.nomics.world/v22/search?q=taiwan%20interbank%20rate&limit=20',H),
- 'casa':('https://www.casablanca-bourse.com/robots.txt',H)})
-def go(k):
-    u,h=J[k]
-    try:
-        r=requests.get(u,headers=h,timeout=240); open(O+'/%s.txt'%k,'wb').write(r.content[:60_000_000]); return k,r.status_code,len(r.content),r.content[:110]
-    except Exception as e: return k,'ERR',str(e)[:160]
-with F.ThreadPoolExecutor(8) as ex:
-    for x in ex.map(go,J): print(*x,flush=True)
+import sys,os,json,time
+O=sys.argv[1]; sys.path.insert(0,'scripts/watch_barometers')
+import datetime as D, feeds,daily,stands,grid as G,store as ST,model as M
+ST.put=lambda *a,**k: None
+t0=time.time(); b=feeds.Bank.load(); tv,lists=daily.load_lists()
+rows=sorted({s for _,v in lists.values() for s in v}); today=(D.date.today()-G.EPOCH).days
+ids={s for s in rows if not G.is_expr(s)}|{k for s in rows if G.is_expr(s) for k in G.legs(G.parse(s))}|set(M.CORE)
+like=stands.table(ids)
+for _ in range(3):
+    like.update(stands.table(ids)); ids=ids|{k for s in ids if s in like and len(b.h.get(s,((),()))[0])<52 for k in stands.legs(like[s][1],G)}
+ids=sorted(ids); new=[s for s in ids if s not in b.h]; print('ids',len(ids),'new',len(new),flush=True)
+for s in ids:
+    if s not in b.h: b.m.get(s,{}).pop('tried',None)
+print('extra',feeds.extra(b,ids,today),round(time.time()-t0),flush=True)
+print('us',feeds.us(b,ids,today,full=True),round(time.time()-t0),flush=True)
+print('read',feeds.refresh(b,ids,today,budget=700),round(time.time()-t0),flush=True)
+src={k for l in stands.SECOND.strip().split('\n') for k in stands.legs(l.split(None,2)[2],G)}
+print('blank sources',sorted(k for k in src if len(b.h.get(k,((),))[0])<52),flush=True)
+open(O+'/watch-barometers__v1__bank.npz','wb').write(b.bytes())
+for k in ('data/sp500-history.json',):
+    try: open(O+'/sp500h.json','w').write(json.dumps(ST.get(k))[:3000000])
+    except Exception as e: print(k,e)
