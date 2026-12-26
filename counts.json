@@ -46,31 +46,31 @@
    "old_pass_tried_by_strangers": 0
   },
   "2026-12-26": {
-   "strangers_who_got_something": 1,
-   "refused": 43945,
+   "strangers_who_got_something": 0,
+   "refused": 44665,
    "by_place": {
     "the pages": {
      "got": 0,
-     "refused": 36781
+     "refused": 37399
     },
     "the pages on the second address": {
      "got": 0,
-     "refused": 3679
+     "refused": 3694
     },
     "the data proxy": {
      "got": 0,
-     "refused": 1374
+     "refused": 1460
     },
     "the AI proxy": {
      "got": 0,
-     "refused": 177
+     "refused": 178
     },
     "the price proxy": {
      "got": 0,
      "refused": 0
     },
     "the stored files": {
-     "got": 1,
+     "got": 0,
      "refused": 48
     },
     "the engines' own addresses": {
@@ -87,21 +87,21 @@
   }
  },
  "total_since_the_lock": {
-  "strangers_who_got_something": 1,
-  "refused": 65206,
+  "strangers_who_got_something": 0,
+  "refused": 65926,
   "old_pass_tried_by_strangers": 0
  },
- "looked_at": "2026-12-26T14:23:51.344197+00:00",
- "looks": 14,
+ "looked_at": "2026-12-26T15:27:57.799166+00:00",
+ "looks": 15,
  "covers_until": {
-  "requests": "2026-12-26T14:18:51.344197+00:00",
-  "stored_files": "2026-12-26T11:53:51.344197+00:00",
+  "requests": "2026-12-26T15:22:57.799166+00:00",
+  "stored_files": "2026-12-26T12:57:57.799166+00:00",
   "engine_addresses": "2026-12-26T11:00:00+00:00"
  },
  "alarm": false,
  "last_look": {
   "strangers_who_got_something": 0,
-  "refused": 4390,
+  "refused": 720,
   "why": {}
  },
  "gap": false,
@@ -111,14 +111,18 @@
    "views": "GitHub shows this to the owner only",
    "clones": "GitHub shows this to the owner only"
   },
-  "our_own_runs_today": 218
+  "our_own_runs_today": 234
  },
  "corrected": [
   {
    "day": "2026-12-26",
    "counted_by_mistake": 1,
    "corrected_at": "2026-12-26T03:29:01.036355+00:00"
+  },
+  {
+   "day": "2026-12-26",
+   "counted_by_mistake": 1,
+   "corrected_at": "2026-12-26T15:27:57.799166+00:00"
   }
- ],
- "last_success_seen": "2026-12-26T07:17:36.233057+00:00"
+ ]
 }
