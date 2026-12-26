@@ -126,14 +126,19 @@
     p.parentNode.insertBefore(d, p.nextSibling); return true;
   }
   function mount() {
-    var at = page(location.pathname); if (at === "barometers") return;
+    var at = page(location.pathname); if (at === "barometers" || root.JHWatchEdgeOn) return;
+    root.JHWatchEdgeOn = 1;                                                          // a page that loads this file twice still gets one panel
     Promise.all([get(TOPICS), get(EDGE).catch(function () { return null; })]).then(function (a) {
       var h = html(a[0], a[1], at); if (!h || document.querySelector(".jh-we")) return;
       var d = document.createElement("div"), n = 0; d.innerHTML = h; d = d.firstChild; d.jhFirst = first(a[0], a[1], at);
       (function put() {                                                             // a page that draws itself late, or draws itself again, gets it back
         if (!document.contains(d) && seat(d)) document.body.setAttribute("data-jh-we", at);
         var up = document.querySelector(".jh-we-top"), t = d.jhFirst, h1 = document.querySelector("h1");
-        if (n > 1 && !up && t && document.contains(d) && d.getBoundingClientRect().top - (h1 && h1.offsetHeight ? h1.getBoundingClientRect().bottom : 0) > 420) { up = document.createElement("div"); up.innerHTML = strip(t); up = up.firstChild; up.onclick = function (e) { e.preventDefault(); d.scrollIntoView({ behavior: "smooth", block: "start" }); }; seat(up); }
+        if (n > 1 && !up && t && document.contains(d) && d.getBoundingClientRect().top - (h1 && h1.offsetHeight ? h1.getBoundingClientRect().bottom : 0) > 420) { up = document.createElement("div"); up.innerHTML = strip(t); up = up.firstChild; up.onclick = function (e) { e.preventDefault(); d.scrollIntoView({ behavior: "smooth", block: "start" }); }; seat(up); 
+          if (up.getBoundingClientRect().top + scrollY > 900) {                      // pictures stand above the title itself: over the first of them
+            var big = [].filter.call(document.querySelectorAll("section,[class*=jev],[class*=glance],[class*=map]"), function (x) { var r = x.getBoundingClientRect(); return r.height > 200 && r.width > 280 && !x.contains(up) && !x.closest("nav,.jh-we"); }).sort(function (x, y) { return x.getBoundingClientRect().top - y.getBoundingClientRect().top; })[0];
+            if (big) { while (big.parentElement !== document.body && !big.parentElement.contains(up) && Math.abs(big.parentElement.getBoundingClientRect().top - big.getBoundingClientRect().top) < 40) big = big.parentElement; big.parentNode.insertBefore(up, big); if (big.parentElement === document.body) { up.style.margin = "12px auto"; up.style.maxWidth = Math.round(big.getBoundingClientRect().width) - 32 + "px"; } }
+          } }
         if (n++ < 9) setTimeout(put, n < 5 ? 900 : 3000);
       })();
     }).catch(function (x) { if (root.console) root.console.warn("watchlist lines:", x && x.message || x); });

@@ -1,7 +1,9 @@
 import asyncio,json,os
 from playwright.async_api import async_playwright
-async def main(P,S,O,cookie,headers_for,W=10):
-    out=[]; q=list(P['sweep']); vp=P.get('sweep_size',[1440,900])
+async def main(P,S,O,cookie,headers_for):
+    for vp in P.get('sweep_sizes',[[1440,900]]): await one(P,S,O,cookie,headers_for,vp)
+async def one(P,S,O,cookie,headers_for,vp,W=10):
+    out=[]; q=list(P['sweep'])
     async with async_playwright() as p:
         b=await p.chromium.launch(channel='chrome')
         T={}
