@@ -82,21 +82,31 @@
     return "<div style='min-width:0;padding:10px 12px;border:1px solid rgba(127,140,165,.22);border-radius:9px'><div style='color:#a7adba;font-size:12.5px'>" + esc(t.q) + "</div><div style='font-weight:700;color:" + color(t) + "'>" + esc(say(t)) + "</div>" + bar(t) + "<div style='font-size:12px;color:" + GREY + "'>" + (ok(p) ? "After readings like this " + esc(t.hit) + " " + pct(p) + " of the time since " + t.cut + ", usual " + pct(u) + "." : "") + (t.v === "held" ? " Held up in both periods." : t.v === "leans" ? " Leaned the right way in both." : "") + "</div>" + (l ? "<a href='" + href(l[0]) + "' style='font-size:12px;color:" + BLUE + "'>" + t.n + " lists, first " + esc(l[1]) + "</a>" : "") + "</div>";
   }
   function rank(t) { return (t.v === "held" ? 0 : t.v === "leans" ? 100 : 200) - Math.abs(t.now - 50); }
-  function html(doc, edge, at) {
+  function plan(doc, edge, at) {
     var T = {}; (doc && doc.topics || []).forEach(function (t) { if (ok(t.now)) T[t.id] = t; });
-    var ids = ((doc && doc.pages || {})[at] || []).filter(function (k) { return T[k]; }); if (!ids.length) return "";
+    var ids = ((doc && doc.pages || {})[at] || []).filter(function (k) { return T[k]; });
     var e = (edge && edge.engines || []).filter(function (x) { return x.page === at; })[0], all = ids.length > 5;
     if (all) ids.sort(function (a, b) { return rank(T[a]) - rank(T[b]); });
     if (e && e.topic && e.topic.adds && T[e.topic.id]) ids = [e.topic.id].concat(ids.filter(function (k) { return k !== e.topic.id; }));      // the subject its lists were shown to help with
+    return { T: T, ids: ids, e: e, all: all };
+  }
+  function first(doc, edge, at) { var p = plan(doc, edge, at); return p.T[p.ids[0]]; }
+  function html(doc, edge, at) {
+    var p = plan(doc, edge, at), T = p.T, ids = p.ids, e = p.e, all = p.all; if (!ids.length) return "";
     var first = ids[0], rest = ids.slice(1), grid = "<div style='display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px;margin-top:12px'>";
-    return "<section class='jh-we' data-jh-chrome='1' style='margin:14px 0;padding:14px 18px;border:1px solid rgba(127,140,165,.28);border-left:3px solid " + color(T[first]) + ";border-radius:10px;background:#0f1218;font:14px/1.5 Inter,system-ui,sans-serif;color:#e8ebf1;text-align:left'><div style='font-size:12px;color:#a7adba;margin-bottom:6px'>What your watchlists say here <span style='color:" + GREY + "'>· " + T[first].n + " lists read as one</span></div>" + brief(T[first], e, T) +
+    return "<section class='jh-we' id='jh-we' data-jh-chrome='1' style='margin:14px 0;padding:14px 18px;border:1px solid rgba(127,140,165,.28);border-left:3px solid " + color(T[first]) + ";border-radius:10px;background:#0f1218;font:14px/1.5 Inter,system-ui,sans-serif;color:#e8ebf1;text-align:left'><div style='font-size:12px;color:#a7adba;margin-bottom:6px'>What your watchlists say here <span style='color:" + GREY + "'>· " + T[first].n + " lists read as one</span></div>" + brief(T[first], e, T) +
       (rest.length ? all ? "<details style='margin-top:12px'><summary style='cursor:pointer;color:" + BLUE + "'>The other " + rest.length + " subjects of your lists</summary>" + grid + rest.map(function (k) { return small(T[k]); }).join("") + "</div></details>" : grid + rest.map(function (k) { return small(T[k]); }).join("") + "</div>" : "") + "</section>";
   }
-  var api = { version: "2.1.0", html: html, page: page, say: say, proof: proof, small: small, full: full, brief: brief, color: color, side: side, rank: rank };
+  var api = { version: "2.1.0", html: html, page: page, say: say, proof: proof, small: small, full: full, brief: brief, strip: strip, color: color, side: side, rank: rank };
   root.JHWatchEdge = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (!root.document) return;
   function get(u) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
+  /* one line under the title where the engine's own pictures stand before the panel: the answer, and the way to it */
+  function strip(t) {
+    var b = t.odds[1], p = b[1][fifth(t.now)][0];
+    return "<a href='#jh-we' class='jh-we-top' data-jh-chrome='1' style='display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:12px 0;padding:9px 14px;border:1px solid rgba(127,140,165,.28);border-left:3px solid " + color(t) + ";border-radius:9px;background:#0f1218;font:13.5px/1.45 Inter,system-ui,sans-serif;color:#c3c8d2;text-decoration:none;text-align:left'><span>Your " + (t.n > 1 ? t.n + " lists" : "list") + " on this</span><b style='font-size:15px;color:" + color(t) + "'>" + esc(say(t)) + "</b><span style='display:inline-block;position:relative;width:110px;height:6px;border-radius:3px;background:rgba(127,140,165,.28)'><i style='position:absolute;left:" + t.now + "%;top:-4px;height:14px;width:4px;margin-left:-2px;border-radius:2px;background:" + color(t) + "'></i></span><b style='color:#e8ebf1'>" + Math.round(t.now) + "</b>" + (ok(p) ? "<span>" + esc(t.hit) + " " + pct(p) + " of the time after readings like this, usual " + pct(b[0][0]) + "</span>" : "") + "<span style='color:" + BLUE + "'>See the lists ↓</span></a>";
+  }
   /* right under the page's title and its first lines, whatever the page is built of */
   var BIG = "section:not(.jh-we),table,canvas,article,[class*=card],[class*=panel],[class*=grid],[class*=chart],[class*=tile],[id*=chart]", ROOM = "main, .container, .wrap, .page, .shell, #app, #root";
   function seat(d) {
@@ -119,9 +129,11 @@
     var at = page(location.pathname); if (at === "barometers") return;
     Promise.all([get(TOPICS), get(EDGE).catch(function () { return null; })]).then(function (a) {
       var h = html(a[0], a[1], at); if (!h || document.querySelector(".jh-we")) return;
-      var d = document.createElement("div"), n = 0; d.innerHTML = h; d = d.firstChild;
+      var d = document.createElement("div"), n = 0; d.innerHTML = h; d = d.firstChild; d.jhFirst = first(a[0], a[1], at);
       (function put() {                                                             // a page that draws itself late, or draws itself again, gets it back
         if (!document.contains(d) && seat(d)) document.body.setAttribute("data-jh-we", at);
+        var up = document.querySelector(".jh-we-top"), t = d.jhFirst, h1 = document.querySelector("h1");
+        if (n > 1 && !up && t && document.contains(d) && d.getBoundingClientRect().top - (h1 && h1.offsetHeight ? h1.getBoundingClientRect().bottom : 0) > 420) { up = document.createElement("div"); up.innerHTML = strip(t); up = up.firstChild; up.onclick = function (e) { e.preventDefault(); d.scrollIntoView({ behavior: "smooth", block: "start" }); }; seat(up); }
         if (n++ < 9) setTimeout(put, n < 5 ? 900 : 3000);
       })();
     }).catch(function (x) { if (root.console) root.console.warn("watchlist lines:", x && x.message || x); });

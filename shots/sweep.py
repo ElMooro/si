@@ -21,8 +21,8 @@ async def main(P,S,O,cookie,headers_for,W=10):
                     await g.goto(S+'/'+n+'.html',wait_until='domcontentloaded',timeout=40000)
                     try: await g.wait_for_selector('[data-jh-we]',timeout=20000,state='attached')
                     except Exception: r['no']=1
-                    await g.wait_for_timeout(2500)
-                    r.update(await g.evaluate("""()=>{const e=document.querySelector('.jh-we');const q=e&&e.getBoundingClientRect();return {over:document.documentElement.scrollWidth-innerWidth,h:q?Math.round(q.height):null,top:q?Math.round(q.top+scrollY):null,url:location.pathname,t:e?e.innerText.slice(0,90):null}}"""))
+                    await g.wait_for_timeout(4200)
+                    r.update(await g.evaluate("""()=>{const e=document.querySelector('.jh-we');const q=e&&e.getBoundingClientRect();return {over:document.documentElement.scrollWidth-innerWidth,h:q?Math.round(q.height):null,top:q?Math.round(q.top+scrollY):null,url:location.pathname,t:e?e.innerText.slice(0,90):null,s:(x=>x&&x.offsetHeight?[Math.round(x.getBoundingClientRect().top),Math.round(x.offsetHeight)]:null)(document.querySelector('.jh-we-top'))}}"""))
                     await g.screenshot(path=O+'/p-%s-%d.jpg'%(n,vp[0]),type='jpeg',quality=45)
                 except Exception as e: r['err']=str(e)[:160]
                 r['er']=er[:2]; out.append(r); await c.close()

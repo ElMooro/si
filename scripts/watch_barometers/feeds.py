@@ -781,7 +781,7 @@ IMF_ROWS = [("ECONOMICS:ARFI", "CPI/ARG.CPI.CP01.YOY_PCH_PA_PT.M", "Argentina, f
             ("ECONOMICS:TRM3", "MFS_MA/TUR.BM_MAI.XDC.M", "Turkey, broad money", "Lira")]
 PERU = "https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PD31893DD/json/2005-5-1/%s"
 ECBGOLD = "https://data-api.ecb.europa.eu/service/data/RAS/M.N.4F.W1.S121.S1.LE.A.FA.R.F11._Z.XGO.XAU._Z.N.ALL?format=csvdata&detail=dataonly"
-CBRZ = "https://www.cbr.ru/hd_base/zcyc_params/zcyc/?UniDbQuery.Posted=True&UniDbQuery.From=01.01.2014&UniDbQuery.To=%s"
+CBRZ = "https://www.cbr.ru/hd_base/zcyc_params/?UniDbQuery.Posted=True&UniDbQuery.From=01.01.%d&UniDbQuery.To=31.12.%d"
 LLAMA = "https://stablecoins.llama.fi/stablecoincharts/all?stablecoin=%d"
 SHORT = "https://cdn.finra.org/equity/regsho/daily/CNMSshvol%s.txt"
 BITFINEX = "https://api-pub.bitfinex.com/v2/stats1/pos.size:1m:tBTCUSD:%s/hist?limit=1&end=%d"
@@ -839,18 +839,16 @@ def extra(b, ids, today, margin=0):
         put(s, o.items(), name + " (IMF)", unit, "imf:" + key)
 
     def russia():
-        import html as H
-        t = _open(CBRZ % (G.iso(today)[8:] + "." + G.iso(today)[5:7] + "." + G.iso(today)[:4]), 120).decode("utf-8", "replace")
-        head = [H.unescape(re.sub(r"<[^>]+>", "", x)).strip().replace(",", ".") for x in re.findall(r"<th[^>]*>(.*?)</th>", t, re.S)]
-        o = []
-        for r in re.findall(r"<tr[^>]*>(.*?)</tr>", t, re.S):
-            c = [re.sub(r"<[^>]+>", "", x).strip().replace(",", ".") for x in re.findall(r"<td[^>]*>(.*?)</td>", r, re.S)]
-            if len(c) == 13 and re.match(r"^\d\d\.\d\d\.\d{4}$", c[0]):                                                     # the day, then 0.25 to 30 years: ten years stands ninth
-                o.append((G.dn("-".join(c[0].split(".")[::-1])), c[9]))
-        print("russia", head[-13:], o[:1], len(o), flush=True)
+        o = {}
+        for y in range(2014, D.date.fromisoformat(G.iso(today)).year + 1):                    # a year at a time; the table's columns run from three months to thirty years
+            t = _open(CBRZ % (y, y), 90).decode("utf-8", "replace")
+            for r in re.findall(r"<tr[^>]*>(.*?)</tr>", t, re.S):
+                c = [re.sub(r"<[^>]+>|\s", "", x).replace(",", ".") for x in re.findall(r"<td[^>]*>(.*?)</td>", r, re.S)]
+                if len(c) == 13 and re.match(r"^\d\d\.\d\d\.\d{4}$", c[0]):
+                    o[G.dn("-".join(c[0].split(".")[::-1]))] = c[9]
         for s in ("TVC:RU10", "TVC:RU10Y"):
             if s in want:
-                put(s, o, "Russia 10-year government bond yield, zero-coupon curve (Bank of Russia)", "Percent", "cbr:zcyc10")
+                put(s, o.items(), "Russia 10-year government bond yield, zero-coupon curve (Bank of Russia)", "Percent", "cbr:zcyc10")
 
     def shorts():
         rows = {s[6:-13]: s for s in want if s.startswith("FINRA:") and s.endswith("_SHORT_VOLUME")}
