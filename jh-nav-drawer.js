@@ -75,7 +75,7 @@
     }
     /* what his watchlists add to an engine, on that engine's page (Khalid 2026-12-26: "implement those finding into all my different engines") */
     if (/^\/(alarm-board|crisis-score|decisions|regime-verdict|combined-score|buy-check|carry-trade|vol-desk|quant-tools|systematic-flows|regime-board|return-outlook|earnings-growth|smart-money-footprints|ciss)(\.html)?$/.test(location.pathname) && !window.JHWatchEdge) {
-      var _we = document.createElement("script"); _we.src = "/jh-watch-edge.js?v=20261226"; _we.defer = true;
+      var _we = document.createElement("script"); _we.src = "/jh-watch-edge.js?v=20261226-2"; _we.defer = true;
       (document.head || document.documentElement).appendChild(_we);
     }
     if (_themed && !document.querySelector("[data-jh-no-chrome]") && !document.getElementById("jh-chrome")) {
