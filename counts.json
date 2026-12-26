@@ -46,31 +46,31 @@
    "old_pass_tried_by_strangers": 0
   },
   "2026-12-26": {
-   "strangers_who_got_something": 0,
-   "refused": 21497,
+   "strangers_who_got_something": 1,
+   "refused": 30473,
    "by_place": {
     "the pages": {
      "got": 0,
-     "refused": 16970
+     "refused": 24256
     },
     "the pages on the second address": {
      "got": 0,
-     "refused": 1961
+     "refused": 3502
     },
     "the data proxy": {
      "got": 0,
-     "refused": 561
+     "refused": 708
     },
     "the AI proxy": {
      "got": 0,
-     "refused": 155
+     "refused": 157
     },
     "the price proxy": {
      "got": 0,
      "refused": 0
     },
     "the stored files": {
-     "got": 0,
+     "got": 1,
      "refused": 16
     },
     "the engines' own addresses": {
@@ -87,22 +87,26 @@
   }
  },
  "total_since_the_lock": {
-  "strangers_who_got_something": 0,
-  "refused": 42758,
+  "strangers_who_got_something": 1,
+  "refused": 51734,
   "old_pass_tried_by_strangers": 0
  },
- "looked_at": "2026-12-26T04:37:23.850866+00:00",
- "looks": 9,
+ "looked_at": "2026-12-26T07:17:36.233057+00:00",
+ "looks": 10,
  "covers_until": {
-  "requests": "2026-12-26T04:32:23.850866+00:00",
-  "stored_files": "2026-12-26T02:07:23.850866+00:00",
+  "requests": "2026-12-26T07:12:36.233057+00:00",
+  "stored_files": "2026-12-26T04:47:36.233057+00:00",
   "engine_addresses": "2026-12-26T04:00:00+00:00"
  },
- "alarm": false,
+ "alarm": true,
  "last_look": {
-  "strangers_who_got_something": 0,
-  "refused": 5386,
-  "why": {}
+  "strangers_who_got_something": 1,
+  "refused": 8976,
+  "why": {
+   "the stored files": {
+    "nothing carried": 1
+   }
+  }
  },
  "gap": false,
  "cut_short": false,
@@ -111,7 +115,7 @@
    "views": "GitHub shows this to the owner only",
    "clones": "GitHub shows this to the owner only"
   },
-  "our_own_runs_today": 147
+  "our_own_runs_today": 149
  },
  "corrected": [
   {
@@ -119,5 +123,6 @@
    "counted_by_mistake": 1,
    "corrected_at": "2026-12-26T03:29:01.036355+00:00"
   }
- ]
+ ],
+ "last_success_seen": "2026-12-26T07:17:36.233057+00:00"
 }
