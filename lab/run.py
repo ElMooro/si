@@ -3,7 +3,7 @@ import store as ST
 from concurrent.futures import ThreadPoolExecutor as T
 def f(k):
     d=ST.get('data/watch-barometers'+k)
-    json.dump(d,open(O+'/'+(k.strip('/').replace('/','_') or 'index.json').replace('.json','',1).rstrip('.')+('.json' if not k.endswith('.json') or k!='.json' else ''),'w')); return d
+    json.dump(d,open(O+'/'+('index' if k=='.json' else k[1:-5])+'.json','w')); return d
 for k in ('.json','/names.json','/edge.json','/topics.json','/market.json'): f(k)
 N=ST.get('data/watch-barometers/names.json'); print('live',N['live'],'of',N['n'],'missing',N['n']-N['live'],'named',N['named'])
 import collections
