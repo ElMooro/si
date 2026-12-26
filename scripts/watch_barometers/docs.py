@@ -9,8 +9,7 @@ import grid as G
 import model as M
 import record as R
 
-VERSION = "1.0.0"
-CUT = 500                                              # the first capture stopped every list at this many rows
+VERSION = "2.0.0"
 OPEN = ("fred", "worldbank", "bis", "oecd", "eurostat", "imf", "treasury", "ustpar", "official-yields", "cftc", "bisfx", "regionalfed", "census", "lib")
 WORDS = {"before": "Came before", "with": "Moves with it", "none": "No steady signal", "short": "Too short to judge"}
 
@@ -34,7 +33,96 @@ def ago(a, n):
     return a[-1 - n] if len(a) > n else np.nan
 
 
-def list_doc(t, T, rec, lid, name, ids, c, r, x, w, m, facts, tops, today):
+def strips(t):
+    """Every row's change on a year, a letter a quarter since 1996: a (three deviations below its usual) to m (three above), a dot where
+    there is none. It carries no price, so a licensed history can be drawn too."""
+    g = t.g
+    q = [i for i in range(g.n) if i == g.n - 1 or (g.dates[i][5:7] in ("03", "06", "09", "12") and g.dates[i + 1][5:7] != g.dates[i][5:7])]
+    q = [i for i in q if g.dates[i] >= "1996"]
+    A = t.F["y"][:, q]
+    ok = np.isfinite(A)
+    L = np.where(ok, np.round(np.clip(np.where(ok, A, 0), -3, 3) * 2) + 6, 13).astype(int)
+    abc = np.array(list("abcdefghijklm."))
+    return ["".join(r) for r in abc[L]], int(g.days[q[0]]), len(q)
+
+
+def past(g, y, side, cut, s):
+    """What the subject did after the list made the same call before, in both periods: [weeks, separate times, share right, usual share,
+    average, usual average]."""
+    out = {}
+    for w in (1, -1):
+        rows = []
+        for k in (g.days < cut, g.days >= cut):
+            k = k & np.isfinite(y) & np.isfinite(side) & (g.days >= G.dn(R.START))
+            a, all_ = y[k & (side == w)], y[k]
+            i = np.flatnonzero(k & (side == w))
+            times = 1 + int((np.diff(i) > 13).sum()) if len(i) else 0
+            rows.append([int(len(a)), times] + ([num(np.mean(a * w > 0), 3), num(np.mean(all_ * w > 0), 3), num(a.mean(), 4), num(all_.mean(), 4)] if len(a) >= 13 else [None] * 4))
+        out["up" if w > 0 else "down"] = rows
+    return out
+
+
+def sides(rk):
+    """1: the vote stands in its upper two fifths, -1: in its lower two, 0: between."""
+    return np.where(np.isfinite(rk), np.where(rk >= 60, 1, np.where(rk <= 40, -1, 0)), np.nan)
+
+
+def the_call(t, T, c, r, x, w, m, Y):
+    """The call of the whole list, from all its rows at once: what they say together about its subject today (d), how many agree, and what
+    followed when it said the same before. A list whose record holds is called on what it held for (o), and takes a side (f) only when this
+    side, and the fifth of its past it stands in now, both did better than any other week in both periods."""
+    s = M.subject(c)
+    rk = M.rank(x)
+    sd = sides(rk)
+    d = int(sd[-1]) if np.isfinite(sd[-1]) else None
+    z = t.F[r["v"]][m, -1] * np.sign(w)
+    live = np.isfinite(z) & (w != 0)
+    up, dn = int((live & (z > .25)).sum()), int((live & (z < -.25)).sum())
+    out = {"s": s, "d": d, "r": num(rk[-1], 0), "up": up, "dn": dn, "mid": int(live.sum()) - up - dn, "h": Y[s][1], "cut": int(r["tests"].get(s, {}).get("cut", G.dn(R.SPLIT)))}
+    out["past"] = past(t.g, Y[s][0], sd, out["cut"], s)
+    if r.get("on") and d is not None:
+        o = next((x for x in ("spx", "fall") if x in r["on"]), r["on"][0])
+        sign = 1 if r["tests"][o]["a"][0] > 0 else -1
+        y, cut = Y[o][0], int(r["tests"][o]["cut"])
+        if o in ("fall", "recession"):
+            y = np.where(np.isfinite(y), 2 * y - 1, np.nan)                 # happened: 1, did not: -1
+        fifth = np.where(np.isfinite(rk), np.minimum(rk // 20, 4), -1)
+        f, side = d * sign, past(t.g, y, sd * sign, cut, o)
+        now = past(t.g, y, np.where(fifth == fifth[-1], f or 1, 0), cut, o)["up" if (f or 1) > 0 else "down"]
+        better = lambda p: all(q[2] is not None and q[2] > q[3] and (q[4] - q[5]) * f > 0 for q in p)
+        out["o"], out["f"] = o, f if f and better(side["up" if f > 0 else "down"]) and better(now) else 0
+        out["held"], out["hh"], out["lean"] = side, Y[o][1], f
+        if o in ("fall", "recession"):
+            for q in side["up"] + side["down"]:
+                q[4:] = [None, None]
+    return out
+
+
+def together(t, T, cat, V, Y, lists):
+    """All his barometers about one subject as one vote: the average of their places in their own past, judged like any list."""
+    out, own = [], {}
+    for s in M.SUBJECTS:
+        L = [lid for lid in V if cat[lid]["k"] == "b" and M.subject(cat[lid]) == s]
+        if len(L) < 3:
+            continue
+        P = np.stack([M.rank(V[l]) for l in L])
+        n = np.isfinite(P).sum(0)
+        with np.errstate(all="ignore"):
+            a = np.where(n >= 3, np.nansum(P, 0) / np.maximum(n, 1), np.nan)
+        rk = M.rank(a)
+        sd = sides(rk)
+        if not np.isfinite(sd[-1]):
+            continue
+        e = R.two(t.g, a, Y[s][0], Y[s][1], R.own_path(T, s))
+        now = [sides(M.rank(V[l]))[-1] for l in L]
+        ok = bool(e and R.strength(e) >= 2 and e["a"][0] * e["b"][0] > 0 and e["a"][0] * e["b"][2] > 0 and min(abs(e["b"][1]), abs(e["b"][3])) >= 2)
+        cut = e["cut"] if e else G.dn(R.SPLIT)
+        out.append({"s": s, "n": len(L), "up": int(sum(x == 1 for x in now)), "dn": int(sum(x == -1 for x in now)), "d": int(sd[-1]), "r": num(rk[-1], 0), "h": Y[s][1], "holds": ok, "cut": int(cut),
+                    "past": past(t.g, Y[s][0], sd, cut, s), "sign": None if not e else (1 if e["a"][0] > 0 else -1)})
+    return out
+
+
+def list_doc(t, T, rec, lid, name, ids, c, r, x, w, m, facts, tops, today, Y, st):
     g, s, k = t.g, M.subject(c), M.turn(c)
     v, gauge = turned(c, x)
     n = max(1.0, float(np.abs(w).sum()))
@@ -52,7 +140,11 @@ def list_doc(t, T, rec, lid, name, ids, c, r, x, w, m, facts, tops, today):
             o = ago(a, h)
             return num(last - o if rt else (last / o - 1) * 100 if o > 0 else None, 3 if rt else 2)
         row = {"s": sid, "n": f.get("name") or "", "d": f.get("last"), "u": 1 if rt else 0, "q": None if slow else ch(13), "y": ch(52),
-               "z": num(z, 2), "p": num(float(wt) * z / n * k, 4) if np.isfinite(z) else None}
+               "z": num(z, 2), "p": num(float(wt) * z / n * k, 4) if np.isfinite(z) else None,
+               "w": int(np.sign(wt)) * k, "h": st[0][i]}
+        for key in ("how", "from", "by"):
+            if f.get(key):
+                row[key] = f[key]
         if f.get("open"):
             row["v"], row["b"] = sig(last), sig(ago(a, 52))
         rows.append(row)
@@ -65,8 +157,8 @@ def list_doc(t, T, rec, lid, name, ids, c, r, x, w, m, facts, tops, today):
     # what followed the fifth of the gauge we are in now
     q = None if gauge[-1] != gauge[-1] else int(min(gauge[-1] // 20, 4))
     doc = {"v": VERSION, "id": lid, "t": c["t"], "n": name, "l": c["l"], "g": c["g"], "k": c["k"], "f": c["f"], "s": s, "new": c.get("new", 0),
-           "asof": g.dates[-1] if g.days[-1] <= today else G.iso(today), "read": r["v"], "rows_n": len(ids), "live": len(m), "cut": len(ids) == CUT,
-           "blank": [x for x in ids if x not in have][:500],
+           "asof": g.dates[-1] if g.days[-1] <= today else G.iso(today), "read": r["v"], "rows_n": len(ids), "live": len(m), "call": the_call(t, T, c, r, x, w, m, Y), "strip": st[1:],
+           "blank": [x for x in ids if x not in have][:1500],
            "hist": {"d0": int(g.days[first]), "g": [None if z != z else int(round(float(z))) for z in gauge[first:]]},
            "turn": k, "now": {"g": num(gauge[-1], 0), "w1": num(ago(gauge, 1), 0), "w4": num(ago(gauge, 4), 0), "w13": num(ago(gauge, 13), 0), "w52": num(ago(gauge, 52), 0), "q": q, "end": end},
            "rows": sorted(rows, key=lambda a: order[a["s"]]), "verdict": r["verdict"], "hind": r.get("hind", 0), "on": r.get("on", []), "with": r.get("with"),
@@ -81,7 +173,8 @@ def index_row(d):
     g = [x for x in d["hist"]["g"]]
     sp = g[::-13][:41][::-1]                           # the last ten years, one reading a quarter
     return {"id": d["id"], "t": d["t"], "n": d["n"], "l": d["l"], "g": d["g"], "k": d["k"], "f": d["f"], "s": d["s"], "v": d["now"]["g"], "a": d["now"]["w4"],
-            "b": d["now"]["w52"], "vd": d["verdict"], "on": d["on"], "r": d["live"], "m": d["rows_n"], "c": int(d["cut"]), "sp": sp, **({"e": d["now"]["end"]} if d["now"]["end"] else {})}
+            "b": d["now"]["w52"], "vd": d["verdict"], "on": d["on"], "r": d["live"], "m": d["rows_n"], "sp": sp,
+            "c": [d["call"][q] for q in ("d", "up", "dn", "mid")] + [d["call"].get("o"), d["call"].get("f")], **({"e": d["now"]["end"]} if d["now"]["end"] else {})}
 
 
 THEME = {"GL": "LIQUIDITY", "FD": "LIQUIDITY", "CR": "STRESS", "CD": "CREDIT", "RT": "RATES", "BD": "RATES", "DX": "DOLLAR", "FX": "DOLLAR", "IN": "INFLATION",
@@ -109,7 +202,7 @@ def signals(d):
 
 def blank_row(lid, name, ids, c):
     return {"id": lid, "t": c["t"], "n": name, "l": c["l"], "g": c["g"], "k": c["k"], "f": c["f"], "s": M.subject(c), "v": None, "a": None, "b": None, "vd": "blank",
-            "on": [], "r": 0, "m": len(ids), "c": int(len(ids) == CUT), "sp": []}
+            "on": [], "r": 0, "m": len(ids), "sp": []}
 
 
 def markets(t, T, rec, events):

@@ -17,13 +17,15 @@ import feeds
 import grid as G
 import model as M
 import record as R
+import sizes
+import stands
 import store as ST
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 INDEX, DIR = "data/watch-barometers.json", "data/watch-barometers/"
 RECORD = "watch-barometers/v1/record.json"
-RULES = 4                                              # one more whenever the way rows are read changes: every record is judged again
+RULES = 5                                              # one more whenever the way rows are read changes: every record is judged again
 
 
 def load_lists():
@@ -38,7 +40,8 @@ def load_lists():
         rows = list(dict.fromkeys(x.strip() for x in l.get("symbols") or [] if x.strip() and not x.startswith("###")))
         if rows:
             n = docs.clean(l.get("name"))
-            out[lid] = ("Unnamed list " + (n or lid) if not n or n.isdigit() else n, rows)
+            col = docs.clean(l.get("color"))
+            out[lid] = (n if n and not n.isdigit() else col.capitalize() + " list" if col else "Unnamed list " + (n or lid), rows)
     return tv, out
 
 
@@ -51,12 +54,17 @@ def catalog(lists):
     return c["groups"], cat
 
 
-def compute(bank, lists, cat, frozen, events, today, month):
-    """Everything between the histories and the documents; no storage in here, so a test can run it."""
+def compute(bank, lists, cat, frozen, events, today, month, names=None):
+    """names: ticker -> what TradingView calls it. Everything between the histories and the documents; no storage in here, so a test can run it."""
     g = G.Grid(today=G.iso(today))
     S = bank.series()
     ids = {k: v[1] for k, v in lists.items()}
-    t = M.Table(g, S, sorted({s for v in ids.values() for s in v}))
+    every = sorted({s for v in ids.values() for s in v})
+    like, how = stands.fill(S, sorted(set(every) | {k for s in every if G.is_expr(s) for k in G.legs(G.parse(s))}), g, G)
+    S.update(like)
+    key = {s: src for s, (_, src) in how.items()}
+    key.update({s: m["name"] for s, m in bank.m.items() if m.get("p") == "jh-sizes" and s in S})
+    t = M.Table(g, S, every, key)
     T, rec = M.targets(t, S)
     tops = [e["d"] for e in events if e["kind"] == "top"]
     keys = {k: "%s|%d" % (cat[k]["k"] + cat[k]["s"] + cat[k]["f"], sum(s in t.ix for s in v)) for k, v in ids.items()}
@@ -66,11 +74,19 @@ def compute(bank, lists, cat, frozen, events, today, month):
         frozen = {"month": month, "rules": RULES, "keys": keys, "lists": A, "n": n, "judged": G.iso(today)}
     A = frozen["lists"]
     V = M.votes(t, T, ids, cat, {k: r["v"] for k, r in A.items()})
-    facts = {}
+    facts, names = {}, names or {}
     for s in t.names:
         h = S.get(s)
         m = bank.m.get(s, {})
         facts[s] = {"name": docs.plain(m.get("name"), s), "last": G.iso(min(h[0][-1], today)) if h else None, "open": bool(h) and docs.provider_open(m.get("p"), m.get("via"))}
+        if names.get(s):
+            facts[s]["name"] = names[s]
+        if s in how:
+            part = stands.legs(how[s][1], G)
+            facts[s].update(name=names.get(s) or "", by=S[s][3], how=how[s][0], open=all(docs.provider_open(bank.m.get(p, {}).get("p"), bank.m.get(p, {}).get("via")) for p in part), **({"from": part[0]} if len(part) == 1 else {}))
+        elif m.get("p") in ("jh-sizes", "jh-breadth"):
+            facts[s]["how"] = "built"
+    Y, strip = R.outcomes(g, T, rec), docs.strips(t)
     out, index = {}, []
     for lid, (name, rows) in lists.items():
         r = A[lid]
@@ -78,13 +94,16 @@ def compute(bank, lists, cat, frozen, events, today, month):
         if got is None:
             index.append(docs.blank_row(lid, name, rows, cat[lid]))
             out[lid] = {"v": docs.VERSION, "id": lid, "t": cat[lid]["t"], "n": name, "l": cat[lid]["l"], "g": cat[lid]["g"], "k": cat[lid]["k"], "verdict": "blank",
-                        "rows_n": len(rows), "live": 0, "cut": len(rows) == docs.CUT, "blank": rows[:500], "rows": []}
+                        "rows_n": len(rows), "live": 0, "blank": rows[:1500], "rows": []}
             continue
-        d = docs.list_doc(t, T, rec, lid, name, rows, cat[lid], r, *got, facts, tops, today)
+        d = docs.list_doc(t, T, rec, lid, name, rows, cat[lid], r, *got, facts, tops, today, Y, strip)
         out[lid] = d
         index.append(docs.index_row(d))
     market = docs.markets(t, T, rec, events)
     market["to"] = facts.get("SPCFD:SPX", {}).get("last")
+    market["strip"] = [strip[0][t.ix["SPCFD:SPX"]], *strip[1:]] if "SPCFD:SPX" in t.ix else None
+    market["together"] = docs.together(t, T, cat, {l: V[l][A[l]["v"]][0] for l in V if A[l]["v"] and V[l].get(A[l]["v"])}, Y, lists)
+    market["how"] = {k: sum(1 for s in every if facts.get(s, {}).get("how") == k) for k in ("same", "px", "fund", "calc", "near", "built")}
     return t, frozen, out, index, market, fresh
 
 
@@ -100,8 +119,17 @@ def main(argv):
     groups, cat = catalog(lists)
     bank = feeds.Bank.load()
     rows = sorted({s for _, v in lists.values() for s in v})
-    ids = sorted({s for s in rows if not G.is_expr(s)} | {k for s in rows if G.is_expr(s) for k in G.legs(G.parse(s))} | set(M.CORE))
-    log = {"us": feeds.us(bank, ids, today, full=now.day <= 3 and bank.state.get("us_full", 0) < today - 5)}
+    ids = {s for s in rows if not G.is_expr(s)} | {k for s in rows if G.is_expr(s) for k in G.legs(G.parse(s))} | set(M.CORE)
+    like = stands.table(ids)
+    ids = sorted(ids | {k for s in ids if s in like and len(bank.h.get(s, ((), ()))[0]) < 52 for k in stands.legs(like[s][1], G)})
+    if bank.state.get("rules") != RULES:                                 # new ways to read a row: every blank one is asked again today
+        for s in ids:
+            if s not in bank.h:
+                bank.m.get(s, {}).pop("tried", None)
+        bank.state["rules"] = RULES
+    tickers = ST.digest([s for s in ids if feeds.US.match(s)])            # a US row he added is read from its first day on
+    log = {"us": feeds.us(bank, ids, today, full=(now.day <= 3 and bank.state.get("us_full", 0) < today - 5) or bank.state.get("us_for") != tickers)}
+    bank.state["us_for"] = tickers
     print(log, flush=True)
     log["read"] = feeds.refresh(bank, ids, today, **({"budget": 1500, "limit": 20000} if not bank.state.get("day") else {"budget": 700}))
     print(log["read"], flush=True)
@@ -110,7 +138,8 @@ def main(argv):
     log["curves"] = feeds.curves(bank, today)
     log["yields"] = feeds.yields(bank, ids, today)
     log["world_bank"] = feeds.world_bank(bank, ids, today)
-    log["breadth"] = breadth.update(bank, today, full=log["us"].get("full", False))
+    new = set(sizes.plan(ids)) - set((bank.state.get("sizes") or {}).get("tried") or [])
+    log["breadth"] = breadth.update(bank, today, full=log["us"].get("full", False) or bool(new), ids=ids)
     print(log, flush=True)
     if "--quiet" not in argv:
         log["ask"] = feeds.ask(bank, ids, today)
@@ -121,7 +150,7 @@ def main(argv):
     ST.put(feeds.Bank.KEY, bank.bytes(), ST.PRIVATE)
     events = (ST.get("data/market-events.json") or {}).get("events") or []
     frozen = json.loads(ST.private(RECORD) or b"{}")
-    t, frozen, out, index, market, fresh = compute(bank, lists, cat, frozen, events, today, now.strftime("%Y-%m"))
+    t, frozen, out, index, market, fresh = compute(bank, lists, cat, frozen, events, today, now.strftime("%Y-%m"), ST.get("watch-barometers/v1/names.json.gz", ST.PRIVATE))
     publish(now, groups, lists, frozen, out, index, market, fresh, len(t.names), len(rows), tv, log)
     print("done", round(time.time() - t0), "s; read %d files, %.0f MB; wrote %d files, %.1f MB" % (ST.READ[0], ST.READ[1] / 1e6, ST.WROTE[0], ST.WROTE[1] / 1e6))
 
@@ -137,13 +166,14 @@ def publish(now, groups, lists, frozen, out, index, market, fresh, live, total, 
             seen[lid] = h
     with ThreadPoolExecutor(16) as ex:
         list(ex.map(lambda a: ST.put(DIR + "l/%s.json" % a[0], a[1]), todo))
+    how, together = market.pop("how", {}), market.pop("together", [])
     ST.put(DIR + "market.json", market)
     if fresh:
         ST.put(RECORD, frozen, ST.PRIVATE)
     n = {k: sum(1 for x in index if x["vd"] == k) for k in ("before", "with", "none", "short", "blank")}
     doc = {"contract": "watch-barometers.v1", "engine": "watch-barometers", "version": docs.VERSION, "day": now.date().isoformat(),
            "generated_at": now.isoformat(timespec="seconds"), "captured": tv.get("generated_at"), "judged": frozen["judged"], "groups": groups,
-           "names": {k: v[0] for k, v in M.SUBJECTS.items()}, "counts": dict(n, lists=len(index), rows=total, live=live, cut=sum(x["c"] for x in index)),
+           "names": {k: v[0] for k, v in M.SUBJECTS.items()}, "counts": dict(n, lists=len(index), rows=total, live=live, how=how), "together": together,
            "tried": frozen["n"], "signals": [s for d in out.values() for s in (docs.signals(d) if d.get("on") else [])], "lists": index}
     ST.put(INDEX, doc)
     ST.put("watch-barometers/v1/digests.json", seen, ST.PRIVATE)

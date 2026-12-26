@@ -12,6 +12,8 @@ import feeds
 import grid as G
 import model as M
 import record as R
+import sizes
+import stands
 import store as ST
 
 HERE = Path(__file__).resolve().parents[1]
@@ -137,7 +139,7 @@ class Whole(unittest.TestCase):
             self.assertTrue(0 <= x["v"] <= 100)
         row = {x["id"]: x for x in self.index}
         self.assertEqual(row["3"]["vd"], "blank")
-        self.assertEqual([row["4"]["c"], row["1"]["c"]], [1, 0])
+        self.assertEqual(row["1"]["m"], 4)                            # a list is counted whole
         self.assertEqual(self.out["1"]["blank"], ["NONE:X"])
 
     def test_it_can_be_written(self):
@@ -158,6 +160,85 @@ class Whole(unittest.TestCase):
         S[0] = .5
         self.assertTrue(np.isfinite(M.composite(Z, S)[0]).all())
         self.assertTrue(np.isnan(M.composite(Z, S * 0)[0]).all())
+
+
+    def test_every_row_has_its_history_and_the_list_one_call(self):
+        d = self.out["1"]
+        s, d0, n = d["strip"] if len(d["strip"]) == 3 else (None, *d["strip"])
+        for r in d["rows"]:
+            self.assertEqual(len(r["h"]), n)
+            self.assertRegex(r["h"], "^[a-m.]+$")
+        c = d["call"]
+        self.assertIn(c["d"], (-1, 0, 1))
+        self.assertLessEqual(c["up"] + c["dn"] + c["mid"], d["live"])
+        for side in ("up", "down"):
+            for p in c["past"][side]:
+                self.assertEqual(len(p), 6)
+        self.assertEqual(G.iso(d0)[:7], "1996-03")
+
+    def test_ten_codes_for_one_thing_are_one_vote(self):
+        b = feeds.Bank()
+        d = np.arange(G.dn("1990-01-05"), G.dn("2026-12-25"), 7).astype(np.int32)
+        for s in M.CORE + ("AMEX:EEM", "AMEX:TLT"):
+            b.h[s], b.m[s] = (d, walk(len(d))), {"name": s, "p": "vendor"}
+        L = {"a": ("One", ["AMEX:EEM", "AMEX:TLT"]), "b": ("Many", ["AMEX:EEM", "AMEX:TLT", "ICEUS:MME1!", "ICEUS:MMN2!"])}
+        cat = {k: dict(M.guess(k, v[0], v[1], set()), k="s") for k, v in L.items()}
+        _, _, out, _, market, _ = daily.compute(b, L, cat, {}, [], G.dn("2026-12-24"), "2026-12")
+        self.assertEqual(out["a"]["hist"], out["b"]["hist"])
+        self.assertEqual([r.get("how") for r in out["b"]["rows"]], [None, None, "fund", "fund"])
+        self.assertEqual([r["p"] for r in out["b"]["rows"]][2:], [0, 0])
+        self.assertEqual(market["how"]["fund"], 2)
+
+
+class Stands(unittest.TestCase):
+    def test_every_line_reads(self):
+        T = stands.table(["FTSE:E3X10", "DJ:D067746T", "ICE:NY2LNVDA", "FTSE:UB3010.TR"])
+        self.assertGreater(len(T), 1100)
+        for row, (how, src) in T.items():
+            self.assertIn(how, stands.HOW, row)
+            L = stands.legs(src, G)
+            self.assertTrue(L and row not in L, row)
+            for k in L:
+                self.assertRegex(k, r"^[A-Z0-9_]+:[A-Z0-9._!&]+$", row)
+        self.assertEqual(T["FTSE:UB3010.TR"], ("near", "XETR:EXV1"))
+
+    def test_a_bond_at_its_coupon_is_worth_par(self):
+        self.assertAlmostEqual(float(stands.price(6.0, 10)), 100)
+        self.assertAlmostEqual(float(stands.price(4.0, 10)), 116.35, 2)
+        self.assertGreater(float(stands.price(-.2, 10)), 160)
+
+    def test_a_row_with_its_own_history_keeps_it(self):
+        g = G.Grid(today="2026-12-25")
+        d = np.arange(1000, 20000, 7)
+        S = {k: (d, np.full(len(d), v), None, k, None) for k, v in {"TVC:DXY": 100., "ICE:NYICDX": 7.}.items()}
+        out, how = stands.fill(S, ["ICE:NYICDX", "ICEUS:DX1!", "ICE:MOVE"], g, G)
+        self.assertEqual(set(out), {"ICEUS:DX1!"})
+        self.assertEqual(how["ICEUS:DX1!"], ("same", "TVC:DXY"))
+
+
+class Sizes(unittest.TestCase):
+    def test_plan(self):
+        p = sizes.plan(["ICE:ICE5TC", "ICE:ICE1CMTT", "ICE:ICEUS2KT", "SP:SP500AIRL", "FTSE:FN15", "ICE:ICESEMI", "SP:SP500MUP"])
+        self.assertEqual(set(p), {"ICE:ICE5TC", "ICE:ICE1CMTT", "ICE:ICEUS2KT", "SP:SP500AIRL", "FTSE:FN15"})
+        self.assertEqual(p["ICE:ICE1CMTT"][:5], (0, 1000, "SB", None, True))
+
+    def test_a_company_that_fails_stays_in_until_its_last_close(self):
+        days = list(range(G.dn("2020-01-01"), G.dn("2020-03-01")))
+        P = np.full((3, len(days)), 10., np.float32)
+        P[0, 40:] = 20                                                  # doubles in the second month
+        P[1, 45:] = np.nan                                              # stops trading at 10
+        P[2] = 5
+        pl = sizes.plan(["ICE:ICEUS1K"])
+        W = sizes.weights(pl, np.array([50., 50., np.nan]), np.array(["", "", ""]), {}, np.ones(3, bool))
+        self.assertEqual(W.tolist(), [[.5, .5, 0]])
+        cols, lv, L = sizes.chain(P, days, [(30, W)], pl)
+        self.assertAlmostEqual(float(L[0]), 150)
+        self.assertTrue(np.isfinite(lv).all())
+
+    def test_no_company_above_a_tenth(self):
+        w = sizes.capped(np.array([[60., 10, 5, 5, 4, 4, 3, 3, 2, 2, 1, 1]]))
+        self.assertLessEqual(w.max(), .1001)
+        self.assertAlmostEqual(w.sum(), 1)
 
 
 class Catalog(unittest.TestCase):
@@ -181,6 +262,19 @@ class Feeds(unittest.TestCase):
         W = feeds.ways({"map": {"ECONOMICS:GBCBBS": {"source": "WORLDBANK", "id": "GBR|FM.LBL.BMNY.CN"}, "TVC:IT05Y": {"source": "FRED", "id": "IRLTLT01ITM156N"}}})
         self.assertNotIn("FM.LBL.BMNY.CN", str(W.get("ECONOMICS:GBCBBS")))
         self.assertNotIn("IRLTLT01", str(W.get("TVC:IT05Y")))
+
+    def test_a_ticker_is_not_a_statistic_that_shares_its_letters(self):
+        self.assertTrue(feeds.stranger("AMEX:IDNA", "All Employees: Total Nonfarm in Idaho", "fred"))
+        self.assertTrue(feeds.stranger("CBOE:NEAR", "Near (NEAR/USD)", "equity"))
+        self.assertFalse(feeds.stranger("CBOE:AMBOR30", "30-Day Moving Average AMERIBOR Benchmark Interest Rate", "fred"))
+        self.assertFalse(feeds.stranger("NASDAQ:AAPL", "Apple Inc", "tv"))
+
+    def test_shiller_rows(self):
+        R = ["Date,SP500,Dividend,Real Price,Real Dividend,Real Earnings"] + ["%d-%02d-01,100,2,150,%s,%d" % (y, m, 3 if y < 2021 else 0, 10 + y - 2018) for y in (2018, 2019, 2020, 2021) for m in range(1, 13)]
+        d = feeds.shiller("\n".join(R))
+        self.assertEqual(max(d["MULTPL:SP500_DIV_MONTH"][0]), "2020-12")   # a nought is a figure not out yet
+        self.assertAlmostEqual(d["MULTPL:SP500_REAL_EARNINGS_GROWTH_YEAR"][0]["2019-01"], 10)
+        self.assertEqual(d["MULTPL:SP500_DIV_YIELD_QUARTER"][0]["2019-Q4"], 2)
 
     def test_a_shorter_answer_never_replaces_a_longer_one(self):
         b = feeds.Bank()

@@ -185,9 +185,16 @@ RATEID = re.compile(r"^(TVC:[A-Z]{2}\d+M?Y|TVC:BTPBUND|TVC:VIX|TVC:MOVE|CBOE:.*V
                     r"T10Y|TB|DFF|SOFR|FEDF|BAA|AAA|NFCI|ANFCI|STLFSI|KCFSI|TED|THREEFF|DTB))")
 
 
+# country figures that are a rate, a ratio or a balance whatever their source calls them: a year's change is counted in points
+ECRATE = re.compile(r"^ECONOMICS:[A-Z]{2}(FI|INTR|INBR|DIR|LIR|BLR|LR|OIAR|RRR|CRR|RR|UR|YUR|LTUR|EMR|LFPR|GDPCG|FYGDPG|GDPGA|CIR|CCPI|LG|WG|GDG|GSG|HDG|HDI|EDTGDP|CAG|CU|PSP|MIP|COUT|"
+                    r"[A-Z]{2,6}(YY|MM|QQ))$")
+
+
 def is_rate(s, name, unit, v):
     x = v[np.isfinite(v)]
     if not len(x) or x.min() <= 0 or RATEID.match(s):
+        return True
+    if ECRATE.match(s) and np.nanpercentile(np.abs(x), 95) < 1000:
         return True
     if s.upper().startswith(("COT", "CFTC", "FX", "NASDAQ:", "NYSE:", "AMEX:", "CRYPTO", "COINBASE:", "BINANCE:")):
         return False                                       # positions, currencies and listed prices move in per cent, whatever their name says

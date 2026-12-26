@@ -27,8 +27,10 @@ VARIANTS = ("q", "y", "l")                             # each row's 13-week chan
 class Table:
     """Every usable row on the weekly grid: X values, rt moves in points, sp spacing in days."""
 
-    def __init__(t, g, series, ids):
-        """series: id -> (days, values, mode, name, unit); ids: every row of every list, spreads included."""
+    def __init__(t, g, series, ids, key=None):
+        """series: id -> (days, values, mode, name, unit); ids: every row of every list, spreads included; key: row -> what it is read
+        from, so that ten codes for one thing are ten rows on the page and one vote in the gauge."""
+        t.key = key or {}
         t.g, V, t.sp, t.rt = g, {}, {}, {}
         for s, (d, v, mode, name, unit) in series.items():
             d, v = G.changed(d, v, mode)
@@ -173,7 +175,12 @@ def votes(t, T, lists, cat, only=None):
             rows.setdefault(subject(cat[lid]), set()).update(t.ix[x] for x in ids if x in t.ix)
     for lid, ids in lists.items():
         c, s = cat[lid], subject(cat[lid])
-        m = [t.ix[x] for x in ids if x in t.ix]
+        full = [x for x in ids if x in t.ix]
+        first = {}
+        for i, x_ in enumerate(full):
+            first.setdefault(t.key.get(x_, x_), i)
+        once = sorted(first.values())
+        m = [t.ix[full[i]] for i in once]
         out[lid] = {}
         for v in (variants(c["k"]) if only is None or only.get(lid) is None else [only[lid]]) if m else ():
             if c["k"] == "b":
@@ -185,7 +192,12 @@ def votes(t, T, lists, cat, only=None):
             else:
                 x, w = composite(t.F[v][m])
             if np.isfinite(x).sum() >= 60:
-                out[lid][v] = x if only is None else (x, w[:, -1], m)
+                if only is None:
+                    out[lid][v] = x
+                    continue
+                every = np.zeros(len(full), np.float32)
+                every[once] = w[:, -1]
+                out[lid][v] = (x, every, [t.ix[k] for k in full])
     return out
 
 
