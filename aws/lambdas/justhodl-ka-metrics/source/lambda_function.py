@@ -450,8 +450,10 @@ def lambda_handler(event,context):
             except Exception as e:return cors_response(400,{'error':'invalid_configuration'})
     try:
         store_corrected_labels()
-        config=load_config();result=refresh_data(config)
-        analysis=run_ai_analysis(config,result)
+        config=load_config();_t0=time.time();result=refresh_data(config)
+        _t1=time.time();analysis=run_ai_analysis(config,result)
+        # Step times, so a slow day shows which part was slow (runs took 4 to 10+ minutes on Dec 24-25).
+        print('[ka-metrics] refresh %.0fs, analysis %.0fs, metrics %s, errors %s'%(_t1-_t0,time.time()-_t1,result.get('count'),len(result.get('errors',[]))))
         grade=analysis.get('plumbing_health',{}).get('grade','?')if isinstance(analysis,dict)else'?'
         phase=analysis.get('boom_bust_cycle',{}).get('phase','?')if isinstance(analysis,dict)else'?'
         crypto=analysis.get('crypto_outlook',{}).get('btc_regime','?')if isinstance(analysis,dict)else'?'
