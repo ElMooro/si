@@ -159,7 +159,7 @@ def main(argv):
     frozen = json.loads(ST.private(RECORD) or b"{}")
     known = ST.get(N.KNOWN, ST.PRIVATE) or {}
     t, frozen, out, index, market, fresh = compute(bank, lists, cat, frozen, events, today, now.strftime("%Y-%m"), known)
-    called = N.library(lists, known, ST.get(N.IDENT, ST.PRIVATE) or {}, bank, set(t.names), market.pop("by"), now.date().isoformat())
+    called = N.library(lists, known, ST.get(N.IDENT, ST.PRIVATE) or {}, bank, set(t.names), market.pop("by"), now.date().isoformat(), feeds.ways(ST.get("data/symbol-map.json")))
     if called["named"] < 0.9 * called["n"]:
         raise SystemExit("only %d of %d tickers have a name; yesterday's list stays" % (called["named"], called["n"]))
     ST.put(N.KEY, called)

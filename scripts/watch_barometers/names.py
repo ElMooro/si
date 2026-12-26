@@ -174,6 +174,60 @@ HAND = {"HOSE:VNINDEX": "Vietnam stock index (VN-Index), Ho Chi Minh Stock Excha
         "CRYPTOCAP:MATIC.D": "Polygon (MATIC) share of all crypto", "BINANCE:MATICBTC": "Polygon (MATIC) against Bitcoin",
         "BITMEX:BVOL": "BitMEX Bitcoin historical volatility", "BITMEX:BVOL24H": "BitMEX Bitcoin historical volatility, 24 hours", "BITMEX:BVOL7D": "BitMEX Bitcoin historical volatility, 7 days", "OMXICE:OMXI10": "OMX Iceland 10 Index", "NASDAQ:OMXI10": "OMX Iceland 10 Index",
         "FTX:ALTPERP": "FTX Altcoin index perpetual future", "FTX:MIDPERP": "FTX Midcap crypto index perpetual future", "FTX:SHITPERP": "FTX Shitcoin index perpetual future", "FTX:EXCHPERP": "FTX Exchange token index perpetual future", "FTX:UNISWAPPERP": "FTX Uniswap index perpetual future"}
+# the best known indexes and prices, as Yahoo and FRED write them
+KNOWN_AS = {k: v.split("|") for k, v in (x.split("=", 1) for x in """SPX=^GSPC|SP500
+VIX=^VIX|VIXCLS
+VXN=^VXN|VXNCLS
+MOVE=^MOVE
+DXY=DX-Y.NYB
+HSI=^HSI
+SXXP=^STOXX
+SX5E=^STOXX50E
+KOSPI=^KS11
+CAC40=^FCHI
+GOLD=GC=F
+SILVER=SI=F
+PLATINUM=PL=F
+PALLADIUM=PA=F
+USOIL=CL=F|DCOILWTICO
+UKOIL=BZ=F|DCOILBRENTEU
+AEX=^AEX
+NYA=^NYA
+DJI=^DJI|DJIA
+TYX=^TYX
+TNX=^TNX
+XMI=^XMI
+XAX=^XAX
+DEU40=^GDAXI
+DAX=^GDAXI
+RUI=^RUI
+RUA=^RUA
+RUT=^RUT
+UKX=^FTSE
+FTMIB=FTSEMIB.MI
+FTSEMIB=FTSEMIB.MI
+HGX=^HGX
+OSX=^OSX
+SOX=^SOX
+BKX=^BKX
+IBEX35=^IBEX
+STI=^STI
+NI225=^N225|NIKKEI225
+NDX=^NDX|NASDAQ100
+NDQ=^NDX|NASDAQ100
+IXIC=^IXIC|NASDAQCOM
+SPN=^SP500-10
+SPF=^SP500-40
+S5INFT=^SP500-45
+S5HLTH=^SP500-35
+S5COND=^SP500-25
+S5CONS=^SP500-30
+S5INDU=^SP500-20
+S5MATR=^SP500-15
+S5TELS=^SP500-50
+S5UTIL=^SP500-55
+S5REAS=^SP500-60""".split("\n"))}
+KNOWN_FROM = set("SP SPCFD TVC DJ DJCFD CBOE NASDAQ INDEX RUSSELL EURONEXT XETR HSI TSE KRX SGX MIL BME FTSE CBOEFTSE NYSE".split())
 PMI = {"MPMI": "Manufacturing PMI", "SPMI": "Services PMI", "COMPPMI": "Composite PMI", "NMPMI": "Non-Manufacturing PMI", "CPMI": "Composite PMI", "PMI": "PMI"}
 CONTRACT = {"GE": "Eurodollar (3-month) futures", "ZQ": "30-Day Federal Funds futures", "6E": "Euro futures", "ES": "E-mini S&P 500 futures", "ZT": "2-Year Treasury Note futures"}
 BROKER = {"ITA40": "Italy 40 stock index", "USA500": "S&P 500", "US500": "S&P 500", "SPX500": "S&P 500", "USAIND": "Dow Jones Industrial Average", "EURUSD": "Euro against US dollar", "NDAQ100": "Nasdaq 100", "TBOND": "US Treasury bond", "UK100": "FTSE 100", "ETHUSD": "Ether against US dollar", "ES": "S&P 500"}
@@ -274,12 +328,16 @@ def kind(s, t):
         return "Bond or yield"
     if x in FUTURE:
         return "Futures"
+    if x in ("FTSE", "ICE", "DJ", "MSTAR", "HSI", "INDEX") and (t or "").lower() in ("", "stock"):
+        return "Index"
     return KIND.get((t or "").lower()) or ("Currency" if x in ("FX", "FX_IDC", "SAXO", "FOREXCOM") else "Index" if x in ("FTSE", "ICE", "DJ", "SP", "INDEX", "HSI", "MSTAR", "CSEMA", "RUS") else "")
 
 
-def elsewhere(s, m, k, isin):
+def elsewhere(s, m, k, isin, route=None):
     """The code to look for in other databases: where its numbers are read from, Yahoo's way of writing it, and its ISIN."""
     out, via, x, c = [], str(m.get("via") or ""), s.split(":")[0], s.split(":", 1)[-1]
+    if not via or via == s:
+        via = route or ""
     head, _, rest = via.partition(":")
     h = head.lower()
     if h == "fred" or x == "FRED":
@@ -292,7 +350,7 @@ def elsewhere(s, m, k, isin):
     elif h == "ecb":
         out.append("ECB " + rest)
     elif h == "oecd":
-        out.append("OECD " + rest.rsplit(":", 1)[0].split("@")[-1])
+        out.append("OECD " + re.split("[:,]", rest)[0].split("@")[-1])
     elif h == "bis":
         out.append("BIS " + rest.split(":")[0])
     elif h == "imf":
@@ -303,6 +361,10 @@ def elsewhere(s, m, k, isin):
         out.append("Cboe " + rest)
     elif h == "mof":
         out.append("Japan's Ministry of Finance, weekly securities table")
+    elif h == "bisfx":
+        out.append("BIS exchange rates, " + rest[:7].replace(":", " to "))
+    if x in KNOWN_FROM and c in KNOWN_AS:
+        out += [w + v for w, v in zip(("Yahoo ", "FRED "), KNOWN_AS[c])]
     if x.startswith("COT"):
         out.append("CFTC market code " + c.split("_")[0])
     y = PLACE.get(x, (0, 0, None))[2]
@@ -314,7 +376,7 @@ def elsewhere(s, m, k, isin):
         out.append("Yahoo " + c.replace(".", "-") + (y if y != "-" else ""))
     if isin:
         out.append("ISIN " + isin)
-    return out
+    return list(dict.fromkeys(out))
 
 
 def why(s, n, points):
@@ -349,7 +411,7 @@ def why(s, n, points):
     return "A foreign or small listing with no free price history"
 
 
-def library(lists, tv, ident, bank, live, by, today):
+def library(lists, tv, ident, bank, live, by, today, routes=None):
     """The document the page reads: one row per ticker on his lists, the S&P 500 first, then the tickers on the most lists."""
     ship, memo, count = shipped(), {}, {}
     for _, rows in lists.values():
@@ -406,7 +468,7 @@ def library(lists, tv, ident, bank, live, by, today):
             land = LAND.get(s[10:12] if x == "ECONOMICS" else s[4:6] if re.match(r"^TVC:[A-Z]{2}\d\d", s) else p[1], "")
         place = "" if e else p[0]
         on = s in live
-        rows.append([s, n[0] if n else "", n[1] if n else -1, at(kinds, k), at(places, [place, land]), [] if e else elsewhere(s, m if on else {}, k, i[1]), 1 if on else 0,
+        rows.append([s, n[0] if n else "", n[1] if n else -1, at(kinds, k), at(places, [place, land]), [] if e else elsewhere(s, m if on else {}, k, i[1], ((routes or {}).get(s) or [None])[0]), 1 if on else 0,
                      by.get(s, "") if on else at(whys, why(s, n, len(bank.h[s][0]) if s in bank.h else 0)), count[s]])
     top = {"SPCFD:SPX": 0, "SP:SPX": 0, "TVC:SPX": 0, "AMEX:SPY": 1, "CME_MINI:ES1!": 2, "SPCFD:SPXEW": 3, "AMEX:VOO": 4, "AMEX:IVV": 5}
     rows.sort(key=lambda r: (top.get(r[0], 9), r[2] < 0, r[3] == at(kinds, "Formula"), -r[8], r[0]))

@@ -413,6 +413,9 @@ class Names(unittest.TestCase):
         self.assertEqual(N.elsewhere("NYSE:BRK.B", {}, "Stock", ""), ["Yahoo BRK-B"])
         self.assertEqual(N.elsewhere("LSE:VUSA", {}, "Fund or ETF", "IE00B3XXRP09"), ["Yahoo VUSA.L", "ISIN IE00B3XXRP09"])
         self.assertEqual(N.elsewhere("ECONOMICS:DECIR", {"via": "worldbank:FP.CPI.TOTL.ZG:DE"}, "Economic figure", ""), ["World Bank FP.CPI.TOTL.ZG (DE)"])
+        self.assertEqual(N.elsewhere("TVC:VIX", {"via": "TVC:VIX"}, "Index", ""), ["Yahoo ^VIX", "FRED VIXCLS"])
+        self.assertEqual(N.elsewhere("TVC:US10Y", {"via": "TVC:US10Y"}, "Bond or yield", "", "FRED:DGS10"), ["FRED DGS10"])
+        self.assertEqual(N.elsewhere("ECONOMICS:DEIRYY", {"via": "oecd:DF_PRICES_ALL,1.0:DEIRYY"}, "Economic figure", ""), ["OECD DF_PRICES_ALL"])
         self.assertEqual(N.elsewhere("FX:EURUSD", {}, "Currency", ""), ["Yahoo EURUSD=X"])
 
 
