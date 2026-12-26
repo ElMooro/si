@@ -24,7 +24,7 @@ MAIN = """index chart start-of-day decisions ai investor-styles pick-models asse
 portfolio-builder risk-engine regime-board regime-verdict liquidity plumbing repo auctions fed-buying treasury-buyers yield-curve world-curves bonds cds
 credit-before-equity institutional-money who-buys sharadar 13f insider-desk leaders strong wyckoff-desk bottom crypto btc-cycle crypto-pressure options
 dealer-gamma stock-volatility vol-desk global-markets em-baskets global-cycle global-recession dollar-indexes flow-dates flows inflows-outflows cot-extremes
-library data provider why watchlist tradingview x-desk settings brain home""".split()
+library data provider why watchlist barometers tradingview x-desk settings brain home""".split()
 
 
 def get(url, headers=None, method="GET", timeout=40):

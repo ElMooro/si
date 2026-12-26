@@ -1,0 +1,51 @@
+# His TradingView watchlists as live barometers (Khalid, 2026-12-26: "materialize them and create an icon for each one"). Once a day it
+# tops up the histories behind his lists, reads one gauge per list, and writes data/watch-barometers.json plus one file per list, which
+# the icons on the right side and barometers.html read. On the first run of a month every list's record is judged again. It runs on
+# GitHub's own machine, which costs nothing; on AWS it reads and writes files and starts one engine once (the symbol engine's own
+# warm-up, at most 150 rows). A failed run changes nothing: yesterday's readings stay.
+name: Watchlist barometers
+on:
+  schedule:            # GitHub starts these late and skips some, so four chances a day; a day already done is not done twice
+    - cron: '37 0 * * *'
+    - cron: '53 3 * * *'
+    - cron: '19 8 * * *'
+    - cron: '43 12 * * *'
+  workflow_dispatch:
+    inputs:
+      args:
+        description: 'extra words for the daily run (--again reads a day twice, --quiet starts no engine)'
+        required: false
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: watch-barometers
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install the exact packages
+        run: python3 -m pip install -q --require-hashes --only-binary=:all: -r scripts/watch_barometers/requirements.txt
+      - name: Test before reading
+        run: python3 scripts/watch_barometers/run_tests.py
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - name: Read the lists
+        env:
+          ARGS: ${{ github.event.inputs.args }}
+          PYTHONUNBUFFERED: '1'
+        run: |
+          set -euo pipefail
+          for a in $ARGS; do [[ "$a" == --again || "$a" == --quiet ]] || { echo "unknown word"; exit 1; }; done
+          python3 scripts/watch_barometers/daily.py $ARGS

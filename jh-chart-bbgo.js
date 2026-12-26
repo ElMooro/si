@@ -431,6 +431,7 @@
     { id: "CISS", n: "CISS · composite stress", g: "Rates, credit & plumbing", href: "/ciss.html" },
     { id: "CRPL", n: "Crisis plumbing research", g: "Rates, credit & plumbing", href: "/crisis.html" },
     { id: "CRSC", n: "Crisis score · six areas of financial stress", g: "Rates, credit & plumbing", href: "/crisis-score.html" },
+    { id: "WBAR", n: "Your watchlists as barometers · every TradingView list, its reading and its record", g: "Rates, credit & plumbing", href: "/barometers.html" },
     { id: "ALBD", n: "Alarm board · auctions, liquidity, black swan, stress", g: "Rates, credit & plumbing", href: "/alarm-board.html" },
     { id: "CNRY", n: "Early-warning war room", g: "Rates, credit & plumbing", href: "/canaries.html" },
     { id: "BSWN", n: "Black swan watch", g: "Rates, credit & plumbing", href: "/blackswan-watch.html" },
@@ -555,7 +556,7 @@
   CATALOG.forEach(function (f) { BY[f.id] = f; });
   /* Board order on bb-go.html: leaders first (S&P 500 at the top of it), then the heat maps, then the rest. */
   var GROUPS = ["Leaders & strength", "Heat maps", "Smart money & flows", "Wyckoff & setups", "Ideas & discovery", "Rates, credit & plumbing", "Global macro", "Options & volatility", "Crypto", "Research & fundamentals", "Equity", "Market", "Macro", "Chart", "Studies", "System"];
-  var POPULAR = ["SPXD", "LEAD", "SPMAP", "REPO", "MYHM", "APMAP", "HM", "SMFP", "MOMN", "INDC", "ILMAP", "MFMAP", "RTAT", "CARRY", "STRG", "CRSC", "ALBD", "LIQD", "13F", "WSCL", "TBUY", "UNEM", "GCYC", "MOST", "WEI"];
+  var POPULAR = ["SPXD", "LEAD", "SPMAP", "REPO", "MYHM", "APMAP", "HM", "SMFP", "MOMN", "INDC", "ILMAP", "MFMAP", "WBAR", "RTAT", "CARRY", "STRG", "CRSC", "ALBD", "LIQD", "13F", "WSCL", "TBUY", "UNEM", "GCYC", "MOST", "WEI"];
 
   function catalog() { return CATALOG.slice(); }
 
@@ -949,6 +950,16 @@
       gk.src = "/jh-go-keys.js?v=20261216";
       gk.defer = true;
       (document.head || document.documentElement).appendChild(gk);
+    }
+  } catch (e) {}
+
+  /* an icon for each of his TradingView watchlists on the right side, opposite GO (Khalid, 2026-12-26): jh-watch-rail.js */
+  try {
+    if (!window.JHWatchRail && !window.jhDesktop && document.getElementById("rrail") && !document.querySelector("script[src*='jh-watch-rail.js']")) {
+      var wr = document.createElement("script");
+      wr.src = "/jh-watch-rail.js?v=20261226-1";
+      wr.defer = true;
+      (document.head || document.documentElement).appendChild(wr);
     }
   } catch (e) {}
 

@@ -1,0 +1,4038 @@
+{
+"groups":[
+[
+"CR",
+"Crises and black swans"
+],
+[
+"TB",
+"Tops and bottoms"
+],
+[
+"GL",
+"Global liquidity"
+],
+[
+"FD",
+"The Fed and money plumbing"
+],
+[
+"DX",
+"The dollar"
+],
+[
+"FX",
+"Currencies and carry"
+],
+[
+"CD",
+"Credit and banks"
+],
+[
+"BD",
+"Bonds"
+],
+[
+"RT",
+"Interest rates and curves"
+],
+[
+"RO",
+"Risk on, risk off"
+],
+[
+"US",
+"US economy"
+],
+[
+"WE",
+"World economy"
+],
+[
+"IN",
+"Inflation"
+],
+[
+"JB",
+"Jobs and the consumer"
+],
+[
+"MF",
+"Manufacturing and trade"
+],
+[
+"HS",
+"Housing"
+],
+[
+"CM",
+"Commodities and metals"
+],
+[
+"CY",
+"Crypto"
+],
+[
+"BS",
+"Breadth, sentiment, positioning"
+],
+[
+"CT",
+"Countries"
+],
+[
+"IX",
+"Stock indexes and sectors"
+],
+[
+"ET",
+"Funds"
+],
+[
+"ST",
+"Stocks and portfolios"
+],
+[
+"MX",
+"Lists without a name"
+]
+],
+"lists":{
+"163605178":{
+"g":"GL",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"HQM",
+"l":"10-year quality bond yield"
+},
+"91628561":{
+"g":"RT",
+"s":"us10y",
+"f":"s",
+"k":"b",
+"t":"2Y",
+"l":"2-year Treasury note"
+},
+"124125199":{
+"g":"RT",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"3Y",
+"l":"3-year yields, world"
+},
+"202506139":{
+"g":"ET",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"3X",
+"l":"Triple-leverage funds"
+},
+"68114374":{
+"g":"MX",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"L681",
+"l":"Unnamed list 68114374"
+},
+"71699273":{
+"g":"MX",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"L716",
+"l":"Unnamed list 71699273"
+},
+"82577015":{
+"g":"MX",
+"s":"spx",
+"f":"s",
+"k":"p",
+"t":"L825",
+"l":"Unnamed list 82577015"
+},
+"82604570":{
+"g":"MX",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"L826",
+"l":"Unnamed list 82604570"
+},
+"87717856":{
+"g":"MX",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"L877",
+"l":"Unnamed list 87717856"
+},
+"91314743":{
+"g":"MX",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"L913",
+"l":"Unnamed list 91314743"
+},
+"92161259":{
+"g":"BS",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"MA",
+"l":"Above and below averages"
+},
+"87397052":{
+"g":"ST",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"ADV",
+"l":"Advertising companies"
+},
+"116586780":{
+"g":"CT",
+"s":"none",
+"f":"s",
+"k":"s",
+"t":"AFR",
+"l":"Africa fund"
+},
+"336504872":{
+"g":"ST",
+"s":"none",
+"f":"s",
+"k":"p",
+"t":"AIHF",
+"l":"AI hedge fund stocks"
+},
+"201965791":{
+"g":"ST",
+"s":"none",
+"f":"s",
+"k":"p",
+"t":"AI",
+"l":"AI stocks"
+},
+"198293073":{
+"g":"ST",
+"s":"none",
+"f":"s",
+"k":"s",
+"t":"AIR",
+"l":"Airport stocks"
+},
+"93772135":{
+"g":"IX",
+"s":"world",
+"f":"s",
+"k":"s",
+"t":"XUS",
+"l":"World excluding the US"
+},
+"160373053":{
+"g":"RO",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"ALOC",
+"l":"Allocation funds"
+},
+"323419436":{
+"g":"CY",
+"s":"btc",
+"f":"s",
+"k":"b",
+"t":"ALTS",
+"l":"Altcoin share"
+},
+"127491899":{
+"g":"JB",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"AUTO",
+"l":"Autos"
+},
+"108498349":{
+"g":"GL",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"CB4",
+"l":"Central bank balance sheets, short"
+},
+"116130935":{
+"g":"GL",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"RSV",
+"l":"Bank reserves"
+},
+"105592133":{
+"g":"US",
+"s":"rec",
+"f":"a",
+"k":"w",
+"t":"BNKR",
+"l":"Bankruptcies"
+},
+"106226468":{
+"g":"CD",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"BANK",
+"l":"Banking sector"
+},
+"118033773":{
+"g":"CD",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"CAPD",
+"l":"Bank capital deployment"
+},
+"94530764":{
+"g":"CD",
+"s":"rec",
+"f":"a",
+"k":"b",
+"t":"TGHT",
+"l":"Banks tightening loans"
+},
+"109105831":{
+"g":"IX",
+"s":"copper",
+"f":"s",
+"k":"s",
+"t":"BMAT",
+"l":"Basic materials"
+},
+"114837257":{
+"g":"CY",
+"s":"btc",
+"f":"s",
+"k":"b",
+"t":"BTCL",
+"l":"Bitcoin and global liquidity"
+},
+"87715411":{
+"g":"CY",
+"s":"btc",
+"f":"s",
+"k":"b",
+"t":"BTC",
+"l":"Bitcoin tops and bottoms"
+},
+"125074486":{
+"g":"CR",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"SWAN",
+"l":"Black Swan"
+},
+"86552768":{
+"g":"ET",
+"s":"none",
+"f":"s",
+"k":"s",
+"t":"BLK",
+"l":"BlackRock funds, short"
+},
+"122154528":{
+"g":"CD",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"HYXU",
+"l":"High yield outside the US"
+},
+"105650852":{
+"g":"BD",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"BTRS",
+"l":"Treasuries as a stock gauge"
+},
+"123744505":{
+"g":"BD",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"BCRP",
+"l":"Corporate bonds as a stock gauge"
+},
+"120275824":{
+"g":"BD",
+"s":"spx",
+"f":"a",
+"k":"s",
+"t":"BSOV",
+"l":"Sovereign bonds falling"
+},
+"94299715":{
+"g":"BD",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"BOND",
+"l":"Bonds"
+},
+"200604042":{
+"g":"BD",
+"s":"none",
+"f":"s",
+"k":"p",
+"t":"BUYB",
+"l":"Bonds to buy"
+},
+"86685840":{
+"g":"TB",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"BOT",
+"l":"Bottom indicators"
+},
+"126186086":{
+"g":"CT",
+"s":"em",
+"f":"s",
+"k":"b",
+"t":"BRZ",
+"l":"Brazil"
+},
+"126792258":{
+"g":"BS",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"BRTH",
+"l":"Market breadth"
+},
+"88393618":{
+"g":"DX",
+"s":"dxy",
+"f":"s",
+"k":"b",
+"t":"BRJ",
+"l":"Brent Johnson portfolio"
+},
+"125538069":{
+"g":"CD",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"BTPB",
+"l":"Italy-Germany spread, three ways"
+},
+"131206791":{
+"g":"MF",
+"s":"world",
+"f":"s",
+"k":"w",
+"t":"BCI",
+"l":"Business confidence by country"
+},
+"87131607":{
+"g":"US",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"CYCL",
+"l":"Business cycle"
+},
+"96060100":{
+"g":"BS",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"BUYK",
+"l":"Buybacks"
+},
+"86688407":{
+"g":"BS",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"BUYP",
+"l":"Buying pressure"
+},
+"86732493":{
+"g":"BS",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"DIP",
+"l":"Buying the dip"
+},
+"145582693":{
+"g":"MF",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"CAPU",
+"l":"Capacity utilization, US"
+},
+"91252382":{
+"g":"ET",
+"s":"none",
+"f":"s",
+"k":"s",
+"t":"KCE",
+"l":"Capital markets fund"
+},
+"93163730":{
+"g":"GL",
+"s":"spx",
+"f":"s",
+"k":"w",
+"t":"CBBS",
+"l":"Central bank balance sheets"
+},
+"123263077":{
+"g":"FX",
+"s":"jpy",
+"f":"s",
+"k":"w",
+"t":"CBIR",
+"l":"Central bank rates for carry"
+},
+"106011920":{
+"g":"MF",
+"s":"rec",
+"f":"s",
+"k":"w",
+"t":"CINV",
+"l":"Change in inventories"
+},
+"91963729":{
+"g":"CR",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"NFCI",
+"l":"Chicago financial conditions"
+},
+"124225847":{
+"g":"CT",
+"s":"copper",
+"f":"s",
+"k":"b",
+"t":"CHIL",
+"l":"Chile, early warning"
+},
+"85993099":{
+"g":"CT",
+"s":"china",
+"f":"s",
+"k":"b",
+"t":"CHN",
+"l":"China"
+},
+"108355878":{
+"g":"CT",
+"s":"china",
+"f":"s",
+"k":"b",
+"t":"CHNL",
+"l":"China liquidity"
+},
+"92949207":{
+"g":"US",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"COIN",
+"l":"Coincident index"
+},
+"113167927":{
+"g":"FD",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"COLL",
+"l":"Collateral"
+},
+"115087170":{
+"g":"CD",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"CBK1",
+"l":"Commercial banks, 40 rows"
+},
+"88215316":{
+"g":"CD",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"CBK2",
+"l":"Commercial banks, 38 rows"
+},
+"90194180":{
+"g":"CD",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"CBK3",
+"l":"Commercial banks, 31 rows"
+},
+"91331915":{
+"g":"FD",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"CPAP",
+"l":"Commercial paper"
+},
+"106711114":{
+"g":"HS",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"CRE",
+"l":"Commercial real estate"
+},
+"84788868":{
+"g":"CM",
+"s":"oil",
+"f":"s",
+"k":"b",
+"t":"CMDT",
+"l":"Commodities"
+},
+"87883239":{
+"g":"JB",
+"s":"spx",
+"f":"s",
+"k":"w",
+"t":"CONF",
+"l":"Confidence index"
+},
+"87336727":{
+"g":"JB",
+"s":"spx",
+"f":"s",
+"k":"w",
+"t":"CNS1",
+"l":"Consumer, short list"
+},
+"167641649":{
+"g":"JB",
+"s":"spx",
+"f":"s",
+"k":"w",
+"t":"CCON",
+"l":"Consumer confidence"
+},
+"201434264":{
+"g":"JB",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"CSPD",
+"l":"Consumer spending"
+},
+"86324316":{
+"g":"JB",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"CNS",
+"l":"Consumers"
+},
+"108938946":{
+"g":"ET",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"CWB",
+"l":"Convertible bonds"
+},
+"106925450":{
+"g":"CM",
+"s":"copper",
+"f":"s",
+"k":"b",
+"t":"COP",
+"l":"Copper"
+},
+"109087059":{
+"g":"CM",
+"s":"copper",
+"f":"s",
+"k":"b",
+"t":"COPP",
+"l":"Copper, predictors"
+},
+"128049224":{
+"g":"CD",
+"s":"credit",
+"f":"a",
+"k":"b",
+"t":"CYLD",
+"l":"Corporate yields"
+},
+"91961484":{
+"g":"BD",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"CBND",
+"l":"Corporate bonds"
+},
+"105729383":{
+"g":"US",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"CPR1",
+"l":"Corporate profits, short list"
+},
+"122357701":{
+"g":"US",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"CPR",
+"l":"Corporate profits"
+},
+"93948653":{
+"g":"WE",
+"s":"none",
+"f":"s",
+"k":"w",
+"t":"TRAD",
+"l":"Trade balance by country"
+},
+"93882750":{
+"g":"MF",
+"s":"world",
+"f":"s",
+"k":"w",
+"t":"FORD",
+"l":"Factory orders by country"
+},
+"93882793":{
+"g":"MF",
+"s":"world",
+"f":"s",
+"k":"w",
+"t":"NORD",
+"l":"New orders by country"
+},
+"90572515":{
+"g":"CT",
+"s":"em",
+"f":"s",
+"k":"s",
+"t":"CETF",
+"l":"Country funds"
+},
+"93091136":{
+"g":"IN",
+"s":"cpi",
+"f":"s",
+"k":"w",
+"t":"IMPP",
+"l":"Import prices by country"
+},
+"114622835":{
+"g":"CD",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"EEMS",
+"l":"Credit predictors (emerging small caps)"
+},
+"113317260":{
+"g":"CD",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"CRNC",
+"l":"Credit crunch"
+},
+"86063510":{
+"g":"CD",
+"s":"credit",
+"f":"a",
+"k":"b",
+"t":"CRMK",
+"l":"Credit market"
+},
+"123440443":{
+"g":"CD",
+"s":"credit",
+"f":"a",
+"k":"b",
+"t":"CRSK",
+"l":"Credit risk"
+},
+"91340346":{
+"g":"CD",
+"s":"credit",
+"f":"a",
+"k":"b",
+"t":"CSPR",
+"l":"Credit spreads"
+},
+"87427616":{
+"g":"ST",
+"s":"none",
+"f":"s",
+"k":"p",
+"t":"SAFE",
+"l":"Crisis-proof portfolio"
+},
+"83758000":{
+"g":"CY",
+"s":"btc",
+"f":"s",
+"k":"b",
+"t":"CRYP",
+"l":"Crypto tops and bottoms"
+},
+"93510375":{
+"g":"CY",
+"s":"btc",
+"f":"s",
+"k":"b",
+"t":"CDOM",
+"l":"Crypto project share"
+},
+"91245234":{
+"g":"WE",
+"s":"none",
+"f":"s",
+"k":"w",
+"t":"CACC",
+"l":"Current account by country"
+},
+"109776629":{
+"g":"WE",
+"s":"none",
+"f":"s",
+"k":"w",
+"t":"CAGD",
+"l":"Current account to GDP"
+},
+"87593531":{
+"g":"JB",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"CSRV",
+"l":"Consumer surveys"
+},
+"343568285":{
+"g":"CR",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"DAY",
+"l":"Daily check"
+},
+"86593355":{
+"g":"CR",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"DAYM",
+"l":"Daily metrics to watch"
+},
+"112747479":{
+"g":"CR",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"DNGR",
+"l":"Danger"
+},
+"93161408":{
+"g":"WE",
+"s":"none",
+"f":"a",
+"k":"w",
+"t":"DEBT",
+"l":"Debt to GDP by country"
+},
+"322732144":{
+"g":"ST",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"DEF",
+"l":"Defense stocks, short list"
+},
+"86258881":{
+"g":"CD",
+"s":"rec",
+"f":"a",
+"k":"b",
+"t":"DLQ",
+"l":"Delinquencies"
+},
+"126228639":{
+"g":"CD",
+"s":"rec",
+"f":"a",
+"k":"b",
+"t":"DFLT",
+"l":"Delinquency and defaults"
+},
+"94032757":{
+"g":"RT",
+"s":"none",
+"f":"s",
+"k":"w",
+"t":"DEPO",
+"l":"Deposit rates by country"
+},
+"109104600":{
+"g":"IX",
+"s":"world",
+"f":"s",
+"k":"s",
+"t":"DM",
+"l":"Developed markets"
+},
+"86607283":{
+"g":"IX",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"IDXT",
+"l":"Kinds of stock indexes"
+},
+"93085897":{
+"g":"DX",
+"s":"dxy",
+"f":"s",
+"k":"b",
+"t":"USDS",
+"l":"Dollar shortage"
+},
+"105842269":{
+"g":"GL",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"DRAN",
+"l":"Draining liquidity"
+},
+"322951847":{
+"g":"ST",
+"s":"none",
+"f":"s",
+"k":"p",
+"t":"DRON",
+"l":"Drones"
+},
+"323322324":{
+"g":"ST",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"DRUG",
+"l":"Drug makers"
+},
+"322964178":{
+"g":"CT",
+"s":"none",
+"f":"s",
+"k":"s",
+"t":"DUB",
+"l":"Dubai index"
+},
+"108840761":{
+"g":"TB",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"DUMP",
+"l":"Dump metrics"
+},
+"145582343":{
+"g":"MF",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"DURG",
+"l":"Durable goods"
+},
+"105819804":{
+"g":"DX",
+"s":"dxy",
+"f":"s",
+"k":"b",
+"t":"DXYP",
+"l":"Dollar index, predictors"
+},
+"85719211":{
+"g":"DX",
+"s":"dxy",
+"f":"s",
+"k":"b",
+"t":"DXY",
+"l":"Dollar index"
+},
+"149736041":{
+"g":"DX",
+"s":"dxy",
+"f":"s",
+"k":"b",
+"t":"DXYK",
+"l":"Kinds of dollar index"
+},
+"114019038":{
+"g":"US",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"EPS",
+"l":"Earnings"
+},
+"91778471":{
+"g":"US",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"ECIX",
+"l":"Economic index"
+},
+"107816276":{
+"g":"WE",
+"s":"world",
+"f":"s",
+"k":"b",
+"t":"ECUR",
+"l":"Current conditions"
+},
+"83758023":{
+"g":"US",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"ECON",
+"l":"Economy"
+},
+"108167887":{
+"g":"US",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"ECTR",
+"l":"Economy trend reversal"
+},
+"109027621":{
+"g":"BD",
+"s":"em",
+"f":"s",
+"k":"s",
+"t":"EMB",
+"l":"Emerging market bonds"
+},
+"121659080":{
+"g":"CT",
+"s":"em",
+"f":"s",
+"k":"b",
+"t":"EMGR",
+"l":"Emerging market growth"
+},
+"109086371":{
+"g":"CR",
+"s":"em",
+"f":"a",
+"k":"b",
+"t":"EMCR",
+"l":"Emerging sovereign crisis"
+},
+"86082460":{
+"g":"CT",
+"s":"em",
+"f":"s",
+"k":"s",
+"t":"EM",
+"l":"Emerging markets"
+},
+"115233197":{
+"g":"CT",
+"s":"em",
+"f":"s",
+"k":"b",
+"t":"EMLQ",
+"l":"Emerging market liquidity"
+},
+"187961584":{
+"g":"CR",
+"s":"em",
+"f":"a",
+"k":"b",
+"t":"EMST",
+"l":"Emerging markets stress"
+},
+"88458935":{
+"g":"JB",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"EMPL",
+"l":"Employment"
+},
+"323414895":{
+"g":"CM",
+"s":"oil",
+"f":"s",
+"k":"s",
+"t":"ENRG",
+"l":"Energy and oil stocks"
+},
+"142278062":{
+"g":"IX",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"EQW",
+"l":"Equal-weight indexes"
+},
+"200973880":{
+"g":"CY",
+"s":"btc",
+"f":"s",
+"k":"p",
+"t":"ETHT",
+"l":"Ethereum treasuries"
+},
+"117247573":{
+"g":"DX",
+"s":"dxy",
+"f":"s",
+"k":"b",
+"t":"EDSQ",
+"l":"Eurodollar shortage and squeeze"
+},
+"108823070":{
+"g":"BS",
+"s":"eur",
+"f":"s",
+"k":"b",
+"t":"EURP",
+"l":"Euro positioning"
+},
+"103020678":{
+"g":"FX",
+"s":"eur",
+"f":"s",
+"k":"b",
+"t":"EUPR",
+"l":"Euro predictors"
+},
+"124227177":{
+"g":"DX",
+"s":"dxy",
+"f":"s",
+"k":"b",
+"t":"EDIR",
+"l":"Eurodollar interest rates"
+},
+"140645997":{
+"g":"DX",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"EDPL",
+"l":"Eurodollar plumbing"
+},
+"109097515":{
+"g":"DX",
+"s":"dxy",
+"f":"s",
+"k":"b",
+"t":"EDPR",
+"l":"Eurodollar predictors, 40 rows"
+},
+"178009177":{
+"g":"DX",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"EDBK",
+"l":"Eurodollar banks"
+},
+"89556903":{
+"g":"DX",
+"s":"dxy",
+"f":"s",
+"k":"b",
+"t":"EDBD",
+"l":"Eurodollar bonds"
+},
+"150255196":{
+"g":"DX",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"EDCO",
+"l":"Eurodollar collateral"
+},
+"117539730":{
+"g":"DX",
+"s":"us2y",
+"f":"s",
+"k":"b",
+"t":"EDFT",
+"l":"Eurodollar futures"
+},
+"126612104":{
+"g":"DX",
+"s":"us2y",
+"f":"s",
+"k":"w",
+"t":"EDIB",
+"l":"Interbank rates, world"
+},
+"120732282":{
+"g":"DX",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"EDLQ",
+"l":"Eurodollar liquidity"
+},
+"106381520":{
+"g":"DX",
+"s":"dxy",
+"f":"s",
+"k":"b",
+"t":"EDPX",
+"l":"Eurodollar predictors, 43 rows"
+},
+"85832819":{
+"g":"DX",
+"s":"dxy",
+"f":"s",
+"k":"b",
+"t":"ED",
+"l":"Eurodollar system"
+},
+"85556122":{
+"g":"CT",
+"s":"world",
+"f":"s",
+"k":"b",
+"t":"EUR",
+"l":"Europe"
+},
+"93086998":{
+"g":"BD",
+"s":"credit",
+"f":"s",
+"k":"s",
+"t":"EUCB",
+"l":"Europe corporate bonds"
+},
+"91395868":{
+"g":"CT",
+"s":"world",
+"f":"s",
+"k":"w",
+"t":"EUGV",
+"l":"Europe government data"
+},
+"109669211":{
+"g":"CT",
+"s":"world",
+"f":"s",
+"k":"w",
+"t":"EUGR",
+"l":"Europe growth"
+},
+"108355794":{
+"g":"CR",
+"s":"world",
+"f":"a",
+"k":"b",
+"t":"BTPL",
+"l":"Europe liquidity (Italy-Germany)"
+},
+"106711460":{
+"g":"IX",
+"s":"world",
+"f":"s",
+"k":"s",
+"t":"EUST",
+"l":"Europe stock indexes"
+},
+"91473414":{
+"g":"RT",
+"s":"world",
+"f":"s",
+"k":"b",
+"t":"EUYC",
+"l":"Europe yield curve"
+},
+"91234824":{
+"g":"BD",
+"s":"none",
+"f":"s",
+"k":"b",
+"t":"EUBD",
+"l":"European bonds"
+},
+"109095803":{
+"g":"US",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"EXCO",
+"l":"US expansion or contraction"
+},
+"122734796":{
+"g":"MF",
+"s":"rec",
+"f":"s",
+"k":"w",
+"t":"FACO",
+"l":"Factory orders"
+},
+"93771726":{
+"g":"CD",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"FALN",
+"l":"Fallen angel bonds"
+},
+"117621144":{
+"g":"BS",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"PCR",
+"l":"Put/call ratio, fear and greed"
+},
+"87024090":{
+"g":"FD",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"FEDA",
+"l":"Fed activity"
+},
+"112811134":{
+"g":"FD",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"FBS",
+"l":"Fed balance sheet"
+},
+"186573617":{
+"g":"FD",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"FBS2",
+"l":"Fed balance sheet, two rows"
+},
+"87011446":{
+"g":"RT",
+"s":"us2y",
+"f":"s",
+"k":"b",
+"t":"FEXP",
+"l":"Expected Fed policy"
+},
+"87099241":{
+"g":"RT",
+"s":"us2y",
+"f":"s",
+"k":"b",
+"t":"FRAT",
+"l":"Fed interest rates"
+},
+"86055078":{
+"g":"FD",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"PLMB",
+"l":"Fed plumbing"
+},
+"84782901":{
+"g":"ST",
+"s":"none",
+"f":"s",
+"k":"p",
+"t":"POWL",
+"l":"Powell's holdings"
+},
+"106382945":{
+"g":"RT",
+"s":"us2y",
+"f":"s",
+"k":"b",
+"t":"FPRE",
+"l":"Fed rate predictors"
+},
+"108266364":{
+"g":"FD",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"FLIQ",
+"l":"Fed liquidity, two rows"
+},
+"86083959":{
+"g":"FD",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"FEDS",
+"l":"Fed operations"
+},
+"83758633":{
+"g":"FD",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"FPOL",
+"l":"Fed monetary policy"
+},
+"105910177":{
+"g":"RT",
+"s":"us2y",
+"f":"s",
+"k":"b",
+"t":"FEDR",
+"l":"Fed administered rates"
+},
+"324047640":{
+"g":"CM",
+"s":"none",
+"f":"s",
+"k":"s",
+"t":"FERT",
+"l":"Fertilizer"
+},
+"202100640":{
+"g":"ST",
+"s":"none",
+"f":"s",
+"k":"p",
+"t":"FIDP",
+"l":"Fidelity portfolio"
+},
+"87207769":{
+"g":"CR",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"FCON",
+"l":"Financial conditions"
+},
+"105730821":{
+"g":"CR",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"CRIS",
+"l":"Financial crisis"
+},
+"86538557":{
+"g":"CR",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"CRSG",
+"l":"Financial crisis signs"
+},
+"105906945":{
+"g":"CR",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"FSTR",
+"l":"Financial stress"
+},
+"127598212":{
+"g":"CT",
+"s":"world",
+"f":"s",
+"k":"w",
+"t":"FIN",
+"l":"Finland, pulp and paper"
+},
+"106148058":{
+"g":"CD",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"FLOT",
+"l":"Floating-rate loan fund"
+},
+"91339250":{
+"g":"WE",
+"s":"none",
+"f":"s",
+"k":"w",
+"t":"RGDP",
+"l":"Reserves to GDP"
+},
+"94298432":{
+"g":"WE",
+"s":"none",
+"f":"s",
+"k":"w",
+"t":"RDBT",
+"l":"Reserves to external debt"
+},
+"91244369":{
+"g":"WE",
+"s":"none",
+"f":"s",
+"k":"w",
+"t":"FXR",
+"l":"Foreign exchange reserves"
+},
+"92834208":{
+"g":"WE",
+"s":"none",
+"f":"s",
+"k":"w",
+"t":"RM3",
+"l":"Reserves to money supply"
+},
+"109877773":{
+"g":"WE",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"FINV",
+"l":"Foreign investment"
+},
+"85331311":{
+"g":"FX",
+"s":"dxy",
+"f":"s",
+"k":"b",
+"t":"FX",
+"l":"Forex"
+},
+"113573681":{
+"g":"RT",
+"s":"us10y",
+"f":"s",
+"k":"b",
+"t":"FWD",
+"l":"Forward rates"
+},
+"126509118":{
+"g":"CT",
+"s":"world",
+"f":"s",
+"k":"w",
+"t":"FRA",
+"l":"France"
+},
+"93508137":{
+"g":"CM",
+"s":"oil",
+"f":"s",
+"k":"b",
+"t":"FRT",
+"l":"Freight"
+},
+"88050211":{
+"g":"CT",
+"s":"em",
+"f":"s",
+"k":"s",
+"t":"FRON",
+"l":"Frontier market funds"
+},
+"204916686":{
+"g":"IX",
+"s":"world",
+"f":"s",
+"k":"s",
+"t":"FTSE",
+"l":"FTSE indexes"
+},
+"87129038":{
+"g":"RT",
+"s":"us2y",
+"f":"s",
+"k":"b",
+"t":"FUTP",
+"l":"Future Fed policy"
+},
+"94041895":{
+"g":"IX",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"FUT",
+"l":"Futures"
+},
+"122359169":{
+"g":"WE",
+"s":"world",
+"f":"s",
+"k":"w",
+"t":"GDPQ",
+"l":"GDP growth, quarterly"
+},
+"93166769":{
+"g":"WE",
+"s":"none",
+"f":"s",
+"k":"w",
+"t":"GDM3",
+"l":"GDP to money supply"
+},
+"93197130":{
+"g":"WE",
+"s":"world",
+"f":"s",
+"k":"w",
+"t":"GDPY",
+"l":"GDP growth, yearly"
+},
+"87399076":{
+"g":"CT",
+"s":"world",
+"f":"s",
+"k":"b",
+"t":"GER",
+"l":"Germany, liquidity turns"
+},
+"125989297":{
+"g":"RT",
+"s":"us10y",
+"f":"s",
+"k":"w",
+"t":"G10Y",
+"l":"World 10-year yields"
+},
+"125990068":{
+"g":"RT",
+"s":"us2y",
+"f":"s",
+"k":"w",
+"t":"G2Y",
+"l":"World 2-year yields"
+},
+"93765751":{
+"g":"BD",
+"s":"none",
+"f":"s",
+"k":"s",
+"t":"GBDM",
+"l":"World bond markets"
+},
+"91962168":{
+"g":"BD",
+"s":"credit",
+"f":"a",
+"k":"b",
+"t":"GBND",
+"l":"World bonds"
+},
+"86629836":{
+"g":"CM",
+"s":"oil",
+"f":"s",
+"k":"b",
+"t":"GCMP",
+"l":"World commodity prices"
+},
+"89910631":{
+"g":"CM",
+"s":"copper",
+"f":"s",
+"k":"b",
+"t":"GCSG",
+"l":"Commodities that signal growth"
+},
+"117620066":{
+"g":"IX",
+"s":"world",
+"f":"s",
+"k":"s",
+"t":"NTR",
+"l":"Countries, net total return"
+},
+"91035455":{
+"g":"CD",
+"s":"credit",
+"f":"a",
+"k":"b",
+"t":"GCRD",
+"l":"World credit"
+},
+"93509904":{
+"g":"RT",
+"s":"none",
+"f":"s",
+"k":"w",
+"t":"GDEP",
+"l":"World deposit rates"
+},
+"95249592":{
+"g":"CR",
+"s":"spx",
+"f":"a",
+"k":"w",
+"t":"EPU",
+"l":"Policy uncertainty"
+},
+"107816479":{
+"g":"WE",
+"s":"world",
+"f":"s",
+"k":"b",
+"t":"GHLT",
+"l":"World economies' health"
+},
+"109096011":{
+"g":"WE",
+"s":"world",
+"f":"s",
+"k":"b",
+"t":"GEXC",
+"l":"World expansion or contraction"
+},
+"186351957":{
+"g":"IX",
+"s":"world",
+"f":"s",
+"k":"s",
+"t":"GEQ",
+"l":"World equity"
+},
+"87959440":{
+"g":"ET",
+"s":"world",
+"f":"s",
+"k":"s",
+"t":"GETF",
+"l":"World funds"
+},
+"93537414":{
+"g":"IN",
+"s":"cpi",
+"f":"s",
+"k":"w",
+"t":"FOOD",
+"l":"Food inflation by country"
+},
+"92942860":{
+"g":"CM",
+"s":"none",
+"f":"s",
+"k":"b",
+"t":"FRT1",
+"l":"World freight, short list"
+},
+"90966813":{
+"g":"CM",
+"s":"none",
+"f":"s",
+"k":"b",
+"t":"FRTT",
+"l":"Freight transport"
+},
+"122626116":{
+"g":"FX",
+"s":"jpy",
+"f":"s",
+"k":"b",
+"t":"FUND",
+"l":"Funding currencies"
+},
+"94816723":{
+"g":"WE",
+"s":"world",
+"f":"s",
+"k":"w",
+"t":"GGDP",
+"l":"World GDP growth"
+},
+"88916207":{
+"g":"WE",
+"s":"world",
+"f":"s",
+"k":"b",
+"t":"GGRW",
+"l":"World growth"
+},
+"124775195":{
+"g":"MF",
+"s":"world",
+"f":"s",
+"k":"w",
+"t":"GCAP",
+"l":"Capacity use by country"
+},
+"87110044":{
+"g":"WE",
+"s":"world",
+"f":"s",
+"k":"b",
+"t":"GIND",
+"l":"World indicators"
+},
+"93536016":{
+"g":"IN",
+"s":"cpi",
+"f":"s",
+"k":"w",
+"t":"GINF",
+"l":"Inflation by country, world"
+},
+"112425307":{
+"g":"GL",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"GLLA",
+"l":"Global liquidity, latest"
+},
+"122472743":{
+"g":"GL",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"GLME",
+"l":"Liquidity in the system"
+},
+"112440686":{
+"g":"GL",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"GLPR",
+"l":"Global liquidity predictors"
+},
+"88324988":{
+"g":"GL",
+"s":"gold",
+"f":"s",
+"k":"w",
+"t":"GLRS",
+"l":"Reserves and gold as liquidity"
+},
+"94228255":{
+"g":"CR",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"RICK",
+"l":"Liquidity crisis (Rickards)"
+},
+"87609078":{
+"g":"GL",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"GLIN",
+"l":"Global liquidity indicators"
+},
+"140216762":{
+"g":"GL",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"GLTR",
+"l":"Global liquidity trend reversal"
+},
+"115233268":{
+"g":"GL",
+"s":"em",
+"f":"s",
+"k":"b",
+"t":"GLEM",
+"l":"Emerging markets as liquidity gauge"
+},
+"338746626":{
+"g":"IX",
+"s":"copper",
+"f":"s",
+"k":"s",
+"t":"GMAT",
+"l":"World materials"
+},
+"93145320":{
+"g":"GL",
+"s":"none",
+"f":"s",
+"k":"w",
+"t":"M0",
+"l":"Money supply M0 by country"
+},
+"102730374":{
+"g":"MF",
+"s":"world",
+"f":"s",
+"k":"w",
+"t":"GNO1",
+"l":"World new orders, 8 rows"
+},
+"107444083":{
+"g":"MF",
+"s":"world",
+"f":"s",
+"k":"w",
+"t":"GNO2",
+"l":"World new orders, 5 rows"
+},
+"113001803":{
+"g":"MF",
+"s":"world",
+"f":"s",
+"k":"w",
+"t":"GPMI",
+"l":"World PMI"
+},
+"88332983":{
+"g":"RO",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"GRSK",
+"l":"World risk indicators"
+},
+"109002002":{
+"g":"IX",
+"s":"world",
+"f":"s",
+"k":"s",
+"t":"GSTK",
+"l":"World stock indexes, main"
+},
+"201094481":{
+"g":"IX",
+"s":"world",
+"f":"s",
+"k":"s",
+"t":"GSMR",
+"l":"World stock market returns"
+},
+"105833623":{
+"g":"WE",
+"s":"none",
+"f":"s",
+"k":"w",
+"t":"TOT",
+"l":"Terms of trade, world"
+},
+"97210700":{
+"g":"ET",
+"s":"none",
+"f":"s",
+"k":"s",
+"t":"CHII",
+"l":"China infrastructure fund"
+},
+"109690000":{
+"g":"MX",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"GWL",
+"l":"Global watchlist"
+},
+"109671264":{
+"g":"CM",
+"s":"gold",
+"f":"s",
+"k":"b",
+"t":"GPRE",
+"l":"Gold predictor"
+},
+"106056771":{
+"g":"CM",
+"s":"gold",
+"f":"s",
+"k":"b",
+"t":"GOLD",
+"l":"Gold and miners"
+},
+"87704560":{
+"g":"CM",
+"s":"gold",
+"f":"s",
+"k":"b",
+"t":"GBOT",
+"l":"Gold bottoms first"
+},
+"108823336":{
+"g":"BS",
+"s":"gold",
+"f":"s",
+"k":"b",
+"t":"GPOS",
+"l":"Gold positioning"
+},
+"91244943":{
+"g":"WE",
+"s":"gold",
+"f":"s",
+"k":"w",
+"t":"GRES",
+"l":"Gold reserves by country"
+},
+"94323747":{
+"g":"IX",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"GS",
+"l":"Goldman Sachs indexes"
+},
+"93215638":{
+"g":"WE",
+"s":"none",
+"f":"s",
+"k":"w",
+"t":"GOVB",
+"l":"Government balance sheet"
+},
+"90946871":{
+"g":"BD",
+"s":"none",
+"f":"s",
+"k":"s",
+"t":"IGOV",
+"l":"World government bond fund"
+},
+"93096328":{
+"g":"BD",
+"s":"none",
+"f":"s",
+"k":"b",
+"t":"GOVT",
+"l":"Government bonds"
+},
+"88721266":{
+"g":"BD",
+"s":"none",
+"f":"s",
+"k":"s",
+"t":"GVTF",
+"l":"Government bond funds"
+},
+"109668822":{
+"g":"CT",
+"s":"china",
+"f":"s",
+"k":"b",
+"t":"CHNG",
+"l":"China growth"
+},
+"109669420":{
+"g":"CT",
+"s":"none",
+"f":"s",
+"k":"b",
+"t":"PACG",
+"l":"Pacific growth"
+},
+"87434482":{
+"g":"ET",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"HEDG",
+"l":"Hedge fund strategies"
+},
+"122462634":{
+"g":"BD",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"HINC",
+"l":"High income funds"
+},
+"96067434":{
+"g":"CD",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"JNK",
+"l":"Junk bonds, risk appetite"
+},
+"91241986":{
+"g":"CD",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"HYF",
+"l":"High yield funds"
+},
+"177578436":{
+"g":"ST",
+"s":"spx",
+"f":"s",
+"k":"p",
+"t":"HOLD",
+"l":"Holdings"
+},
+"109002047":{
+"g":"CT",
+"s":"hsi",
+"f":"s",
+"k":"b",
+"t":"HK",
+"l":"Hong Kong, risk appetite"
+},
+"85728454":{
+"g":"HS",
+"s":"housing",
+"f":"s",
+"k":"b",
+"t":"HOUS",
+"l":"Housing"
+},
+"109152360":{
+"g":"HS",
+"s":"housing",
+"f":"s",
+"k":"b",
+"t":"HPRE",
+"l":"Housing predictors"
+},
+"106922859":{
+"g":"HS",
+"s":"housing",
+"f":"s",
+"k":"b",
+"t":"STRT",
+"l":"Housing starts"
+},
+"93006395":{
+"g":"CD",
+"s":"credit",
+"f":"a",
+"k":"b",
+"t":"ICE",
+"l":"ICE BofA spreads"
+},
+"131206338":{
+"g":"CT",
+"s":"world",
+"f":"s",
+"k":"b",
+"t":"IFO",
+"l":"German Ifo"
+},
+"114030471":{
+"g":"IX",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"SETL",
+"l":"Index option settlement"
+},
+"85137010":{
+"g":"IX",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"INDX",
+"l":"Indexes"
+},
+"123050606":{
+"g":"CT",
+"s":"em",
+"f":"s",
+"k":"b",
+"t":"IND",
+"l":"India"
+},
+"122241454":{
+"g":"CT",
+"s":"none",
+"f":"s",
+"k":"b",
+"t":"INDO",
+"l":"Indonesia"
+},
+"108823574":{
+"g":"MF",
+"s":"rec",
+"f":"s",
+"k":"w",
+"t":"IPRO",
+"l":"Industrial production"
+},
+"124903933":{
+"g":"MF",
+"s":"world",
+"f":"s",
+"k":"w",
+"t":"IPY1",
+"l":"Industrial production, 110 rows"
+},
+"94031826":{
+"g":"MF",
+"s":"world",
+"f":"s",
+"k":"w",
+"t":"IPY2",
+"l":"Industrial production, 124 rows"
+},
+"131321262":{
+"g":"MF",
+"s":"world",
+"f":"s",
+"k":"w",
+"t":"ISEN",
+"l":"Industrial sentiment"
+},
+"89561771":{
+"g":"IX",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"INDS",
+"l":"Industrials"
+},
+"109523074":{
+"g":"IX",
+"s":"world",
+"f":"s",
+"k":"s",
+"t":"INDG",
+"l":"Industrials, world"
+},
+"126197503":{
+"g":"IN",
+"s":"cpi",
+"f":"s",
+"k":"w",
+"t":"INFC",
+"l":"Inflation by country"
+},
+"115343142":{
+"g":"IN",
+"s":"cpi",
+"f":"s",
+"k":"b",
+"t":"INFP",
+"l":"Inflation predictors"
+},
+"83758190":{
+"g":"IN",
+"s":"cpi",
+"f":"s",
+"k":"b",
+"t":"INFL",
+"l":"Inflation"
+},
+"204518917":{
+"g":"ST",
+"s":"none",
+"f":"s",
+"k":"s",
+"t":"INFR",
+"l":"Infrastructure stocks"
+},
+"105843606":{
+"g":"FD",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"INJ",
+"l":"Injecting liquidity"
+},
+"88719514":{
+"g":"RT",
+"s":"us10y",
+"f":"s",
+"k":"b",
+"t":"SRVX",
+"l":"Interest rate swings"
+},
+"106225082":{
+"g":"RT",
+"s":"us10y",
+"f":"s",
+"k":"b",
+"t":"EURI",
+"l":"Europe rate predictor"
+},
+"124971400":{
+"g":"RT",
+"s":"us10y",
+"f":"s",
+"k":"b",
+"t":"IRS",
+"l":"Interest rate swaps"
+},
+"94032303":{
+"g":"RT",
+"s":"us2y",
+"f":"s",
+"k":"w",
+"t":"INTR",
+"l":"Interest rates"
+},
+"106012328":{
+"g":"MF",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"INVT",
+"l":"Inventories"
+},
+"92943504":{
+"g":"MF",
+"s":"rec",
+"f":"a",
+"k":"b",
+"t":"ISAL",
+"l":"Inventory to sales"
+},
+"109514171":{
+"g":"ET",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"IPO",
+"l":"IPO fund"
+},
+"109868933":{
+"g":"ET",
+"s":"none",
+"f":"s",
+"k":"s",
+"t":"ISH1",
+"l":"iShares funds, 103"
+},
+"86081500":{
+"g":"ET",
+"s":"none",
+"f":"s",
+"k":"s",
+"t":"ISH2",
+"l":"iShares funds, 40"
+},
+"108936273":{
+"g":"ET",
+"s":"none",
+"f":"s",
+"k":"s",
+"t":"ISH3",
+"l":"iShares funds, 71"
+},
+"106147356":{
+"g":"ET",
+"s":"none",
+"f":"s",
+"k":"s",
+"t":"ISHG",
+"l":"iShares world funds"
+},
+"113002416":{
+"g":"MF",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"ISM",
+"l":"ISM"
+},
+"125572147":{
+"g":"CT",
+"s":"world",
+"f":"s",
+"k":"b",
+"t":"ITA",
+"l":"Italy"
+},
+"87626414":{
+"g":"FX",
+"s":"jpy",
+"f":"s",
+"k":"b",
+"t":"JPN",
+"l":"Japan and the yen"
+},
+"140312407":{
+"g":"IN",
+"s":"btc",
+"f":"a",
+"k":"b",
+"t":"JINF",
+"l":"Japan inflation and crypto"
+},
+"108355829":{
+"g":"GL",
+"s":"nikkei",
+"f":"s",
+"k":"b",
+"t":"JLIQ",
+"l":"Japan liquidity"
+},
+"119345184":{
+"g":"FX",
+"s":"jpy",
+"f":"s",
+"k":"b",
+"t":"JPY",
+"l":"Yen pairs"
+},
+"113395173":{
+"g":"CR",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"KHAL",
+"l":"Khalid's own list"
+},
+"154568099":{
+"g":"ST",
+"s":"spx",
+"f":"s",
+"k":"p",
+"t":"KPF",
+"l":"Khalid's portfolio"
+},
+"108939392":{
+"g":"CT",
+"s":"em",
+"f":"s",
+"k":"s",
+"t":"LATM",
+"l":"Latin America fund"
+},
+"107443051":{
+"g":"US",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"LEAD",
+"l":"Leading indicators"
+},
+"198076432":{
+"g":"IX",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"LEIS",
+"l":"Leisure indexes"
+},
+"86851046":{
+"g":"CR",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"LEVR",
+"l":"Leverage, first warning"
+},
+"84768870":{
+"g":"GL",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"LIQ",
+"l":"Liquidity ratios"
+},
+"109602254":{
+"g":"GL",
+"s":"china",
+"f":"s",
+"k":"b",
+"t":"CLIQ",
+"l":"China liquidity, one row"
+},
+"105846024":{
+"g":"GL",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"USLQ",
+"l":"US bank liquidity"
+},
+"86659009":{
+"g":"GL",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"LQIN",
+"l":"Liquidity indicators"
+},
+"112439565":{
+"g":"GL",
+"s":"btc",
+"f":"s",
+"k":"b",
+"t":"LSEN",
+"l":"Liquidity-sensitive assets"
+},
+"89041072":{
+"g":"FD",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"IBSP",
+"l":"Interbank spread"
+},
+"120835193":{
+"g":"CD",
+"s":"none",
+"f":"s",
+"k":"w",
+"t":"LGRC",
+"l":"Loan growth by country"
+},
+"123352928":{
+"g":"CD",
+"s":"none",
+"f":"s",
+"k":"w",
+"t":"LGRY",
+"l":"Loan growth, yearly"
+},
+"87545638":{
+"g":"BD",
+"s":"none",
+"f":"s",
+"k":"s",
+"t":"LTT",
+"l":"Long Treasuries"
+},
+"106736278":{
+"g":"BS",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"LOWS",
+"l":"New lows"
+},
+"94710608":{
+"g":"CR",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"MCRM",
+"l":"Macro predictors (MacroMicro)"
+},
+"106014074":{
+"g":"MF",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"MANI",
+"l":"Manufacturing leads"
+},
+"122734615":{
+"g":"MF",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"MNO",
+"l":"Manufacturing new orders"
+},
+"91630426":{
+"g":"MF",
+"s":"world",
+"f":"s",
+"k":"w",
+"t":"MPMI",
+"l":"Manufacturing PMI"
+},
+"124906265":{
+"g":"MF",
+"s":"world",
+"f":"s",
+"k":"w",
+"t":"MPRM",
+"l":"Manufacturing output, monthly"
+},
+"124906140":{
+"g":"MF",
+"s":"world",
+"f":"s",
+"k":"w",
+"t":"MPRY",
+"l":"Manufacturing output, yearly"
+},
+"105591682":{
+"g":"CY",
+"s":"btc",
+"f":"s",
+"k":"b",
+"t":"MATI",
+"l":"Polygon (Matic) drivers"
+},
+"96081528":{
+"g":"BD",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"SBND",
+"l":"Stock strength through bonds"
+},
+"197548286":{
+"g":"ST",
+"s":"none",
+"f":"s",
+"k":"s",
+"t":"MED",
+"l":"Medical stocks"
+},
+"86008392":{
+"g":"RO",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"MINE",
+"l":"Ratios Khalid made"
+},
+"93440857":{
+"g":"BS",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"BURY",
+"l":"Burry's valuation measures"
+},
+"86323379":{
+"g":"IX",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"MICR",
+"l":"Micro caps"
+},
+"144791876":{
+"g":"RO",
+"s":"spx",
+"f":"a",
+"k":"s",
+"t":"MINV",
+"l":"Minimum volatility funds"
+},
+"88558170":{
+"g":"IN",
+"s":"cpi",
+"f":"a",
+"k":"b",
+"t":"MISR",
+"l":"Misery index"
+},
+"322953663":{
+"g":"ST",
+"s":"none",
+"f":"s",
+"k":"p",
+"t":"MISL",
+"l":"Missiles"
+},
+"98752114":{
+"g":"IX",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"MOM",
+"l":"Momentum indexes"
+},
+"87814969":{
+"g":"ET",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"MOMF",
+"l":"Momentum funds"
+},
+"92037844":{
+"g":"FD",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"MMF",
+"l":"Money market funds"
+},
+"93145216":{
+"g":"GL",
+"s":"spx",
+"f":"s",
+"k":"w",
+"t":"MSUP",
+"l":"Money supply"
+},
+"93197371":{
+"g":"WE",
+"s":"world",
+"f":"s",
+"k":"w",
+"t":"GDPM",
+"l":"Monthly GDP"
+},
+"87625482":{
+"g":"CT",
+"s":"none",
+"f":"s",
+"k":"w",
+"t":"MOR",
+"l":"Morocco"
+},
+"89056254":{
+"g":"CT",
+"s":"none",
+"f":"s",
+"k":"s",
+"t":"MORX",
+"l":"Morocco indexes"
+},
+"108020416":{
+"g":"HS",
+"s":"housing",
+"f":"a",
+"k":"b",
+"t":"MSPR",
+"l":"Mortgage spread"
+},
+"90817899":{
+"g":"ST",
+"s":"spx",
+"f":"s",
+"k":"p",
+"t":"MYPF",
+"l":"My portfolio"
+},
+"108166396":{
+"g":"BS",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"NQSU",
+"l":"Nasdaq issues rising"
+},
+"88972365":{
+"g":"IX",
+"s":"world",
+"f":"s",
+"k":"s",
+"t":"NQGI",
+"l":"Nasdaq world indexes, 49"
+},
+"189516592":{
+"g":"IX",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"NQIX",
+"l":"Nasdaq indexes, 196"
+},
+"87815100":{
+"g":"IX",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"NQI2",
+"l":"Nasdaq indexes, 81"
+},
+"90459648":{
+"g":"CR",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"NATI",
+"l":"Tail indexes"
+},
+"89031436":{
+"g":"US",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"NBER",
+"l":"Recession turning points"
+},
+"87598595":{
+"g":"WE",
+"s":"none",
+"f":"s",
+"k":"b",
+"t":"TIC",
+"l":"Foreign capital flows"
+},
+"126507916":{
+"g":"CT",
+"s":"world",
+"f":"s",
+"k":"w",
+"t":"NETH",
+"l":"Netherlands"
+},
+"113661471":{
+"g":"MF",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"NO52",
+"l":"New orders, 52 rows"
+},
+"154288008":{
+"g":"MF",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"NO3",
+"l":"New orders, 3 rows"
+},
+"181717875":{
+"g":"ST",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"NITE",
+"l":"Night life stocks"
+},
+"87170412":{
+"g":"CM",
+"s":"oil",
+"f":"s",
+"k":"b",
+"t":"OIL",
+"l":"Oil"
+},
+"113372758":{
+"g":"CM",
+"s":"oil",
+"f":"s",
+"k":"b",
+"t":"OILP",
+"l":"Oil predictors"
+},
+"120834623":{
+"g":"CM",
+"s":"oil",
+"f":"s",
+"k":"w",
+"t":"OILC",
+"l":"Oil output by country"
+},
+"113070858":{
+"g":"BS",
+"s":"gold",
+"f":"s",
+"k":"b",
+"t":"OI",
+"l":"Gold open interest"
+},
+"116571739":{
+"g":"BS",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"PE",
+"l":"Price to earnings"
+},
+"87878324":{
+"g":"CT",
+"s":"world",
+"f":"s",
+"k":"s",
+"t":"PAC",
+"l":"Pacific"
+},
+"111155835":{
+"g":"ST",
+"s":"none",
+"f":"s",
+"k":"p",
+"t":"PARK",
+"l":"Parking cash"
+},
+"126201609":{
+"g":"CT",
+"s":"copper",
+"f":"s",
+"k":"b",
+"t":"PERU",
+"l":"Peru and Chile terms of trade"
+},
+"89475323":{
+"g":"ET",
+"s":"none",
+"f":"s",
+"k":"s",
+"t":"PIMC",
+"l":"Pimco funds"
+},
+"103148163":{
+"g":"MF",
+"s":"world",
+"f":"s",
+"k":"w",
+"t":"PMI",
+"l":"PMI by country"
+},
+"113619147":{
+"g":"MF",
+"s":"china",
+"f":"s",
+"k":"w",
+"t":"PMIC",
+"l":"China PMI"
+},
+"124764077":{
+"g":"MF",
+"s":"world",
+"f":"s",
+"k":"w",
+"t":"PMCO",
+"l":"Composite PMI"
+},
+"124763754":{
+"g":"MF",
+"s":"world",
+"f":"s",
+"k":"w",
+"t":"PMSV",
+"l":"Services PMI"
+},
+"109476446":{
+"g":"BS",
+"s":"btc",
+"f":"s",
+"k":"b",
+"t":"POS2",
+"l":"Positioning, bitcoin and euro"
+},
+"94071633":{
+"g":"BS",
+"s":"us2y",
+"f":"s",
+"k":"b",
+"t":"POS1",
+"l":"Positioning, dollar rates"
+},
+"85477167":{
+"g":"CM",
+"s":"gold",
+"f":"s",
+"k":"b",
+"t":"PM",
+"l":"Precious metals"
+},
+"319085987":{
+"g":"CM",
+"s":"gold",
+"f":"s",
+"k":"s",
+"t":"PMF",
+"l":"Precious metal funds"
+},
+"87932948":{
+"g":"CR",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"FUTR",
+"l":"Predict the future"
+},
+"94907571":{
+"g":"DX",
+"s":"dxy",
+"f":"s",
+"k":"b",
+"t":"DXYF",
+"l":"Dollar, five predictors"
+},
+"93008717":{
+"g":"RT",
+"s":"us2y",
+"f":"s",
+"k":"b",
+"t":"FFUT",
+"l":"Fed rate signals"
+},
+"207658666":{
+"g":"CD",
+"s":"none",
+"f":"s",
+"k":"p",
+"t":"PRC3",
+"l":"Private credit, 3 names"
+},
+"322447002":{
+"g":"CD",
+"s":"spx",
+"f":"s",
+"k":"p",
+"t":"PRCR",
+"l":"Private credit companies"
+},
+"112821837":{
+"g":"IN",
+"s":"cpi",
+"f":"s",
+"k":"w",
+"t":"PPI",
+"l":"Producer prices"
+},
+"340182079":{
+"g":"ST",
+"s":"spx",
+"f":"s",
+"k":"p",
+"t":"PROF",
+"l":"Professional portfolio"
+},
+"145016614":{
+"g":"CM",
+"s":"none",
+"f":"s",
+"k":"b",
+"t":"PULP",
+"l":"Pulp and paper"
+},
+"108842398":{
+"g":"TB",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"PUMP",
+"l":"Pump metrics"
+},
+"129319890":{
+"g":"GL",
+"s":"us10y",
+"f":"s",
+"k":"b",
+"t":"QE",
+"l":"QE and QT signals"
+},
+"173450900":{
+"g":"ST",
+"s":"none",
+"f":"s",
+"k":"p",
+"t":"QTM4",
+"l":"Quantum, 4 names"
+},
+"175657646":{
+"g":"ST",
+"s":"none",
+"f":"s",
+"k":"p",
+"t":"QTM",
+"l":"Quantum stocks"
+},
+"205797299":{
+"g":"ST",
+"s":"none",
+"f":"s",
+"k":"p",
+"t":"RARE",
+"l":"Rare earth"
+},
+"122980930":{
+"g":"FX",
+"s":"dxy",
+"f":"s",
+"k":"w",
+"t":"REER",
+"l":"Real exchange rates"
+},
+"163749749":{
+"g":"HS",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"REIT",
+"l":"Real estate indexes"
+},
+"164764212":{
+"g":"HS",
+"s":"world",
+"f":"s",
+"k":"s",
+"t":"RETR",
+"l":"Real estate total return"
+},
+"205117188":{
+"g":"US",
+"s":"rec",
+"f":"s",
+"k":"s",
+"t":"RECF",
+"l":"Recession and economy funds"
+},
+"86249769":{
+"g":"US",
+"s":"rec",
+"f":"a",
+"k":"b",
+"t":"REC",
+"l":"Recession indicators"
+},
+"108734243":{
+"g":"US",
+"s":"rec",
+"f":"s",
+"k":"s",
+"t":"RECS",
+"l":"Recession warning stocks"
+},
+"20077791":{
+"g":"CR",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"RED",
+"l":"Red list"
+},
+"106726592":{
+"g":"CD",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"KRE",
+"l":"Regional banks"
+},
+"109490292":{
+"g":"HS",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"RTYP",
+"l":"Kinds of REITs"
+},
+"86081920":{
+"g":"FD",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"RN1",
+"l":"Fed plumbing, second list"
+},
+"86081949":{
+"g":"FD",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"RN2",
+"l":"Fed plumbing, third list"
+},
+"87012903":{
+"g":"RT",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"RN3",
+"l":"Funding stress, second list"
+},
+"85476289":{
+"g":"CD",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"RN4",
+"l":"Bank balance sheets, second list"
+},
+"85270050":{
+"g":"RO",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"RN5",
+"l":"Risk ratios, second list"
+},
+"83758584":{
+"g":"CR",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"RN6",
+"l":"Credit and swings, second list"
+},
+"109165441":{
+"g":"FD",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"REPO",
+"l":"Repo"
+},
+"126794512":{
+"g":"FD",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"SRF",
+"l":"Standing repo facility"
+},
+"86084272":{
+"g":"FD",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"RPMK",
+"l":"Repo market"
+},
+"116047071":{
+"g":"GL",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"RSRV",
+"l":"US reserves"
+},
+"107241388":{
+"g":"ET",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"XRT",
+"l":"Retail stock fund"
+},
+"91808232":{
+"g":"JB",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"RTL",
+"l":"Retail inventories"
+},
+"86215792":{
+"g":"BS",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"RTIN",
+"l":"Retail investors"
+},
+"94150412":{
+"g":"JB",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"RSI",
+"l":"Retail sales and inventories"
+},
+"126213707":{
+"g":"JB",
+"s":"world",
+"f":"s",
+"k":"w",
+"t":"RSY",
+"l":"Retail sales by country"
+},
+"109165527":{
+"g":"FD",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"RRP",
+"l":"Reverse repo"
+},
+"126793433":{
+"g":"FD",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"RRP2",
+"l":"Reverse repo, two rows"
+},
+"86607239":{
+"g":"RO",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"RSKI",
+"l":"Risk indicators"
+},
+"162522275":{
+"g":"RO",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"ROFF",
+"l":"Risk off: yen and dollar"
+},
+"96059280":{
+"g":"RO",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"RORO",
+"l":"Risk on, risk off"
+},
+"108915709":{
+"g":"RO",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"ROIN",
+"l":"Risk on: institutions"
+},
+"121655289":{
+"g":"RO",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"ROPR",
+"l":"Risk on: predictors"
+},
+"123065872":{
+"g":"RO",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"ROCT",
+"l":"Risk on: carry trade"
+},
+"119362342":{
+"g":"FX",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"ROC1",
+"l":"Risk currencies, 14 pairs"
+},
+"118017323":{
+"g":"FX",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"ROC3",
+"l":"Risk currencies, 43 pairs"
+},
+"109031945":{
+"g":"RO",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"ROGI",
+"l":"Risk on: world investors"
+},
+"94519616":{
+"g":"RO",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"RUN",
+"l":"Running for safety"
+},
+"112501678":{
+"g":"TB",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"SPPR",
+"l":"S&P 500 predictors"
+},
+"106138686":{
+"g":"TB",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"SPX",
+"l":"S&P 500 and fixed income"
+},
+"91885795":{
+"g":"ST",
+"s":"spx",
+"f":"s",
+"k":"p",
+"t":"SFSC",
+"l":"Safe sectors"
+},
+"91685283":{
+"g":"CY",
+"s":"btc",
+"f":"s",
+"k":"s",
+"t":"SECT",
+"l":"Sector tops before crypto"
+},
+"87599633":{
+"g":"BD",
+"s":"none",
+"f":"s",
+"k":"b",
+"t":"SEC",
+"l":"Government securities"
+},
+"86688417":{
+"g":"BS",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"SELL",
+"l":"Selling pressure"
+},
+"106148152":{
+"g":"CD",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"SRLN",
+"l":"Senior loan funds"
+},
+"121859653":{
+"g":"BS",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"SENT",
+"l":"Sentiment"
+},
+"114214516":{
+"g":"BS",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"VSET",
+"l":"Volatility settlement"
+},
+"130219024":{
+"g":"ST",
+"s":"spx",
+"f":"a",
+"k":"s",
+"t":"SHRT",
+"l":"Short S&P 500 funds"
+},
+"91332160":{
+"g":"FD",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"STL",
+"l":"Short-term funding"
+},
+"85832580":{
+"g":"TB",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"RALY",
+"l":"Signs a rally is starting"
+},
+"92855683":{
+"g":"CR",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"BSTR",
+"l":"US bond market stress"
+},
+"120729419":{
+"g":"FX",
+"s":"world",
+"f":"s",
+"k":"w",
+"t":"SING",
+"l":"Singapore, carry trade"
+},
+"118167713":{
+"g":"IX",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"SCG",
+"l":"Small cap growth"
+},
+"85989076":{
+"g":"IX",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"SMLC",
+"l":"Small caps crack first"
+},
+"106010205":{
+"g":"FD",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"SOFR",
+"l":"SOFR"
+},
+"185838228":{
+"g":"FD",
+"s":"none",
+"f":"s",
+"k":"b",
+"t":"SSWP",
+"l":"SOFR swaps"
+},
+"125309254":{
+"g":"CT",
+"s":"em",
+"f":"s",
+"k":"b",
+"t":"KOR",
+"l":"South Korea"
+},
+"98760989":{
+"g":"BD",
+"s":"none",
+"f":"s",
+"k":"s",
+"t":"SOVB",
+"l":"Sovereign bond funds"
+},
+"91686077":{
+"g":"ET",
+"s":"none",
+"f":"s",
+"k":"s",
+"t":"SPAC",
+"l":"SPAC funds"
+},
+"151694477":{
+"g":"CT",
+"s":"world",
+"f":"s",
+"k":"w",
+"t":"SPA",
+"l":"Spain"
+},
+"86550930":{
+"g":"ET",
+"s":"none",
+"f":"s",
+"k":"s",
+"t":"SPDR",
+"l":"SPDR funds"
+},
+"120732515":{
+"g":"FX",
+"s":"dxy",
+"f":"a",
+"k":"b",
+"t":"SDR",
+"l":"SDR and currency pairs"
+},
+"150867305":{
+"g":"BS",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"SPEC",
+"l":"Speculation"
+},
+"107661759":{
+"g":"CR",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"STLF",
+"l":"St. Louis stress index"
+},
+"108355555":{
+"g":"TB",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"BULL",
+"l":"Start of a bull run"
+},
+"93272773":{
+"g":"IX",
+"s":"world",
+"f":"s",
+"k":"s",
+"t":"SMKT",
+"l":"Stock market indexes"
+},
+"83758573":{
+"g":"BS",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"STK",
+"l":"Stock market internals"
+},
+"197836628":{
+"g":"ST",
+"s":"spx",
+"f":"s",
+"k":"p",
+"t":"WBUY",
+"l":"Stocks I want to buy"
+},
+"105906739":{
+"g":"CR",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"STRS",
+"l":"Stress"
+},
+"106215860":{
+"g":"CR",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"STRI",
+"l":"Stress with no lag"
+},
+"185837713":{
+"g":"FD",
+"s":"none",
+"f":"s",
+"k":"b",
+"t":"SWSP",
+"l":"Swap spreads"
+},
+"109165739":{
+"g":"FD",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"SWPT",
+"l":"Fed swap lines"
+},
+"125999551":{
+"g":"FX",
+"s":"eur",
+"f":"s",
+"k":"b",
+"t":"SWE",
+"l":"Sweden, carry trade"
+},
+"123338424":{
+"g":"FX",
+"s":"eur",
+"f":"s",
+"k":"b",
+"t":"CHF",
+"l":"Switzerland, funding currency"
+},
+"107432564":{
+"g":"FX",
+"s":"em",
+"f":"s",
+"k":"b",
+"t":"TWD",
+"l":"Taiwan, funding currency"
+},
+"88562267":{
+"g":"FD",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"TED",
+"l":"TED spread"
+},
+"122250784":{
+"g":"RT",
+"s":"us10y",
+"f":"s",
+"k":"b",
+"t":"TP1",
+"l":"Term premium, 6 rows"
+},
+"187234949":{
+"g":"RT",
+"s":"us10y",
+"f":"s",
+"k":"b",
+"t":"TP2",
+"l":"Term premium, 10 rows"
+},
+"124236766":{
+"g":"WE",
+"s":"none",
+"f":"s",
+"k":"w",
+"t":"TOT2",
+"l":"Terms of trade by country"
+},
+"89823537":{
+"g":"FD",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"THR3",
+"l":"The 3"
+},
+"87852098":{
+"g":"TB",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"TOP",
+"l":"Tops"
+},
+"86215982":{
+"g":"BS",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"T1PC",
+"l":"Top 1% investors"
+},
+"86685823":{
+"g":"TB",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"TOPI",
+"l":"Top indicators"
+},
+"153278980":{
+"g":"IX",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"TRET",
+"l":"Total return indexes"
+},
+"88993255":{
+"g":"WE",
+"s":"none",
+"f":"s",
+"k":"w",
+"t":"SHRP",
+"l":"Share prices, all shares"
+},
+"85480716":{
+"g":"RT",
+"s":"us10y",
+"f":"s",
+"k":"b",
+"t":"TSY",
+"l":"Treasury"
+},
+"114228646":{
+"g":"FD",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"TBAL",
+"l":"Treasury cash balance"
+},
+"86910730":{
+"g":"TB",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"TREV",
+"l":"Trend reversal indicators"
+},
+"87592677":{
+"g":"JB",
+"s":"rec",
+"f":"a",
+"k":"w",
+"t":"UNEM",
+"l":"Unemployment"
+},
+"109151012":{
+"g":"JB",
+"s":"rec",
+"f":"a",
+"k":"b",
+"t":"UPRE",
+"l":"Unemployment predictors"
+},
+"124806340":{
+"g":"JB",
+"s":"world",
+"f":"a",
+"k":"w",
+"t":"UPER",
+"l":"Unemployed people by country"
+},
+"94060362":{
+"g":"JB",
+"s":"world",
+"f":"a",
+"k":"w",
+"t":"UROW",
+"l":"Unemployment, rest of world"
+},
+"126535813":{
+"g":"CT",
+"s":"world",
+"f":"s",
+"k":"w",
+"t":"UK",
+"l":"United Kingdom"
+},
+"92849212":{
+"g":"RT",
+"s":"us10y",
+"f":"s",
+"k":"b",
+"t":"USBY",
+"l":"US bond yields"
+},
+"91213255":{
+"g":"BD",
+"s":"none",
+"f":"s",
+"k":"b",
+"t":"USBD",
+"l":"US bonds"
+},
+"91512773":{
+"g":"FD",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"USCB",
+"l":"US central bank liquidity"
+},
+"92079972":{
+"g":"US",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"SALE",
+"l":"US corporate sales"
+},
+"106924553":{
+"g":"US",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"USGD",
+"l":"US GDP measures"
+},
+"92080356":{
+"g":"US",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"USEH",
+"l":"US economy health"
+},
+"91305734":{
+"g":"US",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"USGV",
+"l":"US government data"
+},
+"102728450":{
+"g":"MF",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"USIS",
+"l":"US ISM"
+},
+"103386700":{
+"g":"GL",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"USL4",
+"l":"US liquidity, 4 rows"
+},
+"108266331":{
+"g":"GL",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"USL",
+"l":"US liquidity, 21 rows"
+},
+"91251755":{
+"g":"MF",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"USPM",
+"l":"US PMI"
+},
+"91874536":{
+"g":"RT",
+"s":"us10y",
+"f":"s",
+"k":"b",
+"t":"USY",
+"l":"US yields"
+},
+"92992600":{
+"g":"JB",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"USCN",
+"l":"US consumers"
+},
+"86624380":{
+"g":"RT",
+"s":"us10y",
+"f":"s",
+"k":"b",
+"t":"USTS",
+"l":"US Treasury securities"
+},
+"91473297":{
+"g":"RT",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"USYC",
+"l":"US yield curve"
+},
+"86323763":{
+"g":"ST",
+"s":"spx",
+"f":"s",
+"k":"s",
+"t":"UTIL",
+"l":"Utilities"
+},
+"89560621":{
+"g":"BD",
+"s":"none",
+"f":"s",
+"k":"s",
+"t":"VBND",
+"l":"Vanguard bond funds"
+},
+"86081292":{
+"g":"ET",
+"s":"none",
+"f":"s",
+"k":"s",
+"t":"VNGF",
+"l":"Vanguard funds"
+},
+"202092179":{
+"g":"ST",
+"s":"none",
+"f":"s",
+"k":"p",
+"t":"VNGP",
+"l":"Vanguard portfolio"
+},
+"86320421":{
+"g":"CR",
+"s":"spx",
+"f":"a",
+"k":"b",
+"t":"VIX",
+"l":"VIX and its family"
+},
+"85636222":{
+"g":"US",
+"s":"rec",
+"f":"a",
+"k":"b",
+"t":"SLOW",
+"l":"Economy is slowing"
+},
+"13721856":{
+"g":"MX",
+"s":"spx",
+"f":"s",
+"k":"b",
+"t":"WL",
+"l":"Watchlist"
+},
+"322959885":{
+"g":"ST",
+"s":"none",
+"f":"s",
+"k":"p",
+"t":"WPN",
+"l":"Weapons"
+},
+"122358890":{
+"g":"WE",
+"s":"none",
+"f":"s",
+"k":"w",
+"t":"WRLD",
+"l":"World"
+},
+"86082477":{
+"g":"IX",
+"s":"none",
+"f":"s",
+"k":"s",
+"t":"WMKT",
+"l":"World market futures"
+},
+"87589352":{
+"g":"ET",
+"s":"world",
+"f":"s",
+"k":"s",
+"t":"WETF",
+"l":"World funds, short list"
+},
+"123348717":{
+"g":"FX",
+"s":"jpy",
+"f":"s",
+"k":"b",
+"t":"YEN",
+"l":"Yen, critical pairs"
+},
+"113926686":{
+"g":"RT",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"YCPR",
+"l":"Yield curve predictor"
+},
+"106015492":{
+"g":"RT",
+"s":"rec",
+"f":"s",
+"k":"b",
+"t":"YC",
+"l":"Yield curves"
+},
+"114637685":{
+"g":"RT",
+"s":"us10y",
+"f":"s",
+"k":"w",
+"t":"YLDW",
+"l":"Yields, world"
+},
+"83758291":{
+"g":"RT",
+"s":"us10y",
+"f":"s",
+"k":"b",
+"t":"YLD",
+"l":"Yields, US and credit"
+},
+"131321659":{
+"g":"BS",
+"s":"world",
+"f":"s",
+"k":"w",
+"t":"ZEW",
+"l":"ZEW sentiment"
+},
+"149853309":{
+"g":"ST",
+"s":"spx",
+"f":"s",
+"k":"p",
+"t":"ZOMB",
+"l":"Zombie companies"
+}
+}
+}

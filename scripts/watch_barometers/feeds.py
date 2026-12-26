@@ -1,0 +1,596 @@
+"""feeds - where the rows' histories come from, and how they stay fresh for next to nothing.
+
+US stocks and funds: the private Sharadar day files the warehouse already receives (one or two files a day).
+Everything else: the symbol directory's own reader (the code behind the chart), run here on GitHub's machine with every write, outside
+call and engine start switched off, so it can only read what the banks already hold. A row is read again only when a newer figure can
+be out. Once a day the oldest daily rows (at most ASK) are handed to the directory's own top-up, the same job the chart would start."""
+from __future__ import annotations
+
+import datetime as D
+import json
+import re
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import numpy as np
+
+import grid as G
+import store as ST
+from model import CORE
+
+ROOT = Path(__file__).resolve().parents[2]
+US = re.compile(r"^(NASDAQ|NYSE|AMEX|ARCA|BATS|NYSEARCA|NYSEMKT|CBOE|OTC):([A-Z][A-Z0-9.]{0,6})$")
+ASK = 150
+LEVEL = re.compile(r"index|production|gdp|gross domestic", re.I)
+GROWTH = re.compile(r"growth|per ?cent|rate", re.I)
+
+
+# TradingView codes the saved map matches to a different figure: broad money is not a central bank's balance sheet, the value of
+# imports is not their price, factory output is not new orders. Better blank than wrong.
+NOT_THE_SAME = {("CBBS", "FM.LBL.BMNY.CN"), ("IPRI", "TM.VAL.MRCH.XD.WD"), ("NO", "NV.IND.MANF.KD.ZG"), ("CU", "NV.IND.MANF.ZS"),
+                ("INBR", "FR.INR.LEND"), ("BR", "FR.INR.LEND"), ("GDPQQ", "NY.GDP.MKTP.KD.ZG"), ("CPR", "FR.INR.RINR"), ("FO", "BX.KLT.DINV.CD.WD")}
+
+
+# and the same for answers known only by their name: code ending -> words that give the mismatch away (xxBR are bankruptcies, not a bank rate)
+WRONG_NAME = {"BR": r"interest rate|lending", "INTR": r"long-term|10-year", "INBR": r"^reserves", "BCOI": r"ease of doing", "IPRI": r"import value",
+              "LEI": r"coincident"}
+
+
+def another_thing(sid, name):
+    w = WRONG_NAME.get(sid.split(":")[-1][2:]) if sid.startswith("ECONOMICS:") else None
+    return bool(w and re.search(w, name or "", re.I))
+
+
+def is_change(m, v):
+    """A source that already answers with the change (its unit or its code says so, or a value of nought or less, which no level has)."""
+    return bool(re.search(r"growth rate|percent change|per cent change", str(m.get("unit")), re.I) or "TradingView economics code" in str(m.get("name"))
+                or re.search(r"(GYSA?|GPSA?|GY|GP)[MQ]$|65[79][A-Z]$|:G[Y1]$|YOY|POP_PCH", str(m.get("via"))) or (np.nanmin(v) <= 0 if len(v) else False))
+
+
+def same_maturity(row, fred):
+    """The OECD's 10-year and 3-month rates stand for those maturities only, never for a 3-, 5- or 30-year bond."""
+    if not row.startswith("TVC:"):
+        return True
+    return not (("IRLTLT01" in fred and not row.endswith("10Y")) or ("IR3TIB01" in fred and not row.endswith("03MY")))
+
+
+def ways(saved=None):
+    """The reviewed routes of the chart itself: {row: (series id, mode)}. `saved` is the site's symbol map (data/symbol-map.json)."""
+    out = {}
+    for a, e in ((saved or {}).get("map") or {}).items():
+        i = str(e.get("id") or "")
+        if e.get("source") == "WORLDBANK" and "|" in i:
+            c, k = i.split("|", 1)
+            if (a.split(":")[-1][2:], k) not in NOT_THE_SAME:
+                out[a] = ("worldbank:%s:%s" % (k, c), None)
+        elif e.get("source") == "FRED" and re.match(r"^[A-Z0-9_]+$", i) and same_maturity(a, i):
+            out[a] = ("fred:" + i, None)
+    raw = (ROOT / "jh-chart-tvwatch.js").read_text(encoding="utf-8")
+    for a, b in re.findall(r"([A-Z0-9_]+:[^|\"\\\s]{1,60})\|([A-Za-z0-9_]+:[^|\"\\\s]{1,160})(?=\\n|\")", raw):
+        out[a] = (b, None)
+    js = (ROOT / "jh-econ-map.js").read_text(encoding="utf-8")
+    doc = json.JSONDecoder().raw_decode(js[js.index("{", js.index("JH_ECON_MAP")):])[0]
+    for a, e in doc["map"].items():
+        out[a] = (e["id"], e.get("mode") if e.get("mode") != "price" else None)
+    return out
+
+
+def mode_of(sid, name, mode):
+    """A TradingView code that ends in YY or MM is a change; a source that answers with the level is turned into it."""
+    if mode in ("yoy", "mom", "chg"):
+        return mode
+    n = name or ""
+    if sid.startswith("ECONOMICS:") and sid.endswith(("YY", "MM", "GDPG")) and LEVEL.search(n) and not GROWTH.search(n):
+        return "mom" if sid.endswith("MM") else "yoy"
+    return None
+
+
+def weekly(days, vals):
+    """The last reading of each week (Saturday to Friday)."""
+    w = {}
+    for d, v in zip(days, vals):
+        if v == v:
+            w[(int(d) + 5) // 7] = (int(d), float(v))
+    x = [w[k] for k in sorted(w)]
+    return np.array([a for a, _ in x], np.int32), np.array([b for _, b in x], np.float64)
+
+
+class Bank:
+    """id -> weekly history, with what is known about its source. Kept private: it holds licensed closes."""
+    KEY = "watch-barometers/v1/bank.npz"
+
+    def __init__(b):
+        b.h, b.m, b.state = {}, {}, {}
+
+    @classmethod
+    def load(cls):
+        b, raw = cls(), ST.private(cls.KEY)
+        if raw:
+            b.read(raw)
+        return b
+
+    def read(b, raw):
+        import io
+        z = np.load(io.BytesIO(raw), allow_pickle=False)
+        doc = json.loads(bytes(z["meta"]).decode())
+        ids, off, day, val = doc["ids"], z["off"], z["day"], z["val"]
+        b.m, b.state = doc["m"], doc["state"]
+        b.h = {s: (day[off[i]:off[i + 1]], val[off[i]:off[i + 1]]) for i, s in enumerate(ids) if not another_thing(s, b.m.get(s, {}).get("name"))}
+
+    def bytes(b):
+        import io
+        ids = sorted(b.h)
+        off = np.cumsum([0] + [len(b.h[s][0]) for s in ids])
+        f = io.BytesIO()
+        np.savez_compressed(f, off=off.astype(np.int64), day=np.concatenate([b.h[s][0] for s in ids]).astype(np.int32),
+                            val=np.concatenate([b.h[s][1] for s in ids]).astype(np.float64),
+                            meta=np.frombuffer(json.dumps({"ids": ids, "m": b.m, "state": b.state}, separators=(",", ":")).encode(), np.uint8))
+        return f.getvalue()
+
+    def series(b):
+        out = {}
+        for s, (d, v) in b.h.items():
+            m = b.m.get(s, {})
+            mode = m.get("mode")
+            out[s] = (d, v, None if mode in ("yoy", "mom") and is_change(m, v) else mode, m.get("name"), m.get("unit"))
+        return out
+
+
+def due(b, ids, today):
+    """Rows that may have something newer than the bank holds, oldest first; (id, days behind)."""
+    out = []
+    for s in ids:
+        m = b.m.setdefault(s, {})
+        tried = today - m.get("tried", -10 ** 6)
+        if s not in b.h:
+            if tried >= 30:
+                out.append((s, 9999))
+            continue
+        if m.get("p") == "sharadar":
+            continue
+        d = b.h[s][0]
+        sp, age = m.get("sp") or G.spacing(d), today - int(d[-1])
+        if sp <= 8:
+            fresh, again = (1, 1 if s.startswith("FRED:") or s in CORE else 4) if age < 60 else (0, 20)
+        elif sp <= 45:
+            fresh, again = (40, 2) if age < 400 else (0, 30)
+        elif sp <= 120:
+            fresh, again = (125, 5) if age < 900 else (0, 45)
+        else:
+            fresh, again = 370, 30
+        if age > fresh and tried >= again:
+            out.append((s, age))
+    return sorted(out, key=lambda x: -x[1])
+
+
+class Reader:
+    """The symbol directory's fetch_series with everything but reading taken away."""
+
+    def __init__(r):
+        import boto3
+        import botocore.config
+        real = boto3.client
+
+        def off(**_):
+            raise RuntimeError("this read starts nothing")
+
+        def client(name, *a, **k):
+            k.setdefault("config", botocore.config.Config(max_pool_connections=64, retries={"max_attempts": 4}))
+            k.setdefault("region_name", "us-east-1") if not a else None
+            c = real(name, *a, **k)
+            if name == "s3":
+                c.put_object = c.delete_object = c.copy_object = lambda **_: {}
+                get = c.get_object
+
+                def counted(**kw):
+                    o = get(**kw)
+                    ST.READ[0] += 1
+                    ST.READ[1] += o.get("ContentLength") or 0
+                    return o
+                c.get_object = counted
+            elif name == "lambda":
+                c.invoke = off
+            elif name == "dynamodb":
+                c.put_item = c.update_item = c.delete_item = lambda **_: {}
+            elif name in ("sns", "sqs", "events"):
+                c.publish = c.send_message = c.put_events = off
+            return c
+        boto3.client = client
+        sys.path[:0] = [str(ROOT / "aws/lambdas/justhodl-symdir/source"), str(ROOT / "aws/shared")]
+        import chain_guard
+
+        class Shut:
+            def __getattr__(self, _):
+                return off
+        chain_guard.lambda_client = lambda *a, **k: Shut()      # nothing is started, so nothing is counted against any engine either
+        chain_guard.admit = off
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("symdir_reader", ROOT / "aws/lambdas/justhodl-symdir/source/lambda_function.py")
+        r.L = L = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(L)
+        import urllib.request
+        r.net = urllib.request.urlopen
+
+        def shut(req, *a, **k):
+            """Only the statistics offices' own free services answer, and only for the rows no bank holds."""
+            u = req if isinstance(req, str) else req.full_url
+            if not (r.online and re.match(r"https://[a-z0-9.-]*(worldbank\.org|imf\.org|oecd\.org|europa\.eu|bis\.org)/", u)):
+                raise OSError("no outside calls in this read")
+            k["timeout"] = min(15, k.get("timeout") or 15)
+            return r.net(req, *a, **k)
+        r.online = False
+        urllib.request.urlopen = shut
+        L._put_json = lambda *a, **k: None
+        L._cache_put = lambda *a, **k: None
+        old = L._cache_get
+        L._cache_get = lambda sid, age: old(sid, float("inf"))
+        L.closest_ids = lambda *a, **k: []
+        L.load_index()
+        boto3.client = real
+
+    def close(r):
+        import urllib.request
+        urllib.request.urlopen = r.net
+
+    def one(r, sid, way):
+        """(days, values, facts) of a row, or None: the id as the chart's directory answers it, then its reviewed route."""
+        for c, mode in [(sid, None)] + ([way] if way else []):
+            try:
+                d = r.L.fetch_series(c)
+            except Exception:  # noqa: BLE001 - a row no bank holds stays blank and is counted
+                continue
+            o = [(str(a)[:10], v) for a, v in d.get("obs") or [] if v is not None]
+            if len(o) < 2 or another_thing(sid, d.get("name")):
+                continue
+            days = [G.dn(a if len(a) == 10 else a + "-01") for a, _ in o]
+            w = weekly(days, [float(v) for _, v in o])
+            return w[0], w[1], {"name": str(d.get("name") or "")[:90], "unit": (str(d["unit"])[:40] if d.get("unit") else None), "p": d.get("provider"),
+                                "via": c, "mode": mode_of(sid, d.get("name"), mode)}
+        return None
+
+
+def refresh(b, ids, today, budget=900, limit=4000):
+    """Read again whatever may be newer. A shorter answer than the bank's never replaces it; the two are joined where they agree."""
+    t0, W = time.time(), ways(ST.get("data/symbol-map.json"))
+    todo = due(b, ids, today)[:limit]
+    r = Reader()
+    print("reader ready", round(time.time() - t0), "s; due", len(todo), flush=True)
+    new = got = 0
+
+    def job(x):
+        if time.time() - t0 > budget:
+            return x[0], "late"
+        try:
+            return x[0], r.one(x[0], W.get(x[0]))
+        except Exception as e:  # noqa: BLE001
+            return x[0], None if "read" not in str(e) else None
+    with ThreadPoolExecutor(24) as ex:
+        for s, a in ex.map(job, todo):
+            if a == "late":
+                continue
+            m = b.m.setdefault(s, {})
+            m["tried"] = today
+            if not a:
+                continue
+            got += 1
+            new += merge(b, s, *a)
+    # rows no bank holds whose reviewed source is a public statistics service: asked there, a few at a time
+    r.online = True
+    ask2 = [x for x in todo if x[0] not in b.h and (W.get(x[0]) or ("",))[0].split(":")[0] in ("worldbank", "imf", "oecd", "eurostat", "bis")]
+    with ThreadPoolExecutor(10) as ex:
+        for s, a in ex.map(job, ask2):
+            if a and a != "late":
+                got += 1
+                new += merge(b, s, *a)
+    r.close()
+    return {"due": len(todo), "answered": got, "newer": new, "asked_outside": len(ask2), "seconds": round(time.time() - t0)}
+
+
+def merge(b, s, d, v, facts):
+    old = b.h.get(s)
+    b.m.setdefault(s, {})
+    if old is not None and len(old[0]):
+        d0, v0 = old
+        if d[-1] < d0[-1]:
+            return 0
+        if d[0] > d0[0]:                                          # older history stays where the two meet within 3 per cent
+            j = np.flatnonzero(np.abs(d0 - d[0]) <= 5)
+            near = len(j) and (abs(v[0] - v0[j[0]]) <= .03 * abs(v0[j[0]]) + 1e-9)
+            if near and b.m[s].get("mode") == facts.get("mode"):
+                k = d0 < d[0]
+                d, v = np.concatenate([d0[k], d]), np.concatenate([v0[k], v])
+            elif len(d) < .8 * len(d0):
+                return 0
+    b.h[s] = (d.astype(np.int32), v)
+    b.m[s].update(facts, sp=G.spacing(d))
+    return int(old is None or d[-1] > old[0][-1])
+
+
+def us(b, ids, today, full=False):
+    """US closes from the Sharadar day files: the days since the last one kept, or (monthly) the last file of every week again, so
+    splits reach the old prices. Between those, a split in Sharadar's own actions list divides the older closes."""
+    want = {}
+    for s in ids:
+        m = US.match(s)
+        if m:
+            want.setdefault(m.group(2), []).append(s)
+    last = b.state.get("us_day", 0)
+    files = {}
+    y1 = D.date.fromisoformat(G.iso(today)).year
+    y0 = 1997 if full or not last else D.date.fromisoformat(G.iso(last)).year
+    for kind in ("sep", "sfp"):
+        for y in range(y0, y1 + 1):
+            for k in ST.names("sharadar-bank/%s/d/%d/" % (kind, y), ST.BUCKET):
+                files[kind, G.dn(k.split("/")[-1][:10])] = k
+    if full or not last:
+        pick = {}
+        for (kind, d), k in files.items():
+            w = (kind, (d + 5) // 7)
+            pick[w] = max(pick.get(w, (d, k)), (d, k))
+        todo = [(kind, d, k) for (kind, _), (d, k) in pick.items()]
+    else:
+        todo = [(kind, d, k) for (kind, d), k in files.items() if d > last]
+    new = {}
+
+    def rd(a):
+        j = json.loads(ST.raw(a[2]))
+        return a[1], {t: j[t][3] for t in want if t in j and j[t][3]}
+    with ThreadPoolExecutor(24) as ex:
+        for d, rows in ex.map(rd, todo):
+            for t, v in rows.items():
+                new.setdefault(t, {})[d] = v
+    if not todo:
+        return {"files": 0}
+    cuts = {}
+    if not (full or not last):
+        a = ST.get("sharadar-bank/actions.json.gz") or {}
+        c = {n: i for i, n in enumerate(a.get("columns") or [])}
+        for r in a.get("rows") or []:
+            if r[c["action"]] == "split" and r[c["ticker"]] in want and r[c["value"]] and last < G.dn(r[c["date"]][:10]) <= today:
+                cuts[r[c["ticker"]]] = cuts.get(r[c["ticker"]], 1) * float(r[c["value"]])
+    for t, q in new.items():
+        for s in want[t]:
+            d, v = weekly(sorted(q), [q[k] for k in sorted(q)])
+            old = b.h.get(s)
+            m = b.m.setdefault(s, {})
+            if old is not None and len(old[0]):
+                d0, v0 = old
+                if m.get("p") == "sharadar" and t in cuts:
+                    v0 = v0 / cuts[t]
+                k = (d0 + 5) // 7 < (d[0] + 5) // 7
+                near = np.flatnonzero(np.abs(d0 - d[0]) <= 5)
+                if m.get("p") == "sharadar" or (len(near) and v0[near[0]] > 0 and abs(v0[near[0]] / v[0] - 1) < .03):
+                    d, v = np.concatenate([d0[k], d]), np.concatenate([v0[k], v])
+                elif len(d) < 30:
+                    continue
+            elif len(d) < 2 and not full:
+                continue
+            b.h[s] = (d.astype(np.int32), v)
+            m.update(p="sharadar", sp=7.0, mode=None)
+    b.state["us_day"] = max(d for _, d, _ in todo)
+    if full or not last:
+        b.state["us_full"] = today
+    return {"full": bool(full), "files": len(todo), "tickers": len(new), "splits": len(cuts), "to": G.iso(b.state["us_day"])}
+
+
+CURVES = "data/warm/world-curves/series.json.gz"        # the yield curve engine's joined histories, percentage points
+YIELD = {"JP": ("US", -1, "CUSJP10"), "DE": ("US", -1, "CUSDE10"), "GB": ("US", -1, "CUSGB10"), "CH": ("US", -1, "CUSCH10"), "AU": ("US", 1, "CAUUS10"),
+         "NZ": ("US", 1, "CNZUS10"), "CA": ("US", 1, "CCAUS10"), "MX": ("US", 1, "CMXUS10"), "BR": ("US", 1, "CBRUS10"), "ZA": ("US", 1, "CZAUS10"), "IN": ("US", 1, "CINUS10"),
+         "CN": ("US", 1, "CCNUS10"), "KR": ("US", 1, "CKRUS10"), "MY": ("US", 1, "CMYUS10"), "IT": ("DE", 1, "BTPBUND"), "FR": ("DE", 1, "OATBUND"), "ES": ("DE", 1, "BONOBUND"),
+         "PT": ("DE", 1, "PTBUND"), "GR": ("DE", 1, "GRBUND"), "IE": ("DE", 1, "IEBUND"), "BE": ("DE", 1, "BEBUND"), "AT": ("DE", 1, "ATBUND"), "NL": ("DE", 1, "NLBUND"),
+         "FI": ("DE", 1, "FIBUND"), "SE": ("DE", 1, "SEBUND"), "NO": ("DE", 1, "NOBUND"), "DK": ("DE", 1, "DKBUND"), "PL": ("DE", 1, "PLBUND"), "CZ": ("DE", 1, "CZBUND"),
+         "HU": ("DE", 1, "HUBUND"), "RO": ("DE", 1, "ROBUND")}
+
+
+def curves(b, today):
+    """Foreign government yields from the yield curve engine: its gaps against the US and Germany, added back to the US 10-year.
+    A row keeps its own newer days; the longer history goes in front of them where the two agree within 0.35 points."""
+    doc = ST.get(CURVES) or {}
+    L = {}
+    for s in doc.get("series") or []:
+        d, v = weekly([G.dn(str(a)[:10] if len(str(a)) >= 10 else str(a) + "-15") for a, x in s["obs"] if x is not None], [float(x) for _, x in s["obs"] if x is not None])
+        L[s["id"].split("/")[-1]] = (d, v)
+    if "BTPBUND" not in L or "FRED:DGS10" not in b.h:
+        return {"curves": 0, "lines": len(L), "first": sorted(L)[:5]}
+    Y = {"US": b.h["FRED:DGS10"]}
+
+    def near(a, d, most):
+        """a's value on or shortly before each day of d."""
+        i = np.searchsorted(a[0], d, side="right") - 1
+        ok = (i >= 0) & (d - a[0][np.maximum(i, 0)] <= most)
+        return ok, a[1][np.maximum(i, 0)]
+    for c, (base, sign, line) in YIELD.items():
+        if line in L and base in Y:
+            d, v = L[line]
+            ok, w = near(Y[base], d, 40)
+            Y[c] = (d[ok], w[ok] + sign * v[ok])
+    put = {"TVC:%s10Y" % c: y for c, y in Y.items() if c != "US"}
+    put["TVC:BTPBUND"] = L["BTPBUND"]
+    n = 0
+    for s, (d, v) in put.items():
+        old, m = b.h.get(s), b.m.setdefault(s, {})
+        if len(d) < 60:
+            continue
+        if old is not None and len(old[0]) and m.get("p") != "world-curves":
+            d0, v0 = old
+            if d0[0] <= d[0] and len(d0) > .8 * len(d):
+                continue
+            ok, w = near((d, v), d0[:60], 45)
+            if not ok.any() or np.median(np.abs(w[ok] - v0[:60][ok])) > .35:
+                continue
+            k = d < d0[0]
+            d, v = np.concatenate([d[k], d0]), np.concatenate([v[k], v0])
+        else:
+            m["p"] = "world-curves"
+        b.h[s] = (d.astype(np.int32), v)
+        m.update(name=m.get("name") or s, unit="Percent", via=m.get("via") or "worldcurves", mode=None, sp=G.spacing(d))
+        n += 1
+    return {"curves": n}
+
+
+CBTA = "https://data.bis.org/static/bulk/WS_CBTA_csv_flat.zip"
+
+
+def central_banks(b, ids, today):
+    """Central banks' own balance sheets (ECONOMICS:xxCBBS) from the BIS's free monthly collection, in each bank's own currency: once a
+    month, about 4 MB. A row that already has a longer history keeps it."""
+    want = {s for s in ids if re.match(r"^ECONOMICS:[A-Z]{2}CBBS$", s)}
+    if not want or today - b.state.get("cbta", -999) < 25:
+        return {"skipped": 1}
+    import csv
+    import io
+    import urllib.request
+    import zipfile
+    try:
+        req = urllib.request.Request(CBTA, headers={"User-Agent": "JustHodl-WatchBarometers/1.0"})
+        raw = urllib.request.urlopen(req, timeout=120).read()
+    except Exception as e:  # noqa: BLE001 - next run asks again; the rows keep what they have
+        return {"error": type(e).__name__}
+    q = {}
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        with z.open(z.namelist()[0]) as f:
+            for r in csv.reader(io.TextIOWrapper(f, "utf-8")):
+                if r[0] == "dataflow" and r[3][:1] == "M" and r[5][:1] == "B" and r[6].startswith("XDC") and r[10]:
+                    c = "EU" if r[4][:2] == "XM" else r[4][:2]
+                    q.setdefault((c, r[4].split(": ")[-1]), {})[r[9][:7]] = float(r[10])
+    n = 0
+    for (c, name), v in q.items():
+        s = "ECONOMICS:%sCBBS" % c
+        k = sorted(m for m in v if m >= "1950")
+        if s not in want or len(k) < 24:
+            continue
+        n += merge(b, s, np.array([G.dn(m + "-01") for m in k], np.int32), np.array([v[m] for m in k]),
+                   {"name": "Central bank total assets, %s (BIS)" % name, "unit": "billions, own currency", "p": "bis", "via": "bis:WS_CBTA:" + c, "mode": None})
+        b.m[s]["tried"] = today
+    b.state["cbta"] = today
+    return {"countries": len(q), "rows": n}
+
+
+OECD = "https://sdmx.oecd.org/public/rest/data/OECD.SDD.%s?startPeriod=1955&dimensionAtObservation=AllDimensions&format=csvfile"
+KEI, PRI = "STES,DSD_KEI@DF_KEI,4.0/.M.%s", "TPS,DSD_PRICES@DF_PRICES_ALL,1.0/.M.%s.CPI.PA._T+_TXCP01_NRG.N.GY"
+# code ending(s) -> what to look for: (measure, activity or basket, transformation), in words, unit
+OFFICIAL = [
+    ("STES,DSD_STES@DF_CLI,/.M.LI+BCICP+CCICP...AA...H", {("LI", "_Z", "IX"): (("LEI", "CLI"), "leading indicator (OECD)", "Index"),
+     ("BCICP", "_Z", "IX"): (("BCOI",), "business confidence (OECD)", "Index"), ("CCICP", "_Z", "IX"): (("CCI",), "consumer confidence (OECD)", "Index")}),
+    (PRI % "N", {("CPI", "_T", "GY"): (("IRYY",), "consumer prices, change on a year (OECD)", "Percent"), ("CPI", "_TXCP01_NRG", "GY"): (("CIR",), "core consumer prices, change on a year (OECD)", "Percent")}),
+    (PRI % "HICP", {("CPI", "_T", "GY"): (("IRYY",), "consumer prices, EU measure, change on a year (OECD)", "Percent"),
+     ("CPI", "_TXCP01_NRG", "GY"): (("CIR",), "core consumer prices, EU measure, change on a year (OECD)", "Percent")}),
+    (KEI % "PRVM.GR.BTE+C.Y.GY+G1", {("PRVM", "BTE", "GY"): (("IPYY",), "industrial output, change on a year (OECD)", "Percent"), ("PRVM", "BTE", "G1"): (("IPMM",), "industrial output, change on a month (OECD)", "Percent"),
+     ("PRVM", "C", "GY"): (("MPRYY",), "factory output, change on a year (OECD)", "Percent"), ("PRVM", "C", "G1"): (("MPRMM",), "factory output, change on a month (OECD)", "Percent")}),
+    (KEI % "TOVM.GR.G47.Y.GY+G1", {("TOVM", "G47", "GY"): (("RSYY",), "retail sales, change on a year (OECD)", "Percent"), ("TOVM", "G47", "G1"): (("RSMM",), "retail sales, change on a month (OECD)", "Percent")}),
+    (KEI % "IR3TIB....", {("IR3TIB", "_Z", "_Z"): (("INBR",), "3-month interbank rate (OECD)", "Percent")})]
+ISO3 = dict(x.split(":") for x in """ARG:AR AUS:AU AUT:AT BEL:BE BGR:BG BRA:BR CAN:CA CHE:CH CHL:CL CHN:CN COL:CO CRI:CR CZE:CZ DEU:DE DNK:DK EA20:EU EA:EU ESP:ES EST:EE FIN:FI
+FRA:FR GBR:GB GRC:GR HRV:HR HUN:HU IDN:ID IND:IN IRL:IE ISL:IS ISR:IL ITA:IT JPN:JP KOR:KR LTU:LT LUX:LU LVA:LV MEX:MX NLD:NL NOR:NO NZL:NZ POL:PL PRT:PT ROU:RO
+RUS:RU SAU:SA SVK:SK SVN:SI SWE:SE TUR:TR USA:US ZAF:ZA""".split())
+CBPOL = "https://data.bis.org/static/bulk/WS_CBPOL_csv_flat.zip"
+EUROZONE = dict(dict.fromkeys("AT BE DE ES FI FR IE IT LU NL PT".split(), "1998-12"), GR="2000-12", SI="2006-12", CY="2007-12", MT="2007-12", SK="2008-12",
+                EE="2010-12", LV="2013-12", LT="2014-12", HR="2022-12")                    # last month before the euro
+FAILED = "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/sts_rb_q?format=SDMX-CSV"
+
+
+def _open(u, timeout=150):
+    import urllib.request
+    return urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "JustHodl-WatchBarometers/1.0", "Accept-Encoding": "identity"}), timeout=timeout).read()
+
+
+def official(b, ids, today):
+    """Rows whose copy elsewhere stopped (FRED dropped many OECD series in 2024) or never came, straight from the publishers: the OECD's
+    monthly tables, the BIS's policy rates, Eurostat's count of bankruptcies. Once a week; a row that is up to date is left alone."""
+    want = {s for s in ids if s.startswith("ECONOMICS:")}
+    if not want or today - b.state.get("official", -999) < 7:
+        return {"skipped": 1}
+    import csv
+    import io
+    import zipfile
+    n, err = {}, []
+
+    def take(s, q, name, unit, via):
+        """q: {'YYYY-MM' or 'YYYY-Qn': value}"""
+        k = sorted(x for x in q if x >= "1955")
+        if s not in want or len(k) < 24:
+            return
+        day = np.array([G.dn("%s-%02d-01" % (x[:4], 3 * int(x[-1]) - 2) if "Q" in x else x[:7] + "-01") for x in k], np.int32)
+        v = np.array([q[x] for x in k], float)
+        old, m = b.h.get(s), b.m.setdefault(s, {})
+        if old is not None and len(old[0]) and m.get("via") != via and old[0][-1] >= day[-1] - 45:
+            return                                                       # what the row has is as new as this
+        if old is not None and len(old[0]) and m.get("via") != via and old[0][0] < day[0] - 300:
+            j = np.searchsorted(old[0], day)
+            j = np.minimum(j, len(old[0]) - 1)
+            both = np.abs(old[0][j] - day) <= 20
+            o = G.changed(*old, None if is_change(m, old[1]) else m.get("mode"))
+            if both.sum() >= 24 and len(o[0]) == len(old[0]) and np.median(np.abs(old[1][j][both] - v[both])) <= .1 * np.std(v[both]):
+                k0 = old[0] < day[0]
+                day, v = np.concatenate([old[0][k0], day]), np.concatenate([old[1][k0], v])
+        b.h[s] = (day.astype(np.int32), v)
+        m.update(name=name, unit=unit, p=via.split(":")[0], via=via, mode=None, sp=G.spacing(day), tried=today)
+        n[s.split(":")[1][2:]] = n.get(s.split(":")[1][2:], 0) + 1
+
+    for path, what in OFFICIAL:
+        try:
+            R = csv.DictReader(io.StringIO(_open(OECD % path).decode("utf-8-sig")))
+            q = {}
+            for r in R:
+                e = what.get((r["MEASURE"], r.get("EXPENDITURE") or r.get("ACTIVITY"), r["TRANSFORMATION"]))
+                c = ISO3.get(r["REF_AREA"])
+                if e and c and r["OBS_VALUE"] not in ("", "NaN"):
+                    q.setdefault((c, e), {})[r["TIME_PERIOD"]] = float(r["OBS_VALUE"])
+            for (c, (codes, words, unit)), v in q.items():
+                for k in codes:
+                    take("ECONOMICS:" + c + k, v, c + " " + words, unit, "oecd:%s:%s" % (path.split("/")[0].split("@")[-1], c + k))
+        except Exception as e:  # noqa: BLE001 - next week asks again; the rows keep what they have
+            err.append(path[:24] + " " + type(e).__name__)
+    try:
+        q = {}
+        with zipfile.ZipFile(io.BytesIO(_open(CBPOL))) as z, z.open(z.namelist()[0]) as f:
+            for r in csv.reader(io.TextIOWrapper(f, "utf-8")):
+                if r[0] == "dataflow" and r[3][:1] == "M" and r[6] not in ("", "NaN"):
+                    q.setdefault("EU" if r[4][:2] == "XM" else r[4][:2], {})[r[5][:7]] = float(r[6])
+        for c, last in EUROZONE.items():                                 # a euro country's rate is the ECB's from the month it joined
+            q[c] = dict({k: v for k, v in q.get(c, {}).items() if k <= last}, **{k: v for k, v in q.get("EU", {}).items() if k > last})
+        for c, v in q.items():
+            take("ECONOMICS:%sINTR" % c, v, c + " central bank policy rate (BIS)", "Percent", "bis:WS_CBPOL:" + c)
+    except Exception as e:  # noqa: BLE001
+        err.append("CBPOL " + type(e).__name__)
+    try:
+        q = {}
+        for r in csv.DictReader(io.StringIO(_open(FAILED).decode("utf-8-sig"))):
+            if r.get("indic_bt") == "BKRT" and r.get("OBS_VALUE") and str(r.get("unit", "")).startswith("I"):
+                q.setdefault((r["geo"], r["nace_r2"], r["s_adj"], r["unit"]), {})[r["TIME_PERIOD"]] = float(r["OBS_VALUE"])
+        for c in sorted({k[0] for k in q}):
+            best = max((k for k in q if k[0] == c), key=lambda k: (k[1].startswith("B-S"), k[2] == "SCA", len(q[k])))
+            take("ECONOMICS:%sBR" % {"EL": "GR", "UK": "GB"}.get(c, c), q[best], c + " bankruptcies, index (Eurostat)", "Index", "eurostat:sts_rb_q:" + c)
+    except Exception as e:  # noqa: BLE001
+        err.append("bankruptcies " + type(e).__name__)
+    if len(err) < 4:
+        b.state["official"] = today
+    return {"rows": n, "errors": err}
+
+
+def ask(b, ids, today):
+    """Hand the stalest daily rows to the symbol directory's own top-up (one start a day, ASK rows at most)."""
+    old = []
+    for s in ids:
+        m = b.m.get(s, {})
+        if s in b.h and m.get("p") not in ("sharadar", "fred", "cftc") and (m.get("sp") or 99) <= 8 and not s.startswith(("ECONOMICS:", "FRED:")):
+            a = today - int(b.h[s][0][-1])
+            if 4 <= a <= 120 and today - m.get("asked", -999) >= 6:
+                old.append((a, s))
+    pick = [s for _, s in sorted(old, reverse=True)[:ASK]]
+    if not pick:
+        return {"asked": 0, "waiting": 0}
+    import boto3
+    from botocore.config import Config
+    lam = boto3.client("lambda", region_name="us-east-1", config=Config(read_timeout=330, retries={"max_attempts": 0}))
+    try:
+        r = json.loads(lam.invoke(FunctionName="justhodl-symdir", Payload=json.dumps({"mode": "fmp-warm", "ids": pick, "budget_s": 240}).encode())["Payload"].read())
+    except Exception as e:  # noqa: BLE001 - a directory that is resting is left alone; the rows wait for tomorrow
+        return {"asked": len(pick), "error": type(e).__name__, "waiting": len(old)}
+    if not isinstance(r, dict) or "results" not in r:
+        return {"asked": len(pick), "error": str(r)[:80], "waiting": len(old)}
+    for s in pick:
+        b.m[s]["asked"] = today
+        b.m[s].pop("tried", None)
+    return {"asked": len(pick), "filled": r.get("filled"), "waiting": len(old)}

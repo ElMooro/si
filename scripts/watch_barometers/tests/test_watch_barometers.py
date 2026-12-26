@@ -1,0 +1,235 @@
+"""The barometers' own tests: no look-ahead, a judge that finds a planted signal and refuses noise, and writes that stay in place."""
+import json
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+import breadth
+import daily
+import docs
+import feeds
+import grid as G
+import model as M
+import record as R
+import store as ST
+
+HERE = Path(__file__).resolve().parents[1]
+CAT = json.loads((HERE / "catalog.json").read_text(encoding="utf-8"))
+rng = np.random.default_rng(7)
+
+
+def walk(n, sd=.02, drift=.001):
+    return 100 * np.exp(np.cumsum(rng.normal(drift, sd, n)))
+
+
+class Grid(unittest.TestCase):
+    def test_a_reading_counts_only_once_it_is_out(self):
+        g = G.Grid(today="2026-12-25")
+        d = np.array([G.dn("%d-%02d-01" % (y, m)) for y in range(2000, 2010) for m in range(1, 13)])
+        x, sp = G.onto(g, d, np.arange(len(d), dtype=float))
+        self.assertTrue(28 <= sp <= 31)
+        i = g.at("2005-02-21")                                  # 2005-01-01's figure is out 52 days later, on Feb 22
+        self.assertEqual(x[i - 1], 59)
+        self.assertEqual(x[i + 1], 60)
+        self.assertTrue(np.isnan(x[-1]))                        # and a dead series does not stand for ever
+
+    def test_z_and_rank_never_look_ahead(self):
+        a = rng.normal(size=1500).astype(np.float32)
+        b = a.copy()
+        b[1000:] += 50
+        np.testing.assert_array_equal(G.z(a[None])[0][:1000], G.z(b[None])[0][:1000])
+        np.testing.assert_array_equal(M.rank(a.astype(float))[:1000], M.rank(b.astype(float))[:1000])
+
+    def test_signs_come_from_earlier_years(self):
+        g = G.Grid(start="1990-01-05", today="2026-12-25")
+        Z, y = rng.normal(size=(3, g.n)), rng.normal(size=g.n)
+        S = M.signs(g, Z, y)
+        y2 = y.copy()
+        y2[g.year >= 2010] = 9 * rng.normal(size=(g.year >= 2010).sum())
+        S2 = M.signs(g, Z, y2)
+        np.testing.assert_allclose(S[:, g.year <= 2010], S2[:, g.year <= 2010], atol=1e-6)
+        self.assertFalse(np.allclose(S[:, g.year == 2012], S2[:, g.year == 2012]))
+
+    def test_changes(self):
+        d = np.array([G.dn("%d-%02d-01" % (y, m)) for y in range(2000, 2004) for m in range(1, 13)])
+        v = np.arange(48.) + 100
+        a, r = G.changed(d, v, "yoy")
+        self.assertAlmostEqual(r[0], 12.0)
+        self.assertEqual(G.iso(a[0]), "2001-01-01")
+        self.assertAlmostEqual(G.changed(d, v, "mom")[1][0], 1.0)
+
+    def test_spreads(self):
+        e = G.parse("(FRED:A-FRED:B)/FRED:C")
+        self.assertEqual(G.legs(e), ["FRED:A", "FRED:B", "FRED:C"])
+        self.assertAlmostEqual(G.ev(e, lambda k: {"FRED:A": 5., "FRED:B": 2., "FRED:C": 4.}[k]), .75)
+        self.assertTrue(G.is_expr("TVC:DE10Y-TVC:US10Y"))
+        self.assertFalse(G.is_expr("CME_MINI:ES1!"))
+
+
+class Judge(unittest.TestCase):
+    """The judge on made-up markets: a gauge that knows the next quarter in both halves, one that knew it only before 2011, and noise."""
+
+    @classmethod
+    def setUpClass(cls):
+        g = cls.g = G.Grid(today="2026-12-25")
+        k = np.convolve(rng.normal(size=g.n + 60), np.ones(26) / 26, "same")[:g.n]
+        r = rng.normal(0, .015, g.n)
+        r[1:] += .06 * k[:-1]
+        base = {s: np.cumsum(rng.normal(0, .02, g.n)) for s in M.SUBJECTS}
+        base["spx"] = np.cumsum(r)
+        cls.T, cls.rec = base, np.zeros(g.n)
+        half = np.where(g.days < G.dn("2011-01-01"), k, np.convolve(rng.normal(size=g.n + 60), np.ones(26) / 26, "same")[:g.n])
+        comps = {"true": {"q": k}, "half": {"q": half}, "stocks": {"q": k}}
+        comps.update({"n%d" % i: {"q": np.convolve(rng.normal(size=g.n + 60), np.ones(26) / 26, "same")[:g.n]} for i in range(40)})
+        cat = {l: {"k": "s" if l == "stocks" else "b", "s": "spx", "f": "s", "g": "ST" if l == "stocks" else "MX"} for l in comps}
+        cls.out, cls.n = R.build(g, None, base, cls.rec, comps, cat, [])
+
+    def test_a_planted_signal_is_found(self):
+        self.assertEqual(self.out["true"]["verdict"], "before")
+        self.assertIn("spx", self.out["true"]["on"])
+
+    def test_a_signal_that_stopped_is_refused(self):
+        self.assertNotEqual(self.out["half"]["verdict"], "before")
+
+    def test_a_list_of_picked_stocks_never_counts(self):
+        self.assertNotEqual(self.out["stocks"]["verdict"], "before")
+        self.assertEqual(self.out["stocks"]["hind"], 1)
+
+    def test_noise_does_not_pass(self):
+        self.assertLessEqual(sum(self.out["n%d" % i]["verdict"] == "before" for i in range(40)), 1)
+
+    def test_an_unfinished_window_is_left_out(self):
+        Y = R.outcomes(self.g, self.T, self.rec)
+        self.assertTrue(np.isnan(Y["spx"][0][-13:]).all() and np.isfinite(Y["spx"][0][-14]))
+        self.assertTrue(np.isnan(Y["fall"][0][-26:]).all())
+
+
+class Whole(unittest.TestCase):
+    """The whole computation on a small made-up bank: every list gets its document and its icon row, whatever its rows hold."""
+
+    @classmethod
+    def setUpClass(cls):
+        b = feeds.Bank()
+        d = np.arange(G.dn("1975-01-03"), G.dn("2026-12-25"), 7)
+        mth = np.array([G.dn("%d-%02d-01" % (y, m)) for y in range(1970, 2026) for m in range(1, 13)])
+        for s in M.CORE:
+            if s in ("FRED:USREC", "FRED:CPIAUCSL", "FRED:HOUST", "FRED:USPHCI", "FRED:PCOPPUSDM"):
+                v = (np.arange(len(mth)) % 120 < 10).astype(float) if s == "FRED:USREC" else walk(len(mth), .005, .002)
+                b.h[s] = mth.astype(np.int32), v
+            elif s in ("FRED:DGS2", "FRED:DGS10", "FRED:BAA10Y"):
+                b.h[s] = d.astype(np.int32), 5 + np.cumsum(rng.normal(0, .05, len(d)))
+            else:
+                b.h[s] = d.astype(np.int32), walk(len(d))
+            b.m[s] = {"name": s, "p": "fred" if s.startswith("FRED:") else "vendor"}
+        lists = {"1": ("Black Swan", ["TVC:DXY", "FRED:BAA10Y", "SPCFD:SPX", "NONE:X"]), "2": ("Two rows", ["FRED:DGS10-FRED:DGS2"]), "3": ("Nothing", ["NONE:Y"]),
+                 "4": ("Cut", ["TVC:GOLD"] + ["NONE:%d" % i for i in range(499)])}
+        cat = {k: M.guess(k, v[0], v[1], set()) for k, v in lists.items()}
+        cat["1"].update(f="a", s="spx")
+        cls.day = G.dn("2026-12-24")
+        cls.t, cls.fz, cls.out, cls.index, cls.market, cls.fresh = daily.compute(b, lists, cat, {}, [{"kind": "top", "d": "2007-10-09", "name": "2007", "fall": -57}], cls.day, "2026-12")
+        cls.again = daily.compute(b, lists, cat, json.loads(json.dumps(cls.fz)), [], cls.day, "2026-12")
+
+    def test_every_list_has_a_place(self):
+        self.assertEqual({x["id"] for x in self.index}, set(self.out))
+        for x in self.index[:2]:
+            self.assertIsNotNone(x["v"])
+            self.assertTrue(0 <= x["v"] <= 100)
+        row = {x["id"]: x for x in self.index}
+        self.assertEqual(row["3"]["vd"], "blank")
+        self.assertEqual([row["4"]["c"], row["1"]["c"]], [1, 0])
+        self.assertEqual(self.out["1"]["blank"], ["NONE:X"])
+
+    def test_it_can_be_written(self):
+        json.dumps([self.out, self.index, self.market, self.fz], allow_nan=False)
+
+    def test_licensed_values_stay_home(self):
+        for r in self.out["1"]["rows"]:
+            self.assertEqual("v" in r, r["s"].startswith("FRED:"), r["s"])
+
+    def test_the_record_stays_frozen_within_a_month(self):
+        self.assertTrue(self.fresh)
+        self.assertFalse(self.again[5])
+        self.assertEqual(self.again[1]["lists"], json.loads(json.dumps(self.fz["lists"])))
+
+    def test_a_few_votes_are_enough_to_read(self):
+        Z = rng.normal(size=(40, 200)).astype(np.float32)
+        S = np.zeros((40, 200), np.float32)
+        S[0] = .5
+        self.assertTrue(np.isfinite(M.composite(Z, S)[0]).all())
+        self.assertTrue(np.isnan(M.composite(Z, S * 0)[0]).all())
+
+
+class Catalog(unittest.TestCase):
+    def test_every_list_is_sorted_once(self):
+        tags = [x["t"] for x in CAT["lists"].values()]
+        self.assertEqual(len(tags), len(set(tags)))
+        groups = {g[0] for g in CAT["groups"]}
+        for i, x in CAT["lists"].items():
+            self.assertIn(x["g"], groups, i)
+            self.assertIn(x["k"], "bwsp", i)
+            self.assertIn(x["f"], "as", i)
+            self.assertTrue(x["l"] and len(x["t"]) <= 6, i)
+
+    def test_a_new_list_gets_a_free_sign(self):
+        a = M.guess("9", "Black Swan", ["TVC:DXY"], {"BS"})
+        self.assertNotEqual(a["t"], "BS")
+
+
+class Feeds(unittest.TestCase):
+    def test_wrong_matches_are_refused(self):
+        W = feeds.ways({"map": {"ECONOMICS:GBCBBS": {"source": "WORLDBANK", "id": "GBR|FM.LBL.BMNY.CN"}, "TVC:IT05Y": {"source": "FRED", "id": "IRLTLT01ITM156N"}}})
+        self.assertNotIn("FM.LBL.BMNY.CN", str(W.get("ECONOMICS:GBCBBS")))
+        self.assertNotIn("IRLTLT01", str(W.get("TVC:IT05Y")))
+
+    def test_a_shorter_answer_never_replaces_a_longer_one(self):
+        b = feeds.Bank()
+        d = np.arange(1000, 8000, 7)
+        b.h["X"], b.m["X"] = (d, np.linspace(1, 2, len(d))), {"mode": None}
+        self.assertEqual(feeds.merge(b, "X", d[-100:-2], np.linspace(1.9, 2, 98), {"mode": None}), 0)
+        feeds.merge(b, "X", np.append(d[-100:], 8006), np.append(b.h["X"][1][-100:], 2.01), {"mode": None})
+        self.assertEqual([len(b.h["X"][0]), b.h["X"][1][-1]], [len(d) + 1, 2.01])
+
+    def test_a_change_is_never_changed_again(self):
+        b, d = feeds.Bank(), np.arange(0, 3000, 30)
+        up = np.linspace(80, 120, len(d))
+        for k, m, v in (("ECONOMICS:AAIPYY", {"unit": "Growth rate same period previous Yr."}, up), ("ECONOMICS:BBIRYY", {"via": "fred:CPALTT01BRM659N"}, up),
+                        ("ECONOMICS:CCIPYY", {"via": "fred:JPNPRINTO01GYSAM"}, up), ("ECONOMICS:DDGDPYY", {"via": "x"}, up - 100), ("ECONOMICS:EEIPYY", {"via": "fred:INDPRO", "unit": "Index 2017=100"}, up)):
+            b.h[k], b.m[k] = (d, v), dict(m, mode="yoy")
+        self.assertEqual([x[2] for x in b.series().values()], [None] * 4 + ["yoy"])
+
+    def test_a_name_that_gives_the_mismatch_away(self):
+        for s, n, bad in (("ECONOMICS:GBBR", "Lending interest rate (%)", 1), ("ECONOMICS:USINBR", "Reserves of Depository Institutions: Total", 1),
+                          ("ECONOMICS:DEINTR", "Interest Rates: Long-Term Government Bond Yields", 1), ("ECONOMICS:KRINBR", "Interest Rates: 3-Month", 0), ("FRED:TOTRESNS", "Reserves", 0)):
+            self.assertEqual(feeds.another_thing(s, n), bool(bad), s)
+
+    def test_the_bank_survives_a_round_trip(self):
+        b, c = feeds.Bank(), feeds.Bank()
+        b.h["A:B"], b.m["A:B"], b.state = (np.array([1, 8]), np.array([1., 2.])), {"name": "x"}, {"day": 3}
+        c.read(b.bytes())
+        self.assertEqual([list(c.h["A:B"][1]), c.m, c.state], [[1., 2.], b.m, b.state])
+
+
+class Breadth(unittest.TestCase):
+    def test_against_a_plain_count(self):
+        n, T = 160, 420
+        C = walk(n * T, .03, 0).reshape(n, T).astype(np.float32) / 5 + 3
+        C[rng.random((n, T)) < .002] = np.nan
+        ex, mem = np.array(["NY"] * 80 + ["NQ"] * 80), np.ones((n, T), bool)
+        o = breadth.count(C, ex, mem, np.array([""] * n))
+        t = T - 1
+        w = C[:, t - 49:t + 1]
+        ok = np.isfinite(C[:, t]) & (np.isfinite(w).sum(1) >= 49)
+        self.assertAlmostEqual(o["INDEX:S5FI"][t], 100 * np.mean(C[ok, t] > np.nanmean(w[ok].astype(float), 1)), places=6)
+        np.testing.assert_allclose(breadth.rolling(C[:, :], 252)[:, t], np.nanmax(C[:, t - 251:t + 1], 1))
+
+
+class Store(unittest.TestCase):
+    def test_it_writes_nowhere_else(self):
+        for k, b, w in (("data/watch-barometers.json", ST.BUCKET, 1), ("data/watch-barometers/l/1.json", ST.BUCKET, 1), ("watch-barometers/v1/bank.npz", ST.PRIVATE, 1),
+                        ("watch-barometers/v1/bank.npz", ST.BUCKET, 0), ("data/tv-watchlists.json", ST.BUCKET, 0), ("data/watch-barometers.json", ST.PRIVATE, 0)):
+            self.assertEqual(bool(ST.allowed(k, b)), bool(w), k)
+
+
+if __name__ == "__main__":
+    unittest.main()

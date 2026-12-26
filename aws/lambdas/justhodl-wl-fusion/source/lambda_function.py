@@ -130,6 +130,31 @@ def lambda_handler(event, context):
                                 )[:5]],
         }
 
+    # ── 1b. his lists as barometers (scripts/watch_barometers, 2026-12-26) ─
+    # The lists whose record held in two separate periods, with false hits
+    # held to one in ten, are proven panels of their theme. Each brings its
+    # own evidence, and a tilt only while its reading leans.
+    bars = gj("data/watch-barometers.json") or {}
+    fresh = bool(bars.get("day")) and (now.date() - datetime.fromisoformat(bars["day"]).date()).days <= 5
+    for sg in (bars.get("signals") or []) if fresh else []:
+        if sg.get("on") not in ("spx", "fall"):
+            continue                    # the tilt is on US stock scores
+        t = out_themes.setdefault(sg.get("theme") or "GROWTH", {
+            "n_active": 0, "n_firing": 0, "n_proven": 0,
+            "pressure_pctile": None, "verdict": "QUIET", "proven_tilt": None,
+            "proven_evidence": [], "top_firing": []})
+        if any(e.get("engine") == sg.get("n") for e in t["proven_evidence"]):
+            continue
+        t["n_active"] += 1
+        t["n_proven"] += 1
+        t["proven_evidence"].append({
+            "engine": sg.get("n"), "t": (sg.get("t") or [None, None])[-1],
+            "reading": sg.get("v"), "page": sg.get("page"),
+            "record": "held in both test periods"})
+        lean = (sg.get("lean") or 0) * (-1 if sg["on"] == "fall" else 1)
+        if lean:
+            t["proven_tilt"] = max(-1.0, min(1.0, (t["proven_tilt"] or 0.0) + 0.5 * lean))
+
     # ── 2. divergences vs the platform's own engines ─────────────────
     divs = []
     for th, feeds in PLATFORM.items():

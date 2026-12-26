@@ -23,7 +23,13 @@ KEYS = ["data/flow-dates.json", "data/quant-tools.json", "data/regime-map.json",
         "data/retail-sentiment.json", "data/macro-nowcast.json", "data/cycle-clock.json", "data/risk-regime.json",
         "data/sector-rotation.json", "data/sector-tilt.json", "data/polygon-fx-regime.json", "data/vol-surface.json",
         "data/crisis-composite.json", "data/bond-desk.json", "data/global-flow-desk.json", "data/eia-energy.json",
-        "data/factor-regime.json", "data/brain-check.json"]
+        "data/factor-regime.json", "data/brain-check.json", "data/watch-barometers.json"]
+
+# his TradingView watchlists read as barometers (scripts/watch_barometers, 2026-12-26): only the lists whose record held in two separate
+# periods speak here, each with that record; what they came before -> desk topic, and whether more of it is good for the topic
+WATCH_TOPIC = {"spx": ("spy", 1), "fall": ("spy", -1), "world": ("efa", 1), "em": ("eem", 1), "btc": ("btc", 1), "gold": ("gold", 1), "oil": ("oil", 1),
+               "copper": ("copper", 1), "dxy": ("dollar", 1), "eur": ("dollar", -1), "us10y": ("rates", 1), "us2y": ("rates", 1), "credit": ("credit", -1),
+               "cpi": ("inflation", 1), "housing": ("growth", 1), "rec": ("growth", 1), "recession": ("growth", -1)}
 
 # brain check (justhodl-brain-check 2.0.0): the topic names of its by_topic block -> desk topic. Khalid's own notes are never
 # read here; only the derived fields the brain check publishes (idea in plain words, verdict, dir, target, on_now, strength,
@@ -147,6 +153,24 @@ def rows(docs):
                 own={"verdict": "cuts risk", "text": "Kalman trend and 12-1 momentum cut risk in the quant tools' test (rules 1996-2010, checked 2011 on)"
                      if _g(rec, "kalman", "verdict") == "risk" else "quant tools record"})
     safe(qt)
+
+    # --- his watchlists as barometers: one row per topic and list, the S&P 500 change before its fall odds
+    def lists():
+        d = docs.get("data/watch-barometers.json") or {}
+        seen = set()
+        for s in d.get("signals") or []:
+            t, good = WATCH_TOPIC.get(s.get("on"), (None, 0))
+            if not t or (s.get("id"), t) in seen:
+                continue
+            seen.add((s.get("id"), t))
+            lean = {1: "up", -1: "down"}.get((s.get("lean") or 0) * good, "flat")
+            what = {"fall": "10%+ falls within 26 weeks"}.get(s["on"], "the next %s weeks" % s.get("h"))
+            pct = s["on"] == "fall"
+            val = (lambda x: "-" if _num(x) is None else "%.0f%%" % (100 * x) if pct else "%+.1f" % (x if s["on"] in ("us10y", "us2y", "credit", "cpi") else 100 * (math.exp(x) - 1)))
+            add("data/watch-barometers.json", "Watchlist: %s" % s.get("n"), s.get("page") or "/barometers.html",
+                "Your list %s reads %s of 100. From there %s came to %s since %s, against %s usually" % (s.get("n"), _f(s.get("v"), 0), what, val(s.get("after")), s.get("since"), val(s.get("usual"))),
+                {t: lean}, d.get("day"), own={"verdict": "edge", "text": "held in both test periods (t %s before %s, %s since), false hits held to one in ten" % (_f(_g(s, "t", 0)), s.get("since"), _f(_g(s, "t", 1)))})
+    safe(lists)
 
     def rmap():
         d = docs.get("data/regime-map.json") or {}
