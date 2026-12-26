@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-26T15:33:55.622660+00:00",
+  "observed_at": "2026-12-26T15:34:33.038910+00:00",
   "runs": [
     {
       "id": 51968761448,
@@ -204,54 +204,62 @@
             {
               "number": 2,
               "name": "Checkout",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-26T15:33:19Z",
-              "completed_at": null
+              "completed_at": "2026-12-26T15:33:55Z"
             },
             {
               "number": 3,
               "name": "Set up Node",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T15:33:55Z",
+              "completed_at": "2026-12-26T15:33:59Z"
             },
             {
               "number": 4,
               "name": "Block published credentials",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T15:33:59Z",
+              "completed_at": "2026-12-26T15:34:22Z"
             },
             {
               "number": 5,
               "name": "Brain publication boundaries",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T15:34:22Z",
+              "completed_at": "2026-12-26T15:34:23Z"
             },
             {
               "number": 6,
               "name": "Syntax-check every worker entrypoint",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-26T15:34:23Z",
+              "completed_at": "2026-12-26T15:34:24Z"
             },
             {
               "number": 7,
               "name": "Run worker test suites",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-26T15:34:24Z",
               "completed_at": null
             },
             {
               "number": 8,
               "name": "Complete Worker evidence tests",
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "number": 15,
+              "name": "Post Set up Node",
               "status": "pending",
               "conclusion": null,
               "started_at": null,
