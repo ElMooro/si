@@ -1,8 +1,9 @@
 {
  "last_test": {
-  "at": "2026-12-26T18:29:32.333159+00:00",
+  "at": "2026-12-26T18:39:14.158388+00:00",
   "planted_success_raised_the_alarm": true,
-  "refusal_stayed_quiet": true
+  "refusal_stayed_quiet": true,
+  "asked_again_it_still_counts": true
  },
  "days": {
   "2026-12-25": {
@@ -47,11 +48,11 @@
   },
   "2026-12-26": {
    "strangers_who_got_something": 0,
-   "refused": 47310,
+   "refused": 47331,
    "by_place": {
     "the pages": {
      "got": 0,
-     "refused": 39213
+     "refused": 39228
     },
     "the pages on the second address": {
      "got": 0,
@@ -59,7 +60,7 @@
     },
     "the data proxy": {
      "got": 0,
-     "refused": 1559
+     "refused": 1565
     },
     "the AI proxy": {
      "got": 0,
@@ -88,23 +89,23 @@
  },
  "total_since_the_lock": {
   "strangers_who_got_something": 0,
-  "refused": 68571,
+  "refused": 68592,
   "old_pass_tried_by_strangers": 0
  },
- "looked_at": "2026-12-26T18:29:44.282831+00:00",
- "looks": 19,
+ "looked_at": "2026-12-26T18:39:26.137881+00:00",
+ "looks": 20,
  "covers_until": {
-  "requests": "2026-12-26T18:24:44.282831+00:00",
-  "stored_files": "2026-12-26T15:59:44.282831+00:00",
+  "requests": "2026-12-26T18:34:26.137881+00:00",
+  "stored_files": "2026-12-26T16:09:26.137881+00:00",
   "engine_addresses": "2026-12-26T17:00:00+00:00"
  },
  "alarm": false,
  "last_look": {
   "strangers_who_got_something": 0,
-  "refused": 698,
+  "refused": 21,
   "why": {},
   "answers_with_nothing_in_them": 0,
-  "our_own_checks": 0
+  "our_own_checks": 2
  },
  "gap": false,
  "cut_short": false,
@@ -113,7 +114,7 @@
    "views": "GitHub shows this to the owner only",
    "clones": "GitHub shows this to the owner only"
   },
-  "our_own_runs_today": 407
+  "our_own_runs_today": 445
  },
  "corrected": [
   {
