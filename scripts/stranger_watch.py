@@ -534,6 +534,11 @@ def run():
     detail = {"since": since.isoformat(), "until": until.isoformat(), "findings": {k: v[:400] for k, v in findings.items() if v}, "tried": extra["tried"][:200], "files": extra.get("files"), "known": extra.get("known"), "full": extra["full"], "visitors_refused": extra["visitors"]}
     if "--survey" in sys.argv:
         return sealed({**detail, "window": window, "traffic": traffic()})
+    if store.get("state.json", {}).get("looked_at") != state.get("looked_at"):    # a look by hand and a timed one side by side: only the first counts
+        print("another look finished in the meantime, so this one is not counted")
+        return 0
+    record = store.get("counts.json", {})
+    record["last_test"] = store.get("test.json", record.get("last_test"))
     store.put("detail/%s.json" % until.strftime("%Y-%m-%dT%H%M"), detail)
     his = {k: v for k, v in state.get("his", {}).items() if v >= (now - timedelta(days=45)).isoformat()}
     his.update({n: now.isoformat() for n in extra["his"]})
@@ -580,9 +585,8 @@ def test():
         alarm = by_place["the pages"][0] >= 1 and [1, "nothing carried", "a planted test", ""] in findings["the pages"]
         quiet = by_place["the data proxy"][0] == 0 and [r[1] for r in said] == [401] and plain_place["the pages"][0] == by_place["the pages"][0] - 1
         print("the planted success is seen and counted: %s; the refusal is in the log and raises nothing: %s" % (alarm, quiet))
-        record = store.get("counts.json", {})
-        record["last_test"] = {"at": b.isoformat(), "planted_success_raised_the_alarm": alarm, "refusal_stayed_quiet": quiet}
-        store.put("counts.json", record)
+        last = {"at": b.isoformat(), "planted_success_raised_the_alarm": alarm, "refusal_stayed_quiet": quiet}
+        store.put("test.json", last)                                          # a file of its own: a timed look may be writing the counts at this moment
         return 0 if alarm and quiet else 1
     print("the log did not show the planted requests within ten minutes")
     return 1
