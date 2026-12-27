@@ -37,7 +37,7 @@ button:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visibl
 .as-card{border:1px solid var(--line);border-radius:12px;background:var(--bg1);padding:16px 18px;margin:0 0 16px}.as-card h2{font-size:17px;margin:0 0 5px}.as-card p{margin:0 0 10px;color:var(--tx2)}
 .as-bar{height:8px;background:#1b1f28;border-radius:5px;overflow:hidden;margin:8px 0}.as-bar i{display:block;height:8px;background:var(--acc)}
 .as-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 16px}.as-t{border:1px solid var(--line);border-radius:10px;background:var(--bg1);padding:11px 13px}.as-t span{display:block;color:var(--tx2);font-size:12.5px}.as-t b{display:block;font:700 22px/1.35 var(--mono)}.as-t small{color:var(--tx3);font-size:12px}
-.as-main h3{font-size:15px;margin:22px 0 8px}.as-li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:8px 0;color:var(--tx2);font-size:13.5px}.as-li b{color:var(--tx);font-weight:500;white-space:nowrap}.as-li time{color:var(--tx3);white-space:nowrap;font-size:12.5px}
+.as h1,.as h2,.as h3{font-family:Inter,system-ui,sans-serif!important}.as-main h3{font-size:15px;margin:22px 0 8px}.as-li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:8px 0;color:var(--tx2);font-size:13.5px}.as-li b{color:var(--tx);font-weight:500;white-space:nowrap}.as-li time{color:var(--tx3);white-space:nowrap;font-size:12.5px}
 .wrap .jh-secbadge.float,.jh-secbadge.float{display:none!important}
 @media (max-width:900px){.as{grid-template-columns:1fr;height:auto;min-height:100dvh}.as-side{border-right:0;border-bottom:1px solid var(--line);max-height:42vh}.as-main{min-height:60vh}.as-ex{grid-template-columns:1fr}.as-flow{padding:16px 12px}.as-in{padding:10px 12px;position:sticky;bottom:0}.as-top{padding:8px 12px}}
 @media (prefers-reduced-motion:reduce){.as-step i{animation:none}}
@@ -50,7 +50,6 @@ button:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visibl
 <div class="as-flow" id="as-flow"><div class="as-col" id="as-col" aria-live="polite"></div></div>
 <form class="as-in" id="as-form"><div class="as-box"><textarea id="as-text" rows="1" maxlength="1500" placeholder="Ask about a market, a stock, a tool, your notes…" aria-label="Your question"></textarea>
 <div class="as-row"><div class="as-m" id="as-modes" role="group" aria-label="How to answer"><button type="button" data-m="" class="on" aria-pressed="true" title="It picks the way that fits">Answer</button><button type="button" data-m="research" aria-pressed="false" title="Searches the web and tests what it finds against your charts">Research the web</button><button type="button" data-m="project" aria-pressed="false" title="Several questions worked through one after the other, then a report">Project</button></div><button type="submit" class="as-go" id="as-go">Ask</button></div></div></form></main></div>
-<script src="/jh-assistant.js?v=20261227a"></script>
-<script src="/jh-nav-drawer.js" defer></script>
-<script src="/sidebar.js" defer></script>
+<script src="/jh-assistant.js?v=20261227b"></script>
+<!-- no site drawer or tape here: the page fills the window, and the app has its own menu -->
 </body></html>
