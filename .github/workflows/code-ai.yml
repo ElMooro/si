@@ -120,7 +120,8 @@ jobs:
       go: ${{ steps.pull.outputs.go }}
     steps:
       - uses: actions/checkout@v4
-        with: {persist-credentials: false}
+        timeout-minutes: 5
+        with: {persist-credentials: false, sparse-checkout: "scripts/code_ai\n.github/actions\naws/shared"}
       - uses: ./.github/actions/code-ai-setup
         with: {model: 'no'}
       - name: Install the storage client
@@ -146,7 +147,8 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-        with: {persist-credentials: false}
+        timeout-minutes: 5
+        with: {persist-credentials: false, sparse-checkout: "scripts/code_ai\n.github/actions\naws/shared"}
       - uses: ./.github/actions/code-ai-setup
         with: {model: 'no', data: 'no'}
       - name: Test before checking
@@ -162,7 +164,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-        with: {persist-credentials: false}
+        timeout-minutes: 5
+        with: {persist-credentials: false, sparse-checkout: "scripts/code_ai\n.github/actions\naws/shared"}
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - uses: actions/download-artifact@v4
