@@ -1,0 +1,30 @@
+# The Windows app's coding practice (desktop/src/main/coding.js): the model's program and file it may fetch, and a trial of the whole
+# thing on a Windows machine. (Khalid, 2026-12-27: "Yes, use my computer", "Yes lets start on my laptop".)
+# facts = what the publishers offer now (read only); trial = the real program and a small model answer questions; real = with his own model.
+name: Desktop coding practice
+on:
+  push:
+    branches: [main]
+    paths: ['desktop/src/main/coding.js', 'desktop/src/main/bigfile.js', 'desktop/scripts/get-llama.mjs', 'desktop/e2e/coding*', '.github/workflows/desktop-coding.yml']
+  workflow_dispatch:
+    inputs:
+      job:
+        description: 'facts | trial | real'
+        required: true
+        default: trial
+permissions:
+  contents: read
+jobs:
+  facts:
+    if: inputs.job == 'facts'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: |
+          gh api repos/ggml-org/llama.cpp/releases/latest --jq '.tag_name,.published_at,(.assets[]|select(.name|test("win-(cpu|vulkan)-x64"))|"\(.name) \(.size) \(.digest)")'
+          for f in Qwen/Qwen2.5-Coder-7B-Instruct-GGUF Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF; do curl -sS "https://huggingface.co/api/models/$f/tree/main" | jq -r '.[]|select(.path|test("q4_k_m"))|"\(.path) \(.size) \(.lfs.oid)"'; done
+          T=$(gh api repos/ggml-org/llama.cpp/releases/latest --jq .tag_name)
+          curl -sSL -o l.zip "https://github.com/ggml-org/llama.cpp/releases/download/$T/llama-$T-bin-win-vulkan-x64.zip" && sha256sum l.zip && unzip -l l.zip
+          curl -sSL -o l.tgz "https://github.com/ggml-org/llama.cpp/releases/download/$T/llama-$T-bin-ubuntu-x64.tar.gz" && mkdir u && tar xzf l.tgz -C u && find u -name llama-server -exec sh -c 'cd $(dirname {}) && LD_LIBRARY_PATH=. ./llama-server --help' \; | grep -E -- "--(no-)?(webui|ui)|--api-key|--device|--threads|--offline|--parallel|--n-gpu|--cache|--fit|--reasoning|--mlock|--mmap|--prio" 
