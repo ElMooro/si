@@ -23,8 +23,9 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - run: |
-          gh api repos/ggml-org/llama.cpp/releases/latest --jq '.tag_name,.published_at,(.assets[]|select(.name|test("win-(cpu|vulkan)-x64"))|"\(.name) \(.size) \(.digest)")'
-          for f in Qwen/Qwen2.5-Coder-7B-Instruct-GGUF Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF; do curl -sS "https://huggingface.co/api/models/$f/tree/main" | jq -r '.[]|select(.path|test("q4_k_m"))|"\(.path) \(.size) \(.lfs.oid)"'; done
-          T=$(gh api repos/ggml-org/llama.cpp/releases/latest --jq .tag_name)
-          curl -sSL -o l.zip "https://github.com/ggml-org/llama.cpp/releases/download/$T/llama-$T-bin-win-vulkan-x64.zip" && sha256sum l.zip && unzip -l l.zip
-          curl -sSL -o l.tgz "https://github.com/ggml-org/llama.cpp/releases/download/$T/llama-$T-bin-ubuntu-x64.tar.gz" && mkdir u && tar xzf l.tgz -C u && find u -name llama-server -exec sh -c 'cd $(dirname {}) && LD_LIBRARY_PATH=. ./llama-server --help' \; | grep -E -- "--(no-)?(webui|ui)|--api-key|--device|--threads|--offline|--parallel|--n-gpu|--cache|--fit|--reasoning|--mlock|--mmap|--prio" 
+          gh api "repos/ggml-org/llama.cpp/releases?per_page=6" --jq '.[]|"\(.tag_name) \(.published_at) \(.prerelease) \(.assets|length)"'
+          T=$(gh api "repos/ggml-org/llama.cpp/releases?per_page=30" --jq '[.[]|select([.assets[]|select(.name|test("win.*x64"))]|length>0)][0].tag_name'); echo "newest with Windows files: $T"
+          gh api repos/ggml-org/llama.cpp/releases/tags/$T --jq '.published_at,(.assets[]|select(.name|test("win|ubuntu"))|"\(.name) \(.size) \(.digest)")'
+          W=$(gh api repos/ggml-org/llama.cpp/releases/tags/$T --jq '[.assets[]|select(.name|test("win-vulkan-x64"))][0].browser_download_url'); U=$(gh api repos/ggml-org/llama.cpp/releases/tags/$T --jq '[.assets[]|select(.name|test("bin-ubuntu-x64|ubuntu-cpu-x64"))][0].browser_download_url')
+          curl -sSL -o l.zip "$W" && sha256sum l.zip && unzip -l l.zip
+          curl -sSL -o l.tgz "$U" && mkdir u && (tar xzf l.tgz -C u || unzip -q l.tgz -d u) && cd "$(dirname "$(find u -name llama-server | head -1)")" && LD_LIBRARY_PATH=. ./llama-server --help > help.txt 2>&1; grep -n -E -A2 -- "webui|--ui|--api-key|--device|--threads|--offline|--parallel|gpu-layers|cache-prompt|--fit|--reasoning|--prio" help.txt | cut -c1-190
