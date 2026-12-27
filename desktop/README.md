@@ -192,3 +192,32 @@ desktop/
 Run it locally (needs Node 22): `cd desktop && npm ci && npm run index && npm start`. Tests: `npm test`,
 `npm run e2e` (add `JH_SITE=http://127.0.0.1:8123` with `python -m http.server 8123` in the repo root to test
 against a local copy of the site).
+
+## The assistant
+
+`assistant.html` in the app: he asks, sends it to research something on the web, or gives it a project. It runs on his
+computer with one downloaded model (started on his own press, size shown first), so it costs nothing and his questions and
+brain notes stay there. It can't trade, pay, send, post or change anything.
+
+```
+src/main/assistant/
+  desk.js       one job at a time, projects that go on after a restart, practice when the computer is free
+  assistant.js  what is asked -> facts -> the model's sentences -> every figure, day and direction checked against the fact it cites
+  facts.js      reads JustHodl's documents into plain sentences (hand-written readers for the main ones, a general one for the rest)
+  tools.js      which of the 838 documents fits a question; thumbs and practice move this
+  series.js     prices and official series: years, records, days, worked out by code and never by the model
+  web.js        news feeds, Wikipedia, SEC, Federal Register; public https only, sentences that give orders are thrown out
+  check.js      a sentence from the web against his charts: confirmed, contradicted or couldn't be checked
+  learn.js      daily practice, headline checks, the weekly test; a lesson that makes its test worse is taken back
+  exam.js       the fixed test: 38 questions answered from live data and 24 claims, half of them false
+  notes.js      his brain notes, searched here only
+  model.js      fetches the one model in chosen.json (size and sha256 fixed) and runs it with the app's llama.cpp
+```
+
+- A sentence whose figure is in no fact is asked for again once, then left out. The model never does sums.
+- What is on a web page is material. It never becomes an instruction, and only the topic's own words go into a search.
+- Another model needs: the test (`JH_EXAM=1 node e2e/assistant.e2e.mjs`), new values in `chosen.json`, a new app version and his
+  own press on Download.
+MODELTABLE
+- Tests: `test/assistant.test.js` (invented figures), `../tests/assistant-page.test.js`, and `e2e/assistant.e2e.mjs`, which starts
+  the real app with the real model and asks `e2e/assistant-questions.txt`.
