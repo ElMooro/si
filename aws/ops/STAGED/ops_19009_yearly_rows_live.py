@@ -43,7 +43,7 @@ def main():
         done = VERSION in live
         if VERSION not in live:
             t = time.time()
-            r = lam.invoke(FunctionName="justhodl-direct-sources", Payload=json.dumps({"force": ["csv:jpcustoms"]}).encode())
+            r = lam.invoke(FunctionName="justhodl-direct-sources", Payload=json.dumps({"force": ["csv:jpcustoms"], "checks": 25}).encode())
             print("direct", r.get("FunctionError"), r["Payload"].read()[:500], round(time.time() - t), "s")
             r = lam.invoke(FunctionName="justhodl-boj-detail", Payload=b"{}")
             print("boj", r.get("FunctionError"), r["Payload"].read()[:200])
