@@ -44,8 +44,11 @@ def main():
                 page.on("pageerror", lambda e: errs.append(str(e)[:180]))
                 page.goto("%s/ai-progress.html?n=%d#code" % (BASE, time.time()), wait_until="domcontentloaded", timeout=90000)
                 for _ in range(45):
-                    if page.evaluate("() => document.documentElement.getAttribute('data-cd-ready')") == "1":
-                        break
+                    try:
+                        if page.evaluate("() => document.documentElement.getAttribute('data-cd-ready')") == "1":
+                            break
+                    except Exception as ex:  # noqa: BLE001  the page moved while we asked
+                        r.log(str(ex)[:120])
                     page.wait_for_timeout(1000)
                 page.wait_for_timeout(2500)
                 s = page.evaluate("() => { const t = i => ((document.getElementById(i) || {}).innerText || '').slice(0, 1100); return {ready: document.documentElement.getAttribute('data-cd-ready'), home: t('c-home'), read: t('c-read'), wide: document.documentElement.scrollWidth - innerWidth, bad: (document.getElementById('ap-cd').innerText.match(/undefined|NaN|\\[object/g) || []).length}; }")

@@ -21,7 +21,7 @@ import tasks as T
 import web as W
 
 DESK, URL = "code-ai/desk.json.gz", "https://justhodl-data-proxy.raafouis.workers.dev/owner-api/ai-practice"
-LEAST, MOST_OPEN, OLD_DAYS, FRESH = 260, 2400, 5, 3
+LEAST, MOST_OPEN, OLD_DAYS, FRESH = 500, 2400, 5, 3
 READS, READS_DAY = 12, 40                                                      # passages it reads per round and per day
 STYLE = M.MODELS[M.OWN][5]
 FIRST = {"lesson": 0, "again": 1, "fresh": 2, "read": 3, "trial": 4, "try": 5}    # what his computers do first
@@ -51,7 +51,7 @@ def service(method, body=None, q=""):
 # ------------------------------------------------------------------ pull
 def matched(desk, deliveries, sha):
     """{unit: text} for the open units, the first answer to each; answers of another model file are left out."""
-    got, tokens, ms, by = {}, 0, 0, {}
+    got, tokens, ms, by, tested = {}, 0, 0, {}, 0
     for d in sorted(deliveries, key=lambda d: d.get("at", 0)):
         if d.get("sha256") != sha:
             continue
@@ -60,7 +60,8 @@ def matched(desk, deliveries, sha):
                 got[a["u"]] = str(a.get("text", ""))
                 tokens, ms = tokens + int(a.get("tokens") or 0), ms + int(a.get("ms") or 0)
                 by[d.get("name") or "A computer"] = by.get(d.get("name") or "A computer", 0) + 1
-    return got, {"tokens": tokens, "ms": ms, "by": by}
+                tested += str(d.get("pc", "")).startswith("ffffffff")           # our own test computer: never counted as one of his
+    return got, {"tokens": tokens, "ms": ms, "by": by, "tested": tested}
 
 
 def room(desk, answered, now):
@@ -100,7 +101,7 @@ def cmd_pull(a):
     got, stats = matched(desk, box["answers"], M.MODELS[M.OWN][3])
     need, day = room(desk, len(got), now), N.learn_day()
     print("answers", len(got), "open", len(desk["open"]), "room", need, "computers", [(bool(c.get("on")), c.get("stage"), c.get("why"), c.get("today"), c.get("speed")) for c in box["computers"]])   # this log is public: no names
-    go = bool(got) or need > 60 or a.auto is not None and bool(a.auto) != desk["auto"]
+    go = bool(got) or need > 60 or any(c.get("on") for c in box["computers"]) or [bool(c.get("on")) for c in box["computers"]] != [bool(c.get("on")) for c in desk["pcs"] or []] or a.auto is not None and bool(a.auto) != desk["auto"]
     os.makedirs(a.out, exist_ok=True)
     if go:
         D = T.shelves(os.environ["CODE_AI_DATA"], T.LANGS, (N.get(N.HARD, {"tasks": []}) or {}).get("tasks", []))
@@ -273,7 +274,8 @@ def cmd_push(a):
     done = sum(v is not None for v in said.values()) + len(P["words"])
     if done:
         N.keep(state, lib, [{"day": day, "who": "own", "model": M.OWN, "sha256": M.MODELS[M.OWN][3], "minutes": 0, "rows": rows, "desk": dict(P["stats"], answers=done, right=sum(bool(v and v["ok"]) for v in said.values()))}])
-        desk["log"] = [x for x in desk["log"] if P["at"] - x[0] < 8 * 86400] + [[round(P["at"]), done]]
+        desk["log"].append([round(P["at"]), max(0, done - P["stats"].get("tested", 0))])
+    desk["log"] = [x for x in desk["log"] if P["at"] - x[0] < 8 * 86400 and x[0] > 1798396500]   # what came before that moment were our own test's
     if a.auto is not None:
         desk["auto"] = bool(a.auto)
     desk["pcs"] = P["computers"]
