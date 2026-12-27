@@ -70,9 +70,9 @@ SQL = [
 ]
 
 
-def sql_tasks():
-    for i, (s, db, ask, ref, ordered) in enumerate(SQL):
-        yield {"id": "own/sql/%d" % i, "kind": "sql", "lang": "sql", "shelf": S[s], "judge": "sql", "setup": db, "ref": ref, "ordered": ordered, "words": "sql: " + ask,
+def sql_tasks(rows=None, ids=None):
+    for i, (s, db, ask, ref, ordered) in enumerate(rows or SQL):
+        yield {"id": ids[i] if ids else "own/sql/%d" % i, "kind": "sql", "lang": "sql", "shelf": S[s], "judge": "sql", "setup": db, "ref": ref, "ordered": ordered, "words": "sql: " + ask,
                "ask": "This SQLite database is given:\n\n```sql\n%s\n```\n%s Write one SQLite query that gives exactly those columns in that order, nothing more. Answer with the query in one code block." % (db, ask), "right": "```sql\n%s\n```" % ref}
 
 
@@ -129,9 +129,9 @@ if _w != _g: raise SystemExit("solve(df) should give\\n%%s\\nbut gave\\n%%s" %% 
 '''
 
 
-def data_tasks():
-    for i, (s, make, ask, ref) in enumerate(DATA):
-        yield {"id": "own/data/%d" % i, "kind": "data", "lang": "python", "shelf": S[s], "entry": "solve", "stub": "", "whole": 1, "seconds": 25, "words": "pandas: " + ask, "test": "import pandas as pd\nimport numpy as np\n" + PD_TEST % (make, ref),
+def data_tasks(rows=None, ids=None):
+    for i, (s, make, ask, ref) in enumerate(rows or DATA):
+        yield {"id": ids[i] if ids else "own/data/%d" % i, "kind": "data", "lang": "python", "shelf": S[s], "entry": "solve", "stub": "", "whole": 1, "seconds": 25, "words": "pandas: " + ask, "test": "import pandas as pd\nimport numpy as np\n" + PD_TEST % (make, ref),
                "ask": "With pandas, write a Python function `solve(df)` that returns %s. The table looks like this:\n\n```python\nimport pandas as pd\n%s\n```\nGive the function with its imports in one code block, nothing else." % (ask, make), "right": "```python\nimport pandas as pd\ndef solve(df):\n    return %s\n```" % ref}
 
 
@@ -206,10 +206,10 @@ WEB = [
 ]
 
 
-def web_tasks():
-    for i, (s, ask, test, right) in enumerate(WEB):
+def web_tasks(rows=None, ids=None):
+    for i, (s, ask, test, right) in enumerate(rows or WEB):
         small = "phone" in ask or "narrower" in ask
-        yield {"id": "own/web/%d" % i, "kind": "web", "lang": "html", "shelf": S[s], "judge": "web", "test": test, "size": "500,800" if small else "1200,800", "words": "web page: " + ask,
+        yield {"id": ids[i] if ids else "own/web/%d" % i, "kind": "web", "lang": "html", "shelf": S[s], "judge": "web", "test": test, "size": "500,800" if small else "1200,800", "words": "web page: " + ask,
                "ask": "Write one complete HTML page, with its CSS and JavaScript inside it and nothing from the internet, that is %s. Answer with the whole page in one code block." % ask, "right": "```html\n<!DOCTYPE html><html><head><title>t</title></head><body>%s</body></html>\n```" % right}
 
 
@@ -242,10 +242,10 @@ SHELL = [
 ]
 
 
-def shell_tasks():
-    for i, (s, files, ask, ref) in enumerate(SHELL):
+def shell_tasks(rows=None, ids=None):
+    for i, (s, files, ask, ref) in enumerate(rows or SHELL):
         show = "".join("\nFile %s:\n```\n%s```\n" % (n, t) for n, t in files.items())
-        yield {"id": "own/shell/%d" % i, "kind": "shell", "lang": "bash", "shelf": S[s], "judge": "shell", "files": files, "ref": ref, "words": "shell: " + ask,
+        yield {"id": ids[i] if ids else "own/shell/%d" % i, "kind": "shell", "lang": "bash", "shelf": S[s], "judge": "shell", "files": files, "ref": ref, "words": "shell: " + ask,
                "ask": "Write a Bash script that %s. It runs in the folder that holds the files.%s\nUse only common tools (awk, sed, sort, grep and the like). Answer with the script in one code block." % (ask, show), "right": "```bash\n%s\n```" % ref}
 
 
@@ -320,10 +320,10 @@ JH = [
 ]
 
 
-def jh_tasks():
-    for i, (s, lang, ask, right, test) in enumerate(JH):
+def jh_tasks(rows=None, ids=None):
+    for i, (s, lang, ask, right, test) in enumerate(rows or JH):
         name = ask.split("(")[0].replace("async ", "")
-        yield {"id": "own/justhodl/%d" % i, "kind": "justhodl", "lang": lang, "shelf": S[s], "entry": name, "stub": "", "test": test, "words": lang + ": " + ask,
+        yield {"id": ids[i] if ids else "own/justhodl/%d" % i, "kind": "justhodl", "lang": lang, "shelf": S[s], "entry": name, "stub": "", "test": test, "words": lang + ": " + ask,
                "ask": "Write this %s function.\n\n%s\n\nGive the whole function in one code block, without examples." % ("Python" if lang == "python" else "JavaScript", ask), "right": "```%s\n%s\n```" % (lang, right)}
 
 

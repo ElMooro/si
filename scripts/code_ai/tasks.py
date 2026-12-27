@@ -311,8 +311,9 @@ def shelves(folder, langs, hard=None, own=True):
     for t in hard or []:
         out[t["shelf"]]["hard"].append(t)
     if own:
+        import gen as G
         import own as O
-        for t in O.tasks():
+        for t in [*O.tasks(), *G.tasks()]:
             out[t["shelf"]][t["kind"]].append(t)
     for s in out:
         for k in out[s]:

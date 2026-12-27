@@ -5,6 +5,7 @@ import json
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
+import gen
 import judge as J
 import own
 import tasks as T
@@ -19,7 +20,7 @@ def main():
         if not R:                                                             # no right answers published: at least the machine must start and refuse
             R = list(D.get(("practice", lang), {}).values())[:3]
             jobs += [(T.fn_task("practice", lang, r, "practice"), None) for r in R]
-    jobs += [(t, t["right"]) for t in own.tasks()]
+    jobs += [(t, t["right"]) for t in [*own.tasks(), *gen.tasks()]]
     out, bad = collections.defaultdict(lambda: [0, 0]), []
 
     def one(x):

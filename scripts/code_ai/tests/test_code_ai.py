@@ -6,6 +6,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 import daily as N  # noqa: E402
+import gen  # noqa: E402
 import judge as J  # noqa: E402
 import memory as K  # noqa: E402
 import own  # noqa: E402
@@ -35,6 +36,15 @@ class Shelves(unittest.TestCase):
     def test_exam_questions_are_not_practice_questions(self):
         t = list(own.tasks())
         self.assertFalse({x["ask"] for x in t if x["shelf"] == "exam"} & {x["ask"] for x in t if x["shelf"] != "exam"})
+
+    def test_families_never_reach_the_exam_and_stay_on_one_shelf(self):
+        t, seen = list(gen.tasks()), {}
+        self.assertEqual(len(t), len({x["id"] for x in t}))
+        for x in t:
+            self.assertIn(x["shelf"], ("practice", "trial"))
+            self.assertEqual(seen.setdefault(x["id"].rsplit("-", 1)[0], x["shelf"]), x["shelf"])
+        for k in ("sql", "data", "web", "shell", "justhodl"):
+            self.assertGreaterEqual(sum(x["kind"] == k and x["shelf"] == "practice" for x in t), 60, k)
 
     def test_rust_from_java_and_python(self):
         py = {"task_id": "MBPP/11", "test": "def check(candidate):\n    assert candidate([1, 2], 'a') == {'a': 1}\n    assert candidate([], '') == {}\n", "description": "Do it.\n>>> x"}
@@ -82,6 +92,11 @@ class Judge(unittest.TestCase):
     def test_own_right_answers_pass(self):
         for t in own.tasks():
             if t["kind"] in ("sql", "shell") and t["shelf"] == "exam" or t["kind"] == "justhodl":
+                self.assertTrue(J.judge(t, t["right"])["ok"], t["id"])
+
+    def test_family_right_answers_pass(self):
+        for t in gen.tasks():
+            if t["kind"] in ("sql", "shell", "justhodl") and t["id"].endswith("-3") or t["kind"] == "data" and t["id"].endswith("0-3"):
                 self.assertTrue(J.judge(t, t["right"])["ok"], t["id"])
 
     def test_tests_judge_wants_tests_that_catch_mistakes(self):
