@@ -21,6 +21,7 @@ import ideas
 import meaning as W
 import model as M
 import names as N
+import plug
 import record as R
 import shards
 import sizes
@@ -157,6 +158,7 @@ def compute(bank, lists, cat, frozen, events, today, month, called=None):
     market["fell"] = {k[0]: crashes.doc(crash, sorted({t.ix[s] for l in C[k[0]][0] for s in ids[l] if s in t.ix}), t.key, Y["fall"][0]) for k in topics.TOPICS if k[0] in C and k[0] in topics.CRASH}
     market["edge"] = (g, edge.scores(A, V, cat), Y, C)
     market["topics"] = (g, T, C, Y, index, out)
+    market["plug"] = (g, X, A, C, Y, crash, ids)
     market["how"] = {k: sum(1 for s in every if facts.get(s, {}).get("how") == k) for k in ("same", "px", "fund", "calc", "near", "built")}
     return t, frozen, out, index, market, fresh
 
@@ -231,6 +233,24 @@ def main(argv):
     print("done", round(time.time() - t0), "s; read %d files, %.0f MB; wrote %d files, %.1f MB" % (ST.READ[0], ST.READ[1] / 1e6, ST.WROTE[0], ST.WROTE[1] / 1e6))
 
 
+def plug_in(P, index, now):
+    """His lists in the engines' own scores (plug.py). A day it cannot be worked out, yesterday's stays, and after six days the engines go back to
+    their own scores by themselves. The pages that show it."""
+    tag = {x["id"]: [x["t"], x["l"], (x.get("ans") or [None])[0]] for x in index}
+    old = ST.get(plug.KEY)
+    try:
+        doc, pages, rec = plug.build(*P, lambda k: ST.get(k), tag, now, old, ST.get(plug.RECORD))
+    except Exception as x:                                                  # noqa: BLE001 - the lists themselves are published all the same
+        print("plug: not today,", type(x).__name__, x, flush=True)
+        return (old or {}).get("pages") or []
+    ST.put(plug.KEY, doc)
+    for p, d in pages.items():
+        ST.put(plug.DIR + p.replace("/", "-") + ".json", d)
+    ST.put(plug.RECORD, rec)
+    print("plug", doc["tested"], "tested,", doc["helped"], "helped,", len(doc["in"]), "in:", " ".join(doc["in"]), flush=True)
+    return doc["pages"]
+
+
 def publish(now, groups, lists, frozen, out, index, market, fresh, live, total, tv, log):
     from concurrent.futures import ThreadPoolExecutor
     seen = json.loads(ST.private("watch-barometers/v1/digests.json") or b"{}")
@@ -245,11 +265,12 @@ def publish(now, groups, lists, frozen, out, index, market, fresh, live, total, 
     with ThreadPoolExecutor(16) as ex:
         list(ex.map(lambda a: ST.put(DIR + (a[0][3:] + ".json" if a[0].startswith("../") else "l/%s.json" % a[0]), a[1]), todo))
     how, together, edges = market.pop("how", {}), market.pop("together", []), market.pop("edge", None)
-    subject = market.pop("topics", None)
+    subject, plugged = market.pop("topics", None), market.pop("plug", None)
     ST.put(DIR + "crash.json", dict(market.pop("crash"), day=now.date().isoformat()))
     crash = market.pop("fell")
+    into = plug_in(plugged, index, now) if plugged else []
     if subject:
-        ST.put(topics.KEY, topics.build(*subject, now, crash))
+        ST.put(topics.KEY, dict(topics.build(*subject, now, crash), plug=into))
     if edges:
         ST.put(edge.KEY, edge.build(*edges[:3], lambda k: ST.get(k), {x["id"]: [x["t"], x["l"]] for x in index}, now, edges[3]))
     ST.put(DIR + "market.json", market)
