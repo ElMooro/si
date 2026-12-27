@@ -26,6 +26,12 @@ class Days(unittest.TestCase):
             self.assertEqual(G.learn_day(U(t)), "2026-12-28", t)
         self.assertEqual(G.learn_day(U("2026-12-29T18:30:00")), "2026-12-29")
 
+    def test_nothing_else_in_the_run_is_called_day(self):
+        import ast, pathlib
+        t = ast.parse((pathlib.Path(__file__).parents[1] / "daily.py").read_text())
+        main = next(f for f in t.body if isinstance(f, ast.FunctionDef) and f.name == "main")
+        self.assertEqual(sum(isinstance(n, ast.Name) and n.id == "day" and isinstance(n.ctx, ast.Store) for n in ast.walk(main)), 1)
+
     def test_a_day_without_a_run_is_shown_as_missed(self):
         p = G.public([entry("2026-12-24", first=True), entry("2026-12-27")], "2026-12-28", U("2026-12-29T03:00:00"), {})
         self.assertEqual([d["state"] for d in p["days"]], ["first", "missed", "missed", "nothing", "missed"])

@@ -115,7 +115,7 @@
       if (n >= 40 * 13) say = a < b * .98 ? 'Yes: smaller misses on live days.' : a > b * 1.02 ? 'No: larger misses on live days.' : 'No clear difference on live days.';
     }
     $('ap-b-say').textContent = say;
-    $('ap-b-why').innerHTML = 'Of ' + (up + dn + eq) + ' things it predicts, ' + up + ' do better on the exam than its first-day copy, ' + dn + ' do worse and ' + eq + ' are the same. The real test is live: both predict every day, and the first grades come on ' + dm(S.d.first_grade) + '.';
+    $('ap-b-why').innerHTML = 'Of ' + (up + dn + eq) + ' things it predicts, ' + (up || 'none') + (up === 1 ? ' does' : ' do') + ' better on the exam than its first-day copy, ' + (dn || 'none') + (dn === 1 ? ' does' : ' do') + ' worse and ' + eq + (eq === 1 ? ' is' : ' are') + ' the same. The real test is live: both predict every day, and the first grades come on ' + dm(S.d.first_grade) + '.';
     chips('ap-b-c', MODE, S.m, function (k) { S.m = k; better(); });
     line();
   }

@@ -470,8 +470,8 @@ def main():
     # ---- stocks and funds
     parts, priv = {}, {}
     for kind in ("stocks", "funds"):
-        parts[kind], priv[kind], (bank, day, since) = names_part(kind, stand, new, news, B.leaning((kept or {}).get("traits")), done, dry, closed)
-        G.names(kind, bank, day, since, [(d["public"]["names_as_of"].get(kind) or d["public"]["as_of"], d.get(kind)) for d in ledger], done)
+        parts[kind], priv[kind], (bank, bank_day, since) = names_part(kind, stand, new, news, B.leaning((kept or {}).get("traits")), done, dry, closed)
+        G.names(kind, bank, bank_day, since, [(d["public"]["names_as_of"].get(kind) or d["public"]["as_of"], d.get(kind)) for d in ledger], done)
     # ---- publish: the day's predictions first, once
     call = {"as_of": as_of, "made": now.isoformat(timespec="seconds"), "names_as_of": {k: p["as_of"] for k, p in parts.items()},
             "macro": [{k: m[k] for k in ("id", "name", "area", "h", "until", "odds", "model", "base", "rival", "standing", "recipe", "bar", "trial", "version")} for m in macro],
