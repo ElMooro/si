@@ -59,7 +59,7 @@ function rig({ on = true, gentle = false, D = desk(), ram = 32, free = 20, rule 
     return p;
   };
   const fake = { totalmem: () => ram * 1024 ** 3, freemem: () => w.free * 1024 ** 3, setPriority: (pid, v) => { w.priority = v; }, cpus: () => { w.cpu.idle += 1000 * (1 - w.busy); w.cpu.user += 1000 * w.busy; return Array.from({ length: 8 }, () => ({ times: { idle: w.cpu.idle, user: w.cpu.user, sys: 0, nice: 0, irq: 0 } })); } };
-  const c = new Coding({ dir, runtime: dir, name, fetch: files().fetch, mail: D.mail, prefs: { get: () => w.p, set: (x) => { w.p = { ...w.p, ...x }; } }, power: { idleSeconds: () => w.idle, battery: () => w.bat }, os: fake, spawn, model: SMALL, onChange: (s) => w.states.push(s),
+  const c = new Coding({ dir, runtime: dir, name, fetch: files().fetch, mail: D.mail, prefs: { get: () => w.p, set: (x) => { w.p = { ...w.p, ...x }; } }, power: { idleSeconds: () => w.idle, battery: () => w.bat, giving: () => !!w.giving }, os: fake, spawn, model: SMALL, onChange: (s) => w.states.push(s),
     rule: { diskGb: 0, sendN: 1, lookMs: 1, restAt: 0, restAway: 0, ...rule } });
   return { w, c, dir, D };
 }
@@ -93,8 +93,15 @@ test('a low battery and a full memory stop it; the questions it was on wait thei
   w.bat = { on: true, level: .4 }; assert.equal(c.quick(), 'battery', 'it waits for more than it stopped at'); w.bat = { on: false, level: .4 }; assert.equal(c.quick(), ''); await c.dispose();
   const m = rig({ free: 2 }); m.c.start(); assert.ok(await until(() => m.c.state().why === 'memory')); assert.equal(m.w.args, null);
   m.w.free = 3; m.c.poke(); assert.ok(await until(() => m.c.state().total >= 1), 'with little room it still works, one question at a time'); assert.equal(m.w.args[m.w.args.indexOf('-np') + 1], '1'); assert.ok(m.w.args.includes('q8_0')); assert.equal(m.w.top, 1); await m.c.dispose();
+  const g = rig({ free: 1.1 }); g.c.start(); assert.ok(await until(() => g.c.state().why === 'memory')); assert.equal(g.w.args, null, 'at it with a full memory: it keeps out');
+  g.w.idle = 5000; g.c.poke(); assert.ok(await until(() => g.c.state().stage === 'working' || g.c.state().total >= 1), 'away: it uses what his idle programs hold'); g.w.free = .5; g.w.idle = 0; assert.equal(g.c.quick(), 'memory', 'back: it makes room'); await g.c.dispose();
   const f = rig({ slow: 2500 }); f.c.start(); assert.ok(await until(() => f.c.state().stage === 'working')); await sleep(200); f.w.free = .4;
   assert.ok(await until(() => f.w.running === 0, 6000)); assert.ok(await until(() => f.c.state().why === 'memory')); f.w.free = 20; assert.equal(f.c.quick(), 'memory', 'it does not come and go every few seconds'); await f.c.dispose();
+});
+test('his assistant goes first: practice stops while it answers and goes on by itself right after', async () => {
+  const { w, c } = rig({ slow: 1200 }); c.start(); assert.ok(await until(() => c.state().stage === 'working')); await sleep(100); w.giving = true; c.unload(); c.poke();
+  assert.ok(await until(() => c.state().why === 'assistant')); assert.equal(w.running, 0); assert.equal(c.state().left, 4); await sleep(300); assert.equal(w.running, 0);
+  w.giving = false; c.poke(); assert.ok(await until(() => c.state().total === 4), 'it goes on where it was'); await c.dispose();
 });
 test('a computer that is too small is told so and left alone, and borrows no problems', async () => {
   const { w, c, dir, D } = rig({ ram: 8 }); c.start(); assert.ok(await until(() => c.state().stage === 'cannot')); c.back = true; await c.sync(true); assert.equal(c.state().why, 'memory'); assert.equal(w.args, null); assert.ok(!fs.existsSync(path.join(dir, 'm.gguf.part'))); assert.equal(D.saved.length, 0); await c.dispose();

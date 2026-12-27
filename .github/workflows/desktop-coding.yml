@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       job:
-        description: 'facts | trial | real | tight | live'
+        description: 'facts | trial | real | tight | full | live'
         required: true
         default: trial
       n:
@@ -68,6 +68,7 @@ jobs:
       - name: The real program answers questions on Windows
         if: inputs.job != 'live'
         env:
-          JH_CODING_REAL: ${{ (inputs.job == 'real' || inputs.job == 'tight') && '1' || '' }}
-          JH_CODING_TIGHT: ${{ inputs.job == 'tight' && '1' || '' }}
+          JH_CODING_REAL: ${{ (inputs.job == 'real' || inputs.job == 'tight' || inputs.job == 'full') && '1' || '' }}
+          JH_CODING_TIGHT: ${{ (inputs.job == 'tight' || inputs.job == 'full') && '1' || '' }}
+          JH_CODING_FULL: ${{ inputs.job == 'full' && '1' || '' }}
         run: node e2e/coding.e2e.mjs
