@@ -1,10 +1,10 @@
 # Did a stranger get anything from JustHodl?
 
-**No. Nobody without his apps or engines got anything.** Last look: 2026-12-27 17:00 UTC. The lock went on at 2026-12-25 19:29 UTC.
+**No. Nobody without his apps or engines got anything.** Last look: 2026-12-27 17:52 UTC. The lock went on at 2026-12-25 19:29 UTC.
 
 | Day (UTC) | Strangers who got something | Refused | Tried the old pass and were refused |
 |---|---|---|---|
-| 2026-12-27 | 0 | 14521 | 0 |
+| 2026-12-27 | 0 | 15152 | 0 |
 | 2026-12-26 | 0 | 48598 | 0 |
 | 2026-12-25 | 0 | 21261 | 0 |
 
