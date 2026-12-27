@@ -32,13 +32,13 @@ def page(d):
     return d, None
 
 
-def read(t):
+def read(t, thursday):
     """(Wednesday, repo, net matched sales, of it foreign, reverse repo with dealers), millions; None where the text has no such line"""
     head = t[:t.find("CONSOLIDATED STATEMENT OF CONDITION")]
     wed = re.search(r"\bOn\s+([A-Z][a-z]+ \d{1,2}, \d{4}), the face amount", head)
-    if not wed:
+    day = datetime.strptime(wed.group(1), "%B %d, %Y").date().isoformat() if wed else (thursday - timedelta(days=1)).isoformat()
+    if "matched sale" not in head:                                 # the layout of December 19, 2002 on, which FRED holds
         return None
-    day = datetime.strptime(wed.group(1), "%B %d, %Y").date().isoformat()
     last = lambda x: int(re.findall(N, x)[-1].replace(",", ""))  # noqa: E731
     rp = [last(x) for x in re.findall(r"Held under repurchase agreements([^\n]*)", head)] + [last(x) for x in re.findall(r"\n\s*Repurchase agreements\s*-+\s*triparty\s*\(\d\)([^\n]*)", head)]
     rv = [last(x) for x in re.findall(r"Reverse repurchase agreements\s*-+\s*triparty\s*\(\d\)([^\n]*)", head)]
@@ -63,11 +63,11 @@ def main():
         with ThreadPoolExecutor(4) as pool:
             got = list(pool.map(page, days))
         rows, bad = [], []
-        for x, t in got:
-            q = read(t) if t else None
+        for want, (x, t) in zip(days, got):
+            q = read(t, want) if t else None
             if not q or q[1] is None or q[2] is None:
                 bad.append([x.isoformat(), "no page" if not t else q])
-                i = (t or "").find("matched sale")
+                i = (t or "").find("the face amount")
                 if t and len(bad) < 14:
                     r.lines += ["```", x.isoformat(), " ".join(t[max(0, i - 200):i + 500].split()) if i > 0 else "(no matched sale line) " + " ".join(t[t.find("Reserve Bank"):][:2600].split()), "```"]
             if q:
