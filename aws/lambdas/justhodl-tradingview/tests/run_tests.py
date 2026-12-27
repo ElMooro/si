@@ -15,9 +15,10 @@ import hashlib
 SOURCE = Path(__file__).parents[1] / "source" / "lambda_function.py"
 tree = ast.parse(SOURCE.read_text())
 sys.path.insert(0, str(SOURCE.parents[3] / "shared"))
-from macro_observations import CURATED_YOY, YOY_CONTRACT, calendar_yoy, valid_yoy_row
+from macro_observations import (CENTRAL_BANKS_KEY, CURATED_YOY, PUBLISHED_CONTRACT, PUBLISHED_YOY, YOY_CONTRACT, calendar_yoy,
+                                published_yoy, valid_yoy_row)
 from evidence_store import capture, read_verified
-FUNCTIONS = {"boj_yoy", "resolve_jplg_row", "_family_try", "resolve_curated_yoy_row", "fred_yoy"}
+FUNCTIONS = {"boj_yoy", "resolve_jplg_row", "_family_try", "resolve_curated_yoy_row", "resolve_published_yoy_row", "fred_yoy"}
 NOW = datetime(2026, 9, 9, tzinfo=timezone.utc)
 ALIAS = "boj:MD11:DLCLAADBLTTO|MD11:DLCLBADBLTTO"
 CONTRACT = "boj-loan-growth-yoy.v1"
@@ -27,7 +28,9 @@ def scope():
     env = {"datetime": datetime, "timezone": timezone, "json": json, "math": math,
            "re": re, "JPLG_CONTRACT": CONTRACT, "ALIASES": {"JPLG": ALIAS},
            "CURATED_YOY": CURATED_YOY, "YOY_CONTRACT": YOY_CONTRACT,
-           "calendar_yoy": calendar_yoy, "valid_yoy_row": valid_yoy_row}
+           "calendar_yoy": calendar_yoy, "valid_yoy_row": valid_yoy_row, "published_yoy": published_yoy,
+           "PUBLISHED_YOY": PUBLISHED_YOY, "PUBLISHED_CONTRACT": PUBLISHED_CONTRACT, "CENTRAL_BANKS_KEY": CENTRAL_BANKS_KEY,
+           "capture": capture, "S3_BUCKET": "bucket"}
     selected = ast.Module(body=[node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name in FUNCTIONS], type_ignores=[])
     exec(compile(selected, str(SOURCE), "exec"), env)
     return env
@@ -162,6 +165,42 @@ def test_old_nominal_china_gdp_remains_stale_and_preserves_its_definition():
     good = yoy_row()
     assert valid_yoy_row(good, "USIRYY", NOW)
     assert not valid_yoy_row(good, "USIRYY", NOW + timedelta(days=100))
+
+
+def japan(rows, now=NOW):
+    """The Japan inflation row as the engine fills it from the central banks document."""
+    env, raw, asked = scope(), json.dumps({"rows": rows}).encode(), []
+
+    class Store:
+        def get_object(self, Bucket, Key):
+            asked.append(Key)
+            return {"Body": io.BytesIO(raw)}
+
+        def put_object(self, **kwargs): asked.append(kwargs["Key"])
+    env["s3"] = Store()
+    env["fred_yoy"] = lambda sid: (_ for _ in ()).throw(AssertionError("the stopped series was asked"))
+    row = {"symbol": "JPIRYY"}
+    env["resolve_curated_yoy_row"](row, {"value": -0.4, "status": "LIVE", "fetched_at": now.isoformat()}, now)
+    return row, asked
+
+
+def test_japan_inflation_is_the_published_figure_with_its_own_month():
+    row, asked = japan([{"area": "US", "cpi": 3.7, "cpi_month": "2026-08"}, {"area": "JP", "cpi": 2.1, "cpi_month": "2026-07"}])
+    assert row["value"] == 2.1 and row["observation_date"] == "2026-07-01" and row["status"] == "LIVE" and row["unit"] == "% YoY"
+    assert row["source"] == "bis:consumer-prices" and asked[0] == "data/central-banks.json"
+    assert valid_yoy_row(row, "JPIRYY", NOW) and not valid_yoy_row(row, "USIRYY", NOW)
+    assert not valid_yoy_row(row, "JPIRYY", NOW + timedelta(days=100)), "an old month cannot stay current"
+    for change in ({"value": None}, {"series_id": "JPNCPIALLMINMEI"}, {"unit": "Index"}, {"evidence": None}, {"comparison_date": "2025-06-01"}):
+        assert not valid_yoy_row({**row, **change}, "JPIRYY", NOW), change
+
+
+def test_japan_inflation_stays_blank_or_old_when_the_source_has_nothing_current():
+    for rows in ([], [{"area": "JP", "cpi": None, "cpi_month": "2026-07"}], [{"area": "JP", "cpi": 2.1}],
+                 [{"area": "JP", "cpi": 2.1, "cpi_month": "2026-10"}], [{"area": "US", "cpi": 3.7, "cpi_month": "2026-07"}]):
+        row, _ = japan(rows)
+        assert row["value"] is None and row["status"] == "PENDING_RESOLUTION" and row["quality"]["status"] == "unavailable"
+    row, _ = japan([{"area": "JP", "cpi": -0.4, "cpi_month": "2021-06"}])
+    assert row["status"] == "STALE" and not valid_yoy_row(row, "JPIRYY", NOW)
 
 
 class ConditionalError(Exception):

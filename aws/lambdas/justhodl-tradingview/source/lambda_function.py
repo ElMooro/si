@@ -58,14 +58,15 @@ from price_io import Collector as PriceCollector, refresh_public as refresh_publ
 import price_model
 import session_bars
 from indicator_age import aged, policy_rate
-from macro_observations import CURATED_YOY, YOY_CONTRACT, calendar_yoy, valid_yoy_row
+from macro_observations import (CENTRAL_BANKS_KEY, CURATED_YOY, PUBLISHED_CONTRACT, PUBLISHED_YOY, YOY_CONTRACT, calendar_yoy,
+                                published_yoy, valid_yoy_row)
 
 FRED_KEY = managed_secret(('FRED_KEY', 'FRED_API_KEY'), ("/justhodl/fred/api-key",))
 FMP_KEY = managed_secret(('FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
 POLY_KEY = os.environ.get("POLYGON_KEY", "")
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT_KEY = "data/tradingview.json"
-MARKER = "tradingview-vault v3.33.1 replayable market observations and dated comparisons"
+MARKER = "tradingview-vault v3.33.2 replayable market observations and dated comparisons"
 JPLG_CONTRACT = "boj-loan-growth-yoy.v1"
 
 s3 = boto3.client("s3")
@@ -106,7 +107,7 @@ ALIASES = {
     "USOIL": "fred:DCOILWTICO", "TEDRATE": "fred:TEDRATE",
     "US02MY": "ust:2 Mo", "SOFR30DAYAVG": "fred:SOFR30DAYAVG",
     "USRR": "fred:RRPONTSYD",
-    "USIRYY": "yoy:CPIAUCSL", "JPIRYY": "yoy:JPNCPIALLMINMEI",
+    "USIRYY": "yoy:CPIAUCSL", "JPIRYY": "central-banks:JP",
     "USGDPYY": "yoy:GDPC1", "CNIRYY": "yoy:CHNCPIALLMINMEI",
     "DEIRYY": "yoy:DEUCPIALLMINMEI", "EUIRYY": "yoy:CP0000EZ19M086NEST",
     "USMPRYY": "yoy:PPIACO", "USHPIYY": "yoy:CSUSHPINSA",
@@ -220,7 +221,6 @@ ALIASES = {
     # Both are the SAME measure for the SAME country, which is the bar that
     # the JPEXPYY bug failed.
     "TWEXPYY": "fleet:data/asia-leads.json:taiwan_exports.yoy_pct",
-    "JPIRYY": "fleet:data/boj-detail.json:inflation.cpi_yoy_pct",
     "TOPIX": "yahoo:^TPX",
     "JPLG": "boj:MD11:DLCLAADBLTTO|MD11:DLCLBADBLTTO",
     "CLTOT": "none:TradingEconomics-paywalled (Chile ToT)",
@@ -299,9 +299,33 @@ def fred_yoy(series_id):
     return None
 
 
+def resolve_published_yoy_row(row, now):
+    """A yearly change its publisher states, for a symbol whose FRED series stopped: read from our own document every
+    run (no web call), with the month it is for and a copy of the document it came from."""
+    symbol = row["symbol"]
+    plan = PUBLISHED_YOY[symbol]
+    row.update(value=None, prev=None, chg_pct=None, asof=None, observation_date=None, comparison_date=None,
+               status="PENDING_RESOLUTION", source="bis:consumer-prices", resolved_via="central-banks:" + plan["area"],
+               unit="% YoY", series_id=plan["series_id"], contract_version=PUBLISHED_CONTRACT, cached=False,
+               sizing_eligible=False, quality={"status": "unavailable"},
+               resolution_note="The central banks document holds no reading for this country; no substitute used")
+    try:
+        raw = s3.get_object(Bucket=S3_BUCKET, Key=CENTRAL_BANKS_KEY)["Body"].read()
+        value = published_yoy(json.loads(raw), symbol, now)
+        value["evidence"] = {"observations": capture(s3, S3_BUCKET, "bis", value["source_url"], raw)}
+    except Exception as e:
+        print("[vault] %s: no published yearly change (%s)" % (symbol, str(e)[:120]))
+        return
+    row.update(value)
+    row["fetched_at"] = now.isoformat()
+    row["resolution_note"] = "Yearly change as the BIS publishes it; FRED's own series %s stopped" % plan["stopped"]
+
+
 def resolve_curated_yoy_row(row, cached, now, force=False, allow_fetch=True):
     """A curated percentage cannot be thawed by an unrelated annual/level feed."""
     symbol = row["symbol"]
+    if symbol in PUBLISHED_YOY:
+        return resolve_published_yoy_row(row, now)
     sid = CURATED_YOY[symbol]
     alias = "yoy:" + sid
     age_hours = None
@@ -2007,7 +2031,7 @@ def lambda_handler(event, context):
 
     out = {
         "engine": "justhodl-tradingview",
-        "version": "3.33.1",
+        "version": "3.33.2",
         "price_observation_refresh": {"contract": price_model.CONTRACT, "generated_at": _PRICE_LEVELS.clock().isoformat(),
             "updated_instruments": sorted(":".join(k) for k,v in _PRICE_LEVELS.memo.items() if v),
             "failures": _PRICE_LEVELS.failures, "source_requests": _PRICE_LEVELS.requests},
