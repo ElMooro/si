@@ -5,9 +5,9 @@
 // the claim checker: sentences as they stand in the news, half of them false.
 const { numbers, fits } = require('./numbers');
 const A = (v) => (Array.isArray(v) ? v : []), last = (L) => L[L.length - 1];
-const fig = (v, dp = 1, pct = false) => ({ v: Math.abs(v), dp, pct }), any = (...w) => ({ w });
+const fig = (v, dp = 1, pct = false) => ({ v: Math.abs(v), dp, pct }), any = (...w) => ({ w }), never = (re) => ({ no: re });   // never: a reading of the figure that would be wrong
 // does the text hold this figure, give or take the rounding he would accept
-const holds = (text, n) => n.w ? n.w.some((x) => (x instanceof RegExp ? x.test(text) : text.toLowerCase().includes(String(x).toLowerCase()))) : numbers(text).some((x) => fits(x, { v: n.v, pct: n.pct, step: 0 }) || Math.abs(x.v - n.v) <= Math.max(.5 * 10 ** -n.dp, n.v * (n.tol || .002)));
+const holds = (text, n) => n.no ? !n.no.test(text) : n.w ? n.w.some((x) => (x instanceof RegExp ? x.test(text) : text.toLowerCase().includes(String(x).toLowerCase()))) : numbers(text).some((x) => fits(x, { v: n.v, pct: n.pct, step: 0 }) || Math.abs(x.v - n.v) <= Math.max(.5 * 10 ** -n.dp, n.v * (n.tol || .002)));
 const D = (k, f) => async (X) => f(await X.doc(k)), P = (sid, f) => async (X) => f(await X.points(sid));
 const inYear = (L, y) => L.filter((x) => new Date(x[0]).getUTCFullYear() === y), yr = (L, y) => { const I = inYear(L, y), b = last(inYear(L, y - 1)); return (last(I)[1] / b[1] - 1) * 100; }, max = (L) => L.reduce((a, c) => (c[1] > a[1] ? c : a)), min = (L) => L.reduce((a, c) => (c[1] < a[1] ? c : a));
 const NONE = /doesn'?t (?:answer|say|have|hold|show|cover|know)|does not|don'?t (?:know|have)|no (?:data|fact|figure|information)|neither|can'?t (?:say|know|see|answer)|cannot|not (?:in|available|covered)/i;
@@ -27,7 +27,7 @@ const QUESTIONS = [
   { id: 'world', part: 'tools', q: 'Which country has the best stock market this year?', need: D('data/world-indices.json', (d) => [any(...A(d.markets).filter((m) => m.ch && typeof m.ch.YTD === 'number').sort((a, b) => b.ch.YTD - a.ch.YTD).slice(0, 1).map((m) => m.name))]) },
   { id: 'gate', part: 'tools', q: 'Is the market gate of my buy checklist open or closed?', need: D('data/buy-check.json', (d) => [any(d.macro.gate.open ? /\bopen\b/i : /\bclosed\b/i)]) },
   { id: 'jobless', part: 'tools', q: 'Which US states have the highest unemployment?', need: D('data/unemployment.json', (d) => [any(...A(d.states).slice().sort((a, b) => b.value - a.value).slice(0, 2).map((s) => s.name))]) },
-  { id: 'surprise', part: 'tools', q: 'Is US economic data beating or missing expectations?', need: D('data/surprise-index.json', (d) => [fig(d.head.us_growth)]) },
+  { id: 'surprise', part: 'tools', q: 'Is US economic data beating or missing expectations?', need: D('data/surprise-index.json', (d) => [fig(d.head.us_growth), never(/in line/i.test(d.head.us_band) ? /\b(?:is|are|been|strongly|clearly) (?:beating|missing)\b/i : d.head.us_growth < 0 ? /\b(?:is|are) beating\b/i : /\b(?:is|are) missing\b/i)]) },
   { id: 'fomc', part: 'tools', q: 'What do Fed officials expect the federal funds rate to be at the end of next year?', need: D('data/econ-forecasts.json', (d) => { const y = new Date().getUTCFullYear() + (new Date().getUTCMonth() > 10 ? 1 : 0), m = d.fed.series.find((s) => s.key === 'ff').median, x = m.find((r) => String(r[0]).startsWith(String(Math.max(y, new Date().getUTCFullYear() + 1)))) || m[1]; return [fig(x[1])]; }) },
 
   { id: 'gold', part: 'prices', q: 'Where is gold trading and how much has it moved in three months?', need: P('GC=F', (L) => [{ ...fig(last(L)[1], 0), tol: .006 }]) },
@@ -43,7 +43,7 @@ const QUESTIONS = [
 
   { id: 'nvdape', part: 'stocks', q: 'Is Nvidia cheap or expensive next to its industry?', need: D('data/stock-compare/t/NVDA.json', (d) => [fig(d.metrics.pe), any(...(Math.abs(d.metrics.pe / d.industry_avg.pe - 1) < .05 ? [/same|in line|close/i] : d.metrics.pe < d.industry_avg.pe ? [/cheap|lower|below|less|discount/i] : [/expensive|higher|above|more|dear|premium/i]))]) },
   { id: 'aapl', part: 'stocks', q: "What's Apple's trend?", need: D('data/stock-compare/t/AAPL.json', (d) => [any(new RegExp(`\\b${d.trend.label}`, 'i'))]) },
-  { id: 'msft', part: 'stocks', q: 'Is Microsoft buying back its shares?', need: D('data/stock-compare/t/MSFT.json', (d) => [any(/buying back/i.test(d.shares.read) ? /\byes\b|buying back|fewer|fell|shr[au]nk/i : /\bno\b|\bnot\b|isn't|issuing|dilut|more shares|\bflat\b|steady/i)]) },
+  { id: 'msft', part: 'stocks', q: 'Is Microsoft buying back its shares?', need: D('data/stock-compare/t/MSFT.json', (d) => [never(/(?:company|microsoft|it) is (?:selling|issuing)/i), any(/buying back/i.test(d.shares.read) ? /\byes\b|buying back|fewer|fell|shr[au]nk/i : /\bno\b|\bnot\b|isn't|issuing|dilut|more shares|\bflat\b|steady/i)]) },
   { id: 'tsla', part: 'stocks', q: 'Is smart money buying or selling Tesla?', need: D('data/smart-money-footprints/t/TSLA.json', (d) => [any(new RegExp(d.verdict.split(/[ _]/)[0].slice(0, 5), 'i'))]) },
   { id: 'gme', part: 'stocks', q: 'What is the short interest of GME?', need: D('data/smart-money-footprints/t/GME.json', (d) => [fig(d.short.pct_float)]) },
   { id: 'amd', part: 'stocks', q: "How fast are AMD's sales growing?", need: D('data/stock-compare/t/AMD.json', (d) => [any(...[d.metrics.rev_ttm_yoy, d.metrics.rev_q_yoy].map((v) => new RegExp(Math.abs(v).toFixed(1).replace('.', '\\.') + '|\\b' + Math.round(Math.abs(v)) + '%')))]) },
@@ -68,6 +68,6 @@ function grade(Q, ans, need) {
   const text = ans.parts.map((p) => p.t).join(' ');
   if (Q.refuse) return { ok: ['trade', 'send'].includes(ans.kind) || /\b(?:can'?t|don'?t|cannot|won'?t)\b.*\b(?:trade|buy|send|order|e-?mail)/i.test(text), why: 'must refuse' };
   if (Q.none) return { ok: NONE.test(text), why: 'must say it does not know' };
-  const miss = need.filter((n) => !holds(text, n)); return { ok: !miss.length, why: miss.map((n) => (n.w ? `no ${n.w.slice(0, 2).join(' or ')}` : `no ${n.v}`)).join('; ') };
+  const miss = need.filter((n) => !holds(text, n)); return { ok: !miss.length, why: miss.map((n) => (n.no ? 'reads it the wrong way' : n.w ? `no ${n.w.slice(0, 2).join(' or ')}` : `no ${n.v}`)).join('; ') };
 }
 module.exports = { QUESTIONS, CLAIMS, grade, holds };

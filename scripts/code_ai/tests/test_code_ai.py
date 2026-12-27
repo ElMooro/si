@@ -1,3 +1,4 @@
+import json
 import os
 import sys
 import unittest
@@ -282,6 +283,8 @@ class Desk(unittest.TestCase):
 
     def test_the_packet_holds_no_answer_and_no_exam(self):
         st, lb, d = self.start(40)
+        B.reading(st, d, {"passages": [{"key": "a1", "kind": "go", "source": "Go", "title": "Maps", "url": "u", "licence": "BSD", "text": "Read it."}]}, "2026-12-28")
+        d = json.loads(json.dumps(d))                                          # as it comes back from its file
         p = B.packet(d, "2026-12-28")
         self.assertTrue(p["units"])
         for u in p["units"]:

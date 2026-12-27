@@ -8,12 +8,13 @@ const ROOT = path.join(__dirname, '..', '..'), out = path.join(__dirname, 'out')
 fs.mkdirSync(out, { recursive: true });
 app.setPath('userData', path.join(dir, 'data'));
 for (const f of ['watch.html', 'timedtext.json']) fs.copyFileSync(path.join(__dirname, '..', 'test', 'fixtures', 'video', f), path.join(dir, f));
+{ const n = 16000 * 8, b = Buffer.alloc(44 + n * 2); b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(16000, 24); b.writeUInt32LE(32000, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40); for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(8000 * Math.sin(i / 16000 * 440 * 6.283)), 44 + i * 2); fs.writeFileSync(path.join(dir, 'speech.wav'), b); }
 let bad = 0;
 const check = (name, ok, x) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}  ${x === undefined ? '' : JSON.stringify(x).slice(0, 500)}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const until = async (f, ms = 15000) => { for (const end = Date.now() + ms; Date.now() < end;) { const x = await f().catch(() => null); if (x) return x; await sleep(150); } return null; };
 app.on('window-all-closed', () => {});
-setTimeout(() => { console.log('FAIL  finished in time'); app.exit(1); }, 75000);
+setTimeout(() => { console.log('FAIL  finished in time'); app.exit(1); }, 150000);
 const AUTH = 'window.JustHodlAuth={init:async()=>{},getUser:()=>({id:"owner"}),getAccessToken:async()=>"t",onChange(){},openSignIn(){}};';
 process.on('unhandledRejection', (e) => { console.log('FAIL  ' + (e && e.stack || e)); app.exit(1); });
 app.whenReady().then(async () => {
@@ -76,5 +77,22 @@ app.whenReady().then(async () => {
   q.session = async () => { token = 'asked'; return { access_token: 't', expires_at: Date.now() / 1000 + 3600 }; };
   const r = await q.call('GET'); check('a page with no sign-in: the app uses the one this computer is allowed', token === 'asked' && r.ok && r.doc.videos.length === 3, r.status);
   check('only videos of the list in the store, no transcript lost', JSON.parse(m.get('bvnotes:me')).length === 3);
+
+  // is it written down right? The look above checked what needs no listening; his press lets the second listener in
+  await f.js('JustHodlAuth.getAccessToken=async()=>"t";0');
+  const one = () => JSON.parse(m.get('bvid:me:auto0000001')), text = JSON.stringify(one().lines);
+  check('every video was checked for holes without being asked', one().video.check && one().video.check.level === 1 && one().video.check.gaps.length === 0, one().video.check);
+  const c = await open(true); await until(() => c.js(`!${c.y('big')}.hidden`));
+  check('the large download waits for his press, with its size', /650 MB/.test(await c.text('big')) && !videos.better, await c.text('big'));
+  await c.js(`${c.y('better')}.click()`); check('one press turns it on for his computers', !!await until(async () => JSON.parse(m.get('bvidx:me')).better === true) && await c.js(`${c.y('big')}.hidden`));
+  videos.says = 'Bank reserves rose again and repo rates jumped by 14 billion';
+  const v2 = new VideoQueue({ videos, log: (x) => console.log('log ' + x), exec: (s) => c.js(s) });
+  for (let i = 0; i < 4 && !(one().video.check.level === 2); i++) await v2.look();
+  const d = one(); check('the second listener heard something else: marked with its time, the text left as it was', d.video.check.level === 2 && d.doubts.some((x) => x.said.includes('fell') && x.maybe.includes('rose') && x.kind === 'words') && JSON.stringify(d.lines) === text, d.doubts);
+  const nt = JSON.parse(m.get('bvnotes:me')).find((x) => x.video === 'auto0000001'); check('the note tells the AI which sentences to leave out', nt.doubt.length > 0 && nt.doubt.every((p) => nt.text.includes(p)) && nt.compared === true && nt.words_from === "YouTube's automatic captions", nt.doubt);
+  await c.go('https://youtu.be/auto0000001'); const seen = await until(() => c.text('doc').then((t) => /or “/.test(t) && t));
+  check('the page shows the mark beside the words, with the time to hear it', /A second listener heard [\d.]+% of the words the same and something else in \d/.test(seen) && await c.js(`[...document.querySelectorAll('#yt-box .y-or')].pop().href.includes('auto0000001&t=')`), seen);
+  await c.shot('brain-video-check');
+  c.w.setContentSize(390, 844); await sleep(400); check('and nothing is wider than a phone', await c.js('document.documentElement.scrollWidth<=innerWidth')); await c.shot('brain-video-check-phone');
   app.exit(bad ? 1 : 0);
 });

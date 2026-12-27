@@ -17,3 +17,12 @@ test('the page carries the box, and a video is no kind of note he picks by hand'
   assert.ok(page.includes('id="yt-box"') && page.includes('/jh-brain-video.js?v=') && page.indexOf('src="/auth.js') < page.indexOf('/jh-brain-video.js'));
   assert.match(page, /CATS\.filter\(c=>c\.id!=='video'\)/);
 });
+
+test('the check is told in words: whole or not, how much the second listener heard the same, what is marked', async () => {
+  const P = await import('../mobile/ui/src/lib/video.js'), v = (check) => ({ check });
+  assert.match(V.checked(v()).text, /Not checked yet/);
+  const c = V.checked(v({ level: 2, share: 1, agree: 0.986, doubts: 12, gaps: [], twice: [] })); assert.equal(c.text, 'The text covers the whole video. A second listener heard 98.6% of the words the same and something else in 12 places, marked below. Your AI leaves those sentences out.'); assert.equal(P.checked(v({ level: 2, share: 1, agree: 0.986, doubts: 12 })), c.text);
+  const g = V.checked(v({ level: 1, share: 0.8, doubts: 0, gaps: [{ from: 60000, to: 180000, heard: 90 }], twice: [{ at: 5000, words: 9 }] })); assert.match(g.text, /covers 80% of the video\. The numbers are not compared/); assert.deepEqual(g.gaps, ['No words from 1:00 to 3:00, though something is said there', '9 words stand there twice at 0:05']);
+  assert.match(V.checked(v({ level: 2, share: 1, agree: 0.2, doubts: 0 })).text, /only 20% of the words/);
+  const l = 'a 40 billion b', d = { from: 2, to: 12, said: '40 billion' }; for (const f of [V.pieces, P.pieces]) { assert.deepEqual(f(l, [d]).map((x) => x.t), ['a ', '40 billion', ' b']); assert.deepEqual(f(l, [{ ...d, said: 'other' }]).map((x) => x.t), [l]); }
+});

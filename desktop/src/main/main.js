@@ -827,7 +827,7 @@ function wireVideos() {
     if (!fromSitePage(e) || !VIDEO_ID.test(String(id))) return null;
     const wc = e.sender, tell = (at) => { if (!wc.isDestroyed()) wc.send('page:video:at', at); };
     const p = videos.read(String(id), { listen: !(opt && opt.listen === false) }, tell);
-    p.then(() => setTimeout(() => videoQueue.look(), 90 * 1000));   // the page that asked was closed before it saved: the list still has it
+    p.then(() => setTimeout(() => videoQueue.look(), 90 * 1000));   // its check comes then, and the page that asked was closed before it saved: the list still has it
     return p;
   });
   ipcMain.on('page:video:stop', (e, id) => { if (fromSitePage(e)) videos.stop(String(id)); });

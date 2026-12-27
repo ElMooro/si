@@ -39,10 +39,14 @@ const ABBR = /\b(?:U\.S|U\.K|E\.U|Inc|Corp|Co|Ltd|vs|No|Mr|Ms|Dr|St|Jan|Feb|Mar|
 function split(t) { return one(t).replace(ABBR, (m) => m.slice(0, -1) + HID).replace(/\s+(\[[\d, ]+\])\s*([.!?])/g, '$2 $1').split(/(?<=[.!?](?:\s?\[[\d,\s]+\])*)\s+(?=[A-Z0-9"$'(])/).reduce((L, s) => { if (/^\[[\d,\s]+\]/.test(s) && L.length) { const m = /^((?:\[[\d,\s]+\]\s*)+)(.*)$/.exec(s); L[L.length - 1] += ' ' + m[1].trim(); if (m[2]) L.push(m[2]); } else L.push(s); return L; }, []).map((x) => x.replaceAll(HID, '.')).filter((x) => /[a-z]/i.test(x)); }
 // a small model repeats itself: a sentence with no figure that wasn't given yet and mostly the same words is left out
 function said(L) { const F = new Set(); return L.filter((x, i) => { const n = numbers(x.t).map((y) => String(Math.abs(y.v))), W = words(x.t).filter((w) => !/\d/.test(w)), old = n.every((y) => F.has(y)), same = L.slice(0, i).some((p) => { const P = new Set(words(p.t)); return W.length && W.filter((w) => P.has(w)).length / W.length >= .7; }); n.forEach((y) => F.add(y)); return !(i && old && same); }); }
-const citesOf = (s) => [...s.matchAll(/\[([\d,\s]+)\]/g)].flatMap((m) => m[1].split(',').map((x) => +x)).filter((x) => x > 0), bare = (s) => one(s.replace(/\s*\[[\d,\s]+\]/g, '')).replace(/\s+([.,!?])/g, '$1');
+const citesOf = (s) => [...s.matchAll(/\[([\d,\s]+)\]/g)].flatMap((m) => m[1].split(',').map((x) => +x)).filter((x) => x > 0), bare = (s) => one(s.replace(/\s*\[[\d,\s]+\]/g, '')).replace(/\s+([.,!?])/g, '$1').replace(/\b(?:the )?facts? (?:states?|notes?|shows?|says?|indicates?|reports?)(?: that)?\s+(\S)/gi, (m, c, at) => (at ? c : c.toUpperCase()));
 
 // One sentence against the facts: every figure and day must stand in a fact it cites (or in the one fact that does hold it), and that fact
 // must be about the same thing. -> {t, f: [fact numbers], bad: [..]}
+// names a sentence uses: capitalised words after its first one, and before "Corp" and the like. A name that stands in no cited fact and not in the question is made up.
+const KNOWN = new Set('january february march april june july august september october november december monday tuesday wednesday thursday friday saturday sunday justhodl khalid american america united states europe european asia asian federal reserve treasury treasuries fed congress senate house white wall street western north south east west central bank banks government according yes also both while'.split(' '));
+const plainName = (w) => w.toLowerCase().replace(/['\u2019]s$/, '').replace(/[^a-z]/g, ''), root = (w) => w.replace(/(?:ies|es|s)$/, '').slice(0, 5);
+function strangers(t, own) { const O = new Set(own.toLowerCase().replace(/['\u2019]s\b/g, '').split(/[^a-z]+/).map(root)), out = []; for (const m of t.matchAll(/(?<=[a-z0-9,;)%] )[A-Z][A-Za-z'\u2019]{3,}/g)) { const w = plainName(m[0]); if (w.length > 3 && !KNOWN.has(w) && !O.has(root(w))) out.push(m[0]); } return out; }
 function verify(sentence, facts, q) {
   const t = bare(sentence); let f = [...new Set(citesOf(sentence))].filter((n) => facts[n - 1]); const T = (L) => L.map((n) => facts[n - 1].t);
   const xs = numbers(t), all = facts.map((_, i) => i + 1), W = new Set(words(t).filter((w) => !/\d/.test(w)));
@@ -54,6 +58,7 @@ function verify(sentence, facts, q) {
     const S = named(t), own = T(f).join(' '); for (const s of S) if (!s.re.test(own)) bad.push({ raw: s.n, why: 'subject' });
     const O = new Set(words(own)); if (![...W].some((w) => O.has(w))) bad.push({ raw: xs.length ? xs[0].raw : 'this', why: 'subject' });
   }
+  if (!bad.length && f.length) { const S = strangers(t, `${T(f).join(' ')} ${f.map((n) => facts[n - 1].n || '').join(' ')} ${q || ''}`); if (S.length) { const g = all.filter((n) => xs.length && xs.every((x) => numbers(facts[n - 1].t).some((y) => fits(x, y))) && !strangers(t, `${facts[n - 1].t} ${facts[n - 1].n || ''} ${q || ''}`).length); if (g.length) f = [g[0]]; else bad.push({ raw: S[0], why: 'subject' }); } }
   return { t, f, bad };
 }
 
@@ -175,4 +180,4 @@ class Assistant {
     const parts = (C.parts.length ? C.parts : facts.slice(0, 4).map((f, i) => ({ t: f.t, f: [i + 1] }))).map((p) => ({ t: p.t, f: [...new Set(p.f.flatMap((n) => { const [s, q] = from[n - 1]; return q.f.map((k) => at(s.a.sources[k - 1])); }))] })); return { parts, sources: S, dropped: C.dropped };
   }
 }
-module.exports = { Assistant, verify, split, bare, citesOf, RULES, id };
+module.exports = { Assistant, verify, split, said, AIM, strangers, bare, citesOf, RULES, id };

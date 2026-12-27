@@ -16,6 +16,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "aws" / "shared"))
+try:
+    import jh_pass  # noqa: F401,E402  (from here on every request to the site carries its pass, whoever imports this first)
+except Exception:  # noqa: BLE001
+    pass
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 PRIVATE = os.environ.get("AI_PRIVATE_BUCKET", "justhodl-ai-857687956942")
 PUB = "data/market-ai/"          # public: predictions, odds, grades, records (never a licensed price or a note)

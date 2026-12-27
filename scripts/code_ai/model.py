@@ -48,7 +48,7 @@ def render(style, turns):
         for r, t in turns:
             s += {"system": "<|start|>developer<|message|># Instructions\n\n%s<|end|>", "user": "<|start|>user<|message|>%s<|end|>", "assistant": "<|start|>assistant<|channel|>final<|message|>%s<|end|>"}[r] % t
         return s + "<|start|>assistant"
-    s = "".join("<|im_start|>%s\n%s<|im_end|>\n" % x for x in turns)
+    s = "".join("<|im_start|>%s\n%s<|im_end|>\n" % tuple(x) for x in turns)
     return s + "<|im_start|>assistant\n" + ("<think>\n\n</think>\n\n" if style == "chatml-nothink" else "")
 
 

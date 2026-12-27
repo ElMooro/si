@@ -4,7 +4,7 @@
    player shows. If a video has no captions and `listen` is asked for, it listens to the video while it plays and hands the
    sound over in small pieces, to be written out on this computer. It presses no sign-in, answers no "are you a robot"
    question and skips no advert: when YouTube asks for one of those it stops and says so.
-   Use: run the file, then __jhVideo.start(id, {listen}); read __jhVideo.look() until stage is 'done', 'silent', 'heard' or 'refused'. */
+   Use: run the file, then __jhVideo.start(id, {listen, only}); read __jhVideo.look() until stage is 'done', 'silent', 'heard' or 'refused'. */
 (function () {
   'use strict';
   if (window.__jhVideo) return;
@@ -152,7 +152,7 @@
     if (!S.meta || !S.meta.title) facts(r);
     if (S.meta.live) return refuse('This video is still live. It can be written out once the broadcast has ended.', 'live');
     S.length = S.meta.seconds;
-    if (S.segs) { S.stage = 'done'; return quiet(); }
+    if (S.segs && !S.opt.only) { S.stage = 'done'; return quiet(); }
     if (sound) {
       S.stage = advert() ? 'advert' : 'listening';
       if (!advert() && sound.v.playbackRate !== sound.speed) sound.v.playbackRate = sound.speed;
@@ -161,7 +161,7 @@
     }
     if (!S.tracks.length && !S.opt.listen) { S.stage = 'silent'; return quiet(); }              // nobody wrote it down: the caller decides
     if (!v || !p) return;
-    if (!S.tracks.length) return hear(v, S.opt.speed || 1.5);
+    if (!S.tracks.length || S.opt.only) return hear(v, S.opt.speed || 1);                       // only: the captions are there, this is the second reading that checks them
     v.muted = true; try { p.mute(); } catch (e) { /* muted */ }
     if (v.paused) { try { p.playVideo(); } catch (e) { /* again at the next look */ } }
     S.stage = advert() ? 'advert' : 'captions';

@@ -71,16 +71,21 @@ def monthly():
         return {k: v for k, v in ex.map(one, R2.series_list().items()) if v}
 
 
-def notes():
-    """every note as (when it was written, its text, the video it was written out from or ""); [] with a reason when the store can't
-    be read. Never printed."""
+def raw_notes():
+    """every note as the store holds it; [] with a reason when the store can't be read. Never printed."""
     try:
         import boto3
         tok = boto3.client("ssm", region_name="us-east-1").get_parameter(Name="/justhodl/api-admin/token", WithDecryption=True)["Parameter"]["Value"]
         d = ask(PROXY + "/brain?sync=1&uid=" + STORE, {"X-JH-Service-Token": tok}, 90)
-        return [(int(n.get("created") or 0), str(n.get("text") or ""), video_of(n)) for n in d.get("notes") or [] if isinstance(n, dict)], ""
+        return [n for n in d.get("notes") or [] if isinstance(n, dict)], ""
     except Exception as ex:  # noqa: BLE001
         return [], "the notes could not be read today (%s)" % type(ex).__name__
+
+
+def notes():
+    """every note as (when it was written, its text, the video it was written out from or "")."""
+    ns, why = raw_notes()
+    return [(int(n.get("created") or 0), str(n.get("text") or ""), video_of(n)) for n in ns], why
 
 
 def video_of(n):
@@ -105,6 +110,8 @@ def read_notes(kept, ns):
         if vid and vid[0]:
             z = k["videos"].setdefault(vid[0], {"words": 0, "rules": 0, "first": when})
             z["words"] += len(text.split())
+            k["until"] = max(k["until"], when)                      # another person's words: school.py reads them once their numbers were checked, and they say nothing about what he likes
+            continue
         tr = I.stock_ideas(text)
         k["with_trait"] += bool(tr)
         for f, d in tr:
@@ -112,8 +119,6 @@ def read_notes(kept, ns):
             t["n"] += 1
         got = I.market_ideas(text)
         k["with_rule"] += bool(got)
-        if vid and vid[0]:
-            z["rules"] += len(got)
         if when > REVIEWED_MS:
             k["since_review"] += 1
         for r in got:

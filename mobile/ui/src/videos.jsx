@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { Empty, Icon, Sec, Skel, page, toast } from './lib/ui.jsx';
 import { native, buzz } from './lib/native.js';
 import { token } from './lib/auth.js';
-import { about, idOf, link, whole } from './lib/video.js';
+import { about, checked, clock, idOf, link, pieces, whole } from './lib/video.js';
 
 async function ask(method, query, body) {
   const t = await token(); if (!t) throw new Error('Sign in first.');
@@ -21,9 +21,9 @@ function One({ id }) {
   const [d, set] = useState(null); useEffect(() => { ask('GET', '?id=' + id).then((r) => set(r.status === 200 ? r.doc : { err: 1 }), () => set({ err: 1 })); }, []);
   if (!d) return <div class="sec"><Skel n={6} /></div>;
   if (d.err) return <Empty title="No answer right now">Try again in a moment.</Empty>;
-  return <div class="sec"><p class="mut" style="margin-bottom:12px">{about(d.video)}. In your brain, marked as the video's words.</p>
+  return <div class="sec"><p class="mut" style="margin-bottom:12px">{about(d.video)}. In your brain, marked as the video's words. {checked(d.video)}</p>
     <div style="display:flex;gap:8px;margin-bottom:16px"><button class="btn gold" onClick={() => copy(whole(d))}>Copy text</button><button class="btn line" style="margin:0" onClick={() => native("tab", { url: link(id) })}>Open video</button></div>
-    <div style="user-select:text;-webkit-user-select:text;font-size:16px;line-height:1.6">{d.lines.map((l, i) => <p key={i} style="margin:0 0 12px;overflow-wrap:anywhere">{l[1]}</p>)}</div></div>;
+    <div style="user-select:text;-webkit-user-select:text;font-size:16px;line-height:1.6">{d.lines.map((l, i) => <p key={i} style="margin:0 0 12px;overflow-wrap:anywhere">{pieces(l[1], (d.doubts || []).filter((x) => x.line === i)).map((x, k) => x.d ? <span key={k}><span style="text-decoration:underline wavy var(--gold,#f5a524)">{x.t}</span><small class="mut"> or “{x.d.maybe}”? {clock(x.d.at / 1000)} </small></span> : x.t)}</p>)}</div></div>;
 }
 export function Videos() {
   const [s, set] = useState(null), [v, type] = useState(''), [b, busy] = useState(false), live = useRef(true);

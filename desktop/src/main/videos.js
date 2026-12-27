@@ -3,44 +3,53 @@
 // copy it and it should be added automatically to my brain notes". YouTube turns cloud computers away, so the app opens the video
 // itself, on his own connection, in a hidden window with a session of its own and no sound, and keeps the captions the player shows
 // (shared/video-reader.js). A video nobody captioned is listened to while it plays and written out on this computer with a free
-// speech model (writer/). One video at a time. It signs in nowhere and answers no "are you a robot" question.
+// speech model (writer/), at the speed it was spoken: at 1.5 times the speed the model made half as many mistakes again (desktop/measure).
+// Afterwards the app listens to a captioned video too, as a second reading, and marks the numbers, names and tickers the two do not
+// agree on (shared/transcript-check.js); the words themselves stay as they were. One video at a time. It signs in nowhere and answers no "are you a robot" question.
 const path = require('path');
 const fs = require('fs');
+const { Readable } = require('stream');
 const { ModelFiles } = require('./modelfiles');
+const Check = require('../shared/transcript-check.js');
 
 const ID = /^[A-Za-z0-9_-]{11}$/;
 const YT = /(^|\.)(youtube\.com|youtube-nocookie\.com|ytimg\.com|googlevideo\.com|google\.com|gstatic\.com|ggpht\.com|googleapis\.com|doubleclick\.net)$/;
 const WRITER = 'https://writer.justhodl.invalid/';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm' };
-const SPEED = 1.5, KEEP_MS = 6 * 3600 * 1000;
+const SPEED = 1, KEEP_MS = 6 * 3600 * 1000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 class Videos {
   // standIn: tests only, a folder whose watch.html answers for YouTube (and the writer then uses no speech model)
   constructor({ BrowserWindow, session, net, libDir, modelDir, log, userAgent, standIn = null, realWriter = false }) {
     Object.assign(this, { BrowserWindow, session, net, libDir, log, userAgent, standIn, realWriter });
+    this.better = false;                                                                        // his yes to the larger free speech model (kept with the list of his videos)
     this.jobs = new Map(); this.chain = Promise.resolve(); this.wins = new Set();
     this.model = net && modelDir ? new ModelFiles({ fetch: (u, o) => net.fetch(u, { ...o, credentials: 'omit' }), dir: modelDir, log }) : null;
     this.reader = fs.readFileSync(path.join(__dirname, '..', 'shared', 'video-reader.js'), 'utf8');
   }
 
   // -> {stage:'done', meta, lang, auto, how, segs} or {stage:'refused', kind, why, meta}. The same video asked for twice is read once.
+  // {listen:'only'}: captions are passed over and the sound is written out, for the check; a video he asks for himself goes first.
   read(id, opt = {}, onStep) {
     if (!ID.test(String(id))) return Promise.resolve({ stage: 'refused', kind: 'address', why: 'That is not a YouTube video.' });
     for (const [k, j] of this.jobs) if (j.over && Date.now() - j.over > KEEP_MS) this.jobs.delete(k);
-    const had = this.jobs.get(id);
+    const ear = opt.listen === 'only', key = ear ? id + '/ear' : id, heard = ear && this.jobs.get(id);
+    if (heard && heard.over && heard.result.how === 'listened' && heard.result.second.length) return heard.promise;                            // just listened to with both models
+    if (!ear) for (const j of this.jobs.values()) if (j.ear && !j.over) j.stopped = true;
+    const had = this.jobs.get(key);
     if (had && (!had.over || (had.result.stage === 'done'))) { if (onStep && !had.over) { had.ears.add(onStep); onStep(had.at); } return had.promise; }
-    const job = { id, ears: new Set(onStep ? [onStep] : []), at: { id, stage: 'waiting' }, stopped: false, over: 0, result: null };
+    const job = { id, ear, ears: new Set(onStep ? [onStep] : []), at: { id, stage: 'waiting' }, stopped: false, over: 0, result: null };
     const say = (x) => { job.at = { id, ...x }; for (const f of job.ears) { try { f(job.at); } catch (e) { job.ears.delete(f); } } };
-    this.jobs.set(id, job);
+    this.jobs.set(key, job);
     job.promise = this.chain.then(() => (job.stopped ? { stage: 'refused', kind: 'stopped', why: 'Stopped.' } : this.run(job, opt, say)))
       .catch((e) => ({ stage: 'refused', kind: 'fault', why: 'The app could not read this video: ' + String(e && e.message || e).slice(0, 160) }))
       .then((r) => { job.result = r; job.over = Date.now(); job.ears.clear(); this.log(`video ${r.stage} ${r.kind || r.how || ''} ${r.segs ? r.segs.length + ' lines' : ''}`); return r; });
     this.chain = job.promise.then(() => {});
     return job.promise;
   }
-  stop(id) { const j = this.jobs.get(id); if (j && !j.over) j.stopped = true; }
-  state() { return [...this.jobs.values()].map((j) => ({ ...j.at, over: !!j.over, stage: j.over ? j.result.stage : j.at.stage })); }
+  stop(id) { const j = this.jobs.get(id) || this.jobs.get(id + '/ear'); if (j && !j.over) j.stopped = true; }
+  state() { return [...this.jobs.values()].map((j) => ({ ...j.at, checking: j.ear, over: !!j.over, stage: j.over ? j.result.stage : j.at.stage })); }
   dispose() { for (const j of this.jobs.values()) j.stopped = true; for (const w of this.wins) if (!w.isDestroyed()) w.destroy(); this.wins.clear(); }
 
   window(ses) {
@@ -69,14 +78,14 @@ class Videos {
     if (this.wSes) return this.wSes;
     const s = this.session.fromPartition('persist:writer'), here = path.join(__dirname, '..');
     s.setPermissionRequestHandler((wc, p, cb) => cb(false));
-    const own = { '/': path.join(here, 'writer', 'index.html'), '/writer.js': path.join(here, 'writer', 'writer.js'), '/listen-cut.js': path.join(here, 'shared', 'listen-cut.js') };
+    const own = { '/': path.join(here, 'writer', 'index.html'), '/writer.js': path.join(here, 'writer', 'writer.js'), '/parakeet.js': path.join(here, 'writer', 'parakeet.js'), '/listen-cut.js': path.join(here, 'shared', 'listen-cut.js'), '/transcript-check.js': path.join(here, 'shared', 'transcript-check.js') };
     s.protocol.handle('https', async (rq) => {
       const u = new URL(rq.url);
       if (u.origin + '/' === WRITER) {
         const model = /^\/models\/(.+)$/.exec(u.pathname);
         if (model) {
           const at = this.model ? await this.model.get(decodeURIComponent(model[1])) : null;
-          return at ? new Response(fs.readFileSync(at), { headers: { 'content-type': 'application/octet-stream' } }) : new Response('', { status: 404 });
+          return at ? new Response(Readable.toWeb(fs.createReadStream(at, { highWaterMark: 1 << 20 })), { headers: { 'content-type': 'application/octet-stream', 'content-length': String(fs.statSync(at).size) } }) : new Response('', { status: 404 });
         }
         const f = own[u.pathname] || (/^\/[\w.-]+\.(js|mjs|wasm)$/.test(u.pathname) ? path.join(this.libDir, path.basename(u.pathname)) : null);
         if (!f || !fs.existsSync(f)) return new Response('', { status: 404 });
@@ -88,7 +97,7 @@ class Videos {
   }
   async openWriter() {
     const w = this.window(this.writerSession());
-    await w.loadURL(WRITER + (this.standIn && !this.realWriter ? '?stand=1' : ''));
+    await w.loadURL(WRITER + '?' + (this.standIn && !this.realWriter ? 'stand=1' + (this.says ? '&says=' + encodeURIComponent(this.says) : '') : '') + (this.better ? '&big=1' : ''));
     return { w, look: async () => ({ ...JSON.parse(await w.webContents.executeJavaScript('jhWriter.look()')), ...(this.model ? this.model.progress() : {}) }), call: (f, x) => w.webContents.executeJavaScript(`jhWriter.${f}(${x === undefined ? '' : JSON.stringify(x)})`) };
   }
 
@@ -114,7 +123,7 @@ class Videos {
           if (Date.now() - start > 60000) return over({ stage: 'refused', kind: 'net', why: 'YouTube did not answer within a minute.' });
           // the page may move once (a consent page or a new address): the reader is put in when the video's own page is there
           const there = await js(`location.pathname==='/watch'&&!!document.body`).catch(() => false);
-          if (there) { await js(this.reader + `;__jhVideo.start(${JSON.stringify(job.id)},${JSON.stringify({ listen: opt.listen !== false, speed: SPEED })})`); begun = true; } else if (Date.now() - start > 20000) { const at = await js('location.hostname').catch(() => ''); if (/consent|accounts/.test(at)) return over({ stage: 'refused', kind: 'consent', why: 'YouTube asked for something only you can answer before it shows videos on this computer.' }); }
+          if (there) { await js(this.reader + `;__jhVideo.start(${JSON.stringify(job.id)},${JSON.stringify({ listen: opt.listen !== false, only: opt.listen === 'only', speed: SPEED })})`); begun = true; } else if (Date.now() - start > 20000) { const at = await js('location.hostname').catch(() => ''); if (/consent|accounts/.test(at)) return over({ stage: 'refused', kind: 'consent', why: 'YouTube asked for something only you can answer before it shows videos on this computer.' }); }
           continue;
         }
         const raw = await js(`window.__jhVideo?__jhVideo.look():''`).catch(() => '');
@@ -150,7 +159,7 @@ class Videos {
       if (wr.stage === 'done') {
         this.log(`video written out: ${wr.written} windows, ${Math.round(wr.took / 1000)} s, threads ${wr.threads}`);
         if (!wr.segs.length) return { stage: 'refused', kind: 'words', why: 'No words were heard in this video.' };
-        return { stage: 'done', meta: last.meta, lang: wr.lang, auto: true, how: 'listened', segs: wr.segs };
+        return { stage: 'done', meta: last.meta, lang: wr.lang, auto: true, how: 'listened', segs: wr.segs, second: wr.second || [], by: wr.by, note: wr.note || '' };
       }
       say({ stage: 'writing', meta: last.meta, heard: last.heard, length: last.length, writer: wr });
       const mark = wr.stage + wr.written + wr.got;
@@ -172,9 +181,9 @@ class VideoQueue {
   constructor({ videos, exec, log, session = async () => null, everyMs = 10 * 60 * 1000 }) { Object.assign(this, { videos, exec, log, session, everyMs }); this.busy = false; this.own = null; }
   start() { this.first = setTimeout(() => this.look(), 60 * 1000); this.timer = setInterval(() => this.look(), this.everyMs); }
   stop() { clearTimeout(this.first); clearInterval(this.timer); }
-  async call(method, body) {
+  async call(method, body, query = '') {
     const now = Date.now() / 1000, own = () => (this.own && this.own.expires_at > now + 60 ? this.own.access_token : '');
-    const ask = (token) => this.exec(`(${api.toString()})(${JSON.stringify(method)},${JSON.stringify(body === undefined ? null : body)},${JSON.stringify(token)})`);
+    const ask = (token) => this.exec(`(${api.toString()})(${JSON.stringify(method)},${JSON.stringify(body === undefined ? null : body)},${JSON.stringify(token)},${JSON.stringify(query)})`);
     const r = await ask(own());
     if (!r || r.ok || (r.status !== 0 && r.status !== 401)) return r;
     this.own = await this.session();
@@ -184,23 +193,52 @@ class VideoQueue {
     if (this.busy) return 0; this.busy = true; let n = 0;
     try {
       const r = await this.call('GET');
+      if (r && r.ok) this.videos.better = r.doc.better === true;
       for (const q of r && r.ok ? due(r.doc.queue) : []) {
         const v = await this.videos.read(q.id, { listen: true });
         if (v.stage === 'done') { const s = await this.call('PUT', { save: saveOf(v) }); if (s && s.ok) n++; else this.log(`video not saved: ${s && s.status}`); } else if (v.kind !== 'net') await this.call('PUT', { failed: q.id, why: v.why, kind: v.kind });
       }
+      if (r && r.ok) await this.checks(n ? ((await this.call('GET')) || {}).doc : r.doc);
     } catch (e) { this.log(`video list ${e && e.message}`); }
     this.busy = false; return n;
   }
+  // Is it written down right? First what needs no listening (does the text reach over the whole video, terms with a known spelling),
+  // for every video; then one video is listened to and compared, when the larger model is there to do it.
+  async checks(doc) {
+    const all = (doc && doc.videos) || [];
+    for (const v of all.filter((x) => !x.check).slice(0, 40)) { const d = await this.call('GET', undefined, '?id=' + v.id); if (d && d.ok) await this.call('PUT', { check: quickCheck(d.doc) }); }
+    const v = this.videos.better && unchecked(all)[0]; if (!v) return;
+    const d = await this.call('GET', undefined, '?id=' + v.id); if (!d || !d.ok) return;
+    const ear = await this.videos.read(v.id, { listen: 'only' });
+    if (ear.kind === 'stopped' || ear.kind === 'net') return;                                   // he asked for another video, or the line is down: again at the next look
+    const c = ear.stage === 'done' && ear.by === 'parakeet' ? fullCheck(d.doc, ear) : { ...quickCheck(d.doc), tried: true, why: ear.stage !== 'done' ? ear.why : ear.lang !== 'en' ? 'The second listener knows English only.' : 'The larger speech model did not start on this computer.' };
+    const s = await this.call('PUT', { check: c }); this.log(`video check ${c.second ? c.doubts.length + ' places, ' + Math.round(c.agree * 1000) / 10 + '% the same' : c.why} ${s && s.status}`);
+  }
+}
+// which videos still wait for their second reading: at most three tries each, hours apart, the newest video first
+const unchecked = (videos, now = Date.now()) => (videos || []).filter((v) => v && ID.test(v.id) && !(v.check && v.check.level === 2) && (!v.check || !v.check.tries || (v.check.tries < 3 && now - v.check.at > 6 * 3600 * 1000)) && /^en|^$/.test(String(v.lang || '').toLowerCase()));
+const passages = (lines, list) => list.map((d) => ({ ...d, passage: Check.passage(String(lines[d.line][1]), d.from, d.to, 300) }));
+function quickCheck(doc) { return { id: doc.video.id, doubts: passages(doc.lines, Check.terms(doc.lines)), cover: Check.cover(doc.lines, doc.video.seconds) }; }
+// lines as they are kept against what was heard: ear.segs by the larger model, ear.second by the small one
+function fullCheck(doc, ear) {
+  const L = doc.lines, o = { seconds: doc.video.seconds }, v = doc.video, first = Check.compare(L, ear.segs, o), same = v.how === 'listened' && first.agree > 0.995;
+  // words the larger model wrote itself are held against the small one; everything else against the larger, with the small one as the third
+  const c = same ? Check.compare(L, ear.second, o) : first, sure = new Set(same ? [] : Check.agreed(L, c.doubts, ear.second, o));
+  // captions a person wrote are mostly right: there only what both listeners heard otherwise is a mark
+  let list = c.doubts.map((d) => ({ ...d, sure: sure.has(d) ? 2 : 1 })); if (v.how !== 'listened' && !v.auto) list = list.filter((d) => d.sure === 2);
+  if (c.agree < 0.5) list = [];                                                                // not the same words at all: every line is in doubt, which the Worker writes on the notes
+  const terms = Check.terms(L).filter((t) => !list.some((d) => d.line === t.line && d.from < t.to && d.to > t.from));
+  return { id: v.id, doubts: passages(L, [...list, ...terms]), agree: c.agree, compared: c.compared, second: same ? 'Whisper base' : 'Parakeet and Whisper base', cover: Check.cover(L, v.seconds, ear.segs) };
 }
 const saveOf = (v) => ({ id: v.meta.id, title: v.meta.title, channel: v.meta.channel, published: v.meta.published, seconds: v.meta.seconds, lang: v.lang, auto: v.auto, how: v.how, segs: v.segs });
 // runs in the page
-async function api(method, body, own) {
+async function api(method, body, own, query) {
   let t = own || '';
   if (!t) try { if (window.JustHodlAuth && JustHodlAuth.getAccessToken) t = await JustHodlAuth.getAccessToken(); } catch (e) { t = ''; }
   if (!t) for (const k of Object.keys(localStorage)) if (/^sb-.*-auth-token$/.test(k)) { try { const v = JSON.parse(localStorage.getItem(k)); if (v && (!v.expires_at || v.expires_at * 1000 > Date.now() + 5000)) t = v.access_token || ''; } catch (e) { /* unreadable */ } }
   if (!t) return { ok: false, status: 0 };
-  const r = await fetch('https://api.justhodl.ai/owner-api/brain-videos', { method, headers: { Authorization: 'Bearer ' + t, ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}), cache: 'no-store' });
+  const r = await fetch('https://api.justhodl.ai/owner-api/brain-videos' + (query || ''), { method, headers: { Authorization: 'Bearer ' + t, ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}), cache: 'no-store' });
   return { ok: r.ok, status: r.status, doc: await r.json().catch(() => null) };
 }
 
-module.exports = { Videos, VideoQueue, due, saveOf, ID };
+module.exports = { Videos, VideoQueue, due, saveOf, unchecked, quickCheck, fullCheck, ID };

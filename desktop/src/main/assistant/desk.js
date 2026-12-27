@@ -4,7 +4,8 @@
 const path = require('path'), fs = require('fs');
 const { Memory } = require('./memory'), { Model } = require('./model'), { Web } = require('./web'), { Assistant, id } = require('./assistant'), { Learner } = require('./learn');
 // Chosen on the test in exam.js (desktop/README.md). A larger or other file needs his word and a new app.
-const MODEL = require('./chosen.json');
+// The best one needs about 7 GB of memory while it answers; a computer with less gets the small one.
+const CHOSEN = require('./chosen.json'), MODEL = require('node:os').totalmem() / 1073741824 < CHOSEN.best.ramGb ? CHOSEN.small : CHOSEN.best;
 const cut = (t, n) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, n);
 class Desk {
   constructor({ dir, runtime, fetch, fetchDoc, fetchJson, proxy, catalog, symbols, notes, power = {}, log = () => {}, onChange = () => {}, now = Date.now, model = MODEL, lookup, give = () => {} }) {

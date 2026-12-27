@@ -5,14 +5,17 @@ name: Desktop video reader
 on:
   push:
     branches: [main]
-    paths: ['desktop/src/main/videos.js', 'desktop/src/shared/video-reader.js', 'desktop/src/shared/listen-cut.js', 'desktop/src/writer/**', 'desktop/scripts/get-listen-lib.mjs', 'desktop/e2e/*video*', 'desktop/test/fixtures/video/**', '.github/workflows/desktop-video.yml']
+    paths: ['desktop/src/main/videos.js', 'desktop/src/shared/video-reader.js', 'desktop/src/shared/listen-cut.js', 'desktop/src/shared/transcript-check.js', 'desktop/src/writer/**', 'desktop/scripts/get-listen-lib.mjs', 'desktop/e2e/*video*', 'desktop/test/fixtures/video/**', '.github/workflows/desktop-video.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   listen:
+    strategy:
+      fail-fast: false
+      matrix: { better: ['0', '1'] }                    # 1: with the larger free speech model beside the small one
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     defaults: { run: { shell: bash, working-directory: desktop } }
     steps:
       - uses: actions/checkout@v4
@@ -20,6 +23,7 @@ jobs:
         with: { node-version: '22', cache: npm, cache-dependency-path: desktop/package-lock.json }
       - run: npm ci --no-audit --no-fund && (test -d node_modules/electron/dist || node node_modules/electron/install.js) && node scripts/get-listen-lib.mjs
       - name: A recorded speech is written out by the free model
+        env: { JH_VIDEO_BETTER: '${{ matrix.better }}' }
         run: |
           curl -sSfL -o "$RUNNER_TEMP/speech.wav" https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/jfk.wav
           file "$RUNNER_TEMP/speech.wav"

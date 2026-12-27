@@ -6,7 +6,7 @@ const id = new URLSearchParams(location.search).get('v'), kind = id.slice(0, 4);
 const says = { capt: [{ languageCode: 'en', name: { simpleText: 'English' } }, { languageCode: 'en', kind: 'asr', name: { simpleText: 'English (auto-generated)' } }], auto: [{ languageCode: 'en', kind: 'asr', name: { simpleText: 'English (auto-generated)' } }], mute: [], list: [{ languageCode: 'en', name: { simpleText: 'English' } }] }[kind] || [];
 const bad = { bots: { status: 'LOGIN_REQUIRED', reason: 'Sign in to confirm you’re not a bot' }, priv: { status: 'LOGIN_REQUIRED', reason: 'This is a private video' } }[kind];
 const el = document.getElementById('movie_player'), v = el.querySelector('video');
-if (kind === 'mute') v.src = '/speech.wav';
+if (!bad) v.src = '/speech.wav';
 el.getPlayerResponse = () => ({ playabilityStatus: bad || { status: 'OK' }, videoDetails: { videoId: id, title: 'A test video', author: 'A test channel', lengthSeconds: String(Math.round(v.duration || 60)), isLive: false }, microformat: { playerMicroformatRenderer: { publishDate: '2026-12-01T00:00:00-08:00' } }, captions: says.length ? { playerCaptionsTracklistRenderer: { captionTracks: says } } : undefined });
 el.playVideo = () => v.play().catch(() => {}); el.pauseVideo = () => v.pause(); el.mute = () => { v.muted = true; }; el.unMute = () => { v.muted = false; };
 el.loadModule = () => {}; el.getOption = () => says;

@@ -11,3 +11,18 @@ export const clock = (s) => { s = Math.max(0, Math.round(s || 0)); const h = Mat
 export const day = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(d || '') ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' }) : '');
 export const about = (v) => [v.channel, day(v.published), v.seconds ? clock(v.seconds) : ''].filter(Boolean).join(', ');
 export const whole = (doc) => [doc.video.title, [doc.video.channel, day(doc.video.published)].filter(Boolean).join(', '), link(doc.video.id), '', doc.lines.map((l) => l[1]).join('\n')].join('\n');
+// Is it written down right? The same words as on the Brain page (jh-brain-video.js): what a second listener on his computer found.
+export function checked(v) {
+  const c = v.check; if (!c) return 'Not checked yet. JustHodl on your computer checks it by itself.';
+  const all = c.share == null ? '' : c.share >= 0.97 ? 'The text covers the whole video. ' : `The text covers ${Math.round(c.share * 100)}% of the video. `;
+  if (c.level === 2 && c.agree < 0.5) return `Careful: a second listener heard only ${Math.round(c.agree * 100)}% of the words the same, so these captions may not be what is said.`;
+  if (c.level === 2) return `${all}A second listener heard ${Math.round(c.agree * 1000) / 10}% of the words the same${c.doubts ? ` and something else in ${c.doubts} ${c.doubts === 1 ? 'place' : 'places'}, marked below. Your AI leaves those sentences out.` : ', and every number, name and ticker.'}`;
+  return all + (c.doubts ? `${c.doubts} ${c.doubts === 1 ? 'term looks' : 'terms look'} misspelled, marked below. ` : '') + 'The numbers are not compared with the sound yet.';
+}
+// a line cut into plain and doubtful pieces: [{t, d}]
+export function pieces(line, ds) {
+  const out = []; let at = 0;
+  for (const d of [...(ds || [])].sort((a, b) => a.from - b.from)) { if (d.from < at || line.slice(d.from, d.to) !== d.said) continue; if (d.from > at) out.push({ t: line.slice(at, d.from) }); out.push({ t: d.said, d }); at = d.to; }
+  if (at < line.length) out.push({ t: line.slice(at) });
+  return out;
+}

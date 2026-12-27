@@ -36,11 +36,31 @@
     var v = doc.video;
     return [v.title, [v.channel, day(v.published)].filter(Boolean).join(', '), link(v.id), '', doc.lines.map(function (l) { return (times ? '[' + clock(l[0] / 1000) + '] ' : '') + l[1]; }).join('\n')].join('\n');
   }
+  // the check in words: is all of it there, and does a second listener hear the same (Khalid, 2026-12-27: "Accuracy is very very important there")
+  var KIND = { number: 'number', name: 'name', ticker: 'ticker', words: 'turning word' };
+  function checked(v, better) {
+    var c = v.check, out = { cls: '', text: '', gaps: [] };
+    if (!c) { out.text = 'Not checked yet. JustHodl on your computer checks it by itself.'; return out; }
+    var full = c.share === null || c.share === undefined ? '' : c.share >= 0.97 ? 'The text covers the whole video. ' : 'The text covers ' + Math.round(c.share * 100) + '% of the video. ';
+    (c.gaps || []).forEach(function (g) { out.gaps.push('No words from ' + clock(g.from / 1000) + ' to ' + clock(g.to / 1000) + (g.heard > 20 ? ', though something is said there' : '')); });
+    (c.twice || []).forEach(function (g) { out.gaps.push(g.words + ' words stand there twice at ' + clock(g.at / 1000)); });
+    if (c.level === 2 && c.agree < 0.5) { out.cls = 'err'; out.text = full + 'Careful: a second listener heard only ' + Math.round(c.agree * 100) + '% of the words the same, so these captions may not be what is said. Your AI leaves this video out.'; } else if (c.level === 2) { out.cls = 'ok'; out.text = full + 'A second listener heard ' + (Math.round(c.agree * 1000) / 10) + '% of the words the same' + (c.doubts ? ' and something else in ' + c.doubts + (c.doubts === 1 ? ' place, marked' : ' places, marked') + ' below. Your AI leaves those sentences out.' : ', and every number, name and ticker.'); } else {
+      out.text = full + (c.doubts ? c.doubts + (c.doubts === 1 ? ' term looks' : ' terms look') + ' misspelled, marked below. ' : '') + (c.why ? 'The numbers were not compared with the sound: ' + c.why : better ? 'Your computer compares the numbers with the sound next, in the background.' : 'The numbers are not compared with the sound yet.');
+    }
+    return out;
+  }
+  // a line cut into plain and doubtful pieces: [{t, d}]
+  function pieces(line, ds) {
+    var out = [], at = 0;
+    ds.slice().sort(function (a, b) { return a.from - b.from; }).forEach(function (d) { if (d.from < at || line.slice(d.from, d.to) !== d.said) return; if (d.from > at) out.push({ t: line.slice(at, d.from) }); out.push({ t: d.said, d: d }); at = d.to; });
+    if (at < line.length) out.push({ t: line.slice(at) });
+    return out;
+  }
   function saveOf(r) { return { id: r.meta.id, title: r.meta.title, channel: r.meta.channel, published: r.meta.published, seconds: r.meta.seconds, lang: r.lang, auto: r.auto, how: r.how, segs: r.segs }; }
 
   function start(win) {
     var d = win.document, box = d.getElementById('yt-box'); if (!box || box.__jh) return null; box.__jh = true;
-    var S = { videos: [], queue: [], doc: null, busy: '', times: false, all: false }, $ = function (k) { return box.querySelector('[data-y="' + k + '"]'); };
+    var S = { videos: [], queue: [], better: false, doc: null, busy: '', times: false, all: false }, $ = function (k) { return box.querySelector('[data-y="' + k + '"]'); };
     var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
     var app = (function () { try { var j = win.jhDesktop || (win.top !== win && win.top.jhDesktop); return j && j.isDesktop ? j : null; } catch (e) { return null; } })();
     var reader = app && app.video ? app.video : null, signed = function () { return !!(win.JustHodlAuth && win.JustHodlAuth.getUser && win.JustHodlAuth.getUser()); };
@@ -52,11 +72,12 @@
       '#yt-box .y-doc{margin-top:13px;border:1px solid var(--border-bright);border-radius:11px;padding:13px 14px;background:var(--bg-2)}#yt-box .y-t{font-size:15.5px;font-weight:700;color:var(--fg-0);line-height:1.35;overflow-wrap:anywhere}#yt-box .y-m{font-size:12px;color:var(--fg-2);margin:4px 0 10px;line-height:1.5}#yt-box .y-saved{color:var(--green);font-weight:700}' +
       '#yt-box .y-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}#yt-box .y-tx{max-height:min(46vh,460px);overflow:auto;font-size:14.5px;line-height:1.6;color:var(--fg-1);border-top:1px solid var(--border);padding-top:10px;overflow-wrap:anywhere;user-select:text}#yt-box .y-tx p{margin:0 0 9px}#yt-box .y-tx a{font-family:var(--mono);font-size:11px;margin-right:7px}' +
       '#yt-box .y-list{margin-top:13px}#yt-box .y-h{font-family:var(--mono);font-size:10.5px;color:var(--fg-3);margin:10px 0 5px}#yt-box .y-row{display:flex;gap:10px;align-items:center;padding:8px 2px;border-top:1px solid var(--border)}#yt-box .y-row>button.y-open{all:unset;cursor:pointer;flex:1;min-width:0}#yt-box .y-row>button.y-open:focus-visible{outline:2px solid var(--violet);border-radius:4px}#yt-box .y-row b{display:block;font-size:13.5px;font-weight:600;color:var(--fg-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#yt-box .y-row span{display:block;font-size:11.5px;color:var(--fg-3);line-height:1.4}' +
+      '#yt-box .y-chk{font-size:12.5px;line-height:1.5;color:var(--fg-2);margin:0 0 10px;padding:8px 10px;border-radius:8px;background:var(--bg-1,transparent);border:1px solid var(--border)}#yt-box .y-chk b{color:var(--fg-1)}#yt-box mark{background:transparent;color:inherit;text-decoration:underline wavy var(--amber,#f5a524) 1.5px;text-underline-offset:3px}#yt-box .y-tx a.y-or{font-family:inherit;font-size:12.5px;color:var(--amber,#f5a524);white-space:normal;margin:0;text-decoration:none}#yt-box .y-tx a.y-or:hover{text-decoration:underline}#yt-box .y-big{margin-top:12px;font-size:12.5px;line-height:1.5;color:var(--fg-2)}' +
       '.note.isvideo .nbody{max-height:260px;overflow:auto}@media (max-width:560px){#yt-box .y-in{flex-direction:column}}';
     d.head.appendChild(css);
     box.innerHTML = '<h2>YouTube video to notes</h2><p class="y-sub">Paste a link. What is said in the video is written out here, saved to your brain by itself and read by your AI, marked as the video’s words and not yours.</p>' +
       '<div class="y-in"><input data-y="in" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.youtube.com/watch?v=…" aria-label="YouTube link"><button class="btn primary" data-y="go">Write it out</button></div>' +
-      '<div data-y="say" class="y-say" role="status" hidden></div><div data-y="bar" class="y-bar run" hidden><i></i></div><div data-y="doc" hidden></div><div data-y="list" class="y-list"></div>';
+      '<div data-y="say" class="y-say" role="status" hidden></div><div data-y="bar" class="y-bar run" hidden><i></i></div><div data-y="doc" hidden></div><div data-y="big" class="y-big" hidden></div><div data-y="list" class="y-list"></div>';
 
     function say(text, cls, act) { var e = $('say'); e.hidden = !text; e.className = 'y-say ' + (cls || ''); e.textContent = text || ''; if (act) { var b = d.createElement('button'); b.className = 'btn ghost'; b.style.marginLeft = '10px'; b.textContent = act[0]; b.onclick = act[1]; e.appendChild(b); } }
     function bar(at) { var e = $('bar'), i = e.firstChild; e.hidden = !at; if (!at) return; var part = at.stage === 'listening' && at.length ? at.heard / at.length : 0; e.className = 'y-bar' + (part ? '' : ' run'); i.style.width = part ? Math.max(2, part * 100) + '%' : ''; }
@@ -73,19 +94,31 @@
       }
       return { status: 0, doc: null, err: err };
     }
-    async function lists() { if (!signed()) return; var r = await call('GET'); if (r.status === 200) { S.videos = r.doc.videos || []; S.queue = r.doc.queue || []; rows(); } }
+    async function lists() { if (!signed()) return; var r = await call('GET'); if (r.status === 200) { S.videos = r.doc.videos || []; S.queue = r.doc.queue || []; S.better = r.doc.better === true; rows(); big(); } }
+    // the better free speech model is a large download on his computers, so it waits for his press
+    function big() {
+      var e = $('big'); e.hidden = S.better || !S.videos.length; if (e.hidden) return;
+      e.innerHTML = '<b style="color:var(--fg-1)">Check every video against its sound.</b> Your computer listens to it a second time and marks numbers, names and tickers it hears differently. It needs one free download of about 650 MB on each computer. <button class="btn ghost" data-y="better" style="margin-left:4px">Download and check</button>';
+    }
+    async function better(b) {
+      b.disabled = true; var r = await call('PUT', '', { better: true });
+      if (r.status !== 200) { b.disabled = false; return say('That did not go through. Try again in a moment.', 'err'); }
+      S.better = true; big(); say('On. Your computer fetches the model in the background and then checks your videos one after another.', 'ok'); if (S.doc) show(S.doc, box.querySelector('.y-saved').textContent);
+    }
     function rows() {
       var q = S.queue.filter(function (x) { return x.id !== S.busy; }), v = S.all ? S.videos : S.videos.slice(0, 5), h = '';
       if (q.length) h += '<div class="y-h">WAITING (' + q.length + ')</div>' + q.map(function (x) { return '<div class="y-row"><button class="y-open" data-q="' + x.id + '"><b>' + esc(x.title || link(x.id)) + '</b><span>' + esc(x.why || (reader ? 'Press to write it out now' : 'Your computer takes it when JustHodl is open there')) + '</span></button><button class="btn ghost" data-f="' + x.id + '" aria-label="Take it off the list">Remove</button></div>'; }).join('');
-      if (v.length) h += '<div class="y-h">WRITTEN OUT (' + S.videos.length + ')</div>' + v.map(function (x) { return '<div class="y-row"><button class="y-open" data-v="' + x.id + '"><b>' + esc(x.title) + '</b><span>' + esc([x.channel, day(x.published), x.seconds ? clock(x.seconds) : '', (x.words || 0).toLocaleString('en-US') + ' words'].filter(Boolean).join(' · ')) + '</span></button></div>'; }).join('');
+      if (v.length) h += '<div class="y-h">WRITTEN OUT (' + S.videos.length + ')</div>' + v.map(function (x) { return '<div class="y-row"><button class="y-open" data-v="' + x.id + '"><b>' + esc(x.title) + '</b><span>' + esc([x.channel, day(x.published), x.seconds ? clock(x.seconds) : '', (x.words || 0).toLocaleString('en-US') + ' words', x.check && x.check.level === 2 ? (x.check.doubts ? x.check.doubts + (x.check.doubts === 1 ? ' doubtful place' : ' doubtful places') : 'checked') : ''].filter(Boolean).join(' · ')) + '</span></button></div>'; }).join('');
       if (!S.all && S.videos.length > 5) h += '<button class="btn ghost" data-y="all" style="margin-top:6px">Show all ' + S.videos.length + '</button>';
       $('list').innerHTML = h;
     }
     function show(doc, note) {
-      S.doc = doc; var v = doc.video, e = $('doc'); e.hidden = false; e.className = 'y-doc';
+      S.doc = doc; var v = doc.video, e = $('doc'), c = checked(v, S.better), by = {}; (doc.doubts || []).forEach(function (x) { (by[x.line] = by[x.line] || []).push(x); });
+      e.hidden = false; e.className = 'y-doc';
       e.innerHTML = '<div class="y-t">' + esc(v.title) + '</div><div class="y-m">' + esc([v.channel, day(v.published), v.seconds ? clock(v.seconds) : '', (v.words || 0).toLocaleString('en-US') + ' words', how(v)].filter(Boolean).join(' · ')) + '<br><span class="y-saved">' + esc(note || '✓ Saved to your brain') + '</span>' + (v.parts > 1 ? ' as ' + v.parts + ' notes' : '') + '</div>' +
         '<div class="y-act"><button class="btn primary" data-y="copy">Copy text</button><button class="btn ghost" data-y="times" aria-pressed="' + S.times + '">' + (S.times ? 'Hide times' : 'Show times') + '</button><a class="btn ghost" target="_blank" rel="noopener" href="' + link(v.id) + '">Open the video</a></div>' +
-        '<div class="y-tx" tabindex="0">' + doc.lines.map(function (l) { return '<p>' + (S.times ? '<a target="_blank" rel="noopener" href="' + link(v.id, l[0]) + '">' + clock(l[0] / 1000) + '</a>' : '') + esc(l[1]) + '</p>'; }).join('') + '</div>';
+        '<div class="y-chk" data-y="chk">' + esc(c.text) + c.gaps.map(function (g) { return '<br>' + esc(g); }).join('') + '</div>' +
+        '<div class="y-tx" tabindex="0">' + doc.lines.map(function (l, n) { return '<p>' + (S.times ? '<a target="_blank" rel="noopener" href="' + link(v.id, l[0]) + '">' + clock(l[0] / 1000) + '</a>' : '') + (by[n] ? pieces(l[1], by[n]).map(function (x) { return x.d ? '<mark title="Doubtful ' + KIND[x.d.kind] + '">' + esc(x.t) + '</mark> <a class="y-or" target="_blank" rel="noopener" href="' + link(v.id, Math.max(0, x.d.at - 3000)) + '" title="Hear it in the video">or “' + esc(x.d.maybe) + '”? ' + clock(x.d.at / 1000) + '</a>' : esc(x.t); }).join('') : esc(l[1])) + '</p>'; }).join('') + '</div>';
     }
     async function copy() {
       var t = copyText(S.doc, S.times), ok = false, b = $('copy');
@@ -139,7 +172,7 @@
     box.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('button'); if (!b) return;
       var y = b.getAttribute('data-y');
-      if (y === 'copy') copy(); else if (y === 'times') { S.times = !S.times; var note = box.querySelector('.y-saved').textContent, top = box.querySelector('.y-tx').scrollTop; show(S.doc, note); box.querySelector('.y-tx').scrollTop = top; } else if (y === 'all') { S.all = true; rows(); } else if (b.dataset.v) { call('GET', '?id=' + b.dataset.v).then(function (r) { if (r.status === 200) { show(r.doc); $('doc').scrollIntoView({ block: 'nearest' }); } else say('That one did not open. Try again in a moment.', 'err'); }); } else if (b.dataset.q) go(b.dataset.q); else if (b.dataset.f) call('PUT', '', { forget: b.dataset.f }).then(lists);
+      if (y === 'copy') copy(); else if (y === 'better') better(b); else if (y === 'times') { S.times = !S.times; var note = box.querySelector('.y-saved').textContent, top = box.querySelector('.y-tx').scrollTop; show(S.doc, note); box.querySelector('.y-tx').scrollTop = top; } else if (y === 'all') { S.all = true; rows(); } else if (b.dataset.v) { call('GET', '?id=' + b.dataset.v).then(function (r) { if (r.status === 200) { show(r.doc); $('doc').scrollIntoView({ block: 'nearest' }); } else say('That one did not open. Try again in a moment.', 'err'); }); } else if (b.dataset.q) go(b.dataset.q); else if (b.dataset.f) call('PUT', '', { forget: b.dataset.f }).then(lists);
     });
     // a link typed into the note box alone means the video, not a note with an address in it
     var add = d.getElementById('add-btn'), note = d.getElementById('note-input');
@@ -151,5 +184,5 @@
     var tries = 0, tick = setInterval(function () { if (signed()) { clearInterval(tick); first(); } else if (++tries > 60) clearInterval(tick); }, 500);
     var api = { go: go, state: S, lists: lists }; box.setAttribute('data-video-ready', '1'); return api;
   }
-  return { idOf: idOf, clock: clock, step: step, copyText: copyText, saveOf: saveOf, start: start };
+  return { idOf: idOf, clock: clock, step: step, copyText: copyText, checked: checked, pieces: pieces, saveOf: saveOf, start: start };
 });
