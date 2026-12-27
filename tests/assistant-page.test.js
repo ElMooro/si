@@ -18,6 +18,9 @@ test('every element the script fills is on the page, and it says plainly what it
   for (const m of JS.matchAll(/\$\('([a-z-]+)'\)/g)) assert.ok(PAGE.includes('id="' + m[1] + '"') || m[1] === 'as-live' || m[1] === 'src-', m[1]);
   const { els } = await page(STATE); assert.match(els['as-col'].innerHTML, /can’t trade, spend money or send anything/); assert.match(els['as-list'].innerHTML, /Gold &lt;b&gt;/); assert.equal(els['as-status'].textContent, 'Working on a project');
 });
+test('little free memory is said before he asks', async () => {
+  assert.match((await page({ ...STATE, model: { ...STATE.model, low: 1.1 } })).els['as-col'].innerHTML, /has 1\.1 GB of memory free just now/); assert.doesNotMatch((await page(STATE)).els['as-col'].innerHTML, /memory free/);
+});
 test('without its file it asks for one download, with the size, and asks nothing before that', async () => {
   const p = await page({ ...STATE, model: { ...STATE.model, here: false, stage: 'idle' } }); assert.match(p.els['as-col'].innerHTML, /Download 2\.7 GB/); await p.press({ ex: 0 }); assert.ok(!p.calls.some((c) => c[0] === 'ask')); await p.press({ do: 'bring' }); assert.ok(p.calls.some((c) => c[0] === 'bring'));
   p.tell({ type: 'state', state: { ...STATE, model: { ...STATE.model, here: false, stage: 'fetching', got: 1e9, size: 2.7e9 } } }); assert.match(p.els['as-col'].innerHTML, /1\.0 of 2\.7 GB/);

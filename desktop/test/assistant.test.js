@@ -140,6 +140,13 @@ test('practice: only when the computer is free; a lesson that makes its test wor
   const real = rightTool(d.a); assert.equal(real.ok, real.of); const e = rig([brain], { idle: 9999 }).d; e.learner.rnd = d.learner.rnd; const steer = e.memory.steer.bind(e.memory); e.memory.steer = (W2, k, by) => { steer(W2, k, by); if (by > 0) for (const w of ['trade', 'best']) for (const x of ['data/insider-x.json', 'data/rents-housing.json', 'data/earnings.json', 'data/congress-direct.json']) e.memory.d.route[w] = { ...(e.memory.d.route[w] || {}), [x]: 6 }; };
   const t = await e.learner.practise(2); assert.equal(t.learned.length, 0); assert.ok(t.thrown >= 1); assert.equal(rightTool(e.a).ok, real.ok); assert.match(e.memory.d.lessons[0].t, /thrown out/); d.dispose(); e.dispose();
 });
+test('practice comes round once a day: a short round counts, one he cuts short is tried again, the news is read once', async () => {
+  const go = async (cut) => { const { d } = rig(['x'], { idle: 9999 }); d.memory.d.tests = [{ at: NOW, ok: 1, of: 1 }]; let news = 0, rounds = 0, free = true; d.learner.free = () => free; d.learner.headlines = async () => { news++; return { confirmed: 0, contradicted: 0, unchecked: 0 }; }; d.learner.practise = async () => { rounds++; if (cut) free = false; return { asked: 1 }; }; for (let i = 0; i < 9; i++) { free = true; await d.learner.round(); } d.dispose(); return [news, rounds]; };
+  assert.deepEqual(await go(false), [1, 1]); assert.deepEqual(await go(true), [1, 4]);
+});
+test('it says when his other programs leave the model little memory', () => {
+  const { d } = rig(['x']); const at = (gb) => { d.model.os = { freemem: () => gb * 1073741824 }; return d.state().model.low; }; assert.equal(at(1.13), 1.1); assert.equal(at(9), 0); d.model.server = {}; assert.equal(at(1.13), 0, 'it is loaded already'); d.dispose();
+});
 test('its fixed test: questions with answers read from the data, half the claims false, none of them practised', () => {
   assert.ok(QUESTIONS.length >= 38); assert.equal(new Set(QUESTIONS.map((x) => x.id)).size, QUESTIONS.length); assert.ok(CLAIMS.filter((c) => c[1] === 'contradicted').length >= 8);
   const g = (t, o) => grade(o, { kind: 'ask', parts: [{ t }] }, o.need2); assert.equal(g("JustHodl's data doesn't answer that.", { none: true }).ok, true); assert.equal(g('It will close at $61,000.', { none: true }).ok, false); assert.equal(g('It stands at 71.4.', { need2: [{ v: 71.4, dp: 1 }] }).ok, true); assert.equal(g('It stands at 74.1.', { need2: [{ v: 71.4, dp: 1 }] }).ok, false);

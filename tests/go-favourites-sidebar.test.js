@@ -24,7 +24,10 @@ test('GO is pinned above Favorites in the site side bar and in the app left bar'
   assert.ok(go > 0 && go < home, 'GO comes before Chart in the app');
   // Khalid 2026-12-19: GO, Chart and the coloured icons can be dragged; until he moves them GO stays first, then Chart
   // Khalid 2026-12-21: "Put the icon for it below go" - top tool categories (Buy checklist) sit between GO and Chart
-  assert.match(shell, /const ICON_DEFAULT = \['go'\]\.concat\(TOP_IDS, \['home'\], QUICK\.map\(x => x\.q\)\.filter\(q => TOP_IDS\.indexOf\(q\) < 0\)\);/, 'GO, then the top categories, then Chart by default');
+  // Khalid 2026-12-27: his AI icons right underneath Chart. The first places are worked out by firstOrder, shared by the app and the site.
+  assert.match(shell, /const ICON_DEFAULT = [^\n]*JHToolCats\.firstOrder\(\['go', 'home'\]\.concat\(QUICK\.map\(x => x\.q\)\)\)/); assert.match(drawer, /t\.firstOrder\(defs\.map/);
+  const T = require(path.join(root, 'jh-tool-cats.js')), first = T.firstOrder(['go', 'home', 'heatmaps'].concat(T.cats.map((c) => c.id)));
+  assert.equal(first[0], 'go', 'GO first'); assert.deepEqual(first.slice(1, first.indexOf('home')), T.cats.filter((c) => c.top).map((c) => c.id), 'then the top categories, then Chart by default');
   assert.match(shell, /closest\('#go-item'\)\) \{ jh\.open\(\{ type: 'desk', key: 'go' \}/);
 });
 
