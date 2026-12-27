@@ -75,7 +75,7 @@ jobs:
         env: { LOCAL_PAGES: '1', JOB: '${{ matrix.job }}' }
         run: |
           case "$JOB" in *exam*) export JH_EXAM=1;; esac
-          node e2e/assistant.e2e.mjs
+          case "$JOB" in *rail*) cp ../lab/rail.mjs e2e/rail.mjs; node e2e/rail.mjs;; *) node e2e/assistant.e2e.mjs;; esac
       - name: Encrypted result
         if: always()
         env: { GH_TOKEN: '${{ github.token }}' }
