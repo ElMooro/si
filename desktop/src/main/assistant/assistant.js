@@ -161,7 +161,7 @@ class Assistant {
     if (signal && signal.aborted) throw new Error('stopped');
     onStep({ step: 'checking', what: [String(items.length)] });
     const extra = T.map((r) => { const nm = String(r[1]).split(/\s+/)[0].replace(/[^\w]/g, ''); return { src: 'y', id: r[0], n: `${r[1]} (${r[0]})`, unit: '$', re: new RegExp(`\\b(?:${nm.length > 2 ? nm : r[0]}|${r[0]})\\b`, 'i'), chart: r[0] }; }), get = (s) => this.series.points(s, true);
-    for (const it of items) { it.c = await check(it.t, { seen: it.src.day ? Date.parse(it.src.day + 'T18:00Z') : this.now(), get, extra, now: this.now() }).catch(() => ({ v: 'unchecked', why: "couldn't be checked just now", own: '' })); if (this.memory) this.memory.outlet(it.src.by, it.c.v); }
+    for (const it of items) { it.c = await check(it.t, { seen: it.src.day ? Date.parse(it.src.day + 'T18:00Z') : this.now(), get, extra, now: this.now(), timeless: it.src.kind === 'encyclopedia' }).catch(() => ({ v: 'unchecked', why: "couldn't be checked just now", own: '' })); if (this.memory) this.memory.outlet(it.src.by, it.c.v); }
     if (this.memory) { this.memory.count('webClaims', items.length); this.memory.count('webChecked', items.filter((i) => i.c.v !== 'unchecked').length); this.memory.save(); }
     // what the answer may rest on: JustHodl's own facts, then what was confirmed, then what couldn't be checked and stands in more than one place or a good source; never what was contradicted
     const W = words(topic), worth = (it) => { const tr = this.memory && this.memory.trust(it.src.by); return (it.c.v === 'confirmed' ? 3 : 0) + (tr && tr.ok + tr.no > 3 ? (tr.share - .5) * 3 : 0) + W.filter((w) => words(it.t).includes(w)).length * .8 + (it.src.kind === 'headline' ? 0 : .6); };
