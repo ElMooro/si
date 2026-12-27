@@ -10,7 +10,7 @@
   "main": "src/main/main.js",
   "scripts": {
     "start": "electron .",
-    "index": "node scripts/build-index.mjs --root .. --out build/app-index.json --check && node scripts/copy-search-lib.mjs && node scripts/get-listen-lib.mjs && node scripts/get-llama.mjs",
+    "index": "node scripts/build-index.mjs --root .. --out build/app-index.json --check && node scripts/build-assistant.mjs && node scripts/copy-search-lib.mjs && node scripts/get-listen-lib.mjs && node scripts/get-llama.mjs",
     "test": "node --test \"test/*.test.*\"",
     "e2e": "node e2e/app.e2e.mjs",
     "dist:win": "electron-builder --win --publish never"
@@ -37,7 +37,8 @@
       { "from": "build/app-index.json", "to": "app-index.json" },
       { "from": "build/jh-search-lib.js", "to": "jh-search-lib.js" },
       { "from": "build/listen", "to": "listen" },
-      { "from": "build/coding", "to": "coding" }
+      { "from": "build/coding", "to": "coding" },
+      { "from": "build/assistant", "to": "assistant" }
     ],
     "protocols": [
       { "name": "JustHodl link", "schemes": ["justhodl"] }

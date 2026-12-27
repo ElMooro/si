@@ -26,6 +26,7 @@
     target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
     dial: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l3.5-6"/><path d="M6.5 17h1.5M16 17h1.5M12 9V7.5"/>',
     pie: '<path d="M12 3v9h9a9 9 0 1 1-9-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
+    assist: '<path d="M4 5h16v10H10.5L6.5 19v-4H4z"/><path d="M8.5 9h7M8.5 11.7h4.5"/>',
     turn: '<path d="M3 17c3-1 4-8 8-8s4 7 7 7"/><path d="M16 12.5l2 3.5 3.5-2"/>',
     earn: '<path d="M4 20v-5M9 20v-8M14 20v-6M19 20v-11"/><path d="M4 10l5-4 4 3 6-5"/><path d="M16 4h3v3"/>',
     scale: '<path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/>',
@@ -352,7 +353,18 @@
         ["/ai-progress.html#s-how", "How it learns, and what it can't do"],
         ["/ai.html#mai", "Its predictions and their record"],
         ["/brain.html", "My brain notes"],
-        ["/brain-check.html", "Ideas from the notes, tested since 1996"]] }];
+        ["/assistant.html#learned", "What your assistant learned, and its test"],
+        ["/brain-check.html", "Ideas from the notes, tested since 1996"]] },
+    /* Khalid, 2026-12-27 17:47 UTC: "it should learn how to be my personal assistant sitting in justhodl app so i can ask it questions
+       or ask it to go research something for me or do projects for me". */
+    { id: "t-assist", label: "My assistant", icon: "assist", rgb: "0,208,255", top: true,
+      tip: "Your own assistant: ask it a question, send it to research something, or give it a project. Every figure shows where it comes from",
+      note: "It runs on your computer, in the Windows app. It can't trade, spend money or send anything.",
+      links: [
+        ["/assistant.html", "Ask it something"],
+        ["/assistant.html#learned", "What it learned, and its test"],
+        ["/ai-progress.html", "My AI model"],
+        ["/brain.html", "My brain notes"]] }];
 
   function svg(name, cls) {
     return '<svg class="ic ' + (cls || "") + '" viewBox="0 0 24 24" aria-hidden="true">' + (SVG[name] || SVG.target) + "</svg>";

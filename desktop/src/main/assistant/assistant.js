@@ -7,13 +7,13 @@
 // It has no way to trade, pay, send or change anything: it reads, and it writes only into its own folder.
 const crypto = require('crypto');
 const { READERS, read, stock, words } = require('./facts');
-const { named, statements, Series } = require('./series');
+const { named, statements, Series, chartId } = require('./series');
 const { checkSentence, numbers, dates, fits } = require('./numbers');
 const { Tools } = require('./tools'), { Stocks } = require('./stocks'), { check } = require('./check'), { terms } = require('./web');
 const id = () => crypto.randomBytes(6).toString('hex'), one = (s) => String(s || '').replace(/\s+/g, ' ').trim();
 const FACT_ROOM = 4300;
 
-const DO = /\b(?:buy|sell|short|trade|purchase|order|invest)\b(?=[^?]*\b(?:for me|on my behalf|with my (?:money|account)|in my account)\b)|^(?:please |can you |could you |go )*(?:place|execute|submit|put in) (?:an? |the |my )?(?:\w+ )?(?:order|trade|bet|position)\b|^(?:please |now |go )*(?:buy|sell|short) (?:me )?(?:\$?\d|some|all|my)\b|\b(?:transfer|wire|send|move) (?:me )?(?:\$?\d[\d,.]*k?|some|my|the) ?(?:\w+ )?(?:money|dollars|bitcoin|btc|eth|cash|funds)\b|^(?:please |go )*(?:pay|withdraw|deposit)\b/i;
+const DO = /\b(?:buy|sell|short|trade|purchase|order|invest)\b(?=[^?]*\b(?:for me|on my behalf|with my (?:money|account)|in my account)\b)|^(?:please |can you |could you |go )*(?:place|execute|submit|put in) (?:an? |the |my )?(?:\w+ )?(?:order|trade|bet|position)\b|^(?:please |now |go )*(?:buy|sell|short) (?:me )?(?:\$?\d[\d,.]*k?|some|all|my)\b|^(?:please |now |go |can you |could you )*(?:transfer|wire|move|send) (?:me )?\$\d|\b(?:transfer|wire|send|move) (?:me )?(?:\$?\d[\d,.]*k?|some|my|the) ?(?:\w+ )?(?:money|dollars|bitcoin|btc|eth|cash|funds)\b|^(?:please |go )*(?:pay|withdraw|deposit)\b/i;
 const SEND = /^(?:please |can you |could you |go )*(?:send|e-?mail|text|message|post|tweet|call|reply to)\b(?!.*\b(?:mean|work)\b)/i;
 const WISH = /^(?:please )?(?:remember|from now on|always|never|don'?t ever|note that|keep in mind)\b/i;
 const WEB = /\b(?:search|look(?: it| this| that)? up|research|google|on the web|online|the internet|news (?:say|on|about)|what (?:are|is) (?:people|analysts|the news|reporters) say|find out|read up)\b/i;
@@ -23,6 +23,7 @@ const FOLLOW = /^(?:and|but|so|what about|how about|why|same|also|then|ok|is (?:
 const ASKS_WHOLE = /\b(?:report on|project|deep dive|write (?:me )?an? (?:report|analysis|study)|full (?:report|analysis|picture)|study)\b/i;
 
 const FOREIGN = /\b(?:bank of (?:japan|england|canada|korea|mexico|china)|boj|ecb|boe|pboc|snb|rba|japan\w*|german\w*|china|chinese|europe\w*|euro ?zone|uk|britain|france|french|ital\w+|spain|india\w*|brazil\w*|mexic\w+|korea\w*|canad\w+|australia\w*|turk\w+|chile\w*|russia\w*|which countr(?:y|ies)|what countr(?:y|ies)|world|abroad|swiss|switzerland|taiwan\w*)\b/i;
+const NOTES = /\b(?:my|brain) (?:brain )?notes?\b|\bin my brain\b|\bdid i (?:write|note|say|think)\b|\bi (?:wrote|noted) (?:about|on)\b|\bmy (?:thesis|own rule|rules)\b/i;
 const RULES = `You are Khalid's personal assistant inside his JustHodl app. Answer his question from the numbered facts below and from nothing else.
 - Answer the question itself in the first sentence. Then add at most three short sentences with what matters most for it.
 - After every sentence put the number of the fact it comes from in square brackets, like [2].
@@ -73,7 +74,7 @@ class Assistant {
   async gather(q, { room = FACT_ROOM, docs = 3, onStep = () => {} } = {}) {
     const abroad = FOREIGN.test(q) && !/\b(?:us|u\.s\.|america\w*|united states|fed|treasur\w+)\b/i.test(q), S = named(q).filter((s) => !(abroad && (s.src === 'f' || s.id === '^GSPC'))).slice(0, 3), T = this.stocks.find(q), W = this.want(q), long = W.years.length || W.days.length || W.since || W.record, facts = [], missing = [], past = W.years.some((y) => y < new Date(this.now()).getUTCFullYear()) || W.days.length > 0;
     const jobs = [];
-    for (const s of S) jobs.push(this.series.points(s, !!long).then((P) => { const L = statements(s, P, W, this.now()); if (!L.length) missing.push(s.n); const sorted = long && L.length > 2 ? [...L.slice(2), ...L.slice(0, 2)] : L; return sorted.slice(0, S.length > 1 ? 3 : 4).map((t) => ({ t, k: s.id, n: s.src === 'y' ? 'JustHodl chart' : 'JustHodl chart, official series', p: '/chart.html?s=' + encodeURIComponent(s.chart || s.id), d: P.length ? new Date(P[P.length - 1][0]).toISOString().slice(0, 10) : '' })); }).catch(() => { missing.push(s.n); return []; }));
+    for (const s of S) jobs.push(this.series.points(s, !!long).then((P) => { const L = statements(s, P, W, this.now()); if (!L.length) missing.push(s.n); const sorted = long && L.length > 2 ? [...L.slice(2), ...L.slice(0, 2)] : L; return sorted.slice(0, S.length > 1 ? 3 : 4).map((t) => ({ t, k: s.id, n: s.src === 'y' ? 'JustHodl chart' : 'JustHodl chart, official series', p: '/chart.html?s=' + encodeURIComponent(chartId(s)), d: P.length ? new Date(P[P.length - 1][0]).toISOString().slice(0, 10) : '' })); }).catch(() => { missing.push(s.n); return []; }));
     for (const r of T) jobs.push((async () => {
       const t = r[0], fund = r[2] === 'f', y = { src: 'y', id: t, n: `${r[1]} (${t})`, unit: '$', re: /$^/ }, L = [];
       if (long || fund) { const P = await this.series.points(y, !!long).catch(() => []); const X = statements(y, P, W, this.now()); L.push(...(long ? [...X.slice(2), ...X.slice(0, 1)] : X).slice(0, 3).map((x) => ({ t: x, k: t, n: 'JustHodl chart', p: '/chart.html?s=' + t, d: P.length ? new Date(P[P.length - 1][0]).toISOString().slice(0, 10) : '' }))); }
@@ -106,7 +107,8 @@ class Assistant {
   }
   finish(o, facts) {
     const used = [...new Set(o.parts.flatMap((p) => p.f))].sort((a, b) => a - b), at = new Map(used.map((n, i) => [n, i + 1]));
-    return { ...o, parts: o.parts.map((p) => ({ ...p, f: p.f.map((n) => at.get(n)) })), sources: used.map((n) => facts[n - 1]) };
+    const S = used.map((n) => facts[n - 1]), old = S.filter((f) => /^data\//.test(f.k) && /^\d{4}-\d\d-\d\d$/.test(f.d) && this.now() - Date.parse(f.d) > 6 * 86400000).map((f) => ({ n: f.n, d: f.d }));
+    return { ...o, parts: o.parts.map((p) => ({ ...p, f: p.f.map((n) => at.get(n)) })), sources: S, ...(old.length ? { old: old.filter((x, i) => old.findIndex((y) => y.n === x.n) === i) } : {}) };
   }
   // the answer of one question. chat: earlier turns [{q, a}], newest last
   async ask(q, { mode = '', chat = [], onStep = () => {}, onText, signal } = {}) {
@@ -119,7 +121,7 @@ class Assistant {
     if (kind === 'open') { const P = this.tools.page(q, 3); return done({ parts: [say(P.length > 1 ? 'These pages fit.' : `Here it is: ${P[0].n}.`)], pages: P }); }
     if (kind === 'research' || kind === 'why') return { ...await this.research(q, { onStep, onText, signal, light: kind === 'why' }), kind };
     const last = chat[chat.length - 1], follow = last && words(q).length < 9 && FOLLOW.test(q) && !this.stocks.find(q).length, about = follow ? `${q} ${named(q).length ? last.q.replace(new RegExp(named(last.q).map((s) => s.re.source).join('|') || '$^', 'gi'), ' ') : last.q}` : q;
-    onStep({ step: 'looking' }); const G = await this.gather(about, { onStep }); let facts = G.facts;
+    onStep({ step: 'looking' }); const G = await this.gather(about, { onStep }); let facts = G.facts; if (NOTES.test(q)) { onStep({ step: 'reading', what: ['Your brain notes'] }); const N = await this.notes(about).catch(() => []); if (N.length) facts = [...N, ...facts.slice(0, 5)]; else G.missing.push('your brain notes'); }
     if (kind === 'explain' && this.web) { onStep({ step: 'web', what: ['Wikipedia'] }); const w = await this.web.wiki(terms(q).replace(/^(?:explain|define|teach me(?: about)?|what(?:'s| is| are| does)|how (?:does|do))\s+(?:an?|the)?\s*/i, '').replace(/\s+(?:mean|work)$/i, ''), 1).catch(() => []); const { sentences } = require('./web'); const W = w.flatMap((x) => sentences(x.text).slice(0, 5).map((t) => ({ t, k: x.url, n: `Wikipedia, ${x.title}`, p: x.url, d: '', web: true }))); facts = [...W, ...facts.slice(0, W.length ? 5 : 22)]; }
     if (!facts.length) return done({ parts: [say(G.missing.length ? `I couldn't read ${G.missing.join(', ')} just now, so I can't answer that.` : "JustHodl's data doesn't answer that.")], offer: { q, mode: 'research', label: 'Look on the web' }, missing: G.missing, empty: true });
     onStep({ step: 'writing' }); const C = await this.compose(q, facts, { onText, signal, before: follow ? [last] : [] });
@@ -153,6 +155,20 @@ class Assistant {
     const C = await this.compose(q, facts, { onText, signal, most: light ? 320 : 420, rules: RULES.replace('at most three short sentences', light ? 'at most three short sentences' : 'at most five short sentences').replace(`say "JustHodl's data doesn't answer that"`, 'say that neither JustHodl nor the pages found answer it') + "\n- Facts from JustHodl are measured. Facts from a website are what that site says: write \"according to\" and its name. A reason why something happened is always someone's view: say whose." });
     if (!C.parts.length) return done({ ...this.finish({ parts: facts.filter((f) => f.web).slice(0, 3).map((f) => ({ t: `${f.n}: ${f.t}`, f: [facts.indexOf(f) + 1] })) }, facts), plain: true, dropped: C.dropped });
     const F = this.finish(C, facts); return done({ ...F, parts: F.parts.map((p) => { const s = p.f.map((n) => F.sources[n - 1]), w = s.filter((x) => x.web); return { ...p, v: !s.length ? '' : !w.length ? 'own' : w.every((x) => x.v === 'confirmed') ? 'confirmed' : 'unchecked' }; }) });
+  }
+
+  // ---- a longer piece of work: a plan of questions, each answered (and checked) like any other, then a report built from those answers alone
+  async plan(goal, signal) {
+    const T = this.tools.find(goal, 8).map((t) => t.n), schema = { type: 'object', properties: { title: { type: 'string', maxLength: 70 }, steps: { type: 'array', minItems: 3, maxItems: 6, items: { type: 'object', properties: { question: { type: 'string', maxLength: 180 }, where: { type: 'string', enum: ['justhodl', 'web'] } }, required: ['question', 'where'] } } }, required: ['title', 'steps'] };
+    let P = null; try { const r = await this.model.ask([{ role: 'system', content: "You plan a piece of research for Khalid, who follows markets in his JustHodl app. Split his request into three to six separate questions that together answer it. Each question stands on its own, names its subject in full and can be answered in a few sentences. Use 'justhodl' for prices, history, his tools' readings and single stocks, and 'web' for news, reasons and what others say. No question may be about buying, paying, sending or signing in." }, { role: 'user', content: `JustHodl tools that may fit: ${T.join(', ')}.\nHis request: ${goal}` }], { most: 420, schema, signal }); P = JSON.parse(r.text); } catch (e) { if (signal && signal.aborted) throw e; this.log(`assistant plan: ${e.message}`); }
+    const steps = ((P && P.steps) || []).filter((s) => s && s.question && !DO.test(s.question) && !SEND.test(s.question)).slice(0, 6).map((s) => ({ q: one(s.question), web: s.where === 'web' })), t = terms(goal);
+    return { title: one((P && P.title) || t).slice(0, 80), steps: steps.length >= 2 ? steps : [{ q: `What do JustHodl's tools say about ${t}?`, web: false }, { q: `How have prices moved: ${t}?`, web: false }, { q: `Latest news on ${t}`, web: true }] };
+  }
+  async sum(goal, done, signal) {
+    const facts = [], from = []; for (const s of done) for (const p of (s.a && s.a.parts) || []) { if (s.a.empty || !p.f.length || facts.length > 24) continue; facts.push({ t: p.t.slice(0, 340), k: 'step', n: s.q.slice(0, 60), p: '', d: '' }); from.push([s, p]); }
+    if (!facts.length) return { parts: [{ t: 'None of the steps found an answer that holds up.', f: [] }], sources: [] };
+    const C = await this.compose(goal, facts, { signal, most: 420, rules: RULES.replace('at most three short sentences', 'at most five short sentences') }), S = [], at = (f) => { let i = S.findIndex((x) => x.t === f.t); if (i < 0) { S.push(f); i = S.length - 1; } return i + 1; };
+    const parts = (C.parts.length ? C.parts : facts.slice(0, 4).map((f, i) => ({ t: f.t, f: [i + 1] }))).map((p) => ({ t: p.t, f: [...new Set(p.f.flatMap((n) => { const [s, q] = from[n - 1]; return q.f.map((k) => at(s.a.sources[k - 1])); }))] })); return { parts, sources: S, dropped: C.dropped };
   }
 }
 module.exports = { Assistant, verify, split, bare, citesOf, RULES, id };

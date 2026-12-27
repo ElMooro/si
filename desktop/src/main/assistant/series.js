@@ -92,4 +92,6 @@ class Series {
 const okPoint = (x) => Number.isFinite(x[0]) && Number.isFinite(x[1]);
 function bars(d) { const L = d && (d.bars || d.ohlc || d.data || d.candles || (Array.isArray(d) ? d : [])); return (Array.isArray(L) ? L : []).map((b) => { const t = b.t ?? b.time ?? b.date, c = b.c ?? b.close; return [typeof t === 'number' ? (t < 1e11 ? t * 1000 : t) : Date.parse(t), c === null || c === undefined ? NaN : +c]; }).filter(okPoint).sort((a, b) => a[0] - b[0]); }
 function fredPoints(d) { const L = d && (d.points || d.observations || d.obs || d.series || d.data || d.bars || (Array.isArray(d) ? d : [])); return (Array.isArray(L) ? L : []).map((b) => (Array.isArray(b) ? [typeof b[0] === 'number' ? b[0] : Date.parse(b[0]), b[1] === null ? NaN : +b[1]] : [Date.parse(b.date ?? b.d ?? b.t ?? b.time), b.value === '.' ? NaN : +(b.value ?? b.v ?? b.c)])).filter(okPoint).sort((a, b) => a[0] - b[0]); }
-module.exports = { LIST, named, statements, Series, bars, fredPoints, show, at, move };
+// the same series on the app's chart
+const chartId = (s) => s.chart || (s.src === 'f' ? 'FRED:' + s.id : s.id.replace(/^\^/, '').replace(/=F$/, '1!').replace(/-USD$/, 'USD').replace(/^([A-Z]{3})=X$/, 'USD$1').replace(/=X$/, ''));
+module.exports = { chartId, LIST, named, statements, Series, bars, fredPoints, show, at, move };

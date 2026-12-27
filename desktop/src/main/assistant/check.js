@@ -5,7 +5,7 @@
 //   confirmed     JustHodl's own data say the same for that day or span
 //   contradicted  they say something else (what they say stands beside it)
 //   unchecked     nothing here can settle it: an opinion, a forecast, a figure JustHodl doesn't hold, or no clear day
-const { named, at, show } = require('./series');
+const { named, at, show, chartId } = require('./series');
 const N_ = require('./numbers');
 const iso = N_.iso, dates = (t) => N_.dates(t).list.filter((d) => d.m && d.y);
 const numbers = (t) => N_.numbers(t).map((x) => ({ v: (x.sign < 0 ? -1 : 1) * x.v, step: x.step, big: x.step > 1 || /illion|[TBM]N?$/i.test(x.raw), unit: x.pct && !/point|pp$/i.test(x.raw) ? '%' : x.bp ? 'bp' : /point|pp$/i.test(x.raw) ? 'pp' : '', at: x.at, end: x.at + x.raw.length + 1, small: x.v <= 12 && Number.isInteger(x.v) && !x.pct && !x.money && !x.bp }));
@@ -53,7 +53,7 @@ const fix = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toLocaleString('en
 
 // s: sentence, seen: the day it was written (ms), get(series) -> [[time, value]], extra: more series (a stock he asked about)
 async function check(text, { seen = Date.now(), get, extra = [], now = Date.now() } = {}) {
-  const out = (v, why, own = '', series = null) => ({ v, why, own, series: series ? { n: series.n, id: series.id, chart: series.chart || '' } : null });
+  const out = (v, why, own = '', series = null) => ({ v, why, own, series: series ? { n: series.n, id: series.id, chart: chartId(series) } : null });
   const A = [...extra.filter((e) => e.re.test(text)), ...named(text)], S = A.filter((x) => !aside(x, text)), N = numbers(text).filter((x) => !x.small || x.unit === '%');
   const ext = EXTREME.exec(text);
   if (!S.length) return out('unchecked', A.length ? `it isn't about ${A[0].n} itself` : "JustHodl's price and official series hold no figure for this");

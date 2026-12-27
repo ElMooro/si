@@ -32,6 +32,8 @@ const { SymbolIndex } = require('./symbols');
 const { SeriesLibrary, datasetHref } = require('./library');
 const { Coding } = require('./coding');   // Khalid 2026-12-27: his coding AI practises on his own computers
 const { OwnerLine } = require('./ownerline');
+const { Desk, loadCatalog } = require('./assistant/desk');
+const { Notes } = require('./assistant/notes');
 const { Videos, VideoQueue, ID: VIDEO_ID } = require('./videos');   // Khalid 2026-12-27: a YouTube link on the Brain page, written out
 
 if (process.env.JH_USER_DATA) app.setPath('userData', process.env.JH_USER_DATA);
@@ -850,7 +852,7 @@ function startCoding(session) {
     fetch: (u, o) => net.fetch(u, { ...o, credentials: 'omit' }),
     mail: ((line) => (b) => line.ask('PUT', b))(new OwnerLine({ path: '/owner-api/ai-practice', session, exec: (js) => { const t = chartPage(); return t ? t.view.webContents.executeJavaScript(js, true) : null; } })),
     prefs: { get: () => ({ on: store.get('codingOn'), gentle: store.get('codingGentle') }), set: (x) => { if ('on' in x) store.set('codingOn', x.on); if ('gentle' in x) store.set('codingGentle', x.gentle); store.flush(); } },
-    power: { battery: () => battery, idleSeconds: () => powerMonitor.getSystemIdleTime(), asleep: () => asleep },
+    power: { battery: () => battery, idleSeconds: () => powerMonitor.getSystemIdleTime(), asleep: () => asleep, giving: () => assistantOn() },
     onChange: (s) => { if (tabs) for (const t of tabs.tabs) if (/\/ai-progress/.test(t.view.webContents.getURL() || '')) t.view.webContents.send('page:coding:at', s); },
   });
   powerMonitor.on('suspend', () => { asleep = true; coding.unload(); }); powerMonitor.on('resume', () => { asleep = false; coding.poke(); });
@@ -859,6 +861,32 @@ function startCoding(session) {
   readBattery(); setInterval(readBattery, 60000);
   wireCoding();
   if (!e2e) setTimeout(() => coding.start(), 45000);   // first the app opens in peace
+}
+// ---------- his personal assistant (assistant/): questions, research and projects, all on this computer; its page is assistant.html ----------
+let assistant = null;
+const assistantOn = () => !!(assistant && (assistant.job || assistant.projectOn || assistant.model.server || assistant.model.opening));   // the coding practice makes room meanwhile
+function startAssistant(session) {
+  const e2e = process.env.JH_E2E === '1', stand = e2e ? process.env.JH_ASSISTANT_STAND_IN || '' : '';
+  const pages = () => (tabs ? tabs.tabs.filter((t) => /\/assistant(?:\.html)?(?:[?#]|$)/.test(t.view.webContents.getURL() || '')) : []);
+  const notes = new Notes({ ask: ((line) => (m) => line.ask(m))(new OwnerLine({ path: '/brain?videos=1', session, exec: (js) => { const t = chartPage(); return t ? t.view.webContents.executeJavaScript(js, true) : null; } })) });
+  let given = false;
+  assistant = new Desk({
+    dir: path.join(app.getPath('userData'), 'assistant'), runtime: codingRuntime(), log, notes, fetchDoc, fetchJson, proxy: PROXY, symbols: () => (symbolIndex ? symbolIndex.list : []),
+    fetch: (u, o) => net.fetch(u, { ...o, credentials: 'omit' }), catalog: loadCatalog(app.isPackaged ? path.join(process.resourcesPath, 'assistant', 'catalog.json') : path.join(ROOT, '..', 'build', 'assistant', 'catalog.json'), log),
+    ...(stand ? JSON.parse(require('node:fs').readFileSync(stand, 'utf8')) : {}),
+    power: { battery: () => battery, idleSeconds: () => powerMonitor.getSystemIdleTime() },
+    give: (on) => { if (on !== given) { given = on; if (coding) { if (on) coding.unload(); coding.poke(); } } },
+    onChange: (x) => {
+      for (const t of pages()) t.view.webContents.send('page:assistant:at', x);
+      if (x.type === 'project' && !pages().some((t) => tabs && t.id === tabs.activeId)) toast({ title: 'Your report is ready', body: x.title, href: '/assistant.html#project=' + x.id });
+    },
+  });
+  const on = (name, f) => ipcMain.handle('page:assistant:' + name, (e, ...x) => (fromSitePage(e) && assistant ? f(...x) : null)), id = (x) => String(x || '').slice(0, 20);
+  on('state', () => assistant.state()); on('ask', (x) => assistant.ask({ q: String((x || {}).q || ''), mode: ['research', 'project'].includes((x || {}).mode) ? x.mode : '', chat: id((x || {}).chat) })); on('stop', () => assistant.stop());
+  on('bring', () => assistant.bring()); on('stopBring', () => assistant.model.stopBringing()); on('chat', (i) => assistant.chat(id(i))); on('drop', (i) => assistant.dropChat(id(i)));
+  on('thumb', (x) => assistant.thumb({ chat: id((x || {}).chat), n: +(x || {}).n || 0, good: !!(x || {}).good, note: String((x || {}).note || '') })); on('unwish', (t) => assistant.unwish(t)); on('practice', (v) => assistant.setPractice(!!v)); on('test', () => { assistant.test(); return true; });
+  on('project', (i) => assistant.getProject(id(i))); on('projectDo', (i, what) => { ({ stop: () => assistant.stopProject(id(i)), go: () => assistant.goProject(id(i)), drop: () => assistant.dropProject(id(i)) }[what] || (() => {}))(); return true; });
+  if (!e2e) assistant.start();
 }
 // The model's program is started from a copy in the app's data folder, so an update of the app never finds its files in use.
 function codingRuntime() {
@@ -1023,6 +1051,7 @@ app.whenReady().then(async () => {
   wireVideos();
   if (process.env.JH_E2E !== '1') videoQueue.start();
   startCoding(doorSession);
+  startAssistant(doorSession);
   if (process.env.JH_E2E !== '1' || process.env.JH_E2E_LINK === '1') startLink();
   catalog.start();
   updater = startUpdater({
@@ -1235,4 +1264,4 @@ app.whenReady().then(async () => {
 });
 
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
-app.on('before-quit', () => { if (coding) coding.dispose(); if (videoQueue) videoQueue.stop(); if (videos) videos.dispose(); if (store) store.flush(); if (catalog) catalog.stop(); if (watcher) watcher.stop(); if (priceAlerts) priceAlerts.stop(); if (smartBoards) smartBoards.stop(); if (sectorBoard) sectorBoard.stop(); if (marketPulse) marketPulse.stop(); if (symbolIndex) symbolIndex.stop(); if (dayMovers) dayMovers.stop(); if (tabQuotes) tabQuotes.stop(); if (siteUpdates) siteUpdates.stop(); });
+app.on('before-quit', () => { if (coding) coding.dispose(); if (assistant) assistant.dispose(); if (videoQueue) videoQueue.stop(); if (videos) videos.dispose(); if (store) store.flush(); if (catalog) catalog.stop(); if (watcher) watcher.stop(); if (priceAlerts) priceAlerts.stop(); if (smartBoards) smartBoards.stop(); if (sectorBoard) sectorBoard.stop(); if (marketPulse) marketPulse.stop(); if (symbolIndex) symbolIndex.stop(); if (dayMovers) dayMovers.stop(); if (tabQuotes) tabQuotes.stop(); if (siteUpdates) siteUpdates.stop(); });

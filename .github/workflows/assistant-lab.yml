@@ -5,17 +5,19 @@ on:
     branches: [assistant-lab]
 permissions:
   contents: write                # one loose, encrypted object; nothing is committed
-concurrency: { group: assistant-lab, cancel-in-progress: false }
+concurrency: { group: 'assistant-lab-${{ github.sha }}', cancel-in-progress: false }
 jobs:
   plan:
     runs-on: ubuntu-latest
-    outputs: { list: '${{ steps.p.outputs.list }}' }
+    outputs: { list: '${{ steps.p.outputs.list }}', win: '${{ steps.p.outputs.win }}' }
     steps:
       - uses: actions/checkout@v4
       - id: p
-        run: echo "list=$(jq -c . lab/jobs.json)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "list=$(jq -c '[.[]|select(startswith("win")|not)]' lab/jobs.json)" >> "$GITHUB_OUTPUT"; echo "win=$(jq -c '[.[]|select(startswith("win"))]' lab/jobs.json)" >> "$GITHUB_OUTPUT"
   lab:
     needs: plan
+    if: needs.plan.outputs.list != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy: { fail-fast: false, matrix: { job: '${{ fromJSON(needs.plan.outputs.list) }}' } }
@@ -39,6 +41,47 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/out" && tar czf ../o.tgz . && cd ..
           openssl cms -encrypt -binary -aes-256-cbc -outform DER -in o.tgz -out o.sealed "$GITHUB_WORKSPACE/lab/seal.pem"
+          split -b 24m o.sealed part-
+          for f in part-*; do base64 -w0 "$f" > b64; jq -n --rawfile c b64 '{content: $c, encoding: "base64"}' > j.json
+          echo "sealed $f $(gh api -X POST "repos/$GITHUB_REPOSITORY/git/blobs" --input j.json --jq .sha)"; done
+
+  windows:
+    needs: plan
+    if: needs.plan.outputs.win != '[]'
+    name: lab (${{ matrix.job }})
+    runs-on: windows-latest
+    timeout-minutes: 120
+    strategy: { fail-fast: false, matrix: { job: '${{ fromJSON(needs.plan.outputs.win) }}' } }
+    defaults: { run: { shell: bash, working-directory: desktop } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm, cache-dependency-path: desktop/package-lock.json }
+      - run: npm ci --no-audit --no-fund && npm run index
+      - run: node --test --test-timeout=60000 test/assistant.test.js test/coding.test.js
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - name: Sign the test in (a cookie for this run, never printed)
+        run: |
+          python -m pip install -q boto3
+          read -r C A <<< "$(python -c "import sys; sys.path.insert(0, '../aws/ops/checks'); import door_browser as d; print(d.cookie_value(7200), d.APP)" | tail -1 | tr -d '\r')"
+          echo "::add-mask::$C"; echo "::add-mask::$A"
+          [ ${#C} -gt 60 ] && [ ${#A} -eq 43 ]
+          { echo "JH_DOOR_COOKIE=$C"; echo "JH_DOOR_APP=$A"; } >> "$GITHUB_ENV"
+      - name: The assistant in the real app
+        env: { LOCAL_PAGES: '1', JOB: '${{ matrix.job }}' }
+        run: |
+          case "$JOB" in *exam*) export JH_EXAM=1;; esac
+          node e2e/assistant.e2e.mjs
+      - name: Encrypted result
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir -p e2e/out-assistant && cd e2e/out-assistant && echo done >> log.txt && tar czf "$RUNNER_TEMP/o.tgz" . && cd "$RUNNER_TEMP"
+          MSYS_NO_PATHCONV=1 openssl cms -encrypt -binary -aes-256-cbc -outform DER -in o.tgz -out o.sealed "$(cygpath -m "$GITHUB_WORKSPACE/lab/seal.pem")"
           split -b 24m o.sealed part-
           for f in part-*; do base64 -w0 "$f" > b64; jq -n --rawfile c b64 '{content: $c, encoding: "base64"}' > j.json
           echo "sealed $f $(gh api -X POST "repos/$GITHUB_REPOSITORY/git/blobs" --input j.json --jq .sha)"; done
