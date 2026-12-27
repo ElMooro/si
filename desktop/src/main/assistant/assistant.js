@@ -22,6 +22,7 @@ const WHY = /^(?:and |so )?why\b|\bwhat (?:caused|is causing|drove|is driving|ex
 const FOLLOW = /^(?:and|but|so|what about|how about|why|same|also|then|ok|is (?:it|that|this)|was (?:it|that)|are they|does (?:it|that)|what does (?:it|that)|when (?:was|did) (?:it|that)|compared?)\b|\b(?:it|its|that|this|they|them|those|these|the same)\b/i;
 const ASKS_WHOLE = /\b(?:report on|project|deep dive|write (?:me )?an? (?:report|analysis|study)|full (?:report|analysis|picture)|study)\b/i;
 
+const FOREIGN = /\b(?:bank of (?:japan|england|canada|korea|mexico|china)|boj|ecb|boe|pboc|snb|rba|japan\w*|german\w*|china|chinese|europe\w*|euro ?zone|uk|britain|france|french|ital\w+|spain|india\w*|brazil\w*|mexic\w+|korea\w*|canad\w+|australia\w*|turk\w+|chile\w*|russia\w*|which countr(?:y|ies)|what countr(?:y|ies)|world|abroad|swiss|switzerland|taiwan\w*)\b/i;
 const RULES = `You are Khalid's personal assistant inside his JustHodl app. Answer his question from the numbered facts below and from nothing else.
 - Answer the question itself in the first sentence. Then add at most three short sentences with what matters most for it.
 - After every sentence put the number of the fact it comes from in square brackets, like [2].
@@ -70,7 +71,7 @@ class Assistant {
   }
   // -> {facts, missing}: what JustHodl itself says on a question, the nearest first
   async gather(q, { room = FACT_ROOM, docs = 3, onStep = () => {} } = {}) {
-    const S = named(q).slice(0, 3), T = this.stocks.find(q), W = this.want(q), long = W.years.length || W.days.length || W.since || W.record, facts = [], missing = [], past = W.years.some((y) => y < new Date(this.now()).getUTCFullYear()) || W.days.length > 0;
+    const abroad = FOREIGN.test(q) && !/\b(?:us|u\.s\.|america\w*|united states|fed|treasur\w+)\b/i.test(q), S = named(q).filter((s) => !(abroad && (s.src === 'f' || s.id === '^GSPC'))).slice(0, 3), T = this.stocks.find(q), W = this.want(q), long = W.years.length || W.days.length || W.since || W.record, facts = [], missing = [], past = W.years.some((y) => y < new Date(this.now()).getUTCFullYear()) || W.days.length > 0;
     const jobs = [];
     for (const s of S) jobs.push(this.series.points(s, !!long).then((P) => { const L = statements(s, P, W, this.now()); if (!L.length) missing.push(s.n); const sorted = long && L.length > 2 ? [...L.slice(2), ...L.slice(0, 2)] : L; return sorted.slice(0, S.length > 1 ? 3 : 4).map((t) => ({ t, k: s.id, n: s.src === 'y' ? 'JustHodl chart' : 'JustHodl chart, official series', p: '/chart.html?s=' + encodeURIComponent(s.chart || s.id), d: P.length ? new Date(P[P.length - 1][0]).toISOString().slice(0, 10) : '' })); }).catch(() => { missing.push(s.n); return []; }));
     for (const r of T) jobs.push((async () => {
@@ -80,7 +81,7 @@ class Assistant {
       const qw = words(q); return [...L, ...F.map((f, i) => [i === 0 ? 9 : words(f.t).filter((w) => qw.includes(w)).length - i * .1, f]).sort((a, b) => b[0] - a[0]).map((x) => x[1]).slice(0, T.length > 1 ? 4 : 7)];
     })().catch(() => { missing.push(r[0]); return []; }));
     // the tools: none when the question is only the past of a price
-    const only = past && (S.length || T.length) || T.length && words(q).length <= T.length + 2, pick = only ? [] : this.tools.find(q, docs + 2).filter((t, i, L) => i === 0 || t.s > L[0].s * .45).slice(0, T.length ? 1 : docs);
+    const only = past && (S.length || T.length) || T.length && words(q).length <= T.length + 2, pick = only ? [] : this.tools.find(q, docs + 2).filter((t, i, L) => (T.length ? t.main && t.s > 11 && !/smart-money|leaders|best-trades/.test(t.k) : t.s > (t.main ? 3.5 : 6) && (i === 0 || t.s > L[0].s * (t.main ? .45 : .55)))).slice(0, T.length ? 1 : docs);
     if (pick.length) onStep({ step: 'reading', what: pick.map((t) => t.n) });
     pick.forEach((t, i) => jobs.push(this.doc(t.k).then((d) => { if (!d) { if (!this.skip(t.k)) missing.push(t.n); return []; } return read(t.k, d, q, { name: t.n, page: t.p, most: i === 0 ? 7 : i === 1 ? 4 : 3 }); })));
     const all = (await Promise.all(jobs)).filter((L) => L.length), out = []; let used = 0;

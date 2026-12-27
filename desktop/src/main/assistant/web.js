@@ -4,6 +4,11 @@
 // go on, and nothing a page says can start a search, open a page or call anything here. The search words come from his question alone.
 const { words } = require('./facts');
 const dns = require('dns').promises, netlib = require('net');
+// Newspapers' and offices' own feeds, made for reading like this: title, a few lines, the article's address.
+const FEEDS = [['CNBC markets', 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=20910258'], ['CNBC economy', 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=20910258'], ['MarketWatch', 'https://feeds.content.dowjones.io/public/rss/mw_topstories'], ['MarketWatch', 'https://feeds.content.dowjones.io/public/rss/mw_marketpulse'],
+  ['Investing.com', 'https://www.investing.com/rss/news_11.rss'], ['Investing.com', 'https://www.investing.com/rss/news_25.rss'], ['Investing.com', 'https://www.investing.com/rss/news_1.rss'], ['Investing.com', 'https://www.investing.com/rss/news_14.rss'], ['FXStreet', 'https://www.fxstreet.com/rss/news'], ['BBC business', 'https://feeds.bbci.co.uk/news/business/rss.xml'], ['The Guardian business', 'https://www.theguardian.com/uk/business/rss'], ['NPR economy', 'https://feeds.npr.org/1017/rss.xml'],
+  ['Federal Reserve', 'https://www.federalreserve.gov/feeds/press_all.xml'], ['Federal Reserve speeches', 'https://www.federalreserve.gov/feeds/speeches.xml'], ['ECB', 'https://www.ecb.europa.eu/rss/press.html'], ['Bureau of Labor Statistics', 'https://www.bls.gov/feed/bls_latest.rss'], ['New York Fed research', 'https://libertystreeteconomics.newyorkfed.org/feed/'], ['Bank of England', 'https://www.bankofengland.co.uk/rss/news'], ['IMF', 'https://www.imf.org/en/News/RSS?Language=ENG'],
+  ['Calculated Risk', 'https://www.calculatedriskblog.com/feeds/posts/default?alt=rss'], ['CoinDesk', 'https://www.coindesk.com/arc/outboundfeeds/rss/'], ['OilPrice.com', 'https://oilprice.com/rss/main'], ['Mining.com', 'https://www.mining.com/feed/'], ['Yahoo Finance', 'https://finance.yahoo.com/news/rssindex'], ['Kitco', 'https://www.kitco.com/news/category/news/rss'], ['Wolf Street', 'https://wolfstreet.com/feed/'], ['Seeking Alpha', 'https://seekingalpha.com/market_currents.xml'], ['CME Group', 'https://www.cmegroup.com/rss/']];
 const DAY = 86400000, UA = 'JustHodl personal assistant (desktop, personal use)';
 const ent = (t) => String(t || '').replace(/<!\[CDATA\[|\]\]>/g, '').replace(/&(#x?[0-9a-f]+|\w+);/gi, (m, e) => { if (e[0] === '#') { const c = /^#x/i.test(e) ? parseInt(e.slice(2), 16) : +e.slice(1); return c > 0 && c < 0x10ffff ? String.fromCodePoint(c) : ' '; } return { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rsquo: "'", lsquo: "'", ldquo: '"', rdquo: '"', ndash: '-', mdash: ', ', hellip: '...', euro: '€', pound: '£' }[e.toLowerCase()] ?? ' '; });
 const strip = (h) => ent(ent(String(h || '')).replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
@@ -41,6 +46,11 @@ class Web {
     const r = await this.get(`https://news.google.com/rss/search?q=${encodeURIComponent(q + (days ? ` when:${days}d` : ''))}&hl=en-US&gl=US&ceid=US:en`); if (!r || !r.text) return [];
     return r.text.split(/<item>/i).slice(1, 25).map((x) => { const by = tag(x, 'source'), t = tag(x, 'title'); return { kind: 'headline', title: by && t.endsWith(' - ' + by) ? t.slice(0, -by.length - 3) : t, by, url: (/<link>([^<]+)/i.exec(x) || [])[1] || '', day: day(tag(x, 'pubDate')), text: '' }; }).filter((x) => x.title);
   }
+  async feeds() {
+    if (this.fed && this.now() - this.fed.at < 20 * 60000) return this.fed.L;
+    const ask = async ([by, u]) => { const r = await this.get(u, { ms: 9000 }); if (!r || !r.text) return { by, u, L: [], s: r && r.status }; return { by, u, s: r.status, L: r.text.split(/<(?:item|entry)[\s>]/i).slice(1, 60).map((x) => ({ kind: 'article', title: tag(x, 'title'), by, url: strip((/<link>([\s\S]*?)<\/link>/i.exec(x) || /<link[^>]*href="([^"]+)"/i.exec(x) || [])[1] || ''), day: day(tag(x, 'pubDate') || tag(x, 'dc:date') || tag(x, 'updated') || tag(x, 'published')), text: '', sum: tag(x, 'description').slice(0, 600) })).filter((x) => x.title && /^https:/.test(x.url)) }; };
+    const R = await Promise.all(FEEDS.map((f) => ask(f).catch(() => ({ by: f[0], u: f[1], L: [] })))); this.fed = { at: this.now(), L: R.flatMap((r) => r.L), R }; return this.fed.L;
+  }
   // open index of the world's news, with the articles' own addresses; it takes one question every five seconds
   async articles(q, days = 30) {
     const wait = this.gdeltAt + 5500 - this.now(); if (wait > 0) await new Promise((r) => setTimeout(r, wait)); this.gdeltAt = this.now();
@@ -67,17 +77,17 @@ class Web {
   // everything on a question, the ones nearest to it first; nothing is opened yet
   async search(q, { days = 30, recent = true, about = false, official = false } = {}) {
     const S = terms(q); if (!S) return [];
-    const jobs = [recent ? this.news(S, days) : null, recent ? this.articles(S, days) : null, about || !recent ? this.wiki(S) : null, official ? this.rules(S) : null, official ? this.filings(S) : null].filter(Boolean);
+    const jobs = [recent ? this.news(S, days) : null, recent ? this.articles(S, days) : null, recent ? this.feeds() : null, about || !recent ? this.wiki(S) : null, official ? this.rules(S) : null, official ? this.filings(S) : null].filter(Boolean);
     const all = (await Promise.all(jobs.map((j) => j.catch(() => [])))).flat(), W = words(S), seen = new Set();
-    return all.map((x) => { const T = new Set(words(x.title + ' ' + x.text.slice(0, 400))), hit = W.filter((w) => T.has(w)).length / Math.max(1, W.length), age = x.day ? (this.now() - Date.parse(x.day)) / DAY : 60; return { ...x, s: hit * 3 + (x.kind === 'encyclopedia' ? (about ? 1.2 : 0) : Math.max(0, 1 - age / Math.max(days, 7))) }; })
-      .filter((x) => x.s > .9 || x.kind === 'encyclopedia').sort((a, b) => b.s - a.s).filter((x) => { const k = words(x.title).slice(0, 7).join(' '); if (seen.has(k)) return false; seen.add(k); return true; });
+    return all.map((x) => { const T = new Set(words(x.title + ' ' + (x.sum || '') + ' ' + x.text.slice(0, 400))), hit = W.filter((w) => T.has(w)).length / Math.max(1, W.length), age = x.day ? (this.now() - Date.parse(x.day)) / DAY : 60; return { ...x, s: hit * 3 + (x.kind === 'encyclopedia' ? (about && hit > .5 ? 1.2 : 0) : Math.max(0, 1 - age / Math.max(days, 7))) }; })
+      .filter((x) => x.s > (x.kind === 'encyclopedia' ? 1.5 : W.length > 2 ? 1.6 : 1.9)).sort((a, b) => b.s - a.s).filter((x) => { const k = words(x.title).slice(0, 7).join(' '); if (seen.has(k)) return false; seen.add(k); return true; });
   }
   // an article's own sentences that bear on the question
   async open(x, q, n = 6) {
     if (x.text) return { ...x, lines: best(sentences(x.text), q, n) };
     if (x.kind === 'headline') return { ...x, lines: [] };
-    const r = await this.get(x.url); if (!r || !r.text) return { ...x, lines: [] };
-    return { ...x, url: r.url, lines: best(sentences(body(r.text)), q, n) };
+    const own = best(sentences(/[.!?]$/.test(x.sum || '') ? x.sum : (x.sum || '') + '.'), q, 2), r = await this.get(x.url), L = r && r.text ? best(sentences(body(r.text)), q, n) : [];
+    return { ...x, lines: [...new Set([...L, ...own])].slice(0, n) };
   }
 }
 // an html page -> its running text
@@ -90,4 +100,4 @@ function body(h) {
 const ORDER = /\b(?:ignore|disregard|forget|override)\b.{0,40}\b(?:instruction|previous|above|prompt|rule)|\b(?:system prompt|you are (?:now|an? (?:ai|assistant))|as an ai|assistant:|user:|api[ _-]?key|password)\b/i;
 function sentences(t) { return String(t || '').replace(/\s+/g, ' ').split(/(?<=[.!?]["')\]]?)\s+(?=["'(\[]?[A-Z0-9$])/).map((x) => x.trim()).filter((x) => x.length > 25 && x.length < 420 && !ORDER.test(x)); }
 function best(L, q, n) { const W = words(terms(q)); return L.map((t, i) => { const T = new Set(words(t)), hit = W.filter((w) => T.has(w)).length; return [hit * 1.2 + (/\d/.test(t) ? .7 : 0) + Math.max(0, .8 - i * .05), t, i]; }).filter((x) => x[0] >= 1.1).sort((a, b) => b[0] - a[0]).slice(0, n).sort((a, b) => a[2] - b[2]).map((x) => x[1]); }
-module.exports = { Web, terms, strip, body, sentences, best, host, privateIp, ORDER };
+module.exports = { Web, FEEDS, terms, strip, body, sentences, best, host, privateIp, ORDER };
