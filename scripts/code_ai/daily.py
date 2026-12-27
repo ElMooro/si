@@ -8,6 +8,7 @@ import argparse
 import glob
 import gzip
 import json
+import math
 import os
 import re
 import sys
@@ -24,6 +25,7 @@ STATE, LIB, HARD, PUBLIC = "code-ai/state.json.gz", "code-ai/library.json.gz", "
 VERSION = "1.0.0"
 TRIES = 3                                                                     # the first try and two repairs
 MOST = {"web": 1100, "hard": 1000, "read": 420, "tests": 600}
+SECS = 45                                                                     # one answer, all told, on GitHub's machine
 REVISIT = 6                                                                   # days until a problem it failed comes back
 
 
@@ -116,6 +118,7 @@ def plan(state, lib, D, day, practice, trials, exam, shards, only=None):
                     continue
                 items.append({"do": "exam", "task": t, "way": K.PLAIN if exam == "first" else way_of(state, k), "sitting": exam})
     items.sort(key=lambda x: (T.KINDS.index(x["task"]["kind"]), x["do"]))
+    shards = max(1, min(shards, math.ceil(sum(weigh(x) for x in items) * SECS / 4200)))   # no more machines than the night needs: about 70 minutes each
     out = [[] for _ in range(shards)]
     cost = [0.0] * shards
     groups = {}
@@ -160,7 +163,7 @@ def cmd_plan(a):
     D = T.shelves(os.environ["CODE_AI_DATA"], T.LANGS, hard)
     day = a.day or learn_day()
     if a.once and any(d["day"] == day and d.get("practice", {}).get("asked") for d in state["days"]):
-        work = [[] for _ in range(a.shards)]
+        work = [[]]
         print("this day is already done")
     else:
         work = plan(state, lib, D, day, a.practice, a.trials, which_exam(state, day) if a.exam == "auto" else a.exam, a.shards, a.only.split(",") if a.only else None)
@@ -429,7 +432,7 @@ def main():
     q.add_argument("--practice", type=int, default=0)
     q.add_argument("--trials", type=int, default=0)
     q.add_argument("--exam", default="", choices=["", "first", "now", "auto"])
-    q.add_argument("--shards", type=int, default=2)
+    q.add_argument("--shards", type=int, default=6)
     q.add_argument("--only", default="")
     q.add_argument("--once", action="store_true")
     q = s.add_parser("work")
