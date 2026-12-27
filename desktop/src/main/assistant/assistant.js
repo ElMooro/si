@@ -39,6 +39,8 @@ const RULES = `You are Khalid's personal assistant inside his JustHodl app. Answ
 const ABBR = /\b(?:U\.S|U\.K|E\.U|Inc|Corp|Co|Ltd|vs|No|Mr|Ms|Dr|St|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec|approx|est)\.(?=\s)/g, HID = '\u0001';
 function split(t) { return one(t).replace(ABBR, (m) => m.slice(0, -1) + HID).replace(/\s+(\[[\d, ]+\])\s*([.!?])/g, '$2 $1').split(/(?<=[.!?](?:\s?\[[\d,\s]+\])*)\s+(?=[A-Z0-9"$'(])/).reduce((L, s) => { if (/^\[[\d,\s]+\]/.test(s) && L.length) { const m = /^((?:\[[\d,\s]+\]\s*)+)(.*)$/.exec(s); L[L.length - 1] += ' ' + m[1].trim(); if (m[2]) L.push(m[2]); } else L.push(s); return L; }, []).map((x) => x.replaceAll(HID, '.')).filter((x) => /[a-z]/i.test(x)); }
 // whose words they are is not left to the model: a sentence that rests on websites alone names one of them
+// a chart can bear out a figure, never a reason
+const CAUSE = /\b(?:due to|because|on fears|fears? (?:of|that)|amid|driven by|thanks to|after|caused|as (?:the|a|investors|traders)|owing to|on (?:hopes|bets|worries|concerns))\b/i;
 const LOWER = /^(?:The|A|An|It|Its|This|These|Those|There|Some|Many|Most|Higher|Lower|Strong|Stronger|Weak|Weaker|Rising|Falling|Investors|Traders|Analysts|Markets|Stocks|Demand|Gold|Oil|Bets|Expectations)\b/;
 function credit(t, W) { if (!W.length || W.some((w) => t.toLowerCase().includes(String(w.n).toLowerCase().replace(/\.(?:com|org|net)$/, ''))) ) return t; return `According to ${W[0].n}, ${LOWER.test(t) ? t[0].toLowerCase() + t.slice(1) : t}`; }
 // a small model repeats itself: a sentence with no figure that wasn't given yet and mostly the same words is left out
@@ -168,7 +170,7 @@ class Assistant {
     onStep({ step: 'writing' });
     const C = await this.compose(q, facts, { onText, signal, most: light ? 320 : 420, rules: RULES.replace('at most three short sentences', light ? 'at most three short sentences' : 'at most five short sentences').replace(`say "JustHodl's data doesn't answer that"`, 'say that neither JustHodl nor the pages found answer it') + "\n- Facts from JustHodl are measured. Facts from a website are what that site says: write \"according to\" and its name. A reason why something happened is always someone's view: say whose.\n- Start with what the pages say in answer to his question, from at least two different sites when there are, each in a sentence of its own. End with one sentence of JustHodl's own figures." });
     if (!C.parts.length) return done({ ...this.finish({ parts: facts.filter((f) => f.web).slice(0, 3).map((f) => ({ t: `${f.n}: ${f.t}`, f: [facts.indexOf(f) + 1] })) }, facts), plain: true, dropped: C.dropped });
-    const F = this.finish(C, facts); return done({ ...F, parts: F.parts.map((p) => { const s = p.f.map((n) => F.sources[n - 1]), w = s.filter((x) => x.web); return { ...p, t: credit(p.t, w.length === s.length ? w : []), v: !s.length ? '' : !w.length ? 'own' : w.every((x) => x.v === 'confirmed') ? 'confirmed' : 'unchecked' }; }) });
+    const F = this.finish(C, facts); return done({ ...F, parts: F.parts.map((p) => { const s = p.f.map((n) => F.sources[n - 1]), w = s.filter((x) => x.web); return { ...p, t: credit(p.t, w.length === s.length ? w : []), v: !s.length ? '' : !w.length ? 'own' : w.every((x) => x.v === 'confirmed') && numbers(p.t).length ? (CAUSE.test(p.t) ? 'figure' : 'confirmed') : 'unchecked' }; }) });
   }
 
   // ---- a longer piece of work: a plan of questions, each answered (and checked) like any other, then a report built from those answers alone

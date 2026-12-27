@@ -10,7 +10,7 @@ const N_ = require('./numbers');
 const iso = N_.iso, dates = (t) => N_.dates(t).list.filter((d) => d.m && d.y);
 const numbers = (t) => N_.numbers(t).map((x) => ({ v: (x.sign < 0 ? -1 : 1) * x.v, step: x.step, big: x.step > 1 || /illion|[TBM]N?$/i.test(x.raw), unit: x.pct && !/point|pp$/i.test(x.raw) ? '%' : x.bp ? 'bp' : /point|pp$/i.test(x.raw) ? 'pp' : '', at: x.at, end: x.at + x.raw.length + 1, small: x.v <= 12 && Number.isInteger(x.v) && !x.pct && !x.money && !x.bp }));
 const DAY = 86400000, day = (t) => new Date(t).toISOString().slice(0, 10), utc = Date.UTC;
-const GUESS = /\b(?:will|would|could|should|might|may (?!\d)|expects?|expected|forecasts?|predicts?|predicted|target(?:s|ed)?|projected|estimates?|likely|if|unless|outlook|sees|bets?|possible|potential|aims?|plans?)\b/i;
+const GUESS = /\b(?:will|would|could|should|might|may (?!\d)|expects?|expected|forecasts?|predicts?|predicted|target(?:s|ed)?|projected|estimates?|likely|if|unless|outlook|sees|bets?|possible|potential|aims?|plans?|optimistic|hop(?:e|es|ing)|call(?:s|ing) for|eyes|path to|way to|heading (?:to|for|toward)|when(?:ever)?)\b/i;
 const DOWN = /\b(?:fell|falls?|fallen|falling|drop(?:s|ped|ping)?|slid|slides?|sliding|slump(?:s|ed)?|declin(?:e|es|ed|ing)|los(?:t|es|ing)|loss|down|tumbl(?:e|es|ed|ing)|plung(?:e|es|ed|ing)|sank|sinks?|shed|crash(?:es|ed)?|retreat(?:s|ed)?|eas(?:ed|es)|decreas\w+|lower)\b/i, UP = /\b(?:rose|rises?|risen|rising|gain(?:s|ed|ing)?|climb(?:s|ed|ing)?|jump(?:s|ed|ing)?|surg(?:e|es|ed|ing)|rall(?:y|ies|ied)|up|advanc(?:e|es|ed)|added|adds|soar(?:s|ed|ing)?|increas\w+|higher|grew|grows?|growth)\b/i;
 const LEVEL = /\b(?:at|to|near|around|about|above|below|of|is|was|are|were|stood|stands|hit|reached|closed|trading|traded|settled|ended|touched)\s+(?:a |an |just |roughly |about |around |nearly |almost |as (?:high|low) as )*$/i;
 const EXTREME = /\b(highest|lowest|strongest|weakest)\b[^.;]{0,45}?\b(?:since\s+(?:(?:early|late|mid)[- ]?)?(?:([A-Z][a-z]{2,8})\.?\s+)?((?:19|20)\d\d)|in\s+(?:more than |over |about |nearly |almost )?(\d+|a|two|three|four|five|six|seven|eight|nine|ten|twelve|eighteen)\s+(week|month|year|decade)s?)\b/i;
@@ -20,8 +20,11 @@ const DOW = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', '
 // "gold imports", "oil output", "UK inflation", "a trillion dollar company": the word is there, the price or the US figure isn't
 const OTHER = /^\W{0,3}(?:'s |’s )?(?:\w+\s){0,1}?(?:imports?|exports?|demand|miners?|mining|mines|etfs?|funds?|reserves?|production|output|holdings?|sales|stocks?|shares|purchases?|buying|consumption|inventor(?:y|ies)|stockpiles?|jewel\w+|positions?|volumes?|options|weekly rsi|rsi|bars|coins|compan(?:y|ies)|giants?|majors?|producers?|refiner\w*|tankers?|supply|supplies|rigs|expectations?|swaps?|loans?|bills?|bets|futures (?:open|volume)|medal|treasur(?:y|ies) (?:holdings|company))\b/i;
 const ABROAD = /\b(?:uk|u\.k\.|britain|british|euro ?-?(?:zone|area)|european?|german|germany|france|french|italian|italy|spain|spanish|japan|japanese|china|chinese|india|indian|canada|canadian|australian?|turkish|turkey|brazil\w*|mexic\w+|korean?|swiss|russian?|argentin\w+|global|world|tokyo|shanghai|food|energy|wage|services|shelter|youth|california|texas|new york)\W+(?:\w+\W+){0,3}?$/i;
-const aside = (s, text) => { const m = s.re.exec(text); if (!m) return false; const pre = text.slice(0, m.index), post = text.slice(m.index + m[0].length); if (s.src === 'y' && OTHER.test(post)) return true; if (s.src === 'f' && (ABROAD.test(pre.slice(-45)) || /^\W{0,2}(?:in|across|of) (?:the )?(?:uk|euro|germany|france|italy|spain|japan|china|india|canada|australia|turkey|brazil|mexico|korea|tokyo)/i.test(post) || /^\W{0,2}(?:expect|adjusted|protected|linked|swap)/i.test(post))) return true; return s.id === 'DX-Y.NYB' && /(?:[mbtr]illion|hundred|thousand|\d)[- ]$|\b(?:australian|canadian|hong kong|singapore|new zealand|taiwan|top|the|per) $/i.test(pre) && !/\b(?:us|u\.s\.|the) $/i.test(pre); };
+const aside = (s, text) => { const m = s.re.exec(text); if (!m) return false; const pre = text.slice(0, m.index), post = text.slice(m.index + m[0].length); if (s.src === 'y' && OTHER.test(post)) return true; if (s.src === 'f' && (ABROAD.test(pre.slice(-45)) || /^\W{0,2}(?:in|across|of) (?:the )?(?:uk|euro|germany|france|italy|spain|japan|china|india|canada|australia|turkey|brazil|mexico|korea|tokyo)/i.test(post) || /^\W{0,2}(?:expect|adjusted|protected|linked|swap)/i.test(post))) return true; if (s.id === 'CPIAUCSL' && /personal consumption|\bpce\b/i.test(text)) return true; return s.id === 'DX-Y.NYB' && /(?:[mbtr]illion|hundred|thousand|\d)[- ]$|\b(?:australian|canadian|hong kong|singapore|new zealand|taiwan|top|the|per) $/i.test(pre) && !/\b(?:us|u\.s\.|the) $/i.test(pre); };
 
+// "wrong" is a hard word: it is said only of a plain statement about a named or present day. Questions, habits, averages and looks back at
+// other years may well be right about something else, so JustHodl's figure is shown beside them and nothing is called wrong.
+const VAGUE = /\?|\b(?:on average|averag\w+|historical(?:ly)?|typical(?:ly)?|usual(?:ly)?|median|every time|each time|years? ago|back (?:in|then|when)|at one point|once|earlier this|previous(?:ly)?|past (?:crash|cris|bear|bull|cycle)\w*|first time|seasonal\w*|inflation-adjusted|in real terms|in (?:euros?|pounds?|yen|rupees|yuan|dirhams?)|futures curve|per (?:gram|kilo\w*|tola))\b/i;
 // the days a sentence speaks of. seen: the day it was written. -> {a, b, how, exact} (exact: named in the sentence itself)
 function span(s, seen) {
   const D = dates(s); if (D.length) { const d = D[0], a = Date.parse(iso(d)), b = d.d ? a : utc(d.y, d.m, 0); return { a, b, exact: true, how: d.d ? 'day' : 'month' }; }
@@ -34,12 +37,14 @@ function span(s, seen) {
 function stretch(s, sp) {
   let m;
   if ((m = /\bsince\s+(?:the (?:start|beginning) of\s+)?((?:19|20)\d\d)\b/i.exec(s))) return { from: utc(+m[1], 0, 1), w: 'since ' + m[1] };
+  if (/\b(?:since the (?:start|beginning|end|turn) of (?:this|the|last) month|month[- ]to[- ]date|so far (?:this month|in (?:january|february|march|april|may|june|july|august|september|october|november|december)))\b/i.test(s)) return { mtd: true, w: 'since the start of the month' };
+  if (/\bsince the (?:start|beginning) of (?:this|the) year\b/i.test(s)) return { ytd: true, w: 'this year' };
   if (/\b(?:this year|so far (?:this|in) (?:year|20\d\d)|year[- ]to[- ]date|ytd|since january|on the year(?! earlier))\b/i.test(s)) return { ytd: true, w: 'this year' };
   if (/\b(?:from a year (?:earlier|ago)|year[- ]over[- ]year|year[- ]on[- ]year|yoy|annual(?:ly)?|over (?:the )?(?:past|last) (?:year|12 months|twelve months)|in (?:the )?(?:past|last) (?:year|12 months)|from (?:the )?(?:same|previous|prior) (?:month|period|quarter)? ?(?:last|a|of the previous)? ?year)\b/i.test(s)) return { months: 12, w: 'over a year' };
   if ((m = /\b(?:over|in|during|for) (?:the )?(?:past|last) (\d+|two|three|four|five|six|nine|ten) (day|week|month|year)s?\b/i.exec(s))) { const n = NUMW[m[1].toLowerCase()] || +m[1]; return m[2] === 'day' ? { days: n, w: `over ${n} days` } : m[2] === 'week' ? { days: 7 * n, w: `over ${n} weeks` } : { months: m[2] === 'year' ? 12 * n : n, w: `over ${n} ${m[2]}s` }; }
   if (/\b(?:this|the|last|past|for the|on the|a) quarter\b/i.test(s)) return { months: 3, w: 'over the quarter' };
-  if (/\b(?:this|last|past|for the|on the|over the|a) month\b|\bmonthly\b/i.test(s)) return { months: 1, w: 'over the month' };
-  if (/\b(?:this|last|past|for the|on the|over the|a) week\b|\bweekly\b/i.test(s)) return { days: 7, w: 'over the week' };
+  if (/\b(?:this|last|past|for the|on the|over the|a) month\b|\bmonthly\b/i.test(s)) return { months: 1, w: 'over the month', also: /\bthis month\b/i.test(s) ? { mtd: true, w: 'since the start of the month' } : null };
+  if (/\b(?:this|last|past|for the|on the|over the|a) week\b|\bweekly\b/i.test(s)) return { days: 7, w: 'over the week', also: /\bthis week\b/i.test(s) ? { wtd: true, w: 'since the last week\'s close' } : null };
   if (sp.how === 'year') return { year: new Date(sp.a).getUTCFullYear(), w: 'in ' + new Date(sp.a).getUTCFullYear() };
   if (sp.how === 'month') return { months: 1, w: 'in the month' };
   if (sp.how === 'day' || /\b(?:today|on the day|session|overnight|intraday|settled|closed)\b/i.test(s)) return { one: true, w: 'on the day' };
@@ -52,13 +57,16 @@ const yoy = (P, x) => { const d = new Date(x[0]); d.setUTCFullYear(d.getUTCFullY
 const fix = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toLocaleString('en-US', { maximumFractionDigits: d }), pct = (v) => `${v < 0 ? '-' : '+'}${fix(Math.abs(v))}%`;
 
 // s: sentence, seen: the day it was written (ms), get(series) -> [[time, value]], extra: more series (a stock he asked about)
-async function check(text, { seen = Date.now(), get, extra = [], now = Date.now() } = {}) {
+async function check(text, o = {}) {
+  const r = await test_(text, o); if (r.v === 'contradicted' && VAGUE.test(text)) return { ...r, v: 'unchecked', why: /already/.test(r.why) ? r.why + ', so this may be an older article' : "it may speak of another time or measure than JustHodl's figure" }; return r;
+}
+async function test_(text, { seen = Date.now(), get, extra = [], now = Date.now() } = {}) {
   const out = (v, why, own = '', series = null) => ({ v, why, own, series: series ? { n: series.n, id: series.id, chart: chartId(series) } : null });
   const A = [...extra.filter((e) => e.re.test(text)), ...named(text)], S = A.filter((x) => !aside(x, text)), N = numbers(text).filter((x) => !x.small || x.unit === '%');
   const ext = EXTREME.exec(text);
   if (!S.length) return out('unchecked', A.length ? `it isn't about ${A[0].n} itself` : "JustHodl's price and official series hold no figure for this");
   if (S.length > 1 && !ext && N.length > 1) { const parts = text.split(/;|, (?:while|but|and|as)\b|\bwhile\b|\bwhereas\b/i); if (parts.length > 1) { const R = []; for (const p of parts) if (numbers(p).length && named(p).length <= 1) R.push(await check(p, { seen, get, extra, now })); const bad = R.find((r) => r.v === 'contradicted'), good = R.filter((r) => r.v === 'confirmed'); if (bad) return bad; if (good.length && good.length === R.length) return { ...good[0], own: good.map((g) => g.own).join(' ') }; if (good.length) return out('unchecked', `only part of it could be checked: ${good.map((g) => g.own).join(' ')}`, good.map((g) => g.own).join(' '), S[0]); } }
-  const s = S[0]; if (!N.length && !ext) { const after = text.slice(s.re.exec(text).index).replace(s.re, '').slice(0, 45), mv = DOWN.test(after) !== UP.test(after); if (!mv || GUESS.test(text)) return out('unchecked', 'it gives no figure to check'); }
+  const s = S[0]; if (!N.length && !ext) { const after = text.slice(s.re.exec(text).index).replace(s.re, '').slice(0, 45), mv = DOWN.test(after) !== UP.test(after); if (!mv || GUESS.test(text) || s.re.exec(text).index > 45 || text.length > 140) return out('unchecked', 'it gives no figure to check'); }
   const guess = (x) => GUESS.test(text.slice(0, x.at)) || /^\W{0,2}(?:\w+ ){0,2}(?:target|forecast|by (?:20(?:2[7-9]|[3-9]\d)|year-?end|next))/i.test(text.slice(x.end)), F = N.filter((x) => !guess(x)); if (N.length && !F.length || !N.length && GUESS.test(text)) return out('unchecked', 'it is a forecast or an opinion');
   if (dates(text).some((d) => utc(d.y, d.m - 1, d.d || 1) > now) || new RegExp(`\\bin (?:${new Date(now).getUTCFullYear() + 1}|20[3-9]\\d)\\b`).test(text)) return out('unchecked', 'it speaks of a day still to come');
   let P; try { P = await get(s); } catch (e) { P = null; } if (!P || P.length < 3) return out('unchecked', `${s.n} couldn't be read just now`);
@@ -79,7 +87,7 @@ async function check(text, { seen = Date.now(), get, extra = [], now = Date.now(
   for (const x of F) {
     const before = text.slice(Math.max(0, x.at - 40), x.at), moveish = /^(?:%|bp|pp)$/.test(x.unit) && ((DOWN.test(before) || UP.test(before)) && !/\bto\s+(?:a |about |around |just |nearly )?\$?$/i.test(before) || /^\s*(?:lower|higher|gain|drop|decline|rise|fall|increase|decrease|loss|jump|slide)\b/i.test(text.slice(x.end)));
     let r = null;
-    if (moveish && !isYoy(s) && (x.unit === '%' && !isRate(s) && s.unit !== 'pc' || (x.unit === 'bp' || x.unit === 'pp') && (isRate(s) || s.unit === 'pc'))) r = movedBy(s, P, x, before + text.slice(x.end, x.end + 40), stretch(text, sp), sp, slow, out);
+    if (moveish && !isYoy(s) && (x.unit === '%' && !isRate(s) && s.unit !== 'pc' || (x.unit === 'bp' || x.unit === 'pp') && (isRate(s) || s.unit === 'pc'))) r = movedBy(s, P, x, before, text.slice(x.end, x.end + 40), stretchOf(text, x, sp), sp, slow, out);
     else if (sameKind(s, x) && (LEVEL.test(before) || !moveish || isYoy(s))) r = stoodAt(s, P, x, sp, slow, out, text);
     if (r && (!best || rank[r.v] > rank[best.v])) best = r;
   }
@@ -105,18 +113,23 @@ const isPlausible = (s, v, lo, hi) => (isRate(s) || isYoy(s) || s.unit === 'pc' 
 function changed(s, P, st, sp) {
   const end = at(P, sp.how === 'year' && !st.from ? sp.b + DAY - 1 : sp.b + DAY - 1); if (!end || sp.b - end[0] > 8 * DAY && end !== P[P.length - 1]) return null; let a;
   const d = new Date(end[0]);
-  if (st.one) a = P[P.indexOf(end) - 1]; else if (st.ytd) a = at(P, utc(d.getUTCFullYear(), 0, 1) - 1); else if (st.year) a = at(P, utc(st.year, 0, 1) - 1); else if (st.from) a = P.find((p) => p[0] >= st.from); else if (st.days) a = at(P, end[0] - st.days * DAY); else { const e = new Date(end[0]); e.setUTCMonth(e.getUTCMonth() - st.months); a = at(P, e.getTime()); }
+  if (st.one) a = P[P.indexOf(end) - 1]; else if (st.mtd) a = at(P, utc(d.getUTCFullYear(), d.getUTCMonth(), 1) - 1); else if (st.wtd) a = at(P, Date.parse(day(end[0])) - (new Date(end[0]).getUTCDay() || 7) * DAY); else if (st.ytd) a = at(P, utc(d.getUTCFullYear(), 0, 1) - 1); else if (st.year) a = at(P, utc(st.year, 0, 1) - 1); else if (st.from) a = P.find((p) => p[0] >= st.from); else if (st.days) a = at(P, end[0] - st.days * DAY); else { const e = new Date(end[0]); e.setUTCMonth(e.getUTCMonth() - st.months); a = at(P, e.getTime()); }
   if (!a || a === end) return null; const v = isRate(s) || s.unit === 'pc' ? end[1] - a[1] : (end[1] / a[1] - 1) * 100;
   return { v, a, end, text: `${s.n} went from ${show(s, a[1])} (${day(a[0])}) to ${show(s, end[1])} (${day(end[0])}), ${isRate(s) || s.unit === 'pc' ? `${v < 0 ? '-' : '+'}${fix(Math.abs(v), 2)} points` : pct(v)}.` };
 }
-function movedBy(s, P, x, near, st, sp, slow, out) {
+// "rose 0.3% on Thursday ... its best month": the words next to the figure say over what time, the rest of the sentence only when they don't
+function stretchOf(text, x, sp) { const cut = text.slice(Math.max(0, x.at - 45), x.end + 45).replace(/^\S*\s/, ''), own = span(cut, sp.b), st = stretch(cut, own.exact ? own : { how: '' }); return st || (stretch(text, sp) ? { ...stretch(text, sp), far: true } : null); }
+function movedBy(s, P, x, pre, post, st, sp, slow, out) {
+  if (st && st.also) { const [a, b] = [st, st.also].map((t) => movedBy(s, P, x, pre, post, { ...t, also: null }, sp, slow, out)); return a.v === 'confirmed' ? a : b.v === 'confirmed' ? b : a.v === b.v ? a : a.v === 'contradicted' ? b : a; }
   if (!st) return out('unchecked', "it doesn't say over what time");
   if (st.one && slow) return out('unchecked', `${s.n} isn't a daily figure`);
   const c = changed(s, P, st, sp); if (!c) return out('unchecked', `no ${s.n} readings for that span`);
-  const dn = DOWN.test(near) && !UP.test(near), up = UP.test(near) && !DOWN.test(near), size = Math.abs(x.unit === 'bp' ? x.v / 100 : x.v), want = dn ? -size : up ? size : x.v, rate_ = isRate(s) || s.unit === 'pc';
+  const near = DOWN.test(pre) !== UP.test(pre) ? pre : pre + post, dn = DOWN.test(near) && !UP.test(near), up = UP.test(near) && !DOWN.test(near), size = Math.abs(x.unit === 'bp' ? x.v / 100 : x.v), want = dn ? -size : up ? size : x.v, rate_ = isRate(s) || s.unit === 'pc';
   const tol = rate_ ? Math.max(.04, size * .15) : Math.max(st.one ? .35 : st.days ? 1 : 1.6, size * .12), off = Math.abs(c.v - want), far = Math.max(rate_ ? .15 : st.one ? 1 : 3, size * .45), other = Math.sign(c.v) !== Math.sign(want) && Math.abs(c.v) > (rate_ ? .05 : .5);
   if (off <= tol) return out('confirmed', `the same ${st.w}`, c.text, s);
+  if (/\b(?:more than|over|at least|above)\s+\$?$/i.test(pre) && Math.sign(c.v) === Math.sign(want) && Math.abs(c.v) >= size) return out(Math.abs(c.v) < size * 1.6 + 1 ? 'confirmed' : 'unchecked', `the same ${st.w}`, c.text, s);
+  if (st.far || !(dn || up)) return out('unchecked', "it doesn't say clearly over what time or which way", c.text, s);
   if (off > far || other && off > tol * 1.5) return out('contradicted', `JustHodl shows another move ${st.w}`, c.text, s);
   return out('unchecked', `near JustHodl's move ${st.w}, but not the same (it may count from another hour or day)`, c.text, s);
 }
-module.exports = { check, span, stretch, GUESS };
+module.exports = { check, span, stretch, stretchOf, GUESS, VAGUE };
