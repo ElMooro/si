@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import multiprocessing
 import os
+import pickle
 import sys
 import time
 from datetime import datetime, timedelta, timezone
@@ -20,6 +21,7 @@ import attention  # noqa: E402
 import brain as B  # noqa: E402
 import cross as C  # noqa: E402
 import grades as G  # noqa: E402
+import health  # noqa: E402
 import learn as L  # noqa: E402
 import mistakes as E  # noqa: E402
 import models as M  # noqa: E402
@@ -32,12 +34,13 @@ import targets as T  # noqa: E402
 import versions as V  # noqa: E402
 import web  # noqa: E402
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 DOC, CALLS, PCALLS, GRADES = "data/market-ai.json", S.PUB + "calls/%s.json", S.PRIV + "calls/%s.json", S.PRIV + "grades.json"
 HIST, STAND, LOG = S.PUB + "history.json", S.PRIV + "standing.json", S.PRIV + "log.json"
 ORDER = "each on everything"
 STUDIED = {"stocks": ("trees, taught on 1 month", "fwd1", 1), "funds": ("trees, taught on 3 months", "fwd3", 3)}   # picked on 2003-2010
 OTHER_TRIES = 14 + 14 + 9 + 24   # orders and odds of the markets, seven rankings each of stocks and funds, nine band widths, corrections, notes and lookups
+CLAIMS, ORDERS, HANDED = S.PRIV + "claims/ledger.json", S.PRIV + "school/order.npz", "/tmp/market_ai_gathered.pkl"      # what school.py leaves for this run, and this run for it
 T0 = time.time()
 
 
@@ -295,7 +298,8 @@ def main():
         rules = sorted(kept["rules"].values(), key=lambda r: -r["n"])[:400]
         verdict = B.test(rules, data, now.strftime("%Y-%m"))
         good = [r for r in rules if verdict[B.fingerprint(r)]["verdict"] in ("held", "held_thin")]
-        his = B.readings(list(B.RL.RULES2) + rules, data)
+        held = (S.get(CLAIMS, S.PRIVATE) or {}).get("held_rules")          # school.py's list: from notes, videos and the web, only what held up on JustHodl's own data
+        his = B.readings(good if held is None else held, data)
         count = {}
         for v in verdict.values():
             count[v["verdict"]] = count.get(v["verdict"], 0) + 1
@@ -322,6 +326,10 @@ def main():
     if own_n < 0.8 * (prev.get("own_readings") or 0):
         log("STOP: far fewer readings than last time (%d against %d); nothing is changed" % (own_n, prev["own_readings"]))
         return 1
+    with open(HANDED, "wb") as f:                      # for school.py, which runs next on this machine
+        pickle.dump({k: v for k, v in P.items() if k not in ("X", "names")}, f, protocol=4)
+    if not dry:
+        health.keep(P["ser"], P["px"])
     ts = W["ts"] = T.macro_targets(P)
     stand, new = S.get(STAND, S.PRIVATE) or {}, {}
     # ---- grade what has matured
@@ -493,8 +501,7 @@ def main():
     # ---- the diary: what this day brought (progress.py)
     got, seen = D.fresh_readings(P["ser"], diary.get("seen") or {})
     names_of = {v["id"]: v["name"] for v in news["diary"]}
-    helps = ([{"what": "with your notes", "on": m["name"]} for m in macro if m["notes"] and m["notes"]["gain"] > 0 and (m["notes"]["luck"] or 1) < .05 / len(macro)]
-             + [{"what": "with the web", "on": m["name"]} for m in macro if m["web"] and m["web"]["gain"] > 0 and (m["web"]["luck"] or 1) < .05 / len(macro)] + news["helps"])
+    helps = ([{"what": "with the web", "on": m["name"]} for m in macro if m["web"] and m["web"]["gain"] > 0 and (m["web"]["luck"] or 1) < .05 / len(macro)] + news["helps"])        # ideas that held up were picked knowing how the past went, so only live grades can say that they help
     known = diary.get("helps")
     entry = {"day": day, "studied": True, "closed": closed, "as_of": as_of, "runs": [now.isoformat(timespec="seconds")],
              "data": {"readings": len(P["ser"]), "points": sum(got.values()) if diary.get("seen") else None, "groups": {M.GROUPS.get(g, g): n for g, n in got.items()}, "new_series": len([x for x in seen if x not in diary["seen"]]) if diary.get("seen") else None},
@@ -541,6 +548,7 @@ def main():
             stand[k]["way"] = w
     if kept:
         S.put(B.KEPT, kept, S.PRIVATE)
+    S.put_npz(ORDERS, ids=np.array(",".join(ids)), days=P["days"], s=osc)
     S.put(GRADES, done, S.PRIVATE)
     S.put(LOG, book, S.PRIVATE)
     S.put(STAND, stand, S.PRIVATE)
