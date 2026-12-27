@@ -177,6 +177,10 @@ class Nights(unittest.TestCase):
         self.assertEqual((N.compare(st["exam"])["n"], N.compare(st["exam"])["first"]), (13, 5))
         self.assertEqual(N.which_exam(st, D, "2026-12-29"), "helper")
 
+    def test_the_question_reads_well(self):
+        self.assertEqual(N.asked("[link text](https:// [link text](https:// [link text](https://)))write a function"), "write a function")
+        self.assertEqual(N.asked("sql: Give the names"), "Give the names")
+
     def test_better_needs_more_than_luck(self):
         X = {"first": {"go": {"day": "d", "r": {str(i): i >= 9 for i in range(20)}}}, "now": {"go": {"day": "d", "r": {str(i): i >= 5 for i in range(20)}}}}
         self.assertEqual(N.verdict(N.compare(X)), "same")                    # 4 won, 0 lost: one in sixteen

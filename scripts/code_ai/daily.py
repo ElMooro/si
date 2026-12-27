@@ -456,6 +456,11 @@ def verdict(c):
     return "same"
 
 
+def asked(words):
+    """The question as a person would read it: without the label it is looked up by, and without a bit of broken markup in the public set."""
+    return re.sub(r"^(?:sql|pandas|shell|web page|python|javascript|what a program gives): ", "", re.sub(r"(?:\[link text\]\(https://\s*)+\)*\s*", "", words)).strip()[:260]
+
+
 def public(state, lib):
     """data/code-ai.json: scores, counts and rules in the AI's own words; no key, no note, nothing licensed."""
     c = compare(state["exam"])
@@ -477,7 +482,7 @@ def public(state, lib):
                   way=state["ways"].get(k), trial={i: w for i, w in state["trials"].get(k, {}).items() if i != "plain"}, helper=sum(state["exam"]["helper"].get(k, {}).get("r", {}).values()) if state["exam"]["helper"].get(k) else None) for k in T.KINDS]
     fixed = [s for s in lib["solved"] if s.get("tries", 1) > 1 and s["kind"] != "read" and not s.get("by")]
     H = [k for k in T.KINDS if state["exam"]["helper"].get(k)]
-    sample = [{"kind": s["kind"], "day": s["day"], "ask": s["words"][:260], "answer": s["answer"][:1500], "tries": s["tries"]} for s in fixed[-6:]][::-1]
+    sample = [{"kind": s["kind"], "day": s["day"], "ask": asked(s["words"]), "answer": s["answer"][:1500], "tries": s["tries"]} for s in fixed[-6:]][::-1]
     return {"version": state["version"], "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "start": state["start"], "models": {w: dict(m, label=M.LABEL.get(m["name"], m["name"])) for w, m in state["models"].items()}, "helper_exam": {"n": sum(len(state["exam"]["helper"][k]["r"]) for k in H), "now": sum(sum(state["exam"]["helper"][k]["r"].values()) for k in H)} if H else None, "exam": {q: c[q] for q in ("n", "first", "now", "win", "loss", "p")}, "verdict": verdict(c),
             "sittings": state["exam"]["sittings"][-60:], "kinds": kinds, "days": days[-150:], "lessons": [{"kind": x["kind"], "text": x["text"], "day": x["day"], "seen": x.get("seen", 1), "used": bool((state["ways"].get(x["kind"]) or {}).get("lessons"))} for x in lib["lessons"]][-400:][::-1], "samples": sample,
             "totals": {"days": len(days), "studied": len(st), "asked": sum(d["practice"]["asked"] for d in st), "first": sum(d["practice"]["first"] for d in st), "fixed": sum(d["practice"]["fixed"] for d in st), "solved": sum(not s.get("by") for s in lib["solved"]), "september": sum(s.get("by") == "september" for s in lib["solved"]), "taught": sum(s.get("by") == "helper" for s in lib["solved"]), "lessons": len(lib["lessons"]),
