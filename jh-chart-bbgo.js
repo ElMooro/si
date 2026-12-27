@@ -549,6 +549,7 @@
     { id: "WDAT", n: "Data providers and world data map", g: "System", href: "/data.html" },
     { id: "DIRP", n: "Directory · every page", g: "System", href: "/directory.html" },
     { id: "AIDK", n: "AI desk", g: "System", href: "/ai.html" },
+    { id: "ASK", n: "My assistant · ask it a question, send it to research, give it a project", g: "Ideas & discovery", href: "/assistant.html" },
     { id: "MYAI", n: "My AI model · what it learned today and up until now, and whether it got better", g: "Ideas & discovery", href: "/ai-progress.html" },
     { id: "PRED", n: "Market AI · today's odds, asset classes, stocks and ETFs, its record", g: "Ideas & discovery", href: "/ai.html#mai" },
     { id: "BRAN", n: "Brain", g: "System", href: "/brain.html" },

@@ -43,6 +43,16 @@ if (onSite()) {
       set: (x) => ipcRenderer.invoke('page:coding:set', { ...(typeof x.on === 'boolean' ? { on: x.on } : {}), ...(typeof x.gentle === 'boolean' ? { gentle: x.gentle } : {}) }),
       on: (fn) => { const h = (_e, s) => { try { fn(s); } catch (x) { /* the page's own fault */ } }; ipcRenderer.on('page:coding:at', h); return () => ipcRenderer.removeListener('page:coding:at', h); },
     },
+    // Khalid 2026-12-27: his personal assistant answers on this computer (src/main/assistant/); assistant.html shows it.
+    assistant: {
+      ...Object.fromEntries(['state', 'stop', 'bring', 'stopBring', 'test'].map((k) => [k, () => ipcRenderer.invoke('page:assistant:' + k)])),
+      ask: (x) => ipcRenderer.invoke('page:assistant:ask', { q: String((x || {}).q || '').slice(0, 1500), mode: String((x || {}).mode || ''), chat: String((x || {}).chat || '') }),
+      ...Object.fromEntries(['chat', 'drop', 'project', 'unwish'].map((k) => [k, (i) => ipcRenderer.invoke('page:assistant:' + k, String(i || ''))])),
+      thumb: (x) => ipcRenderer.invoke('page:assistant:thumb', { chat: String(x.chat || ''), n: Number(x.n) || 0, good: !!x.good, note: String(x.note || '').slice(0, 500) }),
+      practice: (on) => ipcRenderer.invoke('page:assistant:practice', !!on),
+      projectDo: (i, what) => ipcRenderer.invoke('page:assistant:projectDo', String(i || ''), String(what || '')),
+      on: (fn) => { const h = (_e, s) => { try { fn(s); } catch (x) { /* the page's own fault */ } }; ipcRenderer.on('page:assistant:at', h); return () => ipcRenderer.removeListener('page:assistant:at', h); },
+    },
     setIconOrder: (o) => ipcRenderer.invoke('page:setIconOrder', o && typeof o === 'object' ? { order: Array.isArray(o.order) ? o.order.slice(0, 80).map(String) : [], ts: Number(o.ts) || 0 } : null),
   });
 }
