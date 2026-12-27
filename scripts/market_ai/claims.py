@@ -367,8 +367,8 @@ def note(led, c, status, why, src, day):
         k = led["claims"][c["id"]] = {"kind": c["kind"], "words": c["words"], "first": day, "src": []}
         if c["kind"] == "fact":
             k["key"] = c["key"]
-    if not any(s.get("type") == src["type"] and s.get("by") == src.get("by") and s.get("url") == src.get("url") for s in k["src"]) and len(k["src"]) < 6:
-        k["src"].append({a: src[a] for a in ("type", "by", "url", "when") if src.get(a)})
+    if not any(s.get("type") == src["type"] and s.get("by") == src.get("by") and s.get("url") == src.get("url") and s.get("v") == src.get("v") for s in k["src"]) and len(k["src"]) < 6:
+        k["src"].append({a: src[a] for a in ("type", "by", "url", "when", "v") if src.get(a)})
     if k.get("status") not in (None, status):
         k["was"], k["turned"] = k["status"], day
     k.update(status=status, why=why, checked=day, words=c["words"])

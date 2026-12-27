@@ -379,7 +379,7 @@ def read_and_check(today, weak, st, dry):
         z["rule"]["words"] = r["words"]
         if src not in z["src"] and len(z["src"]) < 6:
             z["src"].append(src)
-    seen_v = {}
+    seen_v, unsure = {}, set()
     for x in ns:
         t = int(x.get("created") or 0)
         v = B.video_of(x)
@@ -393,12 +393,14 @@ def read_and_check(today, weak, st, dry):
         if any("doubt" not in p for p in parts):                         # its accuracy check hasn't finished: nothing in it counts yet
             n["videos_wait"] += 1
             continue
-        h = hashlib.sha1("|".join(sorted(str(p.get("text")) + str(p.get("doubt")) for p in parts)).encode()).hexdigest()[:16]
+        h = hashlib.sha1("|".join(sorted(str(p.get("text")) + str(p.get("doubt")) + str(p.get("compared")) for p in parts)).encode()).hexdigest()[:16]
         if vids.get(v) == h:
             continue
         for led_c in list(led.get("claims", {}).values()) + list(rules.values()):    # a corrected transcript replaces what was read before
             led_c["src"] = [s for s in led_c["src"] if s.get("v") != v]
         src = {"type": "video", "v": v}
+        if not all(p.get("compared") is True for p in parts):             # not yet held against the sound: a number in it may be misheard
+            unsure.add(v)
         add(" ".join(N.without_doubt(str(p.get("text") or ""), p.get("doubt")) for p in sorted(parts, key=lambda p: int(re.sub(r"\D", "", str(p.get("id") or "0").rsplit("-", 1)[-1]) or 0))), said_on(parts[0]), src)
         vids[v] = h
         n["videos_new"] += 1
@@ -415,6 +417,8 @@ def read_and_check(today, weak, st, dry):
     N.prefetch([c for c, _ in cs])
     for c, src in cs:
         s, w = N.verify(c)
+        if s == N.FAILED and src.get("v") in unsure:
+            s, w = N.OPEN, "the transcript's numbers haven't been held against the sound yet, so the video may not have said it"
         N.note(led, c, s, w, src, today)
     rs = [z["rule"] for z in rules.values() if z["src"]]
     verdicts, data, tg = N.test_rules(rs)

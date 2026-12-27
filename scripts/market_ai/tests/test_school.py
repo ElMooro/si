@@ -213,6 +213,12 @@ class Checked(unittest.TestCase):
         self.assertEqual([c["status"] for c in facts], ["held"])
         self.assertNotIn("abc", str(doc))                                   # no video is named on the page
 
+    def test_a_number_not_held_against_the_sound_is_not_called_false(self):
+        v = {"id": "yt-abc-1", "kind": "video", "video": "abc", "created": 1616000000000, "doubt": [], "text": "The VIX closed at 55 on March 16, 2020."}
+        for sure, want in ((False, "open"), (True, "failed")):
+            _, led = self.run_it([dict(v, compared=sure)])
+            self.assertEqual([(c["status"], c["src"][0]["v"]) for k, c in led["claims"].items() if k.startswith("fact")], [(want, "abc")])
+
     def test_no_word_of_a_note_is_published(self):
         doc, _ = self.run_it([{"id": "n", "created": 1616000000000, "text": "My secret plan is zebra. The VIX closed at 80 on March 16, 2020, zebra."}])
         self.assertNotIn("zebra", str(doc))
