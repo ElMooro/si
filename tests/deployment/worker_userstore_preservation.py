@@ -66,8 +66,21 @@ def peel_massive_standin(raw, file):
     assert hashlib.sha256(raw.encode()).hexdigest() == t['before_sha256'], file
     return raw
 
+def peel_ai_practice(raw, file):
+    """2026-12-27: the desk of the coding AI's practice; same peel as peelAiPractice in the .cjs helper (the newest layer, taken off inside peel_brain_videos)."""
+    t = json.loads((R/'tests/fixtures/worker-ai-practice/transition.json').read_bytes())
+    if file != t['path'] or hashlib.sha256(raw.encode()).hexdigest() != t['after_sha256']:
+        return raw
+    for e in reversed(t['replacements']):
+        assert raw.count(e['after']) == 1, "ai practice hunk"
+        raw = raw.replace(e['after'], e['before'], 1)
+    assert hashlib.sha256(raw.encode()).hexdigest() == t['before_sha256'], file
+    return raw
+
+
 def peel_brain_videos(raw, file):
     """2026-12-27: the written-out videos of the brain; same peel as peelBrainVideos in the .cjs helper (the newest layer, taken off inside peel_empty_preflight)."""
+    raw = peel_ai_practice(raw, file)
     t = json.loads((R/'tests/fixtures/worker-brain-videos/transition.json').read_bytes())
     if file != t['path'] or hashlib.sha256(raw.encode()).hexdigest() != t['after_sha256']:
         return raw

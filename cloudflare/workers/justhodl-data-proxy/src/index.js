@@ -47,6 +47,7 @@ import { ownerSession } from "./owner-session.js";
 import { orSaved } from "./saved-copies.js";
 import { sharadarDesk } from "./sharadar-desk.js";
 import { brainVideos, videoNotes, takeVideoWrites } from "./brain-videos.js";
+import { aiPractice } from "./ai-practice.js";
 
 const BUCKET_BASE = "https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com";
 
@@ -821,6 +822,8 @@ export default {
     if (url.pathname.startsWith('/owner-api/sharadar/')) return sharadarDesk(request, env, url, { resolveIdentity, corsHeaders });
     // 2026-12-27: the videos written out for his brain, for his own signed-in account only (brain-videos.js); the phone app may ask under /userstore/ only
     if (url.pathname === '/owner-api/brain-videos' || url.pathname === '/userstore/brain-videos') return brainVideos(request, env, url, { resolveIdentity, storeFor: brainStoreFor, corsHeaders, bodyOf: boundedBody });
+    // 2026-12-27: problems for his coding AI out to his computers, answers back in, for his own signed-in account and our service (ai-practice.js)
+    if (url.pathname === '/owner-api/ai-practice') return aiPractice(request, env, url, { resolveIdentity, corsHeaders, bodyOf: boundedBody });
     if (url.pathname.startsWith('/owner-api/')) {
       const match = /^\/owner-api\/(watchlist|trades)(\/(?:add|remove|replace|close|update|delete|mtm))?$/.exec(url.pathname);
       if (!match) return jsonResp({ error: 'unknown owner operation' }, 404);

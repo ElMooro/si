@@ -1,0 +1,15 @@
+{
+ "path": "cloudflare/workers/justhodl-data-proxy/src/index.js",
+ "before_sha256": "8aa21b09fbd845b52d00cf1122d4acba8741a7518b2dd59ac0461aaa3906f2e9",
+ "after_sha256": "15ac600169a1fa17bfa5ae3e0c68cf3adca4d5ce15d93f0eda49c1ce1514e4a5",
+ "replacements": [
+  {
+   "before": "import { brainVideos, videoNotes, takeVideoWrites } from \"./brain-videos.js\";\n",
+   "after": "import { brainVideos, videoNotes, takeVideoWrites } from \"./brain-videos.js\";\nimport { aiPractice } from \"./ai-practice.js\";\n"
+  },
+  {
+   "before": "    if (url.pathname.startsWith('/owner-api/')) {\n",
+   "after": "    // 2026-12-27: problems for his coding AI out to his computers, answers back in, for his own signed-in account and our service (ai-practice.js)\n    if (url.pathname === '/owner-api/ai-practice') return aiPractice(request, env, url, { resolveIdentity, corsHeaders, bodyOf: boundedBody });\n    if (url.pathname.startsWith('/owner-api/')) {\n"
+  }
+ ]
+}

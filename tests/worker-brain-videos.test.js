@@ -66,7 +66,7 @@ test('a pin or a delete of a video\'s note on /brain changes the video, never hi
 test('the Worker change is ledgered in both preservation chains, and the monthly summary of his views leaves videos out', () => {
   const hash = (s) => crypto.createHash('sha256').update(s).digest('hex'), H = require('./helpers/worker-userstore-preservation.cjs'), t = require('./fixtures/worker-brain-videos/transition.json');
   const raw = fs.readFileSync(path.join(ROOT, t.path), 'utf8');
-  assert.equal(hash(raw), t.after_sha256); assert.equal(hash(H.peelBrainVideos(raw, t.path)), t.before_sha256);
+  assert.equal(hash(H.peelAiPractice(raw, t.path)), t.after_sha256); assert.equal(hash(H.peelBrainVideos(raw, t.path)), t.before_sha256);
   assert.match(fs.readFileSync(path.join(__dirname, 'deployment/worker_userstore_preservation.py'), 'utf8'), /raw = peel_brain_videos\(raw, file\)/);
   assert.match(fs.readFileSync(path.join(ROOT, 'aws/lambdas/justhodl-brain-sync/source/lambda_function.py'), 'utf8'), /n\.get\("kind"\) == "video"/);
 });

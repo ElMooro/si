@@ -62,9 +62,19 @@ function peelMassiveStandin(raw,file){
 // layer, taken off first, inside peelOwnerSession.
 // 2026-12-25: peel the second service secret accepted while the pass is being changed (hunk and hashes in fixtures/worker-second-secret); the
 // newest layer, taken off first, inside peelSavedCopies.
+// 2026-12-27: peel the desk of the coding AI's practice (hunks and hashes in fixtures/worker-ai-practice); the newest layer, taken off
+// first, inside peelBrainVideos.
+function peelAiPractice(raw,file){
+ const t=require('../fixtures/worker-ai-practice/transition.json');
+ if(file!==t.path||hash(raw)!==t.after_sha256)return raw;
+ for(const e of [...t.replacements].reverse()){assert.equal(raw.split(e.after).length,2,'ai practice hunk');raw=raw.replace(e.after,()=>e.before);}
+ assert.equal(hash(raw),t.before_sha256,file);
+ return raw;
+}
 // 2026-12-27: peel the written-out videos of the brain (hunks and hashes in fixtures/worker-brain-videos); the newest layer, taken off
 // first, inside peelEmptyPreflight.
 function peelBrainVideos(raw,file){
+ raw=peelAiPractice(raw,file);
  const t=require('../fixtures/worker-brain-videos/transition.json');
  if(file!==t.path||hash(raw)!==t.after_sha256)return raw;
  for(const e of [...t.replacements].reverse()){assert.equal(raw.split(e.after).length,2,'brain videos hunk');raw=raw.replace(e.after,()=>e.before);}
@@ -163,4 +173,4 @@ function peelStaleTail(raw,file){
  return raw;
 }
 function normalize(raw,file){raw=peelStaleTail(raw,file);raw=peelMassiveStandin(raw,file);raw=peelCryptoTape(raw,file);raw=peelCrawlerGate(raw,file);raw=peelEdgeRevalidate(raw,file);raw=peelHeatRange(raw,file);const t=manifest.entries[file];if(!t)return raw;assert.equal(hash(raw),t.after_sha256,file);for(const e of [...t.replacements].reverse()){assert.equal(raw.split(e.after).length,2,file);raw=raw.replace(e.after,e.before);}assert.equal(hash(raw),t.before_sha256,file);assert.equal(raw,fs.readFileSync(path.join(R,t.before_path),'utf8'),file);return raw;}
-module.exports={peelBrainVideos,peelEmptyPreflight,peelSecondSecret,peelSavedCopies,normalize,manifest,peelDeepIntraday,peelCoinHistory,peelCryptoDeep,peelTickerChanges,peelSignInDoor,peelSharadarDesk,peelOwnerSession};
+module.exports={peelAiPractice,peelBrainVideos,peelEmptyPreflight,peelSecondSecret,peelSavedCopies,normalize,manifest,peelDeepIntraday,peelCoinHistory,peelCryptoDeep,peelTickerChanges,peelSignInDoor,peelSharadarDesk,peelOwnerSession};
