@@ -315,6 +315,8 @@ def rewards(P, st, as_of, day):
     pt = R.parts(ids, own[:, fri], vol[:, fri], fwd[28][:, fri], bill[fri], days[fri], cls, ai[:, fri])
     tests = R.study(pt, days[fri])
     way = st.setdefault("reward_way", R.choose(tests))
+    q = R.ratio(pt, way, vol[:, fri], bill[fri], days[fri])                # the order shown is tested like the others
+    tests[R.SHOWN] = {"dev": R.paper(q, pt["loss"], pt["ret_x"], days[fri], 2003, L.UNSEEN - 1), "unseen": R.paper(q, pt["loss"], pt["ret_x"], days[fri], L.UNSEEN, 2100)}
     spy = ids.index("SPY")
     pt = R.parts(ids, own, vol, fwd[28], bill, days, cls, ai)
     rows = R.board(ids, {a: meta[a][1] for a in ids}, cls, pt, vol, days, way, float(bill[-1]))
@@ -328,10 +330,11 @@ def rewards(P, st, as_of, day):
         r["meter"] = tail.get(r["id"])
     f4 = lambda x: None if not x else {a: ({b: r4(c) for b, c in v.items()} if isinstance(v, dict) else r4(v)) for a, v in x.items()}  # noqa: E731
     x = pt["ret_x"][spy][fri & (L.years(days) >= L.UNSEEN) & np.isfinite(pt["ret_x"][spy])]
-    doc = {"as_of": as_of, "way": way, "rows": rows, "tests": {w: {a: f4(b) for a, b in z.items()} for w, z in tests.items()}, "spy": {"sharpe": r4(x.mean() / x.std() * np.sqrt(13), 2)}}
-    book = st["orders"]
+    log("reward tests", {w: None if not t["unseen"] else [round(t["unseen"]["list"]["sharpe"], 2), round(t["unseen"]["all"]["sharpe"], 2), t["unseen"]["luck"], round(t["unseen"]["list"]["y"], 3)] for w, t in tests.items()})
+    doc = {"as_of": as_of, "way": way, "shown": R.SHOWN, "rows": rows, "tests": {w: {a: f4(b) for a, b in z.items()} for w, z in tests.items()}, "spy": {"sharpe": r4(x.mean() / x.std() * np.sqrt(13), 2)}}
+    book = st["orders"] = [b for b in st["orders"] if b.get("by") == R.SHOWN]       # the first list, of Dec 27, was in another order than the page's
     if not any(b["as_of"] == as_of for b in book):
-        book.append({"as_of": as_of, "rows": [[r["id"], r["loss"]] for r in rows]})
+        book.append({"as_of": as_of, "by": R.SHOWN, "rows": [[r["id"], r["loss"]] for r in rows]})
     for b in book:
         if b.get("list") is None and Q.dn(b["as_of"]) + 28 <= Q.dn(as_of):
             got = {}
@@ -549,7 +552,7 @@ def main():
     doc["short"] = part("short predictions", short) or prev.get("short")
     weak = sorted(K.SUBJECT, key=lambda s: np.mean([(c.get("record") or {}).get("unseen", {}).get("skill", 0) if (c.get("record") or {}).get("unseen") else 0 for c in (doc["short"] or {}).get("calls", []) if c["subject"] == s] or [0]))
     turn = int(Q.dn(today)) % 4
-    doc["reward"] = (part("risk to reward", rewards, P, st, as_of, today) if fresh_close or not prev.get("reward") else None) or prev.get("reward")
+    doc["reward"] = (part("risk to reward", rewards, P, st, as_of, today) if fresh_close or not (prev.get("reward") or {}).get("shown") else None) or prev.get("reward")
     doc["ways"] = (part("ways of making money", lambda: {"as_of": as_of, "rows": Y.learn(P), "cant": Y.CANT}) if fresh_close or not prev.get("ways") else None) or prev.get("ways")
     doc["claims"] = part("claims", read_and_check, today, [weak[0], weak[turn]], st, dry) or prev.get("claims")
     late, ended = HL.late(P["ser"], as_of)

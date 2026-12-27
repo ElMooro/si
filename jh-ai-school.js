@@ -112,9 +112,9 @@
   /* ---- risk to reward */
   function reward() {
     var r = S.d.reward; if (!r) return;
-    var R = r.rows.slice().sort(function (a, b) { return b.ratio - a.ratio; }), t = (r.tests[r.way] || {}).unseen || {}, spy = R.filter(function (x) { return x.id === 'SPY'; });
+    var R = r.rows.slice().sort(function (a, b) { return b.ratio - a.ratio; }), t = (r.tests[r.shown || r.way] || {}).unseen || {}, spy = R.filter(function (x) { return x.id === 'SPY'; });
     $('sc-r-say').textContent = 'Most for the danger now: ' + list(R.slice(0, 3).map(function (x) { return x.id === 'DXY' ? 'the US dollar' : lower(x.name); })) + '.';
-    $('sc-r-why').innerHTML = (t.list ? 'Take the order lightly. Since 2011 its first five earned ' + t.list.sharpe.toFixed(2) + '% a year for every 1% it swung. Holding every market at equal danger earned ' + t.all.sharpe.toFixed(2) + '%, and the S&amp;P 500 ' + (ok(r.spy.sharpe) ? r.spy.sharpe.toFixed(2) + '%' : '–') + '. ' : '') + 'Spreading wide has paid better than picking.';
+    $('sc-r-why').innerHTML = (t.list ? (t.list.sharpe > t.all.sharpe && t.luck < .05 ? '' : 'Take the order lightly. ') + 'Since 2011 its first five earned ' + t.list.sharpe.toFixed(2) + '% a year for every 1% it swung. Holding every market at equal danger earned ' + t.all.sharpe.toFixed(2) + '%, and the S&amp;P 500 ' + (ok(r.spy.sharpe) ? r.spy.sharpe.toFixed(2) + '%' : '–') + '. ' : '') + (!t.list || t.list.sharpe <= t.all.sharpe ? 'Spreading wide has paid better than picking.' : t.luck < .05 ? 'That lead was too clear for luck.' : 'That lead could be luck.');
     var CLS = {}; r.rows.forEach(function (x) { CLS[x.cls] = 1; });
     chips('sc-r-c', [['all', 'All']].concat(['stocks', 'sectors', 'bonds', 'currencies', 'commodities', 'crypto'].filter(function (k) { return CLS[k]; }).map(function (k) { return [k, k.charAt(0).toUpperCase() + k.slice(1)]; })), S.cls, function (k) { S.cls = k; reward(); });
     var L = spy.concat(R.filter(function (x) { return x.id !== 'SPY' && (S.cls === 'all' || x.cls === S.cls); })), mx = Math.max.apply(null, L.map(function (x) { return -x.loss; })), mg = Math.max(mx, Math.max.apply(null, L.map(function (x) { return x.gain; })));
