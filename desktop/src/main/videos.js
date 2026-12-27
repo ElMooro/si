@@ -6,6 +6,7 @@
 // speech model (writer/). One video at a time. It signs in nowhere and answers no "are you a robot" question.
 const path = require('path');
 const fs = require('fs');
+const { ModelFiles } = require('./modelfiles');
 
 const ID = /^[A-Za-z0-9_-]{11}$/;
 const YT = /(^|\.)(youtube\.com|youtube-nocookie\.com|ytimg\.com|googlevideo\.com|google\.com|gstatic\.com|ggpht\.com|googleapis\.com|doubleclick\.net)$/;
@@ -16,9 +17,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 class Videos {
   // standIn: tests only, a folder whose watch.html answers for YouTube (and the writer then uses no speech model)
-  constructor({ BrowserWindow, session, net, libDir, log, userAgent, standIn = null, realWriter = false }) {
+  constructor({ BrowserWindow, session, net, libDir, modelDir, log, userAgent, standIn = null, realWriter = false }) {
     Object.assign(this, { BrowserWindow, session, net, libDir, log, userAgent, standIn, realWriter });
     this.jobs = new Map(); this.chain = Promise.resolve(); this.wins = new Set();
+    this.model = net && modelDir ? new ModelFiles({ fetch: (u, o) => net.fetch(u, { ...o, credentials: 'omit' }), dir: modelDir, log }) : null;
     this.reader = fs.readFileSync(path.join(__dirname, '..', 'shared', 'video-reader.js'), 'utf8');
   }
 
@@ -62,7 +64,7 @@ class Videos {
     const u = new URL(rq.url), f = u.pathname === '/watch' ? 'watch.html' : path.basename(u.pathname) === 'timedtext' ? 'timedtext.json' : path.basename(u.pathname);
     try { return new Response(fs.readFileSync(path.join(this.standIn, f)), { headers: { 'content-type': f.endsWith('.html') ? 'text/html' : f.endsWith('.wav') ? 'audio/wav' : 'application/json' } }); } catch (e) { return new Response('', { status: 404 }); }
   }
-  // the writing page: its files come from the app, the speech model from Hugging Face, and nothing else is reachable
+  // the writing page: its files come from the app, the speech model from this computer's disk (modelfiles.js), and nothing else is reachable
   writerSession() {
     if (this.wSes) return this.wSes;
     const s = this.session.fromPartition('persist:writer'), here = path.join(__dirname, '..');
@@ -71,15 +73,14 @@ class Videos {
     s.protocol.handle('https', async (rq) => {
       const u = new URL(rq.url);
       if (u.origin + '/' === WRITER) {
+        const model = /^\/models\/(.+)$/.exec(u.pathname);
+        if (model) {
+          const at = this.model ? await this.model.get(decodeURIComponent(model[1])) : null;
+          return at ? new Response(fs.readFileSync(at), { headers: { 'content-type': 'application/octet-stream' } }) : new Response('', { status: 404 });
+        }
         const f = own[u.pathname] || (/^\/[\w.-]+\.(js|mjs|wasm)$/.test(u.pathname) ? path.join(this.libDir, path.basename(u.pathname)) : null);
         if (!f || !fs.existsSync(f)) return new Response('', { status: 404 });
         return new Response(fs.readFileSync(f), { headers: { 'content-type': TYPES[path.extname(f)], 'cross-origin-opener-policy': 'same-origin', 'cross-origin-embedder-policy': 'require-corp' } });
-      }
-      if (rq.method === 'GET' && u.hostname === 'huggingface.co') {
-        const r = await this.net.fetch(rq.url, { bypassCustomProtocolHandlers: true, credentials: 'omit' });
-        const h = new Headers({ 'access-control-allow-origin': '*', 'cross-origin-resource-policy': 'cross-origin' });
-        for (const k of ['content-type', 'content-length', 'etag']) if (r.headers.get(k)) h.set(k, r.headers.get(k));
-        return new Response(r.body, { status: r.status, headers: h });
       }
       return new Response('', { status: 403 });
     });
@@ -88,7 +89,7 @@ class Videos {
   async openWriter() {
     const w = this.window(this.writerSession());
     await w.loadURL(WRITER + (this.standIn && !this.realWriter ? '?stand=1' : ''));
-    return { w, look: async () => JSON.parse(await w.webContents.executeJavaScript('jhWriter.look()')), call: (f, x) => w.webContents.executeJavaScript(`jhWriter.${f}(${x === undefined ? '' : JSON.stringify(x)})`) };
+    return { w, look: async () => ({ ...JSON.parse(await w.webContents.executeJavaScript('jhWriter.look()')), ...(this.model ? this.model.progress() : {}) }), call: (f, x) => w.webContents.executeJavaScript(`jhWriter.${f}(${x === undefined ? '' : JSON.stringify(x)})`) };
   }
 
   async run(job, opt, say) {

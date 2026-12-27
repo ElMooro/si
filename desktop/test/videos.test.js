@@ -20,6 +20,16 @@ test('the list: what can never be read is left alone, the rest is tried three ti
   assert.deepEqual(ids, ['a', 'b', 'e']); assert.deepEqual(due(null), []);
 });
 test('what is sent to his notes is the text and its source, nothing about this computer', () => assert.deepEqual(Object.keys(saveOf({ meta: { id: 'x' }, segs: [] })).sort(), ['auto', 'channel', 'how', 'id', 'lang', 'published', 'seconds', 'segs', 'title']));
+test('the speech model comes whole over a line that breaks, once', async () => {
+  const http = require('node:http'), os = require('node:os'), { ModelFiles } = require('../src/main/modelfiles'), body = Buffer.alloc(300000, 7), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jh-model-')), asked = [];
+  const srv = http.createServer((q, s) => { asked.push(q.headers.range || ''); if (!q.url.endsWith('/onnx/a.onnx')) { s.writeHead(404); return s.end(); } const at = +((q.headers.range || '').match(/\d+/) || [0])[0]; s.writeHead(at ? 206 : 200, { 'content-length': body.length - at, ...(at ? { 'content-range': `bytes ${at}-${body.length - 1}/${body.length}` } : {}) }); if (asked.length === 1) { s.write(body.subarray(0, 100000)); setTimeout(() => s.destroy(), 80); } else s.end(body.subarray(at)); });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const m = new ModelFiles({ fetch, dir, base: 'http://127.0.0.1:' + srv.address().port, wait: 5 });
+  const [a, b] = await Promise.all([m.get('own/model/onnx/a.onnx'), m.get('own/model/onnx/a.onnx')]);
+  assert.equal(a, b); assert.ok(fs.readFileSync(a).equals(body)); assert.equal(asked.length, 2); assert.match(asked[1], /^bytes=\d+-$/); assert.deepEqual(m.progress(), { got: 300000, size: 300000, busy: false });
+  assert.equal(await m.get('own/model/onnx/a.onnx'), a); assert.equal(asked.length, 2);
+  assert.equal(await m.get('own/model/none.json'), null); assert.equal(await m.get('../../etc/x'), null); srv.closeAllConnections(); srv.close();
+});
 test('something that is no video id opens no window', async () => { const v = new Videos({ BrowserWindow: class { constructor() { throw new Error('opened'); } }, log: () => {} }); assert.equal((await v.read('../x')).kind, 'address'); });
 test('the reader takes the spoken language, a person\'s captions before automatic ones, and both shapes of captions', () => {
   const w = {}; vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../src/shared/video-reader.js'), 'utf8'), { window: w }); const R = w.__jhVideo, t = (lang, auto) => ({ lang, auto: !!auto });

@@ -15,7 +15,7 @@ const check = (name, ok, x) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'F
 app.on('window-all-closed', () => {});
 setTimeout(() => { console.log('FAIL  finished in time'); app.exit(1); }, (real ? 14 : 4) * 60000);
 app.whenReady().then(async () => {
-  const v = new Videos({ BrowserWindow, session, net, log: (x) => console.log('log ' + x), libDir: path.join(__dirname, '..', 'build', 'listen'), standIn: dir, realWriter: real });
+  const v = new Videos({ BrowserWindow, session, net, log: (x) => console.log('log ' + x), libDir: path.join(__dirname, '..', 'build', 'listen'), modelDir: real ? path.join(dir, 'model') : null, standIn: dir, realWriter: real });
   let r = await v.read('capt0000001');
   check('captions somebody wrote are read', r.stage === 'done' && r.how === 'captions' && !r.auto && r.segs.length === 2 && r.segs[0][2] === 'Bank reserves fell again' && r.meta.title === 'A test video' && r.meta.published === '2026-12-01', r);
   r = await v.read('auto0000001'); check('automatic captions are read and marked so', r.stage === 'done' && r.auto && r.segs.length === 2, r.how);

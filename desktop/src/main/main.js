@@ -960,6 +960,7 @@ app.whenReady().then(async () => {
   videos = new Videos({
     BrowserWindow, session, net, log, userAgent: cleanUserAgent(ses.getUserAgent()),
     libDir: app.isPackaged ? path.join(process.resourcesPath, 'listen') : path.join(ROOT, '..', 'build', 'listen'),
+    modelDir: path.join(app.getPath('userData'), 'speech-model'),
     // Tests only: a page made by the test answers for YouTube, so a test run never reaches it.
     standIn: process.env.JH_E2E === '1' ? process.env.JH_VIDEO_STAND_IN || path.join(app.getPath('userData'), 'no-videos') : null, realWriter: process.env.JH_E2E === '1' && process.env.JH_VIDEO_WRITER === 'real',
   });
