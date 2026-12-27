@@ -448,7 +448,7 @@ asked(L); subjects(); together(); crashAll();
     var W = window.JHWatchCrash; if (!W) return;
     (S.cr ? Promise.resolve(S.cr) : get('/data/watch-barometers/crash.json')).then(function (d) {
       S.cr = d; $('s-crash-all').hidden = false; var a = d.at; W.top($('ca-top'), d, 'All your tickers together, around 2008 and Covid');
-      $('ca-sub').textContent = d.rows.length + ' had turned before both'; W.lanes($('ca-lanes'), d.rows.map(function (r) { return { s: r[0], n: r[1], c: r[3], L: r[2] }; }), { code: code, nm: function (r) { return (r.n || r.s) + (r.L > 1 ? ' · on ' + r.L + ' lists' : ''); } });
+      $('ca-sub').textContent = d.rows.length + ' shown: near-copies stand as one, and those that turn in more than 40% of weeks are left out'; W.lanes($('ca-lanes'), d.rows.map(function (r) { return { s: r[0], n: r[1], c: r[3], L: r[2] }; }), { code: code, nm: function (r) { return (r.n || r.s) + (r.L > 1 ? ' · on ' + r.L + ' lists' : ''); } });
     }).catch(function () {});
   }
   function route() {
