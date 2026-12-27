@@ -1,0 +1,155 @@
+"""yearly_rows - the yearly change rows of the vault, read from the official series the platform already banks (2026-12-27: his saved word
+"any free source, or a source already in his system, that fills a gap or improves anything should be wired in").
+
+Why: about 640 rows are a country and a measure (GDP, inflation, industry, retail trade, producer prices, exports). Many stood on copies
+that stopped in 2021 to 2023, on a feed that ended in July 2026, or on a series of LEVELS, so growth read 600,405,700.
+
+One rule a measure, in PLANS. A row takes the newest reading among its candidates, always with the period it is for, never a guess:
+  - a published yearly change is taken as published; a change we work out needs the same period a year before, from one series;
+  - GDP and inflation from the IMF count only when the series' own full year equals the World Bank's year for that country (GAP), so a
+    rebased or broken series (China's constant prices jump in 2026 with the new base year) does not pass;
+  - a reading older than LIMIT for its kind is not used, and the row keeps what it had.
+Pure functions; the engine hands in `read(kind, name)`."""
+from datetime import date
+
+ISO3 = {x[:2]: x[2:] for x in (
+    "AEARE AFAFG AGATG AIAIA ALALB AMARM AOAGO ARARG ATAUT AUAUS AZAZE BABIH BBBRB BDBGD BEBEL BFBFA BGBGR BHBHR BIBDI BJBEN BNBRN BOBOL BRBRA BSBHS "
+    "BTBTN BWBWA BYBLR BZBLZ CACAN CFCAF CGCOG CHCHE CICIV CLCHL CMCMR CNCHN COCOL CRCRI CVCPV CYCYP CZCZE DEDEU DJDJI DKDNK DMDMA DODOM DZDZA ECECU "
+    "EEEST EGEGY ESESP ETETH FIFIN FJFJI FRFRA GAGAB GBGBR GDGRD GEGEO GHGHA GMGMB GNGIN GQGNQ GRGRC GTGTM GWGNB GYGUY HKHKG HNHND HRHRV HTHTI HUHUN "
+    "IDIDN IEIRL ILISR ININD IQIRQ IRIRN ISISL ITITA JMJAM JOJOR JPJPN KEKEN KGKGZ KHKHM KIKIR KMCOM KNKNA KRKOR KWKWT KZKAZ LALAO LBLBN LCLCA LKLKA "
+    "LRLBR LSLSO LTLTU LULUX LVLVA LYLBY MAMAR MDMDA MEMNE MGMDG MKMKD MLMLI MNMNG MOMAC MRMRT MSMSR MTMLT MUMUS MVMDV MWMWI MXMEX MYMYS MZMOZ NANAM "
+    "NENER NGNGA NINIC NLNLD NONOR NPNPL NZNZL OMOMN PAPAN PEPER PGPNG PHPHL PKPAK PLPOL PTPRT PWPLW PYPRY QAQAT ROROU RSSRB RURUS RWRWA SASAU SBSLB "
+    "SCSYC SESWE SGSGP SISVN SKSVK SLSLE SMSMR SNSEN SOSOM SRSUR SSSSD STSTP SVSLV TDTCD TGTGO THTHA TJTJK TLTLS TNTUN TOTON TRTUR TTTTO TWTWN TZTZA "
+    "UAUKR UGUGA USUSA UYURY UZUZB VCVCT VEVEN VNVNM VUVUT WSWSM XKKOS ZAZAF ZMZMB ").split()}
+EU = set("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE".split())
+SEASONAL = (EU - {"PL"}) | set("GB CH NO AU CA NZ US IS IL".split())      # headline growth is on the adjusted figures; elsewhere on the original ones
+LIMIT = {"M": 215, "Q": 290}
+STEP = {"M": 12, "Q": 4}
+JUMP, APART = 4.0, 1.5                                                     # points: a break in a growth series; adjusted against original figures of one quarter
+KEI_RETAIL = set("AT BE CA CH CO CZ DK EE ES FI GB GR HU IE IL IT KR LT LU LV NL NO NZ PL PT SI SK TR ZA".split())   # DE, FR, MX and BR: the OECD's volume was not the row's measure
+IMF_INDUSTRY = set("BA CY ME MK MN RS UA UZ".split())                      # no OECD series; equal to the row's old source for the same month (within 1 point)
+IMF_PRODUCER = set("AT CR CY DE".split())
+NAMES = {"GDPYY": "Real GDP", "IRYY": "Consumer prices", "IPYY": "Industrial production", "RSYY": "Retail trade", "MPRYY": "Producer prices", "PPIYY": "Producer prices", "EXPYY": "Exports of goods"}
+SPECIAL = {
+    "JPIRYY": [("ns-japan", "0703010601010030000.M", "asis", "Statistics Bureau of Japan, all items, 2025 base")],
+    "JPPPIYY": [("ns-japan", "0703040400000030010.M", "asis", "Bank of Japan producer price index, all commodities, 2020 base")],
+    "JPMPRYY": [("ns-japan", "0703040400000030010.M", "asis", "Bank of Japan producer price index, all commodities, 2020 base")],
+    "JPRSYY": [("ns-japan", "0601010201010010000.M", "calc", "Ministry of Economy, Trade and Industry, retail sales value")],
+    "JPEXPYY": [("direct", "XTEXVA01JPM664N", "calc", "OECD from Japan Customs, yen, not adjusted")],
+    "CNEXPYY": [("direct", "XTEXVA01CNM667N", "calc", "OECD from China Customs, US dollars, not adjusted")],
+    "HKEXPYY": [("ns-imf-trade", "HKG.XG_FOB_USD.M", "calc", "IMF trade in goods, US dollars")],
+    "CHIPYY": [("direct", "PRINTO01CHQ659S", "asis", "OECD from the Swiss statistics office, industry without construction, seasonally adjusted")],
+    "CNGDPYY": [("oecd_g20", "CHN", "asis", "OECD G20 growth table, as published by China's statistics office")],
+    "CLGDPYY": [("ns-imf-gdp", "CHL.B1GQ_Q_NSA_XDC.Q", "calc", "IMF from the Central Bank of Chile, constant prices")],
+}
+CURATED = ("JPIRYY", "JPPPIYY", "JPEXPYY", "CHIPYY", "CNGDPYY", "CLGDPYY")   # rows the strict check of macro_observations covers
+
+
+def split(symbol):
+    s = str(symbol or "")
+    for f in sorted(NAMES, key=len, reverse=True):
+        if s.endswith(f) and len(s) == len(f) + 2 and s[:2] in ISO3:
+            return s[:2], f
+    return None, None
+
+
+def plans(symbol):
+    """[(kind, name, how, words, guard)] for a symbol, () when this module has nothing for it."""
+    if symbol in SPECIAL:
+        return [p + (None,) for p in SPECIAL[symbol]]
+    a2, fam = split(symbol)
+    if not a2:
+        return []
+    a3 = ISO3[a2]
+    if fam == "GDPYY":
+        sa = ("ns-imf-gdp", a3 + ".B1GQ_Q_SA_XDC.Q", "calc", "IMF from the national accounts, constant prices, seasonally adjusted", "year")
+        nsa = ("ns-imf-gdp", a3 + ".B1GQ_Q_NSA_XDC.Q", "calc", "IMF from the national accounts, constant prices", "year")
+        return [sa, nsa] if a2 in SEASONAL else [nsa, sa]
+    if fam == "IRYY":
+        return [("ns-imf-prices", a3 + ".CPI_T_YOY_PCH_PA_PT.M", "asis", "IMF from the national statistics office, all items", "year"),
+                ("central_banks", a3, "asis", "Bank for International Settlements, all items", None)]
+    if fam == "IPYY":
+        out = [("direct", a3 + "PRINTO01GYSAM", "asis", "OECD, industry without construction, seasonally adjusted", None),
+               ("direct", a3 + "PROINDMISMEI", "calc", "OECD, industry without construction, seasonally adjusted", None)]
+        return out + ([("ns-imf-gdp", a3 + ".IND_YOY_PCH_PT.M", "asis", "IMF from the national statistics office", None)] if a2 in IMF_INDUSTRY else [])
+    if fam == "RSYY" and a2 in KEI_RETAIL:
+        return [("direct", a3 + "SLRTTO01GYSAM", "asis", "OECD, volume, seasonally adjusted", None), ("direct", "SLRTTO01%sQ659S" % a2, "asis", "OECD, volume, seasonally adjusted", None)]
+    if fam == "MPRYY" and a2 in IMF_PRODUCER:
+        return [("ns-imf-prices", a3 + ".PPI_YOY_PCH_PT.M", "asis", "IMF from the national statistics office", None)]
+    return []
+
+
+def spacing(obs):
+    """M or Q from the last two dates."""
+    if len(obs) < 2:
+        return "M"
+    a, b = date.fromisoformat(obs[-2][0]), date.fromisoformat(obs[-1][0])
+    return "Q" if (b - a).days > 45 else "M"
+
+
+def changes(obs, how):
+    """[[day, change]]: as published, or worked out against the same period a year before."""
+    if how == "asis":
+        return [[d, float(v)] for d, v in obs]
+    d = {k: float(v) for k, v in obs}
+    out = []
+    for k, v in obs:
+        base = d.get(str(int(k[:4]) - 1) + k[4:])
+        if base and base > 0:
+            out.append([k, (float(v) / base - 1) * 100])
+    return out
+
+
+def same_year(ch, freq, year, value):
+    """Does the mean of the year's own readings equal the World Bank's figure for that year?"""
+    got = [v for d, v in ch if d[:4] == str(year)]
+    if len(got) != STEP[freq]:
+        return False
+    gap = max(0.5, 0.06 * abs(value))
+    return abs(sum(got) / len(got) - value) <= gap
+
+
+def jumped(ch):
+    """Growth that moves more than JUMP points between two quarters of the last year and a half: a new base year or a redefinition, not the economy."""
+    last = [v for _, v in ch[-6:]]
+    return any(abs(b - a) > JUMP for a, b in zip(last, last[1:]))
+
+
+def pick(symbol, read, bank_year, today):
+    """The newest reading that passes, or None. read(kind, name) -> [[day, value]]; bank_year(family, a2) -> (value, year) or None."""
+    best = None
+    a2, fam = split(symbol)
+    for kind, name, how, words, guard in plans(symbol):
+        obs = read(kind, name)
+        obs = [o for o in obs or [] if o[0] <= today.isoformat()]
+        if not obs:
+            continue
+        freq = spacing(obs)
+        ch = changes(obs, how)
+        if not ch or ch[-1][0] != obs[-1][0]:
+            continue                                                        # the newest period has no year-ago period: an older one is not passed off as new
+        day, value = ch[-1]
+        if (today - date.fromisoformat(day)).days > LIMIT[freq] or abs(value) > 500:
+            continue
+        if guard == "year":
+            ref = bank_year(fam, a2)
+            if not ref or not same_year(ch, freq, ref[1], ref[0]):
+                continue
+            if fam == "GDPYY" and jumped(ch):
+                continue
+        if best and fam == "GDPYY" and day == best["day"] and abs(best["value"] - value) > APART:
+            return None                                                     # the two official versions of one quarter disagree: neither is shown as the growth rate
+        if best is None or day > best["day"]:
+            prev = ch[-2][1] if len(ch) > 1 else None
+            best = {"day": day, "value": round(value, 2), "prev": None if prev is None else round(prev, 2), "freq": freq, "kind": kind, "name": name, "how": how, "words": words,
+                    "tail": obs[-(STEP[freq] + 2):]}
+    return best
+
+
+def row_of(symbol, hit):
+    """The fields of a vault row for a reading picked above."""
+    fam = split(symbol)[1]
+    src = {"direct": "oecd:", "oecd_g20": "oecd:", "central_banks": "bis:"}.get(hit["kind"], hit["kind"] + ":")
+    return {"value": hit["value"], "prev": hit["prev"], "chg_pct": None, "unit": "% YoY", "asof": hit["day"], "observation_date": hit["day"], "status": "LIVE", "frequency": hit["freq"],
+            "source": src + hit["name"], "resolved_via": "yearly:" + src + hit["name"], "definition": "%s, change on a year earlier (%s)" % (NAMES[fam], hit["words"]),
+            "resolution_note": "Published yearly change, with the period it is for" if hit["how"] == "asis" else "Worked out against the same period a year earlier, one series"}
