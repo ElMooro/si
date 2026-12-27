@@ -161,6 +161,16 @@ def compute(bank, lists, cat, frozen, events, today, month, called=None):
     return t, frozen, out, index, market, fresh
 
 
+def full_names(out, market, called):
+    """The library's full name on every row that still shows only its code: a spread is named by its two parts."""
+    full = {r[0]: r[1] for r in called["rows"] if r[1]}
+    for d in out.values():
+        for r in d["rows"]:
+            r["n"] = r["n"] or full.get(r["s"], "")
+    for r in (market.get("crash") or {}).get("rows", []):
+        r[1] = r[1] or full.get(r[0], "")
+
+
 def main(argv):
     t0 = time.time()
     now = D.datetime.now(D.timezone.utc)
@@ -215,6 +225,7 @@ def main(argv):
     if called["named"] < 0.9 * called["n"]:
         raise SystemExit("only %d of %d tickers have a name; yesterday's list stays" % (called["named"], called["n"]))
     ST.put(N.KEY, called)
+    full_names(out, market, called)
     print("names", called["named"], "of", called["n"], called["by"], flush=True)
     publish(now, groups, lists, frozen, out, index, market, fresh, len(set(t.names) & set(rows)), len(rows), tv, log)   # his own tickers only: the table also holds the markets a list is judged on
     print("done", round(time.time() - t0), "s; read %d files, %.0f MB; wrote %d files, %.1f MB" % (ST.READ[0], ST.READ[1] / 1e6, ST.WROTE[0], ST.WROTE[1] / 1e6))

@@ -77,6 +77,13 @@ class Crashes(unittest.TestCase):
         self.assertEqual(len(r), 12)
         self.assertTrue(all(len(x) == 13 for x in r[9:]))
 
+    def test_a_spread_gets_its_full_name(self):
+        import daily
+        out, m = {"1": {"rows": [{"s": "A-B", "n": ""}, {"s": "C", "n": "Own"}]}}, {"crash": {"rows": [["A-B", "", 1, [], 1]]}}
+        daily.full_names(out, m, {"rows": [["A-B", "Alpha - Beta", 2], ["C", "Other", 0]]})
+        self.assertEqual([r["n"] for r in out["1"]["rows"]], ["Alpha - Beta", "Own"])
+        self.assertEqual(m["crash"]["rows"][0][1], "Alpha - Beta")
+
 
 if __name__ == "__main__":
     unittest.main()
