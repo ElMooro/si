@@ -62,7 +62,7 @@ def test_the_war_room_keeps_everything_it_published_and_adds_beside_it():
     for key in ('"top_picks": picks', '"barometer": barometer', '"master":', '"mechanisms": cards', '"firing": firing[:40]', '"all_canaries": all_cans',
                 '"divergences": divs', '"brain_playbook": brain_playbook()', '"conviction_leads": conviction', '"velocity": velocity'):
         assert key in src, key
-    assert '"calibrated": calibrated' in src and 'VERSION = "2.0.0"' in src and 'RECORD_KEY = "data/canary-record.json"' in src
+    assert '"calibrated": calibrated' in src and 'VERSION = "2.1.0"' in src and 'RECORD_KEY = "data/canary-record.json"' in src
     assert src.count("S3.put_object(") == 3 and "if not dry:" in src and 'return {"ok": True, "dry_run": True' in src
     assert "import canary_record as CR" in src and "CR.live_reading(record, live, today=today, base=base)" in src
 
