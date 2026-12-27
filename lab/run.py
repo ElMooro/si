@@ -1,6 +1,5 @@
 import sys,boto3,os
 O=sys.argv[1]; s3=boto3.client('s3')
-for k in ('carry-trade','smart-money-reads','smart-money-reads/history','crisis-score','crisis-scorecard-history','canary-record','alarm-board-history','combined-score/history','watch-barometers/edge','watch-barometers/topics','watch-barometers','return-outlook','live-scorecard','sell-rules','tool-verdicts','proven-tools','start-of-day','crisis-scorecard','carry-trade/history'):
-    try: s3.download_file('justhodl-dashboard-live','data/%s.json'%k,O+'/%s.json'%k.replace('/','__'))
+for k in ['data/alarm-board-history.json', 'data/asset-returns/history.json', 'data/buy-check/history.json', 'data/canary-record.json', 'data/carry-trade/history.json', 'data/ciss-sovereign-history.json', 'data/combined-score/history.json', 'data/crisis-scorecard-history.json', 'data/decision-desk/history.json', 'data/dix-history.json', 'data/earnings-growth/history.json', 'data/fx-matrix/history.json', 'data/leverage-pulse.json', 'data/onchain-ratios.json', 'data/quant-tools/market.json', 'data/quant-tools/timing.json', 'data/regime-board/history.json', 'data/regime-verdict/history.json', 'data/return-outlook/history.json', 'data/smart-money-reads/history.json', 'data/sovereign-gssi.json', 'data/systematic-flows/history.json', 'data/trend-turns.json', 'data/vol-desk/history.json', 'data/world-indices.json', 'data/world-indices/history.json']:
+    try: s3.download_file('justhodl-dashboard-live',k,O+'/'+k.replace('/','__')); print(k,os.path.getsize(O+'/'+k.replace('/','__')))
     except Exception as e: print(k,repr(e)[:80])
-open(O+'/bank.npz','wb').write(b'') 
