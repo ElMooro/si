@@ -1,4 +1,4 @@
-/* jh-ai-code.js 1.2.0 - the coding side of "My AI model" on ai-progress.html (Khalid, 2026-12-27 14:00 UTC: "My ai should also learn
+/* jh-ai-code.js 1.2.1 - the coding side of "My AI model" on ai-progress.html (Khalid, 2026-12-27 14:00 UTC: "My ai should also learn
    and practice how to code EVERYTHING"). Reads data/code-ai.json, which its nightly practice writes (scripts/code_ai/daily.py).
    In the Windows app it also holds the switch of the nonstop practice on that computer (desktop/src/main/coding.js; "No just have it
    run hard i have a few laptops").
@@ -118,7 +118,9 @@
     $('cd-v-note').innerHTML = 'It reads official documentation, release notes and open textbooks that may be reused, and notes short rules in its own words. A rule is used only after it helped in trials.';
     $('cd-v-news').innerHTML = N.length ? '<div class="ap-card" style="margin-top:8px"><h3>New in the languages</h3>' + N.map(function (x) { return row(esc(x.text), x.day ? dm(x.day) : null); }).join('') + '</div>' : '';
     var link = function (u, t) { return /^https:\/\//.test(u || '') ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(t) + '</a>' : esc(t); };
-    $('cd-v').innerHTML = L.length ? '<div class="ap-scroll"><table class="ap-tb"><thead><tr><th>Day</th><th class="n">For</th><th class="n">The rule, in its own words</th><th class="n">Read in</th><th>In use</th></tr></thead><tbody>' + L.map(function (x) { return '<tr><td>' + dm(x.day) + '</td><td class="n cd-n">' + esc(kind(x.kind).name) + '</td><td class="n cd-w">' + esc(x.text) + '</td><td class="n">' + link(x.url, x.source) + '<br><span class="mut">' + esc(x.licence) + '</span></td><td><span class="ap-p' + (x.used ? ' ok' : '') + '">' + (x.used ? 'in use' : 'waits for trials') + '</span></td></tr>'; }).join('') + '</tbody></table></div>'
+    var by = [], at = {};                                                    // one card for each page it read, its rules inside
+    L.forEach(function (x) { var k = x.day + '|' + x.kind + '|' + x.source; if (!at[k]) { at[k] = { x: x, all: [] }; by.push(at[k]); } at[k].all.push(x); });
+    $('cd-v').innerHTML = L.length ? '<div class="cd-vs">' + by.slice(0, 60).map(function (g) { var x = g.x; return '<div class="ap-card"><h3>' + esc(kind(x.kind).name) + '<span class="mut">' + dm(x.day) + '</span></h3><ul>' + g.all.map(function (y) { return '<li>' + esc(String(y.text).replace(/`/g, '')) + (y.used ? ' <span class="ap-p ok">in use</span>' : '') + '</li>'; }).join('') + '</ul><p>' + link(x.url, x.source) + ' · ' + esc(x.licence) + (g.all.some(function (y) { return y.used; }) ? '' : ' · waits for trials') + '</p></div>'; }).join('') + '</div>'
       : '<div class="ap-card" style="margin-top:8px"><h3>On its reading list</h3>' + G.slice(0, 12).map(function (x) { return row(link(x.url, x.title), null, esc(kind(x.kind).name) + ', ' + esc(x.source)); }).join('') + '</div>';
   }
 
@@ -139,7 +141,7 @@
   function ago(t) { var m = Math.round((Date.now() - t) / 60000); return m < 15 ? 'now' : m < 90 ? m + ' minutes ago' : m < 2880 ? Math.round(m / 60) + ' hours ago' : Math.round(m / 1440) + ' days ago'; }
   function home() {
     var s = H, d = S.d && S.d.desk, box = $('c-home'); box.hidden = !(s || d && d.computers); if (box.hidden) return;
-    if (!s) { $('cd-h-say').textContent = d.on ? many(d.on, 'computer') + ' of yours ' + (d.on === 1 ? 'is' : 'are') + ' practicing.' : 'None of your computers is practicing now.'; $('cd-h-why').innerHTML = num(d.day) + ' answers came from your computers in the last day. The switch is on this page in the Windows app, one for each computer.'; return; }
+    if (!s) { $('cd-h-say').textContent = d.on ? many(d.on, 'computer') + ' of yours ' + (d.on === 1 ? 'is' : 'are') + ' practicing.' : 'None of your computers is practicing now.'; $('cd-h-why').innerHTML = (d.day ? num(d.day) + ' answers came from your computers in the last day.' : 'No answers from your computers yet.') + ' The switch is on this page in the Windows app, one for each computer.'; return; }
     var w = doing(s), p = (s.peers || []);
     $('cd-h-say').textContent = w[0]; $('cd-h-why').textContent = w[1];
     var sw = function (id, on, label) { return '<button type="button" class="cd-sw" role="switch" id="' + id + '" aria-checked="' + !!on + '"><i></i>' + label + '</button>'; };
