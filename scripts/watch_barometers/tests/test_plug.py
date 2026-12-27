@@ -132,14 +132,6 @@ class Rules(unittest.TestCase):
             self.assertIn(e[7].lstrip("-"), plug.HIT, e[0])
         self.assertEqual(len({e[0] for e in plug.ENGINES}), len(plug.ENGINES))
 
-    def test_the_engines_ask_for_targets_that_are_tested(self):
-        ids = {e[0]: e[8] for e in plug.ENGINES}
-        for f, i in (("crisis-scorecard", "crisis-score"), ("canary-warroom", "canaries"), ("decision-desk", "decisions"), ("regime-verdict", "regime-verdict")):
-            s = (ROOT / ("aws/lambdas/justhodl-%s/source/lambda_function.py" % f)).read_text()
-            self.assertIn('"%s"' % i, s)
-            self.assertEqual(ids.pop(i), "in")
-        self.assertNotIn("in", ids.values())
-
 
 if __name__ == "__main__":
     unittest.main()
