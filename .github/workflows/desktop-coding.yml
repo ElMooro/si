@@ -29,3 +29,19 @@ jobs:
           W=$(gh api repos/ggml-org/llama.cpp/releases/tags/$T --jq '[.assets[]|select(.name|test("win-vulkan-x64"))][0].browser_download_url'); U=$(gh api repos/ggml-org/llama.cpp/releases/tags/$T --jq '[.assets[]|select(.name|test("bin-ubuntu-x64|ubuntu-cpu-x64"))][0].browser_download_url')
           curl -sSL -o l.zip "$W" && sha256sum l.zip && unzip -l l.zip
           curl -sSL -o l.tgz "$U" && mkdir u && (tar xzf l.tgz -C u || unzip -q l.tgz -d u) && cd "$(dirname "$(find u -name llama-server | head -1)")" && LD_LIBRARY_PATH=. ./llama-server --help > help.txt 2>&1; grep -n -E -A2 -- "webui|--ui|--api-key|--device|--threads|--offline|--parallel|gpu-layers|cache-prompt|--fit|--reasoning|--prio" help.txt | cut -c1-190
+  windows:
+    if: github.event_name == 'push' || inputs.job != 'facts'
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults: { run: { shell: bash, working-directory: desktop } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: node --test --test-timeout=60000 test/coding.test.js
+      - run: node scripts/get-llama.mjs && ls build/coding
+      - name: The real program answers questions on Windows
+        env:
+          JH_CODING_REAL: ${{ inputs.job == 'real' && '1' || '' }}
+        run: node e2e/coding.e2e.mjs

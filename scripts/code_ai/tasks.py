@@ -256,9 +256,33 @@ def broken(src, seed, most=8):
     return out
 
 
-def derive(kind, r, shelf, run):
+def variations(k, shelf, n, seen, busy):
+    """New problems of a kind whose shelf is used up: another bug in, or another question about, a program it handled; another made-up world."""
+    if k in ("debug", "tests", "read"):
+        out = []
+        for v in range(1, 40):
+            for t in shelf:
+                i = "%s~%d" % (t["id"], v)
+                if i not in seen and i not in busy:
+                    out.append(dict(t, id=i, v=v))
+                if len(out) >= n:
+                    return out
+        return out
+    if k in ("sql", "data", "shell", "web", "justhodl"):
+        import gen as G
+        out = []
+        for v in range(1, 40):
+            out += [t for t in G.more(k, v) if t["id"] not in seen and t["id"] not in busy]
+            if len(out) >= n:
+                break
+        return out[:n]
+    return []
+
+
+def derive(kind, r, shelf, run, v=0):
     """One task of kind debug, tests or read from a Python row; None when the row does not suit. run(code) -> (ok, said) checks it first."""
     tid, name = "%s/%s/%d" % ("he" if r["task_id"].startswith("HumanEval") else "mb", kind, num(r["task_id"])), r["entry_point"]
+    tid += "~%d" % v if v else ""
     try:
         right = right_code(r)
     except (SyntaxError, ValueError, TypeError):

@@ -8,10 +8,11 @@ on:
     - cron: '37 0 * * *'
     - cron: '53 4 * * *'
     - cron: '19 11 * * *'
+    - cron: '7 2,6,10,14,18,22 * * *'   # the desk: checks what his own computers wrote since the last time (a few minutes)
   workflow_dispatch:
     inputs:
       job:
-        description: 'daily | dry | hard | selftest | bench'
+        description: 'daily | dry | desk | hard | selftest | bench'
         required: true
         default: daily
       args:
@@ -33,11 +34,11 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: code-ai-${{ (github.event_name == 'schedule' || inputs.job == 'daily') && 'daily' || github.run_id }}
+  group: code-ai-${{ (github.event_name == 'schedule' || inputs.job == 'daily' || inputs.job == 'desk') && 'daily' || github.run_id }}
   cancel-in-progress: false
 jobs:
   plan:
-    if: github.event_name == 'schedule' || inputs.job == 'daily' || inputs.job == 'dry'
+    if: github.event_name == 'schedule' && !startsWith(github.event.schedule, '7 ') || inputs.job == 'daily' || inputs.job == 'dry'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     outputs:
@@ -110,6 +111,74 @@ jobs:
       - env:
           DRY: ${{ inputs.job == 'dry' && '--dry' || '' }}
         run: python3 scripts/code_ai/daily.py keep --dir /tmp/result $DRY
+  # His own computers write answers round the clock (desktop/src/main/coding.js); here they are run and checked, and the next problems chosen.
+  desk-pull:
+    if: github.event_name == 'schedule' && startsWith(github.event.schedule, '7 ') || inputs.job == 'desk'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      go: ${{ steps.pull.outputs.go }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: ./.github/actions/code-ai-setup
+        with: {model: 'no'}
+      - name: Install the storage client
+        run: |
+          python3 -m pip install -q --require-hashes --only-binary=:all: -r scripts/code_ai/requirements-aws.txt --target /tmp/aws-client
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - id: pull
+        env:
+          ARGS: ${{ inputs.args }}
+          PYTHONPATH: /tmp/aws-client:aws/shared
+        run: python3 scripts/code_ai/desk.py pull --out /tmp/desk $ARGS
+      - if: steps.pull.outputs.go == 'true'
+        uses: actions/upload-artifact@v4
+        with: {name: code-ai-desk-in, path: /tmp/desk, retention-days: 3}
+  desk-check:
+    needs: desk-pull
+    if: needs.desk-pull.outputs.go == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: ./.github/actions/code-ai-setup
+        with: {model: 'no', data: 'no'}
+      - name: Test before checking
+        run: python3 scripts/code_ai/run_tests.py
+      - uses: actions/download-artifact@v4
+        with: {name: code-ai-desk-in, path: /tmp/desk}
+      - run: python3 scripts/code_ai/desk.py check --dir /tmp/desk --out /tmp/checked --minutes 65
+      - uses: actions/upload-artifact@v4
+        with: {name: code-ai-desk-out, path: /tmp/checked, retention-days: 3}
+  desk-push:
+    needs: desk-check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'code-ai-desk-*', path: /tmp/desk, merge-multiple: true}
+      - name: Install the storage client
+        run: |
+          python3 -m pip install -q --require-hashes --only-binary=:all: -r scripts/code_ai/requirements-aws.txt
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - env:
+          ARGS: ${{ inputs.args }}
+          PYTHONPATH: aws/shared
+        run: python3 scripts/code_ai/desk.py push --dir /tmp/desk $ARGS
   hard:
     if: inputs.job == 'hard'
     runs-on: ubuntu-24.04
