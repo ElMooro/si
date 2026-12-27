@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor as T
 os.makedirs(O+'/data/watch-barometers/l',exist_ok=True)
 def f(k):
     d=ST.get('data/'+k); open(O+'/data/'+k,'w').write(json.dumps(d)); return d
-D=f('watch-barometers.json'); N=f('watch-barometers/names.json'); E=f('watch-barometers/edge.json'); P=f('watch-barometers/topics.json'); f('watch-barometers/market.json')
+D=f('watch-barometers.json'); N=f('watch-barometers/names.json'); E=f('watch-barometers/edge.json'); P=f('watch-barometers/topics.json'); f('watch-barometers/market.json'); f('watch-barometers/crash.json')
 with T(16) as x: list(x.map(lambda i:f('watch-barometers/l/%s.json'%i['id']),D['lists']))
 print('live',N['live'],'of',N['n'],'missing',N['n']-N['live'],'named',N['named'])
 print('why',collections.Counter(N['why'][r[7]] for r in N['rows'] if not r[6]).most_common())

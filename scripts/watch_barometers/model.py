@@ -58,7 +58,8 @@ class Table:
                 continue
             if np.isfinite(x).sum() >= 60:
                 V[s], t.sp[s] = x.astype(np.float32), max(t.sp[k] for k in G.legs(e))
-                t.rt[s] = bool(np.nanmin(x) <= 0 or ("-" in s and not s.startswith("1/") and np.nanmin(x) < .2 * np.nanmedian(x)))
+                t.rt[s] = bool(np.nanmin(x) <= 0 or ("-" in s and not s.startswith("1/") and np.nanmin(x) < .2 * np.nanmedian(x))
+                               or ("-" in s and "/" not in s and all(t.rt[k] for k in G.legs(e))))          # one yield less another is in points, also where it never came near zero
         t.names = sorted(V)
         t.ix = {s: i for i, s in enumerate(t.names)}
         t.X = np.stack([V[s] for s in t.names])
