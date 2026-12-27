@@ -61,7 +61,9 @@ def mend(ser, px, notes, kept=None):
 
 def late(ser, as_of):
     """inputs that should have had a newer reading by now -> [{name, source, last, days}], and how many ended long ago."""
-    d, out, ended = Q.dn(as_of), {}, 0
+    d, out, ended, of = Q.dn(as_of), {}, 0, {}
+    for s in ser.values():
+        of[s.source] = of.get(s.source, 0) + 1
     for sid, s in ser.items():
         if len(s.t) < 20 or s.group == "brain":
             continue
@@ -71,7 +73,7 @@ def late(ser, as_of):
             ended += 1
         elif age > max(2.6 * step + 6, 9):
             k = s.source if sid.startswith("eng:") else sid
-            z = out.setdefault(k, {"name": s.name.split(":")[0] if sid.startswith("eng:") else s.name, "source": s.source, "last": Q.ds(s.t[-1]), "days": age, "n": 0})
+            z = out.setdefault(k, {"name": s.name.split(":")[0] if sid.startswith("eng:") else s.name, "source": s.source, "last": Q.ds(s.t[-1]), "days": age, "n": 0, "of": of[s.source] if sid.startswith("eng:") else 1})
             z["n"] += 1
             if age < z["days"]:
                 z["last"], z["days"] = Q.ds(s.t[-1]), age

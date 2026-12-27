@@ -530,7 +530,7 @@ def main():
                 p = cur.get(c["id"], {}).get("p")
                 a = int(np.searchsorted(days, days[-1] - 364, "right") - 1)
                 c["year_ago"] = r4(p[a]) if p is not None else None
-        ms = st["misses"][::-1]
+        ms = [dict(m, tested=(st["tests"].get("%s|%s" % (m["id"], m["change"])) or {}).get("out")) for m in st["misses"][::-1]]
         t_ = st["tests"].values()
         opened = sorted({(c["until"]) for c in told["calls"]})
         return {"made": told["made"], "for": told["as_of"], "calls": told["calls"], "report": report(done), "graded": len(done), "graded_today": len(fresh), "first": st.get("first"), "against_first": against_first(done), "next_grade": opened[0] if opened else None,

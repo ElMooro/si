@@ -8,6 +8,7 @@ story: each line is a number that was measured, and "moved at the same time" is 
 from __future__ import annotations
 
 from math import comb
+import re
 
 import numpy as np
 
@@ -124,7 +125,9 @@ def change(v, c, r):
 def menu(names, ser):
     """every change that can be tried on a prediction."""
     g = sorted({M.GROUPS.get(ser[n.rsplit("|", 1)[0]].group, "Other") for n in names if n.rsplit("|", 1)[0] in ser})
-    return ["half as sure", "say the usual odds in storms", "learn from the last 8 years only"] + list(K.RECIPES) + ["without " + x for x in g]
+    yrs = ["learn from the last %d years only" % n for n in (8, 5, 12, 18)]
+    return (["half as sure", "say the usual odds in storms", yrs[0]] + list(K.RECIPES) + ["without " + x for x in g] + yrs[1:] + ["small trees, last %d years" % n for n in (8, 14)] + ["all core readings, last %d years" % n for n in (8, 14)]
+            + ["only " + x for x in g] + ["without %s or %s" % (a, b) for i, a in enumerate(g) for b in g[i + 1:]])
 
 
 def storms(P, days):
@@ -147,12 +150,17 @@ def odds_with(what, cur, X, names, ser, t, days, recipe, storm):
         return cur["base"] + .5 * (cur["p"] - cur["base"])
     if what == "say the usual odds in storms":
         return np.where(storm, cur["base"], cur["p"])
-    if what == "learn from the last 8 years only":
-        return K.study(X, names, t, days, recipe, look=8)["p"]
+    m = re.fullmatch(r"(?:learn from the|(small trees|all core readings),) last (\d+) years(?: only)?", what)
+    if m:
+        return K.study(X, names, t, days, m.group(1) or recipe, look=int(m.group(2)))["p"]
     if what in K.RECIPES:
         return None if what == recipe else K.study(X, names, t, days, what)["p"]
-    g = what[8:]
-    return K.study(X, names, t, days, recipe, without=lambda sid: sid in ser and M.GROUPS.get(ser[sid].group, "Other") == g)["p"]
+    of = lambda sid: M.GROUPS.get(ser[sid].group, "Other") if sid in ser else "The calendar"  # noqa: E731
+    rc = "all core readings" if recipe == "its own past" else recipe                   # its own past has only a reading or two; leaving some out needs the others in
+    if what.startswith("only "):
+        return K.study(X, names, t, days, rc, without=lambda sid: of(sid) != what[5:])["p"]
+    g = what[8:].split(" or ")
+    return K.study(X, names, t, days, rc, without=lambda sid: of(sid) in g)["p"]
 
 
 def test(p, cur, t, days):
@@ -161,6 +169,9 @@ def test(p, cur, t, days):
     a, z = L.better(p, cur["p"], t["y"], days, 2003, L.UNSEEN - 1, b), L.better(p, cur["p"], t["y"], days, L.UNSEEN, 2100, b)
     if not z or z["luck"] is None:
         return None
+    if z["luck"] < .003:                                               # a small chance is measured with more draws, so that many tries can still be counted
+        m = np.isfinite(p) & np.isfinite(cur["p"]) & np.isfinite(t["y"]) & (L.years(days) >= L.UNSEEN)
+        z["luck"] = L.boot((cur["p"][m] - t["y"][m]) ** 2 - (p[m] - t["y"][m]) ** 2, b, 60000)
     var = float(np.nanmean(t["y"]) * (1 - np.nanmean(t["y"])))
     return {"early": None if not a else round(a["gain"] / var, 4), "late": round(z["gain"] / var, 4), "luck": round(z["luck"], 4)}
 
