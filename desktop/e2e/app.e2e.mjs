@@ -1380,6 +1380,14 @@ try {
     check('My AI model draws in the app: every day since Dec 24, what it learned, the running total and every prediction', !!v && v.days >= 3 && v.say.length > 10 && v.fresh >= 1 && v.tiles === 8 && v.rows >= 14 && v.better.length > 5, v || (st && st.title));
     await sleep(1500);
     await windowShot('19k12-my-ai-model');
+    // Khalid, Dec 27 17:47 UTC: "it should grade its work and make predictions and learn when it gets the predictions wrong what went wrong and why"
+    if (st) {
+      const sj = "(function(){if(document.documentElement.getAttribute('data-sc-ready')!=='1')return '';var n=function(s){return document.querySelectorAll(s).length};window.JHAiSchool.pick('vix_day');document.getElementById('s-next').scrollIntoView();return JSON.stringify({calls:n('#sc-n .sc-c'),why:n('#sc-d .ap-r'),reward:n('#sc-r .sc-rr'),ways:n('#sc-w .sc-m'),claims:document.getElementById('sc-c-say').textContent,misses:document.getElementById('sc-m-say').textContent,health:document.getElementById('sc-h-say').textContent})})()";
+      const s1 = await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, sj]).catch(() => ''), 60000, 1500), w = s1 ? JSON.parse(s1) : null;
+      check('its short predictions, risk to reward, tested ways, checked claims and repairs draw in the app', !!w && w.calls >= 12 && w.why >= 3 && w.reward >= 30 && w.ways >= 18 && /claims it read/.test(w.claims) && w.misses.length > 10 && w.health.length > 10, w);
+      await sleep(1500);
+      await windowShot('19k12b-my-ai-school');
+    }
     // Khalid, Dec 27: "Yes, use my computer", "just have it run hard i have a few laptops": the coding side holds this computer's switch
     if (st) {
       const cj = "(function(){var t=document.getElementById('tab-cd');if(!t||document.documentElement.getAttribute('data-cd-ready')!=='1')return '';t.click();var b=document.getElementById('cd-h-on');if(!b)return '';return JSON.stringify({say:document.getElementById('cd-h-say').textContent,on:b.getAttribute('aria-checked')})})()";

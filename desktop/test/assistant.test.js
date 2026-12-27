@@ -58,7 +58,7 @@ test('the right tool for a question, and what his thumbs teach it', () => {
 });
 test('companies by name or ticker, not by accident', () => {
   const S = new Stocks(() => [['NVDA', 'NVIDIA Corporation', 's', 'Technology', 3e12], ['AAPL', 'Apple Inc.', 's', 'Technology', 3e12], ['V', 'Visa Inc.', 's', 'Financial', 6e11], ['TGT', 'Target Corporation', 's', 'Retail', 6e10], ['F', 'Ford Motor Company', 's', 'Auto', 5e10], ['GME', 'GameStop Corp.', 's', 'Retail', 1e10], ['SMH', 'VanEck Semiconductor ETF', 'f', 'Chips', 2e10], ['ALL', 'Allstate Corporation', 's', 'Insurance', 5e10]]), f = (q) => S.find(q).map((r) => r[0]).join();
-  assert.equal(f("Is Nvidia cheap? And Apple's trend"), 'NVDA,AAPL'); assert.equal(f('short interest of GME'), 'GME'); assert.equal(f('what is SMH doing'), 'SMH'); assert.equal(f('what is the price target for gold, all of it'), ''); assert.equal(f('US CPI AND GDP FOR ALL'), '');
+  assert.equal(f("Is Nvidia cheap? And Apple's trend"), 'NVDA,AAPL'); assert.equal(f('short interest of GME'), 'GME'); assert.equal(f('what is SMH doing'), 'SMH'); assert.equal(f('what is the price target for gold, all of it'), ''); assert.equal(f('US CPI AND GDP FOR ALL'), ''); assert.equal(new Stocks(() => [['BILL', 'Bill.com Holdings, Inc.', 's', 'Software', 5e9]]).find('the 3-month bill').length, 0);
 });
 
 // a stand-in world: documents, prices and a model that says what the test tells it to
@@ -73,6 +73,8 @@ test('best years and "did A beat B" are worked out by code, never by the model',
   const w = world(['x']); let G = await w.a.gather('What was the best year for gold since 2010?'); assert.ok(G.facts.some((f) => /Gold, whole years since 2010: best \d{4} \(\+/.test(f.t)), G.facts.map((f) => f.t).join('\n'));
   G = await w.a.gather('Did gold beat the S&P 500 in 2024?'); assert.ok(!G.facts.some((f) => /did better than/.test(f.t)), 'nothing is said without both prices');
   PX['^GSPC'] = days('2005-01-03', '2026-12-24', (i) => 1000 + i * 3); G = await w.a.gather('Did gold beat the S&P 500 in 2024?'); delete PX['^GSPC']; assert.match(G.facts[0].t, /^In 2024 S&P 500 did better than Gold: \+[\d.]+% against \+[\d.]+%/);
+  PX.DGS10 = days('2026-10-01', '2026-12-22', () => 5.02); PX.DGS3MO = days('2026-10-01', '2026-12-21', () => 4.45); G = await w.a.gather('What is the gap between the 10-year Treasury and the 3-month bill?'); delete PX.DGS10; delete PX.DGS3MO;
+  assert.match(G.facts[0].t, /is 0\.57 points \(5\.02% against 4\.45%\) on 2026-12-21/);
 });
 test('the sheet of a stock says in words what a small model would have to work out', () => {
   const S = F.stock('AAA', { cmp: { as_of: '2026-12-24', name: 'Alpha', price: 10, metrics: { pe: 15, ps: 9.4 }, industry_avg: { pe: 20, ps: 9.2 }, shares: { read: 'buying back', y1: -1.2 } }, smart: { verdict: 'SELLING', score: -20, legs: {}, buying: [], selling: [], n: 'Alpha' } }).map((x) => x.t), one = (re) => S.find((x) => re.test(x));

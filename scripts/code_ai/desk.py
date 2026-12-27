@@ -100,7 +100,7 @@ def cmd_pull(a):
     box, now = service("GET", q="?answers=1"), time.time()
     got, stats = matched(desk, box["answers"], M.MODELS[M.OWN][3])
     need, day = room(desk, len(got), now), N.learn_day()
-    print("answers", len(got), "open", len(desk["open"]), "room", need, "computers", [(bool(c.get("on")), c.get("stage"), c.get("why"), c.get("today"), c.get("speed"), round((now * 1000 - (c.get("seen") or 0)) / 60000), "memory", c.get("gb"), "card", c.get("cardGb")) for c in box["computers"]])   # the last is minutes since it was heard; this log is public: no names
+    print("answers", len(got), "open", len(desk["open"]), "room", need, "computers", [(bool(c.get("on")), c.get("stage"), c.get("why"), c.get("today"), c.get("speed"), str(c.get("app")), round((now * 1000 - (c.get("seen") or 0)) / 60000), "memory", c.get("gb"), "card", c.get("cardGb")) for c in box["computers"]])   # the last is minutes since it was heard; this log is public: no names
     print("packet", {k: v for k, v in service("GET").items() if k != "computers"})
     go = bool(got) or need > 60 or any(c.get("on") for c in box["computers"]) or [bool(c.get("on")) for c in box["computers"]] != [bool(c.get("on")) for c in desk["pcs"] or []] or a.auto is not None and bool(a.auto) != desk["auto"]
     os.makedirs(a.out, exist_ok=True)

@@ -48,7 +48,7 @@ test('ways and claims: verdicts, what can’t be tested, private sources without
   const evil = await render((f) => { f.claims.lists.held[0].web[0].url = 'javascript:alert(1)'; f.claims.lists.held[0].words = '<img src=x onerror=1>'; }); assert.doesNotMatch(words(evil.els), /javascript:|<img/);
 });
 test('repairs: what it fixed, what is late, what it couldn’t fix', async () => {
-  const { els } = await render(); assert.match(els['sc-h'].innerHTML, /last good copy stands in/); assert.match(els['sc-h-l'].innerHTML, /European stress \(40 of its 60 readings\)/); assert.match(els['sc-h-say'].textContent, /1 input is late/);
+  const { els } = await render(); assert.match(els['sc-h'].innerHTML, /last good copy stands in/); assert.match(els['sc-h-l'].innerHTML, /European stress \(40 of its 60 readings\)/); assert.match(els['sc-h-say'].textContent, /40 readings stopped updating at the source/);
   const b = await render((f) => { f.health.broken = [{ what: 'claims', error: 'KeyError' }]; }); assert.match(b.els['sc-h-say'].textContent, /broken that it couldn’t repair/); assert.match(b.els['sc-h'].innerHTML, /Claims/);
 });
 test('half a document still draws', async () => { const { els } = await render((f) => { f.reward = null; f.ways = null; f.claims = null; f.short = null; }); clean(els); });

@@ -1,4 +1,4 @@
-/* jh-ai-school.js 1.0.0 - ai-progress.html, tab "Predicting markets" (Khalid, 2026-12-27 17:47 UTC: "it should grade its work and make
+/* jh-ai-school.js 1.0.1 - ai-progress.html, tab "Predicting markets" (Khalid, 2026-12-27 17:47 UTC: "it should grade its work and make
    predictions and learn when it gets the predictions wrong what went wrong and why"; 17:51 UTC: "the key is to test against justhodl
    charts to make sure its learning the right stuff"). Reads data/market-ai/school.json, written by scripts/market_ai/school.py.
    Where it knows nothing beyond the usual odds, it says so. */
@@ -21,7 +21,7 @@
   function dm(d) { return d ? MON[+d.slice(5, 7) - 1] + ' ' + (+d.slice(8, 10)) : '–'; }
   function many(n, w, ws) { return num(n) + ' ' + (n === 1 ? w : ws || w + 's'); }
   function list(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
-  function lower(s) { return /^(S&P|VIX|Fed |High yield|US |UK |ETF|Bitcoin|Ether|Treasur|Nasdaq|Japan|Germany|Hong)/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1); }
+  function lower(s) { return /^(S&P|VIX|Fed |US |UK |ETF|Bitcoin|Ether|Treasur|Nasdaq|Japan|Germany|Hong)/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1); }
   function chg(w) { return CHG[w] || (/^without /.test(w) ? 'leave out ' + w.slice(8).split(' or ').map(lower).join(' and ') : /^only /.test(w) ? 'use only ' + lower(w.slice(5)) : w); }
   function pill(x) { return x ? '<span class="ap-p ' + x[1] + '">' + x[0] + '</span>' : ''; }
   function row(a, b, small) { return '<div class="ap-r"><span>' + a + (small ? '<small>' + small + '</small>' : '') + '</span>' + (b == null ? '' : '<b>' + b + '</b>') + '</div>'; }
@@ -43,7 +43,7 @@
     var D = C.filter(function (c) { return c.h === S.h; });
     $('sc-n').innerHTML = SUB.map(function (s) {
       var R = D.filter(function (c) { return c.subject === s[0]; }); if (!R.length) return '';
-      return '<h3 class="sc-h">' + s[1] + '</h3>' + R.map(function (c) {
+      return '<div class="sc-h">' + s[1] + '</div>' + R.map(function (c) {
         var st = c.rests ? ['Resting', 'no'] : ST[c.standing];
         return '<button type="button" class="sc-c' + (c.standing === 'none' ? ' dim' : '') + (c.id === S.id ? ' on' : '') + '" data-id="' + c.id + '" aria-expanded="' + (c.id === S.id) + '"><span>' + esc(c.name) + '</span><div><i style="width:' + (c.odds * 100).toFixed(1) + '%"></i><u style="left:' + (c.base * 100).toFixed(1) + '%"></u></div><b>' + pc(c.odds) + '</b>' + pill(st) + '</button>' + (c.id === S.id ? '<div class="ap-card sc-d" id="sc-d"></div>' : '');
       }).join('');
@@ -99,22 +99,22 @@
     $('sc-m-why').innerHTML = (tot ? '' : 'The first can be explained on ' + dm(q.next_grade) + '. ') + 'It has tested ' + many(c.tested || 0, 'change') + ' to its own methods on past years; ' + (c.helped_history ? c.helped_history + ' helped clearly and ' + (c.helped_history === 1 ? 'is' : 'are') + ' on trial.' : 'none helped clearly enough to go on trial.') + ' A change is used only after ' + 40 + ' live days ahead.';
     $('sc-m').innerHTML = M.slice(0, 8 + S.more).map(function (m) {
       var v = VD[m.verdict] || [m.verdict, ''], t = m.tested;
-      return '<div class="ap-card sc-m"><h3>' + esc(m.name) + ' ' + pill(v) + '</h3><p>On ' + dm(m.made) + ' it said ' + pc(m.odds) + ' by ' + dm(m.until) + ', against a usual ' + pc(m.base) + '. ' + did(m) + '.</p><p>' + esc(m.why.charAt(0).toUpperCase() + m.why.slice(1)) + '.</p>' +
+      return '<div class="ap-card sc-m"><div class="sc-t">' + esc(m.name) + ' ' + pill(v) + '</div><p>On ' + dm(m.made) + ' it said ' + pc(m.odds) + ' by ' + dm(m.until) + ', against a usual ' + pc(m.base) + '. ' + did(m) + '.</p><p>' + esc(m.why.charAt(0).toUpperCase() + m.why.slice(1)) + '.</p>' +
         (m.misled.length ? row('Misled it: ' + m.misled.map(function (x) { return esc(lower(x)); }).join('; ')) : '') + (m.right.length ? row('Pointed the right way: ' + m.right.map(function (x) { return esc(lower(x)); }).join('; ')) : '') +
         (m.moved.length ? row('Moved far at the same time: ' + m.moved.map(function (x) { return esc(lower(x.what)) + ' ' + (x.by > 0 ? '+' : '−') + Math.abs(x.by) + x.unit; }).join('; '), null, 'that doesn’t show it was the cause') : '') +
         row('Change it tested: ' + esc(chg(m.change)), t ? { trial: 'on trial', hint: 'a hint', out: 'didn’t help' }[t] || 'tested' : 'in line') + '</div>';
     }).join('') + (M.length > 8 + S.more ? '<button type="button" class="ap-chip" id="sc-m-more">Show more</button>' : '');
     var b = $('sc-m-more'); if (b) b.onclick = function () { S.more += 12; misses(); };
     var T = c.trials || [];
-    $('sc-t').innerHTML = T.length ? '<h3 class="sc-h">Changes on trial</h3>' + T.map(function (t) { var k = calls().filter(function (x) { return x.id === t.id; })[0] || {}; return row(esc((k.name || t.id) + ': ' + chg(t.what)), t.live + ' of 40 days', 'better on past years, in both halves'); }).join('') : '';
+    $('sc-t').innerHTML = T.length ? '<div class="sc-h">Changes on trial</div>' + T.map(function (t) { var k = calls().filter(function (x) { return x.id === t.id; })[0] || {}; return row(esc((k.name || t.id) + ': ' + chg(t.what)), t.live + ' of 40 days', 'better on past years, in both halves'); }).join('') : '';
   }
 
   /* ---- risk to reward */
   function reward() {
     var r = S.d.reward; if (!r) return;
-    var R = r.rows.slice().sort(function (a, b) { return b.ratio - a.ratio; }), t = (r.tests[r.way] || {}).unseen || {}, spy = R.filter(function (x) { return x.id === 'SPY'; });
+    var R = r.rows.slice().sort(function (a, b) { return b.ratio - a.ratio; }), t = (r.tests[r.shown || r.way] || {}).unseen || {}, spy = R.filter(function (x) { return x.id === 'SPY'; });
     $('sc-r-say').textContent = 'Most for the danger now: ' + list(R.slice(0, 3).map(function (x) { return x.id === 'DXY' ? 'the US dollar' : lower(x.name); })) + '.';
-    $('sc-r-why').innerHTML = (t.list ? 'Take the order lightly. Since 2011 its first five earned ' + t.list.sharpe.toFixed(2) + '% a year for every 1% it swung. Holding every market at equal danger earned ' + t.all.sharpe.toFixed(2) + '%, and the S&amp;P 500 ' + (ok(r.spy.sharpe) ? r.spy.sharpe.toFixed(2) + '%' : '–') + '. ' : '') + 'Spreading wide has paid better than picking.';
+    $('sc-r-why').innerHTML = (t.list ? (t.list.sharpe > t.all.sharpe && t.luck < .05 ? '' : 'Take the order lightly. ') + 'Since 2011 its first five earned ' + t.list.sharpe.toFixed(2) + '% a year for every 1% it swung. Holding every market at equal danger earned ' + t.all.sharpe.toFixed(2) + '%, and the S&amp;P 500 ' + (ok(r.spy.sharpe) ? r.spy.sharpe.toFixed(2) + '%' : '–') + '. ' : '') + (!t.list || t.list.sharpe <= t.all.sharpe ? 'Spreading wide has paid better than picking.' : t.luck < .05 ? 'That lead was too clear for luck.' : 'That lead could be luck.');
     var CLS = {}; r.rows.forEach(function (x) { CLS[x.cls] = 1; });
     chips('sc-r-c', [['all', 'All']].concat(['stocks', 'sectors', 'bonds', 'currencies', 'commodities', 'crypto'].filter(function (k) { return CLS[k]; }).map(function (k) { return [k, k.charAt(0).toUpperCase() + k.slice(1)]; })), S.cls, function (k) { S.cls = k; reward(); });
     var L = spy.concat(R.filter(function (x) { return x.id !== 'SPY' && (S.cls === 'all' || x.cls === S.cls); })), mx = Math.max.apply(null, L.map(function (x) { return -x.loss; })), mg = Math.max(mx, Math.max.apply(null, L.map(function (x) { return x.gain; })));
@@ -134,10 +134,10 @@
     chips('sc-w-c', [['all', 'All']].concat(Object.keys(K).map(function (k) { return [k, k.charAt(0).toUpperCase() + k.slice(1)]; })), S.kind, function (k) { S.kind = k; ways(); });
     $('sc-w').innerHTML = R.filter(function (x) { return S.kind === 'all' || x.kind === S.kind; }).map(function (x) {
       var a = (x.late || {}).way, b = (x.late || {}).ref;
-      return '<div class="ap-card sc-m"><h3>' + esc(x.name) + ' ' + pill(WV[x.verdict]) + '</h3><p>' + esc(x.how) + '</p>' + (a ? row('A year since 2011, above bills', sg(a.y), b ? 'just holding: ' + sg(b.y) : '') + row('Worst fall', sg(a.worst, 0), b ? 'just holding: ' + sg(b.worst, 0) : '') : row('Not enough history to judge')) +
+      return '<div class="ap-card sc-m"><div class="sc-t">' + esc(x.name) + ' ' + pill(WV[x.verdict]) + '</div><p>' + esc(x.how) + '</p>' + (a ? row('A year since 2011, above bills', sg(a.y), b ? 'just holding: ' + sg(b.y) : '') + row('Worst fall', sg(a.worst, 0), b ? 'just holding: ' + sg(b.worst, 0) : '') : row('Not enough history to judge')) +
         (x.verdict === 'no' || x.verdict === 'short' ? '' : row('Holds now', (x.now || []).length ? x.kind === 'options' && x.cash ? 'one month of insurance, sold' : x.now.slice(0, 3).map(function (n) { return esc(n[0]) + (n[1] === 1 ? '' : ' ' + Math.round(n[1] * 100) + '%'); }).join(', ') : 'nothing, in cash')) + (x.note ? '<p class="mut">' + esc(x.note.charAt(0).toUpperCase() + x.note.slice(1)) + '.</p>' : '') + '</div>';
     }).join('');
-    $('sc-w-no').innerHTML = '<h3 class="sc-h">Can’t be tested with the data here</h3>' + (w.cant || []).map(function (x) { return row(esc(x[0]), null, esc(x[2])); }).join('');
+    $('sc-w-no').innerHTML = '<div class="sc-h">Can’t be tested with the data here</div>' + (w.cant || []).map(function (x) { return row(esc(x[0]), null, esc(x[2])); }).join('');
   }
 
   /* ---- claims */
@@ -146,7 +146,7 @@
     $('sc-c-say').textContent = 'Of ' + num(all) + ' claims it read, ' + num(T('held')) + ' held up on JustHodl’s own data.';
     $('sc-c-why').innerHTML = num(T('failed')) + ' failed and ' + num(T('open')) + ' can’t be tested here. Only rules that held up may touch a prediction: ' + many(c.used || 0, 'rule') + ' so far. ' + (c.read && c.read.videos_wait ? many(c.read.videos_wait, 'video waits', 'videos wait') + ' until the transcript’s numbers are checked.' : '');
     $('sc-c-bar').innerHTML = ['held', 'failed', 'open'].map(function (k) { return '<i class="c-' + k + '" style="flex:' + Math.max(T(k), all * .004) + '" title="' + CL[k][0] + ': ' + num(T(k)) + '"></i>'; }).join('');
-    $('sc-c-key').innerHTML = ['held', 'failed', 'open'].map(function (k) { return '<span><i class="c-' + k + '"></i>' + CL[k][0] + ' ' + num(T(k)) + ' (' + num(f[k]) + ' facts, ' + num(r[k]) + ' rules)</span>'; }).join('');
+    $('sc-c-key').innerHTML = ['held', 'failed', 'open'].map(function (k) { return '<span><i class="c-' + k + '"></i>' + CL[k][0] + ' ' + num(T(k)) + ' (' + many(f[k], 'fact') + ', ' + many(r[k], 'rule') + ')</span>'; }).join('');
     chips('sc-c-c', [['today', 'New today (' + num(c.today_n) + ')'], ['held', 'Held up'], ['failed', 'Failed'], ['open', 'Can’t be tested']], S.cl, function (k) { S.cl = k; claims(); });
     var L = S.cl === 'today' ? c.today : c.lists[S.cl];
     $('sc-c').innerHTML = L.length ? L.slice(0, 30).map(function (x) {
@@ -154,14 +154,14 @@
       return row(esc(x.words), pill(CL[x.status]), esc(x.why) + '. From ' + (x.from || []).filter(function (k) { return k !== 'web' || !w.length; }).map(function (k) { return FROM[k]; }).concat(w).join(' and ') + (x.sources > 1 ? ', ' + x.sources + ' sources' : ''));
     }).join('') : row('Nothing here yet.');
     var Q = (c.trust || []).filter(function (x) { return x[1] + x[2] >= 5; });
-    $('sc-c-t').innerHTML = Q.length ? '<h3 class="sc-h">How often each source’s facts were right</h3>' + Q.slice(0, 8).map(function (x) { return row(esc(x[0]), x[1] + ' of ' + (x[1] + x[2])); }).join('') : '';
+    $('sc-c-t').innerHTML = Q.length ? '<div class="sc-h">How often each source’s facts were right</div>' + Q.slice(0, 8).map(function (x) { return row(esc(x[0]), x[1] + ' of ' + (x[1] + x[2])); }).join('') : '';
   }
 
   /* ---- repairs */
   function health() {
     var h = S.d.health || {}, r = h.runs || {}, o = [], bad = (h.broken || []).length + (r.broken || []).length, L = h.late || [];
     var fixed = (r.recovered || 0) + (h.mended || []).length;
-    $('sc-h-say').textContent = bad ? 'Something is broken that it couldn’t repair.' : L.length ? 'It runs, but ' + many(L.length, 'input is', 'inputs are') + ' late and out of its hands.' : 'Everything ran, and every input is on time.';
+    $('sc-h-say').textContent = bad ? 'Something is broken that it couldn’t repair.' : L.length ? 'It runs, but ' + many(L.reduce(function (a, x) { return a + (x.n || 1); }, 0), 'reading') + ' stopped updating at the source.' : 'Everything ran, and every input is on time.';
     $('sc-h-why').innerHTML = 'It repairs what is safe: it runs a failed lesson again, uses the last good copy of a missing input, and falls back to the usual odds where its own went wrong. It can’t restart JustHodl’s engines.';
     (h.broken || []).forEach(function (b) { o.push(row(esc(b.what.charAt(0).toUpperCase() + b.what.slice(1)), pill(['Failed', 'no']), 'the page shows the last good result')); });
     o.push(row('Runs this week', num(r.week || 0), (r.failed ? r.failed + ' failed, ' + (r.recovered || 0) + ' made good by a later run' : 'none failed') + (r.again ? '; ' + r.again + ' needed a second try' : '')));
@@ -170,7 +170,7 @@
     Object.keys(h.rests || {}).forEach(function (k) { var c = calls().filter(function (x) { return x.id === k; })[0] || {}; o.push(row(esc(c.name || k), pill(['Resting', '']), 'since ' + dm(h.rests[k]) + ', because its live grades went bad')); });
     if (!fixed) o.push(row('Repairs it had to make', 'none'));
     $('sc-h').innerHTML = o.join('');
-    $('sc-h-l').innerHTML = L.length ? '<h3 class="sc-h">Inputs that are late</h3>' + L.slice(0, 15).map(function (x) { return row(esc(x.name) + (x.of > 1 ? ' (' + x.n + ' of its ' + x.of + ' readings)' : ''), 'last ' + dm(x.last), x.days + ' days old, so it counts for less'); }).join('') + (h.late_n > 15 ? row('And ' + (h.late_n - 15) + ' more') : '') : '';
+    $('sc-h-l').innerHTML = L.length ? '<div class="sc-h">Inputs that are late</div>' + L.slice(0, 15).map(function (x) { return row(esc(x.name) + (x.of > 1 ? ' (' + x.n + ' of its ' + x.of + ' readings)' : ''), 'last ' + dm(x.last), x.days + ' days old, so it no longer counts'); }).join('') + (h.late_n > 15 ? row('And ' + (h.late_n - 15) + ' more') : '') : '';
   }
 
   function start() {

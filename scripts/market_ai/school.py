@@ -30,6 +30,7 @@ import features as F  # noqa: E402
 import health as HL  # noqa: E402
 import learn as L  # noqa: E402
 import misses as MS  # noqa: E402
+import plain as PL  # noqa: E402
 import models as M  # noqa: E402
 import quick as K  # noqa: E402
 import reward as R  # noqa: E402
@@ -46,7 +47,7 @@ CALLS, OPENED, DOC, HIST = S.PRIV + "school/calls/%s.json", S.PUB + "short/%s.js
 GRADES, STATE, FIRST, PAST = S.PRIV + "school/grades.json", S.PRIV + "school/state.json", S.PRIV + "school/first.json", S.PRIV + "school/past.npz"
 ORDER = S.PRIV + "school/order.npz"                       # daily.py leaves the order of the markets here
 HANDED = "/tmp/market_ai_gathered.pkl"                    # and today's readings here, on the same machine only
-BUDGET = int(os.environ.get("SCHOOL_MINUTES", "22")) * 60
+BUDGET = 6 * 60 if "brief" in sys.argv else int(os.environ.get("SCHOOL_MINUTES", "22")) * 60
 LIVE = 40                                                 # graded days a change needs beside the method in use before it may replace it
 AGAIN = 120                                               # days until a change that didn't help may be tried again
 T0, W = time.time(), {}
@@ -314,6 +315,8 @@ def rewards(P, st, as_of, day):
     pt = R.parts(ids, own[:, fri], vol[:, fri], fwd[28][:, fri], bill[fri], days[fri], cls, ai[:, fri])
     tests = R.study(pt, days[fri])
     way = st.setdefault("reward_way", R.choose(tests))
+    q = R.ratio(pt, way, vol[:, fri], bill[fri], days[fri])                # the order shown is tested like the others
+    tests[R.SHOWN] = {"dev": R.paper(q, pt["loss"], pt["ret_x"], days[fri], 2003, L.UNSEEN - 1), "unseen": R.paper(q, pt["loss"], pt["ret_x"], days[fri], L.UNSEEN, 2100)}
     spy = ids.index("SPY")
     pt = R.parts(ids, own, vol, fwd[28], bill, days, cls, ai)
     rows = R.board(ids, {a: meta[a][1] for a in ids}, cls, pt, vol, days, way, float(bill[-1]))
@@ -327,10 +330,11 @@ def rewards(P, st, as_of, day):
         r["meter"] = tail.get(r["id"])
     f4 = lambda x: None if not x else {a: ({b: r4(c) for b, c in v.items()} if isinstance(v, dict) else r4(v)) for a, v in x.items()}  # noqa: E731
     x = pt["ret_x"][spy][fri & (L.years(days) >= L.UNSEEN) & np.isfinite(pt["ret_x"][spy])]
-    doc = {"as_of": as_of, "way": way, "rows": rows, "tests": {w: {a: f4(b) for a, b in z.items()} for w, z in tests.items()}, "spy": {"sharpe": r4(x.mean() / x.std() * np.sqrt(13), 2)}}
-    book = st["orders"]
+    log("reward tests", {w: None if not t["unseen"] else [round(t["unseen"]["list"]["sharpe"], 2), round(t["unseen"]["all"]["sharpe"], 2), t["unseen"]["luck"], round(t["unseen"]["list"]["y"], 3)] for w, t in tests.items()})
+    doc = {"as_of": as_of, "way": way, "shown": R.SHOWN, "rows": rows, "tests": {w: {a: f4(b) for a, b in z.items()} for w, z in tests.items()}, "spy": {"sharpe": r4(x.mean() / x.std() * np.sqrt(13), 2)}}
+    book = st["orders"] = [b for b in st["orders"] if b.get("by") == R.SHOWN]       # the first list, of Dec 27, was in another order than the page's
     if not any(b["as_of"] == as_of for b in book):
-        book.append({"as_of": as_of, "rows": [[r["id"], r["loss"]] for r in rows]})
+        book.append({"as_of": as_of, "by": R.SHOWN, "rows": [[r["id"], r["loss"]] for r in rows]})
     for b in book:
         if b.get("list") is None and Q.dn(b["as_of"]) + 28 <= Q.dn(as_of):
             got = {}
@@ -372,9 +376,10 @@ def read_and_check(today, weak, st, dry):
 
     def put(r, src):
         z = rules.setdefault(B.fingerprint(r), {"rule": {a: r[a] for a in ("expr", "target", "dir", "words", "lag", "idea", "key") if r.get(a) is not None}, "src": []})
+        z["rule"]["words"] = r["words"]
         if src not in z["src"] and len(z["src"]) < 6:
             z["src"].append(src)
-    seen_v = {}
+    seen_v, unsure = {}, set()
     for x in ns:
         t = int(x.get("created") or 0)
         v = B.video_of(x)
@@ -388,12 +393,14 @@ def read_and_check(today, weak, st, dry):
         if any("doubt" not in p for p in parts):                         # its accuracy check hasn't finished: nothing in it counts yet
             n["videos_wait"] += 1
             continue
-        h = hashlib.sha1("|".join(sorted(str(p.get("text")) + str(p.get("doubt")) for p in parts)).encode()).hexdigest()[:16]
+        h = hashlib.sha1("|".join(sorted(str(p.get("text")) + str(p.get("doubt")) + str(p.get("compared")) for p in parts)).encode()).hexdigest()[:16]
         if vids.get(v) == h:
             continue
         for led_c in list(led.get("claims", {}).values()) + list(rules.values()):    # a corrected transcript replaces what was read before
             led_c["src"] = [s for s in led_c["src"] if s.get("v") != v]
         src = {"type": "video", "v": v}
+        if not all(p.get("compared") is True for p in parts):             # not yet held against the sound: a number in it may be misheard
+            unsure.add(v)
         add(" ".join(N.without_doubt(str(p.get("text") or ""), p.get("doubt")) for p in sorted(parts, key=lambda p: int(re.sub(r"\D", "", str(p.get("id") or "0").rsplit("-", 1)[-1]) or 0))), said_on(parts[0]), src)
         vids[v] = h
         n["videos_new"] += 1
@@ -403,13 +410,15 @@ def read_and_check(today, weak, st, dry):
             add(text, when, src)
         n["web"], n["web_refused"] = len(texts), notes
     for r in B.RL.RULES2:                                                 # the rules read out of his notes by hand
-        put(dict(r, words=r.get("idea") or r.get("words")), {"type": "note"})
+        put(dict(r, words=PL.say(r) or "Part of an idea: " + str(r.get("idea") or "")), {"type": "note"})      # what was tested, not the larger idea around it
     for r in (kept.get("rules") or {}).values():
         put(r, {"type": "note"})
     log("claims read:", n, "%d facts, %d rules" % (len(cs), len(rules)))
     N.prefetch([c for c, _ in cs])
     for c, src in cs:
         s, w = N.verify(c)
+        if s == N.FAILED and src.get("v") in unsure:
+            s, w = N.OPEN, "the transcript's numbers haven't been held against the sound yet, so the video may not have said it"
         N.note(led, c, s, w, src, today)
     rs = [z["rule"] for z in rules.values() if z["src"]]
     verdicts, data, tg = N.test_rules(rs)
@@ -547,7 +556,7 @@ def main():
     doc["short"] = part("short predictions", short) or prev.get("short")
     weak = sorted(K.SUBJECT, key=lambda s: np.mean([(c.get("record") or {}).get("unseen", {}).get("skill", 0) if (c.get("record") or {}).get("unseen") else 0 for c in (doc["short"] or {}).get("calls", []) if c["subject"] == s] or [0]))
     turn = int(Q.dn(today)) % 4
-    doc["reward"] = (part("risk to reward", rewards, P, st, as_of, today) if fresh_close or not prev.get("reward") else None) or prev.get("reward")
+    doc["reward"] = (part("risk to reward", rewards, P, st, as_of, today) if fresh_close or not (prev.get("reward") or {}).get("shown") else None) or prev.get("reward")
     doc["ways"] = (part("ways of making money", lambda: {"as_of": as_of, "rows": Y.learn(P), "cant": Y.CANT}) if fresh_close or not prev.get("ways") else None) or prev.get("ways")
     doc["claims"] = part("claims", read_and_check, today, [weak[0], weak[turn]], st, dry) or prev.get("claims")
     late, ended = HL.late(P["ser"], as_of)

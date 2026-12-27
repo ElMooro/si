@@ -137,6 +137,15 @@ def choose(st):
     return max(ok, key=lambda k: ok[k]["dev"]["list"]["sharpe"]) if ok else "record and trend"
 
 
+SHOWN = "gain for the danger"
+
+
+def ratio(pt, way, vol, bill, days):
+    """[markets x days]: what may be gained in four weeks, bills included, for each part of the likely loss: the order the page shows."""
+    e, _ = learned(pt["score"](WAYS[way]), pt["std_x"], days)
+    return (e * vol * np.sqrt(YH) + bill * YH) / pt["loss"]
+
+
 def board(ids, names, cls, pt, vol, days, way, bill_now):
     """today's list: what may be gained and lost in four weeks on each market, best first."""
     s = pt["score"](WAYS[way])
@@ -150,4 +159,4 @@ def board(ids, names, cls, pt, vol, days, way, bill_now):
         up = np.sort(z)[-max(1, len(z) // 10):].mean()
         gain, loss = float(e[i, -1] * sw + bill_now * YH), float(pt["loss"][i, -1])
         out.append({"id": a, "name": names[a], "cls": cls[i], "score": round(float(s[i, -1]), 3), "gain": round(gain, 4), "loss": round(-loss, 4), "good": round(float(up * sw), 4), "odds": round(float(p[i, -1]), 4), "ratio": round(gain / loss, 3), "swings": round(float(vol[i, -1]), 4)})
-    return sorted(out, key=lambda r: -r["score"])
+    return sorted(out, key=lambda r: -r["ratio"])

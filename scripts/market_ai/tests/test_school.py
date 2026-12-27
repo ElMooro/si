@@ -148,6 +148,16 @@ class Health(unittest.TestCase):
                 s.t = s.t + 90
             self.assertEqual(HL.mend(late, dict(P["px"]), []), [])          # too old to stand in
 
+    def test_only_what_is_still_missing_after_everything_was_asked_is_repaired(self):
+        import targets as T
+        P, d, *_ = world(n=800)
+        w = {"web:x": Q.Series("web:x", "web", "News", "", [(Q.ds(int(t)), 1.0 + i % 7) for i, t in enumerate(d)])}
+        f = Fake()
+        gone = {k: v for k, v in P["ser"].items() if k != "fred:DGS10"}
+        with f.on(), mock.patch.object(T.sources, "load", lambda log: (dict(gone), dict(P["px"]), [])), mock.patch.object(T.web, "load", lambda *a: (dict(w), [], None)), mock.patch.object(T.F, "layout", lambda s, d: (None, [])):
+            HL.keep(dict(P["ser"], **w), P["px"])
+            self.assertEqual([m["id"] for m in T.gather(newest=True, log=lambda *a: None)["mended"]], ["fred:DGS10"])
+
     def test_late_wild_and_bad(self):
         s = Q.Series("fred:X", "rates", "A yield", "", [(Q.ds(20000 + i), i) for i in range(60)])
         late, ended = HL.late({"fred:X": s}, Q.ds(20100))
@@ -164,6 +174,17 @@ class Health(unittest.TestCase):
         self.assertEqual((r["failed"], r["again"], r["recovered"], r["broken"]), (1, 1, 1, []))
         b.append({"t": now - 50, "at": "d", "ok": False, "why": "claims"})
         self.assertEqual(HL.runs(b, now)["broken"], [{"at": "d", "what": "claims"}])
+
+
+class Plain(unittest.TestCase):
+    def test_every_reviewed_rule_can_be_said(self):
+        import plain
+        self.assertEqual([r["expr"] for r in B.RL.RULES2 if not plain.say(r)], [])
+        say = lambda e, t="rec12", d=1: plain.say({"expr": e, "target": t, "dir": d})  # noqa: E731
+        self.assertEqual(say("t10y3m < 0"), "The 10-year minus 3-month curve below 0%: a recession within 12 months more likely")
+        self.assertEqual(say("from_hi(spx,12) < -20", "spx_12m"), "The S&P 500 more than 20% below its high of a year: the S&P 500 higher over the next 12 months")
+        self.assertEqual(say("unrate - lo(unrate,12) >= 0.5", "spx_dd6", -1), "Unemployment 0.5 points above its low of a year: a deeper S&P 500 fall within 6 months")
+        self.assertEqual(say("((t10y3m < 0) + (yoy(copper) < 0)) >= 2", "gold_6m", -1), "At least 2 of these 2 signs: the 10-year minus 3-month curve below 0%; copper down on a year: gold lower over the next 6 months")
 
 
 class Checked(unittest.TestCase):
@@ -191,6 +212,12 @@ class Checked(unittest.TestCase):
         facts = [c for k, c in led["claims"].items() if k.startswith("fact")]
         self.assertEqual([c["status"] for c in facts], ["held"])
         self.assertNotIn("abc", str(doc))                                   # no video is named on the page
+
+    def test_a_number_not_held_against_the_sound_is_not_called_false(self):
+        v = {"id": "yt-abc-1", "kind": "video", "video": "abc", "created": 1616000000000, "doubt": [], "text": "The VIX closed at 55 on March 16, 2020."}
+        for sure, want in ((False, "open"), (True, "failed")):
+            _, led = self.run_it([dict(v, compared=sure)])
+            self.assertEqual([(c["status"], c["src"][0]["v"]) for k, c in led["claims"].items() if k.startswith("fact")], [(want, "abc")])
 
     def test_no_word_of_a_note_is_published(self):
         doc, _ = self.run_it([{"id": "n", "created": 1616000000000, "text": "My secret plan is zebra. The VIX closed at 80 on March 16, 2020, zebra."}])

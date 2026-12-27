@@ -13,7 +13,7 @@ const { bring } = require('./bigfile');
 const MODEL = { name: 'coder7b', file: 'qwen2.5-coder-7b-instruct-q4_k_m.gguf', size: 4683073536, sha256: '509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c',
   url: 'https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/main/qwen2.5-coder-7b-instruct-q4_k_m.gguf' };
 const GB = 1024 ** 3, CTX = 6144, STOPS = ['<|im_end|>', '<|endoftext|>'];
-const RULE = { memoryGb: 11, diskGb: 15, freeGb: .7, gentleFreeGb: 1.5, startFreeGb: 4.5, low: .35, enough: .45, awayS: 600, atS: 120, busyAt: .3, busyAway: .65, coolMs: 10 * 60000, breakMs: 5 * 60000, restAt: .8, restAway: .12, unloadMs: 5 * 60000, syncMs: 10 * 60000, sendN: 30, lookMs: 1500 };
+const RULE = { memoryGb: 11, diskGb: 15, freeGb: .7, gentleFreeGb: 1.5, startFreeGb: 4.5, tightFreeGb: 2.2, roomFreeGb: 3, tightMs: 30 * 60000, fullMs: 5 * 60000, low: .35, enough: .45, awayS: 600, atS: 120, busyAt: .3, busyAway: .65, coolMs: 10 * 60000, breakMs: 5 * 60000, restAt: .8, restAway: .12, unloadMs: 5 * 60000, syncMs: 10 * 60000, sendN: 30, lookMs: 1500 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const isUnit = (u) => u && /^[a-z0-9-]{1,40}$/.test(u.u) && typeof u.prompt === 'string' && u.prompt.length < 60000 && u.most > 0 && u.most <= 2000;
 
@@ -35,7 +35,7 @@ class Coding {
   constructor({ dir, runtime, fetch, mail, prefs, power, name = '', os = require('os'), spawn = require('child_process').spawn, log = () => {}, onChange = () => {}, model = MODEL, rule = {}, version = '', now = Date.now }) {
     Object.assign(this, { dir, runtime, fetch, mail, prefs, power, name, os, spawn, log, onChange, model, version, now });
     this.R = { ...RULE, ...rule };
-    this.at = { stage: 'off' }; this.server = null; this.units = []; this.out = []; this.busy = new Set(); this.sleepers = new Set(); this.best = []; this.slow = 0; this.coolUntil = 0; this.breakUntil = 0; this.alive = true; this.load = 0; this.auto = false; this.peers = [];
+    this.at = { stage: 'off' }; this.server = null; this.units = []; this.out = []; this.busy = new Set(); this.sleepers = new Set(); this.best = []; this.slow = 0; this.coolUntil = 0; this.fullUntil = 0; this.breakUntil = 0; this.alive = true; this.load = 0; this.auto = false; this.peers = [];
     this.file = path.join(dir, 'practice.json');
     let d = {}; try { d = JSON.parse(fs.readFileSync(this.file, 'utf8')); } catch (e) { /* first time, or a file cut short: it starts again */ }
     this.pc = /^[0-9a-f]{12}$/.test(d.pc) ? d.pc : crypto.randomBytes(6).toString('hex');
@@ -85,6 +85,7 @@ class Coding {
     if (this.power.asleep && this.power.asleep()) return 'asleep';
     if (this.power.giving && this.power.giving()) return 'assistant';                         // his assistant is answering: it needs this computer now
     if (this.now() < this.breakUntil) return 'hot';
+    if (this.now() < this.fullUntil) return 'memory';
     if (this.os.freemem() < (this.gentle() ? this.R.gentleFreeGb : this.R.freeGb) * GB) return 'memory';
     return '';
   }
@@ -121,11 +122,11 @@ class Coding {
   }
   async port() { return new Promise((r, no) => { const s = net.createServer(); s.on('error', no); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => r(p)); }); }); }
   async open(file) {
-    const card = this.noCard ? null : await this.cards(), away = this.away(), careful = this.careful(), slots = slotsFor(card, this.os.totalmem() / GB, careful), port = await this.port(), key = crypto.randomBytes(24).toString('hex');
+    const card = this.noCard ? null : await this.cards(), away = this.away(), careful = this.careful(), tight = !card && this.os.freemem() < this.R.startFreeGb * GB, slots = tight ? 1 : slotsFor(card, this.os.totalmem() / GB, careful), port = await this.port(), key = crypto.randomBytes(24).toString('hex');
     const few = careful && !card ? ['-t', String(threadsFor(this.os.cpus().length, away))] : [];
-    const args = ['-m', file, '-c', String(CTX * slots), '-np', String(slots), ...few, '--host', '127.0.0.1', '--port', String(port), ...(card ? ['-dev', card.id, '-ngl', '99'] : ['-dev', 'none', '-ngl', '0']), '-fit', 'off', '--no-webui', '--offline'];
+    const args = ['-m', file, '-c', String(CTX * slots), '-np', String(slots), ...few, '--host', '127.0.0.1', '--port', String(port), ...(card ? ['-dev', card.id, '-ngl', '99'] : ['-dev', 'none', '-ngl', '0']), ...(tight ? ['-fa', 'on', '-ctk', 'q8_0', '-ctv', 'q8_0'] : []), '-fit', 'off', '--no-webui', '--offline'];
     const p = this.spawn(this.exe(), args, { windowsHide: true, cwd: this.runtime, stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, LLAMA_API_KEY: key } });
-    const S = this.server = { p, port, key, slots, careful, way: (card ? 'c' : 'p') + slots + few.join(''), away, card, born: this.now(), dead: false, tail: '', stops: new Set() };
+    const S = this.server = { p, port, key, slots, careful, tight, way: (card ? 'c' : tight ? 't' : 'p') + slots + few.join(''), away, card, born: this.now(), dead: false, tail: '', stops: new Set() };
     if (p.stderr) p.stderr.on('data', (b) => { S.tail = (S.tail + b).slice(-600); });
     p.on('error', (e) => { S.dead = true; S.tail += e.message; }); p.on('exit', () => { S.dead = true; if (this.server === S) this.server = null; });
     if (p.pid) { try { this.os.setPriority(p.pid, careful ? 19 : 10); } catch (e) { this.log(`coding practice priority: ${e.message}`); } fs.writeFileSync(path.join(this.dir, 'running.json'), JSON.stringify({ pid: p.pid, exe: this.exe() })); }
@@ -164,7 +165,7 @@ class Coding {
   async trade(t, want) {
     this.synced = t;
     const some = this.out.slice(0, 40), drop = this.back ? this.units.map((u) => u.u).slice(0, 300) : [];
-    const r = await this.mail({ pc: this.pc, answers: some, want, drop, computer: { name: this.name, app: this.version, on: this.on(), stage: this.at.stage, why: this.at.why || '', model: this.model.name, sha256: this.model.sha256, cores: this.os.cpus().length, gb: Math.round(this.os.totalmem() / GB), card: this.card ? this.card.name : '', cardGb: this.card ? Math.round(this.card.mb / 1024) : 0, speed: +(this.speed || 0).toFixed(1), today: this.count(), total: this.total } });
+    const r = await this.mail({ pc: this.pc, answers: some, want, drop, computer: { name: this.name, app: `${this.version} free ${(this.os.freemem() / GB).toFixed(1)}`, on: this.on(), stage: this.at.stage, why: this.at.why || '', model: this.model.name, sha256: this.model.sha256, cores: this.os.cpus().length, gb: Math.round(this.os.totalmem() / GB), card: this.card ? this.card.name : '', cardGb: this.card ? Math.round(this.card.mb / 1024) : 0, speed: +(this.speed || 0).toFixed(1), today: this.count(), total: this.total } });
     if (!r || !r.ok || !r.doc) { this.synced = t - this.R.syncMs + 60000; return; }
     const sent = new Set(some.map((a) => a.u)); this.out = this.out.filter((a) => !sent.has(a.u));
     if (drop.length) { this.units = []; this.back = false; }
@@ -185,15 +186,17 @@ class Coding {
         const file = await this.model_();
         if (!file) { await this.rest(15000); continue; }
         if (!this.units.length) { await this.sync(this.out.length > 0); if (!this.units.length) { this.unload(); this.say({ stage: 'waiting' }); await this.rest(60000); } continue; }
-        const why = this.quick() || (this.gentle() ? await this.inHisWay() : '') || (!this.server && this.os.freemem() < this.R.startFreeGb * GB ? 'memory' : '');
+        const why = this.quick() || (this.gentle() ? await this.inHisWay() : '') || (!this.server && this.os.freemem() < this.R.tightFreeGb * GB ? 'memory' : '');
         if (why) {
           since = since || this.now(); this.say({ stage: 'paused', why });
+          if (why === 'memory' && this.server) { this.fulls = Math.min(5, (this.fulls || 0) + 1); this.fullUntil = this.now() + this.R.fullMs * 2 ** (this.fulls - 1); this.log('coding practice: the memory filled up, it waits'); }   // each time longer, so it never keeps coming and going
           if (why !== 'busy' || this.now() - since > this.R.unloadMs) this.unload();
           await this.rest(20000); continue;
         }
         since = 0;
         const S = this.server;
         if (S && !S.card && (S.careful !== this.careful() || S.careful && S.away !== this.away() && (S.away || this.now() - S.born > 10 * 60000))) { this.unload(); continue; }
+        if (S && S.tight && this.now() - S.born > this.R.tightMs) { this.fulls = 0; if (this.os.freemem() > this.R.roomFreeGb * GB) { this.unload(); continue; } }   // room again: back to several questions at a time
         if (!S) { this.say({ stage: 'starting' }); if (!await this.open(file)) continue; }
         await this.stretch(this.server); faults = 0;
       } catch (e) {

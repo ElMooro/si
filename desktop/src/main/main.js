@@ -857,7 +857,7 @@ function startCoding(session) {
   });
   powerMonitor.on('suspend', () => { asleep = true; coding.unload(); }); powerMonitor.on('resume', () => { asleep = false; coding.poke(); });
   powerMonitor.on('on-battery', () => { battery.on = true; readBattery(); }); powerMonitor.on('on-ac', () => { battery.on = false; coding.poke(); });
-  powerMonitor.on('speed-limit-change', (x) => { const n = typeof x === 'number' ? x : x && x.limit; if (n < 80) coding.hot('limit'); });
+  // Windows' own "speed limit" falls below 80 on any laptop that works hard, hot or not: only answers that become much slower than usual count as heat (coding.js pace)
   readBattery(); setInterval(readBattery, 60000);
   wireCoding();
   if (!e2e) setTimeout(() => coding.start(), 45000);   // first the app opens in peace
