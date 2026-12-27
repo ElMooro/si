@@ -80,7 +80,12 @@ def test_pages_icon_and_go_commands():
     assert h.index('/jh-buy-check.js') < h.index('/jh-chart-dock-tech.js') < h.index('/jh-chart-dock-research.js'), 'the panel stand-in must exist before the tabs load'
     cats = text('jh-tool-cats.js')
     assert '{ id: "t-buy", label: "Buy checklist"' in cats and 'top: true' in cats
-    assert 'const TOP_IDS = TOOL_CATS.filter(c => c.top)' in text('desktop', 'src', 'renderer', 'shell.js')
+    # Since 2026-12-27 one rule, shared with the site: GO, the icons marked top (this one), Chart, his AI icons, then the rest.
+    assert "JHToolCats.firstOrder(['go', 'home'].concat(QUICK.map(x => x.q)))" in text('desktop', 'src', 'renderer', 'shell.js')
+    out = subprocess.run(['node', '-e', 'const T = require("./jh-tool-cats.js"); console.log(JSON.stringify([T.firstOrder(["go", "home", "q-1"].concat(T.cats.map(c => c.id))), T.cats.filter(c => c.under === "home").map(c => c.id), T.cats.filter(c => c.top).map(c => c.id)]))'],
+                         cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    order, under, top = json.loads(out)
+    assert 't-buy' in top and under and order[:2 + len(under) + len(top)] == ['go'] + top + ['home'] + under
     go = text('jh-chart-bbgo.js')
     for cmd in ('BUY', 'BUYSCR', 'BUYMAC', 'BUYREC'):
         assert '{ id: "%s", ' % cmd in go, cmd
