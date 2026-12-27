@@ -495,7 +495,13 @@ try {
     await sleep(2500);
     await windowShot('01k-yoy-turn');
     const turns = await until(() => chartJs("(function(){var t=document.querySelector('#legend .jhfu-t');if(!t)return '';var b=[].map.call(t.querySelectorAll('[data-q]'),function(x){return x.textContent});return JSON.stringify(b)})()"), 60000, 1000);
-    check('Turns icons (Accel, Copp, 3M-Y, YoY Z, Fcst) sit under the year-ago icons', !!turns && JSON.parse(turns).sort().join() === ['Accel', 'Copp', '3M\u2212Y', 'YoY Z', 'Fcst'].sort().join(), turns); // the order follows each icon's test verdict (2026-12-21)
+    check('Turns icons (Accel, 3M-Y, YoY Z, Fcst) sit under the year-ago icons', !!turns && JSON.parse(turns).sort().join() === ['Accel', '3M\u2212Y', 'YoY Z', 'Fcst'].sort().join(), turns); // the order follows each icon's test verdict (2026-12-21); Copp moved beside YoY on Dec 27
+    const copp = await until(() => chartJs("(function(){var u=document.querySelector('#legend .jhfu-u');var q=u&&u.querySelector('.jhfu-q');if(!q)return '';var b=[].map.call(q.querySelectorAll('[data-q]'),function(x){return x.textContent}).slice(0,3);var c=q.querySelector(\"[data-q='unit:cop']\");if(!c)return '';c.click();var v=window.jhGetView?window.jhGetView():{};return JSON.stringify({first:b,mode:v.mode})})()"), 30000, 1500);
+    const cv = copp ? JSON.parse(copp) : null;
+    check('Copp sits beside YoY and %YoY and draws the Coppock curve', !!cv && cv.first.join() === ['\u0394YoY', '%YoY', 'Copp'].join() && cv.mode === 'fu_cop', cv);
+    await sleep(2000);
+    await windowShot('01k3-copp');
+    await chartJs("(function(){var r=document.querySelector(\"#legend [data-q='x:reset']\");if(r)r.click();return 1})()");
     const acc = await until(() => chartJs("(function(){var b=document.querySelector(\"#legend .jhfu-t [data-q='unit:yac']\");if(!b)return '';b.click();var v=window.jhGetView?window.jhGetView():{};return v.mode==='fu_yac'?'yes':''})()"), 30000, 1500);
     check('Accel icon puts the YoY acceleration on the chart', acc === 'yes', acc);
     await sleep(2000);

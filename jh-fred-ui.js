@@ -25,7 +25,7 @@
 (function () {
   "use strict";
   if (typeof window === "undefined" || window.__jhFredUi) return;
-  window.__jhFredUi = "1.7.0";
+  window.__jhFredUi = "1.8.0";
   var W = window, D = document;
   var PRO = /chart-pro\.html/i.test(location.pathname || "");
 
@@ -35,7 +35,11 @@
   var ENGINE_LABEL = { price: "Value", dod: "DoD %", wow: "WoW %", mom: "MoM %", qoq: "QoQ %", yoy: "YoY %", yoyd: "Chg from yr ago", pch: "% Chg", chg: "Change", ytd: "YTD %", fromhigh: "From high", fromlow: "From low", vsspy: "vs SPX" };
 
   /* one-click icons on the main chart's ticker line (2026-12-17) */
-  var QUICK_UNITS = [["ch1", "\u0394YoY", "Change from a year ago"], ["pc1", "%YoY", "Percent change from a year ago"]];
+  var QUICK_UNITS = [["ch1", "\u0394YoY", "Change from a year ago"], ["pc1", "%YoY", "Percent change from a year ago"],
+    /* 2026-12-27 (Khalid: "add a permanent icon for copp next to yoy and %yoy"): the Turns line's Coppock, always one tap away */
+    ["cop", "Copp", "Coppock curve (classic monthly): weighted 10-month average of the 14-month and 11-month % change. The buy signal is a turn up below 0.\n" +
+      "Tested since 1996: S&P 500 had 4 signals in 1996-2010 (+2.2% three months later, up 50%) and 2 in 2011-2026 (+5.9%); 78 markets +2.8% and +4.1% vs +3.9% and +4.0% in any month.\n" +
+      "Verdict: too few S&P signals to trust and no edge across markets; read it as a picture of the long trend turning."]];
   var QUICK_FREQS = [["wem", "W", "Weekly, ending Monday"], ["bwem", "B", "Biweekly, ending Monday"], ["m", "M", "Monthly"], ["q", "Q", "Quarterly"],
     ["sa", "S", "Semiannual"], ["a", "A", "Annual"]];
   /* one-click pro views on the main chart's frequency row (2026-12-17) */
@@ -50,9 +54,6 @@
       "Tested since 1996: S&P 500 three months after an up-cross +2.6% (1996-2010) and +3.1% (2011-2026) vs +1.6% and +2.9% in any month; " +
       "78 markets +4.3% and +4.0% vs +3.9% and +4.0%. On economic series it called the next 6 months' YoY direction 55% and 54% (chance about 50%).\n" +
       "Verdict: shows the turn as it happens; it does not forecast the next move."],
-    ["unit", "cop", "Copp", "Coppock curve (classic monthly): weighted 10-month average of the 14-month and 11-month % change. The buy signal is a turn up below 0.\n" +
-      "Tested since 1996: S&P 500 had 4 signals in 1996-2010 (+2.2% three months later, up 50%) and 2 in 2011-2026 (+5.9%); 78 markets +2.8% and +4.1% vs +3.9% and +4.0% in any month.\n" +
-      "Verdict: too few S&P signals to trust and no edge across markets."],
     ["unit", "c3y", "3M\u2212Y", "3-month annualized rate minus the YoY. Above 0 means the recent pace is faster than the past year, so the YoY tends to rise.\n" +
       "Tested since 1996: on 41 US economic series it called the YoY's direction 6 months ahead 65% (1996-2010) and 61% (2011-2026), against about 50% by chance; " +
       "35 of 41 beat chance after 2010. On prices the cross gave no edge for the next 3 months (S&P 500 +0.8% and +3.1% vs +1.6% and +2.9%).\n" +
@@ -187,6 +188,8 @@
       ".jhfu-t.jhfu-hid>.jhfu-b,.jhfu-t.jhfu-hid>.jhfu-fc,.jhfu-t.jhfu-hid>.jhfu-sep,.jhfu-f.jhfu-hidf>.jhfu-b,.jhfu-f.jhfu-hidf>.jhfu-p,.jhfu-f.jhfu-hidf>.jhfu-v{display:none!important}" +
       ".jhfu-fold{display:none!important}@media(max-width:620px){.jhfu-fold{display:inline-flex!important}.jhfu-folded #legend .jhfu-ql,.jhfu-folded #legend .jhfu-f{display:none!important}" +
       "html:not(.jhfu-folded) #legend .jhfu-f,html:not(.jhfu-folded) #legend .jhfu-ql{background:rgba(0,0,0,.82)}html[data-theme=light]:not(.jhfu-folded) #legend .jhfu-f,html[data-theme=light]:not(.jhfu-folded) #legend .jhfu-ql{background:rgba(255,255,255,.88)}}" +
+      ".jhfu-pin{display:none!important;align-items:center;gap:2px;margin-left:3px;pointer-events:auto}.jhfu-pin .jhfu-b{padding:0 4px!important;min-width:18px;justify-content:center;font-weight:600;font-size:10.5px}" +
+      "@media(max-width:620px){.jhfu-folded #legend .jhfu-pin{display:inline-flex!important}}" +
       ".jhfu-m{position:fixed;z-index:2147483000;min-width:230px;max-width:min(92vw,380px);max-height:70vh;overflow:auto;background:#050505;border:1px solid #2f2f2f;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.7);padding:4px;font:12px/1.4 'IBM Plex Sans',system-ui,sans-serif;color:#e6e6e6}" +
       ".jhfu-m .h{font:600 10px/1 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#7a7a7a;padding:8px 8px 4px}" +
       ".jhfu-m button{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:6px 8px;border-radius:4px;color:#e6e6e6}" +
@@ -359,6 +362,13 @@
     var qs = null, qb = [], fold = null;
     if (quick) {
       fold = foldButton(); wrap.appendChild(fold);
+      /* phone (2026-12-27): with the icon rows folded, YoY, %YoY and Copp still sit on the ticker line */
+      var pin = D.createElement("span"); pin.className = "jhfu-pin"; pin.setAttribute("data-jhfu", "1");
+      QUICK_UNITS.forEach(function (q) {
+        var b = D.createElement("button"); b.type = "button"; b.className = "jhfu-b"; b.title = q[2]; b.textContent = q[1];
+        b.setAttribute("data-q", "unit:" + q[0]); b.__q = { kind: "unit", id: q[0] }; pin.appendChild(b); qb.push(b);
+      });
+      wrap.appendChild(pin);
       qs = D.createElement("span"); qs.className = "jhfu-q"; qs.setAttribute("data-jhfu", "1");
       var mk = function (kind, q) {
         var b = D.createElement("button"); b.type = "button"; b.className = "jhfu-b"; b.title = q[2]; b.textContent = q[1];

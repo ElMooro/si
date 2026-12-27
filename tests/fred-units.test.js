@@ -207,8 +207,8 @@ test('main chart: one-click icons beside Units set change from a year ago, % fro
   const unit = sym.querySelector('.jhfu-u');
   const strip = unit.querySelector('.jhfu-q'); assert.ok(strip, 'icons sit on the ticker line beside Units');
   const icons = strip.children.filter((c) => c.attrs && c.attrs['data-q']);
-  assert.deepEqual(icons.map((b) => b.attrs['data-q']), ['unit:ch1', 'unit:pc1', 'freq:wem', 'freq:bwem', 'freq:m', 'freq:q', 'freq:sa', 'freq:a', 'x:reset']);
-  assert.deepEqual(icons.map((b) => b.textContent), ['\u0394YoY', '%YoY', 'W', 'B', 'M', 'Q', 'S', 'A', 'R']);
+  assert.deepEqual(icons.map((b) => b.attrs['data-q']), ['unit:ch1', 'unit:pc1', 'unit:cop', 'freq:wem', 'freq:bwem', 'freq:m', 'freq:q', 'freq:sa', 'freq:a', 'x:reset']);
+  assert.deepEqual(icons.map((b) => b.textContent), ['\u0394YoY', '%YoY', 'Copp', 'W', 'B', 'M', 'Q', 'S', 'A', 'R']);   // Dec 27: Copp beside YoY and %YoY
   // both drop menus are still there
   assert.ok(unit.children[0].title.startsWith('Units'), 'Units menu kept');
   assert.ok(legend.children[1].classList.contains('jhfu-f'), 'Frequency menu row kept');
@@ -432,10 +432,11 @@ test('YoY turn views (Dec 18): acceleration, monthly Coppock, 3M minus YoY, YoY 
   const turns = row.children.find((c) => c.classList && c.classList.contains('jhfu-t')); assert.ok(turns, 'Turns line in the row');
   assert.ok(/row.insertBefore\(tl, row.firstChild\)/.test(read('jh-fred-ui.js')), 'placed first in the row, right under the ticker line');
   const icons = turns.children.filter((c) => c.attrs && c.attrs['data-q']);
-  assert.deepEqual(icons.map((b) => b.textContent), ['Accel', 'Copp', '3M\u2212Y', 'YoY Z', 'Fcst']);
+  assert.deepEqual(icons.map((b) => b.textContent), ['Accel', '3M\u2212Y', 'YoY Z', 'Fcst']);   // Dec 27: Copp moved beside YoY and %YoY
   for (const b of icons) assert.ok(/Tested since 1996/.test(b.title) && /\b(2011-2026|after 2010)\b/.test(b.title), b.textContent);
+  const copB = legend.children[0].querySelector('.jhfu-u').querySelector('.jhfu-q').children.find((c) => c.attrs && c.attrs['data-q'] === 'unit:cop');
   for (const u of ['yac', 'cop', 'c3y', 'yzs']) {
-    icons.find((b) => b.attrs['data-q'] === 'unit:' + u).dispatch('click'); assert.equal(calls.pop(), 'fu_' + u);
+    (u === 'cop' ? copB : icons.find((b) => b.attrs['data-q'] === 'unit:' + u)).dispatch('click'); assert.equal(calls.pop(), 'fu_' + u);
     const out = TX.change(ctx.lastBars.map((x) => ({ time: x.time, value: x.close })), 'fu_' + u);
     assert.ok(Array.isArray(out) && out.length > 100, u + ' draws');
     assert.equal(TX.DEF['fu_' + u].signed, true); assert.equal(TX.DEF['fu_' + u].zero, 0);
@@ -462,4 +463,24 @@ test('Fcst on a FRED (observation) chart, which shows no indicator panes: switch
   assert.equal(tog.length, 0, 'no pane asked for');
   const st = ctx.jhFredUnits.fcst();
   assert.ok(st.obs && st.obsOn && /^3M ahead \+7\.6% \u00b7 6M \u22124\.5% \u00b7 turn up ahead$/.test(st.text), st.text);
+});
+
+test('Copp sits beside YoY and %YoY for good (Dec 27), and on a phone with the icon rows folded the three stay on the ticker line', () => {
+  const ui = read('jh-fred-ui.js');
+  const calls = [];
+  const ctx = page({ JHChartTransforms: { DEF: {}, change: (p, m) => 'engine:' + m }, jhSetMode: (m) => { calls.push(m); return true; }, jhGetView: () => ({ mode: calls[calls.length - 1] || 'price' }) });
+  const bars = []; for (let i = 0; i < 900; i++) bars.push({ time: Date.UTC(2023, 0, 2) / 1000 + i * 86400, close: 100 + i });
+  ctx.lastBars = bars;
+  const legend = new El('div'); legend.id = 'legend'; DOC.body.appendChild(legend); DOC._ids.legend = legend;
+  const sym = legend.appendChild(new El('div')); sym.className = 'leg-sym';
+  vm.runInNewContext(ui, ctx);
+  const pin = sym.querySelector('.jhfu-u').children.find((c) => c.classList && c.classList.contains('jhfu-pin'));
+  assert.ok(pin, 'pinned trio on the ticker line');
+  const pb = pin.children.filter((c) => c.attrs && c.attrs['data-q']);
+  assert.deepEqual(pb.map((b) => b.textContent), ['\u0394YoY', '%YoY', 'Copp']);
+  assert.ok(/Tested since 1996/.test(pb[2].title) && /2011-2026/.test(pb[2].title) && /no edge/.test(pb[2].title), 'Copp carries its record and verdict');
+  pb[2].dispatch('click'); assert.equal(calls.pop(), 'fu_cop');
+  assert.match(ui, /\.jhfu-pin\{display:none!important/, 'hidden on wide screens (the ticker line shows them)');
+  assert.match(ui, /@media\(max-width:620px\)\{\.jhfu-folded #legend \.jhfu-pin\{display:inline-flex!important\}\}/, 'shown on a phone while the rows are folded');
+  assert.ok(!/\["unit", "cop", "Copp"/.test(ui), 'not a second time on the Turns line');
 });
