@@ -21,7 +21,7 @@ print("notes", len(own), why, "| days they carry:", len(c), "| busiest:", c.most
 print("fields", collections.Counter(k for n in ns for k in n).most_common(16))
 tab = collections.Counter()
 for n in own:
-    for f in N.facts(str(n.get("text") or ""), day(n)):
+    for f in N.facts(str(n.get("text") or ""), day(n), True):
         s, w = N.verify(f)
         dated = "dated" if N.DATE.search(f["words"]) and "said in" not in f["words"] and f["b"] - f["a"] != 9 else "now"
         tab[(f["key"], f["what"], dated, s, "imported" if c[day(n)] > 200 else "written")] += 1
@@ -34,12 +34,14 @@ for by, url in N.FEEDS:
         print("feed ok ", by, len(x), x[0][2] if x else None, flush=True)
     except Exception as ex:  # noqa: BLE001
         print("feed NO ", by, type(ex).__name__, str(ex)[:80], flush=True)
-texts, notes = N.read_web(led, today, ["market", "plumbing"], log=print)
+texts, notes = N.read_web(led, today, list(N.STUDY), log=print)
 rs = []
 for src, when, text in texts:
     fs = N.facts(text, when)
-    rr = N.I.market_ideas(text)
+    rr = N.rules_in(text)
     rs += rr
+    if not fs and not rr:
+        continue
     print("%s | %s | %d words | %d facts %d rules" % (src["by"], when, len(text.split()), len(fs), len(rr)))
     for f in fs:
         print("     fact", *N.verify(f), "|", f["words"])

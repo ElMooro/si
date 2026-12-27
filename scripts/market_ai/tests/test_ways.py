@@ -106,6 +106,21 @@ class Claims(unittest.TestCase):
         for t in ("The VIX could hit 40 this week.", "If the VIX is at 40 today buy stocks.", "I bought the VIX at 3 different times.", "The S&P 500 will be up 10% in 2026.", "Is the VIX at 20 today?", "The VIX was at 30.", "The VIX rose 12 percent."):
             self.assertEqual(C.facts(t, "2025-10-30"), [], t)
 
+    def test_a_move_is_not_a_level_and_an_undated_note_has_no_today(self):
+        w = lambda t, d=False: [c["words"] for c in N.facts(t, "2026-12-27", d)]  # noqa: E731
+        for t in ("The 10-year yield is up 2% this week.", "The S&P 500 increased by 57% from 2016 to 2021.", "The 10-year yield is 4.5% higher now.", "In the first quarter of 2021 the S&P 500 rose 6%."):
+            self.assertEqual(w(t), [], t)
+        self.assertEqual(w("In 2021 the S&P 500 rose 27%."), ["The S&P 500 up 27% in 2021"])
+        self.assertEqual((len(w("The VIX is at 15 today.")), w("The VIX is at 15 today.", True)), (1, []))
+
+    def test_what_a_study_found_becomes_a_rule(self):
+        f = lambda t: [(r["expr"], r["target"], r["dir"]) for r in N.rules_in(t)]  # noqa: E731
+        self.assertEqual(f("We find that an inversion of the yield curve predicts recessions several quarters ahead."), [("t10y2y < 0", "rec12", 1)])
+        self.assertEqual(f("Higher credit spreads negatively predict future stock returns."), [("chg(hy, 6) > 1", "spx_12m", -1)])
+        self.assertEqual(f("A fall in the VIX is followed by higher subsequent stock returns."), [("chg(vix, 6) < -8", "spx_12m", 1)])
+        for t in ("The yield curve does not predict stock returns.", "We test whether the VIX predicts stock returns.", "The VIX predicts many things."):
+            self.assertEqual(f(t), [], t)
+
     def test_doubtful_passages_are_left_out(self):
         self.assertNotIn("VIX", C.without_doubt("Hello. The VIX is at 99. Bye.", ["The VIX is at 99."]))
 

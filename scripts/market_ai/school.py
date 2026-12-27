@@ -15,6 +15,7 @@ import hashlib
 import multiprocessing
 import os
 import pickle
+import re
 import sys
 import time
 
@@ -347,6 +348,12 @@ def rewards(P, st, as_of, day):
 
 
 # ---------------------------------------------------------------- claims
+def said_on(part):
+    """the day a video was published, else the day it was added: its "now" is measured on it."""
+    d = str((part.get("about") or {}).get("published") or "")[:10] if isinstance(part.get("about"), dict) else ""
+    return d if re.fullmatch(r"\d{4}-\d\d-\d\d", d) else int(part.get("created") or 0)
+
+
 def read_and_check(today, weak, st, dry):
     """his notes, his videos and the web: every new claim into the list, every rule tested again with the newest month."""
     led = S.get(N.KEPT, S.PRIVATE) or {}
@@ -359,8 +366,8 @@ def read_and_check(today, weak, st, dry):
 
     def add(text, when, src):
         d = min(datetime.fromtimestamp(when / 1000, timezone.utc).strftime("%Y-%m-%d"), today) if isinstance(when, (int, float)) else min(when, today)
-        cs.extend((c, src) for c in N.facts(text, d))
-        for r in N.I.market_ideas(text):
+        cs.extend((c, src) for c in N.facts(text, d, src["type"] == "note"))      # a note may be an old article pasted in, so its "now" has no date
+        for r in N.rules_in(text):
             put(r, src)
 
     def put(r, src):
@@ -387,7 +394,7 @@ def read_and_check(today, weak, st, dry):
         for led_c in list(led.get("claims", {}).values()) + list(rules.values()):    # a corrected transcript replaces what was read before
             led_c["src"] = [s for s in led_c["src"] if s.get("v") != v]
         src = {"type": "video", "v": v}
-        add(" ".join(N.without_doubt(str(p.get("text") or ""), p.get("doubt")) for p in sorted(parts, key=lambda p: str(p.get("id")))), int(parts[0].get("created") or 0), src)
+        add(" ".join(N.without_doubt(str(p.get("text") or ""), p.get("doubt")) for p in sorted(parts, key=lambda p: int(re.sub(r"\D", "", str(p.get("id") or "0").rsplit("-", 1)[-1]) or 0))), said_on(parts[0]), src)
         vids[v] = h
         n["videos_new"] += 1
     if not dry or "web" in sys.argv:

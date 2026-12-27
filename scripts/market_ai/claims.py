@@ -54,6 +54,11 @@ PRESENT = {"is", "are", "stands", "stand", "sits", "sit", "trades", "trading", "
 GUESS = re.compile(r"\b(?:will|would|could|should|(?-i:may)|might|can|if|when(?:ever)?|once|until|unless|target(?:s|ing)?|expect(?:s|ed)?|forecast(?:s|ed)?|predict(?:s|ed)?|going to|goal|imagine|let'?s say|suppose|assum\w+|scenario|probably|maybe|project(?:s|ed|ion)?|want|needs?|not|n't|never|before|after|or)\b", re.I)
 
 
+BETWEEN = re.compile(r"\b(?:up|down|higher|lower|more|less|by|than|from|another|change[ds]?|gain\w*|loss\w*|falls?|drops?|rises?|increas\w*|decreas\w*|declin\w*|growth|average\w*|since|for|like|every|first|next|last|past|within|per)\b", re.I)      # "is up 2%" is a move, not a level
+BEHIND = re.compile(r"^\s*(?:-|–|(?:higher|lower|above|below|more|less|of|from|since|points?|years?|months?|weeks?|days?|hours?|minutes?|times|x|chance|probab\w*|likel\w*|lead|to|growth|target|gain|loss|discount|premium|cut|hike)\b)", re.I)
+ANCHOR = re.compile(r"\b(?:since|from|between|relative to|compared (?:to|with)|versus|vs\.?|until|after|before|over|cumulat\w+)\b[\w\s,]{0,18}\b(?:19|20)\d\d\b", re.I)
+
+
 # ---------------------------------------------------------------- the data the charts draw
 _RAW = {}
 
@@ -158,24 +163,32 @@ def _subjects(s):
     return keep
 
 
-def facts(text, when):
-    """every number about a known series that says what it was and when -> claims still to be checked."""
+def facts(text, when, dated_only=False):
+    """every number about a known series that says what it was and when -> claims still to be checked. dated_only: nobody knows when the
+    text was written (a pasted article), so "now" can't be looked up and only sentences that carry their own date count."""
     told, out, seen = Q.dn(when), [], set()
     for s in I.sentences(I.flat(text)):
         if len(s) > 400 or GUESS.search(s) or s.rstrip().endswith("?"):
             continue
         sub = _subjects(s)
+        years = set(re.findall(r"\b(?:19|20)\d\d\b", s))
+        if dated_only and not DATE.search(s):
+            continue
         for i, (a, b, k) in enumerate(sub):
             tail = s[b:sub[i + 1][0] if i + 1 < len(sub) else b + 90][:90]
             w = _when(s, told)
             m = SINCE.search(tail)
             if m:
                 hi = m.group(1).lower() in ("highest", "biggest", "largest")
+                if dated_only:
+                    continue
                 y0 = Q.dn("%s-%02d-01" % (m.group(3), MON[m.group(2).lower()[:3]] if m.group(2) else 1))
                 c = {"kind": "fact", "key": k, "what": "since", "hi": hi, "from": y0, "a": told - 9, "b": told, "words": "%s at its %s since %s, said in %s" % (_cap(name(k)), "highest" if hi else "lowest", (NM[MON[m.group(2).lower()[:3]]].capitalize() + " " if m.group(2) else "") + m.group(3), _month(told))}
             else:
                 m = MOVED.search(tail)
                 if m and w and w[1] - w[0] > 300 and k in I.PRICE and tail[:m.start()].count(",") < 2:
+                    if len(years) > 1 or ANCHOR.search(s) or BEHIND.search(tail[m.end():]) or re.search(r"\b(?:quarter|month|week|day|session|average)\b", s, re.I):
+                        continue                                          # not that one year's own change
                     v = float(m.group(3).replace(",", ""))
                     down = (m.group("u") or "").lower() == "down" or m.group("v").lower() in ("fell", "dropped", "lost", "declined", "crashed", "plunged", "tumbled", "slid")
                     if not 0.5 <= v <= 2000:
@@ -183,7 +196,9 @@ def facts(text, when):
                     c = {"kind": "fact", "key": k, "what": "moved", "v": -v if down else v, "a": w[0], "b": w[1], "words": "%s %s %g%% %s" % (_cap(name(k)), "down" if down else "up", v, w[2])}
                 else:
                     m = AT.search(tail)
-                    if not m or m.start() > 40:
+                    if not m or m.start() > 40 or len(years) > 1 or ANCHOR.search(s):
+                        continue
+                    if BETWEEN.search(tail[m.start() + len(m.group("v")):m.start(3)]) or BEHIND.search(tail[m.end():]):
                         continue
                     v = _value(k, m.group(3), m.group(4))
                     verb = m.group("v").lower()
@@ -201,6 +216,45 @@ def facts(text, when):
                 seen.add(c["id"])
                 out.append(c)
     return out
+
+
+REL = re.compile(r"\b(?:predicts?|forecasts?|precedes?|(?:is|are) (?:a |an )?(?:strong |good |robust |reliable |useful |significant )?predictors? of|(?:is|are) (?:usually |typically |often )?(?:followed by|associated with)|(?:has|have) (?:strong |significant )?predictive power for)\b", re.I)
+NOTSO = re.compile(r"\b(?:not?|nor|never|cannot|fails?|failed|little|weak(?:ly)?|insignificant|unable|whether|if|hypothes\w+|question|test(?:s|ed)?)\b", re.I)
+RETURNS = re.compile(r"\b(?:stock|equity|market|excess|aggregate|future|subsequent|s&p 500)[\w\s,&-]{0,30}\b(?:returns?|premium|prices?)\b", re.I)
+LESS, MORE = re.compile(r"\b(?:negative(?:ly)?|lower|low|declin\w*|decreas\w*|falls?|falling|poor|weaker|inverse(?:ly)?)\b", re.I), re.compile(r"\b(?:positive(?:ly)?|higher|high|increas\w*|rises?|rising|stronger|good)\b", re.I)
+
+
+def findings(text):
+    """what a study says it found, as a rule history can test: "a rise in credit spreads predicts lower stock returns"."""
+    out = []
+    for s in I.sentences(I.flat(text)):
+        m = REL.search(s)
+        if not m or NOTSO.search(s):
+            continue
+        a, b = s[max(0, m.start() - 90):m.start()], s[m.end():m.end() + 90]
+        sub = _subjects(a)
+        if not sub:
+            continue
+        k, near = sub[-1][2], re.sub(r"\b(?:negative|positive|inverse)ly\b", " ", a[max(0, sub[-1][0] - 28):sub[-1][1] + 20], flags=re.I)
+        rec = re.search(r"\brecessions?\b", b, re.I)
+        if re.search(r"\binver(?:t|sion)", a, re.I) and k in ("t10y2y", "t10y3m"):
+            c = I.condition(I.NAMES[k] + " inverts")
+        else:
+            c = I.condition("%s %s" % (I.NAMES.get(k, k), "falls" if LESS.search(near) else "rises"))
+        tie = a[len(a) - 24:] + " " + b                                   # "negatively predicts", "predicts lower returns"
+        d = 1 if rec else -1 if LESS.search(tie) else 1 if MORE.search(tie) else 0
+        e = ("rec12", 1, "a recession within 12 months") if rec else ("spx_12m", d, "the S&P 500 %s over the next 12 months" % ("higher" if d > 0 else "lower")) if RETURNS.search(b) and d else None
+        if c and e and not (rec and k in ("t10y2y", "t10y3m") and "< 0" not in c[0]) and k != "spx":
+            out.append({"expr": c[0], "target": e[0], "dir": e[1], "words": "%s: %s" % (_cap(c[1]), e[2])})
+    return out
+
+
+def rules_in(text):
+    """every cause and effect in a text that history can test, once each."""
+    out = {}
+    for r in I.market_ideas(text) + findings(text):
+        out.setdefault(B.fingerprint(r), r)
+    return list(out.values())
 
 
 def _cap(s):
@@ -351,9 +405,9 @@ def public(led, day):
 # ---------------------------------------------------------------- the web: original sources first
 FEEDS = [("Federal Reserve Board, FEDS Notes", "https://www.federalreserve.gov/feeds/feds_notes.xml"), ("Federal Reserve Board, speeches", "https://www.federalreserve.gov/feeds/speeches.xml"),
          ("New York Fed, Liberty Street Economics", "https://libertystreeteconomics.newyorkfed.org/feed/"), ("St. Louis Fed, FRED Blog", "https://fredblog.stlouisfed.org/feed/"),
-         ("San Francisco Fed, Economic Letter", "https://www.frbsf.org/research-and-insights/publications/economic-letter/feed/"), ("Bank of England, Bank Underground", "https://bankunderground.co.uk/feed/"),
-         ("European Central Bank, blog", "https://www.ecb.europa.eu/rss/blog.html"), ("Bank for International Settlements, working papers", "https://www.bis.org/doclist/wppubls.rss"), ("Bank for International Settlements, quarterly review", "https://www.bis.org/doclist/qtrreview.rss"),
-         ("Cleveland Fed, Economic Commentary", "https://www.clevelandfed.org/rss/economic-commentary"), ("arXiv, quantitative finance", "http://export.arxiv.org/rss/q-fin")]
+         ("Bank of England, Bank Underground", "https://bankunderground.co.uk/feed/"),
+         ("European Central Bank, blog", "https://www.ecb.europa.eu/rss/blog.html"), ("Bank for International Settlements, working papers", "https://www.bis.org/doclist/wppubls.rss"),
+         ("arXiv, quantitative finance", "http://export.arxiv.org/rss/q-fin")]
 OPENALEX = "https://api.openalex.org/works?search=%s&filter=type:article,has_abstract:true,language:en&per-page=25&sort=relevance_score:desc"
 STUDY = {"market": ["stock market return predictability", "time series momentum asset classes", "equity premium prediction"], "risk": ["VIX predicts stock returns", "volatility risk premium returns", "stock market crash prediction indicators"],
          "conditions": ["credit spreads predict recession", "yield curve inversion predicts recession", "financial conditions predict stock returns"], "plumbing": ["repo rates spikes reserves scarcity", "Treasury settlement fails funding stress", "commercial paper spread predicts"]}
@@ -436,7 +490,7 @@ def read_web(led, today, weak=(), log=print, most=A_DAY):
                 out.append(({"type": "web", "by": by, "url": link.split("#")[0].split("?")[0], "when": d or today}, d or today, t))
                 n += 1
     k = led.setdefault("asked", {})
-    for sub in list(weak)[:2]:
+    for sub in list(weak)[:4]:
         qs = STUDY.get(sub) or []
         q = qs[k.get(sub, 0) % len(qs)] if qs else None
         if not q:
@@ -476,7 +530,7 @@ def check(text, when=None, source=None, data=None):
     for c in facts(text, when):
         st, why = verify(c)
         out.append({"kind": "fact", "words": c["words"], "status": st, "why": why, "source": source, "when": when, "id": c["id"]})
-    rs = I.market_ideas(text)
+    rs = rules_in(text)
     if rs:
         v, data, tg = test_rules(rs, data)
         s = settle(rs, v, data, tg)
