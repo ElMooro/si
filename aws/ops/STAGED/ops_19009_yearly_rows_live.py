@@ -50,6 +50,8 @@ def main():
             print("vault start", lam.invoke(FunctionName="justhodl-tradingview", InvocationType="Event", Payload=b"{}")["StatusCode"])
         for i in ids:
             print("obs", i, json.dumps(obs(i)))
+        o = dict(doc("data/warm/direct/s/JPNCPIALLMINMEI.json.gz")["obs"])
+        print("join", [[k, o.get(k)] for k in ("1969-11-01", "1969-12-01", "1970-01-01", "1970-02-01", "2015-06-01", "2021-05-01", "2021-06-01")])
         d = doc("data/boj-detail.json")
         print("boj page", json.dumps(d)[:0], [json.dumps(x)[:260] for k, x in d.items() if "cpi" in json.dumps(x).lower() and k != "sources"][:2])
         for s, (val, day) in WANT.items():
