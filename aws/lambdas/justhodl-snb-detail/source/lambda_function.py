@@ -161,6 +161,19 @@ def read_existing(key):
         return None
 
 
+def fresh_inflation(obs, area, now, max_age_days=200):
+    """Inflation over 12 months: (per cent, month, source).
+
+    FRED's copy of the OECD index stopped (Japan's ends in June 2021), so an old index
+    is no reading. The central banks document carries the newest month from the BIS."""
+    if obs and (now.date() - datetime.fromisoformat(obs[0][0]).date()).days <= max_age_days:
+        return pct_change(obs, 365), obs[0][0][:7], "FRED"
+    for row in (read_existing("data/central-banks.json") or {}).get("rows") or []:
+        if row.get("area") == area and isinstance(row.get("cpi"), (int, float)):
+            return row["cpi"], row.get("cpi_month"), "data/central-banks.json"
+    return None, None, None
+
+
 # ───────────────────────── handler ─────────────────────────
 def lambda_handler(event, context):
     t0 = time.time()
@@ -317,9 +330,9 @@ def lambda_handler(event, context):
 
     # ── 6. INFLATION — the SNB reaction function (lagged series) ──
     cpi = fr["cpi"]
-    cpi_yoy = pct_change(cpi, 365)
+    cpi_yoy, cpi_month, cpi_source = fresh_inflation(cpi, "CH", now)
     cpi_read = (
-        f"Swiss CPI {cpi_yoy:+.1f}% YoY — "
+        f"Swiss CPI {cpi_yoy:+.1f}% YoY ({cpi_month}) — "
         + ("inflation soft or negative, which is exactly why the SNB cuts "
            "toward zero and tolerates franc-driven disinflation."
            if cpi_yoy is not None and cpi_yoy < 1.0 else
@@ -490,6 +503,8 @@ def lambda_handler(event, context):
         },
         "inflation": {
             "cpi_yoy_pct": cpi_yoy,
+            "month": cpi_month,
+            "source": cpi_source,
             "read": cpi_read,
         },
         "carry_read": carry_read,
