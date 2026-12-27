@@ -68,7 +68,7 @@ FMP_KEY = managed_secret(('FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
 POLY_KEY = os.environ.get("POLYGON_KEY", "")
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT_KEY = "data/tradingview.json"
-MARKER = "tradingview-vault v3.34.0 replayable market observations and dated comparisons"
+MARKER = "tradingview-vault v3.34.1 replayable market observations and dated comparisons"
 JPLG_CONTRACT = "boj-loan-growth-yoy.v1"
 
 s3 = boto3.client("s3")
@@ -368,6 +368,32 @@ def resolve_yearly_row(row, cached, now, level_id=None):
     row["cached"], row["fetched_at"] = False, now.isoformat()
     _YEARLY["done"].add(symbol)
     return True
+
+
+CARRY_DAYS = {"D": 7, "W": 20, "BW": 32, "M": 130, "Q": 290, "A": 760}
+
+
+def carry_on(rows, now, sid_of):
+    """Rows whose FRED series stopped, from the same series at its publisher; how many became current."""
+    n = 0
+    for row in rows:
+        if row.get("status") == "LIVE" or row["symbol"] in CURATED_YOY or row["symbol"] in _YEARLY["done"]:
+            continue
+        sid = sid_of(row)
+        d = direct_stand_in.read(sid) if sid and (direct_stand_in.late().get(sid) or {}).get("whole") else None
+        if not d or len(d["obs"]) < 2:
+            continue
+        (before, prev), (day, value) = d["obs"][-2:]
+        if not 0 <= (now.date() - datetime.fromisoformat(day).date()).days <= CARRY_DAYS.get(d.get("freq"), 0):
+            continue
+        for k in ("exact", "replay", "evidence", "contract_version", "quality", "vintage", "provider_updated_at", "provider_history_count", "comparison_gap_days", "comparison_basis", "source_url",
+                  "provider_rows_in_window", "native_fred_attempted_at", "expected_series_id", "chg_pct"):
+            row.pop(k, None)
+        row.update(value=value, prev=prev, change=round(value - prev, 6), asof=day, observation_date=day, previous_observation_date=before, status="LIVE", cached=False,
+                   source="publisher:%s" % d.get("source"), resolved_via="fred:" + sid, frequency=d.get("freq"), fetched_at=now.isoformat(), sizing_eligible=False,
+                   resolution_note="FRED's copy of %s stopped; this is its publisher's own newest reading" % sid)
+        n += 1
+    return n
 
 
 def resolve_curated_yoy_row(row, cached, now, force=False, allow_fetch=True):
@@ -1873,6 +1899,8 @@ def lambda_handler(event, context):
             n_cached += row.get('cached') is True
             n_pending += row.get('status') in ('PENDING_RESOLUTION','STALE','MAPPING_REVIEW')
             continue
+        if sym.endswith("MPRYY") and isinstance(c.get("value"), (int, float)) and c["value"] < -60:
+            c = {}                          # a new base year kept as a collapse (Angola)
         fetched_at = c.get("fetched_at")
         fresh_days = CADENCE.get(row["cadence"], 0)
         if not force and fetched_at:
@@ -2061,6 +2089,8 @@ def lambda_handler(event, context):
         if sid in _FRED_LEVELS.memo and _FRED_LEVELS.memo[sid]:
             merge_observation(row, _FRED_LEVELS.memo[sid])
             row['cached'] = sid in _FRED_LEVELS.reused
+    # FRED's copy of these ended and its publisher goes on (justhodl-direct-sources): the publisher's own newest reading, in the same unit.
+    n_live += carry_on(rows, now, lambda row: series_for(row, {**_gen, **ALIASES}))
     # Ladder successes retain their complete native contract; no renewed cache clock.
     for row in rows:
         identity = price_model.identity_for(row, {**_gen, **ALIASES})
@@ -2096,7 +2126,7 @@ def lambda_handler(event, context):
 
     out = {
         "engine": "justhodl-tradingview",
-        "version": "3.34.0",
+        "version": "3.34.1",
         "price_observation_refresh": {"contract": price_model.CONTRACT, "generated_at": _PRICE_LEVELS.clock().isoformat(),
             "updated_instruments": sorted(":".join(k) for k,v in _PRICE_LEVELS.memo.items() if v),
             "failures": _PRICE_LEVELS.failures, "source_requests": _PRICE_LEVELS.requests},

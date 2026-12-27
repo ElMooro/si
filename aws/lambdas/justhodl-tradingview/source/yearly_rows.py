@@ -37,7 +37,7 @@ SPECIAL = {
     "JPPPIYY": [("ns-japan", "0703040400000030010.M", "asis", "Bank of Japan producer price index, all commodities, 2020 base")],
     "JPMPRYY": [("ns-japan", "0703040400000030010.M", "asis", "Bank of Japan producer price index, all commodities, 2020 base")],
     "JPRSYY": [("ns-japan", "0601010201010010000.M", "calc", "Ministry of Economy, Trade and Industry, retail sales value")],
-    "JPEXPYY": [("direct", "XTEXVA01JPM664N", "calc", "OECD from Japan Customs, yen, not adjusted")],
+    "JPEXPYY": [("direct", "XTEXVA01JPM664N", "calc", "Japan Customs, value in yen, not adjusted")],
     "CNEXPYY": [("direct", "XTEXVA01CNM667N", "calc", "OECD from China Customs, US dollars, not adjusted")],
     "CHIPYY": [("direct", "PRINTO01CHQ659S", "asis", "OECD from the Swiss statistics office, industry without construction, seasonally adjusted")],
     "CNGDPYY": [("oecd_g20", "CHN", "asis", "OECD G20 growth table, as published by China's statistics office")],
@@ -160,7 +160,7 @@ def current(row, today):
 def row_of(symbol, hit):
     """The fields of a vault row for a reading picked above."""
     fam = split(symbol)[1]
-    src = {"direct": "oecd:", "oecd_g20": "oecd:", "central_banks": "bis:"}.get(hit["kind"], hit["kind"] + ":")
+    src = "customs-japan:" if symbol == "JPEXPYY" else {"direct": "oecd:", "oecd_g20": "oecd:", "central_banks": "bis:"}.get(hit["kind"], hit["kind"] + ":")
     return {"value": hit["value"], "prev": hit["prev"], "chg_pct": None, "unit": "% YoY", "asof": hit["day"], "observation_date": hit["day"], "status": "LIVE", "frequency": hit["freq"],
             "source": src + hit["name"], "resolved_via": "yearly:" + src + hit["name"], "definition": "%s, change on a year earlier (%s)" % (NAMES[fam], hit["words"]),
             "resolution_note": "Published yearly change, with the period it is for" if hit["how"] == "asis" else "Worked out against the same period a year earlier, one series"}

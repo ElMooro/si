@@ -881,6 +881,10 @@
 },
 "url": "https://www.policyuncertainty.com/media/All_Daily_Policy_Data.csv"
 },
+"csv:jpcustoms": {
+"kind": "customs_jp",
+"url": "https://www.customs.go.jp/toukei/suii/html/data/d41ma.csv"
+},
 "csv:kimw": {
 "kind": "after_notes",
 "url": "https://www.federalreserve.gov/data/yield-curve-tables/feds200533.csv"
@@ -18409,13 +18413,15 @@
 "u": 1
 },
 "XTEXVA01JPM664N": {
-"f": "oecd:IMTS",
-"k": 9,
-"n": "International Merchandise Trade Statistics: Exports: Commodities for Japan",
-"p": "OECD",
+"f": "csv:jpcustoms",
+"join": 1,
+"k": 3,
+"n": "Exports of goods, Japan, value in yen",
+"p": "Japan Customs",
 "rev": 1,
-"s": "JPN.W.X.C.M.XDC.N.N",
-"u": 9
+"s": "Exp-Total",
+"u": 9,
+"x": "before 1979 the OECD's copy"
 },
 "XTEXVA01KRM664S": {
 "f": "oecd:IMTS",

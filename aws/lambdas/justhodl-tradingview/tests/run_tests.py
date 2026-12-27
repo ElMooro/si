@@ -21,7 +21,7 @@ sys.path.insert(0, str(SOURCE.parent))
 import yearly_read
 import yearly_rows
 from evidence_store import capture, read_verified
-FUNCTIONS = {"boj_yoy", "resolve_jplg_row", "_family_try", "resolve_curated_yoy_row", "resolve_published_yoy_row", "resolve_yearly_row", "yearly_hit", "fred_yoy"}
+FUNCTIONS = {"boj_yoy", "resolve_jplg_row", "_family_try", "resolve_curated_yoy_row", "resolve_published_yoy_row", "resolve_yearly_row", "yearly_hit", "carry_on", "fred_yoy"}
 NOW = datetime(2026, 9, 9, tzinfo=timezone.utc)
 ALIAS = "boj:MD11:DLCLAADBLTTO|MD11:DLCLBADBLTTO"
 CONTRACT = "boj-loan-growth-yoy.v1"
@@ -33,7 +33,7 @@ def scope():
            "CURATED_YOY": CURATED_YOY, "YOY_CONTRACT": YOY_CONTRACT,
            "calendar_yoy": calendar_yoy, "valid_yoy_row": valid_yoy_row, "published_yoy": published_yoy, "yearly_rows": yearly_rows, "_YEARLY": {"banks": None, "done": set()},
            "PUBLISHED_YOY": PUBLISHED_YOY, "PUBLISHED_CONTRACT": PUBLISHED_CONTRACT,
-           "capture": capture, "S3_BUCKET": "bucket"}
+           "CARRY_DAYS": {"M": 130}, "capture": capture, "S3_BUCKET": "bucket"}
     selected = ast.Module(body=[node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name in FUNCTIONS], type_ignores=[])
     exec(compile(selected, str(SOURCE), "exec"), env)
     return env
@@ -250,6 +250,18 @@ def test_the_oecd_table_is_read_for_one_country_and_one_measure():
     head = "REF_AREA,TRANSACTION,TRANSFORMATION,ADJUSTMENT,TIME_PERIOD,OBS_VALUE\n"
     text = head + "CHN,B1GQ,GY,Y,2026-Q2,4.3\nCHN,B1GQ,GY,Y,2026-Q1,5.0\nCHN,B1GQ,G1,Y,2026-Q3,1.1\nJPN,B1GQ,GY,Y,2026-Q3,0.9\nCHN,B1GQ,GY,Y,2026-Q3,\n"
     assert yearly_read.g20_rows(text, "CHN") == [["2026-01-01", 5.0], ["2026-04-01", 4.3]]
+
+
+def test_a_series_fred_stopped_goes_on_at_its_publisher_only_while_current():
+    from types import SimpleNamespace
+    late, bank = {"STOPPED": {"whole": 1}, "GOING": {}}, {"obs": [["2026-07-01", 117.5], ["2026-08-01", 118.0]], "freq": "M", "source": "Statistics Bureau of Japan"}
+    env = scope()
+    env["direct_stand_in"] = SimpleNamespace(late=lambda: late, read=lambda sid: bank)
+    rows = [{"symbol": s, "status": st, "value": v, "exact": {"value": "1"}} for s, st, v in (("STOPPED", "PENDING_RESOLUTION", None), ("GOING", "STALE", 5.0), ("STOPPED2", "LIVE", 7.0))]
+    assert env["carry_on"](rows, NOW, lambda row: row["symbol"]) == 1
+    assert rows[0]["value"] == 118.0 and rows[0]["status"] == "LIVE" and rows[0]["asof"] == "2026-08-01" and "exact" not in rows[0]
+    assert rows[1]["value"] == 5.0 and rows[2]["value"] == 7.0
+    assert env["carry_on"]([{"symbol": "STOPPED", "status": "STALE", "value": 1.0}], NOW + timedelta(days=200), lambda row: row["symbol"]) == 0
 
 
 class ConditionalError(Exception):

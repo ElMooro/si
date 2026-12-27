@@ -258,6 +258,16 @@ def table_csv(raw, **kw):
     return table(csv.reader(io.StringIO(raw.decode("utf-8-sig", "replace"))), **kw)
 
 
+def customs_jp(raw, wanted=None):
+    """Japan Customs' month table: Years/Months, Exp-Total, Imp-Total in thousand yen; months still to come stand as 0."""
+    rows = list(csv.reader(io.StringIO(raw.decode("cp932", "replace"))))
+    head = next(r for r in rows if r and r[0].strip() == "Years/Months")
+    for i, name in enumerate(head[1:], 1):
+        if wanted is None or name.strip() in wanted:
+            yield name.strip(), [["%s-%s-01" % (r[0][:4], r[0][5:7]), float(r[i])] for r in rows
+                                 if len(r) > i and re.fullmatch(r"\d{4}/\d{2}", r[0].strip()) and num(r[i].strip())]
+
+
 PLUMBING = {"DATAFLOW", "STRUCTURE", "STRUCTURE_ID", "STRUCTURE_NAME", "ACTION", "LAST UPDATE", "KEY"}
 
 
@@ -781,4 +791,4 @@ def dol_api(raw, wanted=None):
         yield k, sorted(map(list, o.items()))
 
 
-READERS = {"dol_api": dol_api, "bea_api": bea_api, "table_csv": table_csv, "sdmx": sdmx_csv, "worldbank": worldbank, "eia": eia_xls, "after_notes": after_notes, "named": named, "nyfed_rates": nyfed_rates, "claims": claims, "desk": desk_operations, "fhfa": fhfa, "book": book, "hqm": hqm, "cslt": cslt, "sdmx_xml": sdmx_xml, "boj": boj, "fiscal": fiscal, "recessions": recessions, "html_table": html_table, "long_csv": long_csv, "wide_csv": wide_csv, "dfa": dfa, "panel": panel, "partners": partners, "bis_wide": bis_wide, "eia_api": eia_api}
+READERS = {"customs_jp": customs_jp, "dol_api": dol_api, "bea_api": bea_api, "table_csv": table_csv, "sdmx": sdmx_csv, "worldbank": worldbank, "eia": eia_xls, "after_notes": after_notes, "named": named, "nyfed_rates": nyfed_rates, "claims": claims, "desk": desk_operations, "fhfa": fhfa, "book": book, "hqm": hqm, "cslt": cslt, "sdmx_xml": sdmx_xml, "boj": boj, "fiscal": fiscal, "recessions": recessions, "html_table": html_table, "long_csv": long_csv, "wide_csv": wide_csv, "dfa": dfa, "panel": panel, "partners": partners, "bis_wide": bis_wide, "eia_api": eia_api}

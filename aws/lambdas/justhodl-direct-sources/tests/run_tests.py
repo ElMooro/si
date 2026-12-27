@@ -304,6 +304,13 @@ def a_series_of_the_statistics_bank_is_set_to_its_base_year_every_day():
 
 
 @test
+def japan_customs_months_to_come_are_no_reading():
+    import ds_read as R
+    raw = "\u300a\u4e16\u754c\u300b ,,\r\nWORLD  Monthly Data  (a thousand yen) ,,\r\nYears/Months,Exp-Total,Imp-Total\r\n,,\r\n2025/11,9708637437 ,9447402575 \r\n2026/11,10823561688 ,12045534021 \r\n2026/12,0 ,0 \r\n".encode("cp932")
+    assert dict(R.customs_jp(raw, {"Exp-Total"})) == {"Exp-Total": [["2025-11-01", 9708637437.0], ["2026-11-01", 10823561688.0]]}
+
+
+@test
 def a_series_that_goes_on_after_fred_stopped():
     import direct_stand_in as D
     fred = [["%d-%02d-01" % (2010 + i // 12, i % 12 + 1), 100 + (i * 7 % 12) / 4] for i in range(168)]                       # ends December 2023

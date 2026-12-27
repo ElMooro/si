@@ -11,7 +11,7 @@ import time
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "aws" / "ops"))
 sys.path.insert(0, str(ROOT / "aws" / "lambdas" / "justhodl-tradingview" / "source"))
-NAME, BUCKET, VERSION = "ops_19009_yearly_rows_live", "justhodl-dashboard-live", "3.34.0"
+NAME, BUCKET, VERSION = "ops_19009_yearly_rows_live", "justhodl-dashboard-live", "3.34.1"
 WANT = {"CNGDPYY": (4.5, "2026-07-01"), "CLGDPYY": (-1.1, "2026-07-01"), "JPPPIYY": (7.7, "2026-11-01"), "JPEXPYY": (11.5, "2026-11-01"),
         "CHIPYY": (0.8, "2026-07-01"), "JPIRYY": (2.5, "2026-11-01")}
 
@@ -40,10 +40,10 @@ def main():
         live = str(v.get("marker") or v.get("version") or "")
         print("vault", live, v.get("generated_at"), {k: v.get(k) for k in ("n_live", "live", "counts")})
         rows = {r["symbol"]: r for r in v["symbols"]}
-        done = any(str(r.get("resolved_via")).startswith("yearly:") for r in rows.values())
-        if not done and "--start" in sys.argv:
+        done = VERSION in live
+        if VERSION not in live:
             t = time.time()
-            r = lam.invoke(FunctionName="justhodl-direct-sources", Payload=json.dumps({"force": ["oecd:IMTS"]}).encode())
+            r = lam.invoke(FunctionName="justhodl-direct-sources", Payload=json.dumps({"force": ["csv:jpcustoms"]}).encode())
             print("direct", r.get("FunctionError"), r["Payload"].read()[:500], round(time.time() - t), "s")
             r = lam.invoke(FunctionName="justhodl-boj-detail", Payload=b"{}")
             print("boj", r.get("FunctionError"), r["Payload"].read()[:200])
@@ -67,10 +67,8 @@ def main():
         print("odd", json.dumps(odd))
         print("not live", len(old), " ".join(old))
         rep.kv(done=done, official=len(mine))
-        import urllib.request
-        with urllib.request.urlopen(urllib.request.Request("https://www.customs.go.jp/toukei/suii/html/data/d41ma.csv", headers={"User-Agent": "Mozilla/5.0 (compatible; research data reader)"}), timeout=40) as r:
-            raw = r.read().decode("cp932", "replace").splitlines()
-        print("customs", len(raw), json.dumps(raw[:5] + raw[-16:], ensure_ascii=True)[:1500])
+        pub = [r for r in rows.values() if str(r.get("source")).startswith("publisher:")]
+        print("publisher", len(pub), json.dumps([(r["symbol"], r["value"], r["asof"]) for r in pub])[:3500])
     print("GREEN" if done else "STARTED")
 
 

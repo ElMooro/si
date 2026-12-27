@@ -135,6 +135,8 @@ def refresh_public(s3, bucket, key, collector, aliases, context=None, selected=N
     if not isinstance(rows, list) or not rows: raise ValueError('existing public catalog required')
     groups = {}
     for row in rows:
+        if str(row.get('resolved_via') or '').startswith('yearly:') or str(row.get('source') or '').startswith('publisher:') or str(row.get('symbol') or '').endswith('GDPYY'):
+            continue                        # growth is never overwritten by a level, nor a publisher's reading by the copy that stopped
         sid = model.series_for(row, aliases)
         if sid: groups.setdefault(sid, []).append(row)
     if selected is not None:

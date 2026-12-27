@@ -28,7 +28,7 @@ PUBLISHED_CONTRACT = "published-yoy.v1"
 PUBLISHED_YOY = {
     "JPIRYY": {"frequency": "M", "stopped": "JPNCPIALLMINMEI", "url": "https://dashboard.e-stat.go.jp/en/"},
     "JPPPIYY": {"frequency": "M", "stopped": "PITGCG01JPM661N", "url": "https://dashboard.e-stat.go.jp/en/"},
-    "JPEXPYY": {"frequency": "M", "stopped": "XTEXVA01JPM667N", "url": "https://data-explorer.oecd.org/"},
+    "JPEXPYY": {"frequency": "M", "stopped": "XTEXVA01JPM667N", "url": "https://www.customs.go.jp/toukei/suii/html/time_e.htm"},
     "CHIPYY": {"frequency": "Q", "stopped": "CHEPROINDMISMEI", "url": "https://data-explorer.oecd.org/"},
     "CNGDPYY": {"frequency": "Q", "stopped": "CHNGDPNQDSMEI", "url": "https://data-explorer.oecd.org/"},
     "CLGDPYY": {"frequency": "Q", "stopped": "CLVMNACSAB1GQCL", "url": "https://data.imf.org/en/datasets/IMF.STA:QNEA"},
