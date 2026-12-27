@@ -1,0 +1,520 @@
+{
+ "model": "qwen35-9b",
+ "sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8",
+ "bytes": 5680522464,
+ "load_s": 3,
+ "asked": 63,
+ "right": 38,
+ "minutes": 47.1,
+ "tokens_out": 8885,
+ "tokens_in": 14939,
+ "tok_per_s": 3.22,
+ "peak_gb": 8.8,
+ "cpu": "AMD EPYC 7763 64-Core Processor",
+ "rows": [
+  {
+   "id": "mb/python/450",
+   "kind": "python",
+   "ok": true,
+   "said": "",
+   "secs": 43.4,
+   "answer": "```python\ndef extract_string(str, l):\n    \"\"\"\n    Write a function to extract specified size of strings from a give list of string values.\n    >>> extract_string(['Python', 'list', 'exercises', 'practice', 'solution'] ,8)\n    ['practice', 'solution']\n    >>> extract_string(['Python', 'list', 'exercises', 'practice', 'solution'] ,6)\n    ['Python']\n    >>> extract_string(['Python', 'list', 'exercises', 'practice', 'solution'] ,9)\n    ['exercises']\n    \"\"\"\n    return [s for s in str if len(s) == l]\n```"
+  },
+  {
+   "id": "mb/python/490",
+   "kind": "python",
+   "ok": false,
+   "said": "  File \"a.py\", line 33, in <module>\n    check(extract_symmetric)\n  File \"a.py\", line 28, in check\n    assert candidate([(6, 7), (2, 3), (7, 6), (9, 8), (10, 2), (8, 9)] ) == {(8, 9), (6, 7)}\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+   "secs": 74.1,
+   "answer": "```python\ndef extract_symmetric(test_list):\n    \"\"\"\n    Write a function to extract all the pairs which are symmetric in the given tuple list.\n    >>> extract_symmetric([(6, 7), (2, 3), (7, 6), (9, 8), (10, 2), (8, 9)] )\n    {(8, 9), (6, 7)}\n    >>> extract_symmetric([(7, 8), (3, 4), (8, 7), (10, 9), (11, 3), (9, 10)] )\n    {(9, 10), (7, 8)}\n    >>> extract_symmetric([(8, 9), (4, 5), (9, 8), (11, 10), (12, 4), (10, 11)] )\n    {(8, 9), (10, 11)}\n    \"\"\"\n    seen = set()\n    result = set()\n    for a, b in test_list:\n        if (b, a) in seen:\n            result.add((a, b))\n        seen.add((a, b))\n    return result\n```"
+  },
+  {
+   "id": "mb/python/280",
+   "kind": "python",
+   "ok": true,
+   "said": "",
+   "secs": 59.5,
+   "answer": "```python\ndef sequential_search(dlist, item):\n    \"\"\"\n    Write a function to search an element in the given array by using sequential search.\n    >>> sequential_search([11,23,58,31,56,77,43,12,65,19],31)\n    (True, 3)\n    >>> sequential_search([12, 32, 45, 62, 35, 47, 44, 61],61)\n    (True, 7)\n    >>> sequential_search([9, 10, 17, 19, 22, 39, 48, 56],48)\n    (True, 6)\n    \"\"\"\n    for index, value in enumerate(dlist):\n        if value == item:\n            return (True, index)\n    return (False, -1)\n```"
+  },
+  {
+   "id": "mb/javascript/70",
+   "kind": "javascript",
+   "ok": true,
+   "said": "",
+   "secs": 34.5,
+   "answer": "```javascript\nfunction getEqual(input, k) {\n    if (!input || input.length === 0) return \"All tuples have same length\";\n    for (let i = 0; i < input.length; i++) {\n        if (input[i].length !== k) {\n            return \"All tuples do not have same length\";\n        }\n    }\n    return \"All tuples have same length\";\n}\n```"
+  },
+  {
+   "id": "mb/javascript/480",
+   "kind": "javascript",
+   "ok": true,
+   "said": "",
+   "secs": 34.7,
+   "answer": "```javascript\nfunction getMaxOccuringChar(str1) {\n  const counts = {};\n  for (const char of str1) {\n    counts[char] = (counts[char] || 0) + 1;\n  }\n  let maxChar = '';\n  let maxCount = 0;\n  for (const char in counts) {\n    if (counts[char] > maxCount) {\n      maxCount = counts[char];\n      maxChar = char;\n    }\n  }\n  return maxChar;\n}\n```"
+  },
+  {
+   "id": "mb/javascript/770",
+   "kind": "javascript",
+   "ok": true,
+   "said": "",
+   "secs": 24.2,
+   "answer": "```javascript\nfunction oddNumSum(n) {\n    let sum = 0;\n    for (let i = 1; i <= n; i++) {\n        sum += (2 * i - 1) ** 4;\n    }\n    return sum;\n}\n```"
+  },
+  {
+   "id": "mb/typescript/950",
+   "kind": "typescript",
+   "ok": false,
+   "said": "    triggerUncaughtException(\n    ^\nAssertionError [ERR_ASSERTION]: Exception --- test case 0 failed to pass\n    at file://a.mts:22:8\n    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)\n    at async",
+   "secs": 45.4,
+   "answer": "```typescript\n/**\n * Write a function to display sign of the chinese zodiac for given year.\n * \n * Examples:\n * >>> chinese_zodiac(1997)\n * >>> ('Ox')\n * >>> chinese_zodiac(1998)\n * >>> ('Tiger')\n * >>> chinese_zodiac(1994)\n * >>> ('Dog')\n */\nconst chinese_zodiac = function (year: number): string {\n  const animals = ['Monkey', 'Rooster', 'Dog', 'Pig', 'Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat'];\n  return animals[(year - 1900) % 12];\n};\n```"
+  },
+  {
+   "id": "mb/typescript/660",
+   "kind": "typescript",
+   "ok": true,
+   "said": "",
+   "secs": 49.8,
+   "answer": "```typescript\n/**\n * Write a typescript function to choose points from two ranges such that no point lies in both the ranges.\n * \n * Examples:\n * >>> find_Points(5,10,1,5)\n * >>> (1,10)\n * >>> find_Points(3,5,7,9)\n * >>> (3,9)\n * >>> find_Points(1,5,2,8)\n * >>> (1,8)\n */\nconst find_Points = function (l1: number, r1: number, l2: number, r2: number) : Array<number>  {\n    const start = Math.min(l1, l2);\n    const end = Math.max(r1, r2);\n    return [start, end];\n}\n```"
+  },
+  {
+   "id": "mb/typescript/770",
+   "kind": "typescript",
+   "ok": true,
+   "said": "",
+   "secs": 43.9,
+   "answer": "```typescript\n/**\n * Write a typescript function to find the sum of fourth power of first n odd natural numbers.\n * \n * Examples:\n * >>> odd_Num_Sum(2)\n * >>> 82\n * >>> odd_Num_Sum(3)\n * >>> 707\n * >>> odd_Num_Sum(4)\n * >>> 3108\n */\nconst odd_Num_Sum = function (n: number): number {\n  let sum = 0;\n  for (let i = 1; i <= n; i++) {\n    const odd = 2 * i - 1;\n    sum += Math.pow(odd, 4);\n  }\n  return sum;\n};\n```"
+  },
+  {
+   "id": "mb/java/750",
+   "kind": "java",
+   "ok": true,
+   "said": "",
+   "secs": 67.3,
+   "answer": "```java\nimport java.io.*;\nimport java.lang.*;\nimport java.util.*;\nimport java.math.*;\n\nclass AddTuple {\n    /**\n     * * Write a function to add the given tuple to the given list.\n     *\n     * > addTuple([5, 6, 7], [9, 10])\n     * [5, 6, 7, 9, 10]\n     * > addTuple([6, 7, 8], [10, 11])\n     * [6, 7, 8, 10, 11]\n     * > addTuple([7, 8, 9], [11, 12])\n     * [7, 8, 9, 11, 12]\n     */\n    public static List<Integer> addTuple(List<Integer> testList, List<Integer> testTup) {\n        List<Integer> result = new ArrayList<>(testList);\n        result.addAll(testTup);\n        return result;\n    }\n}\n```"
+  },
+  {
+   "id": "mb/java/650",
+   "kind": "java",
+   "ok": false,
+   "said": "Exception in thread \"main\" java.lang.Exception: Exception -- test case 0 did not pass. x0 = false\n\tat Main.main(a.java:53)",
+   "secs": 66.3,
+   "answer": "```java\nimport java.io.*;\nimport java.lang.*;\nimport java.util.*;\nimport java.math.*;\n\nclass AreEqual {\n    /**\n     * * Write a Java function to check whether the given two arrays are equal or not.\n     *\n     * > areEqual([1, 2, 3], [3, 2, 1], 3, 3)\n     * true\n     * > areEqual([1, 1, 1], [2, 2, 2], 3, 3)\n     * false\n     * > areEqual([8, 9], [4, 5, 6], 2, 3)\n     * false\n     */\n    public static Boolean areEqual(List<Integer> arr1, List<Integer> arr2, int n, int m) {\n        if (n != m) return false;\n        for (int i = 0; i < n; i++) {\n            if (!arr1.get(i).equals(arr2.get(i))) return false;\n        }\n        return true;\n    }\n}\n```"
+  },
+  {
+   "id": "mb/java/610",
+   "kind": "java",
+   "ok": false,
+   "said": "Exception in thread \"main\" java.lang.UnsupportedOperationException\n\tat java.base/java.util.AbstractList.remove(AbstractList.java:167)\n\tat RemoveKthElement.removeKthElement(a.java:27)\n\tat Main.main(a.java:48)",
+   "secs": 110.1,
+   "answer": "```java\nimport java.io.*;\nimport java.lang.*;\nimport java.util.*;\nimport java.math.*;\n\nclass RemoveKthElement {\n    /**\n     * * Write a Java function to remove the k'th element from a given list.\n     *\n     * > removeKthElement([1, 1, 2, 3, 4, 4, 5, 1], 3)\n     * [1, 1, 3, 4, 4, 5, 1]\n     * > removeKthElement([0, 0, 1, 2, 3, 4, 4, 5, 6, 6, 6, 7, 8, 9, 4, 4], 4)\n     * [0, 0, 1, 3, 4, 4, 5, 6, 6, 6, 7, 8, 9, 4, 4]\n     * > removeKthElement([10, 10, 15, 19, 18, 18, 17, 26, 26, 17, 18, 10], 5)\n     * [10, 10, 15, 19, 18, 17, 26, 26, 17, 18, 10]\n     */\n    public static List<Integer> removeKthElement(List<Integer> list1, int l) {\n        if (list1 == null || list1.isEmpty() || l <= 0 || l > list1.size()) {\n            return list1;\n        }\n        list1.remove(l - 1);\n        return list1;\n    }\n}\n```"
+  },
+  {
+   "id": "mb/cpp/560",
+   "kind": "cpp",
+   "ok": true,
+   "said": "",
+   "secs": 43.4,
+   "answer": "```cpp\n#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> unionElements(vector<int> testTup1, vector<int> testTup2) {\n    set<int> s;\n    for (int x : testTup1) s.insert(x);\n    for (int x : testTup2) s.insert(x);\n    vector<int> res(s.begin(), s.end());\n    return res;\n}\n```"
+  },
+  {
+   "id": "mb/cpp/210",
+   "kind": "cpp",
+   "ok": true,
+   "said": "",
+   "secs": 28.0,
+   "answer": "```cpp\n#include <bits/stdc++.h>\nusing namespace std;\n\nbool isAllowedSpecificChar(string str) {\n    regex pattern(\"^[a-zA-Z0-9]+$\");\n    return regex_search(str, pattern);\n}\n```"
+  },
+  {
+   "id": "mb/cpp/400",
+   "kind": "cpp",
+   "ok": false,
+   "said": "terminate called after throwing an instance of 'std::runtime_error'\n  what():  Exception -- test case 0 did not pass.\ntimeout: the monitored command dumped core",
+   "secs": 33.5,
+   "answer": "```cpp\n#include <bits/stdc++.h>\nusing namespace std;\n\nint extractFreq(vector<vector<int>> testList) {\n    set<vector<int>> uniqueTuples;\n    for (const auto& tuple : testList) {\n        uniqueTuples.insert(tuple);\n    }\n    return uniqueTuples.size();\n}\n```"
+  },
+  {
+   "id": "mb/csharp/760",
+   "kind": "csharp",
+   "ok": true,
+   "said": "",
+   "secs": 70.7,
+   "answer": "```csharp\nusing System;\nusing System.Collections.Generic;\nusing System.Linq;\nusing System.Text.RegularExpressions;\nusing KellermanSoftware.CompareNetObjects;\n\nnamespace Solution\n{\n    public class Program\n    {\n        /// <summary> \n        /// Write a c# function to check whether an array contains only one distinct element or not.\n        /// \n        /// Examples:\n        /// >>> UniqueElement([1,1,1],3)\n        /// >>> 'YES'\n        /// >>> UniqueElement([1,2,1,2],4)\n        /// >>> 'NO'\n        /// >>> UniqueElement([1,2,3,4,5],5)\n        /// >>> 'NO'\n        /// </summary>\n        public static string UniqueElement (List<int> arr, int n) \n        {\n            if (arr == null || arr.Count != n)\n                return \"NO\";\n\n            int distinctCount = arr.Distinct().Count();\n            return distinctCount == 1 ? \"YES\" : \"NO\";\n        }\n    }\n}\n```"
+  },
+  {
+   "id": "mb/csharp/750",
+   "kind": "csharp",
+   "ok": true,
+   "said": "",
+   "secs": 34.0,
+   "answer": "```csharp\n        public static List<int> AddTuple (List<int> test_list, List<int> test_tup) \n        {\n            test_list.AddRange(test_tup);\n            return test_list;\n        }\n```"
+  },
+  {
+   "id": "mb/csharp/140",
+   "kind": "csharp",
+   "ok": false,
+   "said": "Unhandled exception. System.Exception: Exception --- test case 0 failed to pass\n   at Solution.Program.Main(String[] args)\ntimeout: the monitored command dumped core",
+   "secs": 54.6,
+   "answer": "```csharp\n        public static List<int> ExtractSingly(List<List<int>> test_list)\n        {\n            var counts = new Dictionary<int, int>();\n            foreach (var list in test_list)\n            {\n                foreach (var item in list)\n                {\n                    counts[item] = counts.ContainsKey(item) ? counts[item] + 1 : 1;\n                }\n            }\n\n            var result = new List<int>();\n            foreach (var kvp in counts)\n            {\n                if (kvp.Value == 1)\n                {\n                    result.Add(kvp.Key);\n                }\n            }\n\n            return result;\n        }\n```"
+  },
+  {
+   "id": "mb/go/260",
+   "kind": "go",
+   "ok": false,
+   "said": "panic: Exception --- test case 0 failed to pass\ngoroutine 1 [running]:\nmain.deepCompare({0x4dc0a0?, 0x50e148?}, {0x4dc0a0, 0x507480}, {0x503662, 0x28})\n\ta.go:68 +0x14a\nmain.main()\n\ta.go:75 +0x4b\nexit status 2",
+   "secs": 60.1,
+   "answer": "```go\nfunc newman_prime(n int) int {\n\tif n <= 0 {\n\t\treturn 0\n\t}\n\tcount := 0\n\tcandidate := 1\n\tfor {\n\t\tcandidate++\n\t\tif isPrime(candidate) {\n\t\t\tcount++\n\t\t\tif count == n {\n\t\t\t\treturn candidate\n\t\t\t}\n\t\t}\n\t}\n}\n\nfunc isPrime(x int) bool {\n\tif x < 2 {\n\t\treturn false\n\t}\n\tif x == 2 {\n\t\treturn true\n\t}\n\tif x%2 == 0 {\n\t\treturn false\n\t}\n\tlimit := int(x)\n\tfor i := 3; i*i <= limit; i += 2 {\n\t\tif x%i == 0 {\n\t\t\treturn false\n\t\t}\n\t}\n\treturn true\n}\n```"
+  },
+  {
+   "id": "mb/go/300",
+   "kind": "go",
+   "ok": true,
+   "said": "",
+   "secs": 84.2,
+   "answer": "```go\npackage main\n\nimport (\n\t\"encoding/json\"\n\t\"reflect\"\n)\n\n// Code should be written in Go/Golang\n// Write a function to find the count of all binary sequences of length 2n such that sum of first n bits is same as sum of last n bits.\n// Examples:\n// >>> count_binary_seq(1)\n// >>> 2.0\n// >>> count_binary_seq(2)\n// >>> 6.0\n// >>> count_binary_seq(3)\n// >>> 20.0\nfunc count_binary_seq (n int) float64 {\n\tif n <= 0 {\n\t\treturn 0.0\n\t}\n\t// The number of ways to choose k items from n is C(n, k).\n\t// We need sum of first n bits = sum of last n bits = k.\n\t// Total count = sum_{k=0 to n} [C(n, k) * C(n, k)]\n\t// This is equal to C(2n, n).\n\t\n\t// Calculate C(2n, n) using reflection to avoid large intermediate factorials if possible,\n\t// but for simplicity and correctness with float64 return, we can compute directly.\n\t// However, the problem asks for float64, so we compute the integer result and cast.\n\t\n\t// Using the property: C(2n, n) = product_{i=1 to n} (n+i)/i\n\tresult := 1.0\n\tfor i := 1; i <= n; i++ {\n\t\tresult = result * float64(n+i) / float64(i)\n\t}\n\treturn result\n}\n```"
+  },
+  {
+   "id": "mb/go/730",
+   "kind": "go",
+   "ok": true,
+   "said": "",
+   "secs": 95.8,
+   "answer": "```go\npackage main\n\nimport (\n\t\"encoding/json\"\n\t\"reflect\"\n)\n\n// Code should be written in Go/Golang\n// Write a function to remove consecutive duplicates of a given list.\n// Examples:\n// >>> consecutive_duplicates([0, 0, 1, 2, 3, 4, 4, 5, 6, 6, 6, 7, 8, 9, 4, 4 ])\n// >>> [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 4]\n// >>> consecutive_duplicates([10, 10, 15, 19, 18, 18, 17, 26, 26, 17, 18, 10])\n// >>> [10, 15, 19, 18, 17, 26, 17, 18, 10]\n// >>> consecutive_duplicates(['a', 'a', 'b', 'c', 'd', 'd'])\n// >>> ['a', 'b', 'c', 'd']\nfunc consecutive_duplicates(nums []interface{}) []interface{} {\n\tif len(nums) == 0 {\n\t\treturn nums\n\t}\n\n\tresult := make([]interface{}, 0, len(nums))\n\tresult = append(result, nums[0])\n\n\tfor i := 1; i < len(nums); i++ {\n\t\tif !reflect.DeepEqual(nums[i], nums[i-1]) {\n\t\t\tresult = append(result, nums[i])\n\t\t}\n\t}\n\n\treturn result\n}\n```"
+  },
+  {
+   "id": "mb/rust/300",
+   "kind": "rust",
+   "ok": false,
+   "said": "timeout: failed to run command \u2018rustc\u2019: Permission denied",
+   "secs": 48.5,
+   "answer": "```rust\nuse std::collections::*;\n\n/// Write a function to find the count of all binary sequences of length 2n such that sum of first n bits is same as sum of last n bits.\n/// count_binary_seq(1) gives 2.0\n/// count_binary_seq(2) gives 6.0\nfn count_binary_seq(n: i64) -> f64 {\n    let n = n as usize;\n    let k = n / 2;\n    if n % 2 != 0 {\n        return 0.0;\n    }\n    let mut total = 0.0;\n    for i in 0..=n {\n        let ways = (n.choose(i) as f64) * (n.choose(i) as f64);\n        total += ways;\n    }\n    total\n}\n```"
+  },
+  {
+   "id": "mb/rust/960",
+   "kind": "rust",
+   "ok": false,
+   "said": "timeout: failed to run command \u2018rustc\u2019: Permission denied",
+   "secs": 49.4,
+   "answer": "```rust\nuse std::collections::*;\n\n/// Write a function to solve tiling problem.\n/// get_noofways(4) gives 3\n/// get_noofways(3) gives 2\nfn get_noofways(n: i64) -> i64 {\n    if n < 0 { return 0; }\n    if n == 0 { return 1; }\n    if n == 1 { return 1; }\n    if n == 2 { return 2; }\n    let mut dp = vec![0i64; (n + 1) as usize];\n    dp[0] = 1;\n    dp[1] = 1;\n    dp[2] = 2;\n    for i in 3..=n as usize {\n        dp[i] = dp[i - 1] + dp[i - 2];\n    }\n    dp[n as usize]\n}\n```"
+  },
+  {
+   "id": "mb/rust/360",
+   "kind": "rust",
+   "ok": false,
+   "said": "timeout: failed to run command \u2018rustc\u2019: Permission denied",
+   "secs": 38.1,
+   "answer": "```rust\nuse std::collections::*;\n\n/// Write a function to find the n\u2019th carol number.\n/// get_carol(2) gives 7\n/// get_carol(4) gives 223\nfn get_carol(n: i64) -> i64 {\n    if n <= 0 {\n        return 0;\n    }\n    let mut prev: i64 = 1;\n    let mut curr: i64 = 1;\n    for _ in 1..n {\n        let next = prev + curr;\n        prev = curr;\n        curr = next;\n    }\n    curr\n}\n```"
+  },
+  {
+   "id": "mb/php/460",
+   "kind": "php",
+   "ok": false,
+   "said": "PHP Fatal error:  Cannot redeclare extract() in a.php on line 17",
+   "secs": 33.3,
+   "answer": "```php\n<?php\n\n/**\n * Get the first element of each sublist.\n *\n * @param array $lst\n * @return array\n */\nfunction extract($lst){\n    $result = [];\n    foreach ($lst as $sublist) {\n        if (!empty($sublist)) {\n            $result[] = $sublist[0];\n        }\n    }\n    return $result;\n}\n```"
+  },
+  {
+   "id": "mb/php/890",
+   "kind": "php",
+   "ok": true,
+   "said": "",
+   "secs": 54.8,
+   "answer": "```php\n<?php\n\n/**\n * Find the index of an extra element present in one sorted array.\n *\n * @param array $arr1 The array with the extra element.\n * @param array $arr2 The array without the extra element.\n * @param int $n The size of the original array (length of $arr2).\n * @return int The index of the extra element in $arr1.\n */\nfunction findExtra($arr1, $arr2, $n){\n    $i = 0;\n    $j = 0;\n    while ($i < $n && $j < count($arr1)) {\n        if ($arr1[$i] == $arr2[$j]) {\n            $i++;\n            $j++;\n        } else {\n            return $i;\n        }\n    }\n    return $i;\n}\n```"
+  },
+  {
+   "id": "mb/php/930",
+   "kind": "php",
+   "ok": true,
+   "said": "",
+   "secs": 22.5,
+   "answer": "```php\n<?php\n\nfunction textMatch($text){\n    if (preg_match('/ab*/', $text)) {\n        return \"Found a match!\";\n    }\n    return \"Not matched!\";\n}\n```"
+  },
+  {
+   "id": "mb/ruby/90",
+   "kind": "ruby",
+   "ok": true,
+   "said": "",
+   "secs": 17.9,
+   "answer": "```ruby\ndef len_log(list1)\n  list1.map(&:length).max\nend\n```"
+  },
+  {
+   "id": "mb/ruby/690",
+   "kind": "ruby",
+   "ok": true,
+   "said": "",
+   "secs": 30.0,
+   "answer": "```ruby\ndef mul_consecutive_nums(nums)\n  return [] if nums.empty?\n  nums.each_cons(2).map { |a, b| a * b }\nend\n```"
+  },
+  {
+   "id": "mb/ruby/620",
+   "kind": "ruby",
+   "ok": false,
+   "said": "a.rb:38:in `<main>': Error at test case 1 (StandardError)",
+   "secs": 54.7,
+   "answer": "```ruby\ndef largest_subset(a, n)\n  return 0 if a.empty?\n  a.sort!\n  dp = Array.new(a.size, 1)\n  parent = Array.new(a.size, -1)\n  max_len = 1\n  max_idx = 0\n\n  (0...a.size).each do |i|\n    (0...i).each do |j|\n      if a[i] % a[j] == 0 && dp[j] + 1 > dp[i]\n        dp[i] = dp[j] + 1\n        parent[i] = j\n        if dp[i] > max_len\n          max_len = dp[i]\n          max_idx = i\n        end\n      end\n    end\n  end\n\n  result = []\n  current = max_idx\n  while current != -1\n    result << a[current]\n    current = parent[current]\n  end\n  result.reverse\nend\n```"
+  },
+  {
+   "id": "mb/kotlin/890",
+   "kind": "kotlin",
+   "ok": true,
+   "said": "",
+   "secs": 69.7,
+   "answer": "```kotlin\n/**\n * * Write a Kotlin function to find the index of an extra element present in one sorted array.\n *\n * >>> findExtra([1, 2, 3, 4], [1, 2, 3], 3)\n * 3\n * >>> findExtra([2, 4, 6, 8, 10], [2, 4, 6, 8], 4)\n * 4\n * >>> findExtra([1, 3, 5, 7, 9, 11], [1, 3, 5, 7, 9], 5)\n * 5\n */\nfun findExtra(arr1 : List<Int>, arr2 : List<Int>, n : Int) : Int {\n    var i = 0\n    var j = 0\n    while (i < n && j < n) {\n        if (arr1[i] != arr2[j]) {\n            return i\n        }\n        i++\n        j++\n    }\n    return i\n}\n```"
+  },
+  {
+   "id": "mb/kotlin/330",
+   "kind": "kotlin",
+   "ok": true,
+   "said": "",
+   "secs": 29.7,
+   "answer": "```kotlin\nfun findChar(text: String): List<String> {\n    return text.split(\"\\\\s+\".toRegex())\n        .filter { it.length in 3..5 && it.isNotEmpty() }\n}\n```"
+  },
+  {
+   "id": "mb/kotlin/130",
+   "kind": "kotlin",
+   "ok": false,
+   "said": "Exception in thread \"main\" java.lang.Exception: Exception -- test case 0 did not pass. x0 = [2]\n\tat AKt.main(a.kt:14)\n\tat AKt.main(a.kt)",
+   "secs": 42.4,
+   "answer": "```kotlin\nfun maxOccurrences(nums: List<Int>): List<Int> {\n    if (nums.isEmpty()) return emptyList()\n    val counts = nums.groupingBy { it }.eachCount()\n    val maxFreq = counts.maxOf { it.value }\n    return counts.filter { it.value == maxFreq }.keys.toList()\n}\n```"
+  },
+  {
+   "id": "mb/swift/660",
+   "kind": "swift",
+   "ok": false,
+   "said": "a/a.swift:22: Assertion failed: Exception -- test case 0 did not pass. x0 =\n*** Signal 4: Backtracing from 0x7f9f3710b0bf... done ***\n*** Program crashed: Illegal instruction at 0x00007f9f3710b0bf ***\nPlatform: x86_64 Linux (Ubuntu 24.04.5 LTS)\nThread 0 \"a.out\" crashed:\n0      0x00007f9f3710b0bf _as",
+   "secs": 53.4,
+   "answer": "```swift\nfunc findPoints(l1 : Int, r1 : Int, l2 : Int, r2 : Int) -> [Int] {\n    let min1 = min(l1, r1)\n    let max1 = max(l1, r1)\n    let min2 = min(l2, r2)\n    let max2 = max(l2, r2)\n    \n    if max1 < min2 || max2 < min1 {\n        return [min1, max2]\n    } else {\n        return [min1, max2]\n    }\n}\n```"
+  },
+  {
+   "id": "mb/swift/10",
+   "kind": "swift",
+   "ok": true,
+   "said": "",
+   "secs": 33.1,
+   "answer": "```swift\nfunc smallNnum(list1 : [Int], n : Int) -> [Int] {\n    return Array(list1.sorted().prefix(n))\n}\n```"
+  },
+  {
+   "id": "mb/swift/960",
+   "kind": "swift",
+   "ok": false,
+   "said": "a/a.swift:24: Assertion failed: Exception -- test case 0 did not pass. x0 =\n*** Signal 4: Backtracing from 0x7f8c6270b0bf... done ***\n*** Program crashed: Illegal instruction at 0x00007f8c6270b0bf ***\nPlatform: x86_64 Linux (Ubuntu 24.04.5 LTS)\nThread 0 \"a.out\" crashed:\n0      0x00007f8c6270b0bf _as",
+   "secs": 33.8,
+   "answer": "```swift\nfunc getNoofways(n : Int) -> Int {\n    if n <= 0 { return 0 }\n    if n == 1 { return 1 }\n    if n == 2 { return 2 }\n    \n    var prev2 = 1\n    var prev1 = 2\n    var current = 0\n    \n    for i in 3...n {\n        current = prev1 + prev2\n        prev2 = prev1\n        prev1 = current\n    }\n    \n    return current\n}\n```"
+  },
+  {
+   "id": "mb/perl/70",
+   "kind": "perl",
+   "ok": true,
+   "said": "",
+   "secs": 40.3,
+   "answer": "```perl\nsub get_equal\n{\n  my ($input, $k) = @_;\n  return \"All tuples have same length\" if !@{$input};\n  my $len = scalar @{$input->[0]};\n  return \"All tuples do not have same length\" if $len != $k;\n  for my $tuple (@{$input}) {\n    return \"All tuples do not have same length\" if scalar @$tuple != $k;\n  }\n  return \"All tuples have same length\";\n}\n```"
+  },
+  {
+   "id": "mb/perl/770",
+   "kind": "perl",
+   "ok": true,
+   "said": "",
+   "secs": 27.7,
+   "answer": "```perl\nsub odd_num_sum\n{\n  my ($n) = @_;\n  my $sum = 0;\n  for my $i (1..$n) {\n    my $odd = 2 * $i - 1;\n    $sum += $odd ** 4;\n  }\n  return $sum;\n}\n```"
+  },
+  {
+   "id": "mb/perl/10",
+   "kind": "perl",
+   "ok": false,
+   "said": "syntax error at a.pl line 6, near \"@*list1\"\nExecution of a.pl aborted due to compilation errors.",
+   "secs": 41.6,
+   "answer": "```perl\nsub small_nnum\n{\n  my ($list1, $n) = @_;\n  return () if $n <= 0;\n  return sort { $a <=> $b } @$list1[0..$n-1] if $n >= scalar(@$list1);\n  return sort { $a <=> $b } @*list1[0..$n-1];\n}\n```"
+  },
+  {
+   "id": "own/sql/22",
+   "kind": "sql",
+   "ok": false,
+   "said": "it should give 4 rows such as [[\"Uma\"], [\"Vic\"], [\"Wes\"]]; it gave 1 rows such as [[\"Rosa\"]]",
+   "secs": 32.1,
+   "answer": "```sql\nSELECT name FROM staff WHERE boss_id IS NULL;\n```"
+  },
+  {
+   "id": "own/sql/21",
+   "kind": "sql",
+   "ok": false,
+   "said": "it should give 7 rows such as [[10, 11.75], [11, 19.75], [12, 34.75]]; it gave 7 rows such as [[10, 4.5], [11, 12.5], [12, 27.5]]",
+   "secs": 47.9,
+   "answer": "```sql\nselect o.id, sum(i.qty * i.price) over (order by o.day) as running_total\nfrom orders o\njoin items i on o.id = i.order_id\ngroup by o.id\norder by o.day;\n```"
+  },
+  {
+   "id": "own/sql/23",
+   "kind": "sql",
+   "ok": true,
+   "said": "",
+   "secs": 39.6,
+   "answer": "```sql\nSELECT b.name, SUM(s.pay) as total_pay\nFROM staff s\nJOIN staff b ON s.boss_id = b.id\nGROUP BY b.id\nHAVING SUM(s.pay) > 150;\n```"
+  },
+  {
+   "id": "own/data/14",
+   "kind": "data",
+   "ok": true,
+   "said": "",
+   "secs": 21.8,
+   "answer": "```python\nimport pandas as pd\n\ndef solve(df):\n    return sorted(df[df['temp'].notna() & (df['temp'] >= 15)]['city'].unique())\n```"
+  },
+  {
+   "id": "own/data/15",
+   "kind": "data",
+   "ok": true,
+   "said": "",
+   "secs": 19.8,
+   "answer": "```python\nimport pandas as pd\n\ndef solve(df):\n    return df['temp'].rank(ascending=False, method='min')\n```"
+  },
+  {
+   "id": "own/data/11",
+   "kind": "data",
+   "ok": true,
+   "said": "",
+   "secs": 29.8,
+   "answer": "```python\nimport pandas as pd\n\ndef solve(df):\n    df = df.copy()\n    df['units'] = df['units'].fillna(0)\n    result = df.groupby('shop')['units'].cumsum()\n    return result\n```"
+  },
+  {
+   "id": "own/web/11",
+   "kind": "web",
+   "ok": true,
+   "said": "",
+   "secs": 93.0,
+   "answer": "```html\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Star Rating</title>\n    <style>\n        #r {\n            display: flex;\n            gap: 10px;\n            margin-bottom: 20px;\n        }\n        .s {\n            font-size: 2rem;\n            cursor: pointer;\n            color: #ccc;\n            transition: color 0.2s;\n        }\n        .s.on {\n            color: gold;\n        }\n    </style>\n</head>\n<body>\n    <div id=\"r\">\n        <span class=\"s\" data-val=\"1\">\u2605</span>\n        <span class=\"s\" data-val=\"2\">\u2605</span>\n        <span class=\"s\" data-val=\"3\">\u2605</span>\n        <span class=\"s\" data-val=\"4\">\u2605</span>\n        <span class=\"s\" data-val=\"5\">\u2605</span>\n    </div>\n    <div id=\"out\"></div>\n\n    <script>\n        const stars = document.querySelectorAll('.s');\n        const out = document.getElementById('out');\n\n        stars.forEach(star => {\n            star.addEventListener('click', () => {\n                const val = parseInt(star.getAttribute('data-val'));\n                stars.forEach(s => s.classList.remove('on'));\n                for (let i = 1; i <= val; i++) {\n                    stars[i - 1].classList.add('on');\n                }\n                out.textContent = `${val} of 5`;\n            });\n        });\n    </script>\n</body>\n</html>\n```"
+  },
+  {
+   "id": "own/web/9",
+   "kind": "web",
+   "ok": true,
+   "said": "",
+   "secs": 97.9,
+   "answer": "```html\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Celsius to Fahrenheit</title>\n    <style>\n        body {\n            font-family: sans-serif;\n            display: flex;\n            justify-content: center;\n            align-items: center;\n            height: 100vh;\n            margin: 0;\n            background-color: #f0f0f0;\n        }\n        .container {\n            background: white;\n            padding: 20px;\n            border-radius: 8px;\n            box-shadow: 0 2px 5px rgba(0,0,0,0.1);\n            text-align: center;\n        }\n        input {\n            padding: 8px;\n            font-size: 16px;\n            width: 100px;\n        }\n        #f {\n            font-weight: bold;\n            color: #333;\n            margin-top: 10px;\n            font-size: 1.2em;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"container\">\n        <label for=\"c\">Celsius:</label>\n        <input type=\"number\" id=\"c\" placeholder=\"25\">\n        <div id=\"f\"></div>\n    </div>\n\n    <script>\n        const cInput = document.getElementById('c');\n        const fOutput = document.getElementById('f');\n\n        function updateFahrenheit() {\n            const celsius = parseFloat(cInput.value);\n            if (!isNaN(celsius)) {\n                const fahrenheit = (celsius * 9 / 5) + 32;\n                fOutput.textContent = fahrenheit.toFixed(1);\n            } else {\n                fOutput.textContent = '';\n            }\n        }\n\n        cInput.addEventListener('input', updateFahrenheit);\n    </script>\n</body>\n</html>\n```"
+  },
+  {
+   "id": "own/web/8",
+   "kind": "web",
+   "ok": true,
+   "said": "",
+   "secs": 58.5,
+   "answer": "```html\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Theme Switcher</title>\n    <style>\n        body {\n            font-family: sans-serif;\n            padding: 50px;\n            transition: background-color 0.3s, color 0.3s;\n        }\n        body.dark {\n            background-color: #333;\n            color: #fff;\n        }\n        button {\n            padding: 10px 20px;\n            font-size: 16px;\n            cursor: pointer;\n        }\n    </style>\n</head>\n<body>\n    <button id=\"theme\">Dark</button>\n    <script>\n        const btn = document.getElementById('theme');\n        btn.addEventListener('click', () => {\n            document.body.classList.toggle('dark');\n            btn.textContent = document.body.classList.contains('dark') ? 'Light' : 'Dark';\n        });\n    </script>\n</body>\n</html>\n```"
+  },
+  {
+   "id": "own/shell/9",
+   "kind": "shell",
+   "ok": true,
+   "said": "",
+   "secs": 18.6,
+   "answer": "```bash\nawk -F',' 'NR>1 {sum+=$3; count++} END {printf \"%.2f\\n\", sum/count}' p.csv\n```"
+  },
+  {
+   "id": "own/shell/10",
+   "kind": "shell",
+   "ok": true,
+   "said": "",
+   "secs": 19.9,
+   "answer": "```bash\nfor f in *.txt; do\n    [ -e \"$f\" ] && mv \"$f\" \"${f%.txt}.bak\"\ndone\nls *.bak 2>/dev/null | sort\n```"
+  },
+  {
+   "id": "own/shell/8",
+   "kind": "shell",
+   "ok": false,
+   "said": "it should print\n2026-01-05 1\n2026-01-06 2\n\nbut it printed\n",
+   "secs": 27.0,
+   "answer": "```bash\nawk '$2 == \"ERROR\" {count[$1]++} END {for (d in count) print d, count[d]}' app.log | sort\n```"
+  },
+  {
+   "id": "mb/debug/830",
+   "kind": "debug",
+   "ok": true,
+   "said": "",
+   "secs": 22.2,
+   "answer": "```python\ndef round_up(a, digits):\n    import math\n    n = 10 ** digits\n    return math.ceil(a * n) / n\n```"
+  },
+  {
+   "id": "mb/debug/620",
+   "kind": "debug",
+   "ok": false,
+   "said": "  File \"a.py\", line 26, in <module>\n    check(largest_subset)\n  File \"a.py\", line 22, in check\n    assert candidate([10, 5, 3, 15, 20], 5) == 3\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+   "secs": 44.3,
+   "answer": "```python\ndef largest_subset(a, n):\n    dp = [0 for i in range(n)]\n    dp[n - 1] = 1\n    for i in range(n - 2, -1, -1):\n        mxm = 0\n        for j in range(i + 1, n):\n            if a[j] % a[i] == 0:\n                mxm = max(mxm, dp[j])\n        dp[i] = 1 + mxm\n    return max(dp)\n```"
+  },
+  {
+   "id": "mb/debug/500",
+   "kind": "debug",
+   "ok": false,
+   "said": "  File \"a.py\", line 21, in <module>\n    check(concatenate_elements)\n  File \"a.py\", line 16, in check\n    assert candidate(['hello','there','have','a','rocky','day'] ) == '  hello there have a rocky day'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+   "secs": 23.4,
+   "answer": "```python\ndef concatenate_elements(lst):\n    ans = ''\n    for i in lst:\n        ans += ' ' + i\n    return ans\n```"
+  },
+  {
+   "id": "mb/tests/60",
+   "kind": "tests",
+   "ok": false,
+   "said": "the tests fail on the correct code: AssertionError:",
+   "secs": 52.0,
+   "answer": "```python\nassert max_len_sub([1, 2, 3], 3) == 3\nassert max_len_sub([1, 3, 5], 3) == 1\nassert max_len_sub([1, 2, 4, 5], 4) == 2\nassert max_len_sub([], 0) == 0\nassert max_len_sub([1], 1) == 1\nassert max_len_sub([1, 2, 2, 3], 4) == 3\nassert max_len_sub([1, 3, 2, 4], 4) == 2\nassert max_len_sub([1, 2, 3, 4, 5, 6], 6) == 6\n```"
+  },
+  {
+   "id": "mb/tests/880",
+   "kind": "tests",
+   "ok": true,
+   "said": "",
+   "secs": 45.5,
+   "answer": "```python\nassert Check_Solution(1, -5, 6) == '2 solutions'\nassert Check_Solution(1, 2, 1) == '1 solution'\nassert Check_Solution(1, 0, 1) == 'No solutions'\nassert Check_Solution(1, -4, 4) == '1 solution'\nassert Check_Solution(1, 0, -1) == '2 solutions'\nassert Check_Solution(2, 4, 2) == '1 solution'\nassert Check_Solution(1, 1, 1) == 'No solutions'\nassert Check_Solution(0, 1, -1) == '2 solutions'\n```"
+  },
+  {
+   "id": "mb/tests/110",
+   "kind": "tests",
+   "ok": false,
+   "said": "the tests fail on the correct code: AssertionError:",
+   "secs": 71.3,
+   "answer": "```python\nassert extract_missing([(1, 5), (10, 15)], 0, 20) == [(0, 1), (5, 10), (15, 20)]\nassert extract_missing([(1, 5), (10, 15)], 0, 5) == [(0, 1)]\nassert extract_missing([(1, 5), (10, 15)], 6, 20) == [(6, 10), (15, 20)]\nassert extract_missing([(1, 5), (10, 15)], 0, 1) == []\nassert extract_missing([(1, 5), (10, 15)], 0, 100) == [(0, 1), (5, 10), (15, 100)]\nassert extract_missing([], 0, 10) == [(0, 10)]\nassert extract_missing([(1, 5), (10, 15)], 5, 10) == []\nassert extract_missing([(1, 5), (10, 15)], 0, 15) == [(0, 1), (5, 10)]\n```"
+  },
+  {
+   "id": "mb/read/250",
+   "kind": "read",
+   "ok": true,
+   "said": "",
+   "secs": 43.7,
+   "answer": "The function `count_X` iterates through the tuple `(10, 8, 5, 2, 10, 15, 10, 8, 5, 8, 8, 2)` and counts occurrences of the value `4`.\n- 10 != 4\n- 8 != 4\n- 5 != 4\n- 2 != 4\n- 10 != 4\n- 15 != 4\n- 10 != 4\n- 8 != 4\n- 5 != 4\n- 8 != 4\n- 8 != 4\n- 2 != 4\nNo elements match `4`, so the count remains `0`.\n\n0"
+  },
+  {
+   "id": "mb/read/170",
+   "kind": "read",
+   "ok": true,
+   "said": "",
+   "secs": 33.8,
+   "answer": "The function iterates from index 5 to 7 (inclusive) of the list `[2, 1, 5, 6, 8, 3, 4, 9, 10, 11, 8, 12]`.\n- Index 5: value is 3.\n- Index 6: value is 4.\n- Index 7: value is 9.\nSum = 3 + 4 + 9 = 16.\n\n16"
+  },
+  {
+   "id": "mb/read/890",
+   "kind": "read",
+   "ok": true,
+   "said": "",
+   "secs": 35.8,
+   "answer": "The function iterates through the first 5 indices (0 to 4). At each index, it compares `arr1[i]` with `arr2[i]`.\n- i=0: 1 == 1\n- i=1: 3 == 3\n- i=2: 5 == 5\n- i=3: 7 == 7\n- i=4: 9 == 9\nSince all elements match within the loop range, the loop completes without returning. The function then returns `n`, which is 5.\n\n5"
+  },
+  {
+   "id": "own/justhodl/9",
+   "kind": "justhodl",
+   "ok": false,
+   "said": "Traceback (most recent call last):\n  File \"a.py\", line 12, in <module>\n    assert groups([{'s':'b'},{'s':'a'},{'s':'b'},{},{'s':'a'}],'s')==[('a',2),('b',2),('unknown',1)]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+   "secs": 21.9,
+   "answer": "def groups(rows, key):\n    from collections import defaultdict\n    counts = defaultdict(int)\n    for row in rows:\n        val = row.get(key)\n        counts[val] = counts.get(val, 0) + 1\n    return sorted(counts.items(), key=lambda x: (-x[1], x[0]))"
+  },
+  {
+   "id": "own/justhodl/7",
+   "kind": "justhodl",
+   "ok": true,
+   "said": "",
+   "secs": 16.9,
+   "answer": "def stale(docs, now, hours):\n    cutoff = now - hours * 3600\n    return sorted([name for name, time in docs.items() if time is None or time < cutoff])"
+  },
+  {
+   "id": "own/justhodl/8",
+   "kind": "justhodl",
+   "ok": false,
+   "said": "node:assert:150\n  throw new AssertionError(obj);\n  ^\nAssertionError [ERR_ASSERTION]: 'M0 10L0 9L5 7L10 8' == 'M0 10L5 0L10 5'\n    at Object.<anonymous> (a.js:10:29)\n    at Module._compile (node:internal/modules/cjs/loader:1781:14)\n    at Object..js (node:internal/modules/cjs/loader:1913:10)",
+   "secs": 29.0,
+   "answer": "function spark(values, w, h) {\n  const d = values.map((v, i) => {\n    const x = (i / (values.length - 1 || 1)) * w;\n    const y = v === 0 ? h / 2 : h - v;\n    return `${x} ${y}`;\n  }).join('L');\n  return `M0 ${h}L${d}`;\n}"
+  }
+ ]
+}

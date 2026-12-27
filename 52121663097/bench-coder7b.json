@@ -1,0 +1,520 @@
+{
+ "model": "coder7b",
+ "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c",
+ "bytes": 4683073536,
+ "load_s": 2,
+ "asked": 63,
+ "right": 37,
+ "minutes": 25.0,
+ "tokens_out": 5080,
+ "tokens_in": 14125,
+ "tok_per_s": 3.49,
+ "peak_gb": 8.3,
+ "cpu": "Intel(R) Xeon(R) 6975P-C",
+ "rows": [
+  {
+   "id": "mb/python/450",
+   "kind": "python",
+   "ok": true,
+   "said": "",
+   "secs": 15.9,
+   "answer": "```python\ndef extract_string(lst, l):\n    return [s for s in lst if len(s) == l]\n```"
+  },
+  {
+   "id": "mb/python/490",
+   "kind": "python",
+   "ok": false,
+   "said": "  File \"a.py\", line 18, in <module>\n    check(extract_symmetric)\n  File \"a.py\", line 13, in check\n    assert candidate([(6, 7), (2, 3), (7, 6), (9, 8), (10, 2), (8, 9)] ) == {(8, 9), (6, 7)}\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+   "secs": 19.1,
+   "answer": "```python\ndef extract_symmetric(test_list):\n  return {pair for pair in test_list if pair[::-1] in test_list}\n```"
+  },
+  {
+   "id": "mb/python/280",
+   "kind": "python",
+   "ok": true,
+   "said": "",
+   "secs": 18.3,
+   "answer": "```python\ndef sequential_search(dlist, item):\n    for index, value in enumerate(dlist):\n        if value == item:\n            return True, index\n    return False, -1\n```"
+  },
+  {
+   "id": "mb/javascript/70",
+   "kind": "javascript",
+   "ok": true,
+   "said": "",
+   "secs": 20.6,
+   "answer": "```javascript\nfunction getEqual(input, k) {\n  for (let i = 0; i < input.length; i++) {\n    if (input[i].length !== k) {\n      return \"All tuples do not have same length\";\n    }\n  }\n  return \"All tuples have same length\";\n}\n```"
+  },
+  {
+   "id": "mb/javascript/480",
+   "kind": "javascript",
+   "ok": true,
+   "said": "",
+   "secs": 22.5,
+   "answer": "```javascript\nfunction getMaxOccuringChar(str1) {\n    let charCount = {};\n    let maxChar = '';\n    let maxCount = 0;\n\n    for (let char of str1) {\n        if (charCount[char]) {\n            charCount[char]++;\n        } else {\n            charCount[char] = 1;\n        }\n\n        if (charCount[char] > maxCount) {\n            maxCount = charCount[char];\n            maxChar = char;\n        }\n    }\n\n    return maxChar;\n}\n```"
+  },
+  {
+   "id": "mb/javascript/770",
+   "kind": "javascript",
+   "ok": true,
+   "said": "",
+   "secs": 16.1,
+   "answer": "```javascript\nfunction oddNumSum(n) {\n  let sum = 0;\n  for (let i = 1; i <= n; i++) {\n    let oddNumber = 2 * i - 1;\n    sum += Math.pow(oddNumber, 4);\n  }\n  return sum;\n}\n```"
+  },
+  {
+   "id": "mb/typescript/950",
+   "kind": "typescript",
+   "ok": false,
+   "said": "    triggerUncaughtException(\n    ^\nAssertionError [ERR_ASSERTION]: Exception --- test case 0 failed to pass\n    at file://a.mts:11:8\n    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)\n    at async",
+   "secs": 21.0,
+   "answer": "```typescript\nconst chinese_zodiac = function (year: number) : string {\n    const zodiacs = ['Monkey', 'Rooster', 'Dog', 'Pig', 'Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Sheep'];\n    return zodiacs[(year - 4) % 12];\n}\n```"
+  },
+  {
+   "id": "mb/typescript/660",
+   "kind": "typescript",
+   "ok": false,
+   "said": "    triggerUncaughtException(\n    ^\nAssertionError [ERR_ASSERTION]: Exception --- test case 0 failed to pass\n    at file://a.mts:14:8\n    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)\n    at async",
+   "secs": 22.6,
+   "answer": "```typescript\nconst find_Points = function (l1: number, r1: number, l2: number, r2: number) : Array<number>  {\n    if (r1 < l2 || r2 < l1) {\n        return [l1, r2];\n    } else {\n        return [l1, r1, l2, r2];\n    }\n};\n```"
+  },
+  {
+   "id": "mb/typescript/770",
+   "kind": "typescript",
+   "ok": true,
+   "said": "",
+   "secs": 18.6,
+   "answer": "```typescript\nconst odd_Num_Sum = function (n: number) : number {\n    let sum = 0;\n    for (let i = 1; i <= n; i++) {\n        const oddNumber = 2 * i - 1;\n        sum += Math.pow(oddNumber, 4);\n    }\n    return sum;\n};\n```"
+  },
+  {
+   "id": "mb/java/750",
+   "kind": "java",
+   "ok": false,
+   "said": "Exception in thread \"main\" java.lang.UnsupportedOperationException\n\tat java.base/java.util.AbstractList.add(AbstractList.java:153)\n\tat java.base/java.util.AbstractList.add(AbstractList.java:111)\n\tat java.base/java.util.AbstractCollection.addAll(AbstractCollection.java:336)\n\tat AddTuple.addTuple(a.ja",
+   "secs": 22.2,
+   "answer": "```java\nimport java.util.*;\n\nclass AddTuple {\n    public static List<Integer> addTuple(List<Integer> testList, List<Integer> testTup) {\n        testList.addAll(testTup);\n        return testList;\n    }\n}\n```"
+  },
+  {
+   "id": "mb/java/650",
+   "kind": "java",
+   "ok": true,
+   "said": "",
+   "secs": 22.3,
+   "answer": "```java\nimport java.util.*;\n\nclass AreEqual {\n    public static Boolean areEqual(List<Integer> arr1, List<Integer> arr2, int n, int m) {\n        if (n != m) return false;\n        Collections.sort(arr1);\n        Collections.sort(arr2);\n        return arr1.equals(arr2);\n    }\n}\n```"
+  },
+  {
+   "id": "mb/java/610",
+   "kind": "java",
+   "ok": false,
+   "said": "Exception in thread \"main\" java.lang.UnsupportedOperationException\n\tat java.base/java.util.AbstractList.remove(AbstractList.java:167)\n\tat RemoveKthElement.removeKthElement(a.java:11)\n\tat Main.main(a.java:33)",
+   "secs": 31.8,
+   "answer": "```java\nimport java.util.*;\n\nclass RemoveKthElement {\n    public static List<Integer> removeKthElement(List<Integer> list1, int l) {\n        if (l >= 0 && l < list1.size()) {\n            list1.remove(l);\n        }\n        return list1;\n    }\n}\n```"
+  },
+  {
+   "id": "mb/cpp/560",
+   "kind": "cpp",
+   "ok": true,
+   "said": "",
+   "secs": 30.2,
+   "answer": "```cpp\n#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> unionElements(vector<int> testTup1, vector<int> testTup2) {\n    set<int> s;\n    for (int x : testTup1) s.insert(x);\n    for (int x : testTup2) s.insert(x);\n    return vector<int>(s.begin(), s.end());\n}\n```"
+  },
+  {
+   "id": "mb/cpp/210",
+   "kind": "cpp",
+   "ok": true,
+   "said": "",
+   "secs": 17.1,
+   "answer": "```cpp\n#include <bits/stdc++.h>\nusing namespace std;\n\nbool isAllowedSpecificChar(string str) {\n    regex pattern(\"^[a-zA-Z0-9]*$\");\n    return regex_match(str, pattern);\n}\n```"
+  },
+  {
+   "id": "mb/cpp/400",
+   "kind": "cpp",
+   "ok": true,
+   "said": "",
+   "secs": 25.3,
+   "answer": "```cpp\n#include <bits/stdc++.h>\nusing namespace std;\n\nint extractFreq(vector<vector<int>> testList) {\n    unordered_set<string> uniqueTuples;\n    for (auto& tuple : testList) {\n        sort(tuple.begin(), tuple.end());\n        string key = to_string(tuple[0]) + \",\" + to_string(tuple[1]);\n        uniqueTuples.insert(key);\n    }\n    return uniqueTuples.size();\n}\n```"
+  },
+  {
+   "id": "mb/csharp/760",
+   "kind": "csharp",
+   "ok": true,
+   "said": "",
+   "secs": 27.4,
+   "answer": "```csharp\nusing System;\nusing System.Collections.Generic;\n\nnamespace Solution\n{\n    public class Program\n    {\n        public static string UniqueElement(List<int> arr, int n)\n        {\n            return arr.Distinct().Count() == 1 ? \"YES\" : \"NO\";\n        }\n    }\n}\n```"
+  },
+  {
+   "id": "mb/csharp/750",
+   "kind": "csharp",
+   "ok": true,
+   "said": "",
+   "secs": 23.4,
+   "answer": "```csharp\nusing System;\nusing System.Collections.Generic;\n\nnamespace Solution\n{\n    public class Program\n    {\n        public static List<int> AddTuple(List<int> test_list, List<int> test_tup)\n        {\n            test_list.AddRange(test_tup);\n            return test_list;\n        }\n    }\n}\n```"
+  },
+  {
+   "id": "mb/csharp/140",
+   "kind": "csharp",
+   "ok": false,
+   "said": "Unhandled exception. System.Exception: Exception --- test case 0 failed to pass\n   at Solution.Program.Main(String[] args)\ntimeout: the monitored command dumped core",
+   "secs": 36.6,
+   "answer": "```csharp\nusing System;\nusing System.Collections.Generic;\nusing System.Linq;\n\nnamespace Solution\n{\n    public class Program\n    {\n        public static List<int> ExtractSingly(List<List<int>> test_list)\n        {\n            var counts = new Dictionary<int, int>();\n            foreach (var sublist in test_list)\n            {\n                foreach (var item in sublist)\n                {\n                    if (counts.ContainsKey(item))\n                    {\n                        counts[item]++;\n                    }\n                    else\n                    {\n                        counts[item] = 1;\n                    }\n                }\n            }\n            return counts.Where(pair => pair.Value == 1).Select(pair => pair.Key).ToList();\n        }\n    }\n}\n```"
+  },
+  {
+   "id": "mb/go/260",
+   "kind": "go",
+   "ok": false,
+   "said": "# command-line-arguments\n./a.go:12:1: missing return",
+   "secs": 19.5,
+   "answer": "```go\npackage main\n\nimport (\n\t\"encoding/json\"\n\t\"reflect\"\n)\n\nfunc newman_prime(n int) int {\n\t// Function implementation goes here\n}\n```"
+  },
+  {
+   "id": "mb/go/300",
+   "kind": "go",
+   "ok": false,
+   "said": "panic: Exception --- test case 0 failed to pass\ngoroutine 1 [running]:\nmain.deepCompare({0x4dc220?, 0x38f135a9a008?}, {0x4dc220, 0x507490}, {0x503663, 0x28})\n\ta.go:49 +0x14a\nmain.main()\n\ta.go:56 +0x4c\nexit status 2",
+   "secs": 30.3,
+   "answer": "```go\nfunc count_binary_seq(n int) float64 {\n    if n == 0 {\n        return 1.0\n    }\n    var dp [2][2]int\n    dp[0][0] = 1\n    for i := 1; i <= 2*n; i++ {\n        for j := 0; j <= n; j++ {\n            dp[i%2][j] = dp[(i-1)%2][j]\n            if j > 0 {\n                dp[i%2][j] += dp[(i-1)%2][j-1]\n            }\n        }\n    }\n    return float64(dp[n][n])\n}\n```"
+  },
+  {
+   "id": "mb/go/730",
+   "kind": "go",
+   "ok": true,
+   "said": "",
+   "secs": 30.5,
+   "answer": "```go\nfunc consecutive_duplicates(nums []interface{}) []interface{} {\n    if len(nums) == 0 {\n        return nums\n    }\n    result := []interface{}{nums[0]}\n    for i := 1; i < len(nums); i++ {\n        if !reflect.DeepEqual(nums[i], result[len(result)-1]) {\n            result = append(result, nums[i])\n        }\n    }\n    return result\n}\n```"
+  },
+  {
+   "id": "mb/rust/300",
+   "kind": "rust",
+   "ok": false,
+   "said": "timeout: failed to run command \u2018rustc\u2019: Permission denied",
+   "secs": 33.8,
+   "answer": "```rust\nuse std::collections::*;\n\nfn count_binary_seq(n: i64) -> f64 {\n    let mut dp = vec![vec![0.0; (2 * n + 1) as usize]; (n + 1) as usize];\n    dp[0][0] = 1.0;\n    for i in 1..=n {\n        for j in 0..=(2 * i) {\n            if j > 0 {\n                dp[i][j] += dp[i - 1][j - 1];\n            }\n            if j < 2 * i {\n                dp[i][j] += dp[i - 1][j + 1];\n            }\n        }\n    }\n    dp[n as usize][(n as usize)] * 2.0\n}\n```"
+  },
+  {
+   "id": "mb/rust/960",
+   "kind": "rust",
+   "ok": false,
+   "said": "timeout: failed to run command \u2018rustc\u2019: Permission denied",
+   "secs": 15.4,
+   "answer": "```rust\nuse std::collections::*;\n\nfn get_noofways(n: i64) -> i64 {\n    match n {\n        0 => 1,\n        1 => 1,\n        _ => get_noofways(n - 1) + get_noofways(n - 2),\n    }\n}\n```"
+  },
+  {
+   "id": "mb/rust/360",
+   "kind": "rust",
+   "ok": false,
+   "said": "timeout: failed to run command \u2018rustc\u2019: Permission denied",
+   "secs": 12.8,
+   "answer": "```rust\nuse std::collections::*;\n\nfn get_carol(n: i64) -> i64 {\n    (2_i64.pow(n as u32) - 1).pow(2) - 2\n}\n```"
+  },
+  {
+   "id": "mb/php/460",
+   "kind": "php",
+   "ok": false,
+   "said": "PHP Fatal error:  Cannot redeclare extract() in a.php on line 13",
+   "secs": 21.4,
+   "answer": "```php\n<?php\n\n/**\n * Extracts the first element of each sublist.\n *\n * @param array $lst The list of sublists.\n * @return array An array containing the first element of each sublist.\n */\nfunction extract($lst) {\n    return array_map(function($sublist) {\n        return $sublist[0];\n    }, $lst);\n}\n```"
+  },
+  {
+   "id": "mb/php/890",
+   "kind": "php",
+   "ok": true,
+   "said": "",
+   "secs": 44.2,
+   "answer": "```php\n<?php\n\n/**\n * * Write a PHP function to find the index of an extra element present in one sorted array.\n *\n * php > findExtra([1, 2, 3, 4], [1, 2, 3], 3)\n * 3\n * php > findExtra([2, 4, 6, 8, 10], [2, 4, 6, 8], 4)\n * 4\n * php > findExtra([1, 3, 5, 7, 9, 11], [1, 3, 5, 7, 9], 5)\n * 5\n */\nfunction findExtra($arr1, $arr2, $n){\n    for ($i = 0; $i < $n; $i++) {\n        if ($arr1[$i] != $arr2[$i]) {\n            return $i;\n        }\n    }\n    return $n;\n}\n```"
+  },
+  {
+   "id": "mb/php/930",
+   "kind": "php",
+   "ok": true,
+   "said": "",
+   "secs": 24.3,
+   "answer": "```php\n<?php\n\n/**\n * * Write a function that matches a string that has an a followed by zero or more b's by using regex.\n *\n * php > textMatch(\"msb\")\n * \"Not matched!\"\n * php > textMatch(\"a0c\")\n * \"Found a match!\"\n * php > textMatch(\"abbc\")\n * \"Found a match!\"\n */\nfunction textMatch($text){\n    $pattern = '/ab*/';\n    return preg_match($pattern, $text) ? \"Found a match!\" : \"Not matched!\";\n}\n```"
+  },
+  {
+   "id": "mb/ruby/90",
+   "kind": "ruby",
+   "ok": true,
+   "said": "",
+   "secs": 11.1,
+   "answer": "```ruby\ndef len_log(list1)\n  list1.max_by(&:length).length\nend\n```"
+  },
+  {
+   "id": "mb/ruby/690",
+   "kind": "ruby",
+   "ok": true,
+   "said": "",
+   "secs": 19.2,
+   "answer": "```ruby\ndef mul_consecutive_nums(nums)\n  nums.each_cons(2).map { |a, b| a * b }\nend\n```"
+  },
+  {
+   "id": "mb/ruby/620",
+   "kind": "ruby",
+   "ok": true,
+   "said": "",
+   "secs": 23.1,
+   "answer": "```ruby\ndef largest_subset(a, n)\n  a.sort!\n  dp = Array.new(n, 1)\n  (1...n).each do |i|\n    (0...i).each do |j|\n      dp[i] = [dp[i], dp[j] + 1].max if a[i] % a[j] == 0\n    end\n  end\n  dp.max\nend\n```"
+  },
+  {
+   "id": "mb/kotlin/890",
+   "kind": "kotlin",
+   "ok": true,
+   "said": "",
+   "secs": 25.3,
+   "answer": "```kotlin\nfun findExtra(arr1: List<Int>, arr2: List<Int>, n: Int): Int {\n    for (i in 0 until n) {\n        if (arr1[i] != arr2[i]) return i\n    }\n    return n\n}\n```"
+  },
+  {
+   "id": "mb/kotlin/330",
+   "kind": "kotlin",
+   "ok": true,
+   "said": "",
+   "secs": 18.2,
+   "answer": "```kotlin\nfun findChar(text: String): List<String> {\n    return text.split(\"\\\\s+\".toRegex()).filter { it.length in 3..5 }\n}\n```"
+  },
+  {
+   "id": "mb/kotlin/130",
+   "kind": "kotlin",
+   "ok": false,
+   "said": "Exception in thread \"main\" java.lang.Exception: Exception -- test case 0 did not pass. x0 = [2]\n\tat AKt.main(a.kt:16)\n\tat AKt.main(a.kt)",
+   "secs": 32.7,
+   "answer": "```kotlin\nfun maxOccurrences(nums: List<Int>): List<Int> {\n    val frequencyMap = mutableMapOf<Int, Int>()\n    nums.forEach { num ->\n        frequencyMap[num] = frequencyMap.getOrDefault(num, 0) + 1\n    }\n    val maxFrequency = frequencyMap.values.maxOrNull() ?: 0\n    return frequencyMap.filter { it.value == maxFrequency }.keys.toList()\n}\n```"
+  },
+  {
+   "id": "mb/swift/660",
+   "kind": "swift",
+   "ok": false,
+   "said": "a/a.swift:17: Assertion failed: Exception -- test case 0 did not pass. x0 =\n*** Signal 4: Backtracing from 0x7f65cc30b0bf... done ***\n*** Program crashed: Illegal instruction at 0x00007f65cc30b0bf ***\nPlatform: x86_64 Linux (Ubuntu 24.04.5 LTS)\nThread 0 \"a.out\" crashed:\n0      0x00007f65cc30b0bf _as",
+   "secs": 33.7,
+   "answer": "```swift\nfunc findPoints(l1: Int, r1: Int, l2: Int, r2: Int) -> [Int] {\n    if r1 < l2 || r2 < l1 {\n        return [l1, r2]\n    } else {\n        return [l1, r2]\n    }\n}\n```"
+  },
+  {
+   "id": "mb/swift/10",
+   "kind": "swift",
+   "ok": true,
+   "said": "",
+   "secs": 23.4,
+   "answer": "```swift\nfunc smallNnum(list1: [Int], n: Int) -> [Int] {\n    return list1.sorted().prefix(n).map { $0 }\n}\n```"
+  },
+  {
+   "id": "mb/swift/960",
+   "kind": "swift",
+   "ok": false,
+   "said": "a/a.swift:19: Assertion failed: Exception -- test case 0 did not pass. x0 =\n*** Signal 4: Backtracing from 0x7f96c170b0bf... done ***\n*** Program crashed: Illegal instruction at 0x00007f96c170b0bf ***\nPlatform: x86_64 Linux (Ubuntu 24.04.5 LTS)\nThread 0 \"a.out\" crashed:\n0      0x00007f96c170b0bf _as",
+   "secs": 21.4,
+   "answer": "```swift\nfunc getNoofways(n: Int) -> Int {\n    guard n >= 1 else { return 0 }\n    if n == 1 { return 1 }\n    if n == 2 { return 2 }\n    var a = 1, b = 2, c = 0\n    for _ in 3...n {\n        c = a + b\n        a = b\n        b = c\n    }\n    return c\n}\n```"
+  },
+  {
+   "id": "mb/perl/70",
+   "kind": "perl",
+   "ok": true,
+   "said": "",
+   "secs": 26.0,
+   "answer": "```perl\nsub get_equal {\n  my ($input, $k) = @_;\n  my $len = scalar @$input;\n  return \"All tuples have same length\" if $len == 0;\n  my $first_len = scalar @{$input->[0]};\n  return \"All tuples do not have same length\" if grep { scalar @$_ != $first_len } @$input;\n  return \"All tuples have same length\";\n}\n```"
+  },
+  {
+   "id": "mb/perl/770",
+   "kind": "perl",
+   "ok": true,
+   "said": "",
+   "secs": 16.4,
+   "answer": "```perl\nsub odd_num_sum {\n  my ($n) = @_;\n  my $sum = 0;\n  for my $i (1..$n) {\n    my $odd = 2*$i-1;\n    $sum += $odd**4;\n  }\n  return $sum;\n}\n```"
+  },
+  {
+   "id": "mb/perl/10",
+   "kind": "perl",
+   "ok": false,
+   "said": "Exception -- test case 0 did not pass. at a.pl line 16.",
+   "secs": 23.7,
+   "answer": "```perl\nsub small_nnum {\n  my ($list1, $n) = @_;\n  my @sorted = sort {$a <=> $b} @$list1;\n  return @sorted[0..$n-1];\n}\n```"
+  },
+  {
+   "id": "own/sql/22",
+   "kind": "sql",
+   "ok": true,
+   "said": "",
+   "secs": 25.1,
+   "answer": "```sql\nSELECT name FROM staff WHERE id NOT IN (SELECT boss_id FROM staff WHERE boss_id IS NOT NULL);\n```"
+  },
+  {
+   "id": "own/sql/21",
+   "kind": "sql",
+   "ok": false,
+   "said": "it should give 7 rows such as [[10, 11.75], [11, 19.75], [12, 34.75]]; it gave 7 rows such as [[10, 11.75], [11, 8.0], [12, 15.0]]",
+   "secs": 35.6,
+   "answer": "```sql\nSELECT o.id, SUM(i.qty * i.price) AS total\nFROM orders o\nJOIN items i ON o.id = i.order_id\nGROUP BY o.id, o.day\nORDER BY o.day;\n```"
+  },
+  {
+   "id": "own/sql/23",
+   "kind": "sql",
+   "ok": true,
+   "said": "",
+   "secs": 30.1,
+   "answer": "```sql\nSELECT s1.name, SUM(s2.pay) as total_pay\nFROM staff s1\nJOIN staff s2 ON s1.id = s2.boss_id\nGROUP BY s1.id\nHAVING total_pay > 150;\n```"
+  },
+  {
+   "id": "own/data/14",
+   "kind": "data",
+   "ok": true,
+   "said": "",
+   "secs": 13.3,
+   "answer": "```python\nimport pandas as pd\n\ndef solve(df):\n    return sorted(df[df['temp'] >= 15]['city'].unique())\n```"
+  },
+  {
+   "id": "own/data/15",
+   "kind": "data",
+   "ok": true,
+   "said": "",
+   "secs": 12.8,
+   "answer": "```python\nimport pandas as pd\n\ndef solve(df):\n    return df['temp'].rank(method='max', na_option='keep', ascending=False)\n```"
+  },
+  {
+   "id": "own/data/11",
+   "kind": "data",
+   "ok": true,
+   "said": "",
+   "secs": 18.4,
+   "answer": "```python\nimport pandas as pd\n\ndef solve(df):\n    df['units'] = df['units'].fillna(0)\n    return df.groupby('shop')['units'].cumsum()\n```"
+  },
+  {
+   "id": "own/web/11",
+   "kind": "web",
+   "ok": true,
+   "said": "",
+   "secs": 43.7,
+   "answer": "```html\n<!DOCTYPE html>\n<html>\n<head>\n<style>\n.s { width: 20px; height: 20px; background: #ccc; cursor: pointer; }\n.on { background: #ffcc00; }\n</style>\n</head>\n<body>\n<div id=\"r\">\n  <button class=\"s\" onclick=\"rate(1)\"></button>\n  <button class=\"s\" onclick=\"rate(2)\"></button>\n  <button class=\"s\" onclick=\"rate(3)\"></button>\n  <button class=\"s\" onclick=\"rate(4)\"></button>\n  <button class=\"s\" onclick=\"rate(5)\"></button>\n</div>\n<div id=\"out\"></div>\n\n<script>\nfunction rate(n) {\n  var stars = document.querySelectorAll('#r .s');\n  stars.forEach(function(star, i) {\n    if (i < n) star.classList.add('on');\n    else star.classList.remove('on');\n  });\n  document.getElementById('out').innerText = n + ' of 5';\n}\n</script>\n</body>\n</html>\n```"
+  },
+  {
+   "id": "own/web/9",
+   "kind": "web",
+   "ok": true,
+   "said": "",
+   "secs": 35.9,
+   "answer": "```html\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<title>Temperature Converter</title>\n<style>\n  #f { display: none; }\n</style>\n</head>\n<body>\n<input type=\"number\" id=\"c\" oninput=\"updateFahrenheit()\">\n<div id=\"f\"></div>\n\n<script>\n  function updateFahrenheit() {\n    const celsius = parseFloat(document.getElementById('c').value);\n    if (!isNaN(celsius)) {\n      const fahrenheit = (celsius * 9/5) + 32;\n      document.getElementById('f').textContent = fahrenheit.toFixed(1);\n      document.getElementById('f').style.display = 'block';\n    } else {\n      document.getElementById('f').textContent = '';\n      document.getElementById('f').style.display = 'none';\n    }\n  }\n</script>\n</body>\n</html>\n```"
+  },
+  {
+   "id": "own/web/8",
+   "kind": "web",
+   "ok": true,
+   "said": "",
+   "secs": 28.0,
+   "answer": "```html\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<title>Theme Switcher</title>\n<style>\n  body {\n    transition: background-color 0.3s;\n  }\n  .dark {\n    background-color: #333;\n    color: #fff;\n  }\n</style>\n</head>\n<body>\n<button id=\"theme\">Dark</button>\n<script>\n  document.getElementById('theme').addEventListener('click', function() {\n    this.textContent = this.textContent === 'Dark' ? 'Light' : 'Dark';\n    document.body.classList.toggle('dark');\n  });\n</script>\n</body>\n</html>\n```"
+  },
+  {
+   "id": "own/shell/9",
+   "kind": "shell",
+   "ok": true,
+   "said": "",
+   "secs": 12.5,
+   "answer": "```bash\nawk -F, 'NR>1 {sum+=$3} END {printf \"%.2f\\n\", sum/(NR-1)}' p.csv\n```"
+  },
+  {
+   "id": "own/shell/10",
+   "kind": "shell",
+   "ok": true,
+   "said": "",
+   "secs": 10.5,
+   "answer": "```bash\nfor file in *.txt; do mv \"$file\" \"${file%.txt}.bak\"; done\nls *.bak | sort\n```"
+  },
+  {
+   "id": "own/shell/8",
+   "kind": "shell",
+   "ok": true,
+   "said": "",
+   "secs": 18.5,
+   "answer": "```bash\nawk '/ERROR/ {d[$1]++} END {for (i in d) print i, d[i]}' app.log | sort\n```"
+  },
+  {
+   "id": "mb/debug/830",
+   "kind": "debug",
+   "ok": true,
+   "said": "",
+   "secs": 15.8,
+   "answer": "```python\ndef round_up(a, digits):\n    import math\n    n = 10 ** (-digits)\n    return round(math.ceil(a / n) * n, digits)\n```"
+  },
+  {
+   "id": "mb/debug/620",
+   "kind": "debug",
+   "ok": false,
+   "said": "  File \"a.py\", line 26, in <module>\n    check(largest_subset)\n  File \"a.py\", line 22, in check\n    assert candidate([10, 5, 3, 15, 20], 5) == 3\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+   "secs": 31.9,
+   "answer": "```python\ndef largest_subset(a, n):\n    dp = [0 for i in range(n)]\n    dp[n - 1] = 1\n    for i in range(n - 2, -1, -1):\n        mxm = 0\n        for j in range(i + 1, n):\n            if a[j] % a[i] == 0:\n                mxm = max(mxm, dp[j])\n        dp[i] = 1 + mxm\n    return max(dp)\n```"
+  },
+  {
+   "id": "mb/debug/500",
+   "kind": "debug",
+   "ok": false,
+   "said": "  File \"a.py\", line 21, in <module>\n    check(concatenate_elements)\n  File \"a.py\", line 16, in check\n    assert candidate(['hello','there','have','a','rocky','day'] ) == '  hello there have a rocky day'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+   "secs": 15.2,
+   "answer": "```python\ndef concatenate_elements(lst):\n    ans = ''\n    for i in lst:\n        ans += ' ' + i\n    return ans.strip()\n```"
+  },
+  {
+   "id": "mb/tests/60",
+   "kind": "tests",
+   "ok": false,
+   "said": "the tests fail on the correct code: AssertionError:",
+   "secs": 44.9,
+   "answer": "```python\nassert max_len_sub([1, 2, 3, 4, 5], 5) == 5\nassert max_len_sub([1, 2, 2, 3, 4], 5) == 4\nassert max_len_sub([4, 3, 5, 1, 2], 5) == 5\nassert max_len_sub([1, 3, 5, 7], 4) == 1\nassert max_len_sub([1], 1) == 1\nassert max_len_sub([1, 1, 1, 1], 4) == 1\nassert max_len_sub([1, 3, 5, 7, 9], 5) == 1\nassert max_len_sub([1, 3, 5, 7, 9, 8], 6) == 5\n```"
+  },
+  {
+   "id": "mb/tests/880",
+   "kind": "tests",
+   "ok": false,
+   "said": "the tests fail on the correct code: AssertionError:",
+   "secs": 32.9,
+   "answer": "```python\nassert Check_Solution(1, 0, -1) == '2 solutions'\nassert Check_Solution(1, 0, 0) == '1 solution'\nassert Check_Solution(1, 2, 1) == '1 solution'\nassert Check_Solution(1, 4, 4) == '1 solution'\nassert Check_Solution(1, 0, 1) == 'No solutions'\nassert Check_Solution(0, 0, 0) == 'No solutions'\nassert Check_Solution(0, 1, 0) == '1 solution'\nassert Check_Solution(1, -2, 1) == '1 solution'\n```"
+  },
+  {
+   "id": "mb/tests/110",
+   "kind": "tests",
+   "ok": false,
+   "said": "the tests fail on the correct code: AssertionError:",
+   "secs": 45.4,
+   "answer": "```python\nassert extract_missing([(3, 5)], 1, 6) == [(1, 3), (5, 6)]\nassert extract_missing([(1, 2), (4, 5)], 1, 6) == [(2, 4)]\nassert extract_missing([(2, 3), (5, 6)], 1, 6) == [(1, 2), (3, 5), (6, 6)]\nassert extract_missing([(1, 3), (4, 6)], 1, 6) == [(3, 4)]\nassert extract_missing([(1, 2), (3, 4)], 1, 4) == [(2, 3)]\nassert extract_missing([(2, 4), (5, 6)], 1, 6) == [(1, 2), (4, 5)]\nassert extract_missing([(1, 2), (3, 4)], 2, 4) == [(4, 4)]\n```"
+  },
+  {
+   "id": "mb/read/250",
+   "kind": "read",
+   "ok": false,
+   "said": "it gives 0, not print(repr(result))",
+   "secs": 23.3,
+   "answer": "```python\ndef count_X(tup, x):\n    count = 0\n    for ele in tup:\n        if ele == x:\n            count = count + 1\n    return count\n\nresult = count_X((10, 8, 5, 2, 10, 15, 10, 8, 5, 8, 8, 2), 4)\nprint(repr(result))\n```\n0"
+  },
+  {
+   "id": "mb/read/170",
+   "kind": "read",
+   "ok": false,
+   "said": "it gives 16, not # sum_range = 0 + 3 + 4 + 9",
+   "secs": 21.8,
+   "answer": "```python\nsum_range = 0\nfor i in range(5, 8, 1):\n    sum_range += [2, 1, 5, 6, 8, 3, 4, 9, 10, 11, 8, 12][i]\n# sum_range = 0 + 3 + 4 + 9\n```\n3"
+  },
+  {
+   "id": "mb/read/890",
+   "kind": "read",
+   "ok": false,
+   "said": "it gives 5, not print(repr(result))",
+   "secs": 22.0,
+   "answer": "```python\ndef find_Extra(arr1, arr2, n):\n    for i in range(0, n):\n        if arr1[i] != arr2[i]:\n            return i\n    return n\n\nresult = find_Extra([1, 3, 5, 7, 9, 11], [1, 3, 5, 7, 9], 5)\nprint(repr(result))\n```\n\n5"
+  },
+  {
+   "id": "own/justhodl/9",
+   "kind": "justhodl",
+   "ok": true,
+   "said": "",
+   "secs": 12.3,
+   "answer": "```python\nfrom collections import Counter\n\ndef groups(rows, key):\n    counts = Counter(row.get(key, 'unknown') for row in rows)\n    return sorted(counts.items(), key=lambda x: (-x[1], x[0]))\n```"
+  },
+  {
+   "id": "own/justhodl/7",
+   "kind": "justhodl",
+   "ok": true,
+   "said": "",
+   "secs": 11.2,
+   "answer": "```python\ndef stale(docs, now, hours):\n    return sorted(name for name, last_update in docs.items() if last_update is None or (now - last_update) / 3600 > hours)\n```"
+  },
+  {
+   "id": "own/justhodl/8",
+   "kind": "justhodl",
+   "ok": false,
+   "said": "node:assert:150\n  throw new AssertionError(obj);\n  ^\nAssertionError [ERR_ASSERTION]: 'M0 10L0 5L5 7L10 8' == 'M0 10L5 0L10 5'\n    at Object.<anonymous> (a.js:12:29)\n    at Module._compile (node:internal/modules/cjs/loader:1781:14)\n    at Object..js (node:internal/modules/cjs/loader:1913:10)",
+   "secs": 22.7,
+   "answer": "```javascript\nfunction spark(values, w, h) {\n  let path = 'M0 ' + h;\n  const step = w / (values.length - 1);\n  values.forEach((v, i) => {\n    const x = i * step;\n    const y = v === values[0] ? h / 2 : h - Math.round(v * 10) / 10;\n    path += `L${x} ${y}`;\n  });\n  return path;\n}\n```"
+  }
+ ]
+}
