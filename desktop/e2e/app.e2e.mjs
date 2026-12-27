@@ -1075,8 +1075,15 @@ try {
     const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 60000, 1500) : '';
     const v = got ? JSON.parse(got) : null;
     check('Fed Treasury buying draws in the app: the day, the totals, the plan and the history', !!v && v.cards === 4 && v.plan >= 1 && v.hist === 1 && v.spx === 1 && v.months >= 300 && v.flow >= 40 && v.due >= 50 && v.prog >= 9 && v.tests === 6, v || (st && st.title));
+    const js2 = "(function(){if(document.documentElement.getAttribute('data-fm-ready')!=='1')return '';var n=function(s){return document.querySelectorAll(s).length};return JSON.stringify({cards:n('#fb-money .fb-card'),said:document.getElementById('fb-money').textContent.slice(0,300),lines:['net','repo','rrp','swaps'].map(function(k){return n('#fm-'+k+' path[data-line]')}),spx:['net','repo','rrp','swaps'].map(function(k){return n('#fm-'+k+'-spx path[data-line]')}),days:['repo','rrp','swaps'].map(function(k){return n('#fm-'+k+'-days rect[data-b]')}),banks:n('#fm-banks tbody tr'),times:n('#fm-times tbody tr'),years:n('#fm-num tbody tr')})})()";
+    const got2 = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js2]).catch(() => ''), 60000, 1500) : '';
+    const m = got2 ? JSON.parse(got2) : null;
+    check('Its repo, reverse repo and swaps draw in the app: today, the whole history, the central banks and the scares (Khalid, Dec 27)', !!m && m.cards === 3 && m.lines.join() === '1,1,2,5' && m.spx.join() === '1,1,1,1' && m.days.every(x => x >= 1) && m.banks >= 11 && m.times >= 9 && m.years >= 31, m || (st && st.title));
     await sleep(2000);
     await windowShot('19j3-fed-buying');
+    if (st) await T((t, a) => t.execInTab(a[0], a[1]), [st.id, "document.getElementById('s-rrp').scrollIntoView()"]).catch(() => '');
+    await sleep(1200);
+    await windowShot('19j4-fed-money');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
   // ---- world yield curves (Khalid, Dec 23): the page under the Yield curves icon draws in the app, each line with its history ----

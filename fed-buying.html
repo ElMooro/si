@@ -35,7 +35,7 @@ table.fb-t{border-collapse:separate;border-spacing:0;font-family:var(--mono);fon
 .fb-years td{text-align:center;padding:4px 3px;min-width:36px;font-size:10.5px;border:1px solid #000;border-radius:4px}.fb-years thead th{text-align:center}.fb-years tr[data-y]{cursor:pointer}.fb-years tr.on th.n{color:var(--acc)}
 .fb-sh{display:inline-block;width:70px;height:8px;border-radius:4px;background:#17293f;vertical-align:1px;overflow:hidden}.fb-sh.w{width:60px;background:none}.fb-sh i{display:block;height:100%;background:#338ced;border-radius:4px}
 #fb-tip{position:fixed;z-index:80;pointer-events:none;background:#14161c;border:1px solid #2a2f3a;border-radius:8px;padding:7px 9px;font-family:var(--mono);font-size:11.5px;color:var(--tx);max-width:320px;line-height:1.55}#fb-tip[hidden]{display:none}#fb-tip b{color:#fff}#fb-tip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
-.fb-three{grid-template-columns:repeat(3,minmax(0,1fr))}.fb-three .big{font-size:22px}.fb-three .pair a{text-decoration:none;font-size:12px}.fb-t td.v{color:var(--tx);font-weight:700}
+.fb-three{grid-template-columns:repeat(3,minmax(0,1fr))}.fb-three .big{font-size:22px}.fb-three .pair a{text-decoration:none;font-size:12px}.fb-t td.v{color:var(--tx);font-weight:700}.fb-t.two thead tr:first-child th{height:26px;box-sizing:border-box}.fb-t.two thead tr+tr th{top:26px}.fb-t .a{border-left:1px solid #20242e}.fb-chips:empty{display:none}
 #fb-method ul,#fb-prog-t,#fm-times-t{color:var(--tx2);font-size:12.5px;line-height:1.6;padding-left:18px;max-width:1100px}#fb-method b,#fb-prog-t b,#fm-times-t b{color:var(--tx)}
 @media (max-width:1100px){.fb-hero{grid-template-columns:1fr 1fr}.fb-three{grid-template-columns:repeat(3,minmax(0,1fr))}.fb-two{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){.wrap{padding:10px 10px 30px}header.fb-top{flex-wrap:wrap;padding:10px 12px;position:static}section{scroll-margin-top:8px}header nav{display:flex;flex-wrap:wrap;gap:4px 12px}header nav a{margin-left:0}h1{font-size:19px}
@@ -90,7 +90,7 @@ table.fb-t{border-collapse:separate;border-spacing:0;font-family:var(--mono);fon
 
 <section id="s-times" data-jh-sec="10"><h2>When it mattered <span>the highest day of each tool in every scare since 1999</span></h2><div class="fb-scroll" id="fm-times"></div><ul id="fm-times-t"></ul></section>
 
-<section id="s-numbers" data-jh-sec="11"><h2>Every number since 1996</h2><div class="fb-bar"><div class="fb-chips" id="fm-grain"></div><button type="button" class="fb-chip" id="fm-csv">Save as a spreadsheet file</button></div>
+<section id="s-numbers" data-jh-sec="11"><h2>Every number</h2><div class="fb-bar"><div class="fb-chips" id="fm-grain"></div><button type="button" class="fb-chip" id="fm-csv">Save as a spreadsheet file</button></div>
   <div class="fb-scroll" id="fm-num"></div><div class="fb-bar"><button type="button" class="fb-chip" id="fm-more" hidden></button></div><p class="fb-note" id="fm-num-note"></p>
   <p class="fb-note">What repo costs today, who lends and who borrows in the whole market is on <a href="/repo.html">Repo market</a>.</p></section>
 

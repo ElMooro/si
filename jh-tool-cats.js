@@ -286,7 +286,7 @@
     /* Khalid, 2026-12-24 14:21 UTC: "also build another engine and icon below go for fed buying of us treasuries i want to know how
        much they bought that day whats their current total purchases and whats their futures planned purchases". */
     { id: "t-fedbuy", label: "Fed Treasury buying", icon: "fedbuy", rgb: "134,239,172", top: true,
-      tip: "What the Fed bought today, its running totals beside what it owns, and what it has said it will buy next",
+      tip: "What the Fed bought today, what it owns and will buy next, and its repo, reverse repo and swaps since the 1990s",
       note: "Every figure is the New York Fed's own. Nothing past its published schedule is guessed.",
       links: [
         ["/fed-buying.html", "Today: bought, total so far, owned, planned"],
@@ -294,6 +294,10 @@
         ["/fed-buying.html#s-plan", "The published plan: dates, maturities, largest sizes"],
         ["/fed-buying.html#s-totals", "Running totals: purchases beside holdings"],
         ["/fed-buying.html#s-hist", "What the Fed owns since the 1990s, change on a year"],
+        ["/fed-buying.html#s-repo", "Repo: cash the Fed lends, today and since 1945"],
+        ["/fed-buying.html#s-rrp", "Reverse repo: cash parked at the Fed since 1996"],
+        ["/fed-buying.html#s-swaps", "Swaps: dollars lent to foreign central banks"],
+        ["/fed-buying.html#s-numbers", "Repo, reverse repo and swaps: every number"],
         ["/fed-buying.html#s-months", "Every purchase since 2005, by month and by day"],
         ["/fed-buying.html#s-due", "What falls due over the next year"],
         ["/fed-buying.html#s-prog", "Past buying programmes and what markets did"],

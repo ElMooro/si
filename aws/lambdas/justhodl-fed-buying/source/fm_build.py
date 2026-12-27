@@ -14,13 +14,13 @@ BANKS = (("European Central Bank", "ECB"), ("Bank of Japan", "BOJ"), ("Bank of E
 EPISODES = (
     ("y2k", "Year 2000 changeover", "1999-10-01", "2000-02-29", "The Fed lent freely over the new year in case computers and payments failed."),
     ("sep11", "September 11, 2001", "2001-09-11", "2001-10-31", "Payments between banks broke down, so the Fed lent at home and to the European Central Bank."),
-    ("gfc", "Financial crisis", "2007-08-09", "2009-12-31", "Banks abroad ran short of dollars. Swaps became the Fed's largest emergency tool."),
+    ("gfc", "Financial crisis", "2007-08-09", "2009-12-31", "Banks abroad ran short of dollars. Swaps became the Fed’s largest emergency tool."),
     ("euro", "Euro debt crisis", "2011-09-01", "2012-12-31", "European banks lost dollar funding again, and the swap price was cut on November 30, 2011."),
-    ("sep19", "Overnight cash squeeze", "2019-09-16", "2020-02-29", "Overnight rates jumped on September 17, 2019 and the Fed lent in repo for the first time since 2009."),
+    ("sep19", "Overnight cash squeeze", "2019-09-16", "2020-02-29", "Overnight rates jumped on September 17, 2019 and the Fed lent in repo again, for the first time since 2009 beyond small tests."),
     ("covid", "Pandemic", "2020-03-01", "2020-12-31", "A rush for cash everywhere: repo, swaps and the largest bond purchases ever, together."),
     ("flood", "The cash flood", "2021-04-01", "2023-12-31", "Too much cash after the pandemic purchases. Money funds parked it at the Fed every night."),
-    ("svb", "US bank failures", "2023-03-08", "2023-05-31", "Foreign central banks borrowed dollars from the Fed against their Treasuries."),
-    ("tight", "Cash gets tight", "2025-09-01", "2026-01-31", "The parked cash had run out, and banks and dealers used the Fed's standing repo at month and year ends."),
+    ("svb", "US bank failures", "2023-03-08", "2023-05-31", "Repo for foreign central banks, dollars against their Treasuries, reached its highest ever."),
+    ("tight", "Cash gets tight", "2025-09-01", "2026-01-31", "The parked cash had run out, and banks and dealers used the Fed’s standing repo at month and year ends."),
 )
 
 
