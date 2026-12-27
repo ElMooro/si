@@ -19,7 +19,7 @@ console.log('symbols', sym.length); const dir = fs.mkdtempSync(path.join(os.tmpd
 // The terms of the world chip sales figures: only an AI on his own machine. This isn't it, so they stay out of every test here.
 const skip = (k) => /wsts/i.test(k), web = new Web({ fetch, log: console.log });
 const make = (model) => new Assistant({ fetchDoc, fetchJson, proxy: PROXY, model, memory, web, catalog, symbols: () => sym, log: console.log, skip });
-const X = (A) => ({ doc: fetchDoc, points: async (sid) => A.series.points(LIST.find((s) => s.id === sid), true) });
+const X = (A) => ({ doc: fetchDoc, points: async (sid) => A.series.points(LIST.find((s) => s.id === sid) || { src: 'y', id: sid, n: sid, unit: '$', re: /$^/ }, true) });
 const save = (f, x) => fs.writeFileSync(path.join(OUT, f), JSON.stringify(x, null, 1));
 const need = async (Q, A) => { try { return Q.need ? await Q.need(X(A)) : null; } catch (e) { return 'ERR ' + e.message; } };
 const extraQ = fs.existsSync('lab/extra.txt') ? fs.readFileSync('lab/extra.txt', 'utf8').split('\n').filter(Boolean) : [];
