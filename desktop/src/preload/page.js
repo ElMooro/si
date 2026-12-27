@@ -37,6 +37,12 @@ if (onSite()) {
       state: () => ipcRenderer.invoke('page:videos'),
       on: (fn) => { const h = (_e, at) => { try { fn(at); } catch (x) { /* the page's own fault */ } }; ipcRenderer.on('page:video:at', h); return () => ipcRenderer.removeListener('page:video:at', h); },
     },
+    // Khalid 2026-12-27: the coding AI practises on this computer (src/main/coding.js); the page shows what it does and holds the switch.
+    coding: {
+      state: () => ipcRenderer.invoke('page:coding'),
+      set: (x) => ipcRenderer.invoke('page:coding:set', { ...(typeof x.on === 'boolean' ? { on: x.on } : {}), ...(typeof x.gentle === 'boolean' ? { gentle: x.gentle } : {}) }),
+      on: (fn) => { const h = (_e, s) => { try { fn(s); } catch (x) { /* the page's own fault */ } }; ipcRenderer.on('page:coding:at', h); return () => ipcRenderer.removeListener('page:coding:at', h); },
+    },
     setIconOrder: (o) => ipcRenderer.invoke('page:setIconOrder', o && typeof o === 'object' ? { order: Array.isArray(o.order) ? o.order.slice(0, 80).map(String) : [], ts: Number(o.ts) || 0 } : null),
   });
 }

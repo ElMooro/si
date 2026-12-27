@@ -1,0 +1,37 @@
+// The coding practice with the real program and a real model, on the kind of computer it is meant for. JH_CODING_REAL=1 uses the very
+// model the app fetches; otherwise a small one of the same family. The record is a stand-in on this machine; nothing the model writes is run.
+import { createRequire } from 'node:module';
+import { mkdtempSync, readFileSync, existsSync, rmSync } from 'node:fs';
+import { tmpdir, cpus, totalmem } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
+const require = createRequire(import.meta.url), here = dirname(fileURLToPath(import.meta.url)), { Coding, MODEL } = require('../src/main/coding.js');
+const real = process.env.JH_CODING_REAL === '1', dir = process.env.JH_CODING_DIR || mkdtempSync(join(tmpdir(), 'jh-coding-')), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const model = real ? MODEL : { name: 'small', file: 'small.gguf', size: 491400064, sha256: '1d9614638d18024d0fbb36575a15f1302a3adf044df10345688ec4f6e1c4ff32', url: 'https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF/resolve/main/qwen2.5-coder-0.5b-instruct-q4_k_m.gguf' };
+let bad = 0; const ok = (c, t) => { console.log((c ? 'PASS ' : 'FAIL ') + t); if (!c) bad++; };
+const until = async (f, ms) => { const t = Date.now(); while (Date.now() - t < ms) { if (await f()) return true; await sleep(100); } return false; };
+const say = (q) => `<|im_start|>system\nYou are a careful programmer. Answer with code in one block and very few words.<|im_end|>\n<|im_start|>user\n${q}<|im_end|>\n<|im_start|>assistant\n`;
+const Q = ['Write a Python function add(a, b) that returns their sum.', 'Write a JavaScript function last(list) that returns the last item.', 'Write a Go function Max(a, b int) int.', 'Write a SQL query that counts the rows of a table named visits.', 'Write a Bash line that prints the number of files in a folder.', 'Write a Python function is_even(n).', 'Write a Rust function square(x: i64) -> i64.', 'Write a CSS rule that centers text in a p element.'];
+const units = Q.map((q, i) => ({ u: 'q-' + i, kind: 'test', prompt: say(q), most: 160 })), lent = new Set(), saved = [];
+const mail = async (b) => { saved.push(...b.answers); for (const u of b.drop) lent.delete(u); const give = units.filter((u) => !lent.has(u.u)).slice(0, b.want); give.forEach((u) => lent.add(u.u)); return { ok: true, status: 200, doc: { units: give, auto: false, computers: [{ pc: b.pc, ...b.computer }] } }; };
+let prefs = { on: false };
+const c = new Coding({ dir, runtime: join(here, '..', 'build', 'coding'), fetch: (u, o) => fetch(u, o), mail, prefs: { get: () => prefs, set: (x) => { prefs = { ...prefs, ...x }; } }, power: { idleSeconds: () => 0, battery: () => ({ on: false }) }, model, name: 'test machine', log: (t) => console.log('  log:', t), rule: { syncMs: 3000, sendN: 1, startFreeGb: real ? 4.5 : 1, memoryGb: 6, diskGb: 1, freeGb: .3 } });
+const programs = () => { try { return process.platform === 'win32' ? (execFileSync('tasklist', ['/FI', 'IMAGENAME eq llama-server.exe', '/FO', 'CSV', '/NH']).toString().match(/llama-server/g) || []).length : execFileSync('pgrep', ['-c', 'llama-server']).toString().trim() * 1; } catch (e) { return 0; } };
+console.log(`${process.platform}, ${cpus().length} threads (${cpus()[0].model}), ${Math.round(totalmem() / 1e9)} GB, ${model.file}`);
+
+c.start(); await sleep(1500); ok(c.state().stage === 'off' && !existsSync(join(dir, model.file)) && programs() === 0, 'switched off: nothing is fetched and nothing runs');
+c.set({ on: true }); ok(await until(() => c.state().stage === 'fetching' && c.state().got > 3e7, 120000), 'switched on: the model is being fetched');
+c.set({ on: false }); await sleep(2500); const part = existsSync(join(dir, model.file + '.part')); ok(part && c.state().stage === 'off', 'switched off in the middle: the part is kept'); c.set({ on: true });
+ok(await until(() => c.state().here, real ? 40 * 60000 : 10 * 60000), 'fetched to the end, fingerprint right'); const t0 = Date.now();
+ok(await until(() => c.state().stage === 'working', 240000), `the model started in ${Math.round((Date.now() - t0) / 1000)} s`); ok(programs() === 1, 'one program is running');
+if (process.platform === 'win32') { const p = execFileSync('powershell', ['-NoProfile', '-Command', '(Get-Process llama-server).PriorityClass']).toString().trim(); ok(p === 'BelowNormal', 'it runs behind his own programs: ' + p); }
+const took = Date.now(); ok(await until(() => c.state().total >= units.length, real ? 25 * 60000 : 10 * 60000), 'every question was answered'); await c.sync(true);
+const secs = (Date.now() - took) / 1000, words = saved.reduce((n, a) => n + a.tokens, 0);
+ok(new Set(saved.map((a) => a.u)).size === units.length && saved.length === units.length, 'each answer arrived once'); ok(saved.filter((a) => /```|def |function|func |SELECT|fn /i.test(a.text)).length >= units.length - 1, 'the answers are code');
+console.log(`speed: ${words} words in ${Math.round(secs)} s = ${(words / secs).toFixed(1)} a second, ${Math.round(units.length / secs * 3600)} answers an hour of this length`); console.log(saved[0] && saved[0].text.slice(0, 300));
+ok(await until(() => programs() === 0, 90000), 'with nothing to do it leaves the memory');
+units.push(...Q.map((q, i) => ({ u: 'r-' + i, kind: 'test', prompt: say(q + ' Explain every step at length.'), most: 900 }))); c.synced = 0; c.poke();
+ok(await until(() => c.state().stage === 'working', 120000), 'new problems wake it'); const off = Date.now(); c.set({ on: false }); ok(await until(() => programs() === 0, 5000), `the switch stops it in ${((Date.now() - off) / 1000).toFixed(1)} s`); await sleep(1500); ok(![...lent].some((u) => u.startsWith('r-') && !saved.some((a) => a.u === u)), 'and its problems went back');
+await c.dispose(); ok(programs() === 0, 'none left open'); if (!process.env.JH_CODING_DIR) rmSync(dir, { recursive: true, force: true });
+console.log(bad ? `${bad} FAILED` : 'all right'); process.exit(bad ? 1 : 0);
