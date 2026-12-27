@@ -1,0 +1,166 @@
+{
+ "ready": [
+  "python",
+  "javascript",
+  "typescript",
+  "java",
+  "cpp",
+  "csharp",
+  "go",
+  "rust",
+  "php",
+  "ruby",
+  "kotlin",
+  "swift",
+  "perl"
+ ],
+ "scope": "full",
+ "right": {
+  "python": [
+   10,
+   10
+  ],
+  "javascript": [
+   7,
+   10
+  ],
+  "typescript": [
+   5,
+   10
+  ],
+  "java": [
+   10,
+   10
+  ],
+  "cpp": [
+   10,
+   10
+  ],
+  "csharp": [
+   10,
+   10
+  ],
+  "go (junk refused)": [
+   3,
+   3
+  ],
+  "php": [
+   10,
+   10
+  ],
+  "ruby": [
+   10,
+   10
+  ],
+  "kotlin": [
+   9,
+   10
+  ],
+  "swift (junk refused)": [
+   3,
+   3
+  ],
+  "perl (junk refused)": [
+   3,
+   3
+  ],
+  "rust": [
+   3,
+   3
+  ],
+  "sql": [
+   239,
+   239
+  ],
+  "data": [
+   196,
+   196
+  ],
+  "web": [
+   110,
+   110
+  ],
+  "shell": [
+   157,
+   157
+  ],
+  "justhodl": [
+   118,
+   118
+  ]
+ },
+ "bad": [
+  [
+   "mb/javascript/580",
+   "ReferenceError: testTuple is not defined\n    at extractEven (a.js:13:5)\n    at Object.<anonymous> (a.js:31:10)\n    at Module._compile (node:internal/modules/cjs/loader:1781:14)\n    at Object..js (node:internal/modules/cjs/loader:1913:10)\n    at Module.load (node:internal/modules/cjs/loader:1505:32)\n"
+  ],
+  [
+   "mb/javascript/679",
+   "    throw 'case 1: it gave ' + JSON.stringify(x0) + ', it should give ' + JSON.stringify(v0)\n    ^\ncase 1: it gave \"\\\"physics\\\"\", it should give \"physics\"\nNode.js v22.23.5"
+  ],
+  [
+   "mb/javascript/776",
+   "ReferenceError: testStr is not defined\n    at countVowels (a.js:12:3)\n    at Object.<anonymous> (a.js:31:10)\n    at Module._compile (node:internal/modules/cjs/loader:1781:14)\n    at Object..js (node:internal/modules/cjs/loader:1913:10)\n    at Module.load (node:internal/modules/cjs/loader:1505:32)\n  "
+  ],
+  [
+   "mb/typescript/97",
+   "    triggerUncaughtException(\n    ^\nfile://a.mts:13\nconst frequency_lists = function (list1: Array<Array<number>>) : Map<number, number>  {\n    case (1): return 1;\n    ^^^^\n    case (2): return 2;"
+  ],
+  [
+   "mb/typescript/290",
+   "    triggerUncaughtException(\n    ^\nfile://a.mts:15\n        // case 1\n        if (len(list1) > 1) {\n        ^^\n            // case 2"
+  ],
+  [
+   "mb/typescript/387",
+   "    triggerUncaughtException(\n    ^\nfile://a.mts:16\nimport * as assert from 'assert'\n            ^^^^^^\nSyntaxError [ERR_INVALID_TYPESCRIPT_SYNTAX]: Expected ';', got 'assert'\n    at parseTypeScript (node:internal/modules/typescript:67:36)"
+  ],
+  [
+   "mb/typescript/580",
+   "    triggerUncaughtException(\n    ^\nfile://a.mts:16\nimport * as assert from 'assert'\n            ^^^^^^\nSyntaxError [ERR_INVALID_TYPESCRIPT_SYNTAX]: Expected ',', got 'assert'\n    at parseTypeScript (node:internal/modules/typescript:67:36)"
+  ],
+  [
+   "mb/typescript/775",
+   "    triggerUncaughtException(\n    ^\nfile://a.mts:13\nconst odd_position = function (nums: Array<number>) : boolean  {\n  if (nums &lt; 0) return false;\n              ^\n  else return true;"
+  ],
+  [
+   "mb/go/1",
+   "./a.go:23:6: syntax error: unexpected name deepCompare, expected (\n./a.go:34:2: syntax error: non-declaration statement outside function body"
+  ],
+  [
+   "mb/go/2",
+   "./a.go:23:6: syntax error: unexpected name deepCompare, expected (\n./a.go:34:2: syntax error: non-declaration statement outside function body"
+  ],
+  [
+   "mb/go/3",
+   "./a.go:23:6: syntax error: unexpected name deepCompare, expected (\n./a.go:34:2: syntax error: non-declaration statement outside function body"
+  ],
+  [
+   "mb/kotlin/477",
+   "a.kt:13:19: error: 'fun String.toLowerCase(): String' is deprecated. Use lowercase() instead.\n    return string.toLowerCase()\n                  ^^^^^^^^^^^"
+  ],
+  [
+   "mb/swift/1",
+   "a.swift:37:1: error: expected '}' at end of brace statement\n 9 |  * 16\n10 |  */\n11 | func minCost(cost : [[Int]], m : Int, n : Int) -> Int {\n   |                                                       `- note: to match this opening '{'\n12 | x\n13 |"
+  ],
+  [
+   "mb/swift/2",
+   "a.swift:34:1: error: expected '}' at end of brace statement\n 9 |  * [13, 14]\n10 |  */\n11 | func similarElements(testTup1 : [Int], testTup2 : [Int]) -> [Int] {\n   |                                                                   `- note: to match this opening '{'\n12 | x\n13 |"
+  ],
+  [
+   "mb/swift/3",
+   "a.swift:31:1: error: expected '}' at end of brace statement\n 9 |  * true\n10 |  */\n11 | func isNotPrime(n : Int) -> Bool {\n   |                                  `- note: to match this opening '{'\n12 | x\n13 |"
+  ],
+  [
+   "mb/perl/1",
+   "syntax error at a.pl line 16, near \"x\nuse Data::Compare\"\nExecution of a.pl aborted due to compilation errors."
+  ],
+  [
+   "mb/perl/2",
+   "syntax error at a.pl line 16, near \"x\nuse Data::Compare\"\nExecution of a.pl aborted due to compilation errors."
+  ],
+  [
+   "mb/perl/3",
+   "syntax error at a.pl line 16, near \"x\nuse Data::Compare\"\nExecution of a.pl aborted due to compilation errors."
+  ]
+ ]
+}
