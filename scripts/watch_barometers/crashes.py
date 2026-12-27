@@ -181,7 +181,7 @@ class Crashes:
         return o
 
     def share(c, m, once=None):
-        """The share of a list's tickers that stand turned, week by week (each thing counted once); for a list of under four, how far they have turned."""
+        """The share of a list's tickers that stand turned, week by week (each thing counted once); for a list of under eight, how far they have turned."""
         m = [i for i in (once or m) if c.side[i] != 0]
         if not m:
             return None, None
@@ -189,10 +189,10 @@ class Crashes:
         n = k.sum(0)
         need = max(1, .3 * len(m))
         with np.errstate(all="ignore"):
-            if len(m) >= 4:
+            if len(m) >= 8:
                 x, how = 100 * c.on[m].sum(0) / n, "share"
             else:
-                x, how = np.nanmean(np.clip(np.where(k, c.far[m], np.nan), 0, 6), 0), "far"
+                x, how = np.where(k, np.clip(np.nan_to_num(c.far[m]), 0, 6), 0).sum(0) / n, "far"
         return np.where(n >= need, x, np.nan), how
 
     def last_top(c):
@@ -228,13 +228,14 @@ def board(c, lists, names, fell):
     for lid, ids in lists.items():
         for k in {t.key.get(s, s) for s in ids if s in t.ix}:
             n[k] = n.get(k, 0) + 1
+    plain = lambda s: ("/" in s or "-" in s, t.key.get(s, s) != s, not names.get(s), len(s))                 # a code read from another one never stands for it
     best = {}
     for i, s in enumerate(t.names):
         k = t.key.get(s, s)
         if c.part(i) != "E" or not np.isfinite(c.usual[i]) or c.usual[i] > OFTEN:
             continue
         o = best.get(k)
-        if o is None or (("/" in s or "-" in s), not names.get(s), len(s)) < (("/" in o or "-" in o), not names.get(o), len(o)):
+        if o is None or plain(s) < plain(o):
             best[k] = s
     same = {}                                                    # a yield, its bond and one minus it are one warning: the plainest code stands for them
     for k, s in best.items():
@@ -242,7 +243,7 @@ def board(c, lists, names, fell):
         same.setdefault((r[9], r[10]), []).append([s, names.get(s) or "", n.get(k, 0), r])
     rows = []
     for g in same.values():
-        g.sort(key=lambda r: ("/" in r[0] or "-" in r[0], not r[1], -r[2], len(r[0])))
+        g.sort(key=lambda r: (*plain(r[0])[:3], -r[2], len(r[0])))
         rows.append(g[0][:2] + [sum(r[2] for r in g), g[0][3], len(g)])
     rows.sort(key=lambda r: (-min(r[3][2], r[3][4])))
     every = list(range(len(t.names)))

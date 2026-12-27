@@ -191,7 +191,7 @@ def crash(d, C, t, m, fell):
             continue
         first[k] = r["s"]
         if not r["w"]:
-            r["no"] = "old" if not np.isfinite(t.X[i, -1]) else "young" if np.isfinite(t.X[i]).sum() < 156 else "late" if r["z"] is None else "free"
+            r["no"] = "old" if not np.isfinite(t.X[i, -1]) else "young" if np.isfinite(t.X[i]).sum() < 156 else ("flat" if t.sp[r["s"]] <= 8 else "late") if r["z"] is None else "free"
     c = crashes.doc(C, [t.ix[s] for s in first.values()], t.key, fell)
     if c:
         d["crash"] = c
