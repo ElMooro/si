@@ -36,6 +36,11 @@ test('his word starts one computer; the next ones wait for their own switch, and
   assert.deepEqual(b.doc.computers.map((c) => c.name).sort(), ['Kitchen  b', 'Office']); assert.equal(b.doc.computers[0].speed, 9.5);
   const off = await desk(false); assert.equal((await ask(off, 'PUT', me(A))).doc.auto, false);
 });
+test('our service can play a computer to test the way; it is in no list, never the first, and gives its problems back soon', async () => {
+  const env = await desk(true), T = 'ffffffff0001', r = await ask(env, 'PUT', me(T, { want: 3 }), { role: 'service' }); assert.equal(r.doc.units.length, 3); assert.equal(r.doc.auto, false); assert.deepEqual(r.doc.computers, []); assert.ok(!env.USER_DATA.m.has('aipr:first'));
+  assert.equal((await ask(env, 'PUT', me(T))).status, 400, 'not for a computer of his'); assert.equal((await ask(env, 'PUT', me(A), { role: 'service' })).status, 400, 'and our service plays no other');
+  assert.equal((await ask(env, 'PUT', me(A, { want: 20 }), { now: () => 1000000 + 41 * 60000 })).doc.units.length, 10);
+});
 test('the Worker change is ledgered in both preservation chains', () => {
   const hash = (s) => crypto.createHash('sha256').update(s).digest('hex'), H = require('./helpers/worker-userstore-preservation.cjs'), t = require('./fixtures/worker-ai-practice/transition.json'), raw = fs.readFileSync(path.join(ROOT, t.path), 'utf8');
   assert.equal(hash(raw), t.after_sha256); assert.equal(hash(H.peelAiPractice(raw, t.path)), t.before_sha256);

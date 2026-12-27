@@ -4,10 +4,11 @@
 // lent to one computer at a time, every delivery of answers is a paper of its own (nothing is overwritten), and nothing is run here.
 //   PUT  {pc, answers, want, drop, computer}    his computers -> {units, auto, computers}
 //   GET                                         -> {computers, packet:{id, units, made}, lent}
+//   our service may play a computer named ffffffff.... to test the way: it is in no list and is never the first computer
 //   GET  ?answers=1  |  PUT {packet} | {taken:[…]}   our service only
 export const MOST_BYTES = 6000000, LEND_MS = 24 * 3600 * 1000, MOST_WANT = 200, KEEP_PC_MS = 30 * 86400000;
 const K = { packet: "aipr:packet", lent: "aipr:lent", first: "aipr:first", pc: "aipr:pc:", ans: "aipr:ans:" };
-const PC = /^[0-9a-f]{12}$/, UNIT = /^[a-z0-9-]{1,40}$/;
+const PC = /^[0-9a-f]{12}$/, TEST = /^ffffffff[0-9a-f]{4}$/, TEST_LEND_MS = 40 * 60000, UNIT = /^[a-z0-9-]{1,40}$/;
 const str = (x, n) => String(x == null ? "" : x).replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, n);
 const whole = (x, most) => Math.max(0, Math.min(most, Math.round(+x || 0)));
 const read = async (env, key, empty) => { const raw = await env.USER_DATA.get(key); try { return raw ? JSON.parse(raw) : empty; } catch (_) { return empty; } };
@@ -51,15 +52,16 @@ export async function aiPractice(request, env, url, { resolveIdentity, corsHeade
     return say(200, { ok: true, taken: mine.length });
   }
 
-  if (service || !PC.test(String(b.pc))) return say(400, { error: "send one thing to do" });
+  const test = TEST.test(String(b.pc));
+  if (service !== test || !PC.test(String(b.pc))) return say(400, { error: "send one thing to do" });
   const t = now(), pc = b.pc, c = b.computer && typeof b.computer === "object" ? b.computer : {};
   const answers = (Array.isArray(b.answers) ? b.answers : []).filter((a) => a && UNIT.test(a.u)).slice(0, 60).map((a) => ({ u: a.u, text: String(a.text || "").slice(0, 20000), tokens: whole(a.tokens, 1e5), ms: whole(a.ms, 1e8) }));
   if (answers.length) await put(env, K.ans + String(t).padStart(14, "0") + "-" + pc + "-" + String(dice()).slice(0, 8), { pc, name: str(c.name, 40), model: str(c.model, 20), sha256: str(c.sha256, 64), at: t, answers });
-  await put(env, K.pc + pc, { pc, name: str(c.name, 40) || "A computer", app: str(c.app, 20), on: c.on === true, stage: str(c.stage, 20), why: str(c.why, 20), cores: whole(c.cores, 512), gb: whole(c.gb, 4096), card: str(c.card, 60), cardGb: whole(c.cardGb, 512), speed: Math.min(9999, Math.max(0, +c.speed || 0)), today: whole(c.today, 1e7), total: whole(c.total, 1e9), seen: t }, { expirationTtl: KEEP_PC_MS / 1000 });
+  if (!test) await put(env, K.pc + pc, { pc, name: str(c.name, 40) || "A computer", app: str(c.app, 20), on: c.on === true, stage: str(c.stage, 20), why: str(c.why, 20), cores: whole(c.cores, 512), gb: whole(c.gb, 4096), card: str(c.card, 60), cardGb: whole(c.cardGb, 512), speed: Math.min(9999, Math.max(0, +c.speed || 0)), today: whole(c.today, 1e7), total: whole(c.total, 1e9), seen: t }, { expirationTtl: KEEP_PC_MS / 1000 });
 
   const p = await read(env, K.packet, null); let auto = false, units = [];
   if (p) {
-    if (p.auto) { let first = await env.USER_DATA.get(K.first); if (!first) { await env.USER_DATA.put(K.first, pc); first = pc; } auto = first === pc; }      // his word started one computer; every other waits for its own switch
+    if (p.auto && !test) { let first = await env.USER_DATA.get(K.first); if (!first) { await env.USER_DATA.put(K.first, pc); first = pc; } auto = first === pc; }      // his word started one computer; every other waits for its own switch
     const want = whole(b.want, MOST_WANT), drop = new Set((Array.isArray(b.drop) ? b.drop : []).slice(0, 500));
     if (want || drop.size || answers.length) {
       const lent = await read(env, K.lent, {});
@@ -68,7 +70,7 @@ export async function aiPractice(request, env, url, { resolveIdentity, corsHeade
       if (want) {
         const free = p.units.filter((u) => !(lent[u.u] && lent[u.u][1] > t));
         units = free.slice(0, want);
-        for (const u of units) lent[u.u] = [pc, t + LEND_MS];
+        for (const u of units) lent[u.u] = [pc, t + (test ? TEST_LEND_MS : LEND_MS)];
       }
       await put(env, K.lent, lent);
     }
