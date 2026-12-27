@@ -20,9 +20,11 @@ class Desk {
   tell(x) { try { this.onChange(x || { type: 'state', state: this.state() }); } catch (e) { /* no page open */ } }
   // practice only when nobody needs the computer
   free() { const P = this.power, b = P.battery ? P.battery() : {}; return this.alive && this.model.here() && !this.job && !this.wait.length && !this.projectOn && this.memory.d.practice !== false && (P.idleSeconds ? P.idleSeconds() : 0) > 480 && !(b.on) && !(P.asleep && P.asleep()); }
+  // gigabytes free, when his other programs leave the model little room and it isn't loaded yet
+  low() { const os = this.model.os; if (!os || this.model.server) return 0; const f = os.freemem() / 1073741824; return f < this.model.what.size / 1073741824 * .8 ? Math.max(.1, +f.toFixed(1)) : 0; }
   state() {
     const m = this.memory, T = m.d.tests, no = this.model.cannot();
-    return { model: { name: this.model.what.title || this.model.what.name, gb: +(this.model.what.size / 1e9).toFixed(1), here: this.model.here(), cannot: no, ...this.model.at }, busy: !!this.job, practice: m.d.practice !== false, learning: this.learner.at, wishes: m.d.wishes,
+    return { model: { name: this.model.what.title || this.model.what.name, gb: +(this.model.what.size / 1e9).toFixed(1), here: this.model.here(), cannot: no, low: this.low(), ...this.model.at }, busy: !!this.job, practice: m.d.practice !== false, learning: this.learner.at, wishes: m.d.wishes,
       chats: m.chats.slice(0, 60).map((c) => ({ id: c.id, title: c.title, at: c.at, n: c.turns.length })), projects: m.projects.map((p) => ({ id: p.id, title: p.title, goal: p.goal, state: p.state, at: p.at, step: p.steps.filter((s) => s.a).length, of: p.steps.length, why: p.why || '', now: p.now || '' })),
       test: T.length ? { last: T[T.length - 1], first: T[0], all: T.map((t) => [t.at, t.ok, t.of]) } : null, days: Object.fromEntries(Object.entries(m.d.days).slice(-30)), lessons: m.d.lessons.slice(0, 40), fixes: m.d.fixes.length, outlets: Object.entries(m.d.outlets).map(([k, v]) => ({ n: k, ...v })).sort((a, b) => b.ok + b.no - a.ok - a.no).slice(0, 30) };
   }

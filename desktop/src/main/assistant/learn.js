@@ -54,7 +54,11 @@ class Learner {
     if (!this.free() || this.on) return; this.on = true; const M = this.memory, day = new Date(this.now()).toDateString();
     try {
       const T = M.d.tests; if (!T.length || this.now() - T[T.length - 1].at > 7 * DAY) { await this.exam({ stop: () => !this.free() }); return; }
-      if (M.d.practised !== day) { const h = await this.headlines(); const p = await this.practise(); if (p.asked >= 4 || h.confirmed + h.contradicted > 0 && !this.free()) { M.d.practised = day; M.save(); } }
+      // once a day each: the news read, and a round of questions. A round he cuts short is tried again, four times at most; a whole round counts however few questions it gave
+      if (M.d.practised !== day) {
+        if (M.d.newsRead !== day) { M.d.newsRead = day; M.save(); await this.headlines(); }
+        const t = M.d.tried && M.d.tried.day === day ? M.d.tried : { day, n: 0 }, p = await this.practise(); t.n++; M.d.tried = t; if (p.asked >= 4 || this.free() || t.n >= 4) M.d.practised = day; M.save();
+      }
     } catch (e) { this.log(`assistant practice: ${e.message}`); } finally { this.on = false; this.say(null); }
   }
 }
