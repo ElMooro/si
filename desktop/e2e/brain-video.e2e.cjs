@@ -52,7 +52,7 @@ app.whenReady().then(async () => {
   check('a pasted link is written out, shown with its title, channel and day, and saved by itself', /A test video/.test(done) && /A test channel · Dec 1, 2026/.test(done) && /Bank reserves fell again/.test(done) && m.has('bvid:me:auto0000001'), done);
   await p.shot('brain-video');
   await p.js(`${p.y('copy')}.click()`); await sleep(300);
-  const clip = String(await clipboard.readText()); check('one press copies the text', /^A test video\nA test channel, Dec 1, 2026\nhttps:\/\/www\.youtube\.com\/watch\?v=auto0000001\n\nBank reserves fell again/.test(clip), clip);
+  const clip = String(await clipboard.readText()).replace(/\r\n/g, '\n'); check('one press copies the text', /^A test video\nA test channel, Dec 1, 2026\nhttps:\/\/www\.youtube\.com\/watch\?v=auto0000001\n\nBank reserves fell again/.test(clip), clip);
   const note = await until(() => p.js('(document.querySelector(".note.isvideo")||{}).innerText')); check('the note is in the brain, marked as the video\'s words', /Video/.test(note) && /not Khalid’s own words/.test(note), note);
   const before = m.get('bvnotes:me');
   await p.go('https://www.youtube.com/watch?v=auto0000001&t=30s');
