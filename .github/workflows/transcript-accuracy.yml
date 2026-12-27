@@ -5,7 +5,7 @@ name: Transcript accuracy
 on:
   workflow_dispatch:
     inputs:
-      plan: { description: 'JSON list of ["model","speed"]', required: false, default: '' }
+      plan: { description: 'JSON list of ["model","speed"], or app for the app alone', required: false, default: '' }
       show: { description: 'a run whose heard words are printed again (public speech only), instead of a new one', required: false, default: '' }
 permissions:
   contents: read
@@ -29,15 +29,32 @@ jobs:
       - run: which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg); bash desktop/measure/prepare.sh "$RUNNER_TEMP/set"
       - uses: actions/upload-artifact@v4
         with: { name: set, path: '${{ runner.temp }}/set', retention-days: 5 }
+  app:                                                  # the app itself: played in its hidden window, cut, written out by both models, compared
+    needs: set
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { call: ['4320211', '4384964'] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: desktop }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm, cache-dependency-path: desktop/package-lock.json }
+      - uses: actions/download-artifact@v4
+        with: { name: set, path: set }
+      - run: |
+          cd desktop && npm ci --no-audit --no-fund && (test -d node_modules/electron/dist || node node_modules/electron/install.js) && node scripts/get-listen-lib.mjs
+          JH_SPEECH="$GITHUB_WORKSPACE/set/call-${{ matrix.call }}.wav" JH_SPEECH_OUT="$GITHUB_WORKSPACE/app" JH_VIDEO_BETTER=1 JH_VIDEO_WRITER=real xvfb-run -a node_modules/electron/dist/electron --no-sandbox e2e/video.e2e.cjs 2>&1 | grep -E '^(PASS|FAIL|log)' | cut -c1-200
+          cd measure && node score.js ../../set ../../app-segs.json ../../app-second.json && node doubts.js ../../set ../../app-segs.json ../../app-second.json
   hear:
     needs: set
+    if: inputs.plan != 'app'
     runs-on: ubuntu-latest
     timeout-minutes: 170
     strategy:
       fail-fast: false
       max-parallel: 12
       matrix:
-        run: ${{ fromJSON(inputs.plan || '[["onnx-community/whisper-base","1"],["onnx-community/whisper-base","1.5"],["onnx-community/whisper-base","2"],["onnx-community/whisper-small","1"],["onnx-community/whisper-small","1.5"],["onnx-community/whisper-large-v3-turbo","1"],["onnx-community/whisper-large-v3-turbo","1.5"],["istupakov/parakeet-tdt-0.6b-v2-onnx","1"],["istupakov/parakeet-tdt-0.6b-v2-onnx","1.5"],["istupakov/parakeet-tdt-0.6b-v2-onnx","2"],["istupakov/parakeet-tdt-0.6b-v3-onnx","1.5"]]') }}
+        run: ${{ fromJSON(inputs.plan == 'app' && '[["none","1"]]' || inputs.plan || '[["onnx-community/whisper-base","1"],["onnx-community/whisper-base","1.5"],["onnx-community/whisper-base","2"],["onnx-community/whisper-small","1"],["onnx-community/whisper-small","1.5"],["onnx-community/whisper-large-v3-turbo","1"],["onnx-community/whisper-large-v3-turbo","1.5"],["istupakov/parakeet-tdt-0.6b-v2-onnx","1"],["istupakov/parakeet-tdt-0.6b-v2-onnx","1.5"],["istupakov/parakeet-tdt-0.6b-v2-onnx","2"],["istupakov/parakeet-tdt-0.6b-v3-onnx","1.5"]]') }}
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: desktop }

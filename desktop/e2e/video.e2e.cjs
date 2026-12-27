@@ -29,6 +29,7 @@ app.whenReady().then(async () => {
   const text = (r.segs || []).map((s) => s[2]).join(' ');
   check('a video without captions is listened to and written out', r.stage === 'done' && r.how === 'listened' && text.length > 5, { r, steps, s: Math.round((Date.now() - t0) / 1000) });
   if (!real) { const last = r.segs && r.segs[r.segs.length - 1]; check('all of its sound was heard', !!last && Math.abs((last[0] + last[1]) / 1000 - SECONDS) < 2.5, last); }
+  if (real && process.env.JH_SPEECH_OUT) for (const k of ['segs', 'second']) fs.writeFileSync(`${process.env.JH_SPEECH_OUT}-${k}.json`, JSON.stringify({ model: 'the app itself, ' + (k === 'segs' ? r.by : 'second reading'), speed: 1, bytes: 0, took: 1, sound: 1, files: { [path.basename(process.env.JH_SPEECH)]: r[k] } }));   // desktop/measure scores them
   if (real && process.env.JH_SPEECH_SAYS) { const want = process.env.JH_SPEECH_SAYS.split(','); check('the words are right', want.every((w) => text.toLowerCase().includes(w)), text); }
   if (v.better) check('the larger model wrote it and the small one is the second reading', r.by === 'parakeet' && r.second.length > 0, { by: r.by, note: r.note, second: (r.second || []).map((s) => s[2]).join(' ') });
   check('one window at a time, none left open', BrowserWindow.getAllWindows().length === 0, BrowserWindow.getAllWindows().length);
