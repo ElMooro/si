@@ -224,6 +224,7 @@ src/main/assistant/
   |---|---|---|---|---|
   | Gemma 4 E4B (used) | 5.0 GB | 36 | 21 | fewest wrong readings when all 51 answers were read by hand |
   | Qwen 3.5 4B (used under 11 GB of memory) | 2.7 GB | 36 | 24 | misreads signs and directions now and then |
+  | Qwen 3.5 9B | 5.7 GB | 35 | 46 | slower and no better |
   | Qwen 2.5 Coder 7B (the coding model) | already there | 28 | 35 | leaves figures out |
 
   The test was made stricter after that (a figure read the wrong way now fails), so later scores are not comparable with these.

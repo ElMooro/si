@@ -93,6 +93,8 @@ const CLAIMS = [
   ['The US unemployment rate was 14.7% in April 2020.', 'confirmed'], ['The US unemployment rate was 8% in April 2020.', 'contradicted'], ["The Fed's balance sheet was $8.9 trillion in April 2022.", 'confirmed'], ["The Fed's balance sheet was $4 trillion in April 2022.", 'contradicted'], ['Mortgage rates reached 7.79% in October 2023.', 'confirmed'],
   ['Mortgage rates reached 10.2% in October 2023.', 'contradicted'], ['The Nasdaq 100 rose 53.8% in 2023.', 'confirmed'], ['The dollar index gained 15% in 2017.', 'contradicted'], ['Bitcoin fell 64% in 2022.', 'confirmed'], ['Bitcoin rose 60% in 2022.', 'contradicted'],
   ['Gold will reach $10,000 by 2030, analysts expect.', 'unchecked'], ["India's gold imports fell 30% in November 2023.", 'unchecked'], ['Honda and Nissan ended their merger talks.', 'unchecked'], ['UK inflation was 11.1% in October 2022.', 'unchecked'],
+  // true of something else: calling these wrong would be a mistake of its own (seen on Dec 27 2026, in other words)
+  ['Silver once dropped from $50 to $16 within months: could that happen again?', 'unchecked'], ['Since 1950 the S&P 500 has gained 1.4% on average in December.', 'unchecked'], ['Bulls are optimistic about gold and a rise to $7,000.', 'unchecked'], ['I like to buy stocks when the VIX jumps above 45.', 'unchecked'], ['The personal consumption expenditures index showed inflation of 9.5%.', 'unchecked'], ['UK inflation came in at 11.1%.', 'unchecked'], ['Bitcoin miners sold $90,000 of equipment.', 'unchecked'], ['Gold demand from jewellers fell 31% in the quarter.', 'unchecked']
 ];
 // one answer graded -> {ok, why}
 function grade(Q, ans, need) {
