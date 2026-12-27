@@ -73,6 +73,9 @@
       " \u00b7 Inflation " + esc(inf.label || "") + " " + verdictTag(inf.verdict) + " \u00b7 Growth " + esc(g.label || "") + " " + verdictTag(g.verdict) + "</div>";
     var co = ((doc.record || {}).crash_odds || {}).test || {};
     if (co.down && co.up) big += "<div class='rv-why'>Since 2011, months called risk off were followed by an S&amp;P 500 fall of 7% or more within 3 months " + f1(co.down.fall_pct) + "% of the time, against " + f1(co.up.fall_pct) + "% after risk on calls.</div>";
+    var f = h.fall || {};
+    if (num(f.odds)) big += "<div class='rv-why'>Chance of a 10% fall in the S&amp;P 500 within 26 weeks: <b>" + Math.round(f.odds * 100) + "%</b> with <a href='/barometers.html'>your watchlists</a> in the risk reading, " +
+      Math.round(f.own_odds * 100) + "% without them, " + Math.round(f.usual * 100) + "% usually.</div>";
     big += "<div class='rv-why'>Nearest growth and inflation quadrant: <b>" + esc(h.nearest_quadrant || "") + "</b>" + (h.quadrant_firm ? "" : " (one of the two calls is steady, so this is a lean, not a call)") + ".</div></div>";
     return big;
   }

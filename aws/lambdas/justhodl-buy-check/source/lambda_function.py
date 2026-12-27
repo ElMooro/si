@@ -49,7 +49,7 @@ import bc_test as BT
 import yahoo_currency
 
 ENGINE = "justhodl-buy-check"
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/buy-check.json"
 HIST = "data/buy-check/history.json"
@@ -461,7 +461,8 @@ def gather_macro(client):
             notes.append("%s not read" % k)
             continue
         if name == "crisis_score":
-            inp["live"][name] = {"score": d.get("score"), "band": d.get("band"), "alarm_at": d.get("alarm_at"), "as_of": d.get("as_of")}
+            own = d.get("without_lists") or d                  # his watchlists added nothing to this checklist when tested: the score without them
+            inp["live"][name] = {"score": own.get("score"), "band": own.get("band"), "alarm_at": d.get("alarm_at"), "as_of": d.get("as_of")}
         elif name == "canary":
             lv = ((d.get("calibrated") or {}).get("level") or {})
             inp["live"][name] = {"band": lv.get("band"), "score": lv.get("score"), "turn": (((d.get("calibrated") or {}).get("turn") or {}).get("band"))}

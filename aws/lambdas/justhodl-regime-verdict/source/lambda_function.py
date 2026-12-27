@@ -38,6 +38,7 @@ import urllib.request
 
 import rv_build as B
 import rv_context as C
+import watch_plug
 
 ENGINE = "justhodl-regime-verdict"
 VERSION = B.VERSION
@@ -197,6 +198,10 @@ def lambda_handler(event=None, context=None):
     rows = C.rows(ctx_docs)
     doc, hist, state = B.build(inp, end, rows, now)
     doc["as_of"] = as_of
+    # his watchlists in the risk reading, as a warning of a 10% fall (they made it better at that in every period); the risk call stays its own
+    fall = watch_plug.turn(watch_plug.load(client), "regime-verdict", doc["headline"].get("risk_score"), places=3)
+    if fall and fall.get("odds") is not None:
+        doc["headline"]["fall"] = fall
     doc["engines_tally"] = C.tally(rows)
     doc["source"] = SOURCE
     doc["inputs_missing"] = notes

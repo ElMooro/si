@@ -39,6 +39,7 @@ import urllib.request
 
 import dd_build as B
 import dd_context as C
+import watch_plug
 
 ENGINE = "justhodl-decision-desk"
 VERSION = B.VERSION
@@ -239,6 +240,11 @@ def lambda_handler(event=None, context=None):
     gen = now.strftime("%Y-%m-%dT%H:%M:%S+00:00")
     doc, hist, state = B.build(inp, end, ctx_rows, ages, limits, gen)
     doc["as_of"] = (inp["rv"] or {}).get("as_of")
+    spy = next((t for t in doc["topics"] if t["id"] == "spy"), {})
+    fall = B.fall_odds(doc["conclusion"], watch_plug.load(client), "decisions", spy.get("score"), watch_plug.turn)
+    if fall:                                                           # the calls stay their own: his lists made the warning better, not the direction
+        spy["fall"] = fall
+        doc["conclusion"]["text"] += " " + fall["text"]
     doc["source"] = SOURCE
     doc["inputs_missing"] = notes
     doc["elapsed_seconds"] = round(time.time() - t0, 1)

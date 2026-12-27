@@ -276,6 +276,14 @@ def the_month_end_trade_leans_only_in_the_last_days_and_after_a_wide_gap():
     assert rows(sessions_left=12, final=False) == [] and "data/flow-dates.json" in C.KEYS
 
 
+@test
+def the_chance_of_a_fall_is_said_with_and_without_his_lists():
+    d = {}
+    assert B.fall_odds(d, None, "decisions", -0.4, lambda *a, **k: None) is None and d == {}
+    t = B.fall_odds(d, {}, "decisions", -0.4, lambda *a, **k: {"odds": 0.37, "own_odds": 0.351, "usual": 0.222})
+    assert d["fall"] is t and "37% of days like today. Without them it was 35%, and the usual is 22%." in t["text"]
+
+
 def main():
     ok = 0
     for fn in TESTS:

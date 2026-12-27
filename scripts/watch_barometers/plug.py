@@ -477,7 +477,10 @@ def build(g, X, A, C, Y, crash, ids, read, tag, now, old=None, rec=None):
             x["hist"] = {"d": [int(z) for z in d[k]], "own": [_r(z, 0) for z in a[k]], "with": [_r(z, 0) for z in b[k]]}
         pages.setdefault(t["page"], {})[tid] = x
     F = topics.folded()
-    pages = {F.get(p, p): dict(contract="watch-plug-page.v1", generated_at=doc["generated_at"], day=day, since=rec["since"], falls=FALLS, hit=HIT, targets=v) for p, v in pages.items()}
+    whole = {}
+    for p, v in sorted(pages.items(), key=lambda a: a[0] in F):                # a page that was folded stands on the page it is part of now, after its own
+        whole.setdefault(F.get(p, p), {}).update(v)
+    pages = {p: dict(contract="watch-plug-page.v1", generated_at=doc["generated_at"], day=day, since=rec["since"], falls=FALLS, hit=HIT, targets=v) for p, v in whole.items()}
     doc["pages"] = sorted(p.replace("/", "-") for p in pages)
     rec.update(day=day, generated_at=doc["generated_at"], columns=["days since 1970", "the engine's own reading", "with his lists", "its place of 100", "with his lists", "1 when they are in its score"])
     return doc, pages, rec

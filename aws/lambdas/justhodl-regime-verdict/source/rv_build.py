@@ -27,7 +27,7 @@ import math
 from rv_math import (mi, ym, shift, month_range, last_in_month, monthly_known, ffill, pct_chg, diff, mean_back, vs_mean,
                      ratio_to_mean, neg, combine, expanding_z, pearson, ic_t, logistic_fit, logistic_p, curve_stats)
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 TRAIN = ("1996-01", "2010-12")
 TEST_FROM = "2011-01"
 START = "1985-01"

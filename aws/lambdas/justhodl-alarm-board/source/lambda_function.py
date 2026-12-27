@@ -28,7 +28,7 @@ import urllib.request
 import ab_core as C
 
 ENGINE = "justhodl-alarm-board"
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT = "data/alarm-board.json"
 OUT_HISTORY = "data/alarm-board-history.json"
@@ -393,6 +393,7 @@ def black_swan_block(inputs, weeks):
     # Fleet readings, today only
     fleet = []
     cs = inputs.get("crisis") or {}
+    cs = dict(cs, **(cs.get("without_lists") or {}))            # his lists have a sign of their own above: not counted twice
     if cs.get("band"):
         lvl = C.level_of(cs["band"]) if cs["band"] in C.BAND_NAMES else 0
         fleet.append({"id": "crisis_score", "name": "Crisis score", "value": cs.get("score"), "band": C.BAND_NAMES[lvl], "level": lvl,

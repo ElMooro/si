@@ -27,7 +27,7 @@ import math
 import dd_assets as A
 from dd_math import shift, pct_chg
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 GRADE_ORDER = "ABCDEF"
 GRADE_TEXT = {"A": "Proven: carries weight and still worked after 2010",
               "B": "Holds up: carries weight and still pointed the right way after 2010",
@@ -273,6 +273,17 @@ def conclusion(topics, rv):
             "macro": head.get("macro"), "quadrant": head.get("quadrant"),
             "trusted": [{"id": t["id"], "name": t["name"], "label": t["label"], "grade": t["grade"]} for t in trusted],
             "leans": [{"id": t["id"], "name": t["name"], "short": t.get("short") or t["name"], "call": t["call"], "grade": t["grade"]} for t in leans]}
+
+
+def fall_odds(doc, plug, tid, v, turn):
+    """How often a 10% fall followed readings like today's, with his watchlists in the reading and without them, or None."""
+    t = turn(plug, tid, v, places=3)
+    if not t or t.get("odds") is None:
+        return None
+    t["text"] = "With your watchlists in this reading, the S&P 500 fell 10%% or more within 26 weeks after %.0f%% of days like today. Without them it was %.0f%%, and the usual is %.0f%%." % (
+        100 * t["odds"], 100 * t["own_odds"], 100 * t["usual"])
+    doc["fall"] = t
+    return t
 
 
 def history(built, rvh, sectors, end):

@@ -26,6 +26,7 @@ followed readings like it) and marks every canary with its record. Everything pu
 {"dry_run": true} builds the document and writes nothing.
 """
 from public_brain_projection import sanitize_public
+import watch_plug
 import json
 import re
 from datetime import datetime, timezone
@@ -36,7 +37,7 @@ S3 = boto3.client("s3", region_name="us-east-1")
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/canary-warroom.json"
 RECORD_KEY = "data/canary-record.json"
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 WATCHED = 12            # the mechanisms the board reads; fewer vote on a day one abstains or has no rows
 
 
@@ -713,6 +714,16 @@ def calibrate(record, all_cans, now, history):
     return out
 
 
+def warning_with_lists(cal, plug):
+    """What the level is worth as a warning: on its own it confirmed falls and hardly warned of them; with his watchlists' crash reading in it
+    (a third of the say, tested daily by scripts/watch_barometers/plug.py) it warned better in every period. The level itself stays as measured."""
+    t = watch_plug.turn(plug, "canaries", (cal.get("level") or {}).get("score"))
+    if t:
+        import canary_record as CR
+        cal["warning"] = dict(t, band=CR.band_of(t["place"]), own_band=CR.band_of(t["own_place"]))
+    return cal
+
+
 MECHS = [("data/canary-grid.json", norm_macro_grid), ("data/crisis-canaries.json", norm_crisis),
          ("data/leading-markets.json", norm_leading_markets), ("data/dollar-radar.json", norm_dollar),
          ("data/vol-radar.json", norm_vol),
@@ -863,6 +874,8 @@ def lambda_handler(event=None, context=None):
     record = gj(RECORD_KEY)
     prior = gj("data/warroom-history.json")
     calibrated = calibrate(record, all_cans, now, prior if isinstance(prior, list) else [])
+    if calibrated:
+        warning_with_lists(calibrated, watch_plug.load(S3))
     # ── history + velocity (Khalid item 1+3): one snapshot per UTC
     # date (engine runs hourly -- today's entry is overwritten), capped
     # 1200 days; 21d velocity = delta vs the nearest snapshot >=21 days

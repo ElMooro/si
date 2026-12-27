@@ -236,6 +236,16 @@ class BuildTests(unittest.TestCase):
             self.assertNotIn("pct", e)
             self.assertIn("verdict", e)
 
+    def test_his_lists_have_a_third_of_the_say_and_the_score_without_them_stays(self):
+        plug = {"day": "2026-12-27", "targets": {"crisis-score": {"on": True, "lean": 0.9, "share": 1 / 3, "own": [float(x) for x in range(101)], "mix": [x / 50 - 1 for x in range(101)], "lists": [], "what": "x",
+        "odds": {"own": [i / 60 for i in range(21)], "mix": [i / 40 for i in range(21)], "usual": 0.19, "hit": "a fall"}}}}
+        doc = {"score": 70.6, "band": "WATCH", "alarm_at": 85, "combine": "mean"}
+        self.assertEqual(E.with_lists(dict(doc), None), doc)
+        d = E.with_lists(dict(doc), plug)
+        self.assertEqual(d["without_lists"], {"score": 70.6, "band": "WATCH"})
+        self.assertTrue(70.6 < d["score"] <= 100)
+        self.assertEqual(d["band"], T.band(d["score"], 85))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

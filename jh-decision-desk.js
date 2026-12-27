@@ -79,6 +79,9 @@
       "<div class='rv-call2'>" + esc(c.stance_text ? c.stance_text[0].toUpperCase() + c.stance_text.slice(1) : "") + "</div>" +
       "<div class='rv-why'>US stocks: <b>" + esc(spx.label || "\u2014") + "</b> " + gradeTag(spx.grade) + oddsTxt(spx, "the S&amp;P 500") + " \u00b7 " +
       "Market regime: <b>" + esc(risk.label || "\u2014") + "</b> " + gradeTag(risk.grade) + (c.macro ? " \u00b7 Backdrop: " + esc(c.macro) : "") + "</div>";
+    var f = c.fall || {};
+    if (num(f.odds)) h += "<div class='rv-why'>Chance of a 10% fall in the S&amp;P 500 within 26 weeks: <b>" + Math.round(f.odds * 100) + "%</b> with <a href='/barometers.html'>your watchlists</a> in this reading, " +
+      Math.round(f.own_odds * 100) + "% without them, " + Math.round(f.usual * 100) + "% usually.</div>";
     function chips(list, word, cls2) {
       if (!list || !list.length) return "";
       return "<div class='rv-why'>" + word + ": " + list.map(function (x) { return "<span class='pm-chip " + cls2 + "' data-dd-go='" + esc(x.id) + "'>" + esc(x.short || x.name) + " " + gradeTag(x.grade) + "</span>"; }).join(" ") + "</div>";

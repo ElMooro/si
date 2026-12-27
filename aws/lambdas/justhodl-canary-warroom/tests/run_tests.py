@@ -112,7 +112,7 @@ def test_the_headline_counts_the_mechanisms_that_vote():
     voting = len(doc["barometer"]["views"]["per_mechanism"]["by_mechanism"])
     assert doc["master"]["n_mechanisms_voting"] == voting == 9 and doc["master"]["n_mechanisms_watched"] == 12
     assert "across 9 voting mechanisms (12 watched)" in doc["master"]["headline"] and "across 12 mechanisms" in BEFORE["master"]["headline"]
-    assert doc["version"] == "2.0.0"
+    assert doc["version"] == "2.1.0"
 
 
 def test_every_canary_is_marked_with_its_record():
@@ -153,6 +153,17 @@ def test_the_calibrated_reading_is_the_records_own_arithmetic():
     assert "history_entry" not in cal
 
 
+def test_the_warning_has_his_lists_in_it_and_the_level_stays_as_measured():
+    plug = {"day": "2026-11-27", "generated_at": datetime.now(timezone.utc).isoformat(), "targets": {"canaries": {"on": True, "lean": 0.9, "share": 1 / 3, "own": [float(x) for x in range(101)], "mix": [x / 50 - 1 for x in range(101)], "lists": [], "what": "x",
+        "odds": {"own": [i / 60 for i in range(21)], "mix": [i / 40 for i in range(21)], "usual": 0.19, "hit": "a fall"}}}}
+    b = world()
+    b.objects["data/watch-barometers/plug.json"] = plug
+    cal = load(b).lambda_handler({"dry_run": True}, None)["document"]["calibrated"]
+    w = cal["warning"]
+    assert cal["level"] == document()["calibrated"]["level"] and "warning" not in document()["calibrated"]
+    assert w["own"] == cal["level"]["score"] and w["place"] > w["own_place"] and w["odds"] > w["own_odds"] and w["band"]
+
+
 def test_without_a_record_the_board_is_whole_and_says_so():
     b = world(record=False)
     doc = load(b).lambda_handler({"dry_run": True}, None)["document"]
@@ -175,7 +186,7 @@ def test_the_turn_uses_this_engines_own_reading_once_it_is_three_months_old():
 def test_a_real_run_writes_the_history_then_the_document_and_a_dry_run_writes_nothing():
     b = world()
     out = load(b).lambda_handler({}, None)
-    assert out["ok"] and out["version"] == "2.0.0" and out["calibrated"] is True
+    assert out["ok"] and out["version"] == "2.1.0" and out["calibrated"] is True
     keys = [p["Key"] for p in b.puts]
     assert keys[:2] == ["data/warroom-history.json", "data/canary-warroom.json"] and set(keys) == {"data/warroom-history.json", "data/canary-warroom.json"}
     hist = json.loads(b.puts[0]["Body"])
@@ -183,7 +194,7 @@ def test_a_real_run_writes_the_history_then_the_document_and_a_dry_run_writes_no
     assert last["d"] == "2026-11-27" and set(last["cal"]) == {"l", "lp", "t", "tp", "mech"} and set(last["cal"]["mech"]) == {"ciss", "macro_grid", "plumbing"}
     assert all("cal" not in h or h["d"] == "2026-11-27" for h in hist) and len(hist) == len(WORLD["data/warroom-history.json"]) + 1
     doc = json.loads(b.puts[1]["Body"])
-    assert doc["calibrated"]["level"]["score"] == last["cal"]["l"] and doc["version"] == "2.0.0"
+    assert doc["calibrated"]["level"]["score"] == last["cal"]["l"] and doc["version"] == "2.1.0"
     assert document()["calibrated"]["level"] == doc["calibrated"]["level"]
 
 

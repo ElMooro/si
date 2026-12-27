@@ -45,7 +45,7 @@ import bt_build as B
 import bt_core as C
 
 ENGINE = "justhodl-best-trades"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/best-trades.json"
 HIST = "data/best-trades/history.json"

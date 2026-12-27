@@ -12,6 +12,9 @@ Outputs (daily, after the CISS warehouse and the FRED copies have refreshed):
   data/crisis-scorecard.json          the record of every engine and index, the episodes, the method
   data/crisis-score.json              today's crisis score, its parts, the leave-one-out check
   data/crisis-scorecard-history.json  weekly readings of every engine replayed and of the crisis score since 2000
+Since 1.3.0 (Khalid, 2026-12-27: "plug them in the corresponding engines to enhance them") today's score has a third of its say
+from his watchlists' crash reading while that keeps making it better at seeing falls of 10% (scripts/watch_barometers/plug.py
+tests it daily); `without_lists` keeps the score as it was, and the record, the replays and the history stay without them.
 Real data only.  A record of what happened, not a forecast or advice.
 """
 try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
@@ -27,9 +30,10 @@ import cs_inputs
 import cs_replay as R
 import cs_study as T
 import spx_tail
+import watch_plug
 from cs_series import fridays, iso, ordinal
 
-VERSION = "1.2.1"
+VERSION = "1.3.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 CARD, SCORE, HIST = "data/crisis-scorecard.json", "data/crisis-score.json", "data/crisis-scorecard-history.json"
 START = date(2000, 1, 7).toordinal()
@@ -223,6 +227,16 @@ def build(S, ofr, ciss, spx, canary_months, now=None):
     return card, out_score, hist
 
 
+def with_lists(doc, plug):
+    """today's score with his watchlists in it; the score without them stays beside it. No reading of theirs, nothing changes."""
+    t = watch_plug.turn(plug, "crisis-score", doc.get("score"))
+    if t:
+        doc["without_lists"] = {"score": doc["score"], "band": doc["band"]}
+        doc["score"], doc["band"], doc["lists"] = t["score"], T.band(t["score"], doc["alarm_at"]), t
+        doc["combine"] += ", two thirds; his watchlists' crash reading, one third"
+    return doc
+
+
 def publish(client, card, score, hist):
     for key, doc, cache in ((HIST, hist, "max-age=3600"), (CARD, card, "max-age=900"), (SCORE, score, "max-age=900")):
         client.put_object(Bucket=BUCKET, Key=key, Body=json.dumps(doc, separators=(",", ":"), default=str).encode("utf-8"),
@@ -256,10 +270,11 @@ def lambda_handler(event, context):
         return {"ok": False, "fred": len(S), "ciss": len(ciss), "spx": len(spx), "errors": errors}
     card, score, hist = build(S, ofr, ciss, spx, months)
     card["inputs"] = {"fred": sorted(S), "ofr": sorted(ofr), "ciss": len(ciss), "spx_days": len(spx), "canary_months": len(months), "errors": errors}
+    with_lists(score, watch_plug.load(client))
     card["duration_s"] = score["duration_s"] = round(time.time() - t0, 1)
     if not (event or {}).get("dry_run"):
         publish(client, card, score, hist)
     print("[crisis-scorecard] %s score=%s %s weights=%s errors=%s in %.0fs" % (VERSION, score["score"], score["band"], score["record_share"], errors, time.time() - t0))
     return {"ok": True, "version": VERSION, "score": score["score"], "band": score["band"], "record_share": score["record_share"],
             "engines": len(card["engines"]), "benchmarks": len(card["benchmarks"]), "errors": errors,
-            "published": not (event or {}).get("dry_run")}
+            "without_lists": score.get("without_lists"), "published": not (event or {}).get("dry_run")}

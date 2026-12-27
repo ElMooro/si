@@ -23,3 +23,16 @@ test("the words follow the reading", () => {
 test("grey, warning and calm parts of the market's line are each a whole path", () => { const h = W.full(topic(), null, {}); const P = [...h.matchAll(/<path d='([^']+)'/g)].map((m) => m[1]); assert.equal(P.length, 3); for (const p of P) assert.ok(p.startsWith("M")); });
 
 test("the line under the title says the answer and what followed", () => { const h = W.strip(topic()); for (const x of ["Your crash lists are warning", "26% of the time", "usual 18%", "See the lists"]) assert.ok(h.includes(x), x); assert.ok(!/NaN|undefined/.test(h)); });
+
+const steps = { d: Array.from({ length: 200 }, (_, i) => 9500 + 50 * i), own: Array.from({ length: 200 }, (_, i) => i % 100), with: Array.from({ length: 200 }, (_, i) => (i * 3) % 100) };
+const target = (o) => ({ name: "Crisis score", what: "crisis score", kind: "in", on: true, why: "better in every period", o: "fall", sign: 1, lists: [["1", "SWAN", "Black swan <b>", "High", 4.2], ["2", "NFCI", "Conditions", "Easing", -1.1]], test: { since: [58.1, 61.7] }, usual: .191, live: [null, null, 1], now: { own: 70.58, score: 79.03, own_place: 68.2, place: 75.7, own_odds: .155, odds: .222 }, hist: steps, ...o });
+test("the engine without his lists and with them, the odds, the test and the lists that did it", () => {
+  const p = { falls: [["2007-10-09", "2009-03-09"]], targets: { a: target(), b: target({ name: "Bonds", class: "Bonds", kind: "beside", on: false, why: "no gain", o: "-us10y", now: undefined, hist: undefined }), c: target({ name: "TLT", class: "Bonds", on: false }) } };
+  const h = W.html(doc, edge, "alarm-board", p);
+  for (const x of ["Without your lists", "With your lists", "<b>70.6</b> without them", "79.0</b> with them", "<b>22%</b> of the time", "16% without them", "usual is 19%", "<b>58</b> times in 100 alone", "<b>62</b> with your lists", "Black swan &lt;b&gt;", "In its score", "Tested and left out: 1", "Bonds: 58 in 100 alone"]) assert.ok(h.includes(x), x);
+  assert.ok(!/NaN|undefined|null/.test(h)); assert.ok(!h.includes("They add to this engine"));
+});
+test("a call that says up is turned round when it stands for a warning", () => {
+  const h = W.plugs({ targets: { a: target({ what: "risk reading", sign: -1, now: { own: -.26, score: -.27, own_place: 15, place: 14, own_odds: .3, odds: .32 } }) } }); assert.ok(h.includes(">85</b>") && h.includes(">86</b>")); assert.ok(h.includes("In its warning"));
+});
+test("no document, no block", () => { assert.equal(W.plugs(null), ""); assert.equal(W.plugs({}), ""); assert.ok(!W.html(doc, edge, "alarm-board").includes("jh-we-plug")); });

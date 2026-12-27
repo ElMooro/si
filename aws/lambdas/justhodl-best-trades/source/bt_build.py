@@ -345,6 +345,10 @@ def market(inp):
         reads.append({"id": "decide", "name": "Final decisions", "page": "/decisions.html", "read": c["stance"],
                       "lean": "wait" if d else ("mixed" if c["stance"].lower().startswith("no tested") else "buy"),
                       "note": (c.get("stance_text") or "").capitalize() + "."})
+    f = c.get("fall") or {}
+    if C.finite(f.get("odds")) and C.finite(f.get("usual")):                       # a warning beside the picks; halving on it earned no more for the risk
+        reads.append({"id": "fall", "name": "Chance of a 10% fall, with your watchlists", "page": "/decisions.html", "read": "%.0f%%" % (100 * f["odds"]), "lean": "mixed",
+                      "note": "Within 26 weeks. %.0f%% without your lists, %.0f%% usually." % (100 * (f.get("own_odds") or 0), 100 * f["usual"]), "tested": True})
     m = bc.get("macro") or {}
     g = m.get("gate") or {}
     if g.get("of"):
