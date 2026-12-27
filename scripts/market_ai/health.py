@@ -7,6 +7,7 @@ Safe repairs, and only these: run the lesson again; use the last good copy of a 
 usual odds where its own went wrong. It never starts an engine, changes a schedule or a limit, or spends money."""
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import json
 import os
 
@@ -53,7 +54,7 @@ def mend(ser, px, notes, kept=None):
         s = Q.Series(sid, group, name, source, [], kind=kind)
         s.t, s.v = t.astype(np.int64), kept["v|" + sid]
         ser[sid] = s
-        out.append({"id": sid, "name": name, "until": min(Q.ds(t[-1]), Q.ds(last))})
+        out.append({"id": sid, "name": name, "until": min(Q.ds(t[-1]), datetime.now(timezone.utc).strftime("%Y-%m-%d"))})
     if out:
         notes.append("%d inputs from the last good copy" % len(out))
     return out
