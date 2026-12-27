@@ -68,6 +68,8 @@ class Reading(unittest.TestCase):
 
     def test_last_line(self):
         self.assertEqual(J.last_line("First 2.\nThen\n**Answer:** [1, 2]"), "[1, 2]")
+        self.assertEqual(J.last_line("```python\nprint(f(4))\n```\n\n5"), "5")
+        self.assertEqual(J.last_line("so it gives\n```\n16\n```\n"), "16")
         self.assertTrue(J.same_text("(1, 2)", "(1,2)"))
         self.assertFalse(J.same_text("'a'", "'b'"))
 

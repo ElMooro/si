@@ -8,10 +8,10 @@ import urllib.request
 
 HF = "https://huggingface.co/%s/resolve/%s/%s"
 MODELS = {   # name: repository, version, file, sha256, licence, how it is spoken to
-    "coder7b": ("Qwen/Qwen2.5-Coder-7B-Instruct-GGUF", "main", "qwen2.5-coder-7b-instruct-q4_k_m.gguf", None, "Apache 2.0", "chatml"),
-    "qwen35-9b": ("unsloth/Qwen3.5-9B-GGUF", "main", "Qwen3.5-9B-Q4_K_M.gguf", None, "Apache 2.0", "chatml-nothink"),
-    "gptoss20b": ("unsloth/gpt-oss-20b-GGUF", "main", "gpt-oss-20b-Q4_K_M.gguf", None, "Apache 2.0", "harmony"),
-    "qwen36-35b": ("unsloth/Qwen3.6-35B-A3B-GGUF", "main", "Qwen3.6-35B-A3B-UD-IQ2_M.gguf", None, "Apache 2.0", "chatml-nothink"),
+    "coder7b": ("Qwen/Qwen2.5-Coder-7B-Instruct-GGUF", "main", "qwen2.5-coder-7b-instruct-q4_k_m.gguf", "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c", "Apache 2.0", "chatml"),
+    "qwen35-9b": ("unsloth/Qwen3.5-9B-GGUF", "main", "Qwen3.5-9B-Q4_K_M.gguf", "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8", "Apache 2.0", "chatml-nothink"),
+    "gptoss20b": ("unsloth/gpt-oss-20b-GGUF", "main", "gpt-oss-20b-Q4_K_M.gguf", "c27536640e410032865dc68781d80a08b98f8db5e93575919af8ccc0568aeb4f", "Apache 2.0", "harmony"),
+    "qwen36-35b": ("unsloth/Qwen3.6-35B-A3B-GGUF", "main", "Qwen3.6-35B-A3B-UD-IQ2_M.gguf", "2be7ef1ed7e1af8b10d3829102cf9a6c2bd5ddb64d675b4ece23a60799403d43", "Apache 2.0", "chatml-nothink"),
 }
 OWN, HELPER = "coder7b", "gptoss20b"                                          # his September model, in a compact file, and the free model that helps and teaches it
 LABEL = {"coder7b": "your September model, Qwen2.5 Coder 7B", "gptoss20b": "gpt-oss 20B, a free open model from OpenAI", "qwen35-9b": "Qwen3.5 9B, a free open model", "qwen36-35b": "Qwen3.6 35B, a free open model"}

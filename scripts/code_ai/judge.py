@@ -310,8 +310,10 @@ def cut_none(c):
 
 def last_line(answer):
     """The answer to "what does it give?": the last fenced block or the last line, without quotes of speech around it."""
-    f = FENCE.findall(answer)
-    s = f[-1][1] if f else answer
+    f = list(FENCE.finditer(answer))
+    s = answer
+    if f:                                                                     # what stands after the last block is the answer; the block itself only when nothing does
+        s = answer[f[-1].end():].strip() or f[-1].group(2)
     L = [x.strip() for x in s.strip().splitlines() if x.strip()]
     s = L[-1] if L else ""
     s = re.sub(r"^(?:\*\*)?(?:final\s+)?(?:answer|output|result|returns?)(?:\*\*)?\s*(?:is)?\s*[:=]\s*(?:\*\*)?", "", s, flags=re.I)

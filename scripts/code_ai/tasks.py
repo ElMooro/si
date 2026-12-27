@@ -67,6 +67,21 @@ def telling(lang, t):
         return re.sub(r"(compare\((\$x\d+), (\$v\d+)\)\) \{\s*throw new Exception\()\"Error at (\d+)th assert statement\.\"", r'\1"case \4: it gave " . json_encode(\2) . ", it should give " . json_encode(\3)', t)
     if lang == "ruby":
         return re.sub(r"(if (x\d+) != (v\d+)\s*raise StandardError, )\"Error at test case (\d+)\"", r'\1"case \4: it gave #{\2.inspect}, it should give #{\3.inspect}"', t)
+    if lang == "typescript":
+        return re.sub(r'(assert\.\w+\((actual_(\d+)), (expected_\d+), )"Exception --- test case \d+ failed to pass"', r'\1"case \3: it gave " + JSON.stringify(\2) + ", it should give " + JSON.stringify(\4)', t)
+    if lang == "go":
+        return re.sub(r'(deepCompare\((actual_(\d+)), (expected_\d+), )"Exception --- test case \d+ failed to pass"', r'\1fmt.Sprintf("case \3: it gave %v, it should give %v", \2, \4)', t)
+    if lang == "csharp":
+        return re.sub(r'(if \(!result(\d+)\.AreEqual\) \{throw new Exception\()"Exception --- test case \d+ failed to pass"', r'\1"case \2: it gave " + System.Text.Json.JsonSerializer.Serialize(actual\2) + ", it should give " + System.Text.Json.JsonSerializer.Serialize(expected\2)', t)
+    if lang == "perl":
+        d = "Data::Dumper->new([%s])->Indent(0)->Terse(1)->Dump"
+        return "use Data::Dumper;\n" + re.sub(r'(unless\(Compare\((\$x\d+), (\$v\d+)\)\) \{\s*die )"Exception -- test case (\d+) did not pass\."', lambda m: '%s"case %s: it gave " . %s . ", it should give " . %s' % (m.group(1), m.group(4), d % m.group(2), d % m.group(3)), t)
+    if lang in ("java", "kotlin"):
+        return re.sub(r'"Exception -- test case (\d+) did not pass\. x(\d+) = " \+ (x\d+)', r'"case \1: it gave " + \3 + ", it should give " + v\2', t)
+    if lang == "cpp":
+        def tell(m):
+            return '%s"case %s: it should give %s"' % (m.group(1), m.group(3), m.group(2).replace("\\", "\\\\").replace('"', '\\"').replace("\n", " ")[:200])
+        return re.sub(r'(if \(!\(compare\(x\d+, (.*?)\)\)\) \{\s*throw runtime_error\()"Exception -- test case (\d+) did not pass\."', tell, t, flags=re.S)
     if lang == "swift":
         return re.sub(r'assert\((x\d+) == (v\d+), "Exception -- test case (\d+) did not pass\. x\d+ = "', r'assert(\1 == \2, "case \3: it gave \\(\1), it should give \\(\2)"', t)
     return t
