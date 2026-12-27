@@ -1,0 +1,71 @@
+# The coding AI (Khalid, 2026-12-27 14:00 UTC: "My ai should also learn and practice how to code EVERYTHING"). It is the part of
+# JustHodl's own AI that writes code: this workflow teaches it, examines it and publishes its progress (data/code-ai.json, shown on
+# ai-progress.html). The job that runs the model's code holds no key and has no network for that code; the jobs with keys run no
+# code the model wrote. Nothing it writes ever enters JustHodl's own code.
+name: Code AI
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: 'selftest | bench'
+        required: true
+        default: selftest
+      models:
+        description: 'bench: names in scripts/code_ai/model.py as a JSON list'
+        required: false
+        default: '["coder7b"]'
+      n:
+        description: 'bench: problems per kind'
+        required: false
+        default: '3'
+permissions:
+  contents: read
+jobs:
+  selftest:
+    if: inputs.job == 'selftest'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: ./.github/actions/code-ai-setup
+        with: {model: 'no'}
+      - run: cd scripts/code_ai && python3 selftest.py "$CODE_AI_DATA" /tmp/out/selftest.json 10
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: code-ai-out-selftest, path: /tmp/out, retention-days: 3}
+  bench:
+    if: inputs.job == 'bench'
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ${{ fromJson(inputs.models) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: ./.github/actions/code-ai-setup
+      - run: cd scripts/code_ai && python3 bench.py ${{ matrix.model }} ${{ inputs.n }} /tmp/out/bench-${{ matrix.model }}.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'code-ai-out-${{ matrix.model }}', path: /tmp/out, retention-days: 3}
+  lab:
+    needs: [selftest, bench]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'code-ai-out-*', path: out, merge-multiple: true}
+      - name: Put the results on the branch code-ai-lab
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git clone -q --depth 1 -b code-ai-lab "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" lab || { mkdir lab; cd lab; git init -q -b code-ai-lab; git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}"; cd ..; }
+          mkdir -p "lab/${GITHUB_RUN_ID}"; cp -r out/. "lab/${GITHUB_RUN_ID}/"; cd lab
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "code ai lab: run ${GITHUB_RUN_ID} [skip-deploy] [skip-ops]"; git push -q origin code-ai-lab
