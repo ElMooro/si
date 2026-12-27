@@ -22,7 +22,7 @@ NAMES = ["Ada", "Bo", "Cleo", "Dov", "Eve", "Finn", "Gus"]
 def made(w):
     """A small world with gaps in it: one parent without a group, one without children, some numbers missing, equal values."""
     p, one, g, gs, c, st, ss, num = w
-    r = random.Random("jh-" + p)
+    r = random.Random("jh-" + p if w in WORLDS else "jh-%s-%s-%s" % (p, c, num))
     parents = [(i + 1, NAMES[i], None if i == 4 else gs[r.randrange(3)]) for i in range(7)]
     kids, day = [], 0
     for i in range(16):
@@ -213,16 +213,43 @@ def of_world(w):
 
 
 def tasks():
-    import json
-    W = [(w, of_world(w)) for w in WORLDS]
-    ids = lambda kind, L, n: ["gen/%s/%d-%d" % (kind, i, j) for i in range(len(L)) for j in range(n)]                       # noqa: E731
-    yield from O.sql_tasks([(s, db(w), a.format(**d), r.format(**d), o) for s, a, r, o in SQL for w, d in W], ids("sql", SQL, 8))
-    yield from O.data_tasks([(s, frame(w), a.format(**d), r.format(**d)) for s, a, r in DATA for w, d in W], ids("data", DATA, 8))
-    yield from O.shell_tasks([(s, files(w), a.format(**d), r.format(**d)) for s, a, r in SHELL for w, d in W], ids("shell", SHELL, 8))
-    yield from O.web_tasks([(s, a.format(**d), t.format(**d), r.format(**d)) for s, a, t, r in WEB for w, d in W], ids("web", WEB, 8))
+    yield from made_of(WORLDS, CASES, lambda i, j: "%d-%d" % (i, j))
+
+
+# words for further worlds, for practice only: when a kind is used up it makes itself new problems from the same families
+PARENTS = [("shops", "shop"), ("boats", "boat"), ("schools", "school"), ("bakers", "baker"), ("parks", "park"), ("pilots", "pilot"), ("lakes", "lake"), ("teams", "team"), ("plants", "plant"), ("banks", "bank"), ("singers", "singer"), ("bridges", "bridge")]
+GROUPS = [("city", ["Lyon", "Cork", "Graz"]), ("zone", ["inner", "outer", "far"]), ("class", ["first", "second", "third"]), ("county", ["Kent", "Mayo", "Lake"]), ("team", ["green", "gold", "white"]), ("league", ["alpha", "beta", "gamma"])]
+CHILDREN = [("orders", "state", ["paid", "open", "refused"]), ("lessons", "topic", ["art", "math", "music"]), ("tours", "guide", ["Ana", "Ben", "Cid"]), ("deliveries", "outcome", ["kept", "lost", "returned"]), ("tests", "grade", ["pass", "fail", "retry"]), ("rides", "gear", ["low", "mid", "top"])]
+NUMBERS = ["price", "hours", "points", "weight", "score", "length", "rate", "volume"]
+
+
+def more(kind, v):
+    """The v-th further round of a kind: eight new worlds, or six new sets of numbers."""
+    r, W = random.Random("more-%s-%d" % (kind, v)), []
+    for p, one in r.sample(PARENTS, 8):
+        g, gs = r.choice(GROUPS)
+        c, st, ss = r.choice([x for x in CHILDREN if x[0] != p])
+        W.append((p, one, g if g != one else "area", gs, c, st, ss, r.choice(NUMBERS)))
+    C = [[r.randrange(2, 8), r.randrange(1, 4), r.randrange(1, 25)] for _ in range(6)]
+    return [t for t in made_of(W, C, lambda i, j: "%d-v%d.%d" % (i, v, j), kind) if t["shelf"] == "practice"]
+
+
+def made_of(worlds, cases, name, only=None):
+    W = [(w, of_world(w)) for w in worlds]
+    ids = lambda kind, L, n: ["gen/%s/%s" % (kind, name(i, j)) for i in range(len(L)) for j in range(n)]                       # noqa: E731
+    if only in (None, "sql"):
+        yield from O.sql_tasks([(s, db(w), a.format(**d), r.format(**d), o) for s, a, r, o in SQL for w, d in W], ids("sql", SQL, len(W)))
+    if only in (None, "data"):
+        yield from O.data_tasks([(s, frame(w), a.format(**d), r.format(**d)) for s, a, r in DATA for w, d in W], ids("data", DATA, len(W)))
+    if only in (None, "shell"):
+        yield from O.shell_tasks([(s, files(w), a.format(**d), r.format(**d)) for s, a, r in SHELL for w, d in W], ids("shell", SHELL, len(W)))
+    if only in (None, "web"):
+        yield from O.web_tasks([(s, a.format(**d), t.format(**d), r.format(**d)) for s, a, t, r in WEB for w, d in W], ids("web", WEB, len(W)))
+    if only not in (None, "justhodl"):
+        return
     rows = []
     for s, lang, a, r, calls in JH:
-        for c in CASES:
+        for c in cases:
             right, C = r.format(*c), [x.format(*c) for x in calls]
             rows.append((s, lang, a.format(*c), right, C))
     want = answers(rows)
@@ -232,8 +259,7 @@ def tasks():
             out.append((s, lang, a, right, "\n".join("_g = %s\nassert _g == %s, 'it gave %%r, it should give %s' %% (_g,)" % (x, y, y.replace("\\", "\\\\").replace("'", "\\'").replace("%", "%%")) for x, y in zip(C, v))))
         else:
             out.append((s, lang, a, right, "const A=require('assert');" + ";".join("A.deepStrictEqual(%s,%s)" % (x, y) for x, y in zip(C, v))))
-    yield from O.jh_tasks(out, ids("justhodl", JH, len(CASES)))
-    del json
+    yield from O.jh_tasks(out, ids("justhodl", JH, len(cases)))
 
 
 def answers(rows):

@@ -1,6 +1,7 @@
 """What the coding AI has learned, kept beside the model so that it can be read, tested and thrown out:
   solved   its own answers that passed, one per problem, those it first got wrong before those it got right at once
   lessons  one rule a time it repaired a mistake, in its own words
+  web      rules it wrote down from reading official documentation and open textbooks, each with its source and licence (web.py)
 A second, stronger free model is its helper: it solves problems the first one gave up on (those answers go to `solved`, marked "helper"),
 and in kinds where it clearly wins the trials it answers itself.
 How it uses them is its "way" for a kind of work: {"examples": how many similar solved problems it looks at, "lessons": how many rules}.
@@ -12,10 +13,65 @@ STOP = set("a an and are as at be by for from given in into is it its of on or t
 WAYS = [{"examples": 2, "lessons": 0}, {"examples": 0, "lessons": 6}, {"examples": 2, "lessons": 6}]
 PLAIN = {"examples": 0, "lessons": 0}
 HELPER = {"examples": 0, "lessons": 0, "helper": 1}                            # the stronger free model answers in its place
+ARMS = ("0", "1", "2", "W", "H")                                              # W: six rules from its reading; when they don't help, the next six get their turn
+WEB_N = 6
 
 
-def arm(i):
-    return HELPER if i == "H" else WAYS[int(i)]
+def arm(i, tr=None):
+    return HELPER if i == "H" else {"examples": 0, "lessons": 0, "web": WEB_N, "set": ((tr or {}).get("W") or {}).get("round", 0)} if i == "W" else WAYS[int(i)]
+
+
+def size(lib, k, i):
+    """How much there is to use for a way in a kind."""
+    n = {q: sum(x["kind"] == k for x in lib.get(q, [])) for q in ("solved", "lessons", "web")}
+    return n["web"] if i == "W" else n["solved"] if i == "0" else n["lessons"] if i == "1" else n["solved"] + n["lessons"]
+
+
+def open_arms(state, lib, k):
+    """The ways that can be tried in a kind now: those not decided yet, and those in use until they have stood the test for long."""
+    out, tr = [], state["trials"].get(k, {})
+    for i in ("0", "1", "2", "W"):
+        w = tr.get(i, {})
+        if w.get("verdict") == "drop" or w.get("verdict") == "use" and w["asked"] >= 120:
+            continue
+        if i in "02" and size(lib, k, "0") < 6 or i in "12" and size(lib, k, "1") < 2 or i == "W" and size(lib, k, "W") < WEB_N * w.get("round", 0) + 3:
+            continue
+        out.append(i)
+    return out
+
+
+def done_with(tr, i):
+    """The trial problems a way was already tried on."""
+    if i in tr.get("done", {}):
+        return set(tr["done"][i])
+    return set(tr.get("plain", {})) if tr.get(i, {}).get("asked") else set()
+
+
+def trial_problems(state, k, shelf, arms, busy, n):
+    """[(task, ways to try on it, must the plain answer be asked too)]: first the ones whose plain answer is known."""
+    tr = state["trials"].get(k, {})
+    plain, out = tr.get("plain", {}), []
+    for known in (True, False):
+        for t in shelf:
+            if len(out) >= n or t["id"] in busy or (t["id"] in plain) != known:
+                continue
+            A = [i for i in arms if t["id"] not in done_with(tr, i)]
+            if A:
+                out.append((t, A, not known))
+    return out
+
+
+def again(state, lib):
+    """What was dropped gets another chance once there is much more, or something else, to try: twice the solved problems or rules, or the next six rules from its reading."""
+    for k, tr in state["trials"].items():
+        for i in ("0", "1", "2", "W"):
+            w = tr.get(i)
+            if not w or w.get("verdict") != "drop":
+                continue
+            now, was, r = size(lib, k, i), w.get("size", 0), w.get("round", 0)
+            if i == "W" and now >= WEB_N * (r + 1) + 3 or i != "W" and now >= max(2 * was, was + 12):
+                tr[i] = {"asked": 0, "win": 0, "loss": 0, "round": r + 1}
+                tr.setdefault("done", {})[i] = []
 
 
 def words(s):
@@ -43,7 +99,8 @@ def similar(task, solved, n):
 
 
 def number(i):
-    """mb/go/12 and mb/perl/12 are the same problem"""
+    """mb/go/12 and mb/perl/12 are the same problem, and so is a variation, mb/debug/12~3"""
+    i = i.split("~")[0]
     return i.split("/")[0] + "/" + i.split("/")[-1] if i.startswith(("mb/", "he/")) else i
 
 
@@ -58,6 +115,10 @@ def turns(system, ask, task, way, lib):
     R = rules(task["kind"], lib.get("lessons", []), way.get("lessons", 0))
     if R:
         system += "\n\nWhat you learned from your own mistakes in this kind of work:\n" + "\n".join("- " + x["text"] for x in R)
+    if way.get("web"):
+        W = [x for x in lib.get("web", []) if x["kind"] == task["kind"]][way.get("set", 0) * way["web"]:][:way["web"]]
+        if W:
+            system += "\n\nWhat you noted from reading the documentation:\n" + "\n".join("- " + x["text"] for x in W)
     out = [("system", system)]
     for s in similar(task, lib.get("solved", []), way.get("examples", 0)):
         out += [("user", s["ask"]), ("assistant", s["answer"])]
@@ -96,3 +157,8 @@ def decide(win, loss, asked):
     if asked >= 40 and win <= loss or asked >= 90 or loss - win >= 4:
         return "drop"
     return "wait"
+
+
+def stands(win, loss, asked):
+    """A way in use goes on being tried; one that turns out to have been lucky is taken out again."""
+    return not (asked >= 40 and win - loss < 2 or loss - win >= 3)

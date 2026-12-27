@@ -53,7 +53,7 @@
   },
   {
    "file": "code-ai.yml",
-   "why": "Runs once a day in effect: GitHub starts its timers late and skips some, so there are three chances, and scripts/code_ai/daily.py stops at once when the day is already done. The coding AI practises on GitHub's own free machines, starts no engine and invokes no Lambda (Khalid, 2026-12-27, his AI learns to code)."
+   "why": "Runs once a day in effect: GitHub starts its timers late and skips some, so there are three chances, and scripts/code_ai/daily.py stops at once when the day is already done. Its desk (a few minutes, six times a day) runs and checks what Khalid's own computers wrote. The coding AI practises on GitHub's own free machines, starts no engine and invokes no Lambda (Khalid, 2026-12-27, his AI learns to code)."
   }
  ]
 }
