@@ -59,11 +59,24 @@ def clean_stub(s):
     return s
 
 
+def telling(lang, t):
+    """The published tests of four languages stop without saying what came out; a person would want to know, and so does the AI."""
+    if lang == "javascript":
+        return re.sub(r"(compare\((x\d+), (v\d+)\)\)\{\s*throw ')Error at (\d+)th assert statement\. Value = ' \+ JSON\.stringify\(x\)", r"\1case \4: it gave ' + JSON.stringify(\2) + ', it should give ' + JSON.stringify(\3)", t)
+    if lang == "php":
+        return re.sub(r"(compare\((\$x\d+), (\$v\d+)\)\) \{\s*throw new Exception\()\"Error at (\d+)th assert statement\.\"", r'\1"case \4: it gave " . json_encode(\2) . ", it should give " . json_encode(\3)', t)
+    if lang == "ruby":
+        return re.sub(r"(if (x\d+) != (v\d+)\s*raise StandardError, )\"Error at test case (\d+)\"", r'\1"case \4: it gave #{\2.inspect}, it should give #{\3.inspect}"', t)
+    if lang == "swift":
+        return re.sub(r'assert\((x\d+) == (v\d+), "Exception -- test case (\d+) did not pass\. x\d+ = "', r'assert(\1 == \2, "case \3: it gave \\(\1), it should give \\(\2)"', t)
+    return t
+
+
 def fn_task(set_, lang, r, shelf):
     stub = clean_stub(r["prompt"]).strip("\n") + "\n"
     if lang == "typescript":
         stub = stub.replace("import * as math from 'mathjs'\n", "").lstrip("\n")
-    return {"id": "%s/%s/%d" % ("he" if set_ == "exam" else "mb", lang, num(r["task_id"])), "kind": lang, "lang": lang, "shelf": shelf, "entry": r["entry_point"], "stub": stub, "test": r["test"],
+    return {"id": "%s/%s/%d" % ("he" if set_ == "exam" else "mb", lang, num(r["task_id"])), "kind": lang, "lang": lang, "shelf": shelf, "entry": r["entry_point"], "stub": stub, "test": telling(lang, r["test"]),
             "words": plain(r.get("description") or stub), "sol": r.get("canonical_solution") if lang == "python" else None}
 
 

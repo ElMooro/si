@@ -1,0 +1,449 @@
+"""One night of the coding AI, in three parts that never share a machine:
+  plan   (has the keys, runs no code of the model): reads what it knows and writes tonight's work, split over a few machines
+  work   (no keys, code runs without network): answers, runs, repairs, writes down lessons
+  keep   (has the keys, runs no code of the model): adds up the night, decides what to use from now on, publishes the page's file
+Kinds of night work: practice (try, read the error, try again, note the lesson), trial (does a way of using what it learned help?),
+exam (its score; the answers are never shown to it and never decide anything)."""
+import argparse
+import glob
+import gzip
+import json
+import os
+import re
+import sys
+import time
+from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+import memory as K
+import tasks as T
+
+CHI = ZoneInfo("America/Chicago")
+PRIVATE, LIVE = "justhodl-ai-857687956942", "justhodl-dashboard-live"
+STATE, LIB, HARD, PUBLIC = "code-ai/state.json.gz", "code-ai/library.json.gz", "code-ai/hard.json.gz", "data/code-ai.json"
+VERSION = "1.0.0"
+TRIES = 3                                                                     # the first try and two repairs
+MOST = {"web": 1100, "hard": 1000, "read": 420, "tests": 600}
+REVISIT = 6                                                                   # days until a problem it failed comes back
+
+
+def learn_day(now=None):
+    """a learning day runs from noon to noon in Chicago, as for the market AI"""
+    return ((now or datetime.now(timezone.utc)).astimezone(CHI) - timedelta(hours=12)).date().isoformat()
+
+
+# ------------------------------------------------------------------ storage (plan and keep only)
+def s3():
+    import boto3
+    return boto3.client("s3", region_name="us-east-1")
+
+
+def get(key, default, bucket=PRIVATE):
+    c = s3()
+    try:
+        b = c.get_object(Bucket=bucket, Key=key)["Body"].read()
+    except c.exceptions.NoSuchKey:
+        return default
+    return json.loads(gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b)
+
+
+def put(key, doc, bucket=PRIVATE):
+    assert (bucket == PRIVATE and key.startswith("code-ai/")) or (bucket == LIVE and key == PUBLIC), key
+    s3().put_object(Bucket=bucket, Key=key, Body=gzip.compress(json.dumps(doc, separators=(",", ":"), allow_nan=False).encode(), 6), ContentType="application/json", ContentEncoding="gzip", CacheControl="max-age=300")
+
+
+def fresh_state():
+    return {"version": VERSION, "start": None, "days": [], "ways": {}, "trials": {}, "exam": {"first": {}, "now": {}, "sittings": []}, "seen": {}, "model": None}
+
+
+# ------------------------------------------------------------------ plan
+def due(kind, shelf, seen, day):
+    """What to practise in a kind: problems it failed that are due again, then new ones. Solved ones don't come back."""
+    back, new = [], []
+    for t in shelf:
+        s = seen.get(t["id"])
+        if not s:
+            new.append(t)
+        elif not s["ok"] and s["day"] <= (date.fromisoformat(day) - timedelta(days=REVISIT)).isoformat() and s.get("times", 1) < 4:
+            back.append(t)
+    return back, new
+
+
+def shares(state, kinds, total):
+    """More practice where it fails more; every kind gets some."""
+    w = {}
+    for k in kinds:
+        r = [s for i, s in state["seen"].items() if s["kind"] == k][-60:]
+        rate = (sum(s.get("first", False) for s in r) + 2) / (len(r) + 4)
+        w[k] = 1.1 - rate
+    z = sum(w.values())
+    return {k: max(1, round(total * v / z)) for k, v in w.items()}
+
+
+def sweep_ways(state, lib, k):
+    """The ways of using what it learned that can be tried in this kind now, and still have to prove themselves."""
+    n, r = sum(s["kind"] == k for s in lib["solved"]), len(K.rules(k, lib["lessons"], 99))
+    out = []
+    for i, w in enumerate(K.WAYS):
+        t = state["trials"].get(k, {}).get(str(i), {})
+        if t.get("verdict") in ("use", "drop") or w["examples"] and n < 6 or w["lessons"] and r < 2:
+            continue
+        out.append(i)
+    return out
+
+
+def plan(state, lib, D, day, practice, trials, exam, shards, only=None):
+    """-> list of work lists, one per machine"""
+    kinds = [k for k in T.KINDS if D["practice"][k] and (not only or k in only)]
+    items, sh = [], shares(state, kinds, practice) if practice else {}
+    for k in kinds if practice else []:
+        back, new = due(k, D["practice"][k], state["seen"], day)
+        take = back[: max(1, sh[k] // 3)]
+        for t in take + new[: sh[k] - len(take)]:
+            items.append({"do": "practice", "task": t, "way": way_of(state, k)})
+    for k in kinds if trials else []:
+        W = sweep_ways(state, lib, k)
+        used = state["trials"].get(k, {}).get("used", 0)
+        S = D["trial"][k]
+        for t in S[used: used + trials] if W else []:
+            items.append({"do": "trial", "task": t, "ways": W})
+    if exam:
+        for k in kinds:
+            if exam == "now" and k not in state["ways"]:                      # nothing it learned is in use here: it is still the first-day copy
+                continue
+            for t in D["exam"][k][: T.EXAM_N[k] + (8 if k in ("debug", "tests", "read") else 0)]:
+                if state["exam"]["first"].get(k, {}).get("done") and exam == "first":
+                    continue
+                items.append({"do": "exam", "task": t, "way": K.PLAIN if exam == "first" else way_of(state, k), "sitting": exam})
+    items.sort(key=lambda x: (T.KINDS.index(x["task"]["kind"]), x["do"]))
+    out = [[] for _ in range(shards)]
+    cost = [0.0] * shards
+    groups = {}
+    for x in items:                                                          # a kind stays on as few machines as fits: its shared beginning is then read once
+        groups.setdefault((x["do"], x["task"]["kind"]), []).append(x)
+    size = max(1.0, sum(weigh(x) for x in items) / shards)
+    for g in sorted(groups.values(), key=lambda g: -sum(map(weigh, g))):
+        part, c = [], 0.0
+        for x in g + [None]:
+            if x is None or (c + weigh(x) > size * .6 and part):
+                i = cost.index(min(cost))
+                out[i] += part
+                cost[i] += c
+                part, c = [], 0.0
+            if x:
+                part.append(x)
+                c += weigh(x)
+    return out
+
+
+def weigh(x):
+    k = x["task"]["kind"]
+    return {"web": 2.2, "hard": 2.4, "tests": 1.3, "read": 1.2}.get(k, 1.0) * (1.6 if x["do"] == "practice" else 1 + len(x.get("ways", [])) if x["do"] == "trial" else 1)
+
+
+def way_of(state, k):
+    return state["ways"].get(k) or K.PLAIN
+
+
+def which_exam(state, day):
+    """The first sitting once, before anything was learned; after that every Sunday."""
+    if not state["exam"]["first"]:
+        return "first"
+    if date.fromisoformat(day).weekday() == 6 and state["ways"] and not any(s["day"] == day for s in state["exam"]["sittings"]):
+        return "now"
+    return ""
+
+
+def cmd_plan(a):
+    state, lib = get(STATE, None) or fresh_state(), get(LIB, {"solved": [], "lessons": []})
+    hard = (get(HARD, {"tasks": []}) or {}).get("tasks", [])
+    D = T.shelves(os.environ["CODE_AI_DATA"], T.LANGS, hard)
+    day = a.day or learn_day()
+    if a.once and any(d["day"] == day and d.get("practice", {}).get("asked") for d in state["days"]):
+        work = [[] for _ in range(a.shards)]
+        print("this day is already done")
+    else:
+        work = plan(state, lib, D, day, a.practice, a.trials, which_exam(state, day) if a.exam == "auto" else a.exam, a.shards, a.only.split(",") if a.only else None)
+    os.makedirs(a.out, exist_ok=True)
+    for i, w in enumerate(work):
+        json.dump({"day": day, "shard": i, "items": w}, open("%s/plan-%d.json" % (a.out, i), "w"))
+    json.dump(lib, gzip.open(a.out + "/library.json.gz", "wt"))
+    go = [i for i, w in enumerate(work) if w]
+    print("day", day, "work", [len(w) for w in work])
+    if os.environ.get("GITHUB_OUTPUT"):
+        open(os.environ["GITHUB_OUTPUT"], "a").write("shards=%s\nday=%s\n" % (json.dumps(go), day))
+
+
+# ------------------------------------------------------------------ work
+def ready_task(t, run):
+    return T.derive(t["kind"], t["row"], t["shelf"], run) if "row" in t else t
+
+
+def cmd_work(a):
+    import judge as J
+    import model as M
+    a.model = a.model or M.CHOSEN
+    P = json.load(open("%s/plan-%d.json" % (a.dir, a.shard)))
+    lib = json.load(gzip.open(a.dir + "/library.json.gz", "rt"))
+    path, sha, _ = M.fetch(a.model, os.environ.get("CODE_AI_MODELS", "/tmp/models"))
+    m, t0, out = M.Model(a.model, path), time.time(), []
+    run = lambda c: J.run_program("python", c, 8)[:2]                        # noqa: E731
+    can = set(J.ready())
+    for x in P["items"]:
+        if time.time() - t0 > a.minutes * 60:
+            break
+        t = x["task"]
+        if t.get("lang") in T.LANGS and t["lang"] not in can:
+            continue
+        s = time.time()
+        try:
+            t = ready_task(t, run)
+        except Exception as ex:  # noqa: BLE001 - a row that can't be made into a problem is passed over
+            print("passed over", x["task"]["id"], type(ex).__name__)
+            t = None
+        if not t:
+            out.append({"do": x["do"], "id": x["task"]["id"], "kind": x["task"]["kind"], "skip": 1})
+            continue
+        ask, most = T.ask_of(t), MOST.get(t["kind"], 700)
+        r = {"do": x["do"], "id": t["id"], "kind": t["kind"]}
+        if x["do"] == "practice":
+            r.update(practise(m, J, M, t, ask, most, x["way"], lib))
+        elif x["do"] == "trial":
+            r["plain"] = J.judge(t, m.say(K.turns(M.SYSTEM, ask, t, K.PLAIN, lib), most))["ok"]
+            r["ways"] = {str(i): J.judge(t, m.say(K.turns(M.SYSTEM, ask, t, K.WAYS[i], lib), most))["ok"] for i in x["ways"]}
+        else:
+            v = J.judge(t, m.say(K.turns(M.SYSTEM, ask, t, x["way"], lib), most))
+            r.update(ok=v["ok"], sitting=x["sitting"], way=x["way"])
+        r["secs"] = round(time.time() - s, 1)
+        out.append(r)
+        print(r["do"], r["id"], "ok" if r.get("ok") or r.get("plain") else "no", r["secs"], flush=True)
+    os.makedirs(a.out, exist_ok=True)
+    json.dump({"day": P["day"], "shard": a.shard, "model": a.model, "sha256": sha, "minutes": round((time.time() - t0) / 60, 1), "planned": len(P["items"]), "tokens": m.tokens_out, "rows": out}, open("%s/result-%d.json" % (a.out, a.shard), "w"))
+
+
+def practise(m, J, M, t, ask, most, way, lib):
+    """Try; when it fails read what the machine said and try again; when a repair works, write down the rule."""
+    turns = K.turns(M.SYSTEM, ask, t, way, lib)
+    said = []
+    for k in range(TRIES):
+        a = m.say(turns, most)
+        v = J.judge(t, a)
+        if v["ok"]:
+            r = {"ok": True, "tries": k + 1, "words": t["words"], "ask": ask, "answer": shown(J, t, a)}
+            if k:
+                r["said"] = said[-1][:300]
+                les = m.say(turns + [("assistant", a), ("user", "That passes. Your earlier answer failed with:\n%s\n\nIn one sentence of at most 25 words, write the general rule that avoids this mistake in future %s work. No code block, no mention of this problem." % (said[-1][:400], T.NAMES[t["kind"]]))], 60)
+                r["lesson"] = K.tidy(les)
+            return r
+        said.append(v["said"])
+        turns = turns + [("assistant", a[:4000]), ("user", "It failed when it was run:\n%s\n\nFind the cause and give the whole corrected answer in one code block." % v["said"][:900])]
+        if t["kind"] == "read":                                               # the answer would be given away by the error
+            break
+    return {"ok": False, "tries": len(said), "said": said[-1][:300]}
+
+
+def shown(J, t, a):
+    """The answer as it is kept for looking up: the code only (or the few steps, for reading code)."""
+    if t["kind"] == "read":
+        return a.strip()[:900]
+    lang = {"cpp": "cpp", "csharp": "csharp"}.get(t["lang"], t["lang"])
+    return "```%s\n%s```" % (lang, J.code_of(a)[:3500])
+
+
+# ------------------------------------------------------------------ keep
+def cmd_keep(a):
+    state, lib = get(STATE, None) or fresh_state(), get(LIB, {"solved": [], "lessons": []})
+    R = [json.load(open(p)) for p in sorted(glob.glob(a.dir + "/result-*.json"))]
+    if not R:
+        sys.exit("no machine finished its part")
+    keep(state, lib, R)
+    if a.dry:
+        print(json.dumps(public(state, lib))[:3000])
+        return
+    put(LIB, lib)
+    put(STATE, state)
+    put(PUBLIC, public(state, lib), LIVE)
+    print("kept", state["days"][-1]["day"], json.dumps(state["days"][-1])[:1500])
+
+
+def clean(s, n):
+    return re.sub(r"[\x00-\x08\x0b-\x1f]", "", s)[:n] if isinstance(s, str) else ""
+
+
+def keep(state, lib, R):
+    """Adds one night's results. Whatever comes from the machines that ran the model's code is only read as data."""
+    day = R[0]["day"]
+    state["version"] = VERSION
+    state["start"] = state["start"] or day
+    if state["model"] and state["model"]["sha256"] != R[0]["sha256"]:
+        raise SystemExit("another model than the one it has learned with: start a new record on purpose")
+    state["model"] = {"name": R[0]["model"], "sha256": R[0]["sha256"]}
+    e = next((d for d in state["days"] if d["day"] == day), None)
+    if not e:
+        e = {"day": day, "runs": [], "practice": {}, "kinds": {}, "lessons": [], "adopted": [], "dropped": [], "trials": 0}
+        state["days"].append(e)
+        state["days"].sort(key=lambda d: d["day"])
+    e["runs"].append(datetime.now(timezone.utc).isoformat(timespec="seconds"))
+    e["minutes"] = round(e.get("minutes", 0) + sum(r["minutes"] for r in R), 1)
+    P = e["practice"]
+    have = {s["id"]: s for s in lib["solved"]}
+    rows = [x for r in R for x in r["rows"] if x.get("kind") in T.KINDS and not x.get("skip")]
+    for x in rows:
+        if x["do"] != "practice":
+            continue
+        assert not x["id"].startswith("he/"), "an exam problem was practised"
+        k, tries = x["kind"], int(x.get("tries", 1))
+        kk = e["kinds"].setdefault(k, {"asked": 0, "first": 0, "fixed": 0})
+        first, back = bool(x["ok"] and tries == 1), x["id"] in state["seen"]
+        for b in (P, kk):
+            b["asked"] = b.get("asked", 0) + 1
+            b["first"] = b.get("first", 0) + first
+            b["fixed"] = b.get("fixed", 0) + bool(x["ok"] and tries > 1)
+        P["again"] = P.get("again", 0) + back
+        P["again_ok"] = P.get("again_ok", 0) + bool(back and x["ok"])
+        old = state["seen"].get(x["id"], {})
+        state["seen"][x["id"]] = {"kind": k, "ok": bool(x["ok"]), "first": first, "day": day, "times": old.get("times", 0) + 1}
+        if x["ok"] and x["id"] not in have:
+            s = {"id": x["id"], "kind": k, "words": clean(x["words"], 400), "ask": clean(x["ask"], 4000), "answer": clean(x["answer"], 4000), "tries": tries, "day": day}
+            lib["solved"].append(s)
+            have[x["id"]] = s
+        if x.get("lesson"):
+            if K.add_lesson(lib["lessons"], k, clean(x["lesson"], 220), day):
+                e["lessons"].append({"kind": k, "text": clean(x["lesson"], 220)})
+    for x in rows:
+        if x["do"] != "trial":
+            continue
+        e["trials"] += 1
+        tr = state["trials"].setdefault(x["kind"], {})
+        for i, ok in x["ways"].items():
+            w = tr.setdefault(i, {"asked": 0, "win": 0, "loss": 0})
+            w["asked"] += 1
+            w["win"] += bool(ok and not x["plain"])
+            w["loss"] += bool(x["plain"] and not ok)
+    for r in R:
+        for x in r["rows"]:
+            if x["do"] == "trial":
+                state["trials"].setdefault(x["kind"], {})
+                state["trials"][x["kind"]]["used"] = state["trials"][x["kind"]].get("used", 0) + 1
+    for k, tr in state["trials"].items():
+        best = None
+        for i in ("0", "1", "2"):
+            w = tr.get(i)
+            if not w or w.get("verdict"):
+                continue
+            v = K.decide(w["win"], w["loss"], w["asked"])
+            if v == "drop":
+                w["verdict"] = "drop"
+                e["dropped"].append({"kind": k, "way": K.WAYS[int(i)], "win": w["win"], "loss": w["loss"], "asked": w["asked"]})
+            elif v == "use" and (best is None or w["win"] - w["loss"] > tr[best]["win"] - tr[best]["loss"]):
+                best = i
+        if best is not None:
+            tr[best]["verdict"] = "use"
+            state["ways"][k] = K.WAYS[int(best)]
+            e["adopted"].append({"kind": k, "way": K.WAYS[int(best)], "win": tr[best]["win"], "loss": tr[best]["loss"], "asked": tr[best]["asked"]})
+    exams(state, rows, day, e)
+
+
+def exams(state, rows, day, e):
+    X = state["exam"]
+    for sit in ("first", "now"):
+        got = [x for x in rows if x["do"] == "exam" and x["sitting"] == sit]
+        if not got:
+            continue
+        for k in T.KINDS:
+            z = {x["id"]: bool(x["ok"]) for x in got if x["kind"] == k}
+            if not z:
+                continue
+            if sit == "first":
+                if not X["first"].get(k):
+                    X["first"][k] = {"day": day, "r": z}
+            else:
+                X["now"][k] = {"day": day, "r": z, "way": next(x["way"] for x in got if x["kind"] == k)}
+        if sit == "first":
+            for k, v in X["first"].items():
+                X["now"].setdefault(k, {"day": v["day"], "r": dict(v["r"]), "way": K.PLAIN})
+        c = compare(X)
+        X["sittings"] = [s for s in X["sittings"] if s["day"] != day] + [dict(day=day, **{q: c[q] for q in ("n", "first", "now", "win", "loss", "p")})]
+        e["exam"] = {q: c[q] for q in ("n", "first", "now", "win", "loss", "p")}
+
+
+def compare(X):
+    """Today's AI against the copy from its first day, problem by problem."""
+    n = f = w = win = loss = 0
+    by = {}
+    for k in T.KINDS:
+        a, b = (X["first"].get(k) or {}).get("r", {}), (X["now"].get(k) or {}).get("r", {})
+        ids = [i for i in a if i in b]
+        if not ids:
+            continue
+        x = {"n": len(ids), "first": sum(a[i] for i in ids), "now": sum(b[i] for i in ids), "win": sum(b[i] and not a[i] for i in ids), "loss": sum(a[i] and not b[i] for i in ids)}
+        by[k] = x
+        n, f, w, win, loss = n + x["n"], f + x["first"], w + x["now"], win + x["win"], loss + x["loss"]
+    return {"n": n, "first": f, "now": w, "win": win, "loss": loss, "p": round(K.sign_p(win, loss), 4), "by": by}
+
+
+def verdict(c):
+    """better only when a coin would do as well less than once in a hundred: the exam is looked at every week"""
+    if not c["n"]:
+        return "none"
+    if c["win"] > c["loss"] and c["p"] < .01:
+        return "better"
+    if c["loss"] > c["win"] and K.sign_p(c["loss"], c["win"]) < .01:
+        return "worse"
+    return "same"
+
+
+def public(state, lib):
+    """data/code-ai.json: scores, counts and rules in the AI's own words; no key, no note, nothing licensed."""
+    c = compare(state["exam"])
+    st = [d for d in state["days"] if d["practice"].get("asked")]
+    days, by, a = [], {d["day"]: d for d in state["days"]}, date.fromisoformat(state["start"])
+    today = max(learn_day(), state["days"][-1]["day"])
+    while a.isoformat() <= today:
+        days.append(by.get(a.isoformat()) or {"day": a.isoformat(), "missed": True})
+        a += timedelta(days=1)
+    solved = {}
+    for s in lib["solved"]:
+        solved[s["kind"]] = solved.get(s["kind"], 0) + 1
+    seen = {}
+    for s in state["seen"].values():
+        z = seen.setdefault(s["kind"], [0, 0])
+        z[0] += 1
+        z[1] += s["ok"]
+    kinds = [dict(id=k, name=T.NAMES[k], group="language" if k in T.LANGS else "work", exam=c["by"].get(k), practised=seen.get(k, [0, 0])[0], solved=seen.get(k, [0, 0])[1], lessons=sum(x["kind"] == k for x in lib["lessons"]),
+                  way=state["ways"].get(k), trial=state["trials"].get(k)) for k in T.KINDS]
+    fixed = [s for s in lib["solved"] if s.get("tries", 1) > 1 and s["kind"] != "read"]
+    sample = [{"kind": s["kind"], "day": s["day"], "ask": s["words"][:260], "answer": s["answer"][:1500], "tries": s["tries"]} for s in fixed[-6:]][::-1]
+    return {"version": state["version"], "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "start": state["start"], "model": state["model"], "exam": {q: c[q] for q in ("n", "first", "now", "win", "loss", "p")}, "verdict": verdict(c),
+            "sittings": state["exam"]["sittings"][-60:], "kinds": kinds, "days": days[-150:], "lessons": [{"kind": x["kind"], "text": x["text"], "day": x["day"], "seen": x.get("seen", 1), "used": bool((state["ways"].get(x["kind"]) or {}).get("lessons"))} for x in lib["lessons"]][-400:][::-1], "samples": sample,
+            "totals": {"days": len(days), "studied": len(st), "asked": sum(d["practice"]["asked"] for d in st), "first": sum(d["practice"]["first"] for d in st), "fixed": sum(d["practice"]["fixed"] for d in st), "solved": len(lib["solved"]), "lessons": len(lib["lessons"]),
+                       "again": sum(d["practice"].get("again", 0) for d in st), "again_ok": sum(d["practice"].get("again_ok", 0) for d in st), "adopted": len(state["ways"]), "machine_hours": round(sum(d.get("minutes", 0) for d in state["days"]) / 60, 1)}}
+
+
+def main():
+    p = argparse.ArgumentParser()
+    s = p.add_subparsers(dest="cmd", required=True)
+    q = s.add_parser("plan")
+    q.add_argument("--out", required=True)
+    q.add_argument("--day")
+    q.add_argument("--practice", type=int, default=0)
+    q.add_argument("--trials", type=int, default=0)
+    q.add_argument("--exam", default="", choices=["", "first", "now", "auto"])
+    q.add_argument("--shards", type=int, default=2)
+    q.add_argument("--only", default="")
+    q.add_argument("--once", action="store_true")
+    q = s.add_parser("work")
+    q.add_argument("--dir", required=True)
+    q.add_argument("--shard", type=int, required=True)
+    q.add_argument("--model", default="")
+    q.add_argument("--minutes", type=float, default=50)
+    q.add_argument("--out", required=True)
+    q = s.add_parser("keep")
+    q.add_argument("--dir", required=True)
+    q.add_argument("--dry", action="store_true")
+    a = p.parse_args()
+    {"plan": cmd_plan, "work": cmd_work, "keep": cmd_keep}[a.cmd](a)
+
+
+if __name__ == "__main__":
+    main()

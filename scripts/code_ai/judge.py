@@ -38,7 +38,7 @@ if SCOPE == "auto":
 def jail(cmd, folder, seconds, stdin=None, mem=3000):
     """The one door every answer runs through."""
     inner = ["setpriv", "--reuid=65534", "--regid=65534", "--clear-groups", "--no-new-privs", "env", "-i", "PATH=" + os.environ["PATH"], "HOME=" + folder, "TMPDIR=" + folder,
-             "LANG=C.UTF-8", "GOCACHE=/var/tmp/code-ai-go", "GOFLAGS=-mod=mod", "GO111MODULE=off", "DOTNET_CLI_TELEMETRY_OPTOUT=1", "DOTNET_NOLOGO=1", "JAVA_TOOL_OPTIONS=-Xmx512m -XX:TieredStopAtLevel=1 -XX:+UseSerialGC",
+             "LANG=C.UTF-8", "GOCACHE=/var/tmp/code-ai-go", "GOFLAGS=-mod=mod", "GO111MODULE=off", "DOTNET_CLI_TELEMETRY_OPTOUT=1", "DOTNET_NOLOGO=1", "JAVA_TOOL_OPTIONS=-Xmx512m -XX:TieredStopAtLevel=1 -XX:+UseSerialGC -XX:-UsePerfData",
              "PYTHONDONTWRITEBYTECODE=1", "PYTHONHASHSEED=0", "PERL5LIB=" + folder, "NO_COLOR=1", "prlimit", "--fsize=60000000", "--cpu=%d" % (seconds * 3), "--core=0", "timeout", "-k", "1", str(seconds)] + cmd
     wrap = ["unshare", "--net", "--ipc", "--pid", "--fork", "--mount-proc", "--kill-child"]
     if SCOPE == "full":
@@ -49,7 +49,7 @@ def jail(cmd, folder, seconds, stdin=None, mem=3000):
         p = subprocess.run(wrap + inner, cwd=folder, input=(stdin or "").encode(), stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=seconds + 25)
     except subprocess.TimeoutExpired:
         return 124, "", "took longer than %d seconds" % seconds
-    err = p.stderr.decode("utf-8", "replace").replace("Picked up JAVA_TOOL_OPTIONS: -Xmx512m -XX:TieredStopAtLevel=1 -XX:+UseSerialGC\n", "")
+    err = p.stderr.decode("utf-8", "replace").replace("Picked up JAVA_TOOL_OPTIONS: -Xmx512m -XX:TieredStopAtLevel=1 -XX:+UseSerialGC -XX:-UsePerfData\n", "")
     if p.returncode in (124, 137) and not err.strip():
         err = "took longer than %d seconds" % seconds
     return p.returncode, p.stdout.decode("utf-8", "replace")[:200000], err[:20000]
@@ -249,12 +249,13 @@ def run_program(lang, text, seconds=12, stdin=None, files=None):
 def trim(lang, s):
     """The part of an error a person would read first."""
     s = re.sub(r"/var/tmp/code-ai-\w+/", "", s)
+    s = re.sub(r"^.*(?:\[warning\]\[perf|DEP0040|trace-deprecation|--trace-uncaught).*\n?", "", s, flags=re.M)
     s = re.sub(r"\x1b\[[0-9;]*m", "", s)
     L = [x.rstrip() for x in s.splitlines() if x.strip()]
     if lang == "python":
         L = L[-6:]
     else:
-        hit = [i for i, x in enumerate(L) if re.search(r"error|exception|fatal|panic|undefined|cannot|assert", x, re.I)]
+        hit = [i for i, x in enumerate(L) if re.search(r"error|exception|fatal|panic|undefined|cannot|assert|it gave|Uncaught|Thrown", x, re.I)]
         i = hit[0] if hit else 0
         L = L[i:i + 7]
     return "\n".join(x[:220] for x in L)[:900]

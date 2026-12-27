@@ -1,15 +1,27 @@
 # The coding AI (Khalid, 2026-12-27 14:00 UTC: "My ai should also learn and practice how to code EVERYTHING"). It is the part of
 # JustHodl's own AI that writes code: this workflow teaches it, examines it and publishes its progress (data/code-ai.json, shown on
-# ai-progress.html). The job that runs the model's code holds no key and has no network for that code; the jobs with keys run no
-# code the model wrote. Nothing it writes ever enters JustHodl's own code.
+# ai-progress.html). The jobs that run the model's code hold no key and give that code no network; the jobs with keys run no code the
+# model wrote. Nothing it writes ever enters JustHodl's own code. It starts no engine and costs nothing on AWS but a few small files.
 name: Code AI
 on:
+  schedule:            # GitHub starts these late and skips some, so three chances a day; a day already done is not done twice
+    - cron: '37 0 * * *'
+    - cron: '53 4 * * *'
+    - cron: '19 11 * * *'
   workflow_dispatch:
     inputs:
       job:
-        description: 'selftest | bench'
+        description: 'daily | dry | hard | selftest | bench'
         required: true
-        default: selftest
+        default: daily
+      args:
+        description: 'daily: words for the plan (see daily.py), in place of the usual ones'
+        required: false
+        default: ''
+      minutes:
+        description: 'daily: most minutes per machine'
+        required: false
+        default: '100'
       models:
         description: 'bench: names in scripts/code_ai/model.py as a JSON list'
         required: false
@@ -20,7 +32,110 @@ on:
         default: '3'
 permissions:
   contents: read
+concurrency:
+  group: code-ai-${{ (github.event_name == 'schedule' || inputs.job == 'daily') && 'daily' || github.run_id }}
+  cancel-in-progress: false
 jobs:
+  plan:
+    if: github.event_name == 'schedule' || inputs.job == 'daily' || inputs.job == 'dry'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: ./.github/actions/code-ai-setup
+        with: {model: 'no'}
+      - name: Test before learning
+        run: python3 scripts/code_ai/run_tests.py
+      - name: Install the storage client
+        run: |
+          python3 -m pip install -q --require-hashes --only-binary=:all: -r scripts/code_ai/requirements-aws.txt --target /tmp/aws-client
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - id: plan
+        env:
+          ARGS: ${{ inputs.args }}
+          PYTHONPATH: /tmp/aws-client
+        run: python3 scripts/code_ai/daily.py plan --out /tmp/plan ${ARGS:---once --exam auto --practice 90 --trials 4}
+      - uses: actions/upload-artifact@v4
+        with: {name: code-ai-plan, path: /tmp/plan, retention-days: 3}
+  work:
+    needs: plan
+    if: needs.plan.outputs.shards != '[]'
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        shard: ${{ fromJson(needs.plan.outputs.shards) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: ./.github/actions/code-ai-setup
+      - uses: actions/download-artifact@v4
+        with: {name: code-ai-plan, path: /tmp/plan}
+      - env:
+          MINUTES: ${{ inputs.minutes || '100' }}
+        run: python3 scripts/code_ai/daily.py work --dir /tmp/plan --shard ${{ matrix.shard }} --minutes "$MINUTES" --out /tmp/result
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'code-ai-result-${{ matrix.shard }}', path: /tmp/result, retention-days: 7}
+  keep:
+    needs: [plan, work]
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.shards != '[]' && needs.work.result != 'cancelled'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'code-ai-result-*', path: /tmp/result, merge-multiple: true}
+      - name: Install the storage client
+        run: |
+          python3 -m pip install -q --require-hashes --only-binary=:all: -r scripts/code_ai/requirements-aws.txt
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - env:
+          DRY: ${{ inputs.job == 'dry' && '--dry' || '' }}
+        run: python3 scripts/code_ai/daily.py keep --dir /tmp/result $DRY
+  hard:
+    if: inputs.job == 'hard'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: ./.github/actions/code-ai-setup
+        with: {model: 'no'}
+      - run: mkdir -p /tmp/hard && python3 scripts/code_ai/hard.py /tmp/hard/hard.json.gz
+      - uses: actions/upload-artifact@v4
+        with: {name: code-ai-hard, path: /tmp/hard, retention-days: 3}
+  hard-keep:
+    needs: hard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {name: code-ai-hard, path: /tmp/hard}
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - run: |
+          python3 -c "import gzip,json; d=json.load(gzip.open('/tmp/hard/hard.json.gz')); print(len(d['tasks']), 'problems')"
+          aws s3 cp --only-show-errors /tmp/hard/hard.json.gz s3://justhodl-ai-857687956942/code-ai/hard.json.gz
   selftest:
     if: inputs.job == 'selftest'
     runs-on: ubuntu-24.04
@@ -52,7 +167,7 @@ jobs:
         with: {name: 'code-ai-out-${{ matrix.model }}', path: /tmp/out, retention-days: 3}
   lab:
     needs: [selftest, bench]
-    if: always()
+    if: always() && (inputs.job == 'selftest' || inputs.job == 'bench')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:

@@ -50,6 +50,10 @@
   {
    "file": "watch-barometers.yml",
    "why": "Runs once a day in effect: GitHub starts its timers late and skips some, so there are four chances, and scripts/watch_barometers/daily.py stops at once when the day is already done. It reads his watchlists on GitHub's own free machine and starts one engine once a day, the symbol engine's own warm-up of at most 150 rows (Khalid, 2026-12-26, his TradingView watchlists as barometers)."
+  },
+  {
+   "file": "code-ai.yml",
+   "why": "Runs once a day in effect: GitHub starts its timers late and skips some, so there are three chances, and scripts/code_ai/daily.py stops at once when the day is already done. The coding AI practises on GitHub's own free machines, starts no engine and invokes no Lambda (Khalid, 2026-12-27, his AI learns to code)."
   }
  ]
 }

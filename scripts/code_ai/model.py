@@ -13,6 +13,7 @@ MODELS = {   # name: repository, version, file, sha256, licence, how it is spoke
     "gptoss20b": ("unsloth/gpt-oss-20b-GGUF", "main", "gpt-oss-20b-Q4_K_M.gguf", None, "Apache 2.0", "harmony"),
     "qwen36-35b": ("unsloth/Qwen3.6-35B-A3B-GGUF", "main", "Qwen3.6-35B-A3B-UD-IQ2_M.gguf", None, "Apache 2.0", "chatml-nothink"),
 }
+CHOSEN = "coder7b"
 SYSTEM = "You are a careful programmer. Your code is run and checked at once, so it has to be complete and correct. Answer with code in one block and very few words."
 
 
