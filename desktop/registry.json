@@ -146,6 +146,7 @@
         "page:/engines.html|Engine directory",
         "page:/engine-data.html|Engine data",
         "page:/library.html|Data library (every provider)", "page:/data.html|Data warehouse",
+        "page:/ai-progress.html|My AI model: what it learned today and up until now",
         "page:/ai.html|Market AI: predictions and record",
         "page:/khalid.html|Khalid engine",
         "desk:alert", "desk:go", "desk:port",

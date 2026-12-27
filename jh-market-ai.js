@@ -1,4 +1,4 @@
-/* jh-market-ai.js 1.1.1 - the top of ai.html: what the market AI expects, how it did on years it never saw, and what it learned.
+/* jh-market-ai.js 1.2.0 - the top of ai.html: what the market AI expects, how it did on years it never saw, and what it learned.
    Reads data/market-ai.json (today) and data/market-ai/history.json (its odds since 2003), written once a day by
    scripts/market_ai/daily.py. A prediction with no proven edge is shown at its usual odds and says so.
    jh-reskin-skip: blue and orange mean higher and lower than usual here. */
@@ -55,7 +55,7 @@
     '<h2>What it took from your notes <span id="mai-nt-sub"></span></h2><p id="mai-nt-note"></p><div class="mai-grid"><div class="mai-card"><h3>How your notes like a company to look</h3><div id="mai-like"></div></div><div class="mai-card"><h3>Ideas from your notes that passed the history tests</h3><p>Each happened only a few times, so read them as hints.</p><div id="mai-held"></div></div></div>' +
     '<h2>What it said in the past <span>every point made without seeing that year</span></h2><select class="mai-pick" id="mai-pick" aria-label="Prediction to look back at"></select><div class="mai-chips" id="mai-span"></div><svg class="mai-svg" id="mai-back" role="img" aria-label="Its odds over time beside the usual odds"></svg><div class="mai-keys"><span><i style="background:#338ced"></i>Its odds</span><span><i style="background:#8a91a0"></i>Usual odds</span><span><i style="background:#e76624"></i>It happened</span></div><p id="mai-back-note"></p>' +
     '<h2>Record, and which model won <span>2011 to today, none of it seen while learning</span></h2><div class="mai-scroll"><table id="mai-rec"></table></div><p id="mai-rec-note"></p>' +
-    '<h2>Live grades</h2><p id="mai-live"></p><h2>What it learned today <span id="mai-lr-sub"></span></h2><p id="mai-lr-note"></p><div class="mai-scroll"><table id="mai-learn"></table></div>' +
+    '<h2>Live grades</h2><p id="mai-live"></p><h2>What it learned today <span id="mai-lr-sub"></span></h2><p><a href="/ai-progress.html">Its diary, day by day, since its first day</a></p><p id="mai-lr-note"></p><div class="mai-scroll"><table id="mai-learn"></table></div>' +
     '<h2>What it reads</h2><p id="mai-reads"></p><h2>What it reads from the web</h2><p id="mai-web-note"></p><ul id="mai-web"></ul><h2>What it can’t do</h2><ul id="mai-cant"></ul></div><div id="mai-tip" hidden></div>';
 
   /* ---------- in words ---------- */
@@ -179,9 +179,9 @@
     $('mai-live').innerHTML = n ? '<b>' + n.toLocaleString('en-US') + ' published predictions graded</b> since ' + day(S.d.live.first) + '. ' + k.filter(function (i) { return L[i].miss < L[i].usual; }).length + ' of ' + k.length + ' kinds are nearer the truth than the usual odds so far.' : 'The first predictions were published on ' + day(S.d.live.first) + '. The first grades arrive on ' + day(S.d.live.first_grade) + ', when those 4 weeks are over. A published prediction is never changed. <a href="' + BASE + S.d.call_file.replace(/^\//, '') + '">See today’s file</a>.';
   }
   function learned() {
-    var d = S.d, W = { first: 'First version', 'new': 'New version is in use', kept: 'New version was worse: old one kept', same: 'No new month yet: kept' }, nw = d.learning.filter(function (x) { return x.what === 'new'; }).length, kp = d.learning.filter(function (x) { return x.what === 'kept'; }).length;
+    var d = S.d, W = { first: 'First version', 'new': 'New version is in use', kept: 'New version was worse: old one kept', same: 'No new month yet: kept', closed: 'Markets closed: kept' }, nw = d.learning.filter(function (x) { return x.what === 'new'; }).length, kp = d.learning.filter(function (x) { return x.what === 'kept'; }).length;
     $('mai-lr-sub').textContent = d.log.length + (d.log.length === 1 ? ' day' : ' days') + ' of learning kept';
-    $('mai-lr-note').textContent = 'Every day a new version of each prediction is taught with the newest outcomes, and it sits an exam on the latest year without having seen it. It is used only if it does at least as well as the one in use. ' + (nw || kp ? 'Today ' + nw + ' new versions passed and ' + kp + ' did not.' : 'Today is the first set of versions.');
+    $('mai-lr-note').textContent = 'Every day a new version of each prediction is taught with the newest outcomes, and it sits an exam on the latest year without having seen it. It is used only if it does at least as well as the one in use. ' + (nw || kp ? 'Today ' + nw + ' new versions passed and ' + kp + ' did not.' : d.learning.some(function (x) { return x.what === 'closed'; }) ? 'Markets were closed, so there was nothing new to teach: it studied your notes and the web.' : 'Today is the first set of versions.');
     $('mai-learn').innerHTML = '<thead><tr><th>Prediction</th><th>Result</th><th class="r">New version’s exam</th><th class="r">Old version’s exam</th><th>Better is</th><th>In use since</th></tr></thead><tbody>' + d.learning.map(function (x) {
       var m = by(x.id); return '<tr><td class="w">' + esc(m ? m.name : LEARN[x.id] || x.id) + '</td><td>' + W[x.what] + '</td><td class="r">' + (ok(x.exam_new) ? x.exam_new.toFixed(4) : '–') + '</td><td class="r">' + (ok(x.exam_old) ? x.exam_old.toFixed(4) : '–') + '</td><td>' + x.better + '</td><td>' + day(x.in_use) + '</td></tr>';
     }).join('') + '</tbody>';

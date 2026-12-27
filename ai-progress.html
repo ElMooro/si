@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My AI model — what it learned today and up until now — JustHodl AI</title>
+<meta name="description" content="The market AI's diary: what it took in each day, what it tested, what it kept or threw out and why, and whether it is better than on its first day.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><rect x='26' y='26' width='48' height='48' rx='10' fill='none' stroke='%2339ff14' stroke-width='7'/><path d='M36 58l10-13 8 8 11-15' fill='none' stroke='%2339ff14' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<style>
+/* jh-reskin-skip */
+:root{--bg:#000;--bg1:#0b0c0f;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#8a91a0;--acc:#4da3ff;--up:#338ced;--dn:#e76624;--good:#00a888;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+header.ap-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(0,0,0,.94);z-index:50}
+.brand{font-family:var(--mono);font-weight:800}.brand i{display:inline-block;width:8px;height:8px;background:#39ff14;border-radius:50%;margin-right:7px}
+header nav a{color:var(--tx2);text-decoration:none;font-size:12.5px;margin-left:14px}header nav a:hover,header nav a.on{color:var(--acc)}
+.wrap{max-width:1360px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:940px;line-height:1.5}
+h2{font-size:16px;margin:32px 0 6px}section{scroll-margin-top:64px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}a{color:var(--acc)}.mut{color:var(--tx3);font-weight:400}
+#ap-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 10px;line-height:1.5}
+.ap-days{display:flex;gap:5px;overflow-x:auto;padding:2px 0 8px}.ap-d{flex:none;min-width:58px;border:1px solid var(--line);border-radius:9px;background:var(--bg1);color:var(--tx2);padding:6px 6px 7px;font-family:var(--mono);font-size:11px;text-align:center;cursor:pointer}.ap-d b{display:block;font-size:13px;color:var(--tx)}.ap-d i{display:block;height:6px;border-radius:3px;margin-top:6px}.ap-d.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.st-learned,.st-first{background:#00a888}.st-nothing{background:#4a5261}.st-looked{background:repeating-linear-gradient(135deg,#4a5261 0 3px,#15181e 3px 6px)}.st-missed{background:#e76624}
+.ap-keys{display:flex;flex-wrap:wrap;gap:4px 14px;margin:2px 0 12px;font-size:12px;color:var(--tx2)}.ap-keys i{display:inline-block;width:16px;height:7px;border-radius:3px;margin-right:6px;vertical-align:1px}
+.ap-say{font-size:20px;font-weight:700;line-height:1.35;margin:8px 0 4px;max-width:900px}.ap-why{font-size:14px;color:var(--tx2);line-height:1.55;margin:0 0 12px;max-width:900px}
+.ap-grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.ap-card{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}.ap-card h3{margin:0 0 6px;font-size:13px;color:var(--tx)}
+.ap-r{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:7px 0;font-size:13px;line-height:1.4;color:var(--tx2)}.ap-r:first-of-type{border-top:0}.ap-r b{color:var(--tx);white-space:nowrap;font-family:var(--mono);font-weight:600}.ap-r span b{white-space:normal;font-family:inherit}.ap-r small{display:block;color:var(--tx3);font-size:11.5px}
+.ap-tiles{display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr))}.ap-t{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:11px 13px}.ap-t span{display:block;font-size:12px;color:var(--tx2)}.ap-t b{display:block;font-size:23px;margin:2px 0}.ap-t small{color:var(--tx3);font-size:12px;line-height:1.4;display:block}
+.ap-chips{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.ap-chip{font-family:var(--mono);font-size:11.5px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--tx2);background:var(--bg1)}.ap-chip.on{color:#000;background:var(--acc);font-weight:800;border-color:transparent}
+.ap-svg{width:100%;height:250px;display:block;background:var(--bg1);border:1px solid var(--line);border-radius:10px;touch-action:pan-y}.ap-svg text{fill:var(--tx3);font-size:11px;font-family:var(--mono)}.ap-svg .g{stroke:#1a1d24}.ap-svg .z{stroke:#79808f}
+.ap-note{font-size:12.5px;color:var(--tx2);margin:7px 0 0;line-height:1.55;max-width:940px}.ap-note b{color:var(--tx)}
+.ap-scroll{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:640px;margin-top:6px}table.ap-tb{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:100%}.ap-tb th,.ap-tb td{padding:7px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid #14161c;font-family:var(--mono);font-size:12px}.ap-tb thead th{font-size:11px;color:var(--tx3);font-weight:600;background:#000;position:sticky;top:0;text-transform:none!important;letter-spacing:0!important}.ap-tb .n{text-align:left;font-family:inherit;white-space:normal;min-width:180px;font-size:12.5px;color:var(--tx)}
+.ap-p{font-size:11px;border-radius:999px;padding:1px 8px;border:1px solid #3a4150;color:var(--tx2);white-space:nowrap}.ap-p.ok{border-color:#00a888;color:#45d3b8}.ap-p.no{border-color:#b4511d;color:#ff9458}
+#ap-how{color:var(--tx2);font-size:13px;line-height:1.6;padding-left:18px;max-width:940px}#ap-how b{color:var(--tx)}
+#ap-tip{position:fixed;z-index:80;pointer-events:none;background:#14161c;border:1px solid #2a2f3a;border-radius:8px;padding:7px 9px;font-size:12px;color:var(--tx);max-width:300px;line-height:1.5}#ap-tip[hidden]{display:none}
+@media (max-width:1000px){.ap-tiles{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){.wrap{padding:10px 10px 30px}header.ap-top{flex-wrap:wrap;padding:10px 12px;position:static}section{scroll-margin-top:8px}header nav{display:flex;flex-wrap:wrap;gap:4px 12px}header nav a{margin-left:0}h1{font-size:19px}.ap-say{font-size:17px}.ap-grid{grid-template-columns:minmax(0,1fr)}.ap-tb .n{min-width:140px}.ap-t b{font-size:19px}}
+.wrap .jh-secbadge.float{display:none!important}
+</style></head><body data-jh-no-view="1">
+<header class="ap-top"><div class="brand"><i></i>JustHodl<span class="mut">.AI</span></div>
+<nav><a href="/">Desk</a><a href="/ai-progress.html" class="on">My AI model</a><a href="/ai.html#mai">Its predictions</a><a href="/brain.html">My brain notes</a><a href="/brain-check.html">Notes tested</a></nav></header>
+<div class="wrap" data-jh-own-order="1">
+<h1>My AI model</h1>
+<p class="sub">What it learned today, and everything up until now. A day that taught it nothing says so.</p>
+<div id="ap-status" role="status">Reading its diary…</div>
+<section id="s-day" data-jh-sec="1"><h2>Day by day <span>tap a day</span></h2><div class="ap-days" id="ap-days"></div><div class="ap-keys" id="ap-key"></div>
+  <div class="ap-say" id="ap-say"></div><p class="ap-why" id="ap-why"></p>
+  <div class="ap-grid"><div class="ap-card"><h3>What was new</h3><div id="ap-new"></div></div><div class="ap-card"><h3>What it tested</h3><div id="ap-test"></div></div><div class="ap-card"><h3>What it kept</h3><div id="ap-kept"></div></div><div class="ap-card"><h3>What it threw out, and why</h3><div id="ap-out"></div></div></div></section>
+<section id="s-total" data-jh-sec="2"><h2>Up until now <span id="ap-tot-sub"></span></h2><div class="ap-tiles" id="ap-tiles"></div></section>
+<section id="s-better" data-jh-sec="3"><h2>Is it better than on its first day?</h2><div class="ap-say" id="ap-b-say"></div><p class="ap-why" id="ap-b-why"></p><div class="ap-chips" id="ap-b-c"></div><svg class="ap-svg" id="ap-line" role="img" aria-label="Today's AI and the copy kept from its first day, on the same exam"></svg><div class="ap-keys" id="ap-b-key"></div><p class="ap-note" id="ap-b-note"></p></section>
+<section id="s-models" data-jh-sec="4"><h2>Everything it predicts <span id="ap-m-sub"></span></h2><div class="ap-scroll" id="ap-models"></div><p class="ap-note" id="ap-m-note"></p></section>
+<section id="s-ideas" data-jh-sec="5"><h2>Ideas it found in your notes and videos <span id="ap-i-sub"></span></h2><div id="ap-ideas"></div></section>
+<section id="s-how" data-jh-sec="6"><h2>How it learns, and what it can’t do</h2><ul id="ap-how"></ul></section>
+</div>
+<div id="ap-tip" hidden></div>
+<script src="/jh-ai-progress.js?v=20261227a"></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

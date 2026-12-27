@@ -35,6 +35,7 @@
     qend: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 15.5h8M13.5 13l2.5 2.5-2.5 2.5"/>',
     gavel: '<path d="M13.5 4l6.5 6.5M9.5 8L16 14.5M14.8 5.3L10.8 9.3M18.7 9.2l-4 4M12.4 11.6L4 20"/><path d="M12.5 20.5h8.5"/>',
     fin: '<path d="M4 15.5C8.5 14.5 11 6 18.5 3.5c-2 4-1.6 8.5.8 12"/><path d="M2.5 19.5c1.6-1.4 3.2-1.4 4.8 0s3.2 1.4 4.8 0 3.2-1.4 4.8 0 3.1 1.4 4.6 0"/>',
+    model: '<rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9.5 6V3M14.5 6V3M9.5 21v-3M14.5 21v-3M6 9.5H3M6 14.5H3M21 9.5h-3M21 14.5h-3"/><path d="M8.8 14l2.2-2.6 1.7 1.6 2.6-3.4"/>',
     star: '<path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.5l6-.8z"/>',
     fedbuy: '<path d="M3 9l9-5.5L21 9z"/><path d="M5.5 9v6M9.5 9v3M14.5 9v3M18.5 9v6"/><path d="M12 14v7M8.8 17.9l3.2 3.2 3.2-3.2"/>',
     repo: '<path d="M4 9a8.5 8.5 0 0 1 15-1.5M20 15a8.5 8.5 0 0 1-15 1.5"/><path d="M19.5 3.5v4.2h-4.2M4.5 20.5v-4.2h4.2"/><path d="M14.2 10c-.4-.8-1.2-1.2-2.2-1.2-1.3 0-2.2.6-2.2 1.6 0 2.2 4.4 1 4.4 3.2 0 1-.9 1.6-2.2 1.6-1 0-1.8-.4-2.2-1.2M12 7.4v9.2"/>',
@@ -330,7 +331,22 @@
         ["/investor-styles.html#s-track", "The live record"],
         ["/pick-models.html", "Picking models"],
         ["/institutional-money.html", "Institutional money"],
-        ["/wyckoff-desk.html", "Wyckoff desk"]] }];
+        ["/wyckoff-desk.html", "Wyckoff desk"]] },
+    /* Khalid, 2026-12-27 04:05 UTC: "my ai model should n have an icon under go and it should show me its progress daily as of what
+       did it learn that day and up until now". */
+    { id: "t-model", label: "My AI model", icon: "model", rgb: "57,255,20", top: true,
+      tip: "What your AI learned today and up until now: what was new, what it tested, what it kept or threw out, and whether it got better",
+      note: "One lesson a night, after the close. A day that taught it nothing says so.",
+      links: [
+        ["/ai-progress.html", "Today: what it learned, day by day"],
+        ["/ai-progress.html#s-total", "Up until now, since its first day"],
+        ["/ai-progress.html#s-better", "Is it better than on its first day?"],
+        ["/ai-progress.html#s-models", "Everything it predicts, and its exams"],
+        ["/ai-progress.html#s-ideas", "Ideas it found in your notes and videos"],
+        ["/ai-progress.html#s-how", "How it learns, and what it can't do"],
+        ["/ai.html#mai", "Its predictions and their record"],
+        ["/brain.html", "My brain notes"],
+        ["/brain-check.html", "Ideas from the notes, tested since 1996"]] }];
 
   function svg(name, cls) {
     return '<svg class="ic ' + (cls || "") + '" viewBox="0 0 24 24" aria-hidden="true">' + (SVG[name] || SVG.target) + "</svg>";

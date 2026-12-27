@@ -114,15 +114,15 @@ try {
   // Khalid, 2026-12-16: coloured buttons under Chart (Heatmaps, Watch, Favorites, Desks, Pages, Engines) sit between Chart and the heat maps.
   // Khalid 2026-12-19: GO, Chart and the coloured icons are one block he can reorder (#quick-items holds GO and Chart too).
   const block = await shell.evaluate(() => [...document.querySelectorAll('#quick-items > *')].map(x => x.dataset.icon || x.id));
-  check('GO is first, then the buy checklist (Khalid 2026-12-21: "Put the icon for it below go") the yield curves (2026-12-23: "an icon for it below go") quarter-end and expiry and the Sharadar data, the Treasury auctions Fed Treasury buying, the repo market and the famous investors (2026-12-24), then Chart, then the coloured buttons (one block), then the heat maps, then Watch', order[0] === 'quick-items' && order[1] === 'heatmaps' && order[2] === '_watch' && block[0] === 'go' && block[1] === 't-buy' && block[2] === 't-curves' && block[3] === 't-qend' && block[4] === 't-shar' && block[5] === 't-auct' && block[6] === 't-fedbuy' && block[7] === 't-repo' && block[8] === 't-famous' && block[9] === 'home' && heatN >= 12, { order: order.slice(0, 6), block: block.slice(0, 10), heatN });
+  check('GO is first, then the buy checklist (Khalid 2026-12-21: "Put the icon for it below go") the yield curves (2026-12-23: "an icon for it below go") quarter-end and expiry and the Sharadar data, the Treasury auctions Fed Treasury buying, the repo market, the famous investors (2026-12-24) and his AI model (2026-12-27), then Chart, then the coloured buttons (one block), then the heat maps, then Watch', order[0] === 'quick-items' && order[1] === 'heatmaps' && order[2] === '_watch' && block[0] === 'go' && block[1] === 't-buy' && block[2] === 't-curves' && block[3] === 't-qend' && block[4] === 't-shar' && block[5] === 't-auct' && block[6] === 't-fedbuy' && block[7] === 't-repo' && block[8] === 't-famous' && block[9] === 't-model' && block[10] === 'home' && heatN >= 12, { order: order.slice(0, 6), block: block.slice(0, 11), heatN });
   const quick = await shell.evaluate(() => [...document.querySelectorAll('#quick-items [data-quick]')].map(b => ({ q: b.dataset.quick, label: b.textContent.trim(), border: getComputedStyle(b).borderTopColor, icon: getComputedStyle(b.querySelector('svg')).color, svg: b.querySelector('svg').innerHTML.slice(0, 40), h: b.offsetHeight })));
   // Khalid 2026-12-16 23:31 UTC: Economic calendar, News, Stock scanner and Stock analysis buttons, each its own colour.
   // Khalid 2026-12-17: a Strategies button right below Heatmaps.
   // Khalid 2026-12-19: "Put an icon for each tools category below go and other icosn": six tools categories after Engines.
   check('eighteen coloured buttons under Chart: Heatmaps, Strategies, Watch, Favorites, Economic calendar, News, Stock scanner, Stock analysis, Desks, Pages, Engines, then Proven tools (2026-12-21: proven tools first), Risk tools, Timing tools, Picking models, Score & alerts, Allocation, Turns & cycles, Earnings growth, each its own colour',
     // Khalid 2026-12-21 "Put the icon for it below go": the buy checklist sits first, right under GO, ahead of Chart and the rest
-    quick.map(x => x.q).join() === 't-buy,t-curves,t-qend,t-shar,t-auct,t-fedbuy,t-repo,t-famous,heatmaps,strategies,_watch,_fav,calendar,news,scanner,analysis,desks,pages,engines,t-proven,t-risk,t-timing,t-picks,t-score,t-alloc,t-turns,t-earn,t-regime,t-decide' && /^Buy checklist/.test(quick[0].label) && /^Yield curves/.test(quick[1].label) && /^Quarter-end/.test(quick[2].label) && /^Sharadar data/.test(quick[3].label) && /^Treasury auctions/.test(quick[4].label) && /^Fed Treasury buying/.test(quick[5].label) && /^Repo market/.test(quick[6].label) && /^Famous investors/.test(quick[7].label) && /^Heatmaps/.test(quick[8].label) && /^Strategies/.test(quick[9].label) && /^Engines/.test(quick[18].label) && /^Proven tools/.test(quick[19].label) && /^Risk tools/.test(quick[20].label) && /^Turns/.test(quick[25].label) && /^Earnings growth/.test(quick[26].label) && /^Market regime/.test(quick[27].label) && /^Final decisions/.test(quick[28].label)
-      && new Set(quick.map(x => x.icon)).size === 29 && new Set(quick.map(x => x.border)).size === 29 && new Set(quick.map(x => x.svg)).size === 29 && quick.every(x => x.h >= 30), quick);
+    quick.map(x => x.q).join() === 't-buy,t-curves,t-qend,t-shar,t-auct,t-fedbuy,t-repo,t-famous,t-model,heatmaps,strategies,_watch,_fav,calendar,news,scanner,analysis,desks,pages,engines,t-proven,t-risk,t-timing,t-picks,t-score,t-alloc,t-turns,t-earn,t-regime,t-decide' && /^Buy checklist/.test(quick[0].label) && /^Yield curves/.test(quick[1].label) && /^Quarter-end/.test(quick[2].label) && /^Sharadar data/.test(quick[3].label) && /^Treasury auctions/.test(quick[4].label) && /^Fed Treasury buying/.test(quick[5].label) && /^Repo market/.test(quick[6].label) && /^Famous investors/.test(quick[7].label) && /^My AI model/.test(quick[8].label) && /^Heatmaps/.test(quick[9].label) && /^Strategies/.test(quick[10].label) && /^Engines/.test(quick[19].label) && /^Proven tools/.test(quick[20].label) && /^Risk tools/.test(quick[21].label) && /^Turns/.test(quick[26].label) && /^Earnings growth/.test(quick[27].label) && /^Market regime/.test(quick[28].label) && /^Final decisions/.test(quick[29].label)
+      && new Set(quick.map(x => x.icon)).size === 30 && new Set(quick.map(x => x.border)).size === 30 && new Set(quick.map(x => x.svg)).size === 30 && quick.every(x => x.h >= 30), quick);
   await windowShot('00b-coloured-buttons');
   // Khalid 2026-12-16 18:12: the buttons open only their own section, never the whole left bar. Fold the left bar and
   // check that Watch and Heatmaps open a panel with only that section while the left bar stays folded.
@@ -179,6 +179,8 @@ try {
     ['t-repo', /Repo market/, '00j16-repo-market-panel', (r) => r.links >= 10, 'the repo page and its sections'],
     // Khalid 2026-12-24 19:03 UTC: "build an engine that would pick stocks and etfs ... based on different famous investors style"
     ['t-famous', /Famous investors/, '00j17-famous-investors-panel', (r) => r.links >= 8, 'the famous investors page and its sections'],
+    // Khalid 2026-12-27 04:05 UTC: "my ai model should have an icon under go and it should show me its progress daily"
+    ['t-model', /My AI model/, '00j18-my-ai-model-panel', (r) => r.links >= 8, 'the diary of his AI model, its predictions and the brain notes'],
   ];
   for (const [q, re, shot, ok, what] of QP) {
     await shell.locator(`#quick-items [data-quick="${q}"]`).click();
@@ -255,14 +257,14 @@ try {
       || await shell.evaluate(() => [...document.querySelectorAll('#quick-items > *')].map(x => x.dataset.icon));
     const saved = await shell.evaluate(() => jh.init().then(s => s && s.prefs && s.prefs.iconOrder));
     const panelOpen = await shell.evaluate(() => !!document.getElementById('qpanel'));
-    check('dragging the Risk tools icon above GO moves it there, and the app keeps that order (a drag opens nothing)', after[0] === 't-risk' && after[1] === 'go' && after[2] === 't-buy' && after[3] === 't-curves' && after[4] === 't-qend' && after[5] === 't-shar' && after[6] === 't-auct' && after[7] === 't-fedbuy' && after[8] === 't-repo' && after[9] === 't-famous' && after[10] === 'home' && !!saved && saved.order[0] === 't-risk' && saved.ts > 0 && !panelOpen, { after: after.slice(0, 11), saved: saved && saved.order.slice(0, 3), from, panelOpen });
+    check('dragging the Risk tools icon above GO moves it there, and the app keeps that order (a drag opens nothing)', after[0] === 't-risk' && after[1] === 'go' && after[2] === 't-buy' && after[3] === 't-curves' && after[4] === 't-qend' && after[5] === 't-shar' && after[6] === 't-auct' && after[7] === 't-fedbuy' && after[8] === 't-repo' && after[9] === 't-famous' && after[10] === 't-model' && after[11] === 'home' && !!saved && saved.order[0] === 't-risk' && saved.ts > 0 && !panelOpen, { after: after.slice(0, 12), saved: saved && saved.order.slice(0, 3), from, panelOpen });
     await windowShot('00k-icon-dragged');
     await shell.locator('#quick-items [data-quick="t-risk"]').click();
     const opened = await until(() => shell.evaluate(() => !!document.querySelector('#qpanel .qp-h.q-t-risk')), 5000, 200);
     check('after a drag a plain click on the icon still opens it', !!opened);
     await shell.locator('#qpanel [data-qclose]').click();
     await shell.locator('#q-reset').click();
-    const back = await until(() => shell.evaluate(() => { const b = [...document.querySelectorAll('#quick-items > *')].map(x => x.dataset.icon); return b[0] === 'go' && b[1] === 't-buy' && b[2] === 't-curves' && b[3] === 't-qend' && b[4] === 't-shar' && b[5] === 't-auct' && b[6] === 't-fedbuy' && b[7] === 't-repo' && b[8] === 't-famous' && b[9] === 'home' && b[22] === 't-risk' && !document.getElementById('q-reset') ? b : null; }), 5000, 200);
+    const back = await until(() => shell.evaluate(() => { const b = [...document.querySelectorAll('#quick-items > *')].map(x => x.dataset.icon); return b[0] === 'go' && b[1] === 't-buy' && b[2] === 't-curves' && b[3] === 't-qend' && b[4] === 't-shar' && b[5] === 't-auct' && b[6] === 't-fedbuy' && b[7] === 't-repo' && b[8] === 't-famous' && b[9] === 't-model' && b[10] === 'home' && b[23] === 't-risk' && !document.getElementById('q-reset') ? b : null; }), 5000, 200);
     const saved2 = await shell.evaluate(() => jh.init().then(s => s && s.prefs && s.prefs.iconOrder));
     check('Default icon order puts every icon back in its first place', !!back && saved2 && saved2.order.length === 0, { back: back && back.slice(0, 3), saved2 });
   }
@@ -1355,6 +1357,21 @@ try {
     check('who is buying draws in the app: S&P 500 first, insiders and big funds over the years, ETFs and the record (or the first run is still to come)', !!v && (v.waiting || (v.first === 'S&P 500' && v.ins && v.funds && v.etf >= 20 && v.rec >= 3)), v || (st && st.title));
     await sleep(2000);
     await windowShot('19k9-who-buys');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
+
+  // ---- My AI model (Khalid, Dec 27 04:05 UTC: "show me its progress daily as of what did it learn that day and up until now") ----
+  { const href = '/ai-progress.html';
+    const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);
+    check('My AI model is in the menu', all.includes(href), all.length);
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href) ? x : null; }, 60000, 1000);
+    const js = "(function(){if(document.documentElement.getAttribute('data-ap-ready')!=='1')return '';var n=function(s){return document.querySelectorAll(s).length};return JSON.stringify({days:n('#ap-days .ap-d'),say:document.getElementById('ap-say').textContent,fresh:n('#ap-new .ap-r'),tiles:n('#ap-tiles .ap-t'),rows:n('#ap-models tbody tr'),better:document.getElementById('ap-b-say').textContent})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('My AI model draws in the app: every day since Dec 24, what it learned, the running total and every prediction', !!v && v.days >= 3 && v.say.length > 10 && v.fresh >= 1 && v.tiles === 8 && v.rows >= 14 && v.better.length > 5, v || (st && st.title));
+    await sleep(1500);
+    await windowShot('19k12-my-ai-model');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
 
