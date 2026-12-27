@@ -155,11 +155,12 @@ def sentences(text):
         at = [m.start() for m in START.finditer(s)] + [len(s)]
         for i, j in zip(at, at[1:]):
             m = SAID.search(s, i, j)
-            if m:
-                w0 = START.match(s, i).group(0)
-                a, b = s[i + len(w0):m.start()].split(), s[m.end():j].split()
-                if 2 <= len(a) <= 16 and b:
-                    yield "%s %s, %s" % (w0, " ".join(a), " ".join(b[:12]))
+            w0 = START.match(s, i).group(0)
+            a, b = (s[i + len(w0):m.start()].split(), s[m.end():j].split()) if m else ([], [])
+            if 2 <= len(a) <= 16 and b:
+                yield "%s %s, %s" % (w0, " ".join(a), " ".join(b[:12]))
+            else:                                        # "when the dollar rises gold falls": no joining word, pairs() looks for the turn
+                yield " ".join(s[i:j].split()[:24])
 
 
 def flat(text):
@@ -189,6 +190,27 @@ def market_ideas(text):
     return out
 
 
+ENDS = re.compile(r"\b(?:recession|crash|crisis)\b", re.I)
+AND = re.compile(r"\b(?:and|or|while|as|with|versus|vs\.?|against|like|plus|but|than|of|in|for|from|to)\s+(?:the |a |an |us |u\.s\. )*$", re.I)
+
+
+def turn(s):
+    """where 'the VIX goes above 40 the S&P 500 is higher' turns from its cause to its effect: at the second thing named, once
+    something has happened to the first; None when the two are only listed together."""
+    at = sorted((m.start(), m.end()) for m in [m for rx, _ in SUBJECTS for m in rx.finditer(s)] + list(ENDS.finditer(s)))
+    if not at:
+        return None
+    end = at[0][1]
+    for a, b in at[1:]:
+        if a < end:
+            end = max(end, b) if a == at[0][0] else end
+            continue
+        mid = s[end:a]
+        if (UP.search(mid) or DOWN.search(mid) or ABOVE.search(mid) or BELOW.search(mid) or re.search(r"invert|steepen", mid, re.I)) and not AND.search(mid):
+            return a
+    return None
+
+
 def pairs(s):
     """ways to cut one sentence into (cause, the joining words, effect)."""
     w = WHEN.search(s)
@@ -199,6 +221,9 @@ def pairs(s):
             yield rest[:m.start()], m.group(0), rest[m.end():]
         if w.start() > 8:
             yield rest, "", s[:w.start()]
+        t = turn(rest)
+        if t:
+            yield rest[:t], "", " ".join(rest[t:].split()[:12])
         return
     for m in LEADS.finditer(s):
         if m.group(0) != ",":

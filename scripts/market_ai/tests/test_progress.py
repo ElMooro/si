@@ -83,6 +83,16 @@ class Speech(unittest.TestCase):
         got = {(r["expr"], r["target"], r["dir"]) for r in I.market_ideas(self.TALK)}
         self.assertEqual(got, {("t10y2y < 0", "rec12", 1), ("vix > 40", "spx_12m", 1)})
 
+    def test_a_cause_and_its_effect_without_a_joining_word(self):
+        one = lambda t: [(r["expr"], r["target"], r["dir"]) for r in I.market_ideas(t)]  # noqa: E731
+        self.assertEqual(one("when the VIX goes above 40 the S&P 500 is higher twelve months later"), [("vix > 40", "spx_12m", 1)])
+        self.assertEqual(one("every time the dollar rises gold falls over the next year"), [("pct(dxy, 6) > 5", "gold_12m", -1)])
+        self.assertEqual(one("every time the yield curve inverts we get a recession within a year"), [("t10y2y < 0", "rec12", 1)])
+        for t in ("when the dollar rises and gold falls i stay out", "when stocks fall with bonds i sleep badly", "when i look at gold the dollar comes to mind", "when oil rises i drive less than the market"):
+            self.assertEqual(one(t), [], t)
+        talk = "look folks " * 40 + "and when the dollar rises gold falls over the next year and that is just how it goes my friends " + "so there you have it " * 20
+        self.assertEqual(one(talk), [("pct(dxy, 6) > 5", "gold_12m", -1)])
+
     def test_caption_lines_and_times(self):
         w = self.TALK.split()
         lines = "\n".join("%d:%02d %s" % (i // 60, i % 60, " ".join(w[i:i + 5])) for i in range(0, len(w), 5))
