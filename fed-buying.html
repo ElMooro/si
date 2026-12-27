@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fed Treasury buying — what the Fed bought today, what it owns and what it plans — JustHodl AI</title>
-<meta name="description" content="How much US Treasury debt the Federal Reserve bought on the day, its purchases so far this year beside what it owns, and the New York Fed's own schedule of what comes next, with every purchase since 2005 and its holdings since the early 1990s.">
+<meta name="description" content="How much US Treasury debt the Federal Reserve bought on the day, its purchases so far this year beside what it owns, and the New York Fed's own schedule of what comes next, with every purchase since 2005 and its holdings since the early 1990s. Also the Fed's repo, reverse repo and central bank swaps, day by day and back to 1996.">
 <meta name="jh-primary-engine" content="justhodl-fed-buying">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><path d='M14 42L50 18l36 24z' fill='%2386efac'/><path d='M50 50v26M38 66l12 13 12-13' fill='none' stroke='%2386efac' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <style>
@@ -35,10 +35,12 @@ table.fb-t{border-collapse:separate;border-spacing:0;font-family:var(--mono);fon
 .fb-years td{text-align:center;padding:4px 3px;min-width:36px;font-size:10.5px;border:1px solid #000;border-radius:4px}.fb-years thead th{text-align:center}.fb-years tr[data-y]{cursor:pointer}.fb-years tr.on th.n{color:var(--acc)}
 .fb-sh{display:inline-block;width:70px;height:8px;border-radius:4px;background:#17293f;vertical-align:1px;overflow:hidden}.fb-sh.w{width:60px;background:none}.fb-sh i{display:block;height:100%;background:#338ced;border-radius:4px}
 #fb-tip{position:fixed;z-index:80;pointer-events:none;background:#14161c;border:1px solid #2a2f3a;border-radius:8px;padding:7px 9px;font-family:var(--mono);font-size:11.5px;color:var(--tx);max-width:320px;line-height:1.55}#fb-tip[hidden]{display:none}#fb-tip b{color:#fff}#fb-tip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
-#fb-method ul,#fb-prog-t{color:var(--tx2);font-size:12.5px;line-height:1.6;padding-left:18px;max-width:1100px}#fb-method b,#fb-prog-t b{color:var(--tx)}
-@media (max-width:1100px){.fb-hero{grid-template-columns:1fr 1fr}.fb-two{grid-template-columns:minmax(0,1fr)}}
+.fb-three{grid-template-columns:repeat(3,minmax(0,1fr))}.fb-three .big{font-size:22px}.fb-three .pair a{text-decoration:none;font-size:12px}.fb-t td.v{color:var(--tx);font-weight:700}
+#fb-method ul,#fb-prog-t,#fm-times-t{color:var(--tx2);font-size:12.5px;line-height:1.6;padding-left:18px;max-width:1100px}#fb-method b,#fb-prog-t b,#fm-times-t b{color:var(--tx)}
+@media (max-width:1100px){.fb-hero{grid-template-columns:1fr 1fr}.fb-three{grid-template-columns:repeat(3,minmax(0,1fr))}.fb-two{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){.wrap{padding:10px 10px 30px}header.fb-top{flex-wrap:wrap;padding:10px 12px;position:static}section{scroll-margin-top:8px}header nav{display:flex;flex-wrap:wrap;gap:4px 12px}header nav a{margin-left:0}h1{font-size:19px}
   .fb-svg.h340{height:290px}.fb-svg.h300{height:250px}.fb-items .r{grid-template-columns:minmax(0,1fr) auto;gap:3px 10px}.fb-items .b{grid-column:1/3;grid-row:2}.fb-items .mut{grid-column:1/3}.fb-t th.n{max-width:140px;white-space:normal;font-size:11px;line-height:1.3}.fb-t th.n.d{white-space:nowrap}.fb-years td{min-width:30px}}
+@media (max-width:860px){.fb-three{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){.fb-hero{grid-template-columns:minmax(0,1fr)}}
 .wrap .jh-secbadge.float{display:none!important}
 </style></head><body data-jh-no-view="1">
@@ -46,9 +48,10 @@ table.fb-t{border-collapse:separate;border-spacing:0;font-family:var(--mono);fon
 <nav><a href="/">Desk</a><a href="/fed-buying.html" class="on">Fed Treasury buying</a><a href="/auctions.html">Treasury auctions</a><a href="/treasury-buyers.html">Who buys Treasuries</a><a href="/securities-held-outright.html">All Fed holdings</a><a href="/repo.html">Repo</a></nav></header>
 <div class="wrap" data-jh-own-order="1">
 <h1>Fed Treasury buying</h1>
-<p class="sub">What the Federal Reserve bought on the day, how much it has bought and owns, and what it says it will buy next. Every figure is the New York Fed’s own.</p>
+<p class="sub">What the Federal Reserve bought on the day, how much it has bought and owns, and what it says it will buy next. Below that, the cash it lends and takes in: repo, reverse repo and swaps. Every figure is the Fed’s own.</p>
 <div id="fb-status">Reading the figures…</div>
-<section id="s-today" data-jh-sec="1"><h2>Today</h2><div id="fb-read"></div><div id="fb-hero" class="fb-hero"></div></section>
+<section id="s-today" data-jh-sec="1"><h2>Today</h2><div id="fb-read"></div><div id="fb-hero" class="fb-hero"></div>
+  <h2>Cash it lends, cash it takes in</h2><p class="fb-note" id="fb-money-read" style="margin:0 0 10px;font-size:13.5px">Reading repo, reverse repo and swaps…</p><div id="fb-money" class="fb-hero fb-three"></div></section>
 
 <section id="s-day" data-jh-sec="2"><h2>What it bought <span id="fb-day-sub"></span></h2><div id="fb-day"></div></section>
 
@@ -64,27 +67,55 @@ table.fb-t{border-collapse:separate;border-spacing:0;font-family:var(--mono);fon
   <div class="fb-bar"><div class="fb-chips" id="fb-line"></div><div class="fb-chips" id="fb-mode"></div><div class="fb-chips" id="fb-range"></div></div><div class="fb-keys" id="fb-hist-key"></div>
   <svg class="fb-svg h340" id="fb-hist" role="img" aria-label="The Fed's Treasury holdings over time"></svg><svg class="fb-svg h120" id="fb-spx" role="img" aria-label="The S&amp;P 500 on the same dates"></svg><p class="fb-note" id="fb-hist-note"></p></section>
 
-<section id="s-months" data-jh-sec="6"><h2>Every purchase since 2005 <span>by how long the bonds had left to run; tap a month to see its year day by day</span></h2>
+<section id="s-money" data-jh-sec="6"><h2>Repo, reverse repo and swaps <span>loans that come back, not purchases</span></h2>
+  <div class="fb-scroll" id="fb-levels"></div><p class="fb-note" id="fb-levels-note"></p>
+  <h2>All three together <span>cash put in less cash taken out</span></h2><div class="fb-bar"><div class="fb-chips" id="fm-net-line"></div><div class="fb-chips" id="fm-net-mode"></div><div class="fb-chips" id="fm-net-range"></div></div><div class="fb-keys" id="fm-net-key"></div>
+  <svg class="fb-svg h300" id="fm-net" role="img" aria-label="Repo and swaps less reverse repo over time"></svg><svg class="fb-svg h120" id="fm-net-spx" role="img" aria-label="The S&amp;P 500 on the same dates"></svg><p class="fb-note" id="fm-net-note"></p></section>
+
+<section id="s-repo" data-jh-sec="7"><h2>Repo <span>the Fed lends cash overnight against bonds; it shoots up when cash runs short</span></h2>
+  <div class="fb-bar"><div class="fb-chips" id="fm-repo-line"></div><div class="fb-chips" id="fm-repo-mode"></div><div class="fb-chips" id="fm-repo-range"></div></div><div class="fb-keys" id="fm-repo-key"></div>
+  <svg class="fb-svg h300" id="fm-repo" role="img" aria-label="The Fed's repo lending over time"></svg><svg class="fb-svg h120" id="fm-repo-spx" role="img" aria-label="The S&amp;P 500 on the same dates"></svg><p class="fb-note" id="fm-repo-note"></p>
+  <h2>Repo day by day <span><select id="fm-repo-year" class="fb-pick" aria-label="Choose a year"></select></span></h2><svg class="fb-svg h200" id="fm-repo-days" role="img" aria-label="Each working day of the chosen year"></svg><p class="fb-note" id="fm-repo-days-note"></p></section>
+
+<section id="s-rrp" data-jh-sec="8"><h2>Reverse repo <span>others leave cash at the Fed overnight; it swells when there is too much cash</span></h2>
+  <div class="fb-bar"><div class="fb-chips" id="fm-rrp-line"></div><div class="fb-chips" id="fm-rrp-mode"></div><div class="fb-chips" id="fm-rrp-range"></div></div><div class="fb-keys" id="fm-rrp-key"></div>
+  <svg class="fb-svg h300" id="fm-rrp" role="img" aria-label="Cash parked in the Fed's reverse repo over time"></svg><svg class="fb-svg h120" id="fm-rrp-spx" role="img" aria-label="The S&amp;P 500 on the same dates"></svg><p class="fb-note" id="fm-rrp-note"></p>
+  <h2>Reverse repo day by day <span><select id="fm-rrp-year" class="fb-pick" aria-label="Choose a year"></select></span></h2><svg class="fb-svg h200" id="fm-rrp-days" role="img" aria-label="Each working day of the chosen year"></svg><p class="fb-note" id="fm-rrp-days-note"></p></section>
+
+<section id="s-swaps" data-jh-sec="9"><h2>Swaps <span>the Fed lends dollars to foreign central banks, which lend them to their own banks</span></h2>
+  <div class="fb-bar"><div class="fb-chips" id="fm-swaps-line"></div><div class="fb-chips" id="fm-swaps-mode"></div><div class="fb-chips" id="fm-swaps-range"></div></div><div class="fb-keys" id="fm-swaps-key"></div>
+  <svg class="fb-svg h300" id="fm-swaps" role="img" aria-label="Dollars lent to foreign central banks over time"></svg><svg class="fb-svg h120" id="fm-swaps-spx" role="img" aria-label="The S&amp;P 500 on the same dates"></svg><p class="fb-note" id="fm-swaps-note"></p>
+  <h2>Swaps day by day <span><select id="fm-swaps-year" class="fb-pick" aria-label="Choose a year"></select></span></h2><svg class="fb-svg h200" id="fm-swaps-days" role="img" aria-label="Each working day of the chosen year"></svg><p class="fb-note" id="fm-swaps-days-note"></p>
+  <h2>Who has drawn dollars</h2><div class="fb-scroll" id="fm-banks"></div><p class="fb-note" id="fm-banks-note"></p></section>
+
+<section id="s-times" data-jh-sec="10"><h2>When it mattered <span>the highest day of each tool in every scare since 1999</span></h2><div class="fb-scroll" id="fm-times"></div><ul id="fm-times-t"></ul></section>
+
+<section id="s-numbers" data-jh-sec="11"><h2>Every number since 1996</h2><div class="fb-bar"><div class="fb-chips" id="fm-grain"></div><button type="button" class="fb-chip" id="fm-csv">Save as a spreadsheet file</button></div>
+  <div class="fb-scroll" id="fm-num"></div><div class="fb-bar"><button type="button" class="fb-chip" id="fm-more" hidden></button></div><p class="fb-note" id="fm-num-note"></p>
+  <p class="fb-note">What repo costs today, who lends and who borrows in the whole market is on <a href="/repo.html">Repo market</a>.</p></section>
+
+<section id="s-months" data-jh-sec="12"><h2>Every purchase since 2005 <span>by how long the bonds had left to run; tap a month to see its year day by day</span></h2>
   <div class="fb-bar"><div class="fb-chips" id="fb-mon-m"></div></div>
   <svg class="fb-svg h300" id="fb-mon" role="img" aria-label="Purchases and sales month by month"></svg><div class="fb-keys" id="fb-mon-key"></div>
   <h2>Day by day <span><select id="fb-year" class="fb-pick" aria-label="Choose a year"></select></span></h2>
   <svg class="fb-svg h200" id="fb-days" role="img" aria-label="Purchases and sales on each day of the chosen year"></svg><p class="fb-note" id="fb-days-note"></p>
   <h2>Every month at a glance <span>billions of dollars bought less sold; orange = sold more</span></h2><div class="fb-scroll" id="fb-heat"></div></section>
 
-<section id="s-flow" data-jh-sec="7"><h2>Why its holdings moved, year by year</h2><svg class="fb-svg h300" id="fb-flow" role="img" aria-label="Each year's purchases, rollovers, sales and bonds falling due"></svg><div class="fb-keys" id="fb-flow-key"></div><p class="fb-note" id="fb-flow-note"></p></section>
+<section id="s-flow" data-jh-sec="13"><h2>Why its holdings moved, year by year</h2><svg class="fb-svg h300" id="fb-flow" role="img" aria-label="Each year's purchases, rollovers, sales and bonds falling due"></svg><div class="fb-keys" id="fb-flow-key"></div><p class="fb-note" id="fb-flow-note"></p></section>
 
-<section id="s-due" data-jh-sec="8"><h2>What falls due over the next year <span>week by week</span></h2><svg class="fb-svg" id="fb-due" role="img" aria-label="The Fed's Treasuries falling due each week"></svg><div class="fb-keys" id="fb-due-key"></div><p class="fb-note" id="fb-due-note"></p></section>
+<section id="s-due" data-jh-sec="14"><h2>What falls due over the next year <span>week by week</span></h2><svg class="fb-svg" id="fb-due" role="img" aria-label="The Fed's Treasuries falling due each week"></svg><div class="fb-keys" id="fb-due-key"></div><p class="fb-note" id="fb-due-note"></p></section>
 
-<section id="s-issues" data-jh-sec="9"><h2>How much of each issue the Fed owns</h2><div class="fb-two"><div><svg class="fb-svg h220" id="fb-band" role="img" aria-label="Fed holdings by the share it owns of each issue"></svg><p class="fb-note" id="fb-iss-note"></p></div><div class="fb-scroll" id="fb-top" style="max-height:330px"></div></div></section>
+<section id="s-issues" data-jh-sec="15"><h2>How much of each issue the Fed owns</h2><div class="fb-two"><div><svg class="fb-svg h220" id="fb-band" role="img" aria-label="Fed holdings by the share it owns of each issue"></svg><p class="fb-note" id="fb-iss-note"></p></div><div class="fb-scroll" id="fb-top" style="max-height:330px"></div></div></section>
 
-<section id="s-prog" data-jh-sec="10"><h2>Past buying programmes and what markets did <span>the S&amp;P 500 from first day to last, its lowest point, and the six months after</span></h2><div class="fb-scroll" id="fb-prog"></div><ul id="fb-prog-t"></ul></section>
+<section id="s-prog" data-jh-sec="16"><h2>Past buying programmes and what markets did <span>the S&amp;P 500 from first day to last, its lowest point, and the six months after</span></h2><div class="fb-scroll" id="fb-prog"></div><ul id="fb-prog-t"></ul></section>
 
-<section id="s-test" data-jh-sec="11"><h2>Is Fed buying a signal?</h2><div class="fb-scroll" id="fb-test"></div><p class="fb-note" id="fb-test-note"></p></section>
+<section id="s-test" data-jh-sec="17"><h2>Is Fed buying a signal?</h2><div class="fb-scroll" id="fb-test"></div><p class="fb-note" id="fb-test-note"></p></section>
 
-<section id="s-method" data-jh-sec="12"><h2>Method, limits and sources</h2><div id="fb-method"></div></section>
+<section id="s-method" data-jh-sec="18"><h2>Method, limits and sources</h2><div id="fb-method"></div></section>
 </div>
 <div id="fb-tip" hidden></div>
-<script src="/jh-fed-buying.js?v=20261224d"></script>
+<script src="/jh-fed-buying.js?v=20261227a"></script>
+<script src="/jh-fed-money.js?v=20261227a"></script>
 <script src="/jh-nav-drawer.js" defer></script>
 <script src="/sidebar.js" defer></script>
 </body></html>
