@@ -23,7 +23,7 @@ def _run(path):
 
 def test_the_three_engine_suites_pass():
     assert "19 tests, 0 failed" in _run(WEIGHTS / "tests/run_tests.py")
-    assert "8 tests, 0 failed" in _run(WARROOM / "tests/run_tests.py")
+    assert "9 tests, 0 failed" in _run(WARROOM / "tests/run_tests.py")
     assert "4 tests, 0 failed" in _run(GRID / "tests/run_tests.py")
 
 
