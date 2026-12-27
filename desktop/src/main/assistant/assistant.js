@@ -42,7 +42,7 @@ function split(t) { return one(t).replace(ABBR, (m) => m.slice(0, -1) + HID).rep
 // a chart can bear out a figure, never a reason
 const CAUSE = /\b(?:due to|because|on fears|fears? (?:of|that)|amid|driven by|thanks to|after|caused|as (?:the|a|investors|traders)|owing to|on (?:hopes|bets|worries|concerns))\b/i;
 const LOWER = /^(?:The|A|An|It|Its|This|These|Those|There|Some|Many|Most|Higher|Lower|Strong|Stronger|Weak|Weaker|Rising|Falling|Investors|Traders|Analysts|Markets|Stocks|Demand|Gold|Oil|Bets|Expectations)\b/;
-function credit(t, W) { if (!W.length || EMPTY.test(t) || W.some((w) => t.toLowerCase().includes(String(w.n).toLowerCase().replace(/\.(?:com|org|net)$/, ''))) ) return t; return `According to ${W[0].n}, ${LOWER.test(t) ? t[0].toLowerCase() + t.slice(1) : t}`; }
+function credit(t, W) { if (!W.length || /^according to\b/i.test(t) || EMPTY.test(t) || W.some((w) => t.toLowerCase().includes(String(w.n).toLowerCase().replace(/\.(?:com|org|net)$/, ''))) ) return t; return `According to ${W[0].n}, ${LOWER.test(t) ? t[0].toLowerCase() + t.slice(1) : t}`; }
 // "the facts do not say": kept only when there is nothing else to tell
 const EMPTY = /\b(?:facts?|sources?|pages?|articles?|justhodl(?:'s (?:data|figures))?)\b[^.]{0,40}\b(?:do(?:es)?(?: not|n'?t)|ha(?:s|ve) no|contains? no|are no|is no)\b|\bthere (?:is|are) no (?:specific|figures?|facts?|information|data)|\bnearest facts?\b|^neither /i;
 // a small model repeats itself: a sentence with no figure that wasn't given yet and mostly the same words is left out
