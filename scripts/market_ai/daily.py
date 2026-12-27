@@ -23,6 +23,7 @@ import grades as G  # noqa: E402
 import learn as L  # noqa: E402
 import mistakes as E  # noqa: E402
 import models as M  # noqa: E402
+import progress as D  # noqa: E402
 import series as Q  # noqa: E402
 import sources  # noqa: E402
 import stocks as K  # noqa: E402
@@ -31,7 +32,7 @@ import targets as T  # noqa: E402
 import versions as V  # noqa: E402
 import web  # noqa: E402
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 DOC, CALLS, PCALLS, GRADES = "data/market-ai.json", S.PUB + "calls/%s.json", S.PRIV + "calls/%s.json", S.PRIV + "grades.json"
 HIST, STAND, LOG = S.PUB + "history.json", S.PRIV + "standing.json", S.PRIV + "log.json"
 ORDER = "each on everything"
@@ -128,7 +129,7 @@ def ways_of(P, sc, kind, target, k, notes_like, web_kept, last):
     return out
 
 
-def names_part(kind, stand, new, news, notes_like, done, dry):
+def names_part(kind, stand, new, news, notes_like, done, dry, closed=False):
     method, target, k = STUDIED[kind]
     P = K.panel(kind, log=log, late=k)
     fit, n, last = C.METHODS["trees"], P["ok"].shape[1], P["last"]                    # last: the newest finished month
@@ -153,12 +154,18 @@ def names_part(kind, stand, new, news, notes_like, done, dry):
     f2, b2, _ = C.teach(P, target, fit, k, span[0] - 1)
     fresh = {"made": news["as_of"], "recipe": [method, "its own prices, statements and insiders"], "lessons": m, "month": P["months"][last], "live": {"n": names, "m": b.model_to_string()},
              "exam": {"n": names, "m": b2.model_to_string()}}
+    day1 = D.first_version(kind)
+    a_first = ic(C.score(P, booster(day1["exam"])[0], span)) if day1 else None
     a_new = ic(C.score(P, f2, span))
     a_old = ic(C.score(P, booster(cur["exam"])[0], span)) if cur else None
-    if a_old is None or a_new >= a_old - 1e-9:
+    if closed and cur:                                            # no new closes, so nothing new to learn the ranking from
+        use, what = cur, "closed"
+    elif a_old is None or a_new >= a_old - 1e-9:
         use, what = fresh, "first" if not cur else "new"
     else:
         use, what = cur, "kept"
+    news["diary"].append({"id": kind, "name": "Ranking of stocks" if kind == "stocks" else "Ranking of ETFs", "what": what, "now": r4(a_new if use is fresh else a_old), "tried": r4(a_new), "was": r4(a_old), "first": r4(a_first), "usual": None, "better": "higher",
+                          "lessons": m, "since": use["made"]})
     news["learning"].append({"id": kind, "what": what, "exam_new": r4(a_new), "exam_old": r4(a_old), "lessons": m, "in_use": use["made"], "better": "higher"})
     if use is fresh:
         new[kind] = fresh
@@ -168,6 +175,8 @@ def names_part(kind, stand, new, news, notes_like, done, dry):
     web_kept = None
     if kind == "stocks":
         web_kept = S.get(attention.KEPT, S.PRIVATE)
+        full = lambda k: sum(len(v) > 24 for v in ((k or {}).get("v") or {}).values())  # noqa: E731
+        news["companies"] = [full(web_kept), full(web_kept)]
         try:
             by_size = np.argsort(-np.nan_to_num(P["feats"]["size"][:, -1], nan=-9))         # the largest first: they are asked first
             seen = [P["names"][i] for i in by_size if P["ok"][i, -40:].any()]
@@ -176,6 +185,7 @@ def names_part(kind, stand, new, news, notes_like, done, dry):
                 S.put(attention.KEPT, web_kept, S.PRIVATE)
         except Exception as ex:  # noqa: BLE001 - the web is a guest here: without it the day goes on
             log("company lookups:", type(ex).__name__)
+        news["companies"][1] = full(web_kept)
     ways = ways_of(P, sc, kind, target, k, notes_like, web_kept, last)
     hz = "fwd3" if k == 3 else "fwd1"
     tests = {w: {"dev": E.helped(P, s, sc, hz, P["ok"], "2005", "2010-12"), "unseen": E.helped(P, s, sc, hz, P["ok"])} for w, s in ways.items() if w != BASE}
@@ -185,6 +195,10 @@ def names_part(kind, stand, new, news, notes_like, done, dry):
     if nxt or way not in ways:
         way = nxt or BASE
     news["ways"][kind] = way
+    news["helps"] += [{"what": w, "on": "Ranking of stocks" if kind == "stocks" else "Ranking of ETFs"} for w, t in tests.items() if t["unseen"] and t["unseen"]["gain"] > 0 and (t["unseen"]["luck"] or 1) < .05 / len(tests)]
+    news["tested_ways"] += len(tests)
+    if nxt:
+        news["switched"].append({"id": kind, "from": (old or {}).get("way") or BASE, "to": way})
     base, sc = sc, ways[way]
     log(kind, "picks by", way, {w: small(t["unseen"]) for w, t in tests.items()})
     judged, odds, yearly = {}, {}, {}
@@ -231,6 +245,8 @@ def names_part(kind, stand, new, news, notes_like, done, dry):
     num = lambda a: [None if not np.isfinite(v) else round(float(v), 5) for v in a[row]]  # noqa: E731
     priv = {"names": [P["names"][i] for i in row], "score": num(today), "momentum": num(mom[:, -1]), "ways": {w: num(s[:, -1]) for w, s in ways.items()},
             "group": ["S&P 500" if P["member"][i, -1] else "others" for i in row] if kind == "stocks" else ["all"] * len(row)}
+    if day1:
+        priv["ways"][D.FROZEN] = num(C.score(P, booster(day1["live"])[0], [n - 1])[:, -1])
     log(kind, "today", len(row), "names;", what)
     return {"as_of": P["as_of"], "groups": out, "judged": judged, "years": yearly, "leaned": [[a, round(v / tot, 3)] for a, v in lean[:10]], "month": P["months"][last], "wrong": wrong}, priv, (P["bank"], P["as_of"], P["since"])
 
@@ -262,12 +278,16 @@ def main():
     spy = sources.bank("risk", "SPY")
     as_of = max(r[0] for r in spy)[:10]
     prev = S.get(DOC) or {}
-    if prev.get("as_of") == as_of and prev.get("version") == VERSION and not (dry or force):
+    day = D.learn_day(now)
+    diary = S.get(D.KEPT, S.PRIVATE) or {}
+    closed = prev.get("as_of") == as_of                # no new closes since the last lesson: notes and the web are studied, no new version is taught
+    if closed and any(e["day"] == day and e.get("studied") for e in diary.get("days") or []) and not (dry or force):
         prev["checked"] = now.isoformat(timespec="seconds")
         S.put(DOC, prev)
-        log("the day", as_of, "is already done")
+        log("the day", day, "is already done, closes of", as_of)
         return 0
-    his, notes_doc, kept = {}, {"ok": False}, S.get(B.KEPT, S.PRIVATE)
+    his, notes_doc, kept, note_day = {}, {"ok": False}, S.get(B.KEPT, S.PRIVATE), {}
+    was = {"rules": set(((kept or {}).get("rules") or {})), "videos": dict((kept or {}).get("videos") or {}), "read": (kept or {}).get("read") or 0}
     try:                                             # his notes: read, turned into rules, tested; without them the day goes on
         ns, why = B.notes()
         kept, fresh_n = B.read_notes(kept, ns)
@@ -283,6 +303,14 @@ def main():
                      "rules": len(kept["rules"]), "verdicts": count, "held": [dict(words=r["words"], **{k: verdict[B.fingerprint(r)][k] for k in ("verdict", "events", "on", "last")}) for r in good][:12],
                      "like": sorted(([a, b] for a, b in B.leaning(kept["traits"]).items()), key=lambda z: -abs(z[1]))}
         log("notes: %s, %d new, %d rules, %s" % (notes_doc["notes"], fresh_n, len(rules), count))
+        said, now_v = kept.get("said") or {}, {f: v["verdict"] for f, v in verdict.items()}
+        idea = lambda f: {"words": kept["rules"][f]["words"], "now": now_v[f], "events": verdict[f]["events"]}  # noqa: E731
+        vids = kept.get("videos") or {}
+        note_day = {"ok": not why, "total": notes_doc["notes"], "new": fresh_n, "videos": len(vids), "videos_new": len(set(vids) - set(was["videos"])),
+                    "words_new": sum(v["words"] for v in vids.values()) - sum(v["words"] for v in was["videos"].values()), "ideas": len(kept["rules"]), "passed": len(good),
+                    "found": [idea(f) for f in now_v if f not in was["rules"]][:40], "changed": [dict(idea(f), was=said[f]) for f in now_v if f in said and said[f] != now_v[f]][:40]}
+        kept["said"] = now_v
+        notes_doc["videos"] = len(vids)
     except Exception as ex:  # noqa: BLE001 - never the words of an error here: it could carry a note
         log("notes left out today:", type(ex).__name__)
     P = T.gather(newest=True, log=lambda *a: None, more=his)
@@ -306,7 +334,9 @@ def main():
     G.markets(P, pub, done)
     _, live = G.summary(done)
     log("graded %d new" % (len(done) - n0))
-    news = {"as_of": as_of, "learning": [], "ways": {}}
+    news = {"as_of": as_of, "learning": [], "ways": {}, "diary": [], "helps": [], "switched": [], "tested_ways": 0, "companies": [None, None]}
+    if closed:
+        log("no new closes since", as_of, "- the versions in use stay; notes and the web are studied")
     # ---- risk, liquidity, plumbing: every recipe on every past year
     ids, own, vol, fwd = A.own(P)
     W.update(ids=ids, vol=vol, fwd=fwd)
@@ -326,11 +356,17 @@ def main():
         cur = (stand.get(t["id"]) or {}).get("recipe")
         nxt = V.challenge(recs[i], cur, t["y"], P["days"], live.get(t["id"], {})) if cur else None
         recipe[i] = nxt or cur or V.first_recipe(recs[i])
+        if nxt and not closed:
+            news["switched"].append({"id": t["id"], "from": " | ".join(cur), "to": " | ".join(nxt)})
+        elif nxt:
+            recipe[i] = cur
     pick = lambda i, rc: next(r for r in recs[i] if [r["method"], r["inputs"]] == list(rc))  # noqa: E731
     W["raw"] = {i: pick(i, recipe[i])["raw"] for i in recipe}
-    with ctx.Pool(4) as pool:
-        fresh = {i: v for (_, i, _), v in pool.imap_unordered(macro_job, [("teach", i, tuple(recipe[i])) for i in recipe])}
-    log("new versions taught")
+    fresh = {i: None for i in recipe}
+    if not closed:
+        with ctx.Pool(4) as pool:
+            fresh = {i: v for (_, i, _), v in pool.imap_unordered(macro_job, [("teach", i, tuple(recipe[i])) for i in recipe])}
+        log("new versions taught")
     macro, hist = [], {}
     fri = np.array([(d - Q.dn("1993-01-08")) % 7 == 0 for d in P["days"]])
     for i, t in enumerate(ts):
@@ -345,9 +381,13 @@ def main():
             use, what = v, "first" if not cur else "new"
             new[t["id"]] = v
         elif cur:
-            use, what = cur, "kept"
+            use, what = cur, "closed" if closed else "kept"
         else:
             continue
+        one = D.first_version(t["id"])
+        a_first = V.exam(one, P["X"], ix, t["y"], P["days"], t["h"], last)[0] if one else None
+        news["diary"].append({"id": t["id"], "name": t["name"], "what": what, "now": r4(a_new if use is v else a_old), "tried": r4(a_new), "was": r4(a_old), "first": r4(a_first), "usual": r4(V.usual_miss(rec["base"], t["y"], P["days"], t["h"], last)), "better": "lower",
+                              "lessons": use["live"]["lessons"], "since": use["made"], "standing": None})
         news["learning"].append({"id": t["id"], "what": what, "exam_new": r4(a_new), "exam_old": r4(a_old), "days": n_ex, "lessons": v["live"]["lessons"] if v else None, "in_use": use["made"], "better": "lower"})
         x = P["X"][-1:]
         p = float(L.to_odds(use["live"]["cal"], M.run(use["live"]["model"], x, ix))[0])
@@ -362,6 +402,9 @@ def main():
             if np.isfinite(z):
                 trial["%s | %s" % (r["method"], r["inputs"])] = r4(z)
         trial["%s | %s" % tuple(recipe[i])] = r4(p)
+        if one:                                                    # the copy from the first day, which never learns again, keeps predicting beside it
+            trial[D.FROZEN] = r4(float(L.to_odds(one["live"]["cal"], M.run(one["live"]["model"], x, ix))[0]))
+        news["diary"][-1]["standing"] = st
         n1 = next((r for r in recs[i] if [r["method"], r["inputs"]] == ["both together", "with his notes"]), None)
         w1, w0 = (next((r for r in recs[i] if [r["method"], r["inputs"]] == ["both together", q]), None) for q in ("everything", "without the web"))
         macro.append({"id": t["id"], "area": t["area"], "name": t["name"], "h": t["h"], "until": Q.ds(last + t["h"]), "now": r4(t["now"]), "odds": r4(p if st != "none" else base), "model": r4(p), "base": r4(base),
@@ -388,7 +431,11 @@ def main():
     old = stand.get("assets")
     cur = S.get(old["at"], S.PRIVATE) if old else None
     a_new, a_old = order_exam(v["exam"], P, ids, ix, fwd[28], last), order_exam(cur["exam"], P, ids, ix, fwd[28], last) if cur else None
-    use, what = (v, "first" if not cur else "new") if a_old is None or (a_new or -1) >= a_old - 1e-9 else (cur, "kept")
+    use, what = (cur, "closed") if closed and cur else (v, "first" if not cur else "new") if a_old is None or (a_new or -1) >= a_old - 1e-9 else (cur, "kept")
+    one = D.first_version("assets")
+    a_first = order_exam(one["exam"], P, ids, ix, fwd[28], last) if one else None
+    cold = order_scores(one["live"], ids, P["X"][-1:], ix)[:, 0] if one else np.full(len(ids), np.nan)
+    news["diary"].append({"id": "assets", "name": "Order of the asset classes", "what": what, "now": r4(a_new if use is v else a_old), "tried": r4(a_new), "was": r4(a_old), "first": r4(a_first), "usual": None, "better": "higher", "since": use["made"]})
     if use is v:
         new["assets"] = v
     news["learning"].append({"id": "assets", "what": what, "exam_new": r4(a_new), "exam_old": r4(a_old), "in_use": use["made"], "better": "higher"})
@@ -401,7 +448,7 @@ def main():
             continue
         m = use["live"]["m"][a]
         push = dict(zip(use["live"]["n"], (Xl - M._f(m["mu"])) * M._f(m["w"])))
-        row = {"id": a, "name": meta[a][1], "cls": meta[a][2], "score": r4(s[i]), "momentum": r4(own[i, -1, 3]), "vol": r4(vol[i, -1]), "bands": {}, "usual": {}, "leaned": M.leaned(push, P["ser"], 4)}
+        row = {"id": a, "name": meta[a][1], "cls": meta[a][2], "score": r4(s[i]), "frozen": r4(cold[i]), "momentum": r4(own[i, -1, 3]), "vol": r4(vol[i, -1]), "bands": {}, "usual": {}, "leaned": M.leaned(push, P["ser"], 4)}
         for h in (28, 91):
             b = A.ranges(P["px"][a], P["days"], fwd[h][i], h)
             if np.isfinite(b["lo"]) and np.isfinite(b["hi"]):
@@ -423,12 +470,12 @@ def main():
     # ---- stocks and funds
     parts, priv = {}, {}
     for kind in ("stocks", "funds"):
-        parts[kind], priv[kind], (bank, day, since) = names_part(kind, stand, new, news, B.leaning((kept or {}).get("traits")), done, dry)
+        parts[kind], priv[kind], (bank, day, since) = names_part(kind, stand, new, news, B.leaning((kept or {}).get("traits")), done, dry, closed)
         G.names(kind, bank, day, since, [(d["public"]["names_as_of"].get(kind) or d["public"]["as_of"], d.get(kind)) for d in ledger], done)
     # ---- publish: the day's predictions first, once
     call = {"as_of": as_of, "made": now.isoformat(timespec="seconds"), "names_as_of": {k: p["as_of"] for k, p in parts.items()},
             "macro": [{k: m[k] for k in ("id", "name", "area", "h", "until", "odds", "model", "base", "rival", "standing", "recipe", "bar", "trial", "version")} for m in macro],
-            "assets": [{k: a[k] for k in ("id", "score", "place", "momentum", "bands", "usual")} for a in assets],
+            "assets": [{k: a[k] for k in ("id", "score", "frozen", "place", "momentum", "bands", "usual")} for a in assets],
             "stocks": {g: {w: [[x["t"], x["odds1"], x["odds3"]] for x in v[w]] for w in ("up", "down")} for g, v in parts["stocks"]["groups"].items()},
             "funds": {g: {w: [[x["t"], x["odds1"], x["odds3"]] for x in v[w]] for w in ("up", "down")} for g, v in parts["funds"]["groups"].items()}}
     graded, _ = G.summary(done)
@@ -443,6 +490,24 @@ def main():
            "live": {"first": first, "calls": len(set([c["as_of"] for c in pub] + [as_of])), "first_grade": Q.ds(Q.dn(first) + 28), "graded": graded,
                     "groups": {k: v for k, v in sorted(done.items()) if k.startswith(("assets", "stocks", "funds"))}},
            "read": {"files": S.READ[0], "mb": round(S.READ[1] / 1e6, 1)}, "missing": P["notes"][:40], "call_file": "/" + CALLS % as_of}
+    # ---- the diary: what this day brought (progress.py)
+    got, seen = D.fresh_readings(P["ser"], diary.get("seen") or {})
+    names_of = {v["id"]: v["name"] for v in news["diary"]}
+    helps = ([{"what": "with your notes", "on": m["name"]} for m in macro if m["notes"] and m["notes"]["gain"] > 0 and (m["notes"]["luck"] or 1) < .05 / len(macro)]
+             + [{"what": "with the web", "on": m["name"]} for m in macro if m["web"] and m["web"]["gain"] > 0 and (m["web"]["luck"] or 1) < .05 / len(macro)] + news["helps"])
+    known = diary.get("helps")
+    entry = {"day": day, "studied": True, "closed": closed, "as_of": as_of, "runs": [now.isoformat(timespec="seconds")],
+             "data": {"readings": len(P["ser"]), "points": sum(got.values()) if diary.get("seen") else None, "groups": {M.GROUPS.get(g, g): n for g, n in got.items()}, "new_series": len([x for x in seen if x not in diary["seen"]]) if diary.get("seen") else None},
+             "notes": note_day, "web": {"companies": news["companies"][1], "companies_new": (news["companies"][1] or 0) - (news["companies"][0] or 0), "points": got.get("web", 0) if diary.get("seen") else None},
+             "tested": {"recipes": sum(len(r) for r in recs.values()), "ideas": note_day.get("ideas"), "ways": news["tested_ways"]}, "versions": news["diary"], "score": D.score(news["diary"]), "switched": news["switched"],
+             "helps": helps, "helps_new": [h for h in helps if known is not None and h not in known], "graded_new": len(done) - n0}
+    days = diary.get("days") or D.seed(book, names_of, news["companies"][0])
+    entry = D.merge(next((e for e in days if e["day"] == day), None), entry)
+    days = sorted([e for e in days if e["day"] != day] + [entry], key=lambda e: e["day"])
+    sheet = D.public(days, day, now, {"version": VERSION, "first_grade": doc["live"]["first_grade"], "live": graded, "live_first": D.live_against_first(G.summary(done)[1]), "reviewed": len(B.RL.RULES2)})
+    log("diary", day, "closed" if closed else "open", D.state(entry), {k: entry[k] for k in ("data", "web", "tested", "score", "switched", "helps", "helps_new", "graded_new")}, "notes", {k: v if not isinstance(v, list) else len(v) for k, v in note_day.items()}, sheet["totals"])
+    for v in news["diary"]:
+        log("  %-46s %-6s now %s tried %s was %s first %s usual %s since %s" % (v["name"], v["what"], v["now"], v["tried"], v["was"], v["first"], v["usual"], v["since"]))
     for m in macro:
         log("%-46s %s odds %s model %s usual %s | %s | unseen %s | rival %s | exam %s" % (m["name"], m["standing"], m["odds"], m["model"], m["base"], "/".join(m["recipe"]), m["unseen"] and (m["unseen"]["skill"], m["unseen"]["luck"]),
             m["rival_unseen"] and m["rival_unseen"]["skill"], next(x for x in news["learning"] if x["id"] == m["id"])))
@@ -458,12 +523,15 @@ def main():
     if S.put(PCALLS % as_of, {"public": call, "stocks": priv["stocks"], "funds": priv["funds"]}, S.PRIVATE, once=True):
         S.put(CALLS % as_of, call, max_age=86400, once=True)
     else:                                            # the day was published before: the page keeps showing what was published
-        was = (S.get(PCALLS % as_of, S.PRIVATE) or {}).get("public") or {}
+        told = (S.get(PCALLS % as_of, S.PRIVATE) or {}).get("public") or {}
         for part in ("macro", "assets"):
-            by = {x["id"]: x for x in was.get(part) or []}
+            by = {x["id"]: x for x in told.get(part) or []}
             for x in doc[part]:
                 x.update({k: v for k, v in (by.get(x["id"]) or {}).items() if k not in ("name", "area")})
         doc["assets"].sort(key=lambda r: r["place"])
+        for part in ("stocks", "funds"):
+            if closed and (prev.get(part) or {}).get("groups"):
+                doc[part]["groups"] = prev[part]["groups"]
     for k, v in new.items():
         at = S.PRIV + "versions/%s/%s.json" % (k, as_of)
         S.put(at, v, S.PRIVATE, once=True)
@@ -476,6 +544,8 @@ def main():
     S.put(GRADES, done, S.PRIVATE)
     S.put(LOG, book, S.PRIVATE)
     S.put(STAND, stand, S.PRIVATE)
+    S.put(D.KEPT, {"days": days, "seen": seen, "helps": helps}, S.PRIVATE)
+    S.put(D.DOC, sheet)
     S.put(HIST, {"as_of": as_of, "macro": hist}, max_age=3600)
     S.put(DOC, doc)
     log("read", doc["read"], "published", as_of, "next", (now + timedelta(days=1)).date())

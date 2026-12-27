@@ -132,13 +132,49 @@ def effect(s, lead=""):
     return t, 1 if up else -1, "%s %s over the next %s" % (NAMES.get(k, k), "higher" if up else "lower", h)
 
 
+TIME = re.compile(r"[\[(]?\b\d{1,2}:\d{2}(?::\d{2})?\b[\])]?")
+START = re.compile(r"(?<!that's )(?<!that’s )(?<!that is )\b(?:when(?:ever)?|if|once|as soon as|every time|each time)\b", re.I)
+SAID = re.compile(r"\b(?:then|that(?:'s|’s| is) when|(?:you|we|they|it)(?:'ll|’ll| will)? (?:(?:usually|often|always|almost always|typically|generally|tend to) )?(?:get|see|have|had|saw|got)|(?:it )?(?:usually|typically|historically|generally) (?:means|leads to)|leads? to|signals?|means?)\b", re.I)
+
+
+def sentences(text):
+    """a note cut into sentences. A video's written-out speech can come without full stops: it is cut where a condition starts,
+    and only the few words around the joining word are kept, so that one thought can't borrow the next one's ending."""
+    t = TIME.sub(" ", str(text or ""))
+    n = 0
+    for s in re.split(r"(?<=[.!?;])\s+|[\n\r]+|•", t):
+        s = s.strip()
+        if len(s) < 15:
+            continue
+        n += 1
+        if n > 6000:
+            return
+        if len(s) <= 400:
+            yield s
+            continue
+        at = [m.start() for m in START.finditer(s)] + [len(s)]
+        for i, j in zip(at, at[1:]):
+            m = SAID.search(s, i, j)
+            if m:
+                w0 = START.match(s, i).group(0)
+                a, b = s[i + len(w0):m.start()].split(), s[m.end():j].split()
+                if 2 <= len(a) <= 16 and b:
+                    yield "%s %s, %s" % (w0, " ".join(a), " ".join(b[:12]))
+
+
+def flat(text):
+    """caption files break a line every few words: join short lines that don't end a sentence."""
+    rows = [r.strip() for r in str(text or "").splitlines()]
+    rows = [r for r in rows if r]
+    if len(rows) >= 12 and sum(len(r) < 90 and r[-1] not in ".!?;:" for r in rows) > .6 * len(rows):
+        return " ".join(rows)
+    return str(text or "")
+
+
 def market_ideas(text):
     """every testable cause and effect in a note -> [{"expr", "target", "dir", "words"}]."""
     out, seen = [], set()
-    for s in re.split(r"(?<=[.!?;])\s+|[\n\r]+|•", str(text or ""))[:400]:
-        s = s.strip()
-        if not 15 <= len(s) <= 400:
-            continue
+    for s in sentences(flat(text)):
         for a, lead, b in pairs(s):
             c, e = condition(a), effect(b, lead)
             if not c or not e:
@@ -185,6 +221,18 @@ TRAITS = [(re.compile(p, re.I), f, d) for p, f, d in (
     (r"\bbeaten[- ]down\b|\bturnarounds?\b|\bout of favou?r\b|\bhated\b", "return over 5 years", -1))]
 
 
+LONG = 2500
+
+
 def stock_ideas(text):
-    """the company traits a note speaks for -> {(trait, +1 or -1)}; each note counts once for each."""
-    return {(f, d) for rx, f, d in TRAITS if rx.search(str(text or ""))}
+    """the company traits a note speaks for -> {(trait, +1 or -1)}; each note counts once for each. A long text (an article, a
+    video) brushes past almost every trait, so it only speaks for the few it comes back to: named twice or more, four at most."""
+    t = str(text or "")
+    if len(t) <= LONG:
+        return {(f, d) for rx, f, d in TRAITS if rx.search(t)}
+    n = {}
+    for rx, f, d in TRAITS:
+        c = len(rx.findall(t))
+        if c >= 2:
+            n[(f, d)] = n.get((f, d), 0) + c
+    return set(sorted(n, key=lambda k: -n[k])[:4])

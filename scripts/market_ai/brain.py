@@ -15,6 +15,7 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import json
+import re
 import sys
 import urllib.parse
 import urllib.request
@@ -71,14 +72,23 @@ def monthly():
 
 
 def notes():
-    """every note as (when it was written, its text); [] with a reason when the store can't be read. Never printed."""
+    """every note as (when it was written, its text, the video it was written out from or ""); [] with a reason when the store can't
+    be read. Never printed."""
     try:
         import boto3
         tok = boto3.client("ssm", region_name="us-east-1").get_parameter(Name="/justhodl/api-admin/token", WithDecryption=True)["Parameter"]["Value"]
         d = ask(PROXY + "/brain?sync=1&uid=" + STORE, {"X-JH-Service-Token": tok}, 90)
-        return [(int(n.get("created") or 0), str(n.get("text") or "")) for n in d.get("notes") or [] if isinstance(n, dict)], ""
+        return [(int(n.get("created") or 0), str(n.get("text") or ""), video_of(n)) for n in d.get("notes") or [] if isinstance(n, dict)], ""
     except Exception as ex:  # noqa: BLE001
         return [], "the notes could not be read today (%s)" % type(ex).__name__
+
+
+def video_of(n):
+    """the id of the video a note was written out from, or "": the brain page marks such a note itself; a link in a note isn't enough."""
+    if str(n.get("kind") or n.get("type") or n.get("source") or "").lower() not in ("youtube", "video", "transcript"):
+        return ""
+    m = re.search(r"(?:v=|youtu\.be/|shorts/|live/|embed/)([\w-]{11})", str(n.get("url") or "") + " " + str(n.get("text") or "")[:600])
+    return str(n.get("video") or n.get("videoId") or n.get("video_id") or (m.group(1) if m else "") or "unnamed")
 
 
 def fingerprint(r):
@@ -86,12 +96,15 @@ def fingerprint(r):
 
 
 def read_notes(kept, ns):
-    """new notes -> rules and leanings. kept: the private file; ns: [(when, text)]."""
-    k = dict({"rules": {}, "traits": {}, "until": 0, "read": 0, "with_rule": 0, "with_trait": 0, "since_review": 0}, **(kept or {}))
+    """new notes -> rules and leanings. kept: the private file; ns: [(when, text, video or "")]."""
+    k = dict({"rules": {}, "traits": {}, "until": 0, "read": 0, "with_rule": 0, "with_trait": 0, "since_review": 0, "videos": {}}, **(kept or {}))
     known = {(r["expr"].replace(" ", ""), r["target"]) for r in RL.RULES2}
     fresh = sorted((n for n in ns if n[0] > k["until"]), key=lambda n: n[0])
-    for when, text in fresh:
+    for when, text, *vid in fresh:
         k["read"] += 1
+        if vid and vid[0]:
+            z = k["videos"].setdefault(vid[0], {"words": 0, "rules": 0, "first": when})
+            z["words"] += len(text.split())
         tr = I.stock_ideas(text)
         k["with_trait"] += bool(tr)
         for f, d in tr:
@@ -99,6 +112,8 @@ def read_notes(kept, ns):
             t["n"] += 1
         got = I.market_ideas(text)
         k["with_rule"] += bool(got)
+        if vid and vid[0]:
+            z["rules"] += len(got)
         if when > REVIEWED_MS:
             k["since_review"] += 1
         for r in got:

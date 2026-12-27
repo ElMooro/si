@@ -51,6 +51,9 @@ def markets(P, calls, done):
             f = np.isfinite(m)
             done[k] = [c["as_of"], round(float(np.corrcoef(rk(s), rk(v))[0, 1]), 3), round(float(v[top].mean()), 4), round(float(v.mean()), 4),
                        round(float(np.corrcoef(rk(m[f]), rk(v[f]))[0, 1]), 3) if f.sum() > 11 else None, int(sum(inside)), len(inside)]
+            z = np.array([np.nan if x.get("frozen") is None else x["frozen"] for x in a], float)
+            if np.isfinite(z).all():                                     # the copy from the first day, graded beside it
+                done[k].append(round(float(np.corrcoef(rk(z), rk(v))[0, 1]), 3))
             n += 1
     return n
 

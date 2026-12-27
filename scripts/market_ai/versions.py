@@ -60,6 +60,12 @@ def exam(ver, X, ix, y, days, h, last):
     return float(np.mean((p - y[te]) ** 2)), int(te.sum())
 
 
+def usual_miss(base, y, days, h, last):
+    """the usual odds sat in front of the same exam."""
+    te = np.isfinite(y) & np.isfinite(base) & (days >= last - EXAM - h) & (days + h <= last)
+    return float(np.mean((base[te] - y[te]) ** 2)) if te.sum() >= 20 else None
+
+
 def challenge(recs, now, y, days, graded):
     """a recipe that deserves to replace the one in use, or None. graded: {recipe text: (its average live miss, days)}."""
     cur = next((r for r in recs if [r["method"], r["inputs"]] == now), None)
