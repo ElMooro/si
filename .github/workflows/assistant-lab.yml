@@ -80,7 +80,7 @@ jobs:
         if: always()
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          mkdir -p e2e/out-assistant && cd e2e/out-assistant && echo done >> log.txt && tar czf "$RUNNER_TEMP/o.tgz" . && cd "$RUNNER_TEMP"
+          mkdir -p e2e/out-assistant && cd e2e/out-assistant && echo done >> log.txt && tar --force-local -czf "$(cygpath -u "$RUNNER_TEMP")/o.tgz" . && cd "$RUNNER_TEMP"
           MSYS_NO_PATHCONV=1 openssl cms -encrypt -binary -aes-256-cbc -outform DER -in o.tgz -out o.sealed "$(cygpath -m "$GITHUB_WORKSPACE/lab/seal.pem")"
           split -b 24m o.sealed part-
           for f in part-*; do base64 -w0 "$f" > b64; jq -n --rawfile c b64 '{content: $c, encoding: "base64"}' > j.json

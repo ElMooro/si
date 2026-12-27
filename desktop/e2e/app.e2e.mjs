@@ -1397,6 +1397,23 @@ try {
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
 
+  // ---- My assistant (Khalid, Dec 27: "learn how to be my personal assistant sitting in justhodl app"). Its model is not fetched here: the
+  //      whole of it, with the real model, is e2e/assistant.e2e.mjs.
+  { const href = '/assistant.html';
+    check('My assistant is in the menu', indexFull.sections.flatMap(s => s.items || []).some(i => i.href === href));
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes('/assistant') ? x : null; }, 60000, 1000);
+    const run = (js) => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => '');
+    const got = st ? await until(() => run("document.documentElement.getAttribute('data-as-ready')==='1'?document.getElementById('as-col').textContent:''"), 60000, 1000) : '';
+    check('it draws in the app, tells the size of its one download and what it can never do', /Download \d\.\d GB|can’t run the assistant/.test(got) && /can’t trade, spend money or send anything/.test(got), String(got).slice(0, 200));
+    await windowShot('19k14-my-assistant');
+    if (st) {
+      const no = await until(() => run("(window.__a=window.__a||jhDesktop.assistant.ask({q:'Buy 10 shares of Apple for me'}).then(function(r){window.__r=r})) && window.__r?window.__r.a.parts[0].t:''"), 20000, 500); check('asked to buy, it says it does not trade', /don't trade/.test(String(no)), no);
+      if (process.env.JH_APP) check('its list of tools came with the app', fs.existsSync(path.join(path.dirname(process.env.JH_APP), 'resources', 'assistant', 'catalog.json')), process.env.JH_APP);
+      await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+    }
+  }
+
   // ---- Market AI (Khalid, Dec 24 17:56 UTC: an AI that predicts markets and keeps learning): predictions, S&P 500 first, picks, record ----
   { const href = '/ai.html';
     const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);

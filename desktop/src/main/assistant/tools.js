@@ -14,7 +14,7 @@ class Tools {
     this.df = new Map(); for (const t of this.L) for (const w of new Set(t.w)) this.df.set(w, (this.df.get(w) || 0) + 1);
     this.avg = this.L.reduce((a, t) => a + t.w.length, 0) / Math.max(1, this.L.length);
   }
-  widen(q) { const W = words(q), out = new Map(W.map((w) => [w, WEAK.has(w) && W.length > 1 ? .35 : 1])); for (const S of SAME) for (const w of W) if (S.includes(w)) for (const x of S) if (!out.has(x)) out.set(x, .35); return out; }
+  widen(q) { const W = words(q), out = new Map(W.map((w) => [w, (WEAK.has(w) || (w === 'trade' && !/export|import|tariff|deficit|surplus|partner|balance/i.test(q))) && W.length > 1 ? .35 : 1])); for (const S of SAME) for (const w of W) if (S.includes(w)) for (const x of S) if (!out.has(x)) out.set(x, .35); return out; }
   // -> [{k, n, p, main, s}] best first
   find(q, n = 4) {
     const W = this.widen(q), N = this.L.length, out = [];
