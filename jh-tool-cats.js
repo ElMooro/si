@@ -336,9 +336,11 @@
        did it learn that day and up until now". */
     { id: "t-model", label: "My AI model", icon: "model", rgb: "57,255,20", top: true,
       tip: "What your AI learned today and up until now: what was new, what it tested, what it kept or threw out, and whether it got better",
-      note: "One lesson a night, after the close. A day that taught it nothing says so.",
+      note: "One lesson a night in markets and one in coding. A day that taught it nothing says so.",
       links: [
         ["/ai-progress.html", "Today: what it learned, day by day"],
+        ["/ai-progress.html#code", "Writing code: what it practiced, day by day"],
+        ["/ai-progress.html#c-score", "What it can code today, and its exam"],
         ["/ai-progress.html#s-total", "Up until now, since its first day"],
         ["/ai-progress.html#s-better", "Is it better than on its first day?"],
         ["/ai-progress.html#s-models", "Everything it predicts, and its exams"],

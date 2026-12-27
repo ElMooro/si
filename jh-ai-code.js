@@ -130,14 +130,14 @@
     $('tab-mk').onclick = function () { show(false); if (window.history) history.replaceState(null, '', '#s-day'); };
     $('tab-cd').onclick = function () { show(true); if (window.history) history.replaceState(null, '', '#code'); };
     goto_(); window.addEventListener('hashchange', goto_);
-    fetch(DOC, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+    fetch(DOC, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(String(r.status === 403 ? 404 : r.status)); return r.json(); }).then(function (d) {
       S.d = d; S.day = d.days[d.days.length - 1].day;
       var L = d.days.filter(function (e) { return e.runs; }), last = L[L.length - 1], late = Math.floor((Date.now() - Date.parse(d.updated)) / 36e5);
       $('cd-status').textContent = 'Last practice ' + clock(last.runs[last.runs.length - 1]) + ' Chicago time' + (late > 40 ? ' · that is ' + Math.floor(late / 24) + ' days ago, so a night is missing' : ' · next one tonight');
       $('tab-cd-sub').textContent = d.exam.n ? pct(d.exam.now, d.exam.n) + ' of 100 right on its exam' : 'practicing';
       strip(); day(); score(); better(); totals(); rules(); samples(); how();
       document.documentElement.setAttribute('data-cd-ready', '1');
-    }).catch(function (e) { $('cd-status').textContent = 'Its practice record could not be read (' + (e && e.message) + '). Reload in a minute.'; });
+    }).catch(function (e) { $('cd-status').textContent = e && e.message === '404' ? 'It is taking its first exam. Its score and its first practice show here once that is done.' : 'Its practice record could not be read (' + (e && e.message) + '). Reload in a minute.'; });
     var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { if (S.d && !$('ap-cd').hidden) line(); }, 150); });
   }
   window.JHAiCode = { state: function () { return S; }, open: function (k) { S.day = k; strip(); day(); }, show: show };
