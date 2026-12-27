@@ -53,7 +53,7 @@ export function notesOf(v, ls, created) {
   if (cur.length) parts.push(cur);
   return parts.map((p, i) => ({
     id: "yt-" + v.id + "-" + (i + 1), kind: "video", cat: "video", pinned: !!v.pinned, created: created + i,
-    source: "YouTube: " + (v.channel || "unknown channel"), video: { id: v.id, title: v.title, channel: v.channel, published: v.published, part: i + 1, parts: parts.length },
+    source: "YouTube: " + (v.channel || "unknown channel"), video: v.id, about: { title: v.title, channel: v.channel, published: v.published, part: i + 1, parts: parts.length },
     text: "Video: “" + (v.title || v.id) + "” by " + (v.channel || "an unknown channel") + (v.published ? ", " + v.published : "") + (parts.length > 1 ? " (part " + (i + 1) + " of " + parts.length + ")" : "") + ". What the video says, not Khalid’s own words.\n\n" + p.join("\n"),
   }));
 }
@@ -74,7 +74,7 @@ async function drop(env, k, id) {
   const ix = await index(env, k);
   ix.videos = ix.videos.filter((v) => v.id !== id); ix.queue = ix.queue.filter((v) => v.id !== id);
   await env.USER_DATA.put(k.index, JSON.stringify(ix));
-  await shelve(env, k, (n) => n.filter((x) => !x.video || x.video.id !== id));
+  await shelve(env, k, (n) => n.filter((x) => x.video !== id));
   await env.USER_DATA.delete(k.one(id));
 }
 // a save, a pin or a delete of a video's note coming in on /brain. -> true when something was a video's
@@ -139,7 +139,7 @@ export async function brainVideos(request, env, url, { resolveIdentity, storeFor
   v.parts = notes.length;
   const doc = { video: v, lines: ls };
   await env.USER_DATA.put(k.one(v.id), JSON.stringify(doc));
-  await shelve(env, k, (n) => [...notes, ...n.filter((x) => !x.video || x.video.id !== v.id)]);
+  await shelve(env, k, (n) => [...notes, ...n.filter((x) => x.video !== v.id)]);
   ix.videos = [v, ...ix.videos.filter((x) => x.id !== v.id)]; ix.queue = ix.queue.filter((q) => q.id !== v.id);
   await keep();
   return say(200, doc);

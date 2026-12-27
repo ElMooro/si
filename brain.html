@@ -254,7 +254,7 @@ function renderNotes(){
   box.querySelectorAll('.note').forEach(el=>{
     const id=el.dataset.id;
     el.querySelector('[data-act="pin"]').onclick=()=>{const n=STATE.notes.find(x=>x.id===id);n.pinned=!n.pinned;saveNote(n);renderNotes();};
-    el.querySelector('[data-act="del"]').onclick=()=>{const vid=(STATE.notes.find(x=>x.id===id)||{}).video;if(confirm(vid?'Delete this video and everything written out from it?':'Delete this note permanently?')){STATE.notes=STATE.notes.filter(x=>x.id!==id&&!(vid&&x.video&&x.video.id===vid.id));deleteNote(id);renderNotes();renderFilters();}};
+    el.querySelector('[data-act="del"]').onclick=()=>{const vid=(STATE.notes.find(x=>x.id===id)||{}).video;if(confirm(vid?'Delete this video and everything written out from it?':'Delete this note permanently?')){STATE.notes=STATE.notes.filter(x=>x.id!==id&&!(vid&&x.video===vid));deleteNote(id);renderNotes();renderFilters();}};
     el.querySelector('[data-act="edit"]').onclick=()=>startEdit(el,id);
   });
 }

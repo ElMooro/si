@@ -24,7 +24,7 @@ test('a video is saved once, as notes marked as the video\'s own, and read back 
   const before = new Map(env.USER_DATA.m), b = await put(env, { save: { ...V, segs: segs(80) } }, { now: () => 2000000 });
   assert.equal(b.doc.already, true); assert.equal(b.doc.video.words, 320); assert.deepEqual(env.USER_DATA.m, before);
   const notes = await m.videoNotes(env, 'me');
-  assert.equal(notes.length, 1); assert.equal(notes[0].kind, 'video'); assert.equal(notes[0].id, 'yt-abcdefghi_1-1'); assert.equal(notes[0].created, 1000000);
+  assert.equal(notes.length, 1); assert.equal(notes[0].kind, 'video'); assert.equal(notes[0].video, 'abcdefghi_1'); assert.equal(notes[0].id, 'yt-abcdefghi_1-1'); assert.equal(notes[0].created, 1000000);
   assert.match(notes[0].text, /^Video: “When the curve turns” by A channel, 2026-12-01\. What the video says, not Khalid’s own words\.\n\n/);
   assert.equal((await ask(env, 'GET', '', { q: '?id=abcdefghi_1' })).doc.lines.map((l) => l[1]).join(' '), segs(40).map((s) => s[2]).join(' '), 'not a word lost');
   assert.equal((await ask(env, 'GET')).doc.videos.length, 1);
