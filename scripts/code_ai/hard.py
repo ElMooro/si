@@ -1,6 +1,6 @@
 """The shelf of hard algorithm problems, made once: APPS (MIT licence), interview level, answered by a whole program that reads its input
-and prints its output. A problem is kept only when a published answer passes all its cases in our own judge. Problems of APPS's own test
-part go to the exam, those of its training part to practice and trials. python3 hard.py <out.json.gz>"""
+and prints its output. A problem is kept only when a published answer passes all its cases in our own judge. They come from the part of APPS
+that has enough cases to check an answer; each problem sits on one shelf for good. python3 hard.py <out.json.gz>"""
 import gzip
 import json
 import sys
@@ -12,7 +12,7 @@ import judge as J
 import tasks as T
 
 TARBALL = "https://people.eecs.berkeley.edu/~hendrycks/APPS.tar.gz"
-WANT = {"train": 420, "test": 60}
+WANT = {"test": 230}
 
 
 def text(x):
@@ -23,7 +23,7 @@ def text(x):
 
 def rows():
     """Reads the archive as it comes in; stops when both shelves are full enough."""
-    have, n = {}, {"train": 0, "test": 0}
+    have, n = {}, {"test": 0}
     req = urllib.request.Request(TARBALL, headers={"User-Agent": "code-ai"})
     with urllib.request.urlopen(req, timeout=120) as r, tarfile.open(fileobj=r, mode="r|gz") as tar:
         for m in tar:
@@ -57,8 +57,8 @@ def check(x):
     t = {"id": x["id"], "kind": "hard", "lang": "python", "judge": "stdio", "cases": x["cases"], "seconds": 6}
     for s in x["sols"]:
         if J.judge(t, "```python\n%s\n```" % s)["ok"]:
-            n = T.h("apps", x["id"])
-            shelf = "exam" if x["part"] == "test" else "trial" if n % 8 == 0 else "practice"
+            n = T.h("apps", x["id"]) % 100
+            shelf = "exam" if n < 9 else "trial" if n < 24 else "practice"
             return {**t, "shelf": shelf, "level": x["level"], "words": x["q"][:400],
                     "ask": "Solve this problem with a Python 3 program that reads from standard input and prints to standard output.\n\n%s\n\nGive the whole program in one code block." % x["q"]}
     return None
