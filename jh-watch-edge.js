@@ -1,12 +1,14 @@
-/* jh-watch-edge.js 2.2.0 (2026-12-27) jh-reskin-skip - on an engine's own page: what his watchlists say about the same subject.
+/* jh-watch-edge.js 2.3.0 (2026-12-27) jh-reskin-skip - on an engine's own page: what his watchlists say about the same subject.
  * Khalid, 2026-12-26: "make sure you implement those finding into all my different engines where needed to enehance them"; 21:02 UTC: "enrich all
  * my different engines from there. I have spent years in these watchlists so i trust them a lot".
  * topics.json (scripts/watch_barometers/topics.py) holds one reading for each subject, made of all his lists about it, with what followed
  * readings like today's before 2011 and since. edge.json tells where that reading helped the engine's own in both periods. The engine's own
- * score stays as it is. jh-nav-drawer.js loads this file on the pages topics.py names. */
+ * score stays as it is there. Since 2.3.0 (Khalid, 2026-12-27: "plug them in the corresponding engines to enhance them and make them better and
+ * smarter") plug/<page>.json (plug.py) puts the reading without his lists and with them side by side, with the test and the lists that did it;
+ * where they made an engine's own warning better they are in its score. jh-nav-drawer.js loads this file on the pages topics.py names. */
 (function (root) {
   "use strict";
-  var TOPICS = "/data/watch-barometers/topics.json", EDGE = "/data/watch-barometers/edge.json", BLUE = "#6fb2ff", ORANGE = "#ff9458", GREY = "#8a91a0", FALL = { fall: 1, recession: 1 };
+  var TOPICS = "/data/watch-barometers/topics.json", EDGE = "/data/watch-barometers/edge.json", PLUG = "/data/watch-barometers/plug/", BLUE = "#6fb2ff", ORANGE = "#ff9458", GREY = "#8a91a0", FALL = { fall: 1, recession: 1 };
   var NAMES = { spx: "S&P 500", us2y: "US 2-year yield", us10y: "US 10-year yield", credit: "Company credit spreads", cpi: "US inflation", rec: "US business activity", dxy: "Dollar index", jpy: "Dollar against the yen", eur: "Euro", gold: "Gold", oil: "Oil", copper: "Copper", btc: "Bitcoin", housing: "US home building", em: "Emerging-market stocks", china: "Shanghai stocks", world: "World stocks outside the US" };
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function page(p) { return String(p || "").replace(/^\/+/, "").replace(/\/(index\.html)?$|\.html$/, "").toLowerCase(); }
@@ -71,9 +73,9 @@
   }
   /* the two crashes he tested his lists on, in a line, with today and the times nothing followed. crash: crashes.py's document of these lists' tickers */
   function crash(t) {
-    var c = t.crash, a = c && c.at || {}; if (!c || c.how !== "share" || !ok(c.now) || !ok(a["2008"]) && !ok(a.Covid)) return "";
+    var c = t.crash, late = c && c.since > 3 && c.then && (ok(c.then["2008"]) || ok(c.then.Covid)), a = c && (late ? c.then : c.at) || {}, wk = late ? c.since + " weeks after the " : ""; if (!c || c.how !== "share" || !ok(c.now) || !ok(a["2008"]) && !ok(a.Covid)) return "";
     var hi = Math.max.apply(null, [c.now, a["2008"] || 0, a.Covid || 0, c.usual || 0]) * 1.12, row = function (n, v, k) { return ok(v) ? "<span style='color:" + GREY + "'>" + n + "</span><i style='display:block;height:8px;border-radius:0 3px 3px 0;background:" + k + ";width:" + (v / hi * 100).toFixed(1) + "%'></i><b style='text-align:right'>" + Math.round(v) + "%</b>" : ""; };
-    return "<div style='margin-top:12px;font-size:12.5px'><div style='color:#c3c8d2;margin-bottom:4px'>Tickers of these lists that had turned the way they go in a crash</div><div style='display:grid;grid-template-columns:auto minmax(0,1fr) 40px;gap:4px 10px;align-items:center;max-width:460px'>" + row("2007 top", a["2008"], "#e76624") + row("2020 top", a.Covid, "#fcd34d") + row("Today", c.now, BLUE) + row("A usual week", c.usual, "#6b7280") + "</div>" + (c.later && c.later[0] ? "<div style='color:" + GREY + ";margin-top:5px'>Outside those two it stood this high " + c.later[0] + " times since " + c.later[3] + ". A fall of 10% or more followed " + c.later[1] + " of them within 26 weeks.</div>" : "") + "</div>";
+    return "<div style='margin-top:12px;font-size:12.5px'><div style='color:#c3c8d2;margin-bottom:4px'>Tickers of these lists that had turned the way they go in a crash</div><div style='display:grid;grid-template-columns:auto minmax(0,1fr) 40px;gap:4px 10px;align-items:center;max-width:520px'>" + row(wk ? wk + "2007 top" : "At the 2007 top", a["2008"], "#e76624") + row(wk ? wk + "2020 top" : "At the 2020 top", a.Covid, "#fcd34d") + row(wk ? "Today, " + c.since + " weeks after the last" : "Today", c.now, BLUE) + row("A usual week", c.usual, "#6b7280") + "</div>" + (c.later && c.later[0] ? "<div style='color:" + GREY + ";margin-top:5px'>Outside those two it stood this high " + c.later[0] + " times since " + c.later[3] + ". A fall of 10% or more followed " + c.later[1] + " of them within 26 weeks.</div>" : "") + "</div>";
   }
   function full(t, e, T) {
     return "<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px 30px'><div style='min-width:0'><div style='color:#a7adba;font-size:13px'>" + esc(t.q) + "</div><div style='font-size:21px;font-weight:700;line-height:1.25;color:" + color(t) + "'>" + esc(say(t)) + "</div>" + bar(t) + "<p style='margin:8px 0 0;font-size:13.5px'>" + proof(t) + "</p>" + helps(e, T) + ideas(t) + "</div><div style='min-width:0'>" + line(t) + "<div style='margin-top:10px'>" + odds(t) + "</div></div></div>" + lists(t, 8);
@@ -87,6 +89,46 @@
     var k = fifth(t.now), p = t.odds[1][1][k][0], u = t.odds[1][0][0], l = t.lists.filter(function (x) { return x[4] === (side(t) || 1); })[0] || t.lists[0];
     return "<div style='min-width:0;padding:10px 12px;border:1px solid rgba(127,140,165,.22);border-radius:9px'><div style='color:#a7adba;font-size:12.5px'>" + esc(t.q) + "</div><div style='font-weight:700;color:" + color(t) + "'>" + esc(say(t)) + "</div>" + bar(t) + "<div style='font-size:12px;color:" + GREY + "'>" + (ok(p) ? "After readings like this " + esc(t.hit) + " " + pct(p) + " of the time since " + t.cut + ", usual " + pct(u) + "." : "") + (t.v === "held" ? " Held up in both periods." : t.v === "leans" ? " Leaned the right way in both." : "") + "</div>" + (l ? "<a href='" + href(l[0]) + "' style='font-size:12px;color:" + BLUE + "'>" + t.n + " lists, first " + esc(l[1]) + "</a>" : "") + "</div>";
   }
+  /* ---- the engine's reading without his lists and with them (plug.py) ---- */
+  var CALLS = { spx: "the S&P 500", world: "stocks outside the US", em: "emerging-market stocks", btc: "Bitcoin", gold: "gold", oil: "oil", copper: "copper", cpi: "inflation", credit: "credit stress", us10y: "the 10-year yield", us2y: "the 2-year yield", dxy: "the dollar", eur: "the euro", jpy: "the dollar against the yen", nikkei: "Japan's stocks", hsi: "Hong Kong's stocks" };
+  function pct1(v) { return ok(v) ? pct(v) : "–"; }
+  function two(a, b, c) {
+    var row = function (n, v, k, w) { return "<span style='color:#a7adba'>" + n + "</span><span style='height:10px;border-radius:5px;background:rgba(127,140,165,.16);overflow:hidden'><i style='display:block;height:10px;border-radius:5px;background:" + k + ";width:" + Math.max(1, Math.min(100, v)).toFixed(1) + "%'></i></span><b style='text-align:right;color:" + w + "'>" + Math.round(v) + "</b>"; };
+    return "<div style='display:grid;grid-template-columns:auto minmax(0,1fr) 34px;gap:6px 10px;align-items:center;margin:8px 0;font-size:13px'>" + row("Without your lists", a, "#7d8494", "#c3c8d2") + row("With your lists", b, c, c) + "</div>";
+  }
+  /* both readings since 1996, the falls of 10% and more shaded */
+  function twoLines(h, falls, turn, c) {
+    if (!h || !h.d || h.d.length < 60) return "";
+    var W = 600, H = 120, d = h.d, d0 = d[0], d1 = d[d.length - 1], X = function (x) { return (x - d0) / (d1 - d0 || 1) * W; }, Y = function (v) { return 4 + (H - 8) * (1 - (turn ? 100 - v : v) / 100); }, g = "", yr = "";
+    (falls || []).forEach(function (f) { var a = Date.parse(f[0]) / 864e5, b = Date.parse(f[1]) / 864e5; if (b > d0) g += "<rect x='" + X(Math.max(a, d0)).toFixed(1) + "' width='" + Math.max(1.5, X(b) - X(Math.max(a, d0))).toFixed(1) + "' y='0' height='" + H + "' fill='rgba(255,148,88,.17)'/>"; });
+    var y0 = new Date(d0 * 864e5).getUTCFullYear(), y1 = new Date(d1 * 864e5).getUTCFullYear(), e = y1 - y0 > 20 ? 5 : 2;
+    for (var y = Math.ceil((y0 + 1) / e) * e; y < y1; y += e) yr += "<span style='position:absolute;left:" + (X(Date.UTC(y, 0, 1) / 864e5) / W * 100).toFixed(1) + "%;transform:translateX(-50%)'>" + y + "</span>";
+    var path = function (v, k, w) { var s = "", on = 0; for (var i = 0; i < d.length; i++) { if (!ok(v[i])) { on = 0; continue; } s += (on ? "L" : "M") + X(d[i]).toFixed(1) + " " + Y(v[i]).toFixed(1); on = 1; } return "<path d='" + s + "' fill='none' stroke='" + k + "' stroke-width='" + w + "' stroke-linejoin='round' vector-effect='non-scaling-stroke'/>"; };
+    var key = function (k, n) { return "<span style='white-space:nowrap'><i style='display:inline-block;width:14px;height:3px;border-radius:2px;background:" + k + ";vertical-align:middle;margin-right:5px'></i>" + n + "</span>"; };
+    return "<div style='display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12px;color:" + GREY + ";margin-bottom:4px'>" + key("#7d8494", "Without your lists") + key(c, "With your lists") + key("rgba(255,148,88,.45)", "S&amp;P 500 falling 10% or more") + "</div><svg viewBox='0 0 " + W + " " + H + "' preserveAspectRatio='none' style='width:100%;height:" + H + "px;display:block' role='img' aria-label='The reading since " + y0 + ", without your lists and with them'>" + g + path(h.own, "#7d8494", 1.3) + path(h.with, c, 1.8) + "</svg><div style='position:relative;height:15px;font-size:11px;color:" + GREY + "'>" + yr + "</div>";
+  }
+  function plugOne(t, falls) {
+    var f = !!FALL[t.o], turn = t.sign < 0, n = t.now || {}, v = function (x) { return turn ? 100 - x : x; }, a = v(n.own_place), b = v(n.place), c = f ? (b >= 60 ? ORANGE : b <= 40 ? BLUE : "#e8ebf1") : (b >= 50 ? BLUE : ORANGE), q = t.test && t.test.since || [], num = function (x) { return Math.abs(x) >= 1000 ? Math.round(x).toLocaleString("en-US") : Math.abs(x) >= 10 ? x.toFixed(1) : String(Math.round(x * 100) / 100); };
+    var into = t.kind === "in", tag = f && into && t.what === "crisis score" ? "In its score" : into ? "In its warning" : "Beside its reading";
+    var h = "<div style='min-width:0'><div style='display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline'><b style='font-size:15px'>" + esc(t.name) + "</b><span style='font-size:12px;padding:1px 8px;border-radius:9px;background:" + (into ? "rgba(111,178,255,.16);color:" + BLUE : "rgba(127,140,165,.16);color:#c3c8d2") + "'>" + tag + "</span></div>";
+    h += "<div style='font-size:12.5px;color:#a7adba;margin-top:2px'>" + (f ? "How strongly it warns of a fall, 0 to 100 against its own past" : "How far it favors " + esc(CALLS[t.o.replace("-", "")] || "it") + ", 0 to 100 against its own past") + "</div>";
+    if (ok(a) && ok(b)) h += two(a, b, c);
+    if (t.what === "crisis score" && ok(n.own)) h += "<div style='font-size:13px'>The score itself: <b>" + num(n.own) + "</b> without them, <b style='color:" + c + "'>" + num(n.score) + "</b> with them.</div>";
+    if (ok(n.odds)) h += "<div style='font-size:13.5px'>From here the S&amp;P 500 fell 10% or more within 26 weeks <b>" + pct1(n.odds) + "</b> of the time with your lists in it, " + pct1(n.own_odds) + " without them. The usual is " + pct1(t.usual) + ".</div>";
+    if (ok(q[0]) && ok(q[1])) h += "<div style='font-size:13px;color:#c3c8d2;margin-top:6px'>The test since 2011: shown a week " + (f ? "before a fall and a quiet one" : "before a rise and one before a drop") + ", it told them apart <b>" + Math.round(q[0]) + "</b> times in 100 alone and <b>" + Math.round(q[1]) + "</b> with your lists. Guessing gives 50.</div>";
+    if (t.live && t.live[2] >= 120 && ok(t.live[1])) h += "<div style='font-size:12.5px;color:" + GREY + ";margin-top:3px'>Live since Dec 27, 2026: " + Math.round(t.live[0]) + " alone, " + Math.round(t.live[1]) + " with them.</div>";
+    var L = (t.lists || []).filter(function (x) { return Math.abs(x[4]) >= .05; });
+    if (L.length) h += "<div style='display:flex;flex-wrap:wrap;gap:6px;margin-top:8px'>" + L.map(function (x) { var up = (turn ? -x[4] : x[4]) > 0; return "<a href='" + href(x[0]) + "' title='" + esc(x[2]) + "' style='padding:3px 9px;border:1px solid rgba(127,140,165,.25);border-radius:8px;text-decoration:none;color:#c3c8d2;font-size:12.5px'><b style='color:" + (up === f ? ORANGE : BLUE) + "'>" + (up ? "▲" : "▼") + "</b> " + esc(x[2]) + "</a>"; }).join("") + "</div>";
+    return h + "</div>";
+  }
+  function plugs(p) {
+    var T = p && p.targets || {}, all = Object.keys(T).map(function (k) { return T[k]; }), on = all.filter(function (t) { return t.on && t.now; }).sort(function (a, b) { return (b.kind === "in") - (a.kind === "in"); }), seen = {}, off = all.filter(function (t) { if (t.on && t.now) return false; if (t.class) { if (seen[t.class]) return false; seen[t.class] = 1; } return true; });
+    if (!all.length) return "";
+    var box = function (t) { var c = FALL[t.o] ? ORANGE : BLUE, g = twoLines(t.hist, p.falls, t.sign < 0, c); return "<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:10px 30px;padding:12px 0;border-top:1px solid rgba(127,140,165,.18)'>" + plugOne(t) + (g ? "<div style='min-width:0'>" + g + "</div>" : "") + "</div>"; };
+    var no = off.map(function (t) { var q = t.test && t.test.since || []; return "<li>" + esc(t.class || t.name) + (ok(q[0]) && ok(q[1]) ? ": " + Math.round(q[0]) + " in 100 alone, " + Math.round(q[1]) + " with them" : "") + (t.why ? ", " + esc(t.why) : "") + "</li>"; }).join("");
+    return "<div class='jh-we-plug' style='margin-top:14px'><div style='font-size:17px;font-weight:700'>" + (on.length ? "This engine without your lists, and with them" : "Your lists were tested in this engine and left out") + "</div>" + on.slice(0, 3).map(box).join("") + (on.length > 3 ? "<details><summary style='cursor:pointer;color:" + BLUE + ";font-size:13px'>" + (on.length - 3) + " more</summary>" + on.slice(3).map(box).join("") + "</details>" : "") +
+      (off.length ? "<details" + (on.length ? "" : " open") + " style='margin-top:6px'><summary style='cursor:pointer;color:" + BLUE + ";font-size:13px'>Tested and left out: " + off.length + "</summary><ul style='margin:6px 0 0;padding-left:20px;font-size:13px;color:#c3c8d2'>" + no + "</ul></details>" : "") + "</div>";
+  }
   function rank(t) { return (t.v === "held" ? 0 : t.v === "leans" ? 100 : 200) - Math.abs(t.now - 50); }
   function plan(doc, edge, at) {
     var T = {}; (doc && doc.topics || []).forEach(function (t) { if (ok(t.now)) T[t.id] = t; });
@@ -97,13 +139,13 @@
     return { T: T, ids: ids, e: e, all: all };
   }
   function first(doc, edge, at) { var p = plan(doc, edge, at); return p.T[p.ids[0]]; }
-  function html(doc, edge, at) {
+  function html(doc, edge, at, plug) {
     var p = plan(doc, edge, at), T = p.T, ids = p.ids, e = p.e, all = p.all; if (!ids.length) return "";
     var first = ids[0], rest = ids.slice(1), grid = "<div style='display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px;margin-top:12px'>";
-    return "<section class='jh-we' id='jh-we' data-jh-chrome='1' style='margin:14px 0;padding:14px 18px;border:1px solid rgba(127,140,165,.28);border-left:3px solid " + color(T[first]) + ";border-radius:10px;background:#0f1218;font:14px/1.5 Inter,system-ui,sans-serif;color:#e8ebf1;text-align:left'><div style='font-size:12px;color:#a7adba;margin-bottom:6px'>What your watchlists say here <span style='color:" + GREY + "'>· " + T[first].n + " lists read as one</span></div>" + brief(T[first], e, T) +
+    return "<section class='jh-we' id='jh-we' data-jh-chrome='1' style='margin:14px 0;padding:14px 18px;border:1px solid rgba(127,140,165,.28);border-left:3px solid " + color(T[first]) + ";border-radius:10px;background:#0f1218;font:14px/1.5 Inter,system-ui,sans-serif;color:#e8ebf1;text-align:left'><div style='font-size:12px;color:#a7adba;margin-bottom:6px'>What your watchlists say here <span style='color:" + GREY + "'>· " + T[first].n + " lists read as one</span></div>" + plugs(plug) + brief(T[first], plug ? null : e, T) +
       (rest.length ? all ? "<details style='margin-top:12px'><summary style='cursor:pointer;color:" + BLUE + "'>The other " + rest.length + " subjects of your lists</summary>" + grid + rest.map(function (k) { return small(T[k]); }).join("") + "</div></details>" : grid + rest.map(function (k) { return small(T[k]); }).join("") + "</div>" : "") + "</section>";
   }
-  var api = { version: "2.2.0", html: html, page: page, say: say, proof: proof, small: small, full: full, brief: brief, strip: strip, crash: crash, color: color, side: side, rank: rank };
+  var api = { version: "2.3.0", html: html, page: page, say: say, proof: proof, small: small, full: full, brief: brief, strip: strip, crash: crash, color: color, side: side, rank: rank, plugs: plugs };
   root.JHWatchEdge = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (!root.document) return;
@@ -134,8 +176,9 @@
   function mount() {
     var at = page(location.pathname); if (at === "barometers" || root.JHWatchEdgeOn) return;
     root.JHWatchEdgeOn = 1;                                                          // a page that loads this file twice still gets one panel
-    Promise.all([get(TOPICS), get(EDGE).catch(function () { return null; })]).then(function (a) {
-      var h = html(a[0], a[1], at); if (!h || document.querySelector(".jh-we")) return;
+    Promise.all([get(TOPICS).then(function (d) { return Promise.all([d, (d.plug || []).indexOf(at) >= 0 ? get(PLUG + at + ".json").catch(function () { return null; }) : null]); }), get(EDGE).catch(function () { return null; })]).then(function (a) {
+      a = [a[0][0], a[1], a[0][1]];
+      var h = html(a[0], a[1], at, a[2]); if (!h || document.querySelector(".jh-we")) return;
       var d = document.createElement("div"), n = 0; d.innerHTML = h; d = d.firstChild; d.jhFirst = first(a[0], a[1], at);
       (function put() {                                                             // a page that draws itself late, or draws itself again, gets it back
         if (!document.contains(d) && seat(d)) document.body.setAttribute("data-jh-we", at);

@@ -90,8 +90,10 @@
     return '<div class="cr-head ' + flashClass(b) + '"><div class="cr-score">' + f1(D.score) + '<span class="cr-of">/100</span></div>' +
       '<div class="cr-hb">' + chip(b) + '<div class="cr-hs"><b>' + n + ' of ' + A.length + '</b> areas at WATCH or above' +
       (next ? ' · ' + f1(next.from - D.score) + ' points under ' + esc(next.band) : '') + '</div>' +
+      (D.without_lists && isNum(D.without_lists.score) ? '<div class="cr-hs">With your watchlists in it. Without them: <b>' + f1(D.without_lists.score) + '</b>, ' + esc(D.without_lists.band) + '</div>' : '') +
       '<div class="cr-hs">Alarm line ' + esc(D.alarm_at) + ' (STRESSED) · readings as of ' + esc(day(D.as_of)) + '</div></div></div>' +
       '<p class="ws-fine">The score is the average of the three most stressed areas, each ranked against its own last ten years of Fridays (0 calmest, 100 most stressed). ' +
+      (D.without_lists ? 'That average has two thirds of the say. Your watchlists\' crash reading has the other third, for as long as it keeps making the score better at seeing falls of 10%. In the test, the score with them caught the same 7 of 7 episodes and usually warned 27 days ahead instead of 17, with 5 false alarms since 2000 instead of 1. The chart, the areas and the record below are the score without them. ' : '') +
       'Every area and score at WATCH (60) or above flashes red, faster at ELEVATED (75), STRESSED (85) and CRISIS (95). ' + esc(D.note || '') + '</p>';
   }
 
