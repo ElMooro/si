@@ -1,0 +1,446 @@
+# move	+ rise or - fall	story	how that story causes this move; completes "because ..."
+edrates	+	squeeze	banks abroad outbid each other for the few dollars left
+edrates	+	inflation	banks expect the Fed to raise rates against prices
+edrates	+	growth	business abroad wants more dollar loans
+edrates	-	crisis	the eurodollar market sees a crisis coming that will force the Fed to cut
+edrates	-	recession	banks abroad expect a slump that ends the demand for loans
+edrates	-	cooling	banks abroad expect the Fed to ease calmly as prices cool
+edsys	+	squeeze	dollar debts abroad come due and there are not enough dollars to repay them
+edsys	+	crisis	banks abroad stop lending dollars to each other
+edsys	+	inflation	higher US rates pull dollars home
+edsys	-	easy	banks lend dollars abroad freely again
+edsys	-	rescue	the Fed is lending dollars to the world
+edsys	-	trust	owners of dollars abroad are leaving them
+edliq	+	easy	foreign banks renew each other's dollar loans without questions
+edliq	+	rescue	the Fed put dollars into foreign banks
+edliq	-	squeeze	every bank abroad keeps the dollars it has
+edliq	-	draining	the Fed is taking out the reserves that dollars abroad are built on
+edliq	-	crisis	banks abroad no longer trust each other's books
+edplumb	+	squeeze	too many borrowers ask for the same dollars, so the pipes clog
+edplumb	+	crisis	lenders pull back at the same moment
+edplumb	+	credit	weak names are refused, and their lenders are next
+edplumb	-	easy	dollars flow without friction
+edplumb	-	asleep	nobody tests the pipes while all is quiet
+edcoll	+	easy	lenders take many kinds of paper as security
+edcoll	+	rescue	the Fed accepts what the market refuses
+edcoll	-	squeeze	falling bonds and currencies shrink what borrowers can pledge
+edcoll	-	crisis	lenders accept only Treasuries as security
+edcoll	-	debt	Treasuries themselves lose value, and they back most loans
+edcoll	-	credit	company bonds are no longer accepted at full value
+edbank	+	broad	investors trust the whole market, banks included
+edbank	+	growth	more loans are wanted abroad
+edbank	+	easy	funding is cheap for them
+edbank	-	squeeze	they must repay dollars that cost more every week
+edbank	-	credit	their borrowers can no longer renew their loans
+edbank	-	crisis	investors fear what is on their books
+edbank	-	recession	a slump will turn their loans bad
+rates	+	squeeze	cash itself is short, and whoever needs it pays more
+rates	+	inflation	the Fed must fight prices
+rates	+	growth	business and households borrow more
+rates	-	crisis	money runs into the shortest, safest debt before something breaks
+rates	-	recession	markets see the Fed cutting into a slump
+rates	-	cooling	prices calm down and the Fed can let go
+worldrates	+	inflation	central banks everywhere fight prices
+worldrates	+	squeeze	other countries must raise rates to keep their money from falling against the dollar
+worldrates	+	debt	governments everywhere sell more bonds than people want
+worldrates	+	growth	the world wants more credit
+worldrates	-	recession	central banks everywhere fear a slump
+worldrates	-	crisis	money hides in government debt around the world
+worldrates	-	cooling	prices calm down in many countries
+long	+	debt	there is more government debt to sell than lenders want at this price
+long	+	inflation	lenders fear to be repaid in money that buys less
+long	+	growth	companies compete with the state for savings
+long	+	squeeze	foreign owners sell Treasuries to raise dollars
+long	-	recession	lenders expect years of low rates after a slump
+long	-	crisis	money wants the safest debt at any price
+long	-	cooling	lenders no longer fear for the worth of their money
+termp	+	debt	lenders want extra pay for a borrower that owes more than its economy makes
+termp	+	inflation	lenders do not trust that prices stay calm
+termp	+	trust	foreign owners no longer buy at any price
+termp	-	hiding	safety is worth more than yield
+termp	-	cooling	the risk of inflation is fading
+termp	-	rescue	the central bank buys along
+bonds	+	hiding	money looks for shelter
+bonds	+	crisis	money runs into safe debt
+bonds	+	cooling	prices cool, so a fixed payment is worth more
+bonds	+	recession	a slump would bring lower rates
+bonds	-	debt	too much debt is for sale
+bonds	-	inflation	inflation eats fixed payments
+bonds	-	squeeze	owners sell even good bonds to raise dollars
+curve	+	crisis	short yields drop first when the Fed is about to be forced
+curve	+	recession	short yields drop as cuts come closer
+curve	+	debt	lenders want more pay for long loans to the state
+curve	+	growth	lenders see better years ahead
+curve	-	squeeze	short money gets dearer faster than long money
+curve	-	inflation	the Fed is pushing short rates up
+curve	-	recession	lenders expect a slump and settle for low long yields
+dollar	+	squeeze	borrowers around the world must buy dollars to repay their debts
+dollar	+	crisis	everyone wants the money that debts are owed in
+dollar	+	growth	the US grows faster than others
+dollar	+	inflation	US rates are going higher
+dollar	-	easy	dollars are plentiful
+dollar	-	rescue	the Fed is flooding the world with them
+dollar	-	trust	owners leave it although it pays well
+dollar	-	cooling	US rates have further to fall than others
+euro	+	trust	money is leaving the dollar
+euro	+	easy	investors dare to leave the dollar
+euro	-	squeeze	Europe's banks and companies need dollars
+euro	-	demand	the world buys fewer European goods
+euro	-	growth	the US grows faster
+yen	+	borrowed	investors borrow yen and sell it to buy what pays more
+yen	+	squeeze	the dollar rises against everyone, the yen most of all
+yen	+	growth	US yields pay more than Japan's
+yen	-	carry	borrowed yen is being bought back in a hurry
+yen	-	crisis	frightened money goes home to Japan
+carry	+	borrowed	cheap yen pays for risk elsewhere
+carry	+	easy	loans are cheap and markets calm
+carry	-	carry	Japan's rates rise and the borrowed money goes home
+carry	-	squeeze	the loans themselves get dear, dollars first
+carry	-	crisis	lenders call their loans
+funder	+	carry	loans in it are being paid back
+funder	+	crisis	frightened money goes there
+funder	+	squeeze	owners pull money out of riskier places
+funder	-	borrowed	it is still being borrowed to buy other things
+funder	-	squeeze	even safe currencies lose to a scarce dollar
+funder	-	demand	its exporters sell less
+liq	+	easy	banks make new loans willingly
+liq	+	rescue	central banks had to step in
+liq	+	growth	a growing economy makes its own money through loans
+liq	-	draining	the Fed and the Treasury take cash out of the banks
+liq	-	squeeze	a dearer dollar shrinks money for the whole world
+liq	-	recession	nobody wants new loans
+cbank	+	rescue	they have to repair something
+cbank	+	easy	they add money although nothing is wrong
+cbank	-	draining	they let their bonds run off
+cbank	-	squeeze	banks abroad sell reserves to defend their money
+money	+	easy	banks lend freely
+money	+	rescue	central banks print
+money	+	inflation	higher prices need more money
+money	-	draining	central banks take it back
+money	-	recession	households and companies pay back debt
+money	-	squeeze	dollars abroad are repaid and not renewed
+fund	+	squeeze	the same few dollars are wanted by everyone
+fund	+	crisis	they fear that the other bank may fail
+fund	+	draining	reserves are getting rare
+fund	-	easy	cash is plentiful
+fund	-	asleep	nobody thinks of a bank failing
+fund	-	rescue	the Fed stands behind everyone
+repo	+	easy	lenders have cash to spare
+repo	+	borrowed	funds take on more borrowed positions
+repo	-	draining	the cash behind it has been taken out
+repo	-	squeeze	cash lenders keep what they have
+repo	-	crisis	lenders doubt the collateral
+rrp	+	crisis	safe bills are gone and money funds have nowhere else to go
+rrp	+	draining	banks do not want the deposits
+rrp	+	hiding	cash prefers safety to yield
+rrp	-	draining	the Treasury's bills soaked it up
+rrp	-	squeeze	cash is short and earns more elsewhere
+rrp	-	easy	the cash found borrowers
+swapl	+	crisis	banks abroad cannot get dollars anywhere else
+swapl	+	rescue	the Fed is lending to stop a run
+swapl	+	squeeze	dollars abroad have run out
+swapl	-	squeeze	the shortage has not yet reached the point where a central bank must ask
+swapl	-	easy	dollars are easy to find
+swapl	-	asleep	nobody expects to need them
+swaps	+	easy	dealers can hold more bonds
+swaps	+	growth	banks want to earn on loans and not on bonds
+swaps	-	debt	dealers are full of government bonds
+swaps	-	squeeze	dealers cannot find the cash to carry bonds
+swaps	-	draining	reserves are too rare to finance bonds
+tbal	+	draining	it sells more debt than it spends
+tbal	+	squeeze	it takes cash when there is little to spare
+tbal	-	easy	it pays its bills into the banks
+tbal	-	rescue	it spends to help
+mmf	+	hiding	savers want safety
+mmf	+	inflation	high short rates pay savers to wait
+mmf	+	squeeze	cash pays more than most assets
+mmf	-	easy	savers dare to buy again
+mmf	-	draining	people need their cash
+mmf	-	squeeze	companies draw on their cash when loans are dear
+credit	+	credit	lenders refuse the weakest companies first
+credit	+	squeeze	companies that borrowed cheaply must renew at a time when cash is short
+credit	+	recession	lenders count on defaults
+credit	+	crisis	lenders fear a chain of failures
+credit	-	asleep	nobody thinks of defaults
+credit	-	easy	there is more money to lend than good borrowers
+credit	-	growth	companies earn enough to pay
+junk	+	easy	money is cheap and must go somewhere
+junk	+	growth	weak companies earn enough to pay
+junk	+	asleep	buyers forget the risk
+junk	-	credit	the weakest can no longer borrow
+junk	-	squeeze	funds sell what is risky to raise cash
+junk	-	recession	defaults are coming
+corpy	+	credit	lenders doubt the borrowers
+corpy	+	debt	the state competes for the same savings
+corpy	+	squeeze	money itself is short
+corpy	+	inflation	all rates are rising
+corpy	-	cooling	all rates are falling calmly
+corpy	-	crisis	only the best companies still borrow
+corpy	-	recession	safe yields collapse
+loans	+	growth	companies want to invest
+loans	+	easy	banks compete to lend
+loans	-	credit	banks refuse the weaker borrowers
+loans	-	recession	nobody wants to borrow
+loans	-	draining	banks are short of reserves
+tighten	+	credit	banks see their borrowers weaken
+tighten	+	recession	banks expect layoffs
+tighten	+	squeeze	banks must save their cash
+tighten	-	easy	banks have cash to spare
+tighten	-	growth	borrowers earn enough
+dlq	+	recession	people lose their jobs
+dlq	+	credit	old loans cannot be renewed
+dlq	+	inflation	living costs more than pay allows
+dlq	-	growth	people have work
+dlq	-	easy	old loans are renewed with new ones
+dlq	-	cooling	prices leave more room in the budget
+banks	+	broad	money reaches every part of the market
+banks	+	growth	good borrowers ask for loans
+banks	+	easy	their funding costs little
+banks	-	credit	their loans are getting worse
+banks	-	squeeze	deposits and funding cost them more while old bonds pay little
+banks	-	recession	they will not be repaid in full
+banks	-	crisis	investors fear hidden losses
+fear	+	squeeze	forced sellers make prices jump
+fear	+	credit	trouble in company debt spills over
+fear	+	panic	everyone buys protection at once
+fear	+	carry	borrowed yen is going home
+fear	-	asleep	everyone sells protection and nobody buys it
+fear	-	easy	there is always a buyer
+fear	-	broad	stocks rise together
+crash	+	squeeze	cash is short in the same places as before past crashes
+crash	+	credit	weak companies are being cut off
+crash	+	crisis	something in the system is failing
+crash	+	narrow	only a few giants still rise
+crash	+	recession	the economy is giving way
+crash	+	panic	people are already selling whatever they can
+crash	-	easy	money is easy
+crash	-	broad	everything rises together
+crash	-	asleep	everyone is calm, which is no protection
+lever	+	squeeze	people hold borrowed positions while the loans get dearer
+lever	+	asleep	nothing has gone wrong for a long time
+lever	+	credit	companies borrow to live and not to grow
+lever	+	borrowed	yen loans are cheap
+lever	-	panic	lenders ask for their money
+lever	-	draining	loans are no longer renewed
+lever	-	carry	yen loans are being repaid
+breadth	+	broad	money reaches the average company
+breadth	+	easy	loans are cheap for everyone
+breadth	-	narrow	big money hides in a few giants
+breadth	-	draining	there is not enough money to lift them all
+breadth	-	hiding	investors leave what can lose
+risk	+	broad	gains are spreading
+risk	+	easy	money is cheap
+risk	+	borrowed	yen loans pay for it
+risk	+	asleep	nobody expects harm
+risk	-	squeeze	risky assets are what people sell first to get dollars
+risk	-	hiding	safety is worth more than gain
+risk	-	carry	the loans behind it are being repaid
+risk	-	credit	lenders are leaving weak borrowers
+risk	-	draining	there is less money to play with
+mood	+	asleep	good news is already in the price
+mood	+	broad	most people see their shares rise
+mood	-	hiding	people keep their money safe
+mood	-	panic	people have already sold
+mood	-	recession	people fear for their jobs
+mood	-	squeeze	dearer money reaches people's lives
+placed	+	asleep	the trade has worked for so long
+placed	+	borrowed	cheap loans pay for it
+placed	+	squeeze	traders bet on dearer money
+placed	-	hiding	traders want less risk
+placed	-	draining	loans for bets are being cut
+placed	-	squeeze	traders must raise cash
+placed	-	panic	traders were forced out
+value	+	asleep	nobody asks what a share earns
+value	+	easy	safe money pays little
+value	-	squeeze	cash pays more, so future profits are worth less
+value	-	inflation	higher rates make future profits worth less
+value	-	debt	safe bonds pay more
+value	-	recession	buyers expect profits to fall
+gold	+	trust	people doubt the dollar
+gold	+	shortage	war and scarcity make money uncertain
+gold	+	hiding	people want something that nobody owes them
+gold	+	rescue	central banks print
+gold	-	squeeze	owners sell it to get the dollars they owe
+gold	-	cooling	nobody needs shelter from inflation
+gold	-	growth	other assets pay more
+oil	+	shortage	wells or shipping lanes are cut off
+oil	+	growth	factories and drivers need more
+oil	+	inflation	everything that is dug or drilled gets dearer
+oil	-	demand	customers are missing
+oil	-	squeeze	oil is paid in dollars, and buyers have fewer of them
+oil	-	cooling	there is enough of it
+metals	+	growth	the world is building
+metals	+	easy	cheap credit starts new projects
+metals	+	shortage	mines deliver less
+metals	-	demand	orders from China and industry are missing
+metals	-	squeeze	metals are paid in dollars, and buyers have fewer of them
+metals	-	recession	factories expect fewer orders
+freight	+	growth	shops and factories order more
+freight	+	shortage	ships and trucks are rare
+freight	-	demand	orders were cut
+freight	-	recession	companies live from their stock
+inflation	+	inflation	costs and wages push each other up
+inflation	+	shortage	fuel or food is scarce
+inflation	+	growth	people have money to spend
+inflation	-	cooling	supply has caught up
+inflation	-	demand	sellers must cut prices to find buyers
+inflation	-	recession	people stop spending
+jobs	+	growth	companies need hands
+jobs	+	cooling	the Fed got prices down without a slump
+jobs	-	recession	sales are falling
+jobs	-	credit	companies cannot renew their loans
+shopper	+	growth	people have work and rising pay
+shopper	+	easy	credit is easy to get
+shopper	+	cooling	prices leave more in the purse
+shopper	-	recession	people fear for their jobs
+shopper	-	inflation	the same money buys less
+shopper	-	credit	cards and car loans are refused
+homes	+	easy	mortgages are easy to get
+homes	+	cooling	mortgage rates come down
+homes	+	growth	people have work and dare to buy
+homes	-	debt	long yields keep mortgages dear
+homes	-	recession	people do not dare to sign
+homes	-	inflation	costs and rates are too high
+homes	-	credit	banks refuse builders and buyers
+industry	+	growth	customers order more
+industry	+	easy	cheap credit pays for machines
+industry	+	shortage	customers order early for fear of gaps
+industry	-	recession	customers cancel
+industry	-	demand	foreign customers are missing
+industry	-	squeeze	a dear dollar makes US goods too dear and foreign buyers poorer
+stockup	+	recession	goods do not sell
+stockup	+	demand	customers are missing
+stockup	+	growth	companies prepare for more sales
+stockup	-	growth	goods sell faster than they are made
+stockup	-	shortage	suppliers cannot deliver
+economy	+	growth	people work, earn and spend
+economy	+	easy	credit pays for it
+economy	+	cooling	calmer prices leave room to spend
+economy	-	recession	jobs and orders feed on each other on the way down
+economy	-	squeeze	dear dollars hold back trade and investment
+economy	-	demand	foreign customers are missing
+economy	-	credit	loans are refused
+ahead	+	growth	orders and hours are rising
+ahead	+	easy	credit is easy, and spending follows
+ahead	+	cooling	lower rates reach homes and factories
+ahead	-	recession	orders, building and hours are being cut
+ahead	-	squeeze	dear dollars and falling banks reach the economy some months later
+ahead	-	credit	companies without loans cancel plans first
+ahead	-	demand	the world orders less
+profits	+	growth	sales rise faster than wages
+profits	+	easy	interest costs little
+profits	+	asleep	a few giants earn most of it, and nobody asks for how long
+profits	-	recession	sales fall and wages do not
+profits	-	credit	interest eats them
+profits	-	demand	foreign sales are missing
+state	+	debt	it spends far more than it takes in
+state	+	trust	buyers doubt that it will be repaid in good money
+state	+	rescue	it pays to repair the economy
+state	-	growth	the economy grows faster than the debt
+state	-	inflation	higher prices shrink old debt
+state	-	cooling	interest costs less
+trade	+	growth	the world buys
+trade	+	easy	dollars are easy to earn
+trade	+	shortage	what they sell is scarce
+trade	-	squeeze	imports are paid in dearer dollars
+trade	-	demand	customers abroad are missing
+trade	-	shortage	fuel and food cost them more
+foreign	+	growth	the US earns more than other places
+foreign	+	hiding	they look for shelter
+foreign	+	squeeze	they need dollars, and US assets pay in dollars
+foreign	-	squeeze	they need the cash at home
+foreign	-	trust	they doubt the dollar
+foreign	-	draining	banks no longer lend them the money
+stash	+	easy	dollars flow in faster than they are spent
+stash	+	trust	they buy gold and other money too
+stash	+	growth	they sell more abroad
+stash	-	squeeze	they sell Treasuries to hold up their currency
+stash	-	demand	they earn fewer dollars from exports
+em	+	easy	dollars are cheap and look for yield
+em	+	growth	the world buys what they make
+em	+	broad	investors dare to go far from home
+em	-	squeeze	they owe dollars and the dollar keeps rising
+em	-	demand	the world buys less of what they sell
+em	-	hiding	investors go home first from here
+china	+	easy	its banks lend more
+china	+	growth	the world buys its goods
+china	+	rescue	its government had to push
+china	-	demand	its homes do not sell and its customers buy less
+china	-	squeeze	it cannot ease freely while the dollar rises
+abroad	+	growth	trade is rising
+abroad	+	broad	money goes further than the US giants
+abroad	+	easy	dollars are cheap
+abroad	+	trust	money is leaving the dollar
+abroad	-	squeeze	a rising dollar pulls money to the US
+abroad	-	demand	exports are falling
+abroad	-	recession	the slump is not only American
+crypto	+	easy	spare money needs a place
+crypto	+	borrowed	yen loans pay for it
+crypto	+	asleep	nobody thinks of losing
+crypto	-	draining	spare money is gone
+crypto	-	squeeze	it is the first thing sold to raise dollars
+crypto	-	carry	yen loans are being repaid
+fast	+	asleep	buyers follow what already rose
+fast	+	easy	money is cheap while profits are far away
+fast	+	narrow	nothing else rises
+fast	-	squeeze	funds sell their winners to raise cash
+fast	-	debt	safe yields pay more, so far-off profits are worth less
+fast	-	draining	there is less money for hopes
+fast	-	inflation	rates stay high
+shelter	+	hiding	investors want what people always need
+shelter	+	recession	other profits will fall
+shelter	+	narrow	the favorites are tired
+shelter	+	squeeze	money leaves what depends on credit
+shelter	-	broad	everything else rises
+shelter	-	growth	cyclical companies earn more
+shelter	-	asleep	nobody thinks of danger
+arms	+	shortage	war empties the stores
+arms	+	trust	countries no longer rely on each other
+arms	-	broad	other shares are more exciting
+arms	-	growth	money goes to companies that grow faster
+arms	-	draining	funds sell what rose most
+small	+	broad	money reaches everyone
+small	+	easy	bank loans are cheap
+small	+	growth	business at home is good
+small	-	squeeze	their loans float with short rates and get dearer at once
+small	-	credit	banks refuse them first
+small	-	narrow	money stays with the giants
+small	-	draining	banks have less to lend
+stocks	+	broad	most companies take part
+stocks	+	growth	profits rise
+stocks	+	easy	money is cheap
+stocks	+	asleep	nobody wants to miss it
+stocks	-	squeeze	owners sell shares to raise cash
+stocks	-	narrow	only a few giants still rise
+stocks	-	draining	there is less money to hold prices up
+stocks	-	credit	bond buyers have already left the weak ones
+beat	+	broad	money is spreading out
+beat	+	hiding	money leaves the giants for safer things
+beat	+	growth	ordinary companies earn more
+beat	+	trust	money leaves the dollar
+beat	-	narrow	money crowds into the giants
+beat	-	squeeze	what needs credit is sold first
+beat	-	draining	there is not enough money for all of them
+turn	+	panic	most who wanted to sell have sold
+turn	+	rescue	central banks have stepped in
+turn	+	broad	buying is spreading
+turn	-	squeeze	cash is still getting scarcer
+turn	-	narrow	only the giants hold on
+turn	-	draining	money is still being taken out
+reits	+	cooling	long loans get cheaper
+reits	+	easy	banks refinance them
+reits	+	hiding	investors want steady rent
+reits	-	debt	long yields are high
+reits	-	credit	banks do not renew their loans
+reits	-	squeeze	loans that come due must be renewed while cash is short
+worry	+	shortage	war or tariffs change what things cost
+worry	+	trust	people doubt who is in charge of money
+worry	+	panic	markets and news scare each other
+worry	-	easy	money covers many problems
+worry	-	broad	things go well for most
+stress	+	squeeze	dollars, credit and swings tighten together
+stress	+	credit	lenders are pulling back
+stress	+	crisis	something in the system is failing
+stress	+	panic	everyone wants cash at once
+stress	-	easy	lenders are generous
+stress	-	asleep	nobody expects harm

@@ -1,0 +1,500 @@
+# list	move	1 when its high answer is a rise of that move, -1 when a fall	what this list adds
+HQM	long	1	The yield on top-quality 10-year company debt moves with pension money, which acts slowly and early. You use it to see liquidity turn.
+CB4	cbank	1	Four balance sheets decide most of the world's central bank money.
+RSV	liq	1	Reserves are the cash banks pay each other with. When they get rare, repo jumps.
+CBBS	cbank	1	Counts countries, so one large bank cannot hide what the others do.
+DRAN	liq	-1	Treasury cash, reverse repo and a shrinking Fed all take from the same pool of reserves.
+GLEM	em	1	Emerging markets get dollars last and lose them first, which is why you gauge liquidity by them.
+GLRS	stash	1	Reserves without gold are mostly dollars and Treasuries. When they shrink, somebody is selling Treasuries to get cash.
+GLIN	liq	1	Combines money, credit, currencies and risk assets from many countries.
+GLLA	liq	1	Your newest version of the liquidity list, with the widest mix.
+GLME	liq	1	Looks at how much money is in the system, not at how markets feel about it.
+GLPR	liq	1	Holds what usually turns before liquidity does: spreads, the dollar, yields and copper.
+GLTR	liq	1	Looks for the turn. A turn up in liquidity after a fall is where most long rises began.
+M0	money	1	Base money is made by central banks alone, so it shows who prints.
+GNL	liq	1	The Fed's holdings less the Treasury's cash and reverse repo: what is left for the banks.
+JLIQ	cbank	1	Japan has fed the world cheap money for thirty years. When it stops, everyone who borrowed yen notices.
+LIQ	liq	1	Ratios set one asset against another, so a rise in everything cannot fool them.
+CLIQ	china	1	China's central bank adds money by its own calendar, often against the Fed.
+LQIN	liq	1	Bank reserves, credit, money funds and risk assets in one vote.
+USLQ	liq	1	Cash at US banks, reserves and base money: what banks could lend tomorrow.
+LSEN	crypto	1	Crypto, technology and precious metals own no cash flow that protects them when money leaves.
+MSUP	money	1	Compares money growth between countries.
+QE	long	1	You read the 30-year yield, 2-year swaps and top company yields together: when they plunge, the Fed starts buying soon after.
+RSRV	liq	1	Two measures of the same thing: bank reserves at the Fed.
+USL	liq	1	The US side alone: Fed, Treasury, banks and money funds.
+USL4	liq	1	Only the four largest pieces of US liquidity.
+2Y	rates	1	The 2-year note is where the market writes down what it thinks the Fed will be forced to do.
+3Y	rates	1	Three years is too long for the central bank and too short for inflation, so it shows the appetite for risk.
+DEPO	worldrates	1	What banks pay on deposits. High pay keeps money asleep in the bank.
+EUYC	curve	1	Europe lives on bank loans, so its curve decides how much its banks lend.
+FEXP	rates	1	What traders pay for the Fed's future rate.
+FRAT	rates	1	All the rates the Fed sets or steers, beside the market's.
+FPRE	rates	1	Holds what moved before past Fed changes. The Fed follows the 2-year yield more often than it leads it.
+FEDR	rates	1	The Fed's own rates only. They move last.
+FWD	long	1	Forward rates take out today's rate and leave what lenders think of the years behind it.
+FUTP	rates	1	Four rows that spoke before the Fed did.
+G10Y	long	1	If ten-year yields rise in many countries at once, it is the price of debt itself and not one country's problem.
+G2Y	worldrates	1	Two-year yields in many countries show whether central banks are being pushed the same way.
+GDEP	worldrates	1	High deposit rates pull cash out of markets.
+SRVX	fear	1	Swings in swap rates come before swings in stocks: trouble starts in rates.
+EURI	worldrates	1	One row that turned before Europe's rates did.
+INTR	worldrates	1	Counts central banks, so you see whether the world tightens together.
+IRS	edrates	1	Swaps are how banks outside the US bet on dollar rates without owning Treasuries.
+FFUT	rates	1	Nine rows that spoke before the Fed did.
+RN3	fund	1	Interest rates, spreads and bank funding side by side.
+TP2	termp	1	Ten maturities of the same question.
+TP1	termp	1	Six maturities of the same question.
+TSY	long	1	Every Treasury maturity, future and fund you follow in one vote.
+USBY	long	1	The US curve point by point.
+USY	long	1	Seven maturities, from bills to 30 years.
+USTS	foreign	1	Shows who still buys Treasuries: the Fed, banks, foreigners or households.
+USYC	curve	1	Watch how it stops being flat. It turned steep just before most recessions, because short rates collapsed.
+YCPR	curve	1	Two curves that went upside down before each US recession in these figures since 1980.
+YC	curve	1	You wrote that curves tell what happens next. They speak a year or more early, so the date is loose.
+YLDW	long	1	Fifty yields around the world.
+YLD	long	1	Treasury and company yields together: if both rise, it is the price of money; if only company yields rise, it is fear.
+3X	fast	1	Triple-leverage funds rise only where a trend is steady. They show where traders use the most borrowed money.
+BLK	beat	1	The largest manager's own core funds.
+KCE	stocks	1	Exchanges, brokers and asset managers earn on activity, so they turn before the market does.
+CWB	junk	1	Convertible bonds are lent to young companies that cannot borrow otherwise.
+GETF	abroad	1	Shows where money goes when it leaves the US.
+CHII	china	1	Building in China decides how much copper, iron and machinery the world trades.
+HEDG	stocks	1	Funds that copy hedge fund strategies: when all lose together, borrowed money is being closed.
+IPO	mood	1	Companies sell shares to the public when buyers will pay anything.
+ISH1	beat	1	A hundred funds from one maker cover nearly every market there is.
+ISH2	beat	1	Forty of the best-known iShares funds.
+ISH3	beat	1	Hundreds of funds, so it is a count of which markets still work.
+ISHG	abroad	1	The iShares funds that own the rest of the world.
+MOMF	fast	1	Funds that own whatever rose most.
+PIMC	bonds	1	Bond funds that pros run by hand: they gain when safe debt gains.
+XRT	shopper	1	Shops' shares move before shops' sales are published.
+SPAC	mood	1	Blank-cheque companies live only while money is careless.
+SPDR	beat	1	Eleven sectors in funds: who leads tells you what investors fear.
+VNGF	beat	1	Vanguard's funds hold the savings of ordinary people.
+WETF	abroad	1	A short list of world funds.
+MA	breadth	1	Counts stocks above their own averages, so the giants weigh no more than anyone else.
+BRTH	breadth	1	You wrote that breadth leads the market. Ninety-odd counts say whether the crowd still follows.
+BUYK	lever	1	Companies buy their own shares with cheap credit. They stop when credit gets dear, and the largest buyer is gone.
+BUYP	breadth	1	Volume in rising stocks: whether buyers chase or wait.
+DIP	mood	1	Buying every dip works until the dip does not end.
+EURP	euro	1	Traders' bets on the euro are the other side of their bets on the dollar.
+PCR	fear	1	Puts against calls: who pays for protection and who for lottery tickets.
+GPOS	placed	1	Bets on gold with borrowed money.
+LOWS	breadth	-1	New lows grow under the surface weeks before the index turns.
+BURY	value	1	Burry's measures ask what the assets would fetch, not what the story is worth.
+NQSU	breadth	1	How many Nasdaq stocks rise at all.
+OI	placed	1	Open contracts in gold: new money coming in or going out.
+PE	value	1	You wrote that the multiple drives most of the S&P 500. It answers to safe yields.
+POS2	placed	1	The two currencies traders use most when they bet against the dollar.
+POS1	placed	1	Bets on dollar rates. A crowd that bets on higher rates has to buy back in a scare, which makes rates fall faster.
+RTIN	mood	1	Households buy most near the top and stop near the low.
+SELL	breadth	-1	Volume in falling stocks: whether owners leave in a hurry.
+SENT	mood	1	Polls and surveys: what people say before they act.
+VSET	fear	1	What options were worth on the day they were settled.
+SPEC	lever	1	One row on how much is bet with borrowed money.
+STK	breadth	1	Everything under the surface of the stock market in one vote.
+T1PC	stocks	1	The richest one per cent own about half of all US shares, so their selling sets the price.
+ZEW	mood	1	German finance professionals. You wrote that sentiment drives everything.
+ACCU	beat	1	Names you add to over time.
+ADV	economy	1	Advertising is the first budget companies cut.
+AIHF	fast	1	What the hedge funds you follow own in artificial intelligence.
+AIR	shopper	1	Airports earn on travel, which people cut late and resume early.
+AI	fast	1	These companies spend hundreds of billions on machines. They need cheap money until the profits come.
+SAFE	shelter	1	Built to hold up when everything else falls.
+DEF	arms	1	The large arms makers.
+DRON	arms	1	Small drone makers: war demand on young companies' balance sheets.
+DRUG	shelter	1	People buy medicine in every economy.
+POWL	beat	1	What the Fed chair reported owning.
+FIDP	beat	1	A model portfolio.
+HOLD	beat	1	What you hold: whether your picks beat the index or only ride it.
+INFR	industry	1	Pipes, roads and towers earn steady fees and carry much debt.
+KPF	beat	1	Your own portfolio against the index.
+MED	shelter	1	Medical companies sell in every economy.
+MISL	arms	1	Missile makers: stocks were emptied in wars and must be refilled.
+MYPF	beat	1	Your own portfolio, the long list.
+NITE	shopper	1	Going out is the first thing people cut and the first they come back to.
+PARK	mmf	1	Where cash waits and still earns.
+GRID	industry	1	Transformers and grid gear are sold out for years, but the shares still need cheap money.
+PROF	beat	1	A portfolio in the style of professionals.
+QTM4	fast	1	Four companies with little revenue and large hopes: the purest gauge of careless money.
+QTM	fast	1	Quantum companies have little revenue, so they live on what investors hope.
+RARE	metals	1	China holds most of the processing, so politics moves these more than demand.
+SFSC	shelter	1	Sectors that swing little.
+SHRT	stocks	-1	These rise when the S&P 500 falls. You wrote yourself that they are for short trades only.
+WBUY	beat	-1	You wait for these to get cheaper. You also wrote that stocks follow what bonds do.
+UTIL	shelter	1	Utilities pay steady money, so they gain when people fear for growth.
+VNGP	beat	1	A Vanguard model portfolio.
+WSTK	beat	1	Two names you watch.
+WPN	arms	1	Weapons makers of every size.
+ZOMB	junk	1	Companies that earn less than their interest. They live only as long as someone renews their loans.
+AFR	em	1	Africa borrows in dollars and sells raw materials.
+BRZ	em	1	You use Brazil as a stand-in for every country that sells raw materials.
+CHIL	metals	1	You call Chile the early warning for a world financial crisis. It lives on copper, and copper is ordered months ahead.
+CHN	china	1	Stocks, money, trade and industry of the second largest economy.
+CHNL	china	1	How much money China's central bank and banks add.
+CETF	em	1	Country funds: which governments investors still trust.
+DUB	abroad	1	Dubai gets the money that leaves other places.
+EMGR	em	1	You wrote that high growth here means high world liquidity.
+EM	em	1	You call it the best gauge of liquidity and of the appetite for risk.
+EMLQ	em	1	You wrote that dollars flow in on Fed buying and out on Fed selling.
+EUR	abroad	1	Europe's stocks, yields, money and mood together.
+EUGV	abroad	1	What Europe's statistics offices report, always some weeks late.
+EUGR	abroad	1	Growth by country in Europe.
+FIN	freight	1	Finland sells pulp and paper: every box and package needs it.
+FRA	abroad	1	France borrows much and grows little, so its bonds are a test for the euro.
+FRON	em	1	The riskiest stock markets money can reach.
+GER	abroad	1	You use German stocks to see world liquidity turn: Germany sells machines to everyone.
+CHNG	china	1	China's output, credit and trade figures.
+PACG	abroad	1	Growth around the Pacific, close to China's.
+HK	china	1	Hong Kong's money is tied to the US dollar and its companies to China, so it gets squeezed from both sides.
+IFO	industry	1	German companies say how business is. They know their order books.
+IND	em	1	India buys its oil in dollars, so a dear dollar hurts it twice.
+INDO	em	1	Indonesia sells coal, nickel and palm oil and borrows from abroad.
+ITA	abroad	1	Italy owes the most among the large euro countries.
+LATM	em	1	Raw materials and dollar debt in one fund.
+MOR	abroad	1	Morocco's trade follows Europe's and its harvest the rain.
+MORX	abroad	1	Morocco's stock market.
+NETH	trade	1	Rotterdam is Europe's gate, so Dutch trade shows Europe's.
+PAC	abroad	1	Stock markets around the Pacific.
+PERU	metals	1	You call these terms of trade the best barometer of the world economy: what copper earns against what imports cost.
+KOR	trade	1	Korea reports its exports first in the world, and it sells chips and ships.
+SPA	abroad	1	Spain's growth hangs on visitors and building.
+UK	abroad	1	Britain's debt is held by foreigners who can leave.
+ALOC	risk	1	Funds that split money between stocks and bonds: what cautious money does.
+GRSK	crash	1	Risk gauges from many countries, so one market's noise counts little.
+MINE	risk	1	Ratios you built yourself: one asset against another shows preference and not only price.
+MINV	shelter	1	Money goes into quiet stocks when investors must stay in but want less risk.
+RN5	risk	1	Your second set of ratios between risky and safe assets.
+RSKI	crash	1	Credit, swings, funding and breadth in one vote.
+ROFF	dollar	1	You wrote that the yen and the dollar rising together is a scramble for cash.
+RORO	risk	1	What gains when investors dare, against what gains when they do not.
+ROCT	carry	1	You call Japan the eurodollar system's supplier of easy and tight money.
+ROGI	risk	1	What world investors own when they dare.
+ROIN	risk	1	What institutions own when they dare. They are too large to turn in a day.
+ROPR	risk	1	Holds what turned before the appetite for risk did.
+RUN	shelter	1	Gold, bills, the yen, the franc, utilities: the places money runs to.
+XUS	abroad	1	You wrote that world indexes show what the biggest investors are doing.
+BMAT	metals	1	Companies that sell what everything else is made of.
+DM	abroad	1	Rich countries outside the US.
+IDXT	beat	1	Growth, value, quality, size: which kind of stock money prefers.
+EQW	breadth	1	Every stock counts the same, so it shows what the average share did.
+EUST	abroad	1	Europe's stock markets one by one.
+FTSE	abroad	1	Hundreds of indexes by country and kind.
+FUT	risk	1	Futures trade all night, so they move before stocks open.
+NTR	abroad	1	What each country's stocks earned with dividends, after tax.
+GEQ	abroad	1	Stocks by region.
+GMAT	metals	1	Materials companies everywhere, so it is the world's building sites in one list.
+GSTK	abroad	1	The markets that matter most.
+GSMR	abroad	1	What stocks earned in each country.
+GS	beat	1	Baskets that Goldman's clients trade.
+INDX	stocks	1	The indexes you look at most.
+SETL	stocks	1	Prices at which options were settled: fixed at the open, where large orders meet.
+INDS	industry	1	Companies that build, ship and repair.
+INDG	industry	1	The same for the whole world.
+LEIS	shopper	1	Hotels, games and travel: money people spend when they are not worried.
+MAG7	fast	1	Seven companies are about a third of the S&P 500. Where they go the index goes.
+MICR	small	1	The smallest listed companies: no bond market, only bank loans and new shares.
+MOM	fast	1	Indexes of whatever rose most. They turn all at once.
+NQGI	abroad	1	Nasdaq's indexes for each country.
+NQIX	beat	1	Nearly two hundred slices of the market.
+NQI2	beat	1	A shorter set of Nasdaq's slices.
+SCG	small	1	Small and growing: needs money before it earns any.
+SMLC	small	1	You wrote that small companies crack first when world liquidity does.
+SMKT	abroad	1	Stock markets around the world.
+TRET	beat	1	With dividends counted, slow companies often beat fast ones.
+WMKT	stocks	1	One future on the whole world.
+ALTS	crypto	1	Money goes to small coins last and leaves them first.
+BTCL	crypto	1	You wrote that gold always bottoms before Bitcoin. Both answer to money, gold earlier.
+BTC	crypto	1	You mark its tops and bottoms by the Nikkei in dollars: both live on cheap yen.
+CRYP	crypto	1	The same idea for all of crypto.
+CDOM	crypto	1	Which projects take share from Bitcoin.
+ETHT	crypto	1	Companies that borrow to hold ether: crypto's risk twice.
+MATI	crypto	1	What moves one coin: money, risk and Bitcoin.
+SECT	fast	1	You look for sectors that top months before crypto does.
+AUTO	shopper	1	A car is the second largest purchase and nearly always on credit.
+CONF	mood	1	Confidence by country.
+CNS1	mood	1	A short look at how consumers feel.
+CCON	mood	1	Consumer confidence by country. When it falls nearly everywhere, prices or rates are the cause.
+CNS	shopper	1	Pay, debt, spending and mood together.
+CSPD	shopper	1	What people really spend.
+CSRV	mood	1	Two surveys that ask people about their money.
+EMPL	jobs	1	Hours and temporary jobs fall before jobs do.
+RTL	shopper	1	Sales and stock at the shops.
+RSI	stockup	-1	If shelves fill while sales slow, orders are cut next.
+RSY	shopper	1	Shop sales in eighty countries.
+UNEM	jobs	-1	Unemployment by group and country.
+UPRE	jobs	-1	You wrote that layoffs start slowly and then speed up all at once.
+UROW	jobs	-1	Unemployment outside the US.
+UPER	jobs	-1	Counts people and not percentages.
+USCN	shopper	1	Four figures on the US household.
+BNKR	dlq	1	A bankruptcy is the last step of a credit problem that began a year earlier.
+CYCL	economy	1	Where in its circle the economy stands.
+COIN	economy	1	Moves with the economy, so it confirms and never warns.
+CPR1	profits	1	Four measures of what companies earn.
+CPR	profits	1	Profits before the accountants smooth them.
+EPS	profits	1	Earnings per share. Buybacks can lift it while profits stand still.
+ECIX	economy	1	Broad indexes that sum up many figures.
+ECON	economy	1	Two hundred figures on the US economy.
+ECTR	ahead	1	What turned before the economy did.
+EXCO	economy	1	Is it growing or shrinking, by several counts.
+LEAD	ahead	1	You call these the single best barometer of the whole market.
+NBER	economy	1	What the official judges look at when they date a recession.
+RECF	shelter	1	Funds that should hold up in a recession.
+REC	ahead	-1	Odds and rules that flagged past recessions.
+RECS	beat	1	Companies whose shares turned before past recessions.
+SALE	profits	1	Sales are harder to polish than profits.
+USGD	economy	1	If the measures of output disagree, the weaker one was usually right.
+USEH	economy	1	Jobs, pay, credit, building and output.
+USGV	economy	1	Official figures only. They come late and are revised.
+SLOW	ahead	-1	Warnings you collected yourself on a slowing economy.
+BANK	banks	1	You wrote that banks stand in for liquidity everywhere.
+CAPD	loans	1	Whether banks put their capital into loans or keep it.
+TGHT	tighten	1	Bank officers answer the Fed's survey: they know what they will refuse next month.
+HYXU	junk	1	You call it a liquidity barometer: risky companies outside the US borrow only when money is easy.
+BTPB	credit	1	You wrote that Italy against Germany is a key sign for collateral: Italian bonds back many of Europe's loans.
+CBK3	loans	1	What US banks own and owe, week by week.
+CBK2	loans	1	The same with more detail.
+CBK1	loans	1	The same with the most detail.
+CYLD	corpy	1	Yields by rating: the lower the grade, the earlier it moves.
+CRNC	credit	1	Loans refused, spreads wider, paper unsold: signs that credit is stopping.
+CRMK	credit	1	Nearly a hundred gauges of company credit.
+EEMS	junk	1	You use small emerging companies to see liquidity in credit: they are the last to get a loan.
+CRSK	credit	1	Who might not pay, by several measures.
+CSPR	credit	1	The gap between risky and safe debt, by rating.
+DLQ	dlq	1	Loans that are late.
+DFLT	dlq	1	Loans that are late and loans written off.
+FALN	junk	1	Bonds that just lost their good grade: many must sell them, so they fall too far and recover first.
+FLOT	loans	1	Loans to weaker companies at floating rates. Each rate rise lands on them at once.
+GCRD	credit	1	Company and government credit around the world.
+HYF	junk	1	Funds that own risky bonds. When savers leave, the funds must sell.
+JNK	junk	1	You read appetite for risk from junk bonds.
+ICE	credit	1	You wrote that spreads tell whether investors believe the economy is in dire shape.
+LGRC	loans	1	Loan growth by country.
+LGRY	loans	1	Loan growth on a year, by country.
+PDEA	banks	1	The firms that must buy at Treasury auctions. If their books are full, bonds have no buyer.
+PRC3	junk	1	Three companies that lend where banks no longer do.
+PRCR	junk	1	Lenders whose loans have no daily price. Their own shares are the only honest one.
+KRE	banks	1	Regional banks hold property loans and old bonds. They failed first in 2023.
+RN4	loans	1	What banks own and owe.
+SRLN	junk	1	Funds that own loans of weaker companies.
+SWAN	crash	1	You built it for the event nobody expects. It rose before 2008 and not before Covid.
+NFCI	stress	1	The Chicago Fed sums up a hundred figures on how hard it is to get money.
+DAY	crash	1	What you look at every day.
+DAYM	crash	1	What you look at every day, the long version.
+DNGR	crash	1	What you count as danger.
+EMCR	em	-1	You link it to the eurodollar crisis: governments that owe dollars they cannot print.
+EMST	em	-1	Currencies, spreads and stocks of emerging countries.
+BTPL	credit	1	You read the soundness of the whole Eurozone from one spread.
+FCON	stress	1	How hard it is to get money, by many measures.
+CRIS	crash	1	What moved in past financial crises.
+CRSG	crash	1	The list that warned before both 2008 and Covid.
+FSTR	stress	1	Official stress gauges and the parts they are made of.
+EPU	worry	1	Counts news stories on policy worry in many countries.
+RICK	crash	1	Rickards' idea: a crisis of liquidity ends in new money or in gold.
+KHAL	crash	1	The list with your own name on it.
+LEVR	lever	1	You wrote that a rise in borrowing is the first warning and that a mega dump always follows.
+MCRM	ahead	-1	Predictors from another site you trust.
+NATI	fear	1	The price of protection against very large moves.
+FUTR	crash	1	What you use to look ahead.
+RN6	credit	1	Credit and swings side by side.
+BSTR	bonds	-1	If the market for US debt itself is strained, no other market is safe.
+STLF	stress	1	The St. Louis Fed's weekly stress figure.
+STRS	stress	1	All your stress gauges.
+STRI	stress	1	Only what shows stress the same day.
+VIX	fear	1	The price of protection on the S&P 500 at every distance.
+RED	crash	1	What you colored red.
+BCRP	bonds	1	You call it the best tool to gauge the health of stocks.
+BOND	bonds	1	You wrote that bonds lean toward the economy more than stocks do.
+BUYB	bonds	1	Bonds you want to own.
+BSOV	bonds	1	You wrote that government bonds dumping is a major warning.
+BTRS	bonds	1	You judge stocks by what Treasuries do.
+CBND	junk	1	Bonds of companies.
+EMB	junk	1	Governments of poorer countries, mostly in dollars.
+EUBD	bonds	1	Europe's government and company bonds.
+EUCB	junk	1	Company bonds in Europe.
+GBDM	bonds	1	Bond markets around the world.
+GBND	bonds	-1	World bonds under pressure all at once leave no shelter.
+GOVT	bonds	1	Government bonds.
+IGOV	bonds	1	Government bonds outside the US.
+GVTF	bonds	1	Funds that own government bonds.
+HINC	junk	1	High income comes from high risk: these are company debt in disguise.
+LTT	bonds	1	The longest bonds move most when rates do.
+SBND	junk	1	You read the strength of stocks from bonds.
+SEC	state	1	Banks that buy government paper do not lend to companies.
+SOVB	bonds	1	Funds that own government debt of many countries.
+TFUT	long	1	Futures are where large owners protect their bonds.
+USBD	bonds	1	US bonds of every kind.
+VBND	bonds	1	Vanguard's bond funds.
+BOT	turn	1	Signs that came with past lows.
+DUMP	crash	1	What moved before past dumps.
+PUMP	risk	1	What moved before past pumps.
+RALY	turn	1	What came just before past rallies.
+SPX	junk	1	You wrote that bonds see the economy first and stocks follow.
+SPPR	fear	1	You wrote that swings begin in bonds or currencies and then move to stocks.
+BULL	turn	1	What came with the start of past long rises.
+TOP	crash	1	What came with past tops.
+TOPI	crash	1	What came with past tops, the long list.
+TREV	turn	1	What turned together with the trend.
+BRJ	dollar	1	Brent Johnson's idea: the dollar sucks money out of everyone else until something breaks.
+USDS	edsys	1	Signs that someone cannot find dollars.
+DXY	edsys	1	You wrote that a pumping dollar index means liquidity dries up in the eurodollar system.
+DXYK	dollar	1	Different baskets. If all rise, it is the dollar; if one does, it is the other currency.
+DXYP	dollar	1	What moved before the dollar did.
+EDBK	edbank	1	The large banks of London, Zurich, Paris and Tokyo make most dollars outside the US, by lending them.
+EDBD	edsys	1	Bonds that companies and governments abroad sell in dollars. They must be repaid in dollars.
+EDCO	edcoll	1	Eurodollars are lent against collateral. When lenders trust only Treasuries, the rest of the world's paper stops working as money.
+ED	edsys	1	The whole system in one vote: the dollar, foreign currencies, funding and gold.
+EDFT	edrates	1	Eurodollar and overnight-rate futures are bets on what the Fed will be forced to do. They turned before the Fed did in 2000, 2007 and 2019.
+EDIB	edrates	1	What banks charge each other in 25 countries.
+EDIR	edrates	1	Policy and interbank rates in the money centers that borrow and lend dollars.
+EDPL	edplumb	1	Checks whether dollars still reach everyone: bills, repo, swaps, spreads and banks.
+EDLQ	edliq	1	How freely dollars move outside the US.
+EDPR	edsys	1	What moved before eurodollars got scarce or plentiful.
+EDPX	edsys	1	The same with three more rows.
+EDSQ	edsys	1	Signs that dollars abroad run short.
+DXYF	dollar	1	Five rows that moved before the dollar did.
+BCI	industry	1	Companies in many countries say how business is.
+CAPU	industry	1	How much of the factories is in use. Little spare room pushes prices up.
+CINV	stockup	1	Whether companies add to stock or live from it.
+FORD	industry	1	Factory orders by country.
+NORD	industry	1	New orders by country.
+DURG	industry	1	Goods that last: planes, machines, cars.
+FACO	industry	1	What US factories were asked to make.
+GCAP	industry	1	You use it to see manufacturing turn around the world.
+GNO1	industry	1	New orders in the largest economies.
+GNO2	industry	1	A short set of the same.
+GPMI	industry	1	Buyers at factories say whether business is better or worse than last month.
+IPRO	industry	1	What US factories, mines and power plants made.
+IPY2	industry	1	Output on a year in more than a hundred rows.
+IPY1	industry	1	Output on a year by country.
+ISEN	industry	1	How industry feels.
+INVT	stockup	1	Goods waiting to be sold.
+ISAL	stockup	1	Goods in stock for each dollar of sales: high means orders fall next.
+ISM	industry	1	US buyers' survey. New orders less stocks is the part that leads.
+MANI	industry	1	You wrote that weakness shows in manufacturing first and then spreads.
+MNO	industry	1	What manufacturers were asked to make.
+MPMI	industry	1	Factory surveys by country.
+MPRM	industry	1	Factory output on a month.
+MPRY	industry	1	Factory output on a year.
+NO3	industry	1	Three sums of new orders.
+NO52	industry	1	New orders by kind of goods.
+PMI	industry	1	Business surveys by country.
+PMIC	china	1	China's own business surveys.
+PMCO	economy	1	Factories and services together.
+PMSV	economy	1	Services are the largest part of rich economies and turn last.
+USIS	industry	1	The US surveys of factories and services.
+USPM	industry	1	A second US survey with other companies.
+CBIR	worldrates	1	The gap between two central banks' rates is what a carry trade earns.
+EUPR	euro	1	What moved before the euro did.
+FX	dollar	1	The main pairs: whether the dollar rises against everyone.
+FUND	carry	1	The dollar and the yen are what the world borrows.
+JPN	carry	1	You call the yen and Japan's rates the most important ones for risky assets.
+JPY	yen	1	You use the yen against the Australian dollar: cheap money against raw materials.
+REER	dollar	1	The dollar after inflation. When it is very high, US goods are too dear and the turn gets closer.
+ROC3	risk	1	Currencies that rise when investors dare against those that rise when they do not.
+ROC1	risk	1	You wrote that a country's problems show up in its currency first.
+SING	carry	1	Asia's largest money center passes on dollars and yen.
+SDR	dollar	1	The dollar against the basket the IMF uses.
+SWE	risk	1	The krona is small and open: it falls when world money gets tight.
+CHF	funder	1	The franc is borrowed in good times and bought in bad ones.
+TWD	em	1	Taiwan's insurers own huge amounts of dollar bonds, so its currency feels every dollar move.
+YEN	yen	1	The yen against the currencies people buy with it.
+COLL	edcoll	1	You wrote that the Fed controls liquidity, credit and money through collateral.
+CPAP	fund	1	Companies borrow for days or weeks. When paper cannot be sold, wages are at risk within the month.
+FEDA	cbank	1	Everything the Fed does in one vote.
+FBS2	cbank	1	Two totals of what the Fed owns.
+FBS	cbank	1	What the Fed owns and owes, line by line.
+FLIQ	cbank	1	What the Fed lends to banks.
+PLMB	liq	1	Repo, reverse repo, reserves and the Treasury's cash.
+FEDS	cbank	1	The Fed's daily operations.
+FPOL	cbank	1	You wrote that the Fed tightens by raising its rate and by holding fewer securities.
+INJ	liq	1	Ways in which money is added.
+IBSP	fund	1	What banks charge each other over what the Fed pays.
+MMF	mmf	1	Money that waits: more than eight trillion dollars.
+RN1	liq	1	A second look at the pipes.
+RN2	liq	1	A third look at the pipes.
+REPO	repo	1	Cash lent overnight against Treasuries.
+SRF	fund	1	Banks borrow here only when the market asks more. You wrote that it is the lid on rates.
+RPMK	repo	1	You wrote that repo gives financial firms the cash to run each day.
+RRP	rrp	1	Cash that money funds park at the Fed.
+RRP2	rrp	1	You wrote that this puts the floor under rates.
+STL	fund	1	Everything borrowed for less than a year.
+SOFR	rates	1	What cash costs overnight against Treasuries. Watch whether it stands above what the Fed pays on reserves.
+SSWP	edrates	1	Swaps show where banks lock in dollar rates.
+SWPT	swapl	1	Quiet until the day they are needed. They jumped in 2008 and in March 2020.
+SWSP	swaps	1	When Treasuries pay more than swaps, dealers have no room left.
+TED	fund	1	What banks paid over the government for three months.
+THR3	liq	1	Three rows you hold above the others.
+TBAL	tbal	1	The Treasury's account at the Fed.
+USCB	cbank	1	Central bank money in the US.
+CRE	reits	1	Offices and shops carry loans that must be renewed at today's rates.
+HOUS	homes	1	Sales, prices, building and loans.
+HPRE	homes	1	What moved before home prices did.
+STRT	homes	1	A started house means work for a year.
+MSPR	corpy	1	Mortgages cost more over Treasuries when nobody wants to hold them: the Fed sells, banks are full.
+REIT	reits	1	Property companies of every kind.
+RETR	reits	1	Property around the world with dividends.
+RTYP	reits	1	Offices, homes, warehouses, data centers: which kind still finds money.
+CMDT	metals	1	Everything dug, drilled or grown.
+COP	metals	1	Copper goes into everything that is built.
+COPP	metals	1	What moved before copper did.
+ENRG	oil	1	Oil companies' shares often turn before oil.
+FERT	inflation	1	Fertilizer is made of gas and ends in food prices about a year later.
+FRT	freight	1	Ships, trucks and trains.
+GCMP	inflation	1	World prices of raw materials reach shops after some months.
+GCSG	metals	1	Raw materials that are bought to build and not to hoard.
+FRT1	freight	1	A short set on world freight.
+FRTT	freight	1	Freight by road, rail, sea and air.
+GOLD	gold	1	You wrote that gold bottoms first and that a real rise is confirmed by the miners.
+GBOT	gold	1	You wrote that in a financial crisis gold bottoms months before stocks.
+GPRE	gold	1	What moved before gold did.
+OIL	oil	1	Prices of oil and what is made of it.
+OILP	oil	1	What moved before oil did.
+OILC	oil	-1	Who pumps more and who less.
+PM	gold	1	Gold, silver, platinum and palladium: silver and platinum also depend on factories.
+PMF	gold	1	Funds that own metals and miners.
+PULP	freight	1	Paper and board: every shipped thing is packed in it.
+TRAD	trade	1	Who earns more abroad than they spend.
+CACC	trade	1	The same with services, interest and money sent home.
+CAGD	trade	1	The same against the size of the economy: below minus four per cent has often meant trouble.
+DEBT	state	1	Debt against income, country by country.
+ECUR	economy	1	How things are now, not what people hope.
+RGDP	stash	1	Reserves against the size of the economy.
+RDBT	stash	1	Reserves against foreign debt: can they pay if nobody lends?
+FXR	stash	1	Reserves of a hundred countries.
+RM3	stash	1	Reserves against money at home: can they hold the currency if savers run?
+FINV	foreign	1	Factories and shares that foreigners buy.
+GDPQ	economy	1	Growth on a quarter.
+GDM3	money	-1	Output for each unit of money. You use it to judge a currency against the dollar.
+GDPY	economy	1	Growth on a year in 160 countries.
+GHLT	economy	1	The health of the world's large economies.
+GEXC	economy	1	Whether the world grows or shrinks.
+GGDP	economy	1	Growth by country.
+GGRW	ahead	1	Trade, orders and mood around the world.
+GIND	economy	1	World figures in one vote.
+TOT	trade	1	What a country's exports earn against what its imports cost.
+GRES	stash	1	Central banks buy gold when they trust other people's money less.
+GOVB	cbank	1	What governments and their central banks own.
+GDPM	economy	1	Growth each month where it is measured.
+TIC	foreign	1	What foreigners buy in the US. They finance the deficit.
+TOT2	trade	1	Terms of trade by country.
+SHRP	stocks	1	All shares of a country in one index.
+WRLD	economy	1	A few world figures.
+IMPP	inflation	1	What imports cost: a weak currency shows here first.
+FOOD	inflation	1	Food prices decide elections and unrest in poorer countries.
+GINF	inflation	1	Inflation by country.
+INFL	inflation	1	You wrote that rates are the only tool the Fed has against it.
+INFC	inflation	1	Inflation country by country.
+INFP	inflation	1	What moved before inflation did.
+JINF	inflation	1	You wrote that a jump in Japan's inflation marks the end of a crypto rally: it forces Japan to raise rates.
+MISR	inflation	1	Unemployment plus inflation: how bad it feels at home.
+PPI	inflation	1	What producers pay reaches shops some months later.
+GWL	stocks	1	Your world list.
+WL	stocks	1	Your main watchlist.
+L877	stocks	1	Names you marked purple.
+L681	stocks	1	Names you marked cyan.
+L716	stocks	1	Names you marked orange.
+L826	stocks	1	Names you marked green.
+L913	stocks	1	Names you marked blue.
+L825	stocks	1	Names you marked pink.

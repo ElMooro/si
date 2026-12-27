@@ -10,7 +10,7 @@ import grid as G
 import model as M
 import record as R
 
-VERSION = "3.0.0"
+VERSION = "4.0.0"
 OPEN = ("fred", "worldbank", "bis", "oecd", "eurostat", "imf", "treasury", "ustpar", "official-yields", "cftc", "bisfx", "regionalfed", "census", "lib")
 WORDS = {"before": "Came before", "with": "Moves with it", "none": "No steady signal", "short": "Too short to judge"}
 
@@ -248,7 +248,8 @@ def answer(d, t, m, plain):
         return [1 if sh >= .6 else -1 if sh <= .4 else 0, 0, ("It is rising" if n else "It is falling") if len(up) == 1 else "%d of %d are rising" % (n, len(up))]
     if plain:
         h = 13 if d["read"] == "q" else 52
-        mv = [t.X[i, -1] - ago(t.X[i], h) for i in m]
+        says = {r["s"]: r["w"] for r in d["rows"]}                          # a price that falls is a rate that rises
+        mv = [(t.X[i, -1] - ago(t.X[i], h)) * says.get(t.names[i], 0) for i in m]
         mv = [x for x in mv if x == x and x != 0]
         up = sum(x > 0 for x in mv) / len(mv) if mv else .5
         yes = d["ask"].split(" ")[0] in ("Is", "Are", "Do", "Does", "Has")
@@ -346,7 +347,8 @@ def index_row(d):
     sp = g[::-13][:41][::-1]                           # the last ten years, one reading a quarter
     return {"id": d["id"], "t": d["t"], "n": d["n"], "l": d["l"], "g": d["g"], "k": d["k"], "f": d["f"], "s": d["s"], "v": d["now"]["g"], "a": d["now"]["w4"],
             "b": d["now"]["w52"], "w": d["v"], "ask": d["ask"], "ans": d["ans"], "vd": d["verdict"], "on": d["on"], "r": d["live"], "m": d["rows_n"], "sp": sp,
-            "c": [d["call"][q] for q in ("d", "up", "dn", "mid")] + [d["call"].get("o"), d["call"].get("f")], **({"e": d["now"]["end"]} if d["now"]["end"] else {})}
+            "c": [d["call"][q] for q in ("d", "up", "dn", "mid")] + [d["call"].get("o"), d["call"].get("f")], **({"e": d["now"]["end"]} if d["now"]["end"] else {}),
+            **({"dp": [d["deep"]["say"], d["deep"]["lead"]]} if d.get("deep") else {})}
 
 
 THEME = {"GL": "LIQUIDITY", "FD": "LIQUIDITY", "CR": "STRESS", "CD": "CREDIT", "RT": "RATES", "BD": "RATES", "DX": "DOLLAR", "FX": "DOLLAR", "IN": "INFLATION",

@@ -1,11 +1,13 @@
-/* jh-watch-edge.js 2.3.0 (2026-12-27) jh-reskin-skip - on an engine's own page: what his watchlists say about the same subject.
+/* jh-watch-edge.js 2.4.0 (2026-12-27) jh-reskin-skip - on an engine's own page: what his watchlists say about the same subject.
  * Khalid, 2026-12-26: "make sure you implement those finding into all my different engines where needed to enehance them"; 21:02 UTC: "enrich all
  * my different engines from there. I have spent years in these watchlists so i trust them a lot".
  * topics.json (scripts/watch_barometers/topics.py) holds one reading for each subject, made of all his lists about it, with what followed
  * readings like today's before 2011 and since. edge.json tells where that reading helped the engine's own in both periods. The engine's own
  * score stays as it is there. Since 2.3.0 (Khalid, 2026-12-27: "plug them in the corresponding engines to enhance them and make them better and
  * smarter") plug/<page>.json (plug.py) puts the reading without his lists and with them side by side, with the test and the lists that did it;
- * where they made an engine's own warning better they are in its score. jh-nav-drawer.js loads this file on the pages topics.py names. */
+ * where they made an engine's own warning better they are in its score. Since 2.4.0 (his "your interpretation
+ * should be much much much deeper") the reason behind the reading, what usually breaks next and what speaks against it (depth.py) stand with it.
+ * jh-nav-drawer.js loads this file on the pages topics.py names. */
 (function (root) {
   "use strict";
   var TOPICS = "/data/watch-barometers/topics.json", EDGE = "/data/watch-barometers/edge.json", PLUG = "/data/watch-barometers/plug/", BLUE = "#6fb2ff", ORANGE = "#ff9458", GREY = "#8a91a0", FALL = { fall: 1, recession: 1 };
@@ -77,6 +79,20 @@
     var hi = Math.max.apply(null, [c.now, a["2008"] || 0, a.Covid || 0, c.usual || 0]) * 1.12, row = function (n, v, k) { return ok(v) ? "<span style='color:" + GREY + "'>" + n + "</span><i style='display:block;height:8px;border-radius:0 3px 3px 0;background:" + k + ";width:" + (v / hi * 100).toFixed(1) + "%'></i><b style='text-align:right'>" + Math.round(v) + "%</b>" : ""; };
     return "<div style='margin-top:12px;font-size:12.5px'><div style='color:#c3c8d2;margin-bottom:4px'>Tickers of these lists that had turned the way they go in a crash</div><div style='display:grid;grid-template-columns:auto minmax(0,1fr) 40px;gap:4px 10px;align-items:center;max-width:520px'>" + row(wk ? wk + "2007 top" : "At the 2007 top", a["2008"], "#e76624") + row(wk ? wk + "2020 top" : "At the 2020 top", a.Covid, "#fcd34d") + row(wk ? "Today, " + c.since + " weeks after the last" : "Today", c.now, BLUE) + row("A usual week", c.usual, "#6b7280") + "</div>" + (c.later && c.later[0] ? "<div style='color:" + GREY + ";margin-top:5px'>Outside those two it stood this high " + c.later[0] + " times since " + c.later[3] + ". A fall of 10% or more followed " + c.later[1] + " of them within 26 weeks.</div>" : "") + "</div>";
   }
+  /* why it moves (depth.py): the story with the most of its signs in place, what follows it, and the other stories that could explain it */
+  function because(w) { var i = w.say.indexOf(". "); return i < 0 ? "" : w.say.slice(i + 2); }
+  function why(w, own) {
+    if (!w) return "";
+    var c = w.tone < 0 ? ORANGE : w.tone > 0 ? BLUE : "#fcd34d", f = w.test && w.test.f, cell = function (n, x) { return "<div style='min-width:0'><div style='font-size:12px;color:" + GREY + "'>" + n + "</div><div>" + esc(x) + "</div></div>"; }, sign = "";
+    for (var i = 0; i < w.of; i++) sign += "<i style='display:inline-block;width:13px;height:8px;border-radius:2px;margin-right:3px;background:" + (i < w["for"] ? c : "#2a2f3a") + "'></i>";
+    return "<div class='jh-we-why' style='margin:0 0 16px;padding:12px 16px;border-radius:9px;background:rgba(127,140,165,.09)'>" +
+      (own ? "<div style='font-size:12.5px;color:#a7adba'>Your list <a href='" + href(own.id) + "' style='color:" + BLUE + "'>" + esc(own.list.replace(/[.:\s]+$/, "")) + "</a> says: " + esc(low(w.say.split(". ")[0])) + "</div>" : "<div style='font-size:12.5px;color:#a7adba'>" + (w.sure ? "What most likely stands behind it" : "The closest reason, with little behind it") + "</div>") +
+      "<div style='font-size:20px;font-weight:700;line-height:1.3;color:" + c + "'>" + esc(w.n) + "</div><div style='margin:3px 0 0'>" + (w.mean ? esc(because(w)) + " " : "") + esc(w.what) + "</div>" +
+      "<div style='margin:9px 0 0;font-size:13px'><b>" + w["for"] + " of " + w.of + "</b> signs are in place <span style='margin-left:6px'>" + sign + "</span></div><div style='font-size:13px;color:#c3c8d2;margin-top:3px'>" + esc(w.yes.join(". ")) + (w.yes.length ? "." : "") + (w.no.length ? " <span style='color:" + GREY + "'>Against it: " + esc(w.no.map(low).join("; ")) + ".</span>" : "") + "</div>" +
+      "<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px 22px;margin-top:11px;font-size:13.5px'>" + cell("What usually comes next", w.next) + cell("Stocks", w.stocks) + cell("Credit", w.credit) + cell("The dollar", w.dollar) + "</div>" +
+      (f && ok(f[1][2]) ? "<div style='margin-top:10px;font-size:13px;color:#c3c8d2'>When this much of it was in place the S&amp;P 500 fell 10% or more within half a year <b>" + pct(f[1][2]) + "</b> of the time since 2008, against " + pct(f[1][3]) + " in any week" + (ok(f[0][2]) ? ", and " + pct(f[0][2]) + " against " + pct(f[0][3]) + " before" : "") + ". That is " + f[1][1] + " separate times since 2008, and the signs were picked with those years in view.</div>" : "") +
+      (w["else"] && w["else"].length ? "<details style='margin-top:8px'><summary style='cursor:pointer;color:" + BLUE + ";font-size:13px'>Other reasons it could have</summary><ul style='margin:6px 0 0;padding-left:20px;font-size:13px;color:#c3c8d2'>" + w["else"].map(function (x) { return "<li>" + esc(x[0]) + ": " + x[2] + " of " + x[3] + " signs. It would be so because " + esc(x[1]) + ".</li>"; }).join("") + "</ul></details>" : "") + "</div>";
+  }
   function full(t, e, T) {
     return "<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px 30px'><div style='min-width:0'><div style='color:#a7adba;font-size:13px'>" + esc(t.q) + "</div><div style='font-size:21px;font-weight:700;line-height:1.25;color:" + color(t) + "'>" + esc(say(t)) + "</div>" + bar(t) + "<p style='margin:8px 0 0;font-size:13.5px'>" + proof(t) + "</p>" + helps(e, T) + ideas(t) + "</div><div style='min-width:0'>" + line(t) + "<div style='margin-top:10px'>" + odds(t) + "</div></div></div>" + lists(t, 8);
   }
@@ -87,7 +103,7 @@
   }
   function small(t) {
     var k = fifth(t.now), p = t.odds[1][1][k][0], u = t.odds[1][0][0], l = t.lists.filter(function (x) { return x[4] === (side(t) || 1); })[0] || t.lists[0];
-    return "<div style='min-width:0;padding:10px 12px;border:1px solid rgba(127,140,165,.22);border-radius:9px'><div style='color:#a7adba;font-size:12.5px'>" + esc(t.q) + "</div><div style='font-weight:700;color:" + color(t) + "'>" + esc(say(t)) + "</div>" + bar(t) + "<div style='font-size:12px;color:" + GREY + "'>" + (ok(p) ? "After readings like this " + esc(t.hit) + " " + pct(p) + " of the time since " + t.cut + ", usual " + pct(u) + "." : "") + (t.v === "held" ? " Held up in both periods." : t.v === "leans" ? " Leaned the right way in both." : "") + "</div>" + (l ? "<a href='" + href(l[0]) + "' style='font-size:12px;color:" + BLUE + "'>" + t.n + " lists, first " + esc(l[1]) + "</a>" : "") + "</div>";
+    return "<div style='min-width:0;padding:10px 12px;border:1px solid rgba(127,140,165,.22);border-radius:9px'><div style='color:#a7adba;font-size:12.5px'>" + esc(t.q) + "</div><div style='font-weight:700;color:" + color(t) + "'>" + esc(say(t)) + "</div>" + bar(t) + "<div style='font-size:12px;color:" + GREY + "'>" + (ok(p) ? "After readings like this " + esc(t.hit) + " " + pct(p) + " of the time since " + t.cut + ", usual " + pct(u) + "." : "") + (t.v === "held" ? " Held up in both periods." : t.v === "leans" ? " Leaned the right way in both." : "") + "</div>" + (t.why ? "<div style='font-size:12.5px;color:#c3c8d2;margin-top:3px'>" + esc(t.why.mean ? because(t.why) : t.why.say.split(". ").slice(1).join(". ")) + "</div>" : "") + (l ? "<a href='" + href(l[0]) + "' style='font-size:12px;color:" + BLUE + "'>" + t.n + " lists, first " + esc(l[1]) + "</a>" : "") + "</div>";
   }
   /* ---- the engine's reading without his lists and with them (plug.py) ---- */
   var CALLS = { spx: "the S&P 500", world: "stocks outside the US", em: "emerging-market stocks", btc: "Bitcoin", gold: "gold", oil: "oil", copper: "copper", cpi: "inflation", credit: "credit stress", us10y: "the 10-year yield", us2y: "the 2-year yield", dxy: "the dollar", eur: "the euro", jpy: "the dollar against the yen", nikkei: "Japan's stocks", hsi: "Hong Kong's stocks" };
@@ -142,10 +158,10 @@
   function html(doc, edge, at, plug) {
     var p = plan(doc, edge, at), T = p.T, ids = p.ids, e = p.e, all = p.all; if (!ids.length) return "";
     var first = ids[0], rest = ids.slice(1), grid = "<div style='display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px;margin-top:12px'>";
-    return "<section class='jh-we' id='jh-we' data-jh-chrome='1' style='margin:14px 0;padding:14px 18px;border:1px solid rgba(127,140,165,.28);border-left:3px solid " + color(T[first]) + ";border-radius:10px;background:#0f1218;font:14px/1.5 Inter,system-ui,sans-serif;color:#e8ebf1;text-align:left'><div style='font-size:12px;color:#a7adba;margin-bottom:6px'>What your watchlists say here <span style='color:" + GREY + "'>· " + T[first].n + " lists read as one</span></div>" + plugs(plug) + brief(T[first], plug ? null : e, T) +
+    return "<section class='jh-we' id='jh-we' data-jh-chrome='1' style='margin:14px 0;padding:14px 18px;border:1px solid rgba(127,140,165,.28);border-left:3px solid " + color(T[first]) + ";border-radius:10px;background:#0f1218;font:14px/1.5 Inter,system-ui,sans-serif;color:#e8ebf1;text-align:left'><div style='font-size:12px;color:#a7adba;margin-bottom:6px'>What your watchlists say here <span style='color:" + GREY + "'>· " + T[first].n + " lists read as one</span></div>" + why(doc.why && doc.why[at] || T[first].why, doc.why && doc.why[at]) + plugs(plug) + brief(T[first], plug ? null : e, T) +
       (rest.length ? all ? "<details style='margin-top:12px'><summary style='cursor:pointer;color:" + BLUE + "'>The other " + rest.length + " subjects of your lists</summary>" + grid + rest.map(function (k) { return small(T[k]); }).join("") + "</div></details>" : grid + rest.map(function (k) { return small(T[k]); }).join("") + "</div>" : "") + "</section>";
   }
-  var api = { version: "2.3.0", html: html, page: page, say: say, proof: proof, small: small, full: full, brief: brief, strip: strip, crash: crash, color: color, side: side, rank: rank, plugs: plugs };
+  var api = { version: "2.4.0", why: why, html: html, page: page, say: say, proof: proof, small: small, full: full, brief: brief, strip: strip, crash: crash, color: color, side: side, rank: rank, plugs: plugs };
   root.JHWatchEdge = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (!root.document) return;

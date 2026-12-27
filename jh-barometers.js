@@ -1,4 +1,4 @@
-/* jh-barometers.js 3.0.0 -- barometers.html: Khalid's TradingView watchlists, each as one live reading with its record.
+/* jh-barometers.js 4.0.0 -- barometers.html: Khalid's TradingView watchlists, each as one live reading with its record.
    Reads data/watch-barometers.json (every list), data/watch-barometers/l/<id>.json (one list) and data/watch-barometers/market.json
    (the S&P 500 and the other markets week by week), all written once a day by scripts/watch_barometers.
    Khalid, 2026-12-26: "best visuals throughout all lists ... so you can have all the different tickers there and then combine them all to
@@ -68,7 +68,7 @@
   function card(x) {
     var s = R.state(x), a = x.ans || [0, 0, x.v == null ? 'No live tickers yet' : ''];
     return '<a class="wb-card" href="' + esc(R.href(x)) + '" title="' + esc(x.n) + '">' + R.tile(x) + '<span class="nm">' + esc(x.n) + '</span><span class="v">' + (x.v == null ? '–' : x.v) + '</span>' +
-      '<span class="qa"><i>' + esc(x.ask || '') + '</i><b style="color:' + tint(x) + '">' + esc(a[2]) + '</b></span><span class="ft">' + spark(x.sp, s.c) + (x.v == null ? '' : '<span title="Change on a month and on a year">' + sg(ok(x.a) ? x.v - x.a : null, 0) + ' mo · ' + sg(ok(x.b) ? x.v - x.b : null, 0) + ' yr</span>') + (x.vd === 'before' ? '<span class="wb-vd before">Held up in tests</span>' : '') + '</span></a>';
+      '<span class="qa"><i>' + esc(x.ask || '') + '</i><b style="color:' + tint(x) + '">' + esc(a[2]) + '</b>' + (x.dp ? '<span class="y">' + esc(window.JHWatchWhy.split(x.dp[0])[1]) + '</span>' : '') + '</span><span class="ft">' + spark(x.sp, s.c) + (x.v == null ? '' : '<span title="Change on a month and on a year">' + sg(ok(x.a) ? x.v - x.a : null, 0) + ' mo · ' + sg(ok(x.b) ? x.v - x.b : null, 0) + ' yr</span>') + (x.vd === 'before' ? '<span class="wb-vd before">Held up in tests</span>' : '') + '</span></a>';
   }
   /* his 499 lists read as answers to the questions they were built for */
   var ASK = [
@@ -120,10 +120,18 @@
     var h = T.filter(function (t) { return t.holds; });
     $('wb-tog-n').textContent = 'Right means the market moved that way over the next 13 weeks (26 for inflation, housing and business activity). ' + (h.length ? 'Only the calls marked held did better than usual in both test periods.' : 'None of these joint calls beat the usual odds in both test periods, so read them as where your lists stand today, not as a forecast.');
   }
+  /* the signs of the day and the stories they make, once for the board and for every list */
+  function causes() { return S.why ? Promise.resolve(S.why) : get('/data/watch-barometers/causes.json').then(function (d) { S.why = d; return d; }); }
+  function behindAll() { causes().then(function (C) { var el = $('wb-why'), h = window.JHWatchWhy.board(C); el.hidden = !h; el.innerHTML = h; }).catch(function () {}); }
+  function deep() {
+    var d = S.d, W = window.JHWatchWhy, p = d.deep; $('s-why').hidden = $('o-why').hidden = !p; if (!p) return;
+    $('o-why').textContent = W.split(p.say)[1];
+    causes().then(function (C) { if (S.d !== d) return; $('o-deep').innerHTML = W.full(d, C); W.hover($('o-deep'), C, tip); document.body.setAttribute('data-wb-why', d.id); }).catch(function () { $('s-why').hidden = true; });
+  }
   function board() {
     var d = S.ix, L = d.lists, c = d.counts, q = S.q.toLowerCase().split(/\s+/).filter(Boolean);
     $('wb-status').textContent = c.lists + ' lists · ' + num(c.live, 0) + ' of ' + num(c.rows, 0) + ' tickers live · read ' + day(iso(d.day)) + ' · lists as captured ' + day(iso(d.captured.slice(0, 10))) + ' · updated once a day';
-asked(L); subjects(); together(); crashAll();
+behindAll(); asked(L); subjects(); together(); crashAll();
     var F = [['all', 'All', c.lists], ['before', 'Came before', c.before], ['with', 'Moves with it', c['with']], ['none', 'No steady signal', c.none], ['short', 'Too short', c.short], ['blank', 'No live rows', c.blank]];
     chips('wb-f', F, S.f, function (k) { S.f = k; board(); });
     $('wb-g').innerHTML = '<option value="all">Every kind of list</option>' + d.groups.map(function (g) { return '<option value="' + g[0] + '"' + (S.g === g[0] ? ' selected' : '') + '>' + esc(g[1]) + '</option>'; }).join('');
@@ -430,12 +438,12 @@ asked(L); subjects(); together(); crashAll();
   function one() {
     var d = S.d, live = d.verdict !== 'blank'; $('wb-board').hidden = true; $('wb-one').hidden = false; $('wb-all').classList.remove('on');
     document.title = (d.n || d.l) + ' — watchlist barometer — JustHodl AI';
-    ['s-hero', 's-map', 's-behind', 's-parts', 's-tick', 's-hist', 's-rec', 's-rank', 's-crash'].forEach(function (i) { $(i).hidden = !live; }); $('s-dead').hidden = live;
+    ['s-hero', 's-map', 's-behind', 's-parts', 's-tick', 's-hist', 's-rec', 's-rank', 's-crash', 's-why'].forEach(function (i) { $(i).hidden = !live; }); $('s-dead').hidden = live;
     if (!live) { $('s-dead').innerHTML = '<h1>' + esc(d.n || d.l) + '</h1><p>' + esc(d.ask || '') + '</p><p><b>None of its ' + d.rows_n + ' tickers has a free source with enough history yet.</b> The list keeps its place and starts reading by itself once one does.</p>'; $('o-status').textContent = ''; d.live = 0; S.sort = null; rows(); return; }
     $('o-status').textContent = d.live + ' of ' + d.rows_n + ' tickers live · as of ' + day(iso(d.asof)) + ' · updated once a day';
     S.on = d.s; S.out = null; S.sort = null; S.rank = 'q'; S.rq = ''; S.view = null; S.val = 'y'; S.ts = 'push'; S.fam = null; $('o-q').value = '';
     S.by = {}; d.rows.forEach(function (r) { S.by[r.s] = r; }); S.fams = families();
-    hero(); crash(); behind(); parts(); ticks_(); hist(); rankv(); record(); rows();
+    hero(); deep(); crash(); behind(); parts(); ticks_(); hist(); rankv(); record(); rows();
   }
   /* 2008 and Covid: what these very tickers did before both, beside the falls that came without them and the times nothing followed */
   function crash() {

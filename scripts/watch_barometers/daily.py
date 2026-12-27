@@ -12,7 +12,9 @@ import time
 import numpy as np
 
 import breadth
+import causes
 import crashes
+import depth
 import docs
 import edge
 import feeds
@@ -33,6 +35,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 INDEX, DIR = "data/watch-barometers.json", "data/watch-barometers/"
 RECORD = "watch-barometers/v1/record.json"
+SIGNS = 1                                              # one more when only the side a row votes on changes: judged again, no source is asked again
 RULES = 9                                              # one more whenever the way rows are read changes: every record is judged again
 
 
@@ -88,19 +91,26 @@ def compute(bank, lists, cat, frozen, events, today, month, called=None):
             fam[s] = W.family(s, W.NAMES.get(s, ""))
         return fam[s]
 
+    def usual(s):
+        return float(np.nanmedian(np.abs(t.get(s))))
+    W.YIELDS.clear()
+    W.YIELDS.update(s for s in t.names if s.split(":")[0] in ("CME", "ICEEUR", "HKEX", "FX") and "!" in s and family(s) in ("FUN", "RAT") and usual(s) < 25)
+
     def said(lid, s):
         """What a row says about its list's subject, by what it is."""
         c = cat[lid]
+        if c["t"] in W.RATES:
+            return (W.rate(s, bool(t.rt[s]), usual(s)) or np.nan) * M.turn(c)
         if c["t"] in W.PLAIN:
             return M.turn(c)
         k = s, M.subject(c)
         if k not in sd:
             sd[k] = W.side(s, W.NAMES.get(s, ""), k[1], family(s))
         return sd[k]
-    fresh = frozen.get("month") != month or frozen.get("rules") != RULES or set(frozen.get("lists") or {}) != set(ids) or any(frozen["keys"].get(k, "").split("|")[0] != keys[k].split("|")[0] for k in ids)
+    fresh = frozen.get("month") != month or frozen.get("rules") != RULES or frozen.get("signs") != SIGNS or set(frozen.get("lists") or {}) != set(ids) or any(frozen["keys"].get(k, "").split("|")[0] != keys[k].split("|")[0] for k in ids)
     if fresh:
         A, n = R.build(g, t, T, rec, M.votes(t, T, ids, cat, side=said, fell=crash), cat, tops, {k for k in ids if cat[k]["t"] in W.PLAIN})
-        frozen = {"month": month, "rules": RULES, "keys": keys, "lists": A, "n": n, "judged": G.iso(today)}
+        frozen = {"month": month, "rules": RULES, "signs": SIGNS, "keys": keys, "lists": A, "n": n, "judged": G.iso(today)}
     A = frozen["lists"]
     V = M.votes(t, T, ids, cat, {k: r["v"] for k, r in A.items()}, said, family, crash)
     for s in t.names:                                                     # a twin or a quiet row has its family too, though it does not vote
@@ -126,6 +136,7 @@ def compute(bank, lists, cat, frozen, events, today, month, called=None):
     for p in why.values():
         p["v"] = W.VIEWS[p["v"]]
     Y, strip = R.outcomes(g, T, rec), docs.strips(t)
+    why_, moves, places, how_so = causes.Causes(t), depth.moves(), depth.lists(), depth.links()
     out, index = {}, []
     for lid, (name, rows) in lists.items():
         r = A[lid]
@@ -144,9 +155,13 @@ def compute(bank, lists, cat, frozen, events, today, month, called=None):
             d["top"], d["low"] = won[1:]
         docs.picture(d, t, T, rec, cat[lid], *got, V[lid].get("parts") or {}, fam, facts)
         docs.crash(d, crash, t, got[2], Y["fall"][0])
+        d["deep"] = depth.read(d, why_, moves, places, how_so)
         out[lid] = d
         index.append(docs.index_row(d))
     market = docs.markets(t, T, rec, events)
+    market["causes"] = depth.board(why_, moves, Y, T, rec)
+    market["causes"]["led"] = {k: sum(1 for d in out.values() if (d.get("deep") or {}).get("lead") == k) for k in causes.STORIES}
+    market["reads"] = (why_, moves, places, how_so, market["causes"])
     market["to"] = facts.get("SPCFD:SPX", {}).get("last")
     market["strip"] = [strip[0][t.ix["SPCFD:SPX"]], *strip[1:]] if "SPCFD:SPX" in t.ix else None
     market["together"] = docs.together(t, T, cat, {l: V[l][A[l]["v"]][0] for l in V if A[l]["v"] and V[l].get(A[l]["v"])}, Y, lists)
@@ -269,10 +284,13 @@ def publish(now, groups, lists, frozen, out, index, market, fresh, live, total, 
     ST.put(DIR + "crash.json", dict(market.pop("crash"), day=now.date().isoformat()))
     crash = market.pop("fell")
     into = plug_in(plugged, index, now) if plugged else []
+    reads = market.pop("reads", None)
     if subject:
-        ST.put(topics.KEY, dict(topics.build(*subject, now, crash), plug=into))
+        doc = topics.build(*subject, now, crash)
+        ST.put(topics.KEY, dict(depth.attach(doc, out, *reads) if reads else doc, plug=into))
     if edges:
         ST.put(edge.KEY, edge.build(*edges[:3], lambda k: ST.get(k), {x["id"]: [x["t"], x["l"]] for x in index}, now, edges[3]))
+    ST.put(DIR + "causes.json", dict(market.pop("causes"), day=now.date().isoformat(), generated_at=now.isoformat(timespec="seconds")))
     ST.put(DIR + "market.json", market)
     if fresh:
         ST.put(RECORD, frozen, ST.PRIVATE)
