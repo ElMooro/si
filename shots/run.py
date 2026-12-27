@@ -3,7 +3,9 @@ from door_browser import cookie,headers_for
 from playwright.sync_api import sync_playwright
 from urllib.parse import urlparse
 S='https://justhodl.ai'; SITE='/tmp/site'; P=json.load(open('shots/plan.json'))
-if P.get('build'): print(subprocess.run([sys.executable,'shots/build.py',SITE],capture_output=True,text=True).__repr__()[-1500:],flush=True)
+if P.get('build'):
+    q=subprocess.run([sys.executable,'shots/build.py',SITE],capture_output=True,text=True); print(q.__repr__()[-1500:],flush=True)
+    if q.returncode: sys.exit(1)
 MIME={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.json':'application/json'}
 def go(route):
     u=urlparse(route.request.url)
