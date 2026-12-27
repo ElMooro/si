@@ -33,7 +33,7 @@ def main():
             return (h[0], str(h[1])[3:]) if h and str(h[1]).startswith("wb:") else None
         t = time.time()
         want = {(p[0], p[1]) for s in rows for p in Y.plans(s)}
-        banks = yearly_read.Banks(s3, BUCKET, want, web=False)
+        banks = yearly_read.Banks(s3, BUCKET, want)
         raw = gzip.decompress(s3.get_object(Bucket=BUCKET, Key="data/warm/oecd/data/DSD_NAMAIN1@DF_QNA_EXPENDITURE_GROWTH_G20.dat.gz")["Body"].read()).decode("utf-8", "replace")
         print("g20", yearly_read.g20_rows(raw, "CHN")[-4:], "read", round(time.time() - t, 1), "s", len(want), len(banks.have), json.dumps(banks.errors)[:600])
         today = datetime.now(timezone.utc).date()

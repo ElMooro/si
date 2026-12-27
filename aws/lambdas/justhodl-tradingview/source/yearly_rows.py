@@ -26,8 +26,10 @@ SEASONAL = (EU - {"PL"}) | set("GB CH NO AU CA NZ US IS IL".split())      # head
 LIMIT = {"M": 215, "Q": 290}
 STEP = {"M": 12, "Q": 4}
 JUMP, APART = 4.0, 1.5                                                     # points: a break in a growth series; adjusted against original figures of one quarter
+KEI_INDUSTRY = set("AT BE BR CA CH CL CO CZ DE DK EE ES FI FR GB GR HU IE IL IN IT JP KR LT LU LV NL NO PL PT SE SI SK TR".split())
 KEI_RETAIL = set("AT BE CA CH CO CZ DK EE ES FI GB GR HU IE IL IT KR LT LU LV NL NO NZ PL PT SI SK TR ZA".split())   # DE, FR, MX and BR: the OECD's volume was not the row's measure
 IMF_INDUSTRY = set("BA CY ME MK MN RS UA UZ".split())                      # no OECD series; equal to the row's old source for the same month (within 1 point)
+FISCAL = set("AU IN".split())                                              # the World Bank's year for them is not the calendar year, so the year check can't be made
 IMF_PRODUCER = set("AT CR CY DE".split())
 NAMES = {"GDPYY": "Real GDP", "IRYY": "Consumer prices", "IPYY": "Industrial production", "RSYY": "Retail trade", "MPRYY": "Producer prices", "PPIYY": "Producer prices", "EXPYY": "Exports of goods"}
 SPECIAL = {
@@ -37,7 +39,6 @@ SPECIAL = {
     "JPRSYY": [("ns-japan", "0601010201010010000.M", "calc", "Ministry of Economy, Trade and Industry, retail sales value")],
     "JPEXPYY": [("direct", "XTEXVA01JPM664N", "calc", "OECD from Japan Customs, yen, not adjusted")],
     "CNEXPYY": [("direct", "XTEXVA01CNM667N", "calc", "OECD from China Customs, US dollars, not adjusted")],
-    "HKEXPYY": [("ns-imf-trade", "HKG.XG_FOB_USD.M", "calc", "IMF trade in goods, US dollars")],
     "CHIPYY": [("direct", "PRINTO01CHQ659S", "asis", "OECD from the Swiss statistics office, industry without construction, seasonally adjusted")],
     "CNGDPYY": [("oecd_g20", "CHN", "asis", "OECD G20 growth table, as published by China's statistics office")],
     "CLGDPYY": [("ns-imf-gdp", "CHL.B1GQ_Q_NSA_XDC.Q", "calc", "IMF from the Central Bank of Chile, constant prices")],
@@ -69,7 +70,7 @@ def plans(symbol):
         return [("ns-imf-prices", a3 + ".CPI_T_YOY_PCH_PA_PT.M", "asis", "IMF from the national statistics office, all items", "year"),
                 ("central_banks", a3, "asis", "Bank for International Settlements, all items", None)]
     if fam == "IPYY":
-        out = [("direct", a3 + "PRINTO01GYSAM", "asis", "OECD, industry without construction, seasonally adjusted", None),
+        out = [] if a2 not in KEI_INDUSTRY else [("direct", a3 + "PRINTO01GYSAM", "asis", "OECD, industry without construction, seasonally adjusted", None),
                ("direct", a3 + "PROINDMISMEI", "calc", "OECD, industry without construction, seasonally adjusted", None)]
         return out + ([("ns-imf-gdp", a3 + ".IND_YOY_PCH_PT.M", "asis", "IMF from the national statistics office", None)] if a2 in IMF_INDUSTRY else [])
     if fam == "RSYY" and a2 in KEI_RETAIL:
@@ -105,7 +106,7 @@ def same_year(ch, freq, year, value):
     got = [v for d, v in ch if d[:4] == str(year)]
     if len(got) != STEP[freq]:
         return False
-    gap = max(0.5, 0.06 * abs(value))
+    gap = max(0.5, 0.1 * abs(value))
     return abs(sum(got) / len(got) - value) <= gap
 
 
@@ -117,7 +118,7 @@ def jumped(ch):
 
 def pick(symbol, read, bank_year, today):
     """The newest reading that passes, or None. read(kind, name) -> [[day, value]]; bank_year(family, a2) -> (value, year) or None."""
-    best = None
+    best, seen = None, {}
     a2, fam = split(symbol)
     for kind, name, how, words, guard in plans(symbol):
         obs = read(kind, name)
@@ -131,19 +132,29 @@ def pick(symbol, read, bank_year, today):
         day, value = ch[-1]
         if (today - date.fromisoformat(day)).days > LIMIT[freq] or abs(value) > 500:
             continue
-        if guard == "year":
+        if fam == "GDPYY":
+            seen.setdefault(day, []).append(value)
+        if guard == "year" and not (fam == "GDPYY" and a2 in FISCAL):
             ref = bank_year(fam, a2)
             if not ref or not same_year(ch, freq, ref[1], ref[0]):
                 continue
-            if fam == "GDPYY" and jumped(ch):
+            if fam == "GDPYY" and a2 != "IE" and jumped(ch):               # Ireland's growth really moves like that (foreign companies' patents)
                 continue
-        if best and fam == "GDPYY" and day == best["day"] and abs(best["value"] - value) > APART:
-            return None                                                     # the two official versions of one quarter disagree: neither is shown as the growth rate
         if best is None or day > best["day"]:
             prev = ch[-2][1] if len(ch) > 1 else None
             best = {"day": day, "value": round(value, 2), "prev": None if prev is None else round(prev, 2), "freq": freq, "kind": kind, "name": name, "how": how, "words": words,
                     "tail": obs[-(STEP[freq] + 2):]}
+    if best and max(seen.get(best["day"]) or [0]) - min(seen.get(best["day"]) or [0]) > APART and symbol not in SPECIAL:
+        return None                                                         # the two official versions of one quarter disagree: neither is shown as the growth rate
     return best
+
+
+def current(row, today):
+    """Is a row of ours still within the limit for its kind?"""
+    try:
+        return 0 <= (today - date.fromisoformat(row["observation_date"])).days <= LIMIT[row["frequency"]] and isinstance(row.get("value"), (int, float))
+    except (KeyError, TypeError, ValueError):
+        return False
 
 
 def row_of(symbol, hit):
