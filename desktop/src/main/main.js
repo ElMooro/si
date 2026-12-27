@@ -30,6 +30,8 @@ const { MarketPulse } = require('./markets');
 const { StockRead } = require('./stockread');
 const { SymbolIndex } = require('./symbols');
 const { SeriesLibrary, datasetHref } = require('./library');
+const { Coding } = require('./coding');   // Khalid 2026-12-27: his coding AI practises on his own computers
+const { OwnerLine } = require('./ownerline');
 const { Videos, VideoQueue, ID: VIDEO_ID } = require('./videos');   // Khalid 2026-12-27: a YouTube link on the Brain page, written out
 
 if (process.env.JH_USER_DATA) app.setPath('userData', process.env.JH_USER_DATA);
@@ -747,6 +749,7 @@ function wireIpc() {
       { label: 'Chart', submenu: chartMenu() },
       { label: 'Workspaces', submenu: workspaceMenu() },
       { label: 'Alerts and reminders', submenu: alertsMenu() },
+      { label: 'My AI model: coding practice', submenu: codingMenu() },
       { label: 'Keep the window on top', type: 'checkbox', checked: win.isAlwaysOnTop(), click: () => toggleOnTop() },
       { type: 'separator' },
       { label: 'Chart desks open', submenu: [
@@ -827,6 +830,52 @@ function wireVideos() {
   });
   ipcMain.on('page:video:stop', (e, id) => { if (fromSitePage(e)) videos.stop(String(id)); });
   ipcMain.handle('page:videos', (e) => (fromSitePage(e) ? videos.state() : null));
+}
+
+// ---------- the coding AI's practice on this computer (coding.js); its switch is on the My AI model page and in the app's menu ----------
+let coding = null, battery = { on: false, level: null };
+async function readBattery() {   // Windows tells a window how full the battery is; a computer without one counts as plugged in
+  battery.on = powerMonitor.isOnBatteryPower();
+  if (!win || win.isDestroyed()) return;
+  try { const b = await win.webContents.executeJavaScript("navigator.getBattery?navigator.getBattery().then(b=>({c:b.charging,l:b.level})):null"); battery.level = b ? b.l : null; } catch (e) { battery.level = null; }
+}
+function wireCoding() {
+  ipcMain.handle('page:coding', (e) => (fromSitePage(e) && coding ? coding.state() : null));
+  ipcMain.handle('page:coding:set', (e, x) => (fromSitePage(e) && coding && x ? coding.set({ on: x.on, gentle: x.gentle }) : null));
+}
+function startCoding(session) {
+  const e2e = process.env.JH_E2E === '1'; let asleep = false;
+  coding = new Coding({
+    dir: path.join(app.getPath('userData'), 'coding-ai'), runtime: codingRuntime(), log, version: app.getVersion(), name: require('node:os').hostname(),
+    fetch: (u, o) => net.fetch(u, { ...o, credentials: 'omit' }),
+    mail: ((line) => (b) => line.ask('PUT', b))(new OwnerLine({ path: '/owner-api/ai-practice', session, exec: (js) => { const t = chartPage(); return t ? t.view.webContents.executeJavaScript(js, true) : null; } })),
+    prefs: { get: () => ({ on: store.get('codingOn'), gentle: store.get('codingGentle') }), set: (x) => { if ('on' in x) store.set('codingOn', x.on); if ('gentle' in x) store.set('codingGentle', x.gentle); store.flush(); } },
+    power: { battery: () => battery, idleSeconds: () => powerMonitor.getSystemIdleTime(), asleep: () => asleep },
+    onChange: (s) => { if (tabs) for (const t of tabs.tabs) if (/\/ai-progress/.test(t.view.webContents.getURL() || '')) t.view.webContents.send('page:coding:at', s); },
+  });
+  powerMonitor.on('suspend', () => { asleep = true; coding.unload(); }); powerMonitor.on('resume', () => { asleep = false; coding.poke(); });
+  powerMonitor.on('on-battery', () => { battery.on = true; readBattery(); }); powerMonitor.on('on-ac', () => { battery.on = false; coding.poke(); });
+  powerMonitor.on('speed-limit-change', (x) => { const n = typeof x === 'number' ? x : x && x.limit; if (n < 80) coding.hot('limit'); });
+  readBattery(); setInterval(readBattery, 60000);
+  wireCoding();
+  if (!e2e) setTimeout(() => coding.start(), 45000);   // first the app opens in peace
+}
+// The model's program is started from a copy in the app's data folder, so an update of the app never finds its files in use.
+function codingRuntime() {
+  const fs = require('node:fs'), from = app.isPackaged ? path.join(process.resourcesPath, 'coding') : path.join(ROOT, '..', 'build', 'coding'), to = path.join(app.getPath('userData'), 'coding-ai', 'program');
+  try {
+    const stamp = fs.readFileSync(path.join(from, 'from.txt'), 'utf8'); let had = ''; try { had = fs.readFileSync(path.join(to, 'from.txt'), 'utf8'); } catch (e) { /* first time */ }
+    if (had !== stamp) { fs.rmSync(to, { recursive: true, force: true }); fs.mkdirSync(to, { recursive: true }); for (const f of fs.readdirSync(from).sort((a, b) => (a === 'from.txt') - (b === 'from.txt'))) fs.copyFileSync(path.join(from, f), path.join(to, f)); }
+  } catch (e) { log(`coding program: ${e.message}`); }
+  return to;
+}
+function codingMenu() {
+  const s = coding ? coding.state() : {};
+  return [
+    { label: 'Practice on this computer', type: 'checkbox', checked: !!s.on, enabled: !!coding, click: (mi) => coding.set({ on: mi.checked }) },
+    { label: 'Gentle: only when this computer has time', type: 'checkbox', checked: !!s.gentle, enabled: !!coding, click: (mi) => coding.set({ gentle: mi.checked }) },
+    { type: 'separator' }, { label: 'What it learned', click: () => openItem({ type: 'page', href: '/ai-progress.html#c-home' }, { newTab: true }) },
+  ];
 }
 
 function handleDeepLink(link) {
@@ -964,14 +1013,16 @@ app.whenReady().then(async () => {
     // Tests only: a page made by the test answers for YouTube, so a test run never reaches it.
     standIn: process.env.JH_E2E === '1' ? process.env.JH_VIDEO_STAND_IN || path.join(app.getPath('userData'), 'no-videos') : null, realWriter: process.env.JH_E2E === '1' && process.env.JH_VIDEO_WRITER === 'real',
   });
+  const doorSession = async () => { const r = await door.post('/_door/link/open', { name: require('node:os').hostname(), session: true }); return (r && r.body && r.body.linked === true && r.body.session) || null; };
   videoQueue = new VideoQueue({
     videos, log,
     exec: (js) => { const t = chartPage(); return t ? t.view.webContents.executeJavaScript(js, true) : null; },
     // the chart holds no sign-in, or an old one: this allowed computer gets one from the door, for this list alone
-    session: async () => { const r = await door.post('/_door/link/open', { name: require('node:os').hostname(), session: true }); return (r && r.body && r.body.linked === true && r.body.session) || null; },
+    session: doorSession,
   });
   wireVideos();
   if (process.env.JH_E2E !== '1') videoQueue.start();
+  startCoding(doorSession);
   if (process.env.JH_E2E !== '1' || process.env.JH_E2E_LINK === '1') startLink();
   catalog.start();
   updater = startUpdater({
@@ -1072,6 +1123,9 @@ app.whenReady().then(async () => {
       tabs: () => tabs.state(),
       video: (id, opt) => videos.read(id, opt || {}),
       videos: () => videos.state(),
+      coding: () => coding.state(),
+      codingSet: (x) => coding.set(x),
+      codingMenu: () => codingMenu().map((m) => [m.label, m.checked]),
       tabUrl: (id) => { const t = tabs.get(id); return t && t.view.webContents.getURL(); },
       closeTab: (id) => tabs.close(id),
       xTabs: () => tabs.tabs.filter(t => t.x).map(t => ({ id: t.id, url: t.view.webContents.getURL(), apart: t.view.webContents.session === xSes && xSes !== ses })),
@@ -1181,4 +1235,4 @@ app.whenReady().then(async () => {
 });
 
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
-app.on('before-quit', () => { if (videoQueue) videoQueue.stop(); if (videos) videos.dispose(); if (store) store.flush(); if (catalog) catalog.stop(); if (watcher) watcher.stop(); if (priceAlerts) priceAlerts.stop(); if (smartBoards) smartBoards.stop(); if (sectorBoard) sectorBoard.stop(); if (marketPulse) marketPulse.stop(); if (symbolIndex) symbolIndex.stop(); if (dayMovers) dayMovers.stop(); if (tabQuotes) tabQuotes.stop(); if (siteUpdates) siteUpdates.stop(); });
+app.on('before-quit', () => { if (coding) coding.dispose(); if (videoQueue) videoQueue.stop(); if (videos) videos.dispose(); if (store) store.flush(); if (catalog) catalog.stop(); if (watcher) watcher.stop(); if (priceAlerts) priceAlerts.stop(); if (smartBoards) smartBoards.stop(); if (sectorBoard) sectorBoard.stop(); if (marketPulse) marketPulse.stop(); if (symbolIndex) symbolIndex.stop(); if (dayMovers) dayMovers.stop(); if (tabQuotes) tabQuotes.stop(); if (siteUpdates) siteUpdates.stop(); });

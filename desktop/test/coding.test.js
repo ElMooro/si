@@ -1,8 +1,8 @@
 'use strict';
-// The coding AI's practice on his laptop (Khalid, 2026-12-27: "Yes lets start on my laptop im on my laptop a lot anyway"): it stands
-// aside, never runs what it wrote, keeps its place, and one switch turns it off.
+// The coding AI's practice on his laptop (Khalid, 2026-12-27: "Yes, use my computer", "No just have it run hard i have a few laptops"): it runs
+// hard, never runs what it wrote, shares the work between his computers, and one switch turns it off.
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), os = require('node:os'), path = require('node:path'), http = require('node:http'), crypto = require('node:crypto'), { EventEmitter } = require('node:events');
-const { Coding, MODEL, pickCard, threadsFor, isUnit } = require('../src/main/coding'), { bring } = require('../src/main/bigfile');
+const { Coding, MODEL, pickCard, threadsFor, slotsFor, isUnit } = require('../src/main/coding'), { bring } = require('../src/main/bigfile');
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'jh-coding-')), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const until = async (f, ms = 8000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await f()) return true; await sleep(20); } return false; };
@@ -23,78 +23,93 @@ test('the model file: goes on where the line broke, counts only with the right f
   const bad = tmp(); await assert.rejects(bring({ fetch: files({ body: Buffer.concat([BODY.subarray(1), Buffer.from('x')]) }).fetch, what: SMALL, dir: bad, wait: 1 }), /not the one that was chosen/); assert.deepEqual(fs.readdirSync(bad), []);
   const half = tmp(); let n = 0; assert.equal(await bring({ fetch: files().fetch, what: SMALL, dir: half, go: () => ++n < 5 }), null); assert.ok(fs.statSync(path.join(half, 'm.gguf.part')).size > 0);
 });
-test('which card and how many cores', () => {
+test('which card, how many cores, how many questions at a time', () => {
   assert.equal(pickCard('Available devices:\n  Vulkan0: Intel(R) Iris(R) Xe Graphics (16188 MiB, 15000 MiB free)'), null, 'the small one inside the processor would make the screen stutter');
   assert.equal(pickCard('  Vulkan0: AMD Radeon(TM) Graphics (12000 MiB, 11000 MiB free)'), null);
   assert.equal(pickCard('  Vulkan1: NVIDIA GeForce RTX 3050 Laptop GPU (3962 MiB, 3300 MiB free)'), null);
   assert.equal(pickCard('  Vulkan0: Intel(R) UHD Graphics (8000 MiB, 7000 MiB free)\r\n  Vulkan1: NVIDIA GeForce RTX 4060 Laptop GPU (7957 MiB, 7100 MiB free)\r\n').id, 'Vulkan1');
   assert.deepEqual([threadsFor(4, false), threadsFor(8, false), threadsFor(16, false), threadsFor(8, true), threadsFor(16, true)], [2, 2, 4, 3, 7]);
+  assert.deepEqual([slotsFor(null, 16, false), slotsFor(null, 12, false), slotsFor({ mb: 7957 }, 16, false), slotsFor({ mb: 6100 }, 16, false), slotsFor(null, 32, true)], [3, 1, 4, 1, 1]);
   assert.ok(!isUnit({ u: '../x', prompt: 'p', most: 5 })); assert.ok(isUnit({ u: 'a-1', prompt: 'p', most: 5 }));
   assert.equal(MODEL.sha256.length, 64); assert.match(MODEL.url, /^https:\/\/huggingface\.co\/Qwen\//);
 });
 
+// a stand-in for the record: it lends each problem to one computer
+function desk(n = 4) { const units = Array.from({ length: n }, (_, i) => ({ u: 'a-' + (i + 1), prompt: 'say ' + (i + 1), most: 20 })), D = { lent: {}, saved: [], mails: [], down: false, auto: false, first: null, seen: {} };
+  D.mail = async (b) => {
+    D.mails.push(b); if (D.down) return { ok: false, status: 503 };
+    for (const u of b.drop) if (D.lent[u] === b.pc) delete D.lent[u];
+    D.saved.push(...b.answers.map((a) => ({ ...a, pc: b.pc }))); D.seen[b.pc] = { pc: b.pc, ...b.computer }; if (D.auto && !D.first) D.first = b.pc;
+    const give = units.filter((u) => !D.lent[u.u]).slice(0, b.want); for (const u of give) D.lent[u.u] = b.pc;
+    return { ok: true, status: 200, doc: { units: give, auto: D.auto && D.first === b.pc, computers: Object.values(D.seen) } };
+  }; return D; }
 // a stand-in for the model's program: a small server started by the fake spawn
-function rig({ on = true, units = [{ u: 'a-1', prompt: 'say 1', most: 20 }, { u: 'a-2', prompt: 'say 2', most: 20 }], ram = 32, free = 20, rule = {}, dir = tmp(), slow = 0 } = {}) {
-  const w = { idle: 0, battery: false, on, saved: [], got: [], mails: [], priority: null, running: 0, most: 0, states: [], cpu: { idle: 0, user: 0 }, busy: 0, killed: 0, args: null, free };
+function rig({ on = true, gentle = false, D = desk(), ram = 32, free = 20, rule = {}, dir = tmp(), slow = 0, name = 'PC' } = {}) {
+  const w = { idle: 0, bat: { on: false, level: 1 }, p: { on, gentle }, got: [], priority: null, running: 0, atOnce: 0, top: 0, states: [], cpu: { idle: 0, user: 0 }, busy: 0, args: null, free, D };
   const spawn = (exe, args) => {
     const p = new EventEmitter(); p.stdout = new EventEmitter(); p.stderr = new EventEmitter(); p.pid = 4242;
     if (args[0] === '--list-devices') { setImmediate(() => p.emit('close', 0)); p.kill = () => {}; return p; }
-    w.args = args; w.running++; w.most = Math.max(w.most, w.running);
+    w.args = args; w.running++;
     const srv = http.createServer((q, r) => {
       if (q.url === '/health') return r.end('{}');
-      let b = ''; q.on('data', (x) => { b += x; }); q.on('end', () => setTimeout(() => { const d = JSON.parse(b); w.got.push(d); w.auth = q.headers.authorization; r.end(JSON.stringify({ content: 'answer to ' + d.prompt, tokens_predicted: 50, timings: { predicted_per_second: 9 } })); }, slow));
+      let b = ''; q.on('data', (x) => { b += x; }); q.on('end', () => { w.atOnce++; w.top = Math.max(w.top, w.atOnce); q.socket.once('close', () => {}); setTimeout(() => { w.atOnce--; const d = JSON.parse(b); w.got.push(d); w.auth = q.headers.authorization; r.end(JSON.stringify({ content: 'answer to ' + d.prompt, tokens_predicted: 50, timings: { predicted_per_second: 9 } })); }, slow || 30); });
     });
     srv.listen(+args[args.indexOf('--port') + 1], '127.0.0.1');
-    p.kill = () => { if (!p.gone) { p.gone = true; w.running--; w.killed++; srv.closeAllConnections(); srv.close(); setImmediate(() => p.emit('exit', 0)); } };
+    p.kill = () => { if (!p.gone) { p.gone = true; w.running--; srv.closeAllConnections(); srv.close(); setImmediate(() => p.emit('exit', 0)); } };
     return p;
   };
   const fake = { totalmem: () => ram * 1024 ** 3, freemem: () => w.free * 1024 ** 3, setPriority: (pid, v) => { w.priority = v; }, cpus: () => { w.cpu.idle += 1000 * (1 - w.busy); w.cpu.user += 1000 * w.busy; return Array.from({ length: 8 }, () => ({ times: { idle: w.cpu.idle, user: w.cpu.user, sys: 0, nice: 0, irq: 0 } })); } };
-  const mail = async (m, body, q) => { w.mails.push([m, body, q]); if (w.down) return { ok: false, status: 503 }; if (m === 'PUT') { w.saved.push(...body.answers); return { ok: true, status: 200, doc: { ok: true } }; } return { ok: true, status: 200, doc: { packet: { id: 'p1', auto: !!w.auto, units } } }; };
-  const c = new Coding({ dir, runtime: dir, fetch: files().fetch, mail, prefs: { get: () => w.on, set: (v) => { w.on = v; } }, power: { idleSeconds: () => w.idle, onBattery: () => w.battery }, os: fake, spawn, model: SMALL, onChange: (s) => w.states.push(s),
+  const c = new Coding({ dir, runtime: dir, name, fetch: files().fetch, mail: D.mail, prefs: { get: () => w.p, set: (x) => { w.p = { ...w.p, ...x }; } }, power: { idleSeconds: () => w.idle, battery: () => w.bat }, os: fake, spawn, model: SMALL, onChange: (s) => w.states.push(s),
     rule: { diskGb: 0, sendN: 1, lookMs: 1, restAt: 0, restAway: 0, ...rule } });
-  return { w, c, dir };
+  return { w, c, dir, D };
 }
-const stages = (w) => [...new Set(w.states.map((s) => s.stage + (s.why ? ':' + s.why : '')))];
 
-test('off until he, or the record on his word, turns it on: nothing is fetched and nothing starts', async () => {
-  const { w, c, dir } = rig({ on: undefined }); c.start(); await sleep(300);
-  assert.equal(w.args, null); assert.ok(!fs.existsSync(path.join(dir, 'm.gguf'))); assert.equal(c.state().on, false);
-  await c.dispose();
-  const b = rig({ on: undefined }); b.w.auto = true; b.c.start(); assert.ok(await until(() => b.w.saved.length === 2)); await b.c.dispose();
+test('off until he turns it on; the record may start the first computer on his word, never a second one', async () => {
+  const { w, c, dir } = rig({ on: null }); c.start(); await sleep(300);
+  assert.equal(w.args, null); assert.ok(!fs.existsSync(path.join(dir, 'm.gguf'))); assert.equal(c.state().on, false); assert.equal(c.state().stage, 'off'); await c.dispose();
+  const D = desk(); D.auto = true; const a = rig({ on: null, D }), b = rig({ on: null, D });
+  a.c.start(); assert.ok(await until(() => D.first)); b.c.start(); a.c.poke(); await sleep(1500);
+  assert.equal(a.c.state().on, true); assert.equal(b.c.state().on, false); assert.equal(b.w.args, null); assert.equal(b.c.state().peers.length, 1); await a.c.dispose(); await b.c.dispose();
 });
-test('answers go back as text, at low priority, behind a key, on this computer only; then the model leaves the memory', async () => {
-  const { w, c, dir } = rig(); c.start();
-  assert.ok(await until(() => w.saved.length === 2)); assert.deepEqual(w.saved.map((a) => [a.u, a.text]), [['a-1', 'answer to say 1'], ['a-2', 'answer to say 2']]);
-  assert.equal(w.priority, 19); assert.equal(w.args[w.args.indexOf('--host') + 1], '127.0.0.1'); assert.match(w.auth, /^Bearer [0-9a-f]{48}$/); assert.equal(w.args[w.args.indexOf('-t') + 1], '2');
-  assert.ok(await until(() => w.running === 0)); assert.equal(c.state().stage, 'waiting'); assert.equal(c.state().today, 2);
-  await c.dispose();
-  const again = rig({ dir }); again.c.start(); await sleep(400); assert.equal(again.w.got.length, 0, 'the same questions are not answered twice'); assert.equal(again.c.state().total, 2); await again.c.dispose();
+test('hard: it works while he does, several questions at once, and the program picks the cores; answers go back as text behind a key', async () => {
+  const D = desk(9), { w, c } = rig({ D, slow: 150 }); w.busy = .9; w.idle = 0; c.start();
+  assert.ok(await until(() => c.state().total === 9)); await c.sync(true); assert.deepEqual(D.saved.map((a) => a.text).sort(), Array.from({ length: 9 }, (_, i) => 'answer to say ' + (i + 1)));
+  assert.equal(w.top, 3); assert.equal(w.priority, 10); assert.ok(!w.args.includes('-t')); assert.equal(w.args[w.args.indexOf('--host') + 1], '127.0.0.1'); assert.match(w.auth, /^Bearer [0-9a-f]{48}$/);
+  assert.ok(await until(() => w.running === 0), 'with nothing to do the model leaves the memory'); await c.dispose();
 });
-test('battery, other programs and a full memory stop it; the question it was on waits its turn', async () => {
-  const { w, c } = rig({ slow: 2500, rule: {} }); c.start();
-  assert.ok(await until(() => c.state().stage === 'working')); w.battery = true;
-  assert.ok(await until(() => w.running === 0, 6000)); assert.ok(await until(() => c.state().why === 'battery')); assert.equal(c.state().left, 2); assert.equal(w.saved.length, 0);
-  await c.dispose();
-  const b = rig(); b.w.busy = .5; b.c.start(); assert.ok(await until(() => b.c.state().why === 'busy')); assert.equal(b.w.got.length, 0);
-  b.w.idle = 5000; b.c.poke(); assert.ok(await until(() => b.w.saved.length === 2), 'left alone it may use what others leave'); await b.c.dispose();
+test('several computers share the work: no problem twice, none lost, each with its own name and count', async () => {
+  const D = desk(30), A = rig({ D, name: 'Office' }), B = rig({ D, name: 'Kitchen' }); A.c.wants = B.c.wants = function () { return this.units.length < 3 ? 6 : 0; }; A.c.R.syncMs = B.c.R.syncMs = 10;
+  A.c.start(); B.c.start(); assert.ok(await until(() => A.c.state().total + B.c.state().total === 30, 15000)); await A.c.sync(true); await B.c.sync(true); await A.c.sync(true);
+  assert.equal(new Set(D.saved.map((a) => a.u)).size, 30); assert.equal(D.saved.length, 30); assert.ok(A.c.state().total && B.c.state().total); assert.deepEqual(A.c.state().peers.map((p) => p.name), ['Kitchen']); await A.c.dispose(); await B.c.dispose();
+});
+test('gentle keeps out of his way: one question, few cores, idle priority, and it waits while other programs need the speed', async () => {
+  const b = rig({ gentle: true }); b.w.busy = .5; b.c.start(); assert.ok(await until(() => b.c.state().why === 'busy')); assert.equal(b.w.got.length, 0);
+  b.w.idle = 5000; b.c.poke(); assert.ok(await until(() => b.c.state().total === 4), 'left alone it may use what others leave'); assert.equal(b.w.priority, 19); assert.equal(b.w.args[b.w.args.indexOf('-t') + 1], '3'); assert.equal(b.w.top, 1); await b.c.dispose();
+});
+test('a low battery and a full memory stop it; the questions it was on wait their turn', async () => {
+  const { w, c, D } = rig({ slow: 2500 }); c.start(); w.bat = { on: true, level: .8 };
+  assert.ok(await until(() => c.state().stage === 'working')); await sleep(200); w.bat = { on: true, level: .3 };
+  assert.ok(await until(() => w.running === 0, 6000)); assert.ok(await until(() => c.state().why === 'battery')); assert.equal(c.state().left, 4); assert.equal(D.saved.length, 0);
+  w.bat = { on: true, level: .4 }; assert.equal(c.quick(), 'battery', 'it waits for more than it stopped at'); w.bat = { on: false, level: .4 }; assert.equal(c.quick(), ''); await c.dispose();
   const m = rig({ free: 2 }); m.c.start(); assert.ok(await until(() => m.c.state().why === 'memory')); assert.equal(m.w.args, null); await m.c.dispose();
 });
-test('a computer that is too small is told so and left alone', async () => {
-  const { w, c, dir } = rig({ ram: 8 }); c.start(); assert.ok(await until(() => c.state().stage === 'cannot')); assert.equal(c.state().why, 'memory'); assert.equal(w.args, null); assert.ok(!fs.existsSync(path.join(dir, 'm.gguf.part'))); await c.dispose();
+test('a computer that is too small is told so and left alone, and borrows no problems', async () => {
+  const { w, c, dir, D } = rig({ ram: 8 }); c.start(); assert.ok(await until(() => c.state().stage === 'cannot')); c.back = true; await c.sync(true); assert.equal(c.state().why, 'memory'); assert.equal(w.args, null); assert.ok(!fs.existsSync(path.join(dir, 'm.gguf.part'))); assert.equal(D.saved.length, 0); await c.dispose();
 });
-test('the switch stops it at once, and stays off', async () => {
-  const { w, c } = rig({ slow: 3000 }); c.start(); assert.ok(await until(() => w.running === 1 && c.state().stage === 'working'));
-  const s = c.set(false); assert.equal(s.on, false); assert.ok(await until(() => w.running === 0, 1500)); await sleep(100); assert.equal(c.state().stage, 'off'); assert.equal(w.on, false); assert.equal(w.saved.length, 0); await c.dispose();
+test('the switch stops it at once, stays off, and hands its problems back', async () => {
+  const { w, c, D } = rig({ slow: 3000 }); c.start(); assert.ok(await until(() => w.running === 1 && c.state().stage === 'working')); assert.equal(Object.keys(D.lent).length, 4);
+  const s = c.set({ on: false }); assert.equal(s.on, false); assert.ok(await until(() => w.running === 0, 1500)); assert.ok(await until(() => !Object.keys(D.lent).length)); assert.equal(c.state().stage, 'off'); assert.equal(w.p.on, false); assert.equal(D.saved.length, 0); await c.dispose();
 });
-test('a laptop that slows down in the heat gets a break', async () => {
-  const { c } = rig(); c.server = { threads: 2, card: null }; for (let i = 0; i < 10; i++) c.pace({ tokens: 100, speed: 9 });
-  for (let i = 0; i < 2; i++) c.pace({ tokens: 100, speed: 4 }); assert.equal(c.quick(), ''); c.pace({ tokens: 100, speed: 4 }); assert.equal(c.quick(), 'hot');
+test('heat: half the cores first, then a real break', async () => {
+  const { c } = rig(), S = { way: 'p1', slots: 1, card: null, stops: new Set(), p: { kill() {} } }; for (let i = 0; i < 14; i++) c.pace(S, { tokens: 100, speed: 9 });
+  for (let i = 0; i < 2; i++) c.pace(S, { tokens: 100, speed: 4 }); assert.equal(c.careful(), false); c.pace(S, { tokens: 100, speed: 4 }); assert.equal(c.careful(), true); assert.equal(c.quick(), '');
+  c.hot('limit'); assert.equal(c.quick(), 'hot');
 });
-test('no line: the answers wait on disk and go out later', async () => {
-  const { w, c, dir } = rig(); c.start(); assert.ok(await until(() => c.state().stage === 'working' || w.saved.length)); w.down = true; await sleep(50); await c.dispose();
-  const kept = JSON.parse(fs.readFileSync(path.join(dir, 'practice.json'), 'utf8')); assert.equal(kept.out.length + w.saved.length, kept.done.length);
+test('no line: the answers wait on disk and go out later, also after a restart', async () => {
+  const { c, dir, D } = rig(); D.mail = D.mail; c.start(); assert.ok(await until(() => c.state().stage === 'working' || c.total)); D.down = true; assert.ok(await until(() => c.total === 4)); await c.dispose();
+  const n = D.saved.length; assert.ok(n < 4); D.down = false; const again = rig({ dir, D }); again.c.start(); assert.ok(await until(() => D.saved.length === 4)); assert.equal(again.w.got.length, 0); assert.equal(again.c.pc, c.pc); await again.c.dispose();
 });
 test('nothing the model writes is run, written as a file or opened here', () => {
   const s = fs.readFileSync(path.join(__dirname, '../src/main/coding.js'), 'utf8');
-  assert.doesNotMatch(s, /\beval\b|new Function|execFile|exec\(|\bfork\b|shell\s*:|executeJavaScript/); assert.equal((s.match(/this\.spawn\(/g) || []).length, 3, 'the program itself, its list of cards, and the clean-up of one left behind');
+  assert.doesNotMatch(s, /\beval\b|new Function|execFile|child_process'\)\.exec|\bfork\b|shell\s*:|executeJavaScript/); assert.equal((s.match(/this\.spawn\(/g) || []).length, 3, 'the program itself, its list of cards, and the clean-up of one left behind');
 });

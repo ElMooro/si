@@ -1372,6 +1372,20 @@ try {
     check('My AI model draws in the app: every day since Dec 24, what it learned, the running total and every prediction', !!v && v.days >= 3 && v.say.length > 10 && v.fresh >= 1 && v.tiles === 8 && v.rows >= 14 && v.better.length > 5, v || (st && st.title));
     await sleep(1500);
     await windowShot('19k12-my-ai-model');
+    // Khalid, Dec 27: "Yes, use my computer", "just have it run hard i have a few laptops": the coding side holds this computer's switch
+    if (st) {
+      const cj = "(function(){var t=document.getElementById('tab-cd');if(!t||document.documentElement.getAttribute('data-cd-ready')!=='1')return '';t.click();var b=document.getElementById('cd-h-on');if(!b)return '';return JSON.stringify({say:document.getElementById('cd-h-say').textContent,on:b.getAttribute('aria-checked')})})()";
+      const c1 = await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, cj]).catch(() => ''), 60000, 1500), before = c1 ? JSON.parse(c1) : null, menu0 = await T((t) => t.codingMenu());
+      check('the coding practice is off on a new computer, and its switch is on the page and in the menu', !!before && before.on === 'false' && /^Practice is off/.test(before.say) && menu0[0][1] === false, { before, menu0 });
+      await windowShot('19k13-coding-practice');
+      await T((t, id) => t.execInTab(id, "document.getElementById('cd-h-on').click()"), st.id); await sleep(700);
+      const on = await T((t) => t.coding()), after = JSON.parse((await T((t, a) => t.execInTab(a[0], a[1]), [st.id, cj])) || '{}'), menu1 = await T((t) => t.codingMenu());
+      check('the switch on the page turns it on here, and the menu follows', on.on === true && after.on === 'true' && menu1[0][1] === true, { stage: on.stage, after, menu1 });
+      await T((t) => t.codingSet({ on: false })); await sleep(500);
+      const off = JSON.parse((await T((t, a) => t.execInTab(a[0], a[1]), [st.id, cj])) || '{}');
+      check('switched off in the menu, the page follows', off.on === 'false', off);
+    }
+    if (process.env.JH_APP) check('the program that runs his model came with the app', fs.existsSync(path.join(path.dirname(process.env.JH_APP), 'resources', 'coding', 'llama-server.exe')) && fs.existsSync(path.join(path.dirname(process.env.JH_APP), 'resources', 'coding', 'vcruntime140.dll')), process.env.JH_APP);
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
 

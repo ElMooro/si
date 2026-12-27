@@ -480,6 +480,12 @@ def asked(words):
     return re.sub(r"^(?:sql|pandas|shell|web page|python|javascript|what a program gives): ", "", re.sub(r"(?:\[link text\]\(https://\s*)+\)*\s*", "", words)).strip()[:260]
 
 
+def home(state):
+    """How his own computers do, without their names."""
+    d = state.get("desk")
+    return d and {"day": d.get("day", 0), "open": d.get("open", 0), "on": sum(bool(c.get("on")) for c in d.get("computers", [])), "computers": len(d.get("computers", [])), "speed": round(sum(c.get("speed") or 0 for c in d.get("computers", []) if c.get("on")), 1)}
+
+
 def public(state, lib):
     """data/code-ai.json: scores, counts and rules in the AI's own words; no key, no note, nothing licensed."""
     c = compare(state["exam"])
@@ -487,7 +493,10 @@ def public(state, lib):
     days, by, a = [], {d["day"]: d for d in state["days"]}, date.fromisoformat(state["start"])
     today = max(learn_day(), state["days"][-1]["day"])
     while a.isoformat() <= today:
-        days.append(by.get(a.isoformat()) or {"day": a.isoformat(), "missed": True})
+        d = by.get(a.isoformat())
+        if d and d.get("desk"):                                               # the names of his computers stay out of the page's file
+            d = dict(d, desk=dict({q: v for q, v in d["desk"].items() if q != "by"}, computers=len(d["desk"].get("by", {}))))
+        days.append(d or {"day": a.isoformat(), "missed": True})
         a += timedelta(days=1)
     solved = {}
     for s in lib["solved"]:
@@ -504,7 +513,7 @@ def public(state, lib):
     sample = [{"kind": s["kind"], "day": s["day"], "ask": asked(s["words"]), "answer": s["answer"][:1500], "tries": s["tries"]} for s in fixed[-6:]][::-1]
     return {"version": state["version"], "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "start": state["start"], "models": {w: dict(m, label=M.LABEL.get(m["name"], m["name"])) for w, m in state["models"].items()}, "helper_exam": {"n": sum(len(state["exam"]["helper"][k]["r"]) for k in H), "now": sum(sum(state["exam"]["helper"][k]["r"].values()) for k in H)} if H else None, "exam": {q: c[q] for q in ("n", "first", "now", "win", "loss", "p")}, "verdict": verdict(c),
             "sittings": state["exam"]["sittings"][-60:], "kinds": kinds, "days": days[-150:], "lessons": [{"kind": x["kind"], "text": x["text"], "day": x["day"], "seen": x.get("seen", 1), "used": bool((state["ways"].get(x["kind"]) or {}).get("lessons"))} for x in lib["lessons"]][-400:][::-1], "samples": sample,
-            "web": [{"kind": x["kind"], "text": x["text"], "source": x.get("source", ""), "url": x.get("url", ""), "licence": x.get("licence", ""), "day": x["day"], "used": bool((state["ways"].get(x["kind"]) or {}).get("web"))} for x in lib.get("web", [])][-120:][::-1], "news": (state.get("web") or {}).get("news", [])[-12:][::-1], "reading": (state.get("web") or {}).get("log", [])[-40:][::-1], "desk": state.get("desk"),
+            "web": [{"kind": x["kind"], "text": x["text"], "source": x.get("source", ""), "url": x.get("url", ""), "licence": x.get("licence", ""), "day": x["day"], "used": bool((state["ways"].get(x["kind"]) or {}).get("web"))} for x in lib.get("web", [])][-120:][::-1], "news": (state.get("web") or {}).get("news", [])[-12:][::-1], "reading": (state.get("web") or {}).get("log", [])[-40:][::-1], "desk": home(state),
             "totals": {"days": len(days), "studied": len(st), "asked": sum(d["practice"]["asked"] for d in st), "first": sum(d["practice"]["first"] for d in st), "fixed": sum(d["practice"]["fixed"] for d in st), "solved": sum(not s.get("by") for s in lib["solved"]), "september": sum(s.get("by") == "september" for s in lib["solved"]), "taught": sum(s.get("by") == "helper" for s in lib["solved"]), "lessons": len(lib["lessons"]), "web": len(lib.get("web", [])), "home": sum((d.get("desk") or {}).get("answers", 0) for d in state["days"]), "home_hours": round(sum((d.get("desk") or {}).get("ms", 0) for d in state["days"]) / 3.6e6, 1),
                        "again": sum(d["practice"].get("again", 0) for d in st), "again_ok": sum(d["practice"].get("again_ok", 0) for d in st), "adopted": sum(not w.get("helper") for w in state["ways"].values()), "helped": sum(bool(w.get("helper")) for w in state["ways"].values()), "machine_hours": round(sum(d.get("minutes", 0) for d in state["days"]) / 60, 1)}}
 
