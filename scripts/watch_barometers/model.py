@@ -70,8 +70,9 @@ class Table:
         c13[slow] = np.nan
         least = np.where(rt, 0, 5e-4)[:, None]            # a pegged currency's last decimals are not news
         t.F = {"q": G.z(c13, least=least), "y": G.z(L - G.shift(L, 52), least=least)}
+        t.F["q"][slow] = t.F["y"][slow]                   # a quarterly or yearly figure has no 13-week change: it votes with its change on a year, not with silence
         lv = G.z(L)
-        lv[~rt] = np.nan
+        lv[~rt] = t.F["y"][~rt]                           # and a price has no usual level
         t.F["l"] = lv
 
     def get(t, s):
@@ -175,10 +176,12 @@ def subject(c):
     return c["s"] if c["s"] in SUBJECTS else "spx"
 
 
-def votes(t, T, lists, cat, only=None, side=None, group=None):
+def votes(t, T, lists, cat, only=None, side=None, group=None, fell=None):
     """The vote of every list in each way of reading its rows: {list: {variant: weekly vote}}; `only` keeps the one frozen variant.
     group: row -> family; a frozen variant then also returns each family's part of the vote, week by week.
-    side(list, row): what the row itself says about the subject (1 for it, -1 against it, 0 nothing: then its own past decides)."""
+    side(list, row): what the row itself says about the subject (1 for it, -1 against it, 0 nothing: then its own past decides).
+    fell: what each row did in 2008 and in the Covid crash (crashes.py). Where neither the row nor its past has a word to say, the way it went
+    in those crashes is its vote, from the day after them on, so that no past test ever knew it early."""
     out, memo, rows = {}, {}, {}
     for lid, ids in lists.items():
         if cat[lid]["k"] == "b":
@@ -204,6 +207,8 @@ def votes(t, T, lists, cat, only=None, side=None, group=None):
                         said = side(lid, t.names[k])
                         if said:
                             S[i] = said
+                        elif fell is not None and SUBJECTS[s][2]:
+                            S[i] = fell.vote(k, S[i], SUBJECTS[s][2])
                 x, w = composite(t.F[v][m], S)
             else:
                 x, w = composite(t.F[v][m])

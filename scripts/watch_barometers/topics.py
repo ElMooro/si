@@ -150,7 +150,10 @@ def combine(g, X, cat, V, Y, T):
     return out
 
 
-def build(g, T, C, Y, index, docs, now):
+CRASH = ("fall", "stocks", "breadth", "liquidity", "recession", "fedrate", "yields", "credit", "housing", "gold", "world", "em")            # subjects that a crash speaks about
+
+
+def build(g, T, C, Y, index, docs, now, crash=None):
     row, out = {x["id"]: x for x in index}, []
     for t in TOPICS:
         if t[0] not in C:
@@ -180,6 +183,6 @@ def build(g, T, C, Y, index, docs, now):
         p = p if s in M.POINTS or s == "rec" else np.exp(p)
         out.append({"id": t[0], "g": t[1], "q": t[2], "hi": t[3], "lo": t[4], "hit": t[8], "bad": t[9], "o": t[5], "s": s, "sign": t[6], "h": h, "now": at(0), "m": at(4), "y": at(52),
                     "lists": say, "n": len(L), "cut": int(G.iso(cut)[:4]), "from": int(G.iso(g.days[i[0]])[:4]), "odds": o, "v": verdict(o, q), "t": [round(float(q[k][1]), 1) for k in "ab"] if q else None,
-                    "own": [round(float(q[k][3]), 1) for k in "ab"] if q else None, "ideas": one,
+                    "crash": (crash or {}).get(t[0]), "own": [round(float(q[k][3]), 1) for k in "ab"] if q else None, "ideas": one,
                     "hist": {"d0": int(g.days[w[0]]), "step": 14, "v": [None if not np.isfinite(r[k]) else int(round(float(r[k]))) for k in w], "p": [None if not np.isfinite(p[k]) else float("%.4g" % p[k]) for k in w]}})
     return {"contract": "watch-topics.v1", "engine": "watch-barometers", "generated_at": now.isoformat(timespec="seconds"), "day": now.date().isoformat(), "topics": out, "pages": pages()}

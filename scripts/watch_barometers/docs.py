@@ -5,6 +5,7 @@ import re
 
 import numpy as np
 
+import crashes
 import grid as G
 import model as M
 import record as R
@@ -151,6 +152,12 @@ def list_doc(t, T, rec, lid, name, ids, c, r, x, w, m, facts, tops, today, Y, st
                 row[key] = f[key]
         if f.get("open"):
             row["v"], row["b"] = sig(last), sig(ago(a, 52))
+        if c["k"] != "b" and row["y"] is not None:                       # a table of countries: the change on a year against the usual size of its own changes, so that a rise is never drawn as a fall
+            e = np.log(np.where(a[-572:] > 0, a[-572:], np.nan)) if not rt else a[-572:]
+            mv = e[52:] - e[:-52]
+            mv = mv[np.isfinite(mv)]
+            if len(mv) >= 104 and (mv ** 2).mean() > 0:
+                row["m"] = num(mv[-1] / np.sqrt((mv ** 2).mean()), 2)
         rows.append(row)
     have = {t.names[i] for i in m}
     e = R.evidence(g, T, rec, r, c, gauge, x, tops)
@@ -173,6 +180,23 @@ def list_doc(t, T, rec, lid, name, ids, c, r, x, w, m, facts, tops, today, Y, st
     return doc
 
 
+def crash(d, C, t, m, fell):
+    """What every row did in 2008 and in the Covid crash, and why a quiet one is quiet; then the list's own picture of both. Added in place."""
+    first = {}
+    for r in d["rows"]:
+        i, k = t.ix[r["s"]], t.key.get(r["s"], r["s"])
+        r["c"], r["a"] = C.row(i), int(t.g.year[int(np.argmax(np.isfinite(t.X[i])))])
+        if k in first:
+            r["tw"] = first[k]                                       # read from the same thing as this one, counted once
+            continue
+        first[k] = r["s"]
+        if not r["w"]:
+            r["no"] = "old" if not np.isfinite(t.X[i, -1]) else "young" if np.isfinite(t.X[i]).sum() < 156 else "late" if r["z"] is None else "free"
+    c = crashes.doc(C, [t.ix[s] for s in first.values()], t.key, fell)
+    if c:
+        d["crash"] = c
+
+
 GROWS = {"GDPQ": 0, "GDPY": 0, "GGDP": 0, "GDPM": 0, "RSY": 0, "IPY1": 0, "IPY2": 0, "MPRY": 0, "LGRY": 0, "GPMI": 50, "PMI": 50, "MPMI": 50, "PMSV": 50, "PMCO": 50}
 
 
@@ -191,7 +215,7 @@ def counted(d, t, m, spx):
         if max(map(len, kind.values())) >= 8:
             L = max(kind.values(), key=len)                                            # one measure, so that a country counts once
         up = int(sum(X[r["s"]] > at for r in L)) if at is not None else int(sum(r["y"] > 0 for r in L))
-        z = sorted((r for r in L if r["z"] is not None), key=lambda r: -r["z"])
+        z = sorted((r for r in L if r.get("m") is not None), key=lambda r: -r["m"])
         sh = up / len(L)
         return [1 if sh >= .6 else -1 if sh <= .4 else 0, int(sh >= .8 or sh <= .2), "%s in %d of %d %s" % ("Growing" if at is not None else "Rising", up, len(L), "figures" if len({r["s"][10:12] for r in L}) < .8 * len(L) else "countries"), up, len(L)], [r["s"] for r in z[:5]], [r["s"] for r in z[-5:][::-1]]
     L = [r for r in R_ if not r["u"] and r["q"] is not None]
