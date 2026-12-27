@@ -32,7 +32,7 @@ def usd(bn):
     if bn < 0.0005:
         return "$0"
     if bn < 1:
-        return "$%d million" % round(bn * 1000)
+        return "$%d million" % int(bn * 1000 + 0.5000001)           # half goes up, as on the page: 346.5 reads 347
     return "$%.2f trillion" % (bn / 1000) if bn >= 1000 else ("$%.1f billion" if bn >= 100 else "$%.2f billion") % bn
 
 
