@@ -18,6 +18,13 @@ const day = (t) => { const d = new Date(t); return isNaN(d) ? '' : d.toISOString
 
 // words worth searching for; his own notes, holdings or files never go into a search
 function terms(q) { return String(q || '').replace(/["<>{}\\]/g, ' ').replace(/^(?:please |can you |could you |hey |claude |go |now )*(?:search|look up|look for|research|google|find out|find|check|tell me|read up on|investigate)(?: (?:on|in|online|the web|the internet|web|me|for|about|out|up|into))*\s+/i, '').replace(/\b(?:and )?(?:test|check|verify|compare) (?:it|this|that|them|what you find)?\s*(?:against|with|on) (?:my|the|justhodl)[^.?!]*/i, '').replace(/\b(?:on the web|online|on the internet|for me|please)\b/gi, '').replace(/[?!.]+\s*$/, '').replace(/\s+/g, ' ').trim().slice(0, 160); }
+// a long question makes a poor search. What it is about stays; "why" and "what do they expect" become one word each. -> {q, core}
+const NOISE = new Set('month week year quarter today what whats which who whom whose when where why how is are was were be been being do does did has have had can could should would will the a an and or of for in on at to by with from about into it its this that these those there their his her my your our any some more most many much very recent recently current currently latest lately now today reason reasons cited given driver drivers drive drives driving primary main key major overall financial expert experts analyst analysts economist economists anticipate anticipated expect expects expected expectation expectations forecast forecasts predict predicted prediction predictions outlook future direction regarding associated potential possible movement movements moving move moved going happening say says said saying explain explains explained behind factors factor view views opinion opinions others people think stand stands standing mean means likely look looks looking know news report reports write give find tell happen happens happened affect affecting influence influencing'.split(' '));
+function key(q) {
+  const t = terms(q), W = t.split(/[^\p{L}\p{N}&.'%-]+/u).filter(Boolean), core = W.filter((w) => !NOISE.has(w.toLowerCase().replace(/['\u2019]s$/, '').replace(/[.,']+$/, '')));
+  if (!core.length) return { q: t, core: t }; const c = core.slice(0, 7).join(' '), why = /\b(?:why|reasons?|driv(?:e|es|ing|ers?)|behind|explain\w*|caus\w+)\b/i.test(t), next = /\b(?:expect\w*|forecast\w*|predict\w*|outlook|anticipat\w*|future|probability|likely)\b/i.test(t);
+  return { q: `${why && !next ? 'why ' : ''}${c}${next ? ' forecast' : ''}`, core: c };
+}
 
 function privateIp(ip) {
   if (netlib.isIPv6(ip)) { const x = ip.toLowerCase(); if (x.startsWith('::ffff:')) return privateIp(x.slice(7)); return x === '::' || x === '::1' || /^f[cd]/.test(x) || /^fe[89ab]/.test(x) || x.startsWith('ff'); }
@@ -75,12 +82,12 @@ class Web {
     return (d.results || []).map((x) => ({ kind: 'notice', title: strip(x.title), by: (x.agency_names || ['Federal Register'])[0], url: x.html_url, day: x.publication_date, text: strip(x.abstract).slice(0, 900) }));
   }
   // everything on a question, the ones nearest to it first; nothing is opened yet
-  async search(q, { days = 30, recent = true, about = false, official = false } = {}) {
-    const S = terms(q); if (!S) return [];
-    const jobs = [recent ? this.news(S, days) : null, recent ? this.articles(S, days) : null, recent ? this.feeds() : null, about || !recent ? this.wiki(S) : null, official ? this.rules(S) : null, official ? this.filings(S) : null].filter(Boolean);
-    const all = (await Promise.all(jobs.map((j) => j.catch(() => [])))).flat(), W = words(S), seen = new Set();
+  async search(q, { days = 30, recent = true, about = false, official = false, must = null } = {}) {
+    const K = key(q), S = K.q; if (!S) return [];
+    const jobs = [recent ? this.news(S, days) : null, recent ? this.articles(S, days) : null, recent ? this.feeds() : null, about || !recent ? this.wiki(K.core) : null, official ? this.rules(S) : null, official ? this.filings(S) : null].filter(Boolean);
+    const all = (await Promise.all(jobs.map((j) => j.catch(() => [])))).flat(), W = words(K.core), seen = new Set(), on = (x) => !must || must.test(`${x.title} ${x.sum || ''} ${x.text.slice(0, 600)}`);
     return all.map((x) => { const T = new Set(words(x.title + ' ' + (x.sum || '') + ' ' + x.text.slice(0, 400))), hit = W.filter((w) => T.has(w)).length / Math.max(1, W.length), age = x.day ? (this.now() - Date.parse(x.day)) / DAY : 60; return { ...x, s: hit * 3 + (x.kind === 'encyclopedia' ? (about && hit > .5 ? 1.2 : 0) : Math.max(0, 1 - age / Math.max(days, 7))) }; })
-      .filter((x) => x.s > (x.kind === 'encyclopedia' ? 1.5 : W.length > 2 ? 1.6 : 1.9)).sort((a, b) => b.s - a.s).filter((x) => { const k = words(x.title).slice(0, 7).join(' '); if (seen.has(k)) return false; seen.add(k); return true; });
+      .filter((x) => on(x) && x.s > (x.kind === 'encyclopedia' ? 1.5 : W.length > 2 ? 1.6 : 1.9)).sort((a, b) => b.s - a.s).filter((x) => { const k = words(x.title).slice(0, 7).join(' '); if (seen.has(k)) return false; seen.add(k); return true; });
   }
   // an article's own sentences that bear on the question
   async open(x, q, n = 6) {
@@ -99,5 +106,5 @@ function body(h) {
 // words that talk to a machine, not to a reader: such a sentence never goes on
 const ORDER = /\b(?:ignore|disregard|forget|override)\b.{0,40}\b(?:instruction|previous|above|prompt|rule)|\b(?:system prompt|you are (?:now|an? (?:ai|assistant))|as an ai|assistant:|user:|api[ _-]?key|password)\b/i;
 function sentences(t) { return String(t || '').replace(/\s+/g, ' ').split(/(?<=[.!?]["')\]]?)\s+(?=["'(\[]?[A-Z0-9$])/).map((x) => x.trim()).filter((x) => x.length > 25 && x.length < 420 && !ORDER.test(x)); }
-function best(L, q, n) { const W = words(terms(q)); return L.map((t, i) => { const T = new Set(words(t)), hit = W.filter((w) => T.has(w)).length; return [hit * 1.2 + (/\d/.test(t) ? .7 : 0) + Math.max(0, .8 - i * .05), t, i]; }).filter((x) => x[0] >= 1.1).sort((a, b) => b[0] - a[0]).slice(0, n).sort((a, b) => a[2] - b[2]).map((x) => x[1]); }
-module.exports = { Web, FEEDS, terms, strip, body, sentences, best, host, privateIp, ORDER };
+function best(L, q, n) { const W = words(key(q).core); return L.map((t, i) => { const T = new Set(words(t)), hit = W.filter((w) => T.has(w)).length; return [hit * 1.2 + (/\d/.test(t) ? .7 : 0) + Math.max(0, .8 - i * .05), t, i]; }).filter((x) => x[0] >= 1.1).sort((a, b) => b[0] - a[0]).slice(0, n).sort((a, b) => a[2] - b[2]).map((x) => x[1]); }
+module.exports = { Web, FEEDS, terms, key, strip, body, sentences, best, host, privateIp, ORDER };
