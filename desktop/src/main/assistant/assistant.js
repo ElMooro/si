@@ -24,6 +24,8 @@ const ASKS_WHOLE = /\b(?:report on|project|deep dive|write (?:me )?an? (?:report
 
 const FOREIGN = /\b(?:bank of (?:japan|england|canada|korea|mexico|china)|boj|ecb|boe|pboc|snb|rba|japan\w*|german\w*|china|chinese|europe\w*|euro ?zone|uk|britain|france|french|ital\w+|spain|india\w*|brazil\w*|mexic\w+|korea\w*|canad\w+|australia\w*|turk\w+|chile\w*|russia\w*|which countr(?:y|ies)|what countr(?:y|ies)|world|abroad|swiss|switzerland|taiwan\w*)\b/i;
 const NOTES = /\b(?:my|brain) (?:brain )?notes?\b|\bin my brain\b|\bdid i (?:write|note|say|think)\b|\bi (?:wrote|noted) (?:about|on)\b|\bmy (?:thesis|own rule|rules)\b/i;
+// what a question about one stock is after -> the line of its sheet that holds it
+const AIM = [[/buy(?:ing)?\s*backs?|repurchas|dilut|share count|issu(?:e|ing) (?:more )?(?:stock|shares)|its (?:own )?(?:shares|stock)\b/i, /share count:/], [/\bcheap|expensive|overvalued|undervalued|valuation|price to|\bp\/?e\b|multiple/i, / value: /], [/smart money|institution|hedge funds|accumulat|distribut/i, /^Smart money/], [/short interest|shorted|squeeze|borrow/i, /short interest/], [/sales|revenue|growing|growth|margin|profit|cash flow|earn(?:ing|s)? (?:money|growth)/i, / business: /], [/trend|moving average|200.day|50.day/i, / trend: /]];
 const RULES = `You are Khalid's personal assistant inside his JustHodl app. Answer his question from the numbered facts below and from nothing else.
 - Answer the question itself in the first sentence. Then add at most three short sentences with what matters most for it.
 - After every sentence put the number of the fact it comes from in square brackets, like [2].
@@ -35,6 +37,8 @@ const RULES = `You are Khalid's personal assistant inside his JustHodl app. Answ
 
 const ABBR = /\b(?:U\.S|U\.K|E\.U|Inc|Corp|Co|Ltd|vs|No|Mr|Ms|Dr|St|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec|approx|est)\.(?=\s)/g, HID = '\u0001';
 function split(t) { return one(t).replace(ABBR, (m) => m.slice(0, -1) + HID).replace(/\s+(\[[\d, ]+\])\s*([.!?])/g, '$2 $1').split(/(?<=[.!?](?:\s?\[[\d,\s]+\])*)\s+(?=[A-Z0-9"$'(])/).reduce((L, s) => { if (/^\[[\d,\s]+\]/.test(s) && L.length) { const m = /^((?:\[[\d,\s]+\]\s*)+)(.*)$/.exec(s); L[L.length - 1] += ' ' + m[1].trim(); if (m[2]) L.push(m[2]); } else L.push(s); return L; }, []).map((x) => x.replaceAll(HID, '.')).filter((x) => /[a-z]/i.test(x)); }
+// a small model repeats itself: a sentence with no figure that wasn't given yet and mostly the same words is left out
+function said(L) { const F = new Set(); return L.filter((x, i) => { const n = numbers(x.t).map((y) => String(Math.abs(y.v))), W = words(x.t).filter((w) => !/\d/.test(w)), old = n.every((y) => F.has(y)), same = L.slice(0, i).some((p) => { const P = new Set(words(p.t)); return W.length && W.filter((w) => P.has(w)).length / W.length >= .7; }); n.forEach((y) => F.add(y)); return !(i && old && same); }); }
 const citesOf = (s) => [...s.matchAll(/\[([\d,\s]+)\]/g)].flatMap((m) => m[1].split(',').map((x) => +x)).filter((x) => x > 0), bare = (s) => one(s.replace(/\s*\[[\d,\s]+\]/g, '')).replace(/\s+([.,!?])/g, '$1');
 
 // One sentence against the facts: every figure and day must stand in a fact it cites (or in the one fact that does hold it), and that fact
@@ -79,10 +83,10 @@ class Assistant {
       const t = r[0], fund = r[2] === 'f', y = { src: 'y', id: t, n: `${r[1]} (${t})`, unit: '$', re: /$^/ }, L = [];
       if (long || fund) { const P = await this.series.points(y, !!long).catch(() => []); const X = statements(y, P, W, this.now()); L.push(...(long ? [...X.slice(2), ...X.slice(0, 1)] : X).slice(0, 3).map((x) => ({ t: x, k: t, n: 'JustHodl chart', p: '/chart.html?s=' + t, d: P.length ? new Date(P[P.length - 1][0]).toISOString().slice(0, 10) : '' }))); }
       const [cmp, smart] = await Promise.all([fund ? null : this.doc(`data/stock-compare/t/${t}.json`), this.doc(`data/smart-money-footprints/t/${t}.json`)]); const F = stock(t, { cmp, smart, row: r }); if (!cmp && !smart && !L.length) missing.push(t);
-      const qw = words(q); return [...L, ...F.map((f, i) => [i === 0 ? 9 : words(f.t).filter((w) => qw.includes(w)).length - i * .1, f]).sort((a, b) => b[0] - a[0]).map((x) => x[1]).slice(0, T.length > 1 ? 4 : 7)];
+      const qw = words(q), hit = AIM.find(([re]) => re.test(q)); return [...L, ...F.map((f, i) => [hit && hit[1].test(f.t) ? 20 - i * .1 : i === 0 ? 9 : words(f.t).filter((w) => qw.includes(w)).length - i * .1, f]).sort((a, b) => b[0] - a[0]).map((x) => x[1]).slice(0, T.length > 1 ? 4 : 7)];
     })().catch(() => { missing.push(r[0]); return []; }));
     // the tools: none when the question is only the past of a price
-    const only = past && (S.length || T.length) || T.length && words(q).length <= T.length + 2, pick = only ? [] : this.tools.find(q, docs + 2).filter((t, i, L) => (T.length ? t.main && t.s > 11 && !/smart-money|leaders|best-trades/.test(t.k) : t.s > (t.main ? 3.5 : 6) && (i === 0 || t.s > L[0].s * (t.main ? .45 : .55)))).slice(0, T.length ? 1 : docs);
+    const only = past && (S.length || T.length) || T.length && AIM.some(([re]) => re.test(q)) || T.length && words(q).length <= T.length + 2, pick = only ? [] : this.tools.find(q, docs + 2).filter((t, i, L) => (T.length ? t.main && t.s > 11 && !/smart-money|leaders|best-trades/.test(t.k) : t.s > (t.main ? 3.5 : 6) && (i === 0 ? t.main || !S.length || t.s > 12 : t.s > L[0].s * (t.main ? .45 : .55) && (t.main || !L[0].main)))).slice(0, T.length ? 1 : docs);
     if (pick.length) onStep({ step: 'reading', what: pick.map((t) => t.n) });
     pick.forEach((t, i) => jobs.push(this.doc(t.k).then((d) => { if (!d) { if (!this.skip(t.k)) missing.push(t.n); return []; } return read(t.k, d, q, { name: t.n, page: t.p, most: i === 0 ? 7 : i === 1 ? 4 : 3 }); })));
     const all = (await Promise.all(jobs)).filter((L) => L.length), out = []; let used = 0;
@@ -103,7 +107,7 @@ class Assistant {
       const r2 = await this.model.ask([...M, { role: 'assistant', content: r.text }, { role: 'user', content: `These sentences don't match the facts:\n${why}\nWrite the whole answer again. Use only figures that stand in the facts, exactly as they stand, and cite the right fact.` }], { most, signal }); ms += r2.ms;
       const L2 = split(r2.text).slice(0, 7).map((s) => verify(s, facts, q)); if (L2.filter((x) => !x.bad.length).length >= L.filter((x) => !x.bad.length).length && L2.length) L = L2;
     }
-    const good = L.filter((x) => !x.bad.length), dropped = L.length - good.length; return { parts: good.map(({ t, f }) => ({ t, f })), dropped, again, ms, raw: r.text };
+    const good = said(L.filter((x) => !x.bad.length)), dropped = L.filter((x) => x.bad.length).length; return { parts: good.map(({ t, f }) => ({ t, f })), dropped, again, ms, raw: r.text };
   }
   finish(o, facts) {
     const used = [...new Set(o.parts.flatMap((p) => p.f))].sort((a, b) => a - b), at = new Map(used.map((n, i) => [n, i + 1]));
