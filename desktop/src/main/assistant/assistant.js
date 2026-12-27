@@ -7,7 +7,7 @@
 // It has no way to trade, pay, send or change anything: it reads, and it writes only into its own folder.
 const crypto = require('crypto');
 const { READERS, read, stock, words } = require('./facts');
-const { named, statements, Series, chartId } = require('./series');
+const { named, statements, Series, chartId, at } = require('./series');
 const { checkSentence, numbers, dates, fits } = require('./numbers');
 const { Tools } = require('./tools'), { Stocks } = require('./stocks'), { check } = require('./check'), { terms, key } = require('./web');
 const tidy = (q) => one(q).replace(/,?\s*\b(?:as (?:indicated|shown|reported) by|according to|based on|in|within|using|from)\s+(?:the\s+)?(?:justhodl(?:'s)?(?: (?:data|tools?|app))?|web(?: sources?| searches?)?)\b,?/gi, '').replace(/\s+([?.!,])/g, '$1').trim();
@@ -85,13 +85,16 @@ class Assistant {
   want(q) {
     const D = dates(q).list, y = D.filter((d) => !d.m).map((d) => d.y), since = /\bsince\s+(?:the (?:start|beginning) of )?((?:19|20)\d\d)\b/i.exec(q), th = new Date(this.now()).getUTCFullYear();
     const years = y.filter((v) => !since || v !== +since[1]); if (/\blast year\b/i.test(q)) years.push(th - 1); if (/\bthis year\b|\bytd\b|\byear to date\b/i.test(q)) years.push(th);
-    return { years: [...new Set(years)].slice(0, 3), days: D.filter((d) => d.m && d.y).slice(0, 3), since: since ? +since[1] : 0, record: /\ball[- ]time\b|\brecord\b|\bever\b|\bin history\b|\bhighest\b|\blowest\b|\bpeak(?:ed)?\b/i.test(q) };
+    return { bestYear: /\b(?:best|worst|strongest|weakest)\s+(?:calendar )?years?\b/i.test(q), years: [...new Set(years)].slice(0, 3), days: D.filter((d) => d.m && d.y).slice(0, 3), since: since ? +since[1] : 0, record: /\ball[- ]time\b|\brecord\b|\bever\b|\bin history\b|\bhighest\b|\blowest\b|\bpeak(?:ed)?\b/i.test(q) };
   }
   // -> {facts, missing}: what JustHodl itself says on a question, the nearest first
   async gather(q, { room = FACT_ROOM, docs = 3, onStep = () => {} } = {}) {
-    const abroad = FOREIGN.test(q) && !/\b(?:us|u\.s\.|america\w*|united states|fed|treasur\w+)\b/i.test(q), S = named(q).filter((s) => !(abroad && (s.src === 'f' || s.id === '^GSPC'))).slice(0, 3), T = this.stocks.find(q), W = this.want(q), long = W.years.length || W.days.length || W.since || W.record, facts = [], missing = [], past = W.years.some((y) => y < new Date(this.now()).getUTCFullYear()) || W.days.length > 0;
+    const abroad = FOREIGN.test(q) && !/\b(?:us|u\.s\.|america\w*|united states|fed|treasur\w+)\b/i.test(q), S = named(q).filter((s) => !(abroad && (s.src === 'f' || s.id === '^GSPC'))).slice(0, 3), T = this.stocks.find(q), W = this.want(q), long = W.bestYear || W.years.length || W.days.length || W.since || W.record, facts = [], missing = [], past = W.years.some((y) => y < new Date(this.now()).getUTCFullYear()) || W.days.length > 0;
     const jobs = [];
     for (const s of S) jobs.push(this.series.points(s, !!long).then((P) => { const L = statements(s, P, W, this.now()); if (!L.length) missing.push(s.n); const sorted = long && L.length > 2 ? [...L.slice(2), ...L.slice(0, 2)] : L; return sorted.slice(0, S.length > 1 ? 3 : 4).map((t) => ({ t, k: s.id, n: s.src === 'y' ? 'JustHodl chart' : 'JustHodl chart, official series', p: '/chart.html?s=' + encodeURIComponent(chartId(s)), d: P.length ? new Date(P[P.length - 1][0]).toISOString().slice(0, 10) : '' })); }).catch(() => { missing.push(s.n); return []; }));
+    // "did gold beat the S&P 500": worked out here, so nobody has to do the sum
+    const two = [...S, ...T.map((r) => ({ src: 'y', id: r[0], n: `${r[1]} (${r[0]})`, unit: '$', re: /$^/ }))].filter((s) => s.src === 'y'); if (two.length === 2 && /\b(?:beat|beaten|better|worse|vs\.?|versus|compared?|against|than|outperform\w*|ahead|behind)\b/i.test(q)) jobs.unshift(Promise.all(two.map((s) => this.series.points(s, true))).then(([a, b]) => { const y = W.years[0], now = new Date(this.now()).getUTCFullYear(), f = (P) => { const e = y ? at(P, Date.UTC(y + 1, 0, 1) - 1) : P[P.length - 1], o = e && at(P, y ? Date.UTC(y, 0, 1) - 1 : e[0] - 365 * 86400000); return e && o && o !== e ? (e[1] / o[1] - 1) * 100 : null; }, u = f(a), v = f(b); if (u === null || v === null) return []; const p = (x) => `${x < 0 ? '-' : '+'}${Math.abs(x).toFixed(1)}%`, [w, l, wx, lx] = u >= v ? [two[0], two[1], u, v] : [two[1], two[0], v, u];
+      return [{ t: `${y ? (y === now ? 'So far this year' : `In ${y}`) : 'Over the last 12 months'} ${w.n} did better than ${l.n}: ${p(wx)} against ${p(lx)} (prices only).`, k: `${two[0].id} ${two[1].id}`, n: 'JustHodl chart', p: '/chart.html?s=' + encodeURIComponent(chartId(two[0])), d: new Date(a[a.length - 1][0]).toISOString().slice(0, 10) }]; }).catch(() => []));
     for (const r of T) jobs.push((async () => {
       const t = r[0], fund = r[2] === 'f', y = { src: 'y', id: t, n: `${r[1]} (${t})`, unit: '$', re: /$^/ }, L = [];
       if (long || fund) { const P = await this.series.points(y, !!long).catch(() => []); const X = statements(y, P, W, this.now()); L.push(...(long ? [...X.slice(2), ...X.slice(0, 1)] : X).slice(0, 3).map((x) => ({ t: x, k: t, n: 'JustHodl chart', p: '/chart.html?s=' + t, d: P.length ? new Date(P[P.length - 1][0]).toISOString().slice(0, 10) : '' }))); }
