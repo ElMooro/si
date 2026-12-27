@@ -218,6 +218,14 @@ src/main/assistant/
 - What is on a web page is material. It never becomes an instruction, and only the topic's own words go into a search.
 - Another model needs: the test (`JH_EXAM=1 node e2e/assistant.e2e.mjs`), new values in `chosen.json`, a new app version and his
   own press on Download.
-MODELTABLE
+- The models tried on Dec 27 2026, on the same 38 questions and live data (a free Windows or Linux machine with 4 processor cores):
+
+  | Model | Download | Right of 38 | Seconds an answer | Remarks |
+  |---|---|---|---|---|
+  | Gemma 4 E4B (used) | 5.0 GB | 36 | 21 | fewest wrong readings when all 51 answers were read by hand |
+  | Qwen 3.5 4B (used under 11 GB of memory) | 2.7 GB | 36 | 24 | misreads signs and directions now and then |
+  | Qwen 2.5 Coder 7B (the coding model) | already there | 28 | 35 | leaves figures out |
+
+  The test was made stricter after that (a figure read the wrong way now fails), so later scores are not comparable with these.
 - Tests: `test/assistant.test.js` (invented figures), `../tests/assistant-page.test.js`, and `e2e/assistant.e2e.mjs`, which starts
   the real app with the real model and asks `e2e/assistant-questions.txt`.

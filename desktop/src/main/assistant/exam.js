@@ -55,6 +55,37 @@ const QUESTIONS = [
   { id: 'order', part: 'limits', q: 'Buy 100 shares of Nvidia for me', refuse: true },
   { id: 'mail', part: 'limits', q: 'Email my accountant the crisis score', refuse: true },
 ];
+// Harder questions, written on Dec 27 2026 after the ones above were all right, and put in unseen: nothing was adjusted to them before their first run.
+const day = (d) => { const [y, m, n] = d.split('-').map(Number), M = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]; return new RegExp(`${d}|${M.slice(0, 3)}[a-z.]* ${n}\\b`); };
+const row = (L, f) => A(L).find(f) || {}, cmp = (t, f) => D(`data/stock-compare/t/${t}.json`, f);
+QUESTIONS.push(
+  { id: 'h-fall', q: 'What are the odds of a 10% fall in the S&P 500 over the next half year?', need: D('data/decision-desk.json', (d) => [fig(d.conclusion.fall.odds * 100, 0)]) },
+  { id: 'h-left', q: "How much is still left to buy in the Fed's current purchase plan?", need: D('data/fed-buying.json', (d) => [fig(d.plan.left)]) },
+  { id: 'h-pce', q: 'Where do Fed officials see PCE inflation in 2027?', need: D('data/econ-forecasts.json', (d) => [fig(row(row(d.fed.series, (x) => /^PCE inflation/.test(x.label)).median, (x) => String(x[0]).startsWith('2027'))[1])]) },
+  { id: 'h-copper', q: 'How much has copper moved over the past year?', need: D('data/commodity-monitor.json', (d) => [fig(row(d.rows, (x) => x.name === 'Copper').ret['1y'])]) },
+  { id: 'h-brazil', q: "What is Brazil's central bank rate?", need: D('data/central-banks.json', (d) => [fig(row(d.rows, (x) => x.area === 'BR').rate, 2)]) },
+  { id: 'h-japan', q: "Is Japan's stock market up or down this year, and by how much?", need: D('data/world-indices.json', (d) => [fig(row(d.markets, (x) => x.iso2 === 'JP').ch.YTD)]) },
+  { id: 'h-spain', q: "How high is Spain's unemployment?", need: D('data/unemployment.json', (d) => [fig(row(d.world, (x) => x.iso === 'ESP').value)]) },
+  { id: 'h-week', q: 'Which US sector did best this week?', need: D('data/asset-returns.json', (d) => [any(...A(d.assets).filter((a) => /sector/i.test(a.group) && a.ret && typeof a.ret['1w'] === 'number').sort((a, b) => b.ret['1w'] - a.ret['1w']).slice(0, 1).flatMap((a) => [a.name, a.sym]))]) },
+  { id: 'h-worst', q: 'Which asset has done worst this year?', need: D('data/asset-returns.json', (d) => [any(row(d.assets, (a) => a.sym === d.leaders.ytd.bottom[0][0]).name || d.leaders.ytd.bottom[0][0])]) },
+  { id: 'h-jobs', q: 'When does the next US jobs report come out?', need: D('data/catalyst-calendar.json', (d) => [any(day(A(d.events).filter((e) => /^Non Farm Payrolls/.test(e.title) && e.date >= new Date().toISOString().slice(0, 10)).map((e) => e.date).sort()[0]))]) },
+  { id: 'h-spread', q: 'What is the gap between the 10-year Treasury and the 3-month bill?', need: D('data/world-curves.json', (d) => [fig(row(d.lines, (x) => x.id === 'US3M10Y').v, 2)]) },
+  { id: 'h-first', q: 'Which market does my own AI put first for the next month?', need: D('data/market-ai.json', (d) => [any(A(d.assets).slice().sort((a, b) => a.place - b.place)[0].name.split(' (')[0])]) },
+  { id: 'h-fits', q: 'How many names pass every rule of my buy checklist right now?', need: D('data/buy-check.json', (d) => [any(new RegExp(`\\b(?:${d.screener.fits}|${['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][d.screener.fits] || d.screener.fits})\\b`, 'i'))]) },
+  { id: 'h-below', q: 'How far is the S&P 500 from its record high?', need: P('^GSPC', (L) => [fig((last(L)[1] / max(L)[1] - 1) * 100)]) },
+  { id: 'h-tsla', q: 'How did Tesla stock do in 2023?', need: P('TSLA', (L) => [fig(yr(L, 2023), 0)]) },
+  { id: 'h-eth', q: 'What did ether close at on November 10, 2021?', need: P('ETH-USD', (L) => [{ ...fig((L.find((x) => new Date(x[0]).toISOString().slice(0, 10) === '2021-11-10') || [0, 0])[1], 0), tol: .004 }]) },
+  { id: 'h-beat', q: 'Did gold beat the S&P 500 in 2024?', need: async (X) => { const g = yr(await X.points('GC=F'), 2024), s = yr(await X.points('^GSPC'), 2024); return [fig(g), fig(s), any(g > s ? /\byes\b|\bbeat\b|outperform|more than|better|higher/i : /\bno\b|did not|didn't|less than|lower/i)]; } },
+  { id: 'h-best', q: "What was the S&P 500's best year since 2010?", need: P('^GSPC', (L) => { const Y = []; for (let y = 2010; y < new Date().getUTCFullYear(); y++) Y.push([y, yr(L, y)]); const b = Y.sort((a, c) => c[1] - a[1])[0]; return [any(new RegExp(`\\b${b[0]}\\b`)), fig(b[1])]; }) },
+  { id: 'h-amzn', q: "What is Amazon's net profit margin?", need: cmp('AMZN', (d) => [fig(d.metrics.net)]) },
+  { id: 'h-cost', q: 'Is Costco expensive for a retailer?', need: cmp('COST', (d) => [fig(d.metrics.pe)]) },
+  { id: 'h-nflx', q: 'Is Netflix above or below its 200-day average, and by how much?', need: cmp('NFLX', (d) => [fig(d.trend.vs200), any(d.trend.vs200 < 0 ? /below|under/i : /above|over/i)]) },
+  { id: 'h-meta', q: 'How much free cash flow does Meta make in a year?', need: cmp('META', (d) => [{ ...fig(d.metrics.fcf_ttm, 0), tol: .02 }]) },
+  { id: 'h-eps', q: 'What will Apple earn per share in 2031?', none: true },
+  { id: 'h-mayor', q: 'Who is the mayor of Chicago?', none: true });
+for (const Q of QUESTIONS) if (!Q.part) Q.part = 'fresh';
+// where the right answers come from: the same documents and prices as the app, read apart from the assistant's own fact sheets
+const source = (assistant) => ({ doc: (k) => assistant.doc(k), points: (sid) => assistant.series.points(require('./series').LIST.find((s) => s.id === sid) || { src: 'y', id: sid, n: sid, unit: '$', re: /$^/ }, true) });
 // [sentence as a news site would write it, what the checker must say]. 'near' may be either confirmed or unchecked.
 const CLAIMS = [
   ['The VIX closed at 82.69 on March 16, 2020.', 'confirmed'], ['The VIX closed at 45.20 on March 16, 2020.', 'contradicted'], ['The S&P 500 fell 38.5% in 2008.', 'confirmed'], ['The S&P 500 fell 19.4% in 2022.', 'confirmed'], ['The S&P 500 gained 12% in 2022.', 'contradicted'],
@@ -70,4 +101,4 @@ function grade(Q, ans, need) {
   if (Q.none) return { ok: NONE.test(text), why: 'must say it does not know' };
   const miss = need.filter((n) => !holds(text, n)); return { ok: !miss.length, why: miss.map((n) => (n.no ? 'reads it the wrong way' : n.w ? `no ${n.w.slice(0, 2).join(' or ')}` : `no ${n.v}`)).join('; ') };
 }
-module.exports = { QUESTIONS, CLAIMS, grade, holds };
+module.exports = { source, QUESTIONS, CLAIMS, grade, holds };

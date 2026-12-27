@@ -8,7 +8,7 @@
 // without it. Otherwise it is thrown out again, and the diary says so.
 const { READERS, read, words } = require('./facts');
 const { numbers, fits } = require('./numbers');
-const { QUESTIONS, CLAIMS, grade } = require('./exam');
+const { source, QUESTIONS, CLAIMS, grade } = require('./exam');
 const { check } = require('./check');
 const DAY = 86400000, clone = (x) => JSON.parse(JSON.stringify(x));
 // where the test's questions must look: code only, a second's work. -> how many find their tool
@@ -43,7 +43,7 @@ class Learner {
     this.memory.count('webClaims', t.confirmed + t.contradicted + t.unchecked); this.memory.count('webChecked', t.confirmed + t.contradicted); if (t.confirmed + t.contradicted) this.memory.lesson(`Checked ${t.confirmed + t.contradicted} figures from today's news against your charts: ${t.confirmed} right, ${t.contradicted} wrong.`); this.memory.save(); return t;
   }
   async exam({ stop = () => false } = {}) {
-    const by = {}, miss = [], t0 = this.now(), X = { doc: (k) => this.A.doc(k), points: (id) => this.A.series.points(require('./series').LIST.find((s) => s.id === id), true) }; let i = 0;
+    const by = {}, miss = [], t0 = this.now(), X = source(this.A); let i = 0;
     const put = (part, ok, q, why) => { const b = by[part] || (by[part] = [0, 0]); b[1]++; if (ok) b[0]++; else miss.push({ q, why }); }, of = QUESTIONS.length + CLAIMS.length;
     for (const Q of QUESTIONS) { if (stop()) return null; this.say({ what: 'exam', i: ++i, of }); let need = null; try { need = Q.need ? await Q.need(X) : null; } catch (e) { put(Q.part, false, Q.q, 'the right answer could not be read'); continue; } try { const a = await this.A.ask(Q.q, { chat: Q.before ? [Q.before] : [] }), g = grade(Q, a, need); put(Q.part, g.ok, Q.q, g.why); } catch (e) { put(Q.part, false, Q.q, e.message); } }
     for (const [t, w] of CLAIMS) { if (stop()) return null; this.say({ what: 'exam', i: ++i, of }); const r = await check(t, { seen: this.now(), get: (s) => this.A.series.points(s, true), now: this.now() }).catch(() => ({ v: '' })); put('claims', r.v === w, t, `said ${r.v}`); }
