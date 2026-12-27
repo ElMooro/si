@@ -32,7 +32,7 @@ test('predictions: the S&P 500 first, no edge said plainly, a tap shows why and 
 test('grades and misses: too early is said, a miss names what misled it and what it tested', async () => {
   const { els } = await render();
   assert.match(els['sc-g-why'].innerHTML, /after 40 graded days.*it has 6/); assert.match(els['sc-g'].innerHTML, /3 of 5 right/);
-  assert.match(els['sc-m-say'].textContent, /1 miss taken apart: 1 unlucky/); assert.match(els['sc-m'].innerHTML, /Misled it: VIX, its move in a week/); assert.match(els['sc-m'].innerHTML, /doesn’t show that it was the cause/); assert.match(els['sc-m'].innerHTML, /leave out volatility.*didn’t help/);
+  assert.match(els['sc-m-say'].textContent, /1 miss taken apart: 1 unlucky/); assert.match(els['sc-m'].innerHTML, /Misled it: VIX, its move in a week/); assert.match(els['sc-m'].innerHTML, /doesn’t show it was the cause/); assert.match(els['sc-m'].innerHTML, /leave out volatility.*didn’t help/);
   const none = await render((f) => { f.short.graded = 0; f.short.misses = []; f.short.miss_count = {}; f.short.changes.trials = []; }); clean(none.els);
   assert.match(none.els['sc-g-say'].textContent, /first grades come on Dec 28/); assert.match(none.els['sc-m-say'].textContent, /No misses to explain yet/);
 });
