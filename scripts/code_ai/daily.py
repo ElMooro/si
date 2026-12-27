@@ -60,13 +60,14 @@ def fresh_state():
 
 
 # ------------------------------------------------------------------ plan
-def due(kind, shelf, seen, day):
+def due(kind, shelf, seen, day, known=()):
     """What to practise in a kind: problems it failed that are due again, then new ones. Solved ones don't come back."""
     back, new = [], []
     for t in shelf:
         s = seen.get(t["id"])
         if not s:
-            new.append(t)
+            if t["id"] not in known:
+                new.append(t)
         elif not s["ok"] and s["day"] <= (date.fromisoformat(day) - timedelta(days=REVISIT)).isoformat() and s.get("times", 1) < 4:
             back.append(t)
     return back, new
@@ -103,9 +104,10 @@ def student_way(state, k):
 def plan(state, lib, D, day, practice, trials, exam, shards, only=None, teach=0):
     """-> [(who answers, work list)], one per machine: the two models never share one"""
     kinds = [k for k in T.KINDS if D["practice"][k] and (not only or k in only)]
+    known = {s["id"] for s in lib["solved"] if s.get("by") == "september"}          # it solved these in September
     items, sh = [], shares(state, kinds, practice) if practice else {}
     for k in kinds if practice else []:
-        back, new = due(k, D["practice"][k], state["seen"], day)
+        back, new = due(k, D["practice"][k], state["seen"], day, known)
         take = back[: max(1, sh[k] // 3)]
         for t in take + new[: sh[k] - len(take)]:
             items.append({"do": "practice", "task": t, "way": student_way(state, k)})
@@ -128,12 +130,12 @@ def plan(state, lib, D, day, practice, trials, exam, shards, only=None, teach=0)
             for k in kinds:
                 if sum(x["do"] == "teach" for x in items) < teach and len(left.get(k, [])) > r and left[k][r] in where:
                     items.append({"do": "teach", "task": where[left[k][r]], "who": "helper"})
-    if exam:
+    for sit in filter(None, exam.split("+")):
         for k in kinds:
-            if exam == "now" and (k not in state["ways"] or state["ways"][k].get("helper")):   # still the first-day copy, or the helper, whose exam is known
+            if sit == "now" and (k not in state["ways"] or state["ways"][k].get("helper")):   # still the first-day copy, or the helper, whose exam is known
                 continue
             for t in D["exam"][k][: T.EXAM_N[k] + (8 if k in ("debug", "tests", "read") else 0)]:
-                items.append({"do": "exam", "task": t, "way": K.PLAIN if exam != "now" else way_of(state, k), "sitting": exam, "who": "helper" if exam == "helper" else "own"})
+                items.append({"do": "exam", "task": t, "way": way_of(state, k) if sit == "now" else K.PLAIN, "sitting": sit, "who": "helper" if sit == "helper" else "own"})
     for x in items:
         x.setdefault("who", "own")
     out = []
@@ -177,9 +179,7 @@ def way_of(state, k):
 def which_exam(state, day):
     """The first sitting once, before anything was learned; after that every Sunday."""
     if not state["exam"]["first"]:
-        return "first"
-    if not state["exam"]["helper"]:
-        return "helper"
+        return "first" if state["exam"]["helper"] else "first+helper"
     if date.fromisoformat(day).weekday() == 6 and any(not w.get("helper") for w in state["ways"].values()) and not any(s["day"] == day for s in state["exam"]["sittings"]):
         return "now"
     return ""
@@ -190,14 +190,14 @@ def cmd_plan(a):
     hard = (get(HARD, {"tasks": []}) or {}).get("tasks", [])
     D = T.shelves(os.environ["CODE_AI_DATA"], T.LANGS, hard)
     day = a.day or learn_day()
-    if a.once and any(d["day"] == day and d.get("practice", {}).get("asked") for d in state["days"]):
+    if a.once and any(d["day"] == day and d.get("nightly") for d in state["days"]):
         work = []
         print("this day is already done")
     else:
         work = plan(state, lib, D, day, a.practice, a.trials, which_exam(state, day) if a.exam == "auto" else a.exam, a.shards, a.only.split(",") if a.only else None, a.teach)
     os.makedirs(a.out, exist_ok=True)
     for i, w in enumerate(work):
-        json.dump({"day": day, "shard": i, "who": w[0], "items": w[1]}, open("%s/plan-%d.json" % (a.out, i), "w"))
+        json.dump({"day": day, "shard": i, "who": w[0], "nightly": a.once, "items": w[1]}, open("%s/plan-%d.json" % (a.out, i), "w"))
     json.dump(lib, gzip.open(a.out + "/library.json.gz", "wt"))
     go = list(range(len(work)))
     print("day", day, "work", [(who, len(w)) for who, w in work])
@@ -252,7 +252,7 @@ def cmd_work(a):
         out.append(r)
         print(r["do"], r["id"], "ok" if r.get("ok") or r.get("plain") or any(r.get("ways", {}).values()) else "no", r["secs"], flush=True)
     os.makedirs(a.out, exist_ok=True)
-    json.dump({"day": P["day"], "shard": a.shard, "who": P["who"], "model": a.model, "sha256": sha, "minutes": round((time.time() - t0) / 60, 1), "planned": len(P["items"]), "tokens": m.tokens_out, "rows": out}, open("%s/result-%d.json" % (a.out, a.shard), "w"))
+    json.dump({"day": P["day"], "shard": a.shard, "who": P["who"], "nightly": bool(P.get("nightly")), "model": a.model, "sha256": sha, "minutes": round((time.time() - t0) / 60, 1), "planned": len(P["items"]), "tokens": m.tokens_out, "rows": out}, open("%s/result-%d.json" % (a.out, a.shard), "w"))
 
 
 def practise(m, J, t, ask, most, way, lib, tries=TRIES):
@@ -320,6 +320,8 @@ def keep(state, lib, R):
         state["days"].sort(key=lambda d: d["day"])
     e["runs"].append(datetime.now(timezone.utc).isoformat(timespec="seconds"))
     e["minutes"] = round(e.get("minutes", 0) + sum(r["minutes"] for r in R), 1)
+    if any(r.get("nightly") for r in R):
+        e["nightly"] = True
     P = e["practice"]
     have = {s["id"]: s for s in lib["solved"]}
     rows = [x for r in R for x in r["rows"] if x.get("kind") in T.KINDS and not x.get("skip")]
@@ -465,7 +467,7 @@ def public(state, lib):
     sample = [{"kind": s["kind"], "day": s["day"], "ask": s["words"][:260], "answer": s["answer"][:1500], "tries": s["tries"]} for s in fixed[-6:]][::-1]
     return {"version": state["version"], "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "start": state["start"], "models": {w: dict(m, label=M.LABEL.get(m["name"], m["name"])) for w, m in state["models"].items()}, "helper_exam": {"n": sum(len(state["exam"]["helper"][k]["r"]) for k in H), "now": sum(sum(state["exam"]["helper"][k]["r"].values()) for k in H)} if H else None, "exam": {q: c[q] for q in ("n", "first", "now", "win", "loss", "p")}, "verdict": verdict(c),
             "sittings": state["exam"]["sittings"][-60:], "kinds": kinds, "days": days[-150:], "lessons": [{"kind": x["kind"], "text": x["text"], "day": x["day"], "seen": x.get("seen", 1), "used": bool((state["ways"].get(x["kind"]) or {}).get("lessons"))} for x in lib["lessons"]][-400:][::-1], "samples": sample,
-            "totals": {"days": len(days), "studied": len(st), "asked": sum(d["practice"]["asked"] for d in st), "first": sum(d["practice"]["first"] for d in st), "fixed": sum(d["practice"]["fixed"] for d in st), "solved": sum(not s.get("by") for s in lib["solved"]), "taught": sum(s.get("by") == "helper" for s in lib["solved"]), "lessons": len(lib["lessons"]),
+            "totals": {"days": len(days), "studied": len(st), "asked": sum(d["practice"]["asked"] for d in st), "first": sum(d["practice"]["first"] for d in st), "fixed": sum(d["practice"]["fixed"] for d in st), "solved": sum(not s.get("by") for s in lib["solved"]), "september": sum(s.get("by") == "september" for s in lib["solved"]), "taught": sum(s.get("by") == "helper" for s in lib["solved"]), "lessons": len(lib["lessons"]),
                        "again": sum(d["practice"].get("again", 0) for d in st), "again_ok": sum(d["practice"].get("again_ok", 0) for d in st), "adopted": sum(not w.get("helper") for w in state["ways"].values()), "helped": sum(bool(w.get("helper")) for w in state["ways"].values()), "machine_hours": round(sum(d.get("minutes", 0) for d in state["days"]) / 60, 1)}}
 
 
@@ -477,7 +479,7 @@ def main():
     q.add_argument("--day")
     q.add_argument("--practice", type=int, default=0)
     q.add_argument("--trials", type=int, default=0)
-    q.add_argument("--exam", default="", choices=["", "first", "helper", "now", "auto"])
+    q.add_argument("--exam", default="", help="first, helper, now, two of them with a + between, or auto")
     q.add_argument("--teach", type=int, default=0)
     q.add_argument("--shards", type=int, default=6)
     q.add_argument("--only", default="")
