@@ -67,6 +67,10 @@ function statements(s, P, want = {}, now = Date.now()) {
     out.push(`${name} in ${y}: ${b ? `${rate(s) ? 'from ' + show(s, b[1]) + ' to ' + show(s, e[1]) + ', a change of ' : ''}${move(s, b[1], e[1])}${whole ? ' over the year' : ' so far'}; ` : ''}highest ${show(s, hi[1])} on ${day(hi[0])}, lowest ${show(s, lo[1])} on ${day(lo[0])}${s.src === 'y' && !rate(s) ? ` (price only, dividends left out${I.length < 20 && gap < 20 ? '; month-end closes' : ''})` : ''}.`);
   }
   for (const d of want.days || []) { const t = Date.parse(iso(d)); const x = at(P, d.d ? t + DAY - 1 : Date.UTC(d.y, d.m, 1) - 1); const v = x && val(x); if (v && x[0] > t - 45 * DAY) out.push(`${name} on ${gap > 20 ? day(x[0]).slice(0, 7) : day(x[0])}: ${v}.`); }
+  if (want.bestYear && !yoyish && !rate(s)) {
+    const Y = [], from = want.since || new Date(first[0]).getUTCFullYear() + 1; for (let y = from; y < new Date(now).getUTCFullYear(); y++) { const b = at(P, Date.UTC(y, 0, 1) - 1), e = at(P, Date.UTC(y + 1, 0, 1) - 1); if (b && e && e[0] > b[0]) Y.push([y, (e[1] / b[1] - 1) * 100]); }
+    if (Y.length > 1) { Y.sort((a, b) => b[1] - a[1]); const w = (L) => L.map(([y, v]) => `${y} (${pct(v)})`).join(', '); out.push(`${name}, whole years since ${from}: best ${w(Y.slice(0, 3))}; worst ${w(Y.slice(-3).reverse())} (price only).`); }
+  }
   if (want.record || want.since) {
     const Q = want.since ? P.filter((x) => x[0] >= Date.UTC(want.since, 0, 1)) : P;
     if (Q.length > 2) {

@@ -60,7 +60,7 @@ const day = (d) => { const [y, m, n] = d.split('-').map(Number), M = ['January',
 const row = (L, f) => A(L).find(f) || {}, cmp = (t, f) => D(`data/stock-compare/t/${t}.json`, f);
 QUESTIONS.push(
   { id: 'h-fall', q: 'What are the odds of a 10% fall in the S&P 500 over the next half year?', need: D('data/decision-desk.json', (d) => [fig(d.conclusion.fall.odds * 100, 0)]) },
-  { id: 'h-left', q: "How much is still left to buy in the Fed's current purchase plan?", need: D('data/fed-buying.json', (d) => [fig(d.plan.left)]) },
+  { id: 'h-left', q: "How much is still left to buy in the Fed's current purchase plan?", need: D('data/fed-buying.json', (d) => [fig(Math.round(d.plan.left * 10) / 10)]) },
   { id: 'h-pce', q: 'Where do Fed officials see PCE inflation in 2027?', need: D('data/econ-forecasts.json', (d) => [fig(row(row(d.fed.series, (x) => /^PCE inflation/.test(x.label)).median, (x) => String(x[0]).startsWith('2027'))[1])]) },
   { id: 'h-copper', q: 'How much has copper moved over the past year?', need: D('data/commodity-monitor.json', (d) => [fig(row(d.rows, (x) => x.name === 'Copper').ret['1y'])]) },
   { id: 'h-brazil', q: "What is Brazil's central bank rate?", need: D('data/central-banks.json', (d) => [fig(row(d.rows, (x) => x.area === 'BR').rate, 2)]) },
