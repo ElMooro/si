@@ -78,6 +78,7 @@ jobs:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
       - uses: ./.github/actions/code-ai-setup
+        with: {data: 'no'}
       - uses: actions/download-artifact@v4
         with: {name: code-ai-plan, path: /tmp/plan}
       - env:
@@ -117,7 +118,7 @@ jobs:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
       - uses: ./.github/actions/code-ai-setup
-        with: {model: 'no'}
+        with: {model: 'no', data: 'no'}
       - run: mkdir -p /tmp/hard && python3 scripts/code_ai/hard.py /tmp/hard/hard.json.gz
       - uses: actions/upload-artifact@v4
         with: {name: code-ai-hard, path: /tmp/hard, retention-days: 3}

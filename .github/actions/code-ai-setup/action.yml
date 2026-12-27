@@ -2,6 +2,7 @@ name: Set up the coding AI's machine
 description: Languages, the public tasks, and (unless model is no) the program that runs the model
 inputs:
   model: {description: 'no = only the judge', required: false, default: 'yes'}
+  data: {description: 'no = the tasks come with the plan', required: false, default: 'yes'}
 runs:
   using: composite
   steps:
@@ -14,7 +15,6 @@ runs:
         set -euo pipefail
         mkdir -p /tmp/out; sudo mkdir -p -m 777 /var/tmp/code-ai-go
         echo "CODE_AI_DATA=/tmp/code-ai-data" >> "$GITHUB_ENV"; echo "CODE_AI_MODELS=/tmp/models" >> "$GITHUB_ENV"
-        bash scripts/code_ai/data.sh /tmp/code-ai-data
         python3 - <<'PY'
         import re
         s = open('scripts/code_ai/requirements.txt').read()
@@ -23,6 +23,14 @@ runs:
         open('/tmp/req-base.txt', 'w').write('\n'.join(p for p in parts if not p.startswith('llama')) + '\n')
         PY
         python3 -m pip install -q --require-hashes --only-binary=:all: -r /tmp/req-base.txt
+    - if: inputs.data != 'no'
+      uses: actions/cache@v4
+      with:
+        path: /tmp/code-ai-data
+        key: code-ai-data-${{ hashFiles('scripts/code_ai/data.sha256') }}
+    - if: inputs.data != 'no'
+      shell: bash
+      run: bash scripts/code_ai/data.sh /tmp/code-ai-data
     - if: inputs.model != 'no'
       id: wheel
       uses: actions/cache/restore@v4
