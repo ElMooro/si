@@ -14,10 +14,15 @@ python3 -m pip -q install piper-tts
 cd "$work"; mkdir voices
 for v in en_US-lessac-medium en_US-ryan-medium en_GB-alan-medium en_US-hfc_female-medium; do python3 -m piper.download_voices --data-dir voices "$v" >/dev/null 2>&1; done
 python3 - "$here/market-speech.json" "$out" <<'P'
-import json, subprocess, sys
+import json, re, subprocess, sys
 texts, out = json.load(open(sys.argv[1]))["texts"], sys.argv[2]
+# as a person says it: "$2.9 billion" is "2.9 billion dollars", and a ticker is spelled out letter by letter unless it is said as a word
+def say(t):
+    t = re.sub(r"\$([\d.,]*\d)( (?:million|billion|trillion))?", r"\1\2 dollars", t)
+    t = re.sub(r"\b(QQQ|NVDA|AMD|TLT|HYG|CPI|PCE|RSI|CME|TSLA|PLTR|MSFT|ISM|CCC|FRA|OIS)\b", lambda m: " ".join(m[1]), t)
+    return t.replace("S&P", "S and P").replace("SPY", "Spy").replace("SOFR", "sofer").replace("MACD", "Mack D").replace("VIX", "Vix").replace("GOOGL", "Google").replace("JPMorgan", "J P Morgan").replace("Wyckoff", "Wykoff").replace("2,900 dollars", "2900 dollars")
 for v in ("en_US-lessac-medium", "en_US-ryan-medium", "en_GB-alan-medium", "en_US-hfc_female-medium"):
-    subprocess.run([sys.executable, "-m", "piper", "-m", v, "--data-dir", "voices", "-f", "x.wav", "--sentence-silence", "0.35"], input=" ".join(texts), text=True, check=True, stderr=subprocess.DEVNULL)
+    subprocess.run([sys.executable, "-m", "piper", "-m", v, "--data-dir", "voices", "-f", "x.wav", "--sentence-silence", "0.35"], input=say(" ".join(texts)), text=True, check=True, stderr=subprocess.DEVNULL)
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", "x.wav", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", f"{out}/talk-{v}.wav"], check=True)
 P
 cp "$here/market-speech.json" "$out/"; ls -la "$out" | awk '{print $5, $9}'

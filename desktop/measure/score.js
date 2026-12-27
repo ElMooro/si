@@ -8,7 +8,7 @@ function truth(dir, file) {
   if (file.startsWith('talk-')) {
     text = JSON.parse(fs.readFileSync(path.join(dir, 'market-speech.json'), 'utf8')).texts.join(' ');
     const names = /\b(?:Wyckoff|Jerome Powell|Christopher Waller|Michelle Bowman|Stephen Miran|Jeffrey Schmid|Lehman Brothers|Bear Stearns|JPMorgan|Bank of Japan|Baltic Exchange|Hyman Minsky|Zoltan Pozsar|Perry Mehrling|Treasury General Account|Bitcoin|Ethereum|Solana|Eurodollar)\b/g;
-    const codes = /\b(?:SPY|QQQ|NVDA|AMD|TLT|HYG|SOFR|CPI|PCE|RSI|MACD|VIX|CME|TSLA|PLTR|MSFT|GOOGL|SKEW|MOVE|ISM|CCC|TED|FRA|OIS|S&P)\b/g;
+    const codes = /\b(?:SPY|QQQ|NVDA|AMD|TLT|HYG|SOFR|CPI|PCE|RSI|MACD|VIX|CME|TSLA|PLTR|MSFT|SKEW|MOVE|ISM|CCC|TED|FRA|OIS|S&P)\b/g;
     for (const m of text.matchAll(names)) marks.push([m.index, m.index + m[0].length, 'name']);
     for (const m of text.matchAll(codes)) marks.push([m.index, m.index + m[0].length, 'code']);
   } else {
@@ -16,13 +16,14 @@ function truth(dir, file) {
     for (const r of rows) {
       const c = r.split('|'), w = c[0]; if (/^<.*>$/.test(w)) continue;
       const from = text.length; text += w + (c[4] || '') + ' ';
+      if (/YEAR/.test(c[6]) && /^\d{3}$/.test(w)) marks.push([from, from + w.length, 'torn']);   // the set itself lost a digit of some years
       for (const k of (c[7] || '').match(/\d+/g) || []) { const e = (tags[k] || {}).entity_type; const kind = NAMES.has(e) && /^[A-Z]/.test(w) ? 'name' : CODES.has(e) && /[A-Z]/.test(w) ? 'code' : ''; if (!kind) continue; const o = open.get(k); if (o && o[2] === kind) o[1] = from + w.length; else { const m = [from, from + w.length, kind]; open.set(k, m); marks.push(m); } }
     }
   }
   return { text, marks };
 }
 function score(dir, res) {
-  const sum = {}, group = (g) => (sum[g] ||= { words: 0, wrong: 0, missed: 0, added: 0, swapped: 0, number: [0, 0], name: [0, 0], code: [0, 0], bad: [] });
+  const sum = {}, group = (g) => (sum[g] ||= { torn: [0, 0], words: 0, wrong: 0, missed: 0, added: 0, swapped: 0, number: [0, 0], name: [0, 0], code: [0, 0], bad: [] });
   for (const [file, segs] of Object.entries(res.files)) {
     const g = group(file.startsWith('talk-') ? 'talk' : 'calls'), t = truth(dir, file), A = T.sounds(t.text), B = T.sounds(segs.map((s) => s[2]).join(' ')), ops = T.align(A, B);
     // the call's sound starts and ends inside its text: only what stands between the first and the last words both have counts
@@ -30,6 +31,7 @@ function score(dir, res) {
     const right = new Uint8Array(A.length); let first = Infinity, last = 0;
     for (const [a0, a1, b0, b1, same] of ops.slice(lo, hi)) {
       const p = a1 - a0, q = b1 - b0; first = Math.min(first, a0); last = Math.max(last, a1); g.words += p;
+      if (!same && t.marks.some((m) => m[2] === 'torn' && A[a0] && a1 > a0 && m[0] >= A[a0].from && m[1] <= A[a1 - 1].to)) { right.fill(1, a0, a1); continue; }
       if (same) { right.fill(1, a0, a1); continue; }
       const sw = Math.min(p, q); g.swapped += sw; g.missed += p - sw; g.added += q - sw; g.wrong += Math.max(p, q);
     }

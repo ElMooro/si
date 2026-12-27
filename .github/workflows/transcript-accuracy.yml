@@ -6,10 +6,21 @@ on:
   workflow_dispatch:
     inputs:
       plan: { description: 'JSON list of ["model","speed"]', required: false, default: '' }
+      show: { description: 'a run whose heard words are printed again (public speech only), instead of a new one', required: false, default: '' }
 permissions:
   contents: read
+  actions: read
 jobs:
+  show:
+    if: inputs.show != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'heard-*', path: h, merge-multiple: true, run-id: '${{ inputs.show }}', github-token: '${{ github.token }}' }
+      - run: cd h && for f in *.json; do echo "FILE $f"; gzip -9c "$f" | base64 -w 4000 | sed 's/^/B64 /'; done
   set:
+    if: inputs.show == ''
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -34,7 +45,7 @@ jobs:
         with: { node-version: '22' }
       - uses: actions/download-artifact@v4
         with: { name: set, path: set }
-      - run: which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg); cd desktop/measure && npm i --no-audit --no-fund --silent
+      - run: which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg); cd desktop/measure && for i in 1 2 3; do npm i --no-audit --no-fund && break; sleep 10; done
       - name: Listen and score
         env: { MODEL: '${{ matrix.run[0] }}', SPEED: '${{ matrix.run[1] }}' }
         run: |

@@ -23,7 +23,7 @@
     var digits = function (k) { var x = raw[k] && /^([$€£¥]?)(\d[\d,.]*?)(st|nd|rd|th)?$/.exec(raw[k].t); return x ? { money: x[1], v: x[2].replace(/,(?=\d{3}(?:\D|$))/g, ''), ord: !!x[3] } : null; };
     // a number said in words from raw[k]: {v, end}
     function spoken(k) {
-      var a = low(k), at = k, v = null, sum = 0, was = 0;
+      var a = low(k), at = k, v = null;
       if (!(a in ONES) && !(a in TENS) && !(a === 'a' && /^(?:hundred|thousand|million|billion|trillion)$/.test(low(k + 1)))) return null;
       if (a === 'oh' || (a === 'a' && low(k + 1) !== 'hundred')) return null;
       var two = function (p) { var t = low(p); if (t in TENS) { var o = ONES[low(p + 1)]; return o > 0 && o < 10 && near(p) ? [TENS[t] + o, p + 2] : [TENS[t], p + 1]; } if (t in ONES && t !== 'oh') return [ONES[t], p + 1]; return null; };
@@ -37,7 +37,6 @@
         while (low(at) in ONES || low(at) in TENS || (!d && /^\d+$/.test(low(at)))) { if (low(at) in TENS) { var q = two(at); d += q[0]; at = q[1]; } else { d += low(at) in ONES ? ONES[low(at)] : low(at); at++; } if (d.length > 4) break; }
         return { v: String(v) + '.' + d, end: at };
       }
-      void sum; void was;
       return { v: String(v), end: at };
     }
     while (i < raw.length) {
@@ -66,8 +65,7 @@
       if (/^\p{L}$/u.test(r.t) && raw[i + 1]) {
         var j = i, l = '';
         while (raw[j] && (/^\p{Lu}$/u.test(raw[j].t) || (j === i && /^\p{L}$/u.test(raw[j].t)) || (l && /^(?:and|&)$/.test(low(j)) && raw[j + 1] && /^\p{Lu}$/u.test(raw[j + 1].t))) && (j === i || raw[j].from - raw[j - 1].to <= 2)) { if (/^\p{L}$/u.test(raw[j].t)) l += raw[j].t.toLowerCase(); j++; }
-        if (l.length > 1 && !/^(?:ia|ai)$/.test(l + '')) {
-          var qn = l === 'q' ? null : null; void qn;
+        if (l.length > 1 && l !== 'ia') {
           put(l, r, raw[j - 1], false, true); i = j; continue;
         }
         if (w === 'q' && digits(i + 1) && /^[1-4]$/.test(raw[i + 1].t) && raw[i + 1].from - r.to <= 1) { put('q' + raw[i + 1].t, r, raw[i + 1], true); i += 2; continue; }
@@ -118,5 +116,107 @@
     // "health care" and "healthcare", "one fifty" and "150": written apart, said the same
     return ops.map(function (o) { return !o[4] && o[1] > o[0] && o[3] > o[2] && a.slice(o[0], o[1]).join('') === b.slice(o[2], o[3]).join('') ? [o[0], o[1], o[2], o[3], true] : o; });
   }
-  return { sounds: sounds, align: align };
+
+  // ---- where a reading may be wrong
+  var UNITS = { percent: 1, dollar: 1, euro: 1, pound: 1, yen: 1, cent: 1, basis: 1, thousand: 1, million: 1, billion: 1, trillion: 1, x: 1 };
+  // words that turn a market sentence round: heard differently, they matter as much as a number
+  var TURN = /^(?:not|no|never|none|without|up|down|higher|lower|high|low|above|below|over|under|more|less|rise|rises|rising|rose|risen|fall|falls|falling|fell|fallen|increase|increased|decrease|decreased|buy|buying|sell|selling|long|short|bull|bullish|bear|bearish|inflow|inflows|outflow|outflows|gain|gains|loss|losses|widen|widened|widening|tighten|tightened|tightening|narrow|narrowed|steeper|flatter|inflation|deflation|before|after)$/;
+  var SMALL = /^(?:a|an|the|of|to|in|on|at|for|and|or|but|is|are|was|were|be|it|its|that|this|so|you|we|i|they|he|she|with|as|by|just|like|know|ok|yes|well|now|have|has|had|do|does|did|not|will|would|can|there|here|what|when|if|then|than|from|our|your|their|my|me|us|them|him|her|all|one|kind|sort|going|got|get|right|mean|really|very|about|because|which|who|how|also|up|out)$/;
+  // market names and terms that readings often write some other way. Left: what the wrong writings look like. Right: the right one.
+  var TERMS = [
+    [/\b(?:Wick(?:h)?off|Wycoff|Wykoff|Wyckov|Wyckhoff|Wikoff|Wickcoff|Weikoff|Whitecough|Wyk+off?|Wycough)\b/gi, 'Wyckoff'], [/\b(?:Pozar|Pozsar's|Posar|Pozzar|Poznar|Pozner)\b(?!')/g, 'Pozsar'], [/\bMinski(?:'s)?\b/gi, 'Minsky'],
+    [/\b(?:Merling|Mehrlin|Marling|Merlin)\b(?= (?:calls|says|said|wrote|money))/g, 'Mehrling'], [/\bSO FOR\b|\bSo for rates?\b|\bsofer(?: rate)?\b|\bSOFA rate\b|\bsofa rate\b/gi, 'SOFR'], [/\bB\.?T\.?F\.?B\b/g, 'BTFP'],
+    [/\b(?:Euro dollar|euro dollar)s? (?=futures?|system|market|curve)/g, 'eurodollar '], [/\b(?:repo|re-?po) ?(?:fas?ility)\b/gi, 'repo facility'], [/\b(?:Fibonacchi|Fibonnaci|Fibanacci|Fibonachi)\b/gi, 'Fibonacci'], [/\b(?:Bollenger|Bolinger|Ballinger|Bowlinger|Bollinger's) bands?\b/gi, 'Bollinger bands'],
+    [/\b(?:contengo|cantango|con tango|contago)\b/gi, 'contango'], [/\b(?:backward ation|backwardization)\b/gi, 'backwardation'], [/\b(?:steep ener|steepner)\b/gi, 'steepener'], [/\b(?:non-?farm|non farm) pay ?rules?\b/gi, 'nonfarm payrolls'], [/\b(?:tee bills?|tea bills?)\b/gi, 'T-bills'],
+    [/\b(?:bays(?:es|is)|bases) points?\b/gi, 'basis points'], [/\bquantitative (?:titan(?:ing)?|tight(?:ing|en))\b/gi, 'quantitative tightening'], [/\b(?:Jay|Jerome|J) (?:Powel|Pal|Pole)\b/g, 'Jerome Powell'], [/\b(?:Heico Seki|Ichi ?moku|Itchy moku)\b/gi, 'Ichimoku'], [/\b(?:stag inflation|stackflation|stagflotation)\b/gi, 'stagflation'],
+    [/\b(?:Triffen|Triffin's|Tryphon|Griffin) dilemma\b/gi, 'Triffin dilemma'], [/\b(?:Canton|Cantillion|Cantilon) effect\b/gi, 'Cantillon effect'], [/\b(?:Dow|Dowel) theory\b/g, null], [/\bcovenant light\b/gi, 'covenant-lite'], [/\b(?:Ether(?:ium|eum)|Etherium)\b(?<!Ethereum)/gi, 'Ethereum'], [/\b(?:Pal ?antir|Palentir|Pallantir|Palanteer)\b(?<!Palantir)/gi, 'Palantir'], [/\bIn ?vidia\b/g, 'Nvidia'],
+  ].filter(function (t) { return t[1]; });
+
+  // lines [[ms, text]] -> their words with where they stand and about when they are said
+  function placed(lines, seconds) {
+    var out = [];
+    (lines || []).forEach(function (l, n) {
+      var next = lines[n + 1] ? lines[n + 1][0] : Math.max(l[0] + String(l[1]).length * 62, seconds ? Math.min(seconds * 1000, l[0] + String(l[1]).length * 90) : 0), long = Math.max(1, String(l[1]).length), span = Math.max(0, Math.min(next - l[0], long * 110));
+      sounds(l[1]).forEach(function (w) { w.line = n; w.ms = Math.round(l[0] + span * w.from / long); out.push(w); });
+    });
+    return out;
+  }
+  var near1 = function (a, b) {                                                               // how many letters differ, as a share of the longer word
+    var p = a.length, q = b.length, row = [], i, j; for (j = 0; j <= q; j++) row[j] = j;
+    for (i = 1; i <= p; i++) { var d = row[0]; row[0] = i; for (j = 1; j <= q; j++) { var k = row[j]; row[j] = Math.min(row[j] + 1, row[j - 1] + 1, d + (a[i - 1] === b[j - 1] ? 0 : 1)); d = k; } }
+    return row[q] / Math.max(1, p, q);
+  };
+  // lines as they are kept, and a second reading of the same sound as lines or caption pieces -> what to mark. Nothing is changed.
+  // -> {doubts:[{line, from, to, at, said, maybe, kind, why}], agree: share of the words both wrote the same, compared: how many}
+  function compare(lines, second, opt) {
+    opt = opt || {};
+    var A = placed(lines, opt.seconds), B = placed(second.map(function (s) { return s.length > 2 ? [s[0], s[2]] : s; }), opt.seconds), ops = align(A, B), doubts = [], marks = [], same = 0, all = 0;
+    var text = function (list, src, i, j) { var o = [], l = -1; for (var k = i; k < j; k++) { if (list[k].line !== l) { o.push([list[k].line, list[k].from, list[k].to]); l = list[k].line; } else o[o.length - 1][2] = Math.max(o[o.length - 1][2], list[k].to); } return o.map(function (x) { return src(x[0]).slice(x[1], x[2]); }).join(' '); };
+    var sa = function (n) { return String(lines[n][1]); }, sb = function (n) { var s = second[n]; return String(s.length > 2 ? s[2] : s[1]); };
+    var starts = function (list, src, k) { var before = src(list[k].line).slice(0, list[k].from).trimEnd(); return !before || /[.!?:"“]$/.test(before); };
+    var name = function (list, src, k) { return (list[k].cap && !starts(list, src, k) && !SMALL.test(list[k].w)) || false; };
+    ops.forEach(function (o) {
+      var a0 = o[0], a1 = o[1], b0 = o[2], b1 = o[3]; all += Math.max(a1 - a0, b1 - b0);
+      if (o[4]) { same += a1 - a0; return; }
+      if (a1 - a0 > 40 || b1 - b0 > 40) return;                                               // one of the two has nothing here: coverage tells of that, not a doubt
+      // a word that only grew an "s", or a small word more or less, changes nothing
+      var numA = A.slice(a0, a1).some(function (w) { return w.num || UNITS[w.w]; }), numB = B.slice(b0, b1).some(function (w) { return w.num || UNITS[w.w]; }), kind = '';
+      var ai = [], bi = [], k; for (k = a0; k < a1; k++) ai.push(k); for (k = b0; k < b1; k++) bi.push(k);
+      if (numA || numB) {
+        var va = ai.filter(function (i) { return A[i].num || UNITS[A[i].w]; }).map(function (i) { return A[i].w; }).join(' '), vb = bi.filter(function (i) { return B[i].num || UNITS[B[i].w]; }).map(function (i) { return B[i].w; }).join(' ');
+        // "a hundred" of dollars or of nothing: a unit left unsaid is no other number, and "one" may be no number at all
+        var bare = function (x) { return x.replace(/\b(?:dollar|euro|pound|yen|cent)\b/g, '').trim(); };
+        if (va !== vb && bare(va) !== bare(vb) && !(/^1?$/.test(va) && /^1?$/.test(vb))) kind = 'number';
+      }
+      if (!kind && (ai.some(function (i) { return A[i].up; }) || bi.some(function (i) { return B[i].up; }))) kind = 'ticker';
+      if (!kind && ai.some(function (i) { return name(A, sa, i); }) | bi.some(function (i) { return name(B, sb, i); })) {
+        kind = near1(ai.map(function (i) { return A[i].w; }).join('').replace(/s$/, ''), bi.map(function (i) { return B[i].w; }).join('').replace(/s$/, '')) > 0.12 ? 'name' : '';
+      }
+      if (!kind && ai.concat().some(function (i) { return TURN.test(A[i].w); }) !== bi.some(function (i) { return TURN.test(B[i].w); })) kind = 'words';
+      if (!kind && ai.length && bi.length) { var ta = ai.filter(function (i) { return TURN.test(A[i].w); }).map(function (i) { return A[i].w; }).join(' '), tb = bi.filter(function (i) { return TURN.test(B[i].w); }).map(function (i) { return B[i].w; }).join(' '); if (ta !== tb) kind = 'words'; }
+      if (!kind) return;
+      // take the whole number with what it counts, and never an empty place
+      while (a0 > 0 && a0 < A.length && UNITS[A[a0].w] && A[a0 - 1].line === A[a0].line && (A[a0 - 1].num || UNITS[A[a0 - 1].w])) { a0--; if (b0 > 0) b0--; }
+      while (a1 < A.length && a1 > 0 && UNITS[A[a1].w] && (A[a1 - 1].num || UNITS[A[a1 - 1].w]) && A[a1].line === A[a1 - 1].line) { a1++; if (b1 < B.length) b1++; }
+      if (a0 === a1 || b0 === b1) { if (a0 > 0 && b0 > 0) { a0--; b0--; } if (a1 < A.length && b1 < B.length) { a1++; b1++; } }
+      if (a0 >= a1 || b0 >= b1) return;
+      var l = marks[marks.length - 1];                                                         // two marks that touch are one place
+      if (l && a0 <= l[1] && A[a0].line === A[l[0]].line) { l[1] = Math.max(l[1], a1); l[3] = Math.max(l[3], b1); if (kind === 'number' || l[4] === 'words') l[4] = kind; } else marks.push([a0, a1, b0, b1, kind]);
+    });
+    marks.forEach(function (o) {
+      var a0 = o[0], a1 = o[1], line = A[a0].line, k; while (a1 > a0 + 1 && A[a1 - 1].line !== line) a1--;
+      var from = A[a0].from, to = 0; for (k = a0; k < a1; k++) { from = Math.min(from, A[k].from); to = Math.max(to, A[k].to); }
+      doubts.push({ line: line, from: from, to: to, at: A[a0].ms, said: sa(line).slice(from, to), maybe: text(B, sb, o[2], o[3]).slice(0, 160), kind: o[4], why: 'heard differently' });
+    });
+    return { doubts: doubts, agree: all ? same / all : 0, compared: all };
+  }
+  // market terms that look written down wrong, with the usual spelling beside them
+  function terms(lines) {
+    var out = [];
+    (lines || []).forEach(function (l, n) {
+      TERMS.forEach(function (t) { t[0].lastIndex = 0; var m; while ((m = t[0].exec(l[1]))) { var said = m[0].trimEnd(), right = t[1].trimEnd(); if (said.toLowerCase() !== right.toLowerCase()) out.push({ line: n, from: m.index, to: m.index + said.length, at: Math.round(l[0]), said: said, maybe: right, kind: 'name', why: 'usual spelling' }); } });
+    });
+    return out;
+  }
+  // do the words reach over the whole video? gaps: stretches without a word; heard: where the second reading did hear words there
+  function cover(segs, seconds, second) {
+    var s = (segs || []).filter(function (x) { return String(x.length > 2 ? x[2] : x[1]).trim(); }).map(function (x) { var t = String(x.length > 2 ? x[2] : x[1]); return [x[0], x.length > 2 && x[1] ? Math.min(x[1], t.length * 200 + 2000) : t.length * 75, t]; }).sort(function (a, b) { return a[0] - b[0]; });
+    var gaps = [], end = 0, total = (seconds || 0) * 1000, words = 0, GAP = 45000;
+    var add = function (a, b) { var g = { from: Math.round(a), to: Math.round(b) }; if (second) { var w = 0; second.forEach(function (x) { if (x[0] >= a && x[0] < b) w += String(x.length > 2 ? x[2] : x[1]).split(/\s+/).length; }); g.heard = w; } gaps.push(g); };
+    s.forEach(function (x) { if (x[0] - end > GAP) add(end, x[0]); end = Math.max(end, x[0] + x[1]); words += x[2].trim().split(/\s+/).length; });
+    if (total && total - end > GAP) add(end, total);
+    var empty = gaps.reduce(function (n, g) { return n + g.to - g.from; }, 0);
+    // the same eight words or more said twice in a row are a fault of the captions, not of the speaker
+    var twice = [], w = placed(s.map(function (x) { return [x[0], x[2]]; }), seconds);
+    for (var i = 0; i < w.length; i++) for (var n = 8; n <= 40 && i + 2 * n <= w.length; n++) { if (w[i].w !== w[i + n].w) continue; var k = 1; while (k < n && w[i + k].w === w[i + n + k].w) k++; if (k === n) { twice.push({ at: w[i + n].ms, words: n }); i += 2 * n - 1; break; } }
+    return { share: total ? Math.max(0, Math.min(1, 1 - empty / total)) : null, gaps: gaps, twice: twice, pace: total ? Math.round(words / Math.max(1, (total - empty) / 60000)) : null };
+  }
+  // the whole line, or the sentence of it, that holds a doubtful place: at most `most` letters, copied letter by letter
+  function passage(line, from, to, most) {
+    most = most || 300; var a = 0, b = line.length, re = /[.!?]["”’)]?\s+/g, m;
+    while ((m = re.exec(line))) { var e = m.index + m[0].length; if (e <= from) a = e; else if (m.index + 1 >= to) { b = m.index + m[0].trimEnd().length; break; } }
+    if (b - a > most) { var room = Math.max(0, most - (to - from)) >> 1, x = Math.max(a, from - room), y = Math.min(b, x + most); if (x > a) { var sp = line.indexOf(' ', x); x = sp >= 0 && sp < from ? sp + 1 : x; } if (y < b) { var sq = line.lastIndexOf(' ', y); y = sq > to ? sq : y; } a = x; b = Math.min(y, a + most); }
+    return line.slice(a, b);
+  }
+  return { sounds: sounds, align: align, compare: compare, terms: terms, cover: cover, passage: passage };
 });
