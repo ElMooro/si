@@ -11,6 +11,7 @@ import gzip
 import json
 import os
 import time
+import urllib.error
 import urllib.request
 
 import daily as N
@@ -19,7 +20,7 @@ import model as M
 import tasks as T
 import web as W
 
-DESK, URL = "code-ai/desk.json.gz", "https://api.justhodl.ai/owner-api/ai-practice"
+DESK, URL = "code-ai/desk.json.gz", "https://justhodl-data-proxy.raafouis.workers.dev/owner-api/ai-practice"
 LEAST, MOST_OPEN, OLD_DAYS, FRESH = 260, 2400, 5, 3
 READS, READS_DAY = 12, 40                                                      # passages it reads per round and per day
 STYLE = M.MODELS[M.OWN][5]
@@ -36,8 +37,15 @@ def service(method, body=None, q=""):
     tok = boto3.client("ssm", region_name="us-east-1").get_parameter(Name="/justhodl/api-admin/token", WithDecryption=True)["Parameter"]["Value"]
     r = urllib.request.Request(URL + q, method=method, data=json.dumps(body, separators=(",", ":")).encode() if body is not None else None,
                                headers={"X-JH-Service-Token": tok, "Content-Type": "application/json", "User-Agent": "justhodl-code-ai", **jh_pass.headers(URL)})
-    with urllib.request.urlopen(r, timeout=120) as x:
-        return json.loads(x.read())
+    for i in range(4):
+        try:
+            with urllib.request.urlopen(r, timeout=120) as x:
+                return json.loads(x.read())
+        except urllib.error.HTTPError as e:
+            print("desk says", e.code, e.read()[:200])
+            if e.code < 500 or i == 3:
+                raise
+        time.sleep(5 * (i + 1))
 
 
 # ------------------------------------------------------------------ pull

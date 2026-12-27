@@ -60,7 +60,7 @@ jobs:
           import json, os, sys
           sys.path.insert(0, '../aws/shared')
           import boto3, jh_pass
-          u = 'https://api.justhodl.ai/owner-api/ai-practice'
+          u = 'https://justhodl-data-proxy.raafouis.workers.dev/owner-api/ai-practice'
           t = boto3.client('ssm', region_name='us-east-1').get_parameter(Name='/justhodl/api-admin/token', WithDecryption=True)['Parameter']['Value']
           json.dump({'url': u, 'headers': {'X-JH-Service-Token': t, 'User-Agent': 'justhodl-code-ai', **jh_pass.headers(u)}}, open(os.environ['RUNNER_TEMP'] + '/live.json', 'w'))
           PY
