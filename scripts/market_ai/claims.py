@@ -175,6 +175,8 @@ def facts(text, when, dated_only=False):
         if dated_only and not DATE.search(s):
             continue
         for i, (a, b, k) in enumerate(sub):
+            if k in ("dgs10", "dgs2", "dgs30", "tlt") and not re.search(r"yield|treasur|note|bond|rate\b|us\d\dy", s[a:b + 14], re.I):
+                continue                                                  # "a 10-year low", "the 10-year average": no yield is meant
             tail = s[b:sub[i + 1][0] if i + 1 < len(sub) else b + 90][:90]
             w = _when(s, told)
             m = SINCE.search(tail)
