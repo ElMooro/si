@@ -108,7 +108,7 @@ class Claims(unittest.TestCase):
 
     def test_a_move_is_not_a_level_and_an_undated_note_has_no_today(self):
         w = lambda t, d=False: [c["words"] for c in C.facts(t, "2026-12-27", d)]  # noqa: E731
-        for t in ("The 10-year yield is up 2% this week.", "The S&P 500 increased by 57% from 2016 to 2021.", "The 10-year yield is 4.5% higher now.", "In the first quarter of 2021 the S&P 500 rose 6%.", "The 10-year return was 7% in 2013.", "The 10-year average stood at 25% in 2021."):
+        for t in ("The 10-year yield is up 2% this week.", "The S&P 500 increased by 57% from 2016 to 2021.", "The 10-year yield is 4.5% higher now.", "In the first quarter of 2021 the S&P 500 rose 6%.", "The 10-year return was 7% in 2013.", "The VIX was at 14 in 2013.", "The 10-year average stood at 25% in 2021."):
             self.assertEqual(w(t), [], t)
         self.assertEqual(w("In 2021 the S&P 500 rose 27%."), ["The S&P 500 up 27% in 2021"])
         self.assertEqual((len(w("The VIX is at 15 today.")), w("The VIX is at 15 today.", True)), (1, []))

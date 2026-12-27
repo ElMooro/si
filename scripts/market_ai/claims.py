@@ -210,6 +210,8 @@ def facts(text, when, dated_only=False):
                         if verb not in PRESENT:
                             continue                                      # it doesn't say when, so nothing can be looked up
                         w = (told - 9, told, "in %s" % _month(told))
+                    if w[1] - w[0] > 300 and verb not in ("hit", "reached", "peaked", "bottomed", "closed", "ended", "opened"):
+                        continue                                          # "was at 3% in 2013" could be any day of that year, or its average
                     side = {"above": ">", "over": ">", "below": "<", "under": "<"}.get((m.group("p") or "").lower(), "=")
                     c = {"kind": "fact", "key": k, "what": "level", "v": v, "side": side, "verb": verb, "peak": verb in ("peaked", "hit", "hits", "reached", "reaches"), "bottom": verb == "bottomed", "a": w[0], "b": w[1], "digits": len(m.group(3).split(".")[1]) if "." in m.group(3) else 0,
                          "unit": (m.group(4) or "").lower(), "words": "%s %s%s %s" % (_cap(name(k)), {"=": "at ", ">": "above ", "<": "below "}[side], _show(k, v), w[2])}
