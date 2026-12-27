@@ -46,6 +46,7 @@ class Engines:
         self.f = {"justhodl-ask": {"Description": "asks", "Environment": {"Variables": {s.SETTING: "old", "KEEP": "1"}}},
                   "justhodl-watchlist": {"Description": "w" * 256}, "somebody-else": {"Description": "x"}}
         self.calls, self.bad = [], 1
+        self.versions, self.aliases = {("justhodl-ask", "1"): {"Environment": {"Variables": {s.SETTING: "old", "KEEP": "1"}}}}, {"justhodl-ask": {"live": "1"}}
 
     def get_paginator(self, _):
         me = self
@@ -55,8 +56,21 @@ class Engines:
                 return [{"Functions": [dict(v, FunctionName=k) for k, v in me.f.items()]}]
         return P()
 
-    def get_function_configuration(self, FunctionName):
+    def get_function_configuration(self, FunctionName, Qualifier=None):
+        if Qualifier:
+            return json.loads(json.dumps(self.versions[(FunctionName, Qualifier)]))
         return dict(self.f[FunctionName], RevisionId="r")
+
+    def list_aliases(self, FunctionName):
+        return {"Aliases": [{"Name": n, "FunctionVersion": v} for n, v in self.aliases.get(FunctionName, {}).items()]}
+
+    def publish_version(self, FunctionName, Description):
+        number = str(1 + max(int(v) for f, v in self.versions if f == FunctionName))
+        self.versions[(FunctionName, number)] = {"Environment": json.loads(json.dumps(self.f[FunctionName]["Environment"]))}
+        return {"Version": number}
+
+    def update_alias(self, FunctionName, Name, FunctionVersion):
+        self.aliases[FunctionName][Name] = FunctionVersion
 
     def update_function_configuration(self, FunctionName, RevisionId, **new):
         if self.bad and FunctionName == "justhodl-watchlist":                 # a deploy at the same moment
@@ -98,7 +112,9 @@ def test_the_whole_change_and_the_way_back(monkeypatch):
         pass
     before = json.loads(json.dumps(c["lambda"].f))
     did = s.swap(c, workers=1)
-    assert did == {"engines": 2, "in a setting": ["justhodl-ask"], "failed": [], "did": {"again": 1, "setting": 1}}
+    assert did == {"engines": 2, "in a setting": ["justhodl-ask"], "aliases moved": 1, "failed": [], "did": {"again": 1, "setting": 1}}
+    live = c["lambda"].aliases["justhodl-ask"]["live"]
+    assert live == "2" and c["lambda"].versions[("justhodl-ask", live)]["Environment"]["Variables"][s.SETTING] == new, "an alias follows"
     assert s.value(c["ssm"]) == new and s.value(c["ssm"], s.SECOND) == "old" and s.earlier(c["ssm"]) == "old"
     assert c["lambda"].f["justhodl-ask"]["Environment"]["Variables"] == {s.SETTING: new, "KEEP": "1"}
     assert c["lambda"].f["justhodl-watchlist"] == before["justhodl-watchlist"] and not any(n == "somebody-else" for n, _ in c["lambda"].calls)

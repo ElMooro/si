@@ -136,6 +136,28 @@ def start_again(lam, name, secret=None):
             time.sleep(3 + 3 * attempt)
 
 
+def follow_aliases(lam, name, secret):
+    """An alias (such as `live`) runs a published version, and a version keeps the settings it was published with. So an engine
+    started through an alias kept the old secret after the Dec 25 swap and was refused for two days (risk sizer, portfolio
+    snapshot; found Dec 27, ops 18417-18419). Each alias whose version keeps the setting with another value moves to a new
+    version published from $LATEST, which holds the secret by then. $LATEST is what the deploy lane last put in place."""
+    try:
+        aliases = lam.list_aliases(FunctionName=name).get("Aliases", [])
+    except Exception:  # noqa: BLE001  (no aliases, or a client without them)
+        return 0
+    moved = 0
+    for a in aliases:
+        env = (lam.get_function_configuration(FunctionName=name, Qualifier=a["FunctionVersion"]).get("Environment") or {}).get("Variables") or {}
+        if SETTING not in env or env[SETTING] == secret:
+            continue
+        f = ready(lam, name)
+        extra = {"CodeSha256": f["CodeSha256"]} if f.get("CodeSha256") else {}
+        new = lam.publish_version(FunctionName=name, Description="the service secret in use", **extra)["Version"]
+        lam.update_alias(FunctionName=name, Name=a["Name"], FunctionVersion=new)
+        moved += 1
+    return moved
+
+
 def swap(c, workers=8):
     """First and second change places. Run it again to go back."""
     first, other = value(c["ssm"]), door_bucket.second(c["ssm"])
@@ -146,7 +168,9 @@ def swap(c, workers=8):
     keep(c["ssm"], SECOND, first)
     with ThreadPoolExecutor(workers) as ex:
         did = dict(zip(names, ex.map(lambda n: start_again(c["lambda"], n, other), names)))
-    return {"engines": len(names), "in a setting": sorted(setting), "failed": sorted(n for n, d in did.items() if d.startswith("FAILED")),
+    moved = sum(follow_aliases(c["lambda"], n, other) for n in sorted(setting))
+    return {"engines": len(names), "in a setting": sorted(setting), "aliases moved": moved,
+            "failed": sorted(n for n, d in did.items() if d.startswith("FAILED")),
             "did": {k: sum(d == k for d in did.values()) for k in sorted(set(did.values()))}}
 
 
