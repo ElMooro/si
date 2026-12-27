@@ -1,18 +1,17 @@
-- `19:03:20` ✅ the page's file counts computers and names none: ['computers', 'day', 'on', 'open', 'speed']
-- `19:03:20` desk {"day": 0, "open": 553, "on": 1, "computers": 1, "speed": 0}; web rules 36; to read 40; news 0
+- `19:16:49` ✅ the page's file counts computers and names none: ['computers', 'day', 'on', 'open', 'speed']
+- `19:16:49` desk {"day": 0, "open": 553, "on": 1, "computers": 1, "speed": 0}; web rules 36; to read 40; news 0
 **Status:** success  
-**Duration:** 25.3s  
-**Finished:** 2026-12-27T19:03:45+00:00  
+**Duration:** 22.3s  
+**Finished:** 2026-12-27T19:17:10+00:00  
 
 ## Log
-- `19:03:20` installing playwright
-- `19:03:37` Page.evaluate: Execution context was destroyed, most likely because of a navigation.
-- `19:03:40` ✅ desktop: whole, no sideways scroll, no script error []
-- `19:03:40` ✅ desktop, practice at home: §14.1Nonstop practice on your computers
+- `19:16:49` installing playwright
+- `19:17:06` ✅ desktop: whole, no sideways scroll, no script error []
+- `19:17:06` ✅ desktop, practice at home: §14.1Nonstop practice on your computers
 1 computer of yours is practicing.
 
 No answers from your computers yet. The switch is on this page in the Windows app, one for each computer.
-- `19:03:40` desktop, web: §14.7What it reads on the web 36 rules noted
+- `19:17:06` desktop, web: §14.7What it reads on the web 36 rules noted
 
 It reads official documentation, release notes and open textbooks that may be reused, and notes short rules in its own words. A rule is used only after it helped in trials.
 
@@ -41,13 +40,13 @@ Use require 'date' for date handling.
 Ruby's own news · BSD 2-Clause · waits for trials
 
 Reading
-- `19:03:41` Page.evaluate: Execution context was destroyed, most likely because of a navigation
-- `19:03:45` ✅ phone: whole, no sideways scroll, no script error []
-- `19:03:45` ✅ phone, practice at home: §14.1Nonstop practice on your computers
+- `19:17:07` Page.evaluate: Execution context was destroyed, most likely because of a navigation
+- `19:17:10` ✅ phone: whole, no sideways scroll, no script error []
+- `19:17:10` ✅ phone, practice at home: §14.1Nonstop practice on your computers
 1 computer of yours is practicing.
 
 No answers from your computers yet. The switch is on this page in the Windows app, one for each computer.
-- `19:03:45` phone, web: §14.7What it reads on the web 36 rules noted
+- `19:17:10` phone, web: §14.7What it reads on the web 36 rules noted
 
 It reads official documentation, release notes and open textbooks that may be reused, and notes short rules in its own words. A rule is used only after it helped in trials.
 
