@@ -233,6 +233,7 @@ def run_program(lang, text, seconds=12, stdin=None, files=None):
         if lang == "kotlin":
             lib = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(shutil.which("kotlinc")))), "lib", "kotlin-stdlib.jar")
             steps[1][2] = "a.jar:" + lib
+        os.chmod(folder, 0o755)                                              # we have to be able to step into it after it changed hands
         subprocess.run((["sudo", "-n"] if os.geteuid() else []) + ["chown", "-R", "65534:65534", folder], check=True)
         out = ""
         for i, c in enumerate(steps):

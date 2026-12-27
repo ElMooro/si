@@ -25,7 +25,7 @@ runs:
         python3 -m pip install -q --require-hashes --only-binary=:all: -r /tmp/req-base.txt
     - if: inputs.model != 'no'
       id: wheel
-      uses: actions/cache@v4
+      uses: actions/cache/restore@v4
       with:
         path: /tmp/wheel
         key: code-ai-llama-avx2-${{ hashFiles('scripts/code_ai/requirements.txt') }}
@@ -38,3 +38,8 @@ runs:
         ls /tmp/wheel/*.whl 2>/dev/null || CMAKE_BUILD_PARALLEL_LEVEL=4 python3 -m pip wheel -q --no-deps --require-hashes -r /tmp/req-model.txt -w /tmp/wheel
         python3 -m pip install -q --no-deps /tmp/wheel/*.whl
         python3 -c "import llama_cpp; print(llama_cpp.__version__)"
+    - if: inputs.model != 'no' && steps.wheel.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: /tmp/wheel
+        key: code-ai-llama-avx2-${{ hashFiles('scripts/code_ai/requirements.txt') }}
