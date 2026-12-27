@@ -10,7 +10,7 @@
      "     generic extractor that handles heterogeneous schemas (verdict words an engine states +\n     scores whose scale has a known good side + top_picks). Freshness from S3 LastModified.\n"
     ],
     [
-     "# distinctive phrases only — safe to substring-scan inside narrative text\nTEXT_POS = {\"RISK ON\": 1, \"RISK-ON\": 1, \"BULLISH\": .7, \"REFLATION\": .8, \"EXPANDING\": .6,\n            \"EXPANSION\": .6, \"ACCUMULATION\": .7, \"OVERWEIGHT\": .7, \"GOLDILOCKS\": .8, \"MELT-UP\": .9, \"BROAD TREND\": .7, \"NET LONG\": .6, \"RISK ON\": 1.0}\nTEXT_NEG = {\"RISK OFF\": 1, \"RISK-OFF\": 1, \"BEARISH\": .7, \"RECESSION\": .9, \"CONTRACTING\": .7,\n            \"CONTRACTION\": .7, \"SLOWDOWN\": .6, \"SLOWING\": .6, \"DISTRIBUTION\": .7, \"UNDERWEIGHT\": .7,\n            \"DETERIORATING\": .7, \"STRESSED\": .8, \"FLIGHT TO QUALITY\": 1, \"DELEVERAGING\": .8,\n            \"STAGFLATION\": .8, \"DEFENSIVE\": .6, \"BROAD TREND\": .0}\nSCORE_KEYS = [\"risk_regime_score\", \"composite_score\", \"master_crisis_score\", \"treasury_stress\",\n              \"plumbing_health\", \"composite\", \"score\", \"gauge\", \"z_score\", \"z\", \"net\", \"percentile\"]\n",
+     "# distinctive phrases only \u2014 safe to substring-scan inside narrative text\nTEXT_POS = {\"RISK ON\": 1, \"RISK-ON\": 1, \"BULLISH\": .7, \"REFLATION\": .8, \"EXPANDING\": .6,\n            \"EXPANSION\": .6, \"ACCUMULATION\": .7, \"OVERWEIGHT\": .7, \"GOLDILOCKS\": .8, \"MELT-UP\": .9, \"BROAD TREND\": .7, \"NET LONG\": .6, \"RISK ON\": 1.0}\nTEXT_NEG = {\"RISK OFF\": 1, \"RISK-OFF\": 1, \"BEARISH\": .7, \"RECESSION\": .9, \"CONTRACTING\": .7,\n            \"CONTRACTION\": .7, \"SLOWDOWN\": .6, \"SLOWING\": .6, \"DISTRIBUTION\": .7, \"UNDERWEIGHT\": .7,\n            \"DETERIORATING\": .7, \"STRESSED\": .8, \"FLIGHT TO QUALITY\": 1, \"DELEVERAGING\": .8,\n            \"STAGFLATION\": .8, \"DEFENSIVE\": .6, \"BROAD TREND\": .0}\nSCORE_KEYS = [\"risk_regime_score\", \"composite_score\", \"master_crisis_score\", \"treasury_stress\",\n              \"plumbing_health\", \"composite\", \"score\", \"gauge\", \"z_score\", \"z\", \"net\", \"percentile\"]\n",
      "# Bare numbers count only where the scale has a known good side (+1: high is good, -1: high is stress). A percentile, a z or a\n# composite without one says how unusual a thing is, not which way it points: it is shown and takes no side.\nSCORE_KEYS = {\"risk_regime_score\": 1, \"plumbing_health\": 1, \"master_crisis_score\": -1, \"treasury_stress\": -1,\n              \"composite_score\": 0, \"composite\": 0, \"score\": 0, \"gauge\": 0, \"z_score\": 0, \"z\": 0, \"net\": 0, \"percentile\": 0}\n"
     ],
     [
@@ -40,6 +40,16 @@
     [
      "            \"but a single engine's nuance may be flattened; the loudest/highest-trust reads dominate by design.\",\n            \"Paid model commentary is disabled. No model request or automatic paid fallback was attempted.\",\n",
      "            \"but a single engine's nuance may be flattened; the loudest/highest-trust reads dominate by design.\",\n            \"A direction is taken only from a verdict word an engine states or from a score with a known good side. Words inside a \"\n            \"headline, and numbers without a good side, count as neither way. The strategist's own last verdict is left out.\",\n            \"Paid model commentary is disabled. No model request or automatic paid fallback was attempted.\",\n"
+    ]
+   ]
+  },
+  "aws/lambdas/justhodl-brain-sync/source/lambda_function.py": {
+   "before_sha256": "37bc9439f6136f985b8ea54383791b9971f642f40564c2bbfdc787a502118363",
+   "after_sha256": "fbfeee0711a4716bbbbf123ad63ba7ed6c8659ed5136c8be93ca37ca7328d029",
+   "edits": [
+    [
+     "    notes = d.get(\"notes\") or []\n",
+     "    notes = d.get(\"notes\") or []\n    # A written-out YouTube video is somebody else's talk (2026-12-27): it is tested as an idea, but it is never his view, rule or theme.\n    notes = [n for n in notes if not (isinstance(n, dict) and n.get(\"kind\") == \"video\")]\n"
     ]
    ]
   }

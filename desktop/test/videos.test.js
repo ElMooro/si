@@ -1,0 +1,29 @@
+'use strict';
+const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
+const Cut = require('../src/shared/listen-cut.js'), { due, saveOf, Videos } = require('../src/main/videos');
+const tone = (s, f = 300) => Int16Array.from({ length: s * 16000 }, (_, i) => 9000 * Math.sin(i / 16000 * f * 6.283));
+test('sound is cut at a quiet moment into what the speech model hears at once, and none of it is lost', () => {
+  const c = new Cut.Cutter(), out = [], all = tone(75); all.fill(0, 24 * 16000, 24 * 16000 + 6400);
+  for (let i = 0; i < 15; i++) out.push(...c.add(i * 5 * 1.5, 1.5, all.slice(i * 80000, (i + 1) * 80000)));
+  out.push(...c.flush());
+  assert.ok(Math.abs(out[0].sound.length / 16000 - 24.2) < 0.25, String(out[0].sound.length / 16000)); assert.ok(out.every((w) => w.sound.length <= 29 * 16000));
+  assert.equal(out.reduce((n, w) => n + w.sound.length, 0), 75 * 16000); assert.ok(Math.abs(out[1].at - out[0].sound.length / 16000 * 1.5) < 0.01);
+});
+test('an advert in the middle starts a new window on the video\'s own clock', () => { const c = new Cut.Cutter(); assert.equal(c.add(0, 1, tone(5)).length, 0); const w = c.add(9, 1, tone(5)); assert.equal(w.length, 1); assert.equal(w[0].at, 0); assert.equal(c.at, 9); });
+test('silence and babble are left out; words get the video\'s time', () => {
+  assert.ok(Cut.silent(new Float32Array(16000 * 3))); assert.ok(!Cut.silent(Float32Array.from(tone(2), (x) => x / 32768)));
+  assert.ok(Cut.babble('Thank you. '.repeat(20))); assert.ok(!Cut.babble('The Fed cut rates and the curve steepened because funding was tight in repo'));
+  assert.deepEqual(Cut.place({ at: 60, speed: 1.5, sound: { length: 20 * 16000 } }, [{ timestamp: [2, 4], text: ' hello ' }, { timestamp: [4, null], text: 'x' }, { timestamp: [5, 6], text: ' ' }]), [[63000, 3000, 'hello'], [66000, 24000, 'x']]);
+});
+test('the list: what can never be read is left alone, the rest is tried three times, hours apart, oldest first', () => {
+  const now = 1e12, q = (id, o) => ({ id: id.padEnd(11, '0'), asked: 1, ...o }), ids = due([q('b', { asked: 5 }), q('a'), q('c', { kind: 'private', tried: 1 }), q('d', { kind: 'bot', tried: now - 3600e3, tries: 1 }), q('e', { kind: 'bot', tried: now - 7 * 3600e3, tries: 2, asked: 9 }), q('f', { tries: 3 }), { id: 'bad' }], now).map((x) => x.id[0]);
+  assert.deepEqual(ids, ['a', 'b', 'e']); assert.deepEqual(due(null), []);
+});
+test('what is sent to his notes is the text and its source, nothing about this computer', () => assert.deepEqual(Object.keys(saveOf({ meta: { id: 'x' }, segs: [] })).sort(), ['auto', 'channel', 'how', 'id', 'lang', 'published', 'seconds', 'segs', 'title']));
+test('something that is no video id opens no window', async () => { const v = new Videos({ BrowserWindow: class { constructor() { throw new Error('opened'); } }, log: () => {} }); assert.equal((await v.read('../x')).kind, 'address'); });
+test('the reader takes the spoken language, a person\'s captions before automatic ones, and both shapes of captions', () => {
+  const w = {}; vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../src/shared/video-reader.js'), 'utf8'), { window: w }); const R = w.__jhVideo, t = (lang, auto) => ({ lang, auto: !!auto });
+  assert.deepEqual({ ...R.choose([t('fr'), t('en'), t('en', 1)]) }, t('en')); assert.deepEqual({ ...R.choose([t('es'), t('en', 1)]) }, t('en', 1)); assert.deepEqual({ ...R.choose([t('ko', 1), t('en-US')]) }, t('en-US')); assert.equal(R.choose([]), null);
+  assert.equal(JSON.stringify(R.parse('{"events":[{"tStartMs":5,"dDurationMs":9,"segs":[{"utf8":"a "},{"utf8":"b"}]},{"tStartMs":7}]}')), '[[5,9,"a b"]]');
+});
+test('the reader presses no sign-in, no advert\'s skip button and answers no robot question', () => { const s = fs.readFileSync(path.join(__dirname, '../src/shared/video-reader.js'), 'utf8'); assert.doesNotMatch(s, /skip-button|skipAd|recaptcha|ServiceLogin/i); });

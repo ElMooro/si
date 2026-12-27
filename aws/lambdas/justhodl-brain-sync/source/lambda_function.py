@@ -199,6 +199,8 @@ def lambda_handler(event=None, context=None):
         return {"statusCode": 502, "body": "fetch failed"}
 
     notes = d.get("notes") or []
+    # A written-out YouTube video is somebody else's talk (2026-12-27): it is tested as an idea, but it is never his view, rule or theme.
+    notes = [n for n in notes if not (isinstance(n, dict) and n.get("kind") == "video")]
     # newest first; pinned float to top
     notes = sorted(notes, key=lambda n: (0 if n.get("pinned") else 1, -(n.get("created") or 0)))
     # Strip broken surrogate/un-encodable chars (from emojis/OCR) that crash .encode()

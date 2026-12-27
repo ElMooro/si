@@ -46,6 +46,7 @@ import { doorCheck, doorKeys, openBucket } from "./door-pass.js";
 import { ownerSession } from "./owner-session.js";
 import { orSaved } from "./saved-copies.js";
 import { sharadarDesk } from "./sharadar-desk.js";
+import { brainVideos, videoNotes, takeVideoWrites } from "./brain-videos.js";
 
 const BUCKET_BASE = "https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com";
 
@@ -818,6 +819,8 @@ export default {
     if (url.pathname === '/owner-session') return ownerSession(request, env, { same: timingSafeEqual, key: (await doorKeys(env)).key, ownerBinding });
     // 2026-12-24: his Sharadar data, for his own signed-in account only (sharadar-desk.js)
     if (url.pathname.startsWith('/owner-api/sharadar/')) return sharadarDesk(request, env, url, { resolveIdentity, corsHeaders });
+    // 2026-12-27: the videos written out for his brain, for his own signed-in account only (brain-videos.js); the phone app may ask under /userstore/ only
+    if (url.pathname === '/owner-api/brain-videos' || url.pathname === '/userstore/brain-videos') return brainVideos(request, env, url, { resolveIdentity, storeFor: brainStoreFor, corsHeaders, bodyOf: boundedBody });
     if (url.pathname.startsWith('/owner-api/')) {
       const match = /^\/owner-api\/(watchlist|trades)(\/(?:add|remove|replace|close|update|delete|mtm))?$/.exec(url.pathname);
       if (!match) return jsonResp({ error: 'unknown owner operation' }, 404);
@@ -1190,6 +1193,7 @@ export default {
           return new Response(JSON.stringify({ notes: [], pin_set: !!(await env.USER_DATA.get(PIN_KEY)), scope: bid.role, store: who, cache_building: true, index_count: idsLen }),
             { headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...corsHeaders() } });
         }
+        if (url.searchParams.get("videos") !== "0") notes = notes.concat(await videoNotes(env, who));   // his written-out videos, marked kind "video" (2026-12-27)
         const hasPin = !!(await env.USER_DATA.get(PIN_KEY));
         return new Response(JSON.stringify({ notes, pin_set: hasPin, scope: bid.role, store: who, cached: true }),
           { headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...corsHeaders() } });
@@ -1199,6 +1203,7 @@ export default {
         const rawText = await request.text();
         let body = null; try { body = JSON.parse(rawText); } catch (e) {}
         if (body && body._pin) delete body._pin;   // PIN retired as an auth factor (audit 2026-09-08)
+        if (await takeVideoWrites(env, who, body) && !body.note && !body.delete && !(body.notes_upsert || []).length && !Array.isArray(body.notes)) return jsonResp({ ok: true, mode: "video" });
         try {
           if (!body) throw new Error("invalid json");
           // ── WRITE-TIME JUNK GUARD: reject AI-chat transcripts, code/dev-logs,

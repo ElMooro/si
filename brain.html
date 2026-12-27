@@ -69,6 +69,7 @@ a{color:var(--cyan);text-decoration:none}
 .pin-box h3{color:var(--fg-0);margin-bottom:6px}.pin-box p{color:var(--fg-2);font-size:12.5px;margin-bottom:14px;line-height:1.5}
 .pin-box input{width:100%;background:var(--bg-2);border:1px solid var(--border-bright);border-radius:8px;color:var(--fg-1);padding:11px;font-size:16px;font-family:var(--mono);margin-bottom:12px;text-align:center;letter-spacing:3px}
 .pin-err{color:var(--red);font-size:12px;min-height:15px;margin-bottom:8px;text-align:center}
+@media (max-width:560px){.header{height:auto;flex-wrap:wrap;gap:8px 12px;padding:10px 14px 10px 56px}.nav{margin-left:0}.wrap{padding:20px 14px 90px}}
 .loading{text-align:center;padding:50px;color:var(--fg-3);font-family:var(--mono)}
 </style></head><body>
 <header class="header">
@@ -82,6 +83,8 @@ a{color:var(--cyan);text-decoration:none}
 <div class="wrap">
   <div class="hero"><h1>The <span class="grad">Brain</span></h1>
   <p>What's on your mind about the markets — your philosophy, rules, theses, and reminders. Stored permanently and read by your engines, so the system focuses on what matters to <i>you</i>. Pin the principles you never want to forget.</p></div>
+
+  <section class="composer" id="yt-box" aria-label="YouTube video to notes"></section>
 
   <div class="composer" id="composer">
     <div class="cat-row" id="cat-row"></div>
@@ -153,6 +156,7 @@ const CATS=[
   {id:"watchlist",label:"Watchlist",c:"#fbbf24"},
   {id:"lesson",label:"Lesson",c:"#ff5577"},
   {id:"reminder",label:"Reminder",c:"#6f7b91"},
+  {id:"video",label:"Video",c:"#60a5fa"},   // written out from a YouTube link (jh-brain-video.js); never picked for a note of his own
 ];
 const catC=id=>(CATS.find(c=>c.id===id)||{c:"#6f7b91"}).c;
 const catL=id=>(CATS.find(c=>c.id===id)||{label:id}).label;
@@ -189,7 +193,7 @@ function fmtDate(ts){const d=new Date(ts);return d.toLocaleDateString(undefined,
 function uid(){return 'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
 
 function renderCats(){
-  document.getElementById('cat-row').innerHTML=CATS.map(c=>
+  document.getElementById('cat-row').innerHTML=CATS.filter(c=>c.id!=='video').map(c=>
     `<span class="cat-chip ${c.id===activeCat?'active':''}" data-cat="${c.id}" style="${c.id===activeCat?`background:${c.c};border-color:${c.c}`:''}">${c.label}</span>`).join('');
   document.querySelectorAll('#cat-row .cat-chip').forEach(el=>el.onclick=()=>{activeCat=el.dataset.cat;renderCats();});
 }
@@ -237,7 +241,7 @@ function renderNotes(){
   if(!list.length){box.innerHTML='<div class="empty">Nothing here yet. Add the first thing on your mind. 🧠</div>';return;}
   window._flaggedDup=flagged;
   box.innerHTML=list.map(n=>`
-    <div class="note ${n.pinned?'pinned':''}${flagged.has(n.id)?' isdup':''}" data-id="${n.id}">
+    <div class="note ${n.pinned?'pinned':''}${flagged.has(n.id)?' isdup':''}${n.kind==='video'?' isvideo':''}" data-id="${n.id}">
       <div class="ntop">
         <span class="ncat" style="color:${catC(n.cat)};border:1px solid ${catC(n.cat)}">${esc(catL(n.cat))}</span>
         ${flagged.has(n.id)?'<span class="ncat" style="color:#fbbf24;border:1px solid #fbbf24">⚠ DUPLICATE</span>':''}
@@ -250,7 +254,7 @@ function renderNotes(){
   box.querySelectorAll('.note').forEach(el=>{
     const id=el.dataset.id;
     el.querySelector('[data-act="pin"]').onclick=()=>{const n=STATE.notes.find(x=>x.id===id);n.pinned=!n.pinned;saveNote(n);renderNotes();};
-    el.querySelector('[data-act="del"]').onclick=()=>{if(confirm('Delete this note permanently?')){STATE.notes=STATE.notes.filter(x=>x.id!==id);deleteNote(id);renderNotes();renderFilters();}};
+    el.querySelector('[data-act="del"]').onclick=()=>{const vid=(STATE.notes.find(x=>x.id===id)||{}).video;if(confirm(vid?'Delete this video and everything written out from it?':'Delete this note permanently?')){STATE.notes=STATE.notes.filter(x=>x.id!==id&&!(vid&&x.video&&x.video.id===vid.id));deleteNote(id);renderNotes();renderFilters();}};
     el.querySelector('[data-act="edit"]').onclick=()=>startEdit(el,id);
   });
 }
@@ -665,6 +669,7 @@ document.getElementById('note-input').onkeydown=(e)=>{if((e.metaKey||e.ctrlKey)&
 <script src="/auth-config.js?v=6"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/auth.js?v=6"></script>
+<script src="/jh-brain-video.js?v=20261227a"></script>
 <script src="/cmdk.js"></script>
   <script src="/jh-page-ai.js" defer></script>
 <script src="/jh-nav-drawer.js" defer></script>

@@ -1,0 +1,80 @@
+// The Brain page with a YouTube link pasted into it, in the app's own window: the page and scripts are this repository's, the
+// notes' address is answered by the Worker's own file (brain-videos.js) over an empty store, and a page of ours stands in for the
+// video page. No test opens YouTube or his notes. Run: electron e2e/brain-video.e2e.cjs  (pictures in e2e/out/)
+const { app, BrowserWindow, session, net, ipcMain, clipboard } = require('electron');
+const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+const { Videos, VideoQueue } = require('../src/main/videos');
+const ROOT = path.join(__dirname, '..', '..'), out = path.join(__dirname, 'out'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jh-brainv-'));
+fs.mkdirSync(out, { recursive: true });
+app.setPath('userData', path.join(dir, 'data'));
+for (const f of ['watch.html', 'timedtext.json']) fs.copyFileSync(path.join(__dirname, '..', 'test', 'fixtures', 'video', f), path.join(dir, f));
+let bad = 0;
+const check = (name, ok, x) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}  ${x === undefined ? '' : JSON.stringify(x).slice(0, 500)}`); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const until = async (f, ms = 15000) => { for (const end = Date.now() + ms; Date.now() < end;) { const x = await f().catch(() => null); if (x) return x; await sleep(150); } return null; };
+app.on('window-all-closed', () => {});
+setTimeout(() => { console.log('FAIL  finished in time'); app.exit(1); }, 75000);
+const AUTH = 'window.JustHodlAuth={init:async()=>{},getUser:()=>({id:"owner"}),getAccessToken:async()=>"t",onChange(){},openSignIn(){}};';
+process.on('unhandledRejection', (e) => { console.log('FAIL  ' + (e && e.stack || e)); app.exit(1); });
+app.whenReady().then(async () => {
+  const W = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(ROOT, 'cloudflare/workers/justhodl-data-proxy/src/brain-videos.js')).toString('base64'));
+  const m = new Map(), kv = { get: async (k) => (m.has(k) ? m.get(k) : null), put: async (k, v) => { m.set(k, v); }, delete: async (k) => { m.delete(k); } };
+  const deps = { resolveIdentity: async (rq) => ({ role: rq.headers.get('authorization') === 'Bearer t' ? 'owner' : 'anon' }), storeFor: () => 'me', corsHeaders: () => ({ 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*' }), bodyOf: async (r, n) => { const t = await r.text(); return t.length > n ? null : t; } };
+  const calls = [];
+  const serve = async (rq) => {
+    const u = new URL(rq.url), cors = deps.corsHeaders();
+    if (rq.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+    if (u.pathname === '/owner-api/brain-videos') { calls.push(rq.method); return W.brainVideos(rq, { USER_DATA: kv }, u, deps); }
+    if (u.pathname === '/brain') return new Response(JSON.stringify({ notes: [{ id: 'n1', cat: 'rule', text: 'A test rule of the test', created: 1000 }, ...await W.videoNotes({ USER_DATA: kv }, 'me')], ok: true }), { headers: { ...cors, 'content-type': 'application/json' } });
+    if (u.hostname === 'justhodl.ai') {
+      if (u.pathname === '/auth.js') return new Response(AUTH, { headers: { 'content-type': 'text/javascript' } });
+      if (/^\/(brain\.html|jh-brain-video\.js)$/.test(u.pathname)) return new Response(fs.readFileSync(path.join(ROOT, u.pathname)), { headers: { 'content-type': u.pathname.endsWith('.js') ? 'text/javascript' : 'text/html; charset=utf-8' } });
+    }
+    return new Response('', { status: 404, headers: cors });
+  };
+  const videos = new Videos({ BrowserWindow, session, net, log: () => {}, libDir: path.join(__dirname, '..', 'build', 'listen'), standIn: dir });
+  ipcMain.handle('page:video', (e, id, o) => videos.read(id, o, (at) => { if (!e.sender.isDestroyed()) e.sender.send('page:video:at', at); }));
+  ipcMain.on('page:video:stop', (e, id) => videos.stop(id));
+  ipcMain.handle('page:videos', () => videos.state());
+  const open = async (inApp, width = 1200, height = 900) => {
+    const ses = session.fromPartition('page-' + Math.random()); ses.protocol.handle('https', serve);
+    const w = new BrowserWindow({ show: true, width, height, useContentSize: true, webPreferences: { session: ses, sandbox: true, contextIsolation: true, ...(inApp ? { preload: path.join(__dirname, '..', 'src', 'preload', 'page.js') } : {}) } });
+    w.webContents.on('console-message', (e) => { if (e.level === 'error' && !/404|Failed to load/.test(e.message)) console.log('page: ' + e.message.slice(0, 300)); });
+    await w.loadURL('https://justhodl.ai/brain.html');
+    const js = (s) => w.webContents.executeJavaScript(s, true), y = (k) => `document.querySelector('[data-y="${k}"]')`;
+    await until(() => js('!!document.querySelector("[data-video-ready]")&&!!document.querySelector(".note")'));
+    return { w, js, y, shot: async (n) => fs.writeFileSync(path.join(out, n + '.png'), (await w.webContents.capturePage()).toPNG()), go: (t) => js(`${y('in')}.value=${JSON.stringify(t)};${y('go')}.click()`), text: (k) => js(`(${y(k)}.hidden?'':${y(k)}.innerText)`) };
+  };
+  const p = await open(true);
+  await p.go('hello'); check('something that is no link is said to be none', /not a link to a YouTube video/.test(await p.text('say')));
+  await p.go('https://youtu.be/auto0000001?si=xyz');
+  const done = await until(() => p.text('doc').then((t) => /Saved to your brain/.test(t) && t));
+  check('a pasted link is written out, shown with its title, channel and day, and saved by itself', /A test video/.test(done) && /A test channel · Dec 1, 2026/.test(done) && /Bank reserves fell again/.test(done) && m.has('bvid:me:auto0000001'), done);
+  await p.shot('brain-video');
+  await p.js(`${p.y('copy')}.click()`); await sleep(300);
+  const clip = String(await clipboard.readText()); check('one press copies the text', /^A test video\nA test channel, Dec 1, 2026\nhttps:\/\/www\.youtube\.com\/watch\?v=auto0000001\n\nBank reserves fell again/.test(clip), clip);
+  const note = await until(() => p.js('(document.querySelector(".note.isvideo")||{}).innerText')); check('the note is in the brain, marked as the video\'s words', /Video/.test(note) && /not Khalid’s own words/.test(note), note);
+  const before = m.get('bvnotes:me');
+  await p.go('https://www.youtube.com/watch?v=auto0000001&t=30s');
+  check('the same video is not saved twice', !!await until(() => p.text('doc').then((t) => /not saved twice/.test(t))) && m.get('bvnotes:me') === before);
+  await p.go('https://www.youtube.com/shorts/priv0000001');
+  check('a private video is told plainly', !!await until(() => p.text('say').then((t) => /This video is private/.test(t))), await p.text('say'));
+  await p.js(`document.getElementById('note-input').value='https://m.youtube.com/watch?v=capt0000001';document.getElementById('add-btn').click()`);
+  check('a link typed into the note box is taken as a video too', !!await until(async () => m.has('bvid:me:capt0000001')));
+  p.w.destroy();
+
+  // a phone: no reader in the page. The link waits; the app's own look at the list writes it out; the page shows it
+  const f = await open(false, 390, 844);
+  await f.go('youtube.com/live/list0000001');
+  check('without the app the link waits on his list', !!await until(() => f.text('say').then((t) => /Your computer writes it out/.test(t))), await f.text('say'));
+  check('nothing is wider than a phone', await f.js('document.documentElement.scrollWidth<=innerWidth'), await f.js('[...document.querySelectorAll("body *")].filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,6).map(e=>e.tagName+"#"+e.id+"."+e.className+Math.round(e.getBoundingClientRect().right))'));
+  await f.shot('brain-video-phone');
+  let token = '';
+  const q = new VideoQueue({ videos, log: (x) => console.log('log ' + x), exec: (s) => f.js(s) });
+  const n = await q.look(); check('the app takes the waiting list by itself', n === 1 && m.has('bvid:me:list0000001'), { n, queue: JSON.parse(m.get('bvidx:me')).queue });
+  await f.js('JustHodlAuth.getAccessToken=async()=>"";0');
+  q.session = async () => { token = 'asked'; return { access_token: 't', expires_at: Date.now() / 1000 + 3600 }; };
+  const r = await q.call('GET'); check('a page with no sign-in: the app uses the one this computer is allowed', token === 'asked' && r.ok && r.doc.videos.length === 3, r.status);
+  check('only videos of the list in the store, no transcript lost', JSON.parse(m.get('bvnotes:me')).length === 3);
+  app.exit(bad ? 1 : 0);
+});

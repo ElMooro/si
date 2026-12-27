@@ -1,0 +1,72 @@
+// Khalid, 2026-12-27: "in brain when i type in a youtube url: it should extract the audio in writing from that video and allow me to
+// copy it and it should be added automatically to my brain notes and help train my ai". The words are kept as private as his notes,
+// once per video, marked as somebody else's, in the size the notes' reader takes in.
+const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
+const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'cloudflare/workers/justhodl-data-proxy/src/brain-videos.js');
+const load = async () => import('data:text/javascript;base64,' + Buffer.from(fs.readFileSync(SRC, 'utf8')).toString('base64'));
+const kv = () => { const m = new Map(); return { m, get: async (k) => (m.has(k) ? m.get(k) : null), put: async (k, v) => { m.set(k, v); }, delete: async (k) => { m.delete(k); } }; };
+async function ask(env, method, body, { role = 'owner', q = '', now = () => 1000000 } = {}) {
+  const m = await load(), r = await m.brainVideos({ method, body }, env, new URL('https://x.test/owner-api/brain-videos' + q), { resolveIdentity: async () => ({ role }), storeFor: () => 'me', corsHeaders: () => ({}), bodyOf: async (x, n) => (x.body.length > n ? null : x.body), now });
+  return { status: r.status, doc: JSON.parse(await r.text()), cache: r.headers.get('Cache-Control') };
+}
+const put = (env, b, o) => ask(env, 'PUT', JSON.stringify(b), o);
+const V = { id: 'abcdefghi_1', title: 'When the curve turns', channel: 'A channel', published: '2026-12-01', seconds: 600, lang: 'en', auto: true, how: 'captions' };
+const spoken = 'when the yield curve steepens after being inverted the recession is close and stocks fall so you want to look at credit spreads because they widen first'.split(' ');
+const segs = (n) => Array.from({ length: n }, (_, i) => [i * 3000, 3000, Array.from({ length: 8 }, (_, j) => spoken[(i * 8 + j) % spoken.length]).join(' ')]);
+
+test('nobody but the owner and our own service reads or writes, and nothing is cached', async () => {
+  for (const [role, code] of [['anon', 401], ['user', 403]]) for (const m of ['GET', 'PUT']) { const env = { USER_DATA: kv() }, r = await ask(env, m, '{"want":"abcdefghi_1"}', { role }); assert.equal(r.status, code); assert.match(r.cache, /private, no-store/); assert.equal(env.USER_DATA.m.size, 0); }
+});
+test('a video is saved once, as notes marked as the video\'s own, and read back whole', async () => {
+  const env = { USER_DATA: kv() }, m = await load();
+  const a = await put(env, { save: { ...V, segs: segs(40) } });
+  assert.equal(a.status, 200); assert.equal(a.doc.video.words, 320); assert.equal(a.doc.already, undefined);
+  const before = new Map(env.USER_DATA.m), b = await put(env, { save: { ...V, segs: segs(80) } }, { now: () => 2000000 });
+  assert.equal(b.doc.already, true); assert.equal(b.doc.video.words, 320); assert.deepEqual(env.USER_DATA.m, before);
+  const notes = await m.videoNotes(env, 'me');
+  assert.equal(notes.length, 1); assert.equal(notes[0].kind, 'video'); assert.equal(notes[0].id, 'yt-abcdefghi_1-1'); assert.equal(notes[0].created, 1000000);
+  assert.match(notes[0].text, /^Video: “When the curve turns” by A channel, 2026-12-01\. What the video says, not Khalid’s own words\.\n\n/);
+  assert.equal((await ask(env, 'GET', '', { q: '?id=abcdefghi_1' })).doc.lines.map((l) => l[1]).join(' '), segs(40).map((s) => s[2]).join(' '), 'not a word lost');
+  assert.equal((await ask(env, 'GET')).doc.videos.length, 1);
+});
+test('automatic captions without full stops become lines a reader of ideas can take in; sentences stay whole', async () => {
+  const m = await load(), l = m.lines(segs(60));
+  assert.ok(l.length > 5); for (const [t, s] of l) { assert.ok(Number.isInteger(t)); assert.ok(s.length <= 300, s.length); }
+  const p = m.lines([[0, 0, 'Gold is up. When the'], [2000, 0, 'dollar falls, gold rises.'], [4000, 0, '&gt;&gt; Is that so?'], [5000, 0, '[Music]'], [6000, 0, 'It&#39;s so.']]);
+  assert.deepEqual(p.map((x) => x[1]), ['Gold is up. When the dollar falls, gold rises.', "Is that so? It's so."]);
+});
+test('a long video becomes several notes, each within what the reader takes', async () => {
+  const env = { USER_DATA: kv() }, m = await load(), long = Array.from({ length: 3600 }, (_, i) => [i * 3000, 3000, 'The market fell again today. Credit was calm.']);
+  const a = await put(env, { save: { ...V, segs: long } }), notes = await m.videoNotes(env, 'me');
+  assert.ok(notes.length > 5); assert.equal(a.doc.video.parts, notes.length);
+  for (const n of notes) { assert.ok(n.text.split(/(?<=[.!?;])\s+|[\n\r]+/).length <= 400); assert.ok(n.text.length < 70000); }
+  assert.equal(notes.reduce((s, n) => s + (n.text.match(/Credit was calm/g) || []).length, 0), 3600);
+});
+test('the phone leaves a link for the computer; a failure is told and a save clears it', async () => {
+  const env = { USER_DATA: kv() };
+  await put(env, { want: V.id }); await put(env, { want: V.id });
+  assert.equal((await ask(env, 'GET')).doc.queue.length, 1);
+  await put(env, { failed: V.id, why: 'This video is private.', kind: 'private' });
+  assert.equal((await ask(env, 'GET')).doc.queue[0].why, 'This video is private.');
+  await put(env, { save: { ...V, segs: segs(9) } });
+  assert.deepEqual((await ask(env, 'GET')).doc.queue, []); assert.equal((await put(env, { want: V.id })).doc.already, true);
+  assert.equal((await put(env, { want: '../../etc' })).status, 400); assert.equal((await put(env, { save: { ...V, id: 'bbbbbbbbbbb', segs: [] } })).status, 422); assert.equal((await put(env, null)).status, 400);
+});
+test('a pin or a delete of a video\'s note on /brain changes the video, never his own notes', async () => {
+  const env = { USER_DATA: kv() }, m = await load();
+  await put(env, { save: { ...V, segs: segs(20) } });
+  const b = { notes_upsert: [{ id: 'yt-abcdefghi_1-1', pinned: true, text: '' }, { id: 'n1', text: 'mine' }] };
+  assert.equal(await m.takeVideoWrites(env, 'me', b), true); assert.deepEqual(b.notes_upsert.map((n) => n.id), ['n1']);
+  const [n] = await m.videoNotes(env, 'me'); assert.equal(n.pinned, true); assert.match(n.text, /yield curve/);
+  assert.equal(await m.takeVideoWrites(env, 'me', { delete: 'n1' }), false);
+  await m.takeVideoWrites(env, 'me', { delete: 'yt-abcdefghi_1-1' });
+  assert.deepEqual(await m.videoNotes(env, 'me'), []); assert.equal((await ask(env, 'GET', '', { q: '?id=abcdefghi_1' })).status, 404);
+  assert.deepEqual(await m.videoNotes({ USER_DATA: { get: async () => { throw new Error('down'); } } }, 'me'), []);
+});
+test('the Worker change is ledgered in both preservation chains, and the monthly summary of his views leaves videos out', () => {
+  const hash = (s) => crypto.createHash('sha256').update(s).digest('hex'), H = require('./helpers/worker-userstore-preservation.cjs'), t = require('./fixtures/worker-brain-videos/transition.json');
+  const raw = fs.readFileSync(path.join(ROOT, t.path), 'utf8');
+  assert.equal(hash(raw), t.after_sha256); assert.equal(hash(H.peelBrainVideos(raw, t.path)), t.before_sha256);
+  assert.match(fs.readFileSync(path.join(__dirname, 'deployment/worker_userstore_preservation.py'), 'utf8'), /raw = peel_brain_videos\(raw, file\)/);
+  assert.match(fs.readFileSync(path.join(ROOT, 'aws/lambdas/justhodl-brain-sync/source/lambda_function.py'), 'utf8'), /n\.get\("kind"\) == "video"/);
+});

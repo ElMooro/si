@@ -4,3 +4,4 @@ dist/
 build/app-index.json
 build/jh-search-lib.js
 e2e/out/
+build/listen/

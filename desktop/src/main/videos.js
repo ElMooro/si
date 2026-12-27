@@ -1,0 +1,205 @@
+'use strict';
+// Khalid, 2026-12-27: "in brain when i type in a youtube url: it should extract the audio in writing from that video and allow me to
+// copy it and it should be added automatically to my brain notes". YouTube turns cloud computers away, so the app opens the video
+// itself, on his own connection, in a hidden window with a session of its own and no sound, and keeps the captions the player shows
+// (shared/video-reader.js). A video nobody captioned is listened to while it plays and written out on this computer with a free
+// speech model (writer/). One video at a time. It signs in nowhere and answers no "are you a robot" question.
+const path = require('path');
+const fs = require('fs');
+
+const ID = /^[A-Za-z0-9_-]{11}$/;
+const YT = /(^|\.)(youtube\.com|youtube-nocookie\.com|ytimg\.com|googlevideo\.com|google\.com|gstatic\.com|ggpht\.com|googleapis\.com|doubleclick\.net)$/;
+const WRITER = 'https://writer.justhodl.invalid/';
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm' };
+const SPEED = 1.5, KEEP_MS = 6 * 3600 * 1000;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+class Videos {
+  // standIn: tests only, a folder whose watch.html answers for YouTube (and the writer then uses no speech model)
+  constructor({ BrowserWindow, session, net, libDir, log, userAgent, standIn = null, realWriter = false }) {
+    Object.assign(this, { BrowserWindow, session, net, libDir, log, userAgent, standIn, realWriter });
+    this.jobs = new Map(); this.chain = Promise.resolve(); this.wins = new Set();
+    this.reader = fs.readFileSync(path.join(__dirname, '..', 'shared', 'video-reader.js'), 'utf8');
+  }
+
+  // -> {stage:'done', meta, lang, auto, how, segs} or {stage:'refused', kind, why, meta}. The same video asked for twice is read once.
+  read(id, opt = {}, onStep) {
+    if (!ID.test(String(id))) return Promise.resolve({ stage: 'refused', kind: 'address', why: 'That is not a YouTube video.' });
+    for (const [k, j] of this.jobs) if (j.over && Date.now() - j.over > KEEP_MS) this.jobs.delete(k);
+    const had = this.jobs.get(id);
+    if (had && (!had.over || (had.result.stage === 'done'))) { if (onStep && !had.over) { had.ears.add(onStep); onStep(had.at); } return had.promise; }
+    const job = { id, ears: new Set(onStep ? [onStep] : []), at: { id, stage: 'waiting' }, stopped: false, over: 0, result: null };
+    const say = (x) => { job.at = { id, ...x }; for (const f of job.ears) { try { f(job.at); } catch (e) { job.ears.delete(f); } } };
+    this.jobs.set(id, job);
+    job.promise = this.chain.then(() => (job.stopped ? { stage: 'refused', kind: 'stopped', why: 'Stopped.' } : this.run(job, opt, say)))
+      .catch((e) => ({ stage: 'refused', kind: 'fault', why: 'The app could not read this video: ' + String(e && e.message || e).slice(0, 160) }))
+      .then((r) => { job.result = r; job.over = Date.now(); job.ears.clear(); this.log(`video ${r.stage} ${r.kind || r.how || ''} ${r.segs ? r.segs.length + ' lines' : ''}`); return r; });
+    this.chain = job.promise.then(() => {});
+    return job.promise;
+  }
+  stop(id) { const j = this.jobs.get(id); if (j && !j.over) j.stopped = true; }
+  state() { return [...this.jobs.values()].map((j) => ({ ...j.at, over: !!j.over, stage: j.over ? j.result.stage : j.at.stage })); }
+  dispose() { for (const j of this.jobs.values()) j.stopped = true; for (const w of this.wins) if (!w.isDestroyed()) w.destroy(); this.wins.clear(); }
+
+  window(ses) {
+    const w = new this.BrowserWindow({ show: false, width: 1280, height: 800, skipTaskbar: true, focusable: false,
+      webPreferences: { session: ses, contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required' } });
+    w.webContents.setAudioMuted(true);
+    w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+    this.wins.add(w); w.on('closed', () => this.wins.delete(w));
+    return w;
+  }
+  youtube() {
+    if (this.ytSes) return this.ytSes;
+    const s = this.session.fromPartition('persist:youtube');
+    if (this.userAgent) s.setUserAgent(this.userAgent);
+    s.setPermissionRequestHandler((wc, p, cb) => cb(false));
+    s.on('will-download', (e) => e.preventDefault());
+    if (this.standIn) s.protocol.handle('https', (rq) => this.stand(rq));
+    return (this.ytSes = s);
+  }
+  stand(rq) {
+    const u = new URL(rq.url), f = u.pathname === '/watch' ? 'watch.html' : path.basename(u.pathname) === 'timedtext' ? 'timedtext.json' : path.basename(u.pathname);
+    try { return new Response(fs.readFileSync(path.join(this.standIn, f)), { headers: { 'content-type': f.endsWith('.html') ? 'text/html' : f.endsWith('.wav') ? 'audio/wav' : 'application/json' } }); } catch (e) { return new Response('', { status: 404 }); }
+  }
+  // the writing page: its files come from the app, the speech model from Hugging Face, and nothing else is reachable
+  writerSession() {
+    if (this.wSes) return this.wSes;
+    const s = this.session.fromPartition('persist:writer'), here = path.join(__dirname, '..');
+    s.setPermissionRequestHandler((wc, p, cb) => cb(false));
+    const own = { '/': path.join(here, 'writer', 'index.html'), '/writer.js': path.join(here, 'writer', 'writer.js'), '/listen-cut.js': path.join(here, 'shared', 'listen-cut.js') };
+    s.protocol.handle('https', async (rq) => {
+      const u = new URL(rq.url);
+      if (u.origin + '/' === WRITER) {
+        const f = own[u.pathname] || (/^\/[\w.-]+\.(js|mjs|wasm)$/.test(u.pathname) ? path.join(this.libDir, path.basename(u.pathname)) : null);
+        if (!f || !fs.existsSync(f)) return new Response('', { status: 404 });
+        return new Response(fs.readFileSync(f), { headers: { 'content-type': TYPES[path.extname(f)], 'cross-origin-opener-policy': 'same-origin', 'cross-origin-embedder-policy': 'require-corp' } });
+      }
+      if (rq.method === 'GET' && u.hostname === 'huggingface.co') {
+        const r = await this.net.fetch(rq.url, { bypassCustomProtocolHandlers: true, credentials: 'omit' });
+        const h = new Headers({ 'access-control-allow-origin': '*', 'cross-origin-resource-policy': 'cross-origin' });
+        for (const k of ['content-type', 'content-length', 'etag']) if (r.headers.get(k)) h.set(k, r.headers.get(k));
+        return new Response(r.body, { status: r.status, headers: h });
+      }
+      return new Response('', { status: 403 });
+    });
+    return (this.wSes = s);
+  }
+  async openWriter() {
+    const w = this.window(this.writerSession());
+    await w.loadURL(WRITER + (this.standIn && !this.realWriter ? '?stand=1' : ''));
+    return { w, look: async () => JSON.parse(await w.webContents.executeJavaScript('jhWriter.look()')), call: (f, x) => w.webContents.executeJavaScript(`jhWriter.${f}(${x === undefined ? '' : JSON.stringify(x)})`) };
+  }
+
+  async run(job, opt, say) {
+    say({ stage: 'opening' });
+    const w = this.window(this.youtube()), js = (s) => w.webContents.executeJavaScript(s, true);
+    w.webContents.on('will-navigate', (e, url) => { try { if (!YT.test(new URL(url).hostname)) e.preventDefault(); } catch (x) { e.preventDefault(); } });
+    const url = 'https://www.youtube.com/watch?v=' + job.id + '&hl=en';
+    let writer = null, last = null, seen = '', since = Date.now();
+    const over = (r) => ({ ...r, meta: r.meta || (last && last.meta) || null });
+    try {
+      let failed = null;
+      w.webContents.on('did-fail-load', (e, code, text, u, main) => { if (main && code !== -3) failed = text || String(code); });
+      w.loadURL(url).catch(() => {});
+      const start = Date.now();
+      let begun = false;
+      for (;;) {
+        await sleep(this.standIn ? 200 : 700);
+        if (job.stopped) return over({ stage: 'refused', kind: 'stopped', why: 'Stopped.' });
+        if (w.isDestroyed()) return over({ stage: 'refused', kind: 'fault', why: 'The video window closed.' });
+        if (failed) return over({ stage: 'refused', kind: 'net', why: 'This computer could not reach YouTube (' + failed + ').' });
+        if (!begun) {
+          if (Date.now() - start > 60000) return over({ stage: 'refused', kind: 'net', why: 'YouTube did not answer within a minute.' });
+          // the page may move once (a consent page or a new address): the reader is put in when the video's own page is there
+          const there = await js(`location.pathname==='/watch'&&!!document.body`).catch(() => false);
+          if (there) { await js(this.reader + `;__jhVideo.start(${JSON.stringify(job.id)},${JSON.stringify({ listen: opt.listen !== false, speed: SPEED })})`); begun = true; } else if (Date.now() - start > 20000) { const at = await js('location.hostname').catch(() => ''); if (/consent|accounts/.test(at)) return over({ stage: 'refused', kind: 'consent', why: 'YouTube asked for something only you can answer before it shows videos on this computer.' }); }
+          continue;
+        }
+        const raw = await js(`window.__jhVideo?__jhVideo.look():''`).catch(() => '');
+        if (!raw) { begun = false; continue; }                                                  // the page was loaded again
+        last = JSON.parse(raw);
+        if (last.stage === 'refused') return over({ stage: 'refused', kind: last.kind, why: last.why });
+        if (last.stage === 'silent') return over({ stage: 'refused', kind: 'silent', why: 'Nobody has written captions for this video.' });
+        if (last.stage === 'done') return { stage: 'done', meta: last.meta, lang: last.track ? last.track.lang : '', auto: !!(last.track && last.track.auto), how: last.how, segs: last.segs };
+        const mark = last.stage + last.heard;
+        if (mark !== seen) { seen = mark; since = Date.now(); } else if (Date.now() - since > 300000) return over({ stage: 'refused', kind: 'stuck', why: 'The video stopped playing on this computer.' });
+        if (last.stage === 'listening' || last.stage === 'heard' || writer) {
+          if (!writer) { writer = await this.openWriter(); await writer.call('warm'); }
+          for (;;) { const p = await js('__jhVideo.take()'); if (!p) break; await writer.call('add', p); }
+          const wr = await writer.look();
+          if (wr.stage === 'failed') return over({ stage: 'refused', kind: 'writer', why: 'The free speech model did not start on this computer: ' + wr.why });
+          say({ stage: 'listening', meta: last.meta, heard: last.heard, length: last.length, speed: SPEED, writer: wr });
+          if (last.stage === 'heard') return over(await this.finish(job, writer, last, say));
+          continue;
+        }
+        say({ stage: last.stage, meta: last.meta, auto: !!(last.track && last.track.auto) });
+      }
+    } finally {
+      if (!w.isDestroyed()) w.destroy();
+      if (writer && !writer.w.isDestroyed()) writer.w.destroy();
+    }
+  }
+  async finish(job, writer, last, say) {
+    await writer.call('end');
+    for (let seen = '', since = Date.now(); ;) {
+      if (job.stopped) return { stage: 'refused', kind: 'stopped', why: 'Stopped.' };
+      const wr = await writer.look();
+      if (wr.stage === 'failed') return { stage: 'refused', kind: 'writer', why: 'The free speech model stopped on this computer: ' + wr.why };
+      if (wr.stage === 'done') {
+        this.log(`video written out: ${wr.written} windows, ${Math.round(wr.took / 1000)} s, threads ${wr.threads}`);
+        if (!wr.segs.length) return { stage: 'refused', kind: 'words', why: 'No words were heard in this video.' };
+        return { stage: 'done', meta: last.meta, lang: wr.lang, auto: true, how: 'listened', segs: wr.segs };
+      }
+      say({ stage: 'writing', meta: last.meta, heard: last.heard, length: last.length, writer: wr });
+      const mark = wr.stage + wr.written + wr.got;
+      if (mark !== seen) { seen = mark; since = Date.now(); } else if (Date.now() - since > 600000) return { stage: 'refused', kind: 'stuck', why: 'Writing the sound out took too long on this computer.' };
+      await sleep(700);
+    }
+  }
+}
+
+// Which videos of the waiting list the app takes now: not the ones that can never be read, and the others at most three times, hours apart.
+const NEVER = new Set(['private', 'members', 'age', 'words', 'address', 'refused', 'stopped']);
+function due(queue, now = Date.now()) {
+  return (Array.isArray(queue) ? queue : []).filter((q) => q && ID.test(q.id) && !NEVER.has(q.kind) && (q.tries || 0) < 3 && (!q.tried || now - q.tried > 6 * 3600 * 1000)).sort((a, b) => (a.asked || 0) - (b.asked || 0));
+}
+
+// The list a phone (or a page closed too early) left behind: looked at every few minutes through one of the site's own open pages,
+// which is where the owner's sign-in lives. exec(js) runs in such a page.
+class VideoQueue {
+  constructor({ videos, exec, log, session = async () => null, everyMs = 10 * 60 * 1000 }) { Object.assign(this, { videos, exec, log, session, everyMs }); this.busy = false; this.own = null; }
+  start() { this.first = setTimeout(() => this.look(), 60 * 1000); this.timer = setInterval(() => this.look(), this.everyMs); }
+  stop() { clearTimeout(this.first); clearInterval(this.timer); }
+  async call(method, body) {
+    const now = Date.now() / 1000, own = () => (this.own && this.own.expires_at > now + 60 ? this.own.access_token : '');
+    const ask = (token) => this.exec(`(${api.toString()})(${JSON.stringify(method)},${JSON.stringify(body === undefined ? null : body)},${JSON.stringify(token)})`);
+    const r = await ask(own());
+    if (!r || r.ok || (r.status !== 0 && r.status !== 401)) return r;
+    this.own = await this.session();
+    return own() ? ask(own()) : r;
+  }
+  async look() {
+    if (this.busy) return 0; this.busy = true; let n = 0;
+    try {
+      const r = await this.call('GET');
+      for (const q of r && r.ok ? due(r.doc.queue) : []) {
+        const v = await this.videos.read(q.id, { listen: true });
+        if (v.stage === 'done') { const s = await this.call('PUT', { save: saveOf(v) }); if (s && s.ok) n++; else this.log(`video not saved: ${s && s.status}`); } else if (v.kind !== 'net') await this.call('PUT', { failed: q.id, why: v.why, kind: v.kind });
+      }
+    } catch (e) { this.log(`video list ${e && e.message}`); }
+    this.busy = false; return n;
+  }
+}
+const saveOf = (v) => ({ id: v.meta.id, title: v.meta.title, channel: v.meta.channel, published: v.meta.published, seconds: v.meta.seconds, lang: v.lang, auto: v.auto, how: v.how, segs: v.segs });
+// runs in the page
+async function api(method, body, own) {
+  let t = own || '';
+  if (!t) try { if (window.JustHodlAuth && JustHodlAuth.getAccessToken) t = await JustHodlAuth.getAccessToken(); } catch (e) { t = ''; }
+  if (!t) for (const k of Object.keys(localStorage)) if (/^sb-.*-auth-token$/.test(k)) { try { const v = JSON.parse(localStorage.getItem(k)); if (v && (!v.expires_at || v.expires_at * 1000 > Date.now() + 5000)) t = v.access_token || ''; } catch (e) { /* unreadable */ } }
+  if (!t) return { ok: false, status: 0 };
+  const r = await fetch('https://api.justhodl.ai/owner-api/brain-videos', { method, headers: { Authorization: 'Bearer ' + t, ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}), cache: 'no-store' });
+  return { ok: r.ok, status: r.status, doc: await r.json().catch(() => null) };
+}
+
+module.exports = { Videos, VideoQueue, due, saveOf, ID };

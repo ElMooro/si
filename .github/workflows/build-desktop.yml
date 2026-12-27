@@ -96,6 +96,12 @@ jobs:
         run: npm version "2.0.${{ github.run_number }}" --no-git-tag-version --allow-same-version
       - name: Build the menu index into the app
         run: npm run index
+      # A page of our own stands in for the video page: no build ever opens YouTube.
+      - name: YouTube links on the Brain page (stand-in videos)
+        timeout-minutes: 5
+        run: |
+          npx electron e2e/video.e2e.cjs | tee video.log; grep -q "none left open" video.log && ! grep -q '^FAIL' video.log
+          npx electron e2e/brain-video.e2e.cjs | tee brain.log; grep -q "no transcript lost" brain.log && ! grep -q '^FAIL' brain.log
       - name: Build the installer
         run: npx electron-builder --win --publish never
       - name: List the build

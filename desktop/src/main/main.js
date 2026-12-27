@@ -30,6 +30,7 @@ const { MarketPulse } = require('./markets');
 const { StockRead } = require('./stockread');
 const { SymbolIndex } = require('./symbols');
 const { SeriesLibrary, datasetHref } = require('./library');
+const { Videos, VideoQueue, ID: VIDEO_ID } = require('./videos');   // Khalid 2026-12-27: a YouTube link on the Brain page, written out
 
 if (process.env.JH_USER_DATA) app.setPath('userData', process.env.JH_USER_DATA);
 // Test runs only: the build PC's Windows can count the app window as covered (by a toast or the window picker used for
@@ -563,7 +564,7 @@ function createWindow() {
   win.on('enter-full-screen', layout);
   win.on('leave-full-screen', layout);
   win.on('close', () => { saveBounds(); store.flush(); });
-  win.on('closed', () => { win = null; });
+  win.on('closed', () => { win = null; if (videos) videos.dispose(); });   // a hidden video window must not keep the app open
 }
 
 function startTabs(ses, xSes) {
@@ -814,6 +815,20 @@ function wireIpc() {
   });
 }
 
+// ---------- YouTube videos written out (videos.js), asked for by the Brain page ----------
+let videos = null, videoQueue = null;
+function wireVideos() {
+  ipcMain.handle('page:video', (e, id, opt) => {
+    if (!fromSitePage(e) || !VIDEO_ID.test(String(id))) return null;
+    const wc = e.sender, tell = (at) => { if (!wc.isDestroyed()) wc.send('page:video:at', at); };
+    const p = videos.read(String(id), { listen: !(opt && opt.listen === false) }, tell);
+    p.then(() => setTimeout(() => videoQueue.look(), 90 * 1000));   // the page that asked was closed before it saved: the list still has it
+    return p;
+  });
+  ipcMain.on('page:video:stop', (e, id) => { if (fromSitePage(e)) videos.stop(String(id)); });
+  ipcMain.handle('page:videos', (e) => (fromSitePage(e) ? videos.state() : null));
+}
+
 function handleDeepLink(link) {
   const d = parseDeepLink(link);
   if (!d) return;
@@ -942,11 +957,26 @@ app.whenReady().then(async () => {
   createWindow();
   startTabs(ses, xSes);
   wireIpc();
+  videos = new Videos({
+    BrowserWindow, session, net, log, userAgent: cleanUserAgent(ses.getUserAgent()),
+    libDir: app.isPackaged ? path.join(process.resourcesPath, 'listen') : path.join(ROOT, '..', 'build', 'listen'),
+    // Tests only: a page made by the test answers for YouTube, so a test run never reaches it.
+    standIn: process.env.JH_E2E === '1' ? process.env.JH_VIDEO_STAND_IN || path.join(app.getPath('userData'), 'no-videos') : null, realWriter: process.env.JH_E2E === '1' && process.env.JH_VIDEO_WRITER === 'real',
+  });
+  videoQueue = new VideoQueue({
+    videos, log,
+    exec: (js) => { const t = chartPage(); return t ? t.view.webContents.executeJavaScript(js, true) : null; },
+    // the chart holds no sign-in, or an old one: this allowed computer gets one from the door, for this list alone
+    session: async () => { const r = await door.post('/_door/link/open', { name: require('node:os').hostname(), session: true }); return (r && r.body && r.body.linked === true && r.body.session) || null; },
+  });
+  wireVideos();
+  if (process.env.JH_E2E !== '1') videoQueue.start();
   if (process.env.JH_E2E !== '1' || process.env.JH_E2E_LINK === '1') startLink();
   catalog.start();
   updater = startUpdater({
     log, onStatus: (s) => { updateStatus = { ...updateStatus, ...s }; send('update', updateStatus); },
     isMinimized: () => !win || win.isMinimized() || !win.isVisible(),
+    isBusy: () => !!videos && videos.state().some(v => !v.over),   // not in the middle of a video
     beforeInstall: () => {
       const c = tabs && tabs.chart;
       if (c) store.set('resumeChart', c.view.webContents.getURL() || c.url);
@@ -1039,6 +1069,8 @@ app.whenReady().then(async () => {
   if (process.env.JH_E2E === '1') {
     global.jhTest = {
       tabs: () => tabs.state(),
+      video: (id, opt) => videos.read(id, opt || {}),
+      videos: () => videos.state(),
       tabUrl: (id) => { const t = tabs.get(id); return t && t.view.webContents.getURL(); },
       closeTab: (id) => tabs.close(id),
       xTabs: () => tabs.tabs.filter(t => t.x).map(t => ({ id: t.id, url: t.view.webContents.getURL(), apart: t.view.webContents.session === xSes && xSes !== ses })),
@@ -1148,4 +1180,4 @@ app.whenReady().then(async () => {
 });
 
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
-app.on('before-quit', () => { if (store) store.flush(); if (catalog) catalog.stop(); if (watcher) watcher.stop(); if (priceAlerts) priceAlerts.stop(); if (smartBoards) smartBoards.stop(); if (sectorBoard) sectorBoard.stop(); if (marketPulse) marketPulse.stop(); if (symbolIndex) symbolIndex.stop(); if (dayMovers) dayMovers.stop(); if (tabQuotes) tabQuotes.stop(); if (siteUpdates) siteUpdates.stop(); });
+app.on('before-quit', () => { if (videoQueue) videoQueue.stop(); if (videos) videos.dispose(); if (store) store.flush(); if (catalog) catalog.stop(); if (watcher) watcher.stop(); if (priceAlerts) priceAlerts.stop(); if (smartBoards) smartBoards.stop(); if (sectorBoard) sectorBoard.stop(); if (marketPulse) marketPulse.stop(); if (symbolIndex) symbolIndex.stop(); if (dayMovers) dayMovers.stop(); if (tabQuotes) tabQuotes.stop(); if (siteUpdates) siteUpdates.stop(); });
