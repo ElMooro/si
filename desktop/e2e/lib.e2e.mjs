@@ -117,6 +117,7 @@ try {
   await a.js("location.hash='#l='+(window.__x='');1"); 
   const list = await a.js("(async()=>{const L=(await (await fetch('/data/watch-barometers.json')).json()).lists;const x=L.find(y=>/black ?swan/i.test(y.n));location.hash='#l='+x.id;await new Promise(r=>setTimeout(r,3500));return [x.n,document.getElementById('s-hero')?.innerText.slice(0,140),document.querySelectorAll('[data-tick]').length]})()");
   check('the Black Swan list opens with its answer and tickers', !!list[1] && list[2] > 3, list); await windowShot('swan');
+  const cr = await a.js("(()=>{const s=document.getElementById('s-crash');if(!s)return null;s.scrollIntoView();return [s.hidden,document.querySelectorAll('#c-lanes .wc-l').length,document.querySelectorAll('#c-top path').length,(document.querySelector('#c-top h3')||{}).textContent,document.querySelectorAll('#c-roles button').length]})()"); check('the list shows 2008 and Covid, who turned first and every ticker\'s part', !!cr && !cr[0] && cr[1] > 5 && cr[2] >= 3 && cr[4] > 4, cr); await sleep(800); await windowShot('swan-crash');
   await a.js("(()=>{const e=[...document.querySelectorAll('[data-tick]')].find(x=>x.offsetHeight);e.click();return 1})()");
   const chart = await until(async () => { const f = app.windows().flatMap((p) => p.frames()).find((x) => /\/chart\.html/.test(x.url())); return f ? f.url() : null; }, 30000, 1000);
   check('a click on a ticker opens the full chart', !!chart, chart); await sleep(12000); await windowShot('swan-chart');
