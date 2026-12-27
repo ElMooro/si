@@ -7,7 +7,7 @@ function el(id) { const a = {}; return { id, innerHTML: '', textContent: '', hid
 async function render(change, hash) {
   const els = {}, f = JSON.parse(JSON.stringify(FIX)); if (change) change(f);
   const document = { readyState: 'complete', documentElement: el('html'), getElementById(id) { if (!els[id] && PAGE.includes('id="' + id + '"')) els[id] = el(id); return els[id] || null; }, addEventListener() {} };
-  const window = { addEventListener() {} }, ctx = { window, document, location: { hash: hash || '' }, Math, JSON, Date, Intl, console, isFinite, setTimeout, clearTimeout, innerWidth: 1200, innerHeight: 900, fetch: () => Promise.resolve({ ok: true, json: () => Promise.resolve(f) }) };
+  const window = { addEventListener() {} }, ctx = { window, document, location: { hash: hash || '' }, Math, JSON, Date, Intl, console, isFinite, setTimeout, clearTimeout, innerWidth: 1200, innerHeight: 900, fetch: (u) => Promise.resolve({ ok: true, json: () => Promise.resolve(u === '/data/market-ai.json' ? { notes: { held: [{ words: 'The VIX above 40: the S&P 500 higher', verdict: 'held_thin', events: 6 }] } } : f) }) };
   vm.createContext(ctx); vm.runInContext(JS, ctx);
   for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r));
   assert.equal(document.documentElement.getAttribute('data-ap-ready'), '1', els['ap-status'] && els['ap-status'].textContent);
@@ -39,6 +39,7 @@ test('the running total and the comparison with the first day never claim more t
   const { els } = await render();
   assert.equal(count(els['ap-tiles'].innerHTML, /class="ap-t"/g), 8); assert.match(els['ap-tiles'].innerHTML, /4 of 6/); assert.match(els['ap-tiles'].innerHTML, /1 missed/);
   assert.match(els['ap-b-say'].textContent, /^Not measurably, so far/); assert.match(els['ap-line'].innerHTML, /<path d="M/); assert.equal(count(els['ap-models'].innerHTML, /<tr>/g), 8);
+  assert.match(els['ap-held'].innerHTML, /On trial now: 1 idea .*VIX above 40.*passed, but on few cases/);
   const g = await render((f) => { f.live = { spx_up_28: { days: 600, miss: .1 } }; f.live_first = { spx_up_28: { first: .15, days: 600 } }; });
   assert.match(g.els['ap-b-say'].textContent, /^Yes/);
 });

@@ -17,7 +17,7 @@ h2{font-size:16px;margin:32px 0 6px}section{scroll-margin-top:64px}h2 span{color
 .st-learned,.st-first{background:#00a888}.st-nothing{background:#4a5261}.st-looked{background:repeating-linear-gradient(135deg,#4a5261 0 3px,#15181e 3px 6px)}.st-missed{background:#e76624}
 .ap-keys{display:flex;flex-wrap:wrap;gap:4px 14px;margin:2px 0 12px;font-size:12px;color:var(--tx2)}.ap-keys i{display:inline-block;width:16px;height:7px;border-radius:3px;margin-right:6px;vertical-align:1px}
 .ap-say{font-size:20px;font-weight:700;line-height:1.35;margin:8px 0 4px;max-width:900px}.ap-why{font-size:14px;color:var(--tx2);line-height:1.55;margin:0 0 12px;max-width:900px}
-.ap-grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.ap-card{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}.ap-card h3{margin:0 0 6px;font-size:13px;color:var(--tx)}
+#s-ideas h3{font:700 13px/1.4 var(--mono,monospace);margin:16px 0 8px}.ap-grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.ap-card{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}.ap-card h3{margin:0 0 6px;font-size:13px;color:var(--tx)}
 .ap-r{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:7px 0;font-size:13px;line-height:1.4;color:var(--tx2)}.ap-r:first-of-type{border-top:0}.ap-r b{color:var(--tx);white-space:nowrap;font-family:var(--mono);font-weight:600}.ap-r span b{white-space:normal;font-family:inherit}.ap-r small{display:block;color:var(--tx3);font-size:11.5px}
 .ap-tiles{display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr))}.ap-t{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:11px 13px}.ap-t span{display:block;font-size:12px;color:var(--tx2)}.ap-t b{display:block;font-size:23px;margin:2px 0}.ap-t small{color:var(--tx3);font-size:12px;line-height:1.4;display:block}
 .ap-chips{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.ap-chip{font-family:var(--mono);font-size:11.5px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--tx2);background:var(--bg1)}.ap-chip.on{color:#000;background:var(--acc);font-weight:800;border-color:transparent}
@@ -43,11 +43,11 @@ h2{font-size:16px;margin:32px 0 6px}section{scroll-margin-top:64px}h2 span{color
 <section id="s-total" data-jh-sec="2"><h2>Up until now <span id="ap-tot-sub"></span></h2><div class="ap-tiles" id="ap-tiles"></div></section>
 <section id="s-better" data-jh-sec="3"><h2>Is it better than on its first day?</h2><div class="ap-say" id="ap-b-say"></div><p class="ap-why" id="ap-b-why"></p><div class="ap-chips" id="ap-b-c"></div><svg class="ap-svg" id="ap-line" role="img" aria-label="Today's AI and the copy kept from its first day, on the same exam"></svg><div class="ap-keys" id="ap-b-key"></div><p class="ap-note" id="ap-b-note"></p></section>
 <section id="s-models" data-jh-sec="4"><h2>Everything it predicts <span id="ap-m-sub"></span></h2><div class="ap-scroll" id="ap-models"></div><p class="ap-note" id="ap-m-note"></p></section>
-<section id="s-ideas" data-jh-sec="5"><h2>Ideas it found in your notes and videos <span id="ap-i-sub"></span></h2><div id="ap-ideas"></div></section>
+<section id="s-ideas" data-jh-sec="5"><h2>Ideas it found in your notes and videos <span id="ap-i-sub"></span></h2><div id="ap-held"></div><div id="ap-ideas"></div></section>
 <section id="s-how" data-jh-sec="6"><h2>How it learns, and what it can’t do</h2><ul id="ap-how"></ul></section>
 </div>
 <div id="ap-tip" hidden></div>
-<script src="/jh-ai-progress.js?v=20261227a"></script>
+<script src="/jh-ai-progress.js?v=20261227b"></script>
 <script src="/jh-nav-drawer.js" defer></script>
 <script src="/sidebar.js" defer></script>
 </body></html>

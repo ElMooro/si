@@ -18,7 +18,7 @@ UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chr
 T0 = time.time()
 STATE = """() => { const n = s => document.querySelectorAll(s).length, t = i => ((document.getElementById(i) || {}).innerText || '').slice(0, 1500);
   return {ready: document.documentElement.getAttribute('data-ap-ready'), days: n('#ap-days .ap-d'), tiles: n('#ap-tiles .ap-t'), rows: n('#ap-models tbody tr'), cards: ['ap-new', 'ap-test', 'ap-kept', 'ap-out'].map(i => n('#' + i + ' .ap-r')), dots: n('#ap-line circle'),
-    text: ['ap-status', 'ap-days', 'ap-say', 'ap-why', 'ap-new', 'ap-test', 'ap-kept', 'ap-out', 'ap-tot-sub', 'ap-tiles', 'ap-b-say', 'ap-b-why', 'ap-b-note', 'ap-models', 'ap-ideas'].map(i => [i, t(i)]),
+    text: ['ap-status', 'ap-days', 'ap-say', 'ap-why', 'ap-new', 'ap-test', 'ap-kept', 'ap-out', 'ap-tot-sub', 'ap-tiles', 'ap-b-say', 'ap-b-why', 'ap-b-note', 'ap-models', 'ap-held', 'ap-ideas'].map(i => [i, t(i)]),
     bad: (document.querySelector('.wrap').innerText.match(/undefined|NaN|\\[object|null/g) || []).length, wide: document.documentElement.scrollWidth - innerWidth}; }"""
 
 
@@ -103,7 +103,7 @@ def main():
                     i = page.evaluate("""async () => { const t = [...document.querySelectorAll('.jhnav-tile')], b = t.find(x => x.dataset.icon === 't-model'); if (!b) return {order: t.map(x => x.dataset.icon)}; b.click(); await new Promise(z => setTimeout(z, 400));
                       document.querySelector('.jhnav-tpanel').scrollIntoView({block: 'nearest'}); return {order: t.map(x => x.dataset.icon).slice(0, 12), head: document.querySelector('.jhnav-tph').innerText, links: [...document.querySelectorAll('.jhnav-tpanel a')].map(a => a.getAttribute('href'))}; }""")
                     r.log("%s icon: %s" % (label, json.dumps(i)))
-                    check(i.get("links") and "/ai-progress.html" in i["links"] and i["order"].index("t-model") < 11 and i["order"][0] == "go", "%s: the icon under GO opens the diary" % label)
+                    check(i.get("links") and "/ai-progress.html" in i["links"] and i["order"][0] == "t-model", "%s: the icon under GO opens the diary" % label)
                     shot("icon")
                     check(not errs, "%s: no script error %s" % (label, errs[:3]))
                     ctx.close()
