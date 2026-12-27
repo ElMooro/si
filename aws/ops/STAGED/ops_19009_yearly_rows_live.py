@@ -41,7 +41,7 @@ def main():
         print("vault", live, v.get("generated_at"), {k: v.get(k) for k in ("n_live", "live", "counts")})
         rows = {r["symbol"]: r for r in v["symbols"]}
         done = any(str(r.get("resolved_via")).startswith("yearly:") for r in rows.values())
-        if not done:
+        if not done and "--start" in sys.argv:
             t = time.time()
             r = lam.invoke(FunctionName="justhodl-direct-sources", Payload=json.dumps({"force": ["oecd:IMTS"]}).encode())
             print("direct", r.get("FunctionError"), r["Payload"].read()[:500], round(time.time() - t), "s")
@@ -67,6 +67,10 @@ def main():
         print("odd", json.dumps(odd))
         print("not live", len(old), " ".join(old))
         rep.kv(done=done, official=len(mine))
+        import urllib.request
+        with urllib.request.urlopen(urllib.request.Request("https://www.customs.go.jp/toukei/suii/html/data/d41ma.csv", headers={"User-Agent": "Mozilla/5.0 (compatible; research data reader)"}), timeout=40) as r:
+            raw = r.read().decode("cp932", "replace").splitlines()
+        print("customs", len(raw), json.dumps(raw[:5] + raw[-16:], ensure_ascii=True)[:1500])
     print("GREEN" if done else "STARTED")
 
 
