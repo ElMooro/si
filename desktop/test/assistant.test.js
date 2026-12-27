@@ -69,6 +69,11 @@ function world(replies = [], extra = {}) {
   const fetchJson = async (u) => { const s = /symbol=([^&]+)/.exec(u), f = /id=fred%3A(\w+)/.exec(u), P = PX[s ? decodeURIComponent(s[1]) : f ? f[1] : '']; return P ? (s ? { bars: P.map(([t, v]) => ({ time: t / 1000, close: v })) } : { obs: P.map(([t, v]) => [new Date(t).toISOString().slice(0, 10), v]) }) : null; }, fetchDoc = async (k) => (extra.docs || DOCS)[k] || null;
   const memory = new Memory({ dir, now: () => NOW }), a = new Assistant({ fetchDoc, fetchJson, proxy: 'https://p.test', model, memory, web, catalog: CAT, symbols: () => [], now: () => NOW, notes: extra.notes }); return { a, asked, memory, web, model, read, dir, fetchDoc, fetchJson };
 }
+test('best years and "did A beat B" are worked out by code, never by the model', async () => {
+  const w = world(['x']); let G = await w.a.gather('What was the best year for gold since 2010?'); assert.ok(G.facts.some((f) => /Gold, whole years since 2010: best \d{4} \(\+/.test(f.t)), G.facts.map((f) => f.t).join('\n'));
+  G = await w.a.gather('Did gold beat the S&P 500 in 2024?'); assert.ok(!G.facts.some((f) => /did better than/.test(f.t)), 'nothing is said without both prices');
+  PX['^GSPC'] = days('2005-01-03', '2026-12-24', (i) => 1000 + i * 3); G = await w.a.gather('Did gold beat the S&P 500 in 2024?'); delete PX['^GSPC']; assert.match(G.facts[0].t, /^In 2024 S&P 500 did better than Gold: \+[\d.]+% against \+[\d.]+%/);
+});
 test('the sheet of a stock says in words what a small model would have to work out', () => {
   const S = F.stock('AAA', { cmp: { as_of: '2026-12-24', name: 'Alpha', price: 10, metrics: { pe: 15, ps: 9.4 }, industry_avg: { pe: 20, ps: 9.2 }, shares: { read: 'buying back', y1: -1.2 } }, smart: { verdict: 'SELLING', score: -20, legs: {}, buying: [], selling: [], n: 'Alpha' } }).map((x) => x.t), one = (re) => S.find((x) => re.test(x));
   assert.match(one(/ value:/), /15 \(industry 20, so 25% cheaper than its industry\)/); assert.match(one(/ value:/), /9\.4 \(industry 9\.2, so about the same/); assert.match(one(/share count/), /yes, it is buying back/);

@@ -61,7 +61,7 @@ const fix = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toLocaleString('en
 // s: sentence, seen: the day it was written (ms), get(series) -> [[time, value]], extra: more series (a stock he asked about)
 // Is this figure surely said of this price? Named just before it, nothing else in between, in the right unit.
 function sure(text, s, x) {
-  const m = s.re.exec(text); if (!m || m.index > x.at) return false; const gap = text.slice(m.index + m[0].length, x.at), post = text.slice(x.end - 1);
+  const m = s.re.exec(text); if (!m || m.index > x.at) return false; const gap = text.slice(m.index + m[0].length, x.at) + ' ', post = text.slice(x.end);
   if (gap.length > 60 || /[,;:|()\u2013\u2014]|\b(?:and|while|as|but|with|when|if|that|which|than|or)\b/i.test(gap)) return false;
   if (s.unit === '$') return x.unit === '%' || x.money || /\$\s?$/.test(gap) || /^\s*(?:dollars|an ounce|a barrel|per (?:ounce|barrel))/i.test(post);
   if (s.unit === 'pts') return x.unit === '%' || /^\s*(?:points?\b|on\b|in\b|by\b|after\b|at\b|last\b|yesterday|today|[.,;]|$)/i.test(post) && LEVEL.test(gap.replace(/\$\s?$/, ''));
