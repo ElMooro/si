@@ -10,6 +10,7 @@ Real calls, 9,900 words, 363 numbers, 186 names, 142 tickers and codes (Dec 27, 
 |---|---|---|---|---|---|
 | Whisper base, 1.5 (used until Dec 27) | 15.4% | 87.2% | 60.1% | 57.9% | 80 MB |
 | Whisper base, normal speed (now) | 9.9% | 94.2% | 67.7% | 70.4% | 80 MB |
+| Whisper small, normal speed | 6.6% | 92.3% (older count) | 78.5% | 86.6% | 250 MB |
 | Parakeet 0.6B v2, 1.5 | 6.1% | see note | 75.7% | 77.6% | 650 MB |
 | Parakeet 0.6B v2, normal speed (after his yes) | 4.2% | 97.0% | 83.9% | 88.0% | 650 MB |
 
