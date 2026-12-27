@@ -166,6 +166,17 @@ class Health(unittest.TestCase):
         self.assertEqual(HL.runs(b, now)["broken"], [{"at": "d", "what": "claims"}])
 
 
+class Plain(unittest.TestCase):
+    def test_every_reviewed_rule_can_be_said(self):
+        import plain
+        self.assertEqual([r["expr"] for r in B.RL.RULES2 if not plain.say(r)], [])
+        say = lambda e, t="rec12", d=1: plain.say({"expr": e, "target": t, "dir": d})  # noqa: E731
+        self.assertEqual(say("t10y3m < 0"), "The 10-year minus 3-month curve below 0%: a recession within 12 months more likely")
+        self.assertEqual(say("from_hi(spx,12) < -20", "spx_12m"), "The S&P 500 more than 20% below its high of a year: the S&P 500 higher over the next 12 months")
+        self.assertEqual(say("unrate - lo(unrate,12) >= 0.5", "spx_dd6", -1), "Unemployment 0.5 points above its low of a year: a deeper S&P 500 fall within 6 months")
+        self.assertEqual(say("((t10y3m < 0) + (yoy(copper) < 0)) >= 2", "gold_6m", -1), "At least 2 of these 2 signs: the 10-year minus 3-month curve below 0%; copper down on a year: gold lower over the next 6 months")
+
+
 class Checked(unittest.TestCase):
     """only what held up may reach the lessons, and nothing from a video before its numbers were checked."""
 

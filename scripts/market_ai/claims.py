@@ -371,7 +371,7 @@ def note(led, c, status, why, src, day):
         k["src"].append({a: src[a] for a in ("type", "by", "url", "when") if src.get(a)})
     if k.get("status") not in (None, status):
         k["was"], k["turned"] = k["status"], day
-    k.update(status=status, why=why, checked=day)
+    k.update(status=status, why=why, checked=day, words=c["words"])
     return k
 
 

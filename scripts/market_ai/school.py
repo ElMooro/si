@@ -30,6 +30,7 @@ import features as F  # noqa: E402
 import health as HL  # noqa: E402
 import learn as L  # noqa: E402
 import misses as MS  # noqa: E402
+import plain as PL  # noqa: E402
 import models as M  # noqa: E402
 import quick as K  # noqa: E402
 import reward as R  # noqa: E402
@@ -46,7 +47,7 @@ CALLS, OPENED, DOC, HIST = S.PRIV + "school/calls/%s.json", S.PUB + "short/%s.js
 GRADES, STATE, FIRST, PAST = S.PRIV + "school/grades.json", S.PRIV + "school/state.json", S.PRIV + "school/first.json", S.PRIV + "school/past.npz"
 ORDER = S.PRIV + "school/order.npz"                       # daily.py leaves the order of the markets here
 HANDED = "/tmp/market_ai_gathered.pkl"                    # and today's readings here, on the same machine only
-BUDGET = int(os.environ.get("SCHOOL_MINUTES", "22")) * 60
+BUDGET = 6 * 60 if "brief" in sys.argv else int(os.environ.get("SCHOOL_MINUTES", "22")) * 60
 LIVE = 40                                                 # graded days a change needs beside the method in use before it may replace it
 AGAIN = 120                                               # days until a change that didn't help may be tried again
 T0, W = time.time(), {}
@@ -372,6 +373,7 @@ def read_and_check(today, weak, st, dry):
 
     def put(r, src):
         z = rules.setdefault(B.fingerprint(r), {"rule": {a: r[a] for a in ("expr", "target", "dir", "words", "lag", "idea", "key") if r.get(a) is not None}, "src": []})
+        z["rule"]["words"] = r["words"]
         if src not in z["src"] and len(z["src"]) < 6:
             z["src"].append(src)
     seen_v = {}
@@ -403,7 +405,7 @@ def read_and_check(today, weak, st, dry):
             add(text, when, src)
         n["web"], n["web_refused"] = len(texts), notes
     for r in B.RL.RULES2:                                                 # the rules read out of his notes by hand
-        put(dict(r, words=r.get("idea") or r.get("words")), {"type": "note"})
+        put(dict(r, words=PL.say(r) or "Part of an idea: " + str(r.get("idea") or "")), {"type": "note"})      # what was tested, not the larger idea around it
     for r in (kept.get("rules") or {}).values():
         put(r, {"type": "note"})
     log("claims read:", n, "%d facts, %d rules" % (len(cs), len(rules)))

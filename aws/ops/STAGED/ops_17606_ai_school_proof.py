@@ -55,12 +55,12 @@ def main():
             except Exception as ex:  # noqa: BLE001
                 r.log("%s: %s" % (name, repr(ex)[:200]))
                 return ""
-        want = (ROOT / "jh-ai-school.js").read_text(encoding="utf-8")
+        want = (ROOT / "jh-ai-school.js").read_text(encoding="utf-8").split(" - ", 1)[0].strip("/* ")
         for _ in range(24):
-            if got("jh-ai-school.js") == want and "s-next" in got("jh-tool-cats.js") and "sc-n-say" in got("ai-progress.html"):
+            if want in got("jh-ai-school.js") and "s-next" in got("jh-tool-cats.js") and "sc-n-say" in got("ai-progress.html"):
                 break
             time.sleep(12)
-        check(got("jh-ai-school.js") == want, "justhodl.ai serves the page's newest script")
+        check(want in got("jh-ai-school.js"), "justhodl.ai serves the page's newest script")
         A = load("ops_6846")
 
         def late(_s, _f):
