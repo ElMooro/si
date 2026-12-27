@@ -220,7 +220,7 @@ def the_real_map():
     assert all(x["f"] in m["files"] and x["s"] and x["p"] and abs(x.get("k", 0)) <= 9 for x in m["series"].values())
     al = set(m["series"]) | set(m["calc"])
     assert not set(m["series"]) & set(m["calc"])
-    assert all(x["fn"] in C.CALC and set(x["of"]) <= al and x["p"] for x in m["calc"].values())
+    assert all(x["fn"] in C.CALC and {o for o in x["of"] if not o.startswith("natstats:")} <= al and x["p"] for x in m["calc"].values())
     none = [i for g in m["none"] for i in g["ids"]]
     assert not set(none) & al and len(none) == len(set(none)) and all(g["owner"] and g["why"] for g in m["none"])
     assert {f for f in m["files"]} == {x["f"] for x in m["series"].values()}
@@ -283,6 +283,24 @@ def a_worked_out_series_seen_for_the_first_time():
         assert [r[1] for r in got["NEW"]] == [7.0, 7.25], got                                 # its part did not change, but it was never made
     finally:
         L.stored = keep
+
+
+@test
+def a_series_of_the_statistics_bank_is_set_to_its_base_year_every_day():
+    import lambda_function as L
+    m = {"calc": {"JP": {"fn": "rebased", "kw": {"year": 2015}, "of": ["natstats:ns-japan/CPI.M"]}}}
+    obs = [["%d-%02d-01" % (y, k + 1), 80.0 if y == 2015 else 100.0] for y in (2015, 2025) for k in range(12)]
+    keep, L.load = L.load, lambda key, default=None: {"series": [{"id": "CPI.M", "obs": obs}]} if key == "data/warm/natstats/ns-japan/series.json.gz" else default
+    try:
+        got = {}
+        L.work_out(m, got, rows={"JP": {}})
+        assert got["JP"][0] == ["2015-01-01", 100.0] and got["JP"][-1] == ["2025-12-01", 125.0], got
+        L.load = lambda key, default=None: default
+        got = {}
+        L.work_out(m, got, rows={"JP": {}})
+        assert got == {}                                                                      # no bank, nothing changed
+    finally:
+        L.load = keep
 
 
 @test

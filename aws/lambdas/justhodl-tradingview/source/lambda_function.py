@@ -58,15 +58,17 @@ from price_io import Collector as PriceCollector, refresh_public as refresh_publ
 import price_model
 import session_bars
 from indicator_age import aged, policy_rate
-from macro_observations import (CENTRAL_BANKS_KEY, CURATED_YOY, PUBLISHED_CONTRACT, PUBLISHED_YOY, YOY_CONTRACT, calendar_yoy,
-                                published_yoy, valid_yoy_row)
+from macro_observations import (CURATED_YOY, PUBLISHED_CONTRACT, PUBLISHED_YOY, YOY_CONTRACT, calendar_yoy, published_yoy,
+                                valid_yoy_row)
+import yearly_read
+import yearly_rows
 
 FRED_KEY = managed_secret(('FRED_KEY', 'FRED_API_KEY'), ("/justhodl/fred/api-key",))
 FMP_KEY = managed_secret(('FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
 POLY_KEY = os.environ.get("POLYGON_KEY", "")
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT_KEY = "data/tradingview.json"
-MARKER = "tradingview-vault v3.33.2 replayable market observations and dated comparisons"
+MARKER = "tradingview-vault v3.34.0 replayable market observations and dated comparisons"
 JPLG_CONTRACT = "boj-loan-growth-yoy.v1"
 
 s3 = boto3.client("s3")
@@ -107,14 +109,14 @@ ALIASES = {
     "USOIL": "fred:DCOILWTICO", "TEDRATE": "fred:TEDRATE",
     "US02MY": "ust:2 Mo", "SOFR30DAYAVG": "fred:SOFR30DAYAVG",
     "USRR": "fred:RRPONTSYD",
-    "USIRYY": "yoy:CPIAUCSL", "JPIRYY": "central-banks:JP",
+    "USIRYY": "yoy:CPIAUCSL", "JPIRYY": "yearly:JPIRYY",
     "USGDPYY": "yoy:GDPC1", "CNIRYY": "yoy:CHNCPIALLMINMEI",
     "DEIRYY": "yoy:DEUCPIALLMINMEI", "EUIRYY": "yoy:CP0000EZ19M086NEST",
     "USMPRYY": "yoy:PPIACO", "USHPIYY": "yoy:CSUSHPINSA",
-    "CNGDPYY": "yoy:CHNGDPNQDSMEI", "JPGDPYY": "yoy:JPNRGDPEXP",
+    "CNGDPYY": "yearly:CNGDPYY", "JPGDPYY": "yoy:JPNRGDPEXP",
     "EUGDPYY": "yoy:CLVMNACSCAB1GQEA19", "FIGDPYY": "yoy:CLVMNACSCAB1GQFI",
-    "CLGDPYY": "yoy:CLVMNACSAB1GQCL", "CNPPIYY": "none:NBS series not on FRED",
-    "JPPPIYY": "yoy:PITGCG01JPM661N", "USIPYY": "yoy:INDPRO", "USRSYY": "yoy:RSAFS",
+    "CLGDPYY": "yearly:CLGDPYY", "CNPPIYY": "none:NBS series not on FRED",
+    "JPPPIYY": "yearly:JPPPIYY", "USIPYY": "yoy:INDPRO", "USRSYY": "yoy:RSAFS", "USPPIYY": "yoy:PPIFID",
     "USUR": "fred:UNRATE",
     "USIJC": "fred:ICSA", "USJC": "fred:ICSA", "USCFNAI": "fred:CFNAI",
     "USLEI": "fred:USSLIND", "USNFP": "fred:PAYEMS", "USHST": "fred:HOUST",
@@ -167,7 +169,7 @@ ALIASES = {
     "JPCALLR": "bojlvl:FM01:STRDCLUCON",
     "BRINTR": "bcb:432", "BRFER": "bcb:13621", "BRLUSD": "bcb:1",
     "FIIPYY": "yoy:FINPROINDMISMEI", "ESIPYY": "yoy:ESPPROINDMISMEI",
-    "ITIPYY": "yoy:ITAPROINDMISMEI", "CHIPYY": "yoy:CHEPROINDMISMEI",
+    "ITIPYY": "yoy:ITAPROINDMISMEI", "CHIPYY": "yearly:CHIPYY",
     "KRIPYY": "yoy:KORPROINDMISMEI", "BRIPYY": "yoy:BRAPROINDMISMEI",
     "IT10Y": "fred_alias:IRLTLT01ITM156N", "ES10Y": "fred_alias:IRLTLT01ESM156N",
     "FI10Y": "fred_alias:IRLTLT01FIM156N", "CH10Y": "fred_alias:IRLTLT01CHM156N",
@@ -215,7 +217,7 @@ ALIASES = {
     # under another country's symbol, carrying his Japan notes and voting in
     # the MACRO barometer. Repointed to Japan's own series in the same FRED
     # family Korea uses (XTEXVA01KRM667N -> XTEXVA01JPM667N).
-    "JPEXPYY": "yoy:XTEXVA01JPM667N",
+    "JPEXPYY": "yearly:JPEXPYY",
     # ops 3973: the fleet already held these — the Asia Arc (3582-3634) and
     # boj-detail landed them while the vault still called them NO_FREE_SOURCE.
     # Both are the SAME measure for the SAME country, which is the bar that
@@ -299,33 +301,80 @@ def fred_yoy(series_id):
     return None
 
 
-def resolve_published_yoy_row(row, now):
-    """A yearly change its publisher states, for a symbol whose FRED series stopped: read from our own document every
-    run (no web call), with the month it is for and a copy of the document it came from."""
-    symbol = row["symbol"]
-    plan = PUBLISHED_YOY[symbol]
-    row.update(value=None, prev=None, chg_pct=None, asof=None, observation_date=None, comparison_date=None,
-               status="PENDING_RESOLUTION", source="bis:consumer-prices", resolved_via="central-banks:" + plan["area"],
-               unit="% YoY", series_id=plan["series_id"], contract_version=PUBLISHED_CONTRACT, cached=False,
-               sizing_eligible=False, quality={"status": "unavailable"},
-               resolution_note="The central banks document holds no reading for this country; no substitute used")
+_YEARLY = {"banks": None, "done": set()}
+
+
+def yearly_hit(symbol, now):
+    """The newest official yearly change for a symbol, from the banks read once a run (yearly_rows), or None."""
+    banks = _YEARLY["banks"]
+    if banks is None:
+        return None
+
+    def year(fam, a2):
+        hit = (_families().get(fam) or {}).get(a2)
+        return (hit[0], str(hit[1])[3:]) if hit and str(hit[1]).startswith("wb:") else None
     try:
-        raw = s3.get_object(Bucket=S3_BUCKET, Key=CENTRAL_BANKS_KEY)["Body"].read()
-        value = published_yoy(json.loads(raw), symbol, now)
-        value["evidence"] = {"observations": capture(s3, S3_BUCKET, "bis", value["source_url"], raw)}
+        return yearly_rows.pick(symbol, banks.read, year, now.date())
     except Exception as e:
-        print("[vault] %s: no published yearly change (%s)" % (symbol, str(e)[:120]))
+        print("[vault] yearly %s: %s" % (symbol, str(e)[:120]))
+        return None
+
+
+def resolve_published_yoy_row(row, cached, now):
+    """A curated yearly change read from the official series the platform banks: its own period, and the readings it came from kept."""
+    symbol = row["symbol"]
+    row.update(value=None, prev=None, chg_pct=None, asof=None, observation_date=None, comparison_date=None,
+               status="PENDING_RESOLUTION", source="yearly:" + CURATED_YOY[symbol], resolved_via="yearly:" + CURATED_YOY[symbol],
+               unit="% YoY", series_id=CURATED_YOY[symbol], contract_version=PUBLISHED_CONTRACT, cached=False,
+               sizing_eligible=False, quality={"status": "unavailable"},
+               resolution_note="The banked official series gave no current reading; no substitute used")
+    hit = yearly_hit(symbol, now)
+    if not hit:
+        if valid_yoy_row(cached, symbol, now):
+            row.update({k: v for k, v in cached.items() if k not in ("note_snippet", "note_text", "exchanges", "note_ids", "n_notes")})
+            row["cached"] = True
+        return
+    try:
+        words = yearly_rows.row_of(symbol, hit)
+        value = published_yoy(symbol, hit["day"], hit["value"], words["definition"], now, hit["prev"])
+        raw = json.dumps({"series": hit["kind"] + "/" + hit["name"], "readings": hit["tail"]}, separators=(",", ":")).encode()
+        value["evidence"] = {"observations": capture(s3, S3_BUCKET, "yearly-rows", value["source_url"], raw)}
+    except Exception as e:
+        print("[vault] %s: yearly change not usable (%s)" % (symbol, str(e)[:120]))
         return
     row.update(value)
+    row["source"] = words["source"]
     row["fetched_at"] = now.isoformat()
-    row["resolution_note"] = "Yearly change as the BIS publishes it; FRED's own series %s stopped" % plan["stopped"]
+    row["resolution_note"] = words["resolution_note"] + "; FRED's own series %s stopped" % PUBLISHED_YOY[symbol]["stopped"]
+
+
+def resolve_yearly_row(row, cached, now, level_id=None):
+    """Any other country's yearly change. True when the row is settled here: a growth row never falls back to a series of levels or to a forecast."""
+    symbol = row["symbol"]
+    hit = yearly_hit(symbol, now)
+    if hit:
+        row.update(yearly_rows.row_of(symbol, hit))
+    elif str(cached.get("resolved_via") or "").startswith("yearly:") and yearly_rows.current(cached, now.date()):
+        row.update({k: v for k, v in cached.items() if k not in ("note_snippet", "note_text", "exchanges", "note_ids", "n_notes")})
+        row["cached"] = True                # its bank did not answer today: the last official reading stays while it is current
+        _YEARLY["done"].add(symbol)
+        return True
+    elif level_id and yearly_rows.split(symbol)[1] == "GDPYY":
+        row.update(_family_try(row) or {"value": None, "prev": None, "asof": None, "status": "NO_FREE_SOURCE",
+                                        "resolution_note": "no current official yearly change; %s is a level or a forecast, not growth" % level_id})
+    else:
+        return False
+    row.setdefault("unit", "% YoY")
+    row["cached"], row["fetched_at"] = False, now.isoformat()
+    _YEARLY["done"].add(symbol)
+    return True
 
 
 def resolve_curated_yoy_row(row, cached, now, force=False, allow_fetch=True):
     """A curated percentage cannot be thawed by an unrelated annual/level feed."""
     symbol = row["symbol"]
     if symbol in PUBLISHED_YOY:
-        return resolve_published_yoy_row(row, now)
+        return resolve_published_yoy_row(row, cached, now)
     sid = CURATED_YOY[symbol]
     alias = "yoy:" + sid
     age_hours = None
@@ -1234,6 +1283,8 @@ def _family_try(row):
     if not hit:
         return None
     val, asof = hit
+    if f == "MPRYY" and val < -60:
+        return None  # a new base year read as a collapse (Angola, -87%)
     return {"status": "LIVE", "value": val,
             "source": src + " (family)", "asof": asof,
             "adapter": "family:" + f}
@@ -1736,6 +1787,14 @@ def lambda_handler(event, context):
     _ri = 0
     PH("cache age_h=%.1f fresh=%s slot=%d" % (_age_h, CACHE_FRESH, REV_SLOT))
     PH("main-loop-start")
+    try:                                    # the official yearly changes the platform already banks: seven files and some sixty small ones, about 5 s
+        _YEARLY["done"] = set()
+        _YEARLY["banks"] = yearly_read.Banks(s3, S3_BUCKET, {(p[0], p[1]) for r in rows for p in yearly_rows.plans(r["symbol"])
+                                                             if r["symbol"] not in CURATED_YOY or r["symbol"] in PUBLISHED_YOY})
+        PH("yearly banks: %d series, missing %s" % (len(_YEARLY["banks"].have), json.dumps(_YEARLY["banks"].errors)[:300]))
+    except Exception as e:
+        _YEARLY["banks"] = None
+        PH("yearly banks not read: %s" % str(e)[:160])
     # Curated definitions run before the broad resolver ladder consumes its budget.
     for row in sorted(rows, key=lambda r: 0 if r["symbol"] in ("USIRYY", "USGDPYY", "JPGDPYY", "CNGDPYY")
                       else 1 if r["symbol"] in CURATED_YOY or r["symbol"] == "JPLG" else 2):
@@ -1776,6 +1835,10 @@ def lambda_handler(event, context):
             continue
         # Source identity precedes per-symbol cadence caches and substitute resolvers.
         sid = series_for({**c, **row, 'resolved_via': c.get('resolved_via')}, {**_gen, **ALIASES})
+        _alias = str(ALIASES.get(sym) or _gen.get(sym) or "")
+        if yearly_rows.split(sym)[1] and resolve_yearly_row(row, c, now, sid or (_alias if _alias.startswith("fred") else None)):
+            n_live += row.get("status") == "LIVE"
+            continue
         if sid:
             allow_native = not out_of_time and _ladder_spent < LADDER_WALL_S
             if context is not None:
@@ -1992,6 +2055,8 @@ def lambda_handler(event, context):
 
     # A second-chance FRED resolution joins the same canonical response as aliases.
     for row in rows:
+        if row["symbol"] in _YEARLY["done"]:
+            continue                        # growth is never overwritten by the level of the same country
         sid = series_for(row, {**_gen, **ALIASES})
         if sid in _FRED_LEVELS.memo and _FRED_LEVELS.memo[sid]:
             merge_observation(row, _FRED_LEVELS.memo[sid])
@@ -2031,7 +2096,7 @@ def lambda_handler(event, context):
 
     out = {
         "engine": "justhodl-tradingview",
-        "version": "3.33.2",
+        "version": "3.34.0",
         "price_observation_refresh": {"contract": price_model.CONTRACT, "generated_at": _PRICE_LEVELS.clock().isoformat(),
             "updated_instruments": sorted(":".join(k) for k,v in _PRICE_LEVELS.memo.items() if v),
             "failures": _PRICE_LEVELS.failures, "source_requests": _PRICE_LEVELS.requests},

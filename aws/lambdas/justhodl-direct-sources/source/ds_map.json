@@ -111,6 +111,21 @@
 "p": "US Treasury",
 "u": 11
 },
+"JPNCPIALLMINMEI": {
+"fn": "rebased",
+"join": 1,
+"kw": {
+"year": 2015
+},
+"n": "Consumer Price Index: Total for Japan",
+"of": [
+"natstats:ns-japan/0703010601010090000.M"
+],
+"p": "Statistics Bureau of Japan",
+"rev": 1,
+"u": 6,
+"x": "the Statistics Bureau's index (2025 base) set to 2015 = 100, as this series is; before 1970 the OECD's copy"
+},
 "M1V": {
 "fn": "ratio_q",
 "n": "Velocity of M1 Money Stock",
@@ -10237,13 +10252,6 @@
 "s": "MABJMTA",
 "u": 20
 },
-"JPNCPIALLMINMEI": {
-"f": "oecd:KEI",
-"n": "Consumer Price Indices (CPIs, HICPs), COICOP 1999: Consumer Price Index: Total for Japan",
-"p": "OECD",
-"s": "JPN.M.CP.IX._Z._Z._Z",
-"u": 6
-},
 "JPNLOLITONOSTSAM": {
 "f": "oecd:CLI",
 "n": "Composite Leading Indicators: Composite Leading Indicator (CLI) Normalized for Japan",
@@ -18358,6 +18366,15 @@
 "s": "CHN.W.X.C.M.XDC.Y.N",
 "u": 3
 },
+"XTEXVA01CNM667N": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Exports: Commodities for China",
+"p": "OECD",
+"rev": 1,
+"s": "CHN.W.X.C.M.USD_EXC.N.N",
+"u": 9
+},
 "XTEXVA01CNM667S": {
 "f": "oecd:KEI",
 "k": 9,
@@ -18390,6 +18407,15 @@
 "rev": 1,
 "s": "JPN.M.EX.GR._T.Y.GY",
 "u": 1
+},
+"XTEXVA01JPM664N": {
+"f": "oecd:IMTS",
+"k": 9,
+"n": "International Merchandise Trade Statistics: Exports: Commodities for Japan",
+"p": "OECD",
+"rev": 1,
+"s": "JPN.W.X.C.M.XDC.N.N",
+"u": 9
 },
 "XTEXVA01KRM664S": {
 "f": "oecd:IMTS",

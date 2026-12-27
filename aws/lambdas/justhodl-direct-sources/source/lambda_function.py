@@ -33,7 +33,7 @@ import ds_core as C
 import ds_read as R
 from managed_secret import managed_secret
 
-ENGINE, VERSION = "justhodl-direct-sources", "1.3.1"
+ENGINE, VERSION = "justhodl-direct-sources", "1.4.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 ROOT, OUT, LATE = "data/warm/direct/", "data/direct-sources.json", "data/direct-late.json"
 STATE = ROOT + "_state.json"
@@ -330,17 +330,23 @@ def stored(sid):
     return load(ROOT + "s/%s.json.gz" % sid)
 
 
+def natstats(name):
+    """one series of the national statistics bank (justhodl-national-stats): "natstats:<publisher>/<id>"."""
+    slug, sid = name.split(":", 1)[1].split("/", 1)
+    return next((s["obs"] for s in (load("data/warm/natstats/%s/series.json.gz" % slug) or {}).get("series") or [] if s["id"] == sid), [])
+
+
 def work_out(m, got, log=print, rows=None):
     """the series FRED works out itself, whenever one of their parts changed, or when it was never worked out before."""
     memo = {}
 
     def part(p):
         if p not in memo:
-            memo[p] = got.get(p) or (stored(p) or {}).get("obs") or []
+            memo[p] = natstats(p) if p.startswith("natstats:") else got.get(p) or (stored(p) or {}).get("obs") or []
         return memo[p]
     for _ in (0, 1):                                                     # a few are worked out from another worked-out one
         for sid, x in m["calc"].items():
-            if any(p in got for p in x["of"]) or rows is not None and sid not in rows:
+            if any(p in got or p.startswith("natstats:") for p in x["of"]) or rows is not None and sid not in rows:
                 parts = [part(p) for p in x["of"]]
                 if all(parts):
                     try:

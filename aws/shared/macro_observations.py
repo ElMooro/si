@@ -9,29 +9,32 @@ from datetime import date, datetime, timezone
 
 YOY_CONTRACT = "fred-calendar-yoy.v1"
 CURATED_YOY = {
-    "USIRYY": "CPIAUCSL", "JPIRYY": "BIS:WS_LONG_CPI/M.JP.771", "USGDPYY": "GDPC1",
+    "USIRYY": "CPIAUCSL", "JPIRYY": "estat:0703010601010030000", "USGDPYY": "GDPC1",
     "CNIRYY": "CHNCPIALLMINMEI", "DEIRYY": "DEUCPIALLMINMEI", "EUIRYY": "CP0000EZ19M086NEST",
-    "USMPRYY": "PPIACO", "USHPIYY": "CSUSHPINSA", "CNGDPYY": "CHNGDPNQDSMEI",
+    "USMPRYY": "PPIACO", "USHPIYY": "CSUSHPINSA", "CNGDPYY": "oecd-g20:CHN.B1GQ.GY",
     "JPGDPYY": "JPNRGDPEXP", "EUGDPYY": "CLVMNACSCAB1GQEA19", "FIGDPYY": "CLVMNACSCAB1GQFI",
-    "CLGDPYY": "CLVMNACSAB1GQCL", "JPPPIYY": "PITGCG01JPM661N",
+    "CLGDPYY": "imf:CHL.B1GQ.Q.NSA.XDC", "JPPPIYY": "estat:0703040400000030010",
     "FIIPYY": "FINPROINDMISMEI", "ESIPYY": "ESPPROINDMISMEI", "ITIPYY": "ITAPROINDMISMEI",
-    "CHIPYY": "CHEPROINDMISMEI", "KRIPYY": "KORPROINDMISMEI", "BRIPYY": "BRAPROINDMISMEI",
-    "JPEXPYY": "XTEXVA01JPM667N", "USIPYY": "INDPRO", "USRSYY": "RSAFS",
+    "CHIPYY": "PRINTO01CHQ659S", "KRIPYY": "KORPROINDMISMEI", "BRIPYY": "BRAPROINDMISMEI",
+    "JPEXPYY": "XTEXVA01JPM664N", "USIPYY": "INDPRO", "USRSYY": "RSAFS", "USPPIYY": "PPIFID",
 }
 # Conservative maximum observation age; not a forecast of publication dates.
 MAX_OBSERVATION_DAYS = {"M": 100, "Q": 200, "A": 550}
 
-# Symbols whose FRED series stopped for good (Japan's OECD copy ends in 2021). Their yearly change is read as the
-# Bank for International Settlements publishes it, from the document our central banks engine already writes, so the
-# watchlist and the Bank of Japan page show one number. Nothing is calculated here: it is a published figure.
+# Curated rows whose FRED series stopped (Japan's inflation in 2021, its producer prices in 2022, China's output in 2023) or never came: they are
+# read from the official series the platform banks each day (justhodl-tradingview/yearly_rows.py), as published or against the same
+# period a year before. China's is REAL growth, which is what its symbol means; the old series was output at current prices.
 PUBLISHED_CONTRACT = "published-yoy.v1"
-CENTRAL_BANKS_KEY = "data/central-banks.json"
 PUBLISHED_YOY = {
-    "JPIRYY": {"area": "JP", "series_id": "BIS:WS_LONG_CPI/M.JP.771", "stopped": "JPNCPIALLMINMEI",
-               "definition": "Japan consumer prices, change from a year before, as published by the BIS"},
+    "JPIRYY": {"frequency": "M", "stopped": "JPNCPIALLMINMEI", "url": "https://dashboard.e-stat.go.jp/en/"},
+    "JPPPIYY": {"frequency": "M", "stopped": "PITGCG01JPM661N", "url": "https://dashboard.e-stat.go.jp/en/"},
+    "JPEXPYY": {"frequency": "M", "stopped": "XTEXVA01JPM667N", "url": "https://data-explorer.oecd.org/"},
+    "CHIPYY": {"frequency": "Q", "stopped": "CHEPROINDMISMEI", "url": "https://data-explorer.oecd.org/"},
+    "CNGDPYY": {"frequency": "Q", "stopped": "CHNGDPNQDSMEI", "url": "https://data-explorer.oecd.org/"},
+    "CLGDPYY": {"frequency": "Q", "stopped": "CLVMNACSAB1GQCL", "url": "https://data.imf.org/en/datasets/IMF.STA:QNEA"},
 }
-# The BIS adds a month some weeks after the national office: counted from the first day of the month read.
-PUBLISHED_MAX_DAYS = 130
+# Counted from the first day of the period: a month is replaced within about four months, a quarter within nine and a half.
+PUBLISHED_MAX_DAYS = {"M": 130, "Q": 290}
 
 
 def finite(value):
@@ -109,31 +112,29 @@ def calendar_yoy(observations, series, now=None):
     }
 
 
-def published_yoy(doc, symbol, now=None):
-    """The yearly change a publisher states for one month, with that month kept; ValueError when it is not there."""
+def published_yoy(symbol, day, value, definition, now=None, prev=None):
+    """The row for one official yearly change with the period it is for; ValueError when it is not a usable reading."""
     current = now or datetime.now(timezone.utc)
     if current.tzinfo is None: raise ValueError("reading time must include timezone")
-    plan = PUBLISHED_YOY[symbol]
-    found = [r for r in (doc.get("rows") or []) if isinstance(r, dict) and r.get("area") == plan["area"]]
-    if len(found) != 1: raise ValueError("one row for the country required")
-    value, month = finite(found[0].get("cpi")), str(found[0].get("cpi_month") or "")
-    if value is None or not re.fullmatch(r"\d{4}-\d{2}", month): raise ValueError("no published value and month")
-    day = date.fromisoformat(month + "-01")
-    age = (current.date() - day).days
+    plan, number = PUBLISHED_YOY[symbol], finite(value)
+    first = date.fromisoformat(day)
+    if number is None or first.day != 1: raise ValueError("a value and the first day of its period required")
+    age = (current.date() - first).days
     if age < 0: raise ValueError("future observation")
-    stale = age > PUBLISHED_MAX_DAYS
+    limit = PUBLISHED_MAX_DAYS[plan["frequency"]]
+    stale = age > limit
     return {
-        "value": value, "prev": None, "chg_pct": None, "change_pp": None,
-        "unit": "% YoY", "source_unit": "Percent change from a year before", "frequency": "M",
-        "seasonal_adjustment": "Not Seasonally Adjusted", "series_id": plan["series_id"],
-        "definition": plan["definition"], "source_url": "https://data.bis.org/topics/CPI",
-        "observation_date": day.isoformat(), "comparison_date": day.replace(year=day.year - 1).isoformat(),
-        "asof": day.isoformat() + " YoY", "published_at": None, "provider_updated_at": None,
+        "value": number, "prev": finite(prev), "chg_pct": None,
+        "change_pp": round(number - finite(prev), 6) if finite(prev) is not None else None,
+        "unit": "% YoY", "source_unit": "Percent change from a year before", "frequency": plan["frequency"],
+        "seasonal_adjustment": "As the definition says", "series_id": CURATED_YOY[symbol],
+        "definition": definition, "source_url": plan["url"],
+        "observation_date": first.isoformat(), "comparison_date": first.replace(year=first.year - 1).isoformat(),
+        "asof": first.isoformat() + " YoY", "published_at": None, "provider_updated_at": None,
         "vintage": {"basis": "publisher's figure as read; revisions replace it"},
         "calculated_at": None, "contract_version": PUBLISHED_CONTRACT,
-        "calculation": {"formula": "published by the source", "calendar_join": "M", "annualized": False},
-        "quality": {"status": "stale" if stale else "fresh", "observation_age_days": age,
-                    "max_observation_age_days": PUBLISHED_MAX_DAYS,
+        "calculation": {"formula": "as the definition says", "calendar_join": plan["frequency"], "annualized": False},
+        "quality": {"status": "stale" if stale else "fresh", "observation_age_days": age, "max_observation_age_days": limit,
                     "freshness_basis": "observation_age_ceiling; release-calendar validation pending"},
         "status": "STALE" if stale else "LIVE", "sizing_eligible": False,
     }
@@ -150,10 +151,10 @@ def valid_published_row(row, symbol, now=None, require_evidence=True):
         current = now or datetime.now(timezone.utc)
         day, base = date.fromisoformat(row["observation_date"]), date.fromisoformat(row["comparison_date"])
         value = finite(row.get("value", row.get("v")))
-        if (row.get("series_id") != plan["series_id"] or row.get("unit") != "% YoY" or row.get("frequency") != "M"
+        if (row.get("series_id") != CURATED_YOY[symbol] or row.get("unit") != "% YoY" or row.get("frequency") != plan["frequency"]
                 or value is None or (base.year, base.month) != (day.year - 1, day.month)): return False
         if "v" in row and finite(row["v"]) != value: return False
-        if not 0 <= (current.date() - day).days <= PUBLISHED_MAX_DAYS: return False
+        if not 0 <= (current.date() - day).days <= PUBLISHED_MAX_DAYS[plan["frequency"]]: return False
         if (row.get("quality") or {}).get("status") != "fresh": return False
         if not require_evidence: return True
         proofs = row["evidence"]

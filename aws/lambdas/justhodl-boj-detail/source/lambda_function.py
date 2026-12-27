@@ -32,6 +32,7 @@ try:  # FRED first, the publisher's own number when FRED is missing or late (aws
     import direct_stand_in  # noqa: F401
 except Exception:  # noqa: BLE001 - it never blocks the engine
     pass
+import gzip
 import json
 import os
 import time
@@ -156,11 +157,26 @@ def read_existing(key):
         return None
 
 
+def bureau_inflation(now, max_age_days=130):
+    """(per cent, month) from the Statistics Bureau's own yearly change, all items; None when it is not there or old."""
+    try:
+        raw = s3.get_object(Bucket=S3_BUCKET, Key="data/warm/natstats/ns-japan/series.json.gz")["Body"].read()
+        day, value = next(s for s in json.loads(gzip.decompress(raw))["series"] if s["id"] == "0703010601010030000.M")["obs"][-1]
+        age = (now.date() - datetime.fromisoformat(day).date()).days
+        return (round(float(value), 2), day[:7]) if 0 <= age <= max_age_days else None
+    except Exception as e:
+        print("[boj-detail] Statistics Bureau inflation not read: " + str(e)[:120])
+        return None
+
+
 def fresh_inflation(obs, area, now, max_age_days=200):
     """Inflation over 12 months: (per cent, month, source).
 
     FRED's copy of the OECD index stopped (Japan's ends in June 2021), so an old index
-    is no reading. The central banks document carries the newest month from the BIS."""
+    is no reading. The Statistics Bureau's own figure comes first, then the BIS copy in the central banks document."""
+    own = bureau_inflation(now) if area == "JP" else None
+    if own:
+        return own[0], own[1], "Statistics Bureau of Japan"
     if obs and (now.date() - datetime.fromisoformat(obs[0][0]).date()).days <= max_age_days:
         return pct_change(obs, 365), obs[0][0][:7], "FRED"
     for row in (read_existing("data/central-banks.json") or {}).get("rows") or []:

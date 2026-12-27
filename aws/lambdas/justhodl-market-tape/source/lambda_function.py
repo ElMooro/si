@@ -162,7 +162,7 @@ def build_tape(now):
         if bus_time.tzinfo is None or not -300 <= (now - bus_time).total_seconds() <= 30 * 3600:
             raise ValueError("indicator bus publication stale or time unknown")
         bus = bus_doc.get("indicators") or {}
-        for symbol, label in (("CNGDPYY", "CN GDP nominal YoY"), ("USIRYY", "US CPI SA YoY")):
+        for symbol, label in (("CNGDPYY", "CN GDP real YoY"), ("USIRYY", "US CPI SA YoY")):
             row = bus.get(symbol) or {}
             if not valid_yoy_row(row, symbol, now):
                 gap = (bus_doc.get("gaps") or {}).get(symbol) or {}
