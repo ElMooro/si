@@ -26,12 +26,13 @@ test('each day says what it was, a missed one too', async () => {
   assert.equal(count(els['cd-days'].innerHTML, /data-day=/g), 4);
   const want = { '2026-12-27': /^It practiced 88 problems on Dec 27/, '2026-12-28': /^Something it learned proved useful on Dec 28/, '2026-12-29': /^No practice on Dec 29/, '2026-12-30': /^It practiced/ };
   for (const e of f.days) { api.open(e.day); assert.match(els['cd-say'].textContent, want[e.day]); assert.doesNotMatch(words(els), /undefined|NaN|\[object|null/, e.day); }
-  api.open('2026-12-28'); assert.match(els['cd-d-use'].innerHTML, /Go<\/b>: its own solved examples<small>4 more solved, 0 lost in 4 trials<\/small><\/span><b>in use/); assert.match(els['cd-d-use'].innerHTML, /PHP<\/b>.*thrown out/);
+  api.open('2026-12-28'); assert.match(els['cd-d-use'].innerHTML, /Go<\/b>: its own solved examples<small>4 more solved, 0 lost in 4 trials<\/small><\/span><b>in use/); assert.match(els['cd-d-use'].innerHTML, /PHP<\/b>.*thrown out/); assert.match(els['cd-d-use'].innerHTML, /Java<\/b>: its helper/); assert.match(els['cd-d-did'].innerHTML, /shown to its helper.*3 of 4/);
 });
 test('the score is what was measured, kind by kind', async () => {
   const { els, f } = await render();
   assert.match(els['cd-s-why'].innerHTML, new RegExp('^' + f.exam.now + ' of ' + f.exam.n)); assert.equal(count(els['cd-bars'].innerHTML, /class="cd-b"/g), 13);
   assert.match(els['cd-b-say'].textContent, f.verdict === 'better' ? /^Yes/ : /^Not measurably/);
+  assert.match(els['cd-b-why'].innerHTML, /In 1 kinds? its helper answers/); assert.match(els['cd-how'].innerHTML, /your September model/);
   const w = await render((d) => { d.verdict = 'worse'; }); assert.match(w.els['cd-b-say'].textContent, /^No, it does worse/);
 });
 test('text written by the AI is shown as text, never as page code', async () => {

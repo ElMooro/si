@@ -1,4 +1,4 @@
-/* jh-ai-code.js 1.0.0 - the coding side of "My AI model" on ai-progress.html (Khalid, 2026-12-27 14:00 UTC: "My ai should also learn
+/* jh-ai-code.js 1.1.0 - the coding side of "My AI model" on ai-progress.html (Khalid, 2026-12-27 14:00 UTC: "My ai should also learn
    and practice how to code EVERYTHING"). Reads data/code-ai.json, which its nightly practice writes (scripts/code_ai/daily.py).
    jh-reskin-skip: the colours carry a meaning. */
 (function () {
@@ -16,7 +16,7 @@
   function tile(a, b, c) { return '<div class="ap-t"><span>' + a + '</span><b>' + b + '</b><small>' + c + '</small></div>'; }
   function by(k) { return S.d.days.filter(function (e) { return e.day === k; })[0]; }
   function kind(k) { return S.d.kinds.filter(function (x) { return x.id === k; })[0] || { name: k }; }
-  function way(w) { return w.examples && w.lessons ? 'its own solved examples and its rules' : w.examples ? 'its own solved examples' : 'its own rules'; }
+  function way(w) { return w.helper ? 'its helper' : w.examples && w.lessons ? 'its own solved examples and its rules' : w.examples ? 'its own solved examples' : 'its own rules'; }
   function state(e) { return e.missed ? 'missed' : (e.adopted || []).length ? 'learned' : (e.practice || {}).asked ? 'nothing' : 'looked'; }
   var KEY = [['learned', 'Something it learned proved useful'], ['nothing', 'Practiced, nothing new proved useful yet'], ['looked', 'Exam only'], ['missed', 'No practice']];
 
@@ -38,7 +38,7 @@
     var p = e.practice || {}, A = e.adopted || [], left = (p.asked || 0) - (p.first || 0) - (p.fixed || 0);
     if (e.missed) return ['No practice on ' + dm(e.day) + '.', 'The nightly run didn’t happen or didn’t finish, so nothing changed.'];
     var did = p.asked ? 'It worked on ' + many(p.asked, 'problem') + ': ' + num(p.first) + ' right the first time, ' + num(p.fixed) + ' fixed after it read what went wrong, and ' + num(left) + ' not solved.' : '';
-    if (A.length) return ['Something it learned proved useful on ' + dm(e.day) + '.', did + ' ' + A.map(function (a) { return 'In ' + esc(kind(a.kind).name) + ', using ' + way(a.way) + ' solved ' + many(a.win, 'more problem') + ' and lost ' + num(a.loss) + ' in ' + many(a.asked, 'trial') + ', so it uses them from now on.'; }).join(' ')];
+    if (A.length) return [(A.some(function (a) { return !a.way.helper; }) ? 'Something it learned proved useful on ' : 'Its helper took over some work on ') + dm(e.day) + '.', did + ' ' + A.map(function (a) { return 'In ' + esc(kind(a.kind).name) + ', ' + way(a.way) + ' solved ' + many(a.win, 'more problem') + ' and lost ' + num(a.loss) + ' in ' + many(a.asked, 'trial') + ', so that is how it works from now on.'; }).join(' ')];
     if (p.asked) return ['It practiced ' + many(p.asked, 'problem') + ' on ' + dm(e.day) + '.', did + (e.lessons.length ? ' It wrote down ' + many(e.lessons.length, 'new rule') + ' from its mistakes.' : ' No new rule came out of it.')];
     return ['It took its exam on ' + dm(e.day) + '.', e.exam ? num(e.exam.now) + ' of ' + num(e.exam.n) + ' right.' : 'No practice that day.'];
   }
@@ -48,6 +48,7 @@
     $('cd-say').textContent = h[0]; $('cd-why').innerHTML = h[1];
     if (e.missed) { ['did', 'rules', 'use', 'exam'].forEach(function (k) { $('cd-d-' + k).innerHTML = row('Nothing that day.'); }); return; }
     o = S.d.kinds.filter(function (k) { return K[k.id]; }).map(function (k) { var x = K[k.id]; return row(esc(k.name), (x.first + x.fixed) + ' of ' + x.asked, x.fixed ? x.fixed + ' only after a repair' : ''); });
+    if (e.taught) o.push(row('Problems it had given up on, shown to its helper', num(e.taught.ok) + ' of ' + num(e.taught.asked), 'the solved ones went into its library'));
     if (p.again) o.push(row('Problems it had failed before', num(p.again_ok) + ' of ' + num(p.again), 'solved this time'));
     $('cd-d-did').innerHTML = o.join('') || row('No practice, only the exam.');
     $('cd-d-rules').innerHTML = (e.lessons || []).map(function (x) { return row(esc(x.text), null, esc(kind(x.kind).name)); }).join('') || row('No new rule.');
@@ -63,17 +64,18 @@
     $('cd-s-say').textContent = x.n ? 'It gets ' + pct(x.now, x.n) + ' of 100 exam problems right on the first try.' : 'Its first exam is still to come.';
     $('cd-s-why').innerHTML = x.n ? num(x.now) + ' of ' + num(x.n) + ' problems it has never practiced on. Each answer is run, not read: it counts only when the program does what was asked.' : 'The score comes from running its answers.';
     chips('cd-s-c', [['language', 'Languages'], ['work', 'Kinds of work']], S.g, function (k) { S.g = k; score(); });
+    var hp = K.some(function (k) { return k.helper != null; });
     $('cd-bars').innerHTML = K.map(function (k) {
       var e = k.exam, a = pct(e.now, e.n), f = pct(e.first, e.n);
-      return '<div class="cd-b" role="img" aria-label="' + esc(k.name) + ': ' + e.now + ' of ' + e.n + ' right today, ' + e.first + ' on the first day"><span>' + esc(k.name) + '</span><div><i style="width:' + a + '%"></i><u style="left:' + f + '%"></u></div><b>' + e.now + ' of ' + e.n + '</b></div>';
+      return '<div class="cd-b" role="img" aria-label="' + esc(k.name) + ': ' + e.now + ' of ' + e.n + ' right today, ' + e.first + ' on the first day"><span>' + esc(k.name) + '</span><div><i style="width:' + a + '%"></i><u style="left:' + f + '%"></u>' + (k.helper != null ? '<s style="left:' + pct(k.helper, e.n) + '%"></s>' : '') + '</div><b>' + e.now + ' of ' + e.n + '</b></div>';
     }).join('');
-    $('cd-s-note').innerHTML = x.n ? 'The bar is today, the white line its first day. One kind has only ' + Math.min.apply(null, S.d.kinds.filter(function (k) { return k.exam; }).map(function (k) { return k.exam.n; })) + ' to 28 problems, so a few points either way can be luck.' : '';
+    $('cd-s-note').innerHTML = x.n ? 'The bar is today, the white line your September model on its first day' + (hp ? ', the orange dot its helper alone' : '') + '. One kind has only ' + Math.min.apply(null, S.d.kinds.filter(function (k) { return k.exam; }).map(function (k) { return k.exam.n; })) + ' to 28 problems, so a few points either way can be luck.' : '';
   }
 
   function better() {
     var x = S.d.exam, v = S.d.verdict, t = S.d.totals;
     $('cd-b-say').textContent = { better: 'Yes, by more than luck.', worse: 'No, it does worse than on its first day.', same: 'Not measurably, so far.', none: 'Nothing to compare yet.' }[v] || '';
-    $('cd-b-why').innerHTML = !x.n ? '' : (x.win + x.loss ? 'Next to the copy from its first day, it now solves ' + many(x.win, 'exam problem') + ' that copy got wrong, and fails ' + num(x.loss) + ' that copy got right.' : 'It still answers every exam problem as it did on its first day.') + (t.adopted ? ' What it learned is in use in ' + num(t.adopted) + ' of ' + S.d.kinds.length + ' kinds of coding.' : ' Nothing it learned has earned its place yet.');
+    $('cd-b-why').innerHTML = !x.n ? '' : (x.win + x.loss ? 'Next to the copy from its first day, it now solves ' + many(x.win, 'exam problem') + ' that copy got wrong, and fails ' + num(x.loss) + ' that copy got right.' : 'It still answers every exam problem as it did on its first day.') + (t.adopted ? ' What it learned is in use in ' + num(t.adopted) + ' of ' + S.d.kinds.length + ' kinds of coding.' : ' Nothing it learned has earned its place yet.') + (t.helped ? ' In ' + many(t.helped, 'kind') + ' its helper answers, because it clearly won the trials there.' : '') + (S.d.helper_exam ? ' The helper alone gets ' + num(S.d.helper_exam.now) + ' of ' + num(S.d.helper_exam.n) + ' on the same exam.' : '');
     line();
     $('cd-b-note').innerHTML = 'It counts as better only when luck would give such a result less than once in 100 times.';
   }
@@ -94,7 +96,7 @@
   function totals() {
     var t = S.d.totals;
     $('cd-t-sub').textContent = 'since ' + dm(S.d.start) + ', ' + many(t.days, 'day');
-    $('cd-tiles').innerHTML = tile('Problems practiced', num(t.asked), num(t.first) + ' right the first time, ' + num(t.fixed) + ' after a repair') + tile('Solutions it keeps', num(t.solved), 'its own answers that ran correctly') + tile('Rules from its mistakes', num(t.lessons), 'in its own words') + tile('Days it practiced', t.studied + ' of ' + t.days, num(t.machine_hours) + ' machine hours in all, free');
+    $('cd-tiles').innerHTML = tile('Problems practiced', num(t.asked), num(t.first) + ' right the first time, ' + num(t.fixed) + ' after a repair') + tile('Solutions it keeps', num(t.solved), (t.september ? 'and ' + num(t.september) + ' from September' : 'its own answers that ran correctly') + (t.taught ? ', ' + num(t.taught) + ' from its helper' : '')) + tile('Rules from its mistakes', num(t.lessons), 'in its own words') + tile('Days it practiced', t.studied + ' of ' + t.days, num(t.machine_hours) + ' machine hours in all, free');
   }
 
   function rules() {
@@ -112,10 +114,10 @@
   }
 
   function how() {
-    var m = S.d.model || {};
+    var m = S.d.models || {}, own = (m.own || {}).label, help = (m.helper || {}).label;
     $('cd-how').innerHTML = ['<b>Every night</b> it gets new problems in ' + S.d.kinds.filter(function (k) { return k.group === 'language'; }).length + ' programming languages and ' + S.d.kinds.filter(function (k) { return k.group === 'work'; }).length + ' kinds of work, more of what it fails most.', '<b>Each answer is run.</b> When it fails, it reads the error and tries again, up to three times. A mistake it repairs becomes a rule.',
       '<b>What it learned has to earn its place.</b> Its solved examples and rules are used in a kind of coding only after they solved more problems in trials.', '<b>The exam never changes</b> and it never practices on it. A copy from its first day stays as it was, for comparison.',
-      '<b>Its brain is a free public model</b>' + (m.label ? ' (' + esc(m.label) + ')' : '') + '. That model stays as it is; what your AI learns is kept beside it.', '<b>It can’t</b> match the big paid coding models, and it does best on small, clear jobs. It never sees your keys or notes, its code runs without internet, and nothing it writes goes into JustHodl.'].map(function (x) { return '<li>' + x + '</li>'; }).join('');
+      '<b>It starts from ' + esc(own || 'your September model') + '.</b> That model stays as it is; what it learns is kept beside it, with the problems it solved in September.', '<b>It has a helper' + (help ? ', ' + esc(help) : '') + '.</b> The helper solves what the first one gives up on, and answers itself only in kinds where it clearly wins the trials.', '<b>It can’t</b> match the big paid coding models, and it does best on small, clear jobs. It never sees your keys or notes, its code runs without internet, and nothing it writes goes into JustHodl.'].map(function (x) { return '<li>' + x + '</li>'; }).join('');
   }
 
   function show(code) {

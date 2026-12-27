@@ -33,7 +33,7 @@ def main():
             rows = list(ex.map(lambda k: json.loads(s3.get_object(Bucket=N.PRIVATE, Key=k)["Body"].read()), keys))
         hard = N.get(N.HARD, {"tasks": []})["tasks"]
         D = T.shelves("/tmp/code-ai-data", ["python"], hard)
-        asks = {t["id"]: t["ask"] for t in D["practice"]["python"]}
+        asks = {t["id"]: T.ask_of(t) for t in D["practice"]["python"]}
         kept_out = [plain(t["words"])[:160] for s in ("trial", "exam") for t in D[s]["hard"]]
         he = {plain(t["words"])[:90] for t in D["exam"]["python"]}
         best, why = {}, collections.Counter()
