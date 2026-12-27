@@ -61,7 +61,7 @@ jobs:
         env:
           ARGS: ${{ inputs.args }}
           PYTHONPATH: /tmp/aws-client
-        run: python3 scripts/code_ai/daily.py plan --out /tmp/plan ${ARGS:---once --exam auto --practice 90 --trials 4}
+        run: python3 scripts/code_ai/daily.py plan --out /tmp/plan ${ARGS:---once --exam auto --practice 90 --trials 3 --teach 15 --shards 5}
       - uses: actions/upload-artifact@v4
         with: {name: code-ai-plan, path: /tmp/plan, retention-days: 3}
   work:

@@ -134,7 +134,7 @@ def plan(state, lib, D, day, practice, trials, exam, shards, only=None, teach=0)
         for k in kinds:
             if sit == "now" and (k not in state["ways"] or state["ways"][k].get("helper")):   # still the first-day copy, or the helper, whose exam is known
                 continue
-            for t in D["exam"][k][: T.EXAM_N[k] + (8 if k in ("debug", "tests", "read") else 0)]:
+            for t in paper(D, k) if sit == "now" else missing(state, D, sit, k):
                 items.append({"do": "exam", "task": t, "way": way_of(state, k) if sit == "now" else K.PLAIN, "sitting": sit, "who": "helper" if sit == "helper" else "own"})
     for x in items:
         x.setdefault("who", "own")
@@ -176,11 +176,22 @@ def way_of(state, k):
     return state["ways"].get(k) or K.PLAIN
 
 
-def which_exam(state, day):
-    """The first sitting once, before anything was learned; after that every Sunday."""
-    if not state["exam"]["first"]:
-        return "first" if state["exam"]["helper"] else "first+helper"
-    if date.fromisoformat(day).weekday() == 6 and any(not w.get("helper") for w in state["ways"].values()) and not any(s["day"] == day for s in state["exam"]["sittings"]):
+def paper(D, k):
+    """The exam problems of a kind: always the same ones."""
+    return D["exam"][k][: T.EXAM_N[k] + (8 if k in ("debug", "tests", "read") else 0)]
+
+
+def missing(state, D, sit, k):
+    have = (state["exam"][sit].get(k) or {}).get("r", {})
+    return [t for t in paper(D, k) if t["id"] not in have and t["id"] not in state.get("no_exam", [])]
+
+
+def which_exam(state, D, day):
+    """The first sitting of both models once, until every problem was answered; after that what it learned is examined every Sunday."""
+    left = [sit for sit in ("first", "helper") if any(missing(state, D, sit, k) for k in T.KINDS)]
+    if left:
+        return "+".join(left)
+    if date.fromisoformat(day).weekday() == 6 and any(not w.get("helper") for w in state["ways"].values()) and not any(s["day"] == day and s.get("sat") for s in state["exam"]["sittings"]):
         return "now"
     return ""
 
@@ -194,7 +205,7 @@ def cmd_plan(a):
         work = []
         print("this day is already done")
     else:
-        work = plan(state, lib, D, day, a.practice, a.trials, which_exam(state, day) if a.exam == "auto" else a.exam, a.shards, a.only.split(",") if a.only else None, a.teach)
+        work = plan(state, lib, D, day, a.practice, a.trials, which_exam(state, D, day) if a.exam == "auto" else a.exam, a.shards, a.only.split(",") if a.only else None, a.teach)
     os.makedirs(a.out, exist_ok=True)
     for i, w in enumerate(work):
         json.dump({"day": day, "shard": i, "who": w[0], "nightly": a.once, "items": w[1]}, open("%s/plan-%d.json" % (a.out, i), "w"))
@@ -388,6 +399,7 @@ def keep(state, lib, R):
             if state["ways"].get(k) != K.arm(i):
                 state["ways"][k] = K.arm(i)
                 e["adopted"].append({"kind": k, "way": K.arm(i), "win": tr[i]["win"], "loss": tr[i]["loss"], "asked": tr[i]["asked"]})
+    state["no_exam"] = sorted({*state.get("no_exam", []), *(x["id"] for r in R for x in r["rows"] if x["do"] == "exam" and x.get("skip"))})
     exams(state, rows, day, e)
 
 
@@ -402,18 +414,19 @@ def exams(state, rows, day, e):
             if not z:
                 continue
             if sit != "now":
-                X[sit].setdefault(k, {"day": day, "r": z})
+                r = X[sit].setdefault(k, {"day": day, "r": {}})["r"]
+                r.update({i: v for i, v in z.items() if i not in r})           # what a machine had no time for is added later; what stands stays
             else:
                 X["now"][k] = {"day": day, "r": z, "way": next(x["way"] for x in got if x["kind"] == k)}
-        if sit == "first":
-            for k, v in X["first"].items():
-                X["now"].setdefault(k, {"day": v["day"], "r": dict(v["r"]), "way": K.PLAIN})
+    for k, v in X["first"].items():
+        if k not in state["ways"] or k not in X["now"]:                       # nothing it learned is in use there: it is still the first-day copy
+            X["now"][k] = {"day": v["day"], "r": dict(v["r"]), "way": K.PLAIN}
     for k, w in state["ways"].items():
         if w.get("helper") and X["helper"].get(k):                            # there the helper answers now, and its exam is known
             X["now"][k] = {"day": X["helper"][k]["day"], "r": dict(X["helper"][k]["r"]), "way": w}
     if X["first"] and (json.dumps(X["now"]) != was or any(x["do"] == "exam" for x in rows)):
         c = compare(X)
-        X["sittings"] = [s for s in X["sittings"] if s["day"] != day] + [dict(day=day, **{q: c[q] for q in ("n", "first", "now", "win", "loss", "p")})]
+        X["sittings"] = [s for s in X["sittings"] if s["day"] != day] + [dict(day=day, sat=any(x["do"] == "exam" and x["sitting"] == "now" for x in rows), **{q: c[q] for q in ("n", "first", "now", "win", "loss", "p")})]
         e["exam"] = {q: c[q] for q in ("n", "first", "now", "win", "loss", "p")}
 
 

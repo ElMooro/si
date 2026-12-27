@@ -165,6 +165,18 @@ class Nights(unittest.TestCase):
         with self.assertRaises(AssertionError):
             N.keep(st, lib, night([row("he/go/3", "go", True, do="teach")], "2026-12-30", "helper"))
 
+    def test_an_exam_cut_short_is_finished_later_and_never_rewritten(self):
+        D = {s: {k: [] for k in T.KINDS} for s in ("practice", "trial", "exam")}
+        D["exam"]["go"] = [{"id": "he/go/%d" % i, "kind": "go"} for i in range(20)]
+        st, lib = N.fresh_state(), {"solved": [], "lessons": []}
+        self.assertEqual(N.which_exam(st, D, "2026-12-28"), "first+helper")
+        ex = lambda ids, ok: [dict(do="exam", id="he/go/%d" % i, kind="go", ok=ok, sitting="first", way=K.PLAIN) for i in ids]  # noqa: E731
+        N.keep(st, lib, night(ex(range(5), True) + [dict(do="exam", id="he/go/13", kind="go", skip=1)]))
+        self.assertEqual([t["id"] for t in N.missing(st, D, "first", "go")], ["he/go/%d" % i for i in range(5, 13)])
+        N.keep(st, lib, night(ex(range(3, 13), False), "2026-12-29"))
+        self.assertEqual((N.compare(st["exam"])["n"], N.compare(st["exam"])["first"]), (13, 5))
+        self.assertEqual(N.which_exam(st, D, "2026-12-29"), "helper")
+
     def test_better_needs_more_than_luck(self):
         X = {"first": {"go": {"day": "d", "r": {str(i): i >= 9 for i in range(20)}}}, "now": {"go": {"day": "d", "r": {str(i): i >= 5 for i in range(20)}}}}
         self.assertEqual(N.verdict(N.compare(X)), "same")                    # 4 won, 0 lost: one in sixteen
