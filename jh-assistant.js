@@ -24,7 +24,7 @@
   }
   function answer(a, n, t) {
     var o = '<div class="as-a">';
-    (a.parts || []).forEach(function (p, i) { o += '<p' + (i ? '' : ' class="first"') + '>' + esc(p.t) + cites(p.f, n) + (p.v === 'confirmed' ? ' <span class="as-tag confirmed">confirmed by JustHodl</span>' : p.v === 'unchecked' ? ' <span class="as-tag">not checked</span>' : '') + '</p>'; });
+    (a.parts || []).forEach(function (p, i) { o += '<p' + (i ? '' : ' class="first"') + '>' + esc(p.t) + cites(p.f, n) + (p.v === 'confirmed' ? ' <span class="as-tag confirmed">confirmed by JustHodl</span>' : p.v === 'figure' ? ' <span class="as-tag confirmed">figure confirmed</span> <span class="as-tag">reason not checked</span>' : p.v === 'unchecked' ? ' <span class="as-tag">not checked</span>' : '') + '</p>'; });
     if (a.plain && !a.empty) o += '<p class="as-warn">These are the readings themselves. The sentences I wrote about them had figures I couldn’t back up, so I left them out.</p>';
     else if (a.dropped) o += '<p class="as-warn">I left out ' + many(a.dropped, 'sentence') + ' because a figure in it wasn’t in the data.</p>';
     if ((a.missing || []).length) o += '<p class="as-warn">I couldn’t read ' + esc(a.missing.join(', ')) + ' just now.</p>';

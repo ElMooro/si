@@ -28,10 +28,17 @@ test('it knows what a price is called, and works out years, records and days its
 });
 test('web figures against the charts: confirmed, contradicted, or not to be checked', async () => {
   const seen = Date.parse('2026-12-26T12:00Z'), say = async (t) => (await check(t, { seen, get, now: NOW })).v, ten = TEN[TEN.length - 1][1];
-  for (const [t, v] of [[`Gold fell 3% on Thursday to ${money(LAST)} an ounce.`, 'confirmed'], ['Gold rose 3% on Thursday.', 'contradicted'], [`Gold settled at ${money(LAST * .7)} on Thursday.`, 'contradicted'], [`Gold falls below ${money(LAST * 1.4)} for the first time since July`, 'contradicted'], ['Gold could hit $9,000 next year.', 'unchecked'],
+  for (const [t, v] of [[`Gold fell 3% on Thursday to ${money(LAST)} an ounce.`, 'confirmed'], ['Gold rose 3% on Thursday.', 'contradicted'], [`Gold settled at ${money(LAST * .7)} on Thursday.`, 'contradicted'], [`Gold falls below ${money(LAST * 1.4)} for the first time since July`, 'unchecked'], ['Gold could hit $9,000 next year.', 'unchecked'],
     [`The 10-year Treasury yield stood at ${ten.toFixed(2)}% on Thursday.`, 'confirmed'], [`The 10-year Treasury yield stood at ${(ten + 1).toFixed(2)}% on Thursday.`, 'contradicted'], ['US inflation was 3% in November 2026.', 'confirmed'], ['US inflation was 6% in November 2026.', 'contradicted'],
     ["India's gold imports fell 30% in November.", 'unchecked'], ['UK inflation was 6% in November 2026.', 'unchecked'], ['Gold ETFs lost 5% this week.', 'unchecked'], ['Honda shares fell 4% on Thursday.', 'unchecked'], ['Gold bars weighing 400 ounces were stolen.', 'unchecked'], ['Gold was at $300 in March 1999.', 'unchecked'], ['Gold will be at $2,000 in 2031.', 'unchecked']]) assert.equal(await say(t), v, t);
   const r = await check('Gold rose 3% on Thursday.', { seen, get, now: NOW }); assert.match(r.own, /Gold went from .* -3%/); assert.equal(r.series.chart, 'GC1!');
+});
+test('it calls the web wrong only when it can be sure of it', async () => {
+  const seen = Date.parse('2026-12-24T12:00Z'), J = days('2026-10-01', '2026-12-24', (i, t) => (t < Date.UTC(2026, 11, 1) ? 3000 - i * 5 : 2800 + (i % 3))), g = async (s) => (s.id === 'GC=F' ? J : PX[s.id] || null), say = async (t) => (await check(t, { seen, get: g, now: NOW })).v;
+  const L = J[J.length - 1][1], mtd = (L / J.filter((x) => x[0] < Date.UTC(2026, 11, 1)).pop()[1] - 1) * 100;
+  assert.equal(await say(`Gold is ${mtd < 0 ? 'down' : 'up'} ${Math.abs(mtd).toFixed(1)}% since the start of the month.`), 'confirmed', 'counted from the first, not over thirty days');
+  for (const t of ['Gold fell from $5,000 to $1,600 in three months: will it happen again?', 'Gold has gained 9% on average in December since 1950.', 'Bulls remain optimistic about a rise to $5,000 for gold.', 'Why I buy when gold drops below $1,900.', 'Gold falls below $4,000 for the first time since July.', 'The personal consumption price index showed inflation of 9.9%.']) assert.notEqual(await say(t), 'contradicted', t);
+  assert.equal(await say('Gold traded at $4,900 an ounce on Tuesday.'), 'contradicted', 'a plain wrong figure is still called wrong'); assert.equal(await say('Gold plunged 20% on Wednesday.'), 'contradicted');
 });
 test('the web is read as material: only public https pages, no page gives orders, no private words in a search', async () => {
   const web = new W.Web({ fetch: async () => { throw new Error('must not be asked'); }, lookup: async (h) => [{ address: /inside/.test(h) ? '10.0.0.8' : '93.184.216.34' }] });
