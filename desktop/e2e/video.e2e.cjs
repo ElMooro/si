@@ -13,9 +13,10 @@ fs.writeFileSync(path.join(dir, 'speech.wav'), process.env.JH_SPEECH ? fs.readFi
 let bad = 0;
 const check = (name, ok, x) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}  ${x === undefined ? '' : JSON.stringify(x).slice(0, 700)}`); };
 app.on('window-all-closed', () => {});
-setTimeout(() => { console.log('FAIL  finished in time'); app.exit(1); }, (real ? 14 : 4) * 60000);
+setTimeout(() => { console.log('FAIL  finished in time'); app.exit(1); }, (real ? 17 : 4) * 60000);
 app.whenReady().then(async () => {
   const v = new Videos({ BrowserWindow, session, net, log: (x) => console.log('log ' + x), libDir: path.join(__dirname, '..', 'build', 'listen'), modelDir: real ? path.join(dir, 'model') : null, standIn: dir, realWriter: real });
+  v.better = process.env.JH_VIDEO_BETTER === '1';                                              // the larger free speech model beside the small one
   let r = await v.read('capt0000001');
   check('captions somebody wrote are read', r.stage === 'done' && r.how === 'captions' && !r.auto && r.segs.length === 2 && r.segs[0][2] === 'Bank reserves fell again' && r.meta.title === 'A test video' && r.meta.published === '2026-12-01', r);
   r = await v.read('auto0000001'); check('automatic captions are read and marked so', r.stage === 'done' && r.auto && r.segs.length === 2, r.how);
@@ -29,6 +30,7 @@ app.whenReady().then(async () => {
   check('a video without captions is listened to and written out', r.stage === 'done' && r.how === 'listened' && text.length > 5, { r, steps, s: Math.round((Date.now() - t0) / 1000) });
   if (!real) { const last = r.segs && r.segs[r.segs.length - 1]; check('all of its sound was heard', !!last && Math.abs((last[0] + last[1]) / 1000 - SECONDS) < 2.5, last); }
   if (real && process.env.JH_SPEECH_SAYS) { const want = process.env.JH_SPEECH_SAYS.split(','); check('the words are right', want.every((w) => text.toLowerCase().includes(w)), text); }
+  if (v.better) check('the larger model wrote it and the small one is the second reading', r.by === 'parakeet' && r.second.length > 0, { by: r.by, note: r.note, second: (r.second || []).map((s) => s[2]).join(' ') });
   check('one window at a time, none left open', BrowserWindow.getAllWindows().length === 0, BrowserWindow.getAllWindows().length);
   app.exit(bad ? 1 : 0);
 });

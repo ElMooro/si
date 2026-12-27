@@ -6,6 +6,8 @@
 //   GET  /owner-api/brain-videos            -> {videos:[…], queue:[…]}
 //   GET  /owner-api/brain-videos?id=<id>    -> {video, lines:[[ms, text]], text}
 //   PUT  {save:{id,title,channel,published,seconds,lang,auto,how,segs:[[ms,ms,text]]}}   once per video; the same one is not saved twice
+//   PUT  {check:{id, doubts, agree, compared, second, cover}}   what a second reading on his computer found; the words stay as they are
+//   PUT  {better:true|false}   his yes to the larger free speech model on his computers (one download of about 650 MB on each)
 //   PUT  {want:<id>, title} | {failed:<id>, why, kind} | {forget:<id>} | {remove:<id>}   the list a phone leaves for the computer
 const ID = /^[A-Za-z0-9_-]{11}$/;
 export const MOST_BYTES = 4000000, SHELF_BYTES = 16000000, PART_LINES = 360, PART_CHARS = 60000;
@@ -43,6 +45,41 @@ export function lines(segs) {
   return out;
 }
 
+// ---- is it written down right? (Khalid, 2026-12-27: "Same for youtube transcript make sure its accurate . Accuracy is very very
+// important there. Bcs my financial ai can learn a lot from my brain notes") The app on his computer listens to the sound as a second
+// reading and says where the two differ on a number, a name, a ticker or a word that turns a sentence round. Each place is kept beside
+// the text, never put into it. A mark says that the writing may be wrong, never that the speaker is.
+export const KINDS = ["number", "name", "ticker", "words"], SOURCES = { captions: "captions the channel wrote", auto: "YouTube's automatic captions", listened: "listened to on his computer" };
+export function doubtsOf(ls, list) {
+  const out = [], seen = new Set();
+  for (const d of Array.isArray(list) ? list : []) {
+    const l = d && Number.isInteger(d.line) ? ls[d.line] : null;
+    if (!l || !Number.isInteger(d.from) || !Number.isInteger(d.to) || d.from < 0 || d.to <= d.from || d.to - d.from > 300 || d.to > l[1].length || !KINDS.includes(d.kind)) continue;
+    const said = l[1].slice(d.from, d.to), passage = String(d.passage || ""), maybe = str(d.maybe, 160);
+    if (said !== d.said || !maybe || maybe === said || passage.length > 300 || !passage.includes(said) || !l[1].includes(passage) || seen.has(d.line + ":" + d.from)) continue;
+    seen.add(d.line + ":" + d.from);
+    out.push({ line: d.line, from: d.from, to: d.to, at: Math.max(0, Math.round(+d.at || l[0])), said, maybe, kind: d.kind, why: str(d.why, 40), sure: d.sure === 2 ? 2 : 1, passage });
+    if (out.length >= 1500) break;
+  }
+  return out.sort((a, b) => a.line - b.line || a.from - b.from);
+}
+const share = (x) => (Number.isFinite(x) && x >= 0 && x <= 1 ? Math.round(x * 1000) / 1000 : null);
+function checkOf(c, doubts, now, had) {
+  const w = (x, k) => (Array.isArray(x) ? x : []).slice(0, 60).map((g) => Object.fromEntries(k.filter((f) => Number.isFinite(g && g[f])).map((f) => [f, Math.max(0, Math.round(g[f]))]))), v = c.cover && typeof c.cover === "object" ? c.cover : {};
+  const full = !!c.second;
+  return { at: now, level: full ? 2 : 1, tries: Math.min(9, ((had && had.tries) || 0) + (c.tried ? 1 : 0)), why: full ? "" : str(c.why, 200), second: str(c.second, 60), agree: full ? share(c.agree) : null, doubts: doubts.length,
+    share: share(v.share), gaps: w(v.gaps, ["from", "to", "heard"]), twice: w(v.twice, ["at", "words"]) };
+}
+// what each note carries for the AI's reader: `doubt`, the sentences to leave out (letter by letter as they stand in the text), and
+// `doubts`, the same places with their time, what was written and what the second reading heard. No `doubt` at all: not checked yet.
+export function marked(note, doubts, check) {
+  if (!check) return note;
+  const mine = doubts.filter((d) => note.text.includes(d.passage)), other = check.level === 2 && check.agree < 0.5;   // other: the second listener heard different words altogether, so no line of it is to be learned from
+  const lines = other ? note.text.split("\n").slice(2).flatMap((l) => l.match(/[\s\S]{1,300}(?=\s|$)/g) || []).map((l) => l.trim()).filter(Boolean) : [];
+  return { ...note, doubt: [...new Set([...lines, ...mine.map((d) => d.passage)])], doubts: mine.map((d) => ({ at: d.at, said: d.said, maybe: d.maybe, kind: d.kind, why: d.why, sure: d.sure })), checked: check.at, compared: check.level === 2, agree: check.agree };
+}
+const sourceOf = (v) => (v.how === "listened" ? "listened" : v.auto ? "auto" : "captions");
+
 export function notesOf(v, ls, created) {
   const parts = []; let n = 0, size = 0, cur = [];
   for (const [, t] of ls) {
@@ -53,13 +90,13 @@ export function notesOf(v, ls, created) {
   if (cur.length) parts.push(cur);
   return parts.map((p, i) => ({
     id: "yt-" + v.id + "-" + (i + 1), kind: "video", cat: "video", pinned: !!v.pinned, created: created + i,
-    source: "YouTube: " + (v.channel || "unknown channel"), video: v.id, about: { title: v.title, channel: v.channel, published: v.published, part: i + 1, parts: parts.length },
+    source: "YouTube: " + (v.channel || "unknown channel"), video: v.id, words_from: SOURCES[sourceOf(v)], about: { title: v.title, channel: v.channel, published: v.published, part: i + 1, parts: parts.length },
     text: "Video: “" + (v.title || v.id) + "” by " + (v.channel || "an unknown channel") + (v.published ? ", " + v.published : "") + (parts.length > 1 ? " (part " + (i + 1) + " of " + parts.length + ")" : "") + ". What the video says, not Khalid’s own words.\n\n" + p.join("\n"),
   }));
 }
 
 const read = async (env, key, empty) => { const raw = await env.USER_DATA.get(key); return raw ? JSON.parse(raw) : empty; };
-async function index(env, k) { const d = await read(env, k.index, {}); return { videos: Array.isArray(d.videos) ? d.videos : [], queue: Array.isArray(d.queue) ? d.queue : [] }; }
+async function index(env, k) { const d = await read(env, k.index, {}); return { videos: Array.isArray(d.videos) ? d.videos : [], queue: Array.isArray(d.queue) ? d.queue : [], better: d.better === true }; }
 async function shelve(env, k, change) {
   let notes = change(await read(env, k.shelf, []));
   notes.sort((a, b) => b.created - a.created);
@@ -125,6 +162,23 @@ export async function brainVideos(request, env, url, { resolveIdentity, storeFor
     } else if (f === "failed") { if (had) Object.assign(had, { why: str(b.why, 300), kind: str(b.kind, 20), tried: now(), tries: (had.tries || 0) + 1 }); } else ix.queue = ix.queue.filter((q) => q.id !== id);
     await keep();
     return say(200, { ok: true, queue: ix.queue });
+  }
+  if (typeof b.better === "boolean") { ix.better = b.better; await keep(); return say(200, { ok: true, better: ix.better }); }
+  if (b.check) {
+    const c = b.check, id = String(c.id), doc = ID.test(id) ? await read(env, k.one(id), null) : null, was = ix.videos.find((v) => v.id === id);
+    if (!doc || !was) return say(404, { error: "not written out yet" });
+    if (doc.video.check && doc.video.check.level === 2 && !c.second) return say(200, { ok: true, check: doc.video.check });   // a full check is not undone by a small one
+    const doubts = doubtsOf(doc.lines, c.doubts), check = checkOf(c, doubts, now(), doc.video.check);
+    doc.video.check = check; doc.doubts = doubts; was.check = { at: check.at, level: check.level, tries: check.tries, doubts: check.doubts, agree: check.agree, share: check.share };
+    await env.USER_DATA.put(k.one(id), JSON.stringify(doc));
+    await shelve(env, k, (all) => all.map((x) => {
+      if (x.video !== id) return x;
+      const y = marked({ ...x, words_from: SOURCES[sourceOf(doc.video)] }, doubts, check);
+      // the notes' reader looks at a note again only when it is newer, so one whose marks changed gets a new time
+      return JSON.stringify(y.doubt) === JSON.stringify(x.doubt || []) ? y : { ...y, created: check.at + ((x.about && x.about.part) || 1) - 1 };
+    }));
+    await keep();
+    return say(200, { ok: true, check, doubts });
   }
   const s = b.save;
   if (!s || typeof s !== "object" || !ID.test(String(s.id))) return say(400, { error: "send one thing to do" });

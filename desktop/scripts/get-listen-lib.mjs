@@ -11,9 +11,9 @@ import { fileURLToPath } from 'node:url';
 const out = join(dirname(fileURLToPath(import.meta.url)), '..', 'build', 'listen');
 const PACKS = [
   { url: 'https://registry.npmjs.org/@huggingface/transformers/-/transformers-4.3.2.tgz', sha512: 'V3+dqf3iWlRYJ9I9GreM3zGQd0lAXnnoPeddmkOQYWAEE4l/+Fi6p7tx/qVUJlKQgLXGim2W76rTOzz+eC0i7g==', files: ['dist/transformers.min.js'] },
-  { url: 'https://registry.npmjs.org/onnxruntime-web/-/onnxruntime-web-1.31.0-dev.20260914-8d85527a0.tgz', sha512: 'Iy7rtadoBgxS/LLvDr3QW38DB1PNXRnr0GJMcL0TAt7c9qjgVQl83UlGCVyeAnK2InpmW8Uc3PL8XIuqtDeF6g==', files: ['dist/ort-wasm-simd-threaded.asyncify.mjs', 'dist/ort-wasm-simd-threaded.asyncify.wasm'] },
+  { url: 'https://registry.npmjs.org/onnxruntime-web/-/onnxruntime-web-1.31.0-dev.20260914-8d85527a0.tgz', sha512: 'Iy7rtadoBgxS/LLvDr3QW38DB1PNXRnr0GJMcL0TAt7c9qjgVQl83UlGCVyeAnK2InpmW8Uc3PL8XIuqtDeF6g==', files: ['dist/ort.webgpu.min.mjs', 'dist/ort-wasm-simd-threaded.asyncify.mjs', 'dist/ort-wasm-simd-threaded.asyncify.wasm'] },
 ];
-const stamp = join(out, 'from.json'), want = JSON.stringify(PACKS.map((p) => p.sha512));
+const stamp = join(out, 'from.json'), want = JSON.stringify(PACKS.map((p) => [p.sha512, p.files]));
 if (existsSync(stamp) && readFileSync(stamp, 'utf8') === want) { console.log('speech library already in build/listen/'); process.exit(0); }
 mkdirSync(out, { recursive: true });
 for (const p of PACKS) {

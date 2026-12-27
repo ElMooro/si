@@ -31,7 +31,6 @@
       v = g[0]; at = g[1];
       if ((v === 19 || v === 20) && (two(at) || [0])[0] >= 10 && near(at - 1)) { var y = two(at); return { v: String(v * 100 + y[0]), end: y[1] }; }           // nineteen ninety six, twenty twenty
       if (low(at) === 'hundred') { v *= 100; at++; var r = low(at) === 'and' ? two(at + 1) : two(at); if (r) { v += r[0]; at = r[1]; } }
-      if (low(at) === 'thousand') { var th = two(at + 1); if (th && low(th[1]) === 'hundred') { v = v * 1000 + th[0] * 100; at = th[1] + 1; } else if (th && v < 100 && v === 2 && low(th[1]) !== 'million') { v = v * 1000 + th[0]; at = th[1]; } }
       if (low(at) === 'point' && (low(at + 1) in ONES || low(at + 1) in TENS || /^\d+$/.test(low(at + 1)))) {
         var d = ''; at++;
         while (low(at) in ONES || low(at) in TENS || (!d && /^\d+$/.test(low(at)))) { if (low(at) in TENS) { var q = two(at); d += q[0]; at = q[1]; } else { d += low(at) in ONES ? ONES[low(at)] : low(at); at++; } if (d.length > 4) break; }
@@ -46,9 +45,22 @@
         if (/\./.test(v) && (v.match(/\./g) || []).length === 1) v = v.replace(/0+$/, '').replace(/\.$/, '');
         if (D && low(end) === 'point' && /^\d+$/.test(low(end + 1))) { v += '.' + low(end + 1); end += 2; }
         if (low(end) === 'and' && low(end + 1) === 'a' && low(end + 2) === 'half' && /^\d+$/.test(v)) { v += '.5'; end += 3; }
+        // "six hundred thousand", "$600,000" and "$600K" are one number; so are "four dollars and fifty three cents" and "$4.53"
+        var th = low(end) === 'thousand' || (raw[end] && raw[end].from === raw[end - 1].to && low(end) === 'k' && !/^-/.test(s.slice(raw[end].from - 1)) && (cur || +v >= 5) && !/^(?:filings?|reports?|forms?)$/.test(low(end + 1)));
+        if (th) {
+          v = String(+(+v * 1000).toFixed(6)); end++;
+          var rest = low(end) === 'and' ? spoken(end + 1) : spoken(end) || (digits(end) && !digits(end).money ? { v: digits(end).v, end: end + 1 } : null);
+          if (rest && +rest.v < 1000 && !(low(rest.end) in BIG) && +v % 1000 === 0 && /^\d+$/.test(rest.v)) { v = String(+v + +rest.v); end = rest.end; }
+        }
+        var paid = /^dollars?$/.test(low(end)) && !cur, c1 = paid && /^\d+$/.test(v) ? (low(end + 1) === 'and' ? end + 2 : end + 1) : 0, ct = c1 ? spoken(c1) || (digits(c1) ? { v: digits(c1).v, end: c1 + 1 } : null) : null;
+        if (ct && +ct.v > 0 && +ct.v < 100 && /^cents?$/.test(low(ct.end))) { v = String(+(+v + ct.v / 100).toFixed(2)); cur = 'dollar'; end = ct.end + 1; }
         put(v, raw[start], raw[end - 1], true); i = end;
         // what it counts: million, percent, dollars
         var nx = low(i), tight = raw[i] && raw[i].from === raw[i - 1].to;
+        if (S && nx === 'million' && spoken(i + 1)) {                                         // one million eight hundred ninety seven thousand
+          var m2 = spoken(i + 1), e2 = low(m2.end) === 'thousand' ? m2.end + 1 : 0, m3 = e2 ? spoken(e2) : null;
+          if (e2) { if (m3 && +m3.v < 1000) e2 = m3.end; out[out.length - 1] = { w: String(+v * 1e6 + m2.v * 1000 + (m3 && +m3.v < 1000 ? +m3.v : 0)), from: raw[start].from, to: raw[e2 - 1].to, num: true, up: false }; i = e2; nx = low(i); }
+        }
         if (nx in BIG) { put(nx, raw[i], raw[i], false); i++; } else if (tight && (cur || /^(?:mm|mn|bn|tn|b|k)$/.test(nx)) && nx in SHORT) { put(SHORT[nx], raw[i], raw[i], false); i++; }
         if (cur) put(cur, raw[start], raw[start], false);
         continue;
@@ -146,6 +158,9 @@
     for (i = 1; i <= p; i++) { var d = row[0]; row[0] = i; for (j = 1; j <= q; j++) { var k = row[j]; row[j] = Math.min(row[j] + 1, row[j - 1] + 1, d + (a[i - 1] === b[j - 1] ? 0 : 1)); d = k; } }
     return row[q] / Math.max(1, p, q);
   };
+  // how a name sounds, roughly: "Monro" and "Monroe", "SG&A" and "SGNA" are two ways to write one sound, so no doubt about what was said
+  var ear = function (x) { return x.toLowerCase().replace(/(\p{L})&(\p{L})/gu, '$1n$2').replace(/[^a-z0-9]/g, '').replace(/ph/g, 'f').replace(/ght/g, 't').replace(/wh/g, 'w').replace(/c(?=[eiy])/g, 's').replace(/ck|qu|[cq]/g, 'k').replace(/x/g, 'ks').replace(/z/g, 's').replace(/y/g, 'i').replace(/e(?=s?$)/g, '').replace(/(.)\1+/g, '$1').replace(/[aeiou]+/g, 'a').replace(/s$/, ''); };
+  var ROMAN = { i: 1, ii: 2, iii: 3, iv: 4, v: 5 };
   // lines as they are kept, and a second reading of the same sound as lines or caption pieces -> what to mark. Nothing is changed.
   // -> {doubts:[{line, from, to, at, said, maybe, kind, why}], agree: share of the words both wrote the same, compared: how many}
   function compare(lines, second, opt) {
@@ -166,6 +181,7 @@
         var va = ai.filter(function (i) { return A[i].num || UNITS[A[i].w]; }).map(function (i) { return A[i].w; }).join(' '), vb = bi.filter(function (i) { return B[i].num || UNITS[B[i].w]; }).map(function (i) { return B[i].w; }).join(' ');
         // "a hundred" of dollars or of nothing: a unit left unsaid is no other number, and "one" may be no number at all
         var bare = function (x) { return x.replace(/\b(?:dollar|euro|pound|yen|cent)\b/g, '').trim(); };
+        if (!numA && ai.length === 1 && String(ROMAN[A[a0].w]) === vb) return;
         if (va !== vb && bare(va) !== bare(vb) && !(/^1?$/.test(va) && /^1?$/.test(vb))) kind = 'number';
       }
       if (!kind && (ai.some(function (i) { return A[i].up; }) || bi.some(function (i) { return B[i].up; }))) kind = 'ticker';
@@ -174,6 +190,7 @@
       }
       if (!kind && ai.concat().some(function (i) { return TURN.test(A[i].w); }) !== bi.some(function (i) { return TURN.test(B[i].w); })) kind = 'words';
       if (!kind && ai.length && bi.length) { var ta = ai.filter(function (i) { return TURN.test(A[i].w); }).map(function (i) { return A[i].w; }).join(' '), tb = bi.filter(function (i) { return TURN.test(B[i].w); }).map(function (i) { return B[i].w; }).join(' '); if (ta !== tb) kind = 'words'; }
+      if ((kind === 'ticker' || kind === 'name') && ai.length && bi.length && ear(text(A, sa, a0, a1)) === ear(text(B, sb, b0, b1))) return;
       if (!kind) return;
       // take the whole number with what it counts, and never an empty place
       while (a0 > 0 && a0 < A.length && UNITS[A[a0].w] && A[a0 - 1].line === A[a0].line && (A[a0 - 1].num || UNITS[A[a0 - 1].w])) { a0--; if (b0 > 0) b0--; }
@@ -190,11 +207,26 @@
     });
     return { doubts: doubts, agree: all ? same / all : 0, compared: all };
   }
+  // "fifty percent" -> "50 percent": a model that writes numbers in words is made to write figures, as captions do. Small numbers stay.
+  function figures(text) {
+    var s = String(text || ''), w = sounds(s), out = '', at = 0;
+    w.forEach(function (x, i) {
+      var src = s.slice(x.from, x.to), v = +x.w, next = w[i + 1];
+      if (!x.num || !(v >= 0) || /\d/.test(src) || src.toLowerCase() in ORD || x.from < at || !(v >= 10 || /\./.test(x.w) || (next && UNITS[next.w] && !/^(?:x|cent)$/.test(next.w)))) return;
+      out += s.slice(at, x.from) + (v >= 10000 ? v.toLocaleString('en-US', { maximumFractionDigits: 4 }) : x.w) + (/cents?$/i.test(src) ? ' dollars' : ''); at = x.to;
+    });
+    return out + s.slice(at);
+  }
+  // the marks a third reading agrees with: it, too, heard what the second one heard and not what is written
+  function agreed(lines, doubts, third, opt) {
+    var c = compare(lines, third, opt).doubts, key = function (x) { return sounds(x).map(function (w) { return w.w; }).join(''); };
+    return doubts.filter(function (d) { return c.some(function (e) { return e.line === d.line && e.from < d.to && e.to > d.from && (key(e.maybe) === key(d.maybe) || ear(e.maybe) === ear(d.maybe)); }); });
+  }
   // market terms that look written down wrong, with the usual spelling beside them
   function terms(lines) {
     var out = [];
     (lines || []).forEach(function (l, n) {
-      TERMS.forEach(function (t) { t[0].lastIndex = 0; var m; while ((m = t[0].exec(l[1]))) { var said = m[0].trimEnd(), right = t[1].trimEnd(); if (said.toLowerCase() !== right.toLowerCase()) out.push({ line: n, from: m.index, to: m.index + said.length, at: Math.round(l[0]), said: said, maybe: right, kind: 'name', why: 'usual spelling' }); } });
+      TERMS.forEach(function (t) { t[0].lastIndex = 0; var m; while ((m = t[0].exec(l[1]))) { var said = m[0].trimEnd(), right = t[1].trimEnd(); if (said.toLowerCase() !== right.toLowerCase()) out.push({ line: n, from: m.index, to: m.index + said.length, at: Math.round(l[0] + m.index * 62), said: said, maybe: right, kind: 'name', why: 'usual spelling' }); } });
     });
     return out;
   }
@@ -218,5 +250,5 @@
     if (b - a > most) { var room = Math.max(0, most - (to - from)) >> 1, x = Math.max(a, from - room), y = Math.min(b, x + most); if (x > a) { var sp = line.indexOf(' ', x); x = sp >= 0 && sp < from ? sp + 1 : x; } if (y < b) { var sq = line.lastIndexOf(' ', y); y = sq > to ? sq : y; } a = x; b = Math.min(y, a + most); }
     return line.slice(a, b);
   }
-  return { sounds: sounds, align: align, compare: compare, terms: terms, cover: cover, passage: passage };
+  return { sounds: sounds, align: align, compare: compare, agreed: agreed, figures: figures, terms: terms, cover: cover, passage: passage };
 });

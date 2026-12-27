@@ -70,3 +70,22 @@ test('the Worker change is ledgered in both preservation chains, and the monthly
   assert.match(fs.readFileSync(path.join(__dirname, 'deployment/worker_userstore_preservation.py'), 'utf8'), /raw = peel_brain_videos\(raw, file\)/);
   assert.match(fs.readFileSync(path.join(ROOT, 'aws/lambdas/justhodl-brain-sync/source/lambda_function.py'), 'utf8'), /n\.get\("kind"\) == "video"/);
 });
+
+test('a check marks places beside the text: only what stands there, never a changed word, and the note gets a new time', async () => {
+  const env = { USER_DATA: kv() }, m = await load(), said = 'The Fed bought 40 billion of bills this month. SPY would not fall, he says, and credit is calm today.';
+  await put(env, { save: { ...V, segs: [[0, 5000, said]] } }); const [n0] = await m.videoNotes(env, 'me'); assert.equal(n0.doubt, undefined, 'not checked yet'); assert.equal(n0.words_from, "YouTube's automatic captions");
+  assert.equal((await put(env, { check: { id: 'zzzzzzzzzzz' } })).status, 404);
+  const d = (o) => ({ line: 0, from: 15, to: 25, at: 1200.4, said: '40 billion', maybe: '14 billion', kind: 'number', why: 'heard differently', sure: 2, passage: 'The Fed bought 40 billion of bills this month.', ...o });
+  const r = await put(env, { check: { id: V.id, second: 'Parakeet and Whisper base', agree: 0.98765, doubts: [d(), d(), d({ said: '41 billion' }), d({ from: 47, to: 50, said: 'SPY', passage: 'not in the text' }), d({ line: 4 }), d({ kind: 'x' }), d({ from: 47, to: 50, said: 'SPY', maybe: '', passage: 'SPY' }), null], cover: { share: 1, gaps: [{ from: 1.2, to: 60000, heard: 30, x: 'y' }], twice: [] } } }, { now: () => 3000000 });
+  assert.equal(r.status, 200); assert.equal(r.doc.doubts.length, 1); assert.deepEqual(r.doc.check.gaps, [{ from: 1, to: 60000, heard: 30 }]); assert.equal(r.doc.check.level, 2); assert.equal(r.doc.check.agree, 0.988);
+  const [n] = await m.videoNotes(env, 'me'); assert.equal(n.text, n0.text); assert.deepEqual(n.doubt, ['The Fed bought 40 billion of bills this month.']); assert.ok(n.text.includes(n.doubt[0])); assert.deepEqual(n.doubts, [{ at: 1200, said: '40 billion', maybe: '14 billion', kind: 'number', why: 'heard differently', sure: 2 }]); assert.equal(n.created, 3000000); assert.equal(n.compared, true);
+  const g = (await ask(env, 'GET', '', { q: '?id=' + V.id })).doc; assert.equal(g.lines.map((l) => l[1]).join(' '), said); assert.equal(g.doubts[0].maybe, '14 billion'); assert.equal((await ask(env, 'GET')).doc.videos[0].check.doubts, 1);
+  await put(env, { check: { id: V.id, doubts: [] } }, { now: () => 4000000 }); assert.equal((await m.videoNotes(env, 'me'))[0].doubt.length, 1, 'a small check does not undo a full one');
+  await put(env, { check: { id: V.id, second: 'x', agree: 0.99, doubts: [] } }, { now: () => 5000000 }); const [e] = await m.videoNotes(env, 'me'); assert.deepEqual(e.doubt, []); assert.equal(e.created, 5000000);
+  await put(env, { check: { id: V.id, second: 'x', agree: 0.1, doubts: [] } }); const [o] = await m.videoNotes(env, 'me'); assert.equal(o.doubt.join(' '), said, 'captions that are something else altogether are left out whole');
+});
+test('a small check counts its tries; his yes to the larger model is kept with the list', async () => {
+  const env = { USER_DATA: kv() }; await put(env, { save: { ...V, segs: segs(20) } });
+  const a = await put(env, { check: { id: V.id, doubts: [], tried: true, why: 'The video did not play.' } }); assert.equal(a.doc.check.level, 1); assert.equal(a.doc.check.tries, 1); assert.match(a.doc.check.why, /did not play/);
+  assert.equal((await ask(env, 'GET')).doc.better, false); await put(env, { better: true }); assert.equal((await ask(env, 'GET')).doc.better, true); await put(env, { want: 'bbbbbbbbbbb' }); assert.equal((await ask(env, 'GET')).doc.better, true); await put(env, { better: false }); assert.equal((await ask(env, 'GET')).doc.better, false);
+});

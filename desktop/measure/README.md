@@ -1,0 +1,22 @@
+# How right are the written-out videos?
+
+Asked by Khalid on 2026-12-27 ("make sure its accurate. Accuracy is very very important there"). The workflow "Transcript accuracy" lets the
+free speech models write out speech whose text is known: six minutes from each of eleven earnings calls (Rev's Earnings-21, CC BY-SA 4.0), and
+made-up market talk read by four free voices. Two ways of writing one thing ("$2.5 million", "two point five million dollars") count as the same.
+
+Real calls, 9,900 words, 363 numbers, 186 names, 142 tickers and codes (Dec 27, 2026):
+
+| model, playing speed | words wrong | numbers right | names right | tickers and codes right | download |
+|---|---|---|---|---|---|
+| Whisper base, 1.5 (used until Dec 27) | 15.4% | 87.2% | 60.1% | 57.9% | 80 MB |
+| Whisper base, normal speed (now) | 9.9% | 94.2% | 67.7% | 70.4% | 80 MB |
+| Parakeet 0.6B v2, 1.5 | 6.1% | see note | 75.7% | 77.6% | 650 MB |
+| Parakeet 0.6B v2, normal speed (after his yes) | 4.2% | 97.0% | 83.9% | 88.0% | 650 MB |
+
+Note: that run was scored before "six hundred thousand" and "600,000" counted as one number, so its figure is left out.
+
+The marks (`doubts.js`): of what Whisper base got wrong, a second reading by Parakeet marks 13 of 20 numbers, 47 of 61 names and 38 of 44
+tickers, and 134 of its 146 marks stand on a real mistake. On a perfect text one listener alone puts 57 needless marks in 10,000 words, and two
+that must agree put 13; so captions a person wrote are marked only where both listeners heard the same other thing.
+
+Not measured here: YouTube's own automatic captions (no run of ours opens YouTube). The app measures them video by video, by listening.
