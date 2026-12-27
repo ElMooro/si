@@ -1,6 +1,8 @@
 """What the coding AI has learned, kept beside the model so that it can be read, tested and thrown out:
   solved   its own answers that passed, one per problem, those it first got wrong before those it got right at once
   lessons  one rule a time it repaired a mistake, in its own words
+A second, stronger free model is its helper: it solves problems the first one gave up on (those answers go to `solved`, marked "helper"),
+and in kinds where it clearly wins the trials it answers itself.
 How it uses them is its "way" for a kind of work: {"examples": how many similar solved problems it looks at, "lessons": how many rules}.
 A new way is used only after it won on trial problems (decide below). Nothing here can come from an exam."""
 import math
@@ -9,6 +11,11 @@ import re
 STOP = set("a an and are as at be by for from given in into is it its of on or that the this to with write function find python java program using whether check return number list string array which each all".split())
 WAYS = [{"examples": 2, "lessons": 0}, {"examples": 0, "lessons": 6}, {"examples": 2, "lessons": 6}]
 PLAIN = {"examples": 0, "lessons": 0}
+HELPER = {"examples": 0, "lessons": 0, "helper": 1}                            # the stronger free model answers in its place
+
+
+def arm(i):
+    return HELPER if i == "H" else WAYS[int(i)]
 
 
 def words(s):

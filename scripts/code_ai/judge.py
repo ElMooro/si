@@ -197,7 +197,14 @@ SLOW = {"kotlin": 60, "swift": 45, "csharp": 45, "java": 30, "go": 40, "rust": 3
 def ready():
     """The languages this machine can run."""
     need = {"python": "python3", "javascript": "node", "typescript": "node", "java": "javac", "cpp": "g++", "csharp": "dotnet", "go": "go", "rust": "rustc", "php": "php", "ruby": "ruby", "kotlin": "kotlinc", "swift": "swiftc", "perl": "perl"}
-    return [x for x in LANGS if can(need[x])]
+    names = [need[x] for x in LANGS]                                         # asked behind the wall: a program that user can't reach would fail every answer
+    d = tempfile.mkdtemp(prefix="code-ai-", dir="/var/tmp")
+    os.chmod(d, 0o755)
+    try:
+        _, out, _ = jail(["bash", "-c", "for x in %s; do command -v $x >/dev/null && echo $x; done; true" % " ".join(names)], d, 20)
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+    return [x for x in LANGS if need[x] in out.split()]
 
 
 def csc():

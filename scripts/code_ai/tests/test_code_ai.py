@@ -17,8 +17,8 @@ def row(i, kind, ok, tries=1, **k):
     return dict({"do": "practice", "id": i, "kind": kind, "ok": ok, "tries": tries, "words": "sum of squares", "ask": "write it", "answer": "```\nx\n```", "secs": 1}, **k)
 
 
-def night(rows, day="2026-12-28"):
-    return [{"day": day, "shard": 0, "model": "m", "sha256": "f", "minutes": 5, "rows": rows}]
+def night(rows, day="2026-12-28", who="own"):
+    return [{"day": day, "shard": 0, "who": who, "model": "m-" + who, "sha256": "f" + who, "minutes": 5, "rows": rows}]
 
 
 class Shelves(unittest.TestCase):
@@ -148,6 +148,21 @@ class Nights(unittest.TestCase):
         self.assertEqual(st["ways"], {"go": K.WAYS[0]})
         self.assertEqual(st["days"][-1]["adopted"][0]["win"], 3)
 
+    def test_the_helper_teaches_and_takes_over_only_where_it_wins(self):
+        st, lib = N.fresh_state(), {"solved": [], "lessons": []}
+        ex = lambda ok, s: [dict(do="exam", id="he/go/%d" % i, kind="go", ok=ok, sitting=s, way=K.PLAIN) for i in range(9)]  # noqa: E731
+        N.keep(st, lib, night([row("mb/go/3", "go", False, 3), *ex(False, "first")]) + night(ex(True, "helper"), who="helper"))
+        self.assertEqual(N.compare(st["exam"])["now"], 0)
+        own = [dict(do="trial", id="mb/go/%d" % i, kind="go", plain=False, ways={}) for i in (10, 20, 30)]
+        hlp = [dict(do="trial", id="mb/go/%d" % i, kind="go", ways={"H": True}) for i in (10, 20, 30, 40)]
+        N.keep(st, lib, night(hlp + [row("mb/go/3", "go", True, do="teach")], "2026-12-29", "helper") + night(own, "2026-12-29"))
+        self.assertEqual(st["trials"]["go"]["H"]["asked"], 3)                # the fourth has nothing to be set against
+        self.assertEqual((st["ways"]["go"], lib["solved"][0]["by"], st["days"][-1]["taught"]["ok"]), (K.HELPER, "helper", 1))
+        p = N.public(st, lib)
+        self.assertEqual((p["exam"]["now"], p["verdict"], p["totals"]["helped"], p["totals"]["adopted"], p["totals"]["solved"]), (9, "better", 1, 0, 0))
+        with self.assertRaises(AssertionError):
+            N.keep(st, lib, night([row("he/go/3", "go", True, do="teach")], "2026-12-30", "helper"))
+
     def test_better_needs_more_than_luck(self):
         X = {"first": {"go": {"day": "d", "r": {str(i): i >= 9 for i in range(20)}}}, "now": {"go": {"day": "d", "r": {str(i): i >= 5 for i in range(20)}}}}
         self.assertEqual(N.verdict(N.compare(X)), "same")                    # 4 won, 0 lost: one in sixteen
@@ -168,8 +183,10 @@ class Nights(unittest.TestCase):
         for i in range(30):
             st["seen"]["a%d" % i] = {"kind": "python", "ok": True, "first": True, "day": "d"}
             st["seen"]["b%d" % i] = {"kind": "rust", "ok": False, "first": False, "day": "2026-12-28"}
-        w = N.plan(st, {"solved": [], "lessons": []}, D, "2026-12-28", 88, 0, "", 2)
-        n = {k: sum(x["task"]["kind"] == k for s in w for x in s) for k in T.KINDS}
+        w = N.plan(st, {"solved": [], "lessons": []}, D, "2026-12-28", 88, 2, "", 4, None, 10)
+        self.assertEqual({who for who, _ in w}, {"own", "helper"})
+        self.assertTrue(all((x["who"] == who) and (x["do"] != "practice" or who == "own") for who, s in w for x in s))
+        n = {k: sum(x["task"]["kind"] == k and x["do"] == "practice" for _, s in w for x in s) for k in T.KINDS}
         self.assertTrue(all(n.values()))
         self.assertGreater(n["rust"], 3 * n["python"])
 

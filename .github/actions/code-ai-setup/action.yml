@@ -15,6 +15,8 @@ runs:
         set -euo pipefail
         mkdir -p /tmp/out; sudo mkdir -p -m 777 /var/tmp/code-ai-go
         echo "CODE_AI_DATA=/tmp/code-ai-data" >> "$GITHUB_ENV"; echo "CODE_AI_MODELS=/tmp/models" >> "$GITHUB_ENV"
+        # Rust lives in the runner's own home, where the walled-off user can't go: show it from a place it can read
+        if command -v rustc >/dev/null; then sudo mkdir -p /opt/code-ai-rust; sudo mount --bind "$(rustc --print sysroot)" /opt/code-ai-rust; echo /opt/code-ai-rust/bin >> "$GITHUB_PATH"; fi
         python3 - <<'PY'
         import re
         s = open('scripts/code_ai/requirements.txt').read()
