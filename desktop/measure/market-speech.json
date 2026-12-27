@@ -1,0 +1,25 @@
+{
+ "about": "Made-up market talk with a known text, for measuring how well a speech model writes tickers, terms and numbers. Nobody said it; the prices are invented for the test.",
+ "texts": [
+  "SPY closed at 687.42 and QQQ closed at 612.85. NVDA fell 3.4% while AMD gained 2.1%. TLT is stuck under 90 and HYG is at 80.65.",
+  "The Wyckoff method starts with a selling climax, then an automatic rally, then a secondary test. After the spring you want a sign of strength and a last point of support.",
+  "The two-year Treasury yield is 3.47%, the ten-year is 4.13%, so the curve is steeper by 66 basis points. In October 1981 the ten-year was above 15%.",
+  "SOFR printed at 3.71% against interest on reserve balances of 3.65%. The overnight reverse repo facility is down to $2.9 billion from $2.55 trillion in December 2022.",
+  "The Treasury General Account stands at $837 billion. Bank reserves are $2.94 trillion, and the Fed bought $40 billion of bills this month.",
+  "Core CPI rose 0.2% in the month and 2.6% over the year. PCE was 2.8%. Nonfarm payrolls added 64,000 jobs and the unemployment rate is 4.6%.",
+  "The RSI is at 28, the MACD has crossed below zero, and price is 7% under the 200-day moving average. The VIX went from 14 to 31 in eleven days.",
+  "Bitcoin lost $88,000 and Ethereum lost $2,900. Solana is down 41% from the high. The basis on CME futures is 5.5% a year.",
+  "TSLA trades at 210 times earnings. PLTR has a market value of $430 billion on revenue of $4.4 billion. MSFT and GOOGL spent $94 billion on data centers.",
+  "Jerome Powell, Christopher Waller and Michelle Bowman voted for the cut. Stephen Miran wanted 50 basis points. Jeffrey Schmid voted against it.",
+  "In March 2020 the S&P 500 fell 34% in 23 trading days. In 2008 it fell 57% from peak to trough, and it took until March 2013 to get back to 1,565.",
+  "Eurodollar futures priced in lower rates in 2007 before Lehman Brothers failed. Bear Stearns was sold to JPMorgan for $2 a share, later raised to $10.",
+  "The put-call ratio is 1.17, gamma flips at 6,850, and dealers are short below it. The SKEW index is at 152 and the MOVE index is at 64.",
+  "Quantitative tightening took $2.4 trillion off the balance sheet. The Bank of Japan raised its rate to 0.75%, and the yen is at 156 per dollar.",
+  "Buy the retest at 142.50, put the stop at 138.75, and the first target is 155. That is 3.3 to 1, so risk no more than 1% of the account.",
+  "Freight rates at the Baltic Exchange rose 12% while copper traded at $5.31 a pound. Gold is at $4,380 an ounce and silver is at $66.",
+  "Hyman Minsky wrote that stability breeds instability. Zoltan Pozsar calls it the plumbing. Perry Mehrling calls it the money view.",
+  "ISM manufacturing came in at 48.2, new orders at 47.4, prices paid at 58.5. Initial jobless claims were 224,000, and continuing claims were 1,897,000.",
+  "High-yield spreads are 281 basis points over Treasuries. CCC spreads are at 885. Before the 2007 crash they were 241 and nobody was worried.",
+  "Commercial paper outstanding fell by $15 billion. The TED spread is gone, so people watch the FRA-OIS spread, which widened from 12 to 19 basis points."
+ ]
+}

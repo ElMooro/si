@@ -1,0 +1,47 @@
+# How right are the words the Windows app writes out by listening? Measured on public speech with a known text (eleven earnings calls of
+# Rev's Earnings-21 set, and made-up market talk read by free voices), never on a video and never on anything of the owner's.
+# (Khalid, 2026-12-27: "make sure its accurate. Accuracy is very very important there.")
+name: Transcript accuracy
+on:
+  workflow_dispatch:
+    inputs:
+      plan: { description: 'JSON list of ["model","speed"]', required: false, default: '' }
+permissions:
+  contents: read
+jobs:
+  set:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: desktop }
+      - run: which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg); bash desktop/measure/prepare.sh "$RUNNER_TEMP/set"
+      - uses: actions/upload-artifact@v4
+        with: { name: set, path: '${{ runner.temp }}/set', retention-days: 5 }
+  hear:
+    needs: set
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        run: ${{ fromJSON(inputs.plan || '[["onnx-community/whisper-base","1"],["onnx-community/whisper-base","1.5"],["onnx-community/whisper-base","2"],["onnx-community/whisper-small","1"],["onnx-community/whisper-small","1.5"],["onnx-community/whisper-large-v3-turbo","1"],["onnx-community/whisper-large-v3-turbo","1.5"],["istupakov/parakeet-tdt-0.6b-v2-onnx","1"],["istupakov/parakeet-tdt-0.6b-v2-onnx","1.5"],["istupakov/parakeet-tdt-0.6b-v2-onnx","2"],["istupakov/parakeet-tdt-0.6b-v3-onnx","1.5"]]') }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: desktop }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/download-artifact@v4
+        with: { name: set, path: set }
+      - run: which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg); cd desktop/measure && npm i --no-audit --no-fund --silent
+      - name: Listen and score
+        env: { MODEL: '${{ matrix.run[0] }}', SPEED: '${{ matrix.run[1] }}' }
+        run: |
+          cd desktop/measure
+          n=$(basename "$MODEL")-x$SPEED
+          node hear.mjs ../../set "$MODEL" "$SPEED" "heard-$n.json"
+          SHOW=60 node score.js ../../set "heard-$n.json"
+          echo "name=$n" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with: { name: 'heard-${{ env.name }}', path: 'desktop/measure/heard-*.json', retention-days: 5 }

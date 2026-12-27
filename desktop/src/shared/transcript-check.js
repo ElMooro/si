@@ -1,0 +1,122 @@
+/* transcript-check: is a written-out video right? (Khalid, 2026-12-27: "same for youtube transcript make sure its accurate. Accuracy
+   is very very important there".) Two readings of the same video are laid side by side; where they differ on a number, a name or a
+   ticker the place is marked with its time and what the other reading heard. The words themselves are never changed here: a mark
+   says "this may have been written down wrong", never "the speaker is wrong". It also tells whether the words reach over the whole
+   video. Pure arithmetic: no page, no app, no network. Used by the Windows app, its tests and desktop/measure. */
+(function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(); else root.JHTranscriptCheck = make(); })(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  var ONES = { zero: 0, oh: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19 };
+  var TENS = { twenty: 20, thirty: 30, forty: 40, fourty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+  var BIG = { thousand: 1e3, million: 1e6, billion: 1e9, trillion: 1e12 }, SHORT = { k: 'thousand', m: 'million', mm: 'million', mn: 'million', b: 'billion', bn: 'billion', t: 'trillion', tn: 'trillion' };
+  var ORD = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10, eleventh: 11, twelfth: 12, thirteenth: 13, fourteenth: 14, fifteenth: 15, sixteenth: 16, seventeenth: 17, eighteenth: 18, nineteenth: 19, twentieth: 20, thirtieth: 30 };
+  var MONEY = { $: 'dollar', '€': 'euro', '£': 'pound', '¥': 'yen' };
+  var UNIT = { percent: 'percent', per_cent: 'percent', dollar: 'dollar', dollars: 'dollar', bucks: 'dollar', buck: 'dollar', euro: 'euro', euros: 'euro', pound: 'pound', pounds: 'pound', yen: 'yen', cent: 'cent', cents: 'cent', basis: 'basis', thousand: 'thousand', thousands: 'thousand', million: 'million', millions: 'million', billion: 'billion', billions: 'billion', trillion: 'trillion', trillions: 'trillion', times: 'x', x: 'x' };
+  var OPEN = { gonna: 'going to', wanna: 'want to', gotta: 'got to', kinda: 'kind of', cannot: 'can not', okay: 'ok', alright: 'all right', yeah: 'yes', yep: 'yes', vs: 'versus', mr: 'mister', dr: 'doctor', etc: 'et cetera', '&': 'and' };
+  var FILL = /^(?:uh+|um+|uhm|erm?|hm+|mm+|mhm|ah)$/;
+
+  // text -> [{w, from, to, num, up}]: w is how the word sounds, whatever way it is written ("$2.5 million" and "two point five million dollars" are the same)
+  function sounds(text) {
+    var raw = [], re = /[$€£¥]?\d+(?:[,.]\d+)*(?:st|nd|rd|th)?|(?:\p{Lu}\.){2,}\p{Lu}?|\p{Lu}&\p{Lu}(?:\p{Lu})?|[\p{L}]+(?:['’][\p{L}]+)*|[%&$€£¥]/gu, m, s = String(text || '');
+    while ((m = re.exec(s))) raw.push({ t: m[0], from: m.index, to: m.index + m[0].length });
+    var out = [], i = 0, put = function (w, a, b, num, up) { out.push({ w: w, from: a.from, to: b.to, num: !!num, up: !!up }); };
+    var low = function (k) { return raw[k] ? raw[k].t.toLowerCase().replace(/’/g, "'") : ''; }, near = function (k) { return raw[k + 1] && raw[k + 1].from - raw[k].to <= 1; };
+    var digits = function (k) { var x = raw[k] && /^([$€£¥]?)(\d[\d,.]*?)(st|nd|rd|th)?$/.exec(raw[k].t); return x ? { money: x[1], v: x[2].replace(/,(?=\d{3}(?:\D|$))/g, ''), ord: !!x[3] } : null; };
+    // a number said in words from raw[k]: {v, end}
+    function spoken(k) {
+      var a = low(k), at = k, v = null, sum = 0, was = 0;
+      if (!(a in ONES) && !(a in TENS) && !(a === 'a' && /^(?:hundred|thousand|million|billion|trillion)$/.test(low(k + 1)))) return null;
+      if (a === 'oh' || (a === 'a' && low(k + 1) !== 'hundred')) return null;
+      var two = function (p) { var t = low(p); if (t in TENS) { var o = ONES[low(p + 1)]; return o > 0 && o < 10 && near(p) ? [TENS[t] + o, p + 2] : [TENS[t], p + 1]; } if (t in ONES && t !== 'oh') return [ONES[t], p + 1]; return null; };
+      var g = a === 'a' ? [1, k + 1] : two(k); if (!g) return null;
+      v = g[0]; at = g[1];
+      if ((v === 19 || v === 20) && (two(at) || [0])[0] >= 10 && near(at - 1)) { var y = two(at); return { v: String(v * 100 + y[0]), end: y[1] }; }           // nineteen ninety six, twenty twenty
+      if (low(at) === 'hundred') { v *= 100; at++; var r = low(at) === 'and' ? two(at + 1) : two(at); if (r) { v += r[0]; at = r[1]; } }
+      if (low(at) === 'thousand') { var th = two(at + 1); if (th && low(th[1]) === 'hundred') { v = v * 1000 + th[0] * 100; at = th[1] + 1; } else if (th && v < 100 && v === 2 && low(th[1]) !== 'million') { v = v * 1000 + th[0]; at = th[1]; } }
+      if (low(at) === 'point' && (low(at + 1) in ONES || low(at + 1) in TENS || /^\d+$/.test(low(at + 1)))) {
+        var d = ''; at++;
+        while (low(at) in ONES || low(at) in TENS || (!d && /^\d+$/.test(low(at)))) { if (low(at) in TENS) { var q = two(at); d += q[0]; at = q[1]; } else { d += low(at) in ONES ? ONES[low(at)] : low(at); at++; } if (d.length > 4) break; }
+        return { v: String(v) + '.' + d, end: at };
+      }
+      void sum; void was;
+      return { v: String(v), end: at };
+    }
+    while (i < raw.length) {
+      var r = raw[i], w = low(i), D = digits(i), S = D ? null : spoken(i), start = i;
+      if (D || S) {
+        var v = D ? D.v.replace(/\.$/, '') : S.v, cur = D && D.money ? MONEY[D.money] : '', end = D ? i + 1 : S.end;
+        if (/\./.test(v) && (v.match(/\./g) || []).length === 1) v = v.replace(/0+$/, '').replace(/\.$/, '');
+        if (D && low(end) === 'point' && /^\d+$/.test(low(end + 1))) { v += '.' + low(end + 1); end += 2; }
+        if (low(end) === 'and' && low(end + 1) === 'a' && low(end + 2) === 'half' && /^\d+$/.test(v)) { v += '.5'; end += 3; }
+        put(v, raw[start], raw[end - 1], true); i = end;
+        // what it counts: million, percent, dollars
+        var nx = low(i), tight = raw[i] && raw[i].from === raw[i - 1].to;
+        if (nx in BIG) { put(nx, raw[i], raw[i], false); i++; } else if (tight && (cur || /^(?:mm|mn|bn|tn|b|k)$/.test(nx)) && nx in SHORT) { put(SHORT[nx], raw[i], raw[i], false); i++; }
+        if (cur) put(cur, raw[start], raw[start], false);
+        continue;
+      }
+      if (w === '%') { put('percent', r, r); i++; continue; }
+      if (w in ORD && w !== 'second') { put(String(ORD[w]), r, r, true); i++; continue; }
+      if (w === 'second') { put('2', r, r, false); i++; continue; }
+      if (w === 'per' && low(i + 1) === 'cent') { put('percent', r, raw[i + 1]); i += 2; continue; }
+      if (w in UNIT) { put(UNIT[w], r, r); i++; continue; }
+      if (w in MONEY) { put(MONEY[w], r, r); i++; continue; }
+      if (FILL.test(w)) { i++; continue; }
+      if (/^(?:\p{Lu}\.){2,}\p{Lu}?$/u.test(r.t) || /^\p{Lu}&\p{Lu}/u.test(r.t)) { put(w.replace(/[.&]/g, ''), r, r, false, true); i++; continue; }
+      // letters said one by one: E B I T D A, S and P
+      if (/^\p{L}$/u.test(r.t) && raw[i + 1]) {
+        var j = i, l = '';
+        while (raw[j] && (/^\p{Lu}$/u.test(raw[j].t) || (j === i && /^\p{L}$/u.test(raw[j].t)) || (l && /^(?:and|&)$/.test(low(j)) && raw[j + 1] && /^\p{Lu}$/u.test(raw[j + 1].t))) && (j === i || raw[j].from - raw[j - 1].to <= 2)) { if (/^\p{L}$/u.test(raw[j].t)) l += raw[j].t.toLowerCase(); j++; }
+        if (l.length > 1 && !/^(?:ia|ai)$/.test(l + '')) {
+          var qn = l === 'q' ? null : null; void qn;
+          put(l, r, raw[j - 1], false, true); i = j; continue;
+        }
+        if (w === 'q' && digits(i + 1) && /^[1-4]$/.test(raw[i + 1].t) && raw[i + 1].from - r.to <= 1) { put('q' + raw[i + 1].t, r, raw[i + 1], true); i += 2; continue; }
+      }
+      var up = /^\p{Lu}{2,}s?$/u.test(r.t), cap = /^\p{Lu}/u.test(r.t);
+      if (w in OPEN) { OPEN[w].split(' ').forEach(function (x) { put(x, r, r); }); i++; continue; }
+      var c = /^(.+?)('re|'ve|'ll|'d|n't|'m)$/.exec(w);
+      if (c) { put(w === "won't" ? 'will' : w === "can't" ? 'can' : c[1], r, r); put({ "'re": 'are', "'ve": 'have', "'ll": 'will', "'d": 'would', "n't": 'not', "'m": 'am' }[c[2]], r, r); i++; continue; }
+      if (/^(?:it|that|what|there|here|he|she|who|where|let|how)'s$/.test(w)) { put(w.slice(0, -2), r, r); put(w === "let's" ? 'us' : 'is', r, r); i++; continue; }
+      put(w.replace(/'/g, ''), r, r, false, up); if (cap) out[out.length - 1].cap = true;
+      i++;
+    }
+    return out;
+  }
+
+  // two lists of words -> pairs of runs [[a0, a1, b0, b1, same]]: long lists are tied together at three-word runs that stand once in each
+  function align(A, B) {
+    var a = A.map(function (x) { return x.w; }), b = B.map(function (x) { return x.w; }), ties = [];
+    var once = function (l) { var m = new Map(); for (var i = 0; i + 2 < l.length; i++) { var k = l[i] + ' ' + l[i + 1] + ' ' + l[i + 2]; m.set(k, m.has(k) ? -1 : i); } return m; };
+    var ma = once(a), mb = once(b), cand = [];
+    ma.forEach(function (i, k) { var j = mb.get(k); if (i >= 0 && j >= 0) cand.push([i, j]); });
+    cand.sort(function (x, y) { return x[0] - y[0]; });
+    var tails = [], prev = new Array(cand.length);                                             // the longest run of ties that keeps the order in both
+    cand.forEach(function (c, n) { var lo = 0, hi = tails.length; while (lo < hi) { var mid = (lo + hi) >> 1; if (cand[tails[mid]][1] < c[1]) lo = mid + 1; else hi = mid; } prev[n] = lo ? tails[lo - 1] : -1; tails[lo] = n; });
+    for (var n = tails.length ? tails[tails.length - 1] : -1; n >= 0; n = prev[n]) ties.push(cand[n]);
+    ties.reverse();
+    var ops = [], add = function (a0, a1, b0, b1, same) { var l = ops[ops.length - 1]; if (a0 === a1 && b0 === b1) return; if (l && l[4] === same) { l[1] = a1; l[3] = b1; } else ops.push([a0, a1, b0, b1, same]); };
+    function fill(a0, a1, b0, b1) {
+      while (a0 < a1 && b0 < b1 && a[a0] === b[b0]) { add(a0, a0 + 1, b0, b0 + 1, true); a0++; b0++; }
+      var tail = 0; while (a0 < a1 && b0 < b1 && a[a1 - 1] === b[b1 - 1]) { a1--; b1--; tail++; }
+      var p = a1 - a0, q = b1 - b0;
+      if (p && q && p * q <= 9e6) {
+        var W = q + 1, D = new Uint32Array((p + 1) * W), i, j;
+        for (i = 0; i <= p; i++) D[i * W] = i * 3; for (j = 0; j <= q; j++) D[j] = j * 3;
+        for (i = 1; i <= p; i++) for (j = 1; j <= q; j++) D[i * W + j] = Math.min(D[(i - 1) * W + j - 1] + (a[a0 + i - 1] === b[b0 + j - 1] ? 0 : 4), D[(i - 1) * W + j] + 3, D[i * W + j - 1] + 3);
+        var path = []; i = p; j = q;
+        while (i || j) {
+          var here = D[i * W + j];
+          if (i && j && here === D[(i - 1) * W + j - 1] + (a[a0 + i - 1] === b[b0 + j - 1] ? 0 : 4)) { path.push([i - 1, i, j - 1, j, a[a0 + i - 1] === b[b0 + j - 1]]); i--; j--; } else if (i && here === D[(i - 1) * W + j] + 3) { path.push([i - 1, i, j, j, false]); i--; } else { path.push([i, i, j - 1, j, false]); j--; }
+        }
+        path.reverse().forEach(function (o) { add(a0 + o[0], a0 + o[1], b0 + o[2], b0 + o[3], o[4]); });
+      } else add(a0, a1, b0, b1, false);
+      if (tail) add(a1, a1 + tail, b1, b1 + tail, true);
+    }
+    var ia = 0, ib = 0;
+    ties.forEach(function (t) { if (t[0] < ia || t[1] < ib) return; fill(ia, t[0], ib, t[1]); add(t[0], t[0] + 1, t[1], t[1] + 1, true); ia = t[0] + 1; ib = t[1] + 1; });
+    fill(ia, a.length, ib, b.length);
+    // "health care" and "healthcare", "one fifty" and "150": written apart, said the same
+    return ops.map(function (o) { return !o[4] && o[1] > o[0] && o[3] > o[2] && a.slice(o[0], o[1]).join('') === b.slice(o[2], o[3]).join('') ? [o[0], o[1], o[2], o[3], true] : o; });
+  }
+  return { sounds: sounds, align: align };
+});
