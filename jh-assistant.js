@@ -7,6 +7,8 @@
   'use strict';
   var A = window.jhDesktop && window.jhDesktop.assistant, S = { st: null, tab: 'chats', chat: null, project: null, view: 'new', mode: '', busy: null, step: null, text: '', note: null };
   var EX = [['How things stand', 'What do the final decisions say to hold and avoid right now?'], ['A price’s past', 'How did gold do in 2008 and in 2022?'], ['One stock', 'Is Nvidia cheap or expensive next to its industry?'], ['Plumbing', 'Is anything stressed in the financial plumbing?'], ['Research, tested on your charts', 'Research why the dollar is rising this month'], ['A project', 'Write me a report on gold: where it stands, what drives it, what my notes say']];
+  // a sentence that repeats the web keeps the web's standing, in a project's summary too
+  function webState(p, S) { var W = (p.f || []).map(function (i) { return (S || [])[i - 1]; }).filter(function (x) { return x && x.web; }); return !W.length ? '' : W.some(function (x) { return x.v === 'contradicted'; }) ? 'contradicted' : W.some(function (x) { return x.v !== 'confirmed'; }) ? 'unchecked' : ''; }
   var KIND = { confirmed: 'confirmed', contradicted: 'contradicted', unchecked: 'couldn’t be checked' };
   function $(i) { return document.getElementById(i); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -24,7 +26,7 @@
   }
   function answer(a, n, t) {
     var o = '<div class="as-a">';
-    (a.parts || []).forEach(function (p, i) { o += '<p' + (i ? '' : ' class="first"') + '>' + esc(p.t) + cites(p.f, n) + (p.v === 'confirmed' ? ' <span class="as-tag confirmed">confirmed by JustHodl</span>' : p.v === 'figure' ? ' <span class="as-tag confirmed">figure confirmed</span> <span class="as-tag">reason not checked</span>' : p.v === 'unchecked' ? ' <span class="as-tag">not checked</span>' : '') + '</p>'; });
+    (a.parts || []).forEach(function (p, i) { var pv = p.v || webState(p, a.sources); o += '<p' + (i ? '' : ' class="first"') + '>' + esc(p.t) + cites(p.f, n) + (pv === 'confirmed' ? ' <span class="as-tag confirmed">confirmed by JustHodl</span>' : pv === 'figure' ? ' <span class="as-tag confirmed">figure confirmed</span> <span class="as-tag">reason not checked</span>' : pv === 'unchecked' ? ' <span class="as-tag">not checked</span>' : pv === 'contradicted' ? ' <span class="as-tag contradicted">contradicted by JustHodl</span>' : '') + '</p>'; });
     if (a.plain && !a.empty) o += '<p class="as-warn">These are the readings themselves. The sentences I wrote about them had figures I couldn’t back up, so I left them out.</p>';
     else if (a.dropped) o += '<p class="as-warn">I left out ' + many(a.dropped, 'sentence') + ' because a figure in it wasn’t in the data.</p>';
     if ((a.missing || []).length) o += '<p class="as-warn">I couldn’t read ' + esc(a.missing.join(', ')) + ' just now.</p>';
@@ -64,7 +66,7 @@
     return '<div class="as-card"><h2>One download before the first question</h2><p>The assistant runs on this computer, so it costs nothing and what you ask stays here. It needs one file of ' + m.gb + ' GB, ' + esc(m.name) + ', fetched once.</p>' + (m.stage === 'fault' ? '<p class="as-warn">The last try didn’t finish. Press it again and it goes on from where it stopped.</p>' : '') + '<button type="button" class="as-b main" data-do="bring">Download ' + m.gb + ' GB</button></div>';
   }
   function fresh() {
-    return (S.st.model.here ? '' : setup()) + '<div class="as-hi">What do you want to know?</div><p class="as-hi2">It answers from JustHodl’s live data and shows where each figure comes from. What it finds on the web is tested against your charts first. It can’t trade, spend money or send anything.</p><div class="as-ex">' + EX.map(function (x, i) { return '<button type="button" data-ex="' + i + '"><small>' + x[0] + '</small>' + esc(x[1]) + '</button>'; }).join('') + '</div>';
+    var low = S.st.model.low; return (S.st.model.here ? '' : setup()) + (low && !S.st.model.cannot ? '<p class="as-warn">This computer has ' + low + ' GB of memory free just now and the assistant works with about ' + S.st.model.gb + '. It still answers, but it can start slowly. Closing programs you don’t need helps.</p>' : '') + '<div class="as-hi">What do you want to know?</div><p class="as-hi2">It answers from JustHodl’s live data and shows where each figure comes from. What it finds on the web is tested against your charts first. It can’t trade, spend money or send anything.</p><div class="as-ex">' + EX.map(function (x, i) { return '<button type="button" data-ex="' + i + '"><small>' + x[0] + '</small>' + esc(x[1]) + '</button>'; }).join('') + '</div>';
   }
   function talk() {
     var o = S.st.model.here ? '' : setup(), T = S.chat ? S.chat.turns : [];

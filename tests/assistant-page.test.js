@@ -18,6 +18,9 @@ test('every element the script fills is on the page, and it says plainly what it
   for (const m of JS.matchAll(/\$\('([a-z-]+)'\)/g)) assert.ok(PAGE.includes('id="' + m[1] + '"') || m[1] === 'as-live' || m[1] === 'src-', m[1]);
   const { els } = await page(STATE); assert.match(els['as-col'].innerHTML, /can’t trade, spend money or send anything/); assert.match(els['as-list'].innerHTML, /Gold &lt;b&gt;/); assert.equal(els['as-status'].textContent, 'Working on a project');
 });
+test('little free memory is said before he asks', async () => {
+  assert.match((await page({ ...STATE, model: { ...STATE.model, low: 1.1 } })).els['as-col'].innerHTML, /has 1\.1 GB of memory free just now/); assert.doesNotMatch((await page(STATE)).els['as-col'].innerHTML, /memory free/);
+});
 test('without its file it asks for one download, with the size, and asks nothing before that', async () => {
   const p = await page({ ...STATE, model: { ...STATE.model, here: false, stage: 'idle' } }); assert.match(p.els['as-col'].innerHTML, /Download 2\.7 GB/); await p.press({ ex: 0 }); assert.ok(!p.calls.some((c) => c[0] === 'ask')); await p.press({ do: 'bring' }); assert.ok(p.calls.some((c) => c[0] === 'bring'));
   p.tell({ type: 'state', state: { ...STATE, model: { ...STATE.model, here: false, stage: 'fetching', got: 1e9, size: 2.7e9 } } }); assert.match(p.els['as-col'].innerHTML, /1\.0 of 2\.7 GB/);
@@ -30,7 +33,8 @@ test('an answer shows its sources, how each web claim was tested and what was le
 });
 test('a project shows its steps as they come, and its report', async () => {
   const P = { id: 'bbbbbbbbbbbb', title: 'Gold report', goal: 'Report on gold', state: 'done', steps: [{ q: 'Where is gold?', a: ANS }], sum: { parts: [{ t: 'Gold is down.', f: [1] }], sources: [ANS.sources[0]] }, tally: { confirmed: 1, contradicted: 1, unchecked: 0 } };
-  const p = await page(STATE, { project: P, hash: '#project=bbbbbbbbbbbb' }); assert.match(p.els['as-col'].innerHTML, /In short/); assert.match(p.els['as-col'].innerHTML, /1\. Where is gold\?/); assert.doesNotMatch(p.els['as-col'].innerHTML, /undefined|NaN/);
+  const p = await page(STATE, { project: P, hash: '#project=bbbbbbbbbbbb' }); assert.match(p.els['as-col'].innerHTML, /In short/); assert.match(p.els['as-col'].innerHTML, /1\. Where is gold\?/);
+  const web = { t: 'Gold may rebound.', n: 'News', d: '2026-12-01', web: true, k: 'https://news.test/a', p: 'https://news.test/a', v: 'unchecked' }, q = await page(STATE, { project: { ...P, sum: { parts: [{ t: 'Gold may rebound, News says.', f: [1] }], sources: [web] } }, hash: '#project=bbbbbbbbbbbb' }); assert.match(q.els['as-col'].innerHTML, /Gold may rebound, News says\.[\s\S]{0,400}?not checked/, 'the summary says what of the web was not checked'); assert.doesNotMatch(p.els['as-col'].innerHTML, /undefined|NaN/);
 });
 test('what it learned, before and after its first test; outside the app it says where it lives', async () => {
   let p = await page(STATE, { hash: '#learned' }); assert.match(p.els['as-col'].innerHTML, /not yet/); assert.match(p.els['as-col'].innerHTML, /short answers/);

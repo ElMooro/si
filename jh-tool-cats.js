@@ -26,6 +26,7 @@
     target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
     dial: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l3.5-6"/><path d="M6.5 17h1.5M16 17h1.5M12 9V7.5"/>',
     pie: '<path d="M12 3v9h9a9 9 0 1 1-9-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
+    code: '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M9.5 9.5L7 12l2.500 2.500M14.500 9.500L17 12l-2.500 2.500M12.800 8.800l-1.600 6.400"/>',
     assist: '<path d="M4 5h16v10H10.5L6.5 19v-4H4z"/><path d="M8.5 9h7M8.5 11.7h4.5"/>',
     turn: '<path d="M3 17c3-1 4-8 8-8s4 7 7 7"/><path d="M16 12.5l2 3.5 3.5-2"/>',
     earn: '<path d="M4 20v-5M9 20v-8M14 20v-6M19 20v-11"/><path d="M4 10l5-4 4 3 6-5"/><path d="M16 4h3v3"/>',
@@ -337,9 +338,19 @@
         ["/pick-models.html", "Picking models"],
         ["/institutional-money.html", "Institutional money"],
         ["/wyckoff-desk.html", "Wyckoff desk"]] },
+    /* Khalid, 2026-12-27 17:47 UTC: "it should learn how to be my personal assistant sitting in justhodl app so i can ask it questions
+       or ask it to go research something for me or do projects for me". */
+    { id: "t-assist", label: "My assistant", icon: "assist", rgb: "0,208,255", under: "home",
+      tip: "Your own assistant: ask it a question, send it to research something, or give it a project. Every figure shows where it comes from",
+      note: "It runs on your computer, in the Windows app. It can't trade, spend money or send anything.",
+      links: [
+        ["/assistant.html", "Ask it something"],
+        ["/assistant.html#learned", "What it learned, and its test"],
+        ["/ai-progress.html", "My AI model"],
+        ["/brain.html", "My brain notes"]] },
     /* Khalid, 2026-12-27 04:05 UTC: "my ai model should n have an icon under go and it should show me its progress daily as of what
        did it learn that day and up until now". */
-    { id: "t-model", label: "My AI model", icon: "model", rgb: "57,255,20", top: true,
+    { id: "t-model", label: "My AI model", icon: "model", rgb: "57,255,20", under: "home",
       tip: "What your AI learned today and up until now: what was new, what it tested, what it kept or threw out, and whether it got better",
       note: "One lesson a night in markets and one in coding. A day that taught it nothing says so.",
       links: [
@@ -361,28 +372,44 @@
         ["/brain.html", "My brain notes"],
         ["/assistant.html#learned", "What your assistant learned, and its test"],
         ["/brain-check.html", "Ideas from the notes, tested since 1996"]] },
-    /* Khalid, 2026-12-27 17:47 UTC: "it should learn how to be my personal assistant sitting in justhodl app so i can ask it questions
-       or ask it to go research something for me or do projects for me". */
-    { id: "t-assist", label: "My assistant", icon: "assist", rgb: "0,208,255", top: true,
-      tip: "Your own assistant: ask it a question, send it to research something, or give it a project. Every figure shows where it comes from",
-      note: "It runs on your computer, in the Windows app. It can't trade, spend money or send anything.",
+    /* His coding AI (Khalid, 2026-12-27 14:00 UTC: "My ai should also learn and practice how to code EVERYTHING") has its own icon since
+       he asked for his AI icons in one place. */
+    { id: "t-code", label: "My coding AI", icon: "code", rgb: "214,140,255", under: "home",
+      tip: "What your coding AI practiced today, what it can code, and whether it got better than on its first day",
+      note: "It practices on your computers while JustHodl is open. Turn that on or off on its page.",
       links: [
-        ["/assistant.html", "Ask it something"],
-        ["/assistant.html#learned", "What it learned, and its test"],
-        ["/ai-progress.html", "My AI model"],
-        ["/brain.html", "My brain notes"]] }];
+        ["/ai-progress.html#code", "What it practiced, day by day"],
+        ["/ai-progress.html#c-home", "Practice on this computer: on or off"],
+        ["/ai-progress.html#c-score", "What it can code today, and its exam"],
+        ["/ai-progress.html#c-better", "Is it better than on its first day?"],
+        ["/ai-progress.html#c-total", "Up until now, since its first day"],
+        ["/ai-progress.html#c-rules", "Rules it learned from its own mistakes"],
+        ["/ai-progress.html#c-read", "What it reads on the web"],
+        ["/ai-progress.html#c-work", "Code it wrote"],
+        ["/ai-progress.html#c-how", "How it practices, and what it can't do"]] }];
 
   function svg(name, cls) {
     return '<svg class="ic ' + (cls || "") + '" viewBox="0 0 24 24" aria-hidden="true">' + (SVG[name] || SVG.target) + "</svg>";
   }
   function byId(id) { for (var i = 0; i < CATS.length; i++) if (CATS[i].id === id) return CATS[i]; return null; }
   var ID_RE = /^[A-Za-z0-9_-]{1,24}$/;
+  /* the icons a surface has, in their first places: GO, the ones marked top, Chart, the ones marked under Chart, then the rest.
+     Khalid, 2026-12-27 21:23 UTC: "Pur my ai icons right underneath the chart icon for easy access". */
+  function firstOrder(ids) {
+    var mark = {}; CATS.forEach(function (c) { mark[c.id] = c.top ? "top" : c.under || ""; });
+    var pick = function (m) { return ids.filter(function (id) { return mark[id] === m; }); }, rest = ids.filter(function (id) { return id !== "go" && id !== "home" && !mark[id]; });
+    return ids.filter(function (id) { return id === "go"; }).concat(pick("top"), ids.filter(function (id) { return id === "home"; }), pick("home"), rest);
+  }
+  /* an order he made before that day never placed these icons under Chart: they leave it once and go to their first place.
+     One he drags afterwards stays where he puts it. */
+  var UNDER_SINCE = Date.UTC(2026, 11, 27, 22, 0), UNDER = {}; CATS.forEach(function (c) { if (c.under) UNDER[c.id] = 1; });
   /* a stored order record, cleaned: { order: [ids], ts } */
   function clean(rec) {
     var o = rec && typeof rec === "object" ? rec : {};
     var seen = {}, list = [];
     (Array.isArray(o.order) ? o.order : []).forEach(function (id) { if (typeof id === "string" && ID_RE.test(id) && !seen[id] && list.length < 80) { seen[id] = 1; list.push(id); } });
     var ts = +o.ts; if (!isFinite(ts) || ts < 0) ts = 0;
+    if (ts < UNDER_SINCE) list = list.filter(function (id) { return !UNDER[id]; });
     return { order: list, ts: Math.round(ts) };
   }
   /* his order over the icons this surface has: saved ids first, in his order; an icon he never placed keeps its default
@@ -500,6 +527,6 @@
   }
 
 
-  root.JHToolCats = { version: "1.2.0", cats: CATS, byId: byId, svg: svg, order: order, clean: clean, same: same, dragSort: dragSort };
+  root.JHToolCats = { version: "1.3.0", cats: CATS, byId: byId, svg: svg, order: order, firstOrder: firstOrder, clean: clean, same: same, dragSort: dragSort };
   if (typeof module !== "undefined" && module.exports) module.exports = root.JHToolCats;
 })(typeof window !== "undefined" ? window : typeof self !== "undefined" ? self : this);

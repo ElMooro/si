@@ -14,10 +14,10 @@ test("the site and the Windows app carry the same tools category file", () => {
 });
 
 const FOLDED = { pages: JSON.parse(read("config/folded-pages.json")).pages, parts: JSON.parse(read("config/folded-parts.json")).parts };
-test("twenty tools categories, each with its own colour and icon, and every link is a real page and section", () => {
-  assert.deepStrictEqual(T.cats.map((c) => c.id), ["t-proven", "t-risk", "t-timing", "t-picks", "t-score", "t-alloc", "t-turns", "t-earn", "t-regime", "t-decide", "t-buy", "t-curves", "t-qend", "t-shar", "t-auct", "t-fedbuy", "t-repo", "t-famous", "t-model", "t-assist"]);
-  assert.strictEqual(new Set(T.cats.map((c) => c.rgb)).size, 20);
-  assert.strictEqual(new Set(T.cats.map((c) => c.icon)).size, 20);
+test("twenty-one tools categories, each with its own colour and icon, and every link is a real page and section", () => {
+  assert.deepStrictEqual(T.cats.map((c) => c.id), ["t-proven", "t-risk", "t-timing", "t-picks", "t-score", "t-alloc", "t-turns", "t-earn", "t-regime", "t-decide", "t-buy", "t-curves", "t-qend", "t-shar", "t-auct", "t-fedbuy", "t-repo", "t-famous", "t-assist", "t-model", "t-code"]);
+  assert.strictEqual(new Set(T.cats.map((c) => c.rgb)).size, 21);
+  assert.strictEqual(new Set(T.cats.map((c) => c.icon)).size, 21);
   for (const c of T.cats) {
     assert.ok(c.links.length >= (c.id === "t-assist" ? 4 : 6), c.id + " has its pages");
     assert.match(T.svg(c.icon), /^<svg class="ic /);
@@ -37,6 +37,14 @@ test("his order wins, icons he never moved keep their default neighbour, junk is
   assert.deepStrictEqual(T.order(d, ["t-timing", "go"]), ["t-timing", "go", "home", "heatmaps", "t-risk"]);
   assert.deepStrictEqual(T.order(d, ["home", "gone", "home", "go"]), ["home", "heatmaps", "t-risk", "t-timing", "go"]);
   assert.deepStrictEqual(T.clean({ order: ["a", "a", "<b>", 3], ts: -4 }), { order: ["a"], ts: 0 });
+});
+
+test("his AI icons sit right underneath Chart (2026-12-27), also over an order he made before that day; one he drags later stays", () => {
+  const ids = ["go", "home", "heatmaps"].concat(T.cats.map((c) => c.id)), d = T.firstOrder(ids), at = d.indexOf("home");
+  assert.deepStrictEqual(d.slice(at, at + 5), ["home", "t-assist", "t-model", "t-code", "heatmaps"]); assert.strictEqual(d[0], "go"); assert.strictEqual(d[1], "t-buy"); assert.strictEqual(d.length, ids.length); assert.strictEqual(new Set(d).size, ids.length);
+  const mine = ["go", "heatmaps", "home", "t-risk", "t-buy", "t-famous", "t-model", "t-assist"], old = T.clean({ order: mine, ts: Date.UTC(2026, 11, 26) });
+  const now = T.order(d, old.order), i = now.indexOf("home"); assert.deepStrictEqual(now.slice(i, i + 4), ["home", "t-assist", "t-model", "t-code"]); assert.deepStrictEqual(now.slice(0, 2), ["go", "heatmaps"]); assert.ok(now.indexOf("t-risk") > i && now.indexOf("t-buy") > now.indexOf("t-risk"), "the rest of his order stays");
+  const later = T.clean({ order: ["t-model", "go", "home"], ts: Date.UTC(2026, 11, 28) }); assert.strictEqual(T.order(d, later.order)[0], "t-model");
 });
 
 test("the app's left bar and the site's side drawer both use it, and the order follows the account and the app", () => {
