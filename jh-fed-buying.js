@@ -1,7 +1,7 @@
-/* jh-fed-buying.js 1.0.0 — fed-buying.html. Reads data/fed-buying.json and data/fed-buying/history.json (justhodl-fed-buying):
+/* jh-fed-buying.js 1.1.0 — fed-buying.html. Reads data/fed-buying.json and data/fed-buying/history.json (justhodl-fed-buying):
    what the Federal Reserve bought on the day, its running totals beside what it owns, and the New York Fed's own schedule.
    What is said about "today" is worked out from the visitor's clock in New York time, never from the day the file was written;
-   nothing past the last published line is shown as planned.
+   nothing past the last published line is shown as planned. The Fed's repo, reverse repo and swaps are drawn by jh-fed-money.js with the kit below.
    jh-reskin-skip: the maturity colours are one hue in even steps and lose that when the site build remaps them. */
 (function () {
   'use strict';
@@ -309,7 +309,7 @@
   function method() {
     var d = S.doc, li = function (x) { return '<li>' + x + '</li>'; }, m = Object.keys(d.notes || {}), h = '<ul>';
     h += li('<b>These are the Fed’s purchases, not the Treasury’s buybacks.</b> The Fed buys Treasuries from dealers with money it creates. In a buyback the US Treasury buys back its own old bonds and retires them. The buybacks are on <a href="/auctions.html">Treasury auctions</a>.');
-    h += li('<b>Purchases.</b> All ' + num(d.count.ops, 0) + ' outright Treasury operations the New York Fed has published since ' + day(d.count.first) + ', by the day they were held and at face value. Repo loans, securities lending and agency bonds are left out.');
+    h += li('<b>Purchases.</b> All ' + num(d.count.ops, 0) + ' outright Treasury operations the New York Fed has published since ' + day(d.count.first) + ', by the day they were held and at face value. Securities lending and agency bonds are left out; repo is a loan, not a purchase, and has its own parts of the page.');
     h += li('<b>What it owns</b> is the New York Fed’s own count, every Wednesday at face value plus the inflation added to TIPS. Before July 2003 it is the Federal Reserve’s weekly report of the same line; the two agree wherever both exist.');
     h += li('<b>The plan</b> is the New York Fed’s schedule file and the amounts it announces. Sizes are the most it will buy on that day. Nothing past the last published line is guessed, and only the day of the next schedule is worked out, from its ninth business day rule.');
     h += li('<b>New money or replacement?</b> The split is the one the New York Fed announces for each period. It does not split single operations, so neither does this page.');
@@ -331,6 +331,7 @@
     var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { if (S.h) charts(); }, 150); });
     window.addEventListener('hashchange', function () { var s = /^#(s-[a-z]+)$/.exec(location.hash || ''); if (s && $(s[1]) && $(s[1]).scrollIntoView) $(s[1]).scrollIntoView({ block: 'start' }); });
   }
-  window.JHFedBuying = { state: function () { return S; }, usd: usd, yoy: yoy, newYork: newYork, today: today, lines: lines, sector: sector, set: function (k, v) { S[k] = v; if (k === 'now') { hero(); lastDay(); } charts(); } };
+  window.JHFedBuying = { state: function () { return S; }, usd: usd, yoy: yoy, newYork: newYork, today: today, lines: lines, sector: sector, set: function (k, v) { S[k] = v; if (k === 'now') { hero(); lastDay(); } charts(); },
+    kit: { C: C, esc: esc, ok: ok, num: num, sg: sg, usd: usd, short: short, plus: plus, pct: pct, cls: cls, ms: ms, addDays: addDays, day: day, dm: dm, mon: mon, wd: wd, cap: cap, many: many, near: near, chips: chips, legend: legend, tip: tip, dot: dot, size: size, grid: grid, years: years, pathOf: pathOf, bars: bars } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

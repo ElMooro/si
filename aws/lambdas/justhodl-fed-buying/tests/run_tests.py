@@ -11,6 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "source"))
 import fb_build as B  # noqa: E402
 import fb_read as R  # noqa: E402
+import fm_build as M  # noqa: E402
 import lambda_function as F  # noqa: E402
 
 TESTS, TODAY = [], "2026-12-24"
@@ -220,6 +221,26 @@ class Bucket:
         self.o[Key] = Body
 
 
+def loan(i, day, due, bn, kind="Repo", rate=4.25, n=None, close="13:45"):
+    return {"operationId": i, "operationType": kind, "operationDate": day, "settlementDate": day, "maturityDate": due, "closeTime": close, "acceptedCpty": n, "totalAmtSubmitted": bn * 2e9, "totalAmtAccepted": bn * 1e9,
+            "details": [{"securityType": "Treasury", "amtAccepted": bn * 1e9, "percentOfferingRate": rate}, {"securityType": "Agency", "amtAccepted": 0, "percentOfferingRate": rate + 1}]}
+
+
+def dollars(c, paid, due, bn, test="", cur="USD"):
+    return {"operationType": "U.S. Dollar Liquidity Swap", "counterparty": c, "currency": cur, "tradeDate": M.add(paid, -1), "settlementDate": paid, "maturityDate": due, "amount": bn * 1e9, "interestRate": 4.39, "isSmallValue": test}
+
+
+def desk_bank():
+    """what justhodl-nyfed-markets-full keeps: a repo and a reverse repo every working day, a swap every week"""
+    days = [d for d, _v in market(lambda k: 0, "2000-07-07", "2026-12-23")]
+    rp = [loan("RP %s 1" % d, d, z, 5.0) for d, z in zip(days, days[1:] + ["2026-12-24"])] + [loan("RP %s 2" % d, d, z, 2.0, "Reverse Repo", 4.0, n=7) for d, z in zip(days, days[1:] + ["2026-12-24"])]
+    w = [(date(2010, 9, 2) + timedelta(days=7 * k)).isoformat() for k in range(840)]
+    fx = [dollars("Bank of Japan", d, M.add(d, 7), 1.0) for d in w] + [dollars("Bank of Canada", M.add("2012-01-01", k), M.add("2012-01-02", k), 0.0001, "Y") for k in range(900)] + [dollars("Bank of Japan", "2026-09-09", "2026-09-10", 5e-5, "Y", "JPY")]
+    gz = lambda a, b, rows: gzip.compress(json.dumps({"payload": {a: {b: rows}}}).encode())  # noqa: E731
+    return {F.DESK % "repo_ops": gz("repo", "operations", rp), F.DESK % "fxs_all": gz("fxSwaps", "operations", fx),
+            F.DESK % "ambs_ops": gz("ambs", "auctions", [{"operationType": "Dollar Roll", "operationDate": "2021-03-04", "totalAmtAcceptedPar": "5000000000"}, {"operationType": "Coupon Swap", "operationDate": "2026-11-12", "totalAmtAcceptedPar": "20000000"}])}
+
+
 def world(fail=()):
     """a small New York Fed and a small FRED"""
     w = soma(2002, 2026, 3e9)[:-2]
@@ -241,6 +262,10 @@ def world(fail=()):
         if "operational-details" in url:
             old = [("%d/1/%d - %d/20/%d" % (m, y, m, y), "The Desk plans to purchase approximately $80 billion over the noted monthly period.") for y in range(2015, 2024) for m in range(1, 12)]
             return page([("12/14/2026 - 1/14/2027", TXT)] + old).encode()
+        if "/rp/all/" in url:
+            return json.dumps({"repo": {"operations": [loan("RP 122426 2", "2026-12-24", "2026-12-28", 0.85, "Reverse Repo", 4.0, n=1)]}}).encode()
+        if "/fxs/usdollar/" in url:
+            return json.dumps({"fxSwaps": {"operations": [dollars("European Central Bank", "2026-12-17", "2027-01-07", 0.3465)]}}).encode()
         if "stlouisfed" in url:
             i = url.split("series_id=")[1].split("&")[0]
             q = market(lambda k: 4.0) if i == "DGS10" else [[x["d"], x["total"] / 1e6] for x in w]
@@ -260,7 +285,7 @@ def go(b, http):
 
 def markets():
     q = market(lambda k: 1000 + k * 0.7)
-    return {F.SPX: json.dumps({"d": [x[0] for x in q], "c": [x[1] for x in q]}).encode(), F.BUYERS: json.dumps({"history": [{"m": "2026-03", "auction_addons": 50.0}]}).encode()}
+    return {F.SPX: json.dumps({"d": [x[0] for x in q], "c": [x[1] for x in q]}).encode(), F.BUYERS: json.dumps({"history": [{"m": "2026-03", "auction_addons": 50.0}]}).encode(), **desk_bank()}
 
 
 @test
@@ -293,6 +318,95 @@ def a_silent_source_costs_a_day_not_the_page():
     except RuntimeError as ex:
         was = str(ex)
     assert F.DOC not in b2.o and "could not be read" in was
+
+
+# ------------------------------------------------------------------------------------------------ repo, reverse repo and swaps
+OLD = json.load(open(os.path.join(HERE, "..", "source", "fm_old.json"), encoding="utf-8"))
+
+
+@test
+def the_kept_history_is_whole():
+    w = OLD["weeks"]
+    assert len(w) == 338 and w[0][0] == "1996-06-26" and w[-1][0] == "2002-12-11"
+    assert all((date.fromisoformat(b[0]) - date.fromisoformat(a[0])).days == 7 for a, b in zip(w, w[1:])) and all(r[2] >= r[3] > 0 for r in w)
+    q, by = dict(map(tuple, OLD["quarters"])), {r[0]: r[1] for r in w}
+    for d in ("1997-12-31", "1998-09-30", "1999-03-31", "1999-06-30"):       # quarters that end on a Wednesday: two releases, one number
+        assert by[d] == q[d], d
+    assert q["1999-12-31"] == 140640 and q["1945-12-31"] == 0
+    s = M.open_by_day(M.old_swaps(OLD), "2010-07-15")
+    near(s["2008-12-10"], 582.575, 0.001)                                   # the weekly balance sheet of that day
+
+
+@test
+def money_is_out_from_the_day_it_is_paid_to_the_day_before_it_is_due():
+    a = M.operation(loan("A", "2026-12-24", "2026-12-28", 5.0))
+    o = M.open_by_day([a], "2027-01-10")
+    assert sorted(o) == ["2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27"] and o["2026-12-27"] == 5.0
+    assert sorted(M.open_by_day([a], "2026-12-25")) == ["2026-12-24", "2026-12-25"]
+    near(a["r"], 4.25), near(a["b"], 10.0)
+    assert M.operation(loan("B", "2001-03-01", "2001-03-02", 1.0, "Matched Sale Purchase"))["k"] == "rev"
+    assert M.operation(loan("C", "2001-03-01", "2001-03-02", 1.0, "Securities Lending")) is None
+
+
+@test
+def a_swap_in_both_files_counts_once():
+    a, b = M.swap(dollars("Bank of Japan", "2010-07-15", "2010-10-07", 0.001)), M.old_swaps({"swaps": [["Bank of Japan", "2010-07-13", "2010-07-15", "2010-10-07", 1.0, 1.21]]})
+    assert len(M.merge(b, [a], M.sw_key)) == 1
+
+
+
+@test
+def a_years_highest_day_is_a_working_day_and_a_tie_goes_to_the_day_it_began():
+    d = [(date(2026, 1, 1) + timedelta(days=i)).isoformat() for i in range(364)]
+    daily = [[x, 0.48 if "2026-01-02" <= x <= "2026-01-07" else 0.1] for x in d if x != "2026-01-01"]
+    row = lambda w: M.years({"swaps": w}, {"swaps": daily}, "2026-12-27")[-1]["swaps"]  # noqa: E731
+    assert row([["2026-01-01", 9.0], ["2026-01-07", 0.481], ["2026-12-16", 0.1]])[2:] == [0.48, "2026-01-02"]
+    assert row([["2026-03-18", 60.0]])[2:] == [60.0, "2026-03-18"]                          # what only the weekly line knows still counts
+    assert M.years({"rrp": [["2026-01-07", 3.0]]}, {}, "2026-12-27")[-1]["rrp"] == [3.0, 3.0, 3.0, "2026-01-07"]
+
+
+@test
+def the_newest_level_carries_its_change_on_a_year_and_its_peak():
+    rows = [["2025-12-17", 5.0], ["2026-09-16", 9.0], ["2026-12-09", 2.0], ["2026-12-16", 3.0]]
+    x = M.level(rows, [["2026-06-30", 40.0]])
+    assert x["bn"] == 3.0 and x["w1"] == 1.0 and x["w52"] == -2.0 and x["ago"] == 5.0 and x["peak"] == [40.0, "2026-06-30"] and x["w4"] is None
+
+
+@test
+def the_three_tools_come_out_of_a_whole_run():
+    b = Bucket(markets())
+    r = go(b, world())
+    d, h = json.loads(gzip.decompress(b.o[F.MONEY])), json.loads(gzip.decompress(b.o[F.MONEYH]))
+    assert r["money"]["as_of"]["rrp"] == "2026-12-24" and d["version"] == F.VERSION and not d["notes"]
+    assert d["rrp"]["day"]["bn"] == 0.85 and d["rrp"]["day"]["n"] == 1 and d["rrp"]["day"]["before"]["n"] == 7 and d["rrp"]["open"] == 0.85
+    assert d["repo"]["day"]["d"] == "2026-12-23" and d["repo"]["open"] == 0.0 and d["repo"]["day"]["real"]["bn"] == 5.0
+    assert ["European Central Bank", 0.3465, "2026-12-17", "2027-01-07", 4.39] in d["swaps"]["now"] and d["swaps"]["foreign"]["n"] == 1
+    n = len(h["d"])
+    assert h["d"][0] == "1945-12-31" and h["d"] == sorted(h["d"]) and all(len(h[k]) == n for k in ("repo", "repo_f", "rrp", "rrp_f", "rrp_o", "sw", "net", "spx")) and all(len(v) == n for v in h["by"].values())
+    i = h["d"].index("1999-12-29")
+    assert h["repo"][i] == 122.87 and h["rrp"][i] == 33.727 and h["sw"][i] is None and h["rrp"][0] is None
+    m = len(h["days"]["d"])
+    assert h["days"]["d"][0] == "2000-07-07" and "2024-12-25" not in h["days"]["d"] and all(len(v) == m for v in h["days"].values())
+    e = {x["id"]: x for x in d["episodes"]}
+    assert e["y2k"]["repo"] == [140.64, "1999-12-31"] and e["sep11"]["swaps"] == [19.55, "2001-09-13"] and e["y2k"]["swaps"] is None and e["gfc"]["spx_low"] is not None
+    y = {x["y"]: x for x in d["years"]}
+    assert y["1999"]["repo"][2:] == [140.64, "1999-12-31"] and y["1998"]["swaps"] is None and len(d["years"]) == 31
+    assert d["swaps"]["bonds"] == [["2021", 0.0, 5.0, "2021-03-04"], ["2026", 0.02, 0.0, "2026-11-12"]]
+    json.dumps([d, h], allow_nan=False)
+
+
+@test
+def a_fault_in_the_three_tools_never_holds_the_purchases_back():
+    q = markets()
+    q.pop(F.DESK % "repo_ops")
+    b = Bucket(q)
+    r = go(b, world())
+    d = json.loads(gzip.decompress(b.o[F.DOC]))
+    assert r["money"] is None and F.MONEY not in b.o and d["last_day"]["bought"] == 2.0 and "not renewed today" in d["notes"]["repo, reverse repo and swaps"]
+    b = Bucket(markets())
+    go(b, world(fail=("/rp/all/", "/fxs/")))                                  # the newest answers are missing: the kept ones carry the page
+    m = json.loads(gzip.decompress(b.o[F.MONEY]))
+    assert m["rrp"]["day"]["d"] == "2026-12-23" and "newest repo operations" in m["notes"]
 
 
 if __name__ == "__main__":

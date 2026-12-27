@@ -11,7 +11,12 @@ is rolled into new issues, how much of each issue the Fed owns, every buying pro
 Publishers' own numbers only: the New York Fed's markets data and schedule, and the weekly holdings (Federal Reserve H.4.1, kept
 by FRED).  The arithmetic is in fb_build, the file readers in fb_read.  Keeps the operations and each last good answer in a private
 bank, fed-buying-bank/v1/, so a source that does not answer costs a day, not the page.
-Writes data/fed-buying.json and data/fed-buying/history.json.  Starts nothing, logs no signal."""
+Writes data/fed-buying.json and data/fed-buying/history.json.  Starts nothing, logs no signal.
+
+Khalid, 2026-12-27: "Also in Fed Treasury buying: make sure you include Repo, Reverse Repo, swaps and all their historical chart
+and numbers".  Those are built in fm_build from the operations that justhodl-nyfed-markets-full keeps, the newest ones asked here,
+and the weekly balances; they go to data/fed-buying/money.json and money-history.json, and a fault there never holds the purchases
+back."""
 try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
     import direct_stand_in  # noqa: F401
 except Exception:  # noqa: BLE001 - it never blocks the engine
@@ -28,8 +33,9 @@ from zoneinfo import ZoneInfo
 
 import fb_build as B
 import fb_read as R
+import fm_build as M
 
-ENGINE, VERSION = "justhodl-fed-buying", "1.0.0"
+ENGINE, VERSION = "justhodl-fed-buying", "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC, HIST, BANK = "data/fed-buying.json", "data/fed-buying/history.json", "fed-buying-bank/v1/"
 BUYERS, SPX = "data/treasury-buyers.json", "data/quant-tools/spx.json"
@@ -42,6 +48,8 @@ FIRST = 2005                                                       # the New Yor
 OWN_IDS = ("RAGSOTBO", "TREAST")                                   # the same weekly line under its old and its new name
 LEFT = {"0-1": ("TREAS15", "TREAS1590", "TREAS911Y"), "1-5": ("TREAS1T5",), "5-10": ("TREAS5T10",), "10+": ("TREAS10Y",)}
 OTHER = ("FYGFDPUN", "WRESBAL", "DGS10")
+MONEY, MONEYH, DESK = "data/fed-buying/money.json", "data/fed-buying/money-history.json", "data/warm/nyfed-markets/hist/%s.json.gz"
+WEEKLY = ("WORAL", "H41RESPPALGTRFNWW", "WLRRAL", "WLRRAFOIAL", "SWPT")             # repo, of it foreign; reverse repo, of it foreign; swaps
 
 
 def client():
@@ -146,13 +154,38 @@ class Inputs:
 
     def fred(self):
         key, out = {}, {}
-        for i in OWN_IDS + tuple(x for q in LEFT.values() for x in q) + OTHER:         # one at a time: the free lane has a pace
+        for i in OWN_IDS + tuple(x for q in LEFT.values() for x in q) + OTHER + WEEKLY:         # one at a time: the free lane has a pace
             def make(i=i):
                 key.setdefault("k", None) or key.update(k=fred_key())
                 return [[o["date"], float(o["value"])] for o in json.loads(http(FRED % (i, key["k"]))).get("observations") or [] if o.get("value") not in (None, "", ".")]
             out[i] = self.kept("fred_" + i, make, lambda v: len(v) > 100) or []
             time.sleep(0.15)
         return out
+
+
+def money(s3, q, fred, spx, now, today):
+    """repo, reverse repo and swaps: (document, history), or None with a note when a source is missing"""
+    try:
+        bank = {}
+        for k, a, b in (("repo_ops", "repo", "operations"), ("fxs_all", "fxSwaps", "operations"), ("ambs_ops", "ambs", "auctions")):
+            bank[k] = ((((get_json(s3, DESK % k) or {}).get("payload") or {}).get(a) or {}).get(b)) or []
+        if len(bank["repo_ops"]) < 8000 or len(bank["fxs_all"]) < 1500:
+            raise RuntimeError("the kept operations could not be read")
+        new = {}
+        for k, u, a in (("newest repo operations", "/rp/all/all/results/last/40.json", "repo"), ("newest swaps", "/fxs/usdollar/last/20.json", "fxSwaps")):
+            try:
+                new[a] = json.loads(http(API + u))[a]["operations"]
+            except Exception as ex:  # noqa: BLE001 - the kept ones are at most a day older
+                q.notes[k] = "not read today (%s), the kept ones are used" % str(ex)[:60]
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fm_old.json"), encoding="utf-8") as fh:
+            old = json.load(fh)
+        ops = M.merge([M.operation(o) for o in bank["repo_ops"] if M.operation(o)], [M.operation(o) for o in new.get("repo") or []], M.op_key)
+        swaps = M.merge(M.old_swaps(old), [M.swap(x) for x in bank["fxs_all"] + (new.get("fxSwaps") or [])], M.sw_key)
+        doc, hist = M.build(ops, swaps, fred, old, bank["ambs_ops"], spx, now.isoformat(timespec="seconds"), today, {k: v for k, v in q.notes.items() if "newest" in k or k[5:] in WEEKLY}, {k: q.read.get("fred_" + k) for k in WEEKLY})
+        return dict(doc, engine=ENGINE, version=VERSION), hist
+    except Exception as ex:  # noqa: BLE001
+        q.notes["repo, reverse repo and swaps"] = "not renewed today (%s)" % str(ex)[:120]
+        return None
 
 
 def joined(old, new):
@@ -200,12 +233,15 @@ def run(event, now, log=print):
            "programmes": B.programmes(ops, long, spx, fred["DGS10"], today) if spx else [], "tests": B.tests(long, spx, fred["DGS10"], ops) if spx else [],
            "recent": [{"d": o["d"], "k": o["k"], "side": o["side"], "bn": B.bn(o["a"], 3), "cover": round(o["b"] / o["a"], 1) if o["b"] and o["a"] else None, "lo": o["lo"], "hi": o["hi"], "id": o["id"], "test": B.small(o)} for o in reversed(ops[-60:])],
            "runoffs": B.RUNOFFS, "count": {"ops": len(ops), "first": ops[0]["d"]}, "read": q.read, "notes": q.notes, "sources": SOURCES}
-    out = {"ok": True, "today": today, "last": [doc["last_day"]["d"], doc["last_day"]["bought"]], "plan": doc["plan"] and [doc["plan"]["from"], doc["plan"]["to"], doc["plan"]["total"], doc["plan"]["done"], doc["plan"]["left"]],
+    cash = money(s3, q, fred, spx, now, today)
+    out = {"ok": True, "today": today, "money": cash and {"as_of": cash[0]["as_of"], "checks": cash[0]["checks"], "open": [cash[0]["repo"]["open"], cash[0]["rrp"]["open"], cash[0]["swaps"]["open"]]}, "last": [doc["last_day"]["d"], doc["last_day"]["bought"]], "plan": doc["plan"] and [doc["plan"]["from"], doc["plan"]["to"], doc["plan"]["total"], doc["plan"]["done"], doc["plan"]["left"]],
            "owns": [doc["owns"]["d"], doc["owns"]["kinds"][0]["bn"]], "count": doc["count"], "notes": q.notes}
     if (event or {}).get("dry"):
         return dict(out, dry=True, seconds=round(time.time() - t0, 1))
     hist = B.history(ops, weeks, long, mature, spx, fred["DGS10"], m(fred["FYGFDPUN"]), m(fred["WRESBAL"]))
     size = {"history": put_json(s3, HIST, hist, age=900), "doc": put_json(s3, DOC, doc)}
+    if cash:
+        size.update(money_history=put_json(s3, MONEYH, cash[1], age=900), money=put_json(s3, MONEY, cash[0]))
     log("wrote %s in %.0f s" % (size, time.time() - t0))
     return dict(out, bytes=size, seconds=round(time.time() - t0, 1))
 
@@ -216,6 +252,10 @@ SOURCES = [
     ["New York Fed, what the Fed owns (System Open Market Account)", "https://www.newyorkfed.org/markets/soma-holdings"],
     ["Federal Reserve H.4.1, weekly holdings and bank reserves (kept by FRED)", "https://www.federalreserve.gov/releases/h41/"],
     ["US Treasury, auction results: what the Fed rolled over (through the Treasury buyers engine)", "https://fiscaldata.treasury.gov/datasets/treasury-securities-auctions-data/"],
+    ["New York Fed, repo and reverse repo operations since July 2000", "https://www.newyorkfed.org/markets/desk-operations/repo"],
+    ["New York Fed, central bank swaps", "https://www.newyorkfed.org/markets/desk-operations/central-bank-liquidity-swap-operations"],
+    ["Federal Reserve, every dollar swap of 2007 to 2010", "https://www.federalreserve.gov/regreform/reform-swaplines.htm"],
+    ["Federal Reserve, weekly releases since June 1996 and quarterly accounts since 1945", "https://www.federalreserve.gov/releases/h41/"],
     ["FRED, federal debt held by the public and the 10-year yield", "https://fred.stlouisfed.org/series/FYGFDPUN"],
 ]
 
