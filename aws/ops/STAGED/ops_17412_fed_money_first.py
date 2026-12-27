@@ -10,12 +10,19 @@ import http.server
 import importlib.util
 import json
 import re
+import subprocess
 import sys
+import tempfile
 import threading
 
 ROOT = Path(__file__).resolve().parents[3]
-for p in ("aws/ops", "aws/shared", "aws/lambdas/justhodl-fed-buying/source"):
-    sys.path.insert(0, str(ROOT / p))
+BRANCH = "fed-money"                                               # the new files wait there until they have been looked over
+WEB = ROOT
+if subprocess.run(["git", "fetch", "-q", "origin", BRANCH], cwd=ROOT).returncode == 0:
+    WEB = Path(tempfile.mkdtemp()) / "w"
+    subprocess.run(["git", "worktree", "add", "-q", "--detach", str(WEB), "FETCH_HEAD"], cwd=ROOT, check=True)
+for p in (ROOT / "aws/ops", WEB / "aws/shared", WEB / "aws/lambdas/justhodl-fed-buying/source"):
+    sys.path.insert(0, str(p))
 NAME = "ops_17412_fed_money_first"
 KEYS = ("data/fed-buying.json", "data/fed-buying/history.json", "data/fed-buying/money.json", "data/fed-buying/money-history.json", "data/repo-lab.json")
 CLIP = """() => ({wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, clip: [...document.querySelectorAll('.fb-svg')].map(s => { const b = s.getBoundingClientRect(); return [s.id, [...s.querySelectorAll('text')].filter(x => { const c = x.getBoundingClientRect(); return c.right > b.right + 1 || c.left < b.left - 1 || c.top < b.top - 1; }).map(x => x.textContent)]; }).filter(x => x[1].length)})"""
@@ -53,7 +60,7 @@ def compare(r, check, d, http_get):
 def pictures(r, check, docs, ready="data-fm-ready"):
     class H(http.server.SimpleHTTPRequestHandler):
         def __init__(self, *a, **k):
-            super().__init__(*a, directory=str(ROOT), **k)
+            super().__init__(*a, directory=str(WEB), **k)
 
         def do_GET(self):
             p = self.path.split("?")[0]
