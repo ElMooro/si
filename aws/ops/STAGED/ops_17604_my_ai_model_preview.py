@@ -13,7 +13,7 @@ import threading
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "aws" / "ops"))
 NAME = "ops_17604_my_ai_model_preview"
-KEYS = ("data/market-ai/progress.json",)
+KEYS = ("data/market-ai/progress.json", "data/market-ai.json")
 
 
 def main():

@@ -1,4 +1,4 @@
-/* jh-ai-progress.js 1.1.0 - ai-progress.html, "My AI model" (Khalid, 2026-12-27 04:05 UTC: "my ai model should have an icon under go
+/* jh-ai-progress.js 1.1.1 - ai-progress.html, "My AI model" (Khalid, 2026-12-27 04:05 UTC: "my ai model should have an icon under go
    and it should show me its progress daily as of what did it learn that day and up until now").
    Reads data/market-ai/progress.json, the diary the daily run writes (scripts/market_ai/progress.py). Days without a lesson stay in it.
    jh-reskin-skip: the day colours carry a meaning. */
@@ -151,8 +151,8 @@
     var R = []; S.d.days.forEach(function (e) { ((e.notes || {}).found || []).forEach(function (x) { R.push([e.day, x, 'New']); }); ((e.notes || {}).changed || []).forEach(function (x) { R.push([e.day, x, 'Changed']); }); }); R.reverse();
     $('ap-i-sub').textContent = R.length ? many(R.length, 'result') + ', newest first' : '';
     var H = S.held || [];
-    $('ap-held').innerHTML = H.length ? '<h3>On trial now: ' + many(H.length, 'idea') + ' that passed the history test</h3><div class="ap-scroll"><table class="ap-tb"><thead><tr><th class="n">The idea, in our own words</th><th>Cases since 1996</th><th class="n">How well</th></tr></thead><tbody>' + H.map(function (x) {
-      return '<tr><td class="n">' + esc(x.words) + '</td><td>' + num(x.events) + '</td><td class="n"><span class="ap-p ok">On trial</span> ' + (SAID[x.verdict] || '') + '</td></tr>'; }).join('') + '</tbody></table></div><h3>What changed, day by day</h3>' : '';
+    $('ap-held').innerHTML = H.length ? '<h3>On trial now: ' + many(H.length, 'idea') + ' that passed the history test</h3><div class="ap-scroll"><table class="ap-tb"><thead><tr><th class="n">The idea, in our own words</th><th>Cases</th><th class="n">Since 1996</th></tr></thead><tbody>' + H.map(function (x) {
+      return '<tr><td class="n">' + esc(x.words) + '</td><td>' + num(x.events) + '</td><td class="n">' + (SAID[x.verdict] || '') + '</td></tr>'; }).join('') + '</tbody></table></div><h3>What changed, day by day</h3>' : '';
     $('ap-ideas').innerHTML = R.length ? '<div class="ap-scroll"><table class="ap-tb"><thead><tr><th>Day</th><th class="n">The idea, in our own words</th><th>Cases</th><th class="n">Result</th></tr></thead><tbody>' + R.slice(0, 200).map(function (r) {
       return '<tr><td>' + dm(r[0]) + '</td><td class="n">' + esc(r[1].words) + '</td><td>' + num(r[1].events) + '</td><td class="n"><span class="ap-p ' + (PASS[r[1].now] ? 'ok' : 'no') + '">' + (PASS[r[1].now] ? 'On trial' : 'Out') + '</span> ' + (r[2] === 'Changed' ? 'now ' : '') + (SAID[r[1].now] || '') + '</td></tr>';
     }).join('') + '</tbody></table></div>' : '<p class="ap-note">No new ideas since the first reading. Add a note or a video to your brain, and what it tests from it shows here after that night’s lesson.</p>';
