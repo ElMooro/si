@@ -30,7 +30,8 @@ test('an answer shows its sources, how each web claim was tested and what was le
 });
 test('a project shows its steps as they come, and its report', async () => {
   const P = { id: 'bbbbbbbbbbbb', title: 'Gold report', goal: 'Report on gold', state: 'done', steps: [{ q: 'Where is gold?', a: ANS }], sum: { parts: [{ t: 'Gold is down.', f: [1] }], sources: [ANS.sources[0]] }, tally: { confirmed: 1, contradicted: 1, unchecked: 0 } };
-  const p = await page(STATE, { project: P, hash: '#project=bbbbbbbbbbbb' }); assert.match(p.els['as-col'].innerHTML, /In short/); assert.match(p.els['as-col'].innerHTML, /1\. Where is gold\?/); assert.doesNotMatch(p.els['as-col'].innerHTML, /undefined|NaN/);
+  const p = await page(STATE, { project: P, hash: '#project=bbbbbbbbbbbb' }); assert.match(p.els['as-col'].innerHTML, /In short/); assert.match(p.els['as-col'].innerHTML, /1\. Where is gold\?/);
+  const web = { t: 'Gold may rebound.', n: 'News', d: '2026-12-01', web: true, k: 'https://news.test/a', p: 'https://news.test/a', v: 'unchecked' }, q = await page(STATE, { project: { ...P, sum: { parts: [{ t: 'Gold may rebound, News says.', f: [1] }], sources: [web] } }, hash: '#project=bbbbbbbbbbbb' }); assert.match(q.els['as-col'].innerHTML, /Gold may rebound, News says\.[\s\S]{0,400}?not checked/, 'the summary says what of the web was not checked'); assert.doesNotMatch(p.els['as-col'].innerHTML, /undefined|NaN/);
 });
 test('what it learned, before and after its first test; outside the app it says where it lives', async () => {
   let p = await page(STATE, { hash: '#learned' }); assert.match(p.els['as-col'].innerHTML, /not yet/); assert.match(p.els['as-col'].innerHTML, /short answers/);
