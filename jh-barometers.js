@@ -123,7 +123,7 @@
   function board() {
     var d = S.ix, L = d.lists, c = d.counts, q = S.q.toLowerCase().split(/\s+/).filter(Boolean);
     $('wb-status').textContent = c.lists + ' lists · ' + num(c.live, 0) + ' of ' + num(c.rows, 0) + ' tickers live · read ' + day(iso(d.day)) + ' · lists as captured ' + day(iso(d.captured.slice(0, 10))) + ' · updated once a day';
-asked(L); subjects(); together();
+asked(L); subjects(); together(); crashAll();
     var F = [['all', 'All', c.lists], ['before', 'Came before', c.before], ['with', 'Moves with it', c['with']], ['none', 'No steady signal', c.none], ['short', 'Too short', c.short], ['blank', 'No live rows', c.blank]];
     chips('wb-f', F, S.f, function (k) { S.f = k; board(); });
     $('wb-g').innerHTML = '<option value="all">Every kind of list</option>' + d.groups.map(function (g) { return '<option value="' + g[0] + '"' + (S.g === g[0] ? ' selected' : '') + '>' + esc(g[1]) + '</option>'; }).join('');
@@ -159,6 +159,7 @@ asked(L); subjects(); together();
   function formula(x) { return /[()*\/+]|[A-Za-z0-9]-[A-Za-z(]/.test(x.replace(/^[^:]*:/, '')); }
   /* a fund's own name without its maker, so that what it holds is read first */
   function brief(n) { var t = n.replace(/^(State Street|iShares|Invesco|Vanguard|ProShares|Direxion Daily|First Trust|WisdomTree|VanEck|Global X|Schwab|Franklin|Xtrackers|JPMorgan|Goldman Sachs|PIMCO|Fidelity|SPDR)\s+(SPDR\s+|ActiveBeta\s+)?/i, '').replace(/,? (Inc\.?|Corporation|Corp\.?|Company|Co\.|plc|Ltd\.?|N\.V\.|S\.A\.)(?= |$)/gi, '').replace(/ (Class [A-C]|Common Stock|Shares|UCITS|ETF|Fund|Index Fund|Trust)\b/g, '').trim(); return t.length > 3 ? t : n; }
+  function nm_(r) { return nm(r); }
   function nm(r) { if (S.d && formula(r.s) && S.d.rows.length < 3) return S.d.n; var n = r.n && r.n !== r.s ? r.n : ''; return n.length > 54 ? n.slice(0, 53) + '…' : n || (r.s.length > 34 ? r.s.slice(0, 33) + '…' : r.s); }
   /* the rows of each family: how many point to the answer when the list reads high, how many against */
   function families() {
@@ -198,7 +199,7 @@ asked(L); subjects(); together();
       if (!a[0]) t = 'Its ' + all + ' voting tickers are split: <b>' + rowsY + '</b> say "' + esc(low(d.hi || 'rising')) + '", <b>' + rowsN + '</b> say "' + esc(low(d.lo || 'falling')) + '". ';
       if (F.length > 2 && forIt.length) t += (a[0] ? 'Behind it: ' : 'On the first side: ') + '<b>' + esc(join(forIt)) + '</b>. ' + (against.length ? (a[0] ? 'Against it: ' : 'On the other: ') + esc(join(against)) + '.' : '');
     }
-    if (d.top && d.top.length) { var pick = function (L) { return join(L.slice(0, 3).map(function (k) { return '<span class="lk" data-tick="' + esc(k) + '" data-tn="' + esc((S.by[k] || {}).n || '') + '">' + esc(place(S.by[k])) + '</span>'; })); }; t = (d.v === 'map' ? 'Change on a year. Furthest above their usual: ' : 'Over the last 13 weeks. Leading: ') + pick(d.top) + '. ' + (d.v === 'map' ? 'Furthest below: ' : 'Last: ') + pick(d.low) + '.'; }
+    if (d.top && d.top.length) { var pick = function (L) { return join(L.slice(0, 3).map(function (k) { return '<span class="lk" data-tick="' + esc(k) + '" data-tn="' + esc((S.by[k] || {}).n || '') + '">' + esc(place(S.by[k])) + '</span>'; })); }; t = (d.v === 'map' ? 'On a year, rising most for them: ' : 'Over the last 13 weeks. Leading: ') + pick(d.top) + '. ' + (d.v === 'map' ? 'Falling most: ' : 'Last: ') + pick(d.low) + '.'; }
     $('o-say').innerHTML = t; var won = a.length > 3; $('o-split').innerHTML = won ? '<div class="wb-split"><i style="width:' + (a[3] / a[4] * 100).toFixed(1) + '%;background:' + BLUE + '"></i><i style="width:' + (100 - a[3] / a[4] * 100).toFixed(1) + '%;background:' + (d.v === 'map' ? ORANGE : ORANGE) + '"></i></div>' : all > 1 ? '<div class="wb-split">' + bar(rowsY, hiC) + bar(mid, '#4a4e58') + bar(rowsN, loC) + '</div>' : '';
     var mv = function (l, v) { return '<div><span>' + l + '</span><b>' + (ok(v) ? v : '–') + '</b></div>'; };
     $('o-nums').innerHTML = '<div class="on"><span>Reading today</span><b style="color:' + (a[0] ? C.col : '#fff') + '">' + (ok(g) ? g : '–') + '</b></div>' + mv('A month ago', n.w4) + mv('3 months ago', n.w13) + mv('A year ago', n.w52);
@@ -207,12 +208,14 @@ asked(L); subjects(); together();
     $('o-idea').hidden = !(d.idea || []).length; $('o-idea').innerHTML = (d.idea || []).map(function (x) { return '<div class="' + (x.ok ? 'yes' : 'no') + '"><span>' + (x.ok ? '✓ Your idea, tested: it held' : 'Your idea, tested: not borne out') + (x.now ? ' · ' + (x.now.lit ? 'warning now' : 'quiet now') : '') + '</span><b>' + esc(x.q) + '</b><p>' + esc(x.a) + '</p></div>'; }).join('');
     var LD = d.v === 'map' ? lands() : []; $('s-map').hidden = !LD.length; if (LD.length) { C.land = Object.keys(LD[0][1]).map(function (k) { return LD[0][1][k]; }); map(LD, $('v-map')); } window.JHWatchViews.draw($('o-view'), C);
   }
-  function chip(r, k) { var c = ok(r.q) ? r.q : r.y; return '<div class="tk" data-tick="' + esc(r.s) + '" data-tn="' + esc(r.n || '') + '" title="' + esc(r.s + (r.n ? '\n' + r.n : '') + (r.by ? '\n' + by(r) : '')) + '"><b>' + esc(code(r.s)) + '</b><span>' + esc(nm(r)) + '</span>' + strip(r) + '<em class="' + cls(c) + '">' + (ok(c) ? chTxt(c, r) : '–') + '</em></div>'; }
+  function chip(r, k) { var c = ok(r.q) && !k ? r.q : r.y; return '<div class="tk" data-tick="' + esc(r.s) + '" data-tn="' + esc(r.n || '') + '" title="' + esc(r.s + (r.n ? '\n' + r.n : '') + (r.by ? '\n' + by(r) : '')) + '"><b>' + esc(code(r.s)) + '</b><span>' + esc(nm(r)) + '</span>' + strip(r) + '<em class="' + cls(c) + '">' + (ok(c) ? chTxt(c, r) : '–') + '</em></div>'; }
   /* a year and a half to now, a square a quarter */
   function strip(r) { var h = (r.h || '').slice(-20); return '<i class="st">' + h.split('').map(function (c) { return '<u style="background:' + shade(lvl(c)) + '"></u>'; }).join('') + '</i>'; }
   function behind() {
-    var d = S.d, hi = S.C.hiCol, lo = hi === BLUE ? ORANGE : BLUE, a = (d.ans || [0])[0] || (d.now.g >= 50 ? 1 : -1), P = d.rows.filter(function (r) { return ok(r.p) && r.p && Math.abs(r.z) > .25; }).sort(function (x, y) { return y.p - x.p; }), up = P.filter(function (r) { return r.p > 0; }).slice(0, 8), dn = P.filter(function (r) { return r.p < 0; }).reverse().slice(0, 8);
-    var one = function (l, c, t) { return '<div><h3><i style="background:' + c + '"></i>' + t + '</h3><div data-ticks>' + (l.map(chip).join('') || '<p class="wb-note">None today.</p>') + '</div></div>'; }, H = d.k === 'b' ? [d.hi, d.lo] : ['Rising most, for them', 'Falling most, for them'], x = [one(up, hi, esc(H[0])), one(dn, lo, esc(H[1]))];
+    var d = S.d, own = d.k !== 'b' && d.rows.some(function (r) { return ok(r.m); }), hi = S.C.hiCol, lo = hi === BLUE ? ORANGE : BLUE, a = (d.ans || [0])[0] || (d.now.g >= 50 ? 1 : -1), P = d.rows.filter(function (r) { return ok(r.p) && r.p && Math.abs(r.z) > .25; }).sort(function (x, y) { return y.p - x.p; }), up, dn;
+    if (own) P = d.rows.filter(function (r) { return ok(r.m); }).sort(function (x, y) { return y.m - x.m; });      // a table of countries: the ones that rose and fell most on a year, each against its own usual changes
+    up = P.filter(function (r) { return (own ? r.m : r.p) > 0; }).slice(0, 8); dn = P.filter(function (r) { return (own ? r.m : r.p) < 0; }).reverse().slice(0, 8);
+    var one = function (l, c, t) { return '<div><h3><i style="background:' + c + '"></i>' + t + '</h3><div data-ticks>' + (l.map(own ? function (r) { return chip(r, 1); } : function (r) { return chip(r); }).join('') || '<p class="wb-note">None today.</p>') + '</div></div>'; }, H = d.k === 'b' ? [d.hi, d.lo] : ['Rising most, for them', 'Falling most, for them'], x = [one(up, hi, esc(H[0])), one(dn, lo, esc(H[1]))];
     $('s-behind').hidden = d.rows.length < 3; $('o-behind').innerHTML = (a > 0 ? x : x.reverse()).join('');
   }
   var PART = { alarm: 'Where the trouble shows', ahead: 'What your predictors say, group by group', tide: 'What moves the tide', signs: 'The signs, group by group', cycle: 'Every part of it', map: 'What is in it', race: 'What is in it', picks: 'What is in it', line: 'What is in it', curve: 'What is in it', currency: 'What is in it' };
@@ -251,7 +254,7 @@ asked(L); subjects(); together();
       var lay = [].concat.apply([], L.map(function (x) {
         var by = {}, v = []; Object.keys(x[1]).forEach(function (c) { var i = M.iso3Of(c); if (i) { by[i] = x[1][c]; all[i] = all[i] || []; all[i].push([x[0], x[1][c]]); if (ok(x[1][c].y)) v.push(Math.abs(x[1][c].y)); } });
         v.sort(function (a, b) { return a - b; }); var nm = CODE[x[0]] || (function (r) { var p = r ? place(r) : ''; return r && r.n.indexOf(p) === 0 ? r.n.slice(p.length).trim() : r ? r.n : ''; })(x[1][Object.keys(x[1])[0]]) || x[0], sp = v[Math.floor(v.length * .8)] || 1;
-        return [{ key: x[0] + '_z', label: nm, title: nm + ': how unusual its last change on a year is, in its own ten years before', span: 3, legend: function (t) { return t ? (t > 0 ? 'above usual ' : 'below usual ') + sg(t, 0) : 'usual'; }, value: function (i) { var r = by[i], z = r ? (ok(r.z) ? r.z : lastOf(r)) : null; return ok(z) ? { v: z, text: ok(r.y) ? chTxt(r.y, r).replace(/ pt$/, '') : '', note: unusual(z) } : null; } }];
+        return [{ key: x[0] + '_z', label: nm, title: nm + ': its change on a year, against the usual size of its own changes over ten years', span: 3, legend: function (t) { return !t ? 'hardly changed' : (Math.abs(t) >= 3 ? 'far ' : '') + (t > 0 ? 'up' : 'down') + (Math.abs(t) >= 3 ? ', three times its usual move' : Math.abs(t) >= 2 ? ', twice its usual move' : ''); }, value: function (i) { var r = by[i], z = r ? (ok(r.m) ? r.m : null) : null; return ok(z) ? { v: z, text: ok(r.y) ? chTxt(r.y, r).replace(/ pt$/, '') : '', note: Math.abs(z) < .25 ? 'hardly changed' : (z > 0 ? 'up, ' : 'down, ') + num(Math.abs(z), 1) + ' times its usual move' } : null; } }];
       }));
       M.mount(h, { key: 'barometer-' + id, title: 'Where it rises and where it falls', noneWord: 'not on this list, or no figure', source: 'from this list, read ' + day(iso(S.ix.day)), layers: lay, countries: function () { return Object.keys(all); },
         columns: function () { return lay.map(function (l) { var k = l.key.slice(0, -2); return { k: k, label: l.label, get: function (i) { var r = (all[i] || []).filter(function (q) { return q[0] === k; })[0]; return r ? r[1].y : null; } }; }); },
@@ -305,7 +308,7 @@ asked(L); subjects(); together();
     cv.onpointermove = function (e) {
       var p = at(e); hov = p[0]; hq = p[1]; draw(); cv.style.cursor = hov >= 0 ? 'pointer' : 'default'; var q = hq >= 0 ? qd(hq) : null;
       if (hov < 0) return tip(q && ok(share[hq]) ? '<b>Quarter ' + q[1] + ', ' + q[0] + '</b><br>' + num(share[hq] * 100, 0) + '% of the tickers ' + (S.val === 'w' ? 'pushed the reading up' : 'rose more than usual') : null, e);
-      var r = rows[hov]; tip('<b>' + esc(r.spx ? 'S&P 500' : sid(r)) + '</b>' + (r.n && !r.spx ? '<br>' + esc(r.n) : '') + (r.by ? '<br><i>' + esc(by(r)) + '</i>' : '') + (q ? '<br>Quarter ' + q[1] + ', ' + q[0] + ': ' + unusual(lvl((r.h || '')[hq])) : '') + '<br>Now ' + (r.y != null ? chTxt(r.y, r) + ' on a year' : r.q != null ? chTxt(r.q, r) + ' in 13 weeks' : '–') + (r.spx ? '' : r.w ? '<br>Votes ' + (r.w > 0 ? 'with' : 'against') + ' its own move' : '<br>No vote: ' + (r.how ? 'counted once with its twin, or no link yet' : 'no link yet')), e);
+      var r = rows[hov]; tip('<b>' + esc(r.spx ? 'S&P 500' : sid(r)) + '</b>' + (r.n && !r.spx ? '<br>' + esc(r.n) : '') + (r.by ? '<br><i>' + esc(by(r)) + '</i>' : '') + (q ? '<br>Quarter ' + q[1] + ', ' + q[0] + ': ' + unusual(lvl((r.h || '')[hq])) : '') + '<br>Now ' + (r.y != null ? chTxt(r.y, r) + ' on a year' : r.q != null ? chTxt(r.q, r) + ' in 13 weeks' : '–') + (r.spx ? '' : r.w ? '<br>Votes ' + (r.w > 0 ? 'with' : 'against') + ' its own move' : (window.JHWatchCrash && JHWatchCrash.quiet(r) ? '<br>' + esc(cap(JHWatchCrash.quiet(r))) : '')), e);
     };
     cv.onpointerleave = function () { hov = hq = -1; draw(); tip(null); };
     cv.onclick = function (e) { var p = at(e); if (p[0] >= 0) pop(rows[p[0]], rows); };
@@ -427,12 +430,26 @@ asked(L); subjects(); together();
   function one() {
     var d = S.d, live = d.verdict !== 'blank'; $('wb-board').hidden = true; $('wb-one').hidden = false; $('wb-all').classList.remove('on');
     document.title = (d.n || d.l) + ' — watchlist barometer — JustHodl AI';
-    ['s-hero', 's-map', 's-behind', 's-parts', 's-tick', 's-hist', 's-rec', 's-rank'].forEach(function (i) { $(i).hidden = !live; }); $('s-dead').hidden = live;
+    ['s-hero', 's-map', 's-behind', 's-parts', 's-tick', 's-hist', 's-rec', 's-rank', 's-crash'].forEach(function (i) { $(i).hidden = !live; }); $('s-dead').hidden = live;
     if (!live) { $('s-dead').innerHTML = '<h1>' + esc(d.n || d.l) + '</h1><p>' + esc(d.ask || '') + '</p><p><b>None of its ' + d.rows_n + ' tickers has a free source with enough history yet.</b> The list keeps its place and starts reading by itself once one does.</p>'; $('o-status').textContent = ''; d.live = 0; S.sort = null; rows(); return; }
     $('o-status').textContent = d.live + ' of ' + d.rows_n + ' tickers live · as of ' + day(iso(d.asof)) + ' · updated once a day';
     S.on = d.s; S.out = null; S.sort = null; S.rank = 'q'; S.rq = ''; S.view = null; S.val = 'y'; S.ts = 'push'; S.fam = null; $('o-q').value = '';
     S.by = {}; d.rows.forEach(function (r) { S.by[r.s] = r; }); S.fams = families();
-    hero(); behind(); parts(); ticks_(); hist(); rankv(); record(); rows();
+    hero(); crash(); behind(); parts(); ticks_(); hist(); rankv(); record(); rows();
+  }
+  /* 2008 and Covid: what these very tickers did before both, beside the falls that came without them and the times nothing followed */
+  function crash() {
+    var d = S.d, W = window.JHWatchCrash, c = d.crash, s = $('s-crash'), nm = { code: code, nm: nm_ }; s.hidden = !W || !d.rows.some(function (r) { return r.c; }); if (s.hidden) return;
+    s.parentNode.insertBefore(s, /^(map|race|picks|line)$/.test(d.v) ? $('s-hist') : $('s-map'));
+    $('c-top').hidden = !c; if (c) W.top($('c-top'), c); $('c-first').hidden = !c || d.rows.length < 2; if (c && d.rows.length > 1) W.lanes($('c-lanes'), d.rows, nm); W.roles($('c-roles'), d.rows, nm); $('c-n').textContent = W.MEAN;
+  }
+  /* the same, over every ticker of his */
+  function crashAll() {
+    var W = window.JHWatchCrash; if (!W) return;
+    (S.cr ? Promise.resolve(S.cr) : get('/data/watch-barometers/crash.json')).then(function (d) {
+      S.cr = d; $('s-crash-all').hidden = false; var a = d.at; W.top($('ca-top'), d, 'All your tickers together, around 2008 and Covid');
+      $('ca-sub').textContent = d.rows.length + ' had turned before both'; W.lanes($('ca-lanes'), d.rows.map(function (r) { return { s: r[0], n: r[1], c: r[3], L: r[2] }; }), { code: code, nm: function (r) { return (r.n || r.s) + (r.L > 1 ? ' · on ' + r.L + ' lists' : ''); } });
+    }).catch(function () {});
   }
   function route() {
     var m = /[#&]l=([^&]+)/.exec(location.hash), id = m && decodeURIComponent(m[1]); tip(null);
@@ -444,7 +461,7 @@ asked(L); subjects(); together();
   Promise.all([get('/data/watch-barometers.json'), get('/data/watch-barometers/market.json')]).then(function (a) {
     S.ix = a[0]; S.m = a[1]; route(); addEventListener('hashchange', route);
     $('wb-q').oninput = function () { S.q = this.value; board(); }; $('wb-g').onchange = function () { S.g = this.value; board(); }; $('o-q').oninput = function () { S.rq = this.value; rows(); };
-    var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { if (S.d && S.d.verdict !== 'blank') { hero(); hist(); record(); ticks_(); } }, 150); });
+    var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { if (S.d && S.d.verdict !== 'blank') { hero(); if (S.d.crash && window.JHWatchCrash && !$('s-crash').hidden) JHWatchCrash.top($('c-top'), S.d.crash); hist(); record(); ticks_(); } }, 150); });
     if (!S.d) document.body.setAttribute('data-wb-ready', 'board');
   }).catch(function () { $('wb-status').textContent = 'The readings could not be read just now. Try again in a minute.'; });
 })();

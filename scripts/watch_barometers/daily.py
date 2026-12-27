@@ -12,6 +12,7 @@ import time
 import numpy as np
 
 import breadth
+import crashes
 import docs
 import edge
 import feeds
@@ -31,7 +32,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 INDEX, DIR = "data/watch-barometers.json", "data/watch-barometers/"
 RECORD = "watch-barometers/v1/record.json"
-RULES = 8                                              # one more whenever the way rows are read changes: every record is judged again
+RULES = 9                                              # one more whenever the way rows are read changes: every record is judged again
 
 
 def load_lists():
@@ -76,6 +77,7 @@ def compute(bank, lists, cat, frozen, events, today, month, called=None):
     t = M.Table(g, S, every, key, {s: max([G.spacing(bank.h[k][0]) for k in stands.legs(src, G) if k in bank.h and len(bank.h[k][0]) > 1] or [0]) for s, (_, src) in how.items()})
     T, rec = M.targets(t, S)
     tops = [e["d"] for e in events if e["kind"] == "top"]
+    crash = crashes.Crashes(t, T)
     keys = {k: "%s|%d" % (cat[k]["k"] + cat[k]["s"] + cat[k]["f"], sum(s in t.ix for s in v)) for k, v in ids.items()}
     W.table({s: called.get(s) or docs.plain(bank.m.get(s, {}).get("name"), s) for s in {*every, *(k for s in every if G.is_expr(s) for k in G.legs(G.parse(s)))}})
     fam, sd = {}, {}
@@ -96,10 +98,12 @@ def compute(bank, lists, cat, frozen, events, today, month, called=None):
         return sd[k]
     fresh = frozen.get("month") != month or frozen.get("rules") != RULES or set(frozen.get("lists") or {}) != set(ids) or any(frozen["keys"].get(k, "").split("|")[0] != keys[k].split("|")[0] for k in ids)
     if fresh:
-        A, n = R.build(g, t, T, rec, M.votes(t, T, ids, cat, side=said), cat, tops, {k for k in ids if cat[k]["t"] in W.PLAIN})
+        A, n = R.build(g, t, T, rec, M.votes(t, T, ids, cat, side=said, fell=crash), cat, tops, {k for k in ids if cat[k]["t"] in W.PLAIN})
         frozen = {"month": month, "rules": RULES, "keys": keys, "lists": A, "n": n, "judged": G.iso(today)}
     A = frozen["lists"]
-    V = M.votes(t, T, ids, cat, {k: r["v"] for k, r in A.items()}, said, family)
+    V = M.votes(t, T, ids, cat, {k: r["v"] for k, r in A.items()}, said, family, crash)
+    for s in t.names:                                                     # a twin or a quiet row has its family too, though it does not vote
+        family(s)
     facts, names = {}, called
     for s in t.names:
         h = S.get(s)
@@ -138,6 +142,7 @@ def compute(bank, lists, cat, frozen, events, today, month, called=None):
         if won:
             d["top"], d["low"] = won[1:]
         docs.picture(d, t, T, rec, cat[lid], *got, V[lid].get("parts") or {}, fam, facts)
+        docs.crash(d, crash, t, got[2], Y["fall"][0])
         out[lid] = d
         index.append(docs.index_row(d))
     market = docs.markets(t, T, rec, events)
@@ -148,6 +153,8 @@ def compute(bank, lists, cat, frozen, events, today, month, called=None):
     market["shards"] = shards.build(t, S, bank, facts)
     X = {l: V[l][A[l]["v"]][0] for l in V if A[l]["v"] and V[l].get(A[l]["v"])}
     C = topics.combine(g, X, cat, {l: d.get("v") for l, d in out.items()}, Y, T)
+    market["crash"] = crashes.board(crash, ids, {s: f.get("name") for s, f in facts.items()}, Y["fall"][0])
+    market["fell"] = {k[0]: crashes.doc(crash, sorted({t.ix[s] for l in C[k[0]][0] for s in ids[l] if s in t.ix}), t.key, Y["fall"][0]) for k in topics.TOPICS if k[0] in C and k[0] in topics.CRASH}
     market["edge"] = (g, edge.scores(A, V, cat), Y, C)
     market["topics"] = (g, T, C, Y, index, out)
     market["how"] = {k: sum(1 for s in every if facts.get(s, {}).get("how") == k) for k in ("same", "px", "fund", "calc", "near", "built")}
@@ -228,8 +235,10 @@ def publish(now, groups, lists, frozen, out, index, market, fresh, live, total, 
         list(ex.map(lambda a: ST.put(DIR + (a[0][3:] + ".json" if a[0].startswith("../") else "l/%s.json" % a[0]), a[1]), todo))
     how, together, edges = market.pop("how", {}), market.pop("together", []), market.pop("edge", None)
     subject = market.pop("topics", None)
+    ST.put(DIR + "crash.json", dict(market.pop("crash"), day=now.date().isoformat()))
+    crash = market.pop("fell")
     if subject:
-        ST.put(topics.KEY, topics.build(*subject, now))
+        ST.put(topics.KEY, topics.build(*subject, now, crash))
     if edges:
         ST.put(edge.KEY, edge.build(*edges[:3], lambda k: ST.get(k), {x["id"]: [x["t"], x["l"]] for x in index}, now, edges[3]))
     ST.put(DIR + "market.json", market)
