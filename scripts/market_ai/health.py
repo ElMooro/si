@@ -53,7 +53,7 @@ def mend(ser, px, notes, kept=None):
         s = Q.Series(sid, group, name, source, [], kind=kind)
         s.t, s.v = t.astype(np.int64), kept["v|" + sid]
         ser[sid] = s
-        out.append({"id": sid, "name": name, "until": Q.ds(t[-1])})
+        out.append({"id": sid, "name": name, "until": min(Q.ds(t[-1]), Q.ds(last))})
     if out:
         notes.append("%d inputs from the last good copy" % len(out))
     return out

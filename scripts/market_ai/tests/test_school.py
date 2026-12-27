@@ -148,6 +148,16 @@ class Health(unittest.TestCase):
                 s.t = s.t + 90
             self.assertEqual(HL.mend(late, dict(P["px"]), []), [])          # too old to stand in
 
+    def test_only_what_is_still_missing_after_everything_was_asked_is_repaired(self):
+        import targets as T
+        P, d, *_ = world(n=800)
+        w = {"web:x": Q.Series("web:x", "web", "News", "", [(Q.ds(int(t)), 1.0 + i % 7) for i, t in enumerate(d)])}
+        f = Fake()
+        gone = {k: v for k, v in P["ser"].items() if k != "fred:DGS10"}
+        with f.on(), mock.patch.object(T.sources, "load", lambda log: (dict(gone), dict(P["px"]), [])), mock.patch.object(T.web, "load", lambda *a: (dict(w), [], None)), mock.patch.object(T.F, "layout", lambda s, d: (None, [])):
+            HL.keep(dict(P["ser"], **w), P["px"])
+            self.assertEqual([m["id"] for m in T.gather(newest=True, log=lambda *a: None)["mended"]], ["fred:DGS10"])
+
     def test_late_wild_and_bad(self):
         s = Q.Series("fred:X", "rates", "A yield", "", [(Q.ds(20000 + i), i) for i in range(60)])
         late, ended = HL.late({"fred:X": s}, Q.ds(20100))

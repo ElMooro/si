@@ -16,7 +16,6 @@ WEB_KEPT = S.PRIV + "web/gdelt.json"
 
 def gather(as_of=None, log=print, with_web=True, newest=False, more=None):
     ser, px, notes = sources.load(log)
-    mended = health.mend(ser, px, notes) if newest else []           # a source that didn't answer: its last good copy, with its age
     last = as_of or max(p[-1][0] for k, p in px.items() if k == "SPY")
     if with_web:
         w, wn, kept = web.load(last, S.get(WEB_KEPT, S.PRIVATE), log)
@@ -24,6 +23,7 @@ def gather(as_of=None, log=print, with_web=True, newest=False, more=None):
             S.put(WEB_KEPT, kept, S.PRIVATE)
         ser.update(w)
         notes += wn
+    mended = health.mend(ser, px, notes) if newest and with_web else []     # after everything was asked: a source that didn't answer gets its last good copy, with its age
     if more:
         ser.update(more)
     days = F.with_newest(F.grid(last)) if newest else F.grid(last)
