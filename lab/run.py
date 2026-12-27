@@ -1,5 +1,17 @@
-import sys,boto3,os
-O=sys.argv[1]; s3=boto3.client('s3')
-for k in ['data/alarm-board-history.json', 'data/asset-returns/history.json', 'data/buy-check/history.json', 'data/canary-record.json', 'data/carry-trade/history.json', 'data/ciss-sovereign-history.json', 'data/combined-score/history.json', 'data/crisis-scorecard-history.json', 'data/decision-desk/history.json', 'data/dix-history.json', 'data/earnings-growth/history.json', 'data/fx-matrix/history.json', 'data/leverage-pulse.json', 'data/onchain-ratios.json', 'data/quant-tools/market.json', 'data/quant-tools/timing.json', 'data/regime-board/history.json', 'data/regime-verdict/history.json', 'data/return-outlook/history.json', 'data/smart-money-reads/history.json', 'data/sovereign-gssi.json', 'data/systematic-flows/history.json', 'data/trend-turns.json', 'data/vol-desk/history.json', 'data/world-indices.json', 'data/world-indices/history.json']:
-    try: s3.download_file('justhodl-dashboard-live',k,O+'/'+k.replace('/','__')); print(k,os.path.getsize(O+'/'+k.replace('/','__')))
-    except Exception as e: print(k,repr(e)[:80])
+import sys,boto3,json,os,time,gzip
+from botocore.config import Config
+O=sys.argv[1]; L=boto3.client('lambda',region_name='us-east-1',config=Config(read_timeout=890,retries={'max_attempts':0})); s3=boto3.client('s3')
+B='justhodl-dashboard-live'
+def rd(k):
+    b=s3.get_object(Bucket=B,Key=k)['Body'].read(); return json.loads(gzip.decompress(b) if b[:2]==b'\x1f\x8b' else b)
+from concurrent.futures import ThreadPoolExecutor
+def go(e):
+    t=time.time(); c=L.get_function_configuration(FunctionName='justhodl-'+e)
+    r=L.invoke(FunctionName='justhodl-'+e,Payload=b'{}',LogType='Tail'); import base64
+    p=r['Payload'].read()[:1500]; print(e,c['LastModified'],r.get('FunctionError'),round(time.time()-t),'s',p.decode()[:900],flush=True)
+    if r.get('FunctionError'): print(base64.b64decode(r['LogResult']).decode()[-1500:])
+for g in (['crisis-scorecard','canary-warroom','regime-verdict'],['decision-desk','alarm-board','buy-check'],['best-trades']):
+    with ThreadPoolExecutor(3) as x: list(x.map(go,g))
+for k in ('data/crisis-score.json','data/canary-warroom.json','data/regime-verdict.json','data/decision-desk.json','data/best-trades.json','data/alarm-board.json','data/buy-check.json','data/watch-barometers/plug.json','data/watch-barometers/plug/crisis-score.json','data/watch-barometers/plug-record.json'):
+    try: json.dump(rd(k),open(O+'/'+k.replace('/','__'),'w'))
+    except Exception as e: print(k,repr(e)[:90])
