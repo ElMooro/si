@@ -1,4 +1,4 @@
-/* jh-watch-rail.js 2.0.0 -- an icon for each of Khalid's TradingView watchlists, on the right side, opposite GO.
+/* jh-watch-rail.js 2.1.0 -- an icon for each of Khalid's TradingView watchlists, on the right side, opposite GO.
  *
  * Khalid, 2026-12-26 01:33 UTC: "My tradingview watchlists such as blackswan and others have great barometers to predict all kind of
  * stuff. Make sure you materialize them and create an icon for each one on the right hand side the opposite from where go.icon is".
@@ -82,7 +82,7 @@
   }
   function tip(x) {
     var s = state(x), c = call(x);
-    return x.n + "\n" + (said(x) ? (x.ask ? x.ask + "\n" : "") + said(x) + (votes(x) ? " (" + votes(x) + " of " + x.r + " tickers)" : "") + "\n" : c ? "The call: " + c.w + " (" + votes(x) + " of " + x.r + " tickers)\n" : "") + (x.v == null ? s.w : s.w + ", " + x.v + " of 100" + (x.a != null ? " (" + x.a + " a month ago)" : "")) + (x.vd && VERDICT[x.vd] ? "\nRecord: " + VERDICT[x.vd].toLowerCase() : "");
+    return x.n + "\n" + (said(x) ? (x.ask ? x.ask + "\n" : "") + said(x) + (votes(x) ? " (" + votes(x) + " of " + x.r + " tickers)" : "") + "\n" + (x.dp ? x.dp[0].split(". ").slice(1).join(". ") + "\n" : "") : c ? "The call: " + c.w + " (" + votes(x) + " of " + x.r + " tickers)\n" : "") + (x.v == null ? s.w : s.w + ", " + x.v + " of 100" + (x.a != null ? " (" + x.a + " a month ago)" : "")) + (x.vd && VERDICT[x.vd] ? "\nRecord: " + VERDICT[x.vd].toLowerCase() : "");
   }
   function href(x) { return PAGE + "#l=" + encodeURIComponent(x.id); }
 

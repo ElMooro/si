@@ -23,6 +23,9 @@ GOOD = {"spx", "world", "em", "china", "hsi", "nikkei", "btc", "copper", "housin
 # lists whose question is simply whether their rows rise: every row counts as it stands
 PLAIN = set("RSV RSRV MMF RRP RRP2 TBAL FBS FBS2 FLIQ SEC GNL SWPT SRF HQM MA BUYK SPEC OI GPOS PULP FRT1 FRTT LTT IGOV HYXU FLOT KCE CWB IPO XRT CRE AFR LATM MORX MAG7 WMKT SHRP STLF EPU NATI TED MISR MSPR "
             "KRE INDO IND CHII CPR CPR1 EPS SALE USTS TP1 TP2 FEDR FRAT 2Y USY USBY USYC YCPR EUYC DXYK FWD SSWP COP GCSG PM GCMP CMDT NQSU T1PC JINF PE BURY SOFR CYLD EDIR EDFT CDOM ALTS CBK1 CBK2 CBK3 USCB".split())
+# of those, the ones that ask where rates go. A future or a bond is quoted as a price, and a price that falls is a rate that rises; amounts have no say.
+RATES = set("2Y FEDR FRAT USY USBY FWD SSWP SOFR EDIR EDFT".split())
+YIELDS = set()                                           # rate futures that are banked as the rate itself (4.15) and not as a price (95.85); filled each day from their level
 
 
 def purposes():
@@ -165,9 +168,9 @@ def side(s, name, subject, fam=None):
         if s == "CBOE:IRX.P" or has(r"dividend|yield (cover|optim)|high.yield"):
             return 0
         if f == "RAT":
-            return -1 if re.match(r"^(CBOT|CBOT_MINI|EUREX|CME|OSE|ASX24|TMX|ICEEUR):(?!10Y|2YY|5YY|30Y)", s) else 1
-        if f == "FUN" and re.match(r"^CME:(SR|GE|SED)|^ICEEUR", s):
-            return -1
+            return -1 if s not in YIELDS and re.match(r"^(CBOT|CBOT_MINI|EUREX|CME|OSE|ASX24|TMX|ICEEUR|HKEX|FX):(?!10Y|2YY|5YY|30Y)", s) else 1
+        if f == "FUN" and re.match(r"^CME:(SR|GE|SED)|^ICEEUR|^HKEX", s):
+            return 1 if s in YIELDS else -1
         return -1 if f == "BND" and not has("yield", n) else 0
     if subject == "cpi":
         return int(f == "INF")
@@ -232,6 +235,22 @@ def side(s, name, subject, fam=None):
     if f == "BND":
         return int(bool(RISKBOND.search(n)))
     return 0
+
+
+def rate(s, rt, level):
+    """For a list that asks where rates go: 1 when a rise of this row is a higher rate, -1 when it is a lower one, 0 when it is an amount.
+    rt: read in points; level: its usual figure. A US rate taken off a foreign one rises when the difference falls."""
+    if G.is_expr(s):
+        e = G.parse(s)
+        us = [(-1 if i and e[0] == "-" else 1) for i, x in enumerate(e[1:3]) if x[0] == "l" and re.search(r":US|FRED:", x[1])]
+        if e[0] == "-" and e[1][0] == "n":
+            return -1                                    # one less the rate
+        if e[0] == "-" and len(us) == 2 and not re.search(r"!", e[1][1]):
+            return 0                                     # one US rate less another is a spread, not a rate
+        return us[-1] if e[0] == "-" and us else 1 if rt else 0
+    if re.search(r"INDEX$|VOL$|FRED:(W[A-Z]{4}|RB..BIS|RRPONT[ST].D|\w+FFM?$)", s):
+        return 0
+    return -1 if not rt and level > 25 else 1
 
 
 def _formula(e, subject):

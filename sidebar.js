@@ -87,5 +87,5 @@ document.getElementById("sb_x").onclick=function(){toggle(false);};
 /* What his watchlists say here (jh-watch-edge.js, 2026-12-26), on the engine pages that have no jh-nav-drawer.js of their own. */
 (function(){
   if(window.JHWatchEdge||!/^\/(repo|primary-dealers|eurodollar|liquidity-reversal)(\.html)?$/.test(location.pathname))return;
-  var s=document.createElement("script");s.src="/jh-watch-edge.js?v=20261227-2";s.defer=true;document.head.appendChild(s);
+  var s=document.createElement("script");s.src="/jh-watch-edge.js?v=20261227-3";s.defer=true;document.head.appendChild(s);
 })();
