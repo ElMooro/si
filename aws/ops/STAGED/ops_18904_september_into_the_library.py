@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""ops 18904 - the coding AI goes on from September: every public MBPP and APPS problem its model solved then, each answer checked by
-running it, goes into the library it looks things up in (Khalid Dec 27 14:44 UTC: "we can also add it to my ai coding and keep building on
+"""ops 18904 - the coding AI goes on from September: every public MBPP and APPS problem with an answer checked then by running it (its
+model's own answer where there is one, the published answer otherwise), goes into the library it looks things up in (Khalid Dec 27 14:44 UTC: "we can also add it to my ai coding and keep building on
 it"). Problems that are on a trial or exam shelf now stay out. Writes only private code-ai/library.json.gz; running it twice changes nothing."""
 import collections
 import json
@@ -40,8 +40,9 @@ def main():
         for x in rows:
             fam, n = x["family"].split("-")[0], int(re.sub(r"\D", "", x["task_id"]) or -1)
             sol, q = (x.get("solution") or "").strip(), x["prompt"].strip()
-            if not x.get("passed") or x.get("kind") != "self_trace" or not sol or len(sol) > 3000:
-                why["not its own answer, or not checked"] += 1
+            own = x.get("kind") == "self_trace"
+            if not x.get("passed") or not sol or len(sol) > 3000:
+                why["not checked, or too long"] += 1
                 continue
             if fam == "mbpp":
                 if T.shelf_of(n) != "practice" or plain(q)[:90] in he:
@@ -57,13 +58,13 @@ def main():
                     continue
                 i, kind, words = "sept/hard/%d" % n, "hard", q[:400]
                 ask = "Solve this problem with a Python 3 program that reads from standard input and prints to standard output.\n\n%s\n\nGive the whole program in one code block." % q[:3000]
-            if i not in best or len(sol) < len(best[i]["sol"]):
-                best[i] = {"sol": sol, "e": {"id": i, "kind": kind, "words": words[:400], "ask": ask[:4000], "answer": "```python\n%s\n```" % sol, "tries": 1, "day": "2026-09-21", "by": "september"}}
+            if i not in best or (own, -len(sol)) > (best[i]["own"], -len(best[i]["sol"])):
+                best[i] = {"sol": sol, "own": own, "e": {"id": i, "kind": kind, "words": words[:400], "ask": ask[:4000], "answer": "```python\n%s\n```" % sol, "tries": 1, "day": "2026-09-21", "by": "september", "own": own}}
         lib = N.get(N.LIB, {"solved": [], "lessons": []})
         have = {s["id"] for s in lib["solved"]}
         new = [b["e"] for i, b in sorted(best.items()) if i not in have]
         r.log("%d rows, left out: %s" % (len(rows), dict(why)))
-        r.log("problems: %s" % dict(collections.Counter(b["e"]["kind"] for b in best.values())))
+        r.log("problems: %s" % dict(collections.Counter("%s, %s answer" % (b["e"]["kind"], "its own" if b["own"] else "a published") for b in best.values())))
         lib["solved"] += new
         if os.environ.get("DRY") != "1" and new:
             N.put(N.LIB, lib)
