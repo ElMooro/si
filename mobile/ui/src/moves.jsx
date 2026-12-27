@@ -10,6 +10,7 @@ import { SPX, learn, lineOf, nameOf, shortOf, useLive } from './lib/market.js';
 import { session } from './lib/session.js';
 import * as M from './lib/moves.js';
 import { openChart } from './chart.jsx';
+import { openPage } from './lib/go.js';
 import { MinuteCard } from './minute.jsx';
 import { Lens } from './search.jsx';
 import { Line } from './hero.jsx';
@@ -65,12 +66,17 @@ export function Detail({ m }) {
 }
 // The rare moves of the last sessions, newest first and the rarest of each day on top. The first few, then the markets, then the rest.
 const Days = ({ days }) => days.map(([day, l]) => <section class="sec dy" key={day}><h3>{M.dayName(day, today())}</h3>{l.map((m) => <MoveCard key={m.id + m.day} m={m} />)}</section>);
+// His AI, right underneath the chart (Khalid, 2026-12-27: "Pur my ai icons right underneath the chart icon for easy access").
+// The assistant itself answers only on his computer, so it has no button here.
+const MINE = [['model', 'My AI model', '/ai-progress.html'], ['code', 'My coding AI', '/ai-progress.html#code']];
+const Mine = () => <div class="myai">{MINE.map(([i, t, href]) => <button key={t} class="chip" onClick={() => { buzz(); openPage(href, t); }}><Icon n={i} style="width:20px;height:20px;color:var(--gold)" />{t}</button>)}</div>;
 export function MovesTab({ on, account }) {
   const [d, st] = useDoc(DOC, { every: on ? 900000 : 0 }), s = session(), { live, band } = useMain(on, d), days = M.byDay(d && d.moves);
   let n = 0, k = 0; while (k < days.length && n < 3) n += days[k++][1].length;
   return <>
     <div class="top"><h1>Moves<small>{s.open ? <span class="live" style="margin-right:7px" /> : null}{s.text}</small></h1><Lens />{account ? <button class="ib" aria-label="Account and settings" onClick={account}><Icon n="you" /></button> : null}</div>
     <Head on={on} band={band} live={live} />
+    <Mine />
     <div class="sec" style="padding-top:18px"><MinuteCard on={on} band={band} /></div>
     {!d ? <Wait s={st} h={150} n={2} /> : <><div class="sec" style="padding-bottom:0"><div class="hd" style="margin-bottom:4px"><h2>Rare moves</h2></div><p class="why">{days.length ? `${d.watched.toLocaleString('en-US')} measures checked against their own past, after every close.` : `None of ${d.watched.toLocaleString('en-US')} measures moved in a rare way in the last ten sessions.`}</p></div><Days days={days.slice(0, k)} /></>}
     <Against band={band} />

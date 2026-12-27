@@ -417,7 +417,7 @@
   function order(defaults, saved) {
     var have = {}; defaults.forEach(function (id) { have[id] = 1; });
     var out = [], inOut = {};
-    clean({ order: saved }).order.forEach(function (id) { if (have[id] && !inOut[id]) { inOut[id] = 1; out.push(id); } });
+    clean({ order: saved, ts: UNDER_SINCE }).order.forEach(function (id) { if (have[id] && !inOut[id]) { inOut[id] = 1; out.push(id); } });
     defaults.forEach(function (id, i) {
       if (inOut[id]) return;
       var at = 0;

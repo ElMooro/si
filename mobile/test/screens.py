@@ -153,6 +153,8 @@ def moves(k):
     check(k.p.locator("nav.bar button").all_inner_texts() == ["Moves", "Calendar", "Money", "News", "Share"], "five tabs: " + ", ".join(k.p.locator("nav.bar button").all_inner_texts()))
     k.p.locator(".mvc").first.wait_for()
     k.shot("moves", 2.5)
+    ai = k.p.locator(".tab.on .myai button")
+    check(ai.all_inner_texts() == ["My AI model", "My coding AI"] and ai.first.bounding_box()["y"] + 48 < k.p.viewport_size["height"], "moves: his AI is right underneath the chart, in sight")
     n = k.p.locator(".mvc").count()
     check(n >= 1 and k.p.locator(".mvc", has_text=re.compile("1 in|Record|First in|New ")).count() == n, f"moves: {n} rare moves, each with how rare it is")
     check(k.p.locator(".usl").first.inner_text().startswith("S&P 500"), "moves: the S&P 500 stands first among the markets")
