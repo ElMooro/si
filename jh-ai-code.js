@@ -69,13 +69,13 @@
       var e = k.exam, a = pct(e.now, e.n), f = pct(e.first, e.n);
       return '<div class="cd-b" role="img" aria-label="' + esc(k.name) + ': ' + e.now + ' of ' + e.n + ' right today, ' + e.first + ' on the first day"><span>' + esc(k.name) + '</span><div><i style="width:' + a + '%"></i><u style="left:' + f + '%"></u>' + (k.helper != null ? '<s style="left:' + pct(k.helper, e.n) + '%"></s>' : '') + '</div><b>' + e.now + ' of ' + e.n + '</b></div>';
     }).join('');
-    $('cd-s-note').innerHTML = x.n ? 'The bar is today, the white line your September model on its first day' + (hp ? ', the orange dot its helper alone' : '') + '. One kind has only ' + Math.min.apply(null, S.d.kinds.filter(function (k) { return k.exam; }).map(function (k) { return k.exam.n; })) + ' to 28 problems, so a few points either way can be luck.' : '';
+    $('cd-s-note').innerHTML = x.n ? 'The bar is today, the white line your September model on its first day' + (hp ? ', the green dot its helper alone' : '') + '. One kind has only ' + Math.min.apply(null, S.d.kinds.filter(function (k) { return k.exam; }).map(function (k) { return k.exam.n; })) + ' to 28 problems, so a few points either way can be luck.' : '';
   }
 
   function better() {
-    var x = S.d.exam, v = S.d.verdict, t = S.d.totals;
+    var x = S.d.exam, v = S.d.verdict, t = S.d.totals, hw = S.d.kinds.reduce(function (n, k) { return n + (k.way && k.way.helper && k.exam ? k.exam.win : 0); }, 0);
     $('cd-b-say').textContent = { better: 'Yes, by more than luck.', worse: 'No, it does worse than on its first day.', same: 'Not measurably, so far.', none: 'Nothing to compare yet.' }[v] || '';
-    $('cd-b-why').innerHTML = !x.n ? '' : (x.win + x.loss ? 'Next to the copy from its first day, it now solves ' + many(x.win, 'exam problem') + ' that copy got wrong, and fails ' + num(x.loss) + ' that copy got right.' : 'It still answers every exam problem as it did on its first day.') + (t.adopted ? ' What it learned is in use in ' + num(t.adopted) + ' of ' + S.d.kinds.length + ' kinds of coding.' : ' Nothing it learned has earned its place yet.') + (t.helped ? ' In ' + many(t.helped, 'kind') + ' its helper answers, because it clearly won the trials there.' : '') + (S.d.helper_exam ? ' The helper alone gets ' + num(S.d.helper_exam.now) + ' of ' + num(S.d.helper_exam.n) + ' on the same exam.' : '');
+    $('cd-b-why').innerHTML = !x.n ? '' : (x.win + x.loss ? 'Next to the copy from its first day, it now solves ' + many(x.win, 'exam problem') + ' that copy got wrong, and fails ' + num(x.loss) + ' that copy got right.' : 'It still answers every exam problem as it did on its first day.') + (t.adopted ? ' What it learned is in use in ' + num(t.adopted) + ' of ' + S.d.kinds.length + ' kinds of coding.' : ' Nothing it learned has earned its place yet.') + (t.helped ? ' In ' + many(t.helped, 'kind') + ' its helper answers, because it clearly won the trials there' + (hw ? '; ' + num(hw) + ' of the problems gained are the helper’s' : '') + '.' : '') + (S.d.helper_exam ? ' The helper alone gets ' + num(S.d.helper_exam.now) + ' of ' + num(S.d.helper_exam.n) + ' on the same exam.' : '');
     line();
     $('cd-b-note').innerHTML = 'It counts as better only when luck would give such a result less than once in 100 times.';
   }
