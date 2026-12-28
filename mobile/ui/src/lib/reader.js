@@ -30,7 +30,7 @@ async function page(path, known = []) {
   return no('stuck', 'Reading the list took too long.');
 }
 const videos = {
-  room: () => 'phone', state: () => [],
+  room: () => 'phone', state: () => [], busy: () => !!at.value,
   find: (name) => inTurn(async () => {
     const ask = (sp) => page('results?search_query=' + encodeURIComponent(name.slice(0, 100)) + '&sp=' + sp + '&hl=en'), a = await ask('EgIQAg%3D%3D'); if (a.stage !== 'found') return a;
     const b = await ask('EgIQAw%3D%3D'); return { stage: 'found', matches: [...a.matches.filter((m) => /^UC/.test(m.id)).slice(0, 6), ...(b.matches || []).filter((m) => /^PL/.test(m.id)).slice(0, 6)] };

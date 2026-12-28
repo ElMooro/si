@@ -12,11 +12,13 @@ public final class Installed extends BroadcastReceiver {
     @SuppressWarnings("deprecation")
     @Override public void onReceive(Context c, Intent i) {
         int s = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
-        if (s == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+        if (s == PackageInstaller.STATUS_PENDING_USER_ACTION && !Main.up) {                        // nobody is there to ask: the app offers it itself when it is open
+            try { c.getPackageManager().getPackageInstaller().abandonSession(i.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, 0)); } catch (RuntimeException e) { android.util.Log.w("JustHodl", "already gone"); }
+        } else if (s == PackageInstaller.STATUS_PENDING_USER_ACTION) {
             Intent ask = Build.VERSION.SDK_INT >= 33 ? i.getParcelableExtra(Intent.EXTRA_INTENT, Intent.class) : (Intent) i.getParcelableExtra(Intent.EXTRA_INTENT);
             if (ask != null) c.startActivity(ask.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        } else if (s != PackageInstaller.STATUS_SUCCESS && s != PackageInstaller.STATUS_FAILURE_ABORTED) {
-            Toast.makeText(c, "The update was not put in. Try again from You.", Toast.LENGTH_LONG).show();
+        } else if (s != PackageInstaller.STATUS_SUCCESS && s != PackageInstaller.STATUS_FAILURE_ABORTED && Main.up) {
+            Toast.makeText(c, "The update was not put in. Try again in a moment.", Toast.LENGTH_LONG).show();
         }
     }
 }

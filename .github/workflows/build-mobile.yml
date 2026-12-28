@@ -58,6 +58,8 @@ jobs:
           gradle --no-daemon -q assembleRelease assembleChecked lintRelease || { cat app/build/reports/lint-results-release.txt 2>/dev/null; exit 1; }
           cp app/build/outputs/apk/release/app-release.apk ../out/JustHodl.apk
           cp app/build/outputs/apk/checked/app-checked.apk ../out/checked.apk
+          # the same once more under the next number: the pretend phone puts it over the first one, as a real one does with a new version
+          JH_VERSION=$((JH_VERSION+1)) gradle --no-daemon -q assembleChecked && cp app/build/outputs/apk/checked/app-checked.apk ../out/checked-next.apk
           "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner verify --print-certs ../out/JustHodl.apk | grep -i "SHA-256" | head -1
           # the same key signs the screens
           keytool -importkeystore -srckeystore "$ANDROID_KEYSTORE" -srcstorepass:env ANDROID_KEYSTORE_PASSWORD -srcalias "$ANDROID_KEY_ALIAS" -srckeypass:env ANDROID_KEY_PASSWORD -destkeystore "$RUNNER_TEMP/k.p12" -deststoretype PKCS12 -deststorepass:env ANDROID_KEYSTORE_PASSWORD -destkeypass:env ANDROID_KEYSTORE_PASSWORD 2>/dev/null

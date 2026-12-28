@@ -65,7 +65,7 @@ export function listLine(l) {
 // a single link that waits: why, and when it is tried again (0: not again)
 export function waits(q, now, next) {
   if (!q.why) return next; if (q.next === undefined || q.kind === 'silent') return q.why; if (!q.next) return q.why + ' It is not tried again by itself.';
-  return q.why + (q.next <= now ? ' It is tried again now, as soon as JustHodl is open.' : ` Next try after ${new Date(q.next).toLocaleString('en-US', { timeZone: 'America/Chicago', ...(q.next - now > 16 * 3600000 ? { weekday: 'short' } : {}), hour: 'numeric', minute: '2-digit' })}.`);
+  return q.why + (q.next <= now ? ' It is tried again now, as soon as JustHodl is open.' : ` Next try after ${new Date(q.next).toLocaleString('en-US', { timeZone: 'America/Chicago', ...(q.next - now > 16 * 3600000 ? { weekday: 'short' } : {}), hour: 'numeric', minute: '2-digit' })} Central.`);
 }
 // how long the ticked ones take: about 25 videos an hour, with a rest between them; and which of his devices is at it
 export function toGo(d, now) {
@@ -74,7 +74,7 @@ export function toGo(d, now) {
   if (d.pause > now) return `YouTube asked for a break. JustHodl goes on by itself in ${Math.max(1, Math.round((d.pause - now) / 3600000))} h.`;
   const h = Math.ceil(seen / 25), last = [['laptop', by.laptop], ['phone', by.phone]].filter((x) => x[1]).sort((a, b) => b[1].at - a[1].at)[0];
   return `${seen.toLocaleString('en-US')} ${seen === 1 ? 'video' : 'videos'} to go, about ${h === 1 ? 'an hour' : h < 48 ? h + ' hours' : Math.ceil(h / 24) + ' days'} with JustHodl open on your ${by.phone ? 'computer or phone' : 'computer'}. Untick one to stop it.` +
-    (!last ? '' : now - last[1].at < 15 * 60000 ? ` Your ${last[0]} is at it now.` : ` It was last open on your ${last[0]} ${new Date(last[1].at).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}.`);
+    (!last ? '' : now - last[1].at < 15 * 60000 ? ` Your ${last[0]} is at it now.` : ` It was last open on your ${last[0]} ${new Date(last[1].at).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} Central.`);
 }
 export const SAYS = { done: 'In your brain', waiting: 'Waiting', later: 'Tried, again later', listen: 'No captions: listened to at the end', failed: 'Can’t be read', gone: 'Private or deleted on YouTube' };
 // Google's own page is a dead end when his address is not on the list of testers: nothing comes back to the app, so it says this after a press

@@ -35,7 +35,7 @@
   // a single link that waits: why, and when it is tried again (0: not again)
   function waits(q, now, next) {
     if (!q.why) return next; if (q.next === undefined || q.kind === 'silent') return q.why; if (!q.next) return q.why + ' It is not tried again by itself.';
-    return q.why + (q.next <= now ? ' It is tried again now, as soon as JustHodl is open.' : ` Next try after ${new Date(q.next).toLocaleString('en-US', { timeZone: 'America/Chicago', ...(q.next - now > 16 * 3600000 ? { weekday: 'short' } : {}), hour: 'numeric', minute: '2-digit' })}.`);
+    return q.why + (q.next <= now ? ' It is tried again now, as soon as JustHodl is open.' : ` Next try after ${new Date(q.next).toLocaleString('en-US', { timeZone: 'America/Chicago', ...(q.next - now > 16 * 3600000 ? { weekday: 'short' } : {}), hour: 'numeric', minute: '2-digit' })} Central.`);
   }
   // how long the ticked ones take: about 25 videos an hour, with a rest between them; and which of his devices is at it
   function toGo(d, now) {
@@ -44,7 +44,7 @@
     if (d.pause > now) return `YouTube asked for a break. JustHodl goes on by itself in ${Math.max(1, Math.round((d.pause - now) / 3600000))} h.`;
     const h = Math.ceil(seen / 25), last = [['laptop', by.laptop], ['phone', by.phone]].filter((x) => x[1]).sort((a, b) => b[1].at - a[1].at)[0];
     return `${seen.toLocaleString('en-US')} ${seen === 1 ? 'video' : 'videos'} to go, about ${h === 1 ? 'an hour' : h < 48 ? h + ' hours' : Math.ceil(h / 24) + ' days'} with JustHodl open on your ${by.phone ? 'computer or phone' : 'computer'}. Untick one to stop it.` +
-      (!last ? '' : now - last[1].at < 15 * 60000 ? ` Your ${last[0]} is at it now.` : ` It was last open on your ${last[0]} ${new Date(last[1].at).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}.`);
+      (!last ? '' : now - last[1].at < 15 * 60000 ? ` Your ${last[0]} is at it now.` : ` It was last open on your ${last[0]} ${new Date(last[1].at).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} Central.`);
   }
   const SAYS = { done: 'In your brain', waiting: 'Waiting', later: 'Tried, again later', listen: 'No captions: listened to at the end', failed: 'Can’t be read', gone: 'Private or deleted on YouTube' };
 
@@ -59,7 +59,7 @@
     css.textContent = '#yt-box .l-top{display:flex;margin-bottom:7px;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}#yt-box .l-p{font-size:12.5px;line-height:1.5;color:var(--fg-2);margin:4px 0 8px}#yt-box .l-row{display:flex;gap:11px;align-items:center;padding:7px 2px;border-top:1px solid var(--border)}#yt-box .l-row input{flex:none;width:18px;height:18px;margin:0;padding:0;accent-color:var(--violet);cursor:pointer}#yt-box .l-row button.l-o{all:unset;cursor:pointer;flex:1;min-width:0}#yt-box .l-row button.l-o:focus-visible{outline:2px solid var(--violet);border-radius:4px}#yt-box .l-row b{display:block;font-size:13.5px;font-weight:600;color:var(--fg-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#yt-box .l-row span{display:block;font-size:11.5px;color:var(--fg-3);line-height:1.4}#yt-box .l-in{margin:0 0 6px 31px;max-height:340px;overflow:auto;border-left:2px solid var(--border);padding-left:11px}#yt-box .l-in .l-row:first-child{border-top:0}#yt-box .l-in .l-row div{flex:1;min-width:0}#yt-box .l-x{flex:none}';
     d.head.appendChild(css);
     function draw() {
-      const D = S.doc, F = S.find, L = (D && D.lists) || [], now = Date.now(), note = D ? toGo(D, now) : '', at = o.el.querySelector('.l-in'), top = at ? at.scrollTop : 0;
+      const D = S.doc, F = S.find, L = (D && D.lists) || [], now = Date.now(), old = !!(o.reader && !o.reader.find), note = !D ? '' : old && L.some((l) => l.on && !l.kept) ? 'This computer runs an older JustHodl that can’t read channels yet. Version 2.0.380 or newer can. It is fetched in the background and goes in when you close and open the app; then the list is read by itself.' : toGo(D, now), at = o.el.querySelector('.l-in'), top = at ? at.scrollTop : 0;
       let h = S.around ? '<div class="l-row" style="margin-top:12px"><div style="flex:1"><b>This video stands in a playlist</b><span>Only the video was taken.</span></div><button class="btn primary l-x" data-l="around">Take the whole playlist</button><button class="btn ghost l-x" data-l="not">No</button></div>' : '';
       // the name he typed: what YouTube's own search shows for it, to pick from
       if (F) h += '<div class="l-top"><div class="y-h" style="margin:14px 0 2px">' + (F.matches && F.matches.length ? 'WHICH ONE?' : 'LOOKING IT UP') + '</div><button class="btn ghost" data-l="close">Close</button></div>' + (F.matches && F.matches.length ? '' : '<p class="l-p" role="status">' + esc(F.say) + '</p>') +

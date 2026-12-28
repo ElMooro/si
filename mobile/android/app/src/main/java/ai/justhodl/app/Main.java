@@ -70,6 +70,7 @@ public final class Main extends Activity {
         screens = Update.screens(this);
         web.loadUrl(App.HOME + "/index.html");
         came(getIntent());
+        Watch.renew(this, false);
         new Thread(() -> {
             JSONObject n = Update.look(this);
             if (n != null) say("update", n.toString());
@@ -78,7 +79,7 @@ public final class Main extends Activity {
 
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); came(i); }
     @Override protected void onStart() { super.onStart(); up = true; }
-    @Override protected void onStop() { super.onStop(); up = false; tube.close(); }
+    @Override protected void onStop() { super.onStop(); up = false; tube.close(); if (!isChangingConfigurations()) Watch.renew(this, true); }
     @Override protected void onResume() { super.onResume(); web.onResume(); }
     @Override protected void onPause() { web.onPause(); super.onPause(); }
     @Override protected void onDestroy() { tube.close(); ((ViewGroup) web.getParent()).removeView(web); web.destroy(); super.onDestroy(); }

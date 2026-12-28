@@ -29,7 +29,7 @@ import org.json.JSONObject;
 
 /** While the app is closed: about every 15 minutes, the prices with an alert on them and what was written on the owner's charts. */
 public final class Watch extends JobService {
-    private static final int JOB = 7;
+    private static final int JOB = 7, LEFT = 8, DAY = 9;
     private Thread run;
 
     static SharedPreferences box(Context c) { return c.getSharedPreferences("watch", MODE_PRIVATE); }
@@ -39,6 +39,14 @@ public final class Watch extends JobService {
         boolean want = open(c).length() > 0 || !Keys.get("floor").isEmpty(), is = s.getPendingJob(JOB) != null;
         if (want && !is) s.schedule(new JobInfo.Builder(JOB, new ComponentName(c, Watch.class)).setPeriodic(15 * 60000L).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPersisted(true).build());
         else if (!want && is) s.cancel(JOB);
+    }
+
+    /** A newer app is looked for a minute after this one leaves the screen, and a few times a day. */
+    static void renew(Context c, boolean left) {
+        JobScheduler s = c.getSystemService(JobScheduler.class);
+        ComponentName me = new ComponentName(c, Watch.class);
+        if (left) s.schedule(new JobInfo.Builder(LEFT, me).setMinimumLatency(60000L).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).build());
+        else if (s.getPendingJob(DAY) == null) s.schedule(new JobInfo.Builder(DAY, me).setPeriodic(6 * 3600000L).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPersisted(true).build());
     }
 
     static JSONArray open(Context c) { try { return new JSONArray(box(c).getString("alerts", "[]")); } catch (Exception e) { return new JSONArray(); } }
@@ -57,6 +65,7 @@ public final class Watch extends JobService {
 
     @Override public boolean onStartJob(JobParameters p) {
         run = new Thread(() -> {
+            if (p.getJobId() != JOB) { Update.quietly(this); jobFinished(p, false); return; }
             try { prices(this); } catch (Exception e) { Log.w("JustHodl", "prices: " + e); }
             try { feed(this); } catch (Exception e) { Log.w("JustHodl", "feed: " + e); }
             SharedPreferences b = box(this);

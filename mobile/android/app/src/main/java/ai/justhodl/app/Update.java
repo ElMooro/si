@@ -30,7 +30,8 @@ import org.json.JSONObject;
 
 /**
  * New versions. The screens (mobile/ui) come by themselves and are used from the next start; the shell is an ordinary Android
- * install that the owner confirms. Both count only when signed with the same key as the app that is installed.
+ * install: by itself while the app is not on the screen (Khalid, 2026-12-28: "My app should update automatically"), or on the Update button.
+ * Both count only when signed with the same key as the app that is installed, and only when newer.
  * data/desktop/phone/latest.json: {version, code, apk, sha256, community, ui: {version, needs, url, sig}}
  */
 final class Update {
@@ -58,12 +59,35 @@ final class Update {
     /** Asks once; brings new screens; says whether a new shell waits. */
     static JSONObject look(Context c) {
         try {
-            Reads.Answer a = Reads.get(NOTE, false);
-            if (a.status != 200) return null;
-            JSONObject n = new JSONObject(new String(a.body, StandardCharsets.UTF_8)), ui = n.optJSONObject("ui");
+            byte[] w = next(c, "latest.json");
+            if (w == null) { Reads.Answer a = Reads.get(NOTE, false); if (a.status != 200) return null; w = a.body; }
+            JSONObject n = new JSONObject(new String(w, StandardCharsets.UTF_8)), ui = n.optJSONObject("ui");
             if (ui != null && ui.optInt("needs", 99) <= SHELL) bring(c, ui);
             return n.optInt("code") > BuildConfig.VERSION_CODE ? n : null;
         } catch (Exception e) { Log.w("JustHodl", "no word on updates: " + e.getClass().getSimpleName()); return null; }
+    }
+
+    /** The test's copy of the app may find the next version in its own folder; the released one always asks our own address. */
+    private static byte[] next(Context c, String name) {
+        File f = new File(c.getFilesDir(), "next/" + name);
+        if (!BuildConfig.TESTING || !f.exists()) return null;
+        try (InputStream i = new FileInputStream(f)) { return Reads.all(i); } catch (IOException e) { return null; }
+    }
+
+    /**
+     * Android lets an app renew itself without a question when it says so (UPDATE_PACKAGES_WITHOUT_USER_ACTION) and the owner once allowed it to
+     * install its updates. Putting it in closes the app, so this happens only while it is not on the screen. Three tries for each version.
+     */
+    static void quietly(Context c) {
+        try {
+            JSONObject n = look(c);
+            if (n == null || Main.up || Build.VERSION.SDK_INT < 31 || !c.getPackageManager().canRequestPackageInstalls()) return;
+            String k = "put." + n.getInt("code");
+            int tries = Watch.box(c).getInt(k, 0);
+            if (tries >= 3) return;
+            Watch.box(c).edit().putInt(k, tries + 1).commit();
+            install(c, n);
+        } catch (Exception e) { Log.w("JustHodl", "not renewed: " + e); }
     }
 
     @SuppressWarnings("deprecation")
@@ -127,12 +151,13 @@ final class Update {
     }
 
     /** A new shell: fetched, checked against the note, then Android itself asks the owner and checks the signature. */
-    static void install(Activity a, JSONObject n) throws Exception {
+    static void install(Context a, JSONObject n) throws Exception {
+        boolean asked = a instanceof Activity;
         if (!a.getPackageManager().canRequestPackageInstalls()) {
-            a.runOnUiThread(() -> a.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.getPackageName()))));
+            if (asked) ((Activity) a).runOnUiThread(() -> a.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.getPackageName()))));
             throw new IOException("Allow JustHodl to install its updates, then tap again.");
         }
-        byte[] b = fetch(n.getString("apk"), 60 << 20);
+        byte[] here = next(a, "JustHodl.apk"), b = here != null ? here : fetch(n.getString("apk"), 60 << 20);
         StringBuilder x = new StringBuilder();
         for (byte y : MessageDigest.getInstance("SHA-256").digest(b)) x.append(Character.forDigit(y >> 4 & 15, 16)).append(Character.forDigit(y & 15, 16));
         if (!x.toString().equals(n.getString("sha256"))) throw new IOException("The update did not arrive whole. Try again.");
@@ -143,6 +168,7 @@ final class Update {
         int id = p.createSession(q);
         try (PackageInstaller.Session s = p.openSession(id)) {
             try (OutputStream o = s.openWrite("app", 0, b.length)) { o.write(b); s.fsync(o); }
+            if (!asked && Main.up) { s.abandon(); return; }                                       // he came back meanwhile: the next time
             s.commit(PendingIntent.getBroadcast(a, id, new Intent(a, Installed.class), PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0)).getIntentSender());
         }
     }

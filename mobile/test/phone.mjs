@@ -2,7 +2,8 @@
 // what only a phone can show: back button, keyboard, sharing, pages of the site, notifications, no signal, turning, updating.
 // The feed is used in its test room, with a seat that ticket.py makes; nothing here touches the real feed.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { _android as android } from 'playwright-core';
 
 const OUT = new URL('../out/phone/', import.meta.url).pathname, APP = 'ai.justhodl.app';
@@ -173,6 +174,13 @@ sh(`chmod 644 /data/local/tmp/*.html /data/local/tmp/*.json; run-as ${APP} mkdir
 }
 adb('shell', `am start -W -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'https://youtu.be/capt0000001?si=x' -n ${APP}/.Main`); await wait(2500); check(top().includes('.Main') && !crashes().length, 'a link shared from another app opens this one'); shot('shared');
 
+// 5d. a newer version is offered on the first screen, although it was announced before any page listened (his phone, 2026-12-28)
+const NEXT = JSON.parse(sh(`dumpsys package ${APP} | grep -m1 versionCode=`).match(/versionCode=(\d+)/)[1]) + 1, code = () => +(sh(`dumpsys package ${APP} | grep -m1 versionCode=`).match(/versionCode=(\d+)/) || [0, 0])[1];
+const offer = () => { writeFileSync('/tmp/latest.json', JSON.stringify({ version: '2.0.' + (NEXT - 1000), code: NEXT, apk: 'data/desktop/phone/x.apk', sha256: createHash('sha256').update(readFileSync('out/checked-next.apk')).digest('hex') })); adb('push', '/tmp/latest.json', '/data/local/tmp/latest.json'); adb('push', 'out/checked-next.apk', '/data/local/tmp/next.apk'); sh(`chmod 644 /data/local/tmp/latest.json /data/local/tmp/next.apk; run-as ${APP} mkdir -p files/next; run-as ${APP} cp /data/local/tmp/latest.json files/next/latest.json; run-as ${APP} cp /data/local/tmp/next.apk files/next/JustHodl.apk`); };
+offer(); sh(`am force-stop ${APP}`); await wait(800); start(); await wait(5000); p = await page(); await tab('Moves');
+check(!!await until(() => says('Version 2\\.0\\.\\d+ is ready'), 20000, 'the offer of a new version'), 'a newer version is offered on the first screen'); shot('update-offered');
+sh(`run-as ${APP} rm -r files/next`);
+
 // 6. no signal, then a newer file over the old one
 await tab('Moves'); await wait(3000);
 sh('cmd connectivity airplane-mode enable'); await wait(3000); sh(`am force-stop ${APP}`); await wait(800); start(); await wait(7000);
@@ -193,6 +201,14 @@ if (process.env.GUEST) {
   await press('Sign in');
   await until(() => says('Not open yet'), 25000, 'the closed feed after a real sign-in'); await wait(800); shot('somebody-else');
   check(await p.evaluate(() => [...document.querySelectorAll('nav.bar button')].map((b) => b.innerText.trim()).join() === 'Feed,Chart,You'), 'somebody else who signs in sees no page of the system');
+}
+// 7b. it renews itself: he leaves the app, nobody taps anything, and the next version is in
+{
+  sh(`appops set ${APP} REQUEST_INSTALL_PACKAGES allow`); offer(); start(); await wait(5000);
+  const before = code(); sh(`cmd jobscheduler run -f ${APP} 9 || true`); await wait(6000); check(code() === before, 'while the app is on the screen it is left alone');
+  sh('input keyevent 3'); await wait(2500); console.log("     " + sh(`cmd jobscheduler run -f ${APP} 8 || true`).trim());
+  check(!!await until(() => code() === NEXT, 60000, 'the next version by itself'), `it renewed itself without a tap: ${before} to ${code()}`); shot('renewed');
+  start(); await wait(6000); p = await page(); check(top().includes('.Main') && !(await says('is ready')), 'and starts as the new one');
 }
 const mem = /TOTAL PSS:\s+(\d+)/.exec(sh(`dumpsys meminfo ${APP}`));
 console.log('     memory', mem ? Math.round(mem[1] / 1024) + ' MB' : '?');

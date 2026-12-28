@@ -32,6 +32,7 @@ export async function look(force) {
 
 // Something half made: a drawing, a view, a message, a sign-in, a question on a card, the turned chart.
 export function halfDone() {
+  if (window.__tube && window.__tube.busy()) return true;                                       // a video is being read behind the screens
   return stack.value.some((s) => s.low || ['compose', 'share', 'talk', 'words', 'signin'].includes(s.key)) || !!document.querySelector('.plot.drawing,.ch.wide') || [...document.querySelectorAll('input,textarea')].some((e) => e.value.trim() && e.offsetParent !== null);
 }
 // Back at the front within the last seconds and not touched yet, or left alone for a while.
