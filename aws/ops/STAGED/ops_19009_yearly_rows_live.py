@@ -41,7 +41,7 @@ def main():
         print("vault", live, v.get("generated_at"), {k: v.get(k) for k in ("n_live", "live", "counts")})
         rows = {r["symbol"]: r for r in v["symbols"]}
         done = VERSION in live
-        if VERSION not in live:
+        if VERSION not in live and '--start' in sys.argv:
             t = time.time()
             r = lam.invoke(FunctionName="justhodl-direct-sources", Payload=json.dumps({"force": ["csv:jpcustoms"], "checks": 25}).encode())
             print("direct", r.get("FunctionError"), r["Payload"].read()[:500], round(time.time() - t), "s")
