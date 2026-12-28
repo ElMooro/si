@@ -72,6 +72,8 @@ def main():
                     r.log("%s %s wide %s errors %s bad %s" % (label, which, page.evaluate("() => document.documentElement.scrollWidth - innerWidth"), errs, page.evaluate("() => (document.getElementById('ap-mk').innerText.match(/.{20}(undefined|NaN|\\[object|null).{20}/g) || []).slice(0, 5)")))
                     r.log(json.dumps({i: page.evaluate("i => document.getElementById(i).innerText.slice(0, 900)", i) for i in PARTS})[:9000])
                     for i in PARTS:
+                        if page.evaluate("i => document.getElementById(i).hidden", i):
+                            continue
                         shots["%s-%s-%s" % (label, which, i)] = page.locator("#" + i).screenshot(type="jpeg", quality=58 if scale == 1 else 36)
                     ctx.close()
             browser.close()
