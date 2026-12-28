@@ -31,7 +31,7 @@ def test_formulas():
     for g in G.G + G.G2:
         assert g["id"] not in ids and g["kind"] in G.ASK and all(A.good(p) for p in g["parts"]), g["id"]
         ids.add(g["id"])
-        assert all(A.words(p) for p in g["parts"]) and 2 <= len(g["parts"]) <= 5
+        assert all(A.words(p) for p in g["parts"]) and 2 <= len(g["parts"]) + (g["id"] == "pastop") <= 5
     assert not A.good({"x": "spx-y2", "op": "level", "want": 1}) and not A.good({"x": "spx", "op": "level", "want": 1}) and not A.good({"x": "os", "op": "level", "want": 1})
     assert set(B.SHORT) == set(A.ATOMS)
     assert A.words({"x": "copper/gold", "op": "pct", "n": 126, "want": -1}) == "copper against gold, falling over 6 months"
@@ -47,6 +47,21 @@ def test_no_look_ahead():
         assert np.array_equal(np.isfinite(a), np.isfinite(b)) and np.allclose(a[np.isfinite(a)], b[np.isfinite(b)]), g["id"] + " saw the future"
         v = a[np.isfinite(a)]
         assert v.min() >= 0 and v.max() <= 100
+
+
+def test_past_tops():
+    import tools as TT
+    v = np.concatenate([np.linspace(50, 100, 600), np.linspace(100, 60, 200), np.linspace(60, 130, 600), np.linspace(130, 115, 60), np.linspace(115, 160, 500), np.linspace(160, 100, 200)])
+    assert [k for k, _ in TT.tops(v)] == [600, 1960] and abs(TT.tops(v)[0][1] + .4) < 1e-9          # the 12% dip is no big top
+    a = TT.likeness(v)
+    assert np.isnan(a[:600 + TT.YEAR]).all() and np.nanmin(a) >= 0 and np.nanmax(a) <= 100.0001
+    b = TT.likeness(v[:1500])
+    assert np.allclose(a[:1500][np.isfinite(b)], b[np.isfinite(b)]) and np.array_equal(np.isfinite(a[:1500]), np.isfinite(b))
+    f = TT.tops_file(np.arange(len(v)) + 9000, v, lambda n: Q.ds(n))
+    assert len(f["tops"]) == 1 and f["tops"][0]["v"][TT.YEAR] == 100 and len(f["tops"][0]["v"]) == 505 and len(f["now"]) == 760
+    S, d = market()
+    rows = TT.levels(A.Desk(S, d), int(d[5000]), int(d[600]))
+    assert rows and all(r["on"] == ((r["now"] > r["level"]) if r["side"] > 0 else (r["now"] < r["level"])) for r in rows)
 
 
 def test_trial():

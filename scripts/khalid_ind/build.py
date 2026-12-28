@@ -19,6 +19,7 @@ import load as L
 import atoms as A
 import gauges as GG
 import propose as X
+import tools as TT
 import trial as T
 import series as Q
 
@@ -34,7 +35,7 @@ SHORT = {"spx": "S&P 500", "ndx": "Nasdaq 100", "small": "small companies", "eem
          "mortgage": "mortgage rate", "lending": "bank lending rules", "business": "business loans", "gold": "gold", "silver": "silver", "copper": "copper", "oil": "oil", "btc": "bitcoin",
          "bund": "German 10-year yield", "bund3": "German 3-month rate", "jgb": "Japan's 10-year yield", "btp": "Italian yield", "unemp": "jobless rate", "margin": "margin debt", "cape": "stock prices to earnings", "above200": "stocks above 200-day",
          "highs": "new highs", "fails": "Treasury fails", "repogap": "repo stress", "swap": "swap lines", "window": "discount window", "auction": "auction demand", "bids": "auction bids", "custody": "foreign custody", "hideout": "money funds",
-         "deposits": "bank deposits", "mxn": "peso", "brl": "Brazilian real", "zar": "rand", "inr": "rupee", "y1": "1-year yield", "eth": "Ether", "bondlink": "stock and bond link", "dollarlink": "stock and dollar link"}
+         "deposits": "bank deposits", "mxn": "peso", "brl": "Brazilian real", "zar": "rand", "inr": "rupee", "y1": "1-year yield", "eth": "Ether", "toplike": "likeness to a past top", "bondlink": "stock and bond link", "dollarlink": "stock and dollar link"}
 TITLE = {"dip": "AI dip warning", "fall": "AI crash warning", "rise": "AI good times gauge", "dollar": "AI dollar gauge", "gold": "AI gold gauge", "tech": "AI Nasdaq gauge", "yields": "AI yield gauge"}
 SPEAKS = {"dip": "a 5% fall", "fall": "a 10% fall", "rise": "a rising S&P 500", "dollar": "a rising dollar", "gold": "rising gold", "tech": "the Nasdaq 100 beating the S&P 500", "yields": "rising long yields"}
 ORDER = {"edge": 0, "held": 1, "hint": 2, "short": 3, "none": 4}
@@ -214,7 +215,8 @@ def main(argv):
     for (r, v), j in zip(new, res[-len(new):] if new else []):
         st["tries"].append({"key": recipe_key(r), "claim": r["ask"], "on": today, "late": j["late"] and j["late"]["p"], "recipe": {k: r[k] for k in ("how", "claim", "parts", "from", "kind", "ask", "born", "fit")}})
     nf = sum(len(i["asks"]) for i in items)
-    ps = [j["late"] and j["late"]["p"] for j in res[:nf]] + [t["late"] for t in st["tries"]] + [None] * (GG.SEEN_WHILE_WRITING + copies)
+    lev = TT.levels(D, Q.dn(T.SPLIT), Q.dn(T.START))                   # his levels: one question each, counted with the rest
+    ps = [j["late"] and j["late"]["p"] for j in res[:nf]] + [t["late"] for t in st["tries"]] + [z["late"] and z["late"]["p"] for z in lev] + [None] * (GG.SEEN_WHILE_WRITING + copies)
     cut = T.bar(ps)
     log("%d questions put to the unseen years in all; the bar is p <= %s" % (len(ps), cut))
 
@@ -274,6 +276,14 @@ def main(argv):
         r = i["records"][0]
         f = lambda z: "-" if not z else "%s p %s, high %s usual %s, %s times" % (z["order"], z["p"], z["high"], z["usual"], z["times"])
         log("%-12s %-5s | %s | %s | %s" % (i["id"], i["verdict"], r["ask"], f(r["early"]), f(r["late"])))
+    spx = ser["px:SPY"]
+    files["tops"] = TT.tops_file(spx.t, spx.v, Q.ds)
+    for z in lev:
+        z["verdict"], z["ask"] = T.verdict(z, cut, z["claim"]["dir"]), ask_words(z.pop("claim"))
+        log("level %-10s %-5s | now %s, passed %s, %s times | %s | %s | %s" % (z["id"], z["verdict"], z["now"], z["on"], z["times"], z["ask"], f(z["early"]), f(z["late"])))
+    y = [T.outcome(D.raw("spx"), q)[days >= Q.dn(T.START)] for q in (TT.UP, TT.FALL)]
+    files["levels"] = {"as_of": Q.ds(today), "usual": {"up": round(float(np.nanmean(y[0])), 2), "fall": round(float(np.nanmean(y[1])) * 100, 1)}, "rows": lev}
+    log("tops: " + ", ".join("%s %s%%" % (Q.ds(t["day"]), t["fall"]) for t in files["tops"]["tops"]))
     if not dry:
         for key, f in files.items():
             L.put(L.PUB[1] + key + ".json", f)

@@ -1,4 +1,4 @@
-/* jh-chart-khalid-ind.js 1.1.0 (2026-12-28) - indicators written from Khalid's own brain notes, for the Khalid menu on chart.html.
+/* jh-chart-khalid-ind.js 1.2.0 (2026-12-28) - indicators written from Khalid's own brain notes, for the Khalid menu on chart.html.
    Khalid, Dec 28 2026 15:38 UTC: "ai should try to develop new indicators based solely on my brain notes and put them under
    khalid on chart".
 
@@ -10,7 +10,7 @@
    jh-reskin-skip: its colours carry meaning (red danger, green chance) and follow the page's own variables otherwise. */
 (function () {
   "use strict";
-  var VERSION = "1.1.0", URL = "/data/khalid-indicators.json", ON = "jh-khalid-ind-on";
+  var VERSION = "1.2.0", URL = "/data/khalid-indicators.json", ON = "jh-khalid-ind-on";
   var RED = "#ef5350", GREEN = "#26a69a", AMBER = "#f0b429", QUIET = "#5b8def", GUIDE = "rgba(150,150,150,.5)";
   var W = typeof window !== "undefined" ? window : null, D = W ? W.document : null;
   var DOC = null, P = null, FILES = {}, WAIT = {}, FAIL = {};
@@ -200,6 +200,7 @@
     css(); shut();
     var c = D.createElement("div"); c.id = "khi-card"; c.setAttribute("role", "dialog"); c.setAttribute("aria-label", i.name); c.setAttribute("data-id", id);
     c.innerHTML = cardHtml(i); D.body.appendChild(c);
+    if (W.JHKhalidTools && W.JHKhalidTools.here) { var hb = D.createElement("div"); c.appendChild(hb); W.JHKhalidTools.here(i, hb); }
     c.addEventListener("click", function (e) { e.stopPropagation(); if (e.target.classList.contains("khi-x")) shut(); });
   }
 
@@ -223,7 +224,7 @@
     return h + "<div class=khi-foot>0 to 100 against its own past, red is danger, green is a chance. Your AI has written " + (t.ai || 0) + " of its own so far and kept " + (t.ai_kept || 0) + "; it tries more every night. As of " + esc(DOC.as_of) + ".</div>";
   }
 
-  var api = { version: VERSION, load: load, draw: draw, menuHtml: menuHtml, rowHtml: rowHtml, item: item, card: card, close: shut, mapBars: mapBars, unpack: unpack, tone: tone, tip: tip, cardHtml: cardHtml, items: function () { return DOC ? DOC.items : []; }, SAY: SAY,
+  var api = { version: VERSION, load: load, draw: draw, menuHtml: menuHtml, rowHtml: rowHtml, item: item, file: file, card: card, close: shut, mapBars: mapBars, unpack: unpack, tone: tone, tip: tip, cardHtml: cardHtml, items: function () { return DOC ? DOC.items : []; }, SAY: SAY,
     _set: function (d, f) { DOC = d; Object.keys(f || {}).forEach(function (k) { FILES[k] = unpack(f[k]); }); } };
   if (W) {
     W.JHKhalidInd = api;

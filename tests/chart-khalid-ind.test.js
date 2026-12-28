@@ -60,7 +60,7 @@ test('only verdict words that the test gives, and no claim of proof below an edg
 test('the Khalid menu loads it and leaves his own stars alone; the engine draws it; the ledger peels back', () => {
   const menu = read('jh-chart-khalid.js');
   assert.match(menu, /\["jh-chart-khalid-ind\.js", \d+\]/);
-  assert.ok(menu.includes('top + own + html') && menu.includes('data-jhk-t'));
+  assert.ok(menu.includes('+ own + html') && menu.includes('data-jhk-t'));
   const eng = read('jh-chart-engine.js'), L = require('./fixtures/chart-khalid-ind/pairs.json')['jh-chart-engine.js'];
   const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
   assert.strictEqual(sha(ledger.peelYtdAll(eng, 'jh-chart-engine.js')), L.after);   // newer layers peel first

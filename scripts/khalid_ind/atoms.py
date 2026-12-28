@@ -57,7 +57,7 @@ ATOMS = {
     "bids": (("jh:bids",), "how close together auction bids are, two months", "rate", 40), "custody": (("fred:WMTSECL1",), "Treasuries the Fed holds for foreign governments", "price", 20), "hideout": (("fred:WRMFNS",), "money funds of private savers", "price", 60),
     "deposits": (("fred:DPSACBW027SBOG",), "bank deposits", "price", 30), "mxn": (("fred:DEXMXUS",), "pesos per dollar", "price", 16), "brl": (("fred:DEXBZUS",), "Brazilian real per dollar", "price", 16),
     "zar": (("fred:DEXSFUS",), "South African rand per dollar", "price", 16), "inr": (("fred:DEXINUS",), "rupees per dollar", "price", 16), "y1": (("fred:DGS1",), "the 1-year Treasury yield", "rate", 8), "eth": (("px:ETH",), "Ether", "price", 8),
-    "bondlink": (("calc:bondlink",), "stocks and Treasuries moving together, 6 months", "rate", 10), "dollarlink": (("calc:dollarlink",), "stocks and the dollar moving together, 6 months", "rate", 10)}
+    "toplike": (("calc:toplike",), "how closely the S&P 500's last year matches a past top", "rate", 8), "bondlink": (("calc:bondlink",), "stocks and Treasuries moving together, 6 months", "rate", 10), "dollarlink": (("calc:dollarlink",), "stocks and the dollar moving together, 6 months", "rate", 10)}
 OPS = ("level", "pct", "chg", "off_high", "off_low", "vs_avg")
 SPAN = {5: "a week", 10: "two weeks", 21: "a month", 42: "2 months", 63: "3 months", 126: "6 months", 189: "9 months", 252: "a year", 504: "2 years"}
 
@@ -247,6 +247,10 @@ def extras(series, make):
         with np.errstate(all="ignore"):
             r = (S(u * v) - S(u) * S(v) / n) / np.sqrt((S(u * u) - S(u) ** 2 / n) * (S(v * v) - S(v) ** 2 / n))
         make(out, [(int(d), float(z)) for d, z in zip(t[n:], r) if np.isfinite(z)])
+    spx = series.get("px:SPY")
+    if spx is not None and len(spx.v) > 1500:
+        import tools
+        make("calc:toplike", [(int(d), float(z)) for d, z in zip(spx.t, tools.likeness(spx.v)) if np.isfinite(z)])
     link("calc:bondlink", "px:SPY", "px:IEF")
     link("calc:dollarlink", "px:SPY", "px:DXY")
     a, b, c = (series.get("fred:" + k) for k in ("WALCL", "WTREGEN", "RRPONTSYD"))

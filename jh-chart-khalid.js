@@ -176,7 +176,7 @@
     menu.classList.toggle("khi", !!own);
     if (!html) html = "<div class=none>Nothing starred yet. Tap the ★ next to any indicator, Change view, chart type, scale, timeframe, drawing tool, or desk under TOP, and it shows up here.</div>";
     var at = menu.scrollTop;
-    menu.innerHTML = top + own + html;
+    menu.innerHTML = top + (root.JHKhalidTools ? root.JHKhalidTools.menuHtml() : "") + own + html;
     menu.scrollTop = at;
   }
   function place() {
@@ -201,6 +201,8 @@
           var f = row && row.querySelector(".jhkt"); if (f && f.focus) f.focus({ preventScroll: true });
           return;
         }
+        var kt = root.JHKhalidTools ? root.JHKhalidTools.press(e.target) : "";
+        if (kt) { e.stopPropagation(); if (kt === "then") closeMenu(); else paintMenu(); return; }
         var b = e.target.closest ? e.target.closest("button[data-t]") : null;
         if (!b) return;
         e.stopPropagation();
@@ -272,7 +274,7 @@
   }
   root.jhKhalid = { list: items, toggle: toggle, has: has, open: openMenu, paint: function () { paintMenu(); place(); } };
   /* bump the number with each change of the file it names */
-  [["jh-chart-khalid-tags.js", 1], ["jh-chart-khalid-ind.js", 3]].forEach(function (f) {
+  [["jh-chart-khalid-tags.js", 1], ["jh-chart-khalid-ind.js", 4], ["jh-chart-khalid-tools.js", 1]].forEach(function (f) {
     var at = doc.head || doc.documentElement;
     if (!at || !at.appendChild || doc.querySelector && doc.querySelector('script[src*="' + f[0] + '"]')) return;
     var s = doc.createElement("script");
