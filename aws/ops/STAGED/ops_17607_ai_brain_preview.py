@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """ops 17607 - pictures of the section "What your brain taught it" of ai-progress.html drawn on
 the runner from the repository's own files, on the live documents where they exist and the test ones otherwise (Khalid Dec 28 15:38 UTC).
+The live pictures hold ideas from his notes, so they leave here encrypted to the working session and only counts are said in the open.
 Changes nothing."""
 from pathlib import Path
 import base64
@@ -8,11 +9,12 @@ import gzip
 import http.server
 import importlib.util
 import json
+import re
 import sys
 import threading
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "aws" / "ops"))
+sys.path[:0] = [str(ROOT / "aws" / "ops"), str(ROOT / "aws/ops/checks")]
 NAME, FIX = "ops_17607_ai_brain_preview", ROOT / "tests/fixtures/ai-progress"
 KEYS = ("data/market-ai/progress.json", "data/market-ai.json", "data/market-ai/school.json", "data/market-ai/school-history.json")
 PARTS = ("s-brain",)
@@ -21,6 +23,9 @@ PARTS = ("s-brain",)
 def main():
     import boto3
     from ops_report import report
+    import sealed_report
+    look = next((ROOT / "scripts").rglob("brain_look.py")).read_text()
+    cert = re.search(r"-----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----\n", look, re.S).group(0)
     s3, live = boto3.client("s3", region_name="us-east-1"), {}
     for k in KEYS:
         try:
@@ -69,8 +74,9 @@ def main():
                     page.wait_for_function("() => document.documentElement.getAttribute('data-sc-ready') === '1'", timeout=30000)
                     page.evaluate("() => { const c = window.JHAiSchool.state().d.short; if (c && c.calls.length) window.JHAiSchool.pick('vix_day'); }")
                     page.wait_for_timeout(1500)
-                    r.log("%s %s wide %s errors %s bad %s" % (label, which, page.evaluate("() => document.documentElement.scrollWidth - innerWidth"), errs, page.evaluate("() => (document.getElementById('ap-mk').innerText.match(/.{20}(undefined|NaN|\\[object|null).{20}/g) || []).slice(0, 5)")))
-                    r.log(json.dumps({i: page.evaluate("i => document.getElementById(i).innerText.slice(0, 900)", i) for i in PARTS})[:9000])
+                    bad = page.evaluate("() => (document.getElementById('ap-mk').innerText.match(/.{20}(undefined|NaN|\\[object|null).{20}/g) || []).slice(0, 5)")
+                    rows = page.evaluate("() => ['sb-now', 'sb-map', 'sb-list'].map(i => (document.getElementById(i) || { querySelectorAll: () => [] }).querySelectorAll('tr,.sb-v,.ap-r,li').length)")
+                    r.log("%s %s wide %s errors %s bad %s rows %s" % (label, which, page.evaluate("() => document.documentElement.scrollWidth - innerWidth"), errs if which == "test" else len(errs), bad if which == "test" else len(bad), rows))
                     for i in PARTS:
                         if page.evaluate("i => document.getElementById(i).hidden", i):
                             continue
@@ -79,6 +85,9 @@ def main():
             browser.close()
         for k, img in shots.items():
             b64 = base64.b64encode(img).decode()
+            if "-live-" in k:
+                r.lines.append("<!-- SEALED %s\n%s-->" % (k, sealed_report.seal(b64, cert)))
+                continue
             r.lines.append("<!-- SHOT %s %d bytes" % (k, len(img)))
             r.lines += [b64[i:i + 3000] for i in range(0, len(b64), 3000)]
             r.lines.append("SHOT-END -->")
