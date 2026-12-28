@@ -954,8 +954,8 @@
   }
   function modelControls() {
     var s = state.model, J = window.JHBtst, picks = String(s.picks || "").split(",");
-    var boxes = J ? J.STUDIES.map(function (st) { return "<label style='white-space:nowrap;margin-right:8px'><input type=checkbox data-stdy=" + st.id + (picks.indexOf(st.id) >= 0 ? " checked" : "") + "> " + esc(st.n) + "</label>"; }).join("") : "Loading the studies…";
-    return "<div style='width:100%;line-height:1.9'>" + boxes + "</div>" +
+    var boxes = J ? J.STUDIES.map(function (st) { return "<label style='display:flex;align-items:center;gap:6px;margin:0;cursor:pointer'><input type=checkbox style='width:auto;margin:0;flex:none' data-stdy=" + st.id + (picks.indexOf(st.id) >= 0 ? " checked" : "") + "><span>" + esc(st.n) + "</span></label>"; }).join("") : "Loading the studies…";
+    return "<div style='width:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 14px;margin-bottom:6px'>" + boxes + "</div>" +
       "Invested while the score is at least <select data-pvk=model.level>" + LEVELS.map(function (o) { return "<option value=" + o[0] + (s.level === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>" +
       " Period <select data-pvk=model.years>" + [[0, "All history"], [20, "20Y"], [10, "10Y"], [5, "5Y"]].map(function (o) { return "<option value=" + o[0] + (s.years === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>";
   }
@@ -973,6 +973,7 @@
         var pc = function (x) { return pct(x, 1); };
         var verdict = M.beat && M.luck <= 0.05 ? "Beat holding in both halves, and luck did as well only " + Math.round(M.luck * 100) + " times in 100" :
           M.beat ? "Beat holding in both halves, but luck did as well " + Math.round(M.luck * 100) + " times in 100" : "Did not beat holding in both halves";
+        if (M.h1 && M.h2 && M.b1 && M.b2) verdict += " (Sharpe " + f2(M.h1.sharpe) + " vs " + f2(M.b1.sharpe) + " to " + dstr(M.t[M.t.indexOf(M.from) + Math.floor((M.t.length - 1 - M.t.indexOf(M.from)) / 2)]) + ", " + f2(M.h2.sharpe) + " vs " + f2(M.b2.sharpe) + " after)";
         var html = "<div class=pvtiles data-model=1>" +
           tile("Score now", (M.now > 0 ? "+" : "") + Math.round(M.now) + (M.inNow ? " · invested" : " · in cash")) +
           tile("Yearly gain", pc(M.s.cagr) + " (holding " + pc(M.bh.cagr) + ")") +
