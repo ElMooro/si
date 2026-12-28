@@ -1,4 +1,4 @@
-/* jh-world-curves.js 1.0.1 — world-curves.html. Reads data/world-curves.json, data/world-curves/spark.json and, for the line on
+/* jh-world-curves.js 1.1.0 — world-curves.html. Reads data/world-curves.json, data/world-curves/spark.json and, for the line on
    the big chart, data/world-curves/h/<ID>.json (justhodl-world-curves). Every line has a history chart and a change-on-a-year
    view; a missing stretch is left open, and the note under the chart says where one publisher hands over to the next. */
 (function () {
@@ -307,6 +307,16 @@
     el.onpointermove = function (e) { var t = near(e, '[data-c]'); if (!t) { tip(null); return; } var c = S.doc.curves.filter(function (x) { return x.cc === t.getAttribute('data-c'); })[0], ago = {}; c.ago.forEach(function (x) { ago[x[0]] = x[1]; }); tip('<b>' + esc(c.n) + '</b>' + c.now.map(function (x) { return '<br>' + ten(x[0]) + ' <b>' + num(x[1], 2) + '%</b>' + (ok(ago[x[0]]) ? ' <span class="mut">year ' + sg(x[1] - ago[x[0]], 2) + '</span>' : ''); }).join('') + '<br><span class="mut">' + esc(c.src.join(', ')) + '</span>', e); };
     el.onpointerleave = function () { tip(null); };
   }
+  /* every maturity of the countries whose yields this engine keeps itself: a row opens that yield on the full chart */
+  function yieldRows() {
+    var q = S.doc.yields || [], how = { auction: function (r) { return r.old ? r.old + ' Treasury auctions, then daily' : 'daily'; }, avg: function () { return 'monthly averages, then daily'; }, day: function () { return 'daily'; } };
+    $('wc-yields').innerHTML = q.map(function (c) {
+      return '<h3 class="wc-h3">' + esc(c.n) + ', every maturity</h3><div class="wc-scroll"><table class="wc-t"><thead><tr><th class="n">Maturity</th><th>Now</th><th>As of</th><th>About a year ago</th><th>Change</th><th>Lowest</th><th>Highest</th><th>Since</th><th class="l">Readings</th></tr></thead><tbody>' + c.rows.map(function (r) {
+        return '<tr data-y="' + esc(r.id) + '"><th class="n"><a href="/chart.html?s=lib%3Aworldcurves%2F' + esc(r.id) + '">' + r.t + '-year</a></th><td>' + num(r.v, 2) + '%</td><td>' + day(r.date) + '</td><td>' + (r.ago ? num(r.ago[1], 2) + '% (' + mon(r.ago[0]) + ')' : '–') + '</td><td class="' + cls(r.ago ? r.v - r.ago[1] : null) + '">' + (r.ago ? sg(r.v - r.ago[1], 2) : '–') +
+          '</td><td>' + num(r.low[1], 2) + '% (' + mon(r.low[0]) + ')</td><td>' + num(r.high[1], 2) + '% (' + mon(r.high[0]) + ')</td><td>' + r.from.slice(0, 4) + '</td><td class="l">' + how[r.kind](r) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    }).join('') + (q.length ? '<p class="wc-note">Tap a maturity to open its history on the full chart.' + (q.some(function (c) { return c.cc === 'TW'; }) ? ' Taiwan: the average yield winners got at each auction (central bank), the 10-year as the central bank’s monthly average of the traded market, and the market’s daily close since December 2026.' : '') + '</p>' : '');
+  }
   function ten(y) { return y < 1 ? Math.round(y * 12) + 'M' : y + 'Y'; }
 
   /* ---------- the record ---------- */
@@ -329,6 +339,7 @@
     h += li('The near-term forward spread is the 3-month rate the curve prices for 18 months from now, minus today’s, read off straight lines between the 1-year and 2-year yields. The Fed’s own version uses a fitted curve and can differ by a few hundredths.');
     if (late.length) h += li('<b>Begin after 1996</b>, because no free official yield is older: ' + late.map(function (x) { var l = S.by[x[0]]; return esc(l ? l.s : x[1]) + ' (' + mon(x[2]) + ')'; }).join(', ') + '.');
     h += li('Left out: South Korea, Poland, Mexico and India 10-year minus 3-year, and Greece at 3 years, because the only free 3-year histories disagree with the market or have holes; Turkey and Indonesia at 10 years, because no free history was found. Their overnight gaps are here.');
+    h += li('Taiwan: the Taipei Exchange draws its own daily curve since 2006, but its terms do not allow automatic downloads without its consent, so the central bank’s open data is used instead. Taiwan’s 10-year minus 2-year starts when a month of daily closes is in.');
     h += '</ul>';
     var n = (d.build_notes || []).filter(function (x) { return /misprint/.test(x); }), m = Object.keys(d.notes || {});
     if (n.length) h += '<p class="wc-note">Left out as misprints: ' + n.map(function (x) { return esc(x.replace(/^\w+: /, '').replace(/^\w+:\S+ of /, '').replace(', a misprint, left out', '')) + ' (' + esc(yieldName(x.split(':')[0])) + ')'; }).join('; ') + '.</p>';
@@ -347,7 +358,7 @@
       if (w[1] && d.groups.some(function (g) { return g[0] === w[1]; })) S.group = w[1]; else if (w[0] && S.by[w[0]]) S.group = S.by[w[0]].g;
       $('wc-status').textContent = d.count.lines + ' lines, ' + d.count.countries + ' countries · newest ' + day(d.as_of) + ' · updated daily · version ' + d.version;
       $('wc-read').innerHTML = d.read.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('');
-      tiles(); all(); yearsTable(); carry(); shapes(); tests(); method();
+      tiles(); all(); yearsTable(); carry(); shapes(); yieldRows(); tests(); method();
       $('wc-find').oninput = function () { S.find = $('wc-find').value; all(); };
       return show(w[0] && S.by[w[0]] ? w[0] : w[1] === 'bund' ? 'BTPBUND' : w[1] === 'carry' ? 'CUSJP10' : w[1] === 'world' ? 'WINV' : w[1] === 'cross' ? 'ITFR10' : w[1] === 'home' ? 'DE2S10S' : 'US2S10S', true).then(function () {
         var el = $(w[0] ? 's-hist' : 's-all'); if ((w[0] || w[1]) && el && el.scrollIntoView) el.scrollIntoView({ block: 'start' });

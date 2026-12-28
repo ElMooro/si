@@ -1,5 +1,6 @@
 """ns_read - one reader for each way the publishers serve their tables.  A read is a plan entry {"k": kind, ...}; READ[kind](net, e)
 gives named series back (ns_core shapes).  Every address is the publisher's own public service, asked without a key."""
+import csv
 import io
 import itertools
 import json
@@ -431,6 +432,38 @@ def tw_cbc(net, e):
             if v is not None and not (k[3] and v == -100):               # -100.00 stands where the year before is missing
                 k[4].append((p[0], v))
     return _filter(N.finish([{"id": "%s.%d" % (e["t"], i + 1), "name": k[0], "unit": k[1], "freq": f, "cat": k[2], "obs": k[4]} for i, k in keep.items()]), e)
+
+
+TW_AUCTIONS = "https://www.cbc.gov.tw/public/data/OpenData/%E5%9C%8B%E5%BA%AB%E5%B1%80/%E5%82%B5%E5%88%B8%E7%A7%91/Bond-Auction-Results.csv"
+
+
+def tw_auctions(net, e):
+    """Taiwan's Treasury auctions since 2005 (central bank open data): the average yield the winners got, one series a maturity, dated the
+    bond's issue day.  A bond's name starts with the year it belongs to ("111-1"): a date a year earlier than that is a typing slip.  Where a
+    bond and its later reopening carry the same day, the first sale's yield stays."""
+    raw = net.get(TW_AUCTIONS, wall=60)
+    try:
+        t = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        t = raw.decode("cp950", "replace")
+    q = list(csv.reader(io.StringIO(t)))
+    head = [N.clean(x) for x in q[0]]
+    name, day, yrs, avg, low, high = (head.index(x) for x in ("期別", "發行日期", "年期", "加權平均利率", "最低得標利率", "最高得標利率"))
+    by = {}
+    for r in q[1:]:
+        if len(r) < len(head):
+            continue
+        m, n = re.fullmatch(r"\s*(\d{2,3})\.(\d{1,2})\.(\d{1,2})\s*", r[day]), N.num(r[yrs])
+        v, lo, hi = N.num(r[avg]), N.num(r[low]), N.num(r[high])
+        if not m or not n or None in (v, lo, hi) or not lo - 1e-9 <= v <= hi + 1e-9:
+            continue
+        y, own = int(m.group(1)), re.match(r"\D*(\d{2,3})", r[name])
+        y = max(y, int(own.group(1))) if own and int(own.group(1)) - y == 1 else y
+        d, again = N.ymd(y + 1911, m.group(2), m.group(3)), not re.match(r"\s*\d", r[name])
+        o = by.setdefault(int(n), {})
+        if d and not (again and d in o):
+            o[d] = v
+    return _filter(N.finish([{"id": "AUCTION.%d" % n, "name": "%d year Treasury auction, average yield (by issue day)" % n, "unit": "Percent", "freq": "D", "cat": e["c"], "obs": sorted(o.items())} for n, o in sorted(by.items())]), e)
 
 
 def tw_dgbas(net, e):
@@ -883,7 +916,7 @@ def pinksheet(net, e):
 
 READ = {k: v for k, v in list(globals().items()) if callable(v) and k in (
     "px", "dst", "cso", "sdmx", "insee", "ons", "estat_dash", "bcrp", "bcra", "ar_series", "ibge", "ipea", "opendosm", "singstat", "tw_cbc", "il_cbs", "flat",
-    "csvfile", "rba", "bpstat", "ine_es", "cbs_nl", "cbr", "riksbank", "wb_gem", "pinksheet", "sdx", "mospi", "boi", "nbu", "tw_dgbas")}
+    "csvfile", "rba", "bpstat", "ine_es", "cbs_nl", "cbr", "riksbank", "wb_gem", "pinksheet", "sdx", "mospi", "boi", "nbu", "tw_dgbas", "tw_auctions")}
 
 import ns_more as M  # noqa: E402 - they use this module's workbook reader
 import ns_world as WD  # noqa: E402

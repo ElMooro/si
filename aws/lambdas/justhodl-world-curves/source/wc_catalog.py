@@ -8,16 +8,17 @@ and tv (today's close from TradingView's public scanner, banked daily by the bon
 NAMES = {"US": "United States", "DE": "Germany", "FR": "France", "IT": "Italy", "ES": "Spain", "PT": "Portugal", "GR": "Greece", "IE": "Ireland", "NL": "Netherlands",
          "BE": "Belgium", "AT": "Austria", "FI": "Finland", "EA": "Euro area", "GB": "United Kingdom", "CH": "Switzerland", "SE": "Sweden", "NO": "Norway", "DK": "Denmark",
          "PL": "Poland", "CZ": "Czech Republic", "HU": "Hungary", "RO": "Romania", "JP": "Japan", "CA": "Canada", "AU": "Australia", "NZ": "New Zealand", "KR": "South Korea",
-         "CN": "China", "IN": "India", "SG": "Singapore", "HK": "Hong Kong", "TW": "Taiwan", "TH": "Thailand", "MY": "Malaysia", "ID": "Indonesia", "IL": "Israel",
+         "CN": "China", "IN": "India", "SG": "Singapore", "HK": "Hong Kong", "TW": "Taiwan", "IS": "Iceland", "TH": "Thailand", "MY": "Malaysia", "ID": "Indonesia", "IL": "Israel",
          "MX": "Mexico", "BR": "Brazil", "CL": "Chile", "CO": "Colombia", "ZA": "South Africa", "TR": "Turkey"}
 ISO = {"US": "USA", "DE": "DEU", "FR": "FRA", "IT": "ITA", "ES": "ESP", "PT": "PRT", "GR": "GRC", "IE": "IRL", "NL": "NLD", "BE": "BEL", "AT": "AUT", "FI": "FIN", "EA": "EA20",
        "GB": "GBR", "CH": "CHE", "SE": "SWE", "NO": "NOR", "DK": "DNK", "PL": "POL", "CZ": "CZE", "HU": "HUN", "RO": "ROU", "JP": "JPN", "CA": "CAN", "AU": "AUS", "NZ": "NZL",
-       "KR": "KOR", "CN": "CHN", "IN": "IND", "SG": "SGP", "HK": "HKG", "TW": "TWN", "TH": "THA", "MY": "MYS", "ID": "IDN", "IL": "ISR", "MX": "MEX", "BR": "BRA", "CL": "CHL",
+       "KR": "KOR", "CN": "CHN", "IN": "IND", "SG": "SGP", "HK": "HKG", "TW": "TWN", "IS": "ISL", "TH": "THA", "MY": "MYS", "ID": "IDN", "IL": "ISR", "MX": "MEX", "BR": "BRA", "CL": "CHL",
        "CO": "COL", "ZA": "ZAF", "TR": "TUR"}
 PUBLISHER = {"par": "US Treasury", "fred": "FRED (US Treasury constant maturity)", "buba": "Deutsche Bundesbank", "riks": "Sveriges Riksbank", "bde": "Banco de España", "oecd": "OECD",
              "ecb": "European Central Bank", "boe": "Bank of England", "mof": "Japan Ministry of Finance", "sc": "Statistics Canada", "boc": "Bank of Canada", "rba": "Reserve Bank of Australia",
              "snb": "Swiss National Bank", "hk": "Hong Kong Monetary Authority", "sg": "Singapore Department of Statistics", "za": "South African Reserve Bank",
-             "te": "Trading Economics (daily history kept in the warehouse)", "imf": "International Monetary Fund", "tv": "TradingView daily close"}
+             "te": "Trading Economics (daily history kept in the warehouse)", "imf": "International Monetary Fund", "tv": "TradingView daily close",
+             "twcb": "Central Bank of the Republic of China (Taiwan)", "twcl": "TradingView daily close", "isl": "Central Bank of Iceland"}
 
 BDE3 = {"FR": "D_1NBBP303", "IT": "D_1NBBP309", "PT": "D_1NBBP316", "IE": "D_1NBBP305", "NL": "D_1NBBP310", "BE": "D_1NBBP307", "AT": "D_1NBBP315", "FI": "D_1NBBP314",
         "BR": "D_1NBBP3BRL", "DE": "D_1NBBP308"}
@@ -54,9 +55,16 @@ for _c in ("IT", "PT", "IE", "BE", "AT", "BR"):
     Y[_c + "10Y"] = ["bde:" + BDE10[_c]] + ([] if _c == "BR" else ["oecd:%s:IRLT" % ISO[_c]]) + ["tv:%s-10y" % _c.lower()]
 for _c in ("FR", "IT", "PT", "IE", "NL", "BE", "AT", "FI", "BR"):
     Y[_c + "3Y"] = ["bde:" + BDE3[_c], "tv:%s-3y" % _c.lower()]
-BANK3 = ["DE", "FR", "IT", "ES", "PT", "GR", "IE", "NL", "BE", "AT", "FI", "GB", "CH", "SE", "NO", "DK", "PL", "CZ", "HU", "JP", "CA", "AU", "NZ", "KR", "CN", "IN", "IL", "ZA", "MX", "CL", "CO"]
+BANK3 = ["DE", "FR", "IT", "ES", "PT", "GR", "IE", "NL", "BE", "AT", "FI", "GB", "CH", "SE", "NO", "DK", "PL", "CZ", "HU", "JP", "CA", "AU", "NZ", "KR", "CN", "IN", "IL", "ZA", "MX", "CL", "CO", "IS"]
 for _c, _n in (("IT", "italy"),):
     Y[_c + "10Y"].insert(0, "te:" + _n)                           # daily since 1991, kept in the warehouse
+# Taiwan: the central bank's monthly average of the 10-year (traded market) since December 1994, commercial paper of 1 to 3 months, the
+# overnight rate; no free daily history of the 2-year exists, so its slope starts with our own daily closes of December 2026
+Y["TW10Y"], Y["TWI3"], Y["TWON"], Y["TW2Y"] = ["twcb:EG43M01.20", "tv:tw-10y"], ["twcb:EG41M01.6"], ["twcb:EG37M01.1"], ["twcl:2"]
+# Iceland: the central bank's own constant-maturity (par) yields of nominal Treasury bonds, every day since January 2020
+ISLAND = {"1": "30144", "2": "30145", "3": "30165", "5": "30166", "7": "30148", "10": "30167"}
+Y["IS2Y"], Y["IS10Y"] = ["isl:2"], ["isl:10", "oecd:ISL:IRLT"]
+TAIWAN = (2, 5, 10, 20, 30)                                        # the maturities Taiwan's Treasury sells and the market quotes
 for _c in BANK3:
     Y[_c + "I3"] = ["oecd:%s:IR3TIB" % ISO[_c]] + {"JP": ["bde:D_1NBAD317"], "CH": ["bde:D_1NBAD306"], "GB": ["boe:ois3"], "IN": ["bde:D_1NBAD3INR"]}.get(_c, [])
 NIGHT = ["US", "EA", "GB", "JP", "CH", "CA", "AU", "NZ", "NO", "PL", "HU", "KR", "IN", "ID", "MX", "BR", "ZA", "TR"]
@@ -66,11 +74,11 @@ for _c in NIGHT:
 GROUPS = [["us", "United States"], ["bund", "Europe against Germany"], ["cross", "Between European countries"], ["carry", "Carry trade"], ["home", "Every country's own curve"], ["world", "The world as one"]]
 FX = {"JPY": ("DEXJPUS", 1), "GBP": ("DEXUSUK", -1), "EUR": ("DEXUSEU", -1), "AUD": ("DEXUSAL", -1), "NZD": ("DEXUSNZ", -1), "CAD": ("DEXCAUS", 1), "CHF": ("DEXSZUS", 1), "MXN": ("DEXMXUS", 1),
       "BRL": ("DEXBZUS", 1), "ZAR": ("DEXSFUS", 1), "INR": ("DEXINUS", 1), "KRW": ("DEXKOUS", 1), "CNY": ("DEXCHUS", 1), "NOK": ("DEXNOUS", 1), "SEK": ("DEXSDUS", 1),
-      "TRY": ("bis:TR", 1), "IDR": ("bis:ID", 1), "PLN": ("bis:PL", 1), "MYR": ("DEXMAUS", 1), "HUF": ("bis:HU", 1)}          # units for a dollar (1) or dollars for one (-1)
-CCY = {"US": "USD", "EA": "EUR", "DE": "EUR", "GB": "GBP", "JP": "JPY", "CH": "CHF", "CA": "CAD", "AU": "AUD", "NZ": "NZD", "NO": "NOK", "SE": "SEK", "PL": "PLN", "HU": "HUF", "KR": "KRW",
+      "TWD": ("DEXTAUS", 1), "TRY": ("bis:TR", 1), "IDR": ("bis:ID", 1), "PLN": ("bis:PL", 1), "MYR": ("DEXMAUS", 1), "HUF": ("bis:HU", 1)}          # units for a dollar (1) or dollars for one (-1)
+CCY = {"US": "USD", "EA": "EUR", "DE": "EUR", "GB": "GBP", "JP": "JPY", "CH": "CHF", "CA": "CAD", "AU": "AUD", "NZ": "NZD", "NO": "NOK", "SE": "SEK", "PL": "PLN", "HU": "HUF", "KR": "KRW", "TW": "TWD",
        "CN": "CNY", "IN": "INR", "MY": "MYR", "ID": "IDR", "MX": "MXN", "BR": "BRL", "ZA": "ZAR", "TR": "TRY"}
 MONEY = {"USD": "US dollar", "EUR": "Euro", "GBP": "British pound", "JPY": "Japanese yen", "CHF": "Swiss franc", "CAD": "Canadian dollar", "AUD": "Australian dollar", "NZD": "New Zealand dollar", "NOK": "Norwegian krone",
-         "SEK": "Swedish krona", "PLN": "Polish zloty", "HUF": "Hungarian forint", "KRW": "South Korean won", "CNY": "Chinese yuan", "INR": "Indian rupee", "MYR": "Malaysian ringgit", "IDR": "Indonesian rupiah",
+         "SEK": "Swedish krona", "PLN": "Polish zloty", "HUF": "Hungarian forint", "KRW": "South Korean won", "TWD": "New Taiwan dollar", "CNY": "Chinese yuan", "INR": "Indian rupee", "MYR": "Malaysian ringgit", "IDR": "Indonesian rupiah",
          "MXN": "Mexican peso", "BRL": "Brazilian real", "ZAR": "South African rand", "TRY": "Turkish lira"}
 LEAD = ["US2S10S", "US3M10Y", "BTPBUND", "OATBUND", "CUSJP10", "CUSJP2", "CUSDE10", "DE2S10S", "GB2S10S", "JP2S10S"]
 
@@ -105,22 +113,23 @@ def lines():
         add(a + b + "10", "cross", "%s minus %s, 10-year" % (NAMES[a], NAMES[b]), "%s − %s 10Y" % (NAMES[a], NAMES[b]), ("GB10B" if a == "GB" else a + "10Y", b + "10Y"), a=a, b=b, kind="gap10")
 
     for a, b in (("US", "JP"), ("US", "DE"), ("US", "GB"), ("US", "CH"), ("DE", "JP"), ("GB", "JP"), ("AU", "JP"), ("NZ", "JP"), ("CA", "JP"), ("AU", "US"), ("NZ", "US"), ("CA", "US"), ("MX", "US"), ("BR", "US"),
-                 ("ZA", "US"), ("IN", "US"), ("CN", "US"), ("KR", "US"), ("MY", "US")):
+                 ("ZA", "US"), ("IN", "US"), ("CN", "US"), ("KR", "US"), ("MY", "US"), ("US", "TW")):
         add("C%s%s10" % (a, b), "carry", "%s minus %s, 10-year" % (NAMES[a], NAMES[b]), "%s − %s 10Y" % (NAMES[a], NAMES[b]), ("GB10B" if a == "GB" else a + "10Y", "GB10B" if b == "GB" else b + "10Y"), a=a, b=b, kind="gap10", fx=[a, b])
     for a, b in (("US", "JP"), ("US", "DE"), ("US", "GB"), ("US", "CH"), ("GB", "DE"), ("AU", "US"), ("CA", "US"), ("AU", "JP"), ("SE", "DE")):
         z = lambda c: "DE2Z" if c == "DE" else c + "2Y"
         add("C%s%s2" % (a, b), "carry", "%s minus %s, 2-year" % (NAMES[a], NAMES[b]), "%s − %s 2Y" % (NAMES[a], NAMES[b]), (z(a), z(b)), a=a, b=b, kind="gap2", fx=[a, b])
     add("CUSHK2", "carry", "United States minus Hong Kong, 2-year", "United States − Hong Kong 2Y", ("US2Y", "HK2Y"), a="US", b="HK", kind="gap2")
-    for b, who in (("JP", ("US", "EA", "GB", "CH", "AU", "NZ", "CA", "NO", "MX", "BR", "ZA", "TR", "IN", "ID")), ("CH", ("US", "EA", "AU")), ("US", ("MX", "BR", "ZA", "TR", "IN", "ID", "KR")), ("EA", ("PL", "HU", "NO"))):
+    for b, who in (("JP", ("US", "EA", "GB", "CH", "AU", "NZ", "CA", "NO", "MX", "BR", "ZA", "TR", "IN", "ID")), ("CH", ("US", "EA", "AU")), ("US", ("MX", "BR", "ZA", "TR", "IN", "ID", "KR")), ("EA", ("PL", "HU", "NO")), ("TW", ("US",))):
         for a in who:
             add("N%s%s" % (a, b), "carry", "%s minus %s, overnight rate" % (NAMES[a], NAMES[b]), "%s − %s overnight" % (NAMES[a], NAMES[b]), (a + "ON", b + "ON"), a=a, b=b, kind="gapon", fx=[a, b])
 
-    for c in ("DE", "GB", "JP", "CA", "AU", "CH", "SE", "SG"):
+    for c in ("DE", "GB", "JP", "CA", "AU", "CH", "SE", "SG", "IS"):
         add(c + "2S10S", "home", "%s 10-year minus 2-year" % NAMES[c], "%s 10Y − 2Y" % NAMES[c], ("DE10Z", "DE2Z") if c == "DE" else (c + "10Y", c + "2Y"), cc=c, kind="slope")
     add("EA2S10S", "home", "Euro area 10-year minus 2-year", "Euro area 10Y − 2Y", ("EA10Y", "EA2Y"), cc="EA", kind="slope", swap=("EAA10", "EAA2"))
     for c in ("FR", "IT", "ES", "PT", "IE", "NL", "BE", "AT", "FI", "BR"):
         add(c + "3S10S", "home", "%s 10-year minus 3-year" % NAMES[c], "%s 10Y − 3Y" % NAMES[c], (c + "10Y", c + "3Y"), cc=c, kind="slope")
-    for c in BANK3:
+    add("TW2S10S", "home", "Taiwan 10-year minus 2-year", "Taiwan 10Y − 2Y", ("TW10Y", "TW2Y"), cc="TW", kind="slope")
+    for c in BANK3 + ["TW"]:
         add(c + "3M10Y", "home", "%s 10-year minus 3-month" % NAMES[c], "%s 10Y − 3M" % NAMES[c], (c + "10Y", c + "I3"), cc=c, kind="slope3m")
     # Hong Kong's 10-year notes stopped in 2015 and its later government bond stands a quarter point away: the 2-year goes on every day
     add("HK3M2Y", "home", "Hong Kong 2-year minus 3-month", "Hong Kong 2Y − 3M", ("HK2Y", "HK3M"), cc="HK", kind="front")

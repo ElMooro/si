@@ -37,7 +37,7 @@ import wc_catalog as K
 import wc_core as C
 import wc_read as R
 
-ENGINE, VERSION = "justhodl-world-curves", "1.0.4"
+ENGINE, VERSION = "justhodl-world-curves", "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC, SPARK, LIB = "data/world-curves.json", "data/world-curves/spark.json", "data/warm/world-curves/series.json.gz"
 HIST = "data/world-curves/h/%s.json"
@@ -60,6 +60,7 @@ SNB = "https://data.snb.ch/api/cube/rendeiduebd/data/csv/en"
 BOC = "https://www.bankofcanada.ca/valet/observations/BD.CDN.2YR.DQ.YLD,BD.CDN.5YR.DQ.YLD,BD.CDN.10YR.DQ.YLD,BD.CDN.LONG.DQ.YLD/csv?start_date=2001-01-01"
 STATCAN = "https://www150.statcan.gc.ca/n1/tbl/csv/10100145-eng.zip"
 HKMA = "https://api.hkma.gov.hk/public/market-data-and-statistics/monthly-statistical-bulletin/efbn/efbn-yield-daily?pagesize=1000&offset=%d"
+ICELAND = "https://www.sedlabanki.is/xmltimeseries/Default.aspx?DagsFra=2020-01-01&GroupID=20&Type=xml"
 IMF = "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR/KOR+MYS.S13BOND_RT_PT_A_PT.M"
 FRED = "https://api.stlouisfed.org/fred/series/observations?file_type=json&series_id=%s&api_key=%s"
 YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC?period1=-315619200&period2={}&interval=1d"
@@ -150,7 +151,7 @@ class Inputs:
 
     def national(self):
         want = {n.split(":", 1)[1]: n.split(":")[0] for q in list(K.Y.values()) + [z for c in B.K_CURVE.values() for z in c.values()] for n in q}
-        for slug, p in (("ns-riksbank", "riks"), ("ns-singapore", "sg"), ("ns-south-africa", "za"), ("ns-rba", "rba")):
+        for slug, p in (("ns-riksbank", "riks"), ("ns-singapore", "sg"), ("ns-south-africa", "za"), ("ns-rba", "rba"), ("ns-taiwan", "twcb")):
             doc = get_json(self.s3, NAT % slug) or {}
             got = 0
             for x in doc.get("series") or []:
@@ -158,6 +159,8 @@ class Inputs:
                     f = "E" if p == "sg" else x.get("freq") if x.get("freq") in ("D", "M") else "D"
                     self.src["%s:%s" % (p, x["id"])] = C.rows(x["obs"], f)
                     got += 1
+                elif p == "twcb" and x["id"].startswith("AUCTION."):  # Taiwan's Treasury auctions, one series a maturity
+                    self.src["twa:" + x["id"][8:]] = x["obs"]
             if not got:
                 self.notes[slug] = "nothing read from the warehouse"
         old = (get_json(self.s3, BANK + "rba_before_2013.json.gz") or {}).get("v") or {}
@@ -172,6 +175,7 @@ class Inputs:
                 rs = R.tv(doc)
                 if rs:
                     self.src["tv:" + n] = rs
+        self.src["twcl:2"] = self.src.get("tv:tw-2y") or []
         for t in ("2", "10", "30"):
             self.src["mof:" + t] = R.tv(get_json(self.s3, OFF % ("jp-%sy-mof" % t)))
         self.src["te:italy"] = R.tv(get_json(self.s3, TE % "italy"))
@@ -245,6 +249,7 @@ class Inputs:
                 "bundesbank": ("buba:", buba, 0, lambda v: len(v) == 10 and all(v.values())), "banco_de_espana": ("bde:", tables, 0, lambda v: len(v) >= 20), "ecb": ("ecb:", ecb, 0, lambda v: len(v) >= 6),
                 "snb": ("snb:", lambda: R.snb(http(SNB)), 3, lambda v: len(v.get("10") or []) > 5000), "bank_of_canada": ("boc:", bank_of_canada, 0, lambda v: len(v) == 4),
                 "statistics_canada": ("sc:", lambda: R.statcan(http(STATCAN, 150), {"v80691322", "v80691326", "v80691327"}), 36500, lambda v: len(v) == 3),
+                "iceland": ("isl:", lambda: R.sedlabanki(http(ICELAND, 120), K.ISLAND), 0, lambda v: len(v) == len(K.ISLAND) and len(v["2"]) > 1500),
                 "hkma": ("hk:", hong_kong, 3, lambda v: len(v.get("2y") or []) > 3000), "imf": ("imf:", lambda: R.imf(http(IMF, 90, headers={"User-Agent": "JustHodl/1.0", "Accept": "application/xml"}), {"KOR", "MYS"}), 6, lambda v: len(v) == 2)}
         with ThreadPoolExecutor(5) as pool:
             got = {n: pool.submit(self.kept, n, j[1], j[2], j[3]) for n, j in jobs.items()}
@@ -376,6 +381,8 @@ SOURCES = [
     ["Swiss National Bank, Confederation bond yields", "https://data.snb.ch/en"],
     ["Hong Kong Monetary Authority, Exchange Fund Bills and Notes", "https://apidocs.hkma.gov.hk/"],
     ["Singapore Department of Statistics; South African Reserve Bank", "https://tablebuilder.singstat.gov.sg/"],
+    ["Central Bank of the Republic of China (Taiwan), Treasury auctions since 2005, the 10-year since 1994, money market rates", "https://cpx.cbc.gov.tw/"],
+    ["Central Bank of Iceland, constant-maturity Treasury bond yields since 2020", "https://cb.is/statistics/market-securities"],
     ["International Monetary Fund, interest rates (Korea before 2000, Malaysia)", "https://data.imf.org/"],
     ["Trading Economics, Italian 10-year daily closes since 1991 (kept in the warehouse)", "https://tradingeconomics.com/italy/government-bond-yield"],
     ["TradingView, daily closes where the official number comes monthly", "https://www.tradingview.com/markets/bonds/"],

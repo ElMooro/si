@@ -197,6 +197,16 @@ def imf(raw, want):
     return out
 
 
+def sedlabanki(raw, want):
+    """the Central Bank of Iceland's XML: {maturity: rows} for the series numbers in want {maturity: number}"""
+    text, by, out = raw.decode("utf-8", "replace"), {v: k for k, v in want.items()}, {}
+    for number, body in re.findall(r'<TimeSeries ID="(\d+)">(.*?)</TimeSeries>', text, re.S):
+        if number in by:
+            q = re.findall(r"<Date>(\d+)/(\d+)/(\d{4})[^<]*</Date>\s*<Value>([^<]+)</Value>", body)          # month first
+            out[by[number]] = C.rows([("%s-%02d-%02d" % (y, int(m), int(d)), num(v)) for m, d, y, v in q], "D")
+    return out
+
+
 def bill_as_bond(rs):
     """a 3-month Treasury bill's discount rate as the yield a bond would show (the New York Fed's conversion)"""
     return [[d, round(100 * 365 * v / 100 / (360 - 91 * v / 100), 4), k] for d, v, k in rs]

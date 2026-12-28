@@ -19,7 +19,8 @@ const wave = (i) => +(Math.sin(i / 20)).toFixed(3);
 const SPARK = { s: Object.fromEntries(LINES.map((l) => [l.id, months(1989, l.id === 'WINV' ? (i) => 50 + 40 * Math.sin(i / 20) : wave)])) };
 const H = (id) => ({ id, n: id, p: SPARK.s[id].map((x) => [x[0] + '-15', x[1]]), spans: [['1989-01-15', '1991-02-15', 'M'], ['1991-03-01', '2026-12-22', 'D']], joins: id === 'BTPBUND' ? [{ y: 'IT10Y', src: 'bde:D_1NBBO309', from: '1989-01-15', to: '1991-02-15' }, { y: 'IT10Y', src: 'te:italy', from: '1991-03-01', to: '2026-10-01' }, { y: 'DE10Y', src: 'riks:DEGVB10Y', from: '1987-02-09', to: '2026-12-22' }] : [],
   ...(id === 'CUSJP10' ? { fx: { pair: 'USD/JPY', p: SPARK.s[id].map((x, i) => [x[0] + '-15', 100 + i / 10]) } } : {}) });
-const DOC = { version: '1.0.1', as_of: '2026-12-22', groups: [['us', 'United States'], ['bund', 'Europe against Germany'], ['cross', 'Between European countries'], ['carry', 'Carry trade'], ['home', 'Every country’s own curve'], ['world', 'The world as one']], lead: ['US2S10S', 'BTPBUND'], lines: LINES,
+const YIELDS = [{ cc: 'TW', n: 'Taiwan', rows: [{ t: 2, id: 'TW02Y', v: 1.46, date: '2026-12-25', from: '2005-01-07', old: 33, kind: 'auction', daily_from: '2026-12-17', low: ['2020-11-13', 0.097], high: ['2008-01-10', 2.4], ago: ['2026-01-22', 1.206] }, { t: 10, id: 'TW10Y', v: 1.92, date: '2026-12-25', from: '1994-12-15', old: 372, kind: 'avg', daily_from: '2026-12-17', low: ['2020-12-15', 0.3], high: ['1994-12-15', 7.24], ago: null }] }];
+const DOC = { yields: YIELDS, version: '1.0.1', as_of: '2026-12-22', groups: [['us', 'United States'], ['bund', 'Europe against Germany'], ['cross', 'Between European countries'], ['carry', 'Carry trade'], ['home', 'Every country’s own curve'], ['world', 'The world as one']], lead: ['US2S10S', 'BTPBUND'], lines: LINES,
   names: { FR: 'France', US: 'United States', DE: 'Germany', IT: 'Italy', JP: 'Japan' }, curves: [{ cc: 'US', n: 'United States', now: [[0.25, 4.4], [2, 4.7], [10, 4.9], [30, 5.3]], ago: [[0.25, 3.6], [2, 3.5], [10, 4.1], [30, 4.8]], src: ['US Treasury'] }], count: { lines: 6, since96: 6, countries: 4 }, bands: [['2001-04', '2001-11'], ['2008-01', '2009-06']], late: [['DE3M10Y', 'x', '1999-02-15']],
   tests: { US3M10Y: [{ start: '2000-07', low: -0.6, end: '2001-03', recession: '2001-04', lead: 9, spx12: -15, open: false }, { start: '2022-11', low: -1.7, end: '2024-12', recession: null, lead: null, spx12: 12, open: false }], US2S10S: [], USNTFS: [] }, notes: {}, build_notes: ['FR10Y: riks:FRGVB10Y of 2003-12-22 reads 0.7, a misprint, left out'], read: ['The US curve is <normal>.'],
   carry: [{ a: 'US', b: 'JP', n: 'US dollar against Japanese yen', pair: 'USD/JPY', m3: 1, y1: 3, gaps: { on: ['CUSJP10', 2.6, -0.7, '2026-11-15'], y10: ['CUSJP10', 2.2, 0.1, '2026-12-22'] }, paid: { now: 6, mean: 4, won: 62, worst: [-30.5, '2008-12'], best: [40, '2013-05'], from: '1986-07', n: 480 } }],
@@ -71,6 +72,15 @@ test('all lines, each with a chart, in level and in change on a year', async () 
   assert.equal((els['wc-all'].innerHTML.match(/data-mini=/g) || []).length, LINES.length);
   assert.match(els['wc-hist-sub'].textContent, /change from a year before/);
   assert.match(els['wc-chart'].innerHTML, /data-line="US2S10S"/);
+});
+
+test('Taiwan shows every maturity, what its history is made of, and opens on the full chart', async () => {
+  const { els } = await render('');
+  const h = els['wc-yields'].innerHTML;
+  assert.match(h, /chart\.html\?s=lib%3Aworldcurves%2FTW02Y">2-year<\/a><\/th><td>1\.46%<\/td><td>Dec 25, 2026<\/td><td>1\.21% \(Jan 2026\)<\/td><td class="wc-up">\+0\.25/);
+  assert.match(h, /33 Treasury auctions, then daily/);
+  assert.match(h, /10-year[\s\S]*monthly averages, then daily/);
+  assert.match(els['wc-method'].innerHTML, /Taipei Exchange/);
 });
 
 test('the table puts the S&P 500 first', async () => {

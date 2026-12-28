@@ -210,6 +210,20 @@ class SecondRound(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             R.tw_cbc(self.net(doc), {"t": "EF01M01"})
 
+    def test_taiwan_auctions_by_maturity(self):
+        head = "期別,發行日期,年期,公告發行額,票面利率,最低得標利率,最高得標利率,得標高低利差,加權平均利率"
+        row = lambda n, d, y, lo, hi, v: ",".join((n, d, str(y), "300", "1", str(lo), str(hi), "0.1", str(v)))
+        q = [row("%d甲1" % (94 + i), "%d.01.07" % (94 + i), 2, 1.2, 1.4, 1.3) for i in range(6)] + [
+            row("111乙1", "110.01.10", 2, 0.7, 0.79, 0.761), row("111甲7", "111.06.30", 2, 1.03, 1.29, 1.181), row("※111甲7", "111.06.30", 2, 1, 1.192, 1.152),
+            row("112甲1", "112.02.02", 2, 1, 1.1, 9.9), row("112甲2", "112.02.29", 30, 1, 1.1, 1.05)]
+        class Net:
+            def get(self, *a, **k):
+                return ("\ufeff" + "\r\n".join([head] + q)).encode("utf-8")
+        out = R.tw_auctions(Net(), {"c": "rates"})
+        self.assertEqual([s["id"] for s in out], ["AUCTION.2"])                 # a single auction is no series
+        self.assertEqual(out[0]["obs"][0], ["2005-01-07", 1.3])
+        self.assertEqual(out[0]["obs"][-2:], [["2022-01-10", 0.761], ["2022-06-30", 1.181]])   # the mistyped year, the reopening, the impossible average
+
 
 class RoundThree(unittest.TestCase):
     """The every-country files and the record services added on December 23, 2026."""

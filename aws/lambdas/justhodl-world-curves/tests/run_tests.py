@@ -272,7 +272,7 @@ def world(skip=()):
         n = next(x for x in q if not x.startswith("tv:"))
         if n in skip:
             continue
-        kind = "E" if n.split(":")[0] == "sg" or n.startswith("buba:M") else "M" if n.split(":")[0] in ("bde", "oecd", "imf") or "FM.M" in n else "D"
+        kind = "E" if n.split(":")[0] == "sg" or n.startswith("buba:M") else "M" if n.split(":")[0] in ("bde", "oecd", "imf", "twcb") or "FM.M" in n else "D"
         f = lambda d, b=base, u=up: b + u + 0.8 * math.sin(d.toordinal() / 900)
         src[n] = days("1994-01-03", "2026-12-22", f) if kind == "D" else months("1994-01", "2026-11", f, kind)
         for t in q:
@@ -288,7 +288,7 @@ def the_build_draws_every_line_and_marks_what_it_is_made_of():
     src, fx = world()
     spx = [[x[0], 1000.0] for x in months("1960-01", "2026-11", lambda d: 0)]
     doc, hist, spark, lib = B.build(src, fx, spx, ["2001-04", "2008-01"], TODAY + "T22:00:00+00:00")
-    assert len(doc["lines"]) == len(K.lines()) == len(hist) == len(spark["s"]) == len(lib["series"]), doc["build_notes"]
+    assert len(doc["lines"]) == len(K.lines()) == len(hist) == len(spark["s"]) == len(lib["series"]) - sum(len(q["rows"]) for q in doc["yields"]), doc["build_notes"]
     x = {q["id"]: q for q in doc["lines"]}
     assert all(q["from"] <= "1996-12-31" for q in doc["lines"]) and doc["late"] == []
     assert x["BTPBUND"]["fx" if False else "legs"][0][0] == "IT10Y" and x["CUSJP10"]["fx"]["pair"] == "USD/JPY" and "fx" not in x["BTPBUND"]
@@ -299,6 +299,31 @@ def the_build_draws_every_line_and_marks_what_it_is_made_of():
     assert set(y["USJP"]["gaps"]) == {"on", "y2", "y10"} and y["USJP"]["n"] == "US dollar against Japanese yen" and y["USJP"]["paid"]["n"] > 300 and "USEA" in y
     assert len(doc["read"]) == 4 and all("—" not in s and "nan" not in s.lower() for s in doc["read"])
     json.dumps([doc, hist, spark, lib], allow_nan=False)
+
+
+@test
+def icelands_xml_is_read_month_first():
+    e = lambda d, v: "<Entry><Date>%s 12:00:00 AM</Date><Value>%s</Value></Entry>" % (d, v)
+    raw = '<Group><TimeSeries ID="30145"><Name>x</Name><TimeSeriesData>%s</TimeSeriesData></TimeSeries><TimeSeries ID="1"><TimeSeriesData>%s</TimeSeriesData></TimeSeries></Group>' % (e("1/2/2020", "3.216600") + e("12/22/2026", "7.414800"), e("1/2/2020", "9"))
+    assert R.sedlabanki(raw.encode(), {"2": "30145", "10": "30167"}) == {"2": [["2020-01-02", 3.2166, "D"], ["2026-12-22", 7.4148, "D"]]}
+    rows, lib = B.iceland({"isl:2": days("2025-01-02", "2026-12-22", lambda d: 7.0 if d.year == 2026 else 8.0)})
+    assert rows[0]["id"] == lib[0]["id"] == "IS02Y" and rows[0]["ago"][1] == 8.0 and len(rows) == 1
+
+
+@test
+def taiwan_joins_its_auctions_to_the_daily_closes():
+    close = lambda v: days("2026-12-17", "2026-12-25", lambda d: v)
+    src = {"tv:tw-2y": close(1.46), "tv:tw-10y": close(1.92), "tv:tw-20y": close(2.1), "tv:tw-30y": close(2.33),
+           "twa:2": [["2005-01-07", 1.322], ["2026-01-22", 1.206], ["2026-10-19", 1.622]], "twa:20": [["2010-01-28", 2.2], ["2026-03-03", 1.5]], "twa:30": [["2026-11-04", 4.9]], "twa:5": [["2026-09-04", 1.779]]}
+    ten = [["1994-12-15", 7.24, "M"], ["2026-10-15", 2.01, "M"]] + close(1.92)
+    rows, lib = B.taiwan(src, ten, "2026-12-28")
+    q = {x["t"]: x for x in rows}
+    assert [x["t"] for x in rows] == [2, 5, 10, 20, 30] and [x["id"] for x in lib] == ["TW02Y", "TW05Y", "TW10Y", "TW20Y", "TW30Y"]
+    assert q[2]["from"] == "2005-01-07" and q[2]["old"] == 3 and q[2]["daily_from"] == "2026-12-17" and q[2]["ago"] == ["2026-01-22", 1.206]
+    assert q[10]["from"] == "1994-12-15" and q[10]["kind"] == "avg" and q[10]["ago"] is None
+    assert q[20]["old"] == q[30]["old"] == 0                       # an auction long ago, or far from the closes, is not joined to them
+    assert q[5]["v"] == 1.779 and q[5]["daily_from"] is None and lib[1]["obs"] == [["2026-09-04", 1.779]]
+    assert lib[0]["obs"][:3] == src["twa:2"] and "Treasury auctions since 2005, then daily closes" in lib[0]["name"]
 
 
 @test

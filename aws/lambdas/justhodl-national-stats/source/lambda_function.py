@@ -26,7 +26,7 @@ import ns_build as B
 import ns_core as N
 import ns_read as R
 
-VERSION = "1.2.4"
+VERSION = "1.2.5"
 BUCKET = os.environ.get("BUCKET", "justhodl-dashboard-live")
 PREFIX = os.environ.get("NS_PREFIX", "data/warm/natstats/")
 STATUS = os.environ.get("NS_STATUS", "data/national-stats.json")

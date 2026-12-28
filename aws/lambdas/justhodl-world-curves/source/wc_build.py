@@ -235,7 +235,7 @@ def curve_now(src, today):
     months = [("3M", 0.25), ("6M", 0.5), ("1Y", 1), ("2Y", 2), ("3Y", 3), ("5Y", 5), ("7Y", 7), ("10Y", 10), ("20Y", 20), ("30Y", 30)]
     out = []
     for cc in ["US", "DE", "GB", "JP", "FR", "IT", "ES", "PT", "GR", "NL", "BE", "AT", "FI", "IE", "CH", "SE", "NO", "DK", "PL", "CZ", "HU", "CA", "AU", "NZ", "CN", "IN", "KR", "SG", "HK", "TW", "TH", "MY", "ID",
-               "IL", "MX", "BR", "CL", "CO", "ZA", "TR"]:
+               "IS", "IL", "MX", "BR", "CL", "CO", "ZA", "TR"]:
         now, ago, who = [], [], set()
         for t, yrs in months:
             best = None
@@ -266,8 +266,48 @@ K_CURVE = {
     "ES": {"3Y": ["bde:D_G0B1F0ZN"], "5Y": ["bde:D_G0B1F0ZO"], "10Y": ["bde:D_G0B1F0ZP"]},
     "SE": {"3M": ["riks:SETB3MBENCH"], "2Y": ["riks:SEGVB2YC"], "5Y": ["riks:SEGVB5YC"], "7Y": ["riks:SEGVB7YC"], "10Y": ["riks:SEGVB10YC"]},
     "CA": {"2Y": ["boc:2"], "5Y": ["boc:5"], "10Y": ["boc:10"], "30Y": ["boc:30"]},
+    "IS": {t + "Y": ["isl:" + t] for t in K.ISLAND},
     "AU": {"2Y": ["rba:FCMYGBAG2D"], "3Y": ["rba:FCMYGBAG3D"], "5Y": ["rba:FCMYGBAG5D"], "10Y": ["rba:FCMYGBAG10D"]},
 }
+
+
+def taiwan(src, ten, today):
+    """Every Taiwan maturity as one line of yields: what the winners got at each Treasury auction since 2005 (a few a year), then the market's
+    daily close from the first day we have one.  The 10-year is the central bank's monthly average of the traded market since 1994.  An auction
+    that does not meet the closes (0.75 points, 200 days) leaves the closes alone.
+    -> ([row for the page], [library series])"""
+    rows, lib = [], []
+    for n in K.TAIWAN:
+        day = [[d, v] for d, v, _k in src.get("tv:tw-%dy" % n) or []]
+        old = [[d, round(v, 3)] for d, v in src.get("twa:%d" % n) or []] if n != 10 else [[d, v] for d, v, k in ten if k == "M"]
+        old = [x for x in old if not day or x[0] < day[0][0]]
+        if day and old and (C.gap_days(old[-1][0], day[0][0]) > 200 or abs(old[-1][1] - day[0][1]) > 0.75):
+            if n != 10:
+                old = []
+        p = old + day
+        if not p:
+            continue
+        what = "the central bank's monthly average" if n == 10 else "Treasury auctions"
+        lib.append({"id": "TW%02dY" % n, "name": "Taiwan %d-year government bond yield (%s%s)" % (n, what + " since %s, then " % old[0][0][:4] if old else "", "daily closes"), "unit": "Percent", "freq": "D", "cat": "home", "cat_name": dict(K.GROUPS)["home"], "obs": p})
+        back = C.add_days(p[-1][0], -365)
+        near = min(old, key=lambda x: abs(C.gap_days(x[0], back))) if old else None
+        rows.append({"t": n, "v": round(p[-1][1], 3), "date": p[-1][0], "from": p[0][0], "old": len(old), "kind": "avg" if n == 10 else "auction", "daily_from": day[0][0] if day else None, "low": min(p, key=lambda x: x[1]), "high": max(p, key=lambda x: x[1]),
+                     "ago": near if near and abs(C.gap_days(near[0], back)) <= 75 else None, "id": "TW%02dY" % n})
+    return rows, lib
+
+
+def iceland(src):
+    """Iceland's yields as the central bank publishes them. -> ([row for the page], [library series])"""
+    rows, lib = [], []
+    for t in K.ISLAND:
+        p, n = [[d, v] for d, v, _k in src.get("isl:" + t) or []], int(t)
+        if len(p) < 24:
+            continue
+        lib.append({"id": "IS%02dY" % n, "name": "Iceland %d-year government bond yield (central bank, constant maturity)" % n, "unit": "Percent", "freq": "D", "cat": "home", "cat_name": dict(K.GROUPS)["home"], "obs": p})
+        old = C.at([[d, v, "D"] for d, v in p], C.add_days(p[-1][0], -365), 12)
+        rows.append({"t": n, "v": round(p[-1][1], 3), "date": p[-1][0], "from": p[0][0], "old": 0, "kind": "day", "daily_from": p[0][0], "low": min(p, key=lambda x: x[1]), "high": max(p, key=lambda x: x[1]),
+                     "ago": None if old is None else [C.add_days(p[-1][0], -365), old], "id": "IS%02dY" % n})
+    return rows, lib
 
 
 def names_of(used):
@@ -342,11 +382,14 @@ def build(src, fx, spx, recessions, now):
         hist[l["id"]] = h
         spark[l["id"]] = C.month_line(rs, today)
         lib.append({"id": l["id"], "name": lib_name(l), "unit": "percent of countries" if share else "percentage points", "freq": "D" if k in ("D", "W") else "M", "cat": l["g"], "cat_name": dict(K.GROUPS)[l["g"]], "obs": h["p"]})
+    tw, more = taiwan(src, ys["TW10Y"]["rows"], today)
+    ice, more2 = iceland(src)
+    lib += more + more2
     test = {i: episodes(made[i], recessions, spx, today) for i in ("US3M10Y", "US2S10S", "USNTFS") if made.get(i)}
     late = [[x["id"], x["n"], x["from"]] for x in out if x["from"] > OLD_OK]
     doc = {"schema": "world-curves.v1", "generated_at": now, "as_of": max(x["date"] for x in out if x["freq"] == "D"), "groups": K.GROUPS, "names": K.NAMES, "lead": [i for i in K.LEAD if i in hist], "lines": out, "curves": curve_now(src, today),
            "tests": test, "recessions": recessions, "carry": carry(out, made, fx, today), "spx": stocks_row(spx), "late": late, "count": {"lines": len(out), "since96": len(out) - len(late), "countries": len({c for x in all_lines for c in (x.get("cc"), x.get("a"), x.get("b")) if c})},
-           "build_notes": notes, "read": read(out, count)}
+           "yields": [{"cc": c, "n": K.NAMES[c], "rows": q} for c, q in (("TW", tw), ("IS", ice)) if q], "build_notes": notes, "read": read(out, count)}
     return doc, hist, {"generated_at": now, "s": spark}, {"source": "justhodl-world-curves", "generated_at": now, "series": lib}
 
 

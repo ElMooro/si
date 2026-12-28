@@ -10360,6 +10360,11 @@
      "c": "rates"
     },
     {
+     "k": "tw_auctions",
+     "t": "Bond-Auction-Results",
+     "c": "rates"
+    },
+    {
      "k": "tw_cbc",
      "t": "EG46M01",
      "c": "trade"
