@@ -1,4 +1,4 @@
-/* jh-chart-khalid-ind.js 1.0.0 (2026-12-28) - indicators written from Khalid's own brain notes, for the Khalid menu on chart.html.
+/* jh-chart-khalid-ind.js 1.0.1 (2026-12-28) - indicators written from Khalid's own brain notes, for the Khalid menu on chart.html.
    Khalid, Dec 28 2026 15:38 UTC: "ai should try to develop new indicators based solely on my brain notes and put them under
    khalid on chart".
 
@@ -10,7 +10,7 @@
    jh-reskin-skip: its colours carry meaning (red danger, green chance) and follow the page's own variables otherwise. */
 (function () {
   "use strict";
-  var VERSION = "1.0.0", URL = "/data/khalid-indicators.json", ON = "jh-khalid-ind-on";
+  var VERSION = "1.0.1", URL = "/data/khalid-indicators.json", ON = "jh-khalid-ind-on";
   var RED = "#ef5350", GREEN = "#26a69a", AMBER = "#f0b429", QUIET = "#5b8def", GUIDE = "rgba(150,150,150,.5)";
   var W = typeof window !== "undefined" ? window : null, D = W ? W.document : null;
   var DOC = null, P = null, FILES = {}, WAIT = {}, FAIL = {};
@@ -134,9 +134,10 @@
       var s = c.addLineSeries({ color: g[1], lineWidth: 1, lineStyle: 2, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false, title: "" });
       s.setData(pts.map(function (p) { return { time: p.time, value: g[0] }; })); ctx.out.push(s);
     });
-    var L = c.addLineSeries({ color: tone(i.kind, pts[pts.length - 1].value), lineWidth: 2, lastValueVisible: true, priceLineVisible: false, title: i.name, crosshairMarkerVisible: true, crosshairMarkerRadius: 3,
+    var L = c.addLineSeries({ color: tone(i.kind, pts[pts.length - 1].value), lineWidth: 2, lastValueVisible: true, priceLineVisible: false, title: "", crosshairMarkerVisible: true, crosshairMarkerRadius: 3,
       autoscaleInfoProvider: function () { return { priceRange: { minValue: 0, maxValue: 100 } }; } });
     L.setData(pts); ctx.out.push(L);
+    try { L.priceScale().applyOptions({ scaleMargins: { top: .1, bottom: .04 } }); } catch (e) {}
     var marks = [], fall = pct(i.records[0].ask);   // each time it went high, and what came of it
     f.spells.forEach(function (s) {
       for (var q = 0; q < d.length; q++) if (m[q] >= 0 && f.t[m[q]] / 86400 >= s[0]) {
@@ -149,8 +150,8 @@
     marks.sort(function (a, b) { return a.time - b.time; });
     if (marks.length && L.setMarkers) { try { L.setMarkers(marks); } catch (e) {} }
     var now = pts[pts.length - 1].value, v0 = Math.round(now);
-    head(ctx, i, i.name + " " + v0 + " of 100, " + level({ today: { v: now } }) + (num(i.today.year) ? " · a year ago " + Math.round(i.today.year) : "") + " · " + SAY[i.verdict][0].toLowerCase() + (short(i) ? " · " + short(i) : "") + " · as of " + f.as_of,
-      v0 + " · " + SAY[i.verdict][0].toLowerCase());
+    head(ctx, i, v0 + " of 100, " + level({ today: { v: now } }) + (num(i.today.year) ? " · a year ago " + Math.round(i.today.year) : "") + " · " + SAY[i.verdict][0].toLowerCase() + (short(i) ? " · " + short(i) : "") + " · as of " + f.as_of,
+      v0 + " · " + { edge: "tested edge", held: "held up twice", hint: "promising", short: "too new", none: "no edge" }[i.verdict]);
     ctx.marks = marks; ctx.fall = fall;
     return pts;
   }

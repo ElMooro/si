@@ -256,7 +256,7 @@
     var at = doc.head || doc.documentElement;
     if (!at || !at.appendChild || doc.querySelector && doc.querySelector('script[src*="jh-chart-khalid-ind.js"]')) return;
     var s = doc.createElement("script");
-    s.src = "/jh-chart-khalid-ind.js?v=1"; /* bump with each change of jh-chart-khalid-ind.js */
+    s.src = "/jh-chart-khalid-ind.js?v=2"; /* bump with each change of jh-chart-khalid-ind.js */
     s.async = true;
     at.appendChild(s);
   })();

@@ -84,7 +84,15 @@ with report("ops_19200_khalid_ind_live") as r:
                 shots[name + "-failed"] = page.screenshot(type="jpeg", quality=60)
                 continue
             n = safe_eval(page, "() => window.JHKhalidInd.items().length") or 0
+            def bar():
+                """on a wide screen the chart's top bar slides in when the mouse touches the top edge"""
+                if name == "desktop":
+                    page.mouse.move(720, 60)
+                    page.wait_for_timeout(300)
+                    page.mouse.move(720, 2)
+                    page.wait_for_timeout(900)
             try:
+                bar()
                 press("#btn-khalid")
                 page.wait_for_timeout(700)
                 m = safe_eval(page, "() => { const m = document.getElementById('jhk-menu'), b = m.getBoundingClientRect(); return {rows: m.querySelectorAll('.khi-r').length, sub: [...m.querySelectorAll('.khi-sub')].map(x => x.textContent), foot: (m.querySelector('.khi-foot')||{}).textContent, l: Math.round(b.left), w: Math.round(b.width), over: m.scrollWidth - m.clientWidth, vw: innerWidth, first: (m.querySelector('.lab')||{}).textContent}; }") or {}
@@ -101,6 +109,7 @@ with report("ops_19200_khalid_ind_live") as r:
                 on = ["kh-three", "kh-braindanger"]
                 for i in on:
                     if safe_eval(page, "() => document.getElementById('jhk-menu').classList.contains('on')") is not True:
+                        bar()
                         press("#btn-khalid")
                         page.wait_for_timeout(400)
                     press("#jhk-menu [data-id='%s']" % i)

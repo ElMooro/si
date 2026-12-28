@@ -60,6 +60,7 @@ def test_trial():
     ok = {"order": 60, "p": .01}
     assert T.verdict({"early": ok, "late": ok}, .01) == "edge" and T.verdict({"early": ok, "late": ok}, 0) == "held"
     assert T.verdict({"early": {"order": 40, "p": .9}, "late": ok}, .01) == "none" and T.verdict({"early": ok, "late": None}, .01) == "short"
+    assert T.verdict({"early": ok, "late": dict(ok, high=28.5, usual=29.5)}, .01) == "none" and T.verdict({"early": ok, "late": dict(ok, high=40, usual=29.5)}, .01) == "edge"
 
 
 def test_luck_is_fair():

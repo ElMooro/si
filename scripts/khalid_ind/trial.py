@@ -125,13 +125,20 @@ def bar(ps, rate=.10):
     return ok[-1] if ok else 0.0
 
 
-def verdict(r, cut):
+def sided(z, d):
+    """what followed its high readings must lie on the side it speaks for; the order alone can come from the middle of the scale."""
+    return z.get("high") is None or z.get("usual") is None or (z["high"] - z["usual"]) * d > 0
+
+
+def verdict(r, cut, d=1):
     """edge: right in both periods, and the unseen one beats luck even after counting every question asked.
     held: beats luck in both periods on its own, but with this many tries one like it can still turn up by chance.
     hint: right in both, and the unseen one is probably not luck. none: the rest. short: too little history to judge."""
     e, l = r["early"], r["late"]
     if not l or l["p"] is None:
         return "short"
+    if not sided(l, d) or e and not sided(e, d):
+        return "none"
     if not e:
         return "hint" if l["order"] >= 55 and l["p"] <= .05 else "short" if l["order"] > 50 else "none"
     if e["order"] <= 51 or l["order"] <= 51:

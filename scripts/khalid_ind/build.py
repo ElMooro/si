@@ -155,7 +155,11 @@ def main(argv):
     for w in GG.WHOLE:
         pool = list(G[w["of"]].values())
         v, P = whole(D, pool)
-        top = sorted(range(len(pool)), key=lambda i: -(pool[i]["w"] if np.isfinite(P[i, -1]) else 0))[:12]
+        top, seen = [], set()                       # the twelve he mentions most, one view of each reading
+        for n in sorted(range(len(pool)), key=lambda i: -(pool[i]["w"] if np.isfinite(P[i, -1]) else 0)):
+            if pool[n]["part"]["x"] not in seen and len(top) < 12:
+                seen.add(pool[n]["part"]["x"])
+                top.append(n)
         items.append(dict(w, by="notes", v=v, asks=GG.ASK[w["kind"]], ideas=len({k for z in pool for k in z["from"]}), n_parts=len(pool), parts=[dict(pool[i]["part"], w=round(pool[i]["w"], 1)) for i in top], how="avg"))
     for g in GG.G:
         v, _ = A.blend(D, dict(g, how=g["how"]))
@@ -205,14 +209,14 @@ def main(argv):
         for q in i.pop("asks"):
             j = res[k]
             k += 1
-            rec.append({"ask": ask_words(q), "claim": q, "verdict": T.verdict(j, cut), **j})
+            rec.append({"ask": ask_words(q), "claim": q, "verdict": T.verdict(j, cut, q["dir"]), **j})
         rec.sort(key=lambda z: (ORDER[z["verdict"]], (z["late"] or {}).get("p") or 1))
         turned = all(z["early"] and z["late"] and z["early"]["order"] < 45 and z["late"]["order"] < 48 for z in rec)
         shown.append(dict(i, records=rec, verdict=rec[0]["verdict"], **({"turned": True} if turned else {})))
     mine = []
     for n, (r, v) in enumerate(old + new):
         j = res[nf + n]
-        ver = T.verdict(j, cut)
+        ver = T.verdict(j, cut, r["claim"]["dir"])
         nm = " + ".join(short(p["x"]) for p in r["parts"])
         mine.append({"id": "ai" + format(abs(hash_(recipe_key(r))) % 16 ** 6, "06x"), "name": "%s: %s" % (TITLE[r["ask"]], nm), "kind": r["kind"], "how": r["how"], "by": "ai", "born": r["born"], "from": r["from"], "ideas": len(r["from"]),
                      "idea": ("Your AI put together conditions your notes tie to %s: " % SPEAKS[r["ask"]] + "; ".join(A.words(p) for p in r["parts"]) + ". " + ("It counts only when all of them come together." if r["how"] == "all" else "It counts how many of them are there.")),
@@ -250,7 +254,7 @@ def main(argv):
         files[i["id"]] = {"id": i["id"], "as_of": Q.ds(today), "d0": int(days[keep[0]]), "gap": [0] + [int(x) for x in np.diff(days[keep])],
                           "v": [None if not np.isfinite(x) else round(float(x), 1) for x in v[keep]], "spells": spells_of(v, c, days)}
         doc["items"].append(i)
-    doc["items"].sort(key=lambda i: (ORDER[i["verdict"]], i["id"] != "braindanger", (i["records"][0]["late"] or {}).get("p") or 1))
+    doc["items"].sort(key=lambda i: (ORDER[i["verdict"]], i["claims"][0]["of"] != "spx", i["id"] != "braindanger", (i["records"][0]["late"] or {}).get("p") or 1))
     for i in doc["items"]:
         r = i["records"][0]
         f = lambda z: "-" if not z else "%s p %s, high %s usual %s, %s times" % (z["order"], z["p"], z["high"], z["usual"], z["times"])
