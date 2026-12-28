@@ -25,7 +25,7 @@ import reader as R
 import store as S
 
 STATE, PART, LINKS = S.PRIV + "brain/read.json", S.PRIV + "brain/parts/%d.json", S.PRIV + "brain/links.json"
-MODEL = "gptoss20b"
+MODEL = "qwen36-35b"                              # 90 of 100 ideas right on notes it had never seen (studies/reader_bench.py, Dec 28 2026); gpt-oss 20B got 50
 STAMP = R.VERSION + "|" + MODEL
 OFF, NONE, IDEAS = "off", "none", "ideas"
 NOW = lambda: datetime.now(timezone.utc)  # noqa: E731
