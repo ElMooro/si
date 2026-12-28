@@ -580,7 +580,9 @@ strip7(); behindAll(); asked(L); subjects(); together(); crashAll();
     S.co = R.color(d); S.cat = ''; try { S.cards = localStorage.getItem('jh-wl-view') !== 'table'; } catch (e) { S.cards = true; } if (!GO) S.cards = false;
     var sr = $('s-rows'); if (S.co || S.cards) sr.parentNode.insertBefore(sr, $('s-hero')); else sr.parentNode.appendChild(sr);
     $('o-ed1').onclick = function () { rename($('o-name'), 'l', R.lid(S.d), S.d.n0); };
-    hero(); deep(); crash(); behind(); parts(); ticks_(); hist(); rankv(); record(); rows(); needColors().then(function () { if (S.d === d) rows(); });
+    /* the cards first; then each picture by itself, so one that cannot be drawn never takes the rest of the list with it */
+    rows(); [['hero', hero], ['deep', deep], ['crash', crash], ['behind', behind], ['parts', parts], ['ticks', ticks_], ['history', hist], ['rank', rankv], ['record', record]].forEach(function (f) { try { f[1](); } catch (e) { if (window.console) console.error('watchlist lines: ' + f[0] + ' ' + (e && e.stack || e)); } });
+    needColors().then(function () { if (S.d === d) rows(); });
   }
   /* 2008 and Covid: what these very tickers did before both, beside the falls that came without them and the times nothing followed */
   function crash() {

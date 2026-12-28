@@ -23,7 +23,7 @@ with sync_playwright() as p:
         def ctx(b,vp): c=b.new_context(viewport={'width':vp[0],'height':vp[1]}); c.add_cookies([cookie()]); c.route('**/*',go); return c
         chart.run(b,ctx,S)
     for vp in P['sizes']:
-        c=b.new_context(viewport={'width':vp[0],'height':vp[1]}); c.add_cookies([cookie()]); c.route('**/*',go); g=c.new_page(); er=[]; g.on('pageerror',lambda e:er.append(str(e)[:200])); g.on('console',lambda m:er.append(m.text[:200]) if 'watchlist lines' in m.text else None)
+        c=b.new_context(viewport={'width':vp[0],'height':vp[1]}); c.add_cookies([cookie()]); c.route('**/*',go); g=c.new_page(); er=[]; g.on('pageerror',lambda e:er.append(str(e)[:200])); g.on('console',lambda m:er.append(m.text[:500]) if 'watchlist lines' in m.text else None)
         for s in P['shots']:
             if s.get('only') and vp[0] not in s['only']: continue
             n='%s-%d'%(s['n'],vp[0])
@@ -35,5 +35,5 @@ with sync_playwright() as p:
                 if s.get('full'): g.screenshot(path=O+'/'+n+'.png',full_page=True,clip={'x':0,'y':0,'width':vp[0],'height':min(s['full'],g.evaluate('document.documentElement.scrollHeight'))})
                 else: g.screenshot(path=O+'/'+n+'.png')
                 print(n,'over',g.evaluate('document.documentElement.scrollWidth-innerWidth'),'errors',er[:3],flush=True)
-            except Exception as e: print(n,'ERR',str(e)[:300],er[:3],flush=True); g.screenshot(path=O+'/err-'+n+'.png')
+            except Exception as e: print(n,'ERR',str(e)[:900],er[:3],flush=True); g.screenshot(path=O+'/err-'+n+'.png')
         c.close()
