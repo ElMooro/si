@@ -193,6 +193,21 @@ Run it locally (needs Node 22): `cd desktop && npm ci && npm run index && npm st
 `npm run e2e` (add `JH_SITE=http://127.0.0.1:8123` with `python -m http.server 8123` in the repo root to test
 against a local copy of the site).
 
+## The coding practice and a full memory
+
+Khalid's laptop (15 GB, 1 to 2 GB free while he works) never got past "starting" until Dec 28: the practice stopped when less than
+0.7 GB was free, and the model itself takes what is free while it loads. Measured with `e2e/crowded.e2e.mjs` on Windows machines with
+16 GB whose memory was filled by programs in use and idle ones (`desktop-coding.yml`, job `crowded`):
+
+- the old rule: one answer at best, then waits of 5 to 80 minutes;
+- the rule now, started with 1.0, 1.7 and 2.2 GB free: started once, 11, 9 and 5 answers in seven minutes. Windows puts aside what nobody
+  looks at and keeps 1 to 2.5 GB ready by itself, lowest 0.8 GB;
+- what it costs him: going back to a program not looked at for a while takes about 1.3 seconds instead of 0.1 for every 320 MB; while the
+  model loads (once) up to 21 seconds on those slow disks.
+
+So it stops only for what he would feel: next to nothing free for 20 seconds, this app's own clock running late again and again, or the
+model answering under one word a second. Then it waits 5, 10, at most 20 minutes, less when something big was closed.
+
 ## The assistant
 
 `assistant.html` in the app: he asks, sends it to research something on the web, or gives it a project. It runs on his

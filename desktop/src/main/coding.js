@@ -13,7 +13,7 @@ const { bring } = require('./bigfile');
 const MODEL = { name: 'coder7b', file: 'qwen2.5-coder-7b-instruct-q4_k_m.gguf', size: 4683073536, sha256: '509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c',
   url: 'https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/main/qwen2.5-coder-7b-instruct-q4_k_m.gguf' };
 const GB = 1024 ** 3, CTX = 6144, STOPS = ['<|im_end|>', '<|endoftext|>'];
-const RULE = { memoryGb: 11, diskGb: 15, freeGb: .25, freeMs: 20000, gentleFreeGb: 1.5, startFreeGb: 4.5, tightFreeGb: .8, gentleStartGb: 2.2, awayFreeGb: .5, roomFreeGb: 5, tightMs: 60 * 60000, fullMs: 5 * 60000, readMbS: 500, lagMs: 1500, lags: 5, slowest: .7, low: .35, enough: .45, awayS: 600, atS: 120, busyAt: .3, busyAway: .65, coolMs: 10 * 60000, breakMs: 5 * 60000, restAt: .8, restAway: .12, unloadMs: 5 * 60000, syncMs: 10 * 60000, sendN: 30, lookMs: 1500 };
+const RULE = { memoryGb: 11, diskGb: 15, freeGb: .25, freeMs: 20000, gentleFreeGb: 1.5, startFreeGb: 4.5, tightFreeGb: .8, gentleStartGb: 2.2, awayFreeGb: .5, roomFreeGb: 5, plentyGb: 7, tightMs: 60 * 60000, fullMs: 5 * 60000, readMbS: 500, lagMs: 1500, lags: 5, slowest: .7, low: .35, enough: .45, awayS: 600, atS: 120, busyAt: .3, busyAway: .65, coolMs: 10 * 60000, breakMs: 5 * 60000, restAt: .8, restAway: .12, unloadMs: 5 * 60000, syncMs: 10 * 60000, sendN: 30, lookMs: 1500 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const isUnit = (u) => u && /^[a-z0-9-]{1,40}$/.test(u.u) && typeof u.prompt === 'string' && u.prompt.length < 60000 && u.most > 0 && u.most <= 2000;
 
@@ -35,7 +35,7 @@ class Coding {
   constructor({ dir, runtime, fetch, mail, prefs, power, name = '', os = require('os'), spawn = require('child_process').spawn, log = () => {}, onChange = () => {}, model = MODEL, rule = {}, version = '', now = Date.now }) {
     Object.assign(this, { dir, runtime, fetch, mail, prefs, power, name, os, spawn, log, onChange, model, version, now });
     this.R = { ...RULE, ...rule };
-    this.at = { stage: 'off' }; this.server = null; this.units = []; this.out = []; this.busy = new Set(); this.sleepers = new Set(); this.best = []; this.slow = 0; this.coolUntil = 0; this.fullUntil = 0; this.breakUntil = 0; this.alive = true; this.load = 0; this.auto = false; this.peers = []; this.late = []; this.lowAt = 0; this.top = [];
+    this.at = { stage: 'off' }; this.server = null; this.units = []; this.out = []; this.busy = new Set(); this.sleepers = new Set(); this.best = []; this.slow = 0; this.coolUntil = 0; this.fullUntil = 0; this.fullAt = 0; this.breakUntil = 0; this.alive = true; this.load = 0; this.auto = false; this.peers = []; this.late = []; this.lowAt = 0; this.top = [];
     this.file = path.join(dir, 'practice.json');
     let d = {}; try { d = JSON.parse(fs.readFileSync(this.file, 'utf8')); } catch (e) { /* first time, or a file cut short: it starts again */ }
     this.pc = /^[0-9a-f]{12}$/.test(d.pc) ? d.pc : crypto.randomBytes(6).toString('hex');
@@ -50,7 +50,7 @@ class Coding {
     if (typeof x.on === 'boolean') this.prefs.set({ on: x.on });
     if (typeof x.gentle === 'boolean') this.prefs.set({ gentle: x.gentle });
     this.log(`coding practice: ${this.on() ? 'on' : 'off'}${this.gentle() ? ', gentle' : ''}`);
-    this.unload(); this.back = !this.on();
+    this.unload(); this.back = !this.on(); this.fullUntil = this.breakUntil = 0; this.fulls = 0; this.lowAt = 0;      // his press means now
     this.say(this.on() ? { stage: 'starting' } : { stage: 'off' }); this.synced = 0; this.poke(); return this.state();
   }
   state() {
@@ -85,7 +85,7 @@ class Coding {
     if (this.power.asleep && this.power.asleep()) return 'asleep';
     const to = this.power.giving && this.power.giving(); if (to) return typeof to === 'string' ? to : 'assistant';                         // his assistant is answering: it needs this computer now
     if (this.now() < this.breakUntil) return 'hot';
-    if (this.now() < this.fullUntil) return 'memory';
+    if (this.now() < this.fullUntil && !(this.now() - this.fullAt > 120000 && this.os.freemem() > this.R.plentyGb * GB)) return 'memory';      // he closed something big: no need to wait
     if (this.full()) return 'memory';
     return '';
   }
@@ -234,7 +234,7 @@ class Coding {
     }
   }
   // it had to go for lack of memory: five minutes, then ten, then twenty; work done in between counts as a fresh start
-  waitFull(why = 'the memory is full') { this.fulls = this.sinceFull >= 5 ? 1 : Math.min(3, (this.fulls || 0) + 1); this.sinceFull = 0; this.late = []; this.lowAt = 0; this.fullUntil = this.now() + this.R.fullMs * 2 ** (this.fulls - 1); this.log(`coding practice: ${why}, it waits (${(this.os.freemem() / GB).toFixed(1)} GB free)`); }
+  waitFull(why = 'the memory is full') { this.fulls = this.sinceFull >= 5 ? 1 : Math.min(3, (this.fulls || 0) + 1); this.sinceFull = 0; this.late = []; this.lowAt = 0; this.fullAt = this.now(); this.fullUntil = this.now() + this.R.fullMs * 2 ** (this.fulls - 1); this.log(`coding practice: ${why}, it waits (${(this.os.freemem() / GB).toFixed(1)} GB free)`); }
   // gentle only: other programs need the processor
   async inHisWay() { this.load = await this.others(this.R.lookMs); return this.load > (this.atIt() ? this.R.busyAt : this.R.busyAway) ? 'busy' : ''; }
   // a few minutes of work, as many questions at a time as the model takes, then the loop looks around again

@@ -104,7 +104,7 @@ test('what the model itself takes is not "full": loaded with 1.7 GB free it goes
 test('it does make room when the computer itself becomes slow, or when the model is pushed out of memory again and again', async () => {
   const { w, c } = rig({ free: 1.7, slow: 3000 }); c.start(); assert.ok(await until(() => c.state().stage === 'working')); const t = Date.now(); c.server.ready = t - 200000; c.late = [1, 2, 3, 4, 5].map((i) => t - i * 9000);
   assert.ok(await until(() => c.state().why === 'memory', 6000)); assert.equal(w.running, 0); await c.dispose();
-  const k = rig({ free: 1.7 }); k.c.server = null; const S = { slots: 1, tight: true, way: 't1' }; k.c.pace(S, { tokens: 90, speed: .3 }); assert.equal(k.c.fullUntil, 0); k.c.pace(S, { tokens: 90, speed: .3 }); assert.ok(k.c.fullUntil > Date.now());
+  const k = rig({ free: 1.7 }); k.c.server = null; const S = { slots: 1, tight: true, way: 't1' }; k.c.pace(S, { tokens: 90, speed: .3 }); assert.equal(k.c.fullUntil, 0); k.c.pace(S, { tokens: 90, speed: .3 }); assert.ok(k.c.fullUntil > Date.now()); k.w.free = 9; assert.equal(k.c.quick(), 'memory'); k.c.fullAt -= 130000; assert.equal(k.c.quick(), '', 'he closed something big'); k.w.free = 3; assert.equal(k.c.quick(), 'memory'); k.c.set({ on: true }); assert.equal(k.c.quick(), '', 'his press means now');
 });
 test('which programs hold the memory: added up by name, largest first', () => {
   const G = 1024 ** 3; assert.deepEqual(sizes(`chrome|${G}\r\nchrome#1|${2 * G}\r\nJustHodl AI|${1.5 * G}\r\n_Total|${99 * G}\r\nIdle|0\r\nnotepad|1000\r\nMemory Compression|${Math.round(.6 * G)}`), [{ name: 'Chrome', gb: 3 }, { name: 'JustHodl', gb: 1.5 }, { name: 'Windows, squeezed memory', gb: .6 }]);
