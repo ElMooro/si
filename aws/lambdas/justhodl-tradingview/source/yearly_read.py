@@ -7,6 +7,9 @@ import json
 import re
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from datetime import date
+
+import yearly_web
 
 KEEP = 44                                   # readings kept of a series: three full years of months and more
 G20 = ("https://sdmx.oecd.org/public/rest/data/OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA_EXPENDITURE_GROWTH_G20,1.1/"
@@ -54,6 +57,10 @@ class Banks:
             for r in self.doc("data/central-banks.json").get("rows") or []:
                 if r.get("iso3") in names and isinstance(r.get("cpi"), (int, float)) and re.fullmatch(r"\d{4}-\d{2}", str(r.get("cpi_month"))):
                     self.have[(kind, r["iso3"])] = [[r["cpi_month"] + "-01", r["cpi"]]]
+        elif kind == "web":
+            got, bad = yearly_web.read(names, date.today().year) if self.web else ({}, {})
+            self.have.update({(kind, n): o[-KEEP:] for n, o in got.items()})
+            self.errors.update(bad)
         elif kind == "oecd_g20":
             for area in names if self.web else ():
                 req = urllib.request.Request(G20 % area, headers={"User-Agent": "Mozilla/5.0 (compatible; research data reader)"})

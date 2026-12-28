@@ -43,6 +43,43 @@ SPECIAL = {
     "CNGDPYY": [("oecd_g20", "CHN", "asis", "OECD G20 growth table, as published by China's statistics office")],
     "CLGDPYY": [("ns-imf-gdp", "CHL.B1GQ_Q_NSA_XDC.Q", "calc", "IMF from the Central Bank of Chile, constant prices")],
 }
+NATIONAL = {      # one series of a national bank each, equal to the row's last known figure for the same month when it was wired (ops 19011, 2026-12-28)
+    "BRIPYY": ("ns-brazil", "8888.11602.129314", "asis", "IBGE, all industry, not adjusted"),
+    "BRMPRYY": ("ns-brazil", "6903.1394.46608", "asis", "IBGE, all industry"),
+    "BRRSYY": ("ns-brazil", "8880.11709.56734", "asis", "IBGE, volume of retail sales, not adjusted"),
+    "CLMPRYY": ("ns-latin-america", "CHL.544.M", "calc", "Chile's producer price index, from the UN commission for Latin America"),
+    "CYRSYY": ("ns-cyprus", "0810037E.1.47", "asis", "Statistical Service of Cyprus, volume"),
+    "FIMPRYY": ("ns-finland", "118m.SSS.1", "calc", "Statistics Finland, manufactured products, all"),
+    "IERSYY": ("ns-ireland", "RSM08.RSM08C04.X1320", "calc", "Central Statistics Office, volume, without motor trades, adjusted"),
+    "KZIPYY": ("ns-kazakhstan", "701625.2695732", "asis", "Bureau of National Statistics of Kazakhstan, volume"),
+    "KZMPRYY": ("ns-kazakhstan", "703039.18716910.M", "asis", "Bureau of National Statistics of Kazakhstan"),
+    "MORSYY": ("ns-macau", "7011", "calc", "Statistics and Census Service of Macau, value"),
+    "MYIPYY": ("ns-malaysia", "ipi.index.growth_yoy", "asis", "Department of Statistics Malaysia"),
+    "MYMPRYY": ("ns-malaysia", "ppi.index.growth_yoy", "asis", "Department of Statistics Malaysia"),
+    "PHIPYY": ("ns-philippines", "0032G4CMPO2.0.1", "asis", "Philippine Statistics Authority, volume of manufacturing"),
+    "SAIPYY": ("ns-saudi", "IPY.Industrial_Production_Index.Industrial_Production_Index", "calc", "General Authority for Statistics, all industry"),
+    "SAMPRYY": ("ns-saudi", "PPI.General.Producer_Price_Index_Growth_Rate_YoY", "asis", "General Authority for Statistics, all"),
+    "SGIPYY": ("ns-singapore", "M355411.1", "asis", "Singapore Department of Statistics, manufacturing"),
+    "SOIRYY": ("ns-africa", "alhlnpg.PCPI_IX-2022.M", "calc", "Somalia's statistics office, all items"),
+    "TWIRYY": ("ns-taiwan-stats", "A030101015.1", "calc", "Taiwan's statistics office (DGBAS), all items"),
+    "UARSYY": ("ns-ukraine", "activity.ea_trade_rte.YOY", "asis", "National Bank of Ukraine from the statistics service, retail turnover of enterprises"),
+    "UZRSYY": ("ns-uzbekistan", "2700.T", "asis", "National Statistics Committee of Uzbekistan, volume since January"),
+}
+OFFICE = {        # read from the office itself (yearly_web)
+    "CNPPIYY": ("CN.producer", "National Bureau of Statistics of China, monthly release"), "CNMPRYY": ("CN.producer", "National Bureau of Statistics of China, monthly release"),
+    "CNIPYY": ("CN.industry", "National Bureau of Statistics of China, value added of larger firms, real"), "CNRSYY": ("CN.retail", "National Bureau of Statistics of China, value of consumer goods sold"),
+    "HKEXPYY": ("HK.exports", "Census and Statistics Department, value of all exports"), "HKGDPYY": ("HK.gdp", "Census and Statistics Department, real"),
+    "HKIPYY": ("HK.industry", "Census and Statistics Department, manufacturing"), "HKMPRYY": ("HK.producer", "Census and Statistics Department, manufacturing"),
+    "HKRSYY": ("HK.retail", "Census and Statistics Department, value"),
+    "TWGDPYY": ("TW.gdp", "Taiwan's statistics office (DGBAS), real"),
+    "AUIPYY": ("OECD.AUS", "OECD from the Australian Bureau of Statistics, seasonally adjusted"), "NZIPYY": ("OECD.NZL", "OECD from Stats NZ, seasonally adjusted"),
+}
+WORKED = {"TWIPYY": ("TW.industry", "Taiwan's statistics office (DGBAS), all industry"), "TWMPRYY": ("TW.producer", "Taiwan's statistics office (DGBAS), all")}
+# Eurostat's own yearly change, wired where it stood within half a point of the row's last known figure for the same month
+EUROSTAT = {"IPYY": ("ip", "Eurostat, industry without construction, adjusted for working days", "BG HR MT RO"),
+            "RSYY": ("rs", "Eurostat, volume, adjusted for working days", "AL BG HR MK RO RS SE"),
+            "MPRYY": ("pd", "Eurostat, sold at home", "FR ME TR")}
+EUROSTAT_ALL = {"MPRYY": ("pt", "Eurostat, sold at home and abroad", "IT PL")}
 CURATED = ("JPIRYY", "JPPPIYY", "JPEXPYY", "CHIPYY", "CNGDPYY", "CLGDPYY")   # rows the strict check of macro_observations covers
 
 
@@ -61,6 +98,14 @@ def plans(symbol):
     a2, fam = split(symbol)
     if not a2:
         return []
+    if symbol in NATIONAL:
+        return [NATIONAL[symbol] + (None,)]
+    for table, how in ((OFFICE, "asis"), (WORKED, "calc")):
+        if symbol in table:
+            return [("web", table[symbol][0], how, table[symbol][1], None)]
+    for table in (EUROSTAT, EUROSTAT_ALL):
+        if fam in table and a2 in table[fam][2].split():
+            return [("web", "ES.%s.%s" % (table[fam][0], a2), "asis", table[fam][1], None)]
     a3 = ISO3[a2]
     if fam == "GDPYY":
         sa = ("ns-imf-gdp", a3 + ".B1GQ_Q_SA_XDC.Q", "calc", "IMF from the national accounts, constant prices, seasonally adjusted", "year")
@@ -160,7 +205,7 @@ def current(row, today):
 def row_of(symbol, hit):
     """The fields of a vault row for a reading picked above."""
     fam = split(symbol)[1]
-    src = "customs-japan:" if symbol == "JPEXPYY" else {"direct": "oecd:", "oecd_g20": "oecd:", "central_banks": "bis:"}.get(hit["kind"], hit["kind"] + ":")
+    src = "customs-japan:" if symbol == "JPEXPYY" else {"direct": "oecd:", "oecd_g20": "oecd:", "central_banks": "bis:", "web": "office:"}.get(hit["kind"], hit["kind"] + ":")
     return {"value": hit["value"], "prev": hit["prev"], "chg_pct": None, "unit": "% YoY", "asof": hit["day"], "observation_date": hit["day"], "status": "LIVE", "frequency": hit["freq"],
             "source": src + hit["name"], "resolved_via": "yearly:" + src + hit["name"], "definition": "%s, change on a year earlier (%s)" % (NAMES[fam], hit["words"]),
             "resolution_note": "Published yearly change, with the period it is for" if hit["how"] == "asis" else "Worked out against the same period a year earlier, one series"}
