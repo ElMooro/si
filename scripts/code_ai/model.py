@@ -70,7 +70,7 @@ class Model:
         self.seconds += time.time() - t0
         self.tokens_in += len(toks)
         self.tokens_out += r["usage"]["completion_tokens"]
-        text = r["choices"][0]["text"]
+        text = self.raw = r["choices"][0]["text"]                             # raw: also what it only thought
         if self.style == "harmony":
             text = text.split("<|message|>")[-1].replace("<|end|>", "") if "final<|message|>" in text else ""
         return text

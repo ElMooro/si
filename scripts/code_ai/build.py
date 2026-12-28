@@ -161,7 +161,13 @@ def work(model, ids, minutes, out):
             if time.time() - t0 > minutes * 60:
                 x["over"] = x["late"] = True
                 break
-            take(x, m.say(turns(x["id"], x["step"], x["files"], x["said"]), 3200))
+            T, text = turns(x["id"], x["step"], x["files"], x["said"]), ""
+            for k in range(3):                                                # a small model sometimes stops before it wrote a file: that is no try at the program
+                text = m.say(T, 3200, temperature=.5 if k else 0.0, seed=k + 1)
+                if files_of(text, x["id"]) or time.time() - t0 > minutes * 60:
+                    break
+                print(x["id"], "no file in", repr(m.raw[:160]), "...", repr(m.raw[-160:]), flush=True)
+            take(x, text)
             print(x["id"], round(time.time() - t0), "s", x["log"][-1], flush=True)
         x["secs"] = round(time.time() - t0)
     os.makedirs(out, exist_ok=True)
