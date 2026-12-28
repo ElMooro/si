@@ -8043,6 +8043,13 @@
    "run_id": "51969702849",
    "sha256": "3d853bb448e124a63c53e83485efd966fa72e33e1d2dbdb38b77ffd4ef6c941f",
    "status": "failure"
+  },
+  "aws/ops/staged/ops_18767_first_real_list.py": {
+   "commit": "f2bcbc1f9dcdccc3eda906c7f552db1d0ee85e9c",
+   "recorded_at": "2026-12-28T19:12:48Z",
+   "run_id": "52365508401",
+   "sha256": "c337409897bfba4412daff995b186a432b54f4339f88a01b1ad8f7077cc2fd83",
+   "status": "success"
   }
  },
  "schema": "ops-ledger.v1"
