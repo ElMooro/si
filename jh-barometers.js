@@ -522,9 +522,9 @@ strip7(); behindAll(); asked(L); subjects(); together(); crashAll();
       var lv = me ? lives(r.s, r) : null;
       return '<tr data-k="' + esc(r.s) + '"' + (r.spx ? ' class="spx"' : '') + '><th class="n" data-tick="' + (r.spx ? 'SPCFD:SPX' : esc(r.s)) + '" data-tn="' + esc(r.n || '') + '" title="' + esc(r.s + '\n' + (r.n || '')) + '">' + dot(r) + (r.spx ? 'S&amp;P 500' : esc(r.s) + (r.n && r.n !== r.s ? '<small>' + esc(r.n) + '</small>' : '') + (r.by ? '<small>' + esc(by(r)) + '</small>' : '')) + '</th>' + C.map(function (c) { return c[0] === 'px' ? lv[0] : c[0] === 'td' ? lv[1] : cell(r, c[0]); }).join('') + '</tr>'; }).join('') + '</tbody>';
     $('o-rows').onclick = function (e) { var b = near(e, '[data-cd]'); if (b) { e.preventDefault(); e.stopPropagation(); retag(b); return; } var t = near(e, 'th[data-c]'); if (t) { S.sort = t.getAttribute('data-c'); rows(); } };
-    var H = $('o-rows-h'); H.innerHTML = me ? '<span class="fl" style="color:' + hex(me) + '">' + R.svg('c:' + me) + '</span>' + esc(d.n) : 'Every ticker, live';
+    var H = $('o-rows-h'); H.innerHTML = me ? '<span class="fl" style="color:' + hex(me) + '">' + R.svg('c:' + me) + '</span>' + esc(d.n) : esc(d.n || d.l);
     $('o-ed').onclick = function (e) { e.stopPropagation(); rename($('o-rows-h'), 'l', R.lid(d), d.n0); };
-    $('o-rows-sub').textContent = me ? num(all.length + extra.length + (d.blank || []).length, 0) + ' tickers with your ' + me + ' tag. S&P 500 first, then what trades, strongest over 13 weeks, then economic series and spreads. Press one for its full chart' : S.cards ? d.live + ' of ' + d.rows_n + ' with data. S&P 500 first, then ' + (k === 'co' ? 'your colors, the strongest over 13 weeks leading each' : 'the leaders') + '. Press one for its full chart' : d.live + ' of ' + d.rows_n + ' live. "How unusual" is in standard deviations of its own last ten years';
+    $('o-rows-sub').textContent = me ? num(all.length + extra.length + (d.blank || []).length, 0) + ' tickers. S&P 500 first, then the strongest over 13 weeks, economic series after them' : S.cards ? d.live + ' of ' + d.rows_n + ' with data. S&P 500 first, then ' + (k === 'co' ? 'by color, the strongest over 13 weeks leading each' : 'the leaders') : d.live + ' of ' + d.rows_n + ' live. "How unusual" is in standard deviations of its own last ten years';
     var CH = $('o-tones'), on = ORDER.filter(function (c) { return cnt[c]; }); CH.hidden = !on.length || S.cards;
     CH.innerHTML = on.length ? [''].concat(on).map(function (c) { return '<button type="button" class="wb-chip' + ((S.tone || '') === c ? ' on' : '') + '" data-k="' + c + '" aria-pressed="' + ((S.tone || '') === c) + '">' + (c ? '<i style="background:' + hex(c) + '"></i>' + cap(c) + '<b>' + cnt[c] + '</b>' : 'All colors') + '</button>'; }).join('') : '';
     CH.onclick = function (e) { var t = near(e, '[data-k]'); if (t) { S.tone = t.getAttribute('data-k'); rows(); } };
@@ -533,10 +533,10 @@ strip7(); behindAll(); asked(L); subjects(); together(); crashAll();
     document.body.setAttribute('data-wb-rows', L.length); watch();
   }
   function rename(el, k, id, usual) { if (N) N.edit(el, { k: k, id: id, usual: usual, done: function () { rows(); } }); }
-  function short(s) { return s === SPX ? 'S&P 500' : code(s); }
+  function tick(s) { return s === SPX ? 'S&P 500' : code(s); }
   function cardLive(k, r) {
     var q = Q[k] || {}, p = ok(q.v) ? px(q.v) : r && ok(r.v) ? big(r.v) : '', t = ok(q.c) ? '<i class="' + cls(q.c) + '">' + sg(q.c, 2) + '%</i>' : r && ok(r.q) ? '<i class="' + cls(r.q) + '">' + chTxt(r.q, r) + ' <u>13 wk</u></i>' : '';
-    return p || t ? '<i>' + (p || (q.on ? '…' : '')) + '</i>' + t : q.on ? '<i>…</i>' : '';
+    return p || t ? (p || q.on ? '<i>' + (p || '…') + '</i>' : '') + t : q.on ? '<i>…</i>' : '';
   }
   /* the tickers as GO's own cards (jh-go-cards.js): the ticker, its name or the one he gave it, his color as the stripe, the star to change it */
   function cards(me, sp, L, all, cnt, tone, k) {
@@ -549,20 +549,21 @@ strip7(); behindAll(); asked(L); subjects(); together(); crashAll();
     chips('o-by', (me ? [] : [['co', 'By color']]).concat([['q', '13 weeks'], ['y', 'A year'], ['az', 'A to Z']]), k, function (v) { S.sort = v === 'co' || me && v === 'q' ? null : v; rows(); });
     var F = {}, NM = S.ix.families || {}; all.forEach(function (r) { if (r.f && (!S.tone || tone(r) === S.tone)) F[r.f] = (F[r.f] || 0) + 1; });
     var fl = Object.keys(F).sort(function (a, b) { return F[b] - F[a]; }); if (S.cat && !F[S.cat]) S.cat = '';
-    $('o-cats').hidden = fl.length < 2; chips('o-cats', [['', 'All kinds', all.length]].concat(fl.map(function (f) { return [f, NM[f] || f, F[f]]; })), S.cat, function (v) { S.cat = S.cat === v ? '' : v; rows(); });
-    var FC = $('o-fchips'), n = {}; if (me) n[me] = all.length; else n = cnt;
-    FC.innerHTML = GO.chips(R.COLORS.map(function (c) { return [c[0], hex(c[0]), n[c[0]] || 0, N && N.l('c:' + c[0]) || cap(c[0])]; }), all.length, S.tone);
-    FC.onclick = function (e) { var t = near(e, '[data-ff]'); if (!t) return; var v = t.getAttribute('data-ff'); if (v && !n[v]) return; S.tone = me || S.tone === v ? '' : v; rows(); };
+    $('o-cats').hidden = fl.length < 2; chips('o-cats', [['', 'All kinds', all.length + (S.tone ? 0 : (d.blank || []).length)]].concat(fl.map(function (f) { return [f, NM[f] || f, F[f]]; })), S.cat, function (v) { S.cat = S.cat === v ? '' : v; rows(); });
+    /* on a color's own list the other colors lead to theirs, each with its count */
+    var FC = $('o-fchips'), n = cnt, to = {}; if (me) { n = {}; S.ix.lists.forEach(function (l) { var c = R.color(l); if (c) { n[c] = l.m || l.r; to[c] = l.id; } }); n[me] = all.length + (d.blank || []).length; }
+    FC.innerHTML = GO.chips(R.COLORS.map(function (c) { return [c[0], hex(c[0]), n[c[0]] || 0, N && N.l('c:' + c[0]) || cap(c[0])]; }), me ? null : all.length + (d.blank || []).length, me || S.tone);
+    FC.onclick = function (e) { var t = near(e, '[data-ff]'); if (!t) return; var v = t.getAttribute('data-ff'); if (v && !n[v] || me && v === me) return; if (me) { location.hash = 'l=' + to[v]; return; } S.tone = S.tone === v ? '' : v; rows(); };
     var dead = S.tone || S.cat || S.rq ? [] : (d.blank || []), pen = N ? '<i class="ed" title="Give it your own name (F2)" aria-label="Rename">✎</i>' : '';
     box.innerHTML = [sp].concat(L).map(function (r, i) {
       var c = r.spx ? '' : tone(r), nm = r.spx ? 'The index itself, first in every list' : r.n && r.n !== r.s ? r.n : r.s;
-      return GO.card({ code: r.spx ? 'S&P 500' : short(r.s), name: nm, cls: (r.spx ? 'first spx' : '') + (N && !r.spx && r.n !== r.n0 ? ' mine' : ''), tag: c ? hex(c) : '', on: !!c, star: r.spx ? null : c ? cap(c) + ' tag. Press to change it' : 'Give it a color',
+      return GO.card({ code: r.spx ? 'S&P 500' : tick(r.s), name: nm, cls: (r.spx ? 'first spx' : '') + (N && !r.spx && r.n !== r.n0 ? ' mine' : ''), tag: c ? hex(c) : '', on: !!c, star: r.spx ? null : c ? cap(c) + ' tag. Press to change it' : 'Give it a color',
         attrs: 'data-k="' + esc(r.s) + '" data-tick="' + (r.spx ? 'SPCFD:SPX' : esc(r.s)) + '" data-tn="' + esc(r.spx ? '' : r.n || '') + '" title="' + esc(r.spx ? 'S&P 500' : r.s + (r.n0 && r.n !== r.n0 ? '\n' + r.n0 : '') + (r.by ? '\n' + by(r) : '')) + '"', extra: '<em class="q">' + cardLive(r.s, r) + '</em>' + (r.spx ? '' : pen) });
-    }).join('') + dead.map(function (s) { var c = tone({ s: s }); return GO.card({ code: short(s), name: N && N.t(s) || 'No free data yet', cls: 'dead', tag: c ? hex(c) : '', on: !!c, star: c ? cap(c) + ' tag. Press to change it' : 'Give it a color', attrs: 'data-b="' + esc(s) + '" data-tick="' + esc(s) + '" data-dead data-check title="' + esc(s) + '"', extra: pen }); }).join('');
+    }).join('') + dead.map(function (s) { var c = tone({ s: s }); return GO.card({ code: tick(s), name: N && N.t(s) || 'No free data yet', cls: 'dead', tag: c ? hex(c) : '', on: !!c, star: c ? cap(c) + ' tag. Press to change it' : 'Give it a color', attrs: 'data-b="' + esc(s) + '" data-tick="' + esc(s) + '" data-dead data-check title="' + esc(s) + '"', extra: pen }); }).join('');
     if (dead.length && window.JHTicker) JHTicker.names().then(function (M) { if (M) [].forEach.call(box.querySelectorAll('[data-b]'), function (b) { var s = b.getAttribute('data-b'), z = M.by[s]; if (z && z[1] && !(N && N.t(s))) b.querySelector('span').textContent = z[1]; }); });
-    var pick = function (b, at) { var s = b.getAttribute('data-k') || b.getAttribute('data-b'), T = window.JHColorTags; if (!T || s === SPX) return; T.picker(at, colorOf(s), function (c) { T.set({ sym: s, label: (S.by[s] || {}).n || '' }, c); rows(); }, short(s) + ': color tag'); };
+    var pick = function (b, at) { var s = b.getAttribute('data-k') || b.getAttribute('data-b'), T = window.JHColorTags; if (!T || s === SPX) return; T.picker(at, colorOf(s), function (c) { T.set({ sym: s, label: (S.by[s] || {}).n || '' }, c); rows(); }, tick(s) + ': color tag'); };
     /* a name is typed in a plain box, not inside the button the card is */
-    var pencil = function (b) { var s = b.getAttribute('data-k') || b.getAttribute('data-b'), r = S.by[s] || {}; if (!N || s === SPX) return; var h = document.createElement('div'); h.className = b.className + ' typing'; h.style.cssText = b.style.cssText; h.innerHTML = '<b>' + esc(short(s)) + '</b><span></span>'; b.parentNode.replaceChild(h, b); N.edit(h.querySelector('span'), { k: 't', id: s, usual: r.n0 || (b.getAttribute('data-b') ? b.querySelector('span').textContent : r.n) || '', done: function () { var y = scrollY; rows(); scrollTo(0, y); } }); };
+    var pencil = function (b) { var s = b.getAttribute('data-k') || b.getAttribute('data-b'), r = S.by[s] || {}; if (!N || s === SPX) return; var h = document.createElement('div'); h.className = b.className + ' typing'; h.style.cssText = b.style.cssText; h.innerHTML = '<b>' + esc(tick(s)) + '</b><span></span>'; b.parentNode.replaceChild(h, b); N.edit(h.querySelector('span'), { k: 't', id: s, usual: r.n0 || (b.getAttribute('data-b') ? b.querySelector('span').textContent : r.n) || '', done: function () { var y = scrollY; rows(); scrollTo(0, y); } }); };
     box.onclick = function (e) { var b = near(e, '.fn'); if (!b) return; if (near(e, '.st')) { e.preventDefault(); e.stopPropagation(); pick(b, near(e, '.st')); } else if (near(e, '.ed')) { e.preventDefault(); e.stopPropagation(); pencil(b); } };
     box.oncontextmenu = function (e) { var b = near(e, 'button.fn'); if (b && near(e, '.fn').getAttribute('data-k') !== SPX) { e.preventDefault(); pick(b, b.querySelector('.st')); } };
     box.onkeydown = function (e) { var b = near(e, 'button.fn'); if (b && e.key === 'F2') { e.preventDefault(); pencil(b); } };

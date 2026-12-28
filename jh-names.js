@@ -83,7 +83,7 @@
     ["click", "mousedown", "pointerdown", "contextmenu", "dblclick"].forEach(function (e) { f.addEventListener(e, function (x) { x.stopPropagation(); if (e === "click") { x.preventDefault(); var b = x.target.closest && x.target.closest("[data-j]"); if (b) done(b.getAttribute("data-j") === "ok" ? inp.value : b.getAttribute("data-j") === "was" ? "" : null); } }); });
     inp.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); done(inp.value); } else if (e.key === "Escape") { e.preventDefault(); done(null); } });
     inp.addEventListener("keyup", function (e) { e.stopPropagation(); }); inp.addEventListener("keypress", function (e) { e.stopPropagation(); });
-    el.textContent = ""; el.appendChild(f); inp.focus(); inp.select();
+    el.textContent = ""; el.appendChild(f); inp.focus(); inp.select(); inp.scrollLeft = 0;
   }
   read();
   win.addEventListener("storage", function (e) { if (e.key === KEY) { read(); tell(); } });

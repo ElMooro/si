@@ -28,7 +28,7 @@
   /* the row of filters above the cards: All, then a dot and a count for each colour. L: [key, hex, count, title] */
   function chips(L, all, on, attr) {
     attr = attr || "data-ff";
-    return "<button type=button " + attr + "='' class='" + (on ? "" : "on") + "'>All " + all + "</button>" +
+    return (all == null ? "" : "<button type=button " + attr + "='' class='" + (on ? "" : "on") + "'>All " + all + "</button>") +
       L.map(function (c) { return "<button type=button " + attr + "='" + esc(c[0]) + "' class='" + (on === c[0] ? "on" : "") + "' title='" + esc(c[3]) + "'><i class=dot style='background:" + esc(c[1]) + "'></i>" + c[2] + "</button>"; }).join("");
   }
   var api = { version: "1.0.0", CSS: CSS, card: card, chips: chips, esc: esc };
