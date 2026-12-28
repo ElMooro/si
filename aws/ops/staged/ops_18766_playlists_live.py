@@ -36,8 +36,8 @@ class Stay(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def hop(back):
-    q = {"provider": "google", "scopes": "https://www.googleapis.com/auth/youtube.readonly", "redirect_to": back, "code_challenge": "A" * 43, "code_challenge_method": "s256"}
+def hop(back, plain=False):
+    q = {"provider": "google", **({} if plain else {"scopes": "https://www.googleapis.com/auth/youtube.readonly"}), "redirect_to": back, "code_challenge": "A" * 43, "code_challenge_method": "s256"}
     try:
         r = urllib.request.build_opener(Stay).open(AUTH + up.urlencode(q), timeout=40)
         at, code = r.headers.get("location") or "", r.status
@@ -49,7 +49,7 @@ def hop(back):
         ref = json.loads(base64.urlsafe_b64decode(b + "=" * (-len(b) % 4))).get("referrer")
     except Exception:  # noqa: BLE001
         ref = None
-    return code, up.urlparse(at).hostname, "youtube.readonly" in a.get("scope", ""), ref
+    return code, up.urlparse(at).hostname, a.get("scope", "") if plain else "youtube.readonly" in a.get("scope", ""), ref
 
 
 def main():
@@ -81,13 +81,15 @@ def main():
             check("the made-up list is gone again", s == 200 and not any(x["id"] == T for x in a.get("lists", [])) and len(a.get("lists", [])) == len(L), s)
         s, _ = ask(P + R, tok, "PUT", {"google": {"token": "not-a-key"}})
         check("a key that is none is refused", s == 400, s)
-        for path, word in (("/jh-brain-lists.js", b"Connect YouTube"), ("/jh-brain-video.js", b"JHBrainLists"), ("/brain.html", b"jh-brain-lists.js"), ("/app-return.html", b"youtube-pc")):
+        for path, word in (("/jh-brain-lists.js", b"list of test users"), ("/jh-brain-video.js", b"JHBrainLists"), ("/brain.html", b"jh-brain-lists.js"), ("/app-return.html", b"youtube-pc")):
             s, b = ask("https://justhodl.ai" + path)
             check("live: " + path, s == 200 and word in b, "%s, %s bytes" % (s, len(b)))
         for f in ("youtube", "youtube-pc"):
             back = "https://justhodl.ai/app-return.html?for=" + f
             code, host, scope, ref = hop(back)
             check("the way to Google, " + f, host == "accounts.google.com" and scope and ref in (back, None), "%s %s, looks only: %s, comes back to: %s" % (code, host, scope, "the right page" if ref == back else "not shown" if ref is None else ref))
+        code, host, scope, _ = hop("https://justhodl.ai/app-return.html", True)
+        check("the ordinary sign-in asks for no YouTube", host == "accounts.google.com" and scope and "youtube" not in scope, "%s, asks for: %s" % (code, scope))
     sys.exit(1 if bad else 0)
 
 

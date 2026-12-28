@@ -46,5 +46,5 @@ test('playlists: an address, the line under a name and the time to go read the s
     assert.equal(M.listLine({ n: 42, kept: 42, privacy: 'private', on: true, done: 12, left: 29, failed: 1 }), '42 videos · private · 12 in your brain · 29 to go · 1 can’t be read'); assert.equal(M.listLine({ why: 'Shut.' }), 'Not read yet. Shut.');
     assert.match(M.toGo({ lists: [{ on: true, left: 60 }, { on: false, left: 9 }] }, 0), /^60 videos to go, about 3 hours while/); assert.match(M.toGo({ lists: [{ on: true, left: 1 }], pause: 7.2e6 }, 0), /asked for a break.*2 h/); assert.equal(M.toGo({ lists: [] }, 0), '');
   }
-  assert.deepEqual(A.SAYS, B.SAYS);
+  assert.deepEqual(A.SAYS, B.SAYS); assert.equal(A.BLOCKED, B.BLOCKED); assert.equal(A.TESTERS, B.TESTERS); assert.match(A.BLOCKED, /access is blocked/);
 });

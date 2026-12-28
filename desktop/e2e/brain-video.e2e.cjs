@@ -41,7 +41,7 @@ app.whenReady().then(async () => {
   ipcMain.on('page:video:stop', (e, id) => videos.stop(id));
   ipcMain.handle('page:videos', () => videos.state());
   // the browser's part of the way: Google said yes, and its code comes back at once
-  let page = null; const yt = new YouTube({ log: () => {}, open: () => setTimeout(() => yt.came({ code: 'a-code-of-a-test' }), 300), call: (m, b) => page.call(m, b), fetch: async (u) => ({ ok: true, json: async () => ({ access_token: 'x', provider_token: 'key-of-one-hour-in-a-test' }) }) });
+  let page = null; const yt = new YouTube({ log: () => {}, open: () => { if (yt.dead) { yt.dead = false; return; } setTimeout(() => yt.came({ code: 'a-code-of-a-test' }), 300); }, call: (m, b) => page.call(m, b), fetch: async (u) => ({ ok: true, json: async () => ({ access_token: 'x', provider_token: 'key-of-one-hour-in-a-test' }) }) });
   ipcMain.handle('page:youtube', (e) => yt.connect((t) => e.sender.send('page:youtube:at', t)));
   const open = async (inApp, width = 1200, height = 900) => {
     const ses = session.fromPartition('page-' + Math.random()); ses.protocol.handle('https', serve);
@@ -86,8 +86,10 @@ app.whenReady().then(async () => {
   // ---- his playlists (Khalid, 2026-12-28: "i can check in which playlist i want videos of extracted")
   {
     const g = await open(true), L = (k) => g.js(`(document.querySelector('[data-y="lists"]').innerText||'')`), lq = new VideoQueue({ videos, log: (x) => console.log('log ' + x), exec: (s) => g.js(s), restMs: 0 }); page = lq; lq.pc = '0';
-    await until(() => L().then((t) => /Connect YouTube/.test(t))); await g.js(`document.querySelector('[data-l="connect"]').click()`);
-    const t1 = await until(() => L().then((t) => /Macro, private/.test(t) && /Tick the playlists/.test(t) && t)); check('one press connects YouTube and shows his playlists, the private one too, with nothing ticked', !!t1 && await g.js('document.querySelectorAll("[data-pick]:checked").length') === 0, t1);
+    await until(() => L().then((t) => /Connect YouTube/.test(t)));
+    yt.dead = true; await g.js(`document.querySelector('[data-l="connect"]').click()`); check('when Google blocks him, the box says why and where to put it right, and the button stays open', !!await until(() => L().then((t) => /Did Google say access is blocked/.test(t) && /Open the list of test users/.test(t))) && await g.js(`!document.querySelector('[data-l="connect"]').disabled`), await L());
+    await g.js(`document.querySelector('[data-l="connect"]').click()`);
+    const t1 = await until(() => L().then((t) => /Macro, private/.test(t) && /Tick the playlists/.test(t) && !/blocked/.test(t) && t)); check('one press connects YouTube and shows his playlists, the private one too, with nothing ticked', !!t1 && await g.js('document.querySelectorAll("[data-pick]:checked").length') === 0, t1);
     await g.js(`document.querySelector('[data-list]').click()`); const t2 = await until(() => L().then((t) => /Test auto0000005/.test(t) && t)); check('a press on a playlist shows its videos', /Test capt0000005/.test(t2) && /Waiting/.test(t2), t2);
     const none = await lq.call('GET'); check('nothing is taken before he ticks', none.doc.next === null);
     await g.js(`document.querySelector('[data-pick]').click()`); await until(() => L().then((t) => /2 videos to go/.test(t)));

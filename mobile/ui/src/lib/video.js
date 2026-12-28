@@ -57,3 +57,6 @@ export function toGo(d, now) {
   const h = Math.ceil(seen / 25); return `${seen.toLocaleString('en-US')} ${seen === 1 ? 'video' : 'videos'} to go, about ${h === 1 ? 'an hour' : h + ' hours'} while JustHodl is open on your computer.`;
 }
 export const SAYS = { done: 'In your brain', waiting: 'Waiting', later: 'Tried, again later', listen: 'No captions: listened to at the end', failed: 'Can’t be read', gone: 'Private or deleted on YouTube' };
+// Google's own page is a dead end when his address is not on the list of testers: nothing comes back to the app, so it says this after a press
+export const BLOCKED = 'Did Google say access is blocked? Your own Google project only lets in the Gmail addresses on its list of test users. Add yours there once, then press Connect YouTube again.';
+export const TESTERS = 'https://console.cloud.google.com/auth/audience?project=grok-458714';
