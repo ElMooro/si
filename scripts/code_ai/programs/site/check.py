@@ -50,7 +50,7 @@ def neighbours():
     s = get(d, "posts/two.html")
     links = {}
     for t in re.findall(r"<(?:a|link)\b[^>]*>", s):
-        r, h = re.search(r"""rel=["']?(prev|next)""", t), re.search(r"""href=["']?(?:\.\./posts/)?([\w-]+)\.html""", t)
+        r, h = re.search(r"""rel=["']?(prev|next)""", t), re.search(r"""href=["']?[^"'>\s]*?([\w-]+)\.html""", t)
         if r and h:
             links[r.group(1)] = h.group(1)
     eq([links.get("prev"), links.get("next")], ["one", "three"], "older and newer post of two.html")
