@@ -13,6 +13,7 @@ import android.os.Bundle;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.view.HapticFeedbackConstants;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -78,6 +79,21 @@ final class Bridge {
                 boolean w = a.optBoolean("wide");
                 m.runOnUiThread(() -> { m.setRequestedOrientation(w ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT); m.bars(!w); });
                 return true;
+            }
+            case "tube": {                                                                      // a page of YouTube behind the screens (Tube.java)
+                String todo = a.getString("do");
+                m.runOnUiThread(() -> {
+                    try {
+                        switch (todo) {
+                            case "open": m.tube.open(a.getString("url")); m.answer(id, true, true); return;
+                            case "js": m.tube.js(id, a.getString("code")); return;
+                            case "close": m.tube.close(); m.answer(id, true, true); return;
+                            case "awake": if (a.optBoolean("on")) m.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else m.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); m.answer(id, true, true); return;
+                            default: m.answer(id, true, new JSONObject().put("metered", m.tube.metered()));
+                        }
+                    } catch (Exception e) { m.answer(id, false, String.valueOf(e.getMessage())); }
+                });
+                return LATER;
             }
             case "ready": m.ready(); return true;
             case "leave": m.runOnUiThread(() -> m.moveTaskToBack(true)); return true;

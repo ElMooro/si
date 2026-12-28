@@ -47,6 +47,8 @@ export function listIdOf(text) {
     const id = p[0][0] === '@' ? p[0] : p[1] ? p[0].toLowerCase() + '/' + p[1] : ''; return /^(?:@|c\/|user\/)[^\s/?#&<>"]{1,100}$/.test(id) ? id : '';
   } catch (e) { return ''; }
 }
+// a video opened out of a playlist: the video is taken, and the playlist it stands in is offered
+export function aroundOf(text) { const m = /[?&]list=((?:PL|FL|OL)[A-Za-z0-9_-]{10,60})(?=&|#|\s|$)/.exec(String(text || '')); return m && !listIdOf(text) ? m[1] : ''; }
 // words that are no address: the name of a channel or a playlist, to be looked up
 export const nameOf = (text) => { const t = String(text || '').replace(/\s+/g, ' ').trim(); return t.length < 2 || t.length > 100 || /:\/\/|youtu\.?be|^www\.|\.[a-z]{2,}\//i.test(t) && !/\s/.test(t) ? '' : t; };
 export function listLine(l) {

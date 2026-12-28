@@ -21,6 +21,7 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -34,6 +35,7 @@ import org.json.JSONObject;
 public final class Main extends Activity {
     static volatile boolean up;
     WebView web;
+    Tube tube;
     int askedNotes;
     private boolean ready;
     private final List<String[]> waiting = new ArrayList<>();
@@ -49,7 +51,10 @@ public final class Main extends Activity {
         web.setBackgroundColor(Color.BLACK);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setVerticalScrollBarEnabled(false);
-        setContentView(web, new ViewGroup.LayoutParams(-1, -1));
+        FrameLayout all = new FrameLayout(this);
+        all.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        setContentView(all, new ViewGroup.LayoutParams(-1, -1));
+        tube = new Tube(this, all);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -73,10 +78,10 @@ public final class Main extends Activity {
 
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); came(i); }
     @Override protected void onStart() { super.onStart(); up = true; }
-    @Override protected void onStop() { super.onStop(); up = false; }
+    @Override protected void onStop() { super.onStop(); up = false; tube.close(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); }
     @Override protected void onPause() { web.onPause(); super.onPause(); }
-    @Override protected void onDestroy() { ((ViewGroup) web.getParent()).removeView(web); web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { tube.close(); ((ViewGroup) web.getParent()).removeView(web); web.destroy(); super.onDestroy(); }
 
     /** What opened the app: the way back from signing in, a tapped notification, a chart link inside a page of the site. */
     private void came(Intent i) {
@@ -85,10 +90,13 @@ public final class Main extends Activity {
             Uri u = i.getData();
             if (u != null && "ai.justhodl.app".equals(u.getScheme()) && "signin".equals(u.getHost())) say("link", JSONObject.quote(u.toString()));
             JSONObject o = new JSONObject();
+            String shared = Intent.ACTION_SEND.equals(i.getAction()) ? i.getStringExtra(Intent.EXTRA_TEXT) : null;
+            if (shared != null) o.put("shared", shared.length() > 500 ? shared.substring(0, 500) : shared);
             for (String k : new String[]{"sym", "tab"}) if (i.getStringExtra(k) != null) o.put(k, i.getStringExtra(k));
             if (o.length() > 0) say("open", o.toString());
         } catch (Exception e) { Log.w("JustHodl", "could not read what opened the app"); }
         i.setData(null);
+        if (Intent.ACTION_SEND.equals(i.getAction())) { i.setAction(Intent.ACTION_MAIN); i.removeExtra(Intent.EXTRA_TEXT); }
         i.removeExtra("sym");
         i.removeExtra("tab");
     }

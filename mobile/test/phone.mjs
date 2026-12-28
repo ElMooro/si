@@ -157,6 +157,21 @@ const cut = () => p.evaluate(() => { const o = []; for (const e of document.quer
 for (const t of ['Moves', 'Calendar', 'Money', 'News', 'Share', 'Chart']) { await tab(t); await wait(t === 'Chart' ? 5000 : 2500); shot('large-' + t.toLowerCase()); const c = await cut(); check(!c.length, `large words: ${t} fits ${c.join(' | ')}`); }
 sh('settings put system font_scale 1.0'); await wait(1500); sh(`am force-stop ${APP}`); await wait(800); start(); await wait(6000); p = await page();
 
+// 5c. a page of YouTube behind the screens (Khalid, 2026-12-28: "Yes add it to my phone"): made-up pages stand in for it, nothing here opens YouTube
+for (const f of ['watch', 'playlist', 'results', 'channel']) adb('push', `../desktop/test/fixtures/video/${f}.html`, `/data/local/tmp/${f}.html`);
+adb('push', '../desktop/test/fixtures/video/timedtext.json', '/data/local/tmp/timedtext.json');
+sh(`chmod 644 /data/local/tmp/*.html /data/local/tmp/*.json; run-as ${APP} mkdir -p files/tube; for f in watch.html playlist.html results.html channel.html timedtext.json; do run-as ${APP} cp /data/local/tmp/$f files/tube/$f; done`);
+{
+  const t = (f, ...a) => p.evaluate(([g, b]) => window.__tube[g](...b), [f, a]), r = {};
+  for (const [k, ...a] of [['read', 'capt0000001'], ['read', 'mute0000001'], ['read', 'bots0000001'], ['list', 'PLmacromacro123', []], ['list', '@fedguy', []], ['list', 'PLshutshutshut1', []], ['find', 'fed guy']]) { const n = k + ' ' + a[0]; r[n] = await t(k, ...a).catch((e) => ({ err: String(e.message).slice(0, 200) })); console.log('     ' + n + ' ' + JSON.stringify(r[n]).slice(0, 260)); }
+  check(r['read capt0000001'].stage === 'done' && /Bank reserves/.test(JSON.stringify(r['read capt0000001'].segs)), 'a video is written out on the phone');
+  check(r['read mute0000001'].kind === 'silent' && r['read bots0000001'].kind === 'bot', 'one without captions is left for the computer, a robot question stops it');
+  check(r['list PLmacromacro123'].items?.length === 3 && r['list @fedguy'].items?.length === 4 && /^UU/.test(r['list @fedguy'].as) && r['list PLshutshutshut1'].kind === 'shut', 'a playlist and a whole channel are read to the end, a private one says so');
+  check(r['find fed guy'].matches?.length === 3, 'a channel is found by its name');
+  const w = t('read', 'capt0000002'); await wait(300); sh('input keyevent 3'); const gone = await w.catch(() => ({ kind: 'stopped' })); await wait(1500); start(); await wait(2000); check(['stopped', undefined].includes(gone.kind), 'leaving the app ends the page: ' + (gone.kind || 'it was done before'));
+}
+adb('shell', `am start -W -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'https://youtu.be/capt0000001?si=x' -n ${APP}/.Main`); await wait(2500); check(top().includes('.Main') && !crashes().length, 'a link shared from another app opens this one'); shot('shared');
+
 // 6. no signal, then a newer file over the old one
 await tab('Moves'); await wait(3000);
 sh('cmd connectivity airplane-mode enable'); await wait(3000); sh(`am force-stop ${APP}`); await wait(800); start(); await wait(7000);

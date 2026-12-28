@@ -5,7 +5,7 @@ import { Empty, Icon, Sec, Skel, page, toast } from './lib/ui.jsx';
 import { native, buzz } from './lib/native.js';
 import { useSignal, useStore } from './lib/store.js';
 import { HERE, able, ask, at, find, fresh, look, shared } from './lib/reader.js';
-import { about, checked, clock, doing, idOf, link, listIdOf, nameOf, pieces, whole } from './lib/video.js';
+import { about, checked, clock, doing, idOf, link, listIdOf, nameOf, aroundOf, pieces, whole } from './lib/video.js';
 import { Playlists } from './playlists.jsx';
 
 async function copy(text) {
@@ -34,14 +34,14 @@ function Which({ f, take, close }) {
   return <Sec title={f.matches && f.matches.length ? 'Which one?' : 'Looking it up'} more="Close" on={close}>{f.matches && f.matches.length ? <div class="card">{f.matches.map((m) => <button class="row" key={m.id} onClick={() => take(m)}><div class="m"><b>{m.title}</b><small class="wrap">{[/^UC/.test(m.id) ? 'Channel' : 'Playlist', m.by, m.about].filter(Boolean).join(' · ')}</small></div><Icon n="next" style="width:16px;color:var(--dim)" /></button>)}</div> : <p class="mut" role="status">{f.say}</p>}</Sec>;
 }
 export function Videos() {
-  const [s, set] = useState(null), [v, type] = useState(''), given = useSignal(shared), [b, busy] = useState(false), [round, again] = useState(0), [f, which] = useState(null), [more, setMore] = useState([]), live = useRef(true), asked = useRef(0), here = useRef(false), news = useSignal(fresh);
+  const [s, set] = useState(null), [v, type] = useState(''), given = useSignal(shared), [b, busy] = useState(false), [round, again] = useState(0), [f, which] = useState(null), [around, stands] = useState(''), [more, setMore] = useState([]), live = useRef(true), asked = useRef(0), here = useRef(false), news = useSignal(fresh);
   const read = () => ask('GET').then((r) => { if (live.current) set(r.status === 200 ? r.doc : { err: 1 }); }, (e) => { if (live.current) set((o) => o && o.videos ? o : { err: e.message }); });
   useEffect(() => { able().then((x) => { here.current = x; }); const t = setInterval(() => { if (!document.hidden) read(); }, 20000); return () => { live.current = false; clearInterval(t); }; }, []);
   useEffect(() => { if (given) { type(given); shared.set(''); } }, [given]);                                        // a link shared from the YouTube app waits here for his Add
   useEffect(() => { read(); if (news) again((n) => n + 1); }, [news]);
   const add = async (id, title = '') => {
     const ch = !/^PL|^FL|^OL/.test(id); busy(true);
-    try { const r = await ask('PUT', '', { addlist: id, title, ...(ch ? { channel: true } : {}) }); if (r.status !== 200) throw new Error((r.doc && r.doc.error) || ''); type(''); which(null); buzz('ok'); toast((ch ? 'Channel' : 'Playlist') + ' added, newest video first'); again((n) => n + 1); look(); } catch (e) { toast(e.message || 'No answer right now. Try again.'); }
+    try { const r = await ask('PUT', '', { addlist: id, title, ...(ch ? { channel: true } : {}) }); if (r.status !== 200) throw new Error((r.doc && r.doc.error) || ''); type(''); which(null); stands(''); buzz('ok'); toast((ch ? 'Channel' : 'Playlist') + ' added, newest video first'); again((n) => n + 1); look(); } catch (e) { toast(e.message || 'No answer right now. Try again.'); }
     busy(false);
   };
   const seek = async (q) => {
@@ -54,7 +54,7 @@ export function Videos() {
   const go = async (text) => {
     const list = listIdOf(text), id = idOf(text), q = nameOf(text);
     if (list) return add(list); if (!id) return q ? seek(q) : toast('That is not a link to a YouTube video, playlist or channel');
-    busy(true);
+    busy(true); stands(aroundOf(text));
     try { const r = await ask('PUT', '', { want: id }); if (r.status !== 200) throw new Error(); type(''); buzz('ok'); if (r.doc.already) { toast('Already in your brain'); page('Video', <One id={id} />, { key: 'video' }); } else { toast('On your list'); look(); } await read(); } catch (e) { toast(e.message || 'No answer right now. Try again.'); }
     busy(false);
   };
@@ -62,6 +62,7 @@ export function Videos() {
   const have = s && s.videos ? [...s.videos, ...more.filter((x) => !s.videos.some((y) => y.id === x.id))] : [], later = async () => { const r = await ask('GET', '?videos=' + have.length).catch(() => ({})); if (r.status === 200) setMore((o) => [...o, ...r.doc.videos]); };
   return <><div class="sec"><p class="mut" style="margin-bottom:12px">Paste a link to a video, a playlist or a channel, or type a channel’s name. What is said is written out and saved to your brain.</p>
     <form style="display:flex;gap:8px" onSubmit={(e) => { e.preventDefault(); go(v); }}><input class="fld" type="text" autocomplete="off" autocapitalize="off" spellcheck={false} enterkeyhint="go" placeholder="Link or channel name" aria-label="YouTube link, or the name of a channel or playlist" value={v} onInput={(e) => type(e.target.value)} /><button class="btn gold" style="width:auto" disabled={b || !v.trim()}>{!idOf(v) && !listIdOf(v) && nameOf(v) ? 'Find' : 'Add'}</button></form></div>
+    {around ? <Sec title="This video stands in a playlist"><p class="mut" style="margin-bottom:12px">Only the video was taken.</p><div style="display:flex;gap:8px"><button class="btn gold" onClick={() => add(around)}>Take the whole playlist</button><button class="btn line" style="margin:0;width:auto" onClick={() => stands('')}>No</button></div></Sec> : null}
     {f ? <Which f={f} take={(m) => add(m.id, m.title)} close={() => { asked.current++; which(null); }} /> : null}
     {!s ? <div class="sec"><Skel n={4} /></div> : s.err ? <Empty title="No answer right now">{typeof s.err === 'string' ? s.err : 'Try again in a moment.'}</Empty> : <>
       {s.better && doing(s.work, s.videos, Date.now()) ? <div class="sec" style="padding-bottom:0"><p class="mut">{doing(s.work, s.videos, Date.now())}</p></div> : null}

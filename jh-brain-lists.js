@@ -17,6 +17,8 @@
       const id = p[0][0] === '@' ? p[0] : p[1] ? p[0].toLowerCase() + '/' + p[1] : ''; return /^(?:@|c\/|user\/)[^\s/?#&<>"]{1,100}$/.test(id) ? id : '';
     } catch (e) { return ''; }
   }
+  // a video opened out of a playlist: the video is taken, and the playlist it stands in is offered
+  function aroundOf(text) { const m = /[?&]list=((?:PL|FL|OL)[A-Za-z0-9_-]{10,60})(?=&|#|\s|$)/.exec(String(text || '')); return m && !listIdOf(text) ? m[1] : ''; }
   // words that are no address: the name of a channel or a playlist, to be looked up
   const nameOf = (text) => { const t = String(text || '').replace(/\s+/g, ' ').trim(); return t.length < 2 || t.length > 100 || /:\/\/|youtu\.?be|^www\.|\.[a-z]{2,}\//i.test(t) && !/\s/.test(t) ? '' : t; };
   function listLine(l) {
@@ -45,14 +47,14 @@
   const SWITCH = 'https://console.cloud.google.com/apis/library/youtube.googleapis.com?project=grok-458714';
   // o: {el, call(method, query, body), reader, app, open(id), signed()}
   function start(win, o) {
-    const d = win.document, S = { doc: null, open: '', items: null, more: 0, find: null, say: '', off: false, sent: false, turn: 0 };
+    const d = win.document, S = { doc: null, open: '', items: null, more: 0, find: null, around: '', say: '', off: false, sent: false, turn: 0 };
     const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'), can = !!(o.reader && o.reader.connect);
     const css = d.createElement('style');
     css.textContent = '#yt-box .l-top{display:flex;margin-bottom:7px;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}#yt-box .l-p{font-size:12.5px;line-height:1.5;color:var(--fg-2);margin:4px 0 8px}#yt-box .l-row{display:flex;gap:11px;align-items:center;padding:7px 2px;border-top:1px solid var(--border)}#yt-box .l-row input{flex:none;width:18px;height:18px;margin:0;padding:0;accent-color:var(--violet);cursor:pointer}#yt-box .l-row button.l-o{all:unset;cursor:pointer;flex:1;min-width:0}#yt-box .l-row button.l-o:focus-visible{outline:2px solid var(--violet);border-radius:4px}#yt-box .l-row b{display:block;font-size:13.5px;font-weight:600;color:var(--fg-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#yt-box .l-row span{display:block;font-size:11.5px;color:var(--fg-3);line-height:1.4}#yt-box .l-in{margin:0 0 6px 31px;max-height:340px;overflow:auto;border-left:2px solid var(--border);padding-left:11px}#yt-box .l-in .l-row:first-child{border-top:0}#yt-box .l-in .l-row div{flex:1;min-width:0}#yt-box .l-x{flex:none}';
     d.head.appendChild(css);
     function draw() {
       const D = S.doc, F = S.find, L = (D && D.lists) || [], now = Date.now(), note = D ? toGo(D, now) : '', at = o.el.querySelector('.l-in'), top = at ? at.scrollTop : 0;
-      let h = '';
+      let h = S.around ? '<div class="l-row" style="margin-top:12px"><div style="flex:1"><b>This video stands in a playlist</b><span>Only the video was taken.</span></div><button class="btn primary l-x" data-l="around">Take the whole playlist</button><button class="btn ghost l-x" data-l="not">No</button></div>' : '';
       // the name he typed: what YouTube's own search shows for it, to pick from
       if (F) h += '<div class="l-top"><div class="y-h" style="margin:14px 0 2px">' + (F.matches && F.matches.length ? 'WHICH ONE?' : 'LOOKING IT UP') + '</div><button class="btn ghost" data-l="close">Close</button></div>' + (F.matches && F.matches.length ? '' : '<p class="l-p" role="status">' + esc(F.say) + '</p>') +
         (F.matches || []).map((m, i) => '<div class="l-row"><button class="l-o" data-match="' + i + '"><b>' + esc(m.title) + '</b><span>' + esc([/^UC/.test(m.id) ? 'Channel' : 'Playlist', m.by, m.about].filter(Boolean).join(' · ')) + '</span></button><button class="btn primary l-x" data-match="' + i + '" aria-label="Take every video of ' + esc(m.title) + '">Take it</button></div>').join('');
@@ -94,10 +96,10 @@
     o.el.addEventListener('change', (e) => { const id = e.target.dataset && e.target.dataset.pick; if (id) put({ pick: { id: id, on: e.target.checked } }).then((ok) => { if (ok && e.target.checked) nudge(); }); });
     o.el.addEventListener('click', (e) => {
       const b = e.target.closest && e.target.closest('button'); if (!b) return;
-      if (b.dataset.match) { const m = S.find.matches[+b.dataset.match]; S.find = null; add(m.id, m.title); } else if (b.dataset.l === 'close') { S.find = null; draw(); } else if (b.dataset.l === 'more') items(S.open, S.items.length); else if (b.dataset.l === 'connect') connect(); else if (b.dataset.l === 'testers') win.open(TESTERS, '_blank', 'noopener'); else if (b.dataset.l === 'switch') win.open(SWITCH, '_blank', 'noopener'); else if (b.dataset.drop) put({ droplist: b.dataset.drop }); else if (b.dataset.video) o.open(b.dataset.video);
+      if (b.dataset.match) { const m = S.find.matches[+b.dataset.match]; S.find = null; add(m.id, m.title); } else if (b.dataset.l === 'around') { const p = S.around; S.around = ''; add(p); } else if (b.dataset.l === 'not') { S.around = ''; draw(); } else if (b.dataset.l === 'close') { S.find = null; draw(); } else if (b.dataset.l === 'more') items(S.open, S.items.length); else if (b.dataset.l === 'connect') connect(); else if (b.dataset.l === 'testers') win.open(TESTERS, '_blank', 'noopener'); else if (b.dataset.l === 'switch') win.open(SWITCH, '_blank', 'noopener'); else if (b.dataset.drop) put({ droplist: b.dataset.drop }); else if (b.dataset.video) o.open(b.dataset.video);
       else if (b.dataset.list) { const id = b.dataset.list; S.open = S.open === id ? '' : id; S.items = null; draw(); if (S.open) items(id); }
     });
-    return { read: read, add: add, find: find, state: S };
+    return { read: read, add: add, find: find, state: S, around: (p) => { S.around = p && !((S.doc && S.doc.lists) || []).some((l) => l.id === p && l.on) ? p : ''; draw(); } };
   }
-  return { listIdOf: listIdOf, nameOf: nameOf, listLine: listLine, toGo: toGo, SAYS: SAYS, BLOCKED: BLOCKED, TESTERS: TESTERS, start: start };
+  return { listIdOf: listIdOf, nameOf: nameOf, aroundOf: aroundOf, listLine: listLine, toGo: toGo, SAYS: SAYS, BLOCKED: BLOCKED, TESTERS: TESTERS, start: start };
 });
