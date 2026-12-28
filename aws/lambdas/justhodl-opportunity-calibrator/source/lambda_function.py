@@ -170,11 +170,18 @@ def lambda_handler(event, context):
     n_pairs, n_obs = 0, 0
     cache = {}
     for base_date, base_key in snaps:
+        # 2026-12-28: keep only snapshots a later window can still use. A forward snapshot lies at least
+        # EVAL_HORIZON - HORIZON_TOL days after its base, so anything up to this base date is never read again.
+        # Holding all 218 parsed snapshots filled the 256 MB engine and the Dec 27 runs hit the time limit.
+        for d in [d for d in cache if d < base_date]:
+            del cache[d]
         fwd = find_forward(by_date, base_date)
         if not fwd:
             continue
-        base = cache.setdefault(base_date, load(base_key))
-        forward = cache.setdefault(fwd, load(by_date[fwd]))
+        for d, k in ((base_date, base_key), (fwd, by_date[fwd])):
+            if d not in cache:                       # setdefault(d, load(k)) read the file again every time
+                cache[d] = load(k)
+        base, forward = cache[base_date], cache[fwd]
         if not base or not forward:
             continue
         bp, fp = base.get("picks", {}), forward.get("picks", {})
