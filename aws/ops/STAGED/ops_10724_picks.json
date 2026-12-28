@@ -1,0 +1,62 @@
+{
+ "OTC:OTCM": {
+  "kind": "yahoo",
+  "symbol": "OTCM",
+  "name": "OTC Markets Group",
+  "why": "Yahoo daily history of the same stock; equal to TradingView's Dec 24 close 53.42 (ops 10723)"
+ },
+ "NASDAQ:LDVCX": {
+  "kind": "yahoo",
+  "symbol": "LDVCX",
+  "name": "AXS FTSE Venture Capital Return Tracker Fund C",
+  "why": "same mutual fund under its Yahoo code (daily NAV); TradingView's scanner gives no value to compare (ops 10723)"
+ },
+ "NASDAQ:LDVIX": {
+  "kind": "yahoo",
+  "symbol": "LDVIX",
+  "name": "AXS FTSE Venture Capital Return Tracker Fund I",
+  "why": "same mutual fund under its Yahoo code (daily NAV); TradingView's scanner gives no value to compare (ops 10723)"
+ },
+ "AMEX:ISCB": {
+  "kind": "yahoo",
+  "symbol": "ISCB",
+  "name": "iShares Morningstar Small-Cap ETF",
+  "why": "same ETF under its Yahoo code; TradingView's scanner gives no value to compare (ops 10723)"
+ },
+ "FRED:M14062USM027NNBR": {
+  "kind": "route",
+  "target": "fred:M14062USM027NNBR",
+  "name": "Total Gold Reserves of Federal Reserve Banks (NBER)",
+  "why": "the same FRED series (NBER macrohistory record, ended long ago); TradingView's FRED code names it (ops 10723)"
+ },
+ "FRED:M1329AUSM193NNBR": {
+  "kind": "route",
+  "target": "fred:M1329AUSM193NNBR",
+  "name": "Yields on short-term US securities (NBER)",
+  "why": "the same FRED series (NBER macrohistory record, ended long ago); TradingView's FRED code names it (ops 10723)"
+ },
+ "FRED:M0892AUSM156SNBR": {
+  "kind": "route",
+  "target": "fred:M0892AUSM156SNBR",
+  "name": "Unemployment Rate for United States (NBER)",
+  "why": "the same FRED series (NBER macrohistory record, ended long ago); TradingView's FRED code names it (ops 10723)"
+ },
+ "FRED:M0892BUSM156SNBR": {
+  "kind": "route",
+  "target": "fred:M0892BUSM156SNBR",
+  "name": "Unemployment Rate for United States (NBER)",
+  "why": "the same FRED series (NBER macrohistory record, ended long ago); TradingView's FRED code names it (ops 10723)"
+ },
+ "FRED:M1490AUSM157SNBR": {
+  "kind": "route",
+  "target": "fred:M1490AUSM157SNBR",
+  "name": "Total Money Supply for United States (NBER)",
+  "why": "the same FRED series (NBER macrohistory record, ended long ago); TradingView's FRED code names it (ops 10723)"
+ },
+ "FRED:M0264AUSM500NNBR": {
+  "kind": "route",
+  "target": "fred:M0264AUSM500NNBR",
+  "name": "New Home Mortgage Applications (NBER)",
+  "why": "the same FRED series (NBER macrohistory record, ended long ago); TradingView's FRED code names it (ops 10723)"
+ }
+}
