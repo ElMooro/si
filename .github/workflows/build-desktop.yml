@@ -34,9 +34,18 @@ jobs:
     outputs:
       build: ${{ steps.g.outputs.build }}
     steps:
+      # A fetch can hang for many minutes (Dec 27 and 28): it gets four minutes, then a second try.
       - uses: actions/checkout@v4
+        id: c1
+        continue-on-error: true
+        timeout-minutes: 4
         with:
-          fetch-depth: 0
+          fetch-depth: ${{ github.event_name == 'schedule' && '0' || '1' }}
+      - uses: actions/checkout@v4
+        if: steps.c1.outcome != 'success'
+        timeout-minutes: 8
+        with:
+          fetch-depth: ${{ github.event_name == 'schedule' && '0' || '1' }}
       - id: g
         name: Build only when something changed (the daily run)
         run: |
