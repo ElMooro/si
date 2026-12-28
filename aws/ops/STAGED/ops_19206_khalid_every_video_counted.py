@@ -2,6 +2,7 @@
 brain, not only the newest that travel with his notes? Counts only: no title, no word of a note, nothing written."""
 from collections import Counter
 from pathlib import Path
+import subprocess
 import sys
 import time
 
@@ -11,6 +12,7 @@ from ops_report import report  # noqa: E402
 
 with report("ops_19206_khalid_every_video_counted") as r:
     try:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--require-hashes", "--only-binary=:all:", "-r", str(ROOT / "scripts/market_ai/requirements.txt")], check=True)      # the reader's own pinned packages
         import lens
         import load as L
         import shelf
@@ -30,5 +32,5 @@ with report("ops_19206_khalid_every_video_counted") as r:
     except SystemExit:
         raise
     except Exception as ex:  # noqa: BLE001
-        r.fail("could not look (%s)" % type(ex).__name__)
+        r.fail("could not look (%s%s)" % (type(ex).__name__, " " + str(ex.name) if isinstance(ex, ImportError) else ""))
         sys.exit(1)
