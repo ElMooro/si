@@ -1,4 +1,4 @@
-/* jh-ai-code.js 1.2.2 - the coding side of "My AI model" on ai-progress.html (Khalid, 2026-12-27 14:00 UTC: "My ai should also learn
+/* jh-ai-code.js 1.3.0 - the coding side of "My AI model" on ai-progress.html (Khalid, 2026-12-27 14:00 UTC: "My ai should also learn
    and practice how to code EVERYTHING"). Reads data/code-ai.json, which its nightly practice writes (scripts/code_ai/daily.py).
    In the Windows app it also holds the switch of the nonstop practice on that computer (desktop/src/main/coding.js; "No just have it
    run hard i have a few laptops").
@@ -127,12 +127,18 @@
   // ---- the practice on his own computers. In the Windows app this page holds the switch of the computer it is open on.
   var APP = null, H = null;
   function gb(n) { return (n / 1e9).toFixed(1); }
+  // what fills the memory, in plain words: sizes come from this computer and stay on it
+  function full(s) {
+    var big = (s.top || []).filter(function (x) { return x.name !== 'the model'; }).slice(0, 4), min = s.again ? Math.max(1, Math.round((s.again - Date.now()) / 60000)) : 0;
+    if (s.free === undefined) return ['It waits for free memory.', 'Other programs fill the memory. It goes on when you close a few.'];
+    return [min ? 'The memory ran full, so it takes a short break.' : 'It waits for free memory.', (min ? 'It tries again in ' + many(min, 'minute') + '. ' : '') + s.free + ' of ' + s.ram + ' GB is free and it needs ' + s.needs + ' GB to start.' + (big.length ? ' The largest programs: ' + big.map(function (x) { return x.name + ' ' + x.gb + ' GB'; }).join(', ') + '.' : '')];
+  }
   function doing(s) {
     if (s.stage === 'cannot') return s.why === 'memory' ? ['This computer is too small for it.', 'It has ' + s.have + ' GB of memory and the model needs about ' + s.need + '. Your other computers can still do it.'] : ['There isn’t enough free space here.', 'It needs about ' + s.need + ' GB free to start with, and this computer has ' + s.have + '.'];
     if (!s.on) return ['Practice is off on this computer.', s.here ? 'Turn it on and it goes on where it stopped.' : 'Turning it on downloads your model once, about ' + s.modelGb + ' GB. It then practices whenever JustHodl is open here.'];
     if (s.stage === 'fetching') return ['It is downloading your model.', gb(s.got) + ' of ' + gb(s.size) + ' GB. You can close the app; it goes on from there next time.'];
     if (s.stage === 'checking') return ['The download is being checked.', 'Then it starts by itself.'];
-    if (s.stage === 'paused') return { battery: ['It waits for the charger.', 'The battery is low, so it stopped before it runs empty.'], hot: ['It takes a break to cool down.', 'This computer got hot. It goes on in a few minutes.'], memory: ['It waits for free memory.', 'Other programs fill the memory. It goes on when you step away for ten minutes, or when you close a few.'], busy: ['It waits until this computer has time.', 'You set it to gentle.'], asleep: ['This computer is asleep.', ''], assistant: ['It makes room for your assistant.', 'It goes on by itself after the answer.'], video: ['It makes room for a video.', 'This computer is listening to one of your YouTube videos. It goes on by itself afterwards.'], fault: ['Something went wrong here.', 'It tries again in a moment.'] }[s.why] || ['It is paused.', ''];
+    if (s.stage === 'paused') return { battery: ['It waits for the charger.', 'The battery is low, so it stopped before it runs empty.'], hot: ['It takes a break to cool down.', 'This computer got hot. It goes on in a few minutes.'], memory: full(s), busy: ['It waits until this computer has time.', 'You set it to gentle.'], asleep: ['This computer is asleep.', ''], assistant: ['It makes room for your assistant.', 'It goes on by itself a few minutes after the last answer.'], video: ['It makes room for a video.', 'This computer is listening to one of your YouTube videos. It goes on by itself afterwards.'], fault: ['Something went wrong here.', 'It tries again in a moment.'] }[s.why] || ['It is paused.', ''];
     if (s.stage === 'working') return ['It is practicing now' + (s.kind && kindName(s.kind) ? ': ' + kindName(s.kind) : '') + '.', (s.cooling ? 'It runs at half speed because this computer got hot. ' : '') + (s.what === 'read' ? 'It is reading documentation.' : s.what === 'again' ? 'It is repairing an answer that failed.' : s.what === 'trial' ? 'It is trying out whether something it learned helps.' : 'It is writing a new answer.')];
     if (s.stage === 'waiting') return ['It waits for new problems.', 'Its last answers are being checked. New problems come every few hours.'];
     return ['It is starting.', 'The model is being loaded into memory.'];

@@ -2,7 +2,7 @@
 // The coding AI's practice on his laptop (Khalid, 2026-12-27: "Yes, use my computer", "No just have it run hard i have a few laptops"): it runs
 // hard, never runs what it wrote, shares the work between his computers, and one switch turns it off.
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), os = require('node:os'), path = require('node:path'), http = require('node:http'), crypto = require('node:crypto'), { EventEmitter } = require('node:events');
-const { Coding, MODEL, pickCard, threadsFor, slotsFor, isUnit } = require('../src/main/coding'), { bring } = require('../src/main/bigfile');
+const { Coding, MODEL, pickCard, threadsFor, slotsFor, isUnit, sizes } = require('../src/main/coding'), { bring } = require('../src/main/bigfile');
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'jh-coding-')), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const until = async (f, ms = 8000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await f()) return true; await sleep(20); } return false; };
@@ -91,12 +91,23 @@ test('a low battery and a full memory stop it; the questions it was on wait thei
   assert.ok(await until(() => c.state().stage === 'working')); await sleep(200); w.bat = { on: true, level: .3 };
   assert.ok(await until(() => w.running === 0, 6000)); assert.ok(await until(() => c.state().why === 'battery')); assert.equal(c.state().left, 4); assert.equal(D.saved.length, 0);
   w.bat = { on: true, level: .4 }; assert.equal(c.quick(), 'battery', 'it waits for more than it stopped at'); w.bat = { on: false, level: .4 }; assert.equal(c.quick(), ''); await c.dispose();
-  const m = rig({ free: 2 }); m.c.start(); assert.ok(await until(() => m.c.state().why === 'memory')); assert.equal(m.w.args, null);
-  m.w.free = 3; m.c.poke(); assert.ok(await until(() => m.c.state().total >= 1), 'with little room it still works, one question at a time'); assert.equal(m.w.args[m.w.args.indexOf('-np') + 1], '1'); assert.ok(m.w.args.includes('q8_0')); assert.equal(m.w.top, 1); await m.c.dispose();
-  const g = rig({ free: 1.1 }); g.c.start(); assert.ok(await until(() => g.c.state().why === 'memory')); assert.equal(g.w.args, null, 'at it with a full memory: it keeps out');
-  g.w.idle = 5000; g.c.poke(); assert.ok(await until(() => g.c.state().stage === 'working' || g.c.state().total >= 1), 'away: it uses what his idle programs hold'); g.w.free = .5; g.w.idle = 0; assert.equal(g.c.quick(), 'memory', 'back: it makes room'); await g.c.dispose();
-  const f = rig({ slow: 2500 }); f.c.start(); assert.ok(await until(() => f.c.state().stage === 'working')); await sleep(200); f.w.free = .4;
-  assert.ok(await until(() => f.w.running === 0, 6000)); assert.ok(await until(() => f.c.state().why === 'memory')); f.w.free = 20; assert.equal(f.c.quick(), 'memory', 'it does not come and go every few seconds'); await f.c.dispose();
+  const m = rig({ free: .6 }); m.c.start(); assert.ok(await until(() => m.c.state().why === 'memory')); assert.equal(m.w.args, null, 'nothing free at all: it does not even start'); assert.deepEqual([m.c.state().free, m.c.state().needs, m.c.state().ram], [.6, .8, 32]);
+  m.w.free = 1.1; m.c.poke(); assert.ok(await until(() => m.c.state().total >= 1), 'with little room it still works, one question at a time'); assert.equal(m.w.args[m.w.args.indexOf('-np') + 1], '1'); assert.ok(m.w.args.includes('q8_0')); assert.equal(m.w.top, 1); await m.c.dispose();
+  const f = rig({ slow: 2500, rule: { freeMs: 300 } }); f.c.start(); assert.ok(await until(() => f.c.state().stage === 'working')); await sleep(200); f.w.free = .1;
+  assert.ok(await until(() => f.w.running === 0, 7000)); assert.ok(await until(() => f.c.state().why === 'memory')); f.w.free = 20; assert.equal(f.c.quick(), 'memory', 'it does not come and go every few seconds'); assert.ok(f.c.state().again > Date.now()); await f.c.dispose();
+});
+// Khalid, 2026-12-28: "Its stuck between its starting and its waiting for free memory but it never actually starts"
+test('what the model itself takes is not "full": loaded with 1.7 GB free it goes on at half a gigabyte, answer after answer', async () => {
+  const { w, c } = rig({ free: 1.7, ram: 15, slow: 200 }), was = c.spawn; let starts = 0; c.spawn = (e, a, o) => { if (a[0] === '-m') { starts++; w.free = .5; } return was(e, a, o); };
+  c.start(); assert.ok(await until(() => c.state().total === 4)); assert.equal(starts, 1, 'started once'); assert.ok(!w.states.some((s) => s.stage === 'paused')); await c.dispose();
+});
+test('it does make room when the computer itself becomes slow, or when the model is pushed out of memory again and again', async () => {
+  const { w, c } = rig({ free: 1.7, slow: 3000 }); c.start(); assert.ok(await until(() => c.state().stage === 'working')); const t = Date.now(); c.server.ready = t - 200000; c.late = [1, 2, 3, 4, 5].map((i) => t - i * 9000);
+  assert.ok(await until(() => c.state().why === 'memory', 6000)); assert.equal(w.running, 0); await c.dispose();
+  const k = rig({ free: 1.7 }); k.c.server = null; const S = { slots: 1, tight: true, way: 't1' }; k.c.pace(S, { tokens: 90, speed: .3 }); assert.equal(k.c.fullUntil, 0); k.c.pace(S, { tokens: 90, speed: .3 }); assert.ok(k.c.fullUntil > Date.now());
+});
+test('which programs hold the memory: added up by name, largest first', () => {
+  const G = 1024 ** 3; assert.deepEqual(sizes(`chrome|${G}\r\nchrome#1|${2 * G}\r\nJustHodl AI|${1.5 * G}\r\n_Total|${99 * G}\r\nIdle|0\r\nnotepad|1000\r\nMemory Compression|${Math.round(.6 * G)}`), [{ name: 'Chrome', gb: 3 }, { name: 'JustHodl', gb: 1.5 }, { name: 'Windows, squeezed memory', gb: .6 }]);
 });
 test('his assistant goes first: practice stops while it answers and goes on by itself right after', async () => {
   const { w, c } = rig({ slow: 1200 }); c.start(); assert.ok(await until(() => c.state().stage === 'working')); await sleep(100); w.giving = true; c.unload(); c.poke();
@@ -121,5 +132,5 @@ test('no line: the answers wait on disk and go out later, also after a restart',
 });
 test('nothing the model writes is run, written as a file or opened here', () => {
   const s = fs.readFileSync(path.join(__dirname, '../src/main/coding.js'), 'utf8');
-  assert.doesNotMatch(s, /\beval\b|new Function|execFile|child_process'\)\.exec|\bfork\b|shell\s*:|executeJavaScript/); assert.equal((s.match(/this\.spawn\(/g) || []).length, 3, 'the program itself, its list of cards, and the clean-up of one left behind');
+  assert.doesNotMatch(s, /\beval\b|new Function|execFile|child_process'\)\.exec|\bfork\b|shell\s*:|executeJavaScript/); assert.equal((s.match(/this\.spawn\(/g) || []).length, 4, 'the program itself, its list of cards, the clean-up of one left behind, and the sizes of the programs');
 });

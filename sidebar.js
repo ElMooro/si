@@ -89,3 +89,19 @@ document.getElementById("sb_x").onclick=function(){toggle(false);};
   if(window.JHWatchEdge||!/^\/(repo|primary-dealers|eurodollar|liquidity-reversal)(\.html)?$/.test(location.pathname))return;
   var s=document.createElement("script");s.src="/jh-watch-edge.js?v=20261227-3";s.defer=true;document.head.appendChild(s);
 })();
+/* 2026-12-28 (his photo: the menu button covered the J of JustHodl): a page header that stays at the top starts after the button. */
+(function(){
+  if(typeof window.addEventListener!=="function")return;
+  function room(){
+    var b=document.getElementById("sb_btn");if(!b||innerWidth<761)return;
+    var r=b.getBoundingClientRect();if(!r.width)return;
+    [].forEach.call(document.querySelectorAll("header"),function(h){
+      var p=getComputedStyle(h).position,q=h.getBoundingClientRect(),f=h.firstElementChild;
+      if((p!=="sticky"&&p!=="fixed")||!f||q.left>=r.right||h.__jhRoom)return;
+      var x=f.getBoundingClientRect().left;if(x>=r.right+4)return;
+      h.__jhRoom=1;h.style.paddingLeft=Math.round((parseFloat(getComputedStyle(h).paddingLeft)||0)+r.right+10-x)+"px";
+    });
+  }
+  if(document.readyState==="complete")room();else window.addEventListener("load",room);
+  window.setTimeout(room,1500);window.addEventListener("resize",room);
+})();

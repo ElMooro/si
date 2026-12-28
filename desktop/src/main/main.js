@@ -871,7 +871,7 @@ function startCoding(session) {
     fetch: (u, o) => net.fetch(u, { ...o, credentials: 'omit' }),
     mail: ((line) => (b) => line.ask('PUT', b))(new OwnerLine({ path: '/owner-api/ai-practice', session, exec: (js) => { const t = chartPage(); return t ? t.view.webContents.executeJavaScript(js, true) : null; } })),
     prefs: { get: () => ({ on: store.get('codingOn'), gentle: store.get('codingGentle') }), set: (x) => { if ('on' in x) store.set('codingOn', x.on); if ('gentle' in x) store.set('codingGentle', x.gentle); store.flush(); } },
-    power: { battery: () => battery, idleSeconds: () => powerMonitor.getSystemIdleTime(), asleep: () => asleep, giving: () => (assistantOn() ? 'assistant' : videos && videos.heavy ? 'video' : ''), own: () => app.getAppMetrics().reduce((n, x) => n + (x.memory ? x.memory.workingSetSize : 0), 0) / 1048576 },
+    power: { battery: () => battery, idleSeconds: () => powerMonitor.getSystemIdleTime(), asleep: () => asleep, giving: () => (assistantOn() || assistant && assistant.model.server && require('node:os').totalmem() < 24 * 1024 ** 3 ? 'assistant' : videos && videos.heavy ? 'video' : ''), own: () => app.getAppMetrics().reduce((n, x) => n + (x.memory ? x.memory.workingSetSize : 0), 0) / 1048576 },
     onChange: (s) => { if (tabs) for (const t of tabs.tabs) if (/\/ai-progress/.test(t.view.webContents.getURL() || '')) t.view.webContents.send('page:coding:at', s); },
   });
   powerMonitor.on('suspend', () => { asleep = true; coding.unload(); }); powerMonitor.on('resume', () => { asleep = false; coding.poke(); });
@@ -883,7 +883,7 @@ function startCoding(session) {
 }
 // ---------- his personal assistant (assistant/): questions, research and projects, all on this computer; its page is assistant.html ----------
 let assistant = null;
-const assistantOn = () => !!(assistant && (assistant.job || assistant.projectOn || assistant.model.busy || assistant.model.opening));   // the coding practice makes room meanwhile, and only then: after an answer it goes on as soon as the memory is there
+const assistantOn = () => !!(assistant && (assistant.job || assistant.projectOn || assistant.model.busy || assistant.model.opening));   // the coding practice makes room meanwhile, and only then: after an answer it goes on; where memory is small, once the assistant's model has left it (six minutes)
 function startAssistant(session) {
   const e2e = process.env.JH_E2E === '1', stand = e2e ? process.env.JH_ASSISTANT_STAND_IN || '' : '';
   const pages = () => (tabs ? tabs.tabs.filter((t) => /\/assistant(?:\.html)?(?:[?#]|$)/.test(t.view.webContents.getURL() || '')) : []);

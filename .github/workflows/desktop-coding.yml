@@ -10,13 +10,17 @@ on:
   workflow_dispatch:
     inputs:
       job:
-        description: 'facts | trial | real | tight | full | live'
+        description: 'facts | trial | real | tight | full | live | crowded'
         required: true
         default: trial
       n:
         description: 'live: how many problems'
         required: false
         default: '24'
+      cases:
+        description: 'crowded: JSON list of cases'
+        required: false
+        default: '[{"free":2.3,"hot":3,"min":8,"rule":{}}]'
 permissions:
   contents: read
 jobs:
@@ -35,7 +39,7 @@ jobs:
           curl -sSL -o l.zip "$W" && sha256sum l.zip && unzip -l l.zip
           curl -sSL -o l.tgz "$U" && mkdir u && (tar xzf l.tgz -C u || unzip -q l.tgz -d u) && cd "$(dirname "$(find u -name llama-server | head -1)")" && LD_LIBRARY_PATH=. ./llama-server --help > help.txt 2>&1; grep -n -E -A2 -- "webui|--ui|--api-key|--device|--threads|--offline|--parallel|gpu-layers|cache-prompt|--fit|--reasoning|--prio" help.txt | cut -c1-190
   windows:
-    if: github.event_name == 'push' || inputs.job != 'facts'
+    if: github.event_name == 'push' || inputs.job != 'facts' && inputs.job != 'crowded'
     runs-on: windows-latest
     timeout-minutes: 90
     defaults: { run: { shell: bash, working-directory: desktop } }
@@ -72,3 +76,26 @@ jobs:
           JH_CODING_TIGHT: ${{ (inputs.job == 'tight' || inputs.job == 'full') && '1' || '' }}
           JH_CODING_FULL: ${{ inputs.job == 'full' && '1' || '' }}
         run: node e2e/coding.e2e.mjs
+  # a nearly full memory, as on his laptop: cases = JSON list of {free, hot, min, rule, idle, need}
+  crowded:
+    if: inputs.job == 'crowded'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: { case: '${{ fromJSON(inputs.cases) }}' }
+    defaults: { run: { shell: bash, working-directory: desktop } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: node scripts/get-llama.mjs && ls build/coding
+      - run: node e2e/crowded.e2e.mjs
+        env:
+          JH_FREE: ${{ matrix.case.free }}
+          JH_HOT: ${{ matrix.case.hot }}
+          JH_MIN: ${{ matrix.case.min }}
+          JH_IDLE: ${{ matrix.case.idle }}
+          JH_NEED: ${{ matrix.case.need }}
+          JH_RULE: ${{ toJSON(matrix.case.rule) }}

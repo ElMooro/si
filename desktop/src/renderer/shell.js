@@ -862,6 +862,11 @@ TOOL_CATS.forEach(c => QUICK.push({ q: c.id, label: c.label, svg: c.icon, rgb: c
 // Khalid, 2026-12-27 21:23 UTC: his AI icons right underneath Chart (marked under: "home"; the rule is firstOrder, shared with the site).
 const ICON_DEFAULT = typeof JHToolCats !== 'undefined' ? JHToolCats.firstOrder(['go', 'home'].concat(QUICK.map(x => x.q))) : ['go', 'home'].concat(QUICK.map(x => x.q));
 const DRAG_TIP = '\nDrag to move it (on a touch screen: press and hold, then drag).';
+// Windows keeps drawing an icon's note over the page while the pointer rests there (his photo, 2026-12-28): it goes after three seconds.
+let tipOf = null, tipAt = 0;
+function tipBack() { clearTimeout(tipAt); if (tipOf && tipOf.dataset.tip) { tipOf.title = tipOf.dataset.tip; delete tipOf.dataset.tip; } tipOf = null; }
+document.addEventListener('pointerover', (e) => { const b = e.target.closest && e.target.closest('.quick [title], .quick [data-tip]'); if (b === tipOf) return; tipBack(); if (!b) return; tipOf = b; tipAt = setTimeout(() => { b.dataset.tip = b.title; b.removeAttribute('title'); }, 3500); });
+document.addEventListener('pointerleave', tipBack); window.addEventListener('blur', tipBack);
 function qIcon(x) { return x.svg && typeof JHToolCats !== 'undefined' ? JHToolCats.svg(x.svg) : JHIcon(x.icon); }
 function savedIconOrder() { const o = S.prefs && S.prefs.iconOrder; return o && Array.isArray(o.order) ? o.order : []; }
 function iconOrder() { return typeof JHToolCats !== 'undefined' ? JHToolCats.order(ICON_DEFAULT, savedIconOrder()) : ICON_DEFAULT.slice(); }

@@ -13,7 +13,7 @@ const { bring } = require('./bigfile');
 const MODEL = { name: 'coder7b', file: 'qwen2.5-coder-7b-instruct-q4_k_m.gguf', size: 4683073536, sha256: '509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c',
   url: 'https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/main/qwen2.5-coder-7b-instruct-q4_k_m.gguf' };
 const GB = 1024 ** 3, CTX = 6144, STOPS = ['<|im_end|>', '<|endoftext|>'];
-const RULE = { memoryGb: 11, diskGb: 15, freeGb: .7, gentleFreeGb: 1.5, startFreeGb: 4.5, tightFreeGb: 2.2, awayFreeGb: .9, awayLeftGb: .3, roomFreeGb: 3, tightMs: 30 * 60000, fullMs: 5 * 60000, low: .35, enough: .45, awayS: 600, atS: 120, busyAt: .3, busyAway: .65, coolMs: 10 * 60000, breakMs: 5 * 60000, restAt: .8, restAway: .12, unloadMs: 5 * 60000, syncMs: 10 * 60000, sendN: 30, lookMs: 1500 };
+const RULE = { memoryGb: 11, diskGb: 15, freeGb: .25, freeMs: 20000, gentleFreeGb: 1.5, startFreeGb: 4.5, tightFreeGb: .8, gentleStartGb: 2.2, awayFreeGb: .5, roomFreeGb: 5, tightMs: 60 * 60000, fullMs: 5 * 60000, readMbS: 500, lagMs: 1500, lags: 5, slowest: .7, low: .35, enough: .45, awayS: 600, atS: 120, busyAt: .3, busyAway: .65, coolMs: 10 * 60000, breakMs: 5 * 60000, restAt: .8, restAway: .12, unloadMs: 5 * 60000, syncMs: 10 * 60000, sendN: 30, lookMs: 1500 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const isUnit = (u) => u && /^[a-z0-9-]{1,40}$/.test(u.u) && typeof u.prompt === 'string' && u.prompt.length < 60000 && u.most > 0 && u.most <= 2000;
 
@@ -35,7 +35,7 @@ class Coding {
   constructor({ dir, runtime, fetch, mail, prefs, power, name = '', os = require('os'), spawn = require('child_process').spawn, log = () => {}, onChange = () => {}, model = MODEL, rule = {}, version = '', now = Date.now }) {
     Object.assign(this, { dir, runtime, fetch, mail, prefs, power, name, os, spawn, log, onChange, model, version, now });
     this.R = { ...RULE, ...rule };
-    this.at = { stage: 'off' }; this.server = null; this.units = []; this.out = []; this.busy = new Set(); this.sleepers = new Set(); this.best = []; this.slow = 0; this.coolUntil = 0; this.fullUntil = 0; this.breakUntil = 0; this.alive = true; this.load = 0; this.auto = false; this.peers = [];
+    this.at = { stage: 'off' }; this.server = null; this.units = []; this.out = []; this.busy = new Set(); this.sleepers = new Set(); this.best = []; this.slow = 0; this.coolUntil = 0; this.fullUntil = 0; this.breakUntil = 0; this.alive = true; this.load = 0; this.auto = false; this.peers = []; this.late = []; this.lowAt = 0; this.top = [];
     this.file = path.join(dir, 'practice.json');
     let d = {}; try { d = JSON.parse(fs.readFileSync(this.file, 'utf8')); } catch (e) { /* first time, or a file cut short: it starts again */ }
     this.pc = /^[0-9a-f]{12}$/.test(d.pc) ? d.pc : crypto.randomBytes(6).toString('hex');
@@ -55,7 +55,7 @@ class Coding {
   }
   state() {
     return { ...this.at, on: this.on(), gentle: this.gentle(), pc: this.pc, name: this.name, today: this.count(), total: this.total || 0, left: this.units.length, unsent: this.out.length, speed: +(this.speed || 0).toFixed(1), card: this.card ? this.card.name : null, cooling: this.now() < this.coolUntil,
-      modelGb: +(this.model.size / 1e9).toFixed(1), here: fs.existsSync(path.join(this.dir, this.model.file + '.ok')), peers: this.peers };
+      modelGb: +(this.model.size / 1e9).toFixed(1), free: +(this.os.freemem() / GB).toFixed(1), ram: Math.round(this.os.totalmem() / GB), needs: this.needs(), top: this.top, again: this.fullUntil > this.now() ? this.fullUntil : 0, here: fs.existsSync(path.join(this.dir, this.model.file + '.ok')), peers: this.peers };
   }
   day() { return new Date(this.now()).toDateString(); }
   count() { return this.today && this.today.day === this.day() ? this.today.n : 0; }
@@ -63,10 +63,10 @@ class Coding {
   left() { return this.units.filter((u) => !this.busy.has(u.u)); }
   keep() { fs.mkdirSync(this.dir, { recursive: true }); fs.writeFileSync(this.file + '.new', JSON.stringify({ pc: this.pc, auto: this.auto, units: this.units, out: this.out, today: this.today, total: this.total, noCard: this.noCard })); fs.renameSync(this.file + '.new', this.file); }
 
-  start() { this.sweep(); this.loop = this.run().catch((e) => this.log(`coding practice ended: ${e && e.stack}`)); return this; }
+  start() { this.sweep(); this.beat = setInterval(() => this.tick(), 1000); if (this.beat.unref) this.beat.unref(); this.loop = this.run().catch((e) => this.log(`coding practice ended: ${e && e.stack}`)); return this; }
   poke() { for (const f of [...this.sleepers]) f(); }
   rest(ms) { if (!this.alive) return Promise.resolve(); return new Promise((r) => { const all = this.sleepers, t = setTimeout(done, ms); function done() { clearTimeout(t); all.delete(done); r(); } all.add(done); }); }
-  async dispose() { this.alive = false; this.unload(); this.poke(); try { this.keep(); } catch (e) { /* disk */ } }
+  async dispose() { this.alive = false; clearInterval(this.beat); this.unload(); this.poke(); try { this.keep(); } catch (e) { /* disk */ } }
 
   // ---- may it work now?
   sample() { const c = this.os.cpus(); let idle = 0, all = 0; for (const x of c) { for (const k in x.times) all += x.times[k]; idle += x.times.idle; } return { idle, all }; }
@@ -86,8 +86,28 @@ class Coding {
     const to = this.power.giving && this.power.giving(); if (to) return typeof to === 'string' ? to : 'assistant';                         // his assistant is answering: it needs this computer now
     if (this.now() < this.breakUntil) return 'hot';
     if (this.now() < this.fullUntil) return 'memory';
-    if (this.os.freemem() < (this.gentle() ? this.R.gentleFreeGb : this.away() ? this.R.awayLeftGb : this.R.freeGb) * GB) return 'memory';
+    if (this.full()) return 'memory';
     return '';
+  }
+  // Is there really no memory left? Not "little is free": the model itself fills what was free, and Windows then puts programs aside that
+  // nobody looks at and keeps about one GB ready (measured, desktop/README.md). Until Dec 28 this counted the model's own memory as "full"
+  // and stopped it half a minute after each start. What counts: next to nothing free for a while, or this app itself answering late again
+  // and again once the model is loaded, which is what he would feel.
+  full() {
+    const t = this.now(), f = this.os.freemem(), S = this.server;
+    if (this.gentle()) return f < this.R.gentleFreeGb * GB && !(S && f > this.R.freeGb * 2 * GB);
+    if (f >= this.R.freeGb * GB) this.lowAt = 0; else if (!this.lowAt) this.lowAt = t;
+    if (this.lowAt && t - this.lowAt >= this.R.freeMs) return true;
+    return !!(S && S.ready && this.late.filter((x) => x > S.ready + 60000 && t - x < 120000).length >= this.R.lags && !this.away());
+  }
+  // how late this app's own clock is: a computer that keeps fetching memory back from its disk makes everything late
+  tick() { const t = this.now(), d = t - (this.ticked || t) - 1000; this.ticked = t; if (d > this.R.lagMs && d < 60000 && !(this.power.asleep && this.power.asleep())) this.late = [...this.late, t].slice(-40); }
+  needs() { return this.gentle() ? this.R.gentleStartGb : this.away() ? this.R.awayFreeGb : this.R.tightFreeGb; }
+  // what holds the memory, largest first, for the page on this computer only: names never go to the record
+  async biggest() {
+    if (process.platform !== 'win32' || this.now() - (this.bigAt || 0) < 90000) return; this.bigAt = this.now();
+    const t = await new Promise((r) => { try { let o = ''; const p = this.spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', 'Get-CimInstance Win32_PerfRawData_PerfProc_Process | ForEach-Object { $_.Name + "|" + $_.WorkingSetPrivate }'], { windowsHide: true }), over = setTimeout(() => { p.kill(); r(''); }, 25000); p.stdout.on('data', (b) => { o += b; }); p.on('error', () => { clearTimeout(over); r(''); }); p.on('close', () => { clearTimeout(over); r(o); }); } catch (e) { r(''); } });
+    const l = sizes(t); if (l.length) { this.top = l; try { this.onChange(this.state()); } catch (e) { /* closing */ } }
   }
   // too hot: first with half the cores and pauses in between; when that isn't enough, a real break
   hot(why) {
@@ -120,13 +140,18 @@ class Coding {
     this.log(`coding practice: ${this.card ? 'graphics card ' + this.card.name : 'processor only'}, ${this.os.cpus().length} threads, ${Math.round(this.os.totalmem() / GB)} GB`);
     return this.card;
   }
+  // little free: the file is first read in at an even pace, so the start doesn't ask for everything at once
+  async readIn(file) {
+    let h; try { h = await fs.promises.open(file, 'r'); const b = Buffer.allocUnsafe(8 << 20), t0 = this.now(); let n = 0; for (;;) { const { bytesRead } = await h.read(b, 0, b.length, n); if (!bytesRead) return true; n += bytesRead; if (this.quick()) return false; const wait = n / (this.R.readMbS * 1e3) - (this.now() - t0); if (wait > 5) await sleep(wait); } } catch (e) { return true; } finally { if (h) await h.close().catch(() => {}); }
+  }
   async port() { return new Promise((r, no) => { const s = net.createServer(); s.on('error', no); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => r(p)); }); }); }
   async open(file) {
     const card = this.noCard ? null : await this.cards(), away = this.away(), careful = this.careful(), tight = !card && this.os.freemem() < this.R.startFreeGb * GB, slots = tight ? 1 : slotsFor(card, this.os.totalmem() / GB, careful), port = await this.port(), key = crypto.randomBytes(24).toString('hex');
+    if (tight && !await this.readIn(file)) return null;
     const few = careful && !card ? ['-t', String(threadsFor(this.os.cpus().length, away))] : [];
     const args = ['-m', file, '-c', String(CTX * slots), '-np', String(slots), ...few, '--host', '127.0.0.1', '--port', String(port), ...(card ? ['-dev', card.id, '-ngl', '99'] : ['-dev', 'none', '-ngl', '0']), ...(tight ? ['-fa', 'on', '-ctk', 'q8_0', '-ctv', 'q8_0'] : []), '-fit', 'off', '--no-webui', '--offline'];
     const p = this.spawn(this.exe(), args, { windowsHide: true, cwd: this.runtime, stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, LLAMA_API_KEY: key } });
-    const S = this.server = { p, port, key, slots, careful, tight, way: (card ? 'c' : tight ? 't' : 'p') + slots + few.join(''), away, card, born: this.now(), dead: false, tail: '', stops: new Set() };
+    const S = this.server = { p, port, key, slots, careful, tight, way: (card ? 'c' : tight ? 't' : 'p') + slots + few.join(''), away, card, born: this.now(), dead: false, ready: 0, tail: '', stops: new Set() };
     if (p.stderr) p.stderr.on('data', (b) => { S.tail = (S.tail + b).slice(-600); });
     p.on('error', (e) => { S.dead = true; S.tail += e.message; }); p.on('exit', () => { S.dead = true; if (this.server === S) this.server = null; });
     if (p.pid) { try { this.os.setPriority(p.pid, careful ? 19 : 10); } catch (e) { this.log(`coding practice priority: ${e.message}`); } fs.writeFileSync(path.join(this.dir, 'running.json'), JSON.stringify({ pid: p.pid, exe: this.exe() })); }
@@ -134,7 +159,7 @@ class Coding {
       await sleep(500);
       if (S.dead) throw new Error('the model did not start: ' + S.tail.slice(-300));
       if (this.quick()) { this.unload(); return null; }
-      try { const r = await fetch(`http://127.0.0.1:${port}/health`); if (r.ok) return S; } catch (e) { /* still loading */ }
+      try { const r = await fetch(`http://127.0.0.1:${port}/health`); if (r.ok) { S.ready = this.now(); return S; } } catch (e) { /* still loading */ }
     }
     this.unload(); throw new Error('the model did not answer within five minutes');
   }
@@ -187,17 +212,18 @@ class Coding {
         if (!file) { await this.rest(15000); continue; }
         if (!this.units.length) { await this.sync(this.out.length > 0); if (!this.units.length) { this.unload(); this.say({ stage: 'waiting' }); await this.rest(60000); } continue; }
         // while he is away Windows can put his idle programs aside, so far less has to be free; the moment he is back it makes room again
-        const why = this.quick() || (this.gentle() ? await this.inHisWay() : '') || (!this.server && this.os.freemem() < (this.away() && !this.gentle() ? this.R.awayFreeGb : this.R.tightFreeGb) * GB ? 'memory' : '');
+        const why = this.quick() || (this.gentle() ? await this.inHisWay() : '') || (!this.server && this.os.freemem() < this.needs() * GB ? 'memory' : '');
         if (why) {
           since = since || this.now(); this.say({ stage: 'paused', why });
-          if (why === 'memory' && this.server) { this.fulls = this.server.away && !this.away() ? 1 : Math.min(5, (this.fulls || 0) + 1); this.fullUntil = this.now() + this.R.fullMs * 2 ** (this.fulls - 1); this.log('coding practice: the memory filled up, it waits'); }   // each time longer, so it never keeps coming and going
+          if (why === 'memory' && this.server) this.waitFull();
+          if (why === 'memory') this.biggest().catch(() => {});
           if (why !== 'busy' || this.now() - since > this.R.unloadMs) this.unload();
           await this.rest(20000); continue;
         }
         since = 0;
         const S = this.server;
         if (S && !S.card && (S.careful !== this.careful() || S.careful && S.away !== this.away() && (S.away || this.now() - S.born > 10 * 60000))) { this.unload(); continue; }
-        if (S && S.tight && this.now() - S.born > this.R.tightMs) { this.fulls = 0; if (this.os.freemem() > this.R.roomFreeGb * GB) { this.unload(); continue; } }   // room again: back to several questions at a time
+        if (S && S.tight && this.now() - S.born > this.R.tightMs) { if (this.os.freemem() > this.R.roomFreeGb * GB) { this.unload(); continue; } }   // room again: back to several questions at a time
         if (!S) { this.say({ stage: 'starting' }); if (!await this.open(file)) continue; }
         await this.stretch(this.server); faults = 0;
       } catch (e) {
@@ -207,6 +233,8 @@ class Coding {
       }
     }
   }
+  // it had to go for lack of memory: five minutes, then ten, then twenty; work done in between counts as a fresh start
+  waitFull(why = 'the memory is full') { this.fulls = this.sinceFull >= 5 ? 1 : Math.min(3, (this.fulls || 0) + 1); this.sinceFull = 0; this.late = []; this.lowAt = 0; this.fullUntil = this.now() + this.R.fullMs * 2 ** (this.fulls - 1); this.log(`coding practice: ${why}, it waits (${(this.os.freemem() / GB).toFixed(1)} GB free)`); }
   // gentle only: other programs need the processor
   async inHisWay() { this.load = await this.others(this.R.lookMs); return this.load > (this.atIt() ? this.R.busyAt : this.R.busyAway) ? 'busy' : ''; }
   // a few minutes of work, as many questions at a time as the model takes, then the loop looks around again
@@ -218,7 +246,7 @@ class Coding {
         try {
           const a = await this.answer(S, u); if (!a) return;
           this.units = this.units.filter((x) => x !== u); this.out.push({ u: u.u, text: a.text, tokens: a.tokens, ms: a.ms });
-          this.today = { day: this.day(), n: this.count() + 1 }; this.total = (this.total || 0) + 1;
+          this.today = { day: this.day(), n: this.count() + 1 }; this.total = (this.total || 0) + 1; this.sinceFull = (this.sinceFull || 0) + 1;
           this.keep(); this.pace(S, a); this.onChange(this.state()); this.sync().catch(() => {});
           if (S.careful) await this.rest(Math.max(200, Math.min(a.ms * (this.away() ? this.R.restAway : this.R.restAt), 120000)));
         } finally { this.busy.delete(u.u); }
@@ -229,6 +257,8 @@ class Coding {
   // a laptop that gets hot slows itself down: several answers in a row at well under its usual speed mean it is
   pace(S, a) {
     if (a.tokens < 40 || !a.speed) return;
+    this.crawl = S.tight && a.speed < this.R.slowest ? (this.crawl || 0) + 1 : 0;                       // below one word a second it is being read from the disk again and again
+    if (this.crawl >= 2) { this.crawl = 0; this.waitFull('the model keeps being pushed out of memory'); return; }
     this.speed = a.speed * S.slots;
     const usual = this.best.filter((x) => x[0] === S.way).map((x) => x[1]).sort((x, y) => x - y), mid = usual[Math.floor(usual.length / 2)];
     this.slow = usual.length >= 12 && a.speed < mid * .5 ? this.slow + 1 : 0;
@@ -243,4 +273,10 @@ class Coding {
     return f;
   }
 }
-module.exports = { Coding, MODEL, pickCard, threadsFor, slotsFor, isUnit };
+// "chrome#3|123" lines -> [{name, gb}] by program, largest first
+const NAMES = { chrome: 'Chrome', msedge: 'Edge', firefox: 'Firefox', brave: 'Brave', 'justhodl ai': 'JustHodl', msmpeng: 'Windows security', explorer: 'Windows Explorer', code: 'VS Code', winword: 'Word', excel: 'Excel', acrobat: 'Acrobat', acrord32: 'Acrobat', msedgewebview2: 'Windows apps (WebView)', 'memory compression': 'Windows, squeezed memory', 'llama-server': 'the model' };
+function sizes(text) {
+  const by = {}; for (const l of String(text || '').split(/\r?\n/)) { const m = /^(.+?)(?:#\d+)?\|(\d+)$/.exec(l.trim()); if (m && !/^(_total|idle|system)$/i.test(m[1])) by[m[1]] = (by[m[1]] || 0) + +m[2]; }
+  return Object.entries(by).map(([k, v]) => ({ name: NAMES[k.toLowerCase()] || k.slice(0, 40), gb: +(v / GB).toFixed(1) })).filter((x) => x.gb >= .2).sort((a, b) => b.gb - a.gb).slice(0, 5);
+}
+module.exports = { Coding, sizes, MODEL, pickCard, threadsFor, slotsFor, isUnit };
