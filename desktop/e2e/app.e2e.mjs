@@ -553,6 +553,13 @@ try {
     await chartJs("(function(){['xbmco','xbp200'].forEach(function(id){window.jhToggleIndicator(id,false)});return 1})()");
   }
 
+  // ---- Stretch an indicator window by its numbers (Khalid, 2026-12-28: "I should be able to make indicators fit by expanding them and contracting them in side numbers") ----
+  {
+    const ps = await until(() => chartJs("(function(){if(!window.JHIndYoY||!window.JHIndYoY.scale)return '';if(!window.jhIndicatorOn('rsi'))window.jhToggleIndicator('rsi',true);var s=window.JHIndYoY.scale('rsi');return s&&s.drag&&s.range?JSON.stringify(s):''})()"), 60000, 1500);
+    check('Indicator windows let their numbers be dragged to stretch them (RSI)', !!ps, ps);
+    await chartJs("(function(){window.jhToggleIndicator('rsi',false);return 1})()");
+  }
+
   // ---- Indicators from his brain notes (Khalid, 2026-12-28: "ai should try to develop new indicators based solely on my brain notes and put them under khalid on chart") ----
   {
     const menu = await until(() => chartJs("(function(){if(!window.JHKhalidInd||!window.JHKhalidInd.items().length)return '';var m=document.getElementById('jhk-menu');if(!(m&&m.classList.contains('on'))){var b=document.getElementById('btn-khalid');if(!b)return '';b.click();m=document.getElementById('jhk-menu');}if(!m)return '';var n=m.querySelectorAll('.khi-r').length;return n&&n===window.JHKhalidInd.items().length?String(n):''})()"), 90000, 1500);
