@@ -120,7 +120,7 @@ app.whenReady().then(async () => {
   check('every video was checked for holes without being asked', one().video.check && one().video.check.level === 1 && one().video.check.gaps.length === 0, one().video.check);
   const c = await open(true); await until(() => c.js(`!${c.y('big')}.hidden`));
   check('the large download waits for his press, with its size', /650 MB/.test(await c.text('big')) && !videos.better, await c.text('big'));
-  await c.js(`${c.y('better')}.click()`); check('one press turns it on for his computers', !!await until(async () => JSON.parse(m.get('bvidx:me')).better === true) && await c.js(`${c.y('big')}.hidden`));
+  await c.js(`${c.y('better')}.click()`); check('one press turns it on for his computers', !!await until(async () => JSON.parse(m.get('bvidx:me')).better === true && c.js(`${c.y('big')}.hidden`)));
   videos.says = 'Bank reserves rose again and repo rates jumped by 14 billion';
   const v2 = new VideoQueue({ videos, log: (x) => console.log('log ' + x), exec: (s) => c.js(s) });
   for (let i = 0; i < 4 && !(one().video.check.level === 2); i++) await v2.look();
