@@ -25,7 +25,7 @@ test('a video is saved once, as notes marked as the video\'s own, and read back 
   assert.equal(b.doc.already, true); assert.equal(b.doc.video.words, 320); assert.deepEqual(env.USER_DATA.m, before);
   const notes = await m.videoNotes(env, 'me');
   assert.equal(notes.length, 1); assert.equal(notes[0].kind, 'video'); assert.equal(notes[0].video, 'abcdefghi_1'); assert.equal(notes[0].id, 'yt-abcdefghi_1-1'); assert.equal(notes[0].created, 1000000);
-  assert.match(notes[0].text, /^Video: “When the curve turns” by A channel, 2026-12-01\. What the video says, not Khalid’s own words\.\n\n/);
+  assert.match(notes[0].text, /^When the curve turns\nVideo by A channel, 2026-12-01\. What the video says, not Khalid’s own words\.\n\n/);
   assert.equal((await ask(env, 'GET', '', { q: '?id=abcdefghi_1' })).doc.lines.map((l) => l[1]).join(' '), segs(40).map((s) => s[2]).join(' '), 'not a word lost');
   assert.equal((await ask(env, 'GET')).doc.videos.length, 1);
 });
@@ -135,4 +135,67 @@ test('a playlist from a link is read by his computer; a break is kept; what Goog
   await put(env, { droplist: PL }); assert.equal((await ask(env, 'GET', '', { q: '?lists=1' })).doc.lists.length, 0);
   for (const [r, kind] of [['accessNotConfigured', 'off'], ['insufficientPermissions', 'scope'], ['quotaExceeded', 'quota'], ['channelNotFound', 'channel'], ['authError', 'again']]) { const x = await put(env, { google: { token: KEY } }, { google: google([], { refuse: r }) }); assert.equal(x.status, 409); assert.equal(x.doc.kind, kind); assert.ok(!JSON.stringify(x.doc).includes('ya29')); }
   assert.equal((await put(env, { google: { token: 'short' } })).status, 400); assert.equal((await ask(env, 'PUT', JSON.stringify({ google: { token: KEY } }), { role: 'user' })).status, 403);
+});
+
+// ---------- whole channels, names, and thousands of videos (Khalid, 2026-12-28: "just type it the youtube channel name and my system keep extracting every video in that channel") ----------
+const vid = (p, n) => p + String(n).padStart(11 - p.length, '0'), UC = 'UC' + 'a'.repeat(22), UU = 'UU' + 'a'.repeat(22), H = 3600e3;
+const rows = (p, from, n) => Array.from({ length: n }, (_, i) => [vid(p, from + i), 'Title ' + (from + i), '', 600]);
+const kvList = () => { const k = kv(); k.list = async ({ prefix }) => ({ keys: [...k.m.keys()].filter((x) => x.startsWith(prefix)).map((name) => ({ name })), list_complete: true }); return k; };
+const PC = '?app=laptop01&kind=laptop&v=9', PC2 = '?app=laptop02&kind=laptop&v=9', PHONE = '?app=phone001&kind=phone&v=30';
+test('a channel by its address: every video it put up, newest first, each once, and one press stops it', async () => {
+  const env = { USER_DATA: kvList() }, at = (t) => ({ now: () => t });
+  const a = await put(env, { addlist: '@FedGuy' }, at(1e9)); assert.equal(a.doc.lists[0].channel, true); assert.equal(a.doc.lists[0].on, true); assert.equal((await put(env, { addlist: '@fedguy' }, at(1e9))).doc.lists.length, 1, 'the same name once');
+  const n0 = (await ask(env, 'GET', '', { q: PC, ...at(1e9) })).doc.next; assert.deepEqual(n0.look, [{ id: '@FedGuy', channel: true, known: [] }]); assert.deepEqual(n0.read, [], 'an app from before does not know names');
+  assert.equal((await put(env, { page: { id: '@FedGuy', items: [] } }, at(1e9))).status, 400);
+  await put(env, { page: { id: '@FedGuy', as: UU, title: 'Fed Guy', items: rows('f', 1, 3000) } }, at(1e9));
+  let l = (await ask(env, 'GET', '', { q: '?lists=1', ...at(1e9) })).doc.lists[0]; assert.deepEqual([l.id, l.title, l.n, l.left, l.done], [UU, 'Fed Guy', 3000, 3000, 0]);
+  const n = (await ask(env, 'GET', '', { q: PC, ...at(1e9) })).doc.next; assert.equal(n.n, 3000); assert.deepEqual(n.items.slice(0, 2).map((x) => x.id), [vid('f', 1), vid('f', 2)]); assert.equal(n.look.length, 0);
+  await put(env, { save: { ...V, id: vid('f', 1), segs: segs(5), from: 'playlist' } }, at(1e9)); assert.equal((await ask(env, 'GET', '', { q: PC, ...at(1e9) })).doc.next.items[0].id, vid('f', 2));
+  // a day later only what is new is read, down to what he has
+  const d = (await ask(env, 'GET', '', { q: PC, ...at(1e9 + 21 * H) })).doc.next.look[0]; assert.equal(d.id, UU); assert.equal(d.known.length, 30); assert.equal(d.known[0], vid('f', 1));
+  await put(env, { page: { id: UU, part: true, items: [[vid('n', 1), 'New one', '', 5], ...rows('f', 1, 6)] } }, at(1e9 + 21 * H));
+  l = (await ask(env, 'GET', '', { q: '?lists=1', ...at(1e9 + 21 * H) })).doc.lists[0]; assert.deepEqual([l.n, l.title], [3001, 'Fed Guy']);
+  const more = (await ask(env, 'GET', '', { q: '?list=' + UU + '&from=3000' })).doc; assert.equal(more.n, 3001); assert.equal(more.items.length, 1);
+  await put(env, { pick: { id: UU, on: false } }); assert.equal((await ask(env, 'GET', '', { q: PC })).doc.next, null);
+  // the same channel by its link is the same row, ticked again
+  assert.deepEqual((await put(env, { addlist: UC })).doc.lists.map((x) => [x.id, x.on]), [[UU, true]]);
+});
+test('a playlist goes before a channel, channels take turns, a phone gets no video that has to be heard, and two devices never take the same', async () => {
+  const env = { USER_DATA: kvList() }, B = 'UU' + 'b'.repeat(22);
+  for (const [id, p, n] of [[UU, 'a', 30], [B, 'b', 30], ['PLabcdefghij123', 'p', 2]]) { await put(env, { addlist: id, title: 'x' }); await put(env, { page: { id, title: 'x', items: rows(p, 1, n) } }); }
+  const ids = async (q) => (await ask(env, 'GET', '', { q })).doc.next.items.map((x) => x.id); assert.deepEqual((await ids(PC)).slice(0, 5), [vid('p', 1), vid('p', 2), vid('a', 1), vid('b', 1), vid('a', 2)]);
+  const one = await ids(PC2), two = await ids(PC); assert.equal(two.filter((x) => one.includes(x)).length, 0);
+  await put(env, { failed: vid('p', 1), kind: 'silent', why: 'no captions' }); const all = (await ask(env, 'GET', '', { q: PHONE })).doc.next; assert.equal(all.n, 61); assert.equal((await ask(env, 'GET', '', { q: PC })).doc.next.n, 62);
+  const s = (await ask(env, 'GET', '', { q: '?lists=1' })).doc.seen; assert.equal(s.laptop.v, '9'); assert.equal(s.phone.v, '30');
+});
+test('a name he types: asked of a device, found with enough to tell them apart, kept for him to pick', async () => {
+  const env = { USER_DATA: kvList() }; assert.equal((await put(env, { find: 'x' })).status, 400);
+  await put(env, { find: 'fed guy' }); assert.deepEqual((await ask(env, 'GET', '', { q: PC })).doc.next.find, ['fed guy']); assert.equal((await ask(env, 'GET', '', { q: '?find=1' })).doc.at, 0);
+  await put(env, { found: { q: 'another', matches: [{ id: UC, title: 'no' }] } }); assert.equal((await ask(env, 'GET', '', { q: '?find=1' })).doc.at, 0, 'an answer to an older name is not this one\'s');
+  await put(env, { found: { q: 'fed guy', matches: [{ id: UC, title: 'Fed Guy', by: '@fedguy', about: '100K subscribers' }, { id: 'PLabcdefghij123', title: 'Best of', by: 'Fed Guy', about: '12 videos' }, { id: 'javascript:1', title: 'x' }] } });
+  const f = (await ask(env, 'GET', '', { q: '?find=1' })).doc; assert.deepEqual(f.matches.map((x) => [x.id, x.kind, x.by, x.about]), [[UC, 'channel', '@fedguy', '100K subscribers'], ['PLabcdefghij123', 'playlist', 'Fed Guy', '12 videos']]); assert.equal((await ask(env, 'GET', '', { q: PC })).doc.next, null);
+  assert.equal((await put(env, { addlist: UC, title: 'Fed Guy' })).doc.lists[0].title, 'Fed Guy');
+});
+test('thousands of long videos: his notes open with the newest only, and the AI still reads every one, with its marks and his own edits', async () => {
+  const env = { USER_DATA: kvList() }, m = await load(), N = 400; let t = 1e9; const now = () => ++t;
+  for (let i = 0; i < N; i++) await put(env, { save: { ...V, id: vid('v', i), segs: segs(300), from: 'playlist' } }, { now });
+  const shelf = await m.videoNotes(env, 'me'), size = JSON.stringify(shelf).length; assert.ok(size < 4e6, 'the page gets ' + size); assert.equal(shelf[0].video, vid('v', N - 1)); assert.ok(shelf.length < N);
+  const first = (await ask(env, 'GET', '', { q: PC, now })).doc; assert.equal(first.total, N); assert.equal(first.videos.length, 300); assert.equal((await ask(env, 'GET', '', { q: '?videos=300', now })).doc.videos.length, 100);
+  await m.takeVideoWrites(env, 'me', { note: { id: 'yt-' + vid('v', 0) + '-1', pinned: true, text: 'my words', edited: 5 } });
+  await put(env, { check: { id: vid('v', 1), doubts: [], agree: 0.99, second: 'Parakeet', cover: { share: 1 } } }, { now });
+  const walk = async (since) => { const got = []; let at = '0', pages = 0; while (at !== null && pages < 99) { const d = (await ask(env, 'GET', '', { q: '?notes=' + at + '&since=' + since, now })).doc; got.push(...d.notes); at = d.next; pages++; } return { got, pages }; };
+  const { got, pages } = await walk(0); assert.equal(new Set(got.map((n) => n.video)).size, N); assert.ok(pages > 3); const old = got.find((n) => n.video === vid('v', 0)); assert.equal(old.text, 'my words'); assert.equal(old.pinned, true); assert.equal(got.find((n) => n.video === vid('v', 1)).compared, true);
+  assert.equal((await walk(t - 5)).got.length <= 4, true, 'only what changed since');
+});
+test('a line lost when two devices wrote at once comes back by itself; a video he took out stays out', async () => {
+  const env = { USER_DATA: kvList() }; await put(env, { addlist: 'PLabcdefghij123' }); for (const n of [1, 2]) await put(env, { save: { ...V, id: vid('v', n), segs: segs(5) } });
+  await put(env, { remove: vid('v', 2) }); env.USER_DATA.m.set('bvidx:me', JSON.stringify({ videos: [], queue: [] }));
+  assert.deepEqual((await ask(env, 'GET', '', { q: PC, now: () => 1e12 })).doc.videos.map((v) => v.id), [vid('v', 1)]);
+});
+test('every note starts with the title, each part of a long video too; one saved before gets the same start, its words and marks untouched', async () => {
+  const env = { USER_DATA: kvList() }, m = await load(); await put(env, { save: { ...V, segs: segs(4000) } }); const now = await m.videoNotes(env, 'me'); assert.ok(now.length > 1);
+  for (const n of now) assert.ok(n.text.startsWith('When the curve turns\nVideo by A channel, 2026-12-01, part ' + n.about.part + ' of ' + now.length + '. What'));
+  const old = now.map((n) => ({ ...n, doubt: ['when the yield curve'], doubts: [{ said: 'yield' }], text: 'Video: “When the curve turns” by A channel, 2026-12-01 (part ' + n.about.part + ' of ' + now.length + '). What the video says, not Khalid’s own words.' + n.text.slice(n.text.indexOf('\n\n')) }));
+  env.USER_DATA.m.set('bvnotes:me', JSON.stringify(old)); assert.deepEqual((await m.videoNotes(env, 'me')).map((n) => [n.text, n.created, n.doubt.length]), now.map((n) => [n.text, n.created, 1]));
+  assert.equal(m.titled({ about: { title: 'T' }, text: 'his own words' }).text, 'his own words');
 });

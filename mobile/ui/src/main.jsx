@@ -12,7 +12,8 @@ import { useNamesFresh } from './lib/names.js';
 import { whoami } from './lib/floor.js';
 import { at as place, note } from './lib/trace.js';
 import { again, start } from './lib/renew.js';
-import { MovesTab } from './moves.jsx';
+import { MovesTab, openVideos } from './moves.jsx';
+import { shared, start as readVideos } from './lib/reader.js';
 import { MoneyTab } from './money.jsx';
 import { NewsTab } from './news.jsx';
 import { ShareTab } from './share.jsx';
@@ -53,13 +54,14 @@ function App() {
     if (t) { if (t.sym) symbol.set(t.sym); stack.set((l) => l.map((s) => (t.up.includes(s.id) ? { ...s, away: false } : s))); show(t.tab); } else if (who && tab !== home) go(home); else native('leave').catch(() => {});
   };
   useEffect(() => { if (who) whoami().catch(() => {}); }, [who && who.email]);
+  useEffect(() => { if (all) readVideos(); }, [all]);                                            // his YouTube list, while the app is on the screen
   useEffect(() => { if (all && !localStorage.getItem('jh:sym')) symbol.set('^GSPC'); }, [all]);          // the owner's first chart is the S&P 500
   useEffect(() => { if (who && (begun.current || !same)) go(home); begun.current = true; }, [who && who.role]);
   useEffect(() => {
     start();
     saveAlerts(alertsList());
     native('ready').catch(() => {});
-    return on('open', (a) => { if (a && a.sym) openChart(a.sym); else if (a && a.tab === 'you' && all) account(); else if (a && a.tab) go(a.tab); });
+    return on('open', (a) => { if (a && a.shared) { if (owns()) { shared.set((/https?:\/\/\S+/.exec(a.shared) || [a.shared])[0]); openVideos(); } } else if (a && a.sym) openChart(a.sym); else if (a && a.tab === 'you' && all) account(); else if (a && a.tab) go(a.tab); });
   }, []);
   if (!who) return <><Welcome /><Stack /><Toast /></>;
   return <>

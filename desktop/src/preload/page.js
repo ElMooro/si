@@ -40,6 +40,8 @@ if (onSite()) {
       stop: (id) => ipcRenderer.send('page:video:stop', String(id || '')),
       state: () => ipcRenderer.invoke('page:videos'),
       look: () => ipcRenderer.send('page:videos:look'),
+      // the channels and playlists with a name -> {stage:'found', matches} or {stage:'refused', why}
+      find: (q) => ipcRenderer.invoke('page:videos:find', String(q || '').slice(0, 100)),
       // Khalid 2026-12-28: his YouTube playlists; Google's page opens in his own browser (src/main/youtube.js)
       connect: (fn) => { const h = (_e, t) => { try { fn(t); } catch (x) { /* the page's own fault */ } }; ipcRenderer.on('page:youtube:at', h); return ipcRenderer.invoke('page:youtube').finally(() => ipcRenderer.removeListener('page:youtube:at', h)); },
       on: (fn) => { const h = (_e, at) => { try { fn(at); } catch (x) { /* the page's own fault */ } }; ipcRenderer.on('page:video:at', h); return () => ipcRenderer.removeListener('page:video:at', h); },

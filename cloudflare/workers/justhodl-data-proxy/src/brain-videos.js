@@ -18,9 +18,16 @@
 //   PUT  {google:{token}}         his playlists, read from Google with a key that lives one hour; the key is used for this one answer and kept nowhere
 //   PUT  {google:{token, list}}   the videos of one of them
 //   PUT  {addlist:<id>} | {pick:{id,on}} | {droplist:<id>} | {page:{id,title,items}} | {hold:{why, ms}}
-const ID = /^[A-Za-z0-9_-]{11}$/, LIST = /^(?:PL|UU|FL|OL|LL)[A-Za-z0-9_-]{0,60}$/;
-export const MOST_BYTES = 4000000, SHELF_BYTES = 16000000, PART_LINES = 360, PART_CHARS = 60000;
-const keys = (who) => ({ index: "bvidx:" + who, shelf: "bvnotes:" + who, work: "bvwork:" + who, lists: "bvlists:" + who, fails: "bvfails:" + who, list: (id) => "bvlist:" + who + ":" + id, one: (id) => "bvid:" + who + ":" + id });
+// 2026-12-28, later (Khalid: "make it where i just type it the youtube channel name and my system keep extracting every video in that channel or
+// playlist one by one until it does all of them"): a channel is the playlist of everything it put up (UC… -> UU…). One given by its name in an
+// address (@name) stands under that name until one of his devices has opened it and says which it is.
+//   PUT  {addlist:<id>, title, channel:true}   PUT {page:{id:"@name", as:"UU…", title, items, part}}   part: only the newest, put before what is there
+//   PUT  {find:<words>} | {found:{q, matches, why}}   GET ?find=1   the name he typed, looked up by one of his devices, and what it found to pick from
+//   GET  ?app=<device>&kind=laptop|phone&v=<version>   the plain list as a device asks for it: also todo, next.look, next.find
+//   GET  ?videos=<from>           -> older rows of the list, 300 at a time     GET ?notes=<cursor>&since=<ms>  -> every video's notes, a page at a time
+const ID = /^[A-Za-z0-9_-]{11}$/, LIST = /^(?:PL|UU|FL|OL|LL)[A-Za-z0-9_-]{0,60}$/, NAMED = /^(?:@|c\/|user\/)[^\s/?#&<>"]{1,100}$/;
+export const MOST_BYTES = 4000000, SHELF_BYTES = 3000000, ROWS = 300, PART_LINES = 360, PART_CHARS = 60000;
+const keys = (who) => ({ index: "bvidx:" + who, shelf: "bvnotes:" + who, work: "bvwork:" + who, lists: "bvlists:" + who, fails: "bvfails:" + who, find: "bvfind:" + who, seen: "bvseen:" + who, all: "bvid:" + who + ":", list: (id) => "bvlist:" + who + ":" + id, one: (id) => "bvid:" + who + ":" + id });
 const str = (x, n) => String(x == null ? "" : x).replace(/[\u0000-\u0008\u000b-\u001f\u2028\u2029]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
 const CODES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 function plain(s) {
@@ -84,11 +91,18 @@ function checkOf(c, doubts, now, had) {
 export function marked(note, doubts, check) {
   if (!check) return note;
   const mine = doubts.filter((d) => note.text.includes(d.passage)), other = check.level === 2 && check.agree < 0.5;   // other: the second listener heard different words altogether, so no line of it is to be learned from
-  const lines = other ? note.text.split("\n").slice(2).flatMap((l) => l.match(/[\s\S]{1,300}(?=\s|$)/g) || []).map((l) => l.trim()).filter(Boolean) : [];
+  const lines = other ? note.text.slice(note.text.indexOf("\n\n") + 2).split("\n").flatMap((l) => l.match(/[\s\S]{1,300}(?=\s|$)/g) || []).map((l) => l.trim()).filter(Boolean) : [];
   return { ...note, doubt: [...new Set([...lines, ...mine.map((d) => d.passage)])], doubts: mine.map((d) => ({ at: d.at, said: d.said, maybe: d.maybe, kind: d.kind, why: d.why, sure: d.sure })), checked: check.at, compared: check.level === 2, agree: check.agree };
 }
 const sourceOf = (v) => (v.how === "listened" ? "listened" : v.auto ? "auto" : "captions");
 
+// 2026-12-28 (Khalid: "make.sure they are saved one by ine with the title of the video first"): a note starts with the video's title, alone on its
+// line; whose words they are comes under it. A long video is several notes, each with the title. Notes from before get the same start when they are read.
+const headOf = (a) => a.title + "\nVideo by " + (a.channel || "an unknown channel") + (a.published ? ", " + a.published : "") + (a.parts > 1 ? ", part " + a.part + " of " + a.parts : "") + ". What the video says, not Khalid’s own words.";
+export function titled(n) {
+  const t = String(n.text || ""), end = t.indexOf("\n\n"), first = end < 0 ? t : t.slice(0, end);
+  return n.about && n.about.title && /^Video: “[^\n]* What the video says, not Khalid’s own words\.$/.test(first) ? { ...n, text: headOf(n.about) + t.slice(first.length) } : n;
+}
 export function notesOf(v, ls, created) {
   const parts = []; let n = 0, size = 0, cur = [];
   for (const [, t] of ls) {
@@ -100,21 +114,26 @@ export function notesOf(v, ls, created) {
   return parts.map((p, i) => ({
     id: "yt-" + v.id + "-" + (i + 1), kind: "video", cat: "video", pinned: !!v.pinned, created: created + i,
     source: "YouTube: " + (v.channel || "unknown channel"), video: v.id, words_from: SOURCES[sourceOf(v)], about: { title: v.title, channel: v.channel, published: v.published, part: i + 1, parts: parts.length },
-    text: "Video: “" + (v.title || v.id) + "” by " + (v.channel || "an unknown channel") + (v.published ? ", " + v.published : "") + (parts.length > 1 ? " (part " + (i + 1) + " of " + parts.length + ")" : "") + ". What the video says, not Khalid’s own words.\n\n" + p.join("\n"),
+    text: headOf({ title: v.title || v.id, channel: v.channel, published: v.published, part: i + 1, parts: parts.length }) + "\n\n" + p.join("\n"),
   }));
 }
 
+// the notes of one video as they stand now: its words, the marks of its check and what he changed himself. The AI's reader takes them page by page (?notes=).
+export function notesFrom(doc) {
+  const v = doc.video, base = v.noted || v.saved, mine = doc.mine || {};
+  return notesOf(v, doc.lines, base).map((n, i) => { const m = mine[i + 1]; return { ...marked(n, doc.doubts || [], v.check), ...(m ? { pinned: !!m.pinned, ...(m.text ? { text: m.text } : {}), ...(m.edited ? { edited: m.edited } : {}) } : {}) }; }).map(titled);
+}
 const read = async (env, key, empty) => { const raw = await env.USER_DATA.get(key); return raw ? JSON.parse(raw) : empty; };
 async function index(env, k) { const d = await read(env, k.index, {}); return { videos: Array.isArray(d.videos) ? d.videos : [], queue: Array.isArray(d.queue) ? d.queue : [], better: d.better === true }; }
 async function shelve(env, k, change) {
-  let notes = change(await read(env, k.shelf, []));
+  let notes = change((await read(env, k.shelf, [])).map(titled));
   notes.sort((a, b) => b.created - a.created);
-  let size = 0; notes = notes.filter((n) => (size += n.text.length + 400) <= SHELF_BYTES);       // the newest stay in the notes when it is full; every video stays on its own page
+  let size = 0; notes = notes.filter((n) => (size += n.text.length + 400) <= SHELF_BYTES);       // the newest go with his notes, so that they open fast; every video stays on its own page and in ?notes=
   await env.USER_DATA.put(k.shelf, JSON.stringify(notes));
 }
 
 // ---------- his playlists ----------
-const NEVER = new Set(["private", "members", "age", "words", "refused", "removed", "gone"]), MONTH = 30 * 86400, MOST_LISTS = 200, MOST_ITEMS = 2000;
+const NEVER = new Set(["private", "members", "age", "words", "refused", "removed", "gone"]), MONTH = 30 * 86400, MOST_LISTS = 200, MOST_ITEMS = 20000, AWAKE = 15 * 60e3;
 const listsOf = async (env, k) => { const d = await read(env, k.lists, {}); return { at: +d.at || 0, lists: Array.isArray(d.lists) ? d.lists : [] }; };
 const failsOf = async (env, k) => { const d = await read(env, k.fails, {}); return { by: d.by || {}, pause: +d.pause || 0, why: d.why || "" }; };
 // where one video of a playlist stands: done | gone | failed (never again) | later (tried, once more in a while) | listen (no captions: its sound is written out after the rest) | waiting
@@ -136,16 +155,47 @@ async function countLists(env, k, ix, now) {
     return { ...l, ...c };
   }) };
 }
-// what his computer takes next: every ticked playlist's videos that are not in his brain yet, the newest first, the ones without captions last
-async function nextOf(env, k, ix, now) {
-  const L = await listsOf(env, k), on = L.lists.filter((l) => l.on); if (!on.length) return null;
-  const fails = await failsOf(env, k), has = new Set(ix.videos.map((v) => v.id)), all = new Map(), wait = new Set(ix.queue.map((q) => q.id));
-  for (const d of await Promise.all(on.map((l) => (l.kept ? read(env, k.list(l.id), null) : null)))) for (const [id, title, , published] of (d && d.items) || []) {
-    const s = stateOf(id, title, has, fails, now); if ((s === "waiting" || s === "listen") && !wait.has(id) && !all.has(id)) all.set(id, { id, title, published, listen: s === "listen" });
-  }
-  const items = [...all.values()].sort((a, b) => a.listen - b.listen || (b.published > a.published ? 1 : b.published < a.published ? -1 : 0));
-  return { n: items.length, items: items.slice(0, 12).map(({ id, title, listen }) => ({ id, title, listen })), pause: fails.pause > now ? fails.pause : 0, read: on.filter((l) => l.src === "link" && (!l.at || now - l.at > 20 * 3600e3) && (!l.tried || now - l.tried > 3 * 3600e3)).map((l) => l.id) };
+// What his devices take next: every ticked list's videos that are not in his brain yet. Playlists first, the newest video first; then the channels, a
+// video of each in turn, each from its newest; the ones without captions last. Two devices at work at once get different ones. me: {pc, kind} or null.
+async function nextOf(env, k, ix, now, me = null, seen = {}) {
+  const L = await listsOf(env, k), on = L.lists.filter((l) => l.on), find = await read(env, k.find, null), asks = find && !find.at && now - find.asked < 86400e3 ? [find.q] : [];
+  if (!on.length && !asks.length) return null;
+  const fails = await failsOf(env, k), has = new Set(ix.videos.map((v) => v.id)), all = new Set(), wait = new Set(ix.queue.map((q) => q.id)), own = [], turns = [], known = {};
+  const docs = await Promise.all(on.map((l) => (l.kept ? read(env, k.list(l.id), null) : null)));
+  docs.forEach((d, i) => {
+    const mine = []; if (d && d.items) known[on[i].id] = d.items.slice(0, 30).map((x) => x[0]);
+    for (const [id, title, , published] of (d && d.items) || []) { const s = stateOf(id, title, has, fails, now); if ((s === "waiting" || s === "listen") && !wait.has(id) && !all.has(id)) { all.add(id); mine.push({ id, title, published, listen: s === "listen" }); } }
+    if (on[i].channel) turns.push(mine); else own.push(...mine);
+  });
+  own.sort((a, b) => (b.published > a.published ? 1 : b.published < a.published ? -1 : 0));
+  for (let i = 0; turns.some((t) => i < t.length); i++) for (const t of turns) if (i < t.length) own.push(t[i]);
+  const items = [...own.filter((x) => !x.listen), ...(me && me.kind === "phone" ? [] : own.filter((x) => x.listen))];
+  const awake = me ? Object.keys(seen).filter((p) => p !== me.pc && now - seen[p].at < AWAKE).concat(me.pc).sort() : [], from = me ? awake.indexOf(me.pc) * 12 : 0;
+  const due = on.filter((l) => l.src === "link" && (!l.at || now - l.at > 20 * 3600e3) && (!l.tried || now - l.tried > 3 * 3600e3));
+  return { n: items.length, items: items.slice(from < items.length ? from : 0).slice(0, 12).map(({ id, title, listen }) => ({ id, title, listen })), pause: fails.pause > now ? fails.pause : 0,
+    read: due.filter((l) => LIST.test(l.id)).map((l) => l.id), ...(me ? { look: due.map((l) => ({ id: l.id, channel: !!l.channel, known: known[l.id] || [] })), find: asks } : {}) };
 }
+// ---------- his devices ----------
+// Which of them is awake, for the page ("your laptop was last on at …") and so that two never take the same video. A list written by two devices in
+// the same minute can lose a line; every video has a key of its own, so what is missing is put back a few times a day.
+async function device(env, k, url, ix, now, keep) {
+  const pc = url.searchParams.get("app"); if (!/^[a-z0-9]{4,16}$/.test(pc || "")) return null;
+  const me = { pc, kind: url.searchParams.get("kind") === "phone" ? "phone" : "laptop" }, d = await read(env, k.seen, {}), by = d.by || {}, had = by[pc];
+  let write = !had || now - had.at > 4 * 60e3;
+  if (env.USER_DATA.list && now - (d.swept || 0) > 6 * 3600e3) {
+    const has = new Set(ix.videos.map((v) => v.id)), fails = await failsOf(env, k), lost = []; let cursor;
+    do { const p = await env.USER_DATA.list({ prefix: k.all, cursor }); for (const x of p.keys) { const id = x.name.slice(k.all.length); if (!has.has(id) && (fails.by[id] || {}).kind !== "removed") lost.push(id); } cursor = p.list_complete ? null : p.cursor; } while (cursor);
+    const back = (await Promise.all(lost.slice(0, 200).map((id) => read(env, k.one(id), null)))).filter((x) => x && x.video);
+    if (back.length) { ix.videos = [...ix.videos, ...back.map((x) => rowOf(x.video))].sort((a, b) => b.saved - a.saved); await keep(); }
+    d.swept = now; write = true;
+  }
+  if (write) { for (const p of Object.keys(by)) if (now - by[p].at > 30 * 86400e3) delete by[p]; by[pc] = { at: now, kind: me.kind, v: str(url.searchParams.get("v"), 20) }; await env.USER_DATA.put(k.seen, JSON.stringify({ ...d, by })); }
+  return { me, by };
+}
+const rowOf = (v) => { const c = v.check; return c ? { ...v, check: { at: c.at, level: c.level, tries: c.tries, doubts: c.doubts, agree: c.agree, share: c.share } } : v; };
+const lastSeen = (by) => { const o = {}; for (const x of Object.values(by || {})) if (!o[x.kind] || x.at > o[x.kind].at) o[x.kind] = { at: x.at, v: x.v }; return o; };
+// which videos still want a check: the ones never looked at, and the next to be listened to (pasted ones first; three tries, hours apart)
+const todoOf = (ix, now) => ({ check: ix.videos.filter((v) => !v.check).slice(0, 40).map((v) => v.id), ear: ix.videos.filter((v) => !(v.check && v.check.level === 2) && (!v.check || !v.check.tries || (v.check.tries < 3 && now - v.check.at > 6 * 3600e3)) && /^en|^$/.test(String(v.lang || "").toLowerCase())).sort((a, b) => !!a.from - !!b.from).slice(0, 3).map(({ id, from, lang, check }) => ({ id, from, lang, check })) });
 // Google's own service, with the key his sign-in just gave. A key of an hour, never written down, and never in an answer or a log.
 class Said extends Error { constructor(kind, words) { super(words); this.kind = kind; } }
 async function google(ask, token, path, query) {
@@ -196,7 +246,7 @@ async function failed(env, k, id, f, now) {
 }
 // -> an answer when the request is about playlists, else null
 async function playlists(b, env, k, ix, say, now, ask) {
-  const L = await listsOf(env, k), save = () => env.USER_DATA.put(k.lists, JSON.stringify(L)), all = async () => { const c = await countLists(env, k, ix, now); return { at: c.L.at, lists: c.rows, pause: c.fails.pause > now ? c.fails.pause : 0 }; };
+  const L = await listsOf(env, k), save = () => env.USER_DATA.put(k.lists, JSON.stringify(L)), all = async () => { const c = await countLists(env, k, ix, now); return { at: c.L.at, lists: c.rows, pause: c.fails.pause > now ? c.fails.pause : 0, seen: lastSeen((await read(env, k.seen, {})).by) }; };
   const find = (id) => L.lists.find((l) => l.id === id), bad = () => say(400, { error: "that is not a playlist" });
   if (b.google) {
     const token = String(b.google.token || ""), id = b.google.list;
@@ -212,24 +262,43 @@ async function playlists(b, env, k, ix, say, now, ask) {
     } catch (e) { return e instanceof Said ? say(409, { error: e.message, kind: e.kind }) : say(502, { error: "Google did not answer. Try again in a moment.", kind: "google" }); }
   }
   if ("addlist" in b) {
-    const id = String(b.addlist); if (!LIST.test(id) || id.length < 13) return bad();
-    if (!find(id)) { if (L.lists.length >= MOST_LISTS) return say(409, { error: "Your list of playlists is full." }); L.lists.push({ id, title: "", n: 0, privacy: "", on: true, src: "link" }); } else find(id).on = true;
+    let id = String(b.addlist), channel = b.channel === true; if (/^UC[A-Za-z0-9_-]{22}$/.test(id)) { id = "UU" + id.slice(2); channel = true; } if (NAMED.test(id) || /^UU/.test(id)) channel = true;
+    if (!NAMED.test(id) && (!LIST.test(id) || id.length < 13)) return bad();
+    const name = id.toLowerCase(), l = L.lists.find((x) => x.id === id || (x.name && x.name === name));
+    if (!l) { if (L.lists.length >= MOST_LISTS) return say(409, { error: "Your list of playlists is full." }); L.lists.push({ id, title: str(b.title, 200) || (NAMED.test(id) ? id.replace(/^(c|user)\//, "") : ""), n: 0, privacy: "", on: true, src: "link", ...(channel ? { channel: true } : {}), ...(NAMED.test(id) ? { name } : {}) }); } else l.on = true;
     await save(); return say(200, await all());
   }
+  if ("find" in b) {
+    const q = str(b.find, 100); if (q.length < 2) return say(400, { error: "Type a channel’s name." });
+    const f = { q, asked: now, at: 0, matches: [], why: "" }; await env.USER_DATA.put(k.find, JSON.stringify(f)); return say(200, f);
+  }
+  if (b.found) {
+    const f = await read(env, k.find, null); if (!f || f.q !== str(b.found.q, 100)) return say(200, { ok: true });
+    const m = (Array.isArray(b.found.matches) ? b.found.matches : []).filter((x) => x && (/^UC[A-Za-z0-9_-]{22}$/.test(x.id) || (LIST.test(x.id) && x.id.length > 12))).slice(0, 20);
+    Object.assign(f, { at: now, why: str(b.found.why, 300), matches: m.map((x) => ({ id: x.id, kind: /^UC/.test(x.id) ? "channel" : "playlist", title: str(x.title, 200), by: str(x.by, 100), about: str(x.about, 120) })) });
+    await env.USER_DATA.put(k.find, JSON.stringify(f)); return say(200, f);
+  }
   if (b.pick) { const l = find(String(b.pick.id)); if (!l) return bad(); l.on = b.pick.on === true; await save(); return say(200, await all()); }
-  if ("droplist" in b) { const id = String(b.droplist); if (!LIST.test(id)) return bad(); L.lists = L.lists.filter((l) => l.id !== id); await env.USER_DATA.delete(k.list(id)); await save(); return say(200, await all()); }
-  if (b.page) {                                                                                 // a playlist anyone with its link may see, read by the app from its own page
-    const l = find(String(b.page.id)); if (!l) return bad();
+  if ("droplist" in b) { const id = String(b.droplist); if (!LIST.test(id) && !NAMED.test(id)) return bad(); L.lists = L.lists.filter((l) => l.id !== id); await env.USER_DATA.delete(k.list(id)); await save(); return say(200, await all()); }
+  if (b.page) {                                                                                 // a playlist or channel anyone may see, read by one of his devices from its own page
+    let l = find(String(b.page.id)); if (!l) return bad();
     if (!Array.isArray(b.page.items)) { l.tried = now; l.why = str(b.page.why, 300); await save(); return say(200, { ok: true }); }
-    const items = [...new Map(b.page.items.filter((x) => Array.isArray(x) && ID.test(x[0])).slice(0, MOST_ITEMS).map((x) => [x[0], [x[0], str(x[1], 300), str(x[2], 200), "", Math.max(0, Math.round(+x[3] || 0))]])).values()];
-    await keepItems(env, k, L, l.id, items, now, l.src === "link" ? { title: str(b.page.title, 200) || l.title || l.id } : {}); return say(200, { ok: true, kept: items.length });
+    const as = String(b.page.as || "");
+    if (NAMED.test(l.id)) {                                                                     // now it is known which channel the name stands for
+      if (!/^UU[A-Za-z0-9_-]{22}$/.test(as)) return say(400, { error: "which channel is it?" });
+      const other = find(as); if (other) { other.on = other.on || l.on; other.name = l.name; L.lists = L.lists.filter((x) => x !== l); l = other; } else l.id = as;
+    }
+    const got = b.page.items.filter((x) => Array.isArray(x) && ID.test(x[0])).map((x) => [x[0], str(x[1], 200), l.channel ? "" : str(x[2], 200), "", Math.max(0, Math.round(+x[3] || 0))]);
+    const old = b.page.part ? ((await read(env, k.list(l.id), null)) || {}).items || [] : [];
+    const items = [...new Map([...got, ...old].map((x) => [x[0], x])).values()].slice(0, MOST_ITEMS), title = str(b.page.title, 200).replace(/^Uploads from (?=.)/, "");
+    await keepItems(env, k, L, l.id, items, now, l.src === "link" ? { title: (l.channel && title) || (l.channel ? l.title : title) || l.title || l.id } : {}); return say(200, { ok: true, kept: items.length });
   }
   if (b.hold) { const F = await failsOf(env, k); F.pause = now + Math.max(0, Math.min(24 * 3600e3, +b.hold.ms || 0)); F.why = str(b.hold.why, 200); await env.USER_DATA.put(k.fails, JSON.stringify(F)); return say(200, { ok: true }); }
   return null;
 }
 
 // for GET /brain: his notes, and the videos after them. A fault here never costs him his own notes.
-export async function videoNotes(env, who) { try { const n = await read(env, keys(who).shelf, []); return Array.isArray(n) ? n : []; } catch (_) { return []; } }
+export async function videoNotes(env, who) { try { const n = await read(env, keys(who).shelf, []); return Array.isArray(n) ? n.map(titled) : []; } catch (_) { return []; } }
 export const isVideoNote = (id) => /^yt-[A-Za-z0-9_-]{11}-\d+$/.test(String(id || ""));
 async function drop(env, k, id) {
   const ix = await index(env, k);
@@ -250,6 +319,7 @@ export async function takeVideoWrites(env, who, body) {
   if (got.length) {
     const by = new Map(got.map((n) => [n.id, n]));
     await shelve(env, k, (all) => all.map((n) => { const g = by.get(n.id); return g ? { ...n, pinned: !!g.pinned, text: String(g.text || n.text).slice(0, PART_CHARS * 2), ...(g.edited ? { edited: +g.edited } : {}) } : n; }));
+    for (const n of got) { const [, id, part] = /^yt-(.{11})-(\d+)$/.exec(n.id), doc = await read(env, k.one(id), null); if (doc) { doc.mine = { ...doc.mine, [part]: { pinned: !!n.pinned, ...(n.text ? { text: String(n.text).slice(0, PART_CHARS * 2) } : {}), ...(n.edited ? { edited: +n.edited } : {}) } }; await env.USER_DATA.put(k.one(id), JSON.stringify(doc)); } }
     mine = true;
   }
   return mine;
@@ -265,13 +335,24 @@ export async function brainVideos(request, env, url, { resolveIdentity, storeFor
   if (request.method === "GET") {
     const id = url.searchParams.get("id");
     const list = url.searchParams.get("list");
-    if (url.searchParams.get("lists") !== null) { const c = await countLists(env, k, await index(env, k), now()); return say(200, { at: c.L.at, lists: c.rows, pause: c.fails.pause > now() ? c.fails.pause : 0 }); }
+    if (url.searchParams.get("lists") !== null) { const c = await countLists(env, k, await index(env, k), now()); return say(200, { at: c.L.at, lists: c.rows, pause: c.fails.pause > now() ? c.fails.pause : 0, seen: lastSeen((await read(env, k.seen, {})).by) }); }
     if (list !== null) {
-      if (!LIST.test(list)) return say(400, { error: "that is not a playlist" });
+      if (!LIST.test(list) && !NAMED.test(list)) return say(400, { error: "that is not a playlist" });
       const [d, ix, F] = await Promise.all([read(env, k.list(list), null), index(env, k), failsOf(env, k)]), has = new Set(ix.videos.map((v) => v.id));
-      return d ? say(200, { list, items: d.items.map(([i, title, channel, published, seconds]) => ({ id: i, title, channel, published, seconds, state: stateOf(i, title, has, F, now()), why: (F.by[i] || {}).why || "" })) }) : say(404, { error: "not read yet" });
+      const from = Math.max(0, parseInt(url.searchParams.get("from"), 10) || 0);
+      return d ? say(200, { list, n: d.items.length, items: d.items.slice(from, from + 1000).map(([i, title, channel, published, seconds]) => ({ id: i, title, channel, published, seconds, state: stateOf(i, title, has, F, now()), why: (F.by[i] || {}).why || "" })) }) : say(404, { error: "not read yet" });
     }
-    if (id === null) { const ix = await index(env, k); return say(200, { ...ix, work: await read(env, k.work, null), next: await nextOf(env, k, ix, now()).catch(() => null) }); }
+    if (url.searchParams.get("find") !== null) return say(200, (await read(env, k.find, null)) || { q: "", matches: [] });
+    if (url.searchParams.get("notes") !== null) {                                                // oldest change first, so a page keeps its place while new videos come in
+      const since = +url.searchParams.get("since") || 0, from = Math.max(0, parseInt(url.searchParams.get("notes"), 10) || 0), all = (await index(env, k)).videos.map((v) => [v.noted || v.saved, v.id]).filter((x) => x[0] > since).sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1));
+      const notes = []; let at = from, size = 0;
+      while (at < all.length && at - from < 60 && size < 3000000) { const docs = await Promise.all(all.slice(at, at + 10).map((x) => read(env, k.one(x[1]), null))); for (const doc of docs) if (doc) for (const n of notesFrom(doc)) { notes.push(n); size += n.text.length; } at += docs.length; }
+      return say(200, { notes, videos: all.length, next: at < all.length ? String(at) : null });
+    }
+    if (id === null) {
+      const ix = await index(env, k), t = now(), dev = await device(env, k, url, ix, t, () => env.USER_DATA.put(k.index, JSON.stringify(ix))), by = dev ? dev.by : (await read(env, k.seen, {})).by || {}, from = Math.max(0, parseInt(url.searchParams.get("videos"), 10) || 0);
+      return say(200, { ...ix, videos: ix.videos.slice(from, from + ROWS), total: ix.videos.length, seen: lastSeen(by), work: await read(env, k.work, null), ...(dev ? { todo: todoOf(ix, t) } : {}), next: await nextOf(env, k, ix, t, dev && dev.me, by).catch(() => null) });
+    }
     if (!ID.test(id)) return say(400, { error: "that is not a video" });
     const doc = await read(env, k.one(id), null);
     return doc ? say(200, doc) : say(404, { error: "not written out yet" });
@@ -308,7 +389,9 @@ export async function brainVideos(request, env, url, { resolveIdentity, storeFor
     if (!doc || !was) return say(404, { error: "not written out yet" });
     if (doc.video.check && doc.video.check.level === 2 && !c.second) return say(200, { ok: true, check: doc.video.check });   // a full check is not undone by a small one
     const doubts = doubtsOf(doc.lines, c.doubts), check = checkOf(c, doubts, now(), doc.video.check);
-    doc.video.check = check; doc.doubts = doubts; was.check = { at: check.at, level: check.level, tries: check.tries, doubts: check.doubts, agree: check.agree, share: check.share };
+    const lines0 = JSON.stringify(notesFrom(doc).map((n) => n.doubt || []));
+    doc.video.check = check; doc.doubts = doubts; if (JSON.stringify(notesFrom(doc).map((n) => n.doubt || [])) !== lines0) was.noted = doc.video.noted = check.at;
+    was.check = { at: check.at, level: check.level, tries: check.tries, doubts: check.doubts, agree: check.agree, share: check.share };
     await env.USER_DATA.put(k.one(id), JSON.stringify(doc));
     await shelve(env, k, (all) => all.map((x) => {
       if (x.video !== id) return x;
@@ -323,7 +406,10 @@ export async function brainVideos(request, env, url, { resolveIdentity, storeFor
   const s = b.save;
   if (!s || typeof s !== "object" || !ID.test(String(s.id))) return say(400, { error: "send one thing to do" });
   const had = await read(env, k.one(s.id), null);
-  if (had && ix.videos.some((v) => v.id === s.id)) return say(200, { ...had, already: true });    // the same link again: the note that is there
+  if (had) {                                                                                    // the same link again: the note that is there, back on the list if a line of it was lost
+    if (!ix.videos.some((v) => v.id === s.id)) ix.videos = [rowOf(had.video), ...ix.videos]; else if (!ix.queue.some((q) => q.id === s.id)) return say(200, { ...had, already: true });
+    ix.queue = ix.queue.filter((q) => q.id !== s.id); await keep(); return say(200, { ...had, already: true });
+  }
   const ls = lines(s.segs);
   const words = ls.reduce((n, l) => n + l[1].split(" ").length, 0);
   if (words < 5) return say(422, { error: "there are no words in this video" });

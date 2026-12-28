@@ -11,12 +11,11 @@ const fs = require('fs');
 const { Readable } = require('stream');
 const { ModelFiles } = require('./modelfiles');
 const Check = require('../shared/transcript-check.js');
+const { ID, LIST, NAMED, due, saveOf, work, names, lists } = require('../shared/list-work.js');
 
-const ID = /^[A-Za-z0-9_-]{11}$/;
 const YT = /(^|\.)(youtube\.com|youtube-nocookie\.com|ytimg\.com|googlevideo\.com|google\.com|gstatic\.com|ggpht\.com|googleapis\.com|doubleclick\.net)$/;
 const WRITER = 'https://writer.justhodl.invalid/';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm' };
-const LIST = /^(?:PL|UU|FL|OL)[A-Za-z0-9_-]{10,60}$/;
 const LARGE = 'istupakov/parakeet-tdt-0.6b-v2-onnx', LARGE_BYTES = 6.8e8;
 const SLEPT = 90 * 1000, SPEED = 1, KEEP_MS = 6 * 3600 * 1000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -41,10 +40,10 @@ class Videos {
     for (const [k, j] of this.jobs) if (j.over && Date.now() - j.over > KEEP_MS) this.jobs.delete(k);
     const ear = opt.listen === 'only', key = ear ? id + '/ear' : id, heard = ear && this.jobs.get(id);
     if (heard && heard.over && heard.result.how === 'listened' && heard.result.second.length) return heard.promise;                            // just listened to with both models
-    if (!ear) for (const j of this.jobs.values()) if (j.ear && !j.over) j.stopped = true;
+    if (!ear) for (const j of this.jobs.values()) if ((j.ear || (j.low && !opt.low)) && !j.over && j.id !== id) j.stopped = true;   // one he asks for himself goes before the checks, the playlists and the channels
     const had = this.jobs.get(key);
     if (had && (!had.over || (had.result.stage === 'done'))) { if (onStep && !had.over) { had.ears.add(onStep); onStep(had.at); } return had.promise; }
-    const job = { id, ear, ears: new Set(onStep ? [onStep] : []), at: { id, stage: 'waiting' }, stopped: false, over: 0, result: null };
+    const job = { id, ear, low: !!opt.low, ears: new Set(onStep ? [onStep] : []), at: { id, stage: 'waiting' }, stopped: false, over: 0, result: null };
     const say = (x) => { job.at = { id, ...x }; for (const f of job.ears) { try { f(job.at); } catch (e) { job.ears.delete(f); } } };
     this.jobs.set(key, job);
     job.promise = this.chain.then(() => (job.stopped ? { stage: 'refused', kind: 'stopped', why: 'Stopped.' } : this.run(job, opt, say)))
@@ -85,7 +84,7 @@ class Videos {
     return (this.ytSes = s);
   }
   stand(rq) {
-    const u = new URL(rq.url), f = u.pathname === '/watch' ? 'watch.html' : u.pathname === '/playlist' ? 'playlist.html' : path.basename(u.pathname) === 'timedtext' ? 'timedtext.json' : path.basename(u.pathname);
+    const u = new URL(rq.url), f = u.pathname === '/watch' ? 'watch.html' : u.pathname === '/playlist' ? 'playlist.html' : u.pathname === '/results' ? 'results.html' : /^\/@/.test(u.pathname) ? 'channel.html' : path.basename(u.pathname) === 'timedtext' ? 'timedtext.json' : path.basename(u.pathname);
     try { return new Response(fs.readFileSync(path.join(this.standIn, f)), { headers: { 'content-type': f.endsWith('.html') ? 'text/html' : f.endsWith('.wav') ? 'audio/wav' : 'application/json' } }); } catch (e) { return new Response('', { status: 404 }); }
   }
   // the writing page: its files come from the app, the speech model from this computer's disk (modelfiles.js), and nothing else is reachable
@@ -116,27 +115,44 @@ class Videos {
     return { w, look: async () => ({ ...JSON.parse(await w.webContents.executeJavaScript('jhWriter.look()')), ...(this.model ? this.model.progress() : {}) }), call: (f, x) => w.webContents.executeJavaScript(`jhWriter.${f}(${x === undefined ? '' : JSON.stringify(x)})`) };
   }
 
-  // the videos of a playlist that anyone with its link may see -> {stage:'done', title, items:[[id, title, channel, seconds]]} or {stage:'refused', kind, why}
-  list(id) {
-    if (!LIST.test(String(id))) return Promise.resolve({ stage: 'refused', kind: 'address', why: 'That is not a playlist.' });
-    const p = this.chain.then(() => this.readList(String(id))).catch((e) => ({ stage: 'refused', kind: 'fault', why: 'The app could not read this playlist: ' + String(e && e.message || e).slice(0, 160) }));
-    this.chain = p.then((r) => { this.log(`playlist ${r.stage} ${r.kind || (r.items || []).length}`); });
+  // the videos of a playlist anyone may see -> {stage:'done', title, items:[[id, title, channel, seconds]], part} or {stage:'refused', kind, why}
+  // known: ids he has already, so that a list read before is read only down to them. A channel by its name (@name): which one it is, then all it put up.
+  list(id, known = []) {
+    if (!LIST.test(String(id)) && !NAMED.test(String(id))) return Promise.resolve({ stage: 'refused', kind: 'address', why: 'That is not a playlist.' });
+    return this.turn(async () => {
+      if (LIST.test(id)) return this.page('playlist?list=' + id + '&hl=en', known);
+      const c = await this.page(id.split('/').map(encodeURIComponent).join('/').replace(/^%40/, '@') + '?hl=en'); if (c.stage !== 'channel') return c;
+      const l = await this.page('playlist?list=UU' + c.id.slice(2) + '&hl=en', known); return l.stage === 'done' ? { ...l, as: 'UU' + c.id.slice(2), title: c.title } : l;
+    }, (r) => `playlist ${r.stage} ${r.kind || (r.items || []).length}`);
+  }
+  // the channels and playlists with a name, as YouTube's own search shows them, for him to pick from
+  find(q) {
+    return this.turn(async () => {
+      const at = (sp) => this.page('results?search_query=' + encodeURIComponent(String(q).slice(0, 100)) + '&sp=' + sp + '&hl=en'), a = await at('EgIQAg%3D%3D'); if (a.stage !== 'found') return a;
+      const b = await at('EgIQAw%3D%3D'); return { stage: 'found', matches: [...a.matches.filter((m) => /^UC/.test(m.id)).slice(0, 6), ...(b.matches || []).filter((m) => /^PL/.test(m.id)).slice(0, 6)] };
+    }, (r) => `name looked up: ${r.kind || (r.matches || []).length}`);
+  }
+  turn(f, say) {
+    const p = this.chain.then(f).catch((e) => ({ stage: 'refused', kind: 'fault', why: 'The app could not read this page: ' + String(e && e.message || e).slice(0, 160) }));
+    this.chain = p.then((r) => { this.log(say(r)); });
     return p;
   }
-  async readList(id) {
-    const w = this.window(this.youtube()), js = (s) => w.webContents.executeJavaScript(s, true), start = Date.now(); let failed = '';
+  async page(at, known = []) {
+    const w = this.window(this.youtube()), js = (s) => w.webContents.executeJavaScript(s, true); let failed = '', start = Date.now(), n = -1, grew = Date.now();
     w.webContents.on('will-navigate', (e, url) => { try { if (!YT.test(new URL(url).hostname)) e.preventDefault(); } catch (x) { e.preventDefault(); } });
     w.webContents.on('did-fail-load', (e, code, text, u, main) => { if (main && code !== -3) failed = text || String(code); });
     try {
-      w.loadURL('https://www.youtube.com/playlist?list=' + id + '&hl=en').catch(() => {});
-      while (Date.now() - start < 240000) {
+      w.loadURL('https://www.youtube.com/' + at).catch(() => {});
+      // a channel of thousands takes as long as it takes; only a list that stands still is given up
+      while (Date.now() - grew < 90000 && Date.now() - start < 3600000) {
         await sleep(this.standIn ? 200 : 1200);
         if (failed) return { stage: 'refused', kind: 'net', why: 'This computer could not reach YouTube (' + failed + ').' };
-        const raw = await js(`location.pathname==='/playlist'&&document.body?(${this.standIn ? 'window.__jhListQuick=800,' : ''}window.__jhList||(0,eval)(${JSON.stringify(this.lister)}),__jhList.look()):''`).catch(() => '');
+        const raw = await js(`/(^|\\.)youtube\\.com$/.test(location.hostname)&&document.body&&document.readyState!=='loading'?(${this.standIn ? 'window.__jhListQuick=800,' : ''}window.__jhListKnown=${JSON.stringify(known)},window.__jhList||(0,eval)(${JSON.stringify(this.lister)}),__jhList.look()):''`).catch(() => '');
         const r = raw ? JSON.parse(raw) : null; if (r && r.stage !== 'reading') return r;
-        if (!r && Date.now() - start > 45000) return { stage: 'refused', kind: 'net', why: 'YouTube did not open the playlist on this computer.' };
+        if (!r && Date.now() - start > 45000) return { stage: 'refused', kind: 'net', why: 'YouTube did not open on this computer.' };
+        if (r && r.n > n) { n = r.n; grew = Date.now(); }
       }
-      return { stage: 'refused', kind: 'stuck', why: 'Reading the playlist took too long.' };
+      return { stage: 'refused', kind: 'stuck', why: 'Reading the list took too long.' };
     } finally { if (!w.isDestroyed()) w.destroy(); }
   }
   async run(job, opt, say) {
@@ -225,16 +241,10 @@ class Videos {
 
 function keep(k, r) { if (r.segs) { k.segs.push(...r.segs); k.second.push(...(r.second || [])); k.by = k.by === 'whisper' ? k.by : r.by || k.by; k.lang = k.lang || r.lang || ''; k.note = k.note || r.note || ''; } return k; }
 
-// Which videos of the waiting list the app takes now: not the ones that can never be read, and the others at most three times, hours apart.
-const NEVER = new Set(['private', 'members', 'age', 'words', 'address', 'refused', 'stopped']);
-function due(queue, now = Date.now()) {
-  return (Array.isArray(queue) ? queue : []).filter((q) => q && ID.test(q.id) && !NEVER.has(q.kind) && (q.tries || 0) < 3 && (!q.tried || now - q.tried > 6 * 3600 * 1000)).sort((a, b) => (a.asked || 0) - (b.asked || 0));
-}
-
 // The list a phone (or a page closed too early) left behind: looked at every few minutes through one of the site's own open pages,
 // which is where the owner's sign-in lives. exec(js) runs in such a page.
 class VideoQueue {
-  constructor({ videos, exec, log, session = async () => null, everyMs = 10 * 60 * 1000, freeGb = () => 99, away = () => false, diskGb = () => 99, settleMs = 8000, restMs = 75 * 1000 }) { this.restMs = restMs; Object.assign(this, { videos, exec, log, session, everyMs, freeGb, away, diskGb, settleMs }); this.busy = false; this.own = null; this.pc = require('crypto').randomBytes(4).toString('hex'); this.told = ''; this.toldAt = 0; }
+  constructor({ videos, exec, log, session = async () => null, everyMs = 10 * 60 * 1000, freeGb = () => 99, away = () => false, diskGb = () => 99, settleMs = 8000, restMs = 75 * 1000, version = '' }) { this.restMs = restMs; this.version = version; this.took = new Set(); Object.assign(this, { videos, exec, log, session, everyMs, freeGb, away, diskGb, settleMs }); this.busy = false; this.own = null; this.pc = require('crypto').randomBytes(4).toString('hex'); this.told = ''; this.toldAt = 0; }
   start() { this.first = setTimeout(() => this.look(), 60 * 1000); this.timer = setInterval(() => this.look(), this.everyMs); }
   stop() { clearTimeout(this.first); clearInterval(this.timer); }
   async call(method, body, query = '') {
@@ -245,51 +255,32 @@ class VideoQueue {
     this.own = await this.session();
     return own() ? ask(own()) : r;
   }
+  // the list as his devices ask for it: the store then knows this computer is awake, and gives two of them different videos
+  mine() { return this.call('GET', undefined, `?app=${this.pc}&kind=laptop&v=${encodeURIComponent(this.version)}`); }
   async look() {
-    if (this.busy) return 0; this.busy = true; let n = 0;
+    if (this.busy) { this.again = true; return 0; } this.busy = true; let n = 0;
     try {
-      const r = await this.call('GET');
+      const r = await this.mine();
       if (r && r.ok) this.videos.better = r.doc.better === true;
       for (const q of r && r.ok ? due(r.doc.queue) : []) {
         const v = await this.videos.read(q.id, { listen: true });
         if (v.stage === 'done') { const s = await this.call('PUT', { save: saveOf(v) }); if (s && s.ok) n++; else this.log(`video not saved: ${s && s.status}`); } else if (v.kind !== 'net') await this.call('PUT', { failed: q.id, why: v.why, kind: v.kind });
       }
-      const doc = r && r.ok ? (n ? ((await this.call('GET')) || {}).doc : r.doc) : null;
+      const doc = r && r.ok ? (n ? ((await this.mine()) || {}).doc : r.doc) : null;
       // one video he pasted himself is checked against its sound, then his playlists go on; a playlist's own videos are checked once all its words are in
-      const next = doc && doc.next && !doc.next.pause && (doc.next.n || doc.next.read.length) ? doc.next : null;
+      const next = work(doc);
+      if (next) await names(this, next);
       if (doc) await this.checks(doc, !!next);
-      if (next) n += await this.lists(next);
+      if (next) n += await lists(this, next);
     } catch (e) { this.log(`video list ${e && e.message}`); }
-    this.busy = false; return n;
-  }
-  // His ticked playlists: a few videos at each look with a rest in between, as somebody watching would. When YouTube asks for a proof that
-  // nobody is a robot, or two in a row do not open, the playlists rest for hours; nothing is tried to get round it.
-  async lists(next) {
-    let n = 0, bad = 0;
-    for (const id of next.read.slice(0, 3)) { const p = await this.videos.list(id); if (p.kind === 'net') return n; await this.call('PUT', { page: p.stage === 'done' ? { id, title: p.title, items: p.items } : { id, why: p.why } }); if (p.kind === 'bot') { await this.call('PUT', { hold: { why: p.why, ms: 6 * 3600e3 } }); return n; } if (p.stage === 'done') next = { ...next, n: next.n + 1 }; }
-    // two computers of his start at different places of the same list
-    const at = next.items.length > PER_LOOK ? parseInt(this.pc, 16) % next.items.length : 0;
-    for (const q of [...next.items.slice(at), ...next.items.slice(0, at)].slice(0, PER_LOOK)) {
-      if (this.videos.state().some((j) => !j.over && !j.checking)) return n;                      // he is writing out one himself
-      if (q.listen && this.videos.room(true)) return n;
-      const v = await this.videos.read(q.id, { listen: q.listen === true });
-      if (v.stage === 'done') { const s = await this.call('PUT', { save: { ...saveOf(v), from: 'playlist' } }); bad = 0; if (s && s.ok) n++; else { this.log(`playlist video not saved: ${s && s.status}`); if (!s || s.status !== 422) return n; await this.call('PUT', { failed: q.id, why: 'There are no words in this video.', kind: 'words' }); } } else {
-        if (v.kind === 'net' || v.kind === 'stopped') return n;
-        if (v.kind === 'bot') { await this.call('PUT', { hold: { why: v.why, ms: 6 * 3600e3 } }); return n; }
-        await this.call('PUT', { failed: q.id, why: v.why, kind: v.kind });
-        if (['load', 'captions', 'stuck', 'step', 'advert'].includes(v.kind) && ++bad >= 2) { await this.call('PUT', { hold: { why: 'Two videos in a row did not open.', ms: 3 * 3600e3 } }); return n; }
-      }
-      if (q.listen) return n;                                                                   // that one took its whole length
-      await sleep(this.restMs + Math.random() * this.restMs / 2);
-    }
-    return n;
+    this.busy = false; if (this.again) { this.again = false; setTimeout(() => this.look(), 500); } return n;
   }
   // Is it written down right? First what needs no listening (does the text reach over the whole video, terms with a known spelling),
   // for every video; then one video is listened to and compared, when the larger model is there to do it.
   async checks(doc, soon = false) {
-    const all = (doc && doc.videos) || [];
-    for (const v of all.filter((x) => !x.check).slice(0, 40)) { const d = await this.call('GET', undefined, '?id=' + v.id); if (d && d.ok) await this.call('PUT', { check: quickCheck(d.doc) }); }
-    const v = this.videos.better && unchecked(all)[0]; if (!v || (soon && v.from)) return;
+    const all = (doc && doc.videos) || [], todo = doc && doc.todo;
+    for (const v of todo ? todo.check.map((id) => ({ id })) : all.filter((x) => !x.check).slice(0, 40)) { const d = await this.call('GET', undefined, '?id=' + v.id); if (d && d.ok) await this.call('PUT', { check: quickCheck(d.doc) }); }
+    const v = this.videos.better && unchecked(todo ? todo.ear : all)[0]; if (!v || (soon && v.from)) return;
     const w = doc.work; if (w && w.pc && w.pc !== this.pc && w.stage !== 'waiting' && Date.now() - w.at < 10 * 60000) return;   // another computer of his is at it
     const wait = (why) => this.tell({ id: v.id, stage: 'waiting', why });
     if (this.diskGb() < 3) return wait('disk');
@@ -316,7 +307,6 @@ class VideoQueue {
 // aside programs nobody looks at (measured by the coding practice, desktop/README.md), and more so while he is away.
 const FREE_GB = 1.8, AWAY_GB = 1.2;
 // which videos still wait for their second reading: at most three tries each, hours apart, the newest video first
-const PER_LOOK = 5;
 const unchecked = (videos, now = Date.now()) => (videos || []).filter((v) => v && ID.test(v.id) && !(v.check && v.check.level === 2) && (!v.check || !v.check.tries || (v.check.tries < 3 && now - v.check.at > 6 * 3600 * 1000)) && /^en|^$/.test(String(v.lang || '').toLowerCase())).sort((a, b) => !!a.from - !!b.from);
 const passages = (lines, list) => list.map((d) => ({ ...d, passage: Check.passage(String(lines[d.line][1]), d.from, d.to, 300) }));
 function quickCheck(doc) { return { id: doc.video.id, doubts: passages(doc.lines, Check.terms(doc.lines)), cover: Check.cover(doc.lines, doc.video.seconds) }; }
@@ -331,7 +321,6 @@ function fullCheck(doc, ear) {
   const terms = Check.terms(L).filter((t) => !list.some((d) => d.line === t.line && d.from < t.to && d.to > t.from));
   return { id: v.id, doubts: passages(L, [...list, ...terms]), agree: c.agree, compared: c.compared, second: same ? 'Whisper base' : 'Parakeet and Whisper base', cover: Check.cover(L, v.seconds, ear.segs) };
 }
-const saveOf = (v) => ({ id: v.meta.id, title: v.meta.title, channel: v.meta.channel, published: v.meta.published, seconds: v.meta.seconds, lang: v.lang, auto: v.auto, how: v.how, segs: v.segs });
 // runs in the page
 async function api(method, body, own, query) {
   let t = own || '';
@@ -342,4 +331,4 @@ async function api(method, body, own, query) {
   return { ok: r.ok, status: r.status, doc: await r.json().catch(() => null) };
 }
 
-module.exports = { Videos, VideoQueue, due, saveOf, unchecked, quickCheck, fullCheck, ID, LIST };
+module.exports = { Videos, VideoQueue, due, saveOf, unchecked, quickCheck, fullCheck, ID, LIST, NAMED };

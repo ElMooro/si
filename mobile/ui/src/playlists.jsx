@@ -9,11 +9,12 @@ import { about, listLine, toGo, SAYS, BLOCKED, TESTERS } from './lib/video.js';
 
 const API_PAGE = 'https://console.cloud.google.com/apis/library/youtube.googleapis.com?project=grok-458714';
 function One({ list, ask, open }) {
-  const [d, set] = useState(null); useEffect(() => { ask('GET', '?list=' + list.id).then((r) => set(r.status === 200 ? r.doc : { err: r.status }), () => set({ err: 1 })); }, []);
+  const [d, set] = useState(null), get = (from) => ask('GET', '?list=' + encodeURIComponent(list.id) + (from ? '&from=' + from : '')); useEffect(() => { get(0).then((r) => set(r.status === 200 ? r.doc : { err: r.status }), () => set({ err: 1 })); }, []);
+  const more = () => get(d.items.length).then((r) => { if (r.status === 200) set((o) => ({ ...o, items: [...o.items, ...r.doc.items] })); }, () => toast('No answer right now'));
   if (!d) return <div class="sec"><Skel n={6} /></div>;
-  if (d.err) return <Empty title={d.err === 404 ? 'Not read yet' : 'No answer right now'}>{d.err === 404 ? (list.src === 'link' ? 'Your computer reads it when JustHodl is open there.' : 'Press Update to read it again.') : 'Try again in a moment.'}</Empty>;
-  return <div class="sec"><div class="card">{d.items.slice(0, 500).map((v) => { const s = SAYS[v.state] + (v.state === 'failed' && v.why ? ': ' + v.why : ''), in_ = <div class="m"><b>{v.title || 'A video that is not there any more'}</b><small class="wrap">{[about(v), s].filter(Boolean).join(' · ')}</small></div>;
-    return v.state === 'done' ? <button class="row" key={v.id} onClick={() => open(v)}>{in_}<Icon n="next" style="width:16px;color:var(--dim)" /></button> : <div class="row" key={v.id}>{in_}</div>; })}</div>{d.items.length > 500 ? <p class="mut" style="margin-top:10px">The first 500 of {d.items.length.toLocaleString('en-US')}.</p> : null}</div>;
+  if (d.err) return <Empty title={d.err === 404 ? 'Not read yet' : 'No answer right now'}>{d.err === 404 ? (list.src === 'link' ? 'It is read as soon as JustHodl is open on your computer or phone.' : 'Press Update to read it again.') : 'Try again in a moment.'}</Empty>;
+  return <div class="sec"><div class="card">{d.items.map((v) => { const s = SAYS[v.state] + (v.state === 'failed' && v.why ? ': ' + v.why : ''), in_ = <div class="m"><b>{v.title || 'A video that is not there any more'}</b><small class="wrap">{[about(v), s].filter(Boolean).join(' · ')}</small></div>;
+    return v.state === 'done' ? <button class="row" key={v.id} onClick={() => open(v)}>{in_}<Icon n="next" style="width:16px;color:var(--dim)" /></button> : <div class="row" key={v.id}>{in_}</div>; })}</div>{d.n > d.items.length ? <button class="btn line" onClick={more}>Show more, {(d.n - d.items.length).toLocaleString('en-US')} left</button> : null}</div>;
 }
 export function Playlists({ ask, open }) {
   const [d, set] = useState(null), [say, tell] = useState(''), [off, setOff] = useState(false), [sent, setSent] = useState(false), k = useSignal(tube), live = useRef(true);
@@ -34,13 +35,14 @@ export function Playlists({ ask, open }) {
   const pick = async (l) => { const on = !l.on; set((o) => ({ ...o, lists: o.lists.map((x) => (x.id === l.id ? { ...x, on } : x)) })); buzz('tick'); try { const r = await ask('PUT', '', { pick: { id: l.id, on } }); if (r.status !== 200) throw new Error(); set(r.doc); } catch (e) { toast('That did not go through'); read(); } };
   const go = () => { tell(''); withYouTube().then(() => setSent(true), () => tell('Google did not open. Try again.')); };
   const lists = (d && d.lists) || [], note = d && d.lists ? toGo(d, Date.now()) : '';
-  return <Sec title="Your playlists" more={d && d.at ? 'Update' : ''} on={go}>
+  const drop = async (l) => { try { const r = await ask('PUT', '', { droplist: l.id }); if (r.status !== 200) throw new Error(); set(r.doc); } catch (e) { toast('That did not go through'); } };
+  return <Sec title="Channels and playlists" more={d && d.at ? 'Update' : ''} on={go}>
     {say ? <p class="mut" role="status" style="margin-bottom:12px">{say}</p> : null}
     {off ? <button class="btn line" style="margin:0 0 12px" onClick={() => native('tab', { url: API_PAGE })}>Open Google’s switch</button> : null}
     {sent ? <><p class="mut" style="margin-bottom:12px">{BLOCKED}</p><button class="btn line" style="margin:0 0 12px" onClick={() => native('tab', { url: TESTERS })}>Open the list of test users</button></> : null}
     {!d ? <Skel n={2} /> : <>
-      {!d.at ? <><p class="mut" style="margin-bottom:12px">Connect YouTube to see your playlists here, private ones too. JustHodl can only look, never change anything.</p><button class="btn gold" onClick={go}>Connect YouTube</button></> : null}
       {note ? <p class="mut" style="margin-bottom:12px">{note}</p> : null}
-      {lists.length ? <div class="card" style={d.at ? '' : 'margin-top:14px'}>{lists.map((l) => <div class="row" key={l.id}><button class={'tick' + (l.on ? ' on' : '')} role="checkbox" aria-checked={!!l.on} aria-label={'Write out ' + (l.title || l.id)} onClick={() => pick(l)} /><button class="m" onClick={() => page(l.title || 'Playlist', <One list={l} ask={ask} open={open} />, { key: 'playlist' })}><b>{l.title || 'youtube.com/playlist'}</b><small class="wrap">{listLine(l)}</small></button><Icon n="next" style="width:16px;color:var(--dim)" /></div>)}</div> : null}</>}
+      {lists.length ? <div class="card">{lists.map((l) => <div class="row" key={l.id}><button class={'tick' + (l.on ? ' on' : '')} role="checkbox" aria-checked={!!l.on} aria-label={'Write out ' + (l.title || l.id)} onClick={() => pick(l)} /><button class="m" onClick={() => page(l.title || 'Playlist', <One list={l} ask={ask} open={open} />, { key: 'playlist' })}><b>{l.title || (l.channel ? 'YouTube channel' : 'youtube.com/playlist')}</b><small class="wrap">{listLine(l)}</small></button>{l.src === 'link' ? <button class="ib" aria-label={'Take ' + (l.title || 'it') + ' off this list'} onClick={() => drop(l)}><Icon n="close" /></button> : <Icon n="next" style="width:16px;color:var(--dim)" />}</div>)}</div> : <p class="mut">None yet. Add one above.</p>}
+      {!d.at ? <><p class="mut" style="margin:14px 0 10px">Only for your private playlists: connect YouTube. JustHodl can look there, never change anything.</p><button class="btn line" style="margin:0" onClick={go}>Connect YouTube</button></> : null}</>}
   </Sec>;
 }

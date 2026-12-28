@@ -20,6 +20,8 @@ const searchLib = {
     b.onLoad({ filter: /^rights$/, namespace: 'site' }, async () => ({ contents: `const window={document:{readyState:'loading',addEventListener(){}},location:{pathname:'/'}};\n${await read('jh-post-x-rules.js')}\n;${await read('jh-post-x.js')}\n;export const judge=window.JHPostX.pure,rules=window.JHPostXRules;`, loader: 'js' }));
   },
 };
+// the reading scripts that the Windows app runs in a page of YouTube, carried as text: the phone runs the same ones
+const asText = { name: 'as-text', setup(b) { b.onResolve({ filter: /^text:/ }, (a) => ({ path: a.path.slice(5), namespace: 'text' })); b.onLoad({ filter: /.*/, namespace: 'text' }, async (a) => ({ contents: await read(a.path), loader: 'text' })); } };
 const alias = { name: 'desk', setup(b) { b.onResolve({ filter: /^desk\// }, (a) => ({ path: path.join(REPO, 'desktop/src', a.path.slice(5) + '.js') })); } };
 
 export async function buildUi({ version = process.env.JH_UI_VERSION || '0', dev = false, api = process.env.JH_COMMUNITY_URL || '' } = {}) {
@@ -30,7 +32,7 @@ export async function buildUi({ version = process.env.JH_UI_VERSION || '0', dev 
     bundle: true, outdir: OUT, format: 'iife', target: ['chrome100'], minify: !dev, sourcemap: false, legalComments: 'none',
     jsx: 'automatic', jsxImportSource: 'preact', loader: { '.woff2': 'file' }, assetNames: '[name]',
     define: { 'process.env.JH_E2E': '""', 'process.env.JH_SITE': '""', 'process.env.JH_PROXY': '""', 'process.env': '{}', __UI_VERSION__: JSON.stringify(String(version)), __COMMUNITY__: JSON.stringify(api) },
-    plugins: [searchLib, alias], logLevel: 'warning',
+    plugins: [searchLib, asText, alias], logLevel: 'warning',
   });
   await cp(path.join(ROOT, 'ui/index.html'), path.join(OUT, 'index.html'));
   await writeFile(path.join(OUT, 'ui.json'), JSON.stringify({ version: String(version) }));

@@ -36,25 +36,37 @@ export function doing(w, videos, now) {
 }
 // ---------- playlists (Khalid, 2026-12-28), the same words as on the Brain page (jh-brain-lists.js) ----------
 export const LIST = /^(?:PL|UU|FL|OL)[A-Za-z0-9_-]{10,60}$/;
-// a playlist's own address; a video opened out of a playlist is that video
+// a playlist's own address, or a channel's (its page, or @name typed alone); a video opened out of a playlist is that video
 export function listIdOf(text) {
-  const m = String(text || '').match(/(?:https?:\/\/)?(?:[a-z]+\.)?youtube\.com\/playlist\?\S*/i); if (!m) return '';
-  try { const id = new URL(/^https?:/i.test(m[0]) ? m[0] : 'https://' + m[0]).searchParams.get('list') || ''; return LIST.test(id) ? id : ''; } catch (e) { return ''; }
+  const t = String(text || '').trim(); if (/^@[^\s/?#&<>"]{2,60}$/.test(t)) return t;
+  const m = t.match(/(?:https?:\/\/)?(?:[a-z]+\.)?youtube\.com\/(?:playlist\?|channel\/|c\/|user\/|@)\S*/i); if (!m) return '';
+  try {
+    const u = new URL(/^https?:/i.test(m[0]) ? m[0] : 'https://' + m[0]), p = u.pathname.split('/').filter(Boolean).map(decodeURIComponent), l = u.searchParams.get('list') || '';
+    if (p[0] === 'playlist') return LIST.test(l) ? l : '';
+    if (p[0] === 'channel') return /^UC[A-Za-z0-9_-]{22}$/.test(p[1] || '') ? p[1] : '';
+    const id = p[0][0] === '@' ? p[0] : p[1] ? p[0].toLowerCase() + '/' + p[1] : ''; return /^(?:@|c\/|user\/)[^\s/?#&<>"]{1,100}$/.test(id) ? id : '';
+  } catch (e) { return ''; }
 }
+// words that are no address: the name of a channel or a playlist, to be looked up
+export const nameOf = (text) => { const t = String(text || '').replace(/\s+/g, ' ').trim(); return t.length < 2 || t.length > 100 || /:\/\/|youtu\.?be|^www\.|\.[a-z]{2,}\//i.test(t) && !/\s/.test(t) ? '' : t; };
 export function listLine(l) {
   const n = l.kept || l.n || 0, a = [n || l.kept === 0 ? n.toLocaleString('en-US') + (n === 1 ? ' video' : ' videos') : 'Not read yet'];
+  if (l.channel) a.unshift('Channel');
   if (l.privacy && l.privacy !== 'public') a.push(l.privacy);
   if (l.done) a.push(l.done.toLocaleString('en-US') + ' in your brain');
   if (l.on && l.left) a.push(l.left.toLocaleString('en-US') + ' to go');
+  if (!l.on && l.left && l.done) a.push('stopped with ' + l.left.toLocaleString('en-US') + ' left');
   if (l.on && l.kept && !l.left) a.push('all done');
   if (l.failed) a.push(l.failed.toLocaleString('en-US') + ' can’t be read');
   return a.join(' · ') + (l.why && !l.kept ? '. ' + l.why : '');
 }
-// how long the ticked ones take: the app writes out about 25 videos an hour, with a rest between them
+// how long the ticked ones take: about 25 videos an hour, with a rest between them; and which of his devices is at it
 export function toGo(d, now) {
-  const seen = d.lists.filter((l) => l.on).reduce((n, l) => n + (l.left || 0), 0); if (!seen) return '';
-  if (d.pause > now) return `YouTube asked for a break. Your computer goes on by itself in ${Math.max(1, Math.round((d.pause - now) / 3600000))} h.`;
-  const h = Math.ceil(seen / 25); return `${seen.toLocaleString('en-US')} ${seen === 1 ? 'video' : 'videos'} to go, about ${h === 1 ? 'an hour' : h + ' hours'} while JustHodl is open on your computer.`;
+  const seen = d.lists.filter((l) => l.on).reduce((n, l) => n + (l.left || 0), 0), by = d.seen || {}; if (!seen) return '';
+  if (d.pause > now) return `YouTube asked for a break. JustHodl goes on by itself in ${Math.max(1, Math.round((d.pause - now) / 3600000))} h.`;
+  const h = Math.ceil(seen / 25), last = [['laptop', by.laptop], ['phone', by.phone]].filter((x) => x[1]).sort((a, b) => b[1].at - a[1].at)[0];
+  return `${seen.toLocaleString('en-US')} ${seen === 1 ? 'video' : 'videos'} to go, about ${h === 1 ? 'an hour' : h < 48 ? h + ' hours' : Math.ceil(h / 24) + ' days'} with JustHodl open on your ${by.phone ? 'computer or phone' : 'computer'}. Untick one to stop it.` +
+    (!last ? '' : now - last[1].at < 15 * 60000 ? ` Your ${last[0]} is at it now.` : ` It was last open on your ${last[0]} ${new Date(last[1].at).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}.`);
 }
 export const SAYS = { done: 'In your brain', waiting: 'Waiting', later: 'Tried, again later', listen: 'No captions: listened to at the end', failed: 'Can’t be read', gone: 'Private or deleted on YouTube' };
 // Google's own page is a dead end when his address is not on the list of testers: nothing comes back to the app, so it says this after a press

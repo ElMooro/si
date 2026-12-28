@@ -50,7 +50,7 @@ const { VideoQueue } = require('../src/main/videos');
 const line = (o = {}) => {
   const sent = [], heavy = [], V = { better: false, claimed: false, room: () => o.room || '', bringLarge: async (f) => { if (f) f({ got: 5, size: 9 }); if (o.broken) throw new Error('line'); }, claim(x) { heavy.push(x); }, read: async (id, w, on) => { assert.equal(w.listen, 'only'); assert.equal(heavy.at(-1), true, 'the others let go first'); on({ stage: 'listening', heard: 5, length: 30 }); on({ stage: 'held', why: 'assistant' }); return { stage: 'done', by: 'parakeet', lang: 'en', segs: R, second: R }; } };
   const q = new VideoQueue({ videos: V, log: () => {}, exec: () => null, settleMs: 1, freeGb: () => (o.free === undefined ? 9 : o.free), away: () => !!o.away, ...(o.disk === undefined ? {} : { diskGb: () => o.disk }) });
-  q.call = async (m, b, query) => { if (m === 'PUT') { sent.push(b); return { ok: true }; } return { ok: true, doc: query ? { video: { id: 'abcdefghi_1', seconds: 30, how: 'captions', auto: false }, lines: L } : { queue: [], better: o.better !== false, work: o.work || null, videos: [{ id: 'abcdefghi_1', lang: 'en-US', check: { level: 1, tries: 0, at: 1 } }] } }; };
+  q.call = async (m, b, query) => { if (m === 'PUT') { sent.push(b); return { ok: true }; } return { ok: true, doc: /[?&]id=/.test(query) ? { video: { id: 'abcdefghi_1', seconds: 30, how: 'captions', auto: false }, lines: L } : { queue: [], better: o.better !== false, work: o.work || null, videos: [{ id: 'abcdefghi_1', lang: 'en-US', check: { level: 1, tries: 0, at: 1 } }] } }; };
   return { q, sent, heavy };
 };
 test('the check fetches the model, takes the memory for itself, tells where it is and gives the memory back', async () => {

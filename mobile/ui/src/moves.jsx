@@ -76,7 +76,7 @@ const MINE = [['model', 'My AI model', '/ai-progress.html'], ['code', 'My coding
 const Mine = () => <div class="myai">{MINE.map(([i, t, href]) => <button key={t} class="chip" onClick={() => { buzz(); openPage(href, t); }}><Icon n={i} style="width:20px;height:20px;color:var(--gold)" />{t}</button>)}</div>;
 // His YouTube transcripts, right below his AI (Khalid, 2026-12-28: "Put the youtube transcript icon right below the ai icon"): paste a
 // link, read and copy the text. They belong to his account alone, so nobody else who is signed in has the button.
-const openVideos = () => page('YouTube transcripts', <Videos />, { key: 'videos' });
+export const openVideos = () => page('YouTube transcripts', <Videos />, { key: 'videos' });
 const Tube = () => (me.value && !owns() ? null : <div class="myai yt"><button class="chip" onClick={() => { buzz(); if (me.value) openVideos(); else signInFirst(() => owns() && openVideos()); }}><Icon n="video" style="width:21px;height:21px;color:#ff5a3c" />YouTube transcripts</button></div>);
 // His TradingView watchlists by color tag, the colors first (Khalid, 2026-12-27: "add a design for my tradingview watchlist just like GO
 // Design also sort tradingview by color tag and that should be the first icons in there"). WL opens every list, a color its own list.

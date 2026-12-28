@@ -1,0 +1,50 @@
+'use strict';
+// What a device of his does with the videos that wait for it: the same on his computer (main/videos.js) and on his phone (mobile/ui/src/lib/reader.js).
+// (Khalid, 2026-12-28: "my system keep extracting every video in that channel or playlist one by one until it does all of them")
+// q is the one at work: {videos: {find, list, read, state, room}, call(method, body, query), mine(), restMs, took: Set, log, rest?()}
+const ID = /^[A-Za-z0-9_-]{11}$/, LIST = /^(?:PL|UU|FL|OL)[A-Za-z0-9_-]{10,60}$/, NAMED = /^(?:@|c\/|user\/)[^\s/?#&<>"]{1,100}$/, PER_LOOK = 5, HOUR = 3600e3;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Which videos of the waiting list are taken now: not the ones that can never be read, and the others at most three times, hours apart.
+const NEVER = new Set(['private', 'members', 'age', 'words', 'address', 'refused', 'stopped']);
+const due = (queue, now = Date.now()) => (Array.isArray(queue) ? queue : []).filter((q) => q && ID.test(q.id) && !NEVER.has(q.kind) && (q.tries || 0) < 3 && (!q.tried || now - q.tried > 6 * HOUR)).sort((a, b) => (a.asked || 0) - (b.asked || 0));
+const saveOf = (v) => ({ id: v.meta.id, title: v.meta.title, channel: v.meta.channel, published: v.meta.published, seconds: v.meta.seconds, lang: v.lang, auto: v.auto, how: v.how, segs: v.segs });
+const work = (doc) => { const n = doc && doc.next; return n && !n.pause && (n.n || n.read.length || (n.look || []).length || (n.find || []).length) ? n : null; };
+
+// the names he typed and the lists he just added: he is waiting for these
+async function names(q, next) {
+  const bot = async (r) => { if (r.kind !== 'bot') return false; await q.call('PUT', { hold: { why: r.why, ms: 6 * HOUR } }); next.pause = 1; return true; };
+  for (const w of (next.find || []).slice(0, 1)) { const f = await q.videos.find(w); if (f.kind === 'net' || f.kind === 'stopped') return; await q.call('PUT', { found: { q: w, matches: f.matches || [], why: f.why || '' } }); if (await bot(f)) return; }
+  for (const l of (next.look || next.read.map((id) => ({ id, known: [] }))).slice(0, 3)) {
+    const p = await q.videos.list(l.id, l.known); if (p.kind === 'net' || p.kind === 'stopped') return;
+    // a channel's list is called "Uploads from …"; its own name is known already
+    await q.call('PUT', { page: p.stage !== 'done' ? { id: l.id, why: p.why } : p.as || l.channel ? { id: l.id, ...(p.as ? { as: p.as, title: p.title } : {}), items: p.items.map((x) => [x[0], x[1], '', x[3]]), ...(p.part ? { part: true } : {}) } : { id: l.id, title: p.title, items: p.items, ...(p.part ? { part: true } : {}) } });
+    if (await bot(p)) return;
+    if (p.stage === 'done') next.fresh = true;
+  }
+}
+// One video, a rest, the next, as somebody watching would. Before each one the list is asked for again: a playlist he unticked stops there, and what
+// another device wrote out is left out. When YouTube asks for a proof that nobody is a robot, or two in a row do not open, the lists rest for hours;
+// nothing is tried to get round it.
+async function lists(q, next) {
+  let n = 0, bad = 0, at = next.fresh ? null : next;
+  for (let i = 0; i < PER_LOOK; i++) {
+    if (!at) { const r = await q.mine(); at = r && r.ok ? r.doc.next : null; } if (!at || next.pause || at.pause) return n;
+    const x = at.items.find((y) => !q.took.has(y.id)); at = null; if (!x) return n;
+    if (q.videos.state().some((j) => !j.over && !j.checking)) return n;                        // he is writing out one himself
+    if (x.listen && q.videos.room(true)) return n;
+    const v = await q.videos.read(x.id, { listen: x.listen === true, low: true });
+    if (v.kind === 'net' || v.kind === 'stopped') return n;
+    if (v.kind === 'bot') { await q.call('PUT', { hold: { why: v.why, ms: 6 * HOUR } }); return n; }
+    if (v.stage === 'done') {
+      const s = await q.call('PUT', { save: { ...saveOf(v), from: 'playlist' } }); bad = 0;
+      if (s && s.ok) n++; else { q.log(`playlist video not saved: ${s && s.status}`); if (!s || s.status !== 422) return n; await q.call('PUT', { failed: x.id, why: 'There are no words in this video.', kind: 'words' }); }
+    } else {
+      await q.call('PUT', { failed: x.id, why: v.why, kind: v.kind });
+      if (['load', 'captions', 'stuck', 'step', 'advert'].includes(v.kind) && ++bad >= 2) { await q.call('PUT', { hold: { why: 'Two videos in a row did not open.', ms: 3 * HOUR } }); return n; }
+    }
+    q.took.add(x.id); if (x.listen) return n;                                                  // that one took its whole length
+    await (q.rest ? q.rest() : sleep(q.restMs + Math.random() * q.restMs / 2));
+  }
+  return n;
+}
+module.exports = { ID, LIST, NAMED, PER_LOOK, due, saveOf, work, names, lists };

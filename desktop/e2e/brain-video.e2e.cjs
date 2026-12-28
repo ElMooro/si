@@ -7,7 +7,7 @@ const { Videos, VideoQueue } = require('../src/main/videos');
 const ROOT = path.join(__dirname, '..', '..'), out = path.join(__dirname, 'out'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jh-brainv-'));
 fs.mkdirSync(out, { recursive: true });
 app.setPath('userData', path.join(dir, 'data'));
-for (const f of ['watch.html', 'timedtext.json', 'playlist.html']) fs.copyFileSync(path.join(__dirname, '..', 'test', 'fixtures', 'video', f), path.join(dir, f));
+for (const f of ['watch.html', 'timedtext.json', 'playlist.html', 'results.html', 'channel.html']) fs.copyFileSync(path.join(__dirname, '..', 'test', 'fixtures', 'video', f), path.join(dir, f));
 { const n = 16000 * 8, b = Buffer.alloc(44 + n * 2); b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(16000, 24); b.writeUInt32LE(32000, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40); for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(8000 * Math.sin(i / 16000 * 440 * 6.283)), 44 + i * 2); fs.writeFileSync(path.join(dir, 'speech.wav'), b); }
 let bad = 0;
 const check = (name, ok, x) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}  ${x === undefined ? '' : JSON.stringify(x).slice(0, 500)}`); };
@@ -40,6 +40,7 @@ app.whenReady().then(async () => {
   ipcMain.handle('page:video', (e, id, o) => videos.read(id, o, (at) => { if (!e.sender.isDestroyed()) e.sender.send('page:video:at', at); }));
   ipcMain.on('page:video:stop', (e, id) => videos.stop(id));
   ipcMain.handle('page:videos', () => videos.state());
+  ipcMain.handle('page:videos:find', (e, q) => videos.find(q));
   // the browser's part of the way: Google said yes, and its code comes back at once
   let page = null; const yt = new YouTube({ log: () => {}, open: () => { if (yt.dead) { yt.dead = false; return; } setTimeout(() => yt.came({ code: 'a-code-of-a-test' }), 300); }, call: (m, b) => page.call(m, b), fetch: async (u) => ({ ok: true, json: async () => ({ access_token: 'x', provider_token: 'key-of-one-hour-in-a-test' }) }) });
   ipcMain.handle('page:youtube', (e) => yt.connect((t) => e.sender.send('page:youtube:at', t)));
@@ -53,7 +54,7 @@ app.whenReady().then(async () => {
     return { w, js, y, shot: async (n) => fs.writeFileSync(path.join(out, n + '.png'), (await w.webContents.capturePage()).toPNG()), go: (t) => js(`${y('in')}.value=${JSON.stringify(t)};${y('go')}.click()`), text: (k) => js(`(${y(k)}.hidden?'':${y(k)}.innerText)`) };
   };
   const p = await open(true);
-  await p.go('hello'); check('something that is no link is said to be none', /not a link to a YouTube video/.test(await p.text('say')));
+  await p.go('https://vimeo.com/1'); check('something that is no link is said to be none', /not a link to a YouTube video/.test(await p.text('say')));
   await p.go('https://youtu.be/auto0000001?si=xyz');
   const done = await until(() => p.text('doc').then((t) => /Saved to your brain/.test(t) && t));
   check('a pasted link is written out, shown with its title, channel and day, and saved by itself', /A test video/.test(done) && /A test channel · Dec 1, 2026/.test(done) && /Bank reserves fell again/.test(done) && m.has('bvid:me:auto0000001'), done);
@@ -85,7 +86,7 @@ app.whenReady().then(async () => {
   check('only videos of the list in the store, no transcript lost', JSON.parse(m.get('bvnotes:me')).length === 3);
   // ---- his playlists (Khalid, 2026-12-28: "i can check in which playlist i want videos of extracted")
   {
-    const g = await open(true), L = (k) => g.js(`(document.querySelector('[data-y="lists"]').innerText||'')`), lq = new VideoQueue({ videos, log: (x) => console.log('log ' + x), exec: (s) => g.js(s), restMs: 0 }); page = lq; lq.pc = '0';
+    const g = await open(true), L = (k) => g.js(`(document.querySelector('[data-y="lists"]').innerText||'')`), lq = new VideoQueue({ videos, log: (x) => console.log('log ' + x), exec: (s) => g.js(s), restMs: 0 }); page = lq; lq.pc = '00000000';
     await until(() => L().then((t) => /Connect YouTube/.test(t)));
     yt.dead = true; await g.js(`document.querySelector('[data-l="connect"]').click()`); check('when Google blocks him, the box says why and where to put it right, and the button stays open', !!await until(() => L().then((t) => /Did Google say access is blocked/.test(t) && /Open the list of test users/.test(t))) && await g.js(`!document.querySelector('[data-l="connect"]').disabled`), await L());
     await g.js(`document.querySelector('[data-l="connect"]').click()`);
@@ -93,13 +94,23 @@ app.whenReady().then(async () => {
     await g.js(`document.querySelector('[data-list]').click()`); const t2 = await until(() => L().then((t) => /Test auto0000005/.test(t) && t)); check('a press on a playlist shows its videos', /Test capt0000005/.test(t2) && /Waiting/.test(t2), t2);
     const none = await lq.call('GET'); check('nothing is taken before he ticks', none.doc.next === null);
     await g.js(`document.querySelector('[data-pick]').click()`); await until(() => L().then((t) => /2 videos to go/.test(t)));
-    await g.go('https://www.youtube.com/playlist?list=PLmacromacro123&si=x'); await until(() => L().then((t) => /Playlist added/.test(t))); check('a playlist\'s link is taken too', (await lq.call('GET')).doc.next.read[0] === 'PLmacromacro123');
-    const a = await lq.look(), b = await lq.look(), d = await lq.call('GET', undefined, '?lists=1'), [P, Q] = d.doc.lists; check('the ticked playlists are written out into his brain, one by one', a === 2 && b === 2 && P.done === 2 && P.left === 0 && Q.title === 'My macro list' && Q.n === 3 && Q.done === 2 && Q.failed === 1, { a, b, P, Q });
+    await g.go('https://www.youtube.com/playlist?list=PLmacromacro123&si=x'); await until(() => L().then((t) => /Playlist added/.test(t))); check('a playlist\'s link is taken too', (await lq.call('GET')).doc.next.read[0] === 'PLmacromacro123' && await g.js(`document.querySelectorAll('[data-list]')[0].compareDocumentPosition(document.querySelector('[data-l="connect"]'))`) > 0);
+    const a = await lq.look(), b = await lq.look(), d = await lq.call('GET', undefined, '?lists=1'), [P, Q] = d.doc.lists; check('the ticked playlists are written out into his brain, one by one', a + b === 4 && P.done === 2 && P.left === 0 && Q.title === 'My macro list' && Q.n === 3 && Q.done === 2 && Q.failed === 1, { a, b, P, Q });
     await g.js(`location.reload();0`); await sleep(500); await until(() => L().then((t) => /My macro list/.test(t))); await g.js(`document.querySelectorAll('[data-list]')[1].click()`); const t3 = await until(() => L().then((t) => /This video is private/.test(t) && t)); check('each says where it stands, and a shut one says why', /all done/.test(t3) && /In your brain/.test(t3), t3); await g.shot('brain-playlists');
     await g.js(`document.querySelector('[data-video]').click()`); check('a press on a written one opens its text', !!await until(() => g.text('doc').then((t) => /Bank reserves fell again/.test(t))));
-    const s1 = await videos.list('PLshutshutshut1'); check('a private playlist\'s link says what to do', s1.kind === 'shut' && /Connect YouTube/.test(s1.why), s1);
+    const s1 = await videos.list('PLshutshutshut1'); check('a private playlist\'s link says what to do', s1.kind === 'shut' && /connect YouTube/.test(s1.why), s1);
+    // ---- a whole channel by its name ("just type it the youtube channel name and my system keep extracting every video in that channel")
+    await g.go('nobody at all'); check('a name nobody has is said so', !!await until(() => L().then((t) => /YouTube shows no channel or public playlist with this name/.test(t))), await L());
+    await g.go('fed guy'); const t4 = await until(() => L().then((t) => /WHICH ONE/.test(t) && t)); check('a name shows the channels and playlists that carry it, with enough to tell them apart', /Fed Guy\n\n?Channel · @fedguy · 100K subscribers · 4 videos/.test(t4) && /Fed Guy Clips/.test(t4) && /Playlist · Somebody · 12 videos/.test(t4), t4); await g.shot('brain-channel-pick');
+    await g.js(`document.querySelector('[data-match="0"]').click()`); check('one press takes it', !!await until(() => L().then((t) => /Channel added/.test(t))));
+    lq.took.clear(); const saves = m.size, c1 = await lq.look(), rowOf = async () => (await lq.call('GET', undefined, '?lists=1')).doc.lists.find((l) => l.channel); let R1 = await rowOf(); check('its whole list is read, and every video written out, newest first', c1 === 4 && R1.n === 4 && R1.done === 4 && R1.left === 0 && R1.title === 'Fed Guy' && JSON.parse(m.get('bvidx:me')).videos.slice(0, 4).map((v) => v.id).join() === 'capt0000013,capt0000012,auto0000011,capt0000011', { c1, R1, ids: JSON.parse(m.get('bvidx:me')).videos.slice(0, 4).map((v) => v.id) });
+    await g.js(`location.reload();0`); await sleep(500); check('the row says channel, count and done', !!await until(() => L().then((t) => /Channel · 4 videos · 4 in your brain · all done/.test(t))), await L()); await g.shot('brain-channel');
+    const nm = await videos.list('@fedguy'), nk = await videos.list(nm.as, ['capt0000011']), nb = await videos.list('@nobody'); check('a channel by its address is the same one; read again it stops at what he has; one that is not there says so', nm.as === R1.id && nm.title === 'Fed Guy' && nm.items.length === 4 && nk.part === true && nk.items.length < 4 && nb.kind === 'gone', { as: nm.as, nk, nb });
+    // "saved one by ine with the title of the video first": a long one is several notes and one entry
+    const top = JSON.parse(m.get('bvnotes:me'))[0], long = [1, 2].map((n) => ({ ...top, id: 'yt-long0000001-' + n, video: 'long0000001', created: 5e12 + n, about: { ...top.about, title: 'A long one', part: n, parts: 2 }, text: `A long one\nVideo by Chan, part ${n} of 2. What the video says, not Khalid’s own words.\n\nwords of part ${n}` })); m.set('bvnotes:me', JSON.stringify([...long, ...JSON.parse(m.get('bvnotes:me'))]));
+    await g.js(`location.reload();0`); await sleep(500); await until(() => g.js(`!!document.querySelector('.note.isvideo')`)); const bodies = await g.js(`[...document.querySelectorAll('.note.isvideo .nbody')].map(x=>x.innerText)`); check('each video is one entry that starts with its title, a long one whole', bodies.length === 12 && bodies[0] === 'A long one\nVideo by Chan, part 1 of 2. What the video says, not Khalid’s own words.\n\nwords of part 1\nwords of part 2' && bodies.slice(1).every((t) => t.startsWith('A test video\nVideo by A test channel')), { n: bodies.length, a: bodies.slice(0, 2) }); await g.js(`document.querySelector('.note.isvideo').scrollIntoView()`); await g.shot('brain-video-notes'); m.set('bvnotes:me', JSON.stringify(JSON.parse(m.get('bvnotes:me')).filter((n) => n.video !== 'long0000001')));
     g.w.setContentSize(390, 844); await sleep(400); check('the playlists fit a phone\'s width', await g.js('document.documentElement.scrollWidth<=innerWidth')); await g.shot('brain-playlists-phone'); g.w.destroy();
-    const before = JSON.parse(m.get('bvnotes:me')); m.delete('bvlists:me'); m.delete('bvfails:me'); const ix = JSON.parse(m.get('bvidx:me')); ix.videos = ix.videos.filter((v) => !v.from); m.set('bvidx:me', JSON.stringify(ix)); m.set('bvnotes:me', JSON.stringify(before.filter((n) => !/0000005|0000009/.test(n.video))));   // the checks below count the single ones
+    const before = JSON.parse(m.get('bvnotes:me')); m.delete('bvlists:me'); m.delete('bvfails:me'); const ix = JSON.parse(m.get('bvidx:me')); ix.videos = ix.videos.filter((v) => !v.from); m.set('bvidx:me', JSON.stringify(ix)); m.set('bvnotes:me', JSON.stringify(before.filter((n) => !/0000005|0000009|000001[1-3]/.test(n.video))));   // the checks below count the single ones
   }
 
   // is it written down right? The look above checked what needs no listening; his press lets the second listener in

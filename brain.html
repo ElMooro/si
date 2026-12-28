@@ -58,6 +58,7 @@ a{color:var(--cyan);text-decoration:none}
 .note:hover .nactions{opacity:1}
 .note .na{font-family:var(--mono);font-size:10.5px;color:var(--fg-3);cursor:pointer}
 .note .na:hover{color:var(--cyan)}.note .na.del:hover{color:var(--red)}
+.note .vtitle{font-size:15.5px;color:var(--fg-0)}
 .note .nbody{font-size:14.5px;line-height:1.55;color:var(--fg-1);white-space:pre-wrap;word-wrap:break-word}
 .note.pinned{border-color:rgba(251,191,36,0.4)}
 .note.isdup{border-color:rgba(251,191,36,0.5);opacity:0.7}
@@ -198,8 +199,8 @@ function renderCats(){
   document.querySelectorAll('#cat-row .cat-chip').forEach(el=>el.onclick=()=>{activeCat=el.dataset.cat;renderCats();});
 }
 function renderFilters(){
-  const counts={}; STATE.notes.forEach(n=>counts[n.cat]=(counts[n.cat]||0)+1);
-  let h=`<span class="fl">FILTER</span><span class="cat-chip ${filterCat==='all'?'active':''}" data-f="all" style="${filterCat==='all'?'background:#2a3550;border-color:#2a3550;color:#fff':''}">All (${STATE.notes.length})</span>`;
+  const one=STATE.notes.filter(n=>!(n.kind==='video'&&(n.about||{}).part>1)),counts={}; one.forEach(n=>counts[n.cat]=(counts[n.cat]||0)+1);
+  let h=`<span class="fl">FILTER</span><span class="cat-chip ${filterCat==='all'?'active':''}" data-f="all" style="${filterCat==='all'?'background:#2a3550;border-color:#2a3550;color:#fff':''}">All (${one.length})</span>`;
   CATS.forEach(c=>{if(counts[c.id])h+=`<span class="cat-chip ${filterCat===c.id?'active':''}" data-f="${c.id}" style="${filterCat===c.id?`background:${c.c};border-color:${c.c};color:#0a0e14`:''}">${c.label} (${counts[c.id]})</span>`;});
   document.getElementById('filter-row').innerHTML=h;
   document.querySelectorAll('#filter-row .cat-chip').forEach(el=>el.onclick=()=>{filterCat=el.dataset.f;renderFilters();renderNotes();});
@@ -237,6 +238,10 @@ function renderNotes(){
   }else banner.innerHTML='';
   let list=STATE.notes.slice();
   if(filterCat!=='all')list=list.filter(n=>n.cat===filterCat);
+  // a long video is kept in several notes: here it is one entry, its parts in order under the title (Khalid, 2026-12-28)
+  const rest={};list=list.filter(n=>{if(n.kind!=='video'||!n.video)return true;(rest[n.video]=rest[n.video]||[]).push(n);return rest[n.video].length===1;});
+  list=list.map(n=>{const p=rest[n.video];return n.kind==='video'&&p&&p.length>1?p.sort((a,b)=>((a.about||{}).part||0)-((b.about||{}).part||0))[0]:n;});
+  const words=n=>{if(n.kind!=='video')return esc(n.text);const [t,...o]=(rest[n.video]||[n]).map((x,i)=>{const s=String(x.text||''),k=s.indexOf('\n\n');return i&&k>=0?s.slice(k+2):s;}).join('\n').split('\n');return `<b class="vtitle">${esc(t)}</b>\n${esc(o.join('\n'))}`;};
   list.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||b.created-a.created);
   if(!list.length){box.innerHTML='<div class="empty">Nothing here yet. Add the first thing on your mind. 🧠</div>';return;}
   window._flaggedDup=flagged;
@@ -247,15 +252,15 @@ function renderNotes(){
         ${flagged.has(n.id)?'<span class="ncat" style="color:#fbbf24;border:1px solid #fbbf24">⚠ DUPLICATE</span>':''}
         <span class="ndate">${fmtDate(n.created)}${n.edited?' · edited':''}${n.source?` · 📎 ${esc(n.source)}`:''}</span>
         <span class="npin" title="${n.pinned?'Unpin':'Pin'}" data-act="pin">${n.pinned?'📌':'📍'}</span>
-        <span class="nactions"><span class="na" data-act="edit">edit</span><span class="na del" data-act="del">delete</span></span>
+        <span class="nactions">${(rest[n.video]||[]).length>1?'':'<span class="na" data-act="edit">edit</span>'}<span class="na del" data-act="del">delete</span></span>
       </div>
-      <div class="nbody">${esc(n.text)}</div>
+      <div class="nbody">${words(n)}</div>
     </div>`).join('');
   box.querySelectorAll('.note').forEach(el=>{
     const id=el.dataset.id;
-    el.querySelector('[data-act="pin"]').onclick=()=>{const n=STATE.notes.find(x=>x.id===id);n.pinned=!n.pinned;saveNote(n);renderNotes();};
+    el.querySelector('[data-act="pin"]').onclick=()=>{const n=STATE.notes.find(x=>x.id===id);n.pinned=!n.pinned;(rest[n.video]||[n]).forEach(x=>{x.pinned=n.pinned;saveNote(x);});renderNotes();};
     el.querySelector('[data-act="del"]').onclick=()=>{const vid=(STATE.notes.find(x=>x.id===id)||{}).video;if(confirm(vid?'Delete this video and everything written out from it?':'Delete this note permanently?')){STATE.notes=STATE.notes.filter(x=>x.id!==id&&!(vid&&x.video===vid));deleteNote(id);renderNotes();renderFilters();}};
-    el.querySelector('[data-act="edit"]').onclick=()=>startEdit(el,id);
+    const ed=el.querySelector('[data-act="edit"]');if(ed)ed.onclick=()=>startEdit(el,id);
   });
 }
 function startEdit(el,id){
@@ -669,8 +674,8 @@ document.getElementById('note-input').onkeydown=(e)=>{if((e.metaKey||e.ctrlKey)&
 <script src="/auth-config.js?v=6"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/auth.js?v=6"></script>
-<script src="/jh-brain-lists.js?v=20261228f"></script>
-<script src="/jh-brain-video.js?v=20261228e"></script>
+<script src="/jh-brain-lists.js?v=20261228g"></script>
+<script src="/jh-brain-video.js?v=20261228f"></script>
 <script src="/cmdk.js"></script>
   <script src="/jh-page-ai.js" defer></script>
 <script src="/jh-nav-drawer.js" defer></script>

@@ -853,6 +853,7 @@ function wireVideos() {
   ipcMain.on('page:video:stop', (e, id) => { if (fromSitePage(e)) videos.stop(String(id)); });
   ipcMain.handle('page:videos', (e) => (fromSitePage(e) ? videos.state() : null));
   ipcMain.handle('page:youtube', (e) => { if (!fromSitePage(e)) return null; const wc = e.sender; return youtube.connect((text) => { if (!wc.isDestroyed()) wc.send('page:youtube:at', text); }); });
+  ipcMain.handle('page:videos:find', (e, q) => (fromSitePage(e) && String(q || '').trim().length > 1 ? videos.find(String(q).trim()) : null));
   ipcMain.on('page:videos:look', (e) => { if (fromSitePage(e)) videoQueue.look(); });              // a playlist was just ticked
 }
 
@@ -1069,7 +1070,7 @@ app.whenReady().then(async () => {
   });
   const doorSession = async () => { const r = await door.post('/_door/link/open', { name: require('node:os').hostname(), session: true }); return (r && r.body && r.body.linked === true && r.body.session) || null; };
   videoQueue = new VideoQueue({
-    videos, log, freeGb: () => require('node:os').freemem() / 1073741824, away: () => powerMonitor.getSystemIdleTime() > 600,
+    videos, log, version: app.getVersion(), freeGb: () => require('node:os').freemem() / 1073741824, away: () => powerMonitor.getSystemIdleTime() > 600,
     diskGb: () => { try { const d = require('node:fs').statfsSync(app.getPath('userData')); return d.bavail * d.bsize / 1073741824; } catch (e) { return 99; } },
     exec: (js) => { const t = chartPage(); return t ? t.view.webContents.executeJavaScript(js, true) : null; },
     // the chart holds no sign-in, or an old one: this allowed computer gets one from the door, for this list alone

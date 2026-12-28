@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><title>Fed Guy - YouTube</title><meta property="og:title" content="Fed Guy"><body>
+<script>
+// Stands in for a channel's page in the tests.
+if (/nobody/.test(location.pathname)) { document.title = '404 Not Found'; document.body.textContent = "This page isn't available. Sorry about that."; }
+else { const l = document.createElement('link'); l.rel = 'canonical'; l.href = 'https://www.youtube.com/channel/UC' + 'chan'.repeat(5) + 'ab'; document.head.append(l); }
+</script>
