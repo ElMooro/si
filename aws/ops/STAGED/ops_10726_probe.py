@@ -77,6 +77,8 @@ def main():
                 links = sorted(set(_re.findall(r'["\'(]([^"\'()<>\s]{4,300}\.xlsx?)["\')]', txt, _re.I)))
                 head = ("LINKS " + " ".join(links)[:2500] + " | ") if links else ""
                 head += txt[:1500].replace("\n", " ")
+                if len(txt) > 3000:
+                    head += " ... TAIL " + txt[-1500:].replace("\n", " ")
             r.log("PROBE|%s|%s|%s|%d bytes|%s" % (name, st, ct[:40], len(raw), head))
         r.ok("probed %d" % len(urls))
 
