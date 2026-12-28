@@ -44,8 +44,8 @@ def main():
         for i, v in enumerate(d.get("videos", []), 1):
             _, one = ask(tok, "?id=" + v["id"])
             c = (one.get("video") or {}).get("check") or v.get("check") or {}
-            marks = [m for m in c.get("doubts", []) if isinstance(m, dict)] if isinstance(c.get("doubts"), list) else []
-            rep.log("video %d: check level %s, tries %s, agrees %s, marks %s %s" % (i, c.get("level"), c.get("tries"), c.get("agree"), len(marks) if marks else c.get("doubts"), dict(Counter("%s/%s" % (m.get("kind"), m.get("sure")) for m in marks))))
+            marks = one.get("doubts") or []
+            rep.log("video %d: check level %s, tries %s, agrees %s, marks %s %s" % (i, c.get("level"), c.get("tries"), c.get("agree"), len(marks), dict(Counter("%s/%s" % (m.get("kind"), m.get("sure")) for m in marks))))
         if s != 200 or d.get("better") is not True:
             raise SystemExit(1)
 
