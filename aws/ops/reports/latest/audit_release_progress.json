@@ -1,6 +1,26 @@
 {
-  "observed_at": "2026-12-28T02:39:56.537480+00:00",
+  "observed_at": "2026-12-28T02:42:36.915215+00:00",
   "runs": [
+    {
+      "id": 52211379797,
+      "path": ".github/workflows/pages.yml",
+      "head_sha": "96db02321b22291d865802d2410e2e78f477fd76",
+      "status": "pending",
+      "conclusion": null,
+      "created_at": "2026-12-28T02:41:52Z",
+      "updated_at": "2026-12-28T02:41:53Z",
+      "jobs": []
+    },
+    {
+      "id": 52211360793,
+      "path": ".github/workflows/pages.yml",
+      "head_sha": "1170cd031bcb95c5dacdd8ce65cf35a697fac8a4",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-12-28T02:41:43Z",
+      "updated_at": "2026-12-28T02:41:53Z",
+      "jobs": []
+    },
     {
       "id": 52211008800,
       "path": ".github/workflows/pages.yml",
@@ -37,41 +57,41 @@
             {
               "number": 3,
               "name": "Set up Node 22",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-28T02:39:50Z",
-              "completed_at": null
+              "completed_at": "2026-12-28T02:39:54Z"
             },
             {
               "number": 4,
               "name": "Set up Python 3.12 (review hashes are bound to 3.12)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T02:39:54Z",
+              "completed_at": "2026-12-28T02:39:54Z"
             },
             {
               "number": 5,
               "name": "Block published credentials",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T02:39:54Z",
+              "completed_at": "2026-12-28T02:40:25Z"
             },
             {
               "number": 6,
               "name": "Brain publication boundaries",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T02:40:25Z",
+              "completed_at": "2026-12-28T02:40:26Z"
             },
             {
               "number": 7,
               "name": "Frontend + worker behavioural tests",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-28T02:40:26Z",
               "completed_at": null
             },
             {
@@ -269,6 +289,14 @@
             {
               "number": 32,
               "name": "Run actions/upload-pages-artifact@v3",
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "number": 62,
+              "name": "Post Set up Python 3.12 (review hashes are bound to 3.12)",
               "status": "pending",
               "conclusion": null,
               "started_at": null,
