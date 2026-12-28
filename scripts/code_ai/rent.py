@@ -364,6 +364,10 @@ def cmd_look(a):
     for c in ledger(N).d["calls"]:
         if c["for"] == "programs" or c.get("end") not in ("stop", None) or c["status"] != 200:
             print(json.dumps({k: c.get(k) for k in ("at", "for", "id", "status", "secs", "tokens_in", "tokens_out", "thought", "end", "host", "usd", "guess")}))
+    state = N.get(N.STATE, None) or {}
+    print("ways", json.dumps(state.get("ways", {})))
+    for i in "012WH":
+        print("trials", i, json.dumps({k: tr[i] for k, tr in state.get("trials", {}).items() if i in tr}))
 
 
 def cmd_ceiling(a):
