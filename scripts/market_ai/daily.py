@@ -303,15 +303,15 @@ def main():
         count = {}
         for v in verdict.values():
             count[v["verdict"]] = count.get(v["verdict"], 0) + 1
-        own_n = sum(not n[2] for n in ns)
-        notes_doc = {"ok": own_n > 0, "why": why, "notes": own_n or kept["read"], "new": fresh_n if kept["read"] > fresh_n else 0, "with_rule": kept["with_rule"], "with_trait": kept["with_trait"], "since_review": kept["since_review"], "reviewed_rules": len(B.RL.RULES2),
+        mine = sum(not n[2] for n in ns)
+        notes_doc = {"ok": mine > 0, "why": why, "notes": mine or kept["read"], "new": fresh_n if kept["read"] > fresh_n else 0, "with_rule": kept["with_rule"], "with_trait": kept["with_trait"], "since_review": kept["since_review"], "reviewed_rules": len(B.RL.RULES2),
                      "rules": len(kept["rules"]), "verdicts": count, "held": [dict(words=r["words"], **{k: verdict[B.fingerprint(r)][k] for k in ("verdict", "events", "on", "last")}) for r in good][:12],
                      "like": sorted(([a, b] for a, b in B.leaning(kept["traits"]).items()), key=lambda z: -abs(z[1]))}
         log("notes: %s, %d new, %d rules, %s" % (notes_doc["notes"], fresh_n, len(rules), count))
         said, now_v = kept.get("said") or {}, {f: v["verdict"] for f, v in verdict.items()}
         idea = lambda f: {"words": kept["rules"][f]["words"], "now": now_v[f], "events": verdict[f]["events"]}  # noqa: E731
         vids = kept.get("videos") or {}
-        note_day = {"ok": own_n > 0, "total": notes_doc["notes"], "new": fresh_n, "videos": len(vids), "videos_new": len(set(vids) - set(was["videos"])),
+        note_day = {"ok": mine > 0, "total": notes_doc["notes"], "new": fresh_n, "videos": len(vids), "videos_new": len(set(vids) - set(was["videos"])),
                     "words_new": sum(v["words"] for v in vids.values()) - sum(v["words"] for v in was["videos"].values()), "ideas": len(kept["rules"]), "passed": len(good),
                     "found": [idea(f) for f in now_v if f not in was["rules"]][:40], "changed": [dict(idea(f), was=said[f]) for f in now_v if f in said and said[f] != now_v[f]][:40]}
         kept["said"] = now_v
