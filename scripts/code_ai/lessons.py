@@ -44,11 +44,27 @@ def fresh():
     return {"rows": {}, "miss": {}}
 
 
+def more(D, book, n):
+    """When the shelf runs low: other bugs, other questions and other made-up worlds from what it knows (tasks.py)."""
+    out, each = [], max(1, n // 8)
+    for k in ("debug", "tests", "read", "sql", "data", "shell", "web", "justhodl"):
+        out += T.variations(k, D["practice"][k], each, {**book["rows"], **{i: 1 for i, m in book["miss"].items() if m["n"] >= TRIES}}, ())
+    assert all(t["shelf"] == "practice" for t in out)
+    return out[:n]
+
+
 def cmd_plan(a):
     import daily as N
+    import invent as V
     D = T.shelves(os.environ["CODE_AI_DATA"], T.LANGS, (N.get(N.HARD, {"tasks": []}) or {}).get("tasks", []))
-    book = N.get(BOOK, None) or fresh()
-    todo = [t for t in practice(D) if t["id"] not in book["rows"] and book["miss"].get(t["id"], {}).get("n", 0) < TRIES][: a.n]
+    book, made = N.get(BOOK, None) or fresh(), (N.get(V.SHELF, None) or {"tasks": []})["tasks"]
+    todo = [t for t in [*made, *practice(D)] if t["id"] not in book["rows"] and book["miss"].get(t["id"], {}).get("n", 0) < TRIES][: a.n]
+    if len(todo) < a.n:
+        todo += more(D, book, (a.n - len(todo)) // 2)
+    seen = (N.get(N.STATE, None) or {}).get("seen", {})
+    right = {k: [sum(bool(x.get("ok")) for x in seen.values() if x.get("kind") == k), sum(x.get("kind") == k for x in seen.values())] for k in [*T.LANGS, "hard"]}
+    R.save(a.dir + "/invent.json.gz", {"day": datetime.now(timezone.utc).date().isoformat(), "n": a.invent, "kinds": sorted(right, key=lambda k: (right[k][0] + 1) / (right[k][1] + 2)),
+                                       "keep_off": [T.ask_of(t) if "ask" in t or "stub" in t else t["row"].get("description") or t["row"]["prompt"] for s in ("trial", "exam") for k in T.KINDS for t in D[s][k]]})
     for i in range(a.shards):
         R.save("%s/part-%d.json.gz" % (a.dir, i), [{"task": t, "miss": book["miss"].get(t["id"])} for t in todo[i:: a.shards]])
     print("practice problems", len(practice(D)), "with a lesson", len(book["rows"]), "asked now", len(todo))
@@ -78,8 +94,15 @@ def cmd_ask(a):
         import daily as N
         key = boto3.client("ssm", region_name="us-east-1").get_parameter(Name=R.KEY, WithDecryption=True)["Parameter"]["Value"].strip()
         purse, send = R.ledger(N), lambda doc: R.post(key, doc, 600)
+    import invent as V
+    W = R.load(a.plan + "/invent.json.gz") if os.path.exists(a.plan + "/invent.json.gz") else {"n": 0, "kinds": [], "day": ""}
+    new = V.wants(W["kinds"], W["n"], W["day"]) if W["n"] else []
+    jobs += [("invent/" + i, V.turns(k, about, level)) for i, k, about, level in new]
     was, t0 = purse.spent("lessons"), time.time()
     got, why = R.flow(purse, send, jobs, "lessons", a.minutes)
+    fresh_ones = [t for t in (V.parts(got.get("invent/" + i), i, k) for i, k, _, _ in new) if t]
+    for n in range(len(files)):
+        R.save("%s/invented-%d.json.gz" % (a.out, n), fresh_ones[n:: len(files)])
     for f in files:
         for x in P[f]:
             x["answer"] = got.get("lesson/" + x["task"]["id"])
@@ -100,6 +123,13 @@ def cmd_check(a):
             if v:
                 out.append({"id": x["task"]["id"], "kind": x["task"]["kind"], "shelf": x["task"]["shelf"], "ask": T.ask_of(x["task"]), "answer": x["answer"], "ok": bool(v["ok"]), "said": str(v["said"])[:1200], "again": bool(x["miss"])})
     R.save("%s/checked-%d.json.gz" % (a.out, a.part), out)
+    import invent as V
+    F = R.load("%s/invented-%d.json.gz" % (a.dir, a.part)) if os.path.exists("%s/invented-%d.json.gz" % (a.dir, a.part)) else []
+    off = [V.grams(x) for x in R.load(a.plan + "/invent.json.gz")["keep_off"]] if F else []
+    with cf.ThreadPoolExecutor(3) as pool:
+        good = [t for t in pool.map(lambda t: None if V.close(t, off) else V.settle(t, lambda lang, code, i: J.run_program(lang, code, 8, stdin=i)), F) if t]
+    R.save("%s/made-%d.json.gz" % (a.out, a.part), good)
+    print("made-up problems", len(F), "good", len(good))
     print("checked", len(out), "right", sum(x["ok"] for x in out), "minutes", round((time.time() - t0) / 60, 1))
 
 
@@ -122,8 +152,15 @@ def cmd_keep(a):
     rows = [x for f in sorted(glob.glob(a.dir + "/checked-*.json.gz")) for x in R.load(f)]
     book = take(N.get(BOOK, None) or fresh(), rows, datetime.now(timezone.utc).date().isoformat())
     N.put(BOOK, book)
+    import invent as V
+    made = [t for f in sorted(glob.glob(a.dir + "/made-*.json.gz")) for t in R.load(f)]
+    shelf = N.get(V.SHELF, None) or {"tasks": []}
+    have = {t["id"] for t in shelf["tasks"]}
+    shelf["tasks"] = [t for t in shelf["tasks"] if t["id"] in book["rows"] or book["miss"].get(t["id"], {}).get("n", 0) < TRIES] + [t for t in made if t["id"] not in have and t["shelf"] == "practice"]
+    if made:
+        N.put(V.SHELF, shelf)
     kinds = {k: [sum(x["ok"] for x in rows if x["kind"] == k), sum(x["kind"] == k for x in rows)] for k in T.KINDS}
-    print(json.dumps({"checked": len(rows), "right": sum(x["ok"] for x in rows), "second_try": [sum(x["ok"] for x in rows if x["again"]), sum(x["again"] for x in rows)], "kinds": kinds, "lessons": len(book["rows"]), "still_missing": len(book["miss"]),
+    print(json.dumps({"new_problems": len(made), "made_up": len(shelf["tasks"]), "checked": len(rows), "right": sum(x["ok"] for x in rows), "second_try": [sum(x["ok"] for x in rows if x["again"]), sum(x["again"] for x in rows)], "kinds": kinds, "lessons": len(book["rows"]), "still_missing": len(book["miss"]),
                       "characters": sum(len(x["ask"]) + len(x["answer"]) for x in book["rows"].values())}))
 
 
@@ -136,6 +173,8 @@ def main():
     p.add_argument("--shards", type=int, default=2)
     p.add_argument("--part", type=int, default=0)
     p.add_argument("--minutes", type=float, default=80)
+    p.add_argument("--plan", default="/tmp/lessons-plan")
+    p.add_argument("--invent", type=int, default=0)
     p.add_argument("--pretend", action="store_true")
     a = p.parse_args()
     globals()["cmd_" + a.cmd](a)

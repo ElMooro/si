@@ -9,6 +9,7 @@ on:
     inputs:
       n: {description: 'how many problems', required: false, default: '300'}
       parts: {description: 'machines, as a JSON list from 0', required: false, default: '[0,1]'}
+      invent: {description: 'how many new problems the teacher makes up', required: false, default: '0'}
       flags: {description: '--pretend = no key, no cent', required: false, default: ''}
 permissions:
   contents: read
@@ -35,8 +36,9 @@ jobs:
       - env:
           N: ${{ inputs.n || '1200' }}
           PARTS: ${{ inputs.parts || '[0,1,2]' }}
+          NEW: ${{ inputs.invent || '300' }}
           PYTHONPATH: /tmp/aws-client
-        run: python3 scripts/code_ai/lessons.py plan --dir /tmp/lessons --n "$N" --shards "$(python3 -c 'import json,os;print(len(json.loads(os.environ["PARTS"])))')"
+        run: python3 scripts/code_ai/lessons.py plan --dir /tmp/lessons --n "$N" --invent "$NEW" --shards "$(python3 -c 'import json,os;print(len(json.loads(os.environ["PARTS"])))')"
       - uses: actions/upload-artifact@v4
         with: {name: lessons-plan, path: /tmp/lessons, retention-days: 3}
   ready:
@@ -65,6 +67,8 @@ jobs:
         with: {python-version: '3.12'}
       - uses: actions/download-artifact@v4
         with: {pattern: 'lessons-ready-*', path: /tmp/lessons, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {name: lessons-plan, path: /tmp/lessons-plan}
       - run: |
           python3 -m pip install -q --require-hashes --only-binary=:all: -r scripts/code_ai/requirements-aws.txt
       - uses: aws-actions/configure-aws-credentials@v4
@@ -88,6 +92,8 @@ jobs:
         with: {model: 'no', data: 'no'}
       - uses: actions/download-artifact@v4
         with: {name: lessons-asked, path: /tmp/lessons}
+      - uses: actions/download-artifact@v4
+        with: {name: lessons-plan, path: /tmp/lessons-plan}
       - run: python3 scripts/code_ai/lessons.py check --part ${{ matrix.part }}
       - uses: actions/upload-artifact@v4
         with: {name: 'lessons-checked-${{ matrix.part }}', path: /tmp/lessons-out, retention-days: 3}
