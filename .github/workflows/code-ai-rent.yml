@@ -35,7 +35,7 @@ jobs:
     if: inputs.job == 'free'
     strategy:
       fail-fast: false
-      max-parallel: 12
+      max-parallel: 5                                                        # the other work of this repository needs machines, too
       matrix:
         id: ${{ fromJson(inputs.ids) }}
         model: ${{ fromJson(inputs.models) }}

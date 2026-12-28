@@ -175,6 +175,7 @@ def cmd_plan(a):
     skip = set(state.get("no_exam", []))
     own, helper = ({i: v for k in state["exam"][s].values() for i, v in k["r"].items()} for s in ("first", "helper"))
     exam = [t for k in T.KINDS for t in N.paper(D, k) if t["id"] not in skip and t["id"] in own and t["id"] in helper]
+    exam.sort(key=lambda t: T.h("rent", t["id"]))                             # mixed, so that a test cut short still speaks for every kind
     save(a.file, {"exam": [{"task": t} for t in exam][: a.exam], "own": {t["id"]: own[t["id"]] for t in exam}, "helper": {t["id"]: helper[t["id"]] for t in exam}, "programs": B.fresh(a.ids.split(",") if a.ids else None), "round": 0, "stopped": ""})
     print("exam problems", len(exam), "own", sum(own[t["id"]] for t in exam), "helper", sum(helper[t["id"]] for t in exam), "programs", len(B.IDS))
 
