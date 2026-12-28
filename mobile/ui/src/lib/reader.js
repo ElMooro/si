@@ -86,7 +86,7 @@ export async function start() {
         // a link he pasted himself comes at once; one without captions is left for his computer, which can listen
         for (const w of doc ? due(doc.queue).filter((x) => x.kind !== 'silent' && !missed.has(x.id)) : []) {
           const v = await videos.read(w.id); if (v.kind === 'net' || v.kind === 'stopped') break;
-          if (v.stage === 'done') { const s = await job.call('PUT', { save: saveOf(v) }); if (s.ok) did++; else missed.add(w.id); } else { missed.add(w.id); if (v.kind === 'bot') { await job.call('PUT', { hold: { why: v.why, ms: 6 * 3600e3 } }); break; } if (v.kind !== 'silent') await job.call('PUT', { failed: w.id, why: v.why, kind: v.kind }); }
+          if (v.stage === 'done') { const s = await job.call('PUT', { save: saveOf(v) }); if (s.ok) did++; else missed.add(w.id); } else { if (v.kind === 'bot') { await job.call('PUT', { hold: { why: v.why, ms: 6 * 3600e3 } }); missed.add(w.id); break; } await job.call('PUT', { failed: w.id, why: v.kind === 'silent' ? 'Nobody captioned it, so your computer listens to it when JustHodl is open there.' : v.why, kind: v.kind }); }
         }
         const next = work(doc); if (next) await names(job, next);
         const lap = doc && doc.seen && doc.seen.laptop, net = await q({ do: 'net' });

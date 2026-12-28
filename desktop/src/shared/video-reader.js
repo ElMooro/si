@@ -166,10 +166,12 @@
     v.muted = true; try { p.mute(); } catch (e) { /* muted */ }
     if (v.paused) { try { p.playVideo(); } catch (e) { /* again at the next look */ } }
     S.stage = advert() ? 'advert' : 'captions';
-    if (S.stage === 'advert') { S.since = now; if (now - asked > 300000) refuse('YouTube showed adverts for five minutes and not the video.', 'advert'); return; }
-    S.since = S.since || now;
+    // The page's own "Show transcript" stands beside the video and needs none of it played: while an advert runs it is opened and read there, and
+    // the advert plays on untouched (Khalid's first channel, 2026-12-28: a video was given up after five minutes of adverts).
+    S.ready = S.ready || now; S.since = S.since || now;
+    if (S.stage === 'advert' ? now - S.ready > 5000 : now - S.since > 14000) { var l = list(); if (l && l.length === S.rows) { S.segs = l; S.how = 'transcript list'; } else if (!l && (!S.pressedAt || now - S.pressedAt > 2500)) { S.pressedAt = now; press(); } S.rows = l ? l.length : 0; }
+    if (S.stage === 'advert') { S.since = now; if (now - asked > 300000) refuse('YouTube showed adverts for five minutes, and the page had no written transcript to open meanwhile.', 'advert'); return; }
     if (!S.tried || now - S.tried > 6000) { S.tried = now; captionsOn(); }
-    if (now - S.since > 14000) { var l = list(); if (l) { S.segs = l; S.how = 'transcript list'; } else if (!S.pressedAt || now - S.pressedAt > 2500) { S.pressedAt = now; press(); } }
     if (now - S.since > 60000) refuse('The video has captions, but YouTube did not hand them over on this device.', 'captions');
   }
 

@@ -6,7 +6,8 @@ const ID = /^[A-Za-z0-9_-]{11}$/, LIST = /^(?:PL|UU|FL|OL)[A-Za-z0-9_-]{10,60}$/
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Which videos of the waiting list are taken now: not the ones that can never be read, and the others at most three times, hours apart.
 const NEVER = new Set(['private', 'members', 'age', 'words', 'address', 'refused', 'stopped']);
-const due = (queue, now = Date.now()) => (Array.isArray(queue) ? queue : []).filter((q) => q && ID.test(q.id) && !NEVER.has(q.kind) && (q.tries || 0) < 3 && (!q.tried || now - q.tried > 6 * HOUR)).sort((a, b) => (a.asked || 0) - (b.asked || 0));
+// next: when the store says so itself (0: not again); a store from before leaves it to the app
+const due = (queue, now = Date.now()) => (Array.isArray(queue) ? queue : []).filter((q) => q && ID.test(q.id) && ('next' in q ? q.next && now >= q.next : !NEVER.has(q.kind) && (q.tries || 0) < 3 && (!q.tried || now - q.tried > 6 * HOUR))).sort((a, b) => (a.asked || 0) - (b.asked || 0));
 const saveOf = (v) => ({ id: v.meta.id, title: v.meta.title, channel: v.meta.channel, published: v.meta.published, seconds: v.meta.seconds, lang: v.lang, auto: v.auto, how: v.how, segs: v.segs });
 const work = (doc) => { const n = doc && doc.next; return n && !n.pause && (n.n || n.read.length || (n.look || []).length || (n.find || []).length) ? n : null; };
 

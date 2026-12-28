@@ -22,6 +22,7 @@ app.whenReady().then(async () => {
   let r = await v.read('capt0000001');
   check('captions somebody wrote are read', r.stage === 'done' && r.how === 'captions' && !r.auto && r.segs.length === 2 && r.segs[0][2] === 'Bank reserves fell again' && r.meta.title === 'A test video' && r.meta.published === '2026-12-01', r);
   r = await v.read('auto0000001'); check('automatic captions are read and marked so', r.stage === 'done' && r.auto && r.segs.length === 2, r.how);
+  r = await v.read('advt0000001'); check('while adverts run, the written transcript beside the video is read', r.stage === 'done' && r.how === 'transcript list' && r.segs.length === 3, r);
   r = await v.read('list0000001'); check('the page\'s own transcript list is the second way', r.stage === 'done' && r.how === 'transcript list' && r.segs[2][0] === 3723000, r);
   r = await v.read('bots0000001'); check('a robot question stops it', r.stage === 'refused' && r.kind === 'bot', r.why);
   r = await v.read('priv0000001'); check('a private video is said to be private', r.kind === 'private', r.why);

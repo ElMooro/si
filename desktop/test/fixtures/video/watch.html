@@ -3,13 +3,14 @@
 <script>
 // id -> what this page plays. Nothing here is YouTube's: it answers to the same few names the reader asks for.
 const id = new URLSearchParams(location.search).get('v'), kind = id.slice(0, 4);
-const says = { capt: [{ languageCode: 'en', name: { simpleText: 'English' } }, { languageCode: 'en', kind: 'asr', name: { simpleText: 'English (auto-generated)' } }], auto: [{ languageCode: 'en', kind: 'asr', name: { simpleText: 'English (auto-generated)' } }], mute: [], list: [{ languageCode: 'en', name: { simpleText: 'English' } }] }[kind] || [];
+const says = { capt: [{ languageCode: 'en', name: { simpleText: 'English' } }, { languageCode: 'en', kind: 'asr', name: { simpleText: 'English (auto-generated)' } }], auto: [{ languageCode: 'en', kind: 'asr', name: { simpleText: 'English (auto-generated)' } }], mute: [], list: [{ languageCode: 'en', name: { simpleText: 'English' } }], advt: [{ languageCode: 'en', name: { simpleText: 'English' } }] }[kind] || [];
 const bad = { bots: { status: 'LOGIN_REQUIRED', reason: 'Sign in to confirm you’re not a bot' }, priv: { status: 'LOGIN_REQUIRED', reason: 'This is a private video' } }[kind];
 const el = document.getElementById('movie_player'), v = el.querySelector('video');
 if (!bad) v.src = '/speech.wav';
 el.getPlayerResponse = () => ({ playabilityStatus: bad || { status: 'OK' }, videoDetails: { videoId: id, title: 'A test video', author: 'A test channel', lengthSeconds: String(Math.round(v.duration || 60)), isLive: false }, microformat: { playerMicroformatRenderer: { publishDate: '2026-12-01T00:00:00-08:00' } }, captions: says.length ? { playerCaptionsTracklistRenderer: { captionTracks: says } } : undefined });
 el.playVideo = () => v.play().catch(() => {}); el.pauseVideo = () => v.pause(); el.mute = () => { v.muted = true; }; el.unMute = () => { v.muted = false; };
 el.loadModule = () => {}; el.getOption = () => says;
-el.setOption = (m, n, t) => { if (t && t.languageCode && kind !== 'list') { const x = new XMLHttpRequest(); x.open('GET', '/api/timedtext?v=' + id + '&lang=' + t.languageCode + (t.kind ? '&kind=asr' : '') + '&fmt=json3'); x.send(); } };
-if (kind === 'list') { const b = document.createElement('button'); b.setAttribute('aria-label', 'Show transcript'); b.onclick = () => { document.body.insertAdjacentHTML('beforeend', ['0:01 The first line', '0:07 and the second one', '1:02:03 long after'].map((t) => `<ytd-transcript-segment-renderer style="display:block">${t}</ytd-transcript-segment-renderer>`).join('')); }; document.body.append(b); }
+el.setOption = (m, n, t) => { if (t && t.languageCode && kind !== 'list' && kind !== 'advt') { const x = new XMLHttpRequest(); x.open('GET', '/api/timedtext?v=' + id + '&lang=' + t.languageCode + (t.kind ? '&kind=asr' : '') + '&fmt=json3'); x.send(); } };
+if (kind === 'advt') el.classList.add('ad-showing');                                         // adverts without an end; the transcript stands beside them
+if (kind === 'list' || kind === 'advt') { const b = document.createElement('button'); b.setAttribute('aria-label', 'Show transcript'); b.onclick = () => { document.body.insertAdjacentHTML('beforeend', ['0:01 The first line', '0:07 and the second one', '1:02:03 long after'].map((t) => `<ytd-transcript-segment-renderer style="display:block">${t}</ytd-transcript-segment-renderer>`).join('')); }; document.body.append(b); }
 </script>

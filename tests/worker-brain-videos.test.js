@@ -199,3 +199,8 @@ test('every note starts with the title, each part of a long video too; one saved
   env.USER_DATA.m.set('bvnotes:me', JSON.stringify(old)); assert.deepEqual((await m.videoNotes(env, 'me')).map((n) => [n.text, n.created, n.doubt.length]), now.map((n) => [n.text, n.created, 1]));
   assert.equal(m.titled({ about: { title: 'T' }, text: 'his own words' }).text, 'his own words');
 });
+test('a link that did not work says when it is tried again: adverts after an hour, a private one never', async () => {
+  const env = { USER_DATA: kv() }, t = { now: () => 1e12 }, q = async () => (await ask(env, 'GET', '', t)).doc.queue[0]; await put(env, { want: vid('q', 1) }, t); assert.equal((await q()).next, 1);
+  for (const h of [1, 2, 4, 8, 12]) { await put(env, { failed: vid('q', 1), kind: 'advert', why: 'Adverts.' }, t); assert.equal((await q()).next, 1e12 + h * H); } await put(env, { failed: vid('q', 1), kind: 'advert', why: 'Adverts.' }, t); assert.equal((await q()).next, 0);
+  const m = await load(); assert.equal(m.again({ tried: 5, kind: 'private' }), 0); assert.equal(m.again({ tried: 5, kind: 'silent', tries: 1 }), 1); assert.equal(m.again({ tried: 5, kind: 'net', tries: 1 }), 5 + 6 * H);
+});

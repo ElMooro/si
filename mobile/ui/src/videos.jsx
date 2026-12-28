@@ -5,7 +5,7 @@ import { Empty, Icon, Sec, Skel, page, toast } from './lib/ui.jsx';
 import { native, buzz } from './lib/native.js';
 import { useSignal, useStore } from './lib/store.js';
 import { HERE, able, ask, at, find, fresh, look, shared } from './lib/reader.js';
-import { about, checked, clock, doing, idOf, link, listIdOf, nameOf, aroundOf, pieces, whole } from './lib/video.js';
+import { about, checked, clock, doing, idOf, link, listIdOf, nameOf, waits, aroundOf, pieces, whole } from './lib/video.js';
 import { Playlists } from './playlists.jsx';
 
 async function copy(text) {
@@ -66,7 +66,7 @@ export function Videos() {
     {f ? <Which f={f} take={(m) => add(m.id, m.title)} close={() => { asked.current++; which(null); }} /> : null}
     {!s ? <div class="sec"><Skel n={4} /></div> : s.err ? <Empty title="No answer right now">{typeof s.err === 'string' ? s.err : 'Try again in a moment.'}</Empty> : <>
       {s.better && doing(s.work, s.videos, Date.now()) ? <div class="sec" style="padding-bottom:0"><p class="mut">{doing(s.work, s.videos, Date.now())}</p></div> : null}
-      {s.queue.length ? <Sec title="Waiting"><div class="card">{s.queue.map((q) => <div class="row" key={q.id}><div class="m"><b>{q.title || 'youtu.be/' + q.id}</b><small class="wrap">{q.why || (here.current ? 'This phone or your computer takes it next' : 'Written out when JustHodl is open on your computer')}</small></div><button class="ib" aria-label="Take it off the list" onClick={() => off(q.id)}><Icon n="close" /></button></div>)}</div></Sec> : null}</>}
+      {s.queue.length ? <Sec title="Waiting"><div class="card">{s.queue.map((q) => <div class="row" key={q.id}><div class="m"><b>{q.title || 'youtu.be/' + q.id}</b><small class="wrap">{waits(q, Date.now(), here.current ? 'This phone or your computer takes it next' : 'Written out when JustHodl is open on your computer')}</small></div><button class="ib" aria-label="Take it off the list" onClick={() => off(q.id)}><Icon n="close" /></button></div>)}</div></Sec> : null}</>}
     <Playlists key={round} ask={ask} open={(x) => page(x.title, <One id={x.id} />, { key: 'video' })} />
     <Here />
     {!s || s.err ? null : have.length ? <Sec title={`In your brain (${(s.total || have.length).toLocaleString('en-US')})`}><div class="card">{have.map((x) => <button class="row" key={x.id} onClick={() => page(x.title, <One id={x.id} />, { key: 'video' })}><div class="m"><b>{x.title}</b><small>{about(x)}</small></div><Icon n="next" style="width:16px;color:var(--dim)" /></button>)}</div>{s.total > have.length ? <button class="btn line" onClick={later}>Show more</button> : null}</Sec> : s.queue.length ? null : <Empty title="No videos yet">Your first one shows here once it is written out.</Empty>}</>;

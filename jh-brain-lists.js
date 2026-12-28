@@ -32,9 +32,15 @@
     if (l.failed) a.push(l.failed.toLocaleString('en-US') + ' can’t be read');
     return a.join(' · ') + (l.why && !l.kept ? '. ' + l.why : '');
   }
+  // a single link that waits: why, and when it is tried again (0: not again)
+  function waits(q, now, next) {
+    if (!q.why) return next; if (q.next === undefined || q.kind === 'silent') return q.why; if (!q.next) return q.why + ' It is not tried again by itself.';
+    return q.why + (q.next <= now ? ' It is tried again now, as soon as JustHodl is open.' : ` Next try after ${new Date(q.next).toLocaleString('en-US', { timeZone: 'America/Chicago', ...(q.next - now > 16 * 3600000 ? { weekday: 'short' } : {}), hour: 'numeric', minute: '2-digit' })}.`);
+  }
   // how long the ticked ones take: about 25 videos an hour, with a rest between them; and which of his devices is at it
   function toGo(d, now) {
-    const seen = d.lists.filter((l) => l.on).reduce((n, l) => n + (l.left || 0), 0), by = d.seen || {}; if (!seen) return '';
+    const seen = d.lists.filter((l) => l.on).reduce((n, l) => n + (l.left || 0), 0), by = d.seen || {}, on = Object.keys(by).filter((k) => now - by[k].at < 15 * 60000);
+    if (!seen) return !d.lists.some((l) => l.on && !l.kept && !l.tried) ? '' : on.length ? `Your ${on[0]} reads the list now. That can take a few minutes for a big channel.` : 'The list is read as soon as JustHodl 2.0.49 or newer is open on your phone, or the newest one on your computer.';
     if (d.pause > now) return `YouTube asked for a break. JustHodl goes on by itself in ${Math.max(1, Math.round((d.pause - now) / 3600000))} h.`;
     const h = Math.ceil(seen / 25), last = [['laptop', by.laptop], ['phone', by.phone]].filter((x) => x[1]).sort((a, b) => b[1].at - a[1].at)[0];
     return `${seen.toLocaleString('en-US')} ${seen === 1 ? 'video' : 'videos'} to go, about ${h === 1 ? 'an hour' : h < 48 ? h + ' hours' : Math.ceil(h / 24) + ' days'} with JustHodl open on your ${by.phone ? 'computer or phone' : 'computer'}. Untick one to stop it.` +
@@ -101,5 +107,5 @@
     });
     return { read: read, add: add, find: find, state: S, around: (p) => { S.around = p && !((S.doc && S.doc.lists) || []).some((l) => l.id === p && l.on) ? p : ''; draw(); } };
   }
-  return { listIdOf: listIdOf, nameOf: nameOf, aroundOf: aroundOf, listLine: listLine, toGo: toGo, SAYS: SAYS, BLOCKED: BLOCKED, TESTERS: TESTERS, start: start };
+  return { listIdOf: listIdOf, nameOf: nameOf, waits: waits, aroundOf: aroundOf, listLine: listLine, toGo: toGo, SAYS: SAYS, BLOCKED: BLOCKED, TESTERS: TESTERS, start: start };
 });

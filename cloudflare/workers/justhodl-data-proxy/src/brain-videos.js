@@ -132,6 +132,14 @@ async function shelve(env, k, change) {
   await env.USER_DATA.put(k.shelf, JSON.stringify(notes));
 }
 
+// ---------- when a single link is tried again ----------
+// 0: not again. What is over in a while (adverts, a page that did not open) after one hour, then two, four …, six times in all; the rest as before, three times, six hours apart.
+const SHUT = new Set(["private", "members", "age", "words", "address", "refused", "stopped"]), SOON = new Set(["advert", "load", "captions", "stuck", "step", "fault", "bot"]);
+export function again(q) {
+  if (!q.tried || q.kind === "silent") return 1; if (SHUT.has(q.kind)) return 0; const n = q.tries || 1;
+  return SOON.has(q.kind) ? (n >= 6 ? 0 : q.tried + (q.kind === "bot" ? 6 : Math.min(12, 2 ** (n - 1))) * 3600e3) : n >= 3 ? 0 : q.tried + 6 * 3600e3;
+}
+const queued = (ix) => ix.queue.map((q) => ({ ...q, next: again(q) }));
 // ---------- his playlists ----------
 const NEVER = new Set(["private", "members", "age", "words", "refused", "removed", "gone"]), MONTH = 30 * 86400, MOST_LISTS = 200, MOST_ITEMS = 20000, AWAKE = 15 * 60e3;
 const listsOf = async (env, k) => { const d = await read(env, k.lists, {}); return { at: +d.at || 0, lists: Array.isArray(d.lists) ? d.lists : [] }; };
@@ -351,7 +359,7 @@ export async function brainVideos(request, env, url, { resolveIdentity, storeFor
     }
     if (id === null) {
       const ix = await index(env, k), t = now(), dev = await device(env, k, url, ix, t, () => env.USER_DATA.put(k.index, JSON.stringify(ix))), by = dev ? dev.by : (await read(env, k.seen, {})).by || {}, from = Math.max(0, parseInt(url.searchParams.get("videos"), 10) || 0);
-      return say(200, { ...ix, videos: ix.videos.slice(from, from + ROWS), total: ix.videos.length, seen: lastSeen(by), work: await read(env, k.work, null), ...(dev ? { todo: todoOf(ix, t) } : {}), next: await nextOf(env, k, ix, t, dev && dev.me, by).catch(() => null) });
+      return say(200, { ...ix, queue: queued(ix), videos: ix.videos.slice(from, from + ROWS), total: ix.videos.length, seen: lastSeen(by), work: await read(env, k.work, null), ...(dev ? { todo: todoOf(ix, t) } : {}), next: await nextOf(env, k, ix, t, dev && dev.me, by).catch(() => null) });
     }
     if (!ID.test(id)) return say(400, { error: "that is not a video" });
     const doc = await read(env, k.one(id), null);
@@ -374,7 +382,7 @@ export async function brainVideos(request, env, url, { resolveIdentity, storeFor
       ix.queue = [{ id, title: str(b.title, 200) || (had && had.title) || "", asked: now() }, ...ix.queue.filter((q) => q.id !== id)].slice(0, 200);
     } else if (f === "failed") { if (!had) { if (!ix.videos.some((v) => v.id === id)) await failed(env, k, id, { kind: b.kind, why: b.why }, now()); return say(200, { ok: true }); } Object.assign(had, { why: str(b.why, 300), kind: str(b.kind, 20), tried: now(), tries: (had.tries || 0) + 1 }); } else ix.queue = ix.queue.filter((q) => q.id !== id);
     await keep();
-    return say(200, { ok: true, queue: ix.queue });
+    return say(200, { ok: true, queue: queued(ix) });
   }
   if (b.at) {                                                                                  // a key of its own: it is written while other pages write the list
     const a = b.at, num = (x) => (Number.isFinite(x) && x >= 0 ? Math.round(x) : 0);
