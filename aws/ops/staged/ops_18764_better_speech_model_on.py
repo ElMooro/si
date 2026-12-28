@@ -45,7 +45,7 @@ def main():
             _, one = ask(tok, "?id=" + v["id"])
             c = (one.get("video") or {}).get("check") or v.get("check") or {}
             marks = one.get("doubts") or []
-            rep.log("video %d: check level %s, tries %s, agrees %s, marks %s %s" % (i, c.get("level"), c.get("tries"), c.get("agree"), len(marks), dict(Counter("%s/%s" % (m.get("kind"), m.get("sure")) for m in marks))))
+            rep.log("video %d: check level %s, tries %s, agrees %s, why: %s, speech %s, marks %s %s" % (i, c.get("level"), c.get("tries"), c.get("agree"), str(c.get("why") or "")[:120], (one.get("video") or v).get("lang"), len(marks), dict(Counter("%s/%s" % (m.get("kind"), m.get("sure")) for m in marks))))
         if s != 200 or d.get("better") is not True:
             raise SystemExit(1)
 
