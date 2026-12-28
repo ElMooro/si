@@ -16,7 +16,7 @@ from ops_report import report  # noqa: E402
 import yearly_rows as Y  # noqa: E402
 
 B = "justhodl-dashboard-live"
-OECD = ["AUT", "BEL", "BRA", "CAN", "CHL", "CRI", "CZE", "DEU", "DNK", "EA19", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "IND", "IRL", "ISR", "ITA", "JPN",
+OECD = [] and ["AUT", "BEL", "BRA", "CAN", "CHL", "CRI", "CZE", "DEU", "DNK", "EA19", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "IND", "IRL", "ISR", "ITA", "JPN",
         "KOR", "LTU", "LUX", "LVA", "MEX", "NLD", "NOR", "POL", "PRT", "RUS", "SVK", "SVN", "SWE", "TUR"]
 
 
@@ -45,7 +45,7 @@ def main():
     s3 = boto3.client("s3")
     with report("ops_10743_yearly_audit") as r:
         v = doc(s3, "data/tradingview.json")
-        rows = v.get("rows") if isinstance(v, dict) else v
+        rows = (v.get("symbols") or v.get("rows")) if isinstance(v, dict) else v
         if isinstance(rows, dict):
             rows = [dict(x, symbol=k) for k, x in rows.items()]
         rows = [x for x in rows or [] if isinstance(x, dict)]
