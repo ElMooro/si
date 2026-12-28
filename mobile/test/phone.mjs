@@ -181,6 +181,7 @@ if (process.env.GUEST) {
 const mem = /TOTAL PSS:\s+(\d+)/.exec(sh(`dumpsys meminfo ${APP}`));
 console.log('     memory', mem ? Math.round(mem[1] / 1024) + ' MB' : '?');
 check(!crashes().length, 'nothing crashed ' + crashes().slice(0, 3).join(' | '));
+if (crashes().length) console.log(adb('logcat', '-d', '-b', 'crash').split('\n').slice(0, 45).join('\n'));   // where it happened
 check(!errors.length, 'no script errors ' + errors.slice(0, 4).join(' | '));
 // 8. pages of the site inside the app, a light one and a full one. Last, because the pretend phone itself (drawing without a
 // graphics chip) has died on the full one: then the run says so and that step counts as not tried, never as passed.
