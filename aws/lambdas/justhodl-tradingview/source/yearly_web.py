@@ -1,6 +1,6 @@
 """yearly_web - yearly changes read straight from the office that publishes them, for countries no bank of ours carries: China's statistics
-office (its monthly releases), Hong Kong's Census and Statistics Department, Taiwan's statistics office, Eurostat, and the OECD for the two
-countries that publish by quarter. No key, one read a table a day. Every reader gives {name: [[first day of the period, value]]}, oldest first."""
+office (its monthly releases), Hong Kong's Census and Statistics Department, Taiwan's statistics office, Eurostat, the offices of the UK,
+Canada, Korea and India for producer prices, and the OECD for the two countries that publish by quarter. No key, one read a table a day. Every reader gives {name: [[first day of the period, value]]}, oldest first."""
 import csv
 import html
 import io

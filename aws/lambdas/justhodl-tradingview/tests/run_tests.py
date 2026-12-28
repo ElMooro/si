@@ -319,7 +319,8 @@ def test_the_uk_canada_korea_and_india_producer_prices():
     assert yearly_web.korea(pages.__getitem__, {"https://www.bok.or.kr/fileSrc/eng/ab1/2/cd.xlsx": workbook(table)}.__getitem__) == [["2026-11-01", 6.6]]
     assert yearly_web.korea(lambda u: link % (1, "Monetary Policy"), None) == [], "no release on the page leaves the row's last reading"
     table = yearly_web.sheets(workbook(table))["1.PPI"]
-    assert yearly_web.korea_table({"1": table[:4]}) == [] and yearly_web.korea_table({"1": [{**table[2], "H": "Since January"}, table[4]]}) == []
+    head, total = next(r for r in table if "H" in r and "D" in r), next(r for r in table if r.get("C") == "1000")
+    assert yearly_web.korea_table({"1": [head]}) == [] and yearly_web.korea_table({"1": [{**head, "H": "Since January"}, total]}) == [] and yearly_web.korea_table({"1": [head, total]})
     rows = [{"A": "Level", "C": "Commodity Name", "D": "Commodity Weight", "E": 45830, "F": 45983, "G": 46195, "H": 46348}, {"A": "All", "C": "ALL COMMODITIES", "D": 100, "E": 100.3, "F": 101.7, "G": 109.9, "H": 113.5}]
     got = yearly_web.india_table(yearly_web.sheets(workbook(rows)))
     assert [d for d, _ in got] == ["2025-06-01", "2025-11-01", "2026-06-01", "2026-11-01"]
