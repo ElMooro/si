@@ -65,7 +65,7 @@ with report(NAME) as r:
     live = False
     for _ in range(60):
         try:
-            if "Scoring model (STDY)" in p8040.get("/jh-chart-proviews.js") and "STUDIES" in p8040.get("/jh-chart-btst.js?v=20261228b") \
+            if "minmax(250px" in p8040.get("/jh-chart-proviews.js") and "STUDIES" in p8040.get("/jh-chart-btst.js?v=20261228b") \
                     and "data: function" in p8040.get("/jh-chart-breadth.js?v=20261228b"):
                 live = True
                 break
@@ -149,7 +149,7 @@ with report(NAME) as r:
                     if "as of" in txt:
                         break
                 import re
-                m = re.match(r"\s*([+\-\u2212]?\d+(?:\.\d+)?)", txt)
+                m = re.search(r"lows\s+([+\-\u2212]?\d+(?:\.\d+)?)", txt)
                 check(bool(m) and "." not in m.group(1), "desktop: new highs minus new lows reads as a whole number (%s)" % txt[:160])
                 shots["desktop-nhnl"] = page.screenshot(type="jpeg", quality=65)
                 safe_eval(page, "() => { window.jhToggleIndicator('xbnhl', false); window.jhGoSymbol('NVDA'); return 1; }")
