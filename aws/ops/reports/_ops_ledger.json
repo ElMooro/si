@@ -92,6 +92,13 @@
    "sha256": "208f52d5cb2e70abc6792ca29478a96fadb6d48045b621391c54290a4fd0c712",
    "status": "success"
   },
+  "aws/ops/STAGED/ops_16419_wire_taiwan_iceland_rows.py": {
+   "commit": "10b540472ae2da3c3ff4fefa3950be603986d0f1",
+   "recorded_at": "2026-12-28T03:55:19Z",
+   "run_id": "52219680940",
+   "sha256": "c2852527f0f6eff1aa2d5ae2bfa44cfedc69f5d4b34b921930bce14352589362",
+   "status": "success"
+  },
   "aws/ops/STAGED/ops_16600_sharadar_own_api_probe.py": {
    "commit": "740724f5317dbe8b37acfc46b926db829efb3cc6",
    "recorded_at": "2026-12-24T00:33:12Z",
