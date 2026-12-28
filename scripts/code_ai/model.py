@@ -59,10 +59,10 @@ def render(style, turns):
 
 
 class Model:
-    def __init__(self, name, path, ctx=6144, threads=None):
+    def __init__(self, name, path, ctx=6144, threads=None, lay=None):     # lay: the file a training round left, laid on top of the model (loop.py)
         from llama_cpp import Llama
         self.style = MODELS[name][5]
-        self.llm = Llama(model_path=path, n_ctx=ctx, n_threads=threads or os.cpu_count(), n_batch=512, use_mmap=True, verbose=False, seed=1)
+        self.llm = Llama(model_path=path, n_ctx=ctx, n_threads=threads or os.cpu_count(), n_batch=512, use_mmap=True, verbose=False, seed=1, lora_path=lay)
         self.tokens_out = self.tokens_in = 0
         self.seconds = 0.0
 
