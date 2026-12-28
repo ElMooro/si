@@ -150,6 +150,38 @@ def test_every_video_once():
     assert [m[1] for m in Z.waiting([c, own], {})] == ["note", "video"]
 
 
+def test_tweaks():
+    """a tweak is picked on the early years only, is seldom let in when it has nothing to give, and is let in when it truly helps."""
+    import tune as U
+    rng = np.random.default_rng(4)
+    S, d = market()
+    desk = A.Desk(S, d)
+    c = {"of": "spx", "what": "up", "n": 63, "dir": 1}
+    start, split = int(d[600]), int(d[4400])
+    slow = np.convolve(rng.normal(size=len(d) + 300), np.ones(300), "valid")[:len(d)]
+    slow = (slow - slow.mean()) / slow.std()
+    px = 100 * np.exp(np.cumsum(np.append(0, slow[:-1]) * .002 + rng.normal(0, .004, len(d))))
+    raw = desk.raw
+    desk.raw = lambda x: px if x == "spx" else raw(x)
+    noisy = A.place(slow + rng.normal(0, 3, len(d)))                       # it sees the truth through daily noise: averaging must help
+    g = {"how": "avg", "parts": [{"x": "dxy", "op": "pct", "n": 63, "want": 1}, {"x": "baa", "op": "level", "want": 1}]}
+    r = U.decide(desk, dict(g, of="rise"), noisy, [c], start, split)
+    assert r["way"] in ("s10", "s21") and r["better"] and r["late"]["gain"] > 3 and r["late"]["p"] < .05 and r["tried"] == 4, r
+    v = U.make(desk, g, noisy, "s21")
+    assert np.allclose(v[:5001][np.isfinite(v[:5001])], U.make(desk, g, noisy[:5001], "s21")[np.isfinite(v[:5001])])      # nothing later is seen
+    made = {w: U.make(desk, dict(g, of=1), noisy, w) for w in U.ways(dict(g, of=1))}
+    cut = np.where(d < split, 1.0, rng.random(len(d)))                       # other later years, the same pick
+    desk.raw = lambda x: px * cut
+    assert U.pick(noisy, made, desk.raw, d, [c], start, split)[0] == r["way"]
+    desk.raw = raw
+    assert set(U.ways(g)) == {"s10", "s21", "k21", "k63", "fast", "slow", "all"} and U.parts_for("slow", g["parts"])[0]["n"] == 126 and "n" not in U.parts_for("slow", g["parts"])[1]
+    inn = 0
+    for k in range(12):                                                    # gauges that know nothing
+        z = A.place(np.convolve(rng.normal(size=len(d) + 80), np.ones(81), "valid")[:len(d)])
+        inn += bool(U.decide(desk, dict(g, of=1), z, [c], start, split).get("better"))
+    assert inn <= 3, inn
+
+
 def test_store_and_words():
     import store as S
     assert L.allowed("data/khalid-indicators/three.json", S.BUCKET) and not L.allowed("data/market-ai.json", S.BUCKET)
@@ -159,6 +191,7 @@ def test_store_and_words():
 
 def test_whole_run():
     """a whole night on made-up numbers, twice: the ledger only grows, a recipe is never tried twice, and nothing is written."""
+    import json
     S, d = market()
     kept = {}
     L.load, L.private = lambda log=print: (dict(S), []), lambda k: kept
@@ -166,6 +199,11 @@ def test_whole_run():
     a, fa = B.main(["dry"])
     n = len(kept["tries"])
     b, _ = B.main(["dry"])
+    assert len(kept["tuned"]) > 20 and a["tried"]["tweaks"] <= b["tried"]["tweaks"] and "tweaks" in a["tried"]
+    for i in a["items"]:
+        if i.get("tweak"):
+            assert i["first"]["today"] and i["id"] + "~first" in fa and len(i["first"]["records"]) == len(i["records"]) and "claim" not in json.dumps(i["first"])
+    assert any(i.get("tweak") for i in a["items"]), "the made-up night should have let one in"
     assert 1 <= n <= len(kept["tries"]) <= n + 7 and len({t["key"] for t in kept["tries"]}) == len(kept["tries"])
     assert b["tried"]["questions"] >= a["tried"]["questions"] and {i["id"] for i in a["items"]} >= {g["id"] for g in G.G}
     f = fa["three"]

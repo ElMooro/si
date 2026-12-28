@@ -1,4 +1,4 @@
-/* jh-chart-khalid-ind.js 1.2.0 (2026-12-28) - indicators written from Khalid's own brain notes, for the Khalid menu on chart.html.
+/* jh-chart-khalid-ind.js 1.3.0 (2026-12-28) - indicators written from Khalid's own brain notes, for the Khalid menu on chart.html.
    Khalid, Dec 28 2026 15:38 UTC: "ai should try to develop new indicators based solely on my brain notes and put them under
    khalid on chart".
 
@@ -7,10 +7,12 @@
    /data/khalid-indicators.json (names, words made from the formulas, today's readings, records; never a word of a note), puts one
    entry per indicator in the chart's own indicator list, draws its window from /data/khalid-indicators/<id>.json, and gives the
    Khalid menu its group. A day's reading is used from the end of that day, so an intraday bar never sees it early.
+   Khalid, Dec 28 2026 20:40 UTC: "Also if the indicators from my notes new a little bit of tweaking to make them.better do so": one tweak
+   each, picked on the years before 2011 and judged once on the years since; where it helped, the first version is one press away.
    jh-reskin-skip: its colours carry meaning (red danger, green chance) and follow the page's own variables otherwise. */
 (function () {
   "use strict";
-  var VERSION = "1.2.0", URL = "/data/khalid-indicators.json", ON = "jh-khalid-ind-on";
+  var VERSION = "1.3.0", URL = "/data/khalid-indicators.json", ON = "jh-khalid-ind-on", OLD = "jh-khalid-first";
   var RED = "#ef5350", GREEN = "#26a69a", AMBER = "#f0b429", QUIET = "#5b8def", GUIDE = "rgba(150,150,150,.5)";
   var W = typeof window !== "undefined" ? window : null, D = W ? W.document : null;
   var DOC = null, P = null, FILES = {}, WAIT = {}, FAIL = {};
@@ -26,7 +28,19 @@
   function iso(n) { return new Date(n * 86400000).toISOString().slice(0, 10); }
   function when(n) { return new Date(n * 86400000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }); }
   function tone(kind, v) { return !num(v) ? GUIDE : v >= 80 ? (kind === "danger" ? RED : GREEN) : v >= 60 ? AMBER : QUIET; }
-  function item(id) { return DOC && (DOC.items || []).filter(function (i) { return i.id === id; })[0] || null; }
+  /* an indicator that was tweaked can be shown as it was first written; his choice stays on this device, and its name and color tag never change */
+  var first = {}; try { first = JSON.parse(W.localStorage.getItem(OLD) || "{}") || {}; } catch (e) { first = {}; }
+  function shown(i) { return i && i.first && first[i.id] ? Object.assign({}, i, i.first, { isFirst: true }) : i; }
+  function items() { return DOC ? (DOC.items || []).map(shown) : []; }
+  function item(id) { return items().filter(function (i) { return i.id === id; })[0] || null; }
+  function asked(id) { var i = item(id); return i && i.isFirst ? id + "~first" : id; }        // which file it draws from
+  function choose(id, old) {
+    if (old) first[id] = 1; else delete first[id];
+    try { W.localStorage.setItem(OLD, JSON.stringify(first)); } catch (e) {}
+    if (!W) return;
+    repaint("kh-" + id); if (W.jhKhalid && W.jhKhalid.paint) W.jhKhalid.paint();
+    if (W.JHKhalidTools && W.JHKhalidTools.again) W.JHKhalidTools.again(id);
+  }
 
   /* ---------------------------------------------------------------- words */
   function pct(ask) { return /falls/.test(ask); }
@@ -45,6 +59,7 @@
     if (r.early) a.push("1996-2010: " + r.ask + ", after high readings " + afterHigh(r, r.early));
     if (r.late) a.push("Since 2011: after high readings " + afterHigh(r, r.late));
     if (i.turned) a.push("In the record the opposite was true: high readings were followed by fewer falls.");
+    if (i.tweak) a.push(i.isFirst ? "This is its first version, before the tweak." : "Tweaked: " + i.tweak.what + ".");
     a.push("Click the i for what is inside it.");
     return a.join("\n");
   }
@@ -58,7 +73,8 @@
   }
   function take(d) { DOC = d; register(); }
   function unpack(f) { var t = [], x = f.d0, k; for (k = 0; k < f.v.length; k++) { x += f.gap[k]; t.push(x * 86400); } return { t: t, v: f.v, spells: f.spells || [], as_of: f.as_of }; }
-  function file(id) {
+  function file(name) {
+    var id = asked(name);
     if (FILES[id]) return Promise.resolve(FILES[id]);
     if (!WAIT[id]) WAIT[id] = get("/data/khalid-indicators/" + encodeURIComponent(id) + ".json").then(function (f) { delete WAIT[id]; FILES[id] = unpack(f); return FILES[id]; }, function (e) { delete WAIT[id]; FAIL[id] = Date.now(); throw e; });
     return WAIT[id];
@@ -118,9 +134,9 @@
     var id = ctx.o.id.replace(/^kh-/, ""), i = item(id), c = ctx.c;
     ctx.out = ctx.out || [];
     if (!i) { head(ctx, null, "loading…", "loading…"); load().then(function () { repaint(ctx.o.id); }, function () {}); return null; }
-    var f = FILES[id];
+    var f = FILES[asked(id)];
     if (!f) {
-      if (FAIL[id] && Date.now() - FAIL[id] < 60000) { head(ctx, i, i.name + ": its history could not be read, try again in a minute", "not read"); return null; }
+      if (FAIL[asked(id)] && Date.now() - FAIL[asked(id)] < 60000) { head(ctx, i, i.name + ": its history could not be read, try again in a minute", "not read"); return null; }
       head(ctx, i, i.name + " loading…", "loading…");
       file(id).then(function () { repaint(ctx.o.id); }, function () { repaint(ctx.o.id); });
       return null;
@@ -159,6 +175,15 @@
   /* ---------------------------------------------------------------- what is inside one */
   function bar(v, col) { return "<span class=khi-bar><span style='width:" + Math.max(2, Math.min(100, num(v) ? v : 0)) + "%;background:" + col + "'></span></span>"; }
   function fmt(p) { return !num(p.now) ? "no reading" : (p.op !== "level" && p.now > 0 ? "+" : "") + p.now + (p.unit === "%" ? "%" : ""); }
+  function tweakHtml(i) {                          // before and after, side by side, whichever of the two is on
+    if (!i.tweak) return "";
+    var now = (DOC && (DOC.items || []).filter(function (x) { return x.id === i.id; })[0]) || i, a = now.first.records[0], b = now.records.filter(function (r) { return r.ask === a.ask; })[0] || now.records[0], t = i.tweak.late || {};
+    var s = function (r, z) { return !z ? "<td>–</td><td>–</td>" : "<td>" + z.order.toFixed(1) + "</td><td>" + (!num(z.high) ? "–" : pct(r.ask) ? z.high + "%" : (z.high > 0 ? "+" : "") + z.high + "%") + "</td>"; };
+    return "<h5>Tweaked</h5><div class=khi-ver><b>" + esc(i.tweak.what.charAt(0).toUpperCase() + i.tweak.what.slice(1)) + ".</b> " + esc(i.tweak.why) + "</div><table class=khi-tw><tr><th>" + esc(a.ask.charAt(0).toUpperCase() + a.ask.slice(1)) + "</th><th colspan=2>First version</th><th colspan=2>Tweaked</th></tr>" +
+      "<tr><td></td><td>Right order</td><td>After high</td><td>Right order</td><td>After high</td></tr><tr><td>1996 to 2010</td>" + s(a, a.early) + s(b, b.early) + "</tr><tr><td>2011 to today</td>" + s(a, a.late) + s(b, b.late) + "</tr></table>" +
+      "<button type=button class=khi-sw data-old='" + (i.isFirst ? "" : "1") + "'>" + (i.isFirst ? "Show the tweaked version" : "Show the first version") + "</button>" +
+      "<div class=khi-note>Picked from " + i.tweak.tried + " tweaks on the years before 2011 only, then judged once on the years since." + (num(t.p) ? " Luck gives a gain this big there about " + Math.max(1, Math.round(t.p * 100)) + " times in 100." : "") + "</div>";
+  }
   function cardHtml(i) {
     var h = "<div class=khi-top><b>" + esc(i.name) + "</b><button type=button class=khi-x aria-label=Close>×</button></div>" +
       "<div class=khi-now><span style='color:" + tone(i.kind, i.today.v) + "'>" + Math.round(i.today.v) + "</span> of 100, " + level(i) + (num(i.today.year) ? "<i>a year ago " + Math.round(i.today.year) + "</i>" : "") + "</div>" +
@@ -168,6 +193,7 @@
       h += "<div class=khi-p><span class=khi-w>" + esc(p.words.charAt(0).toUpperCase() + p.words.slice(1)) + "</span>" + bar(p.place, tone(i.kind, p.place)) + "<span class=khi-n>" + (num(p.place) ? p.place : "–") + "</span><span class=khi-v>" + fmt(p) + "</span></div>";
     });
     h += "<div class=khi-note>Each bar is where today stands against all its own past: 100 is the most it has been the way your notes describe.</div>";
+    h += tweakHtml(i);
     h += "<h5>Its record</h5><div class=khi-ver><b>" + SAY[i.verdict][0] + ".</b> " + SAY[i.verdict][1] + (i.turned ? " In the record the opposite was true: high readings were followed by fewer falls." : "") + "</div>";
     i.records.forEach(function (r) {
       h += "<table><tr><th>" + esc(r.ask.charAt(0).toUpperCase() + r.ask.slice(1)) + "</th><th>After high</th><th>Usual</th><th>Right order</th></tr>";
@@ -190,6 +216,7 @@
       ".khi-now{margin:4px 0 6px;font-size:14px}.khi-now span{font-size:28px;font-weight:600}.khi-now i{font-style:normal;color:#868b99;margin-left:10px}#khi-card p{margin:0 0 6px}#khi-card h5{margin:12px 0 6px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#868b99}" +
       ".khi-p{display:grid;grid-template-columns:1fr 90px 26px 58px;gap:8px;align-items:center;padding:3px 0}.khi-n,.khi-v{text-align:right;font-variant-numeric:tabular-nums}.khi-v{color:#868b99}" +
       ".khi-bar{display:inline-block;height:6px;border-radius:3px;background:rgba(134,139,153,.28);overflow:hidden;width:100%}.khi-bar>span{display:block;height:100%;border-radius:3px}" +
+      ".khi-sw{background:none;border:1px solid " + AMBER + ";color:" + AMBER + ";border-radius:5px;font:inherit;padding:5px 10px;cursor:pointer;margin:6px 0 0}#khi-card .khi-tw tr:nth-child(2) td{color:#868b99;font-size:11.5px;border:0}" +
       ".khi-note{color:#868b99;font-size:11.5px;margin-top:6px}#khi-card table{width:100%;border-collapse:collapse;margin:8px 0 2px;font-variant-numeric:tabular-nums}#khi-card th{font-weight:500;text-align:right;color:#868b99;font-size:11.5px;padding:3px 0 3px 8px;vertical-align:bottom}#khi-card td{text-align:right;padding:3px 0 3px 8px;border-top:1px solid var(--line,#2a2e39)}#khi-card th:first-child,#khi-card td:first-child{text-align:left;padding-left:0}" +
       "#jhk-menu.khi{max-width:min(400px,calc(100vw - 16px));min-width:min(360px,calc(100vw - 16px))}#jhk-menu .khi-sub{padding:7px 12px 2px;font-size:11.5px;color:#868b99}#jhk-menu .khi-r button.go{display:grid;grid-template-columns:1fr 64px 26px;gap:8px;align-items:center}#jhk-menu .khi-r .khi-n{color:inherit}#jhk-menu .khi-r button.nfo{background:none;border:0;color:" + AMBER + ";cursor:pointer;padding:6px 12px;font:italic 13px Georgia,serif}#jhk-menu .khi-foot{padding:6px 12px 8px;color:#868b99;font-size:11.5px;line-height:1.4;white-space:normal;border-bottom:1px solid var(--line,#2a2e39)}";
     (D.head || D.documentElement).appendChild(s);
@@ -201,7 +228,10 @@
     var c = D.createElement("div"); c.id = "khi-card"; c.setAttribute("role", "dialog"); c.setAttribute("aria-label", i.name); c.setAttribute("data-id", id);
     c.innerHTML = cardHtml(i); D.body.appendChild(c);
     if (W.JHKhalidTools && W.JHKhalidTools.here) { var hb = D.createElement("div"); c.appendChild(hb); W.JHKhalidTools.here(i, hb); }
-    c.addEventListener("click", function (e) { e.stopPropagation(); if (e.target.classList.contains("khi-x")) shut(); });
+    c.addEventListener("click", function (e) {
+      e.stopPropagation(); if (e.target.classList.contains("khi-x")) return shut();
+      if (e.target.classList.contains("khi-sw")) { choose(id, !!e.target.getAttribute("data-old")); card(id); }
+    });
   }
 
   /* ---------------------------------------------------------------- its group in the Khalid menu (jh-chart-khalid.js asks for it) */
@@ -215,7 +245,7 @@
     if (!DOC) { load().then(function () { if (W.jhKhalid && W.jhKhalid.paint) W.jhKhalid.paint(); }, function () {}); return "<div class=lab>From your brain notes</div><div class=khi-sub>Loading your indicators…</div>"; }
     register();
     var h = "<div class=lab>From your brain notes</div>", last = null, T = W.JHKhalidTags;
-    (DOC.items || []).forEach(function (i) {
+    items().forEach(function (i) {
       if (T && T.get("kh-" + i.id)) return;                       // tagged: it stands at the top of the menu
       if (i.verdict !== last) { last = i.verdict; h += "<div class=khi-sub>" + SAY[last][0] + "</div>"; }
       h += rowHtml(i);
@@ -224,7 +254,7 @@
     return h + "<div class=khi-foot>0 to 100 against its own past, red is danger, green is a chance. Your AI has written " + (t.ai || 0) + " of its own so far and kept " + (t.ai_kept || 0) + "; it tries more every night. As of " + esc(DOC.as_of) + ".</div>";
   }
 
-  var api = { version: VERSION, load: load, draw: draw, menuHtml: menuHtml, rowHtml: rowHtml, item: item, file: file, card: card, close: shut, mapBars: mapBars, unpack: unpack, tone: tone, tip: tip, cardHtml: cardHtml, items: function () { return DOC ? DOC.items : []; }, SAY: SAY,
+  var api = { version: VERSION, load: load, draw: draw, menuHtml: menuHtml, rowHtml: rowHtml, item: item, file: file, card: card, close: shut, mapBars: mapBars, unpack: unpack, tone: tone, tip: tip, cardHtml: cardHtml, items: items, choose: choose, SAY: SAY,
     _set: function (d, f) { DOC = d; Object.keys(f || {}).forEach(function (k) { FILES[k] = unpack(f[k]); }); } };
   if (W) {
     W.JHKhalidInd = api;

@@ -21,6 +21,7 @@ import gauges as GG
 import propose as X
 import tools as TT
 import trial as T
+import tune as U
 import series as Q
 
 STATE = L.PRIV + "state.json"
@@ -101,6 +102,36 @@ def _judge(a):
     return T.judge(v, D.raw(claim["of"]), D.days, claim, Q.dn(T.SPLIT), Q.dn(T.START))
 
 
+def _tune(a):
+    g, v, claims = a
+    return U.decide(D, g, v, claims, Q.dn(T.START), Q.dn(T.SPLIT))
+
+
+def ranked(z):
+    return (ORDER[z["verdict"]], (z["late"] or {}).get("p") or 1)
+
+
+def tuning(st, work, log):
+    """each indicator's one tweak, decided once in its life. work: [(id, {how, parts, of}, readings, [(question, record)])]. -> tries it took in all"""
+    todo = []
+    for i, g, v, qs in work:
+        if i in st["tuned"]:
+            continue
+        qs = sorted(qs, key=lambda z: ranked(dict(z[1], verdict=T.verdict(z[1], 0, z[0]["dir"]))))      # the question it is known for first
+        if qs[0][1]["early"] and qs[0][1]["late"]:
+            todo.append((i, g, v, [z[0] for z in qs], qs[0][1]))
+    with ProcessPoolExecutor(4) as ex:
+        for (i, g, v, cs, r), d in zip(todo, ex.map(_tune, [t[1:4] for t in todo])):
+            if d.get("better"):
+                new = T.judge(U.make(D, g, v, d["way"]), D.raw(cs[0]["of"]), D.days, cs[0], Q.dn(T.SPLIT), Q.dn(T.START))
+                d["better"] = ORDER[T.verdict(new, 0, cs[0]["dir"])] <= ORDER[T.verdict(r, 0, cs[0]["dir"])] and T.sided(new["late"], cs[0]["dir"])
+            st["tuned"][i] = dict(d, on=int(D.days[-1]))
+            log("tweak %-12s tried %d, picked %s, early %s, late %s -> %s" % (i, d["tried"], d["way"], d["early"], d["late"], "in" if d.get("better") else "stays as it was"))
+    t = st["tuned"].values()
+    picked = [d for d in t if d["way"]]
+    log("tweaks: %d indicators, %d tried, %d picked on the early years, %d of them better on the later ones, %d in" % (len(t), sum(d["tried"] for d in t), len(picked), sum(bool(d["late"]) and d["late"]["gain"] > 0 for d in picked), sum(bool(d.get("better")) for d in t)))
+
+
 def _breed(a):
     c, pool, seed = a
     b = X.Breeder(D, X.CLAIMS[c], pool, Q.dn(T.START), Q.dn(T.SPLIT), seed)
@@ -155,7 +186,7 @@ def main(argv):
     G = X.genes(R)
     log("genes: " + ", ".join("%s %d" % (c, len(v)) for c, v in G.items()))
     st = L.private(STATE)
-    st.setdefault("tries", []), st.setdefault("bred", []), st.setdefault("born", {}), st.setdefault("said", {}), st.setdefault("genes", {})
+    st.setdefault("tries", []), st.setdefault("bred", []), st.setdefault("born", {}), st.setdefault("said", {}), st.setdefault("genes", {}), st.setdefault("tuned", {})
     today, stamp = int(days[-1]), datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     items = []
@@ -217,8 +248,17 @@ def main(argv):
     for (r, v), j in zip(new, res[-len(new):] if new else []):
         st["tries"].append({"key": recipe_key(r), "claim": r["ask"], "on": today, "late": j["late"] and j["late"]["p"], "recipe": {k: r[k] for k in ("how", "claim", "parts", "from", "kind", "ask", "born", "fit")}})
     nf = sum(len(i["asks"]) for i in items)
+    at, jobs = 0, []
+    for i in items:
+        jobs.append((i["id"], i, i["v"], list(zip(i["asks"], res[at:at + len(i["asks"])]))))
+        at += len(i["asks"])
+    for (r, v), j in zip(old + new, res[nf:]):
+        if T.verdict(j, 0, r["claim"]["dir"]) in ("held", "hint"):
+            jobs.append((ai_id(r), r, v, [(r["claim"], j)]))
+    tuning(st, jobs, log)
+    tn = st["tuned"].values()
     lev = TT.levels(D, Q.dn(T.SPLIT), Q.dn(T.START))                   # his levels: one question each, counted with the rest
-    ps = [j["late"] and j["late"]["p"] for j in res[:nf]] + [t["late"] for t in st["tries"]] + [z["late"] and z["late"]["p"] for z in lev] + [None] * (GG.SEEN_WHILE_WRITING + copies)
+    ps = [j["late"] and j["late"]["p"] for j in res[:nf]] + [t["late"] for t in st["tries"]] + [z["late"] and z["late"]["p"] for z in lev] + [z["late"] and z["late"]["p"] for z in tn if z["way"]] + [None] * (GG.SEEN_WHILE_WRITING + copies + sum(z["tried"] - bool(z["way"]) for z in tn))
     cut = T.bar(ps)
     log("%d questions put to the unseen years in all; the bar is p <= %s" % (len(ps), cut))
 
@@ -237,7 +277,7 @@ def main(argv):
         j = res[nf + n]
         ver = T.verdict(j, cut, r["claim"]["dir"])
         nm = " + ".join(short(p["x"]) for p in r["parts"])
-        mine.append({"id": "ai" + format(abs(hash_(recipe_key(r))) % 16 ** 6, "06x"), "name": "%s: %s" % (TITLE[r["ask"]], nm), "kind": r["kind"], "how": r["how"], "by": "ai", "born": r["born"], "from": r["from"], "ideas": len(r["from"]),
+        mine.append({"id": ai_id(r), "name": "%s: %s" % (TITLE[r["ask"]], nm), "kind": r["kind"], "how": r["how"], "by": "ai", "born": r["born"], "from": r["from"], "ideas": len(r["from"]),
                      "idea": ("Your AI put together conditions your notes tie to %s: " % SPEAKS[r["ask"]] + "; ".join(A.words(p) for p in r["parts"]) + ". " + ("It counts only when all of them come together." if r["how"] == "all" else "It counts how many of them are there.")),
                      "parts": r["parts"], "n_parts": len(r["parts"]), "v": v, "records": [{"ask": ask_words(r["claim"]), "claim": r["claim"], "verdict": ver, **j}], "verdict": ver, "recipe": r})
     mine = [m for m in mine if m["verdict"] in ("edge", "held", "hint")]
@@ -245,35 +285,61 @@ def main(argv):
     st["bred"] = [{k2: m["recipe"][k2] for k2 in ("how", "claim", "parts", "from", "kind", "ask", "born", "fit")} for m in mine[:MOST]]
     shown += mine[:MOST]
 
-    doc = {"version": "1.0.0", "as_of": Q.ds(today), "generated_at": stamp, "high": T.HIGH, "split": T.SPLIT, "missing": notes[:12],
+    # a tweak that made it: the changed gauge takes the indicator's place, name and tag; the first version goes beside it
+    with ProcessPoolExecutor(4) as ex:
+        swap = [i for i in shown if st["tuned"].get(i["id"], {}).get("better")]
+        for i in swap:
+            i["v0"], i["v"] = i["v"], U.make(D, i, i["v"], st["tuned"][i["id"]]["way"])
+        got = iter(list(ex.map(_judge, [(i["v"], r["claim"]) for i in swap for r in i["records"]], chunksize=2)))
+        for i in swap:
+            t = st["tuned"][i["id"]]
+            i["first"] = {"records": i["records"], "verdict": i["verdict"], "parts": [dict(p) for p in i["parts"]], "how": i["how"]}
+            i["records"] = [dict({"ask": r["ask"], "claim": r["claim"]}, **dict(j, verdict=T.verdict(j, cut, r["claim"]["dir"]))) for r in i["records"] for j in [next(got)]]
+            i["verdict"], i["parts"] = i["records"][0]["verdict"], U.parts_for(t["way"], i["parts"])
+            i["how"] = t["way"] if t["way"] in ("all", "avg") else i["how"]
+            i["tweak"] = {"what": U.WAYS[t["way"]][0], "why": U.WAYS[t["way"]][1], "tried": t["tried"], "on": t["on"], "late": t["late"]}
+
+    doc = {"version": "1.1.0", "as_of": Q.ds(today), "generated_at": stamp, "high": T.HIGH, "split": T.SPLIT, "missing": notes[:12],
            "source": count, "tried": {"questions": len(ps), "ai": len(st["tries"]), "ai_tonight": len(new), "bar": cut,
-                                      "ai_kept": len(st["bred"]), "ai_failed": len(st["tries"]) - len(st["bred"])}, "items": []}
+                                      "ai_kept": len(st["bred"]), "ai_failed": len(st["tries"]) - len(st["bred"]),
+                                      "tweaks": sum(z["tried"] for z in tn), "tweaked": sum("tweak" in i for i in shown), "tweaks_picked": sum(bool(z["way"]) for z in tn)}, "items": []}
     keep = np.flatnonzero(days >= Q.dn(T.START))
     files = {}
+    pub = lambda i, v, c: {"id": i, "as_of": Q.ds(today), "d0": int(days[keep[0]]), "gap": [0] + [int(x) for x in np.diff(days[keep])],  # noqa: E731
+                           "v": [None if not np.isfinite(x) else round(float(x), 1) for x in v[keep]], "spells": spells_of(v, c, days)}
+
+    def stands(key, v, z, c):
+        """what is shown of one version: today's reading, its parts now, its grades on the days since it was first published"""
+        said = st["said"].setdefault(key, {})
+        ok = np.flatnonzero(np.isfinite(v))
+        if not len(ok):
+            return False
+        if np.isfinite(v[-1]):
+            said.setdefault(str(today), round(float(v[-1]), 1))
+        yr = v[max(0, ok[-1] - 252)]
+        for p in z["parts"]:
+            q = {k: p[k] for k in ("x", "op", "want", "n") if k in p}
+            a, b = D.value(q)[-1], D.place(q)[-1]
+            p.update(words=A.words(q), now=None if not np.isfinite(a) else round(float(a), 2), place=None if not np.isfinite(b) else round(float(b)), unit="%" if q["op"] != "level" and A.unit(q["x"]) == "price" or q["x"] in A_YEARLY else "pts")
+        z["today"] = {"d": int(days[ok[-1]]), "v": round(float(v[ok[-1]]), 1), "year": None if not np.isfinite(yr) else round(float(yr), 1)}
+        z["live"] = live(said, c, days)
+        return True
     for i in shown:
-        v = i.pop("v")
+        v, v0 = i.pop("v"), i.pop("v0", None)
         i.pop("recipe", None), i.pop("of", None), i.pop("ask", None), i.pop("from", None)
         i.setdefault("born", st["born"].setdefault(i["id"], today))
         c = i["records"][0]["claim"]
-        said = st["said"].setdefault(i["id"], {})
-        if np.isfinite(v[-1]):
-            said.setdefault(str(today), round(float(v[-1]), 1))
-        ok = np.flatnonzero(np.isfinite(v))
-        if not len(ok):
+        if not stands(i["id"] + ("~t" if v0 is not None else ""), v, i, c):
             log("no reading:", i["id"])
             continue
-        yr = v[max(0, ok[-1] - 252)]
-        for p in i["parts"]:
-            q = {z: p[z] for z in ("x", "op", "want", "n") if z in p}
-            a, b = D.value(q)[-1], D.place(q)[-1]
-            p.update(words=A.words(q), now=None if not np.isfinite(a) else round(float(a), 2), place=None if not np.isfinite(b) else round(float(b)), unit="%" if q["op"] != "level" and A.unit(q["x"]) == "price" or q["x"] in A_YEARLY else "pts")
-        i["today"] = {"d": int(days[ok[-1]]), "v": round(float(v[ok[-1]]), 1), "year": None if not np.isfinite(yr) else round(float(yr), 1)}
-        i["live"] = live(said, c, days)
+        if v0 is not None:
+            stands(i["id"], v0, i["first"], c)
+            i["first"]["records"] = [{k: x for k, x in r.items() if k != "claim"} for r in i["first"]["records"]]
+            files[i["id"] + "~first"] = pub(i["id"], v0, c)
         i["claims"] = [r.pop("claim") for r in i["records"]]
-        files[i["id"]] = {"id": i["id"], "as_of": Q.ds(today), "d0": int(days[keep[0]]), "gap": [0] + [int(x) for x in np.diff(days[keep])],
-                          "v": [None if not np.isfinite(x) else round(float(x), 1) for x in v[keep]], "spells": spells_of(v, c, days)}
+        files[i["id"]] = pub(i["id"], v, c)
         doc["items"].append(i)
-    doc["items"].sort(key=lambda i: (ORDER[i["verdict"]], i["claims"][0]["of"] != "spx", i["id"] != "braindanger", (i["records"][0]["late"] or {}).get("p") or 1))
+    doc["items"].sort(key=lambda i: (ORDER[i["verdict"]], i["claims"][0]["of"] != "spx", i["id"] != "braindanger", ((i.get("first") or i)["records"][0]["late"] or {}).get("p") or 1))      # a tweak doesn't shuffle the list
     for i in doc["items"]:
         r = i["records"][0]
         f = lambda z: "-" if not z else "%s p %s, high %s usual %s, %s times" % (z["order"], z["p"], z["high"], z["usual"], z["times"])
@@ -296,6 +362,10 @@ def main(argv):
 
 
 A_YEARLY = {"cpi", "corecpi", "permits", "starts", "output", "orders", "sales", "m2", "jobs"}
+
+
+def ai_id(r):
+    return "ai" + format(abs(hash_(recipe_key(r))) % 16 ** 6, "06x")
 
 
 def hash_(s):

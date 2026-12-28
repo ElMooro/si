@@ -51,6 +51,20 @@ test('the card says plainly what held and what did not, and escapes what it prin
   assert.ok(!/undefined|NaN|null/.test(a + b));
 });
 
+test('a tweaked indicator shows both scores and can be put back as it was first written', () => {
+  const rec = (e, l) => [{ ask: 'the S&P 500 falls 5% or more within 3 months', verdict: 'none', early: { order: e, p: 0.2, high: 31, usual: 42, times: 4 }, late: { order: l, p: 0.04, high: 41.7, usual: 29.5, times: 11 } }];
+  const t = item({ id: 'cracks', name: 'Small cracks first', verdict: 'none', records: rec(59.5, 61.8), tweak: { what: 'averaged over a month', why: 'Short scares wash out.', tried: 7, on: 20815, late: { p: 0.0623 } }, first: { verdict: 'none', records: rec(55.5, 59.9), parts: [part], today: { v: 66, year: 52 }, live: null } });
+  K._set({ as_of: '2026-12-24', tried: {}, items: [item(), t] }, { cracks: file, 'cracks~first': Object.assign({}, file, { v: [1, 2, 3, 4, 5] }) });
+  const a = K.cardHtml(K.item('cracks'));
+  ['Averaged over a month', '59.9', '61.8', '55.5', 'Show the first version', 'Picked from 7 tweaks on the years before 2011 only', '6 times in 100'].forEach((w) => assert.ok(a.includes(w), w));
+  assert.ok(!/undefined|NaN|null/.test(a) && !K.cardHtml(K.item('three')).includes('Tweaked'));
+  assert.strictEqual(K.item('cracks').today.v, t.today.v);
+  K.choose('cracks', true);
+  assert.strictEqual(K.item('cracks').today.v, 66); assert.strictEqual(K.items().length, 2);
+  assert.ok(K.cardHtml(K.item('cracks')).includes('Show the tweaked version') && K.cardHtml(K.item('cracks')).includes('61.8'));
+  return K.file('cracks').then((f) => { assert.deepStrictEqual(f.v, [1, 2, 3, 4, 5]); K.choose('cracks', false); return K.file('cracks'); }).then((f) => assert.strictEqual(f.v[4], 90));
+});
+
 test('only verdict words that the test gives, and no claim of proof below an edge', () => {
   const py = read('scripts/khalid_ind/trial.py');
   Object.keys(K.SAY).forEach((v) => assert.ok(py.includes('"' + v + '"'), v));

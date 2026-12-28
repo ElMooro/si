@@ -1,4 +1,4 @@
-/* jh-chart-khalid-tools.js 1.0.0 (2026-12-28) - chart tools built from what Khalid's brain notes come back to, for the Khalid menu on chart.html.
+/* jh-chart-khalid-tools.js 1.0.1 (2026-12-28) - chart tools built from what Khalid's brain notes come back to, for the Khalid menu on chart.html.
    Khalid, Dec 28 2026 18:41 UTC: "you have to keep scanning my brain to read the notes to determine if there are any new indicators or
    chart tools you can build. Test them first and give them a score like you did with khalid indicators".
 
@@ -14,7 +14,7 @@
    jh-reskin-skip: its colours carry meaning. */
 (function () {
   "use strict";
-  var VERSION = "1.0.0", KEY = "jh-khalid-shade", HIGH = 80, SPLIT = Date.UTC(2011, 0, 1) / 1000, START = Date.UTC(1996, 0, 1) / 1000;
+  var VERSION = "1.0.1", KEY = "jh-khalid-shade", HIGH = 80, SPLIT = Date.UTC(2011, 0, 1) / 1000, START = Date.UTC(1996, 0, 1) / 1000;
   var W = typeof window !== "undefined" ? window : null, D = W ? W.document : null;
   function num(x) { return typeof x === "number" && isFinite(x); }
 
@@ -261,7 +261,7 @@
     if (b.getAttribute("data-ktool") === "levels") { levels(); return "then"; }
     shade(on ? "" : LAST || "braindanger"); return "shade";
   }
-  Object.assign(api, { menuHtml: menuHtml, press: press, here: here, shade: shade, then: then, levels: levels, close: closeThen, css: css, state: function () { return { on: on, drawn: !!S.series, days: S.n || 0, lines: LS.s.length }; } });
+  Object.assign(api, { menuHtml: menuHtml, press: press, here: here, shade: shade, then: then, levels: levels, again: function (id) { if (id === on) { wipe(); paintShade(); } }, close: closeThen, css: css, state: function () { return { on: on, drawn: !!S.series, days: S.n || 0, lines: LS.s.length }; } });
   css();
   D.addEventListener("keydown", function (e) { if (e.key === "Escape") closeThen(); });
   D.addEventListener("click", function (e) { var p = D.getElementById("jhkt-then"); if (p && !p.contains(e.target) && !(e.target.closest && e.target.closest("[data-ktool],#khi-card"))) closeThen(); });
