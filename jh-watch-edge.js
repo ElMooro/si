@@ -61,9 +61,11 @@
     return "<div style='font-size:12px;color:" + GREY + ";margin-bottom:4px'>" + esc(NAMES[t.s] || "The market") + ", with your lists: " + dot(cH) + esc(low(t.hi)) + dot(cL, 1) + esc(low(t.lo)) + "</div><svg viewBox='0 0 " + W + " " + (H - 16) + "' preserveAspectRatio='none' style='width:100%;height:" + (H - 16) + "px;display:block' role='img' aria-label='The market since " + y0 + ", colored where your lists stood far to one side'>" + g + path(seg[0], "#6b7280", 1.4) + path(seg[1], cH, 2.4) + path(seg[-1], cL, 2.4) + "</svg><div style='position:relative;height:15px;font-size:11px;color:" + GREY + "'>" + yr + "</div>";
   }
   function href(id) { return "/barometers.html#l=" + encodeURIComponent(id); }
+  /* the name he gave a list, where he gave one (jh-names.js) */
+  function ln(id, usual) { return root.JHNames && root.JHNames.ln ? root.JHNames.ln(String(id), usual) : usual; }
   function lists(t, n) {
     var s = side(t) || 1, L = t.lists.slice().sort(function (a, b) { return (b[4] === s) - (a[4] === s) || /predict/i.test(b[2]) - /predict/i.test(a[2]) || !!b[4] - !!a[4]; });
-    var one = function (x) { return "<a href='" + href(x[0]) + "' title='" + esc(x[2]) + "' style='display:flex;gap:8px;align-items:baseline;padding:5px 9px;border:1px solid rgba(127,140,165,.25);border-radius:8px;text-decoration:none;color:#c3c8d2;font-size:12.5px;line-height:1.35'><b style='color:#e8ebf1;font:700 11px/1.4 IBM Plex Mono,Consolas,monospace'>" + esc(x[1]) + "</b><span>" + esc(x[3]) + "</span></a>"; };
+    var one = function (x) { return "<a href='" + href(x[0]) + "' title='" + esc(x[2]) + "' style='display:flex;gap:8px;align-items:baseline;padding:5px 9px;border:1px solid rgba(127,140,165,.25);border-radius:8px;text-decoration:none;color:#c3c8d2;font-size:12.5px;line-height:1.35'><b style='color:#e8ebf1;font:700 11px/1.4 IBM Plex Mono,Consolas,monospace'>" + esc(x[1]) + "</b><span>" + esc(ln(x[0], x[3])) + "</span></a>"; };
     var yes = t.lists.filter(function (x) { return x[4] === 1; }).length, no = t.lists.filter(function (x) { return x[4] === -1; }).length;
     return "<div style='display:flex;flex-wrap:wrap;gap:6px;margin-top:8px'>" + L.slice(0, n).map(one).join("") + "</div>" + (L.length > n ? "<details style='margin-top:6px'><summary style='cursor:pointer;color:" + BLUE + ";font-size:12.5px'>All " + L.length + " lists" + "</summary><div style='display:flex;flex-wrap:wrap;gap:6px;margin-top:6px'>" + L.slice(n).map(one).join("") + "</div></details>" : "");
   }

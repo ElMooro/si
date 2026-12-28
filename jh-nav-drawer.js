@@ -400,9 +400,11 @@
   function loadWatchMenu() {
     var go = function () { var W = window.JHWatchRail; if (!W || !W.menu) return; W.menu(); W.onKeep(function (p) { queueSync(); try { if (window.jhDesktop && window.jhDesktop.setWatchIcons) window.jhDesktop.setWatchIcons(p); } catch (e) {} });
       try { if (window.jhDesktop && window.jhDesktop.watchIcons) window.jhDesktop.watchIcons().then(function (a) { if (!a) return; if (W.take(a)) queueSync(); else if (W.pins().ts > (+a.ts || 0)) window.jhDesktop.setWatchIcons(W.pins()); }).catch(function () {}); } catch (e) {} };
+    /* the names he gave his tickers and lists (jh-names.js, 2026-12-28), before the menu that shows them */
+    if (!window.JHNames && !document.querySelector("script[src*='jh-names.js']")) { var nj = document.createElement("script"); nj.src = "/jh-names.js?v=20261228-1"; nj.async = false; (document.head || document.documentElement).appendChild(nj); }
     if (window.JHWatchRail) { go(); return; }
     var on = document.querySelector("script[src*='jh-watch-rail.js']");
-    if (!on) { on = document.createElement("script"); on.src = "/jh-watch-rail.js?v=20261228-1"; on.defer = true; (document.head || document.documentElement).appendChild(on); }
+    if (!on) { on = document.createElement("script"); on.src = "/jh-watch-rail.js?v=20261228-2"; on.async = false; (document.head || document.documentElement).appendChild(on); }
     on.addEventListener("load", go);
   }
   function getIconRec() { try { var o = JSON.parse(localStorage.getItem("jh_navicons") || "null"); return o && typeof o === "object" ? o : { order: [], ts: 0 }; } catch (e) { return { order: [], ts: 0 }; } }

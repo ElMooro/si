@@ -10,6 +10,7 @@ import { SearchSheet, OpenList } from './search.jsx';
 import { ReadSheet } from './read.jsx';
 import { compose } from './compose.jsx';
 import { me, owns } from './lib/auth.js';
+import { useNames } from './lib/names.js';
 import { AlertSheet } from './you.jsx';
 
 export const symbol = signal(canon(get('sym', owns() ? SPX : 'feed:btc')));
@@ -40,6 +41,7 @@ export function ChartTab({ on }) {
   const plot = useRef(null), inkEl = useRef(null), chart = useRef(null), run = useRef(0), data = useRef(null), whose = useRef('');
   const live = useLive(on ? sym : ''), q = live.get(sym);
   const [name, setName] = useState(nameOf(sym));
+  const given = useNames(); useEffect(() => { const n = nameOf(sym); if (n) setName(n); }, [given]);
   const intra = hasIntraday(sym), daily = !['5m', '15m', '1h', '4h'].includes(set.iv);
   const iv = !intra && !daily ? '1d' : set.iv, r = !intra && !daily ? '3M' : set.r;
   const inksOf = (s) => get('ink:' + s, []);

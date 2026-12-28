@@ -1,4 +1,4 @@
-/* jh-ticker-pop.js 1.0.0 -- a click on any ticker opens it in the full chart, in a window over the page.
+/* jh-ticker-pop.js 1.1.0 -- a click on any ticker opens it in the full chart, in a window over the page.
    Khalid, 2026-12-26: "when i click on any tickers it should pop up in full chart".
    JHTicker.open('NASDAQ:AAPL', { name: 'Apple', list: [{ s, n }] }) opens the chart; the list gives the arrows their next ticker.
    A ticker with no data opens a card that says why instead of an empty chart. Any element with data-tick="SYMBOL" opens by itself.
@@ -36,6 +36,7 @@
   function key(e) { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); } }
   function go(k) { if (k >= 0 && k < L.length) { at = k; show(L[k]); } }
   function show(t) {
+    if (root.JHNames && root.JHNames.tn) t.n = root.JHNames.tn(t.s, t.n);      /* the name he gave it */
     var W = box.querySelector('.w'), live = t.live !== false, own = root.jhApp && root.jhApp.openChart;
     W.innerHTML = '<div class="h"><b>' + esc(t.s) + '</b><span>' + esc(t.n || '') + '</span>' + (L.length > 1 ? '<button type="button" data-a="p" aria-label="Previous ticker"' + (at > 0 ? '' : ' disabled') + '>‹</button><button type="button" data-a="n" aria-label="Next ticker"' + (at < L.length - 1 ? '' : ' disabled') + '>›</button>' : '') +
       (live ? own ? '<button type="button" class="full" data-a="own">Own tab</button>' : '<a class="full" target="_blank" rel="noopener" href="/chart.html?symbol=' + encodeURIComponent(t.s) + '">Own tab</a>' : '') + '<button type="button" data-a="x" aria-label="Close">✕</button></div>' +

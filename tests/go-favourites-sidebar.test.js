@@ -80,7 +80,10 @@ test('the side bar store sets, recolours and removes a GO favourite', () => {
 test('the GO page draws Favourites first with a star on every command and the colour picker', () => {
   const sec = page.indexOf("id='g-fav'"), pop = page.indexOf("id='g-popular'");
   assert.ok(sec > 0 && sec < pop, 'Favourites before Popular');
-  assert.match(page, /<i class=st title='Star or colour-tag'/);
+  // the card itself is drawn by jh-go-cards.js, which his watchlist pages use too
+  const go = require('../jh-go-cards.js'), c = go.card({ code: 'GP', name: 'Price chart', attrs: "data-fn='GP'" });
+  assert.match(page, /JHGoCards\.card\(/);
+  assert.match(c, /^<button class='fn' type=button data-fn='GP'><b>GP<\/b><span>Price chart<\/span><i class=st title='Star or colour-tag'/);
   assert.match(page, /function keyOf\(f\) \{ return f\.href \|\| "\/chart\.html\?fn=" \+ f\.id; \}/);
   assert.match(page, /jhNav\.set\(h, color\)/);
   assert.match(page, /jhDesktop\.setFavorite\(h, color\)/);

@@ -968,11 +968,20 @@
     }
   } catch (e) {}
 
+  /* the names he gives his tickers and lists stand on every page GO is on: jh-names.js (Khalid, 2026-12-28) */
+  try {
+    if (!window.JHNames && !document.querySelector("script[src*='jh-names.js']")) {
+      var nj = document.createElement("script");
+      nj.src = "/jh-names.js?v=20261228-1"; nj.async = false;
+      (document.head || document.documentElement).appendChild(nj);
+    }
+  } catch (e) {}
+
   /* an icon for each of his TradingView watchlists on the right side, opposite GO (Khalid, 2026-12-26): jh-watch-rail.js */
   try {
     if (!window.JHWatchRail && !window.jhDesktop && document.getElementById("rrail") && !document.querySelector("script[src*='jh-watch-rail.js']")) {
       var wr = document.createElement("script");
-      wr.src = "/jh-watch-rail.js?v=20261228-1";
+      wr.src = "/jh-watch-rail.js?v=20261228-2";
       wr.defer = true;
       (document.head || document.documentElement).appendChild(wr);
     }

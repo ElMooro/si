@@ -73,6 +73,8 @@ contextBridge.exposeInMainWorld('jh', {
   onStockRead: listen('stockread'),
   onWatch: listen('watch'),
   onTape: listen('tape'),
+  names: () => ipcRenderer.invoke('names:get'),
+  onNames: listen('names'),
   watchIcons: () => ipcRenderer.invoke('watchicons:get'),
   setWatchIcons: (o) => ipcRenderer.send('watchicons:set', o && typeof o === 'object' ? JSON.parse(JSON.stringify(o)) : null),
   onWatchIcons: listen('watchicons'),

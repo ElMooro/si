@@ -30,6 +30,8 @@ if (onSite()) {
     setFavorite: (path, color) => ipcRenderer.invoke('page:fav', String(path || ''), color == null ? null : String(color)),
     // Khalid 2026-12-19: the order he drags the left bar / side drawer icons into, shared with the site's account copy.
     iconOrder: () => ipcRenderer.invoke('page:iconOrder'),
+    names: () => ipcRenderer.invoke('page:names'),
+    setNames: (o) => ipcRenderer.invoke('page:setNames', o && typeof o === 'object' ? JSON.parse(JSON.stringify(o)) : null),
     watchIcons: () => ipcRenderer.invoke('page:watchIcons'),
     setWatchIcons: (o) => ipcRenderer.invoke('page:setWatchIcons', o && typeof o === 'object' ? JSON.parse(JSON.stringify(o)) : null),
     // Khalid 2026-12-27: the Brain page writes a YouTube video out; the app reads it on his own connection (src/main/videos.js).

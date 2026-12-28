@@ -30,8 +30,15 @@ function symInfo(e) {
   const v = e[5] ? e[5].charAt(0) + e[5].slice(1).toLowerCase() : '';
   return [e[3], sizeText(e[4]) ? sizeText(e[4]) + (e[2] === 'f' ? ' in assets' : '') : '', v ? `smart money: ${v}${e[6] != null ? ', score ' + (e[6] > 0 ? '+' : '') + e[6] : ''}` : ''].filter(Boolean).join(' · ');
 }
+// The name he gave a ticker (../shared/names.js) stands first, the usual one under it.
+const mine = (id) => (typeof JHNames !== 'undefined' && JHNames.t ? JHNames.t(id) : '');
+function namedRows(q) {
+  if (typeof JHNames === 'undefined' || !JHNames.find) return [];
+  return JHNames.find(q).filter(x => x.k === 't').slice(0, 6).map(x => ({ kind: 'sym', id: 'mine:' + x.id, title: `${x.n} · ${x.id.split(':').pop()}`, subtitle: `Your name for ${x.id}`, chart: x.id, badge: 'Yours' }));
+}
 function symRow(e) {
-  return { kind: 'sym', id: 'sym:' + e[0], title: `${e[0]} · ${e[1]}`, subtitle: symInfo(e), chart: e[0], badge: e[2] === 'f' ? 'Fund' : 'Stock' };
+  const m = mine(e[0]);
+  return { kind: 'sym', id: 'sym:' + e[0], title: `${e[0]} · ${m || e[1]}`, subtitle: [m ? e[1] : '', symInfo(e)].filter(Boolean).join(' · '), chart: e[0], badge: e[2] === 'f' ? 'Fund' : 'Stock' };
 }
 // Stocks and funds are separate filters, like TradingView's search chips ('symbols' still means both).
 const SYM_MODES = { symbols: '', stocks: 's', funds: 'f' };
@@ -240,10 +247,11 @@ function run(keepId, fromLib) {
     const series = (lib || []).filter(r => r.head || !shown.has(String(r.id).toUpperCase())).map(libRow);
     const exact = series.filter(x => x.head && String(x.title).split(' · ')[0].toUpperCase() === qU).slice(0, 1);
     const heads = series.filter(x => x.head && !exact.includes(x)).slice(0, 4), rest = series.filter(x => !exact.includes(x) && !heads.includes(x)).slice(0, 10);
-    const tick = [['Chart', charts], ['Stocks and funds', syms]];
+    const own = P.mode === 'all' ? namedRows(q) : [];
+    const tick = [['Your names', own], ['Chart', charts], ['Stocks and funds', syms]];
     const best = exact.length ? [['Best match', exact.concat(caps || weak ? heads : [])]] : heads.length && (caps || weak) ? [['Best match', heads]] : [];
     const after = [['Every data series', (best.length && (caps || weak) ? [] : heads).concat(rest)]];
-    groups = first || (best.length && !exact.length) ? [...best, ...tick, ...after, ['', found]]
+    groups = own.length || first || (best.length && !exact.length) ? [...best, ...tick, ...after, ['', found]]
       : exact.length ? [...best, ['', found.slice(0, 3)], ...tick, ...after, ['', found.slice(3)]]
       : [['', found.slice(0, 3)], ...tick, ...after, ['', found.slice(3)]];
   }
@@ -345,6 +353,7 @@ jh.onPaletteOpen((o) => {
   P.tabs = o.tabs || { tabs: [] };
   P.all = build(o.index, P.tabs);
   P.mode = o.mode || 'all';
+  if (typeof JHNames !== 'undefined' && jh.names) jh.names().then((d) => { if (d && JHNames.take(d)) run(); }).catch(() => {});   // the names he gave
   loadSymbols();
   loadLibInfo();
   $('#q').value = o.query || '';

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GO · every engine by command · JustHodl</title>
 <meta name="description" content="Type AAPL DES GO, or REPO, LEAD, HM. Every JustHodl engine by command, grouped: leaders, heat maps, smart money, setups, rates and plumbing, global macro, options, crypto, research.">
+<script src="/jh-go-cards.js?v=20261228-1"></script>
+<script src="/jh-names.js?v=20261228-1"></script>
 <style>
 :root{--bg:#0b0c0e;--amber:#f6ae2d;--fg:#e8e6e1;--mut:#8a8680;--line:#2a2a28;--card:#141513;--up:#3ddc97;--dn:#ff5c5c}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -22,27 +24,14 @@ h1{font-size:18px;letter-spacing:.08em;color:var(--amber);margin-bottom:6px}
 .chips a{flex:0 0 auto;border:1px solid var(--line);color:var(--fg);text-decoration:none;font-size:11px;padding:4px 9px;white-space:nowrap;background:var(--card)}
 .chips a:hover{border-color:var(--amber);color:var(--amber)}
 .chips a i{font-style:normal;color:var(--mut);margin-left:4px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
-.fn{position:relative;background:var(--card);border:1px solid var(--line);padding:9px 30px 9px 11px;cursor:pointer;min-height:66px;text-align:left;color:inherit;font:inherit}
-.fn .st{position:absolute;top:5px;right:5px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px;line-height:1;color:#4d4a44;border-radius:4px}
-.fn .st:hover{color:var(--amber);background:#000}
-.fn.on .st{color:var(--tag,var(--amber))}
-.fn.tagged{box-shadow:inset 3px 0 0 var(--tag)}
 .fav .fn{background:#17150f}
-.fchips{display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 8px}
-.fchips button{display:inline-flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--line);color:var(--mut);font:11px "IBM Plex Mono",monospace;padding:3px 9px;border-radius:20px;cursor:pointer}
-.fchips button.on{border-color:var(--amber);color:var(--fg)}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%}
 .favhint{color:var(--mut);font-size:11.5px;padding:4px 0 2px}
 #pick{position:fixed;z-index:50;display:none;background:#000;border:1px solid var(--amber);padding:8px;min-width:200px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
 #pick .pt{font:700 11px "IBM Plex Mono",monospace;color:var(--amber);letter-spacing:.06em;margin-bottom:6px}
 #pick button{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;color:var(--fg);font:12px inherit;padding:6px 6px;cursor:pointer;text-align:left}
 #pick button:hover,#pick button.cur{background:#1b1912}
 #pick button.rm{color:var(--dn)}
-.fn:hover,.fn:focus{border-color:var(--amber);outline:none}
 .fn.first{border-color:#5a4a1e}
-.fn b{display:block;color:var(--amber);font-family:"IBM Plex Mono",monospace;letter-spacing:.08em;font-size:13px}
-.fn span{display:block;color:var(--mut);font-size:11px;margin-top:4px;line-height:1.35}
 .tv-proven .fn{border-color:#1f5a35}.tv-proven h2,.chips a.tv-proven{color:#22c55e}.tv-risk .fn{border-color:#1d4c63}.tv-risk h2,.chips a.tv-risk{color:#38bdf8}
 h2 em{font-style:normal;letter-spacing:0;text-transform:none;color:#7d7972}
 .pop .fn{min-height:58px;background:#1b1912;border-color:#4a3d18}
@@ -56,9 +45,6 @@ h2 i{font-style:normal;color:#5d5a55;letter-spacing:0}
 @media (max-width:640px){
   .wrap{padding:10px 10px 30px}
   .sub{font-size:12px}
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-  .fn{min-height:60px;padding:8px 9px}
-  .fn span{font-size:10.5px}
   .bar input{font-size:15px;padding:9px 10px}
   /* one scrolling row of group chips on a phone, so the sticky command bar stays short */
   .top .chips{flex-wrap:nowrap !important;overflow-x:auto !important}
@@ -132,6 +118,7 @@ html.go-framed .gofs .top{top:0}
     <nav class="chips" id="chips" aria-label="Groups"></nav>
   </div>
   <div id="recent" aria-label="Recent"></div>
+  <section id="own" class="grp" style="display:none"></section>
   <div id="board"></div>
   <div id="pick" role="menu" aria-label="Star and colour"></div>
   <p class="note">Leaders come first and the S&amp;P 500 sits at the top of them. Groups: leaders and strength, heat maps, smart money and flows, Wyckoff and setups, ideas, rates, credit and plumbing, global macro, options, crypto, research, then the chart functions (Equity: DES FA GP GIP HP RV EE CN DVD HDS OWN 13F 13D SPLC CF MA ERN PEAD OMON; Market: TOP MOST MAGS WEI MEMB FL ETF PORT; Macro: YCRV WIRP FOMC ECO BTMM COT VIX; Chart and studies: GPEX TRA GSEAS SESS LOG PCT IDX RSI MACD ICHI VWAP). Cadence stays honest: 13F is quarterly, ATS weekly, the tape delayed. Star any command (☆, or right-click it) to keep it in Favourites at the top, with the same five colours as your side bar; it shows in the side bar's Favorites too, and in the desktop app's.</p>
@@ -153,7 +140,7 @@ html.go-framed .gofs .top{top:0}
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function slug(g) { return "g-" + g.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
   function btn(f, i) {
-    return "<button class='fn" + (i === 0 ? " first" : "") + "' type=button data-fn='" + esc(f.id) + "' data-fk='" + esc(keyOf(f)) + "' data-k='" + esc((f.id + " " + f.n + " " + f.g).toLowerCase()) + "'><b>" + esc(f.id) + "</b><span>" + esc(f.n) + "</span><i class=st title='Star or colour-tag' aria-label='Star or colour-tag " + esc(f.id) + "'>\u2606</i></button>";
+    return JHGoCards.card({ code: f.id, name: f.n, cls: i === 0 ? "first" : "", star: "Star or colour-tag", attrs: "data-fn='" + esc(f.id) + "' data-fk='" + esc(keyOf(f)) + "' data-k='" + esc((f.id + " " + f.n + " " + f.g).toLowerCase()) + "'" });
   }
   /* Favourites (Khalid 2026-12-15): "allow me to favorite the ones i want and colour tag them with the same colours as my side
      menu bar". A command is kept by its page, in the side bar's own store (jh_favs / jh_tags, synced to the account), so the
@@ -272,8 +259,7 @@ html.go-framed .gofs .top{top:0}
     document.getElementById("favn").textContent = st.list.length || "";
     document.getElementById("favchip").textContent = st.list.length || "";
     document.getElementById("favhint").style.display = st.list.length ? "none" : "";
-    document.getElementById("fchips").innerHTML = st.list.length ? "<button type=button data-ff='' class='" + (favFilter ? "" : "on") + "'>All " + n.all + "</button>"
-      + CK.map(function (k) { return "<button type=button data-ff='" + k + "' class='" + (favFilter === k ? "on" : "") + "' title='" + esc(CNAME[k]) + "'><i class=dot style='background:" + CHEX[k] + "'></i>" + n[k] + "</button>"; }).join("") : "";
+    document.getElementById("fchips").innerHTML = st.list.length ? JHGoCards.chips(CK.map(function (k) { return [k, CHEX[k], n[k], CNAME[k]]; }), n.all, favFilter) : "";
     document.querySelectorAll("#board .fn").forEach(function (b) {
       var k = b.getAttribute("data-fk"), on = st.list.indexOf(k) >= 0, col = on ? st.color[k] : "";
       b.classList.toggle("on", on);
@@ -332,6 +318,21 @@ html.go-framed .gofs .top{top:0}
   /* What Enter does: a known command runs; lowercase words that match the board (one word of six letters or more, or two words) open the first
      match, so a short ticker such as meta still charts;
      anything else is a ticker for the chart, as before. */
+  /* the names he gave his tickers and lists (jh-names.js, 2026-12-28): typing one finds it, as a card of its own */
+  var ownBox = document.getElementById("own");
+  function ownHits(raw) { var t = String(raw || "").replace(/<go>/gi, "").trim(); return t.length > 1 && window.JHNames && JHNames.find ? JHNames.find(t) : []; }
+  function ownExact(raw) { var t = String(raw || "").replace(/<go>/gi, "").trim().toLowerCase(); var L = ownHits(raw), p = GO.parse ? GO.parse(raw) : null, some = L.filter(function (x) { return x.n.toLowerCase() === t; })[0];
+    return some || (L.length && !(p && p.fn) && (/\s/.test(t) || t.length > 5) ? L[0] : null); }
+  function paintOwn(raw) {
+    var L = ownHits(raw).slice(0, 24); ownBox.style.display = L.length ? "" : "none";
+    ownBox.innerHTML = L.length ? "<h2>Your names <i>" + L.length + "</i></h2><div class=grid>" + L.map(function (x) { return JHGoCards.card({ code: x.k === "t" ? x.id.split(":").pop() : "LIST", name: x.n, star: null, attrs: "data-own='" + esc(x.k + ":" + x.id) + "'" }); }).join("") + "</div>" : "";
+  }
+  function openOwn(k, id) {
+    if (k === "t") { GO.run("GP", id, { page: true }); return; }
+    var h = "/barometers.html#l=" + encodeURIComponent(id);
+    if (GO.openPage) GO.openPage(h, "Your watchlist"); else location.href = h;
+  }
+  ownBox.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-own]"); if (b) { var v = b.getAttribute("data-own"); openOwn(v.charAt(0), v.slice(2)); } });
   function plan(raw) {
     var p = GO.parse ? GO.parse(raw) : null;
     if (p && p.fn) return { run: raw, label: p.fn + (p.sym ? " on " + p.sym : "") + " · " + BY[p.fn].n };
@@ -359,10 +360,13 @@ html.go-framed .gofs .top{top:0}
       if (shown && !sec.classList.contains("pop") && !sec.classList.contains("fav")) any = true;
     });
     document.getElementById("empty").classList.toggle("hide", any || !ws.length);
-    var pl = ws.length ? plan(q.value) : null;
+    paintOwn(q.value);
+    var own = ownExact(q.value), pl = own ? { label: own.n } : ws.length ? plan(q.value) : null;
+    if (ownBox.innerHTML) document.getElementById("empty").classList.add("hide");
     hint.innerHTML = pl ? "Enter opens <b>" + esc(pl.label) + "</b>" : "";
   }
   function run(raw) {
+    var own = ownExact(raw); if (own) { openOwn(own.k, own.id); return; }
     var pl = plan(raw);
     var r = GO.tryRun && GO.tryRun(pl ? pl.run : raw, { page: true });
     hint.textContent = r && r.ok ? ("opening " + r.fn + (r.sym ? " on " + r.sym : "")) : (r && r.err ? r.err : "unknown function");

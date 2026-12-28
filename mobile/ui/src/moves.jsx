@@ -17,6 +17,7 @@ import { Line } from './hero.jsx';
 import { Videos } from './videos.jsx';
 import { signInFirst } from './you.jsx';
 import { me, owns } from './lib/auth.js';
+import { mineList, useNames } from './lib/names.js';
 
 const DOC = 'data/moves.json';
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
@@ -82,9 +83,10 @@ const Tube = () => (me.value && !owns() ? null : <div class="myai yt"><button cl
 const FLAGS = { red: '242,54,69', blue: '71,122,255', green: '24,176,148', orange: '255,152,0', purple: '186,85,211', cyan: '0,188,212', pink: '255,92,150' };
 function Lists({ on }) {
   const [d] = useDoc('data/watch-barometers/menu.json', { every: on ? 3600000 : 0 }), c = ((d && d.colors) || []).filter((x) => FLAGS[x[0]]);
+  useNames(); const said = (k) => mineList('c:' + k) || k[0].toUpperCase() + k.slice(1);
   const go = (h, t) => { buzz(); openPage(h, t); };
   return <div class="wls"><button style="--qc:77,163,255" onClick={() => go('/barometers.html#wl', 'Your watchlists')}><b class="k">WL</b><span>All lists</span><em class="n">{d ? d.lists : ''}</em></button>
-    {c.map(([k, id, n, say]) => <button key={k} style={`--qc:${FLAGS[k]}`} aria-label={`${k} color tag, ${n} tickers. ${say}`} onClick={() => go('/barometers.html#l=' + id, k[0].toUpperCase() + k.slice(1) + ' list')}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 5.5h14l-4 6.5 4 6.500H5z" /></svg><span>{k[0].toUpperCase() + k.slice(1)}</span><em class="n">{n}</em></button>)}</div>;
+    {c.map(([k, id, n, say]) => <button key={k} style={`--qc:${FLAGS[k]}`} aria-label={`${k} color tag, ${n} tickers. ${say}`} onClick={() => go('/barometers.html#l=' + id, mineList('c:' + k) || k[0].toUpperCase() + k.slice(1) + ' list')}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 5.5h14l-4 6.5 4 6.500H5z" /></svg><span>{said(k)}</span><em class="n">{n}</em></button>)}</div>;
 }
 export function MovesTab({ on, account }) {
   const [d, st] = useDoc(DOC, { every: on ? 900000 : 0 }), s = session(), { live, band } = useMain(on, d), days = M.byDay(d && d.moves);

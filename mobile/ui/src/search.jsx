@@ -7,6 +7,7 @@ import { api } from './lib/floor.js';
 import { canon, learn, NAMES, nameOf, shortOf, SPX } from './lib/market.js';
 import { openChart } from './chart.jsx';
 import { FED } from './rules.jsx';
+import { mine, findMine, useNames } from './lib/names.js';
 
 const BUCKET = 'https://justhodl-dashboard-live.s3.amazonaws.com/', PROXY = 'https://justhodl-data-proxy.raafouis.workers.dev/';
 const lib = searchLib({ fetch: (u) => fetch(u.startsWith(BUCKET) ? '/_jh/b/' + u.slice(BUCKET.length) : '/_jh/p/' + u.slice(PROXY.length)) });
@@ -14,7 +15,7 @@ const CATS = [['', 'All'], ['s', 'Stocks'], ['f', 'Funds'], ['c', 'Crypto'], ['i
 const FIRST = [SPX, 'NVDA', 'AAPL', 'BTC-USD', 'GC=F', '^TNX', 'DX-Y.NYB', '^VIX', 'CL=F', '^NDX'];
 
 export function SearchSheet({ pick, title = 'Search', extra }) {
-  const [q, setQ] = useState(''), [cat, setCat] = useState(''), [r, setR] = useState({ rows: [], busy: false }), box = useRef(null), run = useRef(0);
+  const [q, setQ] = useState(''), [cat, setCat] = useState(''), [r, setR] = useState({ rows: [], busy: false }), box = useRef(null), run = useRef(0); useNames();
   useEffect(() => { setTimeout(() => box.current && box.current.focus(), 320); }, []);
   useEffect(() => {
     const me = ++run.current, s = q.trim();
@@ -26,7 +27,7 @@ export function SearchSheet({ pick, title = 'Search', extra }) {
     return () => clearTimeout(t);
   }, [q, cat]);
   const own = [...new Set([...get('stars', []), ...get('recent', []), ...FIRST])].slice(0, 16), s = q.trim().toLowerCase();
-  const near = s && !cat ? [...new Set([...get('stars', []), ...Object.keys(NAMES)])].filter((x) => shortOf(x).toLowerCase().startsWith(s) || (s.length > 2 && nameOf(x).toLowerCase().includes(s))).slice(0, 4) : [];
+  const near = s && !cat ? [...new Set([...findMine(s).slice(0, 4).map((x) => x.id), ...get('stars', []), ...Object.keys(NAMES)])].filter((x) => (mine(x) && findMine(s).some((y) => y.id === x)) || shortOf(x).toLowerCase().startsWith(s) || (s.length > 2 && nameOf(x).toLowerCase().includes(s))).slice(0, 4) : [];
   const typed = /^[A-Za-z]{1,5}([.-][A-Za-z])?$/.test(q.trim()) ? q.trim().toUpperCase() : '';
   const known = r.rows.some((x) => String(x.sym || '').toUpperCase() === typed);
   const Row = ({ id, sym, name, sub }) => <button class="row" onClick={() => { learn(canon(id), name); pick(id, name); }}><div class="m"><b>{sym}</b><small>{name}</small></div>{sub ? <span class="tag">{sub}</span> : null}</button>;
@@ -37,7 +38,7 @@ export function SearchSheet({ pick, title = 'Search', extra }) {
       {!s && !cat ? own.map((x) => <Row key={x} id={x} sym={shortOf(x)} name={nameOf(x)} />) : <>
         {typed && !known && !near.length && !r.busy ? <Row id={typed} sym={typed} name="Open this ticker" /> : null}
         {near.map((x) => <Row key={'n' + x} id={x} sym={shortOf(x)} name={nameOf(x) || (r.rows.find((y) => canon(y.id) === x) || {}).name || ''} />)}
-        {r.rows.filter((x) => !near.includes(canon(x.id))).map((x) => <Row key={x.id} id={x.id} sym={x.sym || x.id} name={x.name} sub={x.src} />)}
+        {r.rows.filter((x) => !near.includes(canon(x.id))).map((x) => <Row key={x.id} id={x.id} sym={x.sym || x.id} name={mine(x.id) || x.name} sub={x.src} />)}
         {!r.busy && !r.rows.length && !typed ? <Empty title={r.err ? 'Search is not answering' : 'Nothing under that name'}><p>{r.err ? 'Check your connection.' : 'Try the company or series name.'}</p></Empty> : null}
       </>}
     </div>

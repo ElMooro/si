@@ -8,6 +8,7 @@ import { native, buzz, on } from './lib/native.js';
 import { useSignal, useStore } from './lib/store.js';
 import { useLive } from './lib/market.js';
 import { me, owns } from './lib/auth.js';
+import { useNamesFresh } from './lib/names.js';
 import { whoami } from './lib/floor.js';
 import { at as place, note } from './lib/trace.js';
 import { again, start } from './lib/renew.js';
@@ -35,6 +36,7 @@ class Safe extends Component {
   render() { return this.state.bad ? <Empty title="This screen stumbled"><p>It's been noted.</p><button class="btn line" style="margin-top:18px" onClick={() => this.setState({ bad: false })}>Open it again</button></Empty> : this.props.children; }
 }
 function App() {
+  useNamesFresh(owns());
   const who = useSignal(me), all = owns(), home = all ? 'moves' : 'share', keys = all ? MINE : THEIRS, tabs = TABS.filter(([k]) => keys.includes(k) || k === 'chart');
   const first = tabs.some(([k]) => k === same) ? same : home, begun = useRef(false);
   const [tab, setTab] = useState(first), [been, setBeen] = useState({ [first]: 1 }), [al] = useStore('alerts', []);

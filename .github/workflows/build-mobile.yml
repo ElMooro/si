@@ -5,7 +5,7 @@ name: Build Mobile App
 on:
   push:
     branches: [main, 'phone-app-*']
-    paths: ['mobile/**', '.github/workflows/build-mobile.yml', 'jh-search-lib.js', 'jh-post-x.js', 'jh-post-x-rules.js']
+    paths: ['mobile/**', '.github/workflows/build-mobile.yml', 'jh-search-lib.js', 'jh-post-x.js', 'jh-post-x-rules.js', 'jh-names.js']
   workflow_dispatch:
     inputs:
       shell:

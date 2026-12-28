@@ -124,7 +124,7 @@
     el.insertAdjacentHTML('beforeend', '<div class="wb-keys"><span class="wb-key"><i style="background:' + BLUE + ';opacity:.4"></i>Where it usually stood in the last ten years</span>' + (O.some(function (o) { return o.base; }) ? '<span class="mut" style="font-size:12px">Prices from licensed sources are drawn as 100 at their start. Click a name for the full chart.</span>' : '') + '</div>');
   }
   var TEN = [[/(^|[^0-9])0?1 ?M(O|TH)?|1-Month|TB4WK/i, 1 / 12], [/3 ?MO?|3-Month|TB3|IRX|13 week/i, .25], [/6 ?MO?|6-Month|TB6/i, .5], [/(\D|^)0?1 ?Y|1-Year|DGS1$|TB1YR/i, 1], [/(\D|^)0?2 ?Y|2-Year|DGS2$/i, 2], [/(\D|^)0?3 ?Y|3-Year|DGS3$/i, 3], [/(\D|^)0?5 ?Y|5-Year|DGS5$/i, 5], [/(\D|^)0?7 ?Y|7-Year|DGS7$/i, 7], [/10 ?Y|10-Year|DGS10$/i, 10], [/20 ?Y|20-Year|DGS20$/i, 20], [/30 ?Y|30-Year|DGS30$/i, 30]];
-  function tenor(r) { var c = r.s.split(':').pop(); for (var i = TEN.length - 1; i >= 0; i--) if (TEN[i][0].test(c)) return TEN[i][1]; for (i = TEN.length - 1; i >= 0; i--) if (TEN[i][0].test(r.n || '')) return TEN[i][1]; return null; }
+  function tenor(r) { var c = r.s.split(':').pop(); for (var i = TEN.length - 1; i >= 0; i--) if (TEN[i][0].test(c)) return TEN[i][1]; for (i = TEN.length - 1; i >= 0; i--) if (TEN[i][0].test(r.n0 || r.n || '')) return TEN[i][1]; return null; }
   /* yields by maturity, now and a year ago */
   function curve(el, C) {
     var by = {}; C.d.rows.forEach(function (r) { if (!ok(r.v) || !r.u || r.v < -2 || r.v > 25 || /[-+*\/]/.test(r.s.replace(/^[^:]*:/, ''))) return; var t = tenor(r); if (t && !by[t]) by[t] = r; });

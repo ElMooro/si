@@ -4,7 +4,7 @@ name: Phone app check
 on:
   push:
     branches: [main, 'phone-app-*']
-    paths: ['mobile/**', 'aws/lambdas/justhodl-community/**', '.github/workflows/mobile-check.yml']
+    paths: ['mobile/**', 'aws/lambdas/justhodl-community/**', 'jh-names.js', '.github/workflows/mobile-check.yml']
   workflow_dispatch:
     inputs:
       only:

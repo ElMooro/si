@@ -15,6 +15,8 @@ const searchLib = {
   setup(b) {
     b.onResolve({ filter: /^site:/ }, (a) => ({ path: a.path.slice(5), namespace: 'site' }));
     b.onLoad({ filter: /^search-lib$/, namespace: 'site' }, async () => ({ contents: `export function searchLib(window){\n${await read('jh-search-lib.js')}\n;return window.JHSearchLib;}`, loader: 'js' }));
+    // the names he gave his tickers and lists: the pure part of jh-names.js, given no window of its own
+    b.onLoad({ filter: /^names$/, namespace: 'site' }, async () => ({ contents: `const module={exports:{}},window={};\n${await read('jh-names.js')}\n;export const names=module.exports;`, loader: 'js' }));
     b.onLoad({ filter: /^rights$/, namespace: 'site' }, async () => ({ contents: `const window={document:{readyState:'loading',addEventListener(){}},location:{pathname:'/'}};\n${await read('jh-post-x-rules.js')}\n;${await read('jh-post-x.js')}\n;export const judge=window.JHPostX.pure,rules=window.JHPostXRules;`, loader: 'js' }));
   },
 };

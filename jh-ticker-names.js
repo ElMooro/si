@@ -14,7 +14,7 @@
   function open(d) {
     return d.rows.map(function (r) {
       var p = d.places[r[4]] || ["", ""], o = { t: r[0], n: r[1], from: r[2] < 0 ? "" : d.from[r[2]], k: d.kinds[r[3]], place: p[0], land: p[1], codes: r[5], live: !!r[6], by: r[6] ? r[7] : "", why: r[6] ? "" : d.why[r[7]], lists: r[8] };
-      o.code = r[0].split(":").pop().toLowerCase(); o.name = " " + plain(r[1]); o.words = " " + plain([r[0], r[1], p[0], p[1], o.k, r[5].join(" ")].join(" ")) + " ";
+      o.code = r[0].split(":").pop().toLowerCase(); o.name = " " + plain(r[1]); o.words = " " + plain([r[0], r[1], root.JHNames && root.JHNames.t ? root.JHNames.t(r[0]) : "", p[0], p[1], o.k, r[5].join(" ")].join(" ")) + " ";
       return o;
     });
   }
@@ -42,7 +42,7 @@
   function row(r) {
     return '<li class="jtn-r"><div class="jtn-t"><a href="/chart.html?symbol=' + encodeURIComponent(r.t) + '" data-tick="' + esc(r.t) + '" data-tn="' + esc(r.n) + '"' + (r.live ? "" : " data-dead") + ' title="' + (r.live ? "Open its chart" : "Why it has no chart") + '">' + esc(r.t.length > 60 ? r.t.slice(0, 58) + "\u2026" : r.t) + "</a>" +
       '<span class="jtn-s ' + (r.live ? "jtn-on" : "jtn-off") + '">' + (r.live ? "Live data" : "No live data") + "</span></div>" +
-      '<div class="jtn-m"><div class="jtn-n' + (r.n ? "" : " jtn-no") + '">' + (r.n ? esc(r.n) : "No name found") + "</div>" +
+      '<div class="jtn-m"><div class="jtn-n' + (r.n ? "" : " jtn-no") + '">' + (r.n ? esc(r.n) : "No name found") + "</div>" + (root.JHNames && root.JHNames.t && root.JHNames.t(r.t) ? '<div class="jtn-w" style="color:#F0B429">Your name for it: ' + esc(root.JHNames.t(r.t)) + "</div>" : "") +
       '<div class="jtn-g">' + [r.k, r.place, r.land].filter(Boolean).map(esc).join(" \u00b7 ") + "</div>" +
       (r.by || r.why ? '<div class="jtn-w">' + esc(r.by ? r.by.charAt(0).toUpperCase() + r.by.slice(1) : r.why) + "</div>" : "") + "</div>" +
       '<div class="jtn-c">' + (r.codes.length ? r.codes.map(function (c) { return '<button type="button" data-copy="' + esc(c.replace(/^(FRED|Yahoo|ISIN|ECB|Cboe|CFTC market code|Eurostat|OECD|BIS|IMF|World Bank|Data library) /, "")) + '" title="Copy this code">' + esc(c) + "</button>"; }).join("") : '<span class="jtn-g">No code elsewhere known</span>') + "</div>" +

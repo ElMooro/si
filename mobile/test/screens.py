@@ -412,6 +412,29 @@ def chart(k):
     k.p.locator(".low .chip").last.tap()
     k.p.wait_for_timeout(500)
     k.p.get_by_label("Add to watchlist").tap()
+    # "make sure i can edit the name and once i do.it shoild change it even in my watchlist" (his words, 2026-12-28): given on a list page,
+    # kept at the door, shown here on the chart, in the search and on the colors
+    k.p.evaluate("""()=>localStorage.setItem('jh:names', JSON.stringify({v:1,m:{'t:NASDAQ:NVDA':{n:'My chip leader',at:Date.now()},'l:c:red':{n:'Danger',at:Date.now()}}}))""")
+    k.p.reload()
+    time.sleep(2)
+    k.bars()
+    k.tab("Moves")
+    k.p.locator(".tab.on .wls button", has_text="Danger").wait_for(timeout=30000)
+    k.shot("names-colors")
+    k.tab("Chart")
+    k.p.locator(".ch .sy small", has_text="My chip leader").wait_for(timeout=30000)
+    check(k.p.locator(".ch .sy b").inner_text().strip() == "NVDA", "chart: his own name stands under the ticker, the ticker stays")
+    k.shot("names-chart")
+    k.p.locator(".ch .sy").tap()
+    k.p.get_by_role("textbox", name="Search").fill("chip leader")
+    k.p.locator(".sheet .row", has_text="My chip leader").first.wait_for(timeout=20000)
+    check("NVDA" in k.p.locator(".sheet .row", has_text="My chip leader").first.inner_text(), "search: his own name finds the ticker")
+    k.back()
+    k.p.evaluate("()=>localStorage.removeItem('jh:names')")
+    k.p.reload()
+    time.sleep(2)
+    k.bars()
+    k.tab("Chart")
 
 
 def hold(k, x, y, after):

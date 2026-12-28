@@ -2251,8 +2251,17 @@ try {
     const ready = bt && await until(async () => { const v = await T((t, i) => t.execInTab(i, "document.body.getAttribute('data-wb-ready') || ''"), bt.id).catch(() => ''); return v || null; }, 45000, 1000);
     check('an icon opens its list\'s barometer', !!ready, { url: bt && bt.url, ready });
     // the first one is Red: its own list, the S&P 500 on top, with prices of the day
-    const red = bt && await until(async () => { const v = await T((t, i) => t.execInTab(i, "(function(){var r=[].slice.call(document.querySelectorAll('#o-rows tbody tr'));return r.length>50?{n:r.length,h:document.getElementById('o-rows-h').textContent,top:r[0].querySelector('th').textContent,px:r.slice(0,12).filter(function(x){return /[0-9]/.test((x.querySelectorAll('td.lv')[1]||{}).textContent||'')}).length}:null})()"), bt.id).catch(() => null); return v && v.px >= 3 ? v : null; }, 45000, 1000);
-    check('Red opens its own list with live prices, the S&P 500 first', !!red && /^Red list/.test(red.h) && /^S&P 500/.test(red.top) && red.n > 800, red);
+    // Khalid, 2026-12-28: "Make the items on my color watchlist show up like this like the go icon": cards, GO's own
+    const inTab = (js) => T((t, a) => t.execInTab(a[0], a[1]), [bt.id, js]).catch(() => null);
+    const red = bt && await until(async () => { const v = await inTab("(function(){var r=[].slice.call(document.querySelectorAll('#o-cards .fn'));if(r.length<50)return null;var y=r[0].getBoundingClientRect().top;return {n:r.length,h:document.getElementById('o-rows-h').textContent,top:r[0].querySelector('b').textContent,row:r.filter(function(x){return Math.abs(x.getBoundingClientRect().top-y)<3}).length,tag:r.slice(1,40).every(function(x){return x.classList.contains('tagged')||x.classList.contains('dead')}),px:r.slice(0,12).filter(function(x){return /[0-9]/.test((x.querySelector('.q')||{}).textContent||'')}).length}})()"); return v && v.px >= 3 ? v : null; }, 45000, 1000);
+    check('Red opens its own list as GO cards with live prices, the S&P 500 first', !!red && /^Red list/.test(red.h) && /^S&P 500/.test(red.top) && red.n > 800 && red.row >= 5 && red.tag, red);
+    // "make sure i can edit the name and once i do.it shoild change it even in my watchlist": typed with the pencil, seen in the bar, taken back
+    const pen = bt && await inTab("(function(){var b=document.querySelectorAll('#o-cards .fn')[1],s=b.getAttribute('data-k');b.querySelector('.ed').click();var i=document.querySelector('#o-cards .jhn-f input');if(!i)return null;i.value='My test name';document.querySelector('#o-cards .jhn-f [data-j=ok]').click();return {s:s,n:JHNames.t(s),card:[].slice.call(document.querySelectorAll('#o-cards .fn')).filter(function(x){return x.getAttribute('data-k')===s}).map(function(x){return x.querySelector('span').textContent})[0]}})()");
+    if (bt) await inTab("JHNames.set('l','c:red','My test list')");
+    const seen = await until(() => shell.evaluate(() => { const b = document.querySelector('#wr-bar [data-wr-i="c:red"]'); return window.JHNames && JHNames.l('c:red') === 'My test list' && b && /My test list/.test(b.title + ' ' + b.getAttribute('aria-label')) ? JHNames.all().map((x) => x.n) : null; }), 12000, 400);
+    if (pen) await inTab("JHNames.set('t'," + JSON.stringify(pen.s) + ",'');JHNames.set('l','c:red','')");
+    const back = await until(() => shell.evaluate(() => !JHNames.all().some((x) => /^My test/.test(x.n))), 12000, 400);
+    check('a name he types on a card stands on the card and in the bar at once, and the original comes back', !!pen && pen.n === 'My test name' && pen.card === 'My test name' && !!seen && back === true, { pen, seen, back });
     await sleep(1200);
     await windowShot('19x-barometer');
   }

@@ -4,13 +4,14 @@ import alerts from 'desk/main/alerts';
 import { proxy, proxyOrNull, docOrNull } from './net.js';
 import { api } from './floor.js';
 import { endOf } from './session.js';
+import { mine, spelling } from './names.js';
 
 export const SPX = '^GSPC';
 export const NAMES = { '^GSPC': 'S&P 500', '^IXIC': 'Nasdaq Composite', '^NDX': 'Nasdaq 100', '^DJI': 'Dow Jones Industrial Average', '^RUT': 'Russell 2000', '^VIX': 'VIX volatility index', '^TNX': 'US 10-year yield', 'DX-Y.NYB': 'US dollar index', 'GC=F': 'Gold', 'SI=F': 'Silver', 'CL=F': 'Crude oil (WTI)', 'BZ=F': 'Brent oil', 'NG=F': 'Natural gas', 'HG=F': 'Copper', 'BTC-USD': 'Bitcoin', 'ETH-USD': 'Ether', 'EURUSD=X': 'Euro in dollars', SPY: 'S&P 500 fund (SPY)' };
 const SHORT = { '^GSPC': 'S&P 500', '^IXIC': 'Nasdaq', '^NDX': 'Nasdaq 100', '^DJI': 'Dow', '^RUT': 'Russell 2000', '^VIX': 'VIX', '^TNX': 'US 10Y', 'DX-Y.NYB': 'Dollar', 'GC=F': 'Gold', 'SI=F': 'Silver', 'CL=F': 'Oil', 'BZ=F': 'Brent', 'NG=F': 'Nat gas', 'HG=F': 'Copper', 'BTC-USD': 'Bitcoin', 'ETH-USD': 'Ether' };
 const learned = new Map();
-export const learn = (s, name) => { if (s && name && !NAMES[s]) learned.set(s, name); };
-export const nameOf = (s) => NAMES[s] || learned.get(s) || '';
+export const learn = (s, name) => { if (s && name && !NAMES[s] && name !== mine(s)) learned.set(s, name); };
+export const nameOf = (s) => mine(s) || NAMES[s] || learned.get(s) || '';
 export const shortOf = (s) => SHORT[s] || (s.startsWith('feed:') ? nameOf(s) || s.slice(5).toUpperCase() : '') || (/^[a-z][\w-]*:/.test(s) ? s.slice(s.lastIndexOf('/') + 1 || s.indexOf(':') + 1) : s);
 
 // One spelling per symbol, so a star or a drawing made on "SPX" is there on "^GSPC" too.
@@ -22,6 +23,7 @@ export function canon(raw) {
   const src = alerts.priceSource(s);
   return src ? src.id : s.toUpperCase();
 }
+spelling(canon);
 export function kindOf(sym) {
   if (/^[a-z][a-z0-9-]*:/.test(sym) || /^[A-Z_]+:/.test(sym)) return 'series';
   if (/-USD$/.test(sym)) return 'coin';
