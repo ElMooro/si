@@ -175,7 +175,12 @@ class Focus(unittest.TestCase):
         import focus as FO
         import quick as Q
         self.assertTrue(set(FO.SID) <= set(K.BOOK))
-        self.assertTrue({s for v in FO.SID.values() for s in v} - {"cal:"} <= set(Q.CORE), {s for v in FO.SID.values() for s in v} - set(Q.CORE))
+        self.assertTrue({s for v in FO.SID.values() for s in v} - {"cal:"} <= set(Q.CORE + Q.EXTRA), {s for v in FO.SID.values() for s in v} - set(Q.CORE + Q.EXTRA))
+        self.assertEqual(set(Q.EXTRA) - {s for v in FO.SID.values() for s in v}, set())
+        t = {"own": ("px:SPY",)}
+        names = ["px:SPY|chg1", "fred:DEXJPUS|chg7", "px:GOLD|chg1"]
+        self.assertEqual(Q.columns(names, t, "all core readings"), [0, 2])                       # nothing changes for the ways in use
+        self.assertEqual(Q.columns(names, t, "all core readings", None, lambda s: s == "fred:DEXJPUS"), [0, 1, 2])
         self.assertTrue({n for v in FO.ABOUT.values() for n in v} <= set(K.BOOK))
 
 

@@ -42,7 +42,7 @@ FRED_DAILY = {"DGS3MO": "rates", "DGS2": "rates", "DGS5": "rates", "DGS10": "rat
               "DFF": "rates", "DTB3": "rates", "BAA10Y": "credit", "AAA10Y": "credit", "VIXCLS": "volatility", "VXVCLS": "volatility", "DCPF3M": "funding",
               "DCPN3M": "funding", "TEDRATE": "funding", "SOFR": "funding", "IORB": "funding", "EFFR": "funding", "DFEDTAR": "funding", "DFEDTARU": "funding",
               "DTWEXBGS": "rates", "DTWEXM": "rates", "DCOILWTICO": "prices"}
-FRED_WEEKLY = {"WALCL": 2, "WTREGEN": 2, "WRESBAL": 2, "WLCFLPCL": 2, "SWPT": 2, "ICSA": 5, "CCSA": 12, "TOTBKCR": 9, "BUSLOANS": 9, "WCURCIR": 2, "GASREGW": 1, "WRMFNS": 9}
+FRED_WEEKLY = {"WALCL": 2, "WTREGEN": 2, "WRESBAL": 2, "WLCFLPCL": 2, "SWPT": 2, "ICSA": 5, "CCSA": 12, "TOTBKCR": 9, "BUSLOANS": 9, "WCURCIR": 2, "GASREGW": 1, "WRMFNS": 9, "DEXJPUS": 7, "DEXCHUS": 7}      # the currencies come out on Mondays for the week before
 FRED_VINTAGE = {"PAYEMS": "Jobs", "INDPRO": "Industrial production", "CPIAUCSL": "Consumer prices", "CPILFESL": "Core consumer prices", "RSAFS": "Retail sales",
                 "HOUST": "Housing starts", "PERMIT": "Building permits", "M2SL": "Money supply M2", "PCEPILFE": "Core PCE prices", "NEWORDER": "Capital goods orders"}
 FRED_VINTAGE_LEVEL = {"UNRATE": "Unemployment rate", "UMCSENT": "Consumer sentiment", "TCU": "Capacity use"}
@@ -168,7 +168,7 @@ PLAIN = {"DGS3MO": "3-month Treasury yield", "DGS2": "2-year Treasury yield", "D
          "VIXCLS": "VIX", "VXVCLS": "3-month VIX", "DCPF3M": "Bank commercial paper rate", "DCPN3M": "Company commercial paper rate", "TEDRATE": "TED spread", "SOFR": "Overnight repo rate (SOFR)", "IORB": "Fed's rate on reserves",
          "EFFR": "Effective fed funds rate", "DFEDTAR": "Fed target rate", "DFEDTARU": "Fed target rate, top", "DTWEXBGS": "Broad dollar index", "DTWEXM": "Major currencies dollar index", "DCOILWTICO": "Oil price (WTI)",
          "WALCL": "Fed balance sheet", "WTREGEN": "Treasury's cash at the Fed", "WRESBAL": "Bank reserves", "WLCFLPCL": "Discount window loans", "SWPT": "Fed dollar swap lines", "ICSA": "New jobless claims", "CCSA": "Continued jobless claims",
-         "TOTBKCR": "Bank credit", "BUSLOANS": "Business loans", "WCURCIR": "Cash in circulation", "GASREGW": "Gasoline price", "WRMFNS": "Retail money market funds"}
+         "TOTBKCR": "Bank credit", "BUSLOANS": "Business loans", "WCURCIR": "Cash in circulation", "GASREGW": "Gasoline price", "WRMFNS": "Retail money market funds", "DEXJPUS": "The dollar in yen", "DEXCHUS": "The dollar in yuan"}
 REPO = {"gap": "Repo rate over the Fed's rate on reserves", "rate": "Repo rate", "target": "Fed's target", "vol": "money behind SOFR", "tri": "Tri-party repo, amount", "dvp": "Cleared bilateral repo, amount", "gcfv": "Dealer to dealer repo, amount",
         "gcf": "Dealer to dealer repo rate", "rrp": "Cash parked at the Fed", "tail": "Repo rate, highest 1% of trades", "bill": "1-month bill rate", "ca": "Canada's repo gap", "uk": "UK repo gap", "effr": "Effective fed funds rate",
         "iorb": "Fed's rate on reserves", "dw": "Discount window loans", "sw": "Fed dollar swap lines", "fed": "Fed repo lending", "sl": "Fed securities lending", "ft": "Failed Treasury deliveries", "fm": "Failed mortgage bond deliveries"}
@@ -238,7 +238,7 @@ def load(log=print):
         p = got.get(("w", s))
         if p:
             F[s] = p[0]
-            add("fred:" + s, "macro" if s in ("ICSA", "CCSA", "GASREGW") else "money", PLAIN[s], p[1], F[s], lag, "price" if s not in ("SWPT", "WLCFLPCL") else "level")
+            add("fred:" + s, "macro" if s in ("ICSA", "CCSA", "GASREGW") else "rates" if s in ("DEXJPUS", "DEXCHUS") else "money", PLAIN[s], p[1], F[s], lag, "price" if s not in ("SWPT", "WLCFLPCL") else "level")
     for s, name in FRED_VINTAGE.items():
         p = got.get(("v", s))
         if p:

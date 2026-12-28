@@ -125,7 +125,7 @@ def change(v, c, r):
 # ---------------------------------------------------------------- the changes themselves, each tested on history
 def menu(names, ser, links=None):
     """every change that can be tried on a prediction."""
-    g = sorted({M.GROUPS.get(ser[n.rsplit("|", 1)[0]].group, "Other") for n in names if n.rsplit("|", 1)[0] in ser})
+    g = sorted({M.GROUPS.get(ser[n.rsplit("|", 1)[0]].group, "Other") for n in names if n.rsplit("|", 1)[0] in ser and n.rsplit("|", 1)[0] not in K._EXTRA})
     yrs = ["learn from the last %d years only" % n for n in (8, 5, 12, 18)]
     return ([FO.MORE, FO.ONLY] if links else []) + (["half as sure", "say the usual odds in storms", yrs[0]] + list(K.RECIPES) + ["without " + x for x in g] + yrs[1:] + ["small trees, last %d years" % n for n in (8, 14)] + ["all core readings, last %d years" % n for n in (8, 14)]
             + ["only " + x for x in g] + ["without %s or %s" % (a, b) for i, a in enumerate(g) for b in g[i + 1:]])
@@ -153,8 +153,8 @@ def odds_with(what, cur, X, names, ser, t, days, recipe, storm, links=None):
         if not links or len(FO.linked(links, t["id"])) < 2:
             return None
         if what == FO.ONLY:
-            return K.study(X, names, t, days, "all core readings" if recipe == "its own past" else recipe, without=FO.outside(links, t))["p"]
-        return K.study(FO.scale(X, names, FO.weights(links, t)), names, t, days, "all core readings")["p"]
+            return K.study(X, names, t, days, "all core readings" if recipe == "its own past" else recipe, without=FO.outside(links, t), more=lambda sid: sid in FO.linked(links, t["id"]))["p"]
+        return K.study(FO.scale(X, names, FO.weights(links, t)), names, t, days, "all core readings", more=lambda sid: sid in FO.linked(links, t["id"]))["p"]
     if what == "say the usual odds in storms":
         return np.where(storm, cur["base"], cur["p"])
     m = re.fullmatch(r"(?:learn from the|(small trees|all core readings),) last (\d+) years(?: only)?", what)

@@ -28,7 +28,10 @@ CORE = ["px:SPY", "px:QQQ", "px:IWM", "px:EEM", "px:TLT", "px:IEF", "px:LQD", "p
         "fred:VIXCLS", "fred:VXVCLS", "gap:vix_term", "calc:swings", "calc:swings_year", "calc:vix_over_swings", "ice:BAMLH0A0HYM2", "ice:BAMLC0A0CM", "fred:BAA10Y", "fred:DGS10", "fred:DGS2", "gap:10y3m", "gap:10y2y",
         "fred:T10YIE", "fred:DFII10", "fred:DFF", "gap:cp_bill", "gap:sofr_iorb", "repo:gap", "repo:rrp", "repo:ft", "eng:liquidity-history:weekly/net", "fred:WRESBAL", "fred:WALCL", "fred:WTREGEN", "fred:ICSA",
         "eng:smart-money-reads/history:cols/crowd", "eng:smart-money-reads/history:cols/fear", "web:sf_news", "web:epu", "web:gpr:gprd"]
-LOOK = (1, 7, 28, 91)
+# more that his brain notes link to these predictions (focus.py): looked at only by the two ways that give his notes more weight
+EXTRA = ["fred:DEXJPUS", "fred:DEXCHUS", "fred:M2SL:12m", "fred:TOTBKCR", "fred:BUSLOANS", "fred:WRMFNS", "fred:SWPT", "fred:WLCFLPCL", "fred:DGS3MO", "fred:DGS30", "ice:BAMLH0A3HYC", "px:N225", "px:XLK", "px:XLE", "px:XLP", "px:XLY", "px:XLV", "px:XLI", "px:XLB", "px:EMB", "px:EFA",
+         "px:NATGAS", "px:ETH", "fred:CPIAUCSL:12m", "fred:CPILFESL:12m", "fred:PAYEMS:3m", "fred:INDPRO:12m", "fred:UNRATE:3m", "fred:UMCSENT:3m", "fred:RSAFS:12m", "fred:HOUST:12m", "fred:PERMIT:12m", "fred:NEWORDER:12m"]
+LOOK, _EXTRA = (1, 7, 28, 91), set(EXTRA)
 MIN_PAST = 250
 
 
@@ -62,7 +65,7 @@ def calendar(days):
 def table(P, days):
     """-> (matrix, ["reading|transform"]). Each reading scaled by its own past only."""
     ser, cols, names = P["ser"], [], []
-    for sid in CORE:
+    for sid in CORE + EXTRA:
         s = ser.get(sid)
         if s is None:
             continue
@@ -225,8 +228,10 @@ def lessons(t):
     return np.clip(z, -3, 3)
 
 
-def columns(names, t, recipe, without=None):
-    ok = [i for i, n in enumerate(names) if n.rsplit("|", 1)[0] in t["own"]] if recipe == "its own past" else list(range(len(names)))
+def columns(names, t, recipe, without=None, more=None):
+    """more: which of the extra readings may be looked at as well; none unless a way asks for them."""
+    names = [n if n.rsplit("|", 1)[0] not in _EXTRA or (more and more(n.rsplit("|", 1)[0])) else None for n in names]
+    ok = [i for i, n in enumerate(names) if n and n.rsplit("|", 1)[0] in t["own"]] if recipe == "its own past" else [i for i, n in enumerate(names) if n]
     return [i for i in ok if not without or not without(names[i].rsplit("|", 1)[0])]
 
 
@@ -262,8 +267,8 @@ def judge(p, base, t, days, lo, hi, n=2000):
     return L.judge_odds(p, base, t["y"], days, lo, hi, 2 * max(5, WINDOW[t["h"]]), n)
 
 
-def study(X, names, t, days, recipe, without=None, look=None):
-    ix = columns(names, t, recipe, without)
+def study(X, names, t, days, recipe, without=None, look=None, more=None):
+    ix = columns(names, t, recipe, without, more)
     raw = walk(X[:, ix], lessons(t), t["to"], days, RECIPES[recipe], look=look)
     p, base = odds(raw, t, days)
     return {"raw": raw, "p": p, "base": base, "dev": judge(p, base, t, days, 2003, L.UNSEEN - 1), "unseen": judge(p, base, t, days, L.UNSEEN, 2100, 5000)}
