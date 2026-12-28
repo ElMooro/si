@@ -216,7 +216,10 @@ try {
     await shell.locator('#quick-items [data-quick="t-yt"]').click();
     const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && /\/brain\.html#yt-box$/.test(x.url) ? x : null; }, 60000, 700);
     const js = "(function(){var b=document.getElementById('yt-box');if(!b||!b.hasAttribute('data-video-ready'))return '';var r=b.getBoundingClientRect(),i=b.querySelector('[data-y=\"in\"]');return JSON.stringify({top:Math.round(r.top),high:innerHeight,field:!!i,ready:document.activeElement===i})})()";
-    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 60000, 800) : '';
+    const ask = () => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => '');
+    let got = st ? await until(ask, 60000, 800) : '';
+    // a block above it may arrive in the very moment of the look: the box has to be back in view within a few seconds, and still there a second later
+    if (got) { await until(async () => { got = await ask() || got; const x = JSON.parse(got); return x.top >= 0 && x.top < x.high / 2; }, 8000, 300); await new Promise((r) => setTimeout(r, 1200)); got = await ask() || got; }
     const v = got ? JSON.parse(got) : null, panel = await shell.evaluate(() => !!document.getElementById('qpanel'));
     check('one press on YouTube transcripts opens the link box in view, ready for a link, with no panel in between', !!v && v.top >= 0 && v.top < v.high / 2 && v.field && !panel, { v, panel, url: st && st.url });
   }

@@ -206,7 +206,7 @@
     // blocks that arrive later above the box push it down: it is held in view until the page is settled, or until he scrolls, presses or types
     var hold = 0, letGo = function () { clearInterval(hold); hold = 0; }, stay = function () {
       letGo(); box.scrollIntoView({ block: 'start' }); var end = Date.now() + 20000;
-      hold = setInterval(function () { if (Date.now() > end) return letGo(); var t = box.getBoundingClientRect().top; if (t < 0 || t > 120) box.scrollIntoView({ block: 'start' }); }, 200);
+      hold = setInterval(function () { if (Date.now() > end) return letGo(); var t = box.getBoundingClientRect().top; if (t < 0 || t > 120) box.scrollIntoView({ block: 'start' }); }, 50);
     };
     ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (k) { win.addEventListener(k, letGo, { passive: true, capture: true }); });
     // the YouTube transcripts icon opens this place (/brain.html#yt-box): the box in view, ready for a link
