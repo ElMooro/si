@@ -123,7 +123,7 @@ def revx_check(page, name, phone):
 
 
 INV = """() => ({inv: !!(window.jhGetView && window.jhGetView().invert), cls: document.documentElement.classList.contains('jh-inverted'),
-  badge: (function () { const b = document.querySelector('#legend .jhfu-invb'); if (!b) return null; const r = b.getBoundingClientRect(); return {shown: getComputedStyle(b).display !== 'none' && r.width > 0, r: Math.round(r.right), t: b.textContent}; })(),
+  badge: (function () { const all = [].slice.call(document.querySelectorAll('#legend .jhfu-invb')); const b = all.filter(x => getComputedStyle(x).display !== 'none' && x.getBoundingClientRect().width > 0)[0] || all[0]; if (!b) return null; const r = b.getBoundingClientRect(); return {shown: getComputedStyle(b).display !== 'none' && r.width > 0, r: Math.round(r.right), t: b.textContent}; })(),
   vw: window.innerWidth, opt: (function () { try { return !!window.jhDeskChart.priceScale('right').options().invertScale; } catch (e) { return null; } })(),
   axis: (function () { try { return Math.round(window.jhDeskChart.priceScale('right').width()); } catch (e) { return 60; } })(),
   pins: [].slice.call(document.querySelectorAll('#legend .jhfu-pin > button')).filter(b => getComputedStyle(b).display !== 'none' && b.getBoundingClientRect().width > 0).map(b => [b.textContent, Math.round(b.getBoundingClientRect().right), Math.round(b.getBoundingClientRect().top)])})"""
