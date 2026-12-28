@@ -535,7 +535,7 @@ strip7(); behindAll(); asked(L); subjects(); together(); crashAll();
   function rename(el, k, id, usual) { if (N) N.edit(el, { k: k, id: id, usual: usual, done: function () { rows(); } }); }
   function tick(s) { return s === SPX ? 'S&P 500' : code(s); }
   function cardLive(k, r) {
-    var q = Q[k] || {}, p = ok(q.v) ? px(q.v) : r && ok(r.v) ? big(r.v) : '', t = ok(q.c) ? '<i class="' + cls(q.c) + '">' + sg(q.c, 2) + '%</i>' : r && ok(r.q) ? '<i class="' + cls(r.q) + '">' + chTxt(r.q, r) + ' <u>13 wk</u></i>' : '';
+    var q = Q[k] || {}, p = ok(q.v) ? px(q.v) : r && ok(r.v) ? big(r.v) : '', t = ok(q.c) ? '<i class="' + cls(q.c) + '">' + sg(q.c, 2) + '%</i>' : r && ok(r.q) ? '<i class="' + cls(r.q) + '">' + chTxt(r.q, r) + ' <u>13w</u></i>' : '';
     return p || t ? (p || q.on ? '<i>' + (p || '…') + '</i>' : '') + t : q.on ? '<i>…</i>' : '';
   }
   /* the tickers as GO's own cards (jh-go-cards.js): the ticker, its name or the one he gave it, his color as the stripe, the star to change it */
