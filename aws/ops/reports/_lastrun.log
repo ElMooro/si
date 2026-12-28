@@ -1,8 +1,35 @@
-executing-against: d9ab7354fe880ebda3a615e7fdb05617806f933c
-Traceback (most recent call last):
-  File "/home/runner/work/si/si/aws/ops/ran/ops_16042_after_the_preflight_repair.py", line 68, in <module>
-    main()
-  File "/home/runner/work/si/si/aws/ops/ran/ops_16042_after_the_preflight_repair.py", line 34, in main
-    from playwright.sync_api import sync_playwright
-ModuleNotFoundError: No module named 'playwright'
-❌ OPS-FAIL: aws/ops/ran/ops_16042_after_the_preflight_repair.py
+executing-against: 342aace86dd55501aec61de8282d898e3eb6c18a
+vault tradingview-vault v3.34.1 replayable market observations and dated comparisons 2026-12-28T00:04:59.717462+00:00 {'n_live': 3482, 'live': None, 'counts': None}
+obs XTEXVA01JPM664N {"ok": true, "whole": null, "first": ["1955-01-01", 42930000000.0], "n": 863, "last": [["2026-10-01", 11765500980000.0], ["2026-11-01", 10823561688000.0]]}
+obs XTEXVA01CNM667N {"ok": true, "whole": null, "first": ["1992-01-01", 3991000000.0], "n": 419, "last": [["2026-10-01", 412330300000.0], ["2026-11-01", 429730000000.0]]}
+obs JPNCPIALLMINMEI {"ok": true, "whole": 1, "first": ["1955-01-01", 17.09859305519], "n": 863, "last": [["2026-10-01", 117.5], ["2026-11-01", 118.07]]}
+join [['1969-11-01', 30.1647524185332], ['1969-12-01', 30.359835700181197], ['1970-01-01', 30.77], ['1970-02-01', 30.89], ['2015-06-01', 100.18], ['2021-05-01', 101.21], ['2021-06-01', 101.32]]
+boj page  ['{"cpi_yoy_pct": 2.5, "month": "2026-11", "source": "Statistics Bureau of Japan", "read": "Japan CPI +2.5% YoY (2026-11) \\u2014 sustained inflation above target keeps BOJ normalization live."}']
+OK  CNGDPYY {"value": 4.5, "prev": 4.3, "observation_date": "2026-07-01", "status": "LIVE", "unit": "% YoY", "source": "oecd:CHN", "definition": "Real GDP, change on a year earlier (OECD G20 growth table, as published by China's statistics office)"}
+OK  CLGDPYY {"value": -1.09, "prev": 0.03, "observation_date": "2026-07-01", "status": "LIVE", "unit": "% YoY", "source": "ns-imf-gdp:CHL.B1GQ_Q_NSA_XDC.Q", "definition": "Real GDP, change on a year earlier (IMF from the Central Bank of Chile, constant prices)"}
+OK  JPPPIYY {"value": 7.7, "prev": 7.4, "observation_date": "2026-11-01", "status": "LIVE", "unit": "% YoY", "source": "ns-japan:0703040400000030010.M", "definition": "Producer prices, change on a year earlier (Bank of Japan producer price index, all commodities, 2020 base)"}
+OK  JPEXPYY {"value": 11.48, "prev": 20.47, "observation_date": "2026-11-01", "status": "LIVE", "unit": "% YoY", "source": "customs-japan:XTEXVA01JPM664N", "definition": "Exports of goods, change on a year earlier (Japan Customs, value in yen, not adjusted)"}
+OK  CHIPYY {"value": 0.79, "prev": 5.11, "observation_date": "2026-07-01", "status": "LIVE", "unit": "% YoY", "source": "oecd:PRINTO01CHQ659S", "definition": "Industrial production, change on a year earlier (OECD from the Swiss statistics office, industry without construction, seasonally adjusted)"}
+OK  JPIRYY {"value": 2.5, "prev": 2.3, "observation_date": "2026-11-01", "status": "LIVE", "unit": "% YoY", "source": "ns-japan:0703010601010030000.M", "definition": "Consumer prices, change on a year earlier (Statistics Bureau of Japan, all items, 2025 base)"}
+row JPNCPIALLMINMEI {"value": 118.07, "asof": "2026-11-01", "status": "LIVE", "unit": "Index 2015=100", "source": "publisher:Statistics Bureau of Japan", "resolution_note": "FRED's copy of JPNCPIALLMINMEI stopped; this is its publisher's own newest reading"}
+row USPPIYY {"value": 5.713906, "asof": "2026-11-01 YoY", "status": "LIVE", "unit": "% YoY", "source": "fred_yoy:PPIFID", "resolution_note": "Same calendar period one year earlier; source units, adjustment and vintage retained"}
+row CNEXPYY {"value": 30.08, "asof": "2026-11-01", "status": "LIVE", "unit": "% YoY", "source": "oecd:XTEXVA01CNM667N", "resolution_note": "Worked out against the same period a year earlier, one series"}
+row HKEXPYY {"value": null, "asof": null, "status": "NO_FREE_SOURCE", "unit": null, "source": "unresolved_economics", "resolution_note": null}
+row KRGDPYY {"value": 3.48, "asof": "2026-07-01", "status": "LIVE", "unit": "% YoY", "source": "ns-imf-gdp:KOR.B1GQ_Q_NSA_XDC.Q", "resolution_note": "Worked out against the same period a year earlier, one series"}
+row BRGDPYY {"value": 1.07, "asof": "2026-07-01", "status": "LIVE", "unit": "% YoY", "source": "ns-imf-gdp:BRA.B1GQ_Q_NSA_XDC.Q", "resolution_note": "Worked out against the same period a year earlier, one series"}
+row HKGDPYY {"value": 3.61, "asof": "wb:2025", "status": "LIVE", "unit": "% YoY", "source": "wb:NY.GDP.MKTP.KD.ZG (family)", "resolution_note": null}
+row MYGDPYY {"value": 5.15, "asof": "wb:2025", "status": "LIVE", "unit": "% YoY", "source": "wb:NY.GDP.MKTP.KD.ZG (family)", "resolution_note": null}
+row TWGDPYY {"value": null, "asof": null, "status": "NO_FREE_SOURCE", "unit": "% YoY", "source": "unresolved_economics", "resolution_note": "no current official yearly change; TWNNGDPRPCPPPT is a level or a forecast, not growth"}
+row THGDPYY {"value": 2.44, "asof": "wb:2025", "status": "LIVE", "unit": "% YoY", "source": "wb:NY.GDP.MKTP.KD.ZG (family)", "resolution_note": null}
+row AOMPRYY {"value": null, "asof": null, "status": "NO_FREE_SOURCE", "unit": null, "source": "unresolved_economics", "resolution_note": "country-indicator pair: no free agency source (TE-licensed only)"}
+row CNPPIYY {"value": null, "asof": null, "status": "NO_FREE_SOURCE", "unit": null, "source": "unresolved_economics", "resolution_note": "NBS series not on FRED"}
+row CNIPYY {"value": 5.3, "asof": "2026-06-30", "status": "STALE", "unit": null, "source": "te:api Industrial Production", "resolution_note": "last reading is from 2026-06-30, too old to count as today's"}
+row CNRSYY {"value": 1.0, "asof": "2026-06-30", "status": "STALE", "unit": null, "source": "te:api Retail Sales YoY", "resolution_note": "last reading is from 2026-06-30, too old to count as today's"}
+row DEIPYY {"value": -2.61, "asof": "2026-10-01", "status": "LIVE", "unit": "% YoY", "source": "oecd:DEUPROINDMISMEI", "resolution_note": "Worked out against the same period a year earlier, one series"}
+rows 11321 live 3482 yearly family 568 official now 261 family live 396
+odd [["TWEXPYY", 60.84642442770585, "fleet:asia-leads.json", "fleet:data/asia-leads.json"], ["IRIRYY", 88.66, "2026-10-01", "ns-imf-prices:IRN.CPI_T_YOY_PCH_PA_PT.M"], ["SSIRYY", 91.44, "wb:2024", "wb:FP.CPI.TOTL.ZG (family)"], ["VEIRYY", 376.9, "2026-10-01", "ns-imf-prices:VEN.CPI_T_YOY_PCH_PA_PT.M"]]
+not live 172 CNPPIYY ALIPYY ALMPRYY ALRSYY AMIPYY AMRSYY AOIPYY AOMPRYY ARIPYY AUIPYY AUMPRYY AZIPYY AZMPRYY AZRSYY BARSYY BBIPYY BBMPRYY BDMPRYY BFIPYY BFRSYY BGIPYY BGRSYY BIIPYY BJIPYY BJRSYY BRIPYY BRMPRYY BRRSYY BWIPYY BYIPYY BYRSYY CAMPRYY CIIPYY CIRSYY CLMPRYY CLRSYY CMIPYY CMMPRYY CNIPYY CNMPRYY CNRSYY CRIPYY CYRSYY DERSYY DZIPYY ECIPYY EGIPYY EGMPRYY FIMPRYY FJIPYY FJRSYY FRMPRYY FRRSYY GBMPRYY GEIPYY GERSYY GNIPYY GWIPYY GWRSYY HKEXPYY HKIPYY HKRSYY HRIPYY HRRSYY IDIPYY IERSYY ILMPRYY INMPRYY IQIPYY IRIPYY ITMPRYY JOIPYY JOMPRYY KGIPYY KGMPRYY KGRSYY KRMPRYY KZIPYY KZMPRYY KZRSYY LKIPYY LKMPRYY LUMPRYY MAIPYY MDIPYY MDRSYY MEMPRYY MERSYY MGIPYY MKRSYY MLIPYY MLRSYY MNMPRYY MOIPYY MOMPRYY MORSYY MRIPYY MRMPRYY MTIPYY MTRSYY MUIPYY MUMPRYY MWIPYY MXIPYY MXMPRYY MXRSYY MYIPYY MYMPRYY MYRSYY MZIPYY MZRSYY NEIPYY NERSYY NGIPYY NGMPRYY NIIPYY NZIPYY PAIPYY PEIPYY PHIPYY PHRSYY PKIPYY PKMPRYY PLMPRYY QAIPYY QAMPRYY ROIPYY RORSYY RSRSYY RUIPYY RUMPRYY RURSYY RWIPYY RWMPRYY SAIPYY SAMPRYY SCIPYY SERSYY SGIPYY SNIPYY SNRSYY SOIRYY SSGDPYY SVIPYY TDIPYY TGIPYY TGRSYY THIPYY THRSYY TJIPYY TJRSYY TNIPYY TNMPRYY TRMPRYY TTIPYY TWGDPYY TWIPYY TWIRYY TWMPRYY TWRSYY UARSYY UYIPYY UYRSYY UZRSYY VEIPYY VNIPYY VNMPRYY VNRSYY XKIPYY ZAIPYY ZMIPYY ZMMPRYY
+publisher 12 [["USALOLITONOSTSAM", 100.8546, "2026-11-01"], ["CHNLORSGPNOSTSAM", 99.65544, "2026-10-01"], ["CHUR", 3.067326, "2026-11-01"], ["CSCICP03USM665S", 96.28041, "2026-11-01"], ["MABMM301JPM189S", 1637122000000000.0, "2026-10-01"], ["EUCCI", -16.9, "2026-11-01"], ["IDCCI", 100.929, "2026-10-01"], ["JPNCPIALLMINMEI", 118.07, "2026-11-01"], ["KRBOT", 64576950000000.0, "2026-11-01"], ["MABMM301EZM189S", 17732470000000.0, "2026-10-01"], ["MANMM101EZM189S", 11338170000000.0, "2026-10-01"], ["PLBOT", -10314710000.0, "2026-09-01"]]
+
+→ Report written to aws/ops/reports/latest/ops_19009_yearly_rows_live.md
+GREEN

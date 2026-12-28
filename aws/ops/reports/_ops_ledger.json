@@ -393,6 +393,13 @@
    "sha256": "168a0025339fa5cdf6daea3907ca47883458c9649e2205b8c55eddcf230d2446",
    "status": "success"
   },
+  "aws/ops/STAGED/ops_19009_yearly_rows_live.py": {
+   "commit": "342aace86dd55501aec61de8282d898e3eb6c18a",
+   "recorded_at": "2026-12-28T00:26:04Z",
+   "run_id": "52194361370",
+   "sha256": "0b9e12f35853f05dc48850603255ec22d1427bbb68cd5655004d686e6f624540",
+   "status": "success"
+  },
   "aws/ops/STAGED/ops_7352_cloudflare_radar_token.py": {
    "commit": "8a1bf6ac9e46952539210d88aa855c4b1ac083ac",
    "recorded_at": "2026-12-10T23:04:57Z",
