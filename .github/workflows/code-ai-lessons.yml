@@ -3,6 +3,8 @@
 # The money limit sits in scripts/code_ai/rent.py (LESSONS): it is spent once and never fills up again.
 name: Code AI lessons
 on:
+  schedule:
+    - cron: '23 3 * * *'                                                      # a day's worth: what failed gets its second and third try, then what is new
   workflow_dispatch:
     inputs:
       n: {description: 'how many problems', required: false, default: '300'}
@@ -30,13 +32,16 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
-      - env: {N: '${{ inputs.n }}', PARTS: '${{ inputs.parts }}', PYTHONPATH: /tmp/aws-client}
+      - env:
+          N: ${{ inputs.n || '1200' }}
+          PARTS: ${{ inputs.parts || '[0,1,2]' }}
+          PYTHONPATH: /tmp/aws-client
         run: python3 scripts/code_ai/lessons.py plan --dir /tmp/lessons --n "$N" --shards "$(python3 -c 'import json,os;print(len(json.loads(os.environ["PARTS"])))')"
       - uses: actions/upload-artifact@v4
         with: {name: lessons-plan, path: /tmp/lessons, retention-days: 3}
   ready:
     needs: plan
-    strategy: {matrix: {part: '${{ fromJson(inputs.parts) }}'}}
+    strategy: {matrix: {part: "${{ fromJson(inputs.parts || '[0,1,2]') }}"}}
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -73,7 +78,7 @@ jobs:
     strategy:
       fail-fast: false
       max-parallel: 6
-      matrix: {part: '${{ fromJson(inputs.parts) }}'}
+      matrix: {part: "${{ fromJson(inputs.parts || '[0,1,2]') }}"}
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
