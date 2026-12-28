@@ -226,7 +226,14 @@ def explain(st, done, fresh, cur, day):
 def try_changes(st, ask, day, stop):
     """changes asked for by today's misses first, then ones nobody has tried, the worst predictions first, until the time is up."""
     ids = {t["id"]: i for i, t in enumerate(W["ts"])}
-    old = lambda k: k in st["tests"] and Q.dn(day) - Q.dn(st["tests"][k]["day"]) < AGAIN  # noqa: E731
+    links = len(W.get("links") or [])
+
+    def old(k):
+        """tested not long ago; the two ways that follow his notes count as new again once his notes have given a quarter more ideas."""
+        x = st["tests"].get(k)
+        if not x or Q.dn(day) - Q.dn(x["day"]) >= AGAIN:
+            return False
+        return k.split("|", 1)[1] not in (FO.MORE, FO.ONLY) or links < 1.25 * (x.get("ideas") or 0) or (links > 0 and x.get("ideas") == links)
     menu = MS.menu(W["names"], W["ser"], W.get("links"))
     worst = sorted(ids, key=lambda k: ((W["rec"].get(k) or {}).get("unseen") or {}).get("skill", 0))
     todo, seen = [], set()
@@ -250,7 +257,7 @@ def try_changes(st, ask, day, stop):
                     continue
                 tries = 1 + sum(x.startswith(k + "|") for x in st["tests"])
                 out = MS.decide(res, tries)
-                st["tests"]["%s|%s" % (k, w)] = dict(res or {"early": None, "late": None, "luck": None}, day=day, by=why_[(i, w)], out=out)
+                st["tests"]["%s|%s" % (k, w)] = dict(res or {"early": None, "late": None, "luck": None}, day=day, by=why_[(i, w)], out=out, **({"ideas": links} if w in (FO.MORE, FO.ONLY) else {}))
                 n += 1
                 if out == "trial" and w not in st["trials"].setdefault(k, []):
                     st["trials"][k].append(w)
