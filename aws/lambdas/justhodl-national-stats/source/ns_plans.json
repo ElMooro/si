@@ -16347,6 +16347,25 @@
      ]
     }
    ]
+  },
+  {
+   "slug": "ns-bceao",
+   "name": "Central Bank of West African States (BCEAO)",
+   "country": "West Africa (WAEMU)",
+   "link": "https://www.bceao.int/fr/publications/bulletin-trimestriel-des-statistiques",
+   "terms": "BCEAO public statistics, reuse with the source named",
+   "gap": 1,
+   "group": "international",
+   "home": null,
+   "round": 3,
+   "reads": [
+    {
+     "k": "bceao_cu",
+     "t": "bulletin",
+     "c": "business",
+     "page": "https://www.bceao.int/fr/publications/bulletin-trimestriel-des-statistiques-septembre-2026"
+    }
+   ]
   }
  ]
 }

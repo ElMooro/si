@@ -398,5 +398,13 @@ class NewReaders(unittest.TestCase):
         rows = M.csd_rows({"dataSet": ds}, {"series": [["q", "n", "P", {"IND": "", "CCBS": 4, "sv": "HC_PERCENT"}]]})
         self.assertEqual(rows[0]["obs"][-1], ["2026-10-01", 5.0])
 
+    def test_bceao_table(self):
+        import ns_more as M
+        t = "x\nBénin Burkina Côte d'Ivoire Guinée-Bissau Mali Niger Sénégal Togo Union\n2025 T3 66,4 65,6 74,7 67,9 79,6 84,8 89,1 90,3 76,2\nT4 64,5 66,3 73,7 67,9 80,0 86,9 90,0 92,4 76,1\n2026 T1 62,6 67,0 72,6 67,9 80,3 89,1 90,9 94,5 76,0\nT2 60,8 67,8 71,5 67,9 80,7 91,4 91,9 96,7 75,9\nVariation\n2026 T2 1,0 1,0 1,0 1,0 1,0 1,0 1,0 1,0 1,0\nTableau 7.3 Taux d'utilisation de la capacité"
+        rows = {r["id"]: r["obs"] for r in M.bceao_cu_rows(t)}
+        self.assertEqual(rows["cu.BF"][-1], ["2026-04-01", 67.8])
+        self.assertEqual(rows["cu.TG"][0], ["2025-07-01", 90.3])
+        self.assertEqual(len(rows["cu.SN"]), 4)
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

@@ -667,4 +667,53 @@ def csd(net, e):
     return csd_rows(json.loads(net.text("https://www.censtatd.gov.hk/api/get.php?id=%s&lang=en&full_series=1" % e["t"], wall=90)), e)
 
 
-READ = {"boe": boe, "csd": csd, "nbp": nbp, "kz": kz, "macau": macau, "buba": buba, "oil_bulletin": oil_bulletin, "uz": uz, "recs": recs, "saudi": saudi, "nz": nz, "sarb": sarb, "grid": grid, "ifo_vintage": ifo_vintage, "csvlink": csvlink}
+BCEAO_CU = [("BJ", "Benin"), ("BF", "Burkina Faso"), ("CI", "Cote d'Ivoire"), ("GW", "Guinea-Bissau"), ("ML", "Mali"), ("NE", "Niger"), ("SN", "Senegal"), ("TG", "Togo"), ("UEMOA", "WAEMU union")]
+
+
+def bceao_cu_rows(text):
+    """Table 7.3 of BCEAO's quarterly statistics bulletin (capacity utilisation of firms, per cent): a year and quarter (or a quarter
+    alone, the year carried down) followed by one figure per country and the union; the table stops at its change lines."""
+    at = text.find("Tableau 7.3")
+    start = text.rfind("Bénin", 0, at) if at > 0 else -1
+    if start < 0:
+        start = text.find("Bénin")
+    if start < 0:
+        return []
+    cols = {k: [] for k, _ in BCEAO_CU}
+    year = None
+    for ln in text[start:].splitlines()[1:]:
+        ln = ln.strip()
+        if ln.startswith("Variation") or ln.startswith("Tableau"):
+            break
+        m = re.match(r"^(?:(\d{4})\s+)?T([1-4])\s*(?:\(\*\))?\s+((?:-?\d+,\d+\s*){9})$", ln)
+        if not m:
+            continue
+        year = int(m.group(1)) if m.group(1) else year
+        if year is None:
+            continue
+        vals = [float(x.replace(",", ".")) for x in m.group(3).split()]
+        d = "%04d-%02d-01" % (year, (int(m.group(2)) - 1) * 3 + 1)
+        for (k, _), v in zip(BCEAO_CU, vals):
+            cols[k].append([d, v])
+    return N.finish([{"id": "cu." + k, "name": "%s: capacity utilisation of firms (BCEAO quarterly statistics bulletin, table 7.3)" % nm, "unit": "Percent",
+                      "freq": "Q", "cat": "business", "obs": cols[k]} for k, nm in BCEAO_CU], min_obs=4)
+
+
+def bceao_cu(net, e):
+    """BCEAO's newest quarterly statistics bulletin (PDF; its address changes each issue): found from the publication page, read with
+    the pypdf copy kept in this engine."""
+    import pypdf
+    page = net.text(e["page"], wall=60)
+    links = sorted(set(re.findall(r'href="([^"]*Bulletin[^"]*Trimestriel[^"]*\.pdf)"', page)))
+    if not links:
+        raise RuntimeError("no bulletin link on the publication page")
+    u = urllib.parse.urljoin(e["page"], links[-1])
+    pdf = pypdf.PdfReader(io.BytesIO(net.get(u, wall=120)))
+    for p in pdf.pages:
+        t = p.extract_text() or ""
+        if "Tableau 7.3" in t and "capacit" in t:
+            return bceao_cu_rows(t)
+    raise RuntimeError("table 7.3 not found in the bulletin")
+
+
+READ = {"bceao_cu": bceao_cu, "boe": boe, "csd": csd, "nbp": nbp, "kz": kz, "macau": macau, "buba": buba, "oil_bulletin": oil_bulletin, "uz": uz, "recs": recs, "saudi": saudi, "nz": nz, "sarb": sarb, "grid": grid, "ifo_vintage": ifo_vintage, "csvlink": csvlink}

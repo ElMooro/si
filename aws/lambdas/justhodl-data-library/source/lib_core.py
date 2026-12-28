@@ -47,7 +47,7 @@ for _g, _slugs in {
                      # round three
                      "ns-imf-prices ns-imf-money ns-imf-trade ns-imf-gdp ns-un-accounts ns-ilo ns-tax-foundation ns-africa "
                      "ns-latin-america ns-saudi ns-qatar ns-bahrain ns-new-zealand ns-mongolia ns-luxembourg ns-azerbaijan "
-                     "ns-morocco ns-canada-cfib ns-eu-oil-bulletin ns-uzbekistan ns-kazakhstan ns-macau ns-uk-nationwide ns-germany-ifo ns-uk-insolvency ns-poland-nbp ns-uk-boe ns-hong-kong-csd",
+                     "ns-morocco ns-canada-cfib ns-eu-oil-bulletin ns-uzbekistan ns-kazakhstan ns-macau ns-uk-nationwide ns-germany-ifo ns-uk-insolvency ns-poland-nbp ns-uk-boe ns-hong-kong-csd ns-bceao",
     "markets": "instrument tv polygon polygon-bank polygon-eod fmp fmp-bank fmp-walker yahoo tradingview tradingview-vault-live cboe "
                "cboeindex deribit coinbase coingecko cmc cryptoquant coinmetrics defillama alphavantage nasdaq-datalink "
                "borrow-cost prediction-markets embaskets worldcurves",
@@ -144,6 +144,7 @@ NAMES = {
     "ns-poland-nbp": "National Bank of Poland",
     "ns-uk-boe": "Bank of England statistical database",
     "ns-hong-kong-csd": "Census and Statistics Department, Hong Kong",
+    "ns-bceao": "Central Bank of West African States (BCEAO)",
 }
 
 # pages on the site built around one provider: shown as "Desk page" on that provider's library page
