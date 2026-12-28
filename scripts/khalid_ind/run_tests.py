@@ -113,6 +113,43 @@ def test_breeding_sees_no_later_day():
     assert out and all(2 <= len(c) - 1 <= 4 for c in out) and all(A.good(p) for p in b.recipe(out[0])["parts"])
 
 
+def test_every_video_once():
+    """many pages, a video that moves while they are read, doubts that come later: each is read once, and never as his own words."""
+    import lens as Z
+    import reader as R
+    import shelf
+    vids = ["v%03d" % i for i in range(230)]
+    say = lambda v: "vix is at a record and that is a warning sign of trouble for %s. " % v  # noqa: E731
+    note = lambda v: {"id": "yt-%s-1" % v, "video": v, "about": {"title": "T " + v}, "doubt": [], "text": "T %s\nVideo by X. What the video says, not Khalid\u2019s own words.\n\n%s" % (v, say(v) * 3)}  # noqa: E731
+    order, calls = list(vids), []
+
+    def get(at):
+        calls.append(at)
+        a = int(at)
+        d = {"notes": [note(v) for v in order[a:a + 60]], "videos": len(order), "next": str(a + 60) if a + 60 < len(order) else None}
+        if len(calls) == 1:
+            order.append(order.pop(3))                          # its check came in: it goes to the end, the others move up by one
+        return d
+    notes, total, whole = shelf.pages(get)
+    assert whole and total == 230 and len(notes) == 230 and len(calls) > 4
+    assert shelf.pages(lambda at: {"notes": [], "videos": 2, "next": None})[2] is False
+    long = " ".join("word%d" % i for i in range(3000)) + ". The vix at a record is a warning. " + "More words follow here. " * 200
+    n = {"id": "yt-a-1", "about": {"title": "T"}, "text": "T\nVideo by X.\n\n" + long, "doubt": []}
+    a = Z.video_rows([("yt-a-1", shelf.body(n))], R.pieces)
+    assert a and a[0][1] == "video" and all("Video by" not in p for _, p in a[0][2]) and len(a[0][2]) < len(R.pieces(long))
+    b = Z.video_rows([("yt-a-1", shelf.body(dict(n, doubt=["word7 word8 word9"])))], R.pieces)
+    assert a[0][3] == b[0][3]                                      # a doubt in a piece that isn't this lens's changes nothing
+    c = Z.video_rows([("yt-b-1", shelf.body(dict(n, text="T\nVideo by X.\n\n" + say("x") * 60, doubt=[])))], R.pieces)[0]
+    todo, had = Z.left(c, ["old", [], "video", {c[2][0][0]: ["vix record = warning"]}])
+    assert len(todo) == len(c[2]) - 1 and len(had) == 1
+    own = ("n1", "note", [("k", "p")], "f1")
+    st = {"notes": {"n1": ["f1", ["vix high = bottom"], "note"], "gone": ["x", [], "note"], "yt-q-1": ["y", ["vix record = warning"], "video", {}]}}
+    d = Z.merged([own], {"whole": False}, st, [])
+    assert set(d["notes"]) == {"n1", "yt-q-1"} and d["signs"] == [("vix high = bottom", 1)] and d["signs_videos"] == [("vix record = warning", 1)] and d["read"] == 1
+    assert set(Z.merged([own], {"whole": True}, st, [])["notes"]) == {"n1"}
+    assert [m[1] for m in Z.waiting([c, own], {})] == ["note", "video"]
+
+
 def test_store_and_words():
     import store as S
     assert L.allowed("data/khalid-indicators/three.json", S.BUCKET) and not L.allowed("data/market-ai.json", S.BUCKET)

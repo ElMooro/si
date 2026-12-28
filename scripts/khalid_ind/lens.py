@@ -6,7 +6,8 @@ The market AI's reader (scripts/market_ai/reader.py) asks every note "what follo
 a bottom, a warning, a comparison or a level and asks "what does he watch, and what is it a sign of?", with 60 more names (auctions,
 the dollar basis, swap spreads, the eurodollar curve, breadth, ratios ...). The same free open model on GitHub's own machine, the same
 rules: only answers built of fixed names count, each is held against its note a second time, and no text of a note is printed, saved
-or sent. Kept in the private bucket: a note's number, a fingerprint and its signs in fixed names.
+or sent. Kept in the private bucket: a note's number, a fingerprint and its signs in fixed names. Videos written out for his brain
+(shelf.py) are read once each, after his own notes, and their signs are counted apart: they are other people's views.
 
   plan   which notes this lens hasn't read yet -> how many machines
   work   one machine's share, saved every few minutes
@@ -149,16 +150,43 @@ def reader():
     return R, Lens
 
 
-def material():
-    """the notes this lens is for: [(id, kind, text, fingerprint)], and how many were looked through to find them."""
-    import absorb as AB
-    mat, why = AB.material()
+def fits(text):
+    """does it speak of a top, a bottom, a warning ... and of something with a name?"""
+    s = text.lower()
+    return len(s.split()) >= 4 and bool(CARE.search(s)) and len({k for k, r in comb.WORD.items() if r.search(s)} - {"crisis", "crash", "y2008", "y2020", "bubble"}) >= 1
+
+
+def mark(text):
+    return hashlib.sha1((VERSION + "|" + MODEL + "|" + text).encode()).hexdigest()[:14]
+
+
+def video_rows(ready, pieces):
+    """a video goes to the reader piece by piece, and only the pieces this lens is for: [(id, "video", [(piece's mark, piece)], fingerprint)]."""
+    import shelf
     out = []
-    for i, _, kind, text, _ in mat:
-        s = str(text).lower()
-        if len(s.split()) >= 4 and CARE.search(s) and len({k for k, r in comb.WORD.items() if r.search(s)} - {"crisis", "crash", "y2008", "y2020", "bubble"}) >= 1:
-            out.append((i, kind, text, hashlib.sha1((VERSION + "|" + MODEL + "|" + text).encode()).hexdigest()[:14]))
-    return out, len(mat), why
+    for i, t in ready:
+        ps = {mark(p): p for p in map(shelf.clean, pieces(t)) if fits(p)}
+        if ps:
+            out.append((i, "video", sorted(ps.items()), mark("|".join(sorted(ps)))))
+    return out
+
+
+def material():
+    """the notes this lens is for: his own first, then the videos' -> [(id, kind, [(mark, piece)], fingerprint)], what was looked through."""
+    import absorb as AB
+    import reader as R
+    import shelf
+    mat, why = AB.material()
+    own = [m for m in mat if m[2] != "video"]
+    out = [(i, kind, [(mark(p), p) for p in R.pieces(text)], mark(text)) for i, _, kind, text, _ in own if fits(str(text))]
+    seen = {"notes": len(own), "videos": 0, "waiting": 0, "whole": False}
+    try:
+        ready, wait, total, whole = shelf.video_notes()
+        out += video_rows(ready, R.pieces)
+        seen.update(videos=total, waiting=wait, whole=whole)
+    except Exception as ex:  # noqa: BLE001
+        print("the videos could not be read this time (%s); his own notes go on, and what was read of the videos stays" % type(ex).__name__)
+    return out, seen, why
 
 
 def arg(name, default=None):
@@ -166,17 +194,28 @@ def arg(name, default=None):
 
 
 def waiting(mat, st):
+    """his own notes before the videos', whatever the order they came in"""
     done = st.get("notes") or {}
-    return [m for m in mat if (done.get(m[0]) or [None])[0] != m[3]]
+    return sorted((m for m in mat if (done.get(m[0]) or [None])[0] != m[3]), key=lambda m: m[1] == "video")
+
+
+def left(m, *olds):
+    """the pieces of a note nobody has read yet; a piece of a video that was read before the rest changed keeps its answer."""
+    had = {}
+    for o in olds:
+        if o and len(o) > 3:
+            had.update(o[3])
+    return [(k, p) for k, p in m[2] if k not in had], {k: had[k] for k, _ in m[2] if k in had}
 
 
 def plan():
     import load as L
     mat, seen, why = material()
-    w = waiting(mat, L.private(STATE))
-    words = sum(len(m[2].split()) for m in w)
+    st = L.private(STATE)
+    w = waiting(mat, st)
+    words = sum(len(p.split()) for m in w for _, p in left(m, (st.get("notes") or {}).get(m[0]))[0])
     k = int(arg("--machines", 0) or 0) or (0 if not w else min(4, 1 + words // 60000))
-    print("notes", seen, "for this lens", len(mat), "to read", len(w), "words", words, "machines", k, why)
+    print("looked through", seen, "for this lens", dict(Counter(m[1] for m in mat)), "to read", dict(Counter(m[1] for m in w)), "words", words, "machines", k, why)
     with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a") as f:
         f.write("shards=%s\n" % json.dumps(list(range(min(k, len(w))))))
 
@@ -185,18 +224,20 @@ def work(i, n, minutes):
     import load as L
     t0 = time.time()
     mat, _, _ = material()
-    part = L.private(PART % i)
+    part, st = L.private(PART % i), L.private(STATE).get("notes") or {}
     have = dict(part.get("notes") or {})
-    mine = [m for m in waiting(mat, L.private(STATE)) if int(hashlib.sha1(m[0].encode()).hexdigest(), 16) % n == i and (have.get(m[0]) or [None])[0] != m[3]]
+    mine = [m for m in waiting(mat, {"notes": st}) if int(hashlib.sha1(m[0].encode()).hexdigest(), 16) % n == i and (have.get(m[0]) or [None])[0] != m[3]]
     R, Lens = reader()
     rd = Lens(MODEL, os.environ.get("CODE_AI_MODELS", "/tmp/models"), ctx=8192)
     print("mine", len(mine), "ready %.0f s" % (time.time() - t0), flush=True)
-    said, t1 = Counter(), time.time()
-    for a in range(0, len(mine), 120):
-        block, got, text = mine[a:a + 120], {}, {}
+    said, t1, a = Counter(), time.time(), 0
+    while a < len(mine):
+        z = a + (120 if mine[a][1] != "video" else 4)                       # a video note is long: saved after every few
+        block, got, text, old = mine[a:z], {}, {}, {}
         for m in block:
-            for j, p in enumerate(R.pieces(m[2])):
-                text[(m[0], j)] = p
+            todo, old[m[0]] = left(m, st.get(m[0]), have.get(m[0]))
+            for k, p in todo:
+                text[(m[0], k)] = p
         for g in R.batches(list(text.items())):
             got.update(rd.read(g))
             if time.time() - t0 > minutes * 60 + 600:
@@ -205,19 +246,37 @@ def work(i, n, minutes):
             ks = [k for k in text if k[0] == m[0]]
             if any(k not in got for k in ks):
                 continue
-            keep = []
+            new = {}
             for k in ks:
+                new[k[1]] = []
                 for x in got[k] if isinstance(got[k], list) else []:
                     ok = rd.says(text[k], x)
                     said["yes" if ok else "no"] += 1
-                    if ok and x not in keep:
-                        keep.append(x)
-            have[m[0]] = [m[3], keep, m[1]]
+                    if ok:
+                        new[k[1]].append(x)
+            all_ = dict(old[m[0]], **new)
+            signs = list(dict.fromkeys(x for k, _ in m[2] for x in all_.get(k, [])))
+            have[m[0]] = [m[3], signs, m[1]] + ([all_] if m[1] == "video" else [])
         L.put(PART % i, {"notes": have}, private=True)
-        print("%5.0f s  read %d of %d, second look %s" % (time.time() - t1, min(a + 120, len(mine)), len(mine), dict(said)), flush=True)
+        a = z
+        print("%5.0f s  read %d of %d, second look %s" % (time.time() - t1, min(a, len(mine)), len(mine), dict(said)), flush=True)
         if time.time() - t0 > minutes * 60:
             print("time is up; the rest is read next time")
             break
+
+
+def merged(mat, seen, st, parts):
+    """what stands once every machine's share is in. A video that couldn't be asked for this time is kept as it was; his own words and the
+    videos' are counted apart, always."""
+    now, notes = {m[0]: m[3] for m in mat}, {}
+    for src in [st] + parts:
+        for k, v in (src.get("notes") or {}).items():
+            if now.get(k) == v[0] or (len(v) > 2 and v[2] == "video" and k not in notes and (k in now or not seen["whole"])):
+                notes[k] = v
+    z = {kind: Counter(x for v in notes.values() if v[2] == kind for x in v[1]) for kind in ("note", "video")}
+    kinds = Counter(v[2] for k, v in notes.items() if now.get(k) == v[0])
+    return {"seen": seen, "for": len(now), "read": kinds["note"] + kinds["video"], "read_videos": kinds["video"], "with": sum(bool(v[1]) for v in notes.values()), "notes": notes,
+            "signs": z["note"].most_common(), "signs_videos": z["video"].most_common()}
 
 
 def keep():
@@ -225,15 +284,9 @@ def keep():
     mat, seen, why = material()
     if why or not mat:
         raise SystemExit("the notes could not be read; nothing changed")
-    now, st = {m[0]: m[3] for m in mat}, L.private(STATE)
-    notes = {k: v for k, v in (st.get("notes") or {}).items() if now.get(k) == v[0]}
-    for i in range(8):
-        for k, v in (L.private(PART % i).get("notes") or {}).items():
-            if now.get(k) == v[0]:
-                notes[k] = v
-    z = Counter(k for v in notes.values() for k in v[1])
-    L.put(STATE, {"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "seen": seen, "for": len(now), "read": len(notes), "with": sum(bool(v[1]) for v in notes.values()), "notes": notes, "signs": z.most_common()}, private=True)
-    print("looked through", seen, "for this lens", len(now), "read", len(notes), "with a sign", sum(bool(v[1]) for v in notes.values()), "signs", len(z))
+    d = merged(mat, seen, L.private(STATE), [L.private(PART % i) for i in range(8)])
+    L.put(STATE, dict(d, at=datetime.now(timezone.utc).isoformat(timespec="seconds")), private=True)
+    print("looked through", seen, "for this lens", d["for"], "read", d["read"], "of them videos'", d["read_videos"], "with a sign", d["with"], "his signs", len(d["signs"]), "the videos'", len(d["signs_videos"]))
 
 
 def main(job):

@@ -74,10 +74,12 @@ def rules(log):
     rows = links if isinstance(links, list) else links.get("rows") or links.get("links") or links.get("ideas") or []
     rows = list(rows.values()) if isinstance(rows, dict) else rows
     read = [z for z in rows if isinstance(z, dict) and isinstance(z.get("rule"), dict) and z["rule"].get("expr") and z["rule"].get("target") and z["rule"].get("dir")]
+    heard = sum(z.get("n") == 0 for z in read)                          # said in videos only: other people's words, never a rule of his
+    read = [z for z in read if z.get("n") != 0]
     for z in read:
         n = z.get("n") or z.get("notes") or 1
         out.append({"expr": z["rule"]["expr"], "target": z["rule"]["target"], "dir": z["rule"]["dir"], "n": len(n) if isinstance(n, list) else n if isinstance(n, (int, float)) else 1})
-    log("rules: %d reviewed, %d found by pattern, %d by the reader (%s notes read)" % (len(B.RL.RULES2), len(new), len(read), kept.get("read")))
+    log("rules: %d reviewed, %d found by pattern, %d by the reader (%s notes read); %d heard only in videos are left out" % (len(B.RL.RULES2), len(new), len(read), kept.get("read"), heard))
     return out, {"reviewed": len(B.RL.RULES2), "found": len(new) + len(read), "notes": int(kept.get("read") or 0)}
 
 
