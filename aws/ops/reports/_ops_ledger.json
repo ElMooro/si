@@ -120,6 +120,13 @@
    "sha256": "921f57ba08b8c403df1525b2968845045332a4eed976c87a9decd5d73ebc8cec",
    "status": "success"
   },
+  "aws/ops/STAGED/ops_16423_taiwan_rows_again.py": {
+   "commit": "f0c3507a0b282cc4bd77c644633ec4d66318e8c7",
+   "recorded_at": "2026-12-28T04:57:28Z",
+   "run_id": "52226414491",
+   "sha256": "12fa1b53a2b75bca06a2d2bbdb06a3981eb48b1b08c3d53b2c662b818e1cf873",
+   "status": "success"
+  },
   "aws/ops/STAGED/ops_16600_sharadar_own_api_probe.py": {
    "commit": "740724f5317dbe8b37acfc46b926db829efb3cc6",
    "recorded_at": "2026-12-24T00:33:12Z",
