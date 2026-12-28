@@ -46,6 +46,7 @@ DGBAS = {
     "A030302015": ("prices", {"1": ("Import price index, all items, second basis", "Index")}),
     "A030401015": ("prices", {"1": ("Export price index, all items, US dollar basis", "Index")}),
     "A030402015": ("prices", {"1": ("Export price index, all items, second basis", "Index")}),
+    "A050104010": ("industry", {"1": ("Industrial production index, all industry", "Index"), "4": ("Industrial production index, manufacturing", "Index")}),
     "A030501015": ("housing", {"1": ("Construction cost index, all", "Index"), "2": ("Construction cost index, materials", "Index"), "3": ("Construction cost index, cement products", "Index"), "6": ("Construction cost index, metal products", "Index")}),
     "A040107010": ("jobs", {"3": ("Labour force", "Thousand persons"), "4": ("Employed persons", "Thousand persons"), "5": ("Unemployed persons", "Thousand persons"), "8": ("Labour force participation rate", P), "12": ("Unemployment rate", P)}),
 }
