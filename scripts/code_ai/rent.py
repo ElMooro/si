@@ -30,7 +30,7 @@ KEY = "/justhodl/openrouter/api-key"
 MODEL = "deepseek/deepseek-v4.1-flash-1214"                                   # MIT licence, open weights; read 2026-12-28: Terminal-Bench 4.1 about 54 of 100, twice the September version
 PRICE = {"prompt": .15, "completion": .60}                                    # dollars a million tokens, the highest a host may ask
 TEST = {"exam": .50, "programs": .50}                                         # dollars: together the $1 he was told
-MOST = {"exam": 8000, "programs": 32000}                                      # tokens an answer may have, its thinking included
+MOST = {"exam": 8000, "programs": 80000}                                      # tokens an answer may have, its thinking included (32,000 cut half of the first programs off while it was still thinking, Dec 28)
 EFFORT = {"exam": "medium", "programs": "high"}
 AT_ONCE = {"exam": 16, "programs": 12}
 LEDGER, RESULT = "code-ai/rent-ledger.json.gz", "code-ai/rent.json.gz"
@@ -93,7 +93,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def post(key, doc, seconds=900):
+def post(key, doc, seconds=1500):
     """-> (status, answer or None). No error of this function carries the key."""
     req = urllib.request.Request(URL, data=json.dumps(doc).encode(), method="POST", headers={"Authorization": "Bearer " + key, "Content-Type": "application/json", "User-Agent": "code-ai"})
     try:
@@ -291,16 +291,26 @@ def verdict(S, helper=None):
     r["can_build"] = s["programs"] == 12 and s["built"] >= 9 and s["changed"] >= 4
     if helper:
         r["helper_programs"] = helper
-        h = r["exam"]["helper"]
-        r["beats_helper"] = s["built"] + s["changed"] > helper["built"] + helper["changed"] and h["win"] > h["loss"] and h["p"] < .01
+        r["beats_helper"] = beats(r)
     return r
+
+
+def beats(r):
+    s, h, helper = r["programs"], r["exam"]["helper"], r["helper_programs"]
+    return s["built"] + s["changed"] > helper["built"] + helper["changed"] and h["win"] > h["loss"] and h["p"] < .01
 
 
 def cmd_report(a):
     import daily as N
     S, P = load(a.file), N.get("code-ai/programs.json.gz", {}) or {}
-    r = verdict(S, (P.get("gptoss20b") or {}).get("score"))
+    helper = (P.get("gptoss20b") or {}).get("score")
+    r = verdict(S, helper)
     r["kinds"] = {k: [sum(x.get("ok", False) for x in S["exam"] if x["task"]["kind"] == k), sum("ok" in x for x in S["exam"] if x["task"]["kind"] == k)] for k in T.KINDS}
+    old = {} if a.pretend else N.get(RESULT, {}) or {}
+    if not S["exam"] and (old.get("exam") or {}).get("n"):                    # only programs this time: the exam it sat before stands
+        r["exam"], r["kinds"] = old["exam"], old["kinds"]
+        if helper:
+            r["beats_helper"] = beats(r)
     r["log"] = {x["id"]: {"built": x["built"], "changed": x["changed"], "log": x["log"]} for x in S["programs"]}
     r["at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     if not a.pretend:

@@ -68,7 +68,7 @@ class Money(unittest.TestCase):
         b = R.body(TURNS, "programs")
         self.assertEqual(b["provider"]["data_collection"], "deny")
         self.assertEqual(b["provider"]["max_price"], R.PRICE)
-        self.assertLessEqual(b["max_tokens"] * R.PRICE["completion"] / 1e6, .02)
+        self.assertLessEqual(b["max_tokens"] * R.PRICE["completion"] / 1e6, .05)
 
     def test_the_key_is_in_no_error(self):
         old, R.URL = R.URL, "https://127.0.0.1:9/x"
