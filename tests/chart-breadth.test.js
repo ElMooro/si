@@ -51,6 +51,6 @@ test('the engine lists the seven panes and lazy-loads the module; the ledger pee
   assert.ok(eng.includes('/jh-chart-breadth.js?v=20261228'));
   const L = require('./fixtures/chart-breadth/pairs.json')['jh-chart-engine.js'];
   const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
-  assert.strictEqual(sha(eng), L.after);
+  assert.strictEqual(sha(ledger.peelKhalidInd(eng, 'jh-chart-engine.js')), L.after);
   assert.strictEqual(sha(ledger.peelBreadth(eng, 'jh-chart-engine.js')), L.before);
 });

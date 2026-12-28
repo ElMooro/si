@@ -65,8 +65,15 @@ def rules(log):
     new = [r for r in (kept.get("rules") or {}).values() if r.get("expr") and r.get("target") and r.get("dir")]
     for r in new:
         out.append({"expr": r["expr"], "target": r["target"], "dir": r["dir"], "n": r.get("n") or 1})
-    log("rules: %d reviewed, %d found by reading notes (%s notes read)" % (len(B.RL.RULES2), len(new), kept.get("read")))
-    return out, {"reviewed": len(B.RL.RULES2), "found": len(new), "notes": int(kept.get("read") or 0)}
+    links = S.get(S.PRIV + "brain/links.json", S.PRIVATE) or {}          # what the free local model understood, note by note (scripts/market_ai/reader.py)
+    rows = links if isinstance(links, list) else links.get("rows") or links.get("links") or links.get("ideas") or []
+    rows = list(rows.values()) if isinstance(rows, dict) else rows
+    read = [z for z in rows if isinstance(z, dict) and isinstance(z.get("rule"), dict) and z["rule"].get("expr") and z["rule"].get("target") and z["rule"].get("dir")]
+    for z in read:
+        n = z.get("n") or z.get("notes") or 1
+        out.append({"expr": z["rule"]["expr"], "target": z["rule"]["target"], "dir": z["rule"]["dir"], "n": len(n) if isinstance(n, list) else n if isinstance(n, (int, float)) else 1})
+    log("rules: %d reviewed, %d found by pattern, %d by the reader (%s notes read)" % (len(B.RL.RULES2), len(new), len(read), kept.get("read")))
+    return out, {"reviewed": len(B.RL.RULES2), "found": len(new) + len(read), "notes": int(kept.get("read") or 0)}
 
 
 def whole(desk, pool):

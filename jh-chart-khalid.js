@@ -151,7 +151,7 @@
     if (!menu || !menu.classList.contains("on")) return;
     var all = items(), html = "";
     TYPES.forEach(function (ty) {
-      var rows = all.filter(function (x) { return x.t === ty[0]; });
+      var rows = all.filter(function (x) { return x.t === ty[0] && !(x.t === "ind" && /^kh-/.test(x.id)); });
       if (!rows.length) return;
       html += "<div class=lab>" + ty[1] + "</div>";
       rows.forEach(function (x) {
@@ -160,8 +160,14 @@
           "</button><button type=button class=un data-t='" + esc(x.t) + "' data-id='" + esc(x.id) + "' title='Remove from the Khalid menu'>×</button></div>";
       });
     });
+    /* 2026-12-28: indicators written from his brain notes come first (jh-chart-khalid-ind.js) */
+    var own = "";
+    try { own = root.JHKhalidInd ? root.JHKhalidInd.menuHtml() : ""; } catch (e) {}
+    menu.classList.toggle("khi", !!own);
     if (!html) html = "<div class=none>Nothing starred yet. Tap the ★ next to any indicator, Change view, chart type, scale, timeframe, drawing tool, or desk under TOP, and it shows up here.</div>";
-    menu.innerHTML = html;
+    var top = menu.scrollTop;
+    menu.innerHTML = own + html;
+    menu.scrollTop = top;
   }
   function place() {
     if (!btn || !menu) return;
@@ -245,7 +251,15 @@
     observe("fly", starMenu, false);
     observe("jh-ds", starTop, true);
   }
-  root.jhKhalid = { list: items, toggle: toggle, has: has, open: openMenu };
+  root.jhKhalid = { list: items, toggle: toggle, has: has, open: openMenu, paint: function () { paintMenu(); place(); } };
+  (function () {
+    var at = doc.head || doc.documentElement;
+    if (!at || !at.appendChild || doc.querySelector && doc.querySelector('script[src*="jh-chart-khalid-ind.js"]')) return;
+    var s = doc.createElement("script");
+    s.src = "/jh-chart-khalid-ind.js?v=1"; /* bump with each change of jh-chart-khalid-ind.js */
+    s.async = true;
+    at.appendChild(s);
+  })();
   function boot() { tick(); setInterval(tick, 1500); }
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", boot); else boot();
 })(typeof window !== "undefined" ? window : this);

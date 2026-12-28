@@ -4694,6 +4694,10 @@ else if(o.id==="rvol"){
         if(QT&&typeof QT.draw==="function"){ try{ var qtPts=QT.draw({c:c,d:d,o:o,head:head,out:oscSeries,sym:active,tf:tf}); if(qtPts&&qtPts.length) railPts=qtPts; }catch(eQt){ if(veQt) veQt.textContent="could not draw"; } }
         else if(veQt) veQt.textContent="loading…";
       }
+      else if(o.k==="khal"){ /* 2026-12-28 indicators from Khalid's brain notes: jh-chart-khalid-ind.js puts them in the list and draws them */
+        var KHi=(typeof window!=="undefined")&&window.JHKhalidInd, veKh=head.querySelector(".osc-v");
+        if(KHi&&typeof KHi.draw==="function"){ try{ var khPts=KHi.draw({c:c,d:d,o:o,head:head,out:oscSeries,sym:active,tf:tf}); if(khPts&&khPts.length) railPts=khPts; }catch(eKh){ if(veKh) veKh.textContent="could not draw"; } }
+      }
       else if(o.k==="brd"){ /* 2026-12-28 S&P 500 breadth panes, drawn by jh-chart-breadth.js (loaded the first time one is on) */
         var BRd=(typeof window!=="undefined")&&window.JHBreadth, veBr=head.querySelector(".osc-v");
         if(BRd&&typeof BRd.draw==="function"){ try{ var brPts=BRd.draw({c:c,d:d,o:o,head:head,out:oscSeries,sym:active,tf:tf}); if(brPts&&brPts.length) railPts=brPts; }catch(eBr){ if(veBr) veBr.textContent="could not draw"; } }
