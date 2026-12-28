@@ -338,6 +338,23 @@ class Yields(unittest.TestCase):
         self.assertNotIn("TVC:DE01Y", b.h)                          # one close is no history
         self.assertFalse([s for s, _ in feeds.due(b, ["TVC:DE02Y"], today + 60)])
 
+    def test_an_auction_stands_until_the_next_and_closes_ask_a_blank_row_again(self):
+        self.assertEqual(feeds.standing([["2020-01-01", 1.0], ["2020-01-20", 2.0]]), [("2020-01-01", 1.0), ("2020-01-08", 1.0), ("2020-01-15", 1.0), ("2020-01-20", 2.0)])
+        self.assertEqual(len(feeds.standing([["2020-01-01", 1.0], ["2022-01-01", 2.0]])), 29)                     # half a year, not two
+        first = G.dn("2015-01-05")
+        obs = [[G.iso(first + 180 * i), 1 + i / 100] for i in range(20)]
+        bank = {"data/warm/world-curves/series.json.gz": {"series": [{"id": "TW02Y", "obs": obs}, {"id": "TW3M10Y", "obs": obs}]},
+                "data/warm/official-yields/ph-2y-tv.json": {"observations": [{"date": G.iso(first + i), "value": 7.0} for i in range(8)]}}
+        keep, ST.get = ST.get, lambda k, *a, **kw: bank.get(k)
+        try:
+            b, today = feeds.Bank(), first + 180 * 19 + 1
+            b.state["yields"], b.m["TVC:PH02Y"] = today, {"tried": today}
+            feeds.yields(b, ["TVC:TW02Y", "TVC:PH02Y"], today)
+        finally:
+            ST.get = keep
+        self.assertEqual((b.h["TVC:TW02Y"][1][-1], b.m["TVC:TW02Y"]["sp"]), (1.19, 7.0))
+        self.assertEqual(b.m["TVC:PH02Y"], {"closes": 1})
+
 
 class Lean(unittest.TestCase):
     def test_a_shared_list_leaves_aws_once_a_run(self):

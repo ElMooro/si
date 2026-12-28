@@ -921,10 +921,16 @@ def _imf(u):
 
 WC, OY = "world-curves-bank/v1/%s.json.gz", "data/warm/official-yields/%s.json"
 LAND = {"DE": "Germany", "GB": "UK", "JP": "Japan", "CH": "Switzerland", "EU": "Euro area (AAA)", "HK": "Hong Kong", "SG": "Singapore", "SE": "Sweden", "AU": "Australia", "CA": "Canada", "FR": "France",
-        "IT": "Italy", "ES": "Spain", "PT": "Portugal", "IE": "Ireland", "NL": "Netherlands", "BE": "Belgium", "AT": "Austria", "FI": "Finland"}
+        "IT": "Italy", "ES": "Spain", "PT": "Portugal", "IE": "Ireland", "NL": "Netherlands", "BE": "Belgium", "AT": "Austria", "FI": "Finland", "TW": "Taiwan", "IS": "Iceland"}
 SPAIN3 = {"FR": "D_1NBBP303", "IT": "D_1NBBP309", "PT": "D_1NBBP316", "IE": "D_1NBBP305", "NL": "D_1NBBP310", "BE": "D_1NBBP307", "AT": "D_1NBBP315", "FI": "D_1NBBP314", "ES": "D_G2B1F0ZN"}
 MOF = "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/historical/jgbcme_all.csv"
 ECBYC = "https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_%s?format=csvdata&detail=dataonly"
+
+
+def standing(obs, most=190):
+    """A yield set at an auction stands until the next one, half a year at most: one point a week in between, and nothing before its own day."""
+    q = sorted((G.dn(str(d)[:10]), float(x)) for d, x in obs or [] if x is not None)
+    return [(G.iso(d + k), x) for (d, x), end in zip(q, [r[0] for r in q[1:]] + [0]) for k in range(0, max(1, min(end - d, most)), 7)]
 
 
 def yields(b, ids, today):
@@ -981,6 +987,9 @@ def yields(b, ids, today):
         for x in (ST.get("data/warm/natstats/%s/series.json.gz" % slug) or {}).get("series") or []:
             if x.get("id") in pick:
                 add("TVC:%s%sY" % (c, pick[x["id"]]), x["obs"], {"SE": "Sveriges Riksbank", "SG": "Singapore statistics"}[c])
+    for x in (ST.get("data/warm/world-curves/series.json.gz") or {}).get("series") or []:      # Taiwan's auctions and Iceland's curve, daily closes on the end
+        if re.match(r"^(TW|IS)\d\dY$", str(x.get("id"))):
+            add("TVC:" + x["id"], standing(x.get("obs")), {"TW": "central bank of Taiwan, Treasury auctions", "IS": "Central Bank of Iceland"}[x["id"][:2]])
     if today - b.state.get("yields", -999) >= 7:
         bad = len(err)
         try:
@@ -1006,6 +1015,9 @@ def yields(b, ids, today):
         got, m = Q.get(s), b.m.setdefault(s, {})
         own = m.get("p") == "curves"
         if not (got and got[0]) and not own:
+            if s not in b.h and not m.get("closes") and len(file("%s-%d%s-tv" % (s[4:6].lower(), int(s[6:8]), "m" if s.endswith("MY") else "y"))) >= 8:
+                m["closes"] = 1                                          # its daily closes are enough to answer from now on: the next run asks it again
+                m.pop("tried", None)
             continue
         q = dict(got[0]) if got else {}
         if own and s in b.h:                                             # weekly rows: what was read before stays under what came now

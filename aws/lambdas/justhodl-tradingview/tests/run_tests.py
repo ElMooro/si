@@ -426,7 +426,7 @@ def test_consumer_checks_reject_malformed_proof_and_value_drift():
 def test_a_country_bond_yield_and_the_gap_between_two_come_from_the_banks():
     files = {yield_rows.LIB: {"series": [{"id": "TW02Y", "obs": [["2026-10-19", 1.622], ["2026-12-24", 1.45], ["2026-12-25", 1.46]]}, {"id": "TWBUND", "obs": []}]},
              yield_rows.PAR: {"rows": {"2026-12-23": {"2Y": 4.8}, "2026-12-24": {"2Y": 4.85}}},
-             yield_rows.OFF % "ph-2y-tv": {"observations": [{"date": "2026-12-25", "value": 7.385}]}, yield_rows.OFF % "vn-3m-tv": {"observations": [{"date": "2026-11-01", "value": 3.0}]}}
+             yield_rows.OFF % "ph-2y-tv": {"observations": [{"date": "2026-12-25", "value": 7.385}]}, yield_rows.OFF % "jp-2y-mof": {"observations": [{"date": "2026-12-25", "value": 1.7}]}, yield_rows.OFF % "vn-3m-tv": {"observations": [{"date": "2026-11-01", "value": 3.0}]}}
 
     class Store:
         def get_object(self, Bucket, Key):
@@ -436,7 +436,9 @@ def test_a_country_bond_yield_and_the_gap_between_two_come_from_the_banks():
     assert (a["value"], a["prev"], a["asof"], a["unit"], a["status"]) == (1.46, 1.45, "2026-12-25", "%", "LIVE") and "Taiwan" in a["source"]
     b = y.pick("TW02Y-TVC:US02Y", ["TVC"], day)
     assert b["value"] == -3.4 and b["asof"] == "2026-12-24" and b["prev"] is None and b["unit"] == "percentage points"      # the same day on both sides
-    assert y.pick("TW02Y", ["1-TVC"], day)["value"] == -0.46
+    assert y.pick("TW02Y", ["1-TVC"], day)["value"] == 1.46 and y.pick("TW02Y", ["1-TVC", "TVC"], day)["value"] == 1.46        # the plain name is the yield, never 1 minus it
+    assert y.pick("TW02Y-TVC:US02Y", ["1-TVC"], day) is None
+    assert y.pick("JP02Y", ["TVC"], day)["value"] == 1.7 and "Finance" in y.pick("JP02Y", ["TVC"], day)["source"]
     assert y.pick("PH02Y", ["TVC"], day)["value"] == 7.385
     assert y.pick("VN03MY", ["TVC"], day) is None and y.pick("PE02Y", ["TVC"], day) is None                                     # too old, or no bank
     assert yield_rows.legs("TW02Y", ["NYSE"]) is None and yield_rows.legs("TW02Y-FRED:DGS2", ["TVC"]) is None and yield_rows.legs("AAPL", ["TVC"]) is None
