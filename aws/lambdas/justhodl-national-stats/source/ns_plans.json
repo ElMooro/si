@@ -10429,27 +10429,27 @@
     {
      "k": "tw_dgbas",
      "t": "A030301015",
-     "c": "prices"
+     "c": "ppi"
     },
     {
      "k": "tw_dgbas",
      "t": "A030302015",
-     "c": "prices"
+     "c": "ppi"
     },
     {
      "k": "tw_dgbas",
      "t": "A030401015",
-     "c": "prices"
+     "c": "ppi"
     },
     {
      "k": "tw_dgbas",
      "t": "A030402015",
-     "c": "prices"
+     "c": "ppi"
     },
     {
      "k": "tw_dgbas",
      "t": "A050104010",
-     "c": "industry"
+     "c": "output"
     }
    ]
   },
