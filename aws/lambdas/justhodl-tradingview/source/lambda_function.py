@@ -69,7 +69,7 @@ FMP_KEY = managed_secret(('FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
 POLY_KEY = os.environ.get("POLYGON_KEY", "")
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT_KEY = "data/tradingview.json"
-MARKER = "tradingview-vault v3.38.0 replayable market observations and dated comparisons"
+MARKER = "tradingview-vault v3.38.1 replayable market observations and dated comparisons"
 JPLG_CONTRACT = "boj-loan-growth-yoy.v1"
 
 s3 = boto3.client("s3")
@@ -1323,9 +1323,17 @@ def _family_try(row):
     val, asof = hit
     if f == "MPRYY":
         return None  # 3.38.0: the MPRYY family (IMF PPI, OECD PITGND01) is producer prices; the rows mean manufacturing PRODUCTION
-    return {"status": "LIVE", "value": val,
-            "source": src + " (family)", "asof": asof,
-            "adapter": "family:" + f}
+    out = {"status": "LIVE", "value": val,
+           "source": src + " (family)", "asof": asof,
+           "adapter": "family:" + f}
+    year = re.fullmatch(r"wb:(\d{4})", str(asof or ""))
+    if year and f in ("GDPYY", "IRYY"):         # 3.38.1: say on the row that this is the World Bank's figure for a whole year, not the latest quarter or month
+        what = "Real GDP growth" if f == "GDPYY" else "Consumer price inflation"
+        out.update(frequency="A", observation_date="%s-01-01" % year.group(1), period="year %s" % year.group(1),
+                   definition="%s over the whole year %s (World Bank yearly figure; no free official %s figure is read for this country)"
+                   % (what, year.group(1), "quarterly" if f == "GDPYY" else "monthly"),
+                   resolution_note="Yearly figure for %s, not the latest %s" % (year.group(1), "quarter" if f == "GDPYY" else "month"))
+    return out
 
 
 def boj_yoy(tgt):
@@ -1923,6 +1931,8 @@ def lambda_handler(event, context):
             c = {}                          # a new base year kept as a collapse (Angola)
         if sym.endswith("MPRYY") and _price_reading(c):
             c = {}                          # 3.38.0: a producer price reading kept on a manufacturing production row is read again
+        if str(c.get("adapter")) in ("family:GDPYY", "family:IRYY") and not c.get("period"):
+            c = {}                          # 3.38.1: a World Bank yearly figure kept from before is read again, so the row says it is yearly
         fetched_at = c.get("fetched_at")
         fresh_days = CADENCE.get(row["cadence"], 0)
         if not force and fetched_at:
@@ -2148,7 +2158,7 @@ def lambda_handler(event, context):
 
     out = {
         "engine": "justhodl-tradingview",
-        "version": "3.38.0",
+        "version": "3.38.1",
         "price_observation_refresh": {"contract": price_model.CONTRACT, "generated_at": _PRICE_LEVELS.clock().isoformat(),
             "updated_instruments": sorted(":".join(k) for k,v in _PRICE_LEVELS.memo.items() if v),
             "failures": _PRICE_LEVELS.failures, "source_requests": _PRICE_LEVELS.requests},

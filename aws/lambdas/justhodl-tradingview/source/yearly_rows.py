@@ -60,6 +60,11 @@ NATIONAL = {      # one series of a national bank each, equal to the row's last 
     "SGIPYY": ("ns-singapore", "M355411.1", "asis", "Singapore Department of Statistics, manufacturing"),
     "SOIRYY": ("ns-africa", "alhlnpg.PCPI_IX-2022.M", "calc", "Somalia's statistics office, all items"),
     "TWIRYY": ("ns-taiwan-stats", "A030101015.1", "calc", "Taiwan's statistics office (DGBAS), all items"),
+    # 2026-12-28 (ops 10747): quarterly real growth from the national offices, equal to TradingView's last figure for the same quarter
+    "UAGDPYY": ("ns-ukraine", "gdp.ea_gdp_es_gdp_cp.YOY", "asis", "National Bank of Ukraine from the statistics service, real"),
+    "MYGDPYY": ("ns-malaysia", "gdp_qtr_real.value.growth_yoy", "asis", "Department of Statistics Malaysia, real"),
+    "UZGDPYY": ("ns-uzbekistan", "3698.T", "asis", "National Statistics Committee of Uzbekistan, real, year to date"),
+    "KZGDPYY": ("ns-kazakhstan", "2979005.T", "asis", "Bureau of National Statistics of Kazakhstan, real, year to date"),
     "UARSYY": ("ns-ukraine", "activity.ea_trade_rte.YOY", "asis", "National Bank of Ukraine from the statistics service, retail turnover of enterprises"),
     "UZRSYY": ("ns-uzbekistan", "2700.T", "asis", "National Statistics Committee of Uzbekistan, volume since January"),
 }
