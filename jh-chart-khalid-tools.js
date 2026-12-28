@@ -138,7 +138,7 @@
         var bars = B.filter(function (b) { return b && num(b.close) && b.close > 0; }), gg = B === bars ? g : g.filter(function (_, k) { return B[k] && num(B[k].close) && B[k].close > 0; });
         var r = score(bars, gg, c), fall = c.what.indexOf("fall") === 0, span = { 63: "3 months", 126: "6 months", 252: "12 months" }[c.n], q = function (x) { return x == null ? "–" : (fall ? "" : x > 0 ? "+" : "") + x.toFixed(1) + "%"; };
         var h = "<b>" + KI().SAY[r.verdict][0] + " on " + esc(v.symbol) + ".</b> " + (fall ? "How often it fell " + c.what.slice(4) + "% or more within " + span : "Its return over the next " + span) + ":<table><tr><th></th><th>After high</th><th>Usual</th><th>Right order</th></tr>" +
-          [["1996 to 2010", r.early], ["2011 to today", r.late]].map(function (z) { return "<tr><td>" + z[0] + "</td>" + (z[1] ? "<td>" + q(z[1].high) + "</td><td>" + q(z[1].usual) + "</td><td>" + Math.round(z[1].order) + " of 100</td>" : "<td colspan=3>too little data</td>") + "</tr>"; }).join("") + "</table>";
+          [["1996 to 2010", r.early], ["2011 to today", r.late]].map(function (z) { return "<tr><td>" + z[0] + "</td>" + (z[1] ? "<td>" + q(z[1].high) + "</td><td>" + q(z[1].usual) + "</td><td>" + Math.round(z[1].order) + " of 100</td>" : "<td colspan=3>too little data</td>") + "</tr>"; }).join("") + "</table><div class=khi-note>Worked out here for this symbol. Try many symbols and a few will pass by luck.</div>";
         var el = box.querySelector("[data-here]"); if (el) { el.innerHTML = h; el.setAttribute("data-done", r.verdict); }
       }, 30);
     }, function () { var el = box.querySelector("[data-here]"); if (el) el.textContent = "Its history could not be read, try again in a minute."; });
@@ -178,7 +178,11 @@
       [50, 60, 70, 80, 90, 100].forEach(function (v) { if (v < lo) return; x.beginPath(); x.moveTo(l, Y(v)); x.lineTo(w - r, Y(v)); x.stroke(); x.fillText((v === 100 ? "top" : v - 100 + "%"), 4, Y(v) + 3); });
       [[-252, "a year before"], [0, "the top"], [252, "a year after"]].forEach(function (z) { x.beginPath(); x.moveTo(X(z[0]), t); x.lineTo(X(z[0]), h - b); x.stroke(); var m = x.measureText(z[1]).width; x.fillText(z[1], Math.min(w - m - 2, Math.max(l, X(z[0]) - m / 2)), h - 6); });
       function line(v, from, col, wd) { x.strokeStyle = col; x.lineWidth = wd; x.beginPath(); var st = false; v.forEach(function (y, i) { if (!num(y)) return; if (st) x.lineTo(X(from + i), Y(y)); else { x.moveTo(X(from + i), Y(y)); st = true; } }); x.stroke(); }
-      show.forEach(function (q) { line(q.v, -252, HUE[q.id] || "#999", q.id === best.id ? 2 : 1); var e = q.v.length - 1; while (e > 0 && !num(q.v[e])) e--; x.fillStyle = HUE[q.id] || "#999"; x.fillText(q.id, X(e - 252) + 4, Y(q.v[e]) + 3); });
+      var ends = [];
+      show.forEach(function (q) { line(q.v, -252, HUE[q.id] || "#999", q.id === best.id ? 2 : 1); var e = q.v.length - 1; while (e > 0 && !num(q.v[e])) e--; ends.push({ id: q.id, x: X(e - 252) + 4, y: Y(q.v[e]) + 3 }); });
+      ends.sort(function (a, b) { return a.y - b.y; }).forEach(function (q, i) { if (i && ends[i - 1].x === q.x) q.y = Math.max(q.y, ends[i - 1].y + 11); });      // two ends at one height stay readable
+      if (ends.length) for (var z = ends.length - 1, cap = h - b; z >= 0; z--) { ends[z].y = Math.min(ends[z].y, cap); cap = ends[z].y - 11; }
+      ends.forEach(function (q) { x.fillStyle = HUE[q.id] || "#999"; x.fillText(q.id, q.x, q.y); });
       line(c.now, c.since - 252, "#000", 5); line(c.now, c.since - 252, getComputedStyle(p).color, 2.4);
       var li = c.now.length - 1; x.fillStyle = getComputedStyle(p).color; x.beginPath(); x.arc(X(c.since), Y(c.now[li]), 3.5, 0, 7); x.fill();
       cv.setAttribute("data-lines", String(show.length + 1));

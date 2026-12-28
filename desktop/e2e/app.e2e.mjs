@@ -578,6 +578,16 @@ try {
     await sleep(1500);
     await windowShot('01k6-khalid-brain');
     await chartJs("(function(){window.jhToggleIndicator('kh-braindanger',false);return 1})()");
+    // chart tools from his notes: today against past tops, his levels, the chart shaded with an indicator (Khalid, 2026-12-28 18:41 UTC)
+    const then = await until(() => chartJs("(function(){var T=window.JHKhalidTools;if(!T)return '';if(!document.getElementById('jhkt-then'))T.then();var c=document.querySelector('#jhkt-then canvas');return c?c.getAttribute('data-lines')||'':''})()"), 60000, 1500);
+    check('Then and now lays today over the past tops', Number(then) >= 7, then);
+    await windowShot('01k6-khalid-then');
+    const levels = await until(() => chartJs("(function(){var T=window.JHKhalidTools;if(!document.querySelector('#jhkt-then.lv'))T.levels();var n=document.querySelectorAll('#jhkt-then [data-lv]').length;return n?String(n):''})()"), 60000, 1500);
+    check('Your levels lists the levels from his notes', Number(levels) >= 12, levels);
+    await windowShot('01k6-khalid-levels');
+    const shaded = await until(() => chartJs("(function(){var T=window.JHKhalidTools;T.close();if(!T.state().on)T.shade('braindanger');return T.state().drawn?'yes':''})()"), 60000, 1500);
+    check('the chart is shaded with one of his indicators', shaded === 'yes', shaded);
+    await chartJs("(function(){window.JHKhalidTools.shade('');return 1})()");
   }
 
   // ---- Quant tools (Khalid, 2026-12-19: "Test and add all 8"): the Quant icon line under the Turns icons turns each tool's pane on ----
