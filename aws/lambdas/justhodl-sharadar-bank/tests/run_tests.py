@@ -42,6 +42,9 @@ class FakeS3:
             raise KeyError(Key)
         return {"Body": Body(self.o[Key])}
 
+    def list_objects_v2(self, Bucket, Prefix, **kw):
+        return {"Contents": [{"Key": k} for k in sorted(self.o) if k.startswith(Prefix)], "IsTruncated": False}
+
     def doc(self, k):
         raw = self.o[k]
         return json.loads(gzip.decompress(raw) if k.endswith(".gz") else raw)
@@ -123,7 +126,7 @@ class Bank(unittest.TestCase):
         out = self.paid(s3)
         self.assertEqual({k: v for k, v in out["steps"].items() if "error" in v}, {})
         for k in s3.o:
-            self.assertTrue(k.startswith("sharadar-bank/") or k == "data/sharadar.json", k)
+            self.assertTrue(k.startswith("sharadar-bank/") or k in ("data/sharadar.json", "data/sp500-breadth.json"), k)
         pub = json.dumps(s3.doc("data/sharadar.json"))
         for secret in ("4000000", "1.5", "5555", "3131313", "27777", "DOE JANE"):
             self.assertNotIn(secret, pub)
@@ -191,6 +194,27 @@ class Bank(unittest.TestCase):
                 patch.object(B, "bulk", side_effect=fake_bulk):
             E.run(NOW, s3)
         self.assertIn(("SEP", "2026-11-20"), asked)
+
+    def test_breadth_counts_members_of_the_day_and_adds_only_new_days(self):
+        import sharadar_breadth as SB
+        s3 = FakeS3()
+        B.bank_sp500(s3, [{"date": "2026-12-15", "action": "current", "ticker": t} for t in ("UP", "DN")] +
+                     [{"date": "2000-01-01", "action": "added", "ticker": "UP"}, {"date": "2000-01-01", "action": "added", "ticker": "DN"}])
+        days = ["2026-11-%02d" % d for d in range(2, 30)] + ["2026-12-%02d" % d for d in range(1, 16)]
+        for i, d in enumerate(days):
+            B.put_json(s3, B.day_key("sep", d), {"UP": [0, 0, 0, 0, 100, 10 + i, 0], "DN": [0, 0, 0, 0, 100, 100 - i, 0],
+                                                 "OUT": [0, 0, 0, 0, 100, 50 + i, 0]})
+        self.assertEqual(SB.refresh(s3)["note"][:7], "waiting")          # no history: never counts 7,000 days in an engine
+        got = SB.refresh(s3, from_scratch=True)
+        doc = s3.doc(SB.DOC)
+        self.assertEqual(got["last"], "2026-12-15")
+        last = doc["rows"][-1]
+        self.assertEqual(last[:4], ["2026-12-15", 2, 1, 1])               # OUT is no member, so it is not counted
+        self.assertNotIn("closeadj", json.dumps(doc))
+        doc["rows"] = doc["rows"][:-2]
+        B.put_json(s3, SB.DOC, doc, public=True)
+        self.assertEqual(SB.refresh(s3)["added"], 2)
+        self.assertEqual(s3.doc(SB.DOC)["rows"][-1], last)
 
     def test_quarter_ends(self):
         self.assertEqual(E.quarter_ends(date(2026, 12, 24), 2), ["2026-09-30", "2026-06-30"])

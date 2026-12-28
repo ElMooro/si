@@ -1,4 +1,4 @@
-"""justhodl-sharadar-bank 2.1.0 - keeps Khalid's private Sharadar bank current, once a day.
+"""justhodl-sharadar-bank 2.2.0 - keeps Khalid's private Sharadar bank current, once a day.
 
 Khalid, 2026-12-15: "Ok i signed up for sharadar"; 2026-12-24: "Anymore critical data we need ... especially institutional
 data and institutional buying and selling".  2.0.0 (Dec 24 2026) reads Sharadar's own service (sharadar_api), where his
@@ -15,6 +15,9 @@ Each run (about 90 small calls, one a second at most):
   6. SF3A / SF3B 13F totals of the last two quarter ends, replaced whole (late filers keep changing them for weeks).
   7. names delisted in the last 60 days get their whole life of bars banked (sharadar-bank/dead/).
   8. what the bank holds, in counts, goes to data/sharadar-coverage.json for the Sharadar page (sharadar_cover).
+  9. (2.2.0) S&P 500 market breadth: the new days' counts over that day's members (advancers, decliners, up and down dollar
+     volume, members above their 50 and 200-day averages, new 52-week highs and lows) are added to data/sp500-breadth.json
+     for the chart's breadth panes (sharadar_breadth). Counts only, no licensed price leaves the bank.
 The history itself is loaded from Sharadar's bulk files on a GitHub runner (scripts/sharadar_history.py), then again each
 month so later splits and dividends reach the old adjusted prices; its marks are in _state.json "history"."""
 from datetime import datetime, timedelta, timezone
@@ -23,8 +26,9 @@ import time
 
 import sharadar_bank as B
 import sharadar_cover as C
+import sharadar_breadth as SB
 
-VERSION = "2.1.0"   # 2.1.0: the coverage document; 2.0.1: day-by-day questions and bulk files, never a question over several pages
+VERSION = "2.2.0"   # 2.2.0: S&P 500 breadth counts for the chart; 2.1.0: the coverage document; 2.0.1: day-by-day questions and bulk files, never a question over several pages
 
 
 def _iso(d):
@@ -93,6 +97,7 @@ def run(now=None, s3=None):
     step("sep", lambda: days("SEP", B.SEP_COLS))
     step("sfp", lambda: days("SFP", B.SEP_COLS))
     step("daily", lambda: days("DAILY", B.DAILY_COLS))
+    step("breadth", lambda: SB.refresh(s3, 300))
     step("sf1", sf1)
     step("sf2", sf2)
     step("sf3a", lambda: sf3("SF3A"))
