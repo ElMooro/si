@@ -45,3 +45,8 @@ test('a list is read by its original name, whatever he calls it', () => {
   assert.equal(rail.color({ id: '9', n: 'My blue list', n0: 'Blue list' }), 'blue'); assert.equal(rail.lid({ id: '9', n: 'My blue list', n0: 'Blue list' }), 'c:blue');
   assert.ok(src.length && rail.predicts(x)); assert.ok(!rail.predicts({ ...x, n: 'Predict', n0: 'Gold' }));
 });
+
+test('the Windows app draws its bar again when a name changes, and hands names between its pages', () => {
+  assert.match(R('desktop/src/renderer/shell.js'), /JHNames\.on\(\(\) => \{ if \(window\.jhWatchRail\) window\.jhWatchRail\.redraw\(true\)/);
+  assert.match(R('desktop/src/main/main.js'), /page:setNames/); assert.match(R('desktop/src/preload/page.js'), /setNames:/);
+});

@@ -1629,7 +1629,7 @@ setInterval(() => { renderStatus(); if ((S.watch || S.alerts) && !document.query
   if (typeof JHWatchRail !== 'undefined') window.jhWatchRail = JHWatchRail.mount({ bar: $('#wr-bar'), panel: $('#wr-panel'), load: () => jh.watchlists(),
     open: (href, title) => jh.open({ type: 'page', href, title }), width: (w) => { document.body.classList.toggle('wr-open', w > 0); jh.setWatchPanel(w); } });
   // his order of the watchlist icons, the same on the site, his phone and this computer: the newer copy stays
-  if (typeof JHNames !== 'undefined' && jh.names) { const got = (d) => { if (d) JHNames.take(d); }; jh.onNames(got); jh.names().then(got).catch(() => {}); }   // the names he gave, from the pages
+  if (typeof JHNames !== 'undefined' && jh.names) { const got = (d) => { if (d) JHNames.take(d); }; JHNames.on(() => { if (window.jhWatchRail) window.jhWatchRail.redraw(true); }); jh.onNames(got); jh.names().then(got).catch(() => {}); }   // the names he gave, from the pages: the bar shows them at once
   if (typeof JHWatchRail !== 'undefined' && jh.watchIcons) {
     const newer = (o) => { if (o && JHWatchRail.take(o)) window.jhWatchRail.redraw(); };
     JHWatchRail.onKeep((p) => jh.setWatchIcons(p)); jh.onWatchIcons(newer);
