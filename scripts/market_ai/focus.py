@@ -28,6 +28,12 @@ ABOUT = {"up_SPY": ("sp500", "dow", "crisis"), "fall_SPY": ("crisis", "sp500"), 
          "hy": ("junk_spread", "junk_bonds", "crisis"), "tight": ("financial_conditions", "junk_spread", "crisis", "loan_standards"), "repo": ("repo_stress", "sofr"), "cp": ("bank_paper_spread", "bank_funding_stress"), "reserves": ("reserves", "monetary_base"), "netliq": ("net_liquidity", "reserves", "money_supply")}
 
 
+def voice(a):
+    """how much an idea counts: each of his own notes that says it is one. Videos are another person's words, and one person's channel can say
+    a thing two hundred times, so all videos together are one more."""
+    return a["n"] + (a["videos"] > 0)
+
+
 def linked(links, tid):
     """{reading: how many notes link it to this prediction}; the prediction's own readings aren't among them unless a note says so."""
     to, out = set(ABOUT.get(tid.rsplit("_", 1)[0], ())), {}
@@ -35,7 +41,7 @@ def linked(links, tid):
         if a["effect"][0] in to:
             for c in {c[0] for c in a["causes"]}:
                 for sid in SID.get(c, ()):
-                    out[sid] = out.get(sid, 0) + a["n"] + a["videos"]
+                    out[sid] = out.get(sid, 0) + voice(a)
     return out
 
 

@@ -194,10 +194,10 @@ class Plain(unittest.TestCase):
 class Checked(unittest.TestCase):
     """only what held up may reach the lessons, and nothing from a video before its numbers were checked."""
 
-    def run_it(self, notes):
-        f = Fake()
+    def run_it(self, notes, f=None, why=""):
+        f = f or Fake()
         vix = [(Q.dn("2019-01-01") + i, 20.0 + (60 if i == 440 else 0)) for i in range(900)]
-        with f.on(), mock.patch.object(B, "raw_notes", lambda: (notes, "")), mock.patch.object(N, "read_web", lambda *a, **k: ([], [])), mock.patch.object(N, "raw", lambda k: vix if k == "vix" else []), \
+        with f.on(), mock.patch.object(B, "raw_notes", lambda since=0: (notes, why)), mock.patch.object(N, "read_web", lambda *a, **k: ([], [])), mock.patch.object(N, "raw", lambda k: vix if k == "vix" else []), \
                 mock.patch.object(N, "test_rules", lambda rs: ({B.fingerprint(r): {"verdict": "held" if r["expr"] == "a" else "failed", "p": .0001, "events": 9} for r in rs}, {}, {})), \
                 mock.patch.object(N, "older", lambda *a: None), mock.patch.object(B.RL, "RULES2", [{"expr": "a", "target": "spx_6m", "dir": 1, "idea": "one"}, {"expr": "b", "target": "spx_6m", "dir": 1, "idea": "two"}]):
             doc = Z.read_and_check("2021-05-01", [], {}, False)
@@ -222,6 +222,14 @@ class Checked(unittest.TestCase):
         for sure, want in ((False, "open"), (True, "failed")):
             _, led = self.run_it([dict(v, compared=sure)])
             self.assertEqual([(c["status"], c["src"][0]["v"]) for k, c in led["claims"].items() if k.startswith("fact")], [(want, "abc")])
+
+    def test_a_video_taken_out_is_forgotten_but_not_when_the_store_was_silent(self):
+        v, f = {"id": "yt-abc-1", "kind": "video", "video": "abc", "created": 1616000000000, "doubt": [], "text": "The VIX closed at 80 on March 16, 2020."}, Fake()
+        facts = lambda led: [k for k in led["claims"] if k.startswith("fact")]  # noqa: E731
+        self.assertEqual(len(facts(self.run_it([v], f)[1])), 1)
+        self.assertEqual(len(facts(self.run_it([], f, "not all of his videos")[1])), 1)
+        self.assertEqual(facts(self.run_it([], f)[1]), [])
+        self.assertEqual(f.d[N.VIDEOS], {})
 
     def test_no_word_of_a_note_is_published(self):
         doc, _ = self.run_it([{"id": "n", "created": 1616000000000, "text": "My secret plan is zebra. The VIX closed at 80 on March 16, 2020, zebra."}])

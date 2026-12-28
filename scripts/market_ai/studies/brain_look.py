@@ -49,8 +49,8 @@ for i in range(8):
 now = {m[0]: m for m in mat}
 notes = {k: v for k, v in notes.items() if k in now and now[k][4] == v[0]}
 ls = A.links_of(notes)
-s = A.sums(notes, ls, len(now), len(now) - len(notes))
-print({k: v for k, v in s.items() if not isinstance(v, dict)})
+s = A.sums(notes, ls, {m[0]: m[2] for m in mat})
+print({k: v for k, v in s.items() if k != "lack"})
 same = other = silent = more = 0                                          # against the pattern reader, on the notes where it found something
 for k, v in notes.items():
     old = I.market_ideas(now[k][3])

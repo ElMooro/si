@@ -414,6 +414,11 @@ def read_and_check(today, weak, st, dry):
         add(" ".join(N.without_doubt(str(p.get("text") or ""), p.get("doubt")) for p in sorted(parts, key=lambda p: int(re.sub(r"\D", "", str(p.get("id") or "0").rsplit("-", 1)[-1]) or 0))), said_on(parts[0]), src)
         vids[v] = h
         n["videos_new"] += 1
+    if not why_not:
+        for v in [v for v in vids if v not in seen_v]:                     # a video he took out of his brain is forgotten
+            vids.pop(v)
+            for x in list(led.get("claims", {}).values()) + list(rules.values()):
+                x["src"] = [s for s in x["src"] if s.get("v") != v]
     if not dry or "web" in sys.argv:
         texts, notes = N.read_web(led, today, weak, log=lambda *a: None)
         for src, when, text in texts:
@@ -431,7 +436,7 @@ def read_and_check(today, weak, st, dry):
             for kind in ("note",) * bool(a["n"]) + ("video",) * bool(a["videos"]):
                 put(a["rule"], {"type": kind})
             z = rules[B.fingerprint(a["rule"])]
-            z["n"] = z.get("n", 0) + a["n"] + a["videos"]
+            z["n"] = z.get("n", 0) + FO.voice(a)
     log("claims read:", n, "%d facts, %d rules" % (len(cs), len(rules)), "from the reader %d ideas" % len(links.get("links", [])))
     N.prefetch([c for c, _ in cs])
     for c, src in cs:

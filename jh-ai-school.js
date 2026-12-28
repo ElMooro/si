@@ -164,16 +164,17 @@
     if (!b || !b.read) { $('s-brain').hidden = true; return; }
     $('s-brain').hidden = false; t = b.today || {}; var tested = b.status.held + b.status.failed;
     $('sb-say').textContent = b.left > 25 ? 'It has read ' + num(b.read) + ' of the ' + num(b.total) + ' notes in your brain so far.' : 'It has read your whole brain: ' + num(b.read) + ' notes, ' + num(b.words) + ' words.';
-    $('sb-why').innerHTML = num(b.with) + ' of them say that one thing leads to another. That gave ' + many(b.ideas, 'different idea') + ', and ' + num(b.status.held) + ' of the ' + num(tested) + ' it could test held up on JustHodl’s data. New notes are read four times a day.';
+    var v = b.videos || {};
+    $('sb-why').innerHTML = num(b.with) + ' of them say that one thing leads to another. That gave ' + many(b.ideas, 'different idea') + ', and ' + num(b.status.held) + ' of the ' + num(tested) + ' it could test held up on JustHodl’s data. New notes are read four times a day.' + (v.total ? ' It also read ' + num(v.read) + ' of the ' + many(v.total, 'video') + ' you saved, ' + num(v.words) + ' words, after your own notes. A video is another person’s words: however many say a thing, together they count as one more note.' : '');
     var T = [['Notes read', num(b.read), num(b.none) + ' are about markets but say nothing it can test, ' + num(b.off) + ' are about other things'], ['Ideas found', num(b.ideas), num(b.ideas - b.once) + ' stand in more than one note'],
-      ['Held up', num(b.status.held), 'only these may touch a prediction'], ['Read today', num(t.read || 0), t.read ? many(t.ideas || 0, 'new idea') : 'no new notes yet']];
+      ['Held up', num(b.status.held), 'only these may touch a prediction'], ['Read today', num(t.read || 0), (t.videos ? 'and ' + many(t.videos, 'video') + ', ' : '') + (t.read || t.videos ? many(t.ideas || 0, 'new idea') : 'no new notes yet')]];
     $('sb-tiles').innerHTML = T.map(function (x) { return '<div class="ap-t"><span>' + x[0] + '</span><b>' + x[1] + '</b><small>' + x[2] + '</small></div>'; }).join('');
     now(b.now || []); map(b.map || {});
     var w = b.way || [0, 0], o = b.way_often || [0, 0], P = function (x) { return Math.round(100 * x[0] / x[1]); };
     $('sb-way').innerHTML = w[1] >= 20 ? 'History moved the way your notes say in ' + num(w[0]) + ' of ' + num(w[1]) + ' ideas (' + P(w) + '%). Guessing gets about half.' + (o[1] >= 20 ? ' For ideas you wrote three times or more it was ' + num(o[0]) + ' of ' + num(o[1]) + ' (' + P(o) + '%).' : '') : '';
     chips('sb-c', Object.keys(BL).map(function (k) { return [k, BL[k] + (k === 'often' ? '' : ' (' + num(b.status[k]) + ')')]; }), S.br, function (k) { S.br = k; S.brn = 0; brain(); });
     var L = S.br === 'often' ? b.often : b.lists[S.br];
-    $('sb-list').innerHTML = L.length ? L.slice(0, S.brn ? 40 : 10).map(function (x) { return row(esc(x.words), pill(CL[x.status]), 'In ' + many(x.n, 'note') + '. ' + esc(cap(x.why)) + (x.status === 'held' && x.on ? '. The sign is on now' : '') + '.'); }).join('') + (!S.brn && L.length > 10 ? '<button type="button" class="ap-chip" data-more="1" style="margin-top:8px">Show more</button>' : '') : row('Nothing here yet.');
+    $('sb-list').innerHTML = L.length ? L.slice(0, S.brn ? 40 : 10).map(function (x) { return row(esc(x.words), pill(CL[x.status]), said(x.n, x.videos) + '. ' + esc(cap(x.why)) + (x.status === 'held' && x.on ? '. The sign is on now' : '') + '.'); }).join('') + (!S.brn && L.length > 10 ? '<button type="button" class="ap-chip" data-more="1" style="margin-top:8px">Show more</button>' : '') : row('Nothing here yet.');
     $('sb-list').onclick = function (e) { if (e.target.closest('[data-more]')) { S.brn = 1; brain(); } };
     $('sb-w').innerHTML = weight(b.weight || []);
     $('sb-lack').innerHTML = (b.lack || []).slice(0, 8).map(function (x) { return row(esc(cap(x[0])), many(x[1], 'time')); }).join('') || row('Nothing.');
@@ -186,10 +187,11 @@
     $('sb-now').innerHTML = N.map(function (x) {
       var w = UPDOWN[x.id] || ['higher', 'lower'], f = Math.round(100 * x.share), s = x.share >= .6 ? 'Says ' + w[0] : x.share <= .4 ? 'Says ' + w[1] : 'Split', r = x.record;
       return '<button type="button" class="sb-v' + (S.bv === x.id ? ' on' : '') + '" data-v="' + x.id + '" aria-expanded="' + (S.bv === x.id) + '"><span>' + esc(x.name) + '</span><div>' + (x['for'] ? '<i class="f" style="flex:' + Math.max(f, 6) + '">' + x['for'] + '</i>' : '') + (x.against ? '<i class="a" style="flex:' + Math.max(100 - f, 6) + '">' + x.against + '</i>' : '') + '</div><span class="ap-p' + (r && r.works ? ' ok' : '') + '">' + s + '</span></button>' +
-        (S.bv === x.id ? '<div class="ap-card sc-d">' + x.signs.map(function (g) { return row(esc(g[0]), g[1] > 0 ? w[0] : w[1], 'in ' + many(g[2], 'note')); }).join('') + (r ? row('Since 1996, after months when more signs said ' + w[0], by(r.up, x.id), 'against ' + by(r.down, x.id) + ' after the other months. ' + (r.works ? 'Too large for luck' : 'Not more than luck gives')) : '') + '</div>' : '');
+        (S.bv === x.id ? '<div class="ap-card sc-d">' + x.signs.map(function (g) { return row(esc(g[0]), g[1] > 0 ? w[0] : w[1], lower(said(g[2], g[3]))); }).join('') + (r ? row('Since 1996, after months when more signs said ' + w[0], by(r.up, x.id), 'against ' + by(r.down, x.id) + ' after the other months. ' + (r.works ? 'Too large for luck' : 'Not more than luck gives')) : '') + '</div>' : '');
     }).join('');
     $('sb-now').onclick = function (e) { var t = e.target.closest('[data-v]'); if (t) { var k = t.getAttribute('data-v'); S.bv = S.bv === k ? null : k; now(L); } };
   }
+  function said(n, v) { return 'In ' + (n || !v ? many(n, 'note') : '') + (n && v ? ' and ' : '') + (v ? many(v, 'video') + (n ? '' : ', not in your own notes') : ''); }
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
   function weight(W) {
     var N = { 0: 'Your links count up to three times as much', 1: 'Only what your notes link to it' };

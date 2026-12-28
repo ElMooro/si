@@ -49,6 +49,7 @@ jobs:
     timeout-minutes: 15
     outputs:
       shards: ${{ steps.plan.outputs.shards }}
+      since: ${{ steps.plan.outputs.since }}
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
@@ -88,7 +89,8 @@ jobs:
           aws-region: ${{ secrets.AWS_REGION }}
       - env:
           MINUTES: ${{ inputs.args || '230' }}
-        run: python3 -u scripts/market_ai/absorb.py work --shard ${{ matrix.shard }} --of ${{ strategy.job-total }} --minutes "$MINUTES"
+          SINCE: ${{ needs.plan.outputs.since }}
+        run: python3 -u scripts/market_ai/absorb.py work --shard ${{ matrix.shard }} --of ${{ strategy.job-total }} --minutes "$MINUTES" --since "$SINCE"
   keep:
     needs: [plan, work]
     if: always() && (inputs.job == 'keep' || needs.plan.result == 'success' && needs.plan.outputs.shards != '[]' && needs.work.result != 'cancelled')

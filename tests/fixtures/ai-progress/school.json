@@ -2582,18 +2582,20 @@
      "gain": -0.17538873907639907,
      "dir": 1,
      "on": true,
-     "lack": false
+     "lack": false,
+     "videos": 3
     },
     {
      "words": "The dollar up 5% or more in 6 months: no recession within 12 months",
-     "n": 3,
+     "n": 0,
      "status": "failed",
      "why": "what followed was no different, or the opposite",
      "last": "2025-08-11",
      "gain": 5.657193721179144,
      "dir": -1,
      "on": false,
-     "lack": false
+     "lack": false,
+     "videos": 12
     },
     {
      "words": "Oil down 15% or more in 6 months: the S&P 500 higher over the next 12 months",
@@ -4377,7 +4379,8 @@
       [
        "Oil up 15% or more in 6 months: the S&P 500 lower over the next 12 months",
        -1,
-       7
+       7,
+       2
       ],
       [
        "The VIX among its lowest tenth of five years: the S&P 500 higher over the next 12 months",
@@ -4419,7 +4422,13 @@
      "record": null,
      "signs": []
     }
-   ]
+   ],
+   "videos": {
+    "total": 240,
+    "read": 236,
+    "words": 1180000,
+    "with": 120
+   }
   }
  },
  "health": {

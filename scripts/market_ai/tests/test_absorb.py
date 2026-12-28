@@ -97,7 +97,7 @@ class Kept(unittest.TestCase):
 
             def says(self, t, x):
                 return True
-        with mock.patch.object(B, "raw_notes", lambda: (notes, "")), mock.patch.object(R, "Reader", Fake), mock.patch.object(S, "get", lambda k, *a, **q: json.loads(json.dumps(box[k])) if k in box else None), \
+        with mock.patch.object(B, "raw_notes", lambda since=0: (notes, "")), mock.patch.object(R, "Reader", Fake), mock.patch.object(S, "get", lambda k, *a, **q: json.loads(json.dumps(box[k])) if k in box else None), \
                 mock.patch.object(S, "put", lambda k, d, *a, **q: box.__setitem__(k, d)), mock.patch.object(sys, "argv", ["x"]), mock.patch("builtins.print") as p:
             A.plan()
             for i in range(2):
@@ -121,6 +121,87 @@ class Kept(unittest.TestCase):
         self.assertEqual(sum(d["read"] for d in box[A.LINKS]["days"].values()), 4)
 
 
+    def test_videos_come_after_his_notes_and_count_once_however_often_they_say_it(self):
+        v = [{"id": "yt-%011d-%d" % (i, p), "kind": "video", "video": "%011d" % i, "created": 1700000000000 + i * 1000 + p, "doubt": [], "text": "VIDEO WORDS strong dollar hurts em"} for i in range(30) for p in (1, 2)]
+        box = {}
+        said = self.run_all(box, v + self.NOTES + [{k: x for k, x in dict(v[0], id="yt-unchecked__-1", video="unchecked__").items() if k != "doubt"}])
+        a, s = box[A.LINKS]["links"][0], box[A.LINKS]["sums"]
+        self.assertEqual((a["n"], a["videos"], A.FO.voice(a)), (2, 30, 3))
+        self.assertEqual((s["total"], s["read"], s["left"], s["videos"]["total"], s["videos"]["read"], s["videos"]["with"]), (3, 3, 0, 30, 30, 30))
+        self.assertEqual([(d["read"], d["videos"]) for d in box[A.LINKS]["days"].values()], [(3, 30)])
+        self.assertNotIn("WORDS", json.dumps(box) + said)
+        w = A.waiting([("yt-x-1", "2026-12-28", "video", "t", "h", 5), ("a", "2020-01-01", "note", "t", "h", 1), ("b", "2021-01-01", "note", "t", "h", 2)], {})
+        self.assertEqual([m[0] for m in w], ["b", "a", "yt-x-1"])
+
+    def test_machines_and_saves_fit_the_words(self):
+        self.assertEqual([A.machines(0), A.machines(500), A.machines(790000), A.machines(0, 5000000), A.machines(120000, 5000000), A.machines(0, 900)], [0, 1, 7, 3, 3, 1])
+        todo = [(("i%d" % i, "", "note", "w " * n, "h", 0), ["p"]) for i, n in enumerate([20] * 500 + [9500, 6000, 100])]
+        b = A.blocks(todo)
+        self.assertEqual([x[0][0] for g in b for x in g], ["i%d" % i for i in range(503)])
+        self.assertEqual([len(g) for g in b], [240, 240, 20, 1, 2])
+        self.assertEqual(A.blocks([]), [])
+
+
+class Videos(unittest.TestCase):
+    """the store hands videos out a page at a time (cloudflare .../brain-videos.js): oldest change first, 60 videos or 3 MB a page."""
+
+    def store(self, n, chars=30000, move=None, down=()):
+        import urllib.parse as U
+        when, calls = {"%011d" % i: 1700000000000 + i * 5000 for i in range(n)}, []
+
+        def ask(url, headers=None, timeout=60):
+            q = {k: v[0] for k, v in U.parse_qs(U.urlsplit(url).query).items()}
+            calls.append(q)
+            if len(calls) in down:
+                raise OSError("SECRET")
+            if "/owner-api/brain-videos" not in url:
+                self.assertEqual(q["videos"], "0")
+                return {"notes": [{"id": "own", "created": 5, "text": "mine"}]}
+            if move and len(calls) == 3:
+                when[move] = 1800000000000                                 # its check ends while the pages are read
+            ids = [i for t, i in sorted((t, i) for i, t in when.items()) if t > int(q["since"])]
+            at, size, notes = int(q["notes"]), 0, []
+            a = at
+            while at < len(ids) and at - a < 60 and size < 3000000:
+                for i in ids[at:at + 10]:
+                    for p in (1, 2):
+                        notes.append({"id": "yt-%s-%d" % (i, p), "kind": "video", "video": i, "created": when[i] + p - 1, "doubt": ["x"], "text": "v" * (chars // 2)})
+                        size += chars // 2
+                at = min(at + 10, len(ids))
+            return {"notes": notes, "videos": len(ids), "next": str(at) if at < len(ids) else None}
+        return ask, calls
+
+    def read(self, ask, since=0):
+        import brain as B
+        boto = mock.Mock()
+        boto.client.return_value.get_parameter.return_value = {"Parameter": {"Value": "t"}}
+        with mock.patch.object(B, "ask", ask), mock.patch.dict(sys.modules, {"boto3": boto}), mock.patch.object(B.time, "sleep", lambda s: None), mock.patch("builtins.print") as p:
+            ns, why = B.raw_notes(since)
+        self.assertNotIn("SECRET", why + str(p.call_args_list))
+        return ns, why
+
+    def test_every_video_is_read_once_past_three_megabytes(self):
+        ask, calls = self.store(640)
+        ns, why = self.read(ask)
+        self.assertGreater(sum(len(n["text"]) for n in ns), 19e6)
+        self.assertEqual((why, len(ns), len({n["id"] for n in ns}), ns[0]["id"]), ("", 1281, 1281, "own"))
+        self.assertGreater(len(calls), 7)
+
+    def test_one_that_changes_meanwhile_costs_no_other(self):
+        for move in ("%011d" % 3, "%011d" % 130):
+            ns, why = self.read(self.store(200, move=move)[0])
+            self.assertEqual((why, len(ns), len({n["id"] for n in ns})), ("", 401, 401))
+            self.assertEqual([n["created"] for n in ns if n["id"] == "yt-%s-1" % move], [1800000000000])
+
+    def test_a_page_that_fails_is_asked_again_and_his_own_notes_never_wait(self):
+        self.assertEqual(self.read(self.store(100, down=(3, 4))[0])[1], "")
+        ns, why = self.read(self.store(100, down=(3, 4, 5))[0])
+        self.assertEqual([n["id"] for n in ns], ["own"])
+        self.assertIn("not all of his videos", why)
+        self.assertEqual(self.read(self.store(100, down=(1,))[0])[0], [])
+        self.assertEqual(len(self.read(self.store(100)[0], since=1700000000000 + 90 * 5000 - 1000)[0]), 21)     # the machines ask only for what is new
+
+
 class Quiet(unittest.TestCase):
     def test_an_error_never_prints_its_text(self):
         with mock.patch.object(A, "keep", side_effect=ValueError("SECRET WORDS")), mock.patch("builtins.print") as p:
@@ -134,7 +215,7 @@ class Shown(unittest.TestCase):
         notes = {str(i): ["h", "ideas", ks, "2024-01-0%d" % (i + 1), 10, "note"] for i, ks in enumerate((["dollar up > emerging_stocks down"], ["dollar up > emerging_stocks down", "oil up > recession up"], ["options_flow up > sp500 up"]))}
         ls = A.links_of(notes)
         f = B.fingerprint(ls[0]["rule"])
-        d = A.public({"links": ls, "sums": A.sums(notes, ls, 3, 0), "days": {"2026-12-28": {"read": 3, "words": 30, "ideas": 3, "with": 3}}}, {"rule|" + f: {"status": "held", "why": "right", "gain": -4.0, "on": True}}, None, "2026-12-28")
+        d = A.public({"links": ls, "sums": A.sums(notes, ls, dict.fromkeys(notes, "note")), "days": {"2026-12-28": {"read": 3, "words": 30, "ideas": 3, "with": 3}}}, {"rule|" + f: {"status": "held", "why": "right", "gain": -4.0, "on": True}}, None, "2026-12-28")
         self.assertEqual((d["status"], d["way"], d["often"][0]["n"], d["often"][0]["status"]), ({"held": 1, "failed": 0, "open": 2}, [1, 1], 2, "held"))
         self.assertEqual(d["lack"], [["options and dealer hedging", 1]])
         self.assertEqual(d["map"]["cols"][0][0], "sp500")

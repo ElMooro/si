@@ -10,6 +10,7 @@ import numpy as np
 import brain as B
 import claims as N
 import book as K
+import focus as FO
 
 MARKETS = [("sp500", ("spx_12m", "spx_3m", "spx_dd12", "spx_dd6"), "spx_12m"), ("nasdaq", ("ndx_12m", "n:nasdaq_3"), "ndx_12m"), ("small_caps", ("n:small_caps_12", "n:small_caps_3"), "n:small_caps_12"), ("emerging_stocks", ("eem_12m", "n:emerging_stocks_3"), "eem_12m"),
            ("treasuries", ("tlt_12m", "n:treasuries_3"), "tlt_12m"), ("yield_10y", ("dgs10_chg6", "n:yield_10y_3"), "dgs10_chg6"), ("junk_spread", ("hy_chg6", "n:junk_spread_3"), "hy_chg6"), ("dollar", ("dollar_6m", "n:dollar_3"), "dollar_6m"),
@@ -62,12 +63,14 @@ def judge(month, target, data, tg, last_month):
 
 def board(links, data, tg, last_month):
     """[{market, name, for, against, says, record, signs}] for the page."""
-    rules, weight = {}, {}
+    rules, weight, own, videos = {}, {}, {}, {}
     for a in links:
         if a["rule"]:
             f = B.fingerprint(a["rule"])
             rules[f] = a["rule"]
-            weight[f] = weight.get(f, 0) + a["n"] + a["videos"]
+            weight[f] = weight.get(f, 0) + FO.voice(a)
+            own[f] = own.get(f, 0) + a["n"]
+            videos[f] = max(videos.get(f, 0), a["videos"])
     out = []
     for name, targets, main in MARKETS:
         rs = [r for r in rules.values() if r["target"] in targets]
@@ -77,5 +80,5 @@ def board(links, data, tg, last_month):
         a, b = sum(w for w, r in now if r["dir"] > 0), sum(w for w, r in now if r["dir"] < 0)
         n = [sum(r["dir"] > 0 for _, r in now), sum(r["dir"] < 0 for _, r in now)]
         out.append({"id": name, "name": K.cap(K.BOOK[name][2]), "ideas": len(rs), "for": n[0], "against": n[1], "share": round(a / (a + b), 3) if a + b else None, "record": judge(month, main, data, tg, last_month),
-                    "signs": [[r["words"], r["dir"], weight[B.fingerprint(r)]] for _, r in now[:6]]})
+                    "signs": [[r["words"], r["dir"], own[B.fingerprint(r)], videos[B.fingerprint(r)]] for _, r in now[:6]]})
     return out

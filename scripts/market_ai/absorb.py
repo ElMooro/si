@@ -21,6 +21,7 @@ import sys
 import time
 
 import book as K
+import focus as FO
 import reader as R
 import store as S
 
@@ -39,11 +40,11 @@ def print_of(text, doubt=None):
     return hashlib.sha1((STAMP + "|" + text + "|" + json.dumps(doubt)).encode()).hexdigest()[:14]
 
 
-def material():
-    """every note that may be read: [(id, day it was written, "note" or "video", text, fingerprint)]; and why there is none."""
+def material(since=0):
+    """every note that may be read: [(id, day it was written, "note" or "video", text, fingerprint, moment)]; and why something is missing."""
     import brain as B
     import claims as N
-    ns, why = B.raw_notes()
+    ns, why = B.raw_notes(since)
     out = []
     for n in ns:
         v, text = B.video_of(n), str(n.get("text") or "").encode("utf-16", "surrogatepass").decode("utf-16", "ignore")      # half a character cut off in a paste
@@ -52,36 +53,51 @@ def material():
         if v:
             text = N.without_doubt(text, n.get("doubt"))
         day = datetime.fromtimestamp(int(n.get("created") or 0) / 1000, timezone.utc).strftime("%Y-%m-%d")
-        out.append((str(n.get("id")), day, "video" if v else "note", text, print_of(text, n.get("doubt"))))
+        out.append((str(n.get("id")), day, "video" if v else "note", text, print_of(text, n.get("doubt")), int(n.get("created") or 0)))
     return out, why
 
 
 def waiting(mat, st):
-    """what is new, changed, or was read by an older reader; the newest first."""
+    """what is new, changed, or was read by an older reader: his own notes before any video, then the newest first."""
     done = st.get("notes") or {}
-    return sorted((m for m in mat if (done.get(m[0]) or [None])[0] != m[4]), key=lambda m: m[1], reverse=True)
+    return sorted((m for m in mat if (done.get(m[0]) or [None])[0] != m[4]), key=lambda m: (m[2] != "video", m[1]), reverse=True)
 
 
-def machines(words):
-    """one machine reads about 270 words a minute; none is asked for when nothing is new, seven at most so that the others' work isn't held up."""
-    return 0 if not words else min(7, 1 + words // 50000)
+def machines(own, videos=0):
+    """one machine reads about 270 words a minute; none is asked for when nothing is new. Seven at most for his own notes, so that the others'
+    work isn't held up; three for videos alone, because a whole channel can wait a day or two."""
+    m = lambda words, most: 0 if not words else min(most, 1 + words // 50000)  # noqa: E731
+    return max(m(own, 7), m(videos, 3))
 
 
 def plan():
     mat, why = material()
     st = S.get(STATE, S.PRIVATE) or {}
     w = waiting(mat, st)
-    k = int(arg("--machines", 0) or 0) or machines(sum(1 + len(m[3].split()) for m in w))
+    k = int(arg("--machines", 0) or 0) or machines(*[sum(1 + len(m[3].split()) for m in w if (m[2] == "video") == v) for v in (False, True)])
     k = min(k, max(1, len(w))) if w else 0
-    print("notes", len(mat), "to read", len(w), "words", sum(len(m[3].split()) for m in w), "machines", k, why)
+    print("notes", len(mat), "videos", len({video(m[0]) for m in mat if m[2] == "video"}), "to read", len(w), "words", sum(len(m[3].split()) for m in w), "machines", k, why)
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-            f.write("shards=%s\n" % json.dumps(list(range(k))))
+            f.write("shards=%s\nsince=%d\n" % (json.dumps(list(range(k))), max(0, min((m[5] for m in w if m[2] == "video"), default=int(time.time() * 1000)) - 1000)))      # the machines fetch only the videos still to be read
 
 
-def work(i, n, minutes):
+def blocks(todo, notes=240, words=8000):
+    """what is read before the next save: a few hundred notes, or half an hour of a video."""
+    out, n = [[]], 0
+    for m, ps in todo:
+        w = len(m[3].split())
+        if out[-1] and (len(out[-1]) >= notes or n + w > words):
+            out.append([])
+            n = 0
+        out[-1].append((m, ps))
+        n += w
+    return out if out[0] else []
+
+
+def work(i, n, minutes, since=0):
     t0 = time.time()
-    mat, _ = material()
+    mat, _ = material(since)
     st = S.get(STATE, S.PRIVATE) or {}
     part = S.get(PART % i, S.PRIVATE) or {}
     mine = [m for m in waiting(mat, st) if int(hashlib.sha1(m[0].encode()).hexdigest(), 16) % n == i]
@@ -99,9 +115,9 @@ def work(i, n, minutes):
     rd = R.Reader(MODEL, os.environ.get("CODE_AI_MODELS", "/tmp/models"))
     print("reader ready %.0f s" % (time.time() - t0), flush=True)
     said = Counter()
-    last, t1 = time.time(), time.time()
-    for a in range(0, len(todo), 240):                                    # a few hundred notes at a time: read, look again, save
-        block = todo[a:a + 240]
+    t1, seen = time.time(), 0
+    for block in blocks(todo):                                             # some notes at a time: read, look again, save
+        seen += len(block)
         got, text = {}, {}
         for m, ps in block:
             for j, p in enumerate(ps):
@@ -123,23 +139,31 @@ def work(i, n, minutes):
                         keep.append(R.key(x))
             out[m[0]] = [m[4], IDEAS if keep else OFF if all(r == OFF for r in rs) else NONE, keep, m[1], len(m[3].split()), m[2]]
         S.put(PART % i, {"notes": out, "at": NOW().isoformat(timespec="seconds")}, S.PRIVATE)
-        print("%5.0f s  read %d of %d, second look %s, tokens in %d out %d, no answer %d" % (time.time() - t1, min(a + 240, len(todo)), len(todo), dict(said), rd.m.tokens_in, rd.m.tokens_out, getattr(rd, "lost", 0)), flush=True)
+        print("%5.0f s  read %d of %d, second look %s, tokens in %d out %d, no answer %d" % (time.time() - t1, seen, len(todo), dict(said), rd.m.tokens_in, rd.m.tokens_out, getattr(rd, "lost", 0)), flush=True)
         if time.time() - t0 > minutes * 60:
             print("time is up; the rest is read next time")
             break
 
 
+def video(note_id):
+    """a video's note is named yt-<video>-<part>."""
+    return note_id.rsplit("-", 1)[0]
+
+
 def links_of(notes):
     """{idea: how many notes and when} -> the list of ideas, the most repeated first, each with its rule or the reason it has none."""
     z = {}
-    for h, s, ks, day, words, kind in notes.values():
+    for i, (h, s, ks, day, words, kind) in notes.items():
         for k in ks:
-            a = z.setdefault(k, {"n": 0, "videos": 0, "first": day, "last": day})
-            a["n"] += kind != "video"
-            a["videos"] += kind == "video"
+            a = z.setdefault(k, {"n": 0, "videos": set(), "first": day, "last": day})
+            if kind == "video":
+                a["videos"].add(video(i))                                 # a long video is several notes, and still one video
+            else:
+                a["n"] += 1
             a["first"], a["last"] = min(a["first"], day), max(a["last"], day)
     out = []
     for k, a in z.items():
+        a["videos"] = len(a["videos"])
         x = R.parse(k)
         if not isinstance(x, list):
             continue
@@ -147,14 +171,14 @@ def links_of(notes):
         lack = sorted({n for n in [c[0] for c in cs] + [e[0]] if K.BOOK[n][0] == "x"})
         r = None if lack else K.rule([tuple(c) for c in cs], e)
         out.append(dict(a, key=k, causes=[list(c) for c in cs], effect=list(e), rule=r, lack=lack))
-    return sorted(out, key=lambda a: (-(a["n"] + a["videos"]), a["key"]))
+    return sorted(out, key=lambda a: (-FO.voice(a), -a["n"], a["key"]))
 
 
 def keep():
     mat, why = material()
     if why or not mat:
         raise SystemExit("the notes could not be read; nothing changed")
-    now = {m[0]: m[4] for m in mat}
+    now, kind = {m[0]: m[4] for m in mat}, {m[0]: m[2] for m in mat}
     st = S.get(STATE, S.PRIVATE) or {}
     notes = {k: v for k, v in (st.get("notes") or {}).items() if k in now}       # a note he deleted is forgotten
     before = {k: v[0] for k, v in notes.items()}
@@ -167,23 +191,29 @@ def keep():
     ls = links_of(notes)
     fresh = [k for k, v in notes.items() if before.get(k) != v[0]]
     d = st.setdefault("days", {}).setdefault(day, {"read": 0, "words": 0, "ideas": 0, "with": 0})
-    d["read"] += len(fresh)
+    d["read"] += sum(kind[k] != "video" for k in fresh)
+    d["videos"] = d.get("videos", 0) + len({video(k) for k in fresh if kind[k] == "video"})
     d["words"] += sum(notes[k][4] for k in fresh)
     d["with"] += sum(notes[k][1] == IDEAS for k in fresh)
     d["ideas"] += sum(a["key"] not in old for a in ls)
-    left = sum(notes.get(k, [None])[0] != h for k, h in now.items())
-    st.update(v=STAMP, notes=notes, at=NOW().isoformat(timespec="seconds"), total=len(now), left=left)
+    s = sums(notes, ls, kind)
+    st.update(v=STAMP, notes=notes, at=NOW().isoformat(timespec="seconds"), total=s["total"], left=s["left"])
     S.put(STATE, st, S.PRIVATE)
-    S.put(LINKS, {"at": st["at"], "links": ls, "sums": sums(notes, ls, len(now), left), "days": st["days"]}, S.PRIVATE)
-    print("kept", {k: v for k, v in sums(notes, ls, len(now), left).items() if not isinstance(v, (list, dict))}, "today", d)
+    S.put(LINKS, {"at": st["at"], "links": ls, "sums": s, "days": st["days"]}, S.PRIVATE)
+    print("kept", {k: v for k, v in s.items() if k != "lack"}, "today", d)
 
 
 
-def sums(notes, ls, total, left):
-    c = Counter(v[1] for v in notes.values())
-    lack = Counter(x for a in ls for x in a["lack"] for _ in range(a["n"] + a["videos"]))
-    return {"total": total, "read": len(notes), "left": left, "words": sum(v[4] for v in notes.values()), "off": c[OFF], "none": c[NONE], "with": c[IDEAS], "ideas": len(ls), "testable": sum(bool(a["rule"]) for a in ls),
-            "once": sum(a["n"] + a["videos"] == 1 for a in ls), "lack": dict(lack.most_common())}
+def sums(notes, ls, kind):
+    """his own notes and the videos counted apart. kind: {every note there is: "note" or "video"}."""
+    own = {k: v for k, v in notes.items() if v[5] != "video"}
+    c, total = Counter(v[1] for v in own.values()), sum(x != "video" for x in kind.values())
+    there, open_ = {video(k) for k, x in kind.items() if x == "video"}, {video(k) for k, x in kind.items() if x == "video" and k not in notes}
+    done = [v for v in notes.values() if v[5] == "video"]
+    videos = {"total": len(there), "read": len(there - open_), "words": sum(v[4] for v in done), "with": len({video(k) for k, v in notes.items() if v[5] == "video" and v[1] == IDEAS})}
+    lack = Counter(x for a in ls for x in a["lack"] for _ in range(FO.voice(a)))
+    return {"total": total, "read": len(own), "left": total - len(own), "videos": videos, "words": sum(v[4] for v in own.values()), "off": c[OFF], "none": c[NONE], "with": c[IDEAS], "ideas": len(ls), "testable": sum(bool(a["rule"]) for a in ls),
+            "once": sum(FO.voice(a) == 1 for a in ls), "lack": dict(lack.most_common())}
 
 
 def public(L, claims, tests=None, today=None):
@@ -201,13 +231,14 @@ def public(L, claims, tests=None, today=None):
         if f in seen:
             continue
         seen.add(f)
-        c = say[a["key"]]
+        c, same = say[a["key"]], [b for b in ls if b["rule"] and B.fingerprint(b["rule"]) == f] if a["rule"] else [a]
         w = a["rule"]["words"] if a["rule"] else K.cap(sentence_of(a))
-        rows.append({"words": w, "n": sum(b["n"] + b["videos"] for b in ls if a["rule"] and b["rule"] and B.fingerprint(b["rule"]) == f) or a["n"] + a["videos"], "status": c["status"], "why": c["why"], "last": a["last"], "gain": c.get("gain"), "dir": (a["rule"] or {}).get("dir"), "on": c.get("on"), "lack": bool(a["lack"])})
+        rows.append({"words": w, "n": sum(b["n"] for b in same), "videos": max(b["videos"] for b in same), "status": c["status"], "why": c["why"], "last": a["last"], "gain": c.get("gain"), "dir": (a["rule"] or {}).get("dir"), "on": c.get("on"), "lack": bool(a["lack"])})
     tested = [r for r in rows if r["status"] in ("held", "failed") and r["gain"] is not None]
+    most = lambda r: (-r["n"], -r["videos"])  # noqa: E731 - his own notes first
     right = lambda z: [sum(r["gain"] * r["dir"] > 0 for r in z), len(z)]  # noqa: E731
-    out.update(status={k: sum(r["status"] == k for r in rows) for k in ("held", "failed", "open")}, way=right(tested), way_often=right([r for r in tested if r["n"] >= 3]), lists={k: sorted((r for r in rows if r["status"] == k), key=lambda r: -r["n"])[:40] for k in ("held", "failed", "open")},
-               often=sorted(rows, key=lambda r: -r["n"])[:40], lack=[[K.BOOK[k][2], n] for k, n in list((out.get("lack") or {}).items())[:10]], days=[[d, v["read"], v["words"], v["ideas"]] for d, v in sorted((L.get("days") or {}).items())][-120:], today=(L.get("days") or {}).get(today), at=L.get("at"), map=chart(ls, say))
+    out.update(status={k: sum(r["status"] == k for r in rows) for k in ("held", "failed", "open")}, way=right(tested), way_often=right([r for r in tested if r["n"] >= 3]), lists={k: sorted((r for r in rows if r["status"] == k), key=most)[:40] for k in ("held", "failed", "open")},
+               often=sorted(rows, key=most)[:40], lack=[[K.BOOK[k][2], n] for k, n in list((out.get("lack") or {}).items())[:10]], days=[[d, v["read"], v["words"], v["ideas"]] for d, v in sorted((L.get("days") or {}).items())][-120:], today=(L.get("days") or {}).get(today), at=L.get("at"), map=chart(ls, say))
     if tests:
         out["weight"] = tests
     return out
@@ -223,7 +254,7 @@ def chart(ls, say):
     """the map of his brain: causes down, what they move across, how many notes say so and which way, and whether any of it held up."""
     cell, r, c = {}, Counter(), Counter()
     for a in ls:
-        n = a["n"] + a["videos"]
+        n = FO.voice(a)
         e, way = a["effect"][0], 1 if a["effect"][1] == "up" else -1
         for name, st, _ in a["causes"]:
             up = -1 if st in ("down", "low", "below", "inverted") else 1
@@ -241,7 +272,7 @@ def chart(ls, say):
 def main(job):
     """an error is named by its kind and its place; its text could hold a note, so it is never printed."""
     try:
-        {"plan": plan, "work": lambda: work(int(arg("--shard", 0)), int(arg("--of", 1)), float(arg("--minutes", 150))), "keep": keep}[job]()
+        {"plan": plan, "work": lambda: work(int(arg("--shard", 0)), int(arg("--of", 1)), float(arg("--minutes", 150)), int(arg("--since", 0) or 0)), "keep": keep}[job]()
         return 0
     except Exception as ex:  # noqa: BLE001
         tb, at = ex.__traceback__, []

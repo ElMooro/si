@@ -87,6 +87,15 @@ class Notes(unittest.TestCase):
         k2, n2 = B.read_notes(k, ns + [(12, "When the VIX goes above 40, stocks rally.")])
         self.assertEqual((n2, list(k2["rules"].values())[0]["n"]), (1, 2))
 
+    def test_a_video_is_counted_as_it_stands_and_says_nothing_about_his_taste(self):
+        mine, film = [(5, "I like insiders buying")], [(900, "I like insiders buying. When the VIX goes above 40, stocks rally.", "abc"), (901, "four more words here", "abc")]
+        k, n = B.read_notes({}, mine + film)
+        self.assertEqual((n, k["read"], k["until"], len(k["rules"]), k["videos"]["abc"]["words"]), (1, 1, 5, 0, 16))
+        k2, n2 = B.read_notes(k, mine + [(950, *film[0][1:]), film[1], (20, "I like low debt")])       # checked again later, and a note that came in late
+        self.assertEqual((n2, k2["videos"]["abc"]["words"], k2["videos"]["abc"]["first"]), (1, 16, 900))
+        self.assertEqual(B.read_notes(k2, mine, False)[0]["videos"].keys(), {"abc"})                     # the store was silent
+        self.assertEqual(B.read_notes(k2, mine)[0]["videos"], {})                                       # he took it out
+
     def test_what_is_kept_holds_no_note(self):
         k, _ = B.read_notes({}, [(5, "Zebra marmalade: when the VIX goes above 40, stocks rally. My secret plan is orchids.")])
         t = str(k).lower()

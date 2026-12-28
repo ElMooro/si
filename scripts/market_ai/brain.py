@@ -17,6 +17,7 @@ from datetime import datetime, timezone
 import json
 import re
 import sys
+import time
 import urllib.parse
 import urllib.request
 
@@ -94,15 +95,50 @@ def monthly():
         return {k: v for k, v in ex.map(one, R2.series_list().items()) if v}
 
 
-def raw_notes():
-    """every note as the store holds it; [] with a reason when the store can't be read. Never printed."""
+def every_video(tok, since=0):
+    """the notes of every video in his brain, a page at a time: /brain itself carries only the newest few megabytes of them. A video whose
+    check ends while the pages are read moves to the last page and pulls the others one place forward, so a list that comes out short is
+    read again; what comes last counts, and each video is there once."""
+    got, listed = {}, 0
+    for _ in range(3):
+        at = 0
+        while at is not None:
+            for wait in (2, 8, None):
+                try:
+                    d = ask(PROXY + "/owner-api/brain-videos?notes=%d&since=%d&uid=%s" % (at, since, STORE), {"X-JH-Service-Token": tok}, 90)
+                    break
+                except Exception:  # noqa: BLE001
+                    if wait is None:
+                        raise
+                    time.sleep(wait)
+            page, listed, after = {}, int(d["videos"]), d["next"]
+            for n in d["notes"]:
+                page.setdefault(video_of(n), []).append(n)
+            got.update(page)
+            if after is not None and int(after) <= at:
+                raise ValueError("the pages do not go on")
+            at = None if after is None else int(after)
+        if len(got) >= listed:
+            break
+    if len(got) < listed:
+        print("videos in the list without words in the store:", listed - len(got))
+    return [n for ns in got.values() for n in ns]
+
+
+def raw_notes(since=0):
+    """every note as the store holds it, his own first and then every video's (since: only videos saved or checked after that moment).
+    -> the notes and "", or what could be read and the reason why the rest couldn't. Never printed."""
     try:
         import boto3
         tok = boto3.client("ssm", region_name="us-east-1").get_parameter(Name="/justhodl/api-admin/token", WithDecryption=True)["Parameter"]["Value"]
-        d = ask(PROXY + "/brain?sync=1&uid=" + STORE, {"X-JH-Service-Token": tok}, 90)
-        return [n for n in d.get("notes") or [] if isinstance(n, dict)], ""
+        d = ask(PROXY + "/brain?sync=1&videos=0&uid=" + STORE, {"X-JH-Service-Token": tok}, 90)
+        own = [n for n in d.get("notes") or [] if isinstance(n, dict) and not video_of(n)]
     except Exception as ex:  # noqa: BLE001
         return [], "the notes could not be read today (%s)" % type(ex).__name__
+    try:
+        return own + every_video(tok, since), ""
+    except Exception as ex:  # noqa: BLE001 - his own notes don't wait for the videos
+        return own, "his notes were read, but not all of his videos (%s)" % type(ex).__name__
 
 
 def notes():
@@ -123,18 +159,20 @@ def fingerprint(r):
     return "%s > %s %+d" % (r["expr"], r["target"], r["dir"])
 
 
-def read_notes(kept, ns):
-    """new notes -> rules and leanings. kept: the private file; ns: [(when, text, video or "")]."""
+def read_notes(kept, ns, all_videos=True):
+    """new notes -> rules and leanings. kept: the private file; ns: [(when, text, video or "")]; all_videos: False when some couldn't be read."""
     k = dict({"rules": {}, "traits": {}, "until": 0, "read": 0, "with_rule": 0, "with_trait": 0, "since_review": 0, "videos": {}}, **(kept or {}))
     known = {(r["expr"].replace(" ", ""), r["target"]) for r in RL.RULES2}
-    fresh = sorted((n for n in ns if n[0] > k["until"]), key=lambda n: n[0])
-    for when, text, *vid in fresh:
-        k["read"] += 1
+    said = {}
+    for when, text, *vid in ns:                                      # another person's words: only counted here. school.py and the reader take them once their numbers were checked, and they say nothing about what he likes
         if vid and vid[0]:
-            z = k["videos"].setdefault(vid[0], {"words": 0, "rules": 0, "first": when})
+            z = said.setdefault(vid[0], {"words": 0, "rules": 0, "first": (k["videos"].get(vid[0]) or {}).get("first") or when})
             z["words"] += len(text.split())
-            k["until"] = max(k["until"], when)                      # another person's words: school.py reads them once their numbers were checked, and they say nothing about what he likes
-            continue
+    if said or all_videos:
+        k["videos"] = said if all_videos else dict(k["videos"], **said)
+    fresh = sorted((n for n in ns if n[0] > k["until"] and not (len(n) > 2 and n[2])), key=lambda n: n[0])
+    for when, text, *_ in fresh:
+        k["read"] += 1
         tr = I.stock_ideas(text)
         k["with_trait"] += bool(tr)
         for f, d in tr:
