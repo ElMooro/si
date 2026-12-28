@@ -15,7 +15,7 @@ CURATED_YOY = {
     "JPGDPYY": "JPNRGDPEXP", "EUGDPYY": "CLVMNACSCAB1GQEA19", "FIGDPYY": "CLVMNACSCAB1GQFI",
     "CLGDPYY": "imf:CHL.B1GQ.Q.NSA.XDC", "JPPPIYY": "estat:0703040400000030010",
     "FIIPYY": "FINPROINDMISMEI", "ESIPYY": "ESPPROINDMISMEI", "ITIPYY": "ITAPROINDMISMEI",
-    "CHIPYY": "PRINTO01CHQ659S", "KRIPYY": "KORPROINDMISMEI", "BRIPYY": "BRAPROINDMISMEI",
+    "CHIPYY": "PRINTO01CHQ659S", "KRIPYY": "KORPROINDMISMEI", "BRIPYY": "sidra:8888.11602.129314",
     "JPEXPYY": "XTEXVA01JPM664N", "USIPYY": "INDPRO", "USRSYY": "RSAFS", "USPPIYY": "PPIFID",
 }
 # Conservative maximum observation age; not a forecast of publication dates.
@@ -31,6 +31,7 @@ PUBLISHED_YOY = {
     "JPEXPYY": {"frequency": "M", "stopped": "XTEXVA01JPM667N", "url": "https://www.customs.go.jp/toukei/suii/html/time_e.htm"},
     "CHIPYY": {"frequency": "Q", "stopped": "CHEPROINDMISMEI", "url": "https://data-explorer.oecd.org/"},
     "CNGDPYY": {"frequency": "Q", "stopped": "CHNGDPNQDSMEI", "url": "https://data-explorer.oecd.org/"},
+    "BRIPYY": {"frequency": "M", "stopped": "BRAPROINDMISMEI", "url": "https://sidra.ibge.gov.br/tabela/8888"},
     "CLGDPYY": {"frequency": "Q", "stopped": "CLVMNACSAB1GQCL", "url": "https://data.imf.org/en/datasets/IMF.STA:QNEA"},
 }
 # Counted from the first day of the period: a month is replaced within about four months, a quarter within nine and a half.

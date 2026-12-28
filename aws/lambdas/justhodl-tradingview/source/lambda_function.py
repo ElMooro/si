@@ -68,7 +68,7 @@ FMP_KEY = managed_secret(('FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
 POLY_KEY = os.environ.get("POLYGON_KEY", "")
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT_KEY = "data/tradingview.json"
-MARKER = "tradingview-vault v3.34.1 replayable market observations and dated comparisons"
+MARKER = "tradingview-vault v3.35.0 replayable market observations and dated comparisons"
 JPLG_CONTRACT = "boj-loan-growth-yoy.v1"
 
 s3 = boto3.client("s3")
@@ -115,7 +115,7 @@ ALIASES = {
     "USMPRYY": "yoy:PPIACO", "USHPIYY": "yoy:CSUSHPINSA",
     "CNGDPYY": "yearly:CNGDPYY", "JPGDPYY": "yoy:JPNRGDPEXP",
     "EUGDPYY": "yoy:CLVMNACSCAB1GQEA19", "FIGDPYY": "yoy:CLVMNACSCAB1GQFI",
-    "CLGDPYY": "yearly:CLGDPYY", "CNPPIYY": "none:NBS series not on FRED",
+    "CLGDPYY": "yearly:CLGDPYY", "CNPPIYY": "none:the statistics office's newest release could not be read",
     "JPPPIYY": "yearly:JPPPIYY", "USIPYY": "yoy:INDPRO", "USRSYY": "yoy:RSAFS", "USPPIYY": "yoy:PPIFID",
     "USUR": "fred:UNRATE",
     "USIJC": "fred:ICSA", "USJC": "fred:ICSA", "USCFNAI": "fred:CFNAI",
@@ -170,7 +170,7 @@ ALIASES = {
     "BRINTR": "bcb:432", "BRFER": "bcb:13621", "BRLUSD": "bcb:1",
     "FIIPYY": "yoy:FINPROINDMISMEI", "ESIPYY": "yoy:ESPPROINDMISMEI",
     "ITIPYY": "yoy:ITAPROINDMISMEI", "CHIPYY": "yearly:CHIPYY",
-    "KRIPYY": "yoy:KORPROINDMISMEI", "BRIPYY": "yoy:BRAPROINDMISMEI",
+    "KRIPYY": "yoy:KORPROINDMISMEI", "BRIPYY": "yearly:BRIPYY",
     "IT10Y": "fred_alias:IRLTLT01ITM156N", "ES10Y": "fred_alias:IRLTLT01ESM156N",
     "FI10Y": "fred_alias:IRLTLT01FIM156N", "CH10Y": "fred_alias:IRLTLT01CHM156N",
     "KR10Y": "fred_alias:IRLTLT01KRM156N",
@@ -354,6 +354,8 @@ def resolve_yearly_row(row, cached, now, level_id=None):
     hit = yearly_hit(symbol, now)
     if hit:
         row.update(yearly_rows.row_of(symbol, hit))
+        if row["prev"] is None and yearly_rows.next_after(cached, row):
+            row["prev"] = cached["value"]       # a release carries one reading: the one before it is the row's own last
     elif str(cached.get("resolved_via") or "").startswith("yearly:") and yearly_rows.current(cached, now.date()):
         row.update({k: v for k, v in cached.items() if k not in ("note_snippet", "note_text", "exchanges", "note_ids", "n_notes")})
         row["cached"] = True                # its bank did not answer today: the last official reading stays while it is current
@@ -2126,7 +2128,7 @@ def lambda_handler(event, context):
 
     out = {
         "engine": "justhodl-tradingview",
-        "version": "3.34.1",
+        "version": "3.35.0",
         "price_observation_refresh": {"contract": price_model.CONTRACT, "generated_at": _PRICE_LEVELS.clock().isoformat(),
             "updated_instruments": sorted(":".join(k) for k,v in _PRICE_LEVELS.memo.items() if v),
             "failures": _PRICE_LEVELS.failures, "source_requests": _PRICE_LEVELS.requests},

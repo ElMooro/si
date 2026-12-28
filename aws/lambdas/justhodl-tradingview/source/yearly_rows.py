@@ -80,7 +80,7 @@ EUROSTAT = {"IPYY": ("ip", "Eurostat, industry without construction, adjusted fo
             "RSYY": ("rs", "Eurostat, volume, adjusted for working days", "AL BG HR MK RO RS SE"),
             "MPRYY": ("pd", "Eurostat, sold at home", "FR ME TR")}
 EUROSTAT_ALL = {"MPRYY": ("pt", "Eurostat, sold at home and abroad", "IT PL")}
-CURATED = ("JPIRYY", "JPPPIYY", "JPEXPYY", "CHIPYY", "CNGDPYY", "CLGDPYY")   # rows the strict check of macro_observations covers
+CURATED = ("JPIRYY", "JPPPIYY", "JPEXPYY", "CHIPYY", "CNGDPYY", "CLGDPYY", "BRIPYY")   # rows the strict check of macro_observations covers
 
 
 def split(symbol):
@@ -198,6 +198,15 @@ def current(row, today):
     """Is a row of ours still within the limit for its kind?"""
     try:
         return 0 <= (today - date.fromisoformat(row["observation_date"])).days <= LIMIT[row["frequency"]] and isinstance(row.get("value"), (int, float))
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
+def next_after(old, row):
+    """Is an earlier row the period right before this one, from the same series?"""
+    try:
+        gap = (date.fromisoformat(row["observation_date"]) - date.fromisoformat(old["observation_date"])).days
+        return old["resolved_via"] == row["resolved_via"] and isinstance(old.get("value"), (int, float)) and ((28 <= gap <= 31) if row["frequency"] == "M" else 89 <= gap <= 93)
     except (KeyError, TypeError, ValueError):
         return False
 

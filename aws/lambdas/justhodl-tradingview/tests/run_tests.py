@@ -20,6 +20,7 @@ from macro_observations import (CURATED_YOY, PUBLISHED_CONTRACT, PUBLISHED_YOY, 
 sys.path.insert(0, str(SOURCE.parent))
 import yearly_read
 import yearly_rows
+import yearly_web
 from evidence_store import capture, read_verified
 FUNCTIONS = {"boj_yoy", "resolve_jplg_row", "_family_try", "resolve_curated_yoy_row", "resolve_published_yoy_row", "resolve_yearly_row", "yearly_hit", "carry_on", "fred_yoy"}
 NOW = datetime(2026, 9, 9, tzinfo=timezone.utc)
@@ -250,6 +251,54 @@ def test_the_oecd_table_is_read_for_one_country_and_one_measure():
     head = "REF_AREA,TRANSACTION,TRANSFORMATION,ADJUSTMENT,TIME_PERIOD,OBS_VALUE\n"
     text = head + "CHN,B1GQ,GY,Y,2026-Q2,4.3\nCHN,B1GQ,GY,Y,2026-Q1,5.0\nCHN,B1GQ,G1,Y,2026-Q3,1.1\nJPN,B1GQ,GY,Y,2026-Q3,0.9\nCHN,B1GQ,GY,Y,2026-Q3,\n"
     assert yearly_read.g20_rows(text, "CHN") == [["2026-01-01", 5.0], ["2026-04-01", 4.3]]
+
+
+def test_china_releases_are_read_in_their_own_sentence():
+    page = ('<a href="./202612/t20261210_1.html">12.Industrial Producer Price Indexes in November 2026</a><a href="./202611/t20261109_2.html">Industrial Producer Price Indexes in October 2026</a>'
+            '<a href="./202612/t20261217_3.html"><b>Total Retail Sales of Consumer Goods from January to November 2026</b></a><a href="https://elsewhere.example/x.html">2.Industrial Production Operation in November 2026</a>')
+    assert yearly_web.release_link(page, "producer") == ("https://www.stats.gov.cn/english/PressRelease/202612/t20261210_1.html", "2026-11-01")
+    assert yearly_web.release_link(page, "industry") is None, "only the office's own pages are opened"
+    assert yearly_web.release_link(page, "retail")[1] == "2026-11-01"
+    read = yearly_web.release_value
+    up = "<p>In November 2026, China's producer price index for industrial products (PPI) increased by 5.3% year on year and decreased by 0.3% month on month. The purchasing price index increased by 8.4% year on year.</p>"
+    assert read(up, "producer", "2026-11-01") == 5.3
+    assert read(up.replace("increased by 5.3%", "decreased by 2.2%"), "producer", "2026-11-01") == -2.2
+    assert read(up.replace("increased by 5.3% year on year and ", ""), "producer", "2026-11-01") is None, "the month's change is not the year's"
+    work = "In November , the total value added of industrial enterprises above the designated size increased by 4.6% year on year in real terms. From January to November, the total value added of industrial enterprises above the designated size increased by 5.2% year on year."
+    assert read(work, "industry", "2026-11-01") == 4.6
+    shops = ("From January to November 2026, the total retail sales of consumer goods reached 46,056.0 billion yuan, up by 1.0% year on year. "
+             "In November, the total retail sales of consumer goods reached 4,409.6 billion yuan, up by 0.5% year on year. Specifically, more was down by 9.9% year on year.")
+    assert read(shops, "retail", "2026-11-01") == 0.5 and read(shops.replace("up by 0.5%", "down by 0.5%"), "retail", "2026-11-01") == -0.5
+    assert read(shops, "retail", "2026-10-01") is None and read(work.replace("November", "February"), "industry", "2026-02-01") is None, "January and February come together"
+
+
+def test_hong_kong_taiwan_eurostat_and_the_oecd_tables():
+    def r(period, figure, freq="M", what="Year-on-year % change", sv="VAL_TX"): return {"freq": freq, "period": period, "sv": sv, "svDesc": what, "figure": figure}
+    doc = {"dataSet": [r("202610", 65.6), r("202609", 64.9), r("202610", 700.1, what="HK$ million"), r("2025", 9.0, "Y"), r("202610", 1.0, sv="VAL_RX"), r("202608", "N.A.")]}
+    assert yearly_web.hong_kong(doc, {"sv": "VAL_TX"}) == [["2026-09-01", 64.9], ["2026-10-01", 65.6]]
+    assert yearly_web.hong_kong({"dataSet": [r("202609", 5.2, "Q")]}, {}) == [["2026-07-01", 5.2]], "a quarter is named by its last month"
+    tw = {"data": {"structure": {"dimensions": {"series": [{"values": [{"id": "1"}, {"id": "3"}]}], "observation": [{"values": [{"id": "2026-Q%d" % q} for q in (1, 2, 3, 4)]}]}},
+                   "dataSets": [{"series": {"0:0": {"observations": {"0": [99]}}, "1:0": {"observations": {"0": [15.44], "2": [14.39], "1": [0], "3": [0]}}}}]}}
+    assert yearly_web.taiwan(tw, "3") == [["2026-01-01", 15.44], ["2026-04-01", 0.0], ["2026-07-01", 14.39]], "a quarter to come stands as 0 and is no reading"
+    assert yearly_web.eurostat("geo,TIME_PERIOD,OBS_VALUE\nEL,2026-10,1.5\nEL,2026-09,1.0\nIT,2026-10,\n") == {"GR": [["2026-09-01", 1.0], ["2026-10-01", 1.5]]}
+    assert yearly_web.oecd("REF_AREA,TIME_PERIOD,OBS_VALUE\nAUS,2026-Q3,0.81\n") == {"AUS": [["2026-07-01", 0.81]]}
+    have, bad = yearly_web.read({"HK.exports", "ES.ip.BG"}, 2026, lambda url: json.dumps(doc) if "censtatd" in url else 1 / 0)
+    assert list(have) == ["HK.exports"] and list(bad) == ["es.ip"], "one office that does not answer leaves the others"
+
+
+def test_offices_fill_rows_and_the_last_reading_comes_from_the_row_itself():
+    today = date(2026, 12, 28)
+    hit = yearly_rows.pick("CNPPIYY", lambda kind, name: [["2026-11-01", 5.3]] if (kind, name) == ("web", "CN.producer") else None, lambda *a: None, today)
+    row = yearly_rows.row_of("CNPPIYY", hit)
+    assert row["value"] == 5.3 and row["prev"] is None and row["source"] == "office:CN.producer" and "Statistics of China" in row["definition"]
+    old = {**row, "value": 4.9, "observation_date": "2026-10-01"}
+    assert yearly_rows.next_after(old, row) and not yearly_rows.next_after({**old, "observation_date": "2026-09-01"}, row) and not yearly_rows.next_after({**old, "resolved_via": "te:api"}, row) and not yearly_rows.next_after({}, row)
+    index = [["2025-11-01", 121.3], ["2026-10-01", 154.0], ["2026-11-01", 156.94]]
+    assert yearly_rows.pick("TWIPYY", lambda kind, name: index, lambda *a: None, today)["value"] == 29.38
+    names = list(yearly_rows.NATIONAL) + list(yearly_rows.OFFICE) + list(yearly_rows.WORKED) + [a + f for t in (yearly_rows.EUROSTAT, yearly_rows.EUROSTAT_ALL) for f, v in t.items() for a in v[2].split()]
+    assert len(names) == len(set(names)) and all(len(yearly_rows.plans(s)) == 1 for s in names), "one source a row"
+    row, kept = published("BRIPYY", "8888.11602.129314", [["2026-06-01", 1.7], ["2026-07-01", -1.0]])
+    assert row["value"] == -1.0 and row["prev"] == 1.7 and kept and valid_yoy_row(row, "BRIPYY", NOW)
 
 
 def test_a_series_fred_stopped_goes_on_at_its_publisher_only_while_current():

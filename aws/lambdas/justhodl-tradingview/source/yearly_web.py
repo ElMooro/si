@@ -22,10 +22,10 @@ ES = {"ip": ("sts_inpr_m", "M.PRD.B-D.CA.PCH_SM."), "rs": ("sts_trtu_m", "M.VOL_
       "pd": ("sts_inppd_m", "M.PRC_PRR_DOM.B-E36.NSA.PCH_SM."), "pt": ("sts_inpp_m", "M.PRC_PRR.B-E36.NSA.PCH_SM.")}
 # name -> (table, fields that must match)
 CSD = {"exports": ("410-50001", {"sv": "VAL_TX"}), "gdp": ("310-31001", {"sv": "CON"}), "industry": ("610-65001", {"sv": "IP_INDEX", "IND": "ind_QSIP_C"}),
-       "producer": ("520-62001", {"sv": "PPI", "IND": "ind_PPI_IND_C"}), "retail": ("620-67002", {"sv": "VAL_RS", "OUTLET_TYPE": ""})}
+       "producer": ("520-62001", {"sv": "PPI", "IND": "ind_PPI_IND_C"}), "retail": ("620-67002", {"sv": "VAL_IDX_RS", "OUTLET_TYPE": ""})}
 DGBAS = {"gdp": ("A018101010", "3", "Q"), "industry": ("A050104010", "1", "M"), "producer": ("A030701015", "1", "M")}
 UP, DOWN = "increased|rose|grew|expanded|went up|was up|climbed|up", "decreased|fell|declined|dropped|went down|was down|shrank|down"
-CHANGE = r"[^.;]{0,120}?\b(%s|%s)\b(?: by)? ([\d.]+) ?(?:%%|percent) year[ -]on[ -]year" % (UP, DOWN)
+CHANGE = r"(?:[^.;]|\.\d){0,120}?\b(%s|%s)\b(?: by)? ([\d.]+) ?(?:%%|percent) year[ -]on[ -]year" % (UP, DOWN)
 RELEASES = {"producer": (r"Industrial Producer Price Ind\w+ in (\w+) (\d{4})", r"producer price index for industrial products"),
             "industry": (r"Industrial Production Operation (?:in|from January to) (\w+) (\d{4})", r"value added of (?:the )?industrial enterprises above (?:the )?designated size"),
             "retail": (r"Total Retail Sales of Consumer Goods (?:in|from January to) (\w+) (\d{4})", r"In %s,[^.]{0,40}total retail sales of consumer goods")}
