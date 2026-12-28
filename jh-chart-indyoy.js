@@ -24,7 +24,8 @@
  * them; turn marks are dates, not lines, and stay as they are.
  *
  * 1.5.0 (2026-12-28, Khalid: "I should be able to make indicators fit by expanding them and contracting them in side numbers"): every
- * indicator window's numbers on the right can be dragged up or down to stretch or squeeze that window (mouse or finger), and a
+ * indicator window's numbers on the right can be dragged up or down to stretch or squeeze that window (mouse or finger; down puts
+ * more numbers on the scale, up stretches the line), and a
  * double-click (double tap on a phone) on them fits the whole line again. Each window keeps the scale it was given while the chart moves
  * and through repaints, live updates and reloads in the same browser session, for the same ticker, frequency and view; a new ticker
  * starts fitted. In a year-ago view a window that pins its own range (a 0 to 100 gauge) fits its changes instead, so the line no longer
@@ -514,57 +515,88 @@
     return null;
   }
   function remember(api) {
-    var st = api.__jhps, ps = rightOf(api); if (!st || !ps) return;
-    var el = null; try { el = api.chartElement(); } catch (e) {} if (!el || !el.isConnected) return;
-    var auto = true; try { auto = ps.options().autoScale !== false; } catch (e) {}
+    var st = api.__jhps; if (!st) return;
     var k = scaleKey(st.id);
-    if (auto) { putScale(k, null); scaleState[st.id] = { fitted: true }; return; }
-    var r = visible(api); if (!r) return;
-    putScale(k, r); scaleState[st.id] = { fitted: false, top: r.top, bot: r.bot };
+    if (!st.manual) { putScale(k, null); scaleState[st.id] = { fitted: true }; return; }
+    putScale(k, { top: st.manual.hi, bot: st.manual.lo }); scaleState[st.id] = { fitted: false, top: st.manual.hi, bot: st.manual.lo };
   }
-  function fit(api) { var ps = rightOf(api); if (!ps) return; try { ps.applyOptions({ autoScale: true }); } catch (e) {} setTimeout(function () { remember(api); }, 40); }
+  /* the window shows lo..hi: every series in it reports that range to the scale, which fits it edge to edge. lightweight-charts 4 has no
+     call that sets a price range, and its own axis drag stays off in these windows (the engine turns every gesture off), so this file
+     does the drag itself */
+  function rangeFn(st) { return function () { return st.manual ? { priceRange: { minValue: st.manual.lo, maxValue: st.manual.hi } } : null; }; }
+  function setRange(api, lo, hi) {
+    var st = api.__jhps, ps = rightOf(api); if (!st || !ps || !num(lo) || !num(hi) || !(hi > lo)) return;
+    if (!st.orig) {
+      st.orig = st.series.map(function (s) { var o = {}; try { o = s.options(); } catch (e) {} return o.autoscaleInfoProvider; });
+      try { st.margins = ps.options().scaleMargins; } catch (e) {}
+      st.fn = rangeFn(st);
+      st.series.forEach(function (s) { try { s.applyOptions({ autoscaleInfoProvider: st.fn }); } catch (e) {} });
+      try { ps.applyOptions({ autoScale: true, scaleMargins: { top: 0, bottom: 0 } }); } catch (e) {}
+    }
+    st.manual = { lo: lo, hi: hi };
+    /* a fresh provider makes the scale read the range again at once */
+    st.fn = rangeFn(st);
+    st.series.forEach(function (s) { try { s.applyOptions({ autoscaleInfoProvider: st.fn }); } catch (e) {} });
+    try { ps.applyOptions({ autoScale: true }); } catch (e) {}
+  }
+  function fit(api) {
+    var st = api.__jhps, ps = rightOf(api); if (!st) return;
+    if (st.orig) {
+      st.series.forEach(function (s, i) { try { s.applyOptions({ autoscaleInfoProvider: st.orig[i] || function (base) { return base(); } }); } catch (e) {} });
+      try { if (st.margins) ps.applyOptions({ scaleMargins: st.margins }); ps.applyOptions({ autoScale: true }); } catch (e) {}
+    }
+    st.orig = null; st.manual = null;
+    remember(api);
+  }
   function restore(api) {
-    var st = api.__jhps, ps = rightOf(api); if (!st || !ps || st.restored) return;
+    var st = api.__jhps; if (!st || st.restored) return;
     st.restored = true;
     var r = scales()[scaleKey(st.id)];
     if (!r || !num(r.top) || !num(r.bot)) { scaleState[st.id] = { fitted: true }; return; }
-    var keep = st.series.map(function (s) { var o = {}; try { o = s.options(); } catch (e) {} return o.autoscaleInfoProvider; });
-    var margins = null; try { margins = ps.options().scaleMargins; } catch (e) {}
-    var lo = Math.min(r.top, r.bot), hi = Math.max(r.top, r.bot);
-    st.series.forEach(function (s) { try { s.applyOptions({ autoscaleInfoProvider: function () { return { priceRange: { minValue: lo, maxValue: hi } }; } }); } catch (e) {} });
-    try { ps.applyOptions({ autoScale: true, scaleMargins: { top: 0, bottom: 0 } }); } catch (e) {}
-    var raf = W.requestAnimationFrame || function (f) { return setTimeout(f, 16); };
-    raf(function () { raf(function () {
-      try { ps.applyOptions({ autoScale: false }); } catch (e) {}
-      st.series.forEach(function (s, i) { try { s.applyOptions({ autoscaleInfoProvider: keep[i] || function (base) { return base(); } }); } catch (e) {} });
-      try { if (margins) ps.applyOptions({ scaleMargins: margins }); } catch (e) {}
-      scaleState[st.id] = { fitted: false, top: hi, bot: lo, restored: true };
-    }); });
+    setRange(api, Math.min(r.top, r.bot), Math.max(r.top, r.bot));
+    scaleState[st.id] = { fitted: false, top: r.top, bot: r.bot, restored: true };
   }
-  function onAxis(el, x) { var r = el.getBoundingClientRect(); return x >= r.right - 70; }
+  function onAxis(el, x) { var r = el.getBoundingClientRect(), w = 56; try { w = Math.max(40, el.querySelector("td:last-child") ? el.querySelector("td:last-child").getBoundingClientRect().width : 56); } catch (e) {} return x >= r.right - w; }
+  function bindDrag(api, el) {
+    var drag = null, lastTap = 0;
+    function start(x, y) {
+      if (!onAxis(el, x)) return false;
+      var r = api.__jhps.manual ? { top: api.__jhps.manual.hi, bot: api.__jhps.manual.lo } : visible(api); if (!r) return false;
+      var lo = Math.min(r.top, r.bot), hi = Math.max(r.top, r.bot);
+      drag = { y: y, mid: (lo + hi) / 2, half: (hi - lo) / 2, moved: false };
+      return true;
+    }
+    function move(y) {
+      if (!drag) return;
+      var dy = y - drag.y; if (Math.abs(dy) > 2) drag.moved = true;
+      var half = drag.half * Math.exp(dy / 120);   /* down: more numbers on the scale, the line squeezes; up: it stretches */
+      setRange(api, drag.mid - half, drag.mid + half);
+    }
+    function end() { if (!drag) return; var m = drag.moved; drag = null; if (m) remember(api); }
+    el.addEventListener("mousedown", function (ev) { if (ev.button !== 0 || !start(ev.clientX, ev.clientY)) return; ev.preventDefault(); ev.stopPropagation();
+      var mv = function (e) { move(e.clientY); }, up = function () { document.removeEventListener("mousemove", mv, true); document.removeEventListener("mouseup", up, true); end(); };
+      document.addEventListener("mousemove", mv, true); document.addEventListener("mouseup", up, true); }, true);
+    el.addEventListener("dblclick", function (ev) { if (!onAxis(el, ev.clientX)) return; ev.preventDefault(); ev.stopPropagation(); fit(api); }, true);
+    el.addEventListener("touchstart", function (ev) {
+      var t = ev.touches && ev.touches[0]; if (!t || ev.touches.length > 1) return;
+      if (!onAxis(el, t.clientX)) return;
+      var now = Date.now(); if (now - lastTap < 350) { lastTap = 0; drag = null; ev.preventDefault(); fit(api); return; } lastTap = now;
+      if (start(t.clientX, t.clientY)) ev.stopPropagation();
+    }, { capture: true, passive: false });
+    el.addEventListener("touchmove", function (ev) { if (!drag) return; var t = ev.touches && ev.touches[0]; if (!t) return; ev.preventDefault(); ev.stopPropagation(); move(t.clientY); }, { capture: true, passive: false });
+    el.addEventListener("touchend", function () { end(); }, { capture: true, passive: true });
+    el.addEventListener("touchcancel", function () { drag = null; }, { capture: true, passive: true });
+  }
   function paneScale(api, pane, s) {
     var st = api.__jhps;
     if (!st) {
       st = api.__jhps = { series: [], id: pane.getAttribute("data-oid") };
-      /* the engine draws its windows with every scale gesture off (they follow the price chart's dates); the numbers on the right are
-         let go: drag them to stretch or squeeze, double-click them to fit */
-      try { api.applyOptions({ handleScale: { mouseWheel: false, pinch: false, axisPressedMouseMove: { time: false, price: true }, axisDoubleClickReset: { time: false, price: true } } }); } catch (e) {}
       var el = null; try { el = api.chartElement(); } catch (e) {}
-      if (el) {
-        var later = function () { setTimeout(function () { remember(api); }, 40); }, lastTap = 0;
-        el.addEventListener("mouseup", later);
-        el.addEventListener("dblclick", later);
-        el.addEventListener("touchend", function (ev) {
-          var t = ev.changedTouches && ev.changedTouches[0];
-          if (t && onAxis(el, t.clientX)) { var now = Date.now(); if (now - lastTap < 350) { lastTap = 0; fit(api); return; } lastTap = now; }
-          later();
-        }, { passive: true });
-        el.setAttribute("data-jhps", "1");
-        el.title = el.title || "";
-      }
+      if (el) { bindDrag(api, el); el.setAttribute("data-jhps", "1"); }
       setTimeout(function () { restore(api); }, 0);
     }
     st.series.push(s);
+    if (st.orig) { var o = {}; try { o = s.options(); } catch (e) {} st.orig.push(o.autoscaleInfoProvider); try { s.applyOptions({ autoscaleInfoProvider: st.fn }); } catch (e) {} }
   }
   var patched = false, ORIG = {};
   function patch(proto) {
@@ -603,13 +635,12 @@
       return out;
     }, rebase: rebase, divWanted: divWanted, setDiv: setDiv, marks: function (id) { return markState[id] || null; }, divState: function (id) { return id ? divState[id] || null : JSON.parse(JSON.stringify(divState)); }, modes: modes, setMode: function (id, m) { setMode(id, m); repaint(id); },
     state: function (id) { return id ? state[id] || null : JSON.parse(JSON.stringify(state)); }, patched: function () { return patched; },
-    scale: function (id) {   /* for checks: {fitted, top, bot} of a window as it stands, its saved scale, and whether its numbers can be dragged */
+    scale: function (id) {   /* for checks: whether a window is fitted, the numbers it shows, its saved scale, and whether its numbers can be dragged */
       var out = null;
       oscApis.forEach(function (a) { var el = null; try { el = a.chartElement(); } catch (e) {} var p = el && el.closest && el.closest("#oscwrap .osc[data-oid]");
         if (!p || p.getAttribute("data-oid") !== id || !el.isConnected) return;
-        var ps = rightOf(a), auto = true; try { auto = ps.options().autoScale !== false; } catch (e) {}
-        var hs = {}; try { hs = a.options().handleScale || {}; } catch (e) {}
-        out = { fitted: auto, range: visible(a), saved: scales()[scaleKey(id)] || null, drag: !!(hs.axisPressedMouseMove && (hs.axisPressedMouseMove.price === true || hs.axisPressedMouseMove === true)), last: scaleState[id] || null };
+        var st = a.__jhps || {};
+        out = { fitted: !st.manual, range: visible(a), saved: scales()[scaleKey(id)] || null, drag: el.getAttribute("data-jhps") === "1", last: scaleState[id] || null };
       });
       return out;
     }, fit: function (id) { oscApis.forEach(function (a) { var el = null; try { el = a.chartElement(); } catch (e) {} var p = el && el.closest && el.closest("#oscwrap .osc[data-oid]"); if (p && p.getAttribute("data-oid") === id && el.isConnected) fit(a); }); } };

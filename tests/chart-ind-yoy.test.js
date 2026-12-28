@@ -179,8 +179,8 @@ test('the RS line window opens as the indicator: the red divergence is an add-on
 test('every indicator window lets its numbers be dragged, double-click fits, and a pinned 0-100 gauge fits its year-ago changes', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'jh-chart-indyoy.js'), 'utf8');
   assert.match(src, /VERSION = "1\.5\.0"/);
-  assert.ok(src.includes('axisPressedMouseMove: { time: false, price: true }') && src.includes('axisDoubleClickReset: { time: false, price: true }'));
-  assert.ok(src.includes('mouseWheel: false, pinch: false'), 'the windows still follow the price chart\'s dates');
+  assert.ok(src.includes('function bindDrag') && src.includes('"dblclick"') && src.includes('"touchmove"') && src.includes('function setRange'));
+  assert.ok(!src.includes('handleScale:'), 'the windows keep every lightweight-charts gesture off: they follow the price chart\'s dates');
   assert.ok(src.includes('autoscaleInfoProvider: function (base) { return base(); }'), 'year-ago view fits below zero');
   assert.ok(src.includes('sessionStorage.setItem(SCALEKEY'), 'the scale is kept for the session');
 });
