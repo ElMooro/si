@@ -179,13 +179,14 @@
     $('sb-lack').innerHTML = (b.lack || []).slice(0, 8).map(function (x) { return row(esc(cap(x[0])), many(x[1], 'time')); }).join('') || row('Nothing.');
   }
   var UPDOWN = { recession: ['more likely', 'less likely'], yield_10y: ['higher', 'lower'], junk_spread: ['wider', 'narrower'] };
+  function by(v, id) { return !ok(v) ? '–' : id === 'recession' ? Math.round(v) + '% had one' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + (id === 'yield_10y' || id === 'junk_spread' ? ' points' : '%'); }
   function now(L) {
     var N = L.filter(function (x) { return x['for'] + x.against; }), good = L.filter(function (x) { return x.record && x.record.works; });
     $('sb-now-note').textContent = N.length ? 'How many of your ideas have their sign on today, and which way they point. Blue says higher, orange says lower. ' + (good.length ? 'Listening to this count worked in the past for ' + list(good.map(function (x) { return lower(x.name); })) + '; for the others it did no better than luck.' : 'Listening to this count did no better than luck in the past, so it touches no prediction.') : 'None of your ideas has its sign on today.';
     $('sb-now').innerHTML = N.map(function (x) {
       var w = UPDOWN[x.id] || ['higher', 'lower'], f = Math.round(100 * x.share), s = x.share >= .6 ? 'Says ' + w[0] : x.share <= .4 ? 'Says ' + w[1] : 'Split', r = x.record;
       return '<button type="button" class="sb-v' + (S.bv === x.id ? ' on' : '') + '" data-v="' + x.id + '" aria-expanded="' + (S.bv === x.id) + '"><span>' + esc(x.name) + '</span><div>' + (x['for'] ? '<i class="f" style="flex:' + Math.max(f, 6) + '">' + x['for'] + '</i>' : '') + (x.against ? '<i class="a" style="flex:' + Math.max(100 - f, 6) + '">' + x.against + '</i>' : '') + '</div><span class="ap-p' + (r && r.works ? ' ok' : '') + '">' + s + '</span></button>' +
-        (S.bv === x.id ? '<div class="ap-card sc-d">' + x.signs.map(function (g) { return row(esc(g[0]), g[1] > 0 ? w[0] : w[1], 'in ' + many(g[2], 'note')); }).join('') + (r ? row('Since 1996, when more of your signs said ' + w[0], (r.up == null ? '–' : r.up), 'the usual change after that; ' + (r.down == null ? '–' : r.down) + ' when more said ' + w[1] + '. ' + (r.works ? 'Too large for luck' : 'Not more than luck gives')) : '') + '</div>' : '');
+        (S.bv === x.id ? '<div class="ap-card sc-d">' + x.signs.map(function (g) { return row(esc(g[0]), g[1] > 0 ? w[0] : w[1], 'in ' + many(g[2], 'note')); }).join('') + (r ? row('Since 1996, after months when more signs said ' + w[0], by(r.up, x.id), 'against ' + by(r.down, x.id) + ' after the other months. ' + (r.works ? 'Too large for luck' : 'Not more than luck gives')) : '') + '</div>' : '');
     }).join('');
     $('sb-now').onclick = function (e) { var t = e.target.closest('[data-v]'); if (t) { var k = t.getAttribute('data-v'); S.bv = S.bv === k ? null : k; now(L); } };
   }
