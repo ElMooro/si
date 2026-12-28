@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+import math
 import html
 import json
 import re
@@ -556,7 +557,9 @@ def luck(rule, data, tg):
     away = [np.minimum(np.arange(len(p)), len(p) - np.arange(len(p))) >= 12 for p in parts]
     ok = away[0][:, None] | away[1][None, :]                              # at least one half moved a year or more
     seen = say(float(f @ v))
-    return round(float(((say(sums[ok]) >= seen - 1e-12).sum() + 1) / (ok.sum() + 1)), 6)
+    got = say(sums[ok])
+    share, z = ((got >= seen - 1e-12).sum() + 1) / (ok.sum() + 1), (seen - got.mean()) / max(got.std(), 1e-9)
+    return round(float(max(share, .5 * math.erfc(z / 2 ** .5))), 6)       # neighbouring places are near copies, so the share alone can look surer than it is
 
 
 def check(text, when=None, source=None, data=None):
