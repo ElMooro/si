@@ -58,6 +58,9 @@
   COLORS.forEach(function (c) { CO[c[0]] = c; G["c:" + c[0]] = [c[1], '<path fill="currentColor" d="M5 5.5h14l-4 6.5 4 6.500H5z"/>']; });
   function color(x) { var m = x.co ? [0, x.co] : /^(red|blue|green|orange|purple|cyan|pink) list$/i.exec(x.n || ""); m = m && m[1].toLowerCase(); return m && CO[m] ? m : ""; }
   function sign(x) { var c = color(x); return c ? "c:" + c : x.g; }
+  /* the name he gave a list (jh-names.js), else its own; what a list is about is always read from its own name */
+  function lid(x) { var c = color(x); return c ? "c:" + c : String(x.id); }
+  function nm(x) { var N = root.JHNames, u = x.n0 || x.n || ""; return N && N.l && N.l(lid(x)) || u; }
   function code(x) { var c = color(x); return c ? CO[c][2] : x.t; }
   function cap(w) { return w.charAt(0).toUpperCase() + w.slice(1); }
   /* his main warning lists, on the bar from the first day */
@@ -95,7 +98,7 @@
   }
   function tip(x) {
     var s = state(x), c = call(x);
-    return x.n + "\n" + (said(x) ? (x.ask ? x.ask + "\n" : "") + said(x) + (votes(x) ? " (" + votes(x) + " of " + x.r + " tickers)" : "") + "\n" + (x.dp ? x.dp[0].split(". ").slice(1).join(". ") + "\n" : "") : c ? "The call: " + c.w + " (" + votes(x) + " of " + x.r + " tickers)\n" : "") + (x.v == null ? s.w : s.w + ", " + x.v + " of 100" + (x.a != null ? " (" + x.a + " a month ago)" : "")) + (x.vd && VERDICT[x.vd] ? "\nRecord: " + VERDICT[x.vd].toLowerCase() : "");
+    return nm(x) + (nm(x) !== (x.n0 || x.n) ? "\n" + (x.n0 || x.n) : "") + "\n" + (said(x) ? (x.ask ? x.ask + "\n" : "") + said(x) + (votes(x) ? " (" + votes(x) + " of " + x.r + " tickers)" : "") + "\n" + (x.dp ? x.dp[0].split(". ").slice(1).join(". ") + "\n" : "") : c ? "The call: " + c.w + " (" + votes(x) + " of " + x.r + " tickers)\n" : "") + (x.v == null ? s.w : s.w + ", " + x.v + " of 100" + (x.a != null ? " (" + x.a + " a month ago)" : "")) + (x.vd && VERDICT[x.vd] ? "\nRecord: " + VERDICT[x.vd].toLowerCase() : "");
   }
   function href(x) { return PAGE + "#l=" + encodeURIComponent(x.id); }
 
@@ -108,7 +111,7 @@
   function keep(p) { p = tidy(p); p.ts = Date.now(); write(p); heard.forEach(function (f) { f(p); }); }
   /* the same order from his other computer, his phone or his account: the newer one stays */
   function take(rec) { var p = tidy(rec); if (p.ts <= pins().ts) return false; write(p); return true; }
-  function predicts(x) { return /predict/i.test(x.n || ""); }
+  function predicts(x) { return /predict/i.test(x.n0 || x.n || ""); }
   /* his own order first; what he never moved keeps its usual place after the icon it usually follows */
   function ordered(usual, his) {
     var out = his.filter(function (id, i) { return usual.indexOf(id) >= 0 && his.indexOf(id) === i; });
@@ -140,8 +143,8 @@
   function icons(doc) {
     var by = {}, usual = [];
     function add(o) { by[o.id] = o; usual.push(o.id); }
-    colors(doc).forEach(function (x) { var c = color(x); add({ id: "c:" + c, g: "c:" + c, x: x, b: CO[c][2], label: cap(c), n: x.m || x.r, tip: cap(c) + " color tag, " + (x.m || x.r) + " tickers\n" + tip(x).split("\n").slice(1).join("\n") }); });
-    onBar(doc).forEach(function (x) { add({ id: "l:" + x.id, g: x.g, x: x, b: x.t, label: x.n, tip: tip(x) }); });
+    colors(doc).forEach(function (x) { var c = color(x); add({ id: "c:" + c, g: "c:" + c, x: x, b: CO[c][2], label: root.JHNames && root.JHNames.l && root.JHNames.l("c:" + c) || cap(c), n: x.m || x.r, tip: cap(c) + " color tag, " + (x.m || x.r) + " tickers\n" + tip(x).split("\n").slice(1).join("\n") }); });
+    onBar(doc).forEach(function (x) { add({ id: "l:" + x.id, g: x.g, x: x, b: x.t, label: nm(x), tip: tip(x) }); });
     kinds(doc).forEach(function (k) { add({ id: "k:" + k[0], g: k[0], k: k[0], b: String(k[2]), label: k[1], n: k[2], tip: k[1] + ", " + k[2] + " lists" }); });
     return ordered(usual, pins().all).map(function (id) { return by[id]; });
   }
@@ -177,12 +180,12 @@
     onBar(doc).forEach(function (x) { p[x.id] = 1; });
     var L = (doc.lists || []).filter(function (x) {
       if (open !== "ALL" && open !== "WL" && open !== "REC" && !inKind(x, open) && !words.length) return false;
-      var t = (x.n + " " + x.l + " " + x.t).toLowerCase();
+      var t = (nm(x) + " " + (x.n0 || x.n) + " " + x.l + " " + x.t).toLowerCase();
       return words.every(function (w) { return t.indexOf(w) >= 0; });
     }).sort(function (a, b) { return rank(a) - rank(b) || (a.n < b.n ? -1 : 1); });
     return L.map(function (x) {
       var s = state(x);
-      return '<div class="wr-r"><button type="button" class="wr-o" data-wr-l="' + esc(x.id) + '" title="' + esc(tip(x)) + '">' + tile(x) + '<span class="wr-n">' + esc(x.n) + "<em>" + (x.vd === "before" ? '<strong>Came before</strong> · ' : "") + esc(said(x) || (call(x) ? call(x).w : s.w)) + '</em></span><span class="wr-v" style="color:' + s.c + '">' + (x.v == null ? "–" : x.v) + "</span></button>" +
+      return '<div class="wr-r"><button type="button" class="wr-o" data-wr-l="' + esc(x.id) + '" title="' + esc(tip(x)) + '">' + tile(x) + '<span class="wr-n">' + esc(nm(x)) + "<em>" + (x.vd === "before" ? '<strong>Came before</strong> · ' : "") + esc(said(x) || (call(x) ? call(x).w : s.w)) + '</em></span><span class="wr-v" style="color:' + s.c + '">' + (x.v == null ? "–" : x.v) + "</span></button>" +
         (color(x) ? '<span class="wr-p"></span></div>' : '<button type="button" class="wr-p' + (p[x.id] ? " on" : "") + '" data-wr-pin="' + esc(x.id) + '" title="' + (p[x.id] ? "Take its icon off the bar" : "Put its icon on the bar") + '" aria-label="' + (p[x.id] ? "Unpin" : "Pin") + '"><svg viewBox="0 0 24 24" width="14" height="14" fill="' + (p[x.id] ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/></svg></button></div>');
     }).join("") || '<div class="wr-none">No list by that name.</div>';
   }
@@ -297,7 +300,7 @@
     function load() {
       return o.load().then(function (doc) { if (doc && Array.isArray(doc.lists) && doc.lists.length) { S.doc = doc; draw(); if (S.open && !S.q) inside(); } return !!S.doc; }).catch(function () { return false; });
     }
-    function again() { draw(); if (S.doc && S.open === "WL" && !S.q) inside(); }
+    function again(all) { draw(); if (S.doc && S.open && (all || S.open === "WL" && !S.q)) inside(); }
     var tries = 0;
     if (!o.lazy) { (function more() { load().then(function (ok) { if (!ok && ++tries < 6) setTimeout(more, 5000 * tries); }); })(); setInterval(load, 3600000); }
     return { close: function () { if (S.open) panel(null); }, show: function (k) { if (S.doc && S.open !== k) panel(k); }, reload: load, redraw: again, state: S };
@@ -317,7 +320,7 @@
     d.addEventListener("pointerdown", function (e) { if (!pn.hidden && !pn.contains(e.target) && !bar.contains(e.target)) m.close(); });
     listen(m);
   }
-  function listen(m) { try { root.addEventListener("jh-usersync", function (e) { if (e.detail && e.detail.key === "watchicons") m.redraw(); }); } catch (e) {} }
+  function listen(m) { if (root.JHNames && root.JHNames.on) root.JHNames.on(function () { m.redraw(true); }); try { root.addEventListener("jh-usersync", function (e) { if (e.detail && e.detail.key === "watchicons") m.redraw(); }); } catch (e) {} }
   /* every other page of the site, phone too: the same menu behind a handle at the right edge, as GO's is at the left. jh-nav-drawer.js starts it. */
   var side = null;
   function menu() {
@@ -352,7 +355,7 @@
     if (/[#&]wl\b/.test(root.location.hash)) open();
     return side;
   }
-  var api = { version: "3.0.0", DOC: DOC, PAGE: PAGE, PINS: PINS, MAIN: MAIN, GROUPS: G, COLORS: COLORS, CSS: CSS, VERDICT: VERDICT, esc: esc, svg: svg, rgb: rgb, color: color, colors: colors, sign: sign, code: code, state: state, call: call, said: said, votes: votes, ABOUT: ABOUT, tile: tile, tip: tip, href: href, icons: icons, onBar: onBar, kinds: kinds, inKind: inKind, arrange: arrange, settle: settle, usual: usual, pins: pins, tidy: tidy, take: take, onKeep: function (f) { heard.push(f); }, predicts: predicts, ordered: ordered, pin: pin, railHtml: railHtml, tilesHtml: tilesHtml, panelHtml: panelHtml, panelRows: panelRows, mount: mount, menu: menu };
+  var api = { version: "3.1.0", lid: lid, nm: nm, DOC: DOC, PAGE: PAGE, PINS: PINS, MAIN: MAIN, GROUPS: G, COLORS: COLORS, CSS: CSS, VERDICT: VERDICT, esc: esc, svg: svg, rgb: rgb, color: color, colors: colors, sign: sign, code: code, state: state, call: call, said: said, votes: votes, ABOUT: ABOUT, tile: tile, tip: tip, href: href, icons: icons, onBar: onBar, kinds: kinds, inKind: inKind, arrange: arrange, settle: settle, usual: usual, pins: pins, tidy: tidy, take: take, onKeep: function (f) { heard.push(f); }, predicts: predicts, ordered: ordered, pin: pin, railHtml: railHtml, tilesHtml: tilesHtml, panelHtml: panelHtml, panelRows: panelRows, mount: mount, menu: menu };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.JHWatchRail = api;
   if (root.document && root.document.addEventListener) { if (root.document.readyState === "loading") root.document.addEventListener("DOMContentLoaded", chart); else chart(); }

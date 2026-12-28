@@ -172,7 +172,7 @@
     }, 1500);
   }
   function applyDoc(x) {
-    applying = true; D = fill(x); snapFlags(); sel = {}; anchor = null;
+    applying = true; D = fill(x); snapFlags(); takeNames(); sel = {}; anchor = null;
     try { root.localStorage.setItem(storeKey(), JSON.stringify(D)); } catch (e) {}
     applying = false; QT = {}; render();
     try { root.dispatchEvent(new CustomEvent("jh-tvwl-changed")); } catch (e) {}
@@ -227,7 +227,32 @@
       if (m === "pull") { A.get("chart-watchlist").then(function (x) { if (x && x.doc) { x.doc.notes = mergeNotes(x.doc.notes, D.notes); applyDoc(x.doc); toast("Reloaded from your account"); } else toast("Nothing saved in the account yet"); }); }
     });
   }
-  function aliasOf(id) { return (D.alias && id && D.alias[String(id).toUpperCase()]) || ""; }
+  /* the names he gave anywhere in JustHodl (jh-names.js, 2026-12-28): the newer one stands here too, for tickers, for his TradingView
+     lists and for the seven colours. Names given here before that store existed go into it once. */
+  function takeNames() {
+    var N = root.JHNames; if (!N || !N.seed || !D) return false;
+    var was = JSON.stringify([D.alias, D.order.map(function (id) { return D.lists[id] && D.lists[id].name; })]);
+    D.alias = D.alias || {};
+    Object.keys(D.alias).forEach(function (k) { if (!N.has("t", k)) N.seed("t", k, D.alias[k]); });
+    N.all().forEach(function (x) { if (x.k === "t") D.alias[x.id] = x.n; });
+    Object.keys(D.alias).forEach(function (k) { if (N.has("t", k) && !N.t(k)) delete D.alias[k]; });
+    Object.keys(D.lists).forEach(function (id) {
+      var L = D.lists[id]; if (!/^tv\d+$/.test(id) || !L) return;
+      var n = N.l(id.slice(2)); if (n) { if (!L.tvName) L.tvName = L.name; L.name = n; } else if (L.tvName) { L.name = L.tvName; delete L.tvName; }
+    });
+    return JSON.stringify([D.alias, D.order.map(function (id) { return D.lists[id] && D.lists[id].name; })]) !== was;
+  }
+  function colourName(c) { return root.JHNames && root.JHNames.l && root.JHNames.l("c:" + c) || c.charAt(0).toUpperCase() + c.slice(1) + " list"; }
+  function aliasOf(id) {
+    var N = root.JHNames, n; if (N && N.has && id) { n = N.t(id); if (n || N.has("t", id)) return n; }
+    return (D.alias && id && D.alias[String(id).toUpperCase()]) || "";
+  }
+  function hookNames(n) {
+    var N = root.JHNames;
+    if (N && N.on && N.set) { N.on(function () { if (!D) return; if (takeNames()) save(); QT = {}; render(); }); if (takeNames()) save(); render(); return; }
+    if (n === 4 && !doc.querySelector("script[src*='jh-names.js']")) { var sc = doc.createElement("script"); sc.src = "/jh-names.js?v=20261228-1"; (doc.head || doc.documentElement).appendChild(sc); }
+    if (n < 80) setTimeout(function () { hookNames(n + 1); }, 250);
+  }
   function disp(id) { return aliasOf(id) || short(id); }
   var INFO_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>';
   // Stocks and funds get the overview page; macro series, spreads, futures and FX do not.
@@ -241,7 +266,7 @@
     return null;
   }
   function openInfo(id) { var t = infoTarget(id); if (t) root.open("/symbol.html?s=" + encodeURIComponent(t), "_blank", "noopener"); }
-  function listName(id) { var l = D.lists[id]; return l ? l.name : /^flag:/.test(id) ? id.charAt(5).toUpperCase() + id.slice(6) + " list" : id; }
+  function listName(id) { var l = D.lists[id]; return l ? l.name : /^flag:/.test(id) ? colourName(id.slice(5)) : id; }
   function toggleStar(id) {
     if (!id) return;
     var i = D.stars.indexOf(id);
@@ -262,7 +287,8 @@
   function setAlias(id, name) {
     var k = String(id || "").toUpperCase(); if (!k) return;
     name = String(name || "").trim().slice(0, 80);
-    if (name && name.toUpperCase() !== short(id).toUpperCase()) D.alias[k] = name; else delete D.alias[k];
+    if (name && name.toUpperCase() !== short(id).toUpperCase()) D.alias[k] = name; else { delete D.alias[k]; name = ""; }
+    if (root.JHNames && root.JHNames.set) root.JHNames.set("t", k, name);
     save(); render();
     try { root.dispatchEvent(new CustomEvent("jh-tvwl-changed")); } catch (e) {}
   }
@@ -272,7 +298,7 @@
     dlg("Rename & colour tag", '<div class="ed" style="padding:4px 20px 18px">' +
       '<label for="jhwl-al">Your name for this symbol</label><input id="jhwl-al" type="text" maxlength="80" value="' + esc(cur0) + '" placeholder="' + esc(short(id)) + '" style="width:100%;box-sizing:border-box">' +
       '<label>Colour tag</label><div class="sw"><i data-c="" class="' + (!fl0 ? "on" : "") + '" style="background:#363a45" title="No tag">×</i>' + FLAGS.map(function (f) { return '<i data-c="' + f[0] + '" class="' + (fl0 === f[0] ? "on" : "") + '" style="background:' + f[1] + '" title="' + f[0] + '"></i>'; }).join("") + "</div>" +
-      '<div class="src">Data is still pulled from <b>' + esc(id) + "</b>" + (nm ? " — " + esc(nm) : "") + ". The name is used in this watchlist, the details panel and symbol search.</div>" +
+      '<div class="src">Data is still pulled from <b>' + esc(id) + "</b>" + (nm ? " — " + esc(nm) : "") + ". The name shows everywhere in JustHodl, on all your devices.</div>" +
       '<div class="ft" style="padding:14px 0 0"><button type="button" data-save>Save</button><button type="button" class="sec" data-reset>Use original name</button></div></div>',
       function (d, close) {
         var inp = d.querySelector("#jhwl-al"), fl = fl0;
@@ -479,7 +505,7 @@
   function cur() {
     if (D.active && /^flag:/.test(D.active)) {
       var col = D.active.slice(5);
-      return { id: D.active, name: (col.charAt(0).toUpperCase() + col.slice(1)) + " list", items: Object.keys(D.flags).filter(function (s) { return D.flags[s] === col; }), flag: col };
+      return { id: D.active, name: colourName(col), items: Object.keys(D.flags).filter(function (s) { return D.flags[s] === col; }), flag: col };
     }
     return D.lists[D.active] || D.lists[D.order[0]] || null;
   }
@@ -1599,7 +1625,7 @@
       (D.stars.length ? '<div class="lab">Favourites</div>' + D.stars.filter(function (id) { return D.lists[id] || /^flag:/.test(id); }).map(function (id) { return '<button data-m="go" data-id="' + esc(id) + '">★ ' + esc(listName(id)) + "</button>"; }).join("") : "") + "<hr>" +
       (L && !L.flag ? '<button data-m="addsec">Add section</button><hr>' : "") +
       '<button data-m="share">Copy list to clipboard</button>' +
-      (L && !L.flag ? '<button data-m="copy">Make a copy…</button><button data-m="rename">Rename…</button>' : "") +
+      (L && !L.flag ? '<button data-m="copy">Make a copy…</button><button data-m="rename">Rename…</button>' : L ? '<button data-m="rename">Rename…</button>' : "") +
       '<button data-m="clear">Clear list</button>' +
       (L && !L.flag ? '<button data-m="delete">Delete list</button>' : "") +
       "<hr>" +
@@ -1616,7 +1642,10 @@
       else if (m === "addsec") { var n = root.prompt("Section name", "NEW SECTION"); if (n) { L.items.unshift("###" + n.trim().toUpperCase()); save(); render(); } }
       else if (m === "share") { var t = exportText(L); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast("Copied " + L.items.filter(function (s) { return !isSec(s); }).length + " symbols"); }, function () { root.prompt("Copy the list", t); }); }
       else if (m === "copy") { var n2 = root.prompt("Name of the copy", L.name + " (copy)"); if (n2) { var id = addList(n2, L.items, { front: true }); setActive(id); } }
-      else if (m === "rename") { var n3 = root.prompt("Rename list", L.name); if (n3 && n3.trim()) { L.name = n3.trim(); save(); render(); } }
+      else if (m === "rename") { var n3 = root.prompt("Rename list", L.name); if (n3 && n3.trim()) {
+        if (L.flag) { if (root.JHNames && root.JHNames.set) root.JHNames.set("l", "c:" + L.flag, n3.trim()); render(); }
+        else { if (/^tv\d+$/.test(L.id) && root.JHNames && root.JHNames.set) { if (!L.tvName) L.tvName = L.name; root.JHNames.set("l", L.id.slice(2), n3.trim() === L.tvName ? "" : n3.trim()); } L.name = n3.trim(); save(); render(); }
+      } }
       else if (m === "clear") { if (root.confirm("Remove all symbols from " + L.name + "?")) { if (L.flag) Object.keys(D.flags).forEach(function (s) { if (D.flags[s] === L.flag) delete D.flags[s]; }); else L.items = []; save(); render(); } }
       else if (m === "delete") deleteList(L.id);
       else if (m === "new") { var n4 = root.prompt("New list name", "Watchlist"); if (n4 && n4.trim()) { var nid = addList(n4.trim(), [], { front: true }); setActive(nid); } }
@@ -1732,7 +1761,7 @@
           items = [];
           if (tab === "flag" || (tab === "all" && !pickMode)) FLAGS.forEach(function (c) {
             var n = Object.keys(D.flags).filter(function (s) { return D.flags[s] === c[0]; }).length;
-            var nm = c[0].charAt(0).toUpperCase() + c[0].slice(1) + " list";
+            var nm = colourName(c[0]);
             if (!q || nm.toLowerCase().indexOf(q) >= 0) items.push({ id: "flag:" + c[0], name: nm, n: n, sw: c[1] });
           });
           if (tab !== "flag") D.order.forEach(function (id) {
@@ -1994,6 +2023,7 @@
       setActive("flag:" + m[1]);
       var w = doc.getElementById("watch"); if (w) w.classList.add("jhwl-on"); if (root.jhWatchSet) root.jhWatchSet(true);
     })(0);
+    hookNames(0);
     (function hookAcct(n) {
       if (root.JHAccountSync) { root.JHAccountSync.onChange(function (u) { onAccount(u); }); var u0 = root.JHAccountSync.user(); if (u0) onAccount(u0); return; }
       if (n < 80) setTimeout(function () { hookAcct(n + 1); }, 250);

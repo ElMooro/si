@@ -410,6 +410,9 @@
     { id: "FEDPLAN", n: "Fed purchase schedule · dates, maturities, largest sizes", g: "Rates, credit & plumbing", href: "/fed-buying.html#s-plan" },
     { id: "FEDHIST", n: "Fed Treasury holdings · since the 1990s, change on a year", g: "Rates, credit & plumbing", href: "/fed-buying.html#s-hist" },
     { id: "FEDPROG", n: "Fed buying programmes · QE1 to today and what markets did", g: "Rates, credit & plumbing", href: "/fed-buying.html#s-prog" },
+    { id: "FEDREPO", n: "Fed repo · cash lent today, every day since 2000, balance since 1945", g: "Rates, credit & plumbing", href: "/fed-buying.html#s-repo" },
+    { id: "FEDRRP", n: "Fed reverse repo · cash parked today, by whom, since 1996", g: "Rates, credit & plumbing", href: "/fed-buying.html#s-rrp" },
+    { id: "FEDSWAP", n: "Fed dollar swaps · who has dollars out, every central bank since 2007", g: "Rates, credit & plumbing", href: "/fed-buying.html#s-swaps" },
     { id: "TNSE", n: "Treasury and funding stress", g: "Rates, credit & plumbing", href: "/treasury-noise.html" },
     { id: "TPRM", n: "Term premium", g: "Rates, credit & plumbing", href: "/term-premium.html" },
     { id: "PDLR", n: "Primary dealers", g: "Rates, credit & plumbing", href: "/primary-dealers.html" },
@@ -546,6 +549,9 @@
     { id: "WDAT", n: "Data providers and world data map", g: "System", href: "/data.html" },
     { id: "DIRP", n: "Directory · every page", g: "System", href: "/directory.html" },
     { id: "AIDK", n: "AI desk", g: "System", href: "/ai.html" },
+    { id: "ASK", n: "My assistant · ask it a question, send it to research, give it a project", g: "Ideas & discovery", href: "/assistant.html" },
+    { id: "MYAI", n: "My AI model · what it learned today and up until now, and whether it got better", g: "Ideas & discovery", href: "/ai-progress.html" },
+    { id: "YT", n: "YouTube transcripts · paste a link, read and copy what is said", g: "Ideas & discovery", href: "/brain.html#yt-box" },
     { id: "PRED", n: "Market AI · today's odds, asset classes, stocks and ETFs, its record", g: "Ideas & discovery", href: "/ai.html#mai" },
     { id: "BRAN", n: "Brain", g: "System", href: "/brain.html" },
     { id: "BRNC", n: "Brain compiler", g: "System", href: "/brain-compiler.html" },
@@ -962,11 +968,20 @@
     }
   } catch (e) {}
 
+  /* the names he gives his tickers and lists stand on every page GO is on: jh-names.js (Khalid, 2026-12-28) */
+  try {
+    if (!window.JHNames && !document.querySelector("script[src*='jh-names.js']")) {
+      var nj = document.createElement("script");
+      nj.src = "/jh-names.js?v=20261228-1"; nj.async = false;
+      (document.head || document.documentElement).appendChild(nj);
+    }
+  } catch (e) {}
+
   /* an icon for each of his TradingView watchlists on the right side, opposite GO (Khalid, 2026-12-26): jh-watch-rail.js */
   try {
     if (!window.JHWatchRail && !window.jhDesktop && document.getElementById("rrail") && !document.querySelector("script[src*='jh-watch-rail.js']")) {
       var wr = document.createElement("script");
-      wr.src = "/jh-watch-rail.js?v=20261226-3";
+      wr.src = "/jh-watch-rail.js?v=20261228-2";
       wr.defer = true;
       (document.head || document.documentElement).appendChild(wr);
     }

@@ -353,7 +353,7 @@
         e = map[k] = { id: id, U: k, B: bare.toUpperCase(), name: nm ? nm[0] : "", type: nm ? nm[1] : "", lists: [] };
         e.N = e.name.toUpperCase();
       }
-      var al = D && D.alias ? D.alias[k] : ""; // the user's preferred name for this symbol (watchlist "Rename")
+      var N = root.JHNames, al = N && N.t && (N.t(id) || N.has("t", id)) ? N.t(id) : D && D.alias ? D.alias[k] : ""; // the user's preferred name for this symbol (watchlist "Rename")
       if (al) { e.alias = al; e.A = al.toUpperCase(); }
       if (list && e.lists.indexOf(list) < 0) e.lists.push(list);
     }
@@ -362,6 +362,7 @@
     var files = root.JH_FILE_NAMES || {}; // CSV/JSON files the user imported (jh-chart-import.js)
     Object.keys(files).forEach(function (s) { names[s] = files[s]; put(s, "Your files"); });
     Object.keys(names).forEach(function (s) { put(s, null); });
+    if (root.JHNames && root.JHNames.all) root.JHNames.all().forEach(function (x) { if (x.k === "t") put(x.id, null); });
     WLX = Object.keys(map).map(function (k) { return map[k]; });
     return WLX;
   }
@@ -372,6 +373,7 @@
     return wlxLoading;
   }
   root.addEventListener && root.addEventListener("jh-tvwl-changed", function () { if (root.JH_WL_NAMES) buildWLX(); });
+  root.addEventListener && root.addEventListener("jh-names", function () { if (root.JH_WL_NAMES) buildWLX(); });
   function wordsOf(s) { return String(s || "").toUpperCase().split(/[^A-Z0-9&!.]+/).filter(Boolean); }
   function localWatch(q, alts, limit) {
     if (!WLX) return [];
