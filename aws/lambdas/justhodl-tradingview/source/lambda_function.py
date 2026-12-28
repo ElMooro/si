@@ -69,7 +69,7 @@ FMP_KEY = managed_secret(('FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
 POLY_KEY = os.environ.get("POLYGON_KEY", "")
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT_KEY = "data/tradingview.json"
-MARKER = "tradingview-vault v3.37.1 replayable market observations and dated comparisons"
+MARKER = "tradingview-vault v3.38.0 replayable market observations and dated comparisons"
 JPLG_CONTRACT = "boj-loan-growth-yoy.v1"
 
 s3 = boto3.client("s3")
@@ -113,7 +113,7 @@ ALIASES = {
     "USIRYY": "yoy:CPIAUCSL", "JPIRYY": "yearly:JPIRYY",
     "USGDPYY": "yoy:GDPC1", "CNIRYY": "yoy:CHNCPIALLMINMEI",
     "DEIRYY": "yoy:DEUCPIALLMINMEI", "EUIRYY": "yoy:CP0000EZ19M086NEST",
-    "USMPRYY": "yoy:PPIACO", "USHPIYY": "yoy:CSUSHPINSA",
+    "USMPRYY": "yoy:IPMAN", "USHPIYY": "yoy:CSUSHPINSA",
     "CNGDPYY": "yearly:CNGDPYY", "JPGDPYY": "yoy:JPNRGDPEXP",
     "EUGDPYY": "yoy:CLVMNACSCAB1GQEA19", "FIGDPYY": "yoy:CLVMNACSCAB1GQFI",
     "CLGDPYY": "yearly:CLGDPYY", "CNPPIYY": "none:the statistics office's newest release could not be read",
@@ -357,7 +357,8 @@ def resolve_yearly_row(row, cached, now, level_id=None):
         row.update(yearly_rows.row_of(symbol, hit))
         if row["prev"] is None and yearly_rows.next_after(cached, row):
             row["prev"] = cached["value"]       # a release carries one reading: the one before it is the row's own last
-    elif str(cached.get("resolved_via") or "").startswith("yearly:") and yearly_rows.current(cached, now.date()):
+    elif str(cached.get("resolved_via") or "").startswith("yearly:") and yearly_rows.current(cached, now.date()) and \
+            (not cached.get("definition") or str(cached["definition"]).startswith(yearly_rows.NAMES[yearly_rows.split(symbol)[1]])):   # 3.38.0: a row kept under another measure's name is read again
         row.update({k: v for k, v in cached.items() if k not in ("note_snippet", "note_text", "exchanges", "note_ids", "n_notes")})
         row["cached"] = True                # its bank did not answer today: the last official reading stays while it is current
         _YEARLY["done"].add(symbol)
@@ -1211,6 +1212,8 @@ def _tefeed_try(row):
     if not row.get("from_watchlist") and ":" in str(row.get("symbol")):
         return None
     sym = str(row.get("symbol") or "")
+    if sym.endswith("MPRYY"):
+        return None   # 3.38.0: the feed files producer prices under MPRYY; the rows mean manufacturing production
     if not _TE:
         try:
             d3 = json.loads(s3.get_object(
@@ -1287,6 +1290,12 @@ def _dict_try(row):
             or _symfeed_try(row) or _cotfeed_try(row))
 
 
+def _price_reading(c):
+    """3.38.0: does a kept row carry producer prices (the old MPRYY mix-up: IMF PPI, OECD PITGND01, PPIACO, a price index)?"""
+    words = " ".join(str(c.get(k) or "") for k in ("source", "definition", "series_id", "resolved_via", "adapter")).lower()
+    return any(w in words for w in ("ppi", "pitgnd01", "producer price", "producer prices", "imf:ppi", "family:mpryy"))
+
+
 def _family_try(row):
     if row.get("symbol") == "JPLG":
         return None  # JPLG is BOJ YoY; family:LG is an IMF loan LEVEL.
@@ -1312,8 +1321,8 @@ def _family_try(row):
     if not hit:
         return None
     val, asof = hit
-    if f == "MPRYY" and val < -60:
-        return None  # a new base year read as a collapse (Angola, -87%)
+    if f == "MPRYY":
+        return None  # 3.38.0: the MPRYY family (IMF PPI, OECD PITGND01) is producer prices; the rows mean manufacturing PRODUCTION
     return {"status": "LIVE", "value": val,
             "source": src + " (family)", "asof": asof,
             "adapter": "family:" + f}
@@ -1912,6 +1921,8 @@ def lambda_handler(event, context):
             continue
         if sym.endswith("MPRYY") and isinstance(c.get("value"), (int, float)) and c["value"] < -60:
             c = {}                          # a new base year kept as a collapse (Angola)
+        if sym.endswith("MPRYY") and _price_reading(c):
+            c = {}                          # 3.38.0: a producer price reading kept on a manufacturing production row is read again
         fetched_at = c.get("fetched_at")
         fresh_days = CADENCE.get(row["cadence"], 0)
         if not force and fetched_at:
@@ -2137,7 +2148,7 @@ def lambda_handler(event, context):
 
     out = {
         "engine": "justhodl-tradingview",
-        "version": "3.37.1",
+        "version": "3.38.0",
         "price_observation_refresh": {"contract": price_model.CONTRACT, "generated_at": _PRICE_LEVELS.clock().isoformat(),
             "updated_instruments": sorted(":".join(k) for k,v in _PRICE_LEVELS.memo.items() if v),
             "failures": _PRICE_LEVELS.failures, "source_requests": _PRICE_LEVELS.requests},

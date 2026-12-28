@@ -95,7 +95,7 @@ def lambda_handler(event, context):
 
     n0 = len(bus)
     for fam, d2 in fams.items():
-        if not isinstance(d2, dict):
+        if not isinstance(d2, dict) or fam == "MPRYY":    # 2026-12-28: that family is producer prices; MPRYY means manufacturing production
             continue
         for cc, pair in d2.items():
             k = str(cc) + str(fam)

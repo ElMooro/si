@@ -23,7 +23,7 @@ import yearly_rows
 import yearly_web
 import yield_rows
 from evidence_store import capture, read_verified
-FUNCTIONS = {"boj_yoy", "resolve_jplg_row", "_family_try", "resolve_curated_yoy_row", "resolve_published_yoy_row", "resolve_yearly_row", "yearly_hit", "carry_on", "fred_yoy"}
+FUNCTIONS = {"boj_yoy", "resolve_jplg_row", "_family_try", "resolve_curated_yoy_row", "resolve_published_yoy_row", "resolve_yearly_row", "yearly_hit", "carry_on", "fred_yoy", "_price_reading"}
 NOW = datetime(2026, 9, 9, tzinfo=timezone.utc)
 ALIAS = "boj:MD11:DLCLAADBLTTO|MD11:DLCLBADBLTTO"
 CONTRACT = "boj-loan-growth-yoy.v1"
@@ -246,6 +246,12 @@ def test_other_countries_growth_must_equal_the_world_banks_year_and_never_a_leve
     assert env["resolve_yearly_row"](row, kept, NOW, "NGDPRSAXDCKRQ") and row["value"] == 3.4 and row["cached"]
     row = {"symbol": "KRGDPYY"}
     assert env["resolve_yearly_row"](row, {**kept, "observation_date": "2025-07-01"}, NOW, "NGDPRSAXDCKRQ") and row["value"] is None
+    # 3.38.0: MPRYY is manufacturing PRODUCTION: a producer price row kept from before is not carried on, and its plans read output
+    assert all("PRMNTO01" in p[1] for p in yearly_rows.plans("JPMPRYY")) and yearly_rows.plans("CNMPRYY") == [] and yearly_rows.plans("USMPRYY") == []
+    price_kept = {"value": 7.7, "observation_date": "2026-10-01", "frequency": "M", "resolved_via": "yearly:ns-japan:0703040400000030010.M", "status": "LIVE",
+                  "definition": "Producer prices, change on a year earlier (Bank of Japan producer price index)"}
+    assert not env["resolve_yearly_row"]({"symbol": "JPMPRYY"}, price_kept, NOW), "a producer price reading is not kept on a manufacturing production row"
+    assert env["_price_reading"]({"source": "oecd:MEI PITGND01 (family)"}) and not env["_price_reading"]({"source": "oecd:JPNPRMNTO01GYSAM"})
 
 
 def test_the_oecd_table_is_read_for_one_country_and_one_measure():

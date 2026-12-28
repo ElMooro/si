@@ -30,12 +30,14 @@ KEI_INDUSTRY = set("AT BE BR CA CH CL CO CZ DE DK EE ES FI FR GB GR HU IE IL IN 
 KEI_RETAIL = set("AT BE CA CH CO CZ DK EE ES FI GB GR HU IE IL IT KR LT LU LV NL NO NZ PL PT SI SK TR ZA".split())   # DE and FR stand in NATIONAL with a note; MX and BR: the OECD's volume was not the row's measure
 IMF_INDUSTRY = set("BA CY ME MK MN RS UA UZ".split())                      # no OECD series; equal to the row's old source for the same month (within 1 point)
 FISCAL = set("AU IN".split())                                              # the World Bank's year for them is not the calendar year, so the year check can't be made
-IMF_PRODUCER = set("AT CR CY DE".split())
-NAMES = {"GDPYY": "Real GDP", "IRYY": "Consumer prices", "IPYY": "Industrial production", "RSYY": "Retail trade", "MPRYY": "Producer prices", "PPIYY": "Producer prices", "EXPYY": "Exports of goods"}
+# MPRYY is MANUFACTURING PRODUCTION (TradingView: "United States Manufacturing Production YoY", 1.1 in Nov 2026). Until 2026-12-28 these
+# rows read producer prices (US 11.1, Turkey 28.0, Chile 23.9); they now read the OECD's manufacturing output series the platform banks
+# (data/warm/direct, current to Sep-Oct 2026), and stay blank for every other country. Russia's stops in 2021, Slovakia's in 2019: left out.
+OECD_MANUFACTURING = set("AT BE BR CA CL CR CZ DE DK ES EE FI FR GB GR IN IE IL IT JP KR LT LU LV MX NL NO PL PT SI SE TR".split())
+NAMES = {"GDPYY": "Real GDP", "IRYY": "Consumer prices", "IPYY": "Industrial production", "RSYY": "Retail trade", "MPRYY": "Manufacturing production", "PPIYY": "Producer prices", "EXPYY": "Exports of goods"}
 SPECIAL = {
     "JPIRYY": [("ns-japan", "0703010601010030000.M", "asis", "Statistics Bureau of Japan, all items, 2025 base")],
     "JPPPIYY": [("ns-japan", "0703040400000030010.M", "asis", "Bank of Japan producer price index, all commodities, 2020 base")],
-    "JPMPRYY": [("ns-japan", "0703040400000030010.M", "asis", "Bank of Japan producer price index, all commodities, 2020 base")],
     "JPRSYY": [("ns-japan", "0601010201010010000.M", "calc", "Ministry of Economy, Trade and Industry, retail sales value")],
     "JPEXPYY": [("direct", "XTEXVA01JPM664N", "calc", "Japan Customs, value in yen, not adjusted")],
     "CNEXPYY": [("direct", "XTEXVA01CNM667N", "calc", "OECD from China Customs, US dollars, not adjusted")],
@@ -45,22 +47,16 @@ SPECIAL = {
 }
 NATIONAL = {      # one series of a national bank each, equal to the row's last known figure for the same month when it was wired (ops 19011, 2026-12-28)
     "BRIPYY": ("ns-brazil", "8888.11602.129314", "asis", "IBGE, all industry, not adjusted"),
-    "BRMPRYY": ("ns-brazil", "6903.1394.46608", "asis", "IBGE, all industry"),
     "BRRSYY": ("ns-brazil", "8880.11709.56734", "asis", "IBGE, volume of retail sales, not adjusted"),
-    "CLMPRYY": ("ns-latin-america", "CHL.544.M", "calc", "Chile's producer price index, from the UN commission for Latin America"),
     "CYRSYY": ("ns-cyprus", "0810037E.1.47", "asis", "Statistical Service of Cyprus, volume"),
     "DERSYY": ("direct", "DEUSLRTTO01GYSAM", "asis", "Destatis through the OECD, volume, adjusted for calendar and season"),
     "FRRSYY": ("direct", "FRASLRTTO01GYSAM", "asis", "INSEE through the OECD, volume without cars, adjusted for calendar and season"),
-    "FIMPRYY": ("ns-finland", "118m.SSS.1", "calc", "Statistics Finland, manufactured products, all"),
     "IERSYY": ("ns-ireland", "RSM08.RSM08C04.X1320", "calc", "Central Statistics Office, volume, without motor trades, adjusted"),
     "KZIPYY": ("ns-kazakhstan", "701625.2695732", "asis", "Bureau of National Statistics of Kazakhstan, volume"),
-    "KZMPRYY": ("ns-kazakhstan", "703039.18716910.M", "asis", "Bureau of National Statistics of Kazakhstan"),
     "MORSYY": ("ns-macau", "7011", "calc", "Statistics and Census Service of Macau, value"),
     "MYIPYY": ("ns-malaysia", "ipi.index.growth_yoy", "asis", "Department of Statistics Malaysia"),
-    "MYMPRYY": ("ns-malaysia", "ppi.index.growth_yoy", "asis", "Department of Statistics Malaysia"),
     "PHIPYY": ("ns-philippines", "0032G4CMPO2.0.1", "asis", "Philippine Statistics Authority, volume of manufacturing"),
     "SAIPYY": ("ns-saudi", "IPY.Industrial_Production_Index.Industrial_Production_Index", "calc", "General Authority for Statistics, all industry"),
-    "SAMPRYY": ("ns-saudi", "PPI.General.Producer_Price_Index_Growth_Rate_YoY", "asis", "General Authority for Statistics, all"),
     "SGIPYY": ("ns-singapore", "M355411.1", "asis", "Singapore Department of Statistics, manufacturing"),
     "SOIRYY": ("ns-africa", "alhlnpg.PCPI_IX-2022.M", "calc", "Somalia's statistics office, all items"),
     "TWIRYY": ("ns-taiwan-stats", "A030101015.1", "calc", "Taiwan's statistics office (DGBAS), all items"),
@@ -70,28 +66,22 @@ NATIONAL = {      # one series of a national bank each, equal to the row's last 
 NOTES = {         # where a row's older numbers came from another edition or definition: said on the row itself
     "DERSYY": "older numbers were Destatis's first estimates, revised since (June 2026: -0.2 first, 1.0 now)",
     "FRRSYY": "older numbers of this row came from another retail series; this is INSEE's volume of retail trade, so the two do not join",
-    "INMPRYY": "this is the producer price index India began in 2026, not the wholesale price index, which stands slightly higher",
 }
 OFFICE = {        # read from the office itself (yearly_web)
-    "CNPPIYY": ("CN.producer", "National Bureau of Statistics of China, monthly release"), "CNMPRYY": ("CN.producer", "National Bureau of Statistics of China, monthly release"),
+    "CNPPIYY": ("CN.producer", "National Bureau of Statistics of China, monthly release"),
     "CNIPYY": ("CN.industry", "National Bureau of Statistics of China, value added of larger firms, real"), "CNRSYY": ("CN.retail", "National Bureau of Statistics of China, value of consumer goods sold"),
     "HKEXPYY": ("HK.exports", "Census and Statistics Department, value of all exports"), "HKGDPYY": ("HK.gdp", "Census and Statistics Department, real"),
-    "HKIPYY": ("HK.industry", "Census and Statistics Department, manufacturing"), "HKMPRYY": ("HK.producer", "Census and Statistics Department, manufacturing"),
+    "HKIPYY": ("HK.industry", "Census and Statistics Department, manufacturing"),
     "HKRSYY": ("HK.retail", "Census and Statistics Department, value"),
-    "KRMPRYY": ("KR.ppi", "Bank of Korea, all items, first estimate"),
     "TWGDPYY": ("TW.gdp", "Taiwan's statistics office (DGBAS), real"),
     "AUIPYY": ("OECD.AUS", "OECD from the Australian Bureau of Statistics, seasonally adjusted"), "NZIPYY": ("OECD.NZL", "OECD from Stats NZ, seasonally adjusted"),
 }
 WORKED = {
-    "GBMPRYY": ("GB.ppi", "Office for National Statistics, output prices of manufactured products at home, without duty"),
-    "CAMPRYY": ("CA.ppi", "Statistics Canada, industrial product price index, total"),
-    "INMPRYY": ("IN.ppi", "Office of the Economic Adviser of India, output producer price index, all commodities, 2022-23 = 100"),
-    "TWIPYY": ("TW.industry", "Taiwan's statistics office (DGBAS), all industry"), "TWMPRYY": ("TW.producer", "Taiwan's statistics office (DGBAS), all")}
+    "TWIPYY": ("TW.industry", "Taiwan's statistics office (DGBAS), all industry")}
 # Eurostat's own yearly change, wired where it stood within half a point of the row's last known figure for the same month
 EUROSTAT = {"IPYY": ("ip", "Eurostat, industry without construction, adjusted for working days", "BG HR MT RO"),
-            "RSYY": ("rs", "Eurostat, volume, adjusted for working days", "AL BG HR MK RO RS SE"),
-            "MPRYY": ("pd", "Eurostat, sold at home", "FR ME TR")}
-EUROSTAT_ALL = {"MPRYY": ("pt", "Eurostat, sold at home and abroad", "IT PL")}
+            "RSYY": ("rs", "Eurostat, volume, adjusted for working days", "AL BG HR MK RO RS SE")}
+EUROSTAT_ALL = {}
 CURATED = ("JPIRYY", "JPPPIYY", "JPEXPYY", "CHIPYY", "CNGDPYY", "CLGDPYY", "BRIPYY")   # rows the strict check of macro_observations covers
 
 
@@ -132,8 +122,8 @@ def plans(symbol):
         return out + ([("ns-imf-gdp", a3 + ".IND_YOY_PCH_PT.M", "asis", "IMF from the national statistics office", None)] if a2 in IMF_INDUSTRY else [])
     if fam == "RSYY" and a2 in KEI_RETAIL:
         return [("direct", a3 + "SLRTTO01GYSAM", "asis", "OECD, volume, seasonally adjusted", None), ("direct", "SLRTTO01%sQ659S" % a2, "asis", "OECD, volume, seasonally adjusted", None)]
-    if fam == "MPRYY" and a2 in IMF_PRODUCER:
-        return [("ns-imf-prices", a3 + ".PPI_YOY_PCH_PT.M", "asis", "IMF from the national statistics office", None)]
+    if fam == "MPRYY" and a2 in OECD_MANUFACTURING:
+        return [("direct", a3 + "PRMNTO01GYSAM", "asis", "OECD, manufacturing, seasonally adjusted", None)]
     return []
 
 
