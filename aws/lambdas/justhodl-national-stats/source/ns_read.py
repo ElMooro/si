@@ -479,7 +479,8 @@ def tw_dgbas(net, e):
             continue
         nm, unit = want[at[0]]
         obs = [(when[int(i)][0], N.num(v[0] if v else None)) for i, v in s["observations"].items() if when[int(i)]]
-        out.append({"id": "%s.%s" % (e["t"], at[0]), "name": nm, "unit": unit, "freq": "M", "cat": cat, "obs": [o for o in obs if o[1] is not None]})
+        out.append({"id": "%s.%s" % (e["t"], at[0]), "name": nm, "unit": unit, "freq": "M", "cat": cat,      # an index of 0 is a month not yet published
+                    "obs": [o for o in obs if o[1] is not None and not (unit == "Index" and o[1] == 0)]})
     return _filter(N.finish(out), e)
 
 
