@@ -28,6 +28,7 @@ import tasks as T
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOOP, SHELF = "code-ai/loop.json.gz", "code-ai/versions/"
+PUBLIC = "data/code-ai-loop.json"
 TOKEN = "/justhodl/kaggle/api-token"
 NEW = (1500, 800)                                                             # lessons it takes for the first round, and new ones for each later round
 GATE = 440                                                                    # problems in a comparison
@@ -99,6 +100,27 @@ def kaggle(*a, ok=True):
     if ok and r.returncode:
         raise SystemExit("kaggle %s: %s" % (a[1], said[-300:]))
     return said
+
+
+def shown(S, book, made, spent, limit, key):
+    """data/code-ai-loop.json for its page: counts and results only."""
+    by = {}
+    for r in book["rows"].values():
+        by[r.get("by", "teacher")] = by.get(r.get("by", "teacher"), 0) + 1
+    keep = ("round", "at", "lessons", "against", "n", "old", "new", "win", "loss", "better", "failed")
+    return {"updated": now(), "phase": S["phase"], "round": S["round"], "lessons": len(book["rows"]), "by": by, "made": made, "need": max(0, NEW[1 if S["round"] else 0] - len(book["rows"]) + S["used"]), "learning": S.get("learning"),
+            "key": bool(key), "current": S["current"] and {q: S["current"][q] for q in ("name", "since")}, "rounds": [{q: r[q] for q in keep if q in r} for r in S["rounds"][-40:]], "spent": round(spent, 2), "limit": limit}
+
+
+def publish(N):
+    import boto3
+    import invent as V
+    p = R.ledger(N)
+    try:
+        key = bool(boto3.client("ssm", region_name="us-east-1").get_parameter(Name=TOKEN)["Parameter"]["Name"])   # is it there? its value stays sealed
+    except Exception:  # noqa: BLE001
+        key = False
+    N.put(PUBLIC, shown(N.get(LOOP, None) or fresh(), N.get(L.BOOK, None) or L.fresh(), len(V.sure(N)), p.spent("lessons"), p.limit("lessons"), key), N.LIVE)
 
 
 def due(state, lessons):
@@ -204,6 +226,10 @@ def cmd_sit(a):
     json.dump(both, open("%s/sat-%d.json" % (a.out, a.part), "w"))
 
 
+def cmd_show(a):
+    pass
+
+
 def cmd_judge(a):
     import daily as N
     S = N.get(LOOP, None)
@@ -228,13 +254,16 @@ def cmd_judge(a):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("cmd", choices=["tick", "sit", "judge"])
+    p.add_argument("cmd", choices=["tick", "sit", "judge", "show"])
     p.add_argument("--dir", default="/tmp/gate")
     p.add_argument("--out", default="/tmp/sat")
     p.add_argument("--part", type=int, default=0)
     p.add_argument("--parts", type=int, default=1)
     a = p.parse_args()
     globals()["cmd_" + a.cmd](a)
+    if a.cmd != "sit":
+        import daily as N
+        publish(N)
 
 
 if __name__ == "__main__":

@@ -5,7 +5,7 @@
    jh-reskin-skip: the colours carry a meaning. */
 (function () {
   'use strict';
-  var DOC = '/data/code-ai.json', S = { d: null, day: null, k: 'all', g: 'language' };
+  var DOC = '/data/code-ai.json', LOOP = '/data/code-ai-loop.json', S = { d: null, day: null, k: 'all', g: 'language' };
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   function $(i) { return document.getElementById(i); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -163,6 +163,19 @@
     APP.state().then(took).catch(function () { APP = null; }); APP.on(function (s) { if (!$('ap-cd').hidden) took(s); else H = s; });
   }
 
+  /* Khalid, 2026-12-28: "teach mine how to self evolve and self improve on its own non stop": scripts/code_ai/loop.py writes this one */
+  function loop(l) {
+    var R = l.rounds || [], b = l.by || {}, last = R[R.length - 1], won = R.filter(function (r) { return r.better; }).length, own = (b.self || 0) + (b.september || 0);
+    $('c-loop').hidden = false;
+    $('cd-l-sub').textContent = R.length ? many(R.length, 'round') + ', ' + num(won) + ' won' : '';
+    $('cd-l-say').textContent = l.phase === 'train' ? 'It is training round ' + l.round + ' of itself now, on ' + num(l.learning) + ' lessons.' : l.phase === 'gate' ? 'Round ' + l.round + ' is trained and takes its test against the one in use.'
+      : l.need > 0 ? 'It is collecting lessons: ' + num(l.need) + ' more until it trains again.' : l.key ? 'It has the lessons it needs. Its next training starts within a few hours.' : 'It has the lessons it needs. Training waits for your Kaggle key.';
+    $('cd-l-why').textContent = 'Each lesson is an answer that was run and passed. A newly trained version only replaces the one in use when it clearly solves more problems that neither ever trained on; otherwise the old one stays.';
+    $('cd-l-t').innerHTML = tile('Lessons', num(l.lessons), num(b.teacher || 0) + ' from the rented teacher, ' + num(own) + ' its own right answers' + (b.helper ? ', ' + num(b.helper) + ' from its free helper' : '')) + tile('New problems made up', num(l.made), 'each solved again from its text alone')
+      + tile('Version in use', l.current ? esc(l.current.name.replace(/^r/, 'R')) : 'September', l.current ? 'since ' + dm(l.current.since) : 'no trained round has beaten it yet') + tile('Spent on the teacher', '$' + Number(l.spent || 0).toFixed(2), 'of $' + Number(l.limit || 0).toFixed(0) + ', once; it cannot spend more');
+    $('cd-l-r').innerHTML = R.length ? '<div class="ap-card" style="margin-top:10px"><h3>Every round, newest first</h3>' + R.slice().reverse().map(function (r) {
+      return row('<b>Round ' + num(r.round) + '</b>, ' + dm(r.at), r.failed ? 'did not finish' : r.better ? 'now in use' : 'thrown out', r.failed ? 'the training stopped; it tries again' : num(r.new) + ' of ' + num(r.n) + ' right against ' + num(r.old) + ' for ' + esc(r.against) + ', after ' + num(r.lessons) + ' lessons'); }).join('') + '</div>' : '';
+  }
   function samples() {
     $('cd-w').innerHTML = S.d.samples.length ? S.d.samples.map(function (x) {
       return '<details class="ap-card cd-x"><summary><b>' + esc(kind(x.kind).name) + '</b> <span class="mut">' + dm(x.day) + ', right on try ' + x.tries + '</span><br>' + esc(x.ask) + '</summary><pre>' + esc(x.answer.replace(/^```\w*\n|```\s*$/g, '')) + '</pre></details>';
@@ -196,8 +209,9 @@
       strip(); day(); score(); better(); totals(); rules(); reading(); samples(); how(); home();
       document.documentElement.setAttribute('data-cd-ready', '1');
     }).catch(function (e) { $('cd-status').textContent = e && e.message === '404' ? 'It is taking its first exam. Its score and its first practice show here once that is done.' : 'Its practice record could not be read (' + (e && e.message) + '). Reload in a minute.'; });
+    fetch(LOOP, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (l) { if (l && l.phase) loop(l); }).catch(function () {});
     var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { if (S.d && !$('ap-cd').hidden) line(); }, 150); });
   }
-  window.JHAiCode = { state: function () { return S; }, open: function (k) { S.day = k; strip(); day(); }, show: show };
+  window.JHAiCode = { state: function () { return S; }, open: function (k) { S.day = k; strip(); day(); }, show: show, loop: loop };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

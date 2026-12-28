@@ -114,3 +114,4 @@ jobs:
       - uses: aws-actions/configure-aws-credentials@v4
         with: *aws
       - run: python3 scripts/code_ai/lessons.py keep
+      - run: python3 scripts/code_ai/loop.py show

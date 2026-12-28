@@ -65,3 +65,12 @@ test('what it read: rules with their source and licence, only safe links, and wh
   assert.equal(els['c-read'].hidden, false); assert.match(els['cd-v'].innerHTML, /Copy a slice &lt;b&gt; first/); assert.match(els['cd-v'].innerHTML, /in use/); assert.match(els['cd-v'].innerHTML, /waits for trials/); assert.doesNotMatch(els['cd-v'].innerHTML, /javascript:/); assert.match(els['cd-v-news'].innerHTML, /Go 1\.29/);
   const none = await render(); assert.equal(none.els['c-read'].hidden, true);
 });
+
+// Khalid, 2026-12-28: "teach mine how to self evolve and self improve on its own non stop"
+test('how it trains itself: what it waits for, the rounds and what the teacher cost', async () => {
+  const { els, api } = await render(null, '#code'); const L = { updated: '2026-12-29T01:00:00+00:00', phase: 'collect', round: 0, lessons: 12001, by: { teacher: 11000, self: 900, helper: 101 }, made: 240, need: 0, key: false, current: null, rounds: [], spent: 1.9, limit: 10 };
+  api.loop(L); assert.equal(els['c-loop'].hidden, false); assert.match(els['cd-l-say'].textContent, /waits for your Kaggle key/); assert.match(els['cd-l-t'].innerHTML, /\$1\.90/); assert.match(els['cd-l-t'].innerHTML, /September/);
+  api.loop({ ...L, key: true, round: 2, need: 300, current: { name: 'round 1', since: '2026-12-30T01:00:00+00:00' }, rounds: [{ round: 1, at: '2026-12-30T01:00:00+00:00', lessons: 12001, against: 'September', n: 440, old: 250, new: 290, win: 60, loss: 20, better: true }, { round: 2, at: '2026-12-31T01:00:00+00:00', lessons: 12900, against: 'round 1', n: 440, old: 280, new: 284, win: 30, loss: 26, better: false }, { round: 3, at: '2027-01-01T01:00:00+00:00', lessons: 13900, failed: true }] });
+  assert.match(els['cd-l-say'].textContent, /300 more/); assert.match(els['cd-l-r'].innerHTML, /Round 2.*284 of 440 right against 280 for round 1.*thrown out.*Round 1.*now in use/); assert.doesNotMatch(words(els), /undefined|NaN|\[object|null/);
+  for (const p of ['train', 'gate']) { api.loop({ ...L, phase: p, round: 1, learning: 12001 }); assert.match(els['cd-l-say'].textContent, /ound 1/); }
+});

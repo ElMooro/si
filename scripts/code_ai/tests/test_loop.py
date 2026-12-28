@@ -47,5 +47,13 @@ class Loop(unittest.TestCase):
             compile(open(k + "/run.py").read(), "run.py", "exec")
 
 
+class Page(unittest.TestCase):
+    def test_the_page_gets_counts_and_never_a_lesson_or_a_key(self):
+        S = dict(O.fresh(), current={"name": "round 1", "since": "2026", "key": "secret/place", "sha256": "x"}, round=1, used=2, rounds=[{"round": 1, "at": "2026", "training": {"x": 1}, "better": True}])
+        d = O.shown(S, {"rows": {"a": {"by": "self", "ask": "question words", "answer": "code"}}, "miss": {}}, 3, 1.234, 10.0, True)
+        self.assertEqual((d["lessons"], d["by"], d["spent"], d["need"], d["current"]), (1, {"self": 1}, 1.23, 801, {"name": "round 1", "since": "2026"}))
+        self.assertFalse(any(w in str(d) for w in ("question words", "secret/place", "training")))
+
+
 if __name__ == "__main__":
     unittest.main()
