@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       job:
-        description: 'bench | read'
+        description: 'bench | read | keep (put together what the machines have read so far)'
         required: true
         default: read
       args:
@@ -26,7 +26,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: brain-reader-${{ inputs.job == 'bench' && github.run_id || 'read' }}
+  group: brain-reader-${{ (inputs.job == 'bench' || inputs.job == 'keep') && github.run_id || 'read' }}
   cancel-in-progress: false
 jobs:
   bench:
@@ -91,7 +91,7 @@ jobs:
         run: python3 -u scripts/market_ai/absorb.py work --shard ${{ matrix.shard }} --of ${{ strategy.job-total }} --minutes "$MINUTES"
   keep:
     needs: [plan, work]
-    if: always() && needs.plan.result == 'success' && needs.plan.outputs.shards != '[]' && needs.work.result != 'cancelled'
+    if: always() && (inputs.job == 'keep' || needs.plan.result == 'success' && needs.plan.outputs.shards != '[]' && needs.work.result != 'cancelled')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:

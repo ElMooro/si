@@ -175,6 +175,8 @@ def keep():
     S.put(STATE, st, S.PRIVATE)
     S.put(LINKS, {"at": st["at"], "links": ls, "sums": sums(notes, ls, len(now), left), "days": st["days"]}, S.PRIVATE)
     print("kept", {k: v for k, v in sums(notes, ls, len(now), left).items() if not isinstance(v, (list, dict))}, "today", d)
+    print("most repeated", [(a["key"], a["n"] + a["videos"]) for a in ls[:25]])
+    print("no history for", list(sums(notes, ls, len(now), left)["lack"].items()))
 
 
 def sums(notes, ls, total, left):
