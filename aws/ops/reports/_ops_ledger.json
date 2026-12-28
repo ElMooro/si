@@ -477,6 +477,13 @@
    "sha256": "0b9e12f35853f05dc48850603255ec22d1427bbb68cd5655004d686e6f624540",
    "status": "success"
   },
+  "aws/ops/STAGED/ops_19200_khalid_ind_live.py": {
+   "commit": "b52d2b8b9895c84e96068fc0c679f8046bab7723",
+   "recorded_at": "2026-12-28T16:38:56Z",
+   "run_id": "52337632231",
+   "sha256": "f856a0612087e4f34faf434ff65be379dcd410f8b3f052e054818bc87e94ace1",
+   "status": "failure"
+  },
   "aws/ops/STAGED/ops_7352_cloudflare_radar_token.py": {
    "commit": "8a1bf6ac9e46952539210d88aa855c4b1ac083ac",
    "recorded_at": "2026-12-10T23:04:57Z",

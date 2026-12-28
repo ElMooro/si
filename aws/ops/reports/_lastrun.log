@@ -1,108 +1,32 @@
-executing-against: f0c3507a0b282cc4bd77c644633ec4d66318e8c7
-[04:48:04] before tradingview-vault v3.37.0 replayable market observations and dated comparisons 2026-12-28T04:33:00.681761+00:00 live 3719 of 11321
-[04:48:04] start 202
-[04:57:28] after tradingview-vault v3.37.1 replayable market observations and dated comparisons 2026-12-28T04:57:24.035145+00:00 live 3766 of 11321
-[04:57:28] had {"symbol": "JP03MY", "value": 1.35, "prev": 1.324, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
-[04:57:28] had {"symbol": "JP02Y", "value": 1.87, "prev": null, "observation_date": null, "status": "LIVE", "source": "mof-japan"}
-[04:57:28] had {"symbol": "DE02Y", "value": 2.9866, "prev": null, "observation_date": null, "status": "LIVE", "source": "ecb:YC"}
-[04:57:28] had {"symbol": "GB10Y", "value": 5.1974, "prev": 5.3393, "observation_date": "2026-11-01", "status": "LIVE", "source": "fred:IRLTLT01GBM156N"}
-[04:57:28] had {"symbol": "GB30Y", "value": 5.5671, "prev": 5.5671, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
-[04:57:28] NEW {"symbol": "DE10Y", "value": 3.32, "prev": 3.31, "observation_date": "2026-12-23", "status": "LIVE", "source": "yields:Bundesbank"}
-[04:57:28] NEW {"symbol": "EU02Y", "value": 3.0267, "prev": 3.0003, "observation_date": "2026-12-23", "status": "LIVE", "source": "yields:European Central Bank, AAA governments"}
-[04:57:28] NEW {"symbol": "AU10Y", "value": 4.668, "prev": 4.668, "observation_date": "2026-12-16", "status": "LIVE", "source": "yields:Reserve Bank of Australia"}
-[04:57:28] had {"symbol": "CA02Y", "value": 3.241, "prev": 3.24, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:Bank of Canada"}
-[04:57:28] had {"symbol": "CA03Y", "value": 3.274, "prev": 3.32, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:Bank of Canada"}
-[04:57:28] NEW {"symbol": "CA10Y", "value": 3.7, "prev": 3.73, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:Bank of Canada"}
-[04:57:28] had {"symbol": "CH02Y-TVC:IS02Y", "value": -7.1873, "prev": -7.1845, "observation_date": "2026-12-22", "status": "LIVE", "source": "yields:daily close+central bank of Iceland"}
-[04:57:28] had {"symbol": "CL02Y", "value": 5.29, "prev": 5.29, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
-[04:57:28] had {"symbol": "CL03Y", "value": null, "prev": null, "observation_date": null, "status": "NO_FREE_SOURCE", "source": "unresolved_tv_only"}
-[04:57:28] had {"symbol": "CL10Y", "value": 6.11, "prev": 6.11, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
-[04:57:28] had {"symbol": "CL10Y-TVC:CL02Y", "value": 0.82, "prev": 0.82, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
-[04:57:28] had {"symbol": "CL10Y-TVC:US10Y", "value": 1.07, "prev": 1.04, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:daily close+US Treasury par curve"}
-[04:57:28] had {"symbol": "CN02Y-TVC:IS02Y", "value": -6.2678, "prev": -6.3028, "observation_date": "2026-12-22", "status": "LIVE", "source": "yields:daily close+central bank of Iceland"}
-[04:57:28] had {"symbol": "CN02Y-TVC:TW02Y", "value": -0.299, "prev": -0.309, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close+central bank of Taiwan"}
-[04:57:28] had {"symbol": "DE01Y", "value": 3.067, "prev": 3.067, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
-[04:57:28] NEW {"symbol": "DE02Y-TVC:CL02Y", "value": -2.23, "prev": -2.21, "observation_date": "2026-12-23", "status": "LIVE", "source": "yields:Bundesbank+daily close"}
-[04:57:28] NEW {"symbol": "DE02Y-TVC:DE10Y", "value": -0.25, "prev": -0.25, "observation_date": "2026-12-23", "status": "LIVE", "source": "yields:Bundesbank"}
-[04:57:28] had {"symbol": "DE02Y-TVC:PE02Y", "value": null, "prev": null, "observation_date": null, "status": "NO_FREE_SOURCE", "source": "unresolved_tv_only"}
-[04:57:28] NEW {"symbol": "DE02Y-TVC:US02Y", "value": -1.79, "prev": -1.79, "observation_date": "2026-12-23", "status": "LIVE", "source": "yields:Bundesbank+US Treasury par curve"}
-[04:57:28] had {"symbol": "DE03MY", "value": 2.829, "prev": 2.829, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
-[04:57:28] NEW {"symbol": "DE05Y-TVC:DE10Y", "value": -0.27, "prev": -0.26, "observation_date": "2026-12-23", "status": "LIVE", "source": "yields:Bundesbank"}
-[04:57:28] NEW {"symbol": "DE05Y-TVC:DE30Y", "value": -0.65, "prev": -0.64, "observation_date": "2026-12-23", "status": "LIVE", "source": "yields:Bundesbank"}
-[04:57:28] NEW {"symbol": "DE10Y-TVC:DE02Y", "value": 0.25, "prev": 0.25, "observation_date": "2026-12-23", "status": "LIVE", "source": "yields:Bundesbank"}
-[04:57:28] NEW {"symbol": "DE10Y-TVC:DE30Y", "value": -0.38, "prev": -0.38, "observation_date": "2026-12-23", "status": "LIVE", "source": "yields:Bundesbank"}
-[04:57:28] NEW {"symbol": "DE10Y-TVC:IT10Y", "value": -1.0091, "prev": -0.9812, "observation_date": "2026-12-23", "status": "LIVE", "source": "yields:Bundesbank+daily close"}
-[04:57:28] NEW {"symbol": "DE15Y", "value": 3.49, "prev": 3.47, "observation_date": "2026-12-23", "status": "LIVE", "source": "yields:Bundesbank"}
-[04:57:28] had {"symbol": "DE20Y", "value": 3.6683, "prev": 3.6683, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:Bundesbank"}
-[04:57:28] NEW {"symbol": "DE30Y", "value": 3.7, "prev": 3.69, "observation_date": "2026-12-23", "status": "LIVE", "source": "yields:Bundesbank"}
-[04:57:28] NEW {"symbol": "EU02Y-TVC:EU10Y", "value": -0.2686, "prev": -0.2795, "observation_date": "2026-12-23", "status": "LIVE", "source": "yields:European Central Bank, AAA governments"}
-[04:57:28] NEW {"symbol": "EU02Y-TVC:US02Y", "value": -1.8333, "prev": -1.8497, "observation_date": "2026-12-23", "status": "LIVE", "source": "yields:European Central Bank, AAA governments+US Treasury par curve"}
-[04:57:28] NEW {"symbol": "FR10Y-TVC:DE10Y", "value": 1.3709, "prev": 1.3467, "observation_date": "2026-12-23", "status": "LIVE", "source": "yields:daily close+Bundesbank"}
-[04:57:28] had {"symbol": "GB01MY", "value": 4.1522, "prev": 4.1522, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
-[04:57:28] had {"symbol": "GB01Y", "value": 4.2748, "prev": 4.2748, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
-[04:57:28] had {"symbol": "GB02Y", "value": 4.6556, "prev": 4.6556, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
-[04:57:28] had {"symbol": "GB03MY", "value": 4.2716, "prev": 4.2716, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
-[04:57:28] had {"symbol": "GB03Y", "value": 4.685, "prev": 4.685, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
-[04:57:28] had {"symbol": "GB15Y", "value": null, "prev": null, "observation_date": null, "status": "NO_FREE_SOURCE", "source": "unresolved_tv_only"}
-[04:57:28] had {"symbol": "GB20Y", "value": 5.5103, "prev": 5.5103, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
-[04:57:28] had {"symbol": "HK01MY", "value": 3.5292, "prev": 3.5292, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
-[04:57:28] had {"symbol": "HK02Y", "value": 3.8351, "prev": 3.8351, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
-[04:57:28] had {"symbol": "HK02Y-TVC:CL02Y", "value": -1.4549, "prev": -1.4549, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
-[04:57:28] had {"symbol": "HK02Y-TVC:PE02Y", "value": null, "prev": null, "observation_date": null, "status": "NO_FREE_SOURCE", "source": "unresolved_tv_only"}
-[04:57:28] had {"symbol": "HK03Y", "value": 3.777, "prev": 3.777, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
-[04:57:28] had {"symbol": "HK10Y", "value": 4.0181, "prev": 4.0181, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
-[04:57:28] had {"symbol": "HK20Y", "value": 4.598, "prev": 4.598, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
-[04:57:28] NEW {"symbol": "HU10Y-TVC:DE10Y", "value": 2.0965, "prev": 2.0913, "observation_date": "2026-12-23", "status": "LIVE", "source": "yields:daily close+Bundesbank"}
-[04:57:28] had {"symbol": "ID03Y", "value": 7.891, "prev": 7.891, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
-[04:57:28] had {"symbol": "ID10Y", "value": 8.129, "prev": 8.129, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
-[04:57:28] had {"symbol": "IS02Y", "value": 7.4148, "prev": 7.4218, "observation_date": "2026-12-22", "status": "LIVE", "source": "yields:central bank of Iceland"}
-[04:57:28] had {"symbol": "JP01Y", "value": 1.762, "prev": null, "observation_date": null, "status": "LIVE", "source": "mof-japan"}
-[04:57:28] NEW {"symbol": "JP02Y-TVC:AU02Y", "value": -2.701, "prev": -2.727, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:Japan's Ministry of Finance+Reserve Bank of Australia"}
-[04:57:28] NEW {"symbol": "JP02Y-TVC:CA02Y", "value": -1.348, "prev": -1.387, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:Japan's Ministry of Finance+Bank of Canada"}
-[04:57:28] NEW {"symbol": "JP02Y-TVC:CL02Y", "value": -3.398, "prev": -3.417, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:Japan's Ministry of Finance+daily close"}
-[04:57:28] NEW {"symbol": "JP02Y-TVC:GB02Y", "value": -2.7636, "prev": -2.7813, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:Japan's Ministry of Finance+daily close"}
-[04:57:28] NEW {"symbol": "JP02Y-TVC:HK02Y", "value": -1.9431, "prev": -1.9212, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:Japan's Ministry of Finance+daily close"}
-[04:57:28] NEW {"symbol": "JP02Y-TVC:IS02Y", "value": -5.5428, "prev": -5.5508, "observation_date": "2026-12-22", "status": "LIVE", "source": "yields:Japan's Ministry of Finance+central bank of Iceland"}
-[04:57:28] NEW {"symbol": "JP02Y-TVC:KR02Y", "value": -1.665, "prev": -1.674, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:Japan's Ministry of Finance+daily close"}
-[04:57:28] NEW {"symbol": "JP02Y-TVC:NO03Y", "value": -2.7183, "prev": -2.7273, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:Japan's Ministry of Finance+daily close"}
-[04:57:28] NEW {"symbol": "JP02Y-TVC:NZ02Y", "value": -2.033, "prev": -2.052, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:Japan's Ministry of Finance+daily close"}
-[04:57:28] had {"symbol": "JP02Y-TVC:PE02Y", "value": null, "prev": null, "observation_date": null, "status": "NO_FREE_SOURCE", "source": "unresolved_tv_only"}
-[04:57:28] NEW {"symbol": "JP02Y-TVC:SG02Y", "value": -0.1688, "prev": -0.1756, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:Japan's Ministry of Finance+daily close"}
-[04:57:28] NEW {"symbol": "JP02Y-TVC:US02Y", "value": -2.958, "prev": -2.977, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:Japan's Ministry of Finance+US Treasury par curve"}
-[04:57:28] had {"symbol": "JP03MY-TVC:US03MY", "value": -3.136, "prev": -3.068, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:daily close+US Treasury par curve"}
-[04:57:28] had {"symbol": "JP03MY-TVC:ZA03MY", "value": -5.35, "prev": -5.326, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
-[04:57:28] had {"symbol": "JP03Y-TVC:US03Y", "value": -2.84, "prev": -2.861, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:daily close+US Treasury par curve"}
-[04:57:28] had {"symbol": "JP10Y", "value": 2.817, "prev": null, "observation_date": null, "status": "LIVE", "source": "mof-japan"}
-[04:57:28] NEW {"symbol": "JP10Y-TVC:US10Y", "value": -2.266, "prev": -2.256, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:Japan's Ministry of Finance+US Treasury par curve"}
-[04:57:28] had {"symbol": "JP20Y", "value": 3.652, "prev": null, "observation_date": null, "status": "LIVE", "source": "mof-japan"}
-[04:57:28] had {"symbol": "JP30Y", "value": 3.908, "prev": null, "observation_date": null, "status": "LIVE", "source": "mof-japan"}
-[04:57:28] had {"symbol": "KR02Y", "value": 3.557, "prev": 3.557, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
-[04:57:28] had {"symbol": "KR02Y-TVC:CL02Y", "value": -1.733, "prev": -1.733, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
-[04:57:28] had {"symbol": "KR02Y-TVC:HK02Y", "value": -0.2781, "prev": -0.2781, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
-[04:57:28] had {"symbol": "KR10Y", "value": 3.644, "prev": 3.644, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
-[04:57:28] NEW {"symbol": "RO10Y-TVC:DE10Y", "value": 3.88, "prev": 3.89, "observation_date": "2026-12-23", "status": "LIVE", "source": "yields:daily close+Bundesbank"}
-[04:57:28] had {"symbol": "TW02Y", "value": 1.46, "prev": 1.46, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:central bank of Taiwan"}
-[04:57:28] had {"symbol": "TW02Y-TVC:AU02Y", "value": -3.133, "prev": -3.133, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:central bank of Taiwan+Reserve Bank of Australia"}
-[04:57:28] had {"symbol": "TW02Y-TVC:HK02Y", "value": -2.3751, "prev": -2.3751, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:central bank of Taiwan+daily close"}
-[04:57:28] had {"symbol": "TW02Y-TVC:IS02Y", "value": -5.9648, "prev": -5.9718, "observation_date": "2026-12-22", "status": "LIVE", "source": "yields:central bank of Taiwan+central bank of Iceland"}
-[04:57:28] had {"symbol": "TW02Y-TVC:KR02Y", "value": -2.097, "prev": -2.097, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:central bank of Taiwan+daily close"}
-[04:57:28] had {"symbol": "TW02Y-TVC:NZ02Y", "value": -2.465, "prev": -2.465, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:central bank of Taiwan+daily close"}
-[04:57:28] had {"symbol": "TW02Y-TVC:PH02Y", "value": -5.925, "prev": -5.925, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:central bank of Taiwan+daily close"}
-[04:57:28] had {"symbol": "TW02Y-TVC:SG02Y", "value": -0.5977, "prev": -0.6008, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:central bank of Taiwan+daily close"}
-[04:57:28] had {"symbol": "TW02Y-TVC:US02Y", "value": -3.39, "prev": -3.41, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:central bank of Taiwan+US Treasury par curve"}
-[04:57:28] NEW {"symbol": "US02Y-TVC:EU02Y", "value": 1.8333, "prev": 1.8497, "observation_date": "2026-12-23", "status": "LIVE", "source": "yields:US Treasury par curve+European Central Bank, AAA governments"}
-[04:57:28] NEW {"symbol": "US10Y-TVC:DE10Y", "value": 1.71, "prev": 1.71, "observation_date": "2026-12-23", "status": "LIVE", "source": "yields:US Treasury par curve+Bundesbank"}
-[04:57:28] yield rows 255, live 222, still not live: EU05Y EU30Y CL03Y CN02Y-TVC:PE02Y DE02Y-TVC:PE02Y EU01MY EU01Y EU01Y-TVC:EU03Y EU03MY EU03Y-TVC:US03Y EU04Y EU05Y-TVC:EU10Y EU06MY EU15Y EU20Y EU25Y EU30Y-TVC:EU01Y EU30Y-TVC:EU05Y FI04Y FI06Y FI08Y FI15Y GB09Y GB15Y GB40Y GB50Y HK02Y-TVC:PE02Y IT15Y IT50Y JP02Y-TVC:PE02Y JP40Y SG02Y-TVC:PE02Y US02Y-TVC:PE02Y
-[04:57:28] plain yields under -1: []
-[04:57:28] look SR32! {"value": 95.37000274658203, "status": "LIVE", "source": "yahoo:SR3=F", "resolution_note": "Original market response and compiler retained. Price observations are not trade recommendations.", "observation_date": "2026-12-27", "fetched_at": "2026-12-28T04:48:58.602701+00:00"}
-[04:57:28] look RUT {"value": 2701.39990234375, "status": "LIVE", "source": "yahoo:^RUT", "resolution_note": "Original market response and compiler retained. Price observations are not trade recommendations.", "observation_date": "2026-12-24", "fetched_at": "2026-12-28T04:48:54.781422+00:00"}
-[04:57:28] look KRX {"value": 5167.60009765625, "status": "LIVE", "source": "yahoo:^KS11", "resolution_note": "Original market response and compiler retained. Price observations are not trade recommendations.", "observation_date": "2026-12-28", "fetched_at": "2026-12-28T04:49:01.986319+00:00"}
-[04:57:28] look KOSPI {"value": 5167.60009765625, "status": "LIVE", "source": "yahoo:^KS11", "resolution_note": "Original market response and compiler retained. Price observations are not trade recommendations.", "observation_date": "2026-12-28", "fetched_at": "2026-12-28T04:49:01.986319+00:00"}
-[04:57:28] look DJU {"value": 1121.4599609375, "status": "LIVE", "source": "yahoo:^DJU", "resolution_note": "Original market response and compiler retained. Price observations are not trade recommendations.", "observation_date": "2026-12-24", "fetched_at": "2026-12-28T04:48:53.062551+00:00"}
-[04:57:28] look TWINTR {"value": 2.0, "status": "LIVE", "source": "te:api Interest Rate", "resolution_note": "CBC not on FRED", "observation_date": null, "fetched_at": "2026-12-28T04:23:28.284818+00:00"}
-[04:57:28] look SGINTR {"value": 1.45, "status": "LIVE", "source": "te:api Interest Rate", "resolution_note": "no free API found (TV/TradingEconomics only)", "observation_date": null, "fetched_at": "2026-12-28T04:23:28.284818+00:00"}
-[04:57:28] look MAINTR {"value": 2.25, "status": "LIVE", "source": "te:api Interest Rate", "resolution_note": "no free API found (TV/TradingEconomics only)", "observation_date": null, "fetched_at": "2026-12-28T04:23:28.284818+00:00"}
-[04:57:28] look QGLDID {"value": 12.588600158691406, "status": "LIVE", "source": "yahoo:^QGLDID", "resolution_note": "Original market response and compiler retained. Price observations are not trade recommendations.", "observation_date": "2026-12-24", "fetched_at": "2026-12-28T04:48:54.007489+00:00"}
-[04:57:28] rows that stopped answering 1 MUINTR
+executing-against: b52d2b8b9895c84e96068fc0c679f8046bab7723
+[16:36:05] installing playwright
+[16:36:16] PASS desktop: the chart and the indicators load
+[16:36:25] FAIL desktop: a real press failed (Page.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator("#btn-khalid")
+    - locator resolved to <button class="drop" type="button" id="btn-khalid" title="Khalid: everything you starred)
+[16:36:50] FAIL desktop: kh-three draws
+[16:37:15] FAIL desktop: kh-braindanger draws
+[16:37:23] PASS desktop: opened again
+[16:37:48] FAIL desktop: kh-three draws after opening the page again
+[16:38:13] FAIL desktop: kh-braindanger draws after opening the page again
+[16:38:30] PASS desktop: every one of 20 draws ([])
+[16:38:37] PASS desktop: stays on a stock's chart
+[16:38:37] PASS desktop: no script errors []
+[16:38:44] PASS phone: the chart and the indicators load
+[16:38:45] PASS phone: the Khalid menu lists every one (20 of 20)
+[16:38:45] PASS phone: the menu fits the screen
+[16:38:45] PASS phone: the card opens with parts and record
+[16:38:48] PASS phone: kh-three draws
+[16:38:48] PASS phone: kh-braindanger draws
+[16:38:55] PASS phone: opened again
+[16:38:55] PASS phone: kh-three draws after opening the page again
+[16:38:55] PASS phone: kh-braindanger draws after opening the page again
+[16:38:56] PASS phone: no script errors []
+[16:38:56] ✗ desktop: a real press failed (Page.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator("#btn-khalid")
+    - locator resolved to <button class="drop" type="button" id="btn-khalid" title="Khalid: everything you starred); desktop: kh-three draws; desktop: kh-braindanger draws; desktop: kh-three draws after opening the page again; desktop: kh-braindanger draws after opening the page again
 
-→ Report written to aws/ops/reports/latest/ops_16423_taiwan_rows_again.md
+→ Report written to aws/ops/reports/latest/ops_19200_khalid_ind_live.md
+❌ OPS-FAIL: aws/ops/STAGED/ops_19200_khalid_ind_live.py
