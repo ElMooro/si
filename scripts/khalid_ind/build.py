@@ -32,6 +32,8 @@ SHORT = {"spx": "S&P 500", "ndx": "Nasdaq 100", "small": "small companies", "eem
          "claims": "jobless claims", "credit": "bank credit", "jobless": "jobless rate", "jobless3": "jobless rate", "jobs": "job growth", "cpi": "inflation", "corecpi": "core inflation", "permits": "permits", "starts": "housing starts",
          "output": "factory output", "orders": "goods orders", "mood": "consumer mood", "sales": "retail sales", "m2": "money supply", "abroad": "stocks abroad", "tech": "technology", "health": "health care", "materials": "materials", "junk": "junk bonds", "corporate": "company bonds", "embond": "emerging bonds", "gas": "natural gas", "eur": "euro", "gbp": "pound",
          "mortgage": "mortgage rate", "lending": "bank lending rules", "business": "business loans", "gold": "gold", "silver": "silver", "copper": "copper", "oil": "oil", "btc": "bitcoin"}
+TITLE = {"dip": "AI dip warning", "fall": "AI crash warning", "rise": "AI good times gauge", "dollar": "AI dollar gauge", "gold": "AI gold gauge", "tech": "AI Nasdaq gauge", "yields": "AI yield gauge"}
+SPEAKS = {"dip": "a 5% fall", "fall": "a 10% fall", "rise": "a rising S&P 500", "dollar": "a rising dollar", "gold": "rising gold", "tech": "the Nasdaq 100 beating the S&P 500", "yields": "rising long yields"}
 ORDER = {"edge": 0, "held": 1, "hint": 2, "short": 3, "none": 4}
 SPAN = {63: "3 months", 126: "6 months", 252: "a year"}
 MOST, PER_CLAIM_FIRST = 12, 3                      # AI-written ones shown at once; how many a claim may send to the unseen years on the first night
@@ -205,8 +207,8 @@ def main(argv):
         j = res[nf + n]
         ver = T.verdict(j, cut)
         nm = " + ".join(short(p["x"]) for p in r["parts"])
-        mine.append({"id": "ai" + format(abs(hash_(recipe_key(r))) % 16 ** 6, "06x"), "name": "AI: " + nm, "kind": r["kind"], "how": r["how"], "by": "ai", "born": r["born"], "from": r["from"], "ideas": len(r["from"]),
-                     "idea": ("Your AI put together conditions your notes speak of: " + "; ".join(A.words(p) for p in r["parts"]) + ". " + ("It counts only when all of them come together." if r["how"] == "all" else "It counts how many of them are there.")),
+        mine.append({"id": "ai" + format(abs(hash_(recipe_key(r))) % 16 ** 6, "06x"), "name": "%s: %s" % (TITLE[r["ask"]], nm), "kind": r["kind"], "how": r["how"], "by": "ai", "born": r["born"], "from": r["from"], "ideas": len(r["from"]),
+                     "idea": ("Your AI put together conditions your notes tie to %s: " % SPEAKS[r["ask"]] + "; ".join(A.words(p) for p in r["parts"]) + ". " + ("It counts only when all of them come together." if r["how"] == "all" else "It counts how many of them are there.")),
                      "parts": r["parts"], "n_parts": len(r["parts"]), "v": v, "records": [{"ask": ask_words(r["claim"]), "claim": r["claim"], "verdict": ver, **j}], "verdict": ver, "recipe": r})
     mine = [m for m in mine if m["verdict"] in ("edge", "held", "hint")]
     mine.sort(key=lambda m: (ORDER[m["verdict"]], m["records"][0]["late"]["p"]))
