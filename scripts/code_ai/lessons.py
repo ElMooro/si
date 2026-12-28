@@ -53,11 +53,29 @@ def more(D, book, n):
     return out[:n]
 
 
+def own(book, lib, D, tasks=()):
+    """What his AI (or its free helper) solved itself, checked by running it, is a lesson too: this goes on when the rented teacher's money is gone."""
+    ok, n = {t["id"]: t["kind"] for k in T.KINDS for t in D["practice"][k]}, 0
+    ok.update({t["id"]: t["kind"] for t in tasks if t["shelf"] == "practice"})
+    for s in lib["solved"]:
+        i = s["id"]
+        if i in book["rows"] or not s.get("ask") or not s.get("answer") or max(len(s["ask"]), len(s["answer"])) >= 3990 or ok.get(i.split("~")[0]) != s["kind"]:
+            continue
+        book["rows"][i] = {"kind": s["kind"], "ask": s["ask"], "answer": s["answer"].strip(), "by": s.get("by") or "self", "day": s.get("day", "")}
+        book["miss"].pop(i, None)
+        n += 1
+    return n
+
+
 def cmd_plan(a):
     import daily as N
     import invent as V
     D = T.shelves(os.environ["CODE_AI_DATA"], T.LANGS, (N.get(N.HARD, {"tasks": []}) or {}).get("tasks", []))
     book, made = N.get(BOOK, None) or fresh(), (N.get(V.SHELF, None) or {"tasks": []})["tasks"]
+    n = own(book, N.get(N.LIB, {"solved": []}), D, made)
+    if n:
+        N.put(BOOK, book)
+    print("lessons from its own right answers", n)
     todo = [t for t in [*made, *practice(D)] if t["id"] not in book["rows"] and book["miss"].get(t["id"], {}).get("n", 0) < TRIES][: a.n]
     if len(todo) < a.n:
         todo += more(D, book, (a.n - len(todo)) // 2)
@@ -157,7 +175,9 @@ def cmd_keep(a):
     shelf = N.get(V.SHELF, None) or {"tasks": []}
     have = {t["id"] for t in shelf["tasks"]}
     shelf["tasks"] = [t for t in shelf["tasks"] if t["id"] in book["rows"] or book["miss"].get(t["id"], {}).get("n", 0) < TRIES] + [t for t in made if t["id"] not in have and t["shelf"] == "practice"]
-    if made:
+    for t in shelf["tasks"]:
+        t["sure"] = t["id"] in book["rows"]
+    if made or any(x["id"].startswith("new/") for x in rows):
         N.put(V.SHELF, shelf)
     kinds = {k: [sum(x["ok"] for x in rows if x["kind"] == k), sum(x["kind"] == k for x in rows)] for k in T.KINDS}
     print(json.dumps({"new_problems": len(made), "made_up": len(shelf["tasks"]), "checked": len(rows), "right": sum(x["ok"] for x in rows), "second_try": [sum(x["ok"] for x in rows if x["again"]), sum(x["again"] for x in rows)], "kinds": kinds, "lessons": len(book["rows"]), "still_missing": len(book["miss"]),

@@ -28,5 +28,17 @@ class Lessons(unittest.TestCase):
         self.assertIn("it gave 2", q[-1][1])
 
 
+class Own(unittest.TestCase):
+    def test_its_own_right_answers_become_lessons_but_never_exam_or_cut_ones(self):
+        import tasks as T
+        D = {"practice": {k: [] for k in T.KINDS}}
+        D["practice"]["go"] = [{"id": "mb/go/1"}, {"id": "mb/go/2"}]
+        D["practice"]["go"] = [dict(t, kind="go") for t in D["practice"]["go"]]
+        s = lambda i, a="x": {"id": i, "kind": "go", "ask": "q", "answer": a}   # noqa: E731
+        book = L.fresh()
+        self.assertEqual(L.own(book, {"solved": [s("mb/go/1"), s("mb/go/2", "y" * 4000), s("he/go/1"), s("mb/go/1~3"), s("mb/go/9")]}, D), 2)
+        self.assertEqual(sorted(book["rows"]), ["mb/go/1", "mb/go/1~3"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -15,6 +15,7 @@ import urllib.error
 import urllib.request
 
 import daily as N
+import invent as V
 import memory as K
 import model as M
 import tasks as T
@@ -105,7 +106,7 @@ def cmd_pull(a):
     go = bool(got) or need > 60 or any(c.get("on") for c in box["computers"]) or [bool(c.get("on")) for c in box["computers"]] != [bool(c.get("on")) for c in desk["pcs"] or []] or a.auto is not None and bool(a.auto) != desk["auto"] or any(c.get("on") for c in desk["pcs"] or [])
     os.makedirs(a.out, exist_ok=True)
     if go:
-        D = T.shelves(os.environ["CODE_AI_DATA"], T.LANGS, (N.get(N.HARD, {"tasks": []}) or {}).get("tasks", []))
+        D = T.shelves(os.environ["CODE_AI_DATA"], T.LANGS, (N.get(N.HARD, {"tasks": []}) or {}).get("tasks", []) + V.sure(N))
         new = choose(state, lib, desk, D, day, need)
         web = state.get("web") or {}
         left = READS_DAY - sum(x["day"] == day for x in web.get("log", []))

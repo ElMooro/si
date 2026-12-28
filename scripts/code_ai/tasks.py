@@ -348,7 +348,7 @@ def shelves(folder, langs, hard=None, own=True):
                 if s == "exam" or sh != "exam":
                     out[sh][kind].append({"id": "%s/%s/%d" % ("he" if s == "exam" else "mb", kind, n), "kind": kind, "lang": "python", "shelf": sh, "row": r})
     for t in hard or []:
-        out[t["shelf"]]["hard"].append(t)
+        out[t["shelf"]][t["kind"]].append(t)
     if own:
         import gen as G
         import own as O

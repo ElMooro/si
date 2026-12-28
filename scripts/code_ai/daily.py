@@ -195,7 +195,8 @@ def which_exam(state, D, day):
 def cmd_plan(a):
     state, lib = get(STATE, None) or fresh_state(), get(LIB, {"solved": [], "lessons": []})
     hard = (get(HARD, {"tasks": []}) or {}).get("tasks", [])
-    D = T.shelves(os.environ["CODE_AI_DATA"], T.LANGS, hard)
+    import invent as V
+    D = T.shelves(os.environ["CODE_AI_DATA"], T.LANGS, hard + V.sure(sys.modules[__name__]))
     day = a.day or learn_day()
     if a.once and any(d["day"] == day and d.get("nightly") for d in state["days"]):
         work = []

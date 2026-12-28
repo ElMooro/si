@@ -13,6 +13,11 @@ ABOUT = ["money and budgets", "stock prices over time", "text clean-up", "dates 
 SYSTEM = "You write programming exercises. Every exercise is clear enough that two people who never talk print exactly the same output."
 
 
+def sure(N):
+    """Made-up problems that somebody solved from their text alone: his AI practises on these too."""
+    return [t for t in (N.get(SHELF, None) or {"tasks": []})["tasks"] if t.get("sure") and t["shelf"] == "practice"]
+
+
 def wants(kinds, n, day):
     """[(id, kind, about, how hard)]: weak kinds come first in `kinds`"""
     out = []
