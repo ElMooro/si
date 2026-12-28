@@ -47,7 +47,17 @@ ATOMS = {
     "corecpi": (("fred:CPILFESL:12m",), "core inflation", "rate", 60), "permits": (("fred:PERMIT:12m",), "building permits on a year", "rate", 60),
     "starts": (("fred:HOUST:12m",), "housing starts on a year", "rate", 60), "output": (("fred:INDPRO:12m",), "factory output on a year", "rate", 60),
     "orders": (("fred:NEWORDER:12m",), "capital goods orders on a year", "rate", 60), "mood": (("fred:UMCSENT:12m",), "consumer mood on a year", "rate", 60),
-    "sales": (("fred:RSAFS:12m",), "retail sales on a year", "rate", 60), "m2": (("fred:M2SL:12m",), "the money supply on a year", "rate", 60)}
+    "sales": (("fred:RSAFS:12m",), "retail sales on a year", "rate", 60), "m2": (("fred:M2SL:12m",), "the money supply on a year", "rate", 60),
+    # added on Dec 28 2026 for the second round over his notes: things he comes back to that had no reading here yet
+    "bund": (("fred:IRLTLT01DEM156N",), "Germany's 10-year yield", "rate", 110), "bund3": (("fred:IR3TIB01DEM156N",), "Germany's 3-month rate", "rate", 110), "jgb": (("fred:IRLTLT01JPM156N",), "Japan's 10-year yield", "rate", 110),
+    "btp": (("fred:IRLTLT01ITM156N",), "Italy's 10-year yield", "rate", 110), "unemp": (("fred:UNRATE",), "the jobless rate", "rate", 75), "margin": (("fred:BOGZ1FL663067003Q",), "money borrowed to buy stocks", "price", 330),
+    "cape": (("jh:cape",), "the S&P 500's price against ten years of earnings", "rate", 130), "above200": (("jh:above200",), "the share of S&P 500 stocks above their 200-day average", "rate", 10),
+    "highs": (("jh:highs",), "S&P 500 stocks at new highs minus new lows, two weeks", "rate", 10), "fails": (("jh:fails",), "Treasuries not delivered on time", "price", 25), "repogap": (("jh:repogap",), "repo rates over the Fed's rate, a week's average", "rate", 12),
+    "swap": (("fred:SWPT",), "the Fed's dollar loans to other central banks", "rate", 16), "window": (("fred:WLCFLPCL",), "banks borrowing at the Fed's window", "rate", 16), "auction": (("jh:auction",), "demand at Treasury note and bond auctions, three months", "rate", 40),
+    "bids": (("jh:bids",), "how close together auction bids are, two months", "rate", 40), "custody": (("fred:WMTSECL1",), "Treasuries the Fed holds for foreign governments", "price", 20), "hideout": (("fred:WRMFNS",), "money funds of private savers", "price", 60),
+    "deposits": (("fred:DPSACBW027SBOG",), "bank deposits", "price", 30), "mxn": (("fred:DEXMXUS",), "pesos per dollar", "price", 16), "brl": (("fred:DEXBZUS",), "Brazilian real per dollar", "price", 16),
+    "zar": (("fred:DEXSFUS",), "South African rand per dollar", "price", 16), "inr": (("fred:DEXINUS",), "rupees per dollar", "price", 16), "y1": (("fred:DGS1",), "the 1-year Treasury yield", "rate", 8), "eth": (("px:ETH",), "Ether", "price", 8),
+    "bondlink": (("calc:bondlink",), "stocks and Treasuries moving together, 6 months", "rate", 10), "dollarlink": (("calc:dollarlink",), "stocks and the dollar moving together, 6 months", "rate", 10)}
 OPS = ("level", "pct", "chg", "off_high", "off_low", "vs_avg")
 SPAN = {5: "a week", 10: "two weeks", 21: "a month", 42: "2 months", 63: "3 months", 126: "6 months", 189: "9 months", 252: "a year", 504: "2 years"}
 
@@ -224,6 +234,21 @@ def extras(series, make):
     swing("px:DXY", "calc:fxvol", True)
     if "calc:swings" not in series:
         swing("px:SPY", "calc:swings", True)
+    def link(out, x, y, n=126):
+        """how closely two prices' daily moves went together over the last n days, -1 to 1."""
+        p, q = series.get(x), series.get(y)
+        if p is None or q is None:
+            return
+        t = np.intersect1d(p.t, q.t)
+        if len(t) < 600:
+            return
+        u, v = (np.diff(np.log(z.at(t))) for z in (p, q))
+        S = lambda z: np.cumsum(np.append(0, z))[n:] - np.cumsum(np.append(0, z))[:-n]  # noqa: E731
+        with np.errstate(all="ignore"):
+            r = (S(u * v) - S(u) * S(v) / n) / np.sqrt((S(u * u) - S(u) ** 2 / n) * (S(v * v) - S(v) ** 2 / n))
+        make(out, [(int(d), float(z)) for d, z in zip(t[n:], r) if np.isfinite(z)])
+    link("calc:bondlink", "px:SPY", "px:IEF")
+    link("calc:dollarlink", "px:SPY", "px:DXY")
     a, b, c = (series.get("fred:" + k) for k in ("WALCL", "WTREGEN", "RRPONTSYD"))
     if a is not None and b is not None:
         t = a.t

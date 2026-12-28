@@ -31,7 +31,10 @@ SHORT = {"spx": "S&P 500", "ndx": "Nasdaq 100", "small": "small companies", "eem
          "aud": "Aussie dollar", "krw": "won", "cny": "yuan", "chf": "Swiss franc", "fedassets": "Fed balance sheet", "tga": "Treasury cash", "rrp": "cash at the Fed", "reserves": "bank reserves", "netliq": "Fed liquidity",
          "claims": "jobless claims", "credit": "bank credit", "jobless": "jobless rate", "jobless3": "jobless rate", "jobs": "job growth", "cpi": "inflation", "corecpi": "core inflation", "permits": "permits", "starts": "housing starts",
          "output": "factory output", "orders": "goods orders", "mood": "consumer mood", "sales": "retail sales", "m2": "money supply", "abroad": "stocks abroad", "tech": "technology", "health": "health care", "materials": "materials", "junk": "junk bonds", "corporate": "company bonds", "embond": "emerging bonds", "gas": "natural gas", "eur": "euro", "gbp": "pound",
-         "mortgage": "mortgage rate", "lending": "bank lending rules", "business": "business loans", "gold": "gold", "silver": "silver", "copper": "copper", "oil": "oil", "btc": "bitcoin"}
+         "mortgage": "mortgage rate", "lending": "bank lending rules", "business": "business loans", "gold": "gold", "silver": "silver", "copper": "copper", "oil": "oil", "btc": "bitcoin",
+         "bund": "German 10-year yield", "bund3": "German 3-month rate", "jgb": "Japan's 10-year yield", "btp": "Italian yield", "unemp": "jobless rate", "margin": "margin debt", "cape": "stock prices to earnings", "above200": "stocks above 200-day",
+         "highs": "new highs", "fails": "Treasury fails", "repogap": "repo stress", "swap": "swap lines", "window": "discount window", "auction": "auction demand", "bids": "auction bids", "custody": "foreign custody", "hideout": "money funds",
+         "deposits": "bank deposits", "mxn": "peso", "brl": "Brazilian real", "zar": "rand", "inr": "rupee", "y1": "1-year yield", "eth": "Ether", "bondlink": "stock and bond link", "dollarlink": "stock and dollar link"}
 TITLE = {"dip": "AI dip warning", "fall": "AI crash warning", "rise": "AI good times gauge", "dollar": "AI dollar gauge", "gold": "AI gold gauge", "tech": "AI Nasdaq gauge", "yields": "AI yield gauge"}
 SPEAKS = {"dip": "a 5% fall", "fall": "a 10% fall", "rise": "a rising S&P 500", "dollar": "a rising dollar", "gold": "rising gold", "tech": "the Nasdaq 100 beating the S&P 500", "yields": "rising long yields"}
 ORDER = {"edge": 0, "held": 1, "hint": 2, "short": 3, "none": 4}
@@ -45,7 +48,7 @@ def short(x):
 
 
 def ask_words(c):
-    n = {"spx": "the S&P 500", "dxy": "the dollar index", "gold": "gold", "ndx/spx": "the Nasdaq 100 against the S&P 500", "y10": "the 10-year Treasury yield"}[c["of"]]
+    n = {"spx": "the S&P 500", "dxy": "the dollar index", "gold": "gold", "ndx/spx": "the Nasdaq 100 against the S&P 500", "y10": "the 10-year Treasury yield", "eem": "emerging markets", "btc": "Bitcoin"}[c["of"]]
     s = {252: "12 months"}.get(c["n"], SPAN[c["n"]])
     if c["what"].startswith("fall"):
         return "%s falls %s%% or more within %s" % (n, c["what"][4:], s)
@@ -161,9 +164,15 @@ def main(argv):
                 seen.add(pool[n]["part"]["x"])
                 top.append(n)
         items.append(dict(w, by="notes", v=v, asks=GG.ASK[w["kind"]], ideas=len({k for z in pool for k in z["from"]}), n_parts=len(pool), parts=[dict(pool[i]["part"], w=round(pool[i]["w"], 1)) for i in top], how="avg"))
-    for g in GG.G:
+    for g in GG.G + GG.G2:
         v, _ = A.blend(D, dict(g, how=g["how"]))
-        items.append(dict(g, by="notes", v=v, asks=GG.ASK[g["kind"]], ideas=len(g["from"]), n_parts=len(g["parts"])))
+        items.append(dict(g, by="notes", v=v, asks=g.get("ask") or GG.ASK[g["kind"]], ideas=len(g["from"]), n_parts=len(g["parts"])))
+
+    # a newer one that says nearly the same as an older one isn't a new indicator
+    for n, i in enumerate(items):
+        near = sorted(((abs(np.corrcoef(*[z[np.isfinite(i["v"]) & np.isfinite(o["v"])] for z in (i["v"], o["v"])])[0, 1]), o["id"]) for o in items[:n] if (np.isfinite(i["v"]) & np.isfinite(o["v"])).sum() > 500), reverse=True)
+        if near and near[0][0] > .6:
+            log("close: %s to %s (%.2f)" % (i["id"], near[0][1], near[0][0]))
 
     # the AI's own: one kind of question a night, and at once every kind his newest notes say something new about
     born_genes = {c: sorted(v) for c, v in G.items()}
@@ -233,7 +242,7 @@ def main(argv):
     files = {}
     for i in shown:
         v = i.pop("v")
-        i.pop("recipe", None), i.pop("of", None)
+        i.pop("recipe", None), i.pop("of", None), i.pop("ask", None), i.pop("from", None)
         i.setdefault("born", st["born"].setdefault(i["id"], today))
         c = i["records"][0]["claim"]
         said = st["said"].setdefault(i["id"], {})

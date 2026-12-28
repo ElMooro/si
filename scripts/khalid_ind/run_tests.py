@@ -28,7 +28,7 @@ def market(n=8200, seed=5):
 
 def test_formulas():
     ids = set()
-    for g in G.G:
+    for g in G.G + G.G2:
         assert g["id"] not in ids and g["kind"] in G.ASK and all(A.good(p) for p in g["parts"]), g["id"]
         ids.add(g["id"])
         assert all(A.words(p) for p in g["parts"]) and 2 <= len(g["parts"]) <= 5
@@ -42,7 +42,7 @@ def test_no_look_ahead():
     whole = A.Desk(S, d)
     cut = 6000
     part = A.Desk({k: Q.Series(k, "", "", "", [(int(t), float(v)) for t, v in zip(s.t, s.v) if t <= d[cut]], 0) for k, s in S.items()}, d[:cut + 1])
-    for g in G.G:
+    for g in G.G + G.G2:
         a, b = A.blend(whole, g)[0][:cut + 1], A.blend(part, g)[0]
         assert np.array_equal(np.isfinite(a), np.isfinite(b)) and np.allclose(a[np.isfinite(a)], b[np.isfinite(b)]), g["id"] + " saw the future"
         v = a[np.isfinite(a)]
