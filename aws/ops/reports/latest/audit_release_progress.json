@@ -1,6 +1,26 @@
 {
-  "observed_at": "2026-12-28T18:57:07.383276+00:00",
+  "observed_at": "2026-12-28T19:01:44.655374+00:00",
   "runs": [
+    {
+      "id": 52363923791,
+      "path": ".github/workflows/pages.yml",
+      "head_sha": "e887f339f6fabd886c5611c1bd8cd55c569ba2ff",
+      "status": "pending",
+      "conclusion": null,
+      "created_at": "2026-12-28T19:00:55Z",
+      "updated_at": "2026-12-28T19:00:56Z",
+      "jobs": []
+    },
+    {
+      "id": 52363743160,
+      "path": ".github/workflows/pages.yml",
+      "head_sha": "be75b763eb5757edc660a64e86b594abeca74310",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-12-28T19:00:00Z",
+      "updated_at": "2026-12-28T19:00:56Z",
+      "jobs": []
+    },
     {
       "id": 52362865487,
       "path": ".github/workflows/pages.yml",
@@ -53,25 +73,25 @@
             {
               "number": 5,
               "name": "Block published credentials",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-28T18:57:03Z",
-              "completed_at": null
+              "completed_at": "2026-12-28T18:57:45Z"
             },
             {
               "number": 6,
               "name": "Brain publication boundaries",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T18:57:45Z",
+              "completed_at": "2026-12-28T18:57:46Z"
             },
             {
               "number": 7,
               "name": "Frontend + worker behavioural tests",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-28T18:57:46Z",
               "completed_at": null
             },
             {
@@ -687,16 +707,6 @@
           "steps": []
         }
       ]
-    },
-    {
-      "id": 52359357347,
-      "path": ".github/workflows/pages.yml",
-      "head_sha": "e427fd34df1ca5e22b572ad415b3b70aea2f30a4",
-      "status": "completed",
-      "conclusion": "cancelled",
-      "created_at": "2026-12-28T18:34:44Z",
-      "updated_at": "2026-12-28T18:40:08Z",
-      "jobs": []
     },
     {
       "id": 34312891397,
