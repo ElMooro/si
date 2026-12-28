@@ -550,6 +550,19 @@ try {
     await chartJs("(function(){['xbmco','xbp200'].forEach(function(id){window.jhToggleIndicator(id,false)});return 1})()");
   }
 
+  // ---- Indicators from his brain notes (Khalid, 2026-12-28: "ai should try to develop new indicators based solely on my brain notes and put them under khalid on chart") ----
+  {
+    const menu = await until(() => chartJs("(function(){if(!window.JHKhalidInd||!window.JHKhalidInd.items().length)return '';var m=document.getElementById('jhk-menu');if(!(m&&m.classList.contains('on'))){var b=document.getElementById('btn-khalid');if(!b)return '';b.click();m=document.getElementById('jhk-menu');}if(!m)return '';var n=m.querySelectorAll('.khi-r').length;return n&&n===window.JHKhalidInd.items().length?String(n):''})()"), 90000, 1500);
+    check('Khalid menu lists every indicator written from his brain notes', Number(menu) >= 18, menu);
+    await windowShot('01k6-khalid-menu');
+    await chartJs("(function(){var b=document.getElementById('btn-khalid');if(b)b.click();return 1})()");
+    const pane = await until(() => chartJs("(function(){if(!window.jhIndicatorOn('kh-braindanger'))window.jhToggleIndicator('kh-braindanger',true);var v=document.querySelector(\".osc[data-oid='kh-braindanger'] .osc-v\");return v&&/of 100/.test(v.textContent)&&/After high|after high/.test(v.title||'')?v.textContent:''})()"), 90000, 1500);
+    check('Brain danger gauge draws with its record in the app', !!pane, pane);
+    await sleep(1500);
+    await windowShot('01k6-khalid-brain');
+    await chartJs("(function(){window.jhToggleIndicator('kh-braindanger',false);return 1})()");
+  }
+
   // ---- Quant tools (Khalid, 2026-12-19: "Test and add all 8"): the Quant icon line under the Turns icons turns each tool's pane on ----
   {
     const icons = await until(() => chartJs("(function(){var t=document.querySelector('#legend .jhfu-qt');if(!t||!window.JHQuant)return '';return JSON.stringify([].map.call(t.querySelectorAll('[data-q]'),function(x){return x.textContent}))})()"), 90000, 1500);

@@ -254,7 +254,7 @@ def main(argv):
     for i in doc["items"]:
         r = i["records"][0]
         f = lambda z: "-" if not z else "%s p %s, high %s usual %s, %s times" % (z["order"], z["p"], z["high"], z["usual"], z["times"])
-        log("%-12s %-5s %5.1f | %s | %s | %s" % (i["id"], i["verdict"], i["today"]["v"], r["ask"], f(r["early"]), f(r["late"])))
+        log("%-12s %-5s | %s | %s | %s" % (i["id"], i["verdict"], r["ask"], f(r["early"]), f(r["late"])))
     if not dry:
         for key, f in files.items():
             L.put(L.PUB[1] + key + ".json", f)
