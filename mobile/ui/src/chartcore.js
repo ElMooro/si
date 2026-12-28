@@ -1,11 +1,13 @@
 // The chart itself: lightweight-charts underneath, our own ink (drawings, zones, pattern lines) on top.
 import { createChart, CandlestickSeries, BarSeries, LineSeries, AreaSeries, BaselineSeries, HistogramSeries, createSeriesMarkers, CrosshairMode, LineStyle } from 'lightweight-charts';
 import patterns from 'desk/shared/chart-patterns';
-import { sma, ema, boll, rsi, macd, vwap, yoy, heikin, against } from './lib/maths.js';
+import { sma, ema, boll, rsi, macd, vwap, yoy, copp, heikin, against } from './lib/maths.js';
 
 export const C = { up: '#2fdb93', dn: '#ff6076', gold: '#ffc145', tx: '#a7aec2', line: '#1c2130', blue: '#5aa2ff', violet: '#b08cff', cyan: '#4fd3e8' };
 export const STYLES = [['candle', 'Candles'], ['hollow', 'Hollow candles'], ['heikin', 'Heikin-Ashi'], ['bars', 'Bars'], ['line', 'Line'], ['area', 'Area']];
-export const VIEWS = [['px', 'Price'], ['yoy', 'Change from a year ago'], ['pct', '% change on screen']];
+// Coppock (Copp) beside the year change, as on chart.html (Khalid, 2026-12-27: "add a permanent icon for copp next to yoy and %yoy")
+export const VIEWS = [['px', 'Price'], ['yoy', 'Change from a year ago'], ['cop', 'Coppock curve (Copp)'], ['pct', '% change on screen']];
+const TURN = (v) => v === 'yoy' || v === 'cop';
 export const INDS = [
   ['vol', 'Volume'], ['ma', 'Averages 20, 50, 200'], ['ema', 'Fast averages 9, 21'], ['bb', 'Bollinger bands'], ['vwap', 'VWAP'], ['pat', 'Chart patterns'],
   ['rsi', 'RSI'], ['macd', 'MACD'], ['rs', 'Strength vs S&P 500'],
@@ -72,11 +74,11 @@ export class Chart {
     const cl = bars.map((b) => b.close), big = Math.max(...cl.slice(-300).map(Math.abs), 0), prec = big >= 1 || !big ? 2 : big >= 0.01 ? 4 : 6;
     const fmt = { type: 'custom', minMove: 10 ** -prec, formatter: (v) => (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toFixed(prec)) };
     this.c.applyOptions({ timeScale: { timeVisible: !daily, secondsVisible: false, tickMarkFormatter: (t, k) => (k < 3 ? null : hour(t)) }, localization: { timeFormatter: (t) => new Date(t * 1000).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', ...(daily ? { year: 'numeric' } : {}) }) + (daily ? '' : ', ' + hour(t)) } });
-    this.c.priceScale('right').applyOptions({ mode: view === 'pct' || (compare.length && view !== 'yoy') ? 2 : (log || (!span && !compare.length && cl.length && Math.min(...cl) > 0 && Math.max(...cl) / Math.min(...cl) > 12)) && view === 'px' ? 1 : 0, autoScale: true });
-    this.view = view === 'yoy' ? yoy(bars).map((x) => ({ ...x, open: x.value, high: x.value, low: x.value, close: x.value })) : style === 'heikin' ? heikin(bars) : bars;
+    this.c.priceScale('right').applyOptions({ mode: view === 'pct' || (compare.length && !TURN(view)) ? 2 : (log || (!span && !compare.length && cl.length && Math.min(...cl) > 0 && Math.max(...cl) / Math.min(...cl) > 12)) && view === 'px' ? 1 : 0, autoScale: true });
+    this.view = TURN(view) ? (view === 'cop' ? copp(bars) : yoy(bars)).map((x) => ({ ...x, open: x.value, high: x.value, low: x.value, close: x.value })) : style === 'heikin' ? heikin(bars) : bars;
     const v = this.view;
-    if (view === 'yoy') {
-      this.main = add(BaselineSeries, { baseValue: { type: 'price', price: 0 }, topLineColor: C.up, bottomLineColor: C.dn, topFillColor1: 'rgba(47,219,147,.28)', topFillColor2: 'rgba(47,219,147,.02)', bottomFillColor1: 'rgba(255,96,118,.02)', bottomFillColor2: 'rgba(255,96,118,.28)', lineWidth: 2, priceFormat: { type: 'custom', formatter: (x) => (x > 0 ? '+' : '') + x.toFixed(1) + '%', minMove: 0.1 } });
+    if (TURN(view)) {
+      this.main = add(BaselineSeries, { baseValue: { type: 'price', price: 0 }, topLineColor: C.up, bottomLineColor: C.dn, topFillColor1: 'rgba(47,219,147,.28)', topFillColor2: 'rgba(47,219,147,.02)', bottomFillColor1: 'rgba(255,96,118,.02)', bottomFillColor2: 'rgba(255,96,118,.28)', lineWidth: 2, priceFormat: { type: 'custom', formatter: (x) => (x > 0 ? '+' : '') + x.toFixed(1) + (view === 'cop' ? '' : '%'), minMove: 0.1 } });
       this.main.setData(v.map((b) => ({ time: b.time, value: b.close })));
     } else if (style === 'line' || style === 'area' || compare.length) {
       this.main = style === 'area' && !compare.length ? add(AreaSeries, { lineColor: C.gold, topColor: 'rgba(255,193,69,.32)', bottomColor: 'rgba(255,193,69,0)', lineWidth: 2, priceFormat: fmt }) : add(LineSeries, { color: C.gold, lineWidth: 2, priceFormat: fmt });
@@ -87,7 +89,7 @@ export class Chart {
     this.legend = [];
     const has = (k) => inds.includes(k), line = (vals, color, w = 1, pane = 0, o = {}) => { const s = add(LineSeries, { color, lineWidth: w, ...off, ...o }, pane); s.setData(vals); return s; };
     const from = (arr) => arr.map((x, i) => (x == null ? null : { time: bars[i].time, value: x })).filter(Boolean);
-    if (view !== 'yoy') {
+    if (!TURN(view)) {
       if (has('vol') && bars.some((b) => b.value)) {
         const s = add(HistogramSeries, { priceScaleId: 'vol', priceFormat: { type: 'volume' }, ...off });
         this.c.priceScale('vol').applyOptions({ scaleMargins: { top: 0.84, bottom: 0 } });
@@ -183,7 +185,7 @@ export class Chart {
     const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
     const right = w - this.c.priceScale('right').width(), H = this.c.panes()[0].getHeight();
     x.save(); x.beginPath(); x.rect(0, 0, right, H); x.clip();
-    if (this.kind !== 'yoy') { if (this.pat) this.patInk(x); [...this.shapes, this.now].filter(Boolean).forEach((s, i) => this.shape(x, s, right, i === this.sel && this.tool === 'pick')); }
+    if (!TURN(this.kind)) { if (this.pat) this.patInk(x); [...this.shapes, this.now].filter(Boolean).forEach((s, i) => this.shape(x, s, right, i === this.sel && this.tool === 'pick')); }
     x.restore();
   }
   patInk(x) {

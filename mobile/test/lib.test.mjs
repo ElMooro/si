@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sma, ema, boll, rsi, macd, yoy, heikin, against } from '../ui/src/lib/maths.js';
+import { sma, ema, boll, rsi, macd, yoy, copp, heikin, against } from '../ui/src/lib/maths.js';
 const close = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) < e, `${a} is not ${b}`);
 test('averages wait for enough bars', () => { assert.deepEqual(sma([1, 2, 3, 4], 3), [null, null, 2, 3]); assert.deepEqual(ema([1, 2, 3, 4], 3), [null, null, 2, 3]); });
 test('Bollinger uses the population deviation', () => { const b = boll([2, 4, 4, 4, 5, 5, 7, 9], 8, 2)[7]; assert.deepEqual(b, [9, 5, 1]); });
@@ -16,3 +16,12 @@ test('change from a year ago needs a bar a year back', () => {
 });
 test('Heikin-Ashi keeps every bar', () => { const h = heikin([{ time: 1, open: 1, high: 3, low: 1, close: 2 }, { time: 2, open: 2, high: 4, low: 2, close: 4 }]); assert.equal(h.length, 2); close(h[1].close, 3); });
 test('strength starts at 100', () => { const r = against([{ time: 1, close: 10 }, { time: 2, close: 12 }], [{ time: 1, close: 5 }, { time: 2, close: 5 }]); assert.equal(r[0].value, 100); close(r[1].value, 120); });
+test('Coppock curve: monthly bars, 14 and 11 months back, weighted over 10 months (as chart.html\'s Copp)', () => {
+  const mb = Array.from({ length: 40 }, (_, i) => ({ time: Date.UTC(2020, i, 1) / 1000, close: 100 * 1.01 ** i }));
+  const c = copp(mb);
+  assert.equal(c.length, 40 - 14 - 9);                              // first point needs 14 months back, then 9 more months of history
+  assert.equal(c[0].time, Date.UTC(2020, 23, 1) / 1000);
+  const want = (1.01 ** 14 - 1) * 100 + (1.01 ** 11 - 1) * 100;      // steady growth: the same sum every month, so the weighted mean equals it
+  assert.ok(Math.abs(c[0].value - want) < 1e-9);
+  assert.equal(copp(mb.slice(0, 20)).length, 0);
+});
