@@ -32,6 +32,25 @@ class Money(unittest.TestCase):
             self.assertEqual(bool(why), cost != .0001)
         self.assertLessEqual(sum(R.TEST.values()), 1.0)
 
+    def test_the_long_flow_never_passes_its_limit(self):
+        self.assertLessEqual(sum(R.POTS.values()), 45)                       # his yes was to $45
+        for cost in (.0001, R.worst(TURNS, R.MOST["lessons"]), None):
+            p, n = self.purse(), []
+
+            def send(doc):
+                n.append(1)
+                return answer(cost)
+            got, why = R.flow(p, send, [(str(i), TURNS) for i in range(2000)], "lessons")
+            self.assertLessEqual(p.spent("lessons"), R.LESSONS["lessons"] + 1e-9)
+            self.assertTrue(all(sum(c["usd"] for c in s["calls"]) <= R.LESSONS["lessons"] + 1e-9 for s in self.saved))
+            self.assertGreater(self.saved[0]["held"]["lessons"], 0)          # held before the first one is sent
+            self.assertEqual(bool(why), cost != .0001)
+            self.assertEqual(p.d["held"], {})
+            self.assertEqual(len(p.d["calls"]), len(n))
+        n.clear()
+        got, why = R.flow(self.purse(), lambda d: (n.append(1), (402, None))[1], [(str(i), TURNS) for i in range(500)], "lessons")
+        self.assertTrue(why and not got and len(n) <= 2 * R.AT_ONCE["lessons"])
+
     def test_held_before_sent_and_kept_after_a_crash(self):
         p = self.purse()
 

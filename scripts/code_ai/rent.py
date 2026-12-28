@@ -30,11 +30,13 @@ KEY = "/justhodl/openrouter/api-key"
 MODEL = "deepseek/deepseek-v4.1-flash-1214"                                   # MIT licence, open weights; read 2026-12-28: Terminal-Bench 4.1 about 54 of 100, twice the September version
 PRICE = {"prompt": .15, "completion": .60}                                    # dollars a million tokens, the highest a host may ask
 TEST = {"exam": .50, "programs": .50}                                         # dollars: together the $1 he was told
-MOST = {"exam": 8000, "programs": 80000}                                      # tokens an answer may have, its thinking included (32,000 cut half of the first programs off while it was still thinking, Dec 28)
-EFFORT = {"exam": "medium", "programs": "medium"}
-HEAT = {"exam": {"temperature": 0}, "programs": {"temperature": 1.0, "top_p": .95}}   # the maker's own setting: at 0 it went round in circles on long work (Dec 28)
+LESSONS = {"lessons": 10.00}                                                 # his yes of Dec 28, 21:52 UTC ("Yes start with $45 teaching mine again in coding"): of that, $10 for the rented teacher. Once, not every month
+POTS = {**TEST, **LESSONS}                                                    # each is spent once and never fills up again
+MOST = {"lessons": 12000, "exam": 8000, "programs": 80000}                                      # tokens an answer may have, its thinking included (32,000 cut half of the first programs off while it was still thinking, Dec 28)
+EFFORT = {"lessons": "medium", "exam": "medium", "programs": "medium"}
+HEAT = {"lessons": {"temperature": 1.0, "top_p": .95}, "exam": {"temperature": 0}, "programs": {"temperature": 1.0, "top_p": .95}}   # the maker's own setting: at 0 it went round in circles on long work (Dec 28)
 LOOPS = ["Ionstream"]                                                        # this host cut 22 of 24 programs off inside the thinking, the others 8 of 18: not asked again
-AT_ONCE = {"exam": 16, "programs": 12}
+AT_ONCE = {"lessons": 64, "exam": 16, "programs": 12}
 LEDGER, RESULT = "code-ai/rent-ledger.json.gz", "code-ai/rent.json.gz"
 
 
@@ -58,11 +60,11 @@ class Purse:
         self.d, self.save = load() or {"calls": [], "held": {}, "ceiling": 0}, save
 
     def spent(self, what):
-        rows = [c for c in self.d["calls"] if c["for"] == what] if what in TEST else [c for c in self.d["calls"] if c["for"] not in TEST and c["at"][:7] == month()]
+        rows = [c for c in self.d["calls"] if c["for"] == what] if what in POTS else [c for c in self.d["calls"] if c["for"] not in POTS and c["at"][:7] == month()]
         return sum(c["usd"] for c in rows) + self.d["held"].get(what, 0)
 
     def limit(self, what):
-        return TEST[what] if what in TEST else self.d["ceiling"]              # later work: his monthly ceiling, and that is 0 until he names one
+        return POTS[what] if what in POTS else self.d["ceiling"]              # later work: his monthly ceiling, and that is 0 until he names one
 
     def fits(self, what, costs):
         """how many of the next calls can go out together"""
@@ -152,6 +154,53 @@ def batch(purse, send, jobs, what, again=2):
                 out[j[0]] = text or ""
         if any(i["status"] == 429 for _, i in got):
             time.sleep(20)
+    return out, why
+
+
+def flow(purse, send, jobs, what, minutes=80, again=2, every=60):
+    """Like batch, for thousands of small questions: as soon as one is answered the next goes out. The money for all that can be under way
+    is held first and stays held until the end, so a crash leaves the ledger too high. -> ({name: text}, why it stopped)"""
+    out, left, tries, why, t0, bad = {}, list(jobs)[::-1], {}, "", time.time(), None
+    if not left:
+        return out, why
+    dear = max(worst(t, MOST[what]) for _, t in left)
+    n = purse.fits(what, [dear] * min(AT_ONCE[what], len(left)))
+    if not n:
+        return out, "the limit of $%.2f for %s is reached" % (purse.limit(what), what)
+    purse.hold(what, dear * n)
+    room, done, saved = purse.limit(what) - purse.spent(what), [], time.time()   # beyond what is held
+    with cf.ThreadPoolExecutor(n) as pool:
+        going = {}
+        while going or left:
+            while left and len(going) < n and not why:
+                j = left.pop()
+                going[pool.submit(one, send, j[1], what)] = j
+            if not going:
+                break
+            for f in cf.wait(going, return_when=cf.FIRST_COMPLETED)[0]:
+                j, (text, i) = going.pop(f), f.result()
+                done.append(dict(i, id=j[0]))
+                room -= i["usd"]
+                if i["usd"] > worst(j[1], MOST[what]) * 1.05:
+                    why = "a call cost more than the price limit allows: nothing more is sent"
+                elif text is None and i["status"] in (400, 401, 402, 403, 404):
+                    why = "OpenRouter answered with code %d: nothing more is sent" % i["status"]
+                elif text is None and tries.get(j[0], 0) < again:
+                    tries[j[0]] = tries.get(j[0], 0) + 1
+                    left.append(j)
+                    bad = time.time()
+                else:
+                    out[j[0]] = text or ""
+                if room < 0:                                                  # what is under way is covered by what is held; nothing new goes out
+                    why = why or "the limit of $%.2f for %s is reached" % (purse.limit(what), what)
+            if time.time() - t0 > minutes * 60:
+                why = why or "time"
+            if bad and time.time() - bad < 1:
+                time.sleep(1)
+            if len(done) >= every or time.time() - saved > 60:
+                purse.settle(what, 0, done)
+                done, saved = [], time.time()
+    purse.settle(what, dear * n, done)
     return out, why
 
 
