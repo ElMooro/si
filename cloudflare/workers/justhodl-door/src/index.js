@@ -16,6 +16,7 @@ import { COOKIE, ENGINES, appOf, cookieOf, doorKeys, doorState, known, mint, mod
 import { SHIM } from './shim.js';
 import { DOOR_JS, PAGE } from './page.js';
 import { LINK_PAGE, link } from './link.js';
+import { names } from './names.js';
 
 const SITE = 'https://justhodl.ai';
 const BUCKET = 'https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com';
@@ -157,6 +158,10 @@ async function own(request, env, url, state, who) {
     case '/_door/status': return json({ signed_in: !!who, mode: who ? state.mode : undefined, until: who && who.exp ? new Date(who.exp * 1000).toISOString().slice(0, 10) : undefined });
     case '/_door/out': return post && fromHere(request) ? json({ ok: true }, 200, { 'Set-Cookie': setCookie('', 0) }) : json({ error: 'post only' }, 405);
     case '/_door/session': return post && fromHere(request) ? session(request, env, state) : json({ error: 'post only' }, 405);
+    case '/_door/names': {                                                   // the names he gives his tickers and lists (names.js)
+      if (request.method !== 'GET' && !(post && fromHere(request))) return json({ error: 'post only' }, 405);
+      return names(request, env, { who, uid: who && (who.uid === 'code' ? (await ownerIds(env))[0] : who.uid), json });
+    }
     case '/_door/code/send': return post && fromHere(request) ? sendCode(env) : json({ error: 'post only' }, 405);
     case '/_door/code/check': return post && fromHere(request) ? checkCode(request, env, state) : json({ error: 'post only' }, 405);
   }

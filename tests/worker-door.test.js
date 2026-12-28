@@ -9,7 +9,7 @@ function load(worker) {
   let s = read(worker, 'index.js');
   const linkJs = read(worker, 'link.js').replace("'./door-pass.js'", `'${asData(read(worker, 'door-pass.js'))}'`);
   s = s.replace("'./link.js'", `'${asData(linkJs)}'`);
-  for (const f of ['door-pass.js', 'shim.js', 'page.js']) s = s.replace(`'./${f}'`, `'${asData(read(worker, f))}'`);
+  for (const f of ['door-pass.js', 'shim.js', 'page.js', 'names.js']) s = s.replace(`'./${f}'`, `'${asData(read(worker, f))}'`);
   return import(asData(s));
 }
 const pass = () => import(asData(read('justhodl-door', 'door-pass.js')));
@@ -220,4 +220,17 @@ test('every engine address a page names is known to the door', () => {
   const missing = new Set();
   for (const f of files) for (const m of fs.readFileSync(path.join(root, f), 'utf8').matchAll(/https:\/\/([a-z0-9]{20,64})\.lambda-url/g)) if (!hosts.includes(m[1])) missing.add(m[1] + ' in ' + f);
   assert.deepEqual([...missing], []);
+});
+
+test('the names he gives are kept once for all his devices, item by item, and only for him', async (t) => {
+  world(t); const door = (await load('justhodl-door')).default, e = env({ 'door:mode': 'on' });
+  const Cookie = (await door.fetch(post('session', { access_token: 'owner'.padEnd(24, 'a') }), e)).headers.get('Set-Cookie').split(';')[0];
+  const say = (m, h) => door.fetch(post('names', { m }, { Cookie, ...(h || {}) }), e), ask = (h) => door.fetch(new Request(SITE + '/_door/names', { headers: { ...APP, ...(h || {}) } }), e);
+  assert.equal((await ask()).status, 401); assert.equal((await door.fetch(post('names', { m: {} }), e)).status, 401); assert.equal((await say({}, { Origin: 'https://evil.example' })).status, 405);
+  assert.deepEqual(await (await ask({ Cookie })).json(), { v: 1, m: {} });
+  await say({ 't:AMEX:IHI': { n: 'Medical <b>devices</b>', at: 100 }, 'x:1': { n: 'no', at: 5 }, 'l:c:red': { n: 'Danger', at: 100 }, 't:Q': { n: 'later', at: Date.now() + 9e8 } });
+  const two = await (await say({ 't:AMEX:IHI': { n: 'older', at: 50 }, 'l:c:red': { n: '', at: 200 } })).json();
+  assert.deepEqual(two.m, { 't:AMEX:IHI': { n: 'Medical b devices /b', at: 100 }, 'l:c:red': { n: '', at: 200 } });
+  assert.deepEqual(await (await ask({ Cookie })).json(), two);
+  assert.equal((await door.fetch(new Request(SITE + '/_door/names', { method: 'POST', body: 'no', headers: { Origin: SITE, ...APP, Cookie } }), e)).status, 400);
 });

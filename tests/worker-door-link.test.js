@@ -6,7 +6,7 @@ const asData = (s) => 'data:text/javascript;base64,' + Buffer.from(s).toString('
 const passUrl = asData(read('justhodl-door', 'door-pass.js'));
 async function door() {
   let s = read('justhodl-door', 'index.js').replace("'./link.js'", `'${asData(read('justhodl-door', 'link.js').replace("'./door-pass.js'", `'${passUrl}'`))}'`);
-  for (const f of ['shim.js', 'page.js']) s = s.replace(`'./${f}'`, `'${asData(read('justhodl-door', f))}'`);
+  for (const f of ['shim.js', 'page.js', 'names.js']) s = s.replace(`'./${f}'`, `'${asData(read('justhodl-door', f))}'`);
   return (await import(asData(s.replace("'./door-pass.js'", `'${passUrl}'`)))).default;
 }
 class KV { constructor() { this.m = new Map([['door:mode', 'watch']]); } async get(k) { return this.m.has(k) ? this.m.get(k) : null; } async put(k, v, o) { this.m.set(k, String(v)); (this.ttl = this.ttl || {})[k] = o && o.expirationTtl; } async delete(k) { this.m.delete(k); } async list({ prefix }) { return { keys: [...this.m.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })) }; } }
