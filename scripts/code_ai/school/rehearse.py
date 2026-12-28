@@ -12,9 +12,15 @@ import tasks as T  # noqa: E402
 
 if sys.argv[1] == "lessons":
     D, rows = T.load(os.environ["CODE_AI_DATA"]), []
-    for n, r in sorted(D[("practice", "python")].items())[:160]:
+    for n, r in sorted(D[("practice", "python")].items()):
+        try:
+            right = T.right_code(r)
+        except (SyntaxError, ValueError, TypeError):
+            continue
+        if len(rows) == 160:
+            break
         t = T.fn_task("practice", "python", r, "practice")
-        rows.append({"id": t["id"], "kind": "python", "shelf": "practice", "ask": T.ask_of(t), "answer": "```python\n%s```" % T.right_code(r), "ok": True, "said": "", "again": False})
+        rows.append({"id": t["id"], "kind": "python", "shelf": "practice", "ask": T.ask_of(t), "answer": "```python\n%s```" % right, "ok": True, "said": "", "again": False})
     open(sys.argv[2], "wb").write(O.lesson_file(L.take(L.fresh(), rows, "2026-12-28"), set(), M.SYSTEM))
 else:
     from llama_cpp import Llama
