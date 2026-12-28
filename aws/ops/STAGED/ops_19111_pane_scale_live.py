@@ -100,6 +100,8 @@ with report(NAME) as r:
             safe_eval(page, "() => { try { sessionStorage.removeItem('jh-pane-scale'); } catch (e) {} window.jhToggleIndicator('rsi', true); return 1; }")
             s0 = until(page, lambda: (lambda v: v if v and v.get("range") else None)(sc(page, "rsi")))
             check(bool(s0) and s0.get("fitted") and s0.get("drag"), "%s: RSI window open, fitted, its numbers can be dragged (%s)" % (name, s0))
+            page.wait_for_timeout(3000)   # the chart paints a second time after load on a phone; drag the window that stays
+            s0 = sc(page, "rsi") or s0
             box = axis_box(page, "rsi")
             if not box:
                 check(False, "%s: RSI window not found" % name)
