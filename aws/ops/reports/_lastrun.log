@@ -1,29 +1,175 @@
-executing-against: 632fd024d3d19ec13a6e9c29518bd83bacfbdf5d
-[04:02:19] installing playwright
-[04:02:38] desktop: {"status": "164 lines, 42 countries · newest Dec 25, 2026 · updated daily · version 1.1.0", "lines": 164, "rows": ["2-year 1.46% Dec 25, 2026 1.21% (Jan 2026) +0.25 0.10% (Nov 2020) 1.91% (May 2007) 2005 33 Treasury auctions, then daily", "5-year 1.77% Dec 25, 2026 1.30% (Jan 2026) +0.47 0.14% (Dec 2020) 2.67% (Oct 2007) 2005 95 Treasury auctions, then daily", "10-year 1.92% Dec 25, 2026 1.34% (Dec 2025) +0.58 0.26% (Nov 2020) 7.24% (Dec 1994) 1994 monthly averages, then daily", "20-year 2.13% Dec 25, 2026 1.51% (Mar 2026) +0.62 0.38% (Dec 2020) 2.94% (Nov 2007) 2005 71 Treasury auctions, then daily", "30-year 2.33% Dec 25, 2026 1.58% (Jan 2026) +0.75 0.39% (Nov 2020) 2.38% (Nov 2013) 2010 46 Treasury auctions, then daily", "1-year 7.73% Dec 22, 2026 7.21% (Dec 2025) +0.52 0.99% (Sep 2020) 10.04% (Oct 2023) 2020 daily", "2-year 7.42% Dec 22, 2026 7.00% (Dec 2025) +0.42 1.22% (Aug 2020) 9.63% (Oct 2023) 2020 daily", "3-year 7.28% Dec 22, 2026 6.85% (Dec 2025) +0.43 1.44% (Aug 2020) 9.18% (Oct 2023) 2020 daily", "5-year 7.03% Dec 22, 2026 6.68% (Dec 2025) +0.35 1.76% (May 2020) 8.37% (Sep 2023) 2020 daily", "7-year 6.86% Dec 22, 2026 6.58% (Dec 2025) +0.28 2.11% (May 2020) 7.93% (Sep 2023) 2020 daily", "10-year 6.75% Dec 22, 2026 6.50% (Dec 2025) +0.25 2.26% (May 2020) 7.54% (Sep 2023) 2020 daily"], "shapes": ["TW", "IS"], "drawn": [["TW3M10Y", 4497], ["CUSTW10", 4527], ["NUSTW", 5056], ["IS2S10S", 17585], ["IS3M10Y", 843]], "wide": 0}
-[04:02:38] ✅ desktop: the five new lines draw [['TW3M10Y', 4497], ['CUSTW10', 4527], ['NUSTW', 5056], ['IS2S10S', 17585], ['IS3M10Y', 843]]
-[04:02:38] ✅ desktop: 11 maturities in the table, whole curves ['TW', 'IS'], 0 px off the side
-[04:02:40] ✅ desktop: no script error []
-[04:02:42] phone: {"status": "164 lines, 42 countries · newest Dec 25, 2026 · updated daily · version 1.1.0", "lines": 164, "rows": ["2-year 1.46% Dec 25, 2026 1.21% (Jan 2026) +0.25 0.10% (Nov 2020) 1.91% (May 2007) 2005 33 Treasury auctions, then daily", "5-year 1.77% Dec 25, 2026 1.30% (Jan 2026) +0.47 0.14% (Dec 2020) 2.67% (Oct 2007) 2005 95 Treasury auctions, then daily", "10-year 1.92% Dec 25, 2026 1.34% (Dec 2025) +0.58 0.26% (Nov 2020) 7.24% (Dec 1994) 1994 monthly averages, then daily", "20-year 2.13% Dec 25, 2026 1.51% (Mar 2026) +0.62 0.38% (Dec 2020) 2.94% (Nov 2007) 2005 71 Treasury auctions, then daily", "30-year 2.33% Dec 25, 2026 1.58% (Jan 2026) +0.75 0.39% (Nov 2020) 2.38% (Nov 2013) 2010 46 Treasury auctions, then daily", "1-year 7.73% Dec 22, 2026 7.21% (Dec 2025) +0.52 0.99% (Sep 2020) 10.04% (Oct 2023) 2020 daily", "2-year 7.42% Dec 22, 2026 7.00% (Dec 2025) +0.42 1.22% (Aug 2020) 9.63% (Oct 2023) 2020 daily", "3-year 7.28% Dec 22, 2026 6.85% (Dec 2025) +0.43 1.44% (Aug 2020) 9.18% (Oct 2023) 2020 daily", "5-year 7.03% Dec 22, 2026 6.68% (Dec 2025) +0.35 1.76% (May 2020) 8.37% (Sep 2023) 2020 daily", "7-year 6.86% Dec 22, 2026 6.58% (Dec 2025) +0.28 2.11% (May 2020) 7.93% (Sep 2023) 2020 daily", "10-year 6.75% Dec 22, 2026 6.50% (Dec 2025) +0.25 2.26% (May 2020) 7.54% (Sep 2023) 2020 daily"], "shapes": ["TW", "IS"], "drawn": [["TW3M10Y", 4250], ["CUSTW10", 4287], ["NUSTW", 4807], ["IS2S10S", 8954], ["IS3M10Y", 811]], "wide": 0}
-[04:02:42] ✅ phone: the five new lines draw [['TW3M10Y', 4250], ['CUSTW10', 4287], ['NUSTW', 4807], ['IS2S10S', 8954], ['IS3M10Y', 811]]
-[04:02:42] ✅ phone: 11 maturities in the table, whole curves ['TW', 'IS'], 0 px off the side
-[04:02:43] ✅ phone: no script error []
-[04:03:50] ✗ main chart opens /chart.html?s=lib:worldcurves/TW02Y []
-[04:04:57] ✗ main chart opens /chart.html?s=TVC:TW02Y []
-[04:05:46] spread ["TVC:TW02Y-TVC:AU02Y", 3342, "{\"time\":1378080000,\"open\":-1.9169999999999998,\"high\":-1.9169999999999998,\"low\":-1.91699999", "{\"time\":1797379200,\"open\":-2.843,\"high\":-2.843,\"low\":-2.843,\"close\":-2.843,\"volume\":null,\""]
-[04:05:46] spread ["TVC:TW02Y-TVC:HK02Y", 7, "{\"time\":1797465600,\"open\":-2.2744,\"high\":-2.2744,\"low\":-2.2744,\"close\":-2.2744,\"volume\":nu", "{\"time\":1798156800,\"open\":-2.3751,\"high\":-2.3751,\"low\":-2.3751,\"close\":-2.3751,\"volume\":nu"]
-[04:05:46] spread ["TVC:TW02Y-TVC:IS02Y", 1738, "{\"time\":1577923200,\"open\":-2.7036000000000002,\"high\":-2.7036000000000002,\"low\":-2.70360000", "{\"time\":1797897600,\"open\":-5.964799999999999,\"high\":-5.964799999999999,\"low\":-5.9647999999"]
-[04:05:46] spread ["TVC:TW02Y-TVC:KR02Y", 7, "{\"time\":1797465600,\"open\":-2.197,\"high\":-2.197,\"low\":-2.197,\"close\":-2.197,\"volume\":null,\"", "{\"time\":1798156800,\"open\":-2.097,\"high\":-2.097,\"low\":-2.097,\"close\":-2.097,\"volume\":null,\""]
-[04:05:46] spread ["TVC:TW02Y-TVC:NZ02Y", 7, "{\"time\":1797465600,\"open\":-2.49,\"high\":-2.49,\"low\":-2.49,\"close\":-2.49,\"volume\":null,\"obse", "{\"time\":1798156800,\"open\":-2.465,\"high\":-2.465,\"low\":-2.465,\"close\":-2.465,\"volume\":null,\""]
-[04:05:46] spread ["TVC:TW02Y-TVC:PH02Y", 7, "{\"time\":1797465600,\"open\":-5.91,\"high\":-5.91,\"low\":-5.91,\"close\":-5.91,\"volume\":null,\"obse", "{\"time\":1798156800,\"open\":-5.925,\"high\":-5.925,\"low\":-5.925,\"close\":-5.925,\"volume\":null,\""]
-[04:05:46] spread ["TVC:TW02Y-TVC:SG02Y", 7, "{\"time\":1797465600,\"open\":-0.6078000000000001,\"high\":-0.6078000000000001,\"low\":-0.60780000", "{\"time\":1798156800,\"open\":-0.5977000000000001,\"high\":-0.5977000000000001,\"low\":-0.59770000"]
-[04:05:46] spread ["TVC:TW02Y-TVC:US02Y", 5493, "{\"time\":1105056000,\"open\":-1.8780000000000001,\"high\":-1.8780000000000001,\"low\":-1.87800000", "{\"time\":1797897600,\"open\":-3.3999999999999995,\"high\":-3.3999999999999995,\"low\":-3.39999999"]
-[04:05:46] spread ["TVC:CN02Y-TVC:TW02Y", 7, "{\"time\":1797465600,\"open\":-0.31899999999999995,\"high\":-0.31899999999999995,\"low\":-0.318999", "{\"time\":1798156800,\"open\":-0.29899999999999993,\"high\":-0.29899999999999993,\"low\":-0.298999"]
-[04:05:46] spread ["TVC:CH02Y-TVC:IS02Y", 4, "{\"time\":1797465600,\"open\":-7.2722999999999995,\"high\":-7.2722999999999995,\"low\":-7.27229999", "{\"time\":1797897600,\"open\":-7.1873,\"high\":-7.1873,\"low\":-7.1873,\"close\":-7.1873,\"volume\":nu"]
-[04:05:46] spread ["TVC:CN02Y-TVC:IS02Y", 4, "{\"time\":1797465600,\"open\":-6.3236,\"high\":-6.3236,\"low\":-6.3236,\"close\":-6.3236,\"volume\":nu", "{\"time\":1797897600,\"open\":-6.267799999999999,\"high\":-6.267799999999999,\"low\":-6.2677999999"]
-[04:05:46] spread ["TVC:JP02Y-TVC:IS02Y", 1705, "{\"time\":1578268800,\"open\":-3.3461000000000003,\"high\":-3.3461000000000003,\"low\":-3.34610000", "{\"time\":1798156800,\"open\":-5.5228,\"high\":-5.5228,\"low\":-5.5228,\"close\":-5.5228,\"volume\":nu"]
-[04:05:46] spread ["1-TVC:IS02Y", 1738, "{\"time\":1577923200,\"open\":-2.2166,\"high\":-2.2166,\"low\":-2.2166,\"close\":-2.2166,\"volume\":nu", "{\"time\":1797897600,\"open\":-6.4148,\"high\":-6.4148,\"low\":-6.4148,\"close\":-6.4148,\"volume\":nu"]
-[04:05:46] ✅ 13 of 13 spreads build
+executing-against: 10afb316e9df3bfbfcb7d33c0c9088d11173e831
+[04:23:27] before tradingview-vault v3.36.0 replayable market observations and dated comparisons 2026-12-28T01:44:05.110211+00:00 live 3565 of 11321
+[04:23:27] start 202
+[04:33:04] after tradingview-vault v3.37.0 replayable market observations and dated comparisons 2026-12-28T04:33:00.681761+00:00 live 3719 of 11321
+[04:33:04] NEW {"symbol": "JP03MY", "value": 1.35, "prev": 1.324, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CH02Y", "value": 0.2626, "prev": 0.2626, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CH03Y", "value": 0.3762, "prev": 0.3762, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CN01Y", "value": 1.077, "prev": 1.08, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CN10Y", "value": 1.543, "prev": 1.542, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "GB30Y", "value": 5.5671, "prev": 5.5671, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "ES10Y", "value": 3.8319, "prev": 3.8319, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "FR10Y", "value": 4.6899, "prev": 4.6899, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "AT02Y", "value": 3.1599, "prev": 3.1599, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "AT10Y", "value": 3.5188, "prev": 3.5188, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "AU02Y", "value": 4.593, "prev": 4.593, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "AU03Y", "value": 4.516, "prev": 4.516, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "BE02Y", "value": 3.4395, "prev": 3.4395, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "BE10Y", "value": 4.2936, "prev": 4.2936, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "BR10Y", "value": 13.984, "prev": 13.984, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CA02Y", "value": -2.241, "prev": -2.241, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CA03Y", "value": -2.274, "prev": -2.274, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CH02Y-TVC:AU02Y", "value": -4.3304, "prev": -4.3304, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CH02Y-TVC:CL02Y", "value": -5.0274, "prev": -5.0274, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CH02Y-TVC:GB02Y", "value": -4.393, "prev": -4.393, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CH02Y-TVC:IS02Y", "value": -7.1873, "prev": -7.1845, "observation_date": "2026-12-22", "status": "LIVE", "source": "yields:daily close+central bank of Iceland"}
+[04:33:04] NEW {"symbol": "CH02Y-TVC:NZ02Y", "value": -3.6624, "prev": -3.6624, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CH02Y-TVC:RO02Y", "value": -6.4374, "prev": -6.4374, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CH02Y-TVC:SG02Y", "value": -1.7951, "prev": -1.7982, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CH02Y-TVC:US02Y", "value": -4.5874, "prev": -4.5974, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:daily close+US Treasury par curve"}
+[04:33:04] NEW {"symbol": "CH03Y-TVC:US03Y", "value": -4.4738, "prev": -4.4838, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:daily close+US Treasury par curve"}
+[04:33:04] NEW {"symbol": "CH10Y", "value": 0.5642, "prev": 0.5642, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CH30Y", "value": 0.7135, "prev": 0.7135, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CL02Y", "value": -4.29, "prev": -4.29, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CL10Y", "value": 6.11, "prev": 6.11, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CL10Y-TVC:CL02Y", "value": 0.82, "prev": 0.82, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CL10Y-TVC:US10Y", "value": 1.07, "prev": 1.04, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:daily close+US Treasury par curve"}
+[04:33:04] NEW {"symbol": "CN01Y-TVC:CN03Y", "value": -0.066, "prev": -0.069, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CN02Y", "value": 1.161, "prev": 1.151, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CN02Y-TVC:CA02Y", "value": -2.08, "prev": -2.09, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CN02Y-TVC:CH02Y", "value": 0.8984, "prev": 0.8884, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CN02Y-TVC:CL02Y", "value": -4.129, "prev": -4.139, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CN02Y-TVC:CN10Y", "value": -0.382, "prev": -0.391, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CN02Y-TVC:FR02Y", "value": -2.326, "prev": -2.336, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CN02Y-TVC:GB02Y", "value": -3.4946, "prev": -3.5046, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CN02Y-TVC:HK02Y", "value": -2.6741, "prev": -2.6841, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CN02Y-TVC:IS02Y", "value": -6.2678, "prev": -6.3028, "observation_date": "2026-12-22", "status": "LIVE", "source": "yields:daily close+central bank of Iceland"}
+[04:33:04] NEW {"symbol": "CN02Y-TVC:KR02Y", "value": -2.396, "prev": -2.406, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CN02Y-TVC:NL02Y", "value": -1.9204, "prev": -1.9304, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CN02Y-TVC:SE02Y", "value": -1.569, "prev": -1.579, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CN02Y-TVC:SG02Y", "value": -0.8967, "prev": -0.9098, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CN02Y-TVC:TW02Y", "value": -0.299, "prev": -0.309, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close+central bank of Taiwan"}
+[04:33:04] NEW {"symbol": "CN02Y-TVC:US02Y", "value": -3.699, "prev": -3.711, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:daily close+US Treasury par curve"}
+[04:33:04] NEW {"symbol": "CN03Y-TVC:ID03Y", "value": -6.748, "prev": -6.742, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CN03Y-TVC:US03Y", "value": -3.701, "prev": -3.713, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:daily close+US Treasury par curve"}
+[04:33:04] NEW {"symbol": "CN05Y", "value": 1.22, "prev": 1.3, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CN05Y-TVC:CN10Y", "value": -0.323, "prev": -0.242, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "CN10Y-TVC:US10Y", "value": -3.498, "prev": -3.491, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:daily close+US Treasury par curve"}
+[04:33:04] NEW {"symbol": "CN30Y", "value": 1.966, "prev": 1.967, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "DE01Y", "value": 3.067, "prev": 3.067, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "DE03MY", "value": 2.829, "prev": 2.829, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "DE05Y", "value": 3.0578, "prev": 3.0578, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "DE20Y", "value": 3.6683, "prev": 3.6683, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "DK02Y", "value": 2.8278, "prev": 2.8278, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "DK10Y", "value": 3.0571, "prev": 3.0571, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "ES02Y", "value": 3.2129, "prev": 3.2129, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "ES10Y-TVC:IT10Y", "value": -0.4972, "prev": -0.4972, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "ES30Y", "value": 4.4714, "prev": 4.4714, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "FI02Y", "value": 3.1862, "prev": 3.1862, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "FI03Y", "value": 3.1927, "prev": 3.1927, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "FI05Y", "value": 3.3303, "prev": 3.3303, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "FI10Y", "value": 3.6279, "prev": 3.6279, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "FI30Y", "value": 4.1474, "prev": 4.1474, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "FR02Y", "value": 3.487, "prev": 3.487, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "FR05Y", "value": 4.0112, "prev": 4.0112, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "FR10Y-TVC:IT10Y", "value": 0.3608, "prev": 0.3608, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "FR30Y", "value": 5.4096, "prev": 5.4096, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "GB01MY", "value": 4.1522, "prev": 4.1522, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "GB01Y", "value": 4.2748, "prev": 4.2748, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "GB02Y", "value": 4.6556, "prev": 4.6556, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "GB03MY", "value": 4.2716, "prev": 4.2716, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "GB03Y", "value": -3.685, "prev": -3.685, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "GB05Y", "value": 4.6813, "prev": 4.6813, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "GB06MY", "value": 4.434, "prev": 4.434, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "GB07Y", "value": 4.8367, "prev": 4.8367, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "GB20Y", "value": 5.5103, "prev": 5.5103, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "GR10Y", "value": 4.1605, "prev": 4.1605, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "HK01MY", "value": 3.5292, "prev": 3.5292, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "HK02Y", "value": -2.8351, "prev": -2.8351, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "HK02Y-TVC:CL02Y", "value": -1.4549, "prev": -1.4549, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "HK03Y", "value": -2.777, "prev": -2.777, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "HK10Y", "value": 4.0181, "prev": 4.0181, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "HK20Y", "value": 4.598, "prev": 4.598, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "ID03Y", "value": 7.891, "prev": 7.891, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "ID10Y", "value": -7.129, "prev": -7.129, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "IE02Y", "value": 3.0688, "prev": 3.0688, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "IE10Y", "value": 3.3894, "prev": 3.3894, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "IN02Y", "value": 6.822, "prev": 6.822, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "IN03Y", "value": -5.958, "prev": -5.958, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "IN10Y", "value": 7.268, "prev": 7.268, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "IS02Y", "value": -6.4148, "prev": -6.4218, "observation_date": "2026-12-22", "status": "LIVE", "source": "yields:central bank of Iceland"}
+[04:33:04] NEW {"symbol": "IT01MY", "value": 2.51, "prev": 2.51, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "IT01Y", "value": 3.206, "prev": 3.206, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "IT02Y", "value": 3.3849, "prev": 3.3849, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "IT03MY", "value": 2.816, "prev": 2.816, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "IT03Y", "value": 3.517, "prev": 3.517, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "IT05Y", "value": 3.8123, "prev": 3.8123, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "IT06MY", "value": 3.04, "prev": 3.04, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "IT10Y-TVC:FR10Y", "value": -0.3608, "prev": -0.3608, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "IT20Y", "value": 4.8147, "prev": 4.8147, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "IT30Y", "value": 5.0265, "prev": 5.0265, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] had {"symbol": "JP02Y-TVC:IS02Y", "value": null, "prev": null, "observation_date": null, "status": "NO_FREE_SOURCE", "source": "unresolved_tv_only"}
+[04:33:04] NEW {"symbol": "JP03MY-TVC:US03MY", "value": -3.136, "prev": -3.068, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:daily close+US Treasury par curve"}
+[04:33:04] NEW {"symbol": "JP03MY-TVC:ZA03MY", "value": -5.35, "prev": -5.326, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "JP03Y-TVC:US03Y", "value": -2.84, "prev": -2.861, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:daily close+US Treasury par curve"}
+[04:33:04] NEW {"symbol": "KR02Y", "value": -2.557, "prev": -2.557, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "KR02Y-TVC:CL02Y", "value": -1.733, "prev": -1.733, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "KR02Y-TVC:HK02Y", "value": -0.2781, "prev": -0.2781, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "KR10Y", "value": 3.644, "prev": 3.644, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "NL02Y", "value": 3.0814, "prev": 3.0814, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "NL10Y", "value": 3.3771, "prev": 3.3771, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "NZ02Y", "value": 3.925, "prev": 3.925, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "NZ10Y", "value": 4.728, "prev": 4.728, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "PE10Y", "value": 6.9779, "prev": 6.9779, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "PH02Y", "value": 7.385, "prev": 7.385, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "PH03Y", "value": -6.349, "prev": -6.349, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "PH10Y", "value": 7.529, "prev": 7.529, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "PL02Y", "value": 4.568, "prev": 4.568, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "PL10Y", "value": 6.115, "prev": 6.115, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "PT02Y", "value": 3.1077, "prev": 3.1077, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "PT10Y", "value": 3.711, "prev": 3.711, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "RO02Y", "value": -5.7, "prev": -5.7, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "RU10Y", "value": 17.3165, "prev": 17.3694, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "SE02Y", "value": 2.73, "prev": 2.73, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "SE10Y", "value": 3.002, "prev": 3.002, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "SG02Y", "value": -1.0577, "prev": -1.0608, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "SG02Y-TVC:CL02Y", "value": -3.2323, "prev": -3.2292, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "SG02Y-TVC:US02Y", "value": -2.7892, "prev": -2.8014, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:daily close+US Treasury par curve"}
+[04:33:04] NEW {"symbol": "SG10Y", "value": 2.2446, "prev": 2.2446, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "TR02Y", "value": 38.01, "prev": 38.15, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "TR10Y", "value": 34.68, "prev": 34.63, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "TW02Y", "value": 1.46, "prev": 1.46, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:central bank of Taiwan"}
+[04:33:04] NEW {"symbol": "TW02Y-TVC:AU02Y", "value": -3.133, "prev": -3.133, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:central bank of Taiwan+daily close"}
+[04:33:04] NEW {"symbol": "TW02Y-TVC:HK02Y", "value": -2.3751, "prev": -2.3751, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:central bank of Taiwan+daily close"}
+[04:33:04] NEW {"symbol": "TW02Y-TVC:IS02Y", "value": -5.9648, "prev": -5.9718, "observation_date": "2026-12-22", "status": "LIVE", "source": "yields:central bank of Taiwan+central bank of Iceland"}
+[04:33:04] NEW {"symbol": "TW02Y-TVC:KR02Y", "value": -2.097, "prev": -2.097, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:central bank of Taiwan+daily close"}
+[04:33:04] NEW {"symbol": "TW02Y-TVC:NZ02Y", "value": -2.465, "prev": -2.465, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:central bank of Taiwan+daily close"}
+[04:33:04] NEW {"symbol": "TW02Y-TVC:PH02Y", "value": -5.925, "prev": -5.925, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:central bank of Taiwan+daily close"}
+[04:33:04] NEW {"symbol": "TW02Y-TVC:SG02Y", "value": -0.5977, "prev": -0.6008, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:central bank of Taiwan+daily close"}
+[04:33:04] NEW {"symbol": "TW02Y-TVC:US02Y", "value": -3.39, "prev": -3.41, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:central bank of Taiwan+US Treasury par curve"}
+[04:33:04] NEW {"symbol": "US01Y-TVC:US03Y", "value": -0.08, "prev": -0.11, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:US Treasury par curve"}
+[04:33:04] NEW {"symbol": "US01Y-TVC:US05Y", "value": -0.09, "prev": -0.12, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:US Treasury par curve"}
+[04:33:04] NEW {"symbol": "US01Y-TVC:US10Y", "value": -0.27, "prev": -0.28, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:US Treasury par curve"}
+[04:33:04] NEW {"symbol": "US02Y-TVC:CL02Y", "value": -0.44, "prev": -0.44, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:US Treasury par curve+daily close"}
+[04:33:04] NEW {"symbol": "US02Y-TVC:US05Y", "value": -0.01, "prev": -0.01, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:US Treasury par curve"}
+[04:33:04] NEW {"symbol": "US02Y-TVC:US10Y", "value": -0.19, "prev": -0.17, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:US Treasury par curve"}
+[04:33:04] NEW {"symbol": "US03MY-TVC:US10Y", "value": -0.58, "prev": -0.57, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:US Treasury par curve"}
+[04:33:04] NEW {"symbol": "US05Y-TVC:US02Y", "value": 0.01, "prev": 0.01, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:US Treasury par curve"}
+[04:33:04] NEW {"symbol": "US05Y-TVC:US10Y", "value": -0.18, "prev": -0.16, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:US Treasury par curve"}
+[04:33:04] NEW {"symbol": "US06MY-TVC:US03MY", "value": 0.2, "prev": 0.2, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:US Treasury par curve"}
+[04:33:04] NEW {"symbol": "US07Y", "value": 4.93, "prev": 4.93, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:US Treasury par curve"}
+[04:33:04] NEW {"symbol": "US10Y-TVC:CN10Y", "value": 3.498, "prev": 3.491, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:US Treasury par curve+daily close"}
+[04:33:04] NEW {"symbol": "US10Y-TVC:IT10Y", "value": 0.7109, "prev": 0.7009, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:US Treasury par curve+daily close"}
+[04:33:04] NEW {"symbol": "US10Y-TVC:US02Y", "value": 0.19, "prev": 0.17, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:US Treasury par curve"}
+[04:33:04] NEW {"symbol": "US10Y-TVC:US03MY", "value": 0.58, "prev": 0.57, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:US Treasury par curve"}
+[04:33:04] NEW {"symbol": "US10Y-TVC:US05Y", "value": 0.18, "prev": 0.16, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:US Treasury par curve"}
+[04:33:04] NEW {"symbol": "US20Y", "value": 5.46, "prev": 5.45, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:US Treasury par curve"}
+[04:33:04] NEW {"symbol": "US30Y-TVC:US05Y", "value": 0.57, "prev": 0.55, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:US Treasury par curve"}
+[04:33:04] NEW {"symbol": "US30Y-TVC:US10Y", "value": 0.39, "prev": 0.39, "observation_date": "2026-12-24", "status": "LIVE", "source": "yields:US Treasury par curve"}
+[04:33:04] NEW {"symbol": "VN02Y", "value": 3.7818, "prev": 3.7822, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "VN03Y", "value": 3.8616, "prev": 3.8638, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] NEW {"symbol": "ZA10Y", "value": 8.625, "prev": 8.625, "observation_date": "2026-12-25", "status": "LIVE", "source": "yields:daily close"}
+[04:33:04] yield rows 255, live 189, still not live: DE10Y EU02Y EU05Y EU30Y AU10Y CA10Y CL03Y CN02Y-TVC:PE02Y DE02Y-TVC:CL02Y DE02Y-TVC:DE10Y DE02Y-TVC:PE02Y DE02Y-TVC:US02Y DE05Y-TVC:DE10Y DE05Y-TVC:DE30Y DE10Y-TVC:DE02Y DE10Y-TVC:DE30Y DE10Y-TVC:IT10Y DE15Y DE30Y EU01MY EU01Y EU01Y-TVC:EU03Y EU02Y-TVC:EU10Y EU02Y-TVC:US02Y EU03MY EU03Y-TVC:US03Y EU04Y EU05Y-TVC:EU10Y EU06MY EU15Y EU20Y EU25Y EU30Y-TVC:EU01Y EU30Y-TVC:EU05Y FI04Y FI06Y FI08Y FI15Y FR10Y-TVC:DE10Y GB09Y GB15Y GB40Y GB50Y HK02Y-TVC:PE02Y HU10Y-TVC:DE10Y IT15Y IT50Y JP02Y-TVC:AU02Y JP02Y-TVC:CA02Y JP02Y-TVC:CL02Y JP02Y-TVC:GB02Y JP02Y-TVC:HK02Y JP02Y-TVC:IS02Y JP02Y-TVC:KR02Y JP02Y-TVC:NO03Y JP02Y-TVC:NZ02Y JP02Y-TVC:PE02Y JP02Y-TVC:SG02Y JP02Y-TVC:US02Y JP10Y-TVC:US10Y JP40Y RO10Y-TVC:DE10Y SG02Y-TVC:PE02Y US02Y-TVC:EU02Y US02Y-TVC:PE02Y US10Y-TVC:DE10Y
+[04:33:04] rows that stopped answering 15 SR32! RUT KRX QGLDID TWINTR XHGX XOSX DJU DZINTR KOSPI MAINTR ROINTR SGINTR SR31! VNINTR
 
-→ Report written to aws/ops/reports/latest/ops_16420_taiwan_live_proof.md
-❌ OPS-FAIL: aws/ops/STAGED/ops_16420_taiwan_live_proof.py
+→ Report written to aws/ops/reports/latest/ops_16421_taiwan_rows_live.md
