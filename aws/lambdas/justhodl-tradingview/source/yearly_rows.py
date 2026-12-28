@@ -27,7 +27,7 @@ LIMIT = {"M": 215, "Q": 290}
 STEP = {"M": 12, "Q": 4}
 JUMP, APART = 4.0, 1.5                                                     # points: a break in a growth series; adjusted against original figures of one quarter
 KEI_INDUSTRY = set("AT BE BR CA CH CL CO CZ DE DK EE ES FI FR GB GR HU IE IL IN IT JP KR LT LU LV NL NO PL PT SE SI SK TR".split())
-KEI_RETAIL = set("AT BE CA CH CO CZ DK EE ES FI GB GR HU IE IL IT KR LT LU LV NL NO NZ PL PT SI SK TR ZA".split())   # DE, FR, MX and BR: the OECD's volume was not the row's measure
+KEI_RETAIL = set("AT BE CA CH CO CZ DK EE ES FI GB GR HU IE IL IT KR LT LU LV NL NO NZ PL PT SI SK TR ZA".split())   # DE and FR stand in NATIONAL with a note; MX and BR: the OECD's volume was not the row's measure
 IMF_INDUSTRY = set("BA CY ME MK MN RS UA UZ".split())                      # no OECD series; equal to the row's old source for the same month (within 1 point)
 FISCAL = set("AU IN".split())                                              # the World Bank's year for them is not the calendar year, so the year check can't be made
 IMF_PRODUCER = set("AT CR CY DE".split())
@@ -49,6 +49,8 @@ NATIONAL = {      # one series of a national bank each, equal to the row's last 
     "BRRSYY": ("ns-brazil", "8880.11709.56734", "asis", "IBGE, volume of retail sales, not adjusted"),
     "CLMPRYY": ("ns-latin-america", "CHL.544.M", "calc", "Chile's producer price index, from the UN commission for Latin America"),
     "CYRSYY": ("ns-cyprus", "0810037E.1.47", "asis", "Statistical Service of Cyprus, volume"),
+    "DERSYY": ("direct", "DEUSLRTTO01GYSAM", "asis", "Destatis through the OECD, volume, adjusted for calendar and season"),
+    "FRRSYY": ("direct", "FRASLRTTO01GYSAM", "asis", "INSEE through the OECD, volume without cars, adjusted for calendar and season"),
     "FIMPRYY": ("ns-finland", "118m.SSS.1", "calc", "Statistics Finland, manufactured products, all"),
     "IERSYY": ("ns-ireland", "RSM08.RSM08C04.X1320", "calc", "Central Statistics Office, volume, without motor trades, adjusted"),
     "KZIPYY": ("ns-kazakhstan", "701625.2695732", "asis", "Bureau of National Statistics of Kazakhstan, volume"),
@@ -65,16 +67,26 @@ NATIONAL = {      # one series of a national bank each, equal to the row's last 
     "UARSYY": ("ns-ukraine", "activity.ea_trade_rte.YOY", "asis", "National Bank of Ukraine from the statistics service, retail turnover of enterprises"),
     "UZRSYY": ("ns-uzbekistan", "2700.T", "asis", "National Statistics Committee of Uzbekistan, volume since January"),
 }
+NOTES = {         # where a row's older numbers came from another edition or definition: said on the row itself
+    "DERSYY": "older numbers were Destatis's first estimates, revised since (June 2026: -0.2 first, 1.0 now)",
+    "FRRSYY": "older numbers of this row came from another retail series; this is INSEE's volume of retail trade, so the two do not join",
+    "INMPRYY": "this is the producer price index India began in 2026, not the wholesale price index, which stands slightly higher",
+}
 OFFICE = {        # read from the office itself (yearly_web)
     "CNPPIYY": ("CN.producer", "National Bureau of Statistics of China, monthly release"), "CNMPRYY": ("CN.producer", "National Bureau of Statistics of China, monthly release"),
     "CNIPYY": ("CN.industry", "National Bureau of Statistics of China, value added of larger firms, real"), "CNRSYY": ("CN.retail", "National Bureau of Statistics of China, value of consumer goods sold"),
     "HKEXPYY": ("HK.exports", "Census and Statistics Department, value of all exports"), "HKGDPYY": ("HK.gdp", "Census and Statistics Department, real"),
     "HKIPYY": ("HK.industry", "Census and Statistics Department, manufacturing"), "HKMPRYY": ("HK.producer", "Census and Statistics Department, manufacturing"),
     "HKRSYY": ("HK.retail", "Census and Statistics Department, value"),
+    "KRMPRYY": ("KR.ppi", "Bank of Korea, all items, first estimate"),
     "TWGDPYY": ("TW.gdp", "Taiwan's statistics office (DGBAS), real"),
     "AUIPYY": ("OECD.AUS", "OECD from the Australian Bureau of Statistics, seasonally adjusted"), "NZIPYY": ("OECD.NZL", "OECD from Stats NZ, seasonally adjusted"),
 }
-WORKED = {"TWIPYY": ("TW.industry", "Taiwan's statistics office (DGBAS), all industry"), "TWMPRYY": ("TW.producer", "Taiwan's statistics office (DGBAS), all")}
+WORKED = {
+    "GBMPRYY": ("GB.ppi", "Office for National Statistics, output prices of manufactured products at home, without duty"),
+    "CAMPRYY": ("CA.ppi", "Statistics Canada, industrial product price index, total"),
+    "INMPRYY": ("IN.ppi", "Office of the Economic Adviser of India, output producer price index, all commodities, 2022-23 = 100"),
+    "TWIPYY": ("TW.industry", "Taiwan's statistics office (DGBAS), all industry"), "TWMPRYY": ("TW.producer", "Taiwan's statistics office (DGBAS), all")}
 # Eurostat's own yearly change, wired where it stood within half a point of the row's last known figure for the same month
 EUROSTAT = {"IPYY": ("ip", "Eurostat, industry without construction, adjusted for working days", "BG HR MT RO"),
             "RSYY": ("rs", "Eurostat, volume, adjusted for working days", "AL BG HR MK RO RS SE"),
@@ -217,4 +229,4 @@ def row_of(symbol, hit):
     src = "customs-japan:" if symbol == "JPEXPYY" else {"direct": "oecd:", "oecd_g20": "oecd:", "central_banks": "bis:", "web": "office:"}.get(hit["kind"], hit["kind"] + ":")
     return {"value": hit["value"], "prev": hit["prev"], "chg_pct": None, "unit": "% YoY", "asof": hit["day"], "observation_date": hit["day"], "status": "LIVE", "frequency": hit["freq"],
             "source": src + hit["name"], "resolved_via": "yearly:" + src + hit["name"], "definition": "%s, change on a year earlier (%s)" % (NAMES[fam], hit["words"]),
-            "resolution_note": "Published yearly change, with the period it is for" if hit["how"] == "asis" else "Worked out against the same period a year earlier, one series"}
+            "resolution_note": ("Published yearly change, with the period it is for" if hit["how"] == "asis" else "Worked out against the same period a year earlier, one series") + ("; " + NOTES[symbol] if symbol in NOTES else "")}

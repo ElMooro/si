@@ -12,6 +12,7 @@ import urllib.parse
 import urllib.request
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
+from datetime import date, timedelta
 
 UA = {"User-Agent": "Mozilla/5.0 (compatible; research data reader)"}
 MONTHS = "January February March April May June July August September October November December".split()
@@ -293,7 +294,13 @@ def india(load=get_india):
 
 def india_table(book):
     rows = next(iter(book.values()))
-    raise ValueError("layout: %s" % json.dumps(rows[:4])[:1500])
+    if rows[1].get("C", "").upper() != "ALL COMMODITIES":
+        raise ValueError("India's file starts with %s" % json.dumps(rows[1])[:80])
+    out = []
+    for col, x in rows[0].items():
+        if re.fullmatch(r"4\d{4}|5\d{4}", x) and rows[1].get(col):          # a month stands as a day count since 1899-12-30
+            out.append([(date(1899, 12, 30) + timedelta(days=int(x))).replace(day=1).isoformat(), float(rows[1][col])])
+    return sorted(out)
 
 
 def read(names, year, web=get):

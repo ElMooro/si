@@ -286,6 +286,54 @@ def test_hong_kong_taiwan_eurostat_and_the_oecd_tables():
     assert list(have) == ["HK.exports"] and list(bad) == ["es.ip"], "one office that does not answer leaves the others"
 
 
+def workbook(rows):
+    """A small .xlsx as the offices write them: shared words, plain numbers, an empty cell."""
+    import zipfile
+    shared, body = [], ""
+    for i, row in enumerate(rows, 1):
+        cells = ""
+        for col, x in row.items():
+            if isinstance(x, str):
+                shared.append(x)
+                cells += '<c r="%s%d" s="1" t="s"><v>%d</v></c>' % (col, i, len(shared) - 1)
+            else:
+                cells += '<c r="%s%d"/>' % (col, i) if x is None else '<c r="%s%d"><v>%s</v></c>' % (col, i, x)
+        body += '<row r="%d">%s</row>' % (i, cells) if cells else '<row r="%d"/>' % i
+    raw = io.BytesIO()
+    with zipfile.ZipFile(raw, "w") as z:
+        z.writestr("xl/workbook.xml", '<workbook><sheets><sheet name="1.PPI" sheetId="1" r:id="rId7"/></sheets></workbook>')
+        z.writestr("xl/_rels/workbook.xml.rels", '<Relationships><Relationship Id="rId7" Type="x" Target="worksheets/sheet1.xml"/></Relationships>')
+        z.writestr("xl/sharedStrings.xml", "<sst>%s</sst>" % "".join("<si><r><t xml:space=\"preserve\">%s</t></r></si>" % x for x in shared))
+        z.writestr("xl/worksheets/sheet1.xml", "<worksheet><sheetData>%s</sheetData></worksheet>" % body)
+    return raw.getvalue()
+
+
+def test_the_uk_canada_korea_and_india_producer_prices():
+    assert yearly_web.ons({"months": [{"date": "2026 OCT", "value": "151.8"}, {"date": "2026 NOV", "value": "151.9"}]}) == [["2026-10-01", 151.8], ["2026-11-01", 151.9]]
+    assert yearly_web.statcan([{"status": "SUCCESS", "object": {"vectorDataPoint": [{"refPer": "2026-11-01", "value": 146.2}, {"refPer": "2026-12-01", "value": None}]}}]) == [["2026-11-01", 146.2]]
+    table = [{"A": "1. PPI"}, {}, {"A": "Weight", "D": "2026.10", "E": "2026.11p", "F": "Month-\r\non-month", "G": "Compared with previous year-end", "H": "Year-\r\non-year"}, {"A": None},
+             {"A": "All Items", "C": 1000, "D": 129.76, "E": 129.27, "F": -0.4, "G": 6.2, "H": 6.6}, {"A": "Farm", "C": 30.9, "H": -0.7}]
+    link = '<a class="x" href="/eng/bbs/E0000634/view.do?nttId=%d&amp;menuNo=400423"><b>%s</b></a>'
+    home = link % (1, "Export/Import Price Indexes - November 2026") + link % (2, "Producer Price Index - November 2026(preliminary)")
+    pages = {yearly_web.BOK: home, "https://www.bok.or.kr/eng/bbs/E0000634/view.do?nttId=2&menuNo=400423": '<a href="/fileSrc/eng/ab1/2/cd.xlsx ">Download</a>'}
+    assert yearly_web.korea(pages.__getitem__, {"https://www.bok.or.kr/fileSrc/eng/ab1/2/cd.xlsx": workbook(table)}.__getitem__) == [["2026-11-01", 6.6]]
+    assert yearly_web.korea(lambda u: link % (1, "Monetary Policy"), None) == [], "no release on the page leaves the row's last reading"
+    table = yearly_web.sheets(workbook(table))["1.PPI"]
+    assert yearly_web.korea_table({"1": table[:4]}) == [] and yearly_web.korea_table({"1": [{**table[2], "H": "Since January"}, table[4]]}) == []
+    rows = [{"A": "Level", "C": "Commodity Name", "D": "Commodity Weight", "E": 45830, "F": 45983, "G": 46195, "H": 46348}, {"A": "All", "C": "ALL COMMODITIES", "D": 100, "E": 100.3, "F": 101.7, "G": 109.9, "H": 113.5}]
+    got = yearly_web.india_table(yearly_web.sheets(workbook(rows)))
+    assert [d for d, _ in got] == ["2025-06-01", "2025-11-01", "2026-06-01", "2026-11-01"]
+    assert [round(v, 2) for _, v in yearly_rows.changes(got, "calc")] == [9.57, 11.6], "June's 9.57 is the number this row had"
+    try:
+        yearly_web.india_table({"1": [{"E": "45830"}, {"C": "FOOD", "E": "99"}]})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("another first line is not the total")
+    hit = yearly_rows.pick("FRRSYY", lambda kind, name: [["2026-10-01", 1.2], ["2026-11-01", 0.83]] if kind == "direct" else None, lambda *a: None, date(2026, 12, 28))
+    assert hit["value"] == 0.83 and "do not join" in yearly_rows.row_of("FRRSYY", hit)["resolution_note"]
+
+
 def test_offices_fill_rows_and_the_last_reading_comes_from_the_row_itself():
     today = date(2026, 12, 28)
     hit = yearly_rows.pick("CNPPIYY", lambda kind, name: [["2026-11-01", 5.3]] if (kind, name) == ("web", "CN.producer") else None, lambda *a: None, today)
