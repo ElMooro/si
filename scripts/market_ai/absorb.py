@@ -17,6 +17,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 
@@ -152,20 +153,36 @@ def video(note_id):
     return note_id.rsplit("-", 1)[0]
 
 
-def links_of(notes):
+def writings(texts):
+    """how many different writings these notes are. 301 notes made from one 18-word form are one writing with other numbers in it, and the same
+    article pasted twice is one too: two notes belong together when half of the shorter one's runs of four words stand in the other."""
+    found = []
+    for t in texts:
+        w = re.findall(r"[^\W\d_]+", t.lower())
+        s = {" ".join(w[i:i + 4]) for i in range(len(w) - 3)} or {" ".join(w)}
+        for g in found:
+            if 2 * len(s & g) >= min(len(s), len(g)):
+                break
+        else:
+            found.append(s)
+    return len(found)
+
+
+def links_of(notes, text=None):
     """{idea: how many notes and when} -> the list of ideas, the most repeated first, each with its rule or the reason it has none."""
     z = {}
     for i, (h, s, ks, day, words, kind) in notes.items():
         for k in ks:
-            a = z.setdefault(k, {"n": 0, "videos": set(), "first": day, "last": day})
+            a = z.setdefault(k, {"n": [], "videos": set(), "first": day, "last": day})
             if kind == "video":
                 a["videos"].add(video(i))                                 # a long video is several notes, and still one video
             else:
-                a["n"] += 1
+                a["n"].append(i)
             a["first"], a["last"] = min(a["first"], day), max(a["last"], day)
     out = []
     for k, a in z.items():
-        a["videos"] = len(a["videos"])
+        a["videos"], a["notes"] = len(a["videos"]), len(a["n"])
+        a["n"] = writings([text[i] for i in a["n"]]) if text else a["notes"]
         x = R.parse(k)
         if not isinstance(x, list):
             continue
@@ -190,7 +207,7 @@ def keep():
                 notes[k] = v
     day = NOW().astimezone(__import__("zoneinfo").ZoneInfo("America/Chicago")).strftime("%Y-%m-%d")
     old = {a["key"] for a in (S.get(LINKS, S.PRIVATE) or {}).get("links", [])}
-    ls = links_of(notes)
+    ls = links_of(notes, {m[0]: m[3] for m in mat})
     fresh = [k for k, v in notes.items() if before.get(k) != v[0]]
     d = st.setdefault("days", {}).setdefault(day, {"read": 0, "words": 0, "ideas": 0, "with": 0})
     d["read"] += sum(kind[k] != "video" for k in fresh)
@@ -235,7 +252,7 @@ def public(L, claims, tests=None, today=None):
         seen.add(f)
         c, same = say[a["key"]], [b for b in ls if b["rule"] and B.fingerprint(b["rule"]) == f] if a["rule"] else [a]
         w = a["rule"]["words"] if a["rule"] else K.cap(sentence_of(a))
-        rows.append({"words": w, "n": sum(b["n"] for b in same), "videos": max(b["videos"] for b in same), "status": c["status"], "why": c["why"], "last": a["last"], "gain": c.get("gain"), "dir": (a["rule"] or {}).get("dir"), "on": c.get("on"), "lack": bool(a["lack"])})
+        rows.append({"words": w, "n": sum(b["n"] for b in same), "notes": sum(b.get("notes") or 0 for b in same), "videos": max(b["videos"] for b in same), "status": c["status"], "why": c["why"], "last": a["last"], "gain": c.get("gain"), "dir": (a["rule"] or {}).get("dir"), "on": c.get("on"), "lack": bool(a["lack"])})
     tested = [r for r in rows if r["status"] in ("held", "failed") and r["gain"] is not None]
     most = lambda r: (-r["n"], -r["videos"])  # noqa: E731 - his own notes first
     right = lambda z: [sum(r["gain"] * r["dir"] > 0 for r in z), len(z)]  # noqa: E731

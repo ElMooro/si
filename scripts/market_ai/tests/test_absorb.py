@@ -83,7 +83,7 @@ class Answers(unittest.TestCase):
 
 
 class Kept(unittest.TestCase):
-    NOTES = [{"id": "a", "created": 1616000000000, "text": "SECRET WORDS strong dollar hurts em"}, {"id": "b", "created": 1626000000000, "text": "SECRET WORDS strong dollar hurts em again"}, {"id": "c", "created": 1626000000000, "text": "buy milk today \ud83d"}]
+    NOTES = [{"id": "a", "created": 1616000000000, "text": "SECRET WORDS strong dollar hurts em"}, {"id": "b", "created": 1626000000000, "text": "Whenever we see a dollar this strong my SECRET WORDS are that poor countries pay"}, {"id": "c", "created": 1626000000000, "text": "buy milk today \ud83d"}]
 
     def run_all(self, box, notes):
         import brain as B
@@ -132,6 +132,15 @@ class Kept(unittest.TestCase):
         self.assertNotIn("WORDS", json.dumps(box) + said)
         w = A.waiting([("yt-x-1", "2026-12-28", "video", "t", "h", 5), ("a", "2020-01-01", "note", "t", "h", 1), ("b", "2021-01-01", "note", "t", "h", 2)], set())
         self.assertEqual([m[0] for m in w], ["b", "a", "yt-x-1"])
+
+    def test_one_form_filled_in_three_hundred_times_is_one_writing(self):
+        form = ["Auto entry number %d: the dollar is up %d percent and liquidity is down, money funds will grow" % (i, i % 9) for i in range(300)]
+        self.assertEqual(A.writings(form), 1)
+        self.assertEqual(A.writings(form + ["The dollar is what matters to me, it hurts everyone who borrowed in it", "strong dollar", "strong dollar", "weak yen"]), 4)
+        box = {}
+        self.run_all(box, [{"id": "f%d" % i, "created": 1616000000000, "text": t} for i, t in enumerate(form)] + self.NOTES)
+        a = box[A.LINKS]["links"][0]
+        self.assertEqual((a["n"], a["notes"]), (3, 302))
 
     def test_machines_and_saves_fit_the_words(self):
         self.assertEqual([A.machines(0), A.machines(500), A.machines(790000), A.machines(0, 5000000), A.machines(120000, 5000000), A.machines(0, 900)], [0, 1, 7, 3, 3, 1])

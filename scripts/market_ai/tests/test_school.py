@@ -106,7 +106,7 @@ class School(unittest.TestCase):
             n, new, left = Z.try_changes(self.st, ask[:1], "2026-01-05", time.time() - Z.T0 + .1)
             self.assertGreaterEqual(n, 1)
             self.assertEqual(new, [])                                       # random numbers teach nothing
-            waits = lambda n, was, what=Z.FO.MORE: (Z.W.update(links=[0] * n), self.st["tests"].update({"%s|%s" % (t["id"], what): {"day": "2026-01-05", "ideas": was} for t in Z.W["ts"]}), Z.try_changes(self.st, [("vix_day", what)], "2026-01-05", 0)[2])[2]  # noqa: E731
+            waits = lambda n, was, what=Z.FO.MORE: (Z.W.update(links=[0] * n), self.st["tests"].update({"%s|%s" % (t["id"], what): {"day": "2026-01-05", "writings": was} for t in Z.W["ts"]}), Z.try_changes(self.st, [("vix_day", what)], "2026-01-05", 0)[2])[2]  # noqa: E731
             with mock.patch.object(Z.MS, "menu", lambda *a: []):
                 self.assertEqual([waits(100, 90), waits(120, 90), waits(120, None), waits(120, 90, "half as sure")], [0, 1, 1, 0])     # a quarter more ideas from his notes: his way is tested again
             Z.W["links"] = None

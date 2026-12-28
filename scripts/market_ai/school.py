@@ -233,7 +233,7 @@ def try_changes(st, ask, day, stop):
         x = st["tests"].get(k)
         if not x or Q.dn(day) - Q.dn(x["day"]) >= AGAIN:
             return False
-        return k.split("|", 1)[1] not in (FO.MORE, FO.ONLY) or links < 1.25 * (x.get("ideas") or 0) or (links > 0 and x.get("ideas") == links)
+        return k.split("|", 1)[1] not in (FO.MORE, FO.ONLY) or links < 1.25 * (x.get("writings") or 0) or (links > 0 and x.get("writings") == links)
     menu = MS.menu(W["names"], W["ser"], W.get("links"))
     worst = sorted(ids, key=lambda k: ((W["rec"].get(k) or {}).get("unseen") or {}).get("skill", 0))
     todo, seen = [], set()
@@ -257,7 +257,7 @@ def try_changes(st, ask, day, stop):
                     continue
                 tries = 1 + sum(x.startswith(k + "|") for x in st["tests"])
                 out = MS.decide(res, tries)
-                st["tests"]["%s|%s" % (k, w)] = dict(res or {"early": None, "late": None, "luck": None}, day=day, by=why_[(i, w)], out=out, **({"ideas": links} if w in (FO.MORE, FO.ONLY) else {}))
+                st["tests"]["%s|%s" % (k, w)] = dict(res or {"early": None, "late": None, "luck": None}, day=day, by=why_[(i, w)], out=out, **({"writings": links} if w in (FO.MORE, FO.ONLY) else {}))
                 n += 1
                 if out == "trial" and w not in st["trials"].setdefault(k, []):
                     st["trials"][k].append(w)

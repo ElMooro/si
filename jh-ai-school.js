@@ -174,7 +174,7 @@
     $('sb-way').innerHTML = w[1] >= 20 ? 'History moved the way your notes say in ' + num(w[0]) + ' of ' + num(w[1]) + ' ideas (' + P(w) + '%). Guessing gets about half.' + (o[1] >= 20 ? ' For ideas you wrote three times or more it was ' + num(o[0]) + ' of ' + num(o[1]) + ' (' + P(o) + '%).' : '') : '';
     chips('sb-c', Object.keys(BL).map(function (k) { return [k, BL[k] + (k === 'often' ? '' : ' (' + num(b.status[k]) + ')')]; }), S.br, function (k) { S.br = k; S.brn = 0; brain(); });
     var L = S.br === 'often' ? b.often : b.lists[S.br];
-    $('sb-list').innerHTML = L.length ? L.slice(0, S.brn ? 40 : 10).map(function (x) { return row(esc(x.words), pill(CL[x.status]), said(x.n, x.videos) + '. ' + esc(cap(x.why)) + (x.status === 'held' && x.on ? '. The sign is on now' : '') + '.'); }).join('') + (!S.brn && L.length > 10 ? '<button type="button" class="ap-chip" data-more="1" style="margin-top:8px">Show more</button>' : '') : row('Nothing here yet.');
+    $('sb-list').innerHTML = L.length ? L.slice(0, S.brn ? 40 : 10).map(function (x) { return row(esc(x.words), pill(CL[x.status]), said(x.n, x.videos) + (x.notes > x.n ? ' (' + num(x.notes) + ' with near copies)' : '') + '. ' + esc(cap(x.why)) + (x.status === 'held' && x.on ? '. The sign is on now' : '') + '.'); }).join('') + (!S.brn && L.length > 10 ? '<button type="button" class="ap-chip" data-more="1" style="margin-top:8px">Show more</button>' : '') : row('Nothing here yet.');
     $('sb-list').onclick = function (e) { if (e.target.closest('[data-more]')) { S.brn = 1; brain(); } };
     $('sb-w').innerHTML = weight(b.weight || []);
     $('sb-lack').innerHTML = (b.lack || []).slice(0, 8).map(function (x) { return row(esc(cap(x[0])), many(x[1], 'time')); }).join('') || row('Nothing.');
@@ -201,7 +201,7 @@
   function map(m) {
     var R = m.rows || [], C = m.cols || [], X = {}, top = 1; if (!R.length) { $('sb-map').innerHTML = ''; return; }
     m.cells.forEach(function (c) { X[c[0] + '|' + c[1]] = c; top = Math.max(top, c[2]); });
-    $('sb-map-note').textContent = 'Each number is how many times your notes say that the row moves the column. The more often, the stronger the color.';
+    $('sb-map-note').textContent = 'Each number is how many times your notes say that the row moves the column, near copies counted once. The more often, the stronger the color.';
     $('sb-map').innerHTML = '<table class="sb-m"><thead><tr><th>When this moves</th>' + C.map(function (c) { return '<th scope="col">' + esc(c[1]) + '</th>'; }).join('') + '</tr></thead><tbody>' + R.map(function (r, i) {
       return '<tr><th scope="row">' + esc(r[1]) + '</th>' + C.map(function (c, j) {
         var x = X[i + '|' + j]; if (!x) return '<td></td>';

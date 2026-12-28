@@ -48,7 +48,7 @@ for i in range(8):
     notes.update(p.get("notes") or {})
 now = {m[0]: m for m in mat}
 notes = {k: v for k, v in notes.items() if k in now and now[k][4] == v[0]}
-ls = A.links_of(notes)
+ls = A.links_of(notes, {m[0]: m[3] for m in mat})
 s = A.sums(notes, ls, {m[0]: m[2] for m in mat})
 print({k: v for k, v in s.items() if k != "lack"})
 same = other = silent = more = 0                                          # against the pattern reader, on the notes where it found something
