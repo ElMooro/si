@@ -9179,6 +9179,7 @@ else if(o.id==="rvol"){
   window.jhSetTool=function(t){ if(!allTools().some(function(x){ return x[0]===t; })) return false; tool=t; pending=null; try{ closeFly(); }catch(e){} renderRail(); return true; };
   window.jhSetMode=function(m){ if(m==="_rev"||(!CHG.some(function(t){return t[0]===m;})&&!(typeof fredDef==="function"&&fredDef(m)))) return false; mode=m; renderTf(); if(lastBars.length) paint(lastBars); return true; };
   window.jhGetView=function(){ return {symbol:active,tf:tf,kind:kind,mode:mode,scale:scaleMode,invert:!!invert}; };
+  window.jhChgDrawn=function(){ var L=lastChgBars||[]; return L.length?{n:L.length,first:L[0].time,last:L[L.length-1].time}:null; }; /* 2026-12-28: what a change view drew, for live checks */
   /* 2026-12-28 (Khalid: "Also add invert chart tool to my chart"): flip the price axis of the price chart, Alt+I or the Inv button */
   function applyInvert(){
     [chart,chart2,chart3,chart4].forEach(function(c){ if(c) try{ c.priceScale("right").applyOptions({invertScale:!!invert}); }catch(e){} });

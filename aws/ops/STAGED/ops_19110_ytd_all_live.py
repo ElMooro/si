@@ -23,16 +23,12 @@ safe_eval = p8040.safe_eval
 
 NAME = "ops_19110_ytd_all_live"
 BASE = "https://justhodl.ai"
-PROBE = """async () => {
-  const src = await (await fetch('/jh-chart-engine.js?probe=' + Date.now(), {cache: 'no-store'})).text();
-  const i = src.indexOf('function computeChange'), j = src.indexOf('if(m==="fromhigh"', i);
-  const f = new Function('REVM', src.slice(i, j) + 'return null;} return computeChange;')(undefined);
+PROBE = """() => {
   const d = (window.lastBars || []).filter(b => b && isFinite(b.close));
-  const out = f(d, 'ytd') || [];
+  const g = window.jhChgDrawn ? window.jhChgDrawn() : null;
   const day = t => new Date(t * 1000).toISOString().slice(0, 10);
   const v = window.jhGetView();
-  return {sym: v.symbol, tf: v.tf, mode: v.mode, bars: d.length, pts: out.length, firstBar: d.length ? day(d[0].time) : '', firstPt: out.length ? day(out[0].time) : '',
-    lastPt: out.length ? +out[out.length - 1].value.toFixed(2) : null, fixed: src.includes('every year, not only this one')};
+  return {sym: v.symbol, tf: v.tf, mode: v.mode, bars: d.length, pts: g ? g.n : 0, firstBar: d.length ? day(d[0].time) : '', firstPt: g ? day(g.first) : '', lastPt: g ? day(g.last) : ''};
 }"""
 
 
@@ -68,7 +64,7 @@ with report(NAME) as r:
     live = False
     for _ in range(60):
         try:
-            if "every year, not only this one" in p8040.get("/jh-chart-engine.js"):
+            if "jhChgDrawn" in p8040.get("/jh-chart-engine.js"):
                 live = True
                 break
         except Exception:  # noqa: BLE001
