@@ -13,6 +13,7 @@ import re
 import numpy as np
 
 import features as F
+import focus as FO
 import learn as L
 import models as M
 import quick as K
@@ -122,11 +123,11 @@ def change(v, c, r):
 
 
 # ---------------------------------------------------------------- the changes themselves, each tested on history
-def menu(names, ser):
+def menu(names, ser, links=None):
     """every change that can be tried on a prediction."""
     g = sorted({M.GROUPS.get(ser[n.rsplit("|", 1)[0]].group, "Other") for n in names if n.rsplit("|", 1)[0] in ser})
     yrs = ["learn from the last %d years only" % n for n in (8, 5, 12, 18)]
-    return (["half as sure", "say the usual odds in storms", yrs[0]] + list(K.RECIPES) + ["without " + x for x in g] + yrs[1:] + ["small trees, last %d years" % n for n in (8, 14)] + ["all core readings, last %d years" % n for n in (8, 14)]
+    return ([FO.MORE, FO.ONLY] if links else []) + (["half as sure", "say the usual odds in storms", yrs[0]] + list(K.RECIPES) + ["without " + x for x in g] + yrs[1:] + ["small trees, last %d years" % n for n in (8, 14)] + ["all core readings, last %d years" % n for n in (8, 14)]
             + ["only " + x for x in g] + ["without %s or %s" % (a, b) for i, a in enumerate(g) for b in g[i + 1:]])
 
 
@@ -144,10 +145,16 @@ def storms(P, days):
     return out
 
 
-def odds_with(what, cur, X, names, ser, t, days, recipe, storm):
+def odds_with(what, cur, X, names, ser, t, days, recipe, storm, links=None):
     """the whole past predicted again with one thing changed. cur: {"p", "base"} as it is now."""
     if what == "half as sure":
         return cur["base"] + .5 * (cur["p"] - cur["base"])
+    if what in (FO.MORE, FO.ONLY):                                     # what his notes link to it
+        if not links or len(FO.linked(links, t["id"])) < 2:
+            return None
+        if what == FO.ONLY:
+            return K.study(X, names, t, days, "all core readings" if recipe == "its own past" else recipe, without=FO.outside(links, t))["p"]
+        return K.study(FO.scale(X, names, FO.weights(links, t)), names, t, days, "all core readings")["p"]
     if what == "say the usual odds in storms":
         return np.where(storm, cur["base"], cur["p"])
     m = re.fullmatch(r"(?:learn from the|(small trees|all core readings),) last (\d+) years(?: only)?", what)

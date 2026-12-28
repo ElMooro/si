@@ -114,7 +114,7 @@ def teach_job(a):
 def change_job(a):
     i, what = a
     t = W["ts"][i]
-    p = MS.odds_with(what, W["cur"][t["id"]], W["X"], W["names"], W["ser"], t, W["days"], W["recipe"][t["id"]], W["storm"])
+    p = MS.odds_with(what, W["cur"][t["id"]], W["X"], W["names"], W["ser"], t, W["days"], W["recipe"][t["id"]], W["storm"], W.get("links"))
     return i, what, None if p is None else MS.test(p, W["cur"][t["id"]], t, W["days"]), None if p is None or not np.isfinite(p[-1]) else float(p[-1])
 
 
@@ -225,7 +225,7 @@ def try_changes(st, ask, day, stop):
     """changes asked for by today's misses first, then ones nobody has tried, the worst predictions first, until the time is up."""
     ids = {t["id"]: i for i, t in enumerate(W["ts"])}
     old = lambda k: k in st["tests"] and Q.dn(day) - Q.dn(st["tests"][k]["day"]) < AGAIN  # noqa: E731
-    menu = MS.menu(W["names"], W["ser"])
+    menu = MS.menu(W["names"], W["ser"], W.get("links"))
     worst = sorted(ids, key=lambda k: ((W["rec"].get(k) or {}).get("unseen") or {}).get("skill", 0))
     todo, seen = [], set()
     for k, what, by in [(k, w, "a miss") for k, w in ask] + [(k, w, "spare time") for w in menu for k in worst]:
@@ -496,7 +496,7 @@ def main():
     def short():
         days = K.rows(P)
         X, names = K.table(P, days)
-        W.update(P=P, ser=P["ser"], days=days, X=X, names=names, ts=K.targets(P, days), storm=MS.storms(P, days))
+        W.update(P=P, ser=P["ser"], days=days, X=X, names=names, ts=K.targets(P, days), storm=MS.storms(P, days), links=(S.get(AB.LINKS, S.PRIVATE) or {}).get("links"))
         kept = None if fresh_close else S.get_npz(PAST)
         if kept is not None and len(kept["days"]) == len(days):
             cur, rec, raws = {t["id"]: {"p": kept["p|" + t["id"]], "base": kept["b|" + t["id"]]} for t in W["ts"] if "p|" + t["id"] in kept}, st.get("rec") or {}, None

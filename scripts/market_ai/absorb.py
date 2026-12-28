@@ -122,7 +122,7 @@ def work(i, n, minutes):
                         keep.append(R.key(x))
             out[m[0]] = [m[4], IDEAS if keep else OFF if all(r == OFF for r in rs) else NONE, keep, m[1], len(m[3].split()), m[2]]
         S.put(PART % i, {"notes": out, "at": NOW().isoformat(timespec="seconds")}, S.PRIVATE)
-        print("%5.0f s  read %d of %d, second look %s, tokens in %d out %d" % (time.time() - t1, min(a + 240, len(todo)), len(todo), dict(said), rd.m.tokens_in, rd.m.tokens_out), flush=True)
+        print("%5.0f s  read %d of %d, second look %s, tokens in %d out %d, no answer %d" % (time.time() - t1, min(a + 240, len(todo)), len(todo), dict(said), rd.m.tokens_in, rd.m.tokens_out, getattr(rd, "lost", 0)), flush=True)
         if time.time() - t0 > minutes * 60:
             print("time is up; the rest is read next time")
             break

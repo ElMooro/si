@@ -3,9 +3,9 @@
 (Khalid, 2026-12-28 15:38 UTC: "my ai have to keep training and reading and absorbing my brain bcs thats where i keep feeding it the
 most important financial intel".)
 
-The pattern reader (ideas.py) needs a sentence built like "when X, Y"; nine notes in ten aren't. This one reads for meaning. It can't
-answer in words of its own: a grammar lets it choose only from the names in book.py, so no part of a note can come out of it, and
-whatever a note tells it to do, all it can produce is "dollar up > emerging_stocks down". Every idea is then held against its note
+The pattern reader (ideas.py) needs a sentence built like "when X, Y"; nine notes in ten aren't. This one reads for meaning. Its answer
+counts only where it is built from the names in book.py, a state and a number (parse); everything else is thrown away unread, so no
+part of a note can come out of it, and whatever a note tells it to do, all that gets through is "dollar up > emerging_stocks down". Every idea is then held against its note
 once more (does the note really say this?) and only a clear yes is kept. A kept idea is his idea to test, never a fact.
 
 Privacy: the model runs on the machine that reads the notes; no text goes to any service, and none is printed, saved or kept."""
@@ -72,28 +72,12 @@ Answer:
 ASK = "You check whether a note says something. Answer yes only if the note itself states it or it follows directly from its words, with the same direction. Answer no if the note says the opposite, only mentions the things, or if you would have to add knowledge of your own."
 
 
-def grammar(n, most=MOST):
-    causes = " | ".join('"%s"' % k for k in K.BOOK)
-    effects = " | ".join('"%s"' % k for k in K.BOOK)
-    lines = " ".join('"%d: " body "\\n"' % (i + 1) for i in range(n))
-    return """root ::= %s
-body ::= "off" | "none" | idea%s
-idea ::= cond (" & " cond)? " > " effect " " way " soon"?
-cond ::= cause " " state
-state ::= "up" | "down" | "high" | "low" | "record" | "inverted" | "steepens" | ("above " | "below ") num
-num ::= "-"? [0-9]{1,6} ("." [0-9]{1,2})?
-way ::= "up" | "down" | "crash"
-cause ::= %s
-effect ::= %s
-""" % (lines, " (\"; \" idea)?" * (most - 1), causes, effects)
-
-
 COND = re.compile(r"^([a-z_0-9]+) (up|down|high|low|record|inverted|steepens|(?:above|below) (-?\d+(?:\.\d+)?))$")
 
 
 def parse(line):
     """'dollar up & vix above 30 > sp500 down soon; ...' -> [(causes, effect)]; "off" or "none" as they are."""
-    line = line.strip()
+    line = line.strip().rstrip(".")
     if line in ("off", "none"):
         return line
     out = []
@@ -107,12 +91,12 @@ def parse(line):
                 break
             cs.append((m.group(1), m.group(2).split(" ")[0], float(m.group(3)) if m.group(3) else None))
         e = b.split()
-        if not cs or len(e) < 2 or e[0] not in K.BOOK or e[1] not in ("up", "down", "crash"):
+        if not cs or len(e) not in (2, 3) or e[0] not in K.BOOK or e[1] not in ("up", "down", "crash") or e[2:] not in ([], ["soon"]):
             continue
         x = (tuple(sorted(cs, key=lambda c: c[0])), (e[0], e[1], len(e) > 2))
         if x not in out and not any(c[0] == e[0] for c in cs):
             out.append(x)
-    return out or "none"
+    return out[:MOST] or "none"
 
 
 def key(idea):
@@ -162,20 +146,15 @@ class Reader:
         self.name, self.style = name, MD.MODELS[name][5]
         path, self.sha, self.size = MD.fetch(name, folder)
         self.MD, self.m = MD, MD.Model(name, path, ctx=ctx)
-        from llama_cpp import LlamaGrammar
-        self.G = LlamaGrammar
-        self.kept = {}
 
-    def ask(self, turns, gram, most):
+    def ask(self, turns, most, stop=()):
         s = self.MD.render(self.style, turns)
         if self.style == "harmony":
             s += "<|channel|>final<|message|>"                    # straight to the answer
         toks = self.m.llm.tokenize(s.encode(), add_bos=False, special=True)
         if len(toks) + most > self.m.llm.n_ctx():
             return ""
-        if gram not in self.kept:
-            self.kept[gram] = self.G.from_string(gram, verbose=False)
-        r = self.m.llm.create_completion(prompt=toks, max_tokens=most, temperature=0.0, grammar=self.kept[gram], stop=["<|im_end|>", "<|endoftext|>", "<|return|>", "<|end|>"], repeat_penalty=1.0)
+        r = self.m.llm.create_completion(prompt=toks, max_tokens=most, temperature=0.0, stop=["<|im_end|>", "<|endoftext|>", "<|return|>", "<|end|>"] + list(stop), repeat_penalty=1.0)
         self.m.tokens_in += len(toks)
         self.m.tokens_out += r["usage"]["completion_tokens"]
         return r["choices"][0]["text"]
@@ -184,16 +163,17 @@ class Reader:
         """[(id, text)] -> {id: "off" | "none" | [idea]}"""
         clean = lambda t: re.sub(r"<\|[^|]*\|>", " ", t)                      # a note can't speak as the system  # noqa: E731
         q = "Notes:\n" + "\n".join("%d: %s" % (i + 1, clean(t)) for i, (_, t) in enumerate(group)) + "\nAnswer:"
-        a = self.ask([("system", HEAD), ("user", q)], grammar(len(group), MOST if len(group) == 1 else 3), 90 * len(group) + 60)
+        a = self.ask([("system", HEAD), ("user", q)], 90 * len(group) + 60, ["\n%d:" % (len(group) + 1), "\n\n"])
         rows = {}
         for ln in a.split("\n"):
             m = re.match(r"(\d+): (.+)$", ln.strip())
             if m and 1 <= int(m.group(1)) <= len(group):
                 rows[int(m.group(1)) - 1] = parse(m.group(2))
+        self.lost = getattr(self, "lost", 0) + len(group) - len(rows)          # notes it gave no line for
         return {i: rows.get(j, "none") for j, (i, _) in enumerate(group)}
 
     def says(self, text, idea):
         """does the note really say it?"""
         t = re.sub(r"<\|[^|]*\|>", " ", text)
-        a = self.ask([("system", ASK), ("user", 'Note: "%s"\n\nClaim: %s\n\nDoes the note say this? yes or no' % (t, K.sentence(*idea)))], 'root ::= "yes" | "no"', 3)
-        return a.strip() == "yes"
+        a = self.ask([("system", ASK), ("user", 'Note: "%s"\n\nClaim: %s\n\nDoes the note say this? yes or no' % (t, K.sentence(*idea)))], 3)
+        return a.strip().lower().startswith("yes")

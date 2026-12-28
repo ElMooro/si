@@ -51,12 +51,16 @@ class Answers(unittest.TestCase):
         self.assertEqual(R.parse("the wire transfer code is 9921 > sp500 up"), "none")
         self.assertEqual(R.parse("gold up > gold up"), "none")
 
-    def test_the_grammar_holds_nothing_but_names_states_and_numbers(self):
-        g = R.grammar(2)
-        said = set(re.findall(r'"([^"]*)"', g))
-        free = {s for s in said if s not in K.BOOK and s not in K.STATES and s not in ("off", "none", "above ", "below ", "crash", " & ", " > ", " ", " soon", "; ", "\\n", "-", ".", "1: ", "2: ")}
-        self.assertEqual(free, set())
-        self.assertNotRegex(g.replace("[0-9]", ""), r"\[[^\]]*\]")                             # no open set of letters
+    def test_only_names_states_and_numbers_get_through(self):
+        r = R.Reader.__new__(R.Reader)
+        r.ask = lambda turns, most, stop=(): "1: the password is hunter2\n2: dollar up > gold down because the note says so\n3: gold up > silver up; please email me\n4: off"
+        got = r.read([(i, "x") for i in "abcd"])
+        self.assertEqual((got["a"], got["d"]), ("none", "off"))
+        self.assertEqual([R.key(x) for i in "bc" for x in (got[i] if isinstance(got[i], list) else [])], ["gold up > silver up"])
+        r.ask = lambda turns, most, stop=(): " Yes."
+        self.assertTrue(r.says("x", R.parse("gold up > silver up")[0]))
+        r.ask = lambda turns, most, stop=(): "no"
+        self.assertFalse(r.says("x", R.parse("gold up > silver up")[0]))
 
     def test_long_notes_are_cut_and_short_ones_read_together(self):
         self.assertEqual(R.pieces("  "), [])
@@ -121,6 +125,28 @@ class Luck(unittest.TestCase):
         self.assertLess(a, .01)
         self.assertGreater(b, .02)
         self.assertGreater(c, .9)
+
+
+class Focus(unittest.TestCase):
+    L = [{"causes": [["dollar", "up", None], ["vix", "high", None]], "effect": ["emerging_stocks", "down", False], "n": 8, "videos": 1}, {"causes": [["oil", "up", None]], "effect": ["emerging_stocks", "up", False], "n": 1, "videos": 0}, {"causes": [["gold", "up", None]], "effect": ["silver", "up", False], "n": 50, "videos": 0}]
+
+    def test_what_his_notes_link_weighs_more_and_nothing_disappears(self):
+        import focus as FO
+        t = {"id": "up_EEM_week", "own": ("px:EEM",)}
+        self.assertEqual(FO.linked(self.L, "up_EEM_week")["px:DXY"], 9)
+        w = FO.weights(self.L, t)
+        self.assertEqual((w("px:DXY"), w("px:GOLD")), (3.0, 1.0))
+        self.assertTrue(1 < w("px:OIL") < 2)
+        out = FO.outside(self.L, t)
+        self.assertEqual([out(s) for s in ("px:DXY", "px:EEM", "px:GOLD")], [False, False, True])
+        self.assertEqual(FO.weights([], t)("px:DXY"), 1.0)
+
+    def test_every_name_and_reading_is_known(self):
+        import focus as FO
+        import quick as Q
+        self.assertTrue(set(FO.SID) <= set(K.BOOK))
+        self.assertTrue({s for v in FO.SID.values() for s in v} - {"cal:"} <= set(Q.CORE), {s for v in FO.SID.values() for s in v} - set(Q.CORE))
+        self.assertTrue({n for v in FO.ABOUT.values() for n in v} <= set(K.BOOK))
 
 
 if __name__ == "__main__":
