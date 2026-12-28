@@ -1,0 +1,40 @@
+# The brain reader (Khalid, 2026-12-28 15:38 UTC: "my ai have to keep training and reading and absorbing my brain bcs thats where i keep
+# feeding it the most important financial intel"). A free open language model reads his notes for meaning on GitHub's own machine and
+# writes down only ideas that can be tested, in fixed names (scripts/market_ai/reader.py). No note text is printed, saved, uploaded or
+# sent to any service: results go to the private bucket, never to an artifact. It costs nothing, starts no engine and places no trade.
+name: Brain reader
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: 'bench | read'
+        required: true
+        default: read
+      args:
+        description: 'bench: model name; read: extra words'
+        required: false
+        default: ''
+      machines:
+        description: 'read: how many machines share the work'
+        required: false
+        default: '1'
+permissions:
+  contents: read
+concurrency:
+  group: brain-reader-${{ inputs.job == 'bench' && github.run_id || 'read' }}
+  cancel-in-progress: false
+jobs:
+  bench:
+    if: inputs.job == 'bench'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: ./.github/actions/code-ai-setup
+        with: {data: 'no'}
+      - env:
+          ARGS: ${{ inputs.args }}
+        run: |
+          python3 -m pip install -q --require-hashes --only-binary=:all: -r scripts/market_ai/requirements.txt
+          python3 -u scripts/market_ai/studies/reader_bench.py $ARGS
