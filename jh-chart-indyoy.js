@@ -22,12 +22,19 @@
  *
  * Indicators drawn on the price chart itself (moving averages, bands) follow the price, so the ticker line's own ΔYoY / %YoY icons cover
  * them; turn marks are dates, not lines, and stay as they are.
+ *
+ * 1.5.0 (2026-12-28, Khalid: "I should be able to make indicators fit by expanding them and contracting them in side numbers"): every
+ * indicator window's numbers on the right can be dragged up or down to stretch or squeeze that window (mouse or finger), and a
+ * double-click (double tap on a phone) on them fits the whole line again. Each window keeps the scale it was given while the chart moves
+ * and through repaints, live updates and reloads in the same browser session, for the same ticker, frequency and view; a new ticker
+ * starts fitted. In a year-ago view a window that pins its own range (a 0 to 100 gauge) fits its changes instead, so the line no longer
+ * vanishes below zero (Blood Indicator's year change looked cut off).
  */
 (function () {
   "use strict";
   var W = typeof window !== "undefined" ? window : this;
   if (W.JHIndYoY && W.JHIndYoY.version) return;
-  var VERSION = "1.4.2", KEY = "jh-ind-yoy", DAY = 86400, GAP_DAYS = 31;
+  var VERSION = "1.5.0", KEY = "jh-ind-yoy", DAY = 86400, GAP_DAYS = 31;
 
   /* ---------- pure math (tested in tests/chart-ind-yoy.test.js) ---------- */
   function tsec(t) {
@@ -367,6 +374,7 @@
   }
   function wrapSeries(api, s, origAdd) {
     var pane = paneOf(api); if (!pane || !s || s.__jhiy) return s;
+    try { paneScale(api, pane, s); } catch (e) {}
     oscApis.add(api); bindAlign(); alignSoon();
     var id = pane.getAttribute("data-oid"), mode = modeOf(id);
     headFor(pane);
@@ -399,6 +407,9 @@
       return s;
     }
     s.__jhiy = true;
+    /* 2026-12-28: a window that pins its own range (the Khalid gauges pin 0 to 100) would cut every change below zero off: in a year-ago
+       view the window fits the changes instead */
+    try { var ao = s.options && s.options(); if (ao && typeof ao.autoscaleInfoProvider === "function") s.applyOptions({ autoscaleInfoProvider: function (base) { return base(); } }); } catch (e) {}
     var setRaw = s.setData.bind(s), updRaw = s.update ? s.update.bind(s) : null, raw = [], pctFmt = false;
     var mkRaw = s.setMarkers ? s.setMarkers.bind(s) : null, engineMk = [], topMk = [], topOn = false;
     /* in a year-ago view the tested top marks stand alone: the level view's own "RS roll" marks belong to the line as it was */
@@ -481,6 +492,80 @@
     alignBound = ch;
     try { ch.timeScale().subscribeVisibleLogicalRangeChange(function () { alignPanes(); }); } catch (e) {}
   }
+  /* ---------- 1.5.0: stretch and squeeze each window by its numbers on the right ---------- */
+  var SCALEKEY = "jh-pane-scale", scaleState = {};
+  function scaleKey(id) {
+    var v = {}; try { v = (W.jhGetView && W.jhGetView()) || {}; } catch (e) {}
+    return [id, v.symbol || "", v.tf || "", modeOf(id) || "", v.mode || ""].join("|");
+  }
+  function scales() { try { var m = JSON.parse(sessionStorage.getItem(SCALEKEY) || "{}"); return m && typeof m === "object" ? m : {}; } catch (e) { return {}; } }
+  function putScale(k, r) { var m = scales(); if (r) m[k] = r; else delete m[k]; try { sessionStorage.setItem(SCALEKEY, JSON.stringify(m)); } catch (e) {} }
+  function rightOf(api) { try { return api.priceScale("right"); } catch (e) { return null; } }
+  /* the window's visible numbers: read from a series on the right scale that has points (top and bottom of the window) */
+  function visible(api) {
+    var st = api.__jhps; if (!st) return null;
+    var h = 0; try { h = api.paneSize().height; } catch (e) {}
+    if (!(h > 10)) return null;
+    for (var i = 0; i < st.series.length; i++) {
+      var s = st.series[i], o = {}; try { o = s.options(); } catch (e) {}
+      if (o.priceScaleId && o.priceScaleId !== "right") continue;
+      try { var a = s.coordinateToPrice(0), b = s.coordinateToPrice(h); if (num(a) && num(b) && a !== b) return { top: a, bot: b }; } catch (e) {}
+    }
+    return null;
+  }
+  function remember(api) {
+    var st = api.__jhps, ps = rightOf(api); if (!st || !ps) return;
+    var el = null; try { el = api.chartElement(); } catch (e) {} if (!el || !el.isConnected) return;
+    var auto = true; try { auto = ps.options().autoScale !== false; } catch (e) {}
+    var k = scaleKey(st.id);
+    if (auto) { putScale(k, null); scaleState[st.id] = { fitted: true }; return; }
+    var r = visible(api); if (!r) return;
+    putScale(k, r); scaleState[st.id] = { fitted: false, top: r.top, bot: r.bot };
+  }
+  function fit(api) { var ps = rightOf(api); if (!ps) return; try { ps.applyOptions({ autoScale: true }); } catch (e) {} setTimeout(function () { remember(api); }, 40); }
+  function restore(api) {
+    var st = api.__jhps, ps = rightOf(api); if (!st || !ps || st.restored) return;
+    st.restored = true;
+    var r = scales()[scaleKey(st.id)];
+    if (!r || !num(r.top) || !num(r.bot)) { scaleState[st.id] = { fitted: true }; return; }
+    var keep = st.series.map(function (s) { var o = {}; try { o = s.options(); } catch (e) {} return o.autoscaleInfoProvider; });
+    var margins = null; try { margins = ps.options().scaleMargins; } catch (e) {}
+    var lo = Math.min(r.top, r.bot), hi = Math.max(r.top, r.bot);
+    st.series.forEach(function (s) { try { s.applyOptions({ autoscaleInfoProvider: function () { return { priceRange: { minValue: lo, maxValue: hi } }; } }); } catch (e) {} });
+    try { ps.applyOptions({ autoScale: true, scaleMargins: { top: 0, bottom: 0 } }); } catch (e) {}
+    var raf = W.requestAnimationFrame || function (f) { return setTimeout(f, 16); };
+    raf(function () { raf(function () {
+      try { ps.applyOptions({ autoScale: false }); } catch (e) {}
+      st.series.forEach(function (s, i) { try { s.applyOptions({ autoscaleInfoProvider: keep[i] || function (base) { return base(); } }); } catch (e) {} });
+      try { if (margins) ps.applyOptions({ scaleMargins: margins }); } catch (e) {}
+      scaleState[st.id] = { fitted: false, top: hi, bot: lo, restored: true };
+    }); });
+  }
+  function onAxis(el, x) { var r = el.getBoundingClientRect(); return x >= r.right - 70; }
+  function paneScale(api, pane, s) {
+    var st = api.__jhps;
+    if (!st) {
+      st = api.__jhps = { series: [], id: pane.getAttribute("data-oid") };
+      /* the engine draws its windows with every scale gesture off (they follow the price chart's dates); the numbers on the right are
+         let go: drag them to stretch or squeeze, double-click them to fit */
+      try { api.applyOptions({ handleScale: { mouseWheel: false, pinch: false, axisPressedMouseMove: { time: false, price: true }, axisDoubleClickReset: { time: false, price: true } } }); } catch (e) {}
+      var el = null; try { el = api.chartElement(); } catch (e) {}
+      if (el) {
+        var later = function () { setTimeout(function () { remember(api); }, 40); }, lastTap = 0;
+        el.addEventListener("mouseup", later);
+        el.addEventListener("dblclick", later);
+        el.addEventListener("touchend", function (ev) {
+          var t = ev.changedTouches && ev.changedTouches[0];
+          if (t && onAxis(el, t.clientX)) { var now = Date.now(); if (now - lastTap < 350) { lastTap = 0; fit(api); return; } lastTap = now; }
+          later();
+        }, { passive: true });
+        el.setAttribute("data-jhps", "1");
+        el.title = el.title || "";
+      }
+      setTimeout(function () { restore(api); }, 0);
+    }
+    st.series.push(s);
+  }
   var patched = false, ORIG = {};
   function patch(proto) {
     if (patched || !proto) return false;
@@ -517,7 +602,17 @@
         try { var v = a.timeScale().getVisibleRange(); if (v) out = { from: iso(tsec(v.from)), to: iso(tsec(v.to)) }; } catch (e) {} });
       return out;
     }, rebase: rebase, divWanted: divWanted, setDiv: setDiv, marks: function (id) { return markState[id] || null; }, divState: function (id) { return id ? divState[id] || null : JSON.parse(JSON.stringify(divState)); }, modes: modes, setMode: function (id, m) { setMode(id, m); repaint(id); },
-    state: function (id) { return id ? state[id] || null : JSON.parse(JSON.stringify(state)); }, patched: function () { return patched; } };
+    state: function (id) { return id ? state[id] || null : JSON.parse(JSON.stringify(state)); }, patched: function () { return patched; },
+    scale: function (id) {   /* for checks: {fitted, top, bot} of a window as it stands, its saved scale, and whether its numbers can be dragged */
+      var out = null;
+      oscApis.forEach(function (a) { var el = null; try { el = a.chartElement(); } catch (e) {} var p = el && el.closest && el.closest("#oscwrap .osc[data-oid]");
+        if (!p || p.getAttribute("data-oid") !== id || !el.isConnected) return;
+        var ps = rightOf(a), auto = true; try { auto = ps.options().autoScale !== false; } catch (e) {}
+        var hs = {}; try { hs = a.options().handleScale || {}; } catch (e) {}
+        out = { fitted: auto, range: visible(a), saved: scales()[scaleKey(id)] || null, drag: !!(hs.axisPressedMouseMove && (hs.axisPressedMouseMove.price === true || hs.axisPressedMouseMove === true)), last: scaleState[id] || null };
+      });
+      return out;
+    }, fit: function (id) { oscApis.forEach(function (a) { var el = null; try { el = a.chartElement(); } catch (e) {} var p = el && el.closest && el.closest("#oscwrap .osc[data-oid]"); if (p && p.getAttribute("data-oid") === id && el.isConnected) fit(a); }); } };
   if (typeof document === "undefined" || !document.getElementById) return;
   if (!boot()) { var tries = 0, iv = setInterval(function () { if (boot() || ++tries > 240) clearInterval(iv); }, 250); }
 })();
