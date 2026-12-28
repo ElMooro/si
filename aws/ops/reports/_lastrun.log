@@ -1,92 +1,56 @@
-executing-against: f7aad280857c859d9c4be8f7b0a0858c77935162
-[03:41:51] 10015528 chars in 10 s
-[03:41:51] 30101 | Par-vextir % (FLVR) óverðtryggt, 3 | 1738 | ['2020-01-02 3.345'] | ['2026-12-21 7.3044', '2026-12-22 7.2769']
-[03:41:51] 30102 | Par-vextir % (FLVR) óverðtryggt, 5 | 1738 | ['2020-01-02 3.4385'] | ['2026-12-21 7.0711', '2026-12-22 7.0315']
-[03:41:51] 30103 | Par-vextir % (FLVR) óverðtryggt, 10 | 1453 | ['2020-01-02 3.5163'] | ['2026-12-21 6.776', '2026-12-22 6.7531']
-[03:41:51] 30104 | Par-vextir % (FLVR) verðtryggt, 3 | 1738 | ['2020-01-02 1.0367'] | ['2026-12-21 3.485', '2026-12-22 3.4775']
-[03:41:51] 30105 | Par-vextir % (FLVR) verðtryggt, 5 | 1738 | ['2020-01-02 1.025'] | ['2026-12-21 3.1385', '2026-12-22 3.1271']
-[03:41:51] 30106 | Par-vextir % (FLVR) verðtryggt, 10 | 1662 | ['2020-01-02 0.981'] | ['2026-12-21 2.7854', '2026-12-22 2.7866']
-[03:41:51] 30107 | Eingreiðsluvextir % verðtryggt, 3 | 1738 | ['2020-01-02 1.0366'] | ['2026-12-21 3.4792', '2026-12-22 3.4715']
-[03:41:51] 30108 | Eingreiðsluvextir % verðtryggt, 5 | 1738 | ['2020-01-02 1.0248'] | ['2026-12-21 3.1181', '2026-12-22 3.1066']
-[03:41:51] 30109 | Eingreiðsluvextir % verðtryggt, 10 | 1662 | ['2020-01-02 0.9796'] | ['2026-12-21 2.7501', '2026-12-22 2.7523']
-[03:41:51] 30110 | Eingreiðsluvextir % óverðtryggt, 3 | 1738 | ['2020-01-02 3.3512'] | ['2026-12-21 7.2887', '2026-12-22 7.259']
-[03:41:51] 30111 | Eingreiðsluvextir % óverðtryggt, 5 | 1738 | ['2020-01-02 3.4473'] | ['2026-12-21 7.0333', '2026-12-22 6.9918']
-[03:41:51] 30112 | Eingreiðsluvextir % óverðtryggt, 10 | 1453 | ['2020-01-02 3.528'] | ['2026-12-21 6.7046', '2026-12-22 6.6833']
-[03:41:51] 30113 | Eingreiðsluvextir % óverðtryggt, yfir nótt | 1738 | ['2020-01-02 3.0924'] | ['2026-12-21 8.4469', '2026-12-22 8.4469']
-[03:41:51] 30114 | Eingreiðsluvextir % óverðtryggt, ein vika | 1738 | ['2020-01-02 3.0925'] | ['2026-12-21 8.4424', '2026-12-22 8.4424']
-[03:41:51] 30115 | Eingreiðsluvextir % óverðtryggt, 1 mán | 1738 | ['2020-01-02 3.0927'] | ['2026-12-21 8.3862', '2026-12-22 8.3891']
-[03:41:51] 30116 | Eingreiðsluvextir % óverðtryggt, 3 mán | 1738 | ['2020-01-02 3.0928'] | ['2026-12-21 8.2369', '2026-12-22 8.2473']
-[03:41:51] 30117 | Eingreiðsluvextir % óverðtryggt, 6 mán | 1738 | ['2020-01-02 3.0928'] | ['2026-12-21 8.0325', '2026-12-22 8.0514']
-[03:41:51] 30118 | Eingreiðsluvextir % óverðtryggt,  1 ár | 1738 | ['2020-01-02 3.0928'] | ['2026-12-21 7.7085', '2026-12-22 7.7302']
-[03:41:51] 30119 | Eingreiðsluvextir % óverðtryggt,  2 ár | 1738 | ['2020-01-02 3.2186'] | ['2026-12-21 7.4112', '2026-12-22 7.4032']
-[03:41:51] 30120 | Eingreiðsluvextir % óverðtryggt,  4 ár | 1738 | ['2020-01-02 3.4111'] | ['2026-12-21 7.1774', '2026-12-22 7.1321']
-[03:41:51] 30121 | Eingreiðsluvextir % óverðtryggt,  6 ár | 1738 | ['2020-01-02 3.4734'] | ['2026-12-21 6.9106', '2026-12-22 6.8798']
-[03:41:51] 30122 | Eingreiðsluvextir % óverðtryggt,  7 ár | 1738 | ['2020-01-02 3.4942'] | ['2026-12-21 6.8261', '2026-12-22 6.802']
-[03:41:51] 30123 | Eingreiðsluvextir % óverðtryggt,  8 ár | 1738 | ['2020-01-02 3.5103'] | ['2026-12-21 6.7679', '2026-12-22 6.7472']
-[03:41:51] 30124 | Eingreiðsluvextir % óverðtryggt,  9 ár | 1704 | ['2020-01-02 3.5213'] | ['2026-12-21 6.7293', '2026-12-22 6.7093']
-[03:41:51] 30125 | Eingreiðsluvextir % óverðtryggt,  11 ár | 1207 | ['2020-01-02 3.5319'] | ['2026-12-21 6.6854', '2026-12-22 6.6628']
-[03:41:51] 30126 | Eingreiðsluvextir % óverðtryggt,  12 ár | 1192 | ['2022-03-10 4.931'] | ['2026-12-21 6.6538', '2026-12-22 6.632']
-[03:41:51] 30127 | Eingreiðsluvextir % verðtryggt,  yfir nótt | 1738 | ['2020-01-02 1.0424'] | ['2026-12-21 3.7352', '2026-12-22 3.7313']
-[03:41:51] 30128 | Eingreiðsluvextir % verðtryggt,  ein vika | 1738 | ['2020-01-02 1.0424'] | ['2026-12-21 3.7351', '2026-12-22 3.7312']
-[03:41:51] 30129 | Eingreiðsluvextir % verðtryggt, 1 mán | 1738 | ['2020-01-02 1.0424'] | ['2026-12-21 3.7347', '2026-12-22 3.7309']
-[03:41:51] 30130 | Eingreiðsluvextir % verðtryggt, 3 mán | 1738 | ['2020-01-02 1.0423'] | ['2026-12-21 3.7331', '2026-12-22 3.7293']
-[03:41:51] 30131 | Eingreiðsluvextir % verðtryggt, 6 mán | 1738 | ['2020-01-02 1.0422'] | ['2026-12-21 3.728', '2026-12-22 3.724']
-[03:41:51] 30132 | Eingreiðsluvextir % verðtryggt,1 ár | 1738 | ['2020-01-02 1.0416'] | ['2026-12-21 3.7067', '2026-12-22 3.7025']
-[03:41:51] 30133 | Eingreiðsluvextir % verðtryggt,2 ár | 1738 | ['2020-01-02 1.0394'] | ['2026-12-21 3.6224', '2026-12-22 3.6174']
-[03:41:51] 30134 | Eingreiðsluvextir % verðtryggt, 4 ár | 1738 | ['2020-01-02 1.0307'] | ['2026-12-21 3.2796', '2026-12-22 3.2653']
-[03:41:51] 30135 | Eingreiðsluvextir % verðtryggt, 6 ár | 1738 | ['2020-01-02 1.016'] | ['2026-12-21 3.0096', '2026-12-22 3.001']
-[03:41:51] 30136 | Eingreiðsluvextir % verðtryggt, 7 ár | 1738 | ['2020-01-02 1.0067'] | ['2026-12-21 2.9232', '2026-12-22 2.9176']
-[03:41:51] 30137 | Eingreiðsluvextir % verðtryggt, 8 ár | 1738 | ['2020-01-02 0.9971'] | ['2026-12-21 2.8488', '2026-12-22 2.8467']
-[03:41:51] 30138 | Eingreiðsluvextir % verðtryggt, 9 ár | 1738 | ['2020-01-02 0.9879'] | ['2026-12-21 2.7924', '2026-12-22 2.7927']
-[03:41:51] 30139 | Eingreiðsluvextir % verðtryggt, 11 ár | 1544 | ['2020-10-14 0.4773'] | ['2026-12-21 2.7192', '2026-12-22 2.7226']
-[03:41:51] 30140 | Eingreiðsluvextir % verðtryggt, 12 ár | 1137 | ['2020-10-14 0.5121'] | ['2026-12-21 2.6952', '2026-12-22 2.6996']
-[03:41:51] 30141 | Eingreiðsluvextir % verðtryggt, 13 ár | 782 | ['2022-01-27 1.083'] | ['2026-12-21 2.6771', '2026-12-22 2.6822']
-[03:41:51] 30142 | Eingreiðsluvextir % verðtryggt, 14 ár | 532 | ['2022-01-27 1.1326'] | ['2026-12-21 2.6632', '2026-12-22 2.6687']
-[03:41:51] 30143 | Eingreiðsluvextir % verðtryggt, 15 ár | 291 | ['2025-10-22 2.7026'] | ['2026-12-21 2.6526', '2026-12-22 2.6584']
-[03:41:51] 30144 | Par-vextir % (FLVR) óverðtryggt, 1 ár | 1738 | ['2020-01-02 3.0928'] | ['2026-12-21 7.7085', '2026-12-22 7.7302']
-[03:41:51] 30145 | Par-vextir % (FLVR) óverðtryggt, 2 ár | 1738 | ['2020-01-02 3.2166'] | ['2026-12-21 7.4218', '2026-12-22 7.4148']
-[03:41:51] 30146 | Par-vextir % (FLVR) óverðtryggt, 4 ár | 1738 | ['2020-01-02 3.4037'] | ['2026-12-21 7.2007', '2026-12-22 7.1585']
-[03:41:51] 30147 | Par-vextir % (FLVR) óverðtryggt, 6 ár | 1738 | ['2020-01-02 3.4639'] | ['2026-12-21 6.9621', '2026-12-22 6.9312']
-[03:41:51] 30148 | Par-vextir % (FLVR) óverðtryggt, 7 ár | 1738 | ['2020-01-02 3.4839'] | ['2026-12-21 6.887', '2026-12-22 6.8614']
-[03:41:51] 30149 | Par-vextir % (FLVR) óverðtryggt, 8 ár | 1738 | ['2020-01-02 3.4992'] | ['2026-12-21 6.8348', '2026-12-22 6.8121']
-[03:41:51] 30150 | Par-vextir % (FLVR) óverðtryggt, 9 ár | 1704 | ['2020-01-02 3.5097'] | ['2026-12-21 6.7994', '2026-12-22 6.7775']
-[03:41:51] 30151 | Par-vextir % (FLVR) óverðtryggt, 11 ár | 1207 | ['2020-01-02 3.5205'] | ['2026-12-21 6.7576', '2026-12-22 6.7339']
-[03:41:51] 30152 | Par-vextir % (FLVR) óverðtryggt, 12 ár | 1192 | ['2022-03-10 4.9125'] | ['2026-12-21 6.7315', '2026-12-22 6.7084']
-[03:41:51] 30153 | Par-vextir % (FLVR) verðtryggt, 1 ár | 1738 | ['2020-01-02 1.0417'] | ['2026-12-21 3.7067', '2026-12-22 3.7025']
-[03:41:51] 30154 | Par-vextir % (FLVR) verðtryggt, 2 ár | 1738 | ['2020-01-02 1.0395'] | ['2026-12-21 3.6239', '2026-12-22 3.6189']
-[03:41:51] 30155 | Par-vextir % (FLVR) verðtryggt, 4 ár | 1738 | ['2020-01-02 1.0308'] | ['2026-12-21 3.2933', '2026-12-22 3.2794']
-[03:41:51] 30156 | Par-vextir % (FLVR) verðtryggt, 6 ár | 1738 | ['2020-01-02 1.0164'] | ['2026-12-21 3.0341', '2026-12-22 3.0254']
-[03:41:51] 30157 | Par-vextir % (FLVR) verðtryggt, 7 ár | 1738 | ['2020-01-02 1.0074'] | ['2026-12-21 2.9512', '2026-12-22 2.9453']
-[03:41:51] 30158 | Par-vextir % (FLVR) verðtryggt, 8 ár | 1738 | ['2020-01-02 0.9979'] | ['2026-12-21 2.8802', '2026-12-22 2.8774']
-[03:41:51] 30159 | Par-vextir % (FLVR) verðtryggt, 9 ár | 1738 | ['2020-01-02 0.989'] | ['2026-12-21 2.8261', '2026-12-22 2.8256']
-[03:41:51] 30160 | Par-vextir % (FLVR) verðtryggt, 11 ár | 1544 | ['2020-10-14 0.4679'] | ['2026-12-21 2.7553', '2026-12-22 2.7577']
-[03:41:51] 30161 | Par-vextir % (FLVR) verðtryggt, 12 ár | 1137 | ['2020-10-14 0.5019'] | ['2026-12-21 2.7318', '2026-12-22 2.7351']
-[03:41:51] 30162 | Par-vextir % (FLVR) verðtryggt, 13 ár | 782 | ['2022-01-27 1.0559'] | ['2026-12-21 2.7138', '2026-12-22 2.7178']
-[03:41:51] 30163 | Par-vextir % (FLVR) verðtryggt, 14 ár | 532 | ['2022-01-27 1.1027'] | ['2026-12-21 2.6998', '2026-12-22 2.7042']
-[03:41:51] 30164 | Par-vextir % (FLVR) verðtryggt, 15 ár | 291 | ['2025-10-22 2.7403'] | ['2026-12-21 2.6888', '2026-12-22 2.6936']
-[03:41:51] 30165 | Par-vextir % (FLVR) óverðtryggt, 3 ár | 1738 | ['2020-01-02 3.3452'] | ['2026-12-21 7.3044', '2026-12-22 7.2769']
-[03:41:51] 30166 | Par-vextir % (FLVR) óverðtryggt, 5 ár | 1738 | ['2020-01-02 3.4385'] | ['2026-12-21 7.0711', '2026-12-22 7.0315']
-[03:41:51] 30167 | Par-vextir % (FLVR) óverðtryggt, 10 ár | 1453 | ['2020-01-02 3.5163'] | ['2026-12-21 6.776', '2026-12-22 6.7531']
-[03:41:51] 30168 | Par-vextir % (FLVR) verðtryggt, 3 ár | 1738 | ['2020-01-02 1.0358'] | ['2026-12-21 3.485', '2026-12-22 3.4775']
-[03:41:51] 30169 | Par-vextir % (FLVR) verðtryggt, 5 ár | 1738 | ['2020-01-02 1.0243'] | ['2026-12-21 3.1385', '2026-12-22 3.1271']
-[03:41:51] 30170 | Par-vextir % (FLVR) verðtryggt, 10 ár | 1662 | ['2020-01-02 0.981'] | ['2026-12-21 2.7854', '2026-12-22 2.7866']
-[03:41:51] 30171 | Eingreiðsluvextir % verðtryggt, 3 ár | 1738 | ['2020-01-02 1.0358'] | ['2026-12-21 3.4792', '2026-12-22 3.4715']
-[03:41:51] 30172 | Eingreiðsluvextir % verðtryggt, 5 ár | 1738 | ['2020-01-02 1.0241'] | ['2026-12-21 3.1181', '2026-12-22 3.1066']
-[03:41:51] 30173 | Eingreiðsluvextir % verðtryggt, 10 ár | 1662 | ['2020-01-02 0.9796'] | ['2026-12-21 2.7501', '2026-12-22 2.7523']
-[03:41:51] 30174 | Eingreiðsluvextir % óverðtryggt, 3 ár | 1738 | ['2020-01-02 3.351'] | ['2026-12-21 7.2887', '2026-12-22 7.259']
-[03:41:51] 30175 | Eingreiðsluvextir % óverðtryggt, 5 ár | 1738 | ['2020-01-02 3.447'] | ['2026-12-21 7.0333', '2026-12-22 6.9918']
-[03:41:51] 30176 | Eingreiðsluvextir % óverðtryggt, 10 ár | 1453 | ['2020-01-02 3.5278'] | ['2026-12-21 6.7046', '2026-12-22 6.6833']
-[03:41:51] 30177 | Verðbólguálag (Eingr.), 1 ár | 1738 | ['2020-01-02 2.0301'] | ['2026-12-21 3.86', '2026-12-22 3.88']
-[03:41:51] 30178 | Verðbólguálag (Eingr.), 2 ár | 1738 | ['2020-01-02 2.1568'] | ['2026-12-21 3.66', '2026-12-22 3.65']
-[03:41:51] 30179 | Verðbólguálag (Eingr.), 3 ár | 1738 | ['2020-01-02 2.2915'] | ['2026-12-21 3.68', '2026-12-22 3.66']
-[03:41:51] 30180 | Verðbólguálag (Eingr.), 4 ár | 1738 | ['2020-01-02 2.3561'] | ['2026-12-21 3.77', '2026-12-22 3.74']
-[03:41:51] 30181 | Verðbólguálag (Eingr.), 5 ár | 1738 | ['2020-01-02 2.3983'] | ['2026-12-21 3.8', '2026-12-22 3.77']
-[03:41:51] 30182 | Verðbólguálag (Eingr.), 6 ár | 1738 | ['2020-01-02 2.4327'] | ['2026-12-21 3.79', '2026-12-22 3.77']
-[03:41:51] 30183 | Verðbólguálag (Eingr.), 7 ár | 1738 | ['2020-01-02 2.4627'] | ['2026-12-21 3.79', '2026-12-22 3.77']
-[03:41:51] 30184 | Verðbólguálag (Eingr.), 8 ár | 1738 | ['2020-01-02 2.4884'] | ['2026-12-21 3.81', '2026-12-22 3.79']
-[03:41:51] 30185 | Verðbólguálag (Eingr.), 9 ár | 1704 | ['2020-01-02 2.5086'] | ['2026-12-21 3.83', '2026-12-22 3.81']
-[03:41:51] 30186 | Verðbólguálag (Eingr.), 10 ár | 1377 | ['2020-01-02 2.5235'] | ['2026-12-21 3.85', '2026-12-22 3.83']
-[03:41:51] 30187 | Verðbólguálag (Eingr.), 11 ár | 1192 | ['2022-03-10 4.4338'] | ['2026-12-21 3.86', '2026-12-22 3.84']
-[03:41:51] 30188 | Verðbólguálag (Eingr.), 12 ár | 1000 | ['2022-03-10 4.3432'] | ['2026-12-21 3.85', '2026-12-22 3.83']
+executing-against: 086bc7cdea8967166785214be5a139c7d05ec1ec
+[03:48:12] ns-taiwan: {"series": 147, "fresh": 147, "tables": 22, "tables_failed": 0, "errors": [], "seconds": 55, "written": true}
+[03:48:12] AUCTION.10 | Taiwan: 10 year Treasury auction, average yield (by issue day) | 118, ['2005-03-16', 2.299] .. ['2026-10-27', 1.958]
+[03:48:12] AUCTION.2 | Taiwan: 2 year Treasury auction, average yield (by issue day) | 33, ['2005-01-07', 1.322] .. ['2026-10-19', 1.622]
+[03:48:12] AUCTION.20 | Taiwan: 20 year Treasury auction, average yield (by issue day) | 71, ['2005-02-25', 2.475] .. ['2026-07-28', 1.904]
+[03:48:12] AUCTION.30 | Taiwan: 30 year Treasury auction, average yield (by issue day) | 46, ['2010-01-28', 2.225] .. ['2026-11-04', 2.146]
+[03:48:12] AUCTION.5 | Taiwan: 5 year Treasury auction, average yield (by issue day) | 95, ['2005-01-24', 1.879] .. ['2026-09-04', 1.779]
+[03:48:12] 10-year, auction against the market's month: 118 pairs, middle gap 0.032, nine in ten within 0.078, widest 0.155
+[03:48:13] treasury read at 1 s
+[03:48:16] national read at 3 s
+[03:48:16] closes read at 3 s
+[03:48:16] england read at 3 s
+[03:48:54] publishers read at 41 s
+[03:48:54] fred read at 41 s
+[03:48:54] stocks read at 41 s
+[03:49:05] built 164 lines at 52 s; notes {} ['FR10Y: riks:FRGVB10Y of 2002-01-10 reads 3.841, a misprint, left out', 'FR10Y: riks:FRGVB10Y of 2003-12-22 reads 0.7, a misprint, left out', 'FR10Y: riks:FRGVB10Y of 2003-12-23 reads 0.4, a misprint, left out', 'NL10Y: riks:NLGVB10Y of 1993-01-07 reads 8.3, a misprint, left out', 'NL10Y: riks:NLGVB10Y of 2003-12-22 reads -1.3, a misprint, left out', 'NL10Y: riks:NLGVB10Y of 2003-12-23 reads -0.9, a misprint, left out', 'FI10Y: riks:FIGVB10Y of 2003-12-22 reads 6.8, a misprint, left out', 'FI10Y: riks:FIGVB10Y of 2003-12-23 reads 6.4, a misprint, left out', 'CH2Y: snb:2 of 1988-02-22 reads 3.71, a misprint, left out', "CN10Y: bde:D_1NBBN3CNY does not join ({'months': 24, 'gap': 0.28, 'abs': 0.294}), left out", 'BR3Y: bde:D_1NBBP3BRL of 2025-08-15 reads 56.23, a misprint, left out', "IS10Y: oecd:ISL:IRLT does not join ({'months': 19, 'gap': -0.229, 'abs': 0.313}), left out", 'TW2S10S: only 7 readings, not drawn']
+[03:49:07] wrote {'h': 3454811, 'spark': 362578, 'lib': 2625031, 'doc': 25087} in 55 s
+[03:49:07] {"ok": true, "as_of": "2026-12-25", "count": {"lines": 164, "since96": 140, "countries": 42}, "read": ["The US curve is the normal way up: 10-year minus 2-year is +0.19 points, down 49 basis points on the year, and 10-year minus 3-month is +0.58.", "Italy pays 1.07 points more than Germany for 10 years, up 42 basis points on the year; since 1989 the gap was tighter 37% of the time.", "US 2-year yields are 2.96 points above Japan's, up 60 basis points on the year: this is the gap that pays the yen carry trade.", "2 of 34 countries have a 10-year yield below their 3-month rate."], "late": [["PLBUND", "Poland minus Germany, 10-year", "2001-01-15"], ["CZBUND", "Czech Republic minus Germany, 10-year", "2000-04-15"], ["HUBUND", "Hungary minus Germany, 10-year", "1999-02-15"], ["ROBUND", "Romania minus Germany, 10-year", "2005-04-15"], ["EASPLIT", "Euro area: all governments minus the AAA ones, 10-year", "2004-09-06"], ["CMXUS10", "Mexico minus United States, 10-year", "2001-07-15"], ["CBRUS10", "Brazil minus United States, 10-year", "2006-12-15"], ["CINUS10", "India minus United States, 10-year", "2011-12-15"], ["CCNUS10", "China minus United States, 10-year", "2002-06-15"], ["SG2S10S", "Singapore 10-year minus 2-year", "1998-06-30"], ["IS2S10S", "Iceland 10-year minus 2-year", "2020-01-02"], ["BR3S10S", "Brazil 10-year minus 3-year", "2006-12-15"], ["PL3M10Y", "Poland 10-year minus 3-month", "2001-01-15"], ["CZ3M10Y", "Czech Republic 10-year minus 3-month", "2000-04-15"], ["HU3M10Y", "Hungary 10-year minus 3-month", "1999-02-15"], ["CN3M10Y", "China 10-year minus 3-month", "2002-06-15"], ["IN3M10Y", "India 10-year minus 3-month", "2011-12-15"], ["IL3M10Y", "Israel 10-year minus 3-month", "1997-01-15"], ["MX3M10Y", "Mexico 10-year minus 3-month", "2001-07-15"], ["CL3M10Y", "Chile 10-year minus 3-month", "2004-07-15"], ["CO3M10Y", "Colombia 10-year minus 3-month", "2003-01-15"], ["IS3M10Y", "Iceland 10-year minus 3-month", "2020-01-15"], ["DE10S30S", "Germany 30-year minus 10-year", "2000-01-31"], ["JP10S30S", "Japan 30-year minus 10-year", "1999-09-02"]], "stale": [], "must_stale": [], "notes": {}, "bytes": {"h": 3454811, "spark": 362578, "lib": 2625031, "doc": 25087}, "seconds": 54.8}
+[03:49:08] build: FR10Y: riks:FRGVB10Y of 2002-01-10 reads 3.841, a misprint, left out
+[03:49:08] build: FR10Y: riks:FRGVB10Y of 2003-12-22 reads 0.7, a misprint, left out
+[03:49:08] build: FR10Y: riks:FRGVB10Y of 2003-12-23 reads 0.4, a misprint, left out
+[03:49:08] build: NL10Y: riks:NLGVB10Y of 1993-01-07 reads 8.3, a misprint, left out
+[03:49:08] build: NL10Y: riks:NLGVB10Y of 2003-12-22 reads -1.3, a misprint, left out
+[03:49:08] build: NL10Y: riks:NLGVB10Y of 2003-12-23 reads -0.9, a misprint, left out
+[03:49:08] build: FI10Y: riks:FIGVB10Y of 2003-12-22 reads 6.8, a misprint, left out
+[03:49:08] build: FI10Y: riks:FIGVB10Y of 2003-12-23 reads 6.4, a misprint, left out
+[03:49:08] build: CH2Y: snb:2 of 1988-02-22 reads 3.71, a misprint, left out
+[03:49:08] build: CN10Y: bde:D_1NBBN3CNY does not join ({'months': 24, 'gap': 0.28, 'abs': 0.294}), left out
+[03:49:08] build: BR3Y: bde:D_1NBBP3BRL of 2025-08-15 reads 56.23, a misprint, left out
+[03:49:08] build: IS10Y: oecd:ISL:IRLT does not join ({'months': 19, 'gap': -0.229, 'abs': 0.313}), left out
+[03:49:08] build: TW2S10S: only 7 readings, not drawn
+[03:49:08] TW3M10Y: {"n": "Taiwan 10-year minus 3-month", "v": 0.19, "date": "2026-10-15", "freq": "M", "from": "1994-12-15", "daily_from": null, "moves": {"1W": null, "1M": 0.11, "3M": 0.04, "6M": 0.31, "1Y": 0.4, "5Y": -0.01, "1D": null}, "low": [-1.62, "1997-09-15"], "high": [2.01, "2004-06-15"], "state": "flat", "src": ["Central Bank of the Republic of China (Taiwan)", "TradingView daily close"], "fx": null, "legs": [["TW10Y", 2.01], ["TWI3", 1.82]]}
+[03:49:08] TW2S10S: None
+[03:49:08] CUSTW10: {"n": "United States minus Taiwan, 10-year", "v": 3.118, "date": "2026-12-24", "freq": "D", "from": "1994-12-15", "daily_from": "2026-12-17", "moves": {"1W": -0.0021, "1M": -0.0031, "3M": 0.0489, "6M": 0.4174, "1Y": 0.3147, "5Y": 2.2929, "1D": -0.0021}, "low": [-1.13, "1998-02-15"], "high": [3.49, "2023-10-15"], "state": "steady", "src": ["Central Bank of the Republic of China (Taiwan)", "FRED (US Treasury constant maturity)", "TradingView daily close", "US Treasury"], "fx": {"pair": "USD/TWD", "v": 32.989, "date": "2026-12-27", "m3": 3.67, "y1": 4.99, "follow": -0.04, "follow5": 0.32}, "legs": [["US10Y", 5.04], ["TW10Y", 1.922]]}
+[03:49:08] NUSTW: {"n": "United States minus Taiwan, overnight rate", "v": 3.069, "date": "2026-10-15", "freq": "M", "from": "1991-10-15", "daily_from": null, "moves": {"1W": null, "1M": 0.1393, "3M": 0.263, "6M": 0.252, "1Y": -0.1679, "5Y": 3.072, "1D": null}, "low": [-4.77, "1992-06-15"], "high": [4.65, "2023-08-15"], "state": "widening", "src": ["Central Bank of the Republic of China (Taiwan)", "OECD"], "fx": {"pair": "USD/TWD", "v": 32.989, "date": "2026-12-27", "m3": 3.67, "y1": 4.99, "follow": 0.12, "follow5": 0.12}, "legs": [["USON", 3.88], ["TWON", 0.811]]}
+[03:49:08] IS2S10S: {"n": "Iceland 10-year minus 2-year", "v": -0.662, "date": "2026-12-22", "freq": "D", "from": "2020-01-02", "daily_from": "2020-01-02", "moves": {"1W": 0.01, "1M": 0.095, "3M": 0.2936, "6M": 0.3421, "1Y": -0.1689, "5Y": null, "1D": -0.0159}, "low": [-2.53, "2023-05-17"], "high": [1.82, "2020-12-10"], "state": "upside down, climbing back", "src": ["Central Bank of Iceland"], "fx": null, "legs": [["IS10Y", 6.753], ["IS2Y", 7.415]]}
+[03:49:08] IS3M10Y: {"n": "Iceland 10-year minus 3-month", "v": -1.561, "date": "2026-11-15", "freq": "M", "from": "2020-01-15", "daily_from": null, "moves": {"1W": null, "1M": -0.2226, "3M": -0.1895, "6M": -0.3926, "1Y": -0.4547, "5Y": null, "1D": null}, "low": [-3.35, "2024-02-15"], "high": [1.92, "2021-01-15"], "state": "upside down, getting deeper", "src": ["Central Bank of Iceland", "OECD"], "fx": null, "legs": [["IS10Y", 6.756], ["ISI3", 8.34]]}
+[03:49:08] WINV: {"n": "Share of countries whose 10-year yield is below their 3-month rate", "v": 5.9, "date": "2026-12-15", "freq": "M", "from": "1982-01-15", "daily_from": null, "moves": {"1W": null, "1M": -0.8, "3M": 0.0, "6M": -6.2, "1Y": -2.9, "5Y": -0.2, "1D": null}, "low": [0.0, "2004-04-15"], "high": [94.7, "1989-08-15"], "state": "2 of 34 countries", "src": ["every country curve on this page"], "fx": null, "legs": null}
+[03:49:08] TW {"t": 2, "v": 1.46, "date": "2026-12-25", "from": "2005-01-07", "old": 33, "kind": "auction", "daily_from": "2026-12-17", "low": ["2020-11-13", 0.097], "high": ["2007-05-18", 1.913], "ago": ["2026-01-22", 1.206], "id": "TW02Y"}
+[03:49:08] TW {"t": 5, "v": 1.771, "date": "2026-12-25", "from": "2005-01-24", "old": 95, "kind": "auction", "daily_from": "2026-12-17", "low": ["2020-12-08", 0.144], "high": ["2007-10-19", 2.666], "ago": ["2026-01-12", 1.297], "id": "TW05Y"}
+[03:49:08] TW {"t": 10, "v": 1.922, "date": "2026-12-25", "from": "1994-12-15", "old": 372, "kind": "avg", "daily_from": "2026-12-17", "low": ["2020-11-15", 0.26], "high": ["1994-12-15", 7.24], "ago": ["2025-12-15", 1.34], "id": "TW10Y"}
+[03:49:08] TW {"t": 20, "v": 2.133, "date": "2026-12-25", "from": "2005-02-25", "old": 71, "kind": "auction", "daily_from": "2026-12-17", "low": ["2020-12-29", 0.383], "high": ["2007-11-16", 2.935], "ago": ["2026-03-03", 1.509], "id": "TW20Y"}
+[03:49:08] TW {"t": 30, "v": 2.33, "date": "2026-12-25", "from": "2010-01-28", "old": 46, "kind": "auction", "daily_from": "2026-12-17", "low": ["2020-11-27", 0.388], "high": ["2013-11-29", 2.385], "ago": ["2026-01-30", 1.579], "id": "TW30Y"}
+[03:49:08] IS {"t": 1, "v": 7.73, "date": "2026-12-22", "from": "2020-01-02", "old": 0, "kind": "day", "daily_from": "2020-01-02", "low": ["2020-09-17", 0.9908], "high": ["2023-10-03", 10.0389], "ago": ["2025-12-22", 7.2108], "id": "IS01Y"}
+[03:49:08] IS {"t": 2, "v": 7.415, "date": "2026-12-22", "from": "2020-01-02", "old": 0, "kind": "day", "daily_from": "2020-01-02", "low": ["2020-08-17", 1.2187], "high": ["2023-10-03", 9.6339], "ago": ["2025-12-22", 6.9958], "id": "IS02Y"}
+[03:49:08] IS {"t": 3, "v": 7.277, "date": "2026-12-22", "from": "2020-01-02", "old": 0, "kind": "day", "daily_from": "2020-01-02", "low": ["2020-08-17", 1.4362], "high": ["2023-10-03", 9.1777], "ago": ["2025-12-22", 6.847], "id": "IS03Y"}
+[03:49:08] IS {"t": 5, "v": 7.032, "date": "2026-12-22", "from": "2020-01-02", "old": 0, "kind": "day", "daily_from": "2020-01-02", "low": ["2020-05-28", 1.7581], "high": ["2023-09-27", 8.3741], "ago": ["2025-12-22", 6.679], "id": "IS05Y"}
+[03:49:08] IS {"t": 7, "v": 6.861, "date": "2026-12-22", "from": "2020-01-02", "old": 0, "kind": "day", "daily_from": "2020-01-02", "low": ["2020-05-27", 2.1138], "high": ["2023-09-27", 7.9268], "ago": ["2025-12-22", 6.5791], "id": "IS07Y"}
+[03:49:08] IS {"t": 10, "v": 6.753, "date": "2026-12-22", "from": "2020-01-02", "old": 0, "kind": "day", "daily_from": "2020-01-02", "low": ["2020-05-26", 2.2562], "high": ["2023-09-27", 7.5396], "ago": ["2025-12-22", 6.503], "id": "IS10Y"}
+[03:49:08] curves [{"cc": "TW", "n": "Taiwan", "now": [[2, 1.46], [5, 1.771], [10, 1.922], [20, 2.133], [30, 2.33]], "ago": [], "src": ["TradingView daily close"]}, {"cc": "IS", "n": "Iceland", "now": [[1, 7.73], [2, 7.415], [3, 7.277], [5, 7.032], [7, 6.861], [10, 6.753]], "ago": [[1, 7.211], [2, 6.996], [3, 6.847], [5, 6.679], [7, 6.579], [10, 6.503]], "src": ["Central Bank of Iceland"]}]
+[03:49:08] Iceland 2Y, central bank against TradingView: [('2026-12-22', 7.4148, 7.411), ('2026-12-23', None, 7.427), ('2026-12-24', None, 7.427), ('2026-12-25', None, 7.427)]
+[03:49:08] Iceland 5Y, central bank against TradingView: [('2026-12-22', 7.0315, 7.118), ('2026-12-23', None, 7.102), ('2026-12-24', None, 7.102), ('2026-12-25', None, 7.102)]
+[03:49:09] Iceland 10Y, central bank against TradingView: [('2026-12-22', 6.7531, 6.744), ('2026-12-23', None, 6.753), ('2026-12-24', None, 6.753), ('2026-12-25', None, 6.753)]
+[03:49:09] ✅ written {'lines': 164, 'since96': 140, 'countries': 42}
 
-→ Report written to aws/ops/reports/latest/ops_16417_iceland_series.md
+→ Report written to aws/ops/reports/latest/ops_16418_taiwan_iceland_from_repo.md
