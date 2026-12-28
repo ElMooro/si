@@ -322,8 +322,9 @@ COUNTRY = {"DE": ("Germany", ["GER", "BUND", "GDBR"]), "GB": ("UK", ["UK", "GILT
            "CL": ("Chile", ["CHL"]), "CO": ("Colombia", ["COL"]), "RU": ("Russia", ["RUS"]), "TW": ("Taiwan", ["TWN"]),
            "FI": ("Finland", ["FIN"]), "CZ": ("Czech Republic", ["CZE"]), "HU": ("Hungary", ["HUN"]), "IL": ("Israel", ["ISR"]),
            "TH": ("Thailand", ["THA"]), "MY": ("Malaysia", ["MYS"]), "PH": ("Philippines", ["PHL"]), "VN": ("Vietnam", ["VNM"]),
-           "PE": ("Peru", ["PER"]), "NG": ("Nigeria", ["NGA"]), "EG": ("Egypt", ["EGY"]), "SA": ("Saudi Arabia", ["SAU"])}
+           "PE": ("Peru", ["PER"]), "IS": ("Iceland", ["ISL"]), "NG": ("Nigeria", ["NGA"]), "EG": ("Egypt", ["EGY"]), "SA": ("Saudi Arabia", ["SAU"])}
 TENORS = [2, 3, 5, 7, 10, 15, 20, 30]
+OWN_LINES = {("TW", n) for n in (2, 5, 10, 20, 30)} | {("IS", n) for n in (2, 3, 5, 7, 10)}
 FRED_10Y = {"DE", "GB", "JP", "FR", "IT", "ES", "CA", "AU", "KR", "MX", "CH", "NL", "PT", "GR", "AT", "BE", "IE", "SE", "NO", "DK", "NZ", "ZA",
             "PL", "CL", "CO", "FI", "CZ", "HU", "IL"}   # refined after ops 10306 reads FRED
 # slugs the official-yields lane holds (snapshot of data/warm/official-yields/_state.json after the bond war room's
@@ -337,9 +338,10 @@ for cc, (cname, alts) in COUNTRY.items():
         scan = "official-yields:" + slug                     # bond war room scanner bank (1.4.0), daily close
         has_scan = slug in LANE and slug != off
         fred = n == 10 and cc in FRED_10Y
-        if not (off or has_scan or fred):
+        own = (cc, n) in OWN_LINES                           # Dec 28 2026: the central bank's own numbers, kept by the world yield curves engine
+        if not (off or has_scan or fred or own):
             continue                                         # no source carries this tenor: no blank row on a watchlist
-        ids = (["official-yields:" + off] if off else []) + ([scan] if has_scan else []) + [tv]
+        ids = (["lib:worldcurves/%s%02dY" % (cc, n)] if own else []) + (["official-yields:" + off] if off else []) + ([scan] if has_scan else []) + [tv]
         if fred:
             ids.append("fred:IRLTLT01%sM156N" % cc)           # OECD monthly 10-year yield: last resort, a month behind
         keys = ["%s%02dY" % (cc, n), "%s%dY" % (cc, n), tv, "%s %dY" % (cc, n), "%s %d YEAR" % (cname.upper(), n), "%s%dYEAR" % (cname.upper().replace(" ", ""), n),

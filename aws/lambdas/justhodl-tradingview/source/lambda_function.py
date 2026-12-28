@@ -62,13 +62,14 @@ from macro_observations import (CURATED_YOY, PUBLISHED_CONTRACT, PUBLISHED_YOY, 
                                 valid_yoy_row)
 import yearly_read
 import yearly_rows
+import yield_rows
 
 FRED_KEY = managed_secret(('FRED_KEY', 'FRED_API_KEY'), ("/justhodl/fred/api-key",))
 FMP_KEY = managed_secret(('FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
 POLY_KEY = os.environ.get("POLYGON_KEY", "")
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT_KEY = "data/tradingview.json"
-MARKER = "tradingview-vault v3.36.0 replayable market observations and dated comparisons"
+MARKER = "tradingview-vault v3.37.0 replayable market observations and dated comparisons"
 JPLG_CONTRACT = "boj-loan-growth-yoy.v1"
 
 s3 = boto3.client("s3")
@@ -1823,6 +1824,7 @@ def lambda_handler(event, context):
     except Exception as e:
         _YEARLY["banks"] = None
         PH("yearly banks not read: %s" % str(e)[:160])
+    _yields = yield_rows.Yields(s3, S3_BUCKET)
     # Curated definitions run before the broad resolver ladder consumes its budget.
     for row in sorted(rows, key=lambda r: 0 if r["symbol"] in ("USIRYY", "USGDPYY", "JPGDPYY", "CNGDPYY")
                       else 1 if r["symbol"] in CURATED_YOY or r["symbol"] == "JPLG" else 2):
@@ -1867,6 +1869,13 @@ def lambda_handler(event, context):
         if yearly_rows.split(sym)[1] and resolve_yearly_row(row, c, now, sid or (_alias if _alias.startswith("fred") else None)):
             n_live += row.get("status") == "LIVE"
             continue
+        if not sid and yield_rows.legs(sym, row.get("exchanges")) and (c.get("status") != "LIVE" or str(c.get("resolved_via") or "").startswith("yields:")):
+            hit = _yields.pick(sym, row.get("exchanges"), now.date())   # v3.37: a country's bond yield, or the gap between two, nothing else answers
+            if hit:
+                row.update(hit)
+                row["cached"], row["fetched_at"] = False, now.isoformat()
+                n_live += 1
+                continue
         if sid:
             allow_native = not out_of_time and _ladder_spent < LADDER_WALL_S
             if context is not None:
@@ -2128,7 +2137,7 @@ def lambda_handler(event, context):
 
     out = {
         "engine": "justhodl-tradingview",
-        "version": "3.36.0",
+        "version": "3.37.0",
         "price_observation_refresh": {"contract": price_model.CONTRACT, "generated_at": _PRICE_LEVELS.clock().isoformat(),
             "updated_instruments": sorted(":".join(k) for k,v in _PRICE_LEVELS.memo.items() if v),
             "failures": _PRICE_LEVELS.failures, "source_requests": _PRICE_LEVELS.requests},

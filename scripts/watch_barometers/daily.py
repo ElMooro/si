@@ -36,7 +36,7 @@ HERE = Path(__file__).resolve().parent
 INDEX, DIR = "data/watch-barometers.json", "data/watch-barometers/"
 RECORD = "watch-barometers/v1/record.json"
 SIGNS = 1                                              # one more when only the side a row votes on changes: judged again, no source is asked again
-RULES = 9                                              # one more whenever the way rows are read changes: every record is judged again
+RULES = 10                                             # one more whenever the way rows are read changes: every record is judged again
 
 
 COLORS = ("red", "blue", "green", "orange", "purple", "cyan", "pink")             # TradingView's seven flags, in its own order
