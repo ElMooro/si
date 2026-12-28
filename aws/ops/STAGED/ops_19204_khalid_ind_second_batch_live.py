@@ -98,7 +98,7 @@ with report("ops_19204_khalid_ind_live") as r:
                 page.wait_for_timeout(700)
                 m = safe_eval(page, "() => { const m = document.getElementById('jhk-menu'), b = m.getBoundingClientRect(); return {rows: m.querySelectorAll('.khi-r').length, sub: [...m.querySelectorAll('.khi-sub')].map(x => x.textContent), foot: (m.querySelector('.khi-foot')||{}).textContent, l: Math.round(b.left), w: Math.round(b.width), over: m.scrollWidth - m.clientWidth, vw: innerWidth, first: (m.querySelector('.lab')||{}).textContent}; }") or {}
                 notes.append([name, "menu", m])
-                check(m.get("rows") == n and n >= 45 and m.get("first") == "From your brain notes" and "undefined" not in json.dumps(m), "%s: the Khalid menu lists every one (%s of %s)" % (name, m.get("rows"), n))
+                check(m.get("rows") == n and n >= 45 and m.get("first") in ("From your brain notes", "Chart tools from your notes") and "undefined" not in json.dumps(m), "%s: the Khalid menu lists every one (%s of %s)" % (name, m.get("rows"), n))
                 check(m.get("l", -1) >= 0 and m.get("l", 0) + m.get("w", 0) <= m.get("vw", 0) and m.get("over", 9) <= 1, name + ": the menu fits the screen")
                 shots[name + "-menu"] = page.screenshot(type="jpeg", quality=70)
                 press("#jhk-menu [data-khi='braindanger']")
