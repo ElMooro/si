@@ -87,7 +87,7 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
       - env:
-          MINUTES: ${{ inputs.args || '200' }}
+          MINUTES: ${{ inputs.args || '230' }}
         run: python3 -u scripts/market_ai/absorb.py work --shard ${{ matrix.shard }} --of ${{ strategy.job-total }} --minutes "$MINUTES"
   keep:
     needs: [plan, work]

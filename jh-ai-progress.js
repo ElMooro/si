@@ -159,7 +159,7 @@
   }
 
   function how() {
-    $('ap-how').innerHTML = ['<b>Every night, after the close:</b> it reads the new closes, your new notes and videos, and the web. It grades old predictions, teaches itself a new version and tests every idea.', '<b>The exam:</b> each new version predicts the latest year without having seen it. It replaces the one in use only if it does at least as well.', '<b>Ideas are guests:</b> an idea from your notes, a video or the web counts in a prediction only when it clearly helped in years it hadn’t seen and is ahead on 40 live graded days.',
+    $('ap-how').innerHTML = ['<b>Every night, after the close:</b> it reads the new closes, your new notes and videos, and the web. It grades old predictions, teaches itself a new version and tests every idea.', '<b>Your brain, four times a day:</b> a free language model reads every new note for its meaning on GitHub’s own computers. It writes down only which thing moves which, and checks each idea against the note a second time.', '<b>The exam:</b> each new version predicts the latest year without having seen it. It replaces the one in use only if it does at least as well.', '<b>Ideas are guests:</b> an idea from your notes, a video or the web counts in a prediction only when it clearly helped in years it hadn’t seen and is ahead on 40 live graded days.',
       '<b>Your notes stay private.</b> This page shows only the rule it tests, in our own words.', '<b>One day rarely shows.</b> A day adds one more case to thousands, so most days change nothing, and that isn’t a fault.', '<b>It can’t</b> trade, start engines, spend money or change its own limits.'].map(function (x) { return '<li>' + x + '</li>'; }).join('');
   }
 

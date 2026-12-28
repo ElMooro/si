@@ -62,15 +62,16 @@ def waiting(mat, st):
     return sorted((m for m in mat if (done.get(m[0]) or [None])[0] != m[4]), key=lambda m: m[1], reverse=True)
 
 
-def machines(n):
-    return 0 if not n else 1 if n <= 900 else min(8, 1 + n // 1700)
+def machines(words):
+    """one machine reads about 270 words a minute; none is asked for when nothing is new, seven at most so that the others' work isn't held up."""
+    return 0 if not words else min(7, 1 + words // 50000)
 
 
 def plan():
     mat, why = material()
     st = S.get(STATE, S.PRIVATE) or {}
     w = waiting(mat, st)
-    k = int(arg("--machines", 0) or 0) or machines(len(w))
+    k = int(arg("--machines", 0) or 0) or machines(sum(1 + len(m[3].split()) for m in w))
     k = min(k, max(1, len(w))) if w else 0
     print("notes", len(mat), "to read", len(w), "words", sum(len(m[3].split()) for m in w), "machines", k, why)
     if os.environ.get("GITHUB_OUTPUT"):
