@@ -41,5 +41,7 @@ test('no two parts of the list page share a name, so none silently takes the pla
 
 test('a list is read by its original name, whatever he calls it', () => {
   const src = R('jh-watch-rail.js'), rail = require('../jh-watch-rail.js'), x = { id: '1', t: 'X', n: 'My words', n0: 'Gold - Predict Future', g: 'other' };
+  // a color's list he renames stays that color's list: same color, same key for its name
+  assert.equal(rail.color({ id: '9', n: 'My blue list', n0: 'Blue list' }), 'blue'); assert.equal(rail.lid({ id: '9', n: 'My blue list', n0: 'Blue list' }), 'c:blue');
   assert.ok(src.length && rail.predicts(x)); assert.ok(!rail.predicts({ ...x, n: 'Predict', n0: 'Gold' }));
 });

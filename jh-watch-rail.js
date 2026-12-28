@@ -56,7 +56,7 @@
   /* TradingView's seven color flags, in TradingView's order; a ticker has one color at most */
   var COLORS = [["red", "242,54,69", "RED"], ["blue", "71,122,255", "BLUE"], ["green", "24,176,148", "GREEN"], ["orange", "255,152,0", "ORNG"], ["purple", "186,85,211", "PURP"], ["cyan", "0,188,212", "CYAN"], ["pink", "255,92,150", "PINK"]], CO = {};
   COLORS.forEach(function (c) { CO[c[0]] = c; G["c:" + c[0]] = [c[1], '<path fill="currentColor" d="M5 5.5h14l-4 6.5 4 6.500H5z"/>']; });
-  function color(x) { var m = x.co ? [0, x.co] : /^(red|blue|green|orange|purple|cyan|pink) list$/i.exec(x.n || ""); m = m && m[1].toLowerCase(); return m && CO[m] ? m : ""; }
+  function color(x) { var m = x.co ? [0, x.co] : /^(red|blue|green|orange|purple|cyan|pink) list$/i.exec(x.n0 || x.n || ""); m = m && m[1].toLowerCase(); return m && CO[m] ? m : ""; }
   function sign(x) { var c = color(x); return c ? "c:" + c : x.g; }
   /* the name he gave a list (jh-names.js), else its own; what a list is about is always read from its own name */
   function lid(x) { var c = color(x); return c ? "c:" + c : String(x.id); }
@@ -221,7 +221,7 @@
       o.panel.hidden = !S.open; if (S.open) o.panel.innerHTML = panelHtml(S.doc, S.open, "");
       draw(); if (o.width) o.width(S.open ? 340 : 0);
     }
-    function go(id) { var x = S.doc.lists.filter(function (l) { return l.id === id; })[0]; if (x) o.open(href(x), x.n); }
+    function go(id) { var x = S.doc.lists.filter(function (l) { return l.id === id; })[0]; if (x) o.open(href(x), nm(x)); }
     /* ---- moving an icon, on the bar or among the tiles: press and drag it, on a touch screen hold it first. The click that ends a drag opens nothing. */
     function mates(b) { return [].filter.call(b.parentNode.children, function (x) { return x.hasAttribute && x.hasAttribute("data-wr-i"); }); }
     function save(b) { settle(mates(b).map(function (x) { return x.getAttribute("data-wr-i"); })); }
