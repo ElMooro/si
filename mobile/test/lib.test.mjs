@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sma, ema, boll, rsi, macd, yoy, copp, heikin, against } from '../ui/src/lib/maths.js';
+import { sma, ema, boll, rsi, macd, yoy, copp, zToDate, yoyZ, heikin, against } from '../ui/src/lib/maths.js';
 const close = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) < e, `${a} is not ${b}`);
 test('averages wait for enough bars', () => { assert.deepEqual(sma([1, 2, 3, 4], 3), [null, null, 2, 3]); assert.deepEqual(ema([1, 2, 3, 4], 3), [null, null, 2, 3]); });
 test('Bollinger uses the population deviation', () => { const b = boll([2, 4, 4, 4, 5, 5, 7, 9], 8, 2)[7]; assert.deepEqual(b, [9, 5, 1]); });
@@ -24,4 +24,11 @@ test('Coppock curve: monthly bars, 14 and 11 months back, weighted over 10 month
   const want = (1.01 ** 14 - 1) * 100 + (1.01 ** 11 - 1) * 100;      // steady growth: the same sum every month, so the weighted mean equals it
   assert.ok(Math.abs(c[0].value - want) < 1e-9);
   assert.equal(copp(mb.slice(0, 20)).length, 0);
+});
+test('Z-score and YoY Z-score to date (as chart.html\'s Z and YoY Z): prices against their own trend, from 5 years on, no look-ahead', () => {
+  const D = 86400, b = Array.from({ length: 3000 }, (_, i) => ({ time: i * D, close: 100 * Math.exp(0.0003 * i) * (1 + 0.05 * Math.sin(i / 90)) }));
+  const z = zToDate(b); assert.equal(z[0].time, 1826 * D);
+  const early = zToDate(b.slice(0, 2500)); assert.equal(early[early.length - 1].value, z[early.length - 1].value);
+  assert.ok(z.every((p) => Math.abs(p.value) < 4));
+  const y = yoyZ(b); assert.ok(y.length > 100 && y[0].time >= (366 + 1826) * D - D);
 });

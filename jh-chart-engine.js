@@ -3153,7 +3153,7 @@
       var cfmt={type:"custom",formatter:rightPriceFormatter,minMove:0.0001}, clab=typeof chgLabel==="function"?chgLabel(mode):(CHG.filter(function(t){return t[0]===mode;})[0]||[0,mode])[1];
       mainSeries=kind==="columns"?chart.addHistogramSeries({priceFormat:cfmt,lastValueVisible:true,priceLineVisible:false}):chart.addLineSeries({color:ACC,lineWidth:2,pointMarkersVisible:cpts.length<=120,pointMarkersRadius:2.5,title:"",priceFormat:cfmt,lastValueVisible:true,priceLineVisible:false});
       mainSeries.setData(cpts.map(function(q){return kind==="columns"?{time:q.time,value:q.value,color:q.value>=0?UP:DN}:{time:q.time,value:q.value};}));series.push(mainSeries);
-      var fdO=(typeof fredDef==="function"?fredDef(mode):null); try{if(!fdO||fdO.zero!=null)mainSeries.createPriceLine({price:fdO?fdO.zero:0,color:"rgba(128,128,128,.55)",lineWidth:1,lineStyle:2,axisLabelVisible:false});}catch(eZ){}
+      var fdO=(typeof fredDef==="function"?fredDef(mode):null); try{if(!fdO||fdO.zero!=null)mainSeries.createPriceLine({price:fdO?fdO.zero:0,color:"rgba(128,128,128,.55)",lineWidth:1,lineStyle:2,axisLabelVisible:false});}catch(eZ){} try{if(fdO&&fdO.lines)fdO.lines.forEach(function(lv){mainSeries.createPriceLine({price:lv,color:"rgba(240,180,41,.6)",lineWidth:1,lineStyle:2,axisLabelVisible:true,title:""});});}catch(eZl){}
       chart.applyOptions({localization:{priceFormatter:rightPriceFormatter}});
       obsDisplay=clab+" · computed from the plotted source observations · "+cpts.length+" points · periods without an exact comparison base are omitted";
       if(!cpts.length)toast(clab+" needs a comparable earlier period; none exists at this series' frequency");
@@ -3240,6 +3240,7 @@
       s.setData(pct.map(function(q){ return {time:q.time,value:q.value,color:q.color||(q.value>=0?UP:DN)}; }));
     }
     try{ if(!fdP||fdP.zero!=null) s.createPriceLine({price:fdP?fdP.zero:0,color:"rgba(128,128,128,.55)",lineWidth:1,lineStyle:2,axisLabelVisible:false}); }catch(eZ){}
+    try{ if(fdP&&fdP.lines) fdP.lines.forEach(function(lv){ s.createPriceLine({price:lv,color:"rgba(240,180,41,.6)",lineWidth:1,lineStyle:2,axisLabelVisible:true,title:""}); }); }catch(eZl){} /* 2026-12-28: lines at -2 and +2 on the Z views */
     try{ if(mode==="rsi"){ s.createPriceLine({price:70,color:"rgba(242,54,69,.5)",lineWidth:1,lineStyle:2,axisLabelVisible:true}); s.createPriceLine({price:30,color:"rgba(8,153,129,.5)",lineWidth:1,lineStyle:2,axisLabelVisible:true}); } else if(mode==="stretch"){ s.createPriceLine({price:2,color:"rgba(242,54,69,.5)",lineWidth:1,lineStyle:2,axisLabelVisible:true}); s.createPriceLine({price:-2,color:"rgba(8,153,129,.5)",lineWidth:1,lineStyle:2,axisLabelVisible:true}); } }catch(eRb){}
     if(!lastChgBars.length) lastChgBars=pct.filter(function(q){ return isFinite(q.value); }).map(function(q){ return {time:q.time,high:q.value,low:q.value}; });
     try{ window.jhChangeKind=k; }catch(eW){}

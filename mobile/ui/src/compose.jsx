@@ -18,7 +18,7 @@ export function draw({ shot, sym, name, px: p, pct: ch, r, view, source }) {
   c.width = W; c.height = H;
   const x = c.getContext('2d'); x.fillStyle = '#0a0c13'; x.fillRect(0, 0, W, H);
   x.fillStyle = '#f5f6fa'; x.font = '680 52px Geist'; x.fillText(shortOf(sym), 40, 72); const sw = x.measureText(shortOf(sym)).width;
-  if (r) { x.fillStyle = '#a7aec2'; x.font = '560 26px Geist'; x.fillText(r + (view === 'yoy' ? ' · change from a year ago' : view === 'cop' ? ' · Coppock curve' : ''), 40 + sw + 20, 70); }
+  if (r) { x.fillStyle = '#a7aec2'; x.font = '560 26px Geist'; x.fillText(r + ({ yoy: ' · change from a year ago', cop: ' · Coppock curve', zs: ' · Z-score vs own history', yzs: ' · YoY Z-score vs own history' }[view] || ''), 40 + sw + 20, 70); }
   x.fillStyle = '#a7aec2'; x.font = '450 28px Geist'; let n = String(name || ''); if (x.measureText(n).width > 600) { while (n && x.measureText(n + '…').width > 600) n = n.slice(0, -1); n = n.trim() + '…'; } x.fillText(n, 40, 116);
   x.textAlign = 'right';
   if (p != null) { x.fillStyle = '#f5f6fa'; x.font = '580 48px Geist'; x.fillText(px(p), W - 40, 72); }

@@ -1,13 +1,15 @@
 // The chart itself: lightweight-charts underneath, our own ink (drawings, zones, pattern lines) on top.
 import { createChart, CandlestickSeries, BarSeries, LineSeries, AreaSeries, BaselineSeries, HistogramSeries, createSeriesMarkers, CrosshairMode, LineStyle } from 'lightweight-charts';
 import patterns from 'desk/shared/chart-patterns';
-import { sma, ema, boll, rsi, macd, vwap, yoy, copp, heikin, against } from './lib/maths.js';
+import { sma, ema, boll, rsi, macd, vwap, yoy, copp, zToDate, yoyZ, heikin, against } from './lib/maths.js';
 
 export const C = { up: '#2fdb93', dn: '#ff6076', gold: '#ffc145', tx: '#a7aec2', line: '#1c2130', blue: '#5aa2ff', violet: '#b08cff', cyan: '#4fd3e8' };
 export const STYLES = [['candle', 'Candles'], ['hollow', 'Hollow candles'], ['heikin', 'Heikin-Ashi'], ['bars', 'Bars'], ['line', 'Line'], ['area', 'Area']];
 // Coppock (Copp) beside the year change, as on chart.html (Khalid, 2026-12-27: "add a permanent icon for copp next to yoy and %yoy")
-export const VIEWS = [['px', 'Price'], ['yoy', 'Change from a year ago'], ['cop', 'Coppock curve (Copp)'], ['pct', '% change on screen']];
-const TURN = (v) => v === 'yoy' || v === 'cop';
+// Z-score and YoY Z-score against their own history to date after Copp (Khalid, 2026-12-28)
+export const VIEWS = [['px', 'Price'], ['yoy', 'Change from a year ago'], ['cop', 'Coppock curve (Copp)'], ['zs', 'Z-score vs own history'], ['yzs', 'YoY Z-score vs own history'], ['pct', '% change on screen']];
+const TURN = (v) => v === 'yoy' || v === 'cop' || v === 'zs' || v === 'yzs';
+const TURN_OF = { yoy, cop: copp, zs: zToDate, yzs: yoyZ };
 export const INDS = [
   ['vol', 'Volume'], ['ma', 'Averages 20, 50, 200'], ['ema', 'Fast averages 9, 21'], ['bb', 'Bollinger bands'], ['vwap', 'VWAP'], ['pat', 'Chart patterns'],
   ['rsi', 'RSI'], ['macd', 'MACD'], ['rs', 'Strength vs S&P 500'],
@@ -75,11 +77,12 @@ export class Chart {
     const fmt = { type: 'custom', minMove: 10 ** -prec, formatter: (v) => (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toFixed(prec)) };
     this.c.applyOptions({ timeScale: { timeVisible: !daily, secondsVisible: false, tickMarkFormatter: (t, k) => (k < 3 ? null : hour(t)) }, localization: { timeFormatter: (t) => new Date(t * 1000).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', ...(daily ? { year: 'numeric' } : {}) }) + (daily ? '' : ', ' + hour(t)) } });
     this.c.priceScale('right').applyOptions({ mode: view === 'pct' || (compare.length && !TURN(view)) ? 2 : (log || (!span && !compare.length && cl.length && Math.min(...cl) > 0 && Math.max(...cl) / Math.min(...cl) > 12)) && view === 'px' ? 1 : 0, autoScale: true });
-    this.view = TURN(view) ? (view === 'cop' ? copp(bars) : yoy(bars)).map((x) => ({ ...x, open: x.value, high: x.value, low: x.value, close: x.value })) : style === 'heikin' ? heikin(bars) : bars;
+    this.view = TURN(view) ? TURN_OF[view](bars).map((x) => ({ ...x, open: x.value, high: x.value, low: x.value, close: x.value })) : style === 'heikin' ? heikin(bars) : bars;
     const v = this.view;
     if (TURN(view)) {
-      this.main = add(BaselineSeries, { baseValue: { type: 'price', price: 0 }, topLineColor: C.up, bottomLineColor: C.dn, topFillColor1: 'rgba(47,219,147,.28)', topFillColor2: 'rgba(47,219,147,.02)', bottomFillColor1: 'rgba(255,96,118,.02)', bottomFillColor2: 'rgba(255,96,118,.28)', lineWidth: 2, priceFormat: { type: 'custom', formatter: (x) => (x > 0 ? '+' : '') + x.toFixed(1) + (view === 'cop' ? '' : '%'), minMove: 0.1 } });
+      this.main = add(BaselineSeries, { baseValue: { type: 'price', price: 0 }, topLineColor: C.up, bottomLineColor: C.dn, topFillColor1: 'rgba(47,219,147,.28)', topFillColor2: 'rgba(47,219,147,.02)', bottomFillColor1: 'rgba(255,96,118,.02)', bottomFillColor2: 'rgba(255,96,118,.28)', lineWidth: 2, priceFormat: { type: 'custom', formatter: (x) => (x > 0 ? '+' : '') + (view === 'zs' || view === 'yzs' ? x.toFixed(2) : x.toFixed(1)) + (view === 'yoy' ? '%' : ''), minMove: view === 'zs' || view === 'yzs' ? 0.01 : 0.1 } });
       this.main.setData(v.map((b) => ({ time: b.time, value: b.close })));
+      if (view === 'zs' || view === 'yzs') for (const lv of [-2, 2]) this.main.createPriceLine({ price: lv, color: 'rgba(255,193,69,.6)', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '' });
     } else if (style === 'line' || style === 'area' || compare.length) {
       this.main = style === 'area' && !compare.length ? add(AreaSeries, { lineColor: C.gold, topColor: 'rgba(255,193,69,.32)', bottomColor: 'rgba(255,193,69,0)', lineWidth: 2, priceFormat: fmt }) : add(LineSeries, { color: C.gold, lineWidth: 2, priceFormat: fmt });
       this.main.setData(v.map((b) => ({ time: b.time, value: b.close })));

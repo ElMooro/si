@@ -29,3 +29,32 @@ export function copp(bars) {
     if (ok) out.push({ time: st[i], value: tot / 55 }); }
   return out;
 }
+// Z-score against its own history to date (as chart.html's Z icon): each bar against only the bars up to it, from 5 years on.
+// A series that grows over the years (all closes above 0, log-linear trend over 2% a year) is read as log price against its own
+// long-run trend line; anything else as the level against its own average.
+export function zMode(bars) {
+  const n = bars.length; if (n < 3 || bars.some((b) => !(b.close > 0))) return 'level';
+  const t0 = bars[0].time, yrs = (bars[n - 1].time - t0) / 31557600; if (yrs < 5) return 'level';
+  let sx = 0, sy = 0, sxx = 0, sxy = 0; for (const b of bars) { const x = (b.time - t0) / 31557600, y = Math.log(b.close); sx += x; sy += y; sxx += x * x; sxy += x * y; }
+  return (sxy - sx * sy / n) / (sxx - sx * sx / n) > 0.02 ? 'trend' : 'level';
+}
+export function zToDate(bars) {
+  const mode = zMode(bars), out = [], t0 = bars.length ? bars[0].time : 0; let k = 0, sx = 0, sy = 0, sxx = 0, sxy = 0, syy = 0;
+  for (const b of bars) {
+    const t = Math.floor(b.time / 86400) - Math.floor(t0 / 86400), y = mode === 'trend' ? Math.log(b.close) : b.close;
+    k++; sx += t; sy += y; sxx += t * t; sxy += t * y; syy += y * y;
+    if (t < 1826 || k < 3) continue;
+    const xm = sx / k, ym = sy / k; let z = null;
+    if (mode === 'trend') { const vx = sxx - k * xm * xm; if (!(vx > 0)) continue; const sl = (sxy - k * xm * ym) / vx, a = ym - sl * xm, ssr = syy - k * ym * ym - sl * sl * vx; if (ssr > 0) z = (y - (a + sl * t)) / Math.sqrt(ssr / (k - 2)); }
+    else { const sd = Math.sqrt(Math.max(0, (syy - k * ym * ym) / (k - 1))); if (sd > 0) z = (y - ym) / sd; }
+    if (z != null && isFinite(z)) out.push({ time: b.time, value: z });
+  }
+  return out;
+}
+// YoY z-score against its own history to date (as chart.html's YoY Z icon), from 5 years of YoY on.
+export function yoyZ(bars) {
+  const y = yoy(bars), out = []; let s = 0, q = 0, k = 0;
+  for (const p of y) { s += p.value; q += p.value * p.value; k++; if (p.time - y[0].time < 1826 * 86400 || k < 3) continue;
+    const m = s / k, sd = Math.sqrt(Math.max(0, (q - k * m * m) / (k - 1))); if (sd > 0) out.push({ time: p.time, value: (p.value - m) / sd }); }
+  return out;
+}

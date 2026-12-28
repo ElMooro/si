@@ -25,7 +25,7 @@
 (function () {
   "use strict";
   if (typeof window === "undefined" || window.__jhFredUi) return;
-  window.__jhFredUi = "1.8.0";
+  window.__jhFredUi = "1.9.0";
   var W = window, D = document;
   var PRO = /chart-pro\.html/i.test(location.pathname || "");
 
@@ -39,12 +39,22 @@
     /* 2026-12-27 (Khalid: "add a permanent icon for copp next to yoy and %yoy"): the Turns line's Coppock, always one tap away */
     ["cop", "Copp", "Coppock curve (classic monthly): weighted 10-month average of the 14-month and 11-month % change. The buy signal is a turn up below 0.\n" +
       "Tested since 1996: S&P 500 had 4 signals in 1996-2010 (+2.2% three months later, up 50%) and 2 in 2011-2026 (+5.9%); 78 markets +2.8% and +4.1% vs +3.9% and +4.0% in any month.\n" +
-      "Verdict: too few S&P signals to trust and no edge across markets; read it as a picture of the long trend turning."]];
+      "Verdict: too few S&P signals to trust and no edge across markets; read it as a picture of the long trend turning."],
+    /* 2026-12-28 (Khalid: "Add a permanent icon next to copp for Zscore vs own History and another ucon fit Yoy Zscore vs Its own history
+       (to date)"): both one tap away; the Frequency row's Z and the Turns line's YoY Z moved here, so each shows once */
+    ["zsc", "Z", "Z-score vs own history, to date: how many standard deviations today sits from the series' own history up to each date (5 years needed; lines at \u22122 and +2).\n" +
+      "Prices and other series that grow over the years (all values above 0, growth over 2% a year) are read as the log value against their own long-run trend line; rates, spreads and the rest as the level against its own average.\n" +
+      "Tested since 1996 (month-end, 80 markets): at \u22122 or below the next 3 months gained +4.3% (1996-2010) and +5.7% (2011-2026) vs +3.9% and +4.1% in any month, but 10% dips came 39% and 39% of the time vs 37% and 31%; many markets reach \u22122 in the same crashes, so it is weaker than it looks. S&P 500: 14 such months before 2011 (+7.7% three months later), 1 after. At +2 or above: no sell signal.\n" +
+      "Verdict: a stretch gauge with a lean toward bounces, not a proven edge."],
+    ["yzs", "YoY Z", "YoY z-score: how far today's YoY is from its own history up to that date, in standard deviations (5 years of YoY needed; lines at \u22122 and +2).\n" +
+      "Tested since 1996 as a risk gauge (78 markets): below \u22121.5 a dip of more than 10% within 3 months came 51% (1996-2010) and 46% (2011-2026) of the time, vs 37% and 31% in any month; " +
+      "above +2 it came 45% and 35%. It did not forecast direction.\n" +
+      "Verdict: a risk gauge, not a timing signal."]];
   var QUICK_FREQS = [["wem", "W", "Weekly, ending Monday"], ["bwem", "B", "Biweekly, ending Monday"], ["m", "M", "Monthly"], ["q", "Q", "Quarterly"],
     ["sa", "S", "Semiannual"], ["a", "A", "Annual"]];
   /* one-click pro views on the main chart's frequency row (2026-12-17) */
   var PRO_QUICK = [["unit", "c3a", "3M", "3-month annualized rate of change"], ["unit", "c6a", "6M", "6-month annualized rate of change"],
-    ["unit", "zsc", "Z", "Z-score: how many standard deviations from the series' own average"], ["unit", "pct", "%ile", "Percentile in the series' own history up to each date"],
+    ["unit", "pct", "%ile", "Percentile in the series' own history up to each date"],
     ["unit", "ddh", "DD", "Drawdown from the record high"], ["sep"], ["x", "log", "Log", "Log price scale"], ["x", "rec", "Rec", "Grey bands for US recessions (NBER, FRED USREC)"]];
   /* YoY turn icons, right under the year-ago icons (2026-12-18, Khalid: "Add all 4 and put icons for them right below yoy icons for easy
      access"). Each title carries its test since 1996: month-end readings, rules looked at on 1996-2010 and checked on 2011-2026, the
@@ -58,10 +68,6 @@
       "Tested since 1996: on 41 US economic series it called the YoY's direction 6 months ahead 65% (1996-2010) and 61% (2011-2026), against about 50% by chance; " +
       "35 of 41 beat chance after 2010. On prices the cross gave no edge for the next 3 months (S&P 500 +0.8% and +3.1% vs +1.6% and +2.9%).\n" +
       "Verdict: useful for economic data; for prices use the YoY turn forecast (Fcst)."],
-    ["unit", "yzs", "YoY Z", "YoY z-score: how far today's YoY is from its own history up to that date, in standard deviations (5 years of YoY needed).\n" +
-      "Tested since 1996 as a risk gauge (78 markets): below \u22121.5 a dip of more than 10% within 3 months came 51% (1996-2010) and 46% (2011-2026) of the time, vs 37% and 31% in any month; " +
-      "above +2 it came 45% and 35%. It did not forecast direction.\n" +
-      "Verdict: a risk gauge, not a timing signal."],
     ["x", "yoyf", "Fcst", "YoY turn forecast pane: where the YoY is heading in 3 and 6 months, by phase, with turn arrows.\n" +
       "Tested since 1996: called the YoY's direction 3 months ahead 71% on economic series, 74% on the S&P 500 and 75% on 78 markets after 2010 (68%, 69% and 74% before). " +
       "For prices it forecasts the YoY line, not the price."]];
@@ -588,7 +594,7 @@
     var TX = W.JHChartTransforms, fu = U();
     if (!TX || !TX.DEF || !fu || typeof W.jhSetMode !== "function") return false;
     fu.UNITS.concat(fu.PRO_UNITS || []).forEach(function (u) {
-      TX.DEF["fu_" + u[0]] = { fred: true, pct: !!PCT[u[0]], signed: !!SIGNED[u[0]], zero: u[0] === "idx" ? 100 : u[0] === "lin" ? null : u[0] === "pct" ? 50 : 0, compare: u[0] === "idx", label: u[2] };
+      TX.DEF["fu_" + u[0]] = { fred: true, pct: !!PCT[u[0]], signed: !!SIGNED[u[0]], zero: u[0] === "idx" ? 100 : u[0] === "lin" ? null : u[0] === "pct" ? 50 : 0, compare: u[0] === "idx", label: u[2], lines: u[0] === "zsc" || u[0] === "yzs" ? [-2, 2] : null };
     });
     var change = TX.change, lastRes = null;
     TX.change = function (points, mode) {

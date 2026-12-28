@@ -78,4 +78,8 @@ STUDIES = [
      "does": "a fast RSI",
      "record": "Signals through 20 and 80 did no better than any day in either period.",
      "proof": "\"train\":[130,0.01,56,0.54,1.16,62,1.59,62,23,19],\"test\":[128,0.98,65,1.0,2.98,70,3.04,75,18,12]"},
+    {"id": "zsc", "name": "How stretched against its own history", "family": "Chart icons", "icon": "zsc", "module": FRED, "as_of": "2026-12-28", "verdict": "none",
+     "does": "a stretch gauge, leaning toward bounces",
+     "record": "At -2 or below the next three months gained +4.3% and +5.7% across 80 markets against +3.9% and +4.1% in any month, but 10% dips came more often, and many markets reach -2 in the same crashes. Not a proven edge.",
+     "proof": "+4.3% (1996-2010) and +5.7% (2011-2026) vs +3.9% and +4.1%"},
 ]

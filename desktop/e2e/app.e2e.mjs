@@ -495,10 +495,15 @@ try {
     await sleep(2500);
     await windowShot('01k-yoy-turn');
     const turns = await until(() => chartJs("(function(){var t=document.querySelector('#legend .jhfu-t');if(!t)return '';var b=[].map.call(t.querySelectorAll('[data-q]'),function(x){return x.textContent});return JSON.stringify(b)})()"), 60000, 1000);
-    check('Turns icons (Accel, 3M-Y, YoY Z, Fcst) sit under the year-ago icons', !!turns && JSON.parse(turns).sort().join() === ['Accel', '3M\u2212Y', 'YoY Z', 'Fcst'].sort().join(), turns); // the order follows each icon's test verdict (2026-12-21); Copp moved beside YoY on Dec 27
+    check('Turns icons (Accel, 3M-Y, Fcst) sit under the year-ago icons', !!turns && JSON.parse(turns).sort().join() === ['Accel', '3M\u2212Y', 'Fcst'].sort().join(), turns); // the order follows each icon's test verdict (2026-12-21); Copp moved beside YoY on Dec 27
     const copp = await until(() => chartJs("(function(){var u=document.querySelector('#legend .jhfu-u');var q=u&&u.querySelector('.jhfu-q');if(!q)return '';var b=[].map.call(q.querySelectorAll('[data-q]'),function(x){return x.textContent}).slice(0,3);var c=q.querySelector(\"[data-q='unit:cop']\");if(!c)return '';c.click();var v=window.jhGetView?window.jhGetView():{};return JSON.stringify({first:b,mode:v.mode})})()"), 30000, 1500);
     const cv = copp ? JSON.parse(copp) : null;
     check('Copp sits beside YoY and %YoY and draws the Coppock curve', !!cv && cv.first.join() === ['\u0394YoY', '%YoY', 'Copp'].join() && cv.mode === 'fu_cop', cv);
+    const zz = await until(() => chartJs("(function(){var u=document.querySelector('#legend .jhfu-u');var q=u&&u.querySelector('.jhfu-q');var c=q&&q.querySelector(\"[data-q='unit:zsc']\");if(!c)return '';c.click();var v=window.jhGetView?window.jhGetView():{};var L=window.jhFredUnits&&window.jhFredUnits.last?window.jhFredUnits.last():null;return v.mode==='fu_zsc'&&L&&L.points&&L.points.length>100?JSON.stringify({mode:v.mode,last:L.points[L.points.length-1].value}):''})()"), 30000, 1500);
+    check('Z (vs own history, to date) sits after Copp and draws', !!zz, zz);
+    await sleep(1500);
+    await windowShot('01k3b-zscore');
+    await chartJs("(function(){var r=document.querySelector(\"#legend [data-q='x:reset']\");if(r)r.click();return 1})()");
     await sleep(2000);
     await windowShot('01k3-copp');
     await chartJs("(function(){var r=document.querySelector(\"#legend [data-q='x:reset']\");if(r)r.click();return 1})()");
@@ -664,7 +669,7 @@ try {
     await sleep(3000);
     const st = await chartJs("(function(){var v=window.jhGetView?window.jhGetView():{};var s=window.jhFredUnits?window.jhFredUnits.get():{};var r=window.jhFredUnits&&window.jhFredUnits.last?window.jhFredUnits.last():null;return JSON.stringify({mode:v.mode,unit:s.unit,freq:s.freq,points:r?r.points.length:0})})()");
     const sv = st ? JSON.parse(st) : null;
-    check('year-ago and W/B/M/Q/S/A icons sit beside the ticker and redraw the chart (both menus kept; Copp joined YoY and %YoY on Dec 27)', !!iv && iv.icons.join(' ') === '\u0394YoY %YoY Copp W B M Q S A R' && iv.units && iv.freqMenu && !!sv && sv.mode === 'fu_pc1' && sv.points > 12, { iv, sv });
+    check('year-ago and W/B/M/Q/S/A icons sit beside the ticker and redraw the chart (both menus kept; Copp joined YoY and %YoY on Dec 27, Z and YoY Z on Dec 28)', !!iv && iv.icons.join(' ') === '\u0394YoY %YoY Copp Z YoY Z W B M Q S A R' && iv.units && iv.freqMenu && !!sv && sv.mode === 'fu_pc1' && sv.points > 12, { iv, sv });
     await windowShot('01f3-yoy-freq-icons');
     await chartJs("(function(){if(window.jhFredUnits)window.jhFredUnits.set({unit:'lin',freq:''});return 1})()");
   }
@@ -676,7 +681,7 @@ try {
     const ps = await chartJs("(function(){try{window.jhDeskChart.timeScale().fitContent()}catch(e){}var v=window.jhGetView?window.jhGetView():{};var r=window.jhFredUnits.last();var rc=window.jhFredUnits.rec();return JSON.stringify({mode:v.mode,points:r?r.points.length:0,rec:rc.on,bands:rc.bands})})()");
     await sleep(1500);
     const pz = ps ? JSON.parse(ps) : null;
-    check('pro views sit on the frequency row (3M 6M Z %ile DD Log Rec); drawdown draws with recession bands', !!pv && pv.icons.join(' ') === '3M 6M Z %ile DD Log Rec' && !!pz && pz.mode === 'fu_ddh' && pz.points > 100 && pz.rec, { pv, pz });
+    check('pro views sit on the frequency row (3M 6M %ile DD Log Rec; Z moved beside Copp on Dec 28); drawdown draws with recession bands', !!pv && pv.icons.join(' ') === '3M 6M %ile DD Log Rec' && !!pz && pz.mode === 'fu_ddh' && pz.points > 100 && pz.rec, { pv, pz });
     await windowShot('01f4-pro-views');
     await chartJs("(function(){if(window.jhFredUnits){window.jhFredUnits.rec(false);window.jhFredUnits.set({unit:'lin',freq:''});}return 1})()");
   }

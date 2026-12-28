@@ -207,8 +207,8 @@ test('main chart: one-click icons beside Units set change from a year ago, % fro
   const unit = sym.querySelector('.jhfu-u');
   const strip = unit.querySelector('.jhfu-q'); assert.ok(strip, 'icons sit on the ticker line beside Units');
   const icons = strip.children.filter((c) => c.attrs && c.attrs['data-q']);
-  assert.deepEqual(icons.map((b) => b.attrs['data-q']), ['unit:ch1', 'unit:pc1', 'unit:cop', 'freq:wem', 'freq:bwem', 'freq:m', 'freq:q', 'freq:sa', 'freq:a', 'x:reset']);
-  assert.deepEqual(icons.map((b) => b.textContent), ['\u0394YoY', '%YoY', 'Copp', 'W', 'B', 'M', 'Q', 'S', 'A', 'R']);   // Dec 27: Copp beside YoY and %YoY
+  assert.deepEqual(icons.map((b) => b.attrs['data-q']), ['unit:ch1', 'unit:pc1', 'unit:cop', 'unit:zsc', 'unit:yzs', 'freq:wem', 'freq:bwem', 'freq:m', 'freq:q', 'freq:sa', 'freq:a', 'x:reset']);
+  assert.deepEqual(icons.map((b) => b.textContent), ['\u0394YoY', '%YoY', 'Copp', 'Z', 'YoY Z', 'W', 'B', 'M', 'Q', 'S', 'A', 'R']);   // Dec 27: Copp beside YoY and %YoY; Dec 28: Z and YoY Z after it
   // both drop menus are still there
   assert.ok(unit.children[0].title.startsWith('Units'), 'Units menu kept');
   assert.ok(legend.children[1].classList.contains('jhfu-f'), 'Frequency menu row kept');
@@ -244,8 +244,7 @@ test('pro views: 3M/6M annualized, z-score, percentile to date and drawdown from
   assert.ok(near(c3[c3.length - 1].value, (Math.pow(last / base3, 4) - 1) * 100, 9));
   assert.equal(c3[0].time, m[3][0], 'starts once three months exist');
   const c6 = F.compute(P, { unit: 'c6a' }).points; assert.ok(near(c6[c6.length - 1].value, (Math.pow(last / base6, 2) - 1) * 100, 9));
-  const z = F.compute(P, { unit: 'zsc' }).points.map((p) => p.value);
-  const mean = z.reduce((a, b) => a + b, 0) / z.length; assert.ok(Math.abs(mean) < 1e-9, 'z-scores average zero');
+  assert.equal(F.compute(P, { unit: 'zsc' }).points.length, 0, 'Z needs 5 years of history (Dec 28: to date)');
   const pc = F.compute(P, { unit: 'pct' }).points; assert.equal(pc.length, 41, 'from the 20th point');
   assert.equal(pc[0].value, 100, 'a rising series sits at the top of its own past');
   const dd = F.compute(P, { unit: 'ddh' }).points; assert.equal(dd[39].value, 0); assert.ok(near(dd[40].value, -20, 9), 'the 20% fall shows as -20%');
@@ -272,9 +271,11 @@ test('main chart: pro icons on the frequency row (3M 6M Z %ile DD | Log Rec), Un
   const row = legend.children[1]; assert.ok(row.classList.contains('jhfu-f'));
   const pro = row.children.find((c) => c.classList && c.classList.contains('jhfu-p')); assert.ok(pro, 'pro strip on the frequency row');
   const icons = pro.children.filter((c) => c.attrs && c.attrs['data-q']);
-  assert.deepEqual(icons.map((b) => b.textContent), ['3M', '6M', 'Z', '%ile', 'DD', 'Log', 'Rec']);
+  assert.deepEqual(icons.map((b) => b.textContent), ['3M', '6M', '%ile', 'DD', 'Log', 'Rec']);   // Dec 28: Z moved beside Copp on the ticker line
   const by = (q) => icons.find((b) => b.attrs['data-q'] === q);
-  for (const u of ['c3a', 'c6a', 'zsc', 'pct', 'ddh']) {
+  const zB = sym.querySelector('.jhfu-u').querySelector('.jhfu-q').children.find((c) => c.attrs && c.attrs['data-q'] === 'unit:zsc');   // Dec 28: on the ticker line
+  zB.dispatch('click'); assert.equal(calls.pop(), 'fu_zsc'); assert.deepEqual([...TX.DEF.fu_zsc.lines], [-2, 2], 'lines at -2 and +2');
+  for (const u of ['c3a', 'c6a', 'pct', 'ddh']) {
     by('unit:' + u).dispatch('click'); assert.equal(calls.pop(), 'fu_' + u);
     const out = TX.change(bars.map((b) => ({ time: b.time, value: b.close })), 'fu_' + u);
     assert.ok(Array.isArray(out) && out.length > 100, u + ' draws');
@@ -432,11 +433,11 @@ test('YoY turn views (Dec 18): acceleration, monthly Coppock, 3M minus YoY, YoY 
   const turns = row.children.find((c) => c.classList && c.classList.contains('jhfu-t')); assert.ok(turns, 'Turns line in the row');
   assert.ok(/row.insertBefore\(tl, row.firstChild\)/.test(read('jh-fred-ui.js')), 'placed first in the row, right under the ticker line');
   const icons = turns.children.filter((c) => c.attrs && c.attrs['data-q']);
-  assert.deepEqual(icons.map((b) => b.textContent), ['Accel', '3M\u2212Y', 'YoY Z', 'Fcst']);   // Dec 27: Copp moved beside YoY and %YoY
+  assert.deepEqual(icons.map((b) => b.textContent), ['Accel', '3M\u2212Y', 'Fcst']);   // Dec 27: Copp moved beside YoY and %YoY; Dec 28: YoY Z too
   for (const b of icons) assert.ok(/Tested since 1996/.test(b.title) && /\b(2011-2026|after 2010)\b/.test(b.title), b.textContent);
-  const copB = legend.children[0].querySelector('.jhfu-u').querySelector('.jhfu-q').children.find((c) => c.attrs && c.attrs['data-q'] === 'unit:cop');
+  const qrow = legend.children[0].querySelector('.jhfu-u').querySelector('.jhfu-q').children, onTicker = (u) => qrow.find((c) => c.attrs && c.attrs['data-q'] === 'unit:' + u);
   for (const u of ['yac', 'cop', 'c3y', 'yzs']) {
-    (u === 'cop' ? copB : icons.find((b) => b.attrs['data-q'] === 'unit:' + u)).dispatch('click'); assert.equal(calls.pop(), 'fu_' + u);
+    (u === 'cop' || u === 'yzs' ? onTicker(u) : icons.find((b) => b.attrs['data-q'] === 'unit:' + u)).dispatch('click'); assert.equal(calls.pop(), 'fu_' + u);
     const out = TX.change(ctx.lastBars.map((x) => ({ time: x.time, value: x.close })), 'fu_' + u);
     assert.ok(Array.isArray(out) && out.length > 100, u + ' draws');
     assert.equal(TX.DEF['fu_' + u].signed, true); assert.equal(TX.DEF['fu_' + u].zero, 0);
@@ -477,10 +478,32 @@ test('Copp sits beside YoY and %YoY for good (Dec 27), and on a phone with the i
   const pin = sym.querySelector('.jhfu-u').children.find((c) => c.classList && c.classList.contains('jhfu-pin'));
   assert.ok(pin, 'pinned trio on the ticker line');
   const pb = pin.children.filter((c) => c.attrs && c.attrs['data-q']);
-  assert.deepEqual(pb.map((b) => b.textContent), ['\u0394YoY', '%YoY', 'Copp']);
+  assert.deepEqual(pb.map((b) => b.textContent), ['\u0394YoY', '%YoY', 'Copp', 'Z', 'YoY Z']);   // Dec 28: Z and YoY Z after Copp
   assert.ok(/Tested since 1996/.test(pb[2].title) && /2011-2026/.test(pb[2].title) && /no edge/.test(pb[2].title), 'Copp carries its record and verdict');
   pb[2].dispatch('click'); assert.equal(calls.pop(), 'fu_cop');
   assert.match(ui, /\.jhfu-pin\{display:none!important/, 'hidden on wide screens (the ticker line shows them)');
   assert.match(ui, /@media\(max-width:620px\)\{\.jhfu-folded #legend \.jhfu-pin\{display:inline-flex!important\}\}/, 'shown on a phone while the rows are folded');
   assert.ok(!/\["unit", "cop", "Copp"/.test(ui), 'not a second time on the Turns line');
+});
+
+test('Z and YoY Z beside Copp (Dec 28): each point against its own history to date; prices against their own long-run trend', () => {
+  const zlib = require('node:zlib');
+  const pack = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(R, 'aws/ops/reports/8011-pattern-bars.json.gz'))));
+  const b = pack.bars['^GSPC'], spx = b.t.map((t, i) => ({ time: t * 86400, value: b.c[i] })).filter((x) => x.value > 0);
+  const day = (t) => new Date(t * 1000).toISOString().slice(0, 10);
+  assert.equal(F.zModeOf(spx), 'trend');
+  const z = F.compute(spx, { unit: 'zsc' }).points;
+  assert.equal(day(z[0].time), '1975-01-02', 'from 5 years of history on');
+  const last = z[z.length - 1]; assert.equal(day(last.time), '2026-12-15'); assert.ok(Math.abs(last.value - 0.596) < 0.001, String(last.value));   // the study (Python) read 0.60
+  const early = F.compute(spx.slice(0, 8000), { unit: 'zsc' }).points;
+  assert.equal(early[early.length - 1].value, z[early.length - 1].value, 'later bars never change an earlier reading');
+  // a rate that does not grow is read as its level against its own average to date
+  const rate = []; for (let i = 0; i < 2600; i++) rate.push({ time: Date.UTC(2015, 0, 1) / 1000 + i * 86400, value: 2 + Math.sin(i / 200) });
+  assert.equal(F.zModeOf(rate), 'level');
+  const rz = F.compute(rate, { unit: 'zsc' }).points, xs = rate.slice(0, rate.length).map((p) => p.value);
+  const m = xs.reduce((a, c) => a + c, 0) / xs.length, sd = Math.sqrt(xs.reduce((a, c) => a + (c - m) * (c - m), 0) / (xs.length - 1));
+  assert.ok(Math.abs(rz[rz.length - 1].value - (xs[xs.length - 1] - m) / sd) < 1e-9);
+  const ui = read('jh-fred-ui.js');
+  assert.match(ui, /\["zsc", "Z", "Z-score vs own history, to date/); assert.match(ui, /Verdict: a stretch gauge with a lean toward bounces, not a proven edge/);
+  assert.ok(!/\["unit", "zsc", "Z"/.test(ui) && !/\["unit", "yzs", "YoY Z"/.test(ui), 'each shows once: not on the Frequency row or the Turns line');
 });

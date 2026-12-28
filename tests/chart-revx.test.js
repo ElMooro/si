@@ -34,7 +34,7 @@ test('version and the seven tools', () => {
 test('the ledger takes this layer off first', () => {
   const L = require('./fixtures/chart-revx/pairs.json')['jh-chart-engine.js'];
   const eng = read('jh-chart-engine.js');
-  assert.equal(sha(eng), L.after);
+  assert.equal(sha(ledger.peelZLines(eng, 'jh-chart-engine.js')), L.after);   // Dec 28: the Z lines layer sits on top
   assert.equal(sha(ledger.peelRevx(eng, 'jh-chart-engine.js')), L.before);
   assert.equal(L.before, require('./fixtures/chart-keeps/pairs.json')['jh-chart-engine.js'].after);
 });

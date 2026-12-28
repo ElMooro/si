@@ -92,7 +92,7 @@ export function ChartTab({ on }) {
   const starred = stars.includes(sym), code = sym.startsWith('^') && shortOf(sym) === sym, title = ((kind === 'series' || code) && !sym.startsWith('feed:') && (name || nameOf(sym)).replace(/ \([A-Z]+\)$/, '')) || shortOf(sym);
   const last = st.last, prev = q && q.prev, shown = hover || null;
   const pxNow = q ? q.px : last && last.close, move = shown && data.current ? null : q ? q.pct : null;
-  const turnView = set.view === 'yoy' || set.view === 'cop', ho = shown && !turnView ? shown : null;
+  const turnView = ['yoy', 'cop', 'zs', 'yzs'].includes(set.view), ho = shown && !turnView ? shown : null;
   const patch = (o) => setSet((x) => ({ ...x, ...o }));
   const share = () => { if (!data.current || st.err) return; buzz('ok'); const c = chart.current, shot = c.picture(); if (wide) turn(false); compose({ sym, name: name || nameOf(sym) || shortOf(sym), px: pxNow, pct: q ? q.pct : null, r: r === 'free' ? '' : r, iv, set, shot, also: [...cmp, ...(set.inds.includes('rs') ? ['SPY'] : [])], ink: inksOf(sym) }); };
   const undo = () => { const l = inksOf(sym), n = sel != null ? l.filter((_, i) => i !== sel) : l.slice(0, -1); keep('ink:' + sym, n); chart.current.sel = null; chart.current.setShapes(n); setSel(null); buzz(); };
@@ -108,11 +108,11 @@ export function ChartTab({ on }) {
     <div class="quote">
       {pxNow != null ? <><span class="v n">{ho ? px(ho.close) : px(pxNow)}</span>
         {ho ? ho.was > 0 ? <span class={'c n ' + tone((ho.close / ho.was - 1) * 100)}>{pct((ho.close / ho.was - 1) * 100)}</span> : null : move != null ? <span class={'c n ' + tone(move)}>{pct(move)}</span> : null}
-        {ho ? <span class="o n">{when(ho.time, daily)}<br />{ho.high !== ho.low ? `High ${px(ho.high)}, low ${px(ho.low)}` : ' '}</span> : shown && turnView ? <span class={'o n ' + tone(shown.close)}>{set.view === 'cop' ? (shown.close > 0 ? '+' : '') + shown.close.toFixed(1) : pct(shown.close, 1)}<br />{when(shown.time, daily)}</span> : q && q.at ? <span class="o">{!daily && followOf(sym) ? <>Hours from {followOf(sym)}<br /></> : null}{fresh(q.at)}</span> : last ? <span class="o">{when(last.time, daily)}</span> : null}</> : null}
+        {ho ? <span class="o n">{when(ho.time, daily)}<br />{ho.high !== ho.low ? `High ${px(ho.high)}, low ${px(ho.low)}` : ' '}</span> : shown && turnView ? <span class={'o n ' + tone(shown.close)}>{set.view === 'yoy' ? pct(shown.close, 1) : (shown.close > 0 ? '+' : '') + shown.close.toFixed(set.view === 'cop' ? 1 : 2)}<br />{when(shown.time, daily)}</span> : q && q.at ? <span class="o">{!daily && followOf(sym) ? <>Hours from {followOf(sym)}<br /></> : null}{fresh(q.at)}</span> : last ? <span class="o">{when(last.time, daily)}</span> : null}</> : null}
     </div>
     <div class={'plot' + (draw ? ' drawing' : '')}>
       <div class="lw" ref={plot} /><canvas class="ink" ref={inkEl} />
-      <div class="leg">{turnView ? <span>{set.view === 'cop' ? 'Coppock curve: a turn up below 0 is its buy signal' : 'Change from a year ago'}</span> : (chart.current && chart.current.legend || []).slice(0, 4).map(([t, c]) => <span key={t}><i style={{ background: c }} />{t}</span>)}{!st.busy && set.view === 'px' && chart.current && chart.current.pat && chart.current.pat.live.length ? <span class="pt">{chart.current.pat.live[0].text}</span> : null}</div>
+      <div class="leg">{turnView ? <span>{{ cop: 'Coppock curve: a turn up below 0 is its buy signal', zs: 'Z-score vs its own history to date (prices against their long-run trend)', yzs: 'YoY Z-score vs its own history to date' }[set.view] || 'Change from a year ago'}</span> : (chart.current && chart.current.legend || []).slice(0, 4).map(([t, c]) => <span key={t}><i style={{ background: c }} />{t}</span>)}{!st.busy && set.view === 'px' && chart.current && chart.current.pat && chart.current.pat.live.length ? <span class="pt">{chart.current.pat.live[0].text}</span> : null}</div>
       {st.busy && !st.n ? <div class="wait"><span class="spin" /></div> : null}
       {st.err ? <div class="wait"><Empty title={st.err === 'none' ? 'No history for this one' : 'No answer right now'}>{st.err === 'none' ? <p>{intra && !daily ? 'Try a longer range.' : 'Search for it under another name.'}</p> : <button class="btn line" style="margin-top:14px" onClick={() => load()}>Try again</button>}</Empty></div> : null}
     </div>

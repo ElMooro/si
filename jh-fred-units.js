@@ -24,7 +24,12 @@
  * Not FRED units, so they sit in PRO_UNITS beside UNITS (UNITS stays FRED's nine). Same order: frequency first, then the view:
  *        c3a  3-month annualized rate     ((x(t)/x(t-3 months)) ^ 4 - 1) * 100      (the macro desks' "3m ann." read of inflation, payrolls, M2)
  *        c6a  6-month annualized rate     ((x(t)/x(t-6 months)) ^ 2 - 1) * 100
- *        zsc  Z-score vs own history      (x(t) - mean) / standard deviation, over every point on the chart
+ *        zsc  Z-score vs own history      to date (2026-12-28, Khalid: "Zscore vs own History"): each point against only the points up to it,
+ *                                         from 5 years of history on. A series that grows over the years (all values above 0, its log-linear
+ *                                         trend rising over 2% a year: prices, CPI, GDP, M2) is read as log(x) against its own long-run trend line
+ *                                         (least squares through every point up to t), z = gap / spread of the gaps; anything else (rates,
+ *                                         spreads, unemployment, oscillators) as (x(t) - mean) / standard deviation of the points up to t.
+ *                                         Was the plain z over every point on the chart until Dec 28 (it let later data into past readings).
  *        pct  Percentile in own history   share of points up to t at or below x(t), * 100 (only the past, so no look-ahead; from the 20th point)
  *        ddh  Drawdown from record high   (x(t) / highest x up to t - 1) * 100
  *   "3 months earlier" is the same day 3 months back on the calendar for monthly and quarterly series; for daily and weekly series it is
@@ -55,7 +60,7 @@
   var PRO_UNITS = [
     ["c3a", "3-Month Annualized Rate of Change", "3M ann."],
     ["c6a", "6-Month Annualized Rate of Change", "6M ann."],
-    ["zsc", "Z-Score vs Own History", "Z-score"],
+    ["zsc", "Z-Score vs Own History (to Date)", "Z-score"],
     ["pct", "Percentile in Own History (to date)", "Percentile"],
     ["ddh", "Drawdown from Record High", "Drawdown"],
     ["yac", "YoY Acceleration (YoY minus YoY 3 Months Earlier)", "YoY accel"],
@@ -267,19 +272,42 @@
   }
   function lowerBound(a, v) { var lo = 0, hi = a.length; while (lo < hi) { var m = (lo + hi) >> 1; if (a[m] < v) lo = m + 1; else hi = m; } return lo; }
   function upperBound(a, v) { var lo = 0, hi = a.length; while (lo < hi) { var m = (lo + hi) >> 1; if (a[m] <= v) lo = m + 1; else hi = m; } return lo; }
+  /* zsc (2026-12-28): z-score against the series' own history up to each date; trend form for series that grow over the years */
+  var Z_MIN_DAYS = 1826;
+  function zModeOf(pts) {
+    var n = pts.length, i;
+    if (n < 3) return "level";
+    for (i = 0; i < n; i++) if (!(pts[i].value > 0)) return "level";
+    var d0 = dayOf(pts[0].time), yrs = (dayOf(pts[n - 1].time) - d0) / 365.25, sx = 0, sy = 0, sxx = 0, sxy = 0;
+    if (yrs < 5) return "level";
+    for (i = 0; i < n; i++) { var x = (dayOf(pts[i].time) - d0) / 365.25, y = Math.log(pts[i].value); sx += x; sy += y; sxx += x * x; sxy += x * y; }
+    var slope = (sxy - sx * sy / n) / (sxx - sx * sx / n);   /* average growth a year, from the log-linear trend through every point */
+    return slope > 0.02 ? "trend" : "level";
+  }
+  function zToDate(pts) {
+    var out = [], n = pts.length, mode = zModeOf(pts), d0 = n ? dayOf(pts[0].time) : 0, i;
+    var k = 0, sx = 0, sy = 0, sxx = 0, sxy = 0, syy = 0;
+    for (i = 0; i < n; i++) {
+      var t = dayOf(pts[i].time) - d0, y = mode === "trend" ? Math.log(pts[i].value) : pts[i].value;
+      k++; sx += t; sy += y; sxx += t * t; sxy += t * y; syy += y * y;
+      if (t < Z_MIN_DAYS || k < 3) continue;
+      var xm = sx / k, ym = sy / k, z = null;
+      if (mode === "trend") {
+        var vx = sxx - k * xm * xm; if (!(vx > 0)) continue;
+        var b = (sxy - k * xm * ym) / vx, a = ym - b * xm, ssr = (syy - k * ym * ym) - b * b * vx;
+        if (ssr > 0) z = (y - (a + b * t)) / Math.sqrt(ssr / (k - 2));
+      } else {
+        var sd = Math.sqrt(Math.max(0, (syy - k * ym * ym) / (k - 1)));
+        if (sd > 0) z = (y - ym) / sd;
+      }
+      if (z != null && isFinite(z)) out.push({ time: pts[i].time, value: z });
+    }
+    out.mode = mode;
+    return out;
+  }
   function proTransform(pts, unit, opts) {
     var out = [], i, n = pts.length;
-    if (unit === "zsc") {
-      if (n < 3) return out;
-      var sum = 0, sq = 0;
-      for (i = 0; i < n; i++) sum += pts[i].value;
-      var mean = sum / n;
-      for (i = 0; i < n; i++) sq += (pts[i].value - mean) * (pts[i].value - mean);
-      var sd = Math.sqrt(sq / (n - 1));
-      if (!(sd > 0)) return out;
-      for (i = 0; i < n; i++) out.push({ time: pts[i].time, value: (pts[i].value - mean) / sd });
-      return out;
-    }
+    if (unit === "zsc") return zToDate(pts);
     if (unit === "pct") {
       var sorted = [];
       for (i = 0; i < n; i++) {
@@ -429,6 +457,6 @@
   return {
     UNITS: UNITS, PRO_UNITS: PRO_UNITS, isPro: isPro, FREQS: FREQS, FREQ_ORDER: FREQ_ORDER, METHODS: METHODS, BW_ANCHOR: BW_ANCHOR,
     nativeOf: nativeOf, choices: choices, aggregate: aggregate, transform: transform, compute: compute,
-    unitLabel: unitLabel, shortLabel: shortLabel, isAbs: isAbs, dayOf: dayOf, iso: iso, periodOf: periodOf
+    unitLabel: unitLabel, shortLabel: shortLabel, isAbs: isAbs, dayOf: dayOf, iso: iso, periodOf: periodOf, zModeOf: zModeOf
   };
 });
