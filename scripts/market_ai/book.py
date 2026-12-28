@@ -179,7 +179,8 @@ def rule(causes, eff):
     if not e or any(x is None for x in c) or empty(causes, eff[0]):
         return None
     ex = c[0][0] if len(c) == 1 else " & ".join("(%s)" % x[0] for x in c)
-    w = c[0][1] if len(c) == 1 else c[0][1] + " and " + c[1][1][0].lower() * (c[1][1][:2] not in ("S&",)) + c[1][1][1:]
+    w0 = [x[1] if i == 0 or x[1].startswith(("S&P", "Fed", "Bitcoin", "Ether", "German", "Japan", "Chinese", "Korean", "Brazil", "Italy", "Treasur", "US ")) else x[1][0].lower() + x[1][1:] for i, x in enumerate(c)]
+    w = w0[0] if len(w0) == 1 else ", ".join(w0[:-1]) + " and " + w0[-1]
     return {"expr": ex, "target": e[0], "dir": e[1], "words": "%s: %s" % (w, e[2])}
 
 

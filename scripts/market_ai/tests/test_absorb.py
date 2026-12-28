@@ -30,6 +30,9 @@ class Book(unittest.TestCase):
     def test_an_idea_becomes_a_rule(self):
         r = K.rule([("dollar", "up", None), ("vix", "above", 30.0)], ("emerging_stocks", "down", False))
         self.assertEqual((r["expr"], r["target"], r["dir"]), ("(pct(dxy, 6) > 5) & (vix > 30)", "eem_12m", -1))
+        self.assertTrue(r["words"].startswith("The dollar up 5% or more in 6 months and the VIX above 30: "))
+        three = K.rule([("dollar", "up", None), ("oil", "up", None), ("vix", "above", 30.0)], ("sp500", "down", False))
+        self.assertEqual((three["words"].split(":")[0], three["expr"].count("&")), ("The dollar up 5% or more in 6 months, oil up 15% or more in 6 months and the VIX above 30", 2))
         self.assertEqual(K.rule([("junk_spread", "above", 800.0)], ("sp500", "up", False))["expr"], "hy > 8")
         self.assertEqual(K.rule([("treasury_cash", "up", None)], ("reserves", "down", True))["target"], "n:reserves_3")
         self.assertIsNone(K.rule([("options_flow", "up", None)], ("sp500", "up", False)))
