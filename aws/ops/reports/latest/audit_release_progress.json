@@ -1,6 +1,501 @@
 {
-  "observed_at": "2026-12-28T03:29:26.127294+00:00",
+  "observed_at": "2026-12-28T03:42:21.297088+00:00",
   "runs": [
+    {
+      "id": 52218388735,
+      "path": ".github/workflows/run-ops.yml",
+      "head_sha": "f7aad280857c859d9c4be8f7b0a0858c77935162",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-28T03:38:52Z",
+      "updated_at": "2026-12-28T03:41:57Z",
+      "jobs": [
+        {
+          "id": 161478296198,
+          "name": "Execute ops script",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-28T03:39:00Z",
+          "completed_at": "2026-12-28T03:41:57Z",
+          "steps": [
+            {
+              "number": 1,
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:39:01Z",
+              "completed_at": "2026-12-28T03:39:02Z"
+            },
+            {
+              "number": 2,
+              "name": "Checkout",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:39:02Z",
+              "completed_at": "2026-12-28T03:39:30Z"
+            },
+            {
+              "number": 3,
+              "name": "Set up Python",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:39:30Z",
+              "completed_at": "2026-12-28T03:39:30Z"
+            },
+            {
+              "number": 4,
+              "name": "Install dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:39:30Z",
+              "completed_at": "2026-12-28T03:39:34Z"
+            },
+            {
+              "number": 5,
+              "name": "Configure AWS credentials",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:39:34Z",
+              "completed_at": "2026-12-28T03:39:34Z"
+            },
+            {
+              "number": 6,
+              "name": "Sync to freshest main (kill stale-checkout race)",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:39:34Z",
+              "completed_at": "2026-12-28T03:39:36Z"
+            },
+            {
+              "number": 7,
+              "name": "Determine script(s) to run (ops queue)",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:39:36Z",
+              "completed_at": "2026-12-28T03:39:36Z"
+            },
+            {
+              "number": 8,
+              "name": "Refresh engine manifest (fleet self-knowledge)",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:39:36Z",
+              "completed_at": "2026-12-28T03:41:41Z"
+            },
+            {
+              "number": 9,
+              "name": "Preserve long verification connections on the ephemeral runner",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:41:41Z",
+              "completed_at": "2026-12-28T03:41:41Z"
+            },
+            {
+              "number": 10,
+              "name": "Run script(s)",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:41:41Z",
+              "completed_at": "2026-12-28T03:41:51Z"
+            },
+            {
+              "number": 11,
+              "name": "Regenerate STATE.md snapshot",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:41:51Z",
+              "completed_at": "2026-12-28T03:41:51Z"
+            },
+            {
+              "number": 12,
+              "name": "Preserve reviewed audit receipts before commit",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:41:51Z",
+              "completed_at": "2026-12-28T03:41:51Z"
+            },
+            {
+              "number": 13,
+              "name": "Commit any new/changed reports or imports",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:41:51Z",
+              "completed_at": "2026-12-28T03:41:54Z"
+            },
+            {
+              "number": 14,
+              "name": "Summary",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:41:54Z",
+              "completed_at": "2026-12-28T03:41:54Z"
+            },
+            {
+              "number": 26,
+              "name": "Post Configure AWS credentials",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:41:54Z",
+              "completed_at": "2026-12-28T03:41:54Z"
+            },
+            {
+              "number": 27,
+              "name": "Post Set up Python",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:41:54Z",
+              "completed_at": "2026-12-28T03:41:54Z"
+            },
+            {
+              "number": 28,
+              "name": "Post Checkout",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:41:54Z",
+              "completed_at": "2026-12-28T03:41:54Z"
+            },
+            {
+              "number": 29,
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:41:54Z",
+              "completed_at": "2026-12-28T03:41:54Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 52217891942,
+      "path": ".github/workflows/run-ops.yml",
+      "head_sha": "448ce40b98d90e9b5752dd28dbd8a2efa7e9ee80",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-28T03:34:53Z",
+      "updated_at": "2026-12-28T03:38:32Z",
+      "jobs": [
+        {
+          "id": 161476710228,
+          "name": "Execute ops script",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-28T03:35:00Z",
+          "completed_at": "2026-12-28T03:38:32Z",
+          "steps": [
+            {
+              "number": 1,
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:35:01Z",
+              "completed_at": "2026-12-28T03:35:02Z"
+            },
+            {
+              "number": 2,
+              "name": "Checkout",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:35:02Z",
+              "completed_at": "2026-12-28T03:35:33Z"
+            },
+            {
+              "number": 3,
+              "name": "Set up Python",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:35:33Z",
+              "completed_at": "2026-12-28T03:35:33Z"
+            },
+            {
+              "number": 4,
+              "name": "Install dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:35:33Z",
+              "completed_at": "2026-12-28T03:35:38Z"
+            },
+            {
+              "number": 5,
+              "name": "Configure AWS credentials",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:35:38Z",
+              "completed_at": "2026-12-28T03:35:38Z"
+            },
+            {
+              "number": 6,
+              "name": "Sync to freshest main (kill stale-checkout race)",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:35:38Z",
+              "completed_at": "2026-12-28T03:35:38Z"
+            },
+            {
+              "number": 7,
+              "name": "Determine script(s) to run (ops queue)",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:35:38Z",
+              "completed_at": "2026-12-28T03:35:39Z"
+            },
+            {
+              "number": 8,
+              "name": "Refresh engine manifest (fleet self-knowledge)",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:35:39Z",
+              "completed_at": "2026-12-28T03:38:11Z"
+            },
+            {
+              "number": 9,
+              "name": "Preserve long verification connections on the ephemeral runner",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:38:11Z",
+              "completed_at": "2026-12-28T03:38:12Z"
+            },
+            {
+              "number": 10,
+              "name": "Run script(s)",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:38:12Z",
+              "completed_at": "2026-12-28T03:38:26Z"
+            },
+            {
+              "number": 11,
+              "name": "Regenerate STATE.md snapshot",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:38:26Z",
+              "completed_at": "2026-12-28T03:38:26Z"
+            },
+            {
+              "number": 12,
+              "name": "Preserve reviewed audit receipts before commit",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:38:26Z",
+              "completed_at": "2026-12-28T03:38:26Z"
+            },
+            {
+              "number": 13,
+              "name": "Commit any new/changed reports or imports",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:38:26Z",
+              "completed_at": "2026-12-28T03:38:30Z"
+            },
+            {
+              "number": 14,
+              "name": "Summary",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:38:30Z",
+              "completed_at": "2026-12-28T03:38:30Z"
+            },
+            {
+              "number": 26,
+              "name": "Post Configure AWS credentials",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:38:30Z",
+              "completed_at": "2026-12-28T03:38:30Z"
+            },
+            {
+              "number": 27,
+              "name": "Post Set up Python",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:38:30Z",
+              "completed_at": "2026-12-28T03:38:30Z"
+            },
+            {
+              "number": 28,
+              "name": "Post Checkout",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:38:30Z",
+              "completed_at": "2026-12-28T03:38:30Z"
+            },
+            {
+              "number": 29,
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:38:30Z",
+              "completed_at": "2026-12-28T03:38:30Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 52217278415,
+      "path": ".github/workflows/run-ops.yml",
+      "head_sha": "ac4faa37eb861c9b77ce9ec2e2bb9ef62c77699d",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-28T03:29:58Z",
+      "updated_at": "2026-12-28T03:34:28Z",
+      "jobs": [
+        {
+          "id": 161474760980,
+          "name": "Execute ops script",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-28T03:30:07Z",
+          "completed_at": "2026-12-28T03:34:27Z",
+          "steps": [
+            {
+              "number": 1,
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:30:07Z",
+              "completed_at": "2026-12-28T03:30:09Z"
+            },
+            {
+              "number": 2,
+              "name": "Checkout",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:30:09Z",
+              "completed_at": "2026-12-28T03:30:44Z"
+            },
+            {
+              "number": 3,
+              "name": "Set up Python",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:30:44Z",
+              "completed_at": "2026-12-28T03:30:44Z"
+            },
+            {
+              "number": 4,
+              "name": "Install dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:30:44Z",
+              "completed_at": "2026-12-28T03:30:47Z"
+            },
+            {
+              "number": 5,
+              "name": "Configure AWS credentials",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:30:47Z",
+              "completed_at": "2026-12-28T03:30:47Z"
+            },
+            {
+              "number": 6,
+              "name": "Sync to freshest main (kill stale-checkout race)",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:30:47Z",
+              "completed_at": "2026-12-28T03:30:47Z"
+            },
+            {
+              "number": 7,
+              "name": "Determine script(s) to run (ops queue)",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:30:47Z",
+              "completed_at": "2026-12-28T03:30:48Z"
+            },
+            {
+              "number": 8,
+              "name": "Refresh engine manifest (fleet self-knowledge)",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:30:48Z",
+              "completed_at": "2026-12-28T03:34:06Z"
+            },
+            {
+              "number": 9,
+              "name": "Preserve long verification connections on the ephemeral runner",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:34:06Z",
+              "completed_at": "2026-12-28T03:34:06Z"
+            },
+            {
+              "number": 10,
+              "name": "Run script(s)",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:34:06Z",
+              "completed_at": "2026-12-28T03:34:21Z"
+            },
+            {
+              "number": 11,
+              "name": "Regenerate STATE.md snapshot",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:34:21Z",
+              "completed_at": "2026-12-28T03:34:21Z"
+            },
+            {
+              "number": 12,
+              "name": "Preserve reviewed audit receipts before commit",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:34:21Z",
+              "completed_at": "2026-12-28T03:34:21Z"
+            },
+            {
+              "number": 13,
+              "name": "Commit any new/changed reports or imports",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:34:21Z",
+              "completed_at": "2026-12-28T03:34:25Z"
+            },
+            {
+              "number": 14,
+              "name": "Summary",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:34:25Z",
+              "completed_at": "2026-12-28T03:34:25Z"
+            },
+            {
+              "number": 26,
+              "name": "Post Configure AWS credentials",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:34:25Z",
+              "completed_at": "2026-12-28T03:34:25Z"
+            },
+            {
+              "number": 27,
+              "name": "Post Set up Python",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:34:25Z",
+              "completed_at": "2026-12-28T03:34:25Z"
+            },
+            {
+              "number": 28,
+              "name": "Post Checkout",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:34:25Z",
+              "completed_at": "2026-12-28T03:34:25Z"
+            },
+            {
+              "number": 29,
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T03:34:25Z",
+              "completed_at": "2026-12-28T03:34:25Z"
+            }
+          ]
+        }
+      ]
+    },
     {
       "id": 52216602442,
       "path": ".github/workflows/run-ops.yml",
@@ -170,18 +665,18 @@
       "id": 52215562922,
       "path": ".github/workflows/pages.yml",
       "head_sha": "0124fb725fa776fd95a6252317829a400f4e6f11",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-12-28T03:16:05Z",
-      "updated_at": "2026-12-28T03:27:46Z",
+      "updated_at": "2026-12-28T03:39:18Z",
       "jobs": [
         {
           "id": 161473858886,
           "name": "build",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "started_at": "2026-12-28T03:27:45Z",
-          "completed_at": null,
+          "completed_at": "2026-12-28T03:38:54Z",
           "steps": [
             {
               "number": 1,
@@ -234,776 +729,310 @@
             {
               "number": 7,
               "name": "Frontend + worker behavioural tests",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-28T03:28:53Z",
-              "completed_at": null
-            },
-            {
-              "number": 8,
-              "name": "Public page source syntax and regression gate",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
-            },
-            {
-              "number": 9,
-              "name": "Required sovereign page dependency reaches the artifact",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
-            },
-            {
-              "number": 10,
-              "name": "Engine wiring registry must match what the pages declare (audit 2026-09-08 C-6)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
-            },
-            {
-              "number": 11,
-              "name": "Forbid [object Object] / undefined% literals in any page (page-gate, now blocking)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
-            },
-            {
-              "number": 12,
-              "name": "Offline build boundary regression gate",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
-            },
-            {
-              "number": 13,
-              "name": "Public artifact boundary regression",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
-            },
-            {
-              "number": 14,
-              "name": "Assemble lean site artifact",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
-            },
-            {
-              "number": 15,
-              "name": "List every data provider the engines read, for data.html (scripts/data_providers)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
-            },
-            {
-              "number": 16,
-              "name": "Forward the pages folded into another page (config/folded-pages.json)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
-            },
-            {
-              "number": 17,
-              "name": "Build standalone workspace engines from chart-pro (universe-heatmap.html, macro-economic-data.html, assets/jh-workspaces.*)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
-            },
-            {
-              "number": 18,
-              "name": "Bake section numbers into every page + ship home layout/registry (ops 5200)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
-            },
-            {
-              "number": 19,
-              "name": "Preserve homepage source (offline; no market snapshot)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
-            },
-            {
-              "number": 20,
-              "name": "CI gate \u2014 template leaks + dead-paint ratchet",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
-            },
-            {
-              "number": 21,
-              "name": "Put on each page the parts of the pages folded into it (config/folded-parts.json)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
-            },
-            {
-              "number": 22,
-              "name": "Bake right-rail source references (offline)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
-            },
-            {
-              "number": 23,
-              "name": "Bake engine directory (source references; availability unchecked)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
-            },
-            {
-              "number": 24,
-              "name": "Preserve provider page source (offline; no live inventory snapshot)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
-            },
-            {
-              "number": 25,
-              "name": "Reskin legacy palette -> Amber (all pages; index+screener untouched)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
-            },
-            {
-              "number": 26,
-              "name": "Content-hash stamp ALL shared JS/CSS (html + dynamic in-JS refs)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
-            },
-            {
-              "number": 27,
-              "name": "Bake SEO layer (canonical/OG/description + sitemap)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
-            },
-            {
-              "number": 28,
-              "name": "Build complete producer-to-page data contracts",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
-            },
-            {
-              "number": 29,
-              "name": "Final built page syntax gate",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
-            },
-            {
-              "number": 30,
-              "name": "Block repository-only directories in public artifact",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
-            },
-            {
-              "number": 31,
-              "name": "Stamp every page and asset in commit-bound build manifest",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
-            },
-            {
-              "number": 32,
-              "name": "Run actions/upload-pages-artifact@v3",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
-            },
-            {
-              "number": 62,
-              "name": "Post Set up Python 3.12 (review hashes are bound to 3.12)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
-            },
-            {
-              "number": 63,
-              "name": "Post Set up Node 22",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
-            },
-            {
-              "number": 64,
-              "name": "Post Run actions/checkout@v4",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": 52215374502,
-      "path": ".github/workflows/run-ops.yml",
-      "head_sha": "bc6ebbde653c15df0ba5ba2b479dcad094ba04f2",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-28T03:14:41Z",
-      "updated_at": "2026-12-28T03:23:30Z",
-      "jobs": [
-        {
-          "id": 161468664858,
-          "name": "Execute ops script",
-          "status": "completed",
-          "conclusion": "success",
-          "started_at": "2026-12-28T03:14:51Z",
-          "completed_at": "2026-12-28T03:23:29Z",
-          "steps": [
-            {
-              "number": 1,
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T03:14:51Z",
-              "completed_at": "2026-12-28T03:14:52Z"
-            },
-            {
-              "number": 2,
-              "name": "Checkout",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T03:14:52Z",
-              "completed_at": "2026-12-28T03:15:22Z"
-            },
-            {
-              "number": 3,
-              "name": "Set up Python",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T03:15:22Z",
-              "completed_at": "2026-12-28T03:15:23Z"
-            },
-            {
-              "number": 4,
-              "name": "Install dependencies",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T03:15:23Z",
-              "completed_at": "2026-12-28T03:15:30Z"
-            },
-            {
-              "number": 5,
-              "name": "Configure AWS credentials",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T03:15:30Z",
-              "completed_at": "2026-12-28T03:15:30Z"
-            },
-            {
-              "number": 6,
-              "name": "Sync to freshest main (kill stale-checkout race)",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T03:15:30Z",
-              "completed_at": "2026-12-28T03:15:32Z"
-            },
-            {
-              "number": 7,
-              "name": "Determine script(s) to run (ops queue)",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T03:15:32Z",
-              "completed_at": "2026-12-28T03:15:32Z"
-            },
-            {
-              "number": 8,
-              "name": "Refresh engine manifest (fleet self-knowledge)",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T03:15:32Z",
-              "completed_at": "2026-12-28T03:19:39Z"
-            },
-            {
-              "number": 9,
-              "name": "Preserve long verification connections on the ephemeral runner",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T03:19:39Z",
-              "completed_at": "2026-12-28T03:19:40Z"
-            },
-            {
-              "number": 10,
-              "name": "Run script(s)",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T03:19:40Z",
-              "completed_at": "2026-12-28T03:23:22Z"
-            },
-            {
-              "number": 11,
-              "name": "Regenerate STATE.md snapshot",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T03:23:22Z",
-              "completed_at": "2026-12-28T03:23:22Z"
-            },
-            {
-              "number": 12,
-              "name": "Preserve reviewed audit receipts before commit",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T03:23:22Z",
-              "completed_at": "2026-12-28T03:23:23Z"
-            },
-            {
-              "number": 13,
-              "name": "Commit any new/changed reports or imports",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T03:23:23Z",
-              "completed_at": "2026-12-28T03:23:27Z"
-            },
-            {
-              "number": 14,
-              "name": "Summary",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T03:23:27Z",
-              "completed_at": "2026-12-28T03:23:27Z"
-            },
-            {
-              "number": 26,
-              "name": "Post Configure AWS credentials",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T03:23:27Z",
-              "completed_at": "2026-12-28T03:23:27Z"
-            },
-            {
-              "number": 27,
-              "name": "Post Set up Python",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T03:23:27Z",
-              "completed_at": "2026-12-28T03:23:27Z"
-            },
-            {
-              "number": 28,
-              "name": "Post Checkout",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T03:23:27Z",
-              "completed_at": "2026-12-28T03:23:27Z"
-            },
-            {
-              "number": 29,
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T03:23:27Z",
-              "completed_at": "2026-12-28T03:23:27Z"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": 52214566840,
-      "path": ".github/workflows/pages.yml",
-      "head_sha": "5581b7bc1f786f132ec0c0cc91a04decd0247f94",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-28T03:08:16Z",
-      "updated_at": "2026-12-28T03:27:38Z",
-      "jobs": [
-        {
-          "id": 161468754959,
-          "name": "build",
-          "status": "completed",
-          "conclusion": "success",
-          "started_at": "2026-12-28T03:15:04Z",
-          "completed_at": "2026-12-28T03:27:07Z",
-          "steps": [
-            {
-              "number": 1,
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T03:15:05Z",
-              "completed_at": "2026-12-28T03:15:06Z"
-            },
-            {
-              "number": 2,
-              "name": "Run actions/checkout@v4",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T03:15:06Z",
-              "completed_at": "2026-12-28T03:15:36Z"
-            },
-            {
-              "number": 3,
-              "name": "Set up Node 22",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T03:15:36Z",
-              "completed_at": "2026-12-28T03:15:37Z"
-            },
-            {
-              "number": 4,
-              "name": "Set up Python 3.12 (review hashes are bound to 3.12)",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T03:15:37Z",
-              "completed_at": "2026-12-28T03:15:37Z"
-            },
-            {
-              "number": 5,
-              "name": "Block published credentials",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T03:15:37Z",
-              "completed_at": "2026-12-28T03:16:19Z"
-            },
-            {
-              "number": 6,
-              "name": "Brain publication boundaries",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T03:16:19Z",
-              "completed_at": "2026-12-28T03:16:20Z"
-            },
-            {
-              "number": 7,
-              "name": "Frontend + worker behavioural tests",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T03:16:20Z",
-              "completed_at": "2026-12-28T03:22:18Z"
+              "completed_at": "2026-12-28T03:34:47Z"
             },
             {
               "number": 8,
               "name": "Public page source syntax and regression gate",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:22:18Z",
-              "completed_at": "2026-12-28T03:22:31Z"
+              "started_at": "2026-12-28T03:34:47Z",
+              "completed_at": "2026-12-28T03:34:57Z"
             },
             {
               "number": 9,
               "name": "Required sovereign page dependency reaches the artifact",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:22:31Z",
-              "completed_at": "2026-12-28T03:22:31Z"
+              "started_at": "2026-12-28T03:34:57Z",
+              "completed_at": "2026-12-28T03:34:57Z"
             },
             {
               "number": 10,
               "name": "Engine wiring registry must match what the pages declare (audit 2026-09-08 C-6)",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:22:31Z",
-              "completed_at": "2026-12-28T03:22:32Z"
+              "started_at": "2026-12-28T03:34:57Z",
+              "completed_at": "2026-12-28T03:34:58Z"
             },
             {
               "number": 11,
               "name": "Forbid [object Object] / undefined% literals in any page (page-gate, now blocking)",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:22:32Z",
-              "completed_at": "2026-12-28T03:22:33Z"
+              "started_at": "2026-12-28T03:34:58Z",
+              "completed_at": "2026-12-28T03:34:58Z"
             },
             {
               "number": 12,
               "name": "Offline build boundary regression gate",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:22:33Z",
-              "completed_at": "2026-12-28T03:22:34Z"
+              "started_at": "2026-12-28T03:34:58Z",
+              "completed_at": "2026-12-28T03:34:59Z"
             },
             {
               "number": 13,
               "name": "Public artifact boundary regression",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:22:34Z",
-              "completed_at": "2026-12-28T03:22:34Z"
+              "started_at": "2026-12-28T03:34:59Z",
+              "completed_at": "2026-12-28T03:34:59Z"
             },
             {
               "number": 14,
               "name": "Assemble lean site artifact",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:22:34Z",
-              "completed_at": "2026-12-28T03:26:10Z"
+              "started_at": "2026-12-28T03:34:59Z",
+              "completed_at": "2026-12-28T03:38:04Z"
             },
             {
               "number": 15,
               "name": "List every data provider the engines read, for data.html (scripts/data_providers)",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:26:10Z",
-              "completed_at": "2026-12-28T03:26:13Z"
+              "started_at": "2026-12-28T03:38:04Z",
+              "completed_at": "2026-12-28T03:38:06Z"
             },
             {
               "number": 16,
               "name": "Forward the pages folded into another page (config/folded-pages.json)",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:26:13Z",
-              "completed_at": "2026-12-28T03:26:16Z"
+              "started_at": "2026-12-28T03:38:06Z",
+              "completed_at": "2026-12-28T03:38:08Z"
             },
             {
               "number": 17,
               "name": "Build standalone workspace engines from chart-pro (universe-heatmap.html, macro-economic-data.html, assets/jh-workspaces.*)",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:26:16Z",
-              "completed_at": "2026-12-28T03:26:16Z"
+              "started_at": "2026-12-28T03:38:08Z",
+              "completed_at": "2026-12-28T03:38:08Z"
             },
             {
               "number": 18,
               "name": "Bake section numbers into every page + ship home layout/registry (ops 5200)",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:26:16Z",
-              "completed_at": "2026-12-28T03:26:17Z"
+              "started_at": "2026-12-28T03:38:08Z",
+              "completed_at": "2026-12-28T03:38:09Z"
             },
             {
               "number": 19,
               "name": "Preserve homepage source (offline; no market snapshot)",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:26:17Z",
-              "completed_at": "2026-12-28T03:26:17Z"
+              "started_at": "2026-12-28T03:38:09Z",
+              "completed_at": "2026-12-28T03:38:09Z"
             },
             {
               "number": 20,
               "name": "CI gate \u2014 template leaks + dead-paint ratchet",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:26:17Z",
-              "completed_at": "2026-12-28T03:26:17Z"
+              "started_at": "2026-12-28T03:38:09Z",
+              "completed_at": "2026-12-28T03:38:09Z"
             },
             {
               "number": 21,
               "name": "Put on each page the parts of the pages folded into it (config/folded-parts.json)",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:26:17Z",
-              "completed_at": "2026-12-28T03:26:17Z"
+              "started_at": "2026-12-28T03:38:09Z",
+              "completed_at": "2026-12-28T03:38:09Z"
             },
             {
               "number": 22,
               "name": "Bake right-rail source references (offline)",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:26:17Z",
-              "completed_at": "2026-12-28T03:26:17Z"
+              "started_at": "2026-12-28T03:38:09Z",
+              "completed_at": "2026-12-28T03:38:09Z"
             },
             {
               "number": 23,
               "name": "Bake engine directory (source references; availability unchecked)",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:26:17Z",
-              "completed_at": "2026-12-28T03:26:28Z"
+              "started_at": "2026-12-28T03:38:09Z",
+              "completed_at": "2026-12-28T03:38:18Z"
             },
             {
               "number": 24,
               "name": "Preserve provider page source (offline; no live inventory snapshot)",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:26:28Z",
-              "completed_at": "2026-12-28T03:26:28Z"
+              "started_at": "2026-12-28T03:38:18Z",
+              "completed_at": "2026-12-28T03:38:18Z"
             },
             {
               "number": 25,
               "name": "Reskin legacy palette -> Amber (all pages; index+screener untouched)",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:26:28Z",
-              "completed_at": "2026-12-28T03:26:30Z"
+              "started_at": "2026-12-28T03:38:18Z",
+              "completed_at": "2026-12-28T03:38:20Z"
             },
             {
               "number": 26,
               "name": "Content-hash stamp ALL shared JS/CSS (html + dynamic in-JS refs)",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:26:30Z",
-              "completed_at": "2026-12-28T03:26:31Z"
+              "started_at": "2026-12-28T03:38:20Z",
+              "completed_at": "2026-12-28T03:38:20Z"
             },
             {
               "number": 27,
               "name": "Bake SEO layer (canonical/OG/description + sitemap)",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:26:31Z",
-              "completed_at": "2026-12-28T03:26:31Z"
+              "started_at": "2026-12-28T03:38:20Z",
+              "completed_at": "2026-12-28T03:38:21Z"
             },
             {
               "number": 28,
               "name": "Build complete producer-to-page data contracts",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:26:31Z",
-              "completed_at": "2026-12-28T03:26:47Z"
+              "started_at": "2026-12-28T03:38:21Z",
+              "completed_at": "2026-12-28T03:38:35Z"
             },
             {
               "number": 29,
               "name": "Final built page syntax gate",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:26:47Z",
-              "completed_at": "2026-12-28T03:27:00Z"
+              "started_at": "2026-12-28T03:38:35Z",
+              "completed_at": "2026-12-28T03:38:45Z"
             },
             {
               "number": 30,
               "name": "Block repository-only directories in public artifact",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:27:00Z",
-              "completed_at": "2026-12-28T03:27:00Z"
+              "started_at": "2026-12-28T03:38:45Z",
+              "completed_at": "2026-12-28T03:38:45Z"
             },
             {
               "number": 31,
               "name": "Stamp every page and asset in commit-bound build manifest",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:27:00Z",
-              "completed_at": "2026-12-28T03:27:01Z"
+              "started_at": "2026-12-28T03:38:45Z",
+              "completed_at": "2026-12-28T03:38:46Z"
             },
             {
               "number": 32,
               "name": "Run actions/upload-pages-artifact@v3",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:27:01Z",
-              "completed_at": "2026-12-28T03:27:04Z"
+              "started_at": "2026-12-28T03:38:46Z",
+              "completed_at": "2026-12-28T03:38:50Z"
             },
             {
               "number": 62,
               "name": "Post Set up Python 3.12 (review hashes are bound to 3.12)",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:27:04Z",
-              "completed_at": "2026-12-28T03:27:05Z"
+              "started_at": "2026-12-28T03:38:50Z",
+              "completed_at": "2026-12-28T03:38:50Z"
             },
             {
               "number": 63,
               "name": "Post Set up Node 22",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:27:05Z",
-              "completed_at": "2026-12-28T03:27:05Z"
+              "started_at": "2026-12-28T03:38:50Z",
+              "completed_at": "2026-12-28T03:38:50Z"
             },
             {
               "number": 64,
               "name": "Post Run actions/checkout@v4",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:27:05Z",
-              "completed_at": "2026-12-28T03:27:05Z"
+              "started_at": "2026-12-28T03:38:50Z",
+              "completed_at": "2026-12-28T03:38:51Z"
             },
             {
               "number": 65,
               "name": "Complete job",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:27:05Z",
-              "completed_at": "2026-12-28T03:27:05Z"
+              "started_at": "2026-12-28T03:38:51Z",
+              "completed_at": "2026-12-28T03:38:51Z"
             }
           ]
         },
         {
-          "id": 161473657345,
+          "id": 161478291182,
           "name": "deploy",
           "status": "completed",
           "conclusion": "success",
-          "started_at": "2026-12-28T03:27:22Z",
-          "completed_at": "2026-12-28T03:27:37Z",
+          "started_at": "2026-12-28T03:39:01Z",
+          "completed_at": "2026-12-28T03:39:17Z",
           "steps": [
             {
               "number": 1,
               "name": "Set up job",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:27:23Z",
-              "completed_at": "2026-12-28T03:27:24Z"
+              "started_at": "2026-12-28T03:39:02Z",
+              "completed_at": "2026-12-28T03:39:02Z"
             },
             {
               "number": 2,
               "name": "Run actions/deploy-pages@v4",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:27:24Z",
-              "completed_at": "2026-12-28T03:27:35Z"
+              "started_at": "2026-12-28T03:39:02Z",
+              "completed_at": "2026-12-28T03:39:14Z"
             },
             {
               "number": 3,
               "name": "Report deploy outcome",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:27:35Z",
-              "completed_at": "2026-12-28T03:27:36Z"
+              "started_at": "2026-12-28T03:39:14Z",
+              "completed_at": "2026-12-28T03:39:14Z"
             },
             {
               "number": 4,
               "name": "Purge Cloudflare cache on success (ops 4366 \u2014 success path never purged)",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:27:36Z",
-              "completed_at": "2026-12-28T03:27:36Z"
+              "started_at": "2026-12-28T03:39:14Z",
+              "completed_at": "2026-12-28T03:39:15Z"
             },
             {
               "number": 5,
               "name": "Fail this run when Pages was not deployed",
               "status": "completed",
               "conclusion": "skipped",
-              "started_at": "2026-12-28T03:27:36Z",
-              "completed_at": "2026-12-28T03:27:36Z"
+              "started_at": "2026-12-28T03:39:15Z",
+              "completed_at": "2026-12-28T03:39:15Z"
             },
             {
               "number": 6,
               "name": "Complete job",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T03:27:36Z",
-              "completed_at": "2026-12-28T03:27:36Z"
+              "started_at": "2026-12-28T03:39:15Z",
+              "completed_at": "2026-12-28T03:39:15Z"
             }
           ]
         },
         {
-          "id": 161473858212,
+          "id": 161478444314,
           "name": "self-heal",
           "status": "completed",
           "conclusion": "skipped",
-          "started_at": "2026-12-28T03:27:38Z",
-          "completed_at": "2026-12-28T03:27:38Z",
+          "started_at": "2026-12-28T03:39:18Z",
+          "completed_at": "2026-12-28T03:39:18Z",
           "steps": []
         }
       ]
