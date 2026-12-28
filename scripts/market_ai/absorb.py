@@ -46,7 +46,7 @@ def material():
     ns, why = B.raw_notes()
     out = []
     for n in ns:
-        v, text = B.video_of(n), str(n.get("text") or "")
+        v, text = B.video_of(n), str(n.get("text") or "").encode("utf-16", "surrogatepass").decode("utf-16", "ignore")      # half a character cut off in a paste
         if v and "doubt" not in n:
             continue                                                       # its accuracy check hasn't finished
         if v:
@@ -240,5 +240,19 @@ def chart(ls, say):
     return {"rows": [[k, cap(K.BOOK[k][2]), r[k]] for k in rs], "cols": [[k, cap(K.BOOK[k][2]), c[k]] for k in cs], "cells": [[rs.index(a), cs.index(b), *v] for (a, b), v in sorted(cell.items()) if a in rs and b in cs and a != b]}
 
 
+def main(job):
+    """an error is named by its kind and its place; its text could hold a note, so it is never printed."""
+    try:
+        {"plan": plan, "work": lambda: work(int(arg("--shard", 0)), int(arg("--of", 1)), float(arg("--minutes", 150))), "keep": keep}[job]()
+        return 0
+    except Exception as ex:  # noqa: BLE001
+        tb, at = ex.__traceback__, []
+        while tb:
+            at.append("%s:%d" % (os.path.basename(tb.tb_frame.f_code.co_filename), tb.tb_lineno))
+            tb = tb.tb_next
+        print("FAILED", job, type(ex).__name__, " < ".join(at[::-1][:4]))
+        return 1
+
+
 if __name__ == "__main__":
-    {"plan": plan, "work": lambda: work(int(arg("--shard", 0)), int(arg("--of", 1)), float(arg("--minutes", 150))), "keep": keep}[sys.argv[1]]()
+    raise SystemExit(main(sys.argv[1]))

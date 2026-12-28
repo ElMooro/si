@@ -80,7 +80,7 @@ class Answers(unittest.TestCase):
 
 
 class Kept(unittest.TestCase):
-    NOTES = [{"id": "a", "created": 1616000000000, "text": "SECRET WORDS strong dollar hurts em"}, {"id": "b", "created": 1626000000000, "text": "SECRET WORDS strong dollar hurts em again"}, {"id": "c", "created": 1626000000000, "text": "buy milk today"}]
+    NOTES = [{"id": "a", "created": 1616000000000, "text": "SECRET WORDS strong dollar hurts em"}, {"id": "b", "created": 1626000000000, "text": "SECRET WORDS strong dollar hurts em again"}, {"id": "c", "created": 1626000000000, "text": "buy milk today \ud83d"}]
 
     def run_all(self, box, notes):
         import brain as B
@@ -110,12 +110,19 @@ class Kept(unittest.TestCase):
         self.assertEqual({k: ls["sums"][k] for k in ("total", "read", "left", "off", "with", "ideas", "testable")}, {"total": 3, "read": 3, "left": 0, "off": 1, "with": 2, "ideas": 2, "testable": 1})
         self.assertNotIn("SECRET", json.dumps(box) + said)
         with mock.patch.object(R, "Reader", side_effect=AssertionError("nothing new, no model")):
-            self.assertEqual(A.waiting([(n["id"], "", "note", n["text"], A.print_of(n["text"])) for n in self.NOTES], box[A.STATE]), [])
+            self.assertEqual(A.waiting([(n["id"], "", "note", n["text"], A.print_of(n["text"].replace("\ud83d", ""))) for n in self.NOTES], box[A.STATE]), [])
         more = self.NOTES[1:] + [{"id": "d", "created": 1636000000000, "text": "the dollar is strong, em falls"}]          # one deleted, one new
         self.run_all(box, more)
         self.assertEqual(box[A.LINKS]["links"][0]["n"], 2)
         self.assertEqual(box[A.LINKS]["sums"]["read"], 3)
         self.assertEqual(sum(d["read"] for d in box[A.LINKS]["days"].values()), 4)
+
+
+class Quiet(unittest.TestCase):
+    def test_an_error_never_prints_its_text(self):
+        with mock.patch.object(A, "keep", side_effect=ValueError("SECRET WORDS")), mock.patch("builtins.print") as p:
+            self.assertEqual(A.main("keep"), 1)
+        self.assertNotIn("SECRET", str(p.call_args_list))
 
 
 class Shown(unittest.TestCase):
