@@ -1,7 +1,7 @@
 {
  "$comment": "Khalid, Dec 28 2026 02:05 UTC (\"Also add invert chart tool to my chart\"): jhSetInvert + Alt+I flip the price chart's axis (never the indicator windows), a new ticker or page load opens the right way up. chart.html is unchanged. Peeled first inside peelZLines.",
  "jh-chart-engine.js": {
-  "after": "f9a05f0fdf8089f8fa0b32a6dbe238e1ce2c7b223cc9a7960d6fda514ebc771a",
+  "after": "a31947631dbb0e048e1102a83310702c58c712762ffbfe5b56dddf7aacdeb355",
   "before": "0fcebee401e022bfff2d0eff92cdf6d0805eee2b8a68ef5f5652be3073730a87",
   "pairs": [
    [
@@ -27,6 +27,10 @@
    [
     "    if(e.altKey && (e.key===\"e\"||e.key===\"E\")) { tool=\"eraser\"; renderRail(); return; }\n    if(e.altKey && (e.key===\"i\"||e.key===\"I\"||e.code===\"KeyI\")) { e.preventDefault(); window.jhSetInvert(); return; }\n",
     "    if(e.altKey && (e.key===\"e\"||e.key===\"E\")) { tool=\"eraser\"; renderRail(); return; }\n"
+   ],
+   [
+    "      if(typeof invSym!==\"undefined\"){ if(invert&&invSym&&invSym!==s){ invert=false; applyInvert(); } invSym=s; } /* 2026-12-28 a new ticker opens the right way up */\n      active=s; tf=tryTf; lastGoodTf=tryTf;\n      loadDraw(); renderTabs(); renderTf();",
+    "      active=s; tf=tryTf; lastGoodTf=tryTf;\n      loadDraw(); renderTabs(); renderTf();"
    ]
   ]
  }

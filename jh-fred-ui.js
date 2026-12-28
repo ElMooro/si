@@ -199,6 +199,7 @@
       ".jhfu-pin{display:none!important;align-items:center;gap:2px;margin-left:3px;pointer-events:auto}.jhfu-pin .jhfu-b{padding:0 4px!important;min-width:18px;justify-content:center;font-weight:600;font-size:10.5px}" +
       "@media(max-width:620px){.jhfu-folded #legend .jhfu-pin{display:inline-flex!important}}" +
       ".jhfu-invb{display:none!important;pointer-events:auto}html.jh-inverted #legend .jhfu-invb{display:inline-flex!important;background:#ffb300!important;color:#000!important;border-color:#ffb300!important;font-weight:700}" +
+      "@media(max-width:620px){#legend .jhfu-invb .jhfu-invw{display:none}}html.jh-inverted #chart{box-shadow:inset 0 0 0 2px rgba(255,179,0,.85)}" +
       ".jhfu-m{position:fixed;z-index:2147483000;min-width:230px;max-width:min(92vw,380px);max-height:70vh;overflow:auto;background:#050505;border:1px solid #2f2f2f;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.7);padding:4px;font:12px/1.4 'IBM Plex Sans',system-ui,sans-serif;color:#e6e6e6}" +
       ".jhfu-m .h{font:600 10px/1 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#7a7a7a;padding:8px 8px 4px}" +
       ".jhfu-m button{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:6px 8px;border-radius:4px;color:#e6e6e6}" +
@@ -380,7 +381,7 @@
       wrap.appendChild(pin);
       /* 2026-12-28: while the scale is inverted a lit badge says so on every screen size; a tap turns it back */
       var invb = D.createElement("button"); invb.type = "button"; invb.className = "jhfu-b jhfu-invb"; invb.setAttribute("data-jhfu", "1"); invb.setAttribute("data-inv", "1");
-      invb.title = "The price scale is inverted: up on the chart is down in price. Tap to turn it back (Alt+I)."; invb.textContent = "\u21c5 Inverted";
+      invb.title = "The price scale is inverted: up on the chart is down in price. Tap to turn it back (Alt+I)."; invb.innerHTML = "\u21c5<span class=jhfu-invw> Inverted</span>";   /* a phone shows the arrow alone, the chart's amber frame says the rest */
       invb.addEventListener("click", function (e) { stop(e); if (typeof W.jhSetInvert === "function") W.jhSetInvert(false); });
       wrap.appendChild(invb);
       qs = D.createElement("span"); qs.className = "jhfu-q"; qs.setAttribute("data-jhfu", "1");

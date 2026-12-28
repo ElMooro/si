@@ -7182,6 +7182,7 @@ else if(o.id==="rvol"){
         return;
       }
       if(TABS.indexOf(s)<0) TABS.push(s);
+      if(typeof invSym!=="undefined"){ if(invert&&invSym&&invSym!==s){ invert=false; applyInvert(); } invSym=s; } /* 2026-12-28 a new ticker opens the right way up */
       active=s; tf=tryTf; lastGoodTf=tryTf;
       loadDraw(); renderTabs(); renderTf();
       setWatch(true);

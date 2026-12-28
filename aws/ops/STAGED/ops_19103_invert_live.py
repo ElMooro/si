@@ -139,7 +139,7 @@ with report(NAME) as r:
     live = False
     for _ in range(60):
         try:
-            if '__jhFredUi = "1.10.0"' in p8040.get("/jh-fred-ui.js") and "window.jhSetInvert=function(v)" in p8040.get("/jh-chart-engine.js") \
+            if "jhfu-invw" in p8040.get("/jh-fred-ui.js") and "invSym!==s){ invert=false;" in p8040.get("/jh-chart-engine.js") \
                     and "invertPane" in p8040.get("/jh-chart-pro-bbg.js"):
                 live = True
                 break
