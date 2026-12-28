@@ -1,4 +1,4 @@
-/* jh-chart-khalid-ind.js 1.0.1 (2026-12-28) - indicators written from Khalid's own brain notes, for the Khalid menu on chart.html.
+/* jh-chart-khalid-ind.js 1.1.0 (2026-12-28) - indicators written from Khalid's own brain notes, for the Khalid menu on chart.html.
    Khalid, Dec 28 2026 15:38 UTC: "ai should try to develop new indicators based solely on my brain notes and put them under
    khalid on chart".
 
@@ -10,7 +10,7 @@
    jh-reskin-skip: its colours carry meaning (red danger, green chance) and follow the page's own variables otherwise. */
 (function () {
   "use strict";
-  var VERSION = "1.0.1", URL = "/data/khalid-indicators.json", ON = "jh-khalid-ind-on";
+  var VERSION = "1.1.0", URL = "/data/khalid-indicators.json", ON = "jh-khalid-ind-on";
   var RED = "#ef5350", GREEN = "#26a69a", AMBER = "#f0b429", QUIET = "#5b8def", GUIDE = "rgba(150,150,150,.5)";
   var W = typeof window !== "undefined" ? window : null, D = W ? W.document : null;
   var DOC = null, P = null, FILES = {}, WAIT = {}, FAIL = {};
@@ -204,21 +204,26 @@
   }
 
   /* ---------------------------------------------------------------- its group in the Khalid menu (jh-chart-khalid.js asks for it) */
+  function rowHtml(i, top) {       // top: it stands among his color tags, away from its heading, so the row says what its record is
+    var T = W.JHKhalidTags, id = "kh-" + i.id, on = !!(W.jhIndicatorOn && W.jhIndicatorOn(id)), v = i.today.v, n = (on ? "✓ " : "") + esc(i.name);
+    return "<div class='row khi-r' data-row='" + esc(id) + "'>" + (T ? T.button(id, i.name) : "") + "<button type=button class='go" + (on ? " on" : "") + "' data-t=ind data-id='" + esc(id) + "' title='" + esc(tip(i)) + "'><span>" +
+      (top && T ? "<span style='display:block'><span" + T.mark(id).replace("style='", "style='display:block;") + ">" + n + "</span></span><span class=jhkt-vd>" + SAY[i.verdict][0] + "</span>" : n) + "</span>" + bar(v, tone(i.kind, v)) + "<span class=khi-n>" + Math.round(v) + "</span></button><button type=button class=nfo data-khi='" + esc(i.id) + "' aria-label='What is inside " + esc(i.name) + "'>i</button></div>" + (T ? T.strip(id, i.name) : "");
+  }
   function menuHtml() {
     css();
     if (!DOC) { load().then(function () { if (W.jhKhalid && W.jhKhalid.paint) W.jhKhalid.paint(); }, function () {}); return "<div class=lab>From your brain notes</div><div class=khi-sub>Loading your indicators…</div>"; }
     register();
-    var h = "<div class=lab>From your brain notes</div>", last = null;
+    var h = "<div class=lab>From your brain notes</div>", last = null, T = W.JHKhalidTags;
     (DOC.items || []).forEach(function (i) {
+      if (T && T.get("kh-" + i.id)) return;                       // tagged: it stands at the top of the menu
       if (i.verdict !== last) { last = i.verdict; h += "<div class=khi-sub>" + SAY[last][0] + "</div>"; }
-      var on = !!(W.jhIndicatorOn && W.jhIndicatorOn("kh-" + i.id)), v = i.today.v;
-      h += "<div class='row khi-r'><button type=button class='go" + (on ? " on" : "") + "' data-t=ind data-id='kh-" + esc(i.id) + "' title='" + esc(tip(i)) + "'><span>" + (on ? "✓ " : "") + esc(i.name) + "</span>" + bar(v, tone(i.kind, v)) + "<span class=khi-n>" + Math.round(v) + "</span></button><button type=button class=nfo data-khi='" + esc(i.id) + "' aria-label='What is inside " + esc(i.name) + "'>i</button></div>";
+      h += rowHtml(i);
     });
     var t = DOC.tried || {};
     return h + "<div class=khi-foot>0 to 100 against its own past, red is danger, green is a chance. Your AI has written " + (t.ai || 0) + " of its own so far and kept " + (t.ai_kept || 0) + "; it tries more every night. As of " + esc(DOC.as_of) + ".</div>";
   }
 
-  var api = { version: VERSION, load: load, draw: draw, menuHtml: menuHtml, card: card, close: shut, mapBars: mapBars, unpack: unpack, tone: tone, tip: tip, cardHtml: cardHtml, items: function () { return DOC ? DOC.items : []; }, SAY: SAY,
+  var api = { version: VERSION, load: load, draw: draw, menuHtml: menuHtml, rowHtml: rowHtml, item: item, card: card, close: shut, mapBars: mapBars, unpack: unpack, tone: tone, tip: tip, cardHtml: cardHtml, items: function () { return DOC ? DOC.items : []; }, SAY: SAY,
     _set: function (d, f) { DOC = d; Object.keys(f || {}).forEach(function (k) { FILES[k] = unpack(f[k]); }); } };
   if (W) {
     W.JHKhalidInd = api;

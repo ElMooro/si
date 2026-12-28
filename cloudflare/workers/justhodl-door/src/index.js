@@ -158,9 +158,10 @@ async function own(request, env, url, state, who) {
     case '/_door/status': return json({ signed_in: !!who, mode: who ? state.mode : undefined, until: who && who.exp ? new Date(who.exp * 1000).toISOString().slice(0, 10) : undefined });
     case '/_door/out': return post && fromHere(request) ? json({ ok: true }, 200, { 'Set-Cookie': setCookie('', 0) }) : json({ error: 'post only' }, 405);
     case '/_door/session': return post && fromHere(request) ? session(request, env, state) : json({ error: 'post only' }, 405);
+    case '/_door/tags':                                                      // the marker colors on his chart indicators, kept the same way
     case '/_door/names': {                                                   // the names he gives his tickers and lists (names.js)
       if (request.method !== 'GET' && !(post && fromHere(request))) return json({ error: 'post only' }, 405);
-      return names(request, env, { who, uid: who && (who.uid === 'code' ? (await ownerIds(env))[0] : who.uid), json });
+      return names(request, env, { who, uid: who && (who.uid === 'code' ? (await ownerIds(env))[0] : who.uid), json, slot: url.pathname.slice(7) });
     }
     case '/_door/code/send': return post && fromHere(request) ? sendCode(env) : json({ error: 'post only' }, 405);
     case '/_door/code/check': return post && fromHere(request) ? checkCode(request, env, state) : json({ error: 'post only' }, 405);

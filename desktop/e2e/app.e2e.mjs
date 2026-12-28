@@ -558,6 +558,13 @@ try {
     const menu = await until(() => chartJs("(function(){if(!window.JHKhalidInd||!window.JHKhalidInd.items().length)return '';var m=document.getElementById('jhk-menu');if(!(m&&m.classList.contains('on'))){var b=document.getElementById('btn-khalid');if(!b)return '';b.click();m=document.getElementById('jhk-menu');}if(!m)return '';var n=m.querySelectorAll('.khi-r').length;return n&&n===window.JHKhalidInd.items().length?String(n):''})()"), 90000, 1500);
     check('Khalid menu lists every indicator written from his brain notes', Number(menu) >= 18, menu);
     await windowShot('01k6-khalid-menu');
+    // marker color tags: a tagged indicator goes to the top of the menu, an untagged one back to its place (Khalid, 2026-12-28 18:23 UTC)
+    const tagged = await until(() => chartJs("(function(){var T=window.JHKhalidTags,m=document.getElementById('jhk-menu');if(!T||!m||!m.classList.contains('on'))return '';var had=T.get('kh-three');function press(q){var b=m.querySelector(q);if(!b)return 0;b.click();return 1}if(!press(\"[data-ktag='kh-three']\")||!press(\"[data-kid='kh-three'][data-kcol='yellow']\"))return '';var t=m.querySelector('.jhkt-top .row .jhkt-m');var o={first:(m.querySelector('.lab')||{}).textContent,color:t?getComputedStyle(t).backgroundColor:''};window.__tagWas=had;return JSON.stringify(o)})()"), 60000, 1500);
+    const tg = tagged ? JSON.parse(tagged) : null;
+    check('a yellow marker tag moves an indicator to the top of the Khalid menu', !!tg && tg.first === 'Your color tags' && tg.color === 'rgb(255, 242, 0)', tg);
+    await windowShot('01k6-khalid-tags');
+    const gone = await chartJs("(function(){window.JHKhalidTags.set('kh-three',window.__tagWas||'');window.jhKhalid.paint();return document.querySelector('#jhk-menu .jhkt-top')?'still':'gone'})()");
+    check('taking the tag off puts it back in its place', gone === 'gone', gone);
     await chartJs("(function(){var b=document.getElementById('btn-khalid');if(b)b.click();return 1})()");
     const pane = await until(() => chartJs("(function(){if(!window.jhIndicatorOn('kh-braindanger'))window.jhToggleIndicator('kh-braindanger',true);var v=document.querySelector(\".osc[data-oid='kh-braindanger'] .osc-v\");return v&&/of 100/.test(v.textContent)&&/After high|after high/.test(v.title||'')?v.textContent:''})()"), 90000, 1500);
     check('Brain danger gauge draws with its record in the app', !!pane, pane);

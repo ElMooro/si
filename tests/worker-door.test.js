@@ -233,4 +233,10 @@ test('the names he gives are kept once for all his devices, item by item, and on
   assert.deepEqual(two.m, { 't:AMEX:IHI': { n: 'Medical b devices /b', at: 100 }, 'l:c:red': { n: '', at: 200 } });
   assert.deepEqual(await (await ask({ Cookie })).json(), two);
   assert.equal((await door.fetch(new Request(SITE + '/_door/names', { method: 'POST', body: 'no', headers: { Origin: SITE, ...APP, Cookie } }), e)).status, 400);
+  // the marker colors on his chart indicators: the same way, in a slot of their own (2026-12-28)
+  assert.equal((await door.fetch(post('tags', { m: {} }), e)).status, 401);
+  const tag = { 'l:kh-three': { n: 'yellow', at: 100 } };
+  assert.deepEqual((await (await door.fetch(post('tags', { m: tag }, { Cookie }), e)).json()).m, tag);
+  assert.deepEqual((await (await door.fetch(new Request(SITE + '/_door/tags', { headers: { ...APP, Cookie } }), e)).json()).m, tag);
+  assert.deepEqual(await (await ask({ Cookie })).json(), two);
 });

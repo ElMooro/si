@@ -7,6 +7,7 @@
  *     the same way the original menu does (indicators switch on or off, a view or type is applied, a drawing tool is picked, a desk opens).
  *   - Stars other than indicators are kept in localStorage "jh-khalid-favs" as [{t:type,id,l:label}]; nothing leaves the browser.
  *   - The engine redraws #tfbar and #menu with innerHTML, so observers put the button and the stars back after every redraw.
+ *   - 2026-12-28, his ask: every indicator here can carry a marker color (jh-chart-khalid-tags.js); tagged ones stand at the top.
  * Loaded by jh-chart-ai-desk.js, so the byte-ledgered files keep their bytes for this part.
  */
 (function (root) {
@@ -147,27 +148,36 @@
     return out;
   }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function rowHtml(x, top) {
+    var on = isOn(x.t, x.id), T = x.t === "ind" ? root.JHKhalidTags : null, l = x.l || x.id, n = (on ? "✓ " : "") + esc(l);
+    return "<div class=row data-row='" + esc(x.id) + "'>" + (T ? T.button(x.id, l) : "") + "<button type=button class='go" + (on ? " on" : "") + "' data-t='" + esc(x.t) + "' data-id='" + esc(x.id) + "'>" + (top && T ? "<span" + T.mark(x.id) + ">" + n + "</span>" : n) +
+      "</button><button type=button class=un data-t='" + esc(x.t) + "' data-id='" + esc(x.id) + "' title='Remove from the Khalid menu'>×</button></div>" + (T ? T.strip(x.id, l) : "");
+  }
   function paintMenu() {
     if (!menu || !menu.classList.contains("on")) return;
-    var all = items(), html = "";
+    var all = items(), html = "", T = root.JHKhalidTags, KI = root.JHKhalidInd, tagged = {}, top = "";
+    if (T) {
+      T.css();
+      T.list().forEach(function (x) {
+        var own = /^kh-/.test(x.id) && KI && KI.item ? KI.item(x.id.slice(3)) : null, star = own ? null : all.filter(function (y) { return y.t === "ind" && String(y.id) === x.id; })[0];
+        if (own || star) { tagged[x.id] = 1; top += own ? KI.rowHtml(own, true) : rowHtml(star, true); }
+      });
+      if (top) top = "<div class=jhkt-top><div class=lab>Your color tags</div>" + top + "</div>";
+    }
     TYPES.forEach(function (ty) {
-      var rows = all.filter(function (x) { return x.t === ty[0] && !(x.t === "ind" && /^kh-/.test(x.id)); });
+      var rows = all.filter(function (x) { return x.t === ty[0] && !(x.t === "ind" && (/^kh-/.test(x.id) || tagged[x.id])); });
       if (!rows.length) return;
       html += "<div class=lab>" + ty[1] + "</div>";
-      rows.forEach(function (x) {
-        var on = isOn(x.t, x.id);
-        html += "<div class=row><button type=button class='go" + (on ? " on" : "") + "' data-t='" + esc(x.t) + "' data-id='" + esc(x.id) + "'>" + (on ? "✓ " : "") + esc(x.l || x.id) +
-          "</button><button type=button class=un data-t='" + esc(x.t) + "' data-id='" + esc(x.id) + "' title='Remove from the Khalid menu'>×</button></div>";
-      });
+      rows.forEach(function (x) { html += rowHtml(x); });
     });
     /* 2026-12-28: indicators written from his brain notes come first (jh-chart-khalid-ind.js) */
     var own = "";
     try { own = root.JHKhalidInd ? root.JHKhalidInd.menuHtml() : ""; } catch (e) {}
     menu.classList.toggle("khi", !!own);
     if (!html) html = "<div class=none>Nothing starred yet. Tap the ★ next to any indicator, Change view, chart type, scale, timeframe, drawing tool, or desk under TOP, and it shows up here.</div>";
-    var top = menu.scrollTop;
-    menu.innerHTML = own + html;
-    menu.scrollTop = top;
+    var at = menu.scrollTop;
+    menu.innerHTML = top + own + html;
+    menu.scrollTop = at;
   }
   function place() {
     if (!btn || !menu) return;
@@ -175,7 +185,7 @@
     menu.style.left = Math.max(8, Math.min(r.left, root.innerWidth - w - 8)) + "px";
     menu.style.top = (r.bottom + 4) + "px";
   }
-  function closeMenu() { if (menu) menu.classList.remove("on"); }
+  function closeMenu() { if (menu) menu.classList.remove("on"); if (root.JHKhalidTags) root.JHKhalidTags.shut(); }
   function openMenu() {
     if (!menu) {
       menu = doc.createElement("div");
@@ -183,6 +193,14 @@
       menu.setAttribute("role", "menu");
       doc.body.appendChild(menu);
       menu.addEventListener("click", function (e) {
+        var T = root.JHKhalidTags, p = T ? T.press(e.target) : "";
+        if (p) {
+          e.stopPropagation(); paintMenu();
+          var row = menu.querySelector("[data-row='" + p.id + "']"), next = row && row.nextElementSibling, see = !p.moved && next && next.classList.contains("jhkt-s") ? next : row;
+          if (see && see.scrollIntoView) see.scrollIntoView({ block: "nearest" });
+          var f = row && row.querySelector(".jhkt"); if (f && f.focus) f.focus({ preventScroll: true });
+          return;
+        }
         var b = e.target.closest ? e.target.closest("button[data-t]") : null;
         if (!b) return;
         e.stopPropagation();
@@ -202,6 +220,7 @@
     menu.classList.add("on");
     paintMenu();
     place();
+    if (root.JHKhalidTags) root.JHKhalidTags.pull();   /* a tag set on another device */
   }
   doc.addEventListener("click", function (e) {
     if (!menu || !menu.classList.contains("on")) return;
@@ -252,14 +271,16 @@
     observe("jh-ds", starTop, true);
   }
   root.jhKhalid = { list: items, toggle: toggle, has: has, open: openMenu, paint: function () { paintMenu(); place(); } };
-  (function () {
+  /* bump the number with each change of the file it names */
+  [["jh-chart-khalid-tags.js", 1], ["jh-chart-khalid-ind.js", 3]].forEach(function (f) {
     var at = doc.head || doc.documentElement;
-    if (!at || !at.appendChild || doc.querySelector && doc.querySelector('script[src*="jh-chart-khalid-ind.js"]')) return;
+    if (!at || !at.appendChild || doc.querySelector && doc.querySelector('script[src*="' + f[0] + '"]')) return;
     var s = doc.createElement("script");
-    s.src = "/jh-chart-khalid-ind.js?v=2"; /* bump with each change of jh-chart-khalid-ind.js */
+    s.src = "/" + f[0] + "?v=" + f[1];
     s.async = true;
+    if (f[0] === "jh-chart-khalid-tags.js") s.onload = function () { if (root.JHKhalidTags) root.JHKhalidTags.on(paintMenu); paintMenu(); };
     at.appendChild(s);
-  })();
+  });
   function boot() { tick(); setInterval(tick, 1500); }
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", boot); else boot();
 })(typeof window !== "undefined" ? window : this);

@@ -18,9 +18,10 @@ export function joinNames(a, b) {
   for (const k of Object.keys(more.m)) if (!out.m[k] || more.m[k].at > out.m[k].at) out.m[k] = more.m[k];
   return out;
 }
-export async function names(request, env, { who, uid, json }) {
+// The color tags on his chart indicators (/_door/tags, jh-chart-khalid-tags.js, 2026-12-28) are kept the same way in a slot of their own.
+export async function names(request, env, { who, uid, json, slot = 'names' }) {
   if (!who || who.how !== 'cookie' || !uid) return json({ error: 'not signed in' }, 401);
-  const key = 'names:' + uid, kept = async () => { try { return JSON.parse(await env.USER_DATA.get(key) || 'null'); } catch (_) { return null; } };
+  const key = slot + ':' + uid, kept = async () => { try { return JSON.parse(await env.USER_DATA.get(key) || 'null'); } catch (_) { return null; } };
   if (request.method === 'GET') return json(tidyNames(await kept()));
   const text = await request.text();
   if (text.length > 900000) return json({ error: 'too much' }, 413);
