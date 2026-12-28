@@ -201,11 +201,11 @@
     var first = async function () { await lists(); if (!reader || S.busy) return; try { var on = (await reader.state() || []).filter(function (x) { return !x.over && S.queue.some(function (q) { return q.id === x.id; }); })[0]; if (on) go(on.id); } catch (e) { /* none */ } };
     var tries = 0, tick = setInterval(function () { if (signed()) { clearInterval(tick); first(); } else if (++tries > 60) clearInterval(tick); }, 500);
     // blocks that arrive later above the box push it down: it is held in view until the page is settled, or until he scrolls, presses or types
-    var hold = 0, free = function () { clearInterval(hold); hold = 0; }, stay = function () {
-      free(); box.scrollIntoView({ block: 'start' }); var end = Date.now() + 20000;
-      hold = setInterval(function () { if (Date.now() > end) return free(); var t = box.getBoundingClientRect().top; if (t < 0 || t > 120) box.scrollIntoView({ block: 'start' }); }, 200);
+    var hold = 0, letGo = function () { clearInterval(hold); hold = 0; }, stay = function () {
+      letGo(); box.scrollIntoView({ block: 'start' }); var end = Date.now() + 20000;
+      hold = setInterval(function () { if (Date.now() > end) return letGo(); var t = box.getBoundingClientRect().top; if (t < 0 || t > 120) box.scrollIntoView({ block: 'start' }); }, 200);
     };
-    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (k) { win.addEventListener(k, free, { passive: true, capture: true }); });
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (k) { win.addEventListener(k, letGo, { passive: true, capture: true }); });
     // the YouTube transcripts icon opens this place (/brain.html#yt-box): the box in view, ready for a link
     var here = function () { if (win.location.hash !== '#yt-box') return; stay(); if (win.matchMedia && win.matchMedia('(pointer:fine)').matches) $('in').focus({ preventScroll: true }); };
     win.addEventListener('hashchange', here); here();

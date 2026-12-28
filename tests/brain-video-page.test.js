@@ -32,3 +32,9 @@ test('what the computer is doing about a check, the same on the page and the pho
   for (const [o, re] of [[{ stage: 'fetching', got: 1.2e8, size: 6.8e8 }, /120 of 680 MB. Then it checks “T”/], [{ stage: 'listening', heard: 750, length: 2007 }, /comparing “T” with its sound: 12:30 of 33:27/], [{ stage: 'waiting', why: 'memory' }, /too little free memory/], [{ stage: 'waiting', why: 'assistant' }, /assistant is answering first/]]) { const t = V.doing(w(o), vs, 1e12 + 60000); assert.match(t, re); assert.equal(P.doing(w(o), vs, 1e12 + 60000), t); }
   assert.equal(V.doing(w({ stage: 'listening' }), vs, 1e12 + 26 * 60000), ''); assert.equal(V.doing(null, vs, 1), '');
 });
+
+test('no name in the link box is given twice, so the box is free again after each video', () => {
+  const s = require('fs').readFileSync(require('path').join(__dirname, '..', 'jh-brain-video.js'), 'utf8');
+  const fns = [...s.matchAll(/^    (?:async )?function (\w+)\(/gm)].map((x) => x[1]);
+  for (const f of fns) assert.doesNotMatch(s, new RegExp('(?:var |, )' + f + ' = (?:async )?function'), f + ' is replaced by another function');
+});
