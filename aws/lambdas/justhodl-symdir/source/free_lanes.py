@@ -108,7 +108,8 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v2.14.1"   # v2.14.1: kind euronext (the index or listing's own daily history CSV at live.euronext.com, personal use)
+VERSION = "free-lanes.v2.14.2"   # v2.14.2: Euronext history read a year at a time (its file holds two years at most)
+# v2.14.1   # v2.14.1: kind euronext (the index or listing's own daily history CSV at live.euronext.com, personal use)
 # v2.14.0   # v2.14.0: kind nasdaqgiw (Nasdaq Global Index Watch daily history, personal use), POL price and MATIC on-chain from Coin Metrics (ops 10726)
 # v2.13.6   # v2.13.6: CRYPTOCAP:BTC / CRYPTOCAP:ETH from Coin Metrics market cap (equal to TradingView within 0.07% at the same moment, ops 10721)
 ROOT = "data/warm/free-lanes/"
@@ -861,10 +862,11 @@ EURONEXT = "https://live.euronext.com/en/ajax/AwlHistoricalPrice/getFullDownload
 
 
 def _euronext_points(isin, mic, first_year=1990):
-    """{date: (open, high, low, close)} from Euronext's history download (semicolon file, newest first), read in five-year pieces."""
-    out, y = {}, datetime.now(timezone.utc).year
-    while y >= first_year:
-        a, b = max(first_year, y - 4), y
+    """{date: (open, high, low, close)} from Euronext's history download (semicolon file, newest first).  The file holds at most two
+    years, so it is read a year at a time, newest first, until two years in a row come back empty."""
+    out, y, empty = {}, datetime.now(timezone.utc).year, 0
+    while y >= first_year and empty < 2:
+        a, b = y, y
         q = urllib.parse.urlencode({"format": "csv", "decimal_separator": ".", "date_form": "d/m/Y", "op": "", "adjusted": "Y", "base100": "",
                                     "startdate": "%d-01-01" % a, "enddate": "%d-12-31" % b})
         st, raw = _http(EURONEXT % (isin, mic) + q, timeout=60)
@@ -883,8 +885,7 @@ def _euronext_points(isin, mic, first_year=1990):
             o = o if o > 0 else c
             out["%s-%s-%s" % (m.group(3), m.group(2), m.group(1))] = (o, max(h, c, o), min(l, c, o) if l > 0 else min(c, o), c)
             got += 1
-        if not got:
-            break
+        empty = 0 if got else empty + 1
         y = a - 1
     return out
 
