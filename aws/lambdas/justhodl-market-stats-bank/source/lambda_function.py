@@ -151,7 +151,8 @@ def lambda_handler(event=None, context=None):
     # ---- Bitfinex: one point a day per key; the last 3 days again, then back from the newest gap
     bfx = jget(ROOT + "bitfinex.json.gz") or {}
     bstats = {}
-    for tv_id, (key, _) in M.BFX_IDS.items():
+    # 2026-12-28: the key with the fewest days goes first, so one key's back-fill no longer uses up the run (the shorts had none)
+    for tv_id, (key, _) in sorted(M.BFX_IDS.items(), key=lambda kv: len(bfx.get(kv[1][0]) or {})):
         ser = bfx.setdefault(key, {})
         tried = set(state.get("bfx_tried", {}).get(key) or [])
         need = []

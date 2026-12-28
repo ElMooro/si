@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"   # 1.0.1: the Bitfinex key with the fewest days is back-filled first (the shorts never got a turn)
 CBOE_FIRST = "2019-10-07"          # Cboe's daily statistics files start around here; earlier days are asked once
 # TradingView id -> (Cboe ratio name pattern, invert, TradingView's own name)
 CBOE_IDS = {
