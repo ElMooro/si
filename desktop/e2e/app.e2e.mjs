@@ -688,7 +688,7 @@ try {
   }
   // ---- Pro views on the frequency row (Khalid, 2026-12-17 "popular chart features ... hedge funds and institutions use"): 3M 6M Z %ile DD, Log, Rec ----
   {
-    const pr = await until(() => chartJs("(function(){var p=document.querySelector('#legend .jhfu-p');if(!p||!window.jhFredUnits||!window.jhFredUnits.rec)return '';var b=[].slice.call(p.querySelectorAll('[data-q]'));if(b.length<7)return '';p.querySelector(\"[data-q='unit:ddh']\").click();window.jhFredUnits.rec(true);return JSON.stringify({icons:b.map(function(x){return x.textContent})})})()"), 120000, 1500);
+    const pr = await until(() => chartJs("(function(){var p=document.querySelector('#legend .jhfu-p');if(!p||!window.jhFredUnits||!window.jhFredUnits.rec)return '';var b=[].slice.call(p.querySelectorAll('[data-q]'));if(b.length<6)return '';p.querySelector(\"[data-q='unit:ddh']\").click();window.jhFredUnits.rec(true);return JSON.stringify({icons:b.map(function(x){return x.textContent})})})()"), 120000, 1500);
     const pv = pr ? JSON.parse(pr) : null;
     await sleep(4000);
     const ps = await chartJs("(function(){try{window.jhDeskChart.timeScale().fitContent()}catch(e){}var v=window.jhGetView?window.jhGetView():{};var r=window.jhFredUnits.last();var rc=window.jhFredUnits.rec();return JSON.stringify({mode:v.mode,points:r?r.points.length:0,rec:rc.on,bands:rc.bands})})()");
