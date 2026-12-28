@@ -57,6 +57,8 @@ test('his brain: how much was read, what moves what, his ideas with their verdic
   assert.match(els['sb-map'].innerHTML, /<th scope="col">The S&amp;P 500<\/th>/); assert.ok(els['sb-map'].innerHTML.indexOf('scope="col">The S&amp;P 500') < els['sb-map'].innerHTML.indexOf('scope="col">Gold')); assert.match(els['sb-map'].innerHTML, /<td class="h"/);
   assert.match(els['sb-list'].innerHTML, /In \d+ notes\./); assert.match(els['sb-way'].innerHTML, /Guessing gets about half/); assert.match(els['sb-w'].innerHTML, /1 clearly enough to be on trial now.*14 of 53.*none clearly enough to rule out luck.*40 graded days/s);
   assert.match(els['sb-lack'].innerHTML, /Options and dealer hedging/);
+  assert.match(els['sb-now'].innerHTML, /The S&amp;P 500[\s\S]*Says lower[\s\S]*A recession[\s\S]*Says more likely/); assert.doesNotMatch(els['sb-now'].innerHTML, /Gold/); assert.match(els['sb-now-note'].textContent, /worked in the past for a recession; for the others it did no better than luck/);
+  els['sb-now'].onclick({ target: { closest: () => ({ getAttribute: () => 'sp500' }) } }); assert.match(els['sb-now'].innerHTML, /in 7 notes[\s\S]*Not more than luck gives/); clean(els);
   const part = await render((f) => { f.claims.brain.left = 5000; f.claims.brain.today = null; f.claims.brain.weight = []; }); clean(part.els); assert.match(part.els['sb-say'].textContent, /so far/); assert.match(part.els['sb-w'].innerHTML, /first tests run/);
   const none = await render((f) => { delete f.claims.brain; }); clean(none.els); assert.equal(none.els['s-brain'].hidden, true);
 });

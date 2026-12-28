@@ -41,6 +41,7 @@ import sources  # noqa: E402
 import store as S  # noqa: E402
 import targets as T  # noqa: E402
 import versions as V  # noqa: E402
+import votes as VT  # noqa: E402
 import ways as Y  # noqa: E402
 import flow_calendar as FC  # noqa: E402  (aws/shared: the exchange's open days)
 
@@ -449,6 +450,7 @@ def read_and_check(today, weak, st, dry):
     doc.update(today_read=dict(n, why=why_not or None), used=len(led["held_rules"]))
     if links.get("links"):
         doc["brain"] = AB.public(links, led["claims"], weighed(st), chicago_day())
+        doc["brain"]["now"] = VT.board(links["links"], data, tg, datetime.now(timezone.utc).strftime("%Y-%m"))
     return doc
 
 

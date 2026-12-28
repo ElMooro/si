@@ -185,10 +185,6 @@ def sums(notes, ls, total, left):
             "once": sum(a["n"] + a["videos"] == 1 for a in ls), "lack": dict(lack.most_common())}
 
 
-def cap(w):
-    return w[0].upper() + w[1:]
-
-
 def public(L, claims, tests=None, today=None):
     """what the page shows of his brain: counts, his most repeated ideas in our own words with what history says, and the map of what he
     links to what. L: links.json; claims: the checker's list; tests: the changes that give his notes more weight."""
@@ -205,7 +201,7 @@ def public(L, claims, tests=None, today=None):
             continue
         seen.add(f)
         c = say[a["key"]]
-        w = a["rule"]["words"] if a["rule"] else cap(sentence_of(a))
+        w = a["rule"]["words"] if a["rule"] else K.cap(sentence_of(a))
         rows.append({"words": w, "n": sum(b["n"] + b["videos"] for b in ls if a["rule"] and b["rule"] and B.fingerprint(b["rule"]) == f) or a["n"] + a["videos"], "status": c["status"], "why": c["why"], "last": a["last"], "gain": c.get("gain"), "dir": (a["rule"] or {}).get("dir"), "on": c.get("on"), "lack": bool(a["lack"])})
     tested = [r for r in rows if r["status"] in ("held", "failed") and r["gain"] is not None]
     right = lambda z: [sum(r["gain"] * r["dir"] > 0 for r in z), len(z)]  # noqa: E731
@@ -238,7 +234,7 @@ def chart(ls, say):
             r[name] += n
             c[e] += n
     rs, cs = [k for k, _ in r.most_common(16)], [k for k, _ in sorted(c.most_common(12), key=lambda x: (x[0] != "sp500", -x[1]))]
-    return {"rows": [[k, cap(K.BOOK[k][2]), r[k]] for k in rs], "cols": [[k, cap(K.BOOK[k][2]), c[k]] for k in cs], "cells": [[rs.index(a), cs.index(b), *v] for (a, b), v in sorted(cell.items()) if a in rs and b in cs and a != b]}
+    return {"rows": [[k, K.cap(K.BOOK[k][2]), r[k]] for k in rs], "cols": [[k, K.cap(K.BOOK[k][2]), c[k]] for k in cs], "cells": [[rs.index(a), cs.index(b), *v] for (a, b), v in sorted(cell.items()) if a in rs and b in cs and a != b]}
 
 
 def main(job):

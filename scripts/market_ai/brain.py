@@ -160,7 +160,7 @@ def test(rules, data, last_month, tg=None):
     for r in rules:
         x = R2.evaluate2(r, data, tg, last_month)
         f = x.get("full") or {}
-        out[fingerprint(r)] = {"verdict": x["verdict"], "p": x.get("p_shift"), "events": x.get("events_total"), "on": x.get("on_now"), "gain": f.get("diff"), "last": (x.get("onsets") or [None])[-1]}
+        out[fingerprint(r)] = {"verdict": x["verdict"], "p": x.get("p_shift"), "events": x.get("events_total"), "on": bool(x.get("on_now")) and str(x.get("on_month") or "") >= BC.add_months(last_month, -4), "gain": f.get("diff"), "last": (x.get("onsets") or [None])[-1]}
     return out
 
 

@@ -143,6 +143,26 @@ class Shown(unittest.TestCase):
         json.dumps(d, allow_nan=False)
 
 
+class Votes(unittest.TestCase):
+    def test_signs_that_are_on_are_counted_for_and_against_and_the_count_is_tested(self):
+        import votes as V
+        ms = [V.B.BC.add_months("1996-01", i) for i in range(360)]              # to December 2025
+        data = {"m": dict.fromkeys(ms, 1.0)}
+        on = {k: {m: (i // 30) % 2 == (k < 4) for i, m in enumerate(ms)} for k in range(8)}      # four ideas say up in turn with four that say down
+        links = [{"rule": {"expr": "e%d" % k, "target": "spx_12m", "dir": 1 if k < 4 else -1, "words": "w%d" % k}, "n": 9 if k == 0 else 1, "videos": 0} for k in range(8)]
+        fire = lambda r, d: (None, on[int(r["expr"][1:])], [], 0)  # noqa: E731
+        with mock.patch.object(V.B.R2, "_fire", fire):
+            b = V.board(links, data, {"spx_12m": {m: 12.0 if on[0][m] else -3.0 for m in ms}}, "2025-12")
+            self.assertIs(V.B.R2._fire, fire)
+        self.assertEqual(len(b), 1)
+        want = [4, 0] if on[0][ms[-1]] else [0, 4]
+        self.assertEqual([b[0]["for"], b[0]["against"]], want)
+        self.assertEqual((b[0]["record"]["up"], b[0]["record"]["down"]), (12.0, -3.0))
+        self.assertIsNotNone(b[0]["record"]["luck"])
+        with mock.patch.object(V.B.R2, "_fire", fire):
+            self.assertEqual([V.board(links, data, {}, "2026-12")[0][k] for k in ("for", "against")], [0, 0])          # signs a year old are no signs now
+
+
 class Luck(unittest.TestCase):
     def test_a_real_signal_and_a_random_one(self):
         import numpy as np

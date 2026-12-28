@@ -70,6 +70,10 @@ LEVEL = {"hy": (2, 25), "ig": (.4, 8), "ccc": (4, 50), "move": (40, 280), "vix":
          "core_cpi": (0, 14), "ppi": (-8, 25), "m2": (-5, 28), "jgb10": (-.3, 6), "bund": (-1, 9), "spx": (400, 12000), "btc": (100, 400000), "cape": (5, 50), "breadth200": (0, 100)}
 
 
+def cap(w):
+    return w[0].upper() + w[1:]
+
+
 def cause(name, state, number=None):
     """-> (rule in the brain check's language, the same in words), or None when it can't be measured."""
     if name not in BOOK:
