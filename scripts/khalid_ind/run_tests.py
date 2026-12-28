@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""the indicators' own tests: run before every build, on made-up numbers only."""
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.join(os.path.dirname(HERE), "market_ai")]
+import numpy as np  # noqa: E402
+import atoms as A  # noqa: E402
+import gauges as G  # noqa: E402
+import propose as X  # noqa: E402
+import trial as T  # noqa: E402
+import series as Q  # noqa: E402
+import build as B  # noqa: E402
+import load as L  # noqa: E402
+
+
+def market(n=8200, seed=5):
+    rng = np.random.default_rng(seed)
+    d = np.array([x for x in range(8000, 8000 + n * 2) if (x + 3) % 7 < 5][:n])
+    S = {}
+    for i, s in enumerate(L.needed()):
+        w = np.cumsum(rng.normal(0, .01, n))
+        price = s.startswith("px:") or s.startswith("fred:DEX") or s.startswith("fred:W") or "ICSA" in s or "RRP" in s or "TOTBK" in s
+        S[s] = Q.Series(s, "", "", "", list(zip(d.tolist(), (100 * np.exp(w) if price else 4 + 3 * w).tolist())), 0)
+    return S, d
+
+
+def test_formulas():
+    ids = set()
+    for g in G.G:
+        assert g["id"] not in ids and g["kind"] in G.ASK and all(A.good(p) for p in g["parts"]), g["id"]
+        ids.add(g["id"])
+        assert all(A.words(p) for p in g["parts"]) and 2 <= len(g["parts"]) <= 5
+    assert not A.good({"x": "spx-y2", "op": "level", "want": 1}) and not A.good({"x": "spx", "op": "level", "want": 1}) and not A.good({"x": "os", "op": "level", "want": 1})
+    assert set(B.SHORT) == set(A.ATOMS)
+    assert A.words({"x": "copper/gold", "op": "pct", "n": 126, "want": -1}) == "copper against gold, falling over 6 months"
+
+
+def test_no_look_ahead():
+    S, d = market()
+    whole = A.Desk(S, d)
+    cut = 6000
+    part = A.Desk({k: Q.Series(k, "", "", "", [(int(t), float(v)) for t, v in zip(s.t, s.v) if t <= d[cut]], 0) for k, s in S.items()}, d[:cut + 1])
+    for g in G.G:
+        a, b = A.blend(whole, g)[0][:cut + 1], A.blend(part, g)[0]
+        assert np.array_equal(np.isfinite(a), np.isfinite(b)) and np.allclose(a[np.isfinite(a)], b[np.isfinite(b)]), g["id"] + " saw the future"
+        v = a[np.isfinite(a)]
+        assert v.min() >= 0 and v.max() <= 100
+
+
+def test_trial():
+    px = np.array([100., 99, 98, 94, 97, 100, 101, 102, 103, 104])
+    y = T.outcome(px, {"of": "spx", "what": "fall5", "n": 3, "dir": 1})
+    assert y[0] == 1 and y[4] == 0 and np.isnan(y[-3:]).all()
+    assert abs(T.outcome(px, {"of": "spx", "what": "up", "n": 3, "dir": 1})[1] - (97 / 99 - 1) * 100) < 1e-9
+    g, k = np.arange(100.), np.arange(100) >= 50
+    assert T.order(g, k * 1.0, True) == 100 and T.order(-g, k * 1.0, True) == 0
+    assert T.bar([.001, .5, .6, None]) == .001 and T.bar([.04] + [None] * 30) == 0
+    ok = {"order": 60, "p": .01}
+    assert T.verdict({"early": ok, "late": ok}, .01) == "edge" and T.verdict({"early": ok, "late": ok}, 0) == "held"
+    assert T.verdict({"early": {"order": 40, "p": .9}, "late": ok}, .01) == "none" and T.verdict({"early": ok, "late": None}, .01) == "short"
+
+
+def test_luck_is_fair():
+    """gauges with nothing to say must seldom beat luck."""
+    rng, hits = np.random.default_rng(11), 0
+    y = (np.convolve(rng.normal(size=4300), np.ones(60), "same") > 6) * 1.0
+    for _ in range(60):
+        x = np.convolve(rng.normal(size=4300), np.ones(120), "same")
+        hits += T.luck(x, y, True, T.order(x, y, True), 12)[0] <= .05
+    assert hits <= 9, hits
+
+
+def test_genes():
+    p = X.parts_of("(pct(dxy,3) > 5) & (pct(oil,3) < -20)")
+    assert [A.key(q) for q in p] == ["dxy|pct|63|+1", "oil|pct|63|-1"]
+    assert [A.key(q) for q in X.parts_of("(yoy(cpi) > 3) & (from_hi(spx, 12) < -10)")] == ["spx|off_high|252|-1", "cpi|level||+1"]
+    g = X.genes([{"expr": "pct(dxy,3) > 5", "target": "spx_dd12", "dir": -1, "key": "a", "n": 4}, {"expr": "pct(dxy,3) < -5", "target": "spx_dd6", "dir": -1, "key": "b", "n": 1}])
+    assert list(g["fall"]) == ["dxy|pct|63|+1"] and g["fall"]["dxy|pct|63|+1"]["w"] == 1.0 and g["dip"]
+    assert X.genes([{"expr": "__import__('os')", "target": "spx_dd12", "dir": -1}])["fall"] == {}
+
+
+def test_breeding_sees_no_later_day():
+    S, d = market()
+    desk = A.Desk(S, d)
+    import brain
+    pool = list(X.genes([dict(r, n=1) for r in brain.RL.RULES2])["fall"].values())
+    split = int(d[5000])
+    b = X.Breeder(desk, X.CLAIMS["fall"], pool, int(d[600]), split, 3)
+    assert d[b.k].max() < split - 126 and all(len(y) == len(b.k) for y in b.ys)
+    out = b.breed(20, 3)
+    assert out and all(2 <= len(c) - 1 <= 4 for c in out) and all(A.good(p) for p in b.recipe(out[0])["parts"])
+
+
+def test_store_and_words():
+    import store as S
+    assert L.allowed("data/khalid-indicators/three.json", S.BUCKET) and not L.allowed("data/market-ai.json", S.BUCKET)
+    assert L.allowed(L.PRIV + "state.json", S.PRIVATE) and not L.allowed(L.PRIV + "state.json", S.BUCKET)
+    assert B.ask_words(X.CLAIMS["fall"]) == "the S&P 500 falls 10% or more within 6 months"
+
+
+def test_whole_run():
+    """a whole night on made-up numbers, twice: the ledger only grows, a recipe is never tried twice, and nothing is written."""
+    S, d = market()
+    kept = {}
+    L.load, L.private = lambda log=print: (dict(S), []), lambda k: kept
+    B.rules = lambda log: ([dict(r, n=1) for r in __import__("brain").RL.RULES2], {"reviewed": 446, "found": 0, "notes": 0})
+    a, fa = B.main(["dry"])
+    n = len(kept["tries"])
+    b, _ = B.main(["dry"])
+    assert 1 <= n <= len(kept["tries"]) <= n + 7 and len({t["key"] for t in kept["tries"]}) == len(kept["tries"])
+    assert b["tried"]["questions"] >= a["tried"]["questions"] and {i["id"] for i in a["items"]} >= {g["id"] for g in G.G}
+    f = fa["three"]
+    assert len(f["gap"]) == len(f["v"]) and f["d0"] >= Q.dn(T.START)
+    import json
+    json.dumps(a, allow_nan=False), json.dumps(fa, allow_nan=False), json.dumps(kept, allow_nan=False)
+
+
+if __name__ == "__main__":
+    for n, f in list(globals().items()):
+        if n.startswith("test_"):
+            f()
+            print("ok", n, flush=True)

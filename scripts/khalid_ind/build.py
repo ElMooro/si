@@ -1,0 +1,266 @@
+#!/usr/bin/env python3
+"""build - every night: today's reading of each indicator written from Khalid's notes, its tested record, and a few new ones the AI
+writes and tests by itself (Khalid, 2026-12-28: "ai should try to develop new indicators based solely on my brain notes and put
+them under khalid on chart"). Free: it runs on GitHub's machine and starts nothing on AWS. "dry" as an argument writes nothing.
+
+Public: data/khalid-indicators.json (names, words made from the formulas, readings, records) and one file of daily readings per
+indicator. Private (khalid-ind/): the ledger of every idea tried, and each day's reading as it was published, which is what an
+indicator is graded on from the day it was written. No note and no part of one is read here: only rules."""
+from __future__ import annotations
+
+from concurrent.futures import ProcessPoolExecutor
+from datetime import datetime, timezone
+import sys
+import time
+
+import numpy as np
+
+import load as L
+import atoms as A
+import gauges as GG
+import propose as X
+import trial as T
+import series as Q
+
+STATE = L.PRIV + "state.json"
+KIND = {"dip": "danger", "fall": "danger", "rise": "chance", "dollar": "chance", "gold": "chance", "tech": "chance", "yields": "chance"}
+SHORT = {"spx": "S&P 500", "ndx": "Nasdaq 100", "small": "small companies", "eem": "emerging markets", "hsi": "Hong Kong", "nikkei": "Japan", "dax": "Germany", "banks": "banks", "staples": "staples",
+         "cyclical": "cyclicals", "industry": "industrials", "utilities": "utilities", "semis": "chips", "energy": "energy", "homes": "real estate", "bond": "Treasuries", "longbond": "long Treasuries", "y3m": "3-month yield",
+         "y2": "2-year yield", "y5": "5-year yield", "y10": "10-year yield", "y30": "30-year yield", "fed": "Fed rate", "real10": "real yield", "hopes": "expected inflation", "hy": "junk spread", "ccc": "CCC spread",
+         "ig": "company spread", "baa": "Baa spread", "cp": "commercial paper", "vix": "VIX", "vix3m": "3-month VIX", "bondvol": "bond swings", "fxvol": "dollar swings", "swings": "stock swings", "dxy": "dollar", "jpy": "yen",
+         "aud": "Aussie dollar", "krw": "won", "cny": "yuan", "chf": "Swiss franc", "fedassets": "Fed balance sheet", "tga": "Treasury cash", "rrp": "cash at the Fed", "reserves": "bank reserves", "netliq": "Fed liquidity",
+         "claims": "jobless claims", "credit": "bank credit", "jobless": "jobless rate", "jobless3": "jobless rate", "jobs": "job growth", "cpi": "inflation", "corecpi": "core inflation", "permits": "permits", "starts": "housing starts",
+         "output": "factory output", "orders": "goods orders", "mood": "consumer mood", "sales": "retail sales", "m2": "money supply", "gold": "gold", "silver": "silver", "copper": "copper", "oil": "oil", "btc": "bitcoin"}
+ORDER = {"edge": 0, "held": 1, "hint": 2, "short": 3, "none": 4}
+SPAN = {63: "3 months", 126: "6 months", 252: "a year"}
+MOST, PER_CLAIM_FIRST = 12, 3                      # AI-written ones shown at once; how many a claim may send to the unseen years on the first night
+
+
+def short(x):
+    a, s, b = A.split(x)
+    return SHORT[a] if not s else "%s %s %s" % (SHORT[a], "/" if s == "/" else "minus", SHORT[b])
+
+
+def ask_words(c):
+    n = {"spx": "the S&P 500", "dxy": "the dollar index", "gold": "gold", "ndx/spx": "the Nasdaq 100 against the S&P 500", "y10": "the 10-year Treasury yield"}[c["of"]]
+    s = {252: "12 months"}.get(c["n"], SPAN[c["n"]])
+    if c["what"].startswith("fall"):
+        return "%s falls %s%% or more within %s" % (n, c["what"][4:], s)
+    return "%s over the next %s" % (n, s)
+
+
+def recipe_key(r):
+    return "%s>%s:%s:%d:%s" % (r["claim"]["of"], r["claim"]["what"], r["how"], r["claim"]["n"], ",".join(sorted(A.key(p) for p in r["parts"])))
+
+
+def rules(log):
+    """his ideas as rules: the reviewed ones and those the market AI has found in his newer notes. -> (rules, counts)"""
+    import brain as B
+    import store as S
+    out = [dict(r, n=1) for r in B.RL.RULES2]
+    kept = S.get(B.KEPT, S.PRIVATE) or {}
+    new = [r for r in (kept.get("rules") or {}).values() if r.get("expr") and r.get("target") and r.get("dir")]
+    for r in new:
+        out.append({"expr": r["expr"], "target": r["target"], "dir": r["dir"], "n": r.get("n") or 1})
+    log("rules: %d reviewed, %d found by reading notes (%s notes read)" % (len(B.RL.RULES2), len(new), kept.get("read")))
+    return out, {"reviewed": len(B.RL.RULES2), "found": len(new), "notes": int(kept.get("read") or 0)}
+
+
+def whole(desk, pool):
+    """every idea of one kind at once, each weighing as much as he comes back to it. -> 0..100 each day, how many genes"""
+    P = np.array([desk.place(z["part"]) for z in pool])
+    w = np.array([z["w"] for z in pool])[:, None]
+    ok = np.isfinite(P)
+    tot = (ok * w).sum(0)
+    v = np.where(tot >= .4 * w.sum(), (np.where(ok, P, 0) * w).sum(0) / np.maximum(tot, 1e-9), np.nan)
+    return A.place(v), P
+
+
+D = None                                            # the desk, shared with the worker processes
+
+
+def _judge(a):
+    v, claim = a
+    return T.judge(v, D.raw(claim["of"]), D.days, claim, Q.dn(T.SPLIT), Q.dn(T.START))
+
+
+def _breed(a):
+    c, pool, seed = a
+    b = X.Breeder(D, X.CLAIMS[c], pool, Q.dn(T.START), Q.dn(T.SPLIT), seed)
+    out = []
+    for k in b.breed()[:120]:
+        r = b.recipe(k)
+        out.append((r, A.blend(D, r)[0]))
+    return c, out
+
+
+def alike(u, v):
+    m = np.isfinite(u) & np.isfinite(v)
+    return m.sum() > 500 and abs(np.corrcoef(u[m], v[m])[0, 1]) > .7
+
+
+def spells_of(v, claim, days):
+    """the times it went high since 1996, and what came of each: [[day, 1 it happened / 0 it did not / None too soon]]"""
+    y = T.outcome(D.raw(claim["of"]), claim)
+    on = np.isfinite(v) & (v >= T.HIGH) & (days >= Q.dn(T.START))
+    out = []
+    for i in T.spells(on, days):
+        z = y[i]
+        out.append([int(days[i]), None if not np.isfinite(z) else int(z > .5) if claim["what"].startswith("fall") else int(z > 0)])
+    return out
+
+
+def live(day_reading, claim, days):
+    """graded on the readings as published, from the day it was written: {days, first, order} once enough days have run out."""
+    if not day_reading:
+        return None
+    y = T.outcome(D.raw(claim["of"]), claim)
+    at = {int(d): i for i, d in enumerate(days)}
+    g = [(float(r), y[at[int(d)]]) for d, r in day_reading.items() if int(d) in at and np.isfinite(y[at[int(d)]])]
+    out = {"days": len(g), "since": min(int(d) for d in day_reading)}
+    if len(g) >= 126:
+        a, b = np.array([z[0] for z in g]), np.array([z[1] for z in g])
+        f = claim["what"].startswith("fall")
+        if not f or (b.sum() > 5 and (1 - b).sum() > 5):
+            out["order"] = round(float(T.order(a * claim["dir"], b, f)), 1)
+    return out
+
+
+def main(argv):
+    global D
+    dry, t0, log = "dry" in argv, time.time(), lambda *a: print(*a, flush=True)
+    ser, notes = L.load(log)
+    if "px:SPY" not in ser:
+        raise SystemExit("no S&P 500 closes today: nothing written, yesterday's stays")
+    days = ser["px:SPY"].t
+    D = A.Desk(ser, days)
+    R, count = rules(log)
+    G = X.genes(R)
+    log("genes: " + ", ".join("%s %d" % (c, len(v)) for c, v in G.items()))
+    st = L.private(STATE)
+    st.setdefault("tries", []), st.setdefault("bred", []), st.setdefault("born", {}), st.setdefault("said", {}), st.setdefault("genes", {})
+    today, stamp = int(days[-1]), datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    items = []
+    for w in GG.WHOLE:
+        pool = list(G[w["of"]].values())
+        v, P = whole(D, pool)
+        top = sorted(range(len(pool)), key=lambda i: -(pool[i]["w"] if np.isfinite(P[i, -1]) else 0))[:12]
+        items.append(dict(w, by="notes", v=v, asks=GG.ASK[w["kind"]], ideas=len({k for z in pool for k in z["from"]}), n_parts=len(pool), parts=[dict(pool[i]["part"], w=round(pool[i]["w"], 1)) for i in top], how="avg"))
+    for g in GG.G:
+        v, _ = A.blend(D, dict(g, how=g["how"]))
+        items.append(dict(g, by="notes", v=v, asks=GG.ASK[g["kind"]], ideas=len(g["from"]), n_parts=len(g["parts"])))
+
+    # the AI's own: one kind of question a night, and at once every kind his newest notes say something new about
+    born_genes = {c: sorted(v) for c, v in G.items()}
+    fresh = [c for c in G if st["genes"].get(c) is not None and set(born_genes[c]) - set(st["genes"][c])]
+    first = not st["genes"]
+    turn = list(X.CLAIMS)[today % len(X.CLAIMS)]
+    todo = list(X.CLAIMS) if first else sorted(set(fresh) | ({turn} if st.get("last") != today else set()))      # a second run on the same day asks nothing twice
+    st["last"] = today
+    st["genes"] = born_genes
+    tried = {t["key"] for t in st["tries"]}
+    old = [(r, A.blend(D, r)[0]) for r in st["bred"]]
+    seen_v = {}
+    for t in st["tries"]:
+        if t.get("recipe"):
+            seen_v.setdefault(t["claim"], []).append(A.blend(D, t["recipe"])[0])
+    new = []
+    with ProcessPoolExecutor(4) as ex:
+        for c, out in ex.map(_breed, [(c, list(G[c].values()), today * 7 + i) for i, c in enumerate(todo)]):
+            room = PER_CLAIM_FIRST if first else 1
+            for r, v in out:
+                if room <= 0:
+                    break
+                if recipe_key(r) in tried or r["fit"] < 53 or any(alike(v, u) for u in seen_v.get(c, [])):
+                    continue
+                r.update(kind=KIND[c], ask=c, born=today)
+                seen_v.setdefault(c, []).append(v)
+                new.append((r, v))
+                room -= 1
+        log("the AI wrote %d new (%s)" % (len(new), ", ".join(todo)))
+        # every question of every indicator goes through the same test
+        work = [(i["v"], q) for i in items for q in i["asks"]] + [(v, r["claim"]) for r, v in old + new]
+        res = list(ex.map(_judge, work, chunksize=2))
+    for (r, v), j in zip(new, res[-len(new):] if new else []):
+        st["tries"].append({"key": recipe_key(r), "claim": r["ask"], "on": today, "late": j["late"] and j["late"]["p"], "recipe": {k: r[k] for k in ("how", "claim", "parts", "from", "kind", "ask", "born", "fit")}})
+    nf = sum(len(i["asks"]) for i in items)
+    ps = [j["late"] and j["late"]["p"] for j in res[:nf]] + [t["late"] for t in st["tries"]] + [None] * GG.SEEN_WHILE_WRITING
+    cut = T.bar(ps)
+    log("%d questions put to the unseen years in all; the bar is p <= %s" % (len(ps), cut))
+
+    k, shown = 0, []
+    for i in items:
+        rec = []
+        for q in i.pop("asks"):
+            j = res[k]
+            k += 1
+            rec.append({"ask": ask_words(q), "claim": q, "verdict": T.verdict(j, cut), **j})
+        rec.sort(key=lambda z: (ORDER[z["verdict"]], (z["late"] or {}).get("p") or 1))
+        turned = all(z["early"] and z["late"] and z["early"]["order"] < 45 and z["late"]["order"] < 48 for z in rec)
+        shown.append(dict(i, records=rec, verdict=rec[0]["verdict"], **({"turned": True} if turned else {})))
+    mine = []
+    for n, (r, v) in enumerate(old + new):
+        j = res[nf + n]
+        ver = T.verdict(j, cut)
+        nm = " + ".join(short(p["x"]) for p in r["parts"])
+        mine.append({"id": "ai" + format(abs(hash_(recipe_key(r))) % 16 ** 6, "06x"), "name": "AI: " + nm, "kind": r["kind"], "how": r["how"], "by": "ai", "born": r["born"], "from": r["from"], "ideas": len(r["from"]),
+                     "idea": ("Your AI put together conditions your notes speak of: " + "; ".join(A.words(p) for p in r["parts"]) + ". " + ("It counts only when all of them come together." if r["how"] == "all" else "It counts how many of them are there.")),
+                     "parts": r["parts"], "n_parts": len(r["parts"]), "v": v, "records": [{"ask": ask_words(r["claim"]), "claim": r["claim"], "verdict": ver, **j}], "verdict": ver, "recipe": r})
+    mine = [m for m in mine if m["verdict"] in ("edge", "held", "hint")]
+    mine.sort(key=lambda m: (ORDER[m["verdict"]], m["records"][0]["late"]["p"]))
+    st["bred"] = [{k2: m["recipe"][k2] for k2 in ("how", "claim", "parts", "from", "kind", "ask", "born", "fit")} for m in mine[:MOST]]
+    shown += mine[:MOST]
+
+    doc = {"version": "1.0.0", "as_of": Q.ds(today), "generated_at": stamp, "high": T.HIGH, "split": T.SPLIT, "missing": notes[:12],
+           "source": count, "tried": {"questions": len(ps), "ai": len(st["tries"]), "ai_tonight": len(new), "bar": cut,
+                                      "ai_kept": len(st["bred"]), "ai_failed": len(st["tries"]) - len(st["bred"])}, "items": []}
+    keep = np.flatnonzero(days >= Q.dn(T.START))
+    files = {}
+    for i in shown:
+        v = i.pop("v")
+        i.pop("recipe", None), i.pop("of", None)
+        i.setdefault("born", st["born"].setdefault(i["id"], today))
+        c = i["records"][0]["claim"]
+        said = st["said"].setdefault(i["id"], {})
+        if np.isfinite(v[-1]):
+            said.setdefault(str(today), round(float(v[-1]), 1))
+        ok = np.flatnonzero(np.isfinite(v))
+        if not len(ok):
+            log("no reading:", i["id"])
+            continue
+        yr = v[max(0, ok[-1] - 252)]
+        for p in i["parts"]:
+            q = {z: p[z] for z in ("x", "op", "want", "n") if z in p}
+            a, b = D.value(q)[-1], D.place(q)[-1]
+            p.update(words=A.words(q), now=None if not np.isfinite(a) else round(float(a), 2), place=None if not np.isfinite(b) else round(float(b)), unit="%" if q["op"] != "level" and A.unit(q["x"]) == "price" or q["x"] in A_YEARLY else "pts")
+        i["today"] = {"d": int(days[ok[-1]]), "v": round(float(v[ok[-1]]), 1), "year": None if not np.isfinite(yr) else round(float(yr), 1)}
+        i["live"] = live(said, c, days)
+        i["claims"] = [r.pop("claim") for r in i["records"]]
+        files[i["id"]] = {"id": i["id"], "as_of": Q.ds(today), "d0": int(days[keep[0]]), "gap": [0] + [int(x) for x in np.diff(days[keep])],
+                          "v": [None if not np.isfinite(x) else round(float(x), 1) for x in v[keep]], "spells": spells_of(v, c, days)}
+        doc["items"].append(i)
+    doc["items"].sort(key=lambda i: (ORDER[i["verdict"]], i["id"] != "braindanger", (i["records"][0]["late"] or {}).get("p") or 1))
+    for i in doc["items"]:
+        r = i["records"][0]
+        f = lambda z: "-" if not z else "%s p %s, high %s usual %s, %s times" % (z["order"], z["p"], z["high"], z["usual"], z["times"])
+        log("%-12s %-5s %5.1f | %s | %s | %s" % (i["id"], i["verdict"], i["today"]["v"], r["ask"], f(r["early"]), f(r["late"])))
+    if not dry:
+        for key, f in files.items():
+            L.put(L.PUB[1] + key + ".json", f)
+        L.put(STATE, st, private=True)
+        L.put(L.PUB[0], doc)
+    log("%s, %d s" % ("dry run, nothing written" if dry else "written", time.time() - t0))
+    return doc, files
+
+
+A_YEARLY = {"cpi", "corecpi", "permits", "starts", "output", "orders", "sales", "m2", "jobs"}
+
+
+def hash_(s):
+    import hashlib
+    return int(hashlib.sha256(s.encode()).hexdigest()[:12], 16)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
