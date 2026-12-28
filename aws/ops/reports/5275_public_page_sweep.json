@@ -1,7 +1,7 @@
 {
   "schema_version": "public-page-html-audit.v1",
-  "expected_product_release": "9ed06604cd257748cec52fc07f89386a8205ffeb",
-  "observed_at": "2026-12-28T00:48:11.585978+00:00",
+  "expected_product_release": "879ee85189cf1c1eace87dc557b922cdf5e7be18",
+  "observed_at": "2026-12-28T01:12:26.339500+00:00",
   "ok": false,
   "routes_checked": 635,
   "verified_routes": 0,
@@ -6367,7 +6367,7 @@
     }
   ],
   "operation": 5275,
-  "deployment_run_id": 52196176358,
+  "deployment_run_id": 52198766511,
   "aws_sdk_calls": 0,
-  "check_finished_at": "2026-12-28T00:48:11.591610+00:00"
+  "check_finished_at": "2026-12-28T01:12:26.349594+00:00"
 }
