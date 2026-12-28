@@ -108,7 +108,8 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v2.14.2"   # v2.14.2: Euronext history read a year at a time (its file holds two years at most)
+VERSION = "free-lanes.v2.14.3"   # v2.14.3: the nasdaqgiw and euronext rows get their label and provider (a missing label stopped them answering)
+# v2.14.2   # v2.14.2: Euronext history read a year at a time (its file holds two years at most)
 # v2.14.1   # v2.14.1: kind euronext (the index or listing's own daily history CSV at live.euronext.com, personal use)
 # v2.14.0   # v2.14.0: kind nasdaqgiw (Nasdaq Global Index Watch daily history, personal use), POL price and MATIC on-chain from Coin Metrics (ops 10726)
 # v2.13.6   # v2.13.6: CRYPTOCAP:BTC / CRYPTOCAP:ETH from Coin Metrics market cap (equal to TradingView within 0.07% at the same moment, ops 10721)
@@ -1653,6 +1654,8 @@ def alias_lane(s3, bucket, tv_id):
              "oecdsdmx": "OECD %s %s" % (str(e.get("flow", "")).split(",")[1].split("@")[-1] if "," in str(e.get("flow", "")) else e.get("flow"), e.get("key")),
              "bissdmx": "BIS %s %s" % (e.get("flow"), e.get("key")),
              "shiller": "Robert Shiller's monthly S&P 500 data (Yale), %s%s" % (SHILLER_FIELDS.get(e.get("field"), ""), {"Q": ", quarter ends", "Y": ", once a year"}.get(e.get("freq"), ", monthly")),
+             "nasdaqgiw": "Nasdaq Global Index Watch, the index's own daily values (%s, personal use)" % e.get("id"),
+             "euronext": "Euronext's own daily history file (%s on %s, personal use)" % (e.get("isin"), e.get("mic")),
              "weo": "IMF World Economic Outlook %s, %s, %s" % ("newest edition" if e.get("flow") == "latest" else (str(e.get("flow", "")) + ",,").split(",")[1].replace("_VINTAGE", "").replace("WEO_", ""), e.get("ind"), e.get("iso3"))}[e["kind"]]
     if e.get("scale") and e.get("scale") != 1:
         label += (", troy ounces in tonnes" if e["scale"] in (3.11034768e-05, 31.1034768) else
@@ -1660,12 +1663,12 @@ def alias_lane(s3, bucket, tv_id):
                   ", x%s to match the usual units" % ("{:,}".format(e["scale"]) if e["scale"] >= 1 else e["scale"]))
     if e.get("transform"):
         label += {"yoy": ", % change on a year", "mom": ", % change on the previous period", "qoq": ", % change on 3 months", "chg": ", change on the previous period"}[e["transform"]]
-    symbol = e.get("symbol") or e.get("target") or e.get("key") or e.get("code") or e.get("series") or e.get("indicator") or \
+    symbol = e.get("symbol") or e.get("target") or e.get("key") or e.get("code") or e.get("series") or e.get("indicator") or e.get("id") or e.get("isin") or \
         ("VX front month" if e["kind"] == "cboe_vx" else "S&P 500 " + str(e.get("field")) if e["kind"] == "shiller" else "%s:%s" % (e.get("ind"), e.get("iso3")))
     out = _doc(rows, label + ("" if e["kind"] == "fmp" else " (free)"),
                {"yahoo": "Yahoo", "fmp": "FMP", "worldbank": "World Bank", "imfdm": "IMF", "imf": "IMF", "csi": "CSI", "cni": "CNI", "stoxx": "STOXX", "cboe_vx": "Cboe", "cboeq": "Cboe",
                 "boc": "Bank of Canada", "rba": "RBA", "mof": "Japan MOF", "weo": "IMF",
-                "route": (str(e.get("target", "")).split(":", 1)[-1].split("/")[0] if str(e.get("target", "")).startswith("lib:") else str(e.get("target", "")).split(":")[0]).upper(), "imfsdmx": "IMF", "oecdsdmx": "OECD", "bissdmx": "BIS", "dbnomics": "DBnomics", "ilo": "ILO", "shiller": "Shiller (Yale)"}[e["kind"]],
+                "route": (str(e.get("target", "")).split(":", 1)[-1].split("/")[0] if str(e.get("target", "")).startswith("lib:") else str(e.get("target", "")).split(":")[0]).upper(), "imfsdmx": "IMF", "oecdsdmx": "OECD", "bissdmx": "BIS", "dbnomics": "DBnomics", "ilo": "ILO", "shiller": "Shiller (Yale)", "nasdaqgiw": "Nasdaq", "euronext": "Euronext"}[e["kind"]],
                symbol, e.get("why") or "same series under the free source's own code; latest value equal to TradingView's")
     out["name"] = e.get("name") or symbol
     return out
