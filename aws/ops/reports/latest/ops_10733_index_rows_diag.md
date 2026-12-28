@@ -1,0 +1,56 @@
+- `05:25:31` MAP|EURONEXT:ALASI|{"kind": "yahoo", "symbol": "ALASN.PA", "name": "Euronext Growth All-Share Index", "why": "same instrument on Yahoo (Yahoo's name equals the real name; ops 10361)", "accum": true}
+- `05:25:31` BANK|EURONEXT:ALASI|316 bytes 2026-12-27 22:40:07+00:00
+**Status:** success  
+**Duration:** 32.0s  
+**Finished:** 2026-12-28T05:26:03+00:00  
+
+## Log
+- `05:25:32` WARM|EURONEXT:ALASI|1s|{"ok": true, "n": 1, "filled": 1, "results": {"EURONEXT:ALASI": "bars:5:2026-12-24:ALASN.PA"}}
+- `05:25:33` SERIES|EURONEXT:ALASI|id=EURONEXT:ALASI via=None rows=1 2026-12-18..2026-12-18 source=warehouse:data/series-cache/32/32d2853892d50b8b13d98a25c6969
+- `05:25:35` SERIES|NASDAQ:ALASI|id=EURONEXT:ALASI via=None rows=1 2026-12-18..2026-12-18 source=warehouse:data/series-cache/32/32d2853892d50b8b13d98a25c6969
+- `05:25:35` MAP|EURONEXT:ALASG|null
+- `05:25:35` BANK|EURONEXT:ALASG|4094 bytes 2026-12-28 05:10:10+00:00
+- `05:25:35` WARM|EURONEXT:ALASG|0s|{"ok": true, "n": 1, "filled": 0, "results": {"EURONEXT:ALASG": "empty"}}
+- `05:25:35` SERIES|EURONEXT:ALASG|HTTP 500 b'{"id":"EURONEXT:ALASG","obs":[],"error":"no market feed for EURONEXT:ALASG and no warehouse equivalent (An error occurred (TooManyRequestsException) when calling the Invoke operation (reached max retr'
+- `05:25:37` SERIES|NASDAQ:ALASG|HTTP 500 b'{"id":"NASDAQ:ALASG","obs":[],"error":"no warehouse bars for ALASG (US:ALASG -> ALASG): An error occurred (TooManyRequestsException) when calling the Invoke operation (reached max retries: 1): Rate Ex'
+- `05:25:37` MAP|EURONEXT:ALASN|null
+- `05:25:37` BANK|EURONEXT:ALASN|4091 bytes 2026-12-28 05:22:43+00:00
+- `05:25:37` WARM|EURONEXT:ALASN|0s|{"ok": true, "n": 1, "filled": 0, "results": {"EURONEXT:ALASN": "empty"}}
+- `05:25:39` SERIES|EURONEXT:ALASN|HTTP 500 b'{"id":"EURONEXT:ALASN","obs":[],"error":"no market feed for EURONEXT:ALASN and no warehouse equivalent (An error occurred (TooManyRequestsException) when calling the Invoke operation (reached max retr'
+- `05:25:42` SERIES|NASDAQ:ALASN|HTTP 500 b'{"id":"NASDAQ:ALASN","obs":[],"error":"no warehouse bars for ALASN (US:ALASN -> ALASN): An error occurred (TooManyRequestsException) when calling the Invoke operation (reached max retries: 1): Rate Ex'
+- `05:25:42` MAP|EURONEXT:BNEW|{"kind": "yahoo", "symbol": "BNEW.AS", "name": "Euronext BeNe 40 Equal Weight", "why": "same instrument on Yahoo (Yahoo's name equals the real name; ops 10361)", "accum": true}
+- `05:25:42` BANK|EURONEXT:BNEW|396 bytes 2026-12-27 22:40:07+00:00
+- `05:25:42` WARM|EURONEXT:BNEW|0s|{"ok": true, "n": 1, "filled": 1, "results": {"EURONEXT:BNEW": "bars:5:2026-12-24:BNEW.AS"}}
+- `05:25:43` SERIES|EURONEXT:BNEW|id=EURONEXT:BNEW via=None rows=1 2026-12-18..2026-12-18 source=warehouse:data/series-cache/a4/a47ad4fe8789a1d9da172c4195e79
+- `05:25:44` SERIES|NASDAQ:BNEW|HTTP 500 b'{"id":"NASDAQ:BNEW","obs":[],"error":"no warehouse bars for BNEW (US:BNEW -> BNEW): An error occurred (TooManyRequestsException) when calling the Invoke operation (reached max retries: 1): Rate Exceed'
+- `05:25:44` MAP|EURONEXT:BNEWE|null
+- `05:25:44` BANK|EURONEXT:BNEWE|8212 bytes 2026-12-28 05:22:47+00:00
+- `05:25:44` WARM|EURONEXT:BNEWE|0s|{"ok": true, "n": 1, "filled": 0, "results": {"EURONEXT:BNEWE": "empty"}}
+- `05:25:46` SERIES|EURONEXT:BNEWE|HTTP 500 b'{"id":"EURONEXT:BNEWE","obs":[],"error":"no warehouse bars for BNEWE.AS (US:BNEWE.AS -> BNEWE-AS): An error occurred (TooManyRequestsException) when calling the Invoke operation (reached max retries: '
+- `05:25:48` SERIES|NASDAQ:BNEWE|HTTP 500 b'{"id":"NASDAQ:BNEWE","obs":[],"error":"no warehouse bars for BNEWE (US:BNEWE -> BNEWE): An error occurred (TooManyRequestsException) when calling the Invoke operation (reached max retries: 1): Rate Ex'
+- `05:25:48` MAP|OMXBALTIC:B50PI|{"kind": "yahoo", "symbol": "^B50PI", "name": "OMX Baltic Industrials Price Index", "why": "same instrument on Yahoo (same code under Yahoo's spelling; ops 10361)", "accum": true}
+- `05:25:48` BANK|OMXBALTIC:B50PI|380 bytes 2026-12-27 22:48:16+00:00
+- `05:25:49` WARM|OMXBALTIC:B50PI|0s|{"ok": true, "n": 1, "filled": 1, "results": {"OMXBALTIC:B50PI": "bars:4:2026-12-23:^B50PI"}}
+- `05:25:50` SERIES|OMXBALTIC:B50PI|id=OMXBALTIC:B50PI via=None rows=1 2026-12-18..2026-12-18 source=warehouse:data/series-cache/b2/b2bbd09121bac3642f027d3c64e17
+- `05:25:51` SERIES|NASDAQ:B50PI|id=OMXBALTIC:B50PI via=None rows=1 2026-12-18..2026-12-18 source=warehouse:data/series-cache/b2/b2bbd09121bac3642f027d3c64e17
+- `05:25:51` MAP|OMXBALTIC:B55PI|null
+- `05:25:51` BANK|OMXBALTIC:B55PI|94286 bytes 2026-12-28 05:22:51+00:00
+- `05:25:51` WARM|OMXBALTIC:B55PI|0s|{"ok": true, "n": 1, "filled": 0, "results": {"OMXBALTIC:B55PI": "empty"}}
+- `05:25:52` SERIES|OMXBALTIC:B55PI|id=NASDAQ:B55PI via=None rows=6888 2000-01-03..2026-12-23 source=warehouse:data/series-cache/74/74043c1bc3da0934975956e7daedd
+- `05:25:52` SERIES|NASDAQ:B55PI|id=NASDAQ:B55PI via=None rows=6888 2000-01-03..2026-12-23 source=warehouse:data/series-cache/74/74043c1bc3da0934975956e7daedd
+- `05:25:52` MAP|OMXBALTIC:B55GI|{"kind": "yahoo", "symbol": "^B55GI", "name": "OMX Baltic Basic Materials Gross Index", "why": "same instrument on Yahoo (same code under Yahoo's spelling; ops 10361)", "accum": true}
+- `05:25:52` BANK|OMXBALTIC:B55GI|335 bytes 2026-12-27 22:48:16+00:00
+- `05:25:53` WARM|OMXBALTIC:B55GI|0s|{"ok": true, "n": 1, "filled": 1, "results": {"OMXBALTIC:B55GI": "bars:4:2026-12-23:^B55GI"}}
+- `05:25:53` SERIES|OMXBALTIC:B55GI|id=OMXBALTIC:B55GI via=None rows=1 2026-12-18..2026-12-18 source=warehouse:data/series-cache/0f/0f66e60254cbd0593b9dac8e1fbbd
+- `05:25:55` SERIES|NASDAQ:B55GI|id=OMXBALTIC:B55GI via=None rows=1 2026-12-18..2026-12-18 source=warehouse:data/series-cache/0f/0f66e60254cbd0593b9dac8e1fbbd
+- `05:25:55` MAP|OMXBALTIC:OMXB10|{"kind": "yahoo", "symbol": "^OMXB10", "name": "OMX Baltic 10", "why": "same instrument on Yahoo (same code under Yahoo's spelling; ops 10361)", "accum": true}
+- `05:25:55` BANK|OMXBALTIC:OMXB10|349 bytes 2026-12-27 22:48:16+00:00
+- `05:25:55` WARM|OMXBALTIC:OMXB10|0s|{"ok": true, "n": 1, "filled": 1, "results": {"OMXBALTIC:OMXB10": "bars:4:2026-12-23:^OMXB10"}}
+- `05:25:55` SERIES|OMXBALTIC:OMXB10|id=OMXBALTIC:OMXB10 via=None rows=1 2026-12-18..2026-12-18 source=warehouse:data/series-cache/fb/fb7fd96ba316f92736780ed78531b
+- `05:25:57` SERIES|NASDAQ:OMXB10|id=OMXBALTIC:OMXB10 via=None rows=1 2026-12-18..2026-12-18 source=warehouse:data/series-cache/fb/fb7fd96ba316f92736780ed78531b
+- `05:25:57` MAP|OMXHEX:HX302010GI|null
+- `05:25:57` BANK|OMXHEX:HX302010GI|25223 bytes 2026-12-28 05:22:55+00:00
+- `05:25:57` WARM|OMXHEX:HX302010GI|0s|{"ok": true, "n": 1, "filled": 0, "results": {"OMXHEX:HX302010GI": "empty"}}
+- `05:25:59` SERIES|OMXHEX:HX302010GI|HTTP 500 b'{"id":"OMXHEX:HX302010GI","obs":[],"error":"no warehouse bars for HX302010GI.HE (US:HX302010GI.HE -> HX302010GI-HE): An error occurred (TooManyRequestsException) when calling the Invoke operation (rea'
+- `05:26:02` SERIES|NASDAQ:HX302010GI|HTTP 500 b'{"id":"NASDAQ:HX302010GI","obs":[],"error":"no warehouse bars for HX302010GI (US:HX302010GI -> HX302010GI): An error occurred (TooManyRequestsException) when calling the Invoke operation (reached max '
+- `05:26:03` ✅ done
