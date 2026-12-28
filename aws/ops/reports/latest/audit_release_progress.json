@@ -1,14 +1,24 @@
 {
-  "observed_at": "2026-12-28T16:19:52.043601+00:00",
+  "observed_at": "2026-12-28T16:22:37.977282+00:00",
   "runs": [
+    {
+      "id": 52335780119,
+      "path": ".github/workflows/pages.yml",
+      "head_sha": "87a14f3e939260ea522f0af715df99150531347d",
+      "status": "pending",
+      "conclusion": null,
+      "created_at": "2026-12-28T16:21:53Z",
+      "updated_at": "2026-12-28T16:21:54Z",
+      "jobs": []
+    },
     {
       "id": 52335277094,
       "path": ".github/workflows/pages.yml",
       "head_sha": "79f283caa6fb53ad24ffbcb52321c2619f15339c",
-      "status": "pending",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "cancelled",
       "created_at": "2026-12-28T16:19:06Z",
-      "updated_at": "2026-12-28T16:19:07Z",
+      "updated_at": "2026-12-28T16:21:54Z",
       "jobs": []
     },
     {
@@ -89,17 +99,17 @@
             {
               "number": 7,
               "name": "Frontend + worker behavioural tests",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-28T16:19:08Z",
-              "completed_at": null
+              "completed_at": "2026-12-28T16:22:35Z"
             },
             {
               "number": 8,
               "name": "Public page source syntax and regression gate",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-28T16:22:35Z",
               "completed_at": null
             },
             {
@@ -321,16 +331,6 @@
           ]
         }
       ]
-    },
-    {
-      "id": 52333950898,
-      "path": ".github/workflows/pages.yml",
-      "head_sha": "a74ac9f8381be9b939cc19d4ee8eed033a6cff76",
-      "status": "completed",
-      "conclusion": "cancelled",
-      "created_at": "2026-12-28T16:11:52Z",
-      "updated_at": "2026-12-28T16:14:55Z",
-      "jobs": []
     },
     {
       "id": 34312891397,
