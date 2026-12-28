@@ -12,6 +12,10 @@ const { bring } = require('./bigfile');
 // The one model this app may fetch. The record can't name another file: a bigger one needs his word and a new app.
 const MODEL = { name: 'coder7b', file: 'qwen2.5-coder-7b-instruct-q4_k_m.gguf', size: 4683073536, sha256: '509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c',
   url: 'https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/main/qwen2.5-coder-7b-instruct-q4_k_m.gguf' };
+// What it learned: a small file laid on top of the model (scripts/code_ai/loop.py). The record names the newest one that won its comparison;
+// it is only numbers for the same model, small, from his own private store, and it counts only with the fingerprint the record gave.
+const isLay = (v) => !!(v && /^round \d{1,4}$/.test(v.name) && /^[0-9a-f]{64}$/.test(v.sha256) && v.size > 1e6 && v.size < 4e8 && /^https:\/\/justhodl-ai[a-z0-9.-]*\.amazonaws\.com\/code-ai\/versions\//.test(v.url));
+const layFile = (v) => `version-${v.sha256.slice(0, 16)}.gguf`;
 const GB = 1024 ** 3, CTX = 6144, STOPS = ['<|im_end|>', '<|endoftext|>'];
 const RULE = { memoryGb: 11, diskGb: 15, freeGb: .15, freeMs: 60000, settleMs: 120000, gentleFreeGb: 1.5, startFreeGb: 4.5, tightFreeGb: .8, gentleStartGb: 2.2, awayFreeGb: .5, roomFreeGb: 5, plentyGb: 7, tightMs: 60 * 60000, fullMs: 5 * 60000, readMbS: 500, lagMs: 1500, lags: 5, slowest: .7, low: .35, enough: .45, awayS: 600, atS: 120, busyAt: .3, busyAway: .65, coolMs: 10 * 60000, breakMs: 5 * 60000, restAt: .8, restAway: .12, unloadMs: 5 * 60000, syncMs: 10 * 60000, sendN: 30, lookMs: 1500 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -39,7 +43,7 @@ class Coding {
     this.file = path.join(dir, 'practice.json');
     let d = {}; try { d = JSON.parse(fs.readFileSync(this.file, 'utf8')); } catch (e) { /* first time, or a file cut short: it starts again */ }
     this.pc = /^[0-9a-f]{12}$/.test(d.pc) ? d.pc : crypto.randomBytes(6).toString('hex');
-    this.out = Array.isArray(d.out) ? d.out : []; this.units = (d.units || []).filter(isUnit); this.auto = !!d.auto; this.today = d.today; this.total = d.total || 0; this.noCard = !!d.noCard;
+    this.out = Array.isArray(d.out) ? d.out : []; this.units = (d.units || []).filter(isUnit); this.auto = !!d.auto; this.today = d.today; this.total = d.total || 0; this.noCard = !!d.noCard; this.lay = isLay(d.lay) ? d.lay : null;
   }
 
   // ---- what the page and the menu see and do
@@ -55,13 +59,13 @@ class Coding {
   }
   state() {
     return { ...this.at, on: this.on(), gentle: this.gentle(), pc: this.pc, name: this.name, today: this.count(), total: this.total || 0, left: this.units.length, unsent: this.out.length, speed: +(this.speed || 0).toFixed(1), card: this.card ? this.card.name : null, cooling: this.now() < this.coolUntil,
-      modelGb: +(this.model.size / 1e9).toFixed(1), free: +(this.os.freemem() / GB).toFixed(1), ram: Math.round(this.os.totalmem() / GB), needs: this.needs(), top: this.top, again: this.fullUntil > this.now() ? this.fullUntil : 0, here: fs.existsSync(path.join(this.dir, this.model.file + '.ok')), peers: this.peers };
+      modelGb: +(this.model.size / 1e9).toFixed(1), free: +(this.os.freemem() / GB).toFixed(1), ram: Math.round(this.os.totalmem() / GB), needs: this.needs(), top: this.top, again: this.fullUntil > this.now() ? this.fullUntil : 0, here: fs.existsSync(path.join(this.dir, this.model.file + '.ok')), peers: this.peers, version: this.server ? this.server.lay ? this.server.lay.name : '' : this.lay ? this.lay.name : '' };
   }
   day() { return new Date(this.now()).toDateString(); }
   count() { return this.today && this.today.day === this.day() ? this.today.n : 0; }
   say(at) { const s = JSON.stringify(at); this.at = at; if (s !== this.was) { this.was = s; try { this.onChange(this.state()); } catch (e) { /* the window is closing */ } } }
   left() { return this.units.filter((u) => !this.busy.has(u.u)); }
-  keep() { fs.mkdirSync(this.dir, { recursive: true }); fs.writeFileSync(this.file + '.new', JSON.stringify({ pc: this.pc, auto: this.auto, units: this.units, out: this.out, today: this.today, total: this.total, noCard: this.noCard })); fs.renameSync(this.file + '.new', this.file); }
+  keep() { fs.mkdirSync(this.dir, { recursive: true }); fs.writeFileSync(this.file + '.new', JSON.stringify({ pc: this.pc, auto: this.auto, units: this.units, out: this.out, today: this.today, total: this.total, noCard: this.noCard, lay: this.lay })); fs.renameSync(this.file + '.new', this.file); }
 
   start() { this.sweep(); this.beat = setInterval(() => this.tick(), 1000); if (this.beat.unref) this.beat.unref(); this.loop = this.run().catch((e) => this.log(`coding practice ended: ${e && e.stack}`)); return this; }
   poke() { for (const f of [...this.sleepers]) f(); }
@@ -146,13 +150,13 @@ class Coding {
     let h; try { h = await fs.promises.open(file, 'r'); const b = Buffer.allocUnsafe(8 << 20), t0 = this.now(); let n = 0; for (;;) { const { bytesRead } = await h.read(b, 0, b.length, n); if (!bytesRead) return true; n += bytesRead; if (this.quick()) return false; const wait = n / (this.R.readMbS * 1e3) - (this.now() - t0); if (wait > 5) await sleep(wait); } } catch (e) { return true; } finally { if (h) await h.close().catch(() => {}); }
   }
   async port() { return new Promise((r, no) => { const s = net.createServer(); s.on('error', no); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => r(p)); }); }); }
-  async open(file) {
+  async open(file, lay = null) {
     const card = this.noCard ? null : await this.cards(), away = this.away(), careful = this.careful(), tight = !card && this.os.freemem() < this.R.startFreeGb * GB, slots = tight ? 1 : slotsFor(card, this.os.totalmem() / GB, careful), port = await this.port(), key = crypto.randomBytes(24).toString('hex');
     if (tight && !await this.readIn(file)) return null;
     const few = careful && !card ? ['-t', String(threadsFor(this.os.cpus().length, away))] : [];
-    const args = ['-m', file, '-c', String(CTX * slots), '-np', String(slots), ...few, '--host', '127.0.0.1', '--port', String(port), ...(card ? ['-dev', card.id, '-ngl', '99'] : ['-dev', 'none', '-ngl', '0']), ...(tight ? ['-fa', 'on', '-ctk', 'q8_0', '-ctv', 'q8_0'] : []), '-fit', 'off', '--no-webui', '--offline'];
+    const args = ['-m', file, ...(lay ? ['--lora', lay.at] : []), '-c', String(CTX * slots), '-np', String(slots), ...few, '--host', '127.0.0.1', '--port', String(port), ...(card ? ['-dev', card.id, '-ngl', '99'] : ['-dev', 'none', '-ngl', '0']), ...(tight ? ['-fa', 'on', '-ctk', 'q8_0', '-ctv', 'q8_0'] : []), '-fit', 'off', '--no-webui', '--offline'];
     const p = this.spawn(this.exe(), args, { windowsHide: true, cwd: this.runtime, stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, LLAMA_API_KEY: key } });
-    const S = this.server = { p, port, key, slots, careful, tight, way: (card ? 'c' : tight ? 't' : 'p') + slots + few.join(''), away, card, born: this.now(), dead: false, ready: 0, tail: '', stops: new Set() };
+    const S = this.server = { p, port, key, lay, slots, careful, tight, way: (card ? 'c' : tight ? 't' : 'p') + slots + few.join(''), away, card, born: this.now(), dead: false, ready: 0, tail: '', stops: new Set() };
     if (p.stderr) p.stderr.on('data', (b) => { S.tail = (S.tail + b).slice(-600); });
     p.on('error', (e) => { S.dead = true; S.tail += e.message; }); p.on('exit', () => { S.dead = true; if (this.server === S) this.server = null; });
     if (p.pid) { try { this.os.setPriority(p.pid, careful ? 19 : 10); } catch (e) { this.log(`coding practice priority: ${e.message}`); } fs.writeFileSync(path.join(this.dir, 'running.json'), JSON.stringify({ pid: p.pid, exe: this.exe() })); }
@@ -191,11 +195,12 @@ class Coding {
   async trade(t, want) {
     this.synced = t;
     const some = this.out.slice(0, 40), drop = this.back ? this.units.map((u) => u.u).slice(0, 300) : [];
-    const r = await this.mail({ pc: this.pc, answers: some, want, drop, computer: { name: this.name, app: `${this.version} f${(this.os.freemem() / GB).toFixed(1)} j${this.power.own ? this.power.own().toFixed(1) : '?'}${this.away() ? ' a' : ''}`, on: this.on(), stage: this.at.stage, why: this.at.why || '', model: this.model.name, sha256: this.model.sha256, cores: this.os.cpus().length, gb: Math.round(this.os.totalmem() / GB), card: this.card ? this.card.name : '', cardGb: this.card ? Math.round(this.card.mb / 1024) : 0, speed: +(this.speed || 0).toFixed(1), today: this.count(), total: this.total } });
+    const r = await this.mail({ pc: this.pc, answers: some, want, drop, computer: { name: this.name, app: `${this.version} f${(this.os.freemem() / GB).toFixed(1)} j${this.power.own ? this.power.own().toFixed(1) : '?'}${this.away() ? ' a' : ''}`, on: this.on(), stage: this.at.stage, why: this.at.why || '', model: this.model.name + (this.server && this.server.lay ? ' ' + this.server.lay.name : ''), sha256: this.model.sha256, cores: this.os.cpus().length, gb: Math.round(this.os.totalmem() / GB), card: this.card ? this.card.name : '', cardGb: this.card ? Math.round(this.card.mb / 1024) : 0, speed: +(this.speed || 0).toFixed(1), today: this.count(), total: this.total } });
     if (!r || !r.ok || !r.doc) { this.synced = t - this.R.syncMs + 60000; return; }
     const sent = new Set(some.map((a) => a.u)); this.out = this.out.filter((a) => !sent.has(a.u));
     if (drop.length) { this.units = []; this.back = false; }
     if (typeof r.doc.auto === 'boolean' && r.doc.auto !== this.auto) { this.auto = r.doc.auto; this.synced = 0; }
+    if (r.doc.version === null) this.lay = null; else if (isLay(r.doc.version)) this.lay = r.doc.version;
     if (Array.isArray(r.doc.computers)) this.peers = r.doc.computers.filter((c) => c && c.pc !== this.pc).slice(0, 12);
     const have = new Set([...this.units, ...this.out].map((u) => u.u));
     for (const u of Array.isArray(r.doc.units) ? r.doc.units : []) if (isUnit(u) && !have.has(u.u)) this.units.push(u);
@@ -211,6 +216,7 @@ class Coding {
         if (!this.on() || no) { this.unload(); this.say(no || { stage: 'off' }); await this.rest(no ? 10 * 60000 : 5 * 60000); continue; }
         const file = await this.model_();
         if (!file) { await this.rest(15000); continue; }
+        const lay = await this.lay_();
         if (!this.units.length) { await this.sync(this.out.length > 0); if (!this.units.length) { this.unload(); this.say({ stage: 'waiting' }); await this.rest(60000); } continue; }
         // while he is away Windows can put his idle programs aside, so far less has to be free; the moment he is back it makes room again
         const why = this.quick() || (this.gentle() ? await this.inHisWay() : '') || (!this.server && this.os.freemem() < this.needs() * GB ? 'memory' : '');
@@ -225,7 +231,8 @@ class Coding {
         const S = this.server;
         if (S && !S.card && (S.careful !== this.careful() || S.careful && S.away !== this.away() && (S.away || this.now() - S.born > 10 * 60000))) { this.unload(); continue; }
         if (S && S.tight && this.now() - S.born > this.R.tightMs) { if (this.os.freemem() > this.R.roomFreeGb * GB) { this.unload(); continue; } }   // room again: back to several questions at a time
-        if (!S) { this.say({ stage: 'starting' }); if (!await this.open(file)) continue; }
+        if (S && (S.lay ? S.lay.sha256 : '') !== (lay ? lay.sha256 : '')) { this.unload(); continue; }                 // a newer version of itself: from here on that one answers
+        if (!S) { this.say({ stage: 'starting' }); if (!await this.open(file, lay)) continue; }
         await this.stretch(this.server); faults = 0;
       } catch (e) {
         this.log(`coding practice: ${e && e.message}`); this.unload();
@@ -265,6 +272,18 @@ class Coding {
     this.slow = usual.length >= 12 && a.speed < mid * .5 ? this.slow + 1 : 0;
     if (this.slow >= 3 * S.slots) this.hot('slow'); else if (!this.slow) this.best = [...this.best, [S.way, a.speed]].slice(-90);
   }
+  // -> what is laid on top of the model, or null. When the newest can't be fetched now, the one that is here goes on; it is tried again in an hour.
+  async lay_() {
+    const v = this.lay, have = (x) => { try { return x && fs.readFileSync(path.join(this.dir, layFile(x) + '.ok'), 'utf8') === x.sha256 ? { ...x, at: path.join(this.dir, layFile(x)) } : null; } catch (e) { return null; } };
+    if (!v) return (this.worn = null);
+    let got = have(v);
+    if (!got && this.now() > (this.layAgain || 0)) {
+      try { if (await bring({ fetch: this.fetch, what: { url: v.url, file: layFile(v), sha256: v.sha256, size: v.size }, dir: this.dir, go: () => this.alive && this.on(), log: this.log, wait: this.R.waitMs, tries: 4 })) got = have(v); } catch (e) { this.layAgain = this.now() + 3600000; this.synced = 0; }
+      if (got) { this.log(`coding practice: ${v.name} of the model is here`); for (const f of fs.readdirSync(this.dir)) if (/^version-[0-9a-f]{16}\.gguf/.test(f) && !f.startsWith(layFile(v))) { try { fs.rmSync(path.join(this.dir, f), { force: true }); } catch (e) { /* still in use: next time */ } } }
+    }
+    if (got) this.worn = got;
+    return got || (this.worn && have(this.worn)) || null;
+  }
   async model_() {
     const why = () => (!this.on() ? 'off' : this.lowBattery() ? 'battery' : '');
     if (why()) { this.unload(); this.say(this.on() ? { stage: 'paused', why: why() } : { stage: 'off' }); return null; }
@@ -280,4 +299,4 @@ function sizes(text) {
   const by = {}; for (const l of String(text || '').split(/\r?\n/)) { const m = /^(.+?)(?:#\d+)?\|(\d+)$/.exec(l.trim()); if (m && !/^(_total|idle|system)$/i.test(m[1])) by[m[1]] = (by[m[1]] || 0) + +m[2]; }
   return Object.entries(by).map(([k, v]) => ({ name: NAMES[k.toLowerCase()] || k.slice(0, 40), gb: +(v / GB).toFixed(1) })).filter((x) => x.gb >= .2).sort((a, b) => b.gb - a.gb).slice(0, 5);
 }
-module.exports = { Coding, sizes, MODEL, pickCard, threadsFor, slotsFor, isUnit };
+module.exports = { Coding, sizes, MODEL, pickCard, threadsFor, slotsFor, isUnit, isLay, layFile };

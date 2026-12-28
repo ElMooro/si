@@ -13,13 +13,13 @@ function fingerprint(file, stopped = () => false) {
 }
 
 // what: {url, file, sha256, size}. go() false = pause now (the part stays); rate() = most bytes a second, 0 = no limit. -> path or null when paused
-async function bring({ fetch, what, dir, go = () => true, rate = () => 0, onStep = () => {}, log = () => {}, wait = 3000 }) {
+async function bring({ fetch, what, dir, go = () => true, rate = () => 0, onStep = () => {}, log = () => {}, wait = 3000, tries = 10 }) {
   const file = path.join(dir, what.file), part = file + '.part', seal = file + '.ok';
   fs.mkdirSync(dir, { recursive: true });
   const sealed = () => { try { return fs.readFileSync(seal, 'utf8') === what.sha256 && fs.statSync(file).size === what.size; } catch (e) { return false; } };
   if (sealed()) return file;
   let last = null, restarted = false;
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < tries; i++) {
     if (i) await sleep(wait * Math.min(i, 6));
     if (!go()) return null;
     let have = fs.existsSync(part) ? fs.statSync(part).size : 0;

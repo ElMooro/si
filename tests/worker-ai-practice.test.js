@@ -41,6 +41,11 @@ test('our service can play a computer to test the way; it is in no list, never t
   assert.equal((await ask(env, 'PUT', me(T))).status, 400, 'not for a computer of his'); assert.equal((await ask(env, 'PUT', me(A), { role: 'service' })).status, 400, 'and our service plays no other');
   assert.equal((await ask(env, 'PUT', me(A, { want: 20 }), { now: () => 1000000 + 41 * 60000 })).doc.units.length, 10);
 });
+test('a version of itself that won goes to his computers; anything that is not from his own store does not', async () => {
+  const v = { name: 'round 2', sha256: 'ab'.repeat(32), size: 81000000, url: 'https://justhodl-ai-1.s3.amazonaws.com/code-ai/versions/2/version.gguf?X=1' }, env = await desk(), lay = (version) => ask(env, 'PUT', { packet: { id: 'k2', units, version } }, { role: 'service' });
+  assert.equal((await ask(env, 'PUT', me(A))).doc.version, null); await lay(v); assert.deepEqual((await ask(env, 'PUT', me(A))).doc.version, v); assert.equal((await ask(env, 'GET', null, { role: 'service' })).doc.packet.version, 'round 2');
+  for (const bad of [{ ...v, url: 'https://evil.test/code-ai/versions/2' }, { ...v, name: '<b>' }, { ...v, sha256: '' }, 'x', null]) { await lay(bad); assert.equal((await ask(env, 'PUT', me(A))).doc.version, null); }
+});
 test('the Worker change is ledgered in both preservation chains', () => {
   const hash = (s) => crypto.createHash('sha256').update(s).digest('hex'), H = require('./helpers/worker-userstore-preservation.cjs'), t = require('./fixtures/worker-ai-practice/transition.json'), raw = fs.readFileSync(path.join(ROOT, t.path), 'utf8');
   assert.equal(hash(raw), t.after_sha256); assert.equal(hash(H.peelAiPractice(raw, t.path)), t.before_sha256);

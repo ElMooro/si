@@ -2,7 +2,7 @@
 // The coding AI's practice on his laptop (Khalid, 2026-12-27: "Yes, use my computer", "No just have it run hard i have a few laptops"): it runs
 // hard, never runs what it wrote, shares the work between his computers, and one switch turns it off.
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), os = require('node:os'), path = require('node:path'), http = require('node:http'), crypto = require('node:crypto'), { EventEmitter } = require('node:events');
-const { Coding, MODEL, pickCard, threadsFor, slotsFor, isUnit, sizes } = require('../src/main/coding'), { bring } = require('../src/main/bigfile');
+const { Coding, MODEL, pickCard, threadsFor, slotsFor, isUnit, isLay, layFile, sizes } = require('../src/main/coding'), { bring } = require('../src/main/bigfile');
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'jh-coding-')), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const until = async (f, ms = 8000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await f()) return true; await sleep(20); } return false; };
@@ -130,6 +130,17 @@ test('heat: half the cores first, then a real break', async () => {
 test('no line: the answers wait on disk and go out later, also after a restart', async () => {
   const { c, dir, D } = rig(); D.mail = D.mail; c.start(); assert.ok(await until(() => c.state().stage === 'working' || c.total)); D.down = true; assert.ok(await until(() => c.total === 4)); await c.dispose();
   const n = D.saved.length; assert.ok(n < 4); D.down = false; const again = rig({ dir, D }); again.c.start(); assert.ok(await until(() => D.saved.length === 4)); assert.equal(again.w.got.length, 0); assert.equal(again.c.pc, c.pc); await again.c.dispose();
+});
+// Khalid, 2026-12-28: "teach mine how to self evolve and self improve on its own non stop"
+test('a newer version of itself: fetched, checked, laid on top, told to the record; a broken line keeps the one it has', async () => {
+  const L = crypto.randomBytes(1200000), url = 'https://justhodl-ai.s3.amazonaws.com/code-ai/versions/', v1 = { name: 'round 1', sha256: sha(L), size: L.length, url: url + '1/version.gguf?X=1' };
+  assert.ok(isLay(v1)); for (const bad of [{ url: 'https://justhodl-ai.evil.test/code-ai/versions/1' }, { url: 'http://justhodl-ai.s3.amazonaws.com/code-ai/versions/1' }, { size: 5e8 }, { name: '../x' }, { sha256: 'x' }]) assert.ok(!isLay({ ...v1, ...bad }));
+  const D = desk(12), ask = D.mail; let now = v1; D.mail = async (b) => { const r = await ask(b); if (r.doc) r.doc.version = now; return r; };
+  const { w, c, dir } = rig({ D, slow: 60, rule: { waitMs: 1 } }), plain = c.fetch, laid = files({ body: L }); let down = false; c.wants = function () { return this.units.length < 2 ? 3 : 0; }; c.R.syncMs = 10;
+  c.fetch = async (u, o) => { if (!u.includes('/versions/')) return plain(u, o); if (down) throw new Error('no line'); return laid.fetch(u, o); };
+  c.start(); assert.ok(await until(() => w.args && w.args.includes('--lora'))); assert.equal(w.args[w.args.indexOf('--lora') + 1], path.join(dir, layFile(v1))); assert.ok(await until(() => c.state().version === 'round 1' && D.mails.some((m) => m.computer.model === 'coder7b round 1')));
+  down = true; now = { ...v1, name: 'round 2', sha256: 'ab'.repeat(32) }; assert.ok(await until(() => c.lay && c.lay.name === 'round 2')); assert.equal((await c.lay_()).name, 'round 1', 'the one it has goes on'); await c.dispose();
+  const o = rig(); o.c.lay = null; assert.equal(await o.c.lay_(), null); o.c.start(); assert.ok(await until(() => o.w.args)); assert.ok(!o.w.args.includes('--lora')); await o.c.dispose();
 });
 test('nothing the model writes is run, written as a file or opened here', () => {
   const s = fs.readFileSync(path.join(__dirname, '../src/main/coding.js'), 'utf8');

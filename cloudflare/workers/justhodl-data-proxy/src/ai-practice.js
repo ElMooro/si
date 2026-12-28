@@ -8,6 +8,8 @@
 //   GET  ?answers=1  |  PUT {packet} | {taken:[…]}   our service only
 export const MOST_BYTES = 6000000, LEND_MS = 24 * 3600 * 1000, MOST_WANT = 200, KEEP_PC_MS = 30 * 86400000;
 const K = { packet: "aipr:packet", lent: "aipr:lent", first: "aipr:first", pc: "aipr:pc:", ans: "aipr:ans:" };
+// what it learned (scripts/code_ai/loop.py): the newest version that won its comparison, or null; the address in it opens for two days
+const learned = (v) => (v && /^round \d{1,4}$/.test(v.name) && /^[0-9a-f]{64}$/.test(v.sha256) && +v.size > 0 && /^https:\/\/justhodl-ai[a-z0-9.-]*\.amazonaws\.com\/code-ai\/versions\//.test(v.url) ? { name: v.name, sha256: v.sha256, size: whole(v.size, 4e8), url: String(v.url).slice(0, 2000) } : null);
 const PC = /^[0-9a-f]{12}$/, TEST = /^ffffffff[0-9a-f]{4}$/, TEST_LEND_MS = 40 * 60000, UNIT = /^[a-z0-9-]{1,40}$/;
 const str = (x, n) => String(x == null ? "" : x).replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, n);
 const whole = (x, most) => Math.max(0, Math.min(most, Math.round(+x || 0)));
@@ -29,7 +31,7 @@ export async function aiPractice(request, env, url, { resolveIdentity, corsHeade
       return say(200, { answers: (await Promise.all(keys.map(async (key) => ({ key, ...(await read(env, key, {})) })))), computers: await computers(env) });
     }
     const [p, lent] = [await read(env, K.packet, null), await read(env, K.lent, {})];
-    return say(200, { computers: await computers(env), packet: p && { id: p.id, made: p.made, auto: p.auto, units: p.units.length }, lent: Object.values(lent).filter((x) => x[1] > now()).length });
+    return say(200, { computers: await computers(env), packet: p && { id: p.id, made: p.made, auto: p.auto, version: p.version ? p.version.name : null, units: p.units.length }, lent: Object.values(lent).filter((x) => x[1] > now()).length });
   }
   if (request.method !== "PUT") return say(405, { error: "GET or PUT" });
   const raw = await bodyOf(request, MOST_BYTES * (service ? 4 : 1));
@@ -44,7 +46,7 @@ export async function aiPractice(request, env, url, { resolveIdentity, corsHeade
       if (!Array.isArray(p.units) || !p.units.every((u) => u && UNIT.test(u.u) && typeof u.prompt === "string")) return say(400, { error: "invalid packet" });
       const here = new Set(p.units.map((u) => u.u)), lent = await read(env, K.lent, {}), t = now();
       for (const u of Object.keys(lent)) if (!here.has(u) || lent[u][1] < t) delete lent[u];
-      await put(env, K.packet, { id: str(p.id, 60), made: t, auto: p.auto === true, units: p.units }); await put(env, K.lent, lent);
+      await put(env, K.packet, { id: str(p.id, 60), made: t, auto: p.auto === true, version: learned(p.version), units: p.units }); await put(env, K.lent, lent);
       return say(200, { ok: true, units: p.units.length });
     }
     const mine = (Array.isArray(b.taken) ? b.taken : []).filter((k) => typeof k === "string" && k.startsWith(K.ans)).slice(0, 500);
@@ -56,7 +58,7 @@ export async function aiPractice(request, env, url, { resolveIdentity, corsHeade
   if (service !== test || !PC.test(String(b.pc))) return say(400, { error: "send one thing to do" });
   const t = now(), pc = b.pc, c = b.computer && typeof b.computer === "object" ? b.computer : {};
   const answers = (Array.isArray(b.answers) ? b.answers : []).filter((a) => a && UNIT.test(a.u)).slice(0, 60).map((a) => ({ u: a.u, text: String(a.text || "").slice(0, 20000), tokens: whole(a.tokens, 1e5), ms: whole(a.ms, 1e8) }));
-  if (answers.length) await put(env, K.ans + String(t).padStart(14, "0") + "-" + pc + "-" + String(dice()).slice(0, 8), { pc, name: str(c.name, 40), model: str(c.model, 20), sha256: str(c.sha256, 64), at: t, answers });
+  if (answers.length) await put(env, K.ans + String(t).padStart(14, "0") + "-" + pc + "-" + String(dice()).slice(0, 8), { pc, name: str(c.name, 40), model: str(c.model, 30), sha256: str(c.sha256, 64), at: t, answers });
   if (!test) await put(env, K.pc + pc, { pc, name: str(c.name, 40) || "A computer", app: str(c.app, 20), on: c.on === true, stage: str(c.stage, 20), why: str(c.why, 20), cores: whole(c.cores, 512), gb: whole(c.gb, 4096), card: str(c.card, 60), cardGb: whole(c.cardGb, 512), speed: Math.min(9999, Math.max(0, +c.speed || 0)), today: whole(c.today, 1e7), total: whole(c.total, 1e9), seen: t }, { expirationTtl: KEEP_PC_MS / 1000 });
 
   const p = await read(env, K.packet, null); let auto = false, units = [];
@@ -75,5 +77,5 @@ export async function aiPractice(request, env, url, { resolveIdentity, corsHeade
       await put(env, K.lent, lent);
     }
   }
-  return say(200, { units, auto, computers: await computers(env) });
+  return say(200, { units, auto, ...(p && p.version !== undefined ? { version: p.version } : {}), computers: await computers(env) });
 }

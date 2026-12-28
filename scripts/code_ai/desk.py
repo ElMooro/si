@@ -102,7 +102,7 @@ def cmd_pull(a):
     need, day = room(desk, len(got), now), N.learn_day()
     print("answers", len(got), "open", len(desk["open"]), "room", need, "computers", [(bool(c.get("on")), c.get("stage"), c.get("why"), c.get("today"), c.get("speed"), str(c.get("app")), round((now * 1000 - (c.get("seen") or 0)) / 60000), "memory", c.get("gb"), "card", c.get("cardGb")) for c in box["computers"]])   # the last is minutes since it was heard; this log is public: no names
     print("packet", {k: v for k, v in service("GET").items() if k != "computers"})
-    go = bool(got) or need > 60 or any(c.get("on") for c in box["computers"]) or [bool(c.get("on")) for c in box["computers"]] != [bool(c.get("on")) for c in desk["pcs"] or []] or a.auto is not None and bool(a.auto) != desk["auto"]
+    go = bool(got) or need > 60 or any(c.get("on") for c in box["computers"]) or [bool(c.get("on")) for c in box["computers"]] != [bool(c.get("on")) for c in desk["pcs"] or []] or a.auto is not None and bool(a.auto) != desk["auto"] or any(c.get("on") for c in desk["pcs"] or [])
     os.makedirs(a.out, exist_ok=True)
     if go:
         D = T.shelves(os.environ["CODE_AI_DATA"], T.LANGS, (N.get(N.HARD, {"tasks": []}) or {}).get("tasks", []))
@@ -255,9 +255,15 @@ def tidy_up(desk, day, D=N.date):
         del desk["open"][u]
 
 
-def packet(desk, day):
+def version():
+    """The newest version of itself that won its comparison (loop.py), with an address that opens for two days; None = the model as it is."""
+    c = (N.get("code-ai/loop.json.gz", None) or {}).get("current")
+    return c and {"name": c["name"], "sha256": c["sha256"], "size": c["bytes"], "url": N.s3().generate_presigned_url("get_object", Params={"Bucket": N.PRIVATE, "Key": c["key"]}, ExpiresIn=2 * 86400)}
+
+
+def packet(desk, day, ver=None):
     rows = sorted(desk["open"].items(), key=lambda x: (FIRST[x[1]["do"]], int(x[0][1:])))
-    return {"id": "%s-%d" % (day, desk["n"]), "auto": desk["auto"], "units": [{"u": u, "kind": x["kind"], "what": x["do"], "prompt": M.render(STYLE, x["turns"]), "most": x["most"], **({"temp": x["temp"], "seed": x["seed"]} if x["temp"] else {})} for u, x in rows]}
+    return {"id": "%s-%d" % (day, desk["n"]), "auto": desk["auto"], "version": ver, "units": [{"u": u, "kind": x["kind"], "what": x["do"], "prompt": M.render(STYLE, x["turns"]), "most": x["most"], **({"temp": x["temp"], "seed": x["seed"]} if x["temp"] else {})} for u, x in rows]}
 
 
 def cmd_push(a):
@@ -289,7 +295,7 @@ def cmd_push(a):
     reading(state, desk, R.get("web") or {}, day)
     tidy_up(desk, day)
     left = {u for u, v in R["said"].items() if v is None and u in desk["open"]}           # not looked at this time: the paper they came on stays in the box
-    pk = packet(desk, day)
+    pk = packet(desk, day, version())
     print("rows", len(rows), "open", len(pk["units"]), "size", len(json.dumps(pk)), "unchecked", len(left))
     if a.dry:
         return
