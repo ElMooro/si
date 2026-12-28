@@ -72,7 +72,11 @@ def main():
             if raw[:2] == b"PK" or raw[:8] == b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1":
                 head = json.dumps(sheet_head(raw), ensure_ascii=False)[:3500]
             else:
-                head = raw[:1500].decode("utf-8", "replace").replace("\n", " ")
+                import re as _re
+                txt = raw.decode("utf-8", "replace")
+                links = sorted(set(_re.findall(r'["\'(]([^"\'()<>\s]{4,300}\.xlsx?)["\')]', txt, _re.I)))
+                head = ("LINKS " + " ".join(links)[:2500] + " | ") if links else ""
+                head += txt[:1500].replace("\n", " ")
             r.log("PROBE|%s|%s|%s|%d bytes|%s" % (name, st, ct[:40], len(raw), head))
         r.ok("probed %d" % len(urls))
 
