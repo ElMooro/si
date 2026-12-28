@@ -1,81 +1,21 @@
 {
-  "observed_at": "2026-12-28T16:44:31.271068+00:00",
+  "observed_at": "2026-12-28T16:48:38.391961+00:00",
   "runs": [
     {
       "id": 52339709008,
       "path": ".github/workflows/pages.yml",
       "head_sha": "bfbfd94e957ad8d66239109cb7ff2b053f00828c",
-      "status": "pending",
-      "conclusion": null,
-      "created_at": "2026-12-28T16:43:44Z",
-      "updated_at": "2026-12-28T16:43:45Z",
-      "jobs": []
-    },
-    {
-      "id": 52339650104,
-      "path": ".github/workflows/pages.yml",
-      "head_sha": "efe15c33269994a5992d029c84f4b1e95ceb751c",
-      "status": "completed",
-      "conclusion": "cancelled",
-      "created_at": "2026-12-28T16:43:24Z",
-      "updated_at": "2026-12-28T16:43:45Z",
-      "jobs": []
-    },
-    {
-      "id": 52339239729,
-      "path": ".github/workflows/pages.yml",
-      "head_sha": "77811afe70ce78eeef2b20858d4428bab563c370",
-      "status": "completed",
-      "conclusion": "cancelled",
-      "created_at": "2026-12-28T16:41:06Z",
-      "updated_at": "2026-12-28T16:43:25Z",
-      "jobs": []
-    },
-    {
-      "id": 52339157370,
-      "path": ".github/workflows/pages.yml",
-      "head_sha": "6c58f988b1cedbb2adfe7298b997f6664487b9e7",
-      "status": "completed",
-      "conclusion": "cancelled",
-      "created_at": "2026-12-28T16:40:37Z",
-      "updated_at": "2026-12-28T16:41:07Z",
-      "jobs": []
-    },
-    {
-      "id": 52338502673,
-      "path": ".github/workflows/pages.yml",
-      "head_sha": "6fffd9b3c603dfc4220b0efbc845965f5a04ada6",
-      "status": "completed",
-      "conclusion": "cancelled",
-      "created_at": "2026-12-28T16:36:52Z",
-      "updated_at": "2026-12-28T16:40:38Z",
-      "jobs": []
-    },
-    {
-      "id": 52338427919,
-      "path": ".github/workflows/pages.yml",
-      "head_sha": "72c4a45b94fd1241dc28792ddd33073f8a76e731",
-      "status": "completed",
-      "conclusion": "cancelled",
-      "created_at": "2026-12-28T16:36:27Z",
-      "updated_at": "2026-12-28T16:36:54Z",
-      "jobs": []
-    },
-    {
-      "id": 52338176088,
-      "path": ".github/workflows/pages.yml",
-      "head_sha": "e3e0461b84c99dbbfc169c2a77e52324fc88f001",
       "status": "in_progress",
       "conclusion": null,
-      "created_at": "2026-12-28T16:35:05Z",
-      "updated_at": "2026-12-28T16:36:28Z",
+      "created_at": "2026-12-28T16:43:44Z",
+      "updated_at": "2026-12-28T16:47:33Z",
       "jobs": [
         {
-          "id": 161875094932,
+          "id": 161881838158,
           "name": "build",
           "status": "in_progress",
           "conclusion": null,
-          "started_at": "2026-12-28T16:36:28Z",
+          "started_at": "2026-12-28T16:47:32Z",
           "completed_at": null,
           "steps": [
             {
@@ -83,111 +23,111 @@
               "name": "Set up job",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T16:36:28Z",
-              "completed_at": "2026-12-28T16:36:30Z"
+              "started_at": "2026-12-28T16:47:33Z",
+              "completed_at": "2026-12-28T16:47:35Z"
             },
             {
               "number": 2,
               "name": "Run actions/checkout@v4",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T16:36:30Z",
-              "completed_at": "2026-12-28T16:36:47Z"
+              "started_at": "2026-12-28T16:47:35Z",
+              "completed_at": "2026-12-28T16:48:12Z"
             },
             {
               "number": 3,
               "name": "Set up Node 22",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T16:36:47Z",
-              "completed_at": "2026-12-28T16:36:47Z"
+              "started_at": "2026-12-28T16:48:12Z",
+              "completed_at": "2026-12-28T16:48:13Z"
             },
             {
               "number": 4,
               "name": "Set up Python 3.12 (review hashes are bound to 3.12)",
               "status": "completed",
               "conclusion": "success",
-              "started_at": "2026-12-28T16:36:47Z",
-              "completed_at": "2026-12-28T16:36:47Z"
+              "started_at": "2026-12-28T16:48:13Z",
+              "completed_at": "2026-12-28T16:48:13Z"
             },
             {
               "number": 5,
               "name": "Block published credentials",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T16:36:47Z",
-              "completed_at": "2026-12-28T16:37:17Z"
+              "status": "in_progress",
+              "conclusion": null,
+              "started_at": "2026-12-28T16:48:13Z",
+              "completed_at": null
             },
             {
               "number": 6,
               "name": "Brain publication boundaries",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T16:37:17Z",
-              "completed_at": "2026-12-28T16:37:18Z"
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
             },
             {
               "number": 7,
               "name": "Frontend + worker behavioural tests",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T16:37:18Z",
-              "completed_at": "2026-12-28T16:42:47Z"
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
             },
             {
               "number": 8,
               "name": "Public page source syntax and regression gate",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T16:42:47Z",
-              "completed_at": "2026-12-28T16:42:57Z"
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
             },
             {
               "number": 9,
               "name": "Required sovereign page dependency reaches the artifact",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T16:42:57Z",
-              "completed_at": "2026-12-28T16:42:57Z"
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
             },
             {
               "number": 10,
               "name": "Engine wiring registry must match what the pages declare (audit 2026-09-08 C-6)",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T16:42:57Z",
-              "completed_at": "2026-12-28T16:42:58Z"
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
             },
             {
               "number": 11,
               "name": "Forbid [object Object] / undefined% literals in any page (page-gate, now blocking)",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T16:42:58Z",
-              "completed_at": "2026-12-28T16:42:59Z"
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
             },
             {
               "number": 12,
               "name": "Offline build boundary regression gate",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T16:42:59Z",
-              "completed_at": "2026-12-28T16:42:59Z"
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
             },
             {
               "number": 13,
               "name": "Public artifact boundary regression",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-28T16:42:59Z",
-              "completed_at": "2026-12-28T16:42:59Z"
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
             },
             {
               "number": 14,
               "name": "Assemble lean site artifact",
-              "status": "in_progress",
+              "status": "pending",
               "conclusion": null,
-              "started_at": "2026-12-28T16:42:59Z",
+              "started_at": null,
               "completed_at": null
             },
             {
@@ -361,6 +301,56 @@
           ]
         }
       ]
+    },
+    {
+      "id": 52339650104,
+      "path": ".github/workflows/pages.yml",
+      "head_sha": "efe15c33269994a5992d029c84f4b1e95ceb751c",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-12-28T16:43:24Z",
+      "updated_at": "2026-12-28T16:43:45Z",
+      "jobs": []
+    },
+    {
+      "id": 52339239729,
+      "path": ".github/workflows/pages.yml",
+      "head_sha": "77811afe70ce78eeef2b20858d4428bab563c370",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-12-28T16:41:06Z",
+      "updated_at": "2026-12-28T16:43:25Z",
+      "jobs": []
+    },
+    {
+      "id": 52339157370,
+      "path": ".github/workflows/pages.yml",
+      "head_sha": "6c58f988b1cedbb2adfe7298b997f6664487b9e7",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-12-28T16:40:37Z",
+      "updated_at": "2026-12-28T16:41:07Z",
+      "jobs": []
+    },
+    {
+      "id": 52338502673,
+      "path": ".github/workflows/pages.yml",
+      "head_sha": "6fffd9b3c603dfc4220b0efbc845965f5a04ada6",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-12-28T16:36:52Z",
+      "updated_at": "2026-12-28T16:40:38Z",
+      "jobs": []
+    },
+    {
+      "id": 52338427919,
+      "path": ".github/workflows/pages.yml",
+      "head_sha": "72c4a45b94fd1241dc28792ddd33073f8a76e731",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-12-28T16:36:27Z",
+      "updated_at": "2026-12-28T16:36:54Z",
+      "jobs": []
     },
     {
       "id": 34312891397,
