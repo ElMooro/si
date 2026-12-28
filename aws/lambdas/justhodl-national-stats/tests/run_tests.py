@@ -375,5 +375,28 @@ class Plans(unittest.TestCase):
                 self.assertTrue(e["t"])
 
 
+
+class NewReaders(unittest.TestCase):
+    def test_nbp_carries_each_rate_to_month_end(self):
+        import ns_more as M
+        arch = '<pozycje obowiazuje_od="2025-12-04"><pozycja id="dep" oprocentowanie="3,50" /></pozycje><pozycje obowiazuje_od="2026-03-05"><pozycja id="dep" oprocentowanie="3,25" /></pozycje>'
+        rows = M.nbp_rows([arch, ""], date(2026, 6, 10))
+        obs = dict(map(tuple, rows[0]["obs"]))
+        self.assertEqual((obs["2026-02-01"], obs["2026-03-01"], obs["2026-06-01"]), (3.5, 3.25, 3.25))
+
+    def test_boe_csv(self):
+        import ns_more as M
+        t = "DATE,LPMVTVJ\n" + "".join("28 %s 2026,%d\n" % (m, 4000 + i) for i, m in enumerate("Jan Feb Mar Apr May Jun Jul".split()))
+        rows = M.boe_rows(t, {"LPMVTVJ": ("Net secured lending", "GBP millions")})
+        self.assertEqual(rows[0]["obs"][-1], ["2026-07-01", 4006.0])
+
+    def test_csd_picks_the_total_net_balance(self):
+        import ns_more as M
+        ds = [{"IND": "", "CCBS": 4, "sv": "HC_PERCENT", "period": "2025%02d" % m, "freq": "Q", "figure": m} for m in (3, 6, 9, 12)]
+        ds += [{"IND": "", "CCBS": 4, "sv": "HC_PERCENT", "period": "2026%02d" % m, "freq": "Q", "figure": 5} for m in (3, 6, 9, 12)]
+        ds.append({"IND": "x", "CCBS": 4, "sv": "HC_PERCENT", "period": "202612", "freq": "Q", "figure": 99})
+        rows = M.csd_rows({"dataSet": ds}, {"series": [["q", "n", "P", {"IND": "", "CCBS": 4, "sv": "HC_PERCENT"}]]})
+        self.assertEqual(rows[0]["obs"][-1], ["2026-10-01", 5.0])
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

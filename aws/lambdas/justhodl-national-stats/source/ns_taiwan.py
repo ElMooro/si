@@ -42,6 +42,10 @@ DGBAS = {
     "A030102015": ("prices", {"2": ("Consumer price index, goods", "Index"), "3": ("Consumer price index, goods without food", "Index"), "4": ("Consumer price index, core goods", "Index"), "5": ("Consumer price index, fruit, vegetables and energy", "Index"),
                               "6": ("Consumer price index, non-durable goods", "Index"), "8": ("Consumer price index, semi-durable goods", "Index"), "9": ("Consumer price index, durable goods", "Index"), "10": ("Consumer price index, services", "Index"),
                               "11": ("Consumer price index, services without food", "Index"), "12": ("Consumer price index, meals away from home", "Index")}),
+    "A030301015": ("prices", {"1": ("Import price index, all items, US dollar basis", "Index")}),
+    "A030302015": ("prices", {"1": ("Import price index, all items, second basis", "Index")}),
+    "A030401015": ("prices", {"1": ("Export price index, all items, US dollar basis", "Index")}),
+    "A030402015": ("prices", {"1": ("Export price index, all items, second basis", "Index")}),
     "A030501015": ("housing", {"1": ("Construction cost index, all", "Index"), "2": ("Construction cost index, materials", "Index"), "3": ("Construction cost index, cement products", "Index"), "6": ("Construction cost index, metal products", "Index")}),
     "A040107010": ("jobs", {"3": ("Labour force", "Thousand persons"), "4": ("Employed persons", "Thousand persons"), "5": ("Unemployed persons", "Thousand persons"), "8": ("Labour force participation rate", P), "12": ("Unemployment rate", P)}),
 }

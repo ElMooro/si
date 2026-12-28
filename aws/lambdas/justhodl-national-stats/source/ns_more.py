@@ -568,4 +568,103 @@ def ifo_vintage(net, e):
     return N.finish(out)
 
 
-READ = {"kz": kz, "macau": macau, "buba": buba, "oil_bulletin": oil_bulletin, "uz": uz, "recs": recs, "saudi": saudi, "nz": nz, "sarb": sarb, "grid": grid, "ifo_vintage": ifo_vintage, "csvlink": csvlink}
+NBP_RATES = {"ref": "Reference rate", "lom": "Lombard rate", "dep": "Deposit rate", "red": "Rediscount rate", "dys": "Discount rate"}
+
+
+def nbp_rows(texts, today=None):
+    """Narodowy Bank Polski's base rates: every decision in its archive file (from 1998) and the current file, as the rate in force at
+    the end of each month, so a month with no decision carries the last one on."""
+    today = today or date.today()
+    steps = {k: {} for k in NBP_RATES}
+    for txt in texts:
+        for at, body in re.findall(r'<pozycje\s+obowiazuje_od="(\d{4}-\d{2}-\d{2})"\s*>(.*?)</pozycje>', txt, re.S):
+            for k, v in re.findall(r'<pozycja\s+id="(\w+)"\s+oprocentowanie="([\d,\.]+)"', body):
+                if k in steps:
+                    steps[k][at] = float(v.replace(",", "."))
+        for k, v, at in re.findall(r'<pozycja\s+id="(\w+)"[^>]*?oprocentowanie="([\d,\.]+)"\s+obowiazuje_od="(\d{4}-\d{2}-\d{2})"', txt, re.S):
+            if k in steps:
+                steps[k][at] = float(v.replace(",", "."))
+    out = []
+    for k, ch in steps.items():
+        if not ch:
+            continue
+        ds = sorted(ch)
+        y, m = int(ds[0][:4]), int(ds[0][5:7])
+        obs, i, cur = [], 0, None
+        while (y, m) <= (today.year, today.month):
+            end = "%04d-%02d-31" % (y, m)
+            while i < len(ds) and ds[i] <= end:
+                cur = ch[ds[i]]
+                i += 1
+            obs.append(["%04d-%02d-01" % (y, m), cur])
+            m += 1
+            if m > 12:
+                y, m = y + 1, 1
+        out.append({"id": "rates." + k, "name": "Poland: " + NBP_RATES[k] + " (National Bank of Poland, in force at month end)", "unit": "Percent", "freq": "M", "cat": "rates", "obs": obs})
+    return N.finish(out)
+
+
+def nbp(net, e):
+    """National Bank of Poland's base rates (archive + current XML files, no key)."""
+    return nbp_rows([net.text("https://static.nbp.pl/dane/stopy/stopy_procentowe_archiwum.xml", wall=60), net.text("https://static.nbp.pl/dane/stopy/stopy_procentowe.xml", wall=60)])
+
+
+def boe_rows(txt, names):
+    """Bank of England database CSV (DATE, one column a series code) -> one monthly series a code."""
+    lines = [x.split(",") for x in txt.strip().splitlines() if x.strip()]
+    if not lines:
+        return []
+    hdr = [h.strip() for h in lines[0]]
+    out = []
+    for j, code in enumerate(hdr[1:], 1):
+        if code not in names:
+            continue
+        nm, unit = names[code]
+        obs = []
+        for r in lines[1:]:
+            if len(r) > j:
+                try:
+                    from datetime import datetime as _dt
+                    d = _dt.strptime(r[0].strip(), "%d %b %Y").strftime("%Y-%m-01")
+                except ValueError:
+                    continue
+                v = N.num(r[j].strip())
+                if v is not None:
+                    obs.append([d, v])
+        out.append({"id": code, "name": "United Kingdom: " + nm, "unit": unit, "freq": "M", "cat": "money", "obs": obs})
+    return N.finish(out)
+
+
+def boe(net, e):
+    """Bank of England's statistical database: the chosen series codes, whole history, one CSV (no key)."""
+    names = {c: (n, u) for c, n, u in e["codes"]}
+    u = ("https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=01/Jan/1963&Dateto=now"
+         "&SeriesCodes=%s&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N" % ",".join(names))
+    return boe_rows(net.text(u, wall=90), names)
+
+
+def csd_rows(doc, e):
+    """Hong Kong Census and Statistics Department API table -> the series picked by `pick` ({field: value}), one a picked row set."""
+    out = []
+    for sid, name, unit, pick in e["series"]:
+        obs = []
+        for x in doc.get("dataSet") or []:
+            if all(str(x.get(k)) == str(v) for k, v in pick.items()):
+                per, f = str(x.get("period") or ""), x.get("freq")
+                v = N.num(x.get("figure"))
+                if v is None or len(per) < 6:
+                    continue
+                y, m = int(per[:4]), int(per[4:6])
+                if f == "Q":
+                    m = (m - 1) // 3 * 3 + 1
+                obs.append(["%04d-%02d-01" % (y, m), v])
+        out.append({"id": sid, "name": "Hong Kong: " + name, "unit": unit, "freq": e.get("f", "Q"), "cat": e.get("c", "business"), "obs": obs})
+    return N.finish(out)
+
+
+def csd(net, e):
+    """Hong Kong C&SD's own API, one table (no key)."""
+    return csd_rows(json.loads(net.text("https://www.censtatd.gov.hk/api/get.php?id=%s&lang=en&full_series=1" % e["t"], wall=90)), e)
+
+
+READ = {"boe": boe, "csd": csd, "nbp": nbp, "kz": kz, "macau": macau, "buba": buba, "oil_bulletin": oil_bulletin, "uz": uz, "recs": recs, "saudi": saudi, "nz": nz, "sarb": sarb, "grid": grid, "ifo_vintage": ifo_vintage, "csvlink": csvlink}

@@ -10425,6 +10425,26 @@
      "k": "tw_dgbas",
      "t": "A040107010",
      "c": "jobs"
+    },
+    {
+     "k": "tw_dgbas",
+     "t": "A030301015",
+     "c": "prices"
+    },
+    {
+     "k": "tw_dgbas",
+     "t": "A030302015",
+     "c": "prices"
+    },
+    {
+     "k": "tw_dgbas",
+     "t": "A030401015",
+     "c": "prices"
+    },
+    {
+     "k": "tw_dgbas",
+     "t": "A030402015",
+     "c": "prices"
     }
    ]
   },
@@ -16246,6 +16266,85 @@
      "units": {
       "tot_rate_ew": "per 10,000 companies"
      }
+    }
+   ]
+  },
+  {
+   "slug": "ns-poland-nbp",
+   "name": "National Bank of Poland",
+   "country": "Poland",
+   "link": "https://nbp.pl/en/monetary-policy/",
+   "terms": "Public NBP statistics, reuse with the source named",
+   "gap": 1,
+   "group": "international",
+   "home": null,
+   "round": 3,
+   "reads": [
+    {
+     "k": "nbp",
+     "t": "rates",
+     "c": "rates"
+    }
+   ]
+  },
+  {
+   "slug": "ns-uk-boe",
+   "name": "Bank of England statistical database",
+   "country": "United Kingdom",
+   "link": "https://www.bankofengland.co.uk/boeapps/database/",
+   "terms": "Bank of England statistics, reuse with the source named",
+   "gap": 1,
+   "group": "international",
+   "home": null,
+   "round": 3,
+   "reads": [
+    {
+     "k": "boe",
+     "t": "iadb",
+     "c": "money",
+     "codes": [
+      [
+       "LPMVTVJ",
+       "Net secured lending to individuals, monthly change, seasonally adjusted (Bank of England LPMVTVJ)",
+       "GBP millions"
+      ],
+      [
+       "LPMVTVX",
+       "Mortgage approvals for house purchase, number, seasonally adjusted (Bank of England LPMVTVX)",
+       "Number"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "ns-hong-kong-csd",
+   "name": "Census and Statistics Department, Hong Kong",
+   "country": "Hong Kong",
+   "link": "https://www.censtatd.gov.hk/",
+   "terms": "Hong Kong government open data, reuse with the source named",
+   "gap": 1,
+   "group": "international",
+   "home": null,
+   "round": 3,
+   "reads": [
+    {
+     "k": "csd",
+     "t": "330-41001",
+     "c": "business",
+     "f": "Q",
+     "series": [
+      [
+       "qbts.net.total",
+       "Quarterly business tendency survey, expected business situation, net balance (better minus worse), all sectors",
+       "Percent",
+       {
+        "IND": "",
+        "CCBS": 4,
+        "sv": "HC_PERCENT"
+       }
+      ]
+     ]
     }
    ]
   }
