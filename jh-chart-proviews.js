@@ -13,10 +13,14 @@
        two-row rule, initial balance on intraday bars.
      - Session volume profile: each session's volume at price, point of control and 70% value area.
    Market Profile and the session volume profile are rows in the Indicators list (Volume). The three views open from the chart's
-   Analysis menu (beside Seasonals) and from GO (RRG, SEAG, HRA, TPO, SVP). The maths is pure and exported for tests. */
+   Analysis menu (beside Seasonals) and from GO (RRG, SEAG, HRA, TPO, SVP). The maths is pure and exported for tests.
+   1.1.0 (2026-12-28, Khalid: "Keep adding popular charting features and charting tools from other high end platforms such as
+   bloomberg"): a fourth view, Strategy ranking (Bloomberg BTST): 16 popular long-or-cash rules on this symbol's daily bars,
+   ranked by yearly gain per unit of worst fall, the S&P 500's own buy and hold on top for reference, with a check of
+   whether each rule beat buying and holding in both halves of the period. Maths in jh-chart-btst.js (window.JHBtst). GO RANK. */
 (function () {
   "use strict";
-  var VERSION = "1.0.2";
+  var VERSION = "1.1.0";
 
   /* ------------------------------------------------------------------ maths (pure) */
   function num(x) { return typeof x === "number" && isFinite(x); }
@@ -328,10 +332,10 @@
   function isPhone() { return (window.innerWidth || 1000) < 700; }
 
   /* ------------------------------------------------------------------ panel */
-  var VIEWS = [["rrg", "Rotation (RRG)"], ["seag", "Seasonal years (SEAG)"], ["hra", "Regression (HRA)"]];
-  var state = { view: "rrg", rrg: { uni: "chart", bench: "SPY", tail: 8 }, seag: { years: 10, showYears: 1 }, hra: { bench: "", freq: "w", years: 2 } };
-  try { var sv = JSON.parse(localStorage.getItem("jh-proviews-v1") || "null"); if (sv && typeof sv === "object") { ["rrg", "seag", "hra"].forEach(function (k) { if (sv[k]) Object.assign(state[k], sv[k]); }); } } catch (e) {}
-  function saveState() { try { localStorage.setItem("jh-proviews-v1", JSON.stringify({ rrg: state.rrg, seag: state.seag, hra: state.hra })); } catch (e) {} }
+  var VIEWS = [["rrg", "Rotation (RRG)"], ["seag", "Seasonal years (SEAG)"], ["hra", "Regression (HRA)"], ["rank", "Strategy ranking (BTST)"]];
+  var state = { view: "rrg", rrg: { uni: "chart", bench: "SPY", tail: 8 }, seag: { years: 10, showYears: 1 }, hra: { bench: "", freq: "w", years: 2 }, rank: { years: 0, sort: "mar" } };
+  try { var sv = JSON.parse(localStorage.getItem("jh-proviews-v1") || "null"); if (sv && typeof sv === "object") { ["rrg", "seag", "hra", "rank"].forEach(function (k) { if (sv[k]) Object.assign(state[k], sv[k]); }); } } catch (e) {}
+  function saveState() { try { localStorage.setItem("jh-proviews-v1", JSON.stringify({ rrg: state.rrg, seag: state.seag, hra: state.hra, rank: state.rank })); } catch (e) {} }
   var UNIVERSES = {
     chart: { n: "Chart symbol + compares", syms: null },
     sectors: { n: "S&P 500 sectors", syms: ["XLK", "XLF", "XLV", "XLY", "XLC", "XLI", "XLP", "XLE", "XLU", "XLB", "XLRE"] },
@@ -365,6 +369,8 @@
       "#jh-pv th{color:" + C.dim + ";font-weight:500;text-align:left;border-bottom:1px solid " + C.line + ";padding:3px 4px}" +
       "#jh-pv td{border-bottom:1px solid " + C.grid + ";padding:3px 4px}" +
       "#jh-pv tr.bench td{color:" + C.amber + "}" +
+      "#jh-pv tr.ref td{color:#9ca3af}#jh-pv th[data-rs]{cursor:pointer}#jh-pv th[data-rs].on{color:#fff}#jh-pv td.why{color:" + C.dim + ";font:11px system-ui;white-space:normal;max-width:260px}" +
+      "#jh-pv .pvrk{overflow-x:auto}#jh-pv .pvrk td,#jh-pv .pvrk th{white-space:nowrap}" +
       "#jh-pv .pvnote{color:" + C.dim + ";font-size:11px;margin-top:8px}" +
       "#jh-pv .pvtip{position:fixed;z-index:9001;pointer-events:none;background:#151515;border:1px solid #333;border-radius:4px;padding:4px 6px;font:11px 'IBM Plex Mono',monospace;color:" + C.text + ";display:none;white-space:pre}" +
       "#jh-pv .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}" +
@@ -400,7 +406,7 @@
     var my = ++seq;
     panel.setAttribute("data-view", state.view);
     panel.setAttribute("data-ready", "0");
-    var ctl = state.view === "rrg" ? rrgControls() : state.view === "seag" ? seagControls() : hraControls();
+    var ctl = state.view === "rrg" ? rrgControls() : state.view === "seag" ? seagControls() : state.view === "rank" ? rankControls() : hraControls();
     panel.innerHTML = header() + "<div class=pvc>" + ctl + "</div><div class=pvb><div class=pvmsg style='padding:10px;color:" + C.dim + "'>Loading daily bars…</div></div><div class=pvtip></div>";
     panel.querySelector(".pvx").onclick = close;
     panel.querySelectorAll("[data-pvv]").forEach(function (b) { b.onclick = function () { state.view = b.getAttribute("data-pvv"); render(); }; });
@@ -413,7 +419,7 @@
       };
     });
     var body = panel.querySelector(".pvb");
-    var job = state.view === "rrg" ? runRrg(body, my) : state.view === "seag" ? runSeag(body, my) : runHra(body, my);
+    var job = state.view === "rrg" ? runRrg(body, my) : state.view === "seag" ? runSeag(body, my) : state.view === "rank" ? runRank(body, my) : runHra(body, my);
     Promise.resolve(job).then(function () { if (panel && my === seq) panel.setAttribute("data-ready", "1"); }, function (e) {
       if (!panel || my !== seq) return;
       body.innerHTML = "<div style='padding:10px;color:" + C.red + "'>" + esc(e && e.message || "Could not draw this view") + "</div>";
@@ -832,8 +838,94 @@
   setInterval(poll, 700);
   window.addEventListener("resize", queueDraw);
 
+  /* ------------------------------------------------------------------ strategy ranking view (Bloomberg BTST) */
+  var btstP = null;
+  function needBtst() {
+    if (window.JHBtst) return Promise.resolve(window.JHBtst);
+    if (btstP) return btstP;
+    btstP = new Promise(function (res, rej) {
+      var s = document.createElement("script"); s.src = "/jh-chart-btst.js?v=20261228"; s.async = true;
+      s.onload = function () { window.JHBtst ? res(window.JHBtst) : rej(new Error("strategy maths did not load")); };
+      s.onerror = function () { btstP = null; rej(new Error("strategy maths did not load")); };
+      document.head.appendChild(s);
+    });
+    return btstP;
+  }
+  var RANK_SORT = [["mar", "Gain per worst fall"], ["cagr", "Yearly gain"], ["sharpe", "Sharpe"], ["dd", "Worst fall"]];
+  function rankControls() {
+    var s = state.rank;
+    return "Period <select data-pvk=rank.years>" + [[0, "All history"], [20, "20Y"], [10, "10Y"], [5, "5Y"]].map(function (o) { return "<option value=" + o[0] + (s.years === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>" +
+      " Rank by <select data-pvk=rank.sort>" + RANK_SORT.map(function (o) { return "<option value=" + o[0] + (s.sort === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>";
+  }
+  function sortRows(rows, key) {
+    var v = function (r) { var x = r.s[key]; return num(x) ? x : -9e9; };
+    return rows.slice().sort(function (a, b) { return v(b) - v(a); });
+  }
+  function runRank(body, my) {
+    var sym = activeSym(), isSpx = /^(\^?GSPC|SPX|SPY|US500)$/.test(bare(sym));
+    return needBtst().then(function (J) {
+      return Promise.all([loadBars(sym), isSpx ? Promise.resolve(null) : loadBars("^GSPC").catch(function () { return null; })]).then(function (got) {
+        if (!panel || my !== seq) return;
+        var R = J.rank(got[0], state.rank.years || 0);
+        if (R.error) throw new Error(R.error);
+        var spx = got[1] ? J.rank(got[1].filter(function (b) { return b.time >= R.from - 400 * 86400; }), state.rank.years || 0, ["bh"]) : null;
+        var spxRow = spx && !spx.error && spx.rows[0] && spx.rows[0].s;
+        var rows = sortRows(R.rows, state.rank.sort || "mar");
+        var best = rows.filter(function (r) { return r.id !== "bh"; })[0], bh = R.bh;
+        var held = rows.filter(function (r) { return r.beat; });
+        var pc = function (x) { return pct(x, 1); };
+        var html = "<div class=pvtiles>" +
+          tile("Period", dstr(R.from) + " to " + dstr(R.to)) +
+          tile("Buy and hold", pc(bh.s.cagr) + " a year, worst " + pc(bh.s.dd)) +
+          tile("Best by " + (RANK_SORT.filter(function (o) { return o[0] === (state.rank.sort || "mar"); })[0] || RANK_SORT[0])[1].toLowerCase(), esc(best.n)) +
+          tile("Beat holding in both halves", held.length ? held.length + " of " + (rows.length - 1) : "none") + "</div>";
+        html += "<div class=pvrk><table data-rank=1><thead><tr><th>Rule</th>" +
+          [["cagr", "Yearly"], ["dd", "Worst fall"], ["mar", "Gain/fall"], ["sharpe", "Sharpe"]].map(function (h) { return "<th data-rs=" + h[0] + (state.rank.sort === h[0] ? " class=on" : "") + ">" + h[1] + "</th>"; }).join("") +
+          "<th>Invested</th><th>Trades</th><th>Worst year</th><th>Both halves</th><th>Now</th><th>How it works</th></tr></thead><tbody>";
+        if (spxRow) html += "<tr class=bench data-rule=spx><td>S&amp;P 500, buy and hold</td><td>" + pc(spxRow.cagr) + "</td><td>" + pc(spxRow.dd) + "</td><td>" + f2(spxRow.mar) + "</td><td>" + f2(spxRow.sharpe) + "</td><td>100%</td><td>-</td><td>" + (spxRow.worstYear ? spxRow.worstYear.y + " " + pc(spxRow.worstYear.g) : "-") + "</td><td>-</td><td>In</td><td class=why>The index itself, for reference.</td></tr>";
+        rows.forEach(function (r) {
+          var s = r.s;
+          html += "<tr" + (r.id === "bh" ? " class=ref" : "") + " data-rule=" + r.id + "><td>" + esc(r.n) + "</td><td>" + pc(s.cagr) + "</td><td>" + pc(s.dd) + "</td><td>" + f2(s.mar) + "</td><td>" + f2(s.sharpe) + "</td><td>" + Math.round(s.exposure * 100) + "%</td><td>" + (r.id === "bh" || r.id === "vt" ? "-" : s.trades) + "</td><td>" +
+            (s.worstYear ? s.worstYear.y + " " + pc(s.worstYear.g) : "-") + "</td><td>" + (r.id === "bh" ? "-" : r.beat ? "<span style='color:" + C.green + "'>Yes</span>" : "No") + "</td><td>" +
+            (r.now >= 0.999 ? "In" : r.now <= 0.001 ? "Out" : Math.round(r.now * 100) + "% in") + "</td><td class=why>" + esc(r.why) + "</td></tr>";
+        });
+        html += "</tbody></table></div>";
+        body.innerHTML = html;
+        var top = rows.filter(function (r) { return r.id !== "bh"; }).slice(0, 3);
+        drawRankCurves(body, [bh].concat(top));
+        var note = document.createElement("div"); note.className = "pvnote";
+        note.textContent = "Long or in cash only, decided at each close, 5 basis points a trade, prices as the chart shows them (dividends only where the source includes them). " +
+          "Gain/fall is the yearly gain divided by the worst fall. Both halves: beat buying and holding on Sharpe in the first and in the second half of the period, the plain check that a rule is not one lucky stretch. " +
+          "16 rules are ranked here, so one may look good by luck alone. Past results do not promise future ones.";
+        body.appendChild(note);
+        body.querySelectorAll("th[data-rs]").forEach(function (th) { th.onclick = function () { state.rank.sort = th.getAttribute("data-rs"); saveState(); render(); }; });
+      });
+    });
+  }
+  function drawRankCurves(body, rows) {
+    var P = canvasIn(body, isPhone() ? 200 : 240), g = P.g, w = P.w, h = P.h, pad = { l: 46, r: 10, t: 10, b: 22 };
+    var lo = Infinity, hi = -Infinity, t0 = Infinity, t1 = -Infinity;
+    rows.forEach(function (r) { r.s.curve.forEach(function (p) { if (p[1] > 0) { lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); } t0 = Math.min(t0, p[0]); t1 = Math.max(t1, p[0]); }); });
+    if (!(hi > lo) || !(t1 > t0)) return;
+    var L0 = Math.log(lo), L1 = Math.log(hi);
+    function X(t) { return pad.l + (t - t0) / (t1 - t0) * (w - pad.l - pad.r); }
+    function Y(v) { return pad.t + (L1 - Math.log(v)) / (L1 - L0) * (h - pad.t - pad.b); }
+    g.fillStyle = C.dim; g.font = "10px system-ui"; g.strokeStyle = C.grid; g.lineWidth = 1;
+    [1, 2, 5, 10, 20, 50, 100, 0.5].forEach(function (v) { if (v < lo || v > hi) return; var y = Y(v); g.beginPath(); g.moveTo(pad.l, y); g.lineTo(w - pad.r, y); g.stroke(); g.fillText((v >= 1 ? "x" + v : v * 100 + "%"), 4, y + 3); });
+    var y0 = new Date(t0 * 1000).getUTCFullYear(), y1 = new Date(t1 * 1000).getUTCFullYear(), step = Math.max(1, Math.ceil((y1 - y0) / 8));
+    for (var y = y0 + 1; y <= y1; y += step) { var t = Date.UTC(y, 0, 1) / 1000, x = X(t); g.fillText(String(y), x - 12, h - 6); }
+    var cols = [C.amber, C.green, "#22d3ee", "#f472b6"];
+    rows.forEach(function (r, i) {
+      g.strokeStyle = cols[i % cols.length]; g.lineWidth = i ? 1.6 : 1.2; g.beginPath();
+      r.s.curve.forEach(function (p, k) { var x = X(p[0]), yy = Y(Math.max(p[1], lo)); if (k) g.lineTo(x, yy); else g.moveTo(x, yy); });
+      g.stroke();
+    });
+    var lx = pad.l + 6, ly = pad.t + 12;
+    rows.forEach(function (r, i) { g.fillStyle = cols[i % cols.length]; g.fillRect(lx, ly - 7, 10, 3); g.fillStyle = C.text; g.fillText(r.n, lx + 14, ly - 3); ly += 13; });
+  }
+
   /* ------------------------------------------------------------------ menus */
-  var ADD = [["rrg", "Rotation graph (RRG)"], ["seag", "Seasonal years (SEAG)"], ["hra", "Regression (HRA)"]];
+  var ADD = [["rrg", "Rotation graph (RRG)"], ["seag", "Seasonal years (SEAG)"], ["hra", "Regression (HRA)"], ["rank", "Strategy ranking (BTST)"]];
   function addMenuButtons(root) {
     var nodes = root.querySelectorAll ? root.querySelectorAll("button[data-d=season]") : [];
     Array.prototype.forEach.call(nodes, function (sb) {

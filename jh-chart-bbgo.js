@@ -46,6 +46,7 @@
     { id: "RRG", n: "Relative rotation graph · this symbol and its compares, S&P sectors, asset classes, world markets or style factors against a benchmark, weekly tails", g: "Chart", pv: "rrg" },
     { id: "SEAG", n: "Seasonal years · every year's path, the 5 to 30-year average and this year", g: "Chart", pv: "seag" },
     { id: "HRA", n: "Regression · beta, adjusted beta, alpha, R squared against any benchmark, weekly or daily", g: "Chart", pv: "hra" },
+    { id: "RANK", n: "Strategy ranking · 16 popular rules on this symbol ranked by gain for the risk, S&P 500 on top, checked in both halves (like Bloomberg BTST)", g: "Chart", pv: "rank" },
     { id: "TPO", n: "Market Profile (TPO) · time at price, point of control, value area, initial balance", g: "Studies", ind: "tpo" },
     { id: "SVP", n: "Session volume profile · volume at price per session, point of control, value area", g: "Studies", ind: "svp" },
     { id: "CORR", n: "Correlation", g: "Market", ws: "corr" },
