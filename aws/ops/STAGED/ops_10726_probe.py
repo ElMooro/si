@@ -25,8 +25,18 @@ def fetch(u, data=None, headers=None):
         return None, "", repr(e).encode()[:200]
 
 
-def sheet_head(raw, n=12):
+def sheet_head(raw, n=14):
     out = []
+    try:
+        import ns_read as NR
+        rows = NR.xlsx_rows(raw)
+        if isinstance(rows, dict):
+            for k, v in list(rows.items())[:8]:
+                out.append({"sheet": k, "rows": [[str(c)[:16] for c in (rr or [])[:12]] for rr in (v or [])[:n]]})
+            return out
+        return [{"rows": [[str(c)[:16] for c in (rr or [])[:12]] for rr in rows[:n]]}]
+    except Exception as e:  # noqa: BLE001
+        out.append({"ns_err": repr(e)[:120]})
     try:
         import openpyxl
         wb = openpyxl.load_workbook(io.BytesIO(raw), read_only=True, data_only=True)

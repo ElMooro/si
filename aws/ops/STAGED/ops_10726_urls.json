@@ -1,22 +1,26 @@
 {
  "ifo_vintage": "https://www.ifo.de/sites/default/files/facts/vintage/Germany-ifo-vintage.xlsx",
- "ifo_ts_page": "https://www.ifo.de/en/umfragen/time-series",
- "nbp_xml": "https://static.nbp.pl/dane/stopy/stopy_procentowe.xml",
- "nbp_archive": "https://static.nbp.pl/dane/stopy/stopy_procentowe_archiwum.xml",
- "hk_330_41001": "https://www.censtatd.gov.hk/api/get.php?id=330-41001&lang=en&param=N4KABGBEDGBuCmEDOAuSAuMBmANgqAvgD5KQgAKA",
- "hk_330_41001_plain": "https://www.censtatd.gov.hk/api/get.php?id=330-41001&lang=en",
- "nbs_easy_cu": "https://data.stats.gov.cn/english/easyquery.htm?m=QueryData&dbcode=hgjd&rowcode=zb&colcode=sj&wds=%5B%5D&dfwds=%5B%7B%22wdcode%22%3A%22zb%22%2C%22valuecode%22%3A%22A0B01%22%7D%5D",
- "nbs_easy_tree": "https://data.stats.gov.cn/english/easyquery.htm?id=zb&dbcode=hgjd&wdcode=zb&m=getTree",
- "casablanca_page": "https://www.casablanca-bourse.com/live-market/indices",
- "casablanca_api1": "https://www.casablanca-bourse.com/api/proxy/fr/api/bourse/dashboard/grouped_index_watch?",
- "ons_caer": "https://www.ons.gov.uk/generator?format=csv&uri=/economy/grossdomesticproductgdp/timeseries/caer/pn2",
- "ons_house": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/housing/datasets/ukhousebuildingpermanentdwellingsstartedandcompleted/current/indicatorsofukhousebuilding.xlsx",
- "jodi_2026": "https://www.jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/primaryyear2026.csv",
- "bitfinex_short": "https://api-pub.bitfinex.com/v2/stats1/pos.size:1m:tBTCUSD:short/hist?limit=5",
- "moex_imoex": "https://iss.moex.com/iss/history/engines/stock/markets/index/securities/IMOEX.json?limit=3&sort_order=desc",
- "moex_terms": "https://www.moex.com/s1300",
- "mof_bsi": "https://www.mof.go.jp/english/pri/reference/bos/e1c202604.htm",
- "abo_portal": "https://asianbondsonline.adb.org/data-portal/",
- "coinmetrics_pol": "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=pol_eth&metrics=PriceUSD,PriceBTC&frequency=1d&page_size=3&paging_from=end",
- "coinmetrics_matic": "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=matic_eth&metrics=SplyCur,AdrActCnt&frequency=1d&page_size=3&paging_from=end"
+ "euronext_alasi_dl": {
+  "u": "https://live.euronext.com/en/ajax/AwlHistoricalPrice/getFullDownloadAjax/QS0011040902-XPAR",
+  "data": "format=csv&decimal_separator=.&date_form=d%2Fm%2FY&op=&adjusted=Y&base100=&startdate=2026-12-01&enddate=2026-12-24",
+  "h": {
+   "Content-Type": "application/x-www-form-urlencoded",
+   "X-Requested-With": "XMLHttpRequest"
+  }
+ },
+ "euronext_alasi_page": "https://live.euronext.com/en/product/indices/QS0011040902-XPAR",
+ "nasdaq_b50pi_hist": {
+  "u": "https://indexes.nasdaqomx.com/Index/HistoryData",
+  "data": "id=B50PI&startDate=2026-12-01T00:00:00.000&endDate=2026-12-24T00:00:00.000&timeOfDay=EOD",
+  "h": {
+   "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+   "X-Requested-With": "XMLHttpRequest",
+   "Referer": "https://indexes.nasdaqomx.com/Index/History/B50PI"
+  }
+ },
+ "nasdaq_b50pi_page": "https://indexes.nasdaqomx.com/Index/History/B50PI",
+ "nasdaq_new_hist": "https://indexes.nasdaq.com/Index/History/B50PI",
+ "bis_cn_policy": "https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/M.CN?format=csv&startPeriod=2024-01",
+ "twse_sc300": "https://www.twse.com.tw/rwd/en/TAIEX/MI_5MINS_HIST?date=20261201&response=json",
+ "taiwanindex_sc300": "https://taiwanindex.com.tw/en/indexes/IX0151"
 }
