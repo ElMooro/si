@@ -357,6 +357,15 @@
     "errors.html": "/system.html",
     "approvals.html": "/system.html",
     "factory-command.html": "/ai.html",
-    "engines-data.html": "/engine-data.html?part=engines-data"
+    "engines-data.html": "/engine-data.html?part=engines-data",
+    "calls.html": "/strategist.html?part=calls",
+    "digest-trends.html": "/live-scorecard.html?part=digest-trends",
+    "compass.html": "/asset-compass.html?part=more",
+    "share-flows.html": "/share-flows-desk.html",
+    "my-portfolio.html": "/portfolio-engine.html",
+    "portfolio-manager.html": "/portfolio-engine.html",
+    "portfolio/index.html": "/portfolio-engine.html",
+    "portfolio.html": "/portfolio-engine.html?part=more",
+    "alpha-atlas.html": "/proven-tools.html?part=alpha-atlas"
   }
 }

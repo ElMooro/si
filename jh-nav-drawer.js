@@ -264,6 +264,7 @@
   var SYNC_EXTRA = { myheat: "jh_myheat", navicons: "jh_navicons" /* Khalid 2026-12-19: his icon order, shared with the Windows app */,
     watchicons: "jh-watch-pins" /* Khalid 2026-12-27: his order of the watchlist icons at the right edge (jh-watch-rail.js) */,
     folio: "jh-portfolio-mix" /* Khalid 2026-12-22: his own portfolios (portfolio-engine.html), private to his account */,
+    shares: "jh-my-shares" /* Khalid 2026-12-28: the shares he holds (jh-my-shares.js, portfolio-engine.html), private to his account */,
     xdesk: "jh_xdesk" /* Khalid 2026-12-24: the X accounts, lists and searches he picked (x-desk.html), private to his account */ };
   function getExtras(){
     var o = {};

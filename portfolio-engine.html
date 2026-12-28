@@ -91,7 +91,7 @@ details{border:1px solid var(--line);border-radius:8px;margin-top:8px}summary{cu
   <header>
     <h1>Portfolio</h1>
     <p class="subtitle">Build your mix, see what it can earn and lose, test it against bad and good times, and see which changes would help. It plans and advises, and places no trades.</p>
-    <nav class="crumbs"><a href="/chart.html">Chart</a><a href="#s-sug">Suggested weights</a><a href="#s-scen">Scenarios</a><a href="#s-ideas">Changes</a><a href="#s-test">Does it work?</a><a href="/risk-engine.html">Risk engine</a><a href="/portfolio-builder.html">Portfolio builder</a><a href="/decisions.html">Final decisions</a></nav>
+    <nav class="crumbs"><a href="/chart.html">Chart</a><a href="#s-shares">Shares I hold</a><a href="#s-sug">Suggested weights</a><a href="#s-scen">Scenarios</a><a href="#s-ideas">Changes</a><a href="#s-test">Does it work?</a><a href="/risk-engine.html">Risk engine</a><a href="/portfolio-builder.html">Portfolio builder</a><a href="/decisions.html">Final decisions</a></nav>
     <div id="po-market" class="po-tiles" data-jh-chrome></div>
   </header>
 
@@ -104,6 +104,8 @@ details{border:1px solid var(--line);border-radius:8px;margin-top:8px}summary{cu
     <div id="po-chips" class="po-chips" data-jh-chrome></div>
     <p class="po-note">Your holdings, weights and amount stay on this device and, when you are signed in, in your private account. All results for your mix are worked out in your browser.</p>
   </section>
+
+  <section id="s-shares" data-jh-own-order></section>
 
   <section id="s-read" data-jh-sec="2"><h2>What my mix can do in a year <span class="sub">S&amp;P 500 beside every number</span></h2>
     <div id="po-say" class="po-verdict" data-jh-chrome></div>
@@ -161,6 +163,10 @@ details{border:1px solid var(--line);border-radius:8px;margin-top:8px}summary{cu
 <script src="/jh-portfolio-engine.js?v=20261222"></script>
 <script>
   (function () { if (window.JHPortfolioEngine) window.JHPortfolioEngine.mount(window); })();
+</script>
+<script src="/jh-my-shares.js?v=20261228"></script>
+<script>
+  (function () { if (window.JHMyShares) window.JHMyShares.mount(window, document.getElementById("s-shares")); })();
 </script>
 <script defer src="/jh-nav-drawer.js"></script>
 <script src="/sidebar.js" defer></script>

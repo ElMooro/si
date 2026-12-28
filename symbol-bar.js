@@ -17,7 +17,7 @@
     { label: 'Deep-Value Overlap',  icon: '⭐', url: t => `/deep-value-overlap.html?focus=${t}` },
     { label: 'Backlog / RPO',       icon: '📦', url: t => `/backlog.html?focus=${t}` },
     { label: 'Capital Flow',        icon: '💰', url: t => `/capital-flow.html?focus=${t}` },
-    { label: 'My Portfolio',        icon: '🧠', url: t => `/my-portfolio.html?add=${t}` },
+    { label: 'My Portfolio',        icon: '🧠', url: t => `/portfolio-engine.html?add=${t}` },
   ];
 
   function injectCSS() {
