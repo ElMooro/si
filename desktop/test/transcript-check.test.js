@@ -44,3 +44,21 @@ test('which videos are listened to again: not the checked ones, not other langua
   const now = 1e12, v = (id, o) => ({ id: id.padEnd(11, '0'), lang: 'en-US', ...o });
   assert.deepEqual(unchecked([v('a'), v('b', { check: { level: 1, tries: 0, at: now } }), v('c', { check: { level: 2, at: 1 } }), v('d', { check: { level: 1, tries: 1, at: now - 1000 } }), v('e', { check: { level: 1, tries: 3, at: 1 } }), v('f', { lang: 'fr' }), v('g', { check: { level: 1, tries: 2, at: 1 } })], now).map((x) => x.id[0]), ['a', 'b', 'g']);
 });
+
+// his yes to the larger model (2026-12-28 "Yes, download it"): the models take turns with the coding practice and the assistant
+const { VideoQueue } = require('../src/main/videos');
+const line = (o = {}) => {
+  const sent = [], heavy = [], V = { better: false, claimed: false, room: () => o.room || '', bringLarge: async (f) => { if (f) f({ got: 5, size: 9 }); if (o.broken) throw new Error('line'); }, claim(x) { heavy.push(x); }, read: async (id, w, on) => { assert.equal(w.listen, 'only'); assert.equal(heavy.at(-1), true, 'the others let go first'); on({ stage: 'listening', heard: 5, length: 30 }); on({ stage: 'held', why: 'assistant' }); return { stage: 'done', by: 'parakeet', lang: 'en', segs: R, second: R }; } };
+  const q = new VideoQueue({ videos: V, log: () => {}, exec: () => null, settleMs: 1, freeGb: () => (o.free === undefined ? 9 : o.free), ...(o.disk === undefined ? {} : { diskGb: () => o.disk }) });
+  q.call = async (m, b, query) => { if (m === 'PUT') { sent.push(b); return { ok: true }; } return { ok: true, doc: query ? { video: { id: 'abcdefghi_1', seconds: 30, how: 'captions', auto: false }, lines: L } : { queue: [], better: o.better !== false, work: o.work || null, videos: [{ id: 'abcdefghi_1', lang: 'en-US', check: { level: 1, tries: 0, at: 1 } }] } }; };
+  return { q, sent, heavy };
+};
+test('the check fetches the model, takes the memory for itself, tells where it is and gives the memory back', async () => {
+  const x = line(); await x.q.look(); assert.deepEqual(x.heavy, [true, false]);
+  assert.deepEqual(x.sent.map((b) => (b.at ? b.at.stage + (b.at.why ? ':' + b.at.why : '') : Object.keys(b)[0])), ['fetching', 'listening', 'waiting:assistant', 'check']); assert.equal(x.sent.at(-1).check.second, 'Parakeet and Whisper base');
+});
+test('without his yes, without memory, while the assistant answers or another computer is at it, nothing is listened to', async () => {
+  for (const [o, why] of [[{ better: false }, null], [{ free: 1 }, 'memory'], [{ room: 'assistant' }, 'assistant'], [{ disk: 1 }, 'disk'], [{ broken: true }, 'download'], [{ work: { pc: 'other', stage: 'listening', at: Date.now() } }, null]]) {
+    const x = line(o); await x.q.look(); assert.ok(!x.sent.some((b) => b.check), JSON.stringify(o)); assert.equal((x.sent.filter((b) => b.at && b.at.stage === 'waiting').at(-1) || { at: {} }).at.why || null, why); assert.notEqual(x.heavy.at(-1), true);
+  }
+});

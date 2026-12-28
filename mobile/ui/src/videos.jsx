@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { Empty, Icon, Sec, Skel, page, toast } from './lib/ui.jsx';
 import { native, buzz } from './lib/native.js';
 import { token } from './lib/auth.js';
-import { about, checked, clock, idOf, link, pieces, whole } from './lib/video.js';
+import { about, checked, clock, doing, idOf, link, pieces, whole } from './lib/video.js';
 
 async function ask(method, query, body) {
   const t = await token(); if (!t) throw new Error('Sign in first.');
@@ -39,6 +39,7 @@ export function Videos() {
   return <><div class="sec"><p class="mut" style="margin-bottom:12px">Paste a YouTube link. The JustHodl app on your computer writes the video out and saves it to your brain. It has to be on for that.</p>
     <form style="display:flex;gap:8px" onSubmit={(e) => { e.preventDefault(); go(v); }}><input class="fld" type="url" inputmode="url" autocomplete="off" placeholder="YouTube link" aria-label="YouTube link" value={v} onInput={(e) => type(e.target.value)} /><button class="btn gold" style="width:auto" disabled={b || !v.trim()}>Add</button></form></div>
     {!s ? <div class="sec"><Skel n={4} /></div> : s.err ? <Empty title="No answer right now">{typeof s.err === 'string' ? s.err : 'Try again in a moment.'}</Empty> : <>
+      {s.better && doing(s.work, s.videos, Date.now()) ? <div class="sec" style="padding-bottom:0"><p class="mut">{doing(s.work, s.videos, Date.now())}</p></div> : null}
       {s.queue.length ? <Sec title="Waiting for your computer"><div class="card">{s.queue.map((q) => <div class="row" key={q.id}><div class="m"><b>{q.title || 'youtu.be/' + q.id}</b><small class="wrap">{q.why || 'Written out when JustHodl is open on your computer'}</small></div><button class="ib" aria-label="Take it off the list" onClick={() => off(q.id)}><Icon n="close" /></button></div>)}</div></Sec> : null}
       {s.videos.length ? <Sec title="In your brain"><div class="card">{s.videos.slice(0, 100).map((x) => <button class="row" key={x.id} onClick={() => page(x.title, <One id={x.id} />, { key: 'video' })}><div class="m"><b>{x.title}</b><small>{about(x)}</small></div><Icon n="next" style="width:16px;color:var(--dim)" /></button>)}</div></Sec> : s.queue.length ? null : <Empty title="No videos yet">Your first one shows here once it is written out.</Empty>}</>}</>;
 }

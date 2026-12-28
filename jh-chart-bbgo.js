@@ -551,6 +551,7 @@
     { id: "AIDK", n: "AI desk", g: "System", href: "/ai.html" },
     { id: "ASK", n: "My assistant · ask it a question, send it to research, give it a project", g: "Ideas & discovery", href: "/assistant.html" },
     { id: "MYAI", n: "My AI model · what it learned today and up until now, and whether it got better", g: "Ideas & discovery", href: "/ai-progress.html" },
+    { id: "YT", n: "YouTube transcripts · paste a link, read and copy what is said", g: "Ideas & discovery", href: "/brain.html#yt-box" },
     { id: "PRED", n: "Market AI · today's odds, asset classes, stocks and ETFs, its record", g: "Ideas & discovery", href: "/ai.html#mai" },
     { id: "BRAN", n: "Brain", g: "System", href: "/brain.html" },
     { id: "BRNC", n: "Brain compiler", g: "System", href: "/brain-compiler.html" },

@@ -16,12 +16,15 @@ const ID = /^[A-Za-z0-9_-]{11}$/;
 const YT = /(^|\.)(youtube\.com|youtube-nocookie\.com|ytimg\.com|googlevideo\.com|google\.com|gstatic\.com|ggpht\.com|googleapis\.com|doubleclick\.net)$/;
 const WRITER = 'https://writer.justhodl.invalid/';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm' };
+const LARGE = 'istupakov/parakeet-tdt-0.6b-v2-onnx', LARGE_BYTES = 6.8e8;
 const SPEED = 1, KEEP_MS = 6 * 3600 * 1000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 class Videos {
   // standIn: tests only, a folder whose watch.html answers for YouTube (and the writer then uses no speech model)
-  constructor({ BrowserWindow, session, net, libDir, modelDir, log, userAgent, standIn = null, realWriter = false }) {
+  // room(ear): why the speech models must wait now ('assistant', 'battery'), or ''. onHeavy(true|false): they take this computer's memory, or give it back.
+  constructor({ BrowserWindow, session, net, libDir, modelDir, log, userAgent, standIn = null, realWriter = false, room = () => '', onHeavy = () => {}, memoryOf = () => 0 }) {
+    Object.assign(this, { room, onHeavy, memoryOf, claimed: false, heavy: false });
     Object.assign(this, { BrowserWindow, session, net, libDir, log, userAgent, standIn, realWriter });
     this.better = false;                                                                        // his yes to the larger free speech model (kept with the list of his videos)
     this.jobs = new Map(); this.chain = Promise.resolve(); this.wins = new Set();
@@ -52,6 +55,16 @@ class Videos {
   state() { return [...this.jobs.values()].map((j) => ({ ...j.at, checking: j.ear, over: !!j.over, stage: j.over ? j.result.stage : j.at.stage })); }
   dispose() { for (const j of this.jobs.values()) j.stopped = true; for (const w of this.wins) if (!w.isDestroyed()) w.destroy(); this.wins.clear(); }
 
+  // the memory is his coding practice's, his assistant's or the speech models': one at a time
+  claim(on) { this.claimed = !!on; this.weigh(); }
+  weigh() { const h = this.claimed || !!this.writing; if (h !== this.heavy) { this.heavy = h; try { this.onHeavy(h); } catch (e) { /* the app is closing */ } } }
+  shut(writer) { if (!writer) return; const mb = Math.round(this.memoryOf(writer.w) / 1024); if (mb) this.log(`speech models used ${mb} MB at most`); if (!writer.w.isDestroyed()) writer.w.destroy(); this.writing = null; this.weigh(); }
+  // the larger model's files, before the video is opened: {got, size} as they come
+  async bringLarge(onStep) {
+    if (!this.model || (this.standIn && !this.realWriter)) return;
+    const t = setInterval(() => onStep && onStep(this.model.progress()), 5000);
+    try { for (const f of ['vocab.txt', 'nemo128.onnx', 'decoder_joint-model.int8.onnx', 'encoder-model.int8.onnx']) if (!await this.model.get(LARGE + '/' + f)) throw new Error('not found: ' + f); } finally { clearInterval(t); }
+  }
   window(ses) {
     const w = new this.BrowserWindow({ show: false, width: 1280, height: 800, skipTaskbar: true, focusable: false,
       webPreferences: { session: ses, contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required' } });
@@ -96,7 +109,7 @@ class Videos {
     return (this.wSes = s);
   }
   async openWriter() {
-    const w = this.window(this.writerSession());
+    const w = this.window(this.writerSession()); this.writing = w; this.weigh();
     await w.loadURL(WRITER + '?' + (this.standIn && !this.realWriter ? 'stand=1' + (this.says ? '&says=' + encodeURIComponent(this.says) : '') : '') + (this.better ? '&big=1' : ''));
     return { w, look: async () => ({ ...JSON.parse(await w.webContents.executeJavaScript('jhWriter.look()')), ...(this.model ? this.model.progress() : {}) }), call: (f, x) => w.webContents.executeJavaScript(`jhWriter.${f}(${x === undefined ? '' : JSON.stringify(x)})`) };
   }
@@ -106,7 +119,8 @@ class Videos {
     const w = this.window(this.youtube()), js = (s) => w.webContents.executeJavaScript(s, true);
     w.webContents.on('will-navigate', (e, url) => { try { if (!YT.test(new URL(url).hostname)) e.preventDefault(); } catch (x) { e.preventDefault(); } });
     const url = 'https://www.youtube.com/watch?v=' + job.id + '&hl=en';
-    let writer = null, last = null, seen = '', since = Date.now();
+    let writer = null, last = null, held = false; const kept = { segs: [], second: [], by: '', lang: '', note: '' };
+    let seen = '', since = Date.now();
     const over = (r) => ({ ...r, meta: r.meta || (last && last.meta) || null });
     try {
       let failed = null;
@@ -132,6 +146,18 @@ class Videos {
         if (last.stage === 'refused') return over({ stage: 'refused', kind: last.kind, why: last.why });
         if (last.stage === 'silent') return over({ stage: 'refused', kind: 'silent', why: 'Nobody has written captions for this video.' });
         if (last.stage === 'done') return { stage: 'done', meta: last.meta, lang: last.track ? last.track.lang : '', auto: !!(last.track && last.track.auto), how: last.how, segs: last.segs };
+        // his assistant answers (or the battery is low): the video stands still, what was heard is written down and the memory given back
+        const wait = last.stage === 'refused' || last.stage === 'heard' ? '' : this.room(job.ear);
+        if (wait && (writer || held)) {
+          if (!held) {
+            held = true; await js('__jhVideo.hold(true)');
+            for (;;) { const p = await js('__jhVideo.take()'); if (!p) break; await writer.call('add', p); }
+            const r = await this.finish(job, writer, last, () => {}); if (r.stage !== 'done' && r.kind !== 'words') return over(r);
+            keep(kept, r); this.shut(writer); writer = null;
+          }
+          say({ stage: 'held', why: wait, meta: last.meta, heard: last.heard, length: last.length }); since = Date.now(); await sleep(this.standIn ? 100 : 3000); continue;
+        }
+        if (held) { held = false; await js('__jhVideo.hold(false)'); since = Date.now(); continue; }
         const mark = last.stage + last.heard;
         if (mark !== seen) { seen = mark; since = Date.now(); } else if (Date.now() - since > 300000) return over({ stage: 'refused', kind: 'stuck', why: 'The video stopped playing on this computer.' });
         if (last.stage === 'listening' || last.stage === 'heard' || writer) {
@@ -140,14 +166,14 @@ class Videos {
           const wr = await writer.look();
           if (wr.stage === 'failed') return over({ stage: 'refused', kind: 'writer', why: 'The free speech model did not start on this computer: ' + wr.why });
           say({ stage: 'listening', meta: last.meta, heard: last.heard, length: last.length, speed: SPEED, writer: wr });
-          if (last.stage === 'heard') return over(await this.finish(job, writer, last, say));
+          if (last.stage === 'heard') { const r = await this.finish(job, writer, last, say); if (r.stage !== 'done' && !(r.kind === 'words' && kept.segs.length)) return over(r); return over({ stage: 'done', meta: last.meta, auto: true, how: 'listened', ...keep(kept, r) }); }
           continue;
         }
         say({ stage: last.stage, meta: last.meta, auto: !!(last.track && last.track.auto) });
       }
     } finally {
       if (!w.isDestroyed()) w.destroy();
-      if (writer && !writer.w.isDestroyed()) writer.w.destroy();
+      this.shut(writer);
     }
   }
   async finish(job, writer, last, say) {
@@ -169,6 +195,8 @@ class Videos {
   }
 }
 
+function keep(k, r) { if (r.segs) { k.segs.push(...r.segs); k.second.push(...(r.second || [])); k.by = k.by === 'whisper' ? k.by : r.by || k.by; k.lang = k.lang || r.lang || ''; k.note = k.note || r.note || ''; } return k; }
+
 // Which videos of the waiting list the app takes now: not the ones that can never be read, and the others at most three times, hours apart.
 const NEVER = new Set(['private', 'members', 'age', 'words', 'address', 'refused', 'stopped']);
 function due(queue, now = Date.now()) {
@@ -178,7 +206,7 @@ function due(queue, now = Date.now()) {
 // The list a phone (or a page closed too early) left behind: looked at every few minutes through one of the site's own open pages,
 // which is where the owner's sign-in lives. exec(js) runs in such a page.
 class VideoQueue {
-  constructor({ videos, exec, log, session = async () => null, everyMs = 10 * 60 * 1000 }) { Object.assign(this, { videos, exec, log, session, everyMs }); this.busy = false; this.own = null; }
+  constructor({ videos, exec, log, session = async () => null, everyMs = 10 * 60 * 1000, freeGb = () => 99, diskGb = () => 99, settleMs = 8000 }) { Object.assign(this, { videos, exec, log, session, everyMs, freeGb, diskGb, settleMs }); this.busy = false; this.own = null; this.pc = require('crypto').randomBytes(4).toString('hex'); this.told = ''; this.toldAt = 0; }
   start() { this.first = setTimeout(() => this.look(), 60 * 1000); this.timer = setInterval(() => this.look(), this.everyMs); }
   stop() { clearTimeout(this.first); clearInterval(this.timer); }
   async call(method, body, query = '') {
@@ -208,13 +236,29 @@ class VideoQueue {
     const all = (doc && doc.videos) || [];
     for (const v of all.filter((x) => !x.check).slice(0, 40)) { const d = await this.call('GET', undefined, '?id=' + v.id); if (d && d.ok) await this.call('PUT', { check: quickCheck(d.doc) }); }
     const v = this.videos.better && unchecked(all)[0]; if (!v) return;
+    const w = doc.work; if (w && w.pc && w.pc !== this.pc && w.stage !== 'waiting' && Date.now() - w.at < 10 * 60000) return;   // another computer of his is at it
+    const wait = (why) => this.tell({ id: v.id, stage: 'waiting', why });
+    if (this.diskGb() < 3) return wait('disk');
+    try { await this.videos.bringLarge((p) => this.tell({ id: v.id, stage: 'fetching', got: p.got, size: Math.max(p.size, LARGE_BYTES) }).catch(() => {})); } catch (e) { this.log(`larger speech model: ${e && e.message}`); return wait('download'); }
+    if (this.videos.room(true)) return wait(this.videos.room(true));
+    this.videos.claim(true);                                                                    // the coding practice lets go of its memory first
+    try {
+      for (let i = 0; i < 5 && this.freeGb() < FREE_GB; i++) await sleep(this.settleMs);
+      if (this.freeGb() < FREE_GB) { this.log(`video check waits: ${this.freeGb().toFixed(1)} GB of memory free`); return await wait('memory'); }
+      await this.hear(v);
+    } finally { this.videos.claim(false); }
+  }
+  // where the work stands, for the Brain page and the phone: when it changes, and every few minutes
+  async tell(x) { const k = x.stage + (x.why || ''); if (k === this.told && Date.now() - this.toldAt < 170000) return; this.told = k; this.toldAt = Date.now(); await this.call('PUT', { at: { ...x, pc: this.pc } }); }
+  async hear(v) {
     const d = await this.call('GET', undefined, '?id=' + v.id); if (!d || !d.ok) return;
-    const ear = await this.videos.read(v.id, { listen: 'only' });
-    if (ear.kind === 'stopped' || ear.kind === 'net') return;                                   // he asked for another video, or the line is down: again at the next look
+    const ear = await this.videos.read(v.id, { listen: 'only' }, (s) => { if (['listening', 'writing', 'held', 'advert'].includes(s.stage)) this.tell({ id: v.id, stage: s.stage === 'held' ? 'waiting' : 'listening', why: s.why, heard: s.heard, length: s.length }).catch(() => {}); });
+    if (ear.kind === 'stopped' || ear.kind === 'net') return this.tell({ id: v.id, stage: 'waiting', why: ear.kind === 'net' ? 'net' : 'turn' });                                   // he asked for another video, or the line is down: again at the next look
     const c = ear.stage === 'done' && ear.by === 'parakeet' ? fullCheck(d.doc, ear) : { ...quickCheck(d.doc), tried: true, why: ear.stage !== 'done' ? ear.why : ear.lang !== 'en' ? 'The second listener knows English only.' : 'The larger speech model did not start on this computer.' };
     const s = await this.call('PUT', { check: c }); this.log(`video check ${c.second ? c.doubts.length + ' places, ' + Math.round(c.agree * 1000) / 10 + '% the same' : c.why} ${s && s.status}`);
   }
 }
+const FREE_GB = 2.6;                                                                            // what both speech models need, with a little left for the rest
 // which videos still wait for their second reading: at most three tries each, hours apart, the newest video first
 const unchecked = (videos, now = Date.now()) => (videos || []).filter((v) => v && ID.test(v.id) && !(v.check && v.check.level === 2) && (!v.check || !v.check.tries || (v.check.tries < 3 && now - v.check.at > 6 * 3600 * 1000)) && /^en|^$/.test(String(v.lang || '').toLowerCase()));
 const passages = (lines, list) => list.map((d) => ({ ...d, passage: Check.passage(String(lines[d.line][1]), d.from, d.to, 300) }));

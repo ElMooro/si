@@ -14,6 +14,9 @@ import { openPage } from './lib/go.js';
 import { MinuteCard } from './minute.jsx';
 import { Lens } from './search.jsx';
 import { Line } from './hero.jsx';
+import { Videos } from './videos.jsx';
+import { signInFirst } from './you.jsx';
+import { me, owns } from './lib/auth.js';
 
 const DOC = 'data/moves.json';
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
@@ -70,6 +73,10 @@ const Days = ({ days }) => days.map(([day, l]) => <section class="sec dy" key={d
 // The assistant itself answers only on his computer, so it has no button here.
 const MINE = [['model', 'My AI model', '/ai-progress.html'], ['code', 'My coding AI', '/ai-progress.html#code']];
 const Mine = () => <div class="myai">{MINE.map(([i, t, href]) => <button key={t} class="chip" onClick={() => { buzz(); openPage(href, t); }}><Icon n={i} style="width:20px;height:20px;color:var(--gold)" />{t}</button>)}</div>;
+// His YouTube transcripts, right below his AI (Khalid, 2026-12-28: "Put the youtube transcript icon right below the ai icon"): paste a
+// link, read and copy the text. They belong to his account alone, so nobody else who is signed in has the button.
+const openVideos = () => page('YouTube transcripts', <Videos />, { key: 'videos' });
+const Tube = () => (me.value && !owns() ? null : <div class="myai yt"><button class="chip" onClick={() => { buzz(); if (me.value) openVideos(); else signInFirst(() => owns() && openVideos()); }}><Icon n="video" style="width:21px;height:21px;color:#ff5a3c" />YouTube transcripts</button></div>);
 // His TradingView watchlists by color tag, the colors first (Khalid, 2026-12-27: "add a design for my tradingview watchlist just like GO
 // Design also sort tradingview by color tag and that should be the first icons in there"). WL opens every list, a color its own list.
 const FLAGS = { red: '242,54,69', blue: '71,122,255', green: '24,176,148', orange: '255,152,0', purple: '186,85,211', cyan: '0,188,212', pink: '255,92,150' };
@@ -86,6 +93,7 @@ export function MovesTab({ on, account }) {
     <div class="top"><h1>Moves<small>{s.open ? <span class="live" style="margin-right:7px" /> : null}{s.text}</small></h1><Lens />{account ? <button class="ib" aria-label="Account and settings" onClick={account}><Icon n="you" /></button> : null}</div>
     <Head on={on} band={band} live={live} />
     <Mine />
+    <Tube />
     <Lists on={on} />
     <div class="sec" style="padding-top:18px"><MinuteCard on={on} band={band} /></div>
     {!d ? <Wait s={st} h={150} n={2} /> : <><div class="sec" style="padding-bottom:0"><div class="hd" style="margin-bottom:4px"><h2>Rare moves</h2></div><p class="why">{days.length ? `${d.watched.toLocaleString('en-US')} measures checked against their own past, after every close.` : `None of ${d.watched.toLocaleString('en-US')} measures moved in a rare way in the last ten sessions.`}</p></div><Days days={days.slice(0, k)} /></>}

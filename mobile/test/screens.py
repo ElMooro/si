@@ -154,7 +154,7 @@ def moves(k):
     k.p.locator(".mvc").first.wait_for()
     k.shot("moves", 2.5)
     ai = k.p.locator(".tab.on .myai button")
-    check(ai.all_inner_texts() == ["My AI model", "My coding AI"] and ai.first.bounding_box()["y"] + 48 < k.p.viewport_size["height"], "moves: his AI is right underneath the chart, in sight")
+    check(ai.all_inner_texts() == ["My AI model", "My coding AI", "YouTube transcripts"] and ai.nth(2).bounding_box()["y"] > ai.first.bounding_box()["y"] + 40 and ai.first.bounding_box()["y"] + 48 < k.p.viewport_size["height"], "moves: his AI is right underneath the chart, in sight, and his YouTube transcripts right below it")
     # his watchlists by color tag, the colors first (his words, 2026-12-27)
     k.p.locator(".tab.on .wls button").nth(7).wait_for()
     wl = [x.split("\n") for x in k.p.locator(".tab.on .wls button").all_inner_texts()]

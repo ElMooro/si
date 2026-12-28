@@ -83,7 +83,7 @@ class Coding {
     if (!this.on() || !this.alive) return 'off';
     if (this.lowBattery()) return 'battery';
     if (this.power.asleep && this.power.asleep()) return 'asleep';
-    if (this.power.giving && this.power.giving()) return 'assistant';                         // his assistant is answering: it needs this computer now
+    const to = this.power.giving && this.power.giving(); if (to) return typeof to === 'string' ? to : 'assistant';                         // his assistant is answering: it needs this computer now
     if (this.now() < this.breakUntil) return 'hot';
     if (this.now() < this.fullUntil) return 'memory';
     if (this.os.freemem() < (this.gentle() ? this.R.gentleFreeGb : this.away() ? this.R.awayLeftGb : this.R.freeGb) * GB) return 'memory';

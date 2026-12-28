@@ -862,7 +862,7 @@ function startCoding(session) {
     fetch: (u, o) => net.fetch(u, { ...o, credentials: 'omit' }),
     mail: ((line) => (b) => line.ask('PUT', b))(new OwnerLine({ path: '/owner-api/ai-practice', session, exec: (js) => { const t = chartPage(); return t ? t.view.webContents.executeJavaScript(js, true) : null; } })),
     prefs: { get: () => ({ on: store.get('codingOn'), gentle: store.get('codingGentle') }), set: (x) => { if ('on' in x) store.set('codingOn', x.on); if ('gentle' in x) store.set('codingGentle', x.gentle); store.flush(); } },
-    power: { battery: () => battery, idleSeconds: () => powerMonitor.getSystemIdleTime(), asleep: () => asleep, giving: () => assistantOn(), own: () => app.getAppMetrics().reduce((n, x) => n + (x.memory ? x.memory.workingSetSize : 0), 0) / 1048576 },
+    power: { battery: () => battery, idleSeconds: () => powerMonitor.getSystemIdleTime(), asleep: () => asleep, giving: () => (assistantOn() ? 'assistant' : videos && videos.heavy ? 'video' : ''), own: () => app.getAppMetrics().reduce((n, x) => n + (x.memory ? x.memory.workingSetSize : 0), 0) / 1048576 },
     onChange: (s) => { if (tabs) for (const t of tabs.tabs) if (/\/ai-progress/.test(t.view.webContents.getURL() || '')) t.view.webContents.send('page:coding:at', s); },
   });
   powerMonitor.on('suspend', () => { asleep = true; coding.unload(); }); powerMonitor.on('resume', () => { asleep = false; coding.poke(); });
@@ -1048,12 +1048,17 @@ app.whenReady().then(async () => {
     BrowserWindow, session, net, log, userAgent: cleanUserAgent(ses.getUserAgent()),
     libDir: app.isPackaged ? path.join(process.resourcesPath, 'listen') : path.join(ROOT, '..', 'build', 'listen'),
     modelDir: path.join(app.getPath('userData'), 'speech-model'),
+    // his assistant's answer comes first, a low battery is left alone (a video he asked for himself goes on), and the coding practice makes room
+    room: (ear) => (assistantOn() ? 'assistant' : ear && battery.on && battery.level !== null && battery.level < .4 ? 'battery' : ''),
+    onHeavy: (on) => { if (coding) { if (on) coding.unload(); coding.poke(); } },
+    memoryOf: (w) => { try { const p = w.webContents.getOSProcessId(), m = app.getAppMetrics().find((x) => x.pid === p); return m && m.memory ? m.memory.peakWorkingSetSize || m.memory.workingSetSize : 0; } catch (e) { return 0; } },
     // Tests only: a page made by the test answers for YouTube, so a test run never reaches it.
     standIn: process.env.JH_E2E === '1' ? process.env.JH_VIDEO_STAND_IN || path.join(app.getPath('userData'), 'no-videos') : null, realWriter: process.env.JH_E2E === '1' && process.env.JH_VIDEO_WRITER === 'real',
   });
   const doorSession = async () => { const r = await door.post('/_door/link/open', { name: require('node:os').hostname(), session: true }); return (r && r.body && r.body.linked === true && r.body.session) || null; };
   videoQueue = new VideoQueue({
-    videos, log,
+    videos, log, freeGb: () => require('node:os').freemem() / 1073741824,
+    diskGb: () => { try { const d = require('node:fs').statfsSync(app.getPath('userData')); return d.bavail * d.bsize / 1073741824; } catch (e) { return 99; } },
     exec: (js) => { const t = chartPage(); return t ? t.view.webContents.executeJavaScript(js, true) : null; },
     // the chart holds no sign-in, or an old one: this allowed computer gets one from the door, for this list alone
     session: doorSession,

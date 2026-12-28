@@ -89,3 +89,11 @@ test('a small check counts its tries; his yes to the larger model is kept with t
   const a = await put(env, { check: { id: V.id, doubts: [], tried: true, why: 'The video did not play.' } }); assert.equal(a.doc.check.level, 1); assert.equal(a.doc.check.tries, 1); assert.match(a.doc.check.why, /did not play/);
   assert.equal((await ask(env, 'GET')).doc.better, false); await put(env, { better: true }); assert.equal((await ask(env, 'GET')).doc.better, true); await put(env, { want: 'bbbbbbbbbbb' }); assert.equal((await ask(env, 'GET')).doc.better, true); await put(env, { better: false }); assert.equal((await ask(env, 'GET')).doc.better, false);
 });
+
+test('where the check stands is kept apart from the list, for the owner alone, and goes when the check is in', async () => {
+  const env = { USER_DATA: kv() }; await put(env, { save: { ...V, segs: segs(20) } }); const ix = env.USER_DATA.m.get('bvidx:me');
+  await put(env, { at: { id: V.id, stage: 'listening', heard: 61.2, length: 600, why: '<b>', pc: 'ab12', x: 1 } }, { now: () => 7000 });
+  assert.deepEqual((await ask(env, 'GET')).doc.work, { id: V.id, stage: 'listening', why: '', heard: 61, length: 600, got: 0, size: 0, pc: 'ab12', at: 7000 }); assert.equal(env.USER_DATA.m.get('bvidx:me'), ix, 'the list is not written');
+  assert.equal((await put(env, { at: { id: V.id, stage: 'x' } })).status, 400); assert.equal((await ask(env, 'PUT', '{"at":{"id":"abcdefghi_1","stage":"waiting"}}', { role: 'user' })).status, 403);
+  await put(env, { check: { id: V.id, second: 'x', agree: 0.99, doubts: [] } }); assert.equal((await ask(env, 'GET')).doc.work, null);
+});

@@ -27,10 +27,19 @@
     if (at.stage === 'advert') return 'An advert plays first, then the video is read';
     if (at.stage === 'captions') return 'Reading what is said in it';
     if (at.stage === 'listening') return 'Nobody captioned this video, so your computer listens to it: ' + clock(at.heard) + ' of ' + clock(at.length) + ', ' + left(at) + '.' + f;
+    if (at.stage === 'held') return 'Your assistant answers first. The video goes on after that.';
     if (at.stage === 'writing') return 'All of it was heard. Writing out the last words.' + f;
     return 'Working on it';
   }
   function how(v) { return v.how === 'listened' ? 'listened to on your computer' : v.auto ? 'YouTube’s automatic captions' : 'captions written by the channel'; }
+  // what his computer is doing about the checks right now, from the state it last sent (work), or '' when that is old
+  function doing(w, videos, now) {
+    if (!w || now - w.at > 25 * 60000) return '';
+    var v = (videos || []).filter(function (x) { return x.id === w.id; })[0], t = v ? '“' + v.title + '”' : 'your video';
+    if (w.stage === 'fetching') return 'Your computer is downloading the better speech model: ' + Math.round(w.got / 1e6) + ' of ' + Math.round(w.size / 1e6) + ' MB. Then it checks ' + t + '.';
+    if (w.stage === 'listening') return 'Your computer is comparing ' + t + ' with its sound' + (w.length ? ': ' + clock(w.heard) + ' of ' + clock(w.length) : '') + '.';
+    return t + ' waits to be compared with its sound: ' + ({ memory: 'your computer has too little free memory right now. Closing a few programs helps.', assistant: 'your assistant is answering first.', battery: 'the battery is low.', disk: 'the disk is nearly full. It needs 3 GB of room.', download: 'the download stopped. It tries again by itself.', net: 'the video did not load. It tries again by itself.', turn: 'another video goes first.' }[w.why] || 'it goes on by itself.');
+  }
   function link(id, ms) { return 'https://www.youtube.com/watch?v=' + id + (ms ? '&t=' + Math.floor(ms / 1000) + 's' : ''); }
   function copyText(doc, times) {
     var v = doc.video;
@@ -66,7 +75,7 @@
     var reader = app && app.video ? app.video : null, signed = function () { return !!(win.JustHodlAuth && win.JustHodlAuth.getUser && win.JustHodlAuth.getUser()); };
 
     var css = d.createElement('style');
-    css.textContent = '#yt-box h2{font-size:15px;color:var(--fg-0);margin-bottom:3px}#yt-box .y-sub{font-size:12.5px;color:var(--fg-2);line-height:1.45;margin-bottom:11px}' +
+    css.textContent = '#yt-box{scroll-margin-top:70px}#yt-box h2{font-size:15px;color:var(--fg-0);margin-bottom:3px}#yt-box .y-sub{font-size:12.5px;color:var(--fg-2);line-height:1.45;margin-bottom:11px}' +
       '#yt-box .y-in{display:flex;gap:9px}#yt-box input{flex:1;min-width:0;background:var(--bg-2);border:1px solid var(--border-bright);border-radius:9px;color:var(--fg-1);padding:11px 13px;font-size:15px;font-family:var(--sans)}#yt-box input:focus{outline:none;border-color:var(--violet)}' +
       '#yt-box .y-say{font-size:13px;line-height:1.45;margin-top:10px;color:var(--fg-2)}#yt-box .y-say.err{color:var(--red)}#yt-box .y-say.ok{color:var(--green)}#yt-box .y-bar{height:4px;border-radius:3px;background:var(--bg-2);margin-top:8px;overflow:hidden}#yt-box .y-bar i{display:block;height:100%;width:30%;background:var(--violet);border-radius:3px}#yt-box .y-bar.run i{animation:jhy 1.4s ease-in-out infinite alternate}@keyframes jhy{to{margin-left:70%}}@media (prefers-reduced-motion:reduce){#yt-box .y-bar.run i{animation:none}}' +
       '#yt-box .y-doc{margin-top:13px;border:1px solid var(--border-bright);border-radius:11px;padding:13px 14px;background:var(--bg-2)}#yt-box .y-t{font-size:15.5px;font-weight:700;color:var(--fg-0);line-height:1.35;overflow-wrap:anywhere}#yt-box .y-m{font-size:12px;color:var(--fg-2);margin:4px 0 10px;line-height:1.5}#yt-box .y-saved{color:var(--green);font-weight:700}' +
@@ -77,7 +86,7 @@
     d.head.appendChild(css);
     box.innerHTML = '<h2>YouTube video to notes</h2><p class="y-sub">Paste a link. What is said in the video is written out here, saved to your brain by itself and read by your AI, marked as the video’s words and not yours.</p>' +
       '<div class="y-in"><input data-y="in" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.youtube.com/watch?v=…" aria-label="YouTube link"><button class="btn primary" data-y="go">Write it out</button></div>' +
-      '<div data-y="say" class="y-say" role="status" hidden></div><div data-y="bar" class="y-bar run" hidden><i></i></div><div data-y="doc" hidden></div><div data-y="big" class="y-big" hidden></div><div data-y="list" class="y-list"></div>';
+      '<div data-y="say" class="y-say" role="status" hidden></div><div data-y="bar" class="y-bar run" hidden><i></i></div><div data-y="doc" hidden></div><div data-y="big" class="y-big" hidden></div><div data-y="now" class="y-big" role="status" hidden></div><div data-y="list" class="y-list"></div>';
 
     function say(text, cls, act) { var e = $('say'); e.hidden = !text; e.className = 'y-say ' + (cls || ''); e.textContent = text || ''; if (act) { var b = d.createElement('button'); b.className = 'btn ghost'; b.style.marginLeft = '10px'; b.textContent = act[0]; b.onclick = act[1]; e.appendChild(b); } }
     function bar(at) { var e = $('bar'), i = e.firstChild; e.hidden = !at; if (!at) return; var part = at.stage === 'listening' && at.length ? at.heard / at.length : 0; e.className = 'y-bar' + (part ? '' : ' run'); i.style.width = part ? Math.max(2, part * 100) + '%' : ''; }
@@ -94,11 +103,20 @@
       }
       return { status: 0, doc: null, err: err };
     }
-    async function lists() { if (!signed()) return; var r = await call('GET'); if (r.status === 200) { S.videos = r.doc.videos || []; S.queue = r.doc.queue || []; S.better = r.doc.better === true; rows(); big(); } }
+    async function lists() { if (!signed()) return; var r = await call('GET'); if (r.status === 200) { S.videos = r.doc.videos || []; S.queue = r.doc.queue || []; S.better = r.doc.better === true; S.work = r.doc.work; rows(); big(); state(); } }
     // the better free speech model is a large download on his computers, so it waits for his press
     function big() {
       var e = $('big'); e.hidden = S.better || !S.videos.length; if (e.hidden) return;
       e.innerHTML = '<b style="color:var(--fg-1)">Check every video against its sound.</b> Your computer listens to it a second time and marks numbers, names and tickers it hears differently. It needs one free download of about 650 MB on each computer. <button class="btn ghost" data-y="better" style="margin-left:4px">Download and check</button>';
+    }
+    // while his computer checks a video the line moves on by itself, and a finished check shows without a reload
+    var again = null;
+    function state() {
+      var e = $('now'), t = S.better ? doing(S.work, S.videos, Date.now()) : ''; e.hidden = !t; e.textContent = t; clearTimeout(again); if (!t) return;
+      again = setTimeout(async function () {
+        if (d.hidden) return state(); var was = S.work && S.work.id; await lists(); var v = S.doc && !$('doc').hidden && S.doc.video;
+        if (v && v.id === was && !(v.check && v.check.level === 2) && S.videos.some(function (x) { return x.id === was && x.check && x.check.level === 2; })) { var r = await call('GET', '?id=' + was); if (r.status === 200) show(r.doc); }
+      }, 60000);
     }
     async function better(b) {
       b.disabled = true; var r = await call('PUT', '', { better: true });
@@ -182,7 +200,10 @@
     // the sign-in settles a moment after the page: then the lists, and a video this app is still reading from before
     var first = async function () { await lists(); if (!reader || S.busy) return; try { var on = (await reader.state() || []).filter(function (x) { return !x.over && S.queue.some(function (q) { return q.id === x.id; }); })[0]; if (on) go(on.id); } catch (e) { /* none */ } };
     var tries = 0, tick = setInterval(function () { if (signed()) { clearInterval(tick); first(); } else if (++tries > 60) clearInterval(tick); }, 500);
+    // the YouTube transcripts icon opens this place (/brain.html#yt-box): the box in view, ready for a link
+    var here = function () { if (win.location.hash !== '#yt-box') return; box.scrollIntoView({ block: 'start' }); if (win.matchMedia && win.matchMedia('(pointer:fine)').matches) $('in').focus({ preventScroll: true }); };
+    win.addEventListener('hashchange', here); here();
     var api = { go: go, state: S, lists: lists }; box.setAttribute('data-video-ready', '1'); return api;
   }
-  return { idOf: idOf, clock: clock, step: step, copyText: copyText, checked: checked, pieces: pieces, saveOf: saveOf, start: start };
+  return { idOf: idOf, clock: clock, step: step, copyText: copyText, checked: checked, doing: doing, pieces: pieces, saveOf: saveOf, start: start };
 });

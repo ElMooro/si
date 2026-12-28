@@ -893,7 +893,9 @@ function qToolHtml(q) {
 // Heatmaps, Watch and Favorites open a panel beside the left bar with only that section; the left bar stays as it is
 // (folded or not) and the page moves over while the panel is open. Desks, Pages and Engines open the full list.
 const QPANEL_W = 340;
-function openQuick(q, lib) {
+function openQuick(q, lib, opts) {
+  const place = (TOOL_CATS.find(k => k.id === q) || {}).open;   // an icon that is a place of its own (YouTube transcripts): one press opens it, no panel
+  if (place) { closeQuick(); jh.open({ type: 'page', href: place }, opts || {}); return; }
   if (lib) { closeQuick(); jh.openPalette(q, ''); return; }
   S.qpanel = S.qpanel === q ? null : q;
   S.qpanelHtml = null;
@@ -1513,7 +1515,7 @@ document.addEventListener('click', (e) => {
   if (tgt.closest('#go-item')) { jh.open({ type: 'desk', key: 'go' }, { newTab: e.ctrlKey || e.metaKey || e.shiftKey }); return; }
   if (tgt.closest('#home-item')) { jh.home(); return; }
   const qb = tgt.closest('[data-quick]');
-  if (qb) { openQuick(qb.dataset.quick, !!qb.dataset.qlib); return; }
+  if (qb) { openQuick(qb.dataset.quick, !!qb.dataset.qlib, { newTab: e.ctrlKey || e.metaKey || e.shiftKey }); return; }
   if (tgt.closest('[data-qclose]')) { closeQuick(); return; }
   if (tgt.closest('#search-btn')) { jh.openPalette('all', ''); return; }
   if (tgt.closest('#back')) { jh.back(); return; }

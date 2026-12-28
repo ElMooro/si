@@ -385,7 +385,7 @@
   function TC() { return window.JHToolCats || null; }
   function loadToolCats() {
     if (TC() || document.querySelector("script[src*='jh-tool-cats.js']")) return;
-    var sc = document.createElement("script"); sc.src = "/jh-tool-cats.js?v=20261227b"; sc.defer = true;
+    var sc = document.createElement("script"); sc.src = "/jh-tool-cats.js?v=20261228a"; sc.defer = true;
     sc.onload = function () { if (lastM) render(lastM); syncAppOrder(); };
     (document.head || document.documentElement).appendChild(sc);
     /* each tool's test verdict (2026-12-21): the category panels show proven tools first and the ones with no edge last */
@@ -426,7 +426,7 @@
     var t = TC(), defs = [{ id: "home", label: "Chart", href: "/chart.html", rgb: "34,197,94",
       svg: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="M7 15v-4M7 8V6"/><rect x="5.5" y="8" width="3" height="7"/><path d="M12 17v-3M12 8V5"/><rect x="10.5" y="8" width="3" height="6"/><path d="M17 13v-2M17 6V4"/><rect x="15.5" y="6" width="3" height="5"/></svg>',
       tip: "The chart" }];
-    (t ? t.cats : []).forEach(function (c) { var dd = { id: c.id, label: c.label, rgb: c.rgb, svg: t.svg(c.icon), tip: c.tip, cat: c }; defs.push(dd); }); // first places: the ones marked top right under GO, his AI icons right under Chart (firstOrder)
+    (t ? t.cats : []).forEach(function (c) { var dd = { id: c.id, label: c.label, rgb: c.rgb, svg: t.svg(c.icon), tip: c.tip, cat: c }; if (c.open) dd.href = c.open; defs.push(dd); }); // first places: the ones marked top right under GO, his AI icons right under Chart (firstOrder)
     return t ? t.firstOrder(defs.map(function (d) { return d.id; })).map(function (id) { return defs.filter(function (d) { return d.id === id; })[0]; }) : defs;
   }
   /* a category's pages: grouped by test verdict when the verdicts are known, its plain list otherwise. Every link is always there. */
@@ -449,7 +449,7 @@
       var d = by[id]; if (!d) return;
       var tip = d.tip + "\nDrag to move it (on a phone: press and hold, then drag).";
       var attrs = ' data-icon="' + esc(d.id) + '" style="--qc:' + d.rgb + '" title="' + escText(tip) + '"';
-      if (d.href) h += '<a class="jhnav-tile' + (d.href === here ? " jhnav-here" : "") + '" href="' + d.href + '"' + attrs + ' draggable="false">' + d.svg + "<span>" + escText(d.label) + "</span></a>";
+      if (d.href) h += '<a class="jhnav-tile' + (d.href.split("#")[0] === here ? " jhnav-here" : "") + '" href="' + d.href + '"' + attrs + ' draggable="false">' + d.svg + "<span>" + escText(d.label) + "</span></a>";
       else h += '<button type="button" class="jhnav-tile' + (openTile === d.id ? " on" : "") + '"' + attrs + ">" + d.svg + "<span>" + escText(d.label) + "</span></button>";
     });
     h += "</div>";

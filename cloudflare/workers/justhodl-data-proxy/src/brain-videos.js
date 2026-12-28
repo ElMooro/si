@@ -7,11 +7,12 @@
 //   GET  /owner-api/brain-videos?id=<id>    -> {video, lines:[[ms, text]], text}
 //   PUT  {save:{id,title,channel,published,seconds,lang,auto,how,segs:[[ms,ms,text]]}}   once per video; the same one is not saved twice
 //   PUT  {check:{id, doubts, agree, compared, second, cover}}   what a second reading on his computer found; the words stay as they are
+//   PUT  {at:{id, stage, why, heard, length, got, size, pc}}   what his computer is doing about a check right now, shown on the page and the phone
 //   PUT  {better:true|false}   his yes to the larger free speech model on his computers (one download of about 650 MB on each)
 //   PUT  {want:<id>, title} | {failed:<id>, why, kind} | {forget:<id>} | {remove:<id>}   the list a phone leaves for the computer
 const ID = /^[A-Za-z0-9_-]{11}$/;
 export const MOST_BYTES = 4000000, SHELF_BYTES = 16000000, PART_LINES = 360, PART_CHARS = 60000;
-const keys = (who) => ({ index: "bvidx:" + who, shelf: "bvnotes:" + who, one: (id) => "bvid:" + who + ":" + id });
+const keys = (who) => ({ index: "bvidx:" + who, shelf: "bvnotes:" + who, work: "bvwork:" + who, one: (id) => "bvid:" + who + ":" + id });
 const str = (x, n) => String(x == null ? "" : x).replace(/[\u0000-\u0008\u000b-\u001f\u2028\u2029]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
 const CODES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 function plain(s) {
@@ -139,7 +140,7 @@ export async function brainVideos(request, env, url, { resolveIdentity, storeFor
   const k = keys(storeFor(who, url, env));
   if (request.method === "GET") {
     const id = url.searchParams.get("id");
-    if (id === null) return say(200, await index(env, k));
+    if (id === null) return say(200, { ...await index(env, k), work: await read(env, k.work, null) });
     if (!ID.test(id)) return say(400, { error: "that is not a video" });
     const doc = await read(env, k.one(id), null);
     return doc ? say(200, doc) : say(404, { error: "not written out yet" });
@@ -163,6 +164,13 @@ export async function brainVideos(request, env, url, { resolveIdentity, storeFor
     await keep();
     return say(200, { ok: true, queue: ix.queue });
   }
+  if (b.at) {                                                                                  // a key of its own: it is written while other pages write the list
+    const a = b.at, num = (x) => (Number.isFinite(x) && x >= 0 ? Math.round(x) : 0);
+    if (!ID.test(String(a.id)) || !["fetching", "listening", "waiting"].includes(a.stage)) return say(400, { error: "that is no state" });
+    const w = { id: a.id, stage: a.stage, why: ["memory", "assistant", "battery", "disk", "download", "net", "turn"].includes(a.why) ? a.why : "", heard: num(a.heard), length: num(a.length), got: num(a.got), size: num(a.size), pc: str(a.pc, 12), at: now() };
+    await env.USER_DATA.put(k.work, JSON.stringify(w));
+    return say(200, { ok: true });
+  }
   if (typeof b.better === "boolean") { ix.better = b.better; await keep(); return say(200, { ok: true, better: ix.better }); }
   if (b.check) {
     const c = b.check, id = String(c.id), doc = ID.test(id) ? await read(env, k.one(id), null) : null, was = ix.videos.find((v) => v.id === id);
@@ -177,7 +185,7 @@ export async function brainVideos(request, env, url, { resolveIdentity, storeFor
       // the notes' reader looks at a note again only when it is newer, so one whose marks changed gets a new time
       return JSON.stringify(y.doubt) === JSON.stringify(x.doubt || []) ? y : { ...y, created: check.at + ((x.about && x.about.part) || 1) - 1 };
     }));
-    await keep();
+    await keep(); await env.USER_DATA.delete(k.work);
     return say(200, { ok: true, check, doubts });
   }
   const s = b.save;

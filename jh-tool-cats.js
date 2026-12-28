@@ -27,6 +27,7 @@
     dial: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l3.5-6"/><path d="M6.5 17h1.5M16 17h1.5M12 9V7.5"/>',
     pie: '<path d="M12 3v9h9a9 9 0 1 1-9-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
     code: '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M9.5 9.5L7 12l2.500 2.500M14.500 9.500L17 12l-2.500 2.500M12.800 8.800l-1.600 6.400"/>',
+    video: '<rect x="3" y="3.5" width="18" height="11.5" rx="3"/><path d="M10.2 6.6v5.300l4.600-2.650z"/><path d="M4 18.300h16M4 21h10.500"/>',
     assist: '<path d="M4 5h16v10H10.5L6.5 19v-4H4z"/><path d="M8.5 9h7M8.5 11.7h4.5"/>',
     turn: '<path d="M3 17c3-1 4-8 8-8s4 7 7 7"/><path d="M16 12.5l2 3.5 3.5-2"/>',
     earn: '<path d="M4 20v-5M9 20v-8M14 20v-6M19 20v-11"/><path d="M4 10l5-4 4 3 6-5"/><path d="M16 4h3v3"/>',
@@ -386,7 +387,15 @@
         ["/ai-progress.html#c-rules", "Rules it learned from its own mistakes"],
         ["/ai-progress.html#c-read", "What it reads on the web"],
         ["/ai-progress.html#c-work", "Code it wrote"],
-        ["/ai-progress.html#c-how", "How it practices, and what it can't do"]] }];
+        ["/ai-progress.html#c-how", "How it practices, and what it can't do"]] },
+    /* Khalid, 2026-12-28 01:47 UTC: "Put the youtube transcript icon right below the ai icon". One press opens the place itself (open). */
+    { id: "t-yt", label: "YouTube transcripts", icon: "video", rgb: "255,72,48", under: "home", open: "/brain.html#yt-box",
+      tip: "Paste a YouTube link: what is said in the video is written out, ready to copy, and saved to your brain. Your earlier videos are there too",
+      note: "The videos you pasted and their full text.",
+      links: [
+        ["/brain.html#yt-box", "Paste a link, read and copy your transcripts"],
+        ["/brain.html", "My brain notes"],
+        ["/ai-progress.html#s-ideas", "Ideas your AI found in your notes and videos"]] }];
 
   function svg(name, cls) {
     return '<svg class="ic ' + (cls || "") + '" viewBox="0 0 24 24" aria-hidden="true">' + (SVG[name] || SVG.target) + "</svg>";

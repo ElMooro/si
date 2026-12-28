@@ -15,7 +15,9 @@ const check = (name, ok, x) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'F
 app.on('window-all-closed', () => {});
 setTimeout(() => { console.log('FAIL  finished in time'); app.exit(1); }, (real ? 17 : 4) * 60000);
 app.whenReady().then(async () => {
-  const v = new Videos({ BrowserWindow, session, net, log: (x) => console.log('log ' + x), libDir: path.join(__dirname, '..', 'build', 'listen'), modelDir: real ? path.join(dir, 'model') : null, standIn: dir, realWriter: real });
+  const heavy = []; let hold = 0;
+  const v = new Videos({ BrowserWindow, session, net, log: (x) => console.log('log ' + x), libDir: path.join(__dirname, '..', 'build', 'listen'), modelDir: real ? path.join(dir, 'model') : null, standIn: dir, realWriter: real, onHeavy: (x) => heavy.push(x), room: () => (hold && Date.now() > hold && Date.now() < hold + 6000 ? 'assistant' : ''),
+    memoryOf: (w) => { const m = app.getAppMetrics().find((x) => x.pid === w.webContents.getOSProcessId()); return m ? m.memory.peakWorkingSetSize || m.memory.workingSetSize : 0; } });
   v.better = process.env.JH_VIDEO_BETTER === '1';                                              // the larger free speech model beside the small one
   let r = await v.read('capt0000001');
   check('captions somebody wrote are read', r.stage === 'done' && r.how === 'captions' && !r.auto && r.segs.length === 2 && r.segs[0][2] === 'Bank reserves fell again' && r.meta.title === 'A test video' && r.meta.published === '2026-12-01', r);
@@ -24,12 +26,14 @@ app.whenReady().then(async () => {
   r = await v.read('bots0000001'); check('a robot question stops it', r.stage === 'refused' && r.kind === 'bot', r.why);
   r = await v.read('priv0000001'); check('a private video is said to be private', r.kind === 'private', r.why);
   r = await v.read('mute0000001', { listen: false }); check('no captions, and not asked to listen', r.kind === 'silent', r.why);
-  const steps = [], t0 = Date.now();
+  const steps = [], t0 = Date.now(); if (!real) hold = Date.now() + 14000;                       // his assistant is asked something in the middle
   r = await v.read('mute0000002', {}, (s) => { const k = s.stage + (s.writer ? '/' + s.writer.stage : ''); if (steps[steps.length - 1] !== k) steps.push(k); });
   const text = (r.segs || []).map((s) => s[2]).join(' ');
   check('a video without captions is listened to and written out', r.stage === 'done' && r.how === 'listened' && text.length > 5, { r, steps, s: Math.round((Date.now() - t0) / 1000) });
   if (!real) { const last = r.segs && r.segs[r.segs.length - 1]; check('all of its sound was heard', !!last && Math.abs((last[0] + last[1]) / 1000 - SECONDS) < 2.5, last); }
   if (real && process.env.JH_SPEECH_OUT) for (const k of ['segs', 'second']) fs.writeFileSync(`${process.env.JH_SPEECH_OUT}-${k}.json`, JSON.stringify({ model: 'the app itself, ' + (k === 'segs' ? r.by : 'second reading'), speed: 1, bytes: 0, took: 1, sound: 1, files: { [path.basename(process.env.JH_SPEECH)]: r[k] } }));   // desktop/measure scores them
+  check('the memory was asked for before and given back after', heavy[0] === true && heavy.at(-1) === false, heavy);
+  if (!real) check('it stood still for the assistant, gave the memory back, and went on from there', steps.includes('held') && heavy.length === 4 && (r.segs || []).length >= 2, { steps, heavy, segs: r.segs });
   if (real && process.env.JH_SPEECH_SAYS) { const want = process.env.JH_SPEECH_SAYS.split(','); check('the words are right', want.every((w) => text.toLowerCase().includes(w)), text); }
   if (v.better) check('the larger model wrote it and the small one is the second reading', r.by === 'parakeet' && r.second.length > 0, { by: r.by, note: r.note, second: (r.second || []).map((s) => s[2]).join(' ') });
   check('one window at a time, none left open', BrowserWindow.getAllWindows().length === 0, BrowserWindow.getAllWindows().length);
