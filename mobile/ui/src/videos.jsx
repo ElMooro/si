@@ -7,6 +7,7 @@ import { useSignal, useStore } from './lib/store.js';
 import { HERE, able, ask, at, find, fresh, look, shared } from './lib/reader.js';
 import { about, checked, clock, doing, idOf, link, listIdOf, nameOf, waits, aroundOf, pieces, whole } from './lib/video.js';
 import { Playlists } from './playlists.jsx';
+import { Newer } from './newer.jsx';
 
 async function copy(text) {
   let ok = false;
@@ -60,7 +61,7 @@ export function Videos() {
   };
   const off = async (id) => { try { await ask('PUT', '', { forget: id }); await read(); } catch (e) { toast('No answer right now'); } };
   const have = s && s.videos ? [...s.videos, ...more.filter((x) => !s.videos.some((y) => y.id === x.id))] : [], later = async () => { const r = await ask('GET', '?videos=' + have.length).catch(() => ({})); if (r.status === 200) setMore((o) => [...o, ...r.doc.videos]); };
-  return <><div class="sec"><p class="mut" style="margin-bottom:12px">Paste a link to a video, a playlist or a channel, or type a channel’s name. What is said is written out and saved to your brain.</p>
+  return <><Newer why="With it this phone reads your videos, playlists and channels itself. Android asks you once to confirm it." /><div class="sec"><p class="mut" style="margin-bottom:12px">Paste a link to a video, a playlist or a channel, or type a channel’s name. What is said is written out and saved to your brain.</p>
     <form style="display:flex;gap:8px" onSubmit={(e) => { e.preventDefault(); go(v); }}><input class="fld" type="text" autocomplete="off" autocapitalize="off" spellcheck={false} enterkeyhint="go" placeholder="Link or channel name" aria-label="YouTube link, or the name of a channel or playlist" value={v} onInput={(e) => type(e.target.value)} /><button class="btn gold" style="width:auto" disabled={b || !v.trim()}>{!idOf(v) && !listIdOf(v) && nameOf(v) ? 'Find' : 'Add'}</button></form></div>
     {around ? <Sec title="This video stands in a playlist"><p class="mut" style="margin-bottom:12px">Only the video was taken.</p><div style="display:flex;gap:8px"><button class="btn gold" onClick={() => add(around)}>Take the whole playlist</button><button class="btn line" style="margin:0;width:auto" onClick={() => stands('')}>No</button></div></Sec> : null}
     {f ? <Which f={f} take={(m) => add(m.id, m.title)} close={() => { asked.current++; which(null); }} /> : null}

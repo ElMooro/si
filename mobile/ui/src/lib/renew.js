@@ -2,6 +2,7 @@
 // the new screens by itself, at a moment when nothing is half done. Closing the app is never needed.
 import { keep, signed, tried, tries } from './bundle.js';
 import { get, set, signal } from './store.js';
+import { native, on } from './native.js';
 import { stack, toast } from './ui.jsx';
 import { note } from './trace.js';
 
@@ -41,6 +42,14 @@ export function turnOver(force) {
   location.reload();
   return true;
 }
+// A new version of the app itself (the part Android puts in and he confirms). It was offered on the account page alone, and only when that page was
+// open at the start, so it never showed (Khalid, 2026-12-28: "i added it but its not read"). Now every page that needs it asks for itself.
+export const waits = signal(null);                                                              // { version } or null
+export const askShell = () => native('update').then((n) => { waits.set(n && n.version ? n : null); }, () => {});
+on('update', (n) => { if (n && n.version) waits.set(n); });
+let going = false;
+export async function putOn() { if (going) return; going = true; toast('Getting the update'); try { await native('update', { go: true }); } catch (e) { toast(e.message); } going = false; }
+
 export const again = () => { try { const a = JSON.parse(sessionStorage.getItem('jh:again') || 'null'); sessionStorage.removeItem('jh:again'); return a && Date.now() - a.at < 60000 ? a.tab : ''; } catch (e) { return ''; } };
 
 export function start() {
@@ -48,7 +57,7 @@ export function start() {
   if (VERSION) { if (tries(VERSION)) tried(VERSION, 0); const was = get('ran', 0); if (was !== VERSION) note('version', `${VERSION} runs, before it ${was || 'none'}`); if (was && was < VERSION) setTimeout(() => toast(`Updated by itself. This is version ${VERSION}.`), 1200); set('ran', VERSION); }
   for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { touched = Date.now(); }, { passive: true, capture: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { left = Date.now(); return; } back = Date.now(); setTimeout(() => { if (!turnOver()) look(); }, 500); });
-  setTimeout(look, 4000);
+  setTimeout(look, 4000); setTimeout(askShell, 2500); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(askShell, 1500); });
   setInterval(() => { if (document.hidden) return; if (!turnOver() && Date.now() - at > 300000) look(); }, 20000);
 }
 export const askNow = async () => { const r = await look(true); if (!r.fine) toast('No answer right now. Check your connection.'); else if (!turnOver(true)) toast(r.next ? 'The new version starts when you finish this.' : 'You have the newest version.'); };

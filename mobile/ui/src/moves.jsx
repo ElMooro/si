@@ -15,6 +15,7 @@ import { MinuteCard } from './minute.jsx';
 import { Lens } from './search.jsx';
 import { Line } from './hero.jsx';
 import { Videos } from './videos.jsx';
+import { Newer } from './newer.jsx';
 import { signInFirst } from './you.jsx';
 import { me, owns } from './lib/auth.js';
 import { mineList, useNames } from './lib/names.js';
@@ -93,6 +94,7 @@ export function MovesTab({ on, account }) {
   let n = 0, k = 0; while (k < days.length && n < 3) n += days[k++][1].length;
   return <>
     <div class="top"><h1>Moves<small>{s.open ? <span class="live" style="margin-right:7px" /> : null}{s.text}</small></h1><Lens />{account ? <button class="ib" aria-label="Account and settings" onClick={account}><Icon n="you" /></button> : null}</div>
+    <Newer />
     <Head on={on} band={band} live={live} />
     <Mine />
     <Tube />
