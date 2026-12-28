@@ -43,6 +43,21 @@ class Tests(unittest.TestCase):
         self.assertEqual(s3.document['extra'],{'retained':True})
         self.assertEqual(len(s3.writes),1);self.assertEqual(s3.writes[0]['IfMatch'],'"v0"')
 
+    def test_a_reader_that_cuts_at_500_rows_never_shortens_a_list_and_a_color_stays(self):
+        long=['X:%d'%i for i in range(993)]
+        class Kept:
+            def __init__(self,d):self.document=d
+            def get_object(self,**k):return {'Body':io.BytesIO(json.dumps(self.document).encode())}
+            def put_object(self,**k):self.document=json.loads(k['Body'])
+        s3=Kept({'lists':[{'id':'7','name':'7','symbols':long,'n':993,'color':'orange'},{'id':'8','name':'Oil','symbols':['A:B'],'n':1,'color':None}]})
+        with patch.object(engine,'S3',s3):
+            engine._save_watchlists([{'id':'7','name':'7','symbols':long[:500]},{'id':'8','name':'Oil','symbols':['A:B','C:D']}])
+        by={l['id']:l for l in s3.document['lists']}
+        self.assertEqual((by['7']['n'],by['7']['color']),(993,'orange'));self.assertEqual(by['8']['symbols'],['A:B','C:D'])
+        with patch.object(engine,'S3',s3):
+            engine._save_watchlists([{'id':'7','name':'7','symbols':long[:900]}])
+        by={l['id']:l for l in s3.document['lists']};self.assertEqual((by['7']['n'],by['7']['color']),(900,'orange'))
+
     def test_missing_description_object_uses_conditional_creation(self):
         s3=FakeS3(None)
         with patch.object(engine,'S3',s3):self.assertEqual(engine._save_descs({'NEW':'名字'}),1)

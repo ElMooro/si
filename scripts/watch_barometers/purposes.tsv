@@ -369,12 +369,12 @@ PMCO	M	Where is business growing?
 PMSV	M	Where are services growing?
 USIS	C	Is US business growing?	US business is growing	US business is shrinking
 USPM	C	Is US business growing?	US business is growing	US business is shrinking
-L681	T	What does the cyan list say about stocks?	The cyan list is strong	The cyan list is weak
-L716	T	What does the orange list say about stocks?	The orange list is strong	The orange list is weak
-L825	H	How are the pink list's picks doing?
-L826	T	What does the green list say about stocks?	The green list is strong	The green list is weak
-L877	T	What does the purple list say about stocks?	The purple list is strong	The purple list is weak
-L913	T	What does the blue list say about stocks?	The blue list is strong	The blue list is weak
+CYAN	T	What does the cyan list say about stocks?	The cyan list is strong	The cyan list is weak
+ORNG	T	What does the orange list say about stocks?	The orange list is strong	The orange list is weak
+PINK	H	How are the pink list's picks doing?
+GREEN	T	What does the green list say about stocks?	The green list is strong	The green list is weak
+PURP	T	What does the purple list say about stocks?	The purple list is strong	The purple list is weak
+BLUE	T	What does the blue list say about stocks?	The blue list is strong	The blue list is weak
 GWL	T	What does your world list say?	Your world list is strong	Your world list is weak
 WL	T	What does your main watchlist say?	Your watchlist is strong	Your watchlist is weak
 ALOC	R	Do big allocators say risk on or risk off?

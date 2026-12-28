@@ -492,9 +492,9 @@ MISR	inflation	1	Unemployment plus inflation: how bad it feels at home.
 PPI	inflation	1	What producers pay reaches shops some months later.
 GWL	stocks	1	Your world list.
 WL	stocks	1	Your main watchlist.
-L877	stocks	1	Names you marked purple.
-L681	stocks	1	Names you marked cyan.
-L716	stocks	1	Names you marked orange.
-L826	stocks	1	Names you marked green.
-L913	stocks	1	Names you marked blue.
-L825	stocks	1	Names you marked pink.
+PURP	stocks	1	Names you marked purple.
+CYAN	stocks	1	Names you marked cyan.
+ORNG	stocks	1	Names you marked orange.
+GREEN	stocks	1	Names you marked green.
+BLUE	stocks	1	Names you marked blue.
+PINK	stocks	1	Names you marked pink.

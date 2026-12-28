@@ -269,7 +269,7 @@ def doc(c, m, keys, fell):
     out = {"how": how, "n": len([i for i in once if c.side[i] != 0]), "now": r([x[-1]])[0], "usual": r([np.median(seen)])[0] if len(seen) else None, "top": c.g.dates[top], "since": c.g.n - 1 - top,
            "lines": lines, "today": r(c.curve(x, top)[::2]), "at": {k: r([x[a]])[0] for k, (a, _) in c.at.items() if np.isfinite(x[a])},
            "later": c.later(x, fell)}
-    out["then"] = {k: r([x[a + c.g.n - 1 - top]])[0] for k, (a, _) in c.at.items() if np.isfinite(x[a + c.g.n - 1 - top])}      # as many weeks after those tops as today is after the last one
+    out["then"] = {k: r([x[a + c.g.n - 1 - top]])[0] for k, (a, _) in c.at.items() if a <= top and np.isfinite(x[a + c.g.n - 1 - top])}      # as many weeks after those tops as today is after the last one
     parts = [c.part(i) for i in once]
     ok = [i for i in once if all(np.isfinite(c.lead[k][i]) for k, _, _ in TWO if k in c.lead) and c.side[i]]
     out["luck"] = [parts.count("E"), len(ok), round(float(np.nansum([c.usual[i] ** 2 for i in ok])), 1)]                    # early in both; how many could have been; how many each one's usual share of turned weeks would give

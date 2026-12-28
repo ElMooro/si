@@ -1,6 +1,10 @@
 {
 "groups":[
 [
+"CO",
+"Your color tags"
+],
+[
 "CR",
 "Crises and black swans"
 ],
@@ -187,52 +191,52 @@
 "l":"Triple-leverage funds"
 },
 "68114374":{
-"g":"MX",
+"g":"CO",
 "s":"spx",
 "f":"s",
 "k":"b",
-"t":"L681",
-"l":"Unnamed list 68114374"
+"t":"CYAN",
+"l":"Cyan list"
 },
 "71699273":{
-"g":"MX",
+"g":"CO",
 "s":"spx",
 "f":"s",
 "k":"b",
-"t":"L716",
-"l":"Unnamed list 71699273"
+"t":"ORNG",
+"l":"Orange list"
 },
 "82577015":{
-"g":"MX",
+"g":"CO",
 "s":"spx",
 "f":"s",
 "k":"p",
-"t":"L825",
-"l":"Unnamed list 82577015"
+"t":"PINK",
+"l":"Pink list"
 },
 "82604570":{
-"g":"MX",
+"g":"CO",
 "s":"spx",
 "f":"s",
 "k":"b",
-"t":"L826",
-"l":"Unnamed list 82604570"
+"t":"GREEN",
+"l":"Green list"
 },
 "87717856":{
-"g":"MX",
+"g":"CO",
 "s":"spx",
 "f":"s",
 "k":"b",
-"t":"L877",
-"l":"Unnamed list 87717856"
+"t":"PURP",
+"l":"Purple list"
 },
 "91314743":{
-"g":"MX",
+"g":"CO",
 "s":"spx",
 "f":"s",
 "k":"b",
-"t":"L913",
-"l":"Unnamed list 91314743"
+"t":"BLUE",
+"l":"Blue list"
 },
 "92161259":{
 "g":"BS",

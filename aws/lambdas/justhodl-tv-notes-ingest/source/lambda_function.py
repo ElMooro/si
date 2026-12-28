@@ -265,7 +265,12 @@ def _save_watchlists(watchlists):
     except Exception:
         by_id = {}
     for l in clean:
-        by_id[l["id"]] = l
+        # 2026-12-28: a reader before 1.9.1 sends only the first 500 rows of a list; the longer list already kept stays
+        old = by_id.get(l["id"]) or {}
+        if l["n"] == 500 and len(old.get("symbols") or []) > 500 and len(set(l["symbols"]) & set(old["symbols"])) >= 450:
+            continue
+        # a color flag never goes missing because one of the two readings did not carry it
+        by_id[l["id"]] = dict(l, color=l.get("color") or old.get("color"))
     doc = {"generated_at": datetime.now(timezone.utc).isoformat(),
            "source": "tv-extension", "n_lists": len(by_id),
            "lists": sorted(by_id.values(), key=lambda x: x["name"].lower())}
