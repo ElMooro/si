@@ -511,6 +511,9 @@ try {
     check('Copp sits beside YoY and %YoY and draws the Coppock curve', !!cv && cv.first.join() === ['\u0394YoY', '%YoY', 'Copp'].join() && cv.mode === 'fu_cop', cv);
     const zz = await until(() => chartJs("(function(){var u=document.querySelector('#legend .jhfu-u');var q=u&&u.querySelector('.jhfu-q');var c=q&&q.querySelector(\"[data-q='unit:zsc']\");if(!c)return '';c.click();var v=window.jhGetView?window.jhGetView():{};var L=window.jhFredUnits&&window.jhFredUnits.last?window.jhFredUnits.last():null;return v.mode==='fu_zsc'&&L&&L.points&&L.points.length>100?JSON.stringify({mode:v.mode,last:L.points[L.points.length-1].value}):''})()"), 30000, 1500);
     check('Z (vs own history, to date) sits after Copp and draws', !!zz, zz);
+    const iv2 = await until(() => chartJs("(function(){if(typeof window.jhSetInvert!=='function')return '';window.jhSetInvert(true);var on=document.documentElement.classList.contains('jh-inverted');var b=document.querySelector('#legend .jhfu-invb');var shown=b&&getComputedStyle(b).display!=='none';var v=window.jhGetView();window.jhSetInvert(false);return JSON.stringify({on:on,badge:!!shown,view:v.invert,after:window.jhGetView().invert})})()"), 30000, 1500);
+    const ivv = iv2 ? JSON.parse(iv2) : null;
+    check('Inv flips the price scale, shows the Inverted badge and turns back', !!ivv && ivv.on && ivv.badge && ivv.view === true && ivv.after === false, ivv);
     await sleep(1500);
     await windowShot('01k3b-zscore');
     await chartJs("(function(){var r=document.querySelector(\"#legend [data-q='x:reset']\");if(r)r.click();return 1})()");
@@ -691,7 +694,7 @@ try {
     const ps = await chartJs("(function(){try{window.jhDeskChart.timeScale().fitContent()}catch(e){}var v=window.jhGetView?window.jhGetView():{};var r=window.jhFredUnits.last();var rc=window.jhFredUnits.rec();return JSON.stringify({mode:v.mode,points:r?r.points.length:0,rec:rc.on,bands:rc.bands})})()");
     await sleep(1500);
     const pz = ps ? JSON.parse(ps) : null;
-    check('pro views sit on the frequency row (3M 6M %ile DD Log Rec; Z moved beside Copp on Dec 28); drawdown draws with recession bands', !!pv && pv.icons.join(' ') === '3M 6M %ile DD Log Rec' && !!pz && pz.mode === 'fu_ddh' && pz.points > 100 && pz.rec, { pv, pz });
+    check('pro views sit on the frequency row (3M 6M %ile DD Log Inv Rec; Z moved beside Copp on Dec 28); drawdown draws with recession bands', !!pv && pv.icons.join(' ') === '3M 6M %ile DD Log Inv Rec' && !!pz && pz.mode === 'fu_ddh' && pz.points > 100 && pz.rec, { pv, pz });
     await windowShot('01f4-pro-views');
     await chartJs("(function(){if(window.jhFredUnits){window.jhFredUnits.rec(false);window.jhFredUnits.set({unit:'lin',freq:''});}return 1})()");
   }

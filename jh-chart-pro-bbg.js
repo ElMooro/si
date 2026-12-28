@@ -123,6 +123,7 @@
     ".jhb-rng button{all:unset;cursor:pointer;padding:2px 6px;border-radius:4px;color:#b2b5be;font:600 10.5px/1.4 'IBM Plex Mono',monospace}" +
     ".jhb-rng button:hover{background:#2a2e39;color:#fff}.jhb-rng button.on{background:#f5a623;color:#000}" +
     ".jhb-rng button.rec{color:#8a8f98}.jhb-rng button.rec.on{background:#3a3f4b;color:#fff}" +
+    ".jhb-rng button.inv{color:#8a8f98}.jhb-rng button.inv.on{background:#ffb300;color:#000;font-weight:700}" +
     ".jhb-recs{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:hidden}" +
     ".jhb-recs i{position:absolute;top:0;bottom:0;background:rgba(160,170,190,.13);border-left:1px solid rgba(160,170,190,.18);border-right:1px solid rgba(160,170,190,.18)}" +
     /* on a phone the read folds into two short lines so the candles stay in view: last, high, low, change % */
@@ -155,6 +156,14 @@
       Object.keys(panes).forEach(function (k) { var B = panes[k].box && panes[k].box.querySelector(".rec"); if (B) B.classList.toggle("on", recOn); drawRec(+k); });
     });
     rng.appendChild(rb);
+    /* 2026-12-28 (Khalid: "Also add invert chart tool to my chart"): flip this pane's price axis; lit amber while inverted; a new symbol opens upright */
+    var ib = document.createElement("button"); ib.type = "button"; ib.textContent = "Inv"; ib.className = "inv";
+    ib.title = "Invert the price scale: the chart reads upside down, so a fall looks like a rise. Press again to turn it back.";
+    ib.addEventListener("click", function (e) {
+      e.preventDefault(); e.stopPropagation(); var S = panes[p]; if (!S || !S.chart) return;
+      S.inv = !S.inv; invertPane(S);
+    });
+    rng.appendChild(ib);
     box.appendChild(rng); box.appendChild(leg);
     var recs = document.createElement("div"); recs.className = "jhb-recs";
     host.appendChild(recs); host.appendChild(box);
@@ -243,6 +252,11 @@
       (pct == null ? "" : '  <span class="' + (pct >= 0 ? "up" : "dn") + '">' + (pct >= 0 ? "+" : "") + pct.toFixed(2) + "% vs range start</span>");
   }
 
+  function invertPane(S) {
+    try { S.chart.priceScale("right").applyOptions({ invertScaledValues: !!S.inv }); } catch (e) {}
+    var B = S.box && S.box.querySelector(".inv"); if (B) { B.classList.toggle("on", !!S.inv); B.textContent = S.inv ? "\u21c5 Inverted" : "Inv"; }
+    try { var ts = S.chart.timeScale(), r = ts.getVisibleLogicalRange(); if (r) ts.setVisibleLogicalRange({ from: r.from, to: r.to }); } catch (e) {}
+  }
   function drawRec(p) {
     var S = panes[p]; if (!S || !S.recs) return;
     var bars = S.bars || [];
@@ -308,7 +322,7 @@
   function attach(p, host, H) {
     var S = panes[p] = panes[p] || { p: p };
     if (S.chart === H.chart && S.box && S.box.isConnected) return;
-    S.chart = H.chart; S.pl = []; S.bars = barsOf(H);
+    S.chart = H.chart; S.pl = []; S.bars = barsOf(H); S.inv = false; var IB = S.box && S.box.querySelector(".inv"); if (IB) { IB.classList.remove("on"); IB.textContent = "Inv"; }
     ensureUi(p, host);
     try { H.chart.timeScale().subscribeVisibleLogicalRangeChange(function () { if (S.chart === H.chart) schedule(p); }); } catch (e) {}
     try { H.chart.subscribeCrosshairMove(function (param) { if (S.chart === H.chart) hover(p, param); }); } catch (e) {}

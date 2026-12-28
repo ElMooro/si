@@ -271,7 +271,7 @@ test('main chart: pro icons on the frequency row (3M 6M Z %ile DD | Log Rec), Un
   const row = legend.children[1]; assert.ok(row.classList.contains('jhfu-f'));
   const pro = row.children.find((c) => c.classList && c.classList.contains('jhfu-p')); assert.ok(pro, 'pro strip on the frequency row');
   const icons = pro.children.filter((c) => c.attrs && c.attrs['data-q']);
-  assert.deepEqual(icons.map((b) => b.textContent), ['3M', '6M', '%ile', 'DD', 'Log', 'Rec']);   // Dec 28: Z moved beside Copp on the ticker line
+  assert.deepEqual(icons.map((b) => b.textContent), ['3M', '6M', '%ile', 'DD', 'Log', 'Inv', 'Rec']);   // Dec 28: Z moved beside Copp on the ticker line; Inv (invert scale) after Log
   const by = (q) => icons.find((b) => b.attrs['data-q'] === q);
   const zB = sym.querySelector('.jhfu-u').querySelector('.jhfu-q').children.find((c) => c.attrs && c.attrs['data-q'] === 'unit:zsc');   // Dec 28: on the ticker line
   zB.dispatch('click'); assert.equal(calls.pop(), 'fu_zsc'); assert.deepEqual([...TX.DEF.fu_zsc.lines], [-2, 2], 'lines at -2 and +2');
@@ -506,4 +506,26 @@ test('Z and YoY Z beside Copp (Dec 28): each point against its own history to da
   const ui = read('jh-fred-ui.js');
   assert.match(ui, /\["zsc", "Z", "Z-score vs own history, to date/); assert.match(ui, /Verdict: a stretch gauge with a lean toward bounces, not a proven edge/);
   assert.ok(!/\["unit", "zsc", "Z"/.test(ui) && !/\["unit", "yzs", "YoY Z"/.test(ui), 'each shows once: not on the Frequency row or the Turns line');
+});
+
+test('Invert (Dec 28): Inv after Log and Alt+I flip the price chart; a lit badge says so; indicator windows stay upright; a new ticker resets', () => {
+  const ui = read('jh-fred-ui.js'), eng = read('jh-chart-engine.js');
+  const calls = []; let inv = false;
+  const ctx = page({ JHChartTransforms: { DEF: {}, change: () => [] }, jhSetMode: () => true, jhGetView: () => ({ mode: 'price', scale: 0, tf: '1d', invert: inv }),
+    jhSetInvert: (v) => { inv = v == null ? !inv : !!v; calls.push(inv); return inv; } });
+  ctx.lastBars = Array.from({ length: 300 }, (_, i) => ({ time: Date.UTC(2023, 0, 2) / 1000 + i * 86400, close: 100 + i }));
+  const legend = new El('div'); legend.id = 'legend'; DOC.body.appendChild(legend); DOC._ids.legend = legend;
+  const sym = legend.appendChild(new El('div')); sym.className = 'leg-sym';
+  vm.runInNewContext(ui, ctx);
+  const pro = legend.children[1].children.find((c) => c.classList && c.classList.contains('jhfu-p'));
+  const b = pro.children.find((c) => c.attrs && c.attrs['data-q'] === 'x:inv');
+  assert.ok(b && /Alt\+I/.test(b.title) && /indicator windows and volume do not/.test(b.title));
+  b.dispatch('click'); assert.deepEqual(calls, [true]);
+  const badge = sym.querySelector('.jhfu-u').children.find((c) => c.attrs && c.attrs['data-inv']);
+  assert.ok(badge && /Inverted/.test(badge.textContent)); badge.dispatch('click'); assert.deepEqual(calls, [true, false], 'the badge turns it back');
+  assert.match(ui, /html\.jh-inverted #legend \.jhfu-invb\{display:inline-flex!important;background:#ffb300/);
+  assert.ok(eng.includes('window.jhSetInvert=function(v){') && eng.includes('e.key==="i"||e.key==="I"||e.code==="KeyI"'), 'Alt+I');
+  assert.ok(eng.includes('if(oscCharts.indexOf(c)>=0) c.priceScale("right").applyOptions({invertScaledValues:false});'), 'indicator windows stay upright');
+  assert.ok(eng.includes('if(invert&&invSym&&invSym!==want){ invert=false; applyInvert(); } invSym=want;'), 'a new ticker opens the right way up');
+  assert.ok(!eng.includes('if(lay.invert!=null) invert=lay.invert;'), 'a page load opens the right way up');
 });

@@ -345,7 +345,7 @@
   var lastGoodTf="1d", loadGen=0;
   var drawings=[], undo=[], redo=[], tool="cursor", magnet=true, pending=null, objOpen=false, vpOn=true;
   var stayTool=false, hideDraw=false, lockDraw=false, drawColor=ACC, drawW=1;
-  var wtab="list", wsub="watch", watchOpen=false, layout=1, gridOn=false, watermark=true, invert=false, hiLo=true, crossMode=1;
+  var wtab="list", wsub="watch", watchOpen=false, layout=1, gridOn=false, watermark=true, invert=false, invSym="", hiLo=true, crossMode=1;
   var tzOff=0, tzName="UTC", notes={}, flags={}, finCache={}, ssTab="all", ssSel=-1, ssChoice="", ssRows=[], ssProv="", ssFacets=[];
   var replay={on:false,i:0,speed:1,timer:null,full:[]};
   var alerts=[], news=[], toastT=null, selDraw=null, paneCharts=[], paneSyms=[];
@@ -2298,6 +2298,7 @@
     [chart,chart2,chart3,chart4].concat(oscCharts).forEach(function(c){ if(c) try{
       var formatter=observationAxes.get(c);
       c.applyOptions(formatter?Object.assign({},opts,{localization:Object.assign({},opts.localization,{priceFormatter:formatter})}):opts);
+      if(oscCharts.indexOf(c)>=0) c.priceScale("right").applyOptions({invertScaledValues:false}); /* 2026-12-28 invert flips the price chart only, never the indicator windows */
     }catch(e){} });
     if(mainSeries) try{
       var cc=(typeof cnd==="function"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN});
@@ -2837,7 +2838,7 @@
 
   (function bootLay(){
     var lay=loadJSON(LAY_KEY,null);
-    if(lay){ if(lay.gridOn!=null&&lay.gridV===2) gridOn=lay.gridOn; if(lay.magnet!=null) magnet=lay.magnet; if(lay.magnetMode!=null) magnetMode=lay.magnetMode; if(lay.kind && lay.kindV===3) kind=lay.kind; if(lay.tf) tf=lay.tf; if(typeof lay.mode==="string") mode=lay.mode; if(lay.scale===1||lay.scale===2||lay.scale===3) scaleMode=compare.length?2:lay.scale; if(compare.length&&scaleBeforeCmp==null&&lay.scale!=null) scaleBeforeCmp=+lay.scale||0; if(lay.invert!=null) invert=lay.invert; if(lay.hiLo!=null) hiLo=lay.hiLo; if(lay.crossMode!=null) crossMode=lay.crossMode; if(lay.tzName) tzName=lay.tzName; if(lay.tzOff!=null) tzOff=lay.tzOff; if(lay.stayTool!=null) stayTool=lay.stayTool; if(lay.layout) layout=lay.layout; if(lay.dark!=null) dark=!!lay.dark; if(lay.liveOn!=null) liveOn=lay.liveOn; if(lay.dwinOn!=null) dwinOn=lay.dwinOn; /* 2026-12-16 a saved navigator setting is ignored */ if(lay.leftOn!=null) leftOn=lay.leftOn; }
+    if(lay){ if(lay.gridOn!=null&&lay.gridV===2) gridOn=lay.gridOn; if(lay.magnet!=null) magnet=lay.magnet; if(lay.magnetMode!=null) magnetMode=lay.magnetMode; if(lay.kind && lay.kindV===3) kind=lay.kind; if(lay.tf) tf=lay.tf; if(typeof lay.mode==="string") mode=lay.mode; if(lay.scale===1||lay.scale===2||lay.scale===3) scaleMode=compare.length?2:lay.scale; if(compare.length&&scaleBeforeCmp==null&&lay.scale!=null) scaleBeforeCmp=+lay.scale||0; /* 2026-12-28 an inverted scale is not carried into a new page load: it would mislead on the next chart */ if(lay.hiLo!=null) hiLo=lay.hiLo; if(lay.crossMode!=null) crossMode=lay.crossMode; if(lay.tzName) tzName=lay.tzName; if(lay.tzOff!=null) tzOff=lay.tzOff; if(lay.stayTool!=null) stayTool=lay.stayTool; if(lay.layout) layout=lay.layout; if(lay.dark!=null) dark=!!lay.dark; if(lay.liveOn!=null) liveOn=lay.liveOn; if(lay.dwinOn!=null) dwinOn=lay.dwinOn; /* 2026-12-16 a saved navigator setting is ignored */ if(lay.leftOn!=null) leftOn=lay.leftOn; }
     if(!lay) dark=true;
     volOn=!(lay&&lay.volOff===true); volHide=!!(lay&&lay.volHide===true); vpOn=true;
     magnet=magnetMode>0;
@@ -4884,6 +4885,7 @@ else if(o.id==="rvol"){
   async function load(){
     var gen=++loadGen;
     var want=active, wantTf=tf;
+    if(typeof invSym!=="undefined"){ if(invert&&invSym&&invSym!==want){ invert=false; applyInvert(); } invSym=want; } /* 2026-12-28 a new ticker opens the right way up */
     var previousFrame=barEvidence.get(lastBars);
     if(observationId(want) || previousFrame&&previousFrame.observations || !(typeof fmIs==="function"&&fmIs(want))&&String(want).indexOf(":")>=0&&(!previousFrame||previousFrame.symbol!==want))clearObservationFrame("Loading identified observations for "+want);
     preserveView=false;
@@ -8608,6 +8610,7 @@ else if(o.id==="rvol"){
     if(e.altKey && (e.key==="v"||e.key==="V")) { tool="vline"; renderRail(); return; }
     if(e.altKey && (e.key==="r"||e.key==="R")) { tool="rect"; renderRail(); return; }
     if(e.altKey && (e.key==="e"||e.key==="E")) { tool="eraser"; renderRail(); return; }
+    if(e.altKey && (e.key==="i"||e.key==="I"||e.code==="KeyI")) { e.preventDefault(); window.jhSetInvert(); return; }
     if((e.ctrlKey||e.metaKey) && e.key==="z"){ e.preventDefault(); undoDraw(); return; }
     if((e.ctrlKey||e.metaKey) && (e.key==="y"||(e.shiftKey&&e.key==="Z"))){ e.preventDefault(); redoDraw(); return; }
     if((e.ctrlKey||e.metaKey) && e.key==="s"){ e.preventDefault(); shot(); return; }
@@ -9148,7 +9151,15 @@ else if(o.id==="rvol"){
   window.jhChartTools=function(){ return GROUPS.map(function(g){ return {id:g.id,n:g.n,tools:g.tools.map(function(t){ return [t[0],t[2]]; })}; }); };
   window.jhSetTool=function(t){ if(!allTools().some(function(x){ return x[0]===t; })) return false; tool=t; pending=null; try{ closeFly(); }catch(e){} renderRail(); return true; };
   window.jhSetMode=function(m){ if(m==="_rev"||(!CHG.some(function(t){return t[0]===m;})&&!(typeof fredDef==="function"&&fredDef(m)))) return false; mode=m; renderTf(); if(lastBars.length) paint(lastBars); return true; };
-  window.jhGetView=function(){ return {symbol:active,tf:tf,kind:kind,mode:mode,scale:scaleMode}; };
+  window.jhGetView=function(){ return {symbol:active,tf:tf,kind:kind,mode:mode,scale:scaleMode,invert:!!invert}; };
+  /* 2026-12-28 (Khalid: "Also add invert chart tool to my chart"): flip the price axis of the price chart, Alt+I or the Inv button */
+  function applyInvert(){
+    [chart,chart2,chart3,chart4].forEach(function(c){ if(c) try{ c.priceScale("right").applyOptions({invertScaledValues:!!invert}); }catch(e){} });
+    try{ document.documentElement.classList.toggle("jh-inverted", !!invert); }catch(e){}
+    try{ drawSVG(); paintPat(); }catch(e){} setTimeout(function(){ try{ drawSVG(); paintPat(); }catch(e){} }, 80);
+    try{ window.dispatchEvent(new CustomEvent("jh-invert",{detail:{on:!!invert}})); }catch(e){}
+  }
+  window.jhSetInvert=function(v){ invert=v==null?!invert:!!v; invSym=active; applyInvert(); saveLay(); return invert; };
   /* watchlist quotes for symbols the warehouse quote endpoint cannot price: the same bar resolver the chart draws with (2026-10-06) */
   window.jhKlines=function(sym,tfId){ return klines(String(sym||""), tfId||"1d", true); };
   window.jhSetScale=function(m){ scaleMode=+m||0; renderTf(); if(lastBars.length) paint(lastBars); saveLay(); };

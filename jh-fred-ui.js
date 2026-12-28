@@ -25,7 +25,7 @@
 (function () {
   "use strict";
   if (typeof window === "undefined" || window.__jhFredUi) return;
-  window.__jhFredUi = "1.9.0";
+  window.__jhFredUi = "1.10.0";
   var W = window, D = document;
   var PRO = /chart-pro\.html/i.test(location.pathname || "");
 
@@ -55,7 +55,9 @@
   /* one-click pro views on the main chart's frequency row (2026-12-17) */
   var PRO_QUICK = [["unit", "c3a", "3M", "3-month annualized rate of change"], ["unit", "c6a", "6M", "6-month annualized rate of change"],
     ["unit", "pct", "%ile", "Percentile in the series' own history up to each date"],
-    ["unit", "ddh", "DD", "Drawdown from the record high"], ["sep"], ["x", "log", "Log", "Log price scale"], ["x", "rec", "Rec", "Grey bands for US recessions (NBER, FRED USREC)"]];
+    ["unit", "ddh", "DD", "Drawdown from the record high"], ["sep"], ["x", "log", "Log", "Log price scale"],
+    /* 2026-12-28 (Khalid: "Also add invert chart tool to my chart"): the engine's Invert scale, one press (or Alt+I); a new ticker opens the right way up */
+    ["x", "inv", "Inv", "Invert the price scale (Alt+I): the price chart reads upside down, so a fall looks like a rise. Drawings, levels and compared lines flip with it; indicator windows and volume do not. A new ticker opens the right way up."], ["x", "rec", "Rec", "Grey bands for US recessions (NBER, FRED USREC)"]];
   /* YoY turn icons, right under the year-ago icons (2026-12-18, Khalid: "Add all 4 and put icons for them right below yoy icons for easy
      access"). Each title carries its test since 1996: month-end readings, rules looked at on 1996-2010 and checked on 2011-2026, the
      S&P 500, 78 stocks / funds / metals / bitcoin, and 41 US economic series from FRED. Weak ones say so. */
@@ -196,6 +198,7 @@
       "html:not(.jhfu-folded) #legend .jhfu-f,html:not(.jhfu-folded) #legend .jhfu-ql{background:rgba(0,0,0,.82)}html[data-theme=light]:not(.jhfu-folded) #legend .jhfu-f,html[data-theme=light]:not(.jhfu-folded) #legend .jhfu-ql{background:rgba(255,255,255,.88)}}" +
       ".jhfu-pin{display:none!important;align-items:center;gap:2px;margin-left:3px;pointer-events:auto}.jhfu-pin .jhfu-b{padding:0 4px!important;min-width:18px;justify-content:center;font-weight:600;font-size:10.5px}" +
       "@media(max-width:620px){.jhfu-folded #legend .jhfu-pin{display:inline-flex!important}}" +
+      ".jhfu-invb{display:none!important;pointer-events:auto}html.jh-inverted #legend .jhfu-invb{display:inline-flex!important;background:#ffb300!important;color:#000!important;border-color:#ffb300!important;font-weight:700}" +
       ".jhfu-m{position:fixed;z-index:2147483000;min-width:230px;max-width:min(92vw,380px);max-height:70vh;overflow:auto;background:#050505;border:1px solid #2f2f2f;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.7);padding:4px;font:12px/1.4 'IBM Plex Sans',system-ui,sans-serif;color:#e6e6e6}" +
       ".jhfu-m .h{font:600 10px/1 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#7a7a7a;padding:8px 8px 4px}" +
       ".jhfu-m button{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:6px 8px;border-radius:4px;color:#e6e6e6}" +
@@ -375,6 +378,11 @@
         b.setAttribute("data-q", "unit:" + q[0]); b.__q = { kind: "unit", id: q[0] }; pin.appendChild(b); qb.push(b);
       });
       wrap.appendChild(pin);
+      /* 2026-12-28: while the scale is inverted a lit badge says so on every screen size; a tap turns it back */
+      var invb = D.createElement("button"); invb.type = "button"; invb.className = "jhfu-b jhfu-invb"; invb.setAttribute("data-jhfu", "1"); invb.setAttribute("data-inv", "1");
+      invb.title = "The price scale is inverted: up on the chart is down in price. Tap to turn it back (Alt+I)."; invb.textContent = "\u21c5 Inverted";
+      invb.addEventListener("click", function (e) { stop(e); if (typeof W.jhSetInvert === "function") W.jhSetInvert(false); });
+      wrap.appendChild(invb);
       qs = D.createElement("span"); qs.className = "jhfu-q"; qs.setAttribute("data-jhfu", "1");
       var mk = function (kind, q) {
         var b = D.createElement("button"); b.type = "button"; b.className = "jhfu-b"; b.title = q[2]; b.textContent = q[1];
@@ -707,6 +715,7 @@
     })();
     var C = controls(get, apply, true, {
       log: { on: function () { return +view().scale === 1; }, toggle: function () { if (typeof W.jhSetScale === "function") W.jhSetScale(+view().scale === 1 ? 0 : 1); } },
+      inv: { on: function () { return !!view().invert; }, toggle: function () { if (typeof W.jhSetInvert === "function") W.jhSetInvert(); } },
       rec: { on: function () { return REC.on; }, toggle: function () { REC.set(!REC.on); } },
       yoyf: FC,
       quant: { show: function () { var e = W.jhChartEvidence; return !(e && e.observations); } },
@@ -761,6 +770,7 @@
       });
     }
     if (W.addEventListener) W.addEventListener("resize", function () { if (D.getElementById("legend")) ensure(); });
+    if (W.addEventListener) W.addEventListener("jh-invert", function () { try { C.paint(); } catch (e) {} });
     var busy = false;
     var mo = new MutationObserver(function () { if (busy) return; busy = true; try { ensure(); } finally { busy = false; } });
     function watch() { var host = D.getElementById("legend"); if (host) { mo.observe(host, { childList: true, characterData: true, subtree: true }); ensure(); return true; } return false; }

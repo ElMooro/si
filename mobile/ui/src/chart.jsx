@@ -65,7 +65,7 @@ export function ChartTab({ on }) {
     // Another symbol never stands on the last one's bars, and its price never moves them.
     if (whose.current !== sym) { whose.current = sym; data.current = null; chart.current.set({ bars: [], inds: [] }); chart.current.setShapes([]); setSt({ busy: true, err: null, n: 0 }); }
     // The whole history can take a while on a weak signal: two years stand in until it is here.
-    if (!keepView && iv === '1d' && ['3M', '1Y'].includes(r) && set.view === 'px') setTimeout(() => { if (whole || me !== run.current) return; quickBars(sym).then((b) => { if (whole || me !== run.current || b.length < 60) return; data.current = b; chart.current.set({ bars: b, style: set.style, view: 'px', log: set.log, inds: set.inds.filter((i) => i !== 'rs'), daily: true, span: back(r, b[b.length - 1].time) }); chart.current.setShapes(inksOf(sym)); setSt({ busy: true, err: null, n: b.length, first: b[0].time, last: b[b.length - 1] }); }).catch(() => {}); }, 900);
+    if (!keepView && iv === '1d' && ['3M', '1Y'].includes(r) && set.view === 'px') setTimeout(() => { if (whole || me !== run.current) return; quickBars(sym).then((b) => { if (whole || me !== run.current || b.length < 60) return; data.current = b; chart.current.set({ bars: b, style: set.style, view: 'px', log: set.log, inv: !!set.inv, inds: set.inds.filter((i) => i !== 'rs'), daily: true, span: back(r, b[b.length - 1].time) }); chart.current.setShapes(inksOf(sym)); setSt({ busy: true, err: null, n: b.length, first: b[0].time, last: b[b.length - 1] }); }).catch(() => {}); }, 900);
     const blank = () => { chart.current.set({ bars: [], inds: [] }); chart.current.setShapes([]); };
     try {
       const need = set.inds.includes('rs') && kind !== 'series';
@@ -73,14 +73,14 @@ export function ChartTab({ on }) {
       whole = true; if (me !== run.current) return;
       if (bars.length < 2) { blank(); setSt({ busy: false, err: 'none', n: 0 }); return; }
       data.current = bars;
-      chart.current.set({ bars, style: kind === 'series' && set.style !== 'area' ? 'line' : set.style, view: set.view, log: set.log, inds: set.inds, bench, compare: others.filter(Boolean), daily, span: r === 'All' || r === 'free' ? 0 : back(r, bars[bars.length - 1].time), keep: keepView });
+      chart.current.set({ bars, style: kind === 'series' && set.style !== 'area' ? 'line' : set.style, view: set.view, log: set.log, inv: !!set.inv, inds: set.inds, bench, compare: others.filter(Boolean), daily, span: r === 'All' || r === 'free' ? 0 : back(r, bars[bars.length - 1].time), keep: keepView });
       chart.current.setShapes(inksOf(sym));
       setSt({ busy: false, err: null, n: bars.length, first: bars[0].time, last: bars[bars.length - 1] });
       if (!nameOf(sym)) closeName(sym).then(setName); else setName(nameOf(sym));
     } catch (e) { whole = true; if (me === run.current) { if (!keepView) blank(); } if (me === run.current) setSt({ busy: false, err: e.status === 404 || e.status === 400 ? 'none' : 'net', n: 0 }); }
   }
-  useEffect(() => { setHover(null); setSel(null); setName(nameOf(sym)); setCmp((c) => c.filter((x) => x !== sym)); }, [sym]);
-  useEffect(() => { load(); }, [sym, iv, r, set.style, set.view, set.log, set.inds.join(), cmp.join()]);
+  useEffect(() => { setHover(null); setSel(null); setName(nameOf(sym)); setCmp((c) => c.filter((x) => x !== sym)); if (set.inv) setSet((x) => ({ ...x, inv: false })); }, [sym]);   // a new symbol opens the right way up
+  useEffect(() => { load(); }, [sym, iv, r, set.style, set.view, set.log, set.inv, set.inds.join(), cmp.join()]);
   useEffect(() => { if (q && chart.current && data.current && whose.current === sym) chart.current.tick(q.px); }, [q && q.px]);
   // before the screen shows the pen, so the first stroke counts however quick the finger is
   useLayoutEffect(() => { const c = chart.current; if (!c) return; c.setTool(draw ? tool : null); c.color = ink; }, [draw, tool, ink]);
@@ -112,7 +112,7 @@ export function ChartTab({ on }) {
     </div>
     <div class={'plot' + (draw ? ' drawing' : '')}>
       <div class="lw" ref={plot} /><canvas class="ink" ref={inkEl} />
-      <div class="leg">{turnView ? <span>{{ cop: 'Coppock curve: a turn up below 0 is its buy signal', zs: 'Z-score vs its own history to date (prices against their long-run trend)', yzs: 'YoY Z-score vs its own history to date' }[set.view] || 'Change from a year ago'}</span> : (chart.current && chart.current.legend || []).slice(0, 4).map(([t, c]) => <span key={t}><i style={{ background: c }} />{t}</span>)}{!st.busy && set.view === 'px' && chart.current && chart.current.pat && chart.current.pat.live.length ? <span class="pt">{chart.current.pat.live[0].text}</span> : null}</div>
+      <div class="leg">{set.inv ? <span class="inv" style="background:#ffb300;color:#000;font-weight:700;padding:0 5px;border-radius:4px">⇅ Inverted</span> : null}{turnView ? <span>{{ cop: 'Coppock curve: a turn up below 0 is its buy signal', zs: 'Z-score vs its own history to date (prices against their long-run trend)', yzs: 'YoY Z-score vs its own history to date' }[set.view] || 'Change from a year ago'}</span> : (chart.current && chart.current.legend || []).slice(0, 4).map(([t, c]) => <span key={t}><i style={{ background: c }} />{t}</span>)}{!st.busy && set.view === 'px' && chart.current && chart.current.pat && chart.current.pat.live.length ? <span class="pt">{chart.current.pat.live[0].text}</span> : null}</div>
       {st.busy && !st.n ? <div class="wait"><span class="spin" /></div> : null}
       {st.err ? <div class="wait"><Empty title={st.err === 'none' ? 'No history for this one' : 'No answer right now'}>{st.err === 'none' ? <p>{intra && !daily ? 'Try a longer range.' : 'Search for it under another name.'}</p> : <button class="btn line" style="margin-top:14px" onClick={() => load()}>Try again</button>}</Empty></div> : null}
     </div>
@@ -150,7 +150,7 @@ function StyleSheet({ intra }) {
     <div class="lab">Style</div><div class="opt">{STYLES.map(([k, l]) => <button key={k} class={s.style === k ? 'on' : ''} onClick={() => p({ style: k })}>{l}</button>)}</div>
     <div class="lab">View</div><div class="opt">{VIEWS.map(([k, l]) => <button key={k} class={s.view === k ? 'on' : ''} onClick={() => p({ view: k })}>{l}</button>)}</div>
     <div class="lab">Each bar</div><div class="opt">{IVS.filter(([k]) => intra || ['1d', '1w', '1M'].includes(k)).map(([k, l]) => <button key={k} class={s.iv === k ? 'on' : ''} onClick={() => p({ iv: k, r: 'free' })}>{l}</button>)}</div>
-    <div class="opt"><button class={s.log ? 'on' : ''} onClick={() => p({ log: !s.log })}>Log scale</button></div>
+    <div class="opt"><button class={s.log ? 'on' : ''} onClick={() => p({ log: !s.log })}>Log scale</button><button class={s.inv ? 'on' : ''} onClick={() => p({ inv: !s.inv })}>Invert scale</button></div>
   </div>;
 }
 function IndSheet() {
