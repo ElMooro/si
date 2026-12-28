@@ -31,7 +31,9 @@ MODEL = "deepseek/deepseek-v4.1-flash-1214"                                   # 
 PRICE = {"prompt": .15, "completion": .60}                                    # dollars a million tokens, the highest a host may ask
 TEST = {"exam": .50, "programs": .50}                                         # dollars: together the $1 he was told
 MOST = {"exam": 8000, "programs": 80000}                                      # tokens an answer may have, its thinking included (32,000 cut half of the first programs off while it was still thinking, Dec 28)
-EFFORT = {"exam": "medium", "programs": "high"}
+EFFORT = {"exam": "medium", "programs": "medium"}
+HEAT = {"exam": {"temperature": 0}, "programs": {"temperature": 1.0, "top_p": .95}}   # the maker's own setting: at 0 it went round in circles on long work (Dec 28)
+LOOPS = ["Ionstream"]                                                        # this host cut 22 of 24 programs off inside the thinking, the others 8 of 18: not asked again
 AT_ONCE = {"exam": 16, "programs": 12}
 LEDGER, RESULT = "code-ai/rent-ledger.json.gz", "code-ai/rent.json.gz"
 
@@ -84,8 +86,8 @@ class Purse:
 
 
 def body(turns, what):
-    return {"model": MODEL, "messages": [{"role": r, "content": t} for r, t in turns], "max_tokens": MOST[what], "reasoning": {"effort": EFFORT[what]}, "temperature": 0, "seed": 1,
-            "provider": {"data_collection": "deny", "max_price": PRICE, "quantizations": ["fp8", "mxfp8", "fp16", "bf16", "fp32", "unknown"], "sort": "price"}}
+    return {"model": MODEL, "messages": [{"role": r, "content": t} for r, t in turns], "max_tokens": MOST[what], "reasoning": {"effort": EFFORT[what]}, **HEAT[what], "seed": 1,
+            "provider": {"data_collection": "deny", "max_price": PRICE, "quantizations": ["fp8", "mxfp8", "fp16", "bf16", "fp32", "unknown"], "sort": "price", "ignore": LOOPS}}
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
