@@ -66,7 +66,7 @@ with report(NAME) as r:
     live = False
     for _ in range(60):
         try:
-            if 'VERSION = "1.5.0"' in p8040.get("/jh-chart-indyoy.js") and "jh-chart-indyoy" in p8040.get("/jh-fred-ui.js"):
+            if 'function bindDrag' in p8040.get("/jh-chart-indyoy.js") and "jh-chart-indyoy" in p8040.get("/jh-fred-ui.js"):
                 live = True
                 break
         except Exception:  # noqa: BLE001
