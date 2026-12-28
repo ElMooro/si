@@ -12,7 +12,13 @@ MODELS = {   # name: repository, version, file, sha256, licence, how it is spoke
     "qwen35-9b": ("unsloth/Qwen3.5-9B-GGUF", "main", "Qwen3.5-9B-Q4_K_M.gguf", "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8", "Apache 2.0", "chatml-nothink"),
     "gptoss20b": ("unsloth/gpt-oss-20b-GGUF", "main", "gpt-oss-20b-Q4_K_M.gguf", "c27536640e410032865dc68781d80a08b98f8db5e93575919af8ccc0568aeb4f", "Apache 2.0", "harmony"),
     "qwen36-35b": ("unsloth/Qwen3.6-35B-A3B-GGUF", "main", "Qwen3.6-35B-A3B-UD-IQ2_M.gguf", "2be7ef1ed7e1af8b10d3829102cf9a6c2bd5ddb64d675b4ece23a60799403d43", "Apache 2.0", "chatml-nothink"),
+    # newer small models that could be the next body of his own AI; the file's fingerprint is written down after the first look (rent.py sit)
+    "ornith15-9b": ("bartowski/Ornith-1.5-9B-GGUF", "main", "Ornith-1.5-9B-Q4_K_M.gguf", None, "MIT", "chatml-nothink"),
+    "ornith15-9b-think": ("bartowski/Ornith-1.5-9B-GGUF", "main", "Ornith-1.5-9B-Q4_K_M.gguf", None, "MIT", "chatml-think"),
+    "granite42-8b": ("bartowski/granite-4.2-8b-GGUF", "main", "granite-4.2-8b-Q4_K_M.gguf", None, "Apache 2.0", "chatml-nothink"),
+    "granite42-8b-think": ("bartowski/granite-4.2-8b-GGUF", "main", "granite-4.2-8b-Q4_K_M.gguf", None, "Apache 2.0", "chatml-think"),
 }
+THINK = 2600                                                                 # tokens a small model may think before it has to answer
 OWN, HELPER = "coder7b", "gptoss20b"                                          # his September model, in a compact file, and the free model that helps and teaches it
 LABEL = {"coder7b": "your September model, Qwen2.5 Coder 7B", "gptoss20b": "gpt-oss 20B, a free open model from OpenAI", "qwen35-9b": "Qwen3.5 9B, a free open model", "qwen36-35b": "Qwen3.6 35B, a free open model"}
 SYSTEM = "You are a careful programmer. Your code is run and checked at once, so it has to be complete and correct. Answer with code in one block and very few words."
@@ -49,7 +55,7 @@ def render(style, turns):
             s += {"system": "<|start|>developer<|message|># Instructions\n\n%s<|end|>", "user": "<|start|>user<|message|>%s<|end|>", "assistant": "<|start|>assistant<|channel|>final<|message|>%s<|end|>"}[r] % t
         return s + "<|start|>assistant"
     s = "".join("<|im_start|>%s\n%s<|im_end|>\n" % tuple(x) for x in turns)
-    return s + "<|im_start|>assistant\n" + ("<think>\n\n</think>\n\n" if style == "chatml-nothink" else "")
+    return s + "<|im_start|>assistant\n" + ("<think>\n\n</think>\n\n" if style == "chatml-nothink" else "<think>\n" if style == "chatml-think" else "")
 
 
 class Model:
@@ -65,6 +71,10 @@ class Model:
         toks = self.llm.tokenize(render(self.style, turns).encode(), add_bos=False, special=True)
         if len(toks) + most > self.llm.n_ctx():
             return ""
+        if self.style == "chatml-think":                                     # it thinks first, for a limited time, then answers
+            t = self.llm.create_completion(prompt=toks, max_tokens=min(THINK, self.llm.n_ctx() - len(toks) - most - 8), temperature=temperature, top_p=0.95 if temperature else 1.0, seed=seed, stop=["</think>", "<|im_end|>"], repeat_penalty=1.0)
+            self.tokens_out += t["usage"]["completion_tokens"]
+            toks = toks + self.llm.tokenize((t["choices"][0]["text"].rstrip() + "\n</think>\n\n").encode(), add_bos=False, special=True)
         r = self.llm.create_completion(prompt=toks, max_tokens=most * (3 if self.style == "harmony" else 1), temperature=temperature, top_p=0.95 if temperature else 1.0, seed=seed,
                                        stop=["<|im_end|>", "<|endoftext|>", "<|return|>"], repeat_penalty=1.0)
         self.seconds += time.time() - t0

@@ -308,6 +308,46 @@ def cmd_report(a):
     print(json.dumps(r))
 
 
+def cmd_sit(a):
+    """The same exam for a free model that could be the next body of his own AI, on GitHub's machine: one share of the problems, mixed kinds."""
+    import judge as J
+    import model as M
+    S, t0 = load(a.file), time.time()
+    path, sha, size = M.fetch(a.model, os.environ.get("CODE_AI_MODELS", "/tmp/models"))
+    m, rows = M.Model(a.model, path), {}
+    print("model file", sha, size, flush=True)
+    for x in S["exam"][: a.exam][a.part - 1:: a.parts]:
+        t = x["task"]
+        v = J.judge(t, m.say([("system", M.SYSTEM), ("user", T.ask_of(t))]))
+        rows[t["id"]] = bool(v["ok"])
+        print(t["id"], "ok" if v["ok"] else "NO", round(time.time() - t0), flush=True)
+        if time.time() - t0 > a.minutes * 60:
+            break
+    os.makedirs(a.out, exist_ok=True)
+    json.dump({"model": a.model, "sha256": sha, "bytes": size, "tokens_out": m.tokens_out, "seconds": m.seconds, "rows": rows}, open(os.path.join(a.out, "sat-%s-%d.json" % (a.model, a.part)), "w"))
+
+
+def cmd_sat(a):
+    import glob
+    import memory as K
+    S, by = load(a.file), {}
+    kind = {x["task"]["id"]: x["task"]["kind"] for x in S["exam"]}
+    for f in sorted(glob.glob(os.path.join(a.out, "sat-*.json"))):
+        d = json.load(open(f))
+        b = by.setdefault(d["model"], {"sha256": d["sha256"], "bytes": d["bytes"], "tokens_out": 0, "seconds": 0, "rows": {}})
+        b["rows"].update(d["rows"])
+        b["tokens_out"] += d["tokens_out"]
+        b["seconds"] += d["seconds"]
+    for name, b in by.items():
+        r = b.pop("rows")
+        b.update(model=name, n=len(r), right=sum(r.values()), tok_per_s=round(b["tokens_out"] / max(1, b.pop("seconds")), 1))
+        for who in ("own", "helper"):
+            w, z = sum(r[i] and not S[who][i] for i in r), sum(S[who][i] and not r[i] for i in r)
+            b[who] = {"right": sum(S[who][i] for i in r), "win": w, "loss": z, "p": round(K.sign_p(w, z), 6)}
+        b["kinds"] = {k: "%d/%d own %d" % (sum(r[i] for i in r if kind[i] == k), sum(kind[i] == k for i in r), sum(S["own"][i] for i in r if kind[i] == k)) for k in T.KINDS}
+        print(json.dumps(b))
+
+
 def cmd_ceiling(a):
     import daily as N
     p = ledger(N)
@@ -321,13 +361,21 @@ def cmd_ceiling(a):
 def main():
     p = argparse.ArgumentParser()
     s = p.add_subparsers(dest="cmd", required=True)
-    for n in ("plan", "ready", "ask", "run", "report"):
+    for n in ("plan", "ready", "ask", "run", "report", "sit", "sat"):
         q = s.add_parser(n)
         q.add_argument("--file", required=True)
         q.add_argument("--pretend", action="store_true")
         if n == "plan":
             q.add_argument("--exam", type=int, default=9999)
             q.add_argument("--ids", default="")
+        if n in ("sit", "sat"):
+            q.add_argument("--out", required=True)
+        if n == "sit":
+            q.add_argument("--model", required=True)
+            q.add_argument("--exam", type=int, default=9999)
+            q.add_argument("--part", type=int, default=1)
+            q.add_argument("--parts", type=int, default=1)
+            q.add_argument("--minutes", type=float, default=100)
     s.add_parser("ceiling").add_argument("--usd", type=float)
     a = p.parse_args()
     globals()["cmd_" + a.cmd](a)
