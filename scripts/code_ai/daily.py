@@ -51,7 +51,7 @@ def get(key, default, bucket=PRIVATE):
 
 
 def put(key, doc, bucket=PRIVATE):
-    assert (bucket == PRIVATE and key.startswith("code-ai/")) or (bucket == LIVE and key == PUBLIC), key
+    assert (bucket == PRIVATE and key.startswith("code-ai/")) or (bucket == LIVE and key in (PUBLIC, "data/code-ai-loop.json")), key
     s3().put_object(Bucket=bucket, Key=key, Body=gzip.compress(json.dumps(doc, separators=(",", ":"), allow_nan=False).encode(), 6), ContentType="application/json", ContentEncoding="gzip", CacheControl="max-age=300")
 
 
