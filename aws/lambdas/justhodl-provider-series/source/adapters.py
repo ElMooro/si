@@ -1262,6 +1262,7 @@ NATSTATS = {
     "ns-germany-bundesbank": "Deutsche Bundesbank",
     "ns-uk-nationwide": "Nationwide house price index, United Kingdom",
     "ns-germany-ifo": "ifo Institute, Munich",
+    "ns-uk-insolvency": "The Insolvency Service (UK)",
 }
 for _slug, _name in NATSTATS.items():
     ADAPTERS[_slug] = dict(series_doc_adapter(_name, "data/warm/natstats/%s/series.json.gz" % _slug,

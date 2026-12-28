@@ -518,6 +518,31 @@ def grid(net, e):
     return grid_down(rows, e) if e.get("cols") else grid_across(rows, e)
 
 
+_MON = {m: i for i, m in enumerate(("january february march april may june july august september october november december").split(), 1)}
+
+
+def _newest(links):
+    """The link whose words name the latest month and year (release pages called ...-november-2026), else the first."""
+    def key(x):
+        m = re.search(r"(january|february|march|april|may|june|july|august|september|october|november|december)[-_ ]+(\d{4})", x, re.I)
+        return (int(m.group(2)), _MON[m.group(1).lower()]) if m else (0, 0)
+    return max(links, key=key) if any(key(x) != (0, 0) for x in links) else links[0]
+
+
+def csvlink(net, e):
+    """A CSV whose address changes with every release: start at `page`, follow the link matching each regex in `hops` (the newest
+    month where links name one), and read the CSV found last like csvfile does."""
+    import ns_read as NR
+    u = e["page"]
+    for rx in e["hops"]:
+        page = html.unescape(net.text(u, wall=100)).replace("\\/", "/")
+        links = [x for x in dict.fromkeys(re.findall(r'["\'(]([^"\'()<>\s]{4,400})["\')]', page)) if re.search(rx, x, re.I)]
+        if not links:
+            raise RuntimeError("no link like %s on %s" % (rx, u))
+        u = urllib.parse.urljoin(u, _newest(links).replace(" ", "%20"))
+    return NR.csvfile(net, dict(e, u=u))
+
+
 def ifo_vintage(net, e):
     """ifo's real-time workbook (one sheet a measure, months down, one column a release): the newest release's value for every
     month, i.e. the rightmost figure in each row.  `sheets` = [[sheet regex, id, name, unit], ...]."""
@@ -543,4 +568,4 @@ def ifo_vintage(net, e):
     return N.finish(out)
 
 
-READ = {"kz": kz, "macau": macau, "buba": buba, "oil_bulletin": oil_bulletin, "uz": uz, "recs": recs, "saudi": saudi, "nz": nz, "sarb": sarb, "grid": grid, "ifo_vintage": ifo_vintage}
+READ = {"kz": kz, "macau": macau, "buba": buba, "oil_bulletin": oil_bulletin, "uz": uz, "recs": recs, "saudi": saudi, "nz": nz, "sarb": sarb, "grid": grid, "ifo_vintage": ifo_vintage, "csvlink": csvlink}

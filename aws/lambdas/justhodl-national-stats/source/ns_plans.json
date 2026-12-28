@@ -16209,6 +16209,45 @@
      ]
     }
    ]
+  },
+  {
+   "slug": "ns-uk-insolvency",
+   "name": "The Insolvency Service (UK)",
+   "country": "United Kingdom",
+   "link": "https://www.gov.uk/government/collections/company-insolvency-statistics-releases",
+   "terms": "Open Government Licence v3.0, the source named",
+   "gap": 1,
+   "group": "international",
+   "home": null,
+   "round": 3,
+   "reads": [
+    {
+     "k": "csvlink",
+     "t": "company",
+     "c": "business",
+     "page": "https://www.gov.uk/government/collections/company-insolvency-statistics-releases",
+     "hops": [
+      "^/government/statistics/company-insolvencies-[a-z]+-\\d{4}$",
+      "/Long-Run_Series_in_CSV_Format[^/]*\\.csv$"
+     ],
+     "d": "period",
+     "f": "M",
+     "unit": "companies",
+     "m": {
+      "total_ew_sa": "Company insolvencies, England and Wales, total (seasonally adjusted)",
+      "compliq_ew_sa": "Compulsory liquidations, England and Wales (seasonally adjusted)",
+      "cvl_ew_sa": "Creditors' voluntary liquidations, England and Wales (seasonally adjusted)",
+      "admin_ew_sa": "Administrations, England and Wales (seasonally adjusted)",
+      "total_ew_nsa": "Company insolvencies, England and Wales, total (not seasonally adjusted)",
+      "total_sc_nsa": "Company insolvencies, Scotland, total (not seasonally adjusted)",
+      "total_ni_nsa": "Company insolvencies, Northern Ireland, total (not seasonally adjusted)",
+      "tot_rate_ew": "Company liquidation rate, England and Wales (per 10,000 active companies)"
+     },
+     "units": {
+      "tot_rate_ew": "per 10,000 companies"
+     }
+    }
+   ]
   }
  ]
 }

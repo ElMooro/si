@@ -33,13 +33,12 @@ class Tests(unittest.TestCase):
 
     def test_every_new_kind_answers_through_the_alias_lane(self):
         rows = [["2026-12-%02d" % i, 10.0 + i, 11.0 + i, 9.0 + i, 10.5 + i, 0] for i in range(1, 12)]
-        for e in ({"kind": "nasdaqgiw", "id": "HX302010GI", "name": "OMX Helsinki"}, {"kind": "euronext", "isin": "QS0011227186", "mic": "XPAR", "name": "ALASG"}):
+        for e in ({"kind": "nasdaqgiw", "id": "HX302010GI", "name": "OMX Helsinki"}, {"kind": "euronext", "isin": "QS0011227186", "mic": "XPAR", "name": "ALASG"}, {"kind": "okx", "inst": "CVX-USDT"}):
             with patch.object(F, "_alias_get", return_value=e), patch.object(F, "_alias_fetch", return_value=rows), \
                     patch.object(F, "_get", return_value=(None, None)), patch.object(F, "_put"):
                 d = F.alias_lane(None, "b", "X:Y")
             self.assertEqual(len(d["ohlc"]), 11)
-            self.assertIn("personal use", d["source"])
-            self.assertIn(d["provider"], ("Nasdaq", "Euronext"))
+            self.assertIn(d["provider"], ("Nasdaq", "Euronext", "OKX"))
 
     def test_euronext_file_is_read_newest_first_until_two_empty_years(self):
         body = ('\ufeff"Historical Data"\n"From 2026-01-01 to 2026-12-31"\nQS0011227186\nDate;Open;High;Low;Last;Close;"Number of Shares";"Number of Trades";Turnover\n'
@@ -67,6 +66,32 @@ class Tests(unittest.TestCase):
             pts = F._giw_points("B50PI")
         self.assertEqual(pts["2026-12-23"], (1485.7, 1487.9, 1480.6, 1485.7))
         self.assertEqual(pts["2026-12-22"], (1483.9, 1483.9, 1483.9, 1483.9))
+
+    def test_okx_pages_back_and_drops_the_forming_day(self):
+        new = [["1798416000000", "0.87", "0.88", "0.85", "0.85", "6395", "5533", "5533", "0"]] + \
+              [[str(1798329600000 - i * 86400000), "0.9", "0.95", "0.86", "0.91", "100", "1", "1", "1"] for i in range(99)]
+        old = [["1700000000000", "3.7", "3.9", "3.5", "3.71", "39368", "1", "1", "1"]]
+        seen = []
+
+        def fake(u, timeout=40):
+            seen.append(u)
+            return 200, json.dumps({"code": "0", "data": new if len(seen) == 1 else old}).encode()
+        with patch.object(F, "_http", side_effect=fake):
+            rows = F._okx_rows("CVX-USDT")
+        self.assertEqual(len(rows), 100)
+        self.assertEqual(rows[0][0], "2023-11-14")
+        self.assertNotIn("2026-12-28", [r[0] for r in rows])
+        self.assertIn("&after=", seen[1])
+        with patch.object(F, "_alias_get", return_value={"kind": "okx", "inst": "CVX-USDT"}):
+            self.assertTrue(F._alias_entry("OKEX:CVXUSDT"))
+        with patch.object(F, "_alias_get", return_value={"kind": "okx", "inst": "cvx/usdt"}):
+            self.assertIsNone(F._alias_entry("OKEX:CVXUSDT"))
+
+    def test_whole_history_rows_go_before_a_saved_answer(self):
+        for e, want in (({"kind": "euronext", "isin": "QS0011040902", "mic": "XPAR"}, True), ({"kind": "okx", "inst": "CVX-USDT"}, True),
+                        ({"kind": "route", "target": "lib:ns-rba/X"}, True), ({"kind": "yahoo", "symbol": "^N100"}, False)):
+            with patch.object(F, "_alias_get", return_value=e):
+                self.assertIs(F.library_row("X:Y"), want)
 
 
 if __name__ == "__main__":

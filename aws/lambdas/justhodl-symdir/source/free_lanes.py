@@ -108,7 +108,8 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v2.14.3"   # v2.14.3: the nasdaqgiw and euronext rows get their label and provider (a missing label stopped them answering)
+VERSION = "free-lanes.v2.14.4"   # v2.14.4: kind okx (the exchange's own public daily candles for a pair)
+# v2.14.3   # v2.14.3: the nasdaqgiw and euronext rows get their label and provider (a missing label stopped them answering)
 # v2.14.2   # v2.14.2: Euronext history read a year at a time (its file holds two years at most)
 # v2.14.1   # v2.14.1: kind euronext (the index or listing's own daily history CSV at live.euronext.com, personal use)
 # v2.14.0   # v2.14.0: kind nasdaqgiw (Nasdaq Global Index Watch daily history, personal use), POL price and MATIC on-chain from Coin Metrics (ops 10726)
@@ -647,6 +648,8 @@ def _alias_entry(tv_id):
         return e
     if k == "euronext" and re.match(r"^[A-Z]{2}[A-Z0-9]{9}[0-9]$", str(e.get("isin") or "")) and re.match(r"^X[A-Z]{3}$", str(e.get("mic") or "")):
         return e
+    if k == "okx" and re.match(r"^[A-Z0-9]{2,12}-(USDT|USDC|USD|BTC|ETH)$", str(e.get("inst") or "")):
+        return e
     if k == "cni" and re.match(r"^39\d{4}$", str(e.get("code") or "")):
         return e
     if k == "cboe_vx" and e.get("root") == "VX":
@@ -889,6 +892,33 @@ def _euronext_points(isin, mic, first_year=1990):
         empty = 0 if got else empty + 1
         y = a - 1
     return out
+
+
+OKX = "https://www.okx.com/api/v5/market/history-candles?instId=%s&bar=1Dutc&limit=100"
+
+
+def _okx_rows(inst, pages=40):
+    """[[date, open, high, low, close, volume]] from OKX's own public daily candles (UTC days), paged back 100 days at a time
+    until the exchange has no older day.  The forming day (confirm "0") is left out."""
+    out, after = {}, None
+    for _ in range(pages):
+        st, raw = _http(OKX % inst + ("&after=%d" % after if after else ""), timeout=40)
+        j = json.loads(raw or b"{}")
+        rows = j.get("data") or [] if str(j.get("code")) == "0" else []
+        if not rows:
+            break
+        for r in rows:
+            ts = int(r[0])
+            if str(r[8] if len(r) > 8 else "1") != "1":
+                continue
+            c = float(r[4])
+            if c > 0:
+                d = datetime.fromtimestamp(ts / 1000, timezone.utc).strftime("%Y-%m-%d")
+                out[d] = [d, float(r[1]) or c, float(r[2]) or c, float(r[3]) or c, c, float(r[5] or 0)]
+        after = min(int(r[0]) for r in rows)
+        if len(rows) < 100:
+            break
+    return [out[d] for d in sorted(out)]
 
 
 def _rows_ohlc(pts):
@@ -1288,6 +1318,8 @@ def _alias_fetch(e, s3=None, bucket=None):
         return _rows_ohlc(_giw_points(e["id"]))
     if k == "euronext":                                           # v2.14.1: Euronext's own daily history file for one index or listing
         return _rows_ohlc(_euronext_points(e["isin"], e["mic"]))
+    if k == "okx":                                                # v2.14.4: OKX's own public daily candles for one pair
+        return _okx_rows(e["inst"])
     if k == "cboeq":
         st, raw = _http("https://cdn-api.cboe.com/api/global/delayed_quotes/charts/historical/_%s.json" % e["symbol"], timeout=55)
         j = json.loads(raw)
@@ -1588,10 +1620,15 @@ def _cboe_vx_front(months=40, today=None):
     return rows
 
 
+WHOLE_HISTORY_KINDS = ("nasdaqgiw", "euronext", "okx")     # v2.14.4: kinds that read the publisher's or exchange's whole daily history
+
+
 def library_row(tv_id):
-    """True when the reviewed map reads this id from JustHodl's own library (the publisher's whole history on every read)."""
+    """True when the reviewed map reads this id from JustHodl's own library, or from a publisher's own whole daily history (Nasdaq
+    Global Index Watch, Euronext, OKX): either way the whole history comes on every read, so it goes before a saved answer
+    of an earlier opening (a row that stood on Yahoo's one-day reading kept that one day)."""
     e = _alias_entry(tv_id)
-    return bool(e and e.get("kind") == "route" and str(e.get("target") or "").startswith("lib:"))
+    return bool(e and ((e.get("kind") == "route" and str(e.get("target") or "").startswith("lib:")) or e.get("kind") in WHOLE_HISTORY_KINDS))
 
 
 def alias_lane(s3, bucket, tv_id):
@@ -1656,6 +1693,7 @@ def alias_lane(s3, bucket, tv_id):
              "shiller": "Robert Shiller's monthly S&P 500 data (Yale), %s%s" % (SHILLER_FIELDS.get(e.get("field"), ""), {"Q": ", quarter ends", "Y": ", once a year"}.get(e.get("freq"), ", monthly")),
              "nasdaqgiw": "Nasdaq Global Index Watch, the index's own daily values (%s, personal use)" % e.get("id"),
              "euronext": "Euronext's own daily history file (%s on %s, personal use)" % (e.get("isin"), e.get("mic")),
+             "okx": "OKX's own public daily candles, %s (UTC days)" % e.get("inst"),
              "weo": "IMF World Economic Outlook %s, %s, %s" % ("newest edition" if e.get("flow") == "latest" else (str(e.get("flow", "")) + ",,").split(",")[1].replace("_VINTAGE", "").replace("WEO_", ""), e.get("ind"), e.get("iso3"))}[e["kind"]]
     if e.get("scale") and e.get("scale") != 1:
         label += (", troy ounces in tonnes" if e["scale"] in (3.11034768e-05, 31.1034768) else
@@ -1663,12 +1701,12 @@ def alias_lane(s3, bucket, tv_id):
                   ", x%s to match the usual units" % ("{:,}".format(e["scale"]) if e["scale"] >= 1 else e["scale"]))
     if e.get("transform"):
         label += {"yoy": ", % change on a year", "mom": ", % change on the previous period", "qoq": ", % change on 3 months", "chg": ", change on the previous period"}[e["transform"]]
-    symbol = e.get("symbol") or e.get("target") or e.get("key") or e.get("code") or e.get("series") or e.get("indicator") or e.get("id") or e.get("isin") or \
+    symbol = e.get("symbol") or e.get("target") or e.get("key") or e.get("code") or e.get("series") or e.get("indicator") or e.get("id") or e.get("isin") or e.get("inst") or \
         ("VX front month" if e["kind"] == "cboe_vx" else "S&P 500 " + str(e.get("field")) if e["kind"] == "shiller" else "%s:%s" % (e.get("ind"), e.get("iso3")))
     out = _doc(rows, label + ("" if e["kind"] == "fmp" else " (free)"),
                {"yahoo": "Yahoo", "fmp": "FMP", "worldbank": "World Bank", "imfdm": "IMF", "imf": "IMF", "csi": "CSI", "cni": "CNI", "stoxx": "STOXX", "cboe_vx": "Cboe", "cboeq": "Cboe",
                 "boc": "Bank of Canada", "rba": "RBA", "mof": "Japan MOF", "weo": "IMF",
-                "route": (str(e.get("target", "")).split(":", 1)[-1].split("/")[0] if str(e.get("target", "")).startswith("lib:") else str(e.get("target", "")).split(":")[0]).upper(), "imfsdmx": "IMF", "oecdsdmx": "OECD", "bissdmx": "BIS", "dbnomics": "DBnomics", "ilo": "ILO", "shiller": "Shiller (Yale)", "nasdaqgiw": "Nasdaq", "euronext": "Euronext"}[e["kind"]],
+                "route": (str(e.get("target", "")).split(":", 1)[-1].split("/")[0] if str(e.get("target", "")).startswith("lib:") else str(e.get("target", "")).split(":")[0]).upper(), "imfsdmx": "IMF", "oecdsdmx": "OECD", "bissdmx": "BIS", "dbnomics": "DBnomics", "ilo": "ILO", "shiller": "Shiller (Yale)", "nasdaqgiw": "Nasdaq", "euronext": "Euronext", "okx": "OKX"}[e["kind"]],
                symbol, e.get("why") or "same series under the free source's own code; latest value equal to TradingView's")
     out["name"] = e.get("name") or symbol
     return out
