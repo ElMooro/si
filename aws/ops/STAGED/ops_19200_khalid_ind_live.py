@@ -69,9 +69,9 @@ with report("ops_19200_khalid_ind_live") as r:
         if not ok:
             fails.append(what)
         return ok
-    from playwright.sync_api import sync_playwright
+    sync_playwright = p8040.ensure_playwright(r.log)
     with sync_playwright() as pw:
-        br = pw.chromium.launch()
+        br = p8040.launch(pw, r.log)
         for name, kw in (("desktop", {"viewport": {"width": 1440, "height": 1000}}), ("phone", {"viewport": {"width": 390, "height": 844}, "is_mobile": True, "has_touch": True, "device_scale_factor": 2})):
             ctx = br.new_context(**kw)
             ctx.add_cookies([DOOR.cookie()])
