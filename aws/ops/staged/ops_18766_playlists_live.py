@@ -71,6 +71,11 @@ def main():
         d = json.loads(b) if s == 200 else {}
         L = d.get("lists", [])
         check("the service reads his playlists", s == 200 and isinstance(d.get("lists"), list), "%s, %s lists, %s ticked, connected %s" % (s, len(L), sum(1 for x in L if x.get("on")), bool(d.get("at"))))
+        for i, x in enumerate(L, 1):
+            rep.log("list %d: from %s, ticked %s, %s videos kept, %s in his brain, %s to go, %s not readable, read %s, last try %s, %s" % (i, x.get("src"), x.get("on"), x.get("kept"), x.get("done"), x.get("left"), x.get("failed"), "yes" if x.get("at") else "no", "failed" if x.get("tried") else "none", str(x.get("why") or "")[:100]))
+        s1, b1 = ask(P + R, tok)
+        q = json.loads(b1) if s1 == 200 else {}
+        rep.log("single links waiting: %s, videos in his brain: %s, from playlists: %s, playlists rest: %s" % (len(q.get("queue", [])), len(q.get("videos", [])), sum(1 for v in q.get("videos", []) if v.get("from")), bool((q.get("next") or {}).get("pause"))))
         try:
             s, a = put({"addlist": T})
             check("a playlist's link is taken and ticked", s == 200 and any(x["id"] == T and x["on"] for x in a.get("lists", [])), s)
