@@ -1,26 +1,15 @@
 {
- "ifo_vintage": "https://www.ifo.de/sites/default/files/facts/vintage/Germany-ifo-vintage.xlsx",
- "euronext_alasi_dl": {
+ "euronext_get": "https://live.euronext.com/en/ajax/AwlHistoricalPrice/getFullDownloadAjax/QS0011040902-XPAR?format=csv&decimal_separator=.&date_form=Y-m-d&op=&adjusted=Y&base100=&startdate=2026-12-01&enddate=2026-12-24",
+ "euronext_post2": {
   "u": "https://live.euronext.com/en/ajax/AwlHistoricalPrice/getFullDownloadAjax/QS0011040902-XPAR",
-  "data": "format=csv&decimal_separator=.&date_form=d%2Fm%2FY&op=&adjusted=Y&base100=&startdate=2026-12-01&enddate=2026-12-24",
-  "h": {
-   "Content-Type": "application/x-www-form-urlencoded",
-   "X-Requested-With": "XMLHttpRequest"
-  }
- },
- "euronext_alasi_page": "https://live.euronext.com/en/product/indices/QS0011040902-XPAR",
- "nasdaq_b50pi_hist": {
-  "u": "https://indexes.nasdaqomx.com/Index/HistoryData",
-  "data": "id=B50PI&startDate=2026-12-01T00:00:00.000&endDate=2026-12-24T00:00:00.000&timeOfDay=EOD",
+  "data": "format=csv&decimal_separator=.&date_form=Y-m-d&op=&adjusted=Y&base100=&startdate=2026-12-01&enddate=2026-12-24",
   "h": {
    "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
    "X-Requested-With": "XMLHttpRequest",
-   "Referer": "https://indexes.nasdaqomx.com/Index/History/B50PI"
+   "Referer": "https://live.euronext.com/en/product/indices/QS0011040902-XPAR"
   }
  },
- "nasdaq_b50pi_page": "https://indexes.nasdaqomx.com/Index/History/B50PI",
- "nasdaq_new_hist": "https://indexes.nasdaq.com/Index/History/B50PI",
- "bis_cn_policy": "https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/M.CN?format=csv&startPeriod=2024-01",
- "twse_sc300": "https://www.twse.com.tw/rwd/en/TAIEX/MI_5MINS_HIST?date=20261201&response=json",
- "taiwanindex_sc300": "https://taiwanindex.com.tw/en/indexes/IX0151"
+ "euronext_chart": "https://live.euronext.com/intraday_chart/getChartData/QS0011040902-XPAR/max",
+ "bis_cn_policy": "https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/D.CN?format=csv&startPeriod=2026-12-01",
+ "pboc_omo": "https://www.pbc.gov.cn/zhengcehuobisi/125207/125213/125431/125475/index.html"
 }
