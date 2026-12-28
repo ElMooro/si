@@ -62,14 +62,17 @@ Examples:
 4: call the plumber about the kitchen
 5: If the TGA is being refilled while RRP is empty, reserves drain and stocks struggle in the next weeks
 6: NVDA 145 support
+7: USDJPY dropping hard = carry trade blowing up, nasdaq dumps
 Answer:
 1: dollar up > emerging_stocks down
 2: none
 3: jobless_claims above 300000 > recession up; jobless_claims above 300000 > fed_rate down
 4: off
 5: treasury_cash up & reverse_repo low > reserves down soon; treasury_cash up & reverse_repo low > sp500 down soon
-6: none""" % names_text()
-ASK = "You check whether a note says something. Answer yes only if the note itself states it or it follows directly from its words, with the same direction. Answer no if the note says the opposite, only mentions the things, or if you would have to add knowledge of your own."
+6: none
+7: yen up > nasdaq down""" % names_text()
+ASK = """You read one note about markets and choose which of three statements fits what the note says. Go by the note alone, not by what you know. Watch the direction: USDJPY falling is the yen rising, bond prices rise when yields fall, wider spreads are more stress, "buy X" means X goes up.
+Answer with one letter: A, B or C."""
 
 
 COND = re.compile(r"^([a-z_0-9]+) (up|down|high|low|record|inverted|steepens|(?:above|below) (-?\d+(?:\.\d+)?))$")
@@ -94,7 +97,7 @@ def parse(line):
         if not cs or len(e) not in (2, 3) or e[0] not in K.BOOK or e[1] not in ("up", "down", "crash") or e[2:] not in ([], ["soon"]):
             continue
         x = (tuple(sorted(cs, key=lambda c: c[0])), (e[0], e[1], len(e) > 2))
-        if x not in out and not any(c[0] == e[0] for c in cs):
+        if x not in out and not K.empty(cs, e[0]):
             out.append(x)
     return out[:MOST] or "none"
 
@@ -195,7 +198,14 @@ class Reader:
         return {i: rows.get(j, "none") for j, (i, _) in enumerate(group)}
 
     def says(self, text, idea):
-        """does the note really say it?"""
+        """does the note really say it, and this way round? The idea stands beside its opposite and beside "neither", in an order that
+        changes from idea to idea, so that a habit of answering the first can't pass."""
         t = re.sub(r"<\|[^|]*\|>", " ", text)
-        a = self.ask([("system", ASK), ("user", 'Note: "%s"\n\nClaim: %s\n\nDoes the note say this? yes or no' % (t, K.sentence(*idea)))], 3)
-        return a.strip().lower().startswith("yes")
+        cs, (n, way, soon) = idea
+        turn = (n, "down" if way == "up" else "up", soon)
+        o = [("yes", K.sentence(cs, (n, way, soon))), ("no", K.sentence(cs, turn)), ("no", "The note does not say that one leads to the other.")]
+        k = sum(map(ord, key(idea))) % 3
+        o = o[k:] + o[:k]
+        a = self.ask([("system", ASK), ("user", 'Note: "%s"\n\n%s\n\nWhich fits the note? One letter.' % (t, "\n".join("%s: %s" % (x, w) for x, (_, w) in zip("ABC", o))))], 3)
+        m = re.match(r"\W*([ABC])\b", a.strip())
+        return bool(m) and o["ABC".index(m.group(1))][0] == "yes"

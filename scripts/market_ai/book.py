@@ -168,10 +168,15 @@ def targets(data, wanted):
     return out
 
 
+def empty(causes, effect_name):
+    """"gold up > gold up" says nothing; "gold at a record > gold down" does."""
+    return len(causes) == 1 and causes[0][0] == effect_name and causes[0][1] in ("up", "down")
+
+
 def rule(causes, eff):
     """causes: [(name, state, number)], one or two; eff: (name, way, soon) -> the rule to test, or None when JustHodl can't measure it."""
     c, e = [cause(*x) for x in causes], effect(*eff)
-    if not e or any(x is None for x in c) or any(x[0] == eff[0] for x in causes) and eff[0] != "crisis" and e[0] not in ("spx_dd12", "spx_dd6", "btc_dd12"):
+    if not e or any(x is None for x in c) or empty(causes, eff[0]):
         return None
     ex = c[0][0] if len(c) == 1 else " & ".join("(%s)" % x[0] for x in c)
     w = c[0][1] if len(c) == 1 else c[0][1] + " and " + c[1][1][0].lower() * (c[1][1][:2] not in ("S&",)) + c[1][1][1:]

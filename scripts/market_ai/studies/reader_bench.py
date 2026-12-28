@@ -61,6 +61,38 @@ G = [
     ("Falling oil is a tax cut for the consumer, retail does well", ["oil down > retail_stocks up", "oil down > retail_sales up"], []),
     ("yuan devaluation exports deflation to the whole world and commodities fall", ["yuan down > inflation down"], ["yuan down > copper down", "yuan down > oil down", "yuan down > producer_prices down"]),
 ]
+NEW = [      # written after the instructions were final, and never used to change them
+    ("Tight credit spreads for too long always end the same way, stocks get crushed", ["junk_spread low > sp500 down"], ["junk_spread low > sp500 crash", "junk_spread low > crisis up"]),
+    ("When the Fed stops QT small caps rip", ["fed_balance up > small_caps up"], []),
+    ("GDP = C + I + G + NX", [], []),
+    ("gold is ripping because real rates are collapsing", ["real_yield down > gold up"], []),
+    ("dentist tuesday 9am", [], []),
+    ("If the euro breaks 1.05 then expect the DXY to fly and commodities to puke", ["euro below 1.05 > dollar up"], ["euro below 1.05 > oil down", "euro below 1.05 > copper down", "euro down > dollar up", "euro down > oil down", "euro down > copper down", "dollar up > oil down", "dollar up > copper down"]),
+    ("Housing leads the cycle. Permits roll over first, a recession comes a year later", ["building_permits down > recession up"], []),
+    ("high rates don't kill the economy, falling rates after high rates do", ["fed_rate down > recession up"], ["fed_rate down > growth down"]),
+    ("Who owns the most Treasuries? Japan, then the UK, then China", [], []),
+    ("Foreigners dumping treasuries sends the 10 year through the roof", ["foreign_treasury_holdings down > yield_10y up"], ["foreign_treasury_holdings down > treasuries down"]),
+    ("Banks stop lending to each other, commercial paper spreads gap out, that's when you raise cash", ["bank_paper_spread up > sp500 down"], ["bank_paper_spread up > crisis up", "bank_lending down > bank_paper_spread up", "bank_funding_stress up > sp500 down"]),
+    ("energy stocks lead when inflation is going up", ["inflation up > energy_stocks up"], []),
+    ("The MOVE index calming down is what lets the S&P rally", ["bond_volatility down > sp500 up"], []),
+    ("SPX 5,200 is the line in the sand", [], []),
+    ("Weak retail sales two months in a row and the Fed pivots", ["retail_sales down > fed_rate down"], []),
+    ("a strong yuan is good for commodities and EM", ["yuan up > emerging_stocks up"], ["yuan up > copper up", "yuan up > oil up"]),
+    ("Massive t-bill issuance sucks the money out of the RRP", ["government_debt up > reverse_repo down"], []),
+    ("bitcoin tops before the nasdaq does", ["bitcoin down > nasdaq down"], ["bitcoin record > nasdaq down"]),
+    ("ask Sam about the invoice", [], []),
+    ("Consumer delinquencies climbing = layoffs next", ["card_delinquency up > unemployment up"], []),
+    ("Copper falling while stocks make new highs is a warning for stocks", ["copper down & sp500 record > sp500 down", "copper down > sp500 down"], ["copper down & sp500 up > sp500 down", "copper down & sp500 high > sp500 down"]),
+    ("Rate cuts are great for gold, always have been", ["fed_rate down > gold up"], []),
+    ("SOFR trading above IORB means reserves are getting scarce and the Fed will have to add money", ["repo_stress up > fed_balance up"], ["repo_stress up > reserves up", "repo_stress up > reserves down", "repo_stress high > fed_balance up", "reserves low > repo_stress up", "reserves down > repo_stress up"]),
+    ("The Hang Seng bottoming usually marks the low for EM", ["hong_kong up > emerging_stocks up"], ["hong_kong low > emerging_stocks up"]),
+    ("Investment is most intelligent when it is most businesslike", [], []),
+    ("Dollar and oil going up together breaks things in emerging markets", ["dollar up & oil up > emerging_stocks down"], ["dollar up > emerging_stocks down", "oil up > emerging_stocks down", "dollar up & oil up > crisis up"]),
+    ("Every inversion of the 3 month 10 year since the 60s was followed by a recession", ["curve_10y3m inverted > recession up"], []),
+    ("low consumer sentiment is a buy signal, people are always most depressed at the bottom", ["sentiment low > sp500 up"], []),
+    ("Japanese yields rising will drag US yields higher", ["japan_yield up > yield_10y up"], []),
+    ("new password for the broker, change it friday", [], []),
+]
 ANY = {4: 0, 11: 1, 14: 1, 16: 1, 20: 1, 27: 1, 43: 1, 47: 1, 48: 1}     # notes where one of the listed answers is enough
 
 
@@ -73,6 +105,14 @@ def main():
     t0 = time.time()
     r = R.Reader(name, "/tmp/models")
     print("loaded", name, round(time.time() - t0), "s", r.size >> 20, "MB", flush=True)
+    global G
+    old = G
+    for what, G in (("the notes it was tuned on", old), ("NEW notes", NEW)) if "new" in sys.argv else (("the notes it was tuned on", old),):
+        print("====", what, flush=True)
+        exam(r)
+
+
+def exam(r):
     t0 = time.time()
     got = {}
     for g in R.batches([(i, n[0]) for i, n in enumerate(G)]):
@@ -90,7 +130,7 @@ def main():
             ks = [norm(R.key(x)) for x in ids]
             ok = {norm(x) for x in must + may}
             hit = [k for k in must if norm(k) in ks]
-            need = min(1, len(must)) if i in ANY or i in {k - 1 for k in ANY} else len(must)
+            need = min(1, len(must)) if len(must) > 1 and (G is NEW or i in ANY or i + 1 in ANY) else len(must)
             want += need
             found += min(need, len(hit)) if need < len(must) else len(hit)
             good += sum(k in ok for k in ks)

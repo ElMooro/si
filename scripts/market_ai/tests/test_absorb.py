@@ -58,10 +58,17 @@ class Answers(unittest.TestCase):
         got = r.read([(i, "x") for i in "abcd"])
         self.assertEqual((got["a"], got["d"]), ("none", "off"))
         self.assertEqual([R.key(x) for i in "bc" for x in (got[i] if isinstance(got[i], list) else [])], ["gold up > silver up"])
-        r.ask = lambda turns, most, stop=(), think=0: " Yes."
-        self.assertTrue(r.says("x", R.parse("gold up > silver up")[0]))
-        r.ask = lambda turns, most, stop=(), think=0: "no"
-        self.assertFalse(r.says("x", R.parse("gold up > silver up")[0]))
+        for text in ("gold up > silver up", "dollar up > emerging_stocks down", "oil up > recession up"):          # the right letter passes, wherever it stands
+            x, seen = R.parse(text)[0], []
+
+            def ask(turns, most, stop=(), think=0):
+                seen.append(turns[1][1])
+                return " %s." % next(ln[0] for ln in turns[1][1].split("\n") if ln[1:] == ": " + K.sentence(*x))
+            r.ask = ask
+            self.assertTrue(r.says("x", x))
+            for wrong in ("no", "", "D", next(ln[0] for ln in seen[0].split("\n") if "does not say" in ln)):
+                r.ask = lambda turns, most, stop=(), think=0, w=wrong: w
+                self.assertFalse(r.says("x", x))
 
     def test_long_notes_are_cut_and_short_ones_read_together(self):
         self.assertEqual(R.pieces("  "), [])
