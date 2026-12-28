@@ -41,3 +41,13 @@ test('a playlist\'s own page is read first; a shut one says why', async () => {
   const a = queue({ read: ['PLabcdefghij123'] }); await a.q.look(); assert.deepEqual(a.put[0], { page: { id: 'PLabcdefghij123', title: 'T', items: [[id(1), 'a', 'b', 5]] } });
   const b = queue({ read: ['PLabcdefghij123'], list: { stage: 'refused', kind: 'shut', why: 'shut' } }); await b.q.look(); assert.deepEqual(b.put[0], { page: { id: 'PLabcdefghij123', why: 'shut' } });
 });
+// ---------- the laptop is shut while a video plays (his first video, 2026-12-28) ----------
+test('a video that stands still after the computer slept is taken again later; one that stands still without a sleep is the video\'s own fault', async (t) => {
+  const { Videos } = require('../src/main/videos'), real = Date.now;
+  for (const [jumps, kind] of [[[0, 7200e3, 80e3, 80e3, 80e3, 80e3, 80e3], 'net'], [[0, 80e3, 80e3, 80e3, 80e3, 80e3], 'stuck']]) {
+    let off = 0, looks = 0; Date.now = () => real() + off; t.after(() => { Date.now = real; });
+    class Win { constructor() { this.webContents = { setAudioMuted() {}, setWindowOpenHandler() {}, on() {}, executeJavaScript: async (s) => { if (/look\(\)/.test(s)) { off += jumps[looks++] || 0; return JSON.stringify({ stage: 'advert', heard: 0, meta: { id: 'aaaaaaaaaaa' } }); } return true; } }; } on() {} loadURL() { return Promise.resolve(); } isDestroyed() { return false; } destroy() {} }
+    const v = new Videos({ BrowserWindow: Win, session: { fromPartition: () => ({ setPermissionRequestHandler() {}, on() {}, protocol: { handle() {} } }) }, log: () => {}, standIn: '/nowhere' });
+    const r = await v.read('aaaaaaaaaaa', { listen: 'only' }); Date.now = real; assert.equal(r.kind, kind, JSON.stringify(r));
+  }
+});

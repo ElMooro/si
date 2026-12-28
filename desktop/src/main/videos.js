@@ -18,7 +18,7 @@ const WRITER = 'https://writer.justhodl.invalid/';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm' };
 const LIST = /^(?:PL|UU|FL|OL)[A-Za-z0-9_-]{10,60}$/;
 const LARGE = 'istupakov/parakeet-tdt-0.6b-v2-onnx', LARGE_BYTES = 6.8e8;
-const SPEED = 1, KEEP_MS = 6 * 3600 * 1000;
+const SLEPT = 90 * 1000, SPEED = 1, KEEP_MS = 6 * 3600 * 1000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 class Videos {
@@ -145,7 +145,7 @@ class Videos {
     w.webContents.on('will-navigate', (e, url) => { try { if (!YT.test(new URL(url).hostname)) e.preventDefault(); } catch (x) { e.preventDefault(); } });
     const url = 'https://www.youtube.com/watch?v=' + job.id + '&hl=en';
     let writer = null, last = null, held = false; const kept = { segs: [], second: [], by: '', lang: '', note: '' };
-    let seen = '', since = Date.now();
+    let seen = '', since = Date.now(), tick = Date.now(), slept = false;
     const over = (r) => ({ ...r, meta: r.meta || (last && last.meta) || null });
     try {
       let failed = null;
@@ -155,6 +155,8 @@ class Videos {
       let begun = false;
       for (;;) {
         await sleep(this.standIn ? 200 : 700);
+        // the laptop was shut meanwhile: that time doesn't count, and a video that stays still after it is taken again later, not held against the video
+        if (Date.now() - tick > SLEPT) { slept = true; since = Date.now(); this.log('the computer slept while a video played'); } tick = Date.now();
         if (job.stopped) return over({ stage: 'refused', kind: 'stopped', why: 'Stopped.' });
         if (w.isDestroyed()) return over({ stage: 'refused', kind: 'fault', why: 'The video window closed.' });
         if (failed) return over({ stage: 'refused', kind: 'net', why: 'This computer could not reach YouTube (' + failed + ').' });
@@ -168,7 +170,7 @@ class Videos {
         const raw = await js(`window.__jhVideo?__jhVideo.look():''`).catch(() => '');
         if (!raw) { begun = false; continue; }                                                  // the page was loaded again
         last = JSON.parse(raw);
-        if (last.stage === 'refused') return over({ stage: 'refused', kind: last.kind, why: last.why });
+        if (last.stage === 'refused') return over({ stage: 'refused', kind: slept && ['load', 'captions', 'stuck', 'advert'].includes(last.kind) ? 'net' : last.kind, why: last.why });
         if (last.stage === 'silent') return over({ stage: 'refused', kind: 'silent', why: 'Nobody has written captions for this video.' });
         if (last.stage === 'done') return { stage: 'done', meta: last.meta, lang: last.track ? last.track.lang : '', auto: !!(last.track && last.track.auto), how: last.how, segs: last.segs };
         // his assistant answers (or the battery is low): the video stands still, what was heard is written down and the memory given back
@@ -180,13 +182,13 @@ class Videos {
             const r = await this.finish(job, writer, last, () => {}); if (r.stage !== 'done' && r.kind !== 'words') return over(r);
             keep(kept, r); this.shut(writer); writer = null;
           }
-          say({ stage: 'held', why: wait, meta: last.meta, heard: last.heard, length: last.length }); since = Date.now(); await sleep(this.standIn ? 100 : 3000); continue;
+          say({ stage: 'held', why: wait, meta: last.meta, heard: last.heard, length: last.length }); since = Date.now(); await sleep(this.standIn ? 100 : 3000); tick = Date.now(); continue;
         }
         if (held) { held = false; await js('__jhVideo.hold(false)'); since = Date.now(); continue; }
         const mark = last.stage + last.heard;
-        if (mark !== seen) { seen = mark; since = Date.now(); } else if (Date.now() - since > 300000) return over({ stage: 'refused', kind: 'stuck', why: 'The video stopped playing on this computer.' });
+        if (mark !== seen) { seen = mark; since = Date.now(); } else if (Date.now() - since > 300000) return over(slept ? { stage: 'refused', kind: 'net', why: 'This computer slept while the video played.' } : { stage: 'refused', kind: 'stuck', why: 'The video stopped playing on this computer.' });
         if (last.stage === 'listening' || last.stage === 'heard' || writer) {
-          if (!writer) { writer = await this.openWriter(); await writer.call('warm'); }
+          if (!writer) { writer = await this.openWriter(); await writer.call('warm'); tick = Date.now(); }
           for (;;) { const p = await js('__jhVideo.take()'); if (!p) break; await writer.call('add', p); }
           const wr = await writer.look();
           if (wr.stage === 'failed') return over({ stage: 'refused', kind: 'writer', why: 'The free speech model did not start on this computer: ' + wr.why });
@@ -203,7 +205,8 @@ class Videos {
   }
   async finish(job, writer, last, say) {
     await writer.call('end');
-    for (let seen = '', since = Date.now(); ;) {
+    for (let seen = '', since = Date.now(), tick = Date.now(); ;) {
+      if (Date.now() - tick > SLEPT) since = Date.now(); tick = Date.now();
       if (job.stopped) return { stage: 'refused', kind: 'stopped', why: 'Stopped.' };
       const wr = await writer.look();
       if (wr.stage === 'failed') return { stage: 'refused', kind: 'writer', why: 'The free speech model stopped on this computer: ' + wr.why };
