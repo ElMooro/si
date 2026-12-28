@@ -1,6 +1,26 @@
 {
-  "observed_at": "2026-12-28T16:18:31.150053+00:00",
+  "observed_at": "2026-12-28T16:19:52.043601+00:00",
   "runs": [
+    {
+      "id": 52335277094,
+      "path": ".github/workflows/pages.yml",
+      "head_sha": "79f283caa6fb53ad24ffbcb52321c2619f15339c",
+      "status": "pending",
+      "conclusion": null,
+      "created_at": "2026-12-28T16:19:06Z",
+      "updated_at": "2026-12-28T16:19:07Z",
+      "jobs": []
+    },
+    {
+      "id": 52335263357,
+      "path": ".github/workflows/pages.yml",
+      "head_sha": "938669b306d131b46c85ec823e9669dc382a3185",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-12-28T16:19:02Z",
+      "updated_at": "2026-12-28T16:19:08Z",
+      "jobs": []
+    },
     {
       "id": 52334500888,
       "path": ".github/workflows/pages.yml",
@@ -29,49 +49,49 @@
             {
               "number": 2,
               "name": "Run actions/checkout@v4",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-28T16:18:05Z",
-              "completed_at": null
+              "completed_at": "2026-12-28T16:18:36Z"
             },
             {
               "number": 3,
               "name": "Set up Node 22",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T16:18:36Z",
+              "completed_at": "2026-12-28T16:18:39Z"
             },
             {
               "number": 4,
               "name": "Set up Python 3.12 (review hashes are bound to 3.12)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T16:18:39Z",
+              "completed_at": "2026-12-28T16:18:39Z"
             },
             {
               "number": 5,
               "name": "Block published credentials",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T16:18:39Z",
+              "completed_at": "2026-12-28T16:19:06Z"
             },
             {
               "number": 6,
               "name": "Brain publication boundaries",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T16:19:06Z",
+              "completed_at": "2026-12-28T16:19:08Z"
             },
             {
               "number": 7,
               "name": "Frontend + worker behavioural tests",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-28T16:19:08Z",
               "completed_at": null
             },
             {
@@ -275,6 +295,22 @@
               "completed_at": null
             },
             {
+              "number": 62,
+              "name": "Post Set up Python 3.12 (review hashes are bound to 3.12)",
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "number": 63,
+              "name": "Post Set up Node 22",
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
               "number": 64,
               "name": "Post Run actions/checkout@v4",
               "status": "pending",
@@ -294,16 +330,6 @@
       "conclusion": "cancelled",
       "created_at": "2026-12-28T16:11:52Z",
       "updated_at": "2026-12-28T16:14:55Z",
-      "jobs": []
-    },
-    {
-      "id": 52333466011,
-      "path": ".github/workflows/pages.yml",
-      "head_sha": "cd514a56ccd2fa3e0a4453e8e75d473d37282158",
-      "status": "completed",
-      "conclusion": "cancelled",
-      "created_at": "2026-12-28T16:09:12Z",
-      "updated_at": "2026-12-28T16:11:54Z",
       "jobs": []
     },
     {
