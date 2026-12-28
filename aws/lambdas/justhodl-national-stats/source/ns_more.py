@@ -673,12 +673,10 @@ BCEAO_CU = [("BJ", "Benin"), ("BF", "Burkina Faso"), ("CI", "Cote d'Ivoire"), ("
 def bceao_cu_rows(text):
     """Table 7.3 of BCEAO's quarterly statistics bulletin (capacity utilisation of firms, per cent): a year and quarter (or a quarter
     alone, the year carried down) followed by one figure per country and the union; the table stops at its change lines."""
-    at = text.find("Tableau 7.3")
-    start = text.rfind("Bénin", 0, at) if at > 0 else -1
-    if start < 0:
-        start = text.find("Bénin")
-    if start < 0:
+    hdr = re.search(r"^.*B[ée]nin.*Burkina.*$", text, re.M)
+    if not hdr:
         return []
+    start = hdr.start()
     cols = {k: [] for k, _ in BCEAO_CU}
     year = None
     for ln in text[start:].splitlines()[1:]:
@@ -700,20 +698,26 @@ def bceao_cu_rows(text):
 
 
 def bceao_cu(net, e):
-    """BCEAO's newest quarterly statistics bulletin (PDF; its address changes each issue): found from the publication page, read with
-    the pypdf copy kept in this engine."""
+    """BCEAO's newest quarterly statistics bulletin (PDF; its address changes each issue): found from the publication page, newest file
+    folder first, read with the pypdf copy kept in this engine; the first page whose table gives rows is used."""
     import pypdf
     page = net.text(e["page"], wall=60)
-    links = sorted(set(re.findall(r'href="([^"]*Bulletin[^"]*Trimestriel[^"]*\.pdf)"', page)))
+    links = list(dict.fromkeys(re.findall(r'href="([^"]*Bulletin[^"]*Trimestriel[^"]*\.pdf)"', page, re.I)))
     if not links:
         raise RuntimeError("no bulletin link on the publication page")
-    u = urllib.parse.urljoin(e["page"], links[-1])
-    pdf = pypdf.PdfReader(io.BytesIO(net.get(u, wall=120)))
-    for p in pdf.pages:
-        t = p.extract_text() or ""
-        if "Tableau 7.3" in t and "capacit" in t:
-            return bceao_cu_rows(t)
-    raise RuntimeError("table 7.3 not found in the bulletin")
+    links.sort(key=lambda x: (re.search(r"/files/(\d{4}-\d{2})/", x) or re.search(r"()", x)).group(1), reverse=True)
+    seen = []
+    for link in links[:3]:
+        u = urllib.parse.urljoin(e["page"], link)
+        pdf = pypdf.PdfReader(io.BytesIO(net.get(u, wall=120)))
+        seen.append("%s:%d pages" % (link.rsplit("/", 1)[-1][:60], len(pdf.pages)))
+        for p in pdf.pages:
+            t = p.extract_text() or ""
+            if "Burkina" in t and re.search(r"utilisation", t, re.I) and re.search(r"7\.3", t):
+                rows = bceao_cu_rows(t)
+                if rows:
+                    return rows
+    raise RuntimeError("table 7.3 not found in %s" % "; ".join(seen))
 
 
 READ = {"bceao_cu": bceao_cu, "boe": boe, "csd": csd, "nbp": nbp, "kz": kz, "macau": macau, "buba": buba, "oil_bulletin": oil_bulletin, "uz": uz, "recs": recs, "saudi": saudi, "nz": nz, "sarb": sarb, "grid": grid, "ifo_vintage": ifo_vintage, "csvlink": csvlink}
