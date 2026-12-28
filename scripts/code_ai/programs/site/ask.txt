@@ -1,0 +1,10 @@
+Build a small website generator in Python: standard library only. python3 site_gen.py SOURCE OUT turns a folder of texts into a website. You may use one file, site_gen.py, or several.
+
+SOURCE/posts/*.txt are the posts. Each starts with lines "key: value" (title, date as 2026-12-28, tags with commas, draft: yes), then an empty line, then the text. In the text, an empty line separates paragraphs. SOURCE/style.css and everything in SOURCE/files/ are copied to OUT/style.css and OUT/files/ if they exist.
+
+It writes
+- OUT/posts/NAME.html for every post NAME.txt, with <title>, an <h1> with the title, a <time datetime="2026-12-28">, one <p> per paragraph, a link to each of its tag pages, and links to the older and newer post with rel="prev" (older) and rel="next" (newer) where there is one
+- OUT/index.html with a link to every post, newest first (same date: by title), href="posts/NAME.html"
+- OUT/tags/TAG.html for every tag, linking its posts in the same order (href="../posts/NAME.html"). TAG in the file name is in lower case with everything but letters and digits turned into single hyphens, none at the ends: "Big News!" is big-news.html. Tags that give the same file name are the same tag.
+- OUT/feed.json: [{"title": "...", "date": "...", "url": "posts/NAME.html", "words": 12}] in the same order as the index; words counts the words of the text
+Titles, tags and texts may contain & < > ", which must show as they are. Drafts appear nowhere. A post without title or with a wrong date stops the program with exit code 1 and a message on stderr that names the file; nothing is written then. A second run into the same OUT removes pages of posts and tags that no longer exist. At the end it prints "N posts, M tags".

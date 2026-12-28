@@ -1,0 +1,4 @@
+Add two things to budget.py. Everything that works now has to go on working.
+1. report takes an optional --month 2026-03 and then shows only that month (an empty "months" if there is nothing in it).
+2. python3 budget.py limits FILE.csv --rules rules.json --limits limits.json --month 2026-03
+limits.json is {"Food": 400, "Fun": 50}. It prints a JSON list with one row for each category in limits.json, in that file's order: {"category": "Food", "limit": 400, "spent": 0, "left": 400, "over": false}. left goes below zero when more was spent; over is true only when spent is more than the limit.

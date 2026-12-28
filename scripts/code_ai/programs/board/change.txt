@@ -1,0 +1,4 @@
+Add three things to the board. Everything that works now has to go on working, and cards already stored have to stay.
+1. A select #priority beside #new with the values high, normal and low (normal at the start, and again after adding). A card carries data-priority with its value. In every column high cards stand above normal ones and normal ones above low ones; within the same priority the order stays as before.
+2. A field #search: while it holds a text, only cards whose text contains it are shown, upper and lower case alike (the others are hidden, not removed); the counts go on counting all cards.
+3. A button #clear that removes all cards in Done.

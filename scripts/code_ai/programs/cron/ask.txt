@@ -1,0 +1,12 @@
+Build a timetable reader in Python: one file, cron.py, standard library only.
+
+python3 cron.py next "*/15 9-17 * * MON-FRI" --from "2026-12-24 17:46" --count 3
+prints the next COUNT times (1 if --count is left out) strictly after FROM, one per line, as 2026-12-25 09:00.
+
+The five fields are minute (0-59), hour (0-23), day of the month (1-31), month (1-12 or JAN-DEC) and day of the week (0-7 or SUN-SAT; 0 and 7 are Sunday). A field is * or a list with commas of numbers, ranges 1-5 and steps */10, 5-30/5, or 7/10 (from 7 to the end in steps of 10). Names may be written in upper or lower case.
+If both the day of the month and the day of the week are given (neither is *), a day fits when one of the two fits, as in the usual cron.
+@hourly, @daily, @weekly, @monthly and @yearly stand for "0 * * * *", "0 0 * * *", "0 0 * * 0", "0 0 1 * *" and "0 0 1 1 *".
+It has to be quick even for rare times such as "0 0 29 2 *". If a rule can't be read (wrong number of fields, a number out of range, a range that runs backwards, a step of 0) or never happens (0 0 30 2 *), print a message to stderr and stop with exit code 2.
+
+python3 cron.py plan jobs.json --from "2026-12-24 00:00" --to "2026-12-25 00:00"
+jobs.json is [{"name": "backup", "when": "0 3 * * *", "after": ["export"]}]; after may be left out. It prints a JSON list of [time, name] for every run from FROM (included) to TO (not included) in order of time. Jobs at the same minute come in the order of the file, but a job that names others in after comes behind them when they run at the same minute. If jobs wait for each other in a circle, or after names a job that doesn't exist: message to stderr, exit code 2.

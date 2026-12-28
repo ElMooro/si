@@ -1,0 +1,13 @@
+Build a small backtester in Python: one file, backtest.py, standard library only.
+
+python3 backtest.py prices.csv --fast 3 --slow 5 --cost 0.001
+
+prices.csv has a header line and the columns date,close, oldest day first. The strategy: at each close, compare the average of the last FAST closes with the average of the last SLOW closes (both include that day). Is the fast average above the slow one, the money is in the market for the next day; otherwise it is out. Until there are SLOW closes it is out.
+
+It prints one JSON object with numbers rounded to 6 places:
+{"equity": [1.0, ...], "trades": 0, "days_in": 0, "total_return": 0.0, "max_drawdown": 0.0}
+- equity has one value per day and starts at 1. On a day in the market it is multiplied by close / close of the day before; on a day out it stays.
+- every change from out to in or from in to out costs: on the first day of the new position, equity is also multiplied by (1 - cost). cost is 0 when --cost is left out.
+- trades counts the entries, days_in the days in the market
+- total_return is the last equity minus 1; max_drawdown is the largest fall from an earlier high of equity as a positive share (0.25 for 25%)
+Nothing may look ahead: a day's own close must not decide about that day. If fast is not smaller than slow, or there are fewer than 2 prices, print a message to stderr and stop with exit code 2.

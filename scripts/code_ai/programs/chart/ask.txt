@@ -1,0 +1,8 @@
+Build a chart page as one web page, index.html, with everything in it (no outside files, no libraries). One pastes numbers and sees a line chart.
+
+- a text area #data takes lines such as 2026-01-05,100,95.5 : a date and one or more values. The first line may be a header (date,Fund,Index) with the names of the lines; otherwise they are called Line 1, Line 2 and so on. A value may be missing (2026-01-06,,96): that line then has a gap there.
+- a button #draw draws the chart as an SVG with the id chart (800 by 400 in its viewBox). Dates are put in order of time. Each line is one <path class="line"> with a data-name; its d uses only M and L with absolute coordinates, one point per value, a new M after a gap; dates are spread by time (a gap of ten days is ten times as wide as one day), the first date at the left end of the drawing area and the last at the right end, and all lines share one vertical scale, higher values further up.
+- a line that can't be read (no date, or a value that is no number) is left out, and #message says how many lines were left out ("2 lines left out"); it is empty when there are none
+- #legend has one button per line with its name; pressing it hides the line and shows it again (a hidden line has no path in the chart), and the scale fits the lines that are shown
+- a select #view with the values value and change: change shows each line in percent since its first value (the first point is then 0)
+- when the mouse moves over the chart, #info shows the nearest date and the values of the shown lines there, such as "2026-01-05 Fund 100 Index 95.5" (in the view change: percent with two places, "Fund 2.50%")

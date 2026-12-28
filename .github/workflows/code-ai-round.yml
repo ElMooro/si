@@ -1,0 +1,55 @@
+# One round of a rented model's test: first the questions go out (this machine holds the key and runs nothing a model wrote), then the
+# answers are run on another machine that holds no key. Called by code-ai-rent.yml.
+name: Code AI round
+on:
+  workflow_call:
+    inputs:
+      n: {type: string, required: true}
+      before: {type: string, required: true}
+      flags: {type: string, required: false, default: ''}
+    outputs:
+      go: {value: '${{ jobs.run.outputs.go }}'}
+permissions:
+  contents: read
+jobs:
+  ask:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        timeout-minutes: 5
+        with: {persist-credentials: false, sparse-checkout: "scripts/code_ai\n.github/actions"}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/download-artifact@v4
+        with: {name: 'rent-${{ inputs.before }}', path: /tmp/rent}
+      - name: Install the storage client
+        run: python3 -m pip install -q --require-hashes --only-binary=:all: -r scripts/code_ai/requirements-aws.txt
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - env:
+          FLAGS: ${{ inputs.flags }}
+        run: python3 scripts/code_ai/rent.py ask --file /tmp/rent/state.json.gz $FLAGS
+      - uses: actions/upload-artifact@v4
+        with: {name: 'rent-${{ inputs.n }}-asked', path: /tmp/rent, retention-days: 5}
+  run:
+    needs: ask
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    outputs:
+      go: ${{ steps.run.outputs.go }}
+    steps:
+      - uses: actions/checkout@v4
+        timeout-minutes: 5
+        with: {persist-credentials: false, sparse-checkout: "scripts/code_ai\n.github/actions"}
+      - uses: ./.github/actions/code-ai-setup
+        with: {model: 'no', data: 'no'}
+      - uses: actions/download-artifact@v4
+        with: {name: 'rent-${{ inputs.n }}-asked', path: /tmp/rent}
+      - id: run
+        run: python3 scripts/code_ai/rent.py run --file /tmp/rent/state.json.gz
+      - uses: actions/upload-artifact@v4
+        with: {name: 'rent-${{ inputs.n }}', path: /tmp/rent, retention-days: 5}

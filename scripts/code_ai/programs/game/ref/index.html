@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2048</title>
+<style>body{font:16px system-ui;display:flex;flex-direction:column;align-items:center;background:#faf8ef;color:#5b5248}#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:min(92vw,420px);background:#bbada0;padding:10px;border-radius:8px;touch-action:none}.cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:28px;border-radius:6px;background:#cdc1b4}#status{min-height:1.5em;font-weight:700}</style></head><body>
+<h1>2048</h1><p>Score <span id="score">0</span> · Best <span id="best">0</span> <button id="new">New game</button> <button id="undo">Undo</button></p><div id="status"></div><div id="grid"></div>
+<script>
+const $=s=>document.querySelector(s);let B=Array(16).fill(0),S=0,past=[],best=+localStorage.getItem('best2048')||0;
+$('#grid').innerHTML='<div class="cell"></div>'.repeat(16);
+const LINE={left:i=>[0,1,2,3].map(j=>i*4+j),right:i=>[3,2,1,0].map(j=>i*4+j),up:i=>[0,1,2,3].map(j=>j*4+i),down:i=>[3,2,1,0].map(j=>j*4+i)};
+function push(b,dir){const n=Array(16).fill(0);let g=0;for(let i=0;i<4;i++){const L=LINE[dir](i),v=L.map(k=>b[k]).filter(Boolean),o=[];for(let j=0;j<v.length;j++){if(v[j]===v[j+1]){o.push(v[j]*2);g+=v[j]*2;j++}else o.push(v[j])}o.forEach((x,j)=>n[L[j]]=x)}return[n,g]}
+const can=b=>Object.keys(LINE).some(d=>push(b,d)[0].join()!==b.join());
+function spawn(){const e=B.map((v,i)=>v?-1:i).filter(i=>i>=0);if(e.length)B[e[Math.random()*e.length|0]]=Math.random()<.1?4:2}
+function draw(){document.querySelectorAll('.cell').forEach((c,i)=>{c.textContent=B[i]||'';c.style.background=B[i]?`hsl(${40-Math.log2(B[i])*3} 80% ${88-Math.log2(B[i])*4}%)`:''});$('#score').textContent=S;if(S>best){best=S;localStorage.setItem('best2048',best)}$('#best').textContent=best;$('#undo').disabled=!past.length;$('#status').textContent=!can(B)?'Game over':B.some(v=>v>=2048)?'You win!':''}
+window.game={load(c,s=0){B=c.slice();S=s;past=[];draw()},cells:()=>B.slice(),score:()=>S,move(d){const[n,g]=push(B,d);if(n.join()===B.join())return false;past.push([B,S]);B=n;S+=g;spawn();draw();return true}};
+$('#undo').onclick=()=>{if(past.length){[B,S]=past.pop();draw()}};$('#new').onclick=()=>{B=Array(16).fill(0);S=0;past=[];spawn();spawn();draw()};
+document.addEventListener('keydown',e=>{const d={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[e.key];if(d){e.preventDefault();game.move(d)}});
+let p=null;$('#grid').onpointerdown=e=>p=[e.clientX,e.clientY];window.onpointerup=e=>{if(!p)return;const x=e.clientX-p[0],y=e.clientY-p[1];p=null;if(Math.max(Math.abs(x),Math.abs(y))<25)return;game.move(Math.abs(x)>Math.abs(y)?x>0?'right':'left':y>0?'down':'up')};$('#new').click();
+</script></body></html>
