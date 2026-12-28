@@ -39,6 +39,7 @@ TITLE = {"dip": "AI dip warning", "fall": "AI crash warning", "rise": "AI good t
 SPEAKS = {"dip": "a 5% fall", "fall": "a 10% fall", "rise": "a rising S&P 500", "dollar": "a rising dollar", "gold": "rising gold", "tech": "the Nasdaq 100 beating the S&P 500", "yields": "rising long yields"}
 ORDER = {"edge": 0, "held": 1, "hint": 2, "short": 3, "none": 4}
 SPAN = {63: "3 months", 126: "6 months", 252: "a year"}
+COPY = .8
 MOST, PER_CLAIM_FIRST = 12, 3                      # AI-written ones shown at once; how many a claim may send to the unseen years on the first night
 
 
@@ -168,11 +169,16 @@ def main(argv):
         v, _ = A.blend(D, dict(g, how=g["how"]))
         items.append(dict(g, by="notes", v=v, asks=g.get("ask") or GG.ASK[g["kind"]], ideas=len(g["from"]), n_parts=len(g["parts"])))
 
-    # a newer one that says nearly the same as an older one isn't a new indicator
-    for n, i in enumerate(items):
-        near = sorted(((abs(np.corrcoef(*[z[np.isfinite(i["v"]) & np.isfinite(o["v"])] for z in (i["v"], o["v"])])[0, 1]), o["id"]) for o in items[:n] if (np.isfinite(i["v"]) & np.isfinite(o["v"])).sum() > 500), reverse=True)
-        if near and near[0][0] > .6:
-            log("close: %s to %s (%.2f)" % (i["id"], near[0][1], near[0][0]))
+    # a newer one that says nearly the same as an older one isn't a new indicator: it isn't shown, but its questions still count as tries
+    copies, kept = 0, []
+    for i in items:
+        near = [(abs(np.corrcoef(i["v"][m], o["v"][m])[0, 1]), o["id"]) for o in kept for m in [np.isfinite(i["v"]) & np.isfinite(o["v"])] if m.sum() > 500]
+        if near and max(near)[0] > COPY:
+            log("a near copy: %s of %s (%.2f)" % ((i["id"],) + max(near)[::-1]))
+            copies += len(i["asks"])
+        else:
+            kept.append(i)
+    items = kept
 
     # the AI's own: one kind of question a night, and at once every kind his newest notes say something new about
     born_genes = {c: sorted(v) for c, v in G.items()}
@@ -208,7 +214,7 @@ def main(argv):
     for (r, v), j in zip(new, res[-len(new):] if new else []):
         st["tries"].append({"key": recipe_key(r), "claim": r["ask"], "on": today, "late": j["late"] and j["late"]["p"], "recipe": {k: r[k] for k in ("how", "claim", "parts", "from", "kind", "ask", "born", "fit")}})
     nf = sum(len(i["asks"]) for i in items)
-    ps = [j["late"] and j["late"]["p"] for j in res[:nf]] + [t["late"] for t in st["tries"]] + [None] * GG.SEEN_WHILE_WRITING
+    ps = [j["late"] and j["late"]["p"] for j in res[:nf]] + [t["late"] for t in st["tries"]] + [None] * (GG.SEEN_WHILE_WRITING + copies)
     cut = T.bar(ps)
     log("%d questions put to the unseen years in all; the bar is p <= %s" % (len(ps), cut))
 
