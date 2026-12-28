@@ -1,0 +1,229 @@
+{
+ "proxy": {
+  "FIM1": [
+   "ecb:BSI:M.FI.N.V.M10.X.1.U2.2300.Z01.E"
+  ],
+  "FIM2": [
+   "ecb:BSI:M.FI.N.V.M20.X.1.U2.2300.Z01.E"
+  ],
+  "FIM3": [
+   "ecb:BSI:M.FI.N.V.M30.X.1.U2.2300.Z01.E"
+  ],
+  "FIBBS": [
+   "ecb:BSI:M.FI.N.A.T00.X.1.Z5.0000.Z01.E",
+   "ecb:BSI:M.FI.N.R.T00.X.1.Z5.0000.Z01.E"
+  ],
+  "FIBLR": [
+   "ecb:MIR:M.FI.B.A2I.AM.R.A.2240.EUR.N",
+   "ecb:MIR:M.FI.B.A2B.A.R.A.2250.EUR.N",
+   "ecb:MIR:M.FI.B.A2C.A.R.A.2250.EUR.N",
+   "ecb:MIR:M.FI.B.A2Z.A.R.A.2250.EUR.N"
+  ],
+  "DELPS": [
+   "ecb:BSI:M.DE.N.A.A20.A.1.U2.2200.Z01.E",
+   "ecb:BSI:M.DE.N.A.A20.A.1.U2.2240.Z01.E",
+   "ecb:BSI:M.DE.N.A.A20.A.1.U2.2250.Z01.E"
+  ],
+  "ITLPS": [
+   "ecb:BSI:M.IT.N.A.A20.A.1.U2.2200.Z01.E",
+   "ecb:BSI:M.IT.N.A.A20.A.1.U2.2240.Z01.E",
+   "ecb:BSI:M.IT.N.A.A20.A.1.U2.2250.Z01.E"
+  ],
+  "ITM1": [
+   "ecb:BSI:M.IT.N.V.M10.X.1.U2.2300.Z01.E"
+  ],
+  "EUCCR": [
+   "ecb:BSI:M.U2.N.A.A21.A.1.U2.2250.Z01.E",
+   "ecb:BSI:M.U2.Y.A.A21.A.1.U2.2250.Z01.E",
+   "ecb:BSI:M.U2.N.A.A21.A.4.U2.2250.Z01.E"
+  ],
+  "EUED": [
+   "ecb:BPS:Q.N.I9.W1.S1.S1.LE.L.FA._T.FGED._Z.EUR._T._X.N.ALL"
+  ],
+  "EUCF": [
+   "ecb:BPS:M.N.I9.W1.S1.S1.T.N.FA.D.F._Z.EUR._T._X.N.ALL",
+   "ecb:BPS:M.N.I9.W1.S1.S1.T.N.FA.P.F._Z.EUR._T.M.N.ALL"
+  ],
+  "GBHS": [
+   "boe:LPMVTVX",
+   "boe:LPMB3C8"
+  ],
+  "EUNGIR": [
+   "eurostat:NRG_TI_GASM:M.G3000.RU.MIO_M3.EA20",
+   "eurostat:NRG_TI_GASM:M.G3000.RU.TJ_GCV.EA20"
+  ],
+  "CHINBR": [
+   "lib:ns-snb/zimoma.SARON"
+  ]
+ },
+ "natstats": {
+  "TWINBR": [
+   "taiwan",
+   "interbank|call loan|overnight|\u62c6\u6b3e"
+  ],
+  "SGINBR": [
+   "singapore",
+   "interbank|SORA|SIBOR|overnight|interest rate"
+  ],
+  "MYOIAR": [
+   "malaysia",
+   "overnight|interbank"
+  ],
+  "SGLPS": [
+   "singapore",
+   "loans? (and|to) (businesses|private|non-bank)|loans and advances"
+  ],
+  "TWIPRI": [
+   "taiwan",
+   "import price|\u9032\u53e3\u7269\u50f9"
+  ],
+  "TWMPRYY": [
+   "taiwan",
+   "manufactur|\u88fd\u9020\u696d"
+  ],
+  "BHLG": [
+   "bahrain",
+   "loan|credit"
+  ],
+  "BHM0": [
+   "bahrain",
+   "currency|reserve money|M0|base money"
+  ],
+  "PHBCOI": [
+   "philippin",
+   "business (expectation|confidence|outlook)"
+  ],
+  "PHLEI": [
+   "philippin",
+   "leading"
+  ],
+  "MYBCOI": [
+   "malaysia",
+   "business (tendency|confidence|expectation)"
+  ],
+  "HKBCOI": [
+   "hong kong|hkma",
+   "business (tendency|confidence|expectation|outlook)"
+  ],
+  "GEBCOI": [
+   "georgia",
+   "business confidence|business"
+  ],
+  "KZMGDPYY": [
+   "kazakh",
+   "short-term economic|GDP"
+  ],
+  "AZRSYY": [
+   "azerbai",
+   "retail"
+  ],
+  "XKBOT": [
+   "kosovo",
+   "trade balance|exports"
+  ],
+  "FIBP": [
+   "finland|tilasto",
+   "building permit|rakennuslup"
+  ],
+  "FIWG": [
+   "finland|tilasto",
+   "wage|salary|ansio|earnings"
+  ],
+  "FOFI": [
+   "faroe|hagstova",
+   "fish|catch|export"
+  ],
+  "FOUP": [
+   "faroe|hagstova",
+   "unemploy"
+  ],
+  "SEBR": [
+   "sweden|scb",
+   "konkurs|bankrupt"
+  ],
+  "NZBR": [
+   "zealand",
+   "insolven|bankrupt"
+  ],
+  "CABR": [
+   "canada|statcan",
+   "insolven|bankrupt"
+  ],
+  "AUBR": [
+   "australia",
+   "insolven|bankrupt"
+  ],
+  "DKDIR": [
+   "denmark|danmark",
+   "deposit|indl\u00e5n|current account rate|folioren"
+  ],
+  "ISDIR": [
+   "iceland",
+   "deposit|current account|policy|key rate"
+  ],
+  "PLDIR": [
+   "poland|polsk",
+   "deposit"
+  ],
+  "CLCP": [
+   "chile",
+   "cobre|copper"
+  ],
+  "RUCU": [
+   "russia",
+   "capacity"
+  ],
+  "NCIRYY": [
+   "caledoni",
+   "price|inflation"
+  ],
+  "PRFI": [
+   "puerto",
+   "employ|fixed income|nonfarm"
+  ],
+  "TRGRES": [
+   "turkey|t\u00fcrk",
+   "reserve"
+  ],
+  "ECINTR": [
+   "ecuador",
+   "interest|tasa"
+  ],
+  "SVDIR": [
+   "salvador",
+   "deposit|pasiva"
+  ],
+  "MAGDPMIN": [
+   "morocco|maroc",
+   "mines|mining|extracti"
+  ],
+  "LKCBBS": [
+   "sri lanka",
+   "central bank|assets"
+  ],
+  "XKCBBS": [
+   "kosovo",
+   "central bank|assets"
+  ],
+  "LBM0": [
+   "leban",
+   "currency|M0|monetary base"
+  ],
+  "VEM0": [
+   "venezu",
+   "base|M0|currency"
+  ],
+  "CNCCR": [
+   "china|pboc",
+   "consumer|household loans|short-term loans"
+  ],
+  "DOBCOI": [
+   "dominican",
+   "confidence|business"
+  ],
+  "NLPSP": [
+   "netherl|cbs",
+   "saving|private sector|household"
+  ]
+ }
+}
