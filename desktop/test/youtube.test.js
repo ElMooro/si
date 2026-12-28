@@ -1,0 +1,43 @@
+'use strict';
+// His YouTube playlists in the Windows app (Khalid, 2026-12-28): Google's page in his own browser, a code good once, a key that is used and forgotten.
+const test = require('node:test'), assert = require('node:assert/strict'), crypto = require('node:crypto');
+const { YouTube } = require('../src/main/youtube'), { parseDeepLink } = require('../src/main/links'), { VideoQueue } = require('../src/main/videos');
+const make = (o = {}) => {
+  const seen = { opened: [], asked: [], put: [] };
+  const y = new YouTube({ log: () => {}, open: async (u) => seen.opened.push(u), fetch: async (u, q) => { seen.asked.push([u, q]); return { ok: o.code !== false, json: async () => ({ access_token: 'session', ...(o.key === false ? {} : { provider_token: 'key' }) }) }; },
+    call: async (m, b) => { seen.put.push(b); return b.google.list ? { ok: true, doc: { ok: true } } : o.off ? { ok: false, status: 409, doc: { kind: 'off', error: 'not on' } } : { ok: true, doc: { lists: [{ id: 'PL1', title: 'A', src: 'google' }, { id: 'PL2', title: 'B', src: 'link' }] } }; } });
+  return { y, seen };
+};
+test('it asks to look only, changes the code for a key with the secret kept here, and reads the lists one by one', async () => {
+  const { y, seen } = make(), steps = [], p = y.connect((s) => steps.push(s)), u = new URL(seen.opened[0]);
+  assert.equal(u.searchParams.get('scopes'), 'https://www.googleapis.com/auth/youtube.readonly'); assert.equal(u.searchParams.get('redirect_to'), 'https://justhodl.ai/app-return.html?for=youtube-pc');
+  await y.came(parseDeepLink('justhodl://youtube?code=abcd-1234-efgh')); assert.deepEqual(await p, { ok: true, lists: 1 });
+  const b = JSON.parse(seen.asked[0][1].body); assert.equal(b.auth_code, 'abcd-1234-efgh'); assert.equal(crypto.createHash('sha256').update(b.code_verifier).digest('base64url'), u.searchParams.get('code_challenge')); assert.ok(!seen.opened[0].includes(b.code_verifier));
+  assert.match(seen.asked[1][0], /logout\?scope=local/); assert.deepEqual(seen.put, [{ google: { token: 'key' } }, { google: { token: 'key', list: 'PL1' } }]); assert.match(steps.at(-1), /“A” \(1 of 1\)/); assert.ok(!JSON.stringify(y).includes('key'));
+});
+test('a no, a code nobody asked for, a used code and a service that is off are each said once', async () => {
+  const a = make(); await a.y.came({ code: 'abcd-1234-efgh' }); assert.equal(a.seen.asked.length, 0, 'nobody pressed Connect');
+  let p = a.y.connect(); await a.y.came(parseDeepLink('justhodl://youtube?error=access_denied')); assert.equal((await p).kind, 'no');
+  const b = make({ code: false }); p = b.y.connect(); await b.y.came({ code: 'abcd-1234-efgh' }); assert.equal((await p).kind, 'code'); const c = make({ off: true }); p = c.y.connect(); await c.y.came({ code: 'abcd-1234-efgh' }); assert.deepEqual(await p, { ok: false, kind: 'off', why: 'not on' });
+  const d = make(), first = d.y.connect(); d.y.connect(); assert.equal((await first).kind, 'again');
+  assert.equal(parseDeepLink('justhodl://youtube?code=<x>').code, '');
+});
+// ---------- the ticked playlists, a few videos at a look ----------
+const id = (n) => 'v' + String(n).padStart(10, '0');
+const queue = (o = {}) => {
+  const put = [], read = [], V = { better: false, claim() {}, room: () => o.room || '', state: () => [], list: async (x) => o.list || { stage: 'done', title: 'T', items: [[id(1), 'a', 'b', 5]] }, read: async (x, q) => { read.push([x, q.listen]); const k = (o.kinds || {})[x]; return k ? { stage: 'refused', kind: k, why: k } : { stage: 'done', meta: { id: x, title: 't' }, segs: [[0, 1, 'x']], lang: 'en' }; } };
+  const q = new VideoQueue({ videos: V, log: () => {}, exec: () => null, restMs: 0 }); q.pc = '0';
+  q.call = async (m, b) => { if (m === 'PUT') { put.push(b); return { ok: true, status: 200 }; } return { ok: true, doc: { queue: [], videos: [], next: { n: 9, items: Array.from({ length: 9 }, (_, i) => ({ id: id(i), listen: o.listen === i })), read: o.read || [], pause: o.pause || 0 } } }; };
+  return { q, put, read };
+};
+test('five at a look, saved as a playlist\'s; a break is a break; a robot question or two that do not open stop it for hours', async () => {
+  const a = queue(); await a.q.look(); assert.equal(a.read.length, 5); assert.ok(a.read.every((x) => x[1] === false)); assert.equal(a.put.filter((b) => b.save && b.save.from === 'playlist').length, 5);
+  const b = queue({ pause: 9 }); await b.q.look(); assert.equal(b.read.length, 0);
+  const c = queue({ kinds: { [id(1)]: 'bot' } }); await c.q.look(); assert.equal(c.read.length, 2); assert.equal(c.put.at(-1).hold.ms, 6 * 3600e3); assert.ok(!c.put.some((x) => x.failed), 'the video is not to blame');
+  const d = queue({ kinds: { [id(0)]: 'load', [id(1)]: 'captions' } }); await d.q.look(); assert.equal(d.read.length, 2); assert.equal(d.put.at(-1).hold.ms, 3 * 3600e3);
+  const e = queue({ kinds: { [id(0)]: 'silent' }, listen: 1 }); await e.q.look(); assert.deepEqual(e.read.slice(0, 2), [[id(0), false], [id(1), true]]); assert.equal(e.read.length, 2, 'a video that is listened to takes its whole length'); assert.equal(e.put[0].kind, 'silent');
+});
+test('a playlist\'s own page is read first; a shut one says why', async () => {
+  const a = queue({ read: ['PLabcdefghij123'] }); await a.q.look(); assert.deepEqual(a.put[0], { page: { id: 'PLabcdefghij123', title: 'T', items: [[id(1), 'a', 'b', 5]] } });
+  const b = queue({ read: ['PLabcdefghij123'], list: { stage: 'refused', kind: 'shut', why: 'shut' } }); await b.q.look(); assert.deepEqual(b.put[0], { page: { id: 'PLabcdefghij123', why: 'shut' } });
+});

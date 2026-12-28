@@ -16,6 +16,7 @@ const ID = /^[A-Za-z0-9_-]{11}$/;
 const YT = /(^|\.)(youtube\.com|youtube-nocookie\.com|ytimg\.com|googlevideo\.com|google\.com|gstatic\.com|ggpht\.com|googleapis\.com|doubleclick\.net)$/;
 const WRITER = 'https://writer.justhodl.invalid/';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm' };
+const LIST = /^(?:PL|UU|FL|OL)[A-Za-z0-9_-]{10,60}$/;
 const LARGE = 'istupakov/parakeet-tdt-0.6b-v2-onnx', LARGE_BYTES = 6.8e8;
 const SPEED = 1, KEEP_MS = 6 * 3600 * 1000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -30,6 +31,7 @@ class Videos {
     this.jobs = new Map(); this.chain = Promise.resolve(); this.wins = new Set();
     this.model = net && modelDir ? new ModelFiles({ fetch: (u, o) => net.fetch(u, { ...o, credentials: 'omit' }), dir: modelDir, log }) : null;
     this.reader = fs.readFileSync(path.join(__dirname, '..', 'shared', 'video-reader.js'), 'utf8');
+    this.lister = fs.readFileSync(path.join(__dirname, '..', 'shared', 'playlist-reader.js'), 'utf8');
   }
 
   // -> {stage:'done', meta, lang, auto, how, segs} or {stage:'refused', kind, why, meta}. The same video asked for twice is read once.
@@ -83,7 +85,7 @@ class Videos {
     return (this.ytSes = s);
   }
   stand(rq) {
-    const u = new URL(rq.url), f = u.pathname === '/watch' ? 'watch.html' : path.basename(u.pathname) === 'timedtext' ? 'timedtext.json' : path.basename(u.pathname);
+    const u = new URL(rq.url), f = u.pathname === '/watch' ? 'watch.html' : u.pathname === '/playlist' ? 'playlist.html' : path.basename(u.pathname) === 'timedtext' ? 'timedtext.json' : path.basename(u.pathname);
     try { return new Response(fs.readFileSync(path.join(this.standIn, f)), { headers: { 'content-type': f.endsWith('.html') ? 'text/html' : f.endsWith('.wav') ? 'audio/wav' : 'application/json' } }); } catch (e) { return new Response('', { status: 404 }); }
   }
   // the writing page: its files come from the app, the speech model from this computer's disk (modelfiles.js), and nothing else is reachable
@@ -114,6 +116,29 @@ class Videos {
     return { w, look: async () => ({ ...JSON.parse(await w.webContents.executeJavaScript('jhWriter.look()')), ...(this.model ? this.model.progress() : {}) }), call: (f, x) => w.webContents.executeJavaScript(`jhWriter.${f}(${x === undefined ? '' : JSON.stringify(x)})`) };
   }
 
+  // the videos of a playlist that anyone with its link may see -> {stage:'done', title, items:[[id, title, channel, seconds]]} or {stage:'refused', kind, why}
+  list(id) {
+    if (!LIST.test(String(id))) return Promise.resolve({ stage: 'refused', kind: 'address', why: 'That is not a playlist.' });
+    const p = this.chain.then(() => this.readList(String(id))).catch((e) => ({ stage: 'refused', kind: 'fault', why: 'The app could not read this playlist: ' + String(e && e.message || e).slice(0, 160) }));
+    this.chain = p.then((r) => { this.log(`playlist ${r.stage} ${r.kind || (r.items || []).length}`); });
+    return p;
+  }
+  async readList(id) {
+    const w = this.window(this.youtube()), js = (s) => w.webContents.executeJavaScript(s, true), start = Date.now(); let failed = '';
+    w.webContents.on('will-navigate', (e, url) => { try { if (!YT.test(new URL(url).hostname)) e.preventDefault(); } catch (x) { e.preventDefault(); } });
+    w.webContents.on('did-fail-load', (e, code, text, u, main) => { if (main && code !== -3) failed = text || String(code); });
+    try {
+      w.loadURL('https://www.youtube.com/playlist?list=' + id + '&hl=en').catch(() => {});
+      while (Date.now() - start < 240000) {
+        await sleep(this.standIn ? 200 : 1200);
+        if (failed) return { stage: 'refused', kind: 'net', why: 'This computer could not reach YouTube (' + failed + ').' };
+        const raw = await js(`location.pathname==='/playlist'&&document.body?(${this.standIn ? 'window.__jhListQuick=800,' : ''}window.__jhList||(0,eval)(${JSON.stringify(this.lister)}),__jhList.look()):''`).catch(() => '');
+        const r = raw ? JSON.parse(raw) : null; if (r && r.stage !== 'reading') return r;
+        if (!r && Date.now() - start > 45000) return { stage: 'refused', kind: 'net', why: 'YouTube did not open the playlist on this computer.' };
+      }
+      return { stage: 'refused', kind: 'stuck', why: 'Reading the playlist took too long.' };
+    } finally { if (!w.isDestroyed()) w.destroy(); }
+  }
   async run(job, opt, say) {
     say({ stage: 'opening' });
     const w = this.window(this.youtube()), js = (s) => w.webContents.executeJavaScript(s, true);
@@ -206,7 +231,7 @@ function due(queue, now = Date.now()) {
 // The list a phone (or a page closed too early) left behind: looked at every few minutes through one of the site's own open pages,
 // which is where the owner's sign-in lives. exec(js) runs in such a page.
 class VideoQueue {
-  constructor({ videos, exec, log, session = async () => null, everyMs = 10 * 60 * 1000, freeGb = () => 99, away = () => false, diskGb = () => 99, settleMs = 8000 }) { Object.assign(this, { videos, exec, log, session, everyMs, freeGb, away, diskGb, settleMs }); this.busy = false; this.own = null; this.pc = require('crypto').randomBytes(4).toString('hex'); this.told = ''; this.toldAt = 0; }
+  constructor({ videos, exec, log, session = async () => null, everyMs = 10 * 60 * 1000, freeGb = () => 99, away = () => false, diskGb = () => 99, settleMs = 8000, restMs = 75 * 1000 }) { this.restMs = restMs; Object.assign(this, { videos, exec, log, session, everyMs, freeGb, away, diskGb, settleMs }); this.busy = false; this.own = null; this.pc = require('crypto').randomBytes(4).toString('hex'); this.told = ''; this.toldAt = 0; }
   start() { this.first = setTimeout(() => this.look(), 60 * 1000); this.timer = setInterval(() => this.look(), this.everyMs); }
   stop() { clearTimeout(this.first); clearInterval(this.timer); }
   async call(method, body, query = '') {
@@ -226,16 +251,42 @@ class VideoQueue {
         const v = await this.videos.read(q.id, { listen: true });
         if (v.stage === 'done') { const s = await this.call('PUT', { save: saveOf(v) }); if (s && s.ok) n++; else this.log(`video not saved: ${s && s.status}`); } else if (v.kind !== 'net') await this.call('PUT', { failed: q.id, why: v.why, kind: v.kind });
       }
-      if (r && r.ok) await this.checks(n ? ((await this.call('GET')) || {}).doc : r.doc);
+      const doc = r && r.ok ? (n ? ((await this.call('GET')) || {}).doc : r.doc) : null;
+      // one video he pasted himself is checked against its sound, then his playlists go on; a playlist's own videos are checked once all its words are in
+      const next = doc && doc.next && !doc.next.pause && (doc.next.n || doc.next.read.length) ? doc.next : null;
+      if (doc) await this.checks(doc, !!next);
+      if (next) n += await this.lists(next);
     } catch (e) { this.log(`video list ${e && e.message}`); }
     this.busy = false; return n;
   }
+  // His ticked playlists: a few videos at each look with a rest in between, as somebody watching would. When YouTube asks for a proof that
+  // nobody is a robot, or two in a row do not open, the playlists rest for hours; nothing is tried to get round it.
+  async lists(next) {
+    let n = 0, bad = 0;
+    for (const id of next.read.slice(0, 3)) { const p = await this.videos.list(id); if (p.kind === 'net') return n; await this.call('PUT', { page: p.stage === 'done' ? { id, title: p.title, items: p.items } : { id, why: p.why } }); if (p.kind === 'bot') { await this.call('PUT', { hold: { why: p.why, ms: 6 * 3600e3 } }); return n; } if (p.stage === 'done') next = { ...next, n: next.n + 1 }; }
+    // two computers of his start at different places of the same list
+    const at = next.items.length > PER_LOOK ? parseInt(this.pc, 16) % next.items.length : 0;
+    for (const q of [...next.items.slice(at), ...next.items.slice(0, at)].slice(0, PER_LOOK)) {
+      if (this.videos.state().some((j) => !j.over && !j.checking)) return n;                      // he is writing out one himself
+      if (q.listen && this.videos.room(true)) return n;
+      const v = await this.videos.read(q.id, { listen: q.listen === true });
+      if (v.stage === 'done') { const s = await this.call('PUT', { save: { ...saveOf(v), from: 'playlist' } }); bad = 0; if (s && s.ok) n++; else { this.log(`playlist video not saved: ${s && s.status}`); if (!s || s.status !== 422) return n; await this.call('PUT', { failed: q.id, why: 'There are no words in this video.', kind: 'words' }); } } else {
+        if (v.kind === 'net' || v.kind === 'stopped') return n;
+        if (v.kind === 'bot') { await this.call('PUT', { hold: { why: v.why, ms: 6 * 3600e3 } }); return n; }
+        await this.call('PUT', { failed: q.id, why: v.why, kind: v.kind });
+        if (['load', 'captions', 'stuck', 'step', 'advert'].includes(v.kind) && ++bad >= 2) { await this.call('PUT', { hold: { why: 'Two videos in a row did not open.', ms: 3 * 3600e3 } }); return n; }
+      }
+      if (q.listen) return n;                                                                   // that one took its whole length
+      await sleep(this.restMs + Math.random() * this.restMs / 2);
+    }
+    return n;
+  }
   // Is it written down right? First what needs no listening (does the text reach over the whole video, terms with a known spelling),
   // for every video; then one video is listened to and compared, when the larger model is there to do it.
-  async checks(doc) {
+  async checks(doc, soon = false) {
     const all = (doc && doc.videos) || [];
     for (const v of all.filter((x) => !x.check).slice(0, 40)) { const d = await this.call('GET', undefined, '?id=' + v.id); if (d && d.ok) await this.call('PUT', { check: quickCheck(d.doc) }); }
-    const v = this.videos.better && unchecked(all)[0]; if (!v) return;
+    const v = this.videos.better && unchecked(all)[0]; if (!v || (soon && v.from)) return;
     const w = doc.work; if (w && w.pc && w.pc !== this.pc && w.stage !== 'waiting' && Date.now() - w.at < 10 * 60000) return;   // another computer of his is at it
     const wait = (why) => this.tell({ id: v.id, stage: 'waiting', why });
     if (this.diskGb() < 3) return wait('disk');
@@ -262,7 +313,8 @@ class VideoQueue {
 // aside programs nobody looks at (measured by the coding practice, desktop/README.md), and more so while he is away.
 const FREE_GB = 1.8, AWAY_GB = 1.2;
 // which videos still wait for their second reading: at most three tries each, hours apart, the newest video first
-const unchecked = (videos, now = Date.now()) => (videos || []).filter((v) => v && ID.test(v.id) && !(v.check && v.check.level === 2) && (!v.check || !v.check.tries || (v.check.tries < 3 && now - v.check.at > 6 * 3600 * 1000)) && /^en|^$/.test(String(v.lang || '').toLowerCase()));
+const PER_LOOK = 5;
+const unchecked = (videos, now = Date.now()) => (videos || []).filter((v) => v && ID.test(v.id) && !(v.check && v.check.level === 2) && (!v.check || !v.check.tries || (v.check.tries < 3 && now - v.check.at > 6 * 3600 * 1000)) && /^en|^$/.test(String(v.lang || '').toLowerCase())).sort((a, b) => !!a.from - !!b.from);
 const passages = (lines, list) => list.map((d) => ({ ...d, passage: Check.passage(String(lines[d.line][1]), d.from, d.to, 300) }));
 function quickCheck(doc) { return { id: doc.video.id, doubts: passages(doc.lines, Check.terms(doc.lines)), cover: Check.cover(doc.lines, doc.video.seconds) }; }
 // lines as they are kept against what was heard: ear.segs by the larger model, ear.second by the small one
@@ -287,4 +339,4 @@ async function api(method, body, own, query) {
   return { ok: r.ok, status: r.status, doc: await r.json().catch(() => null) };
 }
 
-module.exports = { Videos, VideoQueue, due, saveOf, unchecked, quickCheck, fullCheck, ID };
+module.exports = { Videos, VideoQueue, due, saveOf, unchecked, quickCheck, fullCheck, ID, LIST };

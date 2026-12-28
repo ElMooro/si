@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Nothing but this file may run or draw here: whatever the site adds to its pages (menus, price strip, footer) stays out.
      The script's own fingerprint stands in this line; tests/app-return.test.js says when it no longer fits. jh-reskin-skip -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-+8DMgoleZUkFyDt7MJbGtgMsHDxtkvo9cDH2wI/Pzwg='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-+J/9usUjWa4sxdt7tyhHHwVJUEdgd+wJCmrQPbbRijg='; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
@@ -37,7 +37,15 @@ body>:not(main){display:none!important}
   var from = new URLSearchParams(location.search), hash = new URLSearchParams(location.hash.slice(1)), to = new URLSearchParams(), go = document.getElementById('go'), say = document.getElementById('w');
   ['code', 'error', 'error_description'].forEach(function (k) { var v = from.get(k) || hash.get(k); if (v) to.set(k, v.slice(0, 300)); });
   var q = to.toString() || (history.state && history.state.back) || '', touch = navigator.maxTouchPoints > 0;
-  history.replaceState({ back: q }, '', location.pathname);
+  var yt = from.get('for') || (history.state && history.state.yt) || '', pc = yt === 'youtube-pc';
+  history.replaceState({ back: q, yt: yt }, '', location.pathname);
+  if (yt === 'youtube' && q) q = 'for=youtube&' + q;
+  if (pc) {
+    go.href = 'justhodl://youtube' + (q ? '?' + q : '');
+    say.textContent = /^error|&error/.test(q) || !q ? 'Nothing was connected. Go back to JustHodl and press Connect YouTube.' : 'YouTube is connected. JustHodl shows your playlists.';
+    if (q) location.href = go.href;
+    return;
+  }
   go.href = 'intent://signin' + (q ? '?' + q : '') + '#Intent;scheme=ai.justhodl.app;package=ai.justhodl.app;end';
   if (!q) say.textContent = 'Open the app and press Sign in.';
   else if (/^error|&error/.test(q)) say.textContent = 'That did not work. Open the app and try again.';

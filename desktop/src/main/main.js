@@ -36,6 +36,7 @@ const { Coding } = require('./coding');   // Khalid 2026-12-27: his coding AI pr
 const { OwnerLine } = require('./ownerline');
 const { Desk, loadCatalog } = require('./assistant/desk');
 const { Notes } = require('./assistant/notes');
+const { YouTube } = require('./youtube');
 const { Videos, VideoQueue, ID: VIDEO_ID } = require('./videos');   // Khalid 2026-12-27: a YouTube link on the Brain page, written out
 
 if (process.env.JH_USER_DATA) app.setPath('userData', process.env.JH_USER_DATA);
@@ -840,7 +841,7 @@ function wireIpc() {
 }
 
 // ---------- YouTube videos written out (videos.js), asked for by the Brain page ----------
-let videos = null, videoQueue = null;
+let videos = null, videoQueue = null, youtube = null;
 function wireVideos() {
   ipcMain.handle('page:video', (e, id, opt) => {
     if (!fromSitePage(e) || !VIDEO_ID.test(String(id))) return null;
@@ -851,6 +852,8 @@ function wireVideos() {
   });
   ipcMain.on('page:video:stop', (e, id) => { if (fromSitePage(e)) videos.stop(String(id)); });
   ipcMain.handle('page:videos', (e) => (fromSitePage(e) ? videos.state() : null));
+  ipcMain.handle('page:youtube', (e) => { if (!fromSitePage(e)) return null; const wc = e.sender; return youtube.connect((text) => { if (!wc.isDestroyed()) wc.send('page:youtube:at', text); }); });
+  ipcMain.on('page:videos:look', (e) => { if (fromSitePage(e)) videoQueue.look(); });              // a playlist was just ticked
 }
 
 // ---------- the coding AI's practice on this computer (coding.js); its switch is on the My AI model page and in the app's menu ----------
@@ -929,7 +932,7 @@ function handleDeepLink(link) {
   const d = parseDeepLink(link);
   if (!d) return;
   if (!tabs) { pendingLink = link; return; }
-  if (d.type === 'desk') openItem({ type: 'desk', key: d.key });
+  if (d.type === 'youtube') { if (youtube) youtube.came(d); } else if (d.type === 'desk') openItem({ type: 'desk', key: d.key });
   else if (d.type === 'chart') tabs.openChart(d.symbol);
   else openItem({ type: 'url', url: d.url });
   if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
@@ -1072,6 +1075,7 @@ app.whenReady().then(async () => {
     // the chart holds no sign-in, or an old one: this allowed computer gets one from the door, for this list alone
     session: doorSession,
   });
+  youtube = new YouTube({ fetch: (u, o) => net.fetch(u, { ...o, credentials: 'omit' }), call: (m, b) => videoQueue.call(m, b), open: (u) => shell.openExternal(u), log });
   wireVideos();
   if (process.env.JH_E2E !== '1') videoQueue.start();
   startCoding(doorSession);

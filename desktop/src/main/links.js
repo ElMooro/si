@@ -106,6 +106,7 @@ function parseDeepLink(link) {
   try { u = new URL(link); } catch (e) { return null; }
   if (u.protocol !== 'justhodl:') return null;
   const kind = u.hostname;
+  if (kind === 'youtube') { const code = u.searchParams.get('code') || ''; return { type: 'youtube', code: /^[\w-]{8,300}$/.test(code) ? code : '' }; }   // his browser comes back from Google (youtube.js)
   const rest = decodeURIComponent(u.pathname.replace(/^\/+/, ''));
   if (kind === 'desk' && /^[A-Za-z0-9_]+$/.test(rest)) return { type: 'desk', key: rest };
   if (kind === 'chart' && cleanSymbol(rest)) return { type: 'chart', symbol: cleanSymbol(rest) };

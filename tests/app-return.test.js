@@ -31,3 +31,8 @@ test('the button is there in every other case too', () => {
   assert.match(none.say, /press Sign in/); assert.match(bad.say, /try again/); assert.match(pc.say, /on the phone/);
   assert.ok(bad.go.includes('error=access_denied'));
 });
+test('his yes to YouTube goes back to the app that asked: the phone, or the Windows app', () => {
+  const ph = visit(PAGE + '?for=youtube&code=abc-123'); assert.equal(ph.go, 'intent://signin?for=youtube&code=abc-123#Intent;scheme=ai.justhodl.app;package=ai.justhodl.app;end'); assert.equal(ph.jump, ph.go); assert.equal(visit(PAGE, { state: ph.state }).go, ph.go);
+  const pc = visit(PAGE + '?for=youtube-pc&code=abc-123', { touch: 0 }); assert.equal(pc.go, 'justhodl://youtube?code=abc-123'); assert.equal(pc.jump, pc.go); assert.equal(pc.shown, '/app-return.html'); assert.match(pc.say, /connected/);
+  assert.match(visit(PAGE + '?for=youtube-pc#error=access_denied', { touch: 0 }).say, /Nothing was connected/);
+});

@@ -39,6 +39,9 @@ if (onSite()) {
       read: (id, opt) => ipcRenderer.invoke('page:video', String(id || ''), { listen: !(opt && opt.listen === false) }),
       stop: (id) => ipcRenderer.send('page:video:stop', String(id || '')),
       state: () => ipcRenderer.invoke('page:videos'),
+      look: () => ipcRenderer.send('page:videos:look'),
+      // Khalid 2026-12-28: his YouTube playlists; Google's page opens in his own browser (src/main/youtube.js)
+      connect: (fn) => { const h = (_e, t) => { try { fn(t); } catch (x) { /* the page's own fault */ } }; ipcRenderer.on('page:youtube:at', h); return ipcRenderer.invoke('page:youtube').finally(() => ipcRenderer.removeListener('page:youtube:at', h)); },
       on: (fn) => { const h = (_e, at) => { try { fn(at); } catch (x) { /* the page's own fault */ } }; ipcRenderer.on('page:video:at', h); return () => ipcRenderer.removeListener('page:video:at', h); },
     },
     // Khalid 2026-12-27: the coding AI practises on this computer (src/main/coding.js); the page shows what it does and holds the switch.

@@ -34,3 +34,26 @@ export function doing(w, videos, now) {
   if (w.stage === 'listening') return `Your computer is comparing ${t} with its sound${w.length ? ': ' + clock(w.heard) + ' of ' + clock(w.length) : ''}.`;
   return `${t} waits to be compared with its sound: ` + ({ memory: 'your computer has too little free memory right now. Closing a few programs helps.', assistant: 'your assistant is answering first.', battery: 'the battery is low.', disk: 'the disk is nearly full. It needs 3 GB of room.', download: 'the download stopped. It tries again by itself.', net: 'the video did not load. It tries again by itself.', turn: 'another video goes first.' }[w.why] || 'it goes on by itself.');
 }
+// ---------- playlists (Khalid, 2026-12-28), the same words as on the Brain page (jh-brain-lists.js) ----------
+export const LIST = /^(?:PL|UU|FL|OL)[A-Za-z0-9_-]{10,60}$/;
+// a playlist's own address; a video opened out of a playlist is that video
+export function listIdOf(text) {
+  const m = String(text || '').match(/(?:https?:\/\/)?(?:[a-z]+\.)?youtube\.com\/playlist\?\S*/i); if (!m) return '';
+  try { const id = new URL(/^https?:/i.test(m[0]) ? m[0] : 'https://' + m[0]).searchParams.get('list') || ''; return LIST.test(id) ? id : ''; } catch (e) { return ''; }
+}
+export function listLine(l) {
+  const n = l.kept || l.n || 0, a = [n || l.kept === 0 ? n.toLocaleString('en-US') + (n === 1 ? ' video' : ' videos') : 'Not read yet'];
+  if (l.privacy && l.privacy !== 'public') a.push(l.privacy);
+  if (l.done) a.push(l.done.toLocaleString('en-US') + ' in your brain');
+  if (l.on && l.left) a.push(l.left.toLocaleString('en-US') + ' to go');
+  if (l.on && l.kept && !l.left) a.push('all done');
+  if (l.failed) a.push(l.failed.toLocaleString('en-US') + ' can’t be read');
+  return a.join(' · ') + (l.why && !l.kept ? '. ' + l.why : '');
+}
+// how long the ticked ones take: the app writes out about 25 videos an hour, with a rest between them
+export function toGo(d, now) {
+  const seen = d.lists.filter((l) => l.on).reduce((n, l) => n + (l.left || 0), 0); if (!seen) return '';
+  if (d.pause > now) return `YouTube asked for a break. Your computer goes on by itself in ${Math.max(1, Math.round((d.pause - now) / 3600000))} h.`;
+  const h = Math.ceil(seen / 25); return `${seen.toLocaleString('en-US')} ${seen === 1 ? 'video' : 'videos'} to go, about ${h === 1 ? 'an hour' : h + ' hours'} while JustHodl is open on your computer.`;
+}
+export const SAYS = { done: 'In your brain', waiting: 'Waiting', later: 'Tried, again later', listen: 'No captions: listened to at the end', failed: 'Can’t be read', gone: 'Private or deleted on YouTube' };

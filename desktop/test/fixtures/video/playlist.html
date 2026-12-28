@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>My macro list - YouTube</title><body style="height:3000px">
+<script>
+// A page that stands in for a playlist's page in the tests: two rows at first, a third when somebody scrolls, and another playlist's link that is not one of its videos.
+const id = new URLSearchParams(location.search).get('list'), row = (v, t, n) => '<ytd-playlist-video-renderer><a href="/watch?v=' + v + '&list=' + id + '&index=' + n + '"><span>1:0' + n + '</span></a><h3><a id="video-title" title="' + t + '" href="/watch?v=' + v + '&list=' + id + '&index=' + n + '">' + t + '</a></h3><ytd-channel-name><a href="/@chan">Chan</a></ytd-channel-name></ytd-playlist-video-renderer>';
+if (/shut/.test(id)) document.body.innerHTML = '<ytd-alert-renderer>The playlist does not exist.</ytd-alert-renderer>';
+else { document.body.innerHTML = '<div>' + row('capt0000009', 'Repo first', 1) + row('auto0000009', 'Then stocks', 2) + '<li><a href="/watch?v=othe0000001&list=PLother">Other</a></li></div>'; addEventListener('scroll', () => document.querySelector('div').insertAdjacentHTML('beforeend', row('priv0000009', 'A shut one', 3)), { once: true }); }
+</script>

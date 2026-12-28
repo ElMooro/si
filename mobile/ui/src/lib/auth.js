@@ -60,6 +60,27 @@ export async function withGoogle() {
   const c = await secret();
   await native('tab', { url: `${SUPA}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(BACK)}&code_challenge=${c}&code_challenge_method=s256` });
 }
+// His YouTube playlists (Khalid, 2026-12-28): the same way through Google, with a yes to look at YouTube for one hour and change nothing.
+// What comes back is only that key (lib/playlists.js uses it once); his sign-in in this app stays as it is.
+export const tube = signal(null);         // { busy } | { err } | { key }
+export async function withYouTube() {
+  const v = b64(crypto.getRandomValues(new Uint8Array(48)));
+  await native('keySet', { name: 'ytverifier', value: v });
+  const c = b64(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v))));
+  await native('tab', { url: `${SUPA}/auth/v1/authorize?provider=google&scopes=${encodeURIComponent('https://www.googleapis.com/auth/youtube.readonly')}&redirect_to=${encodeURIComponent(BACK + '?for=youtube')}&code_challenge=${c}&code_challenge_method=s256` });
+}
+async function tubeCame(code) {
+  if (!code) { tube.set({ err: 'Google was not allowed to show YouTube, so nothing was connected.' }); return; }
+  tube.set({ busy: true });
+  try {
+    const v = await native('keyGet', { name: 'ytverifier' });
+    const a = await auth('token?grant_type=pkce', { auth_code: code, code_verifier: v });
+    await native('keySet', { name: 'ytverifier', value: '' });
+    if (a.status !== 200 || !a.body || !a.body.provider_token) throw new Error('That did not come through. Press Connect YouTube again.');
+    auth('logout?scope=local', {}, a.body.access_token).catch(() => {});
+    tube.set({ key: a.body.provider_token });
+  } catch (e) { tube.set({ err: e.message }); }
+}
 export async function withLink(email) {
   const c = await secret();
   const a = await auth('otp?redirect_to=' + encodeURIComponent(BACK), { email, create_user: false, code_challenge: c, code_challenge_method: 's256' });
@@ -84,6 +105,7 @@ on('link', async (url) => {
   let u; try { u = new URL(url); } catch (e) { return; }
   const code = u.searchParams.get('code'), bad = u.searchParams.get('error_description') || u.searchParams.get('error');
   if (!code && !bad) return;
+  if (u.searchParams.get('for') === 'youtube') { tubeCame(bad ? '' : code); return; }
   if (bad) { arrived.set({ err: 'The sign-in was not finished.' }); return; }
   arrived.set({ busy: true });
   try {

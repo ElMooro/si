@@ -7,14 +7,14 @@ const { Videos, VideoQueue } = require('../src/main/videos');
 const ROOT = path.join(__dirname, '..', '..'), out = path.join(__dirname, 'out'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jh-brainv-'));
 fs.mkdirSync(out, { recursive: true });
 app.setPath('userData', path.join(dir, 'data'));
-for (const f of ['watch.html', 'timedtext.json']) fs.copyFileSync(path.join(__dirname, '..', 'test', 'fixtures', 'video', f), path.join(dir, f));
+for (const f of ['watch.html', 'timedtext.json', 'playlist.html']) fs.copyFileSync(path.join(__dirname, '..', 'test', 'fixtures', 'video', f), path.join(dir, f));
 { const n = 16000 * 8, b = Buffer.alloc(44 + n * 2); b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(16000, 24); b.writeUInt32LE(32000, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40); for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(8000 * Math.sin(i / 16000 * 440 * 6.283)), 44 + i * 2); fs.writeFileSync(path.join(dir, 'speech.wav'), b); }
 let bad = 0;
 const check = (name, ok, x) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}  ${x === undefined ? '' : JSON.stringify(x).slice(0, 500)}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const until = async (f, ms = 15000) => { for (const end = Date.now() + ms; Date.now() < end;) { const x = await f().catch(() => null); if (x) return x; await sleep(150); } return null; };
 app.on('window-all-closed', () => {});
-setTimeout(() => { console.log('FAIL  finished in time'); app.exit(1); }, 150000);
+setTimeout(() => { console.log('FAIL  finished in time'); app.exit(1); }, 200000);
 const AUTH = 'window.JustHodlAuth={init:async()=>{},getUser:()=>({id:"owner"}),getAccessToken:async()=>"t",onChange(){},openSignIn(){}};';
 process.on('unhandledRejection', (e) => { console.log('FAIL  ' + (e && e.stack || e)); app.exit(1); });
 app.whenReady().then(async () => {
@@ -22,14 +22,17 @@ app.whenReady().then(async () => {
   const m = new Map(), kv = { get: async (k) => (m.has(k) ? m.get(k) : null), put: async (k, v) => { m.set(k, v); }, delete: async (k) => { m.delete(k); } };
   const deps = { resolveIdentity: async (rq) => ({ role: rq.headers.get('authorization') === 'Bearer t' ? 'owner' : 'anon' }), storeFor: () => 'me', corsHeaders: () => ({ 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*' }), bodyOf: async (r, n) => { const t = await r.text(); return t.length > n ? null : t; } };
   const calls = [];
+  // Google's service, as far as the playlists ask it
+  const google = async (a, o) => { const u = new URL(a), g = (k) => u.searchParams.get(k), J = (d) => new Response(JSON.stringify(d)); if (o.headers.Authorization !== 'Bearer key-of-one-hour-in-a-test') return new Response('{}', { status: 401 }); if (/playlists$/.test(u.pathname)) return J({ items: [{ id: 'PLprivateprivat', snippet: { title: 'Macro, private' }, contentDetails: { itemCount: 2 }, status: { privacyStatus: 'private' } }] }); if (/playlistItems$/.test(u.pathname)) return J({ items: [['capt0000005', '2026-12-05'], ['auto0000005', '2026-12-09']].map(([v, d]) => ({ snippet: { title: 'Test ' + v, videoOwnerChannelTitle: 'Chan' }, contentDetails: { videoId: v, videoPublishedAt: d + 'T00:00:00Z' } })) }); return J({ items: [] }); };
+  const { YouTube } = require('../src/main/youtube');
   const serve = async (rq) => {
     const u = new URL(rq.url), cors = deps.corsHeaders();
     if (rq.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
-    if (u.pathname === '/owner-api/brain-videos') { calls.push(rq.method); return W.brainVideos(rq, { USER_DATA: kv }, u, deps); }
+    if (u.pathname === '/owner-api/brain-videos') { calls.push(rq.method); return W.brainVideos(rq, { USER_DATA: kv }, u, { ...deps, ask: google }); }
     if (u.pathname === '/brain') return new Response(JSON.stringify({ notes: [{ id: 'n1', cat: 'rule', text: 'A test rule of the test', created: 1000 }, ...await W.videoNotes({ USER_DATA: kv }, 'me')], ok: true }), { headers: { ...cors, 'content-type': 'application/json' } });
     if (u.hostname === 'justhodl.ai') {
       if (u.pathname === '/auth.js') return new Response(AUTH, { headers: { 'content-type': 'text/javascript' } });
-      if (/^\/(brain\.html|jh-brain-video\.js)$/.test(u.pathname)) return new Response(fs.readFileSync(path.join(ROOT, u.pathname)), { headers: { 'content-type': u.pathname.endsWith('.js') ? 'text/javascript' : 'text/html; charset=utf-8' } });
+      if (/^\/(brain\.html|jh-brain-video\.js|jh-brain-lists\.js)$/.test(u.pathname)) return new Response(fs.readFileSync(path.join(ROOT, u.pathname)), { headers: { 'content-type': u.pathname.endsWith('.js') ? 'text/javascript' : 'text/html; charset=utf-8' } });
     }
     return new Response('', { status: 404, headers: cors });
   };
@@ -37,6 +40,9 @@ app.whenReady().then(async () => {
   ipcMain.handle('page:video', (e, id, o) => videos.read(id, o, (at) => { if (!e.sender.isDestroyed()) e.sender.send('page:video:at', at); }));
   ipcMain.on('page:video:stop', (e, id) => videos.stop(id));
   ipcMain.handle('page:videos', () => videos.state());
+  // the browser's part of the way: Google said yes, and its code comes back at once
+  let page = null; const yt = new YouTube({ log: () => {}, open: () => setTimeout(() => yt.came({ code: 'a-code-of-a-test' }), 300), call: (m, b) => page.call(m, b), fetch: async (u) => ({ ok: true, json: async () => ({ access_token: 'x', provider_token: 'key-of-one-hour-in-a-test' }) }) });
+  ipcMain.handle('page:youtube', (e) => yt.connect((t) => e.sender.send('page:youtube:at', t)));
   const open = async (inApp, width = 1200, height = 900) => {
     const ses = session.fromPartition('page-' + Math.random()); ses.protocol.handle('https', serve);
     const w = new BrowserWindow({ show: true, width, height, useContentSize: true, webPreferences: { session: ses, sandbox: true, contextIsolation: true, ...(inApp ? { preload: path.join(__dirname, '..', 'src', 'preload', 'page.js') } : {}) } });
@@ -77,6 +83,22 @@ app.whenReady().then(async () => {
   q.session = async () => { token = 'asked'; return { access_token: 't', expires_at: Date.now() / 1000 + 3600 }; };
   const r = await q.call('GET'); check('a page with no sign-in: the app uses the one this computer is allowed', token === 'asked' && r.ok && r.doc.videos.length === 3, r.status);
   check('only videos of the list in the store, no transcript lost', JSON.parse(m.get('bvnotes:me')).length === 3);
+  // ---- his playlists (Khalid, 2026-12-28: "i can check in which playlist i want videos of extracted")
+  {
+    const g = await open(true), L = (k) => g.js(`(document.querySelector('[data-y="lists"]').innerText||'')`), lq = new VideoQueue({ videos, log: (x) => console.log('log ' + x), exec: (s) => g.js(s), restMs: 0 }); page = lq; lq.pc = '0';
+    await until(() => L().then((t) => /Connect YouTube/.test(t))); await g.js(`document.querySelector('[data-l="connect"]').click()`);
+    const t1 = await until(() => L().then((t) => /Macro, private/.test(t) && /Tick the playlists/.test(t) && t)); check('one press connects YouTube and shows his playlists, the private one too, with nothing ticked', !!t1 && await g.js('document.querySelectorAll("[data-pick]:checked").length') === 0, t1);
+    await g.js(`document.querySelector('[data-list]').click()`); const t2 = await until(() => L().then((t) => /Test auto0000005/.test(t) && t)); check('a press on a playlist shows its videos', /Test capt0000005/.test(t2) && /Waiting/.test(t2), t2);
+    const none = await lq.call('GET'); check('nothing is taken before he ticks', none.doc.next === null);
+    await g.js(`document.querySelector('[data-pick]').click()`); await until(() => L().then((t) => /2 videos to go/.test(t)));
+    await g.go('https://www.youtube.com/playlist?list=PLmacromacro123&si=x'); await until(() => L().then((t) => /Playlist added/.test(t))); check('a playlist\'s link is taken too', (await lq.call('GET')).doc.next.read[0] === 'PLmacromacro123');
+    const a = await lq.look(), b = await lq.look(), d = await lq.call('GET', undefined, '?lists=1'), [P, Q] = d.doc.lists; check('the ticked playlists are written out into his brain, one by one', a === 2 && b === 2 && P.done === 2 && P.left === 0 && Q.title === 'My macro list' && Q.n === 3 && Q.done === 2 && Q.failed === 1, { a, b, P, Q });
+    await g.js(`location.reload();0`); await sleep(500); await until(() => L().then((t) => /My macro list/.test(t))); await g.js(`document.querySelectorAll('[data-list]')[1].click()`); const t3 = await until(() => L().then((t) => /This video is private/.test(t) && t)); check('each says where it stands, and a shut one says why', /all done/.test(t3) && /In your brain/.test(t3), t3); await g.shot('brain-playlists');
+    await g.js(`document.querySelector('[data-video]').click()`); check('a press on a written one opens its text', !!await until(() => g.text('doc').then((t) => /Bank reserves fell again/.test(t))));
+    const s1 = await videos.list('PLshutshutshut1'); check('a private playlist\'s link says what to do', s1.kind === 'shut' && /Connect YouTube/.test(s1.why), s1);
+    g.w.setContentSize(390, 844); await sleep(400); check('the playlists fit a phone\'s width', await g.js('document.documentElement.scrollWidth<=innerWidth')); await g.shot('brain-playlists-phone'); g.w.destroy();
+    const before = JSON.parse(m.get('bvnotes:me')); m.delete('bvlists:me'); m.delete('bvfails:me'); const ix = JSON.parse(m.get('bvidx:me')); ix.videos = ix.videos.filter((v) => !v.from); m.set('bvidx:me', JSON.stringify(ix)); m.set('bvnotes:me', JSON.stringify(before.filter((n) => !/0000005|0000009/.test(n.video))));   // the checks below count the single ones
+  }
 
   // is it written down right? The look above checked what needs no listening; his press lets the second listener in
   await f.js('JustHodlAuth.getAccessToken=async()=>"t";0');

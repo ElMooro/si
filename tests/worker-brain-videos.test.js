@@ -5,8 +5,8 @@ const test = require('node:test'), assert = require('node:assert/strict'), fs = 
 const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'cloudflare/workers/justhodl-data-proxy/src/brain-videos.js');
 const load = async () => import('data:text/javascript;base64,' + Buffer.from(fs.readFileSync(SRC, 'utf8')).toString('base64'));
 const kv = () => { const m = new Map(); return { m, get: async (k) => (m.has(k) ? m.get(k) : null), put: async (k, v) => { m.set(k, v); }, delete: async (k) => { m.delete(k); } }; };
-async function ask(env, method, body, { role = 'owner', q = '', now = () => 1000000 } = {}) {
-  const m = await load(), r = await m.brainVideos({ method, body }, env, new URL('https://x.test/owner-api/brain-videos' + q), { resolveIdentity: async () => ({ role }), storeFor: () => 'me', corsHeaders: () => ({}), bodyOf: async (x, n) => (x.body.length > n ? null : x.body), now });
+async function ask(env, method, body, { role = 'owner', q = '', now = () => 1000000, google } = {}) {
+  const m = await load(), r = await m.brainVideos({ method, body }, env, new URL('https://x.test/owner-api/brain-videos' + q), { resolveIdentity: async () => ({ role }), storeFor: () => 'me', corsHeaders: () => ({}), bodyOf: async (x, n) => (x.body.length > n ? null : x.body), now, ask: google });
   return { status: r.status, doc: JSON.parse(await r.text()), cache: r.headers.get('Cache-Control') };
 }
 const put = (env, b, o) => ask(env, 'PUT', JSON.stringify(b), o);
@@ -96,4 +96,43 @@ test('where the check stands is kept apart from the list, for the owner alone, a
   assert.deepEqual((await ask(env, 'GET')).doc.work, { id: V.id, stage: 'listening', why: '', heard: 61, length: 600, got: 0, size: 0, pc: 'ab12', at: 7000 }); assert.equal(env.USER_DATA.m.get('bvidx:me'), ix, 'the list is not written');
   assert.equal((await put(env, { at: { id: V.id, stage: 'x' } })).status, 400); assert.equal((await ask(env, 'PUT', '{"at":{"id":"abcdefghi_1","stage":"waiting"}}', { role: 'user' })).status, 403);
   await put(env, { check: { id: V.id, second: 'x', agree: 0.99, doubts: [] } }); assert.equal((await ask(env, 'GET')).doc.work, null);
+});
+
+// ---------- playlists (Khalid, 2026-12-28) ----------
+const PL = 'PLabcdefghijkl1', PRIV = 'PLprivateprivat', KEY = 'ya29.a-key-of-one-hour-0123456789';
+const google = (seen, { refuse } = {}) => async (url, o) => {
+  const u = new URL(url), p = u.pathname.split('/').pop(), g = (k) => u.searchParams.get(k); seen.push([p, u.hostname, o.headers.Authorization]);
+  const J = (d, status = 200) => new Response(JSON.stringify(d), { status });
+  if (refuse) return J({ error: { errors: [{ reason: refuse }] } }, refuse === 'authError' ? 401 : 403);
+  if (p === 'channels') return J({ items: [{ contentDetails: { relatedPlaylists: { likes: 'LL' } } }] });
+  if (p === 'playlists') return J(g('pageToken') ? { items: [{ id: PRIV, snippet: { title: 'Macro' }, contentDetails: { itemCount: 2 }, status: { privacyStatus: 'private' } }] } : { items: [{ id: PL, snippet: { title: 'Repo' }, contentDetails: { itemCount: 3 }, status: { privacyStatus: 'public' } }], nextPageToken: 'x' });
+  if (p === 'videos') return J({ items: g('id').split(',').map((id) => ({ id, contentDetails: { duration: 'PT1H2M3S' } })) });
+  if (g('playlistId') === 'LL') return J({ pageInfo: { totalResults: 7 } });
+  const it = (id, day, title = 'Video ' + id) => ({ snippet: { title, videoOwnerChannelTitle: 'Chan' }, contentDetails: { videoId: id, ...(day ? { videoPublishedAt: day + 'T10:00:00Z' } : {}) } });
+  return J({ items: g('playlistId') === PL ? [it('aaaaaaaaaa1', '2026-11-01'), it('aaaaaaaaaa2', '2026-12-02'), it('aaaaaaaaaa3', '', 'Private video')] : [it('aaaaaaaaaa2', '2026-12-02'), it('bbbbbbbbbb1', '2026-12-10')] });
+};
+test('his playlists come from Google with a key that is kept nowhere; a ticked one gives its videos to his computer, newest first, once each', async () => {
+  const env = { USER_DATA: kv() }, seen = [], o = { google: google(seen) };
+  const a = await put(env, { google: { token: KEY } }, o); assert.deepEqual(a.doc.lists.map((l) => [l.title, l.n, l.privacy, l.on]), [['Repo', 3, 'public', false], ['Macro', 2, 'private', false], ['Liked videos', 7, 'private', false]]);
+  for (const id of [PL, PRIV]) assert.equal((await put(env, { google: { token: KEY, list: id } }, o)).status, 200);
+  assert.ok(seen.every((x) => x[1] === 'www.googleapis.com' && x[2] === 'Bearer ' + KEY)); assert.ok(![...env.USER_DATA.m.values()].join('').includes('ya29'), 'the key is written nowhere');
+  assert.equal((await ask(env, 'GET')).doc.next, null, 'nothing is ticked, nothing is read');
+  await put(env, { pick: { id: PL, on: true } }); let p = await put(env, { pick: { id: PRIV, on: true } }); assert.deepEqual(p.doc.lists.slice(0, 2).map((l) => [l.on, l.done, l.left, l.failed]), [[true, 0, 2, 1], [true, 0, 2, 0]]);
+  let n = (await ask(env, 'GET')).doc.next; assert.deepEqual(n.items.map((x) => x.id), ['bbbbbbbbbb1', 'aaaaaaaaaa2', 'aaaaaaaaaa1']); assert.equal(n.n, 3); assert.deepEqual(n.read, []);
+  await put(env, { save: { ...V, id: 'aaaaaaaaaa2', from: 'playlist', segs: segs(10) } }); await put(env, { failed: 'bbbbbbbbbb1', kind: 'silent', why: 'Nobody has written captions for this video.' }); await put(env, { failed: 'aaaaaaaaaa1', kind: 'members', why: 'For members.' });
+  const d = (await ask(env, 'GET')).doc; assert.deepEqual(d.next.items, [{ id: 'bbbbbbbbbb1', title: 'Video bbbbbbbbbb1', listen: true }]); assert.equal(d.videos[0].from, 'playlist'); assert.deepEqual(d.queue, []);
+  assert.deepEqual((await ask(env, 'GET', '', { q: '?list=' + PL })).doc.items.map((x) => [x.state, x.seconds]), [['failed', 3723], ['done', 3723], ['gone', 0]]);
+  await put(env, { google: { token: KEY } }, o); assert.equal((await ask(env, 'GET', '', { q: '?lists=1' })).doc.lists[0].on, true, 'an update keeps his ticks');
+  await put(env, { remove: 'aaaaaaaaaa2' }); assert.ok(!(await ask(env, 'GET')).doc.next.items.some((x) => x.id === 'aaaaaaaaaa2'), 'a video he took out does not come back');
+  await put(env, { pick: { id: PL, on: false } }); p = await put(env, { pick: { id: PRIV, on: false } }); assert.equal((await ask(env, 'GET')).doc.next, null);
+});
+test('a playlist from a link is read by his computer; a break is kept; what Google refuses is said in plain words', async () => {
+  const env = { USER_DATA: kv() }; assert.equal((await put(env, { addlist: 'WL' })).status, 400); assert.equal((await put(env, { addlist: PL })).doc.lists[0].on, true);
+  assert.deepEqual((await ask(env, 'GET')).doc.next, { n: 0, items: [], pause: 0, read: [PL] });
+  await put(env, { page: { id: PL, title: 'My list', items: [['ccccccccccc', 'One', 'Chan', 61], ['bad', 'x'], ['ccccccccccc', 'again']] } }); const g = (await ask(env, 'GET')).doc.next; assert.deepEqual([g.n, g.read], [1, []]);
+  assert.deepEqual((await ask(env, 'GET', '', { now: () => 1000000 + 21 * 3600e3 })).doc.next.read, [PL], 'looked at again the next day');
+  await put(env, { hold: { why: 'robot', ms: 3600e3 } }); assert.equal((await ask(env, 'GET')).doc.next.pause, 1000000 + 3600e3); assert.equal((await ask(env, 'GET', '', { now: () => 1000000 + 3601e3 })).doc.next.pause, 0);
+  await put(env, { droplist: PL }); assert.equal((await ask(env, 'GET', '', { q: '?lists=1' })).doc.lists.length, 0);
+  for (const [r, kind] of [['accessNotConfigured', 'off'], ['insufficientPermissions', 'scope'], ['quotaExceeded', 'quota'], ['channelNotFound', 'channel'], ['authError', 'again']]) { const x = await put(env, { google: { token: KEY } }, { google: google([], { refuse: r }) }); assert.equal(x.status, 409); assert.equal(x.doc.kind, kind); assert.ok(!JSON.stringify(x.doc).includes('ya29')); }
+  assert.equal((await put(env, { google: { token: 'short' } })).status, 400); assert.equal((await ask(env, 'PUT', JSON.stringify({ google: { token: KEY } }), { role: 'user' })).status, 403);
 });

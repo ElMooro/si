@@ -84,9 +84,9 @@
       '#yt-box .y-chk{font-size:12.5px;line-height:1.5;color:var(--fg-2);margin:0 0 10px;padding:8px 10px;border-radius:8px;background:var(--bg-1,transparent);border:1px solid var(--border)}#yt-box .y-chk b{color:var(--fg-1)}#yt-box mark{background:transparent;color:inherit;text-decoration:underline wavy var(--amber,#f5a524) 1.5px;text-underline-offset:3px}#yt-box .y-tx a.y-or{font-family:inherit;font-size:12.5px;color:var(--amber,#f5a524);white-space:normal;margin:0;text-decoration:none}#yt-box .y-tx a.y-or:hover{text-decoration:underline}#yt-box .y-big{margin-top:12px;font-size:12.5px;line-height:1.5;color:var(--fg-2)}' +
       '.note.isvideo .nbody{max-height:260px;overflow:auto}@media (max-width:560px){#yt-box .y-in{flex-direction:column}}';
     d.head.appendChild(css);
-    box.innerHTML = '<h2>YouTube video to notes</h2><p class="y-sub">Paste a link. What is said in the video is written out here, saved to your brain by itself and read by your AI, marked as the video’s words and not yours.</p>' +
-      '<div class="y-in"><input data-y="in" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.youtube.com/watch?v=…" aria-label="YouTube link"><button class="btn primary" data-y="go">Write it out</button></div>' +
-      '<div data-y="say" class="y-say" role="status" hidden></div><div data-y="bar" class="y-bar run" hidden><i></i></div><div data-y="doc" hidden></div><div data-y="big" class="y-big" hidden></div><div data-y="now" class="y-big" role="status" hidden></div><div data-y="list" class="y-list"></div>';
+    box.innerHTML = '<h2>YouTube video to notes</h2><p class="y-sub">Paste a link to a video or a whole playlist. What is said in the video is written out here, saved to your brain by itself and read by your AI, marked as the video’s words and not yours.</p>' +
+      '<div class="y-in"><input data-y="in" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.youtube.com/watch?v=…" aria-label="YouTube link to a video or a playlist"><button class="btn primary" data-y="go">Write it out</button></div>' +
+      '<div data-y="say" class="y-say" role="status" hidden></div><div data-y="bar" class="y-bar run" hidden><i></i></div><div data-y="doc" hidden></div><div data-y="big" class="y-big" hidden></div><div data-y="now" class="y-big" role="status" hidden></div><div data-y="lists"></div><div data-y="list" class="y-list"></div>';
 
     function say(text, cls, act) { var e = $('say'); e.hidden = !text; e.className = 'y-say ' + (cls || ''); e.textContent = text || ''; if (act) { var b = d.createElement('button'); b.className = 'btn ghost'; b.style.marginLeft = '10px'; b.textContent = act[0]; b.onclick = act[1]; e.appendChild(b); } }
     function bar(at) { var e = $('bar'), i = e.firstChild; e.hidden = !at; if (!at) return; var part = at.stage === 'listening' && at.length ? at.heard / at.length : 0; e.className = 'y-bar' + (part ? '' : ' run'); i.style.width = part ? Math.max(2, part * 100) + '%' : ''; }
@@ -183,10 +183,13 @@
       }
       if (!S.busy) bar(null);
     }
-    function take() { var id = idOf($('in').value); if (!id) return say($('in').value.trim() ? 'That is not a link to a YouTube video.' : 'Paste a YouTube link first.', 'err'); go(id); }
+    // his playlists (jh-brain-lists.js)
+    var L = win.JHBrainLists ? win.JHBrainLists.start(win, { el: $('lists'), call: call, reader: reader, app: app, signed: signed, open: function (id) { call('GET', '?id=' + id).then(function (r) { if (r.status === 200) { show(r.doc); $('doc').scrollIntoView({ block: 'nearest' }); } }); } }) : null;
+    var listed = function (text) { return L ? win.JHBrainLists.listIdOf(text) : ''; };
+    function take() { var p = listed($('in').value); if (p) { if (!signed()) return say('Sign in first, so the playlist can be kept.', 'err'); $('in').value = ''; say(''); return L.add(p); } var id = idOf($('in').value); if (!id) return say($('in').value.trim() ? 'That is not a link to a YouTube video or playlist.' : 'Paste a YouTube link first.', 'err'); go(id); }
     $('go').onclick = take;
     $('in').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); take(); } });
-    $('in').addEventListener('paste', function () { setTimeout(function () { if (idOf($('in').value) && !S.busy) take(); }, 0); });
+    $('in').addEventListener('paste', function () { setTimeout(function () { if ((idOf($('in').value) && !S.busy) || listed($('in').value)) take(); }, 0); });
     box.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('button'); if (!b) return;
       var y = b.getAttribute('data-y');
@@ -198,7 +201,7 @@
     if (add && note) { add.addEventListener('click', divert, true); note.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) divert(e); }, true); }
 
     // the sign-in settles a moment after the page: then the lists, and a video this app is still reading from before
-    var first = async function () { await lists(); if (!reader || S.busy) return; try { var on = (await reader.state() || []).filter(function (x) { return !x.over && S.queue.some(function (q) { return q.id === x.id; }); })[0]; if (on) go(on.id); } catch (e) { /* none */ } };
+    var first = async function () { await lists(); if (L) L.read(); if (!reader || S.busy) return; try { var on = (await reader.state() || []).filter(function (x) { return !x.over && S.queue.some(function (q) { return q.id === x.id; }); })[0]; if (on) go(on.id); } catch (e) { /* none */ } };
     var tries = 0, tick = setInterval(function () { if (signed()) { clearInterval(tick); first(); } else if (++tries > 60) clearInterval(tick); }, 500);
     // blocks that arrive later above the box push it down: it is held in view until the page is settled, or until he scrolls, presses or types
     var hold = 0, letGo = function () { clearInterval(hold); hold = 0; }, stay = function () {
@@ -209,7 +212,7 @@
     // the YouTube transcripts icon opens this place (/brain.html#yt-box): the box in view, ready for a link
     var here = function () { if (win.location.hash !== '#yt-box') return; stay(); if (win.matchMedia && win.matchMedia('(pointer:fine)').matches) $('in').focus({ preventScroll: true }); };
     win.addEventListener('hashchange', here); here();
-    var api = { go: go, state: S, lists: lists }; box.setAttribute('data-video-ready', '1'); return api;
+    var api = { go: go, state: S, lists: lists, playlists: L }; box.setAttribute('data-video-ready', '1'); return api;
   }
   return { idOf: idOf, clock: clock, step: step, copyText: copyText, checked: checked, doing: doing, pieces: pieces, saveOf: saveOf, start: start };
 });

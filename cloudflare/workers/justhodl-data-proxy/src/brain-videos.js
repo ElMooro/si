@@ -10,9 +10,17 @@
 //   PUT  {at:{id, stage, why, heard, length, got, size, pc}}   what his computer is doing about a check right now, shown on the page and the phone
 //   PUT  {better:true|false}   his yes to the larger free speech model on his computers (one download of about 650 MB on each)
 //   PUT  {want:<id>, title} | {failed:<id>, why, kind} | {forget:<id>} | {remove:<id>}   the list a phone leaves for the computer
-const ID = /^[A-Za-z0-9_-]{11}$/;
+// 2026-12-28 (Khalid: "Add playlist to my YouTube extractor whete Basically you can view the videos on my playlist on youtube ... and i can
+// check in which playlist i want videos of extracted and you will extract them and add them to my brain"):
+//   GET  ?lists=1                 -> {lists:[{id,title,n,privacy,on,src,at,done,failed,left}], at, pause}
+//   GET  ?list=<id>               -> {list, items:[{id,title,channel,published,seconds,state,why}]}
+//   GET  (the plain list)         -> also next: {n, items:[{id, title, listen}], pause, read:[<id>]}, what his computer takes after the single links
+//   PUT  {google:{token}}         his playlists, read from Google with a key that lives one hour; the key is used for this one answer and kept nowhere
+//   PUT  {google:{token, list}}   the videos of one of them
+//   PUT  {addlist:<id>} | {pick:{id,on}} | {droplist:<id>} | {page:{id,title,items}} | {hold:{why, ms}}
+const ID = /^[A-Za-z0-9_-]{11}$/, LIST = /^(?:PL|UU|FL|OL|LL)[A-Za-z0-9_-]{0,60}$/;
 export const MOST_BYTES = 4000000, SHELF_BYTES = 16000000, PART_LINES = 360, PART_CHARS = 60000;
-const keys = (who) => ({ index: "bvidx:" + who, shelf: "bvnotes:" + who, work: "bvwork:" + who, one: (id) => "bvid:" + who + ":" + id });
+const keys = (who) => ({ index: "bvidx:" + who, shelf: "bvnotes:" + who, work: "bvwork:" + who, lists: "bvlists:" + who, fails: "bvfails:" + who, list: (id) => "bvlist:" + who + ":" + id, one: (id) => "bvid:" + who + ":" + id });
 const str = (x, n) => String(x == null ? "" : x).replace(/[\u0000-\u0008\u000b-\u001f\u2028\u2029]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
 const CODES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 function plain(s) {
@@ -105,6 +113,121 @@ async function shelve(env, k, change) {
   await env.USER_DATA.put(k.shelf, JSON.stringify(notes));
 }
 
+// ---------- his playlists ----------
+const NEVER = new Set(["private", "members", "age", "words", "refused", "removed", "gone"]), MONTH = 30 * 86400, MOST_LISTS = 200, MOST_ITEMS = 2000;
+const listsOf = async (env, k) => { const d = await read(env, k.lists, {}); return { at: +d.at || 0, lists: Array.isArray(d.lists) ? d.lists : [] }; };
+const failsOf = async (env, k) => { const d = await read(env, k.fails, {}); return { by: d.by || {}, pause: +d.pause || 0, why: d.why || "" }; };
+// where one video of a playlist stands: done | gone | failed (never again) | later (tried, once more in a while) | listen (no captions: its sound is written out after the rest) | waiting
+function stateOf(id, title, has, fails, now) {
+  if (has.has(id)) return "done";
+  const f = fails.by[id];
+  if (!title) return "gone";
+  if (!f) return "waiting";
+  if (NEVER.has(f.kind)) return "failed";
+  if (f.kind === "silent") return "listen";
+  return (f.tries || 0) >= 3 ? "failed" : now - f.at < 12 * 3600e3 ? "later" : "waiting";
+}
+async function countLists(env, k, ix, now) {
+  const L = await listsOf(env, k), fails = await failsOf(env, k), has = new Set(ix.videos.map((v) => v.id));
+  const docs = await Promise.all(L.lists.map((l) => (l.kept ? read(env, k.list(l.id), null) : null)));
+  return { L, fails, has, docs, rows: L.lists.map((l, i) => {
+    const c = { done: 0, failed: 0, left: 0 };
+    for (const [id, title] of (docs[i] && docs[i].items) || []) { const s = stateOf(id, title, has, fails, now); if (s === "done") c.done++; else if (s === "gone" || s === "failed") c.failed++; else c.left++; }
+    return { ...l, ...c };
+  }) };
+}
+// what his computer takes next: every ticked playlist's videos that are not in his brain yet, the newest first, the ones without captions last
+async function nextOf(env, k, ix, now) {
+  const L = await listsOf(env, k), on = L.lists.filter((l) => l.on); if (!on.length) return null;
+  const fails = await failsOf(env, k), has = new Set(ix.videos.map((v) => v.id)), all = new Map(), wait = new Set(ix.queue.map((q) => q.id));
+  for (const d of await Promise.all(on.map((l) => (l.kept ? read(env, k.list(l.id), null) : null)))) for (const [id, title, , published] of (d && d.items) || []) {
+    const s = stateOf(id, title, has, fails, now); if ((s === "waiting" || s === "listen") && !wait.has(id) && !all.has(id)) all.set(id, { id, title, published, listen: s === "listen" });
+  }
+  const items = [...all.values()].sort((a, b) => a.listen - b.listen || (b.published > a.published ? 1 : b.published < a.published ? -1 : 0));
+  return { n: items.length, items: items.slice(0, 12).map(({ id, title, listen }) => ({ id, title, listen })), pause: fails.pause > now ? fails.pause : 0, read: on.filter((l) => l.src === "link" && (!l.at || now - l.at > 20 * 3600e3) && (!l.tried || now - l.tried > 3 * 3600e3)).map((l) => l.id) };
+}
+// Google's own service, with the key his sign-in just gave. A key of an hour, never written down, and never in an answer or a log.
+class Said extends Error { constructor(kind, words) { super(words); this.kind = kind; } }
+async function google(ask, token, path, query) {
+  const r = await ask("https://www.googleapis.com/youtube/v3/" + path + "?" + new URLSearchParams(query), { headers: { Authorization: "Bearer " + token, Accept: "application/json" } });
+  if (r.ok) return r.json();
+  const e = ((await r.json().catch(() => null)) || {}).error || {}, why = [...(e.errors || []).map((x) => x.reason), ...(e.details || []).map((x) => x.reason), e.status].join(" ");
+  if (/accessNotConfigured|SERVICE_DISABLED/i.test(why)) throw new Said("off", "Google’s playlist service is not switched on yet for JustHodl.");
+  if (/insufficientPermissions|SCOPE_INSUFFICIENT/i.test(why)) throw new Said("scope", "Google did not get your yes to show YouTube. Connect again and leave its box ticked.");
+  if (/quotaExceeded|rateLimit/i.test(why)) throw new Said("quota", "Google has answered enough for today. Try again tomorrow.");
+  if (/channelNotFound|youtubeSignupRequired|channelClosed/i.test(why)) throw new Said("channel", "This Google account has no YouTube channel, so it has no playlists. Connect with the account you use on YouTube.");
+  if (/playlistNotFound|playlistItemsNotAccessible/i.test(why) || r.status === 404) throw new Said("gone", "This playlist is not there any more.");
+  throw new Said(r.status === 401 ? "again" : "google", r.status === 401 ? "The connection to YouTube has run out. Connect again." : "Google did not answer. Try again in a moment.");
+}
+const secondsOf = (d) => { const m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(d || ""); return m ? (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0) : 0; };
+async function googleLists(ask, token) {
+  const out = []; let page = "";
+  const mine = await google(ask, token, "channels", { part: "contentDetails", mine: "true" });
+  do {
+    const d = await google(ask, token, "playlists", { part: "snippet,contentDetails,status", mine: "true", maxResults: "50", ...(page ? { pageToken: page } : {}) });
+    for (const p of d.items || []) out.push({ id: p.id, title: str(p.snippet && p.snippet.title, 200) || p.id, n: +(p.contentDetails && p.contentDetails.itemCount) || 0, privacy: str(p.status && p.status.privacyStatus, 12) });
+    page = d.nextPageToken || "";
+  } while (page && out.length < MOST_LISTS);
+  const likes = (((mine.items || [])[0] || {}).contentDetails || {}).relatedPlaylists;
+  if (likes && LIST.test(likes.likes || "")) { const d = await google(ask, token, "playlistItems", { part: "id", playlistId: likes.likes, maxResults: "1" }).catch(() => null); if (d && d.pageInfo && d.pageInfo.totalResults) out.push({ id: likes.likes, title: "Liked videos", n: d.pageInfo.totalResults, privacy: "private" }); }
+  return out;
+}
+async function googleItems(ask, token, list) {
+  const out = []; let page = "";
+  do {
+    const d = await google(ask, token, "playlistItems", { part: "snippet,contentDetails,status", playlistId: list, maxResults: "50", ...(page ? { pageToken: page } : {}) });
+    const got = (d.items || []).map((x) => { const c = x.contentDetails || {}, n = x.snippet || {}, shut = !c.videoPublishedAt; return [c.videoId, shut ? "" : str(n.title, 300), str(n.videoOwnerChannelTitle, 200), String(c.videoPublishedAt || "").slice(0, 10), 0]; }).filter((x) => ID.test(x[0] || ""));
+    const open = got.filter((x) => x[1]).map((x) => x[0]);
+    if (open.length) { const v = await google(ask, token, "videos", { part: "contentDetails", id: open.join(","), maxResults: "50" }).catch(() => ({})), by = new Map((v.items || []).map((x) => [x.id, secondsOf(x.contentDetails && x.contentDetails.duration)])); for (const x of got) x[4] = by.get(x[0]) || 0; }
+    out.push(...got); page = d.nextPageToken || "";
+  } while (page && out.length < MOST_ITEMS);
+  return [...new Map(out.map((x) => [x[0], x])).values()];
+}
+async function keepItems(env, k, L, id, items, now, more = {}) {
+  const l = L.lists.find((x) => x.id === id);
+  // Google lets its answers be kept for thirty days; a playlist updated since starts again
+  await env.USER_DATA.put(k.list(id), JSON.stringify({ id, items }), l.src === "google" ? { expirationTtl: MONTH } : undefined);
+  Object.assign(l, { kept: items.length, at: now, n: items.length, tried: 0, why: "" }, more);
+  await env.USER_DATA.put(k.lists, JSON.stringify(L));
+}
+async function failed(env, k, id, f, now) {
+  const F = await failsOf(env, k), had = F.by[id] || {}; F.by[id] = { kind: str(f.kind, 20), why: str(f.why, 300), tries: (had.kind === f.kind ? had.tries || 0 : 0) + 1, at: now };
+  await env.USER_DATA.put(k.fails, JSON.stringify(F));
+}
+// -> an answer when the request is about playlists, else null
+async function playlists(b, env, k, ix, say, now, ask) {
+  const L = await listsOf(env, k), save = () => env.USER_DATA.put(k.lists, JSON.stringify(L)), all = async () => { const c = await countLists(env, k, ix, now); return { at: c.L.at, lists: c.rows, pause: c.fails.pause > now ? c.fails.pause : 0 }; };
+  const find = (id) => L.lists.find((l) => l.id === id), bad = () => say(400, { error: "that is not a playlist" });
+  if (b.google) {
+    const token = String(b.google.token || ""), id = b.google.list;
+    if (!/^[\w.~+/=-]{20,4000}$/.test(token)) return say(400, { error: "connect YouTube first" });
+    try {
+      if (id !== undefined) {
+        if (!LIST.test(String(id)) || !find(id)) return bad();
+        await keepItems(env, k, L, id, await googleItems(ask, token, id), now); return say(200, { ok: true, kept: find(id).kept });
+      }
+      const got = await googleLists(ask, token), had = new Map(L.lists.map((l) => [l.id, l]));
+      L.lists = [...got.map((g) => { const h = had.get(g.id) || {}; had.delete(g.id); return { ...h, ...g, on: !!h.on, src: "google" }; }), ...[...had.values()].filter((l) => l.src === "link")];
+      L.at = now; await save(); return say(200, await all());
+    } catch (e) { return e instanceof Said ? say(409, { error: e.message, kind: e.kind }) : say(502, { error: "Google did not answer. Try again in a moment.", kind: "google" }); }
+  }
+  if ("addlist" in b) {
+    const id = String(b.addlist); if (!LIST.test(id) || id.length < 13) return bad();
+    if (!find(id)) { if (L.lists.length >= MOST_LISTS) return say(409, { error: "Your list of playlists is full." }); L.lists.push({ id, title: "", n: 0, privacy: "", on: true, src: "link" }); } else find(id).on = true;
+    await save(); return say(200, await all());
+  }
+  if (b.pick) { const l = find(String(b.pick.id)); if (!l) return bad(); l.on = b.pick.on === true; await save(); return say(200, await all()); }
+  if ("droplist" in b) { const id = String(b.droplist); if (!LIST.test(id)) return bad(); L.lists = L.lists.filter((l) => l.id !== id); await env.USER_DATA.delete(k.list(id)); await save(); return say(200, await all()); }
+  if (b.page) {                                                                                 // a playlist anyone with its link may see, read by the app from its own page
+    const l = find(String(b.page.id)); if (!l) return bad();
+    if (!Array.isArray(b.page.items)) { l.tried = now; l.why = str(b.page.why, 300); await save(); return say(200, { ok: true }); }
+    const items = [...new Map(b.page.items.filter((x) => Array.isArray(x) && ID.test(x[0])).slice(0, MOST_ITEMS).map((x) => [x[0], [x[0], str(x[1], 300), str(x[2], 200), "", Math.max(0, Math.round(+x[3] || 0))]])).values()];
+    await keepItems(env, k, L, l.id, items, now, l.src === "link" ? { title: str(b.page.title, 200) || l.title || l.id } : {}); return say(200, { ok: true, kept: items.length });
+  }
+  if (b.hold) { const F = await failsOf(env, k); F.pause = now + Math.max(0, Math.min(24 * 3600e3, +b.hold.ms || 0)); F.why = str(b.hold.why, 200); await env.USER_DATA.put(k.fails, JSON.stringify(F)); return say(200, { ok: true }); }
+  return null;
+}
+
 // for GET /brain: his notes, and the videos after them. A fault here never costs him his own notes.
 export async function videoNotes(env, who) { try { const n = await read(env, keys(who).shelf, []); return Array.isArray(n) ? n : []; } catch (_) { return []; } }
 export const isVideoNote = (id) => /^yt-[A-Za-z0-9_-]{11}-\d+$/.test(String(id || ""));
@@ -114,6 +237,7 @@ async function drop(env, k, id) {
   await env.USER_DATA.put(k.index, JSON.stringify(ix));
   await shelve(env, k, (n) => n.filter((x) => x.video !== id));
   await env.USER_DATA.delete(k.one(id));
+  if ((await listsOf(env, k)).lists.length) await failed(env, k, id, { kind: "removed", why: "You took it out of your brain." }, Date.now());   // a ticked playlist must not bring it back
 }
 // a save, a pin or a delete of a video's note coming in on /brain. -> true when something was a video's
 export async function takeVideoWrites(env, who, body) {
@@ -131,7 +255,7 @@ export async function takeVideoWrites(env, who, body) {
   return mine;
 }
 
-export async function brainVideos(request, env, url, { resolveIdentity, storeFor, corsHeaders, bodyOf, now = Date.now }) {
+export async function brainVideos(request, env, url, { resolveIdentity, storeFor, corsHeaders, bodyOf, now = Date.now, ask = (u, o) => fetch(u, o) }) {
   const say = (status, doc) => new Response(JSON.stringify(doc), { status, headers: { ...corsHeaders(), "Content-Type": "application/json", "Cache-Control": "private, no-store", Vary: "Authorization" } });
   const who = await resolveIdentity(request, env);
   if (who.role === "anon") return say(401, { error: "sign in to see this" });
@@ -140,7 +264,14 @@ export async function brainVideos(request, env, url, { resolveIdentity, storeFor
   const k = keys(storeFor(who, url, env));
   if (request.method === "GET") {
     const id = url.searchParams.get("id");
-    if (id === null) return say(200, { ...await index(env, k), work: await read(env, k.work, null) });
+    const list = url.searchParams.get("list");
+    if (url.searchParams.get("lists") !== null) { const c = await countLists(env, k, await index(env, k), now()); return say(200, { at: c.L.at, lists: c.rows, pause: c.fails.pause > now() ? c.fails.pause : 0 }); }
+    if (list !== null) {
+      if (!LIST.test(list)) return say(400, { error: "that is not a playlist" });
+      const [d, ix, F] = await Promise.all([read(env, k.list(list), null), index(env, k), failsOf(env, k)]), has = new Set(ix.videos.map((v) => v.id));
+      return d ? say(200, { list, items: d.items.map(([i, title, channel, published, seconds]) => ({ id: i, title, channel, published, seconds, state: stateOf(i, title, has, F, now()), why: (F.by[i] || {}).why || "" })) }) : say(404, { error: "not read yet" });
+    }
+    if (id === null) { const ix = await index(env, k); return say(200, { ...ix, work: await read(env, k.work, null), next: await nextOf(env, k, ix, now()).catch(() => null) }); }
     if (!ID.test(id)) return say(400, { error: "that is not a video" });
     const doc = await read(env, k.one(id), null);
     return doc ? say(200, doc) : say(404, { error: "not written out yet" });
@@ -160,7 +291,7 @@ export async function brainVideos(request, env, url, { resolveIdentity, storeFor
     if (f === "want") {
       if (ix.videos.some((v) => v.id === id)) return say(200, { ok: true, already: true });
       ix.queue = [{ id, title: str(b.title, 200) || (had && had.title) || "", asked: now() }, ...ix.queue.filter((q) => q.id !== id)].slice(0, 200);
-    } else if (f === "failed") { if (had) Object.assign(had, { why: str(b.why, 300), kind: str(b.kind, 20), tried: now(), tries: (had.tries || 0) + 1 }); } else ix.queue = ix.queue.filter((q) => q.id !== id);
+    } else if (f === "failed") { if (!had) { if (!ix.videos.some((v) => v.id === id)) await failed(env, k, id, { kind: b.kind, why: b.why }, now()); return say(200, { ok: true }); } Object.assign(had, { why: str(b.why, 300), kind: str(b.kind, 20), tried: now(), tries: (had.tries || 0) + 1 }); } else ix.queue = ix.queue.filter((q) => q.id !== id);
     await keep();
     return say(200, { ok: true, queue: ix.queue });
   }
@@ -188,6 +319,7 @@ export async function brainVideos(request, env, url, { resolveIdentity, storeFor
     await keep(); await env.USER_DATA.delete(k.work);
     return say(200, { ok: true, check, doubts });
   }
+  const pl = await playlists(b, env, k, ix, say, now(), ask); if (pl) return pl;
   const s = b.save;
   if (!s || typeof s !== "object" || !ID.test(String(s.id))) return say(400, { error: "send one thing to do" });
   const had = await read(env, k.one(s.id), null);
@@ -196,7 +328,7 @@ export async function brainVideos(request, env, url, { resolveIdentity, storeFor
   const words = ls.reduce((n, l) => n + l[1].split(" ").length, 0);
   if (words < 5) return say(422, { error: "there are no words in this video" });
   const v = { id: s.id, title: str(s.title, 300) || s.id, channel: str(s.channel, 200), published: /^\d{4}-\d{2}-\d{2}$/.test(s.published) ? s.published : "", seconds: Math.max(0, Math.round(+s.seconds || 0)),
-    lang: str(s.lang, 12), auto: !!s.auto, how: ["captions", "transcript list", "listened"].includes(s.how) ? s.how : "captions", saved: now(), words };
+    lang: str(s.lang, 12), auto: !!s.auto, how: ["captions", "transcript list", "listened"].includes(s.how) ? s.how : "captions", saved: now(), words, ...(ix.queue.some((q) => q.id === s.id) ? {} : s.from === "playlist" ? { from: "playlist" } : {}) };
   const notes = notesOf(v, ls, v.saved);
   v.parts = notes.length;
   const doc = { video: v, lines: ls };
