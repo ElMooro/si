@@ -348,6 +348,14 @@ def cmd_sat(a):
         print(json.dumps(b))
 
 
+def cmd_look(a):
+    """What each call of the test was: numbers only, no text."""
+    import daily as N
+    for c in ledger(N).d["calls"]:
+        if c["for"] == "programs" or c.get("end") not in ("stop", None) or c["status"] != 200:
+            print(json.dumps({k: c.get(k) for k in ("at", "for", "id", "status", "secs", "tokens_in", "tokens_out", "thought", "end", "host", "usd", "guess")}))
+
+
 def cmd_ceiling(a):
     import daily as N
     p = ledger(N)
@@ -376,6 +384,7 @@ def main():
             q.add_argument("--part", type=int, default=1)
             q.add_argument("--parts", type=int, default=1)
             q.add_argument("--minutes", type=float, default=100)
+    s.add_parser("look")
     s.add_parser("ceiling").add_argument("--usd", type=float)
     a = p.parse_args()
     globals()["cmd_" + a.cmd](a)

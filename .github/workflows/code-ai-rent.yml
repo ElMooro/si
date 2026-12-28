@@ -3,13 +3,14 @@
 #   free     the free models build the same programs on GitHub's machines, for comparison (costs nothing)
 #   pretend  the whole way of the test with made-up answers: no key, no cent
 #   test     the test itself: needs the key he saves, stops at $1 (rent.py: TEST)
+#   look     what each call of the test was, in numbers
 #   ceiling  shows, or with args "--usd 6" sets, the most it may spend in a month after the test (0 until he names a figure)
 #   sit      free small models that could be the next body of his own AI sit the same exam on GitHub's machines (costs nothing)
 name: Code AI rented model
 on:
   workflow_dispatch:
     inputs:
-      job: {description: 'prove | free | sit | pretend | test | ceiling', required: true, default: prove}
+      job: {description: 'prove | free | sit | pretend | test | look | ceiling', required: true, default: prove}
       args: {description: 'plan: --exam 20 --ids budget,mini   ceiling: --usd 6', required: false, default: ''}
       models: {description: 'free: names in model.py as a JSON list', required: false, default: '["gptoss20b","coder7b"]'}
       ids: {description: 'free: the programs as a JSON list', required: false, default: '["budget","backtest","mini","stock","logs","markdown","sheet","cron","site","board","chart","game"]'}
@@ -74,7 +75,7 @@ jobs:
           aws-region: ${{ secrets.AWS_REGION }}
       - run: python3 scripts/code_ai/build.py keep /tmp/built
   ceiling:
-    if: inputs.job == 'ceiling'
+    if: inputs.job == 'ceiling' || inputs.job == 'look'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -86,8 +87,8 @@ jobs:
           python3 -m pip install -q --require-hashes --only-binary=:all: -r scripts/code_ai/requirements-aws.txt
       - uses: aws-actions/configure-aws-credentials@v4
         with: *aws
-      - env: {ARGS: '${{ inputs.args }}'}
-        run: python3 scripts/code_ai/rent.py ceiling $ARGS
+      - env: {ARGS: '${{ inputs.args }}', JOB: '${{ inputs.job }}'}
+        run: python3 scripts/code_ai/rent.py "$JOB" $ARGS
   plan:
     if: inputs.job == 'test' || inputs.job == 'pretend' || inputs.job == 'sit'
     runs-on: ubuntu-24.04
