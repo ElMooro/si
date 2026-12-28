@@ -54,10 +54,32 @@ def ask(url, headers=None, timeout=60):
         return json.loads(r.read())
 
 
+def own_file(what):
+    """long histories JustHodl keeps itself, for ideas the public series can't test -> [[day, value]]."""
+    if what == "breadth200":
+        d = S.get("data/sp500-breadth.json") or {}
+        c = d["cols"] if "cols" in d else d["columns"]
+        i = [c.index(k) for k in ("day", "a200", "n200")]
+        return [[Q.ds(r[i[0]]) if isinstance(r[i[0]], int) else str(r[i[0]])[:10], 100.0 * r[i[1]] / r[i[2]]] for r in d["rows"] if r[i[2]]]
+    if what == "fails":
+        x, t = ((S.get("data/repo-lab.json") or {}).get("series") or {})["ft"], []
+        for g in [None] + x["gap"]:
+            t.append(x["d0"] if g is None else t[-1] + g)
+        return [[Q.ds(d), v] for d, v in zip(t, x["v"]) if v is not None]
+    if what == "cape":                                                   # Robert Shiller's own monthly file, as GitHub's open data copy
+        import csv
+        import io
+        with urllib.request.urlopen(urllib.request.Request("https://raw.githubusercontent.com/datasets/s-and-p-500/main/data/data.csv", headers={"User-Agent": S.UA}), timeout=60) as r:
+            return [[str(z["Date"])[:10], float(z["PE10"])] for z in csv.DictReader(io.StringIO(r.read().decode())) if float(z.get("PE10") or 0) > 0]
+    return []
+
+
 def one(item):
     key, (sid, how) = item
     try:
         prov, sym = sid.split(":", 1)
+        if prov == "JH":
+            return key, BC.to_monthly(own_file(sym), how) or None
         if prov == "YF":
             d = ask(PROXY + "/yf-ohlc?symbol=%s&range=max&interval=1mo&nowarehouse=1" % urllib.parse.quote(sym))
             return key, BC.to_monthly([[datetime.fromtimestamp(int(b.get("time") or 0), timezone.utc).strftime("%Y-%m-%d"), b.get("close")] for b in d.get("bars") or []], "last")

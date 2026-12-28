@@ -16,7 +16,8 @@ NETLIQ = "(walcl - tga - rrp*1000)"
 # more of the plumbing than the brain check had: key -> (source, how a month is made of it, months until it is known, name)
 MORE = {"deposits": ("FRED:DPSACBW027SBOG", "avg", 0, "Bank deposits"), "moneyfunds": ("FRED:MMMFFAQ027S", "quarter", 3, "Money market funds"), "discount": ("FRED:WLCFLPCL", "avg", 0, "Discount window loans"),
         "swaplines": ("FRED:SWPT", "avg", 0, "Fed swap lines"), "foreign_ust": ("FRED:FDHBFIN", "quarter", 5, "Treasuries held abroad"), "usdebt": ("FRED:GFDEBTN", "quarter", 3, "US government debt"), "cp3m": ("FRED:DCPF3M", "avg", 0, "Bank commercial paper"),
-        "tb3d": ("FRED:DTB3", "avg", 0, "3-month bill, daily"), "bankcredit": ("FRED:TOTBKCR", "avg", 0, "Bank credit"), "fedtreas": ("FRED:TREAST", "avg", 0, "Treasuries held by the Fed"), "inr": ("FRED:DEXINUS", "last", 0, "Rupee per dollar")}
+        "tb3d": ("FRED:DTB3", "avg", 0, "3-month bill, daily"), "bankcredit": ("FRED:TOTBKCR", "avg", 0, "Bank credit"), "fedtreas": ("FRED:TREAST", "avg", 0, "Treasuries held by the Fed"), "inr": ("FRED:DEXINUS", "last", 0, "Rupee per dollar"),
+        "breadth200": ("JH:breadth200", "last", 0, "S&P 500 stocks above their 200-day average"), "cape": ("JH:cape", "last", 1, "S&P 500 price against ten years of earnings"), "ustfails": ("JH:fails", "avg", 1, "Failed Treasury deliveries")}
 R2.VOCAB.update({k: v for k, v in MORE.items() if k not in R2.VOCAB})
 
 BOOK = {
@@ -56,18 +57,17 @@ BOOK = {
     "industrial_output": ("g", "indpro", "industrial production", "ISM, PMI, manufacturing"), "growth": ("g", "gdp", "real GDP", "economic growth, the economy"), "profits": ("g", "profits", "company profits", "earnings"), "capital_orders": ("g", "neworder", "capital goods orders", "new orders, durable goods"),
     "housing_starts": ("p", "houst", "housing starts", ""), "building_permits": ("p", "permit", "building permits", ""), "home_prices": ("g", "caseshiller", "home prices", "real estate, housing"), "sentiment": ("l", "umcsent", "consumer sentiment", ""),
     "savings_rate": ("l", "psave", "the saving rate", ""), "trade_balance": ("l", "trade", "the trade balance", "smaller deficit = up"), "recession": ("e", "usrec", "a recession", "slump, depression"), "crisis": ("e", "", "a market crash", "black swan, collapse, systemic event"),
-    # talked about, no long monthly history here yet
-    "valuation": ("x", "", "how dear stocks are", "PE, CAPE, Buffett indicator"), "breadth": ("x", "", "how many stocks take part", "advance decline, new highs and lows"), "positioning": ("x", "", "how investors are placed", "COT, short interest, hedge funds long or short"),
-    "options_flow": ("x", "", "options and dealer hedging", "gamma, put/call, OPEX"), "insiders": ("x", "", "company insiders and buybacks", "insider buying, buybacks"), "collateral": ("x", "", "collateral", "rehypothecation, collateral shortage, fails to deliver"),
+    # what is measured in other ways, and what has no long monthly history here yet
+    "valuation": ("l", "cape", "how dear stocks are", "PE, CAPE, Buffett indicator; expensive = high, cheap = low"), "breadth": ("l", "breadth200", "the share of stocks in an uptrend", "market breadth, advance decline, new highs and lows, stocks above their 200-day"), "positioning": ("x", "", "how investors are placed", "COT, short interest, hedge funds long or short"),
+    "options_flow": ("x", "", "options and dealer hedging", "gamma, put/call, OPEX"), "insiders": ("x", "", "company insiders and buybacks", "insider buying, buybacks"), "collateral_shortage": ("p", "ustfails", "failed Treasury deliveries", "collateral shortage, rehypothecation trouble, fails to deliver"),
     "politics": ("x", "", "politics and war", "elections, tariffs, sanctions, war"), "chart_pattern": ("x", "", "chart patterns", "moving average, RSI, Wyckoff, support, breakout"), "single_company": ("x", "", "one company", "any named company"), "season": ("x", "", "the time of year", "month, quarter end, holidays"),
 }
 STATES = ("up", "down", "high", "low", "record", "inverted", "steepens", "above", "below")
-MOVE = {"dxy": 5, "eur": 5, "gbp": 7, "aud": 8, "1/jpy": 7, "1/cny": 3, "1/mxn": 8, "tlt": 8, "lqd": 5, "hyg": 6, "xlu": 10, "xlp": 10, "spx": 10, "dji": 10, "efa": 12, "xlv": 10, NETLIQ: 5, "tga": 40, "rrp": 50, "claims": 10, "houst": 10, "permit": 10, "swaplines": 100, "discount": 50, "gold": 10}
-STEP = {"hy": 1, "ig": .4, "ccc": 2, "em_oas": 1, "move": 20, "vix": 7, "sloos": 10, "umcsent": 10, "nfci": .2, "ted": .2, "cp3m - tb3d": .2, "sofr_max - effr": .1, "btp - bund": .5, "card_delinq": .3, "trade": 5000, "psave": 1.5, "jgb10": .25, "real10": .5, "bei10": .3, "unrate": .4, "t10y2y": .5, "t10y3m": .7}
+MOVE = {"dxy": 5, "eur": 5, "gbp": 7, "aud": 8, "1/jpy": 7, "1/cny": 3, "1/mxn": 8, "tlt": 8, "lqd": 5, "hyg": 6, "xlu": 10, "xlp": 10, "spx": 10, "dji": 10, "efa": 12, "xlv": 10, NETLIQ: 5, "tga": 40, "rrp": 50, "claims": 10, "houst": 10, "permit": 10, "swaplines": 100, "discount": 50, "gold": 10, "ustfails": 50}
+STEP = {"hy": 1, "ig": .4, "ccc": 2, "em_oas": 1, "move": 20, "vix": 7, "sloos": 10, "umcsent": 10, "nfci": .2, "ted": .2, "cp3m - tb3d": .2, "sofr_max - effr": .1, "btp - bund": .5, "card_delinq": .3, "trade": 5000, "psave": 1.5, "jgb10": .25, "real10": .5, "bei10": .3, "unrate": .4, "t10y2y": .5, "t10y3m": .7, "cape": 3, "breadth200": 20}
 LEVEL = {"hy": (2, 25), "ig": (.4, 8), "ccc": (4, 50), "move": (40, 280), "vix": (9, 85), "dxy": (70, 165), "t10y3m": (-3, 5), "t10y2y": (-3, 5), "real10": (-2, 5), "dgs10": (.4, 16), "dgs2": (.1, 17), "dgs30": (1, 16), "dgs3mo": (0, 16), "bei10": (0, 4), "dff": (0, 20),
          "sofr_max": (0, 10), "ted": (0, 5), "unrate": (3, 16), "claims": (150000, 900000), "oil": (15, 150), "mort30": (2.5, 18), "sloos": (-30, 90), "umcsent": (45, 115), "eur": (.8, 1.7), "gold": (250, 6000), "copper": (.6, 8), "natgas": (1.4, 15), "silver": (3.5, 100), "cpi": (-2, 15),
-         "core_cpi": (0, 14), "ppi": (-8, 25), "m2": (-5, 28), "jgb10": (-.3, 6), "bund": (-1, 9), "spx": (400, 12000), "btc": (100, 400000)}
-YEAR = ("p", "g")
+         "core_cpi": (0, 14), "ppi": (-8, 25), "m2": (-5, 28), "jgb10": (-.3, 6), "bund": (-1, 9), "spx": (400, 12000), "btc": (100, 400000), "cape": (5, 50), "breadth200": (0, 100)}
 
 
 def cause(name, state, number=None):
