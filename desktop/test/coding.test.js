@@ -49,6 +49,7 @@ function rig({ on = true, gentle = false, D = desk(), ram = 32, free = 20, rule 
   const spawn = (exe, args) => {
     const p = new EventEmitter(); p.stdout = new EventEmitter(); p.stderr = new EventEmitter(); p.pid = 4242;
     if (args[0] === '--list-devices') { setImmediate(() => p.emit('close', 0)); p.kill = () => {}; return p; }
+    if (exe === 'powershell.exe') { setImmediate(() => { p.stdout.emit('data', `chrome|${3 * 1024 ** 3}\r\n`); p.emit('close', 0); }); p.kill = () => {}; return p; }
     w.args = args; w.running++;
     const srv = http.createServer((q, r) => {
       if (q.url === '/health') return r.end('{}');
@@ -58,7 +59,7 @@ function rig({ on = true, gentle = false, D = desk(), ram = 32, free = 20, rule 
     p.kill = () => { if (!p.gone) { p.gone = true; w.running--; srv.closeAllConnections(); srv.close(); setImmediate(() => p.emit('exit', 0)); } };
     return p;
   };
-  const fake = { totalmem: () => ram * 1024 ** 3, freemem: () => w.free * 1024 ** 3, setPriority: (pid, v) => { w.priority = v; }, cpus: () => { w.cpu.idle += 1000 * (1 - w.busy); w.cpu.user += 1000 * w.busy; return Array.from({ length: 8 }, () => ({ times: { idle: w.cpu.idle, user: w.cpu.user, sys: 0, nice: 0, irq: 0 } })); } };
+  const fake = { platform: () => 'win32', totalmem: () => ram * 1024 ** 3, freemem: () => w.free * 1024 ** 3, setPriority: (pid, v) => { w.priority = v; }, cpus: () => { w.cpu.idle += 1000 * (1 - w.busy); w.cpu.user += 1000 * w.busy; return Array.from({ length: 8 }, () => ({ times: { idle: w.cpu.idle, user: w.cpu.user, sys: 0, nice: 0, irq: 0 } })); } };
   const c = new Coding({ dir, runtime: dir, name, fetch: files().fetch, mail: D.mail, prefs: { get: () => w.p, set: (x) => { w.p = { ...w.p, ...x }; } }, power: { idleSeconds: () => w.idle, battery: () => w.bat, giving: () => !!w.giving }, os: fake, spawn, model: SMALL, onChange: (s) => w.states.push(s),
     rule: { diskGb: 0, sendN: 1, lookMs: 1, restAt: 0, restAway: 0, ...rule } });
   return { w, c, dir, D };
@@ -91,7 +92,7 @@ test('a low battery and a full memory stop it; the questions it was on wait thei
   assert.ok(await until(() => c.state().stage === 'working')); await sleep(200); w.bat = { on: true, level: .3 };
   assert.ok(await until(() => w.running === 0, 6000)); assert.ok(await until(() => c.state().why === 'battery')); assert.equal(c.state().left, 4); assert.equal(D.saved.length, 0);
   w.bat = { on: true, level: .4 }; assert.equal(c.quick(), 'battery', 'it waits for more than it stopped at'); w.bat = { on: false, level: .4 }; assert.equal(c.quick(), ''); await c.dispose();
-  const m = rig({ free: .6 }); m.c.start(); assert.ok(await until(() => m.c.state().why === 'memory')); assert.equal(m.w.args, null, 'nothing free at all: it does not even start'); assert.deepEqual([m.c.state().free, m.c.state().needs, m.c.state().ram], [.6, .8, 32]);
+  const m = rig({ free: .6 }); m.c.start(); assert.ok(await until(() => m.c.state().why === 'memory')); assert.equal(m.w.args, null, 'nothing free at all: it does not even start'); assert.deepEqual([m.c.state().free, m.c.state().needs, m.c.state().ram], [.6, .8, 32]); assert.ok(await until(() => m.c.state().top.length)); assert.deepEqual(m.c.state().top, [{ name: 'Chrome', gb: 3 }]);
   m.w.free = 1.1; m.c.poke(); assert.ok(await until(() => m.c.state().total >= 1), 'with little room it still works, one question at a time'); assert.equal(m.w.args[m.w.args.indexOf('-np') + 1], '1'); assert.ok(m.w.args.includes('q8_0')); assert.equal(m.w.top, 1); await m.c.dispose();
   const f = rig({ slow: 2500, rule: { freeMs: 300, settleMs: 300 } }); f.c.start(); assert.ok(await until(() => f.c.state().stage === 'working')); await sleep(200); f.w.free = .1;
   assert.ok(await until(() => f.w.running === 0, 7000)); assert.ok(await until(() => f.c.state().why === 'memory')); f.w.free = 20; assert.equal(f.c.quick(), 'memory', 'it does not come and go every few seconds'); assert.ok(f.c.state().again > Date.now()); await f.c.dispose();

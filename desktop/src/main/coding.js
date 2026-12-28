@@ -106,7 +106,7 @@ class Coding {
   needs() { return this.gentle() ? this.R.gentleStartGb : this.away() ? this.R.awayFreeGb : this.R.tightFreeGb; }
   // what holds the memory, largest first, for the page on this computer only: names never go to the record
   async biggest() {
-    if (process.platform !== 'win32' || this.now() - (this.bigAt || 0) < 90000) return; this.bigAt = this.now();
+    if ((this.os.platform ? this.os.platform() : process.platform) !== 'win32' || this.now() - (this.bigAt || 0) < 90000) return; this.bigAt = this.now();
     const t = await new Promise((r) => { try { let o = ''; const p = this.spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', 'Get-CimInstance Win32_PerfRawData_PerfProc_Process | ForEach-Object { $_.Name + "|" + $_.WorkingSetPrivate }'], { windowsHide: true }), over = setTimeout(() => { p.kill(); r(''); }, 25000); p.stdout.on('data', (b) => { o += b; }); p.on('error', () => { clearTimeout(over); r(''); }); p.on('close', () => { clearTimeout(over); r(o); }); } catch (e) { r(''); } });
     const l = sizes(t); if (l.length) { this.top = l; try { this.onChange(this.state()); } catch (e) { /* closing */ } }
   }

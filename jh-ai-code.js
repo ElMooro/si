@@ -1,4 +1,4 @@
-/* jh-ai-code.js 1.3.0 - the coding side of "My AI model" on ai-progress.html (Khalid, 2026-12-27 14:00 UTC: "My ai should also learn
+/* jh-ai-code.js 1.3.1 - the coding side of "My AI model" on ai-progress.html (Khalid, 2026-12-27 14:00 UTC: "My ai should also learn
    and practice how to code EVERYTHING"). Reads data/code-ai.json, which its nightly practice writes (scripts/code_ai/daily.py).
    In the Windows app it also holds the switch of the nonstop practice on that computer (desktop/src/main/coding.js; "No just have it
    run hard i have a few laptops").
@@ -147,7 +147,7 @@
   function ago(t) { var m = Math.round((Date.now() - t) / 60000); return m < 15 ? 'now' : m < 90 ? m + ' minutes ago' : m < 2880 ? Math.round(m / 60) + ' hours ago' : Math.round(m / 1440) + ' days ago'; }
   function home() {
     var s = H, d = S.d && S.d.desk, box = $('c-home'); box.hidden = !(s || d && d.computers); if (box.hidden) return;
-    if (!s) { $('cd-h-say').textContent = d.on ? many(d.on, 'computer') + ' of yours ' + (d.on === 1 ? 'is' : 'are') + ' practicing.' : 'None of your computers is practicing now.'; $('cd-h-why').innerHTML = (d.day ? num(d.day) + ' answers came from your computers in the last day.' : 'No answers from your computers yet.') + ' The switch is on this page in the Windows app, one for each computer.'; return; }
+    if (!s) { $('cd-h-say').textContent = d.on ? many(d.on, 'computer') + ' of yours ' + (d.on === 1 ? 'is' : 'are') + (d.day ? ' practicing.' : ' switched on for practice.') : 'None of your computers is practicing now.'; $('cd-h-why').innerHTML = (d.day ? num(d.day) + ' answers came from your computers in the last day.' : 'No answers from your computers yet.') + ' The switch is on this page in the Windows app, one for each computer.'; return; }
     var w = doing(s), p = (s.peers || []);
     $('cd-h-say').textContent = w[0]; $('cd-h-why').textContent = w[1];
     var sw = function (id, on, label) { return '<button type="button" class="cd-sw" role="switch" id="' + id + '" aria-checked="' + !!on + '"><i></i>' + label + '</button>'; };
