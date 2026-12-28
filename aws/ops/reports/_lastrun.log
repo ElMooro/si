@@ -1,32 +1,27 @@
-executing-against: b52d2b8b9895c84e96068fc0c679f8046bab7723
-[16:36:05] installing playwright
-[16:36:16] PASS desktop: the chart and the indicators load
-[16:36:25] FAIL desktop: a real press failed (Page.click: Timeout 8000ms exceeded.
-Call log:
-  - waiting for locator("#btn-khalid")
-    - locator resolved to <button class="drop" type="button" id="btn-khalid" title="Khalid: everything you starred)
-[16:36:50] FAIL desktop: kh-three draws
-[16:37:15] FAIL desktop: kh-braindanger draws
-[16:37:23] PASS desktop: opened again
-[16:37:48] FAIL desktop: kh-three draws after opening the page again
-[16:38:13] FAIL desktop: kh-braindanger draws after opening the page again
-[16:38:30] PASS desktop: every one of 20 draws ([])
-[16:38:37] PASS desktop: stays on a stock's chart
-[16:38:37] PASS desktop: no script errors []
-[16:38:44] PASS phone: the chart and the indicators load
-[16:38:45] PASS phone: the Khalid menu lists every one (20 of 20)
-[16:38:45] PASS phone: the menu fits the screen
-[16:38:45] PASS phone: the card opens with parts and record
-[16:38:48] PASS phone: kh-three draws
-[16:38:48] PASS phone: kh-braindanger draws
-[16:38:55] PASS phone: opened again
-[16:38:55] PASS phone: kh-three draws after opening the page again
-[16:38:55] PASS phone: kh-braindanger draws after opening the page again
-[16:38:56] PASS phone: no script errors []
-[16:38:56] ✗ desktop: a real press failed (Page.click: Timeout 8000ms exceeded.
-Call log:
-  - waiting for locator("#btn-khalid")
-    - locator resolved to <button class="drop" type="button" id="btn-khalid" title="Khalid: everything you starred); desktop: kh-three draws; desktop: kh-braindanger draws; desktop: kh-three draws after opening the page again; desktop: kh-braindanger draws after opening the page again
+executing-against: 9febcdca8de7414bc15e54c02e1611d2dfc5a3e7
+[17:01:53] installing playwright
+[17:02:12] PASS desktop: the chart and the indicators load
+[17:02:14] PASS desktop: the Khalid menu lists every one (20 of 20)
+[17:02:14] PASS desktop: the menu fits the screen
+[17:02:15] PASS desktop: the card opens with parts and record
+[17:02:17] PASS desktop: kh-three draws
+[17:02:17] PASS desktop: kh-braindanger draws
+[17:02:24] PASS desktop: opened again
+[17:02:24] PASS desktop: kh-three draws after opening the page again
+[17:02:24] PASS desktop: kh-braindanger draws after opening the page again
+[17:02:41] PASS desktop: every one of 20 draws ([])
+[17:02:47] PASS desktop: stays on a stock's chart
+[17:02:47] PASS desktop: no script errors []
+[17:02:55] PASS phone: the chart and the indicators load
+[17:02:56] PASS phone: the Khalid menu lists every one (20 of 20)
+[17:02:56] PASS phone: the menu fits the screen
+[17:02:56] PASS phone: the card opens with parts and record
+[17:02:59] PASS phone: kh-three draws
+[17:02:59] PASS phone: kh-braindanger draws
+[17:03:05] PASS phone: opened again
+[17:03:05] PASS phone: kh-three draws after opening the page again
+[17:03:05] PASS phone: kh-braindanger draws after opening the page again
+[17:03:06] PASS phone: no script errors []
+[17:03:07] ✅ the indicators from his notes are live: menu, card, windows, opened again, desktop and phone
 
 → Report written to aws/ops/reports/latest/ops_19200_khalid_ind_live.md
-❌ OPS-FAIL: aws/ops/STAGED/ops_19200_khalid_ind_live.py
