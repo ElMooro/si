@@ -4,6 +4,11 @@
 # sent to any service: results go to the private bucket, never to an artifact. It costs nothing, starts no engine and places no trade.
 name: Brain reader
 on:
+  schedule:            # GitHub starts these late and skips some; a run with nothing new to read stops within a minute
+    - cron: '37 1 * * *'
+    - cron: '43 7 * * *'
+    - cron: '26 13 * * *'
+    - cron: '31 21 * * *'
   workflow_dispatch:
     inputs:
       job:
@@ -11,13 +16,13 @@ on:
         required: true
         default: read
       args:
-        description: 'bench: model name; read: extra words'
+        description: 'bench: model name; read: most minutes per machine'
         required: false
         default: ''
       machines:
-        description: 'read: how many machines share the work'
+        description: 'read: how many machines share the work (0 = as many as the new notes need)'
         required: false
-        default: '1'
+        default: '0'
 permissions:
   contents: read
 concurrency:
@@ -38,3 +43,67 @@ jobs:
         run: |
           python3 -m pip install -q --require-hashes --only-binary=:all: -r scripts/market_ai/requirements.txt
           python3 -u scripts/market_ai/studies/reader_bench.py $ARGS
+  plan:
+    if: github.event_name == 'schedule' || inputs.job == 'read'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: |
+          python3 -m pip install -q --require-hashes --only-binary=:all: -r scripts/market_ai/requirements.txt
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - id: plan
+        env:
+          MACHINES: ${{ inputs.machines || '0' }}
+        run: python3 -u scripts/market_ai/absorb.py plan --machines "$MACHINES"
+  work:
+    needs: plan
+    if: needs.plan.outputs.shards != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.plan.outputs.shards) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: ./.github/actions/code-ai-setup
+        with: {data: 'no'}
+      - run: |
+          python3 -m pip install -q --require-hashes --only-binary=:all: -r scripts/market_ai/requirements.txt
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - env:
+          MINUTES: ${{ inputs.args || '200' }}
+        run: python3 -u scripts/market_ai/absorb.py work --shard ${{ matrix.shard }} --of ${{ strategy.job-total }} --minutes "$MINUTES"
+  keep:
+    needs: [plan, work]
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.shards != '[]' && needs.work.result != 'cancelled'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: |
+          python3 -m pip install -q --require-hashes --only-binary=:all: -r scripts/market_ai/requirements.txt
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - run: python3 -u scripts/market_ai/absorb.py keep

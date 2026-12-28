@@ -11,15 +11,20 @@ once more (does the note really say this?) and only a clear yes is kept. A kept 
 Privacy: the model runs on the machine that reads the notes; no text goes to any service, and none is printed, saved or kept."""
 from __future__ import annotations
 
-import math
+import importlib.util
 import pathlib
 import re
-import sys
-import time
 
 import book as K
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "code_ai"))
+
+def model_file():
+    """the coding AI's own loader (a pinned file, its fingerprint checked), taken by its path: that folder has names this one has too."""
+    f = importlib.util.spec_from_file_location("code_ai_model", pathlib.Path(__file__).resolve().parents[1] / "code_ai/model.py")
+    m = importlib.util.module_from_spec(f)
+    f.loader.exec_module(m)
+    return m
+
 
 VERSION = "1"                                    # a new version reads everything again
 WORDS, BATCH, MOST = 260, 6, 5                   # words in one piece of a note; short notes read together; ideas from one piece
@@ -153,7 +158,7 @@ def batches(ps):
 
 class Reader:
     def __init__(self, name, folder, ctx=5120):
-        import model as MD
+        MD = model_file()
         self.name, self.style = name, MD.MODELS[name][5]
         path, self.sha, self.size = MD.fetch(name, folder)
         self.MD, self.m = MD, MD.Model(name, path, ctx=ctx)

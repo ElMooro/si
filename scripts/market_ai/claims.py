@@ -29,6 +29,7 @@ import xml.etree.ElementTree as ET
 
 import numpy as np
 
+import book
 import brain as B
 import ideas as I
 import series as Q
@@ -523,7 +524,39 @@ def _hash(x):
 def test_rules(rules, data=None):
     data = data or B.monthly()
     tg = B.R2.build_targets2(data)
-    return B.test(rules, data, datetime.now(timezone.utc).strftime("%Y-%m")), data, tg
+    tg.update(book.targets(data, {r["target"] for r in rules}))
+    v = B.test(rules, data, datetime.now(timezone.utc).strftime("%Y-%m"), tg)
+    for r in rules:                                                       # what passed so far meets a finer test of luck, because thousands are tried
+        x = v[B.fingerprint(r)]
+        if x["verdict"] in ("held", "held_thin"):
+            x["p"] = luck(r, data, tg)
+            if x["p"] is None:
+                x["verdict"] = "chance"
+    return v, data, tg
+
+
+def luck(rule, data, tg):
+    """the signal moved to every other place in the calendar, in each half of the years by itself: the share of all those places where it
+    does at least as well. Tens of thousands of places, so a chance of one in thousands can be told from one in two hundred."""
+    _, on, _, _ = B.R2._fire(rule, data)
+    t = tg.get(rule["target"]) or {}
+    ks = [m for m in sorted(on) if B.BC.START <= m <= B.BC.HALVES[1][1] and m in t]
+    if len(ks) < 60:
+        return None
+    f, v = np.array([on[m] for m in ks], float), np.array([t[m] for m in ks], float) * rule["dir"]
+    cut = len(ks) // 2
+    n1, tot = f.sum(), v.sum()
+    if not 0 < n1 < len(ks):
+        return None
+    say = lambda s: s / n1 - (tot - s) / (len(ks) - n1)  # noqa: E731
+    parts = []
+    for a, b in ((f[:cut], v[:cut]), (f[cut:], v[cut:])):
+        parts.append(np.array([np.roll(a, k) @ b for k in range(len(a))]))
+    sums = (parts[0][:, None] + parts[1][None, :])
+    away = [np.minimum(np.arange(len(p)), len(p) - np.arange(len(p))) >= 12 for p in parts]
+    ok = away[0][:, None] | away[1][None, :]                              # at least one half moved a year or more
+    seen = say(float(f @ v))
+    return round(float(((say(sums[ok]) >= seen - 1e-12).sum() + 1) / (ok.sum() + 1)), 6)
 
 
 def check(text, when=None, source=None, data=None):

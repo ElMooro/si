@@ -23,6 +23,7 @@ for _k in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS"):
     os.environ[_k] = "1"
 import numpy as np  # noqa: E402
 
+import absorb as AB  # noqa: E402
 import assets as A  # noqa: E402
 import brain as B  # noqa: E402
 import claims as N  # noqa: E402
@@ -413,7 +414,16 @@ def read_and_check(today, weak, st, dry):
         put(dict(r, words=PL.say(r) or "Part of an idea: " + str(r.get("idea") or "")), {"type": "note"})      # what was tested, not the larger idea around it
     for r in (kept.get("rules") or {}).values():
         put(r, {"type": "note"})
-    log("claims read:", n, "%d facts, %d rules" % (len(cs), len(rules)))
+    links = S.get(AB.LINKS, S.PRIVATE) or {}
+    for z in rules.values():
+        z.pop("n", None)
+    for a in links.get("links", []):                                      # what the reader understood, note by note (absorb.py)
+        if a["rule"]:
+            for kind in ("note",) * bool(a["n"]) + ("video",) * bool(a["videos"]):
+                put(a["rule"], {"type": kind})
+            z = rules[B.fingerprint(a["rule"])]
+            z["n"] = z.get("n", 0) + a["n"] + a["videos"]
+    log("claims read:", n, "%d facts, %d rules" % (len(cs), len(rules)), "from the reader %d ideas" % len(links.get("links", [])))
     N.prefetch([c for c, _ in cs])
     for c, src in cs:
         s, w = N.verify(c)
@@ -425,7 +435,7 @@ def read_and_check(today, weak, st, dry):
     for f, (s, w) in N.settle(rs, verdicts, data, tg).items():
         for src in rules[f]["src"]:
             N.note(led, {"id": "rule|" + f, "kind": "rule", "words": rules[f]["rule"]["words"]}, s, w, src, today)
-        led["claims"]["rule|" + f]["events"] = verdicts[f]["events"]
+        led["claims"]["rule|" + f].update(events=verdicts[f]["events"], p=verdicts[f].get("p"), gain=verdicts[f].get("gain"), on=verdicts[f].get("on"), n=rules[f].get("n") or 1)
     for k in [k for k, c in led["claims"].items() if not c["src"]]:
         led["claims"].pop(k)
     led["until"], led["day"] = top, today

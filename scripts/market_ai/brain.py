@@ -22,6 +22,7 @@ import urllib.request
 
 import numpy as np
 
+import book  # noqa: F401  (more of the plumbing joins the brain check's list of series)
 import ideas as I
 import series as Q
 import store as S
@@ -131,9 +132,9 @@ def read_notes(kept, ns):
     return k, len(fresh)
 
 
-def test(rules, data, last_month):
+def test(rules, data, last_month, tg=None):
     """the brain check's own test on each rule -> {fingerprint: verdict and record}."""
-    tg, out = R2.build_targets2(data), {}
+    tg, out = tg or R2.build_targets2(data), {}
     for r in rules:
         x = R2.evaluate2(r, data, tg, last_month)
         f = x.get("full") or {}
