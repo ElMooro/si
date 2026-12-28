@@ -24,7 +24,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {name: 'rent-${{ inputs.before }}', path: /tmp/rent}
       - name: Install the storage client
-        run: python3 -m pip install -q --require-hashes --only-binary=:all: -r scripts/code_ai/requirements-aws.txt
+        run: |
+          python3 -m pip install -q --require-hashes --only-binary=:all: -r scripts/code_ai/requirements-aws.txt
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
