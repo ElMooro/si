@@ -12,6 +12,7 @@ const { Door, deviceKey, COOKIE: DOOR_COOKIE } = require('./door');
 const { Link, putSession } = require('./link');
 const { classify, toSiteUrl, parseDeepLink, cleanUserAgent, cleanSymbol, cleanSeriesId, seriesUrl } = require('./links');
 const { Store } = require('./store');
+const WatchRail = require('../shared/watchrail');   // Khalid 2026-12-27: the order of his watchlist icons, checked the same way as the site does
 const ToolCats = require('../shared/toolcats');   // Khalid 2026-12-19: icon order record (shared with the site's jh-tool-cats.js)
 const { Catalog } = require('./catalog');
 const { Tabs } = require('./tabs');
@@ -695,6 +696,8 @@ function wireIpc() {
   ipcMain.on('ui:iconOrder', (e, o) => { if (!fromAppShell(e) || !o) return; store.set('iconOrder', ToolCats.clean(o)); send('prefs', prefs()); });
   ipcMain.on('ui:qpanel', (e, width) => { if (!fromAppShell(e)) return; const w = Math.max(0, Math.min(480, Math.round(Number(width) || 0))); if (w !== quickPanelW) { quickPanelW = w; layout(); } });
   ipcMain.on('ui:watchpanel', (e, width) => { if (!fromAppShell(e)) return; const w = Math.max(0, Math.min(480, Math.round(Number(width) || 0))); if (w !== watchPanelW) { watchPanelW = w; layout(); } });
+  ipcMain.handle('watchicons:get', (e) => (fromAppShell(e) ? WatchRail.tidy(store.get('watchIcons')) : null));
+  ipcMain.on('watchicons:set', (e, o) => { if (!fromAppShell(e) || !o) return; const n = WatchRail.tidy(o); if (n.ts >= WatchRail.tidy(store.get('watchIcons')).ts) store.set('watchIcons', n); });
   ipcMain.handle('watchlists:get', async (e) => (fromAppShell(e) ? fetchDoc('data/watch-barometers.json') : null));
   ipcMain.on('ui:section', (e, id, collapsed) => {
     if (!fromAppShell(e)) return;
@@ -790,6 +793,13 @@ function wireIpc() {
     const next = ToolCats.clean(o), cur = ToolCats.clean(store.get('iconOrder'));
     if (next.ts > cur.ts && next.ts <= Date.now() + 86400000) { store.set('iconOrder', next); send('prefs', prefs()); }
     return ToolCats.clean(store.get('iconOrder'));
+  });
+  ipcMain.handle('page:watchIcons', (e) => (fromSitePage(e) ? WatchRail.tidy(store.get('watchIcons')) : null));
+  ipcMain.handle('page:setWatchIcons', (e, o) => {
+    if (!fromSitePage(e) || !o) return null;
+    const next = WatchRail.tidy(o), cur = WatchRail.tidy(store.get('watchIcons'));
+    if (next.ts > cur.ts && next.ts <= Date.now() + 86400000) { store.set('watchIcons', next); send('watchicons', next); }
+    return WatchRail.tidy(store.get('watchIcons'));
   });
   ipcMain.handle('page:fav', (e, p, color) => {
     if (!fromSitePage(e)) return null;

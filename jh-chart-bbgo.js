@@ -971,7 +971,7 @@
   try {
     if (!window.JHWatchRail && !window.jhDesktop && document.getElementById("rrail") && !document.querySelector("script[src*='jh-watch-rail.js']")) {
       var wr = document.createElement("script");
-      wr.src = "/jh-watch-rail.js?v=20261227-1";
+      wr.src = "/jh-watch-rail.js?v=20261228-1";
       wr.defer = true;
       (document.head || document.documentElement).appendChild(wr);
     }

@@ -70,6 +70,15 @@ const Days = ({ days }) => days.map(([day, l]) => <section class="sec dy" key={d
 // The assistant itself answers only on his computer, so it has no button here.
 const MINE = [['model', 'My AI model', '/ai-progress.html'], ['code', 'My coding AI', '/ai-progress.html#code']];
 const Mine = () => <div class="myai">{MINE.map(([i, t, href]) => <button key={t} class="chip" onClick={() => { buzz(); openPage(href, t); }}><Icon n={i} style="width:20px;height:20px;color:var(--gold)" />{t}</button>)}</div>;
+// His TradingView watchlists by color tag, the colors first (Khalid, 2026-12-27: "add a design for my tradingview watchlist just like GO
+// Design also sort tradingview by color tag and that should be the first icons in there"). WL opens every list, a color its own list.
+const FLAGS = { red: '242,54,69', blue: '71,122,255', green: '24,176,148', orange: '255,152,0', purple: '186,85,211', cyan: '0,188,212', pink: '255,92,150' };
+function Lists({ on }) {
+  const [d] = useDoc('data/watch-barometers/menu.json', { every: on ? 3600000 : 0 }), c = ((d && d.colors) || []).filter((x) => FLAGS[x[0]]);
+  const go = (h, t) => { buzz(); openPage(h, t); };
+  return <div class="wls"><button style="--qc:77,163,255" onClick={() => go('/barometers.html#wl', 'Your watchlists')}><b class="k">WL</b><span>All lists</span><em class="n">{d ? d.lists : ''}</em></button>
+    {c.map(([k, id, n, say]) => <button key={k} style={`--qc:${FLAGS[k]}`} aria-label={`${k} color tag, ${n} tickers. ${say}`} onClick={() => go('/barometers.html#l=' + id, k[0].toUpperCase() + k.slice(1) + ' list')}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 5.5h14l-4 6.5 4 6.500H5z" /></svg><span>{k[0].toUpperCase() + k.slice(1)}</span><em class="n">{n}</em></button>)}</div>;
+}
 export function MovesTab({ on, account }) {
   const [d, st] = useDoc(DOC, { every: on ? 900000 : 0 }), s = session(), { live, band } = useMain(on, d), days = M.byDay(d && d.moves);
   let n = 0, k = 0; while (k < days.length && n < 3) n += days[k++][1].length;
@@ -77,6 +86,7 @@ export function MovesTab({ on, account }) {
     <div class="top"><h1>Moves<small>{s.open ? <span class="live" style="margin-right:7px" /> : null}{s.text}</small></h1><Lens />{account ? <button class="ib" aria-label="Account and settings" onClick={account}><Icon n="you" /></button> : null}</div>
     <Head on={on} band={band} live={live} />
     <Mine />
+    <Lists on={on} />
     <div class="sec" style="padding-top:18px"><MinuteCard on={on} band={band} /></div>
     {!d ? <Wait s={st} h={150} n={2} /> : <><div class="sec" style="padding-bottom:0"><div class="hd" style="margin-bottom:4px"><h2>Rare moves</h2></div><p class="why">{days.length ? `${d.watched.toLocaleString('en-US')} measures checked against their own past, after every close.` : `None of ${d.watched.toLocaleString('en-US')} measures moved in a rare way in the last ten sessions.`}</p></div><Days days={days.slice(0, k)} /></>}
     <Against band={band} />

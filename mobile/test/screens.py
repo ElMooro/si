@@ -155,6 +155,10 @@ def moves(k):
     k.shot("moves", 2.5)
     ai = k.p.locator(".tab.on .myai button")
     check(ai.all_inner_texts() == ["My AI model", "My coding AI"] and ai.first.bounding_box()["y"] + 48 < k.p.viewport_size["height"], "moves: his AI is right underneath the chart, in sight")
+    # his watchlists by color tag, the colors first (his words, 2026-12-27)
+    k.p.locator(".tab.on .wls button").nth(7).wait_for()
+    wl = [x.split("\n") for x in k.p.locator(".tab.on .wls button").all_inner_texts()]
+    check([x[0] for x in wl][1:] == ["Red", "Blue", "Green", "Orange", "Purple", "Cyan", "Pink"] and wl[0][0] == "WL" and all(int(x[-1]) > 0 for x in wl), "moves: WL and his seven colors, each with its tickers counted: " + ", ".join(" ".join(x) for x in wl))
     n = k.p.locator(".mvc").count()
     check(n >= 1 and k.p.locator(".mvc", has_text=re.compile("1 in|Record|First in|New ")).count() == n, f"moves: {n} rare moves, each with how rare it is")
     check(k.p.locator(".usl").first.inner_text().startswith("S&P 500"), "moves: the S&P 500 stands first among the markets")

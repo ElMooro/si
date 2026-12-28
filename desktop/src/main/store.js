@@ -24,6 +24,7 @@ const DEFAULTS = {
   remindScope: 'us',      // release reminders: 'us' | 'all' | 'off'
   reminded: [],           // calendar events already reminded
   iconOrder: { order: [], ts: 0 },  // Khalid 2026-12-19: his order of the left bar icons (ids), newest copy wins with the site
+  watchIcons: { ts: 0 },  // Khalid 2026-12-27: his order of the watchlist icons on the right (src/shared/watchrail.js), kept the same way
 };
 
 class Store {

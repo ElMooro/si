@@ -2199,6 +2199,14 @@ try {
       right: Math.round(innerWidth - document.getElementById('rightbar').getBoundingClientRect().right), total: window.jhWatchRail && window.jhWatchRail.state.doc ? window.jhWatchRail.state.doc.lists.length : 0 })); return x.lists ? x : null; }, 60000, 1000);
     report.watchBar = wr;
     check('the right bar holds the watchlist icons, on the window\'s right edge', !!wr && wr.lists >= 10 && wr.kinds >= 20 && wr.right === 0 && wr.total >= 400, wr);
+    // Khalid, 2026-12-27: "add a design for my tradingview watchlist just like GO Design also sort tradingview by color tag and that should be the first icons in there"
+    const first = await shell.evaluate(() => [...document.querySelectorAll('#wr-bar button')].slice(0, 8).map((b) => b.dataset.wrI || b.dataset.wrG));
+    check('the bar opens with WL and then his seven colors', first.join() === 'WL,c:red,c:blue,c:green,c:orange,c:purple,c:cyan,c:pink', first);
+    await shell.locator('#wr-bar [data-wr-g="WL"]').click({ timeout: 20000 });
+    const wm = await until(() => shell.evaluate(() => { const p = document.getElementById('wr-panel'), t = [...p.querySelectorAll('.wr-tile')]; return t.length ? { n: t.length, first: t.slice(0, 7).map((b) => b.querySelector('span').textContent), count: t.slice(0, 7).every((b) => +b.querySelector('em').textContent > 0), two: Math.round(t[0].getBoundingClientRect().top) === Math.round(t[1].getBoundingClientRect().top), over: p.scrollWidth - p.clientWidth } : null; }), 8000, 300);
+    check('WL opens the same icons as named tiles, two beside each other, the colors first with their tickers counted', !!wm && wm.n >= 40 && wm.first.join() === 'Red,Blue,Green,Orange,Purple,Cyan,Pink' && wm.count && wm.two && wm.over <= 0, wm);
+    await windowShot('19v-watchlist-menu');
+    await shell.locator('#wr-panel [data-wr-close]').click({ timeout: 8000 });
     const p0 = await T((t) => t.pageBounds());
     const w0 = await shell.evaluate(() => innerWidth);
     check('the page stops before the right bar and keeps the width its full tools need', Math.abs(p0.x + p0.width + 46 - w0) <= 2 && p0.width >= 760, { p0, w0 });
@@ -2209,21 +2217,24 @@ try {
     await windowShot('19w-watchlists');
     await shell.locator('#wr-panel [data-wr-close]').click({ timeout: 8000 });
     // Khalid, 2026-12-26: "the watchlists that say predict at the top of the icons and also i should move icons"
-    const tags = () => shell.evaluate(() => [...document.querySelectorAll('#wr-bar [data-wr-l]')].slice(0, 25).map((b) => { const x = window.jhWatchRail.state.doc.lists.find((l) => l.id === b.dataset.wrL); return [x ? x.t : '', !!x && /predict/i.test(x.n)]; }));
+    const tags = () => shell.evaluate(() => [...document.querySelectorAll('#wr-bar [data-wr-l]')].slice(7, 32).map((b) => { const x = window.jhWatchRail.state.doc.lists.find((l) => l.id === b.dataset.wrL); return [x ? x.t : '', !!x && /predict/i.test(x.n)]; }));
     const t0 = await tags();
-    check('his lists that say "predict" come first', t0.length >= 20 && t0.slice(0, 20).every((x) => x[1]), t0.map((x) => x[0]).join(' '));
+    check('his lists that say "predict" come first after the colors', t0.length >= 20 && t0.slice(0, 20).every((x) => x[1]), t0.map((x) => x[0]).join(' '));
     // the click on a kind of list above scrolled the bar down to it, and the first icons went out of sight: back to the top before the mouse goes there
     await shell.evaluate(() => { document.getElementById('wr-bar').scrollTop = 0; }); await sleep(300);
-    const ba = await shell.locator('#wr-bar [data-wr-l]').nth(0).boundingBox(), bb = await shell.locator('#wr-bar [data-wr-l]').nth(3).boundingBox();
+    const ba = await shell.locator('#wr-bar [data-wr-l]').nth(7).boundingBox(), bb = await shell.locator('#wr-bar [data-wr-l]').nth(10).boundingBox();
     await shell.mouse.move(ba.x + 14, ba.y + 14); await shell.mouse.down();
     for (let i = 1; i <= 10; i++) await shell.mouse.move(ba.x + 14, ba.y + 14 + (bb.y - ba.y + 8) * i / 10);
     await shell.mouse.up(); await sleep(500);
-    const t1 = await tags(), kept = await shell.evaluate(() => (JSON.parse(localStorage.getItem('jh-watch-pins') || '{}').order || []).length);
+    const t1 = await tags(), kept = await shell.evaluate(() => (JSON.parse(localStorage.getItem('jh-watch-pins') || '{}').all || []).length);
     check('an icon he drags stays where he drops it, and the order is kept', t1[0][0] === t0[1][0] && t1[3][0] === t0[0][0] && kept > 0, { before: t0.slice(0, 5).map((x) => x[0]), after: t1.slice(0, 5).map((x) => x[0]), kept, from: Math.round(ba.y), to: Math.round(bb.y) });
     await shell.locator('#wr-bar [data-wr-l]').first().click({ timeout: 8000 });
     const bt = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find((y) => y.id === s.active); return x && /barometers\.html/.test(x.url) ? x : null; }, 20000, 500);
     const ready = bt && await until(async () => { const v = await T((t, i) => t.execInTab(i, "document.body.getAttribute('data-wb-ready') || ''"), bt.id).catch(() => ''); return v || null; }, 45000, 1000);
     check('an icon opens its list\'s barometer', !!ready, { url: bt && bt.url, ready });
+    // the first one is Red: its own list, the S&P 500 on top, with prices of the day
+    const red = bt && await until(async () => { const v = await T((t, i) => t.execInTab(i, "(function(){var r=[].slice.call(document.querySelectorAll('#o-rows tbody tr'));return r.length>50?{n:r.length,h:document.getElementById('o-rows-h').textContent,top:r[0].querySelector('th').textContent,px:r.slice(0,12).filter(function(x){return /[0-9]/.test((x.querySelectorAll('td.lv')[1]||{}).textContent||'')}).length}:null})()"), bt.id).catch(() => null); return v && v.px >= 3 ? v : null; }, 45000, 1000);
+    check('Red opens its own list with live prices, the S&P 500 first', !!red && /^Red list/.test(red.h) && /^S&P 500/.test(red.top) && red.n > 800, red);
     await sleep(1200);
     await windowShot('19x-barometer');
   }
