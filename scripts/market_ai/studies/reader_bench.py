@@ -65,8 +65,7 @@ ANY = {4: 0, 11: 1, 14: 1, 16: 1, 20: 1, 27: 1, 43: 1, 47: 1, 48: 1}     # notes
 
 
 def norm(k):
-    k = k.replace(" soon", "")
-    return k
+    return R.key(R.parse(k)[0]).replace(" soon", "")
 
 
 def main():
@@ -90,7 +89,7 @@ def main():
                 ids = [x for x in ids if r.says(t, x)]
             ks = [norm(R.key(x)) for x in ids]
             ok = {norm(x) for x in must + may}
-            hit = [k for k in must if k in ks]
+            hit = [k for k in must if norm(k) in ks]
             need = min(1, len(must)) if i in ANY or i in {k - 1 for k in ANY} else len(must)
             want += need
             found += min(need, len(hit)) if need < len(must) else len(hit)
@@ -105,7 +104,7 @@ def main():
     print("second look %.0f s" % (time.time() - t0), "off:", [i for i in got if got[i] == "off"])
     for i, (t, must, may) in enumerate(G):
         ks = [norm(R.key(x)) for x in got[i]] if isinstance(got[i], list) else got[i]
-        miss = [m for m in must if m not in ks]
+        miss = [m for m in must if norm(m) not in ks]
         if miss:
             print("   missed", i, miss, "| got", ks)
 
