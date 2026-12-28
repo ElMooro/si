@@ -664,7 +664,7 @@ try {
     await sleep(3000);
     const st = await chartJs("(function(){var v=window.jhGetView?window.jhGetView():{};var s=window.jhFredUnits?window.jhFredUnits.get():{};var r=window.jhFredUnits&&window.jhFredUnits.last?window.jhFredUnits.last():null;return JSON.stringify({mode:v.mode,unit:s.unit,freq:s.freq,points:r?r.points.length:0})})()");
     const sv = st ? JSON.parse(st) : null;
-    check('year-ago and W/B/M/Q/S/A icons sit beside the ticker and redraw the chart (both menus kept)', !!iv && iv.icons.join(' ') === '\u0394YoY %YoY W B M Q S A R' && iv.units && iv.freqMenu && !!sv && sv.mode === 'fu_pc1' && sv.points > 12, { iv, sv });
+    check('year-ago and W/B/M/Q/S/A icons sit beside the ticker and redraw the chart (both menus kept; Copp joined YoY and %YoY on Dec 27)', !!iv && iv.icons.join(' ') === '\u0394YoY %YoY Copp W B M Q S A R' && iv.units && iv.freqMenu && !!sv && sv.mode === 'fu_pc1' && sv.points > 12, { iv, sv });
     await windowShot('01f3-yoy-freq-icons');
     await chartJs("(function(){if(window.jhFredUnits)window.jhFredUnits.set({unit:'lin',freq:''});return 1})()");
   }
