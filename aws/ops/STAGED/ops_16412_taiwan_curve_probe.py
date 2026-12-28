@@ -9,6 +9,8 @@ import gzip
 import json
 import sys
 import time
+import urllib.error
+import urllib.parse
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -59,6 +61,34 @@ def main():
                 r.log("%s -> %s rows=%d first=%s" % (p, code, len(d), json.dumps(d[:2], ensure_ascii=False)[:700]))
             except Exception:
                 r.log("%s -> %s %s" % (p, code, raw[:160]))
+        # the central bank's open data: every Treasury auction, with its tenor and average yield
+        code, raw = get("https://www.cbc.gov.tw/public/data/OpenData/" + urllib.parse.quote("國庫局/債券科/Bond-Auction-Results.csv"))
+        t = ""
+        for e in ("utf-8-sig", "cp950"):
+            try:
+                t = raw.decode(e)
+                break
+            except UnicodeDecodeError:
+                pass
+        L = [x for x in t.splitlines() if x.strip()]
+        r.log("auctions: %s, %d lines" % (code, len(L)))
+        for x in L[:4] + L[-3:]:
+            r.log("  " + x[:300])
+        # the yields in his watchlists: how each is served now
+        import re
+        ids = sorted(set(re.findall(r'"(TVC:[A-Z]{2}\d\d(?:Y|MY))"', (ROOT / "jh-watchlist-names.js").read_text())))
+        al = load("data/warm/free-lanes/alias-map.json").get("map") or {}
+        lines = []
+        for i in ids:
+            e = al.get(i)
+            b = None
+            try:
+                h = s3.head_object(Bucket=B, Key="data/warm/tv-bars/" + i.replace(":", "__") + ".json.gz")
+                b = str(h["LastModified"])[:10]
+            except Exception:
+                pass
+            lines.append("%s alias=%s tvbars=%s" % (i, (e or {}).get("target") or (e or {}).get("kind"), b))
+        r.log("yield rows in the lists: %d\n%s" % (len(ids), "\n".join(lines)))
         for slug in ("ns-taiwan", "ns-taiwan-stats"):
             try:
                 d = load("data/warm/natstats/%s/series.json.gz" % slug)
