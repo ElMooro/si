@@ -183,6 +183,7 @@ strip7(); behindAll(); asked(L); subjects(); together(); crashAll();
   /* ---------- live prices for the rows on the screen: US stocks and funds from the session, the rest from the newest stored bar ---------- */
   var Q = {}, WANT = [], RUN = 0, SEEN = {}, EYE = null, NOT = /^(FRED|ECONOMICS|ECB|OECD|IMF|WB|WORLDBANK|BIS|BLS|BEA|EIA|EUROSTAT|DBNOMICS|LIB|FILE|COT3?|QUANDL|USI|GLASSNODE|INTOTHEBLOCK|FINRA):/i, US = /^(NASDAQ|NYSE|AMEX|ARCA|NYSEARCA|CBOE|BATS):([A-Z][A-Z.]{0,5})$/;
   function priced(k) { return !NOT.test(k) && !formula(k); }
+  function later(r) { return priced(r.s) && !r.u ? 0 : 1; }      // what trades comes first; economic series and spreads, whose moves are not a return, follow by how unusual they are
   function px(v) { var a = Math.abs(v); return !ok(v) ? '–' : num(v, a >= 10 ? 2 : a >= .1 ? 3 : 6); }
   function ask(L) {
     var now = Date.now(), us = [], rest = [];
@@ -503,6 +504,7 @@ strip7(); behindAll(); asked(L); subjects(); together(); crashAll();
     if (S.tone && !cnt[S.tone]) S.tone = '';
     var L = extra.concat(all).filter(function (r) { return (!S.tone || tone(r) === S.tone) && w.every(function (x) { return (r.s + ' ' + r.n).toLowerCase().indexOf(x) >= 0; }); }).sort(function (a, b) {
       if (k === 'co') { var i = function (r) { var c = tone(r); return c ? ORDER.indexOf(c) : 9; }; if (i(a) !== i(b)) return i(a) - i(b); a = a.q; b = b.q; return (a == null) - (b == null) || b - a || 0; }
+      if (me && !S.sort) { var t = later(a) - later(b); if (t) return (b.own || 0) - (a.own || 0) || t; if (later(a)) return (a.z == null) - (b.z == null) || b.z - a.z || 0; }
       var x = a[k], y = b[k]; return (b.own || 0) - (a.own || 0) || (x == null) - (y == null) || (x < y ? 1 : x > y ? -1 : 0); });
     var sp = { s: SPX, n: '', spx: 1, u: 0, q: chg('spx', 13), y: chg('spx', 52), v: S.m.s.spx[S.m.s.spx.length - 1], b: S.m.s.spx[S.m.s.spx.length - 53], d: S.m.to || S.ix.day }; S.by[SPX] = sp;
     var cell = function (r, c) { var v = r[c]; return c === 'd' ? '<td class="mut">' + (v ? day(iso(v)) : '–') + '</td>' : c === 'q' || c === 'y' ? '<td class="' + cls(v) + '">' + (ok(v) ? chTxt(v, r) : '–') + '</td>' : c === 'z' ? '<td>' + sg(v, 1) + '</td>' : c === 'p' ? '<td class="' + cls(v) + '">' + (ok(v) ? sg(v * 100, 1) : '–') + '</td>' : '<td>' + big(v) + '</td>'; };
@@ -512,7 +514,7 @@ strip7(); behindAll(); asked(L); subjects(); together(); crashAll();
       return '<tr data-k="' + esc(r.s) + '"' + (r.spx ? ' class="spx"' : '') + '><th class="n" data-tick="' + (r.spx ? 'SPCFD:SPX' : esc(r.s)) + '" data-tn="' + esc(r.n || '') + '" title="' + esc(r.s + '\n' + (r.n || '')) + '">' + dot(r) + (r.spx ? 'S&amp;P 500' : esc(r.s) + (r.n && r.n !== r.s ? '<small>' + esc(r.n) + '</small>' : '') + (r.by ? '<small>' + esc(by(r)) + '</small>' : '')) + '</th>' + C.map(function (c) { return c[0] === 'px' ? lv[0] : c[0] === 'td' ? lv[1] : cell(r, c[0]); }).join('') + '</tr>'; }).join('') + '</tbody>';
     $('o-rows').onclick = function (e) { var b = near(e, '[data-cd]'); if (b) { e.preventDefault(); e.stopPropagation(); retag(b); return; } var t = near(e, 'th[data-c]'); if (t) { S.sort = t.getAttribute('data-c'); rows(); } };
     var H = $('o-rows-h'); H.innerHTML = me ? '<span class="fl" style="color:' + hex(me) + '">' + R.svg('c:' + me) + '</span>' + cap(me) + ' list, live' : 'Every row';
-    $('o-rows-sub').textContent = me ? num(all.length + extra.length + (d.blank || []).length, 0) + ' tickers with your ' + me + ' tag. S&P 500 first, then the strongest over 13 weeks. Press one for its full chart' : d.live + ' of ' + d.rows_n + ' live. "How unusual" is in standard deviations of its own last ten years';
+    $('o-rows-sub').textContent = me ? num(all.length + extra.length + (d.blank || []).length, 0) + ' tickers with your ' + me + ' tag. S&P 500 first, then what trades, strongest over 13 weeks, then economic series and spreads. Press one for its full chart' : d.live + ' of ' + d.rows_n + ' live. "How unusual" is in standard deviations of its own last ten years';
     var CH = $('o-tones'), on = ORDER.filter(function (c) { return cnt[c]; }); CH.hidden = !on.length;
     CH.innerHTML = on.length ? [''].concat(on).map(function (c) { return '<button type="button" class="wb-chip' + ((S.tone || '') === c ? ' on' : '') + '" data-k="' + c + '" aria-pressed="' + ((S.tone || '') === c) + '">' + (c ? '<i style="background:' + hex(c) + '"></i>' + cap(c) + '<b>' + cnt[c] + '</b>' : 'All colors') + '</button>'; }).join('') : '';
     CH.onclick = function (e) { var t = near(e, '[data-k]'); if (t) { S.tone = t.getAttribute('data-k'); rows(); } };
