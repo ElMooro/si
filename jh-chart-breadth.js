@@ -17,10 +17,11 @@
      xbtrin Arms index (TRIN), 10-day average: above 1.5 = heavy selling pressure. No edge.
      xbzbt  Zweig breadth thrust gauge: 10-day average share of advancers; from under 40% to over 61.5% in 10 days. No edge here.
 
-   Tested on 1998-2010, then checked on 2011-2026 against random days of the same count (ops 19105, 41 tools in all). */
+   Tested on 1998-2010, then checked on 2011-2026 against random days of the same count (ops 19105, 41 tools in all).
+   1.0.1: new highs minus new lows reads as a whole number; data() hands the worked series to the strategy ranking. */
 (function () {
   "use strict";
-  var VERSION = "1.0.0";
+  var VERSION = "1.0.1";
   var URL = "/data/sp500-breadth.json";
   var UP = "#26a69a", DN = "#ef5350", GUIDE = "rgba(150,150,150,.55)", AMBER = "#f0b429";
   function num(x) { return typeof x === "number" && isFinite(x); }
@@ -162,7 +163,7 @@
     if (marks.length && host.setMarkers) { try { host.setMarkers(marks.slice(-200)); } catch (e) {} }
     var jl = map[map.length - 1], now = L.v[jl];
     var lastSig = sig.length ? day(C.t[sig[sig.length - 1]]) : null;
-    var nowTxt = !num(now) ? "—" : id === "xbtrin" ? now.toFixed(2) : Math.abs(now) >= 1000 ? Math.round(now).toLocaleString("en-US") : now.toFixed(id === "xbmco" ? 0 : 1) + (id === "xbp200" || id === "xbp50" || id === "xbzbt" ? "%" : "");
+    var nowTxt = !num(now) ? "—" : id === "xbtrin" ? now.toFixed(2) : id === "xbnhl" ? String(Math.round(now)) : Math.abs(now) >= 1000 ? Math.round(now).toLocaleString("en-US") : now.toFixed(id === "xbmco" ? 0 : 1) + (id === "xbp200" || id === "xbp50" || id === "xbzbt" ? "%" : "");
     var tag = R.verdict === "edge" ? "tested edge" : R.verdict === "none" ? "no edge, reference" : "chart";
     var flag = "";
     if (id === "xbmco" && num(now) && now <= -80) flag = " · OVERSOLD";
@@ -172,7 +173,7 @@
     return main;
   }
   var api = { version: VERSION, ids: IDS, record: REC, tipText: tipText, calc: calc, mapBars: mapBars, draw: draw, load: load,
-    _set: function (doc) { DOC = doc; CALC = calc(doc); }, math: { ema: ema, sma: sma } };
+    data: function () { return CALC; }, _set: function (doc) { DOC = doc; CALC = calc(doc); }, math: { ema: ema, sma: sma } };
   if (typeof window !== "undefined") window.JHBreadth = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })();

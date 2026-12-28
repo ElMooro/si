@@ -17,10 +17,13 @@
    1.1.0 (2026-12-28, Khalid: "Keep adding popular charting features and charting tools from other high end platforms such as
    bloomberg"): a fourth view, Strategy ranking (Bloomberg BTST): 16 popular long-or-cash rules on this symbol's daily bars,
    ranked by yearly gain per unit of worst fall, the S&P 500's own buy and hold on top for reference, with a check of
-   whether each rule beat buying and holding in both halves of the period. Maths in jh-chart-btst.js (window.JHBtst). GO RANK. */
+   whether each rule beat buying and holding in both halves of the period. Maths in jh-chart-btst.js (window.JHBtst). GO RANK.
+   1.2.0 (same day, next batch): a fifth view, Scoring model (Bloomberg STDY / TSIG / BT): tick the studies, pick the score level,
+   and the model is tested on this symbol's history with the both-halves check and a luck test; the panel counts the models tried
+   on a symbol today, because the more are tried, the more look good by chance. The ranking gains the two breadth rules. GO STDY. */
 (function () {
   "use strict";
-  var VERSION = "1.1.0";
+  var VERSION = "1.2.0";
 
   /* ------------------------------------------------------------------ maths (pure) */
   function num(x) { return typeof x === "number" && isFinite(x); }
@@ -332,10 +335,10 @@
   function isPhone() { return (window.innerWidth || 1000) < 700; }
 
   /* ------------------------------------------------------------------ panel */
-  var VIEWS = [["rrg", "Rotation (RRG)"], ["seag", "Seasonal years (SEAG)"], ["hra", "Regression (HRA)"], ["rank", "Strategy ranking (BTST)"]];
-  var state = { view: "rrg", rrg: { uni: "chart", bench: "SPY", tail: 8 }, seag: { years: 10, showYears: 1 }, hra: { bench: "", freq: "w", years: 2 }, rank: { years: 0, sort: "mar" } };
-  try { var sv = JSON.parse(localStorage.getItem("jh-proviews-v1") || "null"); if (sv && typeof sv === "object") { ["rrg", "seag", "hra", "rank"].forEach(function (k) { if (sv[k]) Object.assign(state[k], sv[k]); }); } } catch (e) {}
-  function saveState() { try { localStorage.setItem("jh-proviews-v1", JSON.stringify({ rrg: state.rrg, seag: state.seag, hra: state.hra, rank: state.rank })); } catch (e) {} }
+  var VIEWS = [["rrg", "Rotation (RRG)"], ["seag", "Seasonal years (SEAG)"], ["hra", "Regression (HRA)"], ["rank", "Strategy ranking (BTST)"], ["model", "Scoring model (STDY)"]];
+  var state = { view: "rrg", rrg: { uni: "chart", bench: "SPY", tail: 8 }, seag: { years: 10, showYears: 1 }, hra: { bench: "", freq: "w", years: 2 }, rank: { years: 0, sort: "mar" }, model: { years: 0, level: 34, picks: "t200,mom,bwash" } };
+  try { var sv = JSON.parse(localStorage.getItem("jh-proviews-v1") || "null"); if (sv && typeof sv === "object") { ["rrg", "seag", "hra", "rank", "model"].forEach(function (k) { if (sv[k]) Object.assign(state[k], sv[k]); }); } } catch (e) {}
+  function saveState() { try { localStorage.setItem("jh-proviews-v1", JSON.stringify({ rrg: state.rrg, seag: state.seag, hra: state.hra, rank: state.rank, model: state.model })); } catch (e) {} }
   var UNIVERSES = {
     chart: { n: "Chart symbol + compares", syms: null },
     sectors: { n: "S&P 500 sectors", syms: ["XLK", "XLF", "XLV", "XLY", "XLC", "XLI", "XLP", "XLE", "XLU", "XLB", "XLRE"] },
@@ -401,25 +404,30 @@
       return "<button type=button class='pvt" + (state.view === v[0] ? " on" : "") + "' data-pvv=" + v[0] + ">" + esc(v[1]) + "</button>";
     }).join("") + "<button type=button class=pvx title=Close aria-label=Close>&times;</button></div>";
   }
+  function bindControls() {
+    if (!panel) return;
+    if (state.view === "model") bindModel();
+    panel.querySelectorAll("[data-pvk]").forEach(function (inp) {
+      inp.onchange = function () {
+        var k = inp.getAttribute("data-pvk").split("."), v = inp.type === "checkbox" ? (inp.checked ? 1 : 0) : inp.value;
+        if (/^(tail|years|level)$/.test(k[1])) v = +v;
+        if (k[1] === "bench") v = String(v || "").trim().toUpperCase();
+        state[k[0]][k[1]] = v; saveState(); render();
+      };
+    });
+  }
   function render() {
     if (!panel) return;
     var my = ++seq;
     panel.setAttribute("data-view", state.view);
     panel.setAttribute("data-ready", "0");
-    var ctl = state.view === "rrg" ? rrgControls() : state.view === "seag" ? seagControls() : state.view === "rank" ? rankControls() : hraControls();
+    var ctl = state.view === "rrg" ? rrgControls() : state.view === "seag" ? seagControls() : state.view === "rank" ? rankControls() : state.view === "model" ? modelControls() : hraControls();
     panel.innerHTML = header() + "<div class=pvc>" + ctl + "</div><div class=pvb><div class=pvmsg style='padding:10px;color:" + C.dim + "'>Loading daily bars…</div></div><div class=pvtip></div>";
     panel.querySelector(".pvx").onclick = close;
     panel.querySelectorAll("[data-pvv]").forEach(function (b) { b.onclick = function () { state.view = b.getAttribute("data-pvv"); render(); }; });
-    panel.querySelectorAll("[data-pvk]").forEach(function (inp) {
-      inp.onchange = function () {
-        var k = inp.getAttribute("data-pvk").split("."), v = inp.type === "checkbox" ? (inp.checked ? 1 : 0) : inp.value;
-        if (/^(tail|years)$/.test(k[1])) v = +v;
-        if (k[1] === "bench") v = String(v || "").trim().toUpperCase();
-        state[k[0]][k[1]] = v; saveState(); render();
-      };
-    });
+    bindControls();
     var body = panel.querySelector(".pvb");
-    var job = state.view === "rrg" ? runRrg(body, my) : state.view === "seag" ? runSeag(body, my) : state.view === "rank" ? runRank(body, my) : runHra(body, my);
+    var job = state.view === "rrg" ? runRrg(body, my) : state.view === "seag" ? runSeag(body, my) : state.view === "rank" ? runRank(body, my) : state.view === "model" ? runModel(body, my) : runHra(body, my);
     Promise.resolve(job).then(function () { if (panel && my === seq) panel.setAttribute("data-ready", "1"); }, function (e) {
       if (!panel || my !== seq) return;
       body.innerHTML = "<div style='padding:10px;color:" + C.red + "'>" + esc(e && e.message || "Could not draw this view") + "</div>";
@@ -844,12 +852,25 @@
     if (window.JHBtst) return Promise.resolve(window.JHBtst);
     if (btstP) return btstP;
     btstP = new Promise(function (res, rej) {
-      var s = document.createElement("script"); s.src = "/jh-chart-btst.js?v=20261228"; s.async = true;
+      var s = document.createElement("script"); s.src = "/jh-chart-btst.js?v=20261228b"; s.async = true;
       s.onload = function () { window.JHBtst ? res(window.JHBtst) : rej(new Error("strategy maths did not load")); };
       s.onerror = function () { btstP = null; rej(new Error("strategy maths did not load")); };
       document.head.appendChild(s);
     });
     return btstP;
+  }
+  var brdP = null;
+  function needBreadth() {   /* the S&P 500 breadth history (jh-chart-breadth.js); null when it cannot be read, so rules that need it are left out */
+    if (brdP) return brdP;
+    brdP = new Promise(function (res) {
+      function go() { window.JHBreadth.load().then(function () { res(window.JHBreadth.data()); }, function () { brdP = null; res(null); }); }
+      if (window.JHBreadth && window.JHBreadth.data) return go();
+      var s = document.createElement("script"); s.src = "/jh-chart-breadth.js?v=20261228b"; s.async = true;
+      s.onload = function () { if (window.JHBreadth && window.JHBreadth.data) go(); else { brdP = null; res(null); } };
+      s.onerror = function () { brdP = null; res(null); };
+      document.head.appendChild(s);
+    });
+    return brdP;
   }
   var RANK_SORT = [["mar", "Gain per worst fall"], ["cagr", "Yearly gain"], ["sharpe", "Sharpe"], ["dd", "Worst fall"]];
   function rankControls() {
@@ -864,9 +885,10 @@
   function runRank(body, my) {
     var sym = activeSym(), isSpx = /^(\^?GSPC|SPX|SPY|US500)$/.test(bare(sym));
     return needBtst().then(function (J) {
-      return Promise.all([loadBars(sym), isSpx ? Promise.resolve(null) : loadBars("^GSPC").catch(function () { return null; })]).then(function (got) {
+      return Promise.all([loadBars(sym), isSpx ? Promise.resolve(null) : loadBars("^GSPC").catch(function () { return null; }), needBreadth()]).then(function (got) {
         if (!panel || my !== seq) return;
-        var R = J.rank(got[0], state.rank.years || 0);
+        var X = got[2] && window.JHBreadth ? J.breadthOn(got[0], got[2], window.JHBreadth.mapBars) : null;
+        var R = J.rank(got[0], state.rank.years || 0, null, X);
         if (R.error) throw new Error(R.error);
         var spx = got[1] ? J.rank(got[1].filter(function (b) { return b.time >= R.from - 400 * 86400; }), state.rank.years || 0, ["bh"]) : null;
         var spxRow = spx && !spx.error && spx.rows[0] && spx.rows[0].s;
@@ -887,7 +909,7 @@
           var s = r.s;
           html += "<tr" + (r.id === "bh" ? " class=ref" : "") + " data-rule=" + r.id + "><td>" + esc(r.n) + "</td><td>" + pc(s.cagr) + "</td><td>" + pc(s.dd) + "</td><td>" + f2(s.mar) + "</td><td>" + f2(s.sharpe) + "</td><td>" + Math.round(s.exposure * 100) + "%</td><td>" + (r.id === "bh" || r.id === "vt" ? "-" : s.trades) + "</td><td>" +
             (s.worstYear ? s.worstYear.y + " " + pc(s.worstYear.g) : "-") + "</td><td>" + (r.id === "bh" ? "-" : r.beat ? "<span style='color:" + C.green + "'>Yes</span>" : "No") + "</td><td>" +
-            (r.now >= 0.999 ? "In" : r.now <= 0.001 ? "Out" : Math.round(r.now * 100) + "% in") + "</td><td class=why>" + esc(r.why) + "</td></tr>";
+            (r.now >= 0.999 ? "In" : r.now <= 0.001 ? "Out" : Math.round(r.now * 100) + "% in") + "</td><td class=why>" + esc(r.why) + (r.since ? " Judged from " + dstr(r.since) + ", where the breadth history starts." : "") + "</td></tr>";
         });
         html += "</tbody></table></div>";
         body.innerHTML = html;
@@ -896,7 +918,7 @@
         var note = document.createElement("div"); note.className = "pvnote";
         note.textContent = "Long or in cash only, decided at each close, 5 basis points a trade, prices as the chart shows them (dividends only where the source includes them). " +
           "Gain/fall is the yearly gain divided by the worst fall. Both halves: beat buying and holding on Sharpe in the first and in the second half of the period, the plain check that a rule is not one lucky stretch. " +
-          "16 rules are ranked here, so one may look good by luck alone. Past results do not promise future ones.";
+          rows.length - 1 + " rules are ranked here, so one may look good by luck alone. The two breadth rules use the S&P 500's own breadth on any chart. Past results do not promise future ones.";
         body.appendChild(note);
         body.querySelectorAll("th[data-rs]").forEach(function (th) { th.onclick = function () { state.rank.sort = th.getAttribute("data-rs"); saveState(); render(); }; });
       });
@@ -924,8 +946,90 @@
     rows.forEach(function (r, i) { g.fillStyle = cols[i % cols.length]; g.fillRect(lx, ly - 7, 10, 3); g.fillStyle = C.text; g.fillText(r.n, lx + 14, ly - 3); ly += 13; });
   }
 
+  /* ------------------------------------------------------------------ scoring model view (Bloomberg STDY / TSIG / BT) */
+  var LEVELS = [[-34, "-34"], [0, "0"], [20, "+20"], [34, "+34"], [50, "+50"], [67, "+67"], [100, "+100 (all agree)"]];
+  function triedKey(sym) { return "jh-stdy-tried:" + new Date().toISOString().slice(0, 10) + ":" + bare(sym); }
+  function tried(sym, sig) {
+    try { var k = triedKey(sym), t = JSON.parse(sessionStorage.getItem(k) || "[]"); if (sig && t.indexOf(sig) < 0) { t.push(sig); sessionStorage.setItem(k, JSON.stringify(t)); } return t.length; } catch (e) { return 1; }
+  }
+  function modelControls() {
+    var s = state.model, J = window.JHBtst, picks = String(s.picks || "").split(",");
+    var boxes = J ? J.STUDIES.map(function (st) { return "<label style='white-space:nowrap;margin-right:8px'><input type=checkbox data-stdy=" + st.id + (picks.indexOf(st.id) >= 0 ? " checked" : "") + "> " + esc(st.n) + "</label>"; }).join("") : "Loading the studies…";
+    return "<div style='width:100%;line-height:1.9'>" + boxes + "</div>" +
+      "Invested while the score is at least <select data-pvk=model.level>" + LEVELS.map(function (o) { return "<option value=" + o[0] + (s.level === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>" +
+      " Period <select data-pvk=model.years>" + [[0, "All history"], [20, "20Y"], [10, "10Y"], [5, "5Y"]].map(function (o) { return "<option value=" + o[0] + (s.years === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>";
+  }
+  function runModel(body, my) {
+    var sym = activeSym();
+    return needBtst().then(function (J) {
+      if (panel && my === seq && !panel.querySelector("[data-stdy]")) { var c = panel.querySelector(".pvc"); if (c) { c.innerHTML = modelControls(); bindControls(); } }
+      return Promise.all([loadBars(sym), needBreadth()]).then(function (got) {
+        if (!panel || my !== seq) return;
+        var X = got[1] && window.JHBreadth ? J.breadthOn(got[0], got[1], window.JHBreadth.mapBars) : null;
+        var picks = String(state.model.picks || "").split(",").filter(Boolean);
+        var M = J.model(got[0], picks, state.model.level, state.model.years || 0, X, 7);
+        if (M.error) throw new Error(M.error);
+        var n = tried(sym, M.studies.join("+") + "@" + M.level + "/" + (state.model.years || 0));
+        var pc = function (x) { return pct(x, 1); };
+        var verdict = M.beat && M.luck <= 0.05 ? "Beat holding in both halves, and luck did as well only " + Math.round(M.luck * 100) + " times in 100" :
+          M.beat ? "Beat holding in both halves, but luck did as well " + Math.round(M.luck * 100) + " times in 100" : "Did not beat holding in both halves";
+        var html = "<div class=pvtiles data-model=1>" +
+          tile("Score now", (M.now > 0 ? "+" : "") + Math.round(M.now) + (M.inNow ? " · invested" : " · in cash")) +
+          tile("Yearly gain", pc(M.s.cagr) + " (holding " + pc(M.bh.cagr) + ")") +
+          tile("Worst fall", pc(M.s.dd) + " (holding " + pc(M.bh.dd) + ")") +
+          tile("Sharpe", f2(M.s.sharpe) + " (holding " + f2(M.bh.sharpe) + ")") +
+          tile("Invested", Math.round(M.s.exposure * 100) + "% of days") +
+          tile("Luck test", Math.round(M.luck * 100) + " in 100") + "</div>" +
+          "<div class=pvnote data-verdict=1 style='font-size:12px;color:" + (M.beat && M.luck <= 0.05 ? C.green : C.amber) + "'>" + esc(verdict) + ". " + dstr(M.from) + " to " + dstr(M.to) + ", " + M.studies.length + " studies.</div>";
+        body.innerHTML = html;
+        drawModel(body, M);
+        var note = document.createElement("div"); note.className = "pvnote";
+        note.textContent = "Each study votes +1, 0 or -1 every day; the score is their average (-100 to +100). Long or in cash, decided at each close, 5 basis points a trade. " +
+          "Luck test: the model's own days in and out, slid to 300 random other starting points; the share that did as well is the chance it was luck. " +
+          "You have tried " + n + (n === 1 ? " model" : " models") + " on " + bare(sym) + " today" + (n > 1 ? ": with " + n + " tried, about " + Math.max(1, Math.round(n * 0.05)) + " would pass a 5-in-100 luck bar by chance alone, so trust a model you chose before looking more than the best of many." : ".");
+        body.appendChild(note);
+      });
+    });
+  }
+  function bindModel() {
+    if (!panel) return;
+    panel.querySelectorAll("[data-stdy]").forEach(function (cb) {
+      cb.onchange = function () {
+        var on = [].slice.call(panel.querySelectorAll("[data-stdy]")).filter(function (x) { return x.checked; }).map(function (x) { return x.getAttribute("data-stdy"); });
+        state.model.picks = on.join(","); saveState(); render();
+      };
+    });
+  }
+  function drawModel(body, M) {
+    var P = canvasIn(body, isPhone() ? 220 : 260), g = P.g, w = P.w, h = P.h, pad = { l: 46, r: 10, t: 10, b: 22 }, mid = pad.t + (h - pad.t - pad.b) * 0.62;
+    var i0 = M.t.indexOf(M.from), i1 = M.t.length - 1; if (i0 < 0) i0 = 0;
+    var t0 = M.t[i0], t1 = M.t[i1];
+    function X(t) { return pad.l + (t - t0) / (t1 - t0) * (w - pad.l - pad.r); }
+    var i, lo = 1, hi = 1;
+    var curveM = M.s.curve, curveB = M.bh.curve;
+    curveM.concat(curveB).forEach(function (p) { if (p[1] > 0) { lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); } });
+    var L0 = Math.log(lo), L1 = Math.log(hi || 1.0001);
+    function Y(v) { return pad.t + (L1 - Math.log(v)) / ((L1 - L0) || 1) * (mid - pad.t - 6); }
+    g.font = "10px system-ui"; g.fillStyle = C.dim;
+    [[curveB, C.amber, "Buy and hold"], [curveM, C.green, "Model"]].forEach(function (c, k) {
+      g.strokeStyle = c[1]; g.lineWidth = k ? 1.6 : 1.1; g.beginPath();
+      c[0].forEach(function (p, j) { var x = X(p[0]), y = Y(Math.max(p[1], lo)); if (j) g.lineTo(x, y); else g.moveTo(x, y); }); g.stroke();
+      g.fillStyle = c[1]; g.fillRect(pad.l + 6, pad.t + 6 + k * 13, 10, 3); g.fillStyle = C.text; g.fillText(c[2], pad.l + 20, pad.t + 10 + k * 13);
+    });
+    var top = mid + 4, bot = h - pad.b;
+    function YS(v) { return top + (100 - v) / 200 * (bot - top); }
+    g.strokeStyle = C.grid; g.beginPath(); g.moveTo(pad.l, YS(0)); g.lineTo(w - pad.r, YS(0)); g.stroke();
+    g.strokeStyle = "rgba(240,180,41,.6)"; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(pad.l, YS(M.level)); g.lineTo(w - pad.r, YS(M.level)); g.stroke(); g.setLineDash([]);
+    g.fillStyle = C.dim; g.fillText("Score", 4, YS(0) + 3); g.fillText("+100", 4, YS(100) + 8); g.fillText("-100", 4, YS(-100));
+    var step = Math.max(1, Math.floor((i1 - i0) / Math.max(200, w)));
+    for (i = i0; i <= i1; i += step) { var v = M.score[i]; g.fillStyle = M.pos[i] ? "rgba(34,197,94,.55)" : "rgba(239,68,68,.35)"; var y0 = YS(0), y = YS(v); g.fillRect(X(M.t[i]), Math.min(y0, y), Math.max(1, (w - pad.l - pad.r) / ((i1 - i0) / step)), Math.abs(y - y0) || 1); }
+    var y0b = new Date(t0 * 1000).getUTCFullYear(), y1b = new Date(t1 * 1000).getUTCFullYear(), stp = Math.max(1, Math.ceil((y1b - y0b) / 8));
+    g.fillStyle = C.dim; for (var yy = y0b + 1; yy <= y1b; yy += stp) g.fillText(String(yy), X(Date.UTC(yy, 0, 1) / 1000) - 12, h - 6);
+    P.cv.setAttribute("data-model-points", String(curveM.length));
+  }
+
   /* ------------------------------------------------------------------ menus */
-  var ADD = [["rrg", "Rotation graph (RRG)"], ["seag", "Seasonal years (SEAG)"], ["hra", "Regression (HRA)"], ["rank", "Strategy ranking (BTST)"]];
+  var ADD = [["rrg", "Rotation graph (RRG)"], ["seag", "Seasonal years (SEAG)"], ["hra", "Regression (HRA)"], ["rank", "Strategy ranking (BTST)"], ["model", "Scoring model (STDY)"]];
   function addMenuButtons(root) {
     var nodes = root.querySelectorAll ? root.querySelectorAll("button[data-d=season]") : [];
     Array.prototype.forEach.call(nodes, function (sb) {

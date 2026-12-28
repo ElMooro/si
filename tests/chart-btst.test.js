@@ -35,7 +35,7 @@ test('a rule that is out of the market during a fall avoids it', () => {
 test('every rule runs, ranks by gain per worst fall, and too few bars give a plain error', () => {
   const d = bars(1500, (i) => 100 + 10 * Math.sin(i / 40) + i * 0.05);
   const R = J.rank(d, 0);
-  assert.strictEqual(R.rows.length, J.RULES.length);
+  assert.strictEqual(R.rows.length, J.RULES.filter((r) => !r.needs).length);   // breadth rules wait for the breadth history
   for (let i = 1; i < R.rows.length; i++) assert.ok((R.rows[i - 1].s.mar || -9) >= (R.rows[i].s.mar || -9));
   assert.ok(/at least 300/.test(J.rank(bars(100, () => 1)).error));
   const r5 = J.rank(d, 2);
@@ -48,4 +48,57 @@ test('the chart offers it in the Analysis menu and GO RANK', () => {
   assert.ok(pv.includes('/jh-chart-btst.js?v='));
   const go = fs.readFileSync(path.join(__dirname, '..', 'jh-chart-bbgo.js'), 'utf8');
   assert.ok(go.includes('{ id: "RANK"') && go.includes('pv: "rank"'));
+});
+
+// next batch, same ask: two breadth rules in the ranking, and the scoring model (Bloomberg STDY / TSIG / BT)
+function fakeX(L, sigAt) {
+  const X = { mco: [], p200: [], sigMco: new Array(L).fill(false), sigP200: new Array(L).fill(false), from: 0 };
+  for (let i = 0; i < L; i++) { X.mco.push(i % 100 < 50 ? 50 : -50); X.p200.push(60); }
+  sigAt.forEach((i) => { X.sigMco[i] = true; });
+  return X;
+}
+
+test('a breadth rule holds 63 days after its signal and is judged only once the history exists', () => {
+  const d = bars(1500, (i) => 100 + i * 0.05);
+  const X = fakeX(1500, [400, 1000]); X.from = 300;
+  const R = J.rank(d, 0, ['bh', 'bmco'], X);
+  const r = R.rows.find((x) => x.id === 'bmco');
+  assert.ok(r, 'breadth rule ranked');
+  assert.strictEqual(r.since, d[300].time);
+  // 2 x 63 days in, of 1199 judged days
+  assert.ok(Math.abs(r.s.exposure - 126 / 1199) < 0.01, String(r.s.exposure));
+  assert.strictEqual(J.rank(d, 0, ['bmco']).rows.length, 0);
+});
+
+test('the scoring model averages its studies, follows the level, and grades luck', () => {
+  const d = bars(1500, (i) => 100 + 10 * Math.sin(i / 40) + i * 0.05);
+  const M = J.model(d, ['t200', 'mom'], 100, 0, null, 7);
+  assert.ok(!M.error, M.error);
+  const i = 900;
+  assert.strictEqual(M.pos[i], M.score[i] >= 100 ? 1 : 0);
+  assert.ok(M.score.every((x) => x >= -100 && x <= 100));
+  assert.ok(M.luck >= 0 && M.luck <= 1);
+  assert.strictEqual(M.studies.join(), 't200,mom');
+  // a breadth study without the breadth history is left out, so nothing picked gives a plain error
+  assert.ok(/pick at least one/.test(J.model(d, ['bmco'], 0, 0, null).error));
+  const B = J.model(d, ['bmco'], 0, 0, fakeX(1500, []), 7);
+  assert.strictEqual(B.pos[1000], 1); assert.strictEqual(B.pos[1060], 0);
+  // the same picks give the same luck number every time (repeatable)
+  assert.strictEqual(J.model(d, ['t200', 'mom'], 100, 0, null, 7).luck, M.luck);
+});
+
+test('a model that holds always equals buying and holding, and luck cannot tell them apart', () => {
+  const d = bars(1500, (i) => 100 * Math.pow(1.0004, i) * (1 + 0.02 * Math.sin(i / 7)));
+  const M = J.model(d, ['t200'], -100, 0, null, 7);
+  assert.strictEqual(M.s.exposure, 1);
+  assert.ok(Math.abs(M.s.cagr - M.bh.cagr) < 1e-3);
+  assert.strictEqual(M.luck, 1);
+});
+
+test('the chart offers the scoring model in the Analysis menu and GO STDY', () => {
+  const pv = fs.readFileSync(path.join(__dirname, '..', 'jh-chart-proviews.js'), 'utf8');
+  assert.ok(pv.includes('["model", "Scoring model (STDY)"]'));
+  assert.ok(pv.includes('/jh-chart-breadth.js?v='));
+  const go = fs.readFileSync(path.join(__dirname, '..', 'jh-chart-bbgo.js'), 'utf8');
+  assert.ok(go.includes('{ id: "STDY"') && go.includes('pv: "model"'));
 });
