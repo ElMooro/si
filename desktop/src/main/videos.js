@@ -206,7 +206,7 @@ function due(queue, now = Date.now()) {
 // The list a phone (or a page closed too early) left behind: looked at every few minutes through one of the site's own open pages,
 // which is where the owner's sign-in lives. exec(js) runs in such a page.
 class VideoQueue {
-  constructor({ videos, exec, log, session = async () => null, everyMs = 10 * 60 * 1000, freeGb = () => 99, diskGb = () => 99, settleMs = 8000 }) { Object.assign(this, { videos, exec, log, session, everyMs, freeGb, diskGb, settleMs }); this.busy = false; this.own = null; this.pc = require('crypto').randomBytes(4).toString('hex'); this.told = ''; this.toldAt = 0; }
+  constructor({ videos, exec, log, session = async () => null, everyMs = 10 * 60 * 1000, freeGb = () => 99, away = () => false, diskGb = () => 99, settleMs = 8000 }) { Object.assign(this, { videos, exec, log, session, everyMs, freeGb, away, diskGb, settleMs }); this.busy = false; this.own = null; this.pc = require('crypto').randomBytes(4).toString('hex'); this.told = ''; this.toldAt = 0; }
   start() { this.first = setTimeout(() => this.look(), 60 * 1000); this.timer = setInterval(() => this.look(), this.everyMs); }
   stop() { clearTimeout(this.first); clearInterval(this.timer); }
   async call(method, body, query = '') {
@@ -243,8 +243,8 @@ class VideoQueue {
     if (this.videos.room(true)) return wait(this.videos.room(true));
     this.videos.claim(true);                                                                    // the coding practice lets go of its memory first
     try {
-      for (let i = 0; i < 5 && this.freeGb() < FREE_GB; i++) await sleep(this.settleMs);
-      if (this.freeGb() < FREE_GB) { this.log(`video check waits: ${this.freeGb().toFixed(1)} GB of memory free`); return await wait('memory'); }
+      for (let i = 0; i < 5 && this.freeGb() < (this.away() ? AWAY_GB : FREE_GB); i++) await sleep(this.settleMs);
+      if (this.freeGb() < (this.away() ? AWAY_GB : FREE_GB)) { this.log(`video check waits: ${this.freeGb().toFixed(1)} GB of memory free`); return await wait('memory'); }
       await this.hear(v);
     } finally { this.videos.claim(false); }
   }
@@ -258,7 +258,9 @@ class VideoQueue {
     const s = await this.call('PUT', { check: c }); this.log(`video check ${c.second ? c.doubts.length + ' places, ' + Math.round(c.agree * 1000) / 10 + '% the same' : c.why} ${s && s.status}`);
   }
 }
-const FREE_GB = 2.6;                                                                            // what both speech models need, with a little left for the rest
+// What has to be free before both speech models start. They take 2.7 GB at most (measured in the test); Windows makes room for the rest by putting
+// aside programs nobody looks at (measured by the coding practice, desktop/README.md), and more so while he is away.
+const FREE_GB = 1.8, AWAY_GB = 1.2;
 // which videos still wait for their second reading: at most three tries each, hours apart, the newest video first
 const unchecked = (videos, now = Date.now()) => (videos || []).filter((v) => v && ID.test(v.id) && !(v.check && v.check.level === 2) && (!v.check || !v.check.tries || (v.check.tries < 3 && now - v.check.at > 6 * 3600 * 1000)) && /^en|^$/.test(String(v.lang || '').toLowerCase()));
 const passages = (lines, list) => list.map((d) => ({ ...d, passage: Check.passage(String(lines[d.line][1]), d.from, d.to, 300) }));

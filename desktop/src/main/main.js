@@ -1066,7 +1066,7 @@ app.whenReady().then(async () => {
   });
   const doorSession = async () => { const r = await door.post('/_door/link/open', { name: require('node:os').hostname(), session: true }); return (r && r.body && r.body.linked === true && r.body.session) || null; };
   videoQueue = new VideoQueue({
-    videos, log, freeGb: () => require('node:os').freemem() / 1073741824,
+    videos, log, freeGb: () => require('node:os').freemem() / 1073741824, away: () => powerMonitor.getSystemIdleTime() > 600,
     diskGb: () => { try { const d = require('node:fs').statfsSync(app.getPath('userData')); return d.bavail * d.bsize / 1073741824; } catch (e) { return 99; } },
     exec: (js) => { const t = chartPage(); return t ? t.view.webContents.executeJavaScript(js, true) : null; },
     // the chart holds no sign-in, or an old one: this allowed computer gets one from the door, for this list alone

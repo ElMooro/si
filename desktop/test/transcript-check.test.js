@@ -49,7 +49,7 @@ test('which videos are listened to again: not the checked ones, not other langua
 const { VideoQueue } = require('../src/main/videos');
 const line = (o = {}) => {
   const sent = [], heavy = [], V = { better: false, claimed: false, room: () => o.room || '', bringLarge: async (f) => { if (f) f({ got: 5, size: 9 }); if (o.broken) throw new Error('line'); }, claim(x) { heavy.push(x); }, read: async (id, w, on) => { assert.equal(w.listen, 'only'); assert.equal(heavy.at(-1), true, 'the others let go first'); on({ stage: 'listening', heard: 5, length: 30 }); on({ stage: 'held', why: 'assistant' }); return { stage: 'done', by: 'parakeet', lang: 'en', segs: R, second: R }; } };
-  const q = new VideoQueue({ videos: V, log: () => {}, exec: () => null, settleMs: 1, freeGb: () => (o.free === undefined ? 9 : o.free), ...(o.disk === undefined ? {} : { diskGb: () => o.disk }) });
+  const q = new VideoQueue({ videos: V, log: () => {}, exec: () => null, settleMs: 1, freeGb: () => (o.free === undefined ? 9 : o.free), away: () => !!o.away, ...(o.disk === undefined ? {} : { diskGb: () => o.disk }) });
   q.call = async (m, b, query) => { if (m === 'PUT') { sent.push(b); return { ok: true }; } return { ok: true, doc: query ? { video: { id: 'abcdefghi_1', seconds: 30, how: 'captions', auto: false }, lines: L } : { queue: [], better: o.better !== false, work: o.work || null, videos: [{ id: 'abcdefghi_1', lang: 'en-US', check: { level: 1, tries: 0, at: 1 } }] } }; };
   return { q, sent, heavy };
 };
@@ -58,7 +58,8 @@ test('the check fetches the model, takes the memory for itself, tells where it i
   assert.deepEqual(x.sent.map((b) => (b.at ? b.at.stage + (b.at.why ? ':' + b.at.why : '') : Object.keys(b)[0])), ['fetching', 'listening', 'waiting:assistant', 'check']); assert.equal(x.sent.at(-1).check.second, 'Parakeet and Whisper base');
 });
 test('without his yes, without memory, while the assistant answers or another computer is at it, nothing is listened to', async () => {
-  for (const [o, why] of [[{ better: false }, null], [{ free: 1 }, 'memory'], [{ room: 'assistant' }, 'assistant'], [{ disk: 1 }, 'disk'], [{ broken: true }, 'download'], [{ work: { pc: 'other', stage: 'listening', at: Date.now() } }, null]]) {
+  const y = line({ free: 1.3, away: true }); await y.q.look(); assert.ok(y.sent.some((b) => b.check), 'while he is away less has to be free');
+  for (const [o, why] of [[{ better: false }, null], [{ free: 1.3 }, 'memory'], [{ free: 1, away: true }, 'memory'], [{ free: 1 }, 'memory'], [{ room: 'assistant' }, 'assistant'], [{ disk: 1 }, 'disk'], [{ broken: true }, 'download'], [{ work: { pc: 'other', stage: 'listening', at: Date.now() } }, null]]) {
     const x = line(o); await x.q.look(); assert.ok(!x.sent.some((b) => b.check), JSON.stringify(o)); assert.equal((x.sent.filter((b) => b.at && b.at.stage === 'waiting').at(-1) || { at: {} }).at.why || null, why); assert.notEqual(x.heavy.at(-1), true);
   }
 });
