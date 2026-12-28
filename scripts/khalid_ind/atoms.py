@@ -5,6 +5,8 @@ looking at it (its level, its change over some days, how far it is off its high)
 good way. That keeps every indicator readable, lets a machine write new ones safely, and lets the words be made from the formula."""
 from __future__ import annotations
 
+from bisect import bisect_left, bisect_right
+
 import numpy as np
 
 # name: (series ids tried in order, plain name, unit: "price" = change in percent, "rate" = change in points, days before it is stale)
@@ -143,9 +145,7 @@ class Desk:
                 with np.errstate(all="ignore"):
                     y = x - b if rate else (x / np.where(b > 0, b, np.nan) - 1) * 100
             else:
-                import pandas as pd
-                r = pd.Series(x).rolling(n, min_periods=int(n * .8))
-                b = {"off_high": r.max, "off_low": r.min, "vs_avg": r.mean}[p["op"]]().to_numpy()
+                b = rolling(x, n, {"off_high": "max", "off_low": "min", "vs_avg": "mean"}[p["op"]])
                 with np.errstate(all="ignore"):
                     y = x - b if rate else (x / np.where(b > 0, b, np.nan) - 1) * 100
             self._p[k] = y
@@ -160,12 +160,38 @@ class Desk:
 LEARN = 504                      # two years of readings before a part may speak
 
 
+def rolling(x, n, how):
+    """the highest, lowest or average reading of the last n days; at least four fifths of them must be known."""
+    ok = np.isfinite(x)
+    c = np.append(0, np.cumsum(ok))
+    lo = np.maximum(np.arange(len(x)) - n + 1, 0)
+    k = c[1:] - c[lo]
+    if how == "mean":
+        t = np.append(0, np.cumsum(np.where(ok, x, 0)))
+        out = (t[1:] - t[lo]) / np.maximum(k, 1)
+    else:
+        big = np.inf if how == "min" else -np.inf
+        w = np.lib.stride_tricks.sliding_window_view(np.append(np.full(n - 1, big), np.where(ok, x, big)), n)
+        out = w.min(1) if how == "min" else w.max(1)
+    return np.where(k >= int(n * .8), out, np.nan)
+
+
 def place(y):
-    import pandas as pd
-    s = pd.Series(y)
-    ok = s.notna()
-    r = s[ok].expanding(LEARN).rank(pct=True) * 100
-    return r.reindex(s.index).to_numpy()
+    """where each day's value stands among all values up to that day, 0 to 100 (ties share their place)."""
+    i = np.flatnonzero(np.isfinite(y))
+    out = np.full(len(y), np.nan)
+    if len(i) < LEARN:
+        return out
+    v = y[i]
+    seen, r = [], np.empty(len(v))
+    for j, z in enumerate(v.tolist()):
+        a, b = bisect_left(seen, z), bisect_right(seen, z)
+        r[j] = (a + b) / 2 + 1                 # b - a earlier days had the same value
+        seen.insert(b, z)
+    r = r / np.arange(1, len(v) + 1) * 100
+    r[:LEARN - 1] = np.nan
+    out[i] = r
+    return out
 
 
 def blend(desk, g):
