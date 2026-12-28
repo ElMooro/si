@@ -70,7 +70,7 @@
   function seed(k, id, n) { read(); if (B.has(k, id) || !clean(n)) return; write(put(D, k, id, n, 1)); push(); }
   function css() {
     if (doc.getElementById("jhn-css")) return; var s = doc.createElement("style"); s.id = "jhn-css";
-    s.textContent = ".jhn-f{display:block;width:100%;box-sizing:border-box}.jhn-f input{width:100%;box-sizing:border-box;background:#000;color:#fff;border:1px solid #f0a92c;border-radius:5px;font:inherit;font-size:max(13px,1em);padding:5px 7px;outline:0}.jhn-f i{display:flex;gap:6px;margin-top:4px;font-style:normal}" +
+    s.textContent = ".jhn-f{display:block;width:100%;box-sizing:border-box}.jhn-f input{width:100%;box-sizing:border-box;background:#000;color:#fff;border:1px solid #f0a92c;border-radius:5px;font:inherit;font-size:max(13px,1em);padding:5px 7px;outline:0}.jhn-f i{display:flex;gap:6px;margin-top:4px;font-style:normal;flex-wrap:wrap}" +
       ".jhn-f button{flex:none;border:1px solid #3a3f4b;border-radius:5px;background:#1a1d24;color:#dfe2e8;font:600 11px/1 Inter,system-ui,sans-serif;padding:6px 8px;cursor:pointer}.jhn-f button[data-j=ok]{background:#f0a92c;border-color:#f0a92c;color:#111}@media(pointer:coarse){.jhn-f input{font-size:16px;padding:8px}.jhn-f button{padding:10px 12px;font-size:13px}}";
     doc.head.appendChild(s);
   }
