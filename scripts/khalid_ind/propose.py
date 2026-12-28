@@ -20,7 +20,9 @@ NAMES = {"netliq": "netliq", "spx": "spx", "spy": "spx", "ndx": "ndx", "rut": "s
          "xlu": "utilities", "sox": "semis", "xle": "energy", "xhb": "homes", "efa": "abroad", "dji": "spx", "ci_loans": "business", "xlk": "tech", "xlv": "health", "xlb": "materials", "hyg": "junk", "lqd": "corporate", "natgas": "gas", "dax": "dax", "eur": "eur", "gbp": "gbp", "mort30": "mortgage", "sloos": "lending", "ief": "bond", "tlt": "longbond", "gold": "gold", "silver": "silver", "copper": "copper", "oil": "oil", "btc": "btc", "dxy": "dxy", "broad": "dxy",
          "jpy": "jpy", "aud": "aud", "krw": "krw", "cny": "cny", "chf": "chf", "tb3": "y3m", "dgs3mo": "y3m", "dgs2": "y2", "dgs5": "y5", "dgs10": "y10", "dgs30": "y30", "dff": "fed", "effr": "fed", "real10": "real10",
          "bei10": "hopes", "hy": "hy", "ccc": "ccc", "ig": "ig", "vix": "vix", "move": "bondvol", "walcl": "fedassets", "tga": "tga", "rrp": "rrp", "reserves": "reserves", "claims": "claims", "loans": "credit",
-         "t10y2y": "y10-y2", "t10y3m": "y10-y3m", "ted": "cp"}
+         "t10y2y": "y10-y2", "t10y3m": "y10-y3m", "ted": "cp",
+         "margin": "margin", "cape": "cape", "jgb10": "jgb", "bund": "bund", "btp": "btp", "swaplines": "swap", "discount": "window", "moneyfunds": "hideout", "deposits": "deposits", "mxn": "mxn", "foreign_ust": "custody",
+         "sloos": "lending", "mort30": "mortgage", "eth": "eth"}
 YEARLY = {"cpi": "cpi", "core_cpi": "corecpi", "permit": "permits", "houst": "starts", "indpro": "output", "neworder": "orders", "retail": "sales", "m2": "m2", "umcsent": "mood", "unrate": "jobless", "payems": "jobs"}
 CLAIMS = {
     "dip": {"of": "spx", "what": "fall5", "n": 63, "dir": 1},
@@ -68,9 +70,10 @@ def parts_of(expr):
     out, e = [], expr.replace("ratio(", "(")
     e = re.sub(r"\(\s*walcl\s*-\s*tga\s*-\s*rrp\s*\*\s*1000\s*\)", "netliq", e)
     e = re.sub(r"\(\s*1\s*/\s*([a-z]+)\s*\)", r"1/\1", e)
-    for m in re.finditer(r"\brank\(\s*1/(jpy|cny|krw|chf)\s*,\s*\d+\s*\)\s*(>=|<=|>|<)", e):
+    e = re.sub(r"\b(pct|chg|from_hi|from_lo|rank)\(\s*\(\s*([a-z][a-z0-9_]*\s*[/-]\s*[a-z][a-z0-9_]*)\s*\)", r"\1(\2", e)
+    for m in re.finditer(r"\brank\(\s*1/(jpy|cny|krw|chf|mxn)\s*,\s*\d+\s*\)\s*(>=|<=|>|<)", e):
         out.append({"x": NAMES[m.group(1)], "op": "vs_avg", "n": 504, "want": -1 if m.group(2)[0] == ">" else 1})
-    for m in re.finditer(r"\bfrom_hi\(\s*1/(jpy|cny|krw|chf)\s*,\s*(\d+)\s*\)\s*>", e):
+    for m in re.finditer(r"\bfrom_hi\(\s*1/(jpy|cny|krw|chf|mxn)\s*,\s*(\d+)\s*\)\s*>", e):
         out.append({"x": NAMES[m.group(1)], "op": "off_low", "n": 504, "want": -1})
     for m in re.finditer(r"\bchg\(\s*yoy\(\s*" + N + r"\s*\)\s*,\s*(\d+)\s*\)\s*(>=|<=|>|<)", e):            # growth picking up or slowing
         x = YEARLY.get(m.group(1)) or NAMES.get(m.group(1))
@@ -82,7 +85,7 @@ def parts_of(expr):
         p = None if not x else {"x": x, "op": "level", "want": w} if A.unit(x) == "rate" else {"x": x, "op": "vs_avg", "n": 504, "want": w}
         out += [p] if p and A.good(p) else []
     e = re.sub(r"\brank\([^<>]*?,\s*\d+\s*\)", "0", e)
-    for m in re.finditer(r"\bpct\(\s*\(?\s*1\s*/\s*(jpy|cny|krw|chf)\s*\)?\s*,\s*(\d+)\s*\)\s*(>=|<=|>|<)", e):          # a currency against the dollar, turned round
+    for m in re.finditer(r"\bpct\(\s*\(?\s*1\s*/\s*(jpy|cny|krw|chf|mxn)\s*\)?\s*,\s*(\d+)\s*\)\s*(>=|<=|>|<)", e):          # a currency against the dollar, turned round
         out.append({"x": NAMES[m.group(1)], "op": "pct", "n": snap(m.group(2)), "want": -1 if m.group(3)[0] == ">" else 1})
     for rx, how in FORMS:
         for m in rx.finditer(e):
