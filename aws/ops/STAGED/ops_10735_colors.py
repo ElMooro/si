@@ -21,6 +21,8 @@ def main():
         hit = {}
         if isinstance(tags, dict):
             for k, v in tags.items():
+                if isinstance(v, dict) and isinstance(v.get("s"), list):
+                    v = v["s"]
                 if isinstance(v, list):
                     for t in v:
                         tt = t if isinstance(t, str) else (t.get("s") or t.get("t") or t.get("ticker") if isinstance(t, dict) else None)
