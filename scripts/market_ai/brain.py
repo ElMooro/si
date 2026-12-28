@@ -62,7 +62,7 @@ def own_file(what):
         i = [c.index(k) for k in ("day", "a200", "n200")]
         return [[Q.ds(r[i[0]]) if isinstance(r[i[0]], int) else str(r[i[0]])[:10], 100.0 * r[i[1]] / r[i[2]]] for r in d["rows"] if r[i[2]]]
     if what == "fails":
-        x, t = ((S.get("data/repo-lab.json") or {}).get("series") or {})["ft"], []
+        x, t = ((S.get("data/repo-lab/history.json") or {}).get("series") or {})["ft"], []
         for g in [None] + x["gap"]:
             t.append(x["d0"] if g is None else t[-1] + g)
         return [[Q.ds(d), v] for d, v in zip(t, x["v"]) if v is not None]
