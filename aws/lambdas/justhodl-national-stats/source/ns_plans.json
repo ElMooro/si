@@ -16170,6 +16170,45 @@
      ]
     }
    ]
+  },
+  {
+   "slug": "ns-germany-ifo",
+   "name": "ifo Institute, Munich",
+   "country": "Germany",
+   "link": "https://www.ifo.de/en/ifo-time-series",
+   "terms": "Free for private information; the source named",
+   "gap": 1,
+   "group": "international",
+   "home": null,
+   "round": 3,
+   "reads": [
+    {
+     "k": "ifo_vintage",
+     "t": "vintage",
+     "u": "https://www.ifo.de/sites/default/files/facts/vintage/Germany-ifo-vintage.xlsx",
+     "c": "confidence",
+     "sheets": [
+      [
+       "climate|klima",
+       "climate",
+       "ifo Business Climate Germany (2015 = 100, seasonally adjusted)",
+       "index"
+      ],
+      [
+       "situation|lage",
+       "situation",
+       "ifo Business Situation Germany (2015 = 100, seasonally adjusted)",
+       "index"
+      ],
+      [
+       "expect|erwart",
+       "expectations",
+       "ifo Business Expectations Germany (2015 = 100, seasonally adjusted)",
+       "index"
+      ]
+     ]
+    }
+   ]
   }
  ]
 }

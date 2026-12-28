@@ -108,7 +108,8 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v2.13.6"   # v2.13.6: CRYPTOCAP:BTC / CRYPTOCAP:ETH from Coin Metrics market cap (equal to TradingView within 0.07% at the same moment, ops 10721)
+VERSION = "free-lanes.v2.14.0"   # v2.14.0: kind nasdaqgiw (Nasdaq Global Index Watch daily history, personal use), POL price and MATIC on-chain from Coin Metrics (ops 10726)
+# v2.13.6   # v2.13.6: CRYPTOCAP:BTC / CRYPTOCAP:ETH from Coin Metrics market cap (equal to TradingView within 0.07% at the same moment, ops 10721)
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -524,12 +525,14 @@ CM_MEASURE = {
     "MEDIANVOLUME": (["TxTfrValMedNtv"], None, "median transfer (native units)"),
     "HASHRATE": (["HashRate"], None, "hash rate (TH/s)"),
     "ATHDRAWDOWN": (["PriceUSD", "ReferenceRateUSD"], "drawdown", "drawdown from the all-time high (%)"),
+    "PRICEUSD": (["PriceUSD", "ReferenceRateUSD"], None, "price (USD)"),
 }
-CM_ASSET = {"BTC": "btc", "ETH": "eth", "USDT": "usdt", "USDC": "usdc", "MATIC": "matic", "CRV": "crv"}
+CM_ASSET = {"BTC": "btc", "ETH": "eth", "USDT": "usdt", "USDC": "usdc", "MATIC": "matic_eth", "CRV": "crv"}   # v2.14.0: Coin Metrics names the ERC-20 MATIC matic_eth
 CM_PREFIX = ("GLASSNODE:", "INTOTHEBLOCK:")
 # v2.13.6: TradingView's bitcoin and ether market value are price x circulating supply; Coin Metrics' daily CapMrktCurUSD
 # read at the same moment agreed within 0.07%, daily closes within 0.3% (ops 10721, 2026-12-23)
-CM_SAME = {"CRYPTOCAP:BTC": ("btc", "MARKETCAP"), "CRYPTOCAP:ETH": ("eth", "MARKETCAP")}
+CM_SAME = {"CRYPTOCAP:BTC": ("btc", "MARKETCAP"), "CRYPTOCAP:ETH": ("eth", "MARKETCAP"),
+           "CRYPTO:POLYGUSD": ("pol_eth", "PRICEUSD")}   # v2.14.0: POL (formerly MATIC) price, 0.0557 against TradingView 0.05573 (ops 10725/10726)
 
 
 def _cm_parts(tv_id):
@@ -636,6 +639,8 @@ def _alias_entry(tv_id):
     if k == "csi" and re.match(r"^[0-9A-Z]{6}$", str(e.get("code") or "")):
         return e
     if k == "stoxx" and re.match(r"^[A-Z0-9]{2,12}$", str(e.get("code") or "")):
+        return e
+    if k == "nasdaqgiw" and re.match(r"^[A-Z0-9_.]{2,20}$", str(e.get("id") or "")):
         return e
     if k == "cni" and re.match(r"^39\d{4}$", str(e.get("code") or "")):
         return e
@@ -816,6 +821,41 @@ def _http_h(url, headers, timeout=40):
     req = urllib.request.Request(url, headers=dict(UA, **headers))
     with urllib.request.urlopen(req, timeout=timeout) as h:
         return h.status, h.read()
+
+
+GIW = "https://indexes.nasdaqomx.com/Index/HistoryData"
+
+
+def _giw_points(index_id, first_year=1990):
+    """{date: (open, high, low, close)} for one Nasdaq Global Index Watch index, read in five-year pieces (newest first) until a
+    piece comes back empty."""
+    out, y = {}, datetime.now(timezone.utc).year
+    while y >= first_year:
+        a, b = max(first_year, y - 4), y
+        body = urllib.parse.urlencode({"id": index_id, "startDate": "%d-01-01T00:00:00.000" % a, "endDate": "%d-12-31T00:00:00.000" % b,
+                                       "timeOfDay": "EOD"}).encode()
+        req = urllib.request.Request(GIW, data=body, headers=dict(UA, **{"Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+                                                                         "X-Requested-With": "XMLHttpRequest",
+                                                                         "Referer": "https://indexes.nasdaqomx.com/Index/History/" + index_id}))
+        with urllib.request.urlopen(req, timeout=60) as h:
+            j = json.loads(h.read())
+        got = 0
+        for r in j.get("aaData") or []:
+            d, v = str(r.get("TradeDate") or r.get("TimeStamp") or "")[:10], r.get("Value")
+            if re.match(r"^\d{4}-\d{2}-\d{2}$", d) and isinstance(v, (int, float)):
+                hi, lo = r.get("High"), r.get("Low")
+                hi = hi if isinstance(hi, (int, float)) and hi >= v else v
+                lo = lo if isinstance(lo, (int, float)) and 0 < lo <= v else v
+                out[d] = (v, hi, lo, v)
+                got += 1
+        if not got:
+            break
+        y = a - 1
+    return out
+
+
+def _rows_ohlc(pts):
+    return [[d, o, h, l, c, 0] for d, (o, h, l, c) in sorted(pts.items())]
 
 
 def _rows(points, vols=None):
@@ -1207,6 +1247,8 @@ def _alias_fetch(e, s3=None, bucket=None):
         return _rows(sorted(pts.items()))
     if k == "cboe_vx":
         return _cboe_vx_front()
+    if k == "nasdaqgiw":                                          # v2.14.0: Nasdaq Global Index Watch, the index's own daily values
+        return _rows_ohlc(_giw_points(e["id"]))
     if k == "cboeq":
         st, raw = _http("https://cdn-api.cboe.com/api/global/delayed_quotes/charts/historical/_%s.json" % e["symbol"], timeout=55)
         j = json.loads(raw)

@@ -518,4 +518,29 @@ def grid(net, e):
     return grid_down(rows, e) if e.get("cols") else grid_across(rows, e)
 
 
-READ = {"kz": kz, "macau": macau, "buba": buba, "oil_bulletin": oil_bulletin, "uz": uz, "recs": recs, "saudi": saudi, "nz": nz, "sarb": sarb, "grid": grid}
+def ifo_vintage(net, e):
+    """ifo's real-time workbook (one sheet a measure, months down, one column a release): the newest release's value for every
+    month, i.e. the rightmost figure in each row.  `sheets` = [[sheet regex, id, name, unit], ...]."""
+    import zipfile
+    raw = net.get(e["u"], wall=200)
+    names = re.findall(r'<sheet\b[^>]*name="([^"]+)"', zipfile.ZipFile(io.BytesIO(raw)).read("xl/workbook.xml").decode("utf-8", "replace"))
+    out = []
+    for rx, sid, name, unit in e["sheets"]:
+        sh = next((n for n in names if re.search(rx, n, re.I)), None)
+        if not sh:
+            continue
+        obs = []
+        for r in book(raw, "^%s$" % re.escape(sh)):
+            if not r:
+                continue
+            p = N.period(r[0])
+            if not p:
+                continue
+            v = next((N.num(x) for x in reversed(r[1:]) if N.num(x) is not None), None)
+            if v is not None:
+                obs.append((p[0], v))
+        out.append({"id": sid, "name": name, "unit": unit, "freq": "M", "cat": e["c"], "obs": obs})
+    return N.finish(out)
+
+
+READ = {"kz": kz, "macau": macau, "buba": buba, "oil_bulletin": oil_bulletin, "uz": uz, "recs": recs, "saudi": saudi, "nz": nz, "sarb": sarb, "grid": grid, "ifo_vintage": ifo_vintage}
