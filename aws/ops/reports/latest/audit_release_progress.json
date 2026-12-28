@@ -1,14 +1,24 @@
 {
-  "observed_at": "2026-12-28T16:12:39.848298+00:00",
+  "observed_at": "2026-12-28T16:15:38.403500+00:00",
   "runs": [
+    {
+      "id": 52334500888,
+      "path": ".github/workflows/pages.yml",
+      "head_sha": "084cce1e0844c9b3ea37887257f718cb0b672cba",
+      "status": "pending",
+      "conclusion": null,
+      "created_at": "2026-12-28T16:14:54Z",
+      "updated_at": "2026-12-28T16:14:55Z",
+      "jobs": []
+    },
     {
       "id": 52333950898,
       "path": ".github/workflows/pages.yml",
       "head_sha": "a74ac9f8381be9b939cc19d4ee8eed033a6cff76",
-      "status": "pending",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "cancelled",
       "created_at": "2026-12-28T16:11:52Z",
-      "updated_at": "2026-12-28T16:11:54Z",
+      "updated_at": "2026-12-28T16:14:55Z",
       "jobs": []
     },
     {
@@ -89,65 +99,65 @@
             {
               "number": 7,
               "name": "Frontend + worker behavioural tests",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-28T16:09:23Z",
-              "completed_at": null
+              "completed_at": "2026-12-28T16:14:12Z"
             },
             {
               "number": 8,
               "name": "Public page source syntax and regression gate",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T16:14:12Z",
+              "completed_at": "2026-12-28T16:14:19Z"
             },
             {
               "number": 9,
               "name": "Required sovereign page dependency reaches the artifact",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T16:14:19Z",
+              "completed_at": "2026-12-28T16:14:20Z"
             },
             {
               "number": 10,
               "name": "Engine wiring registry must match what the pages declare (audit 2026-09-08 C-6)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T16:14:20Z",
+              "completed_at": "2026-12-28T16:14:20Z"
             },
             {
               "number": 11,
               "name": "Forbid [object Object] / undefined% literals in any page (page-gate, now blocking)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T16:14:20Z",
+              "completed_at": "2026-12-28T16:14:21Z"
             },
             {
               "number": 12,
               "name": "Offline build boundary regression gate",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T16:14:21Z",
+              "completed_at": "2026-12-28T16:14:21Z"
             },
             {
               "number": 13,
               "name": "Public artifact boundary regression",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-28T16:14:21Z",
+              "completed_at": "2026-12-28T16:14:21Z"
             },
             {
               "number": 14,
               "name": "Assemble lean site artifact",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-28T16:14:21Z",
               "completed_at": null
             },
             {
@@ -321,26 +331,6 @@
           ]
         }
       ]
-    },
-    {
-      "id": 52332666850,
-      "path": ".github/workflows/pages.yml",
-      "head_sha": "0fb55f0b948a3f28519c68f2093281245ff1d238",
-      "status": "completed",
-      "conclusion": "cancelled",
-      "created_at": "2026-12-28T16:04:54Z",
-      "updated_at": "2026-12-28T16:05:52Z",
-      "jobs": []
-    },
-    {
-      "id": 52332374421,
-      "path": ".github/workflows/pages.yml",
-      "head_sha": "189d0e50c98e8a59ed9fe8967c5ab71f6468a738",
-      "status": "completed",
-      "conclusion": "cancelled",
-      "created_at": "2026-12-28T16:03:17Z",
-      "updated_at": "2026-12-28T16:04:55Z",
-      "jobs": []
     },
     {
       "id": 34312891397,
