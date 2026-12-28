@@ -93,7 +93,7 @@ jobs:
         run: python3 -u scripts/market_ai/absorb.py work --shard ${{ matrix.shard }} --of ${{ strategy.job-total }} --minutes "$MINUTES" --since "$SINCE"
   keep:
     needs: [plan, work]
-    if: always() && (inputs.job == 'keep' || needs.plan.result == 'success' && needs.plan.outputs.shards != '[]' && needs.work.result != 'cancelled')
+    if: always() && (inputs.job == 'keep' || needs.plan.result == 'success' && needs.plan.outputs.shards != '[]')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:

@@ -57,10 +57,15 @@ def material(since=0):
     return out, why
 
 
-def waiting(mat, st):
+def so_far():
+    """{(note, fingerprint)} of all that was read: what is put together, and what machines have saved since, so that a run that was stopped
+    early costs no second reading."""
+    return {(k, v[0]) for name in [STATE] + [PART % i for i in range(8)] for k, v in ((S.get(name, S.PRIVATE) or {}).get("notes") or {}).items()}
+
+
+def waiting(mat, done):
     """what is new, changed, or was read by an older reader: his own notes before any video, then the newest first."""
-    done = st.get("notes") or {}
-    return sorted((m for m in mat if (done.get(m[0]) or [None])[0] != m[4]), key=lambda m: (m[2] != "video", m[1]), reverse=True)
+    return sorted((m for m in mat if (m[0], m[4]) not in done), key=lambda m: (m[2] != "video", m[1]), reverse=True)
 
 
 def machines(own, videos=0):
@@ -72,8 +77,7 @@ def machines(own, videos=0):
 
 def plan():
     mat, why = material()
-    st = S.get(STATE, S.PRIVATE) or {}
-    w = waiting(mat, st)
+    w = waiting(mat, so_far())
     k = int(arg("--machines", 0) or 0) or machines(*[sum(1 + len(m[3].split()) for m in w if (m[2] == "video") == v) for v in (False, True)])
     k = min(k, max(1, len(w))) if w else 0
     print("notes", len(mat), "videos", len({video(m[0]) for m in mat if m[2] == "video"}), "to read", len(w), "words", sum(len(m[3].split()) for m in w), "machines", k, why)
@@ -98,11 +102,9 @@ def blocks(todo, notes=240, words=8000):
 def work(i, n, minutes, since=0):
     t0 = time.time()
     mat, _ = material(since)
-    st = S.get(STATE, S.PRIVATE) or {}
     part = S.get(PART % i, S.PRIVATE) or {}
-    mine = [m for m in waiting(mat, st) if int(hashlib.sha1(m[0].encode()).hexdigest(), 16) % n == i]
-    have = {k: v for k, v in (part.get("notes") or {}).items()}
-    mine = [m for m in mine if (have.get(m[0]) or [None])[0] != m[4]]
+    mine = [m for m in waiting(mat, so_far()) if int(hashlib.sha1(m[0].encode()).hexdigest(), 16) % n == i]
+    have = dict(part.get("notes") or {})
     print("mine", len(mine), "already done", len(have), flush=True)
     out = dict(have)
     todo = []

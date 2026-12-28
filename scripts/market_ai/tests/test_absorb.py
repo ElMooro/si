@@ -113,7 +113,7 @@ class Kept(unittest.TestCase):
         self.assertEqual({k: ls["sums"][k] for k in ("total", "read", "left", "off", "with", "ideas", "testable")}, {"total": 3, "read": 3, "left": 0, "off": 1, "with": 2, "ideas": 2, "testable": 1})
         self.assertNotIn("SECRET", json.dumps(box) + said)
         with mock.patch.object(R, "Reader", side_effect=AssertionError("nothing new, no model")):
-            self.assertEqual(A.waiting([(n["id"], "", "note", n["text"], A.print_of(n["text"].replace("\ud83d", ""))) for n in self.NOTES], box[A.STATE]), [])
+            self.assertEqual(A.waiting([(n["id"], "", "note", n["text"], A.print_of(n["text"].replace("\ud83d", ""))) for n in self.NOTES], {(k, v[0]) for k, v in box[A.STATE]["notes"].items()}), [])
         more = self.NOTES[1:] + [{"id": "d", "created": 1636000000000, "text": "the dollar is strong, em falls"}]          # one deleted, one new
         self.run_all(box, more)
         self.assertEqual(box[A.LINKS]["links"][0]["n"], 2)
@@ -130,7 +130,7 @@ class Kept(unittest.TestCase):
         self.assertEqual((s["total"], s["read"], s["left"], s["videos"]["total"], s["videos"]["read"], s["videos"]["with"]), (3, 3, 0, 30, 30, 30))
         self.assertEqual([(d["read"], d["videos"]) for d in box[A.LINKS]["days"].values()], [(3, 30)])
         self.assertNotIn("WORDS", json.dumps(box) + said)
-        w = A.waiting([("yt-x-1", "2026-12-28", "video", "t", "h", 5), ("a", "2020-01-01", "note", "t", "h", 1), ("b", "2021-01-01", "note", "t", "h", 2)], {})
+        w = A.waiting([("yt-x-1", "2026-12-28", "video", "t", "h", 5), ("a", "2020-01-01", "note", "t", "h", 1), ("b", "2021-01-01", "note", "t", "h", 2)], set())
         self.assertEqual([m[0] for m in w], ["b", "a", "yt-x-1"])
 
     def test_machines_and_saves_fit_the_words(self):
@@ -200,6 +200,14 @@ class Videos(unittest.TestCase):
         self.assertIn("not all of his videos", why)
         self.assertEqual(self.read(self.store(100, down=(1,))[0])[0], [])
         self.assertEqual(len(self.read(self.store(100)[0], since=1700000000000 + 90 * 5000 - 1000)[0]), 21)     # the machines ask only for what is new
+
+
+class Stopped(unittest.TestCase):
+    def test_what_a_stopped_machine_saved_is_not_read_again_and_an_old_share_hides_no_change(self):
+        box = {A.STATE: {"notes": {"a": ["new", 0, [], "", 1, "note"]}}, A.PART % 5: {"notes": {"a": ["old", 0, [], "", 1, "note"], "b": ["hb", 0, [], "", 1, "note"]}}}
+        with mock.patch.object(S, "get", lambda k, *a, **q: box.get(k)):
+            w = A.waiting([(i, "", "note", "", h, 0) for i, h in (("a", "new"), ("b", "hb"), ("c", "hc"))], A.so_far())
+        self.assertEqual([m[0] for m in w], ["c"])
 
 
 class Quiet(unittest.TestCase):
