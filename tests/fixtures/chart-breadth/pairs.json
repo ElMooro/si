@@ -1,0 +1,21 @@
+{
+ "$comment": "Khalid, Dec 28 2026 14:18 UTC (\"keep working on adding proven trend reversal detection tools and top tools and bottom tools to my system that it doesnt have\"): seven S&P 500 breadth panes since 1998 (jh-chart-breadth.js, k brd, loaded on first use) and their MARKET BREADTH block in the Indicators menu. chart.html is unchanged. Peeled first inside peelInvert.",
+ "jh-chart-engine.js": {
+  "after": "a90d5093af125004f1f677e0c6eef09949710dfc00e78d39b579913f2efa8ab5",
+  "before": "8f5dc03733042a8ada862c84b4f16ae69064827a87f0bdaf4d41c9c1bc8f61c3",
+  "pairs": [
+   [
+    "    {id:\"xlag\",n:\"Laguerre RSI\",on:0,cat:\"Reversal\",k:\"revx\",c:\"#ff7043\"},\n    /* 2026-12-28 S&P 500 market breadth since 1998 (jh-chart-breadth.js, loaded on first use): members of each day, from the Sharadar history */\n    {id:\"xbmco\",n:\"McClellan oscillator (S&P 500 breadth)\",on:0,cat:\"Breadth\",k:\"brd\",c:\"#26a69a\"},\n    {id:\"xbp200\",n:\"% of S&P 500 above 200-day\",on:0,cat:\"Breadth\",k:\"brd\",c:\"#4fc3f7\"},\n    {id:\"xbp50\",n:\"% of S&P 500 above 50-day\",on:0,cat:\"Breadth\",k:\"brd\",c:\"#ab47bc\"},\n    {id:\"xbnhl\",n:\"New highs minus new lows (S&P 500)\",on:0,cat:\"Breadth\",k:\"brd\",c:\"#26a69a\"},\n    {id:\"xbadl\",n:\"Advance-decline line (S&P 500)\",on:0,cat:\"Breadth\",k:\"brd\",c:\"#42a5f5\"},\n    {id:\"xbtrin\",n:\"Arms index TRIN (S&P 500)\",on:0,cat:\"Breadth\",k:\"brd\",c:\"#ff7043\"},\n    {id:\"xbzbt\",n:\"Zweig breadth thrust gauge\",on:0,cat:\"Breadth\",k:\"brd\",c:\"#ffb300\"},\n",
+    "    {id:\"xlag\",n:\"Laguerre RSI\",on:0,cat:\"Reversal\",k:\"revx\",c:\"#ff7043\"},\n"
+   ],
+   [
+    "      else if(o.k===\"brd\"){ /* 2026-12-28 S&P 500 breadth panes, drawn by jh-chart-breadth.js (loaded the first time one is on) */\n        var BRd=(typeof window!==\"undefined\")&&window.JHBreadth, veBr=head.querySelector(\".osc-v\");\n        if(BRd&&typeof BRd.draw===\"function\"){ try{ var brPts=BRd.draw({c:c,d:d,o:o,head:head,out:oscSeries,sym:active,tf:tf}); if(brPts&&brPts.length) railPts=brPts; }catch(eBr){ if(veBr) veBr.textContent=\"could not draw\"; } }\n        else { if(veBr) veBr.textContent=\"loading\u2026\"; if(!window.__jhBrdLoading){ window.__jhBrdLoading=1; try{ var brs=document.createElement(\"script\"); brs.src=\"/jh-chart-breadth.js?v=20261228\"; brs.onload=function(){ try{ if(lastBars.length) paintOsc(lastBars); }catch(eBl){} }; brs.onerror=function(){ window.__jhBrdLoading=0; }; document.head.appendChild(brs); }catch(eBs){ window.__jhBrdLoading=0; } } }\n      }\n      else if(o.k===\"revx\"){ /* 2026-12-28 trend reversal tools, drawn by jh-chart-revx.js (loaded the first time one is on) */",
+    "      else if(o.k===\"revx\"){ /* 2026-12-28 trend reversal tools, drawn by jh-chart-revx.js (loaded the first time one is on) */"
+   ],
+   [
+    "      row(\"xlag\",\"Laguerre RSI (reference, no edge)\")+\n      \"<div class=lab>MARKET BREADTH (S&amp;P 500 MEMBERS SINCE 1998)</div>\"+\n      row(\"xbmco\",\"McClellan oscillator: back up through -80 (tested edge, bottoms)\")+\n      row(\"xbp200\",\"% above 200-day: back above 15% (tested edge, bottoms)\")+\n      row(\"xbp50\",\"% above 50-day (reference)\")+\n      row(\"xbnhl\",\"New highs minus new lows, High-Low index (reference)\")+\n      row(\"xbadl\",\"Advance-decline line and summation index\")+\n      row(\"xbtrin\",\"Arms index, TRIN 10-day (reference)\")+\n      row(\"xbzbt\",\"Zweig breadth thrust gauge (reference)\")+\n",
+    "      row(\"xlag\",\"Laguerre RSI (reference, no edge)\")+\n"
+   ]
+  ]
+ }
+}

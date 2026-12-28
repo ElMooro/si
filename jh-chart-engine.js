@@ -296,6 +296,14 @@
     {id:"xelder",n:"Elder Impulse",on:0,cat:"Reversal",k:"revx",c:"#26a69a"},
     {id:"xqqe",n:"QQE",on:0,cat:"Reversal",k:"revx",c:"#42a5f5"},
     {id:"xlag",n:"Laguerre RSI",on:0,cat:"Reversal",k:"revx",c:"#ff7043"},
+    /* 2026-12-28 S&P 500 market breadth since 1998 (jh-chart-breadth.js, loaded on first use): members of each day, from the Sharadar history */
+    {id:"xbmco",n:"McClellan oscillator (S&P 500 breadth)",on:0,cat:"Breadth",k:"brd",c:"#26a69a"},
+    {id:"xbp200",n:"% of S&P 500 above 200-day",on:0,cat:"Breadth",k:"brd",c:"#4fc3f7"},
+    {id:"xbp50",n:"% of S&P 500 above 50-day",on:0,cat:"Breadth",k:"brd",c:"#ab47bc"},
+    {id:"xbnhl",n:"New highs minus new lows (S&P 500)",on:0,cat:"Breadth",k:"brd",c:"#26a69a"},
+    {id:"xbadl",n:"Advance-decline line (S&P 500)",on:0,cat:"Breadth",k:"brd",c:"#42a5f5"},
+    {id:"xbtrin",n:"Arms index TRIN (S&P 500)",on:0,cat:"Breadth",k:"brd",c:"#ff7043"},
+    {id:"xbzbt",n:"Zweig breadth thrust gauge",on:0,cat:"Breadth",k:"brd",c:"#ffb300"},
     {id:"vsspx",n:"vs S&P 500",on:0,cat:"Stats",c:"#2962ff",h:136}
   ];
   var cqOscCache={};
@@ -4686,6 +4694,11 @@ else if(o.id==="rvol"){
         if(QT&&typeof QT.draw==="function"){ try{ var qtPts=QT.draw({c:c,d:d,o:o,head:head,out:oscSeries,sym:active,tf:tf}); if(qtPts&&qtPts.length) railPts=qtPts; }catch(eQt){ if(veQt) veQt.textContent="could not draw"; } }
         else if(veQt) veQt.textContent="loading…";
       }
+      else if(o.k==="brd"){ /* 2026-12-28 S&P 500 breadth panes, drawn by jh-chart-breadth.js (loaded the first time one is on) */
+        var BRd=(typeof window!=="undefined")&&window.JHBreadth, veBr=head.querySelector(".osc-v");
+        if(BRd&&typeof BRd.draw==="function"){ try{ var brPts=BRd.draw({c:c,d:d,o:o,head:head,out:oscSeries,sym:active,tf:tf}); if(brPts&&brPts.length) railPts=brPts; }catch(eBr){ if(veBr) veBr.textContent="could not draw"; } }
+        else { if(veBr) veBr.textContent="loading…"; if(!window.__jhBrdLoading){ window.__jhBrdLoading=1; try{ var brs=document.createElement("script"); brs.src="/jh-chart-breadth.js?v=20261228"; brs.onload=function(){ try{ if(lastBars.length) paintOsc(lastBars); }catch(eBl){} }; brs.onerror=function(){ window.__jhBrdLoading=0; }; document.head.appendChild(brs); }catch(eBs){ window.__jhBrdLoading=0; } } }
+      }
       else if(o.k==="revx"){ /* 2026-12-28 trend reversal tools, drawn by jh-chart-revx.js (loaded the first time one is on) */
         var RX=(typeof window!=="undefined")&&window.JHRevX, veRx=head.querySelector(".osc-v");
         if(RX&&typeof RX.draw==="function"){ try{ var rxPts=RX.draw({c:c,d:d,o:o,head:head,out:oscSeries,sym:active,tf:tf}); if(rxPts&&rxPts.length) railPts=rxPts; }catch(eRx){ if(veRx) veRx.textContent="could not draw"; } }
@@ -8101,6 +8114,14 @@ else if(o.id==="rvol"){
       row("xelder","Elder Impulse (reference, no edge)")+
       row("xqqe","QQE (reference, no edge)")+
       row("xlag","Laguerre RSI (reference, no edge)")+
+      "<div class=lab>MARKET BREADTH (S&amp;P 500 MEMBERS SINCE 1998)</div>"+
+      row("xbmco","McClellan oscillator: back up through -80 (tested edge, bottoms)")+
+      row("xbp200","% above 200-day: back above 15% (tested edge, bottoms)")+
+      row("xbp50","% above 50-day (reference)")+
+      row("xbnhl","New highs minus new lows, High-Low index (reference)")+
+      row("xbadl","Advance-decline line and summation index")+
+      row("xbtrin","Arms index, TRIN 10-day (reference)")+
+      row("xbzbt","Zweig breadth thrust gauge (reference)")+
       "<div class=lab>QUANT (HEDGE FUND TOOLS)</div>"+
       row("xmom","12-1 momentum (trend funds' signal)")+
       row("xmomy","12-1 momentum, change on a year")+

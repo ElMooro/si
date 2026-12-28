@@ -539,6 +539,17 @@ try {
     await chartJs("(function(){window.jhToggleIndicator('xcrsi',false);return 1})()");
   }
 
+  // ---- S&P 500 market breadth since 1998 (Khalid, 2026-12-28: "keep working on adding proven trend reversal detection tools and top tools and bottom tools"): seven panes, McClellan and the 200-day share are the tested bottom tools ----
+  {
+    const rows = await until(() => chartJs("(function(){if(!window.jhToggleIndicator)return '';var m=document.getElementById('menu');if(!(m&&m.className.indexOf('on')>=0)){var b=document.getElementById('btn-ind');if(b)b.click();m=document.getElementById('menu');}if(!m)return '';var l=[].filter.call(m.querySelectorAll('.lab'),function(x){return /MARKET BREADTH/.test(x.textContent)})[0];var ids=['xbmco','xbp200','xbp50','xbnhl','xbadl','xbtrin','xbzbt'].filter(function(id){return m.querySelector(\"[data-tog='\"+id+\"']\")});var b2=document.getElementById('btn-ind');if(m.className.indexOf('on')>=0&&b2)b2.click();return l?JSON.stringify(ids):''})()"), 120000, 3000);
+    check('Indicators menu has the MARKET BREADTH block with all seven panes', !!rows && JSON.parse(rows).length === 7, rows);
+    const mc = await until(() => chartJs("(function(){['xbmco','xbp200'].forEach(function(id){if(!window.jhIndicatorOn(id))window.jhToggleIndicator(id,true)});var a=document.querySelector(\".osc[data-oid='xbmco'] .osc-v\"),b=document.querySelector(\".osc[data-oid='xbp200'] .osc-v\");return a&&b&&/^McClellan oscillator /.test(a.textContent)&&/as of 20/.test(a.textContent)&&/tested edge/.test(b.textContent)&&/1998/.test(a.title||'')?a.textContent+' | '+b.textContent:''})()"), 90000, 1500);
+    check('McClellan and the 200-day breadth panes draw from the breadth history with their tested records', !!mc, mc);
+    await sleep(2000);
+    await windowShot('01k5-breadth');
+    await chartJs("(function(){['xbmco','xbp200'].forEach(function(id){window.jhToggleIndicator(id,false)});return 1})()");
+  }
+
   // ---- Quant tools (Khalid, 2026-12-19: "Test and add all 8"): the Quant icon line under the Turns icons turns each tool's pane on ----
   {
     const icons = await until(() => chartJs("(function(){var t=document.querySelector('#legend .jhfu-qt');if(!t||!window.JHQuant)return '';return JSON.stringify([].map.call(t.querySelectorAll('[data-q]'),function(x){return x.textContent}))})()"), 90000, 1500);
