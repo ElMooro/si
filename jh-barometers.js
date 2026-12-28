@@ -182,7 +182,7 @@ strip7(); behindAll(); asked(L); subjects(); together(); crashAll();
   }
   /* ---------- live prices for the rows on the screen: US stocks and funds from the session, the rest from the newest stored bar ---------- */
   var Q = {}, WANT = [], RUN = 0, SEEN = {}, EYE = null, NOT = /^(FRED|ECONOMICS|ECB|OECD|IMF|WB|WORLDBANK|BIS|BLS|BEA|EIA|EUROSTAT|DBNOMICS|LIB|FILE|COT3?|QUANDL|USI|GLASSNODE|INTOTHEBLOCK|FINRA):/i, US = /^(NASDAQ|NYSE|AMEX|ARCA|NYSEARCA|CBOE|BATS):([A-Z][A-Z.]{0,5})$/;
-  function priced(k) { return !NOT.test(k) && !formula(k); }
+  function priced(k) { return !NOT.test(k) && !formula(k) && k.indexOf(':') === k.lastIndexOf(':') && !/^[\d.]+[-+*\/]/.test(k); }
   function later(r) { return priced(r.s) && !r.u ? 0 : 1; }      // what trades comes first; economic series and spreads, whose moves are not a return, follow by how unusual they are
   function px(v) { var a = Math.abs(v); return !ok(v) ? '–' : num(v, a >= 10 ? 2 : a >= .1 ? 3 : 6); }
   function ask(L) {
@@ -194,8 +194,10 @@ strip7(); behindAll(); asked(L); subjects(); together(); crashAll();
   function pump() {
     while (RUN < 3 && WANT.length) (function (w) {
       RUN++;
-      fetch(PROXY + (w[0] ? '/quotes?tickers=' + encodeURIComponent(w[1].map(function (k) { return US.exec(k)[2]; }).join(',')) : '/quote?ids=' + encodeURIComponent(w[1].join(',')))).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (d) {
-        var T = d.tickers || {}, G = d.quotes || {};
+      fetch(PROXY + (w[0] ? '/quotes?tickers=' + encodeURIComponent(w[1].map(function (k) { return US.exec(k)[2]; }).join(',')) : '/quote?ids=' + encodeURIComponent(w[1].join(',')))).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) {
+        /* one odd ticker can cost a whole request its answer: ask again in halves, once */
+        if (!d && !w[2] && w[1].length > 3) { var h = w[1].length >> 1; RUN--; WANT.push([w[0], w[1].slice(0, h), 1], [w[0], w[1].slice(h), 1]); pump(); return; }
+        d = d || {}; var T = d.tickers || {}, G = d.quotes || {};
         w[1].forEach(function (k) {
           var a = w[0] ? T[US.exec(k)[2]] : G[k], o = Q[k]; o.on = 0; o.at = Date.now();
           if (w[0] && a && a.price) { o.v = a.price; o.c = a.changePct; o.no = 0; } else if (!w[0] && a && a.ok !== false && ok(a.last)) { o.v = a.last; o.c = a.chg_pct; o.d = a.last_date; o.no = 0; } else { o.no++; if (w[0]) o.at = 0; }
@@ -562,4 +564,5 @@ strip7(); behindAll(); asked(L); subjects(); together(); crashAll();
     var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { if (S.d && S.d.verdict !== 'blank') { hero(); if (S.d.crash && window.JHWatchCrash && !$('s-crash').hidden) JHWatchCrash.top($('c-top'), S.d.crash); hist(); record(); ticks_(); } }, 150); });
     if (!S.d) document.body.setAttribute('data-wb-ready', 'board');
   }).catch(function () { $('wb-status').textContent = 'The readings could not be read just now. Try again in a minute.'; });
+  if (R.menu) R.menu();      // the WL menu at the right edge, as on every other page
 })();
