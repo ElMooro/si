@@ -63,7 +63,7 @@ test('the Khalid menu loads it and leaves his own stars alone; the engine draws 
   assert.ok(menu.includes('own + html') && menu.includes('data-jhk-t'));
   const eng = read('jh-chart-engine.js'), L = require('./fixtures/chart-khalid-ind/pairs.json')['jh-chart-engine.js'];
   const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
-  assert.strictEqual(sha(eng), L.after);
+  assert.strictEqual(sha(ledger.peelYtdAll(eng, 'jh-chart-engine.js')), L.after);   // newer layers peel first
   assert.strictEqual(sha(ledger.peelKhalidInd(eng, 'jh-chart-engine.js')), L.before);
   assert.ok(eng.includes('o.k==="khal"'));
 });
