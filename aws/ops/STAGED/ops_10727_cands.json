@@ -158,5 +158,35 @@
   "kind": "nasdaqgiw",
   "id": "VOLS",
   "name": "No name found"
+ },
+ "EURONEXT:ALASI": {
+  "kind": "euronext",
+  "isin": "QS0011040902",
+  "mic": "XPAR",
+  "name": "Euronext Growth All-Share Index"
+ },
+ "EURONEXT:ALASG": {
+  "kind": "euronext",
+  "isin": "QS0011227186",
+  "mic": "XPAR",
+  "name": "Euronext Growth All-Share Index GR"
+ },
+ "EURONEXT:ALASN": {
+  "kind": "euronext",
+  "isin": "QS0011227178",
+  "mic": "XPAR",
+  "name": "Euronext Growth All-Share Index NR"
+ },
+ "EURONEXT:BNEW": {
+  "kind": "euronext",
+  "isin": "NL0011376116",
+  "mic": "XAMS",
+  "name": "Euronext BeNe 40 Equal Weight"
+ },
+ "EURONEXT:BNEWE": {
+  "kind": "euronext",
+  "isin": "NL0011376140",
+  "mic": "XAMS",
+  "name": "Euronext BeNe 40 EW Excess Return"
  }
 }

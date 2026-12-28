@@ -108,7 +108,8 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v2.14.0"   # v2.14.0: kind nasdaqgiw (Nasdaq Global Index Watch daily history, personal use), POL price and MATIC on-chain from Coin Metrics (ops 10726)
+VERSION = "free-lanes.v2.14.1"   # v2.14.1: kind euronext (the index or listing's own daily history CSV at live.euronext.com, personal use)
+# v2.14.0   # v2.14.0: kind nasdaqgiw (Nasdaq Global Index Watch daily history, personal use), POL price and MATIC on-chain from Coin Metrics (ops 10726)
 # v2.13.6   # v2.13.6: CRYPTOCAP:BTC / CRYPTOCAP:ETH from Coin Metrics market cap (equal to TradingView within 0.07% at the same moment, ops 10721)
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
@@ -642,6 +643,8 @@ def _alias_entry(tv_id):
         return e
     if k == "nasdaqgiw" and re.match(r"^[A-Z0-9_.]{2,20}$", str(e.get("id") or "")):
         return e
+    if k == "euronext" and re.match(r"^[A-Z]{2}[A-Z0-9]{9}[0-9]$", str(e.get("isin") or "")) and re.match(r"^X[A-Z]{3}$", str(e.get("mic") or "")):
+        return e
     if k == "cni" and re.match(r"^39\d{4}$", str(e.get("code") or "")):
         return e
     if k == "cboe_vx" and e.get("root") == "VX":
@@ -848,6 +851,38 @@ def _giw_points(index_id, first_year=1990):
                 lo = lo if isinstance(lo, (int, float)) and 0 < lo <= v else v
                 out[d] = (v, hi, lo, v)
                 got += 1
+        if not got:
+            break
+        y = a - 1
+    return out
+
+
+EURONEXT = "https://live.euronext.com/en/ajax/AwlHistoricalPrice/getFullDownloadAjax/%s-%s?"
+
+
+def _euronext_points(isin, mic, first_year=1990):
+    """{date: (open, high, low, close)} from Euronext's history download (semicolon file, newest first), read in five-year pieces."""
+    out, y = {}, datetime.now(timezone.utc).year
+    while y >= first_year:
+        a, b = max(first_year, y - 4), y
+        q = urllib.parse.urlencode({"format": "csv", "decimal_separator": ".", "date_form": "d/m/Y", "op": "", "adjusted": "Y", "base100": "",
+                                    "startdate": "%d-01-01" % a, "enddate": "%d-12-31" % b})
+        st, raw = _http(EURONEXT % (isin, mic) + q, timeout=60)
+        got = 0
+        for line in raw.decode("utf-8-sig", "replace").splitlines():
+            f = line.split(";")
+            m = re.match(r"^(\d{2})/(\d{2})/(\d{4})$", f[0].strip()) if f else None
+            if not m or len(f) < 6:
+                continue
+            try:
+                o, h, l, c = float(f[1] or 0), float(f[2] or 0), float(f[3] or 0), float(f[5] or f[4])
+            except ValueError:
+                continue
+            if c <= 0:
+                continue
+            o = o if o > 0 else c
+            out["%s-%s-%s" % (m.group(3), m.group(2), m.group(1))] = (o, max(h, c, o), min(l, c, o) if l > 0 else min(c, o), c)
+            got += 1
         if not got:
             break
         y = a - 1
@@ -1249,6 +1284,8 @@ def _alias_fetch(e, s3=None, bucket=None):
         return _cboe_vx_front()
     if k == "nasdaqgiw":                                          # v2.14.0: Nasdaq Global Index Watch, the index's own daily values
         return _rows_ohlc(_giw_points(e["id"]))
+    if k == "euronext":                                           # v2.14.1: Euronext's own daily history file for one index or listing
+        return _rows_ohlc(_euronext_points(e["isin"], e["mic"]))
     if k == "cboeq":
         st, raw = _http("https://cdn-api.cboe.com/api/global/delayed_quotes/charts/historical/_%s.json" % e["symbol"], timeout=55)
         j = json.loads(raw)
