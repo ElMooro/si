@@ -1,10 +1,13 @@
 """free-lanes 2.14.x: rows read from an index publisher's own history (Nasdaq Global Index Watch, Euronext) answer through the alias
 lane with a label and a provider, and the publisher files are read the way they are written (no network)."""
 import json
+import sys
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
-import free_lanes as F
+sys.path[:0] = [str(Path(__file__).resolve().parents[1] / 'source'), str(Path(__file__).resolve().parents[4] / 'aws/shared')]
+import free_lanes as F  # noqa: E402
 
 
 class Resp:
