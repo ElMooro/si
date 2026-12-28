@@ -1,4 +1,4 @@
-/* jh-barometers.js 4.0.0 -- barometers.html: Khalid's TradingView watchlists, each as one live reading with its record.
+/* jh-barometers.js 4.1.0 -- barometers.html: Khalid's TradingView watchlists, each as one live reading with its record.
    Reads data/watch-barometers.json (every list), data/watch-barometers/l/<id>.json (one list) and data/watch-barometers/market.json
    (the S&P 500 and the other markets week by week), all written once a day by scripts/watch_barometers.
    Khalid, 2026-12-26: "best visuals throughout all lists ... so you can have all the different tickers there and then combine them all to
@@ -6,6 +6,8 @@
    Nothing is worked out here that the engine did not publish, but the change on a year of the reading and of a market line.
    Its second word, the same day: read each list's name first, work out what it is trying to achieve, then pick the picture. So a list opens
    on its question, the answer in words, one picture chosen by its purpose (jh-watch-views.js) and the tickers behind it.
+   Khalid, 2026-12-27: "sort tradingview by color tag and that should be the first icons in there": his seven colors open the page, a color's own
+   list opens on its tickers with live prices, and every ticker shows its color wherever it stands.
    jh-reskin-skip: blue and orange carry meaning here and lose it when the site build remaps them. */
 (function () {
   'use strict';
@@ -131,7 +133,7 @@
   function board() {
     var d = S.ix, L = d.lists, c = d.counts, q = S.q.toLowerCase().split(/\s+/).filter(Boolean);
     $('wb-status').textContent = c.lists + ' lists · ' + num(c.live, 0) + ' of ' + num(c.rows, 0) + ' tickers live · read ' + day(iso(d.day)) + ' · lists as captured ' + day(iso(d.captured.slice(0, 10))) + ' · updated once a day';
-behindAll(); asked(L); subjects(); together(); crashAll();
+strip7(); behindAll(); asked(L); subjects(); together(); crashAll();
     var F = [['all', 'All', c.lists], ['before', 'Came before', c.before], ['with', 'Moves with it', c['with']], ['none', 'No steady signal', c.none], ['short', 'Too short', c.short], ['blank', 'No live rows', c.blank]];
     chips('wb-f', F, S.f, function (k) { S.f = k; board(); });
     $('wb-g').innerHTML = '<option value="all">Every kind of list</option>' + d.groups.map(function (g) { return '<option value="' + g[0] + '"' + (S.g === g[0] ? ' selected' : '') + '>' + esc(g[1]) + '</option>'; }).join('');
@@ -139,6 +141,7 @@ behindAll(); asked(L); subjects(); together(); crashAll();
     var far = function (a, b) { return Math.abs((b.v == null ? 50 : b.v) - 50) - Math.abs((a.v == null ? 50 : a.v) - 50) || (a.n < b.n ? -1 : 1); }, html = '', took = {};
     function block(g, t, list) { if (list.length) html += '<div class="wb-grp" style="color:rgb(' + R.rgb(g) + ')">' + R.svg(g) + '<span>' + esc(t) + '</span><span class="mut">' + list.length + '</span></div><div class="wb-cards">' + list.map(card).join('') + '</div>'; }
     if (S.f === 'all' && S.g === 'all' && !q.length) {
+      var co = R.colors(d); co.forEach(function (x) { took[x.id] = 1; }); block('CO', 'Your color tags', co);
       var pre = on.filter(R.predicts).sort(function (a, b) { return (b.vd === 'before') - (a.vd === 'before') || far(a, b); }); pre.forEach(function (x) { took[x.id] = 1; });
       block('ALL', 'Your lists named “predict”', pre);
       var top = on.filter(function (x) { return x.vd === 'before' && !took[x.id]; }).sort(far); top.forEach(function (x) { took[x.id] = 1; });
@@ -146,9 +149,71 @@ behindAll(); asked(L); subjects(); together(); crashAll();
       var main = R.MAIN.map(function (t) { return on.filter(function (x) { return x.t === t && !took[x.id]; })[0]; }).filter(Boolean); main.forEach(function (x) { took[x.id] = 1; });
       block('CR', 'Your main warning lists', main);
     }
-    d.groups.forEach(function (g) { block(g[0], g[1], on.filter(function (x) { return x.g === g[0] && !took[x.id]; }).sort(function (a, b) { return (a.vd === 'blank') - (b.vd === 'blank') || (a.k !== 'b') - (b.k !== 'b') || far(a, b); })); });
+    d.groups.forEach(function (g) { block(g[0], g[1], on.filter(function (x) { return (x.g === g[0] || g[0] === 'CO' && R.color(x)) && !took[x.id]; }).sort(function (a, b) { return (a.vd === 'blank') - (b.vd === 'blank') || (a.k !== 'b') - (b.k !== 'b') || far(a, b); })); });
     $('wb-lists').innerHTML = html || '<p class="wb-note">No list by that name.</p>';
   }
+
+  /* ---------- his color tags ---------- */
+  /* TradingView's flags as last read (colors.json) and the ones he sets in JustHodl (jh-color-tags.js): the later one counts */
+  var TV = null, PROXY = 'https://justhodl-data-proxy.raafouis.workers.dev';
+  function hex(c) { return 'rgb(' + R.rgb('c:' + c) + ')'; }
+  function strip7() {
+    var L = R.colors(S.ix), el = $('wb-colors'); el.hidden = !L.length;
+    el.innerHTML = L.map(function (x) { var c = R.color(x); return '<a href="' + esc(R.href(x)) + '" style="--qc:' + R.rgb('c:' + c) + '" title="' + esc(R.tip(x)) + '">' + R.svg('c:' + c) + '<b>' + cap(c) + '</b><em>' + num(x.m || x.r, 0) + '</em><span>' + esc(cap(((x.ans || [])[2] || '').replace(/^The [a-z]+ list is /, ''))) + '</span></a>'; }).join('');
+  }
+  function tags() { var T = window.JHColorTags; return T ? T.get().ctags || {} : {}; }
+  function colorOf(k, t) {
+    var g = (t || tags())['t:' + k], tv = TV && TV.by[k] || '';
+    if (g && (!tv ? g.c : +g.at > TV.at)) return g.c || '';
+    return tv;
+  }
+  function needColors() {
+    if (S.colors) return S.colors;
+    var own = window.JHColorTags ? Promise.resolve() : script('/jh-color-tags.js?v=20261221', 1).catch(function () {});
+    return (S.colors = Promise.all([get('/data/watch-barometers/colors.json').catch(function () { return null; }), own]).then(function (a) {
+      var by = {}, d = a[0]; if (d) Object.keys(d.colors).forEach(function (c) { d.colors[c].s.forEach(function (k) { by[k] = c; }); });
+      TV = { by: by, at: d ? Date.parse(d.captured) || 0 : 0 };
+      if (window.JHColorTags) JHColorTags.onChange(function () { if (S.d && !$('wb-one').hidden) { clearTimeout(S.ct); S.ct = setTimeout(rows, 150); } });
+    }));
+  }
+  function retag(el) {
+    var k = el.getAttribute('data-cd'), T = window.JHColorTags; if (!T) return;
+    T.picker(el, colorOf(k), function (c) { T.set({ sym: k, label: (S.by[k] || {}).n || '' }, c); rows(); }, k + ': color tag');
+  }
+  /* ---------- live prices for the rows on the screen: US stocks and funds from the session, the rest from the newest stored bar ---------- */
+  var Q = {}, WANT = [], RUN = 0, SEEN = {}, EYE = null, NOT = /^(FRED|ECONOMICS|ECB|OECD|IMF|WB|WORLDBANK|BIS|BLS|BEA|EIA|EUROSTAT|DBNOMICS|LIB|FILE|COT3?|QUANDL|USI|GLASSNODE|INTOTHEBLOCK|FINRA):/i, US = /^(NASDAQ|NYSE|AMEX|ARCA|NYSEARCA|CBOE|BATS):([A-Z][A-Z.]{0,5})$/;
+  function priced(k) { return !NOT.test(k) && !formula(k); }
+  function px(v) { var a = Math.abs(v); return !ok(v) ? '–' : num(v, a >= 10 ? 2 : a >= .1 ? 3 : 6); }
+  function ask(L) {
+    var now = Date.now(), us = [], rest = [];
+    L.forEach(function (k) { var q = Q[k]; if (!priced(k) || q && (q.on || now - q.at < 55000 || q.no > 1)) return; Q[k] = { on: 1, at: now, v: q && q.v, c: q && q.c, no: q && q.no || 0 }; (US.test(k) && !Q[k].no ? us : rest).push(k); });
+    for (var i = 0; i < us.length; i += 50) WANT.push([1, us.slice(i, i + 50)]); for (i = 0; i < rest.length; i += 20) WANT.push([0, rest.slice(i, i + 20)]);
+    pump();
+  }
+  function pump() {
+    while (RUN < 3 && WANT.length) (function (w) {
+      RUN++;
+      fetch(PROXY + (w[0] ? '/quotes?tickers=' + encodeURIComponent(w[1].map(function (k) { return US.exec(k)[2]; }).join(',')) : '/quote?ids=' + encodeURIComponent(w[1].join(',')))).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (d) {
+        var T = d.tickers || {}, G = d.quotes || {};
+        w[1].forEach(function (k) {
+          var a = w[0] ? T[US.exec(k)[2]] : G[k], o = Q[k]; o.on = 0; o.at = Date.now();
+          if (w[0] && a && a.price) { o.v = a.price; o.c = a.changePct; o.no = 0; } else if (!w[0] && a && a.ok !== false && ok(a.last)) { o.v = a.last; o.c = a.chg_pct; o.d = a.last_date; o.no = 0; } else { o.no++; if (w[0]) o.at = 0; }
+        });
+        RUN--; paint(w[1]); if (w[0]) ask(w[1].filter(function (k) { return Q[k].no === 1 && SEEN[k]; })); pump();
+      });
+    })(WANT.shift());
+  }
+  function paint(L) { L.forEach(function (k) { [].forEach.call(document.querySelectorAll('#o-rows tr[data-k="' + (window.CSS && CSS.escape ? CSS.escape(k) : k) + '"]'), function (t) { var c = t.querySelectorAll('td.lv'), h = lives(k, S.by[k]); if (c.length === 2) { c[0].outerHTML = h[0]; c[1].outerHTML = h[1]; } }); }); }
+  function lives(k, r) {
+    var q = Q[k] || {}, own = r && ok(r.v) ? big(r.v) : null;
+    return ['<td class="lv' + (ok(q.v) ? '' : ' mut') + '">' + (ok(q.v) ? px(q.v) : q.on && own == null ? '…' : own || '–') + '</td>', '<td class="lv ' + cls(q.c) + '">' + (ok(q.c) ? sg(q.c, 2) + '%' : '–') + '</td>'];
+  }
+  function watch() {
+    if (EYE) EYE.disconnect(); EYE = null; SEEN = {}; if (!S.live || !window.IntersectionObserver) return; var t = 0;
+    EYE = new IntersectionObserver(function (es) { es.forEach(function (e) { var k = e.target.getAttribute('data-k'); if (e.isIntersecting) SEEN[k] = 1; else delete SEEN[k]; }); clearTimeout(t); t = setTimeout(function () { ask(Object.keys(SEEN)); }, 160); }, { rootMargin: '120px 0px' });
+    [].forEach.call(document.querySelectorAll('#o-rows tr[data-k]'), function (r) { EYE.observe(r); });
+  }
+  setInterval(function () { if (!document.hidden && S.live) ask(Object.keys(SEEN)); }, 60000);
 
   /* ---------- one list ---------- */
   var ABOUT = { b: '', w: 'A country table: high means it is rising across the countries, against the last ten years. ', s: 'A shelf of funds and stocks: high means it is rising, against the last ten years. ', p: 'A list of picks: high means they are rising, against the last ten years. ' };
@@ -253,7 +318,7 @@ behindAll(); asked(L); subjects(); together(); crashAll();
     var by = {}; S.d.rows.forEach(function (r) { var m = /^ECONOMICS:([A-Z]{2})([A-Z0-9]+)$/.exec(r.s); if (m && m[1] !== 'EU' && m[1] !== 'WW') { (by[m[2]] = by[m[2]] || {})[m[1]] = r; } });
     return Object.keys(by).filter(function (k) { return Object.keys(by[k]).length >= 8; }).sort(function (a, b) { return Object.keys(by[b]).length - Object.keys(by[a]).length; }).slice(0, 8).map(function (k) { return [k, by[k]]; });
   }
-  function script(u) { return new Promise(function (y, n) { if (window.JHWorldMap) return y(); var t = document.createElement('script'); t.src = u; t.onload = y; t.onerror = n; document.head.appendChild(t); }); }
+  function script(u, any) { return new Promise(function (y, n) { if (window.JHWorldMap && !any) return y(); var t = document.createElement('script'); t.src = u; t.onload = y; t.onerror = n; document.head.appendChild(t); }); }
   function map(L, el) {
     el = el || $('t-map'); var id = S.d.id; if (el.getAttribute('data-id') === id) return; el.setAttribute('data-id', id); el.innerHTML = '';
     script('/jh-world-map.js?v=20261226-2').then(function () {
@@ -423,27 +488,50 @@ behindAll(); asked(L); subjects(); together(); crashAll();
     svg.innerHTML = g;
     $('o-lead-n').textContent = best ? 'The link with ' + the(d.s) + '\'s 13-week move is closest ' + (best[0] ? Math.abs(best[0]) + ' weeks ' + (best[0] > 0 ? 'after the reading, so the list tends to lead.' : 'before the reading, so the list tends to follow.') : 'at the same time.') : '';
   }
-  var COL = [['q', '13 weeks'], ['y', 'A year'], ['v', 'Now'], ['b', 'A year ago'], ['z', 'How unusual'], ['p', 'Push'], ['d', 'As of']];
+  var COL = [['q', '13 weeks'], ['y', 'A year'], ['v', 'Now'], ['b', 'A year ago'], ['z', 'How unusual'], ['p', 'Push'], ['d', 'As of']], COLC = [['px', 'Price'], ['td', 'Today'], ['q', '13 weeks'], ['y', 'A year'], ['z', 'How unusual'], ['d', 'As of']];
   function rows() {
-    var d = S.d, open = d.rows.some(function (r) { return ok(r.v); }), C = COL.filter(function (c) { return open || c[0] !== 'v' && c[0] !== 'b'; }), k = S.sort || (d.rows.filter(function (r) { return ok(r.q); }).length * 2 >= d.rows.length ? 'q' : 'y'), w = S.rq.toLowerCase().split(/\s+/).filter(Boolean);
-    var L = d.rows.filter(function (r) { return w.every(function (x) { return (r.s + ' ' + r.n).toLowerCase().indexOf(x) >= 0; }); }).sort(function (a, b) { var x = a[k], y = b[k]; return (x == null) - (y == null) || (x < y ? 1 : x > y ? -1 : 0); });
-    var sp = { s: 'S&P 500', n: '', spx: 1, u: 0, q: chg('spx', 13), y: chg('spx', 52), v: S.m.s.spx[S.m.s.spx.length - 1], b: S.m.s.spx[S.m.s.spx.length - 53], d: S.m.to || S.ix.day };
+    var d = S.d, me = S.co, T = tags(), open = d.rows.some(function (r) { return ok(r.v); }), C = me ? COLC : COL.filter(function (c) { return open || c[0] !== 'v' && c[0] !== 'b'; }), k = S.sort || (d.rows.filter(function (r) { return ok(r.q); }).length * 2 >= d.rows.length ? 'q' : 'y'), w = S.rq.toLowerCase().split(/\s+/).filter(Boolean);
+    S.live = !!me;
+    /* a color's list as it stands now: the tickers TradingView has under it, without the ones he gave another color here, with the ones he added here */
+    var all = d.rows, extra = [];
+    if (me && TV) {
+      all = all.filter(function (r) { return colorOf(r.s, T) === me || !TV.by[r.s] && !T['t:' + r.s]; });
+      Object.keys(T).forEach(function (q) { var g = T[q], n = q.slice(2); if (q.slice(0, 2) === 't:' && g && g.c === me && TV.by[n] !== me && colorOf(n, T) === me && !S.by[n]) extra.push({ s: n, n: g.l || 'You tagged it in JustHodl', own: 1 }); });
+    }
+    var cnt = {}, tone = function (r) { return colorOf(r.s, T); };
+    if (!me) all.forEach(function (r) { var c = tone(r); if (c) cnt[c] = (cnt[c] || 0) + 1; });
+    if (S.tone && !cnt[S.tone]) S.tone = '';
+    var L = extra.concat(all).filter(function (r) { return (!S.tone || tone(r) === S.tone) && w.every(function (x) { return (r.s + ' ' + r.n).toLowerCase().indexOf(x) >= 0; }); }).sort(function (a, b) {
+      if (k === 'co') { var i = function (r) { var c = tone(r); return c ? ORDER.indexOf(c) : 9; }; if (i(a) !== i(b)) return i(a) - i(b); a = a.q; b = b.q; return (a == null) - (b == null) || b - a || 0; }
+      var x = a[k], y = b[k]; return (b.own || 0) - (a.own || 0) || (x == null) - (y == null) || (x < y ? 1 : x > y ? -1 : 0); });
+    var sp = { s: SPX, n: '', spx: 1, u: 0, q: chg('spx', 13), y: chg('spx', 52), v: S.m.s.spx[S.m.s.spx.length - 1], b: S.m.s.spx[S.m.s.spx.length - 53], d: S.m.to || S.ix.day }; S.by[SPX] = sp;
     var cell = function (r, c) { var v = r[c]; return c === 'd' ? '<td class="mut">' + (v ? day(iso(v)) : '–') + '</td>' : c === 'q' || c === 'y' ? '<td class="' + cls(v) + '">' + (ok(v) ? chTxt(v, r) : '–') + '</td>' : c === 'z' ? '<td>' + sg(v, 1) + '</td>' : c === 'p' ? '<td class="' + cls(v) + '">' + (ok(v) ? sg(v * 100, 1) : '–') + '</td>' : '<td>' + big(v) + '</td>'; };
-    $('o-rows').innerHTML = '<thead><tr><th class="n">Row</th>' + C.map(function (c) { return '<th data-c="' + c[0] + '"' + (c[0] === k ? ' style="color:#4da3ff"' : '') + '>' + c[1] + '</th>'; }).join('') + '</tr></thead><tbody>' + [sp].concat(L).map(function (r) { return '<tr' + (r.spx ? ' class="spx"' : '') + '><th class="n" data-tick="' + (r.spx ? 'SPCFD:SPX' : esc(r.s)) + '" data-tn="' + esc(r.n || '') + '" title="' + esc(r.s + '\n' + (r.n || '')) + '">' + (r.spx ? 'S&amp;P 500' : esc(r.s) + (r.n && r.n !== r.s ? '<small>' + esc(r.n) + '</small>' : '') + (r.by ? '<small>' + esc(by(r)) + '</small>' : '')) + '</th>' + C.map(function (c) { return cell(r, c[0]); }).join('') + '</tr>'; }).join('') + '</tbody>';
-    $('o-rows').onclick = function (e) { var t = near(e, 'th[data-c]'); if (t) { S.sort = t.getAttribute('data-c'); rows(); } };
-    $('o-rows-sub').textContent = d.live + ' of ' + d.rows_n + ' live. "How unusual" is in standard deviations of its own last ten years';
-    $('o-cut').textContent = '';
+    var dot = function (r) { var c = tone(r); return r.spx ? '' : '<button type="button" class="cd' + (c ? '' : ' no') + '" data-cd="' + esc(r.s) + '"' + (c ? ' style="background:' + hex(c) + '"' : '') + ' title="' + (c ? cap(c) + ' tag. Press to change it' : 'Give it a color') + '" aria-label="' + (c ? cap(c) + ' tag' : 'No color tag') + '"></button>'; };
+    $('o-rows').innerHTML = '<thead><tr><th class="n"' + (me ? '' : ' data-c="co"' + (k === 'co' ? ' style="color:#4da3ff"' : '') + ' title="Sort by color tag"') + '>' + (me ? 'Ticker' : 'Row, by color') + '</th>' + C.map(function (c) { return '<th' + (/^(px|td)$/.test(c[0]) ? '' : ' data-c="' + c[0] + '"') + (c[0] === k ? ' style="color:#4da3ff"' : '') + '>' + c[1] + '</th>'; }).join('') + '</tr></thead><tbody' + (me ? ' data-ticks' : '') + '>' + [sp].concat(L).map(function (r) {
+      var lv = me ? lives(r.s, r) : null;
+      return '<tr data-k="' + esc(r.s) + '"' + (r.spx ? ' class="spx"' : '') + '><th class="n" data-tick="' + (r.spx ? 'SPCFD:SPX' : esc(r.s)) + '" data-tn="' + esc(r.n || '') + '" title="' + esc(r.s + '\n' + (r.n || '')) + '">' + dot(r) + (r.spx ? 'S&amp;P 500' : esc(r.s) + (r.n && r.n !== r.s ? '<small>' + esc(r.n) + '</small>' : '') + (r.by ? '<small>' + esc(by(r)) + '</small>' : '')) + '</th>' + C.map(function (c) { return c[0] === 'px' ? lv[0] : c[0] === 'td' ? lv[1] : cell(r, c[0]); }).join('') + '</tr>'; }).join('') + '</tbody>';
+    $('o-rows').onclick = function (e) { var b = near(e, '[data-cd]'); if (b) { e.preventDefault(); e.stopPropagation(); retag(b); return; } var t = near(e, 'th[data-c]'); if (t) { S.sort = t.getAttribute('data-c'); rows(); } };
+    var H = $('o-rows-h'); H.innerHTML = me ? '<span class="fl" style="color:' + hex(me) + '">' + R.svg('c:' + me) + '</span>' + cap(me) + ' list, live' : 'Every row';
+    $('o-rows-sub').textContent = me ? num(all.length + extra.length + (d.blank || []).length, 0) + ' tickers with your ' + me + ' tag. S&P 500 first, then the strongest over 13 weeks. Press one for its full chart' : d.live + ' of ' + d.rows_n + ' live. "How unusual" is in standard deviations of its own last ten years';
+    var CH = $('o-tones'), on = ORDER.filter(function (c) { return cnt[c]; }); CH.hidden = !on.length;
+    CH.innerHTML = on.length ? [''].concat(on).map(function (c) { return '<button type="button" class="wb-chip' + ((S.tone || '') === c ? ' on' : '') + '" data-k="' + c + '" aria-pressed="' + ((S.tone || '') === c) + '">' + (c ? '<i style="background:' + hex(c) + '"></i>' + cap(c) + '<b>' + cnt[c] + '</b>' : 'All colors') + '</button>'; }).join('') : '';
+    CH.onclick = function (e) { var t = near(e, '[data-k]'); if (t) { S.tone = t.getAttribute('data-k'); rows(); } };
+    $('o-cut').textContent = me ? 'Prices of US stocks and funds are the session\'s, the rest the newest stored close. Economic series have no price of the day. A dot changes the color here; to change it in TradingView, flag it there.' : '';
     $('o-blank-d').hidden = !(d.blank || []).length; $('o-blank-s').textContent = (d.blank || []).length + ' rows without a free source or too young to read'; $('o-blank').innerHTML = (d.blank || []).map(function (x) { return '<span data-tick="' + esc(x) + '" data-dead data-check>' + esc(x) + '</span>'; }).join('');
+    document.body.setAttribute('data-wb-rows', L.length); watch();
   }
+  var ORDER = R.COLORS.map(function (c) { return c[0]; }), SPX = 'SP:SPX';
   function one() {
     var d = S.d, live = d.verdict !== 'blank'; $('wb-board').hidden = true; $('wb-one').hidden = false; $('wb-all').classList.remove('on');
     document.title = (d.n || d.l) + ' — watchlist barometer — JustHodl AI';
     ['s-hero', 's-map', 's-behind', 's-parts', 's-tick', 's-hist', 's-rec', 's-rank', 's-crash', 's-why'].forEach(function (i) { $(i).hidden = !live; }); $('s-dead').hidden = live;
-    if (!live) { $('s-dead').innerHTML = '<h1>' + esc(d.n || d.l) + '</h1><p>' + esc(d.ask || '') + '</p><p><b>None of its ' + d.rows_n + ' tickers has a free source with enough history yet.</b> The list keeps its place and starts reading by itself once one does.</p>'; $('o-status').textContent = ''; d.live = 0; S.sort = null; rows(); return; }
+    if (!live) { $('s-dead').innerHTML = '<h1>' + esc(d.n || d.l) + '</h1><p>' + esc(d.ask || '') + '</p><p><b>None of its ' + d.rows_n + ' tickers has a free source with enough history yet.</b> The list keeps its place and starts reading by itself once one does.</p>'; $('o-status').textContent = ''; d.live = 0; S.sort = null; S.co = ''; S.by = S.by || {}; rows(); return; }
     $('o-status').textContent = d.live + ' of ' + d.rows_n + ' tickers live · as of ' + day(iso(d.asof)) + ' · updated once a day';
-    S.on = d.s; S.out = null; S.sort = null; S.rank = 'q'; S.rq = ''; S.view = null; S.val = 'y'; S.ts = 'push'; S.fam = null; $('o-q').value = '';
+    S.on = d.s; S.out = null; S.sort = null; S.rank = 'q'; S.rq = ''; S.view = null; S.val = 'y'; S.ts = 'push'; S.fam = null; S.tone = ''; $('o-q').value = '';
     S.by = {}; d.rows.forEach(function (r) { S.by[r.s] = r; }); S.fams = families();
-    hero(); deep(); crash(); behind(); parts(); ticks_(); hist(); rankv(); record(); rows();
+    /* a color opens on its tickers; any other list on its answer, with the rows at the end */
+    S.co = R.color(d); var sr = $('s-rows'); if (S.co) sr.parentNode.insertBefore(sr, $('s-hero')); else sr.parentNode.appendChild(sr);
+    hero(); deep(); crash(); behind(); parts(); ticks_(); hist(); rankv(); record(); rows(); needColors().then(function () { if (S.d === d) rows(); });
   }
   /* 2008 and Covid: what these very tickers did before both, beside the falls that came without them and the times nothing followed */
   function crash() {
@@ -461,7 +549,7 @@ behindAll(); asked(L); subjects(); together(); crashAll();
   }
   function route() {
     var m = /[#&]l=([^&]+)/.exec(location.hash), id = m && decodeURIComponent(m[1]); tip(null);
-    if (!id) { S.d = null; $('wb-one').hidden = true; $('wb-board').hidden = false; $('wb-all').classList.add('on'); document.title = 'Watchlist barometers — JustHodl AI'; if (S.ix) { spx(); board(); } return; }
+    if (!id) { S.d = null; S.live = false; $('wb-one').hidden = true; $('wb-board').hidden = false; $('wb-all').classList.add('on'); document.title = 'Watchlist barometers — JustHodl AI'; if (S.ix) { spx(); board(); } return; }
     var x = S.ix.lists.filter(function (l) { return l.id === id || l.t === id; })[0];
     if (!x) { location.hash = ''; return; }
     get('/data/watch-barometers/l/' + encodeURIComponent(x.id) + '.json').then(function (d) { S.d = d; one(); scrollTo(0, 0); document.body.setAttribute('data-wb-ready', x.t); }).catch(function () { $('wb-board').hidden = true; $('wb-one').hidden = false; $('s-dead').hidden = false; $('s-dead').innerHTML = '<h1>' + esc(x.n) + '</h1><p>This list could not be read just now. Try again in a minute.</p>'; });

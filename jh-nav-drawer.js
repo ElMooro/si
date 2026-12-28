@@ -262,6 +262,7 @@
   /* Dec 17: page lists that follow the account to every device (my-heatmap.html). Each value is a JSON object with its own ts;
      the newer copy wins on both sides. Pages read window.__jhUserSync and listen for the "jh-usersync" event. */
   var SYNC_EXTRA = { myheat: "jh_myheat", navicons: "jh_navicons" /* Khalid 2026-12-19: his icon order, shared with the Windows app */,
+    watchicons: "jh-watch-pins" /* Khalid 2026-12-27: his order of the watchlist icons at the right edge (jh-watch-rail.js) */,
     folio: "jh-portfolio-mix" /* Khalid 2026-12-22: his own portfolios (portfolio-engine.html), private to his account */,
     xdesk: "jh_xdesk" /* Khalid 2026-12-24: the X accounts, lists and searches he picked (x-desk.html), private to his account */ };
   function getExtras(){
@@ -384,7 +385,7 @@
   function TC() { return window.JHToolCats || null; }
   function loadToolCats() {
     if (TC() || document.querySelector("script[src*='jh-tool-cats.js']")) return;
-    var sc = document.createElement("script"); sc.src = "/jh-tool-cats.js?v=20261224s"; sc.defer = true;
+    var sc = document.createElement("script"); sc.src = "/jh-tool-cats.js?v=20261227b"; sc.defer = true;
     sc.onload = function () { if (lastM) render(lastM); syncAppOrder(); };
     (document.head || document.documentElement).appendChild(sc);
     /* each tool's test verdict (2026-12-21): the category panels show proven tools first and the ones with no edge last */
@@ -393,6 +394,16 @@
     var sv = document.createElement("script"); sv.src = "/jh-tool-verdicts.js?v=20261221a"; sv.defer = true;
     sv.onload = function () { if (window.JHToolVerdicts) window.JHToolVerdicts.on(again); };
     (document.head || document.documentElement).appendChild(sv);
+  }
+  /* Khalid 2026-12-27: "add a design for my tradingview watchlist just like GO Design": his watchlists as icons behind a handle at the right
+     edge, opposite this one, colors first. The Windows app and the chart have them as a bar already (jh-watch-rail.js decides). */
+  function loadWatchMenu() {
+    var go = function () { var W = window.JHWatchRail; if (!W || !W.menu) return; W.menu(); W.onKeep(function (p) { queueSync(); try { if (window.jhDesktop && window.jhDesktop.setWatchIcons) window.jhDesktop.setWatchIcons(p); } catch (e) {} });
+      try { if (window.jhDesktop && window.jhDesktop.watchIcons) window.jhDesktop.watchIcons().then(function (a) { if (!a) return; if (W.take(a)) queueSync(); else if (W.pins().ts > (+a.ts || 0)) window.jhDesktop.setWatchIcons(W.pins()); }).catch(function () {}); } catch (e) {} };
+    if (window.JHWatchRail) { go(); return; }
+    var on = document.querySelector("script[src*='jh-watch-rail.js']");
+    if (!on) { on = document.createElement("script"); on.src = "/jh-watch-rail.js?v=20261228-1"; on.defer = true; (document.head || document.documentElement).appendChild(on); }
+    on.addEventListener("load", go);
   }
   function getIconRec() { try { var o = JSON.parse(localStorage.getItem("jh_navicons") || "null"); return o && typeof o === "object" ? o : { order: [], ts: 0 }; } catch (e) { return { order: [], ts: 0 }; } }
   function setIconRec(rec, quiet) {
@@ -415,8 +426,8 @@
     var t = TC(), defs = [{ id: "home", label: "Chart", href: "/chart.html", rgb: "34,197,94",
       svg: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="M7 15v-4M7 8V6"/><rect x="5.5" y="8" width="3" height="7"/><path d="M12 17v-3M12 8V5"/><rect x="10.5" y="8" width="3" height="6"/><path d="M17 13v-2M17 6V4"/><rect x="15.5" y="6" width="3" height="5"/></svg>',
       tip: "The chart" }];
-    (t ? t.cats : []).forEach(function (c) { var dd = { id: c.id, label: c.label, rgb: c.rgb, svg: t.svg(c.icon), tip: c.tip, cat: c }; if (c.top) defs.unshift(dd); else defs.push(dd); }); // a category marked top (the buy checklist) comes first, right under GO
-    return defs;
+    (t ? t.cats : []).forEach(function (c) { var dd = { id: c.id, label: c.label, rgb: c.rgb, svg: t.svg(c.icon), tip: c.tip, cat: c }; defs.push(dd); }); // first places: the ones marked top right under GO, his AI icons right under Chart (firstOrder)
+    return t ? t.firstOrder(defs.map(function (d) { return d.id; })).map(function (id) { return defs.filter(function (d) { return d.id === id; })[0]; }) : defs;
   }
   /* a category's pages: grouped by test verdict when the verdicts are known, its plain list otherwise. Every link is always there. */
   function catLinksHtml(cat, here) {
@@ -466,6 +477,7 @@
       onEnd: function (changed, ids) { if (changed) setIconRec({ order: ids, ts: Date.now() }); if ((changed || tilesPending) && lastM) render(lastM); } });
   }
   function onUserSync(e) {
+    if (e.detail && e.detail.key === "watchicons") { try { if (window.jhDesktop && window.jhDesktop.setWatchIcons && window.JHWatchRail) window.jhDesktop.setWatchIcons(window.JHWatchRail.pins()); } catch (x) {} return; }
     if (!e.detail || e.detail.key !== "navicons") return;
     try { if (window.jhDesktop && window.jhDesktop.setIconOrder) window.jhDesktop.setIconOrder(getIconRec()); } catch (x) {}
     if (lastM) render(lastM);
@@ -492,7 +504,8 @@
     }
     /* Khalid 2026-12-15: "bloomberg go should be at the top page of my sidebar" - pinned above Favorites, never filtered away */
     var html = '<a class="jhnav-go' + (here === "/bb-go.html" || here === "/bb-go" ? " jhnav-here" : "") + '" href="/bb-go.html" title="Every engine by command">'
-      + '<b>GO</b><span>Every engine by command</span></a>' /* Khalid 2026-12-16: "change the Bloomberg Go name to just GO" */;
+      + '<b>GO</b><span>Every engine by command</span></a>'
+      + '<a class="jhnav-go jhnav-wl" href="/barometers.html#wl" title="Your TradingView watchlists, by color and by kind"><b>WL</b><span>Your watchlists</span></a>' /* Khalid 2026-12-16: "change the Bloomberg Go name to just GO" */;
     var favPages = favs.map(function (h) { var fm = /^\/chart\.html\?fn=([A-Z0-9]+)$/.exec(h); return { href: h, title: titleByHref[h] || (fm ? fm[1] + " <GO> on the chart" : h.replace(/^\//,"").replace(/\.html$/,"").replace(/-/g," ")) }; }); /* ops 3269: a star never vanishes even if the manifest misses the page */
     html += tilesHtml();
     if(!favs.length){favPages=[{href:'#',title:'No stars in THIS browser yet — favorites are per-browser; sign in on the browser that has them to sync (ops 3275)'}];}
@@ -516,6 +529,7 @@
     if (!groupsEl.__jhFavWired) {
       groupsEl.__jhFavWired = true;
       groupsEl.addEventListener("click", function (e) {
+        if (e.target && e.target.closest && e.target.closest(".jhnav-wl")) { var wm = window.JHWatchRail && window.JHWatchRail.menu && window.JHWatchRail.menu(); if (wm) { e.preventDefault(); close(); if (!wm.isOpen()) wm.open(); } return; }
         var tb = e.target && e.target.classList && e.target.classList.contains("jhnav-tagbtn") ? e.target : null;
         if (tb) { e.preventDefault(); e.stopPropagation(); openTagPop(tb.getAttribute("data-tag"), tb); return; }
         var st = e.target && e.target.classList && e.target.classList.contains("jhnav-star") ? e.target : null;
@@ -643,7 +657,7 @@
         var gk = document.createElement("script"); gk.src = "/jh-go-keys.js?v=20261216"; gk.defer = true; document.head.appendChild(gk);
       }
     } catch (e) {}
-    loadToolCats();
+    loadToolCats(); loadWatchMenu();
     try { window.addEventListener("jh-usersync", onUserSync); } catch (e) {}
     var styleEl = document.createElement("style");
     styleEl.textContent = CSS
@@ -656,6 +670,7 @@
       + ".jhnav-go b{font-family:'IBM Plex Mono',monospace;color:#0b0c0e;background:#F0B429;padding:2px 6px;border-radius:4px;font-size:11px;letter-spacing:.06em}"
       + ".jhnav-go span{font-weight:700}.jhnav-go i{margin-left:auto;font-style:normal;color:#8a836f;font-size:10.5px}"
       + ".jhnav-go:hover,.jhnav-go.jhnav-here{border-color:#F0B429}"
+      + ".jhnav-wl{border-color:#24415f;background:#0b1420;margin-top:-2px}.jhnav-wl b{background:#4da3ff}.jhnav-wl:hover{border-color:#4da3ff}"
       /* Khalid 2026-12-19: Chart and the tools category icons under GO, draggable */
       + ".jhnav-tiles{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:0 0 8px}"
       + ".jhnav-tile{--qc:34,197,94;display:flex;align-items:center;gap:7px;min-width:0;min-height:34px;padding:4px 8px;border:1px solid rgba(var(--qc),.35);border-radius:8px;background:linear-gradient(90deg,rgba(var(--qc),.16),rgba(var(--qc),.04));color:#e8e2d4!important;font:600 11.5px/1.15 Inter,system-ui,sans-serif;text-decoration:none!important;cursor:pointer;text-align:left;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}"

@@ -432,5 +432,18 @@ class Sources(unittest.TestCase):
         self.assertEqual(d["ECONOMICS:JPFBI"], [("2027-01-02", -13617e8)])
 
 
+class Colors(unittest.TestCase):
+    """His words, 2026-12-27: "sort tradingview by color tag and that should be the first icons in there"."""
+    def test_a_color_is_read_from_tradingviews_own_flag_and_from_nothing_else(self):
+        tv = {"lists": [{"id": 9, "name": "9", "color": "pink", "symbols": ["A:B", "###Part", "A:B", "C:D"]}, {"id": 1, "name": "Red list", "color": "red", "symbols": ["E:F"]},
+                        {"id": 2, "name": "Green energy", "color": None, "symbols": ["G:H"]}, {"id": 3, "name": "x", "color": "teal", "symbols": ["I:J"]}]}
+        self.assertEqual(daily.colors(tv), {"red": {"id": "1", "s": ["E:F"]}, "pink": {"id": "9", "s": ["A:B", "C:D"]}})
+        self.assertEqual(list(daily.colors(tv)), ["red", "pink"])
+
+    def test_the_seven_colors_have_a_place_of_their_own_at_the_front(self):
+        self.assertEqual(CAT["groups"][0][0], "CO")
+        self.assertEqual(sorted(x["t"] for x in CAT["lists"].values() if x["g"] == "CO"), ["BLUE", "CYAN", "GREEN", "ORNG", "PINK", "PURP"])
+
+
 if __name__ == "__main__":
     unittest.main()

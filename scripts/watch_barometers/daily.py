@@ -39,6 +39,19 @@ SIGNS = 1                                              # one more when only the 
 RULES = 9                                              # one more whenever the way rows are read changes: every record is judged again
 
 
+COLORS = ("red", "blue", "green", "orange", "purple", "cyan", "pink")             # TradingView's seven flags, in its own order
+
+
+def colors(tv):
+    """His color tags: a ticker he flags in TradingView stands on that color's list, and on no other color. -> {color: {id, s: [tickers]}}"""
+    out = {}
+    for l in tv.get("lists") or []:
+        c = str(l.get("color") or "").lower()
+        if c in COLORS and l.get("symbols"):
+            out[c] = {"id": str(l["id"]), "s": list(dict.fromkeys(x.strip() for x in l["symbols"] if x.strip() and not x.startswith("###")))}
+    return {c: out[c] for c in COLORS if c in out}
+
+
 def load_lists():
     tv = ST.get("data/tv-watchlists.json")
     if not tv or len(tv.get("lists") or []) < 50:
@@ -299,6 +312,14 @@ def publish(now, groups, lists, frozen, out, index, market, fresh, live, total, 
            "generated_at": now.isoformat(timespec="seconds"), "captured": tv.get("generated_at"), "judged": frozen["judged"], "groups": groups, "families": W.FAMILY,
            "names": {k: v[0] for k, v in M.SUBJECTS.items()}, "counts": dict(n, lists=len(index), rows=total, live=live, how=how), "together": together,
            "tried": frozen["n"], "signals": [s for d in out.values() for s in (docs.signals(d) if d.get("on") else [])], "lists": index}
+    tags = colors(tv)
+    if tags:
+        ST.put(DIR + "colors.json", {"contract": "watch-barometers.colors.v1", "captured": tv.get("generated_at"), "day": doc["day"], "colors": tags})
+        mine = {v["id"]: c for c, v in tags.items()}
+        doc["lists"] = [dict(x, co=mine[x["id"]]) if x["id"] in mine else x for x in index]
+        say = {x["id"]: x["ans"][2] if x.get("ans") else "" for x in index}
+        ST.put(DIR + "menu.json", {"contract": "watch-barometers.menu.v1", "day": doc["day"], "lists": len(index),      # the few words his phone's first screen needs
+                                   "colors": [[c, v["id"], len(v["s"]), say.get(v["id"], "")] for c, v in tags.items()]})
     ST.put(INDEX, doc)
     ST.put("watch-barometers/v1/digests.json", seen, ST.PRIVATE)
     print("lists", len(index), n, "written", len(todo) - len(lines), "judged again" if fresh else "record as judged " + frozen["judged"])
