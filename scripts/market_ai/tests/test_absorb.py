@@ -110,6 +110,21 @@ class Kept(unittest.TestCase):
         self.assertEqual(sum(d["read"] for d in box[A.LINKS]["days"].values()), 4)
 
 
+class Shown(unittest.TestCase):
+    def test_the_page_gets_counts_verdicts_and_the_map(self):
+        import brain as B
+        notes = {str(i): ["h", "ideas", ks, "2024-01-0%d" % (i + 1), 10, "note"] for i, ks in enumerate((["dollar up > emerging_stocks down"], ["dollar up > emerging_stocks down", "oil up > recession up"], ["options_flow up > sp500 up"]))}
+        ls = A.links_of(notes)
+        f = B.fingerprint(ls[0]["rule"])
+        d = A.public({"links": ls, "sums": A.sums(notes, ls, 3, 0), "days": {"2026-12-28": {"read": 3, "words": 30, "ideas": 3, "with": 3}}}, {"rule|" + f: {"status": "held", "why": "right", "gain": -4.0, "on": True}}, None, "2026-12-28")
+        self.assertEqual((d["status"], d["way"], d["often"][0]["n"], d["often"][0]["status"]), ({"held": 1, "failed": 0, "open": 2}, [1, 1], 2, "held"))
+        self.assertEqual(d["lack"], [["options and dealer hedging", 1]])
+        self.assertEqual(d["map"]["cols"][0][0], "sp500")
+        i, j = [r[0] for r in d["map"]["rows"]].index("dollar"), [c[0] for c in d["map"]["cols"]].index("emerging_stocks")
+        self.assertIn([i, j, 2, -2, 1, 1], d["map"]["cells"])
+        json.dumps(d, allow_nan=False)
+
+
 class Luck(unittest.TestCase):
     def test_a_real_signal_and_a_random_one(self):
         import numpy as np

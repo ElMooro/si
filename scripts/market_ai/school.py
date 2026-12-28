@@ -28,6 +28,7 @@ import assets as A  # noqa: E402
 import brain as B  # noqa: E402
 import claims as N  # noqa: E402
 import features as F  # noqa: E402
+import focus as FO  # noqa: E402
 import health as HL  # noqa: E402
 import learn as L  # noqa: E402
 import misses as MS  # noqa: E402
@@ -446,7 +447,25 @@ def read_and_check(today, weak, st, dry):
         S.put(N.VIDEOS, vids, S.PRIVATE)
     doc = N.public(led, today)
     doc.update(today_read=dict(n, why=why_not or None), used=len(led["held_rules"]))
+    if links.get("links"):
+        doc["brain"] = AB.public(links, led["claims"], weighed(st), chicago_day())
     return doc
+
+
+def chicago_day():
+    from zoneinfo import ZoneInfo
+    return datetime.now(timezone.utc).astimezone(ZoneInfo("America/Chicago")).strftime("%Y-%m-%d")
+
+
+def weighed(st):
+    """did giving his notes more weight make the short predictions better? -> each of the two ways: tried, better in both parts of history, on trial, in use."""
+    out = []
+    for w in (FO.MORE, FO.ONLY):
+        t = {k.split("|", 1)[0]: v for k, v in (st.get("tests") or {}).items() if k.endswith("|" + w) and v.get("late") is not None}
+        both = [k for k, v in t.items() if (v["early"] or 0) > 0 and v["late"] > 0]
+        out.append({"what": w, "tried": len(t), "better": len(both), "trial": [k for k, ws in (st.get("trials") or {}).items() if w in ws], "used": [k for k, x in (st.get("adopted") or {}).items() if x == w],
+                    "best": sorted(([k, r4(t[k]["early"]), r4(t[k]["late"]), t[k]["luck"]] for k in both), key=lambda z: z[3])[:5]})
+    return out
 
 
 # ---------------------------------------------------------------- the day

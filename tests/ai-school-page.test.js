@@ -51,4 +51,13 @@ test('repairs: what it fixed, what is late, what it couldn’t fix', async () =>
   const { els } = await render(); assert.match(els['sc-h'].innerHTML, /last good copy stands in/); assert.match(els['sc-h-l'].innerHTML, /European stress \(40 of its 60 readings\)/); assert.match(els['sc-h-say'].textContent, /40 readings stopped updating at the source/);
   const b = await render((f) => { f.health.broken = [{ what: 'claims', error: 'KeyError' }]; }); assert.match(b.els['sc-h-say'].textContent, /broken that it couldn’t repair/); assert.match(b.els['sc-h'].innerHTML, /Claims/);
 });
+test('his brain: how much was read, what moves what, his ideas with their verdict, and no promise about the extra weight', async () => {
+  const { els } = await render(); clean(els); const b = FIX.claims.brain;
+  assert.match(els['sb-say'].textContent, /read your whole brain: 89\d notes/); assert.match(els['sb-why'].innerHTML, /held up on JustHodl’s data/);
+  assert.match(els['sb-map'].innerHTML, /<th scope="col">The S&amp;P 500<\/th>/); assert.ok(els['sb-map'].innerHTML.indexOf('scope="col">The S&amp;P 500') < els['sb-map'].innerHTML.indexOf('scope="col">Gold')); assert.match(els['sb-map'].innerHTML, /<td class="h"/);
+  assert.match(els['sb-list'].innerHTML, /In \d+ notes\./); assert.match(els['sb-way'].innerHTML, /Guessing gets about half/); assert.match(els['sb-w'].innerHTML, /1 clearly enough to be on trial now.*14 of 53.*none clearly enough to rule out luck.*40 graded days/s);
+  assert.match(els['sb-lack'].innerHTML, /Options and dealer hedging/);
+  const part = await render((f) => { f.claims.brain.left = 5000; f.claims.brain.today = null; f.claims.brain.weight = []; }); clean(part.els); assert.match(part.els['sb-say'].textContent, /so far/); assert.match(part.els['sb-w'].innerHTML, /first tests run/);
+  const none = await render((f) => { delete f.claims.brain; }); clean(none.els); assert.equal(none.els['s-brain'].hidden, true);
+});
 test('half a document still draws', async () => { const { els } = await render((f) => { f.reward = null; f.ways = null; f.claims = null; f.short = null; }); clean(els); });

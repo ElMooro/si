@@ -1,1474 +1,4399 @@
 {
-"version": "1.0.0",
-"at": "2026-12-27T19:00:00+00:00",
-"as_of": "2026-12-24",
-"short": {
-"made": "2026-12-27T19:00:00+00:00",
-"for": "2026-12-24",
-"calls": [
-{
-"id": "up_SPY_day",
-"subject": "market",
-"h": "day",
-"name": "The S&P 500 higher",
-"until": "2026-12-28",
-"odds": 0.56,
-"model": 0.56,
-"base": 0.55,
-"standing": "none",
-"rests": false,
-"recipe": "small trees",
-"change": null,
-"why": {
-"groups": [
-[
-"Volatility",
-0.4,
-1
-]
-],
-"readings": [
-[
-"VIX, its move in a week",
-1
-],
-[
-"Gold, today's move",
--1
-]
-]
-},
-"size": 0.01,
-"unit": "%",
-"lessons": 6000,
-"first": 0.56,
-"trial": {},
-"record": {
-"standing": "none",
-"unseen": {
-"skill": 0.02,
-"luck": 0.01
-},
-"leans": 900,
-"right": 0.59,
-"usual": 0.5
-},
-"live": [
-0,
-0,
-0
-],
-"year_ago": 0.51
-},
-{
-"id": "up_BTC_day",
-"subject": "market",
-"h": "day",
-"name": "Bitcoin higher",
-"until": "2026-12-28",
-"odds": 0.52,
-"model": 0.52,
-"base": 0.53,
-"standing": "none",
-"rests": false,
-"recipe": "small trees",
-"change": null,
-"why": {
-"groups": [
-[
-"Volatility",
-0.4,
-1
-]
-],
-"readings": [
-[
-"VIX, its move in a week",
-1
-],
-[
-"Gold, today's move",
--1
-]
-]
-},
-"size": 0.01,
-"unit": "%",
-"lessons": 6000,
-"first": 0.52,
-"trial": {},
-"record": {
-"standing": "none",
-"unseen": {
-"skill": 0.02,
-"luck": 0.01
-},
-"leans": 900,
-"right": 0.59,
-"usual": 0.5
-},
-"live": [
-0,
-0,
-0
-],
-"year_ago": 0.51
-},
-{
-"id": "vix_day",
-"subject": "risk",
-"h": "day",
-"name": "The VIX higher",
-"until": "2026-12-28",
-"odds": 0.62,
-"model": 0.62,
-"base": 0.47,
-"standing": "firm",
-"rests": false,
-"recipe": "small trees",
-"change": null,
-"why": {
-"groups": [
-[
-"Volatility",
-0.4,
-1
-]
-],
-"readings": [
-[
-"VIX, its move in a week",
-1
-],
-[
-"Gold, today's move",
--1
-]
-]
-},
-"size": 0.01,
-"unit": "points",
-"lessons": 6000,
-"first": 0.62,
-"trial": {},
-"record": {
-"standing": "firm",
-"unseen": {
-"skill": 0.02,
-"luck": 0.01
-},
-"leans": 900,
-"right": 0.59,
-"usual": 0.5
-},
-"live": [
-0,
-0,
-0
-],
-"year_ago": 0.51
-},
-{
-"id": "hy_day",
-"subject": "conditions",
-"h": "day",
-"name": "The high yield spread wider",
-"until": "2026-12-28",
-"odds": 0.4,
-"model": 0.4,
-"base": 0.45,
-"standing": "weak",
-"rests": false,
-"recipe": "small trees",
-"change": null,
-"why": {
-"groups": [
-[
-"Volatility",
-0.4,
-1
-]
-],
-"readings": [
-[
-"VIX, its move in a week",
-1
-],
-[
-"Gold, today's move",
--1
-]
-]
-},
-"size": 0.01,
-"unit": "points of yield",
-"lessons": 6000,
-"first": 0.4,
-"trial": {},
-"record": {
-"standing": "weak",
-"unseen": {
-"skill": 0.02,
-"luck": 0.01
-},
-"leans": 900,
-"right": 0.59,
-"usual": 0.5
-},
-"live": [
-0,
-0,
-0
-],
-"year_ago": 0.51
-},
-{
-"id": "up_SPY_week",
-"subject": "market",
-"h": "week",
-"name": "The S&P 500 higher",
-"until": "2026-12-31",
-"odds": 0.56,
-"model": 0.56,
-"base": 0.55,
-"standing": "none",
-"rests": false,
-"recipe": "small trees",
-"change": null,
-"why": {
-"groups": [
-[
-"Volatility",
-0.4,
-1
-]
-],
-"readings": [
-[
-"VIX, its move in a week",
-1
-],
-[
-"Gold, today's move",
--1
-]
-]
-},
-"size": 0.01,
-"unit": "%",
-"lessons": 6000,
-"first": 0.56,
-"trial": {},
-"record": {
-"standing": "none",
-"unseen": {
-"skill": 0.02,
-"luck": 0.01
-},
-"leans": 900,
-"right": 0.59,
-"usual": 0.5
-},
-"live": [
-0,
-0,
-0
-],
-"year_ago": 0.51
-},
-{
-"id": "up_BTC_week",
-"subject": "market",
-"h": "week",
-"name": "Bitcoin higher",
-"until": "2026-12-31",
-"odds": 0.52,
-"model": 0.52,
-"base": 0.53,
-"standing": "none",
-"rests": false,
-"recipe": "small trees",
-"change": null,
-"why": {
-"groups": [
-[
-"Volatility",
-0.4,
-1
-]
-],
-"readings": [
-[
-"VIX, its move in a week",
-1
-],
-[
-"Gold, today's move",
--1
-]
-]
-},
-"size": 0.01,
-"unit": "%",
-"lessons": 6000,
-"first": 0.52,
-"trial": {},
-"record": {
-"standing": "none",
-"unseen": {
-"skill": 0.02,
-"luck": 0.01
-},
-"leans": 900,
-"right": 0.59,
-"usual": 0.5
-},
-"live": [
-0,
-0,
-0
-],
-"year_ago": 0.51
-},
-{
-"id": "vix_week",
-"subject": "risk",
-"h": "week",
-"name": "The VIX higher",
-"until": "2026-12-31",
-"odds": 0.62,
-"model": 0.62,
-"base": 0.47,
-"standing": "firm",
-"rests": false,
-"recipe": "small trees",
-"change": null,
-"why": {
-"groups": [
-[
-"Volatility",
-0.4,
-1
-]
-],
-"readings": [
-[
-"VIX, its move in a week",
-1
-],
-[
-"Gold, today's move",
--1
-]
-]
-},
-"size": 0.01,
-"unit": "points",
-"lessons": 6000,
-"first": 0.62,
-"trial": {},
-"record": {
-"standing": "firm",
-"unseen": {
-"skill": 0.02,
-"luck": 0.01
-},
-"leans": 900,
-"right": 0.59,
-"usual": 0.5
-},
-"live": [
-0,
-0,
-0
-],
-"year_ago": 0.51
-},
-{
-"id": "hy_week",
-"subject": "conditions",
-"h": "week",
-"name": "The high yield spread wider",
-"until": "2026-12-31",
-"odds": 0.4,
-"model": 0.4,
-"base": 0.45,
-"standing": "weak",
-"rests": false,
-"recipe": "small trees",
-"change": null,
-"why": {
-"groups": [
-[
-"Volatility",
-0.4,
-1
-]
-],
-"readings": [
-[
-"VIX, its move in a week",
-1
-],
-[
-"Gold, today's move",
--1
-]
-]
-},
-"size": 0.01,
-"unit": "points of yield",
-"lessons": 6000,
-"first": 0.4,
-"trial": {},
-"record": {
-"standing": "weak",
-"unseen": {
-"skill": 0.02,
-"luck": 0.01
-},
-"leans": 900,
-"right": 0.59,
-"usual": 0.5
-},
-"live": [
-0,
-0,
-0
-],
-"year_ago": 0.51
-},
-{
-"id": "repo_week",
-"subject": "plumbing",
-"h": "week",
-"name": "The repo rate higher against the Fed's rate on reserves",
-"until": "2026-12-31",
-"odds": 0.6,
-"model": 0.6,
-"base": 0.44,
-"standing": "firm",
-"rests": false,
-"recipe": "small trees",
-"change": null,
-"why": {
-"groups": [
-[
-"Volatility",
-0.4,
-1
-]
-],
-"readings": [
-[
-"VIX, its move in a week",
-1
-],
-[
-"Gold, today's move",
--1
-]
-]
-},
-"size": 0.01,
-"unit": "points of yield",
-"lessons": 6000,
-"first": 0.6,
-"trial": {},
-"record": {
-"standing": "firm",
-"unseen": {
-"skill": 0.02,
-"luck": 0.01
-},
-"leans": 900,
-"right": 0.59,
-"usual": 0.5
-},
-"live": [
-0,
-0,
-0
-],
-"year_ago": 0.51
-},
-{
-"id": "up_SPY_month",
-"subject": "market",
-"h": "month",
-"name": "The S&P 500 higher",
-"until": "2027-01-21",
-"odds": 0.56,
-"model": 0.56,
-"base": 0.55,
-"standing": "none",
-"rests": false,
-"recipe": "small trees",
-"change": null,
-"why": {
-"groups": [
-[
-"Volatility",
-0.4,
-1
-]
-],
-"readings": [
-[
-"VIX, its move in a week",
-1
-],
-[
-"Gold, today's move",
--1
-]
-]
-},
-"size": 0.01,
-"unit": "%",
-"lessons": 6000,
-"first": 0.56,
-"trial": {},
-"record": {
-"standing": "none",
-"unseen": {
-"skill": 0.02,
-"luck": 0.01
-},
-"leans": 900,
-"right": 0.59,
-"usual": 0.5
-},
-"live": [
-0,
-0,
-0
-],
-"year_ago": 0.51
-},
-{
-"id": "up_BTC_month",
-"subject": "market",
-"h": "month",
-"name": "Bitcoin higher",
-"until": "2027-01-21",
-"odds": 0.52,
-"model": 0.52,
-"base": 0.53,
-"standing": "none",
-"rests": false,
-"recipe": "small trees",
-"change": null,
-"why": {
-"groups": [
-[
-"Volatility",
-0.4,
-1
-]
-],
-"readings": [
-[
-"VIX, its move in a week",
-1
-],
-[
-"Gold, today's move",
--1
-]
-]
-},
-"size": 0.01,
-"unit": "%",
-"lessons": 6000,
-"first": 0.52,
-"trial": {},
-"record": {
-"standing": "none",
-"unseen": {
-"skill": 0.02,
-"luck": 0.01
-},
-"leans": 900,
-"right": 0.59,
-"usual": 0.5
-},
-"live": [
-0,
-0,
-0
-],
-"year_ago": 0.51
-},
-{
-"id": "vix_month",
-"subject": "risk",
-"h": "month",
-"name": "The VIX higher",
-"until": "2027-01-21",
-"odds": 0.62,
-"model": 0.62,
-"base": 0.47,
-"standing": "firm",
-"rests": false,
-"recipe": "small trees",
-"change": null,
-"why": {
-"groups": [
-[
-"Volatility",
-0.4,
-1
-]
-],
-"readings": [
-[
-"VIX, its move in a week",
-1
-],
-[
-"Gold, today's move",
--1
-]
-]
-},
-"size": 0.01,
-"unit": "points",
-"lessons": 6000,
-"first": 0.62,
-"trial": {},
-"record": {
-"standing": "firm",
-"unseen": {
-"skill": 0.02,
-"luck": 0.01
-},
-"leans": 900,
-"right": 0.59,
-"usual": 0.5
-},
-"live": [
-0,
-0,
-0
-],
-"year_ago": 0.51
-},
-{
-"id": "hy_month",
-"subject": "conditions",
-"h": "month",
-"name": "The high yield spread wider",
-"until": "2027-01-21",
-"odds": 0.4,
-"model": 0.4,
-"base": 0.45,
-"standing": "weak",
-"rests": false,
-"recipe": "small trees",
-"change": null,
-"why": {
-"groups": [
-[
-"Volatility",
-0.4,
-1
-]
-],
-"readings": [
-[
-"VIX, its move in a week",
-1
-],
-[
-"Gold, today's move",
--1
-]
-]
-},
-"size": 0.01,
-"unit": "points of yield",
-"lessons": 6000,
-"first": 0.4,
-"trial": {},
-"record": {
-"standing": "weak",
-"unseen": {
-"skill": 0.02,
-"luck": 0.01
-},
-"leans": 900,
-"right": 0.59,
-"usual": 0.5
-},
-"live": [
-0,
-0,
-0
-],
-"year_ago": 0.51
-},
-{
-"id": "repo_month",
-"subject": "plumbing",
-"h": "month",
-"name": "The repo rate higher against the Fed's rate on reserves",
-"until": "2027-01-21",
-"odds": 0.6,
-"model": 0.6,
-"base": 0.44,
-"standing": "firm",
-"rests": false,
-"recipe": "small trees",
-"change": null,
-"why": {
-"groups": [
-[
-"Volatility",
-0.4,
-1
-]
-],
-"readings": [
-[
-"VIX, its move in a week",
-1
-],
-[
-"Gold, today's move",
--1
-]
-]
-},
-"size": 0.01,
-"unit": "points of yield",
-"lessons": 6000,
-"first": 0.6,
-"trial": {},
-"record": {
-"standing": "firm",
-"unseen": {
-"skill": 0.02,
-"luck": 0.01
-},
-"leans": 900,
-"right": 0.59,
-"usual": 0.5
-},
-"live": [
-0,
-0,
-0
-],
-"year_ago": 0.51
-}
-],
-"report": [
-{
-"subject": "market",
-"h": "day",
-"n": 0,
-"days": 0,
-"leans": 0,
-"right": 0,
-"usual": null,
-"skill": null,
-"first": null
-},
-{
-"subject": "market",
-"h": "week",
-"n": 0,
-"days": 0,
-"leans": 0,
-"right": 0,
-"usual": null,
-"skill": null,
-"first": null
-},
-{
-"subject": "market",
-"h": "month",
-"n": 0,
-"days": 0,
-"leans": 0,
-"right": 0,
-"usual": null,
-"skill": null,
-"first": null
-},
-{
-"subject": "conditions",
-"h": "day",
-"n": 0,
-"days": 0,
-"leans": 0,
-"right": 0,
-"usual": null,
-"skill": null,
-"first": null
-},
-{
-"subject": "conditions",
-"h": "week",
-"n": 0,
-"days": 0,
-"leans": 0,
-"right": 0,
-"usual": null,
-"skill": null,
-"first": null
-},
-{
-"subject": "conditions",
-"h": "month",
-"n": 0,
-"days": 0,
-"leans": 0,
-"right": 0,
-"usual": null,
-"skill": null,
-"first": null
-},
-{
-"subject": "plumbing",
-"h": "day",
-"n": 0,
-"days": 0,
-"leans": 0,
-"right": 0,
-"usual": null,
-"skill": null,
-"first": null
-},
-{
-"subject": "plumbing",
-"h": "week",
-"n": 0,
-"days": 0,
-"leans": 0,
-"right": 0,
-"usual": null,
-"skill": null,
-"first": null
-},
-{
-"subject": "plumbing",
-"h": "month",
-"n": 0,
-"days": 0,
-"leans": 0,
-"right": 0,
-"usual": null,
-"skill": null,
-"first": null
-},
-{
-"subject": "risk",
-"h": "day",
-"n": 6,
-"days": 6,
-"leans": 5,
-"right": 3,
-"usual": 0.51,
-"skill": 0.01,
-"first": 0.01
-},
-{
-"subject": "risk",
-"h": "week",
-"n": 0,
-"days": 0,
-"leans": 0,
-"right": 0,
-"usual": null,
-"skill": null,
-"first": null
-},
-{
-"subject": "risk",
-"h": "month",
-"n": 0,
-"days": 0,
-"leans": 0,
-"right": 0,
-"usual": null,
-"skill": null,
-"first": null
-}
-],
-"graded": 6,
-"graded_today": 1,
-"first": "2026-12-24",
-"against_first": {
-"days": 6,
-"need": 40,
-"answer": "too early"
-},
-"next_grade": "2026-12-28",
-"misses": [
-{
-"id": "vix_day",
-"name": "The VIX higher",
-"subject": "risk",
-"h": "day",
-"made": "2026-12-28",
-"until": "2026-12-29",
-"seen": "2026-12-30",
-"odds": 0.62,
-"base": 0.47,
-"yes": false,
-"x": -1.2,
-"z": -0.9,
-"unit": "points",
-"verdict": "unlucky",
-"why": "leans like this came right 61 times in 100 since 2011, against 50 for the usual odds, so some must miss",
-"misled": [
-"VIX, its move in a week"
-],
-"right": [
-"Gold, today's move"
-],
-"moved": [
-{
-"what": "Bitcoin",
-"z": 2.1,
-"by": 6.2,
-"unit": "%"
-}
-],
-"change": "without Volatility",
-"standing": "firm",
-"tested": "out"
-}
-],
-"miss_count": {
-"unlucky": 1,
-"wrong": 0,
-"rare": 0,
-"guess": 0
-},
-"changes": {
-"tested": 310,
-"today": 80,
-"left": 500,
-"helped_history": 1,
-"hints": 6,
-"trials": [
-{
-"id": "vix_week",
-"what": "learn from the last 8 years only",
-"early": 0.01,
-"late": 0.02,
-"luck": 0.001,
-"day": "2026-12-27",
-"live": 3
-}
-],
-"adopted": {},
-"switches": []
-},
-"tries": 216
-},
-"reward": {
-"as_of": "2026-12-24",
-"way": "its trend",
-"rows": [
-{
-"id": "SPY",
-"name": "S&P 500",
-"cls": "stocks",
-"score": 0,
-"gain": 0.0104,
-"loss": -0.1101,
-"good": 0.1,
-"odds": 0.57,
-"ratio": 0.094,
-"swings": 0.2,
-"meter": null
-},
-{
-"id": "TIP",
-"name": "Inflation-protected Treasuries",
-"cls": "bonds",
-"score": 0,
-"gain": 0.0045,
-"loss": -0.0198,
-"good": 0.1,
-"odds": 0.57,
-"ratio": 0.227,
-"swings": 0.2,
-"meter": null
-},
-{
-"id": "DXY",
-"name": "US dollar index",
-"cls": "currencies",
-"score": 0,
-"gain": 0.0055,
-"loss": -0.0277,
-"good": 0.1,
-"odds": 0.57,
-"ratio": 0.199,
-"swings": 0.2,
-"meter": null
-},
-{
-"id": "BTC",
-"name": "Bitcoin",
-"cls": "crypto",
-"score": 0,
-"gain": 0.0181,
-"loss": -0.2916,
-"good": 0.1,
-"odds": 0.57,
-"ratio": 0.062,
-"swings": 0.2,
-"meter": null
-},
-{
-"id": "GOLD",
-"name": "Gold",
-"cls": "commodities",
-"score": 0,
-"gain": 0.0094,
-"loss": -0.1206,
-"good": 0.1,
-"odds": 0.57,
-"ratio": 0.078,
-"swings": 0.2,
-"meter": null
-},
-{
-"id": "XLE",
-"name": "Energy",
-"cls": "sectors",
-"score": 0,
-"gain": 0.0144,
-"loss": -0.1393,
-"good": 0.1,
-"odds": 0.57,
-"ratio": 0.103,
-"swings": 0.2,
-"meter": null
-}
-],
-"tests": {
-"its trend": {
-"unseen": {
-"n": 829,
-"list": {
-"y": 0.1,
-"sd": 0.1,
-"sharpe": 0.65,
-"worst": -0.24,
-"years": 15.0
-},
-"all": {
-"y": 0.074,
-"sd": 0.1,
-"sharpe": 0.82,
-"worst": -0.18,
-"years": 15.0
-},
-"luck": 0.78
-}
-}
-},
-"spy": {
-"sharpe": 0.74
-},
-"live": [],
-"next_grade": "2027-01-21",
-"engines": []
-},
-"ways": {
-"as_of": "2026-12-24",
-"rows": [
-{
-"id": "options_insurance",
-"kind": "options",
-"name": "Sell S&P 500 insurance for a month",
-"how": "Because.",
-"verdict": "works",
-"luck": 0.1,
-"early": {
-"way": {
-"y": 0.047,
-"sd": 0.1,
-"sharpe": 1.36,
-"worst": -0.26,
-"years": 15.0
-},
-"ref": null
-},
-"late": {
-"way": {
-"y": 0.047,
-"sd": 0.1,
-"sharpe": 1.36,
-"worst": -0.26,
-"years": 15.0
-},
-"ref": null
-},
-"from": "1996-01-02",
-"now": [
-[
-"SPY",
-0.2
-]
-],
-"cash": true,
-"last_year": 0.1,
-"note": "worked out from the VIX, not from option prices; real fills would earn less"
-},
-{
-"id": "funds_balance",
-"kind": "ETFs",
-"name": "Stocks, bonds and gold, sized so each risks the same",
-"how": "Because.",
-"verdict": "safer",
-"luck": 0.1,
-"early": {
-"way": {
-"y": 0.044,
-"sd": 0.1,
-"sharpe": 0.71,
-"worst": -0.18,
-"years": 15.0
-},
-"ref": {
-"y": 0.119,
-"sd": 0.1,
-"sharpe": 0.74,
-"worst": -0.34,
-"years": 15.0
-}
-},
-"late": {
-"way": {
-"y": 0.044,
-"sd": 0.1,
-"sharpe": 0.71,
-"worst": -0.18,
-"years": 15.0
-},
-"ref": {
-"y": 0.119,
-"sd": 0.1,
-"sharpe": 0.74,
-"worst": -0.34,
-"years": 15.0
-}
-},
-"from": "1996-01-02",
-"now": [
-[
-"SPY",
-0.2
-]
-],
-"cash": false,
-"last_year": 0.1,
-"note": null
-},
-{
-"id": "bitcoin_trend",
-"kind": "crypto",
-"name": "Own Bitcoin only above its 20-week average",
-"how": "Because.",
-"verdict": "hint",
-"luck": 0.1,
-"early": {
-"way": {
-"y": 1.35,
-"sd": 0.1,
-"sharpe": 1.53,
-"worst": -0.78,
-"years": 15.0
-},
-"ref": {
-"y": 1.08,
-"sd": 0.1,
-"sharpe": 1.28,
-"worst": -0.93,
-"years": 15.0
-}
-},
-"late": {
-"way": {
-"y": 1.35,
-"sd": 0.1,
-"sharpe": 1.53,
-"worst": -0.78,
-"years": 15.0
-},
-"ref": {
-"y": 1.08,
-"sd": 0.1,
-"sharpe": 1.28,
-"worst": -0.93,
-"years": 15.0
-}
-},
-"from": "1996-01-02",
-"now": [
-[
-"SPY",
-0.2
-]
-],
-"cash": false,
-"last_year": 0.1,
-"note": null
-},
-{
-"id": "stocks_dip",
-"kind": "stocks",
-"name": "Buy the S&P 500 after a 5% fall in a week, hold a month",
-"how": "Because.",
-"verdict": "no",
-"luck": 0.1,
-"early": {
-"way": {
-"y": 0.017,
-"sd": 0.1,
-"sharpe": 0.2,
-"worst": -0.3,
-"years": 15.0
-},
-"ref": {
-"y": 0.119,
-"sd": 0.1,
-"sharpe": 0.74,
-"worst": -0.34,
-"years": 15.0
-}
-},
-"late": {
-"way": {
-"y": 0.017,
-"sd": 0.1,
-"sharpe": 0.2,
-"worst": -0.3,
-"years": 15.0
-},
-"ref": {
-"y": 0.119,
-"sd": 0.1,
-"sharpe": 0.74,
-"worst": -0.34,
-"years": 15.0
-}
-},
-"from": "1996-01-02",
-"now": [
-[
-"SPY",
-0.2
-]
-],
-"cash": false,
-"last_year": 0.1,
-"note": null
-},
-{
-"id": "credit_trend",
-"kind": "bonds",
-"name": "Own high yield bonds only while their spread is below its one-year average",
-"how": "Because.",
-"verdict": "short",
-"luck": 0.1,
-"early": {
-"way": null,
-"ref": null
-},
-"late": {
-"way": null,
-"ref": null
-},
-"from": "1996-01-02",
-"now": [
-[
-"SPY",
-0.2
-]
-],
-"cash": true,
-"last_year": 0.1,
-"note": null
-}
-],
-"cant": [
-[
-"New listings",
-"stocks",
-"nobody can say afterwards who would have been given shares"
-]
-]
-},
-"claims": {
-"day": "2026-12-27",
-"total": {
-"fact": {
-"held": 310,
-"failed": 120,
-"open": 40
-},
-"rule": {
-"held": 14,
-"failed": 150,
-"open": 30
-}
-},
-"by": {},
-"today": [
-{
-"kind": "fact",
-"words": "The VIX at 82.7 in March 2020",
-"status": "held",
-"why": "JustHodl shows 15.3 to 82.7",
-"day": "2026-12-27",
-"sources": 1,
-"web": [
-{
-"by": "Federal Reserve Board, FEDS Notes",
-"url": "https://www.federalreserve.gov/x.html",
-"when": "2026-12-20"
-}
-],
-"from": [
-"note",
-"web"
-]
-},
-{
-"kind": "rule",
-"words": "Stocks higher 6 months after oil falls 20%",
-"status": "failed",
-"why": "it worked in one half of the years since 1996 and not in the other",
-"day": "2026-12-27",
-"sources": 1,
-"web": [],
-"from": [
-"note"
-]
-}
-],
-"today_n": 2,
-"turned": [],
-"lists": {
-"held": [
-{
-"kind": "fact",
-"words": "The VIX at 82.7 in March 2020",
-"status": "held",
-"why": "JustHodl shows 15.3 to 82.7",
-"day": "2026-12-27",
-"sources": 1,
-"web": [
-{
-"by": "Federal Reserve Board, FEDS Notes",
-"url": "https://www.federalreserve.gov/x.html",
-"when": "2026-12-20"
-}
-],
-"from": [
-"note",
-"web"
-]
-}
-],
-"failed": [
-{
-"kind": "rule",
-"words": "Stocks higher 6 months after oil falls 20%",
-"status": "failed",
-"why": "it worked in one half of the years since 1996 and not in the other",
-"day": "2026-12-27",
-"sources": 1,
-"web": [],
-"from": [
-"note"
-]
-}
-],
-"open": [
-{
-"kind": "rule",
-"words": "Gold higher after a war starts",
-"status": "open",
-"why": "JustHodl has no history for part of it",
-"day": "2026-12-27",
-"sources": 1,
-"web": [],
-"from": [
-"web"
-]
-}
-]
-},
-"trust": [
-[
-"Your notes",
-300,
-110
-],
-[
-"Videos",
-3,
-1
-]
-],
-"read": {
-"notes": 13075,
-"videos": 0,
-"videos_wait": 1,
-"pages": 14
-},
-"today_read": {
-"notes_new": 3,
-"videos_new": 0,
-"videos_wait": 1,
-"web": 14
-},
-"used": 14
-},
-"health": {
-"runs": {
-"week": 9,
-"failed": 1,
-"again": 1,
-"recovered": 1,
-"broken": [],
-"last_good": "x"
-},
-"broken": [],
-"late": [
-{
-"name": "European stress",
-"source": "data/ciss",
-"last": "2026-11-08",
-"days": 46,
-"n": 40,"of": 60
-}
-],
-"late_n": 1,
-"ended": 4,
-"mended": [
-{
-"id": "fred:VIXCLS",
-"name": "VIX",
-"until": "2026-12-23"
-}
-],
-"missing": [],
-"rests": {},
-"odd": [],
-"daily": "ok",
-"tries": 1,
-"where": "GitHub",
-"took": 900
-}
+ "version": "1.0.0",
+ "at": "2026-12-27T19:00:00+00:00",
+ "as_of": "2026-12-24",
+ "short": {
+  "made": "2026-12-27T19:00:00+00:00",
+  "for": "2026-12-24",
+  "calls": [
+   {
+    "id": "up_SPY_day",
+    "subject": "market",
+    "h": "day",
+    "name": "The S&P 500 higher",
+    "until": "2026-12-28",
+    "odds": 0.56,
+    "model": 0.56,
+    "base": 0.55,
+    "standing": "none",
+    "rests": false,
+    "recipe": "small trees",
+    "change": null,
+    "why": {
+     "groups": [
+      [
+       "Volatility",
+       0.4,
+       1
+      ]
+     ],
+     "readings": [
+      [
+       "VIX, its move in a week",
+       1
+      ],
+      [
+       "Gold, today's move",
+       -1
+      ]
+     ]
+    },
+    "size": 0.01,
+    "unit": "%",
+    "lessons": 6000,
+    "first": 0.56,
+    "trial": {},
+    "record": {
+     "standing": "none",
+     "unseen": {
+      "skill": 0.02,
+      "luck": 0.01
+     },
+     "leans": 900,
+     "right": 0.59,
+     "usual": 0.5
+    },
+    "live": [
+     0,
+     0,
+     0
+    ],
+    "year_ago": 0.51
+   },
+   {
+    "id": "up_BTC_day",
+    "subject": "market",
+    "h": "day",
+    "name": "Bitcoin higher",
+    "until": "2026-12-28",
+    "odds": 0.52,
+    "model": 0.52,
+    "base": 0.53,
+    "standing": "none",
+    "rests": false,
+    "recipe": "small trees",
+    "change": null,
+    "why": {
+     "groups": [
+      [
+       "Volatility",
+       0.4,
+       1
+      ]
+     ],
+     "readings": [
+      [
+       "VIX, its move in a week",
+       1
+      ],
+      [
+       "Gold, today's move",
+       -1
+      ]
+     ]
+    },
+    "size": 0.01,
+    "unit": "%",
+    "lessons": 6000,
+    "first": 0.52,
+    "trial": {},
+    "record": {
+     "standing": "none",
+     "unseen": {
+      "skill": 0.02,
+      "luck": 0.01
+     },
+     "leans": 900,
+     "right": 0.59,
+     "usual": 0.5
+    },
+    "live": [
+     0,
+     0,
+     0
+    ],
+    "year_ago": 0.51
+   },
+   {
+    "id": "vix_day",
+    "subject": "risk",
+    "h": "day",
+    "name": "The VIX higher",
+    "until": "2026-12-28",
+    "odds": 0.62,
+    "model": 0.62,
+    "base": 0.47,
+    "standing": "firm",
+    "rests": false,
+    "recipe": "small trees",
+    "change": null,
+    "why": {
+     "groups": [
+      [
+       "Volatility",
+       0.4,
+       1
+      ]
+     ],
+     "readings": [
+      [
+       "VIX, its move in a week",
+       1
+      ],
+      [
+       "Gold, today's move",
+       -1
+      ]
+     ]
+    },
+    "size": 0.01,
+    "unit": "points",
+    "lessons": 6000,
+    "first": 0.62,
+    "trial": {},
+    "record": {
+     "standing": "firm",
+     "unseen": {
+      "skill": 0.02,
+      "luck": 0.01
+     },
+     "leans": 900,
+     "right": 0.59,
+     "usual": 0.5
+    },
+    "live": [
+     0,
+     0,
+     0
+    ],
+    "year_ago": 0.51
+   },
+   {
+    "id": "hy_day",
+    "subject": "conditions",
+    "h": "day",
+    "name": "The high yield spread wider",
+    "until": "2026-12-28",
+    "odds": 0.4,
+    "model": 0.4,
+    "base": 0.45,
+    "standing": "weak",
+    "rests": false,
+    "recipe": "small trees",
+    "change": null,
+    "why": {
+     "groups": [
+      [
+       "Volatility",
+       0.4,
+       1
+      ]
+     ],
+     "readings": [
+      [
+       "VIX, its move in a week",
+       1
+      ],
+      [
+       "Gold, today's move",
+       -1
+      ]
+     ]
+    },
+    "size": 0.01,
+    "unit": "points of yield",
+    "lessons": 6000,
+    "first": 0.4,
+    "trial": {},
+    "record": {
+     "standing": "weak",
+     "unseen": {
+      "skill": 0.02,
+      "luck": 0.01
+     },
+     "leans": 900,
+     "right": 0.59,
+     "usual": 0.5
+    },
+    "live": [
+     0,
+     0,
+     0
+    ],
+    "year_ago": 0.51
+   },
+   {
+    "id": "up_SPY_week",
+    "subject": "market",
+    "h": "week",
+    "name": "The S&P 500 higher",
+    "until": "2026-12-31",
+    "odds": 0.56,
+    "model": 0.56,
+    "base": 0.55,
+    "standing": "none",
+    "rests": false,
+    "recipe": "small trees",
+    "change": null,
+    "why": {
+     "groups": [
+      [
+       "Volatility",
+       0.4,
+       1
+      ]
+     ],
+     "readings": [
+      [
+       "VIX, its move in a week",
+       1
+      ],
+      [
+       "Gold, today's move",
+       -1
+      ]
+     ]
+    },
+    "size": 0.01,
+    "unit": "%",
+    "lessons": 6000,
+    "first": 0.56,
+    "trial": {},
+    "record": {
+     "standing": "none",
+     "unseen": {
+      "skill": 0.02,
+      "luck": 0.01
+     },
+     "leans": 900,
+     "right": 0.59,
+     "usual": 0.5
+    },
+    "live": [
+     0,
+     0,
+     0
+    ],
+    "year_ago": 0.51
+   },
+   {
+    "id": "up_BTC_week",
+    "subject": "market",
+    "h": "week",
+    "name": "Bitcoin higher",
+    "until": "2026-12-31",
+    "odds": 0.52,
+    "model": 0.52,
+    "base": 0.53,
+    "standing": "none",
+    "rests": false,
+    "recipe": "small trees",
+    "change": null,
+    "why": {
+     "groups": [
+      [
+       "Volatility",
+       0.4,
+       1
+      ]
+     ],
+     "readings": [
+      [
+       "VIX, its move in a week",
+       1
+      ],
+      [
+       "Gold, today's move",
+       -1
+      ]
+     ]
+    },
+    "size": 0.01,
+    "unit": "%",
+    "lessons": 6000,
+    "first": 0.52,
+    "trial": {},
+    "record": {
+     "standing": "none",
+     "unseen": {
+      "skill": 0.02,
+      "luck": 0.01
+     },
+     "leans": 900,
+     "right": 0.59,
+     "usual": 0.5
+    },
+    "live": [
+     0,
+     0,
+     0
+    ],
+    "year_ago": 0.51
+   },
+   {
+    "id": "vix_week",
+    "subject": "risk",
+    "h": "week",
+    "name": "The VIX higher",
+    "until": "2026-12-31",
+    "odds": 0.62,
+    "model": 0.62,
+    "base": 0.47,
+    "standing": "firm",
+    "rests": false,
+    "recipe": "small trees",
+    "change": null,
+    "why": {
+     "groups": [
+      [
+       "Volatility",
+       0.4,
+       1
+      ]
+     ],
+     "readings": [
+      [
+       "VIX, its move in a week",
+       1
+      ],
+      [
+       "Gold, today's move",
+       -1
+      ]
+     ]
+    },
+    "size": 0.01,
+    "unit": "points",
+    "lessons": 6000,
+    "first": 0.62,
+    "trial": {},
+    "record": {
+     "standing": "firm",
+     "unseen": {
+      "skill": 0.02,
+      "luck": 0.01
+     },
+     "leans": 900,
+     "right": 0.59,
+     "usual": 0.5
+    },
+    "live": [
+     0,
+     0,
+     0
+    ],
+    "year_ago": 0.51
+   },
+   {
+    "id": "hy_week",
+    "subject": "conditions",
+    "h": "week",
+    "name": "The high yield spread wider",
+    "until": "2026-12-31",
+    "odds": 0.4,
+    "model": 0.4,
+    "base": 0.45,
+    "standing": "weak",
+    "rests": false,
+    "recipe": "small trees",
+    "change": null,
+    "why": {
+     "groups": [
+      [
+       "Volatility",
+       0.4,
+       1
+      ]
+     ],
+     "readings": [
+      [
+       "VIX, its move in a week",
+       1
+      ],
+      [
+       "Gold, today's move",
+       -1
+      ]
+     ]
+    },
+    "size": 0.01,
+    "unit": "points of yield",
+    "lessons": 6000,
+    "first": 0.4,
+    "trial": {},
+    "record": {
+     "standing": "weak",
+     "unseen": {
+      "skill": 0.02,
+      "luck": 0.01
+     },
+     "leans": 900,
+     "right": 0.59,
+     "usual": 0.5
+    },
+    "live": [
+     0,
+     0,
+     0
+    ],
+    "year_ago": 0.51
+   },
+   {
+    "id": "repo_week",
+    "subject": "plumbing",
+    "h": "week",
+    "name": "The repo rate higher against the Fed's rate on reserves",
+    "until": "2026-12-31",
+    "odds": 0.6,
+    "model": 0.6,
+    "base": 0.44,
+    "standing": "firm",
+    "rests": false,
+    "recipe": "small trees",
+    "change": null,
+    "why": {
+     "groups": [
+      [
+       "Volatility",
+       0.4,
+       1
+      ]
+     ],
+     "readings": [
+      [
+       "VIX, its move in a week",
+       1
+      ],
+      [
+       "Gold, today's move",
+       -1
+      ]
+     ]
+    },
+    "size": 0.01,
+    "unit": "points of yield",
+    "lessons": 6000,
+    "first": 0.6,
+    "trial": {},
+    "record": {
+     "standing": "firm",
+     "unseen": {
+      "skill": 0.02,
+      "luck": 0.01
+     },
+     "leans": 900,
+     "right": 0.59,
+     "usual": 0.5
+    },
+    "live": [
+     0,
+     0,
+     0
+    ],
+    "year_ago": 0.51
+   },
+   {
+    "id": "up_SPY_month",
+    "subject": "market",
+    "h": "month",
+    "name": "The S&P 500 higher",
+    "until": "2027-01-21",
+    "odds": 0.56,
+    "model": 0.56,
+    "base": 0.55,
+    "standing": "none",
+    "rests": false,
+    "recipe": "small trees",
+    "change": null,
+    "why": {
+     "groups": [
+      [
+       "Volatility",
+       0.4,
+       1
+      ]
+     ],
+     "readings": [
+      [
+       "VIX, its move in a week",
+       1
+      ],
+      [
+       "Gold, today's move",
+       -1
+      ]
+     ]
+    },
+    "size": 0.01,
+    "unit": "%",
+    "lessons": 6000,
+    "first": 0.56,
+    "trial": {},
+    "record": {
+     "standing": "none",
+     "unseen": {
+      "skill": 0.02,
+      "luck": 0.01
+     },
+     "leans": 900,
+     "right": 0.59,
+     "usual": 0.5
+    },
+    "live": [
+     0,
+     0,
+     0
+    ],
+    "year_ago": 0.51
+   },
+   {
+    "id": "up_BTC_month",
+    "subject": "market",
+    "h": "month",
+    "name": "Bitcoin higher",
+    "until": "2027-01-21",
+    "odds": 0.52,
+    "model": 0.52,
+    "base": 0.53,
+    "standing": "none",
+    "rests": false,
+    "recipe": "small trees",
+    "change": null,
+    "why": {
+     "groups": [
+      [
+       "Volatility",
+       0.4,
+       1
+      ]
+     ],
+     "readings": [
+      [
+       "VIX, its move in a week",
+       1
+      ],
+      [
+       "Gold, today's move",
+       -1
+      ]
+     ]
+    },
+    "size": 0.01,
+    "unit": "%",
+    "lessons": 6000,
+    "first": 0.52,
+    "trial": {},
+    "record": {
+     "standing": "none",
+     "unseen": {
+      "skill": 0.02,
+      "luck": 0.01
+     },
+     "leans": 900,
+     "right": 0.59,
+     "usual": 0.5
+    },
+    "live": [
+     0,
+     0,
+     0
+    ],
+    "year_ago": 0.51
+   },
+   {
+    "id": "vix_month",
+    "subject": "risk",
+    "h": "month",
+    "name": "The VIX higher",
+    "until": "2027-01-21",
+    "odds": 0.62,
+    "model": 0.62,
+    "base": 0.47,
+    "standing": "firm",
+    "rests": false,
+    "recipe": "small trees",
+    "change": null,
+    "why": {
+     "groups": [
+      [
+       "Volatility",
+       0.4,
+       1
+      ]
+     ],
+     "readings": [
+      [
+       "VIX, its move in a week",
+       1
+      ],
+      [
+       "Gold, today's move",
+       -1
+      ]
+     ]
+    },
+    "size": 0.01,
+    "unit": "points",
+    "lessons": 6000,
+    "first": 0.62,
+    "trial": {},
+    "record": {
+     "standing": "firm",
+     "unseen": {
+      "skill": 0.02,
+      "luck": 0.01
+     },
+     "leans": 900,
+     "right": 0.59,
+     "usual": 0.5
+    },
+    "live": [
+     0,
+     0,
+     0
+    ],
+    "year_ago": 0.51
+   },
+   {
+    "id": "hy_month",
+    "subject": "conditions",
+    "h": "month",
+    "name": "The high yield spread wider",
+    "until": "2027-01-21",
+    "odds": 0.4,
+    "model": 0.4,
+    "base": 0.45,
+    "standing": "weak",
+    "rests": false,
+    "recipe": "small trees",
+    "change": null,
+    "why": {
+     "groups": [
+      [
+       "Volatility",
+       0.4,
+       1
+      ]
+     ],
+     "readings": [
+      [
+       "VIX, its move in a week",
+       1
+      ],
+      [
+       "Gold, today's move",
+       -1
+      ]
+     ]
+    },
+    "size": 0.01,
+    "unit": "points of yield",
+    "lessons": 6000,
+    "first": 0.4,
+    "trial": {},
+    "record": {
+     "standing": "weak",
+     "unseen": {
+      "skill": 0.02,
+      "luck": 0.01
+     },
+     "leans": 900,
+     "right": 0.59,
+     "usual": 0.5
+    },
+    "live": [
+     0,
+     0,
+     0
+    ],
+    "year_ago": 0.51
+   },
+   {
+    "id": "repo_month",
+    "subject": "plumbing",
+    "h": "month",
+    "name": "The repo rate higher against the Fed's rate on reserves",
+    "until": "2027-01-21",
+    "odds": 0.6,
+    "model": 0.6,
+    "base": 0.44,
+    "standing": "firm",
+    "rests": false,
+    "recipe": "small trees",
+    "change": null,
+    "why": {
+     "groups": [
+      [
+       "Volatility",
+       0.4,
+       1
+      ]
+     ],
+     "readings": [
+      [
+       "VIX, its move in a week",
+       1
+      ],
+      [
+       "Gold, today's move",
+       -1
+      ]
+     ]
+    },
+    "size": 0.01,
+    "unit": "points of yield",
+    "lessons": 6000,
+    "first": 0.6,
+    "trial": {},
+    "record": {
+     "standing": "firm",
+     "unseen": {
+      "skill": 0.02,
+      "luck": 0.01
+     },
+     "leans": 900,
+     "right": 0.59,
+     "usual": 0.5
+    },
+    "live": [
+     0,
+     0,
+     0
+    ],
+    "year_ago": 0.51
+   }
+  ],
+  "report": [
+   {
+    "subject": "market",
+    "h": "day",
+    "n": 0,
+    "days": 0,
+    "leans": 0,
+    "right": 0,
+    "usual": null,
+    "skill": null,
+    "first": null
+   },
+   {
+    "subject": "market",
+    "h": "week",
+    "n": 0,
+    "days": 0,
+    "leans": 0,
+    "right": 0,
+    "usual": null,
+    "skill": null,
+    "first": null
+   },
+   {
+    "subject": "market",
+    "h": "month",
+    "n": 0,
+    "days": 0,
+    "leans": 0,
+    "right": 0,
+    "usual": null,
+    "skill": null,
+    "first": null
+   },
+   {
+    "subject": "conditions",
+    "h": "day",
+    "n": 0,
+    "days": 0,
+    "leans": 0,
+    "right": 0,
+    "usual": null,
+    "skill": null,
+    "first": null
+   },
+   {
+    "subject": "conditions",
+    "h": "week",
+    "n": 0,
+    "days": 0,
+    "leans": 0,
+    "right": 0,
+    "usual": null,
+    "skill": null,
+    "first": null
+   },
+   {
+    "subject": "conditions",
+    "h": "month",
+    "n": 0,
+    "days": 0,
+    "leans": 0,
+    "right": 0,
+    "usual": null,
+    "skill": null,
+    "first": null
+   },
+   {
+    "subject": "plumbing",
+    "h": "day",
+    "n": 0,
+    "days": 0,
+    "leans": 0,
+    "right": 0,
+    "usual": null,
+    "skill": null,
+    "first": null
+   },
+   {
+    "subject": "plumbing",
+    "h": "week",
+    "n": 0,
+    "days": 0,
+    "leans": 0,
+    "right": 0,
+    "usual": null,
+    "skill": null,
+    "first": null
+   },
+   {
+    "subject": "plumbing",
+    "h": "month",
+    "n": 0,
+    "days": 0,
+    "leans": 0,
+    "right": 0,
+    "usual": null,
+    "skill": null,
+    "first": null
+   },
+   {
+    "subject": "risk",
+    "h": "day",
+    "n": 6,
+    "days": 6,
+    "leans": 5,
+    "right": 3,
+    "usual": 0.51,
+    "skill": 0.01,
+    "first": 0.01
+   },
+   {
+    "subject": "risk",
+    "h": "week",
+    "n": 0,
+    "days": 0,
+    "leans": 0,
+    "right": 0,
+    "usual": null,
+    "skill": null,
+    "first": null
+   },
+   {
+    "subject": "risk",
+    "h": "month",
+    "n": 0,
+    "days": 0,
+    "leans": 0,
+    "right": 0,
+    "usual": null,
+    "skill": null,
+    "first": null
+   }
+  ],
+  "graded": 6,
+  "graded_today": 1,
+  "first": "2026-12-24",
+  "against_first": {
+   "days": 6,
+   "need": 40,
+   "answer": "too early"
+  },
+  "next_grade": "2026-12-28",
+  "misses": [
+   {
+    "id": "vix_day",
+    "name": "The VIX higher",
+    "subject": "risk",
+    "h": "day",
+    "made": "2026-12-28",
+    "until": "2026-12-29",
+    "seen": "2026-12-30",
+    "odds": 0.62,
+    "base": 0.47,
+    "yes": false,
+    "x": -1.2,
+    "z": -0.9,
+    "unit": "points",
+    "verdict": "unlucky",
+    "why": "leans like this came right 61 times in 100 since 2011, against 50 for the usual odds, so some must miss",
+    "misled": [
+     "VIX, its move in a week"
+    ],
+    "right": [
+     "Gold, today's move"
+    ],
+    "moved": [
+     {
+      "what": "Bitcoin",
+      "z": 2.1,
+      "by": 6.2,
+      "unit": "%"
+     }
+    ],
+    "change": "without Volatility",
+    "standing": "firm",
+    "tested": "out"
+   }
+  ],
+  "miss_count": {
+   "unlucky": 1,
+   "wrong": 0,
+   "rare": 0,
+   "guess": 0
+  },
+  "changes": {
+   "tested": 310,
+   "today": 80,
+   "left": 500,
+   "helped_history": 1,
+   "hints": 6,
+   "trials": [
+    {
+     "id": "vix_week",
+     "what": "learn from the last 8 years only",
+     "early": 0.01,
+     "late": 0.02,
+     "luck": 0.001,
+     "day": "2026-12-27",
+     "live": 3
+    }
+   ],
+   "adopted": {},
+   "switches": []
+  },
+  "tries": 216
+ },
+ "reward": {
+  "as_of": "2026-12-24",
+  "way": "its trend",
+  "rows": [
+   {
+    "id": "SPY",
+    "name": "S&P 500",
+    "cls": "stocks",
+    "score": 0,
+    "gain": 0.0104,
+    "loss": -0.1101,
+    "good": 0.1,
+    "odds": 0.57,
+    "ratio": 0.094,
+    "swings": 0.2,
+    "meter": null
+   },
+   {
+    "id": "TIP",
+    "name": "Inflation-protected Treasuries",
+    "cls": "bonds",
+    "score": 0,
+    "gain": 0.0045,
+    "loss": -0.0198,
+    "good": 0.1,
+    "odds": 0.57,
+    "ratio": 0.227,
+    "swings": 0.2,
+    "meter": null
+   },
+   {
+    "id": "DXY",
+    "name": "US dollar index",
+    "cls": "currencies",
+    "score": 0,
+    "gain": 0.0055,
+    "loss": -0.0277,
+    "good": 0.1,
+    "odds": 0.57,
+    "ratio": 0.199,
+    "swings": 0.2,
+    "meter": null
+   },
+   {
+    "id": "BTC",
+    "name": "Bitcoin",
+    "cls": "crypto",
+    "score": 0,
+    "gain": 0.0181,
+    "loss": -0.2916,
+    "good": 0.1,
+    "odds": 0.57,
+    "ratio": 0.062,
+    "swings": 0.2,
+    "meter": null
+   },
+   {
+    "id": "GOLD",
+    "name": "Gold",
+    "cls": "commodities",
+    "score": 0,
+    "gain": 0.0094,
+    "loss": -0.1206,
+    "good": 0.1,
+    "odds": 0.57,
+    "ratio": 0.078,
+    "swings": 0.2,
+    "meter": null
+   },
+   {
+    "id": "XLE",
+    "name": "Energy",
+    "cls": "sectors",
+    "score": 0,
+    "gain": 0.0144,
+    "loss": -0.1393,
+    "good": 0.1,
+    "odds": 0.57,
+    "ratio": 0.103,
+    "swings": 0.2,
+    "meter": null
+   }
+  ],
+  "tests": {
+   "its trend": {
+    "unseen": {
+     "n": 829,
+     "list": {
+      "y": 0.1,
+      "sd": 0.1,
+      "sharpe": 0.65,
+      "worst": -0.24,
+      "years": 15.0
+     },
+     "all": {
+      "y": 0.074,
+      "sd": 0.1,
+      "sharpe": 0.82,
+      "worst": -0.18,
+      "years": 15.0
+     },
+     "luck": 0.78
+    }
+   }
+  },
+  "spy": {
+   "sharpe": 0.74
+  },
+  "live": [],
+  "next_grade": "2027-01-21",
+  "engines": []
+ },
+ "ways": {
+  "as_of": "2026-12-24",
+  "rows": [
+   {
+    "id": "options_insurance",
+    "kind": "options",
+    "name": "Sell S&P 500 insurance for a month",
+    "how": "Because.",
+    "verdict": "works",
+    "luck": 0.1,
+    "early": {
+     "way": {
+      "y": 0.047,
+      "sd": 0.1,
+      "sharpe": 1.36,
+      "worst": -0.26,
+      "years": 15.0
+     },
+     "ref": null
+    },
+    "late": {
+     "way": {
+      "y": 0.047,
+      "sd": 0.1,
+      "sharpe": 1.36,
+      "worst": -0.26,
+      "years": 15.0
+     },
+     "ref": null
+    },
+    "from": "1996-01-02",
+    "now": [
+     [
+      "SPY",
+      0.2
+     ]
+    ],
+    "cash": true,
+    "last_year": 0.1,
+    "note": "worked out from the VIX, not from option prices; real fills would earn less"
+   },
+   {
+    "id": "funds_balance",
+    "kind": "ETFs",
+    "name": "Stocks, bonds and gold, sized so each risks the same",
+    "how": "Because.",
+    "verdict": "safer",
+    "luck": 0.1,
+    "early": {
+     "way": {
+      "y": 0.044,
+      "sd": 0.1,
+      "sharpe": 0.71,
+      "worst": -0.18,
+      "years": 15.0
+     },
+     "ref": {
+      "y": 0.119,
+      "sd": 0.1,
+      "sharpe": 0.74,
+      "worst": -0.34,
+      "years": 15.0
+     }
+    },
+    "late": {
+     "way": {
+      "y": 0.044,
+      "sd": 0.1,
+      "sharpe": 0.71,
+      "worst": -0.18,
+      "years": 15.0
+     },
+     "ref": {
+      "y": 0.119,
+      "sd": 0.1,
+      "sharpe": 0.74,
+      "worst": -0.34,
+      "years": 15.0
+     }
+    },
+    "from": "1996-01-02",
+    "now": [
+     [
+      "SPY",
+      0.2
+     ]
+    ],
+    "cash": false,
+    "last_year": 0.1,
+    "note": null
+   },
+   {
+    "id": "bitcoin_trend",
+    "kind": "crypto",
+    "name": "Own Bitcoin only above its 20-week average",
+    "how": "Because.",
+    "verdict": "hint",
+    "luck": 0.1,
+    "early": {
+     "way": {
+      "y": 1.35,
+      "sd": 0.1,
+      "sharpe": 1.53,
+      "worst": -0.78,
+      "years": 15.0
+     },
+     "ref": {
+      "y": 1.08,
+      "sd": 0.1,
+      "sharpe": 1.28,
+      "worst": -0.93,
+      "years": 15.0
+     }
+    },
+    "late": {
+     "way": {
+      "y": 1.35,
+      "sd": 0.1,
+      "sharpe": 1.53,
+      "worst": -0.78,
+      "years": 15.0
+     },
+     "ref": {
+      "y": 1.08,
+      "sd": 0.1,
+      "sharpe": 1.28,
+      "worst": -0.93,
+      "years": 15.0
+     }
+    },
+    "from": "1996-01-02",
+    "now": [
+     [
+      "SPY",
+      0.2
+     ]
+    ],
+    "cash": false,
+    "last_year": 0.1,
+    "note": null
+   },
+   {
+    "id": "stocks_dip",
+    "kind": "stocks",
+    "name": "Buy the S&P 500 after a 5% fall in a week, hold a month",
+    "how": "Because.",
+    "verdict": "no",
+    "luck": 0.1,
+    "early": {
+     "way": {
+      "y": 0.017,
+      "sd": 0.1,
+      "sharpe": 0.2,
+      "worst": -0.3,
+      "years": 15.0
+     },
+     "ref": {
+      "y": 0.119,
+      "sd": 0.1,
+      "sharpe": 0.74,
+      "worst": -0.34,
+      "years": 15.0
+     }
+    },
+    "late": {
+     "way": {
+      "y": 0.017,
+      "sd": 0.1,
+      "sharpe": 0.2,
+      "worst": -0.3,
+      "years": 15.0
+     },
+     "ref": {
+      "y": 0.119,
+      "sd": 0.1,
+      "sharpe": 0.74,
+      "worst": -0.34,
+      "years": 15.0
+     }
+    },
+    "from": "1996-01-02",
+    "now": [
+     [
+      "SPY",
+      0.2
+     ]
+    ],
+    "cash": false,
+    "last_year": 0.1,
+    "note": null
+   },
+   {
+    "id": "credit_trend",
+    "kind": "bonds",
+    "name": "Own high yield bonds only while their spread is below its one-year average",
+    "how": "Because.",
+    "verdict": "short",
+    "luck": 0.1,
+    "early": {
+     "way": null,
+     "ref": null
+    },
+    "late": {
+     "way": null,
+     "ref": null
+    },
+    "from": "1996-01-02",
+    "now": [
+     [
+      "SPY",
+      0.2
+     ]
+    ],
+    "cash": true,
+    "last_year": 0.1,
+    "note": null
+   }
+  ],
+  "cant": [
+   [
+    "New listings",
+    "stocks",
+    "nobody can say afterwards who would have been given shares"
+   ]
+  ]
+ },
+ "claims": {
+  "day": "2026-12-27",
+  "total": {
+   "fact": {
+    "held": 310,
+    "failed": 120,
+    "open": 40
+   },
+   "rule": {
+    "held": 14,
+    "failed": 150,
+    "open": 30
+   }
+  },
+  "by": {},
+  "today": [
+   {
+    "kind": "fact",
+    "words": "The VIX at 82.7 in March 2020",
+    "status": "held",
+    "why": "JustHodl shows 15.3 to 82.7",
+    "day": "2026-12-27",
+    "sources": 1,
+    "web": [
+     {
+      "by": "Federal Reserve Board, FEDS Notes",
+      "url": "https://www.federalreserve.gov/x.html",
+      "when": "2026-12-20"
+     }
+    ],
+    "from": [
+     "note",
+     "web"
+    ]
+   },
+   {
+    "kind": "rule",
+    "words": "Stocks higher 6 months after oil falls 20%",
+    "status": "failed",
+    "why": "it worked in one half of the years since 1996 and not in the other",
+    "day": "2026-12-27",
+    "sources": 1,
+    "web": [],
+    "from": [
+     "note"
+    ]
+   }
+  ],
+  "today_n": 2,
+  "turned": [],
+  "lists": {
+   "held": [
+    {
+     "kind": "fact",
+     "words": "The VIX at 82.7 in March 2020",
+     "status": "held",
+     "why": "JustHodl shows 15.3 to 82.7",
+     "day": "2026-12-27",
+     "sources": 1,
+     "web": [
+      {
+       "by": "Federal Reserve Board, FEDS Notes",
+       "url": "https://www.federalreserve.gov/x.html",
+       "when": "2026-12-20"
+      }
+     ],
+     "from": [
+      "note",
+      "web"
+     ]
+    }
+   ],
+   "failed": [
+    {
+     "kind": "rule",
+     "words": "Stocks higher 6 months after oil falls 20%",
+     "status": "failed",
+     "why": "it worked in one half of the years since 1996 and not in the other",
+     "day": "2026-12-27",
+     "sources": 1,
+     "web": [],
+     "from": [
+      "note"
+     ]
+    }
+   ],
+   "open": [
+    {
+     "kind": "rule",
+     "words": "Gold higher after a war starts",
+     "status": "open",
+     "why": "JustHodl has no history for part of it",
+     "day": "2026-12-27",
+     "sources": 1,
+     "web": [],
+     "from": [
+      "web"
+     ]
+    }
+   ]
+  },
+  "trust": [
+   [
+    "Your notes",
+    300,
+    110
+   ],
+   [
+    "Videos",
+    3,
+    1
+   ]
+  ],
+  "read": {
+   "notes": 13075,
+   "videos": 0,
+   "videos_wait": 1,
+   "pages": 14
+  },
+  "today_read": {
+   "notes_new": 3,
+   "videos_new": 0,
+   "videos_wait": 1,
+   "web": 14
+  },
+  "used": 14,
+  "brain": {
+   "total": 900,
+   "read": 892,
+   "left": 0,
+   "words": 20760,
+   "off": 300,
+   "none": 300,
+   "with": 292,
+   "ideas": 229,
+   "testable": 215,
+   "once": 174,
+   "lack": [
+    [
+     "options and dealer hedging",
+     17
+    ]
+   ],
+   "status": {
+    "held": 20,
+    "failed": 153,
+    "open": 53
+   },
+   "way": [
+    91,
+    173
+   ],
+   "way_often": [
+    4,
+    7
+   ],
+   "lists": {
+    "held": [
+     {
+      "words": "Regional banks down 15% or more in 6 months: repo above the fed funds rate higher over the next 6 months",
+      "n": 3,
+      "status": "held",
+      "why": "right in both halves since 1996; no earlier years to check",
+      "last": "2025-11-11",
+      "gain": -0.17538873907639907,
+      "dir": 1,
+      "on": true,
+      "lack": false
+     },
+     {
+      "words": "Oil up 15% or more in 6 months: a deeper S&P 500 fall within 12 months",
+      "n": 3,
+      "status": "held",
+      "why": "right in both halves since 1996; no earlier years to check",
+      "last": "2025-09-11",
+      "gain": -4.326693168662425,
+      "dir": -1,
+      "on": true,
+      "lack": false
+     },
+     {
+      "words": "Regional banks up 15% or more in 6 months: growth of inflation faster over the next 6 months",
+      "n": 2,
+      "status": "held",
+      "why": "right in both halves since 1996; no earlier years to check",
+      "last": "2025-11-11",
+      "gain": -4.899599971309293,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "Growth of inflation picking up: growth of bank reserves faster over the next 6 months",
+      "n": 2,
+      "status": "held",
+      "why": "right in both halves since 1996; no earlier years to check",
+      "last": "2025-10-11",
+      "gain": 0.04257790978184328,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "Oil up 15% or more in 6 months: the fed funds rate higher over the next 6 months",
+      "n": 2,
+      "status": "held",
+      "why": "right in both halves since 1996; no earlier years to check",
+      "last": "2025-12-11",
+      "gain": 0.8399110393703229,
+      "dir": 1,
+      "on": true,
+      "lack": false
+     },
+     {
+      "words": "The Treasury's cash down 40% or more in 6 months: the S&P 500 higher over the next 12 months",
+      "n": 2,
+      "status": "held",
+      "why": "right in both halves since 1996; no earlier years to check",
+      "last": "2025-03-11",
+      "gain": -0.17927712175859511,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "Regional banks down 15% or more in 6 months: the dollar higher over the next 6 months",
+      "n": 1,
+      "status": "held",
+      "why": "right in both halves since 1996; no earlier years to check",
+      "last": "2025-10-11",
+      "gain": -0.9569481259492205,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "The 10-year minus 2-year curve down by 0.5 in 6 months: the fed funds rate lower over the next 6 months",
+      "n": 1,
+      "status": "held",
+      "why": "right in both halves since 1996; no earlier years to check",
+      "last": "2025-03-11",
+      "gain": 4.949607338903167,
+      "dir": -1,
+      "on": true,
+      "lack": false
+     },
+     {
+      "words": "The 10-year minus 2-year curve up by 0.5 in 6 months: growth of bank reserves slower over the next 6 months",
+      "n": 1,
+      "status": "held",
+      "why": "right in both halves since 1996; no earlier years to check",
+      "last": "2025-08-11",
+      "gain": 5.142189253003114,
+      "dir": -1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "The dollar up 5% or more in 6 months: growth of inflation faster over the next 6 months",
+      "n": 1,
+      "status": "held",
+      "why": "right in both halves since 1996; no earlier years to check",
+      "last": "2025-05-11",
+      "gain": 4.9472198054662755,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "Growth of the Fed's balance sheet picking up: growth of bank reserves slower over the next 6 months",
+      "n": 1,
+      "status": "held",
+      "why": "right in both halves since 1996; no earlier years to check",
+      "last": "2025-06-11",
+      "gain": -2.3901811069613412,
+      "dir": -1,
+      "on": true,
+      "lack": false
+     },
+     {
+      "words": "Gold down 10% or more in 6 months: Bitcoin higher over the next 12 months",
+      "n": 1,
+      "status": "held",
+      "why": "right in both halves since 1996; no earlier years to check",
+      "last": "2025-11-11",
+      "gain": 5.3444659546347015,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "Gold up 10% or more in 6 months: growth of inflation faster over the next 6 months",
+      "n": 1,
+      "status": "held",
+      "why": "right in both halves since 1996; no earlier years to check",
+      "last": "2025-09-11",
+      "gain": 0.7606007135017414,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "Growth of inflation picking up: the fed funds rate higher over the next 6 months",
+      "n": 1,
+      "status": "held",
+      "why": "right in both halves since 1996; no earlier years to check",
+      "last": "2025-07-11",
+      "gain": 0.07704106799682187,
+      "dir": 1,
+      "on": true,
+      "lack": false
+     },
+     {
+      "words": "The high yield spread up by 1 in 6 months: the fed funds rate lower over the next 6 months",
+      "n": 1,
+      "status": "held",
+      "why": "right in both halves since 1996; no earlier years to check",
+      "last": "2025-08-11",
+      "gain": -0.42076307869159724,
+      "dir": -1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "Fed net liquidity up 5% or more in 6 months: Bitcoin higher over the next 12 months",
+      "n": 1,
+      "status": "held",
+      "why": "right in both halves since 1996; no earlier years to check",
+      "last": "2025-11-11",
+      "gain": 0.2686045923328484,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "Repo above the fed funds rate up by 0.1 in 6 months: the dollar lower over the next 6 months",
+      "n": 1,
+      "status": "held",
+      "why": "right in both halves since 1996; no earlier years to check",
+      "last": "2025-01-11",
+      "gain": 2.638939040395135,
+      "dir": -1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "Growth of bank reserves slowing: repo above the fed funds rate higher over the next 6 months",
+      "n": 1,
+      "status": "held",
+      "why": "right in both halves since 1996; no earlier years to check",
+      "last": "2025-11-11",
+      "gain": 4.120925242371971,
+      "dir": 1,
+      "on": true,
+      "lack": false
+     },
+     {
+      "words": "The Treasury's cash up 40% or more in 6 months: long Treasuries lower over the next 12 months",
+      "n": 1,
+      "status": "held",
+      "why": "right in both halves since 1996; no earlier years to check",
+      "last": "2025-06-11",
+      "gain": 1.5935798640620238,
+      "dir": -1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "The yen down 7% or more in 6 months: emerging market stocks lower over the next 12 months",
+      "n": 1,
+      "status": "held",
+      "why": "right in both halves since 1996; no earlier years to check",
+      "last": "2025-10-11",
+      "gain": -3.1305901942745367,
+      "dir": -1,
+      "on": false,
+      "lack": false
+     }
+    ],
+    "failed": [
+     {
+      "words": "The dollar up 5% or more in 6 months: no recession within 12 months",
+      "n": 3,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-08-11",
+      "gain": 5.657193721179144,
+      "dir": -1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "Oil down 15% or more in 6 months: the S&P 500 higher over the next 12 months",
+      "n": 3,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-09-11",
+      "gain": 1.5369356016802858,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "Repo above the fed funds rate down by 0.1 in 6 months: Bitcoin higher over the next 12 months",
+      "n": 3,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-08-11",
+      "gain": 2.1953138737218527,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "The Treasury's cash up 40% or more in 6 months: growth of inflation faster over the next 6 months",
+      "n": 3,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-11-11",
+      "gain": 0.03036180096488117,
+      "dir": 1,
+      "on": true,
+      "lack": false
+     },
+     {
+      "words": "The Treasury's cash up 40% or more in 6 months: long Treasuries higher over the next 12 months",
+      "n": 3,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-12-11",
+      "gain": -2.043825975638579,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "Regional banks down 15% or more in 6 months: Bitcoin higher over the next 12 months",
+      "n": 2,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-08-11",
+      "gain": 3.215712279083345,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "Regional banks down 15% or more in 6 months: a deeper S&P 500 fall within 12 months",
+      "n": 2,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-12-11",
+      "gain": -3.9062967254370253,
+      "dir": -1,
+      "on": true,
+      "lack": false
+     },
+     {
+      "words": "Regional banks up 15% or more in 6 months: growth of bank reserves slower over the next 6 months",
+      "n": 2,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-02-11",
+      "gain": -0.7865185321094765,
+      "dir": -1,
+      "on": true,
+      "lack": false
+     },
+     {
+      "words": "The 10-year minus 2-year curve down by 0.5 in 6 months: Bitcoin higher over the next 12 months",
+      "n": 2,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-08-11",
+      "gain": 4.759860805683061,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "The 10-year minus 2-year curve up by 0.5 in 6 months: a recession within 12 months",
+      "n": 2,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-10-11",
+      "gain": 2.434920573407778,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "Growth of the Fed's balance sheet picking up: a recession within 12 months",
+      "n": 2,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-12-11",
+      "gain": -4.6371656915741015,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "The fed funds rate down by 0.5 in 6 months: the dollar higher over the next 6 months",
+      "n": 2,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-09-11",
+      "gain": -2.5815336935519717,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "The fed funds rate down by 0.5 in 6 months: gold lower over the next 12 months",
+      "n": 2,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-07-11",
+      "gain": -2.334618215355934,
+      "dir": -1,
+      "on": true,
+      "lack": false
+     },
+     {
+      "words": "Gold down 10% or more in 6 months: emerging market stocks higher over the next 12 months",
+      "n": 2,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-10-11",
+      "gain": 0.8590856108625591,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "Growth of inflation picking up: the fed funds rate lower over the next 6 months",
+      "n": 2,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-11-11",
+      "gain": 2.864248800049105,
+      "dir": -1,
+      "on": true,
+      "lack": false
+     },
+     {
+      "words": "Growth of inflation picking up: long Treasuries higher over the next 12 months",
+      "n": 2,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-09-11",
+      "gain": -0.7356701046834973,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "The high yield spread down by 1 in 6 months: a deeper S&P 500 fall within 12 months",
+      "n": 2,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-12-11",
+      "gain": -1.3277749881310275,
+      "dir": -1,
+      "on": true,
+      "lack": false
+     },
+     {
+      "words": "The high yield spread up by 1 in 6 months: a deeper S&P 500 fall within 12 months",
+      "n": 2,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-09-11",
+      "gain": 2.1134662881510877,
+      "dir": -1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "Fed net liquidity down 5% or more in 6 months: a deeper S&P 500 fall within 12 months",
+      "n": 2,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-08-11",
+      "gain": 3.1021295070824806,
+      "dir": -1,
+      "on": true,
+      "lack": false
+     },
+     {
+      "words": "Fed net liquidity down 5% or more in 6 months: the dollar higher over the next 6 months",
+      "n": 2,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-05-11",
+      "gain": 1.2973279551038397,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "Fed net liquidity down 5% or more in 6 months: the fed funds rate higher over the next 6 months",
+      "n": 2,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-09-11",
+      "gain": 3.562993480181028,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "Oil up 15% or more in 6 months: emerging market stocks higher over the next 12 months",
+      "n": 2,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-11-11",
+      "gain": 4.209085027675641,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "Oil up 15% or more in 6 months: growth of bank reserves faster over the next 6 months",
+      "n": 2,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-09-11",
+      "gain": -1.32697764914144,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "Repo above the fed funds rate down by 0.1 in 6 months: growth of inflation faster over the next 6 months",
+      "n": 2,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-07-11",
+      "gain": -4.371613656027406,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "Repo above the fed funds rate down by 0.1 in 6 months: a recession within 12 months",
+      "n": 2,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-12-11",
+      "gain": -0.8813585820277705,
+      "dir": 1,
+      "on": true,
+      "lack": false
+     },
+     {
+      "words": "Growth of bank reserves slowing: long Treasuries lower over the next 12 months",
+      "n": 2,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-07-11",
+      "gain": -0.5784862666649593,
+      "dir": -1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "The Treasury's cash down 40% or more in 6 months: the fed funds rate higher over the next 6 months",
+      "n": 2,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-12-11",
+      "gain": 3.8094155572383173,
+      "dir": 1,
+      "on": true,
+      "lack": false
+     },
+     {
+      "words": "The Treasury's cash down 40% or more in 6 months: growth of inflation faster over the next 6 months",
+      "n": 2,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-07-11",
+      "gain": -2.2609624577110754,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "The Treasury's cash up 40% or more in 6 months: gold lower over the next 12 months",
+      "n": 2,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-12-11",
+      "gain": -4.702691128325744,
+      "dir": -1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "The VIX down by 7 in 6 months: emerging market stocks higher over the next 12 months",
+      "n": 2,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-11-11",
+      "gain": 3.118701781463093,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "The VIX up by 7 in 6 months: Bitcoin higher over the next 12 months",
+      "n": 2,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-08-11",
+      "gain": -3.4802940772029087,
+      "dir": 1,
+      "on": true,
+      "lack": false
+     },
+     {
+      "words": "The VIX up by 7 in 6 months: a deeper S&P 500 fall within 12 months",
+      "n": 2,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-11-11",
+      "gain": -0.5226204032197073,
+      "dir": -1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "The yen down 7% or more in 6 months: a deeper S&P 500 fall within 12 months",
+      "n": 2,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-10-11",
+      "gain": -3.1409459344915978,
+      "dir": -1,
+      "on": true,
+      "lack": false
+     },
+     {
+      "words": "The yen up 7% or more in 6 months: a deeper S&P 500 fall within 12 months",
+      "n": 2,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-03-11",
+      "gain": 3.0666917503166538,
+      "dir": -1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "The yen up 7% or more in 6 months: gold higher over the next 12 months",
+      "n": 2,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-12-11",
+      "gain": 5.4155875659804416,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "The yen up 7% or more in 6 months: growth of inflation faster over the next 6 months",
+      "n": 2,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-05-11",
+      "gain": 0.8257723226034344,
+      "dir": 1,
+      "on": true,
+      "lack": false
+     },
+     {
+      "words": "Gold down 10% or more in 6 months: a deeper S&P 500 fall within 12 months",
+      "n": 2,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-08-11",
+      "gain": 0.24196494863918616,
+      "dir": -1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "Regional banks down 15% or more in 6 months: gold lower over the next 12 months",
+      "n": 1,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-11-11",
+      "gain": 1.2001271108567568,
+      "dir": -1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "Regional banks down 15% or more in 6 months: growth of inflation faster over the next 6 months",
+      "n": 1,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-12-11",
+      "gain": 3.7462916331892657,
+      "dir": 1,
+      "on": true,
+      "lack": false
+     },
+     {
+      "words": "Regional banks down 15% or more in 6 months: no recession within 12 months",
+      "n": 1,
+      "status": "failed",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-05-11",
+      "gain": -3.014162729463704,
+      "dir": -1,
+      "on": false,
+      "lack": false
+     }
+    ],
+    "open": [
+     {
+      "words": "When options and dealer hedging rises, bank reserves goes down.",
+      "n": 3,
+      "status": "open",
+      "why": "JustHodl has no history to test it on",
+      "last": "2025-10-11",
+      "gain": null,
+      "dir": null,
+      "on": null,
+      "lack": true
+     },
+     {
+      "words": "The Treasury's cash up 40% or more in 6 months: the fed funds rate higher over the next 6 months",
+      "n": 3,
+      "status": "open",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-05-11",
+      "gain": 2.666460853918399,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "Repo above the fed funds rate down by 0.1 in 6 months: a deeper S&P 500 fall within 12 months",
+      "n": 3,
+      "status": "open",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-10-11",
+      "gain": 3.2222512364121823,
+      "dir": -1,
+      "on": true,
+      "lack": false
+     },
+     {
+      "words": "Regional banks down 15% or more in 6 months: growth of bank reserves faster over the next 6 months",
+      "n": 2,
+      "status": "open",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-11-11",
+      "gain": -1.6740757024157675,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "The 10-year minus 2-year curve up by 0.5 in 6 months: the S&P 500 higher over the next 12 months",
+      "n": 2,
+      "status": "open",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-12-11",
+      "gain": 0.301107272277239,
+      "dir": 1,
+      "on": true,
+      "lack": false
+     },
+     {
+      "words": "Gold up 10% or more in 6 months: Bitcoin higher over the next 12 months",
+      "n": 2,
+      "status": "open",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-05-11",
+      "gain": -2.8966549474250405,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "The high yield spread down by 1 in 6 months: growth of inflation faster over the next 6 months",
+      "n": 2,
+      "status": "open",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-11-11",
+      "gain": -2.7226299669429617,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "Oil down 15% or more in 6 months: a deeper S&P 500 fall within 12 months",
+      "n": 2,
+      "status": "open",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-05-11",
+      "gain": 1.070543990305909,
+      "dir": -1,
+      "on": true,
+      "lack": false
+     },
+     {
+      "words": "Oil up 15% or more in 6 months: long Treasuries higher over the next 12 months",
+      "n": 2,
+      "status": "open",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-12-11",
+      "gain": 3.3576078976397685,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "When options and dealer hedging falls, the dollar goes down.",
+      "n": 2,
+      "status": "open",
+      "why": "JustHodl has no history to test it on",
+      "last": "2025-11-11",
+      "gain": null,
+      "dir": null,
+      "on": null,
+      "lack": true
+     },
+     {
+      "words": "Growth of bank reserves slowing: the dollar higher over the next 6 months",
+      "n": 2,
+      "status": "open",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-04-11",
+      "gain": 2.759216368447154,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "The Treasury's cash down 40% or more in 6 months: long Treasuries higher over the next 12 months",
+      "n": 2,
+      "status": "open",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-08-11",
+      "gain": -0.6214146812111565,
+      "dir": 1,
+      "on": true,
+      "lack": false
+     },
+     {
+      "words": "The VIX up by 7 in 6 months: long Treasuries higher over the next 12 months",
+      "n": 2,
+      "status": "open",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-10-11",
+      "gain": -2.2385662016752472,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "Regional banks up 15% or more in 6 months: growth of bank reserves faster over the next 6 months",
+      "n": 1,
+      "status": "open",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-06-11",
+      "gain": 5.077092615159309,
+      "dir": 1,
+      "on": true,
+      "lack": false
+     },
+     {
+      "words": "The 10-year minus 2-year curve down by 0.5 in 6 months: emerging market stocks higher over the next 12 months",
+      "n": 1,
+      "status": "open",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-06-11",
+      "gain": 1.1609345780832943,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "The 10-year minus 2-year curve down by 0.5 in 6 months: repo above the fed funds rate higher over the next 6 months",
+      "n": 1,
+      "status": "open",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-10-11",
+      "gain": 3.4312885927405112,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "The 10-year minus 2-year curve up by 0.5 in 6 months: gold higher over the next 12 months",
+      "n": 1,
+      "status": "open",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-01-11",
+      "gain": 5.37030203876127,
+      "dir": 1,
+      "on": true,
+      "lack": false
+     },
+     {
+      "words": "The dollar down 5% or more in 6 months: Bitcoin higher over the next 12 months",
+      "n": 1,
+      "status": "open",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-04-11",
+      "gain": -1.9902650854524868,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "The dollar up 5% or more in 6 months: the fed funds rate higher over the next 6 months",
+      "n": 1,
+      "status": "open",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-07-11",
+      "gain": -1.4268967445791492,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "The dollar up 5% or more in 6 months: the S&P 500 higher over the next 12 months",
+      "n": 1,
+      "status": "open",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-08-11",
+      "gain": 4.72275085928727,
+      "dir": 1,
+      "on": true,
+      "lack": false
+     },
+     {
+      "words": "Growth of the Fed's balance sheet picking up: emerging market stocks higher over the next 12 months",
+      "n": 1,
+      "status": "open",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-08-11",
+      "gain": 1.2791953959765276,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "Growth of the Fed's balance sheet picking up: the S&P 500 lower over the next 12 months",
+      "n": 1,
+      "status": "open",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-10-11",
+      "gain": -3.86356839468303,
+      "dir": -1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "The fed funds rate down by 0.5 in 6 months: long Treasuries higher over the next 12 months",
+      "n": 1,
+      "status": "open",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-10-11",
+      "gain": 5.697156103590036,
+      "dir": 1,
+      "on": true,
+      "lack": false
+     },
+     {
+      "words": "Gold down 10% or more in 6 months: repo above the fed funds rate higher over the next 6 months",
+      "n": 1,
+      "status": "open",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-02-11",
+      "gain": 4.6254202132166,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "Gold up 10% or more in 6 months: growth of inflation slower over the next 6 months",
+      "n": 1,
+      "status": "open",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-01-11",
+      "gain": 3.024132366886766,
+      "dir": -1,
+      "on": true,
+      "lack": false
+     },
+     {
+      "words": "Growth of inflation slowing: Bitcoin higher over the next 12 months",
+      "n": 1,
+      "status": "open",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-04-11",
+      "gain": 0.8636214657844468,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "Growth of inflation slowing: the S&P 500 higher over the next 12 months",
+      "n": 1,
+      "status": "open",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-12-11",
+      "gain": -4.323661203773201,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "Growth of inflation picking up: repo above the fed funds rate higher over the next 6 months",
+      "n": 1,
+      "status": "open",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-02-11",
+      "gain": -3.4413962854261317,
+      "dir": 1,
+      "on": true,
+      "lack": false
+     },
+     {
+      "words": "The high yield spread down by 1 in 6 months: the S&P 500 higher over the next 12 months",
+      "n": 1,
+      "status": "open",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-06-11",
+      "gain": 4.903189023109357,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "The high yield spread up by 1 in 6 months: no recession within 12 months",
+      "n": 1,
+      "status": "open",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-10-11",
+      "gain": 2.8372425914877324,
+      "dir": -1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "The high yield spread up by 1 in 6 months: the S&P 500 higher over the next 12 months",
+      "n": 1,
+      "status": "open",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-10-11",
+      "gain": -3.4724486040601303,
+      "dir": 1,
+      "on": true,
+      "lack": false
+     },
+     {
+      "words": "Fed net liquidity up 5% or more in 6 months: a deeper S&P 500 fall within 12 months",
+      "n": 1,
+      "status": "open",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-05-11",
+      "gain": 2.10300008538412,
+      "dir": -1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "Fed net liquidity up 5% or more in 6 months: a recession within 12 months",
+      "n": 1,
+      "status": "open",
+      "why": "what followed was no different, or the opposite",
+      "last": "2025-06-11",
+      "gain": -1.5001378776467957,
+      "dir": 1,
+      "on": false,
+      "lack": false
+     },
+     {
+      "words": "When options and dealer hedging falls, emerging market stocks goes up.",
+      "n": 1,
+      "status": "open",
+      "why": "JustHodl has no history to test it on",
+      "last": "2025-07-11",
+      "gain": null,
+      "dir": null,
+      "on": null,
+      "lack": true
+     },
+     {
+      "words": "When options and dealer hedging falls, the fed funds rate goes up.",
+      "n": 1,
+      "status": "open",
+      "why": "JustHodl has no history to test it on",
+      "last": "2025-05-11",
+      "gain": null,
+      "dir": null,
+      "on": null,
+      "lack": true
+     },
+     {
+      "words": "When options and dealer hedging falls, gold goes up.",
+      "n": 1,
+      "status": "open",
+      "why": "JustHodl has no history to test it on",
+      "last": "2025-05-11",
+      "gain": null,
+      "dir": null,
+      "on": null,
+      "lack": true
+     },
+     {
+      "words": "When options and dealer hedging falls, inflation goes up.",
+      "n": 1,
+      "status": "open",
+      "why": "JustHodl has no history to test it on",
+      "last": "2025-07-11",
+      "gain": null,
+      "dir": null,
+      "on": null,
+      "lack": true
+     },
+     {
+      "words": "When options and dealer hedging falls, a recession follows.",
+      "n": 1,
+      "status": "open",
+      "why": "JustHodl has no history to test it on",
+      "last": "2025-11-11",
+      "gain": null,
+      "dir": null,
+      "on": null,
+      "lack": true
+     },
+     {
+      "words": "When options and dealer hedging falls, bank reserves goes down.",
+      "n": 1,
+      "status": "open",
+      "why": "JustHodl has no history to test it on",
+      "last": "2025-01-11",
+      "gain": null,
+      "dir": null,
+      "on": null,
+      "lack": true
+     },
+     {
+      "words": "When options and dealer hedging falls, long Treasuries goes up.",
+      "n": 1,
+      "status": "open",
+      "why": "JustHodl has no history to test it on",
+      "last": "2025-07-11",
+      "gain": null,
+      "dir": null,
+      "on": null,
+      "lack": true
+     }
+    ]
+   },
+   "often": [
+    {
+     "words": "Regional banks down 15% or more in 6 months: repo above the fed funds rate higher over the next 6 months",
+     "n": 3,
+     "status": "held",
+     "why": "right in both halves since 1996; no earlier years to check",
+     "last": "2025-11-11",
+     "gain": -0.17538873907639907,
+     "dir": 1,
+     "on": true,
+     "lack": false
+    },
+    {
+     "words": "The dollar up 5% or more in 6 months: no recession within 12 months",
+     "n": 3,
+     "status": "failed",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-08-11",
+     "gain": 5.657193721179144,
+     "dir": -1,
+     "on": false,
+     "lack": false
+    },
+    {
+     "words": "Oil down 15% or more in 6 months: the S&P 500 higher over the next 12 months",
+     "n": 3,
+     "status": "failed",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-09-11",
+     "gain": 1.5369356016802858,
+     "dir": 1,
+     "on": false,
+     "lack": false
+    },
+    {
+     "words": "When options and dealer hedging rises, bank reserves goes down.",
+     "n": 3,
+     "status": "open",
+     "why": "JustHodl has no history to test it on",
+     "last": "2025-10-11",
+     "gain": null,
+     "dir": null,
+     "on": null,
+     "lack": true
+    },
+    {
+     "words": "Repo above the fed funds rate down by 0.1 in 6 months: Bitcoin higher over the next 12 months",
+     "n": 3,
+     "status": "failed",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-08-11",
+     "gain": 2.1953138737218527,
+     "dir": 1,
+     "on": false,
+     "lack": false
+    },
+    {
+     "words": "The Treasury's cash up 40% or more in 6 months: the fed funds rate higher over the next 6 months",
+     "n": 3,
+     "status": "open",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-05-11",
+     "gain": 2.666460853918399,
+     "dir": 1,
+     "on": false,
+     "lack": false
+    },
+    {
+     "words": "The Treasury's cash up 40% or more in 6 months: growth of inflation faster over the next 6 months",
+     "n": 3,
+     "status": "failed",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-11-11",
+     "gain": 0.03036180096488117,
+     "dir": 1,
+     "on": true,
+     "lack": false
+    },
+    {
+     "words": "The Treasury's cash up 40% or more in 6 months: long Treasuries higher over the next 12 months",
+     "n": 3,
+     "status": "failed",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-12-11",
+     "gain": -2.043825975638579,
+     "dir": 1,
+     "on": false,
+     "lack": false
+    },
+    {
+     "words": "Oil up 15% or more in 6 months: a deeper S&P 500 fall within 12 months",
+     "n": 3,
+     "status": "held",
+     "why": "right in both halves since 1996; no earlier years to check",
+     "last": "2025-09-11",
+     "gain": -4.326693168662425,
+     "dir": -1,
+     "on": true,
+     "lack": false
+    },
+    {
+     "words": "Repo above the fed funds rate down by 0.1 in 6 months: a deeper S&P 500 fall within 12 months",
+     "n": 3,
+     "status": "open",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-10-11",
+     "gain": 3.2222512364121823,
+     "dir": -1,
+     "on": true,
+     "lack": false
+    },
+    {
+     "words": "Regional banks down 15% or more in 6 months: Bitcoin higher over the next 12 months",
+     "n": 2,
+     "status": "failed",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-08-11",
+     "gain": 3.215712279083345,
+     "dir": 1,
+     "on": false,
+     "lack": false
+    },
+    {
+     "words": "Regional banks down 15% or more in 6 months: a deeper S&P 500 fall within 12 months",
+     "n": 2,
+     "status": "failed",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-12-11",
+     "gain": -3.9062967254370253,
+     "dir": -1,
+     "on": true,
+     "lack": false
+    },
+    {
+     "words": "Regional banks down 15% or more in 6 months: growth of bank reserves faster over the next 6 months",
+     "n": 2,
+     "status": "open",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-11-11",
+     "gain": -1.6740757024157675,
+     "dir": 1,
+     "on": false,
+     "lack": false
+    },
+    {
+     "words": "Regional banks up 15% or more in 6 months: growth of inflation faster over the next 6 months",
+     "n": 2,
+     "status": "held",
+     "why": "right in both halves since 1996; no earlier years to check",
+     "last": "2025-11-11",
+     "gain": -4.899599971309293,
+     "dir": 1,
+     "on": false,
+     "lack": false
+    },
+    {
+     "words": "Regional banks up 15% or more in 6 months: growth of bank reserves slower over the next 6 months",
+     "n": 2,
+     "status": "failed",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-02-11",
+     "gain": -0.7865185321094765,
+     "dir": -1,
+     "on": true,
+     "lack": false
+    },
+    {
+     "words": "The 10-year minus 2-year curve down by 0.5 in 6 months: Bitcoin higher over the next 12 months",
+     "n": 2,
+     "status": "failed",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-08-11",
+     "gain": 4.759860805683061,
+     "dir": 1,
+     "on": false,
+     "lack": false
+    },
+    {
+     "words": "The 10-year minus 2-year curve up by 0.5 in 6 months: a recession within 12 months",
+     "n": 2,
+     "status": "failed",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-10-11",
+     "gain": 2.434920573407778,
+     "dir": 1,
+     "on": false,
+     "lack": false
+    },
+    {
+     "words": "The 10-year minus 2-year curve up by 0.5 in 6 months: the S&P 500 higher over the next 12 months",
+     "n": 2,
+     "status": "open",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-12-11",
+     "gain": 0.301107272277239,
+     "dir": 1,
+     "on": true,
+     "lack": false
+    },
+    {
+     "words": "Growth of the Fed's balance sheet picking up: a recession within 12 months",
+     "n": 2,
+     "status": "failed",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-12-11",
+     "gain": -4.6371656915741015,
+     "dir": 1,
+     "on": false,
+     "lack": false
+    },
+    {
+     "words": "The fed funds rate down by 0.5 in 6 months: the dollar higher over the next 6 months",
+     "n": 2,
+     "status": "failed",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-09-11",
+     "gain": -2.5815336935519717,
+     "dir": 1,
+     "on": false,
+     "lack": false
+    },
+    {
+     "words": "The fed funds rate down by 0.5 in 6 months: gold lower over the next 12 months",
+     "n": 2,
+     "status": "failed",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-07-11",
+     "gain": -2.334618215355934,
+     "dir": -1,
+     "on": true,
+     "lack": false
+    },
+    {
+     "words": "Gold down 10% or more in 6 months: emerging market stocks higher over the next 12 months",
+     "n": 2,
+     "status": "failed",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-10-11",
+     "gain": 0.8590856108625591,
+     "dir": 1,
+     "on": false,
+     "lack": false
+    },
+    {
+     "words": "Gold up 10% or more in 6 months: Bitcoin higher over the next 12 months",
+     "n": 2,
+     "status": "open",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-05-11",
+     "gain": -2.8966549474250405,
+     "dir": 1,
+     "on": false,
+     "lack": false
+    },
+    {
+     "words": "Growth of inflation picking up: the fed funds rate lower over the next 6 months",
+     "n": 2,
+     "status": "failed",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-11-11",
+     "gain": 2.864248800049105,
+     "dir": -1,
+     "on": true,
+     "lack": false
+    },
+    {
+     "words": "Growth of inflation picking up: growth of bank reserves faster over the next 6 months",
+     "n": 2,
+     "status": "held",
+     "why": "right in both halves since 1996; no earlier years to check",
+     "last": "2025-10-11",
+     "gain": 0.04257790978184328,
+     "dir": 1,
+     "on": false,
+     "lack": false
+    },
+    {
+     "words": "Growth of inflation picking up: long Treasuries higher over the next 12 months",
+     "n": 2,
+     "status": "failed",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-09-11",
+     "gain": -0.7356701046834973,
+     "dir": 1,
+     "on": false,
+     "lack": false
+    },
+    {
+     "words": "The high yield spread down by 1 in 6 months: a deeper S&P 500 fall within 12 months",
+     "n": 2,
+     "status": "failed",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-12-11",
+     "gain": -1.3277749881310275,
+     "dir": -1,
+     "on": true,
+     "lack": false
+    },
+    {
+     "words": "The high yield spread down by 1 in 6 months: growth of inflation faster over the next 6 months",
+     "n": 2,
+     "status": "open",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-11-11",
+     "gain": -2.7226299669429617,
+     "dir": 1,
+     "on": false,
+     "lack": false
+    },
+    {
+     "words": "The high yield spread up by 1 in 6 months: a deeper S&P 500 fall within 12 months",
+     "n": 2,
+     "status": "failed",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-09-11",
+     "gain": 2.1134662881510877,
+     "dir": -1,
+     "on": false,
+     "lack": false
+    },
+    {
+     "words": "Fed net liquidity down 5% or more in 6 months: a deeper S&P 500 fall within 12 months",
+     "n": 2,
+     "status": "failed",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-08-11",
+     "gain": 3.1021295070824806,
+     "dir": -1,
+     "on": true,
+     "lack": false
+    },
+    {
+     "words": "Fed net liquidity down 5% or more in 6 months: the dollar higher over the next 6 months",
+     "n": 2,
+     "status": "failed",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-05-11",
+     "gain": 1.2973279551038397,
+     "dir": 1,
+     "on": false,
+     "lack": false
+    },
+    {
+     "words": "Fed net liquidity down 5% or more in 6 months: the fed funds rate higher over the next 6 months",
+     "n": 2,
+     "status": "failed",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-09-11",
+     "gain": 3.562993480181028,
+     "dir": 1,
+     "on": false,
+     "lack": false
+    },
+    {
+     "words": "Oil down 15% or more in 6 months: a deeper S&P 500 fall within 12 months",
+     "n": 2,
+     "status": "open",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-05-11",
+     "gain": 1.070543990305909,
+     "dir": -1,
+     "on": true,
+     "lack": false
+    },
+    {
+     "words": "Oil up 15% or more in 6 months: emerging market stocks higher over the next 12 months",
+     "n": 2,
+     "status": "failed",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-11-11",
+     "gain": 4.209085027675641,
+     "dir": 1,
+     "on": false,
+     "lack": false
+    },
+    {
+     "words": "Oil up 15% or more in 6 months: the fed funds rate higher over the next 6 months",
+     "n": 2,
+     "status": "held",
+     "why": "right in both halves since 1996; no earlier years to check",
+     "last": "2025-12-11",
+     "gain": 0.8399110393703229,
+     "dir": 1,
+     "on": true,
+     "lack": false
+    },
+    {
+     "words": "Oil up 15% or more in 6 months: growth of bank reserves faster over the next 6 months",
+     "n": 2,
+     "status": "failed",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-09-11",
+     "gain": -1.32697764914144,
+     "dir": 1,
+     "on": false,
+     "lack": false
+    },
+    {
+     "words": "Oil up 15% or more in 6 months: long Treasuries higher over the next 12 months",
+     "n": 2,
+     "status": "open",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-12-11",
+     "gain": 3.3576078976397685,
+     "dir": 1,
+     "on": false,
+     "lack": false
+    },
+    {
+     "words": "When options and dealer hedging falls, the dollar goes down.",
+     "n": 2,
+     "status": "open",
+     "why": "JustHodl has no history to test it on",
+     "last": "2025-11-11",
+     "gain": null,
+     "dir": null,
+     "on": null,
+     "lack": true
+    },
+    {
+     "words": "Repo above the fed funds rate down by 0.1 in 6 months: growth of inflation faster over the next 6 months",
+     "n": 2,
+     "status": "failed",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-07-11",
+     "gain": -4.371613656027406,
+     "dir": 1,
+     "on": false,
+     "lack": false
+    },
+    {
+     "words": "Repo above the fed funds rate down by 0.1 in 6 months: a recession within 12 months",
+     "n": 2,
+     "status": "failed",
+     "why": "what followed was no different, or the opposite",
+     "last": "2025-12-11",
+     "gain": -0.8813585820277705,
+     "dir": 1,
+     "on": true,
+     "lack": false
+    }
+   ],
+   "days": [
+    [
+     "2026-12-28",
+     900,
+     21000,
+     200
+    ]
+   ],
+   "today": {
+    "read": 900,
+    "words": 21000,
+    "ideas": 200,
+    "with": 290
+   },
+   "at": "2026-12-28T20:00:00+00:00",
+   "map": {
+    "rows": [
+     [
+      "treasury_cash",
+      "The Treasury's cash",
+      25
+     ],
+     [
+      "curve_10y2y",
+      "The 10-year minus 2-year curve",
+      23
+     ],
+     [
+      "oil",
+      "Oil",
+      22
+     ],
+     [
+      "repo_stress",
+      "Repo above the fed funds rate",
+      22
+     ],
+     [
+      "banks",
+      "Regional banks",
+      21
+     ],
+     [
+      "junk_spread",
+      "The high yield spread",
+      21
+     ],
+     [
+      "gold",
+      "Gold",
+      19
+     ],
+     [
+      "inflation",
+      "Inflation",
+      18
+     ],
+     [
+      "yen",
+      "The yen",
+      18
+     ],
+     [
+      "options_flow",
+      "Options and dealer hedging",
+      17
+     ],
+     [
+      "vix",
+      "The VIX",
+      17
+     ],
+     [
+      "net_liquidity",
+      "Fed net liquidity",
+      15
+     ],
+     [
+      "reserves",
+      "Bank reserves",
+      15
+     ],
+     [
+      "dollar",
+      "The dollar",
+      14
+     ],
+     [
+      "fed_rate",
+      "The fed funds rate",
+      13
+     ],
+     [
+      "fed_balance",
+      "The Fed's balance sheet",
+      12
+     ]
+    ],
+    "cols": [
+     [
+      "sp500",
+      "The S&P 500",
+      26
+     ],
+     [
+      "crisis",
+      "A market crash",
+      32
+     ],
+     [
+      "bitcoin",
+      "Bitcoin",
+      31
+     ],
+     [
+      "inflation",
+      "Inflation",
+      31
+     ],
+     [
+      "fed_rate",
+      "The fed funds rate",
+      26
+     ],
+     [
+      "treasuries",
+      "Long Treasuries",
+      25
+     ],
+     [
+      "reserves",
+      "Bank reserves",
+      23
+     ],
+     [
+      "recession",
+      "A recession",
+      22
+     ],
+     [
+      "emerging_stocks",
+      "Emerging market stocks",
+      21
+     ],
+     [
+      "gold",
+      "Gold",
+      20
+     ],
+     [
+      "dollar",
+      "The dollar",
+      19
+     ],
+     [
+      "repo_stress",
+      "Repo above the fed funds rate",
+      16
+     ]
+    ],
+    "cells": [
+     [
+      4,
+      2,
+      2,
+      -2,
+      0,
+      1
+     ],
+     [
+      4,
+      1,
+      2,
+      -2,
+      0,
+      1
+     ],
+     [
+      4,
+      10,
+      1,
+      -1,
+      1,
+      1
+     ],
+     [
+      4,
+      9,
+      1,
+      1,
+      0,
+      1
+     ],
+     [
+      4,
+      3,
+      3,
+      1,
+      1,
+      2
+     ],
+     [
+      4,
+      7,
+      1,
+      1,
+      0,
+      1
+     ],
+     [
+      4,
+      11,
+      4,
+      -2,
+      1,
+      2
+     ],
+     [
+      4,
+      6,
+      5,
+      -3,
+      0,
+      3
+     ],
+     [
+      4,
+      0,
+      1,
+      1,
+      0,
+      1
+     ],
+     [
+      4,
+      5,
+      1,
+      1,
+      0,
+      1
+     ],
+     [
+      1,
+      2,
+      3,
+      -1,
+      0,
+      2
+     ],
+     [
+      1,
+      1,
+      1,
+      -1,
+      0,
+      1
+     ],
+     [
+      1,
+      10,
+      1,
+      -1,
+      0,
+      1
+     ],
+     [
+      1,
+      8,
+      1,
+      -1,
+      0,
+      1
+     ],
+     [
+      1,
+      4,
+      2,
+      0,
+      1,
+      2
+     ],
+     [
+      1,
+      9,
+      2,
+      2,
+      0,
+      2
+     ],
+     [
+      1,
+      3,
+      1,
+      1,
+      0,
+      1
+     ],
+     [
+      1,
+      7,
+      3,
+      3,
+      0,
+      2
+     ],
+     [
+      1,
+      11,
+      2,
+      0,
+      0,
+      2
+     ],
+     [
+      1,
+      6,
+      3,
+      -1,
+      1,
+      3
+     ],
+     [
+      1,
+      0,
+      3,
+      1,
+      0,
+      2
+     ],
+     [
+      1,
+      5,
+      1,
+      1,
+      0,
+      1
+     ],
+     [
+      13,
+      2,
+      2,
+      0,
+      0,
+      2
+     ],
+     [
+      13,
+      8,
+      2,
+      0,
+      0,
+      2
+     ],
+     [
+      13,
+      4,
+      1,
+      1,
+      0,
+      1
+     ],
+     [
+      13,
+      9,
+      1,
+      1,
+      0,
+      1
+     ],
+     [
+      13,
+      3,
+      2,
+      0,
+      1,
+      2
+     ],
+     [
+      13,
+      7,
+      3,
+      -3,
+      0,
+      1
+     ],
+     [
+      13,
+      11,
+      1,
+      -1,
+      0,
+      1
+     ],
+     [
+      13,
+      6,
+      1,
+      -1,
+      0,
+      1
+     ],
+     [
+      13,
+      0,
+      1,
+      1,
+      0,
+      1
+     ],
+     [
+      15,
+      10,
+      1,
+      -1,
+      0,
+      1
+     ],
+     [
+      15,
+      8,
+      1,
+      1,
+      0,
+      1
+     ],
+     [
+      15,
+      4,
+      1,
+      -1,
+      0,
+      1
+     ],
+     [
+      15,
+      9,
+      1,
+      -1,
+      0,
+      1
+     ],
+     [
+      15,
+      3,
+      2,
+      2,
+      0,
+      2
+     ],
+     [
+      15,
+      7,
+      2,
+      2,
+      0,
+      1
+     ],
+     [
+      15,
+      11,
+      1,
+      -1,
+      0,
+      1
+     ],
+     [
+      15,
+      6,
+      1,
+      -1,
+      1,
+      1
+     ],
+     [
+      15,
+      0,
+      2,
+      -2,
+      0,
+      2
+     ],
+     [
+      14,
+      2,
+      3,
+      -1,
+      0,
+      3
+     ],
+     [
+      14,
+      1,
+      1,
+      -1,
+      0,
+      1
+     ],
+     [
+      14,
+      10,
+      3,
+      -1,
+      0,
+      2
+     ],
+     [
+      14,
+      8,
+      1,
+      1,
+      0,
+      1
+     ],
+     [
+      14,
+      9,
+      3,
+      1,
+      0,
+      2
+     ],
+     [
+      14,
+      5,
+      2,
+      -2,
+      0,
+      2
+     ],
+     [
+      6,
+      2,
+      3,
+      1,
+      1,
+      2
+     ],
+     [
+      6,
+      1,
+      2,
+      0,
+      0,
+      2
+     ],
+     [
+      6,
+      8,
+      2,
+      -2,
+      0,
+      1
+     ],
+     [
+      6,
+      4,
+      2,
+      2,
+      0,
+      2
+     ],
+     [
+      6,
+      3,
+      3,
+      -1,
+      1,
+      3
+     ],
+     [
+      6,
+      7,
+      1,
+      1,
+      0,
+      1
+     ],
+     [
+      6,
+      11,
+      1,
+      -1,
+      0,
+      1
+     ],
+     [
+      6,
+      6,
+      1,
+      -1,
+      0,
+      1
+     ],
+     [
+      6,
+      0,
+      2,
+      -2,
+      0,
+      2
+     ],
+     [
+      6,
+      5,
+      2,
+      2,
+      0,
+      2
+     ],
+     [
+      7,
+      2,
+      1,
+      -1,
+      0,
+      1
+     ],
+     [
+      7,
+      1,
+      1,
+      1,
+      0,
+      1
+     ],
+     [
+      7,
+      10,
+      1,
+      1,
+      0,
+      1
+     ],
+     [
+      7,
+      8,
+      1,
+      -1,
+      0,
+      1
+     ],
+     [
+      7,
+      4,
+      3,
+      -1,
+      1,
+      2
+     ],
+     [
+      7,
+      9,
+      1,
+      1,
+      0,
+      1
+     ],
+     [
+      7,
+      7,
+      2,
+      -2,
+      0,
+      2
+     ],
+     [
+      7,
+      11,
+      2,
+      0,
+      0,
+      2
+     ],
+     [
+      7,
+      6,
+      2,
+      2,
+      1,
+      1
+     ],
+     [
+      7,
+      0,
+      2,
+      -2,
+      0,
+      2
+     ],
+     [
+      7,
+      5,
+      2,
+      2,
+      0,
+      1
+     ],
+     [
+      5,
+      2,
+      1,
+      1,
+      0,
+      1
+     ],
+     [
+      5,
+      1,
+      4,
+      -4,
+      0,
+      2
+     ],
+     [
+      5,
+      10,
+      2,
+      2,
+      0,
+      2
+     ],
+     [
+      5,
+      4,
+      1,
+      -1,
+      1,
+      1
+     ],
+     [
+      5,
+      3,
+      3,
+      -1,
+      0,
+      2
+     ],
+     [
+      5,
+      7,
+      2,
+      -2,
+      0,
+      2
+     ],
+     [
+      5,
+      11,
+      2,
+      0,
+      0,
+      2
+     ],
+     [
+      5,
+      6,
+      1,
+      1,
+      0,
+      1
+     ],
+     [
+      5,
+      0,
+      4,
+      0,
+      0,
+      4
+     ],
+     [
+      5,
+      5,
+      1,
+      1,
+      0,
+      1
+     ],
+     [
+      11,
+      2,
+      1,
+      1,
+      1,
+      1
+     ],
+     [
+      11,
+      1,
+      3,
+      -1,
+      0,
+      2
+     ],
+     [
+      11,
+      10,
+      3,
+      -3,
+      0,
+      2
+     ],
+     [
+      11,
+      4,
+      4,
+      -2,
+      0,
+      3
+     ],
+     [
+      11,
+      7,
+      3,
+      -1,
+      0,
+      3
+     ],
+     [
+      11,
+      0,
+      1,
+      1,
+      0,
+      1
+     ],
+     [
+      2,
+      2,
+      2,
+      0,
+      0,
+      2
+     ],
+     [
+      2,
+      1,
+      5,
+      -3,
+      2,
+      3
+     ],
+     [
+      2,
+      8,
+      3,
+      1,
+      0,
+      2
+     ],
+     [
+      2,
+      4,
+      2,
+      2,
+      1,
+      1
+     ],
+     [
+      2,
+      9,
+      1,
+      1,
+      0,
+      1
+     ],
+     [
+      2,
+      7,
+      1,
+      -1,
+      0,
+      1
+     ],
+     [
+      2,
+      6,
+      2,
+      2,
+      0,
+      1
+     ],
+     [
+      2,
+      0,
+      4,
+      -4,
+      0,
+      2
+     ],
+     [
+      2,
+      5,
+      2,
+      2,
+      0,
+      1
+     ],
+     [
+      9,
+      10,
+      3,
+      1,
+      0,
+      2
+     ],
+     [
+      9,
+      8,
+      2,
+      0,
+      0,
+      2
+     ],
+     [
+      9,
+      4,
+      1,
+      -1,
+      0,
+      1
+     ],
+     [
+      9,
+      9,
+      1,
+      -1,
+      0,
+      1
+     ],
+     [
+      9,
+      3,
+      2,
+      0,
+      0,
+      2
+     ],
+     [
+      9,
+      7,
+      1,
+      -1,
+      0,
+      1
+     ],
+     [
+      9,
+      6,
+      5,
+      -1,
+      0,
+      3
+     ],
+     [
+      9,
+      5,
+      2,
+      -2,
+      0,
+      2
+     ],
+     [
+      3,
+      2,
+      5,
+      -3,
+      0,
+      3
+     ],
+     [
+      3,
+      1,
+      4,
+      0,
+      0,
+      3
+     ],
+     [
+      3,
+      10,
+      1,
+      -1,
+      1,
+      1
+     ],
+     [
+      3,
+      8,
+      2,
+      0,
+      0,
+      2
+     ],
+     [
+      3,
+      4,
+      2,
+      0,
+      0,
+      2
+     ],
+     [
+      3,
+      9,
+      1,
+      -1,
+      0,
+      1
+     ],
+     [
+      3,
+      3,
+      3,
+      -1,
+      0,
+      2
+     ],
+     [
+      3,
+      7,
+      2,
+      -2,
+      0,
+      1
+     ],
+     [
+      3,
+      6,
+      1,
+      1,
+      0,
+      1
+     ],
+     [
+      3,
+      5,
+      1,
+      -1,
+      0,
+      1
+     ],
+     [
+      12,
+      2,
+      1,
+      1,
+      0,
+      1
+     ],
+     [
+      12,
+      1,
+      2,
+      0,
+      0,
+      2
+     ],
+     [
+      12,
+      10,
+      2,
+      -2,
+      0,
+      1
+     ],
+     [
+      12,
+      8,
+      2,
+      0,
+      0,
+      2
+     ],
+     [
+      12,
+      4,
+      1,
+      -1,
+      0,
+      1
+     ],
+     [
+      12,
+      9,
+      1,
+      -1,
+      0,
+      1
+     ],
+     [
+      12,
+      3,
+      2,
+      0,
+      0,
+      2
+     ],
+     [
+      12,
+      11,
+      1,
+      -1,
+      1,
+      1
+     ],
+     [
+      12,
+      0,
+      1,
+      1,
+      0,
+      1
+     ],
+     [
+      12,
+      5,
+      2,
+      2,
+      0,
+      1
+     ],
+     [
+      0,
+      2,
+      2,
+      -2,
+      0,
+      2
+     ],
+     [
+      0,
+      4,
+      5,
+      1,
+      0,
+      2
+     ],
+     [
+      0,
+      9,
+      3,
+      -1,
+      0,
+      2
+     ],
+     [
+      0,
+      3,
+      5,
+      1,
+      0,
+      2
+     ],
+     [
+      0,
+      6,
+      1,
+      -1,
+      0,
+      1
+     ],
+     [
+      0,
+      0,
+      2,
+      -2,
+      1,
+      1
+     ],
+     [
+      0,
+      5,
+      7,
+      1,
+      1,
+      4
+     ],
+     [
+      10,
+      2,
+      4,
+      0,
+      0,
+      3
+     ],
+     [
+      10,
+      1,
+      3,
+      3,
+      0,
+      2
+     ],
+     [
+      10,
+      8,
+      2,
+      -2,
+      0,
+      1
+     ],
+     [
+      10,
+      9,
+      1,
+      -1,
+      0,
+      1
+     ],
+     [
+      10,
+      3,
+      2,
+      -2,
+      0,
+      2
+     ],
+     [
+      10,
+      7,
+      1,
+      -1,
+      0,
+      1
+     ],
+     [
+      10,
+      11,
+      1,
+      -1,
+      0,
+      1
+     ],
+     [
+      10,
+      0,
+      1,
+      -1,
+      0,
+      1
+     ],
+     [
+      10,
+      5,
+      2,
+      2,
+      0,
+      1
+     ],
+     [
+      8,
+      2,
+      1,
+      1,
+      0,
+      1
+     ],
+     [
+      8,
+      1,
+      4,
+      0,
+      0,
+      2
+     ],
+     [
+      8,
+      10,
+      1,
+      -1,
+      0,
+      1
+     ],
+     [
+      8,
+      8,
+      2,
+      0,
+      1,
+      2
+     ],
+     [
+      8,
+      4,
+      1,
+      -1,
+      0,
+      1
+     ],
+     [
+      8,
+      9,
+      3,
+      1,
+      0,
+      2
+     ],
+     [
+      8,
+      3,
+      3,
+      3,
+      0,
+      2
+     ],
+     [
+      8,
+      11,
+      1,
+      1,
+      0,
+      1
+     ],
+     [
+      8,
+      0,
+      2,
+      0,
+      0,
+      2
+     ]
+    ]
+   },
+   "weight": [
+    {
+     "what": "your notes' links weigh more",
+     "tried": 53,
+     "better": 14,
+     "trial": [
+      "hy_day"
+     ],
+     "used": [],
+     "best": []
+    },
+    {
+     "what": "only what your notes link to it",
+     "tried": 53,
+     "better": 6,
+     "trial": [],
+     "used": [],
+     "best": []
+    }
+   ]
+  }
+ },
+ "health": {
+  "runs": {
+   "week": 9,
+   "failed": 1,
+   "again": 1,
+   "recovered": 1,
+   "broken": [],
+   "last_good": "x"
+  },
+  "broken": [],
+  "late": [
+   {
+    "name": "European stress",
+    "source": "data/ciss",
+    "last": "2026-11-08",
+    "days": 46,
+    "n": 40,
+    "of": 60
+   }
+  ],
+  "late_n": 1,
+  "ended": 4,
+  "mended": [
+   {
+    "id": "fred:VIXCLS",
+    "name": "VIX",
+    "until": "2026-12-23"
+   }
+  ],
+  "missing": [],
+  "rests": {},
+  "odd": [],
+  "daily": "ok",
+  "tries": 1,
+  "where": "GitHub",
+  "took": 900
+ }
 }

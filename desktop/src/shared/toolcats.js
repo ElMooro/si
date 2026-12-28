@@ -356,6 +356,7 @@
       note: "One lesson a night in markets and one in coding. A day that taught it nothing says so.",
       links: [
         ["/ai-progress.html", "Today: what it learned, day by day"],
+        ["/ai-progress.html#s-brain", "What your brain taught it"],
         ["/ai-progress.html#s-next", "What it expects next: a day, a week, four weeks"],
         ["/ai-progress.html#s-misses", "What it got wrong, and why"],
         ["/ai-progress.html#s-reward", "Best risk to reward across markets"],

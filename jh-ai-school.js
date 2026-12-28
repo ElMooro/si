@@ -1,17 +1,17 @@
-/* jh-ai-school.js 1.0.1 - ai-progress.html, tab "Predicting markets" (Khalid, 2026-12-27 17:47 UTC: "it should grade its work and make
+/* jh-ai-school.js 1.1.0 - ai-progress.html, tab "Predicting markets" (Khalid, 2026-12-27 17:47 UTC: "it should grade its work and make
    predictions and learn when it gets the predictions wrong what went wrong and why"; 17:51 UTC: "the key is to test against justhodl
    charts to make sure its learning the right stuff"). Reads data/market-ai/school.json, written by scripts/market_ai/school.py.
    Where it knows nothing beyond the usual odds, it says so. */
 (function () {
   'use strict';
-  var DOC = '/data/market-ai/school.json', HIST = '/data/market-ai/school-history.json', S = { d: null, h: 'day', id: null, cls: 'all', kind: 'all', cl: 'held', hist: null, more: 0 };
+  var DOC = '/data/market-ai/school.json', HIST = '/data/market-ai/school-history.json', S = { d: null, h: 'day', id: null, cls: 'all', kind: 'all', cl: 'held', br: 'often', hist: null, more: 0 };
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], EP = 0;
   var HZ = [['day', 'Next trading day'], ['week', 'A week'], ['month', 'Four weeks']], SUB = [['market', 'Markets'], ['risk', 'Risk'], ['conditions', 'Financial conditions'], ['plumbing', 'Financial plumbing']];
   var ST = { firm: ['Proven edge', 'ok'], weak: ['Small edge', ''], none: ['No edge', 'no'] };
   var VD = { unlucky: ['Unlucky', ''], wrong: ['Wrong', 'no'], 'rare': ['Rare move', ''], guess: ['It didn’t know', 'no'] };
   var WV = { works: ['Works', 'ok'], safer: ['Smaller falls', 'ok'], hint: ['Hint only', ''], short: ['Too short to judge', ''], no: ['Doesn’t beat holding', 'no'] };
   var CL = { held: ['Held up', 'ok'], failed: ['Failed', 'no'], open: ['Can’t be tested', ''] }, FROM = { note: 'your notes', video: 'a video', web: 'the web' };
-  var CHG = { 'half as sure': 'be half as sure', 'say the usual odds in storms': 'say the usual odds in stormy markets', 'learn from the last 8 years only': 'learn from the last 8 years only', 'its own past': 'look only at its own past', 'all core readings': 'weigh all main readings in a straight line', 'small trees': 'use small decision trees', 'both together': 'mix both methods' };
+  var CHG = { "your notes' links weigh more": 'give what your notes link to it up to three times the weight', 'only what your notes link to it': 'look only at what your notes link to it', 'half as sure': 'be half as sure', 'say the usual odds in storms': 'say the usual odds in stormy markets', 'learn from the last 8 years only': 'learn from the last 8 years only', 'its own past': 'look only at its own past', 'all core readings': 'weigh all main readings in a straight line', 'small trees': 'use small decision trees', 'both together': 'mix both methods' };
   function $(i) { return document.getElementById(i); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function ok(v) { return typeof v === 'number' && isFinite(v); }
@@ -157,6 +157,52 @@
     $('sc-c-t').innerHTML = Q.length ? '<div class="sc-h">How often each source’s facts were right</div>' + Q.slice(0, 8).map(function (x) { return row(esc(x[0]), x[1] + ' of ' + (x[1] + x[2])); }).join('') : '';
   }
 
+  /* ---- his brain (Khalid, 2026-12-28 15:38 UTC: "thats where i keep feeding it the most important financial intel") */
+  var BL = { often: 'You wrote most often', held: 'Held up', failed: 'Failed', open: 'Can’t be tested' };
+  function brain() {
+    var b = (S.d.claims || {}).brain, t; if (!$('sb-say')) return;
+    if (!b || !b.read) { $('s-brain').hidden = true; return; }
+    $('s-brain').hidden = false; t = b.today || {}; var tested = b.status.held + b.status.failed;
+    $('sb-say').textContent = b.left > 25 ? 'It has read ' + num(b.read) + ' of the ' + num(b.total) + ' notes in your brain so far.' : 'It has read your whole brain: ' + num(b.read) + ' notes, ' + num(b.words) + ' words.';
+    $('sb-why').innerHTML = num(b.with) + ' of them say that one thing leads to another. That gave ' + many(b.ideas, 'different idea') + ', and ' + num(b.status.held) + ' of the ' + num(tested) + ' it could test held up on JustHodl’s data. New notes are read four times a day.';
+    var T = [['Notes read', num(b.read), num(b.none) + ' are about markets but say nothing it can test, ' + num(b.off) + ' are about other things'], ['Ideas found', num(b.ideas), num(b.ideas - b.once) + ' stand in more than one note'],
+      ['Held up', num(b.status.held), 'only these may touch a prediction'], ['Read today', num(t.read || 0), t.read ? many(t.ideas || 0, 'new idea') : 'no new notes yet']];
+    $('sb-tiles').innerHTML = T.map(function (x) { return '<div class="ap-t"><span>' + x[0] + '</span><b>' + x[1] + '</b><small>' + x[2] + '</small></div>'; }).join('');
+    map(b.map || {});
+    var w = b.way || [0, 0], o = b.way_often || [0, 0], P = function (x) { return Math.round(100 * x[0] / x[1]); };
+    $('sb-way').innerHTML = w[1] >= 20 ? 'History moved the way your notes say in ' + num(w[0]) + ' of ' + num(w[1]) + ' ideas (' + P(w) + '%). Guessing gets about half.' + (o[1] >= 20 ? ' For ideas you wrote three times or more it was ' + num(o[0]) + ' of ' + num(o[1]) + ' (' + P(o) + '%).' : '') : '';
+    chips('sb-c', Object.keys(BL).map(function (k) { return [k, BL[k] + (k === 'often' ? '' : ' (' + num(b.status[k]) + ')')]; }), S.br, function (k) { S.br = k; brain(); });
+    var L = S.br === 'often' ? b.often : b.lists[S.br];
+    $('sb-list').innerHTML = L.length ? L.slice(0, 25).map(function (x) { return row(esc(x.words), pill(CL[x.status]), 'In ' + many(x.n, 'note') + '. ' + esc(cap(x.why)) + (x.status === 'held' && x.on ? '. The sign is on now' : '') + '.'); }).join('') : row('Nothing here yet.');
+    $('sb-w').innerHTML = weight(b.weight || []);
+    $('sb-lack').innerHTML = (b.lack || []).slice(0, 8).map(function (x) { return row(esc(cap(x[0])), many(x[1], 'time')); }).join('') || row('Nothing.');
+  }
+  function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+  function weight(W) {
+    var N = { 0: 'Your links count up to three times as much', 1: 'Only what your notes link to it' };
+    var r = W.filter(function (x) { return x.tried; }).map(function (x) { return row(N[W.indexOf(x)], x.better + ' of ' + x.tried, 'predictions came nearer the truth in both parts of history' + (x.trial.length ? '; ' + x.trial.length + ' clearly enough to be on trial now' : '; none clearly enough to rule out luck') + (x.used.length ? '; in use for ' + x.used.length : '')); }).join('');
+    return (r || row('The first tests run with the next lesson.')) + '<p class="ap-note">It is used for a prediction only after it also did better on 40 graded days.</p>';
+  }
+  function map(m) {
+    var R = m.rows || [], C = m.cols || [], X = {}, top = 1; if (!R.length) { $('sb-map').innerHTML = ''; return; }
+    m.cells.forEach(function (c) { X[c[0] + '|' + c[1]] = c; top = Math.max(top, c[2]); });
+    $('sb-map-note').textContent = 'Each number is how many times your notes say that the row moves the column. The more often, the stronger the color.';
+    $('sb-map').innerHTML = '<table class="sb-m"><thead><tr><th>When this moves</th>' + C.map(function (c) { return '<th scope="col">' + esc(c[1]) + '</th>'; }).join('') + '</tr></thead><tbody>' + R.map(function (r, i) {
+      return '<tr><th scope="row">' + esc(r[1]) + '</th>' + C.map(function (c, j) {
+        var x = X[i + '|' + j]; if (!x) return '<td></td>';
+        var same = x[3] >= 0, a = (.22 + .78 * Math.sqrt(x[2] / top)).toFixed(2);
+        return '<td class="' + (x[4] ? 'h' : '') + '" data-t="' + i + '|' + j + '" style="background:' + (same ? 'rgba(42,120,214,' : 'rgba(210,84,24,') + a + ')">' + x[2] + '</td>';
+      }).join('') + '</tr>';
+    }).join('') + '</tbody></table>';
+    $('sb-key').innerHTML = '<span><i class="k" style="background:#2a78d6"></i>they move the same way</span><span><i class="k" style="background:#d25418"></i>they move against each other</span><span><i style="width:8px;height:8px;border-radius:50%;background:#39ff14"></i>at least one idea held up</span>';
+    var show = function (e) {
+      var t = e.target.closest && e.target.closest('[data-t]'); if (!t) { tip(); return; }
+      var x = X[t.getAttribute('data-t')], r = R[x[0]][1], c = C[x[1]][1];
+      tip('<b>' + esc(r) + ' and ' + esc(lower(c)) + '</b><br>' + many(x[2], 'time') + ' in your notes, ' + many(x[5], 'different idea') + '<br>' + (Math.abs(x[3]) < x[2] * .34 ? 'your notes say both ways' : x[3] > 0 ? 'mostly the same way' : 'mostly against each other') + '<br>' + (x[4] ? x[4] + ' held up on history' : 'none held up so far'), e);
+    };
+    $('sb-map').onmousemove = show; $('sb-map').onclick = show; $('sb-map').onmouseleave = function () { tip(); };
+  }
+
   /* ---- repairs */
   function health() {
     var h = S.d.health || {}, r = h.runs || {}, o = [], bad = (h.broken || []).length + (r.broken || []).length, L = h.late || [];
@@ -175,7 +221,7 @@
 
   function start() {
     fetch(DOC, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
-      S.d = d; [next, grades, misses, reward, ways, claims, health].forEach(function (f) { try { f(); } catch (e) { if (window.console) console.error('school', f.name, e); } });
+      S.d = d; [brain, next, grades, misses, reward, ways, claims, health].forEach(function (f) { try { f(); } catch (e) { if (window.console) console.error('school', f.name, e); } });
       var s = /^#(s-[a-z]+)$/.exec(location.hash || ''); if (s && $(s[1]) && $(s[1]).scrollIntoView) $(s[1]).scrollIntoView({ block: 'start' });
       document.documentElement.setAttribute('data-sc-ready', '1');
     }).catch(function (e) { $('sc-n-say').textContent = e && /40[34]/.test(e.message) ? 'Its first short predictions come with the next lesson.' : 'Its short predictions could not be read (' + (e && e.message) + '). Reload in a minute.'; });

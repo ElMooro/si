@@ -184,5 +184,59 @@ def sums(notes, ls, total, left):
             "once": sum(a["n"] + a["videos"] == 1 for a in ls), "lack": dict(lack.most_common())}
 
 
+def cap(w):
+    return w[0].upper() + w[1:]
+
+
+def public(L, claims, tests=None, today=None):
+    """what the page shows of his brain: counts, his most repeated ideas in our own words with what history says, and the map of what he
+    links to what. L: links.json; claims: the checker's list; tests: the changes that give his notes more weight."""
+    import brain as B
+    ls, out = L.get("links", []), dict(L.get("sums") or {})
+    say = {}
+    for a in ls:
+        c = claims.get("rule|" + B.fingerprint(a["rule"])) if a["rule"] else None
+        say[a["key"]] = c or {"status": "open", "why": "JustHodl has no history to test it on"}
+    seen, rows = set(), []
+    for a in ls:                                                            # two ideas can end in the same rule
+        f = B.fingerprint(a["rule"]) if a["rule"] else a["key"]
+        if f in seen:
+            continue
+        seen.add(f)
+        c = say[a["key"]]
+        w = a["rule"]["words"] if a["rule"] else cap(sentence_of(a))
+        rows.append({"words": w, "n": sum(b["n"] + b["videos"] for b in ls if a["rule"] and b["rule"] and B.fingerprint(b["rule"]) == f) or a["n"] + a["videos"], "status": c["status"], "why": c["why"], "last": a["last"], "gain": c.get("gain"), "dir": (a["rule"] or {}).get("dir"), "on": c.get("on"), "lack": bool(a["lack"])})
+    tested = [r for r in rows if r["status"] in ("held", "failed") and r["gain"] is not None]
+    right = lambda z: [sum(r["gain"] * r["dir"] > 0 for r in z), len(z)]  # noqa: E731
+    out.update(status={k: sum(r["status"] == k for r in rows) for k in ("held", "failed", "open")}, way=right(tested), way_often=right([r for r in tested if r["n"] >= 3]), lists={k: sorted((r for r in rows if r["status"] == k), key=lambda r: -r["n"])[:40] for k in ("held", "failed", "open")},
+               often=sorted(rows, key=lambda r: -r["n"])[:40], lack=[[K.BOOK[k][2], n] for k, n in list((out.get("lack") or {}).items())[:10]], days=[[d, v["read"], v["words"], v["ideas"]] for d, v in sorted((L.get("days") or {}).items())][-120:], today=(L.get("days") or {}).get(today), at=L.get("at"), map=chart(ls, say))
+    if tests:
+        out["weight"] = tests
+    return out
+
+
+def sentence_of(a):
+    return R.K.sentence([tuple(c) for c in a["causes"]], tuple(a["effect"]))
+
+
+def chart(ls, say):
+    """the map of his brain: causes down, what they move across, how many notes say so and which way, and whether any of it held up."""
+    cell, r, c = {}, Counter(), Counter()
+    for a in ls:
+        n = a["n"] + a["videos"]
+        e, way = a["effect"][0], 1 if a["effect"][1] == "up" else -1
+        for name, st, _ in a["causes"]:
+            up = -1 if st in ("down", "low", "below", "inverted") else 1
+            z = cell.setdefault((name, e), [0, 0, 0, 0])
+            z[0] += n
+            z[1] += n * way * up                                            # + they move together, - against each other
+            z[2] += say[a["key"]]["status"] == "held"
+            z[3] += 1
+            r[name] += n
+            c[e] += n
+    rs, cs = [k for k, _ in r.most_common(16)], [k for k, _ in sorted(c.most_common(12), key=lambda x: (x[0] != "sp500", -x[1]))]
+    return {"rows": [[k, cap(K.BOOK[k][2]), r[k]] for k in rs], "cols": [[k, cap(K.BOOK[k][2]), c[k]] for k in cs], "cells": [[rs.index(a), cs.index(b), *v] for (a, b), v in sorted(cell.items()) if a in rs and b in cs and a != b]}
+
+
 if __name__ == "__main__":
     {"plan": plan, "work": lambda: work(int(arg("--shard", 0)), int(arg("--of", 1)), float(arg("--minutes", 150))), "keep": keep}[sys.argv[1]]()

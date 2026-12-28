@@ -43,6 +43,8 @@ h2{font-size:16px;margin:32px 0 6px}section{scroll-margin-top:64px}h2 span{color
 #sc-c-bar{display:flex;gap:2px;height:22px;margin:4px 0 8px;max-width:940px}#sc-c-bar i{border-radius:4px}.c-held{background:#00a888}.c-failed{background:#e76624}.c-open{background:#4a5261}
 #sc-c .ap-r>b,#sc-m .ap-r>b{font-weight:400}#sc-c,#sc-h,#sc-h-l,#sc-c-t,#sc-w-no,#sc-t{max-width:940px}
 @media (max-width:760px){.sc-c{grid-template-columns:minmax(0,1fr) 44px 92px;gap:5px 8px}.sc-c div{grid-column:1/-1;grid-row:2}#sc-w,#sc-m{grid-template-columns:minmax(0,1fr)}.sc-rr{grid-template-columns:minmax(0,1fr) 64px;gap:3px 8px;padding:7px 0}.sc-rr div{grid-column:1/-1;grid-row:2}}
+.sb-m{border-collapse:separate;border-spacing:2px;font-size:12px}.sb-m th{font:500 11.5px/1.3 Inter,system-ui,sans-serif;color:var(--tx2);text-align:left;padding:4px 8px;position:sticky;background:#000}.sb-m thead th{top:0;vertical-align:bottom;min-width:64px;max-width:92px;text-align:center;z-index:2}.sb-m tbody th{left:0;z-index:1;min-width:150px;color:var(--tx)}.sb-m thead th:first-child{left:0;z-index:3}.sb-m td{width:64px;height:30px;text-align:center;border-radius:4px;background:#0c0e12;font:600 12px/1 var(--mono);color:#fff;padding:0;position:relative}.sb-m td.h:after{content:"";position:absolute;right:4px;top:4px;width:7px;height:7px;border-radius:50%;background:#39ff14}#sb-list,#sb-w,#sb-lack{max-width:940px}#sb-list .ap-r>b{font-weight:400}#sb-key .k{height:12px;width:20px}
+@media (max-width:760px){.sb-m tbody th{min-width:104px;max-width:104px;white-space:normal}.sb-m td{width:54px}}
 .wrap .jh-secbadge.float{display:none!important}
 </style></head><body data-jh-no-view="1">
 <header class="ap-top"><div class="brand"><i></i>JustHodl<span class="mut">.AI</span></div>
@@ -56,6 +58,10 @@ h2{font-size:16px;margin:32px 0 6px}section{scroll-margin-top:64px}h2 span{color
 <section id="s-day" data-jh-sec="1"><h2>Day by day <span>tap a day</span></h2><div class="ap-days" id="ap-days"></div><div class="ap-keys" id="ap-key"></div>
   <div class="ap-say" id="ap-say"></div><p class="ap-why" id="ap-why"></p>
   <div class="ap-grid"><div class="ap-card"><h3>What was new</h3><div id="ap-new"></div></div><div class="ap-card"><h3>What it tested</h3><div id="ap-test"></div></div><div class="ap-card"><h3>What it kept</h3><div id="ap-kept"></div></div><div class="ap-card"><h3>What it threw out, and why</h3><div id="ap-out"></div></div></div></section>
+<section id="s-brain" data-jh-sec="23"><h2>What your brain taught it</h2><div class="ap-say" id="sb-say"></div><p class="ap-why" id="sb-why"></p><div class="ap-tiles" id="sb-tiles"></div>
+  <div class="sc-h">What your notes say moves what</div><p class="ap-note" id="sb-map-note"></p><div class="ap-scroll" id="sb-map"></div><div class="ap-keys" id="sb-key"></div>
+  <div class="sc-h">Your ideas, tested on history</div><p class="ap-note" id="sb-way"></p><div class="ap-chips" id="sb-c"></div><div id="sb-list"></div>
+  <div class="ap-grid" style="margin-top:14px"><div class="ap-card"><h3>Giving your brain more weight</h3><div id="sb-w"></div></div><div class="ap-card"><h3>Understood, but JustHodl can’t test it yet</h3><div id="sb-lack"></div></div></div></section>
 <section id="s-next" data-jh-sec="16"><h2>What it expects next <span>tap one to see why</span></h2><div class="ap-say" id="sc-n-say">Reading its predictions…</div><p class="ap-why" id="sc-n-why"></p><div class="ap-chips" id="sc-n-c"></div><div class="ap-keys"><span><i style="background:#338ced"></i>Its odds</span><span><i style="background:#4a5261"></i>Its odds, with no edge behind them</span><span><i style="background:#fff;width:2px;height:12px"></i>Usual odds</span></div><div id="sc-n"></div></section>
 <section id="s-grades" data-jh-sec="17"><h2>Its report card</h2><div class="ap-say" id="sc-g-say"></div><p class="ap-why" id="sc-g-why"></p><div class="ap-scroll" id="sc-g"></div></section>
 <section id="s-misses" data-jh-sec="18"><h2>What it got wrong, and why</h2><div class="ap-say" id="sc-m-say"></div><p class="ap-why" id="sc-m-why"></p><div id="sc-m"></div><div id="sc-t"></div></section>
@@ -86,7 +92,7 @@ h2{font-size:16px;margin:32px 0 6px}section{scroll-margin-top:64px}h2 span{color
 </div>
 <div id="ap-tip" hidden></div>
 <script src="/jh-ai-progress.js?v=20261227c"></script>
-<script src="/jh-ai-school.js?v=20261227d"></script>
+<script src="/jh-ai-school.js?v=20261228a"></script>
 <script src="/jh-ai-code.js?v=20261228c"></script>
 <script src="/jh-ai-assistant-card.js?v=20261227a"></script>
 <script src="/jh-nav-drawer.js" defer></script>
