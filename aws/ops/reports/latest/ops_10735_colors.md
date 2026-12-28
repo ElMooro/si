@@ -1,0 +1,14 @@
+- `05:35:15` shape dict {"red": {"id": "20077791", "s": ["ECONOMICS:JPM3", "FRED:MABMM301JPM189S", "ECONOMICS:JPCBBS", "FRED:JPNASSETS", "FRED:WALCL+FRED:JPNASSETS*FX_IDC:JPYUSD+ECONOMICS:CNCBBS*FX_IDC:CNYUSD+FRED:ECBASSETSW*FX:EURUSD-FRED:RRPONTSYD-FRED:WTREGEN", "ECONOMICS:USCBBS+ECONOMICS:JPCBBS*FX_IDC:JPYUSD+ECONOMICS:
+- `05:35:15` ✅ 0 colored tickers among the missing
+**Status:** success  
+**Duration:** 0.0s  
+**Finished:** 2026-12-28T05:35:15+00:00  
+
+## Data
+
+| colored_missing |
+|---|
+| 0 |
+
+## Log
+
