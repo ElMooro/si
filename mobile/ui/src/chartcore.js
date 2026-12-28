@@ -76,7 +76,7 @@ export class Chart {
     const cl = bars.map((b) => b.close), big = Math.max(...cl.slice(-300).map(Math.abs), 0), prec = big >= 1 || !big ? 2 : big >= 0.01 ? 4 : 6;
     const fmt = { type: 'custom', minMove: 10 ** -prec, formatter: (v) => (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toFixed(prec)) };
     this.c.applyOptions({ timeScale: { timeVisible: !daily, secondsVisible: false, tickMarkFormatter: (t, k) => (k < 3 ? null : hour(t)) }, localization: { timeFormatter: (t) => new Date(t * 1000).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', ...(daily ? { year: 'numeric' } : {}) }) + (daily ? '' : ', ' + hour(t)) } });
-    this.c.priceScale('right').applyOptions({ mode: view === 'pct' || (compare.length && !TURN(view)) ? 2 : (log || (!span && !compare.length && cl.length && Math.min(...cl) > 0 && Math.max(...cl) / Math.min(...cl) > 12)) && view === 'px' ? 1 : 0, autoScale: true, invertScaledValues: !!inv });   // 2026-12-28 Invert scale (Khalid: "Also add invert chart tool to my chart")
+    this.c.priceScale('right').applyOptions({ mode: view === 'pct' || (compare.length && !TURN(view)) ? 2 : (log || (!span && !compare.length && cl.length && Math.min(...cl) > 0 && Math.max(...cl) / Math.min(...cl) > 12)) && view === 'px' ? 1 : 0, autoScale: true, invertScale: !!inv });   // 2026-12-28 Invert scale (Khalid: "Also add invert chart tool to my chart")
     this.view = TURN(view) ? TURN_OF[view](bars).map((x) => ({ ...x, open: x.value, high: x.value, low: x.value, close: x.value })) : style === 'heikin' ? heikin(bars) : bars;
     const v = this.view;
     if (TURN(view)) {

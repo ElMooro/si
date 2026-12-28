@@ -199,7 +199,9 @@
       ".jhfu-pin{display:none!important;align-items:center;gap:2px;margin-left:3px;pointer-events:auto}.jhfu-pin .jhfu-b{padding:0 4px!important;min-width:18px;justify-content:center;font-weight:600;font-size:10.5px}" +
       "@media(max-width:620px){.jhfu-folded #legend .jhfu-pin{display:inline-flex!important}}" +
       ".jhfu-invb{display:none!important;pointer-events:auto}html.jh-inverted #legend .jhfu-invb{display:inline-flex!important;background:#ffb300!important;color:#000!important;border-color:#ffb300!important;font-weight:700}" +
-      "@media(max-width:620px){#legend .jhfu-invb .jhfu-invw{display:none}}html.jh-inverted #chart{box-shadow:inset 0 0 0 2px rgba(255,179,0,.85)}" +
+      "@media(max-width:620px){#legend .jhfu-invb .jhfu-invw{display:none}html.jh-inverted.jhfu-folded #legend .jhfu-u>.jhfu-invb{display:none!important}" +
+      ".jhfu-folded #legend .leg-sym{position:relative;margin-bottom:26px}.jhfu-folded #legend .jhfu-pin{position:absolute;left:0;top:calc(100% + 4px);white-space:nowrap;z-index:9}}" +
+      "html.jh-inverted #chart::after{content:'';position:absolute;inset:0;border:2px solid rgba(255,179,0,.85);pointer-events:none;z-index:30}" +
       ".jhfu-m{position:fixed;z-index:2147483000;min-width:230px;max-width:min(92vw,380px);max-height:70vh;overflow:auto;background:#050505;border:1px solid #2f2f2f;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.7);padding:4px;font:12px/1.4 'IBM Plex Sans',system-ui,sans-serif;color:#e6e6e6}" +
       ".jhfu-m .h{font:600 10px/1 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#7a7a7a;padding:8px 8px 4px}" +
       ".jhfu-m button{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:6px 8px;border-radius:4px;color:#e6e6e6}" +
@@ -379,11 +381,15 @@
         b.setAttribute("data-q", "unit:" + q[0]); b.__q = { kind: "unit", id: q[0] }; pin.appendChild(b); qb.push(b);
       });
       wrap.appendChild(pin);
-      /* 2026-12-28: while the scale is inverted a lit badge says so on every screen size; a tap turns it back */
-      var invb = D.createElement("button"); invb.type = "button"; invb.className = "jhfu-b jhfu-invb"; invb.setAttribute("data-jhfu", "1"); invb.setAttribute("data-inv", "1");
-      invb.title = "The price scale is inverted: up on the chart is down in price. Tap to turn it back (Alt+I)."; invb.innerHTML = "\u21c5<span class=jhfu-invw> Inverted</span>";   /* a phone shows the arrow alone, the chart's amber frame says the rest */
-      invb.addEventListener("click", function (e) { stop(e); if (typeof W.jhSetInvert === "function") W.jhSetInvert(false); });
-      wrap.appendChild(invb);
+      /* 2026-12-28: while the scale is inverted a lit badge says so on every screen size; a tap turns it back. On a folded phone the
+         five pinned icons and this badge sit on their own line under the ticker */
+      var mkInv = function () {
+        var x = D.createElement("button"); x.type = "button"; x.className = "jhfu-b jhfu-invb"; x.setAttribute("data-jhfu", "1"); x.setAttribute("data-inv", "1");
+        x.title = "The price scale is inverted: up on the chart is down in price. Tap to turn it back (Alt+I)."; x.innerHTML = "\u21c5<span class=jhfu-invw> Inverted</span>";
+        x.addEventListener("click", function (e) { stop(e); if (typeof W.jhSetInvert === "function") W.jhSetInvert(false); });
+        return x;
+      };
+      wrap.appendChild(mkInv()); pin.appendChild(mkInv());
       qs = D.createElement("span"); qs.className = "jhfu-q"; qs.setAttribute("data-jhfu", "1");
       var mk = function (kind, q) {
         var b = D.createElement("button"); b.type = "button"; b.className = "jhfu-b"; b.title = q[2]; b.textContent = q[1];

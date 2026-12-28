@@ -2277,7 +2277,7 @@
     return {
       layout:{ background:{type:"solid",color:p.bg}, textColor:p.text, fontFamily:MONO, fontSize:11 },
       grid:{ vertLines:{ color: gridOn?p.grid:"transparent" }, horzLines:{ color: gridOn?p.gridH:"transparent" } },
-      rightPriceScale:{ borderColor:p.border, borderVisible:true, ticksVisible:true, entireTextOnly:true, invertScaledValues:invert, visible:true, minimumWidth:68, scaleMargins:{ top:0.06, bottom:0.04 } },
+      rightPriceScale:{ borderColor:p.border, borderVisible:true, ticksVisible:true, entireTextOnly:true, invertScale:invert, visible:true, minimumWidth:68, scaleMargins:{ top:0.06, bottom:0.04 } },
       leftPriceScale:{ visible:leftOn, borderColor:p.border, ticksVisible:true, entireTextOnly:true },
       timeScale:{ borderColor:p.border, borderVisible:true, timeVisible:true, secondsVisible:sec, rightOffset:12, ticksVisible:true, lockVisibleTimeRangeOnResize:false },
       crosshair: xhairOpts(),
@@ -2293,12 +2293,12 @@
     try{ if(chart) saved=chart.timeScale().getVisibleLogicalRange(); }catch(e){}
     var opts=chartLook();
     opts.rightPriceScale.scaleMargins={top:0.06,bottom:bot};
-    opts.rightPriceScale.invertScaledValues=invert;
+    opts.rightPriceScale.invertScale=invert;
     opts.rightPriceScale.borderColor=p.border;
     [chart,chart2,chart3,chart4].concat(oscCharts).forEach(function(c){ if(c) try{
       var formatter=observationAxes.get(c);
       c.applyOptions(formatter?Object.assign({},opts,{localization:Object.assign({},opts.localization,{priceFormatter:formatter})}):opts);
-      if(oscCharts.indexOf(c)>=0) c.priceScale("right").applyOptions({invertScaledValues:false}); /* 2026-12-28 invert flips the price chart only, never the indicator windows */
+      if(oscCharts.indexOf(c)>=0) c.priceScale("right").applyOptions({invertScale:false}); /* 2026-12-28 invert flips the price chart only, never the indicator windows */
     }catch(e){} });
     if(mainSeries) try{
       var cc=(typeof cnd==="function"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN});
@@ -2311,7 +2311,7 @@
         wickDownColor:cc.wd
       });
     }catch(e){}
-    try{ if(chart) chart.priceScale("right").applyOptions({ scaleMargins:{ top:0.06, bottom:bot }, invertScaledValues:invert, borderColor:p.border }); }catch(e){}
+    try{ if(chart) chart.priceScale("right").applyOptions({ scaleMargins:{ top:0.06, bottom:bot }, invertScale:invert, borderColor:p.border }); }catch(e){}
     try{ if(chart && lastVolShow) chart.priceScale("vol").applyOptions({ scaleMargins:{ top:0.76, bottom:0 } }); }catch(e){}
     if(saved && saved.from!=null && saved.to!=null) try{ chart.timeScale().setVisibleLogicalRange(saved); }catch(e){}
     if(lastBars.length && vpOn) try{ drawVP(lastBars); }catch(e){}
@@ -9155,7 +9155,7 @@ else if(o.id==="rvol"){
   window.jhGetView=function(){ return {symbol:active,tf:tf,kind:kind,mode:mode,scale:scaleMode,invert:!!invert}; };
   /* 2026-12-28 (Khalid: "Also add invert chart tool to my chart"): flip the price axis of the price chart, Alt+I or the Inv button */
   function applyInvert(){
-    [chart,chart2,chart3,chart4].forEach(function(c){ if(c) try{ c.priceScale("right").applyOptions({invertScaledValues:!!invert}); }catch(e){} });
+    [chart,chart2,chart3,chart4].forEach(function(c){ if(c) try{ c.priceScale("right").applyOptions({invertScale:!!invert}); }catch(e){} });
     try{ document.documentElement.classList.toggle("jh-inverted", !!invert); }catch(e){}
     try{ drawSVG(); paintPat(); }catch(e){} setTimeout(function(){ try{ drawSVG(); paintPat(); }catch(e){} }, 80);
     try{ window.dispatchEvent(new CustomEvent("jh-invert",{detail:{on:!!invert}})); }catch(e){}

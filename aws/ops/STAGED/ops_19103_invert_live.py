@@ -124,7 +124,9 @@ def revx_check(page, name, phone):
 
 INV = """() => ({inv: !!(window.jhGetView && window.jhGetView().invert), cls: document.documentElement.classList.contains('jh-inverted'),
   badge: (function () { const b = document.querySelector('#legend .jhfu-invb'); if (!b) return null; const r = b.getBoundingClientRect(); return {shown: getComputedStyle(b).display !== 'none' && r.width > 0, r: Math.round(r.right), t: b.textContent}; })(),
-  vw: window.innerWidth, osc: (function () { try { return null; } catch (e) { return null; } })()})"""
+  vw: window.innerWidth, opt: (function () { try { return !!window.jhDeskChart.priceScale('right').options().invertScale; } catch (e) { return null; } })(),
+  axis: (function () { try { return Math.round(window.jhDeskChart.priceScale('right').width()); } catch (e) { return 60; } })(),
+  pins: [].slice.call(document.querySelectorAll('#legend .jhfu-pin > button')).filter(b => getComputedStyle(b).display !== 'none' && b.getBoundingClientRect().width > 0).map(b => [b.textContent, Math.round(b.getBoundingClientRect().right), Math.round(b.getBoundingClientRect().top)])})"""
 
 
 with report(NAME) as r:
@@ -139,7 +141,7 @@ with report(NAME) as r:
     live = False
     for _ in range(60):
         try:
-            if "jhfu-invw" in p8040.get("/jh-fred-ui.js") and "invSym!==s){ invert=false;" in p8040.get("/jh-chart-engine.js") \
+            if "mkInv" in p8040.get("/jh-fred-ui.js") and "invertScale:" in p8040.get("/jh-chart-engine.js") \
                     and "invertPane" in p8040.get("/jh-chart-pro-bbg.js"):
                 live = True
                 break
@@ -190,6 +192,11 @@ with report(NAME) as r:
                 check(False, "%s: press on Inv failed (%s)" % (name, str(e)[:200]))
             st = safe_eval(page, INV) or {}
             b = st.get("badge") or {}
+            if phone:
+                pins = st.get("pins") or []
+                b = {"shown": any("\u21c5" in x[0] for x in pins), "r": max([x[1] for x in pins] or [9999])}
+                check(len(pins) == 6 and b["r"] <= vw - (st.get("axis") or 60), "%s: folded, the five icons and the badge sit on their own line clear of the price axis (%s, axis %s)" % (name, pins, st.get("axis")))
+            check(st.get("opt") is True, "%s: the chart's price scale really is inverted (invertScale %s)" % (name, st.get("opt")))
             check(st.get("inv") is True and st.get("cls") is True and b.get("shown") is True and (b.get("r") or 9999) <= vw,
                   "%s: Inv flips the scale and the lit Inverted badge shows%s (%s)" % (name, " with the rows folded" if phone else "", json.dumps(st)))
             lit = safe_eval(page, "() => { const b = document.querySelector(\"#legend .jhfu-p [data-q='x:inv']\"); return !!(b && b.classList.contains('on')); }")

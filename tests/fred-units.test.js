@@ -525,9 +525,11 @@ test('Invert (Dec 28): Inv after Log and Alt+I flip the price chart; a lit badge
   assert.ok(badge && /Inverted/.test(badge.innerHTML || badge.textContent)); badge.dispatch('click'); assert.deepEqual(calls, [true, false], 'the badge turns it back');
   assert.match(ui, /html\.jh-inverted #legend \.jhfu-invb\{display:inline-flex!important;background:#ffb300/);
   assert.ok(eng.includes('window.jhSetInvert=function(v){') && eng.includes('e.key==="i"||e.key==="I"||e.code==="KeyI"'), 'Alt+I');
-  assert.ok(eng.includes('if(oscCharts.indexOf(c)>=0) c.priceScale("right").applyOptions({invertScaledValues:false});'), 'indicator windows stay upright');
+  assert.ok(eng.includes('if(oscCharts.indexOf(c)>=0) c.priceScale("right").applyOptions({invertScale:false});'), 'indicator windows stay upright');
   assert.ok(eng.includes('if(invert&&invSym&&invSym!==want){ invert=false; applyInvert(); } invSym=want;'), 'a new ticker opens the right way up');
   assert.ok(!eng.includes('if(lay.invert!=null) invert=lay.invert;'), 'a page load opens the right way up');
   assert.ok(eng.includes('if(invert&&invSym&&invSym!==s){ invert=false; applyInvert(); } invSym=s; }'), 'a ticker opened from search too');
-  assert.match(ui, /html\.jh-inverted #chart\{box-shadow:inset 0 0 0 2px/, 'an amber frame round the inverted chart');
+  assert.match(ui, /html\.jh-inverted #chart::after\{content:'';position:absolute;inset:0;border:2px solid/, 'an amber frame round the inverted chart');
+  assert.match(ui, /\.jhfu-folded #legend \.jhfu-pin\{position:absolute;left:0;top:calc\(100% \+ 4px\)/, 'folded phones: pinned icons on their own line');
+  assert.ok(eng.includes('invertScale:') && !eng.includes('invertScaledValues'), 'the chart library option is invertScale');
 });

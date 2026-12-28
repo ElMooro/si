@@ -253,7 +253,7 @@
   }
 
   function invertPane(S) {
-    try { S.chart.priceScale("right").applyOptions({ invertScaledValues: !!S.inv }); } catch (e) {}
+    try { S.chart.priceScale("right").applyOptions({ invertScale: !!S.inv }); } catch (e) {}
     var B = S.box && S.box.querySelector(".inv"); if (B) { B.classList.toggle("on", !!S.inv); B.textContent = S.inv ? "\u21c5 Inverted" : "Inv"; }
     try { var ts = S.chart.timeScale(), r = ts.getVisibleLogicalRange(); if (r) ts.setVisibleLogicalRange({ from: r.from, to: r.to }); } catch (e) {}
   }
