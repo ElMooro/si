@@ -16,8 +16,8 @@ import atoms as A
 import trial as T
 
 # the brain check's monthly names -> ours
-NAMES = {"spx": "spx", "spy": "spx", "ndx": "ndx", "rut": "small", "iwm": "small", "eem": "eem", "hsi": "hsi", "nikkei": "nikkei", "xlf": "banks", "kre": "banks", "xlp": "staples", "xly": "cyclical", "xli": "industry",
-         "xlu": "utilities", "sox": "semis", "xle": "energy", "xhb": "homes", "ief": "bond", "tlt": "longbond", "gold": "gold", "silver": "silver", "copper": "copper", "oil": "oil", "btc": "btc", "dxy": "dxy", "broad": "dxy",
+NAMES = {"netliq": "netliq", "spx": "spx", "spy": "spx", "ndx": "ndx", "rut": "small", "iwm": "small", "eem": "eem", "hsi": "hsi", "nikkei": "nikkei", "xlf": "banks", "kre": "banks", "xlp": "staples", "xly": "cyclical", "xli": "industry",
+         "xlu": "utilities", "sox": "semis", "xle": "energy", "xhb": "homes", "efa": "abroad", "dji": "spx", "ci_loans": "business", "xlk": "tech", "xlv": "health", "xlb": "materials", "hyg": "junk", "lqd": "corporate", "natgas": "gas", "dax": "dax", "eur": "eur", "gbp": "gbp", "mort30": "mortgage", "sloos": "lending", "ief": "bond", "tlt": "longbond", "gold": "gold", "silver": "silver", "copper": "copper", "oil": "oil", "btc": "btc", "dxy": "dxy", "broad": "dxy",
          "jpy": "jpy", "aud": "aud", "krw": "krw", "cny": "cny", "chf": "chf", "tb3": "y3m", "dgs3mo": "y3m", "dgs2": "y2", "dgs5": "y5", "dgs10": "y10", "dgs30": "y30", "dff": "fed", "effr": "fed", "real10": "real10",
          "bei10": "hopes", "hy": "hy", "ccc": "ccc", "ig": "ig", "vix": "vix", "move": "bondvol", "walcl": "fedassets", "tga": "tga", "rrp": "rrp", "reserves": "reserves", "claims": "claims", "loans": "credit",
          "t10y2y": "y10-y2", "t10y3m": "y10-y3m", "ted": "cp"}
@@ -40,11 +40,16 @@ def side(target, d):
         return ("fall", 1) if "_dd" in target else ("fall", 1) if d < 0 else ("rise", 1)
     if t in ("rec12", "rec18", "unrate", "hy"):
         return "fall", d
-    return {"dollar": ("dollar", d), "eur": ("dollar", -d), "gold": ("gold", d), "ndx": ("tech", d), "dgs10": ("yields", d), "tlt": ("yields", -d)}.get(t, (None, 0))
+    return {"dollar": ("dollar", d), "eur": ("dollar", -d), "gold": ("gold", d), "n:dollar": ("dollar", d), "n:sp500": ("fall", 1) if d < 0 else ("rise", 1), "n:yield": ("yields", d), "ndx": ("tech", d), "dgs10": ("yields", d), "tlt": ("yields", -d)}.get(t, (None, 0))
+
+
+NETLIQ = "walcl-tga-rrp*1000"
 
 
 def ours(x):
-    x = x.replace(" ", "")
+    x = x.replace(" ", "").strip("()")
+    if x == NETLIQ:
+        return "netliq"
     for s in "/-":
         if s in x:
             a, b = x.split(s, 1)
@@ -61,6 +66,24 @@ def snap(months):
 def parts_of(expr):
     """a rule -> the conditions in it that we can measure, as parts."""
     out, e = [], expr.replace("ratio(", "(")
+    e = re.sub(r"\(\s*walcl\s*-\s*tga\s*-\s*rrp\s*\*\s*1000\s*\)", "netliq", e)
+    e = re.sub(r"\(\s*1\s*/\s*([a-z]+)\s*\)", r"1/\1", e)
+    for m in re.finditer(r"\brank\(\s*1/(jpy|cny|krw|chf)\s*,\s*\d+\s*\)\s*(>=|<=|>|<)", e):
+        out.append({"x": NAMES[m.group(1)], "op": "vs_avg", "n": 504, "want": -1 if m.group(2)[0] == ">" else 1})
+    for m in re.finditer(r"\bfrom_hi\(\s*1/(jpy|cny|krw|chf)\s*,\s*(\d+)\s*\)\s*>", e):
+        out.append({"x": NAMES[m.group(1)], "op": "off_low", "n": 504, "want": -1})
+    for m in re.finditer(r"\bchg\(\s*yoy\(\s*" + N + r"\s*\)\s*,\s*(\d+)\s*\)\s*(>=|<=|>|<)", e):            # growth picking up or slowing
+        x = YEARLY.get(m.group(1)) or NAMES.get(m.group(1))
+        p = {"x": x, "op": "chg" if x in YEARLY.values() else "pct", "n": snap(m.group(2)), "want": 1 if m.group(3)[0] == ">" else -1}
+        out += [p] if x and A.good(p) else []
+    e = re.sub(r"\bchg\(\s*yoy\([^()]*\)\s*,\s*\d+\s*\)", "0", e)
+    for m in re.finditer(r"\brank\(\s*(?:yoy\(\s*)?\(?" + N + r"\)?\s*\)?\s*,\s*\d+\s*\)\s*(>=|<=|>|<)", e):           # among its highest or lowest of five years
+        x, w = ours(m.group(1)), 1 if m.group(2)[0] == ">" else -1
+        p = None if not x else {"x": x, "op": "level", "want": w} if A.unit(x) == "rate" else {"x": x, "op": "vs_avg", "n": 504, "want": w}
+        out += [p] if p and A.good(p) else []
+    e = re.sub(r"\brank\([^<>]*?,\s*\d+\s*\)", "0", e)
+    for m in re.finditer(r"\bpct\(\s*\(?\s*1\s*/\s*(jpy|cny|krw|chf)\s*\)?\s*,\s*(\d+)\s*\)\s*(>=|<=|>|<)", e):          # a currency against the dollar, turned round
+        out.append({"x": NAMES[m.group(1)], "op": "pct", "n": snap(m.group(2)), "want": -1 if m.group(3)[0] == ">" else 1})
     for rx, how in FORMS:
         for m in rx.finditer(e):
             z = m.groups()

@@ -30,7 +30,8 @@ SHORT = {"spx": "S&P 500", "ndx": "Nasdaq 100", "small": "small companies", "eem
          "ig": "company spread", "baa": "Baa spread", "cp": "commercial paper", "vix": "VIX", "vix3m": "3-month VIX", "bondvol": "bond swings", "fxvol": "dollar swings", "swings": "stock swings", "dxy": "dollar", "jpy": "yen",
          "aud": "Aussie dollar", "krw": "won", "cny": "yuan", "chf": "Swiss franc", "fedassets": "Fed balance sheet", "tga": "Treasury cash", "rrp": "cash at the Fed", "reserves": "bank reserves", "netliq": "Fed liquidity",
          "claims": "jobless claims", "credit": "bank credit", "jobless": "jobless rate", "jobless3": "jobless rate", "jobs": "job growth", "cpi": "inflation", "corecpi": "core inflation", "permits": "permits", "starts": "housing starts",
-         "output": "factory output", "orders": "goods orders", "mood": "consumer mood", "sales": "retail sales", "m2": "money supply", "gold": "gold", "silver": "silver", "copper": "copper", "oil": "oil", "btc": "bitcoin"}
+         "output": "factory output", "orders": "goods orders", "mood": "consumer mood", "sales": "retail sales", "m2": "money supply", "abroad": "stocks abroad", "tech": "technology", "health": "health care", "materials": "materials", "junk": "junk bonds", "corporate": "company bonds", "embond": "emerging bonds", "gas": "natural gas", "eur": "euro", "gbp": "pound",
+         "mortgage": "mortgage rate", "lending": "bank lending rules", "business": "business loans", "gold": "gold", "silver": "silver", "copper": "copper", "oil": "oil", "btc": "bitcoin"}
 ORDER = {"edge": 0, "held": 1, "hint": 2, "short": 3, "none": 4}
 SPAN = {63: "3 months", 126: "6 months", 252: "a year"}
 MOST, PER_CLAIM_FIRST = 12, 3                      # AI-written ones shown at once; how many a claim may send to the unseen years on the first night

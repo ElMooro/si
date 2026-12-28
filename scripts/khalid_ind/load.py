@@ -13,7 +13,7 @@ sys.path[:0] = [HERE, os.path.join(os.path.dirname(HERE), "market_ai")]
 import atoms as A  # noqa: E402
 
 PUB, PRIV = ("data/khalid-indicators.json", "data/khalid-indicators/"), "khalid-ind/"
-WEEKLY = {"WALCL": 2, "WTREGEN": 2, "WRESBAL": 2, "ICSA": 5, "TOTBKCR": 9}
+WEEKLY = {"WALCL": 2, "WTREGEN": 2, "WRESBAL": 2, "ICSA": 5, "TOTBKCR": 9, "BUSLOANS": 9, "MORTGAGE30US": 1, "DRTSCILM": 45}
 
 
 def needed():
@@ -28,7 +28,7 @@ def load(log=print):
 
     def make(sid, pts, lag=0):
         s = Q.Series(sid, "", "", "", pts, lag)
-        if len(s.t) >= 400:
+        if len(s.t) >= (100 if sid == "fred:DRTSCILM" else 300):
             out[sid] = s
         else:
             notes.append("%s: %d readings" % (sid, len(s.t)))

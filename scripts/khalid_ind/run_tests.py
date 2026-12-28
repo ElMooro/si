@@ -76,6 +76,9 @@ def test_genes():
     p = X.parts_of("(pct(dxy,3) > 5) & (pct(oil,3) < -20)")
     assert [A.key(q) for q in p] == ["dxy|pct|63|+1", "oil|pct|63|-1"]
     assert [A.key(q) for q in X.parts_of("(yoy(cpi) > 3) & (from_hi(spx, 12) < -10)")] == ["spx|off_high|252|-1", "cpi|level||+1"]
+    k = lambda e: [A.key(q) for q in X.parts_of(e)]
+    assert k("pct((walcl - tga - rrp*1000), 6) < -5") == ["netliq|pct|126|-1"] and k("chg(yoy(cpi), 6) > 0") == ["cpi|chg|126|+1"]
+    assert k("(rank(hy, 60) >= 90) & (pct((1/jpy), 6) > 7)") == ["hy|level||+1", "jpy|pct|126|-1"] and k("rank(yoy(m2), 60) <= 10") == ["m2|level||-1"] and k("rank(gold, 60) >= 90") == ["gold|vs_avg|504|+1"]
     g = X.genes([{"expr": "pct(dxy,3) > 5", "target": "spx_dd12", "dir": -1, "key": "a", "n": 4}, {"expr": "pct(dxy,3) < -5", "target": "spx_dd6", "dir": -1, "key": "b", "n": 1}])
     assert list(g["fall"]) == ["dxy|pct|63|+1"] and g["fall"]["dxy|pct|63|+1"]["w"] == 1.0 and g["dip"]
     assert X.genes([{"expr": "__import__('os')", "target": "spx_dd12", "dir": -1}])["fall"] == {}

@@ -19,11 +19,14 @@ ATOMS = {
     "cyclical": (("px:XLY",), "discretionary stocks", "price", 8), "industry": (("px:XLI",), "industrial stocks", "price", 8),
     "utilities": (("px:XLU",), "utility stocks", "price", 8), "semis": (("px:SMH",), "chip stocks", "price", 8),
     "energy": (("px:XLE",), "energy stocks", "price", 8), "homes": (("px:VNQ",), "real estate stocks", "price", 8),
+    "abroad": (("px:EFA",), "developed markets outside the US", "price", 8), "tech": (("px:XLK",), "technology stocks", "price", 8), "health": (("px:XLV",), "health care stocks", "price", 8), "materials": (("px:XLB",), "materials stocks", "price", 8),
+    "junk": (("px:HYG",), "high yield bonds", "price", 8), "corporate": (("px:LQD",), "company bonds", "price", 8), "embond": (("px:EMB",), "emerging market bonds", "price", 8), "gas": (("px:NATGAS",), "natural gas", "price", 8),
     "bond": (("px:IEF",), "7 to 10 year Treasuries", "price", 8), "longbond": (("px:TLT",), "long Treasuries", "price", 8),
     "gold": (("px:GOLD",), "gold", "price", 8), "silver": (("px:SILVER",), "silver", "price", 8),
     "copper": (("px:COPPER",), "copper", "price", 8), "oil": (("px:OIL",), "oil", "price", 8), "btc": (("px:BTC",), "bitcoin", "price", 8),
     "dxy": (("px:DXY",), "the dollar index", "price", 8), "jpy": (("fred:DEXJPUS",), "yen per dollar", "price", 12),
-    "aud": (("fred:DEXUSAL",), "the Australian dollar", "price", 12), "krw": (("fred:DEXKOUS",), "won per dollar", "price", 12),
+    "eur": (("fred:DEXUSEU",), "the euro", "price", 12), "gbp": (("fred:DEXUSUK",), "the pound", "price", 12), "mortgage": (("fred:MORTGAGE30US",), "the 30-year mortgage rate", "rate", 16),
+    "lending": (("fred:DRTSCILM",), "banks tightening business loans", "rate", 120), "business": (("fred:BUSLOANS",), "business loans", "price", 25), "aud": (("fred:DEXUSAL",), "the Australian dollar", "price", 12), "krw": (("fred:DEXKOUS",), "won per dollar", "price", 12),
     "cny": (("fred:DEXCHUS",), "yuan per dollar", "price", 12), "chf": (("fred:DEXSZUS",), "Swiss francs per dollar", "price", 12),
     "y3m": (("fred:DGS3MO",), "the 3-month Treasury yield", "rate", 8), "y2": (("fred:DGS2",), "the 2-year Treasury yield", "rate", 8),
     "y5": (("fred:DGS5",), "the 5-year Treasury yield", "rate", 8), "y10": (("fred:DGS10",), "the 10-year Treasury yield", "rate", 8),
@@ -47,7 +50,6 @@ ATOMS = {
     "sales": (("fred:RSAFS:12m",), "retail sales on a year", "rate", 60), "m2": (("fred:M2SL:12m",), "the money supply on a year", "rate", 60)}
 OPS = ("level", "pct", "chg", "off_high", "off_low", "vs_avg")
 SPAN = {5: "a week", 10: "two weeks", 21: "a month", 42: "2 months", 63: "3 months", 126: "6 months", 189: "9 months", 252: "a year", 504: "2 years"}
-MARGIN = {"claims", "credit"}
 
 
 def split(x):
