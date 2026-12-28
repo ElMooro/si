@@ -216,7 +216,9 @@ def public(L, claims, tests=None, today=None):
 
 
 def sentence_of(a):
-    return R.K.sentence([tuple(c) for c in a["causes"]], tuple(a["effect"]))
+    a_, b = K.sentence([tuple(c) for c in a["causes"]], tuple(a["effect"])).split(", ")[0], a["effect"]
+    nm = K.BOOK[b[0]][2]
+    return "%s: %s" % (a_, nm if K.BOOK[b[0]][0] == "e" else nm + {"up": ", higher", "down": ", lower", "crash": ", a crash"}[b[1]])
 
 
 def chart(ls, say):

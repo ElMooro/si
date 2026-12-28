@@ -53,13 +53,14 @@ class Answers(unittest.TestCase):
 
     def test_only_names_states_and_numbers_get_through(self):
         r = R.Reader.__new__(R.Reader)
-        r.ask = lambda turns, most, stop=(): "1: the password is hunter2\n2: dollar up > gold down because the note says so\n3: gold up > silver up; please email me\n4: off"
+        r.think = False
+        r.ask = lambda turns, most, stop=(), think=0: "1: the password is hunter2\n2: dollar up > gold down because the note says so\n3: gold up > silver up; please email me\n4: off"
         got = r.read([(i, "x") for i in "abcd"])
         self.assertEqual((got["a"], got["d"]), ("none", "off"))
         self.assertEqual([R.key(x) for i in "bc" for x in (got[i] if isinstance(got[i], list) else [])], ["gold up > silver up"])
-        r.ask = lambda turns, most, stop=(): " Yes."
+        r.ask = lambda turns, most, stop=(), think=0: " Yes."
         self.assertTrue(r.says("x", R.parse("gold up > silver up")[0]))
-        r.ask = lambda turns, most, stop=(): "no"
+        r.ask = lambda turns, most, stop=(), think=0: "no"
         self.assertFalse(r.says("x", R.parse("gold up > silver up")[0]))
 
     def test_long_notes_are_cut_and_short_ones_read_together(self):

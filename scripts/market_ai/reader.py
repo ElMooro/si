@@ -141,29 +141,51 @@ def batches(ps):
 
 
 class Reader:
-    def __init__(self, name, folder, ctx=5120):
+    def __init__(self, name, folder, ctx=6144):
         MD = model_file()
+        name, _, how = name.partition("+")
+        self.think = how == "think"                                # may reason in a few lines first; only the answer after it is looked at
         self.name, self.style = name, MD.MODELS[name][5]
         path, self.sha, self.size = MD.fetch(name, folder)
         self.MD, self.m = MD, MD.Model(name, path, ctx=ctx)
+        self.start = {}                                            # the instructions, read once and put back before every note
 
-    def ask(self, turns, most, stop=()):
+    def ask(self, turns, most, stop=(), think=0):
         s = self.MD.render(self.style, turns)
-        if self.style == "harmony":
+        think = think if self.think else 0
+        if self.style == "harmony" and not think:
             s += "<|channel|>final<|message|>"                    # straight to the answer
+        elif think and s.endswith("<think>\n\n</think>\n\n"):
+            s = s[:-len("\n\n</think>\n\n")]
         toks = self.m.llm.tokenize(s.encode(), add_bos=False, special=True)
-        if len(toks) + most > self.m.llm.n_ctx():
+        if len(toks) + most + think > self.m.llm.n_ctx():
             return ""
-        r = self.m.llm.create_completion(prompt=toks, max_tokens=most, temperature=0.0, stop=["<|im_end|>", "<|endoftext|>", "<|return|>", "<|end|>"] + list(stop), repeat_penalty=1.0)
+        self.ready(turns[0][1])
+        r = self.m.llm.create_completion(prompt=toks, max_tokens=most + think, temperature=0.0, stop=["<|im_end|>", "<|endoftext|>", "<|return|>"] + ([] if think else ["<|end|>"] + list(stop)), repeat_penalty=1.0)
         self.m.tokens_in += len(toks)
         self.m.tokens_out += r["usage"]["completion_tokens"]
-        return r["choices"][0]["text"]
+        a = r["choices"][0]["text"]
+        if think:
+            a = a.split("final<|message|>")[-1] if "final<|message|>" in a else a.split("</think>")[-1] if "</think>" in a else ""
+        return a
+
+    def ready(self, system):
+        """put the model back to the moment after it had read the instructions, so that only the note itself is new."""
+        llm = self.m.llm
+        if system not in self.start:
+            a, b = (llm.tokenize(self.MD.render(self.style, [("system", system), ("user", x)]).encode(), add_bos=False, special=True) for x in ("Notes", "Else"))
+            n = next(i for i, (x, y) in enumerate(zip(a, b)) if x != y)      # as far as the text is the same whatever the note
+            llm.reset()
+            llm.eval(a[:n])
+            self.start[system] = llm.save_state()
+        else:
+            llm.load_state(self.start[system])
 
     def read(self, group):
         """[(id, text)] -> {id: "off" | "none" | [idea]}"""
         clean = lambda t: re.sub(r"<\|[^|]*\|>", " ", t)                      # a note can't speak as the system  # noqa: E731
         q = "Notes:\n" + "\n".join("%d: %s" % (i + 1, clean(t)) for i, (_, t) in enumerate(group)) + "\nAnswer:"
-        a = self.ask([("system", HEAD), ("user", q)], 90 * len(group) + 60, ["\n%d:" % (len(group) + 1), "\n\n"])
+        a = self.ask([("system", HEAD), ("user", q)], 90 * len(group) + 60, ["\n%d:" % (len(group) + 1), "\n\n"], 300 + 160 * len(group))
         rows = {}
         for ln in a.split("\n"):
             m = re.match(r"(\d+): (.+)$", ln.strip())

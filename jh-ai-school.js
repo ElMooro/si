@@ -171,9 +171,10 @@
     map(b.map || {});
     var w = b.way || [0, 0], o = b.way_often || [0, 0], P = function (x) { return Math.round(100 * x[0] / x[1]); };
     $('sb-way').innerHTML = w[1] >= 20 ? 'History moved the way your notes say in ' + num(w[0]) + ' of ' + num(w[1]) + ' ideas (' + P(w) + '%). Guessing gets about half.' + (o[1] >= 20 ? ' For ideas you wrote three times or more it was ' + num(o[0]) + ' of ' + num(o[1]) + ' (' + P(o) + '%).' : '') : '';
-    chips('sb-c', Object.keys(BL).map(function (k) { return [k, BL[k] + (k === 'often' ? '' : ' (' + num(b.status[k]) + ')')]; }), S.br, function (k) { S.br = k; brain(); });
+    chips('sb-c', Object.keys(BL).map(function (k) { return [k, BL[k] + (k === 'often' ? '' : ' (' + num(b.status[k]) + ')')]; }), S.br, function (k) { S.br = k; S.brn = 0; brain(); });
     var L = S.br === 'often' ? b.often : b.lists[S.br];
-    $('sb-list').innerHTML = L.length ? L.slice(0, 25).map(function (x) { return row(esc(x.words), pill(CL[x.status]), 'In ' + many(x.n, 'note') + '. ' + esc(cap(x.why)) + (x.status === 'held' && x.on ? '. The sign is on now' : '') + '.'); }).join('') : row('Nothing here yet.');
+    $('sb-list').innerHTML = L.length ? L.slice(0, S.brn ? 40 : 10).map(function (x) { return row(esc(x.words), pill(CL[x.status]), 'In ' + many(x.n, 'note') + '. ' + esc(cap(x.why)) + (x.status === 'held' && x.on ? '. The sign is on now' : '') + '.'); }).join('') + (!S.brn && L.length > 10 ? '<button type="button" class="ap-chip" data-more="1" style="margin-top:8px">Show more</button>' : '') : row('Nothing here yet.');
+    $('sb-list').onclick = function (e) { if (e.target.closest('[data-more]')) { S.brn = 1; brain(); } };
     $('sb-w').innerHTML = weight(b.weight || []);
     $('sb-lack').innerHTML = (b.lack || []).slice(0, 8).map(function (x) { return row(esc(cap(x[0])), many(x[1], 'time')); }).join('') || row('Nothing.');
   }
