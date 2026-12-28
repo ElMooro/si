@@ -13,7 +13,7 @@ const { bring } = require('./bigfile');
 const MODEL = { name: 'coder7b', file: 'qwen2.5-coder-7b-instruct-q4_k_m.gguf', size: 4683073536, sha256: '509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c',
   url: 'https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/main/qwen2.5-coder-7b-instruct-q4_k_m.gguf' };
 const GB = 1024 ** 3, CTX = 6144, STOPS = ['<|im_end|>', '<|endoftext|>'];
-const RULE = { memoryGb: 11, diskGb: 15, freeGb: .25, freeMs: 20000, gentleFreeGb: 1.5, startFreeGb: 4.5, tightFreeGb: .8, gentleStartGb: 2.2, awayFreeGb: .5, roomFreeGb: 5, plentyGb: 7, tightMs: 60 * 60000, fullMs: 5 * 60000, readMbS: 500, lagMs: 1500, lags: 5, slowest: .7, low: .35, enough: .45, awayS: 600, atS: 120, busyAt: .3, busyAway: .65, coolMs: 10 * 60000, breakMs: 5 * 60000, restAt: .8, restAway: .12, unloadMs: 5 * 60000, syncMs: 10 * 60000, sendN: 30, lookMs: 1500 };
+const RULE = { memoryGb: 11, diskGb: 15, freeGb: .15, freeMs: 60000, settleMs: 120000, gentleFreeGb: 1.5, startFreeGb: 4.5, tightFreeGb: .8, gentleStartGb: 2.2, awayFreeGb: .5, roomFreeGb: 5, plentyGb: 7, tightMs: 60 * 60000, fullMs: 5 * 60000, readMbS: 500, lagMs: 1500, lags: 5, slowest: .7, low: .35, enough: .45, awayS: 600, atS: 120, busyAt: .3, busyAway: .65, coolMs: 10 * 60000, breakMs: 5 * 60000, restAt: .8, restAway: .12, unloadMs: 5 * 60000, syncMs: 10 * 60000, sendN: 30, lookMs: 1500 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const isUnit = (u) => u && /^[a-z0-9-]{1,40}$/.test(u.u) && typeof u.prompt === 'string' && u.prompt.length < 60000 && u.most > 0 && u.most <= 2000;
 
@@ -96,7 +96,8 @@ class Coding {
   full() {
     const t = this.now(), f = this.os.freemem(), S = this.server;
     if (this.gentle()) return f < this.R.gentleFreeGb * GB && !(S && f > this.R.freeGb * 2 * GB);
-    if (f >= this.R.freeGb * GB) this.lowAt = 0; else if (!this.lowAt) this.lowAt = t;
+    // while it loads and settles nearly everything is taken for a moment (his laptop: 0.2 GB): that is no sign yet
+    if (f >= this.R.freeGb * GB || S && (!S.ready || t - S.ready < this.R.settleMs)) this.lowAt = 0; else if (!this.lowAt) this.lowAt = t;
     if (this.lowAt && t - this.lowAt >= this.R.freeMs) return true;
     return !!(S && S.ready && this.late.filter((x) => x > S.ready + 60000 && t - x < 120000).length >= this.R.lags && !this.away());
   }

@@ -93,12 +93,12 @@ test('a low battery and a full memory stop it; the questions it was on wait thei
   w.bat = { on: true, level: .4 }; assert.equal(c.quick(), 'battery', 'it waits for more than it stopped at'); w.bat = { on: false, level: .4 }; assert.equal(c.quick(), ''); await c.dispose();
   const m = rig({ free: .6 }); m.c.start(); assert.ok(await until(() => m.c.state().why === 'memory')); assert.equal(m.w.args, null, 'nothing free at all: it does not even start'); assert.deepEqual([m.c.state().free, m.c.state().needs, m.c.state().ram], [.6, .8, 32]);
   m.w.free = 1.1; m.c.poke(); assert.ok(await until(() => m.c.state().total >= 1), 'with little room it still works, one question at a time'); assert.equal(m.w.args[m.w.args.indexOf('-np') + 1], '1'); assert.ok(m.w.args.includes('q8_0')); assert.equal(m.w.top, 1); await m.c.dispose();
-  const f = rig({ slow: 2500, rule: { freeMs: 300 } }); f.c.start(); assert.ok(await until(() => f.c.state().stage === 'working')); await sleep(200); f.w.free = .1;
+  const f = rig({ slow: 2500, rule: { freeMs: 300, settleMs: 300 } }); f.c.start(); assert.ok(await until(() => f.c.state().stage === 'working')); await sleep(200); f.w.free = .1;
   assert.ok(await until(() => f.w.running === 0, 7000)); assert.ok(await until(() => f.c.state().why === 'memory')); f.w.free = 20; assert.equal(f.c.quick(), 'memory', 'it does not come and go every few seconds'); assert.ok(f.c.state().again > Date.now()); await f.c.dispose();
 });
 // Khalid, 2026-12-28: "Its stuck between its starting and its waiting for free memory but it never actually starts"
-test('what the model itself takes is not "full": loaded with 1.7 GB free it goes on at half a gigabyte, answer after answer', async () => {
-  const { w, c } = rig({ free: 1.7, ram: 15, slow: 200 }), was = c.spawn; let starts = 0; c.spawn = (e, a, o) => { if (a[0] === '-m') { starts++; w.free = .5; } return was(e, a, o); };
+test('what the model itself takes is not "full": loaded with 1.7 GB free it goes on at a tenth, answer after answer', async () => {
+  const { w, c } = rig({ free: 1.7, ram: 15, slow: 200 }), was = c.spawn; let starts = 0; c.spawn = (e, a, o) => { if (a[0] === '-m') { starts++; w.free = .1; } return was(e, a, o); };
   c.start(); assert.ok(await until(() => c.state().total === 4)); assert.equal(starts, 1, 'started once'); assert.ok(!w.states.some((s) => s.stage === 'paused')); await c.dispose();
 });
 test('it does make room when the computer itself becomes slow, or when the model is pushed out of memory again and again', async () => {

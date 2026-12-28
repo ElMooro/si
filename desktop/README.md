@@ -205,7 +205,7 @@ Khalid's laptop (15 GB, 1 to 2 GB free while he works) never got past "starting"
 - what it costs him: going back to a program not looked at for a while takes about 1.3 seconds instead of 0.1 for every 320 MB; while the
   model loads (once) up to 21 seconds on those slow disks.
 
-So it stops only for what he would feel: next to nothing free for 20 seconds, this app's own clock running late again and again, or the
+So it stops only for what he would feel: next to nothing free for a minute once it has settled, this app's own clock running late again and again, or the
 model answering under one word a second. Then it waits 5, 10, at most 20 minutes, less when something big was closed.
 
 ## The assistant
