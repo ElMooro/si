@@ -1,43 +1,92 @@
-executing-against: 448ce40b98d90e9b5752dd28dbd8a2efa7e9ee80
-[03:38:14] group 1: 200 8373 chars, 13 series [] | <FameName><![CDATA[]]></FameName><Name><![CDATA[Stýrivextir (til 26.06.2007)]]></Name><Description><![CDATA[Endurhverf verðbréf, kaup, vextir Seðlabanka Íslands, tilkynntir.]]></Description><TimeSeriesData />
-[03:38:15] group 2: 200 140 chars, 0 series [] | <Error><Type><![CDATA[No data found]]></Type><Description><![CDATA[There was no data found within the given period.]]></Description></Error>
-[03:38:15] group 3: 200 140 chars, 0 series [] | <Error><Type><![CDATA[No data found]]></Type><Description><![CDATA[There was no data found within the given period.]]></Description></Error>
-[03:38:15] group 4: 200 16407 chars, 20 series [] | <FameName><![CDATA[]]></FameName><Name><![CDATA[REIBID, O/N]]></Name><Description><![CDATA[Millibankamarkaður, vextir, REIBID, 1 dags,Ísland, króna.]]></Description><TimeSeriesData><Entry><Date>12/10/2026 12:00:00 AM</Date><Value>7.613000</Value></Entry><Entry><Date>12/11/2026 12:00:00 AM</Date><Value>7.613000</Value></Entry><Entry><Date>12/14/2026 12:00:00 AM</Date><Value>7.613000</Value></Entry><Entry><Date>12/15/2
-[03:38:16] group 5: 200 134 chars, 0 series [] | <Error><Type><![CDATA[No data found]]></Type><Description><![CDATA[There was no data found with this GroupID.]]></Description></Error>
-[03:38:16] group 6: 200 134 chars, 0 series [] | <Error><Type><![CDATA[No data found]]></Type><Description><![CDATA[There was no data found with this GroupID.]]></Description></Error>
-[03:38:16] group 7: 200 21770 chars, 34 series [] | <FameName><![CDATA[]]></FameName><Name><![CDATA[Kínverskt júan]]></Name><Description><![CDATA[Kínverskt júan renminbi, skráð miðgengi.]]></Description><TimeSeriesData><Entry><Date>12/10/2026 12:00:00 AM</Date><Value>18.888000</Value></Entry><Entry><Date>12/11/2026 12:00:00 AM</Date><Value>18.925000</Value></Entry><Entry><Date>12/14/2026 12:00:00 AM</Date><Value>19.009000</Value></Entry><Entry><Date>12/15/2026 12:00:0
-[03:38:16] group 8: 200 3563 chars, 4 series [] | <FameName><![CDATA[]]></FameName><Name><![CDATA[Heildarvelta á innlendum gjaldeyrismarkaði]]></Name><Description><![CDATA[Innlendur markaður með gjaldeyrir, Veltutölur, Heildarvelta dagsins, Samtals, M.eur.]]></Description><TimeSeriesData><Entry><Date>12/10/2026 12:00:00 AM</Date><Value>2.000000</Value></Entry><Entry><Date>12/11/2026 12:00:00 AM</Date><Value>10.000000</Value></Entry><Entry><Date>12/14/2026 12:00:00 A
-[03:38:17] group 9: 200 19949 chars, 63 series [] | <FameName><![CDATA[]]></FameName><Name><![CDATA[Austurrískur skildingur]]></Name><Description><![CDATA[Austurrískur skildingur, skráð kaupgengi.]]></Description><TimeSeriesData />
-[03:38:17] group 10: 200 4864 chars, 5 series [] | <FameName><![CDATA[]]></FameName><Name><![CDATA[Vísitala meðalgengis]]></Name><Description><![CDATA[Vöruskiptavog víð]]></Description><TimeSeriesData><Entry><Date>12/10/2026 12:00:00 AM</Date><Value>160.635700</Value></Entry><Entry><Date>12/11/2026 12:00:00 AM</Date><Value>160.579700</Value></Entry><Entry><Date>12/14/2026 12:00:00 AM</Date><Value>160.683200</Value></Entry><Entry><Date>12/15/2026 12:00:00 AM</Date><Va
-[03:38:17] group 11: 200 134 chars, 0 series [] | <Error><Type><![CDATA[No data found]]></Type><Description><![CDATA[There was no data found with this GroupID.]]></Description></Error>
-[03:38:17] group 12: 200 134 chars, 0 series [] | <Error><Type><![CDATA[No data found]]></Type><Description><![CDATA[There was no data found with this GroupID.]]></Description></Error>
-[03:38:17] group 13: 200 134 chars, 0 series [] | <Error><Type><![CDATA[No data found]]></Type><Description><![CDATA[There was no data found with this GroupID.]]></Description></Error>
-[03:38:18] group 14: 200 134 chars, 0 series [] | <Error><Type><![CDATA[No data found]]></Type><Description><![CDATA[There was no data found with this GroupID.]]></Description></Error>
-[03:38:18] group 15: 200 134 chars, 0 series [] | <Error><Type><![CDATA[No data found]]></Type><Description><![CDATA[There was no data found with this GroupID.]]></Description></Error>
-[03:38:18] group 16: 200 134 chars, 0 series [] | <Error><Type><![CDATA[No data found]]></Type><Description><![CDATA[There was no data found with this GroupID.]]></Description></Error>
-[03:38:19] group 17: 200 134 chars, 0 series [] | <Error><Type><![CDATA[No data found]]></Type><Description><![CDATA[There was no data found with this GroupID.]]></Description></Error>
-[03:38:19] group 18: 200 134 chars, 0 series [] | <Error><Type><![CDATA[No data found]]></Type><Description><![CDATA[There was no data found with this GroupID.]]></Description></Error>
-[03:38:19] group 19: 200 134 chars, 0 series [] | <Error><Type><![CDATA[No data found]]></Type><Description><![CDATA[There was no data found with this GroupID.]]></Description></Error>
-[03:38:20] group 20: 200 75661 chars, 88 series [] | <FameName><![CDATA[]]></FameName><Name><![CDATA[Par-vextir % (FLVR) óverðtryggt, 3]]></Name><Description><![CDATA[]]></Description><TimeSeriesData><Entry><Date>12/10/2026 12:00:00 AM</Date><Value>7.341700</Value></Entry><Entry><Date>12/11/2026 12:00:00 AM</Date><Value>7.289600</Value></Entry><Entry><Date>12/14/2026 12:00:00 AM</Date><Value>7.292100</Value></Entry><Entry><Date>12/15/2026 12:00:00 AM</Date><Value>7.300
-[03:38:20] group 21: 200 134 chars, 0 series [] | <Error><Type><![CDATA[No data found]]></Type><Description><![CDATA[There was no data found with this GroupID.]]></Description></Error>
-[03:38:22] group 22: 200 140 chars, 0 series [] | <Error><Type><![CDATA[No data found]]></Type><Description><![CDATA[There was no data found within the given period.]]></Description></Error>
-[03:38:22] group 23: 200 134 chars, 0 series [] | <Error><Type><![CDATA[No data found]]></Type><Description><![CDATA[There was no data found with this GroupID.]]></Description></Error>
-[03:38:22] group 24: 200 134 chars, 0 series [] | <Error><Type><![CDATA[No data found]]></Type><Description><![CDATA[There was no data found with this GroupID.]]></Description></Error>
-[03:38:22] group 25: 200 134 chars, 0 series [] | <Error><Type><![CDATA[No data found]]></Type><Description><![CDATA[There was no data found with this GroupID.]]></Description></Error>
-[03:38:22] group 26: 200 134 chars, 0 series [] | <Error><Type><![CDATA[No data found]]></Type><Description><![CDATA[There was no data found with this GroupID.]]></Description></Error>
-[03:38:22] group 27: 200 134 chars, 0 series [] | <Error><Type><![CDATA[No data found]]></Type><Description><![CDATA[There was no data found with this GroupID.]]></Description></Error>
-[03:38:22] group 28: 200 134 chars, 0 series [] | <Error><Type><![CDATA[No data found]]></Type><Description><![CDATA[There was no data found with this GroupID.]]></Description></Error>
-[03:38:22] group 29: 200 134 chars, 0 series [] | <Error><Type><![CDATA[No data found]]></Type><Description><![CDATA[There was no data found with this GroupID.]]></Description></Error>
-[03:38:23] group 30: 200 140 chars, 0 series [] | <Error><Type><![CDATA[No data found]]></Type><Description><![CDATA[There was no data found within the given period.]]></Description></Error>
-[03:38:23] group 31: 200 134 chars, 0 series [] | <Error><Type><![CDATA[No data found]]></Type><Description><![CDATA[There was no data found with this GroupID.]]></Description></Error>
-[03:38:24] group 32: 200 134 chars, 0 series [] | <Error><Type><![CDATA[No data found]]></Type><Description><![CDATA[There was no data found with this GroupID.]]></Description></Error>
-[03:38:24] group 33: 200 134 chars, 0 series [] | <Error><Type><![CDATA[No data found]]></Type><Description><![CDATA[There was no data found with this GroupID.]]></Description></Error>
-[03:38:24] group 34: 200 134 chars, 0 series [] | <Error><Type><![CDATA[No data found]]></Type><Description><![CDATA[There was no data found with this GroupID.]]></Description></Error>
-[03:38:24] group 35: 200 134 chars, 0 series [] | <Error><Type><![CDATA[No data found]]></Type><Description><![CDATA[There was no data found with this GroupID.]]></Description></Error>
-[03:38:25] group 36: 200 134 chars, 0 series [] | <Error><Type><![CDATA[No data found]]></Type><Description><![CDATA[There was no data found with this GroupID.]]></Description></Error>
-[03:38:25] group 37: 200 134 chars, 0 series [] | <Error><Type><![CDATA[No data found]]></Type><Description><![CDATA[There was no data found with this GroupID.]]></Description></Error>
-[03:38:25] group 38: 200 134 chars, 0 series [] | <Error><Type><![CDATA[No data found]]></Type><Description><![CDATA[There was no data found with this GroupID.]]></Description></Error>
-[03:38:25] group 39: 200 134 chars, 0 series [] | <Error><Type><![CDATA[No data found]]></Type><Description><![CDATA[There was no data found with this GroupID.]]></Description></Error>
-[03:38:26] group 40: 200 4854 chars, 6 series [] | <FameName><![CDATA[]]></FameName><Name><![CDATA[IKON vextir A]]></Name><Description><![CDATA[IKON vextir A, fyrri birting kl 11:01]]></Description><TimeSeriesData><Entry><Date>12/10/2026 12:00:00 AM</Date><Value>7.652000</Value></Entry><Entry><Date>12/11/2026 12:00:00 AM</Date><Value>7.654000</Value></Entry><Entry><Date>12/14/2026 12:00:00 AM</Date><Value>7.655000</Value></Entry><Entry><Date>12/15/2026 12:00:00 AM</D
+executing-against: f7aad280857c859d9c4be8f7b0a0858c77935162
+[03:41:51] 10015528 chars in 10 s
+[03:41:51] 30101 | Par-vextir % (FLVR) óverðtryggt, 3 | 1738 | ['2020-01-02 3.345'] | ['2026-12-21 7.3044', '2026-12-22 7.2769']
+[03:41:51] 30102 | Par-vextir % (FLVR) óverðtryggt, 5 | 1738 | ['2020-01-02 3.4385'] | ['2026-12-21 7.0711', '2026-12-22 7.0315']
+[03:41:51] 30103 | Par-vextir % (FLVR) óverðtryggt, 10 | 1453 | ['2020-01-02 3.5163'] | ['2026-12-21 6.776', '2026-12-22 6.7531']
+[03:41:51] 30104 | Par-vextir % (FLVR) verðtryggt, 3 | 1738 | ['2020-01-02 1.0367'] | ['2026-12-21 3.485', '2026-12-22 3.4775']
+[03:41:51] 30105 | Par-vextir % (FLVR) verðtryggt, 5 | 1738 | ['2020-01-02 1.025'] | ['2026-12-21 3.1385', '2026-12-22 3.1271']
+[03:41:51] 30106 | Par-vextir % (FLVR) verðtryggt, 10 | 1662 | ['2020-01-02 0.981'] | ['2026-12-21 2.7854', '2026-12-22 2.7866']
+[03:41:51] 30107 | Eingreiðsluvextir % verðtryggt, 3 | 1738 | ['2020-01-02 1.0366'] | ['2026-12-21 3.4792', '2026-12-22 3.4715']
+[03:41:51] 30108 | Eingreiðsluvextir % verðtryggt, 5 | 1738 | ['2020-01-02 1.0248'] | ['2026-12-21 3.1181', '2026-12-22 3.1066']
+[03:41:51] 30109 | Eingreiðsluvextir % verðtryggt, 10 | 1662 | ['2020-01-02 0.9796'] | ['2026-12-21 2.7501', '2026-12-22 2.7523']
+[03:41:51] 30110 | Eingreiðsluvextir % óverðtryggt, 3 | 1738 | ['2020-01-02 3.3512'] | ['2026-12-21 7.2887', '2026-12-22 7.259']
+[03:41:51] 30111 | Eingreiðsluvextir % óverðtryggt, 5 | 1738 | ['2020-01-02 3.4473'] | ['2026-12-21 7.0333', '2026-12-22 6.9918']
+[03:41:51] 30112 | Eingreiðsluvextir % óverðtryggt, 10 | 1453 | ['2020-01-02 3.528'] | ['2026-12-21 6.7046', '2026-12-22 6.6833']
+[03:41:51] 30113 | Eingreiðsluvextir % óverðtryggt, yfir nótt | 1738 | ['2020-01-02 3.0924'] | ['2026-12-21 8.4469', '2026-12-22 8.4469']
+[03:41:51] 30114 | Eingreiðsluvextir % óverðtryggt, ein vika | 1738 | ['2020-01-02 3.0925'] | ['2026-12-21 8.4424', '2026-12-22 8.4424']
+[03:41:51] 30115 | Eingreiðsluvextir % óverðtryggt, 1 mán | 1738 | ['2020-01-02 3.0927'] | ['2026-12-21 8.3862', '2026-12-22 8.3891']
+[03:41:51] 30116 | Eingreiðsluvextir % óverðtryggt, 3 mán | 1738 | ['2020-01-02 3.0928'] | ['2026-12-21 8.2369', '2026-12-22 8.2473']
+[03:41:51] 30117 | Eingreiðsluvextir % óverðtryggt, 6 mán | 1738 | ['2020-01-02 3.0928'] | ['2026-12-21 8.0325', '2026-12-22 8.0514']
+[03:41:51] 30118 | Eingreiðsluvextir % óverðtryggt,  1 ár | 1738 | ['2020-01-02 3.0928'] | ['2026-12-21 7.7085', '2026-12-22 7.7302']
+[03:41:51] 30119 | Eingreiðsluvextir % óverðtryggt,  2 ár | 1738 | ['2020-01-02 3.2186'] | ['2026-12-21 7.4112', '2026-12-22 7.4032']
+[03:41:51] 30120 | Eingreiðsluvextir % óverðtryggt,  4 ár | 1738 | ['2020-01-02 3.4111'] | ['2026-12-21 7.1774', '2026-12-22 7.1321']
+[03:41:51] 30121 | Eingreiðsluvextir % óverðtryggt,  6 ár | 1738 | ['2020-01-02 3.4734'] | ['2026-12-21 6.9106', '2026-12-22 6.8798']
+[03:41:51] 30122 | Eingreiðsluvextir % óverðtryggt,  7 ár | 1738 | ['2020-01-02 3.4942'] | ['2026-12-21 6.8261', '2026-12-22 6.802']
+[03:41:51] 30123 | Eingreiðsluvextir % óverðtryggt,  8 ár | 1738 | ['2020-01-02 3.5103'] | ['2026-12-21 6.7679', '2026-12-22 6.7472']
+[03:41:51] 30124 | Eingreiðsluvextir % óverðtryggt,  9 ár | 1704 | ['2020-01-02 3.5213'] | ['2026-12-21 6.7293', '2026-12-22 6.7093']
+[03:41:51] 30125 | Eingreiðsluvextir % óverðtryggt,  11 ár | 1207 | ['2020-01-02 3.5319'] | ['2026-12-21 6.6854', '2026-12-22 6.6628']
+[03:41:51] 30126 | Eingreiðsluvextir % óverðtryggt,  12 ár | 1192 | ['2022-03-10 4.931'] | ['2026-12-21 6.6538', '2026-12-22 6.632']
+[03:41:51] 30127 | Eingreiðsluvextir % verðtryggt,  yfir nótt | 1738 | ['2020-01-02 1.0424'] | ['2026-12-21 3.7352', '2026-12-22 3.7313']
+[03:41:51] 30128 | Eingreiðsluvextir % verðtryggt,  ein vika | 1738 | ['2020-01-02 1.0424'] | ['2026-12-21 3.7351', '2026-12-22 3.7312']
+[03:41:51] 30129 | Eingreiðsluvextir % verðtryggt, 1 mán | 1738 | ['2020-01-02 1.0424'] | ['2026-12-21 3.7347', '2026-12-22 3.7309']
+[03:41:51] 30130 | Eingreiðsluvextir % verðtryggt, 3 mán | 1738 | ['2020-01-02 1.0423'] | ['2026-12-21 3.7331', '2026-12-22 3.7293']
+[03:41:51] 30131 | Eingreiðsluvextir % verðtryggt, 6 mán | 1738 | ['2020-01-02 1.0422'] | ['2026-12-21 3.728', '2026-12-22 3.724']
+[03:41:51] 30132 | Eingreiðsluvextir % verðtryggt,1 ár | 1738 | ['2020-01-02 1.0416'] | ['2026-12-21 3.7067', '2026-12-22 3.7025']
+[03:41:51] 30133 | Eingreiðsluvextir % verðtryggt,2 ár | 1738 | ['2020-01-02 1.0394'] | ['2026-12-21 3.6224', '2026-12-22 3.6174']
+[03:41:51] 30134 | Eingreiðsluvextir % verðtryggt, 4 ár | 1738 | ['2020-01-02 1.0307'] | ['2026-12-21 3.2796', '2026-12-22 3.2653']
+[03:41:51] 30135 | Eingreiðsluvextir % verðtryggt, 6 ár | 1738 | ['2020-01-02 1.016'] | ['2026-12-21 3.0096', '2026-12-22 3.001']
+[03:41:51] 30136 | Eingreiðsluvextir % verðtryggt, 7 ár | 1738 | ['2020-01-02 1.0067'] | ['2026-12-21 2.9232', '2026-12-22 2.9176']
+[03:41:51] 30137 | Eingreiðsluvextir % verðtryggt, 8 ár | 1738 | ['2020-01-02 0.9971'] | ['2026-12-21 2.8488', '2026-12-22 2.8467']
+[03:41:51] 30138 | Eingreiðsluvextir % verðtryggt, 9 ár | 1738 | ['2020-01-02 0.9879'] | ['2026-12-21 2.7924', '2026-12-22 2.7927']
+[03:41:51] 30139 | Eingreiðsluvextir % verðtryggt, 11 ár | 1544 | ['2020-10-14 0.4773'] | ['2026-12-21 2.7192', '2026-12-22 2.7226']
+[03:41:51] 30140 | Eingreiðsluvextir % verðtryggt, 12 ár | 1137 | ['2020-10-14 0.5121'] | ['2026-12-21 2.6952', '2026-12-22 2.6996']
+[03:41:51] 30141 | Eingreiðsluvextir % verðtryggt, 13 ár | 782 | ['2022-01-27 1.083'] | ['2026-12-21 2.6771', '2026-12-22 2.6822']
+[03:41:51] 30142 | Eingreiðsluvextir % verðtryggt, 14 ár | 532 | ['2022-01-27 1.1326'] | ['2026-12-21 2.6632', '2026-12-22 2.6687']
+[03:41:51] 30143 | Eingreiðsluvextir % verðtryggt, 15 ár | 291 | ['2025-10-22 2.7026'] | ['2026-12-21 2.6526', '2026-12-22 2.6584']
+[03:41:51] 30144 | Par-vextir % (FLVR) óverðtryggt, 1 ár | 1738 | ['2020-01-02 3.0928'] | ['2026-12-21 7.7085', '2026-12-22 7.7302']
+[03:41:51] 30145 | Par-vextir % (FLVR) óverðtryggt, 2 ár | 1738 | ['2020-01-02 3.2166'] | ['2026-12-21 7.4218', '2026-12-22 7.4148']
+[03:41:51] 30146 | Par-vextir % (FLVR) óverðtryggt, 4 ár | 1738 | ['2020-01-02 3.4037'] | ['2026-12-21 7.2007', '2026-12-22 7.1585']
+[03:41:51] 30147 | Par-vextir % (FLVR) óverðtryggt, 6 ár | 1738 | ['2020-01-02 3.4639'] | ['2026-12-21 6.9621', '2026-12-22 6.9312']
+[03:41:51] 30148 | Par-vextir % (FLVR) óverðtryggt, 7 ár | 1738 | ['2020-01-02 3.4839'] | ['2026-12-21 6.887', '2026-12-22 6.8614']
+[03:41:51] 30149 | Par-vextir % (FLVR) óverðtryggt, 8 ár | 1738 | ['2020-01-02 3.4992'] | ['2026-12-21 6.8348', '2026-12-22 6.8121']
+[03:41:51] 30150 | Par-vextir % (FLVR) óverðtryggt, 9 ár | 1704 | ['2020-01-02 3.5097'] | ['2026-12-21 6.7994', '2026-12-22 6.7775']
+[03:41:51] 30151 | Par-vextir % (FLVR) óverðtryggt, 11 ár | 1207 | ['2020-01-02 3.5205'] | ['2026-12-21 6.7576', '2026-12-22 6.7339']
+[03:41:51] 30152 | Par-vextir % (FLVR) óverðtryggt, 12 ár | 1192 | ['2022-03-10 4.9125'] | ['2026-12-21 6.7315', '2026-12-22 6.7084']
+[03:41:51] 30153 | Par-vextir % (FLVR) verðtryggt, 1 ár | 1738 | ['2020-01-02 1.0417'] | ['2026-12-21 3.7067', '2026-12-22 3.7025']
+[03:41:51] 30154 | Par-vextir % (FLVR) verðtryggt, 2 ár | 1738 | ['2020-01-02 1.0395'] | ['2026-12-21 3.6239', '2026-12-22 3.6189']
+[03:41:51] 30155 | Par-vextir % (FLVR) verðtryggt, 4 ár | 1738 | ['2020-01-02 1.0308'] | ['2026-12-21 3.2933', '2026-12-22 3.2794']
+[03:41:51] 30156 | Par-vextir % (FLVR) verðtryggt, 6 ár | 1738 | ['2020-01-02 1.0164'] | ['2026-12-21 3.0341', '2026-12-22 3.0254']
+[03:41:51] 30157 | Par-vextir % (FLVR) verðtryggt, 7 ár | 1738 | ['2020-01-02 1.0074'] | ['2026-12-21 2.9512', '2026-12-22 2.9453']
+[03:41:51] 30158 | Par-vextir % (FLVR) verðtryggt, 8 ár | 1738 | ['2020-01-02 0.9979'] | ['2026-12-21 2.8802', '2026-12-22 2.8774']
+[03:41:51] 30159 | Par-vextir % (FLVR) verðtryggt, 9 ár | 1738 | ['2020-01-02 0.989'] | ['2026-12-21 2.8261', '2026-12-22 2.8256']
+[03:41:51] 30160 | Par-vextir % (FLVR) verðtryggt, 11 ár | 1544 | ['2020-10-14 0.4679'] | ['2026-12-21 2.7553', '2026-12-22 2.7577']
+[03:41:51] 30161 | Par-vextir % (FLVR) verðtryggt, 12 ár | 1137 | ['2020-10-14 0.5019'] | ['2026-12-21 2.7318', '2026-12-22 2.7351']
+[03:41:51] 30162 | Par-vextir % (FLVR) verðtryggt, 13 ár | 782 | ['2022-01-27 1.0559'] | ['2026-12-21 2.7138', '2026-12-22 2.7178']
+[03:41:51] 30163 | Par-vextir % (FLVR) verðtryggt, 14 ár | 532 | ['2022-01-27 1.1027'] | ['2026-12-21 2.6998', '2026-12-22 2.7042']
+[03:41:51] 30164 | Par-vextir % (FLVR) verðtryggt, 15 ár | 291 | ['2025-10-22 2.7403'] | ['2026-12-21 2.6888', '2026-12-22 2.6936']
+[03:41:51] 30165 | Par-vextir % (FLVR) óverðtryggt, 3 ár | 1738 | ['2020-01-02 3.3452'] | ['2026-12-21 7.3044', '2026-12-22 7.2769']
+[03:41:51] 30166 | Par-vextir % (FLVR) óverðtryggt, 5 ár | 1738 | ['2020-01-02 3.4385'] | ['2026-12-21 7.0711', '2026-12-22 7.0315']
+[03:41:51] 30167 | Par-vextir % (FLVR) óverðtryggt, 10 ár | 1453 | ['2020-01-02 3.5163'] | ['2026-12-21 6.776', '2026-12-22 6.7531']
+[03:41:51] 30168 | Par-vextir % (FLVR) verðtryggt, 3 ár | 1738 | ['2020-01-02 1.0358'] | ['2026-12-21 3.485', '2026-12-22 3.4775']
+[03:41:51] 30169 | Par-vextir % (FLVR) verðtryggt, 5 ár | 1738 | ['2020-01-02 1.0243'] | ['2026-12-21 3.1385', '2026-12-22 3.1271']
+[03:41:51] 30170 | Par-vextir % (FLVR) verðtryggt, 10 ár | 1662 | ['2020-01-02 0.981'] | ['2026-12-21 2.7854', '2026-12-22 2.7866']
+[03:41:51] 30171 | Eingreiðsluvextir % verðtryggt, 3 ár | 1738 | ['2020-01-02 1.0358'] | ['2026-12-21 3.4792', '2026-12-22 3.4715']
+[03:41:51] 30172 | Eingreiðsluvextir % verðtryggt, 5 ár | 1738 | ['2020-01-02 1.0241'] | ['2026-12-21 3.1181', '2026-12-22 3.1066']
+[03:41:51] 30173 | Eingreiðsluvextir % verðtryggt, 10 ár | 1662 | ['2020-01-02 0.9796'] | ['2026-12-21 2.7501', '2026-12-22 2.7523']
+[03:41:51] 30174 | Eingreiðsluvextir % óverðtryggt, 3 ár | 1738 | ['2020-01-02 3.351'] | ['2026-12-21 7.2887', '2026-12-22 7.259']
+[03:41:51] 30175 | Eingreiðsluvextir % óverðtryggt, 5 ár | 1738 | ['2020-01-02 3.447'] | ['2026-12-21 7.0333', '2026-12-22 6.9918']
+[03:41:51] 30176 | Eingreiðsluvextir % óverðtryggt, 10 ár | 1453 | ['2020-01-02 3.5278'] | ['2026-12-21 6.7046', '2026-12-22 6.6833']
+[03:41:51] 30177 | Verðbólguálag (Eingr.), 1 ár | 1738 | ['2020-01-02 2.0301'] | ['2026-12-21 3.86', '2026-12-22 3.88']
+[03:41:51] 30178 | Verðbólguálag (Eingr.), 2 ár | 1738 | ['2020-01-02 2.1568'] | ['2026-12-21 3.66', '2026-12-22 3.65']
+[03:41:51] 30179 | Verðbólguálag (Eingr.), 3 ár | 1738 | ['2020-01-02 2.2915'] | ['2026-12-21 3.68', '2026-12-22 3.66']
+[03:41:51] 30180 | Verðbólguálag (Eingr.), 4 ár | 1738 | ['2020-01-02 2.3561'] | ['2026-12-21 3.77', '2026-12-22 3.74']
+[03:41:51] 30181 | Verðbólguálag (Eingr.), 5 ár | 1738 | ['2020-01-02 2.3983'] | ['2026-12-21 3.8', '2026-12-22 3.77']
+[03:41:51] 30182 | Verðbólguálag (Eingr.), 6 ár | 1738 | ['2020-01-02 2.4327'] | ['2026-12-21 3.79', '2026-12-22 3.77']
+[03:41:51] 30183 | Verðbólguálag (Eingr.), 7 ár | 1738 | ['2020-01-02 2.4627'] | ['2026-12-21 3.79', '2026-12-22 3.77']
+[03:41:51] 30184 | Verðbólguálag (Eingr.), 8 ár | 1738 | ['2020-01-02 2.4884'] | ['2026-12-21 3.81', '2026-12-22 3.79']
+[03:41:51] 30185 | Verðbólguálag (Eingr.), 9 ár | 1704 | ['2020-01-02 2.5086'] | ['2026-12-21 3.83', '2026-12-22 3.81']
+[03:41:51] 30186 | Verðbólguálag (Eingr.), 10 ár | 1377 | ['2020-01-02 2.5235'] | ['2026-12-21 3.85', '2026-12-22 3.83']
+[03:41:51] 30187 | Verðbólguálag (Eingr.), 11 ár | 1192 | ['2022-03-10 4.4338'] | ['2026-12-21 3.86', '2026-12-22 3.84']
+[03:41:51] 30188 | Verðbólguálag (Eingr.), 12 ár | 1000 | ['2022-03-10 4.3432'] | ['2026-12-21 3.85', '2026-12-22 3.83']
 
-→ Report written to aws/ops/reports/latest/ops_16415_iceland_probe.md
+→ Report written to aws/ops/reports/latest/ops_16417_iceland_series.md
