@@ -3,7 +3,7 @@
 The numbers are the ones each module already shows on the chart; tests/deployment/test_tool_verdicts.py checks that every "proof" phrase
 is still in that module, so a record that changes there cannot stay old here."""
 
-SIX, FRED, YOY, REVX = "jh-chart-six.js", "jh-fred-ui.js", "jh-chart-yoyturn.js", "jh-chart-revx.js"
+SIX, FRED, YOY, REVX, BRD = "jh-chart-six.js", "jh-fred-ui.js", "jh-chart-yoyturn.js", "jh-chart-revx.js", "jh-chart-breadth.js"
 
 STUDIES = [
     {"id": "volfc", "name": "Volatility (core six)", "family": "Chart icons", "icon": "xvol", "module": SIX, "as_of": "2026-12-18", "verdict": "edge",
@@ -82,4 +82,28 @@ STUDIES = [
      "does": "a stretch gauge, leaning toward bounces",
      "record": "At -2 or below the next three months gained +4.3% and +5.7% across 80 markets against +3.9% and +4.1% in any month, but 10% dips came more often, and many markets reach -2 in the same crashes. Not a proven edge.",
      "proof": "+4.3% (1996-2010) and +5.7% (2011-2026) vs +3.9% and +4.1%"},
+   {"id": "brmco", "name": "McClellan oscillator back up through -80 (S&P 500 breadth)", "family": "Breadth tools", "icon": "xbmco", "module": BRD, "as_of": "2026-12-28", "verdict": "edge",
+     "does": "a bottom signal from market breadth",
+     "record": "Counted over the S&P 500 members of each day: a month later the S&P 500 was +2.0% (1998-2010, 35 times) and +2.1% (2011-2026, 46 times), against +0.5% and +1.0% on any day; random days did as well 3 to 4 times in 100. Weaker at -60 and -100.",
+     "proof": "+2.0% a month later (any day +0.5%)"},
+    {"id": "brp200", "name": "Share above the 200-day back above 15% (S&P 500 breadth)", "family": "Breadth tools", "icon": "xbp200", "module": BRD, "as_of": "2026-12-28", "verdict": "edge",
+     "does": "a bottom signal after a breadth washout",
+     "record": "Only 10 times since 1998: a month later +5.1% (1998-2010) and +4.7% (2011-2026), against +0.5% and +1.0% on any day; random days did as well 2 times in 100. Few cases, so the size is uncertain.",
+     "proof": "+4.7% a month later (any day +1.0%)"},
+    {"id": "brp50", "name": "Share above the 50-day back above 10%", "family": "Breadth tools", "icon": "xbp50", "module": BRD, "as_of": "2026-12-28", "verdict": "none",
+     "does": "a short-term washout gauge",
+     "record": "A month later -1.8% in 1998-2010 and +0.9% in 2011-2026, against +0.5% and +1.0% on any day. No edge.",
+     "proof": "-1.8% a month later (any day +0.5%)"},
+    {"id": "brnhl", "name": "New highs and lows (climax, Hindenburg Omen, Titanic)", "family": "Breadth tools", "icon": "xbnhl", "module": BRD, "as_of": "2026-12-28", "verdict": "none",
+     "does": "top and bottom warnings from new 52-week highs and lows",
+     "record": "The new-low climax, the Hindenburg Omen, new highs fading at a high and the Titanic syndrome: none beat random days in either period.",
+     "proof": "none of the four beat random days in 1998-2010"},
+    {"id": "brtrin", "name": "Arms index (TRIN) above 1.5", "family": "Breadth tools", "icon": "xbtrin", "module": BRD, "as_of": "2026-12-28", "verdict": "none",
+     "does": "a selling-pressure gauge",
+     "record": "A month later +1.4% (1998-2010) and +1.1% (2011-2026), against +0.5% and +1.0% on any day: within luck.",
+     "proof": "33 times 2011-2026: +1.1% (any day +1.0%)"},
+    {"id": "brzbt", "name": "Zweig breadth thrust (S&P 500 members)", "family": "Breadth tools", "icon": "xbzbt", "module": BRD, "as_of": "2026-12-28", "verdict": "none",
+     "does": "a famous bottom signal",
+     "record": "Counted on S&P 500 members (Zweig used every NYSE issue): +2.3% a month later in 1998-2010 but -0.8% in 2011-2026, against +0.5% and +1.0% on any day. No steady edge here.",
+     "proof": "19 times 2011-2026: -0.8% a month later (any day +1.0%)"},
 ]
