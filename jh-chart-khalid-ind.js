@@ -1,4 +1,4 @@
-/* jh-chart-khalid-ind.js 1.3.0 (2026-12-28) - indicators written from Khalid's own brain notes, for the Khalid menu on chart.html.
+/* jh-chart-khalid-ind.js 1.3.1 (2026-12-28) - indicators written from Khalid's own brain notes, for the Khalid menu on chart.html.
    Khalid, Dec 28 2026 15:38 UTC: "ai should try to develop new indicators based solely on my brain notes and put them under
    khalid on chart".
 
@@ -12,7 +12,7 @@
    jh-reskin-skip: its colours carry meaning (red danger, green chance) and follow the page's own variables otherwise. */
 (function () {
   "use strict";
-  var VERSION = "1.3.0", URL = "/data/khalid-indicators.json", ON = "jh-khalid-ind-on", OLD = "jh-khalid-first";
+  var VERSION = "1.3.1", URL = "/data/khalid-indicators.json", ON = "jh-khalid-ind-on", OLD = "jh-khalid-first";
   var RED = "#ef5350", GREEN = "#26a69a", AMBER = "#f0b429", QUIET = "#5b8def", GUIDE = "rgba(150,150,150,.5)";
   var W = typeof window !== "undefined" ? window : null, D = W ? W.document : null;
   var DOC = null, P = null, FILES = {}, WAIT = {}, FAIL = {};
@@ -33,7 +33,7 @@
   function shown(i) { return i && i.first && first[i.id] ? Object.assign({}, i, i.first, { isFirst: true }) : i; }
   function items() { return DOC ? (DOC.items || []).map(shown) : []; }
   function item(id) { return items().filter(function (i) { return i.id === id; })[0] || null; }
-  function asked(id) { var i = item(id); return i && i.isFirst ? id + "~first" : id; }        // which file it draws from
+  function asked(id) { var i = item(id); return i && i.isFirst ? id + "-first" : id; }        // which file it draws from
   function choose(id, old) {
     if (old) first[id] = 1; else delete first[id];
     try { W.localStorage.setItem(OLD, JSON.stringify(first)); } catch (e) {}

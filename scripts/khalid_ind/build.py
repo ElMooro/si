@@ -335,7 +335,7 @@ def main(argv):
         if v0 is not None:
             stands(i["id"], v0, i["first"], c)
             i["first"]["records"] = [{k: x for k, x in r.items() if k != "claim"} for r in i["first"]["records"]]
-            files[i["id"] + "~first"] = pub(i["id"], v0, c)
+            files[i["id"] + "-first"] = pub(i["id"], v0, c)
         i["claims"] = [r.pop("claim") for r in i["records"]]
         files[i["id"]] = pub(i["id"], v, c)
         doc["items"].append(i)

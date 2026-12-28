@@ -202,7 +202,7 @@ def test_whole_run():
     assert len(kept["tuned"]) > 20 and a["tried"]["tweaks"] <= b["tried"]["tweaks"] and "tweaks" in a["tried"]
     for i in a["items"]:
         if i.get("tweak"):
-            assert i["first"]["today"] and i["id"] + "~first" in fa and len(i["first"]["records"]) == len(i["records"]) and "claim" not in json.dumps(i["first"])
+            assert i["first"]["today"] and i["id"] + "-first" in fa and len(i["first"]["records"]) == len(i["records"]) and "claim" not in json.dumps(i["first"])
     assert any(i.get("tweak") for i in a["items"]), "the made-up night should have let one in"
     assert 1 <= n <= len(kept["tries"]) <= n + 7 and len({t["key"] for t in kept["tries"]}) == len(kept["tries"])
     assert b["tried"]["questions"] >= a["tried"]["questions"] and {i["id"] for i in a["items"]} >= {g["id"] for g in G.G}

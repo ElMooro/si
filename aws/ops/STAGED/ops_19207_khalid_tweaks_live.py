@@ -98,6 +98,8 @@ with report("ops_19207_khalid_tweaks_live") as r:
             n = safe_eval(page, "() => window.JHKhalidInd.items().length") or 0
             check(1 <= len(ids) < 57 and n >= 57, "%s: %s of %s are tweaked (%s)" % (name, len(ids), n, ", ".join(ids)))
             for i in ids:
+                got = safe_eval(page, "async (i) => { const o = []; for (const n of [i, i + '-first', i + '~first']) { const r = await fetch('/data/khalid-indicators/' + n + '.json', {cache: 'no-store'}); o.push(r.status); } return o; }", i)
+                r.log("%s: %s its files answer %s" % (name, i, got))
                 try:
                     safe_eval(page, "(i) => { window.JHKhalidTags.set('kh-' + i, 'yellow'); window.jhToggleIndicator('kh-' + i, true); return 1; }", i)
                     menu()
