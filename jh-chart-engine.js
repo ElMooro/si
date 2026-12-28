@@ -288,6 +288,14 @@
     {id:"xdxy",n:"Dollar index vs S&P 500 earnings",on:0,cat:"Quant",k:"quant",c:"#42a5f5"},
     /* 2026-12-20 market regime verdict (jh-chart-quant.js 1.8.0): one call from every engine, risk score with inflation and growth */
     {id:"xrgm",n:"Market regime verdict (every engine)",on:0,cat:"Quant",k:"quant",c:"#f97316"},
+    /* 2026-12-28 trend reversal tools (jh-chart-revx.js, loaded on first use): tested since 1996, Connors RSI holds an edge, the rest are reference */
+    {id:"xcrsi",n:"Connors RSI (washouts)",on:0,cat:"Reversal",k:"revx",c:"#26a69a"},
+    {id:"xwt",n:"WaveTrend",on:0,cat:"Reversal",k:"revx",c:"#4fc3f7"},
+    {id:"xstc",n:"Schaff Trend Cycle",on:0,cat:"Reversal",k:"revx",c:"#ab47bc"},
+    {id:"xspk",n:"Special K (Pring)",on:0,cat:"Reversal",k:"revx",c:"#ffb300"},
+    {id:"xelder",n:"Elder Impulse",on:0,cat:"Reversal",k:"revx",c:"#26a69a"},
+    {id:"xqqe",n:"QQE",on:0,cat:"Reversal",k:"revx",c:"#42a5f5"},
+    {id:"xlag",n:"Laguerre RSI",on:0,cat:"Reversal",k:"revx",c:"#ff7043"},
     {id:"vsspx",n:"vs S&P 500",on:0,cat:"Stats",c:"#2962ff",h:136}
   ];
   var cqOscCache={};
@@ -4676,6 +4684,11 @@ else if(o.id==="rvol"){
         if(QT&&typeof QT.draw==="function"){ try{ var qtPts=QT.draw({c:c,d:d,o:o,head:head,out:oscSeries,sym:active,tf:tf}); if(qtPts&&qtPts.length) railPts=qtPts; }catch(eQt){ if(veQt) veQt.textContent="could not draw"; } }
         else if(veQt) veQt.textContent="loading…";
       }
+      else if(o.k==="revx"){ /* 2026-12-28 trend reversal tools, drawn by jh-chart-revx.js (loaded the first time one is on) */
+        var RX=(typeof window!=="undefined")&&window.JHRevX, veRx=head.querySelector(".osc-v");
+        if(RX&&typeof RX.draw==="function"){ try{ var rxPts=RX.draw({c:c,d:d,o:o,head:head,out:oscSeries,sym:active,tf:tf}); if(rxPts&&rxPts.length) railPts=rxPts; }catch(eRx){ if(veRx) veRx.textContent="could not draw"; } }
+        else { if(veRx) veRx.textContent="loading…"; if(!window.__jhRevxLoading){ window.__jhRevxLoading=1; try{ var rxs=document.createElement("script"); rxs.src="/jh-chart-revx.js?v=20261228"; rxs.onload=function(){ try{ if(lastBars.length) paintOsc(lastBars); }catch(eRl){} }; rxs.onerror=function(){ window.__jhRevxLoading=0; }; document.head.appendChild(rxs); }catch(eRs){ window.__jhRevxLoading=0; } } }
+      }
       else if(o.k==="cq" || /^cq_/.test(o.id)){
         var ck=o.cq || String(o.id||"").replace(/^cq_/,"");
         var pts=cqOscPoints(ck);
@@ -8076,6 +8089,14 @@ else if(o.id==="rvol"){
       row("xbeta","Beta vs leaders (high beta running, leaders sideways)")+
       row("xyoy","YoY turn forecast (where the year change is heading)")+
       "<button type=button data-six-all style='margin:2px 0 6px'>Show all six</button>"+
+      "<div class=lab>TREND REVERSAL (TESTED SINCE 1996)</div>"+
+      row("xcrsi","Connors RSI: short-term washouts (tested edge)")+
+      row("xwt","WaveTrend (reference, no edge)")+
+      row("xstc","Schaff Trend Cycle (reference, no edge)")+
+      row("xspk","Special K, Pring (reference, no edge)")+
+      row("xelder","Elder Impulse (reference, no edge)")+
+      row("xqqe","QQE (reference, no edge)")+
+      row("xlag","Laguerre RSI (reference, no edge)")+
       "<div class=lab>QUANT (HEDGE FUND TOOLS)</div>"+
       row("xmom","12-1 momentum (trend funds' signal)")+
       row("xmomy","12-1 momentum, change on a year")+

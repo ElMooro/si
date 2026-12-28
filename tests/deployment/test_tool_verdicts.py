@@ -40,7 +40,7 @@ def test_studies_say_what_the_chart_modules_say():
         import tv_studies
     finally:
         sys.path.pop(0)
-    assert len(tv_studies.STUDIES) == 11
+    assert len(tv_studies.STUDIES) == 18
     for s in tv_studies.STUDIES:
         assert s['proof'] in text(s['module']), s['id']
 

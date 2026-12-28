@@ -6,7 +6,7 @@ function fn(name){ const a=eng.indexOf('  function '+name+'('); assert.ok(a>=0,n
 
 test('the ledger takes this layer off first',()=>{
   const L=require('./fixtures/chart-keeps/pairs.json')['jh-chart-engine.js'];
-  assert.equal(sha(eng),L.after); assert.equal(sha(ledger.peelKeeps(eng,'jh-chart-engine.js')),L.before);
+  assert.equal(sha(ledger.peelRevx(eng,'jh-chart-engine.js')),L.after); assert.equal(sha(ledger.peelKeeps(eng,'jh-chart-engine.js')),L.before);   // Dec 28: trend reversal tools sit on top
 });
 test('TSI is the double-smoothed momentum ratio and has a value on every settled bar',()=>{
   const c=vm.createContext({}); vm.runInContext(fn('ema')+fn('tsi')+';this.t=tsi;',c);

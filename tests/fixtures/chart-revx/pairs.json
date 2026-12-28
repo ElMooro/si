@@ -1,0 +1,21 @@
+{
+ "$comment": "Khalid, Dec 27 2026 23:32 UTC (\"add any more trend reversal tools and also add any popular chart tools you see necessary\"): seven reversal panes (jh-chart-revx.js, loaded on first use), a TREND REVERSAL block in the Indicators menu. chart.html is unchanged. Peeled first inside peelKeeps.",
+ "jh-chart-engine.js": {
+  "after": "35141ae6c033297b2aba204d9c73108da1380d4c04d44daacb1ea6fc5d058524",
+  "before": "cb85bf5c2f5bab8aa1f612cc0e8d56d093ccd66b1fd4f9cfe75b9c38461c5940",
+  "pairs": [
+   [
+    "    {id:\"xrgm\",n:\"Market regime verdict (every engine)\",on:0,cat:\"Quant\",k:\"quant\",c:\"#f97316\"},\n    /* 2026-12-28 trend reversal tools (jh-chart-revx.js, loaded on first use): tested since 1996, Connors RSI holds an edge, the rest are reference */\n    {id:\"xcrsi\",n:\"Connors RSI (washouts)\",on:0,cat:\"Reversal\",k:\"revx\",c:\"#26a69a\"},\n    {id:\"xwt\",n:\"WaveTrend\",on:0,cat:\"Reversal\",k:\"revx\",c:\"#4fc3f7\"},\n    {id:\"xstc\",n:\"Schaff Trend Cycle\",on:0,cat:\"Reversal\",k:\"revx\",c:\"#ab47bc\"},\n    {id:\"xspk\",n:\"Special K (Pring)\",on:0,cat:\"Reversal\",k:\"revx\",c:\"#ffb300\"},\n    {id:\"xelder\",n:\"Elder Impulse\",on:0,cat:\"Reversal\",k:\"revx\",c:\"#26a69a\"},\n    {id:\"xqqe\",n:\"QQE\",on:0,cat:\"Reversal\",k:\"revx\",c:\"#42a5f5\"},\n    {id:\"xlag\",n:\"Laguerre RSI\",on:0,cat:\"Reversal\",k:\"revx\",c:\"#ff7043\"},\n",
+    "    {id:\"xrgm\",n:\"Market regime verdict (every engine)\",on:0,cat:\"Quant\",k:\"quant\",c:\"#f97316\"},\n"
+   ],
+   [
+    "        if(QT&&typeof QT.draw===\"function\"){ try{ var qtPts=QT.draw({c:c,d:d,o:o,head:head,out:oscSeries,sym:active,tf:tf}); if(qtPts&&qtPts.length) railPts=qtPts; }catch(eQt){ if(veQt) veQt.textContent=\"could not draw\"; } }\n        else if(veQt) veQt.textContent=\"loading…\";\n      }\n      else if(o.k===\"revx\"){ /* 2026-12-28 trend reversal tools, drawn by jh-chart-revx.js (loaded the first time one is on) */\n        var RX=(typeof window!==\"undefined\")&&window.JHRevX, veRx=head.querySelector(\".osc-v\");\n        if(RX&&typeof RX.draw===\"function\"){ try{ var rxPts=RX.draw({c:c,d:d,o:o,head:head,out:oscSeries,sym:active,tf:tf}); if(rxPts&&rxPts.length) railPts=rxPts; }catch(eRx){ if(veRx) veRx.textContent=\"could not draw\"; } }\n        else { if(veRx) veRx.textContent=\"loading…\"; if(!window.__jhRevxLoading){ window.__jhRevxLoading=1; try{ var rxs=document.createElement(\"script\"); rxs.src=\"/jh-chart-revx.js?v=20261228\"; rxs.onload=function(){ try{ if(lastBars.length) paintOsc(lastBars); }catch(eRl){} }; rxs.onerror=function(){ window.__jhRevxLoading=0; }; document.head.appendChild(rxs); }catch(eRs){ window.__jhRevxLoading=0; } } }\n      }\n",
+    "        if(QT&&typeof QT.draw===\"function\"){ try{ var qtPts=QT.draw({c:c,d:d,o:o,head:head,out:oscSeries,sym:active,tf:tf}); if(qtPts&&qtPts.length) railPts=qtPts; }catch(eQt){ if(veQt) veQt.textContent=\"could not draw\"; } }\n        else if(veQt) veQt.textContent=\"loading…\";\n      }\n"
+   ],
+   [
+    "      \"<button type=button data-six-all style='margin:2px 0 6px'>Show all six</button>\"+\n      \"<div class=lab>TREND REVERSAL (TESTED SINCE 1996)</div>\"+\n      row(\"xcrsi\",\"Connors RSI: short-term washouts (tested edge)\")+\n      row(\"xwt\",\"WaveTrend (reference, no edge)\")+\n      row(\"xstc\",\"Schaff Trend Cycle (reference, no edge)\")+\n      row(\"xspk\",\"Special K, Pring (reference, no edge)\")+\n      row(\"xelder\",\"Elder Impulse (reference, no edge)\")+\n      row(\"xqqe\",\"QQE (reference, no edge)\")+\n      row(\"xlag\",\"Laguerre RSI (reference, no edge)\")+\n",
+    "      \"<button type=button data-six-all style='margin:2px 0 6px'>Show all six</button>\"+\n"
+   ]
+  ]
+ }
+}

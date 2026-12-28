@@ -3,7 +3,7 @@
 The numbers are the ones each module already shows on the chart; tests/deployment/test_tool_verdicts.py checks that every "proof" phrase
 is still in that module, so a record that changes there cannot stay old here."""
 
-SIX, FRED, YOY = "jh-chart-six.js", "jh-fred-ui.js", "jh-chart-yoyturn.js"
+SIX, FRED, YOY, REVX = "jh-chart-six.js", "jh-fred-ui.js", "jh-chart-yoyturn.js", "jh-chart-revx.js"
 
 STUDIES = [
     {"id": "volfc", "name": "Volatility (core six)", "family": "Chart icons", "icon": "xvol", "module": SIX, "as_of": "2026-12-18", "verdict": "edge",
@@ -50,4 +50,32 @@ STUDIES = [
      "does": "a slow buy signal at long lows",
      "record": "Only six S&P 500 signals since 1996, and across 78 markets it gained 2.8% and 4.1% against 3.9% and 4.0% in any month.",
      "proof": "78 markets +2.8% and +4.1% vs +3.9% and +4.0%"},
+    {"id": "rvcrsi", "name": "Connors RSI washouts", "family": "Reversal tools", "icon": "xcrsi", "module": REVX, "as_of": "2026-12-28", "verdict": "edge",
+     "does": "a short-term buy after a washout",
+     "record": "Under 10 on the S&P 500, a month later +2.2% (up 78%) in 1996-2010 and +2.1% (up 74%) in 2011-2026, against +0.5% and +1.0% on any day; random days did as well 2 times in 100 or fewer. It does not avoid deeper falls.",
+     "proof": "\"train\":[63,2.16,78,0.54,5.13,79,1.59,62,14,19],\"test\":[65,2.13,74,1.0,4.98,78,3.04,75,14,12]"},
+    {"id": "rvwt", "name": "WaveTrend", "family": "Reversal tools", "icon": "xwt", "module": REVX, "as_of": "2026-12-28", "verdict": "none",
+     "does": "marks stretched turns",
+     "record": "Its S&P 500 buys gained +8.0% in three months after 2010 but +0.6% before, against +1.6% on any day, with more 10% dips. No steady edge.",
+     "proof": "\"train\":[19,0.46,68,0.54,0.63,53,1.59,62,42,19],\"test\":[17,2.92,71,1.0,7.97,88,3.04,75,12,12]"},
+    {"id": "rvstc", "name": "Schaff Trend Cycle", "family": "Reversal tools", "icon": "xstc", "module": REVX, "as_of": "2026-12-28", "verdict": "none",
+     "does": "shows the cycle turning",
+     "record": "Signals through 25 and 75 did no better than any day in either period, on the S&P 500 or across 80 markets.",
+     "proof": "\"train\":[95,0.34,64,0.54,1.43,62,1.59,62,18,19],\"test\":[109,1.21,69,1.0,2.87,76,3.04,75,11,12]"},
+    {"id": "rvspk", "name": "Special K (Pring)", "family": "Reversal tools", "icon": "xspk", "module": REVX, "as_of": "2026-12-28", "verdict": "none",
+     "does": "short and long cycles in one line",
+     "record": "Only 8 S&P 500 buy signals since 1996; across 80 markets its buys did worse than any day in both periods.",
+     "proof": "\"train\":[5,1.01,60,0.54,2.75,60,1.59,62,0,19],\"test\":[3,5.87,100,1.0,10.15,100,3.04,75,0,12]"},
+    {"id": "rvelder", "name": "Elder Impulse", "family": "Reversal tools", "icon": "xelder", "module": REVX, "as_of": "2026-12-28", "verdict": "none",
+     "does": "a filter, not a timing signal",
+     "record": "Green and red turns did no better than any day in either period.",
+     "proof": "\"train\":[140,0.4,61,0.54,1.31,63,1.59,62,19,19],\"test\":[153,0.77,67,1.0,2.76,74,3.04,75,13,12]"},
+    {"id": "rvqqe", "name": "QQE", "family": "Reversal tools", "icon": "xqqe", "module": REVX, "as_of": "2026-12-28", "verdict": "none",
+     "does": "a smoothed RSI with a trailing line",
+     "record": "Crosses did no better than any day in either period; S&P 500 buys gained +0.7% in three months before 2010 against +1.6% on any day.",
+     "proof": "\"train\":[60,0.47,58,0.54,0.71,62,1.59,62,28,19],\"test\":[49,0.91,63,1.0,4.07,75,3.04,75,19,12]"},
+    {"id": "rvlag", "name": "Laguerre RSI", "family": "Reversal tools", "icon": "xlag", "module": REVX, "as_of": "2026-12-28", "verdict": "none",
+     "does": "a fast RSI",
+     "record": "Signals through 20 and 80 did no better than any day in either period.",
+     "proof": "\"train\":[130,0.01,56,0.54,1.16,62,1.59,62,23,19],\"test\":[128,0.98,65,1.0,2.98,70,3.04,75,18,12]"},
 ]

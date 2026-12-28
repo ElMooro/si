@@ -510,6 +510,17 @@ try {
     await chartJs("(function(){window.jhToggleIndicator('xyoy',false);return 1})()");
   }
 
+  // ---- Trend reversal tools (Khalid, 2026-12-27: "add any more trend reversal tools"): seven panes, Connors RSI tested edge, the rest reference ----
+  {
+    const rows = await until(() => chartJs("(function(){if(!window.jhToggleIndicator)return '';var m=document.getElementById('menu');if(!(m&&m.className.indexOf('on')>=0)){var b=document.getElementById('btn-ind');if(b)b.click();m=document.getElementById('menu');}if(!m)return '';var l=[].filter.call(m.querySelectorAll('.lab'),function(x){return /TREND REVERSAL/.test(x.textContent)})[0];var ids=['xcrsi','xwt','xstc','xspk','xelder','xqqe','xlag'].filter(function(id){return m.querySelector(\"[data-tog='\"+id+\"']\")});var r=m.querySelector(\"[data-tog='xcrsi']\");if(r&&!window.jhIndicatorOn('xcrsi'))r.click();var b2=document.getElementById('btn-ind');if(m.className.indexOf('on')>=0&&b2)b2.click();return l?JSON.stringify(ids):''})()"), 120000, 3000);
+    check('Indicators menu has the TREND REVERSAL block with all seven tools', !!rows && JSON.parse(rows).length === 7, rows);
+    const cr = await until(() => chartJs("(function(){if(!window.jhIndicatorOn('xcrsi'))window.jhToggleIndicator('xcrsi',true);var v=document.querySelector(\".osc[data-oid='xcrsi'] .osc-v\");return v&&/^Connors RSI /.test(v.textContent)&&/Tested since 1996/.test(v.title||'')?v.textContent:''})()"), 90000, 1500);
+    check('Connors RSI pane draws with its tested record in the app', /tested edge|edge$/.test(cr || ''), cr);
+    await sleep(2000);
+    await windowShot('01k4-connors-rsi');
+    await chartJs("(function(){window.jhToggleIndicator('xcrsi',false);return 1})()");
+  }
+
   // ---- Quant tools (Khalid, 2026-12-19: "Test and add all 8"): the Quant icon line under the Turns icons turns each tool's pane on ----
   {
     const icons = await until(() => chartJs("(function(){var t=document.querySelector('#legend .jhfu-qt');if(!t||!window.JHQuant)return '';return JSON.stringify([].map.call(t.querySelectorAll('[data-q]'),function(x){return x.textContent}))})()"), 90000, 1500);
