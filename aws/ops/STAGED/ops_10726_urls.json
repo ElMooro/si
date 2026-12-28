@@ -1,15 +1,15 @@
 {
- "euronext_get": "https://live.euronext.com/en/ajax/AwlHistoricalPrice/getFullDownloadAjax/QS0011040902-XPAR?format=csv&decimal_separator=.&date_form=Y-m-d&op=&adjusted=Y&base100=&startdate=2026-12-01&enddate=2026-12-24",
- "euronext_post2": {
-  "u": "https://live.euronext.com/en/ajax/AwlHistoricalPrice/getFullDownloadAjax/QS0011040902-XPAR",
-  "data": "format=csv&decimal_separator=.&date_form=Y-m-d&op=&adjusted=Y&base100=&startdate=2026-12-01&enddate=2026-12-24",
-  "h": {
-   "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
-   "X-Requested-With": "XMLHttpRequest",
-   "Referer": "https://live.euronext.com/en/product/indices/QS0011040902-XPAR"
-  }
- },
- "euronext_chart": "https://live.euronext.com/intraday_chart/getChartData/QS0011040902-XPAR/max",
- "bis_cn_policy": "https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/D.CN?format=csv&startPeriod=2026-12-01",
- "pboc_omo": "https://www.pbc.gov.cn/zhengcehuobisi/125207/125213/125431/125475/index.html"
+ "ALASI": "https://live.euronext.com/en/instrumentSearch/searchJSON?q=ALASI",
+ "BNEWE": "https://live.euronext.com/en/instrumentSearch/searchJSON?q=BNEWE",
+ "ALASG": "https://live.euronext.com/en/instrumentSearch/searchJSON?q=ALASG",
+ "ALASN": "https://live.euronext.com/en/instrumentSearch/searchJSON?q=ALASN",
+ "BNEW": "https://live.euronext.com/en/instrumentSearch/searchJSON?q=BNEW",
+ "ERMAT": "https://live.euronext.com/en/instrumentSearch/searchJSON?q=ERMAT",
+ "ENFAM": "https://live.euronext.com/en/instrumentSearch/searchJSON?q=ENFAM",
+ "RORA": "https://live.euronext.com/en/instrumentSearch/searchJSON?q=RORA",
+ "AXUSC": "https://live.euronext.com/en/instrumentSearch/searchJSON?q=AXUSC",
+ "BUYB": "https://live.euronext.com/en/instrumentSearch/searchJSON?q=BUYB",
+ "EZ80P": "https://live.euronext.com/en/instrumentSearch/searchJSON?q=EZ80P",
+ "FEFZ2025": "https://live.euronext.com/en/instrumentSearch/searchJSON?q=FEFZ2025",
+ "FEOZ2025": "https://live.euronext.com/en/instrumentSearch/searchJSON?q=FEOZ2025"
 }
