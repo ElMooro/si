@@ -178,7 +178,7 @@ def material():
     import shelf
     mat, why = AB.material()
     own = [m for m in mat if m[2] != "video"]
-    out = [(i, kind, [(mark(p), p) for p in R.pieces(text)], mark(text)) for i, _, kind, text, _ in own if fits(str(text))]
+    out = [(m[0], m[2], [(mark(p), p) for p in R.pieces(m[3])], mark(m[3])) for m in own if fits(str(m[3]))]      # by place: that reader may add to the end of its rows
     seen = {"notes": len(own), "videos": 0, "waiting": 0, "whole": False}
     try:
         ready, wait, total, whole = shelf.video_notes()
