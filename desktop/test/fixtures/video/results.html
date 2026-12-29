@@ -1,5 +1,6 @@
 <!doctype html><meta charset="utf-8"><title>fed guy - YouTube</title><body>
 <script>
+if (window.trustedTypes) { trustedTypes.createPolicy('default', { createHTML: (s) => s }); const m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy'; m.content = "require-trusted-types-for 'script'"; document.head.append(m); }   // as on YouTube: no text becomes code here
 // Stands in for YouTube's search page in the tests: channels when channels are asked for, else playlists, in the two shapes YouTube draws them.
 const u = new URLSearchParams(location.search), q = u.get('search_query'), none = /nobody/.test(q);
 const ch = (id, t, at, s, v) => ({ channelRenderer: { channelId: id, title: { simpleText: t }, navigationEndpoint: { browseEndpoint: { canonicalBaseUrl: at } }, subscriberCountText: { simpleText: s }, videoCountText: { runs: [{ text: v }] } } });

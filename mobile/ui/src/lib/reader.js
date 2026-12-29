@@ -3,6 +3,7 @@
 // nobody captioned, and the check against the sound, stay with his computer. While his computer is at it, the phone leaves the lists to it.
 import VIDEO from 'text:desktop/src/shared/video-reader.js';
 import LISTS from 'text:desktop/src/shared/playlist-reader.js';
+import inPage from 'desk/shared/in-page';
 import { LIST, NAMED, due, lists, names, saveOf, work } from 'desk/shared/list-work';
 import { get, set, signal } from './store.js';
 import { native } from './native.js';
@@ -23,12 +24,13 @@ const inTurn = (f) => { const p = chain.then(() => { if (document.hidden) throw 
 const js = async (code) => { if (document.hidden) throw new Error('closed'); return q({ do: 'js', code }); };
 
 async function page(path, known = [], early = null) {
-  await q({ do: 'open', url: 'https://www.youtube.com/' + path }); let start = Date.now(), n = -1, grew = start;
+  await q({ do: 'open', url: 'https://www.youtube.com/' + path }); let seen = Date.now(), n = -1, grew = seen, fault = '';
   while (Date.now() - grew < 90000) {
     await sleep(1200);
-    const raw = await js(`document.body&&document.readyState!=='loading'?(window.__jhListKnown=${JSON.stringify(known)},window.__jhList||(0,eval)(${JSON.stringify(LISTS)}),__jhList.look()):''`), r = raw ? JSON.parse(raw) : null;
-    if (r && r.stage !== 'reading') return r;
-    if (!r && Date.now() - start > 45000) return no('net', 'YouTube did not open on this phone.');
+    const raw = await js(inPage({ when: `document.body&&document.readyState!=='loading'`, name: '__jhList', script: LISTS, each: `window.__jhListKnown=${JSON.stringify(known)};` })), r = raw ? JSON.parse(raw) : null, there = r && r.stage !== 'fault';
+    if (there && r.stage !== 'reading') return r;
+    if (r && !there) fault = r.why; if (there) seen = Date.now();
+    if (Date.now() - seen > 45000) return fault ? no('fault', fault) : no('net', 'YouTube did not open on this phone.');
     if (r && r.n > n) { n = r.n; grew = Date.now(); }
     if (r && r.n && early) { const e = early; early = null; await e(JSON.parse(await js('__jhList.sofar()'))); }
   }
@@ -47,12 +49,12 @@ const videos = {
     const l = await page('playlist?list=UU' + c.id.slice(2) + '&hl=en', known, early && ((x) => early({ ...x, as: 'UU' + c.id.slice(2), title: c.title }))); return l.stage === 'done' ? { ...l, as: 'UU' + c.id.slice(2), title: c.title } : l;
   })),
   read: (id) => inTurn(async () => {
-    at.set({ title: 'a video' }); under('video', id); await q({ do: 'open', url: 'https://www.youtube.com/watch?v=' + id + '&hl=en' }); const start = Date.now(); let last = null;
+    at.set({ title: 'a video' }); under('video', id); await q({ do: 'open', url: 'https://www.youtube.com/watch?v=' + id + '&hl=en' }); const start = Date.now(); let last = null, seen = start, fault = '';
     for (;;) {
       await sleep(800);
-      const raw = await js(`location.pathname==='/watch'&&document.body?(window.__jhVideo||((0,eval)(${JSON.stringify(VIDEO)}),__jhVideo.start(${JSON.stringify(id)},{listen:false})),__jhVideo.look()):''`);
-      if (!raw) { if (Date.now() - start > 60000) return no('net', 'YouTube did not answer within a minute.'); continue; }
-      last = JSON.parse(raw); if (last.meta && last.meta.title && (at.value || {}).title !== last.meta.title) at.set({ title: last.meta.title });
+      const raw = await js(inPage({ when: `location.pathname==='/watch'&&document.body`, name: '__jhVideo', script: VIDEO, first: `window.__jhVideo.start(${JSON.stringify(id)},{listen:false});` })), r = raw ? JSON.parse(raw) : null;
+      if (!r || r.stage === 'fault') { fault = r ? r.why : fault; if (Date.now() - seen > 60000) return fault ? no('fault', fault) : no('net', 'YouTube did not answer within a minute.'); continue; }
+      last = r; seen = Date.now(); if (last.meta && last.meta.title && (at.value || {}).title !== last.meta.title) at.set({ title: last.meta.title });
       if (last.stage === 'refused') return { ...no(last.kind, last.why), meta: last.meta };
       if (last.stage === 'silent') return { ...no('silent', 'Nobody has written captions for this video.'), meta: last.meta };
       if (last.stage === 'done') return { stage: 'done', meta: last.meta, lang: last.track ? last.track.lang : '', auto: !!(last.track && last.track.auto), how: last.how, segs: last.segs };

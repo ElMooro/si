@@ -18,7 +18,7 @@ async function names(q, next) {
   for (const l of (next.look || next.read.map((id) => ({ id, known: [] }))).slice(0, 3)) {
     const put = (p, more) => q.call('PUT', { page: p.as || l.channel ? { id: l.id, ...(p.as ? { as: p.as, title: p.title } : {}), items: p.items.map((x) => [x[0], x[1], '', x[3]]), ...more } : { id: l.id, title: p.title, items: p.items, ...more } });
     // a phone is often put away before a long list is through: its first rows are kept at once, so that the next visit has something to do
-    const p = await q.videos.list(l.id, l.known, q.early && !(l.known || []).length ? async (x) => { await put(x, { more: true }); if (x.as) l.id = x.as; next.fresh = true; } : null); if (p.kind === 'net' || p.kind === 'stopped') return;
+    const p = await q.videos.list(l.id, l.known, q.early && !(l.known || []).length ? async (x) => { await put(x, { more: true }); if (x.as) l.id = x.as; next.fresh = true; } : null); q.did = p.stage === 'done' ? '' : 'list ' + p.kind; if (p.kind === 'net' || p.kind === 'stopped') return;
     // a channel's list is called "Uploads from …"; its own name is known already
     if (p.stage === 'done') await put(p, p.part ? { part: true } : {}); else await q.call('PUT', { page: { id: l.id, why: p.why } });
     if (await bot(p)) return;

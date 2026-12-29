@@ -31,11 +31,13 @@
         if (s.replace(/\s/g, '')) out.push([Math.round(e.tStartMs || 0), Math.round(e.dDurationMs || 0), s]);
       });
     } else if (/<(?:text|p)\b/.test(text)) {
-      var all = new DOMParser().parseFromString(text, 'text/xml').querySelectorAll('text,p');
-      for (var i = 0; i < all.length; i++) {
-        var m = all[i], ms = m.tagName === 'p', k = ms ? 1 : 1000;
-        if ((m.textContent || '').trim()) out.push([Math.round(parseFloat(m.getAttribute(ms ? 't' : 'start') || '0') * k), Math.round(parseFloat(m.getAttribute(ms ? 'd' : 'dur') || '0') * k), m.textContent]);
-      }
+      // read as plain text: a page of YouTube lets no text become a document
+      var plain = function (t) { for (var k = 0; k < 2; k++) t = t.replace(/&#(x?)([0-9a-f]+);/gi, function (x, h, d) { return String.fromCodePoint(parseInt(d, h ? 16 : 10)); }).replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'); return t; };
+      text.replace(/<(text|p)\b([^>]*)>([\s\S]*?)<\/\1>/g, function (all, tag, at, said) {
+        var ms = tag === 'p', k = ms ? 1 : 1000, num = function (n) { var m = new RegExp('\\s' + n + '="([\\d.]+)"').exec(at); return Math.round(parseFloat(m ? m[1] : '0') * k); }, t = plain(said.replace(/<[^>]*>/g, ''));
+        if (t.trim()) out.push([num(ms ? 't' : 'start'), num(ms ? 'd' : 'dur'), t]);
+        return '';
+      });
     }
     return out;
   }

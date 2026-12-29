@@ -25,7 +25,7 @@ function visit(kept, next, queue, page) {
     if (a.do === 'net') return { metered: false };
     if (a.do === 'awake') { w.awake = a.on; return true; }
     if (a.do === 'open') { w.url = a.url; w.looks = 0; w.log.push({ open: a.url.replace('https://www.youtube.com/', '') }); return true; }
-    if (a.do === 'js') { if (a.code.includes('sofar')) return JSON.stringify({ title: 'x', items: [row(1), row(2)] }); return JSON.stringify(page(w.url, w.looks++)); }
+    if (a.do === 'js') { if (/^__jhList.sofar/.test(a.code)) return JSON.stringify({ title: 'x', items: [row(1), row(2)] }); return JSON.stringify(page(w.url, w.looks++)); }
     return true;
   };
   const R = new Function('window', 'document', 'localStorage', 'setTimeout', 'console', code + ';return R;')({ phone }, doc, { getItem: (k) => kept[k] ?? null, setItem: (k, v) => { kept[k] = v; }, removeItem: (k) => { delete kept[k]; } }, (f, ms) => { const t = setTimeout(f, ms); t.unref(); return t; }, { warn: (t) => w.log.push({ warn: t }) });

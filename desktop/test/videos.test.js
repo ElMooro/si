@@ -35,5 +35,6 @@ test('the reader takes the spoken language, a person\'s captions before automati
   const w = {}; vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../src/shared/video-reader.js'), 'utf8'), { window: w }); const R = w.__jhVideo, t = (lang, auto) => ({ lang, auto: !!auto });
   assert.deepEqual({ ...R.choose([t('fr'), t('en'), t('en', 1)]) }, t('en')); assert.deepEqual({ ...R.choose([t('es'), t('en', 1)]) }, t('en', 1)); assert.deepEqual({ ...R.choose([t('ko', 1), t('en-US')]) }, t('en-US')); assert.equal(R.choose([]), null);
   assert.equal(JSON.stringify(R.parse('{"events":[{"tStartMs":5,"dDurationMs":9,"segs":[{"utf8":"a "},{"utf8":"b"}]},{"tStartMs":7}]}')), '[[5,9,"a b"]]');
+  assert.equal(JSON.stringify(R.parse('<transcript><text start="1.5" dur="2">it&amp;#39;s <b>5</b>&#37; &lt; 6</text><text start="4" dur="1"> </text></transcript>')), '[[1500,2000,"it\'s 5% < 6"]]'); assert.equal(JSON.stringify(R.parse('<timedtext><body><p t="10" d="20"><s>one</s><s t="5"> two</s></p></body></timedtext>')), '[[10,20,"one two"]]');
 });
 test('the reader presses no sign-in, no advert\'s skip button and answers no robot question', () => { const s = fs.readFileSync(path.join(__dirname, '../src/shared/video-reader.js'), 'utf8'); assert.doesNotMatch(s, /skip-button|skipAd|recaptcha|ServiceLogin/i); });

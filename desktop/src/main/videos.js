@@ -12,6 +12,7 @@ const { Readable } = require('stream');
 const { ModelFiles } = require('./modelfiles');
 const Check = require('../shared/transcript-check.js');
 const { ID, LIST, NAMED, due, saveOf, work, names, lists } = require('../shared/list-work.js');
+const inPage = require('../shared/in-page.js');
 
 const YT = /(^|\.)(youtube\.com|youtube-nocookie\.com|ytimg\.com|googlevideo\.com|google\.com|gstatic\.com|ggpht\.com|googleapis\.com|doubleclick\.net)$/;
 const WRITER = 'https://writer.justhodl.invalid/';
@@ -138,7 +139,7 @@ class Videos {
     return p;
   }
   async page(at, known = []) {
-    const w = this.window(this.youtube()), js = (s) => w.webContents.executeJavaScript(s, true); let failed = '', start = Date.now(), n = -1, grew = Date.now();
+    const w = this.window(this.youtube()), js = (s) => w.webContents.executeJavaScript(s, true); let failed = '', fault = '', start = Date.now(), seen = start, n = -1, grew = start;
     w.webContents.on('will-navigate', (e, url) => { try { if (!YT.test(new URL(url).hostname)) e.preventDefault(); } catch (x) { e.preventDefault(); } });
     w.webContents.on('did-fail-load', (e, code, text, u, main) => { if (main && code !== -3) failed = text || String(code); });
     try {
@@ -147,9 +148,10 @@ class Videos {
       while (Date.now() - grew < 90000 && Date.now() - start < 3600000) {
         await sleep(this.standIn ? 200 : 1200);
         if (failed) return { stage: 'refused', kind: 'net', why: 'This computer could not reach YouTube (' + failed + ').' };
-        const raw = await js(`/(^|\\.)youtube\\.com$/.test(location.hostname)&&document.body&&document.readyState!=='loading'?(${this.standIn ? 'window.__jhListQuick=800,' : ''}window.__jhListKnown=${JSON.stringify(known)},window.__jhList||(0,eval)(${JSON.stringify(this.lister)}),__jhList.look()):''`).catch(() => '');
-        const r = raw ? JSON.parse(raw) : null; if (r && r.stage !== 'reading') return r;
-        if (!r && Date.now() - start > 45000) return { stage: 'refused', kind: 'net', why: 'YouTube did not open on this computer.' };
+        const raw = await js(inPage({ when: `/(^|\\.)youtube\\.com$/.test(location.hostname)&&document.body&&document.readyState!=='loading'`, name: '__jhList', script: this.lister, each: `${this.standIn ? 'window.__jhListQuick=800;' : ''}window.__jhListKnown=${JSON.stringify(known)};` })).catch(() => '');
+        const r = raw ? JSON.parse(raw) : null, there = r && r.stage !== 'fault'; if (there && r.stage !== 'reading') return r;
+        if (r && !there) fault = r.why; if (there) seen = Date.now();
+        if (Date.now() - seen > 45000) return fault ? { stage: 'refused', kind: 'fault', why: fault } : { stage: 'refused', kind: 'net', why: 'YouTube did not open on this computer.' };
         if (r && r.n > n) { n = r.n; grew = Date.now(); }
       }
       return { stage: 'refused', kind: 'stuck', why: 'Reading the list took too long.' };
@@ -256,7 +258,7 @@ class VideoQueue {
     return own() ? ask(own()) : r;
   }
   // the list as his devices ask for it: the store then knows this computer is awake, and gives two of them different videos
-  mine() { return this.call('GET', undefined, `?app=${this.pc}&kind=laptop&v=${encodeURIComponent(this.version)}`); }
+  mine() { return this.call('GET', undefined, `?app=${this.pc}&kind=laptop&v=${encodeURIComponent(this.version)}&did=${encodeURIComponent(this.did || '')}`); }
   async look() {
     if (this.busy) { this.again = true; return 0; } this.busy = true; let n = 0;
     try {

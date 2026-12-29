@@ -1,6 +1,7 @@
 <!doctype html><meta charset="utf-8"><title>A page that stands in for a video page in the tests</title>
 <div id="movie_player"><video playsinline></video></div>
 <script>
+if (window.trustedTypes) { trustedTypes.createPolicy('default', { createHTML: (s) => s }); const m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy'; m.content = "require-trusted-types-for 'script'"; document.head.append(m); }   // as on YouTube: no text becomes code here
 // id -> what this page plays. Nothing here is YouTube's: it answers to the same few names the reader asks for.
 const id = new URLSearchParams(location.search).get('v'), kind = id.slice(0, 4);
 const says = { capt: [{ languageCode: 'en', name: { simpleText: 'English' } }, { languageCode: 'en', kind: 'asr', name: { simpleText: 'English (auto-generated)' } }], auto: [{ languageCode: 'en', kind: 'asr', name: { simpleText: 'English (auto-generated)' } }], mute: [], list: [{ languageCode: 'en', name: { simpleText: 'English' } }], advt: [{ languageCode: 'en', name: { simpleText: 'English' } }] }[kind] || [];
