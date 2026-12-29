@@ -11,7 +11,7 @@ const fs = require('fs');
 const { Readable } = require('stream');
 const { ModelFiles } = require('./modelfiles');
 const Check = require('../shared/transcript-check.js');
-const { ID, LIST, NAMED, due, saveOf, work, names, lists } = require('../shared/list-work.js');
+const { ID, LIST, NAMED, due, saveOf, words, work, names, lists } = require('../shared/list-work.js');
 const inPage = require('../shared/in-page.js');
 
 const YT = /(^|\.)(youtube\.com|youtube-nocookie\.com|ytimg\.com|googlevideo\.com|google\.com|gstatic\.com|ggpht\.com|googleapis\.com|doubleclick\.net)$/;
@@ -190,7 +190,7 @@ class Videos {
         last = JSON.parse(raw);
         if (last.stage === 'refused') return over({ stage: 'refused', kind: slept && ['load', 'captions', 'stuck', 'advert'].includes(last.kind) ? 'net' : last.kind, why: last.why });
         if (last.stage === 'silent') return over({ stage: 'refused', kind: 'silent', why: 'Nobody has written captions for this video.' });
-        if (last.stage === 'done') return { stage: 'done', meta: last.meta, lang: last.track ? last.track.lang : '', auto: !!(last.track && last.track.auto), how: last.how, segs: last.segs };
+        if (last.stage === 'done') return { stage: 'done', meta: last.meta, ...words(last) };
         // his assistant answers (or the battery is low): the video stands still, what was heard is written down and the memory given back
         const wait = last.stage === 'refused' || last.stage === 'heard' ? '' : this.room(job.ear);
         if (wait && (writer || held)) {
@@ -231,7 +231,7 @@ class Videos {
       if (wr.stage === 'done') {
         this.log(`video written out: ${wr.written} windows, ${Math.round(wr.took / 1000)} s, threads ${wr.threads}`);
         if (!wr.segs.length) return { stage: 'refused', kind: 'words', why: 'No words were heard in this video.' };
-        return { stage: 'done', meta: last.meta, lang: wr.lang, auto: true, how: 'listened', segs: wr.segs, second: wr.second || [], by: wr.by, note: wr.note || '' };
+        return { stage: 'done', meta: last.meta, lang: wr.from ? 'en' : wr.lang, ...(wr.from ? { translated: wr.from } : {}), auto: true, how: 'listened', segs: wr.segs, second: wr.second || [], by: wr.by, note: wr.note || '' };
       }
       say({ stage: 'writing', meta: last.meta, heard: last.heard, length: last.length, writer: wr });
       const mark = wr.stage + wr.written + wr.got;
@@ -241,7 +241,7 @@ class Videos {
   }
 }
 
-function keep(k, r) { if (r.segs) { k.segs.push(...r.segs); k.second.push(...(r.second || [])); k.by = k.by === 'whisper' ? k.by : r.by || k.by; k.lang = k.lang || r.lang || ''; k.note = k.note || r.note || ''; } return k; }
+function keep(k, r) { if (r.segs) { k.segs.push(...r.segs); k.second.push(...(r.second || [])); k.by = k.by === 'whisper' ? k.by : r.by || k.by; k.lang = k.lang || r.lang || ''; if (r.translated) k.translated = r.translated; k.note = k.note || r.note || ''; } return k; }
 
 // The list a phone (or a page closed too early) left behind: looked at every few minutes through one of the site's own open pages,
 // which is where the owner's sign-in lives. exec(js) runs in such a page.
@@ -258,7 +258,7 @@ class VideoQueue {
     return own() ? ask(own()) : r;
   }
   // the list as his devices ask for it: the store then knows this computer is awake, and gives two of them different videos
-  mine() { return this.call('GET', undefined, `?app=${this.pc}&kind=laptop&v=${encodeURIComponent(this.version)}${this.did ? '&did=' + encodeURIComponent(this.did) : ''}`); }
+  mine() { return this.call('GET', undefined, `?app=${this.pc}&kind=laptop&en=1&v=${encodeURIComponent(this.version)}${this.did ? '&did=' + encodeURIComponent(this.did) : ''}`); }
   async look() {
     if (this.busy) { this.again = true; return 0; } this.busy = true; let n = 0;
     try {
@@ -301,7 +301,7 @@ class VideoQueue {
     const d = await this.call('GET', undefined, '?id=' + v.id); if (!d || !d.ok) return;
     const ear = await this.videos.read(v.id, { listen: 'only' }, (s) => { if (['listening', 'writing', 'held', 'advert'].includes(s.stage)) this.tell({ id: v.id, stage: s.stage === 'held' ? 'waiting' : 'listening', why: s.why, heard: s.heard, length: s.length }).catch(() => {}); });
     if (ear.kind === 'stopped' || ear.kind === 'net') return this.tell({ id: v.id, stage: 'waiting', why: ear.kind === 'net' ? 'net' : 'turn' });                                   // he asked for another video, or the line is down: again at the next look
-    const c = ear.stage === 'done' && ear.by === 'parakeet' ? fullCheck(d.doc, ear) : { ...quickCheck(d.doc), tried: true, why: ear.stage !== 'done' ? ear.why : ear.lang !== 'en' ? 'The second listener knows English only.' : 'The larger speech model did not start on this computer.' };
+    const c = ear.stage === 'done' && ear.by === 'parakeet' ? fullCheck(d.doc, ear) : { ...quickCheck(d.doc), tried: true, why: ear.stage !== 'done' ? ear.why : ear.translated || ear.lang !== 'en' ? 'The second listener knows English only.' : 'The larger speech model did not start on this computer.' };
     const s = await this.call('PUT', { check: c }); this.log(`video check ${c.second ? c.doubts.length + ' places, ' + Math.round(c.agree * 1000) / 10 + '% the same' : c.why} ${s && s.status}`);
   }
 }
@@ -309,7 +309,7 @@ class VideoQueue {
 // aside programs nobody looks at (measured by the coding practice, desktop/README.md), and more so while he is away.
 const FREE_GB = 1.8, AWAY_GB = 1.2;
 // which videos still wait for their second reading: at most three tries each, hours apart, the newest video first
-const unchecked = (videos, now = Date.now()) => (videos || []).filter((v) => v && ID.test(v.id) && !(v.check && v.check.level === 2) && (!v.check || !v.check.tries || (v.check.tries < 3 && now - v.check.at > 6 * 3600 * 1000)) && /^en|^$/.test(String(v.lang || '').toLowerCase())).sort((a, b) => !!a.from - !!b.from);
+const unchecked = (videos, now = Date.now()) => (videos || []).filter((v) => v && ID.test(v.id) && !v.translated && !(v.check && v.check.level === 2) && (!v.check || !v.check.tries || (v.check.tries < 3 && now - v.check.at > 6 * 3600 * 1000)) && /^en|^$/.test(String(v.lang || '').toLowerCase())).sort((a, b) => !!a.from - !!b.from);
 const passages = (lines, list) => list.map((d) => ({ ...d, passage: Check.passage(String(lines[d.line][1]), d.from, d.to, 300) }));
 function quickCheck(doc) { return { id: doc.video.id, doubts: passages(doc.lines, Check.terms(doc.lines)), cover: Check.cover(doc.lines, doc.video.seconds) }; }
 // lines as they are kept against what was heard: ear.segs by the larger model, ear.second by the small one

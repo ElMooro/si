@@ -162,7 +162,7 @@ async function shelve(env, k, change) {
 // 0: not again. What is over in a while (adverts, a page that did not open) after one hour, then two, four …, six times in all; the rest as before, three times, six hours apart.
 const SHUT = new Set(["private", "members", "age", "words", "address", "refused", "stopped"]), SOON = new Set(["advert", "load", "captions", "stuck", "step", "fault", "bot"]);
 export function again(q, en = false) {
-  if (q.kind === "foreign") return en ? 1 : 0;                                               // an app that takes the English words itself has it at once
+  if (q.kind === "foreign") return !en || q.tries > 2 ? 0 : q.tries > 1 ? q.tried + 6 * 3600e3 : 1;   // an app that takes the English words itself has it at once; not again and again when none come
   if (!q.tried || q.kind === "silent") return 1; if (SHUT.has(q.kind)) return 0; const n = q.tries || 1;
   return SOON.has(q.kind) ? (n >= 6 ? 0 : q.tried + (q.kind === "bot" ? 6 : Math.min(12, 2 ** (n - 1))) * 3600e3) : n >= 3 ? 0 : q.tried + 6 * 3600e3;
 }
@@ -199,7 +199,7 @@ async function nextOf(env, k, ix, now, me = null, seen = {}) {
   const docs = await Promise.all(on.map((l) => (l.kept ? read(env, k.list(l.id), null) : null)));
   docs.forEach((d, i) => {
     const mine = []; if (d && d.items) known[on[i].id] = d.items.slice(0, 30).map((x) => x[0]);
-    for (const [id, title, , published] of (d && d.items) || []) { let s = stateOf(id, title, has, fails, now); if (s === "later" && me && me.en && fails.by[id].kind === "foreign") s = "waiting"; if ((s === "waiting" || s === "listen") && !wait.has(id) && !all.has(id)) { all.add(id); mine.push({ id, title, published, listen: s === "listen" }); } }
+    for (const [id, title, , published] of (d && d.items) || []) { let s = stateOf(id, title, has, fails, now); if (s === "later" && me && me.en && fails.by[id].kind === "foreign" && (fails.by[id].tries < 2 || (fails.by[id].tries < 3 && now - fails.by[id].at > 6 * 3600e3))) s = "waiting"; if ((s === "waiting" || s === "listen") && !wait.has(id) && !all.has(id)) { all.add(id); mine.push({ id, title, published, listen: s === "listen" }); } }
     if (on[i].channel) turns.push(mine); else own.push(...mine);
   });
   own.sort((a, b) => (b.published > a.published ? 1 : b.published < a.published ? -1 : 0));
@@ -340,7 +340,7 @@ export const isVideoNote = (id) => /^yt-[A-Za-z0-9_-]{11}-\d+$/.test(String(id |
 // words that came in another language are not kept: the video waits for an app that takes the English ones
 async function foreign(env, k, ix, v, now) {
   const why = "It came in another language. The newest JustHodl app writes it out in English.", q = ix.queue.find((x) => x.id === v.id);
-  if (q || v.from !== "playlist") { ix.queue = [{ ...(q || { id: v.id, asked: now }), title: str(v.title, 200), why, kind: "foreign", tried: now, tries: 0 }, ...ix.queue.filter((x) => x.id !== v.id)].slice(0, 200); await env.USER_DATA.put(k.index, JSON.stringify(ix)); } else await failed(env, k, v.id, { kind: "foreign", why }, now);
+  if (q || v.from !== "playlist") { ix.queue = [{ ...(q || { id: v.id, asked: now }), title: str(v.title, 200), why, kind: "foreign", tried: now, tries: (q && q.kind === "foreign" ? q.tries || 0 : 0) + 1 }, ...ix.queue.filter((x) => x.id !== v.id)].slice(0, 200); await env.USER_DATA.put(k.index, JSON.stringify(ix)); } else await failed(env, k, v.id, { kind: "foreign", why }, now);
 }
 async function drop(env, k, id, his = true) {
   const ix = await index(env, k);

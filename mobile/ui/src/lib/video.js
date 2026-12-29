@@ -9,7 +9,8 @@ export function idOf(text) {
 export const link = (id) => 'https://www.youtube.com/watch?v=' + id;
 export const clock = (s) => { s = Math.max(0, Math.round(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), t = (n) => String(n).padStart(2, '0'); return h ? `${h}:${t(m)}:${t(s % 60)}` : `${m}:${t(s % 60)}`; };
 export const day = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(d || '') ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' }) : '');
-export const about = (v) => [v.channel, day(v.published), v.seconds ? clock(v.seconds) : ''].filter(Boolean).join(', ');
+const tongue = (c) => { try { return new Intl.DisplayNames(['en'], { type: 'language' }).of(c) || c; } catch (_) { return c; } };
+export const about = (v) => [v.channel, day(v.published), v.seconds ? clock(v.seconds) : '', v.translated ? 'translated from ' + tongue(v.translated) : ''].filter(Boolean).join(', ');
 export const whole = (doc) => [doc.video.title, [doc.video.channel, day(doc.video.published)].filter(Boolean).join(', '), link(doc.video.id), '', doc.lines.map((l) => l[1]).join('\n')].join('\n');
 // Is it written down right? The same words as on the Brain page (jh-brain-video.js): what a second listener on his computer found.
 export function checked(v) {

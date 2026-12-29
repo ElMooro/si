@@ -8,7 +8,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const NEVER = new Set(['private', 'members', 'age', 'words', 'address', 'refused', 'stopped']);
 // next: when the store says so itself (0: not again); a store from before leaves it to the app
 const due = (queue, now = Date.now()) => (Array.isArray(queue) ? queue : []).filter((q) => q && ID.test(q.id) && ('next' in q ? q.next && now >= q.next : !NEVER.has(q.kind) && (q.tries || 0) < 3 && (!q.tried || now - q.tried > 6 * HOUR))).sort((a, b) => (a.asked || 0) - (b.asked || 0));
-const saveOf = (v) => ({ id: v.meta.id, title: v.meta.title, channel: v.meta.channel, published: v.meta.published, seconds: v.meta.seconds, lang: v.lang, auto: v.auto, how: v.how, segs: v.segs });
+// what the page's script read, as it is kept: always English; translated = the language that was spoken when it was another one
+const words = (l) => { const t = l.track || {}, e = l.english || {}; return { lang: e.from ? 'en' : t.lang || '', auto: !!t.auto, how: l.how, ...(e.from ? { translated: e.from, by: e.by } : {}), segs: l.segs }; };
+const saveOf = (v) => ({ id: v.meta.id, title: v.meta.title, channel: v.meta.channel, published: v.meta.published, seconds: v.meta.seconds, lang: v.lang, auto: v.auto, how: v.how, ...(v.translated ? { translated: v.translated, by: v.by } : {}), segs: v.segs });
 const work = (doc) => { const n = doc && doc.next; return n && !n.pause && (n.n || n.read.length || (n.look || []).length || (n.find || []).length) ? n : null; };
 
 // the names he typed and the lists he just added: he is waiting for these
@@ -50,4 +52,4 @@ async function lists(q, next) {
   }
   return n;
 }
-module.exports = { ID, LIST, NAMED, PER_LOOK, due, saveOf, work, names, lists };
+module.exports = { ID, LIST, NAMED, PER_LOOK, due, saveOf, words, work, names, lists };

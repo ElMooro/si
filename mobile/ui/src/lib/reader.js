@@ -4,7 +4,7 @@
 import VIDEO from 'text:desktop/src/shared/video-reader.js';
 import LISTS from 'text:desktop/src/shared/playlist-reader.js';
 import inPage from 'desk/shared/in-page';
-import { LIST, NAMED, due, lists, names, saveOf, work } from 'desk/shared/list-work';
+import { LIST, NAMED, due, lists, names, saveOf, words, work } from 'desk/shared/list-work';
 import { get, set, signal } from './store.js';
 import { native } from './native.js';
 import { token } from './auth.js';
@@ -57,7 +57,7 @@ const videos = {
       last = r; seen = Date.now(); if (last.meta && last.meta.title && (at.value || {}).title !== last.meta.title) at.set({ title: last.meta.title });
       if (last.stage === 'refused') return { ...no(last.kind, last.why), meta: last.meta };
       if (last.stage === 'silent') return { ...no('silent', 'Nobody has written captions for this video.'), meta: last.meta };
-      if (last.stage === 'done') return { stage: 'done', meta: last.meta, lang: last.track ? last.track.lang : '', auto: !!(last.track && last.track.auto), how: last.how, segs: last.segs };
+      if (last.stage === 'done') return { stage: 'done', meta: last.meta, ...words(last) };
       if (Date.now() - start > 8 * MIN) return no('stuck', 'The video took too long on this phone.');
     }
   }),
@@ -80,7 +80,7 @@ export async function start() {
   if (!(await able())) return; const b = get('tubeBegan'); if (b && !at.value) { set('tubeDid', b.what + ' closed'); set('tubeCut', { what: b.what, id: b.id }); set('tubeBegan', undefined); }
   const mine = ++turn, info = await native('info').catch(() => ({}));
   const job = { videos, early: true, took: new Set(), log: () => {}, restMs: REST, call: async (m, body, query) => { const r = await ask(m, query, body); return { ok: r.status === 200, status: r.status, doc: r.doc }; },
-    mine: () => job.call('GET', undefined, `?app=${me()}&kind=phone&v=${encodeURIComponent(info.version || '')}&did=${encodeURIComponent(get('tubeDid', ''))}`),
+    mine: () => job.call('GET', undefined, `?app=${me()}&kind=phone&en=1&v=${encodeURIComponent(info.version || '')}&did=${encodeURIComponent(get('tubeDid', ''))}`),
     // the rest between two videos is kept over a closed app, so opening it again and again does not make it faster
     rest: async () => { set('tubeRest', Date.now() + REST + Math.random() * REST / 2); await rested(); } };
   const rested = async () => { while (mine === turn && !document.hidden && Date.now() < Math.min(get('tubeRest', 0), Date.now() + 3 * MIN)) await sleep(2000); };

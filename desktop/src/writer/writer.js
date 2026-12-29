@@ -5,7 +5,7 @@
 // be wrong. The app fetches a model once and keeps it (src/main/modelfiles.js). No sound and no words leave the computer from here.
 const MODEL = 'onnx-community/whisper-base', LARGE = 'istupakov/parakeet-tdt-0.6b-v2-onnx', Cut = window.JHListenCut, Check = window.JHTranscriptCheck;
 const ask = new URLSearchParams(location.search), STAND = ask.get('stand') === '1', BIG = ask.get('big') === '1';
-const S = { stage: 'idle', windows: 0, written: 0, upTo: 0, lang: '', segs: [], second: [], by: 'whisper', why: '', took: 0 };
+const S = { stage: 'idle', windows: 0, written: 0, upTo: 0, lang: '', from: '', segs: [], second: [], by: 'whisper', why: '', took: 0 };
 const cutter = new Cut.Cutter(), queue = [];
 let model = null, large = null, busy = false, ended = false;
 
@@ -20,7 +20,7 @@ async function open() {
   wasm(env.backends.onnx.wasm);
   const asr = await pipeline('automatic-speech-recognition', MODEL, { dtype: 'q8', device: 'wasm' });
   return {
-    hear: async (s, lang) => (await asr(s, { return_timestamps: true, language: lang, task: 'transcribe' })).chunks || [],
+    hear: async (s, lang) => (await asr(s, { return_timestamps: true, language: lang, task: lang === 'en' ? 'transcribe' : 'translate' })).chunks || [],
     // which language is spoken: the model's own first guess
     lang: async (s) => {
       const g = asr.model.generation_config, { input_features } = await asr.processor(s);
@@ -50,6 +50,7 @@ async function work() {
       const w = queue.shift(), t0 = performance.now();
       if (!Cut.silent(w.sound)) {
         if (!S.lang) { try { S.lang = await model.lang(w.sound); } catch (e) { S.lang = 'en'; S.note = 'language: ' + String(e && e.message || e).slice(0, 120); } }
+        S.from = S.lang === 'en' ? '' : S.lang;                                                  // every note is in English: another language is translated by the same free model
         const keep = (list, ch) => { if (!Cut.babble(ch.map((c) => c.text).join(' '))) list.push(...Cut.place(w, ch)); }, small = await model.hear(w.sound, S.lang);
         if (large && S.lang === 'en') {                                                         // the larger model knows English alone
           S.by = 'parakeet';

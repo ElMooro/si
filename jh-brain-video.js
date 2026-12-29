@@ -31,7 +31,8 @@
     if (at.stage === 'writing') return 'All of it was heard. Writing out the last words.' + f;
     return 'Working on it';
   }
-  function how(v) { return v.how === 'listened' ? 'listened to on your computer' : v.auto ? 'YouTube’s automatic captions' : 'captions written by the channel'; }
+  function tongue(c) { try { return new Intl.DisplayNames(['en'], { type: 'language' }).of(c) || c; } catch (e) { return c; } }
+  function how(v) { return v.translated ? 'translated into English from ' + tongue(v.translated) + (v.how === 'listened' ? ' on your computer' : v.by === 'channel' ? ' by the channel' : ' by YouTube') : v.how === 'listened' ? 'listened to on your computer' : v.auto ? 'YouTube’s automatic captions' : 'captions written by the channel'; }
   // what his computer is doing about the checks right now, from the state it last sent (work), or '' when that is old
   function doing(w, videos, now) {
     if (!w || now - w.at > 25 * 60000) return '';
@@ -65,7 +66,7 @@
     if (at < line.length) out.push({ t: line.slice(at) });
     return out;
   }
-  function saveOf(r) { return { id: r.meta.id, title: r.meta.title, channel: r.meta.channel, published: r.meta.published, seconds: r.meta.seconds, lang: r.lang, auto: r.auto, how: r.how, segs: r.segs }; }
+  function saveOf(r) { var s = { id: r.meta.id, title: r.meta.title, channel: r.meta.channel, published: r.meta.published, seconds: r.meta.seconds, lang: r.lang, auto: r.auto, how: r.how, segs: r.segs }; if (r.translated) { s.translated = r.translated; s.by = r.by; } return s; }
 
   function start(win) {
     var d = win.document, box = d.getElementById('yt-box'); if (!box || box.__jh) return null; box.__jh = true;

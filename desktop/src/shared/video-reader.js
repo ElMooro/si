@@ -45,9 +45,10 @@
     try {
       if (S.segs || !text || String(url).indexOf('/api/timedtext') < 0) return;
       var u = new URL(url, location.href);
-      if (u.searchParams.get('v') !== S.id || u.searchParams.get('tlang')) return;            // an advert's own captions, or a machine translation
+      if (u.searchParams.get('v') !== S.id || base(u.searchParams.get('tlang')) !== ((S.track && S.track.to) || '')) return;   // an advert's own captions, or a translation nobody asked for
       if (S.track && u.searchParams.get('lang') && S.track.lang !== u.searchParams.get('lang')) return;
       var got = parse(text);
+      if (got.length && !english(got)) { S.note = 'not in English'; S.other = true; return; }
       if (got.length) { S.segs = got; S.how = 'captions'; }
     } catch (e) { S.note = 'captions not read: ' + (e && e.name); }
   }
@@ -70,34 +71,60 @@
     };
   }
 
-  // the words as spoken first: captions somebody wrote in the video's own language, then English ones, else the automatic ones
-  function choose(tracks) {
-    var base = function (l) { return String(l || '').split('-')[0]; };
-    var asr = tracks.filter(function (t) { return t.auto; })[0], own = tracks.filter(function (t) { return !t.auto; });
-    var english = own.filter(function (t) { return base(t.lang) === 'en'; })[0];
-    if (asr) return own.filter(function (t) { return base(t.lang) === base(asr.lang); })[0] || english || asr;
-    return english || own[0] || null;
+  // Every note is in English (Khalid, 2026-12-28: "All notes should be in english"). A video that YouTube dubbed carries automatic captions in every
+  // language it speaks, in the order of the alphabet; the one to take is the one it was really spoken in. Best first: for a video in English what the
+  // channel wrote, then YouTube's own captions of it; for any other the channel's English captions, YouTube's translation of the spoken ones, its dub.
+  // from: the language that was spoken · to: 'en' when YouTube translates it · by: whose translation it is
+  function base(l) { return String(l || '').toLowerCase().split('-')[0]; }
+  function options(tracks, spoken) {
+    var is = function (l) { return function (t) { return base(t.lang) === l; }; }, auto = tracks.filter(function (t) { return t.auto; }), own = tracks.filter(function (t) { return !t.auto; });
+    var en = own.filter(is('en'))[0], heard = auto.filter(is('en'))[0], said = base(spoken) || (auto.length === 1 ? base(auto[0].lang) : en || heard ? 'en' : base((own[0] || auto[0] || {}).lang)), out = [];
+    var add = function (t, more) { if (!t) return; var x = { lang: t.lang, auto: t.auto }; for (var k in t) x[k] = t[k]; for (k in more) x[k] = more[k]; out.push(x); };
+    if (said === 'en') { add(en); add(heard); } else add(en, { from: said, by: 'channel' });
+    var first = own.filter(is(said))[0] || auto.filter(is(said))[0];
+    if (said !== 'en') add(first, { from: said, to: 'en', by: 'youtube' });
+    if (said !== 'en') add(heard, { from: said, by: 'dub' });
+    if (!out.length && tracks.length) { first = own[0] || auto[0]; add(first, { from: base(first.lang), to: 'en', by: 'youtube' }); }
+    return out;
   }
+  function choose(tracks, spoken) { return options(tracks, spoken)[0] || null; }
+  // the language the video was spoken in: the sound track that YouTube calls the original
+  function spokenIn(r) {
+    var all = ((r.streamingData || {}).adaptiveFormats || []).map(function (f) { return f.audioTrack; }).filter(Boolean), o = all.filter(function (t) { return /original/i.test(t.displayName || ''); })[0] || all.filter(function (t) { return /\.4$/.test(t.id || ''); })[0];
+    return o ? String(o.id || '').split('.')[0] : '';
+  }
+  var COMMON = {}; "the and to of that it you for with are this was be not have they your if but or what we do from it's don't you're that's".split(' ').forEach(function (w) { COMMON[w] = 1; });
+  function english(segs) {
+    var t = segs.map(function (x) { return x[2]; }).join(' ').toLowerCase().replace(/\u2019/g, "'"), all = (t.match(/\p{L}/gu) || []).length, latin = (t.match(/[a-z]/g) || []).length;
+    if (!all || latin < all * 0.9) return false;
+    var w = t.match(/[a-z']+/g) || []; return w.length < 40 || w.filter(function (x) { return COMMON[x] === 1; }).length >= w.length * 0.12;
+  }
+  function next() { S.options.shift(); S.track = S.options[0] || null; S.since = Date.now(); S.tried = 0; if (!S.track) refuse('YouTube handed over no English text for this video.', 'english'); }
   function facts(r) {
     var d = r.videoDetails || {}, m = (r.microformat || {}).playerMicroformatRenderer || {}, c = (r.captions || {}).playerCaptionsTracklistRenderer || {};
     S.meta = { id: S.id, title: d.title || words(m.title), channel: d.author || m.ownerChannelName || '', published: String(m.publishDate || m.uploadDate || '').slice(0, 10), seconds: +(d.lengthSeconds || m.lengthSeconds || 0), live: !!d.isLive };
     S.tracks = (c.captionTracks || []).map(function (t) { return { lang: t.languageCode, name: words(t.name), auto: t.kind === 'asr' }; });
-    S.track = choose(S.tracks);
+    S.spoken = spokenIn(r); S.options = options(S.tracks, S.spoken); S.track = S.options[0] || null;
   }
   function quiet() { clearInterval(timer); try { player().pauseVideo(); } catch (e) { /* no player */ } }
   function refuse(why, kind) { S.stage = 'refused'; S.why = why; S.kind = kind; quiet(); }
   function advert() { var p = player(); return !!(p && (p.classList.contains('ad-showing') || p.classList.contains('ad-interrupting'))); }
 
-  // the page's own transcript list ("Show transcript"), when the player's captions do not come
+  // the page's own transcript list ("Show transcript"), when the player's captions do not come. Each row holds its time twice: "0:07", and "7 seconds"
+  // for a screen reader; neither is said in the video
+  function spokenTime(t) {
+    var h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = t % 60, one = function (n, w) { return n + ' ' + w + 's?'; };
+    return new RegExp('^\\s*' + [h ? one(h, 'hour') : '', m ? one(m, 'minute') : '', s || !(h || m) ? one(s, 'second') : '(?:0 seconds)?'].filter(Boolean).join(',?\\s*') + '(?=\\s|$)\\s*', 'i');
+  }
   function list() {
     var rows = document.querySelectorAll('ytd-transcript-segment-renderer, transcript-segment-view-model, ytm-transcript-segment-renderer'), out = [];
     for (var i = 0; i < rows.length; i++) {
       var all = (rows[i].innerText || '').trim(), m = all.match(/^((?:\d+:)?\d+:\d\d)\s*/), tx = rows[i].querySelector('.segment-text');
       if (!m) continue;
-      var t = m[1].split(':').reduce(function (a, b) { return a * 60 + +b; }, 0) * 1000, s = (tx ? tx.innerText : all.slice(m[0].length)).trim();
+      var t = m[1].split(':').reduce(function (a, b) { return a * 60 + +b; }, 0) * 1000, s = (tx ? tx.innerText : all.slice(m[0].length).replace(spokenTime(t / 1000), '')).replace(/\s+/g, ' ').trim();
       if (s) out.push([t, 0, s]);
     }
-    return out.length > 1 ? out : null;
+    return out.length > 1 && english(out) ? out : null;                                        // the list can stand in another language too
   }
   function press() {
     var b = Array.prototype.filter.call(document.querySelectorAll('button'), function (x) { return /show transcript/i.test((x.getAttribute('aria-label') || '') + ' ' + (x.innerText || '')); })[0];
@@ -112,6 +139,7 @@
       var l = p.getOption('captions', 'tracklist', { includeAsr: true }) || [];
       var q = l.filter(function (x) { return x.languageCode === t.lang && (x.kind === 'asr') === t.auto; })[0] || { languageCode: t.lang, kind: t.auto ? 'asr' : '' };
       p.setOption('captions', 'track', {});
+      if (t.to) { var tr = {}; for (var k in q) tr[k] = q[k]; tr.translationLanguage = { languageCode: 'en', languageName: 'English' }; q = tr; }   // the menu's own "Auto-translate"
       p.setOption('captions', 'track', q);
     } catch (e) { S.note = 'captions menu: ' + (e && e.name); }
   }
@@ -121,6 +149,7 @@
     var ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: RATE }), src = ctx.createMediaElementSource(v), node = ctx.createScriptProcessor(4096, 2, 1), mute = ctx.createGain();
     mute.gain.value = 0; src.connect(node); node.connect(mute); mute.connect(ctx.destination);
     try { player().unMute(); } catch (e) { /* not muted */ }
+    try { var o = player().getAvailableAudioTracks().filter(function (x) { return /original/i.test((x.getLanguageInfo ? x.getLanguageInfo().name : '') || ''); })[0]; if (o) player().setAudioTrack(o); } catch (e) { /* one sound track */ }
     v.muted = false; v.volume = 1;
     var buf = [], n = 0, from = null;
     var push = function () { if (!n) return; var a = new Int16Array(n), k = 0; buf.forEach(function (b) { a.set(b, k); k += b.length; }); pieces.push({ at: from, pcm: a }); buf = []; n = 0; from = null; };
@@ -174,15 +203,16 @@
     if (S.stage === 'advert' ? now - S.ready > 5000 : now - S.since > 14000) { var l = list(); if (l && l.length === S.rows) { S.segs = l; S.how = 'transcript list'; } else if (!l && (!S.pressedAt || now - S.pressedAt > 2500)) { S.pressedAt = now; press(); } S.rows = l ? l.length : 0; }
     if (S.stage === 'advert') { S.since = now; if (now - asked > 300000) refuse('YouTube showed adverts for five minutes, and the page had no written transcript to open meanwhile.', 'advert'); return; }
     if (!S.tried || now - S.tried > 6000) { S.tried = now; captionsOn(); }
+    if (S.other || (S.options.length > 1 && now - S.since > 30000)) { S.other = false; return next(); }
     if (now - S.since > 60000) refuse('The video has captions, but YouTube did not hand them over on this device.', 'captions');
   }
 
   window.__jhVideo = {
     start: function (id, opt) { S.id = id; S.opt = opt || {}; asked = Date.now(); watch(); timer = setInterval(function () { try { step(); } catch (e) { S.note = 'step: ' + (e && e.message); if (Date.now() - asked > 120000 && !sound) refuse('The video could not be read on this device.', 'step'); } }, 400); return true; },
-    look: function () { return JSON.stringify({ stage: S.stage, meta: S.meta, track: S.track, tracks: S.tracks.length, why: S.why, kind: S.kind || '', how: S.how || '', heard: Math.round(S.heard), length: S.length, waiting: pieces.length, note: S.note, segs: S.stage === 'done' ? S.segs : undefined }); },
+    look: function () { return JSON.stringify({ stage: S.stage, meta: S.meta, track: S.track, tracks: S.tracks.length, why: S.why, kind: S.kind || '', how: S.how || '', heard: Math.round(S.heard), length: S.length, waiting: pieces.length, note: S.note, segs: S.stage === 'done' ? S.segs : undefined, english: S.stage === 'done' && S.track ? { from: S.track.from || '', by: S.track.by || '' } : undefined }); },
     // the app makes room for something else on this computer: the video stands still and goes on from there
     hold: function (on) { S.held = !!on; if (on && sound) { sound.v.pause(); sound.push(); } return S.held; },
     take: function () { var q = pieces.shift(); return q ? JSON.stringify({ at: q.at, rate: RATE, speed: sound.speed, pcm: b64(q.pcm) }) : ''; },
-    parse: parse, choose: choose
+    parse: parse, choose: choose, options: options, english: english, spokenIn: spokenIn, spokenTime: spokenTime
   };
 })();

@@ -24,6 +24,10 @@ app.whenReady().then(async () => {
   r = await v.read('auto0000001'); check('automatic captions are read and marked so', r.stage === 'done' && r.auto && r.segs.length === 2, r.how);
   r = await v.read('advt0000001'); check('while adverts run, the written transcript beside the video is read', r.stage === 'done' && r.how === 'transcript list' && r.segs.length === 3, r);
   r = await v.read('list0000001'); check('the page\'s own transcript list is the second way', r.stage === 'done' && r.how === 'transcript list' && r.segs[2][0] === 3723000, r);
+  r = await v.read('rows0000001'); check('the times a row says to a screen reader are not in the text', r.stage === 'done' && r.segs.map((s) => s[2]).join('|') === 'The baker opens at six|7 seconds is all it takes|to sell the first loaf|and then it is quiet', r);
+  r = await v.read('dubb0000001'); check('a video YouTube dubbed is taken in the English it was spoken in', r.stage === 'done' && r.lang === 'en' && !r.translated && r.segs[0][2] === 'Bank reserves fell again', r);
+  r = await v.read('span0000001'); check('a video in Spanish comes in English, and says so', r.stage === 'done' && r.lang === 'en' && r.translated === 'es' && r.by === 'youtube' && r.segs[0][2] === 'Bank reserves fell again', r);
+  r = await v.read('wron0000001'); check('captions called English that are not are passed over', r.stage === 'done' && r.translated === 'es' && r.by === 'youtube', r);
   r = await v.read('bots0000001'); check('a robot question stops it', r.stage === 'refused' && r.kind === 'bot', r.why);
   r = await v.read('priv0000001'); check('a private video is said to be private', r.kind === 'private', r.why);
   r = await v.read('mute0000001', { listen: false }); check('no captions, and not asked to listen', r.kind === 'silent', r.why);

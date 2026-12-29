@@ -233,6 +233,7 @@ test('words in another language are never kept: the video waits for an app that 
   await put(env, { addlist: 'PLabcdefghij123' }); await put(env, { page: { id: 'PLabcdefghij123', title: 'x', items: [[id, 'A made-up title', '', 60], ...rows('f', 1, 2)] } });
   assert.equal((await put(env, { save: { ...V, id, from: 'playlist', lang: 'ar', auto: true, segs: ar } })).doc.held, 'foreign'); assert.deepEqual(await m.videoNotes(env, 'me'), []);
   const ids = async (q) => (await ask(env, 'GET', '', { q })).doc.next.items.map((x) => x.id); assert.ok(!(await ids(PC)).includes(id), 'the older app leaves it'); assert.equal((await ids(PC + '&en=1'))[0], id);
+  await put(env, { save: { ...V, id, from: 'playlist', lang: 'en', segs: ar } }); assert.ok(!(await ids(PC + '&en=1')).includes(id), 'not again and again when no English comes');
   await put(env, { save: { ...V, id, from: 'playlist', segs: segs(5) } }); assert.equal((await m.videoNotes(env, 'me')).length, 1);
   // one of his own links, saved in Arabic before
   await put(env, { save: { ...V, segs: segs(5) } }); const doc = JSON.parse(env.USER_DATA.m.get('bvid:me:' + V.id)); env.USER_DATA.m.set('bvid:me:' + V.id, JSON.stringify({ ...doc, lines: [[0, AR]] }));
