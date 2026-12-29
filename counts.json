@@ -167,24 +167,24 @@
    "old_pass_tried_by_strangers": 0
   },
   "2026-12-29": {
-   "strangers_who_got_something": 1247,
-   "refused": 6089,
+   "strangers_who_got_something": 1622,
+   "refused": 6654,
    "by_place": {
     "the pages": {
      "got": 0,
-     "refused": 3103
+     "refused": 3239
     },
     "the pages on the second address": {
      "got": 0,
-     "refused": 305
+     "refused": 556
     },
     "the data proxy": {
      "got": 0,
-     "refused": 453
+     "refused": 492
     },
     "the AI proxy": {
      "got": 0,
-     "refused": 573
+     "refused": 574
     },
     "the price proxy": {
      "got": 0,
@@ -192,15 +192,15 @@
     },
     "the stored files": {
      "got": 0,
-     "refused": 0
+     "refused": 32
     },
     "the engines' own addresses": {
      "got": 0,
-     "refused": 1539
+     "refused": 1573
     },
     "the gateways": {
-     "got": 1247,
-     "refused": 116
+     "got": 1622,
+     "refused": 188
     }
    },
    "old_pass_used_by_us": 0,
@@ -208,22 +208,26 @@
   }
  },
  "total_since_the_lock": {
-  "strangers_who_got_something": 1247,
-  "refused": 101191,
+  "strangers_who_got_something": 1622,
+  "refused": 101756,
   "old_pass_tried_by_strangers": 0
  },
- "looked_at": "2026-12-29T19:46:15.503567+00:00",
- "looks": 80,
+ "looked_at": "2026-12-29T20:55:01.868616+00:00",
+ "looks": 81,
  "covers_until": {
-  "requests": "2026-12-29T19:41:15.503567+00:00",
-  "stored_files": "2026-12-29T17:16:15.503567+00:00",
-  "engine_addresses": "2026-12-29T14:00:00+00:00"
+  "requests": "2026-12-29T20:50:01.868616+00:00",
+  "stored_files": "2026-12-29T18:25:01.868616+00:00",
+  "engine_addresses": "2026-12-29T20:00:00+00:00"
  },
- "alarm": false,
+ "alarm": true,
  "last_look": {
-  "strangers_who_got_something": 0,
-  "refused": 311,
-  "why": {},
+  "strangers_who_got_something": 375,
+  "refused": 565,
+  "why": {
+   "the gateways": {
+    "a gateway answered": 375
+   }
+  },
   "answers_with_nothing_in_them": 0,
   "our_own_checks": 0
  },
@@ -234,7 +238,7 @@
    "views": "GitHub shows this to the owner only",
    "clones": "GitHub shows this to the owner only"
   },
-  "our_own_runs_today": 353
+  "our_own_runs_today": 379
  },
  "corrected": [
   {
@@ -253,5 +257,5 @@
    "corrected_at": "2026-12-26T18:29:44.282831+00:00"
   }
  ],
- "last_success_seen": "2026-12-29T15:02:51.352639+00:00"
+ "last_success_seen": "2026-12-29T20:55:01.868616+00:00"
 }
