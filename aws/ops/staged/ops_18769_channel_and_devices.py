@@ -56,7 +56,7 @@ def main():
         for i, x in enumerate(d.get("lists", []), 1):
             rep.log("list %d: %s from %s, ticked %s, %s videos, %s in his brain, %s to go, %s not readable, read %s, last try %s, %s" % (i, "channel" if x.get("channel") or x["id"].startswith("UU") else "playlist", x.get("src"), x.get("on"), x.get("kept"), x.get("done"), x.get("left"), x.get("failed"), ago(x.get("at")), ago(x.get("tried")), "with a reason: " + (re.search(KNOWN + "|show this playlist", x["why"]) or ["other"])[0] if x.get("why") else "no trouble"))
             it = ask(R + "?list=" + x["id"], tok).get("items", [])
-            rep.log("   states: %s; reasons: %s; longest %d min, all together %.1f hours" % (dict(Counter(v["state"] for v in it)), dict(Counter((re.search(KNOWN, v["why"]) or ["other"])[0] for v in it if v.get("why"))), max([v["seconds"] for v in it] or [0]) / 60, sum(v["seconds"] for v in it) / 3600))
+            rep.log("   states: %s; reasons: %s; longest %d min, all together %.1f hours" % (dict(Counter(v["state"] for v in it)), dict(Counter("another language, held" if v["why"].startswith("It came in another language") else "no English text" if "no English text" in v["why"] else (re.search(KNOWN, v["why"]) or ["other"])[0] for v in it if v.get("why"))), max([v["seconds"] for v in it] or [0]) / 60, sum(v["seconds"] for v in it) / 3600))
         V = q.get("videos", [])
         w = q.get("work") or {}
         rep.log("sound check at work: %s %s, %s, heard %s of %s s" % (w.get("stage"), w.get("why"), ago(w.get("at")), w.get("heard"), w.get("length")))
