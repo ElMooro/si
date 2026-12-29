@@ -9,6 +9,9 @@ on:
     - cron: '43 7 * * *'
     - cron: '26 13 * * *'
     - cron: '31 21 * * *'
+  workflow_run:        # the clock left it out for a whole evening (Dec 28 2026), so every lesson of the market AI also asks whether there is something new to read
+    workflows: [Market AI]
+    types: [completed]
   workflow_dispatch:
     inputs:
       job:
@@ -44,7 +47,7 @@ jobs:
           python3 -m pip install -q --require-hashes --only-binary=:all: -r scripts/market_ai/requirements.txt
           python3 -u scripts/market_ai/studies/reader_bench.py $ARGS
   plan:
-    if: github.event_name == 'schedule' || inputs.job == 'read'
+    if: github.event_name != 'workflow_dispatch' || inputs.job == 'read'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     outputs:
