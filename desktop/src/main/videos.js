@@ -258,7 +258,7 @@ class VideoQueue {
     return own() ? ask(own()) : r;
   }
   // the list as his devices ask for it: the store then knows this computer is awake, and gives two of them different videos
-  mine() { return this.call('GET', undefined, `?app=${this.pc}&kind=laptop&v=${encodeURIComponent(this.version)}&did=${encodeURIComponent(this.did || '')}`); }
+  mine() { return this.call('GET', undefined, `?app=${this.pc}&kind=laptop&v=${encodeURIComponent(this.version)}${this.did ? '&did=' + encodeURIComponent(this.did) : ''}`); }
   async look() {
     if (this.busy) { this.again = true; return 0; } this.busy = true; let n = 0;
     try {
