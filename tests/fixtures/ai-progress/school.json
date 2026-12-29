@@ -968,7 +968,51 @@
    "adopted": {},
    "switches": []
   },
-  "tries": 216
+  "tries": 216,
+  "checked": [
+   {
+    "id": "up_SPY_day",
+    "name": "The S&P 500 higher",
+    "h": "day",
+    "made": "2026-12-28",
+    "until": "2026-12-29",
+    "odds": 0.56,
+    "base": 0.55,
+    "yes": false,
+    "x": -0.0022,
+    "z": -0.2,
+    "unit": "%",
+    "call": null
+   },
+   {
+    "id": "vix_day",
+    "name": "The VIX higher",
+    "h": "day",
+    "made": "2026-12-28",
+    "until": "2026-12-29",
+    "odds": 0.62,
+    "base": 0.47,
+    "yes": false,
+    "x": -1.2,
+    "z": -0.9,
+    "unit": "points",
+    "call": false
+   },
+   {
+    "id": "fall_SPY_day",
+    "name": "The S&P 500 falls 1% or more",
+    "h": "day",
+    "made": "2026-12-24",
+    "until": "2026-12-28",
+    "odds": 0.1,
+    "base": 0.13,
+    "yes": false,
+    "x": 0.004,
+    "z": 0.4,
+    "unit": "%",
+    "call": true
+   }
+  ]
  },
  "reward": {
   "as_of": "2026-12-24",

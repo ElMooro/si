@@ -36,6 +36,12 @@ test('grades and misses: too early is said, a miss names what misled it and what
   const none = await render((f) => { f.short.graded = 0; f.short.misses = []; f.short.miss_count = {}; f.short.changes.trials = []; }); clean(none.els);
   assert.match(none.els['sc-g-say'].textContent, /first grades come on Dec 28/); assert.match(none.els['sc-m-say'].textContent, /No misses to explain yet/);
 });
+test('what happened to the checked ones: the newest day first, a call is right or wrong, the usual odds are no call', async () => {
+  const { els } = await render(), h = els['sc-g-l'].innerHTML;
+  assert.match(h, /checked on Dec 29/); assert.match(h, /The S&amp;P 500 higher<small>It fell 0\.2%.*It said 56%, the usual odds are 55%/); assert.match(h, /No call<\/span>/); assert.match(h, /VIX higher.*Wrong/); assert.doesNotMatch(h, /falls 1%/);
+  const one = await render((f) => { f.short.graded = 11; f.short.misses = []; f.short.miss_count = { unlucky: 0 }; f.short.report = [{ subject: 'risk', h: 'day', n: 1, leans: 1, right: 1, usual: .87 }, { subject: 'market', h: 'day', n: 10, leans: 0, right: 0 }]; f.short.checked = f.short.checked.slice(2); }); clean(one.els);
+  assert.match(one.els['sc-m-say'].textContent, /No misses yet: its one real call was right/); assert.match(one.els['sc-m-why'].innerHTML, /The other 10 stayed at the usual odds/); assert.match(one.els['sc-g-l'].innerHTML, /Right<\/span>/);
+});
 test('risk to reward: the S&P 500 on top, and the order is not oversold', async () => {
   const { els } = await render(); const h = els['sc-r'].innerHTML;
   assert.ok(h.indexOf('S&amp;P 500') < h.indexOf('Inflation-protected')); assert.ok(h.indexOf('Inflation-protected') < h.indexOf('Bitcoin'));

@@ -86,17 +86,26 @@
     $('sc-g').innerHTML = '<table class="ap-tb"><thead><tr><th class="n">What it predicts</th>' + HZ.map(function (h) { return '<th>' + h[1] + '</th>'; }).join('') + '</tr></thead><tbody>' + SUB.map(function (s) {
       return '<tr><td class="n">' + s[1] + '</td>' + HZ.map(function (h) { var r = R.filter(function (x) { return x.subject === s[0] && x.h === h[0]; })[0] || {}; return '<td>' + (r.leans ? r.right + ' of ' + r.leans + ' right<br><span class="mut">usual ' + pc(r.usual) + '</span>' : r.n ? r.n + ' graded<br><span class="mut">no lean</span>' : '<span class="mut">not yet</span>') + '</td>'; }).join('') + '</tr>';
     }).join('') + '</tbody></table>';
+    var K = q.checked || [], D = K.map(function (x) { return x.until; }).filter(function (x, i, a) { return a.indexOf(x) === i; }), d = D.indexOf(S.gd) < 0 ? D[0] : S.gd;
+    if (!$('sc-g-l')) return;
+    var L = K.filter(function (x) { return x.until === d; });
+    $('sc-g-l').innerHTML = !L.length ? '' : '<div class="sc-h">What happened to the ones checked on ' + dm(d) + '</div><div class="ap-chips" id="sc-g-d"></div>' + L.map(function (x) {
+      return '<div class="ap-r"><span>' + esc(x.name) + '<small>' + did(x) + '. It said ' + pc(x.odds) + (Math.round(x.odds * 100) === Math.round(x.base * 100) ? ', the usual odds' : ', the usual odds are ' + pc(x.base)) + (x.h === 'day' ? '' : ', on ' + dm(x.made)) + '.</small></span>' + pill(x.call == null ? ['No call', ''] : x.call ? ['Right', 'ok'] : ['Wrong', 'no']) + '</div>';
+    }).join('') + '<p class="ap-note">No call: its odds stayed within 2 points of the usual ones, so there was nothing to be right or wrong about.</p>';
+    if (D.length > 1) chips('sc-g-d', D.slice(0, 6).map(function (x) { return [x, dm(x)]; }), d, function (k) { S.gd = k; grades(); });
   }
 
   /* ---- what went wrong */
   function did(m) {
+    if (!m.x) return 'It didn’t move';
     var up = m.x > 0, a = Math.abs(m.x), t = m.unit === '%' ? (a * 100).toFixed(1) + '%' : m.unit === 'points of yield' ? a.toFixed(2) + ' points' : m.unit === 'points' ? a.toFixed(1) + ' points' : '';
     return 'It ' + (up ? 'rose' : 'fell') + (t ? ' ' + t : '') + (ok(m.z) ? ', ' + Math.abs(m.z).toFixed(1) + ' times its usual move' : '');
   }
   function misses() {
     var q = S.d.short || {}, M = q.misses || [], n = q.miss_count || {}, c = q.changes || {}, tot = Object.keys(n).reduce(function (a, k) { return a + n[k]; }, 0);
-    $('sc-m-say').textContent = tot ? many(tot, 'miss', 'misses') + ' taken apart: ' + list([['wrong', 'wrong'], ['guess', 'where it knew nothing'], ['unlucky', 'unlucky'], ['rare', 'hit by a rare move']].filter(function (k) { return n[k[0]]; }).map(function (k) { return n[k[0]] + ' ' + k[1]; })) + '.' : 'No misses to explain yet.';
-    $('sc-m-why').innerHTML = (tot ? '' : 'The first can be explained on ' + dm(q.next_grade) + '. ') + 'It has tested ' + many(c.tested || 0, 'change') + ' to its own methods on past years; ' + (c.helped_history ? c.helped_history + ' helped clearly and ' + (c.helped_history === 1 ? 'is' : 'are') + ' on trial.' : 'none helped clearly enough to go on trial.') + ' A change is used only after ' + 40 + ' live days ahead.';
+    var calld = !q.graded ? 0 : (q.report || []).reduce(function (a, r) { return a + (r.leans || 0); }, 0);
+    $('sc-m-say').textContent = tot ? many(tot, 'miss', 'misses') + ' taken apart: ' + list([['wrong', 'wrong'], ['guess', 'where it knew nothing'], ['unlucky', 'unlucky'], ['rare', 'hit by a rare move']].filter(function (k) { return n[k[0]]; }).map(function (k) { return n[k[0]] + ' ' + k[1]; })) + '.' : calld ? 'No misses yet: ' + (calld === 1 ? 'its one real call was right.' : 'all ' + calld + ' of its real calls were right.') : 'No misses to explain yet.';
+    $('sc-m-why').innerHTML = (tot ? '' : calld ? (q.graded > calld ? 'The other ' + (q.graded - calld) + ' stayed at the usual odds, so they called nothing. ' : '') : 'The first can be explained on ' + dm(q.next_grade) + '. ') + 'It has tested ' + many(c.tested || 0, 'change') + ' to its own methods on past years; ' + (c.helped_history ? c.helped_history + ' helped clearly and ' + (c.helped_history === 1 ? 'is' : 'are') + ' on trial.' : 'none helped clearly enough to go on trial.') + ' A change is used only after ' + 40 + ' live days ahead.';
     $('sc-m').innerHTML = M.slice(0, 8 + S.more).map(function (m) {
       var v = VD[m.verdict] || [m.verdict, ''], t = m.tested;
       return '<div class="ap-card sc-m"><div class="sc-t">' + esc(m.name) + ' ' + pill(v) + '</div><p>On ' + dm(m.made) + ' it said ' + pc(m.odds) + ' by ' + dm(m.until) + ', against a usual ' + pc(m.base) + '. ' + did(m) + '.</p><p>' + esc(m.why.charAt(0).toUpperCase() + m.why.slice(1)) + '.</p>' +
@@ -106,7 +115,7 @@
     }).join('') + (M.length > 8 + S.more ? '<button type="button" class="ap-chip" id="sc-m-more">Show more</button>' : '');
     var b = $('sc-m-more'); if (b) b.onclick = function () { S.more += 12; misses(); };
     var T = c.trials || [];
-    $('sc-t').innerHTML = T.length ? '<div class="sc-h">Changes on trial</div>' + T.map(function (t) { var k = calls().filter(function (x) { return x.id === t.id; })[0] || {}; return row(esc((k.name || t.id) + ': ' + chg(t.what)), t.live + ' of 40 days', 'better on past years, in both halves'); }).join('') : '';
+    $('sc-t').innerHTML = T.length ? '<div class="sc-h">Changes on trial</div>' + T.map(function (t) { var k = calls().filter(function (x) { return x.id === t.id; })[0] || {}; return row(esc((k.name || t.id) + ({ day: ' the next day', week: ' in a week', month: ' in four weeks' }[k.h] || '') + ': ' + chg(t.what)), t.live + ' of 40 days', 'better on past years, in both halves'); }).join('') : '';
   }
 
   /* ---- risk to reward */

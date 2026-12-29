@@ -128,6 +128,12 @@ class School(unittest.TestCase):
         Z.adopt(st, rows, "2026-01-05")
         self.assertEqual(st["adopted"], {"vix_day": "half as sure"})
 
+    def test_the_checked_ones_newest_day_first_and_no_call_is_said(self):
+        a, b, c = row(.54, .55, 0, as_of="2026-12-24"), row(.62, .47, 1, as_of="2026-12-28"), row(.62, .47, 0, as_of="2026-12-28")
+        a.update(id="up_SPY_day", to="2026-12-28"), b.update(id="vix_day", to="2026-12-29"), c.update(id="hy_day", to="2026-12-29")
+        z = Z.checked({1: a, 2: b, 3: c}, {"up_SPY_day": ("The S&P 500 higher", "%"), "hy_day": ("The high yield spread wider", ""), "vix_day": ("The VIX higher", "points")})
+        self.assertEqual([(r["id"], r["call"]) for r in z], [("hy_day", False), ("vix_day", True), ("up_SPY_day", None)])
+
     def test_better_is_said_only_on_enough_live_days(self):
         rows = {i: row(.6, .5, 1, first=.5, as_of=Q.ds(20000 + i)) for i in range(10)}
         self.assertEqual(Z.against_first(rows)["answer"], "too early")

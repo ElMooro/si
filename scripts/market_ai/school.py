@@ -294,6 +294,15 @@ def report(done, days=None):
     return out
 
 
+def checked(done, names, n=80):
+    """the newest checked predictions, each with what it said and what happened; `call` is None where it stayed at the usual odds."""
+    z = [r for r in done.values() if r["id"] in names]
+    order = {k: i for i, k in enumerate(names)}
+    z.sort(key=lambda r: order[r["id"]])
+    z.sort(key=lambda r: r["to"], reverse=True)
+    return [{"id": r["id"], "name": names[r["id"]][0], "h": r["h"], "made": r["as_of"], "until": r["to"], "odds": r["p"], "base": r["base"], "yes": bool(r["y"]), "x": r["x"], "z": r["z"], "unit": names[r["id"]][1], "call": MS.right(r)} for r in z[:n]]
+
+
 def against_first(done):
     """is it measurably better than the copy kept from its first day? Only live grades count."""
     z = sorted((r for r in done.values() if r.get("first") is not None and r["first"] != r["p"]), key=lambda r: r["as_of"])
@@ -592,7 +601,7 @@ def main():
         ms = [dict(m, tested=(st["tests"].get("%s|%s" % (m["id"], m["change"])) or {}).get("out")) for m in st["misses"][::-1]]
         t_ = st["tests"].values()
         opened = sorted({(c["until"]) for c in told["calls"]})
-        return {"made": told["made"], "for": told["as_of"], "calls": told["calls"], "report": report(done), "graded": len(done), "graded_today": len(fresh), "first": st.get("first"), "against_first": against_first(done), "next_grade": opened[0] if opened else None,
+        return {"made": told["made"], "for": told["as_of"], "calls": told["calls"], "report": report(done), "checked": checked(done, {t["id"]: (t["name"], t["unit"]) for t in W["ts"]}), "graded": len(done), "graded_today": len(fresh), "first": st.get("first"), "against_first": against_first(done), "next_grade": opened[0] if opened else None,
                 "misses": ms[:60], "miss_count": {v: sum(m["verdict"] == v for m in ms) for v in (MS.UNLUCKY, MS.WRONG, MS.RARE, MS.GUESS)}, "changes": {"tested": len(st["tests"]), "today": sum(d["n"] for d in st["tested"] if d["day"] == today), "left": left,
                 "helped_history": sum(x.get("out") == "trial" for x in t_), "hints": sum(x.get("out") == "hint" for x in t_), "trials": [{"id": k, "what": w, **{a: st["tests"].get("%s|%s" % (k, w), {}).get(a) for a in ("early", "late", "luck", "day")}, "live": sum(1 for r in done.values() if r["id"] == k and w in (r.get("tr") or {}))} for k, ws in st["trials"].items() for w in ws],
                 "adopted": st["adopted"], "switches": st["switches"][-20:]}, "tries": len(W["ts"]) * len(K.RECIPES)}
