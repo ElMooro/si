@@ -46,6 +46,8 @@ def main():
             it = ask(R + "?list=" + x["id"], tok).get("items", [])
             rep.log("   states: %s; reasons: %s; longest %d min, all together %.1f hours" % (dict(Counter(v["state"] for v in it)), dict(Counter((re.search(KNOWN, v["why"]) or ["other"])[0] for v in it if v.get("why"))), max([v["seconds"] for v in it] or [0]) / 60, sum(v["seconds"] for v in it) / 3600))
         V = q.get("videos", [])
+        w = q.get("work") or {}
+        rep.log("sound check at work: %s %s, %s, heard %s of %s s" % (w.get("stage"), w.get("why"), ago(w.get("at")), w.get("heard"), w.get("length")))
         rep.log("videos in his brain: %s, single links waiting: %d %s" % (q.get("total", len(V)), len(q.get("queue", [])), [(x.get("kind"), x.get("tries")) for x in q.get("queue", [])]))
         for v in V[:30]:
             n = ask(R + "?id=" + v["id"], tok)
