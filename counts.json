@@ -168,19 +168,19 @@
   },
   "2026-12-29": {
    "strangers_who_got_something": 1247,
-   "refused": 5778,
+   "refused": 6089,
    "by_place": {
     "the pages": {
      "got": 0,
-     "refused": 2834
+     "refused": 3103
     },
     "the pages on the second address": {
      "got": 0,
-     "refused": 296
+     "refused": 305
     },
     "the data proxy": {
      "got": 0,
-     "refused": 420
+     "refused": 453
     },
     "the AI proxy": {
      "got": 0,
@@ -209,20 +209,20 @@
  },
  "total_since_the_lock": {
   "strangers_who_got_something": 1247,
-  "refused": 100880,
+  "refused": 101191,
   "old_pass_tried_by_strangers": 0
  },
- "looked_at": "2026-12-29T17:16:07.663624+00:00",
- "looks": 79,
+ "looked_at": "2026-12-29T19:46:15.503567+00:00",
+ "looks": 80,
  "covers_until": {
-  "requests": "2026-12-29T17:11:07.663624+00:00",
-  "stored_files": "2026-12-29T14:46:07.663624+00:00",
+  "requests": "2026-12-29T19:41:15.503567+00:00",
+  "stored_files": "2026-12-29T17:16:15.503567+00:00",
   "engine_addresses": "2026-12-29T14:00:00+00:00"
  },
  "alarm": false,
  "last_look": {
   "strangers_who_got_something": 0,
-  "refused": 355,
+  "refused": 311,
   "why": {},
   "answers_with_nothing_in_them": 0,
   "our_own_checks": 0
@@ -234,7 +234,7 @@
    "views": "GitHub shows this to the owner only",
    "clones": "GitHub shows this to the owner only"
   },
-  "our_own_runs_today": 333
+  "our_own_runs_today": 353
  },
  "corrected": [
   {

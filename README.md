@@ -1,10 +1,10 @@
 # Did a stranger get anything from JustHodl?
 
-**YES: 1247 answers went to strangers since the lock went on.** Last look: 2026-12-29 17:16 UTC. The lock went on at 2026-12-25 19:29 UTC.
+**YES: 1247 answers went to strangers since the lock went on.** Last look: 2026-12-29 19:46 UTC. The lock went on at 2026-12-25 19:29 UTC.
 
 | Day (UTC) | Strangers who got something | Refused | Tried the old pass and were refused |
 |---|---|---|---|
-| 2026-12-29 | 1247 | 5778 | 0 |
+| 2026-12-29 | 1247 | 6089 | 0 |
 | 2026-12-28 | 0 | 8293 | 0 |
 | 2026-12-27 | 0 | 16950 | 0 |
 | 2026-12-26 | 0 | 48598 | 0 |
