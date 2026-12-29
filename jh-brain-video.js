@@ -32,7 +32,7 @@
     return 'Working on it';
   }
   function tongue(c) { try { return new Intl.DisplayNames(['en'], { type: 'language' }).of(c) || c; } catch (e) { return c; } }
-  function how(v) { return v.translated ? 'translated into English from ' + tongue(v.translated) + (v.how === 'listened' ? ' on your computer' : v.by === 'channel' ? ' by the channel' : ' by YouTube') : v.how === 'listened' ? 'listened to on your computer' : v.auto ? 'YouTube’s automatic captions' : 'captions written by the channel'; }
+  function how(v) { return v.translated ? 'translated into English from ' + tongue(v.translated) + (v.how === 'listened' ? ' on your computer, roughly' : v.by === 'channel' ? ' by the channel' : ' by YouTube') : v.how === 'listened' ? 'listened to on your computer' : v.auto ? 'YouTube’s automatic captions' : 'captions written by the channel'; }
   // what his computer is doing about the checks right now, from the state it last sent (work), or '' when that is old
   function doing(w, videos, now) {
     if (!w || now - w.at > 25 * 60000) return '';
@@ -50,6 +50,7 @@
   var KIND = { number: 'number', name: 'name', ticker: 'ticker', words: 'turning word' };
   function checked(v, better) {
     var c = v.check, out = { cls: '', text: '', gaps: [] };
+    if (v.translated && v.how === 'listened') { out.text = 'Translated by ear by a small free model: good for the gist, not for exact words. Your AI leaves this video out.'; return out; }
     if (!c) { out.text = 'Not checked yet. JustHodl on your computer checks it by itself.'; return out; }
     var full = c.share === null || c.share === undefined ? '' : c.share >= 0.97 ? 'The text covers the whole video. ' : 'The text covers ' + Math.round(c.share * 100) + '% of the video. ';
     (c.gaps || []).forEach(function (g) { out.gaps.push('No words from ' + clock(g.from / 1000) + ' to ' + clock(g.to / 1000) + (g.heard > 20 ? ', though something is said there' : '')); });

@@ -241,5 +241,6 @@ test('words in another language are never kept: the video waits for an app that 
 });
 test('a translated video says so in its note, and is not held against its sound', async () => {
   const m = await load(), env = { USER_DATA: kvList() }; await put(env, { save: { ...V, translated: 'es', by: 'youtube', lang: 'en', segs: segs(5) } }); const [n] = await m.videoNotes(env, 'me');
-  assert.match(n.text, /, translated into English from Spanish\. What the video says/); assert.equal(n.words_from, "YouTube's English translation of a video in Spanish"); assert.equal(n.about.translated, 'es'); assert.deepEqual((await ask(env, 'GET', '', { q: PC })).doc.todo.ear, []);
+  assert.match(n.text, /, translated into English from Spanish\. What the video says/); assert.equal(n.words_from, "YouTube's English translation of a video in Spanish"); assert.equal(n.about.translated, 'es'); assert.equal(n.doubt, undefined);
+  await put(env, { save: { ...V, id: 'ears0000001', translated: 'es', how: 'listened', lang: 'en', segs: segs(5) } }); const e = (await m.videoNotes(env, 'me')).find((x) => x.video === 'ears0000001'); assert.match(e.words_from, /^translated from its sound on his computer, a video in Spanish/); assert.ok(e.doubt.length && e.doubt.every((d) => e.text.includes(d)), 'a rough translation by ear is there to read, and not to learn from'); assert.deepEqual((await ask(env, 'GET', '', { q: PC })).doc.todo.ear, []);
 });

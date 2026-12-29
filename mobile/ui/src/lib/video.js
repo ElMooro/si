@@ -14,6 +14,7 @@ export const about = (v) => [v.channel, day(v.published), v.seconds ? clock(v.se
 export const whole = (doc) => [doc.video.title, [doc.video.channel, day(doc.video.published)].filter(Boolean).join(', '), link(doc.video.id), '', doc.lines.map((l) => l[1]).join('\n')].join('\n');
 // Is it written down right? The same words as on the Brain page (jh-brain-video.js): what a second listener on his computer found.
 export function checked(v) {
+  if (v.translated && v.how === 'listened') return 'Translated by ear by a small free model: good for the gist, not for exact words. Your AI leaves this video out.';
   const c = v.check; if (!c) return 'Not checked yet. JustHodl on your computer checks it by itself.';
   const all = c.share == null ? '' : c.share >= 0.97 ? 'The text covers the whole video. ' : `The text covers ${Math.round(c.share * 100)}% of the video. `;
   if (c.level === 2 && c.agree < 0.5) return `Careful: a second listener heard only ${Math.round(c.agree * 100)}% of the words the same, so these captions may not be what is said.`;

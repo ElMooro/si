@@ -115,10 +115,11 @@ function checkOf(c, doubts, now, had) {
 // what each note carries for the AI's reader: `doubt`, the sentences to leave out (letter by letter as they stand in the text), and
 // `doubts`, the same places with their time, what was written and what the second reading heard. No `doubt` at all: not checked yet.
 export function marked(note, doubts, check) {
-  if (!check) return note;
-  const mine = doubts.filter((d) => note.text.includes(d.passage)), other = check.level === 2 && check.agree < 0.5;   // other: the second listener heard different words altogether, so no line of it is to be learned from
+  // a small free model that translates by ear gets the gist and loses words (seen in desktop-video.yml), so nothing is learned from it either
+  const rough = String(note.words_from || "").startsWith(TRANSLATED.listened); if (!check && !rough) return note;
+  const mine = doubts.filter((d) => note.text.includes(d.passage)), other = rough || (check.level === 2 && check.agree < 0.5);   // other: the second listener heard different words altogether, so no line of it is to be learned from
   const lines = other ? note.text.slice(note.text.indexOf("\n\n") + 2).split("\n").flatMap((l) => l.match(/[\s\S]{1,300}(?=\s|$)/g) || []).map((l) => l.trim()).filter(Boolean) : [];
-  return { ...note, doubt: [...new Set([...lines, ...mine.map((d) => d.passage)])], doubts: mine.map((d) => ({ at: d.at, said: d.said, maybe: d.maybe, kind: d.kind, why: d.why, sure: d.sure })), checked: check.at, compared: check.level === 2, agree: check.agree };
+  return { ...note, doubt: [...new Set([...lines, ...mine.map((d) => d.passage)])], doubts: mine.map((d) => ({ at: d.at, said: d.said, maybe: d.maybe, kind: d.kind, why: d.why, sure: d.sure })), ...(check ? { checked: check.at, compared: check.level === 2, agree: check.agree } : {}) };
 }
 const sourceOf = (v) => (v.how === "listened" ? "listened" : v.auto ? "auto" : "captions");
 
@@ -468,7 +469,7 @@ export async function brainVideos(request, env, url, { resolveIdentity, storeFor
   if (!english(ls.map((l) => l[1]).join(" "))) { await foreign(env, k, ix, s, now()); return say(200, { ok: true, held: "foreign" }); }
   const v = { id: s.id, title: str(s.title, 300) || s.id, channel: str(s.channel, 200), published: /^\d{4}-\d{2}-\d{2}$/.test(s.published) ? s.published : "", seconds: Math.max(0, Math.round(+s.seconds || 0)),
     lang: str(s.lang, 12), auto: !!s.auto, how: ["captions", "transcript list", "listened"].includes(s.how) ? s.how : "captions", saved: now(), words, ...(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(s.translated || "") && !/^en/.test(s.translated) ? { translated: s.translated, by: ["channel", "youtube", "dub"].includes(s.by) ? s.by : "youtube" } : {}), ...(ix.queue.some((q) => q.id === s.id) ? {} : s.from === "playlist" ? { from: "playlist" } : {}) };
-  const notes = notesOf(v, ls, v.saved);
+  const notes = notesOf(v, ls, v.saved).map((n) => marked(n, [], null));
   v.parts = notes.length;
   const doc = { video: v, lines: ls };
   await env.USER_DATA.put(k.one(v.id), JSON.stringify(doc));
