@@ -29,7 +29,7 @@ jobs:
           file "$RUNNER_TEMP/speech.wav"
           JH_SPEECH="$RUNNER_TEMP/speech.wav" JH_SPEECH_SAYS="your country can do for you,what you can do" JH_VIDEO_WRITER=real xvfb-run -a node_modules/electron/dist/electron --no-sandbox e2e/video.e2e.cjs 2>&1 | grep -v ERROR: | tee video.log
           grep -q "none left open" video.log && ! grep -q '^FAIL' video.log
-      - name: Speech in Spanish is written out in English (roughly: the small model gets about the gist)
+      - name: Speech in Spanish is written out in English, roughly
         if: matrix.better == '0'
         run: |
           sudo apt-get install -y -q espeak-ng ffmpeg > /dev/null
