@@ -61,6 +61,32 @@ export function lines(segs) {
   return out;
 }
 
+// ---- in English, and only what was said (Khalid, 2026-12-28: "All notes should be in english", with a photo of a note in another language and of
+// one with the row times between its words). YouTube gives a video it dubbed itself automatic captions in every language, and its written transcript says
+// each row's time in words for a screen reader. The apps leave both out themselves now; this is for an older app, and for the notes from before.
+const SAYS_TIME = String.raw`(?:(\d+) hours?(?:, ?| |$))?(?:(\d+) minutes?(?:, ?| |$))?(?:(\d+) seconds?(?: |$))?`;
+const timeOf = (m) => (m && (m[1] || m[2] || m[3]) ? ((+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0)) : -1);
+const ENGLISH = new Set("the and to of that it you for with are this was be not have they your if but or what we do from it's don't you're that's".split(" "));
+export function english(text) {
+  const t = String(text || "").toLowerCase().replace(/’/g, "'"), all = (t.match(/\p{L}/gu) || []).length, latin = (t.match(/[a-z]/g) || []).length;
+  if (!all || latin < all * 0.9) return false;
+  const w = t.match(/[a-z']+/g) || []; return w.length < 40 || w.filter((x) => ENGLISH.has(x)).length >= w.length * 0.12;
+}
+// one row of the transcript: "7 seconds far fewer" at 0:07 -> "far fewer"; the same words at another time are the speaker's
+export function unsaid(ms, text) { const m = new RegExp("^" + SAYS_TIME).exec(String(text || "").trim()), at = timeOf(m); return at >= 0 && at === Math.floor(ms / 1000) ? String(text).trim().slice(m[0].length) : text; }
+// the same in lines put together before: each label's time lies between its line's and the next one's, and they only go up. -> null when there are none
+export function mended(ls, seconds) {
+  let last = -1, n = 0; const re = new RegExp("(?<![\\w$.,:-])" + SAYS_TIME, "g");
+  const out = ls.map(([at, text], i) => {
+    const from = Math.floor(at / 1000), to = i + 1 < ls.length ? Math.floor(ls[i + 1][0] / 1000) : Math.max(from, seconds || 1e9);
+    return [at, text.replace(re, (m, h, mi, s) => { const v = timeOf([m, h, mi, s]); if (v < from || v > to || v <= last) return m; last = v; n++; return ""; }).replace(/\s+/g, " ").trim()];
+  });
+  return n >= 3 && n * 60 >= (ls[ls.length - 1][0] - ls[0][0]) / 1000 ? { lines: out.filter((l) => l[1]), n } : null;
+}
+const tongue = (code) => { try { return new Intl.DisplayNames(["en"], { type: "language" }).of(code) || code; } catch (_) { return code; } };
+const TRANSLATED = { channel: "English captions the channel wrote for a video in ", youtube: "YouTube's English translation of a video in ", dub: "YouTube's English dub of a video in ", listened: "translated from its sound on his computer, a video in " };
+const sourceSays = (v) => (v.translated ? TRANSLATED[v.how === "listened" ? "listened" : v.by || "youtube"] + tongue(v.translated) : SOURCES[sourceOf(v)]);
+
 // ---- is it written down right? (Khalid, 2026-12-27: "Same for youtube transcript make sure its accurate . Accuracy is very very
 // important there. Bcs my financial ai can learn a lot from my brain notes") The app on his computer listens to the sound as a second
 // reading and says where the two differ on a number, a name, a ticker or a word that turns a sentence round. Each place is kept beside
@@ -98,7 +124,7 @@ const sourceOf = (v) => (v.how === "listened" ? "listened" : v.auto ? "auto" : "
 
 // 2026-12-28 (Khalid: "make.sure they are saved one by ine with the title of the video first"): a note starts with the video's title, alone on its
 // line; whose words they are comes under it. A long video is several notes, each with the title. Notes from before get the same start when they are read.
-const headOf = (a) => a.title + "\nVideo by " + (a.channel || "an unknown channel") + (a.published ? ", " + a.published : "") + (a.parts > 1 ? ", part " + a.part + " of " + a.parts : "") + ". What the video says, not Khalid’s own words.";
+const headOf = (a) => a.title + "\nVideo by " + (a.channel || "an unknown channel") + (a.published ? ", " + a.published : "") + (a.parts > 1 ? ", part " + a.part + " of " + a.parts : "") + (a.translated ? ", translated into English from " + tongue(a.translated) : "") + ". What the video says, not Khalid’s own words.";
 export function titled(n) {
   const t = String(n.text || ""), end = t.indexOf("\n\n"), first = end < 0 ? t : t.slice(0, end);
   return n.about && n.about.title && /^Video: “[^\n]* What the video says, not Khalid’s own words\.$/.test(first) ? { ...n, text: headOf(n.about) + t.slice(first.length) } : n;
@@ -113,8 +139,8 @@ export function notesOf(v, ls, created) {
   if (cur.length) parts.push(cur);
   return parts.map((p, i) => ({
     id: "yt-" + v.id + "-" + (i + 1), kind: "video", cat: "video", pinned: !!v.pinned, created: created + i,
-    source: "YouTube: " + (v.channel || "unknown channel"), video: v.id, words_from: SOURCES[sourceOf(v)], about: { title: v.title, channel: v.channel, published: v.published, part: i + 1, parts: parts.length },
-    text: headOf({ title: v.title || v.id, channel: v.channel, published: v.published, part: i + 1, parts: parts.length }) + "\n\n" + p.join("\n"),
+    source: "YouTube: " + (v.channel || "unknown channel"), video: v.id, words_from: sourceSays(v), about: { title: v.title, channel: v.channel, published: v.published, part: i + 1, parts: parts.length, ...(v.translated ? { translated: v.translated } : {}) },
+    text: headOf({ title: v.title || v.id, channel: v.channel, published: v.published, part: i + 1, parts: parts.length, translated: v.translated }) + "\n\n" + p.join("\n"),
   }));
 }
 
@@ -135,11 +161,12 @@ async function shelve(env, k, change) {
 // ---------- when a single link is tried again ----------
 // 0: not again. What is over in a while (adverts, a page that did not open) after one hour, then two, four …, six times in all; the rest as before, three times, six hours apart.
 const SHUT = new Set(["private", "members", "age", "words", "address", "refused", "stopped"]), SOON = new Set(["advert", "load", "captions", "stuck", "step", "fault", "bot"]);
-export function again(q) {
+export function again(q, en = false) {
+  if (q.kind === "foreign") return en ? 1 : 0;                                               // an app that takes the English words itself has it at once
   if (!q.tried || q.kind === "silent") return 1; if (SHUT.has(q.kind)) return 0; const n = q.tries || 1;
   return SOON.has(q.kind) ? (n >= 6 ? 0 : q.tried + (q.kind === "bot" ? 6 : Math.min(12, 2 ** (n - 1))) * 3600e3) : n >= 3 ? 0 : q.tried + 6 * 3600e3;
 }
-const queued = (ix) => ix.queue.map((q) => ({ ...q, next: again(q) }));
+const queued = (ix, en) => ix.queue.map((q) => ({ ...q, next: again(q, en) }));
 // ---------- his playlists ----------
 const NEVER = new Set(["private", "members", "age", "words", "refused", "removed", "gone"]), MONTH = 30 * 86400, MOST_LISTS = 200, MOST_ITEMS = 20000, AWAKE = 15 * 60e3;
 const listsOf = async (env, k) => { const d = await read(env, k.lists, {}); return { at: +d.at || 0, lists: Array.isArray(d.lists) ? d.lists : [] }; };
@@ -151,7 +178,7 @@ function stateOf(id, title, has, fails, now) {
   if (!title) return "gone";
   if (!f) return "waiting";
   if (NEVER.has(f.kind)) return "failed";
-  if (f.kind === "silent") return "listen";
+  if (f.kind === "silent") return "listen"; if (f.kind === "foreign") return "later";
   return (f.tries || 0) >= 3 ? "failed" : now - f.at < 12 * 3600e3 ? "later" : "waiting";
 }
 async function countLists(env, k, ix, now) {
@@ -172,7 +199,7 @@ async function nextOf(env, k, ix, now, me = null, seen = {}) {
   const docs = await Promise.all(on.map((l) => (l.kept ? read(env, k.list(l.id), null) : null)));
   docs.forEach((d, i) => {
     const mine = []; if (d && d.items) known[on[i].id] = d.items.slice(0, 30).map((x) => x[0]);
-    for (const [id, title, , published] of (d && d.items) || []) { const s = stateOf(id, title, has, fails, now); if ((s === "waiting" || s === "listen") && !wait.has(id) && !all.has(id)) { all.add(id); mine.push({ id, title, published, listen: s === "listen" }); } }
+    for (const [id, title, , published] of (d && d.items) || []) { let s = stateOf(id, title, has, fails, now); if (s === "later" && me && me.en && fails.by[id].kind === "foreign") s = "waiting"; if ((s === "waiting" || s === "listen") && !wait.has(id) && !all.has(id)) { all.add(id); mine.push({ id, title, published, listen: s === "listen" }); } }
     if (on[i].channel) turns.push(mine); else own.push(...mine);
   });
   own.sort((a, b) => (b.published > a.published ? 1 : b.published < a.published ? -1 : 0));
@@ -188,7 +215,7 @@ async function nextOf(env, k, ix, now, me = null, seen = {}) {
 // the same minute can lose a line; every video has a key of its own, so what is missing is put back a few times a day.
 async function device(env, k, url, ix, now, keep) {
   const pc = url.searchParams.get("app"); if (!/^[a-z0-9]{4,16}$/.test(pc || "")) return null;
-  const me = { pc, kind: url.searchParams.get("kind") === "phone" ? "phone" : "laptop" }, d = await read(env, k.seen, {}), by = d.by || {}, had = by[pc];
+  const me = { pc, kind: url.searchParams.get("kind") === "phone" ? "phone" : "laptop", en: url.searchParams.get("en") === "1" }, d = await read(env, k.seen, {}), by = d.by || {}, had = by[pc];
   const did = str(url.searchParams.get("did"), 40).replace(/[^a-z0-9 -]/g, "");                 // what the last visit did not finish ("list stopped 20s"): no title, no address
   let write = !had || now - had.at > 4 * 60e3 || (had.did || "") !== did;
   if (env.USER_DATA.list && now - (d.swept || 0) > 6 * 3600e3) {
@@ -204,7 +231,7 @@ async function device(env, k, url, ix, now, keep) {
 const rowOf = (v) => { const c = v.check; return c ? { ...v, check: { at: c.at, level: c.level, tries: c.tries, doubts: c.doubts, agree: c.agree, share: c.share } } : v; };
 const lastSeen = (by) => { const o = {}; for (const x of Object.values(by || {})) if (!o[x.kind] || x.at > o[x.kind].at) o[x.kind] = { at: x.at, v: x.v, ...(x.did ? { did: x.did } : {}) }; return o; };
 // which videos still want a check: the ones never looked at, and the next to be listened to (pasted ones first; three tries, hours apart)
-const todoOf = (ix, now) => ({ check: ix.videos.filter((v) => !v.check).slice(0, 40).map((v) => v.id), ear: ix.videos.filter((v) => !(v.check && v.check.level === 2) && (!v.check || !v.check.tries || (v.check.tries < 3 && now - v.check.at > 6 * 3600e3)) && /^en|^$/.test(String(v.lang || "").toLowerCase())).sort((a, b) => !!a.from - !!b.from).slice(0, 3).map(({ id, from, lang, check }) => ({ id, from, lang, check })) });
+const todoOf = (ix, now) => ({ check: ix.videos.filter((v) => !v.check).slice(0, 40).map((v) => v.id), ear: ix.videos.filter((v) => !v.translated && !(v.check && v.check.level === 2) && (!v.check || !v.check.tries || (v.check.tries < 3 && now - v.check.at > 6 * 3600e3)) && /^en|^$/.test(String(v.lang || "").toLowerCase())).sort((a, b) => !!a.from - !!b.from).slice(0, 3).map(({ id, from, lang, check }) => ({ id, from, lang, check })) });
 // Google's own service, with the key his sign-in just gave. A key of an hour, never written down, and never in an answer or a log.
 class Said extends Error { constructor(kind, words) { super(words); this.kind = kind; } }
 async function google(ask, token, path, query) {
@@ -310,13 +337,18 @@ async function playlists(b, env, k, ix, say, now, ask) {
 // for GET /brain: his notes, and the videos after them. A fault here never costs him his own notes.
 export async function videoNotes(env, who) { try { const n = await read(env, keys(who).shelf, []); return Array.isArray(n) ? n.map(titled) : []; } catch (_) { return []; } }
 export const isVideoNote = (id) => /^yt-[A-Za-z0-9_-]{11}-\d+$/.test(String(id || ""));
-async function drop(env, k, id) {
+// words that came in another language are not kept: the video waits for an app that takes the English ones
+async function foreign(env, k, ix, v, now) {
+  const why = "It came in another language. The newest JustHodl app writes it out in English.", q = ix.queue.find((x) => x.id === v.id);
+  if (q || v.from !== "playlist") { ix.queue = [{ ...(q || { id: v.id, asked: now }), title: str(v.title, 200), why, kind: "foreign", tried: now, tries: 0 }, ...ix.queue.filter((x) => x.id !== v.id)].slice(0, 200); await env.USER_DATA.put(k.index, JSON.stringify(ix)); } else await failed(env, k, v.id, { kind: "foreign", why }, now);
+}
+async function drop(env, k, id, his = true) {
   const ix = await index(env, k);
   ix.videos = ix.videos.filter((v) => v.id !== id); ix.queue = ix.queue.filter((v) => v.id !== id);
   await env.USER_DATA.put(k.index, JSON.stringify(ix));
   await shelve(env, k, (n) => n.filter((x) => x.video !== id));
   await env.USER_DATA.delete(k.one(id));
-  if ((await listsOf(env, k)).lists.length) await failed(env, k, id, { kind: "removed", why: "You took it out of your brain." }, Date.now());   // a ticked playlist must not bring it back
+  if (his && (await listsOf(env, k)).lists.length) await failed(env, k, id, { kind: "removed", why: "You took it out of your brain." }, Date.now());   // a ticked playlist must not bring it back
 }
 // a save, a pin or a delete of a video's note coming in on /brain. -> true when something was a video's
 export async function takeVideoWrites(env, who, body) {
@@ -361,7 +393,7 @@ export async function brainVideos(request, env, url, { resolveIdentity, storeFor
     }
     if (id === null) {
       const ix = await index(env, k), t = now(), dev = await device(env, k, url, ix, t, () => env.USER_DATA.put(k.index, JSON.stringify(ix))), by = dev ? dev.by : (await read(env, k.seen, {})).by || {}, from = Math.max(0, parseInt(url.searchParams.get("videos"), 10) || 0);
-      return say(200, { ...ix, queue: queued(ix), videos: ix.videos.slice(from, from + ROWS), total: ix.videos.length, seen: lastSeen(by), work: await read(env, k.work, null), ...(dev ? { todo: todoOf(ix, t) } : {}), next: await nextOf(env, k, ix, t, dev && dev.me, by).catch(() => null) });
+      return say(200, { ...ix, queue: queued(ix, !!(dev && dev.me.en)), videos: ix.videos.slice(from, from + ROWS), total: ix.videos.length, seen: lastSeen(by), work: await read(env, k.work, null), ...(dev ? { todo: todoOf(ix, t) } : {}), next: await nextOf(env, k, ix, t, dev && dev.me, by).catch(() => null) });
     }
     if (!ID.test(id)) return say(400, { error: "that is not a video" });
     const doc = await read(env, k.one(id), null);
@@ -405,12 +437,22 @@ export async function brainVideos(request, env, url, { resolveIdentity, storeFor
     await env.USER_DATA.put(k.one(id), JSON.stringify(doc));
     await shelve(env, k, (all) => all.map((x) => {
       if (x.video !== id) return x;
-      const y = marked({ ...x, words_from: SOURCES[sourceOf(doc.video)] }, doubts, check);
+      const y = marked({ ...x, words_from: sourceSays(doc.video) }, doubts, check);
       // the notes' reader looks at a note again only when it is newer, so one whose marks changed gets a new time
       return JSON.stringify(y.doubt) === JSON.stringify(x.doubt || []) ? y : { ...y, created: check.at + ((x.about && x.about.part) || 1) - 1 };
     }));
     await keep(); await env.USER_DATA.delete(k.work);
     return say(200, { ok: true, check, doubts });
+  }
+  if ("redo" in b) {                                                                          // is a saved video in English and free of the spoken times? what is wrong is mended here, or written out again by one of his devices
+    const id = String(b.redo), doc = ID.test(id) ? await read(env, k.one(id), null) : null; if (!doc) return say(404, { error: "not written out yet" });
+    if (!english(doc.lines.map((l) => l[1]).join(" "))) { await drop(env, k, id, false); await foreign(env, k, await index(env, k), doc.video, now()); return say(200, { ok: true, state: "again" }); }
+    const m = doc.video.how === "listened" ? null : mended(doc.lines, doc.video.seconds); if (!m) return say(200, { ok: true, state: "clean" });
+    const t = now(), { check, ...v } = doc.video, had = new Map((await read(env, k.shelf, [])).filter((n) => n.video === id).map((n) => [n.id, n]));
+    Object.assign(v, { words: m.lines.reduce((n, l) => n + l[1].split(" ").length, 0), noted: t }); v.parts = notesOf(v, m.lines, t).length;
+    const mine = Object.fromEntries(Object.entries(doc.mine || {}).map(([p, x]) => [p, { pinned: x.pinned }])), next = { video: v, lines: m.lines, ...(doc.mine ? { mine } : {}) };
+    await env.USER_DATA.put(k.one(id), JSON.stringify(next)); await shelve(env, k, (all) => [...notesFrom(next).map((n) => ({ ...n, pinned: n.pinned || !!(had.get(n.id) || {}).pinned })), ...all.filter((x) => x.video !== id)]);
+    ix.videos = ix.videos.map((x) => (x.id === id ? v : x)); await keep(); return say(200, { ok: true, state: "mended", labels: m.n });
   }
   const pl = await playlists(b, env, k, ix, say, now(), ask); if (pl) return pl;
   const s = b.save;
@@ -420,11 +462,12 @@ export async function brainVideos(request, env, url, { resolveIdentity, storeFor
     if (!ix.videos.some((v) => v.id === s.id)) ix.videos = [rowOf(had.video), ...ix.videos]; else if (!ix.queue.some((q) => q.id === s.id)) return say(200, { ...had, already: true });
     ix.queue = ix.queue.filter((q) => q.id !== s.id); await keep(); return say(200, { ...had, already: true });
   }
-  const ls = lines(s.segs);
+  const ls = lines(s.how === "listened" || !Array.isArray(s.segs) ? s.segs : s.segs.map((x) => (Array.isArray(x) ? [x[0], x[1], unsaid(+x[0] || 0, x[2])] : x)));
   const words = ls.reduce((n, l) => n + l[1].split(" ").length, 0);
   if (words < 5) return say(422, { error: "there are no words in this video" });
+  if (!english(ls.map((l) => l[1]).join(" "))) { await foreign(env, k, ix, s, now()); return say(200, { ok: true, held: "foreign" }); }
   const v = { id: s.id, title: str(s.title, 300) || s.id, channel: str(s.channel, 200), published: /^\d{4}-\d{2}-\d{2}$/.test(s.published) ? s.published : "", seconds: Math.max(0, Math.round(+s.seconds || 0)),
-    lang: str(s.lang, 12), auto: !!s.auto, how: ["captions", "transcript list", "listened"].includes(s.how) ? s.how : "captions", saved: now(), words, ...(ix.queue.some((q) => q.id === s.id) ? {} : s.from === "playlist" ? { from: "playlist" } : {}) };
+    lang: str(s.lang, 12), auto: !!s.auto, how: ["captions", "transcript list", "listened"].includes(s.how) ? s.how : "captions", saved: now(), words, ...(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(s.translated || "") && !/^en/.test(s.translated) ? { translated: s.translated, by: ["channel", "youtube", "dub"].includes(s.by) ? s.by : "youtube" } : {}), ...(ix.queue.some((q) => q.id === s.id) ? {} : s.from === "playlist" ? { from: "playlist" } : {}) };
   const notes = notesOf(v, ls, v.saved);
   v.parts = notes.length;
   const doc = { video: v, lines: ls };

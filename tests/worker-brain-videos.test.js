@@ -212,3 +212,33 @@ test('a phone put away in the middle: the first rows of a list are kept at once,
   await put(env, { page: { id: UU, items: rows('f', 1, 300) } }, at(1e9 + 1)); n = (await ask(env, 'GET', '', { q: PHONE + '&did=', ...at(1e9 + 2) })).doc; assert.equal(n.next.n, 300); assert.equal(n.next.look.length, 0); assert.equal(n.seen.phone.did, undefined);
   const l = (await ask(env, 'GET', '', { q: '?lists=1', ...at(1e9) })).doc.lists[0]; assert.deepEqual([l.title, l.n], ['Fed Guy', 300]);
 });
+// ---------- "All notes should be in english" (Khalid, 2026-12-28), and no spoken times between the words ----------
+const SAID = ['This is a made-up talk for the test, and it is about a bakery. The baker says that you have', 'far fewer loaves than you think. Look at what they do with the oven, the flour and the yeast,', 'and you see that they have not been weighing it, so', 'the bread was flat last week. Wait 20 seconds and look at the dough again. From all of this', 'we learn that a good baker is not in a hurry.'];
+const AT = [0, 7, 16, 24, 91], LABEL = ['0 seconds', '7 seconds', '16 seconds', '24 seconds', '1 minute, 31 seconds'], AR = 'هذا نص مكتوب للاختبار فقط عن خباز في القرية يخبز الخبز كل صباح ثم يبيعه للناس في السوق';
+const panel = AT.map((t, i) => [t * 1000, 0, LABEL[i] + ' ' + SAID[i]]);
+test('an older app sends the transcript with each row\'s time in words: only what was said is kept, and a time somebody really says stays', async () => {
+  const m = await load(), env = { USER_DATA: kv() }; await put(env, { save: { ...V, how: 'transcript list', segs: panel } });
+  const text = JSON.parse(env.USER_DATA.m.get('bvid:me:' + V.id)).lines.map((l) => l[1]).join(' '); assert.equal(text, SAID.join(' '));
+  assert.equal(m.unsaid(7000, '7 seconds far fewer'), 'far fewer'); assert.equal(m.unsaid(9000, '7 seconds later it rose'), '7 seconds later it rose'); assert.equal(m.unsaid(3661000, '1 hour, 1 minute, 1 second and up'), 'and up'); assert.equal(m.unsaid(120000, '2 minutes it is'), 'it is'); assert.equal(m.unsaid(5000, 'five'), 'five');
+});
+test('a note saved with the times in it is mended where it stands, with a new time for the AI; a clean one is left alone', async () => {
+  const m = await load(), env = { USER_DATA: kv() }, bad = m.lines(panel); assert.match(bad.map((l) => l[1]).join(' '), /you have 7 seconds far fewer/);
+  await put(env, { save: { ...V, how: 'transcript list', segs: segs(5) } }, { now: () => 100 }); const doc = JSON.parse(env.USER_DATA.m.get('bvid:me:' + V.id)); env.USER_DATA.m.set('bvid:me:' + V.id, JSON.stringify({ ...doc, lines: bad, mine: { 1: { pinned: true } } }));
+  const r = (await put(env, { redo: V.id }, { now: () => 900 })).doc; assert.deepEqual([r.state, r.labels], ['mended', 5]);
+  const [n] = await m.videoNotes(env, 'me'); assert.ok(n.text.endsWith(SAID.join(' ')) || n.text.replace(/\n/g, ' ').endsWith(SAID.join(' ')), n.text); assert.equal(n.created, 900); assert.equal(n.pinned, true); assert.equal(n.doubt, undefined, 'it is checked again');
+  assert.equal((await put(env, { redo: V.id })).doc.state, 'clean');
+});
+test('words in another language are never kept: the video waits for an app that takes the English ones, and one saved before goes back on the list', async () => {
+  const m = await load(), env = { USER_DATA: kvList() }, id = 'arab0000001', ar = [[0, 5, AR], [5000, 5, AR]]; assert.equal(m.english(AR), false); assert.equal(m.english(SAID.join(' ')), true); assert.equal(m.english('El panadero del pueblo abre su tienda cada mañana y la gente compra porque el olor del pan llega hasta la plaza, pero la verdad es que los niños siempre esperan en la puerta para probar los dulces que todavía están calientes '.repeat(2)), false);
+  await put(env, { addlist: 'PLabcdefghij123' }); await put(env, { page: { id: 'PLabcdefghij123', title: 'x', items: [[id, 'A made-up title', '', 60], ...rows('f', 1, 2)] } });
+  assert.equal((await put(env, { save: { ...V, id, from: 'playlist', lang: 'ar', auto: true, segs: ar } })).doc.held, 'foreign'); assert.deepEqual(await m.videoNotes(env, 'me'), []);
+  const ids = async (q) => (await ask(env, 'GET', '', { q })).doc.next.items.map((x) => x.id); assert.ok(!(await ids(PC)).includes(id), 'the older app leaves it'); assert.equal((await ids(PC + '&en=1'))[0], id);
+  await put(env, { save: { ...V, id, from: 'playlist', segs: segs(5) } }); assert.equal((await m.videoNotes(env, 'me')).length, 1);
+  // one of his own links, saved in Arabic before
+  await put(env, { save: { ...V, segs: segs(5) } }); const doc = JSON.parse(env.USER_DATA.m.get('bvid:me:' + V.id)); env.USER_DATA.m.set('bvid:me:' + V.id, JSON.stringify({ ...doc, lines: [[0, AR]] }));
+  assert.equal((await put(env, { redo: V.id })).doc.state, 'again'); const q = async (x) => (await ask(env, 'GET', '', { q: x })).doc; assert.equal((await q(PC)).queue[0].next, 0); assert.equal((await q(PC + '&en=1')).queue[0].next, 1); assert.equal((await q(PC)).videos.some((v) => v.id === V.id), false); assert.ok(!(await m.videoNotes(env, 'me')).some((n) => n.video === V.id));
+});
+test('a translated video says so in its note, and is not held against its sound', async () => {
+  const m = await load(), env = { USER_DATA: kvList() }; await put(env, { save: { ...V, translated: 'es', by: 'youtube', lang: 'en', segs: segs(5) } }); const [n] = await m.videoNotes(env, 'me');
+  assert.match(n.text, /, translated into English from Spanish\. What the video says/); assert.equal(n.words_from, "YouTube's English translation of a video in Spanish"); assert.equal(n.about.translated, 'es'); assert.deepEqual((await ask(env, 'GET', '', { q: PC })).doc.todo.ear, []);
+});
