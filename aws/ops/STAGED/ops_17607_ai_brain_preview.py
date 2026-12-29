@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "aws" / "ops"), str(ROOT / "aws/ops/checks")]
 NAME, FIX = "ops_17607_ai_brain_preview", ROOT / "tests/fixtures/ai-progress"
 KEYS = ("data/market-ai/progress.json", "data/market-ai.json", "data/market-ai/school.json", "data/market-ai/school-history.json")
-PARTS = ("s-brain",)
+PARTS = ("s-next", "s-grades", "s-misses", "s-brain")
 
 
 def main():

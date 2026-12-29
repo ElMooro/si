@@ -55,5 +55,11 @@ done = S.get(S.PRIV + "school/grades.json", S.PRIVATE) or {}
 rows = done.get("rows") if "rows" in done else done
 for k, r in sorted((rows or {}).items())[:200]:
     say("GRADE", k, {a: r.get(a) for a in ("p", "base", "y", "x", "z", "to", "st", "tr")}, MS.right(r))
+kept = S.get_npz("market-ai/kept/inputs.npz") or {}
+for k in ("SPY", "QQQ", "IWM", "EEM", "TLT", "HYG", "GOLD", "OIL", "DXY", "BTC", "IEF"):
+    say("PRICE", k, [(int(d), float(c)) for d, c in zip(kept["d|" + k][-5:], kept["c|" + k][-5:])] if "d|" + k in kept else None)
+br = (d.get("claims") or {}).get("brain") or {}
+say("BRAIN", json.dumps({k: v for k, v in br.items() if not isinstance(v, list)})[:4000])
+say("BRAIN LISTS", {k: len(v) for k, v in br.items() if isinstance(v, list)})
 print(len(rows or {}), "grades")
 print(sealed_report.seal("\n".join(OUT), CERT))
