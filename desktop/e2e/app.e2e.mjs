@@ -1997,6 +1997,22 @@ try {
     const tq = await until(async () => { const n = await shell.locator('#tabs .tab .tq .px').count(); return n ? await shell.locator('#tabs .tab .tq').first().textContent() : null; }, 90000, 2000);
     report.tabQuote = tq;
     check('chart tabs show the live price and day change', !!tq && /\d/.test(tq), tq);
+    { // Khalid, 2026-12-29: "All the tabs on top that are opened as chart should show the price change" — ten chart tabs:
+      // stocks and a fund, coins, indexes, a currency and FRED series, each tab showing its change in the background too.
+      const want = ['QQQ', 'GLD', 'BTC-USD', 'ETH-USD', 'PEPE-USD', '^TNX', '^GSPC', 'EURUSD=X', 'FRED:DGS10', 'FRED:UNRATE'];
+      const before = new Set((await T((t) => t.tabs())).tabs.map(x => x.id));
+      for (const sym of want) { await T((t, s) => t.newChartTab(s), sym).catch(() => {}); await sleep(1500); }
+      const read = () => shell.evaluate(() => [...document.querySelectorAll('#tabs .tab')].map(el => ({ sym: (el.querySelector('.sym') || {}).textContent || '', pc: (el.querySelector('.tq .pc') || {}).textContent || '', px: (el.querySelector('.tq .px') || {}).textContent || '', two: !!el.querySelector('.t.t2'), w: el.offsetWidth })).filter(x => x.sym));
+      const all = await until(async () => { const r = await read(); const mine = r.filter(x => want.includes(x.sym)); return mine.length >= want.length && mine.every(x => x.pc) ? r : null; }, 150000, 5000);
+      const seen = all || await read();
+      report.tabChanges = seen.map(x => `${x.sym}: ${x.pc || 'no change'} ${x.px} (${x.w}px${x.two ? ', two lines' : ''})`);
+      const mine = seen.filter(x => want.includes(x.sym));
+      check('every open chart tab shows its change, in the background too (stock, fund, coin, index, currency, FRED)', mine.length >= want.length && mine.every(x => x.pc), report.tabChanges);
+      check('background chart tabs show the change on a second line that fits the tab', mine.filter(x => x.two).length >= want.length - 1, report.tabChanges);
+      await windowShot('20-tab-changes');
+      for (const t of (await T((t) => t.tabs())).tabs) if (!before.has(t.id) && !t.pinned) await T((tt, id) => tt.closeTab(id), t.id).catch(() => {});
+      await sleep(1000);
+    }
 
     // ---- Headlines for the stock on the chart, from the news engine ----
     const nvB = await until(async () => { const b = await T((t) => t.brief()); return b && b.symbol === 'NVDA' && Array.isArray(b.news) ? b : null; }, 20000, 1000);

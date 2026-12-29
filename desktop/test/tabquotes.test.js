@@ -25,3 +25,32 @@ test('TabQuotes: one quotes request for stocks, Yahoo bars for an index, change 
   assert.strictEqual(urls.filter(u => u.includes('yf-ohlc')).length, 1, 'Yahoo read at most every 5 minutes');
   assert.strictEqual(changes, 1);
 });
+
+test('fromSeries: percent series give a change in points, others in %, with the reading date', () => {
+  const { fromSeries } = require('../src/main/tabquotes');
+  assert.deepStrictEqual(fromSeries({ unit: 'Percent', obs: [['2026-12-24', 4.9], ['2026-12-26', 4.95]] }), { px: 4.95, asOf: '2026-12-26', basis: 'obs', chgPts: 0.05 });
+  assert.deepStrictEqual(fromSeries({ unit: 'Thousands of Persons', obs: [['2026-10-01', 200], ['2026-11-01', 202], ['2026-12-01', null]] }), { px: 202, asOf: '2026-11-01', basis: 'obs', chgPct: 1 });
+  assert.strictEqual(fromSeries({ obs: [] }), null);
+});
+
+test('TabQuotes: a FRED tab and a coin the live route misses twice both get a change from /series', async () => {
+  let t = 1e12;
+  const urls = [];
+  const tq = new TabQuotes({
+    proxy: 'P', symbols: () => ['FRED:DGS10', 'PEPE-USD'], onChange: () => {}, now: () => t,
+    fetchJson: async (u) => {
+      urls.push(u);
+      if (u.includes('yf-ohlc')) return { bars: [] };
+      if (u.includes('fred%3ADGS10')) return { unit: 'Percent', obs: [['2026-12-24', 4.9], ['2026-12-26', 4.95]] };
+      if (u.includes('series?id=PEPE-USD')) return { unit: 'USD', obs: [['2026-12-27', 0.00001], ['2026-12-28', 0.000011]] };
+      return null;
+    },
+  });
+  await tq.check();
+  assert.strictEqual(tq.get('FRED:DGS10').chgPts, 0.05);
+  assert.ok(urls.some(u => u.includes('/series?id=fred%3ADGS10')));
+  assert.strictEqual(tq.get('PEPE-USD').chgPct, 10, 'a coin Yahoo misses is read from /series in the same round');
+  const n = urls.filter(u => u.includes('fred%3ADGS10')).length;
+  t += 10 * 60 * 1000; await tq.check();
+  assert.strictEqual(urls.filter(u => u.includes('fred%3ADGS10')).length, n, 'series read at most every 30 minutes');
+});

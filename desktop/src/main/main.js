@@ -91,7 +91,7 @@ let dayMovers = null;
 // Each chart tab carries its symbol's last price and day change (q), like TradingView's tabs.
 function withQuotes(s) {
   if (!tabQuotes || !s || !s.tabs) return s;
-  return { ...s, tabs: s.tabs.map(t => { const q = t.symbol ? tabQuotes.get(cleanSymbol(t.symbol)) : null; return q ? { ...t, q: { px: q.px, chgPct: q.chgPct } } : t; }) };
+  return { ...s, tabs: s.tabs.map(t => { const q = t.symbol ? tabQuotes.get(cleanSymbol(t.symbol)) : null; return q ? { ...t, q: { px: q.px, chgPct: q.chgPct, chgPts: q.chgPts == null ? null : q.chgPts, basis: q.basis || 'day', asOf: q.asOf || '' } } : t; }) };
 }
 function tabSymbols() {
   if (!tabs) return [];
@@ -579,7 +579,7 @@ function startTabs(ses, xSes) {
   tabs = new Tabs({
     win, session: ses, xSession: xSes, pagePreload: PRELOAD_PAGE, offlineFile: path.join(RENDERER, 'offline.html'),
     store, homeUrl, getBounds: pageBounds, log,
-    onState: (s) => { send('tabs', withQuotes(s)); followChartSymbol(); },
+    onState: (s) => { send('tabs', withQuotes(s)); followChartSymbol(); if (tabQuotes) tabQuotes.nudge(); },
     onKey: (input) => handleKey(input, 'page'),
     onSignIn: () => { if (link) link.ask(); },
   });

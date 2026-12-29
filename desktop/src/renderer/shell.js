@@ -1190,13 +1190,29 @@ function markActive() {
 function tabQuoteHtml(q) {
   if (!q || q.px == null) return '';
   const a = Math.abs(q.px), px = q.px.toFixed(a >= 1 ? 2 : a >= 0.01 ? 4 : 6);
-  if (q.chgPct == null) return `<span class="tq"><span class="px">${esc(px)}</span></span>`;
-  const cls = q.chgPct > 0 ? 'up' : q.chgPct < 0 ? 'dn' : '';
-  return `<span class="tq ${cls}"><span class="ar">${q.chgPct > 0 ? '▲' : q.chgPct < 0 ? '▼' : '•'}</span><span class="px">${esc(px)}</span><span class="pc">${q.chgPct > 0 ? '+' : q.chgPct < 0 ? '−' : ''}${Math.abs(q.chgPct).toFixed(2)}%</span></span>`;
+  const ch = q.chgPct != null ? q.chgPct : q.chgPts;
+  if (ch == null) return `<span class="tq"><span class="px">${esc(px)}</span></span>`;
+  const cls = ch > 0 ? 'up' : ch < 0 ? 'dn' : '';
+  const sg = ch > 0 ? '+' : ch < 0 ? '−' : '';
+  const chTxt = q.chgPct != null ? `${sg}${Math.abs(q.chgPct).toFixed(2)}%` : `${sg}${Math.abs(q.chgPts).toFixed(2)} pt`;
+  // The change comes first, so a narrow tab keeps it when the price no longer fits (2026-12-29).
+  return `<span class="tq ${cls}"><span class="ar">${ch > 0 ? '▲' : ch < 0 ? '▼' : '•'}</span><span class="pc">${chTxt}</span><span class="px">${esc(px)}</span></span>`;
+}
+// What the tab's figure means, in its hover text.
+function tabQuoteTip(t) {
+  const q = t.q;
+  if (!q || q.px == null) return '';
+  const a = Math.abs(q.px), px = q.px.toFixed(a >= 1 ? 2 : a >= 0.01 ? 4 : 6);
+  if (q.basis === 'obs') return `${t.symbol}: ${px}` + (q.chgPct != null ? `, ${q.chgPct > 0 ? '+' : ''}${q.chgPct}%` : q.chgPts != null ? `, ${q.chgPts > 0 ? '+' : ''}${q.chgPts} points` : '') + ` from the reading before${q.asOf ? ' (latest reading ' + q.asOf + ')' : ''}`;
+  return `${t.symbol}: last ${px}` + (q.chgPct != null ? `, ${q.chgPct > 0 ? '+' : ''}${q.chgPct}% on the day` : '');
 }
 // A chart tab reads like TradingView's: the ticker, then the interval (the main chart keeps its chart icon).
 function tabLabel(t) {
-  if (t.symbol) return `<span class="t"><span class="sym">${esc(t.symbol)}</span>${t.tf ? `<span class="tf">${esc(t.tf)}</span>` : ''}${tabQuoteHtml(t.q)}</span>`;
+  // A chart tab that is not the pinned main chart shows two short lines: the ticker on top, its change and price under
+  // it, so the change stays readable when many tabs are open (Khalid, 2026-12-29: "All the tabs on top that are opened as
+  // chart should show the price change").
+  if (t.symbol && !t.pinned && t.q && t.q.px != null) return `<span class="t t2" title="${esc(tabQuoteTip(t))}"><span class="l1"><span class="sym">${esc(t.symbol)}</span>${t.tf ? `<span class="tf">${esc(t.tf)}</span>` : ''}</span><span class="l2">${tabQuoteHtml(t.q)}</span></span>`;
+  if (t.symbol) return `<span class="t"${t.q ? ` title="${esc(tabQuoteTip(t))}"` : ''}><span class="sym">${esc(t.symbol)}</span>${t.tf ? `<span class="tf">${esc(t.tf)}</span>` : ''}${tabQuoteHtml(t.q)}</span>`;
   return `<span class="t">${esc(t.pinned ? 'Chart' : (t.title || pathOf(t.url)))}</span>`;
 }
 // 2026-12-11: the tabs sit in their own strip that scrolls sideways (mouse wheel too) once they no longer fit, like a browser.

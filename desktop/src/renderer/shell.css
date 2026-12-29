@@ -544,7 +544,12 @@ body.side-collapsed #sidebar .sr { display: none; }
 
 /* Live price on chart tabs */
 .tab .tq { margin-left: 6px; font-size: 10.5px; font-variant-numeric: tabular-nums; color: var(--tx2); white-space: nowrap; }
-.tab .tq .ar { font-size: 8px; margin-right: 2px; } .tab .tq .pc { margin-left: 4px; }
+.tab .tq .ar { font-size: 8px; margin-right: 2px; } .tab .tq .px { margin-left: 4px; }
+/* Two-line chart tab (2026-12-29): ticker on top, change then price under it; the price is cut first when the tab is narrow. */
+.tab .t.t2 { display: flex; flex-direction: column; justify-content: center; line-height: 1.15; }
+.tab .t.t2 .l1, .tab .t.t2 .l2 { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tab .t.t2 .l1 .sym { font-size: 12px; }
+.tab .t.t2 .tq { margin-left: 0; font-size: 10.5px; }
 .tab .tq.up .ar, .tab .tq.up .pc { color: #26b596; } .tab .tq.dn .ar, .tab .tq.dn .pc { color: #f2576a; }
 
 /* Pinned S&P 500 and US 10Y at the left of the bottom bar; headings for the day's movers in the scroll */
