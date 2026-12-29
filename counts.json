@@ -167,24 +167,24 @@
    "old_pass_tried_by_strangers": 0
   },
   "2026-12-29": {
-   "strangers_who_got_something": 0,
-   "refused": 2033,
+   "strangers_who_got_something": 788,
+   "refused": 4315,
    "by_place": {
     "the pages": {
      "got": 0,
-     "refused": 910
+     "refused": 1803
     },
     "the pages on the second address": {
      "got": 0,
-     "refused": 72
+     "refused": 174
     },
     "the data proxy": {
      "got": 0,
-     "refused": 124
+     "refused": 255
     },
     "the AI proxy": {
      "got": 0,
-     "refused": 38
+     "refused": 549
     },
     "the price proxy": {
      "got": 0,
@@ -196,11 +196,11 @@
     },
     "the engines' own addresses": {
      "got": 0,
-     "refused": 889
+     "refused": 1444
     },
     "the gateways": {
-     "got": 0,
-     "refused": 0
+     "got": 788,
+     "refused": 90
     }
    },
    "old_pass_used_by_us": 0,
@@ -208,22 +208,26 @@
   }
  },
  "total_since_the_lock": {
-  "strangers_who_got_something": 0,
-  "refused": 97135,
+  "strangers_who_got_something": 788,
+  "refused": 99417,
   "old_pass_tried_by_strangers": 0
  },
- "looked_at": "2026-12-29T04:23:32.478863+00:00",
- "looks": 73,
+ "looked_at": "2026-12-29T09:09:41.022301+00:00",
+ "looks": 74,
  "covers_until": {
-  "requests": "2026-12-29T04:18:32.478863+00:00",
-  "stored_files": "2026-12-29T01:53:32.478863+00:00",
-  "engine_addresses": "2026-12-29T01:00:00+00:00"
+  "requests": "2026-12-29T09:04:41.022301+00:00",
+  "stored_files": "2026-12-29T06:39:41.022301+00:00",
+  "engine_addresses": "2026-12-29T08:00:00+00:00"
  },
- "alarm": false,
+ "alarm": true,
  "last_look": {
-  "strangers_who_got_something": 0,
-  "refused": 105,
-  "why": {},
+  "strangers_who_got_something": 788,
+  "refused": 2282,
+  "why": {
+   "the gateways": {
+    "a gateway answered": 788
+   }
+  },
   "answers_with_nothing_in_them": 0,
   "our_own_checks": 0
  },
@@ -234,7 +238,7 @@
    "views": "GitHub shows this to the owner only",
    "clones": "GitHub shows this to the owner only"
   },
-  "our_own_runs_today": 224
+  "our_own_runs_today": 258
  },
  "corrected": [
   {
@@ -252,5 +256,6 @@
    "counted_by_mistake": 2,
    "corrected_at": "2026-12-26T18:29:44.282831+00:00"
   }
- ]
+ ],
+ "last_success_seen": "2026-12-29T09:09:41.022301+00:00"
 }
