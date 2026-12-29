@@ -204,3 +204,11 @@ test('a link that did not work says when it is tried again: adverts after an hou
   for (const h of [1, 2, 4, 8, 12]) { await put(env, { failed: vid('q', 1), kind: 'advert', why: 'Adverts.' }, t); assert.equal((await q()).next, 1e12 + h * H); } await put(env, { failed: vid('q', 1), kind: 'advert', why: 'Adverts.' }, t); assert.equal((await q()).next, 0);
   const m = await load(); assert.equal(m.again({ tried: 5, kind: 'private' }), 0); assert.equal(m.again({ tried: 5, kind: 'silent', tries: 1 }), 1); assert.equal(m.again({ tried: 5, kind: 'net', tries: 1 }), 5 + 6 * H);
 });
+test('a phone put away in the middle: the first rows of a list are kept at once, the list is read again to its end, and the store knows where the visit ended', async () => {
+  const env = { USER_DATA: kvList() }, at = (t) => ({ now: () => t }); await put(env, { addlist: '@FedGuy' }, at(1e9));
+  await put(env, { page: { id: '@FedGuy', as: UU, title: 'Fed Guy', items: rows('f', 1, 100), more: true } }, at(1e9));
+  let n = (await ask(env, 'GET', '', { q: PHONE + '&did=list%20stopped%2020s%20%3Cb%3E', ...at(1e9) })).doc; assert.equal(n.next.n, 100); assert.deepEqual(n.next.look, [{ id: UU, channel: true, known: [] }], 'it is read again, from the top');
+  assert.equal(n.seen.phone.did, 'list stopped 20s b');
+  await put(env, { page: { id: UU, items: rows('f', 1, 300) } }, at(1e9 + 1)); n = (await ask(env, 'GET', '', { q: PHONE + '&did=', ...at(1e9 + 2) })).doc; assert.equal(n.next.n, 300); assert.equal(n.next.look.length, 0); assert.equal(n.seen.phone.did, undefined);
+  const l = (await ask(env, 'GET', '', { q: '?lists=1', ...at(1e9) })).doc.lists[0]; assert.deepEqual([l.title, l.n], ['Fed Guy', 300]);
+});

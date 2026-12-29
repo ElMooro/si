@@ -62,5 +62,6 @@
     if (out.length || Date.now() - since > (window.__jhListQuick || 12000)) return { stage: 'found', matches: out };
     return { stage: 'reading', n: 0 };
   }
-  window.__jhList = { look: function () { return JSON.stringify(location.pathname === '/playlist' ? list() : location.pathname === '/results' ? search() : channel()); } };
+  // the rows so far, in case the app is closed before the end
+  window.__jhList = { sofar: function () { return JSON.stringify({ title: document.title.replace(/^\(\d+\)\s*/, '').replace(/\s+-\s+YouTube$/, ''), items: Array.from(seen.values()).slice(0, MOST) }); }, look: function () { return JSON.stringify(location.pathname === '/playlist' ? list() : location.pathname === '/results' ? search() : channel()); } };
 })();

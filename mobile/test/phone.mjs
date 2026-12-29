@@ -170,6 +170,7 @@ sh(`chmod 644 /data/local/tmp/*.html /data/local/tmp/*.json; run-as ${APP} mkdir
   check(r['read mute0000001'].kind === 'silent' && r['read bots0000001'].kind === 'bot', 'one without captions is left for the computer, a robot question stops it');
   check(r['list PLmacromacro123'].items?.length === 3 && r['list @fedguy'].items?.length === 4 && /^UU/.test(r['list @fedguy'].as) && r['list PLshutshutshut1'].kind === 'shut', 'a playlist and a whole channel are read to the end, a private one says so');
   check(r['find fed guy'].matches?.length === 3, 'a channel is found by its name');
+  const e = await p.evaluate(() => new Promise((ok) => { let got = null; window.__tube.list('PLmacromacro123', [], async (x) => { got = x; }).then((l) => ok({ first: got && got.items.length, all: l.items && l.items.length })); })); check(e.first > 0 && e.all === 3, 'the first rows of a list are handed over at once ' + JSON.stringify(e));
   const w = t('read', 'capt0000002'); await wait(300); sh('input keyevent 3'); const gone = await w.catch(() => ({ kind: 'stopped' })); await wait(1500); start(); await wait(2000); check(['stopped', undefined].includes(gone.kind), 'leaving the app ends the page: ' + (gone.kind || 'it was done before'));
 }
 adb('shell', `am start -W -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'https://youtu.be/capt0000001?si=x' -n ${APP}/.Main`); await wait(2500); check(top().includes('.Main') && !crashes().length, 'a link shared from another app opens this one'); shot('shared');

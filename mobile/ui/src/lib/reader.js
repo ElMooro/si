@@ -15,10 +15,14 @@ let chain = Promise.resolve(), can = null, turn = 0;
 
 // does this phone's app have the page behind the screens? (an app from before says that it needs a newer version)
 export const able = () => (can = can || q({ do: 'net' }).then((r) => !!r && 'metered' in r, () => false));
-const inTurn = (f) => { const p = chain.then(f).catch((e) => (/^closed/.test(e.message) ? no('stopped', 'Stopped.') : /^net/.test(e.message) ? no('net', 'This phone could not reach YouTube.') : no('fault', 'The phone could not read this page: ' + String(e.message).slice(0, 160)))).then((r) => { at.set(null); return q({ do: 'close' }).then(() => r, () => r); }); chain = p; return p; };
+// What is under way is written down, so that a visit that ends in the middle is known at the next one: it then goes last, and the rest gets its turn
+// (his phone, 2026-12-28: a video with five minutes of adverts stood before his channel, and the app was closed before that).
+const under = (what, id) => set('tubeBegan', { what, id, at: Date.now() });
+const over = (r) => { const b = get('tubeBegan'); if (!b) return; const cut = r.kind === 'stopped' || r.kind === 'net'; set('tubeDid', cut ? `${b.what} ${r.kind} ${Math.round((Date.now() - b.at) / 1000)}s` : ''); set('tubeBegan', undefined); set('tubeCut', cut ? { what: b.what, id: b.id } : undefined); };
+const inTurn = (f) => { const p = chain.then(() => { if (document.hidden) throw new Error('closed'); q({ do: 'awake', on: true }).catch(() => {}); return f(); }).catch((e) => (/^closed/.test(e.message) ? no('stopped', 'Stopped.') : /^net/.test(e.message) ? no('net', 'This phone could not reach YouTube.') : no('fault', 'The phone could not read this page: ' + String(e.message).slice(0, 160)))).then((r) => { at.set(null); over(r); q({ do: 'awake', on: settings().on && settings().awake }).catch(() => {}); return q({ do: 'close' }).then(() => r, () => r); }); chain = p; return p; };
 const js = async (code) => { if (document.hidden) throw new Error('closed'); return q({ do: 'js', code }); };
 
-async function page(path, known = []) {
+async function page(path, known = [], early = null) {
   await q({ do: 'open', url: 'https://www.youtube.com/' + path }); let start = Date.now(), n = -1, grew = start;
   while (Date.now() - grew < 90000) {
     await sleep(1200);
@@ -26,6 +30,7 @@ async function page(path, known = []) {
     if (r && r.stage !== 'reading') return r;
     if (!r && Date.now() - start > 45000) return no('net', 'YouTube did not open on this phone.');
     if (r && r.n > n) { n = r.n; grew = Date.now(); }
+    if (r && r.n && early) { const e = early; early = null; await e(JSON.parse(await js('__jhList.sofar()'))); }
   }
   return no('stuck', 'Reading the list took too long.');
 }
@@ -35,14 +40,14 @@ const videos = {
     const ask = (sp) => page('results?search_query=' + encodeURIComponent(name.slice(0, 100)) + '&sp=' + sp + '&hl=en'), a = await ask('EgIQAg%3D%3D'); if (a.stage !== 'found') return a;
     const b = await ask('EgIQAw%3D%3D'); return { stage: 'found', matches: [...a.matches.filter((m) => /^UC/.test(m.id)).slice(0, 6), ...(b.matches || []).filter((m) => /^PL/.test(m.id)).slice(0, 6)] };
   }),
-  list: (id, known) => (!LIST.test(id) && !NAMED.test(id) ? Promise.resolve(no('address', 'That is not a playlist.')) : inTurn(async () => {
-    at.set({ title: 'a list of videos' });
-    if (LIST.test(id)) return page('playlist?list=' + id + '&hl=en', known);
+  list: (id, known, early) => (!LIST.test(id) && !NAMED.test(id) ? Promise.resolve(no('address', 'That is not a playlist.')) : inTurn(async () => {
+    at.set({ title: 'a list of videos' }); under('list', id);
+    if (LIST.test(id)) return page('playlist?list=' + id + '&hl=en', known, early);
     const c = await page(id.split('/').map(encodeURIComponent).join('/').replace(/^%40/, '@') + '?hl=en'); if (c.stage !== 'channel') return c;
-    const l = await page('playlist?list=UU' + c.id.slice(2) + '&hl=en', known); return l.stage === 'done' ? { ...l, as: 'UU' + c.id.slice(2), title: c.title } : l;
+    const l = await page('playlist?list=UU' + c.id.slice(2) + '&hl=en', known, early && ((x) => early({ ...x, as: 'UU' + c.id.slice(2), title: c.title }))); return l.stage === 'done' ? { ...l, as: 'UU' + c.id.slice(2), title: c.title } : l;
   })),
   read: (id) => inTurn(async () => {
-    at.set({ title: 'a video' }); await q({ do: 'open', url: 'https://www.youtube.com/watch?v=' + id + '&hl=en' }); const start = Date.now(); let last = null;
+    at.set({ title: 'a video' }); under('video', id); await q({ do: 'open', url: 'https://www.youtube.com/watch?v=' + id + '&hl=en' }); const start = Date.now(); let last = null;
     for (;;) {
       await sleep(800);
       const raw = await js(`location.pathname==='/watch'&&document.body?(window.__jhVideo||((0,eval)(${JSON.stringify(VIDEO)}),__jhVideo.start(${JSON.stringify(id)},{listen:false})),__jhVideo.look()):''`);
@@ -70,9 +75,10 @@ const me = () => { let id = get('tubeId', ''); if (!id) { id = 'p' + Array.from(
 export const HERE = { on: true, data: false, awake: false };
 const settings = () => ({ ...HERE, ...get('tube', {}) });
 export async function start() {
-  if (!(await able())) return; const mine = ++turn, info = await native('info').catch(() => ({}));
-  const job = { videos, took: new Set(), log: () => {}, restMs: REST, call: async (m, body, query) => { const r = await ask(m, query, body); return { ok: r.status === 200, status: r.status, doc: r.doc }; },
-    mine: () => job.call('GET', undefined, `?app=${me()}&kind=phone&v=${encodeURIComponent(info.version || '')}`),
+  if (!(await able())) return; const b = get('tubeBegan'); if (b && !at.value) { set('tubeDid', b.what + ' closed'); set('tubeCut', { what: b.what, id: b.id }); set('tubeBegan', undefined); }
+  const mine = ++turn, info = await native('info').catch(() => ({}));
+  const job = { videos, early: true, took: new Set(), log: () => {}, restMs: REST, call: async (m, body, query) => { const r = await ask(m, query, body); return { ok: r.status === 200, status: r.status, doc: r.doc }; },
+    mine: () => job.call('GET', undefined, `?app=${me()}&kind=phone&v=${encodeURIComponent(info.version || '')}&did=${encodeURIComponent(get('tubeDid', ''))}`),
     // the rest between two videos is kept over a closed app, so opening it again and again does not make it faster
     rest: async () => { set('tubeRest', Date.now() + REST + Math.random() * REST / 2); await rested(); } };
   const rested = async () => { while (mine === turn && !document.hidden && Date.now() < Math.min(get('tubeRest', 0), Date.now() + 3 * MIN)) await sleep(2000); };
@@ -83,14 +89,20 @@ export async function start() {
       if (!document.hidden && settings().on) {
         q({ do: 'awake', on: settings().awake }).catch(() => {});
         const r = await job.mine(), doc = r.ok ? r.doc : null; let did = 0;
-        // a link he pasted himself comes at once; one without captions is left for his computer, which can listen
-        for (const w of doc ? due(doc.queue).filter((x) => x.kind !== 'silent' && !missed.has(x.id)) : []) {
+        const cut = get('tubeCut'), next = work(doc), links = doc ? due(doc.queue).filter((x) => x.kind !== 'silent' && !missed.has(x.id)) : [];
+        // a link without captions is left for his computer, which can listen
+        const each = async (some) => { for (const w of some) {
           const v = await videos.read(w.id); if (v.kind === 'net' || v.kind === 'stopped') break;
-          if (v.stage === 'done') { const s = await job.call('PUT', { save: saveOf(v) }); if (s.ok) did++; else missed.add(w.id); } else { if (v.kind === 'bot') { await job.call('PUT', { hold: { why: v.why, ms: 6 * 3600e3 } }); missed.add(w.id); break; } await job.call('PUT', { failed: w.id, why: v.kind === 'silent' ? 'Nobody captioned it, so your computer listens to it when JustHodl is open there.' : v.why, kind: v.kind }); }
-        }
-        const next = work(doc); if (next) await names(job, next);
-        const lap = doc && doc.seen && doc.seen.laptop, net = await q({ do: 'net' });
-        if (next && !next.pause && (!lap || Date.now() - lap.at > 15 * MIN) && (settings().data || !net.metered)) { await rested(); if (!document.hidden) { const n = await lists(job, next); did += n; soon = n > 0; } }
+          if (v.stage === 'done') { const s = await job.call('PUT', { save: saveOf(v) }); if (s.ok) did++; else missed.add(w.id); } else { if (v.kind === 'bot') { await job.call('PUT', { hold: { why: v.why, ms: 6 * 3600e3 } }); if (next) next.pause = 1; missed.add(w.id); break; } await job.call('PUT', { failed: w.id, why: v.kind === 'silent' ? 'Nobody captioned it, so your computer listens to it when JustHodl is open there.' : v.why, kind: v.kind }); }
+        } };
+        const looks = () => (next ? names(job, next) : null);
+        const some = async () => {
+          const lap = doc && doc.seen && doc.seen.laptop, net = await q({ do: 'net' });
+          if (next && !next.pause && (!lap || Date.now() - lap.at > 15 * MIN) && (settings().data || !net.metered)) { await rested(); if (!document.hidden) { const n = await lists(job, next); did += n; soon = n > 0; } }
+        };
+        // a link he just pasted comes at once; then the lists he added and their videos; a link that failed before comes after those, and so does what the last visit did not get to finish
+        const first = (w) => !w.tried && !(cut && cut.id === w.id);
+        await each(links.filter(first)); if (cut && cut.what === 'list') { await some(); await looks(); } else { await looks(); await some(); } await each(links.filter((w) => !first(w)));
         if (did || (next && next.fresh)) fresh.set((n) => n + 1);
       }
     } catch (e) { console.warn('videos: ' + (e && e.message)); }

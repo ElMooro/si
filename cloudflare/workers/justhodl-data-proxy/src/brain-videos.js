@@ -181,7 +181,7 @@ async function nextOf(env, k, ix, now, me = null, seen = {}) {
   const awake = me ? Object.keys(seen).filter((p) => p !== me.pc && now - seen[p].at < AWAKE).concat(me.pc).sort() : [], from = me ? awake.indexOf(me.pc) * 12 : 0;
   const due = on.filter((l) => l.src === "link" && (!l.at || now - l.at > 20 * 3600e3) && (!l.tried || now - l.tried > 3 * 3600e3));
   return { n: items.length, items: items.slice(from < items.length ? from : 0).slice(0, 12).map(({ id, title, listen }) => ({ id, title, listen })), pause: fails.pause > now ? fails.pause : 0,
-    read: due.filter((l) => LIST.test(l.id)).map((l) => l.id), ...(me ? { look: due.map((l) => ({ id: l.id, channel: !!l.channel, known: known[l.id] || [] })), find: asks } : {}) };
+    read: due.filter((l) => LIST.test(l.id)).map((l) => l.id), ...(me ? { look: due.map((l) => ({ id: l.id, channel: !!l.channel, known: (l.at && known[l.id]) || [] })), find: asks } : {}) };
 }
 // ---------- his devices ----------
 // Which of them is awake, for the page ("your laptop was last on at …") and so that two never take the same video. A list written by two devices in
@@ -189,7 +189,8 @@ async function nextOf(env, k, ix, now, me = null, seen = {}) {
 async function device(env, k, url, ix, now, keep) {
   const pc = url.searchParams.get("app"); if (!/^[a-z0-9]{4,16}$/.test(pc || "")) return null;
   const me = { pc, kind: url.searchParams.get("kind") === "phone" ? "phone" : "laptop" }, d = await read(env, k.seen, {}), by = d.by || {}, had = by[pc];
-  let write = !had || now - had.at > 4 * 60e3;
+  const did = str(url.searchParams.get("did"), 40).replace(/[^a-z0-9 -]/g, "");                 // what the last visit did not finish ("list stopped 20s"): no title, no address
+  let write = !had || now - had.at > 4 * 60e3 || (had.did || "") !== did;
   if (env.USER_DATA.list && now - (d.swept || 0) > 6 * 3600e3) {
     const has = new Set(ix.videos.map((v) => v.id)), fails = await failsOf(env, k), lost = []; let cursor;
     do { const p = await env.USER_DATA.list({ prefix: k.all, cursor }); for (const x of p.keys) { const id = x.name.slice(k.all.length); if (!has.has(id) && (fails.by[id] || {}).kind !== "removed") lost.push(id); } cursor = p.list_complete ? null : p.cursor; } while (cursor);
@@ -197,11 +198,11 @@ async function device(env, k, url, ix, now, keep) {
     if (back.length) { ix.videos = [...ix.videos, ...back.map((x) => rowOf(x.video))].sort((a, b) => b.saved - a.saved); await keep(); }
     d.swept = now; write = true;
   }
-  if (write) { for (const p of Object.keys(by)) if (now - by[p].at > 30 * 86400e3) delete by[p]; by[pc] = { at: now, kind: me.kind, v: str(url.searchParams.get("v"), 20) }; await env.USER_DATA.put(k.seen, JSON.stringify({ ...d, by })); }
+  if (write) { for (const p of Object.keys(by)) if (now - by[p].at > 30 * 86400e3) delete by[p]; by[pc] = { at: now, kind: me.kind, v: str(url.searchParams.get("v"), 20), ...(did ? { did } : {}) }; await env.USER_DATA.put(k.seen, JSON.stringify({ ...d, by })); }
   return { me, by };
 }
 const rowOf = (v) => { const c = v.check; return c ? { ...v, check: { at: c.at, level: c.level, tries: c.tries, doubts: c.doubts, agree: c.agree, share: c.share } } : v; };
-const lastSeen = (by) => { const o = {}; for (const x of Object.values(by || {})) if (!o[x.kind] || x.at > o[x.kind].at) o[x.kind] = { at: x.at, v: x.v }; return o; };
+const lastSeen = (by) => { const o = {}; for (const x of Object.values(by || {})) if (!o[x.kind] || x.at > o[x.kind].at) o[x.kind] = { at: x.at, v: x.v, ...(x.did ? { did: x.did } : {}) }; return o; };
 // which videos still want a check: the ones never looked at, and the next to be listened to (pasted ones first; three tries, hours apart)
 const todoOf = (ix, now) => ({ check: ix.videos.filter((v) => !v.check).slice(0, 40).map((v) => v.id), ear: ix.videos.filter((v) => !(v.check && v.check.level === 2) && (!v.check || !v.check.tries || (v.check.tries < 3 && now - v.check.at > 6 * 3600e3)) && /^en|^$/.test(String(v.lang || "").toLowerCase())).sort((a, b) => !!a.from - !!b.from).slice(0, 3).map(({ id, from, lang, check }) => ({ id, from, lang, check })) });
 // Google's own service, with the key his sign-in just gave. A key of an hour, never written down, and never in an answer or a log.
@@ -297,9 +298,10 @@ async function playlists(b, env, k, ix, say, now, ask) {
       const other = find(as); if (other) { other.on = other.on || l.on; other.name = l.name; L.lists = L.lists.filter((x) => x !== l); l = other; } else l.id = as;
     }
     const got = b.page.items.filter((x) => Array.isArray(x) && ID.test(x[0])).map((x) => [x[0], str(x[1], 200), l.channel ? "" : str(x[2], 200), "", Math.max(0, Math.round(+x[3] || 0))]);
-    const old = b.page.part ? ((await read(env, k.list(l.id), null)) || {}).items || [] : [];
+    const more = b.page.more === true, old = b.page.part || more ? ((await read(env, k.list(l.id), null)) || {}).items || [] : [];
     const items = [...new Map([...got, ...old].map((x) => [x[0], x])).values()].slice(0, MOST_ITEMS), title = str(b.page.title, 200).replace(/^Uploads from (?=.)/, "");
-    await keepItems(env, k, L, l.id, items, now, l.src === "link" ? { title: (l.channel && title) || (l.channel ? l.title : title) || l.title || l.id } : {}); return say(200, { ok: true, kept: items.length });
+    await keepItems(env, k, L, l.id, items, now, { ...(l.src === "link" ? { title: (l.channel && title) || (l.channel ? l.title : title) || l.title || l.id } : {}), ...(more ? { at: l.at || 0 } : {}) });   // more: the first rows only, kept in case the app is left before the end; the list is read again
+    return say(200, { ok: true, kept: items.length });
   }
   if (b.hold) { const F = await failsOf(env, k); F.pause = now + Math.max(0, Math.min(24 * 3600e3, +b.hold.ms || 0)); F.why = str(b.hold.why, 200); await env.USER_DATA.put(k.fails, JSON.stringify(F)); return say(200, { ok: true }); }
   return null;

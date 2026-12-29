@@ -16,9 +16,11 @@ async function names(q, next) {
   const bot = async (r) => { if (r.kind !== 'bot') return false; await q.call('PUT', { hold: { why: r.why, ms: 6 * HOUR } }); next.pause = 1; return true; };
   for (const w of (next.find || []).slice(0, 1)) { const f = await q.videos.find(w); if (f.kind === 'net' || f.kind === 'stopped') return; await q.call('PUT', { found: { q: w, matches: f.matches || [], why: f.why || '' } }); if (await bot(f)) return; }
   for (const l of (next.look || next.read.map((id) => ({ id, known: [] }))).slice(0, 3)) {
-    const p = await q.videos.list(l.id, l.known); if (p.kind === 'net' || p.kind === 'stopped') return;
+    const put = (p, more) => q.call('PUT', { page: p.as || l.channel ? { id: l.id, ...(p.as ? { as: p.as, title: p.title } : {}), items: p.items.map((x) => [x[0], x[1], '', x[3]]), ...more } : { id: l.id, title: p.title, items: p.items, ...more } });
+    // a phone is often put away before a long list is through: its first rows are kept at once, so that the next visit has something to do
+    const p = await q.videos.list(l.id, l.known, q.early && !(l.known || []).length ? async (x) => { await put(x, { more: true }); if (x.as) l.id = x.as; next.fresh = true; } : null); if (p.kind === 'net' || p.kind === 'stopped') return;
     // a channel's list is called "Uploads from …"; its own name is known already
-    await q.call('PUT', { page: p.stage !== 'done' ? { id: l.id, why: p.why } : p.as || l.channel ? { id: l.id, ...(p.as ? { as: p.as, title: p.title } : {}), items: p.items.map((x) => [x[0], x[1], '', x[3]]), ...(p.part ? { part: true } : {}) } : { id: l.id, title: p.title, items: p.items, ...(p.part ? { part: true } : {}) } });
+    if (p.stage === 'done') await put(p, p.part ? { part: true } : {}); else await q.call('PUT', { page: { id: l.id, why: p.why } });
     if (await bot(p)) return;
     if (p.stage === 'done') next.fresh = true;
   }
