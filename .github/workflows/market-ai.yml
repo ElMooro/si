@@ -4,9 +4,12 @@
 # reads and writes files. A failed run changes nothing: yesterday's version and predictions stay. It starts no engine.
 name: Market AI
 on:
-  schedule:            # GitHub starts these late and skips some, so four chances a day; a day already done is not done twice
+  schedule:            # GitHub starts these late and skips some, so seven chances a day; a day already done is not done twice
+    - cron: '52 22 * * *'
     - cron: '23 23 * * *'
+    - cron: '34 0 * * *'
     - cron: '41 1 * * *'
+    - cron: '13 3 * * *'
     - cron: '17 5 * * *'
     - cron: '9 10 * * *'
   workflow_dispatch:
