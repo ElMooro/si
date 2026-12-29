@@ -49,3 +49,28 @@ test('the menu loads them, and their data is made by the same nightly test', () 
   const py = read('scripts/khalid_ind/tools.py');
   [...py.matchAll(/, "([A-Z0-9=]+)"\)[,\]]/g)].forEach((m) => assert.ok(src.includes(m[1]), m[1]));
 });
+
+test('what a chart moves with: a close follower, an opposite, a broken link and the thing itself', () => {
+  const r = rng(11), n = 52 * 12, d0 = 12000, weeks = Array.from({ length: n }, (_, i) => d0 + i * 7), walk = (f) => { let p = 100; return Array.from({ length: n }, (_, i) => { p *= Math.exp(f(i)); return p; }); };
+  const base = Array.from({ length: n }, () => (r() - 0.5) * 0.06), no = () => (r() - 0.5) * 0.02;
+  const px = walk((i) => base[i]), doc = { weeks, rows: [
+    { id: 'gold', name: 'Gold', side: 1, price: true, v: walk((i) => base[i] + no()) },
+    { id: 'spx', name: 'The S&P 500', side: 1, price: true, v: walk(() => no()) },
+    { id: 'jpy', name: 'The yen', side: -1, price: true, v: walk((i) => base[i] + no()) },
+    { id: 'oil', name: 'Oil', side: 1, price: true, v: walk((i) => (i > n - 60 ? -0.5 : 1) * base[i] + no()) },
+    { id: 'y10', name: 'The 10-year yield', side: 1, price: false, v: Array.from({ length: n }, (_, i) => (i < n - 30 ? null : i)) },
+    { id: 'same', name: 'Itself', side: 1, price: true, v: px.slice() }] };
+  const bars = []; weeks.forEach((d, i) => { for (let k = 4; k >= 0; k--) bars.push({ time: (d - k) * DAY + 3600, close: k ? 100 : px[i] }); });
+  const m = T.movers(bars, doc);
+  assert.deepStrictEqual(m.map((x) => x.id).slice(0, 1), ['spx']); assert.strictEqual(m.length, 4);
+  const at = (id) => m.find((x) => x.id === id);
+  assert.ok(at('gold').now > 0.85 && at('jpy').now < -0.85 && Math.abs(at('spx').now) < 0.45);
+  assert.ok(at('oil').broken && at('oil').usual > 0.8 && at('oil').now < 0 && !at('gold').broken && !at('spx').broken);
+  assert.deepStrictEqual(T.movers(bars.slice(-200), doc), []);
+});
+
+test('the panel says how it was tested, and what it does not say', () => {
+  const s = read('jh-chart-khalid-tools.js');
+  ['data-ktool=moves', '/data/khalid-indicators/links.json', 'It says what moves together, not what moves first', 'Switch the chart to daily bars'].forEach((w) => assert.ok(s.includes(w), w));
+  assert.ok(read('scripts/khalid_ind/build.py').includes('files["links"]'));
+});

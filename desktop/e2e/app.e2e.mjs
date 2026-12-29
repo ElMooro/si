@@ -581,6 +581,8 @@ try {
     // chart tools from his notes: today against past tops, his levels, the chart shaded with an indicator (Khalid, 2026-12-28 18:41 UTC)
     const then = await until(() => chartJs("(function(){var T=window.JHKhalidTools;if(!T)return '';if(!document.getElementById('jhkt-then'))T.then();var c=document.querySelector('#jhkt-then canvas');return c?c.getAttribute('data-lines')||'':''})()"), 60000, 1500);
     check('Then and now lays today over the past tops', Number(then) >= 7, then);
+    const moves = await until(() => chartJs("(function(){var T=window.JHKhalidTools;if(!T||!T.moves)return '';if(!document.querySelector('#jhkt-then.mv'))T.moves();var c=document.querySelector('#jhkt-then.mv');return c?c.getAttribute('data-rows')||'':''})()"), 60000, 1500);
+    check('What it moves with lists his readings for the symbol on the chart', Number(moves) >= 10, moves);
     await windowShot('01k6-khalid-then');
     const levels = await until(() => chartJs("(function(){var T=window.JHKhalidTools;if(!document.querySelector('#jhkt-then.lv'))T.levels();var n=document.querySelectorAll('#jhkt-then [data-lv]').length;return n?String(n):''})()"), 60000, 1500);
     check('Your levels lists the levels from his notes', Number(levels) >= 12, levels);

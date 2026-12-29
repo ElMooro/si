@@ -15,9 +15,9 @@ import atoms as A  # noqa: E402
 PUB, PRIV = ("data/khalid-indicators.json", "data/khalid-indicators/"), "khalid-ind/"
 WEEKLY = {"WALCL": 2, "WTREGEN": 2, "WRESBAL": 2, "ICSA": 5, "TOTBKCR": 9, "BUSLOANS": 9, "MORTGAGE30US": 1, "DRTSCILM": 45,
           # a month's figure stands on its first day and is out some weeks after its end; a quarter's about ten weeks after
-          "IRLTLT01DEM156N": 48, "IR3TIB01DEM156N": 48, "IRLTLT01JPM156N": 48, "IRLTLT01ITM156N": 48, "UNRATE": 40, "BOGZ1FL663067003Q": 165, "SWPT": 2, "WLCFLPCL": 2, "WMTSECL1": 2, "WRMFNS": 9, "DPSACBW027SBOG": 10,
+          "IRLTLT01DEM156N": 48, "IR3TIB01DEM156N": 48, "IRLTLT01JPM156N": 48, "IRLTLT01ITM156N": 48, "UNRATE": 40, "BOGZ1FL663067003Q": 165, "CP": 175, "SWPT": 2, "WLCFLPCL": 2, "WMTSECL1": 2, "WRMFNS": 9, "DPSACBW027SBOG": 10,
           "DEXMXUS": 7, "DEXBZUS": 7, "DEXSFUS": 7, "DEXINUS": 7}
-FEW = {"fred:DRTSCILM", "fred:BOGZ1FL663067003Q"}            # a reading a quarter
+FEW = {"fred:DRTSCILM", "fred:BOGZ1FL663067003Q", "fred:CP"}            # a reading a quarter
 
 
 def needed():

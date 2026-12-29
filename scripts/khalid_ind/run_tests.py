@@ -28,7 +28,7 @@ def market(n=8200, seed=5):
 
 def test_formulas():
     ids = set()
-    for g in G.G + G.G2:
+    for g in G.ALL:
         assert g["id"] not in ids and g["kind"] in G.ASK and all(A.good(p) for p in g["parts"]), g["id"]
         ids.add(g["id"])
         assert all(A.words(p) for p in g["parts"]) and 2 <= len(g["parts"]) + (g["id"] == "pastop") <= 5
@@ -42,7 +42,7 @@ def test_no_look_ahead():
     whole = A.Desk(S, d)
     cut = 6000
     part = A.Desk({k: Q.Series(k, "", "", "", [(int(t), float(v)) for t, v in zip(s.t, s.v) if t <= d[cut]], 0) for k, s in S.items()}, d[:cut + 1])
-    for g in G.G + G.G2:
+    for g in G.ALL:
         a, b = A.blend(whole, g)[0][:cut + 1], A.blend(part, g)[0]
         assert np.array_equal(np.isfinite(a), np.isfinite(b)) and np.allclose(a[np.isfinite(a)], b[np.isfinite(b)]), g["id"] + " saw the future"
         v = a[np.isfinite(a)]
@@ -62,6 +62,28 @@ def test_past_tops():
     S, d = market()
     rows = TT.levels(A.Desk(S, d), int(d[5000]), int(d[600]))
     assert rows and all(r["on"] == ((r["now"] > r["level"]) if r["side"] > 0 else (r["now"] < r["level"])) for r in rows)
+
+
+def test_moves_with():
+    import tools as TT
+    rng = np.random.default_rng(5)
+    n = 52 * 30
+    a = rng.normal(size=n)
+    follow, blind = a + rng.normal(0, .5, n), rng.normal(size=n)
+    r = TT.link(a, follow)
+    assert np.isnan(r[:51]).all() and (r[51:] > .7).all() and abs(np.nanmean(TT.link(a, blind))) < .15
+    k = 700
+    assert abs(r[k] - np.corrcoef(a[k - 51:k + 1], follow[k - 51:k + 1])[0, 1]) < 1e-9      # the last 52 weeks and nothing later
+    turn = np.where(np.arange(n) >= 1000, -1, 1) * a + rng.normal(0, .3, n)
+    q = TT.link(a, turn)
+    assert TT.broken(q, 999) == 0 and TT.broken(q, 1052) == 1 and TT.broken(q, n - 1) == 0      # after some years the new way is the usual one
+    week = np.arange(n) * 7 + Q.dn("1996-01-05")
+    s = TT.links({"gold": a, "spx": follow, "dxy": blind}, week, Q.dn("2011-01-01"), Q.dn("1996-01-01"))
+    assert all(s[h]["n"] > 10 and s[h]["same"] >= .85 * s[h]["n"] for h in ("early", "late")), s      # chance alone gives a false link of .3 now and then
+    d = np.arange(Q.dn("2020-01-01"), Q.dn("2020-03-01"))
+    d = d[(d + 3) % 7 < 5]
+    w = d[TT.weekly(d)]
+    assert ((w + 3) % 7 == 4)[:-1].all() and w[-1] == d[-1]
 
 
 def test_trial():

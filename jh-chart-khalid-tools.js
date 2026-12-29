@@ -1,4 +1,4 @@
-/* jh-chart-khalid-tools.js 1.0.1 (2026-12-28) - chart tools built from what Khalid's brain notes come back to, for the Khalid menu on chart.html.
+/* jh-chart-khalid-tools.js 1.1.0 (2026-12-29) - chart tools built from what Khalid's brain notes come back to, for the Khalid menu on chart.html.
    Khalid, Dec 28 2026 18:41 UTC: "you have to keep scanning my brain to read the notes to determine if there are any new indicators or
    chart tools you can build. Test them first and give them a score like you did with khalid indicators".
 
@@ -10,11 +10,14 @@
       meant anything (the indicator "Looks like a past top").
    3. Your levels: the round numbers his notes watch (the VIX at 30, the 10-year at 5%, the curve at zero): where each stands, what
       the S&P 500 did after each time it was passed, tested the same way, and drawn on the matching chart when he wants.
+   4. What it moves with (Dec 29 2026, the daily pass over his notes): how closely the symbol on the chart has gone with the dollar, yields,
+      Fed money, oil, fear and the other things his notes tie markets to, over the last year, against its usual, since 1996, and which
+      links broke. Its record: does a link last another year, does a broken one come back (scripts/khalid_ind/tools.py, links).
    jh-chart-khalid.js loads this file and draws the rows; nothing here changes the engine or its files.
    jh-reskin-skip: its colours carry meaning. */
 (function () {
   "use strict";
-  var VERSION = "1.0.1", KEY = "jh-khalid-shade", HIGH = 80, SPLIT = Date.UTC(2011, 0, 1) / 1000, START = Date.UTC(1996, 0, 1) / 1000;
+  var VERSION = "1.1.0", KEY = "jh-khalid-shade", HIGH = 80, SPLIT = Date.UTC(2011, 0, 1) / 1000, START = Date.UTC(1996, 0, 1) / 1000;
   var W = typeof window !== "undefined" ? window : null, D = W ? W.document : null;
   function num(x) { return typeof x === "number" && isFinite(x); }
 
@@ -84,7 +87,43 @@
     }).sort(function (a, b) { return (b.r == null ? -9 : b.r) - (a.r == null ? -9 : a.r); }) };
   }
 
-  var api = { version: VERSION, ranks: ranks, outcome: outcome, score: score, alike: alike, compare: compare };
+  /* ---- what a chart moves with, the same rules as scripts/khalid_ind/tools.py: links of weekly changes over 52 weeks */
+  var YR = 52, STRONG = .3;
+  function closes(bars, weeks) {                     // the close known at the end of each week, null where there was none
+    var j = -1, out = [];
+    weeks.forEach(function (d) { while (j + 1 < bars.length && Math.floor(bars[j + 1].time / 86400) <= d) j++; out.push(j >= 0 && d - Math.floor(bars[j].time / 86400) <= 8 ? bars[j].close : null); });
+    return out;
+  }
+  function changes(v, price) { return v.map(function (x, i) { var p = i ? v[i - 1] : null; return !num(x) || !num(p) ? null : price ? (x > 0 && p > 0 ? Math.log(x / p) : null) : x - p; }); }
+  function link(a, b) {
+    var out = [], i, k, n, sa, sb, ab, aa, bb;
+    for (i = 0; i < a.length; i++) {
+      if (i < YR - 1) { out.push(null); continue; }
+      n = sa = sb = ab = aa = bb = 0;
+      for (k = i - YR + 1; k <= i; k++) if (a[k] != null && b[k] != null) { n++; sa += a[k]; sb += b[k]; ab += a[k] * b[k]; aa += a[k] * a[k]; bb += b[k] * b[k]; }
+      var z = Math.sqrt((aa - sa * sa / n) * (bb - sb * sb / n));
+      out.push(n >= YR * .8 && z > 0 ? Math.max(-1, Math.min(1, (ab - sa * sb / n) / z)) : null);
+    }
+    return out;
+  }
+  function usual(r, i) {                             // the five years before the last one, or null
+    if (i < 6 * YR) return null;
+    var w = r.slice(i - 5 * YR, i - YR + 1), g = w.filter(num);
+    return g.length >= w.length * .9 ? g.reduce(function (t, x) { return t + x; }, 0) / g.length : null;
+  }
+  /* bars: daily [{time, close}]; doc: links.json -> [{id, name, now, year, usual, broken, r}], the S&P 500 first, then the closest */
+  function movers(bars, doc) {
+    var px = closes(bars, doc.weeks), rate = bars.some(function (b) { return b.close <= 0; }), mine = changes(px, !rate);
+    return doc.rows.map(function (q) {
+      var r = link(mine, changes(q.v, q.price)).map(function (x) { return x == null ? null : x * q.side; }), i = r.length - 1;
+      while (i > r.length - 4 && !num(r[i])) i--;
+      if (!num(r[i]) || Math.abs(r[i]) > .985) return null;                    // too short, or the same thing
+      var u = usual(r, i);
+      return { id: q.id, name: q.name, now: r[i], year: num(r[i - YR]) ? r[i - YR] : null, usual: u, broken: u != null && Math.abs(u) >= STRONG && r[i] * u <= 0, r: r };
+    }).filter(Boolean).sort(function (a, b) { return (b.id === "spx") - (a.id === "spx") || Math.abs(b.now) - Math.abs(a.now); });
+  }
+
+  var api = { version: VERSION, ranks: ranks, outcome: outcome, score: score, alike: alike, compare: compare, link: link, movers: movers };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (!W || !D) return;
   W.JHKhalidTools = api;
@@ -226,6 +265,43 @@
         return "<tr data-lv='" + r.id + "'><td><button type=button data-open='" + esc(OPEN[r.sym] || r.sym) + "' title='Open its chart'>" + esc(r.name) + " " + (r.side > 0 ? "above " : "below ") + r.level + "</button><div>now " + r.now + (num(r.year) ? ", a year ago " + r.year : "") + "</div><em class='" + (r.on ? "on" : "") + "'>" + (r.on ? "passed" : "not passed") + (r.since ? " since " + new Date(r.since * 864e5).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }) : "") + "</em></td><td><b class='v-" + r.verdict + "'>" + SAY[r.verdict][0] + "</b><br>" + rec(r) + "</td><td>" + strip(r, u.up) + "<div><small>" + r.times + (r.times === 1 ? " time" : " times") + " since 1996</small></div></td></tr>";
       }).join("") + "</table></div><div class=khi-note>A new time counts only after three quiet months. Data as of " + esc(LV.as_of) + ".</div>";
   }
+  /* ---------------------------------------------------------------- what it moves with */
+  var MV = null;
+  function moves() {
+    css(); closeThen();
+    var p = D.createElement("div"); p.id = "jhkt-then"; p.className = "mv"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "What it moves with");
+    p.innerHTML = "<div class=khi-top><b>What it moves with</b><button type=button class=khi-x aria-label=Close>×</button></div><div class=jhkt-body>Working it out…</div>";
+    D.body.appendChild(p); p.addEventListener("click", function (e) { e.stopPropagation(); if (e.target.classList.contains("khi-x")) closeThen(); });
+    (MV ? Promise.resolve(MV) : W.fetch("/data/khalid-indicators/links.json", { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json(); })).then(function (d) { MV = d; setTimeout(function () { drawMoves(p); }, 20); }, function () { p.querySelector(".jhkt-body").textContent = "The readings could not be read, try again in a minute."; });
+  }
+  function two(x) { return num(x) ? (x > 0 ? "+" : x < 0 ? "\u2212" : "") + Math.abs(x).toFixed(2) : "–"; }
+  function drawMoves(p) {
+    var v = view(), B = (W.lastBars || []).filter(function (b) { return b && num(b.close); }), body = p.querySelector(".jhkt-body"), nm = esc(v.symbol || "this symbol");
+    if (v.tf !== "1d") { body.innerHTML = "<p>Switch the chart to daily bars to see what " + nm + " moves with.</p>"; return; }
+    var rows = B.length >= 300 ? movers(B, MV) : [];
+    if (!rows.length) { body.innerHTML = "<p>" + nm + " needs at least a year of daily prices for this.</p>"; return; }
+    var by = rows.slice().sort(function (a, b) { return b.now - a.now; }), hi = by[0], lo = by[by.length - 1], br = rows.filter(function (r) { return r.broken; });
+    var say = (hi.now >= STRONG ? "Over the last year " + nm + " moved most closely with " + low(hi.name) + " (" + two(hi.now) + ")" : "Over the last year " + nm + " moved closely with none of them") + (lo.now <= -STRONG ? (hi.now >= STRONG ? " and " : ", and ") + "most against " + low(lo.name) + " (" + two(lo.now) + ")" : "") + ".";
+    var S = MV.score, pc = function (a, b) { return b ? Math.round(a / b * 100) : null; }, sm = [pc(S.early.same, S.early.n), pc(S.late.same, S.late.n)], bk = [pc(S.early.back, S.early.broke), pc(S.late.back, S.late.broke)];
+    var X = function (x) { return 4 + (x + 1) / 2 * 152; };
+    body.innerHTML = "<p>" + say + (br.length ? " <b class=v-hint>" + (br.length === 1 ? "One link has broken: " : br.length + " links have broken: ") + "</b>" + br.map(function (r) { return low(r.name) + " was " + two(r.usual) + " and is " + two(r.now); }).join(", ") + "." : "") + "</p>" +
+      "<div class=jhkt-t><table><tr><th>What your notes tie markets to</th><th>Last year</th><th>Every year since " + first(rows) + "</th></tr>" + rows.map(function (r) {
+        var c = r.now >= 0 ? "#26a69a" : "#ef5350";
+        return "<tr data-mv='" + r.id + "'><td><b>" + esc(r.name) + "</b>" + (r.broken ? " <em class=on>broken</em>" : "") + "<div><i>usual " + two(r.usual) + ", a year ago " + two(r.year) + "</i></div></td><td><svg viewBox='0 0 160 16' width=160 height=16 role=img aria-label='" + two(r.now) + "'><line x1=4 x2=156 y1=8 y2=8 stroke='rgba(134,139,153,.35)'/><rect x=" + Math.min(X(0), X(r.now)).toFixed(1) + " y=3 width=" + Math.max(1, Math.abs(X(r.now) - X(0))).toFixed(1) + " height=10 rx=1.5 fill='" + c + "'/><line x1=80 x2=80 y1=1 y2=15 stroke='#868b99'/>" + (num(r.usual) ? "<line x1=" + X(r.usual).toFixed(1) + " x2=" + X(r.usual).toFixed(1) + " y1=0 y2=16 stroke='#f0b429' stroke-width=2 />" : "") + "</svg><b>" + two(r.now) + "</b></td><td>" + spark(r.r, rows.from) + "</td></tr>";
+      }).join("") + "</table></div><div class=khi-note>Weekly moves over a year: +1 always together, \u22121 always opposite, 0 no link. The yellow mark is the usual, the average of the five years before. As of " + esc(MV.as_of) + ".</div>" +
+      "<h5>Does a link last?</h5><div class=khi-ver><b class=v-held>" + KI().SAY.held[0] + ".</b> Asked of " + MV.markets + " markets: a link of 0.3 or more kept its direction the next year " + sm[0] + " times in 100 before 2011 and " + sm[1] + " since. A broken one was back the usual way a year later " + bk[0] + " and " + bk[1] + " times in 100. It says what moves together, not what moves first.</div>";
+    p.setAttribute("data-rows", String(rows.length));
+  }
+  function low(s) { return /^The (S&P|VIX)/.test(s) ? "the" + esc(s.slice(3)) : /^(Fed|Bitcoin)/.test(s) ? esc(s) : esc(s.charAt(0).toLowerCase() + s.slice(1)); }
+  function first(rows) {                             // the first week any of them has a link: the left end of every small picture
+    var a = MV.weeks.length; rows.forEach(function (r) { for (var i = 0; i < a; i++) if (num(r.r[i])) { a = i; break; } }); rows.from = a;
+    return new Date(MV.weeks[a] * 864e5).getUTCFullYear();
+  }
+  function spark(r, a) {
+    var n = r.length - 1, d = "", pen = false; if (n <= a) return "";
+    for (var i = a; i <= n; i += (n - i > 6 ? 3 : 1)) { if (!num(r[i])) { pen = false; continue; } d += (pen ? "L" : "M") + (2 + (i - a) / (n - a) * 236).toFixed(1) + " " + (18 - r[i] * 16).toFixed(1); pen = true; }
+    return "<svg viewBox='0 0 240 36' width=240 height=36 role=img aria-label='Its link every year'><line x1=2 x2=238 y1=18 y2=18 stroke='rgba(134,139,153,.5)'/><path d='" + d + "' fill=none stroke='#4f8ff7' stroke-width=1.5 /></svg>";
+  }
   function paintLines() {
     var ch = W.jhDeskChart, B = W.lastBars || [], sym = String(view().symbol || "").toUpperCase();
     function off() { LS.s.forEach(function (x) { try { LS.chart.removeSeries(x); } catch (e) {} }); LS = { chart: null, bars: null, s: [] }; }
@@ -244,14 +320,14 @@
   }
   function css() {
     if (D.getElementById("jhkt2-css")) return; var s = D.createElement("style"); s.id = "jhkt2-css";
-    s.textContent = "#jhkt-then .jhkt-t{overflow-x:auto}#jhkt-then table{border-collapse:collapse;width:100%;margin-top:4px}#jhkt-then th{text-align:left;font-size:11px;font-weight:500;color:#868b99;padding:4px 8px 4px 0}#jhkt-then td{vertical-align:top;border-top:1px solid var(--line,#2a2e39);padding:7px 8px 7px 0;font-variant-numeric:tabular-nums}#jhkt-then td button{background:none;border:0;color:inherit;font:600 13px/1.3 inherit;font-weight:600;padding:0;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:#868b99;text-underline-offset:3px}#jhkt-then td i{font-style:normal;color:#868b99}#jhkt-then td em{font-style:normal;color:#868b99}#jhkt-then td em.on{color:#f0b429}#jhkt-then .v-held,#jhkt-then .v-edge{color:#26a69a}#jhkt-then .v-hint{color:#f0b429}#jhkt-then svg{max-width:none;display:block}@media(max-width:640px){#jhkt-then th:nth-child(3){display:none}#jhkt-then tr{display:flex;flex-wrap:wrap;border-top:1px solid var(--line,#2a2e39)}#jhkt-then td{border:0;flex:1 1 46%;box-sizing:border-box}#jhkt-then td:nth-child(3){flex:1 1 100%;padding-top:0}#jhkt-then tr:first-child{display:none}}#jhkt-then{position:fixed;z-index:100001;left:50%;top:56px;transform:translateX(-50%);width:min(860px,calc(100vw - 16px));max-height:calc(100vh - 76px);overflow:auto;box-sizing:border-box;background:var(--bg2,#1e222d);color:var(--fg,#d1d4dc);border:1px solid var(--line,#2a2e39);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.5);padding:14px 16px;font:13px/1.45 -apple-system,Segoe UI,Roboto,sans-serif}#jhkt-then p{margin:4px 0 8px}#jhkt-then h5{margin:12px 0 6px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#868b99}" +
+    s.textContent = "#jhkt-then .jhkt-t{overflow-x:auto}#jhkt-then table{border-collapse:collapse;width:100%;margin-top:4px}#jhkt-then th{text-align:left;font-size:11px;font-weight:500;color:#868b99;padding:4px 8px 4px 0}#jhkt-then td{vertical-align:top;border-top:1px solid var(--line,#2a2e39);padding:7px 8px 7px 0;font-variant-numeric:tabular-nums}#jhkt-then td button{background:none;border:0;color:inherit;font:600 13px/1.3 inherit;font-weight:600;padding:0;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:#868b99;text-underline-offset:3px}#jhkt-then td i{font-style:normal;color:#868b99}#jhkt-then td em{font-style:normal;color:#868b99}#jhkt-then td em.on{color:#f0b429}#jhkt-then .v-held,#jhkt-then .v-edge{color:#26a69a}#jhkt-then .v-hint{color:#f0b429}#jhkt-then svg{max-width:none;display:block}#jhkt-then.mv td:nth-child(2) svg{display:inline-block;vertical-align:middle;margin-right:8px}@media(max-width:640px){#jhkt-then th:nth-child(3){display:none}#jhkt-then tr{display:flex;flex-wrap:wrap;border-top:1px solid var(--line,#2a2e39)}#jhkt-then td{border:0;flex:1 1 46%;box-sizing:border-box}#jhkt-then td:nth-child(3){flex:1 1 100%;padding-top:0}#jhkt-then tr:first-child{display:none}}#jhkt-then{position:fixed;z-index:100001;left:50%;top:56px;transform:translateX(-50%);width:min(860px,calc(100vw - 16px));max-height:calc(100vh - 76px);overflow:auto;box-sizing:border-box;background:var(--bg2,#1e222d);color:var(--fg,#d1d4dc);border:1px solid var(--line,#2a2e39);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.5);padding:14px 16px;font:13px/1.45 -apple-system,Segoe UI,Roboto,sans-serif}#jhkt-then p{margin:4px 0 8px}#jhkt-then h5{margin:12px 0 6px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#868b99}" +
       ".jhkt-l{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.jhkt-l button{display:flex;align-items:center;gap:6px;background:none;border:1px solid var(--line,#2a2e39);border-radius:5px;color:inherit;font:inherit;padding:5px 8px;cursor:pointer}.jhkt-l button.off{opacity:.4}.jhkt-l i{width:12px;height:3px;border-radius:2px}.jhkt-l em{font-style:normal;color:#868b99;font-variant-numeric:tabular-nums}" +
       ".jhkt-b{background:none;border:1px solid #f0b429;color:#f0b429;border-radius:5px;font:inherit;padding:5px 10px;cursor:pointer;margin:0 0 6px}#jhkt-chip{position:fixed;z-index:60;display:flex;align-items:center;gap:7px;background:rgba(18,20,27,.92);color:#d1d4dc;border:1px solid #2a2e39;border-radius:5px;font:12px -apple-system,Segoe UI,Roboto,sans-serif;padding:4px 4px 4px 8px;cursor:pointer}#jhkt-chip i{width:12px;height:12px;border-radius:2px;opacity:.8}#jhkt-chip button{background:none;border:0;color:inherit;font-size:16px;line-height:1;cursor:pointer;padding:2px 6px}";
     (D.head || D.documentElement).appendChild(s);
   }
   function menuHtml() {
     var i = on && KI() && KI().item ? KI().item(on) : null;
-    return "<div class=lab>Chart tools from your notes</div><div class=row><button type=button class='go' data-ktool=then title='Today laid over 2000, 2007, 2020 and the other big tops'>Then and now: today against past tops</button></div>" +
+    return "<div class=lab>Chart tools from your notes</div><div class=row><button type=button class='go' data-ktool=moves title='How closely the symbol on the chart goes with the dollar, yields, Fed money, oil and fear, and which links broke'>What it moves with: dollar, yields, Fed money</button></div><div class=row><button type=button class='go' data-ktool=then title='Today laid over 2000, 2007, 2020 and the other big tops'>Then and now: today against past tops</button></div>" +
       "<div class=row><button type=button class='go' data-ktool=levels title='The VIX at 30, the 10-year at 5%, the curve at zero and the other numbers your notes watch'>Your levels: where each one stands</button></div>" +
       "<div class=row><button type=button class='go" + (i ? " on" : "") + "' data-ktool=shade title='Paints the chart wherever one of your indicators stood at 80 or more. Open any indicator with its i to shade with that one.'>" + (i ? "✓ Shading: " + esc(i.name) : "Shade the chart with an indicator") + "</button></div>";
   }
@@ -259,9 +335,10 @@
     var b = t && t.closest ? t.closest("[data-ktool]") : null; if (!b) return "";
     if (b.getAttribute("data-ktool") === "then") { then(); return "then"; }
     if (b.getAttribute("data-ktool") === "levels") { levels(); return "then"; }
+    if (b.getAttribute("data-ktool") === "moves") { moves(); return "then"; }
     shade(on ? "" : LAST || "braindanger"); return "shade";
   }
-  Object.assign(api, { menuHtml: menuHtml, press: press, here: here, shade: shade, then: then, levels: levels, again: function (id) { if (id === on) { wipe(); paintShade(); } }, close: closeThen, css: css, state: function () { return { on: on, drawn: !!S.series, days: S.n || 0, lines: LS.s.length }; } });
+  Object.assign(api, { menuHtml: menuHtml, press: press, here: here, shade: shade, then: then, levels: levels, moves: moves, again: function (id) { if (id === on) { wipe(); paintShade(); } }, close: closeThen, css: css, state: function () { return { on: on, drawn: !!S.series, days: S.n || 0, lines: LS.s.length }; } });
   css();
   D.addEventListener("keydown", function (e) { if (e.key === "Escape") closeThen(); });
   D.addEventListener("click", function (e) { var p = D.getElementById("jhkt-then"); if (p && !p.contains(e.target) && !(e.target.closest && e.target.closest("[data-ktool],#khi-card"))) closeThen(); });

@@ -1,4 +1,4 @@
-/* jh-chart-khalid-ind.js 1.3.1 (2026-12-28) - indicators written from Khalid's own brain notes, for the Khalid menu on chart.html.
+/* jh-chart-khalid-ind.js 1.4.0 (2026-12-28) - indicators written from Khalid's own brain notes, for the Khalid menu on chart.html.
    Khalid, Dec 28 2026 15:38 UTC: "ai should try to develop new indicators based solely on my brain notes and put them under
    khalid on chart".
 
@@ -12,7 +12,7 @@
    jh-reskin-skip: its colours carry meaning (red danger, green chance) and follow the page's own variables otherwise. */
 (function () {
   "use strict";
-  var VERSION = "1.3.1", URL = "/data/khalid-indicators.json", ON = "jh-khalid-ind-on", OLD = "jh-khalid-first";
+  var VERSION = "1.4.0", URL = "/data/khalid-indicators.json", ON = "jh-khalid-ind-on", OLD = "jh-khalid-first";
   var RED = "#ef5350", GREEN = "#26a69a", AMBER = "#f0b429", QUIET = "#5b8def", GUIDE = "rgba(150,150,150,.5)";
   var W = typeof window !== "undefined" ? window : null, D = W ? W.document : null;
   var DOC = null, P = null, FILES = {}, WAIT = {}, FAIL = {};
@@ -216,6 +216,7 @@
       ".khi-now{margin:4px 0 6px;font-size:14px}.khi-now span{font-size:28px;font-weight:600}.khi-now i{font-style:normal;color:#868b99;margin-left:10px}#khi-card p{margin:0 0 6px}#khi-card h5{margin:12px 0 6px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#868b99}" +
       ".khi-p{display:grid;grid-template-columns:1fr 90px 26px 58px;gap:8px;align-items:center;padding:3px 0}.khi-n,.khi-v{text-align:right;font-variant-numeric:tabular-nums}.khi-v{color:#868b99}" +
       ".khi-bar{display:inline-block;height:6px;border-radius:3px;background:rgba(134,139,153,.28);overflow:hidden;width:100%}.khi-bar>span{display:block;height:100%;border-radius:3px}" +
+      ".khi-left{font-size:12px;color:#868b99;padding:4px 10px 8px}.khi-left summary{cursor:pointer;padding:4px 0}.khi-left b{display:block;font-weight:600;color:var(--fg,#d1d4dc)}.khi-left div{margin:4px 0}" +
       ".khi-sw{background:none;border:1px solid " + AMBER + ";color:" + AMBER + ";border-radius:5px;font:inherit;padding:5px 10px;cursor:pointer;margin:6px 0 0}#khi-card .khi-tw tr:nth-child(2) td{color:#868b99;font-size:11.5px;border:0}" +
       ".khi-note{color:#868b99;font-size:11.5px;margin-top:6px}#khi-card table{width:100%;border-collapse:collapse;margin:8px 0 2px;font-variant-numeric:tabular-nums}#khi-card th{font-weight:500;text-align:right;color:#868b99;font-size:11.5px;padding:3px 0 3px 8px;vertical-align:bottom}#khi-card td{text-align:right;padding:3px 0 3px 8px;border-top:1px solid var(--line,#2a2e39)}#khi-card th:first-child,#khi-card td:first-child{text-align:left;padding-left:0}" +
       "#jhk-menu.khi{max-width:min(400px,calc(100vw - 16px));min-width:min(360px,calc(100vw - 16px))}#jhk-menu .khi-sub{padding:7px 12px 2px;font-size:11.5px;color:#868b99}#jhk-menu .khi-r button.go{display:grid;grid-template-columns:1fr 64px 26px;gap:8px;align-items:center}#jhk-menu .khi-r .khi-n{color:inherit}#jhk-menu .khi-r button.nfo{background:none;border:0;color:" + AMBER + ";cursor:pointer;padding:6px 12px;font:italic 13px Georgia,serif}#jhk-menu .khi-foot{padding:6px 12px 8px;color:#868b99;font-size:11.5px;line-height:1.4;white-space:normal;border-bottom:1px solid var(--line,#2a2e39)}";
@@ -240,6 +241,12 @@
     return "<div class='row khi-r' data-row='" + esc(id) + "'>" + (T ? T.button(id, i.name) : "") + "<button type=button class='go" + (on ? " on" : "") + "' data-t=ind data-id='" + esc(id) + "' title='" + esc(tip(i)) + "'><span>" +
       (top && T ? "<span style='display:block'><span" + T.mark(id).replace("style='", "style='display:block;") + ">" + n + "</span></span><span class=jhkt-vd>" + SAY[i.verdict][0] + "</span>" : n) + "</span>" + bar(v, tone(i.kind, v)) + "<span class=khi-n>" + Math.round(v) + "</span></button><button type=button class=nfo data-khi='" + esc(i.id) + "' aria-label='What is inside " + esc(i.name) + "'>i</button></div>" + (T ? T.strip(id, i.name) : "");
   }
+  /* what was written from his notes, tested, and left off the chart: named, so nothing that failed is hidden */
+  function leftHtml() {
+    var L = (DOC && DOC.left_out) || [];
+    return !L.length ? "" : "<details class=khi-left><summary>Tested and left off the chart (" + L.length + ")</summary>" + L.map(function (x) {
+      return "<div><b>" + esc(x.name) + "</b><span>" + esc(x.ask) + ": " + (num(x.early) ? "right order " + Math.round(x.early) + " of 100 before 2011, " : "") + (num(x.late) ? Math.round(x.late) + " since" : "too little data since") + "</span></div>"; }).join("") + "<div class=khi-note>50 of 100 is a coin.</div></details>";
+  }
   function menuHtml() {
     css();
     if (!DOC) { load().then(function () { if (W.jhKhalid && W.jhKhalid.paint) W.jhKhalid.paint(); }, function () {}); return "<div class=lab>From your brain notes</div><div class=khi-sub>Loading your indicators…</div>"; }
@@ -251,7 +258,7 @@
       h += rowHtml(i);
     });
     var t = DOC.tried || {};
-    return h + "<div class=khi-foot>0 to 100 against its own past, red is danger, green is a chance. Your AI has written " + (t.ai || 0) + " of its own so far and kept " + (t.ai_kept || 0) + "; it tries more every night. As of " + esc(DOC.as_of) + ".</div>";
+    return h + "<div class=khi-foot>0 to 100 against its own past, red is danger, green is a chance. Your AI has written " + (t.ai || 0) + " of its own so far and kept " + (t.ai_kept || 0) + "; it tries more every night. As of " + esc(DOC.as_of) + ".</div>" + leftHtml();
   }
 
   var api = { version: VERSION, load: load, draw: draw, menuHtml: menuHtml, rowHtml: rowHtml, item: item, file: file, card: card, close: shut, mapBars: mapBars, unpack: unpack, tone: tone, tip: tip, cardHtml: cardHtml, items: items, choose: choose, SAY: SAY,

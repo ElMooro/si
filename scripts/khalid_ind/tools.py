@@ -3,7 +3,11 @@ to determine if there are any new indicators or chart tools you can build. Test 
 
 Then and now: his notes hold the present against 2008, 2000 and 2020 again and again. The S&P 500's path a year into and a year out
 of every big top, and how closely today's path matches the best of them (that reading is tested like every other indicator).
-His levels: the round numbers he watches (the VIX at 30, oil at 100, the curve at zero), where each one stands and what followed."""
+His levels: the round numbers he watches (the VIX at 30, oil at 100, the curve at zero), where each one stands and what followed.
+Moves with: his notes tie every market to the dollar, yields, Fed money, oil, fear. How closely any chart has moved with each of them
+over the last year, against its usual, and the links that broke. Asked of 27 markets (links): does a link last, and does a broken one
+come back? (Dec 29 2026. The other way round was tried first and failed: of 748 pairs of a sign of his and a market, those that led
+before 2011 led after it 48 times in 100, a coin, so there is no "what leads this chart".)"""
 from __future__ import annotations
 
 import numpy as np
@@ -107,3 +111,87 @@ def levels(desk, split, start):
                     "year": None if not np.isfinite(yr) else round(float(yr), 2), "on": bool(z[-1]), "since": int(desk.days[ok[flips[-1] + 1]]) if len(flips) else None,
                     "claim": ask, "times": len(sp), "marks": [[int(desk.days[i]), None if not np.isfinite(y[i]) else round(float(y[i]), 1)] for i in sp], **j})
     return out
+
+
+# ---- what a chart moves with -----------------------------------------------------------------------------------------------------
+# reading, its name on the panel, turned round (yen per dollar -> the yen), days between a reading's day and the day it was known
+MOVERS = [("spx", "The S&P 500", 1, 0), ("dxy", "The dollar", 1, 0), ("y10", "The 10-year yield", 1, 1), ("y2", "The 2-year yield", 1, 1), ("netliq", "Fed money left in markets", 1, 2), ("hy", "The junk bond spread", 1, 1),
+          ("vix", "The VIX", 1, 1), ("bondvol", "Bond swings", 1, 1), ("oil", "Oil", 1, 0), ("copper", "Copper", 1, 0), ("gold", "Gold", 1, 0), ("eem", "Emerging markets", 1, 0), ("jpy", "The yen", -1, 1), ("cny", "The yuan", -1, 1), ("btc", "Bitcoin", 1, 0)]
+ASKED = ("spx", "ndx", "small", "eem", "hsi", "nikkei", "dax", "banks", "staples", "cyclical", "industry", "utilities", "semis", "energy", "homes", "longbond", "gold", "silver", "copper", "oil", "btc", "dxy", "jpy", "cny", "chf", "krw", "aud")
+WEEKS, STRONG = 52, .3
+
+
+def weekly(days):
+    """the last trading day of every week"""
+    d = np.asarray(days)
+    k = (d + 3) // 7                                # day 0 was a Thursday: weeks run Monday to Sunday
+    return np.flatnonzero(np.append(k[1:] != k[:-1], True))
+
+
+def link(a, b, n=WEEKS):
+    """how closely two rows of weekly changes went together over the last n weeks, -1 to 1; four fifths of them must be known"""
+    ok = np.isfinite(a) & np.isfinite(b)
+    a, b = np.where(ok, a, 0.0), np.where(ok, b, 0.0)
+    f = lambda z: np.append(np.full(n - 1, np.nan), np.convolve(z, np.ones(n), "valid")) if len(z) >= n else np.full(len(z), np.nan)  # noqa: E731
+    k = f(ok * 1.0)
+    with np.errstate(all="ignore"):
+        r = (f(a * b) - f(a) * f(b) / k) / np.sqrt((f(a * a) - f(a) ** 2 / k) * (f(b * b) - f(b) ** 2 / k))
+        return np.where((k >= n * .8) & np.isfinite(r), np.clip(r, -1, 1), np.nan)
+
+
+def broken(r, i):
+    """a link of .3 or more over the five years before this one, gone or turned over the last year -> its usual side, or 0"""
+    if i < 6 * WEEKS or not np.isfinite(r[i]):
+        return 0
+    w = r[i - 5 * WEEKS:i - WEEKS + 1]
+    if np.isfinite(w).mean() < .9:
+        return 0
+    m = np.nanmean(w)
+    return int(np.sign(m)) if abs(m) >= STRONG and r[i] * np.sign(m) <= 0 else 0
+
+
+def links(changes, week, split, start):
+    """changes: {name: weekly changes}. -> the tool's own record: did a link last another year, did a broken one come back"""
+    out = {h: {"n": 0, "same": 0, "broke": 0, "back": 0} for h in ("early", "late")}
+    for t in ASKED:
+        for g, _, _, _ in MOVERS:
+            if t == g or t not in changes or g not in changes:
+                continue
+            r, last = link(changes[t], changes[g]), -WEEKS
+            for i in range(WEEKS - 1, len(r) - WEEKS):
+                h = "early" if start <= week[i] and week[i + WEEKS] < split else "late" if week[i] >= split else None
+                if not h or not np.isfinite(r[i + WEEKS]):
+                    continue
+                if (i + 1) % WEEKS == 0 and np.isfinite(r[i]) and abs(r[i]) >= STRONG:      # one question a year, no year asked twice
+                    out[h]["n"] += 1
+                    out[h]["same"] += bool(r[i] * r[i + WEEKS] > 0)
+                m = broken(r, i)
+                if m and i - last >= WEEKS and not broken(r, i - 1):      # wobbling round zero is one break, not many
+                    last = i
+                    out[h]["broke"] += 1
+                    out[h]["back"] += bool(r[i + WEEKS] * m > 0)
+    return out
+
+
+def links_file(desk, lags, split, start, day):
+    """the public file of the panel 'What it moves with': each reading once a week since 1995 and the tool's record. lags: {series id: days}"""
+    import atoms as A
+    w = weekly(desk.days)
+    w = w[desk.days[w] >= start - 400]
+    week = desk.days[w]
+
+    def at(x, late):                                # as it stood on its own day, not on the day it was known: this is about moving together
+        ids, _, _, stale = A.ATOMS[x]
+        s = next((desk.S[i] for i in ids if i in desk.S), None)
+        return np.full(len(w), np.nan) if s is None else np.asarray(s.at(week + late, stale), float)
+    late = {m[0]: m[3] for m in MOVERS}
+    val = {x: at(x, late.get(x, lags.get(x, 0))) for x in {m[0] for m in MOVERS} | set(ASKED)}
+    price = {x: A.unit(x) == "price" for x in val}
+    with np.errstate(all="ignore"):
+        ch = {x: np.append(np.nan, np.diff(np.log(np.where(v > 0, v, np.nan))) if price[x] else np.diff(v)) for x, v in val.items()}
+    rows = []
+    for x, nm, side, _ in MOVERS:
+        if np.isfinite(val[x]).sum() < 3 * WEEKS or not np.isfinite(ch[x][-6:]).any():
+            continue
+        rows.append({"id": x, "name": nm, "side": side, "price": price[x], "v": [None if not np.isfinite(z) else float("%.5g" % z) for z in val[x]]})
+    return {"as_of": day(int(week[-1])), "weeks": [int(z) for z in week], "rows": rows, "markets": len(ASKED), "score": links(ch, week, split, start)}

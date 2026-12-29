@@ -36,7 +36,7 @@ SHORT = {"spx": "S&P 500", "ndx": "Nasdaq 100", "small": "small companies", "eem
          "mortgage": "mortgage rate", "lending": "bank lending rules", "business": "business loans", "gold": "gold", "silver": "silver", "copper": "copper", "oil": "oil", "btc": "bitcoin",
          "bund": "German 10-year yield", "bund3": "German 3-month rate", "jgb": "Japan's 10-year yield", "btp": "Italian yield", "unemp": "jobless rate", "margin": "margin debt", "cape": "stock prices to earnings", "above200": "stocks above 200-day",
          "highs": "new highs", "fails": "Treasury fails", "repogap": "repo stress", "swap": "swap lines", "window": "discount window", "auction": "auction demand", "bids": "auction bids", "custody": "foreign custody", "hideout": "money funds",
-         "deposits": "bank deposits", "mxn": "peso", "brl": "Brazilian real", "zar": "rand", "inr": "rupee", "y1": "1-year yield", "eth": "Ether", "toplike": "likeness to a past top", "bondlink": "stock and bond link", "dollarlink": "stock and dollar link"}
+         "deposits": "bank deposits", "mxn": "peso", "brl": "Brazilian real", "zar": "rand", "inr": "rupee", "y1": "1-year yield", "eth": "Ether", "toplike": "likeness to a past top", "profits": "company profits", "bondlink": "stock and bond link", "dollarlink": "stock and dollar link"}
 TITLE = {"dip": "AI dip warning", "fall": "AI crash warning", "rise": "AI good times gauge", "dollar": "AI dollar gauge", "gold": "AI gold gauge", "tech": "AI Nasdaq gauge", "yields": "AI yield gauge"}
 SPEAKS = {"dip": "a 5% fall", "fall": "a 10% fall", "rise": "a rising S&P 500", "dollar": "a rising dollar", "gold": "rising gold", "tech": "the Nasdaq 100 beating the S&P 500", "yields": "rising long yields"}
 ORDER = {"edge": 0, "held": 1, "hint": 2, "short": 3, "none": 4}
@@ -51,7 +51,8 @@ def short(x):
 
 
 def ask_words(c):
-    n = {"spx": "the S&P 500", "dxy": "the dollar index", "gold": "gold", "ndx/spx": "the Nasdaq 100 against the S&P 500", "y10": "the 10-year Treasury yield", "eem": "emerging markets", "btc": "Bitcoin"}[c["of"]]
+    n = {"spx": "the S&P 500", "dxy": "the dollar index", "gold": "gold", "ndx/spx": "the Nasdaq 100 against the S&P 500", "y10": "the 10-year Treasury yield", "eem": "emerging markets", "btc": "Bitcoin", "oil": "oil", "longbond": "long Treasuries", "jpy": "yen per dollar",
+         "banks/spx": "bank stocks against the S&P 500", "energy/spx": "energy stocks against the S&P 500"}[c["of"]]
     s = {252: "12 months"}.get(c["n"], SPAN[c["n"]])
     if c["what"].startswith("fall"):
         return "%s falls %s%% or more within %s" % (n, c["what"][4:], s)
@@ -199,7 +200,7 @@ def main(argv):
                 seen.add(pool[n]["part"]["x"])
                 top.append(n)
         items.append(dict(w, by="notes", v=v, asks=GG.ASK[w["kind"]], ideas=len({k for z in pool for k in z["from"]}), n_parts=len(pool), parts=[dict(pool[i]["part"], w=round(pool[i]["w"], 1)) for i in top], how="avg"))
-    for g in GG.G + GG.G2:
+    for g in GG.ALL:
         v, _ = A.blend(D, dict(g, how=g["how"]))
         items.append(dict(g, by="notes", v=v, asks=g.get("ask") or GG.ASK[g["kind"]], ideas=len(g["from"]), n_parts=len(g["parts"])))
 
@@ -285,6 +286,11 @@ def main(argv):
     st["bred"] = [{k2: m["recipe"][k2] for k2 in ("how", "claim", "parts", "from", "kind", "ask", "born", "fit")} for m in mine[:MOST]]
     shown += mine[:MOST]
 
+    # from the third round on (Dec 29 2026) an indicator goes on the chart only when its record shows something; the others are named with their scores
+    out = [i for i in shown if i["id"] in GG.LEFT_OUT]
+    shown = [i for i in shown if i["id"] not in GG.LEFT_OUT]
+    left = [{"name": i["name"], "ask": i["records"][0]["ask"], **{h: (i["records"][0][h] or {}).get("order") for h in ("early", "late")}} for i in out]
+
     # a tweak that made it: the changed gauge takes the indicator's place, name and tag; the first version goes beside it
     with ProcessPoolExecutor(4) as ex:
         swap = [i for i in shown if st["tuned"].get(i["id"], {}).get("better")]
@@ -299,10 +305,10 @@ def main(argv):
             i["how"] = t["way"] if t["way"] in ("all", "avg") else i["how"]
             i["tweak"] = {"what": U.WAYS[t["way"]][0], "why": U.WAYS[t["way"]][1], "tried": t["tried"], "on": t["on"], "late": t["late"]}
 
-    doc = {"version": "1.1.0", "as_of": Q.ds(today), "generated_at": stamp, "high": T.HIGH, "split": T.SPLIT, "missing": notes[:12],
+    doc = {"version": "1.2.0", "as_of": Q.ds(today), "generated_at": stamp, "high": T.HIGH, "split": T.SPLIT, "missing": notes[:12],
            "source": count, "tried": {"questions": len(ps), "ai": len(st["tries"]), "ai_tonight": len(new), "bar": cut,
                                       "ai_kept": len(st["bred"]), "ai_failed": len(st["tries"]) - len(st["bred"]),
-                                      "tweaks": sum(z["tried"] for z in tn), "tweaked": sum("tweak" in i for i in shown), "tweaks_picked": sum(bool(z["way"]) for z in tn)}, "items": []}
+                                      "tweaks": sum(z["tried"] for z in tn), "tweaked": sum("tweak" in i for i in shown), "tweaks_picked": sum(bool(z["way"]) for z in tn)}, "left_out": left, "items": []}
     keep = np.flatnonzero(days >= Q.dn(T.START))
     files = {}
     pub = lambda i, v, c: {"id": i, "as_of": Q.ds(today), "d0": int(days[keep[0]]), "gap": [0] + [int(x) for x in np.diff(days[keep])],  # noqa: E731
@@ -351,6 +357,8 @@ def main(argv):
         log("level %-10s %-5s | now %s, passed %s, %s times | %s | %s | %s" % (z["id"], z["verdict"], z["now"], z["on"], z["times"], z["ask"], f(z["early"]), f(z["late"])))
     y = [T.outcome(D.raw("spx"), q)[days >= Q.dn(T.START)] for q in (TT.UP, TT.FALL)]
     files["levels"] = {"as_of": Q.ds(today), "usual": {"up": round(float(np.nanmean(y[0])), 2), "fall": round(float(np.nanmean(y[1])) * 100, 1)}, "rows": lev}
+    files["links"] = TT.links_file(D, {"chf": 1, "krw": 1, "aud": 1}, Q.dn(T.SPLIT), Q.dn(T.START), Q.ds)
+    log("moves with: %d readings, %d weeks, as of %s, record %s" % (len(files["links"]["rows"]), len(files["links"]["weeks"]), files["links"]["as_of"], files["links"]["score"]))
     log("tops: " + ", ".join("%s %s%%" % (Q.ds(t["day"]), t["fall"]) for t in files["tops"]["tops"]))
     if not dry:
         for key, f in files.items():
