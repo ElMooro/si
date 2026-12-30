@@ -1,0 +1,86 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where to hide — what falls least when the market breaks — JustHodl AI</title>
+<meta name="description" content="Asset classes, funds and stocks ranked by how little they swing and how little they fell in every drop of 10% or more of the S&amp;P 500 since 1987, with a test of whether hiding places last and what they cost in good years.">
+<meta name="jh-primary-engine" content="justhodl-where-to-hide">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><path d='M50 16v8M14 54a36 32 0 0 1 72 0zM50 54v22a9 9 0 0 1-18 0' fill='none' stroke='%23COLOR' stroke-width='8' stroke-linejoin='round' stroke-linecap='round'/></svg>">
+<style>
+/* jh-reskin-skip */
+:root{--bg:#000;--bg1:#0b0c0f;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#8a91a0;--acc:#4da3ff;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+header.wh-top0{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(0,0,0,.94);z-index:50}
+.brand{font-family:var(--mono);font-weight:800}.brand i{display:inline-block;width:8px;height:8px;background:var(--acc);border-radius:50%;margin-right:7px;box-shadow:0 0 9px var(--acc)}
+header nav a{color:var(--tx2);text-decoration:none;font-size:12.5px;margin-left:14px}header nav a:hover,header nav a.on{color:var(--acc)}
+.wrap{max-width:1560px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1040px;line-height:1.5}
+h2{font-size:16px;margin:32px 0 6px}h3{font-size:13.5px;margin:20px 0 6px}section{scroll-margin-top:64px}h2 span,h3 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}
+a{color:var(--acc)}.mut{color:var(--tx3);font-weight:400}.up{color:#6fb2ff}.dn{color:#ff9458}
+#wh-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 6px;line-height:1.5}#wh-read{font-size:14.5px;line-height:1.55;max-width:1040px}#wh-read p{margin:0 0 6px}
+.wh-note{font-size:12.5px;color:var(--tx2);margin:7px 0 0;line-height:1.55;max-width:1040px}
+.wh-chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 10px}.wh-chip{font-family:var(--mono);font-size:11.5px;padding:7px 11px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--tx2);background:var(--bg1)}.wh-chip.on{color:#000;background:var(--acc);font-weight:800;border-color:transparent}
+.wh-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;margin-top:6px}
+table.wh-t{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:100%}.wh-t th,.wh-t td{padding:8px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid #14161c;font-variant-numeric:tabular-nums}.wh-t thead th{font-size:11px;color:var(--tx3);font-weight:600;background:#000;text-transform:none!important;letter-spacing:0!important}
+.wh-t th.n{text-align:left;position:sticky;left:0;background:#000;z-index:2;color:var(--tx);font-weight:600;text-transform:none!important;letter-spacing:0!important}.wh-t .l{text-align:left}.wh-t td.w{white-space:normal;min-width:240px;color:var(--tx2);line-height:1.45}.wh-t td.o{white-space:normal;min-width:210px;max-width:330px;line-height:1.45}.wh-t tr[data-s]{cursor:pointer}.wh-t tr[data-s]:hover th,.wh-t tr[data-s]:hover td{background:#0d1420}.wh-t tr.bench th.n{color:var(--acc)}.wh-t tbody tr:last-child th,.wh-t tbody tr:last-child td{border-bottom:0}
+.wh-t th.n small{display:block;font-size:11px;font-weight:400;color:var(--tx3);margin-top:1px}
+.wh-tag{display:inline-block;font-size:11.5px;border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--tx2);white-space:nowrap}.wh-tag.good{border-color:#2b5f96;color:#9ecbff}.wh-tag.bad{border-color:#7a4425;color:#ffb48a}
+.wh-keys{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0}.wh-key{font-size:12px;color:var(--tx2)}.wh-key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.wh-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.wh-card{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:13px 15px;min-width:0}.wh-card p{font-size:13px;line-height:1.55;margin:0 0 6px;color:var(--tx2)}.wh-card p:last-child{margin:0}.wh-card b{color:var(--tx)}
+.wh-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 18px}.wh-facts div{font-size:12.5px;line-height:1.45;color:var(--tx)}.wh-facts .two{grid-column:span 2}.wh-facts div span{display:block;color:var(--tx3);font-size:11.5px}
+.wh-svg{width:100%;height:340px;display:block;background:var(--bg1);border:1px solid var(--line);border-radius:10px;touch-action:pan-y}.wh-svg text{fill:var(--tx3);font-size:11px;font-family:var(--mono)}.wh-svg text.v{fill:var(--tx)}.wh-svg .g{stroke:#1a1d24}.wh-svg .z{stroke:#79808f}
+.wh-heat td{text-align:center;padding:5px 4px;min-width:40px;font-size:11px;border:1px solid #000;border-radius:4px}.wh-heat thead th{text-align:center;padding:5px 4px}.wh-heat th.n{font-size:12px;padding:5px 10px}
+#wh-tip{position:fixed;z-index:80;pointer-events:none;background:#14161c;border:1px solid #2a2f3a;border-radius:8px;padding:7px 9px;font-size:12px;color:var(--tx);max-width:320px;line-height:1.55}#wh-tip[hidden]{display:none}#wh-tip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+#wh-method ul{color:var(--tx2);font-size:12.5px;line-height:1.6;padding-left:18px;max-width:1100px}#wh-method b{color:var(--tx)}
+.wh-more{font-family:var(--mono);font-size:12px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--tx);background:var(--bg1);margin-top:8px}
+@media (max-width:1100px){.wh-two,.wh-o{grid-template-columns:minmax(0,1fr)}.wh-facts{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){.wrap{padding:10px 10px 30px}header.wh-top0{flex-wrap:wrap;padding:10px 12px;position:static}section{scroll-margin-top:8px}header nav{display:flex;flex-wrap:wrap;gap:4px 12px}header nav a{margin-left:0}h1{font-size:19px}.wh-svg{height:270px}
+@media (max-width:480px){.wh-facts{grid-template-columns:minmax(0,1fr)}.wh-facts .two{grid-column:auto}}
+.wrap .jh-secbadge.float,.jhr-wrap{display:none!important}
+
+.wh-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 0}.wh-top .wh-card h3{margin:0 0 6px;font-size:13px;color:var(--tx2);font-weight:600}.wh-top table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.wh-top td,.wh-top th{padding:6px 0 6px 8px;text-align:right;border-top:1px solid #171a21;vertical-align:top}.wh-top th{font-size:11px;color:var(--tx3);font-weight:500;border-top:0;padding-top:0;text-transform:none!important;letter-spacing:0!important}.wh-top td:first-child,.wh-top th:first-child{text-align:left;padding-left:0}.wh-top td small{display:block;color:var(--tx3);font-size:11.5px;line-height:1.35}.wh-top tr.bench td{color:var(--tx2)}
+td.h{padding:0!important;border-bottom:2px solid #000!important;border-right:2px solid #000!important;text-align:center!important}td.h i{display:block;font-style:normal;min-width:52px;padding:8px 5px;border-radius:4px}.wh-t thead th.h{text-align:center;padding:8px 4px;font-size:11px}.wh-t thead th.h.big{color:var(--tx)}
+.wh-t tr.grp th{background:#000;color:var(--tx3);font-size:11.5px;font-weight:600;text-align:left;padding:12px 10px 5px;position:sticky;left:0}
+.wh-t button.t{all:unset;cursor:pointer;color:var(--tx);font-weight:600}.wh-t button.t:hover{color:var(--acc)}
+.wh-legend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tx3);margin:6px 0}.wh-legend i{display:inline-block;width:180px;height:10px;border-radius:3px}
+.wh-row{display:grid;grid-template-columns:210px minmax(0,1fr);gap:12px;align-items:center;font-size:12.5px;padding:3px 0}.wh-row svg{width:100%;height:24px;display:block;overflow:visible}.wh-row svg text{font-size:11px;fill:var(--tx2);font-family:var(--mono)}.wh-row b{font-weight:600}.wh-row small{color:var(--tx3);display:block;font-size:11.5px}.wh-row:hover{background:#0b0f16}
+.wh-find{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.wh-find input{background:var(--bg1);border:1px solid #2a2f3a;border-radius:8px;color:var(--tx);font-size:16px;padding:10px 12px;width:min(420px,100%)}
+@media (max-width:1100px){.wh-top{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.wh-row{grid-template-columns:minmax(0,1fr);gap:0;padding:6px 0}td.h i{min-width:46px;padding:7px 3px}.wh-legend i{width:110px}}
+</style></head><body data-jh-no-view="1">
+<header class="wh-top0"><div class="brand"><i></i>JustHodl<span class="mut">.AI</span></div>
+<nav><a href="/">Desk</a><a href="/where-to-hide.html" class="on">Where to hide</a><a href="/drawdowns.html">Drawdowns</a><a href="/fortress.html">Fortress</a><a href="/risk-engine.html">Risk engine</a><a href="/investor-styles.html">Famous investors</a></nav></header>
+<div class="wrap" data-jh-own-order="1">
+<h1>Where to hide</h1>
+<p class="sub">What swung least and fell least each time the S&amp;P 500 dropped 10% or more: asset classes since 1987, stocks and ETFs since 1998, the ones that later failed included.</p>
+<div id="wh-status">Reading the record…</div>
+<section id="s-today" data-jh-sec="1"><h2>Best hiding places today <span id="wh-today-sub"></span></h2><div id="wh-read"></div><div class="wh-top" id="wh-top"></div><p class="wh-note" id="wh-today-note"></p></section>
+
+<section id="s-assets" data-jh-sec="2"><h2>Asset classes in every crisis <span>best hiding place first</span></h2><div class="wh-chips" id="wh-a-mode"></div><div class="wh-legend" id="wh-a-key"></div><div class="wh-scroll" id="wh-assets"></div><p class="wh-note" id="wh-a-note"></p></section>
+
+<section id="s-price" data-jh-sec="3"><h2>What each hiding place paid <span>fell less is to the left, earned more is higher</span></h2><svg class="wh-svg" id="wh-dots" role="img" aria-label="Asset classes: how much they fell in crises against what they earned a year"></svg><p class="wh-note" id="wh-dots-note"></p>
+  <h3>Good years and bad years <span id="wh-gb-sub"></span></h3><div class="wh-keys" id="wh-gb-key"></div><div id="wh-gb"></div></section>
+
+<section id="s-etfs" data-jh-sec="4"><h2>ETFs <span id="wh-f-sub"></span></h2><div class="wh-chips" id="wh-f-kind"></div><div class="wh-scroll" id="wh-funds"></div><p class="wh-note" id="wh-f-note"></p></section>
+
+<section id="s-stocks" data-jh-sec="5"><h2>Stocks <span id="wh-s-sub"></span></h2><div class="wh-chips" id="wh-s-sec"></div><div class="wh-scroll" id="wh-stocks"></div><button type="button" class="wh-more" id="wh-s-more">Show all 60</button><h3>By sector <span>middle stock of each</span></h3><div class="wh-scroll" id="wh-sectors"></div></section>
+
+<section id="s-find" data-jh-sec="6"><h2>Look up a stock or ETF</h2><div class="wh-find"><input id="wh-q" type="search" placeholder="Ticker or name" autocomplete="off" aria-label="Ticker or name"></div><div id="wh-found"></div></section>
+
+<section id="s-test" data-jh-sec="7"><h2>Does hiding work twice? <span>picked before each crisis, judged after it</span></h2><div id="wh-test-read"></div><div class="wh-chips" id="wh-t-group"></div><div class="wh-chips" id="wh-t-rule"></div><div class="wh-keys" id="wh-t-key"></div><div id="wh-test"></div><p class="wh-note" id="wh-t-note"></p><h3>Which rule picked best <span>how many points less the middle pick fell than the middle of its group</span></h3><div class="wh-scroll" id="wh-rules"></div></section>
+
+<section id="s-cost" data-jh-sec="8"><h2>What hiding costs in good years</h2><p class="wh-note" id="wh-c-read"></p><div class="wh-chips" id="wh-c-group"></div><div class="wh-chips" id="wh-c-mode"></div><div class="wh-keys" id="wh-c-key"></div><svg class="wh-svg" id="wh-cost" role="img" aria-label="Growth of the calmest fifth, all names and the S&amp;P 500"></svg></section>
+
+<section id="s-calm" data-jh-sec="9"><h2>How calm the calm ones are <span>yearly swings of the last three months</span></h2><div class="wh-chips" id="wh-v-mode"></div><div class="wh-keys" id="wh-v-key"></div><svg class="wh-svg" id="wh-calm" role="img" aria-label="Swings of the calmest stocks, all stocks and the S&amp;P 500 since 1999"></svg><p class="wh-note" id="wh-v-note"></p>
+  <div class="wh-two"><div><h3>Hiding places getting restless <span>last three months against the year</span></h3><div class="wh-scroll" id="wh-restless"></div></div><div><h3>Stocks that calmed down <span>swings against a year ago</span></h3><div class="wh-scroll" id="wh-calmer"></div></div></div></section>
+
+<section id="s-past" data-jh-sec="10"><h2>Who hid best each time <span>companies and funds that are gone included</span></h2><div class="wh-chips" id="wh-p-crisis"></div><div class="wh-two"><div class="wh-scroll" id="wh-p-stock"></div><div class="wh-scroll" id="wh-p-fund"></div></div>
+  <h3>Calm stocks that broke anyway <span>among the calmest fifth just before that crisis</span></h3><div class="wh-scroll" id="wh-broke"></div></section>
+
+<section id="s-young" data-jh-sec="11"><h2>Calm so far, too young to know</h2><div class="wh-scroll" id="wh-young"></div><p class="wh-note" id="wh-y-note"></p></section>
+
+<section id="s-method" data-jh-sec="12"><h2>Method, limits and sources</h2><div id="wh-method"></div></section>
+</div>
+<div id="wh-tip" hidden></div>
+<script src="/jh-where-to-hide.js?v=20261230a"></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

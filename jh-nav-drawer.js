@@ -386,7 +386,7 @@
   function TC() { return window.JHToolCats || null; }
   function loadToolCats() {
     if (TC() || document.querySelector("script[src*='jh-tool-cats.js']")) return;
-    var sc = document.createElement("script"); sc.src = "/jh-tool-cats.js?v=20261228a"; sc.defer = true;
+    var sc = document.createElement("script"); sc.src = "/jh-tool-cats.js?v=20261230h"; sc.defer = true;
     sc.onload = function () { if (lastM) render(lastM); syncAppOrder(); };
     (document.head || document.documentElement).appendChild(sc);
     /* each tool's test verdict (2026-12-21): the category panels show proven tools first and the ones with no edge last */
