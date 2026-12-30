@@ -40,6 +40,7 @@
     fin: '<path d="M4 15.5C8.5 14.5 11 6 18.5 3.5c-2 4-1.6 8.5.8 12"/><path d="M2.5 19.5c1.6-1.4 3.2-1.4 4.8 0s3.2 1.4 4.8 0 3.2-1.4 4.8 0 3.1 1.4 4.6 0"/>',
     model: '<rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9.5 6V3M14.5 6V3M9.5 21v-3M14.5 21v-3M6 9.5H3M6 14.5H3M21 9.5h-3M21 14.5h-3"/><path d="M8.8 14l2.2-2.6 1.7 1.6 2.6-3.4"/>',
     cycle: '<path d="M2.5 15.5C5 4.5 8.6 4.5 12 12s7 7.5 9.5-3.5"/><path d="M2.5 20.5h19" stroke-dasharray="2 2.4"/><circle cx="7.2" cy="7.1" r="1.7"/><circle cx="16.7" cy="17" r="1.7"/>',
+    boom: '<path d="M12 2.2l1.9 5 5-2.3-2.3 5 5 1.9-5 1.9 2.3 5-5-2.3-1.9 5-1.9-5-5 2.3 2.3-5-5-1.9 5-1.9-2.3-5 5 2.3z"/><path d="M12 14.3v-4.6M10.2 11.3L12 9.5l1.8 1.8"/>',
     ways: '<path d="M3 12h5.5c4 0 3.5-7 8.5-7h3.5M8.5 12c4 0 3.5 7 8.5 7h3.5M8.5 12h12"/><path d="M18 2.6L20.6 5 18 7.4M18 9.6l2.6 2.4-2.6 2.4M18 16.6l2.6 2.4-2.6 2.4"/>',
     hide: '<path d="M12 2.8v2.4M3.500 13.200a8.500 8 0 0 1 17 0z"/><path d="M12 13.200v5.600a2.200 2.200 0 0 1-4.400 0"/><path d="M9 13.200c0-3.800 1.200-6.500 3-8 1.800 1.500 3 4.200 3 8"/>',
     season: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.800v2.800M12 18.400v2.800M2.800 12h2.800M18.400 12h2.800M5.500 5.500l2 2M16.500 16.500l2 2M18.500 5.500l-2 2M7.500 16.500l-2 2"/>',
@@ -356,6 +357,20 @@
         ["/opportunity-finder.html", "Opportunity finder: tested setups in every asset class"],
         ["/best-trades.html", "Best trades today"],
         ["/etf-holdings.html", "What one ETF holds"],
+        ["/sell.html", "When to sell"]] },
+    /* Khalid, 2026-12-30 17:17 UTC: "tracks the stocks the most explosive stocks and etfs the ones that once they pump or dump. They pump
+       or dump big". */
+    { id: "t-boom", label: "Most explosive", icon: "boom", rgb: "255,176,0", top: true,
+      tip: "The stocks and ETFs that pump big and dump big: how far each one usually runs, how often, and which ones are moving now",
+      note: "Explosive names stay explosive, but holding them didn't pay in the test since 1998. Size them small.",
+      links: [
+        ["/explosive.html", "The most explosive stocks and ETFs today"],
+        ["/explosive.html#s-list", "The whole list: usual and biggest pump and dump"],
+        ["/explosive.html#s-moving", "Pumping and dumping right now"],
+        ["/explosive.html#s-one", "One name: every pump and dump since 1998"],
+        ["/explosive.html#s-market", "How explosive the whole market is, by month"],
+        ["/explosive.html#s-test", "Does explosive stay explosive, and does it pay?"],
+        ["/stock-volatility.html", "Volatility desk: daily swings of every stock"],
         ["/sell.html", "When to sell"]] },
     /* Khalid, 2026-12-30 17:17 UTC: "Another one called market cycle that tracks the length of asset classes bull and bear markets and how
        many days or month they still have in that cycle also it tracks their turning points". */

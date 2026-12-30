@@ -307,6 +307,15 @@ def ways(d):
     return rec("passed" if ok else "none", "%d of %d ways of picking five markets a month beat holding the S&P 500 after 2011 by more than luck." % (len(ok), len(rs)), None, "numbers")
 
 
+def explosive(d):
+    """Most explosive: owning the wildest tenth of stocks for a year, against the S&P 500, 2011 on. That wild names stay wild is a fact about them, no edge"""
+    t = get(d, "persistence.stock.top.late") or {}
+    if t.get("mean") is None or t.get("spx") is None:
+        return None
+    ok = t["mean"] > t["spx"] and (t.get("beat") or 0) > 0.5
+    return rec("passed" if ok else "none", "Wild names stayed wild, but owning the wildest tenth of stocks made %.1f%% a year since 2011 against %.1f%% for the S&P 500." % (100 * t["mean"], 100 * t["spx"]), None, "numbers")
+
+
 def edge_level(path, words):
     def f(d):
         e = get(d, path)
@@ -556,6 +565,7 @@ RV, DD, BC, OF = "data/regime-verdict.json", "data/decision-desk.json", "data/bu
 FC, DDUE, VB = "data/futures-curves.json", "data/debt-due.json", "data/value-bands.json"
 WB = "data/who-buys.json"
 WI = "data/ways-in.json"
+XP = "data/explosive/record.json"
 FD = "data/flow-dates.json"
 
 
@@ -598,6 +608,7 @@ def tools():
         T("theme", "Hottest themes", "Picks", "/theme-heat.html", "data/theme-heat.json", path_verdict("record.verdict", None, theme_cmp, "record.judged.t"), links=["/theme-heat.html#s-map", "/theme-heat.html#s-etfs", "/theme-heat.html#s-stocks", "/theme-heat.html#s-record", "/theme-heat.html#s-today"], does="the five themes gaining the most"),
         T("best", "Best trades", "Picks", "/best-trades.html", "data/best-trades.json", best_trades, does="one short list from the proven pickers"),
         T("ways", "Ways to invest: market lists", "Picks", "/ways-in.html", WI, ways, links=["/ways-in.html#s-scan", "/ways-in.html#s-board", "/ways-in.html#s-record"], does="every way into a market, the best one, and where markets stand"),
+        T("explosive", "Most explosive stocks", "Picks", "/explosive.html", XP, explosive, links=["/explosive.html#s-list", "/explosive.html#s-moving", "/explosive.html#s-test"], does="names whose pumps and dumps run the furthest"),
         T("finder", "Opportunity finder", "Picks", "/opportunity-finder.html", OF, finder, links=["/opportunity-finder.html#s-now", "/opportunity-finder.html#s-methods"], does="big upside, small downside setups"),
         T("rb_assets", "Regime board: asset classes", "Picks", "/regime-board.html", "data/regime-board.json", edge_level("edge.assets", "words"), links=["/regime-board.html#s-test"], does="best assets for today's regime"),
         T("rb_etfs", "Regime board: ETFs", "Picks", "/regime-board.html", "data/regime-board.json", edge_level("edge.etfs", "words"), does="best funds for today's regime"),

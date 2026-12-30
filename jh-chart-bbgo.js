@@ -303,6 +303,8 @@
     { id: "HIDETF", n: "Where to hide · ETFs that fell least, by kind", g: "Ideas & discovery", href: "/where-to-hide.html#s-etfs" },
     { id: "HIDSTK", n: "Where to hide · stocks that fell least, by sector", g: "Ideas & discovery", href: "/where-to-hide.html#s-stocks" },
     { id: "HIDTST", n: "Where to hide · did the hiding places hold the next time?", g: "Ideas & discovery", href: "/where-to-hide.html#s-test" },
+    { id: "EXPLO", n: "Most explosive · stocks and ETFs that pump big and dump big: usual size, biggest, how often, tested since 1998", g: "Ideas & discovery", href: "/explosive.html" },
+    { id: "EXPNOW", n: "Pumping and dumping now · explosive names on the move, against how far they usually go", g: "Ideas & discovery", href: "/explosive.html#s-moving" },
     { id: "WAYS", n: "Ways to invest · type CCC, gold, Japan or a ticker: every fund and stock that gets you in, and the best one", g: "Ideas & discovery", href: "/ways-in.html" },
     { id: "WSCAN", n: "Every market today · rising steadily, cheap and turning up, pulled back, with each look's own record", g: "Ideas & discovery", href: "/ways-in.html#s-scan" },
     { id: "OPPF", n: "Opportunity finder · big upside, small downside, tested odds since 1996 in every asset class", g: "Ideas & discovery", href: "/opportunity-finder.html" },
@@ -613,7 +615,7 @@
   CATALOG.forEach(function (f) { BY[f.id] = f; });
   /* Board order on bb-go.html: leaders first (S&P 500 at the top of it), then the heat maps, then the rest. */
   var GROUPS = ["Leaders & strength", "Heat maps", "Smart money & flows", "Wyckoff & setups", "Ideas & discovery", "Rates, credit & plumbing", "Global macro", "Options & volatility", "Crypto", "Research & fundamentals", "Equity", "Market", "Macro", "Chart", "Studies", "System"];
-  var POPULAR = ["SPXD", "LEAD", "SPMAP", "REPO", "MYHM", "APMAP", "HM", "SMFP", "MOMN", "INDC", "ILMAP", "MFMAP", "WBAR", "RTAT", "CARRY", "STRG", "CRSC", "ALBD", "LIQD", "13F", "WSCL", "TBUY", "UNEM", "MCYC", "GCYC", "MOST", "WEI"];
+  var POPULAR = ["SPXD", "LEAD", "SPMAP", "REPO", "MYHM", "APMAP", "HM", "SMFP", "MOMN", "INDC", "ILMAP", "MFMAP", "WBAR", "RTAT", "CARRY", "STRG", "CRSC", "ALBD", "LIQD", "13F", "WSCL", "TBUY", "UNEM", "EXPLO", "MCYC", "GCYC", "MOST", "WEI"];
 
   function catalog() { return CATALOG.slice(); }
 

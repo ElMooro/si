@@ -32,7 +32,7 @@ def test_it_reads_the_bank_starts_nothing_and_calls_nobody():
 
 def test_licensed_prices_stay_private():
     build, record, bank = text(*SRC, 'xp_build.py'), text('scripts', 'explosive', 'record.py'), text('scripts', 'explosive', 'bank.py')
-    fields = re.search(r'FIELDS = \[(.*?)\]', build, re.S).group(1)
+    fields = re.search(r'\nFIELDS = \[(.*?)\]', build, re.S).group(1)
     assert not re.search(r'"(close|open|high|low|price|px|volume)"', fields)
     assert 'ROOT = "explosive-bank/v1/"' in bank or '"explosive-bank/v1/"' in bank
     assert re.findall(r'put\("(data/[^"]+)"', record) == ['data/explosive/record.json']        # the one public file of the monthly record
@@ -48,3 +48,11 @@ def test_schedule_and_record_workflow():
     assert rows[0]['targets'][0]['arn'].endswith(':function:justhodl-explosive')
     flow = text('.github', 'workflows', 'explosive-record.yml')
     assert "cron: '20 12 3 * *'" in flow and 'bank.py' in flow and 'record.py' in flow and 'contents: read' in flow
+
+
+def test_page_icon_and_go_command_are_wired():
+    page = text('explosive.html')
+    assert 'content="justhodl-explosive"' in page and '/jh-explosive.js' in page and '/data/explosive/record.json' in text('jh-explosive.js')
+    assert text('jh-tool-cats.js') == text('desktop', 'src', 'shared', 'toolcats.js') and '"t-boom"' in text('jh-tool-cats.js')
+    go = text('jh-chart-bbgo.js')
+    assert 'id: "EXPLO"' in go and 'id: "EXPNOW"' in go and '/explosive.html' in text('desktop', 'registry.json')

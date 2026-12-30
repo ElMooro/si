@@ -102,10 +102,6 @@ def r4(v):
     return None if v is None else round(v, 4)
 
 
-def size(logs):
-    return None if not logs else math.exp(sum(logs) / len(logs)) - 1
-
-
 def ordinal(day):
     return datetime.date.fromisoformat(day).toordinal() - 729389            # days since December 31, 1997
 
@@ -161,7 +157,7 @@ def build(live, days, moves_before, order, months_before, as_of):
         if n >= X.MIN_SESSIONS:
             parts[r["k"]][t] = X.parts([(x[0], x[5]) for x in past], lr)
         yr, ago = [x for x in ev if x[2] > n - 1 - 252], [x for x in ev if n - 1 - 504 < x[2] <= n - 1 - 252]
-        lg = lambda v: [abs(math.log(1 + x[5])) for x in v]  # noqa: E731
+        mid = lambda v: r4(X.median([abs(x[5]) for x in v]))  # noqa: E731
         now = [x for x in past if x[4] is None]
         now = now[-1] if now else None
         over = [x for x in past if x[4] is not None]
@@ -171,7 +167,7 @@ def build(live, days, moves_before, order, months_before, as_of):
         rows[t] = {"t": t, "kind": r["k"], "name": r["nm"], "sector": r["se"], "cap": caps.get(t) or caps.get(t.replace(".", "-")), "dollars": round(adv / 1e6, 1), "leader": 1 if t in leaders else 0, "score": None,
                    "pump": r4(X.median([x[5] for x in up])), "dump": r4(X.median([x[5] for x in dn])), "pumps": len(up), "dumps": len(dn),
                    "top_pump": r4(hi and hi[5]), "top_pump_day": hi and at(hi[3]), "top_dump": r4(lo and lo[5]), "top_dump_day": lo and at(lo[3]),
-                   "year": r4(size(lg(yr))), "year_ago": r4(size(lg(ago))) if n > 504 + X.LOOK else None, "year_n": len(yr), "year_ago_n": len(ago) if n > 504 + X.LOOK else None,
+                   "year": mid(yr), "year_ago": mid(ago) if n > 504 + X.LOOK else None, "year_n": len(yr), "year_ago_n": len(ago) if n > 504 + X.LOOK else None,
                    "swing": r4(X.swing(lr)), "sessions": min(r["all"], X.WINDOW), "now": now[0] if now else 0, "now_size": r4(c[-1] / c[now[1]] - 1) if now else None, "now_best": r4(now[5]) if now else None,
                    "now_start": at(now[1]) if now else None, "now_days": n - 1 - now[1] if now else None, "last": over[0] if over else 0, "last_size": r4(over[5]) if over else None, "last_day": at(over[3]) if over else None}
     for k, P in parts.items():

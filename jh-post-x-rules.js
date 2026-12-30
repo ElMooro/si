@@ -492,6 +492,7 @@
       "eva.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
       "event-desk.html": ["stop","Financial Modeling Prep"],
       "event-study.html": ["stop","Financial Modeling Prep"],
+      "explosive.html": ["stop","Sharadar"],
       "factor-model.html": ["stop","Massive (Polygon)"],
       "factor-regime.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
       "factor-returns.html": ["stop","Finviz"],
