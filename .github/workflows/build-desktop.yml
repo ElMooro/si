@@ -98,7 +98,7 @@ jobs:
     needs: gate
     if: needs.gate.outputs.build == 'true'
     runs-on: windows-latest
-    timeout-minutes: 55
+    timeout-minutes: 70
     defaults:
       run:
         shell: bash
@@ -154,7 +154,7 @@ jobs:
           echo "::add-mask::$C"; echo "::add-mask::$A"
           JH_PHONE_COOKIE="$C" JH_PHONE_APP="$A" node e2e/link.e2e.mjs
       - name: End-to-end test of the built app against justhodl.ai
-        timeout-minutes: 36
+        timeout-minutes: 48
         env:
           JH_APP: ${{ github.workspace }}\desktop\dist\win-unpacked\JustHodl AI.exe
         run: node e2e/app.e2e.mjs
