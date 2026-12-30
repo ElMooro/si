@@ -580,6 +580,7 @@
     { id: "LOBSP", n: "Lobbying spend · what S&P 500 companies spend lobbying Washington each quarter since 2008, firms hired and issues (lda.gov)", g: "Research & fundamentals", href: "/lobbying-spend.html" },
     { id: "BEIGE", n: "Beige Book · every Fed report since 1970 scored for tone, the twelve districts, jobs, prices, consumers, real estate, and whether weak readings warned of recessions", g: "Global macro", href: "/beige-book.html" },
     { id: "DROUGHT", n: "Drought · US Drought Monitor every week since 2000, every state on a map, the corn, soybean, wheat and cattle states, every year, and whether a belt going dry moved its crop's price", g: "Global macro", href: "/drought.html" },
+    { id: "GOLDCB", n: "Central bank gold · every country's gold from the IMF monthly since 1950 in tonnes, buyers and sellers over 12 months, share of reserves, net buying each year, tested against the gold price", g: "Global macro", href: "/cb-gold.html" },
     { id: "POWW", n: "World electricity · every country's power by fuel since 1985, demand growth, clean, coal, wind and solar shares, carbon intensity (Ember)", g: "Global macro", href: "/power-world.html" },
     { id: "EVS", n: "Electric car sales · share of new cars by country since 2005, battery vs plug-in, cars on the road, oil displaced (Ember)", g: "Global macro", href: "/power-world.html#s-cars" },
     { id: "DRUG", n: "Newest FDA approvals: new medicines, biosimilars and S&P 500 companies' new uses", g: "Research & fundamentals", href: "/drug-approvals.html#s-recent" },

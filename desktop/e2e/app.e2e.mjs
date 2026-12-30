@@ -1867,6 +1867,18 @@ try {
     await windowShot('19k29-drought');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
+  // ---- Central bank gold (Khalid, Dec 30 14:41 UTC "Keep adding whatever data and tools my system is missing from bloomberg") ----
+  { const href = '/cb-gold.html';
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes('/cb-gold.html') ? x : null; }, 60000, 1000);
+    const js = "(function(){if(document.body.getAttribute('data-cg-ready')!=='1')return '';var f=document.querySelector('#cg-co tr[data-cg-c]');return JSON.stringify({rows:document.querySelectorAll('#cg-co tr[data-cg-c]').length,first:f?f.getAttribute('data-cg-c'):'',years:document.querySelectorAll('#cg-years rect[data-cg-y]').length,line:!!document.querySelector('#cg-one path[data-cg-line]')})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('the central bank gold page draws in the app: world first, 60+ countries, net buying each year since 1951 and the world line', !!v && v.first === 'G001' && v.rows >= 60 && v.years >= 60 && v.line, v || (st && st.title));
+    await sleep(1500);
+    await windowShot('19k30-cb-gold');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
 
 
   // ---- opportunity finder (Khalid, Dec 17 "build all of them", methods 1-7): the menu entry opens the page drawn, S&P 500 first ----
