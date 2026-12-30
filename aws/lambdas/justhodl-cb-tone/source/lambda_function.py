@@ -17,6 +17,7 @@ import gzip
 import hashlib
 import io
 import json
+import math
 import os
 import time
 import urllib.request
@@ -101,6 +102,8 @@ def policy_rates():
         try:
             v = float(row[i_v])
         except ValueError:
+            continue
+        if not math.isfinite(v):
             continue
         p = row[i_t].strip()
         if f == "M" and len(p) == 7:
