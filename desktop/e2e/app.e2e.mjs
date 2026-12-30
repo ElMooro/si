@@ -1895,6 +1895,18 @@ try {
     await windowShot('19k31-fx-intervention');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
+  // ---- Credit cycle (Khalid, Dec 30 14:41 UTC "Keep adding whatever data and tools my system is missing from bloomberg") ----
+  { const href = '/credit-cycle.html';
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes('/credit-cycle.html') ? x : null; }, 60000, 1000);
+    const js = "(function(){var rd=document.body.getAttribute('data-cc-ready');if(rd==='error')return JSON.stringify({pending:document.getElementById('cc-status').textContent});if(rd!=='1')return '';var f=document.querySelector('#cc-rows tr[data-cc-a]');return JSON.stringify({rows:document.querySelectorAll('#cc-rows tr[data-cc-a]').length,first:f?f.getAttribute('data-cc-a'):'',lines:document.querySelectorAll('#cc-one path[data-cc-line]').length,heat:document.querySelectorAll('#cc-heat tr[data-cc-hy]').length,test:document.querySelectorAll('#cc-test tr[data-cc-t]').length})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('the credit cycle page draws in the app: US first, 40+ countries, the US history lines, the year grid and the test (or says its first run is still to come)', !!v && (!!v.pending || (v.first === 'US' && v.rows >= 40 && v.lines >= 2 && v.heat >= 30 && v.test === 4)), v || (st && st.title));
+    await sleep(1500);
+    await windowShot('19k32-credit-cycle');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
 
 
   // ---- opportunity finder (Khalid, Dec 17 "build all of them", methods 1-7): the menu entry opens the page drawn, S&P 500 first ----

@@ -307,8 +307,9 @@ def build(gap_rows, dsr_rows, spp_rows, tc_rows, names, today):
     areas = sorted(set(d["gap"]) | set(d["dsr"]) | set(d["house_yoy"]))
     rows = [row(a, names.get(a, a), d) for a in areas]
     first = [r for r in rows if r["a"] == FIRST]
-    rest = sorted([r for r in rows if r["a"] != FIRST], key=lambda r: (r.get("gap") is None, -(r.get("gap") or 0), r["n"]))
-    rows = first + rest
+    groups = [r for a in ("XW", "XM", "5R", "4T", "G2", "5A") for r in rows if r["a"] == a]
+    rest = sorted([r for r in rows if r["a"] != FIRST and r["a"] not in AGG], key=lambda r: (r.get("gap") is None, -(r.get("gap") or 0), r["n"]))
+    rows = first + groups + rest
     hist = {}
     for a in areas:
         h = {k: pack(d[k].get(a, {})) for k in ("gap", "ratio", "trend", "dsr", "dsr_h", "dsr_n", "house_yoy", "credit_h", "credit_n")}
@@ -317,5 +318,5 @@ def build(gap_rows, dsr_rows, spp_rows, tc_rows, names, today):
     return {"today": today.isoformat(), "newest": newest, "rows": rows, "hist": hist, "years": years(d, [r["a"] for r in rows]),
             "test": test(d), "episodes": episodes(d), "read": read_line(rows),
             "rules": {"warn": WARN, "build": BUILD, "slump": SLUMP, "crunch": CRUNCH, "ahead_quarters": AHEAD, "split": SPLIT},
-            "counts": {"countries": sum(1 for r in rows if r["a"] not in AGG), "warn": sum(1 for r in rows if r.get("zone") == "warn" and r["a"] not in AGG),
+            "counts": {"countries": sum(1 for r in rows if r["a"] not in AGG and r.get("gap") is not None), "areas": len(rows), "warn": sum(1 for r in rows if r.get("zone") == "warn" and r["a"] not in AGG),
                        "build": sum(1 for r in rows if r.get("zone") == "build" and r["a"] not in AGG)}}
