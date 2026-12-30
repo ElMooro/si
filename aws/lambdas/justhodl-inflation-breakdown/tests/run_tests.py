@@ -42,7 +42,7 @@ def test_rows_order_and_breadth_and_test():
     doc = B.build(nsa, sa, {"PCEPILFE": grow(0.02), "MEDCPIM158SFRBCLE": {m: 3.0 for m in months("1983-01", "2026-11")}}, date(2026, 12, 30))
     assert doc["rows"][0]["c"] == "SA0" and doc["rows"][1]["c"] == "SA0L1E" and doc["newest"] == "2026-11", doc["rows"][:2]
     assert doc["breadth"] and doc["breadth"][-1]["n"] >= 50 and doc["breadth"][-1]["acc"] == 0.0, doc["breadth"][-1]
-    assert doc["test"]["verdict"] in ("no edge", "too few months to judge", "held up in both periods")
+    assert doc["test"]["verdict"] in ("no edge", "too few months to judge", "held up in both periods", "only the narrow side held up", "only the wide side held up")
     g = {x["id"]: x for x in doc["gauges"]}
     assert abs(g["PCEPILFE"]["yoy"] - 2.0) < 0.01 and g["MEDCPIM158SFRBCLE"]["yoy"] == 3.0
     assert doc["years"][-1]["y"] == 2025 and doc["hottest"][0]["yoy"] >= doc["hottest"][-1]["yoy"]
@@ -71,7 +71,9 @@ def test_test_finds_a_real_lead():
         up = B.yoy(core, nxt) is not None and B.yoy(core, m) is not None and B.yoy(core, nxt) > B.yoy(core, m)
         rows.append({"m": m, "acc": 80.0 if up else 20.0})
     t = B.breadth_test(rows, core)
-    assert t["verdict"] == "held up in both periods", t
+    assert t["verdict"] == "held up in both periods" and t["wide"] == t["narrow"] == "held up in both periods", t
+    rows2 = [dict(r, acc=(r["acc"] if r["acc"] < 50 else 50.0)) for r in rows]
+    assert B.breadth_test(rows2, core)["verdict"] == "only the narrow side held up"
 
 
 if __name__ == "__main__":

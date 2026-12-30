@@ -115,10 +115,20 @@ def breadth_test(rows, core):
             ms = [r["m"] for r in rows if lo <= r["m"] < hi and r["acc"] is not None]
             res[name]["from"], res[name]["to"] = ms[0], ms[-1]
     e, l = res["early"], res["late"]
-    def good(x):
-        return (x["n_wide"] >= 24 and x["up_after_wide"] is not None and x["base_up"] is not None and x["up_after_wide"] >= x["base_up"] + 8
-                and x["n_narrow"] >= 24 and x["down_after_narrow"] is not None and x["down_after_narrow"] >= (100 - x["base_up"]) + 8)
-    res["verdict"] = "held up in both periods" if good(e) and good(l) else ("too few months to judge" if min(e["n_wide"], l["n_wide"]) < 24 else "no edge")
+
+    def wide_ok(x):
+        return x["n_wide"] >= 24 and x["up_after_wide"] is not None and x["base_up"] is not None and x["up_after_wide"] >= x["base_up"] + 8
+
+    def narrow_ok(x):
+        return x["n_narrow"] >= 24 and x["down_after_narrow"] is not None and x["base_up"] is not None and x["down_after_narrow"] >= (100 - x["base_up"]) + 8
+
+    def say(ok, n):
+        return "held up in both periods" if ok else ("too few months to judge" if n < 24 else "no edge")
+    res["wide"] = say(wide_ok(e) and wide_ok(l), min(e["n_wide"], l["n_wide"]))
+    res["narrow"] = say(narrow_ok(e) and narrow_ok(l), min(e["n_narrow"], l["n_narrow"]))
+    res["verdict"] = "held up in both periods" if res["wide"] == res["narrow"] == "held up in both periods" else (
+        "only the narrow side held up" if res["narrow"] == "held up in both periods" else (
+            "only the wide side held up" if res["wide"] == "held up in both periods" else res["wide"]))
     res["rule"] = {"wide": 60, "narrow": 40, "ahead_months": AHEAD, "split": SPLIT}
     return res
 
@@ -163,12 +173,19 @@ def years(nsa, codes=("SA0", "SA0L1E", "SAH1", "SASL2RS")):
     return out
 
 
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+
+def month_name(m):
+    return "%s %s" % (MONTHS[int(m[5:7]) - 1], m[:4]) if m and len(m) >= 7 else str(m)
+
+
 def read_line(rows, br):
     by = {r["c"]: r for r in rows}
     h, c, sc, sh = by.get("SA0"), by.get("SA0L1E"), by.get("SASL2RS"), by.get("SAH1")
     if not h or not c:
         return ""
-    s = "Consumer prices rose %.1f%% in the year to %s; core (less food and energy) %.1f%%." % (h["yoy"], h["month"], c["yoy"])
+    s = "Consumer prices rose %.1f%% in the year to %s; core (less food and energy) %.1f%%." % (h["yoy"], month_name(h["month"]), c["yoy"])
     if c.get("m3") is not None:
         s += " Over the last 3 months core ran at %.1f%% a year." % c["m3"]
     if sh and sc:
