@@ -23,5 +23,6 @@ test("only real tickers count: chart links always, bare words like NOW never", (
 
 test("the drawer loads it on the same pages the script knows, and each of them exists", () => {
   const nav = fs.readFileSync(path.join(R, "jh-nav-drawer.js"), "utf8"), list = /JHBoomNote && \/\^\\\/\(([a-z|-]+)\)/.exec(nav)[1];
-  assert.ok(N.pages.source.includes(list)); for (const p of list.split("|")) assert.ok(fs.existsSync(path.join(R, p + ".html")), p);
+  for (const p of list.split("|")) assert.ok(N.pages.test("/" + p + ".html") !== N.raw.test("/" + p + ".html"), p);
+  assert.match(N.sum(D), /Best:<\/span> <b>Steel<\/b> 91.*Worst, a reason to be careful:<\/span> <b>Drug Stores<\/b> 50/); for (const p of list.split("|")) assert.ok(fs.existsSync(path.join(R, p + ".html")), p);
 });
