@@ -538,6 +538,7 @@
       "fx-intervention.html": ["stop","Financial Modeling Prep"],
       "fx-matrix.html": ["stop","Financial Modeling Prep, Sharadar"],
       "fx-research.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
+      "gdp.html": ["stop","Financial Modeling Prep"],
       "gf-value.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
       "global-cycle.html": ["stop","Financial Modeling Prep, Massive (Polygon), Yahoo Finance"],
       "global-flow-desk.html": ["stop","Massive (Polygon)"],

@@ -586,6 +586,7 @@
     { id: "CBTONE", n: "Central bank tone · every central banker's speech since 1996 from the BIS scored hawkish or dovish, each bank beside its policy rate, tone by year, tested against rate moves", g: "Global macro", href: "/cb-tone.html" },
     { id: "TARIFF", n: "US tariff tracker · effective tariff rate overall, by country and by product monthly from Census, customs cash daily from the Treasury, the long view since 1947", g: "Global macro", href: "/tariffs.html" },
     { id: "INFL", n: "Inflation breakdown · US consumer prices item by item from the BLS, hottest items, how wide inflation is, the Fed's price gauges, every year since 1977", g: "Global macro", href: "/inflation.html" },
+    { id: "GDPB", n: "GDP breakdown · what drove US growth each quarter: consumer spending, investment, inventories, trade, government and their parts since 1947, core demand, GDP against income, the Atlanta Fed nowcast", g: "Global macro", href: "/gdp.html" },
     { id: "POWW", n: "World electricity · every country's power by fuel since 1985, demand growth, clean, coal, wind and solar shares, carbon intensity (Ember)", g: "Global macro", href: "/power-world.html" },
     { id: "EVS", n: "Electric car sales · share of new cars by country since 2005, battery vs plug-in, cars on the road, oil displaced (Ember)", g: "Global macro", href: "/power-world.html#s-cars" },
     { id: "DRUG", n: "Newest FDA approvals: new medicines, biosimilars and S&P 500 companies' new uses", g: "Research & fundamentals", href: "/drug-approvals.html#s-recent" },

@@ -1,0 +1,88 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GDP breakdown: what drove US growth each quarter — JustHodl AI</title>
+<meta name="description" content="What added to and took away from US growth each quarter, the way Bloomberg breaks down each GDP release: consumer spending, investment, inventories, trade and government and their parts, core demand, GDP against income, the Atlanta Fed nowcast, and every year since 1930.">
+<meta name="jh-primary-engine" content="justhodl-gdp-breakdown">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><path d='M18 78V52h12v26zM38 78V34h12v44zM58 78V44h12v34zM78 78V22h-0z' fill='%234da3ff'/></svg>"><rect width='100' height='100' rx='20' fill='%23000'/><path d='M18 70h28l-6-18H24zM54 70h28l-6-18H60zM36 46h28l-6-18H42z' fill='%23e0b53a'/></svg>">
+<style>
+/* jh-reskin-skip */
+:root{--bg:#000;--bg1:#0b0c0f;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#8a91a0;--acc:#4da3ff;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:1560px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1040px;line-height:1.5}
+h2{font-size:16px;margin:30px 0 6px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}h3{font-size:13.5px;margin:14px 0 4px}section{scroll-margin-top:64px}
+a{color:var(--acc)}#gd-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 6px}
+#gd-read{background:var(--bg1);border:1px solid var(--line);border-left:3px solid #4da3ff;border-radius:10px;padding:12px 14px;margin:8px 0;max-width:1100px;font-size:14px;line-height:1.55}
+#gd-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:10px 0}.gd-tile{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.gd-tile .k{font-size:11.5px;color:var(--tx3)}.gd-tile .v{font:600 18px var(--mono);margin:3px 0}.gd-tile .x{font-size:11.5px;color:var(--tx2)}
+.gd-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;max-height:640px}
+.gd-note{font-size:12px;color:var(--tx3);margin:6px 0 0;line-height:1.55;max-width:1100px}
+#gd-tip{position:fixed;z-index:80;pointer-events:none;background:#14161c;border:1px solid #2a2f3a;border-radius:8px;padding:6px 8px;font-size:12px;color:var(--tx)}#gd-tip[hidden]{display:none}
+.gd-t{border-collapse:collapse;width:100%;font-size:12.5px;font-family:var(--mono)}.gd-t th,.gd-t td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.gd-t thead th{position:sticky;top:0;background:var(--bg1);color:var(--tx2);font-weight:500;z-index:1}.gd-t .l{text-align:left}.gd-t tbody th{font-weight:500}
+.gd-t tr.bench th,.gd-t tr.bench td{background:#0f1622}.gd-t tr.pick{cursor:pointer}.gd-t tr.pick:hover{background:#121621}.up{color:#2fbf71}.dn{color:#ff5c6c}.mut{color:var(--tx3)}
+.gd-svg{width:100%;height:auto;display:block;margin:6px 0}.gd-svg .ax{fill:var(--tx3);font:10.5px var(--mono)}
+.gd-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media (max-width:860px){.gd-two{grid-template-columns:1fr}}
+.gd-bar{display:grid;grid-template-columns:150px 1fr 90px;gap:8px;align-items:center;font:12.5px var(--mono);padding:3px 0;cursor:pointer}.gd-bar .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gd-bar .bk{background:#11141a;border-radius:4px;height:12px;overflow:hidden}.gd-bar .bk i{display:block;height:100%}.buy .bk i{background:#2fbf71}.sell .bk i{background:#ff5c6c}.gd-bar .vl{text-align:right}
+@media (max-width:760px){.wrap{padding:10px 10px 30px}h1{font-size:19px}.gd-bar{grid-template-columns:110px 1fr 80px}}
+.gd-key{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--tx2);margin:2px 0 8px}.gd-key i{display:inline-block;width:12px;height:3px;margin-right:5px;vertical-align:middle}
+.am{color:#d28e05}.gd-btns{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.gd-btns button{background:var(--bg1);border:1px solid var(--line);color:var(--tx2);border-radius:7px;padding:5px 10px;font-size:12.5px;cursor:pointer}.gd-btns button.on{border-color:#ff9f43;color:var(--tx)}
+.gd-heat td{padding:3px 4px;font-size:11px;text-align:center;min-width:26px}.gd-heat th{padding:3px 6px}
+.gd-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media (max-width:860px){.gd-two{grid-template-columns:1fr}}
+.gd-mv{display:grid;grid-template-columns:1fr 150px 60px;gap:8px;font:12.5px var(--mono);padding:4px 0;border-bottom:1px solid var(--line);cursor:pointer}.gd-mv .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gd-mv .vl{text-align:right}.gd-mv.upm .vl{color:#ff5c6c}.gd-mv.dnm .vl{color:#2fbf71}
+
+.gd-t tr.sec th{background:#0b0e14;color:var(--tx2);text-align:left;font-family:Inter,system-ui,sans-serif;font-size:12px;padding-top:9px}
+.gd-t th.l1{padding-left:18px}.gd-t th.l2{padding-left:30px}.gd-t th.l3{padding-left:42px;color:var(--tx2)}
+.gd-pct{display:inline-block;width:46px;height:8px;background:#11141a;border-radius:4px;vertical-align:middle;margin-right:6px;overflow:hidden}.gd-pct i{display:block;height:100%;background:#ff9f43}
+.gd-lg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--tx2);margin:2px 0 8px}.gd-lg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+</style></head><body>
+<div class="wrap">
+<h1>GDP breakdown</h1>
+<p class="sub">What added to and took away from US growth each quarter, the way Bloomberg breaks down each GDP release: consumer spending, investment, inventories, trade and government, and their parts. Growth first, then each part's contribution in percentage points.</p>
+<div id="gd-status">Loading…</div>
+<div id="gd-read">Loading the GDP figures…</div>
+<div id="gd-tiles"></div>
+
+<section id="s-parts" data-jh-sec="1">
+  <h2>What drove the latest quarter <span>contributions to real GDP growth, percentage points at an annual rate; press a part for its history</span></h2>
+  <div class="gd-scroll" id="gd-parts"></div>
+</section>
+
+<section id="s-stack" data-jh-sec="2">
+  <h2>Quarter by quarter <span>each bar is one quarter's growth split into its parts; the line is GDP growth</span></h2>
+  <div class="gd-btns" id="gd-span"><button data-gd-span="40" class="on">10 years</button><button data-gd-span="120">30 years</button><button data-gd-span="all">Since 1947</button></div>
+  <div class="gd-lg" id="gd-lg"></div>
+  <div id="gd-stack"></div>
+</section>
+
+<section id="s-one" data-jh-sec="3">
+  <h2 id="gd-one-h">Consumer spending</h2>
+  <div id="gd-one"></div>
+</section>
+
+<section id="s-growth" data-jh-sec="4">
+  <h2>Growth measures <span>% at an annual rate: GDP, core demand, income, final sales</span></h2>
+  <div class="gd-scroll" id="gd-growth"></div>
+  <div id="gd-gline"></div>
+</section>
+
+<section id="s-years" data-jh-sec="5">
+  <h2>Every year since 1930 <span>real GDP growth for the year, %</span></h2>
+  <div id="gd-years"></div>
+</section>
+
+<section id="s-test" data-jh-sec="6">
+  <h2>Does core demand tell more about the next quarter? <span>this quarter's core growth against next quarter's GDP, compared with GDP's own last quarter</span></h2>
+  <div id="gd-test"></div>
+</section>
+
+<section id="s-method" data-jh-sec="7"><h2>Method and sources</h2>
+  <p class="gd-note">Contributions are the BEA's own: how many percentage points of the quarter's annual-rate growth in real GDP each part added or took away, so they add up to GDP growth give or take rounding. Imports count against GDP because they are already counted in spending. Core demand is real final sales to private domestic buyers: consumer spending plus fixed investment, leaving out inventories, trade and government, which swing from quarter to quarter. The nowcast is the Atlanta Fed's GDPNow for the quarter not yet published. The test looks at 1948 to 1995 and judges 1996 onward. Sources: U.S. Bureau of Economic Analysis national accounts and the Federal Reserve Bank of Atlanta, through FRED (public domain).</p>
+</section>
+</div>
+<div id="gd-tip" hidden></div>
+<script src="/jh-gdp.js?v=20261230"></script>
+<script>JHGdp.mount(window);</script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

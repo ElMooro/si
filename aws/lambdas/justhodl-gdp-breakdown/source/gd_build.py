@@ -99,7 +99,8 @@ def core_test(gdp, core):
                      "gdp_then_gdp": corr([r[0] for r in rows], [r[2] for r in rows]), "core_then_gdp": corr([r[1] for r in rows], [r[2] for r in rows])}
     e, l = out["early"], out["late"]
     def better(x):
-        return x["core_then_gdp"] is not None and x["gdp_then_gdp"] is not None and x["core_then_gdp"] >= x["gdp_then_gdp"] + 0.05
+        return (x["core_then_gdp"] is not None and x["gdp_then_gdp"] is not None and x["core_then_gdp"] >= 0.15
+                and x["core_then_gdp"] >= x["gdp_then_gdp"] + 0.05)
     out["verdict"] = "held up in both periods" if better(e) and better(l) else "no edge"
     return out
 
@@ -148,5 +149,5 @@ def build(series, today):
     return {"today": today.isoformat(), "newest": last, "gdp": {"q": last, "v": gdp.get(last), "yoy": yoy.get(last), "prev": gdp.get(q_add(last, -1)) if last else None,
             "long": avg([v for k, v in gdp.items() if k >= LONG_FROM]), "neg_last8": sum(1 for k in sorted(gdp)[-8:] if gdp[k] < 0)},
             "rows": rows, "stack": stack, "growth": growth, "yoy": [[q, v] for q, v in yoy.items()], "years": years, "gap": gap,
-            "now": [[q, v] for q, v in now.items()], "test": core_test(gdp, core),
+            "now": [[q, round(v, 2)] for q, v in now.items()], "test": core_test(gdp, core),
             "read": read_line(gdp, core, gdi, yoy, now, rows), "rules": {"split": SPLIT, "long_from": LONG_FROM}}
