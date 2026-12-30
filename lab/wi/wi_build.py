@@ -300,7 +300,7 @@ def reasons(best, rows, thing, note):
     """why this one, in plain sentences; and what can go wrong"""
     plain = [r for r in rows if r["k"] == "ETF" and r["mult"] == 1 and not r["opt"] and r["t"] != best["t"]]
     why, risk = [], []
-    nxt = max((r["share"] for r in plain if r.get("share") is not None), default=None)
+    nxt = max((r["share"] for r in rows if r["k"] == "ETF" and r["mult"] == 1 and r["t"] != best["t"] and r.get("share") is not None), default=None)
     kind = thing["keys"][0].split(":")[0]
     what = low(thing["name"])
     n = sum(1 for r in plain if r.get("share") is not None and best.get("share") and r["share"] >= 0.85 * best["share"])
@@ -313,7 +313,7 @@ def reasons(best, rows, thing, note):
     elif kind == "th":
         why.append("It was built for this theme and %s of it sits in companies.%s" % (much, like))
     elif nxt is None or nxt < 0.6 * best["share"]:
-        why.append("%s of it is %s.%s" % (much, what, " The next closest plain fund holds %s." % pctw(nxt) if nxt is not None else " No other plain fund comes close."))
+        why.append("%s of it is %s.%s" % (much, what, " The next closest ETF holds %s." % pctw(nxt) if nxt is not None else " No other ETF comes close."))
     else:
         why.append("%s of it is %s.%s" % (much, what, like))
     if best.get("fee") is not None:
@@ -357,6 +357,11 @@ def low(name):
 PROPER = frozenset("Treasury Treasuries S&P Nasdaq Dow US CCC-rated B-rated BB-rated BBB-rated AAA-rated XRP BNB China Bitcoin Ether Solana Dogecoin Litecoin Chainlink Avalanche Cardano Sui Hedera Japanese British Swiss Australian Canadian Euro".split())
 
 
+def cousin(r):
+    """a geared or inverse fund on a wider or different index says so (SJB is short all junk bonds, not CCC alone)"""
+    return " It follows a close cousin of this market, so the match is rough." if r.get("corr") is not None and abs(r["corr"]) < 0.93 else ""
+
+
 def alts(rows, best, inverse_only=False):
     """named second choices: each only when it adds something the first does not"""
     out = []
@@ -381,11 +386,11 @@ def alts(rows, best, inverse_only=False):
     up = [r for r in rows if r["mult"] > 1 and ok(r)]
     if up:
         r = max(up, key=lambda r: r["dv"])
-        out.append(["geared", r["t"], "Moves about %g times as much each day. For days, not months." % r["mult"]])
+        out.append(["geared", r["t"], "Moves about %g times as much each day. For days, not months.%s" % (r["mult"], cousin(r))])
     dn = [r for r in rows if r["mult"] < 0 and ok(r)]
     if dn:
         r = max(dn, key=lambda r: ((r["mult"] == -1), r["dv"]))
-        out.append(["falls", r["t"], "Gains when it falls (%gx each day)." % r["mult"]])
+        out.append(["falls", r["t"], "Gains when it falls (%gx each day).%s" % (r["mult"], cousin(r))])
     return out
 
 
