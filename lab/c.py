@@ -1,37 +1,28 @@
 from common import *
-sys.path.insert(0, "aws/lambdas/justhodl-fund-owners/source"); import fo_build as fo
-# N-PORT Q3 2026: class of every bond by the rated funds that hold it
-f = "/tmp/n.zip"; t0 = time.time(); s3.download_file(B, "sec-datasets/raw/nport/2026q3_nport.zip", f); print("dl", round(time.time() - t0))
-z = zipfile.ZipFile(f); print([(i.filename, i.file_size) for i in z.infolist()])
-for i in z.infolist():
-    if i.filename.lower().endswith((".tsv", ".txt")): put("nport/head_" + i.filename.replace("/", "_"), z.open(i).read(3000))
-hdr, rows = fo.rows_of(z, "SUBMISSION"); a, r, fd = (hdr.index(c) for c in ("ACCESSION_NUMBER", "REPORT_DATE", "FILING_DATE")); sub = {p[a]: (fo.d_iso(p[r]), fo.d_iso(p[fd])) for p in rows}
-hdr, rows = fo.rows_of(z, "REGISTRANT"); a, n = hdr.index("ACCESSION_NUMBER"), hdr.index("REGISTRANT_NAME"); c = hdr.index("CIK"); reg = {p[a]: (p[n], p[c]) for p in rows}
-hdr, rows = fo.rows_of(z, "FUND_REPORTED_INFO"); a, n, s, na = (hdr.index(c) for c in ("ACCESSION_NUMBER", "SERIES_NAME", "SERIES_ID", "NET_ASSETS"))
-best = {}
-for p in rows:
-    if p[a] not in sub: continue
-    sid = p[s].strip() or "N:" + p[n].strip().upper() + "|" + reg.get(p[a], ("", ""))[1]
-    k = (sub[p[a]][0] or "", sub[p[a]][1] or "", p[a])
-    if sid not in best or k > best[sid][0]: best[sid] = (k, p[n], reg.get(p[a], ("", ""))[0], p[na])
-acc = {v[0][2]: sid for sid, v in best.items()}
-hdr, rows = fo.rows_of(z, "FUND_REPORTED_HOLDING"); print(hdr)
-ix = {c: hdr.index(c) for c in hdr}
-import pickle, collections
-debt = {}   # sid -> list of (cusip, pct, name, title, cat, issuer type)
-cats = collections.Counter(); N = 0
-for p in rows:
-    sid = acc.get(p[ix["ACCESSION_NUMBER"]])
-    if sid is None: continue
-    N += 1; cat = p[ix["ASSET_CAT"]]; cats[(cat, p[ix["ISSUER_TYPE"]])] += 1
-    if cat in ("DBT", "LON", "ABS-CBDO", "ABS-O", "ABS-MBS", "ABS-APCP", "SN"):
-        debt.setdefault(sid, []).append((p[ix["ISSUER_CUSIP"]].strip().upper(), p[ix["PERCENTAGE"]], p[ix["ISSUER_NAME"]][:40], p[ix["ISSUER_TITLE"]][:50], cat, p[ix["ISSUER_TYPE"]]))
-print("rows", N, cats.most_common(40), round(time.time() - t0))
-os.makedirs(OUT + "/nport", exist_ok=True)
-import gzip as g
-want = {}
-for sid, L in debt.items():
-    corp = sum(float(x[1] or 0) for x in L if x[4] in ("DBT", "LON", "ABS-CBDO"))
-    if corp > 15: want[sid] = L
-print("funds with debt >15%", len(want))
-pickle.dump({"best": best, "want": want}, g.open(OUT + "/nport/debt.pkl.gz", "wb", 5)); print("size", os.path.getsize(OUT + "/nport/debt.pkl.gz"))
+import jh_pass
+P = "https://justhodl-data-proxy.raafouis.workers.dev"
+for s in ("XPHKX", "XPDIX", "XGABX", "XADEX", "XHYTX", "PHK"):
+    for base in (P,):
+        try:
+            u = base + "/yf-ohlc?symbol=%s&range=5y&interval=1d" % s
+            with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": UA}), timeout=40) as r: d = json.loads(r.read())
+            print(s, str(d)[:200], "...", str(d)[-200:])
+        except Exception as e: print(s, str(e)[:200])
+r = fmp("quote", symbol="XPHKX"); print("fmp quote", r)
+for s in ("^PHK-NV", "XPHKX", "PHK-NAV"): print(s, str(fmp("quote", symbol=s))[:200])
+ls("data/warm/etf-history/", tail=True, n=4); ls("data/warm/etf-assets/", tail=True, n=4); ls("data/warm/etf-universe/holdings/", tail=True, n=3); ls("risk-engine-bank/", tail=True, n=4)
+t0 = time.time(); ks = [o["Key"] for q in s3.get_paginator("list_objects_v2").paginate(Bucket=B, Prefix="data/warm/etf-universe/holdings/") for o in q.get("Contents", [])]
+def rd(k):
+    b = raw(k)
+    try: return k.split("/")[-1][:-8], json.loads(b)
+    except Exception: return k, None
+with ThreadPoolExecutor(32) as ex: H = dict(ex.map(rd, ks))
+print("holdings read", len(H), round(time.time() - t0)); k = "NVDL"; print(str(H.get("HYG"))[:600]); print(str(H.get("NVDL"))[:900]); print(str(H.get("EWZ"))[:900])
+out = {}
+for t, d in H.items():
+    if not d: continue
+    c = d.get("columns") or []; L = d.get("rows") or []
+    try: ix = [c.index(x) for x in ("ticker", "name", "weight_pct", "class", "us")]
+    except ValueError: print("cols", t, c); continue
+    L = [[r[i] for i in ix] for r in L]; L = [x for x in L if x[2] and abs(x[2]) >= 0.02]; L.sort(key=lambda x: -abs(x[2])); out[t] = {"a": d.get("as_of"), "r": [[x[0], (x[1] or "")[:28] if not x[0] or not x[4] else 0, round(x[2], 3), x[3]] for x in L[:3000]]}
+b = json.dumps(out, separators=(",", ":")).encode(); g = gzip.compress(b, 6); print("compact", len(b), len(g)); open(OUT + "/hold.json.gz", "wb").write(g)
