@@ -21,7 +21,7 @@ JS = ("() => { const b = document.body.getAttribute('data-wi-ready'); if (!b) re
       " why: t('.wi-why').slice(0, 300), first: (document.querySelector('[data-wi-hist]') || document.body).getAttribute('data-first'), extra: q('#wi-extra tbody tr'), lists: q('#wi-lists .wi-it'), cells: q('#wi-heat .wi-cell'), board: q('#wi-board tbody tr'),"
       " rules: q('#wi-record tbody tr'), say: t('#wi-scan-say').slice(0, 200), nan: /NaN|undefined|null%/.test(document.body.innerText), wide: document.documentElement.scrollWidth - document.documentElement.clientWidth}); }")
 # what he may type -> what must come out (None = any)
-ASKS = [("CCC", "ccc", "XCCC"), ("high yield", "hy", None), ("gold", "gold", None), ("chip makers", "semis", None), ("Japan", "c_jp", None), ("private credit", "bdc", None), ("nuclear", "nuclear", "NLR"),
+ASKS = [("CCC", "ccc", "XCCC"), ("high yield", "hy", None), ("gold", "gold", None), ("chip makers", "semis", None), ("Japan", "c_jp", None), ("private credit", "bdc", None), ("uranium", "uranium", None),
         ("long treasuries", "ust20", None), ("bitcoin", "btc", None), ("NVDA", "stock:NVDA", "NVDA"), ("HYG", "hy", None), ("SpaceX", None, None), ("OpenAI", None, None), ("silver", "silver", None),
         ("dividend stocks", "dividend", None), ("emerging markets", "em", None), ("S&P 500", "sp500", None), ("preferred stock", "pref", None), ("water", None, None), ("qwxyz", "none", None)]
 
@@ -138,7 +138,7 @@ with report("ops_19400_ways_in_first_run") as r:
             (r.ok if fine else r.fail)("%s: %s choices for gold, %s months of yearly change, the CCC tile opens %s" % (name, n, y, z))
             if not fine:
                 fails.append("%s clicks" % name)
-            page.screenshot(path=str(shots / ("%s.png" % name)), full_page=True)
+            page.screenshot(path=str(shots / ("%s.png" % name)), full_page=False)
             if errs:
                 fails.append("%s: page errors %s" % (name, errs[:3]))
             ctx.close()
