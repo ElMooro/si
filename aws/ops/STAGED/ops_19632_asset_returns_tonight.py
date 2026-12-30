@@ -24,7 +24,7 @@ def main():
     def look(r):
         d = read("data/asset-returns.json")
         x = read(L.bank_key("XLU"))
-        r.log("document %s written %s, closes of %s; XLU bank has plain closes and payouts: %s, last day %s" % (d["version"], d["generated_at"], d.get("as_of"), bool(x.get("px") and x.get("pay")), x["rows"][-1][0]))
+        r.log("document %s written %s, closes of %s; XLU bank has plain closes and payouts: %s, last day %s" % (d["version"], s3.head_object(Bucket="justhodl-dashboard-live", Key="data/asset-returns.json")["LastModified"], d.get("as_of"), bool(x.get("px") and x.get("pay")), x["rows"][-1][0]))
         return d["version"] == L.VERSION and bool(x.get("pay"))
     with report("ops_19632_asset_returns_tonight") as r:
         c = boto3.client("lambda", region_name="us-east-1").get_function_configuration(FunctionName="justhodl-asset-returns")
