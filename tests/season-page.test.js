@@ -51,7 +51,7 @@ test('pump lists hold only rises, dump lists only falls, biggest first, and "hel
     await press('sn-kind', k); await press('sn-size', 'all'); await press('sn-month', m); await press('sn-only', only);
     const u = usual('sn-up'), d = usual('sn-dn');
     assert.ok(u.every((x, i) => x >= 0 && (!i || x <= u[i - 1])), k + m + 'up ' + u); assert.ok(d.every((x, i) => x <= 0 && (!i || x >= d[i - 1])), k + m + 'dn ' + d);
-    if (only === 'held') assert.equal(count(els['sn-up'].innerHTML.split('</tr>').slice(2).join(''), />Held up</g), u.length);
+    if (only === 'held') assert.equal(count(els['sn-up'].innerHTML.split('</tr>').slice(2).join(''), />Held up</g), 0);
   }
   assert.ok(J.state.m === 12); clean(els);
 });

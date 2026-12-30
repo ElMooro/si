@@ -8,7 +8,7 @@ import sn_core as C
 RULE = (0.0, 1.3)              # held up: 1.3 or more in each half of its years (about 1 in 10 by luck, each); set on 2008-2016, checked on 2017 on (scripts/season/)
 SHARDS = 48
 SP = "S&P 500"
-GEARED = re.compile(r"\b(-?\d(\.\d+)?x|ultrapro|ultrashort|inverse|leveraged|bull|bear)\b|\bultra\b(?![\s-]*short)|\bproshares\b[\s-]*short\b(?![\s-]*term)|\bvix\b|\bshort (bitcoin|ether|qqq|s&p|dow|russell)", re.I)
+GEARED = re.compile(r"\b(-?\d(\.\d+)?x|ultrapro|ultrashort|inverse|leveraged|bull|bear|double (?:long|short)|triple (?:long|short))\b|\bultra\b(?![\s-]*short)|\bproshares\b[\s-]*short\b(?![\s-]*term)|\bvix\b|\bshort (bitcoin|ether|qqq|s&p|dow|russell)", re.I)
 SKIP_CLS = ("leveraged", "volatility", "cash")
 MIN_CAP, MIN_ADV = 1e9, 5e6
 # the calendar at the top of the page: the S&P 500, then what each kind of asset does (funds with their own records)

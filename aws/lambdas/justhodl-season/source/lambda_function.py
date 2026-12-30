@@ -28,7 +28,7 @@ import flow_calendar as CAL
 import sn_build as B
 import sn_core as C
 
-ENGINE, VERSION = "justhodl-season", "1.0.0"
+ENGINE, VERSION = "justhodl-season", "1.0.1"
 RULES = 1                                     # raise it when what is kept of a history changes: every history is read again
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 BANK = "season-bank/v1/"
