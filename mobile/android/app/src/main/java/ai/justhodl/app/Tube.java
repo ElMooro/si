@@ -28,22 +28,24 @@ import org.json.JSONTokener;
  * nowhere, makes no sound, and is gone as soon as the app leaves the screen. Everything here runs on the phone's main thread.
  */
 final class Tube {
+    /** Who opens it: the app's window, or the reading that goes on while the app is closed (Behind.java). */
+    interface Page { android.content.Context at(); void answer(int id, boolean ok, Object v); }
     private static final Pattern OURS = Pattern.compile("(?:.+\\.)?youtube\\.com");
-    private final Main m;
+    private final Page m;
     private final FrameLayout under;
     private WebView web;
     private String failed = "";
 
-    Tube(Main m, FrameLayout under) { this.m = m; this.under = under; }
+    Tube(Page m, FrameLayout under) { this.m = m; this.under = under; }
 
-    boolean metered() { ConnectivityManager c = m.getSystemService(ConnectivityManager.class); return c == null || c.isActiveNetworkMetered(); }
+    boolean metered() { ConnectivityManager c = m.at().getSystemService(ConnectivityManager.class); return c == null || c.isActiveNetworkMetered(); }
 
     @SuppressLint("SetJavaScriptEnabled")
     void open(String url) throws IOException {
         if (!url.startsWith("https://www.youtube.com/")) throw new IOException("Only YouTube opens here.");
         close();
         failed = "";
-        web = new WebView(m);
+        web = new WebView(m.at());
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -95,6 +97,6 @@ final class Tube {
     /** The test's copy of the app never opens YouTube: pages that the test put on the phone stand in for it. */
     private WebResourceResponse stand(Uri u) {
         String p = u.getPath() == null ? "/" : u.getPath(), n = p.equals("/watch") ? "watch.html" : p.equals("/playlist") ? "playlist.html" : p.equals("/results") ? "results.html" : p.startsWith("/@") ? "channel.html" : p.endsWith("/timedtext") ? "timedtext.json" : "none";
-        try { return new WebResourceResponse(n.endsWith(".html") ? "text/html" : "application/json", "utf-8", new FileInputStream(new File(m.getFilesDir(), "tube/" + n))); } catch (IOException e) { return new WebResourceResponse("text/plain", "utf-8", 404, "No", null, new ByteArrayInputStream(new byte[0])); }
+        try { return new WebResourceResponse(n.endsWith(".html") ? "text/html" : "application/json", "utf-8", new FileInputStream(new File(m.at().getFilesDir(), "tube/" + n))); } catch (IOException e) { return new WebResourceResponse("text/plain", "utf-8", 404, "No", null, new ByteArrayInputStream(new byte[0])); }
     }
 }

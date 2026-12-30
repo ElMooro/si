@@ -74,22 +74,27 @@ export const shared = signal('');                                               
 export const fresh = signal(0);                                                                 // goes up when this phone wrote something out
 
 const me = () => { let id = get('tubeId', ''); if (!id) { id = 'p' + Array.from(crypto.getRandomValues(new Uint8Array(5)), (b) => b.toString(16).padStart(2, '0')).join(''); set('tubeId', id); } return id; };
-export const HERE = { on: true, data: false, awake: false };
+export const HERE = { on: true, data: false, awake: false, behind: true };
 const settings = () => ({ ...HERE, ...get('tube', {}) });
+// While the app is closed (Khalid, 2026-12-30: "My phone is always on so isnt justhodl app always working on the background"): Android opens the same
+// page out of sight for a few minutes at a time while the phone charges on Wi-Fi (Behind.java). An app from before does not know it.
+export const plan = () => native('behind', { on: settings().on && settings().behind, data: settings().data }).then(() => true, () => false);
+const STAY = 7.5 * MIN;
 export async function start() {
+  const away = !!window.__behind, till = Date.now() + STAY; if (!away) plan();
   if (!(await able())) return; const b = get('tubeBegan'); if (b && !at.value) { set('tubeDid', b.what + ' closed'); set('tubeCut', { what: b.what, id: b.id }); set('tubeBegan', undefined); }
   const mine = ++turn, info = await native('info').catch(() => ({}));
   const job = { videos, early: true, took: new Set(), log: () => {}, call: async (m, body, query) => { const r = await ask(m, query, body); return { ok: r.status === 200, status: r.status, doc: r.doc }; },
-    mine: () => job.call('GET', undefined, `?app=${me()}&kind=phone&en=1&v=${encodeURIComponent(info.version || '')}&did=${encodeURIComponent(get('tubeDid', ''))}`),
+    mine: () => (away && Date.now() > till ? null : job.call('GET', undefined, `?app=${me()}&kind=phone&en=1&v=${encodeURIComponent(info.version || '')}&did=${encodeURIComponent(get('tubeDid', '') || (away ? 'behind' : ''))}`)),
     // how fast is kept over a closed app: up to five in a row after a pause, and no faster by opening it again and again
     rest: async () => { const p = pace(get('tubePace'), Date.now(), job.every), till = Date.now() + p.wait; while (mine === turn && !document.hidden && Date.now() < till) await sleep(Math.min(2000, Math.max(50, till - Date.now()))); if (mine === turn && !document.hidden) set('tubePace', p.keep); } };
   const missed = new Set();
   while (mine === turn) {
-    let soon = false;
+    let soon = false, again = 10 * MIN;
     try {
       if (!document.hidden && settings().on) {
         q({ do: 'awake', on: settings().awake }).catch(() => {});
-        const r = await job.mine(), doc = r.ok ? r.doc : null; let did = 0;
+        const r = await job.mine(), doc = r && r.ok ? r.doc : null; let did = 0; if (away && doc) again = doc.next && doc.next.pause ? doc.next.pause - Date.now() + MIN : doc.next && doc.next.n ? 10 * MIN : 180 * MIN;
         const cut = get('tubeCut'), next = work(doc), links = doc ? due(doc.queue).filter((x) => x.kind !== 'silent' && !missed.has(x.id)) : [];
         // a link without captions is left for his computer, which can listen
         const each = async (some) => { for (const w of some) {
@@ -108,6 +113,8 @@ export async function start() {
         if (did || (next && next.fresh)) fresh.set((n) => n + 1);
       }
     } catch (e) { console.warn('videos: ' + (e && e.message)); }
+    // out of sight: the next few minutes at once while there is work, else later
+    if (away && (!soon || Date.now() > till) && !get('tubeStay')) { await native('behind', { again: soon ? 20000 : again }).catch(() => {}); return; }
     // the next look: right on while there is work, else every few minutes, and as soon as he comes back or adds something
     await new Promise((ok) => { const t = setTimeout(end, soon ? 5000 : 3 * MIN); function end() { clearTimeout(t); document.removeEventListener('visibilitychange', back); poke = null; ok(); } function back() { if (!document.hidden) setTimeout(end, 1500); } document.addEventListener('visibilitychange', back); poke = end; });
   }

@@ -2,6 +2,7 @@
 // Every call is answered through window.__jhn(id, ok, value). In a plain browser (tests) a small stand-in answers.
 const N = window.JHNative;
 export const inApp = !!N;
+if (N && /[?&]behind=1/.test(location.search)) window.__behind = true;           // while the app is closed (Behind.java)
 let seq = 0;
 const wait = new Map();
 const heard = new Map();
