@@ -41,6 +41,7 @@ CYEZ
 """
 B, FN = "justhodl-dashboard-live", "justhodl-money-fund-flows"
 RUN = False
+LOCAL = {"/institutional-money.html": "text/html", "/jh-institutional-money.js": "application/javascript", "/jh-money-funds.js": "application/javascript"}      # shown from this checkout before the site has them; {} = the live site alone
 READY = "() => (document.getElementById('jh-mmf')||{getAttribute(){}}).getAttribute('data-mf-ready')"
 LOOK = """() => { const m = document.querySelector('main'), b = document.getElementById('jh-mmf'); return {first: m.firstElementChild.id, old: !!document.getElementById('macro-modal') && !!document.getElementById('macro-body'), we: !!document.getElementById('jh-we'), wide: document.documentElement.scrollWidth - innerWidth, link: !!b.querySelector('a[href="/institutional-money.html?tab=flows"]'), text: b.innerText.slice(0, 4000), bars: b.querySelectorAll('#jh-mmf-chart rect').length, rows: b.querySelectorAll('.mf-scroll')[0].querySelectorAll('tbody tr').length}; }"""
 
@@ -93,7 +94,16 @@ def main():
             for name, w, h in (("laptop", 1366, 900), ("phone", 390, 844), ("small", 360, 780)):
                 ctx = br.new_context(viewport={"width": w, "height": h}, device_scale_factor=1 if w > 500 else 2)
                 ctx.add_cookies([D.cookie()])
-                ctx.route("**/*", D.as_the_app())
+                app = D.as_the_app()
+
+                def go(route, app=app):
+                    u = route.request.url
+                    path = "/" + u.split("justhodl.ai/", 1)[-1].split("?")[0].split("#")[0]
+                    if "justhodl.ai/" in u and path in LOCAL:
+                        route.fulfill(status=200, content_type=LOCAL[path], body=(ROOT / path.strip("/")).read_text(encoding="utf-8"))
+                    else:
+                        app(route)
+                ctx.route("**/*", go)
                 page, errs = ctx.new_page(), []
                 page.on("pageerror", lambda e: errs.append(str(e)[:200]))
                 page.goto("https://justhodl.ai/inflows-outflows.html", wait_until="domcontentloaded", timeout=60000)
