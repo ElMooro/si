@@ -206,7 +206,8 @@ async function renderHistory(){
   const mn=Math.min(...vs),mx=Math.max(...vs),W=260,Ht=46;
   const pts=vs.map((v,i)=>`${(i/(vs.length-1)*W).toFixed(1)},${(Ht-4-(mx>mn?(v-mn)/(mx-mn):0.5)*(Ht-8)).toFixed(1)}`).join(" ");
   return `<div class="card" style="min-width:280px"><div class="k">${key} · ${days.length}d</div><svg width="${W}" height="${Ht}"><polyline fill="none" stroke="${color}" stroke-width="2" points="${pts}"/></svg><div class="s">${fmt(vs[0],dp)} → <b>${fmt(vs[vs.length-1],dp)}</b></div></div>`};
- el.innerHTML=`<div class="cards">${spark("pe",1,"var(--cyan)")}${spark("fpe",1,"var(--green)")}${spark("erp",2,"var(--amber)")}${spark("r20",1,"var(--violet)")}</div>`}
+ const noted=days.filter(d=>H[d]&&H[d].basis_note);
+ el.innerHTML=`<div class="cards">${spark("pe",1,"var(--cyan)")}${spark("fpe",1,"var(--green)")}${spark("erp",2,"var(--amber)")}${spark("r20",1,"var(--violet)")}</div>`+(noted.length?`<div class="note" id="hist-basis">${noted.length} of these ${days.length} days (${noted[0]} to ${noted[noted.length-1]}) were built while the company figures were stuck on early-August 2026 numbers (fixed Dec 30). They are kept as calculated then.</div>`:"")}
 async function load(){let r;try{r=await fetch(`${PROXY}/data/sp500.json?t=${Date.now()}`);D=await r.json()}catch(e){}
  if(!D||!D.ok){document.getElementById("cards").innerHTML=`<div class="err">data/sp500.json unavailable — engine may still be on first run.</div>`;return}
  buildArrays();
