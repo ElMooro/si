@@ -3158,6 +3158,13 @@
    "sha256": "1c3208bba0b7da366f7511df5d061fa419a781ccbdf8d4fe2adf990ac3ade7ea",
    "status": "success"
   },
+  "aws/ops/pending/ops_15097_drought_first_and_proof.py": {
+   "commit": "ea318b3ee6e5adcd51bde4ef989e2f7543944cfa",
+   "recorded_at": "2026-12-30T18:14:27Z",
+   "run_id": "52806353574",
+   "sha256": "9abab7b6f6423609cca9dad8e6d0077f38be89b61f569699c65357ea3bf18114",
+   "status": "failure"
+  },
   "aws/ops/pending/ops_16000_sign_in_lock_survey.py": {
    "commit": "f2e08db2c98f55045ca171e0a83617c3f5a2f7d2",
    "recorded_at": "2026-12-23T16:03:28Z",
