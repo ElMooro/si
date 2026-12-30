@@ -1669,6 +1669,19 @@ try {
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
 
+  // ---- emissions (Khalid, Dec 30 03:24 UTC "Keep adding all the features from Bloomberg that my system dont have yet"): EPA greenhouse gases ----
+  { const href = '/emissions.html';
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes('/emissions.html') ? x : null; }, 60000, 1000);
+    const js = "(function(){if(document.body.getAttribute('data-es-ready')!=='1')return '';return JSON.stringify({years:document.querySelectorAll('#es-years tbody tr').length,co:document.querySelectorAll('#es-co tr[data-es-t]').length})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('emissions draw in the app: every reporting year since 2010 and S&P 500 companies', !!v && v.years >= 10 && v.co >= 30, v || (st && st.title));
+    await sleep(1500);
+    await windowShot('19k24-emissions');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
+
   // ---- opportunity finder (Khalid, Dec 17 "build all of them", methods 1-7): the menu entry opens the page drawn, S&P 500 first ----
   { const href = '/opportunity-finder.html';
     const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);

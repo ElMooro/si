@@ -557,6 +557,8 @@
     { id: "HDD", n: "Gas heating days and the natural gas price · cold months since 1997", g: "Global macro", href: "/weather.html#s-gas" },
     { id: "BMAP", n: "Energy map · every US power plant by fuel and size, new plants and planned retirements (EIA)", g: "Global macro", href: "/energy-map.html" },
     { id: "PWR", n: "US power capacity by fuel since 2008 and by state", g: "Global macro", href: "/energy-map.html#s-history" },
+    { id: "ESG", n: "Emissions · US greenhouse gases by sector since 2010 and S&P 500 companies' reported emissions (EPA)", g: "Research & fundamentals", href: "/emissions.html" },
+    { id: "GHG", n: "S&P 500 companies' reported greenhouse gas emissions and their change", g: "Research & fundamentals", href: "/emissions.html#s-companies" },
     { id: "NIM", n: "New issues · bond deals of S&P 500 companies from their SEC term sheets: size, coupon, spread, ratings", g: "Rates, credit & plumbing", href: "/new-issues.html" },
     { id: "NI", n: "New bond deal filings month by month since 2006 and by sector", g: "Rates, credit & plumbing", href: "/new-issues.html#s-months" },
     { id: "MUNI", n: "Munis · US municipal bond yields by maturity against Treasuries, since 2007, taxable-equivalent", g: "Rates, credit & plumbing", href: "/munis.html" },
