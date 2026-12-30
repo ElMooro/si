@@ -30,7 +30,7 @@ def policy(account, have, theirs):
     a = lambda service, kind, names: ["arn:aws:%s:*:%s:%s%s" % (service, account, kind, n) for n in short(names, theirs)]  # noqa: E731
     rules = [("Files", "s3:*", ["arn:aws:s3:::" + n for n in short(have["buckets"], theirs)]),
              ("Tables", "dynamodb:*", a("dynamodb", "table/", have["tables"] + ["justhodl-"])),
-             ("Keys", ["ssm:*Parameter*"], a("ssm", "parameter/", ["justhodl/"]) + a("ssm", "parameter/", []) + ["arn:aws:ssm:*:%s:parameter/" % account]),
+             ("Keys", ["ssm:*Parameter*"], a("ssm", "parameter/", ["justhodl/"]) + ["arn:aws:ssm:*:%s:parameter%s" % (account, x) for x in ("", "/")]),
              ("Secrets", "secretsmanager:*", a("secretsmanager", "secret:", have["secrets"] + ["justhodl"])),
              ("Engines", "lambda:*", a("lambda", "function:", have["functions"])),
              ("SettingsOfAllEnginesAtOnce", "lambda:ListFunctions", ["*"]),

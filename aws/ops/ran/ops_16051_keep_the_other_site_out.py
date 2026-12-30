@@ -52,7 +52,7 @@ def main():
         ours = lambda x: [n for n in x if not theirs.search(n)]  # noqa: E731
         must_refuse = [(["s3:GetObject", "s3:PutObject"], ["arn:aws:s3:::%s/data/x.json" % n for n in ours(have["buckets"])]), (["s3:ListBucket", "s3:PutBucketPolicy", "s3:DeleteBucketPolicy"], ["arn:aws:s3:::" + n for n in ours(have["buckets"])]),
                        (["dynamodb:GetItem", "dynamodb:Scan", "dynamodb:ExportTableToPointInTime"], [ar("dynamodb", "table/", n) for n in ours(have["tables"])]),
-                       (["ssm:GetParameter", "ssm:GetParametersByPath", "ssm:GetParameterHistory", "ssm:PutParameter"], [ar("ssm", "parameter", n if n.startswith("/") else "/" + n) for n in ours(params)] + [ar("ssm", "parameter/", "")]),
+                       (["ssm:GetParameter", "ssm:GetParametersByPath", "ssm:GetParameterHistory", "ssm:PutParameter"], [ar("ssm", "parameter", n if n.startswith("/") else "/" + n) for n in ours(params)]), (["ssm:GetParametersByPath"], [ar("ssm", "parameter", "")]),
                        (["secretsmanager:GetSecretValue"], [ar("secretsmanager", "secret:", n + "-AbCdEf") for n in ours(have["secrets"])]),
                        (["lambda:InvokeFunction", "lambda:GetFunction", "lambda:GetFunctionConfiguration", "lambda:UpdateFunctionCode", "lambda:AddPermission"], [ar("lambda", "function:", n) for n in ours(have["functions"])]),
                        (["lambda:ListFunctions"], ["*"]), (["logs:FilterLogEvents", "logs:GetLogEvents"], [ar("logs", "log-group:/aws/lambda/", n + ":*") for n in have["functions"] if k.OURS.match(n)][:200]),
