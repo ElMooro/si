@@ -1,23 +1,21 @@
-executing-against: a6eec1a9776dab2b82f835593f27ea99e38f9acb
-[17:16:21] sp500 history: 95 days, 94 carry the note (2026-08-17 to 2026-12-29), numbers unchanged: True
-[17:16:43] data/fortress/history/ 80 snapshots, 80 in 2026-08-04..2026-12-29, 80 noted, picks unchanged in 80
-[17:17:03] data/katlin/history/ 77 snapshots, 77 in 2026-08-04..2026-12-29, 77 noted, picks unchanged in 77
-[17:17:04] function: state Active, last modified 2026-09-20T14:18:56.000+0000, runtime python3.12, memory 256, timeout 60, handler lambda_function.lambda_handler
-[17:17:04] reserved concurrency: None (0 = held by the spend governor; NOT touched)
-[17:17:04] tags: {}
-[17:17:04] no EventBridge rule targets it
-[17:17:04] EventBridge Scheduler schedules targeting it: none
-[17:17:05] event source mappings: 0
-[17:17:05] log stream last event 2026-08-04T21:36
-[17:17:05] log stream last event 2026-08-01T11:00
-[17:17:05] log stream last event 2026-07-31T11:00
-[17:17:05] screener/data.json last written 2026-12-30T10:52 (3239450 bytes)
-[17:17:05] data/asymmetric-scorer.json last written 2026-08-04T21:36 (25863 bytes)
-[17:17:05] opportunities/asymmetric-equity.json last written 2026-08-04T21:36 (25863 bytes)
-[17:17:06] bucket config/schedule-manifest.json mentions asymmetric-scorer: False
-[17:17:06] bucket config/fanout-manifest.json mentions asymmetric-scorer: False
-[17:17:06] bucket config/retired-engines.json: NoSuchKey
-[17:17:06] bucket config/engine-retire-plan.json: NoSuchKey
-[17:17:06] ✅ notes apply; asymmetric-scorer read
+executing-against: 67446d437b2036c12e8dc7f91449687519d6e517
+[17:33:47] national pct 2000: HTTP 200 application/json; charset=utf-8 3861 bytes | [{"mapDate":"2000-02-29T00:00:00","areaOfInterest":"CONUS","none":45.46,"d0":54.54,"d1":32.56,"d2":14.07,"d3":0.00,"d4":0.00,"validStart":"2000-02-29T00:00:00","validEnd":"2000-03-06T23:59:00","statisticFormatID":1},{"mapDate":"2000-02-22T00:00:00","areaOfInterest":"CONUS","none":43.35,"d0":56.65,"d1":30.72,"d2":10.95,"d3":0.00,"d4":0.00,"validStart":"2000-02-22T00:00:00","validEnd":"2000-02-28T23
+[17:33:47] national pct latest: HTTP 200 application/json; charset=utf-8 1721 bytes | [{"mapDate":"2026-12-22T00:00:00","areaOfInterest":"CONUS","none":47.50,"d0":52.50,"d1":32.44,"d2":14.17,"d3":6.39,"d4":1.61,"validStart":"2026-12-22T00:00:00","validEnd":"2026-12-28T23:59:59","statisticFormatID":1},{"mapDate":"2026-12-15T00:00:00","areaOfInterest":"CONUS","none":46.97,"d0":53.03,"d1":32.67,"d2":14.75,"d3":6.36,"d4":1.59,"validStart":"2026-12-15T00:00:00","validEnd":"2026-12-21T23
+[17:33:47] Iowa pct latest: HTTP 200 application/json; charset=utf-8 2 bytes | []
+[17:33:47] Iowa by number: HTTP 200 application/json; charset=utf-8 852 bytes | [{"mapDate":"2026-12-22T00:00:00","stateAbbreviation":"IA","none":100.00,"d0":0.00,"d1":0.00,"d2":0.00,"d3":0.00,"d4":0.00,"validStart":"2026-12-22T00:00:00","validEnd":"2026-12-28T23:59:59","statisticFormatID":1},{"mapDate":"2026-12-15T00:00:00","stateAbbreviation":"IA","none":100.00,"d0":0.00,"d1":0.00,"d2":0.00,"d3":0.00,"d4":0.00,"validStart":"2026-12-15T00:00:00","validEnd":"2026-12-21T23:59:
+[17:33:48] national DSCI: HTTP 200 application/json; charset=utf-8 478 bytes | [{"name":"CONUS","mapDate":"2026-12-01T00:00:00","dsci":125},{"name":"CONUS","mapDate":"2026-12-08T00:00:00","dsci":113},{"name":"CONUS","mapDate":"2026-12-15T00:00:00","dsci":108},{"name":"CONUS","mapDate":"2026-12-22T00:00:00","dsci":107},{"name":"Total","mapDate":"2026-12-01T00:00:00","dsci":105},{"name":"Total","mapDate":"2026-12-08T00:00:00","dsci":95},{"name":"Total","mapDate":"2026-12-15T00
+[17:33:48] county Polk IA: HTTP 200 application/json; charset=utf-8 957 bytes | [{"mapDate":"2026-12-22T00:00:00","fips":"19153","county":"Polk County","state":"IA","none":100.00,"d0":0.00,"d1":0.00,"d2":0.00,"d3":0.00,"d4":0.00,"validStart":"2026-12-22T00:00:00","validEnd":"2026-12-28T23:59:59","statisticFormatID":1},{"mapDate":"2026-12-15T00:00:00","fips":"19153","county":"Polk County","state":"IA","none":100.00,"d0":0.00,"d1":0.00,"d2":0.00,"d3":0.00,"d4":0.00,"validStart"
+[17:33:48] all states one week: HTTP 200 application/json; charset=utf-8 2 bytes | []
+[17:33:48]   data page [permission]: ... Threshold Weeks in Drought Web Service Info AOI Values GIS Data Metadata FSA Eligibility Tool State Impacts About Data Archive Summary About What is the USDM? Permission Contact Us About the Data Drought Classification Drought Severity and Coverage Index Statistics Explanation Population Statistics Drought Alert Request Tutoria...
+[17:33:48]   data page [web service]: ...Data Graphs OCONUS Drought Status Bar Chart Data Download Drought Severity and Coverage Index Comprehensive Statistics Statistics by Threshold Weeks in Drought Web Service Info AOI Values GIS Data Metadata FSA Eligibility Tool State Impacts About Data Archive Summary About What is the USDM? Permission Contact Us About the Data Dr...
+[17:33:48] data page: HTTP 200 31673 bytes
+[17:33:48]   about page [permission]: ... Threshold Weeks in Drought Web Service Info AOI Values GIS Data Metadata FSA Eligibility Tool State Impacts About Data Archive Summary About What is the USDM? Permission Contact Us About the Data Drought Classification Drought Severity and Coverage Index Statistics Explanation Population Statistics Drought Alert Request Tutoria...
+[17:33:48]   about page [web service]: ...Data Graphs OCONUS Drought Status Bar Chart Data Download Drought Severity and Coverage Index Comprehensive Statistics Statistics by Threshold Weeks in Drought Web Service Info AOI Values GIS Data Metadata FSA Eligibility Tool State Impacts About Data Archive Summary About What is the USDM? Permission Contact Us About the Data Dr...
+[17:33:48] about page: HTTP 200 41390 bytes
+[17:33:49]   ag in drought [permission]: ... Threshold Weeks in Drought Web Service Info AOI Values GIS Data Metadata FSA Eligibility Tool State Impacts About Data Archive Summary About What is the USDM? Permission Contact Us About the Data Drought Classification Drought Severity and Coverage Index Statistics Explanation Population Statistics Drought Alert Request Tutoria...
+[17:33:49]   ag in drought [web service]: ...Data Graphs OCONUS Drought Status Bar Chart Data Download Drought Severity and Coverage Index Comprehensive Statistics Statistics by Threshold Weeks in Drought Web Service Info AOI Values GIS Data Metadata FSA Eligibility Tool State Impacts About Data Archive Summary About What is the USDM? Permission Contact Us About the Data Dr...
+[17:33:49] ag in drought: HTTP 200 92987 bytes
+[17:33:49] usda ag in drought: HTTPError HTTP Error 403: Forbidden
+[17:33:49] ✅ drought probe read
 
-→ Report written to aws/ops/reports/latest/ops_15094_august_basis_notes.md
+→ Report written to aws/ops/reports/latest/ops_15095_drought_probe.md
