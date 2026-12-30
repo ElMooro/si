@@ -16,7 +16,7 @@ machinery, then aggregates the cache into hedge-fund boards:
 Architecture (extend-don't-rebuild): phase "warm" sync-invokes
 justhodl-fundamental-graphs {"warm": batch25, refresh} and async
 self-chains the cursor; the final batch chains phase "aggregate",
-which reads data/fundgraph/cache/{SYM}_quarter_v21.json for the whole
+which reads data/fundgraph/cache/{SYM}_quarter_<CACHE_VER>.json for the whole
 forensic universe and writes data/fundamental-census.json. Partial
 coverage is stated honestly (coverage block + dormant names). All
 values REAL from the docs; nulls skipped, never invented.
@@ -30,13 +30,16 @@ import boto3
 import chain_guard  # the fleet-wide trigger cap: every engine start is admitted, counted and stamped
 from botocore.config import Config
 
-VERSION = "1.11.1"  # ops4229 recursion-break
+VERSION = "1.12.0"  # reads fundamental-graphs' current cache version (was v21 since Aug 3)
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/fundamental-census.json"
 MATRIX_KEY = "data/fundamental-census-matrix.json"
 MX_EXCLUDE_PRE = ("px_", "rsi_", "vol", "est_")
 HIST_KEY = "data/fundamental-census-history.json"
-CACHE_TPL = "data/fundgraph/cache/{sym}_quarter_v21.json"
+# Must equal justhodl-fundamental-graphs' CACHE_VER (tests/deployment/test_fundamental_census.py checks it). Until Dec 30 2026 this read
+# _v21 while fundamental-graphs had written _v25 since Aug 3 2026: the census read August's documents and left newer S&P members out.
+FG_CACHE_VER = "v25"
+CACHE_TPL = "data/fundgraph/cache/{sym}_quarter_" + FG_CACHE_VER + ".json"
 FG_FN = "justhodl-fundamental-graphs"
 BATCH = 8  # v1.2.0: small SYNC batches — proven robust; Event-25 dropped silently
 # v1.11.0 (ops 4229) recursion-break constants. AWS drops the invocation
