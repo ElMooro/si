@@ -515,6 +515,7 @@
       "forensic.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
       "fortress.html": ["stop","Massive (Polygon), Finviz"],
       "forward-orders.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
+      "forwards.html": ["stop","Financial Modeling Prep, Yahoo Finance, TradingView"],
       "freight-pulse.html": ["stop","Financial Modeling Prep, Yahoo Finance, Trading Economics"],
       "frontrun.html": ["stop","Financial Modeling Prep, TradingView"],
       "fund-filings.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
