@@ -1,11 +1,13 @@
 """One pass over the private Sharadar day files (sharadar-bank/{sep,sfp}/d/, companies and funds that no longer trade included) into packed
 columns per name, kept in the private explosive-bank/v1/. Prints counts only: no licensed row leaves the private bank.
 
-The bank is reloaded whole on the 2nd of a month; until the next reload older day files don't know a split or a dividend that came after
-it. So from the reload on, the close is rebuilt from the price as traded, the splits and the dividends."""
+The bank is reloaded whole once a month; after that only the last ten days are written again each day. So older day files don't know a split
+or a dividend that came after the reload, and the ten days before it do. From fifteen sessions before the reload on, the close is therefore
+rebuilt from the price as traded, the splits and the dividends, and what came before is brought to the same share count."""
 import gzip
 import io
 import json
+import math
 import multiprocessing as mp
 import os
 import sys
@@ -46,41 +48,51 @@ def keys(kind):
     return sorted(out)
 
 
-def year(a):
-    """one year of day files -> {ticker: (day index, open, close, close with dividends where the file knows them, dollars)}"""
-    ks, reload_day, splits, today = a
-    out, day = {}, {i: k[-18:-8] for i, k in ks}
+def year(ks):
+    """one year of day files -> {ticker: (day index, open, close, close with dividends where the file knows them, dollars, close as traded)}"""
+    out = {}
     with ThreadPoolExecutor(16) as ex:
         for (i, _), b in zip(ks, ex.map(lambda x: raw(x[1]), ks)):
             for t, r in json.loads(b).items():
                 c = r[3]
                 if c is None or not c > 0:
                     continue
-                o, ad, dollars = r[0] or c, (r[5] if len(r) > 5 and r[5] else c), c * (r[4] or 0)
-                late = [q for q in splits.get(t, ()) if reload_day <= q[0] <= today]
-                if late:
-                    was = c
-                    if day[i] >= reload_day and len(r) > 6 and r[6]:
-                        c = r[6]
-                    for d, v in late:
-                        if d > day[i]:
-                            c /= v
-                    o, ad = o * c / was, ad * c / was
                 x = out.get(t)
                 if x is None:
-                    x = out[t] = (array("i"), array("f"), array("f"), array("f"), array("f"))
-                for col, v in zip(x, (i, o, c, ad, dollars)):
+                    x = out[t] = (array("i"), array("f"), array("f"), array("f"), array("f"), array("f"))
+                for col, v in zip(x, (i, r[0] or c, c, (r[5] if len(r) > 5 and r[5] else c), c * (r[4] or 0), (r[6] if len(r) > 6 and r[6] else c))):
                     col.append(v)
     return {t: tuple(np.frombuffer(y, dtype=np.int32 if j == 0 else np.float32) for j, y in enumerate(x)) for t, x in out.items()}
 
 
+def one_share_count(d, c, traded, seam, splits, days):
+    """closes in the share count of the last day. splits = [(date, new shares for one old)] from the seam on. Before the seam a file may know
+    none of them or all of them: the price as traded on the last day before it says which."""
+    c = c.astype(np.float64)
+    if not splits:
+        return c
+    out, s = c.copy(), int(np.searchsorted(d, seam))
+    for q in range(s, len(d)):
+        out[q] = traded[q]
+        for day, v in splits:
+            if day > days[d[q]]:
+                out[q] /= v
+    if s:
+        f = float(np.prod([v for day, v in splits if day > days[d[s - 1]]]))
+        known = float(traded[s - 1]) / c[s - 1]
+        out[:s] = c[:s] * (1.0 if abs(math.log(known / f)) < abs(math.log(known)) else 1.0 / f)
+    return out
+
+
 def finish(a):
     """one shard: every name's columns on every session between its first and its last (a missing session repeats the close, no dollars)"""
-    kind, k, rows, seam, divs, days = a
+    kind, k, rows, seam, splits, divs, days = a
     names, i0, n, cols = [], [], [], [[], [], [], []]
     for t in sorted(rows):
-        d, o, c, ad, dl = (np.concatenate([p[j] for p in rows[t]]) for j in range(5))
-        g = ad.astype(np.float64) / c                              # what dividends add; carried on by hand after the reload
+        d, o, was, ad, dl, traded = (np.concatenate([p[j] for p in rows[t]]) for j in range(6))
+        c = one_share_count(d, was, traded, seam, splits.get(t, ()), days)
+        o = o * (c / was)
+        g = ad.astype(np.float64) / was                            # what dividends add; carried on by hand from the seam on
         s = int(np.searchsorted(d, seam))
         if 0 < s < len(d):
             pay = divs.get(t, {})
@@ -112,27 +124,27 @@ def main():
     at = {d: i for i, d in enumerate(days)}
     st = json.loads(raw("sharadar-bank/_state.json"))
     reload_day = min(st["history"][k]["at"][:10] for k in SHARDS)
+    seam = max(0, next((i for i, d in enumerate(days) if d >= reload_day), len(days)) - 15)
     splits, divs = {}, {}
     for d, a, t, _, v, *_x in json.loads(raw("sharadar-bank/actions.json.gz"))["rows"]:
-        if d < reload_day or not v:
+        if not days[seam] <= d <= days[-1] or not v:
             continue
         if a in ("split", "adrratiosplit"):
             splits.setdefault(t, []).append((d, float(v)))
         elif a in ("dividend", "spinoffdividend"):
             divs.setdefault(t, {})
             divs[t][d] = divs[t].get(d, 0.0) + float(v)
-    seam = next((i for i, d in enumerate(days) if d >= reload_day), len(days))
-    print("sessions", len(days), days[0], days[-1], "reload", reload_day, "split since", len(splits), "paid since", len(divs), flush=True)
+    print("sessions", len(days), days[0], days[-1], "reload", reload_day, "rebuilt from", days[seam], "split since", len(splits), "paid since", len(divs), flush=True)
     for kind, count in SHARDS.items():
         by, rows = {}, [{} for _ in range(count)]
         for k in K[kind]:
             by.setdefault(k[-18:-14], []).append((at[k[-18:-8]], k))
         with mp.Pool(4) as p:
-            for got in p.imap(year, [(v, reload_day, splits, days[-1]) for _, v in sorted(by.items())]):
+            for got in p.imap(year, [v for _, v in sorted(by.items())]):
                 for t, r in got.items():
                     rows[zlib.crc32(t.encode()) % count].setdefault(t, []).append(r)
         with ThreadPoolExecutor(4) as ex:
-            res = list(ex.map(finish, [(kind, i, rows[i], seam, divs, days) for i in range(count)]))
+            res = list(ex.map(finish, [(kind, i, rows[i], seam, splits, divs, days) for i in range(count)]))
         print(kind, "names", sum(r[0] for r in res), "MB", round(sum(r[1] for r in res) / 1e6), "seconds", round(time.time() - t0), flush=True)
     put(ROOT + "meta.json", json.dumps({"days": days, "shards": SHARDS, "reload": reload_day}).encode())
 

@@ -56,3 +56,17 @@ def test_page_icon_and_go_command_are_wired():
     assert text('jh-tool-cats.js') == text('desktop', 'src', 'shared', 'toolcats.js') and '"t-boom"' in text('jh-tool-cats.js')
     go = text('jh-chart-bbgo.js')
     assert 'id: "EXPLO"' in go and 'id: "EXPNOW"' in go and '/explosive.html' in text('desktop', 'registry.json')
+
+
+def test_a_split_after_the_banks_reload_is_no_dump():
+    import pytest
+    np = pytest.importorskip('numpy')
+    sys.path.insert(0, os.path.join(ROOT, 'scripts', 'explosive'))
+    try:
+        import bank
+    finally:
+        sys.path.pop(0)
+    days = ['d%02d' % i for i in range(10)]                                    # a 1-for-10 on d08; day files before d05 may or may not know it
+    traded = np.array([5.0] * 8 + [50.0] * 2)
+    for stored in ([5.0] * 8 + [50.0] * 2, [50.0] * 10):
+        assert np.allclose(bank.one_share_count(np.arange(10), np.array(stored), traded, 5, [('d08', 0.1)], days), 50.0)
