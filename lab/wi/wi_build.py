@@ -464,7 +464,7 @@ def lev_ok(f, thing):
 
 def sort_rows(rows, best):
     """the pick first, then plain funds by share and size, closed-end, mutual, interval, then geared and inverse"""
-    return sorted(rows, key=lambda r: (0 if best and r["t"] == best["t"] else 1, 0 if r["mult"] == 1 else 1, ORDER[r["k"]], not r.get("fit", True), -(round((r["share"] or 0) / 5.0)), -(r.get("aum") or 0)))
+    return sorted(rows, key=lambda r: (0 if best and r["t"] == best["t"] else 1, 0 if r["mult"] == 1 else 1, ORDER[r["k"]], not r.get("fit", True), -(100 if (r["share"] or 0) >= 85 else r["share"] or 0), -(r.get("aum") or 0)))
 
 
 # ------------------------------------------------------------------------------------------------ long history and today

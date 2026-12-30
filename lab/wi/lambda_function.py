@@ -36,7 +36,7 @@ import wi_things as W
 import wi_xray as X
 
 ENGINE = "justhodl-ways-in"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC, ONE, STATE = "data/ways-in.json", "data/ways-in/one.json", "data/ways-in/_state.json"
 THING = "data/ways-in/t/%s.json"
@@ -882,10 +882,11 @@ def run(event=None, context=None, log=print, dry=None):
     fund_n = {f.get("sid") or sid_of.get(f["t"]): f for f in all_funds if f["t"]}
     priv = []
     public = {X.namekey(p["n"]) for t, p in prof.items() if p["live"] and p["cap"] > 3e8 and not p["etf"] and not p["fund"]}
+    public |= {re.sub(r"\s+(pbc|inc|corp|co|holdings?|group|technolog(y|ies)|ltd|plc|class|cl|a)$", "", k, flags=re.I) for k in public}
     for q in look["private"]:
         if X.namekey(q["name"]) in public:                                     # a listed company's unlisted share class is not a private company
             continue
-        got = [[fund_n[s]["t"], fund_n[s]["n"], fund_n[s]["k"], w] for s, w in q["funds"] if s in fund_n][:12]
+        got = [[fund_n[s]["t"], fund_n[s]["n"], fund_n[s]["k"], w, fund_n[s].get("disc")] for s, w in q["funds"] if s in fund_n][:12]
         if got:
             priv.append({"n": q["name"], "v": q["value"], "k": q["n"], "f": got})
     doc = {"engine": ENGINE, "version": VERSION, "generated_at": now.isoformat(timespec="seconds"), "as_of": today.isoformat(), "source": SOURCE,
