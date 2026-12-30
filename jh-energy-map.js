@@ -190,7 +190,7 @@
     var py = (g.pipe_years || [])[(g.pipe_years || []).length - 1] || [];
     var t = [["LNG export capacity", bcf(g.operating_bcfd)], ["Being built", bcf(g.building_bcfd)],
       ["LNG exports, last 12 months", m.length >= 12 ? n0(a) + " Bcf" + (b ? " <small class='" + (a >= b ? "up" : "dn") + "'>" + (a >= b ? "+" : "") + (100 * (a / b - 1)).toFixed(0) + "%</small>" : "") : "–"],
-      ["Pipelines between states, " + (py[0] || "?"), py[1] ? (py[1] / 1000).toFixed(0) + " Bcf/d" : "–"]];
+      ["Pipeline capacity across state lines, " + (py[0] || "?"), py[1] ? (py[1] / 1000).toFixed(0) + " Bcf/d" : "–"]];
     return t.map(function (x) { return "<div class='em-tile'><div class='em-k'>" + esc(x[0]) + "</div><div class='em-v'>" + x[1] + "</div></div>"; }).join("");
   }
 

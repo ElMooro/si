@@ -272,5 +272,5 @@ def read_line(g):
         bits.append("exports in the last 12 months: %.0f billion cubic feet%s" % (a, (" (%+.0f%% on the year before)" % (100.0 * (a / b - 1))) if b else ""))
     py = g.get("pipe_years") or []
     if py:
-        bits.append("pipelines between states can carry %.0f billion cubic feet a day (%d)" % (py[-1][1] / 1000, py[-1][0]))
+        bits.append("pipeline capacity across state lines adds up to %.0f billion cubic feet a day in %d (%.0f in %d)" % (py[-1][1] / 1000, py[-1][0], py[0][1] / 1000, py[0][0]))
     return "; ".join(bits) + "."

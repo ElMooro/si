@@ -32,7 +32,7 @@ import er_build as R
 import eg_build as GB
 
 ENGINE = "justhodl-energy-map"
-VERSION = "1.2.1"
+VERSION = "1.2.2"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/energy-map.json"
 STATE = "energy-map-bank/v1/_state.json"

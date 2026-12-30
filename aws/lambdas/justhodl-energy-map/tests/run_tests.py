@@ -127,7 +127,7 @@ def t_gas():
     assert m == [["2026-08", 450.0]] and c == [["Japan", 50.0]]
     g = {"operating_bcfd": 1.18, "building_bcfd": 0.2, "exports_months": m, "pipe_years": GB.pipe_years(pp)}
     t = GB.read_line(g)
-    assert "1.2 billion cubic feet of gas a day" in t and "0.2 more are being built" in t and "(2025)" in t, t
+    assert "1.2 billion cubic feet of gas a day" in t and "0.2 more are being built" in t and "in 2025 (2 in 2024)" in t, t
 
 
 if __name__ == "__main__":
