@@ -74,7 +74,11 @@ let afterShot = null;
 // Windows can refuse a picture while the page is still being put on screen (UnknownVizError, build of 2026-12-22): ask again.
 // A picture is only for reading later, so a run never ends because one could not be taken; the log says which.
 const picture = async (name, fn) => {
-  for (let i = 0; i < 4; i++) { try { return await T(fn); } catch (e) { if (!/VizError|capture/i.test(String(e))) throw e; await sleep(2000); } }
+  for (let i = 0; i < 4; i++) {
+    let late = false;
+    // a machine busy with twenty charts can keep one picture waiting for many minutes (run 431, Dec 30: 13 of the test's 32)
+    try { const b = await Promise.race([T(fn), sleep(45000).then(() => { late = true; return null; })]); if (!late) return b; break; } catch (e) { if (!/VizError|capture/i.test(String(e))) throw e; await sleep(2000); }
+  }
   console.log('picture not taken: ' + name); return null;
 };
 const windowShot = async (name) => {
