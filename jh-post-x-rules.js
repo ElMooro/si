@@ -615,6 +615,7 @@
       "macro-nowcast.html": ["stop","Financial Modeling Prep"],
       "macro-predict.html": ["stop","Financial Modeling Prep, Yahoo Finance, TradingView"],
       "magic-formula.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
+      "market-cycle.html": ["stop","Financial Modeling Prep, Yahoo Finance"],
       "market-evidence.html": ["stop","Massive (Polygon)"],
       "market-extremes.html": ["stop","StockTwits"],
       "market-internals.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],

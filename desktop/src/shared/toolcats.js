@@ -39,6 +39,7 @@
     gavel: '<path d="M13.5 4l6.5 6.5M9.5 8L16 14.5M14.8 5.3L10.8 9.3M18.7 9.2l-4 4M12.4 11.6L4 20"/><path d="M12.5 20.5h8.5"/>',
     fin: '<path d="M4 15.5C8.5 14.5 11 6 18.5 3.5c-2 4-1.6 8.5.8 12"/><path d="M2.5 19.5c1.6-1.4 3.2-1.4 4.8 0s3.2 1.4 4.8 0 3.2-1.4 4.8 0 3.1 1.4 4.6 0"/>',
     model: '<rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9.5 6V3M14.5 6V3M9.5 21v-3M14.5 21v-3M6 9.5H3M6 14.5H3M21 9.5h-3M21 14.5h-3"/><path d="M8.8 14l2.2-2.6 1.7 1.6 2.6-3.4"/>',
+    cycle: '<path d="M2.5 15.5C5 4.5 8.6 4.5 12 12s7 7.5 9.5-3.5"/><path d="M2.5 20.5h19" stroke-dasharray="2 2.4"/><circle cx="7.2" cy="7.1" r="1.7"/><circle cx="16.7" cy="17" r="1.7"/>',
     ways: '<path d="M3 12h5.5c4 0 3.5-7 8.5-7h3.5M8.5 12c4 0 3.5 7 8.5 7h3.5M8.5 12h12"/><path d="M18 2.6L20.6 5 18 7.4M18 9.6l2.6 2.4-2.6 2.4M18 16.6l2.6 2.4-2.6 2.4"/>',
     star: '<path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.5l6-.8z"/>',
     fedbuy: '<path d="M3 9l9-5.5L21 9z"/><path d="M5.5 9v6M9.5 9v3M14.5 9v3M18.5 9v6"/><path d="M12 14v7M8.8 17.9l3.2 3.2 3.2-3.2"/>',
@@ -354,6 +355,22 @@
         ["/best-trades.html", "Best trades today"],
         ["/etf-holdings.html", "What one ETF holds"],
         ["/sell.html", "When to sell"]] },
+    /* Khalid, 2026-12-30 17:17 UTC: "Another one called market cycle that tracks the length of asset classes bull and bear markets and how
+       many days or month they still have in that cycle also it tracks their turning points". */
+    { id: "t-cycle", label: "Market cycle", icon: "cycle", rgb: "72,118,255", top: true,
+      tip: "How old every bull and bear market is, how much time may be left, and where they turned: 45 markets since 1927, the S&P 500 first",
+      note: "Time left is a range from past cycles, never a date. Confirmed turns stand apart from possible ones.",
+      links: [
+        ["/market-cycle.html", "Today: the S&P 500's cycle, its age and time left"],
+        ["/market-cycle.html#s-board", "Every market: age, days left, what would end it"],
+        ["/market-cycle.html#s-map", "Every bull and bear market since 1927"],
+        ["/market-cycle.html#s-one", "One market: price, cycles, change on a year"],
+        ["/market-cycle.html#s-turns", "Turning points: confirmed, possible, near misses"],
+        ["/market-cycle.html#s-test", "How far to trust the time left"],
+        ["/market-cycle.html#s-follow", "Does it pay to act on a confirmed turn?"],
+        ["/drawdowns.html", "Drawdowns: every fall of the S&P 500"],
+        ["/btc-cycle.html", "Bitcoin cycle bands"],
+        ["/global-cycle.html", "Global business cycle"]] },
     /* Khalid, 2026-12-27 17:47 UTC: "it should learn how to be my personal assistant sitting in justhodl app so i can ask it questions
        or ask it to go research something for me or do projects for me". */
     { id: "t-assist", label: "My assistant", icon: "assist", rgb: "0,208,255", under: "home",

@@ -36,6 +36,7 @@ const NAMED = {
   WCRV: '/world-curves.html', BTPB: '/world-curves.html#l=BTPBUND', EUCRV: '/world-curves.html#g=bund', CRYCV: '/world-curves.html#g=carry', WCINV: '/world-curves.html#l=WINV',
   SHDR: '/sharadar.html',
   AUCT: '/auctions.html', AUCX: '/auctions.html#s-crisis', AUCN: '/auctions.html#s-next', AUCI: '/auction-inputs.html',
+  MCYC: '/market-cycle.html', MCTP: '/market-cycle.html#s-turns',
   QEND: '/flow-dates.html', OPEX: '/flow-dates.html#s-opt', MEND: '/flow-dates.html#s-pattern', PENS: '/flow-dates.html#s-plans', JPMC: '/flow-dates.html#s-hedge',
   EMFX: '/em-baskets.html', EMBD: '/em-baskets.html#s=EMUSD', FMFX: '/em-baskets.html#s=FMFX', FMBD: '/em-baskets.html#s=FMUSD',
   ALTB: '/alts-vs-btc.html', ALTBR: '/alts-vs-btc.html#s-hist', ALTMK: '/alts-vs-btc.html#s-markets', CEXV: '/alts-vs-btc.html#s-venues', DEXV: '/alts-vs-btc.html#s-dex',

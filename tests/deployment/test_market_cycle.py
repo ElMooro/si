@@ -43,3 +43,12 @@ def test_schedule_matches_the_manifest():
     assert len(rows) == 1 and rows[0]['expr'] == sch['cron'] and rows[0]['state'] == 'ENABLED'
     assert rows[0]['targets'][0]['arn'].endswith(':function:justhodl-market-cycle')
     assert re.match(r'cron\(\d+ \d+ \* \* \? \*\)$', sch['cron'])                # once a day
+
+
+def test_page_icon_and_go_command_are_wired():
+    page = text('market-cycle.html')
+    assert 'data-jh-own-order="1"' in page and '/jh-market-cycle.js' in page and 'content="justhodl-market-cycle"' in page
+    for f in ('jh-tool-cats.js', os.path.join('desktop', 'src', 'shared', 'toolcats.js')):
+        assert '"t-cycle"' in text(f)
+    go = text('jh-chart-bbgo.js')
+    assert 'id: "MCYC"' in go and 'id: "MCTP"' in go and '/market-cycle.html' in text('desktop', 'registry.json')

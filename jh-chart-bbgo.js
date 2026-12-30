@@ -450,6 +450,8 @@
     { id: "BOJL", n: "Bank of Japan liquidity and yen carry", g: "Rates, credit & plumbing", href: "/boj-detail.html" },
     { id: "SNBL", n: "Swiss National Bank liquidity and franc", g: "Rates, credit & plumbing", href: "/snb-detail.html" },
     { id: "MECO", n: "Macro and economic data · every US series", g: "Global macro", href: "/macro-economic-data.html" },
+    { id: "MCYC", n: "Market cycle · every bull and bear market, its age, the days it may have left, S&P 500 first", g: "Global macro", href: "/market-cycle.html" },
+    { id: "MCTP", n: "Turning points · tops and bottoms in every asset class, confirmed and possible", g: "Global macro", href: "/market-cycle.html#s-turns" },
     { id: "GCYC", n: "Global business cycle · world map", g: "Global macro", href: "/global-cycle.html" },
     { id: "GREC", n: "Global recession", g: "Global macro", href: "/global-recession.html" },
     { id: "GMKT", n: "Global markets · world map", g: "Global macro", href: "/global-markets.html" },
@@ -604,7 +606,7 @@
   CATALOG.forEach(function (f) { BY[f.id] = f; });
   /* Board order on bb-go.html: leaders first (S&P 500 at the top of it), then the heat maps, then the rest. */
   var GROUPS = ["Leaders & strength", "Heat maps", "Smart money & flows", "Wyckoff & setups", "Ideas & discovery", "Rates, credit & plumbing", "Global macro", "Options & volatility", "Crypto", "Research & fundamentals", "Equity", "Market", "Macro", "Chart", "Studies", "System"];
-  var POPULAR = ["SPXD", "LEAD", "SPMAP", "REPO", "MYHM", "APMAP", "HM", "SMFP", "MOMN", "INDC", "ILMAP", "MFMAP", "WBAR", "RTAT", "CARRY", "STRG", "CRSC", "ALBD", "LIQD", "13F", "WSCL", "TBUY", "UNEM", "GCYC", "MOST", "WEI"];
+  var POPULAR = ["SPXD", "LEAD", "SPMAP", "REPO", "MYHM", "APMAP", "HM", "SMFP", "MOMN", "INDC", "ILMAP", "MFMAP", "WBAR", "RTAT", "CARRY", "STRG", "CRSC", "ALBD", "LIQD", "13F", "WSCL", "TBUY", "UNEM", "MCYC", "GCYC", "MOST", "WEI"];
 
   function catalog() { return CATALOG.slice(); }
 

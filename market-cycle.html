@@ -1,0 +1,123 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Market cycle: bull and bear markets, their age and time left — JustHodl AI</title>
+<meta name="description" content="Every bull and bear market of 45 stock, bond, commodity, currency and crypto markets since 1927: how long they lasted, how old today's are, how much time may be left, and where they turned.">
+<meta name="jh-primary-engine" content="justhodl-market-cycle">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><path d='M10 68C22 20 38 20 50 50' fill='none' stroke='%231fa971' stroke-width='10' stroke-linecap='round'/><path d='M50 50C62 80 78 80 90 32' fill='none' stroke='%23e76624' stroke-width='10' stroke-linecap='round'/></svg>">
+<style>
+/* jh-reskin-skip */
+:root{--bg:#000;--bg1:#0b0c0f;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#8a91a0;--acc:#7c9cff;--bull:#1fa971;--bear:#e76624;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+header.mc-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(0,0,0,.94);z-index:50}
+.brand{font-family:var(--mono);font-weight:800}.brand i{display:inline-block;width:8px;height:8px;background:var(--acc);border-radius:50%;margin-right:7px}
+header nav a{color:var(--tx2);text-decoration:none;font-size:12.5px;margin-left:14px}header nav a:hover,header nav a.on{color:var(--acc)}
+.wrap{max-width:1560px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1040px;line-height:1.5}
+h2{font-size:16px;margin:34px 0 6px}section{scroll-margin-top:64px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}
+h3{font-size:13.5px;margin:18px 0 6px;color:var(--tx)}h3 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}
+a{color:var(--acc)}.mut{color:var(--tx3)}.bull{color:#4fd39b}.bear{color:#ff9458}
+#mc-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 6px}
+#mc-now{background:var(--bg1);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:10px;padding:14px 16px;margin:8px 0;max-width:1100px}
+#mc-now p{margin:0 0 6px;font-size:14px;line-height:1.55;color:var(--tx2)}#mc-now p.big{font-size:18px;line-height:1.35;color:var(--tx);font-weight:600}#mc-now p:last-child{margin:0}
+.mc-tiles{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));margin:8px 0}
+.mc-tile{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.mc-tile h4{margin:0;font-size:11.5px;font-weight:600;color:var(--tx2)}.mc-tile b{display:block;font-size:20px;margin:3px 0;font-family:var(--mono)}.mc-tile small{color:var(--tx3);font-size:11.5px;line-height:1.4;display:block}
+.mc-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.mc-bar label{font-family:var(--mono);font-size:10.5px;color:var(--tx3);margin:0 2px 0 6px}
+.mc-chips{display:flex;flex-wrap:wrap;gap:4px}.mc-chip{font-family:var(--mono);font-size:11.5px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--tx2);background:var(--bg1)}
+.mc-chip.on{color:#000;background:var(--acc);font-weight:800;border-color:transparent}
+.mc-bar select{font-family:var(--mono);font-size:12.5px;color:var(--tx);background:var(--bg1);border:1px solid var(--line);border-radius:8px;padding:7px 9px;max-width:100%}
+.mc-key{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11.5px;color:var(--tx2);margin-right:10px}.mc-key i{width:12px;height:12px;border-radius:3px;display:inline-block}.mc-key i.ln{height:3px}
+.mc-svg{width:100%;display:block;background:var(--bg1);border:1px solid var(--line);border-radius:10px;touch-action:pan-y}
+.mc-svg text{fill:var(--tx3);font-size:11px;font-family:var(--mono)}.mc-svg text.t{fill:var(--tx)}.mc-svg .g{stroke:#1a1d24;stroke-width:1}.mc-svg .z{stroke:#79808f;stroke-width:1.2}.mc-svg .n{stroke:#e8ebf1;stroke-width:1.5}.mc-svg [data-tip]{cursor:pointer}
+.mc-note{font-size:12px;color:var(--tx3);margin:6px 0 0;line-height:1.55;max-width:1100px}
+.mc-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;max-height:680px}
+table.mc-t{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:100%}
+.mc-t th,.mc-t td{padding:7px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid #14171d;vertical-align:top}.mc-t td{font-family:var(--mono);font-size:12px}.mc-t thead th{font-size:11px;color:var(--tx3);font-weight:600;background:#000;position:sticky;top:0;z-index:3}
+.mc-t .l{text-align:left}.mc-t td.w{white-space:normal;min-width:240px;font-family:Inter,system-ui,sans-serif;color:var(--tx2);line-height:1.45}.mc-t tr.pick{cursor:pointer}.mc-t tr.pick:hover td,.mc-t tr.pick:hover th{background:#14161c}.mc-t tr.bench>.l:first-child{color:var(--acc)}
+.mc-t tbody th{color:var(--tx);font-weight:600;position:sticky;left:0;background:#000;z-index:2}.mc-t thead th:first-child{left:0;z-index:4}
+.mc-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.mc-two>*{min-width:0}
+#mc-tip{position:fixed;z-index:80;pointer-events:none;background:#14161c;border:1px solid #2a2f3a;border-radius:8px;padding:7px 9px;font-size:12px;color:var(--tx);max-width:320px;line-height:1.5}#mc-tip[hidden]{display:none}
+#mc-method ul{color:var(--tx2);font-size:12.5px;line-height:1.6;padding-left:18px;max-width:1100px}
+@media (max-width:760px){.wrap{padding:10px 10px 30px}header.mc-top{flex-wrap:wrap;padding:10px 12px;position:static}section{scroll-margin-top:8px}header nav{display:flex;flex-wrap:wrap;gap:4px 12px}header nav a{margin-left:0}
+  h1{font-size:19px}#mc-now p.big{font-size:16px}.mc-tiles{grid-template-columns:1fr 1fr}.mc-tile b{font-size:16px}.mc-two{grid-template-columns:1fr}.mc-t th,.mc-t td{padding:6px 7px}.mc-t td.w{min-width:200px}.mc-t tbody th{white-space:normal;min-width:96px}}
+.wrap .jh-secbadge.float{display:none!important}
+</style></head><body data-jh-no-view="1">
+<header class="mc-top"><div class="brand"><i></i>JustHodl<span class="mut">.AI</span></div>
+<nav><a href="/">Desk</a><a href="/market-cycle.html" class="on">Market cycle</a><a href="/drawdowns.html">Drawdowns</a><a href="/btc-cycle.html">Bitcoin cycle</a><a href="/global-cycle.html">Business cycle</a><a href="/trend-turns.html">Trend turns</a></nav></header>
+<div class="wrap" data-jh-own-order="1">
+<h1>Market cycle</h1>
+<p class="sub">How long bull and bear markets last in every asset class, how old today's are, how much time may be left, and where they turned. A turn is only certain after the fact, so this page keeps confirmed turns apart from possible ones, and time left is a range from past cycles, never a date.</p>
+<div id="mc-status">Reading the document…</div>
+
+<section id="s-now" data-jh-sec="1">
+  <div id="mc-now"></div>
+  <div id="mc-tiles" class="mc-tiles"></div>
+</section>
+
+<section id="s-board" data-jh-sec="2">
+  <h2>Where every market stands, and how long it may last <span>solid: the cycle so far; pale: when half of similar cases had ended; tick: the middle</span></h2>
+  <div class="mc-bar"><label>Show</label><div class="mc-chips" id="mc-grp"></div></div>
+  <div class="mc-bar"><label>Order</label><div class="mc-chips" id="mc-ord"></div></div>
+  <div class="mc-bar"><span class="mc-key"><i style="background:#1fa971"></i>▲ bull market</span><span class="mc-key"><i style="background:#e76624"></i>▼ bear market</span><span class="mc-key"><i class="ln" style="background:#e8ebf1"></i>today</span></div>
+  <svg class="mc-svg" id="mc-ahead" role="img" aria-label="Every market's present cycle and the range of its end"></svg>
+  <p class="mc-note" id="mc-ahead-note"></p>
+  <div class="mc-scroll" id="mc-board" style="margin-top:10px"></div>
+</section>
+
+<section id="s-map" data-jh-sec="3">
+  <h2>Every bull and bear market <span>tap a bar to open that market</span></h2>
+  <div class="mc-bar"><label>From</label><div class="mc-chips" id="mc-mapr"></div></div>
+  <svg class="mc-svg" id="mc-map" role="img" aria-label="Bull and bear markets of every market over time"></svg>
+  <h3>How many of these markets are in a bull market <span id="mc-share-sub"></span></h3>
+  <div class="mc-bar"><label>View</label><div class="mc-chips" id="mc-sharev"></div></div>
+  <svg class="mc-svg" id="mc-share" role="img" aria-label="Share of markets in a bull market"></svg>
+</section>
+
+<section id="s-one" data-jh-sec="4">
+  <h2>One market, all its cycles <span id="mc-one-sub"></span></h2>
+  <div class="mc-bar"><label>Market</label><select id="mc-pick" aria-label="Market"></select><label>From</label><div class="mc-chips" id="mc-oner"></div></div>
+  <svg class="mc-svg" id="mc-price" role="img" aria-label="Price with bull and bear markets marked"></svg>
+  <div class="mc-bar"><span class="mc-key">Change on a year before</span></div>
+  <svg class="mc-svg" id="mc-yoy" role="img" aria-label="Change on a year before"></svg>
+  <h3>Is today's cycle old? <span>every past one by how long it lasted</span></h3>
+  <svg class="mc-svg" id="mc-lens" role="img" aria-label="Length of past cycles against today's age"></svg>
+  <p class="mc-note" id="mc-lens-note"></p>
+  <div class="mc-scroll" id="mc-cycles" style="margin-top:8px;max-height:460px"></div>
+</section>
+
+<section id="s-turns" data-jh-sec="5">
+  <h2>Turning points <span>confirmed ones, possible ones now, and near misses</span></h2>
+  <h3>Possible turns now <span>not confirmed; how often a move this large ended the cycle before</span></h3>
+  <div class="mc-scroll" id="mc-maybe"></div>
+  <h3>Confirmed turns, newest first <span id="mc-late"></span></h3>
+  <div class="mc-bar"><div class="mc-chips" id="mc-turnf"></div></div>
+  <div class="mc-scroll" id="mc-turns" style="max-height:460px"></div>
+  <h3>Near misses <span>moves that went at least 85% of the way and then turned back: no turn after all</span></h3>
+  <div class="mc-scroll" id="mc-near" style="max-height:340px"></div>
+</section>
+
+<section id="s-test" data-jh-sec="6">
+  <h2>How far to trust the time left <span id="mc-test-sub"></span></h2>
+  <p class="mc-note" id="mc-test-words" style="color:var(--tx2);font-size:13px"></p>
+  <div class="mc-two">
+    <div><h3>Does an old cycle end sooner? <span>chance it ends within 12 months, by age</span></h3><div class="mc-bar"><div class="mc-chips" id="mc-agek"></div></div><svg class="mc-svg" id="mc-age" role="img" aria-label="Chance that a cycle ends within a year by its age"></svg><p class="mc-note" id="mc-age-note"></p></div>
+    <div><h3>Said against happened <span>chance that it ends within 12 months</span></h3><div class="mc-bar"><span class="mc-key"><i style="background:#1fa971;border-radius:50%"></i>bull markets</span><span class="mc-key"><i style="background:#e76624;border-radius:50%"></i>bear markets</span></div><svg class="mc-svg" id="mc-cal" role="img" aria-label="Chances said against what happened"></svg><p class="mc-note" id="mc-cal-note"></p></div>
+  </div>
+  <h3>What this page would have said along the way <span id="mc-said-sub"></span></h3>
+  <div class="mc-bar"><span class="mc-key"><i style="background:#33405f"></i>range said for the time left (8 of 10 cases)</span><span class="mc-key"><i class="ln" style="background:#e8ebf1"></i>time that was really left</span></div>
+  <svg class="mc-svg" id="mc-said" role="img" aria-label="Range said at the time against the time really left"></svg>
+  <div class="mc-scroll" id="mc-tests" style="margin-top:10px"></div>
+</section>
+
+<section id="s-follow" data-jh-sec="7">
+  <h2>Does it pay to act on a confirmed turn? <span>hold a market only while its bull market is confirmed, against holding it all along</span></h2>
+  <p class="mc-note" id="mc-follow-words" style="color:var(--tx2);font-size:13px"></p>
+  <div class="mc-bar"><label>Years</label><div class="mc-chips" id="mc-followp"></div></div>
+  <div class="mc-scroll" id="mc-follow" style="max-height:460px"></div>
+</section>
+
+<section id="s-method" data-jh-sec="8"><h2>How it is worked out, and sources</h2><div id="mc-method"></div></section>
+</div>
+<div id="mc-tip" hidden></div>
+<script src="/jh-market-cycle.js?v=20261230"></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>
