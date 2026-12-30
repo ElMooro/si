@@ -35,7 +35,7 @@ import wh_core as C  # noqa: E402
 import wh_kinds as K  # noqa: E402
 
 BUCKET, PRIVATE, PUBLIC = "justhodl-dashboard-live", "where-to-hide-bank/v1/names.json.gz", "data/where-to-hide/record.json"
-SPX = "asset-returns-bank/v1/%5EGSPC.json.gz"
+SPX = "asset-returns-bank/%5EGSPC.json.gz"
 FIRST, LARGEST, KEEP_DAYS = "1997-12-31", 1500, 300
 COMMON = ("Domestic Common Stock", "Domestic Common Stock Primary Class")
 STOCKS = COMMON + ("ADR Common Stock", "ADR Common Stock Primary Class", "Canadian Common Stock", "Canadian Common Stock Primary Class")
@@ -211,7 +211,10 @@ def told(fall, dip, gone, k, s):
 def main(dry=False, log=print):
     t0 = time.time()
     warnings.filterwarnings("ignore", "Mean of empty|Degrees of freedom|All-NaN")      # names without a year of prices stay NaN by design
-    ti = obj("sharadar-bank/tickers.json.gz")
+    ti, index, mc = obj("sharadar-bank/tickers.json.gz"), obj(SPX), obj("sharadar-bank/m/mcap.json.gz")
+    if not (ti and index and mc):
+        raise SystemExit("an input is missing: tickers %s, index %s, market values %s" % (bool(ti), bool(index), bool(mc)))
+    mc = mc["t"]
     c = {n: i for i, n in enumerate(ti["columns"])}
     info = {"sep": {}, "sfp": {}}
     for x in ti["rows"]:
@@ -243,11 +246,10 @@ def main(dry=False, log=print):
         del P
         G[k] = {"names": names, "F": F, "D": D, "R": changes(F), "first": first, "last": last}
         log("%s: %d names ever, %d still trading (%.0f s)" % (k, len(names), int((last >= len(days) - 4).sum()), time.time() - t0))
-    cs = C.crises([(x[0], x[1]) for x in obj(SPX)["rows"] if x[0] <= days[-1]], "1998-01-01")
+    cs = C.crises([(x[0], x[1]) for x in index["rows"] if x[0] <= days[-1]], "1998-01-01")
     log("crises: " + "; ".join("%s %s to %s %.1f%%%s" % (x["name"], x["d"], x["low"], x["fall"], " still open" if x["open"] else "") for x in cs))
     j = G["fund"]["names"].index("SPY")
     spy, spx = G["fund"]["F"][:, j], np.nan_to_num(G["fund"]["R"][:, j])
-    mc = obj("sharadar-bank/m/mcap.json.gz")["t"]
     months = sorted({m for v in mc.values() for m in v})
     S = G["stock"]
     dom = np.array([col(info["sep"][t], "category") in COMMON for t in S["names"]])
