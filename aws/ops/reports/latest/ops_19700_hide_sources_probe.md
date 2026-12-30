@@ -1,0 +1,174 @@
+- `17:32:12` tables {'SF1': 17943, 'SEP': 21108, 'SFP': 10254, 'SF3B': 13371, 'SF2': 12316}
+- `17:32:12` fund categories [(('ETF', 'N'), 5831), (('ETF', 'Y'), 2285), (('CEF', 'Y'), 710), (('ETN', 'Y'), 375), (('CEF', 'N'), 367), (('ETD', 'Y'), 319), (('ETD', 'N'), 179), (('ETN', 'N'), 58), (('CEF Preferred', 'Y'), 45), (('CEF Preferred', 'N'), 37), (('ETMF', 'Y'), 18), (('UNIT', 'Y'), 16), (('UNIT', 'N'), 8), (('IDX', 'N'), 5), (('MF', 'Y'), 1)]
+**Status:** success  
+**Duration:** 10.2s  
+**Finished:** 2026-12-30T17:32:22+00:00  
+
+## Log
+- `17:32:12` stock categories [('Domestic Common Stock', 13575), ('Domestic Common Stock Primary Class', 2211), ('ADR Common Stock', 1877), ('Domestic Common Stock Secondary Class', 1349), ('Domestic Preferred Stock', 1152), ('Canadian Common Stock', 393), ('ADR Common Stock Primary Class', 272), ('ADR Common Stock Secondary Class', 166), ('ADR Preferred Stock', 92), ('Canadian Common Stock Primary Class', 15), ('Canadian Common Stock Secondary Class', 3), ('Canadian Preferred Stock', 3)]
+- `17:32:12` funds by first year [('1997', 517), ('1998', 36), ('1999', 45), ('2000', 62), ('2001', 62), ('2002', 90), ('2003', 77), ('2004', 94), ('2005', 104), ('2006', 184), ('2007', 338), ('2008', 232), ('2009', 145), ('2010', 256), ('2011', 334), ('2012', 249), ('2013', 216), ('2014', 269), ('2015', 308), ('2016', 295), ('2017', 334), ('2018', 327), ('2019', 305), ('2020', 357), ('2021', 550), ('2022', 459), ('2023', 563), ('2024', 790), ('2025', 1203), ('2026', 1453)]
+- `17:32:12` fund row SPY [{'table': 'SFP', 'permaticker': '118691', 'ticker': 'SPY', 'name': 'SPDR S&P 500 ETF TRUST', 'exchange': 'NYSEARCA', 'isdelisted': 'N', 'category': 'ETF', 'sicsector': None, 'sicindustry': None, 'famasector': None, 'famaindustry': None, 'sector': None, 'industry': None, 'scalemarketcap': None, 'scalerevenue': None, 'currency': 'USD', 'location': 'New York; U.S.A', 'firstadded': '2018-06-05', 'firstpricedate': '1997-12-31', 'lastpricedate': '2026-12-29', 'firstquarter': None, 'lastquarter': None}]
+- `17:32:12` fund row TLT [{'table': 'SFP', 'permaticker': '117952', 'ticker': 'TLT', 'name': 'ISHARES 20+ YEAR TREASURY BOND ETF', 'exchange': 'NASDAQ', 'isdelisted': 'N', 'category': 'ETF', 'sicsector': None, 'sicindustry': None, 'famasector': None, 'famaindustry': None, 'sector': None, 'industry': None, 'scalemarketcap': None, 'scalerevenue': None, 'currency': 'USD', 'location': 'California; U.S.A', 'firstadded': '2018-06-07', 'firstpricedate': '2002-07-30', 'lastpricedate': '2026-12-29', 'firstquarter': None, 'lastquarter': None}]
+- `17:32:12` fund row XLP [{'table': 'SFP', 'permaticker': '117767', 'ticker': 'XLP', 'name': 'STATE STREET(R) CONSUMER STAPLES SELECT SECTOR SPDR(R) ETF', 'exchange': 'NYSEARCA', 'isdelisted': 'N', 'category': 'ETF', 'sicsector': None, 'sicindustry': None, 'famasector': None, 'famaindustry': None, 'sector': None, 'industry': None, 'scalemarketcap': None, 'scalerevenue': None, 'currency': 'USD', 'location': 'Massachusetts; U.S.A', 'firstadded': '2018-06-07', 'firstpricedate': '1998-12-22', 'lastpricedate': '2026-12-29', 'firstquarter': None, 'lastquarter': None}]
+- `17:32:12` fund row GLD [{'table': 'SFP', 'permaticker': '119209', 'ticker': 'GLD', 'name': 'SPDR GOLD TRUST', 'exchange': 'NYSEARCA', 'isdelisted': 'N', 'category': 'ETF', 'sicsector': 'Finance Insurance And Real Estate', 'sicindustry': 'Commodity Contracts Brokers & Dealers', 'famasector': None, 'famaindustry': None, 'sector': None, 'industry': None, 'scalemarketcap': None, 'scalerevenue': None, 'currency': 'USD', 'location': 'New York; U.S.A', 'firstadded': '2018-06-07', 'firstpricedate': '2004-11-18', 'lastpricedate': '2026-12-29', 'firstquarter': None, 'lastquarter': None}]
+- `17:32:12` fund row VUSTX []
+- `17:32:12` fund row VFITX []
+- `17:32:12` fund row PRPFX []
+- `17:32:13` sep: 7293 day files, 925 MB packed, 1997-12-31 to 2026-12-29
+- `17:32:13`   names on the last day 6182; row width [(7, 6182)]
+- `17:32:14` sfp: 7293 day files, 327 MB packed, 1997-12-31 to 2026-12-29
+- `17:32:14`   names on the last day 6479; row width [(7, 6479)]
+- `17:32:15` daily: 7062 day files, 705 MB packed, 1998-12-01 to 2026-12-29
+- `17:32:15`   names on the last day 5456; row width [(7, 5456)]
+- `17:32:15` state keys ['key_first_open', 'key_check', 'updated_at', 'history', 'daily_last_day', 'sfp_last_day', 'dead_banked', 'sep_last_day', 'last_run']
+- `17:32:16` actions keys ['as_of', 'columns', 'source', 'rows'], sample kinds [('dividend', 574883), ('listed', 22963), ('delisted', 18619), ('split', 13530), ('tickerchangefrom', 13355), ('tickerchangeto', 13355), ('relation', 12620), ('initiated', 8424), ('acquisitionof', 8162), ('acquisitionby', 8162), ('exchangeto', 6939), ('exchangefrom', 6939), ('namechangefrom', 5608), ('namechangeto', 5608), ('acquisitioncash', 5420), ('bankruptcyliquidation', 3351), ('sicchangeto', 2978), ('sicchangefrom', 2978), ('acquisitionstock', 2531), ('spacunitseparation', 1424), ('regulatorydelisting', 1084), ('spacmerger', 833), ('spinoff', 579), ('spunofffrom', 579), ('spinoffdividend', 543), ('voluntarydelisting', 467), ('adrratiosplit', 414), ('acquisitionelectcash', 154), ('acquisitionelectstock', 149), ('mergerto', 135)]
+- `17:32:16` asset bank %5EDJI price 1990-01-02 2026-12-29
+- `17:32:16` asset bank %5EGSPC price 1990-01-02 2026-12-29
+- `17:32:16` asset bank %5EIXIC price 1990-01-02 2026-12-29
+- `17:32:16` asset bank %5ERUT price 1990-01-02 2026-12-29
+- `17:32:16` asset bank %5EVIX price 1990-01-02 2026-12-29
+- `17:32:16` asset bank ACWI total return 2008-03-28 2026-12-29
+- `17:32:16` asset bank AGG total return 2003-09-29 2026-12-29
+- `17:32:16` asset bank AUDUSD price 1990-01-02 2026-12-29
+- `17:32:16` asset bank BIL total return 2007-05-30 2026-12-29
+- `17:32:16` asset bank BTCUSD price 2009-10-05 2026-12-29
+- `17:32:16` asset bank CLUSD price 2000-08-23 2026-12-29
+- `17:32:16` asset bank CPER total return 2011-11-15 2026-12-29
+- `17:32:16` asset bank DBC total return 2006-02-03 2026-12-29
+- `17:32:16` asset bank DIA total return 1998-01-20 2026-12-29
+- `17:32:16` asset bank DX-Y.NYB price 1990-01-01 2026-12-29
+- `17:32:16` asset bank EEM total return 2003-04-14 2026-12-29
+- `17:32:16` asset bank EFA total return 2001-08-17 2026-12-29
+- `17:32:16` asset bank EMB total return 2007-12-19 2026-12-29
+- `17:32:16` asset bank ETHUSD price 2015-08-07 2026-12-29
+- `17:32:16` asset bank EURUSD price 1990-01-02 2026-12-29
+- `17:32:16` asset bank EWJ total return 1996-03-18 2026-12-29
+- `17:32:16` asset bank FXI total return 2004-10-08 2026-12-29
+- `17:32:16` asset bank GBPUSD price 1990-01-02 2026-12-29
+- `17:32:16` asset bank GCUSD price 1990-01-02 2026-12-29
+- `17:32:16` asset bank GLD total return 2004-11-18 2026-12-29
+- `17:32:16` asset bank HGUSD price 1990-01-02 2026-12-29
+- `17:32:16` asset bank HYG total return 2007-04-11 2026-12-29
+- `17:32:16` asset bank IEF total return 2002-07-30 2026-12-29
+- `17:32:16` asset bank IJH total return 2000-05-26 2026-12-29
+- `17:32:16` asset bank IWD total return 2000-05-26 2026-12-29
+- `17:32:16` asset bank IWF total return 2000-05-26 2026-12-29
+- `17:32:16` asset bank IWM total return 2000-05-26 2026-12-29
+- `17:32:16` asset bank LQD total return 2002-07-30 2026-12-29
+- `17:32:16` asset bank MTUM total return 2013-04-18 2026-12-29
+- `17:32:16` asset bank NZDUSD price 1990-01-02 2026-12-29
+- `17:32:16` asset bank QQQ total return 1999-03-10 2026-12-29
+- `17:32:16` asset bank QUAL total return 2013-07-18 2026-12-29
+- `17:32:16` asset bank RSP total return 2003-05-01 2026-12-29
+- `17:32:16` asset bank SHY total return 2002-07-30 2026-12-29
+- `17:32:16` asset bank SIUSD price 1990-01-02 2026-12-29
+- `17:32:16` asset bank SLV total return 2006-04-28 2026-12-29
+- `17:32:16` asset bank SPY total return 1993-01-29 2026-12-29
+- `17:32:16` asset bank TIP total return 2003-12-05 2026-12-29
+- `17:32:16` asset bank TLT total return 2002-07-30 2026-12-29
+- `17:32:16` asset bank UNG total return 2007-04-18 2026-12-29
+- `17:32:16` asset bank USDBRL price 1991-01-02 2026-12-29
+- `17:32:17` asset bank USDCAD price 1990-01-02 2026-12-29
+- `17:32:17` asset bank USDCHF price 1990-01-02 2026-12-29
+- `17:32:17` asset bank USDCLP price 1990-11-19 2026-12-29
+- `17:32:17` asset bank USDCNY price 1990-01-02 2026-12-29
+- `17:32:17` asset bank USDCOP price 1990-01-02 2026-12-29
+- `17:32:17` asset bank USDCZK price 2003-12-01 2026-12-29
+- `17:32:17` asset bank USDDKK price 2003-12-01 2026-12-29
+- `17:32:17` asset bank USDHKD price 2001-07-16 2026-12-29
+- `17:32:17` asset bank USDHUF price 2003-12-01 2026-12-29
+- `17:32:17` asset bank USDIDR price 1990-11-19 2026-12-29
+- `17:32:17` asset bank USDILS price 1997-08-20 2026-12-29
+- `17:32:17` asset bank USDINR price 1990-01-02 2026-12-29
+- `17:32:17` asset bank USDJPY price 1990-01-01 2026-12-29
+- `17:32:17` asset bank USDKRW price 1990-01-03 2026-12-29
+- `17:32:17` asset bank USDMXN price 1990-01-02 2026-12-29
+- `17:32:17` asset bank USDMYR price 1990-01-02 2026-12-29
+- `17:32:17` asset bank USDNOK price 2001-07-16 2026-12-29
+- `17:32:17` asset bank USDPHP price 1992-05-18 2026-12-29
+- `17:32:17` asset bank USDPLN price 2003-12-01 2026-12-29
+- `17:32:17` asset bank USDSEK price 1990-01-02 2026-12-29
+- `17:32:17` asset bank USDSGD price 1990-01-02 2026-12-29
+- `17:32:17` asset bank USDTHB price 1990-01-02 2026-12-29
+- `17:32:17` asset bank USDTRY price 1990-01-02 2026-12-29
+- `17:32:17` asset bank USDTWD price 1990-01-04 2026-12-29
+- `17:32:17` asset bank USDZAR price 1990-01-02 2026-12-29
+- `17:32:17` asset bank USMV total return 2011-10-20 2026-12-29
+- `17:32:17` asset bank USO total return 2006-04-10 2026-12-29
+- `17:32:17` asset bank UUP total return 2007-02-20 2026-12-29
+- `17:32:17` asset bank VGK total return 2005-03-10 2026-12-29
+- `17:32:17` asset bank VLUE total return 2013-04-18 2026-12-29
+- `17:32:17` asset bank VNQ total return 2004-09-29 2026-12-29
+- `17:32:17` asset bank XAUUSD price 1990-01-02 2026-12-29
+- `17:32:17` asset bank XLB total return 1998-12-22 2026-12-29
+- `17:32:17` asset bank XLC total return 2018-06-19 2026-12-29
+- `17:32:17` asset bank XLE total return 1998-12-22 2026-12-29
+- `17:32:17` asset bank XLF total return 1998-12-22 2026-12-29
+- `17:32:17` asset bank XLI total return 1998-12-22 2026-12-29
+- `17:32:17` asset bank XLK total return 1998-12-22 2026-12-29
+- `17:32:17` asset bank XLP total return 1998-12-22 2026-12-29
+- `17:32:17` asset bank XLRE total return 2015-10-08 2026-12-29
+- `17:32:17` asset bank XLU total return 1998-12-22 2026-12-29
+- `17:32:17` asset bank XLV total return 1998-12-22 2026-12-29
+- `17:32:17` asset bank XLY total return 1998-12-22 2026-12-29
+- `17:32:17` fred ('DTB3', 18237, '1954-01-04', '2026-12-28')
+- `17:32:17` fred ('DGS1', 16231, '1962-01-02', '2026-12-28')
+- `17:32:17` fred ('DGS2', 12639, '1976-06-01', '2026-12-28')
+- `17:32:17` fred ('DGS3', 16231, '1962-01-02', '2026-12-28')
+- `17:32:17` fred ('DGS5', 16231, '1962-01-02', '2026-12-28')
+- `17:32:17` fred ('DGS7', 14361, '1969-07-01', '2026-12-28')
+- `17:32:17` fred ('DGS10', 16231, '1962-01-02', '2026-12-28')
+- `17:32:18` fred ('DGS20', 14542, '1962-01-02', '2026-12-28')
+- `17:32:18` fred ('DGS30', 12461, '1977-02-15', '2026-12-28')
+- `17:32:18` fred ('BAMLCC0A0CMTRIV', 10601, '1972-12-31', '2026-12-28')
+- `17:32:18` fred ('BAMLHYH0A0HYM2TRIV', 9537, '1986-08-31', '2026-12-28')
+- `17:32:19` fred ('BAMLCC0A1AAATRIV', 9887, '1988-12-16', '2026-12-29')
+- `17:32:19` fred ('BAMLCC0A4BBBTRIV', 9887, '1988-12-16', '2026-12-29')
+- `17:32:19` fred ('BAMLCC1A013YTRIV', 10561, '1975-12-31', '2026-12-29')
+- `17:32:19` fred ('BAMLHYH0A3CMTRIV', 7831, '1996-12-31', '2026-12-29')
+- `17:32:20` fred ('BAMLEMCBPITRIV', 7312, '1998-12-31', '2026-12-29')
+- `17:32:20` fred ('DEXJPUS', 14031, '1971-01-04', '2026-12-24')
+- `17:32:20` fred ('DEXSZUS', 14037, '1971-01-04', '2026-12-24')
+- `17:32:20` fred ('GOLDAMGBD228NLBM', 0, 'HTTPError', 500)
+- `17:32:20` fred ('GOLDPMGBD228NLBM', 0, 'HTTPError', 500)
+- `17:32:20` fred ('WILL5000IND', 0, 'HTTPError', 500)
+- `17:32:20` fred ('NFCI', 2920, '1971-01-08', '2026-12-18')
+- `17:32:20` fmp ('^GSPC', [('div', 5000, '1980-03-21'), ('lig', 5000, '1980-03-21')])
+- `17:32:20` fmp ('^NDX', [('div', 3770, '1985-01-31'), ('lig', 3770, '1985-01-31')])
+- `17:32:20` fmp ('^RUT', [('div', 3112, '1987-09-10'), ('lig', 3112, '1987-09-10')])
+- `17:32:20` fmp ('GCUSD', [('div', 5000, '1980-02-26'), ('lig', 5000, '1980-02-26')])
+- `17:32:20` fmp ('SIUSD', [('div', 5000, '1980-02-26'), ('lig', 5000, '1980-02-26')])
+- `17:32:20` fmp ('CLUSD', [('div', 0, None), ('lig', 0, None)])
+- `17:32:20` fmp ('DX-Y.NYB', [('div', 5000, '1980-08-13'), ('lig', 5000, '1980-08-13')])
+- `17:32:20` fmp ('VUSTX', [('div', 3444, '1986-05-19'), ('lig', 3444, '1986-05-19')])
+- `17:32:20` fmp ('VFITX', [('div', 2067, '1991-10-28'), ('lig', 2067, '1991-10-28')])
+- `17:32:20` fmp ('VFISX', [('div', 2067, '1991-10-28'), ('lig', 2067, '1991-10-28')])
+- `17:32:20` fmp ('VWESX', [('div', 5000, '1980-03-21'), ('lig', 5000, '1980-03-21')])
+- `17:32:20` fmp ('VWEHX', [('div', 5000, '1980-03-21'), ('lig', 5000, '1980-03-21')])
+- `17:32:20` fmp ('VWITX', [('div', 5000, '1980-03-21'), ('lig', 5000, '1980-03-21')])
+- `17:32:20` fmp ('VBMFX', [('div', 3300, '1986-12-11'), ('lig', 3300, '1986-12-11')])
+- `17:32:20` fmp ('FNMIX', [('div', 1684, '1993-05-04'), ('lig', 1684, '1993-05-04')])
+- `17:32:20` fmp ('VGSIX', [('div', 0, None), ('lig', 0, None)])
+- `17:32:20` fmp ('VEIEX', [('div', 0, None), ('lig', 0, None)])
+- `17:32:20` fmp ('VGTSX', [('div', 0, None), ('lig', 0, None)])
+- `17:32:20` fmp ('PRPFX', [('div', 4320, '1982-11-30'), ('lig', 4320, '1982-11-30')])
+- `17:32:20` fmp ('VIPSX', [('div', 0, None), ('lig', 0, None)])
+- `17:32:20` fmp ('VFSTX', [('div', 4341, '1982-10-29'), ('lig', 4341, '1982-10-29')])
+- `17:32:20` fmp ('VMFXX', [('div', 0, None), ('lig', 0, None)])
+- `17:32:21` fmp ('VFIIX', [('div', 4932, '1980-06-27'), ('lig', 4932, '1980-06-27')])
+- `17:32:21` fmp ('FXY', [('div', 0, None), ('lig', 0, None)])
+- `17:32:21` fmp ('FXF', [('div', 0, None), ('lig', 0, None)])
+- `17:32:21` fmp ('^BCOM', [('div', 0, None), ('lig', 0, None)])
+- `17:32:21` fmp ('^SP500TR', [('div', 3033, '1988-01-04'), ('lig', 3033, '1988-01-04')])
+- `17:32:21` fmp ('SPLV', [('div', 0, None), ('lig', 0, None)])
+- `17:32:21` fmp ('USMV', [('div', 0, None), ('lig', 0, None)])
+- `17:32:21` fmp ('TAIL', [('div', 0, None), ('lig', 0, None)])
+- `17:32:21` fmp ('DBMF', [('div', 0, None), ('lig', 0, None)])
+- `17:32:21` events as_of 2026-12-29: [('1983-10-10', 'top', '1984-07-24', -14.4, '1985-01-21', '1983 top'), ('1987-08-25', 'top', '1987-12-04', -33.5, '1989-07-26', 'Before Black Monday'), ('1987-10-16', 'shock', None, -31.7, None, 'Black Monday'), ('1989-10-09', 'top', '1990-01-30', -10.2, '1990-05-29', 'October 1989 top'), ('1990-07-16', 'top', '1990-10-11', -19.9, '1991-02-13', 'Before the Gulf War'), ('1997-10-07', 'top', '1997-10-27', -10.8, '1997-12-05', 'Asian crisis'), ('1998-07-17', 'top', '1998-08-31', -19.3, '1998-11-23', 'Before Russia and LTCM'), ('1998-08-31', 'shock', None, -13.1, None, 'Russia and LTCM'), ('1999-07-16', 'top', '1999-10-15', -12.1, '1999-11-16', 'Summer 1999'), ('2000-03-24', 'top', '2002-10-09', -49.1, '2007-05-30', 'Dot-com top'), ('2000-04-14', 'shock', None, -10.5, None, 'Dot-com crash'), ('2001-03-21', 'shock', None, -23.6, None, '2001 recession'), ('2001-09-17', 'shock', None, -18.1, None, 'September 11'), ('2002-07-18', 'shock', None, -21.5, None, '2002 bear market low'), ('2007-10-09', 'top', '2009-03-09', -56.8, '2013-03-28', 'Before the 2008 crisis'), ('2008-09-29', 'shock', None, -46.1, None, 'Lehman, 2008 crisis'), ('2011-08-04', 'shock', None, -18.3, None, 'US downgrade'), ('2015-05-21', 'top', '2016-02-11', -14.2, '2016-07-11', 'Before the China scare'), ('2015-08-24', 'shock', None, -13.1, None, 'China scare'), ('2018-01-26', 'top', '2018-02-08', -10.2, '2018-08-24', 'Before the volatility blow-up'), ('2018-02-08', 'shock', None, -10.2, None, 'Volatility blow-up'), ('2018-09-20', 'top', '2018-12-24', -19.8, '2019-04-23', 'Before the 2018 rate scare'), ('2018-12-24', 'shock', None, -11.3, None, 'December 2018'), ('2019-09-17', 'known', None, None, None, 'Repo market seizes'), ('2020-02-19', 'top', '2020-03-23', -33.9, '2020-08-18', 'Before Covid'), ('2020-02-27', 'shock', None, -33.9, None, 'Covid'), ('2022-01-03', 'top', '2022-10-12', -25.4, '2024-01-19', 'Before the 2022 bear market'), ('2022-06-13', 'shock', None, -14.4, None, 'Inflation shock'), ('2022-09-23', 'shock', None, -13.0, None, 'Sep 2022 fall'), ('2023-03-10', 'known', None, None, None, 'Silicon Valley Bank fails'), ('2025-02-19', 'top', '2025-04-08', -18.9, '2025-06-27', 'Before the tariff shock'), ('2025-04-04', 'shock', None, -13.7, None, 'Tariff shock'), ('2026-10-06', 'top', '2026-12-15', -11.8, None, 'Oct 2026 top')]
+- `17:32:21` etf universe 6071 cols ['t', 'name', 'issuer', 'cls', 'cat', 'focus', 'region', 'lev', 'active', 'aum', 'nav', 'shares', 'as_of', 'src', 'current', 'w1', 'w5', 'w20', 'w60', 'p5', 'p20', 'run', 'days', 'n_hold', 'inception', 'fee', 'note']; cls [('Equity', 4212), ('Fixed Income', 1087), ('Multi Asset', 275), (None, 185), ('Currency', 162), ('Commodities', 106), ('Real Estate', 44)]
+- `17:32:21` cats [(('Equity', 'Strategy'), 1678), (('Equity', 'Size and Style'), 1541), (('Equity', 'Broad Equity'), 498), (('Equity', 'Sector'), 488), (('Fixed Income', 'Broad Debt'), 324), (('Fixed Income', 'Corporate'), 289), (('Fixed Income', 'U.S. Government'), 205), ((None, None), 185), (('Fixed Income', 'Municipals'), 182), (('Currency', 'Alternative Currency'), 129), (('Multi Asset', 'Asset Allocation'), 112), (('Multi Asset', 'Strategy'), 104), (('Real Estate', 'Sector'), 44), (('Commodities', 'Precious Metals'), 41), (('Multi Asset', 'Absolute Returns'), 40), (('Fixed Income', 'Strategy'), 35), (('Fixed Income', 'Broad Market'), 32), (('Commodities', 'Broad Commodities'), 22), (('Currency', 'Strategy'), 19), (('Fixed Income', 'Sovereign'), 17), (('Commodities', 'Energy'), 17), (('Multi Asset', 'Sector'), 11), (('Commodities', 'Agriculture'), 10), (('Commodities', 'Industrial Metals'), 7), (('Equity', 'Asset Allocation'), 6), (('Commodities', 'Strategy'), 6), (('Currency', 'Basket'), 4), (('Currency', 'Japanese Yen'), 3), (('Currency', 'Euro'), 3), (('Multi Asset', 'Broad Market'), 3), (('Commodities', 'Absolute Returns'), 2), (('Fixed Income', 'Sector'), 2), (('Multi Asset', 'Alternative Currency'), 2), (('Currency', 'Swiss Franc'), 1), (('Multi Asset', 'Long/Short'), 1), (('Commodities', 'Sector'), 1), (('Currency', 'Australian Dollar'), 1), (('Currency', 'Pound Sterling'), 1), (('Currency', 'Canadian Dollar'), 1), (('Equity', 'Broad Market'), 1), (('Multi Asset', 'Global Macro'), 1), (('Multi Asset', 'Size and Style'), 1), (('Fixed Income', 'Spreads'), 1)]
+- `17:32:21` lev [('False', 5160), ('True', 911)]
+- `17:32:21` stock vol keys ['engine', 'version', 'contract', 'generated_at', 'as_of', 'universe', 'windows', 'board_rule', 'market', 'bands', 'by_sector', 'by_size', 'history', 'boards', 'pinned', 'cols', 'rows', 'definitions', 'limitations', 'sources', 'n_errors', 'errors', 'changes', 'run_seconds', 'trigger']; windows {"spread": {"d": 1, "w": 5, "m": 21, "q": 63}, "volatility": [21, 63, 252], "own_history": 252, "prior": 21, "atr": 14, "largest_move": 63, "pin_spread_m": 3.5, "jump_flag": 3.0, "print_flag": 3.0, "aside_sessions": 63}
+- `17:32:22` strength wide keys ['engine', 'version', 'contract', 'generated_at', 'as_of', 'prior_session', 'benchmark', 'rules', 'universe', 'dump_days', 'rally_days', 'splits_ahead', 'last_session', 'cols', 'rows', 'definitions', 'sources', 'n_errors', 'errors', 'run_seconds'] cols ['t', 'name', 'kind', 'cls', 'sector', 'industry', 'mcap', 'adv', 'sp', 'pc', 'o', 'h', 'l', 'c', 'v', 'vw', 'av', 'x1', 'x5', 'x21', 'x63', 'x126', 'rs', 'rsp', 'dn', 'dh', 'ds', 'dx', 'rn', 'rb', 'rx', 'dnx', 'upx', 'dnp', 'dhp', 'atr', 'p52', 'ma', 'n', 'why', 'jd']
+- `17:32:22` market map: {'engine': 'market-map', 'version': '1.4.2', 'generated_at': '2026-12-30T17:30:31.950981+00:00', 'as_of_session': '2026-12-30', 'size_mode': 'market_cap', 'live': {'session': '2026-12-30', 'as_of': '2026-12-30T17:25:30+00:00', 'n': 500, 'note': "today's session still trading: prices about 15 minutes delayed"}, 'size_source': 'FMP quote market cap (whole company, every share class), Polygon reference cap where FMP has none', 'n_tiles': 500, 'tiles': [{'t': 'LNG', 's': 'Energy', 'mc': 65096151120, 'c': 0.21, 'w': 2.36, 'm1': 2.46, 'm3': 18.5, 'm6': 30.7, 'y1': 64.81, 'hi': -3.49, 'ps': 2.71, 'rs': 22.15}, {'t': 'ROIV', 's': 'Health Care', 'mc': 30706895180, 'c': -0.7, 'w': 0.19, 'm1': -4.93, '
+- `17:32:22` ✅ read
