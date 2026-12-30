@@ -27,7 +27,7 @@ import urllib.request
 import cb_build as B
 
 ENGINE = "justhodl-company-book"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/company-book.json"
 SYM = "data/company-book/t/%s.json"
@@ -165,8 +165,12 @@ def run(event=None, context=None, log=print):
         c["checked"] = (b.get("at") or "")[:10]
         companies.append(c)
     try:
-        cal = fmp("ipos-calendar", key, **{"from": (today - timedelta(days=60)).isoformat(), "to": (today + timedelta(days=90)).isoformat()})
-        pro = fmp("ipos-prospectus", key, **{"from": (today - timedelta(days=120)).isoformat(), "to": (today + timedelta(days=30)).isoformat()})
+        cal, pro = [], []
+        for a, b in ((-60, 0), (1, 90)):        # FMP answers at most about three months a call
+            cal += fmp("ipos-calendar", key, **{"from": (today + timedelta(days=a)).isoformat(), "to": (today + timedelta(days=b)).isoformat()})
+        for a, b in ((-120, -61), (-60, 0)):
+            pro += fmp("ipos-prospectus", key, **{"from": (today + timedelta(days=a)).isoformat(), "to": (today + timedelta(days=b)).isoformat()})
+        log("listings: %d on the calendar, %d prospectuses" % (len(cal), len(pro)))
         ipos = B.ipo_rows(cal, pro, today.isoformat())
     except Exception as e:  # noqa: BLE001
         log("listings not read (%s)" % type(e).__name__)

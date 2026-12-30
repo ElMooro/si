@@ -1,4 +1,4 @@
-/* jh-company-book.js 1.0.0 - Company book page (company-book.html): sales by product line and by place, management and pay,
+/* jh-company-book.js 1.0.1 - Company book page (company-book.html): sales by product line and by place, management and pay,
    the S&P 500's sales by region, chief executives' pay, coming listings. Reads /data/company-book.json and
    /data/company-book/t/<T>.json from justhodl-company-book. Bloomberg FA SEG / PGEO / MGMT / IPO for JustHodl, 2026-12-30. */
 (function (root) {
@@ -91,11 +91,13 @@
     if (!rows.length) return "";
     var show = rows.slice(-8);
     var h = "<table class='cb-t' data-cb-regions='1'><thead><tr><th class='l'>Region</th>" + show.map(function (r) { return "<th>FY" + r.y + "<br><span class='mut'>" + r.n + " cos</span></th>"; }).join("") + "<th>Share change on a year</th></tr></thead><tbody>";
+    var same = show[show.length - 1].same;
     REG_ORDER.forEach(function (k, j) {
-      var a = show[show.length - 1].share[k], b = show.length > 1 ? show[show.length - 2].share[k] : null;
+      var d = same && same.change ? same.change[k] : null;
       h += "<tr><th class='l'><i class='dot' style='background:" + COLORS[j] + "'></i>" + esc(labels[k] || k) + "</th>" + show.map(function (r) { return "<td>" + pct(r.share[k]) + "</td>"; }).join("") +
-        "<td>" + (a != null && b != null ? "<span class='" + (a - b >= 0 ? "up" : "dn") + "'>" + (a - b >= 0 ? "+" : "") + (a - b).toFixed(1) + " pts</span>" : "–") + "</td></tr>";
+        "<td>" + (d != null ? "<span class='" + (d >= 0 ? "up" : "dn") + "'>" + (d >= 0 ? "+" : "") + d.toFixed(1) + " pts</span>" : "–") + "</td></tr>";
     });
+    if (same) h += "<tr class='tot'><th class='l' colspan='" + (show.length + 2) + "'>Change on a year among the " + same.n + " companies that reported both years</th></tr>";
     return h + "</tbody></table>";
   }
 
@@ -142,9 +144,9 @@
     var s = "";
     var rg = (doc.regions || []).filter(function (r) { return r.n >= 40; });
     if (rg.length) {
-      var last = rg[rg.length - 1], prev = rg.length > 1 ? rg[rg.length - 2] : null, us = last.share.us;
+      var last = rg[rg.length - 1], us = last.share.us, d = last.same && last.same.change ? last.same.change.us : null;
       s += "S&P 500 companies that split their sales by place sold " + pct(us) + " in the United States and Canada in fiscal " + last.y +
-        (prev && prev.share.us != null ? " (" + (us - prev.share.us >= 0 ? "up " : "down ") + Math.abs(us - prev.share.us).toFixed(1) + " points on a year)" : "") +
+        (d != null ? " (" + (d >= 0 ? "up " : "down ") + Math.abs(d).toFixed(1) + " points on a year for the same companies)" : "") +
         ", " + pct(last.share.china) + " in Greater China and " + pct(last.share.europe) + " in Europe, the Middle East and Africa. ";
     }
     if (c && c.product && c.product.now && c.product.now.length) {

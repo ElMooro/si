@@ -36,11 +36,11 @@ test('money reads in thousands, millions, billions and trillions', () => {
 
 test('the S&P 500 by region puts the United States first and shows the change in share', () => {
   const doc = { region_labels: { us: 'United States and Canada', china: 'Greater China', europe: 'Europe', japan: 'Japan', asia: 'Asia', latam: 'Latin America', other: 'Other' },
-    regions: [{ y: 2024, n: 300, share: { us: 60, china: 8, europe: 22, other: 10 } }, { y: 2025, n: 320, share: { us: 61.5, china: 7, europe: 21.5, other: 10 } }] };
+    regions: [{ y: 2024, n: 300, share: { us: 60, china: 8, europe: 22, other: 10 } }, { y: 2025, n: 320, share: { us: 61.5, china: 7, europe: 21.5, other: 10 }, same: { n: 290, change: { us: 1.5, china: -1 } } }] };
   const t = C.regionTable(doc);
   assert.ok(t.indexOf('United States and Canada') < t.indexOf('Greater China'));
   assert.match(t, /\+1\.5 pts/);
-  assert.match(C.headline(doc, null), /61\.5% in the United States and Canada in fiscal 2025 \(up 1\.5 points/);
+  assert.match(C.headline(doc, null), /61\.5% in the United States and Canada in fiscal 2025 \(up 1\.5 points on a year for the same companies/);
 });
 
 test('listings show the price where filed, the range where not', () => {

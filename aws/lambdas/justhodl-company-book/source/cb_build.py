@@ -171,11 +171,12 @@ def regions_of(row):
     return out
 
 
-def index_regions(companies, weights=None):
+def index_regions(companies, min_share=0.6):
     """the S&P 500's sales by region, fiscal year by fiscal year, summed over today's members that split their sales by place
-    (dollar figures as reported; companies reporting in other currencies left out). weights: none = dollars as reported."""
-    by = {}
-    count = {}
+    (dollar figures as reported; companies reporting in other currencies left out). A year is shown once at least min_share of
+    the most companies any year holds have reported it, so a year still being filed doesn't show a false shift. Each row's
+    `same` is the change in share on a year among the companies that reported both years (the honest change)."""
+    by, count, per = {}, {}, {}
     for c in companies:
         for row in (c.get("geo") or {}).get("years") or []:
             if row.get("cur") not in (None, "USD"):
@@ -185,15 +186,31 @@ def index_regions(companies, weights=None):
                 continue
             y = row["y"]
             count[y] = count.get(y, 0) + 1
+            per.setdefault(y, {})[c.get("t") or id(c)] = regs
             b = by.setdefault(y, {})
             for k, v in regs.items():
                 b[k] = b.get(k, 0) + v
+    if not count:
+        return []
+    need = max(count.values()) * min_share
     out = []
     for y in sorted(by):
         tot = sum(by[y].values())
-        if tot <= 0:
+        if tot <= 0 or count[y] < need:
             continue
-        out.append({"y": y, "n": count[y], "total": round(tot), "share": {k: round(100.0 * v / tot, 2) for k, v in sorted(by[y].items())}})
+        row = {"y": y, "n": count[y], "total": round(tot), "share": {k: round(100.0 * v / tot, 2) for k, v in sorted(by[y].items())}}
+        both = [t for t in per[y] if t in per.get(y - 1, {})]
+        if len(both) >= 20:
+            a, b = {}, {}
+            for t in both:
+                for k, v in per[y][t].items():
+                    a[k] = a.get(k, 0) + v
+                for k, v in per[y - 1][t].items():
+                    b[k] = b.get(k, 0) + v
+            ta, tb = sum(a.values()), sum(b.values())
+            if ta > 0 and tb > 0:
+                row["same"] = {"n": len(both), "change": {k: round(100.0 * a.get(k, 0) / ta - 100.0 * b.get(k, 0) / tb, 2) for k in sorted(set(a) | set(b))}}
+        out.append(row)
     return out
 
 

@@ -46,13 +46,20 @@ def test_regions_read_company_labels():
         assert B.region_of(k) == v, (k, B.region_of(k))
 
 
-def test_index_regions_adds_dollar_reporters_only():
-    cs = [{"geo": {"years": B.series([fy(2025, {"United States": 60, "Europe": 40})])}},
-          {"geo": {"years": B.series([fy(2025, {"China": 100})])}},
-          {"geo": {"years": B.series([fy(2025, {"Japan": 999})], )}}]
-    cs[2]["geo"]["years"][0]["cur"] = "JPY"
-    r = B.index_regions(cs)
-    assert r[-1]["n"] == 2 and r[-1]["share"] == {"china": 50.0, "europe": 20.0, "us": 30.0}
+def test_index_regions_adds_dollar_reporters_only_and_compares_the_same_companies():
+    def co(t, rows):
+        return {"t": t, "geo": {"years": B.series(rows)}}
+    cs = [co("A", [fy(2024, {"United States": 50, "Europe": 50}), fy(2025, {"United States": 60, "Europe": 40})])]
+    cs += [co("B%d" % i, [fy(2024, {"China": 10}), fy(2025, {"China": 10})]) for i in range(25)]
+    cs += [co("C%d" % i, [fy(2024, {"Japan": 10})]) for i in range(5)]
+    jp = co("J", [fy(2025, {"Japan": 999})])
+    jp["geo"]["years"][0]["cur"] = "JPY"
+    r = B.index_regions(cs + [jp])
+    assert [x["y"] for x in r] == [2024, 2025] and r[-1]["n"] == 26
+    assert r[-1]["share"] == {"china": 71.43, "europe": 11.43, "us": 17.14}
+    same = r[-1]["same"]
+    assert same["n"] == 26 and same["change"]["us"] == 2.86 and same["change"]["europe"] == -2.86
+    assert B.index_regions(cs[:1] + [co("Z%d" % i, [fy(2023, {"China": 1})]) for i in range(3)])[0]["y"] == 2023
 
 
 def test_pay_finds_the_chief_executive_and_keeps_sec_links_only():
