@@ -27,6 +27,7 @@ function load(withWorkspace) {
 }
 
 const NAMED = {
+  ETFF: '/institutional-money.html?tab=flows', FL: '/institutional-money.html?tab=flows', INOUT: '/inflows-outflows.html',
   EPSS: '/earnings-season.html', ESEC: '/earnings-season.html#s-sectors', REPO: '/repo.html', REPX: '/repo.html#s-like', REPH: '/repo.html#s-hist', REPT: '/repo.html#s-turns', LEAD: '/leaders.html', SPXD: '/sp500.html', HM: '/universe-heatmap.html',
   MYHM: '/my-heatmap.html', APMAP: '/asset-performance.html', SPMAP: '/market-map.html', ILMAP: '/industry-leaders-map.html', MOMAP: '/momentum-map.html', MFMAP: '/money-flow-map.html',
   SMFP: '/smart-money-footprints.html', LIQD: '/liquidity.html', PLMB: '/plumbing.html', CRSC: '/crisis-score.html',
@@ -57,6 +58,15 @@ test('his named engines are GO commands that open their pages', () => {
     assert.ok(by[id], id + ' is a command');
     assert.equal(by[id].href, NAMED[id], id + ' opens ' + NAMED[id]);
   });
+});
+
+test('ETF inflows and outflows is found by those words in GO and has its own entry in the menu (Khalid 2026-12-30)', () => {
+  const { go } = load(false);
+  const etff = go.catalog().find((f) => f.id === 'ETFF');
+  assert.match(etff.n, /^ETF inflows and outflows/);
+  const menu = JSON.parse(fs.readFileSync(path.join(root, 'desktop/registry.json'), 'utf8')).sections.find((s) => s.items.includes('desk:instmoney'));
+  assert.ok(menu.items.includes('page:/institutional-money.html?tab=flows|ETF inflows and outflows'));
+  assert.ok(!menu.items.includes('desk:fl|Fund flows'), 'that desk opens the options page, so it may not be called fund flows');
 });
 
 test('ids are unique, every engine page exists, and every group has a place in the board order', () => {
