@@ -2,13 +2,14 @@
 import gzip
 import json
 import re
+import threading
 import time
 import urllib.parse
 import urllib.request
 
 BUCKET, ROOT = "justhodl-dashboard-live", "boom-signs-bank/v1/"
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl research)"}
-_S = {}
+_S, _L = {}, threading.Lock()
 
 
 def s3():
@@ -59,7 +60,8 @@ def fred(path, **q):
     k = fred_key()
     url = "https://api.stlouisfed.org/fred/" + path + "?" + urllib.parse.urlencode(dict(q, api_key=k, file_type="json"))
     try:
-        time.sleep(.55)
+        with _L:                     # one question every half second whoever asks (FRED allows 120 a minute)
+            time.sleep(.52)
         return json.loads(web(url, 60, tries=4))
     except Exception as ex:  # noqa: BLE001
         raise RuntimeError(re.sub(re.escape(k), "", str(ex))[:120]) from None
