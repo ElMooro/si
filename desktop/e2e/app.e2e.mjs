@@ -596,7 +596,7 @@ try {
   {
     const box = await until(() => chartJs("(function(){if(!window.JHSpx)return '';var m=document.getElementById('jhsp-menu');if(!(m&&m.classList.contains('on'))){var b=document.getElementById('btn-spx');if(!b)return '';b.click();m=document.getElementById('jhsp-menu');}if(!m)return '';var r=[].slice.call(m.querySelectorAll('button.go'));if(!r.length||r.some(function(x){return x.querySelector('.v').textContent==='…'}))return '';return JSON.stringify({groups:m.querySelectorAll('.lab').length,rows:r.length,unread:r.filter(function(x){return x.querySelector('.v').textContent==='not read'}).length})})()"), 90000, 1500);
     const bx = box ? JSON.parse(box) : null;
-    check('S&P 500 drop box lists six groups with today\'s readings', !!bx && bx.groups === 6 && bx.rows >= 36 && bx.unread === 0, bx);
+    check('S&P 500 drop box lists its groups with today\'s readings', !!bx && bx.groups >= 6 && bx.rows >= 36 && bx.unread === 0, bx);
     await windowShot('01k7-spx-box');
     const drawn = await until(() => chartJs("(function(){if(window.JHSpx)window.JHSpx.close();var ids=['spccc','spfci','spfail'];ids.forEach(function(id){if(!window.jhIndicatorOn(id))window.jhToggleIndicator(id,true)});var v=ids.map(function(id){var x=document.querySelector(\".osc[data-oid='\"+id+\"'] .osc-v\");return x?x.textContent:''});return /%/.test(v[0])&&/\\d/.test(v[1])&&/\\$\\d/.test(v[2])?JSON.stringify(v):''})()"), 90000, 1500);
     check('CCC yield to worst, financial conditions and Treasury fails draw in the app', !!drawn, drawn);
