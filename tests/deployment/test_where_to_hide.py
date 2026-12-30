@@ -38,7 +38,7 @@ def test_no_licensed_price_is_published_or_printed():
     for cols in re.findall(r'^(?:KEEP|COLS) = \((.*?)\)$', build, re.M | re.S):
         assert not {'px', 'close', 'price', 'volume', 'usd'} & set(re.findall(r'"(\w+)"', cols))
     assert re.findall(r'"(data/where-to-hide[^"]*)"', engine) == ['data/where-to-hide.json', 'data/where-to-hide/all.json', 'data/where-to-hide/history.json']
-    assert 'public=False' in engine and 'dict(meta, names=pack), False)' in script and 'record, True)' in script
+    assert 'public=False' in engine and 'dict(meta, names=pack, long=long), False)' in script and 'record, True)' in script
     assert not re.search(r'log\([^\n]*(pack\[|broke|best)', script)
 
 

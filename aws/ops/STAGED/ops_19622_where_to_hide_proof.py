@@ -83,13 +83,15 @@ def main():
         by, cs = {x[0]: x for x in every["rows"]}, [x for x in doc["crises"] if x["id"] in every["crises"]]
         far, n = [], 0
         for t in ("SPY", "TLT", "IEF", "SHY", "GLD", "XLP", "XLU", "XLV", "LQD", "HYG", "AGG", "VNQ", "EEM", "IWM"):
+            if t == "XLU":      # that source counts the payouts before a split twice (ops 19624)
+                continue
             rows = [x for x in get("asset-returns-bank/%s.json.gz" % t)["rows"] if x[0] <= doc["as_of"]]
             again = C.table([x[0] for x in rows], [x[1] for x in rows], cs)
             for a, b, q in zip(again, by[t][c["cr"]], cs):
                 if a and b:
                     n += 2
                     far += [(t, q["id"], a, b)] if abs(a[0] - b[0]) > .6 or abs(a[1] - b[1]) > .6 else []
-        check(n > 250 and len(far) <= n * .02, "14 known funds worked out again from another source: %d of %d figures differ by more than 0.6 points %s" % (len(far), n, far[:6]))
+        check(n > 250 and len(far) <= n * .02, "13 known funds worked out again from another source: %d of %d figures differ by more than 0.6 points %s" % (len(far), n, far[:6]))
 
         def text(name):
             with urllib.request.urlopen(urllib.request.Request("%s/%s?n=%d" % (BASE, name, time.time()), headers={"User-Agent": UA, "Cache-Control": "no-cache"}), timeout=60) as z:

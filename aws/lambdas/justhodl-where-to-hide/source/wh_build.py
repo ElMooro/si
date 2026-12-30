@@ -148,6 +148,23 @@ def slim(x):
     return {k: x[k] for k in KEEP if x.get(k) is not None}
 
 
+def own_lines(pack, days, read):
+    """the reader with every fund's closes from the names' own bank where they are held: the outside dividend-adjusted closes count the payouts
+    before a split twice (XLU, split in December 2025, looked 3 points a year better than it was)"""
+    long = pack.get("long") or {}
+
+    def one(source, code):
+        rows = read(source, code)
+        mine = long.get(code) if source in ("bank", "fmp") else None
+        if not mine:
+            return rows
+        late = pack["names"].get(code)
+        if late:
+            mine = C.join(mine, [(d, v) for d, v in zip(days, late["px"]) if v])[0]
+        return C.join(rows, [tuple(x) for x in mine])[0]
+    return one
+
+
 def document(pack, files, acts, index, read, version, built):
     """(data/where-to-hide.json, data/where-to-hide/all.json)"""
     days = carry_on(pack, files, acts)
@@ -177,7 +194,7 @@ def document(pack, files, acts, index, read, version, built):
     restless = sorted([x for x in hide if x["score"] <= 90 and x["swing"] >= 3 and x["quick"] and x["quick"] > 1.25 * x["swing"]], key=lambda x: -x["quick"] / x["swing"])[:12]
     calmer = sorted([x for x in good_s if x["was"] and x["score"] < 100 and x["swing"] < x["was"] * .8], key=lambda x: x["swing"] / x["was"])[:12]
     doc = {"engine": "justhodl-where-to-hide", "version": version, "as_of": days[-1], "built": built, "record_as_of": pack["as_of"], "crises": every, "names_from": len(every) - len(cs), "need": NEED,
-           "assets": assets(read, every, cal, idx), "sp500": slim(first), "stocks": [slim(x) for x in good_s[:TOP_STOCKS]], "kinds": kinds, "sectors": sec, "young": [slim(x) for x in young], "restless": [slim(x) for x in restless], "calmer": [slim(x) for x in calmer],
+           "assets": assets(own_lines(pack, days, read), every, cal, idx), "sp500": slim(first), "stocks": [slim(x) for x in good_s[:TOP_STOCKS]], "kinds": kinds, "sectors": sec, "young": [slim(x) for x in young], "restless": [slim(x) for x in restless], "calmer": [slim(x) for x in calmer],
            "counts": {"stocks": len(st), "funds": len(fu), "stocks_ranked": len(good_s), "funds_ranked": len(good_f), "pinned": len(aside["pinned"]), "stopped": aside["stopped"], "stocks_calmer": len([1 for x in good_s if x["score"] < 100]), "new_days": len(days) - len(pack["days"])},
            "calm_now": {"stocks": r(C.median([x["quick"] for x in good_s])), "stocks_was": r(C.median([x["was"] for x in good_s])), "stocks_year": r(C.median([x["swing"] for x in good_s])), "best": r(C.median([x["quick"] for x in good_s[:max(1, len(good_s) // 5)]])), "sp500": first["quick"]}}
     every_name = {"as_of": days[-1], "crises": [c["id"] for c in cs], "cols": COLS, "rows": [[x.get(c) for c in COLS] for x in [first] + rows]}

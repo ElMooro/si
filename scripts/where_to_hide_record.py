@@ -32,6 +32,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "aws/lambdas/justhodl-where-to-hide/source"))
+import wh_assets as A  # noqa: E402
 import wh_core as C  # noqa: E402
 import wh_kinds as K  # noqa: E402
 
@@ -452,7 +453,13 @@ def main(dry=False, log=print):
             if row.get("all"):
                 log("%s %s all %s | %s" % (q, row["id"], row["all"]["med"], " ".join("%s %s/%s rho %s" % (k, v["med"], v["less"], v["rho"]) for k, v in row["rules"].items())))
     if not dry:
-        log("private %d bytes, public %d bytes" % (put(PRIVATE, dict(meta, names=pack), False), put(PUBLIC, record, True)))
+        # the whole daily line of every fund that stands for an asset class: here each payout is counted once, also across a split
+        long, q = {}, G["fund"]
+        for t in sorted({x[1] for z in A.ASSETS for x in z[4] if x[0] in ("bank", "fmp")} & set(q["names"])):
+            j = q["names"].index(t)
+            long[t] = [[d, C.r(float(v), 6)] for d, v in zip(days, q["F"][:, j]) if v == v]
+        log("asset classes with their own line: %s" % ", ".join("%s from %s" % (t, v[0][0]) for t, v in long.items()))
+        log("private %d bytes, public %d bytes" % (put(PRIVATE, dict(meta, names=pack, long=long), False), put(PUBLIC, record, True)))
     log("done in %.0f s" % (time.time() - t0))
     return record, dict(meta, names=pack)
 

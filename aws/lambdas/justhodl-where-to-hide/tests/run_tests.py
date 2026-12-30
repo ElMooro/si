@@ -201,6 +201,16 @@ def test_kinds():
     assert K.settle("us", 40, -.95) == "geared" and K.settle("cash", 25, .9) == "us" and K.settle("cash", .4, 0) == "cash"
 
 
+def test_a_fund_from_the_names_bank_wins_over_the_outside_line():
+    days = ["2026-12-0%d" % d for d in range(1, 8)]
+    p = {"long": {"XLU": [[d, 50.0 + k] for k, d in enumerate(days[2:5], 2)]}, "names": {"XLU": {"px": [None, None, None, None, 27.0, 28.0, 29.0]}}}      # split in two after the record
+    outside = [(d, 10.0 * (k + 1)) for k, d in enumerate(days)]
+    got = B.own_lines(p, days, lambda s, c: outside)("bank", "XLU")
+    assert [d for d, _ in got] == days and got[-1][1] == 29.0
+    assert abs(got[2][1] - 26.0) < 1e-9 and abs(got[1][1] / got[2][1] - 20 / 30) < 1e-9
+    assert B.own_lines(p, days, lambda s, c: outside)("fmp", "FSUTX") == outside and B.own_lines({"names": {}}, days, lambda s, c: outside)("bank", "XLU") == outside
+
+
 def test_every_asset_class_has_a_source_and_a_name():
     ids = [a[0] for a in A.ASSETS]
     assert ids[0] == "SP500" and len(set(ids)) == len(ids)
