@@ -449,6 +449,7 @@
       "dislocations.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
       "distribution-composite.html": ["stop","Yahoo Finance"],
       "divergence-v2.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
+      "dividend-book.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
       "dividend-growth.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
       "dollar-indexes.html": ["stop","Financial Modeling Prep"],
       "dossier.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
