@@ -17,6 +17,7 @@ BULL, BEAR = "bull", "bear"
 OTHER = {BULL: BEAR, BEAR: BULL}
 Q = (.1, .25, .5, .75, .9)
 SHRINK, PULL, NEED = 4, 20, 3       # four phases' worth of its kind; twenty pullbacks' worth of "size = chance"; own phases a range needs
+SURE = .95                          # until the line is crossed a turn is never certain, however near it is
 STEP, FIRST = 30, 15                # a look every thirty days, the first fifteen days after the confirmation
 MONTH = 30.4375
 
@@ -156,7 +157,7 @@ class Odds:
         if u <= .01:
             return 0.0
         k, n = self.count(kind, min(u, 1.0))
-        return (k + PULL * min(u, 1.0)) / (n + PULL)
+        return min(SURE, (k + PULL * min(u, 1.0)) / (n + PULL))
 
 
 def mean_life(done, others, own_only=False):

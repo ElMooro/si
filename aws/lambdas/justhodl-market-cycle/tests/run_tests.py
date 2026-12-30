@@ -93,7 +93,7 @@ def odds_grow_with_the_distance_and_stay_a_share():
         for e in mk(walk_of(s)).pull:
             o.add(e)
     p = [o.p0(C.BULL, u / 10) for u in range(0, 11)]
-    assert p[0] == 0 and all(b >= a for a, b in zip(p, p[1:])) and p[-1] == 1.0, p
+    assert p[0] == 0 and all(b >= a for a, b in zip(p, p[1:])) and p[-1] == C.SURE, p
 
 
 @test

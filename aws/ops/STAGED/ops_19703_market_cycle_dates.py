@@ -1,4 +1,4 @@
-"""ops 19703 - Market cycle 1.0.1 (each bar on the exchange's own date): put the tested code in place while the deploy line is long, run it once, read its documents back, look at its schedule (Khalid, 2026-12-30
+"""ops 19703 - Market cycle 1.0.1 and 1.0.2 (each bar on the exchange's own date; no turn certain before its line): put the tested code in place while the deploy line is long, run it once, read its documents back, look at its schedule (Khalid, 2026-12-30
 17:17 UTC). Counts and dates only."""
 from pathlib import Path
 import base64

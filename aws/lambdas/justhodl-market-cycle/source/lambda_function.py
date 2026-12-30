@@ -32,7 +32,7 @@ import mc_build as B
 import mc_catalog as K
 import mc_core as C
 
-ENGINE, VERSION = "justhodl-market-cycle", "1.0.1"
+ENGINE, VERSION = "justhodl-market-cycle", "1.0.2"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC, ONE, HIST = "data/market-cycle.json", "data/market-cycle/a/%s.json", "data/market-cycle/history.json"
 BANK = "market-cycle-bank/v1/"                                   # outside data/: closes are never handed out

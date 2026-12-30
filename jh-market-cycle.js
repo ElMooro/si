@@ -1,4 +1,4 @@
-/* jh-market-cycle.js 1.0.0 — market-cycle.html. Reads data/market-cycle.json (justhodl-market-cycle) and one document a market:
+/* jh-market-cycle.js 1.0.1 jh-reskin-skip — market-cycle.html. Reads data/market-cycle.json (justhodl-market-cycle) and one document a market:
    every bull and bear market, today's age, the range of time left with its record, and the turning points. Green ▲ bull, orange ▼ bear. */
 (function () {
   'use strict';
@@ -60,7 +60,7 @@
     t.push(['Past ' + x.state + ' markets', dur(x.typical), 'is the middle length of ' + x.own + '; the shortest ' + dur(x.shortest) + ', the longest ' + dur(x.longest) + '.']);
     t.push(['Got this old before', x.longer + ' of ' + x.own, x.longer ? 'They went on for ' + dur(Math.min.apply(null, x.left.map(function (z) { return z[2]; }))) + ' to ' + dur(Math.max.apply(null, x.left.map(function (z) { return z[2]; }))) + ' more.' : 'None. This is the oldest one on record.']);
     t.push(['So far', pc(x.gain, 0), 'since the ' + (b ? 'low' : 'high') + ' of ' + day(x.since) + ' at ' + px(x.since_px) + '. It was only certain on ' + day(x.confirmed) + '.']);
-    $('mc-tiles').innerHTML = t.map(function (z) { return '<div class="mc-tile"><h4>' + esc(z[0]) + '</h4><b>' + esc(z[1]) + '</b><small>' + esc(z[2]) + '</small></div>'; }).join('');
+    $('mc-tiles').innerHTML = t.map(function (z) { return '<div class="mc-tile"><i>' + esc(z[0]) + '</i><b>' + esc(z[1]) + '</b><small>' + esc(z[2]) + '</small></div>'; }).join('');
   }
   function turned(d) {
     var w = (d.turned || []).map(row).filter(Boolean);
