@@ -28,7 +28,7 @@ with report("ops_15091_beige_fix_proof") as r:
     from botocore.config import Config
     lam = boto3.client("lambda", region_name="us-east-1", config=Config(read_timeout=920, retries={"max_attempts": 0}))
     s3 = boto3.client("s3", region_name="us-east-1")
-    since = datetime(2026, 12, 30, 16, 24, tzinfo=timezone.utc)
+    since = datetime(2026, 12, 30, 16, 20, tzinfo=timezone.utc)
     for k in range(60):
         c = lam.get_function(FunctionName="justhodl-beige-book")["Configuration"]
         lm = datetime.strptime(c["LastModified"][:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
