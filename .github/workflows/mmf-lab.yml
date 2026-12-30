@@ -24,7 +24,7 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
       - run: |
-          python3 -m pip install -q boto3 requests openpyxl
+          python3 -m pip install -q boto3 requests openpyxl playwright
           python3 "aws/ops/$(head -1 lab/run.txt)" || echo "rc=$?"
       - if: always()
         run: |
