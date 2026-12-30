@@ -34,6 +34,7 @@ test('the page holds every element the script fills, stays black and keeps its o
   for (const m of JS.matchAll(/(?:\$|chips|keys|box|lines)\('([a-z0-9-]+)'/g)) assert.ok(PAGE.includes('id="' + m[1] + '"'), m[1]);
   assert.match(PAGE, /<html[^>]*data-jh-no-design/); assert.match(PAGE, /html,body\{background:#000!important\}/);
   assert.match(PAGE, /data-jh-own-order/); assert.match(PAGE, /<body[^>]*data-jh-no-view/); assert.match(PAGE, /content="justhodl-where-to-hide"/);
+  const css = PAGE.split('<style>')[1].split('</style>')[0]; assert.equal(css.split('{').length, css.split('}').length, 'every style block is closed');
   assert.doesNotMatch(PAGE + JS, /sharadar-bank|where-to-hide-bank/);
 });
 
@@ -50,7 +51,7 @@ test('the S&P 500 is first in every list, and it draws every crisis by itself', 
 
 test('nothing is called safe for certain, and a fall that is still open is told', async () => {
   const { els } = await render((f) => { const c = f.doc.crises[f.doc.crises.length - 1]; c.open = true; });
-  assert.match(els['wh-read'].innerHTML, /Nothing here is safe for certain/); assert.match(els['wh-read'].innerHTML, /A fall is open now/);
+  assert.match(els['wh-read'].innerHTML, /Nothing here is safe for certain/); assert.match(els['wh-read'].innerHTML, /lost nothing in any of the|held or rose in/); assert.match(els['wh-read'].innerHTML, /A fall is open now/);
   assert.match(els['wh-assets'].innerHTML, /\*<\/th>/);
   const calm = await render((f) => { f.doc.crises.forEach((c) => { c.open = false; }); });
   assert.doesNotMatch(calm.els['wh-read'].innerHTML, /open now/);

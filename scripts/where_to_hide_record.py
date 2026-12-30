@@ -19,6 +19,7 @@ import gzip
 import json
 import multiprocessing as mp
 import os
+import re
 import sys
 import time
 import warnings
@@ -267,8 +268,21 @@ def main(dry=False, log=print):
         cut = np.sort(x)[-min(LARGEST, len(x))]
         return (x >= max(cut, 1e-6)) & (S["first"] <= i) & (S["last"] >= i)
 
-    names_f = [str(col(info["sfp"][t], "name") or t) for t in G["fund"]["names"]]
-    kinds = np.array([K.kind(x) for x in names_f])
+    uni = obj("data/etf-universe/funds.json") or {}                 # the system's own fund list: proper names, asset class, borrowed or not
+    uc = {n: i for i, n in enumerate(uni.get("columns") or [])}
+    known = {x[uc["t"]]: x for x in uni.get("rows") or []} if {"t", "name", "cls", "lev"} <= set(uc) else {}
+    log("fund list: %d names" % len(known))
+
+    def fund_kind(t):
+        x = known.get(t)
+        k = K.kind(col(info["sfp"][t], "name") or t, x[uc["cls"]] if x else None)
+        if k == "us" and x:
+            k = K.kind(x[uc["name"]], x[uc["cls"]])
+        return "geared" if x and x[uc["lev"]] else k
+
+    def fund_name(t):
+        return str(known[t][uc["name"]])[:70] if t in known and known[t][uc["name"]] else title(col(info["sfp"][t], "name"), t)
+    kinds = np.array([fund_kind(t) for t in G["fund"]["names"]])
 
     def usd(g, i, n=60):
         a = max(0, i - n + 1)
@@ -323,7 +337,7 @@ def main(dry=False, log=print):
                 if q == "stock":
                     p = fifth(f["calm"], u)
                     for m in p[np.argsort(fall[p])][:6]:
-                        broke.append({"id": x["id"], "t": g["names"][m], "n": title(col(info["sep"][g["names"][m]], "name")), "sector": col(info["sep"][g["names"][m]], "sector"), "fall": C.r(fall[m]), "dip": C.r(dip[m]), "swing": C.r(f["calm"][m], 0),
+                        broke.append({"id": x["id"], "t": g["names"][m], "n": title(col(info["sep"][g["names"][m]], "name"), g["names"][m]), "sector": col(info["sep"][g["names"][m]], "sector"), "fall": C.r(fall[m]), "dip": C.r(dip[m]), "swing": C.r(f["calm"][m], 0),
                                       "gone": bool(g["last"][m] < len(days) - 4), "until": days[g["last"][m]][:7]})
             test[q]["crises"].append(row)
         # who hid best that time, among names big or traded enough then
@@ -336,7 +350,7 @@ def main(dry=False, log=print):
             k = np.flatnonzero(u & np.isfinite(dip))
             k = k[np.argsort(-dip[k], kind="stable")][:60]
             k = k[np.array([np.nanstd(g["R"][w[0]:w[1] + 1, m]) for m in k]) > (.004 if q == "stock" else .001)][:10]      # a stock that hardly moves at all waits for a takeover
-            best.append({"id": x["id"], "k": q, "rows": [{"t": g["names"][m], "n": title(col(info["sep" if q == "stock" else "sfp"][g["names"][m]], "name")), "fall": C.r(fall[m]), "dip": C.r(dip[m]), "gone": bool(g["last"][m] < len(days) - 4),
+            best.append({"id": x["id"], "k": q, "rows": [{"t": g["names"][m], "n": title(col(info["sep"][g["names"][m]], "name"), g["names"][m]) if q == "stock" else fund_name(g["names"][m]), "fall": C.r(fall[m]), "dip": C.r(dip[m]), "gone": bool(g["last"][m] < len(days) - 4),
                                                               "until": days[g["last"][m]][:7]} for m in k]})
     log("tested (%.0f s)" % (time.time() - t0))
 
@@ -411,7 +425,7 @@ def main(dry=False, log=print):
             ok = np.isfinite(y)
             cor = float(np.corrcoef(y[ok], ms[ok])[0, 1]) if ok.sum() > 200 and np.nanstd(y) > 0 else None
             vols = [[days[e][:7], C.r(float(np.nanstd(g["R"][e - 251:e + 1, m]) * 252 ** .5 * 100))] for e in ends[-15:] if g["first"][m] <= e - 251]
-            row = {"k": q, "n": title(col(tab[t], "name")), "first": days[a], "cr": cr, "deep": [C.r(fallen[0]), fallen[1], fallen[2]], "ann": C.r(C.yearly(days[a:], line)), "ann10": C.r(C.yearly(days[a:], line, days[max(0, len(days) - 2521)])) if a <= len(days) - 2521 else None,
+            row = {"k": q, "n": title(col(tab[t], "name"), t) if q == "stock" else fund_name(t), "first": days[a], "cr": cr, "deep": [C.r(fallen[0]), fallen[1], fallen[2]], "ann": C.r(C.yearly(days[a:], line)), "ann10": C.r(C.yearly(days[a:], line, days[max(0, len(days) - 2521)])) if a <= len(days) - 2521 else None,
                    "spy_ann": C.r(C.yearly(days[a:], [float(v) for v in spy[a:]])), "vols": vols, "cor": C.r(cor, 2), "px": [None if v is None else float("%.6g" % v) for v in line[-KEEP_DAYS:]]}
             if q == "stock":
                 row.update(sector=col(tab[t], "sector"), ind=col(tab[t], "industry"), cap=C.r(cap_now[t] / 1000, 1))
@@ -439,16 +453,22 @@ def main(dry=False, log=print):
 
 
 SMALL = {"Etf": "ETF", "Us": "US", "Usa": "USA", "Spdr": "SPDR", "Ishares": "iShares", "Msci": "MSCI", "Reit": "REIT", "Ii": "II", "Iii": "III", "Plc": "plc", "Llc": "LLC", "Lp": "LP", "Tips": "TIPS", "Aaa": "AAA", "Clo": "CLO", "Bny": "BNY", "Jpmorgan": "JPMorgan",
-         "Pimco": "PIMCO", "Ftse": "FTSE", "Dbi": "DBi", "Imgp": "iMGP", "Of": "of", "And": "and", "The": "the", "For": "for", "At&t": "AT&T", "Ibonds": "iBonds", "Nyse": "NYSE", "Adr": "ADR", "Cvs": "CVS", "Ibm": "IBM", "Dws": "DWS", "Esg": "ESG", "Etn": "ETN", "Mbs": "MBS", "Tr": "Trust"}
+         "Pimco": "PIMCO", "Ftse": "FTSE", "Dbi": "DBi", "Imgp": "iMGP", "Of": "of", "And": "and", "The": "the", "For": "for", "At&T": "AT&T", "Ibonds": "iBonds", "Nyse": "NYSE", "Adr": "ADR", "Cvs": "CVS", "Ibm": "IBM", "Dws": "DWS", "Esg": "ESG", "Etn": "ETN", "Mbs": "MBS", "Tr": "Trust"}
 
 
-def title(s):
-    """the bank's capitals as a name a person reads"""
-    s = str(s or "").strip()
+def title(s, t=""):
+    """the bank's capitals as a name a person reads; a word that is the ticker itself, or its start, stays in capitals"""
+    s = str(s or "").replace("(R)", "").replace("(TM)", "").strip()
     if s.upper() != s:
         return s[:70]
-    w = [SMALL.get(x.capitalize(), x.capitalize() if len(x) > 1 and x.isalpha() else x if not x.isalpha() else x.upper()) for x in s.split()]
-    return " ".join([w[0][0].upper() + w[0][1:] if w and w[0] in ("the", "of", "and", "for") else w[0]] + w[1:])[:70] if w else s
+
+    def word(x, k):
+        if k == 0 and 2 <= len(x) <= 4 and t.startswith(x):
+            return x
+        c = "".join(p.capitalize() if p[:1].isalpha() else p for p in re.split(r"([^A-Za-z']+)", x)) if not x.isalpha() else x.capitalize()
+        c = SMALL.get(c, c)
+        return c[0].upper() + c[1:] if k == 0 and c in ("the", "of", "and", "for") else c
+    return " ".join(word(x, k) for k, x in enumerate(s.split()))[:70]
 
 
 def cost_of(rows):

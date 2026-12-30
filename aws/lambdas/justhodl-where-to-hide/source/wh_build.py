@@ -6,7 +6,7 @@ import wh_kinds as K
 
 r = C.r
 NEED, MUST = 5, ("2020-02", "2022-01")                          # a name is ranked once it lived through five crises, Covid and 2022 among them
-PINNED, QUIET = 8.0, 0.5                                        # a stock moving under 8% a year and less than half its own year waits for a takeover: it hides nothing
+PINNED, QUIET = 8.0, 0.5                                        # a stock moving under 8% a year, or half as much as the S&P 500, waits for a takeover: it hides nothing
 SINCE_ASSETS, SINCE_NAMES = "1987-01-01", "1998-01-01"
 TOP_STOCKS, TOP_KIND = 60, 12
 
@@ -54,7 +54,7 @@ def marks(cr, spx, swing, spx_swing):
     if not p or swing is None or not spx_swing:
         return None
     pain, worst, calm = 100 * sum(a for a, *_ in p) / sum(b for _, b, *_ in p), 100 * min(a for a, *_ in p) / min(b for _, b, *_ in p), 100 * swing / spx_swing
-    return {"score": r((pain + worst + calm) / 3), "pain": r(pain), "worst": r(worst), "calm": r(calm), "lived": len(p), "deep": r(min(a for a, *_ in p)), "rose": sum(1 for *_, f, _ in p if f > 0), "less": sum(1 for *_, f, g in p if f > g)}
+    return {"score": r((pain + worst + calm) / 3), "pain": r(pain), "worst": r(worst), "calm": r(calm), "lived": len(p), "deep": r(min(a for a, *_ in p)), "rose": sum(1 for *_, f, _ in p if f > 0), "held": sum(1 for *_, f, _ in p if f >= 0), "less": sum(1 for *_, f, g in p if f > g)}
 
 
 def ago(vols, last):
@@ -77,7 +77,7 @@ def names(pack, days, cs, spx_cr, spx_swing):
         m = marks(cr, spx_cr, sw, spx_swing)
         if not m:
             continue
-        if n["k"] == "stock" and quick is not None and quick < PINNED and quick < QUIET * sw:
+        if n["k"] == "stock" and quick is not None and (sw < min(PINNED, QUIET * spx_swing) or quick < PINNED and quick < QUIET * sw):
             aside["pinned"].append(t)
             continue
         old = m["lived"] >= NEED and all(cr[k] for k in must)
@@ -151,7 +151,7 @@ def slim(x):
 def document(pack, files, acts, index, read, version, built):
     """(data/where-to-hide.json, data/where-to-hide/all.json)"""
     days = carry_on(pack, files, acts)
-    idx = [(d, v) for d, v in index if v]
+    idx = [(d, v) for d, v in index if v and d <= days[-1]]                  # a bank that already holds today's running price waits for its close
     every = C.crises(idx, SINCE_ASSETS)
     cs = [c for c in every if c["d"] >= SINCE_NAMES]
     cal = [d for d, _ in idx if d >= "1986-01-01"]

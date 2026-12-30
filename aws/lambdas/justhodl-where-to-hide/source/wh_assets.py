@@ -40,9 +40,9 @@ ASSETS = [
     ("TREND", "Trend-following funds", "Mixes and trend funds", "DBMF, KMLM, CTA", [("fmp", "DBMF"), ("fmp", "RYMFX")], "Own what rises and sell what falls, in futures. They need a slow crisis; a crash in days catches them."),
     ("NDQ", "Nasdaq 100", "Stocks", "QQQ", [("bank", "QQQ"), ("fmp", "^NDX")], ""),
     ("SMALL", "Small US companies", "Stocks", "IWM", [("bank", "IWM"), ("fmp", "^RUT")], ""),
-    ("WORLD", "Developed markets outside the US", "Stocks", "VEA, EFA", [("bank", "EFA"), ("fmp", "VGTSX")], ""),
-    ("EM", "Emerging markets", "Stocks", "VWO, EEM", [("bank", "EEM"), ("fmp", "VEIEX")], ""),
-    ("REIT", "US real estate (REITs)", "Stocks", "VNQ", [("bank", "VNQ"), ("fmp", "VGSIX")], ""),
+    ("WORLD", "Developed markets outside the US", "Stocks", "VEA, EFA", [("bank", "EFA"), ("fmp", "VWIGX")], ""),
+    ("EM", "Emerging markets", "Stocks", "VWO, EEM", [("bank", "EEM"), ("fmp", "FEMKX")], ""),
+    ("REIT", "US real estate (REITs)", "Stocks", "VNQ", [("bank", "VNQ"), ("fmp", "FRESX")], ""),
     ("OIL", "Crude oil", "Stocks", "USO", [("bank", "CLUSD"), ("ice", "DCOILWTICO")], "The front contract's price; a fund does worse because it rolls contracts."),
     ("BTC", "Bitcoin", "Stocks", "IBIT, FBTC", [("bank", "BTCUSD")], "Only traded widely since about 2014."),
 ]

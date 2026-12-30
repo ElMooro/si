@@ -80,7 +80,7 @@
     var d = S.doc, a = d.assets.filter(function (x) { return !x.gone; }), s5 = a[0], by = {}, open = d.crises.filter(function (c) { return c.open; })[0], say = [], kb = kindBest();
     a.forEach(function (x) { by[x.id] = x; });
     var best = a.slice(1), bonds = by.LONG, gold = by.GOLD, i22 = d.crises.map(function (c) { return c.d.slice(0, 7); }).indexOf('2022-01');
-    say.push('<b>Nothing here is safe for certain, but ' + esc(low(best[0].n)) + ' came closest: ' + (best[0].rose === best[0].lived ? 'it rose in all ' + best[0].lived + ' falls' : 'it rose in ' + best[0].rose + ' of ' + best[0].lived + ' falls') + ' of the S&amp;P 500 since 1987.</b>');
+    say.push('<b>Nothing here is safe for certain, but ' + esc(low(best[0].n)) + ' came closest: ' + (best[0].held === best[0].lived ? 'it lost nothing in any of the ' + best[0].lived + ' falls' : 'it held or rose in ' + best[0].held + ' of ' + best[0].lived + ' falls') + ' of the S&amp;P 500 since 1987.</b>');
     if (bonds && i22 >= 0 && bonds.cr[i22]) say.push('The hiding place changes with the crisis. Long Treasuries rose in ' + bonds.rose + ' of ' + bonds.lived + ' falls, then lost ' + Math.abs(bonds.cr[i22][0]).toFixed(0) + '% in 2022, more than the S&amp;P 500’s ' + Math.abs(s5.cr[i22][0]).toFixed(0) + '%.' + (gold ? ' Gold rose in ' + gold.rose + ' of ' + gold.lived + '.' : ''));
     if (open) say.push('A fall is open now: the S&amp;P 500 dropped ' + Math.abs(open.fall).toFixed(1) + '% from ' + day(open.d) + ' to ' + day(open.low) + ' and has not made a new one-year high since.');
     $('wh-read').innerHTML = say.map(function (x) { return '<p>' + x + '</p>'; }).join('');
@@ -88,7 +88,7 @@
     $('wh-status').textContent = 'Closing prices of ' + day(d.as_of) + ' · ' + many(d.counts.stocks_ranked) + ' stocks, ' + many(d.counts.funds_ranked) + ' ETFs and ' + a.length + ' asset classes ranked · ' + d.crises.length + ' falls of the S&P 500 since 1987';
     var bench = { h: 'S&amp;P 500', s: 'the yardstick', b: true };
     var ta = [{ h: bench.h, s: bench.s, b: true, pain: 100, deep: s5.deep, a: s5.ann }].concat(best.slice(0, 5).map(function (x) { return { h: esc(x.n), s: x.buy, pain: x.pain, deep: x.deep, a: x.ann }; }));
-    var pick = kb.filter(function (x) { return x.k !== 'currency'; }).slice(0, 5);
+    var one = function (l) { return kb.filter(function (x) { return l.indexOf(x.k) >= 0; })[0]; }, pick = [['cash'], ['tshort'], ['ig', 'muni', 'tips', 'tlong'], ['guard', 'alt'], ['lowvol', 'staples', 'utilities', 'health', 'dividend']].map(one).filter(Boolean);
     var tf = [{ h: bench.h, s: 'SPY', b: true, pain: 100, deep: d.sp500.deep, a: d.sp500.ann10 }].concat(pick.map(function (x) { return { h: link(x.t), s: x.kn, pain: x.pain, deep: x.deep, a: x.ann10 }; }));
     var ts = [tf[0]].concat(d.stocks.slice(0, 5).map(function (x) { return { h: link(x.t), s: x.n, pain: x.pain, deep: x.deep, a: x.ann10 }; }));
     $('wh-top').innerHTML = mini('Asset classes <span class="mut">· a year since 1998</span>', ta) + mini('ETFs, the best of five kinds <span class="mut">· a year, last ten</span>', tf) + mini('Stocks <span class="mut">· a year, last ten</span>', ts);
@@ -110,12 +110,13 @@
   function box(id) { var el = $(id), w = Math.max(300, el.clientWidth || 900), h = Math.max(220, el.clientHeight || 340); el.setAttribute('viewBox', '0 0 ' + w + ' ' + h); return { el: el, w: w, h: h }; }
   function steps(a, b, n) { var s = (b - a) / n, p = Math.pow(10, Math.floor(Math.log(s) / Math.LN10)), m = s / p, q = (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p, o = []; for (var v = Math.ceil(a / q) * q; v <= b + 1e-9; v += q) o.push(Math.round(v * 1e6) / 1e6); return o; }
   function dots() {
-    var b = box('wh-dots'), v = S.doc.assets.filter(function (x) { return !x.gone && ok(x.pain) && ok(x.ann) && x.pain <= 170 && x.id !== 'BTC'; }), L = 44, R = 16, T = 18, B = 40;
+    var b = box('wh-dots'), v = S.doc.assets.filter(function (x) { return !x.gone && ok(x.pain) && ok(x.ann) && x.pain <= 170 && x.from <= '2003-12-31'; }), L = 44, R = 16, T = 18, B = 40;
     var x1 = Math.max.apply(null, v.map(function (z) { return z.pain; })) * 1.06, ys = v.map(function (z) { return z.ann; }), y0 = Math.min(0, Math.min.apply(null, ys)) - .6, y1 = Math.max.apply(null, ys) + 1;
     var X = function (z) { return L + z / x1 * (b.w - L - R); }, Y = function (z) { return T + (y1 - z) / (y1 - y0) * (b.h - T - B); }, h = '', put = [];
     steps(y0, y1, 5).forEach(function (t) { h += '<line class="g" x1="' + L + '" x2="' + (b.w - R) + '" y1="' + Y(t) + '" y2="' + Y(t) + '"/><text x="' + (L - 6) + '" y="' + (Y(t) + 4) + '" text-anchor="end">' + t + '%</text>'; });
     steps(0, x1, 6).forEach(function (t) { h += '<text x="' + X(t) + '" y="' + (b.h - B + 18) + '" text-anchor="middle">' + t + '¢</text>'; });
     h += '<text x="' + (L + (b.w - L - R) / 2) + '" y="' + (b.h - 6) + '" text-anchor="middle">Dipped, for each dollar the S&amp;P 500 dipped</text><text x="' + L + '" y="11">Earned a year since 1998</text>';
+    v.forEach(function (z) { put.push([X(z.pain) - 6, Y(z.ann) - 6, 12, 12]); });
     v.slice().sort(function (p, q) { return p.pain - q.pain; }).forEach(function (z) {
       var spx = z.id === 'SP500', cx = X(z.pain), cy = Y(z.ann), t = z.n.replace(/ \(.*| in one fund|US real estate.*/g, function (m) { return /^US real/.test(m) ? 'Real estate' : ''; }).replace('Investment-grade company bonds', 'Company bonds').replace('Inflation-protected Treasuries', 'Inflation bonds').replace('Government-backed mortgages', 'Mortgages').replace('Developed markets outside the US', 'Stocks abroad').replace('US dollar against big currencies', 'Dollar').replace('Gold, bonds, cash and stocks', 'Permanent mix').replace(/, .*years/, '').replace('Cash: Treasury bills', 'Cash'), w = t.length * 6.7, spot = null;
       [[9, 4, 0], [-9 - w, 4, 0], [-w / 2, -9, 0], [-w / 2, 19, 0]].some(function (p) {
@@ -123,12 +124,11 @@
         if (r[0] < L || r[0] + w > b.w || put.some(function (q) { return r[0] < q[0] + q[2] && q[0] < r[0] + r[2] && r[1] < q[1] + q[3] && q[1] < r[1] + r[3]; })) return false;
         spot = r; return true;
       });
-      put.push([cx - 6, cy - 6, 12, 12]);
-      h += '<circle data-a="' + z.id + '" cx="' + cx + '" cy="' + cy + '" r="5.5" fill="' + (spx ? SPC : C1) + '" stroke="#0b0c0f" stroke-width="2"/><circle data-a="' + z.id + '" cx="' + cx + '" cy="' + cy + '" r="13" fill="transparent"/>';
+            h += '<circle data-a="' + z.id + '" cx="' + cx + '" cy="' + cy + '" r="5.5" fill="' + (spx ? SPC : C1) + '" stroke="#0b0c0f" stroke-width="2"/><circle data-a="' + z.id + '" cx="' + cx + '" cy="' + cy + '" r="13" fill="transparent"/>';
       if (spot) { put.push(spot); h += '<text class="v" x="' + spot[0] + '" y="' + (spot[1] + 10) + '" pointer-events="none">' + esc(t) + '</text>'; }
     });
     b.el.innerHTML = h;
-    $('wh-dots-note').innerHTML = 'The best place to be is the upper left: small dips and good pay. Bitcoin is left out because it has no history before 2014.';
+    $('wh-dots-note').innerHTML = 'The best place to be is the upper left: small dips and good pay. ' + S.doc.assets.filter(function (x) { return !x.gone && x.from > '2003-12-31'; }).map(function (x) { return esc(x.n); }).join(', ') + ' are left out because their record starts after 2003.';
   }
   function goodBad() {
     var a = S.doc.assets.filter(function (x) { return !x.gone && ok(x.good) && ok(x.bad) && x.n_bad === S.doc.assets[0].n_bad; }), lo = -30, hi = 35, s5 = S.doc.assets[0];

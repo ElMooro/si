@@ -43,9 +43,10 @@ def kind(name, cls=None):
     n = " %s " % (name or "")
     if GEARED.search(n):
         return "geared"
+    fixed = str(cls or "").lower() == "fixed income"
     for k, p in RULES:
         if p.search(n):
-            return k
+            return "ig" if fixed and k in STOCK_KINDS + ("alt",) else k
     return CLASS.get(str(cls or "").lower(), "us")
 
 
@@ -53,6 +54,8 @@ def settle(k, swing, corr):
     """the name's kind checked against how the fund really moves: what swings like stocks is no cash, what mirrors the market upside down is a bet on a fall"""
     if corr is not None and corr < -0.6:
         return "geared"
+    if k in ("us", "world") and swing is not None and swing < 5 and (corr or 0) < 0.6:
+        return "ig" if k == "us" else "wbond"
     if k == "cash" and swing is not None and swing > 2.5:
         return "ig" if swing < 9 else "us"
     if k in ("tshort", "ig", "muni", "tips") and swing is not None and swing > 14:
