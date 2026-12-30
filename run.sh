@@ -1,2 +1,1 @@
-python3 feed.py & (pip install -q playwright && python3 -m playwright install chromium-headless-shell >/dev/null 2>&1) & wait; mkdir -p main
-python3 shot.py $ARGS
+git clone -q --depth 1 https://github.com/ElMooro/si main 2>&1 | tail -1; cp ops_19600_explosive_proof.py main/aws/ops/STAGED/; mkdir -p shots; export XP_SHOTS=$PWD/shots; cd main; python3 aws/ops/STAGED/ops_19600_explosive_proof.py $(cat ../args)
