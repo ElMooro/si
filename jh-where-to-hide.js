@@ -176,10 +176,12 @@
   /* ---------- 7. the test ---------- */
   function pair(t, k) { return t.crises.filter(function (x) { return x.rules && x.rules[k]; }); }
   function test() {
-    var r = S.rec, st = r.test.stock, say = [], v = pair(st, 'calm'), closed = v.filter(function (x) { return !crisis(x.id).open; }), won = closed.filter(function (x) { return x.rules.calm.med > x.all.med; }), covid = v.filter(function (x) { return x.id.slice(0, 7) === '2020-02'; })[0], late = r.chosen.stock;
-    say.push('<b>Yes, mostly. The calmest fifth of large stocks, picked on the day of the high, fell less than the middle stock in ' + won.length + ' of ' + closed.length + ' crises.</b>');
+    var r = S.rec, st = r.test.stock, say = [], v = pair(st, 'calm'), closed = v.filter(function (x) { return !crisis(x.id).open; }), won = closed.filter(function (x) { return x.rules.calm.med > x.all.med; }), covid = v.filter(function (x) { return x.id.slice(0, 7) === '2020-02'; })[0], late = r.chosen.stock, sx = {};
+    r.crises.forEach(function (c, k) { sx[c.id] = r.spx[k][0]; });
+    var beat = closed.filter(function (x) { return x.rules.calm.med > sx[x.id]; });
+    say.push('<b>' + (won.length > .7 * closed.length ? 'So far, yes.' : 'Not reliably.') + ' The calmest fifth of large stocks, picked on the day of the high, fell less than the middle stock in ' + won.length + ' of ' + closed.length + ' crises, and less than the S&amp;P 500 in ' + beat.length + '.</b>');
     if (late) say.push('The rule was chosen on the crises up to 2011. Since then its picks fell ' + num(late.late[late.rule]) + ' points less than the middle stock on average.');
-    if (covid) say.push('It nearly failed in Covid: the calm stocks lost ' + Math.abs(covid.rules.calm.med).toFixed(0) + '% against ' + Math.abs(covid.all.med).toFixed(0) + '%, and only ' + num(covid.rules.calm.less) + ' in 100 fell less than the S&amp;P 500. When everything is sold at once, only cash and Treasuries held.');
+    if (covid) say.push('It nearly failed in Covid: the calm stocks lost ' + Math.abs(covid.rules.calm.med).toFixed(0) + '% against ' + Math.abs(covid.all.med).toFixed(0) + '%, and only ' + num(covid.rules.calm.less) + ' in 100 fell less than the S&amp;P 500. When everything was sold at once, cash, Treasuries and the dollar held.');
     $('wh-test-read').innerHTML = say.map(function (x) { return '<p style="margin:0 0 6px;font-size:14px;line-height:1.55;max-width:1040px">' + x + '</p>'; }).join('');
     drawTest();
     var g = [['stock', 'Stocks'], ['stockfund', 'Stock ETFs'], ['fund', 'All ETFs']].filter(function (x) { return r.chosen[x[0]]; });
