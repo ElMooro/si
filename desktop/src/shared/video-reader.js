@@ -209,7 +209,7 @@
 
   window.__jhVideo = {
     start: function (id, opt) { S.id = id; S.opt = opt || {}; asked = Date.now(); watch(); timer = setInterval(function () { try { step(); } catch (e) { S.note = 'step: ' + (e && e.message); if (Date.now() - asked > 120000 && !sound) refuse('The video could not be read on this device.', 'step'); } }, 400); return true; },
-    look: function () { return JSON.stringify({ stage: S.stage, meta: S.meta, track: S.track, tracks: S.tracks.length, why: S.why, kind: S.kind || '', how: S.how || '', heard: Math.round(S.heard), length: S.length, waiting: pieces.length, note: S.note, segs: S.stage === 'done' ? S.segs : undefined, english: S.stage === 'done' && S.track ? { from: S.track.from || '', by: S.track.by || '' } : undefined }); },
+    look: function () { return JSON.stringify({ stage: S.stage, meta: S.meta, track: S.track, tracks: S.tracks.length, why: S.why, kind: S.kind || '', how: S.how || '', heard: Math.round(S.heard), length: S.length, waiting: pieces.length, note: S.note, play: sound && sound.v ? [sound.v.paused ? 'paused' : 'playing', 'ready ' + sound.v.readyState].join(', ') : '', segs: S.stage === 'done' ? S.segs : undefined, english: S.stage === 'done' && S.track ? { from: S.track.from || '', by: S.track.by || '' } : undefined }); },
     // the app makes room for something else on this computer: the video stands still and goes on from there
     hold: function (on) { S.held = !!on; if (on && sound) { sound.v.pause(); sound.push(); } return S.held; },
     take: function () { var q = pieces.shift(); return q ? JSON.stringify({ at: q.at, rate: RATE, speed: sound.speed, pcm: b64(q.pcm) }) : ''; },

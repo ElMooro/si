@@ -4,12 +4,12 @@
 import VIDEO from 'text:desktop/src/shared/video-reader.js';
 import LISTS from 'text:desktop/src/shared/playlist-reader.js';
 import inPage from 'desk/shared/in-page';
-import { LIST, NAMED, due, lists, names, saveOf, words, work } from 'desk/shared/list-work';
+import { LIST, NAMED, due, lists, names, pace, saveOf, words, work } from 'desk/shared/list-work';
 import { get, set, signal } from './store.js';
 import { native } from './native.js';
 import { token } from './auth.js';
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), MIN = 60000, REST = 100000;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), MIN = 60000;
 const q = (o) => native('tube', o), no = (kind, why) => ({ stage: 'refused', kind, why });
 export const at = signal(null);                                                                 // what the phone is reading now: { title } or null
 let chain = Promise.resolve(), can = null, turn = 0;
@@ -79,11 +79,10 @@ const settings = () => ({ ...HERE, ...get('tube', {}) });
 export async function start() {
   if (!(await able())) return; const b = get('tubeBegan'); if (b && !at.value) { set('tubeDid', b.what + ' closed'); set('tubeCut', { what: b.what, id: b.id }); set('tubeBegan', undefined); }
   const mine = ++turn, info = await native('info').catch(() => ({}));
-  const job = { videos, early: true, took: new Set(), log: () => {}, restMs: REST, call: async (m, body, query) => { const r = await ask(m, query, body); return { ok: r.status === 200, status: r.status, doc: r.doc }; },
+  const job = { videos, early: true, took: new Set(), log: () => {}, call: async (m, body, query) => { const r = await ask(m, query, body); return { ok: r.status === 200, status: r.status, doc: r.doc }; },
     mine: () => job.call('GET', undefined, `?app=${me()}&kind=phone&en=1&v=${encodeURIComponent(info.version || '')}&did=${encodeURIComponent(get('tubeDid', ''))}`),
-    // the rest between two videos is kept over a closed app, so opening it again and again does not make it faster
-    rest: async () => { set('tubeRest', Date.now() + REST + Math.random() * REST / 2); await rested(); } };
-  const rested = async () => { while (mine === turn && !document.hidden && Date.now() < Math.min(get('tubeRest', 0), Date.now() + 3 * MIN)) await sleep(2000); };
+    // how fast is kept over a closed app: up to five in a row after a pause, and no faster by opening it again and again
+    rest: async () => { const p = pace(get('tubePace'), Date.now()), till = Date.now() + p.wait; while (mine === turn && !document.hidden && Date.now() < till) await sleep(Math.min(2000, Math.max(50, till - Date.now()))); if (mine === turn && !document.hidden) set('tubePace', p.keep); } };
   const missed = new Set();
   while (mine === turn) {
     let soon = false;
@@ -100,7 +99,8 @@ export async function start() {
         const looks = () => (next ? names(job, next) : null);
         const some = async () => {
           const lap = doc && doc.seen && doc.seen.laptop, net = await q({ do: 'net' });
-          if (next && !next.pause && (!lap || Date.now() - lap.at > 15 * MIN) && (settings().data || !net.metered)) { await rested(); if (!document.hidden) { const n = await lists(job, next); did += n; soon = n > 0; } }
+          const may = settings().data || !net.metered; if (next && next.n && !may) set('tubeDid', 'wifi'); else if (get('tubeDid') === 'wifi') set('tubeDid', '');
+          if (next && !next.pause && (!lap || Date.now() - lap.at > 6 * MIN) && may) { if (!document.hidden) { const n = await lists(job, next); did += n; soon = n > 0; } }
         };
         // a link he just pasted comes at once; then the lists he added and their videos; a link that failed before comes after those, and so does what the last visit did not get to finish
         const first = (w) => !w.tried && !(cut && cut.id === w.id);

@@ -2,7 +2,7 @@
 // What a device of his does with the videos that wait for it: the same on his computer (main/videos.js) and on his phone (mobile/ui/src/lib/reader.js).
 // (Khalid, 2026-12-28: "my system keep extracting every video in that channel or playlist one by one until it does all of them")
 // q is the one at work: {videos: {find, list, read, state, room}, call(method, body, query), mine(), restMs, took: Set, log, rest?()}
-const ID = /^[A-Za-z0-9_-]{11}$/, LIST = /^(?:PL|UU|FL|OL)[A-Za-z0-9_-]{10,60}$/, NAMED = /^(?:@|c\/|user\/)[^\s/?#&<>"]{1,100}$/, PER_LOOK = 5, HOUR = 3600e3;
+const ID = /^[A-Za-z0-9_-]{11}$/, LIST = /^(?:PL|UU|FL|OL)[A-Za-z0-9_-]{10,60}$/, NAMED = /^(?:@|c\/|user\/)[^\s/?#&<>"]{1,100}$/, PER_LOOK = 5, HOUR = 3600e3, EVERY = 90e3, BURST = 5;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Which videos of the waiting list are taken now: not the ones that can never be read, and the others at most three times, hours apart.
 const NEVER = new Set(['private', 'members', 'age', 'words', 'address', 'refused', 'stopped']);
@@ -13,6 +13,13 @@ const words = (l) => { const t = l.track || {}, e = l.english || {}; return { la
 const saveOf = (v) => ({ id: v.meta.id, title: v.meta.title, channel: v.meta.channel, published: v.meta.published, seconds: v.meta.seconds, lang: v.lang, auto: v.auto, how: v.how, ...(v.translated ? { translated: v.translated, by: v.by } : {}), segs: v.segs });
 const work = (doc) => { const n = doc && doc.next; return n && !n.pause && (n.n || n.read.length || (n.look || []).length || (n.find || []).length) ? n : null; };
 
+// How fast: one video about every minute and a half in the long run, and up to five in a row after a pause. A short visit on the phone then brings five
+// and not one (his phone, 2026-12-30: opened twice, one video), and opening the app again and again makes it no faster. had: {n, at} as it was kept
+function pace(had, now = Date.now(), every = EVERY) {
+  const n = Math.min(BURST, had && had.at <= now + every * BURST ? had.n + Math.max(0, now - had.at) / every : BURST), wait = n >= 1 ? 0 : Math.max(0, had && had.at > now ? had.at - now : 0) + (1 - n) * every;
+  return { wait: Math.round(Math.max(3000, wait)), keep: { n: Math.max(0, n - 1), at: Math.round(now + wait) } };
+}
+
 // the names he typed and the lists he just added: he is waiting for these
 async function names(q, next) {
   const bot = async (r) => { if (r.kind !== 'bot') return false; await q.call('PUT', { hold: { why: r.why, ms: 6 * HOUR } }); next.pause = 1; return true; };
@@ -22,7 +29,7 @@ async function names(q, next) {
     // a phone is often put away before a long list is through: its first rows are kept at once, so that the next visit has something to do
     const p = await q.videos.list(l.id, l.known, q.early && !(l.known || []).length ? async (x) => { await put(x, { more: true }); if (x.as) l.id = x.as; next.fresh = true; } : null); q.did = p.stage === 'done' ? '' : 'list ' + p.kind; if (p.kind === 'net' || p.kind === 'stopped') return;
     // a channel's list is called "Uploads from …"; its own name is known already
-    if (p.stage === 'done') await put(p, p.part ? { part: true } : {}); else await q.call('PUT', { page: { id: l.id, why: p.why } });
+    if (p.stage === 'done') await put(p, { ...(p.part ? { part: true } : {}), ...(p.all > 0 ? { all: p.all } : {}) }); else await q.call('PUT', { page: { id: l.id, why: p.why } });
     if (await bot(p)) return;
     if (p.stage === 'done') next.fresh = true;
   }
@@ -33,12 +40,13 @@ async function names(q, next) {
 async function lists(q, next) {
   let n = 0, bad = 0, at = next.fresh ? null : next;
   for (let i = 0; i < PER_LOOK; i++) {
+    if (q.rest) await q.rest();
     if (!at) { const r = await q.mine(); at = r && r.ok ? r.doc.next : null; } if (!at || next.pause || at.pause) return n;
     const x = at.items.find((y) => !q.took.has(y.id)); at = null; if (!x) return n;
     if (q.videos.state().some((j) => !j.over && !j.checking)) return n;                        // he is writing out one himself
     if (x.listen && q.videos.room(true)) return n;
     const v = await q.videos.read(x.id, { listen: x.listen === true, low: true });
-    if (v.kind === 'net' || v.kind === 'stopped') return n;
+    if (v.kind === 'net' || v.kind === 'stopped') { q.did = 'video ' + v.kind; return n; } q.did = '';
     if (v.kind === 'bot') { await q.call('PUT', { hold: { why: v.why, ms: 6 * HOUR } }); return n; }
     if (v.stage === 'done') {
       const s = await q.call('PUT', { save: { ...saveOf(v), from: 'playlist' } }); bad = 0;
@@ -47,9 +55,10 @@ async function lists(q, next) {
       await q.call('PUT', { failed: x.id, why: v.why, kind: v.kind });
       if (['load', 'captions', 'stuck', 'step', 'advert'].includes(v.kind) && ++bad >= 2) { await q.call('PUT', { hold: { why: 'Two videos in a row did not open.', ms: 3 * HOUR } }); return n; }
     }
-    q.took.add(x.id); if (x.listen) return n;                                                  // that one took its whole length
-    await (q.rest ? q.rest() : sleep(q.restMs + Math.random() * q.restMs / 2));
+    // a list read a moment ago can still name it; later it may come again (he pressed Try again)
+    q.took.add(x.id); const t = setTimeout(() => q.took.delete(x.id), 10 * 60e3); if (t && t.unref) t.unref();
+    if (x.listen) return n;                                                  // that one took its whole length
   }
   return n;
 }
-module.exports = { ID, LIST, NAMED, PER_LOOK, due, saveOf, words, work, names, lists };
+module.exports = { ID, LIST, NAMED, PER_LOOK, due, saveOf, words, pace, sleep, work, names, lists };

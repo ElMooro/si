@@ -12,6 +12,8 @@
   function text(e) { return e ? (e.getAttribute('title') || e.textContent || '').replace(/\s+/g, ' ').trim() : ''; }
   function words(x) { return !x ? '' : typeof x === 'string' ? x : x.simpleText || x.content || (x.runs || []).map(function (q) { return q.text; }).join(''); }
   function secs(t) { return t.split(':').reduce(function (a, b) { return a * 60 + +b; }, 0); }
+  // the length stands in a small piece of its own, on or beside the picture
+  function long(row) { var t = /(?:^|\s)((?:\d+:)?\d{1,2}:\d\d)(?=\s|$)/, m = t.exec(row.textContent || ''); if (m) return m; var all = row.querySelectorAll('*'); for (var i = 0; i < all.length && i < 400; i++) if (!all[i].children.length && (m = /^\s*((?:\d+:)?\d{1,2}:\d\d)\s*$/.exec(all[i].textContent || ''))) return m; return null; }
   // every row links to its video with the playlist's own name in the address, however the row is drawn
   function take() {
     document.querySelectorAll('a[href*="/watch?"]').forEach(function (a) {
@@ -19,7 +21,7 @@
       var u; try { u = new URL(a.getAttribute('href'), location.href); } catch (e) { return; }
       var v = u.searchParams.get('v') || ''; if (u.searchParams.get('list') !== id || !/^[A-Za-z0-9_-]{11}$/.test(v)) return;
       var row = a.closest('ytd-playlist-video-renderer,ytm-playlist-video-renderer,yt-lockup-view-model,li') || a.parentElement, had = seen.get(v) || [v, '', '', 0];
-      var name = text(row.querySelector('#video-title,h3 a,h3')) || (a.children.length ? '' : text(a)), by = text(row.querySelector('ytd-channel-name a,a[href^="/@"],a[href^="/channel/"]')), m = /(?:^|\s)((?:\d+:)?\d{1,2}:\d\d)(?=\s|$)/.exec(row.textContent || '');
+      var name = text(row.querySelector('#video-title,h3 a,h3')) || (a.children.length ? '' : text(a)), by = text(row.querySelector('ytd-channel-name a,a[href^="/@"],a[href^="/channel/"]')), m = had[3] ? null : long(row);
       if (!had[1] && name) had[1] = name.slice(0, 300); if (!had[2] && by) had[2] = by.slice(0, 200); if (!had[3] && m) had[3] = secs(m[1]);
       if (row.querySelector('a[href*="/watch?"]')) { seen.set(v, had); if (had[1] && had[3]) a.__jhDone = true; }   // thousands of rows: a finished one is not read again
     });
@@ -30,10 +32,10 @@
     if (seen.size > n) { n = seen.size; grew = now; }
     var bot = robot(); if (bot) return bot;
     if (!n && (/does not exist|private|unviewable/i.test(says) || now - since > 30000)) return { stage: 'refused', kind: 'shut', why: 'YouTube does not show this playlist to everyone. Set it to Unlisted or Public there, or connect YouTube.' };
-    var title = document.title.replace(/^\(\d+\)\s*/, '').replace(/\s+-\s+YouTube$/, ''), done = function (part) { return { stage: 'done', n: n, part: part, title: title, items: Array.from(seen.values()).slice(0, MOST) }; };
-    if (known.length && known.filter(function (k) { return seen.has(k); }).length >= Math.min(5, known.length)) return done(true);
+    var all = 0, title = document.title.replace(/^\(\d+\)\s*/, '').replace(/\s+-\s+YouTube$/, ''), done = function (part) { return { stage: 'done', n: n, all: all, part: part, title: title, items: Array.from(seen.values()).slice(0, MOST) }; };
     // the page says how many there are: while some are still to come, a slow answer is waited for
-    var m = /([\d.,]+)\s+videos/i.exec((document.querySelector('ytd-playlist-header-renderer,yt-page-header-renderer,ytd-playlist-sidebar-renderer') || {}).textContent || ''), all = m ? +m[1].replace(/\D/g, '') : 0;
+    var m = /([\d.,]+)\s+videos/i.exec((document.querySelector('ytd-playlist-header-renderer,yt-page-header-renderer,ytd-playlist-sidebar-renderer') || {}).textContent || ''); all = m ? +m[1].replace(/\D/g, '') : 0;
+    if (known.length && known.filter(function (k) { return seen.has(k); }).length >= Math.min(5, known.length)) return done(true);
     if (n && (now - grew > (window.__jhListQuick || (all > n ? 25000 : 8000)) || n >= MOST)) return done(false);
     window.scrollTo(0, document.documentElement.scrollHeight);
     return { stage: 'reading', n: n, all: all };

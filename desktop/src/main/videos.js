@@ -11,7 +11,7 @@ const fs = require('fs');
 const { Readable } = require('stream');
 const { ModelFiles } = require('./modelfiles');
 const Check = require('../shared/transcript-check.js');
-const { ID, LIST, NAMED, due, saveOf, words, work, names, lists } = require('../shared/list-work.js');
+const { ID, LIST, NAMED, due, saveOf, words, pace, work, names, lists } = require('../shared/list-work.js');
 const inPage = require('../shared/in-page.js');
 
 const YT = /(^|\.)(youtube\.com|youtube-nocookie\.com|ytimg\.com|googlevideo\.com|google\.com|gstatic\.com|ggpht\.com|googleapis\.com|doubleclick\.net)$/;
@@ -139,7 +139,7 @@ class Videos {
     return p;
   }
   async page(at, known = []) {
-    const w = this.window(this.youtube()), js = (s) => w.webContents.executeJavaScript(s, true); let failed = '', fault = '', start = Date.now(), seen = start, n = -1, grew = start;
+    const w = this.window(this.youtube()), js = (s) => within(w.webContents.executeJavaScript(s, true), 40000); let failed = '', fault = '', start = Date.now(), seen = start, n = -1, grew = start;
     w.webContents.on('will-navigate', (e, url) => { try { if (!YT.test(new URL(url).hostname)) e.preventDefault(); } catch (x) { e.preventDefault(); } });
     w.webContents.on('did-fail-load', (e, code, text, u, main) => { if (main && code !== -3) failed = text || String(code); });
     try {
@@ -159,7 +159,7 @@ class Videos {
   }
   async run(job, opt, say) {
     say({ stage: 'opening' });
-    const w = this.window(this.youtube()), js = (s) => w.webContents.executeJavaScript(s, true);
+    const w = this.window(this.youtube()), js = (s) => within(w.webContents.executeJavaScript(s, true), 40000);
     w.webContents.on('will-navigate', (e, url) => { try { if (!YT.test(new URL(url).hostname)) e.preventDefault(); } catch (x) { e.preventDefault(); } });
     const url = 'https://www.youtube.com/watch?v=' + job.id + '&hl=en';
     let writer = null, last = null, held = false; const kept = { segs: [], second: [], by: '', lang: '', note: '' };
@@ -204,7 +204,7 @@ class Videos {
         }
         if (held) { held = false; await js('__jhVideo.hold(false)'); since = Date.now(); continue; }
         const mark = last.stage + last.heard;
-        if (mark !== seen) { seen = mark; since = Date.now(); } else if (Date.now() - since > 300000) return over(slept ? { stage: 'refused', kind: 'net', why: 'This computer slept while the video played.' } : { stage: 'refused', kind: 'stuck', why: 'The video stopped playing on this computer.' });
+        if (mark !== seen) { seen = mark; since = Date.now(); } else if (Date.now() - since > 300000) return over(slept ? { stage: 'refused', kind: 'net', why: 'This computer slept while the video played.' } : { stage: 'refused', kind: 'stuck', why: 'The video stopped playing on this computer.' + (last.length ? ` It stood at ${Math.round(last.heard)} of ${Math.round(last.length)} seconds${last.stage === 'advert' ? ', in an advert' : ''}${last.play ? ' (' + last.play + ')' : ''}.` : '') });
         if (last.stage === 'listening' || last.stage === 'heard' || writer) {
           if (!writer) { writer = await this.openWriter(); await writer.call('warm'); tick = Date.now(); }
           for (;;) { const p = await js('__jhVideo.take()'); if (!p) break; await writer.call('add', p); }
@@ -241,26 +241,27 @@ class Videos {
   }
 }
 
+const within = (p, ms) => new Promise((ok, no) => { const t = setTimeout(() => no(new Error('no answer')), ms); Promise.resolve(p).then((r) => { clearTimeout(t); ok(r); }, (e) => { clearTimeout(t); no(e); }); });
 function keep(k, r) { if (r.segs) { k.segs.push(...r.segs); k.second.push(...(r.second || [])); k.by = k.by === 'whisper' ? k.by : r.by || k.by; k.lang = k.lang || r.lang || ''; if (r.translated) k.translated = r.translated; k.note = k.note || r.note || ''; } return k; }
 
 // The list a phone (or a page closed too early) left behind: looked at every few minutes through one of the site's own open pages,
 // which is where the owner's sign-in lives. exec(js) runs in such a page.
 class VideoQueue {
-  constructor({ videos, exec, log, session = async () => null, everyMs = 10 * 60 * 1000, freeGb = () => 99, away = () => false, diskGb = () => 99, settleMs = 8000, restMs = 75 * 1000, version = '' }) { this.restMs = restMs; this.version = version; this.took = new Set(); Object.assign(this, { videos, exec, log, session, everyMs, freeGb, away, diskGb, settleMs }); this.busy = false; this.own = null; this.pc = require('crypto').randomBytes(4).toString('hex'); this.told = ''; this.toldAt = 0; }
-  start() { this.first = setTimeout(() => this.look(), 60 * 1000); this.timer = setInterval(() => this.look(), this.everyMs); }
+  constructor({ videos, exec, log, session = async () => null, everyMs = 5 * 60 * 1000, freeGb = () => 99, away = () => false, diskGb = () => 99, settleMs = 8000, restMs = 90 * 1000, awake = () => {}, version = '' }) { this.awake = awake; this.paced = null; this.sinceEar = 0; this.restMs = restMs; this.version = version; this.took = new Set(); Object.assign(this, { videos, exec, log, session, everyMs, freeGb, away, diskGb, settleMs }); this.busy = false; this.own = null; this.pc = require('crypto').randomBytes(4).toString('hex'); this.told = ''; this.toldAt = 0; }
+  start() { this.first = setTimeout(() => this.look(), 25 * 1000); this.timer = setInterval(() => this.look(), this.everyMs); }
   stop() { clearTimeout(this.first); clearInterval(this.timer); }
   async call(method, body, query = '') {
     const now = Date.now() / 1000, own = () => (this.own && this.own.expires_at > now + 60 ? this.own.access_token : '');
     const ask = (token) => this.exec(`(${api.toString()})(${JSON.stringify(method)},${JSON.stringify(body === undefined ? null : body)},${JSON.stringify(token)},${JSON.stringify(query)})`);
-    const r = await ask(own());
+    const r = await within(ask(own()), 45000).catch(() => null);                                // a page that never answers must not stop the lists for good
     if (!r || r.ok || (r.status !== 0 && r.status !== 401)) return r;
     this.own = await this.session();
-    return own() ? ask(own()) : r;
+    return own() ? within(ask(own()), 45000).catch(() => null) : r;
   }
   // the list as his devices ask for it: the store then knows this computer is awake, and gives two of them different videos
   mine() { return this.call('GET', undefined, `?app=${this.pc}&kind=laptop&en=1&v=${encodeURIComponent(this.version)}${this.did ? '&did=' + encodeURIComponent(this.did) : ''}`); }
   async look() {
-    if (this.busy) { this.again = true; return 0; } this.busy = true; let n = 0;
+    if (this.busy) { this.again = true; return 0; } this.busy = true; clearTimeout(this.on); let n = 0, more = false;
     try {
       const r = await this.mine();
       if (r && r.ok) this.videos.better = r.doc.better === true;
@@ -272,17 +273,23 @@ class VideoQueue {
       // one video he pasted himself is checked against its sound, then his playlists go on; a playlist's own videos are checked once all its words are in
       const next = work(doc);
       if (next) await names(this, next);
-      if (doc) await this.checks(doc, !!next);
-      if (next) n += await lists(this, next);
+      this.awake(!!(next && r.doc.awake));
+      // His lists come first. The check against the sound takes as long as the video itself: standing before the lists it used up every short visit
+      // (his laptop, 2026-12-29 and 30: twelve minutes open, no video of the channel). It has its turn after every fifteen of them, and when they are done.
+      let m = 0; if (next) { m = await lists(this, next); n += m; this.sinceEar += m; }
+      if (doc && (!m || this.sinceEar >= 15)) { this.sinceEar = 0; await this.checks(doc, !!m); } else if (doc) await this.checks(doc, true, false);
+      more = m > 0;
     } catch (e) { this.log(`video list ${e && e.message}`); }
-    this.busy = false; if (this.again) { this.again = false; setTimeout(() => this.look(), 500); } return n;
+    this.busy = false; if (this.again) { this.again = false; setTimeout(() => this.look(), 500); } else if (more && this.restMs) this.on = setTimeout(() => this.look(), 5000); return n;
   }
   // Is it written down right? First what needs no listening (does the text reach over the whole video, terms with a known spelling),
   // for every video; then one video is listened to and compared, when the larger model is there to do it.
-  async checks(doc, soon = false) {
+  // as fast as list-work.js says, over all of the lists
+  async rest() { if (!this.restMs) return; const p = pace(this.paced, Date.now(), this.restMs); this.paced = p.keep; await sleep(p.wait); }
+  async checks(doc, soon = false, listen = true) {
     const all = (doc && doc.videos) || [], todo = doc && doc.todo;
     for (const v of todo ? todo.check.map((id) => ({ id })) : all.filter((x) => !x.check).slice(0, 40)) { const d = await this.call('GET', undefined, '?id=' + v.id); if (d && d.ok) await this.call('PUT', { check: quickCheck(d.doc) }); }
-    const v = this.videos.better && unchecked(todo ? todo.ear : all)[0]; if (!v || (soon && v.from)) return;
+    const v = listen && this.videos.better && unchecked(todo ? todo.ear : all)[0]; if (!v || (soon && v.from)) return;
     const w = doc.work; if (w && w.pc && w.pc !== this.pc && w.stage !== 'waiting' && Date.now() - w.at < 10 * 60000) return;   // another computer of his is at it
     const wait = (why) => this.tell({ id: v.id, stage: 'waiting', why });
     if (this.diskGb() < 3) return wait('disk');

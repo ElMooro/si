@@ -2,7 +2,7 @@
 // JustHodl desktop app — main process.
 // Layout: [sidebar | tabs (WebContentsView per page)] under a top bar, status bar at the bottom.
 // The chart (chart.html) is the first tab and the home of the app; chart desks open inside it.
-const { app, BrowserWindow, WebContentsView, ipcMain, session, Menu, shell, Notification, nativeTheme, net, dialog, desktopCapturer, clipboard, ClipboardItem, powerMonitor, safeStorage } = require('electron');
+const { app, BrowserWindow, WebContentsView, ipcMain, session, Menu, shell, Notification, nativeTheme, net, dialog, desktopCapturer, clipboard, ClipboardItem, powerMonitor, powerSaveBlocker, safeStorage } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -858,6 +858,8 @@ function wireVideos() {
 }
 
 // ---------- the coding AI's practice on this computer (coding.js); its switch is on the My AI model page and in the app's menu ----------
+let staying = null;
+function keepAwake(on) { const want = !!on && !powerMonitor.isOnBatteryPower(); if (want && staying === null) staying = powerSaveBlocker.start('prevent-app-suspension'); else if (!want && staying !== null) { powerSaveBlocker.stop(staying); staying = null; } }
 let coding = null, battery = { on: false, level: null };
 async function readBattery() {   // Windows tells a window how full the battery is; a computer without one counts as plugged in
   battery.on = powerMonitor.isOnBatteryPower();
@@ -1075,7 +1077,10 @@ app.whenReady().then(async () => {
     exec: (js) => { const t = chartPage(); return t ? t.view.webContents.executeJavaScript(js, true) : null; },
     // the chart holds no sign-in, or an old one: this allowed computer gets one from the door, for this list alone
     session: doorSession,
+    // only while a list is at work, the charger is in and he said so on the Brain page; a shut lid sleeps all the same
+    awake: keepAwake,
   });
+  powerMonitor.on('resume', () => setTimeout(() => videoQueue.look(), 15000)); powerMonitor.on('on-battery', () => keepAwake(false)); powerMonitor.on('on-ac', () => videoQueue.look());
   youtube = new YouTube({ fetch: (u, o) => net.fetch(u, { ...o, credentials: 'omit' }), call: (m, b) => videoQueue.call(m, b), open: (u) => shell.openExternal(u), log });
   wireVideos();
   if (process.env.JH_E2E !== '1') videoQueue.start();

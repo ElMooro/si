@@ -71,13 +71,22 @@ export function waits(q, now, next) {
 }
 // how long the ticked ones take: about 25 videos an hour, with a rest between them; and which of his devices is at it
 export function toGo(d, now) {
-  const seen = d.lists.filter((l) => l.on).reduce((n, l) => n + (l.left || 0), 0), by = d.seen || {}, on = Object.keys(by).filter((k) => now - by[k].at < 15 * 60000);
-  if (!seen) return !d.lists.some((l) => l.on && !l.kept && !l.tried) ? '' : on.length ? `Your ${on[0]} reads the list now. That can take a few minutes for a big channel.` : by.phone ? `${/^\w+ net/.test(by.phone.did || '') ? 'Your phone could not reach YouTube' : /^\w/.test(by.phone.did || '') ? 'Your phone began, but JustHodl was closed before it was done' : 'JustHodl was last open on your phone'}, ${new Date(by.phone.at).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} Central. Leave it open on the screen for about two minutes, or open the newest version on your computer.` : 'The list is read as soon as JustHodl 2.0.49 or newer is open on your phone, or the newest one on your computer.';
-  if (d.pause > now) return `YouTube asked for a break. JustHodl goes on by itself in ${Math.max(1, Math.round((d.pause - now) / 3600000))} h.`;
-  const h = Math.ceil(seen / 25), last = [['laptop', by.laptop], ['phone', by.phone]].filter((x) => x[1]).sort((a, b) => b[1].at - a[1].at)[0];
-  return `${seen.toLocaleString('en-US')} ${seen === 1 ? 'video' : 'videos'} to go, about ${h === 1 ? 'an hour' : h < 48 ? h + ' hours' : Math.ceil(h / 24) + ' days'} with JustHodl open on your ${by.phone ? 'computer or phone' : 'computer'}. Untick one to stop it.` +
-    (!last ? '' : now - last[1].at < 15 * 60000 ? ` Your ${last[0]} is at it now.` : ` It was last open on your ${last[0]} ${new Date(last[1].at).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} Central.`);
+    const left = d.lists.filter((l) => l.on).reduce((n, l) => n + (l.left || 0), 0), by = d.seen || {}, on = Object.keys(by).filter((k) => now - by[k].at < 10 * 60000), when = (t) => new Date(t).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' Central';
+    if (!left) return !d.lists.some((l) => l.on && !l.kept && !l.tried) ? '' : on.length ? `Your ${on[0]} reads the list now. That can take a few minutes for a big channel.` : by.phone ? `${/^\w+ net/.test(by.phone.did || '') ? 'Your phone could not reach YouTube' : /^wifi/.test(by.phone.did || '') ? 'Your phone waits for Wi-Fi' : /^\w/.test(by.phone.did || '') ? 'Your phone began, but JustHodl was closed before it was done' : 'JustHodl was last open on your phone'}, ${when(by.phone.at)}. Leave it open on the screen for about two minutes, or open the newest version on your computer.` : 'The list is read as soon as JustHodl 2.0.49 or newer is open on your phone, or the newest one on your computer.';
+    if (d.pause > now) return `YouTube asked for a break. JustHodl goes on by itself in ${Math.max(1, Math.round((d.pause - now) / 3600000))} h.`;
+    const h = Math.ceil(left / 35), last = [['laptop', by.laptop], ['phone', by.phone]].filter((x) => x[1]).sort((a, b) => b[1].at - a[1].at)[0];
+    return `${left.toLocaleString('en-US')} ${left === 1 ? 'video' : 'videos'} to go, about ${h === 1 ? 'an hour' : h < 48 ? h + ' hours' : Math.ceil(h / 24) + ' days'} with JustHodl open on your ${by.phone ? 'computer or phone' : 'computer'}. Untick one to stop it.` +
+      (!last ? '' : now - last[1].at < 10 * 60000 ? (/^wifi/.test(last[1].did || '') ? ' Your phone waits for Wi-Fi.' : ` Your ${last[0]} is at it now.`) : ` Nothing moves right now: it was last open on your ${last[0]} ${when(last[1].at)}. It goes on where it stopped as soon as you open it.`);
 }
+// what did not work, in a few words: "7 tried, again later: It came in another language."
+export function trouble(l) {
+    const n = (l.whys || []).map((w) => w[1].toLocaleString('en-US') + '× ' + w[0].replace(/\.$/, '')), out = [];
+    if (l.said > l.kept) out.push(`YouTube counts ${l.said.toLocaleString('en-US')} videos and shows ${l.kept.toLocaleString('en-US')}; the others are usually private or deleted`);
+    if (n.length) out.push('Did not work: ' + n.join('; ')); if (l.listen) out.push(l.listen.toLocaleString('en-US') + ' without captions, listened to on your computer at the end');
+    return out.length ? out.join('. ') + '.' : '';
+}
+// the newest one that is in, so that he sees it move
+export function newest(l, now) { const m = l.last ? Math.round((now - l.last.at) / 60000) : 0; return !l.last ? '' : `Last saved ${m < 2 ? 'just now' : m < 60 ? m + ' minutes ago' : m < 120 ? 'an hour ago' : m < 2880 ? Math.round(m / 60) + ' hours ago' : Math.round(m / 1440) + ' days ago'}: “${l.last.title}”${l.day ? `. ${l.day} in the last 24 hours` : ''}`; }
 export const SAYS = { done: 'In your brain', waiting: 'Waiting', later: 'Tried, again later', listen: 'No captions: listened to at the end', failed: 'Can’t be read', gone: 'Private or deleted on YouTube' };
 // Google's own page is a dead end when his address is not on the list of testers: nothing comes back to the app, so it says this after a press
 export const BLOCKED = 'Did Google say access is blocked? Your own Google project only lets in the Gmail addresses on its list of test users. Add yours there once, then press Connect YouTube again.';

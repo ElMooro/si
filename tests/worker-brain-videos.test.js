@@ -244,3 +244,30 @@ test('a translated video says so in its note, and is not held against its sound'
   assert.match(n.text, /, translated into English from Spanish\. What the video says/); assert.equal(n.words_from, "YouTube's English translation of a video in Spanish"); assert.equal(n.about.translated, 'es'); assert.equal(n.doubt, undefined);
   await put(env, { save: { ...V, id: 'ears0000001', translated: 'es', how: 'listened', lang: 'en', segs: segs(5) } }); const e = (await m.videoNotes(env, 'me')).find((x) => x.video === 'ears0000001'); assert.match(e.words_from, /^translated from its sound on his computer, a video in Spanish/); assert.ok(e.doubt.length && e.doubt.every((d) => e.text.includes(d)), 'a rough translation by ear is there to read, and not to learn from'); assert.deepEqual((await ask(env, 'GET', '', { q: PC })).doc.todo.ear, []);
 });
+// ---------- a whole list from the first video to the last (Khalid, 2026-12-30: "check to see the youtube extractor is working for playlists") ----------
+test('a list of 60 and one of 3, with the app closed again and again and two devices at once: each video once, none skipped, title first, in English', async () => {
+  const { VideoQueue } = require('../desktop/src/main/videos.js'), env = { USER_DATA: kvList() }, saves = [], order = []; let clock = 1e12, looks = 0;
+  const L = ['PLlonglonglong1', 'PLshortshort123'], all = [...rows('f', 1, 60), ...rows('g', 1, 3)], kind = { [vid('f', 7)]: 'private', [vid('f', 9)]: 'silent', [vid('f', 11)]: 'load' };
+  for (const [i, id] of L.entries()) { await put(env, { addlist: id }); await put(env, { page: { id, title: 'List ' + i, items: i ? all.slice(60) : all.slice(0, 60), all: i ? 3 : 62 } }); }
+  const device = (pc) => {                                                                     // a fresh start of the app: nothing of the last run is known to it
+    const q = new VideoQueue({ log: () => {}, exec: () => null, restMs: 0, version: '2.0.999', videos: { claim() {}, room: () => '', state: () => [], better: false, list: async (id) => ({ stage: 'done', title: 'x', all: id === L[0] ? 62 : 3, items: id === L[0] ? all.slice(0, 60) : all.slice(60) }),
+      read: async (id, o) => { looks++; clock += 6e4; if (looks % 7 === 0) return { stage: 'refused', kind: 'stopped', why: 'Stopped.' };   // closed in the middle
+        const k = kind[id]; if (k === 'load' && !order.includes(id)) { order.push(id); return { stage: 'refused', kind: k, why: 'It did not open.' }; } if (k === 'private' || (k === 'silent' && !o.listen)) return { stage: 'refused', kind: k, why: k };
+        return { stage: 'done', meta: { id, title: 'Title of ' + id, channel: 'Chan', published: '', seconds: 60 }, lang: 'en', auto: true, how: o.listen ? 'listened' : 'captions', segs: segs(5) }; } } });
+    q.pc = pc; q.call = async (me, b, query) => { if (b && b.save) saves.push(b.save.id); const r = await ask(env, me, b ? JSON.stringify(b) : '', { q: query || '', now: () => clock }); return { ok: r.status === 200, status: r.status, doc: r.doc }; }; return q;
+  };
+  for (let i = 0; i < 40; i++) { if (i % 3 === 0) await Promise.all([device('aaaaaaa1').look(), device('bbbbbbb2').look()]); else await device('aaaaaaa1').look(); clock += i === 20 ? 13 * 3600e3 : 6e4; }
+  const lists = (await ask(env, 'GET', '', { q: '?lists=1', now: () => clock })).doc.lists;
+  assert.deepEqual(lists.map((l) => [l.kept, l.done, l.left, l.failed]), [[60, 59, 0, 1], [3, 3, 0, 0]]); assert.equal(new Set(saves).size, 62); assert.ok(saves.indexOf(vid('f', 9)) > 55, 'the one without captions comes last');
+  assert.equal(lists[0].said, 62); assert.deepEqual(lists[0].whys, [['private', 1]]); assert.match(lists[0].last.title, /^Title of /); assert.ok(lists[0].day > 0);
+  const m = await load(), notes = []; let at = '0'; for (let i = 0; i < 9; i++) { const r = (await ask(env, 'GET', '', { q: '?notes=' + at })).doc; notes.push(...r.notes); if (r.next === null || r.next === undefined) break; at = String(r.next); }
+  assert.equal(notes.length, 62, 'one entry a video, also when both devices sent it'); assert.equal(new Set(notes.map((n) => n.video)).size, 62); assert.ok(notes.every((n) => n.text.split('\n')[0] === 'Title of ' + n.video && m.english(n.text)));
+});
+test('fewer rows than YouTube counts: what was found before stays and the whole list is read again, twice at most; Try again and the laptop\'s switch', async () => {
+  const env = { USER_DATA: kvList() }, H = 3600e3, id = 'PLabcdefghij123', at = (t) => ({ now: () => t }), next = async (t) => (await ask(env, 'GET', '', { q: PC, ...at(t) })).doc.next;
+  await put(env, { addlist: id }, at(1e9)); await put(env, { page: { id, title: 'x', items: rows('f', 1, 100), all: 250 } }, at(1e9)); assert.equal((await next(1e9 + 2 * H)).look.length, 0); const l1 = (await next(1e9 + 4 * H)).look; assert.deepEqual([l1.length, l1[0].known], [1, []], 'from the start, not only its newest');
+  await put(env, { page: { id, title: 'x', items: rows('f', 90, 111), all: 250 } }, at(1e9 + 4 * H)); assert.equal((await next(1e9 + 4 * H)).n, 200, 'nothing found before is lost'); assert.equal((await next(1e9 + 8 * H)).look.length, 1);
+  await put(env, { page: { id, title: 'x', items: rows('f', 1, 200), all: 250 } }, at(1e9 + 8 * H)); assert.equal((await next(1e9 + 12 * H)).look.length, 0, 'the rest is private or deleted'); assert.ok((await next(1e9 + 30 * H)).look[0].known.length > 0);
+  for (const [n, k] of [[1, 'private'], [2, 'load']]) await put(env, { failed: vid('f', n), kind: k, why: k }, at(1e9)); let d = (await ask(env, 'GET', '', { q: '?lists=1', ...at(1e9) })).doc; assert.deepEqual([d.lists[0].failed, d.lists[0].later, d.awake], [1, 1, false]); assert.equal(d.lists[0].whys.length, 2);
+  assert.deepEqual(await put(env, { awake: true }).then((r) => r.doc.awake), true); d = (await put(env, { retry: id }, at(1e9))).doc; assert.deepEqual([d.lists[0].failed, d.lists[0].later, d.lists[0].left, d.awake], [0, 0, 200, true]); assert.equal((await put(env, { retry: 'PLnotthere1234' })).status, 400);
+});
