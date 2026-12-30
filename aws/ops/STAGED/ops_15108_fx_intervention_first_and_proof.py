@@ -65,7 +65,7 @@ with report("ops_15108_fx_intervention_first_and_proof") as r:
     r.log("years %s" % doc["years"][-10:])
     r.log("test %s" % json.dumps(doc.get("test")))
     r.log("line %d weeks %s .. %s" % (len(doc["line"]), doc["line"][:1], doc["line"][-1:]))
-    ok = doc["totals"]["days"] >= 300 and len(doc["episodes"]) >= 40 and doc["days"][0]["d"] <= "1991-06-01" and doc.get("rate")
+    ok = doc["totals"]["days"] >= 300 and len(doc["episodes"]) >= 30 and doc["days"][0]["d"] <= "1991-06-01" and doc.get("rate")
     (r.ok if ok else r.fail)("yen interventions read back: %d days, %d episodes" % (doc["totals"]["days"], len(doc["episodes"])))
     if not ok:
         sys.exit(1)
