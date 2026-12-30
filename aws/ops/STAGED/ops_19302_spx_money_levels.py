@@ -84,6 +84,16 @@ def main():
         if not (m["rows"] and m["rows"][-1][ix["cov"]] >= 460 and len(m.get("shiller") or []) > 1800):
             fails.append("money covers too few companies")
 
+        have = B.get_json(s3, SX.LEVELS, {}) or {}
+        if have.get("version") == SX.VERSION and len(have.get("rows") or []) > 7000:                     # counted already: only the daily way of adding is tried
+            r.log("the daily way: money %s; levels %s" % (json.dumps(SX.money(s3)), json.dumps(SX.refresh_levels(s3))))
+            out = seal(json.dumps({"z": base64.b64encode(gzip.compress(json.dumps({"money": B.get_json(s3, SX.MONEY, {}), "levels": B.get_json(s3, SX.LEVELS, {})}).encode())).decode()}), CERT)
+            r.lines += ["<!-- SEALED", out if isinstance(out, str) else out.decode(), "SEALED-END -->"]
+            if fails:
+                r.fail("; ".join(fails))
+                sys.exit(1)
+            r.ok("money again, levels kept")
+            return
         t0 = time.time()
         days = SB.bank_days(s3, "1997")
         tk = SX.tickers(s3)

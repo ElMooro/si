@@ -214,6 +214,16 @@ def daily_days(s3, first):
     return sorted(k.rsplit("/", 1)[1][:10] for k in keys if k.endswith(".json.gz"))
 
 
+def steady(series, day):
+    """One company's market value on a day, unless the vendor's share count slipped: a value over two and a half times the middle of the
+    half year around it, for a company that is over 1% of the index, is replaced by that middle (one such, spring 2004)."""
+    i = bisect.bisect_left(series, (day,))
+    m = series[i][1]
+    near = sorted(x for _, x in series[max(0, i - 13):i + 14])
+    mid = near[len(near) // 2]
+    return (m, mid) if m > 2.5 * mid and len(near) >= 8 else (m, None)
+
+
 def money(s3, from_scratch=False, get=read_shiller):
     """Adds the weeks after the last finished one (all of them from scratch) and writes the document. Returns counts only."""
     old = B.get_json(s3, MONEY, {}) or {}
@@ -222,7 +232,9 @@ def money(s3, from_scratch=False, get=read_shiller):
         return {"added": 0, "note": "waiting for the history to be put in place"}
     keep = rows[:-2]                                                # the last two weeks again: late filers, the running week
     last = keep[-1][0] if keep else "1997-12-01"
-    want = [d for d in week_ends(daily_days(s3, last)) if d > last]
+    ends = week_ends(daily_days(s3, "%d" % (int(last[:4]) - 1)))
+    want = [d for d in ends if d > last]
+    before = [d for d in ends if d <= last][-13:]                              # only to know what each company was worth until then
     sp = B.get_json(s3, "sharadar-bank/sp500.json", {}) or {}
     mem, tk = SB.members_by_day(sp, want), tickers(s3)
     names = sorted(set().union(*mem.values())) if mem else []
@@ -230,17 +242,33 @@ def money(s3, from_scratch=False, get=read_shiller):
         tl = dict(zip(names, ex.map(lambda t: timeline(B.get_json(s3, "sharadar-bank/sf1/t/%s.json.gz" % t.replace("/", "_"), {}) or {}), names)))
     i, fin = B.DAILY_COLS.index("marketcap"), {t for t in names if (tk.get(t) or {}).get("fin")}
 
-    def one(d):
+    def values(d):
         doc = B.get_json(s3, B.day_key("daily", d), {}) or {}
-        return money_row(d, mem[d], tl, {t: doc[t][i] for t in mem[d] if t in doc}, fin)
+        return {t: doc[t][i] for t in names if t in doc and isinstance(doc[t][i], (int, float))}
     with ThreadPoolExecutor(12) as ex:
-        new = [r for r in ex.map(one, want) if r[2]]
+        mv = dict(zip(before + want, ex.map(values, before + want)))
+    series, fixed = {}, 0
+    for d in before + want:
+        for t, m in mv[d].items():
+            series.setdefault(t, []).append((d, m))
+    new = []
+    for d in want:
+        total = sum(mv[d].get(t, 0) for t in mem[d])
+        for t in mem[d]:
+            if mv[d].get(t, 0) > 0.01 * total:
+                m, mid = steady(series[t], d)
+                if mid is not None:
+                    mv[d][t] = mid
+                    fixed += 1
+        row = money_row(d, mem[d], tl, mv[d], fin)
+        if row[2]:
+            new.append(row)
     out = keep + new
     sh = get(old.get("shiller"))
     B.put_json(s3, MONEY, {"engine": "justhodl-sharadar-bank", "module": "sharadar_index", "version": VERSION, "as_of": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                            "note": "JustHodl's sums and ratios over the S&P 500 members of each day, from reports as first filed (Sharadar, personal use). Money in $ millions, last four quarters. Fields ending in x leave out banks and insurers. shiller = [month, price, 12-month earnings, 12-month dividend, ten-year P/E].",
                            "cols": MCOLS, "first": out[0][0] if out else None, "last": out[-1][0] if out else None, "rows": out, "shiller": sh}, public=True)
-    return {"weeks": len(out), "added": len(new), "last": out[-1][0] if out else None, "covered_last": out[-1][2] if out else 0, "shiller": len(sh)}
+    return {"weeks": len(out), "added": len(new), "last": out[-1][0] if out else None, "covered_last": out[-1][2] if out else 0, "values_mended": fixed, "shiller": len(sh)}
 
 
 # ------------------------------------------------------------------------------------------------ how high or low the members stand

@@ -235,6 +235,8 @@ class Bank(unittest.TestCase):
         self.assertEqual((v["evx"], v["bb"], v["loss"]), (13.5, 240, 0))
         self.assertEqual(row("2026-02-10")["ni"], 700)
         self.assertEqual(SX.money_row("2024-01-05", {"A"}, {"A": a}, {"A": 1.0}, set())[2], None)
+        w = [("2004-%02d-%02d" % (1 + i // 4, 1 + 7 * (i % 4)), 100.0 if i not in (20, 21) else 900.0) for i in range(40)]
+        self.assertEqual((SX.steady(w, w[20][0]), SX.steady(w, w[5][0])), ((900.0, 100.0), (100.0, None)))     # a slipped share count, a good week
         self.assertEqual(SX.week_ends(["2026-12-24", "2026-12-28", "2026-12-29", "2026-12-23"]), ["2026-12-24", "2026-12-29"])
         self.assertEqual(SX.shiller("Date,SP500,Dividend,Earnings,PE10\n2026-12-01,7405.98,,,38.33\n"), [["2026-12", 7405.98, None, None, 38.33]])
 
