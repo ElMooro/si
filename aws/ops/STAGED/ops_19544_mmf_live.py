@@ -41,7 +41,7 @@ CYEZ
 """
 B, FN = "justhodl-dashboard-live", "justhodl-money-fund-flows"
 RUN = False
-LOCAL = {"/institutional-money.html": "text/html", "/jh-institutional-money.js": "application/javascript", "/jh-money-funds.js": "application/javascript"}      # shown from this checkout before the site has them; {} = the live site alone
+LOCAL = {}
 READY = "() => (document.getElementById('jh-mmf')||{getAttribute(){}}).getAttribute('data-mf-ready')"
 LOOK = """() => { const m = document.querySelector('main'), b = document.getElementById('jh-mmf'); return {first: m.firstElementChild.id, old: !!document.getElementById('macro-modal') && !!document.getElementById('macro-body'), we: !!document.getElementById('jh-we'), wide: document.documentElement.scrollWidth - innerWidth, link: !!b.querySelector('a[href="/institutional-money.html?tab=flows"]'), text: b.innerText.slice(0, 4000), bars: b.querySelectorAll('#jh-mmf-chart rect').length, rows: b.querySelectorAll('.mf-scroll')[0].querySelectorAll('tbody tr').length}; }"""
 
