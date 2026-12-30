@@ -1,0 +1,30 @@
+name: Explosive lab
+on:
+  push:
+    branches: [explosive-lab]
+permissions:
+  contents: write
+concurrency:
+  group: explosive-lab
+  cancel-in-progress: true
+jobs:
+  lab:
+    if: "!contains(github.event.head_commit.message, '[out]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q boto3 numpy
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - run: bash run.sh > out.txt 2>&1 || echo "EXIT $?" >> out.txt
+      - run: |
+          openssl cms -encrypt -aes256 -binary -outform PEM -in out.txt -out out.pem cert.pem
+          git config user.name lab; git config user.email noreply@anthropic.com
+          git add -f out.pem; git commit -qm "[out] $GITHUB_RUN_NUMBER"; git push -q origin HEAD:explosive-lab
