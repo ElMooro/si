@@ -291,7 +291,7 @@ def judges(o, log):
 
 def closes_right(o, s, a, truth, mended):
     """dividend-adjusted closes from day a on; worked out again where payouts were counted twice"""
-    spans = [(a, None)] if a >= "2008" else [(a, "2006-12-31"), ("2007-01-01", "2016-12-31"), ("2017-01-01", None)]       # FMP answers at most 5,000 days a call
+    spans = [(a, None)] if a >= "2008" else [(a, "1999-12-31"), ("2000-01-01", "2013-12-31"), ("2014-01-01", None)]       # FMP answers at most 5,000 days a call
     rows = [x for u, z in spans for x in o.closes(s, u, z)]
     if s not in truth or len(rows) < 60:
         return rows
@@ -464,11 +464,11 @@ def long_series(o, today, old, px, truth, mended, log):
     ice.update({"pink:" + k: v for k, v in pink.items()})
     need = sorted({s for t in W.THINGS for s in t["long"] if not s.startswith(("ice:", "pink:"))} | {t["bm"] for t in W.THINGS if t["bm"]})
     bank = (old or {}).get("m") or {}
-    fresh = old and old.get("v") == 3 and (today - datetime.fromisoformat(old["at"]).date()).days < 1
+    fresh = old and old.get("v") == 4 and (today - datetime.fromisoformat(old["at"]).date()).days < 1
 
     def one(s):
         if s in truth:                                                  # an ETF: the whole line at once, held against the bank
-            rows = closes_right(o, s, "1993-01-01", truth, mended)
+            rows = closes_right(o, s, "1986-01-01", truth, mended)
             if rows:
                 return s, {k: float("%.6g" % v) for k, v in B.to_monthly(rows).items()}
         rows = o.closes(s, "2007-01-01")
@@ -486,7 +486,7 @@ def long_series(o, today, old, px, truth, mended, log):
         got = dict(v for v in each(one, need, 16) if v and v[1])
         bank = {**bank, **got}
         log("long histories: %d of %d read" % (len(got), len(need)))
-    return {"at": today.isoformat(), "v": 3, "m": bank}, ice
+    return {"at": today.isoformat(), "v": 4, "m": bank}, ice
 
 
 # ------------------------------------------------------------------------------------------------ the run
