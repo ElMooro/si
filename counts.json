@@ -208,19 +208,19 @@
   },
   "2026-12-30": {
    "strangers_who_got_something": 0,
-   "refused": 8329,
+   "refused": 8504,
    "by_place": {
     "the pages": {
      "got": 0,
-     "refused": 4081
+     "refused": 4171
     },
     "the pages on the second address": {
      "got": 0,
-     "refused": 535
+     "refused": 546
     },
     "the data proxy": {
      "got": 0,
-     "refused": 566
+     "refused": 592
     },
     "the AI proxy": {
      "got": 0,
@@ -232,7 +232,7 @@
     },
     "the stored files": {
      "got": 0,
-     "refused": 64
+     "refused": 112
     },
     "the engines' own addresses": {
      "got": 0,
@@ -249,20 +249,20 @@
  },
  "total_since_the_lock": {
   "strangers_who_got_something": 0,
-  "refused": 110247,
+  "refused": 110422,
   "old_pass_tried_by_strangers": 0
  },
- "looked_at": "2026-12-30T22:22:41.266429+00:00",
- "looks": 105,
+ "looked_at": "2026-12-30T23:13:27.388907+00:00",
+ "looks": 106,
  "covers_until": {
-  "requests": "2026-12-30T22:17:41.266429+00:00",
-  "stored_files": "2026-12-30T19:52:41.266429+00:00",
+  "requests": "2026-12-30T23:08:27.388907+00:00",
+  "stored_files": "2026-12-30T20:43:27.388907+00:00",
   "engine_addresses": "2026-12-30T20:00:00+00:00"
  },
  "alarm": false,
  "last_look": {
   "strangers_who_got_something": 0,
-  "refused": 122,
+  "refused": 175,
   "why": {},
   "answers_with_nothing_in_them": 0,
   "our_own_checks": 0
