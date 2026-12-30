@@ -222,7 +222,7 @@ def main(dry=False, log=print):
         t = x[c["ticker"]]
         if t and x[c["table"]] == "SEP" and x[c["category"]] in STOCKS:
             info["sep"][t] = x
-        elif t and x[c["table"]] == "SFP" and (x[c["category"]] or "") in ("ETF", "ETN", "ETD"):
+        elif t and x[c["table"]] == "SFP" and (x[c["category"]] or "") in ("ETF", "ETN"):
             info["sfp"][t] = x
     col = lambda x, k: x[c[k]]  # noqa: E731
     keys = {k: day_keys(k) for k in ("sep", "sfp")}
@@ -288,6 +288,10 @@ def main(dry=False, log=print):
         a = max(0, i - n + 1)
         return np.median(g["D"][a:i + 1], axis=0)
 
+    def shown(g, m):
+        t = g["names"][m]                                                # the bank numbers a ticker that another company took over later
+        return t.rstrip("0123456789") if g["last"][m] < len(days) - 4 and t[:1].isalpha() else t
+
     def stock_funds(i):
         """funds that moved with the S&P 500 over the year before: correlation 0.6 or more, neither geared nor turned over; and all plain funds"""
         g = G["fund"]
@@ -337,20 +341,20 @@ def main(dry=False, log=print):
                 if q == "stock":
                     p = fifth(f["calm"], u)
                     for m in p[np.argsort(fall[p])][:6]:
-                        broke.append({"id": x["id"], "t": g["names"][m], "n": title(col(info["sep"][g["names"][m]], "name"), g["names"][m]), "sector": col(info["sep"][g["names"][m]], "sector"), "fall": C.r(fall[m]), "dip": C.r(dip[m]), "swing": C.r(f["calm"][m], 0),
+                        broke.append({"id": x["id"], "t": shown(g, m), "n": title(col(info["sep"][g["names"][m]], "name"), g["names"][m]), "sector": col(info["sep"][g["names"][m]], "sector"), "fall": C.r(fall[m]), "dip": C.r(dip[m]), "swing": C.r(f["calm"][m], 0),
                                       "gone": bool(g["last"][m] < len(days) - 4), "until": days[g["last"][m]][:7]})
             test[q]["crises"].append(row)
         # who hid best that time, among names big or traded enough then
         for q in ("stock", "fund"):
             g = G[q]
             fall, dip, gone = g["cr"][n]
-            u = who["stock"] if q == "stock" else (g["first"] <= i) & (g["last"] >= w[1]) & (usd(g, i, 20) >= 2.5e5) & np.isin(kinds, K.STOCK_KINDS)
-            if q == "stock":
-                u = u & (g["last"] >= w[1])
-            k = np.flatnonzero(u & np.isfinite(dip))
-            k = k[np.argsort(-dip[k], kind="stable")][:60]
-            k = k[np.array([np.nanstd(g["R"][w[0]:w[1] + 1, m]) for m in k]) > (.004 if q == "stock" else .001)][:10]      # a stock that hardly moves at all waits for a takeover
-            best.append({"id": x["id"], "k": q, "rows": [{"t": g["names"][m], "n": title(col(info["sep"][g["names"][m]], "name"), g["names"][m]) if q == "stock" else fund_name(g["names"][m]), "fall": C.r(fall[m]), "dip": C.r(dip[m]), "gone": bool(g["last"][m] < len(days) - 4),
+            u = who["stock"] if q == "stock" else who["stockfund"] if who["stockfund"] is not None else np.isin(kinds, K.STOCK_KINDS) & (g["first"] <= i) & (usd(g, i, 20) >= 2.5e5)
+            k = np.flatnonzero(u & np.isfinite(dip) & (g["last"] >= w[1]))
+            Z = g["R"][w[0] + 1:w[1] + 1][:, k]
+            still = np.nanstd(Z, axis=0)                                # a name that hardly moves, or leapt in one day, was being bought by another company: that is no hiding
+            k = k[(still >= (.5 if q == "stock" else .1) * np.nanmedian(still)) & (np.nanmax(Z, axis=0) < (.15 if w[1] - w[0] < 130 else .3))]
+            k = k[np.argsort(-dip[k], kind="stable")][:10]
+            best.append({"id": x["id"], "k": q, "rows": [{"t": shown(g, m), "n": title(col(info["sep"][g["names"][m]], "name"), g["names"][m]) if q == "stock" else fund_name(g["names"][m]), "fall": C.r(fall[m]), "dip": C.r(dip[m]), "gone": bool(g["last"][m] < len(days) - 4),
                                                               "until": days[g["last"][m]][:7]} for m in k]})
     log("tested (%.0f s)" % (time.time() - t0))
 
