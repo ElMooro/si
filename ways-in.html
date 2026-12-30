@@ -1,0 +1,107 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ways to invest: every way into anything, and the best one — JustHodl AI</title>
+<meta name="description" content="Type a market, rating, sector, country, theme, coin or ticker and see every ETF, closed-end fund, mutual fund and stock that gets you in, how much of it each one really holds, the best pick with its reasons and risks, and a daily scan of every market.">
+<meta name="jh-primary-engine" content="justhodl-ways-in">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><path d='M14 24H38Q50 24 50 50Q50 76 62 76H76M14 76H38Q50 76 50 50Q50 24 62 24H76' fill='none' stroke='%2322d3a5' stroke-width='9' stroke-linecap='round'/><path d='M68 10L88 24L68 38ZM68 62L88 76L68 90Z' fill='%2322d3a5'/></svg>">
+<style>
+/* jh-reskin-skip */
+:root{--bg:#000;--bg1:#0b0c0f;--bg2:#12141a;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#8a91a0;--acc:#22d3a5;--blue:#4da3ff;--amber:#f0a63a;--vio:#b18cff;--red:#ff5c6c;--gray:#8b93a3;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:1560px;margin:0 auto;padding:16px 20px 48px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13.5px;margin:0 0 12px;max-width:980px;line-height:1.5}
+h2{font-size:16px;margin:30px 0 6px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}h3{font-size:13.5px;margin:14px 0 6px;color:var(--tx2);font-weight:600}
+section{scroll-margin-top:64px}a{color:var(--blue)}button{font-family:inherit}
+#wi-form{position:relative;max-width:780px}
+#wi-q{width:100%;background:var(--bg1);border:1.5px solid #2b3140;color:var(--tx);border-radius:12px;padding:14px 16px;font-size:18px;outline:0}#wi-q:focus{border-color:var(--acc)}
+#wi-drop{position:absolute;z-index:40;left:0;right:0;top:100%;margin-top:4px;background:#0d0f14;border:1px solid #2b3140;border-radius:12px;max-height:420px;overflow:auto}#wi-drop[hidden]{display:none}
+.wi-opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:9px 14px;cursor:pointer;font-size:14px;border-bottom:1px solid #171a22}.wi-opt:last-child{border-bottom:0}.wi-opt.on,.wi-opt:hover{background:#161a24}
+.wi-opt span{color:var(--tx3);font-size:12px;white-space:nowrap}.wi-opt b{font-weight:600}.wi-opt div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wi-chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 4px;align-items:center}.wi-chips>i{font-style:normal;color:var(--tx3);font-size:12.5px;margin-right:2px}
+.wi-chip{background:var(--bg1);border:1px solid var(--line);color:var(--tx2);border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer}.wi-chip:hover{color:var(--tx);border-color:#3a4152}.wi-chip.on{border-color:var(--acc);color:var(--tx);background:#0a1f1a}
+#wi-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:6px 0 0}
+#wi-head{margin:20px 0 8px}#wi-head h2{font-size:21px;margin:0}#wi-head p{margin:4px 0 0;color:var(--tx2);font-size:13.5px;line-height:1.5;max-width:900px}
+.wi-two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:14px;align-items:stretch}
+.wi-card{background:var(--bg1);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.wi-best{border-color:#1b6b57;background:linear-gradient(180deg,#071a15,#0b0c0f 62%)}.wi-best .k{color:var(--acc);font-size:12px;font-weight:600}
+.wi-best .t{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:4px 0 8px}.wi-best .t b{font-size:30px;font-family:var(--mono);letter-spacing:-.5px}.wi-best .t span{color:var(--tx2);font-size:14px}
+.wi-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 10px}.wi-nums div{background:#0008;border:1px solid var(--line);border-radius:9px;padding:7px 9px}.wi-nums b{display:block;font-family:var(--mono);font-size:16px;font-weight:600}.wi-nums span{font-size:11.5px;color:var(--tx3)}
+.wi-l{margin:0 0 10px;padding:0;list-style:none;font-size:13.8px;line-height:1.5}.wi-l li{padding-left:20px;position:relative;margin:3px 0}.wi-l li:before{position:absolute;left:0;font-weight:700}.wi-why li:before{content:"+";color:var(--acc)}.wi-risk li:before{content:"!";color:var(--amber);left:3px}
+.wi-l li.h{padding-left:0;color:var(--tx3);font-size:12px;font-weight:600;margin-top:6px}.wi-l li.h:before{content:""}
+.wi-go{display:inline-block;background:var(--acc);color:#00261c;font-weight:700;border-radius:9px;padding:8px 14px;font-size:13.5px;text-decoration:none}.wi-go.g{background:transparent;color:var(--tx2);border:1px solid #2b3140;font-weight:500;margin-left:8px}
+.wi-alts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;margin:12px 0 0}.wi-alt{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:12.8px;color:var(--tx2);line-height:1.45}.wi-alt b{font-family:var(--mono);color:var(--tx);font-size:15px;margin-right:6px}.wi-alt i{font-style:normal;display:block;color:var(--tx3);font-size:11.5px}
+.wi-svg{width:100%;height:auto;display:block}.wi-svg text{fill:var(--tx3);font:11px var(--mono)}.wi-svg .lb{fill:var(--tx);font-weight:600}
+.wi-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;max-height:720px;background:#000}
+.wi-t{border-collapse:separate;border-spacing:0;width:100%;font-size:12.8px}.wi-t th,.wi-t td{padding:6px 9px;border-bottom:1px solid #161920;text-align:right;white-space:nowrap;font-family:var(--mono)}.wi-t .l{text-align:left}
+.wi-t thead th{position:sticky;top:0;background:var(--bg1);color:var(--tx2);font-weight:500;z-index:2;cursor:pointer;font-family:inherit;font-size:12px}.wi-t thead th[data-dir]:after{content:" \2193";color:var(--acc)}.wi-t thead th[data-dir="1"]:after{content:" \2191"}
+.wi-t tbody th{position:sticky;left:0;background:#000;z-index:1;font-weight:500;text-align:left;max-width:330px}.wi-t thead th:first-child{left:0;z-index:3}
+.wi-t th,.wi-t th span,.wi-t th b{text-transform:none!important;letter-spacing:0!important}.wi-t tbody th b{font-size:13.5px;margin-right:7px;color:var(--tx)}.wi-t.long tbody th{white-space:normal;min-width:250px}.wi-t tbody th span{color:var(--tx3);font-family:Inter,system-ui,sans-serif;display:block;overflow:hidden;text-overflow:ellipsis;font-size:11.8px}
+.wi-t tr.best th,.wi-t tr.best td{background:#07150f}.wi-t tr.me th,.wi-t tr.me td{background:#0c1626}.wi-t tr[data-t]{cursor:pointer}.wi-t tr[data-t]:hover th,.wi-t tr[data-t]:hover td{background:#10141d}
+.wi-t a{color:inherit;text-decoration:none}.wi-t a:hover b{text-decoration:underline}
+.wi-bar{display:inline-block;vertical-align:middle;width:84px;height:9px;border-radius:3px;background:#1a1e27;overflow:hidden;margin-left:8px}.wi-bar i{display:block;height:100%;border-radius:3px;background:var(--acc)}
+.up{color:#2fbf71}.dn{color:#ff5c6c}.mut{color:var(--tx3)}.wi-tag{display:inline-block;border:1px solid #2b3140;border-radius:5px;padding:0 5px;font-size:11px;color:var(--tx2);margin-right:4px;font-family:Inter,system-ui,sans-serif}
+.wi-note{font-size:12.4px;color:var(--tx3);margin:7px 0 0;line-height:1.55;max-width:1120px}
+.wi-key{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0;font-size:12px;color:var(--tx2)}.wi-key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.wi-lists{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.wi-lists .wi-card h3{margin:0 0 2px;color:var(--tx);font-size:14.5px}.wi-lists p{margin:0 0 8px;font-size:12.4px;color:var(--tx3);line-height:1.45}
+.wi-it{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 10px;padding:6px 0;border-top:1px solid #171a22;font-size:13.2px;cursor:pointer;align-items:baseline}.wi-it:hover b{color:var(--acc)}.wi-it em{font-style:normal;font-family:var(--mono);font-size:12.5px}.wi-it b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wi-verd{margin:9px 0 0!important;border-left:2px solid var(--amber);padding-left:9px}
+.wi-say{background:var(--bg1);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:10px;padding:11px 14px;margin:8px 0 12px;max-width:1120px;font-size:14px;line-height:1.55}
+.wi-heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:5px}.wi-cell{border-radius:7px;padding:7px 9px;cursor:pointer;min-height:54px;font-size:12px;line-height:1.25;border:1px solid #0000}.wi-cell:hover{border-color:#fff8}.wi-cell b{display:block;font-family:var(--mono);font-size:14px;margin-top:3px}
+.wi-group{margin:12px 0 5px;font-size:12.5px;color:var(--tx2);font-weight:600}
+#wi-tip{position:fixed;z-index:80;pointer-events:none;background:#14161c;border:1px solid #2a2f3a;border-radius:8px;padding:6px 9px;font-size:12.3px;color:var(--tx);max-width:300px;line-height:1.4}#wi-tip[hidden]{display:none}
+@media (max-width:980px){.wi-two,.wi-lists{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.wrap{padding:10px 10px 34px}h1{font-size:19px}#wi-q{font-size:16px;padding:12px}.wi-nums{grid-template-columns:repeat(2,minmax(0,1fr))}.wi-best .t b{font-size:25px}.wi-t tbody th{max-width:150px}.wi-t.long tbody th{min-width:150px}.wi-heat{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.wi-go.g{margin-left:0;margin-top:7px}}
+</style></head><body>
+<div class="wrap">
+<h1>Ways to invest</h1>
+<p class="sub">Type anything you want to own: a rating, a sector, a country, a theme, a metal, a coin, a company or a fund. You get every way in, how much of it each one really holds, and the one that does it best.</p>
+<form id="wi-form" autocomplete="off"><input id="wi-q" type="text" placeholder="CCC, gold, Japan, chip makers, NVDA, SpaceX…" aria-label="What do you want to invest in" autocapitalize="off" spellcheck="false"><div id="wi-drop" role="listbox" hidden></div></form>
+<div class="wi-chips" id="wi-try"></div>
+<div id="wi-status">Loading…</div>
+
+<section id="s-answer" data-jh-sec="1">
+  <div id="wi-head"></div>
+  <div class="wi-chips" id="wi-also"></div>
+  <div class="wi-two"><div id="wi-best"></div><div class="wi-card" id="wi-hist"></div></div>
+  <div class="wi-alts" id="wi-alts"></div>
+</section>
+
+<section id="s-ways" data-jh-sec="2">
+  <h2>Every way in <span id="wi-ways-n"></span></h2>
+  <div class="wi-chips" id="wi-kinds"></div>
+  <div class="wi-card" id="wi-map"></div>
+  <div class="wi-scroll" id="wi-table" data-jh-own-order style="margin-top:10px"></div>
+  <p class="wi-note" id="wi-table-note"></p>
+  <div id="wi-extra"></div>
+</section>
+
+<section id="s-scan" data-jh-sec="3">
+  <h2>Every market today <span id="wi-scan-d"></span></h2>
+  <div class="wi-say" id="wi-scan-say"></div>
+  <div class="wi-lists" id="wi-lists"></div>
+  <h3 style="margin-top:20px">All markets, <span id="wi-heat-l">12-month gain</span></h3>
+  <div class="wi-chips" id="wi-heat-m"></div>
+  <div id="wi-heat"></div>
+</section>
+
+<section id="s-board" data-jh-sec="4">
+  <h2>The whole list <span>S&amp;P 500 first, then the strongest for their swings</span></h2>
+  <div class="wi-scroll" id="wi-board" data-jh-own-order></div>
+</section>
+
+<section id="s-record" data-jh-sec="5">
+  <h2>Does picking markets this way work? <span>each rule used only what was known at the time, after trading costs</span></h2>
+  <div class="wi-card" id="wi-curve"></div>
+  <div class="wi-scroll" id="wi-record" data-jh-own-order style="margin-top:10px"></div>
+  <p class="wi-note" id="wi-record-note"></p>
+</section>
+
+<section id="s-method" data-jh-sec="6"><h2>How it works, and what it can't see</h2>
+  <div id="wi-method"></div>
+</section>
+</div>
+<div id="wi-tip" hidden></div>
+<script src="/jh-ways-in.js?v=20261230a"></script>
+<script>JHWaysIn.mount(window);</script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

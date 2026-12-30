@@ -295,6 +295,8 @@
     { id: "EVDK", n: "Event-driven desk · merger arb spreads and deal odds, index adds, spin-offs, activists", g: "Wyckoff & setups", href: "/event-desk.html" },
     { id: "MRGO", n: "Merger arb odds · pending deals priced from SEC filings, implied odds (estimate)", g: "Wyckoff & setups", href: "/event-desk.html#s-deals" },
     { id: "IDXA", n: "S&P 500 addition candidates · what an addition did since 1996", g: "Wyckoff & setups", href: "/event-desk.html#s-index" },
+    { id: "WAYS", n: "Ways to invest · type CCC, gold, Japan or a ticker: every fund and stock that gets you in, and the best one", g: "Ideas & discovery", href: "/ways-in.html" },
+    { id: "WSCAN", n: "Every market today · rising steadily, cheap and turning up, pulled back, with each look's own record", g: "Ideas & discovery", href: "/ways-in.html#s-scan" },
     { id: "OPPF", n: "Opportunity finder · big upside, small downside, tested odds since 1996 in every asset class", g: "Ideas & discovery", href: "/opportunity-finder.html" },
     { id: "OPPN", n: "Opportunities now · stop, target and odds of each proven setup today", g: "Ideas & discovery", href: "/opportunity-finder.html#s-now" },
     { id: "OPPM", n: "Opportunity methods · each method's record 1996-2010 and 2011 on, misses included", g: "Ideas & discovery", href: "/opportunity-finder.html#s-methods" },

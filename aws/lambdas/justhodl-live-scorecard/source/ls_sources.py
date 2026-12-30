@@ -52,7 +52,8 @@ RV = "data/regime-verdict.json"
 BT = "data/best-trades.json"
 TV = "data/tool-verdicts.json"
 PE = "data/portfolio-engine.json"
-DOCS = [DEC, SCR, BUY, CS, PM, PMS, OF, TH, SS, AI, RBP, PB, RV, BT, TV, PE]
+WI = "data/ways-in.json"
+DOCS = [DEC, SCR, BUY, CS, PM, PMS, OF, TH, SS, AI, RBP, PB, RV, BT, TV, PE, WI]
 
 # id, name, family, kind, page, document. kind: buy / sell = a list; timing = share of the S&P 500 held; book = a fund mix;
 # wide = a wide net (hundreds of names: judged as one basket, names logged but not listed one by one)
@@ -97,6 +98,9 @@ SOURCES = [
     ("pm_sector", "Sector rotation", "Pick models", "buy", "/pick-models.html", PM),
     ("pm_gem", "Dual momentum", "Pick models", "buy", "/pick-models.html", PM),
     ("opp", "Opportunity finder", "Opportunity finder", "buy", "/opportunity-finder.html", OF),
+    ("wi_steadyup", "Ways to invest: rising steadily", "Ways to invest", "buy", "/ways-in.html#s-scan", WI),
+    ("wi_turning", "Ways to invest: cheap and turning up", "Ways to invest", "buy", "/ways-in.html#s-scan", WI),
+    ("wi_dip", "Ways to invest: pulled back inside a rise", "Ways to invest", "buy", "/ways-in.html#s-scan", WI),
     ("theme_hot", "Theme heat: 5 hottest themes", "Theme heat", "buy", "/theme-heat.html", TH),
     ("theme_etf", "Theme heat: top 25 ETFs", "Theme heat", "buy", "/theme-heat.html", TH),
     ("theme_stk", "Theme heat: top 40 stocks", "Theme heat", "buy", "/theme-heat.html", TH),
@@ -352,6 +356,23 @@ def read_opportunity(d):
                                   d.get("horizon_days")) for i, r in enumerate(got)], "hist": "edge"}}
 
 
+def read_ways(d):
+    """the three short lists of markets, each graded on the fund the page names as the best way in"""
+    s = d.get("scan") or {}
+    by = {r.get("id"): r for r in _dicts(s.get("rows"))}
+    if len(by) < 50:
+        raise ValueError("no markets")
+    rules = {r.get("id"): r for r in _dicts((s.get("record") or {}).get("rules"))}
+    sp = next((r.get("late") or {} for r in _dicts((s.get("record") or {}).get("ref")) if r.get("id") == "sp500"), {})
+    out = {}
+    for li in _dicts(s.get("lists")):
+        late = (rules.get(li.get("id")) or {}).get("late") or {}
+        won = (num(late.get("cagr")) or 0) > (num(sp.get("cagr")) or 0) and (num(late.get("t_sp")) or 0) >= 2
+        got = [by[i] for i in li.get("ids") or [] if i in by and by[i].get("b")]
+        out["wi_" + str(li.get("id"))] = {"calls": [row(r["b"], "buy", n + 1, None, r.get("n"), days=30, listed=True) for n, r in enumerate(got)], "hist": "edge" if won else "none"}
+    return out
+
+
 def read_themes(d):
     th = _dicts(d.get("themes"))
     if len(th) < 10:
@@ -466,7 +487,7 @@ WORD = {"cuts risk": "risk", "no edge": "none", "weak edge": "weak", "no tested 
 
 READERS = [(DEC, read_decisions), (RV, read_regime), (BUY, read_buy), (SCR, read_screener), (CS, read_combined), (PMS, read_pick_stocks),
            (PM, read_pick_models), (OF, read_opportunity), (TH, read_themes), (SS, read_sell), (AI, read_asset_picker), (RBP, read_regime_board),
-           (PB, read_books), (BT, read_best), (PE, read_portfolio)]
+           (PB, read_books), (BT, read_best), (PE, read_portfolio), (WI, read_ways)]
 
 
 def collect(docs, written, now=None):

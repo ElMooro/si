@@ -60,6 +60,11 @@ GROUPS = [
         ("TLT", "Treasuries 20+ years", "fund"), ("TIP", "Inflation-protected Treasuries", "fund"), ("AGG", "US bond market", "fund"),
         ("LQD", "Investment-grade corporates", "fund"), ("HYG", "High-yield corporates", "fund"), ("EMB", "Emerging-market dollar bonds", "fund"),
         ("MUB", "Municipal bonds", "fund"), ("BNDX", "Bonds outside the US (hedged)", "fund"),
+        # the credit and income markets the list left out (Khalid, 2026-12-30: "always scan ... throughout all the different market classes")
+        ("XCCC", "CCC-rated junk bonds", "fund"), ("FALN", "Fallen angels (bonds cut to junk)", "fund"), ("BKLN", "Bank loans to junk-rated companies", "fund"),
+        ("JAAA", "AAA loan pools (CLOs)", "fund"), ("MBB", "Government mortgage bonds", "fund"), ("HYD", "High-yield municipal bonds", "fund"),
+        ("EMLC", "Emerging-market bonds in local money", "fund"), ("CWB", "Convertible bonds", "fund"), ("PFF", "Preferred shares", "fund"),
+        ("BIZD", "Private lenders (BDCs)", "fund"),
     ]},
     {"id": "fx", "name": "Currencies against the dollar", "rows": [
         ("DX-Y.NYB", "US dollar index", "index"), ("EURUSD", "Euro", "fx"), ("USDJPY", "Japanese yen", "fx"), ("GBPUSD", "British pound", "fx"),

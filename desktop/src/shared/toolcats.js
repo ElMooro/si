@@ -39,6 +39,7 @@
     gavel: '<path d="M13.5 4l6.5 6.5M9.5 8L16 14.5M14.8 5.3L10.8 9.3M18.7 9.2l-4 4M12.4 11.6L4 20"/><path d="M12.5 20.5h8.5"/>',
     fin: '<path d="M4 15.5C8.5 14.5 11 6 18.5 3.5c-2 4-1.6 8.5.8 12"/><path d="M2.5 19.5c1.6-1.4 3.2-1.4 4.8 0s3.2 1.4 4.8 0 3.2-1.4 4.8 0 3.1 1.4 4.6 0"/>',
     model: '<rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9.5 6V3M14.5 6V3M9.5 21v-3M14.5 21v-3M6 9.5H3M6 14.5H3M21 9.5h-3M21 14.5h-3"/><path d="M8.8 14l2.2-2.6 1.7 1.6 2.6-3.4"/>',
+    ways: '<path d="M3 12h5.5c4 0 3.5-7 8.5-7h3.5M8.5 12c4 0 3.5 7 8.5 7h3.5M8.5 12h12"/><path d="M18 2.6L20.6 5 18 7.4M18 9.6l2.6 2.4-2.6 2.4M18 16.6l2.6 2.4-2.6 2.4"/>',
     star: '<path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.5l6-.8z"/>',
     fedbuy: '<path d="M3 9l9-5.5L21 9z"/><path d="M5.5 9v6M9.5 9v3M14.5 9v3M18.5 9v6"/><path d="M12 14v7M8.8 17.9l3.2 3.2 3.2-3.2"/>',
     repo: '<path d="M4 9a8.5 8.5 0 0 1 15-1.5M20 15a8.5 8.5 0 0 1-15 1.5"/><path d="M19.5 3.5v4.2h-4.2M4.5 20.5v-4.2h4.2"/><path d="M14.2 10c-.4-.8-1.2-1.2-2.2-1.2-1.3 0-2.2.6-2.2 1.6 0 2.2 4.4 1 4.4 3.2 0 1-.9 1.6-2.2 1.6-1 0-1.8-.4-2.2-1.2M12 7.4v9.2"/>',
@@ -339,6 +340,20 @@
         ["/pick-models.html", "Picking models"],
         ["/institutional-money.html", "Institutional money"],
         ["/wyckoff-desk.html", "Wyckoff desk"]] },
+    /* Khalid, 2026-12-30 16:20 UTC: "i can type in CCC andnit would give me all the different etfs, stocks and ways to invest in that ...
+       also it ahould always scan for the best opportunities to invest in the market throughout all the different market classes". */
+    { id: "t-ways", label: "Ways to invest", icon: "ways", rgb: "0,255,150", top: true,
+      tip: "Type anything, like CCC, gold, Japan or NVDA: every fund and stock that gets you in, how much of it each really holds, and the best one",
+      note: "The pick is the cheapest fund that is almost all the thing you typed. It gets you that market; it doesn't make it a good buy.",
+      links: [
+        ["/ways-in.html", "Type anything, see every way in and the best one"],
+        ["/ways-in.html#s-scan", "Every market today: rising, turning up, pulled back"],
+        ["/ways-in.html#s-board", "All 98 markets, S&P 500 first"],
+        ["/ways-in.html#s-record", "Does picking markets this way work? Since 1996"],
+        ["/opportunity-finder.html", "Opportunity finder: tested setups in every asset class"],
+        ["/best-trades.html", "Best trades today"],
+        ["/etf-holdings.html", "What one ETF holds"],
+        ["/sell.html", "When to sell"]] },
     /* Khalid, 2026-12-27 17:47 UTC: "it should learn how to be my personal assistant sitting in justhodl app so i can ask it questions
        or ask it to go research something for me or do projects for me". */
     { id: "t-assist", label: "My assistant", icon: "assist", rgb: "0,208,255", under: "home",

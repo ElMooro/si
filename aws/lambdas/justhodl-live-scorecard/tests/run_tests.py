@@ -290,6 +290,9 @@ def fixture():
         S.SS: {"rows": [{"t": s, "v": "Watch" if i < 5 else "Hold", "px": 1, "d0": "2026-12-18", "fire": ["a"]} for i, s in enumerate(syms)]},
         S.AI: {"edge": {"stocks": {"backed": False}}, "stocks": [{"sym": "S009"}], "assets": [{"sym": "BIL", "held_now": True}, {"sym": "SPY", "held_now": False}]},
         S.RBP: {"rows": [{"s": "SPY", "g": "assets", "hold": 6, "score": .1, "edge": "tested"}, {"s": "GCUSD", "g": "assets", "hold": None, "score": .2}, {"s": "FF:Hlth", "g": "industries", "hold": 12, "score": .3}]},
+        S.WI: {"scan": {"rows": [{"id": "m%02d" % i, "n": "Market %d" % i, "b": "W%02d" % i} for i in range(60)] + [{"id": "bare", "n": "No fund", "b": None}],
+                        "lists": [{"id": "steadyup", "ids": ["m03", "bare", "m01"]}, {"id": "turning", "ids": []}, {"id": "dip", "ids": ["m07"]}],
+                        "record": {"ref": [{"id": "sp500", "late": {"cagr": 13.6}}], "rules": [{"id": "steadyup", "late": {"cagr": 16.2, "t_sp": .8}}, {"id": "dip", "late": {"cagr": 19, "t_sp": 2.4}}]}}},
         S.PB: {"today": {"portfolios": {"erc": {"w": {"SPY": .5, "BTCUSD": .1}, "cash": .4}}}},
     }
 
@@ -308,6 +311,7 @@ def every_reader_takes_only_what_its_engine_calls():
     assert ks("pm_vmq")[0] == "S119" and all(c["v"] >= 80 for c in r["pm_vmq"]["calls"]) and r["pm_vmq"]["hist"] == "edge" and ks("pm_resmom")[0] == "S000"
     assert ks("pm_com_val") == ["CT=F"] and ks("pm_com_mom") == ["USO"] and ks("pm_gem") == ["SPY"] and ks("pm_sector") == ["XLE"]
     assert ks("opp") == ["FXY", "EWL"] and r["opp"]["calls"][1]["o"] == "^SSMI" and r["opp"]["calls"][1]["tg"] == 120
+    assert ks("wi_steadyup") == ["W03", "W01"] and r["wi_steadyup"]["hist"] == "none" and r["wi_turning"]["status"] == "empty" and r["wi_dip"]["hist"] == "edge"      # more, but it could be luck: no edge
     assert ks("theme_hot") == ["T00", "T01", "T02", "T03", "T04"] and len(ks("sell_watch")) == 5 and r["sell_now"]["status"] == "empty"
     assert ks("ap_ast") == ["BIL"] and ks("rb_assets") == ["SPY"] and r["pb_erc"]["weights"] == {"SPY": .5, "BTC-USD": .1}
     assert r["best_trades"]["status"] == "missing" and con["stance"] == "Defensive" and r["rv_risk"]["hist"] == "risk"

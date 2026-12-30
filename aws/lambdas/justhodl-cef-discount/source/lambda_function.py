@@ -52,9 +52,11 @@ import urllib.parse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import boto3
+import jh_pass  # noqa: F401 - the site's own addresses answer only with the pass
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
 
-VERSION = "v1.0.0"
+VERSION = "v1.1.0"
+NAV_FEED = "https://justhodl-data-proxy.raafouis.workers.dev/yf-ohlc?symbol=%s&range=1mo&interval=1d"
 ENGINE = "justhodl-cef-discount"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 S3_KEY = "data/cef-discount.json"
@@ -155,12 +157,20 @@ def telegram_send(text):
         print(f"telegram error: {e}")
 
 
+def latest_nav(ticker):
+    """(day, net asset value) as the fund published it last. FMP carries none for closed-end funds (0 of 49 read until 2026-12-30);
+    the exchange symbol X<ticker>X does, through the site's data proxy."""
+    body = http_get(NAV_FEED % ("X%sX" % ticker), timeout=30)
+    try:
+        bars = [b for b in json.loads(body or "{}").get("bars") or [] if b.get("close")]
+        b = bars[-1]
+        return dt.datetime.fromtimestamp(b["time"], dt.timezone.utc).strftime("%Y-%m-%d"), float(b["close"])
+    except Exception:
+        return None, None
+
+
 def fetch_cef_data(ticker):
-    """Fetch quote (price + NAV) for one CEF. FMP /stable/quote includes
-    'priceAvg50' but NAV requires the 'historical-nav' or 'mutual-fund-info'
-    endpoint. We use quote price + dividend yield + 50d/200d avgs.
-    For NAV we look at 'mutual-fund-info' which works for some funds; if
-    missing, we fall back to estimating NAV from price's 200d avg (rough)."""
+    """price, net asset value and the gap between them for one closed-end fund; None when either is not published"""
     try:
         # Primary quote
         q = fmp_get("quote", {"symbol": ticker})
@@ -170,29 +180,18 @@ def fetch_cef_data(ticker):
         price = q.get("price")
         if not price or price <= 0:
             return None
-        # Try NAV directly
-        nav = None
-        info = fmp_get("etf-info", {"symbol": ticker})
-        if isinstance(info, list) and info:
-            nav = info[0].get("nav") or info[0].get("netAssetValue")
-        # Fallback: try fund-info endpoint
+        # the fund's own net asset value and its close on that same day
+        day, nav = latest_nav(ticker)
         if not nav:
-            info2 = fmp_get("mutual-fund-info", {"symbol": ticker})
-            if isinstance(info2, list) and info2:
-                nav = info2[0].get("nav") or info2[0].get("netAssetValue")
-        # Final fallback: use sector-rotation-style proxy (200d ma as NAV proxy)
-        if not nav:
-            hist = fmp_get(f"historical-price-eod/light",
-                           {"symbol": ticker, "from": (dt.date.today() - dt.timedelta(days=20)).isoformat(),
-                            "to": dt.date.today().isoformat()})
-            if isinstance(hist, list) and hist:
-                # NAV not retrievable -- skip this name rather than fake
-                return None
-        if not nav:
+            return None                      # no value published: left out, never estimated
+        hist = fmp_get("historical-price-eod/light", {"symbol": ticker, "from": (dt.date.today() - dt.timedelta(days=30)).isoformat()})
+        close = {x.get("date"): x.get("price") for x in hist if isinstance(x, dict)}.get(day) if isinstance(hist, list) else None
+        if not close:
             return None
-        nav = float(nav)
         price = float(price)
-        discount_pct = round(((price - nav) / nav) * 100, 2)  # negative = discount
+        discount_pct = round((float(close) / nav - 1) * 100, 2)  # negative = discount
+        if abs(discount_pct) > 60:
+            return None
         return {
             "ticker": ticker,
             "name": q.get("name"),
@@ -211,7 +210,7 @@ def fetch_cef_data(ticker):
 def build_ticket(row):
     """Build a mean-reversion trade ticket for a CEF at deep discount."""
     discount = row["discount_pct"]
-    yield_pct = (row.get("yield_ttm") or 7.0)
+    yield_pct = row.get("yield_ttm")
     entry = row["price"]
     nav = row["nav"]
     # Target = NAV * 0.97 (3% discount, mean-reversion level)
@@ -231,8 +230,7 @@ def build_ticket(row):
         "hold_period": "90-180 days (typical mean-reversion timeframe)",
         "position_size_pct": 2.0 if abs(discount) > 15 else 1.5,
         "thesis": (f"Trading at {discount}% to NAV. Historical mean-reversion to "
-                    f"~3% discount within 90-180 days. Collect {yield_pct}% dividend "
-                    f"yield while waiting."),
+                    f"~3% discount within 90-180 days. " + (f"Collect {yield_pct}% dividend yield while waiting." if yield_pct else "")),
         "risks": ["sector-wide CEF aversion can persist for years",
                    "tax-loss selling extension into Q4",
                    "dividend cut from underlying assets",
@@ -328,8 +326,7 @@ def lambda_handler(event, context):
                 "edge_basis": "Pontiff (1996) + Cherkes-Sagi-Wermers (2020) CEF mean-rev studies",
                 "universe": "Curated liquid CEFs across equity, bond, MLP, real estate, muni, EM",
             },
-            "sources": ["FMP /stable/quote", "FMP /stable/etf-info",
-                         "FMP /stable/mutual-fund-info"],
+            "sources": ["FMP /stable/quote", "Yahoo Finance, each fund's daily net asset value"],
             "why_now": (f"{n_disc} CEFs trading at >{MIN_DISCOUNT_PCT}% discount to NAV "
                         f"({n_deep} at deep >{RICH_DISCOUNT_PCT}% discount). Historical "
                         f"mean-reversion typically narrows discount to ~3% within 90-180 days. "

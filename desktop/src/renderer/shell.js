@@ -1040,6 +1040,7 @@ function qAnalysisHtml() {
 const STRATEGY_PAGES = [
   ['page', '/asset-picker.html', 'Asset picker: every asset ranked by return for the risk'],
   ['page', '/opportunity-finder.html', 'Opportunity finder: big upside, small downside'],
+  ['page', '/ways-in.html', 'Ways to invest: type anything, see every way in and the best one'],
   ['page', '/risk-reward.html', 'Risk versus reward meter'],
   ['page', '/sell.html', 'When to sell: 19 sell rules tested since 1996'],
   ['page', '/katlin.html', 'Katlin buy desk'], ['page', '/fortress.html', 'Fortress coil: holds up in a dump'],

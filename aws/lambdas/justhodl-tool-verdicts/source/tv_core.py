@@ -296,6 +296,17 @@ def finder(d):
     return rec("passed" if ok else "none", "%d of its %d setups beat a random entry in both halves; only those feed the list." % (len(ok), len(ms)), None, "numbers")
 
 
+def ways(d):
+    """Ways to invest: eight ways of picking five markets a month, judged on 2011 on against the S&P 500"""
+    r = get(d, "scan.record") or {}
+    sp = next((x.get("late") for x in r.get("ref") or [] if x.get("id") == "sp500"), None)
+    rs = [x for x in r.get("rules") or [] if x.get("late")]
+    if not sp or not rs:
+        return None
+    ok = [x for x in rs if x["late"]["cagr"] > sp["cagr"] and (x["late"].get("t_sp") or 0) >= 2]
+    return rec("passed" if ok else "none", "%d of %d ways of picking five markets a month beat holding the S&P 500 after 2011 by more than luck." % (len(ok), len(rs)), None, "numbers")
+
+
 def edge_level(path, words):
     def f(d):
         e = get(d, path)
@@ -544,6 +555,7 @@ QT, PM, CS, EG = "data/quant-tools.json", "data/pick-models.json", "data/combine
 RV, DD, BC, OF = "data/regime-verdict.json", "data/decision-desk.json", "data/buy-check.json", "data/opportunity-finder.json"
 FC, DDUE, VB = "data/futures-curves.json", "data/debt-due.json", "data/value-bands.json"
 WB = "data/who-buys.json"
+WI = "data/ways-in.json"
 FD = "data/flow-dates.json"
 
 
@@ -585,6 +597,7 @@ def tools():
         T("bond", "Government bonds: carry + value + momentum", "Picks", "/pick-models.html#s-bond", PM, pick("bond"), does="ranks countries' bonds"),
         T("theme", "Hottest themes", "Picks", "/theme-heat.html", "data/theme-heat.json", path_verdict("record.verdict", None, theme_cmp, "record.judged.t"), links=["/theme-heat.html#s-map", "/theme-heat.html#s-etfs", "/theme-heat.html#s-stocks", "/theme-heat.html#s-record", "/theme-heat.html#s-today"], does="the five themes gaining the most"),
         T("best", "Best trades", "Picks", "/best-trades.html", "data/best-trades.json", best_trades, does="one short list from the proven pickers"),
+        T("ways", "Ways to invest: market lists", "Picks", "/ways-in.html", WI, ways, links=["/ways-in.html#s-scan", "/ways-in.html#s-board", "/ways-in.html#s-record"], does="every way into a market, the best one, and where markets stand"),
         T("finder", "Opportunity finder", "Picks", "/opportunity-finder.html", OF, finder, links=["/opportunity-finder.html#s-now", "/opportunity-finder.html#s-methods"], does="big upside, small downside setups"),
         T("rb_assets", "Regime board: asset classes", "Picks", "/regime-board.html", "data/regime-board.json", edge_level("edge.assets", "words"), links=["/regime-board.html#s-test"], does="best assets for today's regime"),
         T("rb_etfs", "Regime board: ETFs", "Picks", "/regime-board.html", "data/regime-board.json", edge_level("edge.etfs", "words"), does="best funds for today's regime"),

@@ -805,6 +805,7 @@
       "vrp.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
       "watchlist.html": ["private","your watchlist"],
       "watchlists.html": ["stop","Financial Modeling Prep, Massive (Polygon), Yahoo Finance"],
+      "ways-in.html": ["stop","Financial Modeling Prep, Yahoo Finance"],
       "wealth-plan.html": ["private","your plan"],
       "weather.html": ["stop","Financial Modeling Prep"],
       "web/intel/index.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
