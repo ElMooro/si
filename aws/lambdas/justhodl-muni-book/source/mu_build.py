@@ -134,9 +134,9 @@ def curve(rs):
 
 
 def point(cv, years):
-    for pt, y, n, v in cv:
-        if pt == years:
-            return y
+    for c in cv:
+        if c[0] == years:
+            return c[1]
     return None
 
 

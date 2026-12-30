@@ -55,7 +55,7 @@ def t_tax_and_yoy_and_months():
 
 
 def t_read_line():
-    doc = {"curve": [[10, 3.0, 50, 1e9]], "ratios": {"10": 72.0}, "history": [["x", 0, 0, 0, 0, 2.5]] + [["y", 0, 0, 0, 0, 2.8]] * 11 + [["z", 0, 0, 0, 0, 3.0]]}
+    doc = {"curve": [[10, 3.0, 50, 1e9, 5.07, 4.1]], "ratios": {"10": 72.0}, "history": [["x", 0, 0, 0, 0, 2.5]] + [["y", 0, 0, 0, 0, 2.8]] * 11 + [["z", 0, 0, 0, 0, 3.0]]}
     t = B.read_line(doc)
     assert "3.00%" in t and "72% of the 10-year Treasury" in t and "up 0.50 points on a year" in t, t
 

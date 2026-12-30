@@ -25,7 +25,7 @@ import urllib.request
 import mu_build as B
 
 ENGINE = "justhodl-muni-book"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/muni-book.json"
 STATE = "muni-book-bank/v1/_state.json"
