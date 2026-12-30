@@ -107,11 +107,11 @@
   }
   function today() {
     var d = S.doc, a = d.industries, n = a.length, best = a.slice(0, 8), worst = a.slice(-8).reverse(), nm = function (l) { return and(l.slice(0, 3).map(function (x) { return esc(x.n); })); }, b = own('since', 'best'), w = own('since', 'worst'), say = [];
-    say.push('<b>Best signs: ' + nm(best) + '. Worst: ' + nm(worst) + '.</b>');
+    say.push('Best signs: ' + nm(best) + '. Worst: ' + nm(worst) + '.');
     say.push('Trust the warning more than the promise. Since 2011 the ten worst-scored industries made ' + flat(w.year) + ' a year while the S&amp;P 500 made ' + flat(b.sp) + '. The ten best made ' + flat(b.year) + ' after trading costs' + (b.year <= b.sp ? ', no better than the S&amp;P 500.' : b.t < 2 ? ', but that lead could still be luck.' : '.'));
     var up = d.metals.filter(function (x) { return ok(x.price_yoy); }).sort(function (p, q) { return q.price_yoy - p.price_yoy; });
     say.push('Metals against a year ago: ' + up.slice(0, 3).map(function (x) { return esc(x.n) + ' ' + pct(x.price_yoy); }).join(', ') + ' at the top, ' + up.slice(-2).reverse().map(function (x) { return esc(x.n) + ' ' + pct(x.price_yoy); }).join(' and ') + ' at the bottom.');
-    $('bs-read').innerHTML = say.map(function (x) { return '<p>' + x + '</p>'; }).join('');
+    $('bs-read').innerHTML = say.map(function (x, k) { return '<p' + (k ? '' : ' style="font-weight:650"') + '>' + x + '</p>'; }).join('');
     $('bs-today-sub').textContent = 'closing prices of ' + day(d.as_of);
     $('bs-status').textContent = 'Closing prices of ' + day(d.as_of) + ' · ' + n + ' industries scored · ' + d.metals.length + ' metals · ' + (S.rec ? S.rec.signs.filter(function (x) { return x.on; }).length + ' signs count today' : '');
     $('bs-top').innerHTML = side('Signs of a boom', best, true) + side('Signs of a bust', worst, false);
