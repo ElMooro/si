@@ -81,3 +81,32 @@ test('refineries: a layer on the map, tiles, years, owners, changes and the list
   assert.match(E.refListHtml(RF), /Port Arthur.*35k b\/d/);
   assert.ok(PAGE.includes('id="s-ref"') && PAGE.includes('data-jh-own-order="1" hidden'));
 });
+
+const GS = { operating_bcfd: 18.4, building_bcfd: 9.1, read: 'US plants can liquefy 18.4 billion cubic feet of gas a day for export.',
+  plants: [{ project: 'Sabine Pass', state: 'LA', trains: 6, operating_bcfd: 4.5, building_bcfd: 0, first: '2016-02' }, { project: 'Golden Pass', state: 'TX', trains: 3, operating_bcfd: 0, building_bcfd: 2.4, first: '2026-03' }],
+  points: [[700, 450, 4.5, 'Sabine Pass', 'LA', 4.5, 0], [690, 455, 2.4, 'Golden Pass', 'TX', 0, 2.4]],
+  capacity_years: [[2016, 1.2, 1.2, 0], [2025, 15.0, 2.0, 0], [2027, 18.4, 0, 3.0]],
+  exports_months: Array.from({ length: 26 }, (_, i) => ['20' + (24 + Math.floor(i / 12)) + '-' + String(i % 12 + 1).padStart(2, '0'), 300 + i * 5]),
+  exports_countries: [['NETHERLANDS', 900], ['JAPAN', 400]],
+  pipe_years: [[1990, 150000, 400, null], [2024, 260000, 600, 4000]],
+  pipe_links: [[100, 100, 200, 200, 15000, 'TX', 'LA'], [300, 300, 400, 300, 5000, 'PA', 'NY']],
+  state_flows: [['TX', 20000, 60000, -40000], ['LA', 50000, 30000, 20000]] };
+
+test('gas: export plants and pipelines on the map, capacity, exports, countries and pipelines since 1990', () => {
+  const doc = Object.assign({}, DOC, { gas: GS });
+  const m = E.mapSvg(doc, '', 'gas');
+  assert.equal((m.match(/data-em-g=/g) || []).length, 2);
+  assert.equal((m.match(/data-em-l=/g) || []).length, 2);
+  assert.equal((m.match(/data-em-p=/g) || []).length, 0);
+  assert.match(E.keysHtml(doc, '', 'gas'), /data-em-layer='gas'>.*Gas exports and pipelines 18\.4 Bcf\/d/);
+  const t = E.gasTiles(GS);
+  assert.match(t, /18\.4 Bcf\/d/); assert.match(t, /9\.1 Bcf\/d/); assert.match(t, /2024/);
+  assert.equal((E.gasCapSvg(GS, 900).match(/data-em-gy=/g) || []).length, 3);
+  assert.equal((E.gasExportsSvg(GS, 900).match(/data-em-gm=/g) || []).length, 26);
+  assert.match(E.gasPlantsHtml(GS), /Sabine Pass<\/td><td class='l'>LA/);
+  assert.match(E.gasCountriesHtml(GS), /NETHERLANDS/);
+  const p = E.gasPipesHtml(GS);
+  assert.ok(p.indexOf('>2024<') < p.indexOf('>1990<'));
+  assert.match(E.gasFlowsHtml(GS), /TX<\/td><td>20,000/);
+  assert.ok(PAGE.includes('id="s-gas"'));
+});

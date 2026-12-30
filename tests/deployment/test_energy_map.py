@@ -17,12 +17,12 @@ def text(*parts):
 
 def test_engine_tests_pass():
     run = subprocess.run([sys.executable, os.path.join(ENGINE, 'tests', 'run_tests.py')], capture_output=True, text=True, timeout=120)
-    assert run.returncode == 0 and 'ok 5 tests' in run.stdout, run.stdout[-600:] + run.stderr[-600:]
+    assert run.returncode == 0 and 'ok 6 tests' in run.stdout, run.stdout[-600:] + run.stderr[-600:]
 
 
 def test_it_calls_only_eia_and_census_and_starts_nothing():
     src = text('aws', 'lambdas', 'justhodl-energy-map', 'source', 'lambda_function.py')
-    pure = text('aws', 'lambdas', 'justhodl-energy-map', 'source', 'em_build.py') + text('aws', 'lambdas', 'justhodl-energy-map', 'source', 'er_build.py')
+    pure = text('aws', 'lambdas', 'justhodl-energy-map', 'source', 'em_build.py') + text('aws', 'lambdas', 'justhodl-energy-map', 'source', 'er_build.py') + text('aws', 'lambdas', 'justhodl-energy-map', 'source', 'eg_build.py')
     assert set(re.findall(r'https://[a-z0-9.\-]+', src)) <= {'https://api.eia.gov', 'https://www2.census.gov', 'https://www.eia.gov', 'https://www.census.gov'}
     for word in ('urllib', 'boto3', 'os.environ', 'requests', 'random', 'datetime.now'):
         assert word not in pure, word

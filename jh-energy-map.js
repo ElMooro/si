@@ -1,6 +1,6 @@
-/* jh-energy-map.js 1.1.0 - Energy map page (energy-map.html): every US power plant of 2 MW or more on a map of the lower 48, colored
+/* jh-energy-map.js 1.2.0 - Energy map page (energy-map.html): every US power plant of 2 MW or more on a map of the lower 48, colored
    by fuel and sized by capacity, with capacity by fuel since 2008 and its change on a year, what started in the last year, what is
-   planned to retire, by state and the largest plants; 1.1.0 adds every oil refinery (EIA-820, each January since 1994). Reads /data/energy-map.json from justhodl-energy-map (EIA-860M). Bloomberg BMAP
+   planned to retire, by state and the largest plants; 1.1.0 adds every oil refinery (EIA-820, each January since 1994); 1.2.0 gas export plants, pipelines between states and LNG exports. Reads /data/energy-map.json from justhodl-energy-map (EIA-860M). Bloomberg BMAP
    for JustHodl, 2026-12-30. */
 (function (root) {
   "use strict";
@@ -17,7 +17,8 @@
     return t.map(function (x) { return "<div class='em-tile'><div class='em-k'>" + esc(x[0]) + "</div><div class='em-v'>" + x[1] + "</div></div>"; }).join("");
   }
 
-  var REF = "#ff6b3d";
+  var REF = "#ff6b3d", GAS = "#22d3ee";
+  function bcf(v) { return v == null || !isFinite(v) ? "–" : v.toFixed(1) + " Bcf/d"; }
   function mbd(v) { return v == null || !isFinite(v) ? "–" : (v / 1e6).toFixed(2) + " mb/d"; }
   function kbd(v) { return v == null || !isFinite(v) ? "–" : n0(v / 1000) + "k b/d"; }
 
@@ -25,6 +26,18 @@
     var o = doc.outline || {}, W = o.w || 960, H = o.h || 600, col = doc.colors || {};
     var s = "<svg class='em-map' viewBox='0 0 " + W + " " + H + "' role='img' aria-label='" + (layer === "ref" ? "US oil refineries" : "US power plants") + "'>";
     Object.keys(o.paths || {}).forEach(function (st) { s += "<path d='" + o.paths[st] + "' fill='#0e1117' stroke='#2a2f3a' stroke-width='0.8' data-em-state='" + esc(st) + "'/>"; });
+    if (layer === "gas") {
+      var g = doc.gas || {}, lt = Math.max.apply(null, (g.pipe_links || []).map(function (l) { return l[4]; }).concat([1]));
+      (g.pipe_links || []).forEach(function (l) {
+        s += "<line x1='" + l[0] + "' y1='" + l[1] + "' x2='" + l[2] + "' y2='" + l[3] + "' stroke='#4da3ff' stroke-opacity='0.55' stroke-linecap='round' stroke-width='" + Math.max(0.6, 7 * l[4] / lt).toFixed(1) + "' data-em-l='" + esc(l[5] + "-" + l[6]) + "' data-tip='" + esc(l[5] + " to " + l[6] + ": " + n0(l[4]) + " million cubic feet a day of pipeline capacity") + "'/>";
+      });
+      (g.points || []).forEach(function (p) {
+        var r = Math.max(3, Math.min(18, Math.sqrt(p[2]) * 9));
+        s += "<circle cx='" + p[0] + "' cy='" + p[1] + "' r='" + r.toFixed(1) + "' fill='" + (p[5] ? GAS : "none") + "' fill-opacity='0.8' stroke='" + GAS + "' stroke-width='1.4' data-em-g='" + esc(p[3]) +
+          "' data-tip='" + esc(p[3] + " (" + p[4] + "): " + bcf(p[5]) + " exporting" + (p[6] ? ", " + bcf(p[6]) + " being built" : "")) + "'/>";
+      });
+      return s + "</svg>";
+    }
     if (layer === "ref") {
       ((doc.refineries || {}).points || []).forEach(function (p) {
         var r = Math.max(2, Math.min(16, Math.sqrt(p[2]) * 0.022));
@@ -44,8 +57,11 @@
 
   function keysHtml(doc, only, layer) {
     var bf = doc.by_fuel || {}, rf = doc.refineries;
-    var lay = rf ? "<button class='em-btn" + (layer === "ref" ? "" : " on") + "' data-em-layer='power'>Power plants</button><button class='em-btn" + (layer === "ref" ? " on" : "") + "' data-em-layer='ref'><i style='background:" + REF + "'></i>Oil refineries " + mbd(rf.total_bpd) + "</button><span class='em-sep'></span>" : "";
-    if (layer === "ref") return lay;
+    var gs = doc.gas;
+    var lay = rf || gs ? "<button class='em-btn" + (layer === "ref" || layer === "gas" ? "" : " on") + "' data-em-layer='power'>Power plants</button>" +
+      (rf ? "<button class='em-btn" + (layer === "ref" ? " on" : "") + "' data-em-layer='ref'><i style='background:" + REF + "'></i>Oil refineries " + mbd(rf.total_bpd) + "</button>" : "") +
+      (gs ? "<button class='em-btn" + (layer === "gas" ? " on" : "") + "' data-em-layer='gas'><i style='background:" + GAS + "'></i>Gas exports and pipelines " + bcf(gs.operating_bcfd) + "</button>" : "") + "<span class='em-sep'></span>" : "";
+    if (layer === "ref" || layer === "gas") return lay;
     return lay + "<button class='em-btn" + (only ? "" : " on") + "' data-em-fuel=''>All</button>" + (doc.fuels || []).filter(function (f) { return bf[f]; }).map(function (f) {
       return "<button class='em-btn" + (only === f ? " on" : "") + "' data-em-fuel='" + f + "'><i style='background:" + (doc.colors || {})[f] + "'></i>" + f + " " + gw(bf[f]) + "</button>";
     }).join("");
@@ -167,6 +183,73 @@
       rows.map(function (r) { return "<tr><td class='l'>" + r[0] + "</td><td class='l'>" + esc(String(r[1]).replace(/\w\S*/g, function (w) { return w.charAt(0) + w.slice(1).toLowerCase(); })) + "</td><td class='l'>" + esc(r[2]) + "</td><td class='l'>" + esc(r[3]) + "</td><td><span class='" + (r[4] >= 0 ? "up" : "dn") + "'>" + (r[4] >= 0 ? "+" : "") + kbd(r[4]) + "</span></td></tr>"; }).join("") + "</tbody></table>";
   }
 
+  /* gas: export plants, export capacity by year, exports by month and country, pipelines between states */
+  function gasTiles(g) {
+    var m = g.exports_months || [], a = 0, b = 0;
+    m.slice(-12).forEach(function (x) { a += x[1]; }); m.slice(-24, -12).forEach(function (x) { b += x[1]; });
+    var py = (g.pipe_years || [])[(g.pipe_years || []).length - 1] || [];
+    var t = [["LNG export capacity", bcf(g.operating_bcfd)], ["Being built", bcf(g.building_bcfd)],
+      ["LNG exports, last 12 months", m.length >= 12 ? n0(a) + " Bcf" + (b ? " <small class='" + (a >= b ? "up" : "dn") + "'>" + (a >= b ? "+" : "") + (100 * (a / b - 1)).toFixed(0) + "%</small>" : "") : "–"],
+      ["Pipelines between states, " + (py[0] || "?"), py[1] ? (py[1] / 1000).toFixed(0) + " Bcf/d" : "–"]];
+    return t.map(function (x) { return "<div class='em-tile'><div class='em-k'>" + esc(x[0]) + "</div><div class='em-v'>" + x[1] + "</div></div>"; }).join("");
+  }
+
+  function gasCapSvg(g, w) {
+    w = w || 1000;
+    var h = g.capacity_years || [];
+    if (h.length < 2) return "";
+    var H = 220, L = 40, R = 10, T = 12, B = 26, bw = (w - L - R) / h.length;
+    var top = Math.max.apply(null, h.map(function (r) { return r[1] + r[3]; })) * 1.1 || 1;
+    var Y = function (v) { return T + (H - T - B) * (1 - v / top); };
+    var s = "<svg class='em-svg' viewBox='0 0 " + w + " " + H + "' role='img' aria-label='LNG export capacity by year'>";
+    for (var q = 0; q <= 4; q++) s += "<line x1='" + L + "' x2='" + (w - R) + "' y1='" + Y(top * q / 4).toFixed(1) + "' y2='" + Y(top * q / 4).toFixed(1) + "' stroke='#1f232c'/><text x='" + (L - 5) + "' y='" + (Y(top * q / 4) + 4).toFixed(1) + "' text-anchor='end' class='ax'>" + (top * q / 4).toFixed(0) + "</text>";
+    h.forEach(function (r, i) {
+      var x = L + i * bw + bw * 0.15;
+      s += "<rect x='" + x.toFixed(1) + "' y='" + Y(r[1]).toFixed(1) + "' width='" + (bw * 0.7).toFixed(1) + "' height='" + Math.max(0, Y(0) - Y(r[1])).toFixed(1) + "' fill='" + GAS + "' data-em-gy='" + r[0] + "' data-tip='" + esc(r[0] + ": " + bcf(r[1]) + " exporting at year end" + (r[2] ? ", " + bcf(r[2]) + " started that year" : "") + (r[3] ? ", " + bcf(r[3]) + " due from plants being built" : "")) + "'/>";
+      if (r[3]) s += "<rect x='" + x.toFixed(1) + "' y='" + Y(r[1] + r[3]).toFixed(1) + "' width='" + (bw * 0.7).toFixed(1) + "' height='" + Math.max(0, Y(r[1]) - Y(r[1] + r[3])).toFixed(1) + "' fill='none' stroke='" + GAS + "' stroke-dasharray='3,2'/>";
+      s += "<text x='" + (x + bw * 0.35).toFixed(1) + "' y='" + (H - 8) + "' text-anchor='middle' class='ax'>" + r[0] + "</text>";
+    });
+    return s + "</svg><div class='em-keys'><span class='em-key'><i style='background:" + GAS + "'></i>exporting at year end, billion cubic feet a day</span><span class='em-key'><i style='border:1px dashed " + GAS + "'></i>due from plants being built</span></div>";
+  }
+
+  function gasExportsSvg(g, w) {
+    w = w || 1000;
+    var m = g.exports_months || [];
+    if (m.length < 3) return "<p class='mut'>EIA's export figures are not read yet.</p>";
+    var H = 180, L = 40, R = 10, T = 10, B = 24, bw = (w - L - R) / m.length;
+    var top = Math.max.apply(null, m.map(function (r) { return r[1]; })) * 1.1 || 1;
+    var Y = function (v) { return T + (H - T - B) * (1 - v / top); };
+    var s = "<svg class='em-svg' viewBox='0 0 " + w + " " + H + "' role='img' aria-label='LNG exports a month'>";
+    m.forEach(function (r, i) {
+      s += "<rect x='" + (L + i * bw).toFixed(1) + "' y='" + Y(r[1]).toFixed(1) + "' width='" + Math.max(1, bw * 0.8).toFixed(1) + "' height='" + Math.max(0, Y(0) - Y(r[1])).toFixed(1) + "' fill='" + GAS + "' data-em-gm='" + r[0] + "' data-tip='" + esc(r[0] + ": " + n0(r[1]) + " billion cubic feet exported") + "'/>";
+      if (r[0].slice(5) === "01") s += "<text x='" + (L + i * bw).toFixed(1) + "' y='" + (H - 7) + "' class='ax'>" + r[0].slice(0, 4) + "</text>";
+    });
+    return s + "</svg>";
+  }
+
+  function gasPlantsHtml(g) {
+    return "<table class='em-t' data-em-gp='1'><thead><tr><th class='l'>Export plant</th><th class='l'>State</th><th>Exporting</th><th>Being built</th><th>Trains</th><th class='l'>First train</th></tr></thead><tbody>" +
+      (g.plants || []).map(function (p) { return "<tr><td class='l'>" + esc(p.project) + "</td><td class='l'>" + esc(p.state) + "</td><td>" + bcf(p.operating_bcfd) + "</td><td>" + (p.building_bcfd ? bcf(p.building_bcfd) : "<span class='mut'>–</span>") + "</td><td>" + n0(p.trains) + "</td><td class='l'>" + esc(p.first || "") + "</td></tr>"; }).join("") + "</tbody></table>";
+  }
+
+  function gasCountriesHtml(g) {
+    var c = g.exports_countries || [], top = c.length ? c[0][1] : 1;
+    if (!c.length) return "";
+    return "<table class='em-t' data-em-gc='1'><thead><tr><th class='l'>Where US LNG went, last 12 months</th><th>Billion cubic feet</th><th class='l'></th></tr></thead><tbody>" +
+      c.map(function (r) { return "<tr><td class='l'>" + esc(r[0]) + "</td><td>" + n0(r[1]) + "</td><td class='l'><span style='display:inline-block;height:9px;border-radius:2px;background:" + GAS + ";width:" + Math.round(200 * r[1] / top) + "px'></span></td></tr>"; }).join("") + "</tbody></table>";
+  }
+
+  function gasPipesHtml(g) {
+    var h = (g.pipe_years || []).slice().reverse();
+    return "<table class='em-t' data-em-gpy='1'><thead><tr><th class='l'>Year</th><th>Capacity between states</th><th>Change on a year</th><th>State pairs</th></tr></thead><tbody>" +
+      h.map(function (r) { return "<tr><td class='l'>" + r[0] + "</td><td>" + n0(r[1]) + " MMcf/d</td><td>" + (r[3] == null ? "<span class='mut'>–</span>" : "<span class='" + (r[3] >= 0 ? "up" : "dn") + "'>" + (r[3] >= 0 ? "+" : "") + n0(r[3]) + "</span>") + "</td><td>" + n0(r[2]) + "</td></tr>"; }).join("") + "</tbody></table>";
+  }
+
+  function gasFlowsHtml(g) {
+    return "<table class='em-t' data-em-gf='1'><thead><tr><th class='l'>State</th><th>Pipeline capacity in</th><th>Out</th><th>Net</th></tr></thead><tbody>" +
+      (g.state_flows || []).map(function (r) { return "<tr><td class='l'>" + esc(r[0]) + "</td><td>" + n0(r[1]) + "</td><td>" + n0(r[2]) + "</td><td><span class='" + (r[3] >= 0 ? "up" : "dn") + "'>" + (r[3] >= 0 ? "+" : "") + n0(r[3]) + "</span></td></tr>"; }).join("") + "</tbody></table>";
+  }
+
   function mount(win) {
     var d = win.document, $ = function (id) { return d.getElementById(id); }, doc = null, only = "", layer = "power";
     var tip = $("em-tip");
@@ -198,6 +281,18 @@
       $("em-flows").innerHTML = flowsHtml(j);
       $("em-states").innerHTML = statesHtml(j);
       $("em-top").innerHTML = topHtml(j);
+      var gs = j.gas;
+      if (gs && (gs.plants || []).length) {
+        $("s-gas").hidden = false;
+        $("em-gas-read").textContent = gs.read || "";
+        $("em-gas-tiles").innerHTML = gasTiles(gs);
+        $("em-gas-cap").innerHTML = gasCapSvg(gs, Math.max(600, Math.min(1500, $("em-gas-cap").clientWidth || 1000)));
+        $("em-gas-plants").innerHTML = gasPlantsHtml(gs);
+        $("em-gas-exp").innerHTML = gasExportsSvg(gs, Math.max(600, Math.min(1500, $("em-gas-exp").clientWidth || 1000)));
+        $("em-gas-ctry").innerHTML = gasCountriesHtml(gs);
+        $("em-gas-pipes").innerHTML = gasPipesHtml(gs);
+        $("em-gas-flows").innerHTML = gasFlowsHtml(gs);
+      }
       var rf = j.refineries;
       if (rf && rf.count) {
         $("s-ref").hidden = false;
@@ -214,6 +309,7 @@
   }
 
   var api = { mount: mount, tiles: tiles, mapSvg: mapSvg, keysHtml: keysHtml, historySvg: historySvg, yearsHtml: yearsHtml, flowsHtml: flowsHtml, statesHtml: statesHtml, topHtml: topHtml,
+    gasTiles: gasTiles, gasCapSvg: gasCapSvg, gasExportsSvg: gasExportsSvg, gasPlantsHtml: gasPlantsHtml, gasCountriesHtml: gasCountriesHtml, gasPipesHtml: gasPipesHtml, gasFlowsHtml: gasFlowsHtml,
     refTiles: refTiles, refHistSvg: refHistSvg, refYearsHtml: refYearsHtml, refCompaniesHtml: refCompaniesHtml, refListHtml: refListHtml, refChangesHtml: refChangesHtml };
   if (typeof module === "object" && module.exports) module.exports = api;
   root.JHEnergyMap = api;

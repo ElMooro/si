@@ -558,6 +558,8 @@
     { id: "BMAP", n: "Energy map · every US power plant by fuel and size, new plants and planned retirements (EIA)", g: "Global macro", href: "/energy-map.html" },
     { id: "PWR", n: "US power capacity by fuel since 2008 and by state", g: "Global macro", href: "/energy-map.html#s-history" },
     { id: "REFN", n: "US oil refineries · every refinery on a map, crude capacity each January since 1994, owners and closures (EIA)", g: "Global macro", href: "/energy-map.html#s-ref" },
+    { id: "LNG", n: "US gas exports · LNG export plants on a map, capacity by year, exports a month since 2016 and where they went (EIA)", g: "Global macro", href: "/energy-map.html#s-gas" },
+    { id: "PIPE", n: "US gas pipelines · capacity between states each year since 1990, biggest links on a map, states in and out (EIA)", g: "Global macro", href: "/energy-map.html#s-gas" },
     { id: "FDA", n: "Drug approvals · every FDA new medicine since 1985, new uses, generics, S&P 500 drug makers (Drugs@FDA)", g: "Research & fundamentals", href: "/drug-approvals.html" },
     { id: "DRUG", n: "Newest FDA approvals: new medicines, biosimilars and S&P 500 companies' new uses", g: "Research & fundamentals", href: "/drug-approvals.html#s-recent" },
     { id: "ESG", n: "Emissions · US greenhouse gases by sector since 2010 and S&P 500 companies' reported emissions (EPA)", g: "Research & fundamentals", href: "/emissions.html" },

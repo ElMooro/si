@@ -1668,6 +1668,10 @@ try {
     const rg = st && v ? await T((t, a) => t.execInTab(a[0], a[1]), [st.id, rjs]).catch(() => '') : '';
     const rv = rg ? JSON.parse(rg) : null;
     check('the energy map shows oil refineries in the app: about 100 or more on the map, every January since 1994', !!rv && rv.refs >= 90 && rv.years >= 25, rv);
+    const gjs = "(function(){var b=document.querySelector(\"[data-em-layer='gas']\");if(!b)return JSON.stringify({none:1});b.click();return JSON.stringify({plants:document.querySelectorAll('#em-map circle[data-em-g]').length,links:document.querySelectorAll('#em-map line[data-em-l]').length,years:document.querySelectorAll('#em-gas-pipes tbody tr').length})})()";
+    const gg = st && v ? await T((t, a) => t.execInTab(a[0], a[1]), [st.id, gjs]).catch(() => '') : '';
+    const gv = gg ? JSON.parse(gg) : null;
+    check('the energy map shows gas export plants and pipelines in the app: plants, links between states, every year since 1990', !!gv && gv.plants >= 6 && gv.links >= 30 && gv.years >= 25, gv);
     await sleep(1500);
     await windowShot('19k23-energy-map');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});

@@ -12,7 +12,7 @@ h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0
 h2{font-size:16px;margin:30px 0 6px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}section{scroll-margin-top:64px}
 a{color:var(--acc)}#em-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 6px}
 #em-read{background:var(--bg1);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:10px;padding:12px 14px;margin:8px 0;max-width:1100px;font-size:14px;line-height:1.55}
-#em-tiles,#em-ref-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}.em-tile{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+#em-tiles,#em-ref-tiles,#em-gas-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}.em-tile{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .em-k{font-size:12px;color:var(--tx3)}.em-v{font:600 22px var(--mono);margin-top:4px}.em-v small{font:400 11px var(--mono);color:var(--tx3);margin-left:6px}
 .em-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;max-height:640px}
 .em-note{font-size:12px;color:var(--tx3);margin:6px 0 0;line-height:1.55;max-width:1100px}
@@ -33,7 +33,7 @@ a{color:var(--acc)}#em-status{font-family:var(--mono);font-size:11.5px;color:var
 </style></head><body>
 <div class="wrap">
 <h1>Energy map</h1>
-<p class="sub">Every power plant in the US of 2 MW or more, from the Energy Information Administration&#39;s monthly list of generators: where it is, what it burns or catches, how big it is, what started in the last year and what its owners plan to close. Press a fuel to see only its plants, or Oil refineries to see every US refinery.</p>
+<p class="sub">Every power plant in the US of 2 MW or more, from the Energy Information Administration&#39;s monthly list of generators: where it is, what it burns or catches, how big it is, what started in the last year and what its owners plan to close. Press a fuel to see only its plants, Oil refineries to see every US refinery, or Gas to see export plants and pipelines.</p>
 <div id="em-status">Loading…</div>
 <div id="em-read">Loading EIA&#39;s generator list…</div>
 <div id="em-tiles"></div>
@@ -79,12 +79,27 @@ a{color:var(--acc)}#em-status{font-family:var(--mono);font-size:11.5px;color:var
   <div class="em-scroll" id="em-ref-list"></div>
 </section>
 
-<section id="s-method" data-jh-sec="7"><h2>Method and sources</h2>
-  <p class="em-note">EIA&#39;s monthly list holds operating and standby generators, so plants still being built are not counted. Plants and generators come from the US Energy Information Administration&#39;s monthly generator inventory (form EIA-860M) through its open data service; the state outline is the Census Bureau&#39;s cartographic boundary file. Both are public domain. Capacity is nameplate capacity (summer capacity where blank), counted while a generator operates or stands by. A plant&#39;s color is the fuel of most of its capacity. Started in the last 12 months counts generators whose first operating month falls in that time; retirements are the months owners report as planned. Rooftop solar is not in EIA&#39;s list. Alaska, Hawaii and Puerto Rico are in the totals but not on the map. Refineries come from EIA&#39;s Refinery Capacity Report (form EIA-820, public domain): operable crude distillation capacity on January 1 in barrels per calendar day; 1996 and 1998 were not published. Each refinery is drawn at the center of its city (Census gazetteer of places).</p>
+<section id="s-gas" data-jh-sec="7" data-jh-own-order="1" hidden>
+  <h2>Gas exports and pipelines <span>LNG export plants, what they shipped and where, pipelines between states since 1990</span></h2>
+  <div id="em-gas-read" class="em-note"></div>
+  <div id="em-gas-tiles"></div>
+  <h2>LNG export capacity <span>at each year end, and what plants being built add</span></h2>
+  <div id="em-gas-cap"></div>
+  <div class="em-scroll" id="em-gas-plants"></div>
+  <h2>LNG exports a month <span>billion cubic feet, EIA</span></h2>
+  <div id="em-gas-exp"></div>
+  <div class="em-scroll" id="em-gas-ctry"></div>
+  <h2>Pipeline capacity between states <span>million cubic feet a day, each year since 1990</span></h2>
+  <div class="em-scroll" id="em-gas-pipes"></div>
+  <div class="em-scroll" id="em-gas-flows"></div>
+</section>
+
+<section id="s-method" data-jh-sec="8"><h2>Method and sources</h2>
+  <p class="em-note">EIA&#39;s monthly list holds operating and standby generators, so plants still being built are not counted. Plants and generators come from the US Energy Information Administration&#39;s monthly generator inventory (form EIA-860M) through its open data service; the state outline is the Census Bureau&#39;s cartographic boundary file. Both are public domain. Capacity is nameplate capacity (summer capacity where blank), counted while a generator operates or stands by. A plant&#39;s color is the fuel of most of its capacity. Started in the last 12 months counts generators whose first operating month falls in that time; retirements are the months owners report as planned. Rooftop solar is not in EIA&#39;s list. Alaska, Hawaii and Puerto Rico are in the totals but not on the map. Refineries come from EIA&#39;s Refinery Capacity Report (form EIA-820, public domain): operable crude distillation capacity on January 1 in barrels per calendar day; 1996 and 1998 were not published. Each refinery is drawn at the center of its city (Census gazetteer of places). Gas export plants come from EIA&#39;s list of liquefaction trains (baseload capacity), drawn at the nearest town; pipeline capacity between states is EIA&#39;s state-to-state table, the sum of every pipeline from one state into another, each year since 1990; LNG exports by month and country come from EIA&#39;s open data.</p>
 </section>
 </div>
 <div id="em-tip" hidden></div>
-<script src="/jh-energy-map.js?v=20261230d"></script>
+<script src="/jh-energy-map.js?v=20261230e"></script>
 <script>JHEnergyMap.mount(window);</script>
 <script src="/jh-nav-drawer.js" defer></script>
 <script src="/sidebar.js" defer></script>

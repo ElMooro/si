@@ -93,6 +93,43 @@ def t_refineries():
     assert "3 US refineries can run 0.54 million barrels" in t and "-66 thousand" in t and "Bakersfield (CA)" in t, t
 
 
+import eg_build as GB  # noqa: E402
+
+LNG = [["Existing, under construction"], ["Project name ", "Train", "Baseload nameplate capacity ", None, "Peak", None, "Project status", "In-service date", "Commercial date", "Location (U.S. state)"],
+       [None, None, "Bcf/d", "Mtpa", "Bcf/d", "Mtpa"],
+       ["Sabine Pass", "Train 1", 0.59, 4.5, 0.76, 5.8, "Commercial operation", 42401.0, 42491.0, "LA"],
+       [None, "Train 2", 0.59, 4.5, 0.76, 5.8, "Commercial operation", 42583.0, 42644.0, "LA"],
+       ["Corpus Christi Stage 3", "Train 1", 0.2, 1.5, 0.25, 1.9, "Under construction", 46300.0, None, "TX"]]
+PIPE = [["Pipeline State-to-State Capacity"], ["year", "Pipeline", "Region From", "Region To", "State From", "County From", "State To", "County To", "Capacity (mmcfd)"],
+        [2024.0, "A", "x", "y", "Texas", "c", "Louisiana", "c", 1000.0], [2024.0, "B", "x", "y", "Texas", "c", "Louisiana", "c", 500.0],
+        [2025.0, "A", "x", "y", "Texas", "c", "Louisiana", "c", 1200.0], [2025.0, "C", "x", "y", "Texas", "c", "Texas", "c", 900.0]]
+
+
+def t_gas():
+    tr = GB.lng_trains(LNG)
+    assert [t["project"] for t in tr] == ["Sabine Pass", "Sabine Pass", "Corpus Christi Stage 3"] and tr[0]["start"] == "2016-02", tr
+    pl = GB.plants(tr)
+    assert pl[0]["project"] == "Sabine Pass" and pl[0]["operating_bcfd"] == 1.18 and pl[1]["building_bcfd"] == 0.2, pl
+    cy = GB.capacity_years(tr, __import__("datetime").date(2026, 12, 30))
+    assert cy[0] == [2016, 1.18, 1.18, 0.0] and [r for r in cy if r[3]][0][0] == 2026, cy
+    places = {"LA|JOHNSON BAYOU": [29.75, -93.6], "TX|CORPUS CHRISTI": [27.8, -97.4]}
+    pts = GB.plant_points(pl, places, Frame())
+    assert len(pts) == 2 and pts[0][3] == "Sabine Pass"
+    pp = GB.pipes(PIPE)
+    assert pp[2024][("TX", "LA")] == 1500 and ("TX", "TX") not in pp[2025]
+    assert GB.pipe_years(pp) == [[2024, 1500, 1, None], [2025, 1200, 1, -300]]
+    links = GB.pipe_links(pp, {"TX": (1, 2), "LA": (3, 4)})
+    assert links == [[1, 2, 3, 4, 1200, "TX", "LA"]]
+    assert GB.state_flows(pp)[0] == ["TX", 0, 1200, -1200]
+    rows = [{"period": "2026-08", "duoarea": "NUS-Z00", "units": "MMCF", "value": "450000"}, {"period": "2026-08", "duoarea": "NUS-NJA", "area-name": "JPN", "units": "MMCF", "value": "50000"},
+            {"period": "2026-08", "duoarea": "NUS-NJA", "area-name": "JPN", "units": "$/MCF", "value": "9"}]
+    m, c = GB.exports(rows)
+    assert m == [["2026-08", 450.0]] and c == [["JPN", 50.0]]
+    g = {"operating_bcfd": 1.18, "building_bcfd": 0.2, "exports_months": m, "pipe_years": GB.pipe_years(pp)}
+    t = GB.read_line(g)
+    assert "1.2 billion cubic feet of gas a day" in t and "0.2 more are being built" in t and "(2025)" in t, t
+
+
 if __name__ == "__main__":
     n = 0
     for k, f in sorted(globals().items()):

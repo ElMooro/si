@@ -29,9 +29,10 @@ import em_build as B
 import em_geo as G
 import em_xl as X
 import er_build as R
+import eg_build as GB
 
 ENGINE = "justhodl-energy-map"
-VERSION = "1.1.3"
+VERSION = "1.2.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/energy-map.json"
 STATE = "energy-map-bank/v1/_state.json"
@@ -45,10 +46,15 @@ PLACES = "energy-map-bank/v1/places.json"
 GAZ = "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/2023_Gaz_place_national.zip"
 REF_FIRST = 1994
 SP500 = "data/sp500.json"
+LNG_FILE = "https://www.eia.gov/naturalgas/U.S.liquefactioncapacity.xlsx"
+PIPE_FILE = "https://www.eia.gov/naturalgas/pipelines/EIA-StatetoStateCapacity.xlsx"
+GAS_BANK = "energy-map-bank/v1/gas.json"
+EXPORTS_API = "https://api.eia.gov/v2/natural-gas/move/poe2/data/"
 UA = "JustHodl-EnergyMap/1.0"
 SOURCE = [{"name": "US Energy Information Administration, monthly generator inventory (form EIA-860M), API v2 (public domain)", "url": "https://www.eia.gov/electricity/data/eia860m/"},
           {"name": "US Census Bureau, cartographic boundary file of the states (public domain)", "url": "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html"},
           {"name": "US Energy Information Administration, Refinery Capacity Report (form EIA-820), January 1 of each year since 1994 (public domain)", "url": "https://www.eia.gov/petroleum/refinerycapacity/"},
+          {"name": "US Energy Information Administration, US liquefaction capacity and state-to-state pipeline capacity files; LNG exports by country, API v2 (public domain)", "url": "https://www.eia.gov/naturalgas/data.php"},
           {"name": "US Census Bureau, gazetteer of places, 2023 (public domain)", "url": "https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html"}]
 
 
@@ -225,6 +231,50 @@ def refineries(client, now, frame, t0, budget, log):
     return ref
 
 
+def gas(client, key, now, frame, states_geo, log):
+    """LNG export plants, pipeline capacity between states since 1990 and LNG exports; the two EIA files are read again weekly"""
+    bank = get_json(client, GAS_BANK) or {}
+    week_ago = (now.date().fromordinal(now.date().toordinal() - 7)).isoformat()
+    if not bank.get("read_at") or bank["read_at"][:10] < week_ago:
+        trains = GB.lng_trains(X.first_sheet(fetch(LNG_FILE)))
+        pp = GB.pipes(X.first_sheet(fetch(PIPE_FILE, timeout=120)))
+        if len(trains) < 20 or len(pp) < 20:
+            raise RuntimeError("gas files too short: %d trains, %d pipeline years" % (len(trains), len(pp)))
+        bank = {"read_at": now.isoformat(timespec="seconds"), "trains": trains,
+                "pipes": {str(y): [[a, b, round(v)] for (a, b), v in d.items()] for y, d in pp.items()}}
+        put_json(client, GAS_BANK, bank, max_age=0)
+        log("gas files read: %d LNG trains, pipeline years %d-%d" % (len(trains), min(pp), max(pp)))
+    trains = bank["trains"]
+    pp = {int(y): {(a, b): v for a, b, v in rows} for y, rows in bank["pipes"].items()}
+    months, countries = [], []
+    try:
+        q = [("api_key", key), ("frequency", "monthly"), ("data[]", "value"), ("facets[process][]", "ENG"), ("start", "2016-01"), ("length", 5000), ("offset", 0)]
+        rows = []
+        while True:
+            d = json.loads(fetch(EXPORTS_API + "?" + urllib.parse.urlencode(q)))["response"]
+            got = d.get("data") or []
+            rows += got
+            q[-1] = ("offset", q[-1][1] + len(got))
+            if not got or q[-1][1] >= int(d.get("total") or 0):
+                break
+        months, countries = GB.exports(rows)
+        log("LNG exports: %d rows, %d months" % (len(rows), len(months)))
+    except Exception as e:  # noqa: BLE001
+        log("LNG exports not read: %s" % str(e)[:160])
+    places = get_json(client, PLACES) or {}
+    plist = GB.plants(trains)
+    cen = GB.centers(states_geo, frame)
+    g = {"operating_bcfd": round(sum(p["operating_bcfd"] for p in plist), 2), "building_bcfd": round(sum(p["building_bcfd"] for p in plist), 2),
+         "plants": plist, "points": GB.plant_points(plist, places, frame), "point_cols": ["x", "y", "bcfd", "project", "state", "operating_bcfd", "building_bcfd"],
+         "capacity_years": GB.capacity_years(trains, now.date()), "capacity_cols": ["year", "operating_bcfd", "added_bcfd", "due_bcfd"],
+         "exports_months": months, "exports_countries": countries,
+         "pipe_years": GB.pipe_years(pp), "pipe_cols": ["year", "mmcfd", "links", "change"],
+         "pipe_links": GB.pipe_links(pp, cen), "link_cols": ["x1", "y1", "x2", "y2", "mmcfd", "from", "to"],
+         "state_flows": GB.state_flows(pp)[:50], "flow_cols": ["state", "in_mmcfd", "out_mmcfd", "net_mmcfd"]}
+    g["read"] = GB.read_line(g)
+    return g
+
+
 def run(event=None, context=None, log=print):
     event = event or {}
     t0 = time.time()
@@ -302,6 +352,14 @@ def run(event=None, context=None, log=print):
         log("refineries: %s | %s" % (str(e)[:200], traceback.format_exc()[-700:].replace("\n", " / ")))
         old = get_json(client, DOC) or {}
         doc["refineries"] = old.get("refineries")
+    try:
+        doc["gas"] = gas(client, key, now, frame, states_geo, log)
+    except Exception as e:  # noqa: BLE001
+        import traceback
+        log("gas: %s | %s" % (str(e)[:200], traceback.format_exc()[-600:].replace("\n", " / ")))
+        doc["gas"] = (get_json(client, DOC) or {}).get("gas")
+    if doc.get("gas"):
+        doc["method"].append("Gas: export plants are EIA's liquefaction trains (baseload capacity), drawn at the nearest town; pipeline capacity is EIA's state-to-state table, the sum of every pipeline's capacity from one state into another each year.")
     if doc.get("refineries"):
         doc["method"].append("Refineries: operable crude distillation capacity on January 1, in barrels per calendar day, from EIA's form EIA-820; each refinery is drawn at the center of its city.")
         doc["limitations"].append("Refineries are placed at their city's center, not on the plant itself; a few sites outside any Census place are counted but not drawn.")
@@ -310,7 +368,8 @@ def run(event=None, context=None, log=print):
     log("wrote %d bytes in %.1f s" % (size, time.time() - t0))
     return {"engine": ENGINE, "version": VERSION, "ok": True, "period": period, "plants": len(pm), "mapped": len(pts), "years": len(years),
             "left": len([y for y in range(FIRST_YEAR, int(period[:4])) if "%d-12" % y not in years]), "doc_bytes": size,
-            "refineries": (doc.get("refineries") or {}).get("count"), "refinery_years": len((doc.get("refineries") or {}).get("history") or []), "elapsed_seconds": round(time.time() - t0, 1)}
+            "refineries": (doc.get("refineries") or {}).get("count"), "lng_plants": len((doc.get("gas") or {}).get("plants") or []),
+            "export_months": len((doc.get("gas") or {}).get("exports_months") or []), "refinery_years": len((doc.get("refineries") or {}).get("history") or []), "elapsed_seconds": round(time.time() - t0, 1)}
 
 
 def lambda_handler(event, context):
