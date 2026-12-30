@@ -28,7 +28,7 @@ import flow_calendar as CAL
 import sn_build as B
 import sn_core as C
 
-ENGINE, VERSION = "justhodl-season", "1.0.1"
+ENGINE, VERSION = "justhodl-season", "1.0.2"
 RULES = 1                                     # raise it when what is kept of a history changes: every history is read again
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 BANK = "season-bank/v1/"
@@ -215,6 +215,12 @@ def run(event=None, context=None, log=print):
     with ThreadPoolExecutor(12) as ex:
         for d in ex.map(lambda n: get_json(client, bank_key(n)), range(B.SHARDS)):
             bank.update((d or {}).get("t") or {})
+    mend = get_json(client, BANK + "mend.json.gz") or {}              # names whose payouts were counted twice, worked out again once a month
+    for t, fix in (mend.get("t") or {}).items():
+        if t in bank:
+            bank[t] = B.mended(bank[t], fix)
+    facts = {t: f for t, f in facts.items() if t not in set(mend.get("out") or [])}
+    log("mended %d, left out %d" % (len(mend.get("t") or {}), len(mend.get("out") or [])))
     sp = B.returns(sp_doc["tr"])
     cell = {t: C.cells(B.returns(bank[t]), sp, B.RULE) for t in facts if bank.get(t) and bank[t].get("r")}
     judged = [t for t, c in cell.items() if any(x and x[0] >= C.MIN_YEARS for x in c)]

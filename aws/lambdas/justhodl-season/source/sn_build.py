@@ -80,6 +80,15 @@ def returns(b):
     return {b["k0"] + i: v for i, v in enumerate(b["r"]) if v is not None} if b and b.get("r") else {}
 
 
+def mended(row, fix):
+    """a history whose payouts were counted twice, with the months worked out again (scripts/season/mend.py); newer months stay as read"""
+    if not row or not row.get("r") or not fix or not fix.get("r"):
+        return row
+    r = {**returns(row), **returns(fix)}
+    a, b = min(r), max(r)
+    return dict(row, k0=a, r=[r.get(k) for k in range(a, b + 1)], path=fix["path"], path10=fix["path10"], years=fix["years"], **{"from": fix["from"]})
+
+
 def running(rows, month):
     """{ now: percent so far in the running month, year: this year's path by week } from this year's closes (last year's last close first)"""
     if not rows:

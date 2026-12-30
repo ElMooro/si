@@ -59,6 +59,21 @@ def test_an_old_owner_of_the_ticker_is_left_out():
     assert B.unbroken(rows) == rows[2:]
 
 
+def test_payouts_counted_twice_are_worked_out_again():
+    sys.path.insert(0, str(HERE.parents[3] / "scripts" / "season"))
+    import mend as M
+    px = [("2020-01-31", 100.0), ("2020-02-14", 100.0), ("2020-02-28", 100.0), ("2020-03-31", 110.0), ("2020-04-30", 110.0)]
+    lists = [{"date": "2020-02-14", "dividend": 4.0, "adjDividend": 4.0}, {"date": "2020-04-04", "dividend": 1.1, "adjDividend": 1.1}]      # two for one on March 15, the first payout left as paid
+    two = M.split_list([{"date": "2020-03-15", "numerator": 2, "denominator": 1}, {"date": "x", "numerator": 0, "denominator": 1}])
+    assert two == [("2020-03-15", 2.0)]
+    month = lambda way: {C.label(k): round(v, 3) for k, v in C.month_returns(M.line(px, M.payouts(lists, two, way))).items()}  # noqa: E731
+    assert month(M.WAYS[0])["2020-02"] == 4.0 and month(M.WAYS[1]) == {"2020-02": 2.0, "2020-03": 10.0, "2020-04": 1.0}
+    k = 2020 * 12
+    fresh = {"k0": k + 1, "r": [4.0, 10.0, 1.0, 7.0], "path": [1], "path10": None, "years": 0, "from": "2020-01-31"}
+    got = B.mended(fresh, {"k0": k + 1, "r": [2.0, 10.0, 1.0], "path": [2], "path10": None, "years": 0, "from": "2020-01-31"})
+    assert got["r"] == [2.0, 10.0, 1.0, 7.0] and got["path"] == [2] and B.mended(fresh, None) is fresh
+
+
 def test_who_is_measured():
     cols = ["t", "name", "kind", "cls", "sector", "industry", "mcap", "adv", "sp"]
     wide = {"cols": cols, "rows": [["AAA", "Aaa Inc", "stock", None, "Tech", "x", 2e9, 1e7, 1], ["BBB", "Bbb", "stock", None, "Tech", "x", 5e8, 1e7, 0], ["TQQQ", "ProShares UltraPro QQQ", "etf", "equity_etf", None, None, None, 1e9, 0],

@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       job:
-        description: 'record (default), study (prints the wide table of rules, writes nothing) engine (the engine itself, from the repository) look (only pictures of the page, sealed) live (the page on the site, through the door) or cloud (one run of the engine in the cloud)'
+        description: 'record (default), study (prints the wide table of rules, writes nothing) engine (the engine itself, from the repository) look (only pictures of the page, sealed) live (the page on the site, through the door) or cloud (one run of the engine in the cloud), mend (names whose payouts are counted twice)'
         default: record
 permissions:
   contents: read
@@ -43,6 +43,8 @@ jobs:
         env:
           JOB: ${{ github.event.inputs.job }}
       - if: github.event.inputs.job != 'look' && github.event.inputs.job != 'live' && github.event.inputs.job != 'cloud' && github.event.inputs.job != 'dividends'
-        run: python3 scripts/season/record.py "$JOB"
+        run: |
+          [ "$JOB" != "record" ] || python3 scripts/season/record.py mend      # names whose payouts FMP counts twice, before the luck count
+          python3 scripts/season/record.py $JOB
         env:
           JOB: ${{ github.event.inputs.job || 'record' }}

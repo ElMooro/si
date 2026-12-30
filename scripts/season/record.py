@@ -109,10 +109,14 @@ def luck(rule, tries=200, seed=20261230):
     together stays together): how many seasons would hold up by chance"""
     import sn_build as B
     rows = {}
+    try:
+        mended = get("season-bank/v1/mend.json.gz")
+    except s3.exceptions.NoSuchKey:
+        mended = {"t": {}, "out": []}
     for n in range(B.SHARDS):
         for t, b in get("season-bank/v1/b/%02d.json.gz" % n)["t"].items():
-            if b.get("r"):
-                rows[t] = B.returns(b)
+            if b.get("r") and t not in mended["out"]:
+                rows[t] = B.returns(B.mended(b, mended["t"].get(t)))
     first, last = min(min(r) for r in rows.values()) // 12, max(max(r) for r in rows.values()) // 12
     X = np.full((len(rows), last - first + 1, 12), np.nan)
     for i, r in enumerate(rows.values()):
@@ -167,6 +171,12 @@ def record(log=print):
     s3.put_object(Bucket=BUCKET, Key="data/season/record.json", Body=json.dumps(doc, separators=(",", ":"), allow_nan=False).encode(), ContentType="application/json", CacheControl="max-age=3600")
 
 
+def mend():
+    sys.path.insert(1, str(pathlib.Path(__file__).resolve().parents[2] / "aws" / "shared"))
+    import mend as M
+    M.main()
+
+
 def engine(log=print):
     """the engine's own daily run from the repository, for a first filling or when its histories must be read again"""
     sys.path.insert(1, str(pathlib.Path(__file__).resolve().parents[2] / "aws" / "shared"))
@@ -179,4 +189,4 @@ def engine(log=print):
 
 
 if __name__ == "__main__":
-    {"study": study, "engine": engine}.get((sys.argv[1:] or [""])[0], record)()
+    {"study": study, "engine": engine, "mend": mend}.get((sys.argv[1:] or [""])[0], record)()
