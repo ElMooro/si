@@ -27,7 +27,7 @@ const id = (n) => 'v' + String(n).padStart(10, '0');
 const queue = (o = {}) => {
   const put = [], read = [], gone = new Set(), V = { better: false, claim() {}, room: () => o.room || '', state: () => [], find: async () => o.find, list: async (x, known) => { read.push(['list', x, known]); return o.list || { stage: 'done', title: 'T', items: [[id(1), 'a', 'b', 5]] }; }, read: async (x, q) => { read.push([x, q.listen]); const k = (o.kinds || {})[x]; return k ? { stage: 'refused', kind: k, why: k } : { stage: 'done', meta: { id: x, title: 't' }, segs: [[0, 1, 'x']], lang: 'en' }; } };
   const q = new VideoQueue({ videos: V, log: () => {}, exec: () => null, restMs: 0, freeGb: () => .5, version: '9' }); let asked = 0;
-  q.call = async (m, b, query) => { if (m === 'PUT') { put.push(b); if (b.save) gone.add(b.save.id); if (b.failed) gone.add(b.failed); return { ok: true, status: 200 }; } assert.match(query, /^\?app=[a-z0-9]{8}&kind=laptop&en=1&v=9(&did=(list|video)%20\w+)?$/); asked++; if (o.off && read.length >= o.off) return { ok: true, doc: { queue: [], videos: [], next: null } }; const items = Array.from({ length: 9 }, (_, i) => ({ id: id(i), listen: o.listen === i })).filter((x) => !gone.has(x.id)); return { ok: true, doc: { queue: [], videos: [], next: { n: items.length, items, read: o.read || [], ...(o.look && asked === 1 ? { look: o.look } : {}), ...(o.find && asked === 1 ? { find: ['fed guy'] } : {}), pause: o.pause || 0 } } }; };
+  q.call = async (m, b, query) => { if (m === 'PUT') { put.push(b); if (b.save) gone.add(b.save.id); if (b.failed) gone.add(b.failed); return { ok: true, status: 200 }; } assert.match(query, /^\?app=[a-z0-9]{8}&kind=laptop&en=1&v=9(&did=(list|video|read)%20\w+(%20of%20\d)?)?$/); asked++; if (o.off && read.length >= o.off) return { ok: true, doc: { queue: [], videos: [], next: null } }; const items = Array.from({ length: 9 }, (_, i) => ({ id: id(i), listen: o.listen === i })).filter((x) => !gone.has(x.id)); return { ok: true, doc: { queue: [], videos: [], next: { n: items.length, items, read: o.read || [], ...(o.look && asked === 1 ? { look: o.look } : {}), ...(o.find && asked === 1 ? { find: ['fed guy'] } : {}), pause: o.pause || 0 } } }; };
   return { q, put, read };
 };
 test('five at a look, saved as a playlist\'s; a break is a break; a robot question or two that do not open stop it for hours', async () => {
@@ -77,4 +77,8 @@ test('a video that stands still after the computer slept is taken again later; o
 test('how many stand open at once goes by the memory that is free, and by whether he sits at the computer', () => {
   const at = (g, a) => new VideoQueue({ videos: {}, log: () => {}, exec: () => null, freeGb: () => g, away: () => a }).lanes();
   assert.deepEqual([at(.3, true), at(.4, true), at(1.5, true), at(.4, false), at(1, false), at(4, false)], [1, 2, 3, 1, 2, 3]);
+});
+test('the coding practice makes room while a list is at work, and has the computer back when nothing is left', async () => {
+  const a = queue(), says = []; a.q.videos.claim = (on) => says.push(on); await a.q.look(); assert.deepEqual(says, [true], 'not given back between two looks');
+  for (let i = 0; i < 3; i++) await a.q.look(); assert.deepEqual(says, [true, false]); assert.match(a.q.last ? 'ok' : '', /ok/);
 });

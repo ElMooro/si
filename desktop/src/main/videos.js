@@ -260,7 +260,7 @@ class VideoQueue {
     return own() ? within(ask(own()), 45000).catch(() => null) : r;
   }
   // the list as his devices ask for it: the store then knows this computer is awake, and gives two of them different videos
-  mine() { return this.call('GET', undefined, `?app=${this.pc}&kind=laptop&en=1&v=${encodeURIComponent(this.version)}${this.did ? '&did=' + encodeURIComponent(this.did) : ''}`); }
+  mine() { return this.call('GET', undefined, `?app=${this.pc}&kind=laptop&en=1&v=${encodeURIComponent(this.version)}${this.did || this.last ? '&did=' + encodeURIComponent(this.did || `read ${Math.round(this.last.ms / 1e4) * 10}s of ${this.last.many}`) : ''}`); }
   async look() {
     if (this.busy) { this.again = true; return 0; } this.busy = true; clearTimeout(this.on); let n = 0, more = false;
     try {
@@ -277,15 +277,19 @@ class VideoQueue {
       this.awake(!!(next && r.doc.awake));
       // His lists come first. The check against the sound takes as long as the video itself: standing before the lists it used up every short visit
       // (his laptop, 2026-12-29 and 30: twelve minutes open, no video of the channel). It has its turn after every fifteen of them, and when they are done.
+      // The coding practice makes room meanwhile, as it does for the speech models: beside it a video took two minutes instead of a quarter of one (his laptop,
+      // 2026-12-30), and it goes on by itself when the lists are done or rest.
+      this.hold(!!(next && next.n));
       let m = 0; if (next) { m = await lists(this, next); n += m; this.sinceEar += m; }
       if (doc && (!m || this.sinceEar >= 15)) { this.sinceEar = 0; await this.checks(doc, !!m); } else if (doc) await this.checks(doc, true, false);
-      more = m > 0;
-    } catch (e) { this.log(`video list ${e && e.message}`); }
+      more = m > 0; if (!more) this.hold(false);
+    } catch (e) { this.hold(false); this.log(`video list ${e && e.message}`); }
     this.busy = false; if (this.again) { this.again = false; setTimeout(() => this.look(), 500); } else if (more && this.restMs) this.on = setTimeout(() => this.look(), 5000); return n;
   }
   // Is it written down right? First what needs no listening (does the text reach over the whole video, terms with a known spelling),
   // for every video; then one video is listened to and compared, when the larger model is there to do it.
   // as fast as list-work.js says, over all of the lists
+  hold(on) { if (on === !!this.held) return; this.held = on; this.videos.claim(on); }
   async rest() { if (!this.restMs) return; const p = pace(this.paced, Date.now(), this.every || this.restMs); this.paced = p.keep; await sleep(p.wait); }
   // how many of a list's videos stand open at once: each takes about 0.4 GB while it opens, and while he is away
   // Windows puts aside what nobody looks at (his laptop, 2026-12-30: 0.4 GB free with the channel at work)
@@ -304,7 +308,7 @@ class VideoQueue {
       for (let i = 0; i < 5 && this.freeGb() < (this.away() ? AWAY_GB : FREE_GB); i++) await sleep(this.settleMs);
       if (this.freeGb() < (this.away() ? AWAY_GB : FREE_GB)) { this.log(`video check waits: ${this.freeGb().toFixed(1)} GB of memory free`); return await wait('memory'); }
       await this.hear(v);
-    } finally { this.videos.claim(false); }
+    } finally { this.videos.claim(!!this.held); }
   }
   // where the work stands, for the Brain page and the phone: when it changes, and every few minutes
   async tell(x) { const k = x.stage + (x.why || ''); if (k === this.told && Date.now() - this.toldAt < 170000) return; this.told = k; this.toldAt = Date.now(); await this.call('PUT', { at: { ...x, pc: this.pc } }); }

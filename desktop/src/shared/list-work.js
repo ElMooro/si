@@ -56,7 +56,7 @@ async function lists(q, next) {
     busy++; if (x.listen) end = true; return x;
   }); line = p.catch(() => {}); return p; };
   const one = async (x) => {
-    const v = await q.videos.read(x.id, { listen: x.listen === true, low: true, beside: many > 1 && !x.listen });
+    const t = Date.now(), v = await q.videos.read(x.id, { listen: x.listen === true, low: true, beside: many > 1 && !x.listen }); if (!x.listen && v.stage === 'done') q.last = { ms: Date.now() - t, many };
     if (v.kind === 'net' || v.kind === 'stopped') { q.took.delete(x.id); q.did = 'video ' + v.kind; return over(); } q.did = '';
     if (v.kind === 'bot') { q.took.delete(x.id); return hold(v.why, 6 * HOUR); }
     if (v.stage === 'done') {
