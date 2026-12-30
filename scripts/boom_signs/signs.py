@@ -62,7 +62,8 @@ def own_past(X, n=120, least=48):
 class World:
     """months run from 1985 so that a sign has its own past when the stocks start in 1998"""
 
-    def __init__(self, D, months, inds, use=None):
+    def __init__(self, D, months, inds, use=None, wait=0):
+        self.wait = wait                 # further months every public series is held back (a test of its timing)
         self.D, self.inds, self.J = D, [str(x) for x in inds], len(inds)
         self.months = months
         self.at = {m: i for i, m in enumerate(months)}
@@ -158,7 +159,7 @@ class World:
                 return np.nanmean(np.array(L), 0)
         S["what_drives_it"] = self.each(lambda d: drive(d, 12))
         S["what_drives_it_6m"] = self.each(lambda d: drive(d, 6))
-        return S
+        return {k: later(v, self.wait) for k, v in S.items()} if self.wait else S
 
     # ---- who buys from whom, from the government's detailed use table
     def links(self):

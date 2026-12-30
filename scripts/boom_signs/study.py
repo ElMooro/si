@@ -100,13 +100,13 @@ class Test:
         return out
 
 
-def world(b=None):
+def world(b=None, wait=0):
     """(panel, World, {sign: months x industries}) with signs cut to the panel's months"""
     b = b or P.load()
     months = [str(x) for x in b["months"]]
     long = P.months_between("1980-01", months[-1])
     use, _ = I.bea_use(S.kept("in/IOUse_After_Redefinitions_PRO_DET.xlsx"))
-    W = G.World(json.loads(S.kept("phys.json")), long, b["inds"], use)
+    W = G.World(json.loads(S.kept("phys.json")), long, b["inds"], use, wait)
     cut = long.index(months[0])
     raw = W.physical()
     X = {"now:" + k: v[cut:] for k, v in raw.items()}
