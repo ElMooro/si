@@ -121,7 +121,7 @@ def renew(log):
         except Exception as ex:  # noqa: BLE001
             log("%s: no answer (%s), kept the last good one" % (name, type(ex).__name__))
     for n in ("ip", "utl", "cap"):
-        one("in/g17_%s_sa.txt" % n, lambda: S.web("https://www.federalreserve.gov/releases/g17/ipdisk/%s_sa.txt" % n), lambda b: len(g17("x", b.decode("latin-1"))) > 60)
+        one("in/g17_%s_sa.txt" % n, lambda: S.web("https://www.federalreserve.gov/releases/g17/ipdisk/%s_sa.txt" % n), lambda b: len(g17("x", b.decode("latin-1"))) > 20)
 
     def sheet():
         page = S.web("https://www.worldbank.org/en/research/commodity-markets").decode("utf8", "replace")
