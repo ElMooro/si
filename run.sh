@@ -1,1 +1,1 @@
-python3 tail.py | tail -7; python3 invoke.py
+python3 try.py | cut -c1-260; python3 invoke.py
