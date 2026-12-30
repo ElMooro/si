@@ -1,1 +1,1 @@
-python3 try.py | cut -c1-260; python3 invoke.py
+python3 invoke.py; python3 try.py | head -3 | cut -c1-300
