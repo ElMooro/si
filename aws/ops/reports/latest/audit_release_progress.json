@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-30T19:03:37.486331+00:00",
+  "observed_at": "2026-12-30T19:10:32.825679+00:00",
   "runs": [
     {
       "id": 52818346903,
@@ -236,65 +236,65 @@
             {
               "number": 7,
               "name": "Frontend + worker behavioural tests",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-30T19:01:42Z",
-              "completed_at": null
+              "completed_at": "2026-12-30T19:07:49Z"
             },
             {
               "number": 8,
               "name": "Public page source syntax and regression gate",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-30T19:07:49Z",
+              "completed_at": "2026-12-30T19:08:00Z"
             },
             {
               "number": 9,
               "name": "Required sovereign page dependency reaches the artifact",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-30T19:08:00Z",
+              "completed_at": "2026-12-30T19:08:00Z"
             },
             {
               "number": 10,
               "name": "Engine wiring registry must match what the pages declare (audit 2026-09-08 C-6)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-30T19:08:00Z",
+              "completed_at": "2026-12-30T19:08:01Z"
             },
             {
               "number": 11,
               "name": "Forbid [object Object] / undefined% literals in any page (page-gate, now blocking)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-30T19:08:01Z",
+              "completed_at": "2026-12-30T19:08:02Z"
             },
             {
               "number": 12,
               "name": "Offline build boundary regression gate",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-30T19:08:02Z",
+              "completed_at": "2026-12-30T19:08:03Z"
             },
             {
               "number": 13,
               "name": "Public artifact boundary regression",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-30T19:08:03Z",
+              "completed_at": "2026-12-30T19:08:03Z"
             },
             {
               "number": 14,
               "name": "Assemble lean site artifact",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-30T19:08:03Z",
               "completed_at": null
             },
             {
@@ -488,46 +488,6 @@
           "steps": []
         }
       ]
-    },
-    {
-      "id": 52817440092,
-      "path": ".github/workflows/deploy-lambdas.yml",
-      "head_sha": "b5005f29ad39de3ea44f6363f6145bfd3d749a46",
-      "status": "pending",
-      "conclusion": null,
-      "created_at": "2026-12-30T18:52:47Z",
-      "updated_at": "2026-12-30T18:52:48Z",
-      "jobs": []
-    },
-    {
-      "id": 52817440067,
-      "path": ".github/workflows/pages.yml",
-      "head_sha": "b5005f29ad39de3ea44f6363f6145bfd3d749a46",
-      "status": "completed",
-      "conclusion": "cancelled",
-      "created_at": "2026-12-30T18:52:47Z",
-      "updated_at": "2026-12-30T18:58:02Z",
-      "jobs": []
-    },
-    {
-      "id": 52817104538,
-      "path": ".github/workflows/pages.yml",
-      "head_sha": "c7a4723e8a844f4ff38378d290483f7b43f20026",
-      "status": "completed",
-      "conclusion": "cancelled",
-      "created_at": "2026-12-30T18:50:48Z",
-      "updated_at": "2026-12-30T18:52:49Z",
-      "jobs": []
-    },
-    {
-      "id": 52817104412,
-      "path": ".github/workflows/deploy-lambdas.yml",
-      "head_sha": "c7a4723e8a844f4ff38378d290483f7b43f20026",
-      "status": "pending",
-      "conclusion": null,
-      "created_at": "2026-12-30T18:50:48Z",
-      "updated_at": "2026-12-30T18:50:49Z",
-      "jobs": []
     },
     {
       "id": 34312891397,
