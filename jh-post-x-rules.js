@@ -416,6 +416,7 @@
       "credit/index.html": ["stop","Financial Modeling Prep"],
       "crisis-score.html": ["stop","TradingView"],
       "crisis.html": ["stop","Financial Modeling Prep, TradingView"],
+      "crops.html": ["stop","Financial Modeling Prep"],
       "cross-asset-flow.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
       "cross-asset-rv.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
       "cross-asset.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],

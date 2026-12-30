@@ -547,6 +547,8 @@
     { id: "SEG", n: "Sales by product line · each company's segments year by year and quarter by quarter", g: "Research & fundamentals", href: "/company-book.html#s-lines" },
     { id: "MGMT", n: "Management and pay · officers, proxy pay with SEC links, best-paid chief executives", g: "Research & fundamentals", href: "/company-book.html#s-pay" },
     { id: "IPO", n: "New listings · coming IPOs, prices and deal sizes, prospectus links", g: "Research & fundamentals", href: "/company-book.html#s-ipo" },
+    { id: "CROP", n: "Crop book · world supply, use and stocks of 13 crops since 1960, stocks to use against price", g: "Global macro", href: "/crops.html" },
+    { id: "WASDE", n: "What USDA changed this month · world crop revisions, US balance sheets", g: "Global macro", href: "/crops.html#s-rev" },
     { id: "CHPR", n: "Second chart · chart pro", g: "Chart", href: "/chart-pro.html" },
     { id: "CMAC", n: "Macro chart", g: "Chart", href: "/chart-macro.html" },
     { id: "TVLT", n: "TradingView vault", g: "Chart", href: "/tradingview.html" },
