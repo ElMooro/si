@@ -1,0 +1,22 @@
+{
+ "runtime": "python3.12",
+ "architectures": [
+  "arm64"
+ ],
+ "update_architecture": true,
+ "memory": 1024,
+ "timeout": 600,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Company book (data/company-book.json): sales by product line and by country, management and pay, coming listings for the S&P 500, from his FMP plan",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-company-book-daily",
+  "cron": "cron(55 3 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Company book, daily 03:55 UTC: refreshes a seventh of the S&P 500 members a day and the listings calendar"
+ }
+}

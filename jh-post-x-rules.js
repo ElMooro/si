@@ -401,6 +401,7 @@
       "comeback.html": ["stop","Financial Modeling Prep, Finviz"],
       "commodities/index.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
       "commodity-monitor.html": ["stop","Financial Modeling Prep"],
+      "company-book.html": ["stop","Financial Modeling Prep"],
       "compass.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
       "compounders.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
       "consolidation.html": ["stop","Finviz"],

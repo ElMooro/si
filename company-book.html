@@ -1,0 +1,93 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Company book: sales by line and place, management and pay, listings — JustHodl AI</title>
+<meta name="description" content="Each S&amp;P 500 company's sales by product line and by country since its filings start, its management and their pay from the proxy statements, the S&amp;P 500's sales by region, and coming new listings.">
+<meta name="jh-primary-engine" content="justhodl-company-book">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><rect x='16' y='22' width='68' height='62' rx='8' fill='none' stroke='%23338ced' stroke-width='8'/><path d='M16 42H84' stroke='%23338ced' stroke-width='8'/><circle cx='66' cy='66' r='9' fill='%23e76624'/></svg>">
+<style>
+/* jh-reskin-skip */
+:root{--bg:#000;--bg1:#0b0c0f;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#8a91a0;--acc:#4da3ff;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:1560px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1040px;line-height:1.5}
+h2{font-size:16px;margin:30px 0 6px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}section{scroll-margin-top:64px}
+a{color:var(--acc)}#cb-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 6px}
+#cb-read{background:var(--bg1);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:10px;padding:12px 14px;margin:8px 0;max-width:1100px;font-size:14px;line-height:1.55}
+.cb-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;max-height:640px}
+.cb-key{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11.5px;color:var(--tx2);margin-right:12px}.cb-key i{width:14px;height:3px;display:inline-block}
+.cb-note{font-size:12px;color:var(--tx3);margin:6px 0 0;line-height:1.55;max-width:1100px}
+#cb-tip{position:fixed;z-index:80;pointer-events:none;background:#14161c;border:1px solid #2a2f3a;border-radius:8px;padding:6px 8px;font-size:12px;color:var(--tx)}#cb-tip[hidden]{display:none}
+@media (max-width:760px){.wrap{padding:10px 10px 30px}h1{font-size:19px}}
+.cb-t{border-collapse:collapse;width:100%;font-size:12.5px;font-family:var(--mono)}.cb-t th,.cb-t td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.cb-t thead th{position:sticky;top:0;background:var(--bg1);color:var(--tx2);font-weight:500;z-index:1}.cb-t .l{text-align:left}.cb-t tbody th{font-weight:500}.cb-t tr.tot th,.cb-t tr.tot td{color:var(--tx2)}
+.cb-t tr.ceo th,.cb-t tr.ceo td{background:#0f1622}.cb-t tr.pick{cursor:pointer}.cb-t tr.pick:hover{background:#121621}.up{color:#2fbf71}.dn{color:#ff5c6c}.mut{color:var(--tx3)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.cb-svg{width:100%;height:auto;display:block;margin:6px 0}.cb-svg .ax{fill:var(--tx3);font:10.5px var(--mono)}
+.cb-keys{margin:4px 0 8px}.cb-key{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11.5px;color:var(--tx2);margin:0 12px 4px 0}.cb-key i{width:11px;height:11px;border-radius:2px;display:inline-block}
+.cb-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}#cb-pick{background:#0b0c0f;border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:7px 10px;font:14px var(--mono);width:180px;text-transform:uppercase}
+.cb-btn{background:#0b0c0f;border:1px solid var(--line);color:var(--tx2);border-radius:8px;padding:6px 10px;font:12px var(--mono);cursor:pointer}.cb-btn.on{border-color:var(--acc);color:var(--tx)}
+h3{font-size:13.5px;margin:16px 0 4px;color:var(--tx2)}#cb-co-h{color:var(--tx)}
+</style></head><body>
+<div class="wrap">
+<h1>Company book</h1>
+<p class="sub">What each S&amp;P 500 company sells and where, who runs it and what they are paid, as the company reports it in its filings. Plus the S&amp;P 500's sales by region and the new listings coming to market.</p>
+<div id="cb-status">Loading…</div>
+<div id="cb-read">Loading the book…</div>
+
+<section id="s-sp" data-jh-sec="1">
+  <h2>S&amp;P 500 sales by region <span>share of sales, fiscal year by fiscal year, today's members that split sales by place</span></h2>
+  <div id="cb-sp-chart"></div>
+  <div class="cb-scroll" id="cb-sp"></div>
+</section>
+
+<section id="s-company" data-jh-sec="2">
+  <h2>Company <span id="cb-co-h"></span></h2>
+  <div class="cb-bar"><input id="cb-pick" list="cb-list" placeholder="Ticker" autocomplete="off" aria-label="Ticker"><datalist id="cb-list"></datalist>
+    <button class="cb-btn on" data-cb-mode="abs">Dollars</button><button class="cb-btn" data-cb-mode="share">Share of sales</button></div>
+</section>
+
+<section id="s-lines" data-jh-sec="3">
+  <h2>Sales by product line <span>fiscal years, as reported</span></h2>
+  <div id="cb-lines-chart"></div>
+  <div class="cb-scroll" id="cb-lines"></div>
+  <h3>Last twelve quarters</h3>
+  <div id="cb-q"></div>
+</section>
+
+<section id="s-geo" data-jh-sec="4">
+  <h2>Sales by country and region <span>fiscal years, as reported</span></h2>
+  <div id="cb-geo-chart"></div>
+  <div class="cb-scroll" id="cb-geo"></div>
+</section>
+
+<section id="s-mgmt" data-jh-sec="5">
+  <h2>Management</h2>
+  <div class="cb-scroll" id="cb-execs"></div>
+</section>
+
+<section id="s-pay" data-jh-sec="6">
+  <h2>What the officers are paid <span>from the proxy statement; each row links to the filing</span></h2>
+  <div class="cb-scroll" id="cb-pay"></div>
+</section>
+
+<section id="s-ceo" data-jh-sec="7">
+  <h2>Best-paid chief executives in the S&amp;P 500 <span>newest proxy year; click a row to open the company</span></h2>
+  <div class="cb-scroll" id="cb-ceo"></div>
+</section>
+
+<section id="s-ipo" data-jh-sec="8">
+  <h2>New listings coming <span>next 90 days, from the listings calendar and SEC prospectuses</span></h2>
+  <div class="cb-scroll" id="cb-ipo-ahead"></div>
+  <h3>Listed in the last two months</h3>
+  <div class="cb-scroll" id="cb-ipo-past"></div>
+</section>
+
+<section id="s-method" data-jh-sec="9"><h2>Method and sources</h2>
+  <p class="cb-note">Segment sales, management, proxy pay and listings come from Financial Modeling Prep on your plan (personal use), which reads them from the companies' SEC filings; every pay row links to the proxy statement. Lines are shown with the company's own names. Some companies report lines that overlap (a region and a country inside it), so shares are of the lines given. The S&amp;P 500 view sorts each company's places into seven regions and adds companies that report in dollars; it uses today's members. Each company is re-read about once a week, after its quarterly filings land.</p>
+</section>
+</div>
+<div id="cb-tip" hidden></div>
+<script src="/jh-company-book.js?v=20261230"></script>
+<script>JHCompanyBook.mount(window);</script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

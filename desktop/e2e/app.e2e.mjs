@@ -1564,6 +1564,19 @@ try {
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
 
+  // ---- company book (Khalid, Dec 30 03:24 UTC "Keep adding all the features from Bloomberg that my system dont have yet"): segments, places, pay, listings ----
+  { const href = '/company-book.html#t=AAPL';
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes('/company-book.html') ? x : null; }, 60000, 1000);
+    const js = "(function(){if(document.body.getAttribute('data-cb-ready')!=='1')return '';return JSON.stringify({t:document.body.getAttribute('data-cb-t'),lines:document.querySelectorAll('#cb-lines-chart rect[data-cb-seg]').length,places:document.querySelectorAll('#cb-geo-chart rect[data-cb-seg]').length,pay:document.querySelectorAll('#cb-pay tbody tr').length,ceo:document.querySelectorAll('#cb-ceo tr[data-cb-go]').length})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('the company book draws in the app: Apple\'s product lines, places and officers\' pay, the chief executives board', !!v && v.t === 'AAPL' && v.lines >= 5 && v.places >= 3 && v.pay >= 3 && v.ceo >= 10, v || (st && st.title));
+    await sleep(1500);
+    await windowShot('19k16-company-book');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
+
   // ---- opportunity finder (Khalid, Dec 17 "build all of them", methods 1-7): the menu entry opens the page drawn, S&P 500 first ----
   { const href = '/opportunity-finder.html';
     const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);
