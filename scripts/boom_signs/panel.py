@@ -15,6 +15,7 @@ import numpy as np
 
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
 import store as S  # noqa: E402
+from industries import SAME  # noqa: E402
 
 KEEP = ("Domestic Common", "ADR Common", "Canadian Common")
 SKIP = {"Shell Companies", "None", None, ""}
@@ -85,7 +86,7 @@ def main(log=print):
     who = {}
     for x in tk["rows"]:
         if x[c["table"]] == "SEP" and str(x[c["category"]]).startswith(KEEP) and x[c["industry"]] not in SKIP:
-            who[x[c["ticker"]]] = x[c["industry"]]
+            who[x[c["ticker"]]] = SAME.get(x[c["industry"]], x[c["industry"]])
     sep, cap = S.doc("sharadar-bank/m/sep.json.gz")["t"], S.doc("sharadar-bank/m/mcap.json.gz")["t"]
     spy = S.doc("sharadar-bank/m/sfp.json.gz")["t"]["SPY"]
     today = time.strftime("%Y-%m")
