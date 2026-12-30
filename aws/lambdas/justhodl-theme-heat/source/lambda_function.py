@@ -17,7 +17,13 @@ Reads (no paid source is added):
 Writes data/theme-heat.json (today's ranking, record, method), data/theme-heat/history.json (monthly lines and heat
 since 1996), data/theme-heat/stocks.json, data/theme-heat/etfs.json, data/theme-heat/lookup.json (theme strength per
 ticker, for other engines) and data/theme-heat/_state.json. Starts nothing, sends nothing, logs no signal.
-Events: {} | {"dry": true}
+
+1.2.0 (Khalid, 2026-12-30: "when i click on any theme on this map it should show me the stocks and etfs affected the most ..." and "add a
+section for hottest stocks ... from hottest themes and also vice versa"): data/theme-heat/moves.json - every stock and fund of every theme
+with its change over a day, week, month, quarter and year - and data/theme-heat/hot-stocks.json, from the daily bank of every US listing
+(justhodl-polygon-eod), the ETF universe's full holdings and the strength desk's list of stocks (S3 only; rules in th_moves). Every change is
+held against the private Sharadar bank, whose figures are never written out. They come after everything else and can never stop it.
+Events: {} | {"dry": true} | {"only": "moves"} (those two files alone, from the bars and heat of the last full run)
 """
 from __future__ import annotations
 try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
@@ -39,16 +45,26 @@ import urllib.parse
 import urllib.request
 
 import th_build as B
+import th_moves as M
 from th_catalog import BENCH, THEMES
 
 ENGINE = "justhodl-theme-heat"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/theme-heat.json"
 HIST = "data/theme-heat/history.json"
 STOCKS = "data/theme-heat/stocks.json"
 ETFS = "data/theme-heat/etfs.json"
 LOOKUP = "data/theme-heat/lookup.json"
+MOVES = "data/theme-heat/moves.json"
+HOTS = "data/theme-heat/hot-stocks.json"
+HOT_RECORD = "data/theme-heat/stock-record.json"       # the history test of stock heat (ops 19503): aggregates only
+HOT_BOOK = "theme-heat-bank/v1/hot-days.json.gz"
+RAW_BANK = "theme-heat-bank/v1/stock-raw.json.gz"       # the theme stocks' own measures, the yardstick for every other stock
+EOD_ROOT = "data/warm/polygon-full/eod/"
+LINES = "data/warm/etf-universe/holdings/%s.json.gz"
+DIRECTORY = "data/strength-wide.json"
+SECOND = "sharadar-bank/%s/d/%s/%s.json.gz"             # read to check, never published
 STATE = "data/theme-heat/_state.json"
 BANK = "theme-heat-bank/v1/bars.json.gz"
 WIKI_BANK = "theme-heat-bank/v1/wiki.json.gz"
@@ -197,6 +213,8 @@ def run(event=None):
     event = event or {}
     t0 = time.time()
     client = s3()
+    if event.get("only") == "moves":
+        return moves_alone(client, bool(event.get("dry")))
     notes = {}
     # ---- funds, holdings, stock look-through
     funds = {f["t"]: f for f in columnar(read_s3(client, FUNDS))}
@@ -457,7 +475,8 @@ def run(event=None):
             hist_heat.setdefault(k, {})[ym] = round(v, 1)
     # ---- ETFs and stocks today
     etf_rows = etf_today(THEMES, daily, spx_rows, fdocs, funds, variant, W, themes_out)
-    stock_out = stocks_today(THEMES, members, daily, spx_rows, stock_rows, variant, W, themes_out)
+    raw = {}
+    stock_out = stocks_today(THEMES, members, daily, spx_rows, stock_rows, variant, W, themes_out, raw)
     bench = bench_row(daily, spx_rows, fdocs, funds, variant)
     generated = datetime.now(timezone.utc).isoformat(timespec="seconds")
     top = [r for r in themes_out if r["kind"] == "theme"][:5]
@@ -511,8 +530,196 @@ def run(event=None):
     put_json(client, STATE, {"engine": ENGINE, "version": VERSION, "at": generated, "as_of": last_day, "symbols": len(daily),
                              "missing": len(doc["coverage"]["missing"]), "rule": rec["rule"], "verdict": rec["verdict"],
                              "elapsed_seconds": doc["elapsed_seconds"]})
+    try:       # winners, losers and the hottest stocks: added after everything the page already had is written
+        client.put_object(Bucket=BUCKET, Key=RAW_BANK, Body=gzip.compress(json.dumps({"as_of": last_day, "raw": raw}, separators=(",", ":")).encode(), 6),
+                          ContentType="application/json")
+        moved = moves_docs(client, daily, spx_rows, stock_rows, raw, stock_out, themes_out, bench, W, variant, att_w)
+    except Exception as e:  # noqa: BLE001 - yesterday's two files stand
+        moved = {"error": "%s: %s" % (type(e).__name__, str(e)[:200])}
+        print("[theme-heat] moves:", moved["error"])
     return {"ok": True, "as_of": last_day, "rule": rec["rule"], "verdict": rec["verdict"], "judged": rec["judged"],
-            "top": [[r["name"], r["heat"]] for r in top], "symbols": len(daily), "elapsed_seconds": doc["elapsed_seconds"]}
+            "top": [[r["name"], r["heat"]] for r in top], "symbols": len(daily), "elapsed_seconds": doc["elapsed_seconds"], "moves": moved}
+
+
+def moves_alone(client, dry=False):
+    """moves.json and hot-stocks.json from the bars, yardstick and heat of the last full run"""
+    doc, stock_doc = read_s3(client, DOC), read_s3(client, STOCKS)
+    daily = {k: [tuple(r) for r in b.get("d") or []] for k, b in read_s3(client, BANK, gz=True).items()}
+    try:
+        raw = read_s3(client, RAW_BANK, gz=True)["raw"]
+    except Exception:  # noqa: BLE001 - before the first full run of 1.2.0: measured again from the same kept bars
+        rows = {r["t"]: r for r in columnar(read_s3(client, STOCKS_IN))}
+        raw = {r["t"]: raw_of(r["t"], daily[r["t"]], daily[BENCH["index"]], rows, doc["rule"]["momentum"]) for r in stock_doc["stocks"] if r["t"] in daily}
+    stock_rows = {r["t"]: r for r in columnar(read_s3(client, STOCKS_IN))}
+    return moves_docs(client, daily, daily[BENCH["index"]], stock_rows, raw, stock_doc["stocks"], doc["themes"], doc["benchmark"],
+                      doc["weights"], doc["rule"]["momentum"], doc["rule"]["volume_weight"], dry)
+
+
+def raw_of(t, rows, spx_rows, stock_rows, variant):
+    s = stock_rows.get(t) or stock_rows.get(t.replace("-", ".")) or {}
+    cap, lt20 = s.get("cap"), s.get("lt20")
+    return {"mom": mom_raw(B.dmeasures(rows, spx_rows), variant), "vol": B.dvol_surge(rows),
+            "p20": round(1e4 * lt20 / cap, 2) if (lt20 is not None and cap) else None, "p60": s.get("lt5_bp")}
+
+
+def mom_raw(mm, variant):
+    if variant != "mblend":
+        return mm.get(variant)
+    xs = [mm.get(k) for k in ("m3", "m6", "m12_1")]
+    return sum(xs) / 3 if all(x is not None for x in xs) else None
+
+
+def moves_docs(client, daily, spx_rows, stock_rows, raw, stock_out, themes_out, bench, W, variant, att_w, dry=False):
+    """data/theme-heat/moves.json and hot-stocks.json (th_moves has the rules)"""
+    import polygon_bankfirst as P
+    t0 = time.time()
+    wide = read_s3(client, DIRECTORY)
+    listed = {}
+    for r in wide["rows"]:
+        r = dict(zip(wide["cols"], r))
+        if r["kind"] == "stock":
+            listed[r["t"]] = r
+
+    def day_of(ms):
+        return P._row_date(ms).isoformat()
+
+    def bank(t):
+        key = EOD_ROOT + "".join(ch if (ch.isalnum() or ch in "._-^") else "_" for ch in t)[:80] + ".json.gz"
+        try:
+            return read_s3(client, key, gz=True)
+        except Exception:  # noqa: BLE001 - not in the bank
+            return None
+    # the last session both the page and the bank have
+    spy = M.tail_rows(bank("SPY"), day_of)
+    if not spy:
+        raise RuntimeError("the daily bank has no SPY")
+    spx = [r for r in spx_rows if r[0] <= spy[-1][0]]
+    at = M.at_days([r[0] for r in spx])
+    if spy[-1][0] != at["now"]:
+        raise RuntimeError("the bank ends %s, the index %s" % (spy[-1][0], at["now"]))
+    month_ago = spx[:-21]
+    # who is in what
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        def line(f):
+            try:
+                return f, read_s3(client, LINES % f, gz=True)
+            except Exception:  # noqa: BLE001
+                return f, {}
+        lines = dict(pool.map(line, sorted({e for th in THEMES for e in th["etfs"]})))
+    members, abroad, belongs = {}, {}, {}
+    for th in THEMES:
+        members[th["id"]], abroad[th["id"]] = M.theme_members(th, lines, {**listed, **{M.canon(k): {"name": None} for k in daily if k not in listed and "=" not in k and "^" not in k
+                                                                                     and daily[k] and daily[k][-1][0] == at["now"]}})
+        for t in members[th["id"]]:
+            belongs.setdefault(t, []).append(th["id"])
+    etf_set = [M.canon(e) for th in THEMES for e in th["etfs"]]
+    big = {t for t, r in listed.items() if (r.get("mcap") or 0) >= M.MIN_CAP and (r.get("adv") or 0) >= M.MIN_DOLLARS}
+    names = sorted(set(belongs) | set(etf_set) | big)
+    heat0 = {M.canon(r["t"]): r for r in stock_out}
+    raw0 = {M.canon(k): v for k, v in raw.items()}
+    second = {}
+    for k, d in at.items():
+        m = {}
+        for kind in ("sep", "sfp"):
+            try:
+                m.update({t: v[3] for t, v in read_s3(client, SECOND % (kind, d[:4], d), gz=True).items() if v and v[3]})
+            except Exception:  # noqa: BLE001 - that day is not checked
+                pass
+        second[k] = m
+
+    def one(t):
+        doc = bank(t)
+        rows = M.tail_rows(doc, day_of)
+        kept = not rows or rows[-1][0] != at["now"]
+        if kept:              # not in the daily bank (an over-the-counter ADR): the bars the engine already has
+            old = daily.get(t.replace(".", "-")) or daily.get(t) or []
+            rows = M.despike([(d, c, c * (v or 0)) for d, c, v in old[-M.TAIL:] if d <= at["now"]])
+        ch = M.changes(rows, at)
+        if not ch:
+            return t, None
+        splits = [d for d, _ in (doc or {}).get("later_splits") or [] if str(d) > at.get("y", "")]
+        ch, blank, n, ok = M.settle(ch, M.second_changes(t, second), splits)
+        odd = M.odd_step(rows)
+        if odd:
+            for k in M.KEYS:
+                if at.get(k) and at[k] < odd and ch.get(k) is not None and M.second_changes(t, second).get(k) is None:
+                    ch[k] = None
+                    blank.append(k)
+        trio = [(d, c, x / c) for d, c, x in rows]
+        r = {"ch": ch, "blank": blank, "n": n, "ok": ok, "close": rows[-1][1], "dollars": sum(x[2] for x in rows[-20:]) / min(20, len(rows))}
+        if t not in etf_set:
+            s = {"t": t}
+            s.update(raw0.get(t) or raw_of(t, trio, spx, stock_rows, variant))
+            r["raw"] = s if len(rows) > 126 else {}
+            r["now"] = {"mom": s.get("mom"), "vol": s.get("vol")}
+            old = [x for x in trio if x[0] <= month_ago[-1][0]]
+            r["ago"] = {"mom": mom_raw(B.dmeasures(old, month_ago), variant), "vol": B.dvol_surge(old)} if len(old) > 126 else {}
+        return t, r
+    got = {}
+    with ThreadPoolExecutor(max_workers=24) as pool:
+        for t, r in pool.map(one, names):
+            if r:
+                got[t] = r
+    if len(got) < 0.7 * len(names):
+        raise RuntimeError("only %d of %d names have a close on %s" % (len(got), len(names), at["now"]))
+    sticks = {k: M.Yardstick([v.get(k) for v in raw0.values()]) for k in ("mom", "vol", "p20", "p60")}
+    pv_now = M.price_part({t: r["now"] for t, r in got.items() if r.get("now", {}).get("mom") is not None}, att_w)
+    pv_ago = M.price_part({t: r["ago"] for t, r in got.items() if r.get("ago", {}).get("mom") is not None}, att_w)
+    stocks = {}
+    for t, r in got.items():
+        if "raw" not in r:
+            continue
+        own = heat0.get(t)
+        d = listed.get(t) or {}
+        heat, parts = (own["heat"], own["pillars"]) if own else M.heat_of(r["raw"], sticks, W)
+        s = stock_rows.get(t) or stock_rows.get(t.replace(".", "-")) or {}
+        stocks[t] = {"name": d.get("name") or (own or {}).get("name") or s.get("n") or next((members[i][t][0] for i in belongs.get(t, ()) if members[i][t][0]), None),
+                     "heat": heat, "parts": parts, "chg": round(pv_now[t] - pv_ago[t], 1) if t in pv_now and t in pv_ago else None,
+                     "cap": d.get("mcap") or s.get("cap"), "dollars": r["dollars"], "held": d.get("why") == "pinned", "ch": r["ch"]}
+    try:
+        book = read_s3(client, HOT_BOOK, gz=True)
+    except Exception:  # noqa: BLE001 - the first day
+        book = {}
+    hot = M.hot_tables(stocks, belongs, themes_out, {})
+    book, since = M.runs(book, at["now"], hot["list"])
+    generated = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    meta = {"engine": ENGINE, "version": VERSION, "as_of": at["now"], "at": {k: at.get(k) for k in M.KEYS}, "generated_at": generated}
+    bch = {"name": "S&P 500", "t": BENCH["fund"], "ch": [M.changes([(d, c, 0) for d, c, _ in spx], at).get(k) for k in M.KEYS]}
+    funds = {t: r for t, r in got.items() if t in etf_set}
+    fund_names = {M.canon(f): (lines.get(f) or {}).get("name") for th in THEMES for f in th["etfs"]}
+    try:
+        for f in columnar(read_s3(client, FUNDS)):
+            if M.canon(f["t"]) in funds:
+                fund_names[M.canon(f["t"])] = f.get("name")
+    except Exception:  # noqa: BLE001 - the ticker alone
+        pass
+    compared, agreed = sum(r["n"] for r in got.values()), sum(r["ok"] for r in got.values())
+    moves = {**meta, "bench": bch, "columns": ["name", "d", "w", "m", "q", "y", "cap", "close", "blank"],
+             "rows": {t: [stocks[t]["name"] if t in stocks else fund_names.get(t)] + [r["ch"].get(k) for k in M.KEYS] +
+                      [_r0(stocks[t]["cap"]) if t in stocks and stocks[t]["cap"] else None, round(r["close"], 4), "".join(r["blank"]) or None]
+                      for t, r in sorted(got.items()) if t in belongs or t in funds},
+             "themes": {th["id"]: {"funds": [M.canon(e) for e in th["etfs"] if M.canon(e) in funds],
+                                   "stocks": sorted((t for t in members[th["id"]] if t in got), key=lambda t: -(stocks[t]["cap"] or 0)),
+                                   "abroad": abroad[th["id"]]} for th in THEMES},
+             "check": {"compared": compared, "agreed": agreed, "left_blank": sum(len(r["blank"]) for r in got.values())}}
+    try:
+        record = read_s3(client, HOT_RECORD)
+    except Exception:  # noqa: BLE001 - not tested yet
+        record = None
+    shown = sorted(set(hot["list"]) | {t for v in hot["by_theme"].values() for t in v})
+    hots = {**meta, "bench": bch, "weights": W, "rule": {"momentum": variant, "volume_weight": att_w}, "min_cap": M.MIN_CAP, "min_dollars": M.MIN_DOLLARS,
+            "eligible": hot["eligible"], "hot_from": M.HOT, "columns": ["name", "heat", "chg", "momentum", "attention", "inflows", "d", "w", "m", "q", "y", "cap", "themes"],
+            "rows": {t: [stocks[t]["name"], stocks[t]["heat"], stocks[t]["chg"]] + [_r1((stocks[t]["parts"] or {}).get(k)) for k in ("momentum", "attention", "inflows")] +
+                     [stocks[t]["ch"].get(k) for k in M.KEYS] + [_r0(stocks[t]["cap"]), hot["themes_of"].get(t) or []] for t in shown},
+            "list": hot["list"], "since": since, "first_day": min(book), "by_theme": hot["by_theme"], "through": hot["through"], "record": record}
+    out = {"as_of": at["now"], "names": len(names), "measured": len(got), "themes_stocks": len(belongs), "eligible": hot["eligible"], "compared": compared, "agreed": agreed,
+           "blank": moves["check"]["left_blank"], "top": hot["list"][:5], "seconds": round(time.time() - t0, 1)}
+    if dry:
+        return {**out, "moves": moves, "hot": hots}
+    put_json(client, MOVES, moves, max_age=1800)
+    put_json(client, HOTS, hots, max_age=1800)
+    client.put_object(Bucket=BUCKET, Key=HOT_BOOK, Body=gzip.compress(json.dumps(book, separators=(",", ":")).encode(), 6), ContentType="application/json")
+    return out
 
 
 def wsurge_by_month(wsurge):
@@ -731,7 +938,7 @@ def etf_today(themes, daily, spx_rows, fdocs, funds, variant, W, themes_out):
     return out
 
 
-def stocks_today(themes, members, daily, spx_rows, stock_rows, variant, W, themes_out):
+def stocks_today(themes, members, daily, spx_rows, stock_rows, variant, W, themes_out, raw=None):
     tmap = {r["id"]: r for r in themes_out}
     belongs = {}
     wts = {}
@@ -756,6 +963,8 @@ def stocks_today(themes, members, daily, spx_rows, stock_rows, variant, W, theme
                    "p60": s.get("lt5_bp"), "cap": cap, "lt20": lt20, "name": s.get("n"), "sector": s.get("sec"), "industry": s.get("ind"),
                    "r1m": B.dret(d, 21, spx_rows), "r3m": B.dret(d, 63, spx_rows), "r12m": B.dret(d, 252, spx_rows), "close": d[-1][1]}
     sc = pillar_scores(rows, variant, W, 0.0)
+    if raw is not None:
+        raw.update({k: {"mom": mom_raw(r["mm"], variant), "vol": r["vol"], "p20": r["p20"], "p60": r["p60"]} for k, r in rows.items()})
     out = []
     for k, r in rows.items():
         tids = sorted(belongs[k], key=lambda t: -((tmap.get(t) or {}).get("heat") or 0))

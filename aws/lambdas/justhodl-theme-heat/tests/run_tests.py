@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "source"))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "shared"))
 import th_build as B  # noqa: E402
 import th_catalog as C  # noqa: E402
+import th_moves as M  # noqa: E402
 
 TESTS = []
 
@@ -152,6 +153,82 @@ def catalog_is_clean():
 
 
 @test
+def moves_are_plain_closes_on_todays_share_count():
+    ds = days(date(2025, 1, 1), 300)
+    at = M.at_days(ds)
+    assert at["now"] == ds[-1] and at["d"] == ds[-2] and at["y"] == ds[-253]
+    rows = [(d, 100.0, 1e6) for d in ds[:-1]] + [(ds[-1], 110.0, 1e6)]
+    assert M.changes(rows, at) == {"d": 10.0, "w": 10.0, "m": 10.0, "q": 10.0, "y": 10.0}
+    assert M.changes(rows[-10:], at) == {"d": 10.0, "w": 10.0, "m": None, "q": None, "y": None}      # missing stays missing
+    assert M.changes(rows[:-1], at) == {}                                                          # no trade today: nothing to show
+    # the file keeps 200 before a 2-for-1 split and names the split: no fall is shown
+    doc = {"rows": [[i, 0, 0, 0, 200.0 if i < 250 else 100.0, 1000] for i in range(300)], "later_splits": [[ds[250], 0.5]]}
+    tail = M.tail_rows(doc, lambda i: ds[i])
+    assert {r[1] for r in tail} == {100.0} and tail[0][2] == 200000.0
+    # one misprinted day takes the close before it; a real step stays
+    assert [r[1] for r in M.despike([("a", 8.8, 1), ("b", 92.0, 1), ("c", 8.7, 1)])] == [8.8, 8.8, 8.7]
+    assert [r[1] for r in M.despike([("a", 30.0, 1), ("b", 8.0, 1), ("c", 8.7, 1)])] == [30.0, 8.0, 8.7]
+
+
+@test
+def a_crash_is_kept_and_an_unknown_share_count_is_not():
+    ds = days(date(2025, 1, 1), 300)
+    fall = [(d, 34.0 if i < 280 else 9.0, 1e6 * (10 if i == 280 else 1)) for i, d in enumerate(ds)]
+    assert M.odd_step(fall) is None                                  # 73% down on ten times the usual trading: real
+    quiet = [(d, 34.0 if i < 280 else 9.0, 1e6) for i, d in enumerate(ds)]
+    assert M.odd_step(quiet) == ds[280]
+    ch = {"d": 1.0, "w": 2.0, "m": 3.0, "q": 4.0, "y": 300.0}
+    assert M.settle(ch, {"d": 1.1, "w": 2.0, "m": 3.0, "q": 4.0, "y": 305.0}) == (ch, [], 5, 5)
+    out, blank, n, ok = M.settle(ch, {"d": 1.0, "y": -20.0})
+    assert out["y"] is None and blank == ["y"] and (n, ok) == (2, 1) and out["m"] == 3.0
+    assert M.settle(ch, {"y": -20.0}, ["2025-06-01"])[1] == []       # a recorded split explains it
+    assert M.second_changes("BRK.B", {"now": {"BRK.B": 110.0}, "d": {"BRK-B": 100.0}}) == {"d": 10.0}
+
+
+@test
+def a_theme_is_what_its_funds_hold_and_its_basket():
+    th = {"etfs": ["AAA", "BBB"], "basket": ["ZZZ", "GONE", "BRK-B"]}
+    lines = {"AAA": {"rows": [["NVDA", "Nvidia", 9.0, 1, 1, "US stocks", 1, "k"], ["2330", "TSMC", 8.0, 1, 1, "Foreign stocks", 0, "k"], ["CASH", "Cash", 1.0, 1, 1, "Cash", 1, "k"]]},
+             "BBB": {"rows": [["NVDA", "Nvidia", 12.0, 1, 1, "US stocks", 1, "k"]]}}
+    got, abroad = M.theme_members(th, lines, {"ZZZ": {"name": "Zed"}, "BRK.B": {"name": "Berkshire"}})
+    assert got == {"NVDA": ("Nvidia", 12.0), "ZZZ": ("Zed", 0), "BRK.B": ("Berkshire", 0)} and abroad == ("AAA", 1)
+
+
+@test
+def hot_stocks_run_both_ways():
+    vals = {k: v for k, v in zip("abcde", (1.0, 2.0, 3.0, 4.0, 5.0))}
+    ranks, st = B.pct_ranks(vals), M.Yardstick(vals.values())
+    assert all(abs(ranks[k] - st.pct(v)) < 1e-9 for k, v in vals.items()) and st.pct(99) == 100.0 and st.pct(-9) == 0.0
+    themes = [{"id": "chips", "kind": "theme", "heat": 60.0}, {"id": "gold", "kind": "theme", "heat": 90.0}, {"id": "tech", "kind": "sector", "heat": 50.0}]
+    base = {"parts": {}, "chg": 1.0, "cap": 1e9, "dollars": 1e7, "held": False, "name": "x", "ch": {}}
+    stocks = {"C%d" % i: {**base, "heat": 90.0 + i} for i in range(6)}
+    stocks.update({"G%d" % i: {**base, "heat": 40.0 + i} for i in range(6)})
+    stocks.update({"LONE": {**base, "heat": 99.0}, "DEAL": {**base, "heat": 99.5, "held": True}, "TINY": {**base, "heat": 99.9, "cap": 1e7}, "NONE": {**base, "heat": None}})
+    belongs = {t: (["chips", "tech"] if t[0] == "C" else ["gold"]) for t in stocks if t[0] in "CG"}
+    hot = M.hot_tables(stocks, belongs, themes, {})
+    assert hot["list"][:2] == ["LONE", "C5"] and not {"DEAL", "TINY", "NONE"} & set(hot["list"])
+    assert hot["themes_of"]["LONE"] == [] and hot["themes_of"]["C5"] == ["chips"]
+    assert hot["by_theme"]["gold"][0] == "G5" and "tech" not in hot["by_theme"]
+    assert [x["id"] for x in hot["through"]] == ["chips", "gold"] and hot["through"][0]["share"] == 100.0 and hot["through"][0]["ahead"] == 1
+    book, since = M.runs({"2026-01-01": ["A", "B"], "2026-01-02": ["B"]}, "2026-01-05", ["A", "B"])
+    assert since == {"A": "2026-01-05", "B": "2026-01-01"} and len(book) == 3
+
+
+@test
+def the_stock_test_looks_only_back():
+    ms = [B.add_months("2000-01", i) for i in range(40)]
+    spx = {m: 100.0 for m in ms}
+    prices = {"T%02d" % n: {m: [m, 100.0 * (1 + n / 1000.0) ** i, 1e6] for i, m in enumerate(ms)} for n in range(40)}
+    values = {t: {m: [m, 1000.0] for m in ms} for t in prices}
+    rows = M.stock_months(prices, values, spx, 6, 0.25, first="2001-01", field_n=40, top_n=5)
+    assert rows[0][0] == "2001-01" and len(rows) == 27
+    assert set(rows[0][1]) == {"T%02d" % n for n in range(35, 40)} and abs(rows[0][2] - 0.037) < 1e-9 and rows[0][3] < rows[0][2]
+    gone = {m: v for m, v in prices["T39"].items() if m <= "2001-05"}      # leaves the market: its last month is flat, and it is not picked again
+    rows = M.stock_months({**prices, "T39": gone}, values, spx, 6, 0.25, first="2001-01", field_n=40, top_n=5)
+    assert "T39" in rows[4][1] and "T39" not in rows[5][1]
+
+
+@test
 def whole_run_on_made_up_bars():
     import lambda_function as L
     random.seed(3)
@@ -178,6 +255,19 @@ def whole_run_on_made_up_bars():
         ser = [[d, random.gauss(0, 1e6), 1e7, 50.0, "issuer"] for d in ds[-200:]]
         store[L.FUND_DOC % e] = json.dumps({"holdings": {"columns": ["ticker", "name", "weight_pct"], "rows": [["ZZZQ", "x", 5.0]]},
                                             "series": ser, "aum": 1e9, "w20": None, "w60": None}).encode()
+
+    from datetime import datetime, timezone
+    def ms(d):
+        return int(datetime.fromisoformat(d + "T20:00:00").replace(tzinfo=timezone.utc).timestamp() * 1000)
+    names = [s for s in syms if s != C.BENCH["index"] and "-" not in s] + ["LONE"]
+    bars["LONE"] = walk("LONE", 7000, 0.01)
+    for s in names:
+        store[L.EOD_ROOT + s + ".json.gz"] = gzip.compress(json.dumps({"rows": [[ms(d), c, c, c, c, v, c, 1] for d, c, v in bars[s][-600:]]}).encode())
+    store[L.DIRECTORY] = json.dumps({"cols": ["t", "name", "kind", "mcap", "adv", "why"],
+                                     "rows": [[n, n + " Inc", "stock", 1e10, 1e8, None] for t in C.THEMES for n in t["basket"]] + [["LONE", "Lone Inc", "stock", 2e9, 1e8, None]]}).encode()
+    at = M.at_days([r[0] for r in bars[C.BENCH["index"]]])
+    for k, d in at.items():
+        store[L.SECOND % ("sep", d[:4], d)] = gzip.compress(json.dumps({n: [1, 1, 1, dict((r[0], r[1]) for r in bars[n])[d], 1] for n in names}).encode())
 
     class FakeS3:
         def get_object(self, Bucket, Key):
@@ -209,6 +299,20 @@ def whole_run_on_made_up_bars():
     assert look["tickers"] and look["themes"]
     json.loads(gzip.decompress(store[L.BANK]))
     assert doc["record"]["inflows"]["verdict"] == "too short to test"
+    assert res["moves"].get("measured") and res["moves"]["agreed"] == res["moves"]["compared"] > 1000, res["moves"]
+    mv, hot = json.loads(store[L.MOVES]), json.loads(store[L.HOTS])
+    semis = mv["themes"]["semis"]
+    assert semis["funds"] and "NVDA" in semis["stocks"] and len(mv["rows"]["NVDA"]) == len(mv["columns"]) and mv["bench"]["name"] == "S&P 500"
+    b = bars["NVDA"]
+    assert abs(mv["rows"]["NVDA"][1] - round((b[-1][1] / b[-2][1] - 1) * 100, 2)) < 1e-9 and abs(mv["rows"]["NVDA"][5] - round((b[-1][1] / b[-253][1] - 1) * 100, 2)) < 1e-9
+    assert "LONE" in hot["list"][:3] and hot["rows"]["LONE"][-1] == [] and "LONE" not in mv["rows"], hot["list"][:5]
+    kept = {r["t"]: r["heat"] for r in st["stocks"]}
+    assert all(hot["rows"][t][1] == kept[t] for t in hot["rows"] if t in kept)            # one heat per stock, the one the page already shows
+    assert all(hot["rows"][a][1] >= hot["rows"][b][1] for a, b in zip(hot["list"], hot["list"][1:]))
+    again = L.run({"only": "moves"})
+    assert again["measured"] == res["moves"]["measured"] and json.loads(store[L.HOTS])["list"] == hot["list"]
+    del store[L.DIRECTORY]
+    assert "error" in L.run({})["moves"]                                                   # the page's own files never wait for these two
     assert "fund_only" in doc["record"]["strict"] and doc["record"]["strict"]["published"]["survivor"] == "risk"
 
 
