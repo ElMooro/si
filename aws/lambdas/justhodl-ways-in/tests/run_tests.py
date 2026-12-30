@@ -5,6 +5,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "source"))
 import wi_build as B  # noqa: E402
+import wi_right as R  # noqa: E402
 import wi_scan as S  # noqa: E402
 import wi_things as W  # noqa: E402
 import wi_xray as X  # noqa: E402
@@ -130,6 +131,28 @@ def test_a_class_with_no_fee_is_not_one_he_can_buy():
     c = X.retail_class([("C1", "Z Class", "AAAZX"), ("C2", "Investor Class", "AAAAX"), ("C3", "Institutional Class", "AAAIX")], cost)
     assert c[2] == "AAAAX"
     assert X.namekey("Anthropic, Inc.") == X.namekey("ANTHROPIC INC")
+
+
+def test_payouts_counted_twice_are_worked_out_again():
+    """a fund split 2 for 1 in December 2025 whose earlier payouts were left in old shares, as with XLU"""
+    import datetime as dt
+    day, px, pay = dt.date(2020, 1, 1), [], []
+    while day < dt.date(2026, 6, 1):
+        px.append((day.isoformat(), 50.0))
+        if day.day == 15 and day.month % 3 == 0:
+            pay.append({"date": day.isoformat(), "dividend": 1.0 if day.isoformat() < "2025-12-05" else 0.5, "adjDividend": 1.0 if day.isoformat() < "2025-12-05" else 0.5})
+        day += dt.timedelta(1)
+    splits = [{"date": "2025-12-05", "numerator": 2, "denominator": 1}]
+    good = R.line(px, {x["date"]: .5 for x in pay})
+    bad = R.line(px, {x["date"]: x["adjDividend"] for x in pay})
+    truth = R.months(good)
+    assert abs(good[-1][1] - 50) < 1e-9 and R.wrong(R.months(bad), truth) and not R.wrong(truth, truth)
+    r, way = R.right(bad, truth, lambda: px, lambda: pay, lambda: splits)
+    assert way == "payout by its splits" and max(abs(a[1] - b[1]) for a, b in zip(r, good)) < 1e-9
+    assert R.right(good, truth, None, None, None) == (good, None)            # nothing is asked when it agrees
+    assert R.right(bad, truth, lambda: px, lambda: [], lambda: [])[1] == "none agrees"
+    j = R.judge({"2026-01": ["2026-01-30", 100.0, 1], "2026-02": ["2026-02-27", 103.0, 1], "2026-04": ["2026-04-30", 110.0, 1]})
+    assert list(j) == ["2026-02"] and abs(j["2026-02"] - 3) < 1e-9
 
 
 for name, fn in list(globals().items()):
