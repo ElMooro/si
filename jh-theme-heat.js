@@ -101,9 +101,11 @@
     }
     return null;
   }
+  var NICK = { Cybersecurity: "Cyber", Shipping: "Ships", Agriculture: "Food", Infrastructure: "Infra", Airlines: "Air", Homebuilders: "Homes", Semiconductors: "Chips", Electric: "EVs", Artificial: "AI",
+    Disruptive: "ARK", Quantum: "Quantum", Robotics: "Robots", Technology: "Tech", Communication: "Media", Industrials: "Industry", Financials: "Finance" };
   function fitLabel(text, w, h) {
     var short = String(text || "").split(" and ")[0], first = short.split(" ")[0];
-    return fitText(text, w, h, 9) || (short !== text && fitText(short, w, h, 9)) || fitText(text, w, h, 7) || fitText(short, w, h, 7) || fitText(first, w, h, 5) || null;
+    return fitText(text, w, h, 9) || (short !== text && fitText(short, w, h, 9)) || (NICK[first] && fitText(NICK[first], w, h, 8)) || fitText(text, w, h, 7) || fitText(short, w, h, 7) || fitText(first, w, h, 5) || null;
   }
 
   function treemapHtml(rows, opts) {

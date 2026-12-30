@@ -125,7 +125,7 @@ with report("ops_19505_theme_moves_page") as r:
                         check(all(x <= 1 for x in p["wide"]), "%s %s: the tables fit %s" % (name, k, p["wide"]))
                     val = lambda x: float(x.replace("\u2212", "-").replace("%", "").replace(",", "").replace("+", ""))  # noqa: E731
                     win = [val(x[3]) for t, hd in zip(p["tables"], p["heads"]) if "winners" in hd for x in t[1:]]
-                    lose = [val(x[3]) for t, hd in zip(p["tables"], p["heads"]) if "losers" in hd for x in t[1:]]
+                    lose = [val(x[3]) for t, hd in zip(p["tables"], p["heads"]) if "losers" in hd and len(p["tables"]) == len(p["heads"]) for x in t[1:]]          # no losers: no list
                     check(win == sorted(win, reverse=True) and lose == sorted(lose) and not safe_eval(page, "() => /Leaders first/.test(document.querySelector('.thm-pop').innerText)"), "%s %s: biggest first and nothing reorders it: winners %s losers %s" % (name, k, win[:3], lose[:3]))
                     shot("press-" + k)
                     if k == "retail":

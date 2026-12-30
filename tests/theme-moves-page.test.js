@@ -93,13 +93,14 @@ test("hottest stocks run both ways, with what the test found", () => {
 
 test("tile names stand whole and the colour key uses the tiles' own colours", () => {
   const doc = require("./fixtures/theme-heat/doc.json");
-  for (const [w, h] of [[1360, 480], [366, 680]]) {
-    const html = TH.treemapHtml(doc.themes.filter((r) => r.kind === "theme"), { id: "themes", w, h, size: (r) => Math.max(r.aum || 0, 2e8), label: (r) => r.name, title: (r) => r.name });
+  for (const [w, h, floor] of [[1360, 480, 1.2e9], [1000, 480, 1.2e9], [364, 680, 3e9], [334, 680, 3e9]]) {
+    const html = TH.treemapHtml(doc.themes.filter((r) => r.kind === "theme"), { id: "themes", w, h, size: (r) => Math.max(r.aum || 0, floor), label: (r) => r.name, title: (r) => r.name });
     assert.strictEqual((html.match(/<b style='font-size/g) || []).length, (html.match(/class='th-cell'/g) || []).length, "every tile has its name at " + w);
   }
   const f = TH.fitLabel("Retail and consumer", 90, 60);
   assert.ok(f.lines === 2 && f.val && f.text === "Retail and consumer");
   assert.strictEqual(TH.fitLabel("Drones and modern warfare", 48, 40).text, "Drones");
+  for (const r of doc.themes.filter((x) => x.kind === "theme")) assert.ok(TH.fitLabel(r.name, 43, 60), r.name + " has a name even in the narrowest tile");
   assert.ok(!/\.th-cell b\{[^}]*text-overflow:ellipsis/.test(read("theme-heat.html")));
   assert.match(read("jh-theme-heat.js"), /\.th-legend span[^]*heatColor\(0\)[^]*heatColor\(100\)/);
 });
