@@ -1,7 +1,7 @@
 # Spend governor - the enforced monthly AWS cap
 
 `justhodl-spend-governor` (ops 6519-6524, 2026-10-16) enforces the AWS Budget
-**JustHodl-Monthly-Hard-Cap-400** ($400 since 2026-12-25). The budget amount is the single source of truth: change the amount in
+**JustHodl-Monthly-Hard-Cap-600** ($600 since 2026-12-30). The budget amount is the single source of truth: change the amount in
 the AWS Budgets console and the governor follows it on its next tick.
 
 AWS has no native hard cap. Budget Actions can only attach IAM/SCP policies or stop EC2/RDS: they cannot stop
@@ -58,7 +58,7 @@ Exempt by default: `justhodl-spend-governor`, `justhodl-guardrail-notify`, `just
 
 ## Operating it
 
-Raise or lower the cap: AWS console -> Billing -> Budgets -> JustHodl-Monthly-Hard-Cap-500 -> edit amount.
+Raise or lower the cap: AWS console -> Billing -> Budgets -> JustHodl-Monthly-Hard-Cap-600 -> edit amount.
 
 Direct invokes (from an ops script, or the AWS CLI with account credentials):
 
@@ -106,7 +106,7 @@ To keep an engine running through a freeze, add it to `exempt_functions` in `con
 * v1.1.0 (2026-10-17): fast fuse - runaway alarms reach the governor through SNS and sustained burners are
   throttled in seconds (`docs/ops/RUNAWAY_GUARDRAILS.md`). v1.1.1: every tick checks that the runaway alarms
   still exist, are enabled and still notify the governor; problems are e-mailed once a day.
-* **$400 from 2026-12-25** (v1.9.0 below). October 2026 ran with `cap_overrides["2026-10"] = $3,500`; $600 from 2026-11-01 (budget
+* **$600 from 2026-12-30** (v1.9.1 below), $400 from 2026-12-25 to then (v1.9.0). October 2026 ran with `cap_overrides["2026-10"] = $3,500`; $600 from 2026-11-01 (budget
   `JustHodl-Monthly-Hard-Cap-600`, ops 6555; the -500 budget is retired by ops 6556).
 * v1.2.0 (2026-10-20, Khalid: "never goes past $600 ... every engine once every 24 hours"):
   - **Diffuse-storm fuse.** The Oct 12-16 loop was one hot pair, but a storm spread over many functions each
@@ -368,3 +368,15 @@ Khalid, 2026-12-25: "Cut the justhodl aws cost and lock spending under $400".
 * **What no brake can stop**: storage, the support plan and the small fixed services (about $3 a day). They are kept free under the limit (`reserve`).
 
 Way back: raise the budget's amount (the governor reads it every hour), or put `control-before-17244.json` back over `control.json` and revert this commit.
+
+## v1.9.1 (2026-12-30) - $600 again
+
+Khalid, 2026-12-30: "Raise it to $600", so that the features he asked for are not paused. It holds for every month until he says otherwise.
+
+* **The limit** is the AWS Budget `JustHodl-Monthly-Hard-Cap-600`, a copy of the -400 one with the same five notices and subscribers (ops 18612); the -400 one is gone. No `cap_overrides`.
+* **Nothing else moved.** The three pause steps, the freeze line and what is kept free under the limit follow the limit by the same formula. The $50 a month per engine, the hourly
+  holds, both storm fuses, the bucket, log and storage fuses, the backstop and the six engines held by hand stay as they were in v1.9.0.
+* **The daily notice stays at $20.** It is an e-mail, not a brake, and $600 over a month of 31 days is $19.35 a day.
+* **Proof**: the made-up months of `tests/run_tests.py` run at both limits; each one ends under its own.
+
+Way back: ops 18612 with the two names swapped, or edit the budget's amount (the governor reads it every hour).

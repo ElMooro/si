@@ -11,7 +11,7 @@ that incident; together they cover loops the event bus never sees.
 | 2b | **Trigger cap (2026-11-02)** | any engine starting engines, or itself, past a hard limit - every path (bus, direct invoke, self-continuation) | at the limit (the start is refused; the engines are SHUT DOWN until an operator releases them) | `aws/shared/chain_guard.py` v2 in every engine, the coordinator and `system_events`; counters in DynamoDB `justhodl-event-breaker`; shutdown by `justhodl-spend-governor` v1.6.0 `trigger_breach`; limits `config/trigger-limits.json` |
 | 3 | **Blast-radius caps** | a loop eating the shared Lambda pool | instantly | reserved concurrency + 15-min async event age on the coordinator, its targets and the a2a pair |
 | 4 | **Fast fuse** | any sustained runaway, any path | ~20 min | alarms `justhodl-runaway-*` -> SNS -> `justhodl-spend-governor` v1.1.0 |
-| 5 | **Money backstops** | anything else (any service) | hours to a day | hourly governor fuse + $400 cap, daily $20 budget, Cost Anomaly e-mails, bucket-size alarm, versioned-bucket bound |
+| 5 | **Money backstops** | anything else (any service) | hours to a day | hourly governor fuse + $600 cap, daily $20 budget, Cost Anomaly e-mails, bucket-size alarm, versioned-bucket bound |
 
 ## What each layer would have done on 2026-10-12
 
@@ -204,7 +204,7 @@ Dry run any time: `{"action":"fast_fuse"}` (same path as an alarm).
 ## Layer 5 - money backstops
 
 * Spend governor v1.2.0 (hourly): two-strike runaway fuse, diffuse-storm fuse (fleet >= $75/day with no single
-  hot function), BRAKE/FREEZE against the **$400** monthly budget `JustHodl-Monthly-Hard-Cap-400` (since 2026-12-25)
+  hot function), BRAKE/FREEZE against the **$600** monthly budget `JustHodl-Monthly-Hard-Cap-600` (since 2026-12-30)
   (`docs/ops/SPEND_GOVERNOR.md`). With the once-a-day cadence a normal day is projected at ~$10 (~$300/month).
 * AWS Budgets `JustHodl-Daily-Spend-Guard`: $20/day actual -> e-mail (same address as the monthly budget, no
   confirmation needed) + the governor.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The second guard on the $400 month, run outside AWS (GitHub, every hour: .github/workflows/spend-backstop.yml).  2026-12-24, Khalid:
+"""The second guard on the monthly limit ($600 since 2026-12-30), run outside AWS (GitHub, every hour: .github/workflows/spend-backstop.yml).  2026-12-24, Khalid:
 "make sure ... no anomaly would ever drive my monthly spending above the ... max budget"; 2026-12-25: "lock spending under $400".
 
 The spend governor lives inside the account it guards, sees one region and may not touch the bucket's public access.  This run

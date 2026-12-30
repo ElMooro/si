@@ -1,5 +1,5 @@
 {
- "why": "Khalid, 2026-12-25: lock spending under $400. When a month heads past the limit, engines are paused in three steps, only as far as needed; charts, picks and daily pages go last. Names are without justhodl-; * matches anything; last wins over first; everything in neither list is the middle step.",
+ "why": "Khalid, 2026-12-25: lock spending under a monthly limit ($600 since 2026-12-30). When a month heads past the limit, engines are paused in three steps, only as far as needed; charts, picks and daily pages go last. Names are without justhodl-; * matches anything; last wins over first; everything in neither list is the middle step.",
  "first": [
   "*-full", "*-walker", "*-crawler", "*-catalog", "*census*", "*-harvest", "*-harvester", "*-history", "*-history-bank", "*-histories", "hist-*", "history-*", "*-backtest*", "*-audit*", "*-registry",
   "*-inventory", "*-interpreter", "*-calibrator", "*-calibrators", "calibration-*", "*-prewarm", "*-extractor", "*-dashboard", "backfill-*", "research-*", "engine-*", "signal-genealogy", "signal-halflife",

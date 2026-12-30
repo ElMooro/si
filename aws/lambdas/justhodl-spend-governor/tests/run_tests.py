@@ -1738,7 +1738,7 @@ def test_one_dear_look_stays_off_until_released():
         gov.sl, gov.now_utc = sl, (lambda: PINNED)
 
 
-# ------------------------------------------------------------- v1.9.0: whole months at the $400 limit, hour by hour --
+# ------------------------------------------------------------- v1.9.0: whole months at a limit ($400, then $600), hour by hour --
 class MonthCE(FakeCE):
     """The bill as AWS shows it: every dollar appears 18 hours after it was spent."""
     def __init__(self, sim):
@@ -1759,13 +1759,13 @@ class Month:
     nothing stops; late: a fee booked on the last day.  storm(t) -> {name: USD a DAY} on top."""
     LAG_H, ALARM_MS = 18, 10e6                              # justhodl-runaway-duration (ops 17245)
 
-    def __init__(self, start, spent, engines, writes=None, fixed=4.24, usual=13.0, late=26.5, storm=None, first=None):
+    def __init__(self, start, spent, engines, writes=None, fixed=4.24, usual=13.0, late=26.5, storm=None, limit=400):
         self.t0, self.spent, self.engines, self.writes = datetime.fromisoformat(start).replace(tzinfo=timezone.utc), spent, engines, writes or {}
         self.fixed, self.usual, self.late, self.storm = fixed, usual, late, storm or (lambda t: {})
         self.hours = []                                     # [(when, USD)]
         self.log = []
         names = {"justhodl-" + n: {} for n in set(engines) | set(self.writes) | {"spend-governor", "guardrail-notify"}}
-        self.w = world(names, limit=400, actual=spent)
+        self.w = world(names, limit=limit, actual=spent)
         set_control(self.w, thresholds={"budget_rollover_days": 0, "support_month_usd": 29}, fuse_interval_h=1)
         self.w["ce"] = MonthCE(self)
         self.usd_h = 3600 * 0.5 * 0.0000166667              # what an hour of one 512 MB copy costs
@@ -1853,6 +1853,43 @@ def test_month_january_from_the_first():
     check(m.total < 400 and not m.off, "January at a normal pace: $%.0f, nothing paused" % m.total)
     m = quiet(Month("2027-01-01T00:00:00", 0.0, {n: u * 4 for n, u in NORMAL_ENGINES.items()}, NORMAL_WRITES, late=29.0).run)
     check(m.total < 400 and any(x[3] == 1 for x in m.log), "January with every engine at four times its cost: $%.0f, %d of %d engines off at the end, stage %s" % (m.total, len(m.off), len(NORMAL_ENGINES), m.log[-1][2]))
+
+
+def test_month_600_december_and_january():
+    m = quiet(Month("2026-12-30T04:00:00", 321.4, {n: u * 3 for n, u in NORMAL_ENGINES.items()}, NORMAL_WRITES, limit=600).run)
+    check(m.total < 400 and not m.off, "$600: December's last two days with every engine at three times its cost: $%.0f, nothing paused" % m.total)
+    m = quiet(Month("2027-01-01T00:00:00", 0.0, {n: u * 2.5 for n, u in NORMAL_ENGINES.items()}, NORMAL_WRITES, late=29.0, limit=600).run)
+    check(m.total < 600 and not m.off, "$600: January with every engine at two and a half times its cost: $%.0f, nothing paused" % m.total)
+    m = quiet(Month("2027-01-01T00:00:00", 0.0, {n: u * 6 for n, u in NORMAL_ENGINES.items()}, NORMAL_WRITES, late=29.0, limit=600).run)
+    steps = [x[3] for x in m.log]
+    check(m.total < 600 and 1 in steps and steps == sorted(steps) and "imf-full" in m.off, "$600: January at six times: $%.0f, steps %s, off %s" % (m.total, sorted(set(steps)), ", ".join(m.off)))
+    check("chart-data" not in m.off or max(steps) == 3 or m.log[-1][2] == "FREEZE", "$600: charts and picks only at the last step")
+
+
+def test_month_600_storms():
+    def at(day, hour, name, usd_day, days=31.0):
+        t1 = datetime(2027, 1, day, hour, tzinfo=timezone.utc)
+        return lambda t: {name: usd_day} if t1 <= t < t1 + timedelta(days=days) else {}
+    base = {n: u * 2.5 for n, u in NORMAL_ENGINES.items()}
+    for what, storm in (("an engine burning $60 an hour", at(12, 3, "imf-full", 1440.0)), ("a slow leak of $2.40 an hour", at(5, 0, "labor-leading", 57.6)),
+                        ("one of $15 a day that no fuse sees", at(2, 0, "consumer-pulse", 15.0)), ("$60 an hour on the last day", at(31, 5, "eia-bank", 1440.0))):
+        m = quiet(Month("2027-01-01T00:00:00", 0.0, base, NORMAL_WRITES, late=29.0, storm=storm, limit=600).run)
+        check(m.total < 600, "$600: %s: the month ends at $%.0f (stage %s, off: %s)" % (what, m.total, m.log[-1][2], ", ".join(m.off) or "nothing"))
+
+
+def test_raise_brings_back_what_the_lower_limit_paused():
+    w = world(FLEET, limit=400, actual=100, daily=8.0)
+    set_control(w)
+    gov.lambda_handler({"action": "tick"}, Context())
+    w["budgets"].actual = state_of(w)["last"]["thresholds"]["steps"][2] + 1.0
+    gov.lambda_handler({"action": "tick"}, Context())
+    before = state_of(w)
+    held = [e["id"] for e in before["ledger"].values() if e["stage"] == "BRAKE"]
+    w["budgets"].limit = 600
+    gov.lambda_handler({"action": "tick"}, Context())
+    after = state_of(w)
+    check(held and before["stage"] == "BRAKE" and after["stage"] == "NORMAL" and not [e for e in after["ledger"].values() if e["stage"] in ("BRAKE", "FREEZE")],
+          "raised from $400 to $600: %d held before, all back at the next look (%s to %s)" % (len(held), before["stage"], after["stage"]))
 
 
 if __name__ == "__main__":
