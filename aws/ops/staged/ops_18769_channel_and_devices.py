@@ -50,7 +50,7 @@ def main():
         rep.log("saved videos looked at: %s, row times taken out: %d" % (dict(Counter(str(r.get("state") or r.get("code")) for r in looked)), sum(r.get("labels", 0) for r in looked)))
         d, q = ask(R + "?lists=1", tok), ask(R, tok)
         now = time.time() * 1000
-        rep.log("lists: %d, rest until: %s, devices seen: %s" % (len(d.get("lists", [])), "%d min from now" % ((d["pause"] - now) / 60000) if d.get("pause") else "none", {k: (ago(v["at"]), v["v"], v.get("did", "")) for k, v in (d.get("seen") or {}).items()}))
+        rep.log("lists: %d, one video every %s s, rest until: %s, devices seen: %s" % (len(d.get("lists", [])), (d.get("every") or 0) // 1000, "%d min from now" % ((d["pause"] - now) / 60000) if d.get("pause") else "none", {k: (ago(v["at"]), v["v"], v.get("did", "")) for k, v in (d.get("seen") or {}).items()}))
         for c in ask(P + "/owner-api/ai-practice", tok).get("computers", []):
             rep.log("a computer of his: JustHodl %s, last heard %s, practice %s %s %s" % (c.get("app"), ago(c.get("seen")), c.get("on"), c.get("stage"), str(c.get("why") or "")[:60]))
         for i, x in enumerate(d.get("lists", []), 1):
