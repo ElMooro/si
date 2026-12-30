@@ -20,7 +20,7 @@ def crow(code, name, ms, val, rate):
 
 
 def test_groups_and_rows():
-    assert B.is_group("0003", "EUROPEAN UNION") and B.is_group("1000", "NORTH AMERICA") and not B.is_group("5700", "CHINA") and not B.is_group("-", "x")
+    assert B.is_group("0003", "EUROPEAN UNION") and B.is_group("1000", "NORTH AMERICA") and not B.is_group("5700", "CHINA") and not B.is_group("-", "x") and B.is_group("5XXX", "ASIA")
     assert B.table_rows([["A", "B"], ["1", "2"]]) == [{"A": "1", "B": "2"}] and B.table_rows(None) == []
 
 

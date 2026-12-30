@@ -772,6 +772,7 @@
       "tape-reader.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
       "tape-truth.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
       "targets.html": ["stop","Financial Modeling Prep, TradingView"],
+      "tariffs.html": ["stop","Financial Modeling Prep"],
       "tax-plan.html": ["private","your plan"],
       "term-premium.html": ["ok","Federal Reserve Bank of New York"],
       "theme-heat.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],

@@ -21,7 +21,7 @@ def is_group(code, name):
     c = (code or "").strip()
     if c == TOTAL:
         return False
-    if c.startswith("00") or (c.isdigit() and int(c) % 1000 == 0):
+    if c.startswith("00") or "X" in c.upper() or (c.isdigit() and int(c) % 1000 == 0):
         return True
     n = (name or "").upper()
     return n in ("NORTH AMERICA", "CENTRAL AMERICA", "SOUTH AMERICA", "EUROPE", "ASIA", "AFRICA", "AUSTRALIA AND OCEANIA", "MIDDLE EAST", "CARIBBEAN") or n.startswith("TOTAL")

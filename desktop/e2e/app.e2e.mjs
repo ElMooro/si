@@ -1919,6 +1919,18 @@ try {
     await windowShot('19k33-cb-tone');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
+  // ---- US tariff tracker (Khalid, Dec 30 14:41 UTC "Keep adding whatever data and tools my system is missing from bloomberg") ----
+  { const href = '/tariffs.html';
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes('/tariffs.html') ? x : null; }, 60000, 1000);
+    const js = "(function(){var rd=document.body.getAttribute('data-tf-ready');if(rd==='error')return JSON.stringify({pending:document.getElementById('tf-status').textContent});if(rd!=='1')return '';var f=document.querySelector('#tf-co tr[data-tf-c]');return JSON.stringify({rows:document.querySelectorAll('#tf-co tr[data-tf-c]').length,first:f?f.getAttribute('data-tf-c'):'',line:!!document.querySelector('#tf-one path[data-tf-line]'),prod:document.querySelectorAll('#tf-pr tr[data-tf-p]').length,long:!!document.querySelector('#tf-long path[data-tf-line]')})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('the tariff tracker draws in the app: all countries first, 100+ countries, the rate line, 90+ product groups and the long view (or says its first run is still to come)', !!v && (!!v.pending || (v.first === '-' && v.rows >= 100 && v.line && v.prod >= 90 && v.long)), v || (st && st.title));
+    await sleep(1500);
+    await windowShot('19k34-tariffs');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
 
 
   // ---- opportunity finder (Khalid, Dec 17 "build all of them", methods 1-7): the menu entry opens the page drawn, S&P 500 first ----

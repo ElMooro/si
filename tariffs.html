@@ -1,0 +1,86 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>US tariff tracker: the effective tariff rate by country and product — JustHodl AI</title>
+<meta name="description" content="The US effective tariff rate (duty collected as a share of the value of goods imported) overall, by country and by product month by month from the Census Bureau, customs cash each day from the Treasury, and the long view since 1947 from the BEA.">
+<meta name="jh-primary-engine" content="justhodl-tariffs">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><path d='M18 70h28l-6-18H24zM54 70h28l-6-18H60zM36 46h28l-6-18H42z' fill='%23e0b53a'/></svg>">
+<style>
+/* jh-reskin-skip */
+:root{--bg:#000;--bg1:#0b0c0f;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#8a91a0;--acc:#4da3ff;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:1560px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1040px;line-height:1.5}
+h2{font-size:16px;margin:30px 0 6px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}h3{font-size:13.5px;margin:14px 0 4px}section{scroll-margin-top:64px}
+a{color:var(--acc)}#tf-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 6px}
+#tf-read{background:var(--bg1);border:1px solid var(--line);border-left:3px solid #ff9f43;border-radius:10px;padding:12px 14px;margin:8px 0;max-width:1100px;font-size:14px;line-height:1.55}
+#tf-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:10px 0}.tf-tile{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.tf-tile .k{font-size:11.5px;color:var(--tx3)}.tf-tile .v{font:600 18px var(--mono);margin:3px 0}.tf-tile .x{font-size:11.5px;color:var(--tx2)}
+.tf-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;max-height:640px}
+.tf-note{font-size:12px;color:var(--tx3);margin:6px 0 0;line-height:1.55;max-width:1100px}
+#tf-tip{position:fixed;z-index:80;pointer-events:none;background:#14161c;border:1px solid #2a2f3a;border-radius:8px;padding:6px 8px;font-size:12px;color:var(--tx)}#tf-tip[hidden]{display:none}
+.tf-t{border-collapse:collapse;width:100%;font-size:12.5px;font-family:var(--mono)}.tf-t th,.tf-t td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.tf-t thead th{position:sticky;top:0;background:var(--bg1);color:var(--tx2);font-weight:500;z-index:1}.tf-t .l{text-align:left}.tf-t tbody th{font-weight:500}
+.tf-t tr.bench th,.tf-t tr.bench td{background:#0f1622}.tf-t tr.pick{cursor:pointer}.tf-t tr.pick:hover{background:#121621}.up{color:#2fbf71}.dn{color:#ff5c6c}.mut{color:var(--tx3)}
+.tf-svg{width:100%;height:auto;display:block;margin:6px 0}.tf-svg .ax{fill:var(--tx3);font:10.5px var(--mono)}
+.tf-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media (max-width:860px){.tf-two{grid-template-columns:1fr}}
+.tf-bar{display:grid;grid-template-columns:150px 1fr 90px;gap:8px;align-items:center;font:12.5px var(--mono);padding:3px 0;cursor:pointer}.tf-bar .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tf-bar .bk{background:#11141a;border-radius:4px;height:12px;overflow:hidden}.tf-bar .bk i{display:block;height:100%}.buy .bk i{background:#2fbf71}.sell .bk i{background:#ff5c6c}.tf-bar .vl{text-align:right}
+@media (max-width:760px){.wrap{padding:10px 10px 30px}h1{font-size:19px}.tf-bar{grid-template-columns:110px 1fr 80px}}
+.tf-key{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--tx2);margin:2px 0 8px}.tf-key i{display:inline-block;width:12px;height:3px;margin-right:5px;vertical-align:middle}
+.am{color:#d28e05}.tf-btns{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.tf-btns button{background:var(--bg1);border:1px solid var(--line);color:var(--tx2);border-radius:7px;padding:5px 10px;font-size:12.5px;cursor:pointer}.tf-btns button.on{border-color:#ff9f43;color:var(--tx)}
+.tf-heat td{padding:3px 4px;font-size:11px;text-align:center;min-width:26px}.tf-heat th{padding:3px 6px}
+.tf-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media (max-width:860px){.tf-two{grid-template-columns:1fr}}
+.tf-mv{display:grid;grid-template-columns:1fr 150px 60px;gap:8px;font:12.5px var(--mono);padding:4px 0;border-bottom:1px solid var(--line);cursor:pointer}.tf-mv .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tf-mv .vl{text-align:right}.tf-mv.upm .vl{color:#ff5c6c}.tf-mv.dnm .vl{color:#2fbf71}
+</style></head><body>
+<div class="wrap">
+<h1>US tariff tracker</h1>
+<p class="sub">How much duty the US collects on the goods it imports, as a share of their value: overall, for every country and for every product group, month by month from the Census Bureau, with customs cash each day from the Treasury. All countries first, then the biggest suppliers.</p>
+<div id="tf-status">Loading…</div>
+<div id="tf-read">Loading the trade figures…</div>
+<div id="tf-tiles"></div>
+
+<section id="s-countries" data-jh-sec="1">
+  <h2>Every country <span>press a country for its history; rates in % of the value imported</span></h2>
+  <div class="tf-scroll" id="tf-co"></div>
+</section>
+
+<section id="s-one" data-jh-sec="2">
+  <h2 id="tf-one-h">All countries</h2>
+  <div class="tf-btns"><button data-tf-mode-b="lvl" class="on">Rate</button><button data-tf-mode-b="chg">Change on a year</button></div>
+  <div id="tf-one"></div>
+</section>
+
+<section id="s-movers" data-jh-sec="3">
+  <h2>Biggest moves on a year <span>suppliers of $5B a year or more; press one for its history</span></h2>
+  <div id="tf-mv"></div>
+</section>
+
+<section id="s-products" data-jh-sec="4">
+  <h2>Every product group <span>HS chapters, largest first; press one for its history</span></h2>
+  <div class="tf-scroll" id="tf-pr"></div>
+</section>
+
+<section id="s-long" data-jh-sec="5">
+  <h2>The long view since 1947 <span>federal customs duties as a share of goods imports, BEA, quarterly</span></h2>
+  <div id="tf-long"></div>
+</section>
+
+<section id="s-daily" data-jh-sec="6">
+  <h2>Customs cash by month <span>Treasury daily statement, $ billions, refunds not taken out</span></h2>
+  <div id="tf-dts"></div>
+</section>
+
+<section id="s-groups" data-jh-sec="7">
+  <h2>Trade groups and regions <span>as the Census Bureau groups them</span></h2>
+  <div class="tf-scroll" id="tf-gr"></div>
+</section>
+
+<section id="s-method" data-jh-sec="8"><h2>Method and sources</h2>
+  <p class="tf-note">The effective rate is the duty Customs worked out on goods entering the US (the Census Bureau's calculated duty) divided by their general import value, over 3 months to smooth single shipments. Duty-free goods count in the value, so a country's rate falls when more of what it sells comes in free. Census figures come about five weeks after each month; the Treasury's daily customs deposits arrive the next working day and include some other excise taxes. The long view divides the BEA's federal customs duties by its imports of goods, both at annual rates. Sources: U.S. Census Bureau international trade API; U.S. Treasury Daily Treasury Statement; BEA through FRED (all public domain).</p>
+</section>
+</div>
+<div id="tf-tip" hidden></div>
+<script src="/jh-tariffs.js?v=20261230"></script>
+<script>JHTariffs.mount(window);</script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>
