@@ -11,6 +11,9 @@ on:
       dry:
         description: 'yes = work everything out, write nothing'
         default: 'no'
+      look:
+        description: 'yes = only draw the page from the live documents; the pictures come out sealed (ops 19621)'
+        default: 'no'
 permissions:
   contents: read
 concurrency:
@@ -33,6 +36,14 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
-      - env:
+      - name: Look at the page
+        if: inputs.look == 'yes'
+        run: |
+          pip install -q requests
+          python3 aws/ops/STAGED/ops_19621_where_to_hide_preview.py
+          cat aws/ops/reports/latest/ops_19621_where_to_hide_preview.md
+          cat aws/ops/reports/latest/ops_19621_sealed.md
+      - if: inputs.look != 'yes'
+        env:
           DRY: ${{ inputs.dry }}
         run: python3 scripts/where_to_hide_record.py $([ "$DRY" = "yes" ] && echo --dry)
