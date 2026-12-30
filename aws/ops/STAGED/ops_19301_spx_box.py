@@ -5,6 +5,7 @@ edit is live it runs as a preview: the live engine with the ledger layer's edits
 and nothing is charged. Pictures and readings are sealed for the session that asked (some rows are licensed)."""
 from pathlib import Path
 import base64
+import hashlib
 import importlib.util
 import json
 import re
@@ -53,8 +54,8 @@ READY = "() => !!((window.lastBars||[]).length > 100 && window.jhToggleIndicator
 PANE = """(i) => { const p = document.querySelector(".osc[data-oid='" + i + "']"); if (!p) return null; const v = p.querySelector('.osc-v'), b = p.getBoundingClientRect();
   return {read: v ? v.textContent : '', tip: v ? v.title.length : 0, canvas: p.querySelectorAll('canvas').length, h: Math.round(b.height), info: !!p.querySelector('.jhsp-i'), yoy: p.querySelectorAll('.jhiy-b').length}; }"""
 MENU = """() => { const m = document.getElementById('jhsp-menu'); if (!m) return null; const b = m.getBoundingClientRect();
-  return {on: m.classList.contains('on'), labs: [...m.querySelectorAll('.lab span:first-child')].map(x => x.textContent), rows: [...m.querySelectorAll('button.go')].map(x => [x.dataset.id, x.querySelector('.nm').textContent, x.querySelector('.v').textContent, x.querySelector('.y').textContent, !!x.querySelector('.hot')]),
-  l: b.left, r: b.right, t: b.top, b: b.bottom, vw: innerWidth, vh: innerHeight, over: m.scrollWidth - m.clientWidth}; }"""
+  return {on: m.classList.contains('on'), labs: [...m.querySelectorAll('.lab .gn')].map(x => x.textContent), sub: [...m.querySelectorAll('.lab .gi')].map(x => x.textContent), rows: [...m.querySelectorAll('button.go')].map(x => [x.dataset.id, x.querySelector('.nm').textContent, x.querySelector('.v').textContent, x.querySelector('.y').textContent, !!x.querySelector('.hot')]),
+  l: b.left, r: b.right, t: b.top, b: b.bottom, vw: innerWidth, vh: innerHeight, over: m.querySelector('.body').scrollWidth - m.querySelector('.body').clientWidth}; }"""
 BAR = """() => { const t = document.getElementById('tfbar'), i = document.getElementById('btn-ind'), s = document.getElementById('btn-spx'); if (!t || !i || !s) return null; 
   return {h: t.offsetHeight, ind: i.offsetTop, spx: s.offsetTop, without: (() => { s.style.display = 'none'; const x = t.offsetHeight; s.style.display = ''; return x; })(), prev: s.previousElementSibling && s.previousElementSibling.id, tops: [...new Set([...t.children].filter(x => x.offsetParent).map(x => x.offsetTop))], right: s.getBoundingClientRect().right, next: s.nextElementSibling && s.nextElementSibling.id}; }"""
 
@@ -67,16 +68,22 @@ with report("ops_19301_spx_box") as r:
             fails.append(str(what)[:200])
         return ok
     live_eng = p8040.get("/jh-chart-engine.js?n=%d" % time.time())
-    preview = 'k:"spxb"' not in live_eng
+    PRE = ROOT / "aws/ops/STAGED/ops_19301_preview.json"                                                    # there only while a change waits to go live
+    pre = json.loads(PRE.read_text()) if PRE.exists() else None
+    preview = pre is not None
     r.kv(mode="preview" if preview else "live")
     eng = live_eng
     if preview:
-        for new, old in LAYER["pairs"]:
+        for new, old in pre["undo"]:
+            assert eng.count(new) == 1, "the live engine moved on"
+            eng = eng.replace(new, old)
+        for new, old in pre["redo"]:
             assert eng.count(old) == 1, "the live engine moved on"
             eng = eng.replace(old, new)
     else:
         check("jh-chart-spx.js" in p8040.get("/jh-chart-ai-desk.js?n=%d" % time.time()), "the live chart loads the box")
-    box_js = (ROOT / "jh-chart-spx.js").read_text()
+        check(hashlib.sha256(eng.encode()).hexdigest() == LAYER["after"], "the live engine is the one in the repository")
+    box_js = pre["spx"] if preview else ""
     IDS = re.findall(r'\{id:"(sp\w+)"[^}]*k:"spxb"', eng)
 
     def own(route):                                                                                      # preview only: our two edited files
@@ -85,7 +92,7 @@ with report("ops_19301_spx_box") as r:
             return route.fulfill(status=200, content_type="application/javascript", body=eng)
         if "jh-chart-spx.js" in u:
             return route.fulfill(status=200, content_type="application/javascript", body=box_js)
-        return route.fulfill(status=200, content_type="application/javascript", body=p8040.get("/jh-chart-ai-desk.js") + "\n(function(){var s=document.createElement('script');s.src='/jh-chart-spx.js?v=1';s.async=true;document.head.appendChild(s);})();")
+        return route.fallback()
 
     def wait(page, sym):
         for _ in range(3):
@@ -117,7 +124,7 @@ with report("ops_19301_spx_box") as r:
             ctx.add_cookies([DOOR.cookie()])
             ctx.route("**/*", DOOR.as_the_app())
             if preview:
-                ctx.route(re.compile(r"/jh-chart-(engine|spx|ai-desk)\.js"), own)
+                ctx.route(re.compile(r"/jh-chart-(engine|spx)\.js"), own)
             page = ctx.new_page()
             errs = []
             page.on("pageerror", lambda e: errs.append(str(e)[:200]))
@@ -150,20 +157,33 @@ with report("ops_19301_spx_box") as r:
                     page.wait_for_timeout(500)
                 notes.append([name, "menu", m])
                 rows = {x[0]: x for x in m.get("rows") or []}
-                check(m.get("on") and len(m.get("labs") or []) == 6 and len(rows) == len(IDS) + 13, "%s: the box opens with %d indicators in %d groups" % (name, len(rows), len(m.get("labs") or [])))
+                check(m.get("on") and len(m.get("labs") or []) == 8 and len(rows) == len(IDS) + 11, "%s: the box opens with %d indicators in %d groups" % (name, len(rows), len(m.get("labs") or [])))
                 miss = [i for i in IDS if not rows.get(i) or rows[i][2] in ("…", "not read", "–", "")]
                 check(not miss, "%s: today's reading beside every one of the box's own %d %s" % (name, len(IDS), miss))
                 full = safe_eval(page, "() => { const o = window.JHSpx.data('spdd'); return o ? new Date(o.first * 1000).toISOString().slice(0, 10) : ''; }")
                 check(str(full).startswith("1927"), "%s: the S&P 500's fall from its high is measured since 1927 (%s)" % (name, full))
                 check(m.get("l", -1) >= 0 and m.get("r", 9999) <= m.get("vw", 0) + 1 and m.get("b", 9999) <= m.get("vh", 0) + 1 and m.get("over", 9) <= 1, "%s: the box fits the screen" % name)
                 shot("menu-top")
-                safe_eval(page, "() => { const m = document.getElementById('jhsp-menu'); m.scrollTop = m.scrollHeight; return 1; }")
+                for g in ("Company profits", "Valuation ratios"):
+                    press("#jhsp-menu [data-group='%s']" % g)
+                    page.wait_for_timeout(250)
+                shot("menu-stocks")
+                safe_eval(page, "() => { const m = document.querySelector('#jhsp-menu .body'); m.scrollTop = 0; return 1; }")
+                press("#jhsp-menu [data-group='Company profits']")
+                press("#jhsp-menu [data-group='How many stocks']")
+                press("#jhsp-menu [data-group='Valuation ratios']")
                 page.wait_for_timeout(300)
-                shot("menu-end")
-                first = ["spccc", "spfail"] if phone else ["spccc", "spfci", "spfail", "sprev"]
+                shot("menu-ratios")
+                check(safe_eval(page, "() => document.querySelectorAll('#jhsp-menu .grp:not(.shut)').length") == 2, name + ": groups open and close")
+                first = ["spccc", "spni", "spath"] if phone else ["spccc", "spni", "spcape", "spps", "spab"]
+                word = {"spccc": "ccc", "spni": "total profits", "spcape": "shiller", "spps": "price to sales", "spab": "200-day", "spath": "all-time high"}
                 for i in first:
+                    page.fill("#jhsp-menu input", word[i])
+                    page.wait_for_timeout(250)
                     press("#jhsp-menu [data-id='%s']" % i)
-                    page.wait_for_timeout(500)
+                    page.wait_for_timeout(400)
+                shot("menu-search")
+                page.fill("#jhsp-menu input", "ccc")
                 check(all(safe_eval(page, "(i) => window.jhIndicatorOn(i)", i) is True for i in first), name + ": a press switches a window on")
                 press("#jhsp-menu [data-nfo='spccc']")
                 page.wait_for_timeout(500)
@@ -205,6 +225,12 @@ with report("ops_19301_spx_box") as r:
                     page.wait_for_timeout(900)
                     shot("windows-%d" % (k // 5 + 2), 62)
                 if name == "desktop":
+                    notes.append(["desktop", "fedq", safe_eval(page, "() => { const o = {}; ['spbuf', 'spq'].forEach(i => { const d = window.JHSpx.data(i); if (d) o[i] = {t: d.t, v: d.v}; }); return o; }")])
+                    for i in ("spni", "spath", "spcape"):
+                        safe_eval(page, "(i) => { window.JHSpx.card(i); return 1; }", i)
+                        page.wait_for_timeout(300)
+                        shot("card-" + i)
+                    press("#jhsp-card .x")
                     safe_eval(page, "() => { (window.OSC||[]).forEach(o => { if (o.on) window.jhToggleIndicator(o.id, false); }); ['spccc','spfail'].forEach(i => window.jhToggleIndicator(i, true)); return 1; }")
                     page.wait_for_timeout(1500)
                     check(wait(page, "NVDA"), "desktop: a stock's chart")
