@@ -1,0 +1,54 @@
+- `18:29:48` deployed after 0 s
+- `18:30:02` answer: {"ok": true, "as_of": "2026-12-29", "markets": 45, "bull": 30, "spx": {"state": "bull", "since": "2022-10-12", "age": 1539, "from_ext": -5.4, "in": 22.0, "q": [0, 45, 475, 1210, 2181], "until": ["2026-12-29", "2027-02-11", "2028-04-16", "2030-04-21", "2032-12-18"], "flip": 6255.14}, "looks": 14491, "turned": [], "old": {}, "notes": {}, "bytes": 33788, "read_s": 7.1, "seconds": 13.7}
+**Status:** success  
+**Duration:** 17.9s  
+**Finished:** 2026-12-30T18:30:05+00:00  
+
+## Log
+- `18:30:02` REPORT: REPORT RequestId: a3d150c0-baef-4e1e-a4f2-9c58eeae16c6	Duration: 13762.20 ms	Billed Duration: 13928 ms	Memory Size: 1536 MB	Max Memory Used: 257 MB	Init Duration: 164.84 ms	
+- `18:30:02` SPX     bull since 2022-10-12, 1539 days, first 1927-12-30, last 2026-12-29, 49 phases, 5248 weekly closes
+- `18:30:02` XLE     bull since 2025-04-08, 630 days, first 1998-12-22, last 2026-12-29, 23 phases, 1499 weekly closes
+- `18:30:02` OIL     bull since 2025-12-16, 378 days, first 1986-01-02, last 2026-12-29, 16 phases, 2165 weekly closes
+- `18:30:02` KR      bear since 2026-09-23, 97 days, first 1996-12-11, last 2026-12-29, 38 phases, 1631 weekly closes
+- `18:30:02` SOY     bear since 2022-06-08, 1665 days, first 2000-09-14, last 2026-12-29, 10 phases, 1390 weekly closes
+- `18:30:03` JP      bear since 2026-06-25, 187 days, first 1965-01-05, last 2026-12-29, 45 phases, 3299 weekly closes
+- `18:30:03` XLV     bull since 2020-03-23, 2472 days, first 1998-12-22, last 2026-12-29, 9 phases, 1480 weekly closes
+- `18:30:03` XLP     bull since 2020-03-23, 2472 days, first 1998-12-22, last 2026-12-29, 8 phases, 1474 weekly closes
+- `18:30:03` REIT    bull since 2023-10-25, 1161 days, first 1986-11-14, last 2026-12-29, 22 phases, 2129 weekly closes
+- `18:30:03` XLK     bear since 2026-10-06, 84 days, first 1998-12-22, last 2026-12-29, 22 phases, 1500 weekly closes
+- `18:30:03` GSCI    bull since 2024-09-10, 840 days, first 1980-01-02, last 2026-12-29, 17 phases, 2480 weekly closes
+- `18:30:03` XLB     bull since 2025-04-08, 630 days, first 1998-12-22, last 2026-12-29, 25 phases, 1503 weekly closes
+- `18:30:03` CA      bull since 2020-03-23, 2472 days, first 1979-06-29, last 2026-12-29, 21 phases, 2513 weekly closes
+- `18:30:03` UK      bull since 2020-03-23, 2472 days, first 1984-01-03, last 2026-12-29, 13 phases, 2268 weekly closes
+- `18:30:03` XLI     bull since 2022-09-30, 1551 days, first 1998-12-22, last 2026-12-29, 17 phases, 1493 weekly closes
+- `18:30:03` DXY     bear since 2022-09-26, 1555 days, first 1971-01-04, last 2026-12-29, 35 phases, 2977 weekly closes
+- `18:30:03` DE      bull since 2022-09-29, 1552 days, first 1987-12-30, last 2026-12-29, 25 phases, 2076 weekly closes
+- `18:30:03` NDX     bull since 2025-04-08, 630 days, first 1985-10-01, last 2026-12-29, 27 phases, 2196 weekly closes
+- `18:30:03` WHEAT   bull since 2025-09-09, 476 days, first 2000-07-16, last 2026-12-29, 9 phases, 1395 weekly closes
+- `18:30:03` RUT     bull since 2025-04-08, 630 days, first 1987-09-10, last 2026-12-29, 28 phases, 2097 weekly closes
+- `18:30:03` NASDAQ  bull since 2025-04-08, 630 days, first 1971-02-05, last 2026-12-29, 37 phases, 2975 weekly closes
+- `18:30:04` WORLD   bull since 2022-10-11, 1540 days, first 1972-01-03, last 2026-12-29, 21 phases, 2905 weekly closes
+- `18:30:04` EM      bear since 2026-06-22, 190 days, first 1994-05-04, last 2026-12-29, 32 phases, 1760 weekly closes
+- `18:30:04` XLU     bull since 2023-10-02, 1184 days, first 1998-12-22, last 2026-12-29, 12 phases, 1485 weekly closes
+- `18:30:04` XLF     bull since 2022-10-12, 1539 days, first 1998-12-22, last 2026-12-29, 32 phases, 1509 weekly closes
+- `18:30:04` CORN    bear since 2022-04-28, 1706 days, first 2000-07-16, last 2026-12-29, 10 phases, 1395 weekly closes
+- `18:30:04` HY      bull since 2022-09-29, 1552 days, first 1986-08-31, last 2026-12-29, 13 phases, 1969 weekly closes
+- `18:30:04` EMB     bull since 2022-10-21, 1530 days, first 1993-05-04, last 2026-12-29, 13 phases, 1777 weekly closes
+- `18:30:04` XLY     bull since 2025-04-08, 630 days, first 1998-12-22, last 2026-12-29, 22 phases, 1499 weekly closes
+- `18:30:04` IG      bull since 2022-10-21, 1530 days, first 1972-12-31, last 2026-12-29, 12 phases, 2271 weekly closes
+- `18:30:04` MUNI    bull since 2022-10-25, 1526 days, first 1980-01-02, last 2026-12-29, 14 phases, 2473 weekly closes
+- `18:30:04` COPPER  bull since 2022-07-14, 1629 days, first 1990-01-02, last 2026-12-29, 18 phases, 1965 weekly closes
+- `18:30:04` UST10   bull since 2023-10-19, 1166 days, first 1962-01-02, last 2026-12-28, 23 phases, 3425 weekly closes
+- `18:30:04` IN      bull since 2020-03-23, 2472 days, first 1997-07-01, last 2026-12-29, 22 phases, 1576 weekly closes
+- `18:30:04` USTL    bull since 2023-10-19, 1166 days, first 1962-01-02, last 2026-12-28, 25 phases, 3428 weekly closes
+- `18:30:04` JPY     bear since 2016-08-18, 3785 days, first 1971-01-04, last 2026-12-29, 20 phases, 2950 weekly closes
+- `18:30:04` GBP     bull since 2022-09-26, 1555 days, first 1971-01-04, last 2026-12-29, 34 phases, 2980 weekly closes
+- `18:30:04` EUR     bear since 2026-01-27, 336 days, first 1990-01-02, last 2026-12-29, 30 phases, 1979 weekly closes
+- `18:30:05` CN      bull since 2024-02-05, 1058 days, first 1997-07-02, last 2026-12-29, 25 phases, 1538 weekly closes
+- `18:30:05` HK      bear since 2026-01-29, 334 days, first 1986-12-31, last 2026-12-29, 40 phases, 2149 weekly closes
+- `18:30:05` GOLD    bear since 2026-01-29, 334 days, first 1980-01-02, last 2026-12-29, 22 phases, 2489 weekly closes
+- `18:30:05` GAS     bear since 2026-01-28, 335 days, first 2000-08-29, last 2026-12-29, 18 phases, 1409 weekly closes
+- `18:30:05` SILVER  bear since 2026-01-26, 337 days, first 1980-01-31, last 2026-12-29, 19 phases, 2312 weekly closes
+- `18:30:05` BTC     bear since 2025-10-06, 449 days, first 2010-07-18, last 2026-12-29, 20 phases, 895 weekly closes
+- `18:30:05` ETH     bear since 2025-08-22, 494 days, first 2015-08-07, last 2026-12-29, 21 phases, 635 weekly closes
+- `18:30:05` schedule cron(33 23 * * ? *) UTC ENABLED
