@@ -31,7 +31,7 @@ import em_xl as X
 import er_build as R
 
 ENGINE = "justhodl-energy-map"
-VERSION = "1.1.2"
+VERSION = "1.1.3"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/energy-map.json"
 STATE = "energy-map-bank/v1/_state.json"
@@ -203,6 +203,8 @@ def refineries(client, now, frame, t0, budget, log):
         put_json(client, PLACES, places, max_age=0)
         log("places read: %d" % len(places))
     members = sp500_members(get_json(client, SP500))
+    # data/sp500.json held 483 names without XOM on Dec 30 (ops 15062): the company book's full member list is added
+    members |= {str(i.get("t") or "").upper() for i in ((get_json(client, "data/company-book.json") or {}).get("index") or []) if i.get("t")}
     log("S&P 500 members read: %d (XOM %s)" % (len(members), "XOM" in members))
     pts, miss = R.points(rows, places, frame, members)
     prev = years.get(str(int(last) - 1))
