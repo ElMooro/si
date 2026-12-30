@@ -2,7 +2,8 @@
 """Names whose dividend-adjusted closes count a payout twice (or not at all): FMP leaves the payouts before some splits unadjusted (XLU, split in
 December 2025, looked 3 points a year too good).  Once a month every name's months are held against the private bank's; where they part six times
 or more, the history is worked out again from split-adjusted closes, the payout list and the split list, in the three ways those lists can be
-read, and the way that agrees is kept: season-bank/v1/mend.json.gz (private), read by the engine.  A name no way mends is left out of the lists."""
+read, and the way that agrees is kept: season-bank/v1/mend.json.gz (private), read by the engine.  A name that stays too
+high whatever the way is left out of the lists; one that parts both ways (old prices rounded to a cent, another predecessor company) stays as read."""
 import json
 import sys
 import time
@@ -98,6 +99,12 @@ def main(log=print):
             n, f = apart(B.returns(row), k)
             tries.append((f / n if n else 1.0, w, n, f, row))
         return t, min(tries, key=lambda x: x[0])
+
+    def too_high(t):
+        """payouts counted twice push every one of those months up; prices rounded to a cent, or another predecessor company, push both ways"""
+        k = bank(t)
+        far = [mine[t][m] - k[m] for m in mine[t] if m in k and abs(mine[t][m] - k[m]) > .3]
+        return len(far) >= 6 and sum(x > 0 for x in far) >= .8 * len(far)
     out, left, ways = {}, {}, Counter()
     with ThreadPoolExecutor(12) as ex:
         for t, (share, w, n, f, row) in ex.map(again, todo):
@@ -108,7 +115,7 @@ def main(log=print):
             elif share < .6 * before and share <= .06:
                 out[t] = row
                 ways[w + ", nearly"] += 1
-            elif before > .06:
+            elif too_high(t):
                 left[t] = "%d of %d, best way %d of %d" % (held[t][1], held[t][0], f, n)
     log("mended %d %s; left out %d %s; refusals %s; %.0f s" % (len(out), dict(ways), len(left), sorted(left.items()), api.errors or "none", time.time() - t0))
     log("sector and market funds mended: %s, left out: %s" % (sorted(set(out) & {x[0] for x in B.CALENDAR}), sorted(set(left) & {x[0] for x in B.CALENDAR})))
