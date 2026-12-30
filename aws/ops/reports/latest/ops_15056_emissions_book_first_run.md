@@ -1,0 +1,51 @@
+- `07:55:34` log: year 2020: 7944 sites, 26003 emission rows
+- `07:55:34` log: year 2021: 7915 sites, 26104 emission rows
+**Status:** success  
+**Duration:** 190.0s  
+**Finished:** 2026-12-30T07:55:48+00:00  
+
+## Log
+- `07:55:34` log: year 2022: 7859 sites, 26247 emission rows
+- `07:55:34` log: year 2023: 7804 sites, 26272 emission rows
+- `07:55:34` log: year 2024: not published yet
+- `07:55:34` log: year 2025: not published yet
+- `07:55:34` log: wrote 9809 bytes in 175.6 s
+- `07:55:34` log: REPORT RequestId: 69bc3464-0a81-4fa9-a8dd-f60db010c2f1	Duration: 175572.87 ms	Billed Duration: 175717 ms	Memory Size: 1536 MB	Max Memory Used: 178 MB	Init Duration: 143.58 ms	
+- `07:55:34` run 1 in 176 s: {"engine": "justhodl-emissions-book", "version": "1.0.0", "ok": true, "latest": 2023, "years": 14, "read_now": [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023], "left": 0, "matched": 114, "doc_bytes": 9809, "elapsed_seconds": 175.6}
+- `07:55:34` latest 2023 read: Large US sites reported 7364 million tonnes of greenhouse gases in 2023; up 0.3% on the year before; 26% above 2010; the largest S&P 500 emitter is Valero Energy (535 million tonnes).
+- `07:55:34` history [[2010, 5859899723, None], [2011, 6292355489, 7.4], [2012, 6794437891, 8.0], [2013, 7095444328, 4.4], [2014, 7343689008, 3.5], [2015, 7235046865, -1.5], [2016, 7229649022, -0.1], [2017, 7259604060, 0.4], [2018, 7496535008, 3.3], [2019, 7422145010, -1.0], [2020, 6794611533, -8.5], [2021, 7032208183, 3.5], [2022, 7341417493, 4.4], [2023, 7363895939, 0.3]]
+- `07:55:34` sectors ['Petroleum Product Suppliers', 'Power Plants', 'Natural Gas and Natural Gas Liquids Suppliers', 'Petroleum and Natural Gas Systems', 'Chemicals', 'Refineries', 'Other', 'Pulp and Paper', 'Waste', 'Minerals', 'Metals', 'Suppliers of CO2', 'Injection of CO2', 'Coal-based Liquid Fuel Supply']
+- `07:55:34` coverage {'years': [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023], 'read_now': [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023], 'sites_latest': 7804, 'sp500_matched': 114, 'members': 503}
+- `07:55:34` company ['VLO', 'Valero Energy', 'Energy', 535198604, 16.3, 28, 201106615, 166.1]
+- `07:55:34` company ['MPC', 'Marathon Petroleum', 'Energy', 465981655, -1.3, 32, 173201662, 169.0]
+- `07:55:34` company ['PSX', 'Phillips 66', 'Energy', 378062564, 11.1, 71, None, None]
+- `07:55:34` company ['CVX', 'Chevron Corporation', 'Energy', 186339439, 3.9, 52, 13601977, 1269.9]
+- `07:55:34` company ['SO', 'Southern Company', 'Utilities', 118974351, -8.3, 54, 124350059, -4.3]
+- `07:55:34` company ['DUK', 'Duke Energy', 'Utilities', 108720685, -6.8, 48, 86860289, 25.2]
+- `07:55:34` company ['TRGP', 'Targa Resources', 'Energy', 108275703, 9.9, 44, 6607308, 1538.7]
+- `07:55:34` company ['VST', 'Vistra Corp.', 'Utilities', 86320991, -6.6, 40, None, None]
+- `07:55:34` company ['OKE', 'ONEOK', 'Energy', 75252962, 13.9, 39, 69351863, 8.5]
+- `07:55:34` company ['D', 'Dominion Energy', 'Utilities', 70962164, -8.1, 39, None, None]
+- `07:55:34` company ['BRK-B', 'Berkshire Hathaway', 'Financial Services', 64378616, -8.1, 130, 66562996, -3.3]
+- `07:55:34` company ['XEL', 'Xcel Energy', 'Utilities', 58790344, -3.1, 39, 74132905, -20.7]
+- `07:55:34` company ['KMI', 'Kinder Morgan', 'Energy', 54695456, 3.1, 227, 24764461, 120.9]
+- `07:55:34` company ['WEC', 'WEC Energy Group', 'Utilities', 54562383, -5.4, 25, None, None]
+- `07:55:34` company ['NI', 'NiSource', 'Utilities', 52548220, -5.3, 10, 43745556, 20.1]
+- `07:55:34` company ['AEP', 'American Electric Power', 'Utilities', 48971842, -16.6, 26, 129418337, -62.2]
+- `07:55:34` company ['PCG', 'PG&E Corporation', 'Utilities', 42890150, 3.3, 10, None, None]
+- `07:55:34` company ['NEE', 'NextEra Energy', 'Utilities', 42867508, 0.7, 26, 5323186, 705.3]
+- `07:55:34` company ['DTE', 'DTE Energy', 'Utilities', 40259234, -11.8, 25, 55112531, -27.0]
+- `07:55:34` company ['ETR', 'Entergy', 'Utilities', 39116045, -5.3, 30, 37180659, 5.2]
+- `07:55:34` company ['CNP', 'CenterPoint Energy', 'Utilities', 38312581, -5.8, 10, 23915148, 60.2]
+- `07:55:34` company ['CMS', 'CMS Energy', 'Utilities', 37781231, -3.5, 14, 38888176, -2.8]
+- `07:55:34` company ['PPL', 'PPL Corporation', 'Utilities', 31267821, -7.2, 9, 7278551, 329.6]
+- `07:55:34` company ['AEE', 'Ameren', 'Utilities', 29591100, -17.4, 14, 68723235, -56.9]
+- `07:55:34` company ['IP', 'International Paper', 'Consumer Cyclical', 27358107, -4.2, 28, 29894013, -8.5]
+- `07:55:34` owners [['VALERO ENERGY CORP', 535198604], ['MARATHON PETROLEUM CORP', 465981655], ['EXXON MOBIL CORP', 380669078], ['PHILLIPS 66', 378062564], ['ENTERPRISE PRODUCTS PARTNERS LP', 208631020], ['CHEVRON CORP', 186338683], ['BP AMERICA INC', 153369425], ['KOCH INDUSTRIES INC', 139466468], ['PDV AMERICA INC', 130604697], ['THE SOUTHERN CO', 118974351], ['PBF ENERGY INC', 118543519], ['DUKE ENERGY CORP', 108720685], ['TARGA RESOURCES CORP', 108275703], ['ENERGY TRANSFER LP', 102859734], ['ARAMCO SERVICES CO', 99182862]]
+- `07:55:34` ✅ book read back: 14 years, 114 S&P companies
+- `07:55:34` installing playwright
+- `07:55:45` desktop {"years":14,"co":114,"bars":192,"first":"GOOGL Alphabet Inc. (Class A)Communication Services0.0 Mt+17.5%1–","tiles":"Large US sites, 20237364 MtChange on the year before+0.3%Since 2010+25.7%S&P 500 companies' share44%Largest S&P 500 emitterValero Energy 535 Mt","status":"EPA reporting years 2010 to 2023 · 7,804 sites · 114 S&P 500 companies matched · built 2026-12-30 07:52 UTC","read":"Large US sites reported 7364 million tonnes of greenhouse gases in 2023; up 0.3% on the year before; 26% above 2010; the largest S&P 500 emitter is Valero Energy (535 million tonnes).","nan":false,"wide":0}
+- `07:55:45` ✅ desktop: 14 years, 114 companies (first GOOGL Alphabet Inc. (Class A)Communicati), 192 bars
+- `07:55:48` phone {"years":14,"co":114,"bars":192,"first":"GOOGL Alphabet Inc. (Class A)Communication Services0.0 Mt+17.5%1–","tiles":"Large US sites, 20237364 MtChange on the year before+0.3%Since 2010+25.7%S&P 500 companies' share44%Largest S&P 500 emitterValero Energy 535 Mt","status":"EPA reporting years 2010 to 2023 · 7,804 sites · 114 S&P 500 companies matched · built 2026-12-30 07:52 UTC","read":"Large US sites reported 7364 million tonnes of greenhouse gases in 2023; up 0.3% on the year before; 26% above 2010; the largest S&P 500 emitter is Valero Energy (535 million tonnes).","nan":false,"wide":0}
+- `07:55:48` ✅ phone: 14 years, 114 companies (first GOOGL Alphabet Inc. (Class A)Communicati), 192 bars
+- `07:55:48` ✅ emissions book live
