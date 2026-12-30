@@ -168,6 +168,22 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
   else go();
 })(typeof window !== "undefined" ? window : this);
+/* The S&P 500 drop box (2026-12-30, Khalid: "add more sp 500 indicator to my chart under a drop box sp500 also add ccc semi worst
+   indicator there and financial conditions indicator and us treasuries total fails"). See jh-chart-spx.js. */
+(function (root) {
+  if (!root || !root.document || root.__jhSpxBoot) return;
+  root.__jhSpxBoot = true;
+  function go() {
+    if (root.JHSpx) return;
+    if (document.querySelector('script[src*="jh-chart-spx.js"]')) return;
+    var s = document.createElement("script");
+    s.src = "/jh-chart-spx.js?v=1"; /* bump with each change of jh-chart-spx.js */
+    s.async = true;
+    (document.head || document.documentElement).appendChild(s);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
+  else go();
+})(typeof window !== "undefined" ? window : this);
 /* Engine signals for the stock on the chart (2026-12-15, Khalid: "You should analyze and audit chart-pro bcs you will find a lot of
    things that would improve my system exponentially"): the Signals tab beside the chart, and fair value, analysts' target, Congress
    and insider buys drawn on the chart, from justhodl-stock-signals. See jh-chart-signals.js. */

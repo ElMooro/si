@@ -592,6 +592,19 @@ try {
     await chartJs("(function(){window.JHKhalidTools.shade('');return 1})()");
   }
 
+  // ---- The S&P 500 drop box (Khalid, 2026-12-30: "add more sp 500 indicator to my chart under a drop box sp500 also add ccc semi worst indicator there and financial conditions indicator and us treasuries total fails") ----
+  {
+    const box = await until(() => chartJs("(function(){if(!window.JHSpx)return '';var m=document.getElementById('jhsp-menu');if(!(m&&m.classList.contains('on'))){var b=document.getElementById('btn-spx');if(!b)return '';b.click();m=document.getElementById('jhsp-menu');}if(!m)return '';var r=[].slice.call(m.querySelectorAll('button.go'));if(!r.length||r.some(function(x){return x.querySelector('.v').textContent==='…'}))return '';return JSON.stringify({groups:m.querySelectorAll('.lab').length,rows:r.length,unread:r.filter(function(x){return x.querySelector('.v').textContent==='not read'}).length})})()"), 90000, 1500);
+    const bx = box ? JSON.parse(box) : null;
+    check('S&P 500 drop box lists six groups with today\'s readings', !!bx && bx.groups === 6 && bx.rows >= 36 && bx.unread === 0, bx);
+    await windowShot('01k7-spx-box');
+    const drawn = await until(() => chartJs("(function(){if(window.JHSpx)window.JHSpx.close();var ids=['spccc','spfci','spfail'];ids.forEach(function(id){if(!window.jhIndicatorOn(id))window.jhToggleIndicator(id,true)});var v=ids.map(function(id){var x=document.querySelector(\".osc[data-oid='\"+id+\"'] .osc-v\");return x?x.textContent:''});return /%/.test(v[0])&&/\\d/.test(v[1])&&/\\$\\d/.test(v[2])?JSON.stringify(v):''})()"), 90000, 1500);
+    check('CCC yield to worst, financial conditions and Treasury fails draw in the app', !!drawn, drawn);
+    await sleep(2000);
+    await windowShot('01k7-spx-windows');
+    await chartJs("(function(){['spccc','spfci','spfail'].forEach(function(id){window.jhToggleIndicator(id,false)});return 1})()");
+  }
+
   // ---- Quant tools (Khalid, 2026-12-19: "Test and add all 8"): the Quant icon line under the Turns icons turns each tool's pane on ----
   {
     const icons = await until(() => chartJs("(function(){var t=document.querySelector('#legend .jhfu-qt');if(!t||!window.JHQuant)return '';return JSON.stringify([].map.call(t.querySelectorAll('[data-q]'),function(x){return x.textContent}))})()"), 90000, 1500);

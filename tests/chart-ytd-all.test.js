@@ -29,7 +29,7 @@ test('YTD % keeps every year, each from the last close of the year before', () =
   }
 });
 
-test('the edit is the newest engine ledger layer, peeled first', () => {
-  assert.strictEqual(sha(eng), L.after);
+test('the edit is an engine ledger layer, peeled right after the newest', () => {
+  assert.strictEqual(sha(ledger.peelSpxBox(eng, 'jh-chart-engine.js')), L.after);
   assert.strictEqual(sha(ledger.peelYtdAll(eng, 'jh-chart-engine.js')), L.before);
 });

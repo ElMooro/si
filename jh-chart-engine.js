@@ -304,6 +304,30 @@
     {id:"xbadl",n:"Advance-decline line (S&P 500)",on:0,cat:"Breadth",k:"brd",c:"#42a5f5"},
     {id:"xbtrin",n:"Arms index TRIN (S&P 500)",on:0,cat:"Breadth",k:"brd",c:"#ff7043"},
     {id:"xbzbt",n:"Zweig breadth thrust gauge",on:0,cat:"Breadth",k:"brd",c:"#ffb300"},
+    /* 2026-12-30 the S&P 500 drop box (jh-chart-spx.js): earnings, price, credit, financial conditions, Treasury fails, plumbing, risk */
+    {id:"spbeat",n:"S&P 500 companies beating forecasts",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
+    {id:"sprev",n:"S&P 500 sales breadth: growing minus falling",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
+    {id:"spsec",n:"S&P 500 sectors with growing earnings",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
+    {id:"spmar",n:"US company profit margin (% of GDP)",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"sperp",n:"S&P 500 earnings yield minus the 10-year",on:0,cat:"S&P 500",k:"spxb",c:"#4fc3f7"},
+    {id:"sppe",n:"S&P 500 price to earnings (P/E)",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"spdd",n:"S&P 500 fall from its record high",on:0,cat:"S&P 500",k:"spxb",c:"#42a5f5"},
+    {id:"sp200",n:"S&P 500 distance from its 200-day average",on:0,cat:"S&P 500",k:"spxb",c:"#42a5f5"},
+    {id:"speqw",n:"S&P 500 average stock against the index",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
+    {id:"spccc",n:"CCC bonds: yield to worst",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"sphy",n:"High yield bonds: yield to worst",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"spfci",n:"Financial conditions (Chicago Fed)",on:0,cat:"S&P 500",k:"spxb",c:"#4fc3f7"},
+    {id:"spfsi",n:"Financial stress (St. Louis Fed)",on:0,cat:"S&P 500",k:"spxb",c:"#4fc3f7"},
+    {id:"spfail",n:"US Treasury fails to deliver and to receive",on:0,cat:"S&P 500",k:"spxb",c:"#ef5350"},
+    {id:"spplm",n:"Plumbing gauges above normal",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"sprepo",n:"Repo rate over the Fed's target",on:0,cat:"S&P 500",k:"spxb",c:"#4fc3f7"},
+    {id:"spbill",n:"4-week bill against the Fed's target",on:0,cat:"S&P 500",k:"spxb",c:"#4fc3f7"},
+    {id:"spcurve",n:"Treasury market dislocation",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"spres",n:"Bank reserve scarcity (New York Fed)",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"spliqs",n:"Liquidity strain score",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"spvix",n:"VIX",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"spstress",n:"Market stress score",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"spcri",n:"Crisis score",on:0,cat:"S&P 500",k:"spxb",c:"#ef5350"},
     {id:"vsspx",n:"vs S&P 500",on:0,cat:"Stats",c:"#2962ff",h:136}
   ];
   var cqOscCache={};
@@ -4704,6 +4728,11 @@ else if(o.id==="rvol"){
         if(BRd&&typeof BRd.draw==="function"){ try{ var brPts=BRd.draw({c:c,d:d,o:o,head:head,out:oscSeries,sym:active,tf:tf}); if(brPts&&brPts.length) railPts=brPts; }catch(eBr){ if(veBr) veBr.textContent="could not draw"; } }
         else { if(veBr) veBr.textContent="loading…"; if(!window.__jhBrdLoading){ window.__jhBrdLoading=1; try{ var brs=document.createElement("script"); brs.src="/jh-chart-breadth.js?v=20261228"; brs.onload=function(){ try{ if(lastBars.length) paintOsc(lastBars); }catch(eBl){} }; brs.onerror=function(){ window.__jhBrdLoading=0; }; document.head.appendChild(brs); }catch(eBs){ window.__jhBrdLoading=0; } } }
       }
+      else if(o.k==="spxb"){ /* 2026-12-30 the S&P 500 drop box, drawn by jh-chart-spx.js (which paints again once it is here) */
+        var SPb=(typeof window!=="undefined")&&window.JHSpx, veSp=head.querySelector(".osc-v");
+        if(SPb&&typeof SPb.draw==="function"){ try{ var spPts=SPb.draw({c:c,d:d,o:o,head:head,out:oscSeries,sym:active,tf:tf}); if(spPts&&spPts.length) railPts=spPts; }catch(eSp){ if(veSp) veSp.textContent="could not draw"; } }
+        else if(veSp) veSp.textContent="loading…";
+      }
       else if(o.k==="revx"){ /* 2026-12-28 trend reversal tools, drawn by jh-chart-revx.js (loaded the first time one is on) */
         var RX=(typeof window!=="undefined")&&window.JHRevX, veRx=head.querySelector(".osc-v");
         if(RX&&typeof RX.draw==="function"){ try{ var rxPts=RX.draw({c:c,d:d,o:o,head:head,out:oscSeries,sym:active,tf:tf}); if(rxPts&&rxPts.length) railPts=rxPts; }catch(eRx){ if(veRx) veRx.textContent="could not draw"; } }
@@ -8111,6 +8140,7 @@ else if(o.id==="rvol"){
       row("xbeta","Beta vs leaders (high beta running, leaders sideways)")+
       row("xyoy","YoY turn forecast (where the year change is heading)")+
       "<button type=button data-six-all style='margin:2px 0 6px'>Show all six</button>"+
+      "<div class=lab>S&amp;P 500</div><button type=button data-spx-box>S&amp;P 500 ▾ earnings, credit, fails, plumbing, risk</button>"+
       "<div class=lab>TREND REVERSAL (TESTED SINCE 1996)</div>"+
       row("xcrsi","Connors RSI: short-term washouts (tested edge)")+
       row("xwt","WaveTrend (reference, no edge)")+
