@@ -95,7 +95,7 @@ class IO:
     def get(self, key):
         if self.dry:
             p = os.path.join(self.dry, key)
-            if os.path.exists(p):
+            if os.path.exists(p) and not key.startswith("ways-in-bank/"):
                 b = open(p, "rb").read()
                 return json.loads(gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b)
         b = self.raw(key)
@@ -108,7 +108,7 @@ class IO:
         body = gzip.compress(json.dumps(obj, separators=(",", ":"), allow_nan=False).encode(), 6)
         self.bytes += len(body)
         self.puts += 1
-        if self.dry:
+        if self.dry and not key.startswith("ways-in-bank/"):       # a dry run still fills the engine's own private bank; no page reads it
             p = os.path.join(self.dry, key)
             os.makedirs(os.path.dirname(p), exist_ok=True)
             open(p, "wb").write(body)
@@ -166,6 +166,7 @@ def f_(v):
 
 
 # ------------------------------------------------------------------------------------------------ inputs
+COUNTRY = [(t["keys"][0][5:], t["word"]) for t in W.THINGS if t.get("word")]
 US_EX = ("NYSE", "NASDAQ", "AMEX", "CBOE")
 
 
@@ -427,7 +428,14 @@ def long_series(o, today, old, px, log):
         tr = (r.get("hist") or {}).get("tr")
         if tr:
             ice[r["n"]] = {k: v for k, v in tr if v}
-    need = sorted({s for t in W.THINGS for s in t["long"] if not s.startswith("ice:")} | {t["bm"] for t in W.THINGS if t["bm"]})
+    pink = {}
+    for r in (o.get("data/warm/natstats/ns-pink-sheet/series.json.gz") or {}).get("series") or []:
+        n = r.get("name") or r.get("n") or ""
+        if n.endswith(", monthly price"):
+            pink[n[:-15]] = {str(p[0])[:7]: float(p[1]) for p in r.get("obs") or r.get("o") or [] if p[1] and str(p[0]) >= "1985"}
+    log("World Bank prices: %d" % len(pink))
+    ice.update({"pink:" + k: v for k, v in pink.items()})
+    need = sorted({s for t in W.THINGS for s in t["long"] if not s.startswith(("ice:", "pink:"))} | {t["bm"] for t in W.THINGS if t["bm"]})
     bank = (old or {}).get("m") or {}
     fresh = old and (today - datetime.fromisoformat(old["at"]).date()).days < 1
 
@@ -506,6 +514,13 @@ def build_funds(o, prof, uni, lines, look, cost, ratings, match, themes, own, wh
             y.update({"r:" + k: v for k, v in match[t]["r"].items()})
             xs["r"] = ["match", match[t]["asof"]]
         name, cls = r[ix["name"]] or p.get("n") or t, r[ix["cls"]]
+        if cls == "Equity" and ls:                                 # a single-country fund whose lines could not be placed: the rest is that country
+            placed = sum(v for k, v in y.items() if k.startswith("ctry:"))
+            total = sum(w for tk, n, w, cl in ls[1] if w and 0 < w < 101 and cl in ("US stocks", "Foreign stocks"))
+            cc = next((c for c, w in COUNTRY if w in name), None)
+            if cc and total - placed > 20 and r[ix["cat"]] in ("Broad Equity", "Size and Style"):
+                y["ctry:" + cc] = round(y.get("ctry:" + cc, 0) + total - placed, 2)
+                xs["ctry"] = ["lines", ls[0]]
         md = B.mandates(name, cls)
         y.update(md)
         if md:
@@ -527,7 +542,7 @@ def build_funds(o, prof, uni, lines, look, cost, ratings, match, themes, own, wh
                 k = B.line_key(tk, n)
                 d[k] = d.get(k, 0) + w
             for rf, rd in refs.items():
-                v = B.overlap(d, rd)
+                v = 100.0 if rf == t else min(100.0, round(B.overlap(d, rd) * 100.0 / max(50.0, min(100.0, sum(w for w in rd.values() if w > 0))), 2))
                 if v >= 20:
                     y["ov:" + rf] = v
         funds.append(f)
@@ -785,13 +800,17 @@ def run(event=None, context=None, log=print, dry=None):
             if s.startswith("ice:"):
                 srcs.append(ice.get(s[4:]))
                 long_src.append("ICE BofA %s index, total return" % s[4:])
+            elif s.startswith("pink:"):
+                srcs.append(ice.get(s))
+                long_src.append("World Bank average price of the month (%s)" % s[5:])
             else:
                 srcs.append(long_["m"].get(s))
                 long_src.append(s)
         ms, starts = B.splice(srcs)
         ms = B.filled(ms)
         hist = [[k, float("%.5g" % v)] for k, v in ms]
-        series[th["id"]] = [(k, v) for k, v in hist]
+        real = next((d for s, d in zip(th["long"], starts) if d and not s.startswith("pink:")), None)
+        series[th["id"]] = [(k, v) for k, v in hist if real and k >= real]
         st = B.today(ms)
         th["today"] = st
         doc = {"engine": ENGINE, "version": VERSION, "generated_at": now.isoformat(timespec="seconds"), "id": th["id"], "name": th["name"], "cls": th["cls"], "aliases": th["aliases"][:12], "bm": th["bm"],
@@ -860,7 +879,7 @@ def run(event=None, context=None, log=print, dry=None):
     doc = {"engine": ENGINE, "version": VERSION, "generated_at": now.isoformat(timespec="seconds"), "as_of": today.isoformat(), "source": SOURCE,
            "counts": {"things": len(docs), "picked": sum(1 for d in docs.values() if d["best"]), "etf": len(funds), "cef": len(cefs), "mf": sum(1 for f in more if f["k"] == "MF"), "int": sum(1 for f in more if f["k"] == "INT"),
                       "stocks": len(stab), "nport_set": look["set"].rsplit("/", 1)[-1], "nav": len(nav), "rated_bonds": len(rating)},
-           "things": index, "fund_cols": fcols, "funds": ftab, "stock_cols": ["t", "n", "cap", "ind"], "stocks": stab, "private": priv[:120], "scan": scan}
+           "things": index, "fund_cols": fcols, "funds": ftab, "stock_cols": ["t", "n", "cap", "ind"], "stocks": stab, "private": priv[:120], "scan": scan, "pick_test": W.PICK_TEST}
     if doc["counts"]["picked"] < 120 or not docs["ccc"]["best"]:
         raise RuntimeError("too few answers to publish: %d" % doc["counts"]["picked"])
     size = o.put(DOC, doc, 1800)

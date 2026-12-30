@@ -301,17 +301,24 @@ def reasons(best, rows, thing, note):
     plain = [r for r in rows if r["k"] == "ETF" and r["mult"] == 1 and not r["opt"] and r["t"] != best["t"]]
     why, risk = [], []
     nxt = max((r["share"] for r in plain if r.get("share") is not None), default=None)
-    by_name = thing["keys"][0].startswith("m:")
-    what = thing["name"][0].lower() + thing["name"][1:] if not thing["name"][:2].isupper() and thing["name"].split()[0] not in PROPER and thing["cls"] != "Countries and regions" else thing["name"]
-    if by_name:
-        why.append("It exists to hold %s, with nothing geared and no options sold on it." % what)
+    kind = thing["keys"][0].split(":")[0]
+    what = low(thing["name"])
+    n = sum(1 for r in plain if r.get("share") is not None and best.get("share") and r["share"] >= 0.85 * best["share"])
+    much = pctw(best["share"]) if best.get("share") is not None else "?"
+    like = "" if not n else " Of the %d plain funds that hold about as much, it costs least to own for a year%s." % (n + 1, " among those that move with it" if n > 3 else "")
+    if kind == "m":
+        why.append("It exists to hold %s, with nothing geared%s." % (what, "" if thing.get("allowopt") else " and no options sold on it") if not thing.get("allowopt") else "It was built for exactly this.")
+    elif kind == "ov":
+        why.append("It is the same as %s, line by line: %s of it matches.%s" % (thing["bm"], much, like) if best["t"] != thing["bm"] else "It is this market in one fund.%s" % like)
+    elif kind == "th":
+        why.append("It was built for this theme and %s of it sits in companies.%s" % (much, like))
     elif nxt is None or nxt < 0.6 * best["share"]:
-        why.append("%s of it is %s.%s" % (pctw(best["share"]), what, " The next closest plain fund holds %s." % pctw(nxt) if nxt is not None else " No other plain fund comes close."))
+        why.append("%s of it is %s.%s" % (much, what, " The next closest plain fund holds %s." % pctw(nxt) if nxt is not None else " No other plain fund comes close."))
     else:
-        n = sum(1 for r in plain if r.get("share") is not None and r["share"] >= 0.85 * best["share"])
-        why.append("%s of it is %s, like %d other fund%s, and it is the cheapest of them to own for a year." % (pctw(best["share"]), what, n, "" if n == 1 else "s") if n else "%s of it is %s." % (pctw(best["share"]), what))
+        why.append("%s of it is %s.%s" % (much, what, like))
     if best.get("fee") is not None:
-        why.append("It costs $%s a year on every $1,000." % (("%.2f" % (best["fee"] * 10)).rstrip("0").rstrip(".")))
+        c = "%.2f" % (best["fee"] * 10)
+        why.append("It costs $%s a year on every $1,000." % (c[:-3] if c.endswith(".00") else c))
     if best.get("corr") is not None and best["t"] != thing.get("bm") and best["corr"] >= 0.9:
         why.append("Week by week it moves almost exactly with %s, the fund that stands for this market." % thing["bm"])
     if best.get("yld") and best["yld"] >= 2:
@@ -336,6 +343,17 @@ def reasons(best, rows, thing, note):
     return why, risk
 
 
+def low(name):
+    """a thing's name inside a sentence"""
+    w = name.split()[0]
+    places = {t["name"] for t in THINGS if t["cls"] == "Countries and regions"}
+    if name in places:
+        return "in " + (name if name not in ("Emerging markets", "Frontier markets", "Rich countries outside the US") else name[0].lower() + name[1:])
+    if name in {t["name"] for t in THINGS if t["cls"] == "Currencies" and not t["name"].startswith("Emerging")}:
+        return "the " + (name if name.split()[0] != "Euro" else "euro")
+    return name if w in PROPER or name[:2].isupper() else name[0].lower() + name[1:]
+
+
 PROPER = frozenset("Treasury Treasuries S&P Nasdaq Dow US CCC-rated B-rated BB-rated BBB-rated AAA-rated XRP BNB China Bitcoin Ether Solana Dogecoin Litecoin Chainlink Avalanche Cardano Sui Hedera Japanese British Swiss Australian Canadian Euro".split())
 
 
@@ -349,8 +367,9 @@ def alts(rows, best, inverse_only=False):
     inc = [r for r in near if r.get("yld") and (not best or r["yld"] >= (best.get("yld") or 0) + 1.0) and not r.get("yld_odd")]
     if inc:
         r = max(inc, key=lambda r: r["yld"])
-        out.append(["income", r["t"], "Pays more: %.1f%% over the last year%s." % (r["yld"], ", by borrowing" if r.get("borrow") and r["borrow"] >= 10 else ", by selling options" if r["opt"] else "")])
-    big = [r for r in near if best and (r.get("dv") or 0) >= 5 * (best.get("dv") or 1) and not r["opt"] and r["k"] == "ETF"]
+        out.append(["income", r["t"], "Pays more: %.1f%% over the last year%s.%s" % (r["yld"], ", by borrowing" if r.get("borrow") and r["borrow"] >= 10 else ", by selling options" if r["opt"] else "",
+                                                " Its price fell too: all in, it %s %.0f%%." % ("lost" if r["r1"] < 0 else "made", abs(r["r1"])) if r.get("r1") is not None and r["r1"] < r["yld"] - 3 else "")])
+    big = [r for r in near if best and (r.get("dv") or 0) >= 5 * (best.get("dv") or 1) and not r["opt"] and r["k"] == "ETF" and r["fit"] and (r.get("corr") or 0) >= 0.9]
     if big:
         r = max(big, key=lambda r: r["dv"])
         out.append(["liquid", r["t"], "Easiest to trade: about %s changes hands a day." % usd(r["dv"])])
@@ -400,7 +419,9 @@ def ways(thing, funds, px, bm_pts):
                 continue
             if f["mult"] != 1:
                 f = dict(f, mult=1)
-        rows.append(dict(f, share=s, src=src))
+        fit = bool((not thing.get("pre") or re.search(thing["pre"], f["n"], re.I)) and not (thing.get("pnre") and re.search(thing["pnre"], f["n"], re.I))
+                   and (not thing["keys"][0].startswith("th:") or f["t"] in (thing.get("own") or ()) or re.search(thing.get("lev") or "(?!)", f["n"], re.I)))
+        rows.append(dict(f, share=s, src=src, fit=fit))
     if not rows:
         return []
     plain = sorted((r for r in rows if r["mult"] == 1), key=lambda r: -(r["share"] or 0))
@@ -408,10 +429,11 @@ def ways(thing, funds, px, bm_pts):
     keep = []
     for k in ("ETF", "CEF", "MF", "INT"):
         ks = [r for r in plain if r["k"] == k]
+        ks.sort(key=lambda r: (not r["fit"], -(r["share"] or 0)))
         near = [r for r in ks if r["share"] >= 0.5 * top]
         if len(near) < 12:
             near = ks[:max(12, len(near))]
-        near.sort(key=lambda r: (-(1 if r["share"] >= 0.85 * top else 0), -(r.get("aum") or 0)) if len(near) > CAP[k] else (-r["share"], -(r.get("aum") or 0)))
+        near.sort(key=lambda r: (not r["fit"], -(1 if r["share"] >= 0.85 * top else 0), -(r.get("aum") or 0)))
         keep += near[:CAP[k]]
     keep += sorted((r for r in rows if r["mult"] != 1), key=lambda r: -(r.get("dv") or 0))[:16]
     out = []
@@ -441,7 +463,7 @@ def lev_ok(f, thing):
 
 def sort_rows(rows, best):
     """the pick first, then plain funds by share and size, closed-end, mutual, interval, then geared and inverse"""
-    return sorted(rows, key=lambda r: (0 if best and r["t"] == best["t"] else 1, 0 if r["mult"] == 1 else 1, ORDER[r["k"]], -(round((r["share"] or 0) / 5.0)), -(r.get("aum") or 0)))
+    return sorted(rows, key=lambda r: (0 if best and r["t"] == best["t"] else 1, 0 if r["mult"] == 1 else 1, ORDER[r["k"]], not r.get("fit", True), -(round((r["share"] or 0) / 5.0)), -(r.get("aum") or 0)))
 
 
 # ------------------------------------------------------------------------------------------------ long history and today

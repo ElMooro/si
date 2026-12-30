@@ -10,7 +10,8 @@ T(id, name, asset class, aliases, keys, bm, long, **more)
            ov:<FUND>        overlap with that reference fund, line by line
            m:<id>           the fund's stated single purpose (a gold trust, a bitcoin trust, a VIX note)
   bm     the fund (or index) whose weekly moves stand for the thing
-  long   price series back to the 1990s that stand for it before bm existed: "ice:<row>" = ICE BofA total return index,
+  long   price series back to the 1990s that stand for it before bm existed: "ice:<row>" = ICE BofA total return index, "pink:<name>" =
+         World Bank monthly average price (shown on the chart, left out of the tests: an average is not a price anyone could trade at),
          anything else an FMP symbol (old mutual funds count: their returns include fees)
   need   only funds that match this are looked at: {"cls","cat","focus","re","nre"}
   lev    words that find the 2x, 3x and inverse funds of the thing by name
@@ -26,7 +27,7 @@ LATAM = "BR MX CL CO PE AR".split()
 ASIA_XJ = "CN IN TW KR HK SG ID TH MY PH VN".split()
 AFRICA = "ZA NG EG KE MA GH TN".split()
 MIDEAST = "SA AE QA KW IL BH OM JO EG TR".split()
-DEVXUS = "JP GB FR DE CH NL SE DK ES IT FI NO BE IE AT PT AU NZ HK SG IL CA LU".split()
+DEVXUS = "JP GB FR DE CH NL SE DK ES IT FI NO BE IE AT PT AU NZ HK SG IL CA LU KR PL".split()
 
 
 def T(id_, name, cls, aliases, keys, bm, long=(), **kw):
@@ -94,7 +95,7 @@ THINGS = [
     T("agg", "The whole US bond market", BONDS, "bonds|bond market|aggregate bonds|total bond market|bond", "ov:BND", "BND", ["VBMFX", "BND"], need={"cls": "Fixed Income"}, lev="Core US Aggregate|Aggregate Bond"),
     T("emusd", "Emerging-market bonds in dollars", BONDS, "EM bonds|emerging market bonds|emerging debt|EMB|EM debt", "np:embond", "EMB", ["FNMIX", "EMB"], need={"nre": r"Local|Currency"}, lev="Emerging Markets Bond"),
     T("emlocal", "Emerging-market bonds in local money", BONDS, "local currency bonds|EM local|local bonds", "np:embond", "EMLC", ["EMLC"], need={"re": r"Local|Currency"}),
-    T("intlbond", "Bonds from other rich countries", BONDS, "international bonds|foreign bonds|global bonds|world bonds", "np:dmbond", "BNDX", ["BNDX"], need={"cls": "Fixed Income"}, pre=r"International|Global|World|ex.?U"),
+    T("intlbond", "Bonds from outside the US", BONDS, "international bonds|foreign bonds|global bonds|world bonds", "np:dmbond np:embond", "BNDX", ["BNDX"], need={"cls": "Fixed Income"}, pre=r"International|Global|World|ex.?U", pnre=r"Emerging"),
     T("catbond", "Catastrophe bonds (hurricane and quake insurance)", BONDS, "cat bonds|catastrophe bonds|insurance linked|ILS", "m:catbond", "ILS", ["ILS"]),
     T("bdc", "Private lenders you can buy (BDCs)", INC, "BDC|business development companies|private credit|private debt|direct lending", "th:bdc", "BIZD", ["BIZD"], seeds=["BIZD", "PBDC"],
       note="Listed companies that lend to mid-size firms, mostly junk quality, with borrowed money on top."),
@@ -197,7 +198,7 @@ THINGS = [
     T("pe", "Private equity firms and funds", THM, "private equity|buyout firms|PSP|LBO", "th:pe", "PSP", ["PSP"], seeds=["PSP", "PEX"]),
     # ------------------------------------------------------------------------------------------------ world
     T("exus", "Rich countries outside the US", CTY, "international stocks|developed markets|EAFE|ex US|foreign stocks|VEA|EFA|international", c(DEVXUS), "VEA", ["EFA", "VEA"], lev=r"EAFE|Developed Markets", pre=r"Developed|EAFE|International|Intl|ex-?U\.?S|World ex", pnre=r"Emerging|Small|Value|Growth|Dividend|Hedged|Momentum|Quality|Low Vol|Europe|Asia|Pacific|Japan|ESG|Buffer|Select"),
-    T("em", "Emerging markets", CTY, "emerging markets|EM|emerging|EEM|VWO|EM stocks", c(EM), "VWO", ["PRMSX", "EEM", "VWO"], lev=r"Emerging Markets", pre=r"Emerging Markets", pnre=r"ex.?China|Small|Dividend|Value|Growth|Internet|Low Vol|Hedged|ESG|Quality|Momentum|Consumer|Techn|Asia|Select"),
+    T("em", "Emerging markets", CTY, "emerging markets|EM|emerging|EEM|VWO|EM stocks", c(EM), "VWO", ["PRMSX", "EEM", "VWO"], lev=r"Emerging Markets", pre=r"Emerging Markets", pnre=r"ex.?China|Small|Dividend|Value|Growth|Internet|Low Vol|Hedged|ESG|Quality|Momentum|Consumer|Techn|Asia|Select|State.?Owned|ex.?State"),
     T("frontier", "Frontier markets", CTY, "frontier markets|frontier|frontier stocks", c(FRONTIER), "", [], pre=r"Frontier"),
     T("europe", "Europe", CTY, "europe|european stocks|VGK|FEZ", c(EUROPE), "VGK", ["PRESX", "VGK"], lev=r"Europe", pre=r"Europe", pnre=r"Small|Hedged|Dividend|Financ|Defen|Value|Quality|Select"),
     T("eurozone", "Eurozone", CTY, "eurozone|euro area|EZU|euro stoxx", c(EUROZONE), "EZU", ["EZU"], lev="Euro", pre=r"Eurozone|Euro Stoxx|EMU", pnre=r"Hedged|Bank|Small"),
@@ -205,7 +206,7 @@ THINGS = [
     T("asiaxj", "Asia without Japan", CTY, "asia|asia ex japan|asian stocks|AAXJ", c(ASIA_XJ), "AAXJ", ["PRASX", "AAXJ"], pre=r"Asia", pnre=r"Small|Dividend|Techn|Emerging|Pacific Dividend"),
     T("africa", "Africa", CTY, "africa|african stocks|AFK", c(AFRICA), "AFK", ["AFK"], pre=r"Africa", pnre=r"South Africa"),
     T("mideast", "Middle East", CTY, "middle east|gulf stocks|GCC", c(MIDEAST), "", [], pre=r"Gulf|Middle East"),
-] + [T("c_" + code.lower(), name, CTY, "%s|%s stocks%s" % (name.lower(), adj, ("|" + extra) if extra else ""), ["ctry:" + code], bm, [bm], lev=lev or None)
+] + [T("c_" + code.lower(), name, CTY, "%s|%s stocks%s" % (name.lower(), adj, ("|" + extra) if extra else ""), ["ctry:" + code], bm, [bm], lev=lev or None, word=name, pnre=r"Tech|Small|Hedged|Internet|Bond|Dividend|Consumer|Bank|Value|Growth|Health|Innovation")
      for code, name, adj, bm, extra, lev in (
         ("JP", "Japan", "japanese", "EWJ", "nikkei|topix|EWJ", "Japan"), ("CN", "China", "chinese", "MCHI", "FXI|MCHI|CSI 300", "China"), ("IN", "India", "indian", "INDA", "nifty|INDA|sensex", "India"),
         ("BR", "Brazil", "brazilian", "EWZ", "bovespa|EWZ", "Brazil"), ("MX", "Mexico", "mexican", "EWW", "EWW", "Mexico"), ("KR", "South Korea", "korean", "EWY", "korea|kospi|EWY", "Korea"),
@@ -220,20 +221,20 @@ THINGS = [
         ("QA", "Qatar", "qatari", "QAT", "QAT", None), ("NZ", "New Zealand", "new zealand", "ENZL", "ENZL", None), ("BE", "Belgium", "belgian", "EWK", "EWK", None), ("AT", "Austria", "austrian", "EWO", "EWO", None),
         ("FI", "Finland", "finnish", "EFNL", "EFNL", None), ("IE", "Ireland", "irish", "EIRL", "EIRL", None))] + [
     # ------------------------------------------------------------------------------------------------ commodities
-    T("gold", "Gold", COM, "gold|bullion|GLD|XAU|gold bars|physical gold", "m:gold", "GLD", ["GCUSD", "GLD"], lev=r"Gold"),
-    T("silver", "Silver", COM, "silver|SLV|XAG|physical silver", "m:silver", "SLV", ["SIUSD", "SLV"], lev=r"Silver"),
-    T("platinum", "Platinum", COM, "platinum|PPLT", "m:platinum", "PPLT", ["PLUSD", "PPLT"], lev="Platinum"),
+    T("gold", "Gold", COM, "gold|bullion|GLD|XAU|gold bars|physical gold", "m:gold", "GLD", ["pink:Gold", "GCUSD", "GLD"], lev=r"Gold"),
+    T("silver", "Silver", COM, "silver|SLV|XAG|physical silver", "m:silver", "SLV", ["pink:Silver", "SIUSD", "SLV"], lev=r"Silver"),
+    T("platinum", "Platinum", COM, "platinum|PPLT", "m:platinum", "PPLT", ["pink:Platinum", "PLUSD", "PPLT"], lev="Platinum"),
     T("palladium", "Palladium", COM, "palladium|PALL", "m:palladium", "PALL", ["PAUSD", "PALL"], lev="Palladium"),
-    T("copper", "Copper", COM, "copper|CPER|dr copper", "m:copper", "CPER", ["HGUSD", "CPER"], lev="Copper"),
-    T("oil", "Crude oil", COM, "oil|crude|crude oil|WTI|USO|brent|petroleum", "m:oil", "USO", ["CLUSD", "USO"], lev=r"Crude Oil|\bOil\b",
+    T("copper", "Copper", COM, "copper|CPER|dr copper", "m:copper", "CPER", ["pink:Copper", "HGUSD", "CPER"], lev="Copper"),
+    T("oil", "Crude oil", COM, "oil|crude|crude oil|WTI|USO|brent|petroleum", "m:oil", "USO", ["pink:Crude oil, WTI", "CLUSD", "USO"], lev=r"Crude Oil|\bOil\b",
       note="Oil funds hold futures that are rolled every month, so over years they can fall far behind the oil price."),
-    T("natgas", "Natural gas", COM, "natural gas|natgas|gas|UNG|henry hub", "m:natgas", "UNG", ["NGUSD", "UNG"], lev=r"Natural Gas",
+    T("natgas", "Natural gas", COM, "natural gas|natgas|gas|UNG|henry hub", "m:natgas", "UNG", ["pink:Natural gas, US", "NGUSD", "UNG"], lev=r"Natural Gas",
       note="Rolling gas futures has cost these funds most of their value over the years. They suit weeks, not years."),
     T("gasoline", "Gasoline", COM, "gasoline|UGA", "m:gasoline", "UGA", ["RBUSD", "UGA"]),
     T("commod", "A basket of commodities", COM, "commodities|commodity|raw materials|DBC|commodity index", "m:commod", "PDBC", ["DBC", "PDBC"], lev=r"Commodity Index"),
     T("agri", "Farm crops", COM, "agriculture|crops|farm commodities|food prices|DBA|grains|soft commodities|coffee|cocoa|cotton|cattle", "m:agri", "DBA", ["DBA"]),
-    T("corn", "Corn", COM, "corn", "m:corn", "CORN", ["ZCUSX", "CORN"]), T("wheat", "Wheat", COM, "wheat|WEAT", "m:wheat", "WEAT", ["KEUSX", "WEAT"]),
-    T("soy", "Soybeans", COM, "soybeans|soy|beans", "m:soy", "SOYB", ["ZSUSX", "SOYB"]), T("sugar", "Sugar", COM, "sugar", "m:sugar", "CANE", ["SBUSX", "CANE"]),
+    T("corn", "Corn", COM, "corn", "m:corn", "CORN", ["pink:Maize", "ZCUSX", "CORN"]), T("wheat", "Wheat", COM, "wheat|WEAT", "m:wheat", "WEAT", ["pink:Wheat, US HRW", "KEUSX", "WEAT"]),
+    T("soy", "Soybeans", COM, "soybeans|soy|beans", "m:soy", "SOYB", ["pink:Soybeans", "ZSUSX", "SOYB"]), T("sugar", "Sugar", COM, "sugar", "m:sugar", "CANE", ["pink:Sugar, world", "SBUSX", "CANE"]),
     T("carbon", "Carbon permits", COM, "carbon|carbon credits|carbon allowances|KRBN|emissions", "m:carbon", "KRBN", ["KRBN"]),
     # ------------------------------------------------------------------------------------------------ currencies
     T("usd", "US dollar", FX, "dollar|US dollar|DXY|UUP|dollar index|USD", "m:usd", "UUP", ["DX-Y.NYB", "UUP"]),
@@ -304,6 +305,12 @@ MANDATES = [
      r"Bitcoin|Ether|Gold|Silver|Oil|Treasury|Bond|Crypto|Single|Innovation-?100.*Defiance|Yield(Max|Boost)|Real Estate|MSTR|TSLA|NVDA|International|Emerging|EAFE|Developed"),
     ("m:buffer", None, r"Buffer|Defined Outcome|Structured Alt|Defined Protection|Max Buffer|Floor", r"Bitcoin|Gold|Ether"),
 ]
+
+# the pick, tested on what was known at the time (scripts in the lab, 2026-12-30): at 11 dates from September 2020 to June 2025, for every bond kind,
+# sector, industry and country with four or more like funds that move together, the fund this rule would have named, against the others over the next 12 months.
+# Holdings from that quarter's SEC filings, yearly costs from the prospectuses filed by then, returns after costs, dead funds included.
+PICK_TEST = {"dates": 11, "from": "2020-09", "to": "2025-06", "picks": 282, "gap": -0.15, "won": 48, "t": -0.3, "dates_ahead": 8, "fee_pick": 0.19, "fee_avg": 0.36, "off_pick": 1.7, "off_avg": 2.4,
+             "biggest_gap": -0.27, "last_winner_gap": 0.23, "last_winner_t": 0.5}
 
 # what the scan follows: one line per market, no two that are nearly the same thing
 SCAN = """sp500 ndx equal mid small growth value dividend lowvol covered tech commsvc discretionary staples financials health industrials energy materials utilities reits semis software biotech
