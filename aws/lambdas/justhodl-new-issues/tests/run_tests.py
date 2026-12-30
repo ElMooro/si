@@ -62,6 +62,8 @@ def t_make_whole_is_not_the_spread():
     assert t["spread_bp"] == 85, t
     t = B.term_sheet("<p>$600,000,000 5.000% Notes due 2031</p><p>Spread to Benchmark Treasury: +92 basis points</p><p>Optional Redemption: T+15 bps</p>")
     assert t["spread_bp"] == 92, t
+    t = B.term_sheet("<p>$900,000,000 4.125% Notes due 2030</p><p>Make-Whole Call: T+10 bps</p><p>Spread to Benchmark Treasury: T+45 basis points</p>")
+    assert t["spread_bp"] == 45, t
 
 
 def t_issuer_filter():

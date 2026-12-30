@@ -28,7 +28,7 @@ import urllib.request
 import ni_build as B
 
 ENGINE = "justhodl-new-issues"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/new-issues.json"
 STATE = "new-issues-bank/v1/_state.json"
@@ -36,7 +36,7 @@ PART = "new-issues-bank/v1/q/%s.json.gz"
 SHEET = "new-issues-bank/v1/sheet/%s.json"
 DAY = "new-issues-bank/v1/day/%s.json.gz"
 PART_V = 2                     # raise when quarter_part() keeps more, so banked quarters are read again
-PARSER = 2                     # raise when term_sheet() reads differently, so kept sheets are read again
+PARSER = 3                     # raise when term_sheet() reads differently, so kept sheets are read again
 IDX_PREFIX = "data/warm/edgar-filings/full-index/"
 JSON_PREFIX = "data/warm/edgar-filings/"
 FIRST_YEAR = 2006

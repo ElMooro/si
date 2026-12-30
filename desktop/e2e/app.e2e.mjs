@@ -1656,6 +1656,19 @@ try {
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
 
+  // ---- energy map (Khalid, Dec 30 03:24 UTC "Keep adding all the features from Bloomberg that my system dont have yet"): every US power plant ----
+  { const href = '/energy-map.html';
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes('/energy-map.html') ? x : null; }, 60000, 1000);
+    const js = "(function(){if(document.body.getAttribute('data-em-ready')!=='1')return '';return JSON.stringify({states:document.querySelectorAll('#em-map path[data-em-state]').length,plants:document.querySelectorAll('#em-map circle[data-em-p]').length,years:document.querySelectorAll('#em-years tbody tr').length})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('the energy map draws in the app: 49 state shapes, thousands of plants, every year since 2008', !!v && v.states >= 48 && v.plants >= 3000 && v.years >= 15, v || (st && st.title));
+    await sleep(1500);
+    await windowShot('19k23-energy-map');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
+
   // ---- opportunity finder (Khalid, Dec 17 "build all of them", methods 1-7): the menu entry opens the page drawn, S&P 500 first ----
   { const href = '/opportunity-finder.html';
     const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);

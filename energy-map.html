@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Energy map: every US power plant — JustHodl AI</title>
+<meta name="description" content="Every US power plant on a map, colored by fuel and sized by capacity, from EIA's monthly generator inventory, with capacity by fuel since 2008, new plants, planned retirements and states.">
+<meta name="jh-primary-engine" content="justhodl-energy-map">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><rect x='16' y='22' width='68' height='62' rx='8' fill='none' stroke='%23338ced' stroke-width='8'/><path d='M16 42H84' stroke='%23338ced' stroke-width='8'/><circle cx='66' cy='66' r='9' fill='%23e76624'/></svg>">
+<style>
+/* jh-reskin-skip */
+:root{--bg:#000;--bg1:#0b0c0f;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#8a91a0;--acc:#4da3ff;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:1560px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1040px;line-height:1.5}
+h2{font-size:16px;margin:30px 0 6px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}section{scroll-margin-top:64px}
+a{color:var(--acc)}#em-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 6px}
+#em-read{background:var(--bg1);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:10px;padding:12px 14px;margin:8px 0;max-width:1100px;font-size:14px;line-height:1.55}
+#em-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}.em-tile{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.em-k{font-size:12px;color:var(--tx3)}.em-v{font:600 22px var(--mono);margin-top:4px}.em-v small{font:400 11px var(--mono);color:var(--tx3);margin-left:6px}
+.em-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;max-height:640px}
+.em-note{font-size:12px;color:var(--tx3);margin:6px 0 0;line-height:1.55;max-width:1100px}
+#em-tip{position:fixed;z-index:80;pointer-events:none;background:#14161c;border:1px solid #2a2f3a;border-radius:8px;padding:6px 8px;font-size:12px;color:var(--tx)}#em-tip[hidden]{display:none}
+.em-t,.em-x{border-collapse:collapse;width:100%;font-size:12.5px;font-family:var(--mono)}.em-t th,.em-t td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.em-t thead th,.em-x thead th{position:sticky;top:0;background:var(--bg1);color:var(--tx2);font-weight:500;z-index:1}.em-t .l,.em-x .l{text-align:left}.em-t tr.bench td{background:#0f1622}
+.em-x th,.em-x td{padding:4px 5px;border-bottom:1px solid var(--line);text-align:center;font-size:11.5px;white-space:nowrap}.em-x tbody th{font-weight:500}
+.up{color:#2fbf71}.dn{color:#ff5c6c}.mut{color:var(--tx3)}
+.em-svg{width:100%;height:auto;display:block;margin:6px 0}.em-svg .ax{fill:var(--tx3);font:10.5px var(--mono)}
+
+.em-keys{margin:4px 0 8px}.em-key{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11.5px;color:var(--tx2);margin:0 12px 4px 0}.em-key i{width:11px;height:11px;border-radius:2px;display:inline-block}
+@media (max-width:760px){.wrap{padding:10px 10px 30px}h1{font-size:19px}.em-v{font-size:18px}}
+.em-map{width:100%;height:auto;display:block;background:#05070a;border:1px solid var(--line);border-radius:10px}
+#em-keys{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.em-btn{background:#0b0c0f;border:1px solid var(--line);color:var(--tx2);border-radius:8px;padding:5px 9px;font:12px var(--mono);cursor:pointer;display:inline-flex;align-items:center;gap:6px}.em-btn.on{border-color:var(--acc);color:var(--tx)}.em-btn i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.em-mix{display:inline-flex;width:220px;height:10px;border-radius:3px;overflow:hidden;background:#1f232c;vertical-align:middle}.em-mix i{display:block;height:100%}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+</style></head><body>
+<div class="wrap">
+<h1>Energy map</h1>
+<p class="sub">Every power plant in the US of 2 MW or more, from the Energy Information Administration&#39;s monthly list of generators: where it is, what it burns or catches, how big it is, what started in the last year and what its owners plan to close. Press a fuel to see only its plants.</p>
+<div id="em-status">Loading…</div>
+<div id="em-read">Loading EIA&#39;s generator list…</div>
+<div id="em-tiles"></div>
+
+<section id="s-map" data-jh-sec="1">
+  <h2>Power plants of the lower 48 <span>dot size follows capacity</span></h2>
+  <div id="em-keys"></div>
+  <div id="em-map"></div>
+</section>
+
+<section id="s-history" data-jh-sec="2">
+  <h2>Capacity by fuel since 2008 <span>each December, and the newest month; gigawatts</span></h2>
+  <div id="em-hist"></div>
+  <div class="em-scroll" id="em-years"></div>
+</section>
+
+<section id="s-flows" data-jh-sec="3">
+  <h2>What is coming and going <span>started, being built and planned to retire</span></h2>
+  <div class="em-scroll" id="em-flows"></div>
+</section>
+
+<section id="s-states" data-jh-sec="4">
+  <h2>By state <span>largest first</span></h2>
+  <div class="em-scroll" id="em-states"></div>
+</section>
+
+<section id="s-top" data-jh-sec="5">
+  <h2>The largest plants</h2>
+  <div class="em-scroll" id="em-top"></div>
+</section>
+
+<section id="s-method" data-jh-sec="6"><h2>Method and sources</h2>
+  <p class="em-note">Plants and generators come from the US Energy Information Administration&#39;s monthly generator inventory (form EIA-860M) through its open data service; the state outline is the Census Bureau&#39;s cartographic boundary file. Both are public domain. Capacity is nameplate capacity (summer capacity where blank), counted while a generator operates or stands by. A plant&#39;s color is the fuel of most of its capacity. Started in the last 12 months counts generators whose first operating month falls in that time; retirements are the months owners report as planned. Rooftop solar is not in EIA&#39;s list. Alaska, Hawaii and Puerto Rico are in the totals but not on the map.</p>
+</section>
+</div>
+<div id="em-tip" hidden></div>
+<script src="/jh-energy-map.js?v=20261230"></script>
+<script>JHEnergyMap.mount(window);</script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

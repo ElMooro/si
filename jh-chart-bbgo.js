@@ -555,6 +555,8 @@
     { id: "WASDE", n: "What USDA changed this month · world crop revisions, US balance sheets", g: "Global macro", href: "/crops.html#s-rev" },
     { id: "WETR", n: "Weather · US heating and cooling days against normal, NOAA's next week, every winter since 1996", g: "Global macro", href: "/weather.html" },
     { id: "HDD", n: "Gas heating days and the natural gas price · cold months since 1997", g: "Global macro", href: "/weather.html#s-gas" },
+    { id: "BMAP", n: "Energy map · every US power plant by fuel and size, new plants and planned retirements (EIA)", g: "Global macro", href: "/energy-map.html" },
+    { id: "PWR", n: "US power capacity by fuel since 2008 and by state", g: "Global macro", href: "/energy-map.html#s-history" },
     { id: "NIM", n: "New issues · bond deals of S&P 500 companies from their SEC term sheets: size, coupon, spread, ratings", g: "Rates, credit & plumbing", href: "/new-issues.html" },
     { id: "NI", n: "New bond deal filings month by month since 2006 and by sector", g: "Rates, credit & plumbing", href: "/new-issues.html#s-months" },
     { id: "MUNI", n: "Munis · US municipal bond yields by maturity against Treasuries, since 2007, taxable-equivalent", g: "Rates, credit & plumbing", href: "/munis.html" },

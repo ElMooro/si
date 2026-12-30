@@ -472,6 +472,7 @@
       "edge.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
       "eia.html": ["stop","Financial Modeling Prep"],
       "em-baskets.html": ["stop","Financial Modeling Prep, Yahoo Finance"],
+      "energy-map.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
       "episode-compass.html": ["stop","Financial Modeling Prep"],
       "eps-velocity.html": ["stop","Financial Modeling Prep, Massive (Polygon), Yahoo Finance"],
       "equity-chokepoint.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
