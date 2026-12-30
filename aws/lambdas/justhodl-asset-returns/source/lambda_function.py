@@ -9,8 +9,10 @@ Two screens professional platforms keep on their front page and JustHodl did not
     each other over 1 day to 1 year, and a ranking of every currency by its average move against all the others
     (Bloomberg WCRS, FXC and the cross-rate grid).
 
-Source: Financial Modeling Prep daily closes, banked privately (asset-returns-bank/<symbol>.json.gz). Funds are read
-with dividends reinvested where FMP serves dividend-adjusted closes, otherwise as prices (each row says which).
+Source: Financial Modeling Prep daily closes, banked privately (asset-returns-bank/<symbol>.json.gz: `rows` = what the
+engines read, `px` = the plain split-adjusted closes, `pay` = the payouts in today's shares). A fund's dividends are
+put back in here, from Sharadar's payout list (ar_pay): FMP's ready-made adjusted closes scale the payouts before some
+splits wrongly. An index, a future, a coin or a currency is a price (each row says which).
 A row older than its fund is carried back with the index or future it follows, and the years carried that way are named.
 Writes data/asset-returns.json, data/asset-returns/history.json (month-end closes since 1995 and the change from a year
 before), data/fx-matrix.json and data/fx-matrix/history.json. No signal is logged: these are descriptive screens.
@@ -27,11 +29,12 @@ import urllib.parse
 import urllib.request
 
 import ar_core as A
+import ar_pay as P
 import ar_risk as R
 import ar_universe as U
 
 ENGINE = "justhodl-asset-returns"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/asset-returns.json"
 DOC_HIST = "data/asset-returns/history.json"
@@ -46,7 +49,7 @@ WINDOWS = [("1990-01-01", "2001-12-31"), ("2002-01-01", "2013-12-31"), ("2014-01
 STALE_DAYS = 10
 FX_PERIODS = ["1d", "1w", "1m", "3m", "ytd", "1y", "3y", "5y"]
 SOURCE = {"name": "Financial Modeling Prep", "url": "https://site.financialmodelingprep.com/",
-          "note": "Daily closes. Funds with dividends reinvested where the dividend-adjusted series is served."}
+          "note": "Daily closes. Funds with dividends reinvested, each payout counted once from Sharadar's payout list."}
 
 
 def fmp_key():
@@ -121,13 +124,61 @@ def full_history(key, sym, adjusted):
     return A.clean(rows)
 
 
+def payout_book(client, funds):
+    """({fund: {"pay": [(day, value)], "splits": [(day, ratio)]}}, day of the last whole load) from the private Sharadar bank"""
+    doc = get_json(client, "sharadar-bank/actions.json.gz") or {}
+    marks = (get_json(client, "sharadar-bank/_state.json") or {}).get("history") or {}
+    loaded = str((marks.get("actions") or {}).get("at") or "")[:10]
+    book = {}
+    for x in doc.get("rows") or []:
+        if x[2] in funds and isinstance(x[4], (int, float)) and x[4] > 0:
+            b = book.setdefault(x[2], {"pay": [], "splits": []})
+            if x[1] in ("dividend", "spinoffdividend"):
+                b["pay"].append((x[0], x[4]))
+            elif x[1] == "split":
+                b["splits"].append((x[0], x[4]))
+    return book, loaded
+
+
+def fmp_list(key, path, sym):
+    d = http_json("https://financialmodelingprep.com/stable/%s?symbol=%s&limit=1000&apikey=%s" % (path, urllib.parse.quote(sym), urllib.parse.quote(key)))
+    return [x for x in d if isinstance(x, dict) and x.get("date")] if isinstance(d, list) else []
+
+
+def refresh_fund(client, key, sym, today, book, loaded):
+    """(sym, series, basis, note) of a fund: plain closes kept up to date, asked whole again when a split re-based them, and the
+    payouts put back in on every run"""
+    held = get_json(client, bank_key(sym)) or {}
+    px, old = A.clean(held.get("px")), A.clean(held.get("rows"))
+    try:
+        note = "fmp"
+        new = fmp_rows(key, sym, P.recent(px[-1][0])) if px else []
+        if not px or (new and not P.same(px, new)):
+            fresh = full_history(key, sym, False)
+            note = "history asked again (a split re-based it)" if px else "fmp (first fill)"
+            if not fresh:
+                return sym, old, held.get("basis"), "kept the bank (no closes served)"
+            px = fresh
+        else:
+            px = sorted({**dict(px), **dict(new)}.items())
+        mine = book.get(sym) or {"pay": [], "splits": []}
+        cut = {str(x["date"])[:10]: x["numerator"] / x["denominator"] for x in fmp_list(key, "splits", sym) if x.get("numerator") and x.get("denominator")}
+        cut.update(mine["splits"])
+        pay = P.payouts(sym, mine["pay"], [(str(x["date"])[:10], x.get("dividend")) for x in fmp_list(key, "dividends", sym)], sorted(cut.items()), loaded or today[:10])
+        if len(pay) < .8 * len(held.get("pay") or []):               # a payout list that came short is not allowed to change the past
+            pay, note = dict((d, v) for d, v in held["pay"]), note + ", payouts kept from the last run"
+    except Exception as e:  # noqa: BLE001
+        return sym, old, held.get("basis"), "kept the bank (%s)" % type(e).__name__
+    rows = P.line(px, pay)
+    put_json(client, bank_key(sym), {"sym": sym, "rows": [[d, round(v, 6)] for d, v in rows], "px": px, "pay": sorted(pay.items()), "basis": "total return", "at": today}, gz=True)
+    return sym, rows, "total return", note
+
+
 def refresh(client, key, sym, today):
-    """(sym, series, basis, note). A dividend-adjusted series changes its past on every payout, so when the recent
-    window no longer meets the bank the whole history is asked again."""
+    """(sym, series, basis, note) of an index, a future, a coin or a currency: a price. (A fund goes through refresh_fund.)"""
     held = get_json(client, bank_key(sym))
     rows = A.clean(held.get("rows")) if isinstance(held, dict) else []
     basis = held.get("basis") if isinstance(held, dict) else None
-    want_adj = not price_only(sym)
     try:
         if rows and basis:
             adj = basis == "total return"
@@ -145,13 +196,8 @@ def refresh(client, key, sym, today):
             if new:
                 put_json(client, bank_key(sym), {"sym": sym, "rows": series, "basis": basis, "at": today}, gz=True)
             return sym, series, basis, "fmp"
-        series, basis = [], None
-        if want_adj:
-            series = full_history(key, sym, True)
-            basis = "total return" if series else None
-        if not series:
-            series = full_history(key, sym, False)
-            basis = "price" if series else None
+        series = full_history(key, sym, False)
+        basis = "price" if series else None
     except Exception as e:  # noqa: BLE001
         return sym, rows, basis, "kept the bank (%s)" % type(e).__name__
     if not series:
@@ -228,7 +274,7 @@ def build_assets(series, bases, today):
            "periods": [{"id": p, "label": l} for p, l in A.PERIODS], "groups": groups,
            "assets": order, "leaders": best,
            "quilt": {"years": [str(y) for y in years], "rows": quilt, "ranks": ranks,
-                     "note": "Calendar-year return; the current year is year to date. Funds count dividends where the adjusted series is served; "
+                     "note": "Calendar-year return; the current year is year to date. Funds count their dividends; "
                              "years before a fund existed follow the index or future named beside it. Bitcoin is ranked from 2014, as its earlier prices come from very thin markets."},
            "notes": ["1 day to 1 year are plain changes; 3, 5 and 10 years are yearly rates (annualised).",
                      "From high is the distance below the highest close of the last 52 weeks; vs 200-day is the gap to the 200-day average.",
@@ -282,7 +328,7 @@ def build_risk(series, bases, today):
            "notes": ["Drawdown is the last close against the highest close before it; the high counts the whole history the bank holds.",
                      "Worst since 1996 is the deepest drawdown measured on daily closes from 1996 on (Bitcoin from 2014), with the day it began, the low and the day the high was regained.",
                      "Return and volatility are yearly rates over the window; return per unit of swing is the return divided by the volatility (no cash rate taken off).",
-                     "Funds count their dividends where the dividend-adjusted closes are served; years before a fund existed follow the index or future named beside it."]}
+                     "Funds count their dividends; years before a fund existed follow the index or future named beside it."]}
     # one week calendar for every line (the Monday of each week), each line a start position and its values
     wk = lambda d: (date.fromisoformat(d) - timedelta(days=date.fromisoformat(d).weekday())).isoformat()
     weeks = sorted({wk(d) for _, pts in lines.values() for d, _ in pts})
@@ -380,8 +426,9 @@ def lambda_handler(event=None, context=None):
     syms += [pair for _, pair, _, _ in U.CURRENCIES]
     syms = list(dict.fromkeys(syms))
     series, bases, notes = {}, {}, {}
+    book, loaded = payout_book(client, {x for x in syms if not price_only(x)})
     with ThreadPoolExecutor(max_workers=8) as ex:
-        for sym, s, basis, note in ex.map(lambda x: refresh(client, key, x, today), syms):
+        for sym, s, basis, note in ex.map(lambda x: refresh(client, key, x, today) if price_only(x) else refresh_fund(client, key, x, today, book, loaded), syms):
             series[sym], bases[sym], notes[sym] = s, basis, note
     doc, hist = build_assets(series, bases, today)
     fx, fxh = build_fx(series, today)
