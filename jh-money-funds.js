@@ -15,6 +15,9 @@
   function ok(v) { return typeof v === 'number' && isFinite(v); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function usd(v) { if (!ok(v)) return '–'; var a = Math.abs(v); return '$' + (a >= 999.5 ? (a / 1000).toFixed(2) + 'T' : a >= 99.95 ? a.toFixed(0) + 'B' : a.toFixed(1) + 'B'); }
+  /* the newest week as the release prints it, to the hundredth of a billion */
+  function usd2(v) { return ok(v) && Math.abs(v) < 99.995 ? '$' + Math.abs(v).toFixed(2) + 'B' : usd(v); }
+  function sg2(v) { return !ok(v) ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + usd2(v); }
   function sg(v) { return !ok(v) ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + usd(v); }
   function pct(v, n) { return !ok(v) ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(n == null ? 1 : n) + '%'; }
   function cls(v) { return !ok(v) || v === 0 ? 'z' : v > 0 ? 'u' : 'd'; }
@@ -67,9 +70,9 @@
     var by = {}; D.board.rows.forEach(function (r) { by[r.id] = r; });
     var a = by.all.w1, r = by.retail && by.retail.w1, i = by.institutional && by.institutional.w1, t = '';
     if (ok(r) && ok(i)) {
-      if (r > 0 && i > 0) t = 'Both sides added: retail investors ' + usd(r) + ', institutions ' + usd(i) + '.';
-      else if (r < 0 && i < 0) t = 'Both sides took money out: retail investors ' + usd(r) + ', institutions ' + usd(i) + '.';
-      else t = (r > 0 ? 'Retail investors put in ' + usd(r) + ', institutions took out ' + usd(i) : 'Institutions put in ' + usd(i) + ', retail investors took out ' + usd(r)) + '.';
+      if (r > 0 && i > 0) t = 'Both sides added: retail investors ' + usd2(r) + ', institutions ' + usd2(i) + '.';
+      else if (r < 0 && i < 0) t = 'Both sides took money out: retail investors ' + usd2(r) + ', institutions ' + usd2(i) + '.';
+      else t = (r > 0 ? 'Retail investors put in ' + usd2(r) + ', institutions took out ' + usd2(i) : 'Institutions put in ' + usd2(i) + ', retail investors took out ' + usd2(r)) + '.';
     }
     return { dir: a > 0 ? 'Money is coming in' : a < 0 ? 'Money is going out' : 'No change', v: a, who: t };
   }
@@ -83,7 +86,7 @@
   }
 
   /* ---------- drawing ---------- */
-  var CSS = '#jh-mmf{margin:14px 0 18px;padding:16px 18px;border:1px solid ' + LINE + ';border-radius:12px;background:' + BG + ';color:#e8ebf1;font:14px/1.5 Inter,system-ui,sans-serif;text-align:left;scroll-margin-top:70px;box-sizing:border-box;max-width:100%}#jh-mmf *{box-sizing:border-box}' +
+  var CSS = '#jh-mmf{margin:14px 16px 18px;padding:16px 18px;border:1px solid ' + LINE + ';border-radius:12px;background:' + BG + ';color:#e8ebf1;font:14px/1.5 Inter,system-ui,sans-serif;text-align:left;scroll-margin-top:70px;box-sizing:border-box}#jh-mmf *{box-sizing:border-box}' +
     '#jh-mmf .mf-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px}#jh-mmf h2{margin:0;font-size:17px;font-weight:700;color:#fff}#jh-mmf .mf-etf{display:inline-block;padding:7px 12px;border:1px solid ' + BLUE + ';border-radius:8px;color:' + BLUE + ';text-decoration:none;font-weight:600;font-size:13px}#jh-mmf .mf-etf:hover{background:rgba(77,163,255,.14)}' +
     '#jh-mmf .mf-big{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin:8px 0 2px}#jh-mmf .mf-big b{font-size:34px;line-height:1.15;font-weight:800;letter-spacing:-.5px}#jh-mmf .mf-big span{font-size:16px;color:#e8ebf1}#jh-mmf .mf-sub{color:#b6bdc9;margin:0 0 10px}#jh-mmf .u{color:' + UP + '}#jh-mmf .d{color:' + DN + '}#jh-mmf .z{color:' + MUT + '}#jh-mmf .m{color:' + MUT + '}' +
     '#jh-mmf .mf-tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:10px 0}#jh-mmf .mf-tile{border:1px solid ' + LINE + ';border-radius:10px;padding:9px 11px;background:#0a0c11;min-width:0}#jh-mmf .mf-tile i{display:block;font-style:normal;font-size:12px;color:#b6bdc9}#jh-mmf .mf-tile b{display:block;font-size:20px;line-height:1.35}#jh-mmf .mf-tile small{font-size:11.5px;color:' + MUT + '}' +
@@ -91,16 +94,16 @@
     '#jh-mmf svg{display:block;width:100%;height:380px;background:#0a0c11;border:1px solid ' + LINE + ';border-radius:10px;touch-action:pan-y}#jh-mmf svg text{font:11px Inter,system-ui,sans-serif;fill:' + MUT + '}#jh-mmf .mf-note{font-size:12.5px;color:#a7aebb;margin:6px 2px 0}' +
     '#jh-mmf .mf-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0 4px;border:1px solid ' + LINE + ';border-radius:10px}#jh-mmf table{border-collapse:collapse;width:100%;font-size:13px;margin:0}#jh-mmf th,#jh-mmf td{padding:7px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid #191d26;background:none}#jh-mmf thead th{color:' + MUT + ';font-weight:600;font-size:12px;vertical-align:bottom}#jh-mmf tbody th,#jh-mmf thead th:first-child{text-align:left;position:sticky;left:0;background:' + BG + ';font-weight:600;color:#e8ebf1}#jh-mmf tr.sp th,#jh-mmf tr.sp td{background:#141925}#jh-mmf tbody tr:last-child th,#jh-mmf tbody tr:last-child td{border-bottom:0}' +
     '#jh-mmf details{border-top:1px solid ' + LINE + ';margin-top:10px;padding-top:9px}#jh-mmf summary{cursor:pointer;font-weight:600;color:#e8ebf1}#jh-mmf summary span{font-weight:400;color:#b6bdc9}#jh-mmf td.now{outline:1px solid ' + GOLD + ';outline-offset:-2px}#jh-mmf .mf-two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}#jh-mmf p{margin:8px 0}#jh-mmf .mf-src a{color:' + BLUE + '}' +
-    '@media(max-width:900px){#jh-mmf .mf-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}#jh-mmf .mf-two{grid-template-columns:1fr}}@media(max-width:560px){#jh-mmf{padding:13px 12px}#jh-mmf .mf-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}#jh-mmf .mf-big b{font-size:29px}#jh-mmf .mf-big span{font-size:15px}#jh-mmf svg{height:330px}#jh-mmf th,#jh-mmf td{padding:7px 8px}#jh-mmf tbody th{white-space:normal;min-width:92px}}';
+    '@media(max-width:900px){#jh-mmf .mf-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}#jh-mmf .mf-two{grid-template-columns:1fr}}@media(max-width:560px){#jh-mmf{padding:13px 12px;margin:10px 8px 16px}#jh-mmf .mf-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}#jh-mmf .mf-big b{font-size:29px}#jh-mmf .mf-big span{font-size:15px}#jh-mmf svg{height:330px}#jh-mmf th,#jh-mmf td{padding:7px 8px}#jh-mmf tbody th{white-space:normal;min-width:92px}}';
 
   function monthName(m) { return FULL[+m.slice(5, 7) - 1]; }
   function top(D) {
     var b = D.board, by = {}; b.rows.forEach(function (r) { by[r.id] = r; });
     var h = headline(D), a = by.all, s = by.spx || {}, m = b.month, q = step(m, -2), n = D.new_money && D.new_money.all, nm = D.new_money && D.new_money.m;
-    var tile = function (name, v, sp) { return '<div class="mf-tile"><i>' + name + '</i><b class="' + cls(v) + '">' + sg(v) + '</b><small>S&amp;P 500 ' + pct(sp) + '</small></div>'; };
+    var tile = function (name, v, sp, f) { return '<div class="mf-tile"><i>' + name + '</i><b class="' + cls(v) + '">' + (f || sg)(v) + '</b><small>S&amp;P 500 ' + pct(sp) + '</small></div>'; };
     return '<div class="mf-top"><h2>Money market funds: money in and out</h2><a class="mf-etf" href="/institutional-money.html?tab=flows">ETF inflows and outflows →</a></div>' +
-      '<div class="mf-big"><b class="' + cls(h.v) + '">' + sg(h.v) + '</b><span>' + h.dir + ', in the week to ' + day(b.week) + '</span></div><p class="mf-sub">' + h.who + ' The funds hold ' + usd(a.level) + '.</p>' +
-      '<div class="mf-tiles">' + tile('1 week, to ' + sday(b.week), a.w1, s.w1) + tile('4 weeks', a.w4, s.w4) + tile('13 weeks', a.w13, s.w13) + tile(monthName(m), a.m1, s.m1) + tile(MON[+q.slice(5, 7) - 1] + ' to ' + mon(m), a.m3, s.m3) + tile('12 months to ' + mon(m), a.m12, s.m12) + '</div>' +
+      '<div class="mf-big"><b class="' + cls(h.v) + '">' + sg2(h.v) + '</b><span>' + h.dir + ', in the week to ' + day(b.week) + '</span></div><p class="mf-sub">' + h.who + ' The funds hold ' + usd(a.level) + '.</p>' +
+      '<div class="mf-tiles">' + tile('1 week, to ' + sday(b.week), a.w1, s.w1, sg2) + tile('4 weeks', a.w4, s.w4) + tile('13 weeks', a.w13, s.w13) + tile(monthName(m), a.m1, s.m1) + tile(MON[+q.slice(5, 7) - 1] + ' to ' + mon(m), a.m3, s.m3) + tile('12 months to ' + mon(m), a.m12, s.m12) + '</div>' +
       (n ? '<div class="mf-new"><b>New money only, without interest:</b> <b class="' + cls(n.ytd) + '">' + sg(n.ytd) + '</b> from January to ' + monthName(nm) + ' ' + nm.slice(0, 4) + (ok(n.ytd_before) ? ', against <b class="' + cls(n.ytd_before) + '">' + sg(n.ytd_before) + '</b> in the same months of ' + (+nm.slice(0, 4) - 1) : '') + '. ' + (ok(n.ytd) && ok(a.m12) && a.m12 > 0 && n.ytd < a.m12 / 3 ? 'Most of the growth above is interest that holders left in the funds.' : '') + '</div>' : '');
   }
   function board(D) {
@@ -115,14 +118,14 @@
       h += '<details id="jh-mmf-test"><summary>What it meant for stocks <span>' + esc(v) + '</span></summary><div class="mf-two">' + T.spans.map(function (o) {
         return '<div><p>Money in over ' + (o.n === 12 ? 'a year' : 'three months') + ', as a share of assets. Now ' + pct(o.now) + '.</p><div class="mf-scroll"><table data-jh-no-modes="1"><thead><tr><th></th><th>Least in</th><th>Middle</th><th>Most in</th></tr></thead><tbody>' + o.periods.map(function (p) {
           return '<tr><th>' + esc(p.label) + '<br><span class="m">S&amp;P 500, next 12 months</span></th>' + p.groups.map(function (g, i) { return '<td class="' + cls(g.after) + (p.today === i ? ' now' : '') + '">' + pct(g.after) + '</td>'; }).join('') + '</tr><tr><th><span class="m">fell 10% within the year</span></th>' + p.groups.map(function (g, i) { return '<td' + (p.today === i ? ' class="now"' : '') + '>' + g.fall + '%</td>'; }).join('') + '</tr>';
-        }).join('') + '</tbody></table></div></div>'; }).join('') + '</div><p class="mf-note">Each period is cut in three equal groups; the framed one is where today falls. The reading is used a month late, when the filings are out. S&amp;P 500 without dividends.</p></details>';
+        }).join('') + '</tbody></table></div></div>'; }).join('') + '</div><p class="mf-note">Each period is cut in three equal groups; the framed one is where today falls. The reading is used a month late, when the filings are out. S&amp;P 500 without dividends. Falls of 10% came a little more often after heavy inflows before 2011; since then the link is no better than luck.</p></details>';
     }
     if (D.spikes) {
       var t = function (name, rows) { return '<div><p>' + name + '</p><div class="mf-scroll"><table data-jh-no-modes="1"><thead><tr><th>Month</th><th>In or out</th><th>Of assets</th><th>S&amp;P 500<br>that month</th><th>Next<br>12 months</th></tr></thead><tbody>' + rows.map(function (r) { return '<tr><th>' + mon(r.m) + (r.measure === 'assets' ? ' *' : '') + '</th><td class="' + cls(r.flow) + '">' + sg(r.flow) + '</td><td class="' + cls(r.pct) + '">' + pct(r.pct) + '</td><td class="' + cls(r.spx) + '">' + pct(r.spx) + '</td><td class="' + cls(r.after) + '">' + pct(r.after) + '</td></tr>'; }).join('') + '</tbody></table></div></div>'; };
-      h += '<details><summary>The biggest months since 1996 <span>Most came in when stocks were in trouble.</span></summary><div class="mf-two">' + t('Most money in', D.spikes.in) + t('Most money out', D.spikes.out) + '</div><p class="mf-note">* Before December 2010 only the change in assets is published by month.</p></details>';
+      h += '<details><summary>The biggest months since 1996 <span>Most in: ' + D.spikes.in.slice(0, 3).map(function (r) { return mon(r.m); }).join(', ') + '. Most out: ' + D.spikes.out.slice(0, 3).map(function (r) { return mon(r.m); }).join(', ') + '.</span></summary><div class="mf-two">' + t('Most money in', D.spikes.in) + t('Most money out', D.spikes.out) + '</div><p class="mf-note">* Before December 2010 only the change in assets is published by month.</p></details>';
     }
     var f = D.filed || {}, k = f.check;
-    h += '<details class="mf-src"><summary>Where the numbers come from</summary><p>' + (D.sources || []).map(function (s) { return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.name) + '</a>: ' + esc(s.what) + '.'; }).join('<br>') + '</p><p class="m">' + mon(f.month) + ' adds up ' + f.funds + ' funds. ' + f.silent + ' in-house funds report no flows (' + f.est + '% of assets); their change in assets is counted. ' + (k ? 'Over ' + k.quarters + ' quarters the sums differ from the Federal Reserve’s own count by $' + k.gap.toFixed(0) + 'B on average. ' : '') + 'The SEC publishes a month about five weeks after it ends; the weekly figure comes on Thursdays.</p></details>';
+    h += '<details class="mf-src"><summary>Where the numbers come from</summary><p>' + (D.sources || []).map(function (s) { return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.name) + '</a>: ' + esc(s.what) + '.'; }).join('<br>') + '</p><p class="m">' + mon(f.month) + ' adds up ' + f.funds + ' funds. ' + f.silent + ' funds report no flows (' + f.est + '% of assets); their change in assets is counted. ' + (k ? 'Over ' + k.quarters + ' quarters the sums differ from the Federal Reserve’s own count by $' + k.gap.toFixed(0) + 'B on average. ' : '') + 'The SEC publishes a month about five weeks after it ends; the weekly figure comes on Thursdays.</p></details>';
     return h;
   }
 
@@ -182,7 +185,7 @@
       if (flow) {
         var first = P.filter(function (p) { return p.what === 'flow' && ok(p.v); })[0], as = P.filter(function (p) { return p.what === 'assets' && ok(p.v); }), fl = !!first;
         if (stack) words.push('Green and red are new money, yellow is interest left in the funds (Investment Company Institute, since 1984). ' + (P[n - 1].part && P[n - 1].upto ? P[n - 1].t.slice(0, 4) + ' runs to ' + monthName(P[n - 1].t.slice(0, 5) + ('0' + P[n - 1].upto).slice(-2)) + ', new money only.' : ''));
-        else if (as.length && fl) words.push('Bright bars are money in less money out, including interest left in the fund. Paler bars are a change in assets: ' + (as[0].t < first.t ? 'before ' + (S.by === 'w' ? day(first.t) : first.name) + ' ' : '') + (as[as.length - 1].t > first.t ? (as[0].t < first.t ? 'and ' : '') + 'the newest weeks' : '') + '.');
+        else if (as.length && fl) words.push('Bright bars are money in less money out, including interest left in the fund. Paler bars are a change in assets: ' + (as[0].t < first.t ? 'before ' + (S.by === 'w' ? day(first.t) : first.name) : '') + (as[as.length - 1].t > first.t ? (as[0].t < first.t ? ' and ' : '') + 'the newest weeks' : '') + '.');
         else words.push(fl ? 'Money in less money out, including interest left in the fund.' : 'Change in what the funds hold, flows and interest together: no free official count splits these two.');
         if (P[n - 1].part && !stack) words.push('The last bar is still running.');
       } else words.push(S.view === 'assets' ? 'What the funds hold at each month’s end. In December 2010 the count moves from the Federal Reserve’s to the filings, about $150B wider.' : 'How much more or less the funds hold than a year before, in %. Where it turns, the trend turns.');

@@ -12,6 +12,8 @@ import gzip
 import io
 import json
 import sys
+import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -52,6 +54,20 @@ def merge(old, weeks=None, release=None, new=None, left=None):
     out["new"].update(new or {})
     out["left"].update(left or {})
     return out
+
+
+def book(url, tries=5):
+    """the fact book's server drops about every second connection: the same small file is asked for again after a pause"""
+    for k in range(tries):
+        try:
+            with urllib.request.urlopen(url, timeout=40) as r:
+                return r.read()
+        except urllib.error.HTTPError:
+            raise
+        except OSError:
+            if k == tries - 1:
+                raise
+            time.sleep(4 * (k + 1))
 
 
 def acquire(old, now, log=print):
@@ -97,8 +113,7 @@ def acquire(old, now, log=print):
                 if part in got or (edition != now.year and (old or {}).get(part)):
                     continue
                 try:
-                    with urllib.request.urlopen(FACTS % (edition % 100, table), timeout=40) as r:
-                        v = R.book_years(cells_xlsx(r.read()), cols)
+                    v = R.book_years(cells_xlsx(book(FACTS % (edition % 100, table))), cols)
                     if len(v) >= 40:
                         got[part] = v
                         log(json.dumps({"table": table, "edition": edition, "years": len(v)}))
