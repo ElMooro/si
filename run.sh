@@ -1,1 +1,2 @@
-python3 invoke.py; python3 try.py | head -3 | cut -c1-300
+git clone -q --depth 1 https://github.com/ElMooro/si main 2>&1 | tail -1; mkdir -p shots; export XP_SHOTS=$PWD/shots; cd main
+python3 aws/ops/STAGED/ops_19600_explosive_proof.py
