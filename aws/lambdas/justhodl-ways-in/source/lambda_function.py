@@ -36,7 +36,7 @@ import wi_things as W
 import wi_xray as X
 
 ENGINE = "justhodl-ways-in"
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 LEV = {t["keys"][0][3:]: (t["lev"], t.get("pnre") or "(?!)") for t in W.THINGS if t["keys"][0].startswith("th:") and t.get("lev")}      # theme -> how its funds are called
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC, ONE, STATE = "data/ways-in.json", "data/ways-in/one.json", "data/ways-in/_state.json"

@@ -41,7 +41,7 @@ def test_ccc_picks_the_pure_fund_not_the_big_one():
     best, how = B.pick(rows, W.BY_ID["ccc"])
     assert best["t"] == "XCCC"
     why, risk = B.reasons(best, rows, W.BY_ID["ccc"], how)
-    assert why[0].startswith("97% of it is CCC-rated junk bonds. The next closest plain fund holds 15%") and "$4 a year on every $1,000" in why[1] and risk
+    assert why[0].startswith("97% of it is CCC-rated junk bonds. The next closest ETF holds 15%") and "$4 a year on every $1,000" in why[1] and risk
 
 
 def test_the_cheapest_plain_fund_wins_and_geared_option_and_dated_ones_never_do():

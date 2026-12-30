@@ -106,12 +106,12 @@
     return "<svg class='wi-svg' viewBox='0 0 " + W + " " + H + "' role='img' data-wi-hist='" + mode + "' data-w='" + W + "' data-first='" + pts[0][0] + "' data-last='" + pts[pts.length - 1][0] + "'>" + s + "<line class='wi-x' x1='0' x2='0' y1='" + T + "' y2='" + (H - B) + "' stroke='#fff6' visibility='hidden'/></svg>";
   }
   function mapSvg(rows, bestT, meT, thing, narrow) {
-    var pts = rows.filter(function (r) { return r.mult === 1 && num(r.share) && num(r.fee); }), W = narrow ? 350 : 1160, H = narrow ? 300 : 330, L = narrow ? 36 : 50, R = narrow ? 14 : 20, T = 16, B = 40, s = "", most = narrow ? 9 : 22, big = narrow ? 13 : 22;
+    var pts = rows.filter(function (r) { return r.mult === 1 && num(r.share) && num(r.fee); }), W = narrow ? 350 : 1160, H = narrow ? 300 : 330, L = narrow ? 36 : 50, R = narrow ? 14 : 20, T = 28, B = 40, s = "", most = narrow ? 9 : 22, big = narrow ? 13 : 22;
     if (pts.length < 2) return "";
     var hi = Math.max(1, Math.min(8, Math.max.apply(null, pts.map(function (r) { return r.fee; })))), x = function (v) { return L + Math.sqrt(Math.min(v, hi) / hi) * (W - L - R); }, y = scale(0, 100, H - B, T);
     [0, 25, 50, 75, 100].forEach(function (v) { s += "<line x1='" + L + "' x2='" + (W - R) + "' y1='" + y(v) + "' y2='" + y(v) + "' stroke='#191c24'/><text x='" + (L - 6) + "' y='" + (y(v) + 4) + "' text-anchor='end'>" + v + "%</text>"; });
     (narrow ? [0.1, 0.5, 2, 8] : [0.05, 0.1, 0.25, 0.5, 1, 2, 4, 8]).forEach(function (v) { if (v <= hi) s += "<line x1='" + x(v) + "' x2='" + x(v) + "' y1='" + T + "' y2='" + (H - B) + "' stroke='#12141a'/><text x='" + x(v) + "' y='" + (H - B + 16) + "' text-anchor='middle'>" + v + "%</text>"; });
-    s += "<text x='" + (W - R) + "' y='" + (H - 6) + "' text-anchor='end'>yearly cost →</text><text x='" + (L + 4) + "' y='" + (T + 2) + "'>↑ share of it that is " + esc(narrow ? "this" : thing) + "</text>";
+    s += "<text x='" + (W - R) + "' y='" + (H - 6) + "' text-anchor='end'>yearly cost →</text><text x='" + (L + 4) + "' y='" + (T - 14) + "'>↑ share of it that is " + esc(narrow ? "this" : thing) + "</text>";
     pts.slice().sort(function (a, b) { return (b.aum || 0) - (a.aum || 0); }).forEach(function (r) {
       var rad = Math.max(3.5, Math.min(big, Math.sqrt((r.aum || 1e6) / 1e9) * 2.4 + 3)), c = KIND[kindOf(r)][1], b = r.t && r.t === bestT, m = r.t && r.t === meT;
       s += "<circle cx='" + x(r.fee).toFixed(1) + "' cy='" + y(r.share).toFixed(1) + "' r='" + rad.toFixed(1) + "' fill='" + c + "' fill-opacity='" + (b ? 0.95 : 0.42) + "' stroke='" + (b ? "#22d3a5" : m ? "#fff" : c) + "' stroke-width='" + (b || m ? 3 : 1) + "' data-t='" + esc(r.t) + "' data-tip='" + esc((r.t ? r.t + " · " : "") + r.n + ": " + p1(r.share, 0) + " of it, " + r.fee + "% a year, " + money(r.aum)) + "'/>";
