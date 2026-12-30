@@ -291,7 +291,7 @@ def judges(o, log):
 
 def closes_right(o, s, a, truth, mended):
     """dividend-adjusted closes from day a on; worked out again where payouts were counted twice"""
-    spans = [(a, None)] if a >= "2007" else [(a, "2006-12-31"), ("2007-01-01", None)]
+    spans = [(a, None)] if a >= "2008" else [(a, "2006-12-31"), ("2007-01-01", "2016-12-31"), ("2017-01-01", None)]       # FMP answers at most 5,000 days a call
     rows = [x for u, z in spans for x in o.closes(s, u, z)]
     if s not in truth or len(rows) < 60:
         return rows
