@@ -211,6 +211,28 @@ def the_catalog_is_whole():
         assert (a[6] is None) == (a[7] is None) and (a[6] is None or a[6].split(":")[0] in ("yahoo", "fred", "series", "ohlc"))
 
 
+@test
+def a_bar_keeps_the_exchange_s_own_date_in_summer_and_winter():
+    import lambda_function as L
+    summer, winter = 1757476800, 1767070800                              # New York's midnight of September 10, 2025 and of December 30, 2025
+    for zone in ("America/New_York", "no such place"):
+        assert L.session(summer, zone, -18000) == "2025-09-10" and L.session(winter, zone, -18000) == "2025-12-30", zone
+        assert L.session(winter, zone, -14400) == "2025-12-30", zone
+    assert L.session(-1325583000, "America/New_York", -18000) == "1927-12-30"
+
+
+@test
+def the_new_answer_rules_its_own_span_and_older_years_stay():
+    import lambda_function as L
+    b = Bucket()
+    src = L.Sources(b, datetime(2026, 12, 30, 23, 33, tzinfo=timezone.utc))
+    old = [("1990-01-01", 1.0), ("1990-01-02", 2.0)] + line([5.0] * 400, "2000-01-03")
+    src.kept("x", lambda: old)
+    new = line([6.0] * 400, "2000-01-04")
+    assert src.kept("x", lambda: new) == old[:3] + new
+    assert src.kept("x", lambda: 1 / 0) == old[:3] + new and "copy of" in src.notes["x"]
+
+
 class Bucket:
     def __init__(self):
         self.o = {}

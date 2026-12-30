@@ -32,7 +32,7 @@ import mc_build as B
 import mc_catalog as K
 import mc_core as C
 
-ENGINE, VERSION = "justhodl-market-cycle", "1.0.0"
+ENGINE, VERSION = "justhodl-market-cycle", "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC, ONE, HIST = "data/market-cycle.json", "data/market-cycle/a/%s.json", "data/market-cycle/history.json"
 BANK = "market-cycle-bank/v1/"                                   # outside data/: closes are never handed out
@@ -89,6 +89,16 @@ def day_of(t, off=0):
     return t[:10] if isinstance(t, str) else (datetime(1970, 1, 1) + timedelta(seconds=(t / 1000 if abs(t) > 4e10 else t) + off)).date().isoformat()
 
 
+def session(t, zone, off):
+    """the exchange's own date of a bar. Many bars are stamped at the exchange's midnight, so today's distance from UTC would put every
+    bar of the other half of the year, summer or winter time, on the day before."""
+    try:
+        from zoneinfo import ZoneInfo
+        return (datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(seconds=t)).astimezone(ZoneInfo(zone)).date().isoformat()
+    except Exception:  # noqa: BLE001 - no time zone table: an hour's grace does the same for bars stamped at midnight
+        return day_of(t, off + 3600)
+
+
 class Sources:
     def __init__(self, s3, now):
         self.s3, self.now, self.notes, self.keys = s3, now, {}, {}
@@ -107,8 +117,8 @@ class Sources:
 
     def yahoo(self, sym):
         x = http(YAHOO % (urllib.parse.quote(sym), time.time() + 86400))["chart"]["result"][0]
-        off, c = x["meta"].get("gmtoffset") or 0, x["indicators"]["quote"][0]["close"]
-        return sorted({day_of(t, off): p for t, p in zip(x["timestamp"], c) if p}.items())
+        off, zone, c = x["meta"].get("gmtoffset") or 0, x["meta"].get("exchangeTimezoneName") or "", x["indicators"]["quote"][0]["close"]
+        return sorted({session(t, zone, off): p for t, p in zip(x["timestamp"], c) if p}.items())
 
     def adj(self, sym):
         out = {}
@@ -141,7 +151,7 @@ class Sources:
         return [(d, 1 / v if inv else v) for d, v in rows if v and v > 0 and d <= self.last]
 
     def kept(self, name, make, once=False):
-        """today's answer laid over the copy from before, so years a source stops serving are never lost; `once`: asked only until it is in the bank"""
+        """today's answer, and before it the years a source has stopped serving, from the copy; `once`: asked only until it is in the bank"""
         key = BANK + name + ".json.gz"
         old = get_json(self.s3, key) or {}
         have = [tuple(x) for x in old.get("rows") or []]
@@ -151,8 +161,8 @@ class Sources:
             new = make()
             if len(new) < 200 and len(new) < .5 * len(have):
                 raise ValueError("%d closes" % len(new))
-            # a series with dividends changes its whole past on every payout: then only the new answer counts
-            rows = new if name.startswith("live-adj") and len(new) >= .98 * len(have) else sorted({**dict(have), **dict(new)}.items())
+            new = sorted(new)                                     # inside its own span only the new answer counts: a corrected date or a payout leaves no old row behind
+            rows = [x for x in have if x[0] < new[0][0]] + new
             put_json(self.s3, key, {"on": self.now.date().isoformat(), "rows": rows}, public=False)
             return rows
         except Exception as ex:  # noqa: BLE001
@@ -161,9 +171,8 @@ class Sources:
 
     def market(self, a):
         mid, name, group, pool, fall, live, old, until, about = a
-        tag = "live-adj-" if live.startswith("adj:") else "live-"
         # the asset-returns bank and the Treasury yields are kept under their own names already
-        rows = self.read(live) if live.split(":")[0] in ("bank", "par") else self.kept(tag + mid, lambda: self.read(live))
+        rows = self.read(live) if live.split(":")[0] in ("bank", "par") else self.kept("live-" + mid, lambda: self.read(live))
         if len(rows) < 200:                                       # never a market that seems to end where the older source does
             self.notes[mid] = "left out today (no closes from its live source)"
             return None
