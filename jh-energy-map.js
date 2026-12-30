@@ -1,4 +1,4 @@
-/* jh-energy-map.js 1.0.0 - Energy map page (energy-map.html): every US power plant of 2 MW or more on a map of the lower 48, colored
+/* jh-energy-map.js 1.0.1 - Energy map page (energy-map.html): every US power plant of 2 MW or more on a map of the lower 48, colored
    by fuel and sized by capacity, with capacity by fuel since 2008 and its change on a year, what started in the last year, what is
    planned to retire, by state and the largest plants. Reads /data/energy-map.json from justhodl-energy-map (EIA-860M). Bloomberg BMAP
    for JustHodl, 2026-12-30. */
@@ -12,7 +12,8 @@
   function tiles(doc) {
     var bf = doc.by_fuel || {}, tot = doc.total_mw || 0;
     var t = [["US power plant capacity", gw(tot)], ["Gas share", tot ? (100 * (bf.gas || 0) / tot).toFixed(0) + "%" : "–"],
-      ["Started in the last 12 months", gw(sum(doc.added_12m))], ["Planned to retire within 2 years", gw(sum(doc.retiring_24m))], ["Being built or planned within 2 years", gw(sum(doc.planned_24m))]];
+      ["Started in the last 12 months", gw(sum(doc.added_12m))], ["Planned to retire within 2 years", gw(sum(doc.retiring_24m))]];
+    if (sum(doc.planned_24m) > 0) t.push(["Being built or planned within 2 years", gw(sum(doc.planned_24m))]);
     return t.map(function (x) { return "<div class='em-tile'><div class='em-k'>" + esc(x[0]) + "</div><div class='em-v'>" + x[1] + "</div></div>"; }).join("");
   }
 
@@ -73,8 +74,12 @@
   function flowsHtml(doc) {
     var fuels = (doc.fuels || []).filter(function (f) { return (doc.added_12m || {})[f] || (doc.retiring_24m || {})[f] || (doc.planned_24m || {})[f]; });
     fuels.sort(function (a, b) { return ((doc.added_12m || {})[b] || 0) - ((doc.added_12m || {})[a] || 0); });
-    return "<table class='em-t' data-em-flows='1'><thead><tr><th class='l'>Fuel</th><th>Started, last 12 months</th><th>Being built or planned, next 24 months</th><th>Planned to retire, next 24 months</th></tr></thead><tbody>" +
-      fuels.map(function (f) { return "<tr><td class='l'><i class='dot' style='background:" + (doc.colors || {})[f] + "'></i>" + f + "</td><td>" + gw((doc.added_12m || {})[f]) + "</td><td>" + gw((doc.planned_24m || {})[f]) + "</td><td>" + gw((doc.retiring_24m || {})[f]) + "</td></tr>"; }).join("") + "</tbody></table>";
+    var pl = sum(doc.planned_24m) > 0;
+    return "<table class='em-t' data-em-flows='1'><thead><tr><th class='l'>Fuel</th><th>Started, last 12 months</th>" + (pl ? "<th>Being built or planned, next 24 months</th>" : "") + "<th>Planned to retire, next 24 months</th><th>Net</th></tr></thead><tbody>" +
+      fuels.map(function (f) {
+        var a = (doc.added_12m || {})[f] || 0, r = (doc.retiring_24m || {})[f] || 0;
+        return "<tr><td class='l'><i class='dot' style='background:" + (doc.colors || {})[f] + "'></i>" + f + "</td><td>" + gw(a) + "</td>" + (pl ? "<td>" + gw((doc.planned_24m || {})[f]) + "</td>" : "") + "<td>" + gw(r) + "</td><td>" + "<span class='" + (a - r >= 0 ? "up" : "dn") + "'>" + (a - r >= 0 ? "+" : "") + ((a - r) / 1000).toFixed(1) + " GW</span></td></tr>";
+      }).join("") + "</tbody></table>";
   }
 
   function statesHtml(doc) {

@@ -24,6 +24,7 @@ const DOC = { period: '2026-10', generated_at: '2026-12-30T15:00:00+00:00', tota
 test('tiles show capacity, gas share, what started and what retires', () => {
   const t = E.tiles(DOC);
   assert.match(t, /1300 GW/); assert.match(t, /43%/); assert.match(t, /46\.0 GW/); assert.match(t, /15\.0 GW/); assert.match(t, /68\.0 GW/);
+  assert.doesNotMatch(E.tiles(Object.assign({}, DOC, { planned_24m: {} })), /Being built/);
 });
 
 test('the map draws every state and plant, and a fuel filter keeps only that fuel', () => {
