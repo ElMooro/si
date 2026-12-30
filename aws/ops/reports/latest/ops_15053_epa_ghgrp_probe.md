@@ -1,4 +1,4 @@
-- `07:06:15` pub_dim_facility/year/=/2023/rows/0:3/JSON -> 200, 4321 bytes: [
+- `10:13:05` pub_dim_facility/year/=/2023/rows/0:3/JSON -> 200, 4321 bytes: [
 {
   "facility_id": 1000001,
   "latitude": 48.828707,
@@ -55,17 +55,17 @@
   "year": 2023,
   "bamm_used_desc": null,
   "emission_classification_c
-- `07:06:16` pub_dim_facility/year/=/2023/count/JSON -> 200, 36 bytes: [
+- `10:13:06` pub_dim_facility/year/=/2023/count/JSON -> 200, 36 bytes: [
 {
   "TOTALQUERYRESULTS": 11281
 }
 ]
 **Status:** success  
-**Duration:** 5.7s  
-**Finished:** 2026-12-30T07:06:20+00:00  
+**Duration:** 5.2s  
+**Finished:** 2026-12-30T10:13:10+00:00  
 
 ## Log
-- `07:06:17` pub_facts_sector_ghg_emission/year/=/2023/rows/0:3/JSON -> 200, 514 bytes: [
+- `10:13:07` pub_facts_sector_ghg_emission/year/=/2023/rows/0:3/JSON -> 200, 514 bytes: [
 {
   "facility_id": 1000001,
   "year": 2023,
@@ -99,12 +99,12 @@
   "co2e_emission": 116870.1
 }
 ]
-- `07:06:17` pub_facts_sector_ghg_emission/year/=/2023/count/JSON -> 200, 36 bytes: [
+- `10:13:08` pub_facts_sector_ghg_emission/year/=/2023/count/JSON -> 200, 36 bytes: [
 {
   "TOTALQUERYRESULTS": 26272
 }
 ]
-- `07:06:19` pub_facts_subp_ghg_emission/year/=/2023/rows/0:3/JSON -> 200, 435 bytes: [
+- `10:13:09` pub_facts_subp_ghg_emission/year/=/2023/rows/0:3/JSON -> 200, 435 bytes: [
 {
   "facility_id": 1000001,
   "sub_part_id": 2,
@@ -134,7 +134,7 @@
   "year": 2023
 }
 ]
-- `07:06:19` pub_dim_sector/rows/0:40/JSON -> 200, 2573 bytes: [
+- `10:13:09` pub_dim_sector/rows/0:40/JSON -> 200, 2573 bytes: [
 {
   "sector_id": 2,
   "sector_code": "WASTE",
@@ -211,14 +211,14 @@
   "sector_id": 11,
   "sector_code": "NG_NGL_SUP",
   "sector_name": "Natural Gas and Na
-- `07:06:20` pub_dim_facility/year/=/2010/count/JSON -> 200, 35 bytes: [
+- `10:13:09` pub_dim_facility/year/=/2010/count/JSON -> 200, 35 bytes: [
 {
   "TOTALQUERYRESULTS": 6873
 }
 ]
-- `07:06:20` pub_dim_facility/year/=/2024/count/JSON -> 200, 32 bytes: [
+- `10:13:10` pub_dim_facility/year/=/2024/count/JSON -> 200, 32 bytes: [
 {
   "TOTALQUERYRESULTS": 0
 }
 ]
-- `07:06:20` ✅ probe done
+- `10:13:10` ✅ probe done

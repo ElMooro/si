@@ -2745,6 +2745,216 @@
    "sha256": "3ad9f5de1804241071f4bf1fd116939d6f30d7fb8743d2e67d6144eed90e080f",
    "status": "success"
   },
+  "aws/ops/pending/ops_15039_company_book_rerun.py": {
+   "commit": "feb8b0abaed32cbaeae40ea45ac848fc639ab18f",
+   "recorded_at": "2026-12-30T10:07:37Z",
+   "run_id": "52726356802",
+   "sha256": "63b9b5dddb35d019c5cfa45a866b32ad8514e324cd4ef10ef865beea58cf54b4",
+   "status": "failure"
+  },
+  "aws/ops/pending/ops_15040_crop_book_first_run.py": {
+   "commit": "feb8b0abaed32cbaeae40ea45ac848fc639ab18f",
+   "recorded_at": "2026-12-30T10:08:14Z",
+   "run_id": "52726356802",
+   "sha256": "e91b20760d44b7801dca45313b5d5a5d1616436fb1d3ec6528720494d0b24aa9",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15041_dividend_book_first_run.py": {
+   "commit": "feb8b0abaed32cbaeae40ea45ac848fc639ab18f",
+   "recorded_at": "2026-12-30T10:08:37Z",
+   "run_id": "52726356802",
+   "sha256": "3b9740174f8faf2de52227903ca57d81662ad72b0520e8eb466409596f6f5248",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15042_market_hours_page.py": {
+   "commit": "feb8b0abaed32cbaeae40ea45ac848fc639ab18f",
+   "recorded_at": "2026-12-30T10:08:43Z",
+   "run_id": "52726356802",
+   "sha256": "41d8327c071f36c238331d648140aa1f54d035768eb883a25e6819b6a1794f10",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15043_noaa_degree_days_probe.py": {
+   "commit": "feb8b0abaed32cbaeae40ea45ac848fc639ab18f",
+   "recorded_at": "2026-12-30T10:08:46Z",
+   "run_id": "52726356802",
+   "sha256": "603fa8e9e1968227234071d0c4f1d8dc7d2e6bd34a87b7e0d1c4f572302a2ec1",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15044_dividend_rerun_and_forecast_probe.py": {
+   "commit": "feb8b0abaed32cbaeae40ea45ac848fc639ab18f",
+   "recorded_at": "2026-12-30T10:08:55Z",
+   "run_id": "52726356802",
+   "sha256": "c41bba4e0ca13dfb09009201c324cb8479c39928b30c3d220d817e74468ca178",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15045_weather_book_first_run.py": {
+   "commit": "feb8b0abaed32cbaeae40ea45ac848fc639ab18f",
+   "recorded_at": "2026-12-30T10:09:12Z",
+   "run_id": "52726356802",
+   "sha256": "61e66c49da44bb4c3f51055f544241885faf54c7a1aec51a25a998bde6b797b1",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15046_new_issues_first_run.py": {
+   "commit": "feb8b0abaed32cbaeae40ea45ac848fc639ab18f",
+   "recorded_at": "2026-12-30T10:09:28Z",
+   "run_id": "52726356802",
+   "sha256": "34127bdc988addf593aef43d4c6de5469231e6810ffcae378a4b9b17fb77d7c4",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15047_eia_atlas_probe.py": {
+   "commit": "feb8b0abaed32cbaeae40ea45ac848fc639ab18f",
+   "recorded_at": "2026-12-30T10:09:31Z",
+   "run_id": "52726356802",
+   "sha256": "89077416ffb99a75bf21456fe973a5865c555eaa3e00dc70023b729052caa193",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15048_muni_and_eia_names_probe.py": {
+   "commit": "feb8b0abaed32cbaeae40ea45ac848fc639ab18f",
+   "recorded_at": "2026-12-30T10:09:49Z",
+   "run_id": "52726356802",
+   "sha256": "1b2daa4ba62db32d76ef13d30caaafee0a764b28dd9122d3593399dcd0a58a4e",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15049_new_issues_rerun.py": {
+   "commit": "feb8b0abaed32cbaeae40ea45ac848fc639ab18f",
+   "recorded_at": "2026-12-30T10:10:04Z",
+   "run_id": "52726356802",
+   "sha256": "7ac2e9d67878c6fad428b35bb64d4d5539bbaba2beefbf6b93d372509d4d4c64",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15050_muni_book_first_run.py": {
+   "commit": "feb8b0abaed32cbaeae40ea45ac848fc639ab18f",
+   "recorded_at": "2026-12-30T10:10:30Z",
+   "run_id": "52726356802",
+   "sha256": "89824f2c1ecc4a13a500f8f1b4a7e493ad4eb18d8efe50dc81da6dd61195d449",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15051_eia_generators_probe.py": {
+   "commit": "feb8b0abaed32cbaeae40ea45ac848fc639ab18f",
+   "recorded_at": "2026-12-30T10:10:31Z",
+   "run_id": "52726356802",
+   "sha256": "d81a9af119cedb907c11573b31e183c16ce49f4157081f22a73fe6286495f9d9",
+   "status": "failure"
+  },
+  "aws/ops/pending/ops_15052_energy_map_first_run.py": {
+   "commit": "feb8b0abaed32cbaeae40ea45ac848fc639ab18f",
+   "recorded_at": "2026-12-30T10:13:05Z",
+   "run_id": "52726356802",
+   "sha256": "23a71430109650f601c35918bcef5b51431e6ae61306711900a829b6ac0e057b",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15053_epa_ghgrp_probe.py": {
+   "commit": "feb8b0abaed32cbaeae40ea45ac848fc639ab18f",
+   "recorded_at": "2026-12-30T10:13:10Z",
+   "run_id": "52726356802",
+   "sha256": "94ac7fe3644862894a87253ea76d7cc019affd7bb2375115ca61c6eaf5551386",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15054_muni_book_rerun.py": {
+   "commit": "feb8b0abaed32cbaeae40ea45ac848fc639ab18f",
+   "recorded_at": "2026-12-30T10:13:35Z",
+   "run_id": "52726356802",
+   "sha256": "b908666a88809f1049f05a13dbccc6ec7845da732250e159e9a11dfcd59f7ff1",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15055_energy_map_first_run.py": {
+   "commit": "feb8b0abaed32cbaeae40ea45ac848fc639ab18f",
+   "recorded_at": "2026-12-30T10:13:49Z",
+   "run_id": "52726356802",
+   "sha256": "8ece1383a14d4a4fb5bf125dafd55679d7d470b3febed5e6d5dd7206bd244218",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15056_emissions_book_first_run.py": {
+   "commit": "feb8b0abaed32cbaeae40ea45ac848fc639ab18f",
+   "recorded_at": "2026-12-30T10:14:06Z",
+   "run_id": "52726356802",
+   "sha256": "ca6043e3d0a871b7e5934920110deac20c5f450af4bf9a65e7642d755ac9e0be",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15057_emissions_book_rerun.py": {
+   "commit": "feb8b0abaed32cbaeae40ea45ac848fc639ab18f",
+   "recorded_at": "2026-12-30T10:14:22Z",
+   "run_id": "52726356802",
+   "sha256": "b5f39b7abeb3366007477d798dab3161936d8db871fa1ef75b1cfbd3cc3dfc7f",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15058_refinery_probe.py": {
+   "commit": "feb8b0abaed32cbaeae40ea45ac848fc639ab18f",
+   "recorded_at": "2026-12-30T10:14:23Z",
+   "run_id": "52726356802",
+   "sha256": "f563789cfdbd95e8650b8f0cade09c883e3d65cb95e7c82c91bae40946f6b6d4",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15059_refinery_probe_2.py": {
+   "commit": "feb8b0abaed32cbaeae40ea45ac848fc639ab18f",
+   "recorded_at": "2026-12-30T10:14:30Z",
+   "run_id": "52726356802",
+   "sha256": "30dfeb45641c12e32c6bf773fc3ad0743d5ec5503161fa8d64f7f8c7e7fd91da",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15061_energy_map_refineries_rerun.py": {
+   "commit": "feb8b0abaed32cbaeae40ea45ac848fc639ab18f",
+   "recorded_at": "2026-12-30T10:14:47Z",
+   "run_id": "52726356802",
+   "sha256": "f3ac7dedf053339348588a524bd401f3554be34c83d62bdf47ca989779f49b16",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15062_energy_map_refinery_owners.py": {
+   "commit": "feb8b0abaed32cbaeae40ea45ac848fc639ab18f",
+   "recorded_at": "2026-12-30T10:15:04Z",
+   "run_id": "52726356802",
+   "sha256": "1b63f983c70264cfd40dec726aaa367957b7b65babc27ab5e86d07b5075d4dad",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15063_openfda_probe.py": {
+   "commit": "feb8b0abaed32cbaeae40ea45ac848fc639ab18f",
+   "recorded_at": "2026-12-30T10:15:07Z",
+   "run_id": "52726356802",
+   "sha256": "251a985c9cda923b767e787dfd84c0f4bf1af7da39a211fbdd7c17bda792a168",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15064_drug_approvals_first_run.py": {
+   "commit": "feb8b0abaed32cbaeae40ea45ac848fc639ab18f",
+   "recorded_at": "2026-12-30T10:15:17Z",
+   "run_id": "52726356802",
+   "sha256": "b83b29bc4a01574d426b6f9c370af25dbfa15c9b37888125b420b0c52835cb93",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15065_drug_approvals_biosimilar_fix.py": {
+   "commit": "feb8b0abaed32cbaeae40ea45ac848fc639ab18f",
+   "recorded_at": "2026-12-30T10:15:27Z",
+   "run_id": "52726356802",
+   "sha256": "fa37f47a5b3925678286c7186ae6dad2ebdb0baea63cebac6a271cb5d172d2f8",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15066_drug_approvals_one_per_molecule.py": {
+   "commit": "feb8b0abaed32cbaeae40ea45ac848fc639ab18f",
+   "recorded_at": "2026-12-30T10:15:37Z",
+   "run_id": "52726356802",
+   "sha256": "e06ea90be4223b16f874d09bfd0698bd346f7fdc3ead271d659cf51d77fed80a",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15067_lng_pipeline_probe.py": {
+   "commit": "feb8b0abaed32cbaeae40ea45ac848fc639ab18f",
+   "recorded_at": "2026-12-30T10:16:44Z",
+   "run_id": "52726356802",
+   "sha256": "7ff7dae6939ea702969341fc014c01687c22040ef49ff6b108a9e65d4aa003d0",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15068_sp500_members_trace.py": {
+   "commit": "feb8b0abaed32cbaeae40ea45ac848fc639ab18f",
+   "recorded_at": "2026-12-30T10:16:46Z",
+   "run_id": "52726356802",
+   "sha256": "eda62a6b777591af2a566c115fe46ed30b8284d25ce5bd7c038ad94f68d20918",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15069_screener_drop_trace.py": {
+   "commit": "feb8b0abaed32cbaeae40ea45ac848fc639ab18f",
+   "recorded_at": "2026-12-30T10:06:34Z",
+   "run_id": "52726356802",
+   "sha256": "b78f591029a53377fe02f1001a7e72115384c3653d2927ab817d1f14c6b73fcd",
+   "status": "success"
+  },
   "aws/ops/pending/ops_16000_sign_in_lock_survey.py": {
    "commit": "f2e08db2c98f55045ca171e0a83617c3f5a2f7d2",
    "recorded_at": "2026-12-23T16:03:28Z",

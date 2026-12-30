@@ -1,57 +1,27 @@
-- `07:26:50` log: newest month 2026-10: 28646 generator rows
-- `07:26:50` log: year 2008-12 banked
+- `10:13:44` log: EIA: months 2008-01 to 2026-10, columns ['nameplate-capacity-mw', 'net-summer-capacity-mw', 'net-winter-capacity-mw', 'operating-year-month', 'planned-retirement-year-month', 'planned-derate-year-month', 'planned-derate-summer-cap-mw', 'planned-uprate-year-month', 'planned-uprate-summer-cap-mw', 'co
+- `10:13:44` log: newest month 2026-10: 28646 generator rows
 **Status:** success  
-**Duration:** 1962.3s  
-**Finished:** 2026-12-30T07:51:37+00:00  
+**Duration:** 14.5s  
+**Finished:** 2026-12-30T10:13:49+00:00  
 
 ## Log
-- `07:26:50` log: year 2009-12 banked
-- `07:26:50` log: year 2010-12 banked
-- `07:26:50` log: year 2011-12 banked
-- `07:26:50` log: outline read: 49 states
-- `07:26:50` log: wrote 263318 bytes in 474.2 s
-- `07:26:50` log: REPORT RequestId: c856f111-3d67-4e8c-a26f-8cceba85c531	Duration: 474293.98 ms	Billed Duration: 474459 ms	Memory Size: 1536 MB	Max Memory Used: 208 MB	Init Duration: 164.43 ms	
-- `07:26:50` run 1 in 475 s: {"engine": "justhodl-energy-map", "version": "1.0.1", "ok": true, "period": "2026-10", "plants": 14922, "mapped": 12077, "years": 4, "left": 14, "doc_bytes": 263318, "elapsed_seconds": 474.2}
-- `07:35:43` log: newest month 2026-10: 28646 generator rows
-- `07:35:43` log: year 2012-12 banked
-- `07:35:43` log: year 2013-12 banked
-- `07:35:43` log: year 2014-12 banked
-- `07:35:43` log: year 2015-12 banked
-- `07:35:43` log: year 2016-12 banked
-- `07:35:43` log: wrote 263568 bytes in 532.5 s
-- `07:35:43` log: REPORT RequestId: b9de61a1-9db1-4b18-ba67-f8527497bdd0	Duration: 532579.83 ms	Billed Duration: 532580 ms	Memory Size: 1536 MB	Max Memory Used: 224 MB	
-- `07:35:43` run 2 in 533 s: {"engine": "justhodl-energy-map", "version": "1.0.1", "ok": true, "period": "2026-10", "plants": 14922, "mapped": 12077, "years": 9, "left": 9, "doc_bytes": 263568, "elapsed_seconds": 532.5}
-- `07:44:33` log: newest month 2026-10: 28646 generator rows
-- `07:44:33` log: year 2017-12 banked
-- `07:44:33` log: year 2018-12 banked
-- `07:44:33` log: year 2019-12 banked
-- `07:44:33` log: year 2020-12 banked
-- `07:44:33` log: year 2021-12 banked
-- `07:44:33` log: wrote 263821 bytes in 529.9 s
-- `07:44:33` log: REPORT RequestId: b098902c-c509-4560-8d14-a39175d82278	Duration: 529996.19 ms	Billed Duration: 529997 ms	Memory Size: 1536 MB	Max Memory Used: 228 MB	
-- `07:44:33` run 3 in 530 s: {"engine": "justhodl-energy-map", "version": "1.0.1", "ok": true, "period": "2026-10", "plants": 14922, "mapped": 12077, "years": 14, "left": 4, "doc_bytes": 263821, "elapsed_seconds": 529.9}
-- `07:51:20` log: EIA: months 2008-01 to 2026-10, columns ['nameplate-capacity-mw', 'net-summer-capacity-mw', 'net-winter-capacity-mw', 'operating-year-month', 'planned-retirement-year-month', 'planned-derate-year-month', 'planned-derate-summer-cap-mw', 'planned-uprate-year-month', 'planned-uprate-summer-cap-mw', 'co
-- `07:51:20` log: newest month 2026-10: 28646 generator rows
-- `07:51:20` log: year 2022-12 banked
-- `07:51:20` log: year 2023-12 banked
-- `07:51:20` log: year 2024-12 banked
-- `07:51:20` log: year 2025-12 banked
-- `07:51:20` log: wrote 264023 bytes in 406.9 s
-- `07:51:20` log: REPORT RequestId: 8f3f580a-e01e-4388-9644-bf1068b7798b	Duration: 406969.97 ms	Billed Duration: 406970 ms	Memory Size: 1536 MB	Max Memory Used: 228 MB	
-- `07:51:20` run 4 in 407 s: {"engine": "justhodl-energy-map", "version": "1.0.1", "ok": true, "period": "2026-10", "plants": 14922, "mapped": 12077, "years": 18, "left": 0, "doc_bytes": 264023, "elapsed_seconds": 406.9}
-- `07:51:20` period 2026-10 total 1423040 MW, read: US power plants hold 1,423 GW of capacity (gas 41%, coal 13%, solar 12%); 64.1 GW started in the last 12 months, mostly solar (29.2 GW); 19.3 GW is planned to retire in the next two years.
-- `07:51:20` by fuel {'oil': 32031, 'wind': 168006, 'hydro': 102284, 'gas': 584169, 'coal': 181648, 'nuclear': 103698, 'battery': 57626, 'solar': 175267, 'geothermal': 4092, 'biomass': 12508, 'other': 1711}
-- `07:51:20` added 12m {'gas': 6782, 'battery': 17387, 'oil': 30, 'hydro': 4, 'solar': 29201, 'wind': 10632, 'biomass': 11, 'geothermal': 43} retiring 24m {'gas': 6470, 'coal': 12529, 'hydro': 6, 'oil': 194, 'biomass': 24, 'wind': 80, 'solar': 9, 'battery': 1} planned 24m {}
-- `07:51:20` coverage {'generators': 28646, 'plants': 14922, 'mapped': 12077, 'years': ['2008-12', '2009-12', '2010-12', '2011-12', '2012-12', '2013-12', '2014-12', '2015-12', '2016-12', '2017-12', '2018-12', '2019-12', '2020-12', '2021-12', '2022-12', '2023-12', '2024-12', '2025-12']}
-- `07:51:20` history [['2008-12', 1104485], ['2009-12', 1121685], ['2010-12', 1138563], ['2011-12', 1153147], ['2012-12', 1167995], ['2013-12', 1164023], ['2014-12', 1172577], ['2015-12', 1167365], ['2016-12', 1177184], ['2017-12', 1186943], ['2018-12', 1196488], ['2019-12', 1197917], ['2020-12', 1212241], ['2021-12', 1241578], ['2022-12', 1253748], ['2023-12', 1280555], ['2024-12', 1324740], ['2025-12', 1376741], ['2026-10', 1423040]]
-- `07:51:20` states [['TX', 1116, 207923], ['CA', 1956, 110423], ['FL', 348, 81967], ['IL', 696, 53658], ['PA', 286, 53350], ['AZ', 209, 46074], ['NY', 1188, 44469], ['GA', 269, 43573], ['NC', 936, 40233], ['OK', 153, 37777], ['MI', 294, 36352], ['OH', 222, 36131]]
-- `07:51:20` top [['Grand Coulee', 'WA', 'hydro', 6809.0, 33, None], ['Vogtle', 'GA', 'nuclear', 4658.0, 4, None], ['West County Energy Center', 'FL', 'gas', 4263.0, 12, None], ['Palo Verde', 'AZ', 'nuclear', 4209.6, 3, None], ['W A Parish', 'TX', 'coal', 4008.4, 9, None], ['Browns Ferry', 'AL', 'nuclear', 3854.0, 3, None], ['Bowen', 'GA', 'coal', 3498.6, 4, None], ['Crystal River', 'FL', 'gas', 3449.0, 8, '2034-06'], ['Barry', 'AL', 'gas', 3343.5, 12, None], ['Gibson', 'IN', 'coal', 3339.5, 5, None]]
-- `07:51:20` outline states 49, points 12077
-- `07:51:20` ✅ map read back
-- `07:51:20` installing playwright
-- `07:51:35` desktop {"states":49,"plants":12077,"years":19,"flows":9,"st":51,"first":"TX1,116208 GWgas","tiles":"US power plant capacity1423 GWGas share41%Started in the last 12 months64.1 GWPlanned to retire within 2 years19.3 GWBeing built or planned within 2 years0.0 GW","status":"EIA generator list for 2026-10 · 14,922 plants, 12,077 on the map · built 2026-12-30 07:44 UTC","read":"US power plants hold 1,423 GW of capacity (gas 41%, coal 13%, solar 12%); 64.1 GW started in the last 12 months, mostly solar (29.2 GW); 19.3 GW is planned to retire in the next two years.","nan":false,"wide":0}
-- `07:51:35` ✅ desktop: 49 state shapes, 12077 plants, 19 years, 51 states (first TX1,116208 GWgas)
-- `07:51:36` ✅ desktop: nuclear filter (nuclear 56)
-- `07:51:37` phone {"states":49,"plants":12077,"years":19,"flows":9,"st":51,"first":"TX1,116208 GWgas","tiles":"US power plant capacity1423 GWGas share41%Started in the last 12 months64.1 GWPlanned to retire within 2 years19.3 GWBeing built or planned within 2 years0.0 GW","status":"EIA generator list for 2026-10 · 14,922 plants, 12,077 on the map · built 2026-12-30 07:44 UTC","read":"US power plants hold 1,423 GW of capacity (gas 41%, coal 13%, solar 12%); 64.1 GW started in the last 12 months, mostly solar (29.2 GW); 19.3 GW is planned to retire in the next two years.","nan":false,"wide":0}
-- `07:51:37` ✅ phone: 49 state shapes, 12077 plants, 19 years, 51 states (first TX1,116208 GWgas)
-- `07:51:37` ✅ energy map live
+- `10:13:44` log: S&P 500 members read: 503 (XOM True)
+- `10:13:44` log: refineries not placed: ['WILMINGTON REFINERY, CA', 'PRINCETON, LA', 'WILMINGTON ASPHALT PLANT, CA', 'KERN, CA']
+- `10:13:44` log: wrote 269851 bytes in 8.3 s
+- `10:13:44` log: REPORT RequestId: 8db8843a-a9e7-408e-b962-3aac112e98c4	Duration: 8373.02 ms	Billed Duration: 8374 ms	Memory Size: 1536 MB	Max Memory Used: 214 MB	
+- `10:13:44` run 1 in 8 s: {"engine": "justhodl-energy-map", "version": "1.1.3", "ok": true, "period": "2026-10", "plants": 14922, "mapped": 12077, "years": 18, "left": 0, "doc_bytes": 269851, "refineries": 124, "refinery_years": 31, "elapsed_seconds": 8.3}
+- `10:13:44` period 2026-10 total 1423040 MW, read: US power plants hold 1,423 GW of capacity (gas 41%, coal 13%, solar 12%); 64.1 GW started in the last 12 months, mostly solar (29.2 GW); 19.3 GW is planned to retire in the next two years.
+- `10:13:44` by fuel {'oil': 32031, 'wind': 168006, 'hydro': 102284, 'gas': 584169, 'coal': 181648, 'nuclear': 103698, 'battery': 57626, 'solar': 175267, 'geothermal': 4092, 'biomass': 12508, 'other': 1711}
+- `10:13:44` added 12m {'gas': 6782, 'battery': 17387, 'oil': 30, 'hydro': 4, 'solar': 29201, 'wind': 10632, 'biomass': 11, 'geothermal': 43} retiring 24m {'gas': 6470, 'coal': 12529, 'hydro': 6, 'oil': 194, 'biomass': 24, 'wind': 80, 'solar': 9, 'battery': 1} planned 24m {}
+- `10:13:44` coverage {'generators': 28646, 'plants': 14922, 'mapped': 12077, 'years': ['2008-12', '2009-12', '2010-12', '2011-12', '2012-12', '2013-12', '2014-12', '2015-12', '2016-12', '2017-12', '2018-12', '2019-12', '2020-12', '2021-12', '2022-12', '2023-12', '2024-12', '2025-12']}
+- `10:13:44` history [['2008-12', 1104485], ['2009-12', 1121685], ['2010-12', 1138563], ['2011-12', 1153147], ['2012-12', 1167995], ['2013-12', 1164023], ['2014-12', 1172577], ['2015-12', 1167365], ['2016-12', 1177184], ['2017-12', 1186943], ['2018-12', 1196488], ['2019-12', 1197917], ['2020-12', 1212241], ['2021-12', 1241578], ['2022-12', 1253748], ['2023-12', 1280555], ['2024-12', 1324740], ['2025-12', 1376741], ['2026-10', 1423040]]
+- `10:13:44` states [['TX', 1116, 207923], ['CA', 1956, 110423], ['FL', 348, 81967], ['IL', 696, 53658], ['PA', 286, 53350], ['AZ', 209, 46074], ['NY', 1188, 44469], ['GA', 269, 43573], ['NC', 936, 40233], ['OK', 153, 37777], ['MI', 294, 36352], ['OH', 222, 36131]]
+- `10:13:44` top [['Grand Coulee', 'WA', 'hydro', 6809.0, 33, None], ['Vogtle', 'GA', 'nuclear', 4658.0, 4, None], ['West County Energy Center', 'FL', 'gas', 4263.0, 12, None], ['Palo Verde', 'AZ', 'nuclear', 4209.6, 3, None], ['W A Parish', 'TX', 'coal', 4008.4, 9, None], ['Browns Ferry', 'AL', 'nuclear', 3854.0, 3, None], ['Bowen', 'GA', 'coal', 3498.6, 4, None], ['Crystal River', 'FL', 'gas', 3449.0, 8, '2034-06'], ['Barry', 'AL', 'gas', 3343.5, 12, None], ['Gibson', 'IN', 'coal', 3339.5, 5, None]]
+- `10:13:44` outline states 49, points 12077
+- `10:13:44` ✅ map read back
+- `10:13:46` desktop {"states":49,"plants":12077,"years":19,"flows":9,"st":51,"first":"TX1,116208 GWgas","tiles":"US power plant capacity1423 GWGas share41%Started in the last 12 months64.1 GWPlanned to retire within 2 years19.3 GW","status":"EIA generator list for 2026-10 · 14,922 plants, 12,077 on the map · built 2026-12-30 10:10 UTC","read":"US power plants hold 1,423 GW of capacity (gas 41%, coal 13%, solar 12%); 64.1 GW started in the last 12 months, mostly solar (29.2 GW); 19.3 GW is planned to retire in the next two years.","nan":false,"wide":0}
+- `10:13:46` ✅ desktop: 49 state shapes, 12077 plants, 19 years, 51 states (first TX1,116208 GWgas)
+- `10:13:47` ✅ desktop: nuclear filter (nuclear 56)
+- `10:13:49` phone {"states":49,"plants":12077,"years":19,"flows":9,"st":51,"first":"TX1,116208 GWgas","tiles":"US power plant capacity1423 GWGas share41%Started in the last 12 months64.1 GWPlanned to retire within 2 years19.3 GW","status":"EIA generator list for 2026-10 · 14,922 plants, 12,077 on the map · built 2026-12-30 10:10 UTC","read":"§8US power plants hold 1,423 GW of capacity (gas 41%, coal 13%, solar 12%); 64.1 GW started in the last 12 months, mostly solar (29.2 GW); 19.3 GW is planned to retire in the next two years.","nan":false,"wide":0}
+- `10:13:49` ✅ phone: 49 state shapes, 12077 plants, 19 years, 51 states (first TX1,116208 GWgas)
+- `10:13:49` ✅ energy map live
