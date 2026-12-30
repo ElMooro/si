@@ -455,6 +455,7 @@
       "dollar-indexes.html": ["stop","Financial Modeling Prep"],
       "dossier.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
       "drawdowns.html": ["stop","Financial Modeling Prep"],
+      "drought.html": ["stop","Financial Modeling Prep"],
       "dxy-predict.html": ["stop","Financial Modeling Prep, Yahoo Finance, TradingView"],
       "early-signals.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
       "earnings-growth.html": ["stop","Financial Modeling Prep"],

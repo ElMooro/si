@@ -16860,6 +16860,21 @@
      "path": null
     }
    ]
+  },
+  {
+   "expr": "cron(50 15 * * ? *)",
+   "group": "default",
+   "kind": "scheduler",
+   "name": "justhodl-drought-book-daily",
+   "state": "ENABLED",
+   "timezone": "UTC",
+   "targets": [
+    {
+     "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-drought-book",
+     "input": "{}",
+     "path": null
+    }
+   ]
   }
  ]
 }

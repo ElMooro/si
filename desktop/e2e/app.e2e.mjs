@@ -1797,6 +1797,18 @@ try {
     await windowShot('19k28-beige-book');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
+  // ---- Drought book (Khalid, Dec 30 14:41 UTC "Keep adding whatever data and tools my system is missing from bloomberg") ----
+  { const href = '/drought.html';
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes('/drought.html') ? x : null; }, 60000, 1000);
+    const js = "(function(){if(document.body.getAttribute('data-dr-ready')!=='1')return '';return JSON.stringify({tiles:document.querySelectorAll('#dr-map g[data-dr-s]').length,states:document.querySelectorAll('#dr-states tr[data-dr-s]').length,first:(document.querySelector('#dr-states tr[data-dr-s]')||{getAttribute:function(){return ''}}).getAttribute('data-dr-s'),belts:document.querySelectorAll('#dr-belts tr[data-dr-b]').length,lines:document.querySelectorAll('#dr-hist path').length})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('the drought page draws in the app: 48 states on the map, the lower 48 first in the table, four farm belts and the weekly lines', !!v && v.tiles === 48 && v.states === 49 && v.first === 'US' && v.belts === 4 && v.lines >= 2, v || (st && st.title));
+    await sleep(1500);
+    await windowShot('19k29-drought');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
 
 
   // ---- opportunity finder (Khalid, Dec 17 "build all of them", methods 1-7): the menu entry opens the page drawn, S&P 500 first ----
