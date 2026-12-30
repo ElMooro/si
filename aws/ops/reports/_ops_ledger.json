@@ -3165,6 +3165,13 @@
    "sha256": "9abab7b6f6423609cca9dad8e6d0077f38be89b61f569699c65357ea3bf18114",
    "status": "failure"
   },
+  "aws/ops/pending/ops_15098_cb_gold_probe.py": {
+   "commit": "191706bcb8ca1b8953d099904cf9bc3c67afeac2",
+   "recorded_at": "2026-12-30T18:18:08Z",
+   "run_id": "52806797260",
+   "sha256": "80ad852869ad99ffa64cb21ed6b608d1f8215943088d1b3cb96fe0f40f22c850",
+   "status": "success"
+  },
   "aws/ops/pending/ops_16000_sign_in_lock_survey.py": {
    "commit": "f2e08db2c98f55045ca171e0a83617c3f5a2f7d2",
    "recorded_at": "2026-12-23T16:03:28Z",
