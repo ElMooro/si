@@ -237,10 +237,10 @@ def run(event=None, context=None, log=print):
     if not live.get("^SP500TR") or late > len(judged) // 4:
         raise RuntimeError("only %d of %d names have the close of %s" % (len(judged) - late, len(judged), closed))
     sp_cell = C.cells(sp, {}, B.RULE)
-    return publish(client, facts, bank, cell, sp_cell, sp_doc, live, judged, month_now, days_left, closed, now, t0, log)
+    return publish(client, facts, bank, cell, sp_cell, sp_doc, live, judged, month_now, days_left, closed, now, t0, log, len(mend.get("out") or []))
 
 
-def publish(client, facts, bank, cell, sp_cell, sp_doc, live, judged, month_now, days_left, closed, now, t0, log):
+def publish(client, facts, bank, cell, sp_cell, sp_doc, live, judged, month_now, days_left, closed, now, t0, log, aside=0):
     keep = {t: facts[t] for t in judged}
     stamp = {"engine": ENGINE, "version": VERSION, "generated_at": now.isoformat(timespec="seconds"), "as_of": closed.isoformat()}
     months, tally = {}, []
@@ -268,7 +268,7 @@ def publish(client, facts, bank, cell, sp_cell, sp_doc, live, judged, month_now,
     focus = month_now + 1 if days_left <= 3 else month_now
     doc = dict(stamp, sources=SOURCE, rule={"t": B.RULE[0], "half": B.RULE[1], "years": C.MIN_YEARS}, running={"month": month_now % 12 + 1, "label": C.label(month_now), "sessions_left": days_left},
                focus=focus % 12 + 1, focus_label=C.label(focus), names=len(judged), stocks=sum(1 for t in judged if facts[t]["kind"] == "stock"), funds=sum(1 for t in judged if facts[t]["kind"] == "etf"),
-               too_short=len(cell) - len(judged), calendar=cal, calendar_cols=["typical", "average", "up", "years", "verdict"], tally=tally, live=record,
+               set_aside=aside, too_short=len(cell) - len(judged), calendar=cal, calendar_cols=["typical", "average", "up", "years", "verdict"], tally=tally, live=record,
                index=[[t, facts[t]["name"], facts[t]["kind"], B.shard(t), len(C.grid(B.returns(bank[t])))] for t in sorted(cell)], elapsed_seconds=round(time.time() - t0, 1))
     size = put_json(client, "data/season.json", doc)
     log("published: %d names judged, %d too short, focus %s, %d KB, %.0f s" % (len(judged), len(cell) - len(judged), C.label(focus), size // 1024, time.time() - t0))
