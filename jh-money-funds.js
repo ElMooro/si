@@ -99,12 +99,12 @@
   function monthName(m) { return FULL[+m.slice(5, 7) - 1]; }
   function top(D) {
     var b = D.board, by = {}; b.rows.forEach(function (r) { by[r.id] = r; });
-    var h = headline(D), a = by.all, s = by.spx || {}, m = b.month, q = step(m, -2), n = D.new_money && D.new_money.all, nm = D.new_money && D.new_money.m;
+    var h = headline(D), a = by.all, s = by.spx || {}, m = b.month, q = step(m, -2), n = D.new_money && D.new_money.all, nm = D.new_money && D.new_money.m, yr = (D.yearly || []).slice(-1)[0];
     var tile = function (name, v, sp, f) { return '<div class="mf-tile"><i>' + name + '</i><b class="' + cls(v) + '">' + (f || sg)(v) + '</b><small>S&amp;P 500 ' + pct(sp) + '</small></div>'; };
     return '<div class="mf-top"><h2>Money market funds: money in and out</h2><a class="mf-etf" href="/institutional-money.html?tab=flows">ETF inflows and outflows →</a></div>' +
       '<div class="mf-big"><b class="' + cls(h.v) + '">' + sg2(h.v) + '</b><span>' + h.dir + ', in the week to ' + day(b.week) + '</span></div><p class="mf-sub">' + h.who + ' The funds hold ' + usd(a.level) + '.</p>' +
       '<div class="mf-tiles">' + tile('1 week, to ' + sday(b.week), a.w1, s.w1, sg2) + tile('4 weeks', a.w4, s.w4) + tile('13 weeks', a.w13, s.w13) + tile(monthName(m), a.m1, s.m1) + tile(MON[+q.slice(5, 7) - 1] + ' to ' + mon(m), a.m3, s.m3) + tile('12 months to ' + mon(m), a.m12, s.m12) + '</div>' +
-      (n ? '<div class="mf-new"><b>New money only, without interest:</b> <b class="' + cls(n.ytd) + '">' + sg(n.ytd) + '</b> from January to ' + monthName(nm) + ' ' + nm.slice(0, 4) + (ok(n.ytd_before) ? ', against <b class="' + cls(n.ytd_before) + '">' + sg(n.ytd_before) + '</b> in the same months of ' + (+nm.slice(0, 4) - 1) : '') + '. ' + (ok(n.ytd) && ok(a.m12) && a.m12 > 0 && n.ytd < a.m12 / 3 ? 'Most of the growth above is interest that holders left in the funds.' : '') + '</div>' : '');
+      (n ? '<div class="mf-new"><b>New money only, without interest:</b> <b class="' + cls(n.ytd) + '">' + sg(n.ytd) + '</b> from January to ' + monthName(nm) + ' ' + nm.slice(0, 4) + (ok(n.ytd_before) ? ', against <b class="' + cls(n.ytd_before) + '">' + sg(n.ytd_before) + '</b> in the same months of ' + (+nm.slice(0, 4) - 1) : '') + '. ' + (ok(n.ytd) && yr && yr[0] === nm.slice(0, 4) && yr[1] > 0 && n.ytd < yr[1] / 3 ? 'So the growth of ' + yr[0] + ' is mostly interest that holders left in the funds.' : '') + '</div>' : '');
   }
   function board(D) {
     var b = D.board, m = b.month, c = function (r, k) { var v = r[k]; return '<td class="' + cls(v) + '">' + (r.unit === '%' ? pct(v) : sg(v)) + '</td>'; };

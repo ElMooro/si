@@ -677,12 +677,28 @@
     var qs = {};
     String(win.location.search || "").replace(/^\?/, "").split("&").forEach(function (kv) { var i = kv.indexOf("="); if (i > 0) qs[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
     if (qs.tab === "flows" || qs.tab === "look" || EXTRA.tabs.some(function (x) { return x.id === qs.tab; })) st.tab = qs.tab;
+    if (qs.tab === "flows") flowsFirst(win, doc);
     var asked = askedSymbol(qs);
     view.innerHTML = '<p class="im-none">Reading the desk’s documents…</p>';
     Promise.all([get("data/institutions.json"), get("data/etf-universe.json")]).then(function () {
       if (asked) openSheet("t", asked); else if (/^\d{1,10}$/.test(qs.m || "")) openSheet("m", qs.m); else showTab(st.tab);
       win.JHInstitutionalMoneyState = st;
     });
+  }
+
+  /* Khalid, 2026-12-30: "I cant find the engine and page for etfs inflows and outflows": opened by that name, the page says so and shows the
+     flows right under its title; what the watchlists say here follows below them. The plain page keeps its order. */
+  function flowsFirst(win, doc) {
+    var desk = doc.getElementById("s-desk"), find = doc.getElementById("im-find"), box = desk && desk.parentNode, head = box && box.querySelector ? box.querySelector("header") : null, h1 = head && head.querySelector("h1");
+    if (!head || !find || !win.MutationObserver) return;
+    if (h1) h1.textContent = "ETF inflows and outflows";
+    doc.title = "ETF inflows and outflows · JustHodl";
+    function place() {
+      if (head.nextElementSibling !== find) box.insertBefore(find, head.nextSibling);
+      if (find.nextElementSibling !== desk) box.insertBefore(desk, find.nextSibling);
+    }
+    place();
+    new win.MutationObserver(place).observe(box, { childList: true });
   }
 
   return { addTab: function (x) { EXTRA.tabs.push(x); }, addLazy: function (id, path, fn) { EXTRA.lazy[id] = [path, fn]; }, addPart: function (x) { EXTRA.parts.push(x); }, addAfter: function (tab, x) { (EXTRA.after[tab] = EXTRA.after[tab] || []).push(x); },

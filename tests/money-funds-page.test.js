@@ -17,6 +17,7 @@ const H = { cols, m, w: [['2016-10-03', -5, null, null, null, -2, -3, 2600, 'ass
 const row = (id, name, o) => ({ id, name, unit: '$B', w1: 1, w4: 4, w13: 13, m1: 1, m3: 3, m12: 12, level: 900, year: 6.1, ...o });
 const D = { board: { week: '2026-12-23', month: '2026-11', rows: [row('spx', 'S&P 500', { unit: '%', level: 7378.4, w1: 5.8 }), row('all', 'All money market funds', { w1: 13.45, m12: 496, level: 8081 }), row('retail', 'Retail funds', { w1: 28.84 }), row('institutional', 'Institutional funds', { w1: -15.39, m1: null, m3: null, m12: null, year: null })] },
   new_money: { m: '2026-10', all: { month: 16.8, before: -49, ytd: 1.754, ytd_before: 432.1 } }, filed: { month: '2026-11', funds: 298, silent: 14, est: 7.4, check: { quarters: 63, gap: 7.1 } },
+  yearly: [['2025', 942, 8180, 672, 229, 12, null], ['2026', 374, 8550, 1.75, null, 11, 10]],
   test: { holds: false, spans: [{ n: 12, now: 6.2, periods: [{ label: '1996 to 2010', today: 0, groups: [{ after: 11.8, fall: 8 }, { after: 8.8, fall: 33 }, { after: -1.9, fall: 65 }] }, { label: '2011 to today', today: 1, groups: [{ after: 9.2, fall: 31 }, { after: 10.4, fall: 35 }, { after: 19.4, fall: 37 }] }] }] },
   spikes: { in: [{ m: '2020-03', flow: 707.9, pct: 17.5, measure: 'flow', spx: -12.5, after: 53.7 }], out: [{ m: '2010-04', flow: -137.2, pct: -4.5, measure: 'assets', spx: 1.5, after: 14.9 }] }, sources: [{ name: 'SEC', what: 'filings', url: 'https://www.sec.gov/' }] };
 const text = (h) => h.replace(/<br>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
@@ -36,7 +37,7 @@ test('the first words say which way the money went, how much and up to which day
   const t = text(K.top(D));
   assert.match(t, /\+\$13\.45B Money is coming in, in the week to Dec 23, 2026/);
   assert.match(t, /Retail investors put in \$28\.84B, institutions took out \$15\.39B\. The funds hold \$8\.08T\./);
-  assert.match(t, /New money only, without interest: \+\$1\.8B from January to October 2026, against \+\$432B in the same months of 2025\. Most of the growth above is interest/);
+  assert.match(t, /New money only, without interest: \+\$1\.8B from January to October 2026, against \+\$432B in the same months of 2025\. So the growth of 2026 is mostly interest that holders left in the funds/);
   assert.match(t, /ETF inflows and outflows/);
   const out = JSON.parse(JSON.stringify(D)); out.board.rows[1].w1 = -20; out.board.rows[2].w1 = -5; out.board.rows[3].w1 = -15;
   assert.match(text(K.top(out)), /−\$20\.00B Money is going out.*Both sides took money out: retail investors \$5\.00B, institutions \$15\.00B/);
@@ -77,4 +78,18 @@ test('what it meant for stocks is said plainly', () => {
 test('GO and the menu of the Windows app open it', () => {
   assert.match(read('jh-chart-bbgo.js'), /id: "MMFL", n: "Money market fund inflows and outflows[^"]*", g: "Smart money & flows", href: "\/inflows-outflows\.html#jh-mmf"/);
   assert.match(read('desktop/registry.json'), /"page:\/inflows-outflows\.html#jh-mmf\|Money market fund inflows and outflows"/);
+});
+
+test('the ETF page opened by that name says so and shows the flows under its title', () => {
+  const js = read('jh-institutional-money.js');
+  assert.match(js, /if \(qs\.tab === "flows"\) flowsFirst\(win, doc\);/);
+  const vm = require('node:vm'), src = js.match(/  function flowsFirst\(win, doc\) \{[\s\S]*?\n  \}\n/)[0];
+  const box = { kids: [], insertBefore(n, at) { this.kids = this.kids.filter((x) => x !== n); this.kids.splice(at ? this.kids.indexOf(at) : this.kids.length, 0, n); }, querySelector: () => head };
+  const node = (id) => ({ id, parentNode: box, get nextElementSibling() { return box.kids[box.kids.indexOf(this) + 1] || null; }, get nextSibling() { return this.nextElementSibling; } });
+  const h1 = {}, head = Object.assign(node('head'), {}); Object.defineProperty(head, 'querySelector', { value: () => h1 }); Object.defineProperties(head, Object.getOwnPropertyDescriptors(node('head')));
+  const find = node('im-find'), desk = node('s-desk'), card = node('jh-we'); box.kids = [head, card, find, desk];
+  let again; const doc = { getElementById: (i) => ({ 's-desk': desk, 'im-find': find })[i] };
+  vm.runInNewContext(src + ';flowsFirst(win, doc)', { win: { MutationObserver: function (f) { again = f; this.observe = () => {}; } }, doc });
+  assert.deepEqual(box.kids.map((x) => x.id), ['head', 'im-find', 's-desk', 'jh-we']); assert.equal(h1.textContent, 'ETF inflows and outflows');
+  box.insertBefore(card, find); again(); assert.deepEqual(box.kids.map((x) => x.id), ['head', 'im-find', 's-desk', 'jh-we']);
 });
