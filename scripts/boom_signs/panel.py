@@ -33,6 +33,57 @@ def months_between(a, b):
     return out
 
 
+def newest(kind):
+    y = date.today().year
+    for q in (y, y - 1):
+        k = [o["Key"] for pg in S.s3().get_paginator("list_objects_v2").paginate(Bucket=S.BUCKET, Prefix="sharadar-bank/%s/d/%d/" % (kind, q)) for o in pg.get("Contents") or []]
+        if k:
+            return max(k)
+    raise RuntimeError("no day files of " + kind)
+
+
+def market():
+    """(stock prices, market values, S&P 500 fund, months, how much of the last month has passed): {ticker: {month: [day, close, dollars]}}.
+
+    The month-end files are rewritten once a month, on about the 2nd.  The month after their last whole one is filled from the newest day file: that
+    close against the last month-end's, with the splits and payouts since then counted."""
+    docs = {k: S.doc("sharadar-bank/m/%s.json.gz" % k) for k in ("sep", "sfp", "mcap")}
+    sep, sfp, cap = (docs[k]["t"] for k in ("sep", "sfp", "mcap"))
+    known = docs["sep"]["as_of"][:10]
+    months = [m for m in months_between("1997-12", max(sfp["SPY"])) if m < known[:7]]
+    last, now = months[-1], months_between(months[-1], "2100-01")[1]
+    act = {}
+    for d, a, t, _, v, *_x in S.doc("sharadar-bank/actions.json.gz")["rows"]:
+        if d and d > known and v and a in ("split", "adrratiosplit", "dividend", "spinoffdividend"):
+            act.setdefault(t, []).append((d, a, float(v)))
+    kd = newest("sep")
+    day = kd[-18:-8]
+    for src, dst in ((S.doc(kd), sep), (S.doc(newest("sfp")), sfp)):
+        for t, r in src.items():
+            p = (dst.get(t) or {}).get(last)
+            if not p or not p[1] or r[3] is None or r[3] <= 0:
+                continue
+            base = p[1]
+            for d, a, v in act.get(t, ()):
+                if d <= day:
+                    if "split" in a:
+                        base /= v
+                    elif v < .9 * r[3]:
+                        base *= 1 - v / (r[3] + v)
+            dst[t][now] = [day, r[3], r[3] * (r[4] or 0)]
+            dst[t][last] = [p[0], base, p[2]]
+            f = base / p[1]
+            if abs(f - 1) > 1e-9:
+                for m in dst[t]:
+                    if m < last:
+                        dst[t][m] = [dst[t][m][0], dst[t][m][1] * f] + list(dst[t][m][2:])
+    for t, r in S.doc(newest("daily")).items():
+        if r and r[0] and t in cap:
+            cap[t][now] = [day, r[0]]
+    gone = (date.fromisoformat(day) - date.fromisoformat(sfp["SPY"][last][0])).days
+    return sep, cap, sfp["SPY"], months + [now], min(1., max(0.03, gone / 30.4)), day
+
+
 def capped(w, cap=CAP):
     """weights that sum to one with none above the cap (or equal ones when there are too few names)"""
     w = w / w.sum()
@@ -87,10 +138,7 @@ def main(log=print):
     for x in tk["rows"]:
         if x[c["table"]] == "SEP" and str(x[c["category"]]).startswith(KEEP) and x[c["industry"]] not in SKIP:
             who[x[c["ticker"]]] = SAME.get(x[c["industry"]], x[c["industry"]])
-    sep, cap = S.doc("sharadar-bank/m/sep.json.gz")["t"], S.doc("sharadar-bank/m/mcap.json.gz")["t"]
-    spy = S.doc("sharadar-bank/m/sfp.json.gz")["t"]["SPY"]
-    today = time.strftime("%Y-%m")
-    months = [m for m in months_between("1997-12", max(spy)) if m < today]
+    sep, cap, spy, months, part, day = market()
     at, nm = {m: i for i, m in enumerate(months)}, len(months)
     names = sorted(t for t in who if t in sep and t in cap)
     inds = sorted({who[t] for t in names})
@@ -132,7 +180,7 @@ def main(log=print):
             return i, None
     f = {n: q for q, n in enumerate(FIELDS)}
     Q = np.full((len(names), nm, 4, len(FIELDS)), np.nan, np.float32)
-    with ThreadPoolExecutor(40) as ex:
+    with ThreadPoolExecutor(64) as ex:
         n = 0
         for i, q in ex.map(fin, todo):
             if q is not None:
@@ -200,7 +248,7 @@ def main(log=print):
     middle("inv_minus_sales_mid", lambda: Q[:, :, 0, f["inventory"]] / Q[:, :, 2, f["inventory"]] - Q[:, :, 0, s_] / Q[:, :, 2, s_])
     middle("sales_yield", lambda: 4 * Q[:, :, 0, s_] / (M * 1e6))
     middle("breadth_profit", lambda: Q[:, :, 0, f["netinc"]].copy())
-    bank = {"months": np.array(months), "inds": np.array(inds), "sp": sp}
+    bank = {"months": np.array(months), "inds": np.array(inds), "sp": sp, "part": np.array(part), "day": np.array(day)}
     bank.update({k: v.astype(np.float32) for k, v in dict(out, **A).items() if k != "gone"})
     b = io.BytesIO()
     np.savez_compressed(b, **bank)

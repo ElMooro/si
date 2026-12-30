@@ -36,10 +36,8 @@ def main(log=print):
     tk = S.doc("sharadar-bank/tickers.json.gz")
     c = {n: i for i, n in enumerate(tk["columns"])}
     who = {x[c["ticker"]]: SAME.get(x[c["industry"]], x[c["industry"]]) for x in tk["rows"] if x[c["table"]] == "SEP" and str(x[c["category"]]).startswith(P.KEEP) and x[c["industry"]] not in P.SKIP}
-    with ThreadPoolExecutor(3) as ex:
-        sep, cap, sfp = ex.map(lambda k: S.doc("sharadar-bank/m/%s.json.gz" % k)["t"], ("sep", "mcap", "sfp"))
-    today = time.strftime("%Y-%m")
-    months = [m for m in P.months_between("1997-12", max(sfp["SPY"])) if m < today]
+    names_ = {x[c["ticker"]]: x[c["name"]] for x in tk["rows"] if x[c["table"]] == "SEP"}
+    sep, cap, spy, months, part, day = P.market()
     at, nm = {m: i for i, m in enumerate(months)}, len(months)
     names = sorted(t for t in who if t in sep and t in cap)
     inds = sorted({who[t] for t in names})
@@ -89,11 +87,10 @@ def main(log=print):
                     who_.add((o, t, code))
                     n += 1
     log("statements and %d insider trades read, %.0f s" % (n, time.time() - t0))
-    spy = sfp["SPY"]
     sp = np.array([np.nan] + [spy[q][1] / spy[p][1] - 1 for p, q in zip(months, months[1:])])
     ix = {k: i for i, k in enumerate(inds)}
     b = io.BytesIO()
-    np.savez_compressed(b, months=np.array(months), names=np.array(names), inds=np.array(inds), g=np.array([ix[who[t]] for t in names], np.int16), sp=sp, R=R.astype(np.float32), M=M.astype(np.float32),
+    np.savez_compressed(b, title=np.array([str(names_.get(t) or t) for t in names]), months=np.array(months), names=np.array(names), inds=np.array(inds), g=np.array([ix[who[t]] for t in names], np.int16), sp=sp, R=R.astype(np.float32), M=M.astype(np.float32),
                         V=V.astype(np.float32), X=X, buyers=B.astype(np.float16), sellers=L.astype(np.float16))
     S.s3().put_object(Bucket=S.BUCKET, Key=S.ROOT + "stocks.npz", Body=b.getvalue(), CacheControl="no-store")
     log("kept %.0f MB, %.0f s" % (len(b.getvalue()) / 1e6, time.time() - t0))

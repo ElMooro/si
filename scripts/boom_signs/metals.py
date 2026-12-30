@@ -98,7 +98,7 @@ def users(W, rows, inds, ret, least=.03):
 
 
 def when(x, f, h):
-    """after a reading above its own ten-year middle against below it: mean of what came next, difference and its t (overlap counted), share of months right"""
+    """after a rising sign (above zero) against a falling one: mean of what came next, difference and its t (overlap counted), share of months right"""
     ok = np.isfinite(x) & np.isfinite(f)
     if ok.sum() < 60:
         return None

@@ -68,7 +68,7 @@ Oil & Gas Midstream | ip N2212T | bea 486 | price gas oil | etf AMLP
 Oil & Gas Refining & Marketing | ip G32411 | m3 A24S | bea 3241 | price refined | cost oil | etf CRAK
 Chemicals | ip G3251 G325@4 | m3 A25S | bea 3251 3252 | price chemicals | cost gas oil | etf -
 Specialty Chemicals | ip G3255T9 G325@4 | m3 A25C | bea 3255 3259 | price speccem | cost gas oil | etf XLB
-Agricultural Inputs | ip G3253 | m3 A25A | bea 3253 | price Urea DAP Potassium | cost gas | drive crops | etf MOO
+Agricultural Inputs | ip G3253 | m3 A25A | bea 3253 | price Urea DAP Potassium | cost gas | etf MOO
 Paper & Paper Products | ip G3221 G322 | m3 A22S | bea 3221 | price paper | cost gas | etf -
 Packaging & Containers | ip G3222 G322 | m3 A22S | bea 3222 332430 3261 32721 | price paper | cost Aluminum resin | etf -
 Textile Manufacturing | ip G313A4 | m3 A13S | bea 313 314 | cost Cotton | etf -

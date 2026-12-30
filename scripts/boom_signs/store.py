@@ -1,6 +1,7 @@
 """Where the industry booms and busts study keeps its inputs: the private boom-signs-bank/v1/ beside the site's files.  Prints counts only."""
 import gzip
 import json
+import os
 import re
 import threading
 import time
@@ -9,6 +10,7 @@ import urllib.request
 
 BUCKET, ROOT = "justhodl-dashboard-live", "boom-signs-bank/v1/"
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl research)"}
+CACHE = os.environ.get("BOOM_CACHE")
 _S, _L = {}, threading.Lock()
 
 
@@ -16,12 +18,23 @@ def s3():
     if "c" not in _S:
         import boto3
         from botocore.config import Config
-        _S["c"] = boto3.client("s3", region_name="us-east-1", config=Config(max_pool_connections=40, retries={"max_attempts": 6}))
+        _S["c"] = boto3.client("s3", region_name="us-east-1", config=Config(max_pool_connections=64, retries={"max_attempts": 6}))
     return _S["c"]
 
 
 def raw(key):
-    b = s3().get_object(Bucket=BUCKET, Key=key)["Body"].read()
+    if CACHE and key.startswith("sharadar-bank/"):          # read once a run: the industries and the single stocks use the same files
+        p = os.path.join(CACHE, key.replace("/", "~"))
+        if not os.path.exists(p):
+            os.makedirs(CACHE, exist_ok=True)
+            b = s3().get_object(Bucket=BUCKET, Key=key)["Body"].read()
+            with open(p + ".part%d" % threading.get_ident(), "wb") as f:
+                f.write(b)
+            os.replace(p + ".part%d" % threading.get_ident(), p)
+        with open(p, "rb") as f:
+            b = f.read()
+    else:
+        b = s3().get_object(Bucket=BUCKET, Key=key)["Body"].read()
     return gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b
 
 

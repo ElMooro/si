@@ -15,7 +15,7 @@ FAMILY = {
     "room": {"now:new_capacity": -1, "own:new_capacity": -1, "now:capex_yoy": -1, "now:assets_yoy": -1, "now:shares_mid": -1, "now:inv_yoy": -1, "own:stock_to_sales_chg": -1, "own:stock_less_sales": -1},
     "customers": {"now:customers_return_1m": 1, "now:customers_return_6m": 1, "now:customers_faster": 1, "own:customers_sales": 1},
     "sales": {"own:breadth_faster": 1, "own:sales_faster": 1, "now:gross_margin_chg": 1, "now:op_margin_chg": 1, "own:sales_yoy": 1},
-    "stocks": {"now:return_1m": 1, "now:return_6m": 1, "now:return_12m": 1},
+    "stocks": {"now:return_1m": 1, "now:return_6m": 1, "now:return_12m": 1, "now:near_high": 1, "now:above_average": 1},
 }
 
 

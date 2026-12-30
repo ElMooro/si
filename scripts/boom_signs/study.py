@@ -52,11 +52,17 @@ def forward(ret, sp, h):
     return F
 
 
-def past(ret, a, b):
-    """return from b months ago to a months ago"""
+def past(ret, a, b, part=1.):
+    """return from b months ago to a months ago; `part` = how much of the last month has passed (the months before are then cut accordingly)"""
     X = np.full(ret.shape, np.nan)
     for t in range(b, len(ret)):
         X[t] = np.prod(1 + ret[t - b + 1:t - a + 1], 0) - 1
+    if part < 1 and len(ret) > b + 1:
+        L = np.vstack([np.zeros((1,) + ret.shape[1:]), np.cumsum(np.nan_to_num(np.log1p(ret)), 0)])
+        now = len(L) - 1
+        at = lambda k: L[now] if k == 0 else part * L[now - k] + (1 - part) * L[now - k - 1]  # noqa: E731  - a point between two month-ends
+        bad = np.isnan(ret[-b - 1:]).any(0)
+        X[-1] = np.where(bad, np.nan, np.exp(at(a) - at(b)) - 1)
     return X
 
 
@@ -125,7 +131,8 @@ def world(b=None, wait=0):
     C["metal_bill"] = np.where(metal.sum(1) > .01, np.nan_to_num(M) @ metal.T, np.nan)
     X.update({"now:" + k: v for k, v in C.items()})
     X.update({"own:" + k: G.own_past(v, 120, 36) for k, v in C.items()})
-    m1, m6, m12, m36 = past(ret, 0, 1), past(ret, 0, 6), past(ret, 1, 12), past(ret, 12, 48)
+    part = float(b["part"]) if "part" in b else 1.
+    m1, m6, m12, m36 = past(ret, 0, 1, part), past(ret, 0, 6, part), past(ret, 1, 12, part), past(ret, 12, 48, part)
     X.update({"now:return_1m": m1, "now:return_6m": m6, "now:return_12m": m12, "now:return_4y_before": m36, "now:customers_return_1m": G.spread(sales, m1), "now:customers_return_6m": G.spread(sales, m6),
               "now:suppliers_return_1m": G.spread(buys, m1), "now:suppliers_return_6m": G.spread(buys, m6)})
     return b, W, X, (sales, buys, metal)

@@ -63,6 +63,7 @@ class World:
     """months run from 1985 so that a sign has its own past when the stocks start in 1998"""
 
     def __init__(self, D, months, inds, use=None, wait=0):
+        self.soft = True                 # the last row may use the last figure published while this month's is still to come
         self.wait = wait                 # further months every public series is held back (a test of its timing)
         self.D, self.inds, self.J = D, [str(x) for x in inds], len(inds)
         self.months = months
@@ -167,6 +168,10 @@ class World:
                     X[:, j] = later(f(smooth(self.line("ces:" + HIRE[i]), 3)), 2)       # small industries are counted a month after the headline
             hire[n] = X
         S.update(hire)
+        if self.soft:
+            for X in S.values():
+                for back in (2, 3, 4):
+                    X[-1] = np.where(np.isnan(X[-1]), X[-back], X[-1])
         return {k: later(v, self.wait) for k, v in S.items()} if self.wait else S
 
     # ---- who buys from whom, from the government's detailed use table

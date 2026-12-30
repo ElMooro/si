@@ -3,6 +3,7 @@
 Keeps boom-signs-bank/v1/phys.json.gz: {id: {YYYY-MM: value}}.  Every series carries the number of months after which it is public (`LAG`), so a test
 at the end of month t reads month t - lag.  Values are today's (revised) ones unless a test says it used the first prints."""
 import io
+import json
 import os
 import re
 import sys
@@ -29,7 +30,7 @@ SERIES = {
     "philly_paid": ("PPCDFSA066MSFRBPHI", 0, "Philadelphia Fed prices paid"), "philly_got": ("PRCDFSA066MSFRBPHI", 0, "Philadelphia Fed prices charged"),
     "philly_orders_next": ("NOFDFSA066MSFRBPHI", 0, "Philadelphia Fed orders expected"), "philly_capex_next": ("CEFDFSA066MSFRBPHI", 0, "Philadelphia Fed investment planned"),
     "empire_orders": ("NOCDISA066MSFRBNY", 0, "New York Fed new orders"), "power_use": ("IPG2211S", 1, "Electricity made"), "dollar": ("DTWEXBGS", 0, "Dollar"),
-    "world_trade": ("XTEXVA01CNM667S", 2, "China's exports"), "usrec": ("USREC", 0, "Recession"),
+    "steel_out": ("IPG3311A2S", 1, "Steel made"), "world_trade": ("XTEXVA01CNM667S", 2, "China's exports"), "usrec": ("USREC", 0, "Recession"),
 }
 # what a product sells for: PPI by industry, all through FRED (public about two weeks after the month)
 PPI = {"steel": "PCU331110331110", "steel_old": "WPU1017", "fabmetal": "PCU332332", "machinery": "PCU333333", "consmach": "PCU333120333120", "elecequip": "PCU335335", "instruments": "PCU33453345",
@@ -108,8 +109,34 @@ def monthly(sid):
     return {x["date"][:7]: float(x["value"]) for x in o if x["value"] not in (".", "")}
 
 
+def renew(log):
+    """the Federal Reserve's and the World Bank's files as they stand today; yesterday's copy stays when a site doesn't answer"""
+    def one(name, f, ok):
+        try:
+            b = f()
+            if ok(b):
+                S.keep(name, b)
+                return
+            log("%s: not what it should be, kept the last good one" % name)
+        except Exception as ex:  # noqa: BLE001
+            log("%s: no answer (%s), kept the last good one" % (name, type(ex).__name__))
+    for n in ("ip", "utl", "cap"):
+        one("in/g17_%s_sa.txt" % n, lambda: S.web("https://www.federalreserve.gov/releases/g17/ipdisk/%s_sa.txt" % n), lambda b: len(g17("x", b.decode("latin-1"))) > 60)
+
+    def sheet():
+        page = S.web("https://www.worldbank.org/en/research/commodity-markets").decode("utf8", "replace")
+        return S.web(re.search(r'https?://[^"\']*CMO-Historical-Data-Monthly\.xlsx', page).group(0))
+    one("in/pink.xlsx", sheet, lambda b: len(pink(b)) > 50)
+
+
 def main(log=print):
     t0, D = time.time(), {}
+    renew(log)
+    old = {}
+    try:
+        old = json.loads(S.kept("phys.json"))
+    except Exception:  # noqa: BLE001 - the first run has none
+        pass
     for n in ("ip", "utl", "cap"):
         D.update(g17(n, S.kept("in/g17_%s_sa.txt" % n).decode("latin-1")))
     D.update(pink(S.kept("in/pink.xlsx")))
@@ -118,7 +145,7 @@ def main(log=print):
     want.update({"d:" + k: v[0] for k, v in SERIES.items()})
     want.update({"ppi:" + k: v for k, v in PPI.items()})
     want.update({"ces:" + k: k for k in sorted(set(HIRE.values()))})
-    miss = []
+    miss, stale = [], []
 
     def one(k):
         try:
@@ -129,9 +156,12 @@ def main(log=print):
         for k, v in ex.map(one, want):
             if v:
                 D[k] = v
+            elif k in old:
+                D[k] = old[k]
+                stale.append(k)
             else:
                 miss.append(k + "=" + want[k])
-    log("asked %d, missing: %s" % (len(want), " ".join(miss)))
+    log("asked %d, never there: %d, kept from before: %s" % (len(want), len(miss), " ".join(stale) or "none"))
     S.keep("phys.json", D)
     log("kept %d series, %.0f s" % (len(D), time.time() - t0))
     return D
