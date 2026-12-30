@@ -32,7 +32,7 @@ from datetime import datetime, timezone
 import mf_build as B
 import mf_read as R
 
-ENGINE, VERSION = "justhodl-money-fund-flows", "1.0.1"
+ENGINE, VERSION = "justhodl-money-fund-flows", "1.0.2"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC, HIST, BANK = "data/money-fund-flows.json", "data/money-fund-flows/history.json", "money-fund-flows-bank/v1/"
 FILES, FEED, SPX = "data/warm/sec-datasets/manifest.json", "data/ici-fund-flows.json", "data/quant-tools/spx.json"

@@ -136,7 +136,12 @@ def ici_weeks(feed, extra=None):
     for r in (feed or {}).get("money_market_history") or []:
         if r.get("week_ending") and fnum(r.get("total")):
             old = out.get(r["week_ending"]) or {}
-            out[r["week_ending"]] = {"d": r["week_ending"], **{k: round(r[k] * 1e9) if fnum(r.get(k)) is not None else old.get(k) for k in ICI}}
+
+            def best(k):
+                """the lane's figure is rounded to 10 million: the workbook's own stands where it is the same number"""
+                v, w = fnum(r.get(k)), old.get(k)
+                return w if v is None or (w is not None and abs(v * 1e9 - w) <= 6e6) else round(v * 1e9)
+            out[r["week_ending"]] = {"d": r["week_ending"], **{k: best(k) for k in ICI}}
     return [out[d] for d in sorted(out)]
 
 
