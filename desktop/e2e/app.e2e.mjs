@@ -1630,6 +1630,19 @@ try {
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
 
+  // ---- new issues (Khalid, Dec 30 03:24 UTC "Keep adding all the features from Bloomberg that my system dont have yet"): bond deals from SEC term sheets ----
+  { const href = '/new-issues.html';
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes('/new-issues.html') ? x : null; }, 60000, 1000);
+    const js = "(function(){if(document.body.getAttribute('data-ni-ready')!=='1')return '';return JSON.stringify({deals:document.querySelectorAll('#ni-deals tr[data-ni-t]').length,months:document.querySelectorAll('#ni-months rect[data-ni-month]').length,years:document.querySelectorAll('#ni-years tbody tr').length,sectors:document.querySelectorAll('#ni-heat tbody tr').length})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('new issues draw in the app: recent deals, months since 2006, every year and the sector heat map', !!v && v.deals >= 3 && v.months >= 200 && v.years >= 20 && v.sectors >= 5, v || (st && st.title));
+    await sleep(1500);
+    await windowShot('19k21-new-issues');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
+
   // ---- opportunity finder (Khalid, Dec 17 "build all of them", methods 1-7): the menu entry opens the page drawn, S&P 500 first ----
   { const href = '/opportunity-finder.html';
     const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);

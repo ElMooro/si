@@ -555,6 +555,8 @@
     { id: "WASDE", n: "What USDA changed this month · world crop revisions, US balance sheets", g: "Global macro", href: "/crops.html#s-rev" },
     { id: "WETR", n: "Weather · US heating and cooling days against normal, NOAA's next week, every winter since 1996", g: "Global macro", href: "/weather.html" },
     { id: "HDD", n: "Gas heating days and the natural gas price · cold months since 1997", g: "Global macro", href: "/weather.html#s-gas" },
+    { id: "NIM", n: "New issues · bond deals of S&P 500 companies from their SEC term sheets: size, coupon, spread, ratings", g: "Rates, credit & plumbing", href: "/new-issues.html" },
+    { id: "NI", n: "New bond deal filings month by month since 2006 and by sector", g: "Rates, credit & plumbing", href: "/new-issues.html#s-months" },
     { id: "EXCH", n: "Market hours · which of 26 exchanges are open now, next open and close, the next 24 hours", g: "Market", href: "/market-hours.html" },
     { id: "CDR", n: "Exchange holidays · closures and early closes coming, every exchange's holiday list", g: "Market", href: "/market-hours.html#s-coming" },
     { id: "TZ", n: "World clock · local time in every market city", g: "Market", href: "/market-hours.html#s-clock" },
