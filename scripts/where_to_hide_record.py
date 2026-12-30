@@ -470,8 +470,12 @@ def cost_of(rows):
     full = [x for x in years if len(x) == 4]
     good, bad = [x for x in full if x[3] >= 10], [x for x in full if x[3] < 0]
     n = len(rows) / 12
+    late = [x for x in rows if x[0] >= "2011-01"]
+    grown = [1.0, 1.0, 1.0]
+    for _, *v in late:
+        grown = [x * (1 + z) for x, z in zip(grown, v)]
     avg = lambda z: [C.r(sum(x[k] for x in z) / len(z)) if z else None for k in (1, 2, 3)]  # noqa: E731
-    return {"years": years, "line": line, "sum": {"from": rows[0][0], "to": rows[-1][0], "ann": [C.r(100 * ((x / 100) ** (1 / n) - 1)) for x in g], "worst": [C.r(100 * x) for x in worst], "good": avg(good), "n_good": len(good), "bad": avg(bad), "n_bad": len(bad)}}
+    return {"years": years, "line": line, "sum": {"from": rows[0][0], "to": rows[-1][0], "ann": [C.r(100 * ((x / 100) ** (1 / n) - 1)) for x in g], "late": [C.r(100 * (x ** (12 / len(late)) - 1)) if late else None for x in grown], "worst": [C.r(100 * x) for x in worst], "good": avg(good), "n_good": len(good), "bad": avg(bad), "n_bad": len(bad)}}
 
 
 def choose(test, cs):
