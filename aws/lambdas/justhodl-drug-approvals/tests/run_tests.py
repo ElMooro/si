@@ -21,6 +21,12 @@ APPS = [
     {"application_number": "ANDA210000", "sponsor_name": "TEVA", "products": [{"brand_name": "GENERIC", "active_ingredients": [{"name": "X"}]}],
      "submissions": [{"submission_type": "ORIG", "submission_status": "AP", "submission_status_date": "20261115"},
                      {"submission_type": "ORIG", "submission_status": "TA", "submission_status_date": "20261116"}]},
+    {"application_number": "BLA125320", "sponsor_name": "AMGEN", "products": [{"brand_name": "PROLIA", "active_ingredients": [{"name": "DENOSUMAB"}]}],
+     "submissions": [{"submission_type": "ORIG", "submission_status": "AP", "submission_status_date": "20100601"}]},
+    {"application_number": "BLA761471", "sponsor_name": "DR REDDYS", "products": [{"brand_name": "SYBDENSI", "active_ingredients": [{"name": "DENOSUMAB-BCFI"}]}],
+     "submissions": [{"submission_type": "ORIG", "submission_status": "AP", "submission_status_date": "20261204"}]},
+    {"application_number": "BLA761499", "sponsor_name": "AMGEN", "products": [{"brand_name": "PROLIA FAST", "active_ingredients": [{"name": "DENOSUMAB AND HYALURONIDASE-ABCD"}]}],
+     "submissions": [{"submission_type": "ORIG", "submission_status": "AP", "submission_status_date": "20261205"}]},
     {"application_number": "NDA100001", "sponsor_name": "MERCK KGAA", "products": [{"brand_name": "OLD"}],
      "submissions": [{"submission_type": "ORIG", "submission_status": "AP", "submission_status_date": "19900101", "submission_class_code": "TYPE 1"}]},
 ]
@@ -32,8 +38,9 @@ def t_kinds_and_owners():
     assert B.ticker_of("ABBVIE", MEM) == ""                    # not in this members list
     evs = B.events(APPS, MEM)
     kinds = [(e["date"], e["kind"]) for e in evs]
-    assert kinds == [("1990-01-01", "novel"), ("2025-10-20", "novel"), ("2026-11-05", "novel"), ("2026-11-10", "biosimilar"),
-                     ("2026-11-15", "generic"), ("2026-12-01", "new_use")], kinds
+    assert kinds == [("1990-01-01", "novel"), ("2010-06-01", "novel"), ("2025-10-20", "novel"), ("2026-11-05", "novel"), ("2026-11-10", "biosimilar"),
+                     ("2026-11-15", "generic"), ("2026-12-01", "new_use"), ("2026-12-04", "biosimilar")], kinds   # Sybdensi copies Prolia; Amgen's own new form left out
+    assert B.base_name("Denosumab-bcfi") == "denosumab" and B.base_name("AMIVANTAMAB AND HYALURONIDASE-LPUJ") == "amivantamab"
     z = [e for e in evs if e["brand"] == "Zepbound"][0]
     assert z["ticker"] == "LLY" and z["ingredient"] == "Tirzepatide" and z["cls"] == "GLP-1 Receptor Agonist" and z["priority"]
     assert [e for e in evs if e["brand"] == "Bigmab"][0]["ingredient"] == "Bigmab-Xyz"
@@ -44,7 +51,7 @@ def t_years_months_companies():
     ys = B.years(evs, TODAY)
     assert ys[0][0] == 1985 and ys[-1][0] == 2026
     y26 = ys[-1]
-    assert y26[1:7] == [1, 0, 100.0, 1, 1, 1] and y26[7] == 0, y26          # 2025 had one (a biologic)
+    assert y26[1:7] == [1, 0, 100.0, 1, 1, 2] and y26[7] == 0, y26          # 2025 had one (a biologic); two biosimilars in 2026
     assert ys[-2][1:3] == [1, 1]
     assert B.to_date(evs, TODAY) == (1, 1)
     m = B.months(evs, TODAY, n=3)
@@ -53,7 +60,7 @@ def t_years_months_companies():
     assert [c["t"] for c in co] == ["LLY", "PFE"] and co[0]["novel_1y"] == 1 and co[0]["uses_1y"] == 1 and co[0]["last_brand"] == "Zepbound"
     assert co[1]["novel_1y"] == 0 and co[1]["novel_5y"] == 1
     rec = B.recent(evs, TODAY)
-    assert [r[2] for r in rec] == ["Zepbound", "Copymab", "Zepbound"], rec   # new use, biosimilar, new medicine; the generic left out
+    assert [r[2] for r in rec] == ["Sybdensi", "Zepbound", "Copymab", "Zepbound"], rec   # new use, biosimilar, new medicine; the generic left out
     assert B.classes(evs, TODAY) == [("GLP-1 Receptor Agonist", 1)]
 
 

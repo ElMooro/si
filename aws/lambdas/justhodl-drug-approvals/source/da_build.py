@@ -60,8 +60,37 @@ def kind_of(app_no, sub):
     return None
 
 
+def base_name(ingredient):
+    """the molecule a product carries, without a biologic's four-letter suffix or an added hyaluronidase ("denosumab-bcfi" -> "denosumab")"""
+    s = str(ingredient or "").lower().split(",")[0]
+    s = re.sub(r"\s+and\s+hyaluronidase.*$", "", s).strip()
+    s = re.sub(r"-[a-z]{4}$", "", s)
+    return s.strip()
+
+
+def first_seen(apps):
+    """{molecule: (first approval date, sponsor)} over every original approval of a new drug or biologic application"""
+    out = {}
+    for a in apps:
+        if str(a.get("application_number") or "")[:3].upper() not in ("NDA", "BLA"):
+            continue
+        prods = a.get("products") or []
+        names = [i.get("name") for p in prods for i in (p.get("active_ingredients") or []) if i.get("name")] or (a.get("openfda") or {}).get("generic_name") or []
+        for s in a.get("submissions") or []:
+            if str(s.get("submission_type")).upper() == "ORIG" and str(s.get("submission_status")).upper() == "AP":
+                d = ymd(s.get("submission_status_date"))
+                for n in names[:1]:
+                    b = base_name(n)
+                    if b and d and (b not in out or d < out[b][0]):
+                        out[b] = (d, str(a.get("sponsor_name") or "").upper())
+    return out
+
+
 def events(apps, members):
-    """[{date, kind, app, sponsor, ticker, brand, ingredient, cls, priority}] for every approval that matters, oldest first"""
+    """[{date, kind, app, sponsor, ticker, brand, ingredient, cls, priority}] for every approval that matters, oldest first. A biologic
+    whose molecule was approved before is not a new medicine: a copy by another company counts as a biosimilar (the FDA's file does
+    not always class them so), the same company's new form as neither."""
+    seen = first_seen(apps)
     out = []
     for a in apps:
         app_no = a.get("application_number")
@@ -73,10 +102,16 @@ def events(apps, members):
         if not ingr:
             ingr = [(of.get("generic_name") or [""])[0].title()]
         tk = ticker_of(a.get("sponsor_name"), members)
+        names = [i.get("name") for p in prods for i in (p.get("active_ingredients") or []) if i.get("name")] or of.get("generic_name") or []
+        base = base_name(names[0]) if names else ""
         for s in a.get("submissions") or []:
             k = kind_of(app_no, s)
             d = ymd(s.get("submission_status_date"))
             if not k or not d:
+                continue
+            if k == "novel" and str(app_no or "").upper().startswith("BLA") and base in seen and seen[base][0] < d:
+                k = "biosimilar" if seen[base][1] != str(a.get("sponsor_name") or "").upper() else "other"
+            if k == "other":
                 continue
             out.append({"date": d.isoformat(), "kind": k, "app": app_no, "sponsor": (a.get("sponsor_name") or "").title(), "ticker": tk,
                         "brand": brand.title(), "ingredient": ", ".join(x for x in ingr if x)[:120], "cls": cls,
