@@ -382,7 +382,7 @@ class MacroData {
       ["flows:ici-mmf/total","All money market funds · assets (ICI weekly)","$B"], ["flows:ici-mmf/government","Government money market funds (ICI)","$B"],
       ["flows:ici-mmf/prime","Prime money market funds (ICI)","$B"], ["flows:ici-mmf/institutional","Institutional money market funds (ICI)","$B"],
       ["WRMFNS","Retail money market funds · assets (weekly)","$B"], ["RMFSL","Retail money market funds · assets (monthly)","$B"],
-      ["MMMFFAQ027S","All money market funds · total assets (Z.1)","$M"], ["MMMFTAQ027S","All money market funds · net flow (Z.1)","$M"],
+      ["MMMFFAQ027S","All money market funds · total assets (Z.1)","$M"], ["MMMFTAQ027S","All money market funds · net flow, seasonally adjusted yearly rate (Z.1)","$M"],
       ["ofr:MMF-MMF_RP_OA_TOT-M","MMF investments in repo (OFR)","$"], ["ofr:MMF-MMF_BRA_TOT-M","MMF investments in bank assets (OFR)","$"],
       ["flows:ici-mmf/retail","Retail money market funds · assets (ICI weekly)","$B","L"], ["flows:ici-mmf/tax_exempt","Tax-exempt money market funds · assets (ICI weekly)","$B","L"],
       ["ofr:MMF-MMF_TOT-M","Money market funds · total investments (OFR, monthly)","$","L"], ["ofr:MMF-MMF_T_TOT-M","MMF investments in US Treasuries (OFR)","$","L"],

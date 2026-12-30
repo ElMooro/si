@@ -248,6 +248,9 @@ body.jh-ws-page .new-wl-modal { position: fixed; }
              # 2026-12-16: heat maps of every line on the Fed holdings and ICE BofA desks (jh-fred-heat.js, engine justhodl-fred-desk-heat)
              "soma": ('<script src="/jh-fred-heat.js?v=20261217"></script>\n',
                       "\n    try { if (window.JHFredHeat) JHFredHeat.mount(window, 'soma'); } catch (e) {}"),
+             # 2026-12-30: money in and out of money market funds, above everything else on Inflows & outflows (jh-money-funds.js, engine justhodl-money-fund-flows)
+             "flows": ('<script src="/jh-money-funds.js?v=20261230"></script>\n',
+                       "\n    try { if (window.JHMoneyFunds) JHMoneyFunds.mount(window); } catch (e) {}"),
              "bofa": ('<script src="/jh-fred-heat.js?v=20261217"></script>\n',
                       "\n    try { if (window.JHFredHeat) JHFredHeat.mount(window, 'bofa'); } catch (e) {}")}
 
@@ -260,6 +263,7 @@ body.jh-ws-page .new-wl-modal { position: fixed; }
         third = {"heatmap": ("/inflows-outflows.html", "Inflows &amp; outflows"), "macro": ("/inflows-outflows.html", "Inflows &amp; outflows"), "flows": ("/universe-heatmap.html", "Universe Heatmap"),
                  "dollar": ("/ice-bofa-indices.html", "ICE BofA"), "soma": ("/ice-bofa-indices.html", "ICE BofA"), "bofa": ("/securities-held-outright.html", "Held outright")}[which]
         more = {"dollar": '\n    <a href="/em-baskets.html">Emerging &amp; frontier baskets</a>',
+                "flows": '\n    <a href="/institutional-money.html?tab=flows">ETF inflows and outflows</a>',
                 "soma": '\n    <a href="/fed-buying.html">Fed Treasury buying: today, totals, plan</a>\n    <a href="/treasury-buyers.html">Fed weekly Treasury buying</a>'}.get(which, "")
         return f'''<!DOCTYPE html>
 <html lang="en">

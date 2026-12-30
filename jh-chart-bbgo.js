@@ -232,6 +232,7 @@
     { id: "SMOV", n: "What the big managers share · overlap, stock by stock", g: "Smart money & flows", href: "/institutional-money.html?tab=whales" },
     { id: "WHAL", n: "Whales · what the big names hold, buy and sell", g: "Smart money & flows", href: "/institutional-money.html?tab=whales" },
     { id: "ETFF", n: "ETF inflows and outflows · money in and out of every fund", g: "Smart money & flows", href: "/institutional-money.html?tab=flows" },
+    { id: "MMFL", n: "Money market fund inflows and outflows · week, month, quarter and year, S&P 500 beside it", g: "Smart money & flows", href: "/inflows-outflows.html#jh-mmf" },
     { id: "INOUT", n: "Inflows and outflows · across asset classes", g: "Smart money & flows", href: "/inflows-outflows.html" },
     { id: "MFLW", n: "Global money flow desk · where money is flowing in and out", g: "Smart money & flows", href: "/global-flow-desk.html" },
     { id: "FCON", n: "Flow confluence · where flows agree", g: "Smart money & flows", href: "/flow-confluence.html" },

@@ -1208,6 +1208,19 @@ try {
     await windowShot('19j4-fed-money');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
+  // ---- ETF and money market fund inflows and outflows (Khalid, Dec 30: "I cant find the engine and page for etfs inflows and outflows"): both open from the menu and draw ----
+  for (const [href, shot, js, name, good] of [
+    ['/institutional-money.html?tab=flows', '19j5-etf-flows', "(function(){var t=document.querySelector('main')||document.body,s=t.innerText||'';return /ETF/.test(s)&&/1 day|1D|5 days|20 days/i.test(s)?JSON.stringify({title:document.title,said:s.slice(0,900),url:location.search}):''})()", 'ETF inflows and outflows opens on its flows tab in the app', (v) => /tab=flows/.test(v.url)],
+    ['/inflows-outflows.html#jh-mmf', '19j6-money-funds', "(function(){var b=document.getElementById('jh-mmf');if(!b||b.getAttribute('data-mf-ready')!=='1')return '';return JSON.stringify({first:document.querySelector('main').firstElementChild.id,big:b.querySelector('.mf-big').innerText,bars:b.querySelectorAll('#jh-mmf-chart rect').length,spx:b.querySelectorAll('#jh-mmf-chart [data-line=spx]').length,rows:b.querySelectorAll('.mf-scroll')[0].querySelectorAll('tbody tr').length,top:b.querySelector('tbody th').innerText,cards:!!document.getElementById('macro-modal'),wide:b.scrollWidth-b.clientWidth})})()", 'Money market fund flows draw first on the page in the app, the S&P 500 on top, the old cards kept', (v) => v.first === 'jh-mmf' && v.bars > 100 && v.spx === 1 && v.rows === 7 && /S&P 500/.test(v.top) && v.cards && v.wide <= 1]]) {
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find((y) => y.id === s.active); return x && !x.loading && x.url.includes(href.split(/[?#]/)[0]) ? x : null; }, 40000, 700);
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 60000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check(name, !!v && good(v), v || (st && st.title));
+    await sleep(1500);
+    await windowShot(shot);
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
   // ---- world yield curves (Khalid, Dec 23): the page under the Yield curves icon draws in the app, each line with its history ----
   { const href = '/world-curves.html';
     const macro = (indexFull.sections.find(s => s.id === 'rates') || { items: [] }).items.map(i => i.href);

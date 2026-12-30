@@ -177,6 +177,7 @@ def test_the_documents():
     assert [r[0] for r in hist["w"]] == sorted({r[0] for r in hist["w"]})
     y = {r[0]: r for r in doc["yearly"]}
     assert y["2025"][1] == 36 and y["2025"][3] == 30 and y["2025"][4] == 6 and y["2026"][3] == 2 and y["2026"][6] == 10 and y["2026"][5] == 11 and y["2000"][3] is None
+    assert doc["new_money"] == {"m": "2026-10", "all": {"month": 1.0, "before": 0.0, "ytd": 2.0, "ytd_before": 5.0}}                 # billions, like everything else
     assert hist["q"][-1] == ["2026-Q4", 6, 6, 0, 0, hist["m"][-1][7], "flow", False]
     assert doc["test"]["holds"] in (True, False) and len(doc["test"]["spans"]) == 2 and all(len(o["periods"]) == 2 for o in doc["test"]["spans"])
     assert all(x["after"] is None or x["m"] <= "2025-12" for x in doc["spikes"]["in"] + doc["spikes"]["out"])

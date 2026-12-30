@@ -32,7 +32,7 @@ from datetime import datetime, timezone
 import mf_build as B
 import mf_read as R
 
-ENGINE, VERSION = "justhodl-money-fund-flows", "1.0.0"
+ENGINE, VERSION = "justhodl-money-fund-flows", "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC, HIST, BANK = "data/money-fund-flows.json", "data/money-fund-flows/history.json", "money-fund-flows-bank/v1/"
 FILES, FEED, SPX = "data/warm/sec-datasets/manifest.json", "data/ici-fund-flows.json", "data/quant-tools/spx.json"
@@ -143,9 +143,10 @@ def documents(by_month, ser, feed, more, spx, now, notes, src):
     brd = B.board(weekly, monthly, ici, ser, spx)
     last = max(filed)
     rel = (more or {}).get("release")
+    new = {"m": rel["m"], **{k: {n: B.r2(v) for n, v in rel[k].items()} for k in ("all", "taxable", "tax_exempt") if k in rel}} if rel else None
     doc = {
         "engine": ENGINE, "version": VERSION, "generated_at": now.isoformat(timespec="seconds"), "unit": "billions of dollars",
-        "board": brd, "reading": B.reading(weekly, monthly, brd), "new_money": rel,
+        "board": brd, "reading": B.reading(weekly, monthly, brd), "new_money": new,
         "filed": {"month": last, "funds": filed[last]["funds"], "silent": filed[last]["silent"], "est": round(100 * filed[last]["est"], 1), "replaced": repair["replaced"], "check": B.against_fed(filed, ser)},
         "test": B.test(monthly, spx) if spx else None, "spikes": B.spikes(monthly, spx) if spx else None,
         "yearly": [r for r in yearly if r[0] >= "1984"],
