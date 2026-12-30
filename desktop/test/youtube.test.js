@@ -78,7 +78,6 @@ test('how many stand open at once goes by the memory that is free, and by whethe
   const at = (g, a) => new VideoQueue({ videos: {}, log: () => {}, exec: () => null, freeGb: () => g, away: () => a }).lanes();
   assert.deepEqual([at(.3, true), at(.4, true), at(1.5, true), at(.4, false), at(1, false), at(4, false)], [1, 2, 3, 1, 2, 3]);
 });
-test('the coding practice makes room while a list is at work, and has the computer back when nothing is left', async () => {
-  const a = queue(), says = []; a.q.videos.claim = (on) => says.push(on); await a.q.look(); assert.deepEqual(says, [true], 'not given back between two looks');
-  for (let i = 0; i < 3; i++) await a.q.look(); assert.deepEqual(says, [true, false]); assert.match(a.q.last ? 'ok' : '', /ok/);
+test('his coding practice goes on beside a list: on his laptop 52 videos came in in 26 minutes with it at work (2026-12-30)', async () => {
+  const a = queue(), says = []; a.q.videos.claim = (on) => says.push(on); for (let i = 0; i < 4; i++) await a.q.look(); assert.deepEqual(says, []); assert.ok(a.q.last && a.q.last.many === 1);
 });
