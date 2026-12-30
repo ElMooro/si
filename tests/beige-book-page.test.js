@@ -21,7 +21,7 @@ const DOC = {
 
 test('tiles: newest report, tone with its rank, change on a year, recession words, warmest and coolest district', () => {
   const t = B.tiles(DOC);
-  assert.match(t, /November 2026/); assert.match(t, /\+12\.3/); assert.match(t, /18th pct since 1970/); assert.match(t, /-9\.4/);
+  assert.match(t, /November 2026/); assert.match(t, /\+12\.3/); assert.match(t, /18th pct since 1970/); assert.equal(B.ord(53), "53rd"); assert.equal(B.ord(11), "11th"); assert.equal(B.ord(21.4), "21st"); assert.match(t, /-9\.4/);
   assert.match(t, />7</); assert.match(t, /Boston <small>\+20\.5/); assert.match(t, /New York <small>-8\.0/);
 });
 

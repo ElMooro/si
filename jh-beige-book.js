@@ -12,11 +12,12 @@
     var a = Math.min(1, Math.abs(v) / 60) * 0.55 + 0.08;
     return v >= 0 ? "rgba(47,191,113," + a.toFixed(2) + ")" : "rgba(255,92,108," + a.toFixed(2) + ")";
   }
+  function ord(n) { n = Math.round(n); var t = n % 100, u = n % 10; return n + (t >= 11 && t <= 13 ? "th" : u === 1 ? "st" : u === 2 ? "nd" : u === 3 ? "rd" : "th"); }
   function mlabel(m) { var M = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]; return M[+m.slice(5, 7) - 1] + " " + m.slice(0, 4); }
 
   function tiles(doc) {
     var l = doc.latest || {}, ds = (doc.districts || []).filter(function (r) { return r[2] != null; }).slice().sort(function (a, b) { return b[2] - a[2]; });
-    var t = [["Newest report", esc(l.label || "–")], ["National tone", f1(l.tone) + " <small>" + (l.pct == null ? "" : Math.round(l.pct) + "th pct since 1970") + "</small>"],
+    var t = [["Newest report", esc(l.label || "–")], ["National tone", f1(l.tone) + " <small>" + (l.pct == null ? "" : ord(l.pct) + " pct since 1970") + "</small>"],
       ["Change on a year", chg(l.chg_1y)], ["Mentions of recession", String(l.recession == null ? "–" : l.recession)], ["Mentions of uncertainty", String(l.uncertain == null ? "–" : l.uncertain)],
       ["Warmest district", ds[0] ? esc(ds[0][1]) + " <small>" + f1(ds[0][2]) + "</small>" : "–"], ["Coolest district", ds.length ? esc(ds[ds.length - 1][1]) + " <small>" + f1(ds[ds.length - 1][2]) + "</small>" : "–"]];
     return t.map(function (x) { return "<div class='bb-tile'><div class='bb-k'>" + esc(x[0]) + "</div><div class='bb-v'>" + x[1] + "</div></div>"; }).join("");
@@ -64,7 +65,7 @@
     return "<table class='bb-t bb-heat' data-bb-dist='1'><thead><tr><th class='l'>District</th><th>Tone</th><th>Change on last report</th><th>Change on a year</th><th>Rank in own record</th>" +
       topics.map(function (t) { return "<th>" + esc(t[1]) + "</th>"; }).join("") + "</tr></thead><tbody>" +
       (doc.districts || []).map(function (r) {
-        return "<tr data-bb-d='" + esc(r[0]) + "'><td class='l'><b>" + esc(r[1]) + "</b></td><td style='background:" + heat(r[2]) + "'>" + f1(r[2]) + "</td><td>" + chg(r[3]) + "</td><td>" + chg(r[4]) + "</td><td>" + (r[5] == null ? "–" : Math.round(r[5]) + "th pct") + "</td>" +
+        return "<tr data-bb-d='" + esc(r[0]) + "'><td class='l'><b>" + esc(r[1]) + "</b></td><td style='background:" + heat(r[2]) + "'>" + f1(r[2]) + "</td><td>" + chg(r[3]) + "</td><td>" + chg(r[4]) + "</td><td>" + (r[5] == null ? "–" : ord(r[5]) + " pct") + "</td>" +
           topics.map(function (t) { var v = (r[6] || {})[t[0]]; return "<td style='background:" + heat(v) + "'>" + f1(v) + "</td>"; }).join("") + "</tr>";
       }).join("") + "</tbody></table>";
   }
@@ -117,7 +118,7 @@
     }).catch(function (e) { $("bb-status").textContent = "Could not read the Beige Book scores (" + e.message + ")."; body.setAttribute("data-bb-ready", "error"); });
   }
 
-  var api = { mount: mount, tiles: tiles, bands: bands, lineSvg: lineSvg, districtsHtml: districtsHtml, testHtml: testHtml };
+  var api = { mount: mount, ord: ord, tiles: tiles, bands: bands, lineSvg: lineSvg, districtsHtml: districtsHtml, testHtml: testHtml };
   root.JHBeigeBook = api;
   if (typeof module === "object" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : this);
