@@ -464,7 +464,7 @@ def long_series(o, today, old, px, truth, mended, log):
     ice.update({"pink:" + k: v for k, v in pink.items()})
     need = sorted({s for t in W.THINGS for s in t["long"] if not s.startswith(("ice:", "pink:"))} | {t["bm"] for t in W.THINGS if t["bm"]})
     bank = (old or {}).get("m") or {}
-    fresh = old and old.get("v") == 2 and (today - datetime.fromisoformat(old["at"]).date()).days < 1
+    fresh = old and old.get("v") == 3 and (today - datetime.fromisoformat(old["at"]).date()).days < 1
 
     def one(s):
         if s in truth:                                                  # an ETF: the whole line at once, held against the bank
@@ -486,7 +486,7 @@ def long_series(o, today, old, px, truth, mended, log):
         got = dict(v for v in each(one, need, 16) if v and v[1])
         bank = {**bank, **got}
         log("long histories: %d of %d read" % (len(got), len(need)))
-    return {"at": today.isoformat(), "v": 2, "m": bank}, ice
+    return {"at": today.isoformat(), "v": 3, "m": bank}, ice
 
 
 # ------------------------------------------------------------------------------------------------ the run
