@@ -2906,6 +2906,13 @@
    "sha256": "30dfeb45641c12e32c6bf773fc3ad0743d5ec5503161fa8d64f7f8c7e7fd91da",
    "status": "success"
   },
+  "aws/ops/pending/ops_15060_energy_map_refineries.py": {
+   "commit": "ed15361649c07669d01e4285e1f7412fc1eeedb7",
+   "recorded_at": "2026-12-30T17:42:55Z",
+   "run_id": "52803776835",
+   "sha256": "2f9e3de2c64fb9dabeeb5d770be759e6cf39a3231a43613ee7fbf99e980cf2c9",
+   "status": "success"
+  },
   "aws/ops/pending/ops_15061_energy_map_refineries_rerun.py": {
    "commit": "feb8b0abaed32cbaeae40ea45ac848fc639ab18f",
    "recorded_at": "2026-12-30T10:14:47Z",
@@ -3142,6 +3149,13 @@
    "recorded_at": "2026-12-30T17:33:49Z",
    "run_id": "52801666170",
    "sha256": "def30b65719c26df80cc0af373676ad512e76470a896097aa3a96b3182ba25f2",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15096_drought_terms.py": {
+   "commit": "ed15361649c07669d01e4285e1f7412fc1eeedb7",
+   "recorded_at": "2026-12-30T17:38:11Z",
+   "run_id": "52803776835",
+   "sha256": "1c3208bba0b7da366f7511df5d061fa419a781ccbdf8d4fe2adf990ac3ade7ea",
    "status": "success"
   },
   "aws/ops/pending/ops_16000_sign_in_lock_survey.py": {
