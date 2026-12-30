@@ -27,7 +27,7 @@ import urllib.request
 import cb_build as B
 
 ENGINE = "justhodl-company-book"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/company-book.json"
 SYM = "data/company-book/t/%s.json"

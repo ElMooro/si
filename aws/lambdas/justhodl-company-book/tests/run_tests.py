@@ -72,6 +72,8 @@ def test_pay_finds_the_chief_executive_and_keeps_sec_links_only():
     assert p["ceo"] == [[2024, 8000000], [2025, 10000000]]
     board = B.ceo_pay_board([{"t": "X", "name": "X Co", "pay": p}])
     assert board[0]["change"] == 25.0 and board[0]["stock_share"] == 80.0
+    tiny = B.pay_rows([{"year": 2025, "nameAndPosition": "A CEO", "total": 5e6}, {"year": 2024, "nameAndPosition": "A CEO", "total": 1}])
+    assert B.ceo_pay_board([{"t": "Y", "pay": tiny}])[0]["change"] is None
 
 
 def test_listings_split_ahead_and_past():

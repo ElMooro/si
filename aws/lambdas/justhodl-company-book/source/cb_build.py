@@ -221,7 +221,8 @@ def ceo_pay_board(companies, n=30):
         ceo = next((p for p in ppl if p.get("ceo")), None)
         if ceo and ceo.get("total"):
             hist = (c.get("pay") or {}).get("ceo") or []
-            prev = hist[-2][1] if len(hist) >= 2 else None
+            prev = hist[-2][1] if len(hist) >= 2 and hist[-2][0] == (c.get("pay") or {}).get("year", 0) - 1 else None
+            prev = prev if prev and prev >= 1e5 else None      # a token salary the year before makes a change meaningless
             rows.append({"t": c["t"], "name": c.get("name"), "who": ceo["who"], "year": (c.get("pay") or {}).get("year"), "total": ceo["total"],
                          "stock_share": round(100.0 * ((ceo.get("stock") or 0) + (ceo.get("options") or 0)) / ceo["total"], 1) if ceo["total"] else None,
                          "change": round((ceo["total"] / prev - 1) * 100, 1) if prev else None})
