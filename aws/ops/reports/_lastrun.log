@@ -1,63 +1,37 @@
-executing-against: ea4ed7223bf05d9e1bc1e84046f97e77cd3bc071
-[15:40:41] not deployed yet (ResourceNotFoundException)
-[15:41:01] not deployed yet (ResourceNotFoundException)
-[15:55:04] log: 1997-05: only 0 districts readable, kept for the next run
-[15:55:04] log: 1997-03: only 0 districts readable, kept for the next run
-[15:55:04] log: 1997-01: only 0 districts readable, kept for the next run
-[15:55:04] log: 1996-12: only 0 districts readable, kept for the next run
-[15:55:04] log: banked now 194, in all 194 of 488
-[15:55:04] log: recession months 695, S&P 500 months 239 (from 2007-02)
-[15:55:04] log: wrote 18013 bytes in 822.6 s
-[15:55:04] log: REPORT RequestId: c44430ee-b139-49b9-a011-009842064623	Duration: 822628.01 ms	Billed Duration: 822792 ms	Memory Size: 1024 MB	Max Memory Used: 117 MB	Init Duration: 163.80 ms	
-[15:55:04] run 1 in 823 s: {"engine": "justhodl-beige-book", "version": "1.0.0", "ok": true, "known": 488, "scored": 194, "read_now": 194, "left": 294, "doc_bytes": 18013, "elapsed_seconds": 822.6}
-[16:09:20] log: 1996-12: only 0 districts readable, kept for the next run
-[16:09:20] log: 1996-10: only 0 districts readable, kept for the next run
-[16:09:20] log: 1996-03: only 8 districts readable, kept for the next run
-[16:09:20] log: 1996-01: only 1 districts readable, kept for the next run
-[16:09:20] log: banked now 208, in all 402 of 488
-[16:09:20] log: recession months 695, S&P 500 months 239 (from 2007-02)
-[16:09:20] log: wrote 33666 bytes in 855.9 s
-[16:09:20] log: REPORT RequestId: 1a05e54a-c599-4493-a71f-7201ec59befa	Duration: 855939.69 ms	Billed Duration: 855940 ms	Memory Size: 1024 MB	Max Memory Used: 120 MB	
-[16:09:20] run 2 in 856 s: {"engine": "justhodl-beige-book", "version": "1.0.0", "ok": true, "known": 488, "scored": 402, "read_now": 208, "left": 86, "doc_bytes": 33666, "elapsed_seconds": 855.9}
-[16:15:00] log: 1996-12: only 0 districts readable, kept for the next run
-[16:15:00] log: 1996-10: only 0 districts readable, kept for the next run
-[16:15:00] log: 1996-03: only 8 districts readable, kept for the next run
-[16:15:00] log: 1996-01: only 1 districts readable, kept for the next run
-[16:15:00] log: banked now 38, in all 440 of 488
-[16:15:00] log: recession months 695, S&P 500 months 239 (from 2007-02)
-[16:15:00] log: wrote 36331 bytes in 339.5 s
-[16:15:00] log: REPORT RequestId: 583824a0-e649-4514-99ab-b55014bc506a	Duration: 339551.84 ms	Billed Duration: 339552 ms	Memory Size: 1024 MB	Max Memory Used: 122 MB	
-[16:15:00] run 3 in 340 s: {"engine": "justhodl-beige-book", "version": "1.0.0", "ok": true, "known": 488, "scored": 440, "read_now": 38, "left": 48, "doc_bytes": 36331, "elapsed_seconds": 339.5}
-[16:18:41] log: 1996-12: only 0 districts readable, kept for the next run
-[16:18:41] log: 1996-10: only 0 districts readable, kept for the next run
-[16:18:41] log: 1996-03: only 8 districts readable, kept for the next run
-[16:18:41] log: 1996-01: only 1 districts readable, kept for the next run
-[16:18:41] log: banked now 0, in all 440 of 488
-[16:18:41] log: recession months 695, S&P 500 months 239 (from 2007-02)
-[16:18:41] log: wrote 36328 bytes in 221.1 s
-[16:18:41] log: REPORT RequestId: 6c907950-7a90-4918-b3cb-8e737c98493d	Duration: 221097.62 ms	Billed Duration: 221098 ms	Memory Size: 1024 MB	Max Memory Used: 122 MB	
-[16:18:41] run 4 in 221 s: {"engine": "justhodl-beige-book", "version": "1.0.0", "ok": true, "known": 488, "scored": 440, "read_now": 0, "left": 48, "doc_bytes": 36328, "elapsed_seconds": 221.1}
-[16:18:41] read: The November 2026 Beige Book reads middling: tone +38.6 on a scale of -100 to +100, warmer than 53% of the reports before it since 1970, +29.4 on a year. Since 2006, a recession began within a year after 6% of the weakest fifth of reports, against 11% after the rest.
-[16:18:41] latest {'m': '2026-11', 'label': 'November 2026', 'tone': 38.6, 'pct': 53.3, 'chg_1y': 29.4, 'topics': {'labor': 62.3, 'prices': 49.8, 'consumer': 36.0, 'manufacturing': 48.0, 'realestate': -18.9, 'banking': 27.6, 'energy': 23.4}, 'recession': 0, 'uncertain': 37, 'summary': 63.0, 'n': 12}
-[16:18:41] coverage {'reports_known': 488, 'reports_scored': 440, 'first': '1970-05', 'last': '2026-11', 'read_now': 0, 'left_to_read': 48}
-[16:18:41] test {"early": {"from": "1971-03", "to": "2005-11", "low_reports": 49, "other_reports": 215, "recession_after_low": 67, "recession_after_other": 12, "spx6_after_low": null, "spx6_up_after_low": null, "spx6_after_other": null, "spx6_up_after_other": null, "spx_n_low": 0, "spx_n_other": 0}, "late": {"from": "2006-01", "to": "2026-11", "low_reports": 29, "other_reports": 137, "recession_after_low": 6, "recession_after_other": 11, "spx6_after_low": 4.2, "spx6_up_after_low": 72, "spx6_after_other": 5.2, "spx6_up_after_other": 75, "spx_n_low": 29, "spx_n_other": 124}, "warns_of_recession": false, "low_beats_for_stocks": false}
-[16:18:41] district ['bo', 'Boston', 22.5, -12.5, -12.5, 29.8]
-[16:18:41] district ['ny', 'New York', 41.0, -7.5, 34.3, 64.5]
-[16:18:41] district ['ph', 'Philadelphia', 42.4, -3.3, 49.5, 47.6]
-[16:18:41] district ['cl', 'Cleveland', 58.2, -1.2, 41.8, 78.0]
-[16:18:41] district ['ri', 'Richmond', 45.1, -4.9, 15.9, 54.8]
-[16:18:41] district ['at', 'Atlanta', 52.0, -2.5, 37.7, 69.0]
-[16:18:41] district ['ch', 'Chicago', 29.4, -11.0, -7.4, 42.0]
-[16:18:41] district ['sl', 'St. Louis', 44.6, -2.1, 46.6, 62.9]
-[16:18:41] district ['mi', 'Minneapolis', 46.4, 17.6, 32.1, 68.0]
-[16:18:41] district ['kc', 'Kansas City', 27.6, -4.5, 27.6, 33.1]
-[16:18:41] district ['da', 'Dallas', 37.3, -6.0, 68.4, 54.7]
-[16:18:41] district ['sf', 'San Francisco', 16.3, 41.9, 18.6, 32.3]
-[16:18:41] series 440: first [['1970-05', -0.8, None, None, 13, 4, 32.0, 4.2, -43.3, -16.7, 30.0, -0.7, 25.0], ['1970-06', -9.5, None, None, 6, 7, -11.9, 1.0, -13.0, -34.4, -39.4, -20.0, 50.0]]
-[16:18:41] weakest reports [('1980-05', -43.9), ('2009-01', -43.0), ('2009-03', -42.3), ('2020-04', -41.2), ('2008-12', -40.8), ('2020-05', -35.5), ('2009-04', -28.0), ('2008-10', -27.7), ('1981-12', -23.9), ('1974-12', -21.9), ('1981-11', -20.6), ('1980-04', -20.2)]
-[16:18:41] strongest reports [('2021-06', 76.0), ('1973-01', 73.4), ('1972-08', 73.3), ('2021-04', 72.8), ('2021-07', 72.7), ('1972-11', 72.4), ('2021-12', 71.2), ('2004-06', 70.6)]
-[16:18:41] last 10 [('2025-10', 18.6, 22.8), ('2025-11', 9.2, 15.3), ('2026-01', 20.9, 25.7), ('2026-03', 30.0, 37.9), ('2026-04', 42.6, 62.4), ('2026-06', 44.1, 66.2), ('2026-07', 46.7, 70.2), ('2026-09', 45.3, 68.2), ('2026-10', 38.2, 52.7), ('2026-11', 38.6, 53.3)]
-[16:18:41] ✗ beige book: 440 reports scored, 48 left
+executing-against: 92c2fe3ada96e399d5203a284830de426cadb791
+[16:44:40] ✗ beige book 1.0.1 not deployed
 
-→ Report written to aws/ops/reports/latest/ops_15090_beige_first.md
-❌ OPS-FAIL: aws/ops/pending/ops_15090_beige_first.py
+→ Report written to aws/ops/reports/latest/ops_15091_beige_fix_proof.md
+❌ OPS-FAIL: aws/ops/pending/ops_15091_beige_fix_proof.py
+[16:44:40] KEYS ['alerts', 'anomalies', 'brake_step', 'cadence', 'cap_at_stage', 'caps', 'ce', 'fast_fuse', 'fuse', 'guardrails', 'last', 'ledger', 'meter', 'month', 'observations', 'released', 's3_live', 'stage', 'stage_since', 'storage', 'suppress_until', 'updated_at', 'version']
+[16:44:40] stage = "NORMAL"
+[16:44:40] month = "2026-12"
+[16:44:40] ce = {"at": "2026-12-30T14:07:37.839134+00:00", "daily": {"2026-12-01": 8.9045, "2026-12-02": 5.2849, "2026-12-03": 5.2134, "2026-12-04": 6.1826, "2026-12-05": 5.8339, "2026-12-06": 5.7075, "2026-12-07": 7.1076, "2026-12-08": 7.2222, "2026-12-09": 7.4576, "2026-12-10": 8.0868, "2026-12-11": 9.8995, "2026-12-12": 12.5695, "2026-12-13": 12.4288, "2026-12-14": 11.3583, "2026-12-15": 13.9076, "2026-12-16": 15.4078, "2026-12-17": 13.7676, "2026-12-18": 14.8799, "2026-12-19": 11.8165, "2026-12-20": 11.2862, "2026-12-21": 11.2344, "2026-12-22": 16.7165, "2026-12-23": 14.7038, "2026-12-24": 22.1216, "2026-12-25": 22.3967, "2026-12-26": 12.5798, "2026-12-27": 9.3969, "2026-12-28": 10.5154, "2026-12-29": 8.9228, "2026-12-30": 1.3908}, "month": "2026-12", "mtd": 324.3014, "persistent_by_day": {"2026-12-22
+[16:44:40] updated_at = "2026-12-30T16:07:37.813239+00:00"
+[16:44:40] CONTROL keys ['brake_always', 'cadence_exempt', 'cap_overrides', 'engine_cap_notes', 'engine_caps', 'exempt_functions', 'exempt_prefixes', 'fuse_interval_h', 'mode', 'mode_set_at', 'mode_set_by', 'thresholds', 'written_at', 'written_by']; mode enforce; caps {"cap_overrides": {}, "engine_cap_notes": {}, "engine_caps": {}}
+[16:44:41] COST EXPLORER month to date: [{"TimePeriod": {"Start": "2026-12-01", "End": "2026-12-30"}, "Total": {"UnblendedCost": {"Amount": "322.9105269966", "Unit": "USD"}}, "Groups": [], "Estimated": true}]
+[16:44:42] COST EXPLORER rest of month forecast: {"Amount": "344.0366585173922", "Unit": "USD"}
+[16:44:42] ✅ spend read
+
+→ Report written to aws/ops/reports/latest/ops_15033_spend_read.md
+[16:44:42] OK stable/revenue-product-segmentation AAPL rows 17 first {"symbol": "AAPL", "fiscalYear": 2026, "period": "FY", "reportedCurrency": "USD", "date": "2026-09-26", "data": {"Mac": 37929000000, "Service": 123301000000, "Wearables, Home and Accessories": 35577000000, "iPad": 27929000000, "iPhone": 254098000000}}
+[16:44:42] OK stable/revenue-product-segmentation JNJ rows 15 first {"symbol": "JNJ", "fiscalYear": 2025, "period": "FY", "reportedCurrency": "USD", "date": "2025-12-28", "data": {"Innovative Medicine": 60401000000, "MedTech": 33792000000}}
+[16:44:43] OK stable/revenue-geographic-segmentation AAPL rows 17 first {"symbol": "AAPL", "fiscalYear": 2026, "period": "FY", "reportedCurrency": "USD", "date": "2026-09-26", "data": {"Americas Segment": 198083000000, "Europe Segment": 127604000000, "Greater China Segment": 82378000000, "Japan Segment": 30908000000, "Rest of Asia Pacific Segment": 39861000000}}
+[16:44:43] OK stable/revenue-geographic-segmentation JNJ rows 16 first {"symbol": "JNJ", "fiscalYear": 2025, "period": "FY", "reportedCurrency": "USD", "date": "2025-12-28", "data": {"Asia-Pacific, Africa": 14031000000, "Europe": 21535000000, "UNITED STATES": 53752000000, "Western Hemisphere, excluding U.S.": 4875000000}}
+[16:44:43] OK stable/revenue-product-segmentation AAPL rows 47 first {"symbol": "AAPL", "fiscalYear": 2026, "period": "Q4", "reportedCurrency": "USD", "date": "2026-09-26", "data": {"Mac": 10792000000, "Service": 31573000000, "Wearables, Home and Accessories": 8300000000, "iPad": 6229000000, "iPhone": 57583000000}}
+[16:44:43] OK stable/revenue-product-segmentation JNJ rows 65 first {"symbol": "JNJ", "fiscalYear": 2026, "period": "Q3", "reportedCurrency": "USD", "date": "2026-09-27", "data": {"Innovative Medicine": 16757000000, "MedTech": 8642000000}}
+[16:44:43] OK stable/key-executives AAPL rows 11 first {"title": "CEO & Director", "name": "John Ternus", "pay": null, "currencyPay": "USD", "gender": "male", "yearBorn": 1976, "titleSince": null, "active": true}
+[16:44:44] OK stable/key-executives JNJ rows 11 first {"title": "Chief Scientific Officer", "name": "Peter G. Schulam", "pay": null, "currencyPay": "USD", "gender": "male", "yearBorn": null, "titleSince": null, "active": true}
+[16:44:44] OK stable/governance-executive-compensation AAPL rows 339 first {"cik": "0000320193", "symbol": "AAPL", "companyName": "Apple Inc.", "filingDate": "2026-01-08", "acceptedDate": "2026-01-08 16:31:36", "nameAndPosition": "Kevan Parekh Senior Vice President, Chief Financial Officer", "year": 2025, "salary": 891519, "bonus": 0, "stockAward": 18433135, "optionAward": 0, "incentivePlanCompensation": 3120317, "allOtherCompensation": 22338, "total": 22467309, "link": "https://www.sec.gov/Archives/edgar/data/320193/000130817926000008/0001308179-26-000008-index.htm"}
+[16:44:44] OK stable/governance-executive-compensation JNJ rows 267 first {"cik": "0000200406", "symbol": "JNJ", "companyName": "Johnson & Johnson", "filingDate": "2026-03-11", "acceptedDate": "2026-03-11 06:13:23", "nameAndPosition": "T. Schmid EVP, WWC, MedTech", "year": 2025, "salary": 942308, "bonus": 0, "stockAward": 3422473, "optionAward": 1349998, "incentivePlanCompensation": 1507800, "allOtherCompensation": 2114186, "total": 9336765, "link": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000063/0000200406-26-000063-index.htm"}
+[16:44:45] OK stable/executive-compensation-benchmark  rows 382 first {"industryTitle": "ABRASIVE, ASBESTOS & MISC NONMETALLIC MINERAL PRODS", "year": 2024, "averageCompensation": 784407.5555555555}
+[16:44:45] OK stable/profile AAPL rows 1 first {"symbol": "AAPL", "price": 340.07, "marketCap": 4941965254000, "beta": 1.071, "lastDividend": 1.07, "range": "243.42-360.83", "change": -3.33, "changePercentage": -0.96971, "volume": 6401352, "averageVolume": 43096476, "companyName": "Apple Inc.", "currency": "USD", "cik": "0000320193", "isin": "US0378331005", "cusip": "037833100", "exchangeFullName": "NASDAQ Global Select", "exchange": "NASDAQ", "industry": "Consumer Electronics", "website": "https://www.apple.com", "description": "Apple Inc. 
+[16:44:45] OK stable/profile JNJ rows 1 first {"symbol": "JNJ", "price": 258.4642, "marketCap": 622203522053, "beta": 0.235, "lastDividend": 5.32, "range": "200.91-290.25", "change": -1.3358, "changePercentage": -0.51416, "volume": 684768.4405, "averageVolume": 7376761, "companyName": "Johnson & Johnson", "currency": "USD", "cik": "0000200406", "isin": "US4781601046", "cusip": "478160104", "exchangeFullName": "New York Stock Exchange", "exchange": "NYSE", "industry": "Drug Manufacturers - General", "website": "https://www.jnj.com", "descrip
+[16:44:45] OK stable/ipos-calendar  rows 65 first {"symbol": "GLTK", "date": "2026-12-29", "daa": "2026-12-29T05:00:00.000Z", "company": "GlobalTech Corp.", "exchange": "NASDAQ", "actions": "Expected", "shares": null, "priceRange": null, "dealSize": null, "marketCap": null}
+[16:44:45] OK stable/ipos-prospectus  rows 98 first {"symbol": "ELPW", "acceptedDate": "2026-12-29", "filingDate": "2026-12-29", "ipoDate": "2024-11-21", "cik": "0002015691", "pricePublicPerShare": 0.78, "pricePublicTotal": 8000000, "discountsAndCommissionsPerShare": 0.05, "discountsAndCommissionsTotal": 560000, "proceedsBeforeExpensesPerShare": 0.72, "proceedsBeforeExpensesTotal": 7440000, "form": "F-1", "url": "https://www.sec.gov/Archives/edgar/data/2015691/000149315226058548/formf-1.htm"}
+[16:44:46] OK stable/dividends-calendar  rows 4000 first {"symbol": "3234.T", "date": "2027-01-29", "recordDate": "2027-01-31", "paymentDate": "2027-01-29", "declarationDate": "", "adjDividend": 3100, "dividend": 3100, "yield": 5.467372134038801, "frequency": "Semi-Annual"}
+[16:44:46] OK stable/ratings-historical AAPL rows 5 first {"symbol": "AAPL", "date": "2026-12-29", "rating": "B", "overallScore": 3, "discountedCashFlowScore": 3, "returnOnEquityScore": 5, "returnOnAssetsScore": 5, "debtToEquityScore": 1, "priceToEarningsScore": 2, "priceToBookScore": 1}
+[16:44:46] OK stable/ratings-historical JNJ rows 5 first {"symbol": "JNJ", "date": "2026-12-29", "rating": "B+", "overallScore": 3, "discountedCashFlowScore": 4, "returnOnEquityScore": 5, "returnOnAssetsScore": 5, "debtToEquityScore": 2, "priceToEarningsScore": 1, "priceToBookScore": 1}
+[16:44:46] ✅ probe done
+
+→ Report written to aws/ops/reports/latest/ops_15035_fmp_company_probe.md
