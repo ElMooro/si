@@ -610,8 +610,7 @@ def moves_docs(client, daily, spx_rows, stock_rows, raw, stock_out, themes_out, 
         lines = dict(pool.map(line, sorted({e for th in THEMES for e in th["etfs"]})))
     members, abroad, belongs = {}, {}, {}
     for th in THEMES:
-        members[th["id"]], abroad[th["id"]] = M.theme_members(th, lines, {**listed, **{M.canon(k): {"name": None} for k in daily if k not in listed and "=" not in k and "^" not in k
-                                                                                     and daily[k] and daily[k][-1][0] == at["now"]}})
+        members[th["id"]], abroad[th["id"]] = M.theme_members(th, lines, {**{k: {"name": n} for k, n in M.OTC.items()}, **listed})
         for t in members[th["id"]]:
             belongs.setdefault(t, []).append(th["id"])
     etf_set = [M.canon(e) for th in THEMES for e in th["etfs"]]
@@ -708,7 +707,7 @@ def moves_docs(client, daily, spx_rows, stock_rows, raw, stock_out, themes_out, 
         d = listed.get(t) or {}
         heat, parts = (own["heat"], own["pillars"]) if own else M.heat_of(r["raw"], sticks, W)
         s = stock_rows.get(t) or stock_rows.get(t.replace(".", "-")) or {}
-        stocks[t] = {"name": d.get("name") or (own or {}).get("name") or s.get("n") or next((members[i][t][0] for i in belongs.get(t, ()) if members[i][t][0]), None),
+        stocks[t] = {"name": d.get("name") or M.OTC.get(t) or (own or {}).get("name") or s.get("n") or next((members[i][t][0] for i in belongs.get(t, ()) if members[i][t][0]), None),
                      "heat": heat, "parts": parts, "chg": round(pv_now[t] - pv_ago[t], 1) if t in pv_now and t in pv_ago else None,
                      "cap": d.get("mcap") or s.get("cap"), "dollars": r["dollars"], "held": d.get("why") == "pinned", "ch": r["ch"]}
     try:
@@ -719,9 +718,12 @@ def moves_docs(client, daily, spx_rows, stock_rows, raw, stock_out, themes_out, 
     book, since = M.runs(book, at["now"], hot["list"])
     generated = datetime.now(timezone.utc).isoformat(timespec="seconds")
     meta = {"engine": ENGINE, "version": VERSION, "as_of": at["now"], "at": {k: at.get(k) for k in M.KEYS}, "generated_at": generated}
+    held = [f for f in BENCH["funds"] if came[f]["flow"][2] is not None and came[f]["aum"]]      # Vanguard's share count covers every share class, not the ETF: no reading
+    whole = sum(f.get("aum") or 0 for f in fund_rows.values() if f.get("current"))
+    cover = [round(100.0 * sum(f.get("aum") or 0 for f in fund_rows.values() if f.get("current") and f.get(k) is not None) / whole) if whole else None for k in ("w1", "w5", "w20", "w60")]
     bch = {"name": "S&P 500", "t": BENCH["fund"], "ch": [M.changes([(d, c, 0) for d, c, _ in spx], at).get(k) for k in M.KEYS],
-           "funds": BENCH["funds"], "flow": [sum(came[f]["flow"][i] for f in BENCH["funds"]) if all(came[f]["flow"][i] is not None for f in BENCH["funds"]) else None for i in range(5)],
-           "aum": _r0(sum(came[f]["aum"] or 0 for f in BENCH["funds"])) if all(came[f]["aum"] for f in BENCH["funds"]) else None}
+           "funds": held, "flow": [sum(came[f]["flow"][i] for f in held) if held and all(came[f]["flow"][i] is not None for f in held) else None for i in range(5)],
+           "aum": _r0(sum(came[f]["aum"] or 0 for f in held)) if held else None}
     funds = {t: r for t, r in got.items() if t in etf_set}
     compared, agreed = sum(r["n"] for r in got.values()), sum(r["ok"] for r in got.values())
     moves = {**meta, "bench": bch, "columns": ["name", "d", "w", "m", "q", "y", "cap", "close", "blank", "flow", "press", "retail"],
@@ -730,7 +732,7 @@ def moves_docs(client, daily, spx_rows, stock_rows, raw, stock_out, themes_out, 
                       [_r0(stocks[t]["cap"] if t in stocks else came[t]["aum"]) or None, round(r["close"], 4), "".join(r["blank"]) or None] +
                       ([r["through"], r["press"], retail.get(t)] if t in stocks else [M.money(came[t]["flow"]), None, retail.get(t)])
                       for t, r in sorted(got.items()) if t in belongs or t in funds},
-             "flow_sessions": [n for _, n in M.FLOW_WINDOWS], "retail_as_of": retail_day,
+             "flow_sessions": [n for _, n in M.FLOW_WINDOWS], "flow_cover": cover, "retail_as_of": retail_day,
              "flow_days": {t: [came[t]["as_of"], came[t]["n"], came[t]["src"]] for t in funds},
              "themes": {th["id"]: {"funds": [M.canon(e) for e in th["etfs"] if M.canon(e) in funds],
                                    "stocks": sorted((t for t in members[th["id"]] if t in got), key=lambda t: -(stocks[t]["cap"] or 0)),

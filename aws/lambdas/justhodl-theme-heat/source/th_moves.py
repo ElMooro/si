@@ -23,6 +23,8 @@ import th_build as B
 WINDOWS = (("d", 1), ("w", 5), ("m", 21), ("q", 63), ("y", 252))
 KEYS = tuple(k for k, _ in WINDOWS)
 FLOW_WINDOWS = (("d", 1), ("w", 5), ("m", 20), ("q", 60), ("y", 252))      # the ETF universe's own windows, a session or three short of the price windows
+OTC = {"ABBNY": "ABB (over the counter)", "FANUY": "Fanuc (over the counter)", "LYSDY": "Lynas Rare Earths (over the counter)", "NTDOY": "Nintendo (over the counter)",
+       "PCRFY": "Panasonic (over the counter)", "TCEHY": "Tencent (over the counter)"}      # basket names no exchange lists: from the engine's own bars
 TAIL = 330                    # sessions read of a name: a year and its attention window, a month back
 SLACK = 5                     # calendar days a name's last trade may trail the day a window starts on
 STEP = 3.0                    # a one-day step beyond 3-to-1 is looked at: a crash (heavily traded) or a share count nobody recorded
