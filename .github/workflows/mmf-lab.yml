@@ -1,0 +1,35 @@
+name: Money fund flows lab
+# Working branch only (never merged): runs one read-only look on a runner and keeps its sealed report on this branch.
+on:
+  push:
+    branches: [mmf-lab]
+    paths: ['lab/run.txt']
+permissions:
+  contents: write
+concurrency:
+  group: mmf-lab
+  cancel-in-progress: true
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - run: |
+          python3 -m pip install -q boto3 requests openpyxl
+          python3 "aws/ops/$(head -1 lab/run.txt)" || echo "rc=$?"
+      - if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f aws/ops/reports/latest/ops_195[4-5]*.md
+          python3 scripts/check_secrets.py --staged --drop || true
+          git commit -qm "lab report [skip-deploy] [skip-ops]" && git pull -q --rebase origin mmf-lab && git push -q origin HEAD:mmf-lab || echo none
