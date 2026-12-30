@@ -18,6 +18,7 @@ with sync_playwright() as p:
         c=b.new_context(viewport={"width":w,"height":h},device_scale_factor=1); pg=c.new_page(); errs=[]
         pg.on("pageerror",lambda e:errs.append(str(e))); pg.on("console",lambda m:errs.append(m.text) if m.type=="error" else None)
         pg.route("**/quotes?**",quotes)
+        for z in ("jh-design","jh-nav-drawer","sidebar"): pg.route("**/"+z+".js*",lambda r:r.fulfill(status=200,content_type="text/javascript",body=""))
         pg.goto("http://127.0.0.1:8123/explosive.html"+(sys.argv[1] if len(sys.argv)>1 else ""),wait_until="domcontentloaded")
         for i in range(40):
             if pg.evaluate("document.body.getAttribute('data-xp-ready')||document.body.getAttribute('data-xp-error')"): break
