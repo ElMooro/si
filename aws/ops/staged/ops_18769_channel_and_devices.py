@@ -59,11 +59,12 @@ def main():
             rep.log("   states: %s; reasons: %s; longest %d min, all together %.1f hours" % (dict(Counter(v["state"] for v in it)), dict(Counter("another language, held" if v["why"].startswith("It came in another language") else "no English text" if "no English text" in v["why"] else (re.search(KNOWN, v["why"]) or ["other"])[0] for v in it if v.get("why"))), max([v["seconds"] for v in it] or [0]) / 60, sum(v["seconds"] for v in it) / 3600))
         V = q.get("videos", [])
         w = q.get("work") or {}
+        rep.log("work kept: %s; next: %s videos, pause %s, reads %d lists; to listen to: %d" % ({a: b for a, b in w.items() if a not in ("id", "pc")}, (q.get("next") or {}).get("n"), (q.get("next") or {}).get("pause"), len((q.get("next") or {}).get("read") or []), len((q.get("todo") or {}).get("ear") or [])))
         rep.log("sound check at work: %s %s, %s, heard %s of %s s" % (w.get("stage"), w.get("why"), ago(w.get("at")), w.get("heard"), w.get("length")))
         rep.log("videos in his brain: %s, single links waiting: %d %s" % (q.get("total", len(V)), len(q.get("queue", [])), [(x.get("kind"), x.get("tries")) for x in q.get("queue", [])]))
         for v in V[:30]:
             n = ask(R + "?id=" + v["id"], tok)
-            rep.log("   saved %s%s: %d min, %s words, %s, %s lines, notes %s, check level %s doubts %s" % (ago(v["saved"]), " (list)" if v.get("from") else "", v["seconds"] / 60, v.get("words"), "listened" if v["how"] == "listened" else "automatic captions" if v["auto"] else "channel's captions", len(n.get("lines", [])), v.get("parts"), (v.get("check") or {}).get("level"), (v.get("check") or {}).get("doubts")))
+            rep.log("   saved %s%s: %d min, %s words, %s, %s lines, notes %s, check level %s doubts %s" % (ago(v["saved"]), " (list)" if v.get("from") else "", v["seconds"] / 60, v.get("words"), "listened" if v["how"] == "listened" else "automatic captions" if v["auto"] else "channel's captions", len(n.get("lines", [])), v.get("parts"), (v.get("check") or {}).get("level"), (v.get("check") or {}).get("doubts")) + ", looked at %s, tries %s, %s" % (ago((v.get("check") or {}).get("at")), (v.get("check") or {}).get("tries"), (n.get("video", {}).get("check") or {}).get("why", "")))
         notes = [n for n in ask(P + "/brain", tok).get("notes", []) if n.get("kind") == "video"] or [n for n in ask(R + "?notes=0", tok).get("notes", [])]
         first = [n["text"].split("\n")[0] == (n.get("about") or {}).get("title") for n in notes]
         rep.log("video notes: %d of %d videos, title is the first line in %d" % (len(notes), len({n["video"] for n in notes}), sum(first)))
