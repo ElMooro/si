@@ -211,6 +211,12 @@ def years_between(a, b):
     return (int(b[:4]) - int(a[:4])) + (int(b[5:7]) - int(a[5:7])) / 12.0 + (int(b[8:10]) - int(a[8:10])) / 365.0
 
 
+def of_all_it_owns(x):
+    """a filing states every line against net assets, so a fund that borrows adds to 140 percent: turned into parts of all it owns, as funds publish it"""
+    own = sum(v for k, v in x.items() if k.startswith("np:") and k not in ("np:cash", "np:deriv", "np:dmbond"))
+    return {k: v * 100.0 / own for k, v in x.items()} if own > 104 else dict(x)
+
+
 def xray(zf, rating, by_cusip, by_name, themes, progress=lambda m: None):
     """-> (funds {id: {...,"x": {exposure: pct}}}, private [{"name","funds":[[id,pct]],"value"}])
     rating {cusip: tier}; by_cusip {cusip: (ticker, sector, industry)}; by_name {namekey: (ticker, sector, industry, country)};
@@ -319,7 +325,7 @@ def xray(zf, rating, by_cusip, by_name, themes, progress=lambda m: None):
     for acc, f in funds.items():
         f = dict(f)
         f.pop("acc")
-        f["x"] = {k: round(v, 2) for k, v in X[acc].items() if v >= 0.05}
+        f["x"] = {k: round(v, 2) for k, v in of_all_it_owns(X[acc]).items() if v >= 0.05}
         out[f["id"]] = f
     pv = []
     for q in priv.values():

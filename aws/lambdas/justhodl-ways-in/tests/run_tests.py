@@ -119,6 +119,12 @@ def test_todays_board_and_lists():
     assert [x["id"] for x in ls] == ["steadyup", "turning", "dip"] and all(len(x["ids"]) <= 5 for x in ls)
 
 
+def test_a_fund_that_borrows_is_counted_against_all_it_owns():
+    x = X.of_all_it_owns({"np:corp": 110.0, "np:loan": 30.0, "np:cash": 5.0, "np:dmbond": 20.0, "r:CCC": 19.6})
+    assert abs(x["r:CCC"] - 14.0) < 1e-9 and abs(x["np:corp"] + x["np:loan"] - 100) < 1e-9
+    assert X.of_all_it_owns({"np:stock": 99.0, "np:cash": 9.0}) == {"np:stock": 99.0, "np:cash": 9.0}
+
+
 def test_a_class_with_no_fee_is_not_one_he_can_buy():
     cost = {"C1": (0.0,), "C2": (0.70,), "C3": (0.45,)}
     c = X.retail_class([("C1", "Z Class", "AAAZX"), ("C2", "Investor Class", "AAAAX"), ("C3", "Institutional Class", "AAAIX")], cost)

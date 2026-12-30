@@ -36,7 +36,7 @@ import wi_things as W
 import wi_xray as X
 
 ENGINE = "justhodl-ways-in"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC, ONE, STATE = "data/ways-in.json", "data/ways-in/one.json", "data/ways-in/_state.json"
 THING = "data/ways-in/t/%s.json"
