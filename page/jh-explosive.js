@@ -21,9 +21,8 @@
   function day(s, yr) { return s ? MON[+s.slice(5, 7) - 1] + " " + (+s.slice(8, 10)) + (yr === false ? "" : ", " + s.slice(0, 4)) : "–"; }
   function iso(n) { return new Date(ZERO + n * DAY).toISOString().slice(0, 10); }
   function many(n, w) { return n.toLocaleString("en-US") + " " + w + (n === 1 ? "" : "s"); }
-  function nice(s) {                                     // names come in capitals
-    return String(s || "").replace(/\b(INC|CORP|CORPORATION|LTD|PLC|CO|COMPANY|HOLDINGS?|GROUP|LLC|LP|NV|SA|AG|TRUST|THE|CLASS [A-C])\b\.?/gi, function (x) { return x; }).replace(/[A-Z]{4,}/g, function (w) { return w.charAt(0) + w.slice(1).toLowerCase(); });
-  }
+  var SMALL = /^(INC|CORP|LTD|CO|NEW|ERA|RED|CAT|RUN|AIR|BIO|GAS|OIL|SUN|SEA|BAY|BIG|ONE|TWO|TOP|KEY|CAR|SKY|WEB|NET|LAB|FOR|AND|THE|OF|TO|IN|ON|UP|AT|BY|OLD|ALL|GO|FUND)$/;
+  function nice(s) { return String(s || "").replace(/[A-Z]+/g, function (w) { return w.length > 3 || SMALL.test(w) ? w.charAt(0) + w.slice(1).toLowerCase() : w; }); }      // names come in capitals
   function objects(doc) { return doc.rows.map(function (a) { var o = {}; doc.fields.forEach(function (f, i) { o[f] = a[i]; }); o.change = ok(o.year) && ok(o.year_ago) && o.year_n >= 3 && o.year_ago_n >= 3 ? o.year / o.year_ago - 1 : null; o.often = (o.pumps + o.dumps) * 252 / Math.max(60, o.sessions); return o; }); }
   function crc(s) { var c = -1, i, k; for (i = 0; i < s.length; i++) { c ^= s.charCodeAt(i); for (k = 0; k < 8; k++) c = c & 1 ? c >>> 1 ^ 0xEDB88320 : c >>> 1; } return (c ^ -1) >>> 0; }
   function median(a) { if (!a.length) return null; a = a.slice().sort(function (x, y) { return x - y; }); var n = a.length; return n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2; }
@@ -77,7 +76,7 @@
   function axis(v) { return v <= 0.12 ? 0.05 : v <= 0.3 ? 0.1 : v <= 0.7 ? 0.25 : v <= 1.6 ? 0.5 : v <= 4 ? 1 : v <= 12 ? 4 : 10; }
   /* every move of one name: a bar at its start, as tall as the move; a log scale, so a double and a half are the same height */
   function moves(list, W, H, from, to) {
-    var L = 46, R = 8, T = 10, B = 20, hi = 0.1, lo = -0.1;
+    var L = 58, R = 8, T = 10, B = 20, hi = 0.1, lo = -0.1;
     list.forEach(function (m) { var v = m[2] / 1000; if (v > hi) hi = v; if (v < lo) lo = v; });
     var a = Math.log(1 + hi) * 1.06, b = -Math.log(1 + Math.max(-0.985, lo)) * 1.06, Y = function (v) { return T + (H - T - B) * (a - Math.log(1 + v)) / (a + b); }, X = function (d) { return L + (W - L - R) * (d - from) / Math.max(1, to - from); }, g = "", s = axis(hi), v, y0, y1, y, step;
     for (v = s; v <= hi * 1.02; v += s) g += "<line class='g' x1='" + L + "' x2='" + (W - R) + "' y1='" + Y(v).toFixed(1) + "' y2='" + Y(v).toFixed(1) + "'/><text x='" + (L - 5) + "' y='" + (Y(v) + 4).toFixed(1) + "' text-anchor='end'>" + pct(v, 0) + "</text>";
@@ -125,11 +124,11 @@
     var word = { stock: "stock", etf: "fund", geared: "leveraged or inverse fund" }[kind], a = order(rows, "score")[0], out = [];
     if (!a) return "<p>No name here right now.</p>";
     if (size === "new") return "<p><b>" + many(rows.length, "name") + " here traded for less than a year, too short to rank.</b> Their numbers cover only the days since they were listed.</p>";
-    out.push("<b>" + esc(a.t) + " is the most explosive of " + many(rows.length, word) + (size === "trade" ? " that are easy to trade" : size === "big" ? " worth over $10 billion" : "") + ".</b> Its usual pump is " + pct(a.pump, 0) + " and its usual dump " + pct(a.dump, 0) + ".");
+    out.push("<b>" + esc(a.t) + " is the most explosive " + word + (size === "trade" ? " that is easy to trade" : size === "big" ? " worth over $10 billion" : "") + ".</b> Its usual pump is " + pct(a.pump, 0) + " and its usual dump " + pct(a.dump, 0) + ".");
     var u = moving(rows, 1, live).length, d = moving(rows, -1, live).length;
     out.push("Of the wilder half, " + u + " are pumping now and " + d + " are dumping.");
     var p = rec && rec.persistence && rec.persistence[kind === "etf" ? "etf" : "stock"], t = p && p.top && p.top.late;
-    if (t && kind !== "geared") out.push("Wild isn’t the same as good: since 2011 the wildest tenth made " + pct(t.mean) + " a year on average against " + pct(t.spx) + " for the S&amp;P 500, and the middle " + (kind === "etf" ? "fund " : "one ") + (t.middle < 0 ? "lost " + plain(t.middle) : "made " + plain(t.middle)) + ".");
+    if (t && kind !== "geared") out.push("Wild isn’t the same as good: since 2011 the wildest tenth made " + pct(t.mean, 1) + " a year on average against " + pct(t.spx, 1) + " for the S&amp;P 500, and the middle " + (kind === "etf" ? "fund " : "one ") + (t.middle < 0 ? "lost " + plain(t.middle) : "made " + plain(t.middle)) + ".");
     if (kind === "geared") out.push("These funds reset every day, so a choppy market wears them down even when the thing they follow ends flat.");
     if (kind === "stock" && size === "all") out.push("Many of these are tiny. Some of the biggest pumps here were pump-and-dump schemes that ended in a fall of 90% or more.");
     return out.map(function (x) { return "<p>" + x + "</p>"; }).join("");
@@ -137,7 +136,7 @@
   function testSay(p, kind) {
     var t = p.top.whole, m = p.mid.whole, l = p.top.late, w = kind === "etf" ? "funds" : "stocks", b = p.balance_again.whole;
     return "<p><b>Yes, explosive " + w + " stay explosive.</b> " + Math.round(100 * t.stay) + " of 100 were still among the wildest fifth a year later, where chance gives 20. Their biggest pump of the next year was " + pct(t.biggest_pump, 0) + " and their biggest dump " + pct(t.biggest_dump, 0) + ", against " + pct(m.biggest_pump, 0) + " and " + pct(m.biggest_dump, 0) + " for the middle of the market.</p>"
-      + "<p><b>No, holding them didn’t pay.</b> Since 2011 they made " + pct(l.mean) + " a year on average against " + pct(l.spx) + " for the S&amp;P 500. " + Math.round(100 * l.lost_half) + " of 100 lost more than half in a year, and " + Math.round(100 * l.doubled) + " of 100 doubled.</p>"
+      + "<p><b>No, holding them didn’t pay.</b> Since 2011 they made " + pct(l.mean, 1) + " a year on average against " + pct(l.spx, 1) + " for the S&amp;P 500. " + Math.round(100 * l.lost_half) + " of 100 lost more than half in a year, and " + Math.round(100 * l.doubled) + " of 100 doubled.</p>"
       + "<p>" + (Math.abs(b) < 0.15 ? "A name whose pumps ran further than its dumps didn’t keep doing so. So a big pump on record is no reason to expect more pumps than dumps." : "Names whose pumps ran further than their dumps tended to " + (b > 0 ? "do so again." : "do the opposite the year after.")) + "</p>";
   }
 
@@ -179,9 +178,9 @@
     }
     var HEAD = [["score", "Score"], ["", "Usual dump and pump"], ["dump", "Usual dump"], ["pump", "Usual pump"], ["", "Biggest dump<br>in 3 years"], ["", "Biggest pump<br>in 3 years"], ["often", "Moves a year"], ["change", "Size this year<br>against last"], ["", "Now"], ["", "Today"], ["", "Most to put in to<br>lose 1% in a dump"], ["cap", "Company value"]];
     function table() {
-      var a = order(sel(), S.size === "new" && S.sort === "score" ? "often" : S.sort), show = a.slice(0, S.n), max = Math.max(0.15, Math.min(1, Math.max.apply(null, show.map(function (r) { return Math.max(r.pump || 0, -r.dump || 0); }).concat(0.1))));
+      var a = order(sel(), S.size === "new" && S.sort === "score" ? "often" : S.sort), show = a.slice(0, S.n), max = Math.max(0.15, Math.min(0.6, Math.max.apply(null, show.map(function (r) { return Math.max(r.pump || 0, -r.dump || 0); }).concat(0.1))));
       chips("xp-sort", SORTS.filter(function (x) { return x[0] !== "cap" || S.kind === "stock"; }), S.sort, sort, "Sort by");
-      $("xp-list-n").textContent = many(a.length, "name") + ", the S&P 500 on top";
+      $("xp-list-n").textContent = S.size === "new" ? many(a.length, "name") + ", the S&P 500 on top" : many(a.length, "name") + " with three pumps and three dumps or more in three years, the S&P 500 on top";
       $("xp-table").innerHTML = "<table class='xp-t'><thead><tr><th class='n'>Name</th>" + HEAD.map(function (h) { return "<th" + (h[0] ? " data-k='" + h[0] + "'" + (h[0] === S.sort ? " class='on'" : "") : "") + ">" + h[1] + "</th>"; }).join("") + "</tr></thead><tbody>" + [byT.SPY].concat(show).map(function (r) { return row(r, max); }).join("") + "</tbody></table>";
       $("xp-table").onclick = function (e) { var h = e.target.closest("th[data-k]"); if (h) sort(h.getAttribute("data-k")); else open(e); };
       var m = $("xp-more"); m.hidden = a.length <= S.n; m.textContent = "Show " + Math.min(100, a.length - S.n) + " more"; m.onclick = function () { S.n += 100; table(); ask(); };
@@ -218,8 +217,8 @@
         h += "<div class='xp-tiles'><div><b>" + pc(r ? r.pump : median(up.map(function (m) { return m[2] / 1000; })), 0) + "</b>usual pump, best day after " + (len == null ? "–" : many(Math.round(len), "day")) + "</div><div><b>" + pc(r ? r.dump : median(dn.map(function (m) { return m[2] / 1000; })), 0) + "</b>usual dump, low after " + (dl == null ? "–" : many(Math.round(dl), "day")) + "</div><div><b>" + (sorted.length > 7 ? pct(q, 0) : "–") + "</b>1 pump in 4 ran further than this</div><div><b>" + (ok(z) ? (100 * Math.min(1, z)).toFixed(z < 0.0995 ? 1 : 0) + "%" : "–") + "</b>of your money at most, so a usual dump costs you 1%</div></div>";
         h += "<div class='xp-card' id='xp-mv'>" + moves(list, width(box), 300, from, end) + "</div>";
         var yrs = {}; list.forEach(function (m) { var y = iso(m[0]).slice(0, 4), o = yrs[y] || (yrs[y] = { u: [], d: [] }); (m[2] > 0 ? o.u : o.d).push(m[2] / 1000); });
-        var ys = Object.keys(yrs).sort().reverse(), av = function (o) { var a = o ? o.u.concat(o.d) : []; return a.length ? Math.exp(a.reduce(function (s, v) { return s + Math.abs(Math.log(1 + v)); }, 0) / a.length) - 1 : null; };
-        h += "<h3>Year by year</h3><div class='xp-scroll'><table class='xp-t'><thead><tr><th class='n'>Year</th><th>Pumps</th><th>Biggest pump</th><th>Dumps</th><th>Biggest dump</th><th>Average move</th><th>Change on a year</th></tr></thead><tbody>" + ys.map(function (y) { var o = yrs[y], a = av(o), b = av(yrs[+y - 1]); return "<tr><th class='n'>" + y + "</th><td>" + o.u.length + "</td><td>" + pc(o.u.length ? Math.max.apply(null, o.u) : null, 0) + "</td><td>" + o.d.length + "</td><td>" + pc(o.d.length ? Math.min.apply(null, o.d) : null, 0) + "</td><td>" + plain(a) + "</td><td>" + (ok(a) && ok(b) ? pct(a / b - 1, 0) : "–") + "</td></tr>"; }).join("") + "</tbody></table></div>";
+        var ys = Object.keys(yrs).sort().reverse(), av = function (o) { var a = o ? o.u.concat(o.d) : []; return median(a.map(Math.abs)); };
+        h += "<h3>Year by year</h3><div class='xp-scroll'><table class='xp-t'><thead><tr><th class='n'>Year</th><th>Pumps</th><th>Biggest pump</th><th>Dumps</th><th>Biggest dump</th><th>Usual move</th><th>Change on a year</th></tr></thead><tbody>" + ys.map(function (y) { var o = yrs[y], a = av(o), b = av(yrs[+y - 1]); return "<tr><th class='n'>" + y + "</th><td>" + o.u.length + "</td><td>" + pc(o.u.length ? Math.max.apply(null, o.u) : null, 0) + "</td><td>" + o.d.length + "</td><td>" + pc(o.d.length ? Math.min.apply(null, o.d) : null, 0) + "</td><td>" + plain(a) + "</td><td>" + (ok(a) && ok(b) ? pct(a / b - 1, 0) : "–") + "</td></tr>"; }).join("") + "</tbody></table></div>";
         box.innerHTML = h; box.setAttribute("data-one", t);
         hover($("xp-mv"), function (e) { var i = e.target.getAttribute && e.target.getAttribute("data-i"); if (i == null) return ""; var m = list[+i]; return "<b class='" + (m[2] > 0 ? "up" : "dn") + "'>" + (m[2] > 0 ? "Pump " : "Dump ") + pct(m[2] / 1000, 0) + "</b><br>" + day(iso(m[0])) + " to " + day(iso(m[1])) + (m[3] ? "<br>Still under way" : ""); });
       }).catch(function () { delete shards[n]; box.innerHTML = "<p class='xp-note'>The history didn’t load. Press Show to try again.</p>"; });
@@ -240,7 +239,7 @@
       $("xp-test-say").innerHTML = testSay(p, S.tk);
       $("xp-years").innerHTML = stay(p.years, inner($("xp-years")), 220);
       hover($("xp-years"), function (e) { var i = e.target.getAttribute && e.target.getAttribute("data-y"), y = i != null && p.years[+i]; return y ? "<b>" + y[0] + "</b><br>" + Math.round(100 * y[4]) + " of 100 stayed wild (" + y[1] + " names)<br>Average return " + pct(y[5]) + ", middle one " + pct(y[6]) + "<br>S&amp;P 500 " + pct(y[7]) : ""; });
-      var T = function (x, b, n, s) { return "<tr" + (b ? " class='sp'" : "") + "><th class='n'><b>" + n + "</b><small>" + s + "</small></th>" + (b ? "<td>–</td><td>–</td><td>–</td><td>" + pc(x.spx) + "</td><td>–</td><td>–</td><td>–</td><td>–</td>" : "<td>" + pc(x.biggest_pump, 0) + "</td><td>" + pc(x.biggest_dump, 0) + "</td><td>" + plain(x.both) + "</td><td>" + pc(x.mean) + "</td><td>" + pc(x.middle) + "</td><td>" + plain(x.lost_half) + "</td><td>" + plain(x.doubled) + "</td><td>" + plain(x.beat) + "</td>") + "</tr>"; };
+      var T = function (x, b, n, s) { return "<tr" + (b ? " class='sp'" : "") + "><th class='n'><b>" + n + "</b><small>" + s + "</small></th>" + (b ? "<td>–</td><td>–</td><td>–</td><td>" + pc(x.spx, 1) + "</td><td>–</td><td>–</td><td>–</td><td>–</td>" : "<td>" + pc(x.biggest_pump, 0) + "</td><td>" + pc(x.biggest_dump, 0) + "</td><td>" + plain(x.both) + "</td><td>" + pc(x.mean, 1) + "</td><td>" + pc(x.middle, 1) + "</td><td>" + plain(x.lost_half) + "</td><td>" + plain(x.doubled) + "</td><td>" + plain(x.beat) + "</td>") + "</tr>"; };
       $("xp-groups").innerHTML = "<table class='xp-t'><thead><tr><th class='n'>The year after, since 2011</th><th>Biggest pump</th><th>Biggest dump</th><th>Had both<br>+30% and −30%</th><th>Average return</th><th>Middle return</th><th>Lost over half</th><th>Doubled</th><th>Beat the<br>S&amp;P 500</th></tr></thead><tbody>" + T(p.top.late, 1, "S&amp;P 500", "the yardstick") + T(p.top.late, 0, "Wildest tenth", "top scores at year end") + T(p.mid.late, 0, "Middle", "the eight tenths between") + T(p.low.late, 0, "Calmest tenth", "lowest scores") + "</tbody></table>";
       var F = function (n, x, era) { var c = function (q) { q = x[q]; return "<td>" + (q ? pc(q.over) + "<small>" + (Math.abs(q.t) >= 2 ? "not luck" : "could be luck") + "</small>" : "–") + "</td>"; }; return "<tr><th class='n'><b>" + n + "</b><small>" + era + ", " + x.n.toLocaleString("en-US") + " times</small></th>" + c("week") + c("month") + c("quarter") + "<td>" + (x.month ? plain(x.month.won) : "–") + "</td></tr>"; };
       $("xp-follow").innerHTML = "<table class='xp-t'><thead><tr><th class='n'>Bought when</th><th>A week later</th><th>A month later</th><th>Three months later</th><th>Beat the S&amp;P 500<br>after a month</th></tr></thead><tbody>" + F("A pump starts", f.pump_early, "1999 to 2010") + F("A pump starts", f.pump_late, "since 2011") + F("A dump starts", f.dump_early, "1999 to 2010") + F("A dump starts", f.dump_late, "since 2011") + "</tbody></table>";
@@ -260,7 +259,7 @@
       for (var i = 0; i < want.length; i += 50) jobs.push(get(PROXY + "/quotes?tickers=" + encodeURIComponent(want.slice(i, i + 50).join(","))).catch(function () { return {}; }));
       return Promise.all(jobs).then(function (got) {
         var hit = 0; got.forEach(function (g) { var m = g.tickers || {}; Object.keys(m).forEach(function (t) { S.live[t] = today(m[t], doc.as_of); if (S.live[t] != null) hit++; }); });
-        D.body.setAttribute("data-xp-live", hit); if (hit) { table(); moved(); status(); }
+        D.body.setAttribute("data-xp-live", hit); if (hit) { $("xp-say").innerHTML = say(sel(), S.kind, S.size, S.live, rec); table(); moved(); status(); }
       });
     }
     function draw() { top(); table(); moved(); ask(); }
