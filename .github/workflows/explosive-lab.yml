@@ -26,5 +26,6 @@ jobs:
       - run: bash run.sh > out.txt 2>&1 || echo "EXIT $?" >> out.txt
       - run: |
           openssl cms -encrypt -aes256 -binary -outform PEM -in out.txt -out out.pem cert.pem
+          rm -f shots.pem; if ls shots/*.png >/dev/null 2>&1; then tar cf s.tar shots; openssl cms -encrypt -aes256 -binary -outform DER -in s.tar -out shots.pem cert.pem; fi
           git config user.name lab; git config user.email noreply@anthropic.com
-          git add -f out.pem; git commit -qm "[out] $GITHUB_RUN_NUMBER"; git push -q origin HEAD:explosive-lab
+          git add -f out.pem; if [ -f shots.pem ]; then git add -f shots.pem; else git rm -q --cached --ignore-unmatch shots.pem; fi; git commit -qm "[out] $GITHUB_RUN_NUMBER"; git push -q origin HEAD:explosive-lab
