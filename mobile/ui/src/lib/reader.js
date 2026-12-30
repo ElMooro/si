@@ -82,7 +82,7 @@ export async function start() {
   const job = { videos, early: true, took: new Set(), log: () => {}, call: async (m, body, query) => { const r = await ask(m, query, body); return { ok: r.status === 200, status: r.status, doc: r.doc }; },
     mine: () => job.call('GET', undefined, `?app=${me()}&kind=phone&en=1&v=${encodeURIComponent(info.version || '')}&did=${encodeURIComponent(get('tubeDid', ''))}`),
     // how fast is kept over a closed app: up to five in a row after a pause, and no faster by opening it again and again
-    rest: async () => { const p = pace(get('tubePace'), Date.now()), till = Date.now() + p.wait; while (mine === turn && !document.hidden && Date.now() < till) await sleep(Math.min(2000, Math.max(50, till - Date.now()))); if (mine === turn && !document.hidden) set('tubePace', p.keep); } };
+    rest: async () => { const p = pace(get('tubePace'), Date.now(), job.every), till = Date.now() + p.wait; while (mine === turn && !document.hidden && Date.now() < till) await sleep(Math.min(2000, Math.max(50, till - Date.now()))); if (mine === turn && !document.hidden) set('tubePace', p.keep); } };
   const missed = new Set();
   while (mine === turn) {
     let soon = false;

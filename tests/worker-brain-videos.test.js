@@ -128,7 +128,7 @@ test('his playlists come from Google with a key that is kept nowhere; a ticked o
 });
 test('a playlist from a link is read by his computer; a break is kept; what Google refuses is said in plain words', async () => {
   const env = { USER_DATA: kv() }; assert.equal((await put(env, { addlist: 'WL' })).status, 400); assert.equal((await put(env, { addlist: PL })).doc.lists[0].on, true);
-  assert.deepEqual((await ask(env, 'GET')).doc.next, { n: 0, items: [], pause: 0, read: [PL] });
+  assert.deepEqual((await ask(env, 'GET')).doc.next, { n: 0, items: [], pause: 0, every: 60000, read: [PL] });
   await put(env, { page: { id: PL, title: 'My list', items: [['ccccccccccc', 'One', 'Chan', 61], ['bad', 'x'], ['ccccccccccc', 'again']] } }); const g = (await ask(env, 'GET')).doc.next; assert.deepEqual([g.n, g.read], [1, []]);
   assert.deepEqual((await ask(env, 'GET', '', { now: () => 1000000 + 21 * 3600e3 })).doc.next.read, [PL], 'looked at again the next day');
   await put(env, { hold: { why: 'robot', ms: 3600e3 } }); assert.equal((await ask(env, 'GET')).doc.next.pause, 1000000 + 3600e3); assert.equal((await ask(env, 'GET', '', { now: () => 1000000 + 3601e3 })).doc.next.pause, 0);
@@ -270,4 +270,19 @@ test('fewer rows than YouTube counts: what was found before stays and the whole 
   await put(env, { page: { id, title: 'x', items: rows('f', 1, 200), all: 250 } }, at(1e9 + 8 * H)); assert.equal((await next(1e9 + 12 * H)).look.length, 0, 'the rest is private or deleted'); assert.ok((await next(1e9 + 30 * H)).look[0].known.length > 0);
   for (const [n, k] of [[1, 'private'], [2, 'load']]) await put(env, { failed: vid('f', n), kind: k, why: k }, at(1e9)); let d = (await ask(env, 'GET', '', { q: '?lists=1', ...at(1e9) })).doc; assert.deepEqual([d.lists[0].failed, d.lists[0].later, d.awake], [1, 1, false]); assert.equal(d.lists[0].whys.length, 2);
   assert.deepEqual(await put(env, { awake: true }).then((r) => r.doc.awake), true); d = (await put(env, { retry: id }, at(1e9))).doc; assert.deepEqual([d.lists[0].failed, d.lists[0].later, d.lists[0].left, d.awake], [0, 0, 200, true]); assert.equal((await put(env, { retry: 'PLnotthere1234' })).status, 400);
+});
+// Khalid, 2026-12-30: "Also what about extracting from more than 5 at the time"
+test('several at once: faster while all is well, two a minute at most, twice as slow at the first question, and never one twice or lost', async () => {
+  const m = await load(), { VideoQueue } = require('../desktop/src/main/videos.js'), env = { USER_DATA: kvList() }, id = 'PLlonglonglong1'; let clock = 1e12, p = null;
+  for (let i = 0; i < 10; i++) p = m.faster(p, clock); assert.equal(m.speedOf(p, clock).every, 48000); for (let i = 0; i < 200; i++) p = m.faster(p, clock); assert.equal(m.speedOf(p, clock).every, 30000);
+  p = m.slower(p, clock, true); assert.deepEqual([p.every, p.least], [60000, 45000]); for (let i = 0; i < 200; i++) p = m.faster(p, clock); assert.equal(p.every, 45000, 'not back to the speed that brought the question'); assert.equal(m.speedOf(p, clock + 15 * 86400e3).least, 30000); for (let i = 0; i < 9; i++) p = m.slower(p, clock, false); assert.equal(p.every, 300000);
+  await put(env, { addlist: id }, { now: () => clock }); await put(env, { page: { id, title: 'x', items: rows('f', 1, 100) } }, { now: () => clock });
+  const saves = [], many = { now: 0, most: 0 }; let bot = 0;
+  const q = new VideoQueue({ log: () => {}, exec: () => null, restMs: 0, freeGb: () => 4, version: '2.0.999', videos: { claim() {}, room: () => '', state: () => [{ low: true, over: false }], better: false, list: async () => ({ stage: 'done', title: 'x', items: rows('f', 1, 100) }),
+    read: async (v, o) => { assert.equal(o.beside, true); many.most = Math.max(many.most, ++many.now); await new Promise((r) => setTimeout(r, 1 + (v.charCodeAt(10) % 5) * 2)); many.now--; clock += 1000; if (saves.length > 50 && !bot) { bot = saves.length; return { stage: 'refused', kind: 'bot', why: 'YouTube asked.' }; }
+      return { stage: 'done', meta: { id: v, title: 'Title of ' + v, channel: 'C', published: '', seconds: 60 }, lang: 'en', auto: true, how: 'captions', segs: segs(5) }; } } });
+  let open = 0; q.call = async (me, b, query) => { if (b) assert.equal(++open, 1, 'one write after the other'); if (b && b.save) saves.push(b.save.id); await new Promise((r) => setTimeout(r, 1)); const r = await ask(env, me, b ? JSON.stringify(b) : '', { q: query || '', now: () => clock }); if (b) open--; return { ok: r.status === 200, status: r.status, doc: r.doc }; };
+  for (let i = 0; i < 12; i++) await q.look(); assert.equal(many.most, 3); assert.ok(saves.length >= bot && saves.length <= bot + 3, 'the ones already open are kept, no new one is begun'); assert.ok(q.every < 60000);
+  let d = (await ask(env, 'GET', '', { q: '?lists=1', now: () => clock })).doc; assert.ok(d.pause > clock); assert.ok(d.every >= 59000); const held = saves.length; await q.look(); assert.equal(saves.length, held);
+  clock += 7 * 3600e3; for (let i = 0; i < 12; i++) await q.look(); d = (await ask(env, 'GET', '', { q: '?lists=1', now: () => clock })).doc; assert.deepEqual([d.lists[0].done, d.lists[0].left], [100, 0]); assert.equal(new Set(saves).size, 100); assert.equal(saves.length, 100);
 });

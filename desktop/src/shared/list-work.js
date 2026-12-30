@@ -15,7 +15,8 @@ const work = (doc) => { const n = doc && doc.next; return n && !n.pause && (n.n 
 
 // How fast: one video about every minute and a half in the long run, and up to five in a row after a pause. A short visit on the phone then brings five
 // and not one (his phone, 2026-12-30: opened twice, one video), and opening the app again and again makes it no faster. had: {n, at} as it was kept
-function pace(had, now = Date.now(), every = EVERY) {
+function pace(had, now = Date.now(), every = 0) {
+  every = every || EVERY;
   const n = Math.min(BURST, had && had.at <= now + every * BURST ? had.n + Math.max(0, now - had.at) / every : BURST), wait = n >= 1 ? 0 : Math.max(0, had && had.at > now ? had.at - now : 0) + (1 - n) * every;
   return { wait: Math.round(Math.max(3000, wait)), keep: { n: Math.max(0, n - 1), at: Math.round(now + wait) } };
 }
@@ -34,31 +35,39 @@ async function names(q, next) {
     if (p.stage === 'done') next.fresh = true;
   }
 }
-// One video, a rest, the next, as somebody watching would. Before each one the list is asked for again: a playlist he unticked stops there, and what
-// another device wrote out is left out. When YouTube asks for a proof that nobody is a robot, or two in a row do not open, the lists rest for hours;
-// nothing is tried to get round it.
+// His lists, several at once where the device can (q.lanes; Khalid, 2026-12-30: "what about extracting from more than 5 at the time"), each begun no
+// sooner than the store's own speed allows (next.every: it goes up while all is well and down at the first sign that YouTube has had enough). Before
+// each one the list is asked for again: a playlist he unticked stops there, and what another device wrote out is left out. When YouTube asks for a proof
+// that nobody is a robot, or two in a row do not open, the lists rest for hours; nothing is tried to get round it.
 async function lists(q, next) {
-  let n = 0, bad = 0, at = next.fresh ? null : next;
-  for (let i = 0; i < PER_LOOK; i++) {
-    if (q.rest) await q.rest();
-    if (!at) { const r = await q.mine(); at = r && r.ok ? r.doc.next : null; } if (!at || next.pause || at.pause) return n;
-    const x = at.items.find((y) => !q.took.has(y.id)); at = null; if (!x) return n;
-    if (q.videos.state().some((j) => !j.over && !j.checking)) return n;                        // he is writing out one himself
-    if (x.listen && q.videos.room(true)) return n;
-    const v = await q.videos.read(x.id, { listen: x.listen === true, low: true });
-    if (v.kind === 'net' || v.kind === 'stopped') { q.did = 'video ' + v.kind; return n; } q.did = '';
-    if (v.kind === 'bot') { await q.call('PUT', { hold: { why: v.why, ms: 6 * HOUR } }); return n; }
-    if (v.stage === 'done') {
-      const s = await q.call('PUT', { save: { ...saveOf(v), from: 'playlist' } }); bad = 0;
-      if (s && s.ok) n++; else { q.log(`playlist video not saved: ${s && s.status}`); if (!s || s.status !== 422) return n; await q.call('PUT', { failed: x.id, why: 'There are no words in this video.', kind: 'words' }); }
-    } else {
-      await q.call('PUT', { failed: x.id, why: v.why, kind: v.kind });
-      if (['load', 'captions', 'stuck', 'step', 'advert'].includes(v.kind) && ++bad >= 2) { await q.call('PUT', { hold: { why: 'Two videos in a row did not open.', ms: 3 * HOUR } }); return n; }
-    }
+  let n = 0, bad = 0, end = false, busy = 0, at = next.fresh ? null : next, line = Promise.resolve(), out = Promise.resolve(); const many = Math.max(1, (q.lanes && q.lanes()) || 1); let left = PER_LOOK * many;
+  const over = (r) => { end = true; return r; }, put = (b) => { const p = out.then(() => q.call('PUT', b)); out = p.catch(() => {}); return p; };   // one answer after the other: two at once would write over each other
+  const hold = (why, ms) => (end ? null : over(put({ hold: { why, ms } })));
+  const take = () => { const p = line.then(async () => {
+    if (end || left-- <= 0) return null;
+    if (at && at.every) q.every = at.every; if (q.rest) await q.rest();
+    if (end) return null; await out;
+    if (!at) { const r = await q.mine(); at = r && r.ok ? r.doc.next : null; } if (!at || next.pause || at.pause) return over(null);
+    const x = at.items.find((y) => !q.took.has(y.id)); if (at.every) q.every = at.every; at = null; if (!x) return over(null);
+    if (q.videos.state().some((j) => !j.over && !j.checking && !j.low)) return over(null);     // he is writing out one himself
+    if (x.listen && (busy || q.videos.room(true))) return over(null);                          // that one takes its whole length: alone, at the next look
     // a list read a moment ago can still name it; later it may come again (he pressed Try again)
     q.took.add(x.id); const t = setTimeout(() => q.took.delete(x.id), 10 * 60e3); if (t && t.unref) t.unref();
-    if (x.listen) return n;                                                  // that one took its whole length
-  }
+    busy++; if (x.listen) end = true; return x;
+  }); line = p.catch(() => {}); return p; };
+  const one = async (x) => {
+    const v = await q.videos.read(x.id, { listen: x.listen === true, low: true, beside: many > 1 && !x.listen });
+    if (v.kind === 'net' || v.kind === 'stopped') { q.took.delete(x.id); q.did = 'video ' + v.kind; return over(); } q.did = '';
+    if (v.kind === 'bot') { q.took.delete(x.id); return hold(v.why, 6 * HOUR); }
+    if (v.stage === 'done') {
+      const s = await put({ save: { ...saveOf(v), from: 'playlist' } }); bad = 0;
+      if (s && s.ok) n++; else { q.log(`playlist video not saved: ${s && s.status}`); if (!s || s.status !== 422) { q.took.delete(x.id); return over(); } await put({ failed: x.id, why: 'There are no words in this video.', kind: 'words' }); }
+    } else {
+      await put({ failed: x.id, why: v.why, kind: v.kind });
+      if (['load', 'captions', 'stuck', 'step', 'advert'].includes(v.kind) && ++bad >= 2) return hold('Two videos in a row did not open.', 3 * HOUR);
+    }
+  };
+  await Promise.all(Array.from({ length: many }, async () => { for (;;) { const x = await take(); if (!x) return; try { await one(x); } finally { busy--; } } }));
   return n;
 }
 module.exports = { ID, LIST, NAMED, PER_LOOK, due, saveOf, words, pace, sleep, work, names, lists };

@@ -152,7 +152,7 @@ export function notesFrom(doc) {
   return notesOf(v, doc.lines, base).map((n, i) => { const m = mine[i + 1]; return { ...marked(n, doc.doubts || [], v.check), ...(m ? { pinned: !!m.pinned, ...(m.text ? { text: m.text } : {}), ...(m.edited ? { edited: m.edited } : {}) } : {}) }; }).map(titled);
 }
 const read = async (env, key, empty) => { const raw = await env.USER_DATA.get(key); return raw ? JSON.parse(raw) : empty; };
-async function index(env, k) { const d = await read(env, k.index, {}); return { videos: Array.isArray(d.videos) ? d.videos : [], queue: Array.isArray(d.queue) ? d.queue : [], better: d.better === true, awake: d.awake === true }; }
+async function index(env, k) { const d = await read(env, k.index, {}); return { videos: Array.isArray(d.videos) ? d.videos : [], queue: Array.isArray(d.queue) ? d.queue : [], better: d.better === true, awake: d.awake === true, ...(d.pace ? { pace: d.pace } : {}) }; }
 async function shelve(env, k, change) {
   let notes = change((await read(env, k.shelf, [])).map(titled));
   notes.sort((a, b) => b.created - a.created);
@@ -212,9 +212,17 @@ async function nextOf(env, k, ix, now, me = null, seen = {}) {
   const items = [...own.filter((x) => !x.listen), ...(me && me.kind === "phone" ? [] : own.filter((x) => x.listen))];
   const awake = me ? Object.keys(seen).filter((p) => p !== me.pc && now - seen[p].at < AWAKE).concat(me.pc).sort() : [], from = me ? awake.indexOf(me.pc) * 12 : 0;
   const due = on.filter((l) => l.src === "link" && (!l.at || now - l.at > 20 * 3600e3) && (!l.tried || now - l.tried > 3 * 3600e3));
-  return { n: items.length, items: items.slice(from < items.length ? from : 0).slice(0, 12).map(({ id, title, listen }) => ({ id, title, listen })), pause: fails.pause > now ? fails.pause : 0,
+  return { n: items.length, items: items.slice(from < items.length ? from : 0).slice(0, 12).map(({ id, title, listen }) => ({ id, title, listen })), pause: fails.pause > now ? fails.pause : 0, every: speedOf(ix.pace, now).every * Math.max(1, awake.length),
     read: due.filter((l) => LIST.test(l.id)).map((l) => l.id), ...(me ? { look: due.map((l) => ({ id: l.id, channel: !!l.channel, known: (l.at && !(l.said > l.kept && l.shorts < 3) && known[l.id]) || [] })), find: asks } : {}) };
 }
+// ---------- how fast ----------
+// Khalid, 2026-12-30: "what about extracting from more than 5 at the time". One video a minute to begin with. Every ten that open well make it a fifth
+// faster, up to two a minute. The first time YouTube asks for a proof, or videos stop opening, it takes twice as long from then on (and for two weeks it
+// does not come near the speed that brought the question again). It is one speed for all his devices, because they share one line to YouTube.
+const FIRST = 60e3, FAST = 30e3, SLOW = 300e3;
+export const speedOf = (p, now) => { const least = p && p.till > now ? p.least : FAST; return { every: Math.max(least, Math.min(SLOW, (p && +p.every) || FIRST)), least }; };
+export function faster(p, now) { const s = speedOf(p, now), ok = ((p && p.ok) || 0) + 1; return { ...(p || {}), every: ok >= 10 ? Math.max(s.least, Math.round(s.every * .8)) : s.every, ok: ok >= 10 ? 0 : ok }; }
+export function slower(p, now, asked) { const s = speedOf(p, now); return { every: Math.min(SLOW, s.every * 2), ok: 0, least: asked ? Math.min(SLOW, Math.round(s.every * 1.5)) : s.least, till: asked ? now + 14 * 86400e3 : (p && p.till) || 0 }; }
 // ---------- his devices ----------
 // Which of them is awake, for the page ("your laptop was last on at …") and so that two never take the same video. A list written by two devices in
 // the same minute can lose a line; every video has a key of its own, so what is missing is put back a few times a day.
@@ -287,7 +295,7 @@ async function failed(env, k, id, f, now) {
 }
 // -> an answer when the request is about playlists, else null
 async function playlists(b, env, k, ix, say, now, ask) {
-  const L = await listsOf(env, k), save = () => env.USER_DATA.put(k.lists, JSON.stringify(L)), all = async () => { const c = await countLists(env, k, ix, now); return { at: c.L.at, lists: c.rows, awake: ix.awake === true, pause: c.fails.pause > now ? c.fails.pause : 0, seen: lastSeen((await read(env, k.seen, {})).by) }; };
+  const L = await listsOf(env, k), save = () => env.USER_DATA.put(k.lists, JSON.stringify(L)), all = async () => { const c = await countLists(env, k, ix, now); return { at: c.L.at, lists: c.rows, awake: ix.awake === true, every: speedOf(ix.pace, now).every, pause: c.fails.pause > now ? c.fails.pause : 0, seen: lastSeen((await read(env, k.seen, {})).by) }; };
   const find = (id) => L.lists.find((l) => l.id === id), bad = () => say(400, { error: "that is not a playlist" });
   if (b.google) {
     const token = String(b.google.token || ""), id = b.google.list;
@@ -341,7 +349,7 @@ async function playlists(b, env, k, ix, say, now, ask) {
     await keepItems(env, k, L, l.id, items, now, { ...(l.src === "link" ? { title: (l.channel && title) || (l.channel ? l.title : title) || l.title || l.id } : {}), ...(more ? { at: l.at || 0 } : {}), ...(said ? { said, shorts: items.length < said ? (l.shorts || 0) + 1 : 0 } : {}), ...(again ? { at: now - 17 * 3600e3 } : {}) });   // more: the first rows only, kept in case the app is left before the end; the list is read again
     return say(200, { ok: true, kept: items.length });
   }
-  if (b.hold) { const F = await failsOf(env, k); F.pause = now + Math.max(0, Math.min(24 * 3600e3, +b.hold.ms || 0)); F.why = str(b.hold.why, 200); await env.USER_DATA.put(k.fails, JSON.stringify(F)); return say(200, { ok: true }); }
+  if (b.hold) { const F = await failsOf(env, k); F.pause = now + Math.max(0, Math.min(24 * 3600e3, +b.hold.ms || 0)); F.why = str(b.hold.why, 200); ix.pace = slower(ix.pace, now, +b.hold.ms >= 6 * 3600e3); await env.USER_DATA.put(k.index, JSON.stringify(ix)); await env.USER_DATA.put(k.fails, JSON.stringify(F)); return say(200, { ok: true }); }
   return null;
 }
 
@@ -388,7 +396,7 @@ export async function brainVideos(request, env, url, { resolveIdentity, storeFor
   if (request.method === "GET") {
     const id = url.searchParams.get("id");
     const list = url.searchParams.get("list");
-    if (url.searchParams.get("lists") !== null) { const ix = await index(env, k), c = await countLists(env, k, ix, now()); return say(200, { at: c.L.at, awake: ix.awake === true, lists: c.rows, pause: c.fails.pause > now() ? c.fails.pause : 0, seen: lastSeen((await read(env, k.seen, {})).by) }); }
+    if (url.searchParams.get("lists") !== null) { const ix = await index(env, k), c = await countLists(env, k, ix, now()); return say(200, { at: c.L.at, awake: ix.awake === true, every: speedOf(ix.pace, now()).every, lists: c.rows, pause: c.fails.pause > now() ? c.fails.pause : 0, seen: lastSeen((await read(env, k.seen, {})).by) }); }
     if (list !== null) {
       if (!LIST.test(list) && !NAMED.test(list)) return say(400, { error: "that is not a playlist" });
       const [d, ix, F] = await Promise.all([read(env, k.list(list), null), index(env, k), failsOf(env, k)]), has = new Set(ix.videos.map((v) => v.id));
@@ -486,6 +494,7 @@ export async function brainVideos(request, env, url, { resolveIdentity, storeFor
   await env.USER_DATA.put(k.one(v.id), JSON.stringify(doc));
   await shelve(env, k, (n) => [...notes, ...n.filter((x) => x.video !== v.id)]);
   ix.videos = [v, ...ix.videos.filter((x) => x.id !== v.id)]; ix.queue = ix.queue.filter((q) => q.id !== v.id);
+  if (s.from === "playlist") ix.pace = faster(ix.pace, now());
   await keep();
   return say(200, doc);
 }

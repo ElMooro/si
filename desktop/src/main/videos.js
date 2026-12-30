@@ -47,14 +47,15 @@ class Videos {
     const job = { id, ear, low: !!opt.low, ears: new Set(onStep ? [onStep] : []), at: { id, stage: 'waiting' }, stopped: false, over: 0, result: null };
     const say = (x) => { job.at = { id, ...x }; for (const f of job.ears) { try { f(job.at); } catch (e) { job.ears.delete(f); } } };
     this.jobs.set(key, job);
-    job.promise = this.chain.then(() => (job.stopped ? { stage: 'refused', kind: 'stopped', why: 'Stopped.' } : this.run(job, opt, say)))
+    // several of a playlist stand open beside each other; all else goes one after the other
+    job.promise = (opt.beside ? Promise.resolve() : this.chain).then(() => (job.stopped ? { stage: 'refused', kind: 'stopped', why: 'Stopped.' } : this.run(job, opt, say)))
       .catch((e) => ({ stage: 'refused', kind: 'fault', why: 'The app could not read this video: ' + String(e && e.message || e).slice(0, 160) }))
       .then((r) => { job.result = r; job.over = Date.now(); job.ears.clear(); this.log(`video ${r.stage} ${r.kind || r.how || ''} ${r.segs ? r.segs.length + ' lines' : ''}`); return r; });
-    this.chain = job.promise.then(() => {});
+    if (!opt.beside) this.chain = job.promise.then(() => {});
     return job.promise;
   }
   stop(id) { const j = this.jobs.get(id) || this.jobs.get(id + '/ear'); if (j && !j.over) j.stopped = true; }
-  state() { return [...this.jobs.values()].map((j) => ({ ...j.at, checking: j.ear, over: !!j.over, stage: j.over ? j.result.stage : j.at.stage })); }
+  state() { return [...this.jobs.values()].map((j) => ({ ...j.at, checking: j.ear, low: j.low, over: !!j.over, stage: j.over ? j.result.stage : j.at.stage })); }
   dispose() { for (const j of this.jobs.values()) j.stopped = true; for (const w of this.wins) if (!w.isDestroyed()) w.destroy(); this.wins.clear(); }
 
   // the memory is his coding practice's, his assistant's or the speech models': one at a time
@@ -285,7 +286,9 @@ class VideoQueue {
   // Is it written down right? First what needs no listening (does the text reach over the whole video, terms with a known spelling),
   // for every video; then one video is listened to and compared, when the larger model is there to do it.
   // as fast as list-work.js says, over all of the lists
-  async rest() { if (!this.restMs) return; const p = pace(this.paced, Date.now(), this.restMs); this.paced = p.keep; await sleep(p.wait); }
+  async rest() { if (!this.restMs) return; const p = pace(this.paced, Date.now(), this.every || this.restMs); this.paced = p.keep; await sleep(p.wait); }
+  // how many of a list's videos stand open at once: each takes about 0.4 GB while it opens
+  lanes() { const g = this.freeGb(); return g < .9 ? 1 : g < 2 ? 2 : 3; }
   async checks(doc, soon = false, listen = true) {
     const all = (doc && doc.videos) || [], todo = doc && doc.todo;
     for (const v of todo ? todo.check.map((id) => ({ id })) : all.filter((x) => !x.check).slice(0, 40)) { const d = await this.call('GET', undefined, '?id=' + v.id); if (d && d.ok) await this.call('PUT', { check: quickCheck(d.doc) }); }

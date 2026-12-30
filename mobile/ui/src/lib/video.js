@@ -69,12 +69,12 @@ export function waits(q, now, next) {
   if (!q.why) return next; if (q.next === undefined || q.kind === 'silent') return q.why; if (!q.next) return q.why + ' It is not tried again by itself.';
   return q.why + (q.next <= now ? ' It is tried again now, as soon as JustHodl is open.' : ` Next try after ${new Date(q.next).toLocaleString('en-US', { timeZone: 'America/Chicago', ...(q.next - now > 16 * 3600000 ? { weekday: 'short' } : {}), hour: 'numeric', minute: '2-digit' })} Central.`);
 }
-// how long the ticked ones take: about 25 videos an hour, with a rest between them; and which of his devices is at it
+// how long the ticked ones take: as fast as his devices go now (the store says so: every), with a little for what goes wrong; and which of his devices is at it
 export function toGo(d, now) {
     const left = d.lists.filter((l) => l.on).reduce((n, l) => n + (l.left || 0), 0), by = d.seen || {}, on = Object.keys(by).filter((k) => now - by[k].at < 10 * 60000), when = (t) => new Date(t).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' Central';
     if (!left) return !d.lists.some((l) => l.on && !l.kept && !l.tried) ? '' : on.length ? `Your ${on[0]} reads the list now. That can take a few minutes for a big channel.` : by.phone ? `${/^\w+ net/.test(by.phone.did || '') ? 'Your phone could not reach YouTube' : /^wifi/.test(by.phone.did || '') ? 'Your phone waits for Wi-Fi' : /^\w/.test(by.phone.did || '') ? 'Your phone began, but JustHodl was closed before it was done' : 'JustHodl was last open on your phone'}, ${when(by.phone.at)}. Leave it open on the screen for about two minutes, or open the newest version on your computer.` : 'The list is read as soon as JustHodl 2.0.49 or newer is open on your phone, or the newest one on your computer.';
     if (d.pause > now) return `YouTube asked for a break. JustHodl goes on by itself in ${Math.max(1, Math.round((d.pause - now) / 3600000))} h.`;
-    const h = Math.ceil(left / 35), last = [['laptop', by.laptop], ['phone', by.phone]].filter((x) => x[1]).sort((a, b) => b[1].at - a[1].at)[0];
+    const h = Math.ceil(left / (d.every > 0 ? 3.3e6 / d.every : 35)), last = [['laptop', by.laptop], ['phone', by.phone]].filter((x) => x[1]).sort((a, b) => b[1].at - a[1].at)[0];
     return `${left.toLocaleString('en-US')} ${left === 1 ? 'video' : 'videos'} to go, about ${h === 1 ? 'an hour' : h < 48 ? h + ' hours' : Math.ceil(h / 24) + ' days'} with JustHodl open on your ${by.phone ? 'computer or phone' : 'computer'}. Untick one to stop it.` +
       (!last ? '' : now - last[1].at < 10 * 60000 ? (/^wifi/.test(last[1].did || '') ? ' Your phone waits for Wi-Fi.' : ` Your ${last[0]} is at it now.`) : ` Nothing moves right now: it was last open on your ${last[0]} ${when(last[1].at)}. It goes on where it stopped as soon as you open it.`);
 }
