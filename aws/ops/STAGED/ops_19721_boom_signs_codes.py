@@ -16,17 +16,17 @@ with report("ops_19721_boom_signs_codes") as r:
     r.heading("Code lists")
     ip = S.kept("in/g17_ip_sa.txt").decode("latin1").splitlines()
     r.log("ip_sa first lines: " + " || ".join(ip[:4]) + " ... " + ip[-1])
-    seen = collections.OrderedDict()
+    seen, name = collections.OrderedDict(), {}
     for ln in ip:
-        q = ln.split('"')
-        k = q[1] if len(q) > 1 else ln.split()[0]
-        y = (q[2] if len(q) > 1 else ln[len(k):]).split()[0]
-        seen.setdefault(k, [y, y])[1] = y
-    r.log("ip codes: " + " ".join("%s:%s" % (k, v[0]) for k, v in seen.items()))
-    for i, keep in ((13, ("IP", "CAPUTL", "CAP")), (95, ("A",))):
+        k = ln.split('"')[1]
+        rest = ln.split('"')[2].split()
+        if not rest:
+            name[k.split(":")[0]] = k.split(":", 1)[-1].strip()
+            continue
+        seen.setdefault(k, [rest[0], rest[0]])[1] = rest[0]
+    r.log("ip codes: " + " | ".join("%s %s %s" % (k, name.get(k, ""), v[0]) for k, v in seen.items()))
+    for i in (95,):
         rows = [x for x in S.doc(S.ROOT + "in/fred_release_%d.json.gz" % i) if x[2] == "M" and x[3] == "SA"]
-        if i == 13:
-            rows = [x for x in rows if x[0].startswith("IPG") or x[0].startswith("IPB")]
         r.log("release %d: " % i + " | ".join("%s %s (%s)" % (x[0], x[1].replace("Industrial Production: ", "").replace("Manufacturers' ", ""), x[4][:4]) for x in rows))
     import subprocess
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "openpyxl"], check=True)
