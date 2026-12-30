@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-30T18:30:53.624833+00:00",
+  "observed_at": "2026-12-30T18:31:36.124720+00:00",
   "runs": [
     {
       "id": 52813289905,
@@ -319,16 +319,6 @@
       "status": "pending",
       "conclusion": null,
       "created_at": "2026-12-30T18:27:23Z",
-      "updated_at": "2026-12-30T18:27:24Z",
-      "jobs": []
-    },
-    {
-      "id": 52811630445,
-      "path": ".github/workflows/pages.yml",
-      "head_sha": "21e4f4e8938c4686c85667fe60d60ed0e72a708f",
-      "status": "completed",
-      "conclusion": "cancelled",
-      "created_at": "2026-12-30T18:19:33Z",
       "updated_at": "2026-12-30T18:27:24Z",
       "jobs": []
     },
