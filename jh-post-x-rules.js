@@ -631,6 +631,7 @@
       "momentum.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
       "money-flow.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
       "movers.html": ["stop","Finviz"],
+      "munis.html": ["stop","Financial Modeling Prep"],
       "my-heatmap.html": ["private","your own list"],
       "my-portfolio.html": ["stop","Financial Modeling Prep, Massive (Polygon), Yahoo Finance"],
       "narrative.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],

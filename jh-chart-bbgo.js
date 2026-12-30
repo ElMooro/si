@@ -557,6 +557,8 @@
     { id: "HDD", n: "Gas heating days and the natural gas price · cold months since 1997", g: "Global macro", href: "/weather.html#s-gas" },
     { id: "NIM", n: "New issues · bond deals of S&P 500 companies from their SEC term sheets: size, coupon, spread, ratings", g: "Rates, credit & plumbing", href: "/new-issues.html" },
     { id: "NI", n: "New bond deal filings month by month since 2006 and by sector", g: "Rates, credit & plumbing", href: "/new-issues.html#s-months" },
+    { id: "MUNI", n: "Munis · US municipal bond yields by maturity against Treasuries, since 2007, taxable-equivalent", g: "Rates, credit & plumbing", href: "/munis.html" },
+    { id: "MUNS", n: "Muni yields by state and by sector", g: "Rates, credit & plumbing", href: "/munis.html#s-states" },
     { id: "EXCH", n: "Market hours · which of 26 exchanges are open now, next open and close, the next 24 hours", g: "Market", href: "/market-hours.html" },
     { id: "CDR", n: "Exchange holidays · closures and early closes coming, every exchange's holiday list", g: "Market", href: "/market-hours.html#s-coming" },
     { id: "TZ", n: "World clock · local time in every market city", g: "Market", href: "/market-hours.html#s-clock" },

@@ -1643,6 +1643,19 @@ try {
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
 
+  // ---- munis (Khalid, Dec 30 03:24 UTC "Keep adding all the features from Bloomberg that my system dont have yet"): the muni curve and states ----
+  { const href = '/munis.html';
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes('/munis.html') ? x : null; }, 60000, 1000);
+    const js = "(function(){if(document.body.getAttribute('data-mu-ready')!=='1')return '';return JSON.stringify({pts:document.querySelectorAll('#mu-curve circle[data-mu-pt]').length,months:document.querySelectorAll('#mu-hist rect[data-mu-m]').length,states:document.querySelectorAll('#mu-states tr[data-mu-g]').length})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('munis draw in the app: the curve with Treasuries, months since 2007 and 40 or more states', !!v && v.pts >= 12 && v.months >= 150 && v.states >= 40, v || (st && st.title));
+    await sleep(1500);
+    await windowShot('19k22-munis');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
+
   // ---- opportunity finder (Khalid, Dec 17 "build all of them", methods 1-7): the menu entry opens the page drawn, S&P 500 first ----
   { const href = '/opportunity-finder.html';
     const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);
