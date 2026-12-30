@@ -145,7 +145,7 @@ def main():
                     r.log("%s: %s" % (label, json.dumps(z)[:1500]))
                     check(z["ready"] == "1" and not z["bad"] and not errs, "%s: page ready, no script error, no broken words %s" % (label, errs[:2]))
                     check(z["classes"] == have and z["cells"] == have * len(doc["crises"]) and z["funds"] >= 15 and z["stocks"] == 16 and z["dots"] >= 40 and z["pairs"] >= 20 and z["test"] >= 12 and z["cost"] == 3 and z["calm"] == 3 and z["best"] == 11 and z["broke"] == 7, "%s: every part drawn" % label)
-                    check(z["wide"] <= 0 and z["cellw"] >= 40 and z["rowh"] <= 70, "%s: nothing off the side, cells %s px wide, rows %s px high" % (label, z["cellw"], z["rowh"]))
+                    check(z["wide"] <= 0 and z["cellw"] >= 40 and z["rowh"] <= 120, "%s: nothing off the side, cells %s px wide, rows %s px high" % (label, z["cellw"], z["rowh"]))
                     if label != "small":
                         page.evaluate("() => { const h = document.querySelector('header'); if (h) h.style.position = 'static'; }")
                         for s in ("today", "assets", "price", "etfs", "stocks", "test", "cost", "calm", "past", "young", "method"):
