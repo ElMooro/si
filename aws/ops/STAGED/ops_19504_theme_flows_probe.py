@@ -43,10 +43,16 @@ with report("ops_19504_theme_flows_probe") as r:
     for f in ("SPY", "SMH", "XBI", "IBIT", "GLD", "XRT"):
         d = docs.get(f) or get("data/etf-universe/f/%s.json" % f) or {}
         r.log("%s: %s last rows %s" % (f, {k: d.get(k) for k in ("as_of", "src", "aum") + W}, (d.get("series") or [])[-3:]))
-    allf = get("data/etf-universe/etfs.json")
+    allf = get("data/etf-universe/funds.json")
     F = [dict(zip(allf["columns"], x)) for x in allf["rows"]]
     tot = sum(f["aum"] or 0 for f in F if f["current"])
     r.log("whole universe: %d funds; share of assets with a reading %s" % (len(F), {w: round(100 * sum(f["aum"] or 0 for f in F if f["current"] and f.get(w) is not None) / tot) for w in ("w1", "w5", "w20", "w60")}))
+    big = [f["t"] for f in sorted(F, key=lambda f: -(f["aum"] or 0)) if f["current"]][:600]
+    with ThreadPoolExecutor(32) as pool:
+        BD = dict(zip(big, pool.map(lambda t: get("data/etf-universe/f/%s.json" % t), big)))
+    ta = sum((d or {}).get("aum") or 0 for d in BD.values())
+    r.log("the 600 largest: share of assets with a reading %s; sources by assets %s" % ({w: round(100 * sum(d["aum"] or 0 for d in BD.values() if d and d.get(w) is not None) / ta) for w in W},
+                                                                                      {k: round(100 * sum(d["aum"] or 0 for d in BD.values() if d and d.get("src") == k) / ta) for k in ("issuer", "copy", "etfg", "fmp")}))
     st = get("data/theme-heat/stocks.json")["stocks"]
     names = [x["t"] for x in st]
     with ThreadPoolExecutor(32) as pool:
