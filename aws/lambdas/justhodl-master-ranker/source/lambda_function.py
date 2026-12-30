@@ -233,7 +233,8 @@ def build_ticker_index():
     """Build a master ticker → systems index by joining all per-ticker feeds."""
     feeds = {
         "compound":         fetch_json("data/compound-signals.json"),
-        "asymmetric":       fetch_json("data/asymmetric-scorer.json"),
+        # its engine stopped on Aug 4 2026 (replaced by Picking models): a file older than 10 days has no vote
+        "asymmetric":       fetch_json("data/asymmetric-scorer.json", max_age_h=240),
         "theme_tiers":      fetch_json("data/theme-tiers.json"),
         "eps_velocity":     fetch_json("data/eps-revision-velocity.json"),
         "insider":          fetch_json("data/insider-clusters.json"),
