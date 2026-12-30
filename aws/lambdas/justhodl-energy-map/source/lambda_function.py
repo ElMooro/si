@@ -6,6 +6,9 @@ add all of them one by one". Free, official, public-domain sources:
     capacity, start month and planned retirement, monthly since 2008. The newest month is read every run (about 30,000 rows);
     each December since 2008 is read once and kept as capacity by fuel (new-years mix).
   Census Bureau cartographic boundary file of the states (cb_2023_us_state_20m.zip), read once, for the outline.
+  EIA Refinery Capacity Report (form EIA-820): every operable refinery on January 1, each year since 1994 (1996 and 1998 were not
+    published), read once a year and kept; the newest year is read again weekly. Census places gazetteer (2023) for each
+    refinery's city.
 Writes data/energy-map.json. Private: energy-map-bank/v1/.
 """
 from __future__ import annotations
@@ -24,9 +27,11 @@ import urllib.request
 
 import em_build as B
 import em_geo as G
+import em_xl as X
+import er_build as R
 
 ENGINE = "justhodl-energy-map"
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/energy-map.json"
 STATE = "energy-map-bank/v1/_state.json"
@@ -34,9 +39,17 @@ OUTLINE = "energy-map-bank/v1/outline.json"
 API = "https://api.eia.gov/v2/electricity/operating-generator-capacity"
 CENSUS = "https://www2.census.gov/geo/tiger/GENZ2023/shp/cb_2023_us_state_20m.zip"
 FIRST_YEAR = 2008
+REF = "https://www.eia.gov/petroleum/refinerycapacity/"
+REF_BANK = "energy-map-bank/v1/refineries/"
+PLACES = "energy-map-bank/v1/places.json"
+GAZ = "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/2023_Gaz_place_national.zip"
+REF_FIRST = 1994
+SP500 = "data/sp500.json"
 UA = "JustHodl-EnergyMap/1.0"
 SOURCE = [{"name": "US Energy Information Administration, monthly generator inventory (form EIA-860M), API v2 (public domain)", "url": "https://www.eia.gov/electricity/data/eia860m/"},
-          {"name": "US Census Bureau, cartographic boundary file of the states (public domain)", "url": "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html"}]
+          {"name": "US Census Bureau, cartographic boundary file of the states (public domain)", "url": "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html"},
+          {"name": "US Energy Information Administration, Refinery Capacity Report (form EIA-820), January 1 of each year since 1994 (public domain)", "url": "https://www.eia.gov/petroleum/refinerycapacity/"},
+          {"name": "US Census Bureau, gazetteer of places, 2023 (public domain)", "url": "https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html"}]
 
 
 def secret(names, params):
@@ -80,7 +93,7 @@ def fetch(url, timeout=90, tries=3):
     for k in range(tries):
         try:
             # EIA's gateway answers 403 to a named client even with a good key (eia-energy-agent, ops 15021): ask with urllib's own name there
-            req = urllib.request.Request(url, headers={} if "://api.eia.gov/" in url else {"User-Agent": UA})
+            req = urllib.request.Request(url, headers={} if "eia.gov/" in url else {"User-Agent": UA})
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return r.read()
         except Exception as e:  # noqa: BLE001
@@ -102,6 +115,104 @@ def month_rows(key, period, cols):
         if not rows or off >= total:
             return out
         time.sleep(0.3)
+
+
+def sp500_members(doc):
+    mem = (doc or {}).get("members") or []
+    if isinstance(mem, dict):
+        return {str(t).upper().replace(".", "-") for t in mem if t}
+    out = set()
+    for m in mem:
+        t = (m.get("ticker") or m.get("symbol")) if isinstance(m, dict) else (m[0] if isinstance(m, list) and m else m)
+        if t:
+            out.add(str(t).upper().replace(".", "-"))
+    return out
+
+
+def ref_file(year):
+    """EIA's refinery list for January 1 of a year: the newest sits at the top level, older ones in the archive"""
+    yy = "%02d" % (year % 100)
+    for name in ("refcap%s.xlsx" % yy, "archive/%d/refcap%s.xlsx" % (year, yy), "archive/%d/refcap%s.xls" % (year, yy)):
+        try:
+            return name, fetch(REF + name, timeout=60, tries=1)
+        except Exception as e:  # noqa: BLE001
+            if "404" not in str(e) and "403" not in str(e):
+                raise
+    return None, None
+
+
+def refineries(client, now, frame, t0, budget, log):
+    st = get_json(client, REF_BANK + "_state.json") or {}
+    have = st.get("years") or {}           # {year: read_at}
+    missing = st.get("missing") or {}      # {year: last tried}
+    today = now.date().isoformat()
+    newest = max([int(y) for y in have] or [0])
+    for year in range(REF_FIRST, now.year + 2):
+        y = str(year)
+        if time.time() - t0 > budget * 0.8:
+            break
+        if y in have and not (year == newest and have[y][:10] < (now.date().fromordinal(now.date().toordinal() - 7)).isoformat()):
+            continue
+        if y in missing and missing[y][:7] == today[:7] and year < now.year:
+            continue
+        if year > now.year and y in missing and missing[y] == today:
+            continue
+        try:
+            name, raw = ref_file(year)
+        except Exception as e:  # noqa: BLE001
+            log("refineries %s: %s" % (y, str(e)[:120]))
+            continue
+        if raw is None:
+            missing[y] = today
+            continue
+        rows = R.compact(R.refineries(X.first_sheet(raw)))
+        if len(rows) < 80:
+            log("refineries %s: only %d read from %s, left out" % (y, len(rows), name))
+            missing[y] = today
+            continue
+        put_json(client, REF_BANK + y + ".json", {"year": year, "file": name, "rows": rows, "read_at": now.isoformat(timespec="seconds")}, max_age=0)
+        have[y] = now.isoformat(timespec="seconds")
+        missing.pop(y, None)
+        newest = max(newest, year)
+        log("refineries %s: %d from %s" % (y, len(rows), name))
+    put_json(client, REF_BANK + "_state.json", {"years": have, "missing": missing}, gz=False, max_age=0)
+    if not have:
+        return None
+    years = {}
+    for y in sorted(have, key=int):
+        d = get_json(client, REF_BANK + y + ".json")
+        if d and d.get("rows"):
+            years[y] = d["rows"]
+    if not years:
+        return None
+    last = max(years, key=int)
+    rows = years[last]
+    places = get_json(client, PLACES)
+    if not places:
+        import zipfile
+        import io
+        z = zipfile.ZipFile(io.BytesIO(fetch(GAZ)))
+        places = R.gazetteer(z.read(z.namelist()[0]).decode("latin-1"))
+        put_json(client, PLACES, places, max_age=0)
+        log("places read: %d" % len(places))
+    members = sp500_members(get_json(client, SP500))
+    pts, miss = R.points(rows, places, frame, members)
+    prev = years.get(str(int(last) - 1))
+    if miss:
+        log("refineries not placed: %s" % miss[:40])
+    hist = R.history(years)
+    tot = sum(r[4] for r in rows)
+    ref = {"year": int(last), "as_of": "%s-01-01" % last, "count": len(rows), "total_bpd": tot, "operating_bpd": sum(r[5] for r in rows),
+           "idle_bpd": sum(r[6] for r in rows), "by_padd": R.by_padd(rows), "padd_cols": ["padd", "region", "refineries", "bpd"],
+           "by_company": R.by_company(rows, members)[:30], "company_cols": ["company", "ticker", "refineries", "bpd"],
+           "points": pts, "point_cols": ["x", "y", "bpd", "company", "site", "state", "ticker"],
+           "list": [[R.company_name(r[0]), R.ticker_of(r[0], members), r[2].title(), r[1], r[3], r[4], r[5], r[6]] for r in rows],
+           "list_cols": ["company", "ticker", "site", "state", "padd", "bpd", "operating_bpd", "idle_bpd"],
+           "history": hist, "history_cols": ["year", "refineries", "bpd", "operating_bpd", "change_bpd"],
+           "changes": R.changes(rows, prev) if prev else {"closed": [], "opened": [], "changed": []},
+           "placed": len(pts), "unplaced": miss[:60], "years_missing": sorted(int(y) for y in missing if int(y) <= int(last))}
+    ref["read"] = R.read_line(ref)
+    return ref
 
 
 def run(event=None, context=None, log=print):
@@ -174,11 +285,21 @@ def run(event=None, context=None, log=print):
         "limitations": ["EIA's monthly inventory covers plants of 1 MW or more; rooftop solar is not in it.",
                         "Alaska, Hawaii and Puerto Rico are counted in the totals but not drawn on the lower-48 map."],
     }
+    try:
+        doc["refineries"] = refineries(client, now, frame, t0, budget, log)
+    except Exception as e:  # noqa: BLE001
+        log("refineries: %s" % str(e)[:200])
+        old = get_json(client, DOC) or {}
+        doc["refineries"] = old.get("refineries")
+    if doc.get("refineries"):
+        doc["method"].append("Refineries: operable crude distillation capacity on January 1, in barrels per calendar day, from EIA's form EIA-820; each refinery is drawn at the center of its city.")
+        doc["limitations"].append("Refineries are placed at their city's center, not on the plant itself; a few sites outside any Census place are counted but not drawn.")
     doc["read"] = B.read_line(doc)
     size = put_json(client, DOC, doc, max_age=3600)
     log("wrote %d bytes in %.1f s" % (size, time.time() - t0))
     return {"engine": ENGINE, "version": VERSION, "ok": True, "period": period, "plants": len(pm), "mapped": len(pts), "years": len(years),
-            "left": len([y for y in range(FIRST_YEAR, int(period[:4])) if "%d-12" % y not in years]), "doc_bytes": size, "elapsed_seconds": round(time.time() - t0, 1)}
+            "left": len([y for y in range(FIRST_YEAR, int(period[:4])) if "%d-12" % y not in years]), "doc_bytes": size,
+            "refineries": (doc.get("refineries") or {}).get("count"), "refinery_years": len((doc.get("refineries") or {}).get("history") or []), "elapsed_seconds": round(time.time() - t0, 1)}
 
 
 def lambda_handler(event, context):

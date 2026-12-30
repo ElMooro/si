@@ -8,7 +8,7 @@
  "timeout": 900,
  "handler": "lambda_function.lambda_handler",
  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
- "description": "Energy map (data/energy-map.json): every US power plant from EIA's monthly generator inventory (EIA-860M) on a map, capacity by fuel since 2008, additions and retirements",
+ "description": "Energy map (data/energy-map.json): every US power plant (EIA-860M) and every oil refinery (EIA-820, each January since 1994) on a map; capacity by fuel since 2008, additions, retirements",
  "env": {
   "S3_BUCKET": "justhodl-dashboard-live"
  },

@@ -53,3 +53,31 @@ test('the page and GO commands are wired', () => {
   assert.match(PAGE, /jh-primary-engine" content="justhodl-energy-map"/);
   for (const id of ['BMAP', 'PWR']) assert.ok(GO.includes('id: "' + id + '"'), id);
 });
+
+const RF = { year: 2026, count: 3, total_bpd: 1035000, operating_bpd: 1000000, idle_bpd: 35000,
+  points: [[400, 450, 600000, 'Motiva Enterprises', 'Port Arthur', 'TX', ''], [410, 455, 435000, 'Valero Refining Texas', 'Port Arthur', 'TX', 'VLO']],
+  by_company: [['Motiva Enterprises', '', 1, 600000], ['Valero', 'VLO', 1, 435000]],
+  list: [['Motiva Enterprises', '', 'Port Arthur', 'TX', '3', 600000, 600000, 0], ['Valero Refining Texas', 'VLO', 'Port Arthur', 'TX', '3', 435000, 400000, 35000]],
+  history: [[1994, 179, 15000000, 14000000, null], [2025, 132, 18400000, 18200000, 100000], [2026, 129, 18100000, 18000000, -300000]],
+  changes: { closed: [['PHILLIPS 66 CO', 'CA', 'LOS ANGELES', 139000]], opened: [], changed: [] } };
+
+test('refineries: a layer on the map, tiles, years, owners, changes and the list', () => {
+  const doc = Object.assign({}, DOC, { refineries: RF });
+  const m = E.mapSvg(doc, '', 'ref');
+  assert.equal((m.match(/data-em-r=/g) || []).length, 2);
+  assert.equal((m.match(/data-em-p=/g) || []).length, 0);
+  const k = E.keysHtml(doc, '', 'ref');
+  assert.match(k, /data-em-layer='ref'>.*Oil refineries 1\.03 mb\/d/);
+  assert.doesNotMatch(k, /data-em-fuel=/);
+  assert.match(E.keysHtml(doc, ''), /data-em-fuel='gas'/);
+  assert.doesNotMatch(E.keysHtml(DOC, ''), /data-em-layer/);
+  const t = E.refTiles(RF);
+  assert.match(t, /January 2026/); assert.match(t, /-300k b\/d/); assert.match(t, /Refineries in 1994/); assert.match(t, />179</);
+  assert.ok((E.refHistSvg(RF, 900).match(/data-em-ry=/g) || []).length === 3);
+  const y = E.refYearsHtml(RF);
+  assert.ok(y.indexOf('>2026<') < y.indexOf('>1994<'));
+  assert.match(E.refCompaniesHtml(RF), /class='bench'><td class='l'>Valero<\/td><td class='l'>VLO/);
+  assert.match(E.refChangesHtml(RF), /Closed<\/td><td class='l'>Los Angeles/);
+  assert.match(E.refListHtml(RF), /Port Arthur.*35k b\/d/);
+  assert.ok(PAGE.includes('id="s-ref"') && PAGE.includes('data-jh-own-order="1" hidden'));
+});

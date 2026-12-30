@@ -52,6 +52,44 @@ def t_geo():
     assert r.returncode == 0 and "geo ok" in r.stdout, r.stdout + r.stderr
 
 
+import er_build as R  # noqa: E402
+
+TABLE = [["Refinery Capacity Report"], [],
+         ["SURVEY", "PERIOD", "COMPANY_NAME", "STATE", "SITE", "PADD", "PRODUCT", "SUPPLY", "QUANTITY"],
+         ["820", "2601", "VALERO REFINING CO TEXAS LP", "Texas", "PORT ARTHUR", "3", "TOTAL OPERABLE CAPACITY", "Atmospheric Crude Distillation", "435000"],
+         ["820", "2601", "VALERO REFINING CO TEXAS LP", "Texas", "PORT ARTHUR", "3", "TOTAL OPERABLE CAPACITY", "Atmospheric Crude Distillation", "460000"],
+         ["820", "2601", "VALERO REFINING CO TEXAS LP", "Texas", "PORT ARTHUR", "3", "OPERATING CAPACITY", "Atmospheric Crude Distillation", "435000"],
+         ["820", "2601", "VALERO REFINING CO TEXAS LP", "Texas", "PORT ARTHUR", "3", "CAT CRACKING: FRESH FEED", "Downstream Charge Capacity", "90000"],
+         ["820", "2601", "SMALL REFINING INC", "Wyoming", "ST. CLAIR", "4", "TOTAL OPERABLE CAPACITY", "Atmospheric Crude Distillation", "12000"],
+         ["820", "2601", "SMALL REFINING INC", "Wyoming", "ST. CLAIR", "4", "IDLE CAPACITY", "Atmospheric Crude Distillation", "12000"],
+         ["820", "2601", "PAR HAWAII REFINING LLC", "Hawaii", "KAPOLEI", "5", "TOTAL OPERABLE CAPACITY", "Atmospheric Crude Distillation", "94000"]]
+GAZ = "USPS\tGEOID\tANSICODE\tNAME\tLSAD\tFUNCSTAT\tALAND\tAWATER\tALAND_SQMI\tAWATER_SQMI\tINTPTLAT\tINTPTLONG   \nTX\t1\t1\tPort Arthur city\t25\tA\t1\t1\t1\t1\t29.88\t-93.94   \nWY\t2\t2\tSaint Clair town\t43\tA\t1\t1\t1\t1\t42.0\t-107.0\n"
+
+
+def t_refineries():
+    refs = R.refineries(TABLE)
+    assert len(refs) == 3, refs
+    pa = refs["VALERO REFINING CO TEXAS LP|TX|PORT ARTHUR"]
+    assert pa["total"] == 435000 and pa["operating"] == 435000 and pa["padd"] == "3"      # per calendar day = the smaller figure
+    rows = R.compact(refs)
+    assert rows[0][2] == "PORT ARTHUR" and rows[-1][6] == 12000
+    places = R.gazetteer(GAZ)
+    assert places["TX|PORT ARTHUR"] == [29.88, -93.94] and R.locate("WY", "ST. CLAIR", places) == [42.0, -107.0]
+    pts, miss = R.points(rows, places, Frame(), {"VLO"})
+    assert len(pts) == 2 and pts[0][6] == "VLO" and pts[0][3] == "Valero Refining Texas" and miss == [], (pts, miss)   # Hawaii off the map
+    co = R.by_company(rows, {"VLO"})
+    assert co[0] == ["Valero", "VLO", 1, 435000], co
+    assert R.by_padd(rows)[0][:3] == ["3", "Gulf Coast", 1]
+    old = rows + [["GONE OIL CO", "CA", "BAKERSFIELD", "5", "", 66000, 66000, 0][:4] + [66000, 66000, 0]]
+    ch = R.changes(rows, old)
+    assert ch["closed"][0][2] == "BAKERSFIELD" and ch["opened"] == []
+    h = R.history({"2025": old, "2026": rows})
+    assert h[1][:3] == [2026, 3, 541000] and h[1][4] == -66000
+    ref = {"count": 3, "total_bpd": 541000, "year": 2026, "history": h, "changes": ch}
+    t = R.read_line(ref)
+    assert "3 US refineries can run 0.54 million barrels" in t and "-66 thousand" in t and "Bakersfield (CA)" in t, t
+
+
 if __name__ == "__main__":
     n = 0
     for k, f in sorted(globals().items()):
