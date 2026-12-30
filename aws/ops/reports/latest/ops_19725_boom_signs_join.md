@@ -1,0 +1,95 @@
+# The signs joined
+
+**Status:** success  
+**Duration:** 18.3s  
+**Finished:** 2026-12-30T21:00:17+00:00  
+
+## Log
+- `21:00:15` plain, 3 months: 5.3 (1.9) | 0.6 (1.1) -0.2 (-0.4) | boom 9 (7) bust 5 (3) n135  ||  8.5 (4.9) | 1.2 (4.1) -1.3 (-4.4) | boom 6 (5) bust 11 (6) n138
+- `21:00:15` plain, 6 months: 6.2 (1.6) | 1.2 (1.0) -0.4 (-0.3) | boom 19 (16) bust 10 (7) n135  ||  10.1 (4.8) | 2.0 (3.7) -2.2 (-3.7) | boom 12 (9) bust 22 (15) n138
+- `21:00:15` plain, 12 months: 6.6 (1.3) | 2.1 (0.9) -0.4 (-0.2) | boom 32 (27) bust 15 (12) n135  ||  7.9 (2.8) | 1.9 (1.7) -2.7 (-2.2) | boom 17 (15) bust 35 (27) n137
+- `21:00:15`    own the highest 10, 2003-01 on: 18.2% a year, S&P 500 6.6, all industries 13.1, t 2.8 / 1.3, worst fall -51 (-51), swings 21 (15), replaced a month 41%
+- `21:00:15`    own the lowest 10, 2003-01 on: 12.3% a year, S&P 500 6.6, all industries 13.1, t 1.5 / 0.2, worst fall -65 (-51), swings 25 (15), replaced a month 44%
+- `21:00:15`    own the highest 10, 2011-01 on: 18.8% a year, S&P 500 13.7, all industries 10.1, t 1.9 / 3.5, worst fall -21 (-24), swings 18 (14), replaced a month 42%
+- `21:00:15`    own the lowest 10, 2011-01 on: -0.5% a year, S&P 500 13.7, all industries 10.1, t -3.2 / -3.2, worst fall -56 (-24), swings 23 (14), replaced a month 42%
+- `21:00:15` kept, 3 months: 5.9 (2.2) | 0.6 (1.1) -0.3 (-0.6) | boom 9 (7) bust 5 (3) n135  ||  7.5 (4.4) | 1.1 (3.8) -1.0 (-3.5) | boom 6 (5) bust 10 (6) n138
+- `21:00:15` kept, 6 months: 5.7 (1.6) | 0.7 (0.7) -0.4 (-0.4) | boom 18 (16) bust 9 (7) n135  ||  8.8 (4.3) | 1.9 (3.5) -1.7 (-3.1) | boom 12 (10) bust 20 (15) n138
+- `21:00:15` kept, 12 months: 4.8 (1.1) | 0.6 (0.3) -0.4 (-0.2) | boom 28 (27) bust 14 (12) n135  ||  6.2 (2.4) | 1.7 (1.6) -2.3 (-2.1) | boom 17 (15) bust 33 (27) n138
+- `21:00:15`    own the highest 10, 2003-01 on: 18.1% a year, S&P 500 6.6, all industries 13.0, t 2.9 / 1.3, worst fall -50 (-51), swings 21 (15), replaced a month 55%
+- `21:00:15`    own the lowest 10, 2003-01 on: 10.5% a year, S&P 500 6.6, all industries 13.0, t 1.2 / -0.3, worst fall -68 (-51), swings 25 (15), replaced a month 55%
+- `21:00:15`    own the highest 10, 2011-01 on: 18.4% a year, S&P 500 13.7, all industries 10.1, t 1.7 / 3.3, worst fall -18 (-24), swings 17 (14), replaced a month 43%
+- `21:00:15`    own the lowest 10, 2011-01 on: 1.1% a year, S&P 500 13.7, all industries 10.1, t -2.7 / -2.7, worst fall -50 (-24), swings 23 (14), replaced a month 45%
+- `21:00:15` plain, no stock prices, 3 months: 5.3 (2.2) | 0.6 (1.3) -0.1 (-0.3) | boom 9 (7) bust 4 (3) n103  ||  7.1 (4.4) | 1.1 (3.2) -1.1 (-4.0) | boom 7 (5) bust 10 (6) n107
+- `21:00:15` plain, no stock prices, 6 months: 6.3 (2.1) | 1.4 (1.6) -0.4 (-0.4) | boom 20 (16) bust 7 (6) n103  ||  8.2 (3.9) | 1.7 (2.7) -1.9 (-4.0) | boom 13 (10) bust 19 (15) n107
+- `21:00:16` plain, no stock prices, 12 months: 4.4 (0.9) | 2.2 (1.2) -0.3 (-0.2) | boom 32 (27) bust 13 (11) n103  ||  7.3 (2.7) | 2.1 (1.7) -2.8 (-2.9) | boom 18 (16) bust 33 (27) n107
+- `21:00:16`    own the highest 10, 2003-01 on: 16.3% a year, S&P 500 6.6, all industries 13.6, t 2.8 / 0.8, worst fall -53 (-51), swings 20 (15), replaced a month 35%
+- `21:00:16`    own the lowest 10, 2003-01 on: 9.3% a year, S&P 500 6.6, all industries 13.6, t 1.0 / -1.1, worst fall -62 (-51), swings 23 (15), replaced a month 32%
+- `21:00:16`    own the highest 10, 2011-01 on: 18.3% a year, S&P 500 13.7, all industries 10.3, t 1.7 / 3.4, worst fall -24 (-24), swings 18 (14), replaced a month 34%
+- `21:00:16`    own the lowest 10, 2011-01 on: 3.6% a year, S&P 500 13.7, all industries 10.3, t -2.5 / -2.4, worst fall -46 (-24), swings 21 (14), replaced a month 34%
+- `21:00:16` fitted 6m, 3 months: 4.7 (1.9) | 0.5 (1.0) -0.1 (-0.2) | boom 8 (7) bust 4 (3) n135  ||  5.8 (3.4) | 0.9 (3.2) -0.8 (-2.9) | boom 6 (5) bust 9 (6) n138
+- `21:00:16` fitted 6m, 6 months: 4.6 (1.5) | 0.8 (0.8) -0.1 (-0.1) | boom 18 (16) bust 8 (7) n135  ||  7.5 (3.7) | 1.8 (3.1) -1.3 (-2.7) | boom 12 (9) bust 19 (15) n138
+- `21:00:16` fitted 6m, 12 months: 4.0 (1.1) | 1.1 (0.7) 0.2 (0.1) | boom 30 (27) bust 13 (12) n135  ||  5.2 (1.9) | 1.9 (1.6) -1.4 (-1.3) | boom 17 (15) bust 32 (27) n138
+- `21:00:16`    own the highest 10, 2003-01 on: 15.8% a year, S&P 500 7.0, all industries 13.5, t 2.4 / 0.6, worst fall -55 (-51), swings 21 (15), replaced a month 41%
+- `21:00:16`    own the lowest 10, 2003-01 on: 14.3% a year, S&P 500 7.0, all industries 13.5, t 2.0 / 0.6, worst fall -64 (-51), swings 24 (15), replaced a month 45%
+- `21:00:16`    own the highest 10, 2011-01 on: 14.4% a year, S&P 500 13.7, all industries 10.1, t 0.5 / 1.9, worst fall -26 (-24), swings 18 (14), replaced a month 44%
+- `21:00:16`    own the lowest 10, 2011-01 on: 2.7% a year, S&P 500 13.7, all industries 10.1, t -2.9 / -2.6, worst fall -43 (-24), swings 21 (14), replaced a month 42%
+- `21:00:16` fitted 12m, 3 months: 3.3 (1.6) | 0.2 (0.4) -0.0 (-0.1) | boom 7 (7) bust 4 (3) n135  ||  5.1 (3.4) | 0.9 (3.1) -0.8 (-3.3) | boom 7 (5) bust 9 (6) n138
+- `21:00:16` fitted 12m, 6 months: 2.9 (1.1) | 0.4 (0.4) 0.2 (0.3) | boom 17 (16) bust 7 (7) n135  ||  6.8 (3.4) | 1.7 (2.8) -1.4 (-2.7) | boom 12 (9) bust 19 (15) n138
+- `21:00:16` fitted 12m, 12 months: 2.2 (0.7) | 0.8 (0.5) 0.6 (0.6) | boom 28 (27) bust 13 (12) n135  ||  6.0 (2.2) | 2.2 (1.6) -2.0 (-1.7) | boom 18 (15) bust 32 (27) n138
+- `21:00:16`    own the highest 10, 2003-01 on: 17.4% a year, S&P 500 7.0, all industries 13.5, t 2.7 / 1.3, worst fall -61 (-51), swings 23 (15), replaced a month 33%
+- `21:00:16`    own the lowest 10, 2003-01 on: 12.2% a year, S&P 500 7.0, all industries 13.5, t 1.7 / -0.2, worst fall -63 (-51), swings 23 (15), replaced a month 37%
+- `21:00:16`    own the highest 10, 2011-01 on: 13.8% a year, S&P 500 13.7, all industries 10.1, t 0.4 / 1.7, worst fall -38 (-24), swings 20 (14), replaced a month 39%
+- `21:00:16`    own the lowest 10, 2011-01 on: 4.5% a year, S&P 500 13.7, all industries 10.1, t -2.7 / -2.1, worst fall -35 (-24), swings 20 (14), replaced a month 39%
+- `21:00:16` stock returns alone, 3 months: 5.0 (1.4) | 0.5 (0.9) -0.3 (-0.4) | boom 10 (7) bust 6 (3) n136  ||  6.2 (3.2) | 0.8 (2.7) -1.4 (-4.2) | boom 6 (5) bust 11 (6) n139
+- `21:00:16` stock returns alone, 6 months: 5.0 (1.1) | 0.7 (0.5) -0.1 (-0.0) | boom 20 (16) bust 9 (7) n136  ||  8.4 (3.7) | 1.6 (3.2) -2.1 (-3.2) | boom 11 (9) bust 22 (15) n138
+- `21:00:16` stock returns alone, 12 months: 6.3 (1.1) | 1.2 (0.5) 0.0 (0.0) | boom 31 (27) bust 17 (12) n135  ||  5.4 (2.0) | 1.2 (1.3) -1.7 (-1.3) | boom 17 (15) bust 34 (27) n138
+- `21:00:16`    own the highest 10, 2003-01 on: 18.9% a year, S&P 500 6.6, all industries 13.2, t 2.4 / 1.1, worst fall -49 (-51), swings 23 (15), replaced a month 60%
+- `21:00:16`    own the lowest 10, 2003-01 on: 11.1% a year, S&P 500 6.6, all industries 13.2, t 1.2 / 0.1, worst fall -68 (-51), swings 29 (15), replaced a month 61%
+- `21:00:16`    own the highest 10, 2011-01 on: 14.2% a year, S&P 500 13.7, all industries 10.0, t 0.4 / 1.5, worst fall -27 (-24), swings 19 (14), replaced a month 62%
+- `21:00:16`    own the lowest 10, 2011-01 on: -3.5% a year, S&P 500 13.7, all industries 10.0, t -3.3 / -3.4, worst fall -66 (-24), swings 25 (14), replaced a month 59%
+- `21:00:16` family orders, 3 months: 6.0 (1.9) | 0.9 (1.8) -0.4 (-0.8) | boom 9 (8) bust 4 (3) n69  ||  4.2 (3.2) | 0.3 (1.3) -0.5 (-2.5) | boom 5 (5) bust 6 (5) n73
+- `21:00:16` family orders, 6 months: 7.0 (1.6) | 1.4 (1.3) -1.1 (-1.1) | boom 20 (17) bust 9 (6) n69  ||  5.3 (3.1) | 0.4 (1.1) -0.8 (-2.3) | boom 11 (10) bust 14 (13) n73
+- `21:00:16` family orders, 12 months: 4.5 (0.6) | 1.7 (0.7) -0.9 (-0.4) | boom 32 (28) bust 15 (11) n69  ||  7.7 (3.8) | 1.8 (1.8) -2.2 (-3.8) | boom 18 (16) bust 29 (26) n73
+- `21:00:16`    own the highest 10, 2003-01 on: 19.8% a year, S&P 500 6.6, all industries 14.1, t 4.2 / 1.7, worst fall -50 (-51), swings 20 (15), replaced a month 27%
+- `21:00:16`    own the lowest 10, 2003-01 on: 13.6% a year, S&P 500 6.6, all industries 14.1, t 1.9 / -0.1, worst fall -54 (-51), swings 22 (15), replaced a month 25%
+- `21:00:16`    own the highest 10, 2011-01 on: 13.6% a year, S&P 500 13.7, all industries 11.0, t 0.2 / 1.4, worst fall -26 (-24), swings 17 (14), replaced a month 21%
+- `21:00:16`    own the lowest 10, 2011-01 on: 7.4% a year, S&P 500 13.7, all industries 11.0, t -2.3 / -2.2, worst fall -28 (-24), swings 17 (14), replaced a month 22%
+- `21:00:16` family price, 3 months: 7.5 (1.8) | 0.9 (1.3) -0.6 (-0.8) | boom 17 (11) bust 5 (4) n41  ||  5.2 (2.5) | 0.8 (2.0) -1.0 (-2.2) | boom 10 (7) bust 13 (9) n45
+- `21:00:16` family price, 6 months: 12.2 (2.3) | 2.1 (1.5) -1.6 (-1.0) | boom 32 (24) bust 9 (7) n41  ||  7.7 (2.8) | 1.4 (1.7) -2.1 (-2.2) | boom 16 (13) bust 24 (17) n45
+- `21:00:16` family price, 12 months: 17.6 (2.8) | 6.9 (2.5) -5.5 (-1.5) | boom 47 (35) bust 18 (13) n41  ||  10.2 (2.5) | 2.1 (1.0) -4.4 (-2.2) | boom 22 (19) bust 38 (29) n45
+- `21:00:16`    own the highest 10, 2003-01 on: 20.1% a year, S&P 500 6.2, all industries 16.2, t 2.5 / 1.2, worst fall -64 (-51), swings 26 (15), replaced a month 25%
+- `21:00:16`    own the lowest 10, 2003-01 on: 10.0% a year, S&P 500 6.2, all industries 16.2, t 1.2 / -1.7, worst fall -62 (-51), swings 24 (15), replaced a month 22%
+- `21:00:16`    own the highest 10, 2011-01 on: 14.2% a year, S&P 500 13.7, all industries 10.0, t 0.5 / 2.0, worst fall -37 (-24), swings 21 (14), replaced a month 27%
+- `21:00:16`    own the lowest 10, 2011-01 on: 4.9% a year, S&P 500 13.7, all industries 10.0, t -1.8 / -1.9, worst fall -54 (-24), swings 23 (14), replaced a month 28%
+- `21:00:16` family room, 3 months: -1.9 (-0.9) | -0.1 (-0.3) 0.5 (1.4) | boom 7 (7) bust 4 (3) n135  ||  4.9 (3.2) | 0.5 (1.8) -0.8 (-3.3) | boom 6 (5) bust 8 (6) n138
+- `21:00:16` family room, 6 months: -2.6 (-1.1) | -0.4 (-0.8) 0.9 (1.3) | boom 15 (16) bust 8 (7) n135  ||  6.3 (2.8) | 1.1 (1.7) -1.5 (-2.4) | boom 12 (10) bust 18 (15) n138
+- `21:00:16` family room, 12 months: -0.7 (-0.2) | -0.7 (-0.9) 0.4 (0.4) | boom 27 (27) bust 14 (12) n135  ||  6.4 (2.0) | 2.4 (1.5) -2.4 (-1.8) | boom 18 (15) bust 30 (27) n138
+- `21:00:16`    own the highest 10, 2003-01 on: 12.6% a year, S&P 500 6.6, all industries 13.0, t 1.8 / 0.0, worst fall -60 (-51), swings 22 (15), replaced a month 27%
+- `21:00:16`    own the lowest 10, 2003-01 on: 16.8% a year, S&P 500 6.6, all industries 13.0, t 2.5 / 1.3, worst fall -60 (-51), swings 24 (15), replaced a month 22%
+- `21:00:16`    own the highest 10, 2011-01 on: 11.1% a year, S&P 500 13.7, all industries 10.0, t -0.6 / 0.8, worst fall -32 (-24), swings 19 (14), replaced a month 26%
+- `21:00:16`    own the lowest 10, 2011-01 on: 4.5% a year, S&P 500 13.7, all industries 10.0, t -3.4 / -2.4, worst fall -31 (-24), swings 18 (14), replaced a month 23%
+- `21:00:16` family customers, 3 months: 5.1 (2.2) | 0.4 (1.1) -0.5 (-1.4) | boom 9 (7) bust 3 (3) n85  ||  4.2 (2.3) | 0.7 (2.3) -0.4 (-1.8) | boom 6 (5) bust 7 (5) n85
+- `21:00:17` family customers, 6 months: 5.7 (2.1) | 1.3 (1.9) -0.8 (-1.5) | boom 19 (16) bust 5 (5) n85  ||  5.5 (2.4) | 1.2 (2.2) -0.8 (-1.8) | boom 12 (9) bust 16 (13) n85
+- `21:00:17` family customers, 12 months: 2.7 (0.9) | 1.4 (1.2) -0.7 (-0.9) | boom 30 (27) bust 11 (11) n85  ||  4.0 (1.2) | 1.1 (1.1) -1.2 (-1.3) | boom 17 (15) bust 29 (25) n85
+- `21:00:17`    own the highest 10, 2003-01 on: 18.7% a year, S&P 500 6.6, all industries 13.4, t 3.8 / 1.9, worst fall -48 (-51), swings 20 (15), replaced a month 50%
+- `21:00:17`    own the lowest 10, 2003-01 on: 7.6% a year, S&P 500 6.6, all industries 13.4, t 0.7 / -2.3, worst fall -64 (-51), swings 21 (15), replaced a month 51%
+- `21:00:17`    own the highest 10, 2011-01 on: 13.5% a year, S&P 500 13.7, all industries 10.5, t 0.2 / 1.4, worst fall -23 (-24), swings 18 (14), replaced a month 53%
+- `21:00:17`    own the lowest 10, 2011-01 on: 6.8% a year, S&P 500 13.7, all industries 10.5, t -1.9 / -1.6, worst fall -40 (-24), swings 20 (14), replaced a month 51%
+- `21:00:17` family sales, 3 months: 1.7 (1.0) | -0.2 (-0.5) -0.0 (-0.1) | boom 7 (6) bust 4 (3) n132  ||  2.8 (1.9) | 0.8 (2.8) -0.4 (-1.6) | boom 7 (5) bust 9 (6) n136
+- `21:00:17` family sales, 6 months: 2.6 (1.0) | 0.2 (0.3) -0.2 (-0.3) | boom 16 (15) bust 8 (6) n132  ||  2.2 (1.2) | 1.0 (1.7) -0.5 (-0.9) | boom 11 (9) bust 18 (15) n136
+- `21:00:17` family sales, 12 months: 1.0 (0.3) | 0.2 (0.1) 0.2 (0.2) | boom 27 (26) bust 14 (12) n132  ||  -0.5 (-0.2) | 0.6 (0.4) -0.2 (-0.1) | boom 16 (15) bust 29 (26) n135
+- `21:00:17`    own the highest 10, 2003-01 on: 12.4% a year, S&P 500 6.6, all industries 12.5, t 1.7 / 0.2, worst fall -63 (-51), swings 22 (15), replaced a month 32%
+- `21:00:17`    own the lowest 10, 2003-01 on: 8.6% a year, S&P 500 6.6, all industries 12.5, t 0.9 / -1.1, worst fall -66 (-51), swings 23 (15), replaced a month 31%
+- `21:00:17`    own the highest 10, 2011-01 on: 16.7% a year, S&P 500 13.7, all industries 10.2, t 1.2 / 2.6, worst fall -28 (-24), swings 19 (14), replaced a month 32%
+- `21:00:17`    own the lowest 10, 2011-01 on: 5.5% a year, S&P 500 13.7, all industries 10.2, t -1.8 / -1.5, worst fall -40 (-24), swings 22 (14), replaced a month 34%
+- `21:00:17` family stocks, 3 months: 5.0 (1.4) | 0.5 (0.9) -0.3 (-0.4) | boom 10 (7) bust 6 (3) n136  ||  6.2 (3.2) | 0.8 (2.7) -1.4 (-4.2) | boom 6 (5) bust 11 (6) n139
+- `21:00:17` family stocks, 6 months: 5.0 (1.1) | 0.7 (0.5) -0.1 (-0.0) | boom 20 (16) bust 9 (7) n136  ||  8.4 (3.7) | 1.6 (3.2) -2.1 (-3.2) | boom 11 (9) bust 22 (15) n138
+- `21:00:17` family stocks, 12 months: 6.3 (1.1) | 1.2 (0.5) 0.0 (0.0) | boom 31 (27) bust 17 (12) n135  ||  5.4 (2.0) | 1.2 (1.3) -1.7 (-1.3) | boom 17 (15) bust 34 (27) n138
+- `21:00:17`    own the highest 10, 2003-01 on: 18.9% a year, S&P 500 6.6, all industries 13.2, t 2.4 / 1.1, worst fall -49 (-51), swings 23 (15), replaced a month 60%
+- `21:00:17`    own the lowest 10, 2003-01 on: 11.1% a year, S&P 500 6.6, all industries 13.2, t 1.2 / 0.1, worst fall -68 (-51), swings 29 (15), replaced a month 61%
+- `21:00:17`    own the highest 10, 2011-01 on: 14.2% a year, S&P 500 13.7, all industries 10.0, t 0.4 / 1.5, worst fall -27 (-24), swings 19 (14), replaced a month 62%
+- `21:00:17`    own the lowest 10, 2011-01 on: -3.5% a year, S&P 500 13.7, all industries 10.0, t -3.3 / -3.4, worst fall -66 (-24), swings 25 (14), replaced a month 59%
+- `21:00:17` fitted 6m weights now: now:return_6m 0.063, now:price_yoy 0.040, now:customers_return_6m 0.030, now:inv_yoy -0.029, now:capex_yoy -0.029, own:backlog_yoy 0.028, now:what_drives_it 0.025, own:sales_yoy 0.022, now:customers_return_1m 0.021, own:shipments_yoy 0.021, own:new_capacity -0.017, now:assets_yoy -0.016, now:shares_mid -0.016, own:price_less_cost 0.016, now:customers_faster 0.015, own:breadth_faster 0.015
+- `21:00:17` signs kept now: own:orders_yoy, own:backlog_yoy, own:shipments_yoy, now:what_drives_it, now:what_drives_it_6m, now:price_yoy, own:price_yoy, now:price_3m, own:price_less_cost, now:new_capacity, own:new_capacity, now:capex_yoy, now:assets_yoy, now:shares_mid, now:inv_yoy, own:stock_to_sales_chg, own:stock_less_sales, now:customers_return_1m, now:customers_return_6m, now:customers_faster, own:breadth_faster, own:sales_faster, own:sales_yoy, now:return_1m, now:return_6m, now:return_12m | share of months kept since 2011: own:orders_yoy 86, own:backlog_yoy 72, own:book_to_bill 77, own:shipments_yoy 100, now:what_drives_it 58, now:what_drives_it_6m 100, now:price_yoy 100, own:price_yoy 100, now:price_3m 100, own:price_less_cost 90, now:new_capacity 100, own:new_capacity 25, now:capex_yoy 100, now:assets_yoy 97, now:shares_mid 46, now:inv_yoy 92, own:stock_to_sales_chg 62, own:stock_less_sales 56, now:customers_return_1m 100, now:customers_return_6m 100, now:customers_faster 88, own:customers_sales 52, own:breadth_faster 100, own:sales_faster 100, now:gross_margin_chg 0, now:op_margin_chg 21, own:sales_yoy 77, now:return_1m 100, now:return_6m 100, now:return_12m 80
+- `21:00:17` plain, 2026-11: highest Drug Manufacturers - Specialty & Generic, Oil & Gas Refining & Marketing, Oil & Gas Integrated, Insurance - Life, Marine Shipping, Oil & Gas Drilling, REIT - Hotel & Motel, Entertainment, Insurance - Reinsurance, Waste Management, Oil & Gas E&P, Drug Manufacturers - General, Chemicals, Medical Instruments & Supplies; lowest REIT - Specialty, Education & Training Services, Tobacco, Internet Content & Information, Packaged Foods, Gambling, Capital Markets, Real Estate - Development, Gold, Other Precious Metals & Mining, Agricultural Inputs, Uranium, REIT - Mortgage, Silver
+- `21:00:17` fitted 6m, 2026-11: highest Paper & Paper Products, Personal Services, Staffing & Employment Services, Integrated Freight & Logistics, Travel Services, Waste Management, Oil & Gas Refining & Marketing, Beverages - Wineries & Distilleries, Home Improvement Retail, Restaurants, Insurance - Reinsurance, Packaging & Containers, Household & Personal Products, Department Stores; lowest Uranium, Copper, Metal Fabrication, Building Materials, Other Industrial Metals & Mining, Agricultural Inputs, Silver, Semiconductor Equipment & Materials, Capital Markets, Gold, Utilities - Independent Power Producers, Semiconductors, Other Precious Metals & Mining, Electrical Equipment & Parts
