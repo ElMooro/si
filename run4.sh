@@ -1,4 +1,5 @@
-cd si; python3 aws/ops/STAGED/ops_19701_market_cycle_first_run.py; echo "EXIT $?"
+pip install -q playwright >/dev/null 2>&1
+cd si; python3 aws/ops/STAGED/ops_19703_market_cycle_dates.py; echo "EXIT $?"
 python3 - <<'P'
 import boto3,json,gzip
 s=boto3.client('s3',region_name='us-east-1'); B='justhodl-dashboard-live'
