@@ -53,18 +53,19 @@
     return '<td class="h"><i data-c="' + esc(c.id) + '" data-f="' + x[0] + '" data-p="' + x[1] + '" style="background:' + heat(v) + ';color:#fff">' + (ok(v) ? (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(Math.abs(v) < 9.95 ? 1 : 0) : '–') + '</i></td>';
   }
   function heatTable(rows, cs, o) {
-    var hs = heads(cs), h = '<table class="wh-t" data-heat="1"><thead><tr><th class="n">' + esc(o.name) + '</th><th>Score</th><th>Per $1</th>' + cs.map(function (c, k) { return '<th class="h' + (c.big ? ' big' : '') + '" title="' + esc(c.name + ': S&P 500 ' + pct(c.fall) + ', ' + day(c.d) + ' to ' + day(c.low)) + '">' + esc(hs[k]) + (c.open ? '*' : '') + '</th>'; }).join('') + '<th>Swings</th><th>A year ago</th><th>Last year</th><th>Ten years</th></tr></thead><tbody>';
+    var hs = heads(cs), h = '<table class="wh-t" data-heat="1"><thead><tr><th class="n">' + esc(o.name) + '</th><th>Score</th><th>Per $1</th><th>Swings</th><th>Ten years</th>' + cs.map(function (c, k) { return '<th class="h' + (c.big ? ' big' : '') + '" title="' + esc(c.name + ': S&P 500 ' + pct(c.fall) + ', ' + day(c.d) + ' to ' + day(c.low)) + '">' + esc(hs[k]) + (c.open ? '*' : '') + '</th>'; }).join('') + '<th>Swings a year ago</th><th>Last year</th></tr></thead><tbody>';
     rows.forEach(function (x) {
       if (x.head) { h += '<tr class="grp"><th>' + esc(x.head) + '</th><td colspan="' + (cs.length + 6) + '"></td></tr>'; return; }
-      h += '<tr' + (x.bench ? ' class="bench"' : '') + ' data-n="' + esc(x.n) + '"><th class="n">' + x.name + '</th><td>' + num(x.score) + '</td><td>' + cents(x.pain) + '</td>' + cs.map(function (c, k) { return cell(x.cr && x.cr[k], c); }).join('') + '<td>' + pct(x.swing, 0, true) + '</td><td class="mut">' + pct(x.was, 0, true) + '</td><td>' + pc(x.y1, 0) + '</td><td>' + (ok(x.ann10) ? pct(x.ann10, 1) : '–') + '</td></tr>';
+      h += '<tr' + (x.bench ? ' class="bench"' : '') + ' data-n="' + esc(x.n) + '"><th class="n">' + x.name + '</th><td>' + num(x.score) + '</td><td>' + cents(x.pain) + '</td><td>' + pct(x.swing, 0, true) + '</td><td>' + (ok(x.ann10) ? pct(x.ann10, 1) : '–') + '</td>' + cs.map(function (c, k) { return cell(x.cr && x.cr[k], c); }).join('') + '<td class="mut">' + pct(x.was, 0, true) + '</td><td>' + pc(x.y1, 0) + '</td></tr>';
     });
     return h + '</tbody></table>';
   }
   function row(x, bench) {
     var o = {}; Object.keys(x).forEach(function (k) { o[k] = x[k]; });
-    o.bench = bench; o.name = (bench ? 'S&amp;P 500' : link(x.t)) + '<small>' + esc(bench ? 'SPY' : x.n) + '</small>';
+    o.bench = bench; o.name = (bench ? 'S&amp;P 500' : link(x.t)) + '<small>' + esc(bench ? 'SPY' : x.n) + lived(x) + '</small>';
     return o;
   }
+  function lived(x) { return ok(x.lived) ? ' · ' + x.lived + ' falls' : ''; }
   function sp() { return row(S.doc.sp500, true); }
 
   /* ---------- 1. today ---------- */
@@ -80,19 +81,25 @@
     var d = S.doc, a = d.assets.filter(function (x) { return !x.gone; }), s5 = a[0], by = {}, open = d.crises.filter(function (c) { return c.open; })[0], say = [], kb = kindBest();
     a.forEach(function (x) { by[x.id] = x; });
     var best = a.slice(1), bonds = by.LONG, gold = by.GOLD, i22 = d.crises.map(function (c) { return c.d.slice(0, 7); }).indexOf('2022-01');
-    say.push('<b>Nothing here is safe for certain, but ' + esc(low(best[0].n)) + ' came closest: ' + (best[0].held === best[0].lived ? 'it lost nothing in any of the ' + best[0].lived + ' falls' : 'it held or rose in ' + best[0].held + ' of ' + best[0].lived + ' falls') + ' of the S&amp;P 500 since 1987.</b>');
-    if (bonds && i22 >= 0 && bonds.cr[i22]) say.push('The hiding place changes with the crisis. Long Treasuries rose in ' + bonds.rose + ' of ' + bonds.lived + ' falls, then lost ' + Math.abs(bonds.cr[i22][0]).toFixed(0) + '% in 2022, more than the S&amp;P 500’s ' + Math.abs(s5.cr[i22][0]).toFixed(0) + '%.' + (gold ? ' Gold rose in ' + gold.rose + ' of ' + gold.lived + '.' : ''));
-    if (open) say.push('A fall is open now: the S&amp;P 500 dropped ' + Math.abs(open.fall).toFixed(1) + '% from ' + day(open.d) + ' to ' + day(open.low) + ' and has not made a new one-year high since.');
+    say.push('<b>Nothing here is safe for certain, but ' + (best[0].id === 'BILLS' ? 'cash in Treasury bills' : esc(low(best[0].n))) + ' came closest: ' + (best[0].held === best[0].lived ? 'it lost nothing in any of the ' + best[0].lived + ' falls' : 'it held or rose in ' + best[0].held + ' of ' + best[0].lived + ' falls') + ' of the S&amp;P 500 since 1987.</b>');
+    if (bonds && i22 >= 0 && bonds.cr[i22]) say.push('The hiding place changes with the crisis. Long Treasuries rose in ' + bonds.rose + ' of ' + bonds.lived + ' falls, but lost ' + Math.abs(bonds.cr[i22][0]).toFixed(0) + '% in 2022, more than the S&amp;P 500’s ' + Math.abs(s5.cr[i22][0]).toFixed(0) + '%.' + (gold ? ' Gold rose in ' + gold.rose + ' of ' + gold.lived + '.' : ''));
+    if (open) say.push('A fall is open now: the S&amp;P 500 dropped ' + Math.abs(open.fall).toFixed(1) + '% from ' + day(open.d) + ' to ' + day(open.low) + ' and has not made a new one-year high since. ' + inside(a, d.crises.length - 1));
     $('wh-read').innerHTML = say.map(function (x) { return '<p>' + x + '</p>'; }).join('');
     $('wh-today-sub').textContent = 'closing prices of ' + day(d.as_of);
     $('wh-status').textContent = 'Closing prices of ' + day(d.as_of) + ' · ' + many(d.counts.stocks_ranked) + ' stocks, ' + many(d.counts.funds_ranked) + ' ETFs and ' + a.length + ' asset classes ranked · ' + d.crises.length + ' falls of the S&P 500 since 1987';
     var bench = { h: 'S&amp;P 500', s: 'the yardstick', b: true };
-    var ta = [{ h: bench.h, s: bench.s, b: true, pain: 100, deep: s5.deep, a: s5.ann }].concat(best.slice(0, 5).map(function (x) { return { h: esc(x.n), s: x.buy, pain: x.pain, deep: x.deep, a: x.ann }; }));
+    var ta = [{ h: bench.h, s: bench.s, b: true, pain: 100, deep: s5.deep, a: s5.ann }].concat(best.slice(0, 5).map(function (x) { return { h: esc(x.n), s: x.buy + lived(x), pain: x.pain, deep: x.deep, a: x.ann }; }));
     var one = function (l) { return kb.filter(function (x) { return l.indexOf(x.k) >= 0; })[0]; }, pick = [['cash'], ['tshort'], ['ig', 'muni', 'tips', 'tlong'], ['guard', 'alt'], ['lowvol', 'staples', 'utilities', 'health', 'dividend']].map(one).filter(Boolean);
-    var tf = [{ h: bench.h, s: 'SPY', b: true, pain: 100, deep: d.sp500.deep, a: d.sp500.ann10 }].concat(pick.map(function (x) { return { h: link(x.t), s: x.kn, pain: x.pain, deep: x.deep, a: x.ann10 }; }));
-    var ts = [tf[0]].concat(d.stocks.slice(0, 5).map(function (x) { return { h: link(x.t), s: x.n, pain: x.pain, deep: x.deep, a: x.ann10 }; }));
+    var tf = [{ h: bench.h, s: 'SPY', b: true, pain: 100, deep: d.sp500.deep, a: d.sp500.ann10 }].concat(pick.map(function (x) { return { h: link(x.t), s: x.kn + lived(x), pain: x.pain, deep: x.deep, a: x.ann10 }; }));
+    var ts = [tf[0]].concat(d.stocks.slice(0, 5).map(function (x) { return { h: link(x.t), s: x.n + lived(x), pain: x.pain, deep: x.deep, a: x.ann10 }; }));
     $('wh-top').innerHTML = mini('Asset classes <span class="mut">· a year since 1998</span>', ta) + mini('ETFs, the best of five kinds <span class="mut">· a year, last ten</span>', tf) + mini('Stocks <span class="mut">· a year, last ten</span>', ts);
     $('wh-today-note').innerHTML = '“Per $1” adds up how deep a thing dipped in every fall it lived through: 40¢ means it dipped 40 cents for each dollar of the S&amp;P 500’s dips. The score is the average of that, its single deepest dip and its swings of the last year, each against the S&amp;P 500; 100 is the S&amp;P 500 and lower hides better.';
+  }
+  /* what held in the fall that is still open, from the high to the low so far */
+  function inside(a, k) {
+    var v = a.slice(1).filter(function (x) { return x.cr[k]; }).sort(function (p, q) { return q.cr[k][0] - p.cr[k][0]; }), up = v.filter(function (x) { return x.cr[k][0] > 0; }).slice(0, 3), gold = v.filter(function (x) { return x.id === 'GOLD'; })[0], w = function (x) { return esc(low(x.n.replace(/, .*years/, ''))) + ' ' + pct(x.cr[k][0], 0); };
+    if (!up.length) return 'Nothing on this list rose on the way down.';
+    return 'On the way down ' + up.map(w).join(', ').replace(/, ([^,]*)$/, ' and $1') + ' held up best' + (gold && gold.cr[k][0] < 0 ? '; gold did not, ' + pct(gold.cr[k][0], 0) : '') + '.';
   }
   function low(s) { return /^(US |Treas|Swiss|Japan|S&P)/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1); }
 
@@ -101,7 +108,7 @@
     var d = S.doc, a = d.assets.filter(function (x) { return !x.gone; });
     chips('wh-a-mode', [['fall', 'From the S&P 500’s high to its low'], ['dip', 'Deepest dip on the way']], S.mode, function (k) { S.mode = k; drawAssets(); drawFunds(); drawStocks(); find(); });
     $('wh-a-key').innerHTML = '<span>−50%</span><i style="background:linear-gradient(90deg,' + [-50, -25, -8, 0, 8, 25, 50].map(heat).join(',') + ')"></i><span>+50%</span><span>· not trading yet, * still open</span>';
-    $('wh-assets').innerHTML = heatTable(a.map(function (x, k) { var o = {}; Object.keys(x).forEach(function (q) { o[q] = x[q]; }); o.bench = !k; o.name = esc(x.n) + '<small>' + esc(x.buy) + '</small>'; return o; }), d.crises, { name: 'Asset class' });
+    $('wh-assets').innerHTML = heatTable(a.map(function (x, k) { var o = {}; Object.keys(x).forEach(function (q) { o[q] = x[q]; }); o.bench = !k; o.name = esc(x.n) + '<small>' + esc(x.buy) + lived(x) + '</small>'; return o; }), d.crises, { name: 'Asset class' });
     var gone = d.assets.filter(function (x) { return x.gone; });
     $('wh-a-note').innerHTML = 'Each column is one fall of 10% or more of the S&amp;P 500; the name of the crisis and its dates show when you point at a cell. “Swings” is how much a thing moves in a usual year, now and a year ago. Before a fund existed its line is an older fund or index of the same kind.' + (gone.length ? ' No data today for ' + gone.map(function (x) { return esc(low(x.n)); }).join(', ') + '.' : '');
   }
@@ -119,7 +126,7 @@
     v.forEach(function (z) { put.push([X(z.pain) - 6, Y(z.ann) - 6, 12, 12]); });
     v.slice().sort(function (p, q) { return p.pain - q.pain; }).forEach(function (z) {
       var spx = z.id === 'SP500', cx = X(z.pain), cy = Y(z.ann), t = z.n.replace(/ \(.*| in one fund|US real estate.*/g, function (m) { return /^US real/.test(m) ? 'Real estate' : ''; }).replace('Investment-grade company bonds', 'Company bonds').replace('Inflation-protected Treasuries', 'Inflation bonds').replace('Government-backed mortgages', 'Mortgages').replace('Developed markets outside the US', 'Stocks abroad').replace('US dollar against big currencies', 'Dollar').replace('Gold, bonds, cash and stocks', 'Permanent mix').replace(/, .*years/, '').replace('Cash: Treasury bills', 'Cash'), w = t.length * 6.7, spot = null;
-      [[9, 4, 0], [-9 - w, 4, 0], [-w / 2, -9, 0], [-w / 2, 19, 0]].some(function (p) {
+      [[9, 4], [-9 - w, 4], [-w / 2, -9], [-w / 2, 19], [0, -9], [0, 19], [-w, -9], [-w, 19], [9, -5], [9, 13]].some(function (p) {
         var r = [cx + p[0], cy + p[1] - 10, w, 13];
         if (r[0] < L || r[0] + w > b.w || put.some(function (q) { return r[0] < q[0] + q[2] && q[0] < r[0] + r[2] && r[1] < q[1] + q[3] && q[1] < r[1] + r[3]; })) return false;
         spot = r; return true;
@@ -128,7 +135,7 @@
       if (spot) { put.push(spot); h += '<text class="v" x="' + spot[0] + '" y="' + (spot[1] + 10) + '" pointer-events="none">' + esc(t) + '</text>'; }
     });
     b.el.innerHTML = h;
-    $('wh-dots-note').innerHTML = 'The best place to be is the upper left: small dips and good pay. ' + S.doc.assets.filter(function (x) { return !x.gone && x.from > '2003-12-31'; }).map(function (x) { return esc(x.n); }).join(', ') + ' are left out because their record starts after 2003.';
+    $('wh-dots-note').innerHTML = 'The best place to be is the upper left: small dips and good pay. ' + S.doc.assets.filter(function (x) { return !x.gone && x.from > '2003-12-31'; }).map(function (x) { return esc(x.n); }).join(', ') + ' are left out: their record starts after 2003.';
   }
   function goodBad() {
     var a = S.doc.assets.filter(function (x) { return !x.gone && ok(x.good) && ok(x.bad) && x.n_bad === S.doc.assets[0].n_bad; }), lo = -30, hi = 35, s5 = S.doc.assets[0];
@@ -147,7 +154,7 @@
     var d = S.doc, cs = crisisCols(d.names_from), list = [['best', 'Best of each kind']].concat(d.kinds.map(function (k) { return [k.k, k.n + ' ' + k.count]; }));
     chips('wh-f-kind', list, S.kind, function (k) { S.kind = k; drawFunds(); });
     $('wh-f-sub').textContent = many(d.counts.funds_ranked) + ' ranked; each lived through at least ' + d.need + ' falls, Covid and 2022 among them';
-    var rows = S.kind === 'best' ? kindBest().map(function (x) { var o = row(x); o.name = link(x.t) + '<small>' + esc(x.kn) + ': ' + esc(x.n) + '</small>'; return o; }) : d.kinds.filter(function (k) { return k.k === S.kind; })[0].rows.map(function (x) { return row(x); });
+    var rows = S.kind === 'best' ? kindBest().map(function (x) { var o = row(x); o.name = link(x.t) + '<small>' + esc(x.kn) + ': ' + esc(x.n) + lived(x) + '</small>'; return o; }) : d.kinds.filter(function (k) { return k.k === S.kind; })[0].rows.map(function (x) { return row(x); });
     $('wh-funds').innerHTML = heatTable([sp()].concat(rows), cs, { name: 'ETF' });
     $('wh-f-note').innerHTML = 'Funds that bet on a fall or borrow to move faster are set aside: they are trades, not places to wait. The kind is read from the fund’s name, so a few may sit in the wrong group.';
   }
@@ -156,7 +163,7 @@
     chips('wh-s-sec', [['', 'All sectors']].concat(secs.map(function (n) { return [n, n]; })), S.sec, function (k) { S.sec = k; drawStocks(); });
     $('wh-s-sub').textContent = many(d.counts.stocks_ranked) + ' worth $1 billion or more that lived through at least ' + d.need + ' falls; ' + many(d.counts.stocks_calmer) + ' hide better than the S&P 500';
     var v = d.stocks.filter(function (x) { return !S.sec || x.sector === S.sec; }), n = S.more ? v.length : 15;
-    $('wh-stocks').innerHTML = heatTable([sp()].concat(v.slice(0, n).map(function (x) { var o = row(x); o.name = link(x.t) + '<small>' + esc(x.n) + '</small>'; return o; })), cs, { name: 'Stock' });
+    $('wh-stocks').innerHTML = heatTable([sp()].concat(v.slice(0, n).map(function (x) { var o = row(x); return o; })), cs, { name: 'Stock' });
     var m = $('wh-s-more'); m.hidden = v.length <= 15; m.textContent = S.more ? 'Show 15' : 'Show all ' + v.length; m.onclick = function () { S.more = !S.more; drawStocks(); };
     $('wh-sectors').innerHTML = '<table class="wh-t"><thead><tr><th class="n">Sector</th><th>Score</th><th>Per $1</th><th>Swings</th><th>Ten years, a year</th><th>Better than the S&amp;P 500</th><th>Best hider</th></tr></thead><tbody><tr class="bench"><th class="n">S&amp;P 500</th><td>100</td><td>100¢</td><td>' + pct(d.sp500.swing, 0, true) + '</td><td>' + pct(d.sp500.ann10) + '</td><td>–</td><td>–</td></tr>' + d.sectors.map(function (x) { return '<tr><th class="n">' + esc(x.n) + '</th><td>' + num(x.med.score) + '</td><td>' + cents(x.med.pain) + '</td><td>' + pct(x.med.swing, 0, true) + '</td><td>' + pct(x.med.ann10) + '</td><td>' + x.top + ' of ' + x.count + '</td><td>' + link(x.best) + '</td></tr>'; }).join('') + '</tbody></table>';
   }

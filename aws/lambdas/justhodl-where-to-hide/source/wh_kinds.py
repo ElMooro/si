@@ -18,7 +18,7 @@ RULES = [
     ("muni", r"\bmuni|tax[\s-]*(exempt|free)|california|new york.*(bond|tax)|national tax"),
     ("tips", r"\btips\b|inflation[\s-]*(protected|indexed|linked)|real return|inflation protection"),
     ("hy", r"high[\s-]*yield(?!.*(div|equity|stock))|junk|senior loan|bank loan|floating rate loan|fallen angel|leveraged loan|\bclo\b.*(bbb|b-bb|mezz)|bb-b|\bbbb? clo|private credit"),
-    ("guard", r"buffer|floor|hedged equity|tail risk|downside|put[\s-]*write|collar|swan|defined outcome|risk[\s-]*managed|max(imum)?[\s-]*(loss|protect)|protective|laddered allocation|power buffer|structured outcome|barrier"),
+    ("guard", r"buffer|floor|defined risk|hedged equity|tail risk|downside|put[\s-]*write|collar|swan|defined outcome|risk[\s-]*managed|max(imum)?[\s-]*(loss|protect)|protective|laddered allocation|power buffer|structured outcome|barrier"),
     ("cash", r"t-?bills?\b|treasury bill|0-3 month|1-3 month|0-1 year|3[\s-]*month|6[\s-]*month|ultra[\s-]*short|ultrashort|\bcash\b|money market|floating rate (treas|note)|treasury floating|\b0-12 month|1-12 month|enhanced (short|maturity)|short maturity|\bbil\b|box|liquid(ity)? (income|reserve)|less than one year|\baaa clo|clo.*\baaa|floating rate"),
     ("wbond", r"(emerg|international|global|foreign|ex-?us|world|china|asia|euro|sovereign).*(bond|debt|fixed income|sovereign|treasur|govern)|(bond|debt).*(ex-?us|international|emerging)"),
     ("tshort", r"\b(1-3|0-5|1-5|0-2|1-2|2-3|3-5|[123][\s-]*year|short[\s-]*(term|duration)?)\b.*(treas|govern)|treas.*(\bshort|\b1-3|\b0-5|\b1-5|\b[23][\s-]*year)|(us|u\.s\.) treasury (2|3|12 month) "),

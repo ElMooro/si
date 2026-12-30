@@ -275,9 +275,10 @@ def main(dry=False, log=print):
 
     def fund_kind(t):
         x = known.get(t)
-        k = K.kind(col(info["sfp"][t], "name") or t, x[uc["cls"]] if x else None)
-        if k == "us" and x:
-            k = K.kind(x[uc["name"]], x[uc["cls"]])
+        cls, own = (x[uc["cls"]], x[uc["name"]]) if x else (None, None)
+        k = K.kind(own, cls) if own else "us"
+        old = K.kind(col(info["sfp"][t], "name") or t, cls)
+        k = old if k == "us" or old in ("geared", "crypto") else k
         return "geared" if x and x[uc["lev"]] else k
 
     def fund_name(t):
@@ -348,7 +349,7 @@ def main(dry=False, log=print):
         for q in ("stock", "fund"):
             g = G[q]
             fall, dip, gone = g["cr"][n]
-            u = who["stock"] if q == "stock" else who["stockfund"] if who["stockfund"] is not None else np.isin(kinds, K.STOCK_KINDS) & (g["first"] <= i) & (usd(g, i, 20) >= 2.5e5)
+            u = who["stock"] if q == "stock" else np.isin(kinds, K.STOCK_KINDS) & who["stockfund"] if who["stockfund"] is not None else np.isin(kinds, K.STOCK_KINDS) & (g["first"] <= i) & (usd(g, i, 20) >= 2.5e5)
             k = np.flatnonzero(u & np.isfinite(dip) & (g["last"] >= w[1]))
             Z = g["R"][w[0] + 1:w[1] + 1][:, k]
             still = np.nanstd(Z, axis=0)                                # a name that hardly moves, or leapt in one day, was being bought by another company: that is no hiding
@@ -460,6 +461,9 @@ SMALL = {"Etf": "ETF", "Us": "US", "Usa": "USA", "Spdr": "SPDR", "Ishares": "iSh
          "Pimco": "PIMCO", "Ftse": "FTSE", "Dbi": "DBi", "Imgp": "iMGP", "Of": "of", "And": "and", "The": "the", "For": "for", "At&T": "AT&T", "Ibonds": "iBonds", "Nyse": "NYSE", "Adr": "ADR", "Cvs": "CVS", "Ibm": "IBM", "Dws": "DWS", "Esg": "ESG", "Etn": "ETN", "Mbs": "MBS", "Tr": "Trust"}
 
 
+WORDS = {"DOW", "GAP", "POST", "AON", "ALLY", "ROSS", "VISA", "NIKE", "BALL", "HESS", "LEAR", "CARS", "OPEN", "FOX", "BOX", "ONE"}
+
+
 def title(s, t=""):
     """the bank's capitals as a name a person reads; a word that is the ticker itself, or its start, stays in capitals"""
     s = str(s or "").replace("(R)", "").replace("(TM)", "").strip()
@@ -467,7 +471,7 @@ def title(s, t=""):
         return s[:70]
 
     def word(x, k):
-        if k == 0 and 2 <= len(x) <= 4 and t.startswith(x):
+        if k == 0 and 2 <= len(x) <= 4 and t.startswith(x) and x not in WORDS:
             return x
         c = "".join(p.capitalize() if p[:1].isalpha() else p for p in re.split(r"([^A-Za-z']+)", x)) if not x.isalpha() else x.capitalize()
         c = SMALL.get(c, c)
