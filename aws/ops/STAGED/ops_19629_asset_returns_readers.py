@@ -10,7 +10,7 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[3]
-for p in ("aws/ops", "aws/ops/checks", "aws/shared"):
+for p in ("aws/ops", "aws/ops/checks", "aws/shared", "aws/lambdas/justhodl-asset-returns/source"):
     sys.path.insert(0, str(ROOT / p))
 NAME, BUCKET, PRIV = "ops_19629_asset_returns_readers", "justhodl-dashboard-live", "justhodl-ops-private-857687956942"
 SECT = ("XLK", "XLF", "XLV", "XLE", "XLI", "XLP", "XLY", "XLU", "XLB")
@@ -59,8 +59,14 @@ def main():
 
     def read(raw):
         return None if raw is None else json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
+    import lambda_function as L
     fails, pack = [], {}
     with report(NAME) as r:
+        z = L.lambda_handler()                                       # today's close on the repaired lines, before the readers take them
+        r.log("Asset returns %s after the close: %s" % (L.VERSION, z))
+        now, was = ({x[0]: x[1] for x in read(w)["rows"]} for w in (body(L.bank_key("DBC")), s3.get_object(Bucket=PRIV, Key="backups/asset-returns-20261230T201441Z/" + L.bank_key("DBC"))["Body"].read()))
+        days = sorted(d for d in was if d >= "2026-11-20")
+        r.log("DBC day moves, old line and new: %s" % [(b, round(100 * (was[b] / was[a] - 1), 2), round(100 * (now[b] / now[a] - 1), 2)) for a, b in zip(days, days[1:]) if a in now and b in now and abs(was[b] / was[a] - now[b] / now[a]) > .002])
         home = "backups/asset-returns-readers-%s/" % datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         for fn, keys in DOCS.items():
             old = {k: body(k) for k in keys}
