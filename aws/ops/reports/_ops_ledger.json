@@ -3046,6 +3046,13 @@
    "sha256": "6f203ef9dc51aeb892b09868b9e28c43fb74932a269dd82f1b342150462151eb",
    "status": "success"
   },
+  "aws/ops/pending/ops_15084_census_full_members.py": {
+   "commit": "e586cb0be42a5509f7e27a90bb817aa3e68b07b0",
+   "recorded_at": "2026-12-30T12:07:02Z",
+   "run_id": "52745929036",
+   "sha256": "01b3cc124fa73318807d66501cac99f25c7b7418282f7f35251d6d2e83bc0be4",
+   "status": "failure"
+  },
   "aws/ops/pending/ops_16000_sign_in_lock_survey.py": {
    "commit": "f2e08db2c98f55045ca171e0a83617c3f5a2f7d2",
    "recorded_at": "2026-12-23T16:03:28Z",
