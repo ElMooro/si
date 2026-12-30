@@ -558,6 +558,8 @@
     { id: "BMAP", n: "Energy map · every US power plant by fuel and size, new plants and planned retirements (EIA)", g: "Global macro", href: "/energy-map.html" },
     { id: "PWR", n: "US power capacity by fuel since 2008 and by state", g: "Global macro", href: "/energy-map.html#s-history" },
     { id: "REFN", n: "US oil refineries · every refinery on a map, crude capacity each January since 1994, owners and closures (EIA)", g: "Global macro", href: "/energy-map.html#s-ref" },
+    { id: "FDA", n: "Drug approvals · every FDA new medicine since 1985, new uses, generics, S&P 500 drug makers (Drugs@FDA)", g: "Research & fundamentals", href: "/drug-approvals.html" },
+    { id: "DRUG", n: "Newest FDA approvals: new medicines, biosimilars and S&P 500 companies' new uses", g: "Research & fundamentals", href: "/drug-approvals.html#s-recent" },
     { id: "ESG", n: "Emissions · US greenhouse gases by sector since 2010 and S&P 500 companies' reported emissions (EPA)", g: "Research & fundamentals", href: "/emissions.html" },
     { id: "GHG", n: "S&P 500 companies' reported greenhouse gas emissions and their change", g: "Research & fundamentals", href: "/emissions.html#s-companies" },
     { id: "NIM", n: "New issues · bond deals of S&P 500 companies from their SEC term sheets: size, coupon, spread, ratings", g: "Rates, credit & plumbing", href: "/new-issues.html" },

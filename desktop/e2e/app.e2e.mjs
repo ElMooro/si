@@ -1686,6 +1686,19 @@ try {
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
 
+  // ---- drug approvals (Khalid, Dec 30 05:35 UTC "dont stop until my system have all bloomberg features and as much bloomberg data as possible"): FDA ----
+  { const href = '/drug-approvals.html';
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes('/drug-approvals.html') ? x : null; }, 60000, 1000);
+    const js = "(function(){if(document.body.getAttribute('data-da-ready')!=='1')return '';return JSON.stringify({years:document.querySelectorAll('#da-hist rect[data-da-y]').length,co:document.querySelectorAll('#da-companies tr[data-da-t]').length,recent:document.querySelectorAll('#da-recent tr[data-da-k]').length})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('drug approvals draw in the app: new medicines every year since 1985, S&P 500 drug makers, the newest approvals', !!v && v.years >= 40 && v.co >= 8 && v.recent >= 5, v || (st && st.title));
+    await sleep(1500);
+    await windowShot('19k25-drug-approvals');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
+
   // ---- opportunity finder (Khalid, Dec 17 "build all of them", methods 1-7): the menu entry opens the page drawn, S&P 500 first ----
   { const href = '/opportunity-finder.html';
     const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);
