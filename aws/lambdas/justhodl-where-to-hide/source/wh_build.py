@@ -174,7 +174,7 @@ def document(pack, files, acts, index, read, version, built):
         sectors.setdefault(x["sector"] or "Other", []).append(x)
     sec = sorted(({"n": s, "count": len(v), "top": len([1 for x in v if x["score"] < 100]), "med": {q: r(C.median([x[q] for x in v])) for q in ("score", "pain", "worst", "swing", "ann10")}, "best": v[0]["t"]} for s, v in sectors.items() if len(v) >= 5), key=lambda z: z["med"]["score"])
     hide = good_s[:200] + [x for x in good_f if x["kind"] in K.STOCK_KINDS and x["kind"] not in ("guard", "income")][:200]
-    restless = sorted([x for x in hide if x["quick"] and x["swing"] and x["quick"] > 1.25 * x["swing"]], key=lambda x: -x["quick"] / x["swing"])[:12]
+    restless = sorted([x for x in hide if x["score"] <= 90 and x["swing"] >= 3 and x["quick"] and x["quick"] > 1.25 * x["swing"]], key=lambda x: -x["quick"] / x["swing"])[:12]
     calmer = sorted([x for x in good_s if x["was"] and x["score"] < 100 and x["swing"] < x["was"] * .8], key=lambda x: x["swing"] / x["was"])[:12]
     doc = {"engine": "justhodl-where-to-hide", "version": version, "as_of": days[-1], "built": built, "record_as_of": pack["as_of"], "crises": every, "names_from": len(every) - len(cs), "need": NEED,
            "assets": assets(read, every, cal, idx), "sp500": slim(first), "stocks": [slim(x) for x in good_s[:TOP_STOCKS]], "kinds": kinds, "sectors": sec, "young": [slim(x) for x in young], "restless": [slim(x) for x in restless], "calmer": [slim(x) for x in calmer],

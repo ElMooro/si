@@ -154,7 +154,7 @@
     var d = S.doc, cs = crisisCols(d.names_from), list = [['best', 'Best of each kind']].concat(d.kinds.map(function (k) { return [k.k, k.n + ' ' + k.count]; }));
     chips('wh-f-kind', list, S.kind, function (k) { S.kind = k; drawFunds(); });
     $('wh-f-sub').textContent = many(d.counts.funds_ranked) + ' ranked; each lived through at least ' + d.need + ' falls, Covid and 2022 among them';
-    var rows = S.kind === 'best' ? kindBest().map(function (x) { var o = row(x); o.name = link(x.t) + '<small>' + esc(x.kn) + ': ' + esc(x.n) + lived(x) + '</small>'; return o; }) : d.kinds.filter(function (k) { return k.k === S.kind; })[0].rows.map(function (x) { return row(x); });
+    var rows = S.kind === 'best' ? kindBest().map(function (x) { var o = row(x); o.name = link(x.t) + '<small>' + esc(x.kn) + lived(x) + ' · ' + esc(x.n) + '</small>'; return o; }) : d.kinds.filter(function (k) { return k.k === S.kind; })[0].rows.map(function (x) { return row(x); });
     $('wh-funds').innerHTML = heatTable([sp()].concat(rows), cs, { name: 'ETF' });
     $('wh-f-note').innerHTML = 'Funds that bet on a fall or borrow to move faster are set aside: they are trades, not places to wait. The kind is read from the fund’s name, so a few may sit in the wrong group.';
   }
