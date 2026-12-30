@@ -94,7 +94,7 @@ def changes(rows, at):
 
 
 def pressure(doc, day_of, days):
-    """[dollars over the last 1, 5, 20, 60, 252 sessions]: each day's dollars traded times where it closed in its true range (+1 at the high, -1 at
+    """([dollars over the last 1, 5, 20, 60, 252 sessions], [their share of all dollars traded, %]): each day's dollars traded times where it closed in its true range (+1 at the high, -1 at
     the low; a gap from the close before counts as range). An estimate of pressure, not a flow. None where the name lacks more than one session
     in twenty of the window. days: the S&P 500's sessions, oldest first."""
     n = FLOW_WINDOWS[-1][1]
@@ -109,13 +109,17 @@ def pressure(doc, day_of, days):
         h, lo, c = r[2] * k, r[3] * k, r[4] * k
         if prev:
             hi, low = max(h, prev), min(lo, prev)
-            by[d] = ((2 * c - hi - low) / (hi - low) if hi > low else 0.0) * r[4] * float(r[5] or 0)
+            dollars = r[4] * float(r[5] or 0)
+            by[d] = ((2 * c - hi - low) / (hi - low) if hi > low else 0.0) * dollars, dollars
         prev = c
-    out = []
+    out, part = [], []
     for _, w in FLOW_WINDOWS:
         got = [by[d] for d in days[-w:] if d in by]
-        out.append(sum(got) if len(days) >= w and got and len(got) >= 0.95 * w and days[-1] in by else None)
-    return out
+        ok = len(days) >= w and got and len(got) >= 0.95 * w and days[-1] in by
+        net, all_ = sum(x[0] for x in got), sum(x[1] for x in got)
+        out.append(net if ok else None)
+        part.append(round(100.0 * net / all_) if ok and all_ else None)
+    return out, part
 
 
 def money(xs):

@@ -190,14 +190,15 @@ def money_is_true_for_a_fund_and_an_estimate_for_a_stock():
     ds = days(date(2025, 1, 1), 300)
     # closes at the high every day: all of the dollars count as buying; at the low: as selling; a gap down that closes at its high is no buying
     up = {"rows": [[i, 0, 101.0 + i, 99.0 + i, 101.0 + i, 1000] for i in range(300)]}
-    p = M.pressure(up, lambda i: ds[i], ds)
+    p, part = M.pressure(up, lambda i: ds[i], ds)
+    assert part == [100] * 5
     assert abs(p[0] - 400.0 * 1000) < 1 and p[1] > 0 and p[4] > p[3] > p[2]
     gap = {"rows": [[i, 0, 101.0, 99.0, 100.0, 1000] for i in range(299)] + [[299, 0, 80.0, 78.0, 80.0, 1000]]}
-    assert M.pressure(gap, lambda i: ds[i], ds)[0] < -0.79 * 80000
+    assert M.pressure(gap, lambda i: ds[i], ds)[0][0] < -0.79 * 80000
     split = {"rows": [[i, 0, 201.0, 199.0, 200.0, 1000] for i in range(299)] + [[299, 0, 100.5, 99.5, 100.0, 2000]], "later_splits": [[ds[299], 0.5]]}
-    assert M.pressure(split, lambda i: ds[i], ds)[0] == 0.0
-    assert M.pressure({"rows": up["rows"][-30:]}, lambda i: ds[i], ds)[2:] [1:] == [None, None]         # too short a life for a quarter or a year
-    assert M.pressure({"rows": up["rows"][:-1]}, lambda i: ds[i], ds) == [None] * 5
+    assert M.pressure(split, lambda i: ds[i], ds)[0][0] == 0.0
+    assert M.pressure({"rows": up["rows"][-30:]}, lambda i: ds[i], ds)[0][3:] == [None, None]         # too short a life for a quarter or a year
+    assert M.pressure({"rows": up["rows"][:-1]}, lambda i: ds[i], ds) == ([None] * 5, [None] * 5)
     assert M.money([1234567.8, -98765.0, 0, None, 12.4]) == [1235000, -98760, 0, None, 12]
     import lambda_function as L
     ser = [[d, 1e6, 1e7, 50.0, "issuer"] for d in ds]
@@ -332,7 +333,7 @@ def whole_run_on_made_up_bars():
     assert mv["rows"][f0][9][1] and mv["rows"][f0][10] is None and mv["rows"][f0][6] == 1e9 and mv["flow_days"][f0][1][1] == 5
     b = bars["NVDA"]
     assert abs(mv["rows"]["NVDA"][1] - round((b[-1][1] / b[-2][1] - 1) * 100, 2)) < 1e-9 and abs(mv["rows"]["NVDA"][5] - round((b[-1][1] / b[-253][1] - 1) * 100, 2)) < 1e-9
-    assert "LONE" in hot["list"][:3] and hot["rows"]["LONE"][-1] == [] and "LONE" not in mv["rows"], hot["list"][:5]
+    assert "LONE" in hot["list"][:3] and hot["rows"]["LONE"][15] == [] and "LONE" not in mv["rows"], hot["list"][:5]
     kept = {r["t"]: r["heat"] for r in st["stocks"]}
     assert all(hot["rows"][t][1] == kept[t] for t in hot["rows"] if t in kept)            # one heat per stock, the one the page already shows
     assert all(hot["rows"][a][1] >= hot["rows"][b][1] for a, b in zip(hot["list"], hot["list"][1:]))

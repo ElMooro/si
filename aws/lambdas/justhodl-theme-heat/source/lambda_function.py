@@ -681,7 +681,8 @@ def moves_docs(client, daily, spx_rows, stock_rows, raw, stock_out, themes_out, 
         r = {"ch": ch, "blank": blank, "n": n, "ok": ok, "close": rows[-1][1], "dollars": sum(x[2] for x in rows[-20:]) / min(20, len(rows))}
         if t not in etf_set:
             r["through"] = M.money(through(t))
-            r["press"] = [None] * 5 if kept else M.money(M.pressure(doc, day_of, spx_days))
+            press, r["pshare"] = ([None] * 5, None) if kept else M.pressure(doc, day_of, spx_days)
+            r["press"] = M.money(press)
             s = {"t": t}
             s.update(raw0.get(t) or raw_of(t, trio, spx, stock_rows, variant))
             r["raw"] = s if len(rows) > 126 else {}
@@ -726,11 +727,11 @@ def moves_docs(client, daily, spx_rows, stock_rows, raw, stock_out, themes_out, 
            "aum": _r0(sum(came[f]["aum"] or 0 for f in held)) if held else None}
     funds = {t: r for t, r in got.items() if t in etf_set}
     compared, agreed = sum(r["n"] for r in got.values()), sum(r["ok"] for r in got.values())
-    moves = {**meta, "bench": bch, "columns": ["name", "d", "w", "m", "q", "y", "cap", "close", "blank", "flow", "press", "retail"],
+    moves = {**meta, "bench": bch, "columns": ["name", "d", "w", "m", "q", "y", "cap", "close", "blank", "flow", "press", "retail", "press_share"],
              # cap: a stock's market value, a fund's assets. flow: dollars over 1, 5, 20, 60, 252 sessions - a fund's own creations, a stock's share of its funds'
              "rows": {t: [stocks[t]["name"] if t in stocks else fund_names_all.get(t)] + [r["ch"].get(k) for k in M.KEYS] +
                       [_r0(stocks[t]["cap"] if t in stocks else came[t]["aum"]) or None, round(r["close"], 4), "".join(r["blank"]) or None] +
-                      ([r["through"], r["press"], retail.get(t)] if t in stocks else [M.money(came[t]["flow"]), None, retail.get(t)])
+                      ([r["through"], r["press"], retail.get(t), r["pshare"]] if t in stocks else [M.money(came[t]["flow"]), None, retail.get(t), None])
                       for t, r in sorted(got.items()) if t in belongs or t in funds},
              "flow_sessions": [n for _, n in M.FLOW_WINDOWS], "flow_cover": cover, "retail_as_of": retail_day,
              "flow_days": {t: [came[t]["as_of"], came[t]["n"], came[t]["src"]] for t in funds},
@@ -744,10 +745,10 @@ def moves_docs(client, daily, spx_rows, stock_rows, raw, stock_out, themes_out, 
         record = None
     shown = sorted(set(hot["list"]) | {t for v in hot["by_theme"].values() for t in v})
     hots = {**meta, "bench": bch, "weights": W, "rule": {"momentum": variant, "volume_weight": att_w}, "min_cap": M.MIN_CAP, "min_dollars": M.MIN_DOLLARS,
-            "eligible": hot["eligible"], "hot_from": M.HOT, "columns": ["name", "heat", "chg", "momentum", "attention", "inflows", "d", "w", "m", "q", "y", "cap", "flow", "press", "retail", "themes"],
+            "eligible": hot["eligible"], "hot_from": M.HOT, "columns": ["name", "heat", "chg", "momentum", "attention", "inflows", "d", "w", "m", "q", "y", "cap", "flow", "press", "retail", "themes", "press_share"],
             "flow_sessions": [n for _, n in M.FLOW_WINDOWS], "retail_as_of": retail_day,
             "rows": {t: [stocks[t]["name"], stocks[t]["heat"], stocks[t]["chg"]] + [_r1((stocks[t]["parts"] or {}).get(k)) for k in ("momentum", "attention", "inflows")] +
-                     [stocks[t]["ch"].get(k) for k in M.KEYS] + [_r0(stocks[t]["cap"]), got[t]["through"], got[t]["press"], retail.get(t), hot["themes_of"].get(t) or []] for t in shown},
+                     [stocks[t]["ch"].get(k) for k in M.KEYS] + [_r0(stocks[t]["cap"]), got[t]["through"], got[t]["press"], retail.get(t), hot["themes_of"].get(t) or [], got[t]["pshare"]] for t in shown},
             "list": hot["list"], "since": since, "first_day": min(book), "by_theme": hot["by_theme"], "through": hot["through"], "record": record}
     out = {"as_of": at["now"], "names": len(names), "measured": len(got), "themes_stocks": len(belongs), "eligible": hot["eligible"], "compared": compared, "agreed": agreed,
            "funds_with_flow": [sum(1 for t in funds if came[t]["flow"][i] is not None) for i in range(5)], "stocks_with_flow": [sum(1 for t in stocks if got[t]["through"][i] is not None) for i in range(5)],
