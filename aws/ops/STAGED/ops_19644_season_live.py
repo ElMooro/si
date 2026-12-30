@@ -57,10 +57,13 @@ def yahoo(sym, first):
         bars = json.loads(z.read())["bars"]
     ends = {}
     for x in bars:
-        if x.get("c"):
-            t = x["t"]
+        g = {k: v for k, v in x.items() if v} if isinstance(x, dict) else {"t": x[0], "c": x[4]}
+        t, c = g.get("date") or g.get("d") or g.get("t") or g.get("time"), g.get("c") or g.get("close")
+        if t and c:
             d = datetime.fromtimestamp(t / 1000 if t > 1e11 else t, timezone.utc) if isinstance(t, (int, float)) else datetime.fromisoformat(str(t)[:10])
-            ends[d.year * 12 + d.month - 1] = x["c"]
+            ends[d.year * 12 + d.month - 1] = c
+    if len(ends) < 200:
+        raise ValueError("%d bars, %d months, first %s" % (len(bars), len(ends), str(bars[:1])[:160]))
     return {k: 100 * (ends[k] / ends[k - 1] - 1) for k in ends if k - 1 in ends and k // 12 >= first}
 
 
