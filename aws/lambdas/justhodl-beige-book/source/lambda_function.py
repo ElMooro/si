@@ -27,7 +27,7 @@ import urllib.request
 import bb_build as B
 
 ENGINE = "justhodl-beige-book"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/beige-book.json"
 BANK = "beige-book-bank/v1/"
@@ -35,7 +35,8 @@ INDEX = BANK + "index.json"
 REPORT = BANK + "r/%s.json.gz"
 PAGE = "https://www.minneapolisfed.org/beige-book-reports/%d/%d-%02d-%s"
 FRED = "https://api.stlouisfed.org/fred/series/observations?"
-FMP = "https://financialmodelingprep.com/stable/historical-price-eod/light?symbol=%5EGSPC&from=1969-06-01&apikey="
+FMP = "https://financialmodelingprep.com/stable/historical-price-eod/light?symbol=%5EGSPC&from={0}&to={1}&apikey={2}"
+SPANS = [("1969-06-01", "1984-12-31"), ("1985-01-01", "1999-12-31"), ("2000-01-01", "2014-12-31"), ("2015-01-01", "2099-12-31")]
 FIRST_YEAR = 1970
 UA = "Mozilla/5.0 (JustHodl research)"
 WORKERS = 4
@@ -137,7 +138,7 @@ def run(event=None, context=None, log=print):
 
     # 2. bank every report not banked yet (twelve districts and the summary), newest first so the page is current early
     todo = sorted(found - banked, reverse=True)
-    read_now = []
+    read_now, shown_empty = [], []
     for m in todo:
         if time.time() - t0 > budget:
             break
@@ -146,6 +147,12 @@ def run(event=None, context=None, log=print):
         with ThreadPoolExecutor(WORKERS) as ex:
             res = list(ex.map(lambda c: (c, fetch(PAGE % (y, y, mo, c))), codes))
         texts = {c: B.page_text(b) for c, (st, b) in res if st == 200}
+        empty = [(c, b) for c, (st, b) in res if st == 200 and not texts.get(c)]
+        if empty and not shown_empty:
+            c, b = empty[0]
+            t = b.decode("utf-8", "replace")
+            log("%s %s: page of %d bytes gave no text (<p> %d, <pre> %d, rich-text area %s)" % (m, c, len(b), t.count("<p"), t.count("<pre"), "i9-c-rich-text-area" in t))
+            shown_empty.append(m)
         texts = {c: t for c, t in texts.items() if t}
         if len([c for c in texts if c != "su"]) < 8:
             log("%s: only %d districts readable, kept for the next run" % (m, len(texts)))
@@ -184,8 +191,11 @@ def run(event=None, context=None, log=print):
         log("recession months not read (%s)" % type(e).__name__)
     try:
         key = secret(("FMP_KEY", "FMP_API_KEY"), ("/justhodl/fmp/api-key",))
-        st, b = fetch(FMP + urllib.parse.quote(key), 90)
-        for x in sorted(json.loads(b), key=lambda x: x.get("date", "")):
+        rows = []
+        for a, b2 in SPANS:     # the light history answers about 20 years at a time, so it is asked in pieces
+            st, b = fetch(FMP.format(a, b2, urllib.parse.quote(key)), 90)
+            rows.extend(json.loads(b) or [])
+        for x in sorted(rows, key=lambda x: x.get("date", "")):
             if x.get("price") or x.get("close"):
                 closes[x["date"][:7]] = float(x.get("price") or x.get("close"))
     except Exception as e:  # noqa: BLE001

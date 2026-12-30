@@ -36,6 +36,10 @@ def page_text(raw):
     if a < 0:
         a = t.find("<main")
     b = t.find("i9-c-footer", a if a >= 0 else 0)
+    if a >= 0:
+        a = t.find(">", a) + 1
+    if b > 0:
+        b = t.rfind("<", 0, b)
     part = t[a if a >= 0 else 0:b if b > 0 else len(t)]
     paras = re.findall(r"<p[^>]*>(.*?)</p>", part, re.S | re.I)
     out = []
@@ -44,6 +48,26 @@ def page_text(raw):
         s = re.sub(r"\s+", " ", s).strip()
         if len(s) >= 40:
             out.append(s)
+    if len(out) < 2:
+        # some years are laid out without paragraphs (line breaks, preformatted text): read the area line by line
+        body = re.sub(r"<script.*?</script>|<style.*?</style>", " ", part, flags=re.S | re.I)
+        body = re.sub(r"(?i)</div>|</li>|</h\d>|</pre>|</td>|<pre[^>]*>", "\n\n", body)
+        body = re.sub(r"(?i)<br\s*/?>", "\n", body)
+        body = html.unescape(re.sub(r"<[^>]+>", " ", body))
+        lines = [re.sub(r"[ \t\r\f\v]+", " ", x).strip() for x in body.split("\n")]
+        merged, cur = [], ""
+        for x in lines:
+            if not x:
+                if cur:
+                    merged.append(cur)
+                cur = ""
+                continue
+            cur = (cur + " " + x).strip()
+        if cur:
+            merged.append(cur)
+        alt = [x for x in merged if len(x) >= 40]
+        if sum(len(x) for x in alt) > sum(len(x) for x in out):
+            out = alt
     return "\n".join(out)
 
 

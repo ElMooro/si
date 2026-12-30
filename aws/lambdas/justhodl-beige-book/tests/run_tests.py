@@ -17,6 +17,13 @@ def t_page_text():
     assert t.startswith("Economic activity") and "Short." not in t and "Copyright" not in t and "Search the site" not in t and "layoffs & cutbacks" in t, t
 
 
+def t_page_without_paragraphs():
+    raw = ("<div class=\"i9-c-rich-text-area\"><h1>Boston: March 1996</h1><pre>Business activity in the First District grew modestly in\nJanuary and February, and retailers reported that sales increased.\n\n"
+           "Manufacturers said orders were flat to slightly lower and several\nfirms reported layoffs at their plants in the region.</pre></div><div class=\"i9-c-footer\">x</div>")
+    t = B.page_text(raw)
+    assert t.startswith("Business activity in the First District grew modestly in January") and "layoffs" in t and len(t.split("\n")) == 2, t
+
+
 def t_score():
     s = B.score(B.page_text(PAGE))
     # growth: grew, solid, increased, strongly (4); weakness: declined, slowed, layoffs, cutbacks (4)
@@ -70,7 +77,7 @@ def t_read_line():
     assert "November 2026 Beige Book reads weak" in s and "+12.3" in s and "warmer than 18%" in s and "-9.4 on a year" in s and "38%" in s, s
 
 
-TESTS = [t_page_text, t_score, t_national_and_ranks, t_test_rule, t_read_line]
+TESTS = [t_page_text, t_page_without_paragraphs, t_score, t_national_and_ranks, t_test_rule, t_read_line]
 if __name__ == "__main__":
     for t in TESTS:
         t()
