@@ -150,6 +150,10 @@ def table():
 MAP = table()
 
 # jobs in the industry, from the Bureau of Labor Statistics' monthly count of payrolls (CES)
+# (UP: FRED holds only the parent industry's count)
+UP = {"3133110001": "3133100001", "3133130001": "3133100001", "1021220001": "1021200001", "3133310001": "3133300001", "3133340001": "3133300001", "3133530001": "3133500001", "3133620001": "3133600101",
+      "3133630001": "3133600101", "3133640001": "3133600001", "3133910001": "3133900001", "3232540001": "3232500001", "4200000001": "USTRADE", "5051320001": "USINFO", "6054170001": "USPBS", "6054180001": "USPBS",
+      "6056132001": "6056100001", "6056160001": "6056100001", "7072250001": "7072200001"}
 HIRE = {}
 for _k, _v in {
     "3133110001": "Steel", "3133130001": "Aluminum", "1021220001": "Copper|Other Industrial Metals & Mining|Gold|Silver|Other Precious Metals & Mining", "1021210001": "Coking Coal|Thermal Coal",
@@ -171,4 +175,4 @@ for _k, _v in {
     "5552400001": "Healthcare Plans|Insurance - Life|Insurance - Property & Casualty|Insurance - Diversified|Insurance - Specialty|Insurance - Reinsurance|Insurance Brokers", "5553100001": "Real Estate Services",
 }.items():
     for _n in _v.split("|"):
-        HIRE[_n] = _k
+        HIRE[_n] = "CES" + UP.get(_k, _k) if not UP.get(_k, _k).startswith("US") else UP[_k]

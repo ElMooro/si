@@ -117,7 +117,7 @@ def main(log=print):
     want = {"m3:" + r + p: r + p for r in sorted({x for d in MAP.values() for x in d["m3"]}) for p in M3_PARTS}
     want.update({"d:" + k: v[0] for k, v in SERIES.items()})
     want.update({"ppi:" + k: v for k, v in PPI.items()})
-    want.update({"ces:" + k: "CES" + k for k in sorted(set(HIRE.values()))})
+    want.update({"ces:" + k: k for k in sorted(set(HIRE.values()))})
     miss = []
 
     def one(k):
