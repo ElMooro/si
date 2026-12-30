@@ -207,12 +207,12 @@
    "old_pass_tried_by_strangers": 0
   },
   "2026-12-30": {
-   "strangers_who_got_something": 311,
-   "refused": 3017,
+   "strangers_who_got_something": 957,
+   "refused": 4066,
    "by_place": {
     "the pages": {
      "got": 0,
-     "refused": 2247
+     "refused": 2346
     },
     "the pages on the second address": {
      "got": 0,
@@ -220,7 +220,7 @@
     },
     "the data proxy": {
      "got": 0,
-     "refused": 230
+     "refused": 243
     },
     "the AI proxy": {
      "got": 0,
@@ -236,11 +236,11 @@
     },
     "the engines' own addresses": {
      "got": 0,
-     "refused": 120
+     "refused": 947
     },
     "the gateways": {
-     "got": 311,
-     "refused": 11
+     "got": 957,
+     "refused": 121
     }
    },
    "old_pass_used_by_us": 0,
@@ -248,22 +248,26 @@
   }
  },
  "total_since_the_lock": {
-  "strangers_who_got_something": 1933,
-  "refused": 105118,
+  "strangers_who_got_something": 2579,
+  "refused": 106167,
   "old_pass_tried_by_strangers": 0
  },
- "looked_at": "2026-12-30T07:30:15.087389+00:00",
- "looks": 89,
+ "looked_at": "2026-12-30T08:20:27.777878+00:00",
+ "looks": 90,
  "covers_until": {
-  "requests": "2026-12-30T07:25:15.087389+00:00",
-  "stored_files": "2026-12-30T05:00:15.087389+00:00",
-  "engine_addresses": "2026-12-30T02:00:00+00:00"
+  "requests": "2026-12-30T08:15:27.777878+00:00",
+  "stored_files": "2026-12-30T05:50:27.777878+00:00",
+  "engine_addresses": "2026-12-30T08:00:00+00:00"
  },
- "alarm": false,
+ "alarm": true,
  "last_look": {
-  "strangers_who_got_something": 0,
-  "refused": 108,
-  "why": {},
+  "strangers_who_got_something": 646,
+  "refused": 1049,
+  "why": {
+   "the gateways": {
+    "a gateway answered": 646
+   }
+  },
   "answers_with_nothing_in_them": 0,
   "our_own_checks": 0
  },
@@ -274,7 +278,7 @@
    "views": "GitHub shows this to the owner only",
    "clones": "GitHub shows this to the owner only"
   },
-  "our_own_runs_today": 476
+  "our_own_runs_today": 534
  },
  "corrected": [
   {
@@ -293,5 +297,5 @@
    "corrected_at": "2026-12-26T18:29:44.282831+00:00"
   }
  ],
- "last_success_seen": "2026-12-30T03:05:45.639602+00:00"
+ "last_success_seen": "2026-12-30T08:20:27.777878+00:00"
 }
