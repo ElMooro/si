@@ -172,7 +172,7 @@ THINGS = [
     T("coal", "Coal companies", SEC, "coal|coal stocks|COAL", "ind:Coal", "COAL", ["COAL"]),
     T("tobacco", "Tobacco", SEC, "tobacco|cigarettes|tobacco stocks", "ind:Tobacco", "PM", ["PM"]),
     # ------------------------------------------------------------------------------------------------ themes
-    T("ai", "Artificial intelligence", THM, "AI|artificial intelligence|machine learning|AI stocks", "th:ai", "AIQ", ["AIQ"], lev=r"\bAI\b|Artificial Int"),
+    T("ai", "Artificial intelligence", THM, "AI|artificial intelligence|machine learning|AI stocks", "th:ai", "AIQ", ["AIQ"], lev=r"\bAI\b|Artificial Int", pnre=r"AI[- ](Enhanced|Powered|Driven|Managed|Select|Assisted|Augmented)|Powered by AI|(Equity|Bond|Income) ETF$|Premium"),
     T("cyber", "Cybersecurity", THM, "cybersecurity|cyber|cyber security|CIBR|HACK", "th:cyber", "CIBR", ["CIBR"], lev="Cyber"),
     T("cloud", "Cloud computing", THM, "cloud|cloud computing|SKYY", "th:cloud", "SKYY", ["SKYY"], seeds=["SKYY", "WCLD", "CLOU"], lev="Cloud"),
     T("robotics", "Robots and automation", THM, "robotics|robots|automation|humanoid robots|BOTZ", "th:robotics", "BOTZ", ["BOTZ"], lev="Robot"),

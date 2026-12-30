@@ -37,7 +37,7 @@ import wi_xray as X
 
 ENGINE = "justhodl-ways-in"
 VERSION = "1.0.2"
-LEV = {t["keys"][0][3:]: t["lev"] for t in W.THINGS if t["keys"][0].startswith("th:") and t.get("lev")}      # theme -> how its funds are called
+LEV = {t["keys"][0][3:]: (t["lev"], t.get("pnre") or "(?!)") for t in W.THINGS if t["keys"][0].startswith("th:") and t.get("lev")}      # theme -> how its funds are called
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC, ONE, STATE = "data/ways-in.json", "data/ways-in/one.json", "data/ways-in/_state.json"
 THING = "data/ways-in/t/%s.json"
@@ -483,7 +483,7 @@ def build_funds(o, prof, uni, lines, look, cost, ratings, match, themes, own, wh
         coin = r[ix["cls"]] in ("Currency", "Commodities")          # a coin's ticker in the list is not a company
         x, inner = B.from_lines(ls[1], who, themes, etfs) if ls and not coin else ({}, [])
         if ls and not coin:
-            called = [k for k, rx in LEV.items() if x.get("th:" + k, 0) >= 12 and re.search(rx, r[ix["name"]] or "", re.I)]
+            called = [k for k, (rx, no) in LEV.items() if x.get("th:" + k, 0) >= 12 and re.search(rx, r[ix["name"]] or "", re.I) and not re.search(no, r[ix["name"]] or "", re.I)]
             for tid in set(own.get(t, ())) | set(called):          # a fund built for the theme, on its list or by its name: every company in it counts
                 x["th:" + tid] = sum(w for tk, n, w, cl in ls[1] if w and 0 < w < 101 and cl in ("US stocks", "Foreign stocks"))
         direct[t] = (x, inner)
