@@ -21,14 +21,29 @@ def keys(kind):
         for pg in s3().get_paginator("list_objects_v2").paginate(Bucket=BUCKET, Prefix="sharadar-bank/%s/d/%d/" % (kind, y)):
             out += [o["Key"] for o in pg.get("Contents") or []]
     return sorted(out)
+SPL = {}
+def splits():
+    """{ticker: [(day, new shares for one old)]} after the bank's last whole reload: older day files don't know them yet"""
+    st = json.loads(raw("sharadar-bank/_state.json")); out = {}
+    for d, a, t, _, v, *_x in json.loads(raw("sharadar-bank/actions.json.gz"))["rows"]:
+        if a in ("split", "adrratiosplit") and v and d >= "2026-01-01": out.setdefault(t, []).append((d, float(v)))
+    return {k: (min(st["history"][k]["at"][:10] for k in ("sep", "sfp")), out) for k in ("x",)}["x"]
 def year(a):
-    ks = a
-    out = {}
+    ks, RE, SP, TODAY = a
+    out = {}; x_day = {i: k[-18:-8] for i, k in ks}
     with ThreadPoolExecutor(16) as ex:
         for (i, _), b in zip(ks, ex.map(lambda x: raw(x[1]), ks)):
             for t, r in json.loads(b).items():
                 c = r[3]
                 if c is None or not c > 0: continue
+                if t in SP:
+                    day = x_day[i]; f = 1.0; o1 = c
+                    late = [q for q in SP[t] if RE <= q[0] <= TODAY]
+                    if late:
+                        if day >= RE and len(r) > 6 and r[6]: c = r[6]
+                        for q in late:
+                            if q[0] > day: f *= q[1]
+                        c = c / f; k = c / o1; r = [r[0] and r[0] * k, 0, 0, c, (r[4] or 0) / k, r[5] and r[5] * k]
                 x = out.get(t)
                 if x is None: x = out[t] = (array("i"), array("f"), array("f"), array("f"), array("f"))
                 x[0].append(i); x[1].append(r[0] or c); x[2].append(c); x[3].append(r[5] if len(r) > 5 and r[5] else c); x[4].append(c * (r[4] or 0))
@@ -52,13 +67,14 @@ if __name__ == "__main__":
     t0 = time.time(); K = {k: keys(k) for k in SH}
     days = sorted({k[-18:-8] for v in K.values() for k in v}); at = {d: i for i, d in enumerate(days)}
     print("days", len(days), days[0], days[-1], {k: len(v) for k, v in K.items()}, round(time.time() - t0), flush=True)
+    RE, SP = splits(); print("reload", RE, "names split since", len([1 for v in SP.values() if any(RE <= q[0] <= days[-1] for q in v)]), flush=True)
     meta = {"days": days, "shards": SH}
     for kind in SH:
         by = {}
         for k in K[kind]: by.setdefault(k[-18:-14], []).append((at[k[-18:-8]], k))
         rows = [{} for _ in range(SH[kind])]
         with mp.Pool(4) as p:
-            for got in p.imap(year, [v for _, v in sorted(by.items())]):
+            for got in p.imap(year, [(v, RE, SP, days[-1]) for _, v in sorted(by.items())]):
                 for t, r in got.items(): rows[zlib.crc32(t.encode()) % SH[kind]].setdefault(t, []).append(r)
         print(kind, "read", round(time.time() - t0), flush=True)
         with ThreadPoolExecutor(4) as ex: res = list(ex.map(finish, [(kind, i, rows[i]) for i in range(SH[kind])]))

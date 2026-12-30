@@ -1,1 +1,1 @@
-python3 pack.py; python3 look.py
+python3 pack.py; python3 study.py
