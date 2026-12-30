@@ -1,38 +1,54 @@
-executing-against: ce7b19ff0052c0b15881aa0d98af03069896141a
-[03:38:38] installing playwright
-[03:39:12] desktop: not there yet (Page not found · JustHodl.AI)
-[03:40:02] desktop: not there yet (Page not found · JustHodl.AI)
-[03:40:53] desktop: not there yet (Page not found · JustHodl.AI)
-[03:41:43] desktop: not there yet (Page not found · JustHodl.AI)
-[03:42:33] desktop: not there yet (Page not found · JustHodl.AI)
-[03:43:24] desktop: not there yet (Page not found · JustHodl.AI)
-[03:44:14] desktop: not there yet (Page not found · JustHodl.AI)
-[03:45:04] desktop: not there yet (Page not found · JustHodl.AI)
-[03:45:55] desktop: not there yet (Page not found · JustHodl.AI)
-[03:46:45] desktop: not there yet (Page not found · JustHodl.AI)
-[03:47:36] desktop: not there yet (Page not found · JustHodl.AI)
-[03:48:26] desktop: not there yet (Page not found · JustHodl.AI)
-[03:49:16] desktop: not there yet (Page not found · JustHodl.AI)
-[03:50:06] desktop: not there yet (Page not found · JustHodl.AI)
-[03:50:57] desktop: not there yet (Page not found · JustHodl.AI)
-[03:51:47] desktop: not there yet (Page not found · JustHodl.AI)
-[03:52:37] desktop: not there yet (Page not found · JustHodl.AI)
-[03:53:28] desktop: not there yet (Page not found · JustHodl.AI)
-[03:54:18] desktop: not there yet (Page not found · JustHodl.AI)
-[03:55:09] desktop: not there yet (Page not found · JustHodl.AI)
-[03:55:59] desktop: not there yet (Page not found · JustHodl.AI)
-[03:56:49] desktop: not there yet (Page not found · JustHodl.AI)
-[03:57:39] desktop: not there yet (Page not found · JustHodl.AI)
-[03:58:30] desktop: not there yet (Page not found · JustHodl.AI)
-[03:59:20] desktop: not there yet (Page not found · JustHodl.AI)
-[04:00:10] desktop: not there yet (Page not found · JustHodl.AI)
-[04:01:01] desktop: not there yet (Page not found · JustHodl.AI)
-[04:01:51] desktop: not there yet (Page not found · JustHodl.AI)
-[04:02:12] desktop {"rows":40,"first":"US","us":["4.75","4.95","4.85","4.90","4.88","5.21","5.90","+0.20","3.43","+1.32"],"read":"US: the curve prices the 1-year rate up 0.20 points a year from now (4.75% now, 4.95% then). Across 37 countries the curves price higher short rates in 26 and lower in 9.","lines":4,"fx":34,"fx0":"Turkish lira against Japanese yenTRY/JPY3.1473+33.272.88552.1001-33.3%-13.5%53% of 292 stretches","nan":false,"wide":0}
-[04:02:12] ✅ desktop: US first, 40 countries, 4 curve lines, 34 currency pairs
-[04:02:13] ✅ desktop: a click on Japan draws its curves (Japan)
-[04:02:13] phone {"rows":40,"first":"US","us":["4.75","4.95","4.85","4.90","4.88","5.21","5.90","+0.20","3.43","+1.32"],"read":"§1US: the curve prices the 1-year rate up 0.20 points a year from now (4.75% now, 4.95% then). Across 37 countries the curves price higher short rates in 26 and lower in 9.","lines":4,"fx":34,"fx0":"Turkish lira against Japanese yenTRY/JPY3.1473+33.272.88552.1001-33.3%-13.5%53% of 292 stretches","nan":false,"wide":0}
-[04:02:13] ✅ phone: US first, 40 countries, 4 curve lines, 34 currency pairs
-[04:02:13] ✅ forwards desk live
+executing-against: 1f60c1396596b62a26842dab7b8f8080cfbfd265
+[04:35:53] OK psd_alldata_csv.zip 10473496 bytes files ['psd_alldata.csv']
+[04:35:58]   header ['Commodity_Code', 'Commodity_Description', 'Country_Code', 'Country_Name', 'Market_Year', 'Calendar_Year', 'Month', 'Attribute_ID', 'Attribute_Description', 'Unit_ID', 'Unit_Description', 'Value'] rows 2097743
+[04:35:58]   row ['0577400', 'Almonds, Shelled Basis', 'AF', 'Afghanistan', '2010', '2018', '10', '020', 'Beginning Stocks', '21', '(MT)', '0.0000']
+[04:35:58]   row ['0577400', 'Almonds, Shelled Basis', 'AF', 'Afghanistan', '2010', '2018', '10', '125', 'Domestic Consumption', '21', '(MT)', '0.0000']
+[04:35:59]   commodities 63: ['Almonds, Shelled Basis', 'Animal Numbers, Cattle', 'Animal Numbers, Swine', 'Apples, Fresh', 'Barley', 'Cherries (Sweet&Sour), Fresh', 'Coffee, Green', 'Corn', 'Cotton', 'Dairy, Butter', 'Dairy, Cheese', 'Dairy, Dry Whole Milk Powder', 'Dairy, Milk, Fluid', 'Dairy, Milk, Nonfat Dry', 'Grapefruit, Fresh', 'Grapes, Fresh Table', 'Lemons/Limes, Fresh', 'Meal, Copra', 'Meal, Cottonseed', 'Meal, Fish', 'Meal, Palm Kernel', 'Meal, Peanut', 'Meal, Rapeseed', 'Meal, Soybean', 'Meal, Soybean (Local)', 'Meal, Sunflowerseed', 'Meat, Beef and Veal', 'Meat, Chicken', 'Meat, Swine', 'Millet', 'Mixed Grain', 'Oats', 'Oil, Coconut', 'Oil, Cottonseed', 'Oil, Olive', 'Oil, Palm', 'Oil, Palm Kernel', 'Oil, Peanut', 'Oil, Rapeseed', 'Oil, Soybean', 'Oil, Soybean (Local)', 'Oil, Sunflowerseed', 'Oilseed, Copra', 'Oilseed, Cottonseed', 'Oilseed, Palm Kernel', 'Oilseed, Peanut', 'Oilseed, Rapeseed', 'Oilseed, Soybean', 'Oilseed, Soybean (Local)', 'Oilseed, Sunflowerseed', 'Orange Juice', 'Oranges, Fresh', 'Peaches & Nectarines, Fresh', 'Pears, Fresh', 'Pistachios, Inshell Basis', 'Poultry, Meat, Broiler', 'Rice, Milled', 'Rye', 'Sorghum', 'Sugar, Centrifugal', 'Tangerines/Mandarins, Fresh', 'Walnuts, Inshell Basis', 'Wheat']
+[04:35:59]   attributes 69: ['Annual % Change Per Cap. Cons.', 'Arabica Production', 'Area Harvested', 'Bean Exports', 'Bean Imports', 'Beef Cows Beg. Stocks', 'Beet Sugar Production', 'Beginning Stocks', 'Calf Slaughter', 'Cane Sugar Production', 'Catch For Reduction', 'Commercial Production', 'Cow Slaughter', 'Cows In Milk', 'Cows Milk Production', 'Crush', 'Dairy Cows Beg. Stocks', 'Domestic Consumption', 'Domestic Use', 'Ending Stocks', 'Exports', 'Extr. Rate, 999.9999', 'FSI Consumption', 'Factory Use Consum.', 'Feed Dom. Consumption', 'Feed Use Dom. Consum.', 'Feed Waste Dom. Cons.', 'Fluid Use Dom. Consum.', 'Food Use Dom. Cons.', 'For Processing', 'Fresh Dom. Consumption', 'Human Dom. Consumption', 'Imports', 'Industrial Dom. Cons.', 'Loss', 'Loss and Residual', 'Milling Rate (.9999)', 'Non-Comm. Production', 'Other Disappearance', 'Other Milk Production', 'Other Production', 'Production', 'Raw Exports', 'Raw Imports', 'Refined Exp.(Raw Val)', 'Refined Imp.(Raw Val)', 'Roast & Ground Exports', 'Roast & Ground Imports', 'Robusta Production', 'Rough Production', 'Rst,Ground Dom. Consum', 'SME', 'Seed to Lint Ratio', 'Soluble Dom. Cons.', 'Soluble Exports', 'Soluble Imports', 'Sow Beginning Stocks', 'Sow Slaughter', 'Stocks-to-Use', 'TY Exports', 'TY Imp. from U.S.', 'TY Imports', 'Total Disappearance', 'Total Distribution', 'Total Slaughter', 'Total Supply', 'Total Use', 'Withdrawal From Market', 'Yield']
+[04:35:59]   years ['1960', '1961'] .. ['2025', '2026', '2027']
+[04:36:00] OK psd_grains_pulses_csv.zip 2874109 bytes files ['psd_grains_pulses.csv']
+[04:36:02]   header ['Commodity_Code', 'Commodity_Description', 'Country_Code', 'Country_Name', 'Market_Year', 'Calendar_Year', 'Month', 'Attribute_ID', 'Attribute_Description', 'Unit_ID', 'Unit_Description', 'Value'] rows 581536
+[04:36:02]   row ['0430000', 'Barley', 'AF', 'Afghanistan', '1960', '2006', '07', '004', 'Area Harvested', '04', '(1000 HA)', '350.0000']
+[04:36:02]   row ['0430000', 'Barley', 'AF', 'Afghanistan', '1960', '2006', '07', '020', 'Beginning Stocks', '08', '(1000 MT)', '0.0000']
+[04:36:03]   commodities 9: ['Barley', 'Corn', 'Millet', 'Mixed Grain', 'Oats', 'Rice, Milled', 'Rye', 'Sorghum', 'Wheat']
+[04:36:03]   attributes 17: ['Area Harvested', 'Beginning Stocks', 'Domestic Consumption', 'Ending Stocks', 'Exports', 'FSI Consumption', 'Feed Dom. Consumption', 'Imports', 'Milling Rate (.9999)', 'Production', 'Rough Production', 'TY Exports', 'TY Imp. from U.S.', 'TY Imports', 'Total Distribution', 'Total Supply', 'Yield']
+[04:36:03]   years ['1960', '1961'] .. ['2024', '2025', '2026']
+[04:36:04] OK psd_oilseeds_csv.zip 3845985 bytes files ['psd_oilseeds.csv']
+[04:36:05]   header ['Commodity_Code', 'Commodity_Description', 'Country_Code', 'Country_Name', 'Market_Year', 'Calendar_Year', 'Month', 'Attribute_ID', 'Attribute_Description', 'Unit_ID', 'Unit_Description', 'Value'] rows 801670
+[04:36:05]   row ['0813700', 'Meal, Copra', 'AS', 'Australia', '1964', '2006', '06', '020', 'Beginning Stocks', '08', '(1000 MT)', '0.0000']
+[04:36:05]   row ['0813700', 'Meal, Copra', 'AS', 'Australia', '1964', '2006', '06', '007', 'Crush', '08', '(1000 MT)', '33.0000']
+[04:36:06]   commodities 27: ['Meal, Copra', 'Meal, Cottonseed', 'Meal, Fish', 'Meal, Palm Kernel', 'Meal, Peanut', 'Meal, Rapeseed', 'Meal, Soybean', 'Meal, Soybean (Local)', 'Meal, Sunflowerseed', 'Oil, Coconut', 'Oil, Cottonseed', 'Oil, Olive', 'Oil, Palm', 'Oil, Palm Kernel', 'Oil, Peanut', 'Oil, Rapeseed', 'Oil, Soybean', 'Oil, Soybean (Local)', 'Oil, Sunflowerseed', 'Oilseed, Copra', 'Oilseed, Cottonseed', 'Oilseed, Palm Kernel', 'Oilseed, Peanut', 'Oilseed, Rapeseed', 'Oilseed, Soybean', 'Oilseed, Soybean (Local)', 'Oilseed, Sunflowerseed']
+[04:36:06]   attributes 18: ['Area Harvested', 'Beginning Stocks', 'Catch For Reduction', 'Crush', 'Domestic Consumption', 'Ending Stocks', 'Exports', 'Extr. Rate, 999.9999', 'Feed Waste Dom. Cons.', 'Food Use Dom. Cons.', 'Imports', 'Industrial Dom. Cons.', 'Production', 'SME', 'Seed to Lint Ratio', 'Total Distribution', 'Total Supply', 'Yield']
+[04:36:06]   years ['1960', '1961'] .. ['2024', '2025', '2026']
+[04:36:06] OK oce-wasde-report-data-2026-12.csv rows 5055 header ['WasdeNumber', 'ReportDate', 'ReportTitle', 'Attribute', 'ReliabilityProjection', 'Commodity', 'Region', 'MarketYear', 'ProjEstFlag', 'AnnualQuarterFlag', 'Value', 'Unit', 'ReleaseDate', 'ReleaseTime', 'ForecastYear', 'ForecastMonth']
+[04:36:06]   row ['678', 'December 2026', 'Mexico Sugar Supply and Use and High Fructose Corn Syrup Consumption', 'Beginning Stocks', '', 'Sugar', 'Mexico', '2025/26', 'Est.', 'Annual', '1123.00', '1000 Metric Tons, Actual Weight', '2026-12-10', '12:00:00.0000000', '2026', '12']
+[04:36:06]   row ['678', 'December 2026', 'Mexico Sugar Supply and Use and High Fructose Corn Syrup Consumption', 'Domestic', '', 'Sugar', 'Mexico', '2025/26', 'Est.', 'Annual', '4207.00', '1000 Metric Tons, Actual Weight', '2026-12-10', '12:00:00.0000000', '2026', '12']
+[04:36:06]   row ['678', 'December 2026', 'Mexico Sugar Supply and Use and High Fructose Corn Syrup Consumption', 'Ending Stocks', '', 'Sugar', 'Mexico', '2025/26', 'Est.', 'Annual', '1201.00', '1000 Metric Tons, Actual Weight', '2026-12-10', '12:00:00.0000000', '2026', '12']
+[04:36:06]   ReportTitle: ['Mexico Sugar Supply and Use and High Fructose Corn Syrup Consumption', 'Reliability of December Projections', 'Reliability of United States December Projections', 'U.S. Cotton Supply and Use', 'U.S. Dairy Prices', 'U.S. Egg Supply and Use', 'U.S. Feed Grain and Corn Supply and Use', 'U.S. Meats Supply and Use', 'U.S. Milk Supply and Use', 'U.S. Quarterly Animal Product Production', 'U.S. Quarterly Prices for Animal Products', 'U.S. Rice Supply and Use', 'U.S. Sorghum, Barley, and Oats Supply and Use', 'U.S. Soybeans and Products Supply and Use (Domestic Measure)', 'U.S. Sugar Supply and Use', 'U.S. Wheat Supply and Use', 'U.S. Wheat by Class: Supply and Use', 'World Coarse Grain Supply and Use', 'World Corn Supply and Use', 'World Cotton Supply and Use', 'World Rice Supply and Use  (Milled Basis)', 'World Soybean Meal Supply and Use', 'World Soybean Oil Supply and Use', 'World Soybean Supply and Use', 'World Wheat Supply and Use', 'World and U.S. Supply and Use for Cotton', 'World and U.S. Supply and Use for Grains', 'World and U.S. Supply and Use for Oilseeds']
+[04:36:06]   Commodity: ['Barley', 'Barrows and gilts', 'Beef', 'Broiler', 'Butter', 'Cheese', 'Coarse Grain', 'Coarse Grains', 'Corn', 'Cotton', 'Dry Whey', 'Eggs', 'Feed Grains', 'Hard Red Spring', 'Hard Red Winter', 'Meal, Soybean', 'Milk', 'Milk, Class III', 'Milk, Class IV', 'Milk, Fat Basis', 'Milk, Skim-Soild Basis', 'Nonfat Dry Milk', 'Oats', 'Oil, Soybean', 'Oilmeals', 'Oilseed, Soybean', 'Oilseeds', 'Pork', 'RICE, milled', 'Red Meat', 'Red Meat & Poultry', 'Rice', 'Rice, Long', 'Rice, Med and Short', 'Rice, Rough', 'Rice, milled', 'Soft Red Winter', 'Sorghum', 'Soybean Meal', 'Soybean Oil', 'Steers', 'Sugar', 'Total', 'Total Grains', 'Total Poultry', 'Total Red Meat', 'Turkey', 'Vegetable Oils', 'Wheat', 'Wheat, Durum', 'Wheat, White']
+[04:36:06]   Attribute: ['Area Harvested', 'Area Planted', 'Avg. Farm Price', 'Avg. Milling Yield', 'Beet Sugar', 'Beginning Stocks', 'Beginning stocks', 'Biofuel', 'California', 'Cane Sugar', 'Crushings', 'Deliveries', 'Disappearance Total', 'Domestic', 'Domestic & Residual', 'Domestic Crush', 'Domestic Disappearance', 'Domestic Feed', 'Domestic Total', 'Domestic Use', 'Domestic, Total', 'Ending Stocks', 'Ending Stocks, Total', 'Ending stocks', 'Ethanol & by-products', 'Exports', 'Exports - Other', 'Exports, Total', 'Farm Use', 'Feed and Residual', 'Florida', 'Food', 'Food, Feed & other Industrial', 'Food, Seed & Industrial', 'Harvested', 'Harvested Acres', 'Hatching Use', 'High-tier tariff/other', 'Imports', 'Loss', 'Louisiana', 'Marketings', 'Mexico', 'Milled', 'Miscellaneous', 'Non-program', 'Other Program', 'Other States', 'Output', 'Per Capita', 'Planted', 'Prices', 'Production', 'Residual', 'Rough', 'Seed', 'Stocks to Use Ratio', 'Supply, Total', 'TRQ', 'Texas']
+[04:36:06]   Region: ['Afr. Fr. Zone', 'Argentina', 'Australia', 'Bangladesh', 'Brazil', 'Burma', 'C. Amer & Carib', 'Canada', 'Central Asia', 'China', 'Egypt', 'European Union', 'Foreign', 'India', 'Indonesia', 'Japan', 'Kazakhstan', 'Major Exporters', 'Major Importers', 'Mexico', 'N. Afr & Mideast', 'N. Africa', 'Nigeria', 'North Africa', 'Pakistan', 'Paraguay', 'Philippines', 'Russia', 'S. Hemis.', 'Saudi Arabia', 'Sel. Mideast', 'South Africa', 'South Korea', 'Southeast Asia', 'Thailand', 'Total Foreign', 'Turkey', 'Ukraine', 'United Kingdom', 'United States', 'Vietnam', 'World', 'World Less China']
+[04:36:06]   ProjEstFlag: ['', '(Est.)', '(Proj.)', 'Est.', 'Proj.']
+[04:36:06] NO https://www.usda.gov/sites/default/files/documents/oce-wasde-report-data-2016-01-to-2020-12.zip <HTTPError 403: 'Forbidden'>
+[04:36:06] ✅ probe done
 
-→ Report written to aws/ops/reports/latest/ops_15034_forwards_page.md
+→ Report written to aws/ops/reports/latest/ops_15038_crop_sources_probe.md
+[04:36:07] installing playwright
+[04:36:22] desktop {"rows":40,"first":"US","us":["4.75","4.95","4.85","4.90","4.88","5.21","5.90","+0.20","3.43","+1.32"],"read":"US: the curve prices the 1-year rate up 0.20 points a year from now (4.75% now, 4.95% then). Across 37 countries the curves price higher short rates in 26 and lower in 9.","lines":4,"fx":34,"fx0":"Turkish lira against Japanese yenTRY/JPY3.1473+33.272.88552.1001-33.3%-13.5%53% of 292 stretches","nan":false,"wide":0}
+[04:36:22] ✅ desktop: US first, 40 countries, 4 curve lines, 34 currency pairs
+[04:36:22] ✅ desktop: a click on Japan draws its curves (Japan)
+[04:36:25] phone {"rows":40,"first":"US","us":["4.75","4.95","4.85","4.90","4.88","5.21","5.90","+0.20","3.43","+1.32"],"read":"§5US: the curve prices the 1-year rate up 0.20 points a year from now (4.75% now, 4.95% then). Across 37 countries the curves price higher short rates in 26 and lower in 9.","lines":4,"fx":34,"fx0":"Turkish lira against Japanese yenTRY/JPY3.1473+33.272.88552.1001-33.3%-13.5%53% of 292 stretches","nan":false,"wide":0}
+[04:36:25] ✅ phone: US first, 40 countries, 4 curve lines, 34 currency pairs
+[04:36:25] ✅ forwards desk live
+
+→ Report written to aws/ops/reports/latest/ops_15036_forwards_page_again.md
+[04:36:38] round 1 in 12 s: {"members": 503, "in_bank": 503, "with_lines": 489, "with_places": 407, "with_pay": 493, "refreshed_today": 0, "listings_ahead": 0}
+[04:36:38] ✅ book: {"members": 503, "in_bank": 503, "with_lines": 489, "with_places": 407, "with_pay": 493, "refreshed_today": 0, "listings_ahead": 0}
+[04:36:40] desktop {"t":"AAPL","status":"As of 2026-12-30 · 503 of 503 S&P 500 members read · 489 split by product line, 407 by place, 493 with proxy pay · each company re-read about once a week","read":"S&P 500 companies that split their sales by place sold 60.9% in the United States and Canada in fiscal 2026 (up 5.1 points on a year), 5.8% in Greater China and 7.2% in Europe, the Middle East and Africa. AAPL: iPhone is 53.1% of the lines it reports in FY2026.","lines":56,"places":60,"sp":98,"pay":6,"execs":11,"ceo":30,"ceo0":"AAPL Apple Inc.Tim Cook Chief Executive Officer2025$74.3M77%-0.4%","ipo":0,"nan":false,"wide":0}
+[04:36:40] ✅ desktop: Apple lines 56, places 60, pay rows 6, CEO board 30, S&P regions 98, listings 0
+[04:36:43] ✅ desktop: typing JNJ opens it (JNJ JNJ · Johnson & Johnson · Healthcare · read 2026-12-30)
+[04:36:44] phone {"t":"AAPL","status":"As of 2026-12-30 · 503 of 503 S&P 500 members read · 489 split by product line, 407 by place, 493 with proxy pay · each company re-read about once a week","read":"S&P 500 companies that split their sales by place sold 60.9% in the United States and Canada in fiscal 2026 (up 5.1 points on a year), 5.8% in Greater China and 7.2% in Europe, the Middle East and Africa. AAPL: iPhone is 53.1% of the lines it reports in FY2026.","lines":56,"places":60,"sp":98,"pay":6,"execs":11,"ceo":30,"ceo0":"AAPL Apple Inc.Tim Cook Chief Executive Officer2025$74.3M77%-0.4%","ipo":0,"nan":false,"wide":0}
+[04:36:44] ✅ phone: Apple lines 56, places 60, pay rows 6, CEO board 30, S&P regions 98, listings 0
+[04:36:44] ✅ company book live
+
+→ Report written to aws/ops/reports/latest/ops_15037_company_book_first_run.md
