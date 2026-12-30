@@ -1,0 +1,268 @@
+# Tests
+
+**Status:** success  
+**Duration:** 0.6s  
+**Finished:** 2026-12-30T21:35:01+00:00  
+
+## Log
+- `21:35:01` now:return_6m True 1 [0.075, 2.1] [0.091, 4.6] [0.175, 0.153] [0.353, 0.268] 8 both
+- `21:35:01` now:above_average True 1 [0.089, 2.9] [0.088, 4.3] [0.147, 0.154] [0.354, 0.267] 9 both
+- `21:35:01` now:customers_return_6m True 1 [0.063, 2.7] [0.071, 3.9] [0.165, 0.15] [0.288, 0.251] 6 both
+- `21:35:01` now:return_1m True 1 [0.034, 1.8] [0.049, 3.8] [0.192, 0.154] [0.344, 0.268] 4 both
+- `21:35:01` now:near_high True 1 [0.066, 2.1] [0.084, 3.5] [0.134, 0.152] [0.366, 0.268] 11 both
+- `21:35:01` own:price_yoy True 1 [0.064, 1.8] [0.073, 3.1] [0.224, 0.195] [0.337, 0.291] 12 both
+- `21:35:01` now:customers_return_1m True 1 [0.048, 3.5] [0.039, 3.0] [0.173, 0.15] [0.301, 0.251] 4 both
+- `21:35:01` now:capex_yoy True -1 [0.034, 1.6] [0.044, 2.7] [0.182, 0.154] [0.294, 0.265] 0 both
+- `21:35:01` now:price_3m True 1 [0.046, 1.3] [0.055, 2.6] [0.22, 0.195] [0.376, 0.291] 0 both
+- `21:35:01` own:breadth_faster True 1 [0.033, 1.6] [0.034, 2.2] [0.15, 0.154] [0.281, 0.261] 3 both
+- `21:35:01` own:shipments_yoy True 1 [0.057, 1.5] [0.05, 2.1] [0.169, 0.158] [0.284, 0.254] 7 both
+- `21:35:01` own:new_capacity True -1 [-0.016, -0.5] [0.058, 3.3] [0.196, 0.159] [0.344, 0.285] 0 since
+- `21:35:01` now:what_drives_it True 1 [0.002, 0.1] [0.083, 3.0] [0.233, 0.18] [0.282, 0.243] 10 since
+- `21:35:01` now:inv_yoy True -1 [0.013, 0.6] [0.052, 2.8] [0.191, 0.16] [0.313, 0.272] 0 since
+- `21:35:01` own:stock_less_sales True -1 [-0.0, -0.0] [0.037, 2.6] [0.173, 0.16] [0.286, 0.268] 2 since
+- `21:35:01` now:shares_mid True -1 [0.009, 0.2] [0.046, 2.2] [0.154, 0.154] [0.311, 0.266] 0 since
+- `21:35:01` own:stock_to_sales_chg True -1 [0.013, 0.4] [0.056, 2.2] [0.214, 0.158] [0.228, 0.254] 2 since
+- `21:35:01` now:customers_faster True 1 [0.02, 0.7] [0.046, 2.0] [0.165, 0.15] [0.282, 0.251] 0 no
+- `21:35:01` own:backlog_yoy True 1 [0.021, 0.4] [0.063, 1.8] [0.21, 0.193] [0.265, 0.225] 12 no
+- `21:35:01` own:price_less_cost True 1 [0.033, 1.1] [0.055, 1.8] [0.215, 0.165] [0.364, 0.294] 5 no
+- `21:35:01` now:what_drives_it_6m True 1 [0.039, 1.2] [0.038, 1.7] [0.21, 0.18] [0.266, 0.243] 6 no
+- `21:35:01` now:return_12m True 1 [0.025, 0.6] [0.051, 1.6] [0.153, 0.153] [0.333, 0.268] 2 no
+- `21:35:01` own:sales_faster True 1 [0.039, 1.7] [0.022, 1.4] [0.163, 0.154] [0.251, 0.261] 1 no
+- `21:35:01` own:orders_yoy True 1 [0.045, 0.9] [0.041, 1.3] [0.2, 0.194] [0.284, 0.224] 12 no
+- `21:35:01` now:price_yoy True 1 [0.138, 2.9] [0.048, 1.3] [0.222, 0.195] [0.395, 0.291] 12 no
+- `21:35:01` now:cost_yoy False -1 [-0.075, -2.6] [0.027, 1.1] [0.186, 0.155] [0.325, 0.296] 0 no
+- `21:35:01` now:assets_yoy True -1 [0.037, 1.3] [0.025, 1.0] [0.186, 0.154] [0.28, 0.266] 0 no
+- `21:35:01` now:listed_3y False -1 [-0.004, -0.2] [0.015, 0.7] [0.169, 0.154] [0.293, 0.266] 0 no
+- `21:35:01` now:op_margin_chg True 1 [0.014, 0.7] [0.008, 0.5] [0.159, 0.154] [0.302, 0.264] 1 no
+- `21:35:01` now:output_turn False 1 [-0.02, -0.8] [0.007, 0.3] [0.19, 0.163] [0.3, 0.286] 0 no
+- `21:35:01` now:backlog_months_chg False 1 [-0.016, -0.4] [0.005, 0.2] [0.19, 0.193] [0.262, 0.225] 0 no
+- `21:35:01` own:sales_yoy True 1 [0.061, 2.1] [0.001, 0.1] [0.162, 0.154] [0.267, 0.262] 1 no
+- `21:35:01` now:sales_yield False 1 [0.034, 1.0] [-0.0, -0.0] [0.196, 0.154] [0.284, 0.266] 0 no
+- `21:35:01` now:output_yoy False 1 [-0.043, -1.4] [-0.003, -0.1] [0.177, 0.163] [0.299, 0.286] 0 no
+- `21:35:01` now:gross_margin_chg True 1 [-0.004, -0.2] [-0.001, -0.1] [0.169, 0.154] [0.293, 0.264] 0 no
+- `21:35:01` own:customers_sales True 1 [0.052, 1.9] [-0.005, -0.2] [0.146, 0.148] [0.243, 0.253] 1 no
+- `21:35:01` now:suppliers_sales False 1 [-0.007, -0.3] [-0.008, -0.3] [0.154, 0.152] [0.258, 0.261] 0 no
+- `21:35:01` own:book_to_bill True 1 [0.041, 1.1] [-0.011, -0.4] [0.195, 0.193] [0.243, 0.225] 1 no
+- `21:35:01` now:metal_bill False -1 [0.036, 0.7] [-0.013, -0.4] [0.17, 0.183] [0.265, 0.27] 0 no
+- `21:35:01` now:new_capacity True -1 [0.077, 2.3] [-0.016, -0.6] [0.169, 0.159] [0.257, 0.285] 0 no
+- `21:35:01` now:hiring_yoy False 1 [-0.039, -1.2] [-0.04, -1.3] [0.128, 0.157] [0.257, 0.254] 0 no
+- `21:35:01` now:capacity_use_chg False 1 [0.005, 0.2] [-0.04, -1.4] [0.142, 0.159] [0.256, 0.285] 0 no
+- `21:35:01` now:rnd_yoy False 1 [-0.055, -2.5] [-0.034, -1.4] [0.157, 0.157] [0.271, 0.259] 0 no
+- `21:35:01` now:capacity_use False 1 [-0.012, -0.3] [-0.039, -1.7] [0.107, 0.159] [0.278, 0.285] 0 no
+- `21:35:01` now:orders_turn False 1 [0.004, 0.1] [-0.062, -1.8] [0.197, 0.194] [0.246, 0.224] 0 no
+- `21:35:01` now:insiders_buying False 1 [0.062, 1.2] [-0.048, -1.9] [0.173, 0.154] [0.222, 0.267] 0 no
+- `21:35:01` {"schema": 1, "as_of": "2026-11", "joined": {"3": {"then": {"ic": 0.053, "top": 0.023, "low": 0.016, "mid": 0.018, "up": 0.087, "dn": 0.055, "b_up": 0.071, "b_dn": 0.034, "n": 135.156, "t": 1.954, "t_top": 0.823, "t_low": -0.368, "months": 96.0}, "since": {"ic": 0.088, "top": 0.004, "low": -0.021, "mid": -0.007, "up": 0.06, "dn": 0.11, "b_up": 0.047, "b_dn": 0.063, "n": 137.862, "t": 5.134, "t_top": 4.001, "t_low": -4.336, "months": 188.0}}, "6": {"then": {"ic": 0.065, "top": 0.047, "low": 0.034, "mid": 0.038, "up": 0.185, "dn": 0.104, "b_up": 0.16, "b_dn": 0.065, "n": 134.938, "t": 1.715, "t_top": 0.788, "t_low": -0.379, "months": 96.0}, "since": {"ic": 0.107, "top": 0.004, "low": -0.038, "mid": -0.014, "up": 0.116, "dn": 0.226, "b_up": 0.095, "b_dn": 0.148, "n": 137.622, "t": 5.269, "t_top": 3.462, "t_low": -4.036, "months": 185.0}}, "12": {"then": {"ic": 0.074, "top": 0.087, "low": 0.061, "mid": 0.069, "up": 0.314, "dn": 0.159, "b_up": 0.269, "b_dn": 0.12, "n": 134.552, "t": 1.416, "t_top": 0.811, "t_low": -0.365, "months": 96.0}, "since": {"ic": 0.085, "top": -0.007, "low": -0.053, "mid": -0.025, "up": 0.163, "dn": 0.353, "b_up": 0.154, "b_dn": 0.267, "n": 137.263, "t": 3.065, "t_top": 1.638, "t_low": -2.385, "months": 179.0}}}, "whole": [0.093, 4.921], "luck": [0.093, 0.0, 0.0], "every_sign": [0.08, 3.9], "ahead": [[1, 0.066, 5.0], [2, 0.054, 4.2], [3, 0.048, 3.7], [4, 0.044, 3.5], [5, 0.039, 3.1], [6, 0.034, 2.8], [7, 0.022, 1.8], [8, 0.015, 1.2], [9, 0.021, 1.6], [10, 0.0, 0.0], [11, 0.003, 0.2], [12, -0.004, -0.3], [13, -0.013, -1.0], [14, -0.006, -0.5], [15, -0.011, -0.9], [16, -0.004, -0.3], [17, 0.002, 0.1], [18, -0.003, -0.2]], "tenths": {"all": [[-0.026, -0.045, 0.186, 0.324], [-0.004, -0.024, 0.186, 0.249], [0.007, -0.015, 0.2, 0.225], [0.001, -0.013, 0.174, 0.209], [0.008, -0.009, 0.185, 0.204], [0.005, -0.002, 0.187, 0.199], [0.017, 0.002, 0.191, 0.174], [0.016, 0.004, 0.195, 0.184], [0.015, -0.004, 0.199, 0.193], [0.035, 0.006, 0.229, 0.198]], "since": [[-0.07, -0.094, 0.156, 0.399], [-0.039, -0.053, 0.149, 0.307], [-0.028, -0.043, 0.154, 0.279], [-0.028, -0.042, 0.134, 0.25], [-0.021, -0.039, 0.154, 0.252], [-0.029, -0.036, 0.145, 0.257], [-0.008, -0.029, 0.155, 0.216], [-0.01, -0.02, 0.165, 0.22], [-0.017, -0.035, 0.153, 0.24], [0.002, -0.025, 0.172, 0.24]]}, "families": {"orders": {"then": [0.069, 1.6], "since": [0.056, 3.2]}, "price": {"then": [0.122, 2.3], "since": [0.077, 2.8]}, "room": {"then": [-0.026, -1.1], "since": [0.063, 2.8]}, "customers": {"then": [0.057, 2.1], "since": [0.055, 2.4]}, "sales": {"then": [0.026, 1.0], "since": [0.022, 1.2]}, "stocks": {"then": [0.05, 1.0], "since": [0.094, 4.2]}}}
+- `21:35:01` own all {"best": {"year": 0.177, "sp": 0.114, "all": 0.112, "fall": -0.485, "sp_fall": -0.508, "swings": 0.187, "sp_swings": 0.144, "t": 2.811, "t_all": 2.951, "turn": 0.159, "months": 286.0, "by": {"2003": [0.446, 0.314], "2004": [0.357, 0.107], "2005": [0.156, 0.048], "2006": [0.222, 0.158], "2007": [0.306, 0.051], "2008": [-0.387, -0.368], "2009": [0.296, 0.264], "2010": [0.254, 0.151], "2011": [-0.077, 0.019], "2012": [0.345, 0.16], "2013": [0.483, 0.323], "2014": [0.104, 0.135], "2015": [0.026, 0.013], "2016": [0.172, 0.12], "2017": [0.193, 0.217], "2018": [-0.081, -0.046], "2019": [0.255, 0.312], "2020": [0.329, 0.184], "2021": [0.307, 0.287], "2022": [0.199, -0.182], "2023": [0.119, 0.262], "2024": [0.242, 0.249], "2025": [0.418, 0.177], "2026": [-0.021, 0.083]}}, "worst": {"year": 0.036, "sp": 0.114, "all": 0.112, "fall": -0.643, "sp_fall": -0.508, "swings": 0.235, "sp_swings": 0.144, "t": -1.871, "t_all": -2.729, "turn": 0.399, "months": 286.0, "by": {"2003": [0.525, 0.314], "2004": [0.235, 0.107], "2005": [0.144, 0.048], "2006": [0.119, 0.158], "2007": [-0.119, 0.051], "2008": [-0.498, -0.368], "2009": [0.918, 0.264], "2010": [0.155, 0.151], "2011": [-0.278, 0.019], "2012": [0.019, 0.16], "2013": [-0.028, 0.323], "2014": [-0.083, 0.135], "2015": [-0.131, 0.013], "2016": [0.069, 0.12], "2017": [0.272, 0.217], "2018": [-0.066, -0.046], "2019": [0.095, 0.312], "2020": [0.016, 0.184], "2021": [0.095, 0.287], "2022": [-0.218, -0.182], "2023": [0.147, 0.262], "2024": [0.156, 0.249], "2025": [0.06, 0.177], "2026": [0.014, 0.083]}}}
+- `21:35:01` own then {"best": {"year": 0.176, "sp": 0.07, "all": 0.135, "fall": -0.485, "sp_fall": -0.508, "swings": 0.201, "sp_swings": 0.151, "t": 2.683, "t_all": 0.962, "turn": 0.158, "months": 95.0}, "worst": {"year": 0.115, "sp": 0.07, "all": 0.135, "fall": -0.643, "sp_fall": -0.508, "swings": 0.241, "sp_swings": 0.151, "t": 1.34, "t_all": -0.255, "turn": 0.422, "months": 95.0}}
+- `21:35:01` own since {"best": {"year": 0.177, "sp": 0.137, "all": 0.101, "fall": -0.221, "sp_fall": -0.239, "swings": 0.18, "sp_swings": 0.14, "t": 1.524, "t_all": 2.963, "turn": 0.159, "months": 191.0}, "worst": {"year": -0.001, "sp": 0.137, "all": 0.101, "fall": -0.573, "sp_fall": -0.239, "swings": 0.231, "sp_swings": 0.14, "t": -3.009, "t_all": -3.017, "turn": 0.387, "months": 191.0}}
+- `21:35:01` stocks all {"best": {"year": 0.168, "sp": 0.112, "all": 0.109, "t": 2.144, "t_all": 2.194, "fall": -0.557, "swings": 0.187, "turn": 0.336, "by": {"2003": [0.231, 0.282], "2004": [0.211, 0.107], "2005": [0.279, 0.048], "2006": [0.077, 0.158], "2007": [0.395, 0.051], "2008": [-0.392, -0.368], "2009": [0.138, 0.264], "2010": [0.235, 0.151], "2011": [-0.006, 0.019], "2012": [0.255, 0.16], "2013": [0.45, 0.323], "2014": [0.118, 0.135], "2015": [0.038, 0.013], "2016": [0.062, 0.12], "2017": [0.171, 0.217], "2018": [-0.033, -0.046], "2019": [0.28, 0.312], "2020": [0.379, 0.184], "2021": [0.3, 0.287], "2022": [0.194, -0.182], "2023": [0.133, 0.262], "2024": [0.13, 0.249], "2025": [0.631, 0.177], "2026": [0.151, 0.083]}}, "worst": {"year": 0.002, "sp": 0.112, "all": 0.109, "t": -2.112, "t_all": -2.564, "fall": -0.764, "swings": 0.268, "turn": 0.354, "by": {"2003": [0.362, 0.282], "2004": [0.175, 0.107], "2005": [0.142, 0.048], "2006": [0.153, 0.158], "2007": [-0.247, 0.051], "2008": [-0.556, -0.368], "2009": [0.661, 0.264], "2010": [0.216, 0.151], "2011": [-0.226, 0.019], "2012": [0.132, 0.16], "2013": [0.086, 0.323], "2014": [-0.107, 0.135], "2015": [-0.181, 0.013], "2016": [-0.016, 0.12], "2017": [0.353, 0.217], "2018": [-0.036, -0.046], "2019": [0.204, 0.312], "2020": [0.066, 0.184], "2021": [-0.114, 0.287], "2022": [-0.334, -0.182], "2023": [0.031, 0.262], "2024": [0.098, 0.249], "2025": [0.023, 0.177], "2026": [-0.056, 0.083]}}}
+- `21:35:01` stocks then {"best": {"year": 0.119, "sp": 0.066, "all": 0.112, "t": 1.139, "t_all": 0.228, "fall": -0.557, "swings": 0.203, "turn": 0.316}, "worst": {"year": 0.045, "sp": 0.066, "all": 0.112, "t": 0.148, "t_all": -0.75, "fall": -0.764, "swings": 0.275, "turn": 0.308}}
+- `21:35:01` stocks since {"best": {"year": 0.193, "sp": 0.137, "all": 0.108, "t": 1.845, "t_all": 2.67, "fall": -0.182, "swings": 0.178, "turn": 0.35}, "worst": {"year": -0.019, "sp": 0.137, "all": 0.108, "t": -2.596, "t_all": -2.591, "fall": -0.585, "swings": 0.264, "turn": 0.38}}
+- `21:35:01` stocks tenths [[-0.062, -0.091, 0.066, 0.11], [-0.041, -0.067, 0.064, 0.085], [-0.032, -0.061, 0.058, 0.077], [-0.029, -0.051, 0.054, 0.071], [-0.037, -0.059, 0.053, 0.075], [-0.031, -0.052, 0.056, 0.071], [-0.022, -0.044, 0.055, 0.064], [-0.022, -0.042, 0.051, 0.063], [-0.02, -0.047, 0.055, 0.067], [0.0, -0.036, 0.062, 0.05]]
+- `21:35:01` {"k": "price_yoy", "n": "Price against a year ago", "to": "makers", "then": [-0.108, 7, 12, 0.1], "since": [-0.073, 2, 12, -0.5]}
+- `21:35:01` {"k": "price_yoy", "n": "Price against a year ago", "to": "price", "early": [0.027, 9, 13, 0.6], "then": [-0.008, 6, 13, -0.1], "since": [-0.026, 5, 13, -0.5]}
+- `21:35:01` {"k": "price_3m", "n": "Price over three months", "to": "makers", "then": [-0.096, 3, 12, -0.8], "since": [-0.02, 5, 12, -0.2]}
+- `21:35:01` {"k": "price_3m", "n": "Price over three months", "to": "price", "early": [0.05, 12, 13, 1.1], "then": [0.022, 9, 13, 0.4], "since": [0.004, 8, 13, 0.2]}
+- `21:35:01` {"k": "demand_yoy", "n": "Output of its users, a year", "to": "makers", "then": [-0.101, 8, 12, 0.2], "since": [-0.283, 0, 12, -2.0]}
+- `21:35:01` {"k": "demand_yoy", "n": "Output of its users, a year", "to": "price", "early": [0.025, 9, 13, 0.5], "then": [-0.063, 4, 13, -0.5], "since": [-0.157, 1, 13, -2.4]}
+- `21:35:01` {"k": "demand_6m", "n": "Output of its users, six months", "to": "makers", "then": [-0.192, 1, 12, -0.9], "since": [-0.185, 0, 12, -1.6]}
+- `21:35:01` {"k": "demand_6m", "n": "Output of its users, six months", "to": "price", "early": [0.053, 11, 13, 0.9], "then": [-0.047, 3, 13, -0.5], "since": [-0.107, 1, 13, -2.0]}
+- `21:35:01` {"k": "makers_use_chg", "n": "Its makers' plants busier", "to": "makers", "then": [-0.078, 1, 7, -0.5], "since": [-0.221, 0, 7, -2.3]}
+- `21:35:01` {"k": "makers_use_chg", "n": "Its makers' plants busier", "to": "price", "early": [0.027, 8, 8, 0.6], "then": [-0.043, 3, 8, -0.5], "since": [-0.127, 1, 8, -2.0]}
+- `21:35:01` {"k": "orders_yoy", "n": "Orders at its makers", "to": "makers", "then": [-0.064, 8, 9, 0.3], "since": [-0.148, 0, 9, -1.1]}
+- `21:35:01` {"k": "orders_yoy", "n": "Orders at its makers", "to": "price", "then": [-0.078, 2, 9, -0.7], "since": [-0.129, 1, 9, -2.1]}
+- `21:35:01` {"k": "backlog_yoy", "n": "Backlog at its makers", "to": "makers", "then": [0.05, 8, 9, 0.7], "since": [-0.01, 5, 9, 0.3]}
+- `21:35:01` {"k": "backlog_yoy", "n": "Backlog at its makers", "to": "price", "then": [-0.092, 1, 9, -0.7], "since": [-0.083, 1, 9, -0.8]}
+- `21:35:01` {"k": "demand_less_output", "n": "Users growing faster than makers", "to": "makers", "then": [-0.124, 4, 12, -0.6], "since": [-0.067, 1, 12, -0.5]}
+- `21:35:01` {"k": "demand_less_output", "n": "Users growing faster than makers", "to": "price", "early": [0.027, 8, 13, 0.4], "then": [0.036, 7, 13, 0.7], "since": [-0.011, 5, 13, -0.4]}
+# Today
+
+- `21:35:01` {"m1": 0.006, "m3": -0.032, "m6": -0.009, "y1": 0.092} as of 2026-12-29
+- `21:35:01` 100 Entertainment was [98, 46, 48, 27] fam [None, None, 64, 89, 72, 83] r [0.08, 0.14, 0.175, 0.105] etf None k31 | CNK DIS SIRI AMC IMAX
+- `21:35:01` 99 Computer Hardware was [78, 92, 86, 44] fam [78, 93, 36, 70, 90, 62] r [0.117, -0.251, -0.244, 1.056] etf None k32 | HPQ SNDK LOGI DELL SMCI
+- `21:35:01` 99 Marine Shipping was [96, 99, 97, 56] fam [88, 85, 39, 45, 85, 96] r [0.088, 0.034, 0.256, 0.64] etf BOAT k32 | ZIM SBLK MATX NMM BWLP
+- `21:35:01` 98 Oil & Gas Drilling was [91, 80, 58, 28] fam [None, 85, 76, None, 57, 57] r [0.016, -0.008, 0.095, 0.318] etf OIH k9 | PTEN HP NE RIG
+- `21:35:01` 97 Oil & Gas Integrated was [95, 99, 42, 79] fam [None, 60, 59, None, 89, 63] r [0.008, -0.001, 0.212, 0.443] etf XLE k16 | CVX XOM IMO BP SU
+- `21:35:01` 96 Oil & Gas Midstream was [80, 94, 47, 34] fam [None, 60, 51, 82, 56, 87] r [0.058, 0.096, 0.09, 0.341] etf AMLP k46 | PAGP EPD HESM PBA ET
+- `21:35:01` 96 Oil & Gas Refining & Marketing was [99, 96, 96, 35] fam [60, 80, 55, 41, 89, 77] r [0.041, -0.068, 0.324, 0.89] etf CRAK k19 | MPC PSX VLO PBF DINO
+- `21:35:01` 95 Software - Infrastructure was [83, 91, 80, 32] fam [88, None, 43, None, 54, 79] r [0.101, 0.029, 0.243, 0.16] etf IGV k128 | DBX KSPI EEFT XYZ GCT
+- `21:35:01` 94 Oil & Gas E&P was [86, 98, 40, 25] fam [None, 60, 49, 94, 76, 50] r [-0.021, 0.005, 0.108, 0.292] etf XOP k66 | APA COP EOG BTE CNQ
+- `21:35:01` 93 Communication Equipment was [66, 75, 91, 80] fam [77, 70, 26, 85, 79, 59] r [0.113, -0.061, -0.119, 0.392] etf None k39 | ZBRA HPE MSI EXTR PI
+- `21:35:01` 93 Oil & Gas Equipment & Services was [80, 77, 60, 31] fam [98, 85, 45, 55, 61, 51] r [0.011, -0.057, -0.072, 0.224] etf OIH k47 | FTI NOV HAL SLB WFRD
+- `21:35:01` 92 Drug Manufacturers - Specialty & Generic was [100, 88, 43, 67] fam [74, None, 44, None, 71, 71] r [-0.004, 0.113, 0.126, 0.082] etf None k48 | TAK VTRS SUPN ELAN TEVA
+- `21:35:01` 91 REIT - Hotel & Motel was [99, 95, 100, 42] fam [None, None, 70, None, 40, 81] r [-0.022, 0.105, 0.071, 0.518] etf None k13 | DRH APLE PK PEB HST
+- `21:35:01` 91 Steel was [70, 79, 62, 69] fam [33, 86, 58, 60, 73, 77] r [0.036, 0.031, 0.085, 0.326] etf SLX k19 | NUE RS STLD CMC CLF
+- `21:35:01` 90 Integrated Freight & Logistics was [88, 62, 85, 60] fam [68, 69, 78, 41, 62, 64] r [0.009, 0.101, -0.038, 0.174] etf IYT k19 | UPS ZTO EXPD LSTR FDX
+- `21:35:01` 89 Electronics & Computer Distribution was [75, 87, 91, 39] fam [69, None, 29, 65, 67, 85] r [0.052, -0.078, 0.075, 0.839] etf None k8 | AVT NSIT NLST SNX ARW
+- `21:35:01` 88 REIT - Industrial was [90, 59, 66, 24] fam [68, None, 53, None, 54, 76] r [0.011, 0.089, 0.028, 0.177] etf None k15 | COLD SMA EXR CUBE EGP
+- `21:35:01` 88 Trucking was [68, 70, 95, 48] fam [68, 69, 81, 46, 71, 38] r [-0.006, -0.021, -0.191, 0.2] etf None k15 | KNX XPO ODFL RXO SAIA
+- `21:35:01` 87 Security & Protection Services was [85, 84, 52, 46] fam [None, None, 55, 60, 48, 85] r [0.024, 0.168, 0.177, 0.182] etf None k13 | GEO ALLE CXW ADT BCO
+- `21:35:01` 86 Medical Instruments & Supplies was [88, 83, 36, 68] fam [None, None, 64, 67, 50, 68] r [0.003, 0.095, 0.144, 0.032] etf IHI k38 | BDX ICUI TFX BAX HAE
+- `21:35:01` 86 Scientific & Technical Instruments was [82, 88, 93, 72] fam [59, 74, 25, 67, 82, 60] r [0.016, -0.06, -0.138, 0.281] etf None k21 | ST FTV VNT ITRI TDY
+- `21:35:01` 85 Telecom Services was [43, 47, 41, 17] fam [None, None, 67, 35, 79, 64] r [0.06, 0.096, 0.101, 0.054] etf None k46 | SKM VZ CMCSA TMUS T
+- `21:35:01` 84 Software - Application was [62, 81, 19, 59] fam [88, None, 46, 53, 55, 63] r [0.082, 0.033, 0.167, -0.134] etf IGV k157 | NATL YMM ALRM OCTV DOCU
+- `21:35:01` 83 Drug Manufacturers - General was [94, 97, 82, 97] fam [74, None, 50, 67, 42, 72] r [-0.023, 0.076, 0.108, 0.25] etf PPH k17 | ABBV PFE GILD BMY AMGN
+- `21:35:01` 83 Staffing & Employment Services was [71, 69, 30, 30] fam [53, None, 66, 69, 48, 68] r [-0.012, 0.052, 0.217, 0.062] etf None k16 | RHI BZ KFY ADP PAYX
+- `21:35:01` 82 Financial Data & Stock Exchanges was [81, 43, 10, 84] fam [None, None, 69, None, 31, 82] r [0.02, 0.138, 0.268, 0.043] etf None k11 | MORN SPGI FDS NDAQ MCO
+- `21:35:01` 81 Waste Management was [93, 49, 15, 1] fam [68, None, 63, 47, 67, 59] r [-0.023, 0.095, 0.073, 0.079] etf None k12 | CLH WM RSG WCN GFL
+- `21:35:01` 80 Electronic Components was [67, 90, 99, 88] fam [69, 99, 21, 65, 72, 37] r [0.026, -0.172, -0.318, 0.154] etf None k32 | TEL LFUS RAL OLED PLXS
+- `21:35:01` 80 Utilities - Diversified was [92, 60, 58, 82] fam [74, None, 45, None, 69, 55] r [-0.009, 0.063, 0.024, 0.107] etf XLU k9 | AES HZN SRE
+- `21:35:01` 79 Conglomerates was [78, 91, 84, 81] fam [80, None, 72, None, 34, 56] r [-0.004, 0.038, -0.074, 0.063] etf None k16 | MMM SEB MDU HON VMI
+- `21:35:01` 78 Broadcasting was [32, 15, 2, 3] fam [None, None, 46, 84, 69, 43] r [0.07, -0.109, -0.233, -0.408] etf None k7 | 
+- `21:35:01` 78 Diagnostics & Research was [72, 83, 49, 75] fam [None, None, 36, 65, 50, 88] r [0.037, 0.057, 0.328, 0.275] etf None k39 | DGX LH MTD A TMO
+- `21:35:01` 77 Insurance - Reinsurance was [96, 72, 55, 91] fam [None, None, 71, None, 34, 75] r [-0.029, 0.093, 0.103, 0.183] etf None k7 | EG SPNT RGA RNR
+- `21:35:01` 76 Medical Care Facilities was [73, 93, 88, 88] fam [None, None, 48, None, 46, 84] r [0.041, 0.134, 0.199, 0.266] etf None k38 | HCA THC EHC GRDN CHE
+- `21:35:01` 75 Insurance Brokers was [93, 49, 22, 13] fam [None, None, 60, None, 42, 75] r [-0.013, 0.211, 0.209, 0.065] etf None k14 | MRSH WTW ERIE AJG BWIN
+- `21:35:01` 75 Publishing was [39, 68, 98, 92] fam [None, None, 68, 49, 55, 65] r [-0.005, 0.045, -0.068, 0.277] etf None k6 | NYT
+- `21:35:01` 74 Semiconductors was [33, 75, 93, 58] fam [69, 50, 27, 73, 93, 40] r [0.009, -0.245, -0.257, 0.281] etf SMH k61 | TSM UMC TXN ASX DIOD
+- `21:35:01` 73 Chemicals was [87, 71, 77, 2] fam [57, 67, 65, 46, 84, 29] r [-0.046, -0.057, -0.101, 0.077] etf None k15 | MEOH DOW CE
+- `21:35:01` 72 Semiconductor Equipment & Materials was [42, 80, 89, 39] fam [73, 50, 45, 68, 90, 23] r [-0.059, -0.347, -0.497, 0.187] etf SMH k29 | ASML ENTG LRCX AXTI AMAT
+- `21:35:01` 72 Travel Services was [69, 42, 61, 41] fam [None, None, 74, 76, 25, 56] r [-0.009, 0.081, 0.011, -0.014] etf None k14 | TNL ABNB TCOM LIND CCL
+- `21:35:01` 71 Medical Distribution was [75, 51, 56, 62] fam [None, None, 51, 63, 37, 80] r [0.01, 0.19, 0.126, 0.159] etf None k6 | MCK HSIC COR CAH
+- `21:35:01` 70 Consumer Electronics was [51, 57, 13, 87] fam [41, None, 55, 81, 45, 61] r [0.018, -0.017, 0.073, -0.099] etf None k8 | SONY SONO AAPL
+- `21:35:01` 70 Railroads was [79, 66, 63, 54] fam [58, 22, 70, 50, 63, 81] r [-0.007, 0.068, 0.07, 0.293] etf None k10 | CSX CNI WAB CP UNP
+- `21:35:01` 69 Insurance - Life was [97, 89, 94, 96] fam [None, None, 90, None, 42, 37] r [-0.062, -0.019, 0.011, 0.065] etf None k17 | MET CNO JXN PRU LNC
+- `21:35:01` 68 REIT - Office was [70, 34, 44, 4] fam [None, None, 80, 42, 49, 54] r [0.007, 0.008, -0.074, 0.035] etf None k19 | CUZ BXP CDP VNO SLG
+- `21:35:01` 67 Household & Personal Products was [91, 45, 51, 10] fam [None, None, 60, 35, 63, 66] r [-0.032, 0.11, 0.099, 0.139] etf None k21 | CHD CL KMB ELF PG
+- `21:35:01` 67 Industrial Distribution was [76, 82, 71, 55] fam [51, None, 50, 55, 64, 60] r [-0.027, 0.042, -0.027, 0.152] etf None k18 | MSM GWW FERG FAST POOL
+- `21:35:01` 66 Discount Stores was [84, 72, 69, 80] fam [41, None, 48, None, 53, 82] r [-0.015, 0.164, 0.198, 0.291] etf None k9 | TBBB TGT COST BJ PSMT
+- `21:35:01` 65 Healthcare Plans was [58, 85, 57, 15] fam [None, None, 68, 55, 37, 62] r [0.002, 0.005, -0.063, 0.181] etf None k10 | CI ELV CVS HUM UNH
+- `21:35:01` 64 Coking Coal was [55, 58, 45, 45] fam [58, 21, 76, 58, 62, 56] r [0.056, -0.014, -0.023, -0.099] etf None k4 | HCC
+- `21:35:01` 64 Specialty Business Services was [56, 55, 14, 36] fam [None, None, 36, 65, 53, 67] r [0.013, 0.159, 0.17, 0.029] etf None k27 | ARMK MMS CTAS FA UNF
+- `21:35:01` 63 Health Information Services was [50, 93, 11, 22] fam [None, None, 49, None, 35, 81] r [0.035, 0.044, 0.287, 0.181] etf None k38 | PGNY MMED BTSG HQY GEHC
+- `21:35:01` 62 Information Technology Services was [59, 70, 45, 61] fam [88, None, 36, 39, 45, 66] r [0.019, 0.165, 0.228, -0.13] etf None k54 | SAIC GIB IT INFY CDW
+- `21:35:01` 62 Utilities - Regulated Gas was [74, 28, 23, 16] fam [None, None, 57, 51, 64, 47] r [-0.021, 0.073, -0.017, 0.03] etf None k14 | NJR UGI OGS ATO SWX
+- `21:35:01` 61 Medical Devices was [64, 65, 39, 58] fam [None, None, 45, 69, 44, 58] r [-0.009, 0.089, 0.12, -0.1] etf IHI k82 | UFPT MDT BIO ZBH STE
+- `21:35:01` 60 Insurance - Specialty was [83, 53, 90, 77] fam [None, None, 80, None, 36, 45] r [-0.033, 0.107, 0.017, -0.02] etf None k20 | AIZ AXS RDN FNF ESNT
+- `21:35:01` 59 Building Products & Equipment was [72, 78, 72, 33] fam [49, 58, 69, 48, 56, 39] r [-0.029, -0.02, -0.175, 0.013] etf ITB k29 | MAS CSL TREX LPX AWI
+- `21:35:01` 59 Consulting Services was [49, 62, 12, 21] fam [None, None, 56, 41, 42, 76] r [0.035, 0.292, 0.277, 0.002] etf None k17 | FCN BAH VRSK TRU EFX
+- `21:35:01` 58 Personal Services was [67, 44, 35, 50] fam [None, None, 70, 66, 36, 39] r [-0.017, 0.063, 0.059, 0.018] etf None k9 | SCI FTDR ROL BFAM ANDG
+- `21:35:01` 57 Beverages - Wineries & Distilleries was [89, 22, 34, 8] fam [None, None, 86, 30, 54, 41] r [-0.049, 0.016, -0.049, -0.051] etf None k6 | BF.B STZ
+- `21:35:01` 57 REIT - Healthcare Facilities was [33, 52, 77, 57] fam [None, None, 11, None, 60, 85] r [0.058, 0.103, 0.067, 0.259] etf None k17 | HR SBRA LTC DOC AHR
+- `21:35:01` 56 Business Equipment & Supplies was [60, 86, 75, 64] fam [34, None, 43, 51, 68, 63] r [-0.039, 0.025, 0.071, 0.268] etf None k4 | 
+- `21:35:01` 55 REIT - Residential was [36, 20, 73, 23] fam [None, None, 37, None, 52, 66] r [0.035, 0.088, -0.013, 0.058] etf None k18 | SUI AMH ELS IRT INVH
+- `21:35:01` 54 Restaurants was [64, 33, 38, 9] fam [41, None, 58, 48, 34, 75] r [0.016, 0.186, 0.07, 0.104] etf None k40 | EAT CAKE YUMC DRI SBUX
+- `21:35:01` 54 Specialty Industrial Machinery was [46, 67, 83, 90] fam [77, 33, 51, 50, 58, 41] r [0.005, -0.031, -0.114, 0.018] etf XLI k70 | EMR ITW FLS IEX AOS
+- `21:35:01` 53 Beverages - Non-Alcoholic was [51, 27, 39, 42] fam [26, None, 59, 46, 48, 75] r [0.006, 0.109, 0.072, 0.211] etf None k15 | PEP KO COKE PRMB KDP
+- `21:35:01` 52 Lodging was [63, 76, 70, 70] fam [None, None, 40, 37, 49, 77] r [-0.019, 0.139, 0.072, 0.221] etf None k10 | HTHT MAR HLT ATAT CHH
+- `21:35:01` 51 Electronic Gaming & Multimedia was [45, 64, 15, 20] fam [None, None, 66, None, 27, 58] r [0.076, 0.099, -0.008, -0.127] etf None k14 | NTES BILI RBLX TTWO
+- `21:35:01` 51 Pollution & Treatment Controls was [43, 54, 55, 53] fam [77, None, 35, 47, 41, 52] r [0.045, 0.064, -0.065, 0.008] etf None k9 | VLTO ZWS FSS CECO
+- `21:35:01` 50 Tools & Accessories was [59, 78, 85, 85] fam [44, 33, 64, 56, 61, 41] r [-0.017, 0.017, -0.081, 0.181] etf None k9 | SWK TTC LECO TKR SNA
+- `21:35:01` 49 Aerospace & Defense was [41, 36, 53, 95] fam [39, 42, 44, None, 65, 56] r [0.066, 0.078, -0.036, 0.065] etf ITA k81 | GD LMT NOC HII RTX
+- `21:35:01` 49 Utilities - Regulated Electric was [61, 7, 53, 43] fam [74, None, 28, 43, 41, 60] r [-0.005, 0.109, -0.03, 0.077] etf XLU k41 | OGE EVRG TXNM WEC ED
+- `21:35:01` 48 Thermal Coal was [48, 36, 7, 51] fam [None, 22, 71, None, 67, 35] r [-0.008, -0.082, -0.07, -0.1] etf None k5 | CNR BTU
+- `21:35:01` 47 Specialty Chemicals was [57, 54, 65, 4] fam [38, 42, 48, 52, 69, 42] r [-0.04, 0.024, -0.029, 0.127] etf XLB k52 | LYB EMN DD WTTR ASH
+- `21:35:01` 46 Metal Fabrication was [26, 51, 66, 85] fam [31, 48, 48, 57, 56, 51] r [0.091, 0.019, -0.137, 0.156] etf None k13 | MLI ATI ESAB CRS
+- `21:35:01` 46 Utilities - Renewable was [22, 1, 26, 74] fam [None, 32, 38, None, 73, 51] r [0.103, 0.072, -0.095, 0.086] etf ICLN k14 | BEPC MWH BEP GEV CWEN
+- `21:35:01` 45 Auto Manufacturers was [29, 13, 1, 6] fam [22, 32, 79, None, 63, 44] r [0.008, 0.074, 0.037, -0.078] etf CARZ k18 | GM TM LI RACE F
+- `21:35:01` 44 Advertising Agencies was [40, 38, 26, 40] fam [None, None, 30, 45, 30, 88] r [0.078, 0.233, 0.257, 0.37] etf None k22 | MGNI OMC
+- `21:35:01` 43 Paper & Paper Products was [62, 9, 3, 1] fam [34, 72, 61, 17, 56, 48] r [-0.04, 0.067, 0.109, -0.203] etf None k4 | 
+- `21:35:01` 43 Utilities - Independent Power Producers was [24, 2, 36, 93] fam [74, 32, 14, None, 68, 50] r [0.152, 0.141, -0.062, -0.05] etf None k9 | VST NRG TLN
+- `21:35:01` 42 Rental & Leasing Services was [22, 32, 59, 45] fam [36, None, 43, 53, 35, 71] r [0.028, 0.111, -0.037, 0.15] etf None k20 | R VSTS SUNB AER URI
+- `21:35:01` 41 Aluminum was [54, 74, 80, 91] fam [57, 52, 32, 45, 82, 14] r [-0.023, -0.195, -0.375, -0.106] etf None k4 | CENX CSTM AA
+- `21:35:01` 41 Apparel Manufacturing was [77, 57, 78, 52] fam [48, None, 57, None, 44, 39] r [-0.1, 0.069, -0.071, -0.002] etf None k18 | RL COLM KTB VFC PVH
+- `21:35:01` 40 Insurance - Property & Casualty was [49, 64, 74, 64] fam [None, None, 56, None, 12, 73] r [-0.021, 0.115, 0.08, 0.146] etf None k38 | TRV THG AFG SIGI WRB
+- `21:35:01` 39 Copper was [37, 96, 99, 98] fam [57, 51, 31, 59, 73, 11] r [-0.047, -0.346, -0.224, -0.145] etf COPX k7 | ERO FCX SCCO HBM
+- `21:35:01` 38 Credit Services was [34, 61, 64, 82] fam [None, None, 56, None, 41, 40] r [-0.012, 0.056, 0.044, -0.025] etf None k49 | BFH V OBDC PYPL MA
+- `21:35:01` 38 Packaging & Containers was [57, 40, 37, 15] fam [34, 65, 70, 53, 20, 37] r [-0.063, 0.007, -0.048, 0.042] etf None k19 | PKG CCK AVY SW SON
+- `21:35:01` 37 REIT - Retail was [35, 10, 88, 47] fam [None, None, 32, None, 48, 57] r [-0.006, 0.085, -0.024, 0.171] etf None k24 | KIM BRX SKT FRT NNN
+- `21:35:01` 36 Food Distribution was [46, 43, 61, 7] fam [41, None, 50, 20, 34, 82] r [0.041, 0.086, 0.042, 0.346] etf None k9 | USFD UNFI PFGC CHEF SYY
+- `21:35:01` 36 Leisure was [54, 33, 34, 26] fam [41, None, 50, 36, 60, 42] r [-0.045, 0.111, -0.034, -0.002] etf None k25 | OSW HAS PTON CALY MAT
+- `21:35:01` 35 Luxury Goods was [65, 67, 67, 76] fam [41, None, 56, None, 49, 35] r [-0.056, 0.092, -0.012, -0.015] etf None k11 | SIG TPR
+- `21:35:01` 34 Real Estate Services was [38, 35, 6, 34] fam [None, None, 36, None, 61, 38] r [-0.005, 0.081, 0.024, -0.181] etf None k27 | BEKE JLL CBRE CSGP COMP
+- `21:35:01` 33 Electrical Equipment & Parts was [25, 59, 50, 63] fam [28, 49, 19, 59, 77, 37] r [0.019, -0.2, -0.351, 0.21] etf GRID k35 | AYI ENS HUBB POWL NVT
+- `21:35:01` 33 Engineering & Construction was [17, 21, 27, 28] fam [23, None, 23, None, 85, 49] r [0.059, -0.063, -0.234, 0.116] etf None k39 | FLR EXPO TPC J KBR
+- `21:35:01` 32 Auto Parts was [20, 28, 28, 69] fam [28, 39, 67, 70, 34, 31] r [0.045, -0.055, -0.197, -0.074] etf CARZ k40 | MGA ALV LEA DAN BWA
+- `21:35:01` 31 Banks - Diversified was [36, 100, 87, 99] fam [None, None, 67, None, 45, 23] r [-0.039, -0.109, -0.094, 0.022] etf KBE k20 | TD C BNS BMO WFC
+- `21:35:01` 30 Airlines was [28, 37, 74, 74] fam [None, 72, 27, 36, 42, 42] r [-0.004, 0.008, -0.152, -0.02] etf JETS k18 | DAL LUV ALK UAL AAL
+- `21:35:01` 30 Utilities - Regulated Water was [47, 50, 33, 19] fam [None, None, 54, 36, 29, 57] r [-0.033, 0.064, 0.055, 0.158] etf PHO k13 | AWR WTRG AWK HTO
+- `21:35:01` 29 Solar was [16, 6, 18, 78] fam [60, None, 48, None, 47, 18] r [0.025, -0.174, -0.461, -0.389] etf TAN k11 | RUN FSLR NXT ENPH
+- `21:35:01` 28 Footwear & Accessories was [27, 39, 29, 36] fam [41, None, 66, 40, 46, 20] r [-0.12, -0.043, -0.17, -0.234] etf None k11 | CROX SHOO DECK BIRK NKE
+- `21:35:01` 28 REIT - Specialty was [11, 23, 50, 31] fam [None, None, 28, None, 29, 72] r [0.063, 0.101, 0.033, 0.175] etf None k18 | LAMR OUT WY EPR EQIX
+- `21:35:01` 27 Insurance - Diversified was [44, 73, 79, 66] fam [None, None, 50, None, 24, 52] r [-0.027, 0.051, 0.044, 0.053] etf None k13 | EQH AIG HIG ACGL ORI
+- `21:35:01` 26 Recreational Vehicles was [23, 22, 20, 94] fam [23, None, 67, 75, 27, 17] r [-0.071, 0.101, -0.064, -0.117] etf None k11 | BC PII HOG THO
+- `21:35:01` 25 Beverages - Brewers was [38, 4, 7, 20] fam [26, None, 72, 35, None, 33] r [-0.047, 0.014, -0.054, 0.057] etf None k6 | SAM TAP
+- `21:35:01` 25 Resorts & Casinos was [30, 25, 76, 66] fam [None, None, 68, None, 31, 26] r [-0.023, 0.025, -0.167, -0.161] etf None k15 | VAC HGV PENN BYD CZR
+- `21:35:01` 24 Specialty Retail was [53, 20, 46, 18] fam [41, None, 61, 21, 49, 36] r [-0.066, 0.024, -0.041, -0.033] etf XRT k36 | BOBS MUSA BBY CASY ASO
+- `21:35:01` 23 Biotechnology was [28, 26, 82, 0] fam [None, None, 43, None, 29, 50] r [-0.009, 0.039, 0.046, 0.159] etf None k420 | EXEL ONC RPRX REGN UTHR
+- `21:35:01` 22 Internet Retail was [20, 18, 16, 7] fam [41, None, 24, 40, 47, 40] r [-0.002, -0.039, -0.013, -0.177] etf None k29 | PDD ETSY CART EBAY CHWY
+- `21:35:01` 22 Lumber & Wood Production was [52, 25, 23, 18] fam [5, 25, 75, 49, None, None] r [None, None, None, None] etf WOOD k3 | UFPI SSD
+- `21:35:01` 21 Tobacco was [9, 17, 72, 72] fam [18, None, 56, None, 31, 49] r [0.024, 0.02, -0.052, -0.023] etf None k8 | MO PM
+- `21:35:01` 20 Farm Products was [21, 63, 17, 23] fam [40, 41, 55, 15, 48, 31] r [-0.012, -0.067, -0.095, -0.052] etf None k15 | TSN ADM BG CALM
+- `21:35:01` 20 Grocery Stores was [12, 19, 8, 12] fam [41, None, 58, None, 29, 25] r [-0.023, -0.048, -0.106, -0.123] etf None k12 | KR ACI SFM
+- `21:35:01` 19 Auto & Truck Dealerships was [17, 29, 21, 49] fam [23, None, 50, 28, 34, 54] r [0.045, 0.096, 0.057, 0.01] etf None k18 | PAG KMX GPI ABG AN
+- `21:35:01` 18 Furnishings Fixtures & Appliances was [30, 30, 24, 37] fam [3, 46, 53, 35, 56, 35] r [-0.079, 0.017, -0.047, 0.007] etf None k21 | MHK ALH SN SGI
+- `21:35:01` 17 Gambling was [7, 7, 32, 53] fam [None, None, 58, None, 19, 36] r [0.045, 0.01, -0.202, -0.325] etf None k10 | CHDN RSI DKNG FLUT
+- `21:35:01` 17 Internet Content & Information was [8, 16, 12, 29] fam [None, None, 13, 52, 38, 45] r [0.021, -0.095, -0.062, -0.111] etf None k41 | MTCH SPOT SNAP PPLI PINS
+- `21:35:01` 16 Textile Manufacturing was [25, 5, 20, 93] fam [20, None, 54, 36, None, None] r [None, None, None, None] etf None k2 | 
+- `21:35:01` 15 Apparel Retail was [31, 48, 47, 50] fam [41, None, 54, None, 32, 20] r [-0.072, -0.046, -0.072, -0.125] etf XRT k25 | ANF GAP TJX ROST URBN
+- `21:35:01` 14 Asset Management was [19, 30, 5, 65] fam [None, None, 34, None, 36, 40] r [-0.033, 0.014, 0.045, -0.036] etf None k89 | CRBG PFG FHI AMG BXSL
+- `21:35:01` 14 REIT - Diversified was [14, 12, 96, 38] fam [None, None, 46, None, 35, 26] r [-0.009, 0.005, -0.103, -0.013] etf None k15 | WPC VICI BNL EPRT
+- `21:35:01` 13 Mortgage Finance was [13, 9, 9, 61] fam [None, None, 47, None, 44, 15] r [-0.046, 0.004, -0.303, -0.505] etf None k14 | RKT
+- `21:35:01` 12 Airports & Air Services was [15, 4, None, 83] fam [None, None, 43, None, 52, 10] r [-0.052, -0.058, -0.23, -0.277] etf None k7 | JOBY
+- `21:35:01` 12 Other Industrial Metals & Mining was [9, 86, 92, 96] fam [None, 39, 32, 56, 32, 16] r [-0.015, -0.227, -0.258, -0.074] etf PICK k50 | TECK MTRN VALE MP ALM
+- `21:35:01` 11 Farm & Heavy Construction Machinery was [14, 41, 31, 89] fam [45, 20, 45, 14, 47, 39] r [-0.012, -0.081, -0.136, 0.132] etf None k19 | CNH OSK PCAR DE TEX
+- `21:35:01` 10 Home Improvement Retail was [41, 14, 9, 14] fam [6, None, 61, 16, 47, 39] r [-0.118, 0.04, -0.029, -0.065] etf None k5 | LOW FND HD
+- `21:35:01` 9 Building Materials was [12, 14, 28, 12] fam [18, 31, 47, 51, 29, 23] r [-0.034, 0.09, -0.12, -0.125] etf None k15 | JHX EXP VMC CRH AMRZ
+- `21:35:01` 9 Department Stores was [86, 56, 54, 55] fam [41, None, None, 26, None, 30] r [-0.174, -0.003, -0.011, -0.098] etf None k4 | KSS DDS M
+- `21:35:01` 8 Residential Construction was [18, 8, 18, 26] fam [6, None, 65, None, 44, 15] r [-0.153, -0.102, -0.222, -0.158] etf ITB k18 | TOL DHI CVCO PHM NVR
+- `21:35:01` 7 Packaged Foods was [7, 3, 4, 9] fam [8, 27, 57, 35, 11, 44] r [-0.022, 0.052, 0.001, -0.067] etf PBJ k41 | DAR KHC INGR SJM POST
+- `21:35:01` 7 Real Estate - Development was [4, 11, 42, 11] fam [None, None, 38, None, 30, 25] r [-0.069, -0.079, -0.214, -0.172] etf None k9 | 
+- `21:35:01` 6 Education & Training Services was [6, 24, 4, 47] fam [None, None, 36, None, 33, 21] r [-0.012, -0.112, -0.088, -0.13] etf None k23 | CVSA LRN LOPE
+- `21:35:01` 5 Capital Markets was [5, 17, 1, 86] fam [None, None, 6, 43, 35, 19] r [-0.027, -0.144, -0.16, -0.118] etf None k69 | MC HLI XP RJF EVR
+- `21:35:01` 4 Banks - Regional was [10, 46, 31, 73] fam [5, None, 44, 22, 30, 25] r [-0.065, -0.066, -0.082, -0.011] etf KRE k315 | COLB FCNCA ZION BPOP USB
+- `21:35:01` 4 Uranium was [4, 0, 25, 5] fam [None, None, 36, None, 30, 8] r [-0.029, -0.33, -0.409, -0.425] etf URA k10 | CCJ NXE UEC
+- `21:35:01` 3 Other Precious Metals & Mining was [3, 38, 81, 99] fam [None, 4, 34, None, 44, 11] r [-0.028, -0.255, -0.22, -0.266] etf None k20 | EXK HL
+- `21:35:01` 2 Agricultural Inputs was [2, 12, 68, 71] fam [2, 43, 47, 15, 6, 26] r [-0.016, -0.105, -0.097, 0.016] etf MOO k9 | CF NTR MOS SMG CTVA
+- `21:35:01` 1 Gold was [1, 31, 69, 100] fam [None, 5, 23, None, 27, 30] r [-0.016, -0.111, 0.027, -0.063] etf GDX k47 | IAG NEM BTG FNV B
+- `21:35:01` 1 REIT - Mortgage was [1, 1, 0, 77] fam [None, None, 19, None, 24, 21] r [0.016, -0.087, -0.212, -0.199] etf None k32 | RITM STWD NLY DX AGNC
+- `21:35:01` 0 Silver was [0, 41, 64, None] fam [None, 8, 33, None, None, 9] r [-0.053, -0.308, -0.203, None] etf SIL k4 | AG
+- `21:35:01` {"n": "Steel", "price_yoy": 0.297, "price_3m": 0.056, "pct": 0.95, "demand_yoy": 0.035, "demand_6m": 0.023, "use_chg": 0.029, "orders": 0.208, "backlog": 0.078, "makers": ["Steel"], "users": [["Metal Fabrication", 0.23], ["Steel", 0.18], ["Auto Parts", 0.14], ["Specialty Industrial Machinery", 0.06], ["Building Products & Equipment", 0.05], ["Farm & Heavy Construction Machinery", 0.05], ["Oil & Gas E&P", 0.03]]}
+- `21:35:01` {"n": "Iron ore", "price_yoy": -0.116, "price_3m": -0.059, "pct": 0.12, "demand_yoy": 0.035, "demand_6m": 0.023, "use_chg": 0.029, "orders": 0.208, "backlog": 0.078, "makers": ["Steel", "Other Industrial Metals & Mining"], "users": [["Metal Fabrication", 0.23], ["Steel", 0.18], ["Auto Parts", 0.14], ["Specialty Industrial Machinery", 0.06], ["Building Products & Equipment", 0.05], ["Farm & Heavy Construction Machinery", 0.05], ["Oil & Gas E&P", 0.03]]}
+- `21:35:01` {"n": "Copper", "price_yoy": 0.212, "price_3m": -0.085, "pct": 0.73, "demand_yoy": 0.036, "demand_6m": 0.02, "use_chg": null, "orders": 0.215, "backlog": 0.185, "makers": ["Copper"], "users": [["Electrical Equipment & Parts", 0.14], ["Copper", 0.14], ["Metal Fabrication", 0.09], ["Other Industrial Metals & Mining", 0.08], ["Telecom Services", 0.06], ["Auto Parts", 0.05], ["Building Products & Equipment", 0.05]]}
+- `21:35:01` {"n": "Aluminum", "price_yoy": 0.097, "price_3m": -0.049, "pct": 0.66, "demand_yoy": 0.022, "demand_6m": 0.009, "use_chg": 0.021, "orders": 0.215, "backlog": 0.185, "makers": ["Aluminum"], "users": [["Aluminum", 0.28], ["Packaging & Containers", 0.15], ["Beverages - Non-Alcoholic", 0.14], ["Metal Fabrication", 0.08], ["Building Products & Equipment", 0.06], ["Steel", 0.05], ["Auto Parts", 0.05]]}
+- `21:35:01` {"n": "Nickel", "price_yoy": 0.066, "price_3m": -0.066, "pct": 0.59, "demand_yoy": 0.044, "demand_6m": 0.036, "use_chg": null, "orders": 0.215, "backlog": 0.185, "makers": ["Other Industrial Metals & Mining"], "users": [["Other Industrial Metals & Mining", 0.21], ["Steel", 0.17], ["Copper", 0.17], ["Electrical Equipment & Parts", 0.09], ["Business Equipment & Supplies", 0.07], ["Metal Fabrication", 0.05], ["Aluminum", 0.03]]}
+- `21:35:01` {"n": "Zinc", "price_yoy": 0.176, "price_3m": -0.036, "pct": 0.71, "demand_yoy": 0.044, "demand_6m": 0.036, "use_chg": null, "orders": 0.215, "backlog": 0.185, "makers": ["Other Industrial Metals & Mining"], "users": [["Other Industrial Metals & Mining", 0.21], ["Steel", 0.17], ["Copper", 0.17], ["Electrical Equipment & Parts", 0.09], ["Business Equipment & Supplies", 0.07], ["Metal Fabrication", 0.05], ["Aluminum", 0.03]]}
+- `21:35:01` {"n": "Lead", "price_yoy": -0.081, "price_3m": -0.01, "pct": 0.35, "demand_yoy": 0.044, "demand_6m": 0.036, "use_chg": null, "orders": 0.215, "backlog": 0.185, "makers": ["Other Industrial Metals & Mining"], "users": [["Other Industrial Metals & Mining", 0.21], ["Steel", 0.17], ["Copper", 0.17], ["Electrical Equipment & Parts", 0.09], ["Business Equipment & Supplies", 0.07], ["Metal Fabrication", 0.05], ["Aluminum", 0.03]]}
+- `21:35:01` {"n": "Tin", "price_yoy": 0.194, "price_3m": -0.203, "pct": 0.75, "demand_yoy": 0.044, "demand_6m": 0.036, "use_chg": null, "orders": 0.215, "backlog": 0.185, "makers": ["Other Industrial Metals & Mining"], "users": [["Other Industrial Metals & Mining", 0.21], ["Steel", 0.17], ["Copper", 0.17], ["Electrical Equipment & Parts", 0.09], ["Business Equipment & Supplies", 0.07], ["Metal Fabrication", 0.05], ["Aluminum", 0.03]]}
+- `21:35:01` {"n": "Silver", "price_yoy": -0.06, "price_3m": -0.275, "pct": 0.33, "demand_yoy": 0.044, "demand_6m": 0.036, "use_chg": -0.003, "orders": null, "backlog": null, "makers": ["Silver"], "users": [["Other Industrial Metals & Mining", 0.21], ["Steel", 0.17], ["Copper", 0.17], ["Electrical Equipment & Parts", 0.09], ["Business Equipment & Supplies", 0.07], ["Metal Fabrication", 0.05], ["Aluminum", 0.03]]}
+- `21:35:01` {"n": "Platinum", "price_yoy": -0.092, "price_3m": -0.202, "pct": 0.22, "demand_yoy": 0.044, "demand_6m": 0.036, "use_chg": -0.003, "orders": null, "backlog": null, "makers": ["Other Precious Metals & Mining"], "users": [["Other Industrial Metals & Mining", 0.21], ["Steel", 0.17], ["Copper", 0.17], ["Electrical Equipment & Parts", 0.09], ["Business Equipment & Supplies", 0.07], ["Metal Fabrication", 0.05], ["Aluminum", 0.03]]}
+- `21:35:01` {"n": "Gold", "price_yoy": -0.065, "price_3m": -0.134, "pct": 0.2, "demand_yoy": 0.043, "demand_6m": 0.036, "use_chg": -0.003, "orders": null, "backlog": null, "makers": ["Gold"], "users": [["Other Industrial Metals & Mining", 0.23], ["Copper", 0.21], ["Steel", 0.18], ["Electrical Equipment & Parts", 0.09], ["Business Equipment & Supplies", 0.08], ["Aluminum", 0.04], ["Semiconductors", 0.03]]}
+- `21:35:01` {"n": "Coking coal", "price_yoy": 0.014, "price_3m": -0.007, "pct": 0.49, "demand_yoy": 0.036, "demand_6m": 0.024, "use_chg": 0.005, "orders": null, "backlog": null, "makers": ["Coking Coal", "Thermal Coal"], "users": [["Metal Fabrication", 0.23], ["Steel", 0.18], ["Auto Parts", 0.15], ["Specialty Industrial Machinery", 0.07], ["Building Products & Equipment", 0.05], ["Farm & Heavy Construction Machinery", 0.05], ["Furnishings Fixtures & Appliances", 0.03]]}
+- `21:35:01` {"n": "Scrap steel", "price_yoy": 0.2, "price_3m": 0.07, "pct": 0.74, "demand_yoy": 0.037, "demand_6m": 0.024, "use_chg": 0.029, "orders": 0.208, "backlog": 0.078, "makers": ["Steel"], "users": [["Metal Fabrication", 0.22], ["Steel", 0.17], ["Auto Parts", 0.16], ["Specialty Industrial Machinery", 0.08], ["Farm & Heavy Construction Machinery", 0.05], ["Building Products & Equipment", 0.05], ["Furnishings Fixtures & Appliances", 0.03]]}
+- `21:35:01` {"k": "cons_total", "n": "Building spending", "id": "TTLCONS", "m": "2026-10", "v": -0.019, "rate": false, "z": -1.56, "year": -0.006, "feeds": ["Steel", "Building Materials"], "from": "1994-03"}
+- `21:35:01` {"k": "nonres_cons", "n": "Non-housing building", "id": "TLNRESCONS", "m": "2026-10", "v": 0.019, "rate": false, "z": -0.55, "year": -0.006, "feeds": ["Metal Fabrication", "Farm & Heavy Construction Machinery", "Engineering & Construction", "Rental & Leasing Services"], "from": "2003-03"}
+- `21:35:01` {"k": "mfg_cons", "n": "Factory building", "id": "TLMFGCONS", "m": "2026-10", "v": -0.18, "rate": false, "z": -1.07, "year": -0.171, "feeds": ["Engineering & Construction", "Semiconductor Equipment & Materials"], "from": "2003-03"}
+- `21:35:01` {"k": "power_cons", "n": "Power building", "id": "TLPWRCONS", "m": "2026-10", "v": 0.118, "rate": false, "z": 0.37, "year": 0.018, "feeds": ["Copper", "Electrical Equipment & Parts", "Engineering & Construction", "Solar"], "from": "2003-03"}
+- `21:35:01` {"k": "permits", "n": "Home building permits", "id": "PERMIT", "m": "2026-11", "v": -0.086, "rate": false, "z": -1.05, "year": -0.021, "feeds": ["Copper", "Building Products & Equipment", "Building Materials", "Lumber & Wood Production", "Residential Construction", "Furnishings Fixtures & Appliances", "Home Improvement Retail", "Banks - Regional"], "from": "1961-03"}
+- `21:35:01` {"k": "starts", "n": "Homes started", "id": "HOUST", "m": "2026-11", "v": -0.062, "rate": false, "z": -0.73, "year": -0.029, "feeds": [], "from": "1961-03"}
+- `21:35:01` {"k": "home_sales", "n": "New homes sold", "id": "HSN1F", "m": "2026-11", "v": -0.148, "rate": false, "z": -1.19, "year": 0.053, "feeds": ["Residential Construction", "Furnishings Fixtures & Appliances", "Home Improvement Retail"], "from": "1964-03"}
+- `21:35:01` {"k": "auto_sales", "n": "Cars and light trucks sold", "id": "TOTALSA", "m": "2026-11", "v": -0.007, "rate": false, "z": -0.05, "year": -0.016, "feeds": ["Steel", "Aluminum", "Auto Manufacturers", "Auto Parts", "Recreational Vehicles", "Auto & Truck Dealerships"], "from": "1977-03"}
+- `21:35:01` {"k": "truck_sales", "n": "Heavy trucks sold", "id": "HTRUCKSSAAR", "m": "2026-11", "v": 0.341, "rate": false, "z": 2.06, "year": -0.261, "feeds": ["Farm & Heavy Construction Machinery"], "from": "1968-03"}
+- `21:35:01` {"k": "capgoods", "n": "Orders for business equipment", "id": "NEWORDER", "m": "2026-11", "v": 0.135, "rate": false, "z": 1.46, "year": 0.054, "feeds": ["Specialty Industrial Machinery", "Scientific & Technical Instruments", "Pollution & Treatment Controls", "Business Equipment & Supplies", "Conglomerates"], "from": "1993-04"}
+- `21:35:01` {"k": "tech_orders", "n": "Orders for technology goods", "id": "AITINO", "m": "2026-10", "v": 0.154, "rate": false, "z": 2.71, "year": 0.026, "feeds": ["Semiconductors", "Semiconductor Equipment & Materials", "Electronic Components", "Computer Hardware", "Communication Equipment", "Electronics & Computer Distribution", "Software - Application", "Software - Infrastructure", "Information Technology Services"], "from": "1993-04"}
+- `21:35:01` {"k": "defense_orders", "n": "Defense orders", "id": "ADEFNO", "m": "2026-11", "v": 0.11, "rate": false, "z": 0.09, "year": 0.093, "feeds": ["Aerospace & Defense"], "from": "1993-04"}
+- `21:35:01` {"k": "durable_orders", "n": "Orders for durable goods", "id": "DGORDER", "m": "2026-11", "v": 0.092, "rate": false, "z": 0.57, "year": 0.082, "feeds": [], "from": "1993-04"}
+- `21:35:01` {"k": "retail", "n": "Retail sales", "id": "RSXFS", "m": "2026-11", "v": 0.064, "rate": false, "z": 0.26, "year": 0.028, "feeds": ["Consumer Electronics", "Apparel Manufacturing", "Footwear & Accessories", "Specialty Retail", "Apparel Retail", "Department Stores", "Discount Stores", "Internet Retail", "Grocery Stores", "Food Distribution", "Restaurants", "Luxury Goods", "Leisure"], "from": "1993-03"}
+- `21:35:01` {"k": "temp_help", "n": "Temporary workers", "id": "TEMPHELPS", "m": "2026-11", "v": 0.016, "rate": false, "z": 0.28, "year": -0.036, "feeds": ["Staffing & Employment Services"], "from": "1991-03"}
+- `21:35:01` {"k": "rail_cars", "n": "Rail carloads", "id": "RAILFRTCARLOADSD11", "m": "2026-09", "v": 0.018, "rate": false, "z": 0.37, "year": 0.014, "feeds": ["Railroads"], "from": "2001-03"}
+- `21:35:01` {"k": "rail_boxes", "n": "Containers by rail", "id": "RAILFRTINTERMODALD11", "m": "2026-09", "v": 0.058, "rate": false, "z": 0.6, "year": 0.006, "feeds": ["Railroads"], "from": "2001-03"}
+- `21:35:01` {"k": "truck_tons", "n": "Freight by truck", "id": "TRUCKD11", "m": "2026-09", "v": -0.006, "rate": false, "z": -0.54, "year": 0.005, "feeds": ["Trucking", "Integrated Freight & Logistics"], "from": "2001-03"}
+- `21:35:01` {"k": "cass_ship", "n": "Freight shipments (Cass)", "id": "FRGSHPUSM649NCIS", "m": "2026-11", "v": 0.049, "rate": false, "z": 0.68, "year": -0.069, "feeds": ["Trucking", "Integrated Freight & Logistics", "Waste Management", "REIT - Industrial"], "from": "2017-03"}
+- `21:35:01` {"k": "cass_spend", "n": "Freight spending (Cass)", "id": "FRGEXPUSM649NCIS", "m": "2026-11", "v": 0.26, "rate": false, "z": 1.16, "year": 0.003, "feeds": [], "from": "2017-03"}
+- `21:35:01` {"k": "freight_index", "n": "All freight moved", "id": "TSIFRGHTC", "m": "2026-06", "v": 3.0, "rate": false, "z": 1.23, "year": null, "feeds": [], "from": "2001-04"}
+- `21:35:01` {"k": "philly_orders", "n": "Philadelphia Fed new orders", "id": "NOCDFSA066MSFRBPHI", "m": "2026-12", "v": 21.5, "rate": true, "z": 0.55, "year": 5.7, "feeds": ["Industrial Distribution"], "from": "1968-05"}
+- `21:35:01` {"k": "philly_backlog", "n": "Philadelphia Fed backlog", "id": "UOCDFSA066MSFRBPHI", "m": "2026-12", "v": 14.0, "rate": true, "z": 0.85, "year": -6.0, "feeds": [], "from": "1968-05"}
+- `21:35:01` {"k": "philly_wait", "n": "Philadelphia Fed waiting times", "id": "DTCDFSA066MSFRBPHI", "m": "2026-12", "v": 18.1, "rate": true, "z": 0.86, "year": 5.2, "feeds": [], "from": "1968-05"}
+- `21:35:01` {"k": "philly_paid", "n": "Philadelphia Fed prices paid", "id": "PPCDFSA066MSFRBPHI", "m": "2026-12", "v": 51.3, "rate": true, "z": 0.68, "year": 49.3, "feeds": [], "from": "1968-05"}
+- `21:35:01` {"k": "philly_got", "n": "Philadelphia Fed prices charged", "id": "PRCDFSA066MSFRBPHI", "m": "2026-12", "v": 23.2, "rate": true, "z": -0.03, "year": 26.0, "feeds": [], "from": "1968-05"}
+- `21:35:01` {"k": "philly_orders_next", "n": "Philadelphia Fed orders expected", "id": "NOFDFSA066MSFRBPHI", "m": "2026-12", "v": 28.1, "rate": true, "z": -0.4, "year": 39.1, "feeds": [], "from": "1968-05"}
+- `21:35:01` {"k": "philly_capex_next", "n": "Philadelphia Fed investment planned", "id": "CEFDFSA066MSFRBPHI", "m": "2026-12", "v": 35.1, "rate": true, "z": 0.93, "year": 29.1, "feeds": [], "from": "1968-05"}
+- `21:35:01` {"k": "empire_orders", "n": "New York Fed new orders", "id": "NOCDISA066MSFRBNY", "m": "2026-12", "v": 9.0, "rate": true, "z": 0.3, "year": -1.0, "feeds": [], "from": "2001-07"}
+- `21:35:01` {"k": "power_use", "n": "Electricity made", "id": "IPG2211S", "m": "2026-11", "v": 0.035, "rate": false, "z": 1.02, "year": 0.022, "feeds": ["Utilities - Regulated Electric", "Utilities - Diversified", "Utilities - Independent Power Producers"], "from": "1973-03"}
+- `21:35:01` {"k": "dollar", "n": "Dollar", "id": "DTWEXBGS", "m": "2026-12", "v": 0.02, "rate": false, "z": 0.29, "year": -0.04, "feeds": [], "from": "2007-03"}
+- `21:35:01` {"k": "steel_out", "n": "Steel made", "id": "IPG3311A2S", "m": "2026-11", "v": 0.057, "rate": false, "z": 0.36, "year": 0.07, "feeds": ["Coking Coal"], "from": "1973-03"}
+- `21:35:01` {"k": "world_trade", "n": "China's exports", "id": "XTEXVA01CNM667S", "m": "2026-09", "v": 0.282, "rate": false, "z": 1.65, "year": 0.067, "feeds": ["Marine Shipping"], "from": "1993-03"}
+- `21:35:01` why, first and last: [["now:customers_return_1m", 0.058, 100], ["own:customers_sales", 0.211, 99], ["now:return_1m", 0.08, 94], ["now:near_high", 0.533, 94], ["now:above_average", 0.767, 94], ["now:customers_faster", 0.099, 92], ["now:return_6m", 0.175, 89], ["own:stock_less_sales", -0.082, 87], ["now:gross_margin_chg", 0.025, 81], ["own:sales_faster", 0.068, 75], ["now:op_margin_chg", 0.048, 74], ["now:customers_return_6m", 0.029, 66], ["own:breadth_faster", 0.556, 66], ["now:inv_yoy", 0.047, 65], ["now:assets_yoy", 0.045, 63], ["now:capex_yoy", 0.055, 62], ["own:sales_yoy", 0.13, 62], ["now:shares_mid", 0.003, 41], ["now:return_12m", 0.023, 41]][["now:new_capacity", 0.022, 42], ["own:new_capacity", 0.022, 25], ["own:price_less_cost", -0.355, 16], ["now:return_6m", -0.203, 14], ["now:return_1m", -0.053, 12], ["now:price_yoy", -0.06, 9], ["now:near_high", 0.0, 9], ["own:price_yoy", -0.06, 7], ["now:above_average", 0.0, 3], ["now:price_3m", -0.275, 0]]
+- `21:35:01` best [["CNK", "Entertainment", 99], ["DIS", "Entertainment", 97], ["SIRI", "Entertainment", 91], ["AMC", "Entertainment", 91], ["IMAX", "Entertainment", 87], ["ZIM", "Marine Shipping", 100], ["SBLK", "Marine Shipping", 98], ["MATX", "Marine Shipping", 97], ["NMM", "Marine Shipping", 96], ["BWLP", "Marine Shipping", 94], ["HPQ", "Computer Hardware", 69], ["SNDK", "Computer Hardware", 56], ["LOGI", "Computer Hardware", 46], ["DELL", "Computer Hardware", 45], ["SMCI", "Computer Hardware", 42], ["PTEN", "Oil & Gas Drilling", 96], ["HP", "Oil & Gas Drilling", 82], ["NE", "Oil & Gas Drilling", 46], ["RIG", "Oil & Gas Drilling", 20], ["CVX", "Oil & Gas Integrated", 100], ["XOM", "Oil & Gas Integrated", 100], ["IMO", "Oil & Gas Integrated", 99], ["BP", "Oil & Gas Integrated", 99], ["SU", "Oil & Gas Integrated", 99], ["PAGP", "Oil & Gas Midstream", 95]]
+- `21:35:01` worst [["AG", "Silver", 8], ["CDE", "Gold", 2], ["AGI", "Gold", 4], ["EGO", "Gold", 5], ["EQX", "Gold", 6], ["AEM", "Gold", 10], ["AGNC", "REIT - Mortgage", 10], ["DX", "REIT - Mortgage", 13], ["NLY", "REIT - Mortgage", 26], ["STWD", "REIT - Mortgage", 41], ["RITM", "REIT - Mortgage", 61], ["CTVA", "Agricultural Inputs", 14], ["SMG", "Agricultural Inputs", 15], ["MOS", "Agricultural Inputs", 37], ["NTR", "Agricultural Inputs", 49], ["CF", "Agricultural Inputs", 87], ["HL", "Other Precious Metals & Mining", 20], ["EXK", "Other Precious Metals & Mining", 23], ["UEC", "Uranium", 0], ["NXE", "Uranium", 1], ["CCJ", "Uranium", 2], ["NU", "Banks - Regional", 10], ["HBAN", "Banks - Regional", 13], ["GBCI", "Banks - Regional", 13], ["AX", "Banks - Regional", 14]]
