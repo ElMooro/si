@@ -2393,23 +2393,6 @@ try {
     const tq = await until(async () => { const n = await shell.locator('#tabs .tab .tq .px').count(); return n ? await shell.locator('#tabs .tab .tq').first().textContent() : null; }, 90000, 2000);
     report.tabQuote = tq;
     check('chart tabs show the live price and day change', !!tq && /\d/.test(tq), tq);
-    { // Khalid, 2026-12-29: "All the tabs on top that are opened as chart should show the price change" — ten chart tabs:
-      // stocks and a fund, coins, indexes, a currency and FRED series, each tab showing its change in the background too.
-      const want = ['QQQ', 'GLD', 'BTC-USD', 'ETH-USD', 'PEPE-USD', '^TNX', '^GSPC', 'EURUSD=X', 'FRED:DGS10', 'FRED:UNRATE'];
-      const before = new Set((await T((t) => t.tabs())).tabs.map(x => x.id));
-      for (const sym of want) { await T((t, s) => t.newChartTab(s), sym).catch(() => {}); await sleep(1500); }
-      const read = () => shell.evaluate(() => [...document.querySelectorAll('#tabs .tab')].map(el => ({ sym: (el.querySelector('.sym') || {}).textContent || '', pc: (el.querySelector('.tq .pc') || {}).textContent || '', px: (el.querySelector('.tq .px') || {}).textContent || '', two: !!el.querySelector('.t.t2'), w: el.offsetWidth })).filter(x => x.sym));
-      const all = await until(async () => { const r = await read(); const mine = r.filter(x => want.includes(x.sym)); return mine.length >= want.length && mine.every(x => x.pc) ? r : null; }, 150000, 5000);
-      const seen = all || await read();
-      report.tabChanges = seen.map(x => `${x.sym}: ${x.pc || 'no change'} ${x.px} (${x.w}px${x.two ? ', two lines' : ''})`);
-      const mine = seen.filter(x => want.includes(x.sym));
-      check('every open chart tab shows its change, in the background too (stock, fund, coin, index, currency, FRED)', mine.length >= want.length && mine.every(x => x.pc), report.tabChanges);
-      check('background chart tabs show the change on a second line that fits the tab', mine.filter(x => x.two).length >= want.length - 1, report.tabChanges);
-      await windowShot('20-tab-changes');
-      // ten charts closing at once can keep the app busy; one that does not answer must not hold the whole test (run 416, Dec 30: 15 minutes here)
-      for (const t of (await T((t) => t.tabs())).tabs) if (!before.has(t.id) && !t.pinned) await Promise.race([T((tt, id) => tt.closeTab(id), t.id).catch(() => {}), sleep(15000)]);
-      await sleep(1000);
-    }
 
     // ---- Headlines for the stock on the chart, from the news engine ----
     const nvB = await until(async () => { const b = await T((t) => t.brief()); return b && b.symbol === 'NVDA' && Array.isArray(b.news) ? b : null; }, 20000, 1000);
@@ -2741,6 +2724,25 @@ try {
   check('menu collapses and the chart widens', b1.x <= 60, b1);
   await windowShot('05-collapsed');
   await shell.locator('#collapse-btn').click({ timeout: 8000 }).catch(() => shell.evaluate(() => document.getElementById('collapse-btn').click()));
+  // Ten more chart tabs load the test PC heavily for minutes (Dec 29 to 30: the menu drew no frames, the S&P 500 screen tabs,
+  // headlines and pictures timed out after this block), so it runs last, where its load holds up no other check.
+  { // Khalid, 2026-12-29: "All the tabs on top that are opened as chart should show the price change" — ten chart tabs:
+    // stocks and a fund, coins, indexes, a currency and FRED series, each tab showing its change in the background too.
+    const want = ['QQQ', 'GLD', 'BTC-USD', 'ETH-USD', 'PEPE-USD', '^TNX', '^GSPC', 'EURUSD=X', 'FRED:DGS10', 'FRED:UNRATE'];
+    const before = new Set((await T((t) => t.tabs())).tabs.map(x => x.id));
+    for (const sym of want) { await T((t, s) => t.newChartTab(s), sym).catch(() => {}); await sleep(1500); }
+    const read = () => shell.evaluate(() => [...document.querySelectorAll('#tabs .tab')].map(el => ({ sym: (el.querySelector('.sym') || {}).textContent || '', pc: (el.querySelector('.tq .pc') || {}).textContent || '', px: (el.querySelector('.tq .px') || {}).textContent || '', two: !!el.querySelector('.t.t2'), w: el.offsetWidth })).filter(x => x.sym));
+    const all = await until(async () => { const r = await read(); const mine = r.filter(x => want.includes(x.sym)); return mine.length >= want.length && mine.every(x => x.pc) ? r : null; }, 150000, 5000);
+    const seen = all || await read();
+    report.tabChanges = seen.map(x => `${x.sym}: ${x.pc || 'no change'} ${x.px} (${x.w}px${x.two ? ', two lines' : ''})`);
+    const mine = seen.filter(x => want.includes(x.sym));
+    check('every open chart tab shows its change, in the background too (stock, fund, coin, index, currency, FRED)', mine.length >= want.length && mine.every(x => x.pc), report.tabChanges);
+    check('background chart tabs show the change on a second line that fits the tab', mine.filter(x => x.two).length >= want.length - 1, report.tabChanges);
+    await windowShot('20-tab-changes');
+    // ten charts closing at once can keep the app busy; one that does not answer must not hold the whole test (run 416, Dec 30: 15 minutes here)
+    for (const t of (await T((t) => t.tabs())).tabs) if (!before.has(t.id) && !t.pinned) await Promise.race([T((tt, id) => tt.closeTab(id), t.id).catch(() => {}), sleep(15000)]);
+    await sleep(1000);
+  }
 } catch (e) {
   check('no crash in the test', false, String(e && e.stack || e));
   try {   // what the app looked like when it stopped, to find the cause
