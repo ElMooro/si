@@ -193,7 +193,7 @@ with report("ops_19505_theme_moves_page") as r:
                 check(bool(p) and p["front"], "%s: a theme beside a hot stock opens its winners and losers (%s)" % (name, p and p["title"]))
                 press(".thm-pop tbody tr[data-sym]")
                 page.wait_for_timeout(2500)
-                check("/chart" in page.url and "symbol=" in page.url, "%s: a row opens its chart %s" % (name, page.url.split("?")[-1][:40]))
+                check("/chart" in page.url and re.search(r"(symbol|s)=[A-Z.]+", page.url), "%s: a row opens its chart %s" % (name, page.url[-40:]))
                 check(not errs, "%s: no script errors %s" % (name, errs[:3]))
             except Exception as e:  # noqa: BLE001
                 check(False, "%s: stopped: %s" % (name, str(e)[:300]))
