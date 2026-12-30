@@ -33,7 +33,7 @@ with report("ops_15049_new_issues_rerun") as r:
     for k in range(60):
         try:
             c = lam.get_function(FunctionName=FN)["Configuration"]
-            if c.get("State") == "Active" and c.get("LastUpdateStatus") == "Successful" and c.get("LastModified", "") >= "2026-12-30T06:45":
+            if c.get("State") == "Active" and c.get("LastUpdateStatus") == "Successful" and c.get("LastModified", "") >= "2026-12-30T06:3":
                 break
         except Exception as e:  # noqa: BLE001
             r.log("not deployed yet (%s)" % type(e).__name__)
