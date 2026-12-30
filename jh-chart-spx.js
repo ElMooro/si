@@ -1,25 +1,32 @@
-/* jh-chart-spx.js 1.0.0 (2026-12-30) - the "S&P 500" drop box on chart.html's top bar, and the windows it opens.
+/* jh-chart-spx.js 1.1.0 (2026-12-30) - the "S&P 500" drop box on chart.html's top bar, and the windows it opens.
    Khalid, Dec 30 2026 15:23 UTC: "I like the sp500 earnings breadth and growth indictator on my chart add more sp 500 indicator to my
    chart under a drop box sp500 also add ccc semi worst indicator there and financial conditions indicator and us treasuries total fails
    to deliver and fails to receive and any n plumbing and risk indicator there".
 
-   One button, right beside Indicators: six groups, each row with today's reading and its change from a year ago, one press switches its
+   1.1.0, his 16:41 and 16:42 UTC words: "also add indicators smilar to sp500 shiller pe ratio and sp500 ps ratio and ither important
+   ratios also add indicators for sp500 total companies profits and other indicators gauging the performance of the comoanies profit wise
+   in the sp500", "Also indicators for stocks above 200 ma and below 200 , stocks at all time.high, stocks at all time lows and any other
+   important metrics like that": the index as one company (data/sp500-money.json, by week since 1998 over the members of each day, reports
+   as first filed), Shiller's file since 1871, the Fed's market value of US companies, and how high or low the members stand
+   (data/sp500-levels.json, daily since 1998). Both documents: aws/shared/sharadar_index.py. Groups open and close, and there is a search.
+
+   One button, right beside Indicators: groups of rows, each row with today's reading and its change from a year ago, one press switches its
    window on or off, the i says what it is, where it comes from, how far back it goes and what the S&P 500 did after its worst readings.
-   Twenty-three windows are drawn here (engine entries sp..., k spxb); the rest of the list are windows the chart already had.
+   The windows with an engine entry sp... (k spxb) are drawn here; the rest of the list are windows the chart already had.
    Nothing is computed on a server for this file: it reads documents other JustHodl engines already write every day (earnings growth,
    plumbing gauges, New York Fed dealer fails, crisis score, alarm board, S&P 500 breadth) and the FRED series and S&P 500 prices the
    chart already reads. A reading stands from the day it is for (a month's from its last day), so a bar never sees a later one.
    RECORD: one question for all, "does the S&P 500 fall 10% or more within six months after a reading in the most stressed fifth of the
    indicator's own past?", asked on 1996-2010 and again on 2011 to Dec 29 2026 with scripts/khalid_ind/trial.py's rules (readings only
-   from the day they were out). None held up in both periods.
+   from the day they were out). Of 62 questions two leaned right in both periods, by little (stocks under their 50-day average, US stocks against the economy).
    jh-reskin-skip: red means stressed here and the colors follow the page's own variables otherwise. */
 (function () {
   "use strict";
-  var VERSION = "1.0.0", PROXY = "https://justhodl-data-proxy.raafouis.workers.dev", DAY = 86400;
+  var VERSION = "1.1.0", PROXY = "https://justhodl-data-proxy.raafouis.workers.dev", DAY = 86400;
   var RED = "#ef5350", GREEN = "#26a69a", AMBER = "#f0b429", BLUE = "#42a5f5", CYAN = "#4fc3f7", GREY = "#868b99", GUIDE = "rgba(150,150,150,.5)";
   var W = typeof window !== "undefined" ? window : null, D = W ? W.document : null;
   /* [share of days followed by a 10% fall, the usual share, separate times, first year tested, right order of 100] */
-  var RECORD = {"spbeat":{"v":"none","e":[50.0,34.9,2,1999,76],"l":[null,21.4,0,2011,44]},"sprev":{"v":"none","e":[33.8,34.9,3,1999,61],"l":[5.5,21.4,4,2011,33]},"spsec":{"v":"none","e":[42.6,34.9,3,1999,51],"l":[0.6,21.4,2,2011,35]},"spmar":{"v":"none","e":[59.0,30.8,1,1996,81],"l":[null,21.4,0,2011,56]},"sperp":{"v":"none","e":[30.8,30.8,3,1996,57],"l":[null,21.4,0,2011,49]},"sppe":{"v":"none","e":[33.5,30.8,4,1996,58],"l":[17.1,21.4,2,2011,49]},"spdd":{"v":"none","e":[35.3,30.8,3,1996,58],"l":[0.9,21.4,3,2011,53]},"sp200":{"v":"none","e":[70.0,30.8,7,1996,77],"l":[21.0,21.4,8,2011,58]},"speqw":{"v":"none","e":[77.4,40.7,1,2006,81],"l":[16.1,21.4,2,2011,52]},"spccc":{"v":"none","e":[69.0,37.6,3,2000,82],"l":[0.0,21.4,2,2011,43]},"sphy":{"v":"none","e":[63.8,37.6,3,2000,83],"l":[null,21.4,1,2011,49]},"spfci":{"v":"none","e":[66.5,30.8,1,1996,76],"l":[null,21.4,0,2011,49]},"spfsi":{"v":"none","e":[51.1,33.1,5,1997,78],"l":[5.3,21.4,8,2011,52]},"spfail":{"v":"none","e":[30.5,30.8,8,1996,53],"l":[18.9,21.4,7,2011,48]},"spplm":{"v":"none","e":[75.4,37.6,4,2000,72],"l":[22.7,21.4,6,2011,56]},"sprepo":{"v":"none","e":[40.2,34.2,7,2001,47],"l":[21.7,21.4,12,2011,53]},"spbill":{"v":"none","e":[35.0,28.7,1,2004,61],"l":[27.1,21.4,9,2011,51]},"spcurve":{"v":"none","e":[32.5,34.7,7,1999,56],"l":[20.6,21.4,5,2011,46]},"spres":{"v":"short","e":null,"l":[100.0,21.1,1,2013,64]},"spvix":{"v":"none","e":[33.7,30.8,5,1996,64],"l":[17.8,21.4,16,2011,53]},"spcri":{"v":"none","e":[65.1,30.9,2,2005,86],"l":[24.1,21.4,8,2011,58]},"spstress":{"v":"none","e":[56.9,34.7,6,1999,80],"l":[21.4,21.4,9,2011,55]},"spliqs":{"v":"none","e":[56.0,38.7,5,2000,70],"l":[25.2,21.4,7,2011,48]},"xeps":{"v":"none","e":[45.8,34.9,3,1999,63],"l":[4.1,21.4,4,2011,24]}};
+  var RECORD = {"spbeat":{"v":"none","e":[50.0,34.9,2,1999,76],"l":[null,21.4,0,2011,44]},"sprev":{"v":"none","e":[33.8,34.9,3,1999,61],"l":[5.5,21.4,4,2011,33]},"spsec":{"v":"none","e":[42.6,34.9,3,1999,51],"l":[0.6,21.4,2,2011,35]},"spmar":{"v":"none","e":[59.0,30.8,1,1996,81],"l":[null,21.4,0,2011,56]},"sperp":{"v":"none","e":[30.8,30.8,3,1996,57],"l":[null,21.4,0,2011,49]},"sppe":{"v":"none","e":[32.0,30.8,2,1996,58],"l":[22.9,21.4,3,2011,50]},"spdd":{"v":"none","e":[35.3,30.8,3,1996,58],"l":[0.9,21.4,3,2011,53]},"sp200":{"v":"none","e":[70.0,30.8,7,1996,77],"l":[21.0,21.4,8,2011,58]},"speqw":{"v":"none","e":[77.4,40.7,1,2006,81],"l":[16.1,21.4,2,2011,52]},"spccc":{"v":"none","e":[69.0,37.6,3,2000,82],"l":[0.0,21.4,2,2011,43]},"sphy":{"v":"none","e":[63.8,37.6,3,2000,83],"l":[null,21.4,1,2011,49]},"spfci":{"v":"none","e":[66.5,30.8,1,1996,76],"l":[null,21.4,0,2011,49]},"spfsi":{"v":"none","e":[51.1,33.1,5,1997,78],"l":[5.3,21.4,8,2011,52]},"spfail":{"v":"none","e":[30.5,30.8,8,1996,53],"l":[18.9,21.4,7,2011,48]},"spplm":{"v":"none","e":[75.4,37.6,4,2000,72],"l":[22.7,21.4,6,2011,56]},"sprepo":{"v":"none","e":[40.2,34.2,7,2001,47],"l":[21.7,21.4,12,2011,53]},"spbill":{"v":"none","e":[35.0,28.7,1,2004,61],"l":[27.1,21.4,9,2011,51]},"spcurve":{"v":"none","e":[32.5,34.7,7,1999,56],"l":[20.6,21.4,5,2011,46]},"spres":{"v":"short","e":null,"l":[100.0,21.1,1,2013,64]},"spvix":{"v":"none","e":[33.7,30.8,5,1996,64],"l":[17.8,21.4,16,2011,53]},"spcri":{"v":"none","e":[65.1,30.9,2,2005,86],"l":[24.1,21.4,8,2011,58]},"spstress":{"v":"none","e":[56.9,34.7,6,1999,80],"l":[21.4,21.4,9,2011,55]},"spliqs":{"v":"none","e":[56.0,38.7,5,2000,70],"l":[25.2,21.4,7,2011,48]},"xeps":{"v":"none","e":[45.8,34.9,3,1999,63],"l":[4.1,21.4,4,2011,24]},"spni":{"v":"none","e":[40.7,23.4,1,2003,74],"l":[0.0,21.4,1,2011,38]},"speps":{"v":"none","e":[59.6,30.8,2,1996,68],"l":[3.8,21.4,3,2011,34]},"sprvt":{"v":"none","e":[14.5,23.4,2,2003,64],"l":[13.7,21.4,4,2011,33]},"spnm":{"v":"none","e":[33.5,28.5,2,2002,66],"l":[null,21.4,0,2011,35]},"spom":{"v":"none","e":[38.8,28.5,2,2002,58],"l":[0.0,21.4,1,2011,42]},"spgm":{"v":"none","e":[29.8,28.5,4,2002,54],"l":[null,21.4,0,2011,39]},"sproe":{"v":"none","e":[33.8,28.5,2,2002,65],"l":[0.0,21.4,1,2011,38]},"sprec":{"v":"none","e":[35.8,28.5,2,2002,76],"l":[11.5,21.4,7,2011,36]},"sploss":{"v":"none","e":[36.2,28.5,2,2002,70],"l":[0.0,21.4,1,2011,35]},"sptop":{"v":"none","e":[38.5,28.5,2,2002,65],"l":[15.9,21.4,3,2011,49]},"spfcf":{"v":"none","e":[0.0,23.4,3,2003,29],"l":[14.4,21.4,4,2011,50]},"spbb":{"v":"none","e":[39.9,23.4,1,2003,71],"l":[1.4,21.4,3,2011,30]},"spcapx":{"v":"none","e":[15.8,23.4,2,2003,49],"l":[0.0,21.4,2,2011,41]},"spnd":{"v":"none","e":[59.3,28.5,1,2002,56],"l":[13.3,21.4,3,2011,50]},"spic":{"v":"none","e":[61.5,28.5,1,2002,57],"l":[null,21.4,1,2011,48]},"spcape":{"v":"none","e":[30.6,30.8,2,1996,46],"l":[22.2,21.4,2,2011,61]},"spps":{"v":"none","e":[null,28.5,0,2002,26],"l":[23.7,21.4,1,2011,57]},"sppb":{"v":"none","e":[null,28.5,0,2002,22],"l":[24.8,21.4,1,2011,58]},"spev":{"v":"none","e":[69.1,28.5,2,2002,54],"l":[27.4,21.4,5,2011,55]},"sppf":{"v":"none","e":[null,28.5,0,2002,34],"l":[21.6,21.4,5,2011,54]},"spmed":{"v":"none","e":[99.0,28.5,1,2002,42],"l":[20.3,21.4,4,2011,53]},"spdy":{"v":"none","e":[30.0,30.8,2,1996,46],"l":[21.4,21.4,1,2011,61]},"spby":{"v":"none","e":[40.0,28.5,2,2002,42],"l":[0.0,21.4,2,2011,53]},"spab":{"v":"none","e":[65.6,30.5,4,2001,76],"l":[21.1,21.4,10,2011,56]},"spab5":{"v":"held","e":[45.8,34.0,11,2001,61],"l":[24.0,21.4,19,2011,58]},"spath":{"v":"none","e":[45.9,35.2,1,2001,67],"l":[19.9,21.4,16,2011,53]},"spatl":{"v":"none","e":[64.3,35.2,10,2001,59],"l":[29.2,21.4,16,2011,49]},"spnear":{"v":"none","e":[48.1,35.2,5,2001,72],"l":[13.5,21.4,10,2011,52]},"spbear":{"v":"none","e":[51.5,30.4,2,2002,73],"l":[14.5,21.4,6,2011,51]},"spfall":{"v":"none","e":[51.2,30.4,2,2002,71],"l":[16.5,21.4,8,2011,52]},"spup":{"v":"none","e":[55.1,30.4,3,2002,74],"l":[12.9,21.4,6,2011,43]},"spgc":{"v":"none","e":[64.8,30.5,3,2001,76],"l":[16.0,21.4,6,2011,52]},"spus":{"v":"none","e":[72.0,30.5,5,2001,71],"l":[29.1,21.4,9,2011,58]},"spush":{"v":"none","e":[48.2,30.4,4,2002,67],"l":[26.4,21.4,11,2011,56]},"spbuf":{"v":"hint","e":[32.4,30.8,2,1996,52],"l":[21.8,21.4,1,2011,63]},"spq":{"v":"none","e":[41.5,30.8,1,1996,54],"l":[21.1,21.4,3,2011,56]}};
 
   function num(x) { return typeof x === "number" && isFinite(x); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -32,7 +39,8 @@
   var SRC = {
     eg: { url: "/data/earnings-growth/history.json" }, pg: { url: "/data/plumbing-gauges.json" }, df: { url: "/data/fails-to-deliver/dealers.json" },
     cs: { url: "/data/crisis-scorecard-history.json" }, ab: { url: "/data/alarm-board-history.json" }, br: { url: "/data/sp500-breadth.json" },
-    NFCI: { fred: 1 }, ANFCI: { fred: 1 }, STLFSI4: { fred: 1 }, VIXCLS: { fred: 1 }, "^GSPC": { px: 1, long: 1 }, RSP: { px: 1 }, SPY: { px: 1 }
+    mo: { url: "/data/sp500-money.json" }, lv: { url: "/data/sp500-levels.json" },
+    NCBEILQ027S: { fred: 1 }, TNWMVBSNNCB: { fred: 1 }, GDP: { fred: 1 }, NFCI: { fred: 1 }, ANFCI: { fred: 1 }, STLFSI4: { fred: 1 }, VIXCLS: { fred: 1 }, "^GSPC": { px: 1, long: 1 }, RSP: { px: 1 }, SPY: { px: 1 }
   };
   var DOC = {}, WAIT = {}, FAIL = {};
   function closes(b) { var o = []; (b || []).forEach(function (x) { if (x && num(x.close) && x.close > 0) { var t = typeof x.time === "number" ? x.time : sec(String(x.time).slice(0, 10)); o.push([Math.floor(t / DAY) * DAY, x.close]); } }); return o; }
@@ -70,17 +78,85 @@
     return o;
   }
   function gaugesOn(d) { var c = d.pg.combined || {}; return pairs((c.months || []).map(function (m, i) { var n = c.have[i]; return [monthEnd(m), n >= 5 ? (c.elevated[i] + c.high[i] + c.extreme[i]) / n * 100 : NaN]; })); }
+  function col(d, k, name) { var j = d[k].cols.indexOf(name); return function (row) { return row[j]; }; }
+  /* the index as one company, a reading a week; how(row value, ...) over the named columns */
+  function money(names, how, two) {
+    return function (d) {
+      var g = names.map(function (n) { return col(d, "mo", n); }), o = { t: [], v: [], w: two ? [] : undefined };
+      d.mo.rows.forEach(function (row) {
+        var x = g.map(function (q) { return q(row); }); if (!x.every(num)) return;
+        if (row[2] < 0.8 * row[1]) return;                                              // the first months, when many members' reports are missing
+        o.t.push(sec(row[0])); o.v.push(how ? how.apply(null, x) : x[0]); if (two) o.w.push(two.apply(null, x));
+      });
+      return o;
+    };
+  }
+  function levels(name, of, two, base) {                            // base: how many it is counted among, nothing under 100
+    return function (d) {
+      var a = col(d, "lv", name), b = of && col(d, "lv", of), n = (base || of) && col(d, "lv", base || of), o = { t: [], v: [], c: [], w: two ? [] : undefined };
+      d.lv.rows.forEach(function (row) { var x = a(row), y = b ? b(row) : 1; if (!num(x) || !num(y) || (n && !(n(row) >= 100))) return; o.t.push(sec(row[0])); o.v.push(two ? two[0](x, y) : b ? x / y * 100 : x); o.c.push(x); if (two) o.w.push(two[1](x, y)); });
+      return o;
+    };
+  }
+  /* Shiller's file, a reading a month: [month, price, 12-month earnings, 12-month dividend, ten-year P/E]. The newest months have no
+     earnings yet: known = what was out by then, three months after the month it is for. */
+  function shiller(how) { return function (d) { var S = d.mo.shiller || []; return pairs(S.map(function (x, i) { var v = how(x, S, i); return [monthEnd(x[0]), num(v) ? v : NaN]; })); }; }
+  function known(S, i, k, lag) { for (var j = i - lag; j >= Math.max(0, i - lag - 9); j--) if (num(S[j][k])) return S[j][k]; return NaN; }
+  function quarterEnd(t) { var x = new Date(t * 1000); return Math.min(Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + 3, 0) / 1000, today()); }
+  function overGdp(low, scale) { return function (d) { var m = {}; d[low].forEach(function (x) { m[x[0]] = x[1]; }); return pairs(d.NCBEILQ027S.map(function (x) { return [quarterEnd(x[0]), num(m[x[0]]) && m[x[0]] > 0 ? x[1] / m[x[0]] * scale : NaN]; })); }; }
+  function pick(x) { return function (y, z) { return x ? z : y; }; }
   function weekly(k, get) { return function (d) { var x = get(d[k]) || []; return pairs((d[k].weeks || []).map(function (w, i) { return [sec(w), x[i]]; })); }; }
 
   /* bad: +1 a high reading is the stressed side, -1 a low one. guide: lines worth seeing. */
-  var EGS = "JustHodl's earnings growth engine, every member as the index stood that month", ICE = "ICE BofA index from FRED, kept by JustHodl since 1996", PLUMB = "JustHodl's plumbing gauges engine";
+  var EGS = "JustHodl's earnings growth engine, every member as the index stood that month", ICE = "ICE BofA index from FRED, kept by JustHodl since 1996", PLUMB = "JustHodl's plumbing gauges engine",
+    BANKS = "JustHodl's sum over the members of each week, from your Sharadar history of reports as first filed", NOBANK = ". Banks and insurers are left out, the measure means nothing for them", SHIL = "Robert Shiller's monthly S&P 500 file",
+    LV = "JustHodl's count over the members of each day, from your Sharadar price history", ALL = ". Closes before 1998 come from Yahoo; older stocks that have since left the market have none, so they are not counted, which makes the early years look a little better than they were";
   var DEF = {
+    /* ---- profits */
+    spni: { n: "Total profits, all companies", trend: 1, need: ["mo"], get: money(["ni"], function (x) { return x / 1000; }), pre: "$", post: "bn", u: "", d: 0, bad: -1, c: GREEN, every: "weekly", src: BANKS, what: "What all S&P 500 companies earned together over their last four quarters, after tax, as each first reported it. The list of companies is the one of that week." },
+    speps: { n: "Earnings per share of the index", trend: 1, need: ["mo"], get: shiller(function (x) { return x[2]; }), pre: "$", u: "", d: 0, bad: -1, c: GREEN, every: "monthly, about a quarter behind", src: SHIL, what: "The S&P 500's reported earnings for one share of the index over twelve months, back to 1871." },
+    sprvt: { n: "Total sales, all companies", trend: 1, need: ["mo"], get: money(["rev"], function (x) { return x / 1e6; }), pre: "$", post: "tn", u: "", d: 2, bad: -1, c: CYAN, every: "weekly", src: BANKS, what: "What all S&P 500 companies sold together over their last four quarters." },
+    spnm: { n: "Net profit margin", need: ["mo"], get: money(["nm"]), u: "%", d: 1, bad: -1, c: AMBER, every: "weekly", src: BANKS, what: "What S&P 500 companies keep of each dollar of sales after all costs and taxes." },
+    spom: { n: "Operating margin", need: ["mo"], get: money(["omx"]), u: "%", d: 1, bad: -1, c: AMBER, every: "weekly", src: BANKS + NOBANK, what: "What is left of each dollar of sales after the costs of running the business, before interest and taxes." },
+    spgm: { n: "Gross margin", need: ["mo"], get: money(["gmx"]), u: "%", d: 1, bad: -1, c: AMBER, every: "weekly", src: BANKS + NOBANK, what: "What is left of each dollar of sales after the direct cost of the goods and services. It shows whether companies can raise prices with their costs." },
+    sproe: { n: "Return on equity", need: ["mo"], get: money(["roe"]), u: "%", d: 1, bad: -1, c: AMBER, every: "weekly", src: BANKS, what: "A year's profits as a share of the money shareholders have in the companies." },
+    sprec: { n: "Companies with record profits", need: ["mo"], get: money(["rec", "recn"], function (a, b) { return b >= 100 ? a / b * 100 : NaN; }), u: "%", d: 0, bad: -1, c: GREEN, hist: 1, every: "weekly", src: BANKS, what: "Share of S&P 500 companies whose last four quarters are the most they have earned since at least 1998. Counted for companies with three years of reports or more." },
+    sploss: { n: "Companies losing money", need: ["mo"], get: money(["loss"]), u: "", d: 0, bad: 1, c: AMBER, hist: 1, every: "weekly", src: BANKS, what: "How many S&P 500 companies lost money over their last four quarters." },
+    sptop: { n: "Ten biggest earners' share of profits", need: ["mo"], get: money(["top10"]), u: "%", d: 1, bad: 1, c: CYAN, every: "weekly", src: BANKS, what: "How much of all S&P 500 profits come from the ten most profitable companies. High means the index leans on a few." },
+    spfcf: { n: "Total free cash flow", trend: 1, need: ["mo"], get: money(["fcfx"], function (x) { return x / 1000; }), pre: "$", post: "bn", u: "", d: 0, bad: -1, c: GREEN, every: "weekly", src: BANKS + NOBANK, what: "Cash the companies had left after running the business and paying for new plants and equipment, last four quarters. Harder to dress up than profits." },
+    spbb: { n: "Buybacks and dividends", trend: 1, need: ["mo"], get: money(["bb", "div"], function (a) { return a / 1000; }, function (a, b) { return b / 1000; }), pre: "$", post: "bn", u: "", d: 0, bad: -1, c: BLUE, c2: GREEN, two: ["Buybacks", "Dividends"], sum: 1, every: "weekly", src: BANKS, what: "Cash S&P 500 companies gave back to shareholders over their last four quarters: shares bought back (less new shares sold) and dividends." },
+    spcapx: { n: "Investment in plants and equipment", trend: 1, need: ["mo"], get: money(["capx"], function (x) { return x / 1000; }), pre: "$", post: "bn", u: "", d: 0, bad: -1, c: CYAN, every: "weekly", src: BANKS + NOBANK, what: "What the companies spent on buildings, machines and computers over their last four quarters." },
+    spnd: { n: "Net debt against yearly earnings", need: ["mo"], get: money(["ndx"]), u: "x", d: 2, bad: 1, c: AMBER, every: "weekly", src: BANKS + NOBANK, what: "Debt less cash, in years of operating earnings (EBITDA). Higher means the companies lean more on lenders." },
+    spic: { n: "Interest cover", need: ["mo"], get: money(["icx"]), u: "x", d: 1, bad: -1, c: AMBER, every: "weekly", src: BANKS + NOBANK, what: "How many times over operating profits pay the interest bill. Lower means higher rates are biting." },
+    /* ---- valuation */
+    spcape: { n: "Shiller P/E (CAPE)", need: ["mo"], get: shiller(function (x) { return x[4]; }), u: "x", d: 1, bad: 1, c: AMBER, every: "monthly", src: SHIL, what: "The S&P 500's price over its average earnings of the last ten years, after inflation. The long average keeps one bad or great year from distorting it. Its ten-year return forecast is under Indicators, CAPE valuation." },
+    spps: { n: "Price to sales (P/S)", need: ["mo"], get: money(["ps"]), u: "x", d: 2, bad: 1, c: AMBER, every: "weekly", src: BANKS, what: "The market value of all S&P 500 companies over their last four quarters of sales. Sales are harder to bend than profits." },
+    sppb: { n: "Price to book (P/B)", need: ["mo"], get: money(["pb"]), u: "x", d: 2, bad: 1, c: AMBER, every: "weekly", src: BANKS, what: "Market value over the companies' own capital, what they own less what they owe." },
+    spev: { n: "Company value to EBITDA (EV/EBITDA)", need: ["mo"], get: money(["evx"]), u: "x", d: 1, bad: 1, c: AMBER, every: "weekly", src: BANKS + NOBANK, what: "Market value plus net debt, over yearly earnings before interest, taxes and wear and tear. It compares companies fairly whatever their debt." },
+    sppf: { n: "Price to free cash flow", need: ["mo"], get: money(["pfcfx"]), u: "x", d: 1, bad: 1, c: AMBER, every: "weekly", src: BANKS + NOBANK, what: "Market value over the cash left after running the business and investing in it." },
+    spmed: { n: "P/E of the middle company", need: ["mo"], get: money(["pemed"]), u: "x", d: 1, bad: 1, c: AMBER, every: "weekly", src: BANKS, what: "Half of the S&P 500 companies are cheaper than this, half are dearer. The giants do not move it, so it shows whether stocks in general are dear." },
+    spdy: { n: "Dividend yield", need: ["mo"], get: shiller(function (x, S, i) { var v = num(x[3]) ? x[3] : known(S, i, 3, 1); return v / x[1] * 100; }), u: "%", d: 2, bad: -1, c: GREEN, every: "monthly", src: SHIL, what: "Yearly dividends as a share of the price, back to 1871. A low yield means stocks are dear." },
+    spby: { n: "Buyback plus dividend yield", need: ["mo"], get: money(["by", "dy"], function (a, b) { return a + b; }), u: "%", d: 2, bad: -1, c: GREEN, every: "weekly", src: BANKS, what: "All cash given back to shareholders over a year, buybacks and dividends, as a share of market value." },
+    spbuf: { n: "US stocks against the economy (Buffett)", need: ["NCBEILQ027S", "GDP"], get: overGdp("GDP", 0.1), u: "%", d: 0, bad: 1, c: CYAN, guide: [100], every: "quarterly, out ten weeks later", src: "Federal Reserve Z.1 (NCBEILQ027S) and US GDP, from FRED", what: "The market value of US companies outside finance as a share of a year's output of the whole economy. All US companies, not only the S&P 500." },
+    spq: { n: "Market value against assets (Tobin's Q)", need: ["NCBEILQ027S", "TNWMVBSNNCB"], get: overGdp("TNWMVBSNNCB", 1), u: "x", d: 2, bad: 1, c: CYAN, guide: [1], every: "quarterly, out ten weeks later", src: "Federal Reserve Z.1 (NCBEILQ027S, TNWMVBSNNCB), from FRED", what: "What the stock market pays for US companies outside finance over what their assets are worth less debts. Above 1, buying the shares costs more than building the companies again." },
+    /* ---- how many stocks */
+    spab: { n: "Stocks above and below their 200-day average", tell: "above", need: ["lv"], get: levels("a200", "n200", [pick(0), function (x, y) { return y - x; }]), u: "", d: 0, bad: -1, c: GREEN, c2: RED, two: ["Above", "Below"], every: "daily", src: LV, what: "How many S&P 500 stocks closed above their own average of the last 200 trading days, and how many below. In percent, with its tested bottom signal, it is under Indicators, Market breadth." },
+    spab5: { n: "Stocks above and below their 50-day average", need: ["lv"], get: levels("a50", "n50", [pick(0), function (x, y) { return y - x; }]), u: "", d: 0, bad: -1, c: GREEN, c2: RED, two: ["Above", "Below"], every: "daily", src: LV, what: "The same count against each stock's average of the last 50 trading days, so it turns sooner." },
+    spath: { n: "Stocks at an all-time high", cnt: 1, calm: 1, need: ["lv"], get: levels("ath", "kn"), u: "%", d: 1, bad: -1, c: GREEN, hist: 1, every: "daily", src: LV + ALL, what: "S&P 500 stocks that closed higher that day than ever before, after splits. The line is their share of the members whose whole price history is known." },
+    spatl: { n: "Stocks at an all-time low", cnt: 1, need: ["lv"], get: levels("atl", "kn"), u: "%", d: 1, bad: 1, c: RED, hist: 1, every: "daily", src: LV + ALL, what: "S&P 500 stocks that closed lower that day than ever before, after splits. It is almost always near zero and jumps in crashes." },
+    spnear: { n: "Stocks within 5% of their all-time high", cnt: 1, need: ["lv"], get: levels("near", "kn"), u: "%", d: 0, bad: -1, c: GREEN, every: "daily", src: LV + ALL, what: "Steadier than the count of new highs: how many S&P 500 stocks stand at their highest close ever or less than 5% under it." },
+    spbear: { n: "Stocks down 20% or more", cnt: 1, need: ["lv"], get: levels("dn20", "n1y"), u: "%", d: 0, bad: 1, c: RED, every: "daily", src: LV, what: "S&P 500 stocks 20% or more under their highest close of the last year: in a bear market of their own, whatever the index does." },
+    spfall: { n: "Fall of the middle stock from its high", need: ["lv"], get: levels("med", null, null, "n1y"), u: "%", d: 1, bad: -1, c: BLUE, guide: [-20], every: "daily", src: LV, what: "Half of the S&P 500 stocks are further than this under their highest close of the last year. Set it beside the index's own fall." },
+    spup: { n: "Stocks higher than a year ago", cnt: 1, need: ["lv"], get: levels("up1y", "n1y"), u: "%", d: 0, bad: -1, c: GREEN, guide: [50], every: "daily", src: LV, what: "S&P 500 stocks worth more than a year before, dividends included." },
+    spgc: { n: "Stocks in an uptrend (50-day over 200-day)", cnt: 1, need: ["lv"], get: levels("gc", "n200"), u: "%", d: 0, bad: -1, c: GREEN, guide: [50], every: "daily", src: LV, what: "S&P 500 stocks whose 50-day average is above their 200-day average (after a golden cross). It turns later than prices." },
+    spus: { n: "All US stocks above their 200-day average", cnt: 1, need: ["lv"], get: levels("u200", "un200"), u: "%", d: 0, bad: -1, c: CYAN, guide: [50], every: "daily", src: LV, what: "The whole market, not only the S&P 500: every US common stock with 200 days of prices, those that later left the market included." },
+    spush: { n: "All US stocks: 52-week highs and lows", need: ["lv"], get: levels("unh", "unl", [pick(0), pick(1)], "un1y"), u: "", d: 0, bad: -1, c: GREEN, c2: RED, two: ["New highs", "New lows"], every: "daily", src: LV, what: "How many US common stocks closed at their highest and at their lowest of the last year, the whole market." },
     spbeat: { n: "Companies beating forecasts", need: ["eg"], get: monthly("beat"), u: "%", d: 1, bad: -1, c: GREEN, every: "monthly", src: EGS, what: "Share of S&P 500 companies whose quarterly report in the last three months beat what analysts expected." },
     sprev: { n: "Sales breadth: growing minus falling", need: ["eg"], get: monthly("rev_net"), u: " pts", d: 0, bad: -1, c: GREEN, hist: 1, guide: [0], every: "monthly", src: EGS, what: "Share of S&P 500 companies whose sales are growing minus the share whose sales are falling, over their last four quarters." },
     spsec: { n: "Sectors with growing earnings", need: ["eg"], get: sectors, u: " of 11", d: 0, bad: -1, c: GREEN, hist: 1, every: "monthly", src: EGS, what: "How many S&P 500 sectors have more companies with growing earnings than with falling ones. Real estate counts from 2003." },
-    spmar: { n: "Company profit margin", need: ["eg"], get: monthly("margin"), u: "%", d: 1, bad: -1, c: AMBER, every: "quarterly", src: "US Commerce Department (BEA) through JustHodl's earnings growth engine", what: "All US companies' profits after tax as a share of the economy (GDP). It covers the whole country, not only the S&P 500." },
+    spmar: { n: "Profits of all US companies, % of GDP", need: ["eg"], get: monthly("margin"), u: "%", d: 1, bad: -1, c: AMBER, every: "quarterly", src: "US Commerce Department (BEA) through JustHodl's earnings growth engine", what: "All US companies' profits after tax as a share of the economy (GDP). It covers the whole country, not only the S&P 500." },
     sperp: { n: "Earnings yield minus the 10-year", need: ["eg"], get: monthly("erp"), u: " pts", d: 1, bad: -1, c: CYAN, guide: [0], every: "monthly", src: "Shiller's earnings file and the Treasury's 10-year yield, through JustHodl's earnings growth engine", what: "What the S&P 500 earns on its price minus what a 10-year Treasury pays. Below zero, the Treasury pays more than stocks earn." },
-    sppe: { n: "Price to earnings (P/E)", need: ["eg"], get: monthly("ey", function (x) { return x > 0 ? 100 / x : NaN; }), u: "x", d: 1, bad: 1, c: AMBER, every: "monthly", src: "Shiller's earnings file, through JustHodl's earnings growth engine", what: "The S&P 500's price over its last twelve months of reported earnings. It jumps in recessions, when earnings collapse (2009)." },
+    sppe: { n: "Price to earnings (P/E)", need: ["mo"], get: shiller(function (x, S, i) { var e = known(S, i, 2, 3); return e > 0 ? x[1] / e : NaN; }), u: "x", d: 1, bad: 1, c: AMBER, every: "monthly", src: SHIL, what: "The S&P 500's price over its last twelve months of reported earnings, as known three months later, back to 1871. It jumps in recessions, when earnings collapse (2009)." },
     spdd: { n: "Fall from its record high", need: ["^GSPC"], get: fromHigh, u: "%", d: 1, bad: -1, c: BLUE, area: 1, guide: [-10, -20], every: "daily", src: "S&P 500 daily closes, the chart's own", what: "How far the S&P 500 stands under its highest close so far. 10% is called a correction, 20% a bear market." },
     sp200: { n: "Distance from its 200-day average", need: ["^GSPC"], get: from200, u: "%", d: 1, bad: -1, c: BLUE, guide: [0], every: "daily", src: "S&P 500 daily closes, the chart's own", what: "How far the S&P 500 is above or below its average close of the last 200 trading days." },
     speqw: { n: "Average stock against the index", calm: 1, need: ["RSP", "SPY"], get: equalWeight, u: "", d: 1, bad: -1, c: GREEN, every: "daily", src: "Closes of the RSP and SPY funds, the chart's own", what: "The equal-weight S&P 500 (every company the same size) over the normal one, May 2003 = 100. Falling means a few giants carry the index." },
@@ -88,7 +164,7 @@
     sphy: { n: "High yield bonds: yield to worst", need: ["pg"], get: gauge("hy_ytw"), u: "%", d: 2, bad: 1, c: AMBER, every: "daily", src: ICE + " (BAMLH0A0HYM2SYTW)", what: "The same measure for all US high yield (junk) bonds." },
     spfci: { n: "Financial conditions (Chicago Fed)", need: ["NFCI", "ANFCI"], get: function (d) { return second(pairs(d.NFCI), d.ANFCI); }, u: "", d: 2, bad: 1, c: CYAN, c2: "rgba(240,180,41,.75)", two: ["Conditions", "Adjusted"], guide: [0], every: "weekly", src: "Chicago Fed's National Financial Conditions Index, from FRED (NFCI, ANFCI)", what: "105 measures of money, debt and stock markets and banks in one number. Above 0 is tighter than the average since 1971, below 0 is looser. The Chicago Fed revises its past a little every week. The thin line takes out what the economy alone explains." },
     spfsi: { n: "Financial stress (St. Louis Fed)", need: ["STLFSI4"], get: function (d) { return pairs(d.STLFSI4); }, u: "", d: 2, bad: 1, c: CYAN, guide: [0], every: "weekly", src: "St. Louis Fed Financial Stress Index, from FRED (STLFSI4)", what: "18 interest rates, spreads and volatility measures in one number. Above 0 is more stress than usual." },
-    spfail: { n: "Treasury fails to deliver and to receive", need: ["df"], get: fails, u: "", pre: "$", post: "bn", d: 0, bad: 1, c: RED, c2: BLUE, two: ["To deliver", "To receive"], every: "weekly, out eight days later", src: "New York Fed primary dealer statistics, through JustHodl's fails to deliver engine", what: "US Treasuries the big dealers failed to hand over, and failed to get, all maturities and TIPS together. A week's figure adds up each day's open fails. High means bonds are scarce or the plumbing is jammed." },
+    spfail: { n: "Treasury fails to deliver and to receive", add: 1, need: ["df"], get: fails, u: "", pre: "$", post: "bn", d: 0, bad: 1, c: RED, c2: BLUE, two: ["To deliver", "To receive"], every: "weekly, out eight days later", src: "New York Fed primary dealer statistics, through JustHodl's fails to deliver engine", what: "US Treasuries the big dealers failed to hand over, and failed to get, all maturities and TIPS together. A week's figure adds up each day's open fails. High means bonds are scarce or the plumbing is jammed." },
     spplm: { n: "Plumbing gauges above normal", need: ["pg"], get: gaugesOn, u: "%", d: 0, bad: 1, c: AMBER, hist: 1, every: "monthly", src: PLUMB + ", 23 gauges (fewer in the early years)", what: "Of all the funding, Treasury, credit and dealer gauges with a record in that month, the share that stood above its own normal." },
     sprepo: { n: "Repo rate over the Fed's target", need: ["pg"], get: gauge("repo_spike"), u: " bp", d: 1, bad: 1, c: CYAN, guide: [15], every: "daily", src: "New York Fed and the Fed's target, through " + PLUMB, what: "What it costs to borrow cash overnight against Treasuries, over the Fed's target. A spike means cash is short (Sep 17 2019: 312 bp)." },
     spbill: { n: "4-week bill against the Fed's target", need: ["pg"], get: gauge("bill4w"), u: " bp", d: 1, bad: -1, c: CYAN, guide: [0], every: "daily", src: "US Treasury and the Fed's target, through " + PLUMB, what: "The 4-week Treasury bill's yield minus the Fed's target. Far below zero means a rush into the safest thing there is (Aug 2007, 2008)." },
@@ -102,20 +178,20 @@
   /* the windows the chart already had; the ones with a reading here only show it in the list */
   var HAD = {
     xeps: { n: "Earnings breadth and growth", need: ["eg"], get: monthly("net"), u: " pts", d: 0, bad: -1, rec: 1, every: "monthly", src: EGS, what: "Share of S&P 500 companies with growing earnings minus the share with falling ones, with the index's own earnings growth as a line." },
-    xval: { n: "CAPE valuation" },
-    xbp200: { n: "Members above their 200-day average", need: ["br"], get: count("a200", "n200"), u: "%", d: 0, bad: -1 }, xbnhl: { n: "New highs minus new lows", need: ["br"], get: spread("nh", "nl"), u: "", d: 0, bad: -1 },
+    xbnhl: { n: "New highs minus new lows", need: ["br"], get: spread("nh", "nl"), u: "", d: 0, bad: -1 },
     xbadl: { n: "Advance-decline line" }, xbmco: { n: "McClellan oscillator" }, xcred: { n: "CCC credit spread trend" }, xliq: { n: "Fed net liquidity" }, xvts: { n: "VIX against 3-month VIX" }, xskew: { n: "SKEW: priced crash risk" },
     xfrag: { n: "Fragility: absorption, turbulence" }, xrai: { n: "Risk appetite" }, xrgm: { n: "Market regime, every engine" }
   };
   var GROUPS = [
-    ["S&P 500 earnings and value", ["xeps", "spbeat", "sprev", "spsec", "spmar", "sperp", "sppe", "xval"]],
-    ["S&P 500 price and breadth", ["spdd", "sp200", "speqw", "xbp200", "xbnhl", "xbadl", "xbmco"]],
+    ["Company profits", ["xeps", "spni", "speps", "sprvt", "spbeat", "sprev", "spsec", "sprec", "sploss", "sptop", "spnm", "spom", "spgm", "spmar", "sproe", "spfcf", "spbb", "spcapx", "spnd", "spic"]],
+    ["Valuation ratios", ["spcape", "sppe", "spmed", "spps", "sppb", "spev", "sppf", "sperp", "spdy", "spby", "spbuf", "spq"]],
+    ["How many stocks", ["spab", "spab5", "spath", "spatl", "spnear", "spbear", "spfall", "spup", "spgc", "xbnhl", "xbadl", "xbmco", "spus", "spush"]],
+    ["Price", ["spdd", "sp200", "speqw"]],
     ["Credit and financial conditions", ["spccc", "sphy", "spfci", "spfsi", "xcred"]],
     ["US Treasury fails", ["spfail"]],
     ["Plumbing", ["spplm", "sprepo", "spbill", "spcurve", "spres", "spliqs", "xliq"]],
     ["Risk", ["spcri", "spstress", "spvix", "xvts", "xskew", "xfrag", "xrai", "xrgm"]]
   ];
-  function count(a, b) { return function (d) { var c = d.br.cols, i = c.indexOf(a), j = c.indexOf(b); return pairs(d.br.rows.map(function (r) { return [sec(r[0]), r[j] >= 400 ? r[i] / r[j] * 100 : NaN]; })); }; }
   function spread(a, b) { return function (d) { var c = d.br.cols, i = c.indexOf(a), j = c.indexOf(b); return pairs(d.br.rows.map(function (r) { return [sec(r[0]), r[i] - r[j]]; })); }; }
   function def(id) { return DEF[id] || HAD[id] || null; }
 
@@ -139,9 +215,15 @@
     var f = def(id); if (!f || !f.need) return null;
     var got = {}; if (!f.need.every(function (k) { got[k] = DOC[k]; return !!DOC[k]; })) return null;
     var o = f.get(got); if (!o.t.length) return null;
-    o.p = places(o, f.bad); var L = o.t.length - 1, y = at(o.t, yearBack(o.t[L]));
-    o.last = o.t[L]; o.first = o.t[0]; o.now = o.v[L]; o.now2 = o.w ? o.w[L] : NaN; o.place = o.p[L];
-    if (y >= 0 && o.t[y] >= yearBack(o.last) - 45 * DAY) { o.ago = o.v[y]; o.ago2 = o.w ? o.w[y] : NaN; }
+    if (f.trend) {                                    // a total that grows with the economy: its growth on a year is what is weighed
+      var all = o.v.map(function (x, i) { return f.sum ? x + o.w[i] : x; });
+      o.g = o.t.map(function (t, i) { var b = yearBack(t), j = at(o.t, b); return j >= 0 && o.t[j] >= b - 45 * DAY && all[j] > 0 ? (all[i] / all[j] - 1) * 100 : NaN; });
+      var h = pairs(o.t.map(function (t, i) { return [t, o.g[i]]; })), pl = places(h, f.bad), at1 = {}; h.t.forEach(function (t, i) { at1[t] = pl[i]; });
+      o.p = o.t.map(function (t) { return at1[t] === undefined ? NaN : at1[t]; });
+    } else o.p = places(o, f.bad);
+    var L = o.t.length - 1, y = at(o.t, yearBack(o.t[L]));
+    o.last = o.t[L]; o.first = o.t[0]; o.now = o.v[L]; o.now2 = o.w ? o.w[L] : NaN; o.place = o.p[L]; o.grow = o.g ? o.g[L] : NaN; o.n = o.c && f.cnt ? o.c[L] : NaN;
+    if (y >= 0 && o.t[y] >= yearBack(o.last) - 45 * DAY) { o.ago = o.v[y]; o.ago2 = o.w ? o.w[y] : NaN; o.nago = num(o.n) ? o.c[y] : NaN; }
     return DATA[id] = o;
   }
   function need(id) { return Promise.all((def(id).need || []).map(load)).then(function () { return data(id); }); }
@@ -154,23 +236,36 @@
   function where(o, f) {
     if (!num(o.place)) return "";
     var y = new Date(o.first * 1000).getUTCFullYear(), side = o.place >= 50, p = Math.min(99, Math.round(side ? o.place : 100 - o.place));
+    if (f.trend) return "growth " + (side === f.bad > 0 ? "higher than " : "lower than ") + p + "% of its readings since " + y;
     return (side === f.bad > 0 ? "higher than " : "lower than ") + p + "% of its readings since " + y;
   }
   function reads(id) {
     var f = def(id), o = data(id); if (!o) return "";
-    if (o.w && f.two && id === "spfail") return "to deliver " + fmt(f, o.now) + ", to receive " + fmt(f, o.now2);
-    return fmt(f, o.now);
+    if (pair(f)) return f.two[0].toLowerCase() + " " + fmt(f, o.now) + ", " + f.two[1].toLowerCase() + " " + fmt(f, o.now2);
+    return num(o.n) ? many(o.n) + " (" + fmt(f, o.now) + ")" : fmt(f, o.now);
   }
-  var SAY = { none: "no warning edge", short: "too short to judge" };
+  function pair(f) { return !!(f.two && f.two[0] !== "Conditions"); }                       // two lines that both matter
+  function before(f, o) { return pair(f) ? fmt(f, o.ago) + " and " + fmt(f, o.ago2) : num(o.nago) ? o.nago.toLocaleString("en-US") + " (" + fmt(f, o.ago) + ")" : fmt(f, o.ago); }
+  function brief(f, o) { return pair(f) ? fmt(f, o.now) + " / " + fmt(f, o.now2) : num(o.n) && f.d ? many(o.n) : fmt(f, o.now); }
+  function many(n) { return n.toLocaleString("en-US") + (n === 1 ? " stock" : " stocks"); }
+  /* the change from a year ago as the list and the phone show it: growth for a total, both lines together where they add up */
+  function change(f, o) {
+    if (f.trend) return num(o.grow) ? (o.grow < 0 ? "−" : "+") + Math.abs(o.grow).toFixed(1) + "%" : "";
+    if (!num(o.ago)) return "";
+    if (num(o.nago) && f.d) return (o.n < o.nago ? "−" : o.n > o.nago ? "+" : "") + Math.abs(o.n - o.nago);
+    return fmt(f, o.now - o.ago + (f.add ? o.now2 - o.ago2 : 0), true);
+  }
+  var SAY = { none: "no warning edge", held: "slight warning, may be luck", hint: "slight warning, may be luck", short: "too short to judge" };
+  var HELD = "It leaned the right way in both periods, but only a little, and with some sixty questions asked one like it turns up by luck.";
   function record(id) {
     var r = RECORD[id]; if (!r) return "";
     var one = function (z, name) { return !z ? "" : name + ": " + (num(z[0]) ? z[0].toFixed(0) + "% of the time, usual " + z[1].toFixed(0) + "%" : "it never stood there long enough to count") + ". "; };
     return "After its most stressed fifth of readings the S&P 500 fell 10% or more within six months. " + one(r.e, (r.e ? r.e[3] : "") + " to 2010") + one(r.l, (r.l ? r.l[3] : "") + " on") +
-      (r.v === "short" ? "One stretch only, too short to judge." : "It did not hold up in both periods, so it shows stress but does not call falls on its own.");
+      (r.v === "short" ? "One stretch only, too short to judge." : r.v === "held" || r.v === "hint" ? HELD : "It did not hold up in both periods, so it shows stress but does not call falls on its own.");
   }
   function tip(id) {
     var f = def(id), o = data(id), a = [f.n, f.what];
-    if (o) a.push("Now " + reads(id) + (num(o.ago) ? ", a year ago " + fmt(f, o.ago) : "") + (where(o, f) ? ", " + where(o, f) : "") + ". " + say(o.last) + ".");
+    if (o) a.push("Now " + reads(id) + (num(o.ago) ? ", a year ago " + before(f, o) : "") + (num(o.grow) ? " (" + change(f, o) + ")" : "") + (where(o, f) ? ", " + where(o, f) : "") + ". " + say(o.last) + ".");
     if (RECORD[id]) a.push(record(id));
     if (f.src) a.push("Source: " + f.src + ". Updated " + f.every + (o ? ", from " + say(o.first) : "") + ".");
     return a.join("\n");
@@ -220,14 +315,13 @@
       s.setData(main.map(function (p) { return { time: p.time, value: g }; })); ctx.out.push(s);
     });
     var fm = { type: "price", precision: f.d, minMove: Math.pow(10, -f.d) };
-    if (two.length) { var s2 = c.addLineSeries({ color: f.c2, lineWidth: id === "spfail" ? 2 : 1, lastValueVisible: true, priceLineVisible: false, title: f.two[1], priceFormat: fm }); s2.setData(two); ctx.out.push(s2); }
+    if (two.length) { var s2 = c.addLineSeries({ color: f.c2, lineWidth: pair(f) ? 2 : 1, lastValueVisible: true, priceLineVisible: false, title: f.two[1], priceFormat: fm }); s2.setData(two); ctx.out.push(s2); }
     var opt = { color: f.c, lineWidth: 2, lastValueVisible: true, priceLineVisible: false, title: f.two ? f.two[0] : "", priceFormat: fm };
     var L = f.hist ? c.addHistogramSeries(Object.assign({ base: 0 }, opt)) : c.addLineSeries(Object.assign({ crosshairMarkerVisible: true, crosshairMarkerRadius: 3 }, opt));
     L.setData(f.two ? main.map(function (p) { return { time: p.time, value: p.value }; }) : main); ctx.out.push(L);
-    var ch = num(o.ago) ? o.now - o.ago : NaN, r = RECORD[id];
-    if (id === "spfail") ch += o.now2 - o.ago2;
-    head(ctx, id, reads(id) + (num(ch) ? ", a year ago " + fmt(f, o.ago) + (id === "spfail" ? " and " + fmt(f, o.ago2) : "") : "") + (where(o, f) ? " · " + where(o, f).replace(" its readings", "").replace("% of since", "% since") : "") + (r ? " · " + SAY[r.v] : "") + " · " + say(o.last),
-      (id === "spfail" ? fmt(f, o.now) + " / " + fmt(f, o.now2) : fmt(f, o.now)) + (num(ch) ? " · " + fmt(f, ch, true) + " y/y" : ""));
+    var ch = change(f, o), r = RECORD[id];
+    head(ctx, id, reads(id) + (num(o.ago) ? ", a year ago " + before(f, o) + (f.trend && ch ? " (" + ch + ")" : "") : "") + (where(o, f) ? " · " + where(o, f).replace(" its readings", "").replace("% of since", "% since") : "") + (r ? " · " + SAY[r.v] : "") + " · " + say(o.last),
+      brief(f, o) + (ch ? " · " + ch + " y/y" : ""));
     return main;
   }
 
@@ -238,8 +332,8 @@
     var s = D.createElement("style"); s.id = "jhsp-css";
     s.textContent = "#tfbar #btn-spx{color:var(--fg,#d1d4dc);border-color:" + CYAN + "}" +
       ".jhsp-i{margin-left:6px;width:18px;height:18px;border-radius:50%;border:1px solid " + AMBER + ";background:none;color:" + AMBER + ";font:italic 12px Georgia,serif;line-height:1;cursor:pointer;padding:0;pointer-events:auto;vertical-align:middle;flex:none}" +
-      "#jhsp-menu{position:fixed;z-index:100000;display:none;box-sizing:border-box;width:min(440px,calc(100vw - 16px));max-height:76vh;overflow:auto;background:var(--bg2,#1e222d);border:1px solid var(--line,#2a2e39);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.4);padding:4px 0 6px;font:13px -apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg,#d1d4dc)}" +
-      "#jhsp-menu.on{display:block}#jhsp-menu .lab{display:flex;justify-content:space-between;padding:9px 44px 3px 12px;color:" + GREY + ";font-size:11px;letter-spacing:.04em;text-transform:uppercase}#jhsp-menu .lab span:last-child{text-transform:none;letter-spacing:0}" +
+      "#jhsp-menu{position:fixed;z-index:100000;display:none;box-sizing:border-box;width:min(440px,calc(100vw - 16px));max-height:76vh;overflow:hidden;background:var(--bg2,#1e222d);border:1px solid var(--line,#2a2e39);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.4);padding:4px 0 6px;font:13px -apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg,#d1d4dc)}" +
+      "#jhsp-menu.on{display:flex;flex-direction:column}#jhsp-menu .body{overflow:auto;min-height:0}#jhsp-menu .find{padding:4px 10px 6px}#jhsp-menu .find input{width:100%;box-sizing:border-box;height:30px;padding:0 8px;border:1px solid var(--line,#2a2e39);border-radius:4px;background:transparent;color:inherit;font:inherit}#jhsp-menu .shut{display:none}#jhsp-menu .lab{display:flex;width:100%;align-items:baseline;gap:8px;background:none;border:0;border-top:1px solid var(--line,#2a2e39);padding:9px 44px 7px 12px;color:inherit;font:inherit;text-align:left;cursor:pointer}#jhsp-menu .lab:hover{background:var(--hover,#2a2e39)}#jhsp-menu .gn{font-weight:600}#jhsp-menu .gi,#jhsp-menu .gy{color:" + GREY + ";font-size:12px}#jhsp-menu .gi b{color:" + RED + ";font-weight:400}#jhsp-menu .gy{margin-left:auto}" +
       "#jhsp-menu .row{display:flex;align-items:center}#jhsp-menu .row button.go{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto 74px;gap:8px;align-items:center;text-align:left;background:none;border:0;color:inherit;padding:6px 0 6px 12px;cursor:pointer;font:inherit;line-height:1.25}" +
       "#jhsp-menu .row button.go:hover{background:var(--hover,#2a2e39)}#jhsp-menu .row button.go.on .nm{color:" + CYAN + "}#jhsp-menu .v,#jhsp-menu .y{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}#jhsp-menu .y,#jhsp-menu .op{color:" + GREY + ";font-size:12px}#jhsp-menu .v.hot{color:" + RED + ";font-weight:600}" +
       "#jhsp-menu .nfo{background:none;border:0;color:" + AMBER + ";cursor:pointer;width:36px;padding:6px 0;font:italic 14px Georgia,serif}#jhsp-menu .foot{padding:8px 12px 4px;color:" + GREY + ";font-size:11.5px;line-height:1.45;border-top:1px solid var(--line,#2a2e39);margin-top:6px}" +
@@ -252,16 +346,24 @@
   function isOn(id) { try { return !!(W.jhIndicatorOn && W.jhIndicatorOn(id)); } catch (e) { return false; } }
   function rowHtml(id) {
     var f = def(id), o = data(id), on = isOn(id), bad = (f.need || []).some(function (k) { return FAIL[k]; });
-    var v = o ? (id === "spfail" ? fmt(f, o.now) + " / " + fmt(f, o.now2) : fmt(f, o.now)) : f.need ? (bad ? "not read" : "…") : "<span class=op>open</span>";
+    var v = o ? brief(f, o) : f.need ? (bad ? "not read" : "…") : "<span class=op>open</span>";
     return "<div class=row><button type=button class='go" + (on ? " on" : "") + "' data-id='" + id + "' aria-pressed=" + on + (f.what || o ? " title='" + esc(tip(id)) + "'" : "") + "><span class=nm>" + (on ? "✓ " : "") + esc(f.n) + "</span><span class='v" + (hot(o, f) ? " hot" : "") + "'>" + v + "</span><span class=y>" +
-      (o && num(o.ago) ? fmt(f, id === "spfail" ? o.now + o.now2 - o.ago - o.ago2 : o.now - o.ago, true).replace(" pts", "") : "") + "</span></button>" + (f.what ? "<button type=button class=nfo data-nfo='" + id + "' aria-label='What is " + esc(f.n) + "'>i</button>" : "<span class=nfo></span>") + "</div>";
+      (o ? change(f, o).replace(" pts", "") : "") + "</span></button>" + (f.what ? "<button type=button class=nfo data-nfo='" + id + "' aria-label='What is " + esc(f.n) + "'>i</button>" : "<span class=nfo></span>") + "</div>";
   }
+  var OPEN = null, FIND = "", KEEP = "jh-spx-open";
+  function opened() { if (!OPEN) { try { OPEN = JSON.parse(W.localStorage.getItem(KEEP) || "null"); } catch (e) {} if (!Array.isArray(OPEN)) OPEN = []; } return OPEN; }
+  function flip(name) { var o = opened(), i = o.indexOf(name); if (i >= 0) o.splice(i, 1); else o.push(name); try { W.localStorage.setItem(KEEP, JSON.stringify(o)); } catch (e) {} }
   function menuHtml() {
-    var some = GROUPS.some(function (g) { return g[1].some(isOn); });
-    return (some ? "<button type=button class=off>Turn these off</button>" : "") + GROUPS.map(function (g) { return "<div class=lab><span>" + esc(g[0]) + "</span><span>vs a year ago</span></div>" + g[1].map(rowHtml).join(""); }).join("") +
-      "<div class=foot>Red: in the most stressed fifth of its own past. The right column is the change from a year ago. Tested since 1996, none of these called S&amp;P 500 falls on its own in both halves; press an i for its record.</div>";
+    var some = GROUPS.some(function (g) { return g[1].some(isOn); }), q = FIND.trim().toLowerCase(), any = 0;
+    var body = GROUPS.map(function (g) {
+      var ids = g[1].filter(function (id) { return !q || (def(id).n + " " + g[0] + " " + (def(id).what || "")).toLowerCase().indexOf(q) >= 0; }); if (!ids.length) return ""; any++;
+      var on = g[1].filter(isOn).length, red = g[1].filter(function (id) { var o = data(id); return hot(o, def(id)); }).length, sh = !!q || opened().indexOf(g[0]) >= 0;
+      return "<button type=button class='lab' data-group='" + esc(g[0]) + "' aria-expanded=" + sh + "><span class=gn>" + (sh ? "▾ " : "▸ ") + esc(g[0]) + "</span><span class=gi>" + g[1].length + (on ? ", " + on + " on" : "") + (red ? ", <b>" + red + " in red</b>" : "") + "</span><span class=gy>" + (sh ? "vs a year ago" : "") + "</span></button><div class='grp" + (sh ? "" : " shut") + "'>" + ids.map(rowHtml).join("") + "</div>";
+    }).join("");
+    return body + (any ? "" : "<div class=foot>Nothing here goes by that name.</div>") + (some ? "<button type=button class=off>Turn these off</button>" : "") +
+      "<div class=foot>Red: in the most stressed fifth of its own past. The right column is the change from a year ago. Tested since 1996, none of these reliably calls S&amp;P 500 falls on its own; press an i for its record.</div>";
   }
-  function paint() { if (!menu || !menu.classList.contains("on")) return; var y = menu.scrollTop; menu.innerHTML = menuHtml(); menu.scrollTop = y; }
+  function paint() { if (!menu || !menu.classList.contains("on")) return; var b = menu.querySelector(".body"), y = b.scrollTop; b.innerHTML = menuHtml(); b.scrollTop = y; }
   function fill() {                                // today's readings, one document after the other so the chart keeps its own pace
     var ks = []; GROUPS.forEach(function (g) { g[1].forEach(function (id) { (def(id).need || []).forEach(function (k) { if (ks.indexOf(k) < 0 && !DOC[k] && !(FAIL[k] && Date.now() - FAIL[k] < 60000)) ks.push(k); }); }); });
     var lane = function () { var k = ks.shift(); if (!k || !menu || !menu.classList.contains("on")) return; load(k).then(paint, paint).then(lane); };
@@ -272,10 +374,12 @@
   function open() {
     css();
     if (!menu) {
-      menu = D.createElement("div"); menu.id = "jhsp-menu"; D.body.appendChild(menu);
+      menu = D.createElement("div"); menu.id = "jhsp-menu"; menu.innerHTML = "<div class=find><input type=search placeholder='Find an indicator' aria-label='Find an S&amp;P 500 indicator' autocomplete=off></div><div class=body></div>"; D.body.appendChild(menu);
+      menu.querySelector("input").addEventListener("input", function () { FIND = this.value; menu.querySelector(".body").scrollTop = 0; paint(); });
       menu.addEventListener("click", function (e) {
         e.stopPropagation(); var q = e.target.closest ? function (s) { return e.target.closest(s); } : function () { return null; };
         var i = q("[data-nfo]"); if (i) return card(i.getAttribute("data-nfo"));
+        var g = q("[data-group]"); if (g) { flip(g.getAttribute("data-group")); return paint(); }
         if (q(".off")) { GROUPS.forEach(function (g) { g[1].forEach(function (id) { if (isOn(id)) W.jhToggleIndicator(id, false); }); }); return paint(); }
         var b = q("[data-id]"); if (b && W.jhToggleIndicator) { W.jhToggleIndicator(b.getAttribute("data-id")); paint(); setTimeout(paint, 80); }
       });
@@ -287,12 +391,12 @@
   function shut() { var c = D && D.getElementById("jhsp-card"); if (c) c.parentNode.removeChild(c); }
   function cardHtml(id) {
     var f = def(id), o = data(id), r = RECORD[id], h = "<div class=t><span>" + esc(f.n) + "</span><button type=button class=x aria-label=Close>×</button></div>";
-    if (o) h += "<div class='big" + (hot(o, f) ? " hot" : "") + "'>" + esc(id === "spfail" ? fmt(f, o.now) + " / " + fmt(f, o.now2) : fmt(f, o.now)) + "</div><div class=q>" + esc((id === "spfail" ? "to deliver / to receive, " : "") + say(o.last) + (num(o.ago) ? ". A year ago " + (id === "spfail" ? fmt(f, o.ago) + " / " + fmt(f, o.ago2) : fmt(f, o.ago)) : "") + (where(o, f) ? ". " + (id === "spfail" ? "Both together: " : "") + where(o, f).replace(/^./, function (c) { return id === "spfail" ? c : c.toUpperCase(); }) : "")) + ".</div>";
+    if (o) h += "<div class='big" + (hot(o, f) ? " hot" : "") + "'>" + esc(brief(f, o)) + "</div><div class=q>" + esc((pair(f) ? f.two[0] + " / " + f.two[1].toLowerCase() + ", " : num(o.n) ? fmt(f, o.now) + " of them, " : "") + say(o.last) + (num(o.ago) ? ". A year ago " + before(f, o) + (f.trend && num(o.grow) ? ", " + change(f, o) + " since" : "") : "") + (where(o, f) ? ". " + (f.add ? "Both together: " : "") + where(o, f).replace(/^./, function (c) { return f.add ? c : c.toUpperCase(); }) : "")) + ".</div>";
     h += "<p>" + esc(f.what) + "</p>";
     if (r) {
       h += "<table><tr><th>S&amp;P 500 falls 10% or more within six months</th><th>Stressed</th><th>Usual</th></tr>";
       [[r.e, "to 2010"], [r.l, "to now"]].forEach(function (z) { if (z[0]) h += "<tr><td>" + z[0][3] + " " + z[1] + "</td><td>" + (num(z[0][0]) ? Math.round(z[0][0]) + "%" : "never there") + "</td><td>" + Math.round(z[0][1]) + "%</td></tr>"; });
-      h += "</table><div class=q>Stressed means the worst fifth of its own past at the time. " + (r.v === "short" ? "One stretch only, too short to judge." : "It did not hold up in both periods: read it as a picture of stress, not as a call that a fall is coming.") + "</div>";
+      h += "</table><div class=q>Stressed means the worst fifth of its own past at the time. " + (r.v === "short" ? "One stretch only, too short to judge." : r.v === "held" || r.v === "hint" ? HELD : "It did not hold up in both periods: read it as a picture of stress, not as a call that a fall is coming.") + "</div>";
     }
     return h + "<p class=q>" + esc("Source: " + f.src + ". Updated " + f.every + (o ? ". Starts " + say(o.first) : "") + ".") + "</p>";
   }

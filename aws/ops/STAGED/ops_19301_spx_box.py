@@ -174,7 +174,7 @@ with report("ops_19301_spx_box") as r:
                 press("#jhsp-menu [data-group='Valuation ratios']")
                 page.wait_for_timeout(300)
                 shot("menu-ratios")
-                check(safe_eval(page, "() => document.querySelectorAll('#jhsp-menu .grp:not(.shut)').length") == 2, name + ": groups open and close")
+                check(safe_eval(page, "() => document.querySelectorAll('#jhsp-menu .grp:not(.shut)').length") == 1, name + ": groups open and close")
                 first = ["spccc", "spni", "spath"] if phone else ["spccc", "spni", "spcape", "spps", "spab"]
                 word = {"spccc": "ccc", "spni": "total profits", "spcape": "shiller", "spps": "price to sales", "spab": "200-day", "spath": "all-time high"}
                 for i in first:

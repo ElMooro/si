@@ -36,7 +36,7 @@ test('every window of the box exists in the engine, once, and is drawn by this f
     assert.ok(new RegExp('\\{id:"' + id + '",n:"[^"]+",on:0,cat:"S&P 500",k:"spxb"').test(eng), id);
     const f = S.def(id);
     assert.ok(f.what && f.src && f.every && f.need.length && Math.abs(f.bad) === 1, id);
-    assert.ok(S.record[id] && ['none', 'short'].includes(S.record[id].v), id);
+    assert.ok(S.record[id] && ['none', 'hint', 'held', 'short'].includes(S.record[id].v), id);
   }
   for (const id of inBox.filter((x) => !S.ids.includes(x))) assert.ok(eng.includes('{id:"' + id + '"'), id + ' was already on the chart');
   for (const id of ['xeps', 'spccc', 'spfci', 'spfail']) assert.ok(inBox.includes(id));     // the ones he named
@@ -64,7 +64,6 @@ test('a bar never shows a reading of a later day, and a month counts from its la
   assert.strictEqual(iso(o.t[0]), '2018-01-31'); assert.strictEqual(iso(o.t[1]), '2018-02-28');
   const w = window_('sprev', [{ time: day('2018-02-20'), close: 1 }, { time: day('2018-02-28'), close: 1 }, { time: day('2018-03-01'), close: 1 }]);
   assert.deepStrictEqual(w.pts.map((p) => p.value), [0, 1, 1]);
-  assert.strictEqual(S.data('sppe').now, 25);
 });
 
 test('a place in history uses only what was known by then, and the stressed fifth turns red', () => {
@@ -76,6 +75,36 @@ test('a place in history uses only what was known by then, and the stressed fift
   S._set({ VIXCLS: t.map((x, i) => [day('2015-01-01') + x, v[i]]) });
   const w = window_('spvix', t.map((x) => ({ time: day('2015-01-01') + x, close: 1 }))), L2 = w.made[w.made.length - 1];
   assert.notStrictEqual(L2.d[1199].color, L2.d[1200].color);
+});
+
+const COLS = ['day', 'n', 'cov', 'mv', 'ni', 'rev', 'div', 'bb', 'eq', 'fcfx', 'capx', 'ebitdax', 'pe', 'ps', 'pb', 'pfcfx', 'evx', 'pemed', 'dy', 'by', 'nm', 'omx', 'gmx', 'fcfmx', 'roe', 'ndx', 'icx', 'loss', 'rec', 'recn', 'top10'];
+const LCOLS = ['day', 'n', 'a200', 'n200', 'a50', 'n50', 'a20', 'gc', 'kn', 'ath', 'atl', 'near', 'dn20', 'up1y', 'n1y', 'med', 'u200', 'un200', 'unh', 'unl', 'un1y'];
+
+test('the index as one company: totals are weighed by their growth, thin first months are left out', () => {
+  const rows = [];
+  for (let i = 0; i < 300; i++) { const v = {}; COLS.forEach((c) => { v[c] = 10; }); Object.assign(v, { n: 500, cov: i < 5 ? 200 : 490, ni: 1e6 * Math.pow(1.002, i), bb: 6e5, div: 5e5, recn: 400, rec: 100 }); rows.push(COLS.map((c) => (c === 'day' ? iso(day('2010-01-01') + i * 7 * DAY) : v[c]))); }
+  const sh = []; for (let i = 0; i < 60; i++) sh.push(['20' + (20 + Math.floor(i / 12)) + '-' + String(i % 12 + 1).padStart(2, '0'), 5000, i < 56 ? 200 : null, i < 56 ? 75 : null, 38]);
+  S._set({ mo: { cols: COLS, rows, shiller: sh } });
+  const o = S.data('spni');
+  assert.strictEqual(iso(o.first), iso(day('2010-01-01') + 5 * 7 * DAY));
+  assert.ok(Math.abs(o.grow - (Math.pow(1.002, 53) - 1) * 100) < 1, String(o.grow));     // a year ago: the last week on or before that day
+  assert.match(S.reads('spni'), /^\$1,8\d\dbn$/);
+  assert.match(S.cardHtml('spni'), /Growth (higher|lower) than/);
+  assert.strictEqual(S.reads('spbb'), 'buybacks $600bn, dividends $500bn');
+  assert.strictEqual(S.data('sprec').now, 25);
+  assert.strictEqual(S.data('spcape').now, 38);
+  assert.strictEqual(S.data('sppe').now, 25);                                           // the newest months have no earnings yet: the last ones out are used
+  assert.strictEqual(S.data('spdy').now, 1.5);
+});
+
+test('how many stocks: counts with their share, above and below add up', () => {
+  const rows = []; for (let i = 0; i < 30; i++) rows.push([iso(day('2020-01-01') + i * DAY), 503, 300, 500, 250, 503, 0, 280, 490, 49, i === 29 ? 1 : 0, 98, 100, 260, 500, -8.5, 2000, 4000, 150, 90, 4000]);
+  S._set({ lv: { cols: LCOLS, rows } });
+  assert.strictEqual(S.reads('spab'), 'above 300, below 200');
+  assert.strictEqual(S.reads('spath'), '49 stocks (10.0%)');
+  assert.strictEqual(S.reads('spatl'), '1 stock (0.2%)');
+  assert.strictEqual(S.reads('spus'), '2,000 stocks (50%)');
+  assert.strictEqual(S.reads('spush'), 'new highs 150, new lows 90');
 });
 
 test('the list and the cards print plain words only', () => {

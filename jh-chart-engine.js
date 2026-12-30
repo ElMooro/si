@@ -304,11 +304,47 @@
     {id:"xbadl",n:"Advance-decline line (S&P 500)",on:0,cat:"Breadth",k:"brd",c:"#42a5f5"},
     {id:"xbtrin",n:"Arms index TRIN (S&P 500)",on:0,cat:"Breadth",k:"brd",c:"#ff7043"},
     {id:"xbzbt",n:"Zweig breadth thrust gauge",on:0,cat:"Breadth",k:"brd",c:"#ffb300"},
-    /* 2026-12-30 the S&P 500 drop box (jh-chart-spx.js): earnings, price, credit, financial conditions, Treasury fails, plumbing, risk */
+    /* 2026-12-30 the S&P 500 drop box (jh-chart-spx.js): profits, valuation, how many stocks, price, credit, financial conditions, Treasury fails, plumbing, risk */
+    {id:"spni",n:"S&P 500 total profits, all companies",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
+    {id:"speps",n:"S&P 500 earnings per share",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
+    {id:"sprvt",n:"S&P 500 total sales, all companies",on:0,cat:"S&P 500",k:"spxb",c:"#4fc3f7"},
+    {id:"spnm",n:"S&P 500 net profit margin",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"spom",n:"S&P 500 operating margin",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"spgm",n:"S&P 500 gross margin",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"sproe",n:"S&P 500 return on equity",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"sprec",n:"S&P 500 companies with record profits",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
+    {id:"sploss",n:"S&P 500 companies losing money",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"sptop",n:"S&P 500 ten biggest earners' share of profits",on:0,cat:"S&P 500",k:"spxb",c:"#4fc3f7"},
+    {id:"spfcf",n:"S&P 500 total free cash flow",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
+    {id:"spbb",n:"S&P 500 buybacks and dividends",on:0,cat:"S&P 500",k:"spxb",c:"#42a5f5"},
+    {id:"spcapx",n:"S&P 500 investment in plants and equipment",on:0,cat:"S&P 500",k:"spxb",c:"#4fc3f7"},
+    {id:"spnd",n:"S&P 500 net debt against yearly earnings",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"spic",n:"S&P 500 interest cover",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"spcape",n:"S&P 500 Shiller P/E (CAPE)",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"spps",n:"S&P 500 price to sales (P/S)",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"sppb",n:"S&P 500 price to book (P/B)",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"spev",n:"S&P 500 company value to EBITDA",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"sppf",n:"S&P 500 price to free cash flow",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"spmed",n:"S&P 500 P/E of the middle company",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"spdy",n:"S&P 500 dividend yield",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
+    {id:"spby",n:"S&P 500 buyback plus dividend yield",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
+    {id:"spbuf",n:"US stocks against the economy (Buffett)",on:0,cat:"S&P 500",k:"spxb",c:"#4fc3f7"},
+    {id:"spq",n:"Market value against assets (Tobin's Q)",on:0,cat:"S&P 500",k:"spxb",c:"#4fc3f7"},
+    {id:"spab",n:"S&P 500 stocks above and below their 200-day average",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
+    {id:"spab5",n:"S&P 500 stocks above and below their 50-day average",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
+    {id:"spath",n:"S&P 500 stocks at an all-time high",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
+    {id:"spatl",n:"S&P 500 stocks at an all-time low",on:0,cat:"S&P 500",k:"spxb",c:"#ef5350"},
+    {id:"spnear",n:"S&P 500 stocks within 5% of their all-time high",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
+    {id:"spbear",n:"S&P 500 stocks down 20% or more",on:0,cat:"S&P 500",k:"spxb",c:"#ef5350"},
+    {id:"spfall",n:"S&P 500 fall of the middle stock from its high",on:0,cat:"S&P 500",k:"spxb",c:"#42a5f5"},
+    {id:"spup",n:"S&P 500 stocks higher than a year ago",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
+    {id:"spgc",n:"S&P 500 stocks in an uptrend (50-day over 200-day)",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
+    {id:"spus",n:"All US stocks above their 200-day average",on:0,cat:"S&P 500",k:"spxb",c:"#4fc3f7"},
+    {id:"spush",n:"All US stocks: 52-week highs and lows",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
     {id:"spbeat",n:"S&P 500 companies beating forecasts",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
     {id:"sprev",n:"S&P 500 sales breadth: growing minus falling",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
     {id:"spsec",n:"S&P 500 sectors with growing earnings",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
-    {id:"spmar",n:"US company profit margin (% of GDP)",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"spmar",n:"Profits of all US companies, % of GDP",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
     {id:"sperp",n:"S&P 500 earnings yield minus the 10-year",on:0,cat:"S&P 500",k:"spxb",c:"#4fc3f7"},
     {id:"sppe",n:"S&P 500 price to earnings (P/E)",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
     {id:"spdd",n:"S&P 500 fall from its record high",on:0,cat:"S&P 500",k:"spxb",c:"#42a5f5"},
@@ -8140,7 +8176,7 @@ else if(o.id==="rvol"){
       row("xbeta","Beta vs leaders (high beta running, leaders sideways)")+
       row("xyoy","YoY turn forecast (where the year change is heading)")+
       "<button type=button data-six-all style='margin:2px 0 6px'>Show all six</button>"+
-      "<div class=lab>S&amp;P 500</div><button type=button data-spx-box>S&amp;P 500 ▾ earnings, credit, fails, plumbing, risk</button>"+
+      "<div class=lab>S&amp;P 500</div><button type=button data-spx-box>S&amp;P 500 ▾ profits, valuation, highs and lows, credit, risk</button>"+
       "<div class=lab>TREND REVERSAL (TESTED SINCE 1996)</div>"+
       row("xcrsi","Connors RSI: short-term washouts (tested edge)")+
       row("xwt","WaveTrend (reference, no edge)")+
