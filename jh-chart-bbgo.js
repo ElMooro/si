@@ -450,6 +450,8 @@
     { id: "GREC", n: "Global recession", g: "Global macro", href: "/global-recession.html" },
     { id: "GMKT", n: "Global markets · world map", g: "Global macro", href: "/global-markets.html" },
     { id: "WCRV", n: "World yield curves · US, Europe, carry trade, 40 countries", g: "Rates, credit & plumbing", href: "/world-curves.html" },
+    { id: "FWCV", n: "Forward rates · every curve priced 1 and 5 years ahead, 5Y in 5Y, what last year foretold", g: "Rates, credit & plumbing", href: "/forwards.html#s-rates" },
+    { id: "FXFA", n: "Currency forwards · 3- and 12-month prices from the rate gap, and what currencies really did", g: "Rates, credit & plumbing", href: "/forwards.html#s-fx" },
     { id: "BTPB", n: "BTP − Bund spread · Italy against Germany since 1989", g: "Rates, credit & plumbing", href: "/world-curves.html#l=BTPBUND" },
     { id: "EUCRV", n: "European yield gaps · every country against Germany", g: "Rates, credit & plumbing", href: "/world-curves.html#g=bund" },
     { id: "CRYCV", n: "Carry trade yield gaps · with the currency beside them", g: "Rates, credit & plumbing", href: "/world-curves.html#g=carry" },
