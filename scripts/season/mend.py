@@ -120,7 +120,16 @@ def main(log=print):
     log("mended %d %s; left out %d %s; refusals %s; %.0f s" % (len(out), dict(ways), len(left), sorted(left.items()), api.errors or "none", time.time() - t0))
     log("sector and market funds mended: %s, left out: %s" % (sorted(set(out) & {x[0] for x in B.CALENDAR}), sorted(set(left) & {x[0] for x in B.CALENDAR})))
     if "dry" not in sys.argv:
-        L.put_json(L.s3(), L.BANK + "mend.json.gz", {"month": done, "t": out, "out": sorted(left)})
+        client = L.s3()
+        old = L.get_json(client, L.BANK + "mend.json.gz") or {}
+        if old.get("month") == done:                                  # the bank already holds this month's mended histories: they agree now, keep them
+            out, left = {**(old.get("t") or {}), **out}, {**{t: "" for t in old.get("out") or []}, **left}
+        L.put_json(client, L.BANK + "mend.json.gz", {"month": done, "t": out, "out": sorted(left)})
+        for n, p in enumerate(packs):                                 # and the histories themselves, so whatever version reads them reads them right
+            hit = [t for t in p["t"] if t in out]
+            if hit:
+                L.put_json(client, L.bank_key(n), dict(p, t={t: B.mended(b, out.get(t)) for t, b in p["t"].items()}))
+        log("in the bank: %d mended in all, %d left out" % (len(out), len(left)))
     return out, left
 
 
