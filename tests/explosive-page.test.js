@@ -57,7 +57,7 @@ test('the words follow the numbers: no promise when the record says it did not p
   const g = (o) => ({ biggest_pump: 0.6, biggest_dump: -0.41, stay: 0.73, both: 0.6, mean: 0.08, middle: -0.07, lost_half: 0.24, doubled: 0.09, spx: 0.146, ...o });
   const p = { top: { whole: g(), late: g() }, mid: { whole: g({ biggest_pump: 0.14, biggest_dump: -0.12 }) }, balance_again: { whole: 0.02 } };
   const w = X.testSay(p, 'stock');
-  assert.match(w, /73 of 100 were still among the wildest fifth/); assert.match(w, /holding them didn’t pay/); assert.match(w, /\+8\.0% a year on average against \+14\.6%/); assert.match(w, /didn’t keep doing so/);
+  assert.match(w, /73 of 100 were still among the wildest fifth/); assert.match(w, /holding them didn’t pay/); assert.match(w, /\+8\.0% a year against \+14\.6%/); assert.match(w, /didn’t keep doing so/);
   const s = X.say(X.pick(rows, 'stock', 'trade'), 'stock', 'trade', {}, { persistence: { stock: p } });
   assert.match(s, /WILD is the most explosive stock that is easy to trade/); assert.match(s, /pumping now/); assert.match(s, /the middle one lost 7%/);
   assert.equal(X.nice('NEW ERA ENERGY & DIGITAL INC'), 'New Era Energy & Digital Inc'); assert.equal(X.nice('AXT INC'), 'AXT Inc');

@@ -27,6 +27,7 @@ DAYS = META["days"]
 ND = len(DAYS)
 YEND = {d[:4]: i for i, d in enumerate(DAYS)}
 COHORTS = [(y, YEND[str(y)]) for y in range(1999, int(DAYS[-1][:4])) if YEND[str(y)] + 200 < ND]
+YEAR_ON = {y: YEND[str(y + 1)] for y, _ in COHORTS if DAYS[-1][:4] > str(y + 1) or DAYS[-1][5:] >= "12-24"}   # a calendar year's return counts once the year is over
 KEEP = 880
 SPLIT_YEAR = 2011
 TRADABLE = 1e7
@@ -85,9 +86,9 @@ def shard(arg):
                     continue
                 f = []
                 for h in (5, 21, 63):
-                    if i + h >= n and g + n >= ND:
+                    if g + i + h >= ND:
                         f.append(None)
-                        continue                                      # not over yet
+                        continue                                      # not over yet, for anyone: a name that stopped trading may not stand in for all
                     y = c[min(i + h, n - 1)] / en[i + 1] - 1          # a name that stopped trading ends at its last price
                     b = sp["a"][min(g + i + h, ND - 1)] / sp["en"][g + i + 1] - 1
                     f.append(float(y - b))
@@ -100,9 +101,9 @@ def shard(arg):
             past = [m for m in (X.as_of(x, lst, p) for x in ev if p - X.WINDOW < x[2] <= p) if m]
             nxt = [x for x in ev if p < x[2] <= p + 252]
             u2, d2 = [math.log(1 + x[5]) for x in nxt if x[0] > 0], [-math.log(1 + x[5]) for x in nxt if x[0] < 0]
-            whole = p + 252 < n or g + n < ND
+            on = YEAR_ON.get(y)
             co.append((y, X.parts([(x[0], x[5]) for x in past], lr[p - 251:p + 1].tolist()), sum(1 for x in past if x[0] > 0), sum(1 for x in past if x[0] < 0),
-                       u2, d2, float(c[min(p + 252, n - 1)] / c[p] - 1) if whole else None, float(adv[p])))
+                       u2, d2, float(c[min(on - g, n - 1)] / c[p] - 1) if on else None, float(adv[p])))
         live = None
         if g + n >= ND - 8 and adv[-1] >= 3e5 and "OTC" not in (who["x"] or ""):
             q = max(0, n - KEEP)
@@ -142,6 +143,11 @@ def sizes(R):
     return out
 
 
+def compound(v):
+    v = np.array([x for x in v if x == x])
+    return float(np.exp(np.log1p(v).mean()) - 1) if len(v) else float("nan")
+
+
 def persistence(R, kind):
     """at each year end since 1999: rank the names on what was known, then look at the year after"""
     by = collections.defaultdict(list)
@@ -159,14 +165,14 @@ def persistence(R, kind):
         bp, bd = np.array([max(l[4] or [0]) for l in L]), np.array([max(l[5] or [0]) for l in L])
         big, yi = bp + bd, YEND[str(y)]
         era = "early" if y < SPLIT_YEAR - 1 else "late"
-        spx = float(sp[min(yi + 252, ND - 1)] / sp[yi] - 1)
+        spx = float(sp[YEAR_ON[y]] / sp[yi] - 1) if y in YEAR_ON else np.nan
         ics.append((era, rank_corr(s, big)))
         q80, o, k = np.percentile(big, 80), np.argsort(-s, kind="stable"), max(10, len(L) // 10)
         for nm, ix in (("top", o[:k]), ("mid", o[k:-k]), ("low", o[-k:])):
             rr = np.array([L[i][RET] for i in ix if L[i][RET] is not None], float)
             row = {"bigp": np.median(bp[ix]), "bigd": np.median(bd[ix]), "stay": np.mean(big[ix] >= q80), "both": np.mean((bp[ix] >= math.log(1.3)) & (bd[ix] >= -math.log(.7))),
                    "np": np.mean([len(L[i][4]) for i in ix]), "nd": np.mean([len(L[i][5]) for i in ix]), "ret": rr.mean() if len(rr) else np.nan, "rmed": np.median(rr) if len(rr) else np.nan,
-                   "half": np.mean(rr < -.5) if len(rr) else np.nan, "double": np.mean(rr > 1) if len(rr) else np.nan, "beat": np.mean(rr > spx) if len(rr) else np.nan, "spx": spx}
+                   "half": np.mean(rr < -.5) if len(rr) else np.nan, "double": np.mean(rr > 1) if len(rr) else np.nan, "beat": np.mean(rr > spx) if len(rr) else np.nan, "spx": spx if len(rr) else np.nan}
             for a, v in row.items():
                 tab[nm, era][a].append(v), tab[nm, "whole"][a].append(v)
             if nm == "top":
@@ -177,11 +183,13 @@ def persistence(R, kind):
             b = [l[1][0] - l[1][1] for l in w]
             bal.append((era, rank_corr(b, [np.mean(l[4]) - np.mean(l[5]) for l in w])))
             w = [l for l in w if l[RET] is not None]
-            balret.append((era, rank_corr([l[1][0] - l[1][1] for l in w], [l[RET] for l in w])))
+            if len(w) >= 60:
+                balret.append((era, rank_corr([l[1][0] - l[1][1] for l in w], [l[RET] for l in w])))
     mean = lambda v, era: r3(np.mean([x for e, x in v if era in ("whole", e) and x == x]))  # noqa: E731
     out = {"years": years, "year_fields": ["year", "names", "biggest pump", "biggest dump", "still in the top fifth", "average return", "middle return", "S&P 500"]}
     for (nm, era), T in tab.items():
         m = {a: float(np.nanmean(v)) for a, v in T.items()}
+        m.update((a, compound(T[a])) for a in ("ret", "spx"))          # money held through the years, not the plain average of them
         out.setdefault(nm, {})[era] = {"years": len(T["spx"]), "biggest_pump": up_(m["bigp"]), "biggest_dump": dn_(m["bigd"]), "stay": r3(m["stay"]), "both": r3(m["both"]), "pumps": round(m["np"], 1), "dumps": round(m["nd"], 1),
                                        "mean": r3(m["ret"]), "middle": r3(m["rmed"]), "lost_half": r3(m["half"]), "doubled": r3(m["double"]), "beat": r3(m["beat"]), "spx": r3(m["spx"])}
     out["agreement"] = {e: mean(ics, e) for e in ("whole", "early", "late")}

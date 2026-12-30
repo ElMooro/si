@@ -70,3 +70,10 @@ def test_a_split_after_the_banks_reload_is_no_dump():
     traded = np.array([5.0] * 8 + [50.0] * 2)
     for stored in ([5.0] * 8 + [50.0] * 2, [50.0] * 10):
         assert np.allclose(bank.one_share_count(np.arange(10), np.array(stored), traded, 5, [('d08', 0.1)], days), 50.0)
+
+
+def test_returns_compound_and_count_only_finished_years():
+    """Dec 30 2026: plain averages of the years read 14.6% for the S&P 500 where money held made 13.8%, and the open year counted only names that had stopped trading"""
+    record = text('scripts', 'explosive', 'record.py')
+    assert 'compound(T[a])) for a in ("ret", "spx")' in record and 'on = YEAR_ON.get(y)' in record and 'if g + i + h >= ND:' in record
+    assert 'g + n < ND\n' not in record
