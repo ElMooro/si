@@ -1604,6 +1604,8 @@ try {
     const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
     const v = got ? JSON.parse(got) : null;
     check('the dividend book draws in the app: the S&P 500 fund first, payers, its dividends a year and the raise breadth', !!v && v.first === 'SPY' && v.rows >= 50 && v.years >= 10 && v.breadth >= 20, v || (st && st.title));
+    // its bars come from a script of their own that starts after the page has drawn (run 409, Dec 30: read in between, none yet)
+    if (v && v.xl < 2) await until(async () => { const g = await T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''); if (g) v.xl = JSON.parse(g).xl; return v.xl >= 2; }, 20000, 1000);
     check('every table can go to a spreadsheet (Spreadsheet and Copy over the dividend tables)', !!v && v.xl >= 2, v || (st && st.title));
     await sleep(1500);
     await windowShot('19k18-dividend-book');
