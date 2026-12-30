@@ -95,8 +95,11 @@ def main():
                 page.goto("https://justhodl.ai/inflows-outflows.html", wait_until="domcontentloaded", timeout=60000)
                 for _ in range(40):
                     page.wait_for_timeout(500)
-                    if page.evaluate("() => (document.getElementById('jh-mmf')||{getAttribute(){}}).getAttribute('data-mf-ready')"):
-                        break
+                    try:
+                        if page.evaluate("() => (document.getElementById('jh-mmf')||{getAttribute(){}}).getAttribute('data-mf-ready')"):
+                            break
+                    except Exception:  # noqa: BLE001 - the page loads itself once more after the sign-in check
+                        pass
                 page.wait_for_timeout(6000)
                 out[name] = page.evaluate("""() => { const m = document.querySelector('main'), b = document.getElementById('jh-mmf'), q = b && b.getBoundingClientRect(); return {first: m.firstElementChild.id, kids: [...m.children].map(x => (x.id || x.tagName) + ' ' + Math.round(x.getBoundingClientRect().height)), h: q && q.height, top: q && q.top + scrollY, wide: document.documentElement.scrollWidth - innerWidth, text: b && b.innerText.slice(0, 5000)}; }""")
                 out[name]["errors"] = errs
