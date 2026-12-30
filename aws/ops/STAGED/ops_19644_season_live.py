@@ -51,15 +51,16 @@ STATE = """() => { const n = s => document.querySelectorAll(s).length, t = s => 
 
 
 def yahoo(sym, first):
-    """calendar month moves with dividends, from the other source's adjusted closes"""
-    u = "https://query1.finance.yahoo.com/v8/finance/chart/%s?period1=560000000&period2=%d&interval=1d&events=div" % (sym, time.time())
-    with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": UA}), timeout=40) as z:
-        d = json.loads(z.read())["chart"]["result"][0]
+    """calendar month moves from the other source's closes (names that pay no dividend)"""
+    u = "https://justhodl-data-proxy.raafouis.workers.dev/yf-ohlc?symbol=%s&range=max&nowarehouse=1" % sym
+    with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": UA}), timeout=60) as z:
+        bars = json.loads(z.read())["bars"]
     ends = {}
-    for t, v in zip(d["timestamp"], d["indicators"]["adjclose"][0]["adjclose"]):
-        if v:
-            x = datetime.fromtimestamp(t, timezone.utc)
-            ends[x.year * 12 + x.month - 1] = v
+    for x in bars:
+        if x.get("c"):
+            t = x["t"]
+            d = datetime.fromtimestamp(t / 1000 if t > 1e11 else t, timezone.utc) if isinstance(t, (int, float)) else datetime.fromisoformat(str(t)[:10])
+            ends[d.year * 12 + d.month - 1] = x["c"]
     return {k: 100 * (ends[k] / ends[k - 1] - 1) for k in ends if k - 1 in ends and k // 12 >= first}
 
 
@@ -80,9 +81,10 @@ def main():
             if not ok:
                 fails.append(t)
             return ok
+        import jh_pass  # noqa: F401
         doc = get("data/season.json")
         shard = {x[0]: x[3] for x in doc["index"]}
-        for t in ("GLD", "XLE", "QQQ", "TLT", "MU", "UPS", "KO", "VLO"):
+        for t in ("GLD", "SLV", "USO", "AMZN", "BSX", "NFLX", "CRUS", "BIIB"):
             try:
                 one = get("data/season/n/%02d.json" % shard[t])["t"][t]
                 mine = {g[0] * 12 + i: v for g in one["grid"] for i, v in enumerate(g[1:]) if v is not None}
@@ -98,8 +100,7 @@ def main():
         def text(name):
             with urllib.request.urlopen(urllib.request.Request("%s/%s?n=%d" % (BASE, name, time.time()), headers={"User-Agent": UA, "Cache-Control": "no-cache"}), timeout=60) as z:
                 return z.read().decode("utf-8", "replace")
-        import jh_pass  # noqa: F401
-        want = (ROOT / "jh-season.js").read_text(encoding="utf-8").split("*/", 1)[1][:4000]
+        want = (ROOT / "jh-season.js").read_text(encoding="utf-8").split("*/", 1)[1].strip()
         for _ in range(20):
             try:
                 live = want in text("jh-season.js")
