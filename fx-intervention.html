@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yen interventions: every one by Japan since 1991 — JustHodl AI</title>
+<meta name="description" content="Every day Japan's Ministry of Finance bought or sold yen since April 1991, on the dollar-yen line: amounts, episodes, what the rate did one week to six months after, yearly totals, and how often it worked.">
+<meta name="jh-primary-engine" content="justhodl-fx-intervention">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><path d='M18 70h28l-6-18H24zM54 70h28l-6-18H60zM36 46h28l-6-18H42z' fill='%23e0b53a'/></svg>">
+<style>
+/* jh-reskin-skip */
+:root{--bg:#000;--bg1:#0b0c0f;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#8a91a0;--acc:#4da3ff;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:1560px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1040px;line-height:1.5}
+h2{font-size:16px;margin:30px 0 6px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}h3{font-size:13.5px;margin:14px 0 4px}section{scroll-margin-top:64px}
+a{color:var(--acc)}#fi-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 6px}
+#fi-read{background:var(--bg1);border:1px solid var(--line);border-left:3px solid #ff5c6c;border-radius:10px;padding:12px 14px;margin:8px 0;max-width:1100px;font-size:14px;line-height:1.55}
+#fi-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:10px 0}.fi-tile{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.fi-tile .k{font-size:11.5px;color:var(--tx3)}.fi-tile .v{font:600 18px var(--mono);margin:3px 0}.fi-tile .x{font-size:11.5px;color:var(--tx2)}
+.fi-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;max-height:640px}
+.fi-note{font-size:12px;color:var(--tx3);margin:6px 0 0;line-height:1.55;max-width:1100px}
+#fi-tip{position:fixed;z-index:80;pointer-events:none;background:#14161c;border:1px solid #2a2f3a;border-radius:8px;padding:6px 8px;font-size:12px;color:var(--tx)}#fi-tip[hidden]{display:none}
+.fi-t{border-collapse:collapse;width:100%;font-size:12.5px;font-family:var(--mono)}.fi-t th,.fi-t td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.fi-t thead th{position:sticky;top:0;background:var(--bg1);color:var(--tx2);font-weight:500;z-index:1}.fi-t .l{text-align:left}.fi-t tbody th{font-weight:500}
+.fi-t tr.bench th,.fi-t tr.bench td{background:#0f1622}.fi-t tr.pick{cursor:pointer}.fi-t tr.pick:hover{background:#121621}.up{color:#2fbf71}.dn{color:#ff5c6c}.mut{color:var(--tx3)}
+.fi-svg{width:100%;height:auto;display:block;margin:6px 0}.fi-svg .ax{fill:var(--tx3);font:10.5px var(--mono)}
+.fi-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media (max-width:860px){.fi-two{grid-template-columns:1fr}}
+.fi-bar{display:grid;grid-template-columns:150px 1fr 90px;gap:8px;align-items:center;font:12.5px var(--mono);padding:3px 0;cursor:pointer}.fi-bar .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fi-bar .bk{background:#11141a;border-radius:4px;height:12px;overflow:hidden}.fi-bar .bk i{display:block;height:100%}.buy .bk i{background:#2fbf71}.sell .bk i{background:#ff5c6c}.fi-bar .vl{text-align:right}
+@media (max-width:760px){.wrap{padding:10px 10px 30px}h1{font-size:19px}.fi-bar{grid-template-columns:110px 1fr 80px}}
+</style></head><body>
+<div class="wrap">
+<h1>Yen interventions</h1>
+<p class="sub">Every day Japan's Ministry of Finance stepped into the currency market since April 1991, from its own record, set on the dollar-yen rate. Japan buys yen to stop it falling and sells yen to stop it rising. The newest first, with what the rate did afterwards.</p>
+<div id="fi-status">Loading…</div>
+<div id="fi-read">Loading the Ministry of Finance record…</div>
+<div id="fi-tiles"></div>
+
+<section id="s-line" data-jh-sec="1">
+  <h2>Dollar-yen since 1990 with every intervention <span>red dots: Japan bought yen; blue: sold yen; bigger dot, more money</span></h2>
+  <div id="fi-line"></div>
+</section>
+
+<section id="s-episodes" data-jh-sec="2">
+  <h2>Every episode, newest first <span>days in the same direction within 30 days are one episode; dollar-yen change from the day before it began</span></h2>
+  <div class="fi-scroll" id="fi-ep"></div>
+</section>
+
+<section id="s-years" data-jh-sec="3">
+  <h2>Yen bought and sold each year <span>billion yen; red above the line bought, blue below sold</span></h2>
+  <div id="fi-years"></div>
+</section>
+
+<section id="s-test" data-jh-sec="4">
+  <h2>Did it work? <span>share of episodes where dollar-yen moved the way Japan wanted three months later, against any day</span></h2>
+  <div class="fi-scroll" id="fi-test"></div>
+</section>
+
+<section id="s-method" data-jh-sec="5"><h2>Method and sources</h2>
+  <p class="fi-note">Amounts are what the Ministry of Finance reports for each day, in billions of yen (its file gives 100 million yen). Where the yen was not one side of the trade, such as dollars sold for German marks in 1991, the Ministry converts the amount at the Bank of Japan's dollar-yen rate; those days show in orange. The Ministry publishes the days at the end of each quarter, and a monthly total soon after each month, so the newest days can appear late. The rate is the Fed's noon buying rate in New York (DEXJPUS) through FRED. "Worked" means dollar-yen was lower three months after an episode of buying yen, or higher after selling yen, measured from the day before the episode began.</p>
+  <p class="fi-note" id="fi-credit"></p>
+</section>
+</div>
+<div id="fi-tip" hidden></div>
+<script src="/jh-fx-intervention.js?v=20261230"></script>
+<script>JHFxIntervention.mount(window);</script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

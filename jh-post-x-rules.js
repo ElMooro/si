@@ -535,6 +535,7 @@
       "fusion.html": ["stop","Financial Modeling Prep, Yahoo Finance, TradingView"],
       "future-intel.html": ["stop","TradingView"],
       "futures-research.html": ["stop","Massive (Polygon), Cboe"],
+      "fx-intervention.html": ["stop","Financial Modeling Prep"],
       "fx-matrix.html": ["stop","Financial Modeling Prep"],
       "fx-research.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
       "gf-value.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],

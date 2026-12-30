@@ -1879,6 +1879,18 @@ try {
     await windowShot('19k30-cb-gold');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
+  // ---- Yen interventions (Khalid, Dec 30 14:41 UTC "Keep adding whatever data and tools my system is missing from bloomberg") ----
+  { const href = '/fx-intervention.html';
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes('/fx-intervention.html') ? x : null; }, 60000, 1000);
+    const js = "(function(){if(document.body.getAttribute('data-fi-ready')!=='1')return '';return JSON.stringify({dots:document.querySelectorAll('#fi-line circle[data-fi-day]').length,eps:document.querySelectorAll('#fi-ep tr[data-fi-ep]').length,years:document.querySelectorAll('#fi-years rect[data-fi-y]').length,test:document.querySelectorAll('#fi-test tr[data-fi-t]').length})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('the yen intervention page draws in the app: every day since 1991 on the dollar-yen line, the episodes, yearly bars and the test', !!v && v.dots >= 300 && v.eps >= 40 && v.years >= 15 && v.test === 4, v || (st && st.title));
+    await sleep(1500);
+    await windowShot('19k31-fx-intervention');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
 
 
   // ---- opportunity finder (Khalid, Dec 17 "build all of them", methods 1-7): the menu entry opens the page drawn, S&P 500 first ----
