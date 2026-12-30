@@ -216,6 +216,46 @@ class Bank(unittest.TestCase):
         self.assertEqual(SB.refresh(s3)["added"], 2)
         self.assertEqual(s3.doc(SB.DOC)["rows"][-1], last)
 
+    def test_the_index_as_one_company_knows_only_what_was_out(self):
+        import sharadar_index as SX
+        q = lambda end, out, ni, **k: dict({"reportperiod": end, "datekey": out, "revenue": 1000e6, "netinccmn": ni * 1e6, "equity": 4000e6, "debt": 900e6, "cashneq": 100e6,  # noqa: E731
+                                            "ebitda": 200e6, "fcf": 50e6, "ncfcommon": -30e6, "ncfdiv": -20e6, "gp": 400e6, "opinc": 150e6, "ebit": 150e6, "intexp": 15e6, "capex": -40e6, "ncfo": 90e6}, **k)
+        ends = [("2024-12-31", "2025-02-10"), ("2025-03-31", "2025-05-10"), ("2025-06-30", "2025-08-10"), ("2025-09-30", "2025-11-10"), ("2025-12-31", "2026-02-10")]
+        doc = {"quarters": {e: q(e, o, 100 + 10 * i) for i, (e, o) in enumerate(ends)}, "years": {"2024-12-31": q("2024-12-31", "2025-02-10", 77)}}
+        a = SX.timeline(doc)
+        self.assertEqual(a[0], ["2025-02-10", "2025-05-10", "2025-08-10", "2025-11-10", "2026-02-10"])
+        self.assertEqual((a[1][0]["netinccmn"], a[1][0]["annual"]), (77e6, 1))                                  # one quarter only: the annual report stands in
+        self.assertEqual(a[1][3]["netinccmn"], 460e6)
+        self.assertEqual(a[1][4]["netinccmn"], 500e6)
+        row = lambda d: dict(zip(SX.MCOLS, SX.money_row(d, {"A", "B", "BANK", "NONE"}, {"A": a, "B": a, "BANK": SX.timeline({"quarters": {e: q(e, o, 50) for e, o in ends[:4]}})},  # noqa: E731
+                                                        {"A": 10000.0, "B": 10000.0, "BANK": 2000.0}, {"BANK"})))
+        v = row("2026-02-09")
+        self.assertEqual((v["n"], v["cov"], v["ni"], v["rev"]), (4, 2, 660, 8000))                              # A and B are two classes of one company; nothing of Feb 10 yet
+        self.assertEqual((v["fcfx"], v["pfcfx"], v["ps"], v["pb"]), (200, 50.0, 1.5, 1.5))                      # the bank stays out of free cash flow
+        self.assertEqual((v["evx"], v["bb"], v["loss"]), (13.5, 240, 0))
+        self.assertEqual(row("2026-02-10")["ni"], 700)
+        self.assertEqual(SX.money_row("2024-01-05", {"A"}, {"A": a}, {"A": 1.0}, set())[2], None)
+        self.assertEqual(SX.week_ends(["2026-12-24", "2026-12-28", "2026-12-29", "2026-12-23"]), ["2026-12-24", "2026-12-29"])
+        self.assertEqual(SX.shiller("Date,SP500,Dividend,Earnings,PE10\n2026-12-01,7405.98,,,38.33\n"), [["2026-12", 7405.98, None, None, 38.33]])
+
+    def test_all_time_highs_survive_a_split_and_need_the_whole_history(self):
+        import sharadar_index as SX
+        ix = {c: i for i, c in enumerate(SX.LCOLS)}
+        days = [("2026-01-%02d" % d) for d in range(5, 10)]
+        px = {"NEW": [10, 12, 11, 6.5, 5], "OLD": [10, 12, 13, 14, 3], "LATE": [5, 6, 7, 8, 9]}               # NEW splits 2 for 1 on day 4: 6.5 is a new high
+        docs = [(d, {t: (v[i], v[i], v[i]) for t, v in px.items()}) for i, d in enumerate(days)]
+        mem = {d: frozenset(px) for d in days}
+        st = {"OLD": [100.0, 2.0, 1.0, 0]}
+        rows = SX.levels(docs, mem, st, {"NEW"}, {(days[3], "NEW"): 2.0}, first={"NEW": days[0], "LATE": "2020-01-01"})
+        self.assertEqual([r[ix["ath"]] for r in rows], [0, 1, 0, 1, 0])
+        self.assertEqual([r[ix["atl"]] for r in rows], [0, 0, 0, 0, 0])                                        # 5 after the split is 10 before it, its first price
+        self.assertEqual({r[ix["kn"]] for r in rows}, {1})                                                    # OLD and LATE: whole history not known
+        self.assertEqual(rows[-1][ix["n"]], 3)
+        st2 = {"OLD": [100.0, 2.0, 1.0, 0]}
+        SX.levels(docs[:3], mem, st2, set(), {(days[3], "NEW"): 2.0}, first={"NEW": days[0], "LATE": "2020-01-01"})
+        again = SX.levels(docs, mem, st2, set(), {(days[3], "NEW"): 2.0}, start=days[3], first={"NEW": days[0], "LATE": "2020-01-01"})
+        self.assertEqual([r[ix["ath"]] for r in again], [1, 0])                                                # carried on from the kept state
+
     def test_quarter_ends(self):
         self.assertEqual(E.quarter_ends(date(2026, 12, 24), 2), ["2026-09-30", "2026-06-30"])
         self.assertEqual(E.quarter_ends(date(2027, 1, 2), 2), ["2026-12-31", "2026-09-30"])
