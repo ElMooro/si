@@ -52,7 +52,8 @@ def short(x):
 
 def ask_words(c):
     n = {"spx": "the S&P 500", "dxy": "the dollar index", "gold": "gold", "ndx/spx": "the Nasdaq 100 against the S&P 500", "y10": "the 10-year Treasury yield", "eem": "emerging markets", "btc": "Bitcoin", "oil": "oil", "longbond": "long Treasuries", "jpy": "yen per dollar",
-         "banks/spx": "bank stocks against the S&P 500", "energy/spx": "energy stocks against the S&P 500"}[c["of"]]
+         "banks/spx": "bank stocks against the S&P 500", "energy/spx": "energy stocks against the S&P 500", "small/spx": "small companies against the S&P 500",
+         "abroad": "stocks outside the US", "hsi": "Hong Kong stocks", "silver": "silver"}[c["of"]]
     s = {252: "12 months"}.get(c["n"], SPAN[c["n"]])
     if c["what"].startswith("fall"):
         return "%s falls %s%% or more within %s" % (n, c["what"][4:], s)

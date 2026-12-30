@@ -260,7 +260,40 @@ G3 = [
      "parts": [P("oil", "pct", 1, 126), P("hopes", "chg", 1, 126), P("dxy", "pct", -1, 126)]},
 ]
 ROUND3_BORN = "2026-12-29"
-ALL = G + G2 + G3
+# the fourth round, Dec 30 2026: signs and causes he comes back to that no indicator measured yet, written whole before any was tested
+G4 = [
+    {"id": "exodus", "name": "The world is sold for cash", "kind": "danger", "how": "all", "from": ["dollar up & foreign_stocks down = warning", "dollar up & foreign_stocks down & yen up = warning", "dollar up & yen up = warning"],
+     "idea": "When stocks outside the US fall while the dollar and the yen both rise, money is running home everywhere at once.",
+     "parts": [P("abroad", "pct", -1, 63), P("dxy", "pct", 1, 63), P("jpy", "pct", -1, 63)]},
+    {"id": "drainsmall", "name": "Deposits leave, small names sink", "kind": "danger", "how": "all", "from": ["bank_deposits down & small_caps down & sp500 up = warning"],
+     "idea": "Money leaving the banks hits small companies first. The S&P 500 near its high hides it.",
+     "parts": [P("deposits", "pct", -1, 126), P("small/spx", "pct", -1, 126), P("spx", "off_high", 1, 252)]},
+    {"id": "dearmoney", "name": "Money gets dear twice", "kind": "danger", "how": "all", "from": ["junk_spread up & swap_spreads down & yield_10y up = warning", "junk_spread up & yield_10y up > small_caps down"],
+     "idea": "Usually yields fall when company spreads widen. When both climb together, every borrower pays more and nothing cushions stocks.",
+     "parts": [P("baa", "chg", 1, 63), P("y10", "chg", 1, 63)]},
+    {"id": "chinayen", "name": "China down, yen up", "kind": "danger", "how": "all", "from": ["china_stocks down & yen up = warning", "yen up > china_stocks down"],
+     "idea": "Chinese stocks falling while the yen rises is Asia paying back borrowed money.",
+     "parts": [P("hsi", "pct", -1, 63), P("jpy", "pct", -1, 63)]},
+    {"id": "boldlead", "name": "Bold stocks lead a busy economy", "kind": "chance", "how": "avg", "from": ["cyclicals_defensives up & industrial_output up = good", "cyclicals_defensives up & growth up = good"],
+     "idea": "Shoppers' stocks beating the dull ones while factories get busier says the growth is real.",
+     "parts": [P("cyclical/staples", "pct", 1, 126), P("output", "level", 1)]},
+    {"id": "smallwind", "name": "Tailwind for small companies", "kind": "chance", "how": "avg", "ask": UP6("small/spx"), "from": ["dollar up > small_caps down", "yield_10y up > small_caps down", "net_liquidity down > small_caps down", "financial_conditions down > small_caps up"],
+     "idea": "Small companies live on borrowed money: they beat the index when the dollar and yields fall, spreads narrow and the Fed's money grows.",
+     "parts": [P("dxy", "pct", -1, 126), P("y10", "chg", -1, 126), P("baa", "chg", -1, 126), P("netliq", "pct", 1, 126)]},
+    {"id": "abroadwind", "name": "Tailwind for the rest of the world", "kind": "chance", "how": "avg", "ask": UP6("abroad"), "from": ["dollar up > foreign_stocks down", "net_liquidity up > foreign_stocks up", "fed_rate up > foreign_stocks down", "vix up > foreign_stocks down"],
+     "idea": "Stocks outside the US rise when the dollar falls, the Fed eases, its money grows and nobody is scared.",
+     "parts": [P("dxy", "pct", -1, 126), P("netliq", "pct", 1, 126), P("y2", "chg", -1, 126), P("vix", "level", -1)]},
+    {"id": "chinawind", "name": "Tailwind for China", "kind": "chance", "how": "avg", "ask": UP6("hsi"), "from": ["dollar up > china_stocks down", "dollar up > hong_kong down", "yen up > china_stocks down", "dollar up & yuan down > china_stocks down"],
+     "idea": "Hong Kong and China rise when the dollar falls, the yuan firms and the yen stays weak.",
+     "parts": [P("dxy", "pct", -1, 126), P("cny", "pct", -1, 126), P("jpy", "pct", 1, 126)]},
+    {"id": "silverwind", "name": "Silver follows gold", "kind": "chance", "how": "avg", "ask": UP6("silver"), "from": ["gold up > silver up", "dollar down & yield_3m down > silver up", "gold up > silver up soon"],
+     "idea": "Silver runs after gold has started, with a falling dollar and falling short yields behind it.",
+     "parts": [P("gold", "pct", 1, 126), P("dxy", "pct", -1, 126), P("y3m", "chg", -1, 126)]},
+]
+ROUND4_BORN = "2026-12-30"
+ALL = G + G2 + G3 + G4
 # tested on Dec 29 2026, once each, and left off the chart: no edge in one or both periods. Their questions stay in the count.
 LEFT_OUT = {"repoalarm", "orders", "mainstreet", "jobtrend", "heavy", "flush", "leading", "slowsqueeze", "goldbeats", "doorshut", "shrinking", "growthup", "laterush", "oiltide", "bondfuel", "bankwind", "energywind",
-            "hawk", "coolstrong", "yenpull"}
+            "hawk", "coolstrong", "yenpull",
+            # and the nine of Dec 30 2026, all without an edge in both periods
+            "exodus", "drainsmall", "dearmoney", "chinayen", "boldlead", "smallwind", "abroadwind", "chinawind", "silverwind"}
