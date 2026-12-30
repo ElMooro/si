@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / "aws" / "ops"))
 from ops_report import report  # noqa: E402
 
 FN = "justhodl-beige-book"
-SINCE = datetime(2026, 12, 30, 15, 40, tzinfo=timezone.utc)
+SINCE = datetime(2026, 12, 30, 15, 28, tzinfo=timezone.utc)
 
 with report("ops_15090_beige_first") as r:
     import boto3
