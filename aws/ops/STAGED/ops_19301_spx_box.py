@@ -82,9 +82,11 @@ with report("ops_19301_spx_box") as r:
             eng = eng.replace(old, new)
     else:
         check("jh-chart-spx.js" in p8040.get("/jh-chart-ai-desk.js?n=%d" % time.time()), "the live chart loads the box")
-        here = (ROOT / "jh-chart-engine.js").read_text()
+        here = re.sub(r"\?v=[\w.]+", "?v=", (ROOT / "jh-chart-engine.js").read_text())                      # the site's build stamps ?v= with a content hash
+        eng_raw, eng = eng, re.sub(r"\?v=[\w.]+", "?v=", eng)
         at = next((i for i, (x, y) in enumerate(zip(eng, here)) if x != y), None) if eng != here else -1
         check(eng == here, "the live engine is the one in the repository (first difference at %s of %d / %d: live %r)" % (at, len(eng), len(here), eng[at:at + 60] if at and at > 0 else ""))
+        eng = eng_raw
     box_js = pre["spx"] if preview else ""
     IDS = re.findall(r'\{id:"(sp\w+)"[^}]*k:"spxb"', eng)
 
