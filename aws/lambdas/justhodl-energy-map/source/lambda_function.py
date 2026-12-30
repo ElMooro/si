@@ -26,7 +26,7 @@ import em_build as B
 import em_geo as G
 
 ENGINE = "justhodl-energy-map"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/energy-map.json"
 STATE = "energy-map-bank/v1/_state.json"
@@ -79,7 +79,8 @@ def fetch(url, timeout=90, tries=3):
     last = None
     for k in range(tries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            # EIA's gateway answers 403 to a named client even with a good key (eia-energy-agent, ops 15021): ask with urllib's own name there
+            req = urllib.request.Request(url, headers={} if "://api.eia.gov/" in url else {"User-Agent": UA})
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return r.read()
         except Exception as e:  # noqa: BLE001
