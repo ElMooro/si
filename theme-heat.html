@@ -85,8 +85,8 @@ a{color:var(--acc)}
 @media (max-width:760px){.container{padding:16px 12px 50px}h1{font-size:18px}.pm-grid2{grid-template-columns:1fr}.pm-tile .big{font-size:20px}}
 .th-tm{position:relative;width:100%;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#050505}
 .th-cell{position:absolute;box-sizing:border-box;border:1px solid #000;overflow:hidden;cursor:pointer;padding:3px 5px;color:#fff;font:11px/1.25 var(--mono)}
-.th-cell b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
-.th-cell i{font-style:normal;opacity:.9;text-shadow:0 1px 2px #000}
+.th-cell b{display:-webkit-box;-webkit-box-orient:vertical;font-weight:600;line-height:1.2;white-space:normal;overflow:hidden;overflow-wrap:break-word;hyphens:auto;text-shadow:0 1px 2px #000}
+.th-cell i{display:block;font-style:normal;line-height:1.2;opacity:.9;text-shadow:0 1px 2px #000}
 .th-cell:hover{outline:2px solid var(--acc);z-index:2}
 .th-bench{background:#16130a;border:1px solid #3a2f10;border-radius:6px;padding:7px 10px;margin:0 0 8px;font-size:12.5px;color:var(--mute)}
 .th-bench b{color:var(--acc)}
@@ -98,6 +98,32 @@ a{color:var(--acc)}
 .pm-tbl th[data-sort]{cursor:pointer}
 .th-legend{display:flex;align-items:center;gap:8px;font:11px var(--mono);color:var(--dim);margin:6px 0}
 .th-legend span{display:inline-block;width:160px;height:8px;border-radius:4px;background:linear-gradient(90deg,rgb(185,28,28),rgb(38,38,38),rgb(22,163,74))}
+.thm-back{position:fixed;inset:0;z-index:2147482000;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:14px}
+.thm-pop{width:min(1320px,100%);max-height:calc(100vh - 28px);display:flex;flex-direction:column;background:#070707;border:1px solid var(--line2);border-top:3px solid var(--acc);border-radius:10px;overflow:hidden;box-shadow:0 20px 60px #000}
+.thm-top{display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--line)}
+.thm-title{flex:1;min-width:0;font:600 16px var(--mono);color:var(--acc)}
+.thm-top .pm-btn{margin:0}
+.thm-x{all:unset;cursor:pointer;font-size:26px;line-height:1;color:var(--txt);padding:4px 10px;border-radius:6px}.thm-x:hover,.thm-x:focus-visible{background:#1c1c1c}
+.thm-body{overflow-y:auto;overscroll-behavior:contain;padding:8px 14px 14px}
+.thm-chips{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:6px 0}
+.thm-chips .pm-seg button{padding:4px 11px;font-size:12px}
+.thm-asof{color:var(--mute);font-size:12.5px;margin:4px 0 2px}
+.thm-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.thm-h{font:600 12.5px var(--mono);letter-spacing:.4px;color:var(--txt);margin:14px 0 6px}.thm-h.up{color:var(--up)}.thm-h.down{color:var(--down)}.thm-h span{color:var(--dim);font-weight:400}
+.thm-t{font-size:12px}.thm-t td,.thm-t th{padding:4px 6px}.thm-t th{letter-spacing:.3px}.thm-t th.num{text-align:right}
+.thm-t th[data-thm-win]{cursor:pointer}.thm-t th.on{color:var(--acc)}.thm-t td.on{background:#141414;font-weight:600}
+.thm-t td small{display:block;color:var(--dim);font-size:10px;line-height:1.1;font-weight:400}
+.thm-t .thm-n{color:var(--dim);font-size:11px;display:inline-block;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.thm-two .thm-n{max-width:112px}
+.thm-hot .thm-n{max-width:190px}
+.thm-tags{white-space:normal!important;min-width:230px}
+.thm-tag{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--mute);border:1px solid var(--line2);border-radius:10px;padding:0 7px 0 0;margin:1px 4px 1px 0}.thm-tag:hover{border-color:var(--acc);color:var(--txt)}
+.thm-tag i{font:600 10.5px var(--mono);color:#fff;border-radius:10px 0 0 10px;padding:2px 5px}
+.thm-grp,.thm-grp2{cursor:pointer}.thm-grp2:hover td{background:#111}
+.thm-v{margin:10px 0}
+@media (max-width:1000px){.thm-two{grid-template-columns:minmax(0,1fr);gap:0}}
+@media (max-width:760px){.thm-back{padding:0;align-items:flex-end}.thm-pop{max-height:92vh;border-radius:14px 14px 0 0}.thm-top{padding:8px 12px;gap:8px}.thm-title{font-size:14px}.thm-body{padding:6px 10px calc(18px + env(safe-area-inset-bottom))}
+.thm-t td.nm,.thm-t th:first-child{position:sticky;left:0;background:#0b0b0b;z-index:1}.thm-hot th:first-child,.thm-hot td:first-child{position:static}.thm-t tr.bench td.nm{background:#16130a}.thm-t .thm-n,.thm-hot .thm-n{display:block;max-width:92px}.thm-t td,.thm-t th{padding:4px 5px}.thm-chips .pm-seg button{padding:6px 10px}}
 select{background:#0b0b0b;color:var(--txt);border:1px solid var(--line2);border-radius:4px;font:11px var(--mono);padding:2px 6px}
 </style>
 </head>
@@ -113,11 +139,13 @@ select{background:#0b0b0b;color:var(--txt);border:1px solid var(--line2);border-
   <section id="s-map" data-jh-sec="2"><h2>Theme heat map <span class="sub pm-seg"><button data-th-mode="heat" class="on">Heat</button><button data-th-mode="momentum">Momentum</button><button data-th-mode="attention">Attention</button><button data-th-mode="inflows">Inflows</button><button data-th-mode="change">Heat change</button><button data-th-mode="year">Change on a year</button></span></h2>
     <div class="pm-seg" style="margin-bottom:8px"><button data-th-kind="theme" class="on">Themes</button><button data-th-kind="assets">Themes and assets</button><button data-th-kind="all">With S&amp;P 500 sectors</button></div>
     <div id="th-map-bench"></div><div id="th-map"></div>
-    <div class="th-legend">cold <span></span> hot &middot; press a tile for the theme's history, funds and stocks</div></section>
+    <div class="th-legend">cold <span></span> hot &middot; press a tile for its biggest winners and losers, in stocks and funds</div></section>
+  <section id="s-hot" data-jh-sec="9"><h2>Hottest stocks <span class="sub">from the hottest themes to their stocks, and from the hottest stocks to their themes; S&amp;P 500 first</span></h2><div id="th-hot"><p class="pm-note">Loading&hellip;</p></div></section>
   <section id="s-themes" data-jh-sec="3"><h2>Every theme, hottest first <span class="sub">S&amp;P 500 pinned on top; press a column to sort, a theme for its detail</span></h2><div id="th-themes"></div></section>
   <section id="s-theme" data-jh-sec="4"><h2><span id="th-d-title">Theme</span> <span class="sub pm-seg"><select id="th-d-sel" aria-label="Theme"></select><button data-th-chart="level" class="on">Against the S&amp;P 500</button><button data-th-chart="yoy">Change on a year</button><button data-th-chart="heat">Heat since 1996</button><button data-th-chart="heatyoy">Heat change on a year</button><button data-th-chart="attn">Attention</button></span></h2>
     <div id="th-d-chart" class="pm-chart"></div>
     <p class="pm-note">The shaded years are before the theme's first fund listed: a fixed basket of today's best-known names in the theme stands in, so those years carry survivorship (companies that failed are not in it). Heat history uses price and trading volume only (there is no inflow history that far back).</p>
+    <h3 class="pm-sub">Its biggest winners and losers</h3><div id="th-d-moves"></div>
     <h3 class="pm-sub">Its funds</h3><div id="th-d-etfs"></div>
     <h3 class="pm-sub">Its stocks, hottest first</h3><div id="th-d-stocks"></div></section>
   <section id="s-etfs" data-jh-sec="5"><h2>Theme fund heat map <span class="sub">size = assets, colour = the mode chosen above; S&amp;P 500 pinned on top of the table</span></h2>
@@ -137,12 +165,15 @@ select{background:#0b0b0b;color:var(--txt);border:1px solid var(--line2);border-
       <li><b>Inflows</b>: net creations into the theme's funds over the last 20 and 60 sessions (change in shares outstanding times NAV, from the issuers' own files, ETF Global and FMP) as a share of the funds' assets.</li>
       <li><b>State</b>: hot (75 and up), warm (55-75), neutral, cold (under 35); "heating" or "cooling" when heat moved 5 points or more in a month.</li>
       <li>Fund flows cover funds whose issuers publish shares outstanding daily or that FMP carries; a theme with no flow reading has its heat from momentum and attention alone (weights renormalised).</li>
+      <li><b>Winners and losers</b>: every US-listed stock the theme's funds hold plus its best-known names, by the change in price over 1, 5, 21, 63 and 252 sessions, on closes adjusted for splits. Each change is held against a second price source every day; where the two disagree the figure is left blank.</li>
+      <li><b>Money in and out</b>: a fund's is real (shares created minus redeemed, times its price). A stock has none, so three readings stand in: the money that came into the funds holding it times its weight, an estimate of buying against selling pressure from where it closed in each day's range, and what small investors are doing in Nasdaq's retail tracker.</li>
       <li>Past results do not promise future ones.</li>
     </ul>
     <p class="pm-note">Sources: daily prices and volume from the JustHodl warehouse (the same bars the chart draws; Yahoo Finance for the S&amp;P 500 index), fund shares outstanding, NAV and holdings from the issuers, ETF Global and FMP through JustHodl's ETF universe, Wikipedia page views from the Wikimedia REST API.</p></section>
 </div>
 <script src="/jh-strict-note.js?v=20261223"></script>
-<script src="/jh-theme-heat.js?v=20261223"></script>
+<script src="/jh-theme-moves.js?v=20261230"></script>
+<script src="/jh-theme-heat.js?v=20261230"></script>
 <script>
   (function () { if (window.JHThemeHeat) window.JHThemeHeat.mount(window); })();
 </script>

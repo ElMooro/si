@@ -334,6 +334,7 @@
     { id: "THMAP", n: "Theme heat map · every theme by heat, momentum, attention or inflows", g: "Ideas & discovery", href: "/theme-heat.html#s-map" },
     { id: "THETF", n: "Theme fund heat map · theme ETFs ranked by heat and inflows", g: "Ideas & discovery", href: "/theme-heat.html#s-etfs" },
     { id: "THSTK", n: "Theme stock heat map · the stocks of the hottest themes ranked", g: "Ideas & discovery", href: "/theme-heat.html#s-stocks" },
+    { id: "THHOT", n: "Hottest stocks · the hottest themes' hottest stocks, and the market's hottest stocks with their themes, with money in and out", g: "Ideas & discovery", href: "/theme-heat.html#s-hot" },
     { id: "THREC", n: "Hottest themes record · the hottest five themes against the average since 1996", g: "Ideas & discovery", href: "/theme-heat.html#s-record" },
     { id: "DECENG", n: "Every engine on a topic · ranked by importance and graded A to F from its tested record", g: "Ideas & discovery", href: "/decisions.html#s-engines" },
     { id: "DECHIS", n: "Final decisions since 1996 · each topic's score against the market, change on a year", g: "Ideas & discovery", href: "/decisions.html#s-history" },

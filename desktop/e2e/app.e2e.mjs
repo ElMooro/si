@@ -1284,6 +1284,16 @@ try {
     check('Hottest themes heat maps draw in the app with the S&P 500 first', !!v && v.bench && v.themes >= 40 && v.tiles >= 40 && v.etf >= 40 && v.stock >= 40, v || (st && st.title));
     await sleep(2000);
     await windowShot('19h-theme-heat');
+    // a press on a tile opens the theme's winners and losers over the map, S&P 500 first; the Hottest stocks section works both ways (Khalid, Dec 30)
+    const pressJs = "(function(){if(document.body.getAttribute('data-thm-ready')!=='1')return '';document.getElementById('s-map').scrollIntoView({block:'start'});var c=document.querySelector(\"#th-map .th-cell[data-key='retail']\");if(!c)return '';if(!document.querySelector('.thm-pop'))c.click();var p=document.querySelector('.thm-pop');if(!p)return '';var b=p.getBoundingClientRect(),t=[].slice.call(p.querySelectorAll('table'));return JSON.stringify({title:p.querySelector('.thm-title').textContent,lists:t.length,top:t.every(function(x){return /S&P 500/.test(x.querySelector('tbody tr').textContent)}),rows:t.map(function(x){return x.querySelectorAll('tbody tr').length}),fits:b.left>=0&&b.right<=innerWidth+1&&b.top>=0&&b.bottom<=innerHeight+1,hot:document.querySelectorAll('#th-hot table').length})})()";
+    const pg = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, pressJs]).catch(() => ''), 60000, 1500) : '';
+    const pv = pg ? JSON.parse(pg) : null;
+    check('A press on a theme tile opens its winners and losers in the app, S&P 500 first', !!pv && /Retail/.test(pv.title) && pv.lists === 3 && pv.top && pv.fits && pv.rows[0] > 5 && pv.rows[1] > 5 && pv.hot === 3, pv);
+    await sleep(1200);
+    await windowShot('19h2-theme-press');
+    if (st) await T((t, a) => t.execInTab(a[0], a[1]), [st.id, "(function(){var x=document.querySelector('[data-thm-close]');if(x)x.click();document.getElementById('s-hot').scrollIntoView({block:'start'});return 1})()"]).catch(() => {});
+    await sleep(1500);
+    await windowShot('19h3-hottest-stocks');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
   // ---- live scorecard (Khalid, 2026-12-21 22:02 UTC "Build all three"): every pick and final decision against the S&P 500, S&P 500 first ----

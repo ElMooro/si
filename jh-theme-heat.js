@@ -1,11 +1,13 @@
-/* jh-theme-heat.js 1.0.0 - the hottest themes desk (/theme-heat.html).
+/* jh-theme-heat.js 1.1.0 - the hottest themes desk (/theme-heat.html).
  * Khalid, 2026-12-21: "pick the hottest theme and etf thats gaining momentum and atrraction and huge etf inflows ... a hearmap
  * that would rank the etfs and stocks based on that".
  * Reads data/theme-heat.json, /history.json, /etfs.json and /stocks.json (justhodl-theme-heat). S&P 500 first in every list,
- * hottest next; every chart has a change-on-a-year view and history from 1996. */
+ * hottest next; every chart has a change-on-a-year view and history from 1996.
+ * 1.1.0 (2026-12-30): a press on a theme tile opens its winners and losers over the map (jh-theme-moves.js) and still fills section 4; tile
+ * names wrap instead of being cut; the colour key is drawn with the tiles' own colours. */
 (function (root) {
   "use strict";
-  var VERSION = "1.0.0";
+  var VERSION = "1.1.0";
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/'/g, "&#39;").replace(/"/g, "&quot;"); }
@@ -87,6 +89,23 @@
     year: { label: "Return on a year vs S&P 500", val: function (r) { return num(get(r, "ret.12m")) && num(r._spx12) ? (1 + r.ret["12m"] / 100) / (1 + r._spx12 / 100) * 100 - 100 : null; }, color: function (v) { return divColor(v, 40); }, fmt: function (v) { return pct(v, 0); } }
   };
 
+  // the biggest type and the lines a name needs to stand whole in a tile; the figure under it only where both fit
+  function fitLabel(text, w, h) {
+    var words = String(text || "").split(/[\s]+/), longest = Math.max.apply(null, words.map(function (x) { return x.length; }));
+    for (var fs = w > 150 && h > 70 ? 13 : 11; fs >= 8; fs--) {
+      var per = Math.floor((w - 8) / (fs * 0.605)), lh = fs * 1.2, lines = 1, at = 0;
+      if (per < Math.min(longest, 5)) continue;
+      words.forEach(function (x) {
+        if (at && at + 1 + x.length > per) { lines++; at = 0; }
+        var L = x.length; while (L > per) { lines++; L -= per - 1; }
+        at += (at ? 1 : 0) + L;
+      });
+      if ((longest <= per || fs === 8) && lines * lh <= h - 5) return { fs: fs, lines: lines, val: (lines + 1) * lh <= h - 5 };
+    }
+    var n = Math.floor((h - 4) / 9.6);
+    return w > 26 && n > 0 ? { fs: 8, lines: n, val: false } : null;
+  }
+
   function treemapHtml(rows, opts) {
     opts = opts || {};
     var W = opts.w || 1000, H = opts.h || 520, mode = MODES[opts.mode || "heat"] || MODES.heat;
@@ -95,10 +114,9 @@
     var cells = squarify(items, 0, 0, W, H);
     var html = "<div class='th-tm' style='height:" + H + "px' data-th-map='" + esc(opts.id || "") + "'>";
     cells.forEach(function (c) {
-      var r = c.item.r, v = mode.val(r), big = c.w > 70 && c.h > 38;
-      var key = r.id || r.t, lbl = opts.label(r);
+      var r = c.item.r, v = mode.val(r), key = r.id || r.t, lbl = opts.label(r), fit = fitLabel(lbl, c.w, c.h);
       html += "<div class='th-cell' data-key='" + esc(key) + "' style='left:" + (100 * c.x / W).toFixed(3) + "%;top:" + (100 * c.y / H).toFixed(3) + "%;width:" + (100 * c.w / W).toFixed(3) + "%;height:" + (100 * c.h / H).toFixed(3) + "%;background:" + mode.color(v) + "' title='" + esc(opts.title(r) + " \u00b7 " + mode.label + " " + String(mode.fmt(v)).replace(/&[a-z]+;/g, "-")) + "'>" +
-        (c.w > 34 && c.h > 18 ? "<b>" + esc(lbl) + "</b>" + (big ? "<i>" + mode.fmt(v) + "</i>" : "") : "") + "</div>";
+        (fit ? "<b style='font-size:" + fit.fs + "px;-webkit-line-clamp:" + fit.lines + "'>" + esc(lbl) + "</b>" + (fit.val ? "<i style='font-size:" + fit.fs + "px'>" + mode.fmt(v) + "</i>" : "") : "") + "</div>";
     });
     return html + "</div>";
   }
@@ -291,6 +309,7 @@
       (doc.themes || []).forEach(function (r) { r._spx12 = spx12; });
       $("th-status").innerHTML = "<b>" + esc(doc.summary || "") + "</b> As of " + esc(doc.as_of) + ". Heat = momentum " + Math.round(100 * (doc.weights.momentum || 0)) + "% + attention " + Math.round(100 * (doc.weights.attention || 0)) + "% + inflows " + Math.round(100 * (doc.weights.inflows || 0)) + "%, each ranked 0-100 against every theme.";
       $("th-today").innerHTML = todayHtml(doc);
+      [].forEach.call(d.querySelectorAll(".th-legend span"), function (x) { x.style.background = "linear-gradient(90deg," + heatColor(0) + "," + heatColor(50) + "," + heatColor(100) + ")"; });
       drawMap(); drawThemes(); drawEtfs(); drawStocks(); drawRecord();
       $("th-record").innerHTML = recordHtml(doc);
       openTheme(state.theme || ((doc.themes || []).filter(function (r) { return r.kind === "theme"; })[0] || {}).id);
@@ -298,7 +317,7 @@
     }
     function drawMap() {
       var rows = visibleThemes();
-      var w = ($("th-map").clientWidth || 1000), h = w < 600 ? 520 : 480;
+      var w = ($("th-map").clientWidth || 1000), h = w < 600 ? 680 : 480;
       $("th-map").innerHTML = treemapHtml(rows, { id: "themes", mode: state.mapMode, w: w, h: h, size: function (r) { return Math.max(r.aum || 0, 2e8); }, label: function (r) { return r.name; }, title: function (r) { return r.name + " \u00b7 heat " + (num(r.heat) ? r.heat.toFixed(0) : "-") + " \u00b7 " + (r.state || ""); } });
       var b = state.doc.benchmark || {};
       $("th-map-bench").innerHTML = "<div class='th-bench'><b>S&amp;P 500</b> 1 month " + pct(get(b, "ret.1m")) + " \u00b7 3 months " + pct(get(b, "ret.3m")) + " \u00b7 12 months " + pct(get(b, "ret.12m")) + " \u00b7 index funds " + usd(get(b, "flows.w20")) + " in 20 days. Tiles: size = fund assets, colour = " + esc(MODES[state.mapMode].label.toLowerCase()) + " (green hot, red cold); hottest at the top left.</div>";
@@ -347,6 +366,7 @@
       $("th-d-title").innerHTML = esc(r.name) + " <span class='pm-dim'>heat " + (num(r.heat) ? r.heat.toFixed(0) : "&ndash;") + " \u00b7 " + esc(r.state || "") + (h.fund_from ? " \u00b7 funds from " + esc(h.fund_from) + ", basket before (survivorship)" : "") + "</span>";
       var sel = $("th-d-sel"); if (sel && sel.value !== id) sel.value = id;
       drawThemeChart(r, h);
+      if (moves) moves.theme(id, state.doc);
       var etfs = ((state.etfs && state.etfs.etfs) || []).filter(function (e) { return e.theme === id; });
       var stocks = ((state.stocks && state.stocks.stocks) || []).filter(function (s) { return (s.themes || []).indexOf(id) >= 0; });
       $("th-d-etfs").innerHTML = etfs.length ? etfsHtml(state.doc.benchmark, etfs, null, 0) : "<p class='pm-note'>No fund rows.</p>";
@@ -373,6 +393,8 @@
         drawChart(el, [{ name: r.name, color: "#22c55e", pts: line.map(function (p) { return [ymTime(p[0]), p[1] / lb * 100]; }), width: 2 }, { name: "S&P 500", color: "#F0B429", pts: spx.map(function (p) { return [ymTime(p[0]), p[1] / base * 100]; }) }], { log: true, fmt: function (v) { return v.toFixed(0); }, bands: bands });
       }
     }
+    var moves = win.JHThemeMoves ? win.JHThemeMoves.mount(win, api) : null;
+    if (moves) win.JHThemeMoves.onOpen = openTheme;
     // controls
     d.addEventListener("click", function (ev) {
       var t = ev.target.closest ? ev.target : null; if (!t) return;
@@ -382,7 +404,7 @@
       b = t.closest("[data-th-rec]"); if (b) { state.rec = b.getAttribute("data-th-rec"); seg(b); drawRecord(); return; }
       b = t.closest(".th-cell"); if (b) {
         var key = b.getAttribute("data-key"), map = b.parentNode.getAttribute("data-th-map");
-        if (map === "themes") { openTheme(key); scrollTo("s-theme"); }
+        if (map === "themes") { openTheme(key); if (moves) moves.open(key, ev); else scrollTo("s-theme"); }
         else if (map === "etfs") { var e = ((state.etfs && state.etfs.etfs) || []).filter(function (x) { return x.t === key; })[0]; if (e) { openTheme(e.theme); scrollTo("s-theme"); } }
         else if (map === "stocks") goSym(key);
         return;
@@ -421,7 +443,7 @@
     fill();
   }
 
-  var api = { VERSION: VERSION, mount: mount, esc: esc, pct: pct, usd: usd, heatColor: heatColor, squarify: squarify, treemapHtml: treemapHtml, themesHtml: themesHtml, etfsHtml: etfsHtml, stocksHtml: stocksHtml, todayHtml: todayHtml, recordHtml: recordHtml, sortRows: sortRows, yoy: yoy, yoyDiff: yoyDiff, cumul: cumul, MODES: MODES };
+  var api = { VERSION: VERSION, mount: mount, esc: esc, pct: pct, usd: usd, heatColor: heatColor, squarify: squarify, fitLabel: fitLabel, treemapHtml: treemapHtml, themesHtml: themesHtml, etfsHtml: etfsHtml, stocksHtml: stocksHtml, todayHtml: todayHtml, recordHtml: recordHtml, sortRows: sortRows, yoy: yoy, yoyDiff: yoyDiff, cumul: cumul, MODES: MODES };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.JHThemeHeat = api;
 })(typeof window !== "undefined" ? window : globalThis);
