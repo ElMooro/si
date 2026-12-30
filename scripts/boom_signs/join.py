@@ -33,6 +33,7 @@ ALL = {
                                       "own:gross_margin_chg": 1, "own:op_margin_chg": 1, "now:rnd_yoy": 1, "own:rnd_yoy": 1, "now:breadth_profit": 1, "own:breadth_profit": 1, "now:sales_yield": 1, "own:sales_yield": 1}),
     "stocks": dict(FAMILY["stocks"], **{"now:return_4y_before": -1}),
 }
+ALL["sales"].update({"now:hiring_yoy": 1, "own:hiring_yoy": 1, "now:hiring_turn": 1, "own:hiring_turn": 1, "now:insiders_buying": 1})
 
 
 def ranks(X):

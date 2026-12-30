@@ -66,7 +66,7 @@ def months_after(score, T, ret, sp, sign, since):
     return last
 
 
-def signs_table(T, X, ret, sp, M):
+def signs_table(T, X, ret, sp, M, kept):
     """every sign alone, on the years to 2010 and since: link, hits and how far ahead"""
     rows = []
     dirs = {k: (d, f) for f, q in J.ALL.items() for k, d in q.items()}
@@ -82,7 +82,7 @@ def signs_table(T, X, ret, sp, M):
         y = q[12]["since"]
         both = a["months"] and b["months"] and a["t"] >= 1 and b["t"] >= 2
         new = b["months"] and b["t"] >= 2 and not both
-        rows.append({"k": k, "n": name, "w": (T_.SIGN.get(k) or (0, None))[1], "f": f, "used": used, "dir": d, "then": [r3(a["ic"]), r3(a["t"], 1)] if a["months"] else None, "since": [r3(b["ic"]), r3(b["t"], 1)] if b["months"] else None,
+        rows.append({"k": k, "n": name, "w": (T_.SIGN.get(k) or (0, None))[1], "f": f, "used": used, "on": bool(used and kept[k][-1]), "dir": d, "then": [r3(a["ic"]), r3(a["t"], 1)] if a["months"] else None, "since": [r3(b["ic"]), r3(b["t"], 1)] if b["months"] else None,
                      "boom": [r3(y["up"]), r3(y["b_up"])] if y["months"] else None, "bust": [r3(y["dn"]), r3(y["b_dn"])] if y["months"] else None,
                      "ahead": months_after(X[k], T, ret, sp, d, "2003-01"), "n_ind": int(b["n"] or 0) if b["months"] else 0, "v": "both" if both else "since" if new else "no"})
     return sorted(rows, key=lambda x: ({"both": 0, "since": 1, "no": 2}[x["v"]], -((x["since"] or [0, 0])[1] or 0)))
@@ -105,15 +105,17 @@ def main(log=print):
     z = Z.load()
     X.update({"now:" + k: v for k, v in Z.by_industry(z, b["inds"]).items()})
     M, inds, ret, sp = [str(x) for x in b["months"]], [str(x) for x in b["inds"]], b["ret"].astype(float), b["sp"].astype(float)
-    R = {k: J.ranks(X[k]) for q in J.FAMILY.values() for k in q}
-    score = J.plain(R)
-    fam = {f: J.plain(R, {f: q}, need=1) for f, q in J.FAMILY.items()}
     n = len(M) - 1                                           # the last row is the month under way
+    T = Y.Test(M[:n], ret[:n], sp[:n])                       # whole months only
+    RA = {k: J.ranks(X[k]) for q in J.ALL.values() for k in q}
+    R = {k: RA[k] for q in J.FAMILY.values() for k in q}
+    kept = {k: (lambda v: np.r_[v, v[-1]])(J.record_so_far(T, X[k][:n], d)) for q in J.ALL.values() for k, d in q.items()}      # a sign counts only while its own record to that day supports it
+    score = J.plain(R, need=2, keep=kept)
+    fam = {f: J.plain(R, {f: q}, need=1, keep=kept) for f, q in J.FAMILY.items()}
     log("scored %d industries, %.0f s" % (int(np.isfinite(score[-1]).sum()), time.time() - t0))
 
     # ---- held against history: whole months only
     cut = lambda a: a[:n]  # noqa: E731
-    T = Y.Test(M[:n], cut(ret), cut(sp))
     sc = np.where(np.array(M[:n])[:, None] >= "2003-01", cut(score), np.nan)
     end = M[n - 1]
     joined = {str(h): {e: {k: r3(v) for k, v in q.items()} for e, q in T.sums(sc, h).items()} for h in Y.HOR}
@@ -122,10 +124,11 @@ def main(log=print):
     for e, (a, q) in {"all": ("2003-01", end), "then": ("2003-01", "2010-12"), "since": ("2011-01", end)}.items():
         own[e] = {"best": spread_doc(J.owned(sc, cut(ret), cut(sp), M[:n], a, q, cost=COST, stay=30, years=e == "all")), "worst": spread_doc(J.owned(sc, cut(ret), cut(sp), M[:n], a, q, low=True, years=e == "all"))}
     real, slid, _, shuf, _ = J.luck(T, sc)
-    every = J.plain({k: J.ranks(X[k][:n]) for q in J.ALL.values() for k in q}, J.ALL)
-    ev = T.sums(np.where(np.array(M[:n])[:, None] >= "2003-01", every, np.nan), 6)["since"]
-    rec = {"schema": 1, "as_of": end, "signs": signs_table(T, {k: v[:n] for k, v in X.items()}, cut(ret), cut(sp), M), "joined": joined, "whole": lst(whole), "own": own, "luck": [r3(real), r3(slid), r3(shuf)],
-           "every_sign": [r3(ev["ic"]), r3(ev["t"], 1)], "ahead": [[k, r3(a), r3(t, 1)] for k, a, t in J.ahead(T, sc, cut(ret), cut(sp), upto=18)],
+    every = np.where(np.array(M[:n])[:, None] >= "2003-01", J.plain(RA, J.ALL, need=2, keep=kept)[:n], np.nan)       # the same with every sign ever tried let in: what the choice of signs is worth
+    ev = T.sums(every, 6)["since"]
+    evo = [J.owned(every, cut(ret), cut(sp), M[:n], "2011-01", end, low=w, cost=0 if w else COST, stay=None if w else 30) for w in (False, True)]
+    rec = {"schema": 1, "as_of": end, "signs": signs_table(T, {k: v[:n] for k, v in X.items()}, cut(ret), cut(sp), M, kept), "joined": joined, "whole": lst(whole), "own": own, "luck": [r3(real), r3(slid), r3(shuf)],
+           "every_sign": {"link": r3(ev["ic"]), "t": r3(ev["t"], 1), "tried": len(kept), "best": [r3(evo[0]["year"]), r3(evo[0]["t"], 1)], "worst": [r3(evo[1]["year"]), r3(evo[1]["t"], 1)]}, "ahead": [[k, r3(a), r3(t, 1)] for k, a, t in J.ahead(T, sc, cut(ret), cut(sp), upto=18)],
            "tenths": {e: [lst(q[1:]) for q in J.tenths(T, sc, since=s)] for e, s in (("all", "2003-01"), ("since", "2011-01"))}, "families": {}}
     for f in J.FAMILY:
         q = T.sums(np.where(np.array(M[:n])[:, None] >= "2003-01", fam[f][:n], np.nan), 6)
@@ -226,7 +229,7 @@ def main(log=print):
         for f, q in J.FAMILY.items():
             for k, d in q.items():
                 x = R[k][-1, j] if d > 0 else 1 - R[k][-1, j]
-                if math.isfinite(x):
+                if math.isfinite(x) and kept[k][-1]:
                     raw = X["now:" + k[4:]][-1, j] if k.startswith("own:") and "now:" + k[4:] in X else X[k][-1, j]
                     out.append([k, r3(np.expm1(raw) if k[4:] in LOGS else raw), round(100 * x)])
         return sorted(out, key=lambda x: -x[2])
