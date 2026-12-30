@@ -1,4 +1,5 @@
 """Pictures of boom-signs.html drawn from made-up documents (no real figure in them), on the runner: python3 look.py <folder with data/> <pictures>"""
+import base64
 import http.server
 import json
 import os
@@ -40,7 +41,11 @@ def main(data, out):
             print(label, page.get_attribute("html", "data-bs-ready"), json.dumps(fit), errs)
             bad += len(errs) + (fit["wide"] > 1) + len(fit["clip"])
             for i in page.evaluate("() => [...document.querySelectorAll('section')].filter(s => !s.hidden).map(s => s.id)"):
-                page.locator("#" + i).screenshot(path="%s/%s-%s.jpg" % (out, label, i), type="jpeg", quality=60)
+                b = page.locator("#" + i).screenshot(type="jpeg", quality=45)
+                Path(out, "%s-%s.jpg" % (label, i)).write_bytes(b)
+                t = base64.b64encode(b).decode()                 # made-up figures only, so they may stand in the open log
+                for k in range(0, len(t), 30000):
+                    print("PIC %s-%s %s" % (label, i, t[k:k + 30000]))
         br.close()
     return bad
 
