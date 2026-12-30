@@ -84,10 +84,10 @@ jobs:
         run: |
           # Dec 30: engine deploys ran one at a time, up to two hours behind the pushes, so the app test opened new pages
           # (drought, central bank gold) before their engine existed and failed on pages that were fine an hour later.
-          # Wait for every engine deploy queued up to this run's start (at most 100 minutes), then 3 minutes for the
+          # Wait for every engine deploy queued up to this run's start (at most 170 minutes; each deploy's checks take about 7 of them), then 3 minutes for the
           # first runs that threads start right after a deploy. A deploy pushed later is not waited for.
           UNTIL=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}" --jq .created_at)
-          for i in $(seq 1 200); do
+          for i in $(seq 1 340); do
             W=$(gh api "repos/${{ github.repository }}/actions/workflows/deploy-lambdas.yml/runs?per_page=60" 2>/dev/null \
               | jq --arg u "$UNTIL" '[.workflow_runs[]|select(.status!="completed" and .created_at<=$u)]|length' || echo 0)
             if [ "$W" = "0" ]; then echo "every engine deploy pushed before this build is done"; break; fi
