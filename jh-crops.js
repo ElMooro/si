@@ -121,6 +121,51 @@
       r.map(function (x) { return "<tr><th class='l'>" + esc(names[x.k] || x.k) + "</th><td>" + x.y + "</td><td>" + sg(x.prod, "") + "</td><td>" + sg(x.use, "") + "</td><td>" + sg(x.stocks, "") + "</td><td>" + sg(x.stu, " pts") + "</td></tr>"; }).join("") + "</tbody></table>";
   }
 
+  // livestock, meat and dairy (round two, 2026-12-30): calendar years, no stocks-to-use
+  function meatBoardHtml(rows) {
+    if (!rows || !rows.length) return "<p class='mut'>Livestock lines show after the crop book's next run.</p>";
+    return "<table class='cr-t' data-cr-meat='1'><thead><tr><th class='l'>Line</th><th class='l'>Year</th><th>World output</th><th>Change</th><th>Use</th><th>Change</th><th>Exports</th><th>Change</th><th>Herd at start of year</th><th>Change</th><th>World price</th><th>Price on a year</th></tr></thead><tbody>" +
+      rows.map(function (r) {
+        return "<tr data-cr-m='" + esc(r.k) + "' style='cursor:pointer'><th class='l'>" + esc(r.n) + "<br><span class='mut'>" + esc(r.unit) + "</span></th><td class='l'>" + r.year + "</td><td>" + n1(r.prod) + "</td><td>" + sg(r.prod_yoy) +
+          "</td><td>" + n1(r.use) + "</td><td>" + sg(r.use_yoy) + "</td><td>" + n1(r.exports) + "</td><td>" + sg(r.exports_yoy) + "</td><td>" + n1(r.herd) + "</td><td>" + sg(r.herd_yoy) +
+          "</td><td>" + (r.price == null ? "–" : "$" + n1(r.price, 2)) + "<br><span class='mut'>" + esc(r.price_at || "") + "</span></td><td>" + sg(r.price_yoy) + "</td></tr>";
+      }).join("") + "</tbody></table>";
+  }
+
+  function meatSvg(d, w) {
+    w = w || 900;
+    var key = d.kind === "herd" ? "begin" : "prod";
+    var rows = (d.rows || []).filter(function (r) { return r[key] != null; });
+    if (rows.length < 2) return "<p class='mut'>Too few years.</p>";
+    var H = 250, L = 52, R = 52, T = 12, B = 26, n = rows.length, bw = (w - L - R) / n;
+    var vmax = Math.max.apply(null, rows.map(function (r) { return r[key]; })) * 1.08 || 1;
+    var ps = rows.filter(function (r) { return r.price; }).map(function (r) { return r.price; });
+    var pmin = ps.length ? Math.min.apply(null, ps) * 0.9 : 0, pmax = ps.length ? Math.max.apply(null, ps) * 1.05 : 1;
+    var Y = function (v) { return T + (H - T - B) * (1 - v / vmax); }, P = function (v) { return T + (H - T - B) * (1 - (v - pmin) / (pmax - pmin || 1)); };
+    var s = "<svg class='cr-svg' viewBox='0 0 " + w + " " + H + "' role='img' aria-label='" + esc(d.n) + " by year' data-cr-meat-svg='" + esc(d.k) + "'>";
+    for (var g = 0; g <= 4; g++) { var gv = vmax * g / 4; s += "<line x1='" + L + "' x2='" + (w - R) + "' y1='" + Y(gv).toFixed(1) + "' y2='" + Y(gv).toFixed(1) + "' stroke='#1f232c'/><text x='" + (L - 5) + "' y='" + (Y(gv) + 4).toFixed(1) + "' text-anchor='end' class='ax'>" + n1(gv, gv >= 100 ? 0 : 1) + "</text>"; }
+    var line = "";
+    rows.forEach(function (r, i) {
+      var x = L + i * bw + bw * 0.15, last = i === n - 1;
+      s += "<rect x='" + x.toFixed(1) + "' y='" + Y(r[key]).toFixed(1) + "' width='" + (bw * 0.7).toFixed(1) + "' height='" + Math.max(0.5, Y(0) - Y(r[key])).toFixed(1) + "' fill='" + (last ? "#e76624" : "#4da3ff") + "' opacity='" + (last ? 0.9 : 0.75) +
+        "' data-cr-mbar='" + r.y + "' data-tip='" + esc(r.y + ": " + (d.kind === "herd" ? "herd " : "output ") + n1(r[key]) + " " + d.unit + (r.price ? ", price $" + n1(r.price, 2) : "") + (last ? " (USDA's projection)" : "")) + "'/>";
+      if (r.price) line += (line ? "L" : "M") + (x + bw * 0.35).toFixed(1) + " " + P(r.price).toFixed(1);
+      if (i % Math.ceil(n / 12) === 0 || last) s += "<text x='" + (x + bw * 0.35).toFixed(1) + "' y='" + (H - 8) + "' text-anchor='middle' class='ax'>" + r.y + "</text>";
+    });
+    if (line) s += "<path d='" + line + "' fill='none' stroke='#ffd23f' stroke-width='1.8'/><text x='" + (w - R + 4) + "' y='" + (P(pmax) + 10).toFixed(1) + "' class='ax'>$" + n1(pmax, 2) + "</text><text x='" + (w - R + 4) + "' y='" + P(pmin).toFixed(1) + "' class='ax'>$" + n1(pmin, 2) + "</text>";
+    return s + "</svg><p class='mut' style='font-size:12px;margin:2px 0 8px'>Bars: world " + (d.kind === "herd" ? "herd at the start of each year" : "output") + " (" + esc(d.unit) + "), the orange bar is USDA's projection." + (line ? " Yellow line: the IMF's world price, yearly average." : "") + "</p>";
+  }
+
+  function meatSheetHtml(d) {
+    var rows = (d.rows || []).slice(-10);
+    var f = d.kind === "herd" ? [["begin", "Herd at start of year"], ["begin_yoy", "Change on a year, %"], ["prod", "Born in the year"], ["slaughter", "Slaughtered"], ["exports", "Exported"]]
+      : [["prod", "Output"], ["prod_yoy", "Output change, %"], ["use", "Use"], ["use_yoy", "Use change, %"], ["exports", "Exports"], ["exports_yoy", "Exports change, %"], ["price", "World price, average"]];
+    return "<table class='cr-t' data-cr-meat-sheet='1'><thead><tr><th class='l'>World, " + esc(d.unit) + "</th>" + rows.map(function (r) { return "<th>" + r.y + "</th>"; }).join("") + "</tr></thead><tbody>" +
+      f.map(function (x) {
+        return "<tr><th class='l'>" + esc(x[1]) + "</th>" + rows.map(function (r) { var v = r[x[0]]; return "<td>" + (/_yoy$/.test(x[0]) ? sg(v) : x[0] === "price" ? (v == null ? "–" : "$" + n1(v, 2)) : n1(v)) + "</td>"; }).join("") + "</tr>";
+      }).join("") + "</tbody></table>";
+  }
+
   function fetchJson(url) { return root.fetch(url, { credentials: "same-origin" }).then(function (r) { if (!r.ok) throw new Error(url + " " + r.status); return r.json(); }); }
 
   function mount(win) {
@@ -141,7 +186,20 @@
         try { win.history.replaceState(null, "", "#c=" + k); } catch (e) { /* ignore */ }
       });
     }
+    function openMeat(k) {
+      if (!k) return Promise.resolve();
+      return fetchJson("/data/crop-book/c/" + encodeURIComponent(k) + ".json").then(function (c) {
+        $("cr-meat-h").textContent = c.n + " · " + c.year + (c.updated ? " · USDA estimate of " + c.updated : "");
+        $("cr-meat-svg").innerHTML = meatSvg(c, wide("cr-meat-svg"));
+        $("cr-meat-sheet").innerHTML = meatSheetHtml(c);
+        $("cr-meat-who").innerHTML = (c.kind === "herd" ? whoHtml(c.herds, "Biggest herds", c.unit) : whoHtml(c.producers, "Biggest producers", c.unit)) + whoHtml(c.exporters, "Biggest exporters", c.unit) + whoHtml(c.importers, "Biggest importers", c.unit);
+        d.body.setAttribute("data-cr-m", c.k);
+        Array.prototype.forEach.call(d.querySelectorAll("#cr-meat tr[data-cr-m]"), function (tr) { tr.classList.toggle("on", tr.getAttribute("data-cr-m") === k); });
+      }).catch(function (e) { $("cr-meat-h").textContent = "Could not open that line (" + (e && e.message || e) + ")."; });
+    }
     d.addEventListener("click", function (e) {
+      var tm = e.target.closest && e.target.closest("tr[data-cr-m]");
+      if (tm) { openMeat(tm.getAttribute("data-cr-m")); return; }
       var tr = e.target.closest && e.target.closest("tr[data-cr-k]");
       if (tr) { open(tr.getAttribute("data-cr-k")); var s = $("s-crop"); if (s && s.scrollIntoView) s.scrollIntoView({ behavior: "smooth" }); }
     });
@@ -156,13 +214,15 @@
       $("cr-status").textContent = "USDA estimate of " + (doc.usda_month || "?") + " · " + (doc.board || []).length + " crops · built " + String(doc.generated_at || "").slice(0, 16).replace("T", " ") + " UTC";
       $("cr-board").innerHTML = boardHtml(doc.board || []);
       $("cr-rev").innerHTML = revHtml(doc);
+      $("cr-meat").innerHTML = meatBoardHtml(doc.meat_board || []);
+      openMeat(((doc.meat_board || [])[0] || {}).k);
       var m = /[#&]c=([a-z]+)/.exec(win.location.hash);
       return open(m ? m[1] : ((doc.board || [])[0] || {}).k);
     }).then(function () { d.body.setAttribute("data-cr-ready", "1"); })
       .catch(function (e) { d.body.setAttribute("data-cr-ready", "error"); $("cr-status").textContent = "Could not read the crop book (" + (e && e.message || e) + ")."; });
   }
 
-  var api = { mount: mount, boardHtml: boardHtml, stuSvg: stuSvg, curveSvg: curveSvg, sheetHtml: sheetHtml, readLine: readLine, revHtml: revHtml };
+  var api = { mount: mount, meatBoardHtml: meatBoardHtml, meatSvg: meatSvg, meatSheetHtml: meatSheetHtml, boardHtml: boardHtml, stuSvg: stuSvg, curveSvg: curveSvg, sheetHtml: sheetHtml, readLine: readLine, revHtml: revHtml };
   if (typeof module === "object" && module.exports) module.exports = api;
   root.JHCrops = api;
 })(typeof window !== "undefined" ? window : globalThis);

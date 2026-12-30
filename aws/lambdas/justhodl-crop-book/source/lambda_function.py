@@ -26,7 +26,7 @@ import zipfile
 import cr_build as B
 
 ENGINE = "justhodl-crop-book"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/crop-book.json"
 CROP = "data/crop-book/c/%s.json"
@@ -114,7 +114,7 @@ def run(event=None, context=None, log=print):
     log("read USDA file: %d crops" % len(data))
     key = secret(("FRED_API_KEY", "FRED_KEY"), ("/justhodl/fred/api-key",))
     prices = {}
-    for c in B.CROPS:
+    for c in B.CROPS + B.MEATS:
         if not c[3]:
             continue
         try:
@@ -125,6 +125,8 @@ def run(event=None, context=None, log=print):
     crops = [d for d in (B.crop_doc(c[0], data, names, units, upd, prices) for c in B.CROPS) if d]
     if len(crops) < 10:
         raise RuntimeError("too few crops: %d" % len(crops))
+    meats = [d for d in (B.meat_doc(c[0], data, names, units, upd, prices) for c in B.MEATS) if d]
+    log("livestock, meat and dairy lines: %d" % len(meats))
     now = datetime.now(timezone.utc)
     month = max((d.get("updated") or "") for d in crops) or now.strftime("%Y-%m")
     snap = B.snapshot(crops)
@@ -137,17 +139,17 @@ def run(event=None, context=None, log=print):
     revs = B.revisions(snap, before) if before else []
     generated = now.isoformat(timespec="seconds")
     doc = {"engine": ENGINE, "version": VERSION, "generated_at": generated, "usda_month": month, "source": SOURCE,
-           "board": B.board(crops), "revisions": revs, "revisions_from": (state.get("snap_before") if prev_month == month else prev_month) if revs else None,
+           "board": B.board(crops), "meat_board": B.meat_board(meats), "revisions": revs, "revisions_from": (state.get("snap_before") if prev_month == month else prev_month) if revs else None,
            "note": "World is every country USDA lists, added up. Stocks-to-use is ending stocks over a year's use. World without China leaves out China's state stocks, which don't reach the world market. The newest market year is USDA's projection; earlier years are its revised numbers."}
     if event.get("dry"):
         return {"dry": True, "board": doc["board"][:3]}
     size = put_json(client, DOC, doc, max_age=1800)
-    for d in crops:
+    for d in crops + meats:
         put_json(client, CROP % d["k"], dict(d, generated_at=generated, usda_month=month, source=SOURCE), max_age=3600)
     put_json(client, SNAP % month, {"month": month, "crops": snap}, max_age=60)
     snap_before = prev_month if prev_month and prev_month != month else state.get("snap_before")
     state = {"engine": ENGINE, "version": VERSION, "at": generated, "psd_digest": digest, "snap_month": month, "snap_before": snap_before,
-             "crops": len(crops), "doc_bytes": size, "elapsed_seconds": round(time.time() - t0, 1)}
+             "crops": len(crops), "meats": len(meats), "doc_bytes": size, "elapsed_seconds": round(time.time() - t0, 1)}
     put_json(client, STATE, state, gz=False, max_age=300)
     log("wrote %d crops in %.1f s" % (len(crops), time.time() - t0))
     return dict(state, ok=True)

@@ -1586,10 +1586,11 @@ try {
   { const href = '/crops.html';
     await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
     const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes('/crops.html') ? x : null; }, 60000, 1000);
-    const js = "(function(){if(document.body.getAttribute('data-cr-ready')!=='1')return '';return JSON.stringify({k:document.body.getAttribute('data-cr-k'),crops:document.querySelectorAll('#cr-board tr[data-cr-k]').length,bars:document.querySelectorAll('#cr-stu rect[data-cr-bar]').length,dots:document.querySelectorAll('#cr-curve circle[data-cr-dot]').length})})()";
+    const js = "(function(){if(document.body.getAttribute('data-cr-ready')!=='1')return '';return JSON.stringify({k:document.body.getAttribute('data-cr-k'),crops:document.querySelectorAll('#cr-board tr[data-cr-k]').length,bars:document.querySelectorAll('#cr-stu rect[data-cr-bar]').length,dots:document.querySelectorAll('#cr-curve circle[data-cr-dot]').length,meat:document.querySelectorAll('#cr-meat tr[data-cr-m]').length,mbars:document.querySelectorAll('#cr-meat-svg rect[data-cr-mbar]').length})})()";
     const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
     const v = got ? JSON.parse(got) : null;
     check('the crop book draws in the app: corn first, every crop, stocks to use since 1996 and the price curve', !!v && v.k === 'corn' && v.crops >= 10 && v.bars >= 25 && v.dots >= 20, v || (st && st.title));
+    check('the crop book shows livestock, meat and dairy with the first line\'s years since 1960', !!v && v.meat >= 6 && v.mbars >= 25, v || (st && st.title));
     await sleep(1500);
     await windowShot('19k17-crop-book');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});

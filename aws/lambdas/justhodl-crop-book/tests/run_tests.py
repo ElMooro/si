@@ -93,6 +93,29 @@ def test_cotton_and_sugar_use_their_own_consumption_words():
     assert w[-1]["use"] == 5.0 and w[-1]["stu"] == 80.0
 
 
+def test_meat_and_herds_from_the_same_file():
+    rows = []
+    for y in range(1995, 2028):
+        k = y - 1995
+        rows += [row("Meat, Beef and Veal", "US", "United States", y, "Production", 11000 + 50 * k, "(1000 MT CWE)"),
+                 row("Meat, Beef and Veal", "BR", "Brazil", y, "Production", 6000 + 200 * k, "(1000 MT CWE)"),
+                 row("Meat, Beef and Veal", "US", "United States", y, "Domestic Consumption", 12000 + 40 * k, "(1000 MT CWE)"),
+                 row("Meat, Beef and Veal", "BR", "Brazil", y, "Exports", 1000 + 100 * k, "(1000 MT CWE)"),
+                 row("Animal Numbers, Cattle", "US", "United States", y, "Beginning Stocks", 100000 - 500 * k, "(1000 HEAD)"),
+                 row("Animal Numbers, Cattle", "US", "United States", y, "Production", 35000, "(1000 HEAD)"),
+                 row("Animal Numbers, Cattle", "US", "United States", y, "Total Slaughter", 33000, "(1000 HEAD)")]
+    data, names, units, upd = B.collect(rows)
+    prices = {"PBEEFUSDM": [["%d-%02d" % (y, m), 4.0 + 0.1 * (y - 1995)] for y in range(1995, 2027) for m in range(1, 13)]}
+    beef = B.meat_doc("beef", data, names, units, upd, prices)
+    assert beef["kind"] == "meat" and beef["year"] == 2027 and beef["now"]["prod"] == round((11000 + 50 * 32 + 6000 + 200 * 32) / 1000.0, 3)
+    assert "stu" not in beef["now"] and beef["producers"][0]["n"] == "United States" and "gap" not in beef["now"] and beef["now"]["exports_yoy"] is not None
+    assert beef["rows"][1]["price"] == 4.1                     # calendar-year average of the IMF price
+    herd = B.meat_doc("cattle", data, names, units, upd, {})
+    assert herd["now"]["begin"] == 84.0 and herd["now"]["slaughter"] == 33.0 and herd["now"]["begin_yoy"] < 0 and herd["prices"] == []
+    b = {x["k"]: x for x in B.meat_board([beef, herd])}
+    assert b["cattle"]["herd"] == 84.0 and b["beef"]["herd"] is None and abs(b["beef"]["price"] - 7.1) < 1e-9 and b["beef"]["price_yoy"] == 1.4
+
+
 for name, fn in list(globals().items()):
     if name.startswith("test_"):
         t(fn)

@@ -27,9 +27,22 @@ CROPS = [
     ("barley", "Barley", "Barley", "PBARLUSDM", 6, "million tonnes"),
     ("sorghum", "Sorghum", "Sorghum", None, 9, "million tonnes"),     # the IMF sorghum price is not on FRED (ops 15040): no price line
 ]
-BY_PSD = {c[1]: c for c in CROPS}
+# livestock, meat and dairy (Bloomberg's livestock screens, 2026-12-30 round two: "Keep adding whatever data and tools my system is missing
+# from bloomberg"): same USDA file, calendar years. Meat prices are the IMF's monthly world prices through FRED; dairy and herds have none.
+MEATS = [
+    ("beef", "Meat, Beef and Veal", "Beef and veal", "PBEEFUSDM", 1, "million tonnes, carcass weight", "meat"),
+    ("pork", "Meat, Swine", "Pork", "PPORKUSDM", 1, "million tonnes, carcass weight", "meat"),
+    ("chicken", "Meat, Chicken", "Chicken", "PPOULTUSDM", 1, "million tonnes, ready to cook", "meat"),
+    ("cattle", "Animal Numbers, Cattle", "Cattle herd", None, 1, "million head", "herd"),
+    ("hogs", "Animal Numbers, Swine", "Hog herd", None, 1, "million head", "herd"),
+    ("milk", "Dairy, Milk, Fluid", "Milk", None, 1, "million tonnes", "dairy"),
+    ("cheese", "Dairy, Cheese", "Cheese", None, 1, "million tonnes", "dairy"),
+    ("butter", "Dairy, Butter", "Butter", None, 1, "million tonnes", "dairy"),
+]
+BY_PSD = {c[1]: c for c in CROPS + MEATS}
 KEEP = {"Production", "Domestic Consumption", "Ending Stocks", "Beginning Stocks", "Exports", "Imports", "Area Harvested", "Yield",
-        "Total Supply", "Feed Dom. Consumption", "Domestic Use", "Human Dom. Consumption"}
+        "Total Supply", "Feed Dom. Consumption", "Domestic Use", "Human Dom. Consumption", "Total Slaughter", "Cows In Milk",
+        "Beef Cows Beg. Stocks", "Sow Beginning Stocks"}
 USE_ATTRS = ("Domestic Consumption", "Domestic Use", "Human Dom. Consumption")   # cotton says Domestic Use, sugar Human Dom. Consumption
 FIRST_SHOWN = 1996
 BIG_COUNTRIES = 8
@@ -292,3 +305,51 @@ def revisions(snap_now, snap_before):
 def snapshot(crops):
     return {d["k"]: {"y": d["year"], "prod": d["now"].get("prod"), "use": d["now"].get("use"), "stocks": d["now"].get("stocks"),
                      "stu": d["now"].get("stu"), "stu_xc": d["now"].get("stu_xc")} for d in crops}
+
+
+def meat_doc(key, data, names, units, upd, prices):
+    """one livestock, meat or dairy line: world output, use, trade and (herds) beginning herd each calendar year since 1960, who makes,
+    sells and buys it, the US years and the IMF world price where there is one"""
+    c = next(x for x in MEATS if x[0] == key)
+    by_year = data.get(key) or {}
+    u = units.get(key) or {}
+    world = world_rows(by_year, u)
+    if not world:
+        return None
+    py = price_years(prices.get(c[3]), c[4]) if c[3] else {}
+    for r in world:
+        r["price"] = py.get(r["y"])
+        r.pop("stu", None)
+        r.pop("stu_chg", None)
+        r.pop("gap", None)
+        if c[6] == "herd":
+            sl = sum(at.get("Total Slaughter", 0) for at in (by_year.get(r["y"]) or {}).values())
+            r["slaughter"] = round(sl * scale(u.get("Total Slaughter")), 3) if sl else None
+    for i, r in enumerate(world):
+        p = world[i - 1] if i and world[i - 1]["y"] == r["y"] - 1 else None
+        if p and r.get("exports") is not None and p.get("exports"):
+            r["exports_yoy"] = round(100.0 * (r["exports"] / p["exports"] - 1), 2)
+        if p and r.get("begin") is not None and p.get("begin"):
+            r["begin_yoy"] = round(100.0 * (r["begin"] / p["begin"] - 1), 2)
+    last = world[-1]
+    y = last["y"]
+    return {"k": key, "n": c[2], "unit": c[5], "kind": c[6], "price_id": c[3], "year": y, "updated": (upd.get(key) or {}).get(y),
+            "now": last, "prev": world[-2] if len(world) > 1 else None,
+            "rank": {k: rank_in_record(world, k) for k in ("prod", "use", "exports", "begin")},
+            "rows": [r for r in world if r["y"] >= 1960],
+            "producers": leaders(by_year, names, u, y, "Production"), "exporters": leaders(by_year, names, u, y, "Exports"),
+            "importers": leaders(by_year, names, u, y, "Imports"),
+            "herds": leaders(by_year, names, u, y, "Beginning Stocks") if c[6] == "herd" else [],
+            "us": us_row(by_year, u, y), "prices": (prices.get(c[3]) or [])[-360:] if c[3] else []}
+
+
+def meat_board(meats):
+    out = []
+    for d in meats:
+        n = d["now"]
+        out.append({"k": d["k"], "n": d["n"], "kind": d["kind"], "year": d["year"], "unit": d["unit"], "prod": n.get("prod"), "prod_yoy": n.get("prod_yoy"),
+                    "use": n.get("use"), "use_yoy": n.get("use_yoy"), "exports": n.get("exports"), "exports_yoy": n.get("exports_yoy"),
+                    "herd": n.get("begin") if d["kind"] == "herd" else None, "herd_yoy": n.get("begin_yoy") if d["kind"] == "herd" else None,
+                    "rank_prod": d["rank"].get("prod"), "updated": d.get("updated"),
+                    "price": (d["prices"] or [[None, None]])[-1][1], "price_at": (d["prices"] or [[None]])[-1][0], "price_yoy": price_yoy(d["prices"])})
+    return out

@@ -553,6 +553,7 @@
     { id: "EXDIV", n: "Ex-dividend calendar · coming ex-dates of S&P 500 members, 45 days", g: "Research & fundamentals", href: "/dividend-book.html#s-cal" },
     { id: "CROP", n: "Crop book · world supply, use and stocks of 13 crops since 1960, stocks to use against price", g: "Global macro", href: "/crops.html" },
     { id: "WASDE", n: "What USDA changed this month · world crop revisions, US balance sheets", g: "Global macro", href: "/crops.html#s-rev" },
+    { id: "MEAT", n: "Livestock, meat and dairy · world beef, pork, chicken, cattle and hog herds, milk, cheese, butter since 1960, who makes and trades them, world meat prices (USDA)", g: "Global macro", href: "/crops.html#s-meat" },
     { id: "WETR", n: "Weather · US heating and cooling days against normal, NOAA's next week, every winter since 1996", g: "Global macro", href: "/weather.html" },
     { id: "HDD", n: "Gas heating days and the natural gas price · cold months since 1997", g: "Global macro", href: "/weather.html#s-gas" },
     { id: "BMAP", n: "Energy map · every US power plant by fuel and size, new plants and planned retirements (EIA)", g: "Global macro", href: "/energy-map.html" },
