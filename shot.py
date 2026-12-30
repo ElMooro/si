@@ -26,7 +26,7 @@ with sync_playwright() as p:
         time.sleep(1.5)
         print(nm,pg.evaluate("[document.body.getAttribute('data-xp-ready'),document.body.getAttribute('data-xp-live'),document.documentElement.scrollWidth,innerWidth,document.body.scrollHeight]"),errs[:6])
         pg.screenshot(path="shots/%s.png"%nm,full_page=True)
-        pg.click("#xp-kind [data-k=etf]"); pg.click("#xp-mk [data-k='stock:yoy']"); pg.fill("#xp-q","CVNA"); pg.click("#xp-form button"); pg.click("#xp-tk [data-k=etf]"); time.sleep(1.2)
+        pg.click("#xp-kind [data-k=etf]"); pg.click("#xp-mk [data-k='stock:yoy']"); pg.fill("#xp-q","SPY" if nm=="p" else "CVNA"); pg.click("#xp-form button"); pg.click("#xp-tk [data-k=etf]"); time.sleep(1.2)
         pg.screenshot(path="shots/%s2.png"%nm,full_page=True)
         pg.click("#xp-kind [data-k=geared]"); time.sleep(.5); pg.screenshot(path="shots/%s3.png"%nm)
         print(errs[:5])

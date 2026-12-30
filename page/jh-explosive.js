@@ -22,7 +22,7 @@
   function iso(n) { return new Date(ZERO + n * DAY).toISOString().slice(0, 10); }
   function many(n, w) { return n.toLocaleString("en-US") + " " + w + (n === 1 ? "" : "s"); }
   var SMALL = /^(INC|CORP|LTD|CO|NEW|ERA|RED|CAT|RUN|AIR|BIO|GAS|OIL|SUN|SEA|BAY|BIG|ONE|TWO|TOP|KEY|CAR|SKY|WEB|NET|LAB|FOR|AND|THE|OF|TO|IN|ON|UP|AT|BY|OLD|ALL|GO|FUND)$/;
-  function nice(s) { return String(s || "").replace(/[A-Z]+/g, function (w) { return w.length > 3 || SMALL.test(w) ? w.charAt(0) + w.slice(1).toLowerCase() : w; }); }      // names come in capitals
+  function nice(s) { s = String(s || ""); return /[a-z]{2}/.test(s) ? s : s.replace(/[A-Z]+/g, function (w) { return w.length > 3 || SMALL.test(w) ? w.charAt(0) + w.slice(1).toLowerCase() : w; }); }      // names come in capitals
   function objects(doc) { return doc.rows.map(function (a) { var o = {}; doc.fields.forEach(function (f, i) { o[f] = a[i]; }); o.change = ok(o.year) && ok(o.year_ago) && o.year_n >= 3 && o.year_ago_n >= 3 ? o.year / o.year_ago - 1 : null; o.often = (o.pumps + o.dumps) * 252 / Math.max(60, o.sessions); return o; }); }
   function crc(s) { var c = -1, i, k; for (i = 0; i < s.length; i++) { c ^= s.charCodeAt(i); for (k = 0; k < 8; k++) c = c & 1 ? c >>> 1 ^ 0xEDB88320 : c >>> 1; } return (c ^ -1) >>> 0; }
   function median(a) { if (!a.length) return null; a = a.slice().sort(function (x, y) { return x - y; }); var n = a.length; return n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2; }
@@ -73,14 +73,15 @@
     g += "<line class='z' x1='" + mid + "' x2='" + mid + "' y1='" + (top - 4) + "' y2='" + y + "'/>";
     return "<svg class='xp-svg' data-hero='" + rows.length + "' viewBox='0 0 " + W + " " + (y + 4) + "' role='img' aria-label='Usual dump and usual pump of the " + rows.length + " names'>" + g + "</svg>";
   }
-  function axis(v) { return v <= 0.12 ? 0.05 : v <= 0.3 ? 0.1 : v <= 0.7 ? 0.25 : v <= 1.6 ? 0.5 : v <= 4 ? 1 : v <= 12 ? 4 : 10; }
   /* every move of one name: a bar at its start, as tall as the move; a log scale, so a double and a half are the same height */
   function moves(list, W, H, from, to) {
     var L = 58, R = 8, T = 10, B = 20, hi = 0.1, lo = -0.1;
     list.forEach(function (m) { var v = m[2] / 1000; if (v > hi) hi = v; if (v < lo) lo = v; });
-    var a = Math.log(1 + hi) * 1.06, b = -Math.log(1 + Math.max(-0.985, lo)) * 1.06, Y = function (v) { return T + (H - T - B) * (a - Math.log(1 + v)) / (a + b); }, X = function (d) { return L + (W - L - R) * (d - from) / Math.max(1, to - from); }, g = "", s = axis(hi), v, y0, y1, y, step;
-    for (v = s; v <= hi * 1.02; v += s) g += "<line class='g' x1='" + L + "' x2='" + (W - R) + "' y1='" + Y(v).toFixed(1) + "' y2='" + Y(v).toFixed(1) + "'/><text x='" + (L - 5) + "' y='" + (Y(v) + 4).toFixed(1) + "' text-anchor='end'>" + pct(v, 0) + "</text>";
-    (lo < -0.9 ? [-0.5, -0.8, -0.95] : lo < -0.5 ? [-0.25, -0.5, -0.75] : lo < -0.2 ? [-0.1, -0.25, -0.4] : [-0.05, -0.1, -0.15]).forEach(function (q) { if (q >= lo * 1.02) g += "<line class='g' x1='" + L + "' x2='" + (W - R) + "' y1='" + Y(q).toFixed(1) + "' y2='" + Y(q).toFixed(1) + "'/><text x='" + (L - 5) + "' y='" + (Y(q) + 4).toFixed(1) + "' text-anchor='end'>" + pct(q, 0) + "</text>"; });
+    var a = Math.log(1 + hi) * 1.06, b = -Math.log(1 + Math.max(-0.985, lo)) * 1.06, Y = function (v) { return T + (H - T - B) * (a - Math.log(1 + v)) / (a + b); }, X = function (d) { return L + (W - L - R) * (d - from) / Math.max(1, to - from); }, g = "", v, y0, y1, y, step;
+    [[0.05, 0.1, 0.2, 0.35, 0.5, 1, 2, 4, 9, 19, 49, 99], [-0.05, -0.1, -0.2, -0.35, -0.5, -0.75, -0.9, -0.97]].forEach(function (list) {
+      var in_ = list.filter(function (q) { return q > 0 ? q <= hi * 1.03 : q >= lo * 1.03; }).reverse(), at = null;      // the furthest line first, then every one with room for its number
+      in_.forEach(function (q) { var yq = Y(q); if (at != null && Math.abs(yq - at) < 26 || Math.abs(yq - Y(0)) < 14) return; at = yq; g += "<line class='g' x1='" + L + "' x2='" + (W - R) + "' y1='" + yq.toFixed(1) + "' y2='" + yq.toFixed(1) + "'/><text x='" + (L - 5) + "' y='" + (yq + 4).toFixed(1) + "' text-anchor='end'>" + pct(q, 0) + "</text>"; });
+    });
     y0 = +iso(from).slice(0, 4) + 1; y1 = +iso(to).slice(0, 4); step = Math.max(1, Math.ceil((y1 - y0 + 1) * 44 / (W - L)));
     for (y = y0; y <= y1; y++) if ((y1 - y) % step === 0) { v = X((Date.UTC(y, 0, 1) - ZERO) / DAY); g += "<text x='" + v.toFixed(1) + "' y='" + (H - 5) + "' text-anchor='" + (v > W - 24 ? "end" : "middle") + "'>" + y + "</text>"; }
     list.forEach(function (m, i) { var p = m[2] / 1000, w = Math.max(1.6, X(m[1]) - X(m[0])), ya = Y(Math.max(0, p)), yb = Y(Math.min(0, p)); g += "<rect data-i='" + i + "' x='" + X(m[0]).toFixed(1) + "' y='" + ya.toFixed(1) + "' width='" + w.toFixed(1) + "' height='" + Math.max(1, yb - ya).toFixed(1) + "' fill='" + (p > 0 ? UP : DN) + "'" + (m[3] ? " stroke='#fff'" : "") + "/>"; });
@@ -99,7 +100,7 @@
   }
   function market(rows, W, H, yoy) {
     var L = 40, R = 6, T = 10, B = 20, all = [], g = "", n = rows.length;
-    rows.forEach(function (r) { all.push(r[1], r[2]); });
+    rows.forEach(function (r) { if (yoy) all.push(r[1] + r[2]); else all.push(r[1], r[2]); });
     var hi = Math.max.apply(null, all.concat(1)), lo = Math.min.apply(null, all.concat(-1)), Y = function (v) { return T + (H - T - B) * (hi - v) / (hi - lo); }, bw = (W - L - R) / n, step = Math.max(hi, -lo) > 120 ? 50 : Math.max(hi, -lo) > 60 ? 25 : Math.max(hi, -lo) > 24 ? 10 : 5, v;
     for (v = Math.ceil(lo / step) * step; v <= hi; v += step) g += "<line class='" + (v ? "g" : "z") + "' x1='" + L + "' x2='" + (W - R) + "' y1='" + Y(v).toFixed(1) + "' y2='" + Y(v).toFixed(1) + "'/><text x='" + (L - 5) + "' y='" + (Y(v) + 4).toFixed(1) + "' text-anchor='end'>" + (yoy && v > 0 ? "+" : "") + (yoy ? String(v).replace("-", "−") : Math.abs(v)) + "</text>";
     var every = Math.max(1, Math.ceil((n / 12) * 44 / (W - L))), last = +rows[n - 1][0].slice(0, 4);
@@ -173,7 +174,7 @@
         + "<td>" + (sp || r.score == null ? "–" : "<span class='xp-score' style='background:" + hue(r.score) + "'>" + Math.round(r.score) + "</span>") + "</td><td>" + fly(r, max) + "</td><td>" + pc(r.dump, 0) + "</td><td>" + pc(r.pump, 0) + "</td>"
         + "<td>" + pc(r.top_dump, 0) + "<small>" + day(r.top_dump_day) + "</small></td><td>" + pc(r.top_pump, 0) + "<small>" + day(r.top_pump_day) + "</small></td>"
         + "<td>" + r.often.toFixed(1) + "<small>" + r.pumps + " up, " + r.dumps + " down</small></td><td>" + (ok(r.change) ? pct(r.change, 0) + "<small>" + plain(r.year) + " from " + plain(r.year_ago) + "</small>" : "<span class='mut'>–</span>") + "</td>"
-        + "<td>" + (r.now ? pc(v, 0) + "<small>" + (r.now > 0 ? "pump" : "dump") + " since " + day(r.now_start, false) + "</small>" : "<span class='mut'>quiet</span>") + "</td><td>" + (ok(lv) ? pc(lv, 1) : "<span class='mut'>–</span>") + "</td>"
+        + "<td>" + (r.now ? pc(v, 0) + "<small>" + (v * r.now > 0 ? (r.now > 0 ? "pump" : "dump") + " since " + day(r.now_start, false) : (r.now > 0 ? "pump" : "dump") + " given back") + "</small>" : "<span class='mut'>quiet</span>") + "</td><td>" + (ok(lv) ? pc(lv, 1) : "<span class='mut'>–</span>") + "</td>"
         + "<td>" + (ok(z) ? (100 * Math.min(1, z)).toFixed(z < 0.0995 ? 1 : 0) + "%" : "–") + "</td><td>" + (sp || r.kind !== "stock" ? "–" : money(r.cap)) + "<small>" + money(r.dollars) + " a day</small></td></tr>";
     }
     var HEAD = [["score", "Score"], ["", "Usual dump and pump"], ["dump", "Usual dump"], ["pump", "Usual pump"], ["", "Biggest dump<br>in 3 years"], ["", "Biggest pump<br>in 3 years"], ["often", "Moves a year"], ["change", "Size this year<br>against last"], ["", "Now"], ["", "Today"], ["", "Most to put in to<br>lose 1% in a dump"], ["cap", "Company value"]];
