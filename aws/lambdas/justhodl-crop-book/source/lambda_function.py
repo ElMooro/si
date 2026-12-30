@@ -115,6 +115,8 @@ def run(event=None, context=None, log=print):
     key = secret(("FRED_API_KEY", "FRED_KEY"), ("/justhodl/fred/api-key",))
     prices = {}
     for c in B.CROPS:
+        if not c[3]:
+            continue
         try:
             prices[c[3]] = fred(c[3], key) if key else []
         except Exception as e:  # noqa: BLE001

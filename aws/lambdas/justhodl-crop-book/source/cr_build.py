@@ -25,7 +25,7 @@ CROPS = [
     ("cotton", "Cotton", "Cotton", "PCOTTINDUSDM", 8, "million 480 lb bales"),
     ("coffee", "Coffee, Green", "Coffee", "PCOFFOTMUSDM", 10, "million 60 kg bags"),
     ("barley", "Barley", "Barley", "PBARLUSDM", 6, "million tonnes"),
-    ("sorghum", "Sorghum", "Sorghum", "PSORGUSDM", 9, "million tonnes"),
+    ("sorghum", "Sorghum", "Sorghum", None, 9, "million tonnes"),     # the IMF sorghum price is not on FRED (ops 15040): no price line
 ]
 BY_PSD = {c[1]: c for c in CROPS}
 KEEP = {"Production", "Domestic Consumption", "Ending Stocks", "Beginning Stocks", "Exports", "Imports", "Area Harvested", "Yield",
