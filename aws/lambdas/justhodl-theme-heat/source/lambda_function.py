@@ -64,6 +64,8 @@ RAW_BANK = "theme-heat-bank/v1/stock-raw.json.gz"       # the theme stocks' own 
 EOD_ROOT = "data/warm/polygon-full/eod/"
 LINES = "data/warm/etf-universe/holdings/%s.json.gz"
 DIRECTORY = "data/strength-wide.json"
+STOCK_DOC = "data/etf-universe/s/%s.json"               # what came into a stock through the funds that hold it, 1 day to 1 year
+RETAIL = "data/retail-flow.json"
 SECOND = "sharadar-bank/%s/d/%s/%s.json.gz"             # read to check, never published
 STATE = "data/theme-heat/_state.json"
 BANK = "theme-heat-bank/v1/bars.json.gz"
@@ -627,6 +629,37 @@ def moves_docs(client, daily, spx_rows, stock_rows, raw, stock_out, themes_out, 
                 pass
         second[k] = m
 
+    # money: true creations for the funds, three labelled readings for a stock
+    fund_rows = {f["t"]: f for f in columnar(read_s3(client, FUNDS))}
+    fund_names_all = {M.canon(k): f.get("name") for k, f in fund_rows.items()}
+    raw_etf = sorted({e for th in THEMES for e in th["etfs"]} | set(BENCH["funds"]))
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        def fdoc(f):
+            try:
+                return f, read_s3(client, FUND_DOC % f)
+            except Exception:  # noqa: BLE001 - no file for that fund
+                return f, None
+        fdocs = {k: v for k, v in pool.map(fdoc, raw_etf) if v}
+    spx_days = [r[0] for r in spx]
+    came = {M.canon(f): fund_money(f, fdocs, fund_rows, spx_days) for f in raw_etf}
+    try:
+        rt = read_s3(client, RETAIL)
+        ix = {c: i for i, c in enumerate(rt.get("row_cols") or [])}
+        retail = {M.canon(x[ix["t"]]): (rt.get("state_label") or {}).get(x[ix["state"]], x[ix["state"]]) for x in rt.get("tiles") or [] if x[ix["state"]]}
+        retail_day = rt.get("as_of")
+    except Exception:  # noqa: BLE001 - shown as missing
+        retail, retail_day = {}, None
+
+    def through(t):
+        """[1d, 1w, 1m, 1q, 1y] dollars, or Nones: a zero in that file means no holding fund has a reading"""
+        for k in (t.replace(".", "-"), t):
+            try:
+                x = read_s3(client, STOCK_DOC % k)
+                return [x["flows_usd"][i] or None for i in (0, 1, 2, 3, 5)]
+            except Exception:  # noqa: BLE001 - held by no fund
+                continue
+        return [None] * 5
+
     def one(t):
         doc = bank(t)
         rows = M.tail_rows(doc, day_of)
@@ -648,6 +681,8 @@ def moves_docs(client, daily, spx_rows, stock_rows, raw, stock_out, themes_out, 
         trio = [(d, c, x / c) for d, c, x in rows]
         r = {"ch": ch, "blank": blank, "n": n, "ok": ok, "close": rows[-1][1], "dollars": sum(x[2] for x in rows[-20:]) / min(20, len(rows))}
         if t not in etf_set:
+            r["through"] = M.money(through(t))
+            r["press"] = [None] * 5 if kept else M.money(M.pressure(doc, day_of, spx_days))
             s = {"t": t}
             s.update(raw0.get(t) or raw_of(t, trio, spx, stock_rows, variant))
             r["raw"] = s if len(rows) > 126 else {}
@@ -684,20 +719,19 @@ def moves_docs(client, daily, spx_rows, stock_rows, raw, stock_out, themes_out, 
     book, since = M.runs(book, at["now"], hot["list"])
     generated = datetime.now(timezone.utc).isoformat(timespec="seconds")
     meta = {"engine": ENGINE, "version": VERSION, "as_of": at["now"], "at": {k: at.get(k) for k in M.KEYS}, "generated_at": generated}
-    bch = {"name": "S&P 500", "t": BENCH["fund"], "ch": [M.changes([(d, c, 0) for d, c, _ in spx], at).get(k) for k in M.KEYS]}
+    bch = {"name": "S&P 500", "t": BENCH["fund"], "ch": [M.changes([(d, c, 0) for d, c, _ in spx], at).get(k) for k in M.KEYS],
+           "funds": BENCH["funds"], "flow": [sum(came[f]["flow"][i] for f in BENCH["funds"]) if all(came[f]["flow"][i] is not None for f in BENCH["funds"]) else None for i in range(5)],
+           "aum": _r0(sum(came[f]["aum"] or 0 for f in BENCH["funds"])) if all(came[f]["aum"] for f in BENCH["funds"]) else None}
     funds = {t: r for t, r in got.items() if t in etf_set}
-    fund_names = {M.canon(f): (lines.get(f) or {}).get("name") for th in THEMES for f in th["etfs"]}
-    try:
-        for f in columnar(read_s3(client, FUNDS)):
-            if M.canon(f["t"]) in funds:
-                fund_names[M.canon(f["t"])] = f.get("name")
-    except Exception:  # noqa: BLE001 - the ticker alone
-        pass
     compared, agreed = sum(r["n"] for r in got.values()), sum(r["ok"] for r in got.values())
-    moves = {**meta, "bench": bch, "columns": ["name", "d", "w", "m", "q", "y", "cap", "close", "blank"],
-             "rows": {t: [stocks[t]["name"] if t in stocks else fund_names.get(t)] + [r["ch"].get(k) for k in M.KEYS] +
-                      [_r0(stocks[t]["cap"]) if t in stocks and stocks[t]["cap"] else None, round(r["close"], 4), "".join(r["blank"]) or None]
+    moves = {**meta, "bench": bch, "columns": ["name", "d", "w", "m", "q", "y", "cap", "close", "blank", "flow", "press", "retail"],
+             # cap: a stock's market value, a fund's assets. flow: dollars over 1, 5, 20, 60, 252 sessions - a fund's own creations, a stock's share of its funds'
+             "rows": {t: [stocks[t]["name"] if t in stocks else fund_names_all.get(t)] + [r["ch"].get(k) for k in M.KEYS] +
+                      [_r0(stocks[t]["cap"] if t in stocks else came[t]["aum"]) or None, round(r["close"], 4), "".join(r["blank"]) or None] +
+                      ([r["through"], r["press"], retail.get(t)] if t in stocks else [M.money(came[t]["flow"]), None, retail.get(t)])
                       for t, r in sorted(got.items()) if t in belongs or t in funds},
+             "flow_sessions": [n for _, n in M.FLOW_WINDOWS], "retail_as_of": retail_day,
+             "flow_days": {t: [came[t]["as_of"], came[t]["n"], came[t]["src"]] for t in funds},
              "themes": {th["id"]: {"funds": [M.canon(e) for e in th["etfs"] if M.canon(e) in funds],
                                    "stocks": sorted((t for t in members[th["id"]] if t in got), key=lambda t: -(stocks[t]["cap"] or 0)),
                                    "abroad": abroad[th["id"]]} for th in THEMES},
@@ -708,11 +742,14 @@ def moves_docs(client, daily, spx_rows, stock_rows, raw, stock_out, themes_out, 
         record = None
     shown = sorted(set(hot["list"]) | {t for v in hot["by_theme"].values() for t in v})
     hots = {**meta, "bench": bch, "weights": W, "rule": {"momentum": variant, "volume_weight": att_w}, "min_cap": M.MIN_CAP, "min_dollars": M.MIN_DOLLARS,
-            "eligible": hot["eligible"], "hot_from": M.HOT, "columns": ["name", "heat", "chg", "momentum", "attention", "inflows", "d", "w", "m", "q", "y", "cap", "themes"],
+            "eligible": hot["eligible"], "hot_from": M.HOT, "columns": ["name", "heat", "chg", "momentum", "attention", "inflows", "d", "w", "m", "q", "y", "cap", "flow", "press", "retail", "themes"],
+            "flow_sessions": [n for _, n in M.FLOW_WINDOWS], "retail_as_of": retail_day,
             "rows": {t: [stocks[t]["name"], stocks[t]["heat"], stocks[t]["chg"]] + [_r1((stocks[t]["parts"] or {}).get(k)) for k in ("momentum", "attention", "inflows")] +
-                     [stocks[t]["ch"].get(k) for k in M.KEYS] + [_r0(stocks[t]["cap"]), hot["themes_of"].get(t) or []] for t in shown},
+                     [stocks[t]["ch"].get(k) for k in M.KEYS] + [_r0(stocks[t]["cap"]), got[t]["through"], got[t]["press"], retail.get(t), hot["themes_of"].get(t) or []] for t in shown},
             "list": hot["list"], "since": since, "first_day": min(book), "by_theme": hot["by_theme"], "through": hot["through"], "record": record}
     out = {"as_of": at["now"], "names": len(names), "measured": len(got), "themes_stocks": len(belongs), "eligible": hot["eligible"], "compared": compared, "agreed": agreed,
+           "funds_with_flow": [sum(1 for t in funds if came[t]["flow"][i] is not None) for i in range(5)], "stocks_with_flow": [sum(1 for t in stocks if got[t]["through"][i] is not None) for i in range(5)],
+           "stocks_with_pressure": [sum(1 for t in stocks if got[t]["press"][i] is not None) for i in range(5)], "retail": sum(1 for t in retail if t in stocks or t in funds),
            "blank": moves["check"]["left_blank"], "top": hot["list"][:5], "seconds": round(time.time() - t0, 1)}
     if dry:
         return {**out, "moves": moves, "hot": hots}
@@ -790,6 +827,25 @@ def fund_flows(t, fdocs, funds, spx_days, back=0):
     if run_ is None:
         run_ = s.get("run")
     return {"aum": aum or s.get("aum"), "w5": w5, "w20": w20, "w60": w60, "run": run_, "days20": days20, "days60": days60, "as_of": as_of}
+
+
+def fund_money(t, fdocs, funds, spx_days):
+    """A fund's net creations in dollars over 1, 5, 20, 60 and 252 sessions: the page's own readings (fund_flows) with the newest day and the
+    year beside them. n: the days each one was summed over (a short file says so); src "fmp": counted from FMP's share counts, no day of its own."""
+    base = fund_flows(t, fdocs, funds, spx_days)
+    d = fdocs.get(t) or {}
+    out = {"aum": base["aum"], "as_of": base["as_of"], "src": d.get("src"), "flow": [None] * 5, "n": [0, 5, base["days20"], base["days60"], 0]}
+    if base["as_of"] is None or sum(1 for x in spx_days if base["as_of"] < x) > B.FLOW_FRESH:
+        return out
+    day1, year, ny = d.get("w1"), d.get("w252"), 252
+    series = [r for r in d.get("series") or [] if isinstance(r, list) and len(r) >= 2 and str(r[0])[:10] <= spx_days[-1]]
+    if day1 is None and series and str(series[-1][0])[:10] == base["as_of"] and series[-1][1] is not None and B.plausible(series[-1]):
+        day1 = series[-1][1]
+    if year is None:
+        year, ny = B.window_flows(series, 252, 200, spx_days[-1])
+    out["flow"] = [day1, base["w5"], base["w20"], base["w60"], year]
+    out["n"][0], out["n"][4] = (1 if day1 is not None else 0), (ny if year is not None else 0)
+    return out
 
 
 def cut(rows, back):

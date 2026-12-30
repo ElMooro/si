@@ -5,6 +5,11 @@ Khalid, 2026-12-30: "when i click on any theme on this map it should show me the
 negatively. And with their gains or dumps pecentages ocer 1D, 1w, 1 M , 1 Quarter and yoy" and "add a section for hottest stocks which
 obviously would track hottest stocks from hottest themes and also vice versa".
 
+And his 16:57 UTC ask: "also add inflows and outflows to that stock etfs". A fund has a true flow: shares created and redeemed times NAV. A
+stock has none, every buyer has a seller, so three readings stand beside it, each called what it is: `through` (the money that came into the
+funds holding it times its weight in them), `press` (an estimate of buying against selling pressure from where each day closed in its range and
+the dollars traded: Chaikin's money flow on true ranges) and what small investors do (the state of the Nasdaq retail tracker).
+
 A theme's stocks are every US-listed stock its own funds hold (th_catalog names the funds; the ETF universe keeps every line of them) plus
 the theme's fixed basket. A change is a close against the close 1 / 5 / 21 / 63 / 252 S&P 500 sessions earlier, on today's share count and
 without dividends: the windows the rest of the page uses. A list of the biggest movers is where a wrong price shows first, so every change
@@ -17,6 +22,7 @@ import th_build as B
 
 WINDOWS = (("d", 1), ("w", 5), ("m", 21), ("q", 63), ("y", 252))
 KEYS = tuple(k for k, _ in WINDOWS)
+FLOW_WINDOWS = (("d", 1), ("w", 5), ("m", 20), ("q", 60), ("y", 252))      # the ETF universe's own windows, a session or three short of the price windows
 TAIL = 330                    # sessions read of a name: a year and its attention window, a month back
 SLACK = 5                     # calendar days a name's last trade may trail the day a window starts on
 STEP = 3.0                    # a one-day step beyond 3-to-1 is looked at: a crash (heavily traded) or a share count nobody recorded
@@ -82,6 +88,45 @@ def changes(rows, at):
     for k in KEYS:
         a = close_at(rows, at[k]) if at.get(k) else None
         out[k] = round((last / a - 1) * 100, 2) if a else None
+    return out
+
+
+def pressure(doc, day_of, days):
+    """[dollars over the last 1, 5, 20, 60, 252 sessions]: each day's dollars traded times where it closed in its true range (+1 at the high, -1 at
+    the low; a gap from the close before counts as range). An estimate of pressure, not a flow. None where the name lacks more than one session
+    in twenty of the window. days: the S&P 500's sessions, oldest first."""
+    n = FLOW_WINDOWS[-1][1]
+    rows = [r for r in (doc or {}).get("rows") or [] if isinstance(r, list) and len(r) >= 6 and r[0] is not None and r[2] and r[3] and r[4]][-n - 12:]
+    splits = [(str(d)[:10], float(f)) for d, f in (doc or {}).get("later_splits") or [] if f]
+    by, prev = {}, None
+    for r in rows:
+        d, k = day_of(r[0]), 1.0
+        for day, f in splits:
+            if d < day:
+                k *= f
+        h, lo, c = r[2] * k, r[3] * k, r[4] * k
+        if prev:
+            hi, low = max(h, prev), min(lo, prev)
+            by[d] = ((2 * c - hi - low) / (hi - low) if hi > low else 0.0) * r[4] * float(r[5] or 0)
+        prev = c
+    out = []
+    for _, w in FLOW_WINDOWS:
+        got = [by[d] for d in days[-w:] if d in by]
+        out.append(sum(got) if len(days) >= w and got and len(got) >= 0.95 * w and days[-1] in by else None)
+    return out
+
+
+def money(xs):
+    """dollars to four figures, None kept"""
+    out = []
+    for x in xs:
+        if x is None or x != x:
+            out.append(None)
+        elif x == 0:
+            out.append(0)
+        else:
+            k = 10 ** max(0, len(str(int(abs(x)))) - 4)
+            out.append(int(round(x / k) * k))
     return out
 
 
