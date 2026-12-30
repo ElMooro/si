@@ -30,7 +30,7 @@ RULES = [
     ("reit", r"real estate|\breits?\b|mortgage real"),
     ("commodity", r"commodit|\boil\b(?!.*(serv|explor|equip|producer))|natural gas(?!.*equit)|copper(?!.*miner)|agricultur(?!.*(equit|business))|corn|wheat|soybean|sugar|carbon|uranium trust|gasoline"),
     ("currency", r"currency|\bdollar\b.*(index|bull|fund)|currencyshares|\byen\b|swiss franc|\bfranc\b|\beuro trust|british pound|\bus dollar\b"),
-    ("alt", r"managed futures|multi[\s-]*asset|allocation|long[/\s-]*short|market neutral|absolute return|hedge fund|merger|arbitrage|alternativ|trend|risk parity|balanced|target (date|risk|retirement)|macro|anti-?beta|60/40|portfolio etf"),
+    ("alt", r"managed futures|multi[\s-]*asset|allocation|long[/\s-]*short|market neutral|absolute return|hedge fund|hedge multi|multi[\s-]*strategy|merger|arbitrage|alternativ|trend|risk parity|balanced|target (date|risk|retirement)|macro|anti-?beta|60/40|portfolio etf"),
     ("dividend", r"dividend|\bdiv\b|high yield|aristocrat|shareholder yield|equity income|quality income"),
     ("world", r"international|emerging|global|world|\bex[\s-]*us\b|ex-u\.s|europe|japan|china|india|korea|taiwan|brazil|mexico|germany|france|united kingdom|\bu\.?k\.?\b|australia|canada|asia|pacific|eafe|msci (?!usa|kld)|latin|africa|hong kong|swiss|switzerland|singapore|vietnam|israel|spain|italy|netherlands|sweden|frontier|acwi|developed|foreign|kraneshares|turkey|poland|chile|peru|indonesia|malaysia|philippines|thailand|saudi|qatar|uae|argentina|colombia|greece|norway|denmark|austria|belgium|ireland"),
 ]
