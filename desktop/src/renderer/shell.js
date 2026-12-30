@@ -1043,6 +1043,7 @@ const STRATEGY_PAGES = [
   ['page', '/market-cycle.html', 'Market cycle: every bull and bear market, its age and time left'],
   ['page', '/season.html', 'Season: when each stock and ETF tends to pump or dump'],
   ['page', '/where-to-hide.html', 'Where to hide: what falls least when the market breaks'],
+  ['page', '/boom-signs.html', 'Booms and busts ahead: industries and stocks, from orders, metals and freight'],
   ['page', '/explosive.html', 'Most explosive: stocks and ETFs that pump big and dump big'],
   ['page', '/ways-in.html', 'Ways to invest: type anything, see every way in and the best one'],
   ['page', '/risk-reward.html', 'Risk versus reward meter'],

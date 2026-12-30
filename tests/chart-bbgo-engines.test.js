@@ -43,6 +43,7 @@ const NAMED = {
   TRADES: '/best-trades.html', TRREC: '/best-trades.html#s-record',
   PICK: '/asset-picker.html', PICKS: '/asset-picker.html#s-stocks', PICKA: '/asset-picker.html#s-assets', REGM: '/asset-picker.html#s-regime', ETFSC: '/asset-picker.html#s-funds',
   RISKR: '/risk-reward.html', RRPK: '/risk-reward.html#s-picks', RRBD: '/risk-reward.html#s-board', RRMC: '/risk-reward.html#s-one', RROP: '/risk-reward.html#s-opt',
+  BSIGN: '/boom-signs.html', BSALL: '/boom-signs.html#s-all', METDEM: '/boom-signs.html#s-metals', ORDFR: '/boom-signs.html#s-series', BSTEST: '/boom-signs.html#s-test',
   SEASON: '/season.html', SEAYR: '/season.html#s-year', SEATST: '/season.html#s-test',
   HIDE: '/where-to-hide.html', HIDETF: '/where-to-hide.html#s-etfs', HIDSTK: '/where-to-hide.html#s-stocks', HIDTST: '/where-to-hide.html#s-test', WAYS: '/ways-in.html', WSCAN: '/ways-in.html#s-scan', OPPF: '/opportunity-finder.html', OPPN: '/opportunity-finder.html#s-now', OPPM: '/opportunity-finder.html#s-methods',
   SARB: '/stat-arb.html', ZMAP: '/stat-arb.html#s-heat', EVDK: '/event-desk.html', MRGO: '/event-desk.html#s-deals', IDXA: '/event-desk.html#s-index',

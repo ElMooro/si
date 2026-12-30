@@ -61,6 +61,8 @@ OK = {
 }
 # ---- official figures with some fund or metal prices among them: he looks before he goes on ----
 CHECK = {"manufacturing.html", "industry-cycle.html", "unemployment.html", "econ-forecasts.html"}
+# ---- pages written by a GitHub workflow, with no engine of their own to read ----
+STOP = {"boom-signs.html": "Sharadar, Cass"}
 # ---- chart series by their id's first part ----
 SERIES = {
     "nyfed": ["ok", NYFED], "nyfed-research": ["ok", NYFED], "ofr": ["ok", "Office of Financial Research"], "ofr-fsi": ["ok", "Office of Financial Research"],
@@ -127,6 +129,7 @@ def engines_of_pages():
 def build():
     pages = {p: ["ok", src] for p, src in OK.items()}
     pages.update({p: ["private", why] for p, why in PRIVATE.items()})
+    pages.update({p: ["stop", why] for p, why in STOP.items()})
     for p, engines in engines_of_pages().items():
         if p in pages or p in CHECK:
             continue

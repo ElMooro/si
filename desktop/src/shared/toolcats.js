@@ -40,6 +40,7 @@
     fin: '<path d="M4 15.5C8.5 14.5 11 6 18.5 3.5c-2 4-1.6 8.5.8 12"/><path d="M2.5 19.5c1.6-1.4 3.2-1.4 4.8 0s3.2 1.4 4.8 0 3.2-1.4 4.8 0 3.1 1.4 4.6 0"/>',
     model: '<rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9.5 6V3M14.5 6V3M9.5 21v-3M14.5 21v-3M6 9.5H3M6 14.5H3M21 9.5h-3M21 14.5h-3"/><path d="M8.8 14l2.2-2.6 1.7 1.6 2.6-3.4"/>',
     cycle: '<path d="M2.5 15.5C5 4.5 8.6 4.5 12 12s7 7.5 9.5-3.5"/><path d="M2.5 20.5h19" stroke-dasharray="2 2.4"/><circle cx="7.2" cy="7.1" r="1.7"/><circle cx="16.7" cy="17" r="1.7"/>',
+    signs: '<path d="M4 19.500v-6M9 19.500v-10M14 19.500v-15M19.200 8.500v10.500m-2.600-2.700 2.600 2.700 2.600-2.700"/>',
     boom: '<path d="M12 2.2l1.9 5 5-2.3-2.3 5 5 1.9-5 1.9 2.3 5-5-2.3-1.9 5-1.9-5-5 2.3 2.3-5-5-1.9 5-1.9-2.3-5 5 2.3z"/><path d="M12 14.3v-4.6M10.2 11.3L12 9.5l1.8 1.8"/>',
     ways: '<path d="M3 12h5.5c4 0 3.5-7 8.5-7h3.5M8.5 12c4 0 3.5 7 8.5 7h3.5M8.5 12h12"/><path d="M18 2.6L20.6 5 18 7.4M18 9.6l2.6 2.4-2.6 2.4M18 16.6l2.6 2.4-2.6 2.4"/>',
     hide: '<path d="M12 2.8v2.4M3.500 13.200a8.500 8 0 0 1 17 0z"/><path d="M12 13.200v5.600a2.200 2.200 0 0 1-4.400 0"/><path d="M9 13.200c0-3.800 1.200-6.500 3-8 1.800 1.500 3 4.200 3 8"/>',
@@ -358,6 +359,22 @@
         ["/best-trades.html", "Best trades today"],
         ["/etf-holdings.html", "What one ETF holds"],
         ["/sell.html", "When to sell"]] },
+    /* Khalid, 2026-12-30 20:27 UTC: "build engines and pages that would give us and edge and intel to predict which stocks would.boom ... demand
+       for different metals ... manufacturing capacities and transportstion of those metals and backup orders". */
+    { id: "t-signs", label: "Booms and busts ahead", icon: "signs", rgb: "255,122,89", top: true,
+      tip: "Which industries' orders, prices, customers and freight point to a boom or a bust, metal by metal, and the stocks inside them",
+      note: "Trust the bust side more: the worst-scored industries lagged the S&P 500 badly since 2011. The lead of the best could still be luck.",
+      links: [
+        ["/boom-signs.html", "Today: signs of a boom and of a bust"],
+        ["/boom-signs.html#s-all", "Every industry, best signs first"],
+        ["/boom-signs.html#s-one", "One industry: what lifts it, who buys from it"],
+        ["/boom-signs.html#s-metals", "Metal by metal: price and demand"],
+        ["/boom-signs.html#s-series", "Orders, freight and building"],
+        ["/boom-signs.html#s-stocks", "Stocks inside those industries"],
+        ["/boom-signs.html#s-test", "How far to trust it"],
+        ["/boom-signs.html#s-signs", "Every sign, tested alone"],
+        ["/industry-cycle.html", "Strong and weak industries: factories and jobs"],
+        ["/port-cargo.html", "Port cargo"]] },
     /* Khalid, 2026-12-30 17:17 UTC: "tracks the stocks the most explosive stocks and etfs the ones that once they pump or dump. They pump
        or dump big". */
     { id: "t-boom", label: "Most explosive", icon: "boom", rgb: "255,176,0", top: true,
