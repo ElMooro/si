@@ -58,4 +58,15 @@ with report("ops_15047_eia_atlas_probe") as r:
             r.log("%s -> %s, %d bytes" % (u, st, len(b)))
         except Exception as e:  # noqa: BLE001
             r.log("%s: %s" % (u, str(e)[:120]))
+    for fid, url in (("MUB", "https://www.ishares.com/us/products/239766/x/1467271812596.ajax?fileType=csv&fileName=MUB_holdings&dataType=fund"),
+                     ("MUB2", "https://www.ishares.com/us/products/239766/x/latest-holdings.csv")):
+        try:
+            st, b = get(url, 6_000_000)
+            t = b.decode("utf-8", "replace").splitlines()
+            r.log("%s -> %s, %d lines; head %s" % (fid, st, len(t), [x[:220] for x in t[:12]]))
+        except Exception as e:  # noqa: BLE001
+            r.log("%s: %s" % (fid, str(e)[:120]))
+    if not names:
+        r.fail("EIA org answered no services")
+        sys.exit(1)
     r.ok("probe done")
