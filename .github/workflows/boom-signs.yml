@@ -8,14 +8,38 @@ on:
   schedule:
     - cron: '45 11 * * 2-6'
   workflow_dispatch:
+    inputs:
+      look:
+        description: 'yes = only draw the page from made-up figures and keep the pictures (no key, nothing read or written)'
+        default: 'no'
 permissions:
   contents: read
 concurrency:
   group: boom-signs
   cancel-in-progress: false
 jobs:
+  look:
+    if: inputs.look == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q numpy openpyxl playwright && python3 -m playwright install --with-deps chromium
+      - run: python3 scripts/boom_signs/fake.py /tmp/made-up
+      - run: python3 scripts/boom_signs/look.py /tmp/made-up /tmp/pictures
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: boom-signs-pictures
+          path: /tmp/pictures
+          retention-days: 3
   run:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && inputs.look != 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
