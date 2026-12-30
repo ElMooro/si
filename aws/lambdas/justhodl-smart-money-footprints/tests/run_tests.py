@@ -350,6 +350,8 @@ def test_contract_text():
     src = "".join(open(os.path.join(SRC, f)).read() for f in ("lambda_function.py", "fp_build.py", "fp_assets.py"))
     ok("reads S3 only: no provider call, no invoke, no event", all(x not in src for x in ("urllib", "requests", "lambda_client", ".invoke(", "put_events", "http://", "https://")))
     ok("no paid AI", all(x not in src.lower() for x in ("anthropic", "openai", "bedrock")))
+    # 2026-12-30: justhodl-institutions writes only when new 13F filings come; a quiet holiday week must not drop the 13F leg
+    ok("13F is read for as long as N-PORT", LF.SOURCES["inst13f"][3] >= 45 and LF.SOURCES["inst13f_doc"][3] >= 45)
 
 
 if __name__ == "__main__":

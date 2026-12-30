@@ -42,7 +42,8 @@ from signals_emit import log_signal
 import fp_assets as A
 import fp_build as B
 
-VERSION = "1.1.2"   # 1.1.2 (2026-12-25): a ticker file that says the same as yesterday is not written again (weekends, holidays)
+VERSION = "1.1.3"   # 1.1.3 (2026-12-30): 13F is read for 45 days, like N-PORT; justhodl-institutions writes only when new filings come, so a quiet holiday week left it "older than 4 days" and the ETF table lost 1,389 funds, TQQQ and SQQQ among them.
+# 1.1.2 (2026-12-25): a ticker file that says the same as yesterday is not written again (weekends, holidays)
 ENGINE = "justhodl-smart-money-footprints"
 CONTRACT = "smart-money-footprints.v1"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
@@ -70,8 +71,8 @@ CFG = Config(retries={"max_attempts": 4, "mode": "standard"}, connect_timeout=5,
 SOURCES = {
     "tape": ("data/campaign-scan/tape.json", "Tape accumulation read of every scanned stock", "justhodl-campaign-scan", 4),
     "campaign": ("data/campaign-scan.json", "The chart's ACCUM, BOTTOM, CLIMAX and DIST marks", "justhodl-campaign-scan", 4),
-    "inst13f": ("data/institutions/stocks.json", "Every 13F filer, quarter on quarter", "justhodl-institutions", 4),
-    "inst13f_doc": ("data/institutions.json", "13F totals and sectors", "justhodl-institutions", 4),
+    "inst13f": ("data/institutions/stocks.json", "Every 13F filer, quarter on quarter", "justhodl-institutions", 45),
+    "inst13f_doc": ("data/institutions.json", "13F totals and sectors", "justhodl-institutions", 45),
     "funds": ("data/fund-owners/stocks.json", "Every N-PORT fund's holdings, report on report", "justhodl-fund-owners", 45),
     "funds_doc": ("data/fund-owners.json", "N-PORT totals", "justhodl-fund-owners", 45),
     "etf": ("data/etf-universe/stocks.json", "ETF creations and redemptions looked through to the stock", "justhodl-etf-universe", 4),
