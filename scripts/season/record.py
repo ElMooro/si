@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The Season test (engine justhodl-season).  study: the wide table of rules, printed.  record: data/season/record.json.  Sums only."""
+"""The Season test (engine justhodl-season).  study: the wide table of rules, printed.  record: data/season/record.json, sums only.
+engine: the engine itself, run from the repository."""
 import gzip
 import json
 import pathlib
@@ -166,5 +167,16 @@ def record(log=print):
     s3.put_object(Bucket=BUCKET, Key="data/season/record.json", Body=json.dumps(doc, separators=(",", ":"), allow_nan=False).encode(), ContentType="application/json", CacheControl="max-age=3600")
 
 
+def engine(log=print):
+    """the engine's own daily run from the repository, for a first filling or when its histories must be read again"""
+    sys.path.insert(1, str(pathlib.Path(__file__).resolve().parents[2] / "aws" / "shared"))
+    import lambda_function as L
+    for _ in range(3):
+        out = L.run({}, None, log)
+        log(json.dumps(out))
+        if out.get("published"):
+            return
+
+
 if __name__ == "__main__":
-    study() if sys.argv[1:] == ["study"] else record()
+    {"study": study, "engine": engine}.get((sys.argv[1:] or [""])[0], record)()

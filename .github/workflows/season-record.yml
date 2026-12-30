@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       job:
-        description: 'record (default) or study (prints the wide table of rules, writes nothing)'
+        description: 'record (default), study (prints the wide table of rules, writes nothing) or engine (the engine itself, from the repository)'
         default: record
 permissions:
   contents: read
