@@ -1594,10 +1594,11 @@ try {
   { const href = '/dividend-book.html';
     await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
     const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes('/dividend-book.html') ? x : null; }, 60000, 1000);
-    const js = "(function(){if(document.body.getAttribute('data-dv-ready')!=='1')return '';var r=[].slice.call(document.querySelectorAll('#dv-board tr[data-dv-t]'));return JSON.stringify({rows:r.length,first:r[0]&&r[0].getAttribute('data-dv-t'),years:document.querySelectorAll('#dv-years rect[data-dv-year]').length,breadth:document.querySelectorAll('#dv-breadth rect[data-dv-up]').length})})()";
+    const js = "(function(){if(document.body.getAttribute('data-dv-ready')!=='1')return '';var r=[].slice.call(document.querySelectorAll('#dv-board tr[data-dv-t]'));return JSON.stringify({rows:r.length,first:r[0]&&r[0].getAttribute('data-dv-t'),years:document.querySelectorAll('#dv-years rect[data-dv-year]').length,breadth:document.querySelectorAll('#dv-breadth rect[data-dv-up]').length,xl:document.querySelectorAll('.jhx-bar [data-jhx-save]').length})})()";
     const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
     const v = got ? JSON.parse(got) : null;
     check('the dividend book draws in the app: the S&P 500 fund first, payers, its dividends a year and the raise breadth', !!v && v.first === 'SPY' && v.rows >= 50 && v.years >= 10 && v.breadth >= 20, v || (st && st.title));
+    check('every table can go to a spreadsheet (Spreadsheet and Copy over the dividend tables)', !!v && v.xl >= 2, v || (st && st.title));
     await sleep(1500);
     await windowShot('19k18-dividend-book');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});

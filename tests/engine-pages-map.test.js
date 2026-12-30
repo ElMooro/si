@@ -46,7 +46,12 @@ test('a listed page loads the kit once; an unlisted page does nothing', () => {
   // 2026-12-23 (Khalid: "think very deeply of the best visuals you need to implement"): every page also gets
   // jh-engine-view.js once; it draws only on the pages its own map names.
   const ev = (r) => r.added.filter((s) => /^\/jh-engine-view\.js\?v=/.test(s.src));
-  assert.equal(ev(a).length, 1); assert.equal(a.added.length, 6);
+  assert.equal(ev(a).length, 1);
+  // 2026-12-30 (Khalid: "Keep adding all the features from Bloomberg that my system dont have yet"): every page also gets
+  // jh-table-export.js once (every table to a spreadsheet).
+  const tx = (r) => r.added.filter((s) => /^\/jh-table-export\.js\?v=/.test(s.src));
+  assert.equal(tx(a).length, 1); assert.equal(a.added.length, 7);
+  assert.equal(tx(run('/yield-curve.html', { __jhTableExportHook: 1 })).length, 0, 'a page that already loads the export does not load it twice');
   assert.equal(ev(run('/yield-curve.html', { __jhEngineViewHook: 1 })).length, 0, 'a page that already loads the picture does not load it twice');
   const b = run('/no-such-page.html');
   assert.equal(b.w.__jhEnginePages, undefined); assert.equal(kit(b).length, 0); assert.equal(modes(b).length, 1); assert.equal(lf(b).length, 1);
