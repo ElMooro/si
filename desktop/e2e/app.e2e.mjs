@@ -1707,6 +1707,19 @@ try {
     await windowShot('19k25-drug-approvals');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
+  // ---- lobbying spend (Khalid, Dec 30 05:35 UTC "dont stop until my system have all bloomberg features and as much bloomberg data as possible") ----
+  { const href = '/lobbying-spend.html';
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes('/lobbying-spend.html') ? x : null; }, 60000, 1000);
+    const js = "(function(){if(document.body.getAttribute('data-lb-ready')!=='1')return '';return JSON.stringify({rows:document.querySelectorAll('#lb-top tr[data-lb-t]').length,years:document.querySelectorAll('#lb-years tbody tr').length,q:document.querySelectorAll('#lb-co-svg rect[data-lb-q]').length,sel:document.body.getAttribute('data-lb-sel')})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('lobbying spend draws in the app: S&P 500 spenders, a year table and the first company\'s quarters', !!v && v.rows >= 100 && v.years >= 1 && v.q >= 4 && !!v.sel, v || (st && st.title));
+    await sleep(1500);
+    await windowShot('19k26-lobbying-spend');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
+
 
   // ---- opportunity finder (Khalid, Dec 17 "build all of them", methods 1-7): the menu entry opens the page drawn, S&P 500 first ----
   { const href = '/opportunity-finder.html';
