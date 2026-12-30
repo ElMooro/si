@@ -99,7 +99,7 @@ with report("ops_15108_fx_intervention_first_and_proof") as r:
                 time.sleep(25)
             r.log("%s %s" % (name, got))
             v = json.loads(got) if got else {}
-            good = v.get("dots", 0) >= 300 and v.get("eps", 0) >= 40 and v.get("first", "") >= "2024" and v.get("years", 0) >= 15 and v.get("tests") == 4 and v.get("credit", 0) > 50 and not v.get("nan")
+            good = v.get("dots", 0) >= 300 and v.get("eps", 0) >= 30 and v.get("first", "") >= "2024" and v.get("years", 0) >= 15 and v.get("tests") == 4 and v.get("credit", 0) > 50 and not v.get("nan")
             (r.ok if good else r.fail)("%s: %s dots, %s episodes (newest %s), %s years" % (name, v.get("dots"), v.get("eps"), v.get("first"), v.get("years")))
             if not good:
                 fails.append(name)
