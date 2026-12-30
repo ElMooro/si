@@ -74,6 +74,9 @@ def test_company_document():
     c = B.company("KO", quarterly(), {"price": 70.0, "beta": 0.6, "name": "Coca-Cola", "sector": "Consumer"}, 4.5, 4.3, TODAY)
     assert c["freq"] == 4 and c["fwd"] and c["fwd_yield"] and c["r"] == round(4.5 + 0.6 * 4.3, 2) and c["ddm"] and c["implied_g"] is not None
     assert c["years"][-1][0] == 2025 and c["streak"] >= 10
+    ahead = quarterly() + [{"date": "2027-01-08", "adjDividend": 0.9}]
+    c2 = B.company("KO", ahead, {"price": 70.0, "beta": 0.6}, 4.5, 4.3, TODAY)
+    assert c2["ttm"] == c["ttm"] and c2["last"]["ex"] == "2027-01-08"      # a declared payment still ahead is not counted as paid
 
 
 def test_breadth_and_calendar():

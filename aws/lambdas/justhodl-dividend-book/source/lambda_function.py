@@ -33,7 +33,7 @@ except Exception:  # noqa: BLE001
     _book = None
 
 ENGINE = "justhodl-dividend-book"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/dividend-book.json"
 SYM = "data/dividend-book/t/%s.json"

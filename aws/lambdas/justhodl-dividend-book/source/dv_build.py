@@ -204,7 +204,7 @@ def company(t, rows, quote, rf, erp, today):
     gap = gap_days(reg)
     nper = per_year_count(gap)
     fc = forecast(reg, today)
-    ttm = round(sum(a for d, a, _ in reg if (today - d).days <= 365), 4)
+    ttm = round(sum(a for d, a, _ in reg if 0 <= (today - d).days < 365), 4)      # declared ex-dates still ahead are not past payouts
     fwd = None
     if fc and nper:
         k = min(nper, len(fc))
