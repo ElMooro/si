@@ -7,10 +7,12 @@ import re
 
 import er_build as R
 
+RULES = 2  # bump to read EIA's files again at the next run
+
 # where each export plant stands, by the nearest Census place (EIA's list gives the state only)
-PLACE_HINTS = {"SABINE PASS": ("LA", "JOHNSON BAYOU"), "CAMERON": ("LA", "HACKBERRY"), "CALCASIEU PASS": ("LA", "CAMERON"),
+PLACE_HINTS = {"SABINE PASS": ("LA", "JOHNSON BAYOU|HACKBERRY|CAMERON"), "CAMERON": ("LA", "HACKBERRY"), "CALCASIEU PASS": ("LA", "CAMERON"),
                "PLAQUEMINES": ("LA", "PORT SULPHUR"), "CORPUS CHRISTI": ("TX", "CORPUS CHRISTI"), "FREEPORT": ("TX", "FREEPORT"),
-               "ELBA ISLAND": ("GA", "SAVANNAH"), "COVE POINT": ("MD", "LUSBY"), "GOLDEN PASS": ("TX", "SABINE PASS"),
+               "ELBA ISLAND": ("GA", "SAVANNAH"), "COVE POINT": ("MD", "LUSBY"), "GOLDEN PASS": ("TX", "SABINE PASS|PORT ARTHUR"),
                "RIO GRANDE": ("TX", "BROWNSVILLE"), "PORT ARTHUR": ("TX", "PORT ARTHUR"), "KENAI": ("AK", "NIKISKI"),
                "LAKE CHARLES": ("LA", "LAKE CHARLES"), "DRIFTWOOD": ("LA", "CARLYSS"), "WOODSIDE LOUISIANA": ("LA", "CARLYSS"),
                "COMMONWEALTH": ("LA", "CAMERON"), "CP2": ("LA", "CAMERON"), "TEXAS LNG": ("TX", "BROWNSVILLE"), "DELFIN": ("LA", "CAMERON")}
@@ -70,13 +72,22 @@ def lng_trains(rows):
     return out
 
 
-def operating(t):
-    s = (t["status"] + " " + t["group"]).lower()
-    return "commercial operation" in s or s.startswith("operat") or "in service" in s or "existing" in s and "construction" not in t["status"].lower()
+NOT_YET = ("construction", "approved", "proposed", "planned", "pre-filing", "permit", "fid")
+
+
+def operating(t, today=None):
+    """running trains: commercial, in service or still being commissioned, never one that is not built yet"""
+    s = (t["status"] or "").lower()
+    if any(w in s for w in NOT_YET):
+        return False
+    if any(w in s for w in ("operat", "service", "commission", "complet", "existing", "lng production")):
+        return True
+    today = today or date.today().strftime("%Y-%m")
+    return bool(t["start"] and t["start"] <= today)
 
 
 def building(t):
-    return "construction" in t["status"].lower() or ("construction" in t["group"].lower() and not operating(t))
+    return "construction" in (t["status"] or "").lower()
 
 
 def plants(trains):
@@ -118,9 +129,10 @@ def place_of(project, state, places):
     up = re.sub(r"[^A-Z0-9 ]", " ", str(project or "").upper())
     for key, (st, town) in PLACE_HINTS.items():
         if key in up and (not state or st == state or state not in R.STATES.values()):
-            ll = R.locate(st, town, places)
-            if ll:
-                return ll
+            for one in town.split("|"):
+                ll = R.locate(st, one, places)
+                if ll:
+                    return ll
     return None
 
 
@@ -207,6 +219,17 @@ def centers(paths_frame_states, frame):
     return out
 
 
+NATIONS = {"EGY": "Egypt", "NLD": "Netherlands", "ITA": "Italy", "FRA": "France", "ESP": "Spain", "DEU": "Germany", "GBR": "United Kingdom",
+           "TUR": "Turkey", "KOR": "South Korea", "JPN": "Japan", "IND": "India", "CHN": "China", "TWN": "Taiwan", "BEL": "Belgium", "POL": "Poland",
+           "PRT": "Portugal", "GRC": "Greece", "HRV": "Croatia", "LTU": "Lithuania", "BRA": "Brazil", "ARG": "Argentina", "CHL": "Chile", "COL": "Colombia",
+           "MEX": "Mexico", "PAN": "Panama", "DOM": "Dominican Republic", "JAM": "Jamaica", "PRI": "Puerto Rico", "BGD": "Bangladesh", "PAK": "Pakistan",
+           "THA": "Thailand", "SGP": "Singapore", "PHL": "Philippines", "IDN": "Indonesia", "VNM": "Vietnam", "KWT": "Kuwait", "ARE": "United Arab Emirates",
+           "JOR": "Jordan", "ISR": "Israel", "MLT": "Malta", "FIN": "Finland", "SWE": "Sweden", "NOR": "Norway", "DNK": "Denmark", "IRL": "Ireland",
+           "CAN": "Canada", "AUS": "Australia", "MAR": "Morocco", "SEN": "Senegal", "GIB": "Gibraltar", "CYP": "Cyprus", "ALB": "Albania", "URY": "Uruguay",
+           "BHS": "Bahamas", "HTI": "Haiti", "SLV": "El Salvador", "NIC": "Nicaragua", "GTM": "Guatemala", "HND": "Honduras", "CRI": "Costa Rica"}
+NOT_A_NATION = ("NA", "U.S.", "US", "USA", "TOTAL", "WORLD", "")
+
+
 def exports(rows):
     """(months [[YYYY-MM, Bcf]], by country over the last 12 months [[country, Bcf]]) from EIA LNG export rows (MMcf)"""
     tot, by = {}, {}
@@ -221,7 +244,11 @@ def exports(rows):
         if area == "NUS-Z00":
             tot[p] = tot.get(p, 0) + v
         else:
-            by.setdefault(p, {})[r.get("area-name") or area] = by.get(p, {}).get(r.get("area-name") or area, 0) + v
+            name = str(r.get("area-name") or "").strip()
+            if name.upper() in NOT_A_NATION:
+                continue
+            name = NATIONS.get(name.upper(), name.title() if len(name) > 3 else name)
+            by.setdefault(p, {})[name] = by.get(p, {}).get(name, 0) + v
     months = [[p, round(tot[p] / 1000, 1)] for p in sorted(tot)]
     last = sorted(by)[-12:]
     c = {}

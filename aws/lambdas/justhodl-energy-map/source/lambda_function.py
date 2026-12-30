@@ -32,7 +32,7 @@ import er_build as R
 import eg_build as GB
 
 ENGINE = "justhodl-energy-map"
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/energy-map.json"
 STATE = "energy-map-bank/v1/_state.json"
@@ -235,15 +235,15 @@ def gas(client, key, now, frame, states_geo, log):
     """LNG export plants, pipeline capacity between states since 1990 and LNG exports; the two EIA files are read again weekly"""
     bank = get_json(client, GAS_BANK) or {}
     week_ago = (now.date().fromordinal(now.date().toordinal() - 7)).isoformat()
-    if not bank.get("read_at") or bank["read_at"][:10] < week_ago:
+    if not bank.get("read_at") or bank["read_at"][:10] < week_ago or bank.get("rules") != GB.RULES:
         trains = GB.lng_trains(X.first_sheet(fetch(LNG_FILE)))
         pp = GB.pipes(X.first_sheet(fetch(PIPE_FILE, timeout=120)))
         if len(trains) < 20 or len(pp) < 20:
             raise RuntimeError("gas files too short: %d trains, %d pipeline years" % (len(trains), len(pp)))
-        bank = {"read_at": now.isoformat(timespec="seconds"), "trains": trains,
+        bank = {"read_at": now.isoformat(timespec="seconds"), "rules": GB.RULES, "trains": trains,
                 "pipes": {str(y): [[a, b, round(v)] for (a, b), v in d.items()] for y, d in pp.items()}}
         put_json(client, GAS_BANK, bank, max_age=0)
-        log("gas files read: %d LNG trains, pipeline years %d-%d" % (len(trains), min(pp), max(pp)))
+        log("gas files read: %d LNG trains, pipeline years %d-%d, statuses %s" % (len(trains), min(pp), max(pp), sorted({t["status"] for t in trains})))
     trains = bank["trains"]
     pp = {int(y): {(a, b): v for a, b, v in rows} for y, rows in bank["pipes"].items()}
     months, countries = [], []

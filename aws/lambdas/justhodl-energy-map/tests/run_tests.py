@@ -121,10 +121,10 @@ def t_gas():
     links = GB.pipe_links(pp, {"TX": (1, 2), "LA": (3, 4)})
     assert links == [[1, 2, 3, 4, 1200, "TX", "LA"]]
     assert GB.state_flows(pp)[0] == ["TX", 0, 1200, -1200]
-    rows = [{"period": "2026-08", "duoarea": "NUS-Z00", "units": "MMCF", "value": "450000"}, {"period": "2026-08", "duoarea": "NUS-NJA", "area-name": "JPN", "units": "MMCF", "value": "50000"},
+    rows = [{"period": "2026-08", "duoarea": "NUS-Z00", "units": "MMCF", "value": "450000"}, {"period": "2026-08", "duoarea": "NUS-NJA", "area-name": "JPN", "units": "MMCF", "value": "50000"}, {"period": "2026-08", "duoarea": "NUS-NA", "area-name": "NA", "units": "MMCF", "value": "450000"},
             {"period": "2026-08", "duoarea": "NUS-NJA", "area-name": "JPN", "units": "$/MCF", "value": "9"}]
     m, c = GB.exports(rows)
-    assert m == [["2026-08", 450.0]] and c == [["JPN", 50.0]]
+    assert m == [["2026-08", 450.0]] and c == [["Japan", 50.0]]
     g = {"operating_bcfd": 1.18, "building_bcfd": 0.2, "exports_months": m, "pipe_years": GB.pipe_years(pp)}
     t = GB.read_line(g)
     assert "1.2 billion cubic feet of gas a day" in t and "0.2 more are being built" in t and "(2025)" in t, t
