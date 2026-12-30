@@ -562,6 +562,8 @@
     { id: "PIPE", n: "US gas pipelines · capacity between states each year since 1990, biggest links on a map, states in and out (EIA)", g: "Global macro", href: "/energy-map.html#s-gas" },
     { id: "FDA", n: "Drug approvals · every FDA new medicine since 1985, new uses, generics, S&P 500 drug makers (Drugs@FDA)", g: "Research & fundamentals", href: "/drug-approvals.html" },
     { id: "LOBSP", n: "Lobbying spend · what S&P 500 companies spend lobbying Washington each quarter since 2008, firms hired and issues (lda.gov)", g: "Research & fundamentals", href: "/lobbying-spend.html" },
+    { id: "POWW", n: "World electricity · every country's power by fuel since 1985, demand growth, clean, coal, wind and solar shares, carbon intensity (Ember)", g: "Global macro", href: "/power-world.html" },
+    { id: "EVS", n: "Electric car sales · share of new cars by country since 2005, battery vs plug-in, cars on the road, oil displaced (Ember)", g: "Global macro", href: "/power-world.html#s-cars" },
     { id: "DRUG", n: "Newest FDA approvals: new medicines, biosimilars and S&P 500 companies' new uses", g: "Research & fundamentals", href: "/drug-approvals.html#s-recent" },
     { id: "ESG", n: "Emissions · US greenhouse gases by sector since 2010 and S&P 500 companies' reported emissions (EPA)", g: "Research & fundamentals", href: "/emissions.html" },
     { id: "GHG", n: "S&P 500 companies' reported greenhouse gas emissions and their change", g: "Research & fundamentals", href: "/emissions.html#s-companies" },

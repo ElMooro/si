@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>World electricity and electric cars — JustHodl AI</title>
+<meta name="description" content="Electricity by country and fuel since 1985 (Ember): demand growth, clean, coal, gas, wind and solar shares, carbon intensity; electric car sales and share by country since 2005.">
+<meta name="jh-primary-engine" content="justhodl-power-world">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><rect x='16' y='22' width='68' height='62' rx='8' fill='none' stroke='%23338ced' stroke-width='8'/><path d='M16 42H84' stroke='%23338ced' stroke-width='8'/><circle cx='66' cy='66' r='9' fill='%23e76624'/></svg>">
+<style>
+/* jh-reskin-skip */
+:root{--bg:#000;--bg1:#0b0c0f;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#8a91a0;--acc:#4da3ff;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,systpw-ui,sans-serif}
+.wrap{max-width:1560px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1040px;line-height:1.5}
+h2{font-size:16px;margin:30px 0 6px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}section{scroll-margin-top:64px}
+a{color:var(--acc)}#pw-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 6px}
+#pw-read{background:var(--bg1);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:10px;padding:12px 14px;margin:8px 0;max-width:1100px;font-size:14px;line-height:1.55}
+#pw-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}.pw-tile{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.pw-k{font-size:12px;color:var(--tx3)}.pw-v{font:600 22px var(--mono);margin-top:4px}.pw-v small{font:400 11px var(--mono);color:var(--tx3);margin-left:6px}
+.pw-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;max-height:640px}
+.pw-note{font-size:12px;color:var(--tx3);margin:6px 0 0;line-height:1.55;max-width:1100px}
+#pw-tip{position:fixed;z-index:80;pointer-events:none;background:#14161c;border:1px solid #2a2f3a;border-radius:8px;padding:6px 8px;font-size:12px;color:var(--tx)}#pw-tip[hidden]{display:none}
+.pw-t,.pw-x{border-collapse:collapse;width:100%;font-size:12.5px;font-family:var(--mono)}.pw-t th,.pw-t td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.pw-t thead th,.pw-x thead th{position:sticky;top:0;background:var(--bg1);color:var(--tx2);font-weight:500;z-index:1}.pw-t .l,.pw-x .l{text-align:left}.pw-t tr.bench td{background:#0f1622}
+.pw-x th,.pw-x td{padding:4px 5px;border-bottom:1px solid var(--line);text-align:center;font-size:11.5px;white-space:nowrap}.pw-x tbody th{font-weight:500}
+.up{color:#2fbf71}.dn{color:#ff5c6c}.mut{color:var(--tx3)}
+.pw-svg{width:100%;height:auto;display:block;margin:6px 0}.pw-svg .ax{fill:var(--tx3);font:10.5px var(--mono)}
+
+.pw-keys{margin:4px 0 8px}.pw-key{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11.5px;color:var(--tx2);margin:0 12px 4px 0}.pw-key i{width:11px;height:11px;border-radius:2px;display:inline-block}
+@media (max-width:760px){.wrap{padding:10px 10px 30px}h1{font-size:19px}.pw-v{font-size:18px}}
+.pw-v small{font:400 11px var(--mono);color:var(--tx3);margin-left:6px}.pw-spark{display:block}
+</style><body>
+<div class="wrap">
+<h1>World electricity and electric cars</h1>
+<p class="sub">How much electricity each country makes and from what, how fast demand is growing, who is still adding coal, and how fast electric cars are taking new car sales. Data from Ember (CC BY 4.0), gathered from each country&#39;s own statistics.</p>
+<div id="pw-status">Loading…</div>
+<div id="pw-read">Loading Ember&#39;s data…</div>
+<div id="pw-tiles"></div>
+
+<section id="s-world" data-jh-sec="1">
+  <h2>World electricity by fuel <span>terawatt-hours a year, since 1985</span></h2>
+  <div id="pw-mix"></div>
+  <div class="pw-scroll" id="pw-wyears"></div>
+</section>
+
+<section id="s-countries" data-jh-sec="2" data-jh-own-order="1">
+  <h2>Countries <span>last 12 months each country has published, against the 12 before; world first, then largest. Press a row for its history</span></h2>
+  <div class="pw-scroll" id="pw-co"></div>
+</section>
+
+<section id="s-country" data-jh-sec="3">
+  <h2 id="pw-ct-h">Country history <span>press a country above</span></h2>
+  <div id="pw-ct-svg"></div>
+  <div class="pw-scroll" id="pw-ct-years"></div>
+</section>
+
+<section id="s-cars" data-jh-sec="4" data-jh-own-order="1">
+  <h2>Electric cars <span>battery and plug-in hybrid cars as a share of new cars, 12 months; tracked total first, then most sold. Press a row for its months</span></h2>
+  <div id="pw-ev-svg"></div>
+  <div class="pw-scroll" id="pw-ev"></div>
+</section>
+
+<section id="s-method" data-jh-sec="5"><h2>Method and sources</h2>
+  <div id="pw-method" class="pw-note"></div>
+  <p class="pw-note">Source: <a href="https://ember-energy.org/data/monthly-electricity-data" target="_blank" rel="noopener">Ember, Monthly and Yearly Electricity Data</a> and <a href="https://ember-energy.org/data/monthly-ev-sales-data" target="_blank" rel="noopener">Ember, Monthly EV Sales Data</a>, licensed CC BY 4.0.</p>
+</section>
+</div>
+<div id="pw-tip" hidden></div>
+<script src="/jh-power-world.js?v=20261230"></script>
+<script>JHPowerWorld.mount(window);</script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>
