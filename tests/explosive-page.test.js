@@ -34,6 +34,8 @@ test('today’s price moves a pump that is under way, a quote of the engine’s 
   const m = X.moving(X.pick(rows, 'stock', 'trade'), 1, { WILD: 0.25 })[0];
   assert.ok(Math.abs(m.v - 0.75) < 1e-9 && m.best === m.v && m.usual === 0.5);
   assert.deepEqual(X.moving(X.pick(rows, 'stock', 'trade'), -1, {}).map((x) => x.r.t), ['BIG']);
+  const two = X.objects({ fields: F, rows: [row('OLD', { now: 1, now_size: 0.9, now_best: 0.9, now_days: 40 }), row('FRESH', { now: 1, now_size: 0.2, now_best: 0.2, now_days: 2 })] });
+  assert.deepEqual([X.moving(two, 1)[0].r.t, X.moving(two, 1, null, 'new')[0].r.t], ['OLD', 'FRESH']);
   assert.ok(Math.abs(X.sizing(rows[0]) - 0.04) < 1e-9);
 });
 

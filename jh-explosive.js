@@ -44,11 +44,11 @@
   function nyDay(ts) { try { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date(ts > 1e11 ? ts : ts * 1000)); } catch (e) { return ""; } }
   function today(q, asOf) { if (!q) return null; var c = +q.dayClose, p = +q.prevClose, at = +q.updatedTs; if (!(c > 0) || !(p > 0) || !(at > 0) || nyDay(at) <= asOf) return null; var v = c / p - 1; return Math.abs(v) < 9 ? v : null; }
   function sizeNow(r, live) { return r.now ? (1 + r.now_size) * (1 + (ok(live) ? live : 0)) - 1 : null; }
-  function moving(rows, sign, live) {
+  function moving(rows, sign, live, fresh) {
     return rows.filter(function (r) { return r.now === sign && r.score >= 50; }).map(function (r) {
       var v = sizeNow(r, live && live[r.t]), best = sign > 0 ? Math.max(r.now_best, v) : Math.min(r.now_best, v), usual = sign > 0 ? r.pump : r.dump;
       return { r: r, v: v, best: best, usual: usual, share: Math.log(1 + best) / Math.log(1 + usual) };
-    }).filter(function (x) { return x.v * sign > 0; }).sort(function (a, b) { return b.best * sign - a.best * sign; });
+    }).filter(function (x) { return x.v * sign > 0; }).sort(function (a, b) { return fresh && a.r.now_days !== b.r.now_days ? a.r.now_days - b.r.now_days : b.best * sign - a.best * sign; });
   }
   function sizing(r) { return ok(r.dump) ? 0.01 / Math.abs(r.dump) : null; }
 
@@ -148,7 +148,7 @@
   /* ================================================================ the page */
   function mount(win) {
     var D = win.document, $ = function (id) { return D.getElementById(id); };
-    var S = { kind: "stock", size: "trade", sort: "score", n: 40, t: "", mk: "stock", view: "count", tk: "stock", live: {}, asked: {} }, doc, rec, rows, byT, shards = {};
+    var S = { fresh: "", kind: "stock", size: "trade", sort: "score", n: 40, t: "", mk: "stock", view: "count", tk: "stock", live: {}, asked: {} }, doc, rec, rows, byT, shards = {};
     function get(u) { return win.fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
     function width(el) { return Math.max(300, Math.floor(el.getBoundingClientRect().width - 34) || 900); }
     function inner(el) { return Math.max(280, Math.floor(el.clientWidth) || 900); }
@@ -191,15 +191,16 @@
     function moved() {
       var a = sel(), word = S.kind === "stock" ? "stocks" : "funds";
       if (S.size === "new") a = pick(rows, S.kind, "trade");
+      chips("xp-fresh", [["", "Biggest move"], ["new", "Just started"]], S.fresh, function (k) { S.fresh = k; moved(); ask(); }, "Show first");
       [[1, "xp-pumping", "Pumping", UP], [-1, "xp-dumping", "Dumping", DN]].forEach(function (q) {
-        var l = moving(a, q[0], S.live), top = l.slice(0, 12), spv = S.live.SPY, sp = byT.SPY, max = Math.max.apply(null, top.map(function (x) { return Math.max(Math.abs(Math.log(1 + x.best)), Math.abs(Math.log(1 + x.usual))); }).concat(0.1)), w = function (v) { return (100 * Math.abs(Math.log(1 + v)) / max).toFixed(1); };
+        var l = moving(a, q[0], S.live, S.fresh), top = l.slice(0, 12), spv = S.live.SPY, sp = byT.SPY, max = Math.max.apply(null, top.map(function (x) { return Math.max(Math.abs(Math.log(1 + x.best)), Math.abs(Math.log(1 + x.usual))); }).concat(0.1)), w = function (v) { return (100 * Math.abs(Math.log(1 + v)) / max).toFixed(1); };
         var h = "<h3 style='margin:0 0 6px'>" + q[2] + " <span>" + l.length + " of the wilder half</span></h3><div class='xp-mv' data-t='SPY'><b style='color:var(--blue)'>S&amp;P 500</b><div><p style='margin:0'>" + (sp.now ? (sp.now > 0 ? "In a pump" : "In a dump") + " since " + day(sp.now_start, false) : "No move of 8% under way") + "</p></div><div class='v'>" + (ok(spv) ? pc(spv, 1) + "<small>today</small>" : sp.now ? pc(sp.now_size, 0) : "–") + "</div></div>";
         $(q[1]).innerHTML = h + (top.map(function (x) {
           return "<div class='xp-mv' data-t='" + esc(x.r.t) + "'><b>" + esc(x.r.t) + "<small>" + (x.r.kind === "stock" ? money(x.r.cap) : "fund") + "</small></b><div><div class='xp-trk'><u style='width:" + w(x.best) + "%;background:" + q[3] + ";opacity:.35'></u><u style='width:" + w(x.v) + "%;background:" + q[3] + "'></u><s style='left:" + w(x.usual) + "%'></s></div><p>" + many(x.r.now_days, "day") + " in, usually " + pct(x.usual, 0) + (Math.abs(x.best - x.v) > 0.03 ? ", reached " + pct(x.best, 0) : "") + "</p></div><div class='v'>" + pc(x.v, 0) + (ok(S.live[x.r.t]) ? "<small>" + pct(S.live[x.r.t], 1) + " today</small>" : "") + "</div></div>";
         }).join("") || "<p class='xp-note'>None right now.</p>");
         $(q[1]).onclick = open;
       });
-      $("xp-moving-n").textContent = word + " from the list above, biggest move first";
+      $("xp-moving-n").textContent = word + " from the list above";
     }
 
     function one(t, go) {
@@ -254,7 +255,7 @@
     /* today's prices for the names on screen, fifty at a time, each asked once every five minutes */
     function ask() {
       var want = {}, now = Date.now(), a = sel();
-      ["SPY"].concat(order(a, S.sort).slice(0, S.n).map(function (r) { return r.t; }), moving(a, 1).slice(0, 16).map(function (x) { return x.r.t; }), moving(a, -1).slice(0, 16).map(function (x) { return x.r.t; })).forEach(function (t) { if (!(S.asked[t] > now - 3e5)) want[t] = 1; });
+      ["SPY"].concat(order(a, S.sort).slice(0, S.n).map(function (r) { return r.t; }), moving(a, 1, null, S.fresh).slice(0, 16).map(function (x) { return x.r.t; }), moving(a, -1, null, S.fresh).slice(0, 16).map(function (x) { return x.r.t; })).forEach(function (t) { if (!(S.asked[t] > now - 3e5)) want[t] = 1; });
       want = Object.keys(want); if (!want.length) return Promise.resolve();
       var jobs = []; want.forEach(function (t) { S.asked[t] = now; });
       for (var i = 0; i < want.length; i += 50) jobs.push(get(PROXY + "/quotes?tickers=" + encodeURIComponent(want.slice(i, i + 50).join(","))).catch(function () { return {}; }));

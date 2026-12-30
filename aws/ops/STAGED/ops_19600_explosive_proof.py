@@ -156,6 +156,8 @@ def main():
                     page.wait_for_timeout(2500)
                     y = page.evaluate(STATE)
                     check(y["one"] == "GDXJ" and y["first"] == "SPY" and by[y["second"]]["kind"] == "etf" and y["moves"] > 100 and not y["bad"], "%s: ETFs by biggest dump (%s first), GDXJ opened with %d moves" % (label, y["second"], y["moves"]))
+                    page.click("#xp-fresh [data-k=new]")
+                    check("1 day in" in page.inner_text("#xp-pumping") or "2 days in" in page.inner_text("#xp-pumping") or "3 days in" in page.inner_text("#xp-pumping"), "%s: the moves that just started come first on request" % label)
                     page.click("#xp-kind [data-k=geared]")
                     for k in ("stock:yoy", "etf:count", "etf:yoy", "stock:count"):
                         page.click("#xp-mk [data-k='%s']" % k)
