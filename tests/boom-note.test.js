@@ -16,9 +16,9 @@ test("the worst come first and the line says what the numbers mean", () => {
 
 test("only real tickers count: chart links always, bare words like NOW never", () => {
   const cell = (t, a) => ({ children: [], textContent: t, getAttribute: (k) => (a || {})[k] || null }), link = (h) => ({ getAttribute: () => h, closest: () => null });
-  const doc = { querySelectorAll: (s) => (s.startsWith("a[") ? [link("/chart.html?s=AAA"), link("/chart.html?symbol=BBB&x=1"), link("/chart.html?t=GDX")] : [cell("CCC"), cell("NOW"), cell("+3%"), cell("Buy"), cell("NOW", { "data-t": "NOW" })]) };
-  assert.deepEqual(N.names(doc), ["AAA", "BBB", "GDX", "CCC", "NOW"]);
-  const bare = { querySelectorAll: (s) => (s.startsWith("a[") ? [] : [cell("NOW"), cell("LOW")]) }; assert.deepEqual(N.names(bare), []);
+  const doc = { querySelectorAll: (s) => (s.startsWith("a[") ? [link("/chart.html?s=AAA"), link("/chart.html?symbol=BBB&x=1"), link("/chart.html?t=GDX"), link("/why.html?ticker=LMT")] : s.startsWith("tr[") ? [] : [cell("CCC"), cell("NOW"), cell("+3%"), cell("Buy"), cell("NOW", { "data-t": "NOW" })]) };
+  assert.deepEqual(N.names(doc), ["AAA", "BBB", "GDX", "LMT", "CCC", "NOW"]);
+  const bare = { querySelectorAll: (s) => (s.startsWith("a[") || s.startsWith("tr[") ? [] : [cell("NOW"), cell("LOW")]) }; assert.deepEqual(N.names(bare), []);
 });
 
 test("the drawer loads it on the same pages the script knows, and each of them exists", () => {

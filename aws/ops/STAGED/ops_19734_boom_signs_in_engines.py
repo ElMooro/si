@@ -13,7 +13,7 @@ for p in ("aws/ops", "aws/ops/checks", "aws/shared"):
     sys.path.insert(0, str(ROOT / p))
 NAME, BASE, BUCKET = "ops_19734_boom_signs_in_engines", "https://justhodl.ai", "justhodl-dashboard-live"
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 jh-ops"
-PICK = ["pick-models", "asset-picker", "best-trades", "katlin", "fortress", "buy-check", "opportunity-finder", "investor-styles", "leaders", "explosive", "theme-heat", "who-buys"]
+PICK = ["pick-models", "asset-picker", "best-trades", "katlin", "fortress", "buy-check", "buy-screener", "opportunity-finder", "investor-styles", "leaders", "explosive", "theme-heat", "who-buys"]
 RAW = ["industry-cycle", "port-cargo", "manufacturing", "commodity-monitor", "import-canary", "korea-trade", "grid-queue"]
 
 
@@ -77,7 +77,7 @@ def main():
                         z = None
                         errs.append(repr(ex)[:120])
                     r.log("%d %s: %s %s" % (size[0], q, json.dumps(z, ensure_ascii=False), errs[:1]))
-                    if q in ("best-trades", "pick-models") or q in RAW:
+                    if q in ("best-trades", "pick-models", "katlin", "fortress", "buy-screener") or q in RAW:
                         check(bool(z) and z[1] > 250 and z[2] < 260 and "undefined" not in z[0], "%d %s shows the line" % (size[0], q))
                 ctx.close()
             browser.close()
