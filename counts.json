@@ -207,24 +207,24 @@
    "old_pass_tried_by_strangers": 0
   },
   "2026-12-30": {
-   "strangers_who_got_something": 957,
-   "refused": 4803,
+   "strangers_who_got_something": 1418,
+   "refused": 6071,
    "by_place": {
     "the pages": {
      "got": 0,
-     "refused": 2827
+     "refused": 2989
     },
     "the pages on the second address": {
      "got": 0,
-     "refused": 515
+     "refused": 525
     },
     "the data proxy": {
      "got": 0,
-     "refused": 334
+     "refused": 398
     },
     "the AI proxy": {
      "got": 0,
-     "refused": 27
+     "refused": 30
     },
     "the price proxy": {
      "got": 0,
@@ -236,11 +236,11 @@
     },
     "the engines' own addresses": {
      "got": 0,
-     "refused": 947
+     "refused": 1805
     },
     "the gateways": {
-     "got": 957,
-     "refused": 121
+     "got": 1418,
+     "refused": 292
     }
    },
    "old_pass_used_by_us": 0,
@@ -248,22 +248,26 @@
   }
  },
  "total_since_the_lock": {
-  "strangers_who_got_something": 2579,
-  "refused": 106904,
+  "strangers_who_got_something": 3040,
+  "refused": 108172,
   "old_pass_tried_by_strangers": 0
  },
- "looked_at": "2026-12-30T13:04:15.841565+00:00",
- "looks": 95,
+ "looked_at": "2026-12-30T14:52:00.318243+00:00",
+ "looks": 96,
  "covers_until": {
-  "requests": "2026-12-30T12:59:15.841565+00:00",
-  "stored_files": "2026-12-30T10:34:15.841565+00:00",
-  "engine_addresses": "2026-12-30T08:00:00+00:00"
+  "requests": "2026-12-30T14:47:00.318243+00:00",
+  "stored_files": "2026-12-30T12:22:00.318243+00:00",
+  "engine_addresses": "2026-12-30T14:00:00+00:00"
  },
- "alarm": false,
+ "alarm": true,
  "last_look": {
-  "strangers_who_got_something": 0,
-  "refused": 316,
-  "why": {},
+  "strangers_who_got_something": 461,
+  "refused": 1268,
+  "why": {
+   "the gateways": {
+    "a gateway answered": 461
+   }
+  },
   "answers_with_nothing_in_them": 0,
   "our_own_checks": 0
  },
@@ -274,7 +278,7 @@
    "views": "GitHub shows this to the owner only",
    "clones": "GitHub shows this to the owner only"
   },
-  "our_own_runs_today": 946
+  "our_own_runs_today": 956
  },
  "corrected": [
   {
@@ -293,5 +297,5 @@
    "corrected_at": "2026-12-26T18:29:44.282831+00:00"
   }
  ],
- "last_success_seen": "2026-12-30T08:20:27.777878+00:00"
+ "last_success_seen": "2026-12-30T14:52:00.318243+00:00"
 }
