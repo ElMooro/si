@@ -1,21 +1,74 @@
-executing-against: dfeccec6d430cbe15801677ae09a1e19d7aa33ad
-[17:02:37] log: reports known: 488 (1970-05 to 2026-11); 8 months asked
-[17:02:37] log: banked now 48, in all 488 of 488
-[17:02:37] log: recession months 695, S&P 500 months 691 (from 1969-06)
-[17:02:37] log: wrote 40295 bytes in 233.9 s
-[17:02:37] log: REPORT RequestId: 2538cfc8-8360-4d90-913c-9e3ed6761b39	Duration: 233958.09 ms	Billed Duration: 234116 ms	Memory Size: 1024 MB	Max Memory Used: 122 MB	Init Duration: 157.76 ms	
-[17:02:37] run: {"engine": "justhodl-beige-book", "version": "1.0.1", "ok": true, "known": 488, "scored": 488, "read_now": 48, "left": 0, "doc_bytes": 40295, "elapsed_seconds": 233.9}
-[17:02:37] read: The November 2026 Beige Book reads middling: tone +38.6 on a scale of -100 to +100, warmer than 53% of the reports before it since 1970, +29.4 on a year. Since 2006, a recession began within a year after 0% of the weakest fifth of reports, against 12% after the rest.
-[17:02:37] coverage {'reports_known': 488, 'reports_scored': 488, 'first': '1970-05', 'last': '2026-11', 'read_now': 48, 'left_to_read': 0}
-[17:02:37] test {"early": {"from": "1971-03", "to": "2005-11", "low_reports": 60, "other_reports": 252, "recession_after_low": 58, "recession_after_other": 13, "spx6_after_low": 3.9, "spx6_up_after_low": 63, "spx6_after_other": 4.0, "spx6_up_after_other": 68, "spx_n_low": 60, "spx_n_other": 252}, "late": {"from": "2006-01", "to": "2026-11", "low_reports": 28, "other_reports": 138, "recession_after_low": 0, "recession_after_other": 12, "spx6_after_low": 4.6, "spx6_up_after_low": 75, "spx6_after_other": 5.2, "spx6_up_after_other": 75, "spx_n_low": 28, "spx_n_other": 134}, "warns_of_recession": false, "low_beats_for_stocks": false}
-[17:02:37] scored 1996: ['1996-01', '1996-03', '1996-05', '1996-06', '1996-08', '1996-09', '1996-10', '1996-12']
-[17:02:37] installing playwright
-[17:02:43] desktop {"pts":488,"rec":8,"bars":476,"dist":12,"topic":"labor","test":"PeriodWeak reportsRecession began within a year, after weakAfter the restS&P 500 six months later, after weakAfter the restRule set: 1970 to 20051971-03 to 2005-116058%13%+3.9% (63% up)+4.0% (68% up)Checked: 2006 on2006-01 to 2026-11280%12%+4.6% (75% up)+5.2% (75% up)Weak readings did not come before more recessions in both periods. After weak readings the S&P 500 did not do better in both periods","tiles":"Newest reportNovember 2026National tone+38.6 53th pct since 1970Change on a year+29.4Mentions of recession0Mentions of uncertainty37Warmest districtCleveland +58.2Coolest districtSan Francisco +16.3","status":"488 reports scored, May 1970 to Nov 2026 · built 2026-12-30 16:58 UTC","nan":false,"wide":0}
-[17:02:43] ✅ desktop: 488 reports, 8 recession bands, 12 districts, 476 yearly bars
-[17:02:43] ✅ desktop: the prices topic draws (prices 488)
-[17:02:44] phone {"pts":488,"rec":8,"bars":476,"dist":12,"topic":"labor","test":"PeriodWeak reportsRecession began within a year, after weakAfter the restS&P 500 six months later, after weakAfter the restRule set: 1970 to 20051971-03 to 2005-116058%13%+3.9% (63% up)+4.0% (68% up)Checked: 2006 on2006-01 to 2026-11280%12%+4.6% (75% up)+5.2% (75% up)Weak readings did not come before more recessions in both periods. After weak readings the S&P 500 did not do better in both periods","tiles":"Newest reportNovember 2026National tone+38.6 53th pct since 1970Change on a year+29.4Mentions of recession0Mentions of uncertainty37Warmest districtCleveland +58.2Coolest districtSan Francisco +16.3","status":"488 reports scored, May 1970 to Nov 2026 · built 2026-12-30 16:58 UTC","nan":false,"wide":0}
-[17:02:44] ✅ phone: 488 reports, 8 recession bands, 12 districts, 476 yearly bars
-[17:02:44] ✅ phone: the prices topic draws (prices 488)
-[17:02:44] ✅ beige book live
+executing-against: d52439a14aae1b5f1f925b4ec9c0e88f8f0fa319
+[17:06:58] screener list | alpha-confluence         last run 2026-12-29T20:12 | BEFORE fix | schedule ['cron(12 23 * * ? *)']
+[17:06:58] screener list | alpha-score              last run 2026-12-30T15:07 | after fix | schedule []
+[17:06:58] screener list | asymmetric-scorer        last run 2026-08-04T21:36 | BEFORE fix | schedule []
+[17:06:58] screener list | best-ideas               last run 2026-12-30T14:45 | after fix | schedule ['cron(45 14 * * ? *)']
+[17:06:58] screener list | best-setups              last run 2026-12-29T23:42 | BEFORE fix | schedule []
+[17:06:58] screener list | beta-laggard             last run 2026-12-30T13:30 | after fix | schedule ['cron(30 13 * * ? *)']
+[17:06:58] screener list | capital-flow             last run 2026-12-30T16:30 | after fix | schedule []
+[17:06:58] screener list | capital-return           last run 2026-12-30T13:45 | after fix | schedule ['cron(45 13 * * ? *)']
+[17:06:58] screener list | debate-engine            last run 2026-12-30T12:21 | after fix | schedule ['cron(15 12 * * ? *)']
+[17:06:58] screener list | deep-value-screener      last run 2026-12-30T11:00 | after fix | schedule []
+[17:06:58] screener list | dislocation-detector     last run 2026-12-30T14:30 | after fix | schedule []
+[17:06:58] screener list | dividend-growth          last run 2026-12-30T13:45 | after fix | schedule ['cron(45 13 * * ? *)']
+[17:06:58] screener list | eps-revision-velocity    last run 2026-12-30T11:00 | after fix | schedule []
+[17:06:58] screener list | flow-lookthrough         last run 2026-12-29T23:23 | BEFORE fix | schedule []
+[17:06:58] screener list | history-snapshotter      last run 2026-12-30T13:05 | after fix | schedule []
+[17:06:58] screener list | impact-graph             last run 2026-12-30T05:10 | BEFORE fix | schedule ['cron(10 5 * * ? *)']
+[17:06:58] screener list | index-recon              last run 2026-12-30T14:11 | after fix | schedule ['cron(10 14 * * ? *)']
+[17:06:58] screener list | master-ranker            last run 2026-12-29T21:40 | BEFORE fix | schedule ['cron(40 16 ? * MON-FRI *)']
+[17:06:58] screener list | mean-reversion           last run 2026-12-30T13:30 | after fix | schedule ['cron(30 13 ? * MON-FRI *)']
+[17:06:59] screener list | metals-miners            last run 2026-12-30T14:10 | after fix | schedule ['cron(10 14 * * ? *)']
+[17:06:59] screener list | momentum-scanner         last run 2026-12-30T11:00 | after fix | schedule []
+[17:06:59] screener list | morning-intelligence     last run 2026-12-30T16:44 | after fix | schedule []
+[17:06:59] screener list | news-sentiment           last run 2026-12-30T16:44 | after fix | schedule []
+[17:06:59] screener list | opportunity-engine       last run 2026-12-30T14:04 | after fix | schedule []
+[17:06:59] screener list | opportunity-screener     last run 2026-12-30T14:00 | after fix | schedule ['cron(0 14 * * ? *)']
+[17:06:59] screener list | pairs-arb                last run 2026-12-29T23:31 | BEFORE fix | schedule ['cron(31 23 * * ? *)']
+[17:06:59] screener list | risk-radar               last run 2026-12-30T14:30 | after fix | schedule ['cron(30 14 * * ? *)']
+[17:06:59] screener list | sector-heatmap           last run 2026-12-29T19:18 | BEFORE fix | schedule []
+[17:06:59] screener list | signal-logger            last run 2026-12-29T22:07 | BEFORE fix | schedule []
+[17:06:59] screener list | starmine                 last run 2026-12-29T23:34 | BEFORE fix | schedule ['cron(33 23 * * ? *)']
+[17:06:59] screener list | trade-logger             last run 2026-12-29T20:50 | BEFORE fix | schedule ['cron(50 22 * * ? *)']
+[17:06:59] screener list readers: 20 ran after the fix, 11 not yet: ['alpha-confluence', 'asymmetric-scorer', 'best-setups', 'flow-lookthrough', 'impact-graph', 'master-ranker', 'pairs-arb', 'sector-heatmap', 'signal-logger', 'starmine', 'trade-logger']
+[17:06:59] census | best-setups              last run 2026-12-29T23:42 | BEFORE fix | schedule []
+[17:06:59] census | catalyst                 last run 2026-12-30T02:29 | BEFORE fix | schedule ['rate(24 hours)']
+[17:06:59] census | chokepoint               last run 2026-12-30T15:31 | BEFORE fix | schedule ['cron(30 15 * * ? *)']
+[17:06:59] census | comeback-screener        last run 2026-12-29T20:45 | BEFORE fix | schedule ['cron(45 20 * * ? *)']
+[17:06:59] census | deal-scanner             last run 2026-12-29T22:05 | BEFORE fix | schedule []
+[17:06:59] census | equity-research          last run 2026-12-30T11:33 | BEFORE fix | schedule []
+[17:06:59] census | fortress                 last run 2026-12-30T03:31 | BEFORE fix | schedule ['cron(0 9 ? * SUN *)', 'cron(30 3 ? * TUE-SAT *)']
+[17:06:59] census | impact-graph             last run 2026-12-30T05:10 | BEFORE fix | schedule ['cron(10 5 * * ? *)']
+[17:06:59] census | industry-boom            last run 2026-12-30T12:06 | BEFORE fix | schedule ['cron(6 12 * * ? *)']
+[17:07:00] census | katlin                   last run 2026-12-30T04:12 | BEFORE fix | schedule []
+[17:07:00] census | master-ranker            last run 2026-12-29T21:40 | BEFORE fix | schedule ['cron(40 16 ? * MON-FRI *)']
+[17:07:00] census | short-book               last run 2026-12-29T21:56 | BEFORE fix | schedule ['cron(56 21 ? * * *)']
+[17:07:00] census | sp500                    last run 2026-12-30T16:50 | after fix | schedule ['cron(3 22 ? * MON-FRI *)']
+[17:07:00] census | spx-ma                   last run 2026-12-29T21:56 | BEFORE fix | schedule ['cron(56 21 ? * MON-FRI *)']
+[17:07:00] census | stock-buying             last run 2026-12-30T02:30 | BEFORE fix | schedule ['rate(24 hours)']
+[17:07:00] census | trend-reversal           last run 2026-12-29T20:52 | BEFORE fix | schedule ['cron(50 20 ? * MON-FRI *)']
+[17:07:00] census readers: 1 ran after the fix, 15 not yet: ['best-setups', 'catalyst', 'chokepoint', 'comeback-screener', 'deal-scanner', 'equity-research', 'fortress', 'impact-graph', 'industry-boom', 'katlin', 'master-ranker', 'short-book', 'spx-ma', 'stock-buying', 'trend-reversal']
+[17:07:00] sp500.json 502 members; screener 503; in the screener but not in sp500.json: ['VYLR']
+[17:07:00] sp500 history: 95 days, 2026-08-17 to 2026-12-30
+[17:07:00]   2026-08-17 {'spx': 7746.97, 'pe': 24.73, 'fpe': 20.37, 'ey': 4.04, 'dy': 1.07, 'erp': None, 'r20': None, 'cap_t': 70865717819487.0}
+[17:07:00]   2026-08-18 {'spx': 7693.26, 'pe': 24.6, 'fpe': 20.27, 'ey': 4.07, 'dy': 1.07, 'erp': -0.65, 'r20': 28.1, 'cap_t': 70503718790694.2}
+[17:07:00]   2026-08-19 {'spx': 7708.03, 'pe': 24.44, 'fpe': 20.13, 'ey': 4.09, 'dy': 1.08, 'erp': None, 'r20': None, 'cap_t': 70039083669610.4}
+[17:07:00]   2026-08-20 {'spx': 7642.21, 'pe': 24.5, 'fpe': 20.17, 'ey': 4.08, 'dy': 1.08, 'erp': -0.57, 'r20': 28.0, 'cap_t': 70212910509941.9}
+[17:07:00]   2026-08-21 {'spx': 7674.1, 'pe': 24.26, 'fpe': 19.98, 'ey': 4.12, 'dy': 1.09, 'erp': -0.57, 'r20': None, 'cap_t': 69538414414403.5}
+[17:07:00]   2026-08-24 {'spx': 7652.82, 'pe': 24.72, 'fpe': 20.37, 'ey': 4.05, 'dy': 1.07, 'erp': -0.69, 'r20': 28.3, 'cap_t': 70803809103267.5}
+[17:07:00]   2026-08-25 {'spx': 7675.83, 'pe': 24.67, 'fpe': 20.33, 'ey': 4.05, 'dy': 1.07, 'erp': -0.65, 'r20': 28.2, 'cap_t': 70649795776109.2}
+[17:07:00]   2026-08-26 {'spx': 7674.55, 'pe': 24.73, 'fpe': 20.38, 'ey': 4.04, 'dy': 1.07, 'erp': -0.6, 'r20': 28.3, 'cap_t': 70826915781009.0}
+[17:07:00]   2026-12-21 {'spx': 7348.56, 'pe': 26.28, 'fpe': 21.84, 'ey': 3.81, 'dy': 0.99, 'erp': -1.17, 'r20': 30.0, 'cap_t': 74325519585806.8}
+[17:07:00]   2026-12-22 {'spx': 7316.91, 'pe': 26.48, 'fpe': 22.01, 'ey': 3.78, 'dy': 0.98, 'erp': -1.24, 'r20': 30.2, 'cap_t': 74892635052725.0}
+[17:07:00]   2026-12-23 {'spx': 7378.14, 'pe': 26.3, 'fpe': 21.85, 'ey': 3.8, 'dy': 0.99, 'erp': -1.22, 'r20': 30.0, 'cap_t': 74382861302750.9}
+[17:07:00]   2026-12-24 {'spx': 7432.9, 'pe': 24.64, 'fpe': 20.48, 'ey': 4.06, 'dy': 1.06, 'erp': -0.96, 'r20': 28.4, 'cap_t': 69712933830934.4}
+[17:07:00]   2026-12-25 {'spx': 7430.93, 'pe': 24.64, 'fpe': 20.48, 'ey': 4.06, 'dy': 1.06, 'erp': -0.96, 'r20': 28.4, 'cap_t': 69712933830934.4}
+[17:07:00]   2026-12-28 {'spx': 7417.64, 'pe': 24.64, 'fpe': 20.48, 'ey': 4.06, 'dy': 1.06, 'erp': -0.98, 'r20': 28.4, 'cap_t': 69712933830934.4}
+[17:07:00]   2026-12-29 {'spx': 7393.32, 'pe': 24.59, 'fpe': 20.43, 'ey': 4.07, 'dy': 1.06, 'erp': -0.97, 'r20': 28.3, 'cap_t': 69562668393470.9}
+[17:07:00]   2026-12-30 {'spx': 7393.32, 'pe': 24.22, 'fpe': 19.71, 'ey': 4.13, 'dy': 1.0, 'erp': -0.91, 'r20': 27.9, 'cap_t': 75516076960020.9}
+[17:07:00] days on the frozen census: 94 (2026-08-17 to 2026-12-29)
+[17:07:00] data/fortress/history/ 80 snapshots, 80 written since Aug 4
+[17:07:01] data/katlin/history/ 77 snapshots, 77 written since Aug 4
+[17:07:01] ✅ downstream read
 
-→ Report written to aws/ops/reports/latest/ops_15091_beige_fix_proof.md
+→ Report written to aws/ops/reports/latest/ops_15093_downstream_runs.md
