@@ -12,12 +12,14 @@ from test_statement_producer import S3
 
 class Tests(unittest.TestCase):
     def test_original_universe_requires_every_name_unique_and_retains_exact_bytes(self):
-        labels=['TEST'+str(n) for n in range(500)]
-        body=source.encoded({'stocks':[{'symbol':s,'sector':'Provider label'} for s in labels],'generated_at':'2026-03-01T00:00:00Z'})
+        labels=['TEST'+str(n) for n in range(503)]
+        body=source.encoded({'stocks':[{'symbol':s,'sector':'Provider label'} for s in labels],'count':503,'generated_at':'2026-03-01T00:00:00Z'})
         s3=S3({refresh.UNIVERSE:body})
         got,ref,capture=refresh.original_universe(s3)
         self.assertEqual(got,sorted(labels));self.assertEqual(s3.files[ref['key']],body);self.assertFalse(capture['index_membership_verified'])
-        for rows in ([{'symbol':s} for s in labels[:-1]], [{'symbol':'SAME'}]*500, [{'symbol':None}]*500):
+        cut=source.encoded({'stocks':[{'symbol':s} for s in labels[:500]],'count':503})     # a list cut short of the count it states
+        with self.assertRaises(ValueError):refresh.original_universe(S3({refresh.UNIVERSE:cut}))
+        for rows in ([{'symbol':s} for s in labels[:400]], [{'symbol':'SAME'}]*500, [{'symbol':None}]*500, [{'symbol':s} for s in labels[:3]]+[{'symbol':'TEST0'}]*500):
             s3=S3({refresh.UNIVERSE:source.encoded({'rows':rows})})
             with self.assertRaises(ValueError):refresh.original_universe(s3)
         s3=S3({refresh.UNIVERSE:source.encoded({'rows':[],'stocks':[]})})

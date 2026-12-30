@@ -30,8 +30,12 @@ def original_universe(client):
     if len(choices)!=1 or not all(isinstance(row,dict) for row in choices[0]):
         raise ValueError('Unambiguous complete universe records required')
     labels=[row.get('symbol') or row.get('ticker') for row in choices[0]]
-    if len(labels)!=500 or any(not isinstance(s,str) for s in labels) or len(set(labels))!=500:
-        raise ValueError('The entire reviewed 500-name universe is required; never silently truncate')
+    # The S&P 500 holds about 503 share classes. The universe is every one of them, unique, and exactly as many as the file says it
+    # holds: until Dec 30 2026 this asked for exactly 500 while a guard cut the screener's list to 500, so three members were left out.
+    stated=parsed.get('count')
+    if not 495<=len(labels)<=510 or any(not isinstance(s,str) for s in labels) or len(set(labels))!=len(labels) \
+            or (isinstance(stated,int) and stated!=len(labels)):
+        raise ValueError('The entire reviewed S&P 500 universe is required; never silently truncate')
     for label in labels:source.spec(label,source.ENDPOINTS[0],'annual')
     retained=campaign.retain(client,body)
     return sorted(labels),retained,{'source_key':UNIVERSE,'original':retained,'etag':response['ETag'],

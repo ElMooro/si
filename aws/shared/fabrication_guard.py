@@ -95,8 +95,10 @@ def guard_output(payload, mode="warn", engine=None, max_depth=8):
                     out[k] = walk(v, p, depth + 1)
             return out
         if isinstance(o, list):
+            # every item is kept: until Dec 30 2026 this read o[:500] and so cut every list to 500 items, which dropped three
+            # S&P 500 members (XOM, UNP, XEL) from the stock screener's file and from everything built on it
             return [walk(v, f"{path}[{i}]", depth + 1)
-                    for i, v in enumerate(o[:500])]
+                    for i, v in enumerate(o)]
         return o
 
     guarded = walk(payload)
