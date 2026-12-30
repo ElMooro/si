@@ -287,8 +287,9 @@ class VideoQueue {
   // for every video; then one video is listened to and compared, when the larger model is there to do it.
   // as fast as list-work.js says, over all of the lists
   async rest() { if (!this.restMs) return; const p = pace(this.paced, Date.now(), this.every || this.restMs); this.paced = p.keep; await sleep(p.wait); }
-  // how many of a list's videos stand open at once: each takes about 0.4 GB while it opens
-  lanes() { const g = this.freeGb(); return g < .9 ? 1 : g < 2 ? 2 : 3; }
+  // how many of a list's videos stand open at once: each takes about 0.4 GB while it opens, and while he is away
+  // Windows puts aside what nobody looks at (his laptop, 2026-12-30: 0.4 GB free with the channel at work)
+  lanes() { const g = this.freeGb(), a = this.away(); return g < (a ? .35 : .9) ? 1 : g < (a ? 1.2 : 2) ? 2 : 3; }
   async checks(doc, soon = false, listen = true) {
     const all = (doc && doc.videos) || [], todo = doc && doc.todo;
     for (const v of todo ? todo.check.map((id) => ({ id })) : all.filter((x) => !x.check).slice(0, 40)) { const d = await this.call('GET', undefined, '?id=' + v.id); if (d && d.ok) await this.call('PUT', { check: quickCheck(d.doc) }); }

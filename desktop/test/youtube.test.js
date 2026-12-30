@@ -74,3 +74,7 @@ test('a video that stands still after the computer slept is taken again later; o
     const r = await v.read('aaaaaaaaaaa', { listen: 'only' }); Date.now = real; assert.equal(r.kind, kind, JSON.stringify(r));
   }
 });
+test('how many stand open at once goes by the memory that is free, and by whether he sits at the computer', () => {
+  const at = (g, a) => new VideoQueue({ videos: {}, log: () => {}, exec: () => null, freeGb: () => g, away: () => a }).lanes();
+  assert.deepEqual([at(.3, true), at(.4, true), at(1.5, true), at(.4, false), at(1, false), at(4, false)], [1, 2, 3, 1, 2, 3]);
+});
