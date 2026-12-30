@@ -1,118 +1,147 @@
-executing-against: fa75990ea21940060b7a7c3336e05fc9d06038e9
-[11:23:59] exxon mobil      34 filings, client names on page 1: ['EXXON MOBIL CORP', 'EXXON MOBIL CORP.', 'EXXON MOBIL CORPORATION']
-[11:24:05] exxonmobil       18 filings, client names on page 1: ['EXXONMOBIL', 'EXXONMOBIL CORPORATION']
-[11:24:10] exxon            52 filings, client names on page 1: ['EXXON MOBIL CORP', 'EXXON MOBIL CORP.', 'EXXON MOBIL CORPORATION', 'EXXONMOBIL', 'EXXONMOBIL CORPORATION']
-[11:24:15] at&t             231 filings, client names on page 1: ['ALTASEA AT THE PORT OF LOS ANGELES', 'AMALGAMATED TRANSIT UNION (ATU)', 'AT GOVERNMENT STRATEGIES ON BEHALF OF THE ST LOUIS ECONOMIC DEVELOPMENT PARTNERS', 'AT&T', 'AT&T SERVICES INC', 'AT&T SERVICES INC.', 'AT&T SERVICES, INC.', 'AT&T SERVICES, INC. AND ITS AFFILIATES', 'FINISHING TRADES INSTITUTE OF THE MID ATLANTIC REGION', 'HB STRATEGIES (FKA HUSCH BLACKWELL STRATEGIES) (ON BEHALF OF AT&T, INC.', 'NATIONAL ATHLETIC TRAINERS ASSOCIATION', "NATIONAL ATHLETIC TRAINERS' ASSOCIATION", 'NORC AT THE UNIVERSITY OF CHICAGO', 'NORTON ROSE FULLBRIGHT OBO ATELIERE CREATIVE TECHNOLOGIES']
-[11:24:20] at t             231 filings, client names on page 1: ['ALTASEA AT THE PORT OF LOS ANGELES', 'AMALGAMATED TRANSIT UNION (ATU)', 'AT GOVERNMENT STRATEGIES ON BEHALF OF THE ST LOUIS ECONOMIC DEVELOPMENT PARTNERS', 'AT&T', 'AT&T SERVICES INC', 'AT&T SERVICES INC.', 'AT&T SERVICES, INC.', 'AT&T SERVICES, INC. AND ITS AFFILIATES', 'FINISHING TRADES INSTITUTE OF THE MID ATLANTIC REGION', 'HB STRATEGIES (FKA HUSCH BLACKWELL STRATEGIES) (ON BEHALF OF AT&T, INC.', 'NATIONAL ATHLETIC TRAINERS ASSOCIATION', "NATIONAL ATHLETIC TRAINERS' ASSOCIATION", 'NORC AT THE UNIVERSITY OF CHICAGO', 'NORTON ROSE FULLBRIGHT OBO ATELIERE CREATIVE TECHNOLOGIES']
-[11:24:25] alphabet         0 filings, client names on page 1: []
-[11:24:30] google           90 filings, client names on page 1: ['CORNERSTONE GOVERNMENT AFFAIRS OBO GOOGLE CLIENT SERVICES LLC', 'GOOGLE CLIENT SERVICES', 'GOOGLE CLIENT SERVICES FKA GOOGLE CLOUD', 'GOOGLE CLIENT SERVICES L.L.C.', 'GOOGLE CLIENT SERVICES LLC', 'GOOGLE CLIENT SERVICES, LLC', 'GOOGLE PUBLIC SECTOR (FKA GOOGLE CLOUD)']
-[11:24:36] walt disney      26 filings, client names on page 1: ['THE WALT DISNEY COMPANY', 'THE WALT DISNEY CORPORATION']
-[11:24:42] apple            63 filings, client names on page 1: ['APPLE', 'APPLE INC', 'APPLE INC.', 'APPLE, INC.', 'APPLETON INTERNATIONAL AIRPORT', 'U.S. APPLE ASSOCIATION', 'US APPLE ASSOCIATION', 'WILMERHALE ON BEHALF OF APPLE INC.']
-[11:24:47] general electric 38 filings, client names on page 1: ['GE VERNOVA POWER CONVERSION AND STORAGE FKA GENERAL ELECTRIC COMPANY', 'GENERAL ELECTRIC COMPANY', 'GENERAL ELECTRIC COMPANY (FKA GE AVIATION)', 'GENERAL ELECTRIC COMPANY (INCLUDING SUBSIDIARIES)', 'GENERAL ELECTRIC COMPANY DBA GE AEROSPACE', 'PORTLAND GENERAL ELECTRIC']
-[11:24:53] ge aerospace     28 filings, client names on page 1: ['GE AEROSPACE', 'GENERAL ELECTRIC COMPANY DBA GE AEROSPACE', 'MORAN GLOBAL STRATEGIES, INC. (O/B/O GE AEROSPACE)']
-[11:24:58] 3m               35 filings, client names on page 1: ['3M', '3M COMPANY', '3M HEALTH INFORMATION SYSTEMS']
-[11:25:04] nvidia           24 filings, client names on page 1: ['NVIDIA', 'NVIDIA CORPORATION']
-[11:25:08] ✅ names read
+executing-against: b31ba7f6cead748b7d124a0cf5b191e4d109bfd0
+[11:53:43] screener list | alpha-confluence         last run 2026-12-29T20:12 | BEFORE fix | schedule ['cron(12 23 * * ? *)']
+[11:53:43] screener list | alpha-score              last run 2026-12-29T15:07 | BEFORE fix | schedule []
+[11:53:43] screener list | asymmetric-scorer        last run 2026-08-04T21:36 | BEFORE fix | schedule []
+[11:53:44] screener list | best-ideas               last run 2026-12-29T14:45 | BEFORE fix | schedule ['cron(45 14 * * ? *)']
+[11:53:44] screener list | best-setups              last run 2026-12-29T23:42 | BEFORE fix | schedule []
+[11:53:44] screener list | beta-laggard             last run 2026-12-29T13:30 | BEFORE fix | schedule ['cron(30 13 * * ? *)']
+[11:53:44] screener list | capital-flow             last run 2026-12-29T16:31 | BEFORE fix | schedule []
+[11:53:44] screener list | capital-return           last run 2026-12-29T13:45 | BEFORE fix | schedule ['cron(45 13 * * ? *)']
+[11:53:44] screener list | debate-engine            last run 2026-12-29T12:21 | BEFORE fix | schedule ['cron(15 12 * * ? *)']
+[11:53:44] screener list | deep-value-screener      last run 2026-12-30T11:00 | after fix | schedule []
+[11:53:44] screener list | dislocation-detector     last run 2026-12-29T14:30 | BEFORE fix | schedule []
+[11:53:44] screener list | dividend-growth          last run 2026-12-29T13:45 | BEFORE fix | schedule ['cron(45 13 * * ? *)']
+[11:53:44] screener list | eps-revision-velocity    last run 2026-12-30T11:00 | after fix | schedule []
+[11:53:45] screener list | flow-lookthrough         last run 2026-12-29T23:23 | BEFORE fix | schedule []
+[11:53:45] screener list | history-snapshotter      last run 2026-12-29T13:06 | BEFORE fix | schedule []
+[11:53:45] screener list | impact-graph             last run 2026-12-30T05:10 | BEFORE fix | schedule ['cron(10 5 * * ? *)']
+[11:53:45] screener list | index-recon              last run 2026-12-29T14:11 | BEFORE fix | schedule ['cron(10 14 * * ? *)']
+[11:53:45] screener list | master-ranker            last run 2026-12-29T21:40 | BEFORE fix | schedule ['cron(40 16 ? * MON-FRI *)']
+[11:53:45] screener list | mean-reversion           last run 2026-12-29T13:30 | BEFORE fix | schedule ['cron(30 13 ? * MON-FRI *)']
+[11:53:45] screener list | metals-miners            last run 2026-12-29T14:10 | BEFORE fix | schedule ['cron(10 14 * * ? *)']
+[11:53:45] screener list | momentum-scanner         last run 2026-12-30T11:00 | after fix | schedule []
+[11:53:45] screener list | morning-intelligence     last run 2026-12-29T16:44 | BEFORE fix | schedule []
+[11:53:46] screener list | news-sentiment           last run 2026-12-29T16:45 | BEFORE fix | schedule []
+[11:53:46] screener list | opportunity-engine       last run 2026-12-29T14:04 | BEFORE fix | schedule []
+[11:53:46] screener list | opportunity-screener     last run 2026-12-29T14:00 | BEFORE fix | schedule ['cron(0 14 * * ? *)']
+[11:53:46] screener list | pairs-arb                last run 2026-12-29T23:31 | BEFORE fix | schedule ['cron(31 23 * * ? *)']
+[11:53:46] screener list | risk-radar               last run 2026-12-29T14:30 | BEFORE fix | schedule ['cron(30 14 * * ? *)']
+[11:53:46] screener list | sector-heatmap           last run 2026-12-29T19:18 | BEFORE fix | schedule []
+[11:53:46] screener list | signal-logger            last run 2026-12-29T22:07 | BEFORE fix | schedule []
+[11:53:46] screener list | starmine                 last run 2026-12-29T23:34 | BEFORE fix | schedule ['cron(33 23 * * ? *)']
+[11:53:46] screener list | trade-logger             last run 2026-12-29T20:50 | BEFORE fix | schedule ['cron(50 22 * * ? *)']
+[11:53:46] screener list readers: 3 ran after the fix, 28 not yet: ['alpha-confluence', 'alpha-score', 'asymmetric-scorer', 'best-ideas', 'best-setups', 'beta-laggard', 'capital-flow', 'capital-return', 'debate-engine', 'dislocation-detector', 'dividend-growth', 'flow-lookthrough', 'history-snapshotter', 'impact-graph', 'index-recon', 'master-ranker', 'mean-reversion', 'metals-miners', 'morning-intelligence', 'news-sentiment', 'opportunity-engine', 'opportunity-screener', 'pairs-arb', 'risk-radar', 'sector-heatmap', 'signal-logger', 'starmine', 'trade-logger']
+[11:53:46] census | best-setups              last run 2026-12-29T23:42 | BEFORE fix | schedule []
+[11:53:47] census | catalyst                 last run 2026-12-30T02:29 | BEFORE fix | schedule ['rate(24 hours)']
+[11:53:47] census | chokepoint               last run 2026-12-29T15:31 | BEFORE fix | schedule ['cron(30 15 * * ? *)']
+[11:53:47] census | comeback-screener        last run 2026-12-29T20:45 | BEFORE fix | schedule ['cron(45 20 * * ? *)']
+[11:53:47] census | deal-scanner             last run 2026-12-29T22:05 | BEFORE fix | schedule []
+[11:53:47] census | equity-research          last run 2026-12-30T11:33 | after fix | schedule []
+[11:53:47] census | fortress                 last run 2026-12-30T03:31 | BEFORE fix | schedule ['cron(0 9 ? * SUN *)', 'cron(30 3 ? * TUE-SAT *)']
+[11:53:47] census | impact-graph             last run 2026-12-30T05:10 | BEFORE fix | schedule ['cron(10 5 * * ? *)']
+[11:53:47] census | industry-boom            last run 2026-12-29T12:06 | BEFORE fix | schedule ['cron(6 12 * * ? *)']
+[11:53:48] census | katlin                   last run 2026-12-30T04:12 | BEFORE fix | schedule []
+[11:53:48] census | master-ranker            last run 2026-12-29T21:40 | BEFORE fix | schedule ['cron(40 16 ? * MON-FRI *)']
+[11:53:48] census | short-book               last run 2026-12-29T21:56 | BEFORE fix | schedule ['cron(56 21 ? * * *)']
+[11:53:48] census | sp500                    last run 2026-12-30T11:25 | after fix | schedule ['cron(3 22 ? * MON-FRI *)']
+[11:53:48] census | spx-ma                   last run 2026-12-29T21:56 | BEFORE fix | schedule ['cron(56 21 ? * MON-FRI *)']
+[11:53:48] census | stock-buying             last run 2026-12-30T02:30 | BEFORE fix | schedule ['rate(24 hours)']
+[11:53:48] census | trend-reversal           last run 2026-12-29T20:52 | BEFORE fix | schedule ['cron(50 20 ? * MON-FRI *)']
+[11:53:48] census readers: 2 ran after the fix, 14 not yet: ['best-setups', 'catalyst', 'chokepoint', 'comeback-screener', 'deal-scanner', 'fortress', 'impact-graph', 'industry-boom', 'katlin', 'master-ranker', 'short-book', 'spx-ma', 'stock-buying', 'trend-reversal']
+[11:53:49] sp500 history: 95 days, 2026-08-17 to 2026-12-30
+[11:53:49]   2026-08-17 {'spx': 7746.97, 'pe': 24.73, 'fpe': 20.37, 'ey': 4.04, 'dy': 1.07, 'erp': None, 'r20': None, 'cap_t': 70865717819487.0}
+[11:53:49]   2026-08-18 {'spx': 7693.26, 'pe': 24.6, 'fpe': 20.27, 'ey': 4.07, 'dy': 1.07, 'erp': -0.65, 'r20': 28.1, 'cap_t': 70503718790694.2}
+[11:53:49]   2026-08-19 {'spx': 7708.03, 'pe': 24.44, 'fpe': 20.13, 'ey': 4.09, 'dy': 1.08, 'erp': None, 'r20': None, 'cap_t': 70039083669610.4}
+[11:53:49]   2026-08-20 {'spx': 7642.21, 'pe': 24.5, 'fpe': 20.17, 'ey': 4.08, 'dy': 1.08, 'erp': -0.57, 'r20': 28.0, 'cap_t': 70212910509941.9}
+[11:53:49]   2026-08-21 {'spx': 7674.1, 'pe': 24.26, 'fpe': 19.98, 'ey': 4.12, 'dy': 1.09, 'erp': -0.57, 'r20': None, 'cap_t': 69538414414403.5}
+[11:53:49]   2026-08-24 {'spx': 7652.82, 'pe': 24.72, 'fpe': 20.37, 'ey': 4.05, 'dy': 1.07, 'erp': -0.69, 'r20': 28.3, 'cap_t': 70803809103267.5}
+[11:53:49]   2026-08-25 {'spx': 7675.83, 'pe': 24.67, 'fpe': 20.33, 'ey': 4.05, 'dy': 1.07, 'erp': -0.65, 'r20': 28.2, 'cap_t': 70649795776109.2}
+[11:53:49]   2026-08-26 {'spx': 7674.55, 'pe': 24.73, 'fpe': 20.38, 'ey': 4.04, 'dy': 1.07, 'erp': -0.6, 'r20': 28.3, 'cap_t': 70826915781009.0}
+[11:53:49]   2026-12-21 {'spx': 7348.56, 'pe': 26.28, 'fpe': 21.84, 'ey': 3.81, 'dy': 0.99, 'erp': -1.17, 'r20': 30.0, 'cap_t': 74325519585806.8}
+[11:53:49]   2026-12-22 {'spx': 7316.91, 'pe': 26.48, 'fpe': 22.01, 'ey': 3.78, 'dy': 0.98, 'erp': -1.24, 'r20': 30.2, 'cap_t': 74892635052725.0}
+[11:53:49]   2026-12-23 {'spx': 7378.14, 'pe': 26.3, 'fpe': 21.85, 'ey': 3.8, 'dy': 0.99, 'erp': -1.22, 'r20': 30.0, 'cap_t': 74382861302750.9}
+[11:53:49]   2026-12-24 {'spx': 7432.9, 'pe': 24.64, 'fpe': 20.48, 'ey': 4.06, 'dy': 1.06, 'erp': -0.96, 'r20': 28.4, 'cap_t': 69712933830934.4}
+[11:53:49]   2026-12-25 {'spx': 7430.93, 'pe': 24.64, 'fpe': 20.48, 'ey': 4.06, 'dy': 1.06, 'erp': -0.96, 'r20': 28.4, 'cap_t': 69712933830934.4}
+[11:53:49]   2026-12-28 {'spx': 7417.64, 'pe': 24.64, 'fpe': 20.48, 'ey': 4.06, 'dy': 1.06, 'erp': -0.98, 'r20': 28.4, 'cap_t': 69712933830934.4}
+[11:53:49]   2026-12-29 {'spx': 7393.32, 'pe': 24.59, 'fpe': 20.43, 'ey': 4.07, 'dy': 1.06, 'erp': -0.97, 'r20': 28.3, 'cap_t': 69562668393470.9}
+[11:53:49]   2026-12-30 {'spx': 7393.32, 'pe': 24.33, 'fpe': 19.84, 'ey': 4.11, 'dy': 0.98, 'erp': -0.93, 'r20': 28.1, 'cap_t': 74635967315020.9}
+[11:53:49] days on the frozen census: 94 (2026-08-17 to 2026-12-29)
+[11:53:49] data/fortress/history/ 80 snapshots, 80 written since Aug 4
+[11:53:49] data/katlin/history/ 77 snapshots, 77 written since Aug 4
+[11:53:49] ✅ downstream read
 
-→ Report written to aws/ops/reports/latest/ops_15080_lobbying_names.md
-[11:25:09] AAPL v21 written 2026-08-03T09:25
-[11:25:09] AAPL v25 written 2026-12-30T09:25
-[11:25:09] MSFT v21 written 2026-08-03T09:25
-[11:25:09] MSFT v25 written 2026-12-30T09:25
-[11:25:09] NVDA v21 written 2026-08-03T09:25
-[11:25:09] NVDA v25 written 2026-12-30T09:25
-[11:25:09] JPM v21 written 2026-08-03T09:27
-[11:25:09] JPM v25 written 2026-12-30T09:26
-[11:25:09] LNG v21 none
-[11:25:09] LNG v25 written 2026-12-30T10:53
-[11:25:13] cache files: 501 quarterly v21, 16288 quarterly v25
-[11:25:13] census before: 2026-12-30T11:19:46.403063+00:00 {'universe': 500, 'scored': 500, 'dormant_n': 0, 'dormant_sample': []}
-[11:25:13] census timeout 900 s, memory 1536
-[11:25:54] log: [census] board piotroski skipped — coverage 0
-[11:25:54] log: [joins] finviz insider fields: ['insider_own_pct', 'insider_trans_pct']
-[11:25:54] log: {"scored": 500, "top3": ["APP", "PLTR", "DECK"], "n_flagged": 176}
-[11:25:54] aggregate in 41 s: None b'{"ok": true, "version": "1.12.0", "generated_at": "2026-12-30T11:25:54.089740+00:00", "elapsed_s": 40.3, "cadence": "1st + 15th monthly, 06:00 UTC", "top_quality": [{"t": "APP", "sector": "Technology", "score": 38, "n_elite": 12, "n_green": 14, "n_red": 0, "top_elites": ["altman_z", "fcf_margin_pct", "operating_margin_pct"], "red3": [], "flags": [], "dilution_yoy": -1.82}, {"t": "PLTR", "sector": '
-[11:25:54] census after: 2026-12-30T11:25:54.089740+00:00 {'universe': 500, 'scored': 500, 'dormant_n': 0, 'dormant_sample': []}
-[11:25:55] matrix 2026-12-30T11:25:53.927523+00:00, 500 tickers, new members in: ['BE', 'ECHO', 'FERG', 'HONA', 'ILMN', 'LNG', 'OKTA', 'P', 'RDDT', 'RKT', 'ROIV', 'SKYD', 'SN', 'TWLO', 'VMRK', 'VYLR']
-[11:25:57] sp500: None b'{"ok": true, "pe": 24.33, "members": 499}'
-[11:25:57] sp500 generated None, top keys ['as_of', 'balance', 'diag', 'engine', 'engine_v', 'forward', 'growth', 'hist_days', 'index', 'macro_cross', 'marker', 'member_fields', 'members', 'ok', 'provenance', 'quality', 'sectors', 'valuation', 'yield'], members 499, new members in 15, census {'generated_at': '2026-12-30T11:25:53.927523+00:00', 'n_tickers': 500, 'cols_missing': []}
-[11:25:57] ✅ census scores 500 of 500, 0 dormant; 16 of 16 new members in the matrix
+→ Report written to aws/ops/reports/latest/ops_15083_downstream_runs.md
+[11:53:55] log: 2024-Q4: 5299 records, complete False
+[11:53:55] log: 2025-Q1: 3858 records, complete False
+[11:53:55] log: 2025-Q2: 4444 records, complete False
+[11:53:55] log: 2025-Q3: 25477 records, complete True
+[11:53:55] log: 2025-Q4: 25903 records, complete True
+[11:53:55] log: 2026-Q1: 26396 records, complete True
+[11:53:55] log: 2026-Q2: 26410 records, complete True
+[11:53:55] log: 2026-Q3: 26144 records, complete True
+[11:53:55] log: 2026-Q4: 210 records, complete False
+[11:53:55] log: wrote 57075 bytes: 409 companies with spend, years {2024: 0, 2025: 2, 2026: 3} in 4.9 s
+[11:53:55] log: {"engine": "justhodl-lobbying", "version": "1.0.0", "ok": true, "companies_with_spend": 409, "years": {"2024": 0, "2025": 2, "2026": 3}, "being_read": ["2024-Q2", "2024-Q3", "2024-Q4", "2025-Q1", "2025-Q2", "2026-Q4"], "doc_bytes": 57075, "elapsed_seconds": 4.9}
+[11:53:55] run in 5 s: {"engine": "justhodl-lobbying", "version": "1.0.0", "ok": true, "companies_with_spend": 409, "years": {"2024": 0, "2025": 2, "2026": 3}, "being_read": ["2024-Q2", "2024-Q3", "2024-Q4", "2025-Q1", "2025-Q2", "2026-Q4"], "doc_bytes": 57075, "elapsed_seconds": 4.9}
+[11:53:55] read: 
+[11:53:55] totals [[2024, 62053245, 245, 0], [2025, 543075289, 389, 2], [2026, 837647690, 396, 3]]
+[11:53:55] coverage {'with_spend': 409, 'quarters_by_year': [[2024, 0], [2025, 2], [2026, 3]], 'being_read': ['2024-Q2', '2024-Q3', '2024-Q4', '2025-Q1', '2025-Q2', '2026-Q4']}
+[11:53:55] top [('AIG', 27569255, 2025, 390.0, 27569255, 17024200), ('META', 12430000, 2025, 5052.3, 12340000, 2052500), ('AMZN', 9150000, 2025, 2591.2, 8940000, 2640000), ('SO', 8960000, 2025, 1418.6, 8800000, 3040000), ('LMT', 8257190, 2025, 1683.5, 8050000, 1327409), ('GM', 8110000, 2025, 3716.5, 8110000, 1350000), ('AMGN', 7237500, 2025, 991.6, 7100000, 2856500), ('GOOG', 7175000, 2025, 1865.8, 6920000, 2795000), ('GD', 7079357, 2025, 1866.5, 6764357, 2310000), ('FDX', 6970000, 2025, 5261.5, 6870000, 1390000), ('OXY', 6640000, 2025, 1943.1, 6490000, 920000), ('CMCSA', 6502000, 2025, 3110.9, 6270000, 1959000), ('VZ', 6480000, 2025, 1170.6, 6300000, 2400000), ('V', 6430000, 2025, 10616.7, 6430000, 1080000), ('RTX', 6270000, 2025, 1358.1, 6080000, 1145000), ('TMUS', 6084000, 2025, 533.4, 5824000, 2955000), ('MO', 6030000, 2025, 998.4, 5970000, 2519000), ('AAPL', 5780000, 2025, 914.0, 5630000, 2020000), ('BA', 5580000, 2025, 2225.0, 5460000, 1050000), ('T', 5520000, 2025, 2805.3, 5400000, 2047500), ('CHTR', 5320000, 2025, 867.3, 5180000, 2577500), ('CVX', 5060000, 2025, 2711.1, 4770000, 880000), ('PSX', 5000000, 2025, None, 4950000, 430000), ('ORCL', 4960000, 2025, 357.1, 4630000, 2880000), ('PFE', 4690000, 2025, 5111.1, 4660000, 1310000)]
+[11:53:55] risers [('AMZN', 2591.2), ('OXY', 1943.1), ('GD', 1866.5), ('GOOG', 1865.8), ('LMT', 1683.5), ('GILD', 1526.8), ('SO', 1418.6), ('RTX', 1358.1), ('UNH', 1242.9), ('VZ', 1170.6)]
+[11:53:55] fallers [('APO', -38.8), ('PCAR', 12.1), ('EIX', 12.2), ('HRL', 24.3), ('ZBH', 26.2), ('NDAQ', 27.8), ('CIEN', 35.1), ('BF-B', 35.6), ('AFL', 42.2), ('VRSN', 46.7)]
+[11:53:55] sectors [['Financial Services', 93790685, 61], ['Healthcare', 90537489, 54], ['Industrials', 79782029, 53], ['Technology', 74316120, 70], ['Communication Services', 57571000, 16], ['Consumer Cyclical', 36768966, 35], ['Utilities', 36010500, 29], ['Energy', 30525000, 21], ['Consumer Defensive', 28254500, 23], ['Basic Materials', 11450000, 20], ['Real Estate', 4139000, 9]]
+[11:53:55] META quarters [[2024, 'Q2', 20000], [2024, 'Q3', 108750], [2024, 'Q4', 112500], [2025, 'Q1', 90000], [2025, 'Q3', 5840000], [2025, 'Q4', 6500000], [2026, 'Q1', 7080000], [2026, 'Q2', 5990000], [2026, 'Q3', 5880000]] firms [['MCGINLEY LLC', 180000], ['AVOQ, LLC', 160000], ['VENABLE LLP', 120000], ['CAPITOL TAX PARTNERS, LLP', 120000], ['STEWART STRATEGIES AND SOLUTIONS, LLC', 120000]] issues [['Computers and IT', 29], ['Science and technology', 10], ['Law enforcement', 10], ['MIA', 9], ['Homeland security', 8]]
+[11:53:55] AAPL quarters [[2024, 'Q2', 150000], [2024, 'Q3', 150000], [2024, 'Q4', 270000], [2025, 'Q1', 40000], [2025, 'Q2', 110000], [2025, 'Q3', 2790000], [2025, 'Q4', 2840000], [2026, 'Q1', 2480000], [2026, 'Q2', 2740000], [2026, 'Q3', 3090000]] firms [['INVARIANT LLC', 360000], ['MILLER STRATEGIES, LLC', 360000], ['MARLA GROSSMAN LLC', 330000], ['CAPITOL TAX PARTNERS, LLP', 180000], ['FIERCE GOVERNMENT RELATIONS', 180000]] issues [['Trade', 12], ['Copyrights and patents', 10], ['Computers and IT', 9], ['Labor', 9], ['Taxes', 7]]
+[11:53:55] T quarters [[2024, 'Q2', 20000], [2024, 'Q3', 130000], [2024, 'Q4', 40000], [2025, 'Q1', 65000], [2025, 'Q2', 55000], [2025, 'Q3', 2540000], [2025, 'Q4', 2860000], [2026, 'Q1', 3200000], [2026, 'Q2', 2650000], [2026, 'Q3', 2640000], [2026, 'Q4', 80000]] firms [['HB STRATEGIES', 180000], ['OGR', 160000], ['AKIN GUMP STRAUSS HAUER & FELD', 160000], ['BROWNSTEIN HYATT FARBER SCHRECK, LLP', 140000], ['MAYER BROWN LLP', 120000]] issues [['Telecom and tech', 48], ['Taxes', 11], ['Copyrights and patents', 5], ['Trade', 4], ['COM', 4]]
+[11:53:55] XOM quarters [[2024, 'Q2', 30000], [2025, 'Q2', 40000], [2025, 'Q3', 1930000], [2025, 'Q4', 1950000], [2026, 'Q1', 3400000], [2026, 'Q2', 1850000], [2026, 'Q3', 1680000]] firms [['EMPIRE CONSULTING GROUP', 100000], ['AKIN GUMP STRAUSS HAUER & FELD', 100000], ['PENN AVENUE PARTNERS', 90000], ['CROSSROADS STRATEGIES, LLC', 60000], ['THE SIMMONS & RUSSELL GROUP, LLC', 60000]] issues [['Taxes', 22], ['Energy', 15], ['Environment', 8], ['Trade', 7], ['Foreign relations', 4]]
+[11:53:55] NVDA quarters [[2024, 'Q2', 80000], [2024, 'Q3', 160000], [2025, 'Q3', 1950000], [2025, 'Q4', 1460000], [2026, 'Q1', 1290000], [2026, 'Q2', 1250000], [2026, 'Q3', 2150000]] firms [['THE NICKLES GROUP, LLC', 160000], ['TIBER CREEK GROUP', 160000], ['BGR GOVERNMENT AFFAIRS', 160000], ['BROWNSTEIN HYATT FARBER SCHRECK, LLP', 130000], ['THE VOGEL GROUP', 100000]] issues [['Trade', 10], ['Computers and IT', 8], ['Defense', 6], ['Consumer safety', 2], ['Science and technology', 2]]
+[11:53:55] ✅ lobbying read back: 409 companies with spend
+[11:53:55] installing playwright
+[11:54:03] desktop {"rows":200,"years":3,"q":11,"sel":"AIG","firms":12,"first":"1American International Group, Inc.AIGFinancial Services$27.6M2025+390%$17.0M$43.4M","tiles":"S&P 500 lobbying, latest year–Companies that lobbied–Biggest spenderAmerican International Group, Inc. $27.6MWhole years read0 since 2008","risers":15,"read":"Reading the filings; the first full year is still being read.","status":"lda.gov filings · 409 S&P 500 companies with spend · years in the bank 2024-2026 · built 2026-12-30 11:53 UTC","nan":false,"wide":0}
+[11:54:03] ✅ desktop: 200 spenders, 3 years, 11 quarters for AIG
+[11:54:04] desktop search: XOM Exxonmobil Holdings Corporation XOM · $3.9M in 2025, lobbying a quarter
+[11:54:04] ✅ desktop: search and press opens ExxonMobil (XOM Exxonmobil Holdings Corporation XOM · $3.9M in 2025, lobbying a quarter)
+[11:54:05] phone {"rows":200,"years":3,"q":11,"sel":"AIG","firms":12,"first":"1American International Group, Inc.AIGFinancial Services$27.6M2025+390%$17.0M$43.4M","tiles":"S&P 500 lobbying, latest year–Companies that lobbied–Biggest spenderAmerican International Group, Inc. $27.6MWhole years read0 since 2008","risers":15,"read":"Reading the filings; the first full year is still being read.","status":"lda.gov filings · 409 S&P 500 companies with spend · years in the bank 2024-2026 · built 2026-12-30 11:53 UTC","nan":false,"wide":0}
+[11:54:05] ✅ phone: 200 spenders, 3 years, 11 quarters for AIG
+[11:54:06] phone search: XOM Exxonmobil Holdings Corporation XOM · $3.9M in 2025, lobbying a quarter
+[11:54:06] ✅ phone: search and press opens ExxonMobil (XOM Exxonmobil Holdings Corporation XOM · $3.9M in 2025, lobbying a quarter)
+[11:54:06] ✅ lobbying spend live
 
-→ Report written to aws/ops/reports/latest/ops_15077_census_current_cache.md
-[11:25:59] filings/?client_name=exxon%20mobil&filing_year=2025&page_size=25 -> 200 in 1.7s {'content-type': 'application/json'}
-[11:25:59]   count 34, results 25, next True
-[11:25:59]   fields ['affiliated_organizations', 'client', 'conviction_disclosures', 'dt_posted', 'expenses', 'expenses_method', 'expenses_method_display', 'filing_document_content_type', 'filing_document_url', 'filing_period', 'filing_period_display', 'filing_type', 'filing_type_display', 'filing_uuid', 'filing_year', 'foreign_entities', 'income', 'lobbying_activities', 'posted_by_name', 'registrant', 'registrant_address_1', 'registrant_address_2', 'registrant_city', 'registrant_country', 'registrant_different_address', 'registrant_ppb_country', 'registrant_state', 'registrant_zip', 'termination_date', 'url']
-[11:25:59]   sample: type Q1 period first_quarter year 2025 income 30000.00 expenses None client EXXON MOBIL CORPORATION registrant PENN AVENUE PARTNERS
-[11:25:59]    2025 first_quarter Q1 inc 30000.00 exp None reg PENN AVENUE PARTNERS
-[11:25:59]    2025 first_quarter Q1 inc 50000.00 exp None reg EMPIRE CONSULTING GROUP
-[11:25:59]    2025 first_quarter Q1 inc 30000.00 exp None reg VENTURE GOVERNMENT STRATEGIES, LLC (FKA HOBART HALLAWAY & QUAYLE VENTURES, LLC)
-[11:25:59]    2025 first_quarter Q1 inc 30000.00 exp None reg CROSSROADS STRATEGIES, LLC
-[11:25:59]    2025 first_quarter Q1 inc 50000.00 exp None reg AKIN GUMP STRAUSS HAUER & FELD
-[11:25:59]    2025 first_quarter Q1 inc None exp 2780000.00 reg EXXON MOBIL CORP
-[11:25:59]    2025 first_quarter Q1 inc 20000.00 exp None reg HARBINGER STRATEGIES, LLC
-[11:25:59]    2025 second_quarter Q2 inc 30000.00 exp None reg PENN AVENUE PARTNERS
-[11:25:59]    2025 second_quarter Q2 inc 50000.00 exp None reg EMPIRE CONSULTING GROUP
-[11:25:59]    2025 second_quarter Q2 inc 30000.00 exp None reg CROSSROADS STRATEGIES, LLC
-[11:25:59]    2025 second_quarter Q2 inc 30000.00 exp None reg VENTURE GOVERNMENT STRATEGIES, LLC (FKA HOBART HALLAWAY & QUAYLE VENTURES, LLC)
-[11:25:59]    2025 second_quarter Q2 inc 50000.00 exp None reg AKIN GUMP STRAUSS HAUER & FELD
-[11:25:59]    2025 second_quarter Q2 inc 20000.00 exp None reg HARBINGER STRATEGIES, LLC
-[11:25:59]    2025 second_quarter Q2 inc None exp 1840000.00 reg EXXON MOBIL CORP
-[11:25:59]    2025 second_quarter Q2 inc 30000.00 exp None reg MILLER & CHEVALIER CHARTERED
-[11:25:59]    2025 third_quarter Q3 inc 20000.00 exp None reg MILLER & CHEVALIER CHARTERED
-[11:25:59]    2025 third_quarter RR inc None exp None reg CM STRATEGIC, LLC
-[11:25:59]    2025 third_quarter Q3 inc 50000.00 exp None reg EMPIRE CONSULTING GROUP
-[11:25:59]    2025 third_quarter Q3 inc 30000.00 exp None reg PENN AVENUE PARTNERS
-[11:25:59]    2025 third_quarter Q3 inc 30000.00 exp None reg CROSSROADS STRATEGIES, LLC
-[11:25:59]    2025 third_quarter Q3 inc 50000.00 exp None reg AKIN GUMP STRAUSS HAUER & FELD
-[11:25:59]    2025 third_quarter Q3 inc 30000.00 exp None reg VENTURE GOVERNMENT STRATEGIES, LLC (FKA HOBART HALLAWAY & QUAYLE VENTURES, LLC)
-[11:25:59]    2025 third_quarter Q3 inc 10000.00 exp None reg CM STRATEGIC, LLC
-[11:25:59]    2025 third_quarter Q3 inc None exp 1930000.00 reg EXXON MOBIL CORP
-[11:25:59]    2025 third_quarter Q3 inc 20000.00 exp None reg HARBINGER STRATEGIES, LLC
-[11:26:04] filings/?filing_year=2025&filing_period=third_quarter&page_size=25 -> 200 in 1.5s {'content-type': 'application/json'}
-[11:26:04]   count 27020, results 25, next True
-[11:26:04]   fields ['affiliated_organizations', 'client', 'conviction_disclosures', 'dt_posted', 'expenses', 'expenses_method', 'expenses_method_display', 'filing_document_content_type', 'filing_document_url', 'filing_period', 'filing_period_display', 'filing_type', 'filing_type_display', 'filing_uuid', 'filing_year', 'foreign_entities', 'income', 'lobbying_activities', 'posted_by_name', 'registrant', 'registrant_address_1', 'registrant_address_2', 'registrant_city', 'registrant_country', 'registrant_different_address', 'registrant_ppb_country', 'registrant_state', 'registrant_zip', 'termination_date', 'url']
-[11:26:04]   sample: type RR period third_quarter year 2025 income None expenses None client FIRST TRUST CAPITAL PARTNERS registrant NOSSAMAN LLP
-[11:26:09] filings/?filing_year=2025&filing_period=third_quarter&page_size=100 -> 200 in 1.3s {'content-type': 'application/json'}
-[11:26:09]   count 27020, results 25, next True
-[11:26:09]   fields ['affiliated_organizations', 'client', 'conviction_disclosures', 'dt_posted', 'expenses', 'expenses_method', 'expenses_method_display', 'filing_document_content_type', 'filing_document_url', 'filing_period', 'filing_period_display', 'filing_type', 'filing_type_display', 'filing_uuid', 'filing_year', 'foreign_entities', 'income', 'lobbying_activities', 'posted_by_name', 'registrant', 'registrant_address_1', 'registrant_address_2', 'registrant_city', 'registrant_country', 'registrant_different_address', 'registrant_ppb_country', 'registrant_state', 'registrant_zip', 'termination_date', 'url']
-[11:26:09]   sample: type RR period third_quarter year 2025 income None expenses None client FIRST TRUST CAPITAL PARTNERS registrant NOSSAMAN LLP
-[11:26:14] filings/?filing_year=1999&page_size=1 -> 200 in 0.6s {'content-type': 'application/json', 'content-length': '2536'}
-[11:26:14]   count 31498, results 1, next True
-[11:26:14]   fields ['affiliated_organizations', 'client', 'conviction_disclosures', 'dt_posted', 'expenses', 'expenses_method', 'expenses_method_display', 'filing_document_content_type', 'filing_document_url', 'filing_period', 'filing_period_display', 'filing_type', 'filing_type_display', 'filing_uuid', 'filing_year', 'foreign_entities', 'income', 'lobbying_activities', 'posted_by_name', 'registrant', 'registrant_address_1', 'registrant_address_2', 'registrant_city', 'registrant_country', 'registrant_different_address', 'registrant_ppb_country', 'registrant_state', 'registrant_zip', 'termination_date', 'url']
-[11:26:14]   sample: type MM period mid_year year 1999 income None expenses None client AMERICAN FAMILY BUSINESS INST registrant CHURCHILL GROUP
-[11:26:18] clients/?client_name=exxon&page_size=5 -> 200 in 0.4s {'content-type': 'application/json', 'content-length': '5478'}
-[11:26:18]   count 56, results 5, next True
-[11:26:18]   fields ['client_government_entity', 'client_id', 'client_self_select', 'country', 'country_display', 'effective_date', 'general_description', 'id', 'name', 'ppb_country', 'ppb_country_display', 'ppb_state', 'ppb_state_display', 'registrant', 'state', 'state_display', 'url']
-[11:26:18]   sample: type None period None year None income None expenses None client None registrant CROSSROADS STRATEGIES, LLC
-[11:26:18]    None None None inc None exp None reg CROSSROADS STRATEGIES, LLC
-[11:26:18]    None None None inc None exp None reg HARBINGER STRATEGIES, LLC
-[11:26:18]    None None None inc None exp None reg EMPIRE CONSULTING GROUP
-[11:26:18]    None None None inc None exp None reg STEPTOE LLP
-[11:26:18]    None None None inc None exp None reg RUBIN, TURNBULL & ASSOCIATES
-[11:26:23] constants/filing/filingtypes/ -> 200 in 0.1s {'content-type': 'application/json', 'content-length': '2803'}
-[11:26:23]   [{"value": "RR", "name": "Registration"}, {"value": "RA", "name": "Registration - Amendment"}, {"value": "Q1", "name": "1st Quarter - Report"}, {"value": "Q1Y", "name": "1st Quarter - Report (No Activity)"}, {"value": "1T", "name": "1st Quarter - Termination"}, {"value": "1TY", "name": "1st Quarter - Termination (No Activity)"}, {"value": "1A", "name": "1st Quarter - Amendment"}, {"value": "1AY", "name": "1st Quarter - Amendment (No Activity)"}, {"value": "1@", "name": "1st Quarter - Termination Amendment"}, {"value": "1@Y", "name": "1st Quarter - Termination Amendment (No Activity)"}, {"value
-[11:26:27] https://disclosurespreview.house.gov/ld/ldxmlrelease/2025/3Q/ -> 500 {} b'The page cannot be displayed because an internal server error has occurred.'
-[11:26:27] https://disclosurespreview.house.gov/?index=%22lobbying-disclosures%22 -> 500 {} b'The page cannot be displayed because an internal server error has occurred.'
-[11:26:27] https://lda.gov/ -> 200 {'content-type': 'text/html; charset=utf-8', 'content-length': '16720'} b'\n<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta content="IE=edge" http-equiv="X-UA-Compatible">\n  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">\n\n  <title>Home | LDA.gov</title>\n  <link href="https://cdn.datatables.net/2.3.2/css/dataT'
-[11:26:27] https://www.senate.gov/legislative/Public_Disclosure/LDA_reports.htm -> 200 {'content-type': 'text/html; charset=UTF-8', 'content-length': '71'} b'<META HTTP-EQUIV="REFRESH" CONTENT="0;URL=https://lda.senate.gov/" /> \n'
-[11:26:27] dns lda.senate.gov -> [Errno -2] Name or service not known
-[11:26:27] dns lda.gov -> 23.59.88.13
-[11:26:27] dns www.lda.gov -> [Errno -2] Name or service not known
-[11:26:27] ✅ probe done
+→ Report written to aws/ops/reports/latest/ops_15081_lobbying_spend.md
+[11:56:12] log: 2024-Q4: 6262 records, complete False
+[11:56:12] log: 2025-Q1: 4813 records, complete False
+[11:56:12] log: 2025-Q2: 5372 records, complete False
+[11:56:12] log: 2025-Q3: 25477 records, complete True
+[11:56:12] log: 2025-Q4: 25903 records, complete True
+[11:56:12] log: 2026-Q1: 26396 records, complete True
+[11:56:12] log: 2026-Q2: 26410 records, complete True
+[11:56:12] log: 2026-Q3: 26144 records, complete True
+[11:56:12] log: 2026-Q4: 210 records, complete False
+[11:56:12] log: wrote 50993 bytes: 397 companies with spend, years {2024: 0, 2025: 2, 2026: 3} in 3.8 s
+[11:56:12] log: {"engine": "justhodl-lobbying", "version": "1.0.1", "ok": true, "companies_with_spend": 397, "years": {"2024": 0, "2025": 2, "2026": 3}, "being_read": ["2024-Q2", "2024-Q3", "2024-Q4", "2025-Q1", "2025-Q2", "2026-Q4"], "doc_bytes": 50993, "elapsed_seconds": 3.8}
+[11:56:12] run in 4 s: {"engine": "justhodl-lobbying", "version": "1.0.1", "ok": true, "companies_with_spend": 397, "years": {"2024": 0, "2025": 2, "2026": 3}, "being_read": ["2024-Q2", "2024-Q3", "2024-Q4", "2025-Q1", "2025-Q2", "2026-Q4"], "doc_bytes": 50993, "elapsed_seconds": 3.8}
+[11:56:12] read: S&P 500 companies reported $0.98 billion of federal lobbying in the four quarters 2025-Q4 to 2026-Q3 (386 of them spent); the most: Meta Platforms, Inc., $25.4 million.
+[11:56:12] window ['2025-Q4', '2026-Q1', '2026-Q2', '2026-Q3'] before None
+[11:56:12] totals [[2024, 74236126, 255, 0], [2025, 489214656, 376, 2], [2026, 744569225, 384, 3]]
+[11:56:12] coverage {'with_spend': 397, 'quarters_by_year': [[2024, 0], [2025, 2], [2026, 3]], 'being_read': ['2024-Q2', '2024-Q3', '2024-Q4', '2025-Q1', '2025-Q2', '2026-Q4']}
+[11:56:12] top [('META', 25450000, None, None, 25450000, 4176250), ('GM', 21550000, None, None, 21550000, 2690000), ('AMZN', 17820000, None, None, 17820000, 3900000), ('LMT', 16320000, None, None, 16320000, 2141639), ('RTX', 14560000, None, None, 14560000, 2260000), ('GD', 13853899, None, None, 13853899, 3575000), ('GOOG', 13010000, None, None, 13010000, 4985000), ('VZ', 12620000, None, None, 12620000, 4300000), ('FDX', 12620000, None, None, 12620000, 2480000), ('MO', 12330000, None, None, 12330000, 4809500), ('LLY', 11818850, None, None, 11818850, 3430000), ('CMCSA', 11770000, None, None, 11770000, 3043500), ('AMGN', 11720000, None, None, 11720000, 5357000), ('PFE', 11700000, None, None, 11700000, 2620000), ('SO', 11640000, None, None, 11640000, 2640000), ('T', 11350000, None, None, 11350000, 3747500), ('CVS', 11200000, None, None, 11200000, 1975000), ('AAPL', 11150000, None, None, 11150000, 4070000), ('BA', 10810000, None, None, 10810000, 2050000), ('MRK', 10740000, None, None, 10740000, 2000000), ('OXY', 10000000, None, None, 10000000, 1555000), ('MSFT', 9940000, None, None, 9940000, 3675000), ('CI', 9930000, None, None, 9930000, 2250000), ('CHTR', 9750000, None, None, 9750000, 4515000), ('ORCL', 9330000, None, None, 9330000, 4840000)]
+[11:56:12] risers []
+[11:56:12] fallers []
+[11:56:12] sectors [['Healthcare', 194418654, 54], ['Industrials', 160098286, 53], ['Technology', 142591840, 72], ['Financial Services', 101799928, 56], ['Communication Services', 100040000, 15], ['Consumer Cyclical', 78416496, 34], ['Utilities', 66909520, 29], ['Consumer Defensive', 59042000, 24], ['Energy', 48255000, 21], ['Basic Materials', 16570000, 17], ['Real Estate', 11880000, 11]]
+[11:56:12] META quarters [[2024, 'Q2', 38750], [2024, 'Q3', 108750], [2024, 'Q4', 112500], [2025, 'Q1', 140000], [2025, 'Q2', 50000], [2025, 'Q3', 5840000], [2025, 'Q4', 6500000], [2026, 'Q1', 7080000], [2026, 'Q2', 5990000], [2026, 'Q3', 5880000]] firms [['MCGINLEY LLC', 360000], ['AVOQ, LLC', 320000], ['DCI GROUP, L.L.C.', 240000], ['S-3 GROUP', 240000], ['SALT POINT STRATEGIES', 240000]] issues [['Computers and IT', 60], ['Science and technology', 20], ['Law enforcement', 19], ['Homeland security', 16], ['MIA', 16]]
+[11:56:12] T quarters [[2024, 'Q2', 115000], [2024, 'Q3', 215000], [2024, 'Q4', 100000], [2025, 'Q1', 65000], [2025, 'Q2', 75000], [2025, 'Q3', 2540000], [2025, 'Q4', 2860000], [2026, 'Q1', 3200000], [2026, 'Q2', 2650000], [2026, 'Q3', 2640000], [2026, 'Q4', 80000]] firms [['OGR', 320000], ['AKIN GUMP STRAUSS HAUER & FELD', 320000], ['HB STRATEGIES', 310000], ['BROWNSTEIN HYATT FARBER SCHRECK, LLP', 280000], ['POLARIS GOVERNMENT RELATIONS, LLC', 240000]] issues [['Telecom and tech', 81], ['Taxes', 20], ['Copyrights and patents', 8], ['COM', 8], ['Trade', 8]]
+[11:56:12] AAPL quarters [[2024, 'Q2', 150000], [2024, 'Q3', 150000], [2024, 'Q4', 270000], [2025, 'Q1', 100000], [2025, 'Q2', 150000], [2025, 'Q3', 2790000], [2025, 'Q4', 2840000], [2026, 'Q1', 2480000], [2026, 'Q2', 2740000], [2026, 'Q3', 3090000]] firms [['MILLER STRATEGIES, LLC', 950000], ['INVARIANT LLC', 720000], ['MARLA GROSSMAN LLC', 440000], ['CAPITOL TAX PARTNERS, LLP', 360000], ['FIERCE GOVERNMENT RELATIONS', 360000]] issues [['Trade', 22], ['Labor', 20], ['Copyrights and patents', 19], ['Computers and IT', 16], ['Health', 14]]
+[11:56:12] XOM quarters [[2024, 'Q2', 30000], [2025, 'Q2', 40000], [2025, 'Q3', 1930000], [2025, 'Q4', 1950000], [2026, 'Q1', 3400000], [2026, 'Q2', 1850000], [2026, 'Q3', 1680000]] firms [['EMPIRE CONSULTING GROUP', 200000], ['AKIN GUMP STRAUSS HAUER & FELD', 200000], ['RUBIN, TURNBULL & ASSOCIATES', 140000], ['PENN AVENUE PARTNERS', 120000], ['VENTURE GOVERNMENT STRATEGIES, LLC (FKA HOBART HALLAWAY & QUAYLE VENTURES, LLC)', 120000]] issues [['Taxes', 36], ['Energy', 28], ['Environment', 16], ['Trade', 12], ['Foreign relations', 8]]
+[11:56:12] NVDA quarters [[2024, 'Q2', 80000], [2024, 'Q3', 160000], [2025, 'Q3', 1950000], [2025, 'Q4', 1460000], [2026, 'Q1', 1290000], [2026, 'Q2', 1250000], [2026, 'Q3', 2150000]] firms [['BGR GOVERNMENT AFFAIRS', 480000], ['THE NICKLES GROUP, LLC', 380000], ['BROWNSTEIN HYATT FARBER SCHRECK, LLP', 360000], ['TIBER CREEK GROUP', 350000], ['THE VOGEL GROUP', 200000]] issues [['Trade', 20], ['Computers and IT', 16], ['Defense', 12], ['Science and technology', 4], ['Energy', 4]]
+[11:56:12] ✅ lobbying read back: 397 companies with spend
+[11:56:14] desktop {"rows":200,"years":3,"q":11,"sel":"AIG","firms":12,"first":"1American International Group, Inc.AIGFinancial Services$27.6M2025+390%$17.0M$43.4M","tiles":"S&P 500 lobbying, latest year–Companies that lobbied–Biggest spenderAmerican International Group, Inc. $27.6MWhole years read0 since 2008","risers":15,"read":"Reading the filings; the first full year is still being read.","status":"lda.gov filings · 409 S&P 500 companies with spend · years in the bank 2024-2026 · built 2026-12-30 11:53 UTC","nan":false,"wide":0}
+[11:56:14] ✅ desktop: 200 spenders, 3 years, 11 quarters for AIG
+[11:56:15] desktop search: XOM Exxonmobil Holdings Corporation XOM · $3.9M in 2025, lobbying a quarter
+[11:56:15] ✅ desktop: search and press opens ExxonMobil (XOM Exxonmobil Holdings Corporation XOM · $3.9M in 2025, lobbying a quarter)
+[11:56:15] phone {"rows":200,"years":3,"q":11,"sel":"AIG","firms":12,"first":"1American International Group, Inc.AIGFinancial Services$27.6M2025+390%$17.0M$43.4M","tiles":"S&P 500 lobbying, latest year–Companies that lobbied–Biggest spenderAmerican International Group, Inc. $27.6MWhole years read0 since 2008","risers":15,"read":"Reading the filings; the first full year is still being read.","status":"lda.gov filings · 409 S&P 500 companies with spend · years in the bank 2024-2026 · built 2026-12-30 11:53 UTC","nan":false,"wide":0}
+[11:56:15] ✅ phone: 200 spenders, 3 years, 11 quarters for AIG
+[11:56:17] phone search: XOM Exxonmobil Holdings Corporation XOM · $3.9M in 2025, lobbying a quarter
+[11:56:17] ✅ phone: search and press opens ExxonMobil (XOM Exxonmobil Holdings Corporation XOM · $3.9M in 2025, lobbying a quarter)
+[11:56:17] ✅ lobbying spend live
 
-→ Report written to aws/ops/reports/latest/ops_15078_lobbying_probe_lda_gov.md
-[11:26:28] home links: ['/api/', '/filings/public/contribution/search/', '/filings/public/filing/search/', '/registrants/public/registrant-client/lookup/', '/registrants/public/registrant/password/reset/', '/registrants/public/registration/', '/static/shared/css/bootstrap-fileupload.css', '/static/shared/css/main.css', '/static/shared/images/favicon.ico', '/static/shared/images/touch-icon-114.png', '/static/shared/images/touch-icon-144.png', '/static/shared/images/touch-icon-57.png', '/static/shared/images/touch-icon-72.png', '/static/shared/selectWoo/selectWoo.min.css', '/static/shared/timepicker/jquery.timepicker.css', '/static/system/pdfs/Do_You_Know_November_2026.pdf', '/system/public/', 'https://cdn.datatables.net/2.3.2/css/dataTables.bootstrap5.css', 'https://cdn.datatables.net/rowgroup/1.4.0/css/rowGroup.bootstrap5.min.css', 'https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.14.1/themes/smoothness/jquery-ui.min.css', 'https://disclosure.senate.gov', 'https://lda.congress.gov/LC/', 'https://lda.congress.gov/LD/', 'https://lobbyingdisclosure.house.gov', 'https://use.fontawesome.com/releases/v5.7.2/css/all.css', 'mailto:lobby@sec.senate.gov', 'mailto:lobbyinfo@mail.house.gov']
-[11:26:28] https://lda.gov/api/ -> 200 13386 bytes; throttle words: []
-[11:26:28] https://lda.gov/api/redoc/ -> 404 500 bytes; throttle words: []
-[11:26:28] https://lda.gov/api/v1/ -> 200 963 bytes; throttle words: []
-[11:26:30] exxon 2005: 22 filings; first page: [('RR', 'DCI GROUP, L.L.C.', None, None, 'EXXON MOBIL'), ('RA', 'DCI GROUP, L.L.C.', None, None, 'EXXON MOBIL'), ('MM', 'SOLUTIONS CONSULTING', '0.00', None, 'EXXON MOBIL'), ('MM', 'EXXON MOBIL CORP', None, '3580000.00', 'EXXON MOBIL CORP'), ('MM', 'DCI GROUP, L.L.C.', None, None, 'EXXON MOBIL'), ('MMY', 'C2 GROUP, LLC', '0.00', None, 'EXXON MOBIL'), ('MM', 'NOSSAMAN LLP', '12500.00', None, 'EXXON MOBIL CORPORATION'), ('MM', 'AKIN GUMP STRAUSS HAUER & FE', '20000.00', None, 'EXXON MOBIL PRODUCTION CO'), ('MM', 'SWIDLER BERLIN LLP', '60000.00', None, 'EXXONMOBIL CHEMICAL CO'), ('MM', 'CLOUD & COMPANY, LLC', '60000.00', None, 'EXXONMOBIL CORPORATION'), ('MA', 'SOLUTIONS CONSULTING', '0.00', None, 'EXXON MOBIL'), ('RR', 'KERRY CAMMACK', None, None, 'EXXONMOBIL CORP'), ('YYY', 'C2 GROUP, LLC', '0.00', None, 'EXXON MOBIL'), ('YY', 'NOSSAMAN LLP', '12500.00', None, 'EXXON MOBIL CORPORATION'), ('YY', 'AKIN GUMP STRAUSS HAUER & FE', '20000.00', None, 'EXXON MOBIL PRODUCTION CO'), ('YY', 'DCI GROUP, L.L.C.', '140000.00', None, 'EXXON MOBIL'), ('YYY', 'KERRY CAMMACK', '0.00', None, 'EXXONMOBIL CORP'), ('YY', 'CLOUD & COMPANY, LLC', '80000.00', None, 'EXXONMOBIL CORPORATION'), ('YY', 'EXXON MOBIL CORP', None, '3560000.00', 'EXXON MOBIL CORP'), ('YY', 'SWIDLER BERLIN LLP', '60000.00', None, 'EXXONMOBIL CHEMICAL CO'), ('YY', 'SOLUTIONS CONSULTING', '0.00', None, 'EXXON MOBIL'), ('YA', 'CLOUD & COMPANY, LLC', '80000.00', None, 'EXXONMOBIL CORPORATION')]
-[11:26:33] exxon 2015: 63 filings; first page: [('Q1', 'THE NICKLES GROUP, LLC', '58500.00', None, 'EXXON MOBIL CORPORATION'), ('Q1', 'CAPITOL HILL CONSULTING GROU', '10000.00', None, 'EXXONMOBIL'), ('Q1', 'MCGUIREWOODS CONSULTING (A S', '20000.00', None, 'EXXON MOBIL'), ('Q1', 'MCGUIREWOODS LLP', '10000.00', None, 'EXXON MOBIL'), ('Q1', 'DCI GROUP, L.L.C.', '80000.00', None, 'EXXON MOBIL'), ('Q1Y', 'ERNST & YOUNG LLP (WASHINGTO', None, None, 'EXXONMOBIL CORPORATION'), ('Q1', 'THE SIMMONS & RUSSELL GROUP,', '40000.00', None, 'EXXONMOBIL CORPORATION'), ('Q1Y', 'CONRAD LAW & POLICY COUNSEL', None, None, 'EXXON MOBIL CORPORATION'), ('Q1', 'KATTEN MUCHIN ROSENMAN, LLP', '70000.00', None, 'EXXON MOBIL CORPORATION'), ('Q1Y', 'TURNER POLLARD STRATEGIES, L', None, None, 'DCI GROUP, LLC, ON BEHALF OF E'), ('Q1', 'ML STRATEGIES, LLC', '20000.00', None, 'EXXON MOBIL CORP'), ('Q1', 'CAPITOL COUNSEL LLC', '20000.00', None, 'EXXONMOBIL CORPORATION'), ('Q1', 'EXXON MOBIL CORP', None, '3170000.00', 'EXXON MOBIL CORP'), ('Q1', 'KELLEY DRYE & WARREN LLP', '40000.00', None, 'EXXON MOBIL CORPORATION'), ('Q1', 'AVENUE SOLUTIONS', '60000.00', None, 'EXXON MOBIL CORPORATION'), ('1A', 'THE NICKLES GROUP, LLC', '58500.00', None, 'EXXON MOBIL CORPORATION'), ('Q2', 'DCI GROUP, L.L.C.', '80000.00', None, 'EXXON MOBIL'), ('Q2', 'CAPITOL HILL CONSULTING GROU', '10000.00', None, 'EXXONMOBIL'), ('Q2', 'KATTEN MUCHIN ROSENMAN, LLP', '80000.00', None, 'EXXON MOBIL CORPORATION'), ('Q2', 'ERNST & YOUNG LLP (WASHINGTO', '20000.00', None, 'EXXONMOBIL CORPORATION'), ('Q2', 'AVENUE SOLUTIONS', '20000.00', None, 'EXXON MOBIL CORPORATION'), ('Q2', 'THE SIMMONS & RUSSELL GROUP,', '40000.00', None, 'EXXONMOBIL CORPORATION'), ('Q2Y', 'TURNER POLLARD STRATEGIES, L', None, None, 'DCI GROUP, LLC, ON BEHALF OF E'), ('Q2', 'CAPITOL COUNSEL LLC', '20000.00', None, 'EXXONMOBIL CORPORATION'), ('Q2', 'ML STRATEGIES, LLC', '10000.00', None, 'EXXON MOBIL CORP')]
-[11:26:37] exxon 2025: 52 filings; first page: [('RR', 'STEPTOE LLP', None, None, 'EXXONMOBIL'), ('RR', 'RUBIN, TURNBULL & ASSOCIATES', None, None, 'EXXONMOBIL CORPORATION'), ('Q1', 'PENN AVENUE PARTNERS', '30000.00', None, 'EXXON MOBIL CORPORATION'), ('Q1', 'CORNERSTONE GOVERNMENT AFFAI', '10000.00', None, 'EXXONMOBIL'), ('Q1', 'EMPIRE CONSULTING GROUP', '50000.00', None, 'EXXON MOBIL CORP.'), ('Q1', 'STEPTOE LLP', '10000.00', None, 'EXXONMOBIL'), ('Q1', 'VENTURE GOVERNMENT STRATEGIE', '30000.00', None, 'EXXON MOBIL CORPORATION'), ('Q1', 'CROSSROADS STRATEGIES, LLC', '30000.00', None, 'EXXON MOBIL CORPORATION'), ('Q1', 'AKIN GUMP STRAUSS HAUER & FE', '50000.00', None, 'EXXON MOBIL CORP'), ('Q1', 'THE SIMMONS & RUSSELL GROUP,', '30000.00', None, 'EXXONMOBIL CORPORATION'), ('Q1', 'RUBIN, TURNBULL & ASSOCIATES', '40000.00', None, 'EXXONMOBIL CORPORATION'), ('Q1', 'EXXON MOBIL CORP', None, '2780000.00', 'EXXON MOBIL CORP'), ('Q1', 'HARBINGER STRATEGIES, LLC', '20000.00', None, 'EXXON MOBIL CORPORATION'), ('Q2', 'PENN AVENUE PARTNERS', '30000.00', None, 'EXXON MOBIL CORPORATION'), ('Q2', 'CORNERSTONE GOVERNMENT AFFAI', '10000.00', None, 'EXXONMOBIL'), ('Q2', 'EMPIRE CONSULTING GROUP', '50000.00', None, 'EXXON MOBIL CORP.'), ('Q2', 'CROSSROADS STRATEGIES, LLC', '30000.00', None, 'EXXON MOBIL CORPORATION'), ('Q2', 'VENTURE GOVERNMENT STRATEGIE', '30000.00', None, 'EXXON MOBIL CORPORATION'), ('2T', 'STEPTOE LLP', '10000.00', None, 'EXXONMOBIL'), ('Q2', 'AKIN GUMP STRAUSS HAUER & FE', '50000.00', None, 'EXXON MOBIL CORP'), ('Q2', 'THE SIMMONS & RUSSELL GROUP,', '30000.00', None, 'EXXONMOBIL CORPORATION'), ('Q2', 'RUBIN, TURNBULL & ASSOCIATES', '60000.00', None, 'EXXONMOBIL CORPORATION'), ('Q2', 'HARBINGER STRATEGIES, LLC', '20000.00', None, 'EXXON MOBIL CORPORATION'), ('Q2', 'EXXON MOBIL CORP', None, '1840000.00', 'EXXON MOBIL CORP'), ('Q2', 'MILLER & CHEVALIER CHARTERED', '30000.00', None, 'EXXON MOBIL CORP')]
-[11:26:40] posted since Dec 20: 200 245, first [('2026-12-29T16:09:27-05:00', 'Q4'), ('2026-12-29T16:06:46-05:00', 'Q4Y'), ('2026-12-29T16:05:50-05:00', 'Q3Y')]
-[11:26:41] 2025 Q3 reports only: 21122
-[11:26:42] filter income_gte: 200 21122
-[11:26:45] refused at request 4 after 3.4 s: 429 headers {'Retry-After': '12'} body b'{"detail":"Request was throttled. Expected available in 12 seconds."}'
-[11:26:45] burst: 4 requests in 3.4 s, codes [200, 429]
-[11:26:45] ✅ limits read
-
-→ Report written to aws/ops/reports/latest/ops_15079_lobbying_limits.md
+→ Report written to aws/ops/reports/latest/ops_15082_lobbying_spend_rerun.md

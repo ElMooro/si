@@ -1,65 +1,40 @@
-- `11:34:27` not deployed yet (ResourceNotFoundException)
-- `11:34:47` not deployed yet (ResourceNotFoundException)
+- `11:53:55` log: 2024-Q4: 5299 records, complete False
+- `11:53:55` log: 2025-Q1: 3858 records, complete False
 **Status:** success  
-**Duration:** 728.1s  
-**Finished:** 2026-12-30T11:46:34+00:00  
+**Duration:** 16.8s  
+**Finished:** 2026-12-30T11:54:06+00:00  
 
 ## Log
-- `11:35:07` not deployed yet (ResourceNotFoundException)
-- `11:35:27` not deployed yet (ResourceNotFoundException)
-- `11:35:47` not deployed yet (ResourceNotFoundException)
-- `11:36:07` not deployed yet (ResourceNotFoundException)
-- `11:36:27` not deployed yet (ResourceNotFoundException)
-- `11:36:48` not deployed yet (ResourceNotFoundException)
-- `11:37:08` not deployed yet (ResourceNotFoundException)
-- `11:37:28` not deployed yet (ResourceNotFoundException)
-- `11:37:48` not deployed yet (ResourceNotFoundException)
-- `11:38:08` not deployed yet (ResourceNotFoundException)
-- `11:38:28` not deployed yet (ResourceNotFoundException)
-- `11:38:48` not deployed yet (ResourceNotFoundException)
-- `11:39:08` not deployed yet (ResourceNotFoundException)
-- `11:39:28` not deployed yet (ResourceNotFoundException)
-- `11:39:48` not deployed yet (ResourceNotFoundException)
-- `11:40:08` not deployed yet (ResourceNotFoundException)
-- `11:40:28` not deployed yet (ResourceNotFoundException)
-- `11:41:13` log: 2024-Q4: 1410 records, complete False
-- `11:41:13` log: 2025-Q1: 275 records, complete False
-- `11:41:13` log: 2025-Q2: 668 records, complete False
-- `11:41:13` log: 2025-Q3: 25477 records, complete True
-- `11:41:13` log: 2025-Q4: 25903 records, complete True
-- `11:41:13` log: 2026-Q1: 26396 records, complete True
-- `11:41:13` log: 2026-Q2: 26410 records, complete True
-- `11:41:13` log: 2026-Q3: 26144 records, complete True
-- `11:41:13` log: 2026-Q4: 210 records, complete False
-- `11:41:13` log: wrote 51193 bytes: 408 companies with spend, years {2024: 0, 2025: 2, 2026: 3} in 4.4 s
-- `11:41:13` log: {"engine": "justhodl-lobbying", "version": "1.0.0", "ok": true, "companies_with_spend": 408, "years": {"2024": 0, "2025": 2, "2026": 3}, "being_read": ["2024-Q2", "2024-Q3", "2024-Q4", "2025-Q1", "2025-Q2", "2026-Q4"], "doc_bytes": 51193, "elapsed_seconds": 4.4}
-- `11:41:13` run in 5 s: {"engine": "justhodl-lobbying", "version": "1.0.0", "ok": true, "companies_with_spend": 408, "years": {"2024": 0, "2025": 2, "2026": 3}, "being_read": ["2024-Q2", "2024-Q3", "2024-Q4", "2025-Q1", "2025-Q2", "2026-Q4"], "doc_bytes": 51193, "elapsed_seconds": 4.4}
-- `11:41:13` read: 
-- `11:41:13` totals [[2024, 11779648, 106, 0], [2025, 521376906, 389, 2], [2026, 837647690, 396, 3]]
-- `11:41:13` coverage {'with_spend': 408, 'quarters_by_year': [[2024, 0], [2025, 2], [2026, 3]], 'being_read': ['2024-Q2', '2024-Q3', '2024-Q4', '2025-Q1', '2025-Q2', '2026-Q4']}
-- `11:41:13` top [('AIG', 25600198, 2025, 2827.9, 25600198, 15159200), ('META', 12340000, 2025, None, 12340000, 1962500), ('AMZN', 8990000, 2025, None, 8940000, 2480000), ('SO', 8800000, 2025, 43900.0, 8800000, 2880000), ('GM', 8110000, 2025, 4534.3, 8110000, 1350000), ('LMT', 8082825, 2025, 3758.7, 8050000, 1153044), ('AMGN', 7100000, 2025, None, 7100000, 2719000), ('GOOG', 6920000, 2025, None, 6920000, 2540000), ('FDX', 6870000, 2025, None, 6870000, 1290000), ('GD', 6764357, 2025, 6342.2, 6764357, 1995000), ('OXY', 6490000, 2025, 3717.6, 6490000, 770000), ('V', 6430000, 2025, None, 6430000, 1080000), ('VZ', 6300000, 2025, 2763.6, 6300000, 2220000), ('CMCSA', 6270000, 2025, 5678.8, 6270000, 1727000), ('RTX', 6100000, 2025, 6677.8, 6080000, 975000), ('MO', 5970000, 2025, 3422.1, 5970000, 2459000), ('TMUS', 5824000, 2025, 22739.2, 5824000, 2695000), ('AAPL', 5630000, 2025, 4591.7, 5630000, 1870000), ('BA', 5460000, 2025, 9000.0, 5460000, 930000), ('T', 5420000, 2025, 8933.3, 5400000, 1947500), ('CHTR', 5180000, 2025, 2947.1, 5180000, 2437500), ('PSX', 4950000, 2025, None, 4950000, 380000), ('CVX', 4770000, 2025, None, 4770000, 590000), ('PFE', 4660000, 2025, None, 4660000, 1280000), ('ORCL', 4630000, 2025, 3758.3, 4630000, 2550000)]
-- `11:41:13` risers [('AIG', 2827.9), ('UNH', 1407.4), ('FOX', 952.0), ('DVA', 388.9), ('USB', 256.1), ('AMAT', 198.2), ('BF-B', 100.0), ('VLO', 87.0), ('PCAR', 12.1)]
-- `11:41:13` fallers [('PCAR', 12.1), ('VLO', 87.0), ('BF-B', 100.0), ('AMAT', 198.2), ('USB', 256.1), ('DVA', 388.9), ('FOX', 952.0), ('UNH', 1407.4), ('AIG', 2827.9)]
-- `11:41:13` sectors [['Financial Services', 89297628, 61], ['Healthcare', 87819989, 53], ['Industrials', 76841664, 53], ['Technology', 70735720, 69], ['Communication Services', 55674000, 16], ['Consumer Cyclical', 35806405, 35], ['Utilities', 33868000, 29], ['Energy', 29595000, 21], ['Consumer Defensive', 26806000, 24], ['Basic Materials', 11050000, 20], ['Real Estate', 3920000, 9]]
-- `11:41:13` META quarters [[2025, 'Q3', 5840000], [2025, 'Q4', 6500000], [2026, 'Q1', 7080000], [2026, 'Q2', 5990000], [2026, 'Q3', 5880000]] firms [['MCGINLEY LLC', 180000], ['AVOQ, LLC', 160000], ['CAPITOL TAX PARTNERS, LLP', 120000], ['STEWART STRATEGIES AND SOLUTIONS, LLC', 120000], ['S-3 GROUP', 120000]] issues [['Computers and IT', 27], ['Science and technology', 10], ['Law enforcement', 10], ['MIA', 8], ['Homeland security', 8]]
-- `11:41:13` AAPL quarters [[2024, 'Q4', 120000], [2025, 'Q3', 2790000], [2025, 'Q4', 2840000], [2026, 'Q1', 2480000], [2026, 'Q2', 2740000], [2026, 'Q3', 3090000]] firms [['INVARIANT LLC', 360000], ['MILLER STRATEGIES, LLC', 360000], ['MARLA GROSSMAN LLC', 220000], ['CAPITOL TAX PARTNERS, LLP', 180000], ['FIERCE GOVERNMENT RELATIONS', 180000]] issues [['Trade', 10], ['Computers and IT', 9], ['Labor', 9], ['Copyrights and patents', 8], ['Health', 6]]
-- `11:41:13` T quarters [[2024, 'Q3', 40000], [2024, 'Q4', 20000], [2025, 'Q2', 20000], [2025, 'Q3', 2540000], [2025, 'Q4', 2860000], [2026, 'Q1', 3200000], [2026, 'Q2', 2650000], [2026, 'Q3', 2640000], [2026, 'Q4', 80000]] firms [['HB STRATEGIES', 180000], ['OGR', 160000], ['AKIN GUMP STRAUSS HAUER & FELD', 160000], ['BROWNSTEIN HYATT FARBER SCHRECK, LLP', 140000], ['MAYER BROWN LLP', 120000]] issues [['Telecom and tech', 43], ['Taxes', 10], ['Copyrights and patents', 4], ['Trade', 4], ['COM', 4]]
-- `11:41:13` XOM quarters [[2025, 'Q3', 1930000], [2025, 'Q4', 1950000], [2026, 'Q1', 3400000], [2026, 'Q2', 1850000], [2026, 'Q3', 1680000]] firms [['EMPIRE CONSULTING GROUP', 100000], ['AKIN GUMP STRAUSS HAUER & FELD', 100000], ['PENN AVENUE PARTNERS', 60000], ['CROSSROADS STRATEGIES, LLC', 60000], ['THE SIMMONS & RUSSELL GROUP, LLC', 60000]] issues [['Taxes', 20], ['Energy', 14], ['Environment', 8], ['Trade', 6], ['Foreign relations', 4]]
-- `11:41:13` NVDA quarters [[2025, 'Q3', 1950000], [2025, 'Q4', 1460000], [2026, 'Q1', 1290000], [2026, 'Q2', 1250000], [2026, 'Q3', 2150000]] firms [['THE NICKLES GROUP, LLC', 160000], ['TIBER CREEK GROUP', 160000], ['BGR GOVERNMENT AFFAIRS', 160000], ['BROWNSTEIN HYATT FARBER SCHRECK, LLP', 130000], ['THE VOGEL GROUP', 100000]] issues [['Trade', 10], ['Computers and IT', 8], ['Defense', 6], ['Consumer safety', 2], ['Science and technology', 2]]
-- `11:41:13` ✅ lobbying read back: 408 companies with spend
-- `11:41:13` installing playwright
-- `11:41:58` desktop: not there yet (Page not found · JustHodl.AI, )
-- `11:42:49` desktop: not there yet (Page not found · JustHodl.AI, )
-- `11:43:39` desktop: not there yet (Page not found · JustHodl.AI, )
-- `11:44:29` desktop: not there yet (Page not found · JustHodl.AI, )
-- `11:45:20` desktop: not there yet (Page not found · JustHodl.AI, )
-- `11:46:10` desktop: not there yet (Page not found · JustHodl.AI, )
-- `11:46:31` desktop {"rows":200,"years":3,"q":11,"sel":"AIG","firms":12,"first":"1American International Group, Inc.AIGFinancial Services$25.6M2025+2828%$15.2M$43.4M","tiles":"S&P 500 lobbying, latest year–Companies that lobbied–Biggest spenderAmerican International Group, Inc. $25.6MWhole years read0 since 2008","risers":9,"read":"Reading the filings; the first full year is still being read.","status":"lda.gov filings · 408 S&P 500 companies with spend · years in the bank 2024-2026 · built 2026-12-30 11:41 UTC","nan":false,"wide":0}
-- `11:46:31` ✅ desktop: 200 spenders, 3 years, 11 quarters for AIG
-- `11:46:32` desktop search: XOM Exxonmobil Holdings Corporation XOM · $3.9M in 2025, lobbying a quarter
-- `11:46:32` ✅ desktop: search and press opens ExxonMobil (XOM Exxonmobil Holdings Corporation XOM · $3.9M in 2025, lobbying a quarter)
-- `11:46:33` phone {"rows":200,"years":3,"q":11,"sel":"AIG","firms":12,"first":"1American International Group, Inc.AIGFinancial Services$25.6M2025+2828%$15.2M$43.4M","tiles":"S&P 500 lobbying, latest year–Companies that lobbied–Biggest spenderAmerican International Group, Inc. $25.6MWhole years read0 since 2008","risers":9,"read":"Reading the filings; the first full year is still being read.","status":"lda.gov filings · 408 S&P 500 companies with spend · years in the bank 2024-2026 · built 2026-12-30 11:41 UTC","nan":false,"wide":0}
-- `11:46:33` ✅ phone: 200 spenders, 3 years, 11 quarters for AIG
-- `11:46:34` phone search: XOM Exxonmobil Holdings Corporation XOM · $3.9M in 2025, lobbying a quarter
-- `11:46:34` ✅ phone: search and press opens ExxonMobil (XOM Exxonmobil Holdings Corporation XOM · $3.9M in 2025, lobbying a quarter)
-- `11:46:34` ✅ lobbying spend live
+- `11:53:55` log: 2025-Q2: 4444 records, complete False
+- `11:53:55` log: 2025-Q3: 25477 records, complete True
+- `11:53:55` log: 2025-Q4: 25903 records, complete True
+- `11:53:55` log: 2026-Q1: 26396 records, complete True
+- `11:53:55` log: 2026-Q2: 26410 records, complete True
+- `11:53:55` log: 2026-Q3: 26144 records, complete True
+- `11:53:55` log: 2026-Q4: 210 records, complete False
+- `11:53:55` log: wrote 57075 bytes: 409 companies with spend, years {2024: 0, 2025: 2, 2026: 3} in 4.9 s
+- `11:53:55` log: {"engine": "justhodl-lobbying", "version": "1.0.0", "ok": true, "companies_with_spend": 409, "years": {"2024": 0, "2025": 2, "2026": 3}, "being_read": ["2024-Q2", "2024-Q3", "2024-Q4", "2025-Q1", "2025-Q2", "2026-Q4"], "doc_bytes": 57075, "elapsed_seconds": 4.9}
+- `11:53:55` run in 5 s: {"engine": "justhodl-lobbying", "version": "1.0.0", "ok": true, "companies_with_spend": 409, "years": {"2024": 0, "2025": 2, "2026": 3}, "being_read": ["2024-Q2", "2024-Q3", "2024-Q4", "2025-Q1", "2025-Q2", "2026-Q4"], "doc_bytes": 57075, "elapsed_seconds": 4.9}
+- `11:53:55` read: 
+- `11:53:55` totals [[2024, 62053245, 245, 0], [2025, 543075289, 389, 2], [2026, 837647690, 396, 3]]
+- `11:53:55` coverage {'with_spend': 409, 'quarters_by_year': [[2024, 0], [2025, 2], [2026, 3]], 'being_read': ['2024-Q2', '2024-Q3', '2024-Q4', '2025-Q1', '2025-Q2', '2026-Q4']}
+- `11:53:55` top [('AIG', 27569255, 2025, 390.0, 27569255, 17024200), ('META', 12430000, 2025, 5052.3, 12340000, 2052500), ('AMZN', 9150000, 2025, 2591.2, 8940000, 2640000), ('SO', 8960000, 2025, 1418.6, 8800000, 3040000), ('LMT', 8257190, 2025, 1683.5, 8050000, 1327409), ('GM', 8110000, 2025, 3716.5, 8110000, 1350000), ('AMGN', 7237500, 2025, 991.6, 7100000, 2856500), ('GOOG', 7175000, 2025, 1865.8, 6920000, 2795000), ('GD', 7079357, 2025, 1866.5, 6764357, 2310000), ('FDX', 6970000, 2025, 5261.5, 6870000, 1390000), ('OXY', 6640000, 2025, 1943.1, 6490000, 920000), ('CMCSA', 6502000, 2025, 3110.9, 6270000, 1959000), ('VZ', 6480000, 2025, 1170.6, 6300000, 2400000), ('V', 6430000, 2025, 10616.7, 6430000, 1080000), ('RTX', 6270000, 2025, 1358.1, 6080000, 1145000), ('TMUS', 6084000, 2025, 533.4, 5824000, 2955000), ('MO', 6030000, 2025, 998.4, 5970000, 2519000), ('AAPL', 5780000, 2025, 914.0, 5630000, 2020000), ('BA', 5580000, 2025, 2225.0, 5460000, 1050000), ('T', 5520000, 2025, 2805.3, 5400000, 2047500), ('CHTR', 5320000, 2025, 867.3, 5180000, 2577500), ('CVX', 5060000, 2025, 2711.1, 4770000, 880000), ('PSX', 5000000, 2025, None, 4950000, 430000), ('ORCL', 4960000, 2025, 357.1, 4630000, 2880000), ('PFE', 4690000, 2025, 5111.1, 4660000, 1310000)]
+- `11:53:55` risers [('AMZN', 2591.2), ('OXY', 1943.1), ('GD', 1866.5), ('GOOG', 1865.8), ('LMT', 1683.5), ('GILD', 1526.8), ('SO', 1418.6), ('RTX', 1358.1), ('UNH', 1242.9), ('VZ', 1170.6)]
+- `11:53:55` fallers [('APO', -38.8), ('PCAR', 12.1), ('EIX', 12.2), ('HRL', 24.3), ('ZBH', 26.2), ('NDAQ', 27.8), ('CIEN', 35.1), ('BF-B', 35.6), ('AFL', 42.2), ('VRSN', 46.7)]
+- `11:53:55` sectors [['Financial Services', 93790685, 61], ['Healthcare', 90537489, 54], ['Industrials', 79782029, 53], ['Technology', 74316120, 70], ['Communication Services', 57571000, 16], ['Consumer Cyclical', 36768966, 35], ['Utilities', 36010500, 29], ['Energy', 30525000, 21], ['Consumer Defensive', 28254500, 23], ['Basic Materials', 11450000, 20], ['Real Estate', 4139000, 9]]
+- `11:53:55` META quarters [[2024, 'Q2', 20000], [2024, 'Q3', 108750], [2024, 'Q4', 112500], [2025, 'Q1', 90000], [2025, 'Q3', 5840000], [2025, 'Q4', 6500000], [2026, 'Q1', 7080000], [2026, 'Q2', 5990000], [2026, 'Q3', 5880000]] firms [['MCGINLEY LLC', 180000], ['AVOQ, LLC', 160000], ['VENABLE LLP', 120000], ['CAPITOL TAX PARTNERS, LLP', 120000], ['STEWART STRATEGIES AND SOLUTIONS, LLC', 120000]] issues [['Computers and IT', 29], ['Science and technology', 10], ['Law enforcement', 10], ['MIA', 9], ['Homeland security', 8]]
+- `11:53:55` AAPL quarters [[2024, 'Q2', 150000], [2024, 'Q3', 150000], [2024, 'Q4', 270000], [2025, 'Q1', 40000], [2025, 'Q2', 110000], [2025, 'Q3', 2790000], [2025, 'Q4', 2840000], [2026, 'Q1', 2480000], [2026, 'Q2', 2740000], [2026, 'Q3', 3090000]] firms [['INVARIANT LLC', 360000], ['MILLER STRATEGIES, LLC', 360000], ['MARLA GROSSMAN LLC', 330000], ['CAPITOL TAX PARTNERS, LLP', 180000], ['FIERCE GOVERNMENT RELATIONS', 180000]] issues [['Trade', 12], ['Copyrights and patents', 10], ['Computers and IT', 9], ['Labor', 9], ['Taxes', 7]]
+- `11:53:55` T quarters [[2024, 'Q2', 20000], [2024, 'Q3', 130000], [2024, 'Q4', 40000], [2025, 'Q1', 65000], [2025, 'Q2', 55000], [2025, 'Q3', 2540000], [2025, 'Q4', 2860000], [2026, 'Q1', 3200000], [2026, 'Q2', 2650000], [2026, 'Q3', 2640000], [2026, 'Q4', 80000]] firms [['HB STRATEGIES', 180000], ['OGR', 160000], ['AKIN GUMP STRAUSS HAUER & FELD', 160000], ['BROWNSTEIN HYATT FARBER SCHRECK, LLP', 140000], ['MAYER BROWN LLP', 120000]] issues [['Telecom and tech', 48], ['Taxes', 11], ['Copyrights and patents', 5], ['Trade', 4], ['COM', 4]]
+- `11:53:55` XOM quarters [[2024, 'Q2', 30000], [2025, 'Q2', 40000], [2025, 'Q3', 1930000], [2025, 'Q4', 1950000], [2026, 'Q1', 3400000], [2026, 'Q2', 1850000], [2026, 'Q3', 1680000]] firms [['EMPIRE CONSULTING GROUP', 100000], ['AKIN GUMP STRAUSS HAUER & FELD', 100000], ['PENN AVENUE PARTNERS', 90000], ['CROSSROADS STRATEGIES, LLC', 60000], ['THE SIMMONS & RUSSELL GROUP, LLC', 60000]] issues [['Taxes', 22], ['Energy', 15], ['Environment', 8], ['Trade', 7], ['Foreign relations', 4]]
+- `11:53:55` NVDA quarters [[2024, 'Q2', 80000], [2024, 'Q3', 160000], [2025, 'Q3', 1950000], [2025, 'Q4', 1460000], [2026, 'Q1', 1290000], [2026, 'Q2', 1250000], [2026, 'Q3', 2150000]] firms [['THE NICKLES GROUP, LLC', 160000], ['TIBER CREEK GROUP', 160000], ['BGR GOVERNMENT AFFAIRS', 160000], ['BROWNSTEIN HYATT FARBER SCHRECK, LLP', 130000], ['THE VOGEL GROUP', 100000]] issues [['Trade', 10], ['Computers and IT', 8], ['Defense', 6], ['Consumer safety', 2], ['Science and technology', 2]]
+- `11:53:55` ✅ lobbying read back: 409 companies with spend
+- `11:53:55` installing playwright
+- `11:54:03` desktop {"rows":200,"years":3,"q":11,"sel":"AIG","firms":12,"first":"1American International Group, Inc.AIGFinancial Services$27.6M2025+390%$17.0M$43.4M","tiles":"S&P 500 lobbying, latest year–Companies that lobbied–Biggest spenderAmerican International Group, Inc. $27.6MWhole years read0 since 2008","risers":15,"read":"Reading the filings; the first full year is still being read.","status":"lda.gov filings · 409 S&P 500 companies with spend · years in the bank 2024-2026 · built 2026-12-30 11:53 UTC","nan":false,"wide":0}
+- `11:54:03` ✅ desktop: 200 spenders, 3 years, 11 quarters for AIG
+- `11:54:04` desktop search: XOM Exxonmobil Holdings Corporation XOM · $3.9M in 2025, lobbying a quarter
+- `11:54:04` ✅ desktop: search and press opens ExxonMobil (XOM Exxonmobil Holdings Corporation XOM · $3.9M in 2025, lobbying a quarter)
+- `11:54:05` phone {"rows":200,"years":3,"q":11,"sel":"AIG","firms":12,"first":"1American International Group, Inc.AIGFinancial Services$27.6M2025+390%$17.0M$43.4M","tiles":"S&P 500 lobbying, latest year–Companies that lobbied–Biggest spenderAmerican International Group, Inc. $27.6MWhole years read0 since 2008","risers":15,"read":"Reading the filings; the first full year is still being read.","status":"lda.gov filings · 409 S&P 500 companies with spend · years in the bank 2024-2026 · built 2026-12-30 11:53 UTC","nan":false,"wide":0}
+- `11:54:05` ✅ phone: 200 spenders, 3 years, 11 quarters for AIG
+- `11:54:06` phone search: XOM Exxonmobil Holdings Corporation XOM · $3.9M in 2025, lobbying a quarter
+- `11:54:06` ✅ phone: search and press opens ExxonMobil (XOM Exxonmobil Holdings Corporation XOM · $3.9M in 2025, lobbying a quarter)
+- `11:54:06` ✅ lobbying spend live

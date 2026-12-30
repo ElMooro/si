@@ -3025,6 +3025,27 @@
    "sha256": "6a45ae0e3d063de07ee10eb6789ac9d4a659aadefa1d8906bed26f7b9dcec71b",
    "status": "success"
   },
+  "aws/ops/pending/ops_15081_lobbying_spend.py": {
+   "commit": "b31ba7f6cead748b7d124a0cf5b191e4d109bfd0",
+   "recorded_at": "2026-12-30T11:54:06Z",
+   "run_id": "52743878051",
+   "sha256": "64a6b2c11e9a63795c793c8aafaa47131ba528ad8ec130e7223bd0b5c78638d9",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15082_lobbying_spend_rerun.py": {
+   "commit": "b31ba7f6cead748b7d124a0cf5b191e4d109bfd0",
+   "recorded_at": "2026-12-30T11:56:17Z",
+   "run_id": "52743878051",
+   "sha256": "364744dfbf822bd1ac71d96226ceee06efa7d8fc56d37ba4d1c9677d198a2d06",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15083_downstream_runs.py": {
+   "commit": "b31ba7f6cead748b7d124a0cf5b191e4d109bfd0",
+   "recorded_at": "2026-12-30T11:53:49Z",
+   "run_id": "52743878051",
+   "sha256": "6f203ef9dc51aeb892b09868b9e28c43fb74932a269dd82f1b342150462151eb",
+   "status": "success"
+  },
   "aws/ops/pending/ops_16000_sign_in_lock_survey.py": {
    "commit": "f2e08db2c98f55045ca171e0a83617c3f5a2f7d2",
    "recorded_at": "2026-12-23T16:03:28Z",
