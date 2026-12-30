@@ -1,1 +1,1 @@
-python3 study.py
+python3 look2.py
