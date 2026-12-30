@@ -20,3 +20,5 @@ for t,(r,c,d) in short.items():
     e=max(abs(a/b-1) for a,b in zip(c[-K:],f[0][-K:])); mx.append(e)
     if e>.004: off.append((t,round(e,4),t in sp,t in pay,t in ren.values() or t in ren))
 print("names",n0,"median gap",st.median(mx),"over 0.4%:",len(off)); print(off[:60])
+for t in ("CABO","CRIS","IRDM","CHMI","TANH","STEM","GLDW"):
+    print(t,[round(x,3) for x in short[t][1][-15:]],"| pack",[round(x,3) for x in full[t][0][-15:]],"| files",[(d[5:],tail[d].get(t) and (tail[d][t][3],tail[d][t][5],tail[d][t][6],round(tail[d][t][3]*tail[d][t][4]/1e6,1))) for d in new],[a for a in act if a[2]==t and a[0]>"2026-11-25"])
