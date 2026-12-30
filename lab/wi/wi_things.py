@@ -14,6 +14,7 @@ T(id, name, asset class, aliases, keys, bm, long, **more)
          anything else an FMP symbol (old mutual funds count: their returns include fees)
   need   only funds that match this are looked at: {"cls","cat","focus","re","nre"}
   lev    words that find the 2x, 3x and inverse funds of the thing by name
+  pre    the pick must match this name pattern (a region fund, not one country); pnre: must not
   note   what makes the thing different to own, in one line
 """
 
@@ -60,7 +61,7 @@ THINGS = [
       note="Bonds of companies the rating agencies see as close to not paying: very high interest, and many of them do fail to pay in a bad year."),
     T("b", "B-rated junk bonds", BONDS, "B rated|single B|B bonds", "r:B", "XB", ["ice:Single-B US High Yield", "XB"], lev="High Yield", up="hy"),
     T("bb", "BB-rated junk bonds", BONDS, "BB|BB rated|double B|BB bonds|crossover bonds", "r:BB", "HYBB", ["ice:BB US High Yield", "HYBB"], lev="High Yield", up="hy"),
-    T("bbb", "BBB-rated company bonds", BONDS, "BBB|BBB rated|triple B|Baa|lowest investment grade", "r:BBB", "LQDB", ["ice:BBB US Corporate", "LQDB"], up="ig"),
+    T("bbb", "BBB-rated company bonds", BONDS, "BBB|BBB rated|triple B|Baa|lowest investment grade", "r:BBB", "LQDB", ["ice:BBB US Corporate", "LQDB"], need={"cls": "Fixed Income", "nre": r"CLO|Loan"}, up="ig"),
     T("aclo", "AAA-rated loan pools (CLO)", BONDS, "AAA|AAA CLO|triple A|AAA rated|AAA bonds", "np:clo", "JAAA", ["JAAA"], need={"re": r"AAA"}, up="clo",
       note="The top slice of pools of company loans. It floats with short rates, so its price moves little when rates change."),
     T("hy", "High-yield (junk) bonds", BONDS, "high yield|high yield bonds|junk|junk bonds|HY|sub investment grade|speculative grade", "r:BB r:B r:CCC", "HYG",
@@ -84,7 +85,7 @@ THINGS = [
     T("ust37", "Treasuries, 3-7 years", BONDS, "5 year treasury|5 year|intermediate treasury", "np:ust:3-7", "IEI", ["VFITX", "IEI"], lev=r"5.?Year"),
     T("ust710", "Treasuries, 7-10 years", BONDS, "10 year|10 year treasury|US10Y|treasury notes", "np:ust:7-10", "IEF", ["VFITX", "IEF"], lev=r"7-10 Year|10.?Year"),
     T("ust20", "Long-term Treasuries, 20 years and more", BONDS, "long bond|30 year treasury|20 year treasury|long treasuries|US30Y|duration|TLT", "np:ust:20+", "TLT", ["VUSTX", "TLT"],
-      lev=r"20\+ Year|20 Year|30.?Year|Treasury"),
+      need={"nre": r"Zero|STRIPS|Extended Duration|25\+"}, lev=r"20\+ Year|20 Year|30.?Year|Treasury"),
     T("strips", "Zero-coupon Treasuries (move most when rates fall)", BONDS, "zero coupon|STRIPS|extended duration|zeros", "np:ust:20+", "EDV", ["EDV"], need={"re": r"Zero|STRIPS|Extended Duration|25\+"}),
     T("tips", "Inflation-protected Treasuries", BONDS, "TIPS|inflation protected|real yield|inflation bonds|inflation linked", "np:tips", "TIP", ["VIPSX", "TIP"], lev="TIPS|Inflation"),
     T("mbs", "Government mortgage bonds", BONDS, "MBS|mortgage bonds|mortgage backed|agency MBS|Ginnie Mae|GNMA", "np:mbs", "MBB", ["VFIIX", "MBB"]),
@@ -93,7 +94,7 @@ THINGS = [
     T("agg", "The whole US bond market", BONDS, "bonds|bond market|aggregate bonds|total bond market|bond", "ov:BND", "BND", ["VBMFX", "BND"], need={"cls": "Fixed Income"}, lev="Core US Aggregate|Aggregate Bond"),
     T("emusd", "Emerging-market bonds in dollars", BONDS, "EM bonds|emerging market bonds|emerging debt|EMB|EM debt", "np:embond", "EMB", ["FNMIX", "EMB"], need={"nre": r"Local|Currency"}, lev="Emerging Markets Bond"),
     T("emlocal", "Emerging-market bonds in local money", BONDS, "local currency bonds|EM local|local bonds", "np:embond", "EMLC", ["EMLC"], need={"re": r"Local|Currency"}),
-    T("intlbond", "Bonds from other rich countries", BONDS, "international bonds|foreign bonds|global bonds|world bonds", "np:dmbond", "BNDX", ["BNDX"], need={"cls": "Fixed Income"}),
+    T("intlbond", "Bonds from other rich countries", BONDS, "international bonds|foreign bonds|global bonds|world bonds", "np:dmbond", "BNDX", ["BNDX"], need={"cls": "Fixed Income"}, pre=r"International|Global|World|ex.?U"),
     T("catbond", "Catastrophe bonds (hurricane and quake insurance)", BONDS, "cat bonds|catastrophe bonds|insurance linked|ILS", "m:catbond", "ILS", ["ILS"]),
     T("bdc", "Private lenders you can buy (BDCs)", INC, "BDC|business development companies|private credit|private debt|direct lending", "th:bdc", "BIZD", ["BIZD"], seeds=["BIZD", "PBDC"],
       note="Listed companies that lend to mid-size firms, mostly junk quality, with borrowed money on top."),
@@ -116,9 +117,9 @@ THINGS = [
     T("ipo", "Newly listed companies (IPOs)", STK, "ipo|ipos|new listings|recent ipo", "ov:IPO", "IPO", ["IPO"], need={"re": r"IPO|New Issue"}),
     T("dividend", "High-dividend US stocks", INC, "dividend|dividends|high dividend|dividend stocks|income stocks|SCHD", "m:dividend", "VYM", ["VYM"]),
     T("divgrow", "Companies that raise dividends every year", INC, "dividend growth|dividend aristocrats|aristocrats|dividend growers", "m:divgrow", "VIG", ["VIG"]),
-    T("covered", "Stocks with call options sold for income", INC, "covered call|covered calls|option income|buy write|JEPI|premium income", "m:covered", "JEPI", ["^BXM", "PBP", "JEPI"],
+    T("covered", "Stocks with call options sold for income", INC, "covered call|covered calls|option income|buy write|JEPI|premium income", "m:covered", "JEPI", ["^BXM", "PBP", "JEPI"], allowopt=True,
       note="Pays a lot now, gives up much of the gain in a strong market and still takes most of the fall."),
-    T("buffer", "Stocks with a floor under losses (buffer funds)", STR, "buffer|buffered|defined outcome|downside protection|floor", "m:buffer", "BUFR", ["BUFR"]),
+    T("buffer", "Stocks with a floor under losses (buffer funds)", STR, "buffer|buffered|defined outcome|downside protection|floor", "m:buffer", "BUFR", ["BUFR"], allowopt=True),
     # ------------------------------------------------------------------------------------------------ sectors, industries
     T("tech", "Technology stocks", SEC, "technology|tech|tech stocks|XLK", "sec:Technology", "XLK", ["FSPTX", "XLK"], lev=r"Technology", up="sp500"),
     T("commsvc", "Communication and media stocks", SEC, "communication services|media|communications|XLC", "sec:Communication_Services", "XLC", ["XLC"], lev=r"Communication"),
@@ -154,10 +155,10 @@ THINGS = [
     T("mlp", "Pipelines (midstream and MLPs)", INC, "MLP|MLPs|pipelines|midstream|AMLP", "ind:Oil_&_Gas_Midstream", "AMLP", ["FNARX", "AMLP"], up="energy", lev="MLP",
       note="Some of these funds pay company tax inside the fund or hold partnerships that send a K-1 form. The funds that hold under a quarter in partnerships avoid both."),
     T("goldminers", "Gold miners", SEC, "gold miners|gold stocks|gold mining|GDX", "ind:Gold", "GDX", ["FSAGX", "GDX"], lev=r"Gold Miner|Junior Gold", up="gold"),
-    T("silverminers", "Silver miners", SEC, "silver miners|silver stocks|SIL", "ind:Silver", "SIL", ["SIL"], up="silver"),
+    T("silverminers", "Silver miners", SEC, "silver miners|silver stocks|SIL", "th:silver", "SIL", ["SIL"], up="silver", pnre=r"Trust|Physical"),
     T("copperminers", "Copper miners", SEC, "copper miners|copper stocks|COPX", "ind:Copper", "COPX", ["COPX"], up="copper"),
     T("steel", "Steel makers", SEC, "steel|steel stocks|SLX", "ind:Steel", "SLX", ["SLX"]),
-    T("chemicals", "Chemical makers", SEC, "chemicals|chemical stocks", "ind:Chemicals_-_Specialty ind:Chemicals", "FTXH", ["FSCHX"], bmself=True),
+    T("chemicals", "Chemical makers", SEC, "chemicals|chemical stocks", "ind:Chemicals_-_Specialty ind:Chemicals", "XLB", ["FSCHX"]),
     T("farm", "Farming, fertilizer and tractors", SEC, "agribusiness|farm stocks|fertilizer|food producers|MOO", "th:farm", "MOO", ["MOO"], seeds=["MOO", "VEGI"]),
     T("timber", "Timber and forest companies", SEC, "timber|lumber|forestry|wood|paper", "ind:Paper,_Lumber_&_Forest_Products ind:REIT_-_Specialty", "WOOD", ["WOOD"], need={"re": r"Timber|Forest|Wood|Lumber"}),
     T("water", "Water companies", THM, "water|water stocks|clean water|PHO", "th:water", "PHO", ["PHO"]),
@@ -192,18 +193,18 @@ THINGS = [
     T("gaming", "Video games", THM, "video games|gaming|esports|ESPO", "th:gaming", "ESPO", ["ESPO"], lev="Gaming"),
     T("hydrogen", "Hydrogen and fuel cells", THM, "hydrogen|fuel cells", "th:hydrogen", "HYDR", ["HYDR"]),
     T("chinatech", "China internet and tech", THM, "china tech|china internet|KWEB|chinese tech", "th:chinatech", "KWEB", ["KWEB"], lev="China Internet|CSI China"),
-    T("luxury", "Luxury brands", THM, "luxury|luxury goods|luxury stocks", "ind:Luxury_Goods", "LUX", [], bmself=True),
+    T("luxury", "Luxury brands", THM, "luxury|luxury goods|luxury stocks", "ind:Luxury_Goods", "", []),
     T("pe", "Private equity firms and funds", THM, "private equity|buyout firms|PSP|LBO", "th:pe", "PSP", ["PSP"], seeds=["PSP", "PEX"]),
     # ------------------------------------------------------------------------------------------------ world
-    T("exus", "Rich countries outside the US", CTY, "international stocks|developed markets|EAFE|ex US|foreign stocks|VEA|EFA|international", c(DEVXUS), "VEA", ["EFA", "VEA"], lev=r"EAFE|Developed Markets"),
-    T("em", "Emerging markets", CTY, "emerging markets|EM|emerging|EEM|VWO|EM stocks", c(EM), "VWO", ["PRMSX", "EEM", "VWO"], lev=r"Emerging Markets"),
-    T("frontier", "Frontier markets", CTY, "frontier markets|frontier|frontier stocks", c(FRONTIER), "FRNW", ["FM"], bmself=True),
-    T("europe", "Europe", CTY, "europe|european stocks|VGK|FEZ", c(EUROPE), "VGK", ["PRESX", "VGK"], lev=r"Europe"),
-    T("eurozone", "Eurozone", CTY, "eurozone|euro area|EZU|euro stoxx", c(EUROZONE), "EZU", ["EZU"], lev="Euro"),
-    T("latam", "Latin America", CTY, "latin america|latam|ILF", c(LATAM), "ILF", ["PRLAX", "ILF"], lev="Latin America"),
-    T("asiaxj", "Asia without Japan", CTY, "asia|asia ex japan|asian stocks|AAXJ", c(ASIA_XJ), "AAXJ", ["PRASX", "AAXJ"]),
-    T("africa", "Africa", CTY, "africa|african stocks|AFK", c(AFRICA), "AFK", ["AFK"]),
-    T("mideast", "Middle East", CTY, "middle east|gulf stocks|GCC", c(MIDEAST), "GULF", ["GULF"], bmself=True),
+    T("exus", "Rich countries outside the US", CTY, "international stocks|developed markets|EAFE|ex US|foreign stocks|VEA|EFA|international", c(DEVXUS), "VEA", ["EFA", "VEA"], lev=r"EAFE|Developed Markets", pre=r"Developed|EAFE|International|Intl|ex-?U\.?S|World ex", pnre=r"Emerging|Small|Value|Growth|Dividend|Hedged|Momentum|Quality|Low Vol|Europe|Asia|Pacific|Japan|ESG|Buffer|Select"),
+    T("em", "Emerging markets", CTY, "emerging markets|EM|emerging|EEM|VWO|EM stocks", c(EM), "VWO", ["PRMSX", "EEM", "VWO"], lev=r"Emerging Markets", pre=r"Emerging Markets", pnre=r"ex.?China|Small|Dividend|Value|Growth|Internet|Low Vol|Hedged|ESG|Quality|Momentum|Consumer|Techn|Asia|Select"),
+    T("frontier", "Frontier markets", CTY, "frontier markets|frontier|frontier stocks", c(FRONTIER), "", [], pre=r"Frontier"),
+    T("europe", "Europe", CTY, "europe|european stocks|VGK|FEZ", c(EUROPE), "VGK", ["PRESX", "VGK"], lev=r"Europe", pre=r"Europe", pnre=r"Small|Hedged|Dividend|Financ|Defen|Value|Quality|Select"),
+    T("eurozone", "Eurozone", CTY, "eurozone|euro area|EZU|euro stoxx", c(EUROZONE), "EZU", ["EZU"], lev="Euro", pre=r"Eurozone|Euro Stoxx|EMU", pnre=r"Hedged|Bank|Small"),
+    T("latam", "Latin America", CTY, "latin america|latam|ILF", c(LATAM), "ILF", ["PRLAX", "ILF"], lev="Latin America", pre=r"Latin America"),
+    T("asiaxj", "Asia without Japan", CTY, "asia|asia ex japan|asian stocks|AAXJ", c(ASIA_XJ), "AAXJ", ["PRASX", "AAXJ"], pre=r"Asia", pnre=r"Small|Dividend|Techn|Emerging|Pacific Dividend"),
+    T("africa", "Africa", CTY, "africa|african stocks|AFK", c(AFRICA), "AFK", ["AFK"], pre=r"Africa", pnre=r"South Africa"),
+    T("mideast", "Middle East", CTY, "middle east|gulf stocks|GCC", c(MIDEAST), "", [], pre=r"Gulf|Middle East"),
 ] + [T("c_" + code.lower(), name, CTY, "%s|%s stocks%s" % (name.lower(), adj, ("|" + extra) if extra else ""), ["ctry:" + code], bm, [bm], lev=lev or None)
      for code, name, adj, bm, extra, lev in (
         ("JP", "Japan", "japanese", "EWJ", "nikkei|topix|EWJ", "Japan"), ("CN", "China", "chinese", "MCHI", "FXI|MCHI|CSI 300", "China"), ("IN", "India", "indian", "INDA", "nifty|INDA|sensex", "India"),
@@ -248,7 +249,7 @@ THINGS = [
     T("ada", "Cardano", CRY, "cardano|ADA", "m:ada", "", ["ADAUSD"]), T("sui", "Sui", CRY, "sui", "m:sui", "SUIS", []), T("hbar", "Hedera", CRY, "hedera|HBAR", "m:hbar", "HBR", []), T("bnb", "BNB", CRY, "bnb|binance coin", "m:bnb", "VBNB", ["BNBUSD"]),
     T("coins", "A basket of coins", CRY, "crypto|cryptocurrency|coins|crypto basket|altcoins|digital assets", "m:coins", "BITW", ["BITW"]),
     # ------------------------------------------------------------------------------------------------ volatility, strategies
-    T("vix", "Market fear (VIX)", VOL, "VIX|volatility|fear index|VXX|long volatility|crash protection", "m:vix", "VXX", ["VXX"], lev="VIX",
+    T("vix", "Market fear (VIX)", VOL, "VIX|volatility|fear index|VXX|long volatility|crash protection", "m:vix", "VXX", ["VXX"], lev="VIX", pre=r"Short.?Term|VXX|Ultra.?Short|S&P 500 VIX", pnre=r"Mid.?Term",
       note="These hold VIX futures and lose most of their value over a year or two. They pay only in a sudden fall."),
     T("shortvol", "Selling volatility", VOL, "short volatility|short vol|inverse VIX|SVXY", "m:shortvol", "SVXY", ["SVXY"], keepinverse=True),
     T("tail", "Crash insurance funds", STR, "tail risk|crash insurance|hedge|TAIL|put options", "m:tail", "TAIL", ["TAIL"]),
@@ -291,7 +292,7 @@ MANDATES = [
     ("m:mix", ("Multi Asset",), r"60/40|Allocation|Balanced|Moderate|Target.?Risk", r"Commodit|Bitcoin|Crypto|Tail|Income Opportunit"),
     ("m:inflation", None, r"Inflation Beneficiar|Inflation Hedge|Real Asset|Inflation Sensitive|Inflation Equit", r"TIPS|Bond|Treasury"),
     ("m:ginfra", ("Equity",), r"Global.*Infrastructure|Infrastructure.*Global|Core Infrastructure", r"Digital|AI|Energy|Clean|Data"),
-    ("m:catbond", None, r"Catastrophe|Cat Bond|Insurance.?Linked|\bILS\b", None),
+    ("m:catbond", None, r"Catastroph|Cat Bond|Insurance.?Linked|\bILS\b", None),
     ("m:quality", ("Equity",), r"Quality|Wide Moat|Moat", r"Dividend|International|Intl|EAFE|Global|World|Emerging|Developed|Small|Mid|Momentum|Value|Growth|Japan|Europe|ex.?US|Covered|Income|Buffer"),
     ("m:momentum", ("Equity",), r"Momentum", r"Dividend|International|Intl|EAFE|Global|World|Emerging|Developed|Small|Mid.?Cap|Value|Quality|Japan|Europe|ex.?US|Covered|Income|Sector"),
     ("m:lowvol", ("Equity",), r"Low.?Vol|Min(imum)? Vol|Low Beta", r"Dividend|International|Intl|EAFE|Global|World|Emerging|Developed|Small|Mid.?Cap|Japan|Europe|ex.?US|Covered|Income|High Div"),

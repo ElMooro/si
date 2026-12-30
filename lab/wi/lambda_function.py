@@ -190,7 +190,7 @@ def profiles(o, log):
             t = s if ex in US_EX else ""
             if r["cusip"] and us:
                 if r["cusip"] not in by_cusip or t:
-                    by_cusip[r["cusip"]] = (t, r["sector"], r["industry"])
+                    by_cusip[r["cusip"]] = (t, r["sector"], r["industry"], r["country"])
             k = X.namekey(r["companyName"])
             w = (2 if t else 1 if us else 0, cap)
             if k and (k not in rank or w > rank[k]):
@@ -451,7 +451,7 @@ def long_series(o, today, old, px, log):
 
 
 # ------------------------------------------------------------------------------------------------ the run
-def build_funds(o, prof, uni, lines, look, cost, ratings, match, themes, who, log):
+def build_funds(o, prof, uni, lines, look, cost, ratings, match, themes, own, who, log):
     """one table of every fund with its exposures"""
     cols = uni["columns"]
     ix = {c: i for i, c in enumerate(cols)}
@@ -471,7 +471,11 @@ def build_funds(o, prof, uni, lines, look, cost, ratings, match, themes, who, lo
         t = r[0]
         p = prof.get(t) or {}
         ls = lines.get(t)
-        x, inner = B.from_lines(ls[1], who, themes, etfs) if ls else ({}, [])
+        coin = r[ix["cls"]] in ("Currency", "Commodities")          # a coin's ticker in the list is not a company
+        x, inner = B.from_lines(ls[1], who, themes, etfs) if ls and not coin else ({}, [])
+        if ls and not coin:
+            for tid in own.get(t, ()):                             # a theme's own fund: every company in it counts
+                x["th:" + tid] = sum(w for tk, n, w, cl in ls[1] if w and 0 < w < 101 and cl in ("US stocks", "Foreign stocks"))
         direct[t] = (x, inner)
         lk = look["funds"].get(sid_of.get(t) or "") if look else None
         xs, y = {}, dict(x)
@@ -485,7 +489,7 @@ def build_funds(o, prof, uni, lines, look, cost, ratings, match, themes, who, lo
                     y[k] = v
                 elif pre in ("sec", "ind", "th", "ctry") and not ls:
                     y[k] = v
-            if any(k.startswith("ctry:") for k in lk["x"]):       # the SEC filing names each holding's country; the daily list has to look it up
+            if sum(v for k, v in lk["x"].items() if k.startswith("ctry:")) >= sum(v for k, v in y.items() if k.startswith("ctry:")) - 10:    # the SEC filing names each holding's country; the daily list has to look it up
                 for k in [k for k in y if k.startswith("ctry:")]:
                     y.pop(k)
                 y.update({k: v for k, v in lk["x"].items() if k.startswith("ctry:")})
@@ -512,7 +516,7 @@ def build_funds(o, prof, uni, lines, look, cost, ratings, match, themes, who, lo
         fee = r[ix["fee"]]
         f = {"t": t, "n": name, "k": "ETF", "iss": r[ix["issuer"]], "cls": cls, "cat": r[ix["cat"]], "focus": r[ix["focus"]], "mult": mult, "active": bool(r[ix["active"]]),
              "opt": bool((r[ix["focus"]] in B.OPT_FOCUS) or B.OPT_NAME.search(name)), "etn": bool(B.ETN.search(name)), "k1": bool(B.K1.search(name)) and not B.NO_K1.search(name),
-             "aum": r[ix["aum"]], "fee": fee if fee is None or fee < 15 else None, "dv": round(p["av"] * px_) if p.get("av") and px_ else None, "px": px_, "yld": yld, "yld_odd": bool(yld and yld > 25),
+             "aum": r[ix["aum"]], "fee": fee if fee is None or fee < 15 else None, "dv": round(p["av"] * px_) if p.get("av") and px_ else None, "px": px_, "yld": yld, "yld_odd": bool(yld and (yld > 20 or cls == "Commodities" and yld > 6)), "term": bool(B.TERM.search(name)),
              "x": y, "xs": xs, "borrow": None, "disc": None, "disc_avg": None}
         if lk and lk.get("gross") and lk.get("net") and lk["net"] > 0 and lk.get("debt"):
             b = 100.0 * lk["debt"] / lk["gross"]
@@ -543,6 +547,10 @@ def other_funds(o, prof, look, cost, log):
     for cik, name, t, x in ex:
         if x in ("NYSE", "Nasdaq", "CBOE", "NYSE American") and re.match(r"^[A-Z]{1,5}$", t or "") and t not in by_cik.get(str(cik), []):
             by_cik.setdefault(str(cik), []).append(t)
+    own_cik = {}
+    for t, p in prof.items():
+        if p["fund"] and p["ex"] in ("NYSE", "AMEX") and p["live"] and p["cik"] and re.match(r"^[A-Z]{2,4}$", t):
+            own_cik.setdefault(p["cik"], []).append(t)
     out = []
     etf_sids = set()
     for sid, f in look["funds"].items():
@@ -552,7 +560,7 @@ def other_funds(o, prof, look, cost, log):
             b = 100.0 * f["debt"] / f["gross"]
             base["borrow"] = round(b) if b >= 5 else None
         if sid.startswith("K"):
-            ts = [t for t in by_cik.get(f["cik"], []) if (prof.get(t) or {}).get("live") and not (prof.get(t) or {}).get("etf")]
+            ts = [t for t in by_cik.get(f["cik"], []) or own_cik.get(f["cik"], []) if (prof.get(t) or {}).get("live") and not (prof.get(t) or {}).get("etf")]
             c = cost["cef"].get(f["cik"]) or {}
             name = nice(f["n"])
             if ts:
@@ -564,6 +572,8 @@ def other_funds(o, prof, look, cost, log):
                 out.append(dict(base, t="", n=name, k="INT", fee=c.get("cost"), dv=None, px=None, yld=None))
         elif sid in cost["series"] and sid not in etf_sids and (f["net"] or 0) > 2e7:
             c = X.retail_class([tuple(x) for x in cost["series"][sid]], cost["cls"])
+            if re.search(r"\bS?MACS\b|Managed Account|Completion|Core Trust|Core Fund|Separately", f["n"]):      # sold only inside managed accounts
+                continue
             if not c or len(c[2]) != 5 or not c[2].endswith("X"):
                 continue
             fee = cost["cls"].get(c[0])
@@ -677,6 +687,13 @@ def run(event=None, context=None, log=print, dry=None):
             seeds[t["keys"][0][3:]] = t["seeds"]
     themes = B.theme_sets(seeds, lambda t: (lines.get(t) or (None, []))[1])
     log("themes: %d with %d names" % (len(themes), sum(len(v) for v in themes.values())))
+    own = {}
+    for tid, ts in seeds.items():
+        for t in ts:
+            own.setdefault(t, []).append(tid)
+    for th in W.THINGS:
+        if th["keys"][0].startswith("th:"):
+            th["own"] = seeds.get(th["keys"][0][3:]) or []
     bank = {k: o.get(BANK % (k + ".json.gz")) for k in ("rating", "costs", "look", "mret", "long")}
     rating, xccc = rating_map(o, log)
     old_r = bank["rating"] or {}
@@ -714,7 +731,7 @@ def run(event=None, context=None, log=print, dry=None):
             return p["sec"], p["ind"], p["cc"]
         n = by_name.get(X.namekey(name)) if name else None
         return (n[1], n[2], n[3]) if n else None
-    funds, sid_of = build_funds(o, prof, uni, lines, look, cost, issuer, match, themes, who, log)
+    funds, sid_of = build_funds(o, prof, uni, lines, look, cost, issuer, match, themes, own, who, log)
     have = {f["t"] for f in funds}
     more = [f for f in other_funds(o, prof, look, cost, log) if not f["t"] or f["t"] not in have]
     names_listed = dict(listed)
@@ -730,7 +747,11 @@ def run(event=None, context=None, log=print, dry=None):
     for f in cefs:
         if f["t"] in disc:
             f["disc"], f["disc_avg"], f["disc_day"] = disc[f["t"]]
+    all_funds = funds + more
     want = {f["t"] for f in funds if (f["aum"] or 0) > 3e6} | {f["t"] for f in cefs} | {t["bm"] for t in W.THINGS if t["bm"]}
+    shown = {r["t"] for th in W.THINGS for r in B.ways(th, all_funds, {}, []) if r["k"] == "MF" and r["t"]}
+    want |= shown
+    log("mutual funds on a list: %d" % len(shown))
     left = 420 if dry else max(60, (context.get_remaining_time_in_millis() / 1000.0 - 240) if context else 420)
     px, read = prices(o, want, today, log, left, "prices" in force)
     if read:
@@ -745,7 +766,6 @@ def run(event=None, context=None, log=print, dry=None):
     log("prices ready at %.0f s" % (time.time() - t0))
 
     # ---- each thing
-    all_funds = funds + more
     spx = {tk for tk, n, w, cl in (lines.get("SPY") or (None, []))[1] if tk}
     heat_ice = {r["n"]: r for r in (o.get("data/bofa-heat.json") or {}).get("rows") or []}
     mr = mret["r"]
@@ -755,10 +775,11 @@ def run(event=None, context=None, log=print, dry=None):
         bm_m = mr.get(sid_of.get(th["bm"]) or "") or {}
         rows = B.ways(th, all_funds, weekly, bm)
         for r in rows:
-            if r["k"] in ("MF", "INT") and r.get("sid") in mr:
+            if r["k"] in ("MF", "INT") and r["t"] not in weekly and r.get("sid") in mr:
                 r["corr"] = mret_corr(mr[r["sid"]], bm_m) if bm_m else None
                 r.update(mret_stats(mr[r["sid"]]))
-        best, how = B.pick(rows)
+                r["to"] = r.get("ret_to")
+        best, how = B.pick(rows, th)
         srcs, long_src = [], []
         for s in th["long"]:
             if s.startswith("ice:"):
@@ -772,6 +793,7 @@ def run(event=None, context=None, log=print, dry=None):
         hist = [[k, float("%.5g" % v)] for k, v in ms]
         series[th["id"]] = [(k, v) for k, v in hist]
         st = B.today(ms)
+        th["today"] = st
         doc = {"engine": ENGINE, "version": VERSION, "generated_at": now.isoformat(timespec="seconds"), "id": th["id"], "name": th["name"], "cls": th["cls"], "aliases": th["aliases"][:12], "bm": th["bm"],
                "cols": B.COLS, "rows": [B.row_out(r) for r in B.sort_rows(rows, best)], "today": st, "note": th.get("note"), "up": th.get("up"),
                "hist": hist, "hist_from": [[s, d] for s, d in zip(long_src, starts) if d]}
@@ -780,6 +802,7 @@ def run(event=None, context=None, log=print, dry=None):
             doc["best"] = {"t": best["t"], "n": best["n"], "why": why, "risk": risk, "rivals": how["rivals"], "alts": B.alts(rows, best), "beta": best.get("beta"), "vol": best.get("vol")}
         else:
             doc["best"] = None
+            doc["top_share"] = how["top_share"]
             doc["alts"] = B.alts(rows, None)
         stk = stocks_for(th, prof, themes, spx)
         if stk:
@@ -798,7 +821,7 @@ def run(event=None, context=None, log=print, dry=None):
     log("things: %d, with a pick %d (%.0f s)" % (len(docs), sum(1 for d in docs.values() if d["best"]), time.time() - t0))
 
     # ---- the scan
-    rec = S.record(series, W.SCAN)
+    rec = S.record(series, W.SCAN, start="1996-01")
     info = {}
     for i in W.SCAN:
         d = docs[i]
@@ -814,7 +837,7 @@ def run(event=None, context=None, log=print, dry=None):
         f = fr.get(link.get(r["id"]) or docs[r["id"]]["bm"])
         if f:
             r["fd"] = {"ev": f.get("ev"), "proven": f.get("proven") or [], "on": f.get("on") or [], "stop": f.get("stop_pct"), "target": f.get("target_pct")}
-    scan = {"as_of": end, "rows": rows, "record": rec, "finder": {"as_of": finder.get("as_of"), "assets": len(fr), "passed": finder.get("passed") or []}}
+    scan = {"as_of": end, "rows": rows, "lists": S.shortlists(rows), "record": rec, "finder": {"as_of": finder.get("as_of"), "assets": len(fr), "passed": finder.get("passed") or []}}
     one = {"generated_at": now.isoformat(timespec="seconds"), "funds": B.single_stock(funds, listed),
            "themes": {t: [i["id"] for i in index if any(k == "th:" + tid or False for tid in tids for k in W.BY_ID[i["id"]]["keys"])] for t, tids in by_stock(themes, listed).items()}}
     fcols = ["t", "n", "k", "fee", "yld", "aum", "dv", "mult", "in"]

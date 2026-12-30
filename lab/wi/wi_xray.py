@@ -17,6 +17,24 @@ DROP = frozenset("INC INCORPORATED CORP CORPORATION CO COMPANY LTD LIMITED PLC S
                  "SPONSORED ADR ADS SPON GDR REIT TRUST LP LLC PJSC BHD TBK PT SE SPA AB ASA OYJ KK CV SAB DE KGAA GMBH REG NVDR PREF PFD CORPORATE CLA CLB PLC. LIMITED.".split())
 
 
+SHELL = frozenset("US KY BM VG LU NL IE JE GG IM MH PA LR CY CW".split())
+PRIV_CUT = re.compile(r"\b(SER(IES)?|CVT|CONV(ERTIBLE)?|PFD|PREF(ERRED)?|PP|COMMON|COM|STOCK|STK|CLASS|CL|UNITS?|SHARES|SHS|WARRANTS?|WTS?|PIPE|SR|SENIOR|EARN|ESCROW|RIGHTS?|SAFE|NOTE|PRIVATE|PERP|SAR|RSU|ORD(INARY)?)\b.*$", re.I)
+PRIV_END = re.compile(r"[\s,.\-(/]*\b(INC|LLC|LTD|LIMITED|PBC|CORP|CORPORATION|CO|PLC|LP|HOLDINGS?|HOLDCO|GROUP|INCORPORATED|COMPANY|TECHNOLOGIES INC|SA|AG|GMBH|BV|PTE|THE)\b[\s,.]*$", re.I)
+PRIV_FIX = {"SPACE EXPLORATION TECHNOLOGIES": "SpaceX", "SPACE EXPLORATION": "SpaceX", "SPACEX": "SpaceX", "OPENAI": "OpenAI", "OPENAI GROUP": "OpenAI", "OPENAI GLOBAL": "OpenAI", "BYTEDANCE": "ByteDance (TikTok)", "DOUYIN": "ByteDance (TikTok)",
+            "XAI": "xAI", "X.AI": "xAI", "ANTHROPIC": "Anthropic", "DATABRICKS": "Databricks", "WAYMO": "Waymo", "STRIPE": "Stripe", "STRIPE GLOBAL": "Stripe"}
+
+
+def private_name(s):
+    """one name for a private company however the funds spell its share class; None when there is no name in it"""
+    s = PRIV_CUT.sub("", str(s or "").strip())
+    for _ in range(3):
+        s = PRIV_END.sub("", s).strip(" ,.-(/")
+    if len(s) < 3 or s.upper() in ("N/A", "NONE", "NA"):
+        return None
+    k = s.upper()
+    return PRIV_FIX.get(k) or (s if s != k else " ".join(w if len(w) < 3 else w.capitalize() for w in s.split()))
+
+
 class Bad(Exception):
     pass
 
@@ -239,14 +257,20 @@ def xray(zf, rating, by_cusip, by_name, themes, progress=lambda m: None):
                 if hit:
                     ks = [k for k in ("sec:" + (hit[1] or "").replace(" ", "_") if hit[1] else None, "ind:" + (hit[2] or "").replace(" ", "_") if hit[2] else None) if k]
                 ks += list(dict.fromkeys(in_theme.get(hit[0], []) + in_theme.get(nk, []))) if hit else list(in_theme.get(nk, []))
-                who = cache[key] = (ks, nk)
+                hq = (bc[3] if bc and len(bc) > 3 and bc[3] else bn[3] if bn else None)
+                who = cache[key] = (ks, nk, hq, bool((bc or bn or ("",))[0]))
             x["np:pref" if cat == "EP" else "np:stock"] += w
             for k in who[0]:
                 x[k] += w
+            if cc in SHELL and who[2]:                    # where it is run from, not where it is registered or listed
+                cc = who[2]
             if cc:
                 x["ctry:" + cc] += w
-            if p[il].strip() == "3" and p[ir].strip().upper() == "Y" and w > 0.01 and who[1]:
-                q = priv.setdefault(who[1], {"name": p[inm].strip()[:60], "f": defaultdict(float), "v": 0.0})
+            if p[il].strip() == "3" and p[ir].strip().upper() == "Y" and w > 0.01 and who[1] and not who[3]:
+                pk = private_name(p[inm])
+                if not pk:
+                    continue
+                q = priv.setdefault(pk, {"name": pk, "f": defaultdict(float), "v": 0.0})
                 q["f"][funds[a]["id"]] += w
                 q["v"] += num(p[iv]) or 0.0
             continue
@@ -338,7 +362,7 @@ def class_costs(zf):
 
 
 INSTITUTIONAL = re.compile(r"\b(R-?[1-6]|Class R\d?|Institutional|Instl|Inst\b|I-?[23]\b|Class [IYZFKSW]\b|Class F-?[123]|Class 529|529|Advisor|Class M|Class T|Class C|Class B|Service|Administrative|Admin|"
-                           r"Retirement|Private|Series [IVX]+|Class N\b|Class P\b|Class Q|Class X|Class V|Separate|Variable|Portfolio Class|Plan)\b", re.I)
+                           r"Retirement|Private|Series [IVX]+|Class E\b|Class N\b|Class P\b|Class Q|Class X|Class V|Separate|Variable|Portfolio Class|Plan)\b", re.I)
 
 
 def class_table(text):

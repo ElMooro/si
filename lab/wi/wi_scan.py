@@ -41,9 +41,9 @@ def feats(s, months, i):
 
 RULES = [
     ("strong", "Strongest over 12 months", lambda f: f["m12_1"]),
-    ("steady", "Strongest for its swings", lambda f: f["m12_1"] / max(f["vol"], 0.02)),
-    ("steadyup", "Strongest for its swings, and only while above its 10-month average", lambda f: f["m12_1"] / max(f["vol"], 0.02) if f["avg"] > 0 and f["m12"] > 0 else None),
-    ("mix", "Average of 3, 6 and 12 months, for its swings, above its 10-month average", lambda f: (f["m3"] * 2 + f["m6"] + f["m12"]) / 3 / max(f["vol"], 0.02) if f["avg"] > 0 else None),
+    ("steady", "Strongest for its swings", lambda f: f["m12_1"] / max(f["vol"], 0.05)),
+    ("steadyup", "Strongest for its swings, and only while above its 10-month average", lambda f: f["m12_1"] / max(f["vol"], 0.05) if f["avg"] > 0 and f["m12"] > 0 else None),
+    ("mix", "Average of 3, 6 and 12 months, for its swings, above its 10-month average", lambda f: (f["m3"] * 2 + f["m6"] + f["m12"]) / 3 / max(f["vol"], 0.05) if f["avg"] > 0 else None),
     ("beaten", "Worst over five years", lambda f: -f["y5"] if "y5" in f else None),
     ("turning", "Worst over five years, now above its 10-month average", lambda f: -f["y5"] if "y5" in f and f["avg"] > 0 else None),
     ("dip", "Up on the year, 5% to 20% off its high", lambda f: f["m12"] if f["m12"] > 0 and -0.20 <= f["drop"] <= -0.05 else None),
@@ -110,7 +110,7 @@ def tstat(a, b):
     return round(sum(d) / len(d) / (s / math.sqrt(len(d))), 1) if s else None
 
 
-def record(series, ids, bench="sp500", cash_id="bills"):
+def record(series, ids, bench="sp500", cash_id="bills", start="1996-01"):
     """every rule over both halves of history beside the S&P 500 and an equal mix of all markets"""
     months, lv = panel(series)
     c = lv.get(cash_id, {})
@@ -123,7 +123,7 @@ def record(series, ids, bench="sp500", cash_id="bills"):
     halves = (("early", lambda m: m < SPLIT), ("late", lambda m: m >= SPLIT))
     rows, runs = [], {}
     for rid, name, score in RULES:
-        r = [(m, x) for m, x, _ in run_rule(score, months, lv, use, bills)]
+        r = [(m, x) for m, x, _ in run_rule(score, months, lv, use, bills, start)]
         runs[rid] = r
         o = {"id": rid, "name": name}
         for h, ok in halves:
@@ -136,7 +136,7 @@ def record(series, ids, bench="sp500", cash_id="bills"):
     for rid, name, d in (("sp500", "Hold the S&P 500", spx), ("even", "Hold every market in equal parts", ew)):
         o = {"id": rid, "name": name}
         for h, ok in halves:
-            o[h] = summary([(m, d[m]) for m in sorted(d) if ok(m) and m in ew], bills)
+            o[h] = summary([(m, d[m]) for m in sorted(d) if ok(m) and m in ew and m > start], bills)
         ref.append(o)
     scored = [o for o in rows if o["early"]]
     best = max(scored, key=lambda o: o["early"]["sharpe"]) if scored else None
@@ -157,10 +157,30 @@ def record(series, ids, bench="sp500", cash_id="bills"):
     return {"rules": rows, "ref": ref, "chosen": v, "curve": curve, "markets": len(use), "from": min((m for m, _ in runs[best["id"]]), default=None) if best else None, "split": SPLIT}
 
 
+LISTS = (("steadyup", "Rising steadily", "Up on the year and above its 10-month average, ranked by gain for its swings."),
+         ("turning", "Cheap and turning up", "Among the worst over five years, now back above its 10-month average."),
+         ("dip", "Pulled back inside a rise", "Up on the year but 5% to 20% off its high."))
+
+
+def shortlists(rows, n=5):
+    """today's five under each of three looks; the page puts each look's own record beside it"""
+    out = []
+    ok = [r for r in rows if r["id"] not in ("bills", "sp500")]
+    for lid, name, how in LISTS:
+        if lid == "steadyup":
+            c = sorted((r for r in ok if r["up"] and r["m12"] > 0), key=lambda r: -(r["m12"] / max(r["vol"], 5.0)))
+        elif lid == "turning":
+            c = sorted((r for r in ok if r["up"] and r.get("y5") is not None and r["y5"] < 5), key=lambda r: r["y5"])
+        else:
+            c = sorted((r for r in ok if r["m12"] > 0 and -20 <= r["drop"] <= -5), key=lambda r: -r["m12"])
+        out.append({"id": lid, "name": name, "how": how, "ids": [r["id"] for r in c[:n]]})
+    return out
+
+
 def board(series, ids, rule, info):
     """today's list: every market with where it stands and its score under the chosen rule; best first, the S&P 500 pinned by the page"""
     months, lv = panel(series)
-    score = next((s for r, _, s in RULES if r == rule), None) or (lambda f: f["m12_1"] / max(f["vol"], 0.02))
+    score = lambda f: f["m12_1"] / max(f["vol"], 0.05)                                                      # noqa: E731
     end = max(set(m for s in lv.values() for m in [max(s)]), key=lambda m: sum(1 for s in lv.values() if max(s) == m))
     i = months.index(end)
     rows = []

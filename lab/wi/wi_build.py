@@ -10,6 +10,7 @@ from collections import defaultdict
 from wi_things import MANDATES, SCAN, THINGS
 from wi_xray import namekey
 
+TERM = re.compile(r"iBonds|BulletShares|My20\d\d|Target Maturity|\b20(2[6-9]|[3-6]\d)\b")
 GEAR = re.compile(r"(-?\d(?:\.\d+)?)\s*[xX]\b")
 OPT_FOCUS = ("BuyWrite", "PutWrite", "Target Outcome")
 OPT_NAME = re.compile(r"Covered Call|BuyWrite|Buy-Write|PutWrite|Premium Income|Option Income|Options Income|Enhanced Options|Target Income|High Income ETF|Boosted|Buffer|YieldMax|YieldBoost|"
@@ -23,10 +24,11 @@ METAL = ("m:gold", "m:silver", "m:platinum", "m:palladium")
 def gear(name, flagged):
     """1 for a plain fund, 2/3 for a geared one, negative for one that gains when the market falls."""
     n = name or ""
-    inv = bool(re.search(r"\bInverse\b|\bBear(ish)?\b|UltraShort|UltraPro Short|Ultra Short(?! (Term|Duration|Bond|Income|Maturity|Treasury|Municipal|Core))|\bProShares Short\b|\bShort (S&P|QQQ|Dow|Russell|High Yield|Bitcoin|Ether|VIX|Innovation|20\+|7-10|MidCap|SmallCap|Financ|Real|MSCI)|Bear \d", n, re.I)) and (
+    plain_short = re.search(r"\bShort\b(?![- ]?(Term|Duration|Maturity|Bond|Income|Treasury|Municipal|Core|Dated|VIX))", n, re.I) and not re.search(r"Ultra[- ]Short (Term|Duration|Bond|Income|Maturity|Treasury|Municipal|Core)|Long/Short", n, re.I)
+    inv = bool(flagged and plain_short) or bool(re.search(r"\bInverse\b|\bBear(ish)?\b|UltraShort|UltraPro Short|Ultra Short(?! (Term|Duration|Bond|Income|Maturity|Treasury|Municipal|Core))|\bProShares Short\b|\bShort (S&P|QQQ|Dow|Russell|High Yield|Bitcoin|Ether|VIX|Innovation|20\+|7-10|MidCap|SmallCap|Financ|Real|MSCI)|Bear \d", n, re.I)) and (
         flagged or re.search(r"Inverse|Bear|ProShares (Ultra)?Short|-\d", n))
     m = GEAR.search(n)
-    if m and (flagged or inv or "-" in m.group(1)):
+    if m and (flagged or inv or "-" in m.group(1) or re.search(r"\b(Long|Bull|Daily|Leveraged|Ultra)\b", n)):
         v = float(m.group(1))
         return -abs(v) if inv or v < 0 else v
     if inv:
@@ -244,30 +246,36 @@ def yearly_cost(f):
     return round((f["fee"] if f.get("fee") is not None else 1.0) + trade_cost(f.get("dv")) + (0.10 if (f.get("aum") or 0) < 5e7 else 0.0), 3)
 
 
-LEVELS = ((5e7, 1e6), (5e7, 2.5e5), (1e7, 5e4), (0, 0))
+VIABLE = ((2e7, 1e5), (1e7, 3e4), (0, 0))
+LEAST = 25                   # a fund that is less than a quarter the thing is not a way to own it
 
 
-def pick(rows, need_corr=0.80):
+def pick(rows, thing, need_corr=0.80):
     """the plain fund that is almost all the thing, moves with it, can be traded, and costs least to own for a year.
     -> (row or None, rule notes). Never geared, never option-selling, never a note, never thinly traded when a better-traded one exists."""
-    base = [r for r in rows if r["k"] == "ETF" and r["mult"] == 1 and not r["opt"] and r.get("share") is not None and r.get("fee") is not None and r.get("aum")]
-    for aum, dv in LEVELS:
+    ok = lambda r: (not thing.get("pre") or re.search(thing["pre"], r["n"], re.I)) and not (thing.get("pnre") and re.search(thing["pnre"], r["n"], re.I))     # noqa: E731
+    own = set(thing.get("own") or [])
+    themed = thing["keys"][0].startswith("th:")
+    base = [r for r in rows if r["k"] == "ETF" and r["mult"] == 1 and (not r["opt"] or thing.get("allowopt")) and r.get("share") is not None and r.get("fee") is not None and r.get("aum") and not r.get("one")
+            and (not r.get("term") or thing.get("term")) and ok(r) and (not themed or r["t"] in own or re.search(thing.get("lev") or "(?!)", r["n"], re.I))]
+    seen = 0.0
+    for aum, dv in VIABLE:
         c = [r for r in base if r["aum"] >= aum and (r.get("dv") or 0) >= dv]
         if not c:
             continue
         top = max(r["share"] for r in c)
-        c2 = [r for r in c if r["share"] >= max(0.85 * top, 15)] or [r for r in c if r["share"] >= 0.85 * top]
+        seen = max(seen, top)
+        if top < LEAST:
+            continue
+        c2 = [r for r in c if r["share"] >= 0.85 * top]
         if any(not r["etn"] for r in c2):
             c2 = [r for r in c2 if not r["etn"]]
         cs = [r["corr"] for r in c2 if r.get("corr") is not None]
         if cs:
-            c3 = [r for r in c2 if r.get("corr") is not None and r["corr"] >= min(need_corr, max(cs) - 0.05)]
-            c2 = c3 or c2
-        if not c2:
-            continue
+            c2 = [r for r in c2 if r.get("corr") is not None and r["corr"] >= min(need_corr, max(cs) - 0.05)]
         best = min(c2, key=lambda r: (r["cost"] + 0.01 * (top - r["share"]), -(r["aum"] or 0)))
-        return best, {"level": [aum, dv], "rivals": len(c2), "top_share": top}
-    return None, {"rivals": 0}
+        return best, {"rivals": len(c2), "top_share": top}
+    return None, {"rivals": 0, "top_share": seen or None}
 
 
 def usd(v):
@@ -310,8 +318,13 @@ def reasons(best, rows, thing, note):
         why.append("It paid out %.1f%% of its price over the last year." % best["yld"])
     if (best.get("aum") or 0) < 1e8 or (best.get("dv") or 0) < 2e6:
         risk.append("It is small: %s in it, about %s traded a day. Use a limit order." % (usd(best.get("aum")), usd(best.get("dv"))))
-    if best.get("dd") is not None and best["dd"] < -5:
-        risk.append("It has fallen as much as %.0f%% (%s to %s)." % (-best["dd"], when(best["dd0"]), when(best["dd1"])))
+    st = thing.get("today") or {}
+    if best.get("dd") is not None and best["dd"] < -3:
+        risk.append("Its deepest fall since %s was %.0f%% (%s to %s)." % (when((best.get("since") or best["dd0"]) + "-01"), -best["dd"], when(best["dd0"]), when(best["dd1"])))
+    if st.get("worst") is not None and st["worst"] < (best.get("dd") or 0) - 5 and st.get("worst0"):
+        risk.append("This market itself once fell %.0f%% (%s to %s)." % (-st["worst"], when(st["worst0"] + "-01"), when(st["worst1"] + "-01")))
+    if (best.get("fee") or 0) > 3:
+        risk.append("Most of that yearly cost is what the lenders inside it spend themselves, which the rules make the fund count as its own.")
     if best.get("etn"):
         risk.append("It is a bank's note, so you also depend on that bank paying.")
     if best.get("k1"):
@@ -356,12 +369,12 @@ def alts(rows, best, inverse_only=False):
     return out
 
 
-COLS = ["t", "n", "k", "share", "src", "corr", "fee", "yld", "aum", "dv", "mult", "r1", "r3", "r5", "dd", "disc", "disc_avg", "borrow", "flags", "cost", "since"]
+COLS = ["t", "n", "k", "share", "src", "corr", "fee", "yld", "aum", "dv", "mult", "r1", "r3", "r5", "dd", "to", "disc", "disc_avg", "borrow", "flags", "cost", "since"]
 SRC = {"lines": "h", "nport": "s", "issuer": "i", "match": "m", "name": "n"}
 
 
 def row_out(r):
-    flags = "".join(c for c, on in (("o", r["opt"]), ("e", r["etn"]), ("k", r["k1"]), ("a", r.get("active")), ("y", r.get("yld_odd"))) if on)
+    flags = "".join(c for c, on in (("o", r["opt"]), ("e", r["etn"]), ("k", r["k1"]), ("a", r.get("active")), ("y", r.get("yld_odd")), ("t", r.get("term"))) if on)
     src = r.get("src")
     v = {"src": [SRC.get(src[0], "?"), src[1]] if src else None, "flags": flags or None}
     return [v[c] if c in v else r.get(c) for c in COLS]
@@ -375,6 +388,8 @@ def ways(thing, funds, px, bm_pts):
     """every fund that holds the thing (plain ones by share), then geared and inverse ones found by name. -> list of rows"""
     rows = []
     for f in funds:
+        if f.get("one"):
+            continue
         if f["mult"] != 1 and not thing.get("keepinverse"):
             if not (thing.get("lev") and re.search(thing["lev"], f["n"], re.I)) or not lev_ok(f, thing):
                 continue
@@ -405,6 +420,7 @@ def ways(thing, funds, px, bm_pts):
         if p:
             r["corr"], r["beta"] = corr(p, bm_pts) if bm_pts else (None, None)
             r.update(stats(p))
+            r["to"] = p[-1][0]
         elif r.get("mret_corr") is not None:
             r["corr"] = r["mret_corr"]
         if r["mult"] != 1 and r.get("corr") is not None and r["corr"] * r["mult"] < 0:
