@@ -65,9 +65,9 @@ def unbroken(rows, gap=45):
     return rows[start:]
 
 
-def bank_row(rows, first_month, last_month):
+def bank_row(rows, first_month, last_month, one_owner=True):
     """what is kept of one name's whole history: month returns to the last finished month, and its average year"""
-    rows = unbroken(rows)
+    rows = unbroken(rows) if one_owner else rows
     r = {k: v for k, v in C.month_returns(rows, first_month).items() if k <= last_month}
     w = C.weekly(rows)
     done = [y for y in sorted(w) if int(rows[0][0][:4]) < y and first_month <= y * 12 and y * 12 + 11 <= last_month]      # whole years only

@@ -201,7 +201,8 @@ def run(event=None, context=None, log=print):
     if sp_doc.get("month") != done or sp_doc.get("rules") != RULES:
         tr = [x for x in api.whole("^SP500TR", WINDOWS[::-1]) if C.ym(x[0]) <= done]
         long = [x for x in api.whole("^GSPC", LONG) if C.ym(x[0]) <= done]
-        sp_doc = {"month": done, "rules": RULES, "tr": B.bank_row(tr, FIRST, done), "long": B.bank_row(long, 1928 * 12, done)}
+        sp_doc = {"month": done, "rules": RULES, "tr": B.bank_row(tr, FIRST, done, False), "long": B.bank_row(long, 1928 * 12, done, False)}
+        log("S&P 500: with dividends %d months from %s, price only %d from %s" % (len(sp_doc["tr"]["r"]), sp_doc["tr"]["from"], len(sp_doc["long"]["r"]), sp_doc["long"]["from"]))
         if len(sp_doc["tr"]["r"]) < 400 or len(sp_doc["long"]["r"]) < 1100:
             raise RuntimeError("the S&P 500's own history came short")
         put_json(client, BANK + "sp.json.gz", sp_doc)
