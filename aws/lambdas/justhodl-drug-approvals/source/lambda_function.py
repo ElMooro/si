@@ -26,7 +26,7 @@ import zipfile
 import da_build as B
 
 ENGINE = "justhodl-drug-approvals"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/drug-approvals.json"
 INDEX = "https://api.fda.gov/download.json"

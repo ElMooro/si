@@ -65,6 +65,7 @@ def base_name(ingredient):
     s = str(ingredient or "").lower().split(",")[0]
     s = re.sub(r"\s+and\s+hyaluronidase.*$", "", s).strip()
     s = re.sub(r"-[a-z]{4}$", "", s)
+    s = re.sub(r"\s+(hydrochloride|hcl|sodium|potassium|calcium|mesylate|maleate|malate|tartrate|fumarate|succinate|citrate|sulfate|phosphate|acetate|besylate|tosylate|bromide|chloride)$", "", s)
     return s.strip()
 
 
@@ -109,8 +110,9 @@ def events(apps, members):
             d = ymd(s.get("submission_status_date"))
             if not k or not d:
                 continue
-            if k == "novel" and str(app_no or "").upper().startswith("BLA") and base in seen and seen[base][0] < d:
-                k = "biosimilar" if seen[base][1] != str(a.get("sponsor_name") or "").upper() else "other"
+            if k == "novel" and base in seen and seen[base][0] < d:          # the molecule was approved before: not new
+                is_bla = str(app_no or "").upper().startswith("BLA")
+                k = "biosimilar" if is_bla and seen[base][1] != str(a.get("sponsor_name") or "").upper() else "other"
             if k == "other":
                 continue
             out.append({"date": d.isoformat(), "kind": k, "app": app_no, "sponsor": (a.get("sponsor_name") or "").title(), "ticker": tk,

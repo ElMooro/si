@@ -40,7 +40,12 @@ def t_kinds_and_owners():
     kinds = [(e["date"], e["kind"]) for e in evs]
     assert kinds == [("1990-01-01", "novel"), ("2010-06-01", "novel"), ("2025-10-20", "novel"), ("2026-11-05", "novel"), ("2026-11-10", "biosimilar"),
                      ("2026-11-15", "generic"), ("2026-12-01", "new_use"), ("2026-12-04", "biosimilar")], kinds   # Sybdensi copies Prolia; Amgen's own new form left out
-    assert B.base_name("Denosumab-bcfi") == "denosumab" and B.base_name("AMIVANTAMAB AND HYALURONIDASE-LPUJ") == "amivantamab"
+    assert B.base_name("Giredestrant Tartrate") == "giredestrant" and B.base_name("Denosumab-bcfi") == "denosumab"
+    dup = [{"application_number": "NDA1", "sponsor_name": "X", "products": [{"brand_name": "A", "active_ingredients": [{"name": "MOLX TARTRATE"}]}],
+            "submissions": [{"submission_type": "ORIG", "submission_status": "AP", "submission_status_date": "20261116", "submission_class_code": "TYPE 1"}]},
+           {"application_number": "NDA2", "sponsor_name": "X", "products": [{"brand_name": "A", "active_ingredients": [{"name": "MOLX"}]}],
+            "submissions": [{"submission_type": "ORIG", "submission_status": "AP", "submission_status_date": "20261123", "submission_class_code": "TYPE 1"}]}]
+    assert [e["app"] for e in B.events(dup, MEM)] == ["NDA1"] and B.base_name("AMIVANTAMAB AND HYALURONIDASE-LPUJ") == "amivantamab"
     z = [e for e in evs if e["brand"] == "Zepbound"][0]
     assert z["ticker"] == "LLY" and z["ingredient"] == "Tirzepatide" and z["cls"] == "GLP-1 Receptor Agonist" and z["priority"]
     assert [e for e in evs if e["brand"] == "Bigmab"][0]["ingredient"] == "Bigmab-Xyz"
