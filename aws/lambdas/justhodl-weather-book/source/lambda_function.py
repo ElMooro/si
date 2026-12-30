@@ -22,7 +22,7 @@ import urllib.request
 import wx_build as B
 
 ENGINE = "justhodl-weather-book"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/weather-book.json"
 STATE = "data/weather-book/_state.json"
@@ -102,21 +102,30 @@ def year_table(client, kind, year, fresh, log):
 def forecast(log):
     """CPC's 7-day forecast files, read the same way as the daily files; {} when the layout isn't the expected one"""
     out = {}
-    try:
-        idx = fetch(BASE + "daily_forecasts_7day/")
-        files = re.findall(r'href="([^"?/]+\.txt)"', idx)
-    except Exception as e:  # noqa: BLE001
-        log("forecast list not read (%s)" % type(e).__name__)
+    root = BASE + "daily_forecasts_7day/"
+    files, where = [], root
+    for sub in ("latest/", ""):                 # CPC keeps the newest files under latest/ and older ones under the year
+        try:
+            files = re.findall(r'href="([^"?/]+\.txt)"', fetch(root + sub))
+        except Exception as e:  # noqa: BLE001
+            log("forecast list %s not read (%s)" % (sub or "/", type(e).__name__))
+            continue
+        if files:
+            where = root + sub
+            break
+    if not files:
+        log("no forecast files found")
         return out
+    log("forecast files: %s" % files[:12])
     for kind, name in B.SERIES.items():
-        f = next((x for x in files if x.startswith(name)), None)
+        f = next((x for x in files if x.startswith(name)), None) or next((x for x in files if name.split(".")[0] in x and name.split(".")[1] in x), None)
         if not f:
             continue
         try:
-            out[kind] = B.parse(fetch(BASE + "daily_forecasts_7day/" + f))
+            out[kind] = B.parse(fetch(where + f))
         except Exception as e:  # noqa: BLE001
             log("forecast %s not read (%s)" % (kind, type(e).__name__))
-    return out
+    return {k: v for k, v in out.items() if v}
 
 
 def gas_prices(key, log):
