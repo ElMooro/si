@@ -351,6 +351,7 @@
       "backtests.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
       "baggers.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
       "barometers.html": ["private","your watchlists"],
+      "beige-book.html": ["stop","Financial Modeling Prep"],
       "beneish.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
       "best-trades.html": ["stop","Financial Modeling Prep"],
       "billings-crpo.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],

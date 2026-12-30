@@ -124,11 +124,11 @@
   // livestock, meat and dairy (round two, 2026-12-30): calendar years, no stocks-to-use
   function meatBoardHtml(rows) {
     if (!rows || !rows.length) return "<p class='mut'>Livestock lines show after the crop book's next run.</p>";
-    return "<table class='cr-t' data-cr-meat='1'><thead><tr><th class='l'>Line</th><th class='l'>Year</th><th>World output</th><th>Change</th><th>Use</th><th>Change</th><th>Exports</th><th>Change</th><th>Herd at start of year</th><th>Change</th><th>World price</th><th>Price on a year</th></tr></thead><tbody>" +
+    return "<table class='cr-t' data-cr-meat='1'><thead><tr><th class='l'>Line</th><th class='l'>Year</th><th>World output</th><th>Change</th><th>Use</th><th>Change</th><th>Exports</th><th>Change</th><th>Herd at start of year</th><th>Change</th><th>World price, cents a pound</th><th>Price on a year</th></tr></thead><tbody>" +
       rows.map(function (r) {
         return "<tr data-cr-m='" + esc(r.k) + "' style='cursor:pointer'><th class='l'>" + esc(r.n) + "<br><span class='mut'>" + esc(r.unit) + "</span></th><td class='l'>" + r.year + "</td><td>" + n1(r.prod) + "</td><td>" + sg(r.prod_yoy) +
           "</td><td>" + n1(r.use) + "</td><td>" + sg(r.use_yoy) + "</td><td>" + n1(r.exports) + "</td><td>" + sg(r.exports_yoy) + "</td><td>" + n1(r.herd) + "</td><td>" + sg(r.herd_yoy) +
-          "</td><td>" + (r.price == null ? "–" : "$" + n1(r.price, 2)) + "<br><span class='mut'>" + esc(r.price_at || "") + "</span></td><td>" + sg(r.price_yoy) + "</td></tr>";
+          "</td><td>" + (r.price == null ? "–" : n1(r.price, 1) + "¢/lb") + "<br><span class='mut'>" + esc(r.price_at || "") + "</span></td><td>" + sg(r.price_yoy) + "</td></tr>";
       }).join("") + "</tbody></table>";
   }
 
@@ -148,21 +148,21 @@
     rows.forEach(function (r, i) {
       var x = L + i * bw + bw * 0.15, last = i === n - 1;
       s += "<rect x='" + x.toFixed(1) + "' y='" + Y(r[key]).toFixed(1) + "' width='" + (bw * 0.7).toFixed(1) + "' height='" + Math.max(0.5, Y(0) - Y(r[key])).toFixed(1) + "' fill='" + (last ? "#e76624" : "#4da3ff") + "' opacity='" + (last ? 0.9 : 0.75) +
-        "' data-cr-mbar='" + r.y + "' data-tip='" + esc(r.y + ": " + (d.kind === "herd" ? "herd " : "output ") + n1(r[key]) + " " + d.unit + (r.price ? ", price $" + n1(r.price, 2) : "") + (last ? " (USDA's projection)" : "")) + "'/>";
+        "' data-cr-mbar='" + r.y + "' data-tip='" + esc(r.y + ": " + (d.kind === "herd" ? "herd " : "output ") + n1(r[key]) + " " + d.unit + (r.price ? ", price " + n1(r.price, 1) + " US cents a pound" : "") + (last ? " (USDA's projection)" : "")) + "'/>";
       if (r.price) line += (line ? "L" : "M") + (x + bw * 0.35).toFixed(1) + " " + P(r.price).toFixed(1);
       if (i % Math.ceil(n / 12) === 0 || last) s += "<text x='" + (x + bw * 0.35).toFixed(1) + "' y='" + (H - 8) + "' text-anchor='middle' class='ax'>" + r.y + "</text>";
     });
-    if (line) s += "<path d='" + line + "' fill='none' stroke='#ffd23f' stroke-width='1.8'/><text x='" + (w - R + 4) + "' y='" + (P(pmax) + 10).toFixed(1) + "' class='ax'>$" + n1(pmax, 2) + "</text><text x='" + (w - R + 4) + "' y='" + P(pmin).toFixed(1) + "' class='ax'>$" + n1(pmin, 2) + "</text>";
-    return s + "</svg><p class='mut' style='font-size:12px;margin:2px 0 8px'>Bars: world " + (d.kind === "herd" ? "herd at the start of each year" : "output") + " (" + esc(d.unit) + "), the orange bar is USDA's projection." + (line ? " Yellow line: the IMF's world price, yearly average." : "") + "</p>";
+    if (line) s += "<path d='" + line + "' fill='none' stroke='#ffd23f' stroke-width='1.8'/><text x='" + (w - R + 4) + "' y='" + (P(pmax) + 10).toFixed(1) + "' class='ax'>" + n1(pmax, 0) + "¢</text><text x='" + (w - R + 4) + "' y='" + P(pmin).toFixed(1) + "' class='ax'>" + n1(pmin, 0) + "¢</text>";
+    return s + "</svg><p class='mut' style='font-size:12px;margin:2px 0 8px'>Bars: world " + (d.kind === "herd" ? "herd at the start of each year" : "output") + " (" + esc(d.unit) + "), the orange bar is USDA's projection." + (line ? " Yellow line: the IMF's world price, yearly average, US cents a pound." : "") + "</p>";
   }
 
   function meatSheetHtml(d) {
     var rows = (d.rows || []).slice(-10);
     var f = d.kind === "herd" ? [["begin", "Herd at start of year"], ["begin_yoy", "Change on a year, %"], ["prod", "Born in the year"], ["slaughter", "Slaughtered"], ["exports", "Exported"]]
-      : [["prod", "Output"], ["prod_yoy", "Output change, %"], ["use", "Use"], ["use_yoy", "Use change, %"], ["exports", "Exports"], ["exports_yoy", "Exports change, %"], ["price", "World price, average"]];
+      : [["prod", "Output"], ["prod_yoy", "Output change, %"], ["use", "Use"], ["use_yoy", "Use change, %"], ["exports", "Exports"], ["exports_yoy", "Exports change, %"], ["price", "World price, US cents a pound"]];
     return "<table class='cr-t' data-cr-meat-sheet='1'><thead><tr><th class='l'>World, " + esc(d.unit) + "</th>" + rows.map(function (r) { return "<th>" + r.y + "</th>"; }).join("") + "</tr></thead><tbody>" +
       f.map(function (x) {
-        return "<tr><th class='l'>" + esc(x[1]) + "</th>" + rows.map(function (r) { var v = r[x[0]]; return "<td>" + (/_yoy$/.test(x[0]) ? sg(v) : x[0] === "price" ? (v == null ? "–" : "$" + n1(v, 2)) : n1(v)) + "</td>"; }).join("") + "</tr>";
+        return "<tr><th class='l'>" + esc(x[1]) + "</th>" + rows.map(function (r) { var v = r[x[0]]; return "<td>" + (/_yoy$/.test(x[0]) ? sg(v) : x[0] === "price" ? (v == null ? "–" : n1(v, 1) + "¢") : n1(v)) + "</td>"; }).join("") + "</tr>";
       }).join("") + "</tbody></table>";
   }
 

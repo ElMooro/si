@@ -1734,6 +1734,18 @@ try {
     await windowShot('19k27-power-world');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
+  // ---- Beige Book (Khalid, Dec 30 14:41 UTC "Keep adding whatever data and tools my system is missing from bloomberg") ----
+  { const href = '/beige-book.html';
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes('/beige-book.html') ? x : null; }, 60000, 1000);
+    const js = "(function(){if(document.body.getAttribute('data-bb-ready')!=='1')return '';return JSON.stringify({pts:document.querySelectorAll('#bb-line circle[data-bb-pt]').length,rec:document.querySelectorAll('#bb-line rect[data-bb-rec]').length,dist:document.querySelectorAll('#bb-dist tr[data-bb-d]').length,topic:document.body.getAttribute('data-bb-topic')})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('the Beige Book page draws in the app: every report since 1970 with recession bands, twelve districts and a topic line', !!v && v.pts >= 300 && v.rec >= 6 && v.dist === 12 && !!v.topic, v || (st && st.title));
+    await sleep(1500);
+    await windowShot('19k28-beige-book');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
 
 
   // ---- opportunity finder (Khalid, Dec 17 "build all of them", methods 1-7): the menu entry opens the page drawn, S&P 500 first ----

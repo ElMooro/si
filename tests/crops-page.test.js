@@ -56,12 +56,12 @@ test('the page, its sections and the GO commands are wired', () => {
 test('livestock, meat and dairy: board, year bars with the world price, herd sheet (round two, 2026-12-30)', () => {
   const b = C.meatBoardHtml([{ k: 'beef', n: 'Beef and veal', kind: 'meat', year: 2027, unit: 'million tonnes, carcass weight', prod: 62.1, prod_yoy: 1.2, use: 60, use_yoy: 0.8, exports: 13.2, exports_yoy: 3.1, herd: null, price: 6.12, price_at: '2026-11', price_yoy: 18.4 },
                              { k: 'cattle', n: 'Cattle herd', kind: 'herd', year: 2027, unit: 'million head', prod: 300, herd: 940.5, herd_yoy: -0.6 }]);
-  assert.match(b, /data-cr-m='beef'/); assert.match(b, /\$6\.12/); assert.match(b, /940\.5/);
+  assert.match(b, /data-cr-m='beef'/); assert.match(b, /6\.1¢\/lb/); assert.match(b, /940\.5/);
   assert.match(C.meatBoardHtml([]), /next run/);
   const d = { k: 'beef', n: 'Beef and veal', kind: 'meat', unit: 'mt', rows: [{ y: 2025, prod: 60, price: 5 }, { y: 2026, prod: 61, price: 6, prod_yoy: 1.7 }, { y: 2027, prod: 62 }] };
   const s = C.meatSvg(d, 600);
   assert.equal((s.match(/data-cr-mbar=/g) || []).length, 3); assert.match(s, /stroke='#ffd23f'/); assert.match(s, /projection/);
-  assert.match(C.meatSheetHtml(d), /World price, average/);
+  assert.match(C.meatSheetHtml(d), /World price, US cents a pound/);
   assert.match(C.meatSheetHtml({ kind: 'herd', unit: 'million head', rows: [{ y: 2026, begin: 940, slaughter: 300 }] }), /Herd at start of year/);
   assert.ok(PAGE.includes('id="s-meat"'));
 });
