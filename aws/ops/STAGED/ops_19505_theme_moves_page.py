@@ -114,7 +114,7 @@ with report("ops_19505_theme_moves_page") as r:
                     page.locator(cell).scroll_into_view_if_needed()
                     y0 = safe_eval(page, "() => scrollY")
                     press(cell)
-                    page.wait_for_timeout(700)
+                    page.wait_for_timeout(1500)          # long enough for the site's own table helpers to have had their turn
                     p = safe_eval(page, POP)
                     notes.append([name, k, p])
                     if not check(bool(p) and p["front"] and p["l"] >= 0 and p["r"] <= p["vw"] + 1 and p["t"] >= 0 and p["b"] <= p["vh"] + 1 and p["y"] == y0 and not p["bad"], "%s: a press on %s opens it where he looks: %s" % (name, k, p and [p["title"], p["heads"], p["asof"]])):
@@ -123,6 +123,10 @@ with report("ops_19505_theme_moves_page") as r:
                     check(all(x == "S&P 500" for x in p["first"]) and p["over"] <= 1, "%s %s: S&P 500 on top of each of %d lists" % (name, k, len(p["first"])))
                     if not phone:
                         check(all(x <= 1 for x in p["wide"]), "%s %s: the tables fit %s" % (name, k, p["wide"]))
+                    val = lambda x: float(x.replace("\u2212", "-").replace("%", "").replace(",", "").replace("+", ""))  # noqa: E731
+                    win = [val(x[3]) for t, hd in zip(p["tables"], p["heads"]) if "winners" in hd for x in t[1:]]
+                    lose = [val(x[3]) for t, hd in zip(p["tables"], p["heads"]) if "losers" in hd for x in t[1:]]
+                    check(win == sorted(win, reverse=True) and lose == sorted(lose) and not safe_eval(page, "() => /Leaders first/.test(document.querySelector('.thm-pop').innerText)"), "%s %s: biggest first and nothing reorders it: winners %s losers %s" % (name, k, win[:3], lose[:3]))
                     shot("press-" + k)
                     if k == "retail":
                         for ww in ("d", "w", "q", "y"):
@@ -131,6 +135,8 @@ with report("ops_19505_theme_moves_page") as r:
                             q = safe_eval(page, POP)
                             notes.append([name, k + " " + ww, q])
                             i = "dwmqy".index(ww) + 1
+                            page.wait_for_timeout(600)
+                            q = safe_eval(page, POP)
 
                             def f(x):
                                 x = x.replace("\u2212", "-").replace("%", "").replace(",", "").replace("+", "")

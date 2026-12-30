@@ -17,7 +17,7 @@ const M = {
   bench: { name: "S&P 500", t: "SPY", ch: [0.1, 0.5, 1.2, 3.4, 15.6], flow: [1e9, -2e9, 5e9, 9e9, 9e10], aum: 2e12 },
   flow_sessions: [1, 5, 20, 60, 252], flow_days: { FFA: ["2026-12-29", [1, 5, 20, 60, 252], "issuer"], FFB: ["2026-12-26", [0, 5, 20, 41, 0], "fmp"] },
   rows: {
-    UPA: ["Up A <Co>", 1, 2, 30, 40, 50, 3e9, 10, null, [1e6, 2e6, 6e6, 4e6, 5e6], [-1e6, 1e6, -9e6, 1, 1], "Chasing"],
+    UPA: ["Up A <Co>", 1, 2, 30, 40, 50, 3e9, 10, null, [1e6, 2e6, 6e6, 4e6, 5e6], [-1e6, 1e6, -9e6, 1, 1], "Chasing", [-3, 4, -18, 0, 0]],
     UPB: ["Up B", -1, 2, 10, 40, 50, 1e9, 10, null, [1e6, 2e6, -4e6, 4e6, 5e6], none, null],
     DNA: ["Down A", 1, 2, -20, -40, 1500, 5e9, 10, null, none, none, null],
     DNB: ["Down B", 1, 2, -5, -40, null, 9e8, 10, "y", none, none, null],
@@ -64,6 +64,8 @@ test("money in and out: true for a fund, labelled readings for a stock, in dolla
   assert.ok(inOrder(order(f, ["FFB", "FFA"])) && f.includes("\u2212$30.0M<small>\u22123.00%") && f.includes("est.") && f.includes("+$5.00B<small>+0.25%"));
   assert.match(h, /every buyer has a seller/);
   assert.match(h, /Pressure est\./);
+  assert.ok(inn.includes("\u2212$9.0M<small>\u221218% of trading"));                       // an estimate is held against the dollars traded, never against the company
+  assert.ok(inn.indexOf("Via funds 1M") < inn.indexOf(">1D"));                            // ranked by money: the money columns come first
   const g = MV.panelHtml(M, { id: "gold" }, ui());
   assert.ok(g.includes("no stocks") && g.includes("data-sym='FFA'") && !g.includes("Biggest winners"));
 });
@@ -96,7 +98,8 @@ test("tile names stand whole and the colour key uses the tiles' own colours", ()
     assert.strictEqual((html.match(/<b style='font-size/g) || []).length, (html.match(/class='th-cell'/g) || []).length, "every tile has its name at " + w);
   }
   const f = TH.fitLabel("Retail and consumer", 90, 60);
-  assert.ok(f.lines >= 2 && f.val);
+  assert.ok(f.lines === 2 && f.val && f.text === "Retail and consumer");
+  assert.strictEqual(TH.fitLabel("Drones and modern warfare", 48, 40).text, "Drones");
   assert.ok(!/\.th-cell b\{[^}]*text-overflow:ellipsis/.test(read("theme-heat.html")));
   assert.match(read("jh-theme-heat.js"), /\.th-legend span[^]*heatColor\(0\)[^]*heatColor\(100\)/);
 });

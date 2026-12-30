@@ -89,21 +89,21 @@
     year: { label: "Return on a year vs S&P 500", val: function (r) { return num(get(r, "ret.12m")) && num(r._spx12) ? (1 + r.ret["12m"] / 100) / (1 + r._spx12 / 100) * 100 - 100 : null; }, color: function (v) { return divColor(v, 40); }, fmt: function (v) { return pct(v, 0); } }
   };
 
-  // the biggest type and the lines a name needs to stand whole in a tile; the figure under it only where both fit
-  function fitLabel(text, w, h) {
-    var words = String(text || "").split(/[\s]+/), longest = Math.max.apply(null, words.map(function (x) { return x.length; }));
-    for (var fs = w > 150 && h > 70 ? 13 : 11; fs >= 8; fs--) {
-      var per = Math.floor((w - 8) / (fs * 0.605)), lh = fs * 1.2, lines = 1, at = 0;
-      if (per < Math.min(longest, 5)) continue;
-      words.forEach(function (x) {
-        if (at && at + 1 + x.length > per) { lines++; at = 0; }
-        var L = x.length; while (L > per) { lines++; L -= per - 1; }
-        at += (at ? 1 : 0) + L;
-      });
-      if ((longest <= per || fs === 8) && lines * lh <= h - 5) return { fs: fs, lines: lines, val: (lines + 1) * lh <= h - 5 };
+  // the biggest type and the lines a name needs to stand whole in a tile (no word broken); the figure under it only where both fit.
+  // A tile too small for "Drones and modern warfare" says "Drones": its press and its tooltip carry the whole name.
+  function fitText(text, w, h, min) {
+    var words = String(text || "").split(/\s+/), longest = Math.max.apply(null, words.map(function (x) { return x.length; }));
+    for (var fs = w > 150 && h > 70 ? 13 : 11; fs >= min; fs--) {
+      var per = Math.floor((w - 13) / (fs * 0.61)), lh = fs * 1.2, lines = 1, at = 0;
+      if (per < longest) continue;
+      words.forEach(function (x) { if (at && at + 1 + x.length > per) { lines++; at = 0; } at += (at ? 1 : 0) + x.length; });
+      if (lines * lh <= h - 7) return { text: text, fs: fs, lines: lines, val: (lines + 1) * lh <= h - 7 };
     }
-    var n = Math.floor((h - 4) / 9.6);
-    return w > 26 && n > 0 ? { fs: 8, lines: n, val: false } : null;
+    return null;
+  }
+  function fitLabel(text, w, h) {
+    var short = String(text || "").split(" and ")[0], first = short.split(" ")[0];
+    return fitText(text, w, h, 9) || (short !== text && fitText(short, w, h, 9)) || fitText(text, w, h, 7) || fitText(short, w, h, 7) || fitText(first, w, h, 5) || null;
   }
 
   function treemapHtml(rows, opts) {
@@ -116,7 +116,7 @@
     cells.forEach(function (c) {
       var r = c.item.r, v = mode.val(r), key = r.id || r.t, lbl = opts.label(r), fit = fitLabel(lbl, c.w, c.h);
       html += "<div class='th-cell' data-key='" + esc(key) + "' style='left:" + (100 * c.x / W).toFixed(3) + "%;top:" + (100 * c.y / H).toFixed(3) + "%;width:" + (100 * c.w / W).toFixed(3) + "%;height:" + (100 * c.h / H).toFixed(3) + "%;background:" + mode.color(v) + "' title='" + esc(opts.title(r) + " \u00b7 " + mode.label + " " + String(mode.fmt(v)).replace(/&[a-z]+;/g, "-")) + "'>" +
-        (fit ? "<b style='font-size:" + fit.fs + "px;-webkit-line-clamp:" + fit.lines + "'>" + esc(lbl) + "</b>" + (fit.val ? "<i style='font-size:" + fit.fs + "px'>" + mode.fmt(v) + "</i>" : "") : "") + "</div>";
+        (fit ? "<b style='font-size:" + fit.fs + "px;-webkit-line-clamp:" + fit.lines + "'>" + esc(fit.text) + "</b>" + (fit.val ? "<i style='font-size:" + fit.fs + "px'>" + mode.fmt(v) + "</i>" : "") : "") + "</div>";
     });
     return html + "</div>";
   }
@@ -317,10 +317,10 @@
     }
     function drawMap() {
       var rows = visibleThemes();
-      var w = ($("th-map").clientWidth || 1000), h = w < 600 ? 680 : 480;
-      $("th-map").innerHTML = treemapHtml(rows, { id: "themes", mode: state.mapMode, w: w, h: h, size: function (r) { return Math.max(r.aum || 0, 2e8); }, label: function (r) { return r.name; }, title: function (r) { return r.name + " \u00b7 heat " + (num(r.heat) ? r.heat.toFixed(0) : "-") + " \u00b7 " + (r.state || ""); } });
+      var w = ($("th-map").clientWidth || 1000), h = w < 600 ? (state.kinds === "theme" ? 680 : 860) : 480;
+      $("th-map").innerHTML = treemapHtml(rows, { id: "themes", mode: state.mapMode, w: w, h: h, size: function (r) { return Math.max(r.aum || 0, w < 600 ? 3e9 : 1.2e9); }, label: function (r) { return r.name; }, title: function (r) { return r.name + " \u00b7 heat " + (num(r.heat) ? r.heat.toFixed(0) : "-") + " \u00b7 " + (r.state || ""); } });
       var b = state.doc.benchmark || {};
-      $("th-map-bench").innerHTML = "<div class='th-bench'><b>S&amp;P 500</b> 1 month " + pct(get(b, "ret.1m")) + " \u00b7 3 months " + pct(get(b, "ret.3m")) + " \u00b7 12 months " + pct(get(b, "ret.12m")) + " \u00b7 index funds " + usd(get(b, "flows.w20")) + " in 20 days. Tiles: size = fund assets, colour = " + esc(MODES[state.mapMode].label.toLowerCase()) + " (green hot, red cold); hottest at the top left.</div>";
+      $("th-map-bench").innerHTML = "<div class='th-bench'><b>S&amp;P 500</b> 1 month " + pct(get(b, "ret.1m")) + " \u00b7 3 months " + pct(get(b, "ret.3m")) + " \u00b7 12 months " + pct(get(b, "ret.12m")) + " \u00b7 index funds " + usd(get(b, "flows.w20")) + " in 20 days. Tiles: size = fund assets (the smallest themes are drawn at a minimum size), colour = " + esc(MODES[state.mapMode].label.toLowerCase()) + " (green hot, red cold); hottest at the top left.</div>";
     }
     function drawThemes() { $("th-themes").innerHTML = themesHtml(state.doc, visibleThemes(), state.tsort); }
     function drawEtfs() {
@@ -443,7 +443,7 @@
     fill();
   }
 
-  var api = { VERSION: VERSION, mount: mount, esc: esc, pct: pct, usd: usd, heatColor: heatColor, squarify: squarify, fitLabel: fitLabel, treemapHtml: treemapHtml, themesHtml: themesHtml, etfsHtml: etfsHtml, stocksHtml: stocksHtml, todayHtml: todayHtml, recordHtml: recordHtml, sortRows: sortRows, yoy: yoy, yoyDiff: yoyDiff, cumul: cumul, MODES: MODES };
+  var api = { VERSION: VERSION, mount: mount, esc: esc, pct: pct, usd: usd, heatColor: heatColor, squarify: squarify, fitLabel: fitLabel, fitText: fitText, treemapHtml: treemapHtml, themesHtml: themesHtml, etfsHtml: etfsHtml, stocksHtml: stocksHtml, todayHtml: todayHtml, recordHtml: recordHtml, sortRows: sortRows, yoy: yoy, yoyDiff: yoyDiff, cumul: cumul, MODES: MODES };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.JHThemeHeat = api;
 })(typeof window !== "undefined" ? window : globalThis);

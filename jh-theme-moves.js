@@ -8,7 +8,7 @@
   "use strict";
   var VERSION = "1.0.0";
   var WIN = [["d", "1D", "a day"], ["w", "1W", "a week"], ["m", "1M", "a month"], ["q", "1Q", "a quarter"], ["y", "1Y", "a year"]];
-  var IX = { name: 0, d: 1, w: 2, m: 3, q: 4, y: 5, cap: 6, close: 7, blank: 8, flow: 9, press: 10, retail: 11 };
+  var IX = { name: 0, d: 1, w: 2, m: 3, q: 4, y: 5, cap: 6, close: 7, blank: 8, flow: 9, press: 10, retail: 11, pshare: 12 };
   var TOP = 10;
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -47,34 +47,40 @@
   function changeCells(vals, ui) {
     return WIN.map(function (w, i) { return "<td class='num " + cls(vals[i]) + (w[0] === ui.w ? " on" : "") + "'>" + pct(vals[i]) + "</td>"; }).join("");
   }
-  function head(ui, first, cols) {
-    return "<thead><tr><th>" + first + "</th>" + WIN.map(function (w) { return "<th class='num" + (w[0] === ui.w ? " on" : "") + "' data-thm-win='" + w[0] + "' title='Rank by the change over " + w[2] + "'>" + w[1] + (w[0] === ui.w && ui.basis !== "money" ? " &#9662;" : "") + "</th>"; }).join("") +
-      cols.map(function (c) { return "<th class='num'" + (c[1] ? " title='" + esc(c[1]) + "'" : "") + ">" + c[0] + "</th>"; }).join("") + "</tr></thead>";
+  function head(ui, first, cols, tail) {
+    function th(c) { return "<th class='num wrap'" + (c[1] ? " title='" + esc(c[1]) + "'" : "") + ">" + c[0] + (ui.basis === "money" && c[2] ? " &#9662;" : "") + "</th>"; }
+    var money = cols.map(th).join(""), ch = WIN.map(function (w) { return "<th class='num" + (w[0] === ui.w ? " on" : "") + "' data-thm-win='" + w[0] + "' title='Rank by the change over " + w[2] + "'>" + w[1] + (w[0] === ui.w && ui.basis !== "money" ? " &#9662;" : "") + "</th>"; }).join("");
+    return "<thead><tr><th>" + first + "</th>" + (ui.basis === "money" ? money + ch : ch + money) + (tail || []).map(th).join("") + "</tr></thead>";
   }
-  function benchTr(M, ui, extra) {
+  // the money columns stand first when the list is ranked by money, so a phone shows them without a swipe
+  function cells(ui, ch, money) { return ui.basis === "money" ? money + ch : ch + money; }
+  function benchTr(M, ui, extra, tail) {
     var b = M.bench || {}, i = wix(ui.w);
-    return "<tr class='bench'><td class='nm'><b>S&amp;P 500</b></td>" + changeCells(b.ch || [], ui) + moneyCell((b.flow || [])[i], b.aum, "Shares created minus redeemed in " + (b.funds || []).join(" and ")) + (extra || "") + "</tr>";
+    return "<tr class='bench'><td class='nm'><b>S&amp;P 500</b></td>" + cells(ui, changeCells(b.ch || [], ui), moneyCell((b.flow || [])[i], b.aum, "Shares created minus redeemed in " + (b.funds || []).join(" and ")) + (extra || "")) + (tail || "") + "</tr>";
   }
-  function nameCell(t, name, more) { return "<td class='nm'><b>" + esc(t) + "</b> <span class='thm-n'>" + esc(name || "") + "</span>" + (more || "") + "</td>"; }
+  // an estimate: its dollars, and what part of all the dollars traded they are
+  function pressCell(x, s) { return "<td class='num est " + cls(x) + "' title='" + esc(PRESS_SAY) + "'>" + usd(x) + (num(s) ? "<small>" + pct(s, 0) + " of trading</small>" : "") + "</td>"; }
+  function shortName(n) { return String(n || "").replace(/,? (Class [A-Z] )?(Common|Ordinary|American Depositary|Capital) (Stock|Shares?).*$/i, "").replace(/,? Class [A-Z]$/i, ""); }
+  function nameCell(t, name, more) { name = shortName(name); return "<td class='nm'><b>" + esc(t) + "</b> <span class='thm-n'>" + esc(name || "") + "</span>" + (more || "") + "</td>"; }
   var FUNDS_SAY = "Money that came into (or left) the funds holding the stock, times its weight in them. The part of its buying and selling that can be counted.";
-  var PRESS_SAY = "An estimate, not a flow: each day's dollars traded, counted as buying when it closed near its high and as selling when near its low.";
+  var PRESS_SAY = "An estimate, not a flow: each day's dollars traded, counted as buying when it closed near its high and as selling when near its low (Chaikin's money flow).";
   function wl(ui) { return WIN[wix(ui.w)][1]; }
 
   function stockTable(M, list, ui, full) {
     var i = wix(ui.w);
-    var h = head(ui, "Stock", [["Via funds " + wl(ui), FUNDS_SAY], ["Pressure est. " + wl(ui), PRESS_SAY]].concat(full ? [["Small investors", "Nasdaq retail tracker: what small investors are doing in the 320 names they trade most"], ["Value", "Market value"]] : []));
-    return "<div class='pm-scroll'><table class='pm-tbl thm-t' data-jhx-off data-jh-nosort>" + h + "<tbody>" + benchTr(M, ui, "<td></td>" + (full ? "<td></td><td></td>" : "")) + list.map(function (t) {
+    var h = head(ui, "Stock", [["Via funds " + wl(ui), FUNDS_SAY, 1], ["Pressure est. " + wl(ui), PRESS_SAY]], full ? [["Small investors", "Nasdaq retail tracker: what small investors are doing in the 320 names they trade most"], ["Value", "Market value"]] : []);
+    return "<div class='pm-scroll'><table class='pm-tbl thm-t' data-jhx-off data-jh-nosort>" + h + "<tbody>" + benchTr(M, ui, "<td></td>", full ? "<td></td><td></td>" : "") + list.map(function (t) {
       var r = M.rows[t];
-      return "<tr data-sym='" + esc(t) + "' title='" + esc((r[0] || t) + ", worth " + (num(r[IX.cap]) ? usd(r[IX.cap]).slice(1) : "not known") + (r[IX.retail] ? ". Small investors: " + r[IX.retail].toLowerCase() : "")) + "'>" + nameCell(t, r[0]) + changeCells([r[1], r[2], r[3], r[4], r[5]], ui) +
-        moneyCell(flowOf(r, ui.w), r[IX.cap], FUNDS_SAY) + moneyCell((r[IX.press] || [])[i], r[IX.cap], PRESS_SAY) + (full ? "<td class='num'>" + esc(r[IX.retail] || "") + (r[IX.retail] ? "" : "&ndash;") + "</td><td class='num'>" + size(r[IX.cap]) + "</td>" : "") + "</tr>";
+      return "<tr data-sym='" + esc(t) + "' title='" + esc((r[0] || t) + ", worth " + (num(r[IX.cap]) ? usd(r[IX.cap]).slice(1) : "not known") + (r[IX.retail] ? ". Small investors: " + r[IX.retail].toLowerCase() : "")) + "'>" + nameCell(t, r[0]) + cells(ui, changeCells([r[1], r[2], r[3], r[4], r[5]], ui),
+        moneyCell(flowOf(r, ui.w), r[IX.cap], FUNDS_SAY) + pressCell((r[IX.press] || [])[i], (r[IX.pshare] || [])[i])) + (full ? "<td class='num'>" + esc(r[IX.retail] || "") + (r[IX.retail] ? "" : "&ndash;") + "</td><td class='num'>" + size(r[IX.cap]) + "</td>" : "") + "</tr>";
     }).join("") + "</tbody></table></div>";
   }
   function fundTable(M, list, ui) {
     var i = wix(ui.w);
-    return "<div class='pm-scroll'><table class='pm-tbl thm-t' data-jhx-off data-jh-nosort>" + head(ui, "Fund", [["In or out " + wl(ui), "Shares created minus shares redeemed, times the fund's price: the fund's true flow"], ["Assets", ""]]) + "<tbody>" + benchTr(M, ui, "<td class='num'>" + size((M.bench || {}).aum) + "</td>") + list.map(function (t) {
+    return "<div class='pm-scroll'><table class='pm-tbl thm-t' data-jhx-off data-jh-nosort>" + head(ui, "Fund", [["In or out " + wl(ui), "Shares created minus shares redeemed, times the fund's price: the fund's true flow", 1]], [["Assets", ""]]) + "<tbody>" + benchTr(M, ui, "", "<td class='num'>" + size((M.bench || {}).aum) + "</td>") + list.map(function (t) {
       var r = M.rows[t], fd = (M.flow_days || {})[t] || [], n = (fd[1] || [])[i], want = (M.flow_sessions || [])[i];
       var note = num(flowOf(r, ui.w)) ? (n && n < want && i ? " <span class='pm-dim' title='its issuer has published this many days'>" + n + "d</span>" : "") + (fd[2] === "fmp" ? " <span class='pm-dim' title='counted from changes in its share count, not published by the day'>est.</span>" : "") : "";
-      return "<tr data-sym='" + esc(t) + "' title='" + esc((r[0] || t) + (fd[0] ? ". Flows to " + day(fd[0]) : "")) + "'>" + nameCell(t, r[0], note) + changeCells([r[1], r[2], r[3], r[4], r[5]], ui) + moneyCell(flowOf(r, ui.w), r[IX.cap], "Shares created minus redeemed") + "<td class='num'>" + size(r[IX.cap]) + "</td></tr>";
+      return "<tr data-sym='" + esc(t) + "' title='" + esc((r[0] || t) + (fd[0] ? ". Flows to " + day(fd[0]) : "")) + "'>" + nameCell(t, r[0], note) + cells(ui, changeCells([r[1], r[2], r[3], r[4], r[5]], ui), moneyCell(flowOf(r, ui.w), r[IX.cap], "Shares created minus redeemed")) + "<td class='num'>" + size(r[IX.cap]) + "</td></tr>";
     }).join("") + "</tbody></table></div>";
   }
 
@@ -92,7 +98,7 @@
     var all = me.stocks || [], list = sized(M, all, ui), s = split(M, list, ui), f = ranked(M, me.funds || [], ui), money = ui.basis === "money", W = WIN[wix(ui.w)];
     var rest = (me.funds || []).filter(function (t) { return f.indexOf(t) < 0; });
     var h = chips(ui) + "<p class='thm-asof'>Closes of " + day(M.as_of) + (M.at && M.at[ui.w] ? " against " + day(M.at[ui.w]) : "") + ". " +
-      (all.length ? all.length + " US-listed stocks and " : "") + (me.funds || []).length + " funds" + (all.length ? ": " + s.up.length + (money ? " with money coming in, " : " up, ") + s.down.length + (money ? " with money going out" : " down") : "") + ".</p>";
+      (all.length ? all.length + " US-listed stocks and " : "") + (me.funds || []).length + ((me.funds || []).length === 1 ? " fund" : " funds") + (all.length ? ": " + s.up.length + (money ? " with money coming in, " : " up, ") + s.down.length + (money ? " with money going out" : " down") : "") + ".</p>";
     if (all.length) {
       var none = function (w) { return "<p class='pm-note'>None " + w + " over " + W[2] + ".</p>"; };
       h += "<div class='thm-two'><div><h3 class='thm-h up'>" + (money ? "Most money coming in" : "Biggest winners") + " <span>" + W[1] + "</span></h3>" + (s.up.length ? stockTable(M, s.up.slice(0, TOP), ui) : none(money ? "with money coming in" : "up")) + "</div>" +
@@ -108,12 +114,12 @@
       (all.length && M.flow_cover && num(M.flow_cover[Math.min(3, wix(ui.w))]) && M.flow_cover[Math.min(3, wix(ui.w))] < 95 ? "Over " + W[2] + ", via funds counts the ETFs that hold about " + M.flow_cover[Math.min(3, wix(ui.w))] + "% of all ETF money. " : "") +
       (me.abroad && me.abroad[0] ? esc(me.abroad[0]) + " also holds " + me.abroad[1] + " shares that trade only abroad: they aren't in the list. " : "") +
       "Changes are price only, without dividends, over 1, 5, 21, 63 and 252 sessions; a dash means there is no figure (too new, or two price sources disagree). " +
-      "<b>In or out</b> of a fund is real: shares created minus redeemed. A stock has no such figure, since every buyer has a seller. So <b>via funds</b> is the money that came into the funds holding it, times its weight, and <b>pressure</b> is an estimate from where it closed each day. The small figure is the share of the fund's assets or the company's value. Press a row for its chart.</p>";
+      "<b>In or out</b> of a fund is real: shares created minus redeemed. A stock has no such figure, since every buyer has a seller. So <b>via funds</b> is the money that came into the funds holding it, times its weight, and <b>pressure</b> is an estimate of buying against selling from where it closed each day. The small figures are the share of the fund's assets, of the company's value, and of all the dollars traded in it. Press a row for its chart.</p>";
     return h;
   }
 
   /* ---------------- hottest stocks, both ways ---------------- */
-  var HX = { name: 0, heat: 1, chg: 2, momentum: 3, attention: 4, inflows: 5, d: 6, w: 7, m: 8, q: 9, y: 10, cap: 11, flow: 12, press: 13, retail: 14, themes: 15 };
+  var HX = { name: 0, heat: 1, chg: 2, momentum: 3, attention: 4, inflows: 5, d: 6, w: 7, m: 8, q: 9, y: 10, cap: 11, flow: 12, press: 13, retail: 14, themes: 15, pshare: 16 };
   function heatChip(h, color, more) { return "<span class='th-h' style='background:" + color(h) + "'>" + (num(h) ? h.toFixed(0) : "&ndash;") + "</span>" + (more || ""); }
   function pts(x) { return num(x) ? sign(x) + Math.abs(x).toFixed(0) : "&ndash;"; }
   function hotHead(ui, first, last) {
@@ -132,7 +138,7 @@
   function hotTr(H, t, n, ui, color, last) {
     var r = H.rows[t], i = wix(ui.w);
     return "<tr data-sym='" + esc(t) + "'><td class='num'>" + n + "</td>" + nameCell(t, r[0]) + "<td class='num' title='momentum " + pts(r[3]) + ", attention " + pts(r[4]) + ", inflows " + pts(r[5]) + "'>" + heatChip(r[1], color) + "</td><td class='num " + cls(r[2]) + "'>" + pts(r[2]) + "</td>" + (last == null ? "" : "<td class='thm-tags'>" + last + "</td>") +
-      changeCells([r[6], r[7], r[8], r[9], r[10]], ui) + moneyCell((r[HX.flow] || [])[i], r[HX.cap], FUNDS_SAY) + moneyCell((r[HX.press] || [])[i], r[HX.cap], PRESS_SAY) + "<td>" + (r[HX.retail] ? esc(r[HX.retail]) : "&ndash;") + "</td><td class='num'>" + size(r[HX.cap]) + "</td></tr>";
+      changeCells([r[6], r[7], r[8], r[9], r[10]], ui) + moneyCell((r[HX.flow] || [])[i], r[HX.cap], FUNDS_SAY) + pressCell((r[HX.press] || [])[i], (r[HX.pshare] || [])[i]) + "<td>" + (r[HX.retail] ? esc(r[HX.retail]) : "&ndash;") + "</td><td class='num'>" + size(r[HX.cap]) + "</td></tr>";
   }
   function themeMap(doc) { var m = {}; (doc.themes || []).forEach(function (t) { m[t.id] = t; }); return m; }
   function fromThemesHtml(H, doc, ui, color) {
@@ -177,7 +183,7 @@
       "<h3 class='thm-h'>From the hottest themes to their hottest stocks</h3>" + fromThemesHtml(H, doc, ui, color) +
       "<h3 class='thm-h'>From the market's hottest stocks to their themes</h3>" + fromStocksHtml(H, doc, ui, color) +
       "<h3 class='thm-h'>Themes heating up through their stocks</h3><p class='pm-note'>Ranked by the heat of each theme's middle stock. A theme whose stocks rank far above its own heat may be warming before its funds show it.</p>" + throughHtml(H, doc, ui, color) +
-      "<p class='pm-note'><b>How a stock's heat is worked out</b>: momentum " + Math.round(100 * (w.momentum || 0)) + "% (its 6-month return against the S&amp;P 500), attention " + Math.round(100 * (w.attention || 0)) + "% (dollars traded over 21 sessions against the year before) and inflows " + Math.round(100 * (w.inflows || 0)) + "% (money through the funds that hold it, against its value), each ranked 0-100 against the theme stocks of section 6, so one stock has one heat everywhere on this page. " +
+      "<p class='pm-note'><b>How a stock's heat is worked out</b>: momentum " + Math.round(100 * (w.momentum || 0)) + "% (its 6-month return against the S&amp;P 500), attention " + Math.round(100 * (w.attention || 0)) + "% (dollars traded over 21 sessions against the year before) and inflows " + Math.round(100 * (w.inflows || 0)) + "% (money through the funds that hold it, against its value), each ranked 0-100 against the stocks of the theme stock heat map, so one stock has one heat everywhere on this page. " +
       "Stocks under $500 million, under $2 million traded a day, or pinned to a takeover price are left out. Closes of " + day(H.as_of) + (H.first_day ? "; the list has been kept since " + day(H.first_day) : "") + ".</p>";
   }
 
@@ -212,7 +218,7 @@
     function open(id, ev) {
       if (!find(id)) return;
       close(); ui.all = false; jump = d.activeElement;
-      back = d.createElement("div"); back.className = "thm-back"; back.setAttribute("data-jhx-off", "");
+      back = d.createElement("div"); back.className = "thm-back"; back.setAttribute("data-jhx-off", ""); back.setAttribute("data-jh-own-order", "");
       back.innerHTML = "<div class='thm-pop' role='dialog' aria-modal='true' aria-label='Biggest winners and losers' data-theme='" + esc(id) + "'><div class='thm-top'><div class='thm-title'></div><button type='button' class='pm-btn' data-thm-story>Its history and heat</button><button type='button' class='thm-x' data-thm-close aria-label='Close'>&times;</button></div><div class='thm-body'></div></div>";
       d.body.appendChild(back); pop = back.firstChild;
       // shown inside a taller frame (a section placed on another page): next to the tile, since the middle of the frame can be off the screen
