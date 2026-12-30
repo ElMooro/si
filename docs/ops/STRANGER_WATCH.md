@@ -10,7 +10,7 @@ nuclear about it". The lock (`SIGN_IN_DOOR.md`) refuses strangers; this watch lo
 
 | Field | Meaning |
 |---|---|
-| `total_since_the_lock.strangers_who_got_something` | the answer. 0 = nobody. It goes down only when something counted turns out to be open on purpose; `corrected` then says how many and when |
+| `total_since_the_lock.strangers_who_got_something` | the answer. 0 = nobody. It goes down only when something counted turns out to be open on purpose or another project's; `corrected` then says how many and when |
 | `days.<date>.strangers_who_got_something`, `.by_place` | the same by day (UTC) and by place |
 | `last_success_seen` | when a look last found one; missing = never |
 | `last_look.why` | how many of each kind the last look found, by place |
@@ -28,6 +28,11 @@ A success is an answer with content (200, 206, 304) to a request that is not his
 - it carried the pass, the key or the bucket's word, the present or an earlier one, from a network that is not GitHub's runners, Amazon's Virginia region, Cloudflare or a small network where one of his own devices is;
 - it carried an app's cookie from a device that is not one of his;
 - an engine or gateway that is not behind the lock's guard answered, and gives something to nobody in particular as well.
+
+Only JustHodl is watched (Khalid, 2026-12-30: "Only focus on jushodl"). Other projects live in the same Amazon account and may be public. None of them is left out by name: at every
+look `aws/ops/checks/reach.py` asks of each gateway and engine that answered whether every right it holds stays inside its own project's things, and whether its settings hold anything
+of JustHodl's. Only then neither its answers nor its refusals count. What can't be read, belongs to no project (the tag `project`, or its stack), or has one right beyond its own
+things counts as before, so a new opening to our data still raises the alarm.
 
 | Place | Read from | How far back |
 |---|---|---|

@@ -39,6 +39,7 @@ LOCK_ON = datetime(2026, 12, 25, 19, 30, tzinfo=timezone.utc)
 WORKERS = {"justhodl-door": "the pages", "justhodl-second-address": "the pages on the second address", "justhodl-data-proxy": "the data proxy",
            "justhodl-ai-proxy": "the AI proxy", "justhodl-yahoo-proxy": "the price proxy"}
 PLACES = [*WORKERS.values(), "the stored files", "the engines' own addresses", "the gateways"]
+BY_AMAZON = ("the engines' own addresses", "the gateways")                       # only counted by Amazon: these findings hold the name of what answered
 H, STATUS, PATHKEY, IP = "$workers.event.request.headers.", "$workers.event.response.status", "$workers.event.path", "$workers.event.request.headers.cf-connecting-ip"
 PLANT = "$workers.event.search.planted"
 CARRIED = ("x-jh-pass", "x-jh-door", "x-jh-service-token", "x-jh-app", "cookie")
@@ -196,14 +197,16 @@ def totals(record):
     record["total_since_the_lock"] = {k: sum(v[k] for v in record["days"].values()) + record.get("before", {}).get(k, 0) for k in ("strangers_who_got_something", "refused", "old_pass_tried_by_strangers")}
 
 
-def settle(record, details, now, empty=lambda place, row, d: False):
-    """Earlier findings judged again by today's list of what is open on purpose: what turns out to be on it is taken off the count, and the record says so. -> the details that changed"""
+def settle(record, details, now, empty=lambda place, row, d: False, apart=lambda place, name: False):
+    """Earlier findings judged again by today's list of what is open on purpose, and by what can reach JustHodl at all: what turns out to be on the one or
+    not on the other is taken off the count, and the record says so. -> the details that changed"""
     worker_of, changed = {v: k for k, v in WORKERS.items()}, []
     for name, d in details:
         off = 0
         for place, rows in d.get("findings", {}).items():
             known = OPEN[worker_of[place]] if place in worker_of else OPEN_FILES if place == "the stored files" else None
-            fine = [x for x in rows if known and x[1] == "nothing carried" and (known.match(x[2] or "") or not d.get("asked_again") and empty(place, x, d))]
+            fine = [x for x in rows if known and x[1] == "nothing carried" and (known.match(x[2] or "") or not d.get("asked_again") and empty(place, x, d))
+                    or place in BY_AMAZON and apart(place, x[2])]
             day = record.get("days", {}).get(d["until"][:10])
             if not fine or not day:
                 continue
@@ -376,9 +379,10 @@ def gives_nothing(url):
         return False
 
 
-def address_window(since, until, harmless):
+def address_window(since, until, harmless, reach):
     """Engines and gateways that answer at an address of their own: Amazon counts requests and refusals. An engine behind the lock's guard answers only to
-    who carried the pass, so only the others count here."""
+    who carried the pass, so only the others count here. What can't reach JustHodl's data or keys (aws/ops/checks/reach.py, asked anew at every look) is
+    another project's: neither its answers nor its refusals are JustHodl's."""
     import boto3
     lam, cw = boto3.client("lambda", region_name="us-east-1"), boto3.client("cloudwatch", region_name="us-east-1")
     guarded = {f["FunctionName"] for p in lam.get_paginator("list_functions").paginate() for f in p["Functions"] if str(f.get("Handler")).startswith("door_guard.")}
@@ -394,9 +398,17 @@ def address_window(since, until, harmless):
     seen = lambda ns, m: [x["Dimensions"] for p in cw.get_paginator("list_metrics").paginate(Namespace=ns, MetricName=m) for x in p["Metrics"]]  # noqa: E731
     dims = [d for d in seen("AWS/Lambda", "UrlRequestCount") if len(d) == 1 and d[0]["Name"] == "FunctionName"]
     engines = sums("AWS/Lambda", ("UrlRequestCount", "Url4xxCount", "Url5xxCount"), dims)
-    out = {"engines": [], "gates": [], "refused_engines": 0, "refused_gates": 0, "known": 0}
+    out = {"engines": [], "gates": [], "refused_engines": 0, "refused_gates": 0, "known": 0, "apart": {}}
+
+    def elsewhere(name, why, answered):
+        if why:
+            return False
+        out["apart"][name] = answered
+        return True
     for i, (asked, no, broke) in engines.items():
         name, answered = dims[i][0]["Value"], max(0, asked - no - broke)
+        if asked and name not in guarded and elsewhere(name, reach.engine(name), answered):
+            continue
         out["refused_engines"] += no
         if answered and name not in guarded:
             if name in harmless or gives_nothing(lam.get_function_url_config(FunctionName=name)["FunctionUrl"]):
@@ -407,6 +419,8 @@ def address_window(since, until, harmless):
         dims = [d for d in seen("AWS/ApiGateway", total) if tuple(x["Name"] for x in d) == names]
         for i, (asked, no, broke) in sums("AWS/ApiGateway", (total, a, b), dims).items():
             name, answered = dims[i][0]["Value"], max(0, asked - no - broke)
+            if asked and names == ("ApiId",) and elsewhere(name, reach.gateway(name), answered):
+                continue
             out["refused_gates"] += no
             if answered:
                 if name in harmless:
@@ -523,6 +537,12 @@ def publish(record):
         call(base + "/git/refs", {"ref": "refs/heads/" + BRANCH, "sha": commit}, head)
 
 
+def reaching(secrets=()):
+    import boto3
+    from reach import Reach
+    return Reach(boto3.Session(region_name="us-east-1"), secrets)
+
+
 def look(since, until, file_since, file_until, addr_since, addr_until, state, harmless, planted_id="", workers=WORKERS):
     import boto3
     ssm = boto3.client("ssm", region_name="us-east-1")
@@ -544,11 +564,11 @@ def look(since, until, file_since, file_until, addr_since, addr_until, state, ha
         by_place["the stored files"] = (sum(x[0] for x in f["got"]) * 1, f["refused"])
         extra["files"] = {"read": f["read"], **f["tally"]}
     if addr_until > addr_since:
-        a = address_window(addr_since, addr_until, harmless)
+        a = address_window(addr_since, addr_until, harmless, reaching(label))
         for place, k in (("the engines' own addresses", "engines"), ("the gateways", "gates")):
             findings[place] += a[k]
             by_place[place] = (sum(x[0] for x in a[k]), a["refused_" + k])
-        extra["known"] = a["known"]
+        extra["known"], extra["apart"] = a["known"], a["apart"]
     extra["marks"] = sorted(marks)
     return findings, by_place, extra
 
@@ -574,7 +594,7 @@ def run():
     findings, by_place, extra = look(since, until, f_since, f_until, a_since, a_until, state, config["harmless"])
     window = {"day": until.date().isoformat(), "strangers_who_got_something": sum(v[0] for v in by_place.values()), "refused": sum(v[1] for v in by_place.values()), "by_place": by_place,
               "old_pass_used_by_us": extra["old_ours"], "old_pass_tried_by_strangers": sum(x[0] for x in extra["tried"])}
-    detail = {"since": since.isoformat(), "until": until.isoformat(), "findings": {k: v[:400] for k, v in findings.items() if v}, "tried": extra["tried"][:200], "files": extra.get("files"), "known": extra.get("known"), "full": extra["full"], "visitors_refused": extra["visitors"], "asked_again": True}
+    detail = {"since": since.isoformat(), "until": until.isoformat(), "findings": {k: v[:400] for k, v in findings.items() if v}, "tried": extra["tried"][:200], "files": extra.get("files"), "known": extra.get("known"), "apart": extra.get("apart"), "full": extra["full"], "visitors_refused": extra["visitors"], "asked_again": True}
     if "--survey" in sys.argv:
         return sealed({**detail, "window": window, "traffic": traffic()})
     if store.get("state.json", {}).get("looked_at") != state.get("looked_at"):    # a look by hand and a timed one side by side: only the first counts
@@ -586,7 +606,8 @@ def run():
     his = {k: v for k, v in state.get("his", {}).items() if v >= (now - timedelta(days=45)).isoformat()}
     his.update({n: now.isoformat() for n in extra["his"]})
     if record.get("total_since_the_lock", {}).get("strangers_who_got_something"):
-        for name, d in settle(record, earlier(store), now.isoformat(), lambda place, x, d: place in WORKERS.values() and empty_answer({v: k for k, v in WORKERS.items()}[place], [x[0], x[2], x[3]], datetime.fromisoformat(d["since"]), datetime.fromisoformat(d["until"]))):
+        for name, d in settle(record, earlier(store), now.isoformat(), lambda place, x, d: place in WORKERS.values() and empty_answer({v: k for k, v in WORKERS.items()}[place], [x[0], x[2], x[3]], datetime.fromisoformat(d["since"]), datetime.fromisoformat(d["until"])),
+                              lambda place, name, r=reaching(): not (r.gateway if place == "the gateways" else r.engine)(name)):
             store.put(name, d)
     record = add_window(record, window, now.isoformat())
     record.update(looked_at=now.isoformat(), looks=record.get("looks", 0) + 1, covers_until={"requests": until.isoformat(), "stored_files": f_until.isoformat(), "engine_addresses": a_until.isoformat()},

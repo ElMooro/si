@@ -148,3 +148,62 @@ def test_an_answer_counts_unless_asking_again_shows_that_it_gives_nothing(monkey
     assert not say([event(base + "/p?u=1"), event(base + "/p?id=SPY")], 2) and not say([event(base + "/p?u=1")], 2) and not say([]) and not say([event(base + "/p?u=1")], 1, "")
     before = len(asked)
     assert not say([event(base + "/p?u=1", "POST")]) and not say([event("https://elsewhere.example/p?u=1")]) and len(asked) == before, "nothing is written, nobody else is asked"
+
+
+def rights(resource, action="dynamodb:GetItem"):
+    return [{"Statement": [{"Effect": "Allow", "Action": action, "Resource": resource}]}]
+
+
+def test_only_what_stays_inside_its_own_project_is_apart():
+    import reach
+    own, arn = {"toy-shop"}, "arn:aws:%s:us-east-1:1:%s"
+    assert not reach.outside(rights([arn % ("dynamodb", "table/toy-shop-data"), arn % ("ssm", "parameter/toy-shop/KEY"), "arn:aws:s3:::toy-shop-files/*"]), own)
+    assert not reach.outside(rights("*", ["logs:CreateLogStream", "logs:PutLogEvents"]), own)
+    for r in ("*", arn % ("dynamodb", "table/*"), arn % ("dynamodb", "table/toy-shopping"), arn % ("ssm", "parameter/justhodl/x"), "arn:aws:s3:::justhodl-dashboard-live/*", arn % ("dynamodb", "table/toy*"),
+              arn % ("dynamodb", "table/fed-liquidity"), arn % ("lambda", "function:justhodl-ai"), arn % ("dynamodb", "table/toy-shop-justhodl")):
+        assert reach.outside(rights(r), own), r
+    assert reach.outside([{"Statement": {"Effect": "Allow", "NotAction": "iam:*", "Resource": "*"}}], own) and reach.outside(rights(["arn:aws:s3:::toy-shop-files/*", "*"]), own)
+    assert reach.ours_too("justhodl-x") and reach.ours_too("openbb") and reach.ours_too("jh") and not reach.ours_too("toy-shop")
+
+
+class Cloud:
+    """A small account: engines with tags, settings and rights, and the gateways in front of them."""
+    def __init__(self, **over):
+        self.tags, self.env, self.docs, self.to = {"project": "toy-shop"}, {"TABLE": "toy-shop-data"}, rights("arn:aws:dynamodb:us-east-1:1:table/toy-shop-data"), "x:function:toy-shop-server/invocations"
+        self.__dict__.update(over)
+
+    def client(self, name):
+        return self
+
+    def get_paginator(self, what):
+        page = {"get_integrations": {"Items": [{"IntegrationType": "AWS_PROXY", "IntegrationUri": self.to}] if self.to else []}, "list_role_policies": {"PolicyNames": list(range(len(self.docs)))},
+                "list_attached_role_policies": {"AttachedPolicies": []}}[what]
+        return type("P", (), {"paginate": lambda s, **k: [page]})()
+
+    def get_role_policy(self, RoleName, PolicyName):
+        return {"PolicyDocument": self.docs[PolicyName]}
+
+    def get_function_configuration(self, FunctionName):
+        return {"FunctionArn": "arn:aws:lambda:us-east-1:1:function:" + FunctionName, "Role": "arn:aws:iam::1:role/r", "Environment": {"Variables": self.env}}
+
+    def list_tags(self, Resource):
+        if self.tags is None:
+            raise PermissionError
+        return {"Tags": self.tags}
+
+
+def test_a_new_gateway_counts_unless_it_is_shown_to_be_apart():
+    from reach import Reach
+    assert Reach(Cloud()).gateway("a") == ""
+    for over in ({"docs": rights("*")}, {"docs": rights("arn:aws:s3:::justhodl-dashboard-live/*", "s3:GetObject")}, {"tags": {}}, {"tags": None}, {"tags": {"project": "justhodl"}}, {"to": ""}, {"to": "https://somewhere.example"},
+                 {"to": "x:function:justhodl-ai/invocations"}, {"env": {"BUCKET": "justhodl-dashboard-live"}}, {"env": {"KEY": "p-new"}}):
+        assert Reach(Cloud(**over), LABEL).gateway("a"), over
+
+
+def test_another_projects_answers_come_off_the_count_and_ours_stay():
+    record = {}
+    w.add_window(record, {"day": "2026-12-29", "strangers_who_got_something": 12, "refused": 1, "by_place": {"the gateways": (12, 1)}}, "t")
+    d = {"until": "2026-12-29T15:00:00+00:00", "asked_again": True, "findings": {"the gateways": [[9, "a gateway answered", "theirs", ""], [3, "a gateway answered", "ours", ""]]}}
+    assert w.settle(record, [("x", d)], "later", apart=lambda place, name: name == "theirs")
+    assert record["total_since_the_lock"]["strangers_who_got_something"] == 3 and record["days"]["2026-12-29"]["by_place"]["the gateways"]["got"] == 3
+    assert d["findings"]["the gateways"] == [[3, "a gateway answered", "ours", ""]] and record["last_success_seen"]
