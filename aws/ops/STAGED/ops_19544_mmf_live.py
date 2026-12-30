@@ -96,7 +96,7 @@ def main():
                 ctx.add_cookies([D.cookie()])
                 app = D.as_the_app()
 
-                def go(route, app=app):
+                def go(route):
                     u = route.request.url
                     path = "/" + u.split("justhodl.ai/", 1)[-1].split("?")[0].split("#")[0]
                     if "justhodl.ai/" in u and path in LOCAL:
