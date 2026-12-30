@@ -15,8 +15,12 @@ STATES = {"ALABAMA": "AL", "ALASKA": "AK", "ARIZONA": "AZ", "ARKANSAS": "AR", "C
           "GUAM": "GU"}
 OFF_MAP = ("AK", "HI", "PR", "VI", "GU")
 # owners that are S&P 500 companies, by how their refining arms are named in EIA's list; a ticker is shown only while it is a member
-OWNERS = [("EXXON", "XOM"), ("CHEVRON", "CVX"), ("MARATHON PETROLEUM", "MPC"), ("VALERO", "VLO"), ("PHILLIPS 66", "PSX"),
-          ("CONOCOPHILLIPS", "COP"), ("HF SINCLAIR", "DINO"), ("HOLLY", "DINO"), ("SINCLAIR", "DINO")]
+# (used for the newest year only: Tesoro and the old Andeavor sites belong to Marathon Petroleum, Premcor, Diamond Shamrock and Ultramar
+# to Valero, as both companies file)
+OWNERS = [("EXXON", "XOM"), ("CHEVRON", "CVX"), ("MARATHON PETROLEUM", "MPC"), ("TESORO", "MPC"), ("ANDEAVOR", "MPC"), ("VALERO", "VLO"),
+          ("PREMCOR", "VLO"), ("DIAMOND SHAMROCK", "VLO"), ("ULTRAMAR", "VLO"), ("PHILLIPS 66", "PSX"), ("CONOCOPHILLIPS", "COP"),
+          ("HF SINCLAIR", "DINO"), ("HOLLY", "DINO"), ("SINCLAIR", "DINO")]
+SITE_WORDS = re.compile(r"\b(EAST|WEST|NORTH|SOUTH|REFINERY|ASPHALT PLANT|PLANT|BAY|WORKS)\b")
 SUFFIX = re.compile(r"\b(INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|LLC|L L C|LP|L P|LTD|LIMITED|USA|US|THE)\b\.?")
 LSAD = ("city and borough", "consolidated government", "unified government", "metro government", "urban county", "municipality",
         "borough", "city", "town", "village", "township", "CDP", "comunidad", "zona urbana")
@@ -78,8 +82,9 @@ def locate(st, site, places):
     k = norm_place(site)
     if not k:
         return None
-    for cand in (k, re.sub(r" CITY$", "", k), k + " CITY"):
-        if "%s|%s" % (st, cand) in places:
+    bare = re.sub(r"\s+", " ", SITE_WORDS.sub(" ", k)).strip()      # "CORPUS CHRISTI WEST" -> "CORPUS CHRISTI"
+    for cand in (k, re.sub(r" CITY$", "", k), k + " CITY", bare, bare + " CITY"):
+        if cand and "%s|%s" % (st, cand) in places:
             return places["%s|%s" % (st, cand)]
     return None
 
@@ -142,9 +147,10 @@ def company_name(c):
 
 
 def ticker_of(company, members):
+    """the S&P 500 owner's ticker; with no usable members list (under 400 names) the owner map alone decides"""
     c = str(company or "").upper()
     for word, tk in OWNERS:
-        if c.startswith(word) and tk in members:
+        if c.startswith(word) and (tk in members or len(members) < 400):
             return tk
     return ""
 
@@ -175,12 +181,12 @@ def changes(rows, before):
     """refineries gone or new since the year before, by city (owners change names, cities don't)"""
     now = {site_key(r): r for r in rows}
     old = {site_key(r): r for r in before}
-    gone = [[r[0], r[1], r[2], r[4]] for k, r in old.items() if k not in now]
-    new = [[r[0], r[1], r[2], r[4]] for k, r in now.items() if k not in old]
+    gone = [[company_name(r[0]), r[1], r[2], r[4]] for k, r in old.items() if k not in now]
+    new = [[company_name(r[0]), r[1], r[2], r[4]] for k, r in now.items() if k not in old]
     moved = []
     for k, r in now.items():
         if k in old and abs(r[4] - old[k][4]) >= 15000:
-            moved.append([r[0], r[1], r[2], r[4], r[4] - old[k][4]])
+            moved.append([company_name(r[0]), r[1], r[2], r[4], r[4] - old[k][4]])
     return {"closed": sorted(gone, key=lambda x: -x[3]), "opened": sorted(new, key=lambda x: -x[3]),
             "changed": sorted(moved, key=lambda x: -abs(x[4]))}
 

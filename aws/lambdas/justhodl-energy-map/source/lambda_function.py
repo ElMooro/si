@@ -31,7 +31,7 @@ import em_xl as X
 import er_build as R
 
 ENGINE = "justhodl-energy-map"
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/energy-map.json"
 STATE = "energy-map-bank/v1/_state.json"
@@ -203,6 +203,7 @@ def refineries(client, now, frame, t0, budget, log):
         put_json(client, PLACES, places, max_age=0)
         log("places read: %d" % len(places))
     members = sp500_members(get_json(client, SP500))
+    log("S&P 500 members read: %d (XOM %s)" % (len(members), "XOM" in members))
     pts, miss = R.points(rows, places, frame, members)
     prev = years.get(str(int(last) - 1))
     if miss:

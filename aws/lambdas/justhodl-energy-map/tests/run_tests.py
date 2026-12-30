@@ -75,6 +75,9 @@ def t_refineries():
     assert rows[0][2] == "PORT ARTHUR" and rows[-1][6] == 12000
     places = R.gazetteer(GAZ)
     assert places["TX|PORT ARTHUR"] == [29.88, -93.94] and R.locate("WY", "ST. CLAIR", places) == [42.0, -107.0]
+    assert R.locate("TX", "PORT ARTHUR WEST", places) == [29.88, -93.94] and R.locate("TX", "NOWHERE", places) is None
+    assert R.ticker_of("TESORO REFINING & MARKETING CO", {"MPC"} | {str(i) for i in range(450)}) == "MPC"
+    assert R.ticker_of("EXXONMOBIL REFINING", set()) == "XOM" and R.ticker_of("EXXONMOBIL REFINING", {str(i) for i in range(450)}) == ""
     pts, miss = R.points(rows, places, Frame(), {"VLO"})
     assert len(pts) == 2 and pts[0][6] == "VLO" and pts[0][3] == "Valero Refining Texas" and miss == [], (pts, miss)   # Hawaii off the map
     co = R.by_company(rows, {"VLO"})
