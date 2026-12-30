@@ -1,45 +1,74 @@
-executing-against: fc6f95c474cf68a5252b4fc73fdf85481f8d338d
-[14:50:29] ember monthly: HTTP 200, 30271204 bytes, 188817 rows, columns ['Area', 'ISO 3 code', 'Date', 'Area type', 'Electricity source', 'Is aggregated source', 'Generation (TWh)', 'Generation YoY change (TWh)', 'Generation YoY change (%)', 'Share of generation (%)', 'Share of generation YoY change (% points)', 'Emissions (MtCO2e)', 'Emissions YoY change (MtCO2e)', 'Emissions YoY change (%)', 'Share of emissions (%)', 'Emissions intensity (gCO2e/kWh)', 'Continent', 'Ember region', 'EU member', 'OECD member', 'G20 member', 'G7 member', 'ASEAN member']
-[14:50:29]   dates 1998-12-01 .. 2026-11-01 (336)
-[14:50:29]   Area (99): United States=5263, Taiwan (China)=5152, Australia=4514, Iceland=3432, Canada=3309, North America=3216, Ireland=3028, New Zealand=2984, Dominican Republic=2982, Argentina=2788, Mongolia=2667, Czechia=2431, Germany=2431, Slovakia=2431, Spain=2431, Finland=2383, Hungary=2383, Bolivia=2367, Netherlands=2360, Austria=2288, France=2288, United Kingdom=2272, Bulgaria=2242, Georgia=2232, EU=2227
-[14:50:29]   Area type (2): Country or economy=169294, Region=19523
-[14:50:29]   first month per area (sample): 
-[14:50:29]   row: {'Area': 'Kyrgyzstan', 'ISO 3 code': 'KGZ', 'Date': '2023-11-01', 'Area type': 'Country or economy', 'Electricity source': 'Net imports', 'Is aggregated source': 'False', 'Generation (TWh)': '0.0', 'Generation YoY change (TWh)': '-0.075', 'Generation YoY change (%)': '-100.0', 'Share of generation (%)': '0.0', 'Share of generation YoY change (% points)': '-8.293', 'Emissions (MtCO2e)': '0.0', 'Emissions YoY change (MtCO2e)': '0.0', 'Emissions YoY change (%)': '', 'Share of emissions (%)': '0.0', 'Emissions intensity (gCO2e/kWh)': '', 'Continent': 'Asia', 'Ember region': 'Asia', 'EU member': 'False', 'OECD member': 'False', 'G20 member': 'False', 'G7 member': 'False', 'ASEAN member': 'False'}
-[14:50:31] ember yearly: HTTP 200, 16149413 bytes, 104169 rows, columns ['Area', 'ISO 3 code', 'Year', 'Area type', 'Electricity source', 'Is aggregated source', 'Generation (TWh)', 'Generation YoY change (TWh)', 'Generation YoY change (%)', 'Share of generation (%)', 'Share of generation YoY change (% points)', 'Capacity (GW)', 'Emissions (MtCO2e)', 'Emissions YoY change (MtCO2e)', 'Emissions YoY change (%)', 'Share of emissions (%)', 'Emissions intensity (gCO2e/kWh)', 'Continent', 'Ember region', 'EU member', 'OECD member', 'G20 member', 'G7 member', 'ASEAN member']
-[14:50:31]   dates 1985 .. 2025 (41)
-[14:50:31]   Area (224): United Kingdom=676, China=641, India=641, Japan=641, Mexico=641, South Korea=641, Taiwan (China)=641, Brazil=636, Canada=636, Germany=632, Argentina=626, Russia=621, Viet Nam=616, Malaysia=615, Thailand=615, Ukraine=614, Austria=612, Belgium=612, Denmark=612, Finland=612, France=612, Greece=612, Ireland=612, Italy=612, Latvia=612
-[14:50:31]   Area type (2): Country or economy=97903, Region=6266
-[14:50:31]   row: {'Area': 'Latin America and Caribbean', 'ISO 3 code': '', 'Year': '2000', 'Area type': 'Region', 'Electricity source': 'Wind', 'Is aggregated source': 'False', 'Generation (TWh)': '0.245', 'Generation YoY change (TWh)': '', 'Generation YoY change (%)': '', 'Share of generation (%)': '0.024', 'Share of generation YoY change (% points)': '', 'Capacity (GW)': '0.11', 'Emissions (MtCO2e)': '0.002', 'Emissions YoY change (MtCO2e)': '', 'Emissions YoY change (%)': '', 'Share of emissions (%)': '0.001', 'Emissions intensity (gCO2e/kWh)': '8.163', 'Continent': '', 'Ember region': '', 'EU member': 'False', 'OECD member': 'False', 'G20 member': 'False', 'G7 member': 'False', 'ASEAN member': 'False'}
-[14:50:33] ember ev: HTTP 200, 7694488 bytes, 46834 rows, columns ['Area', 'ISO 3 code', 'Area type', 'Date', 'Data frequency', 'Drivetrain', 'Is aggregate drivetrain', 'Registrations', 'Registrations YoY change', 'Registrations YoY change (%)', 'Share of registrations (%)', 'Year-to-date registrations', 'Year-to-date share of registrations (%)', 'Rolling 3-month registrations', 'Rolling 3-month share of registrations (%)', 'Rolling 12-month registrations', 'Rolling 12-month share of registrations (%)', 'Continent', 'Ember region', 'EU member', 'OECD member', 'G20 member', 'G7 member', 'ASEAN member']
-[14:50:33]   dates 2005-01-01 .. 2026-11-01 (263)
-[14:50:33]   Area (61): Switzerland=2104, Sweden=2008, Ireland=1912, Norway=1841, Luxembourg=1624, Indonesia=1616, Taiwan (China)=1392, Belgium=1336, Ukraine=1148, United States=1146, Czechia=1144, France=1144, Spain=1144, Denmark=1001, Malaysia=1001, Brazil=952, Germany=952, Finland=917, China=895, Austria=856, Japan=856, Netherlands=856, Poland=856, South Korea=833, Mexico=786
-[14:50:33]   Drivetrain (10): Battery electric=6412, Electric vehicle (BEV+PHEV)=6412, All drivetrains=6412, Plug-in hybrid=5724, Hybrid=5703, Petrol=5017, Diesel=5017, Other=4540, Combustion (unspecified)=1395, Ethanol/petrol blend=202
-[14:50:33]   Area type (2): Country or economy=45803, Region=1031
-[14:50:33]   row: {'Area': 'Luxembourg', 'ISO 3 code': 'LUX', 'Area type': 'Country or economy', 'Date': '2016-05-01', 'Data frequency': 'Monthly', 'Drivetrain': 'Petrol', 'Is aggregate drivetrain': 'False', 'Registrations': '1869', 'Registrations YoY change': '558', 'Registrations YoY change (%)': '42.56', 'Share of registrations (%)': '37.3', 'Year-to-date registrations': '8022', 'Year-to-date share of registrations (%)': '34.56', 'Rolling 3-month registrations': '5547', 'Rolling 3-month share of registrations (%)': '36.29', 'Rolling 12-month registrations': '14930', 'Rolling 12-month share of registrations (%)': '30.75', 'Continent': 'Europe', 'Ember region': 'Europe', 'EU member': 'True', 'OECD member': 'True', 'G20 member': 'False', 'G7 member': 'False', 'ASEAN member': 'False'}
-[14:50:34] ember fleet: HTTP 200, 4694 bytes, 61 rows, columns ['Area', 'ISO 3 code', 'Area type', 'Latest available date', 'EV fleet (vehicles)', 'EV fleet electricity demand (GWh per year)', 'Oil displaced (thousand barrels of oil equivalent per year)', 'Value of oil displaced (USD million per year)', 'Brent price 6-month average (USD/bbl)']
-[14:50:34]   dates 2026-06-01 .. 2026-11-01 (5)
-[14:50:34]   Area (61): Albania=1, Australia=1, Austria=1, Belgium=1, Brazil=1, Bulgaria=1, Canada=1, Chile=1, China=1, Colombia=1, Croatia=1, Cyprus=1, Czechia=1, Denmark=1, EU=1, Ecuador=1, Estonia=1, Finland=1, France=1, Germany=1, Greece=1, Hong Kong (SAR of China)=1, Hungary=1, Iceland=1, India=1
-[14:50:34]   Area type (2): Country or economy=59, Region=2
-[14:50:34]   row: {'Area': 'Latvia', 'ISO 3 code': 'LVA', 'Area type': 'Country or economy', 'Latest available date': '2026-11-01', 'EV fleet (vehicles)': '28314', 'EV fleet electricity demand (GWh per year)': '86.3', 'Oil displaced (thousand barrels of oil equivalent per year)': '153.4', 'Value of oil displaced (USD million per year)': '15.2', 'Brent price 6-month average (USD/bbl)': '99.0'}
-[14:50:34] fed 2025-10: HTTP 200, 84112 bytes, 17 beige links, words 1769; links sample ['/monetarypolicy/publications/beige-book-default.htm', '/monetarypolicy/publications/beige-book-default.htm', '/monetarypolicy/files/BeigeBook_20251015.pdf', '/monetarypolicy/beigebook202510.htm', '/monetarypolicy/beigebook202510-summary.htm', '/monetarypolicy/beigebook202510-boston.htm', '/monetarypolicy/beigebook202510-new-york.htm', '/monetarypolicy/beigebook202510-philadelphia.htm', '/monetarypolicy/beigebook202510-cleveland.htm', '/monetarypolicy/beigebook202510-richmond.htm', '/monetarypolicy/beigebook202510-atlanta.htm', '/monetarypolicy/beigebook202510-chicago.htm']
-[14:50:34] fed 1996 list: HTTP 200, 78303 bytes, 8 beige links, words 1193; links sample ['/monetarypolicy/publications/beige-book-default.htm', '/monetarypolicy/publications/beige-book-default.htm', '/monetarypolicy/beige-book-archive.htm', 'https://www.minneapolisfed.org/region-and-community/regional-economic-indicators/beige-book-archive', 'https://www.federalreserve.gov/fomc/beigebook/1996/19961030/default.htm', 'https://www.federalreserve.gov/monetarypolicy/files/fomc19961113beige19961030.pdf', 'https://www.federalreserve.gov/fomc/beigebook/1996/19961204/default.htm', 'https://www.federalreserve.gov/monetarypolicy/files/fomc19961217beige19961204.pdf']
-[14:50:34] fed 2010 list: HTTP 200, 79819 bytes, 20 beige links, words 1223; links sample ['/monetarypolicy/publications/beige-book-default.htm', '/monetarypolicy/publications/beige-book-default.htm', '/monetarypolicy/beige-book-archive.htm', 'https://www.minneapolisfed.org/region-and-community/regional-economic-indicators/beige-book-archive', 'https://www.federalreserve.gov/fomc/beigebook/2010/20100113/default.htm', 'https://www.federalreserve.gov/fomc/beigebook/2010/20100113/fullreport20100113.pdf', 'https://www.federalreserve.gov/fomc/beigebook/2010/20100303/default.htm', 'https://www.federalreserve.gov/fomc/beigebook/2010/20100303/fullreport20100303.pdf', 'https://www.federalreserve.gov/fomc/beigebook/2010/20100414/default.htm', 'https://www.federalreserve.gov/fomc/beigebook/2010/20100414/fullreport20100414.pdf', 'https://www.federalreserve.gov/fomc/beigebook/2010/20100609/default.htm', 'https://www.federalreserve.gov/fomc/beigebook/2010/20100609/fullreport20100609.pdf']
-[14:50:34] fed archive: HTTP 200, 85060 bytes, 32 beige links, words 1196; links sample ['/monetarypolicy/publications/beige-book-default.htm', '/monetarypolicy/publications/beige-book-default.htm', '/monetarypolicy/beigebook2025.htm', '/monetarypolicy/beigebook2024.htm', '/monetarypolicy/beigebook2023.htm', '/monetarypolicy/beigebook2022.htm', '/monetarypolicy/beigebook2021.htm', '/monetarypolicy/beigebook2020.htm', '/monetarypolicy/beigebook2019.htm', '/monetarypolicy/beigebook2018.htm', '/monetarypolicy/beigebook2017.htm', '/monetarypolicy/beigebook2016.htm']
-[14:50:36] mpls archive: HTTP 200, 72530 bytes, 3 beige links, words 243; links sample ['/region-and-community/regional-economic-indicators/beige-book-archive#main', 'https://www.federalreserve.gov/monetarypolicy/beigebook202611.htm', 'https://www.federalreserve.gov/monetarypolicy/publications/beige-book-default.htm']
-[14:50:36] mpls 1970-05-su: HTTP 200, 74885 bytes, 2 beige links, words 432; links sample ['/beige-book-reports/1970/1970-05-su#main', '/region-and-community/regional-economic-indicators/beige-book-archive']
-[14:50:37] mpls 1985-01-ny: HTTP 200, 89262 bytes, 2 beige links, words 813; links sample ['/beige-book-reports/1985/1985-01-ny#main', '/region-and-community/regional-economic-indicators/beige-book-archive']
-[14:50:38] mpls 2025-10-su: HTTP 200, 114703 bytes, 2 beige links, words 1371; links sample ['/beige-book-reports/2025/2025-10-su#main', '/region-and-community/regional-economic-indicators/beige-book-archive']
-[14:50:47] psd Animal Numbers, Cattle: 34723 rows, years 1960-2027, attributes Beef Cows Beg. Stocks, Beginning Stocks, Calf Slaughter, Cow Slaughter, Dairy Cows Beg. Stocks, Ending Stocks, Exports, Imports, Loss and Residual, Production, Total Distribution, Total Slaughter, Total Supply
-[14:50:47] psd Meat, Beef and Veal: 28608 rows, years 1960-2027, attributes Beginning Stocks, Domestic Consumption, Ending Stocks, Exports, Imports, Production, Total Distribution, Total Supply
-[14:50:47] psd Meat, Swine: 26881 rows, years 1960-2027, attributes Beginning Stocks, Domestic Consumption, Ending Stocks, Exports, Imports, Production, Total Distribution, Total Supply, Annual % Change Per Cap. Cons.
-[14:50:47] psd Animal Numbers, Swine: 24112 rows, years 1960-2027, attributes Beginning Stocks, Ending Stocks, Exports, Imports, Loss and Residual, Production, Sow Beginning Stocks, Sow Slaughter, Total Distribution, Total Slaughter, Total Supply
-[14:50:47] psd Dairy, Milk, Fluid: 23220 rows, years 1964-2027, attributes Cows In Milk, Cows Milk Production, Domestic Consumption, Exports, Factory Use Consum., Feed Use Dom. Consum., Fluid Use Dom. Consum., Imports, Other Milk Production, Production, Total Distribution, Total Supply
-[14:50:47] psd Poultry, Meat, Broiler: 23198 rows, years 1960-2016, attributes Beginning Stocks, Domestic Consumption, Ending Stocks, Exports, Imports, Production, Total Distribution, Total Supply, Total Use, Annual % Change Per Cap. Cons.
-[14:50:47] psd Dairy, Milk, Nonfat Dry: 17316 rows, years 1964-2027, attributes Beginning Stocks, Domestic Consumption, Ending Stocks, Exports, Imports, Production, Total Distribution, Total Supply, Total Use
-[14:50:47] psd Dairy, Cheese: 16497 rows, years 1964-2027, attributes Beginning Stocks, Domestic Consumption, Ending Stocks, Exports, Imports, Production, Total Distribution, Total Supply, Total Use
-[14:50:47] psd Dairy, Butter: 16470 rows, years 1964-2027, attributes Beginning Stocks, Domestic Consumption, Ending Stocks, Exports, Imports, Production, Total Distribution, Total Supply, Total Use
-[14:50:47] psd Meat, Chicken: 11997 rows, years 1999-2027, attributes Beginning Stocks, Domestic Consumption, Ending Stocks, Exports, Imports, Production, Total Distribution, Total Supply, Total Use
-[14:50:47] psd Dairy, Dry Whole Milk Powder: 8424 rows, years 1980-2027, attributes Beginning Stocks, Domestic Consumption, Ending Stocks, Exports, Imports, Production, Total Distribution, Total Supply, Total Use
-[14:50:47] sources answered: 13 of 13
+executing-against: 1c0dc8c4f61632c3d827b67b26168f4754fe1b0d
+[14:58:51] not deployed yet (ResourceNotFoundException)
+[14:59:11] not deployed yet (ResourceNotFoundException)
+[14:59:31] not deployed yet (ResourceNotFoundException)
+[14:59:51] not deployed yet (ResourceNotFoundException)
+[15:00:11] not deployed yet (ResourceNotFoundException)
+[15:00:31] not deployed yet (ResourceNotFoundException)
+[15:00:51] not deployed yet (ResourceNotFoundException)
+[15:01:11] not deployed yet (ResourceNotFoundException)
+[15:01:31] not deployed yet (ResourceNotFoundException)
+[15:01:51] not deployed yet (ResourceNotFoundException)
+[15:02:45] log: monthly: 99 areas, World present: True
+[15:02:45] log: yearly: 224 areas
+[15:02:45] log: cars: 59 areas, fleet 61
+[15:02:45] log: wrote 21988 bytes, 108 area files, in 12.9 s
+[15:02:45] log: REPORT RequestId: 950f5e7a-8664-4659-896c-7858f210049e	Duration: 12947.86 ms	Billed Duration: 13121 ms	Memory Size: 3008 MB	Max Memory Used: 313 MB	Init Duration: 172.53 ms	
+[15:02:45] run in 13 s: {"engine": "justhodl-power-world", "version": "1.0.0", "ok": true, "countries": 89, "cars": 59, "areas": 108, "doc_bytes": 21988, "elapsed_seconds": 12.9}
+[15:02:45] read: The world made 31,926 TWh of electricity in the 12 months to 2026-10, 44.0% from clean sources, wind and solar 19.4% (+2.0 points on a year). US demand rose 2.9% on a year. Electric cars were 27.3% of new cars sold in the tracked countries over 12 months (+2.3 points on a year).
+[15:02:45] coverage {'monthly_areas': 99, 'yearly_areas': 224, 'car_areas': 59, 'first_month': '1998-12-01', 'first_year': 1985}
+[15:02:45] country ['World', '', '', '2026-10', 31926.4, 31926.4, 3.2, 44.0, 32.3, 20.9, 8.7, 19.4, 2.0, -1.0, 464, 0]
+[15:02:45] country ['China', 'CHN', 'Asia', '2026-11', 10706.9, 10683.8, 3.3, 42.4, 53.5, 3.1, 4.7, 24.1, 2.3, -1.8, 549, 1]
+[15:02:45] country ['United States', 'USA', 'North America', '2026-11', 4633.4, 4644.4, 2.9, 44.2, 14.9, 40.3, 17.0, 20.4, 1.7, -1.4, 373, 1]
+[15:02:45] country ['India', 'IND', 'Asia', '2026-09', 1990.7, 1980.7, 6.6, 31.0, 67.7, 1.2, 3.0, 18.8, 3.2, -2.0, 636, 1]
+[15:02:45] country ['Russia', 'RUS', 'Europe', '2026-08', 1150.7, 1149.4, -0.3, 38.0, 17.0, 44.0, 19.3, 0.6, -0.0, -0.3, 431, 1]
+[15:02:45] country ['Japan', 'JPN', 'Asia', '2026-10', 909.2, 909.2, -2.6, 37.3, 29.1, 28.9, 10.2, 11.9, 0.4, 0.5, 452, 1]
+[15:02:45] country ['Brazil', 'BRA', 'Latin America and Caribbean', '2026-10', 771.7, 771.7, 2.3, 90.5, 1.3, 7.5, 1.9, 28.3, 0.8, 0.0, 101, 1]
+[15:02:45] country ['Canada', 'CAN', 'North America', '2026-09', 644.6, 622.6, 1.3, 78.7, 2.4, 18.0, 12.3, 9.4, 0.2, 0.1, 186, 1]
+[15:02:45] country ['South Korea', 'KOR', 'Asia', '2026-10', 589.1, 589.1, -0.3, 40.0, 31.7, 27.5, 29.2, 8.0, 1.2, 3.4, 417, 1]
+[15:02:45] country ['France', 'FRA', 'Europe', '2026-11', 530.3, 436.9, 0.4, 95.4, 0.2, 3.7, 69.6, 16.3, 1.3, -0.0, 36, 1]
+[15:02:45] country ['Germany', 'DEU', 'Europe', '2026-11', 515.1, 513.8, 3.4, 58.1, 19.3, 17.3, 0.0, 47.5, 1.5, -0.8, 346, 1]
+[15:02:45] country ['Iran', 'IRN', 'Middle East', '2026-05', 394.5, 392.9, -1.9, 6.7, None, 79.8, 1.9, 1.1, 0.2, None, 648, 0]
+[15:02:45] country ['Mexico', 'MEX', 'Latin America and Caribbean', '2026-11', 375.9, 375.9, 4.2, 24.9, 7.1, 60.1, 3.1, 14.0, 0.4, 0.0, 486, 1]
+[15:02:45] country ['Türkiye', 'TUR', 'Europe', '2026-11', 362.4, 358.6, 2.0, 57.2, 29.6, 12.7, None, 23.5, 1.9, -4.7, 385, 1]
+[15:02:45] country ['Viet Nam', 'VNM', 'Asia', '2026-10', 338.4, 352.5, 9.2, 41.5, 50.0, 8.0, None, 14.5, 1.1, 1.9, 489, 0]
+[15:02:45] country ['Spain', 'ESP', 'Europe', '2026-11', 291.1, 280.1, 4.4, 76.6, 0.1, 19.6, 18.5, 45.7, 2.0, -0.5, 152, 0]
+[15:02:45] country ['Taiwan (China)', 'TWN', 'Asia', '2026-10', 287.4, 287.4, 0.3, 12.8, 33.2, 51.2, 0.0, 11.1, 1.3, -3.1, 629, 0]
+[15:02:45] country ['United Kingdom', 'GBR', 'Europe', '2026-10', 286.7, 303.2, 2.7, 68.6, 0.0, 29.4, 11.8, 40.8, 4.3, 0.0, 205, 1]
+[15:02:45] country ['Italy', 'ITA', 'Europe', '2026-11', 266.0, 314.3, 5.9, 48.7, 1.0, 49.0, None, 28.3, 1.6, -0.3, 298, 1]
+[15:02:45] country ['Egypt', 'EGY', 'Africa', '2026-08', 251.1, 251.1, 3.8, 14.7, None, 75.5, None, 7.6, 0.3, None, 553, 0]
+[15:02:45] country ['Australia', 'AUS', 'Oceania', '2026-11', 245.0, 245.0, 0.7, 45.6, 48.4, 6.0, None, 39.7, 2.6, -1.9, 517, 1]
+[15:02:45] country ['South Africa', 'ZAF', 'Africa', '2026-10', 217.7, 216.7, -3.8, 19.9, 79.5, 0.0, 4.7, 13.7, 1.1, -1.9, 682, 1]
+[15:02:45] country ['Malaysia', 'MYS', 'Asia', '2026-10', 205.2, 205.3, 7.1, 20.8, 43.1, 34.6, None, 5.3, 1.2, -3.4, 637, 0]
+[15:02:45] country ['Thailand', 'THA', 'Asia', '2026-07', 194.1, 232.2, 2.9, 17.1, 13.9, 68.9, None, 7.7, 1.5, -3.7, 531, 0]
+[15:02:45] country ['Pakistan', 'PAK', 'Asia', '2026-03', 168.4, 168.8, 14.7, 64.0, 16.7, 18.7, 13.3, 26.3, 7.5, 1.9, 311, 0]
+[15:02:45] countries 89
+[15:02:45] ev ['World', '', '2026-11', 33.9, 21991822.0, 27.3, 2.3, 4.8, 71.1, 80574984.0, -4.1, 94845973.0, 550674.7]
+[15:02:45] ev ['China', 'CHN', '2026-11', 72.59, 11450795.0, 60.4, 7.4, -10.4, 67.1, 18959139.0, -21.4, 54151950.0, 319276.5]
+[15:02:45] ev ['EU', '', '2026-11', 42.53, 3924483.0, 34.1, 8.3, 39.7, 70.0, 11495567.0, 5.6, 15829976.0, 71361.3]
+[15:02:45] ev ['Germany', 'DEU', '2026-11', 50.04, 1190218.0, 39.9, 10.8, 44.4, 71.6, 2984438.0, 5.2, 3904834.0, 17699.5]
+[15:02:45] ev ['United States', 'USA', '2026-11', 7.57, 1169675.0, 7.3, -2.5, -27.0, 84.4, 15985327.0, -1.9, 9076322.0, 64722.8]
+[15:02:45] ev ['United Kingdom', 'GBR', '2026-11', 49.62, 914746.0, 41.6, 7.3, 32.4, 66.2, 2197932.0, 9.1, 3341250.0, 19137.6]
+[15:02:45] ev ['France', 'FRA', '2026-11', 52.79, 677396.0, 39.0, 13.0, 55.3, 83.7, 1737514.0, 3.7, 2967171.0, 13165.0]
+[15:02:45] ev ['Brazil', 'BRA', '2026-11', 20.28, 414792.0, 17.5, 9.1, 149.3, 53.3, 2365816.0, 19.7, 786232.0, 3234.7]
+[15:02:45] ev ['South Korea', 'KOR', '2026-11', 20.88, 386024.0, 23.3, 9.8, 70.3, 96.6, 1658235.0, -1.2, 1164628.0, 7377.8]
+[15:02:45] ev ['Australia', 'AUS', '2026-11', 37.08, 356709.0, 28.9, 16.2, 135.7, 67.9, 1232859.0, 3.3, 770707.0, 6072.9]
+[15:02:45] ev ['India', 'IND', '2026-11', 7.51, 332072.0, 6.7, 2.4, 84.6, 100.0, 4933537.0, 17.8, 709707.0, 4706.5]
+[15:02:45] ev ['Spain', 'ESP', '2026-11', 31.42, 315915.0, 24.8, 6.2, 41.3, 48.6, 1276550.0, 5.6, 973613.0, 3557.9]
+[15:02:45] ev ['Italy', 'ITA', '2026-11', 19.98, 301673.0, 18.2, 6.4, 66.1, 43.8, 1657168.0, 7.9, 1005248.0, 2767.8]
+[15:02:45] ev ['Viet Nam', 'VNM', '2026-10', 54.08, 255303.0, 47.9, 11.1, 59.8, 100.0, 532695.0, 22.8, 456972.0, 4057.4]
+[15:02:45] ev ['Netherlands', 'NLD', '2026-11', 74.36, 253431.0, 66.3, 9.4, 17.9, 71.0, 382382.0, 1.1, 1444899.0, 5643.3]
+[15:02:45] ev ['Thailand', 'THA', '2026-11', 40.23, 242365.0, 34.2, 12.2, 84.5, 90.6, 709590.0, 18.8, 593460.0, 5444.0]
+[15:02:45] ev ['Sweden', 'SWE', '2026-11', 71.85, 195149.0, 65.9, 5.0, 12.4, 65.3, 296240.0, 3.8, 922850.0, 4879.2]
+[15:02:45] ev ['Belgium', 'BEL', '2026-11', 58.47, 193322.0, 47.1, 3.5, 8.5, 86.6, 410759.0, 0.3, 926914.0, 4794.7]
+[15:02:45] ev ['Türkiye', 'TUR', '2026-11', 22.29, 185071.0, 19.6, -1.6, -19.3, 94.9, 942998.0, -12.8, 546044.0, 3090.7]
+[15:02:45] ev ['Norway', 'NOR', '2026-11', 97.93, 183887.0, 98.5, 1.9, 20.5, 99.5, 186771.0, 18.1, 1276033.0, 6772.7]
+[15:02:45] world monthly 94 rows, first [['2019-01', 2251.69, 2251.69, 34.1, 39.9, 22.2, 7.1, 36.65, 123.56]] last [['2026-09', 2697.76, 2697.76, 43.9, 31.6, 21.9, 19.4, 310.3, 212.8], ['2026-10', 2595.87, 2595.87, 44.9, 31.2, 21.4, 20.6, 282.3, 252.72]]
+[15:02:45] world yearly 26 rows, first [[2000, 15325.3, 15325.3, 38.1, 17.9, 16.6, 17.2, 0.2, 0.0, 35.3, 528, 1.2, 17.0, 1079.0]] last [[2025, 31984.5, 31984.5, 33.1, 21.6, 8.8, 13.9, 8.5, 9.0, 42.5, 459, 2391.5, 1291.2, 2242.4]]
+[15:02:45] world fuels last [[2025, 10596.8, 6910.8, 890.4, 2805.0, 4458.6, 2702.8, 2874.7, 654.4, 91.0]]
+[15:02:45] key yearly {'World': (26, 2000), 'United States': (26, 2000), 'China': (41, 1985), 'India': (41, 1985), 'EU': (26, 2000), 'Japan': (41, 1985), 'Germany': (41, 1985), 'United Kingdom': (41, 1985), 'Brazil': (41, 1985), 'South Korea': (41, 1985)}
+[15:02:45] ev world 131 rows, last [['2026-10', 2116031.0, 31.1, 26.8, 1552404.0, 6802971.0], ['2026-11', 2266261.0, 33.9, 27.3, 1687806.0, 6685319.0]] fleet {'fleet': 94845973.0, 'oil_kboe': 550674.7, 'gwh': 247086.7, 'usd_m': 54515.9, 'as_of': '2026-11-01'}
+[15:02:45] US file: monthly 311 (from 2001-01), yearly 26 (from 2000), ev 191 (from 2011-01)
+[15:02:45] ✅ power world read back: 89 countries, 59 car rows
 
-→ Report written to aws/ops/reports/latest/ops_15085_round2_probe.md
+→ Report written to aws/ops/reports/latest/ops_15086_power_world_first.md

@@ -3060,6 +3060,13 @@
    "sha256": "1f8991eb1a2005b3e77195b4cf6cdfe753ea034fa870f6ca89bb22dd7af8262a",
    "status": "success"
   },
+  "aws/ops/pending/ops_15086_power_world_first.py": {
+   "commit": "1c0dc8c4f61632c3d827b67b26168f4754fe1b0d",
+   "recorded_at": "2026-12-30T15:02:45Z",
+   "run_id": "52774832949",
+   "sha256": "65ba0cdea0fbe76b0e1eaaafe7d0d6a197d056ee1c8daae307e2df3459db0d79",
+   "status": "success"
+  },
   "aws/ops/pending/ops_16000_sign_in_lock_survey.py": {
    "commit": "f2e08db2c98f55045ca171e0a83617c3f5a2f7d2",
    "recorded_at": "2026-12-23T16:03:28Z",
