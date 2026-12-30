@@ -800,6 +800,7 @@
       "watchlist.html": ["private","your watchlist"],
       "watchlists.html": ["stop","Financial Modeling Prep, Massive (Polygon), Yahoo Finance"],
       "wealth-plan.html": ["private","your plan"],
+      "weather.html": ["stop","Financial Modeling Prep"],
       "web/intel/index.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
       "who-buys.html": ["private","data licensed to you alone"],
       "why-cross-signal.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],

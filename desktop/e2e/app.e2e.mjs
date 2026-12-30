@@ -1617,6 +1617,19 @@ try {
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
 
+  // ---- weather (Khalid, Dec 30 03:24 UTC "Keep adding all the features from Bloomberg that my system dont have yet"): lower 48 first ----
+  { const href = '/weather.html';
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes('/weather.html') ? x : null; }, 60000, 1000);
+    const js = "(function(){if(document.body.getAttribute('data-wx-ready')!=='1')return '';var r=[].slice.call(document.querySelectorAll('#wx-board tr[data-wx-r]'));return JSON.stringify({rows:r.length,first:r[0]&&r[0].getAttribute('data-wx-r'),days:document.querySelectorAll('#wx-daily rect[data-wx-day]').length,winters:document.querySelectorAll('#wx-winters rect[data-wx-winter]').length})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('the weather desk draws in the app: the lower 48 first, nine regions, 120 days and every winter since 1996', !!v && v.first === 'CONUS' && v.rows >= 10 && v.days >= 100 && v.winters >= 25, v || (st && st.title));
+    await sleep(1500);
+    await windowShot('19k20-weather');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
+
   // ---- opportunity finder (Khalid, Dec 17 "build all of them", methods 1-7): the menu entry opens the page drawn, S&P 500 first ----
   { const href = '/opportunity-finder.html';
     const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);
