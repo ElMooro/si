@@ -1,0 +1,65 @@
+- `11:11:41` filings/?client_name=exxon%20mobil&filing_year=2025&page_size=25 -> 200 in 1.7s {'content-type': 'application/json'}
+- `11:11:41`   count 34, results 25, next True
+**Status:** success  
+**Duration:** 29.2s  
+**Finished:** 2026-12-30T11:12:08+00:00  
+
+## Log
+- `11:11:41`   fields ['affiliated_organizations', 'client', 'conviction_disclosures', 'dt_posted', 'expenses', 'expenses_method', 'expenses_method_display', 'filing_document_content_type', 'filing_document_url', 'filing_period', 'filing_period_display', 'filing_type', 'filing_type_display', 'filing_uuid', 'filing_year', 'foreign_entities', 'income', 'lobbying_activities', 'posted_by_name', 'registrant', 'registrant_address_1', 'registrant_address_2', 'registrant_city', 'registrant_country', 'registrant_different_address', 'registrant_ppb_country', 'registrant_state', 'registrant_zip', 'termination_date', 'url']
+- `11:11:41`   sample: type Q1 period first_quarter year 2025 income 30000.00 expenses None client EXXON MOBIL CORPORATION registrant PENN AVENUE PARTNERS
+- `11:11:41`    2025 first_quarter Q1 inc 30000.00 exp None reg PENN AVENUE PARTNERS
+- `11:11:41`    2025 first_quarter Q1 inc 50000.00 exp None reg EMPIRE CONSULTING GROUP
+- `11:11:41`    2025 first_quarter Q1 inc 30000.00 exp None reg VENTURE GOVERNMENT STRATEGIES, LLC (FKA HOBART HALLAWAY & QUAYLE VENTURES, LLC)
+- `11:11:41`    2025 first_quarter Q1 inc 30000.00 exp None reg CROSSROADS STRATEGIES, LLC
+- `11:11:41`    2025 first_quarter Q1 inc 50000.00 exp None reg AKIN GUMP STRAUSS HAUER & FELD
+- `11:11:41`    2025 first_quarter Q1 inc None exp 2780000.00 reg EXXON MOBIL CORP
+- `11:11:41`    2025 first_quarter Q1 inc 20000.00 exp None reg HARBINGER STRATEGIES, LLC
+- `11:11:41`    2025 second_quarter Q2 inc 30000.00 exp None reg PENN AVENUE PARTNERS
+- `11:11:41`    2025 second_quarter Q2 inc 50000.00 exp None reg EMPIRE CONSULTING GROUP
+- `11:11:41`    2025 second_quarter Q2 inc 30000.00 exp None reg CROSSROADS STRATEGIES, LLC
+- `11:11:41`    2025 second_quarter Q2 inc 30000.00 exp None reg VENTURE GOVERNMENT STRATEGIES, LLC (FKA HOBART HALLAWAY & QUAYLE VENTURES, LLC)
+- `11:11:41`    2025 second_quarter Q2 inc 50000.00 exp None reg AKIN GUMP STRAUSS HAUER & FELD
+- `11:11:41`    2025 second_quarter Q2 inc 20000.00 exp None reg HARBINGER STRATEGIES, LLC
+- `11:11:41`    2025 second_quarter Q2 inc None exp 1840000.00 reg EXXON MOBIL CORP
+- `11:11:41`    2025 second_quarter Q2 inc 30000.00 exp None reg MILLER & CHEVALIER CHARTERED
+- `11:11:41`    2025 third_quarter Q3 inc 20000.00 exp None reg MILLER & CHEVALIER CHARTERED
+- `11:11:41`    2025 third_quarter RR inc None exp None reg CM STRATEGIC, LLC
+- `11:11:41`    2025 third_quarter Q3 inc 50000.00 exp None reg EMPIRE CONSULTING GROUP
+- `11:11:41`    2025 third_quarter Q3 inc 30000.00 exp None reg PENN AVENUE PARTNERS
+- `11:11:41`    2025 third_quarter Q3 inc 30000.00 exp None reg CROSSROADS STRATEGIES, LLC
+- `11:11:41`    2025 third_quarter Q3 inc 50000.00 exp None reg AKIN GUMP STRAUSS HAUER & FELD
+- `11:11:41`    2025 third_quarter Q3 inc 30000.00 exp None reg VENTURE GOVERNMENT STRATEGIES, LLC (FKA HOBART HALLAWAY & QUAYLE VENTURES, LLC)
+- `11:11:41`    2025 third_quarter Q3 inc 10000.00 exp None reg CM STRATEGIC, LLC
+- `11:11:41`    2025 third_quarter Q3 inc None exp 1930000.00 reg EXXON MOBIL CORP
+- `11:11:41`    2025 third_quarter Q3 inc 20000.00 exp None reg HARBINGER STRATEGIES, LLC
+- `11:11:46` filings/?filing_year=2025&filing_period=third_quarter&page_size=25 -> 200 in 1.0s {'content-type': 'application/json'}
+- `11:11:46`   count 27020, results 25, next True
+- `11:11:46`   fields ['affiliated_organizations', 'client', 'conviction_disclosures', 'dt_posted', 'expenses', 'expenses_method', 'expenses_method_display', 'filing_document_content_type', 'filing_document_url', 'filing_period', 'filing_period_display', 'filing_type', 'filing_type_display', 'filing_uuid', 'filing_year', 'foreign_entities', 'income', 'lobbying_activities', 'posted_by_name', 'registrant', 'registrant_address_1', 'registrant_address_2', 'registrant_city', 'registrant_country', 'registrant_different_address', 'registrant_ppb_country', 'registrant_state', 'registrant_zip', 'termination_date', 'url']
+- `11:11:46`   sample: type RR period third_quarter year 2025 income None expenses None client FIRST TRUST CAPITAL PARTNERS registrant NOSSAMAN LLP
+- `11:11:51` filings/?filing_year=2025&filing_period=third_quarter&page_size=100 -> 200 in 1.0s {'content-type': 'application/json'}
+- `11:11:51`   count 27020, results 25, next True
+- `11:11:51`   fields ['affiliated_organizations', 'client', 'conviction_disclosures', 'dt_posted', 'expenses', 'expenses_method', 'expenses_method_display', 'filing_document_content_type', 'filing_document_url', 'filing_period', 'filing_period_display', 'filing_type', 'filing_type_display', 'filing_uuid', 'filing_year', 'foreign_entities', 'income', 'lobbying_activities', 'posted_by_name', 'registrant', 'registrant_address_1', 'registrant_address_2', 'registrant_city', 'registrant_country', 'registrant_different_address', 'registrant_ppb_country', 'registrant_state', 'registrant_zip', 'termination_date', 'url']
+- `11:11:51`   sample: type RR period third_quarter year 2025 income None expenses None client FIRST TRUST CAPITAL PARTNERS registrant NOSSAMAN LLP
+- `11:11:55` filings/?filing_year=1999&page_size=1 -> 200 in 0.4s {'content-type': 'application/json', 'content-length': '2536'}
+- `11:11:55`   count 31498, results 1, next True
+- `11:11:55`   fields ['affiliated_organizations', 'client', 'conviction_disclosures', 'dt_posted', 'expenses', 'expenses_method', 'expenses_method_display', 'filing_document_content_type', 'filing_document_url', 'filing_period', 'filing_period_display', 'filing_type', 'filing_type_display', 'filing_uuid', 'filing_year', 'foreign_entities', 'income', 'lobbying_activities', 'posted_by_name', 'registrant', 'registrant_address_1', 'registrant_address_2', 'registrant_city', 'registrant_country', 'registrant_different_address', 'registrant_ppb_country', 'registrant_state', 'registrant_zip', 'termination_date', 'url']
+- `11:11:55`   sample: type MM period mid_year year 1999 income None expenses None client AMERICAN FAMILY BUSINESS INST registrant CHURCHILL GROUP
+- `11:11:59` clients/?client_name=exxon&page_size=5 -> 200 in 0.2s {'content-type': 'application/json', 'content-length': '5478'}
+- `11:11:59`   count 56, results 5, next True
+- `11:11:59`   fields ['client_government_entity', 'client_id', 'client_self_select', 'country', 'country_display', 'effective_date', 'general_description', 'id', 'name', 'ppb_country', 'ppb_country_display', 'ppb_state', 'ppb_state_display', 'registrant', 'state', 'state_display', 'url']
+- `11:11:59`   sample: type None period None year None income None expenses None client None registrant CROSSROADS STRATEGIES, LLC
+- `11:11:59`    None None None inc None exp None reg CROSSROADS STRATEGIES, LLC
+- `11:11:59`    None None None inc None exp None reg HARBINGER STRATEGIES, LLC
+- `11:11:59`    None None None inc None exp None reg EMPIRE CONSULTING GROUP
+- `11:11:59`    None None None inc None exp None reg STEPTOE LLP
+- `11:11:59`    None None None inc None exp None reg RUBIN, TURNBULL & ASSOCIATES
+- `11:12:04` constants/filing/filingtypes/ -> 200 in 0.1s {'content-type': 'application/json', 'content-length': '2803'}
+- `11:12:04`   [{"value": "RR", "name": "Registration"}, {"value": "RA", "name": "Registration - Amendment"}, {"value": "Q1", "name": "1st Quarter - Report"}, {"value": "Q1Y", "name": "1st Quarter - Report (No Activity)"}, {"value": "1T", "name": "1st Quarter - Termination"}, {"value": "1TY", "name": "1st Quarter - Termination (No Activity)"}, {"value": "1A", "name": "1st Quarter - Amendment"}, {"value": "1AY", "name": "1st Quarter - Amendment (No Activity)"}, {"value": "1@", "name": "1st Quarter - Termination Amendment"}, {"value": "1@Y", "name": "1st Quarter - Termination Amendment (No Activity)"}, {"value
+- `11:12:08` https://disclosurespreview.house.gov/ld/ldxmlrelease/2025/3Q/ -> 500 {} b'The page cannot be displayed because an internal server error has occurred.'
+- `11:12:08` https://disclosurespreview.house.gov/?index=%22lobbying-disclosures%22 -> 500 {} b'The page cannot be displayed because an internal server error has occurred.'
+- `11:12:08` https://lda.gov/ -> 200 {'content-type': 'text/html; charset=utf-8', 'content-length': '16720'} b'\n<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta content="IE=edge" http-equiv="X-UA-Compatible">\n  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">\n\n  <title>Home | LDA.gov</title>\n  <link href="https://cdn.datatables.net/2.3.2/css/dataT'
+- `11:12:08` https://www.senate.gov/legislative/Public_Disclosure/LDA_reports.htm -> 200 {'content-type': 'text/html; charset=UTF-8', 'content-length': '71'} b'<META HTTP-EQUIV="REFRESH" CONTENT="0;URL=https://lda.senate.gov/" /> \n'
+- `11:12:08` dns lda.senate.gov -> [Errno -2] Name or service not known
+- `11:12:08` dns lda.gov -> 23.53.35.167
+- `11:12:08` dns www.lda.gov -> [Errno -2] Name or service not known
+- `11:12:08` ✅ probe done
