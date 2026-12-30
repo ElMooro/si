@@ -17,7 +17,7 @@ import time
 import cg_build as B
 
 ENGINE = "justhodl-cb-gold"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 SRC = "data/warm/natstats/ns-imf-money/series.json.gz"
 DOC = "data/cb-gold.json"

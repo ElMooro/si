@@ -1,4 +1,4 @@
-/* jh-cb-gold.js 1.0.0 - Central bank gold page (cb-gold.html): every central bank's gold from the IMF, monthly since 1950, in tonnes;
+/* jh-cb-gold.js 1.1.0 - Central bank gold page (cb-gold.html): every central bank's gold from the IMF, monthly since 1950, in tonnes;
    who bought and sold over the last year, gold's share of each country's reserves, world holdings with net buying each year, and a
    test of whether heavy central bank buying came before gold rising. Reads /data/cb-gold.json from justhodl-cb-gold. 2026-12-30. */
 (function (root) {
@@ -92,6 +92,22 @@
     return h + "</tbody></table><p class='cg-note'>Verdict: <b>" + esc(t.verdict) + "</b>. Heavy buying means central banks' net buying over the last 12 months was in the top fifth of all months up to then, so nothing later is used.</p>";
   }
 
+  /* 1.1.0: reserves without gold by country (US dollars), world and groups first, then the largest; and the fastest falls over 6 months */
+  function reservesHtml(doc) {
+    var rs = doc.reserves || {};
+    if (!rs.countries || !rs.countries.length) return "<p class='mut'>Reserves arrive with the next run.</p>";
+    function bn(v) { return v == null || !isFinite(v) ? "–" : "$" + (Math.abs(v) >= 100 ? Math.round(v).toLocaleString("en-US") : v.toFixed(1)) + "B"; }
+    function p1(v) { return v == null || !isFinite(v) ? "<span class='mut'>–</span>" : "<span class='" + (v > 0 ? "up" : v < 0 ? "dn" : "mut") + "'>" + (v > 0 ? "+" : "") + v.toFixed(1) + "%</span>"; }
+    var h = "<table class='cg-t' id='cg-res-t'><thead><tr><th class='l'>Country</th><th>Reserves without gold</th><th>Change, 1 month</th><th>Change, 12 months</th><th>6 months</th><th>12 months</th><th>5 years</th><th>Below 12-month high</th><th class='l'>Month</th></tr></thead><tbody>";
+    (rs.groups || []).concat(rs.countries).forEach(function (r) {
+      h += "<tr class='" + (r.group ? "bench" : "") + "' data-cg-r='" + esc(r.c) + "'><th class='l'>" + esc(r.n) + (r.falling ? " <span class='dn'>falling</span>" : "") + "</th><td>" + bn(r.bn) + "</td><td>" + bn(r.c1) + "</td><td>" + bn(r.c12) + "</td><td>" + p1(r.p6) + "</td><td>" + p1(r.p12) + "</td><td>" + p1(r.p60) + "</td><td>" + p1(r.dd) + "</td><td class='l mut'>" + esc(r.month) + "</td></tr>";
+    });
+    h += "</tbody></table>";
+    var f = (rs.falling || []).filter(function (r) { return r.p6 < 0; });
+    var fl = f.length ? f.map(function (r) { return "<div class='cg-bar sell' data-cg-rf='" + esc(r.c) + "'><span class='nm'>" + esc(r.n) + "</span><span class='bk'><i style='width:" + Math.min(100, Math.abs(r.p6) * 3).toFixed(0) + "%'></i></span><span class='vl'>" + r.p6.toFixed(1) + "%</span></div>"; }).join("") : "<p class='mut'>No country of $5B or more lost reserves over 6 months.</p>";
+    return "<h3>Falling fastest over 6 months <span class='mut'>countries holding $5B or more; a fall can mean selling dollars to hold up the currency</span></h3>" + fl + "<div class='cg-scroll' style='margin-top:10px'>" + h + "</div>";
+  }
+
   function mount(win) {
     var d = win.document, doc = null, pick = "G001";
     function $(id) { return d.getElementById(id); }
@@ -127,12 +143,13 @@
       $("cg-years").innerHTML = yearsSvg(j.world_years, wd("cg-years"));
       $("cg-co").innerHTML = countriesHtml(j);
       $("cg-test").innerHTML = testHtml(j);
+      if ($("cg-res")) $("cg-res").innerHTML = reservesHtml(j);
       drawOne();
       d.body.setAttribute("data-cg-ready", "1");
     }).catch(function (e) { d.body.setAttribute("data-cg-ready", "error"); $("cg-status").textContent = "Could not read the central bank gold book (" + (e && e.message || e) + ")."; });
   }
 
-  var api = { mount: mount, tiles: tiles, countriesHtml: countriesHtml, flowHtml: flowHtml, lineSvg: lineSvg, yearsSvg: yearsSvg, testHtml: testHtml };
+  var api = { mount: mount, reservesHtml: reservesHtml, tiles: tiles, countriesHtml: countriesHtml, flowHtml: flowHtml, lineSvg: lineSvg, yearsSvg: yearsSvg, testHtml: testHtml };
   if (typeof module === "object" && module.exports) module.exports = api;
   root.JHCbGold = api;
 })(typeof window !== "undefined" ? window : globalThis);

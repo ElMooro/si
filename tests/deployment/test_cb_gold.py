@@ -17,7 +17,7 @@ def text(*parts):
 
 def test_engine_tests_pass():
     run = subprocess.run([sys.executable, os.path.join(ENGINE, 'tests', 'run_tests.py')], capture_output=True, text=True, timeout=120)
-    assert run.returncode == 0 and 'ok 6 tests' in run.stdout, run.stdout[-600:] + run.stderr[-600:]
+    assert run.returncode == 0 and 'ok 7 tests' in run.stdout, run.stdout[-600:] + run.stderr[-600:]
 
 
 def test_it_reads_only_the_bank_and_starts_nothing():

@@ -43,9 +43,18 @@ test('lines, yearly bars and the test', () => {
   const t = G.testHtml(DOC); assert.match(t, /1976-08 to 2008-12/); assert.match(t, /held up in both periods/); assert.match(t, /\+9\.5%/);
 });
 
+test('reserves table and the fastest falls', () => {
+  const doc = Object.assign({}, DOC, { reserves: { groups: [{ c: 'G001', n: 'World', bn: 12000, c1: 10, c12: 300, p6: 1, p12: 2.5, p60: 8, dd: -0.5, month: '2026-10', group: true }],
+    countries: [{ c: 'CHN', n: 'China', bn: 3300, c1: 5, c12: 40, p6: 0.5, p12: 1.2, p60: 2, dd: -0.2, month: '2026-10' }, { c: 'TUR', n: 'Turkey', bn: 60, c1: -5, c12: -30, p6: -25, p12: -33, p60: -40, dd: -35, month: '2026-10', falling: true }],
+    falling: [{ c: 'TUR', n: 'Turkey', bn: 60, p6: -25 }] } });
+  const h = G.reservesHtml(doc);
+  assert.ok(h.indexOf("data-cg-r='G001'") < h.indexOf("data-cg-r='CHN'")); assert.match(h, /falling/); assert.match(h, /data-cg-rf='TUR'/); assert.match(h, /\$3,300B/);
+  assert.match(G.reservesHtml(DOC), /next run/);
+});
+
 test('the page and GO command are wired', () => {
   assert.match(PAGE, /<meta name="jh-primary-engine" content="justhodl-cb-gold">/);
-  for (const id of ['s-flows', 's-one', 's-years', 's-countries', 's-test', 's-method']) assert.ok(PAGE.includes('id="' + id + '"'), id);
+  for (const id of ['s-flows', 's-one', 's-years', 's-countries', 's-test', 's-reserves', 's-method']) assert.ok(PAGE.includes('id="' + id + '"'), id);
   assert.ok(PAGE.indexOf('jh-cb-gold.js') < PAGE.indexOf('jh-nav-drawer.js'));
   assert.match(GO, /id: "GOLDCB"[^\n]*href: "\/cb-gold\.html"/);
 });

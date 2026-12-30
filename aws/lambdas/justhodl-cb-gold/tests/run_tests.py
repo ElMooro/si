@@ -68,6 +68,15 @@ def test_build_world_first_and_read():
     assert doc["world_years"][0][0] == 1951 and "USA" in doc["lines"]
 
 
+def test_reserves_rows_and_falls():
+    ser = {m: 100e9 * (1 - 0.02 * i) if i >= 6 else 100e9 for i, m in enumerate(months("2025-01", "2026-10"))}
+    rows = B.reserve_rows({"TUR": ser, "G001": {"2026-10": 12000e9}}, {"TUR": "Turkey"})
+    t = [r for r in rows if r["c"] == "TUR"][0]
+    assert t["n"] == "Turkey" and t["falling"] and t["p6"] < -10 and t["dd"] < 0 and t["bn"] == round(ser["2026-10"] / 1e9, 1), t
+    w = [r for r in rows if r["c"] == "G001"][0]
+    assert w["group"] and w["n"] == "World"
+
+
 if __name__ == "__main__":
     n = 0
     for k, f in sorted(globals().items()):

@@ -163,6 +163,28 @@ def buy_test(world_oz, price):
     return out
 
 
+def reserve_rows(ex, names):
+    """reserves without gold (US dollars) by country: size, changes, fall from the 12-month high; largest first, groups apart"""
+    out = []
+    for cid, ser in ex.items():
+        if not ser:
+            continue
+        last = max(ser)
+        v = ser[last]
+        if v is None or v <= 0:
+            continue
+        def ch(n, pct=False):
+            p = at_or_before(ser, add_months(last, -n))
+            if p is None or p <= 0:
+                return None
+            return round((v / p - 1) * 100, 1) if pct else round((v - p) / 1e9, 1)
+        hi12 = max([x for m, x in ser.items() if m > add_months(last, -12)] or [v])
+        out.append({"c": cid, "n": names.get(cid) or GROUP_NAMES.get(cid) or cid, "month": last, "bn": round(v / 1e9, 1), "c1": ch(1), "c3": ch(3), "c12": ch(12),
+                    "p6": ch(6, True), "p12": ch(12, True), "p60": ch(60, True), "dd": round((v / hi12 - 1) * 100, 1) if hi12 else None,
+                    "falling": (ch(6, True) or 0) <= -10, "group": is_group(cid)})
+    return out
+
+
 def read_line(world, rows, buyers):
     if not world:
         return ""
@@ -187,8 +209,16 @@ def build(gold, mv, ex, today):
     sellers = sorted([r for r in recent if (r["c12"] or 0) < 0], key=lambda r: r["c12"])[:15]
     price = implied_price(gold, mv, ex)
     world_row = next((r for r in groups if r["c"] == "G001"), None)
+    names = {c: g["name"] for c, g in gold.items()}
+    res = reserve_rows(ex, names)
+    newest_res = max((r["month"] for r in res if not r["group"]), default=None)
+    res_c = sorted([r for r in res if not r["group"] and newest_res and r["month"] >= add_months(newest_res, -12)], key=lambda r: -r["bn"])
+    res_g = sorted([r for r in res if r["group"]], key=lambda r: (r["c"] != "G001", -r["bn"]))
+    res_fall = sorted([r for r in res_c if r["p6"] is not None and r["bn"] >= 5 and r["month"] >= add_months(newest_res, -3)], key=lambda r: r["p6"])[:12]
+    res_line = [[m, round(v / 1e9, 1)] for m, v in (ex.get("G001") or {}).items()]
     lines = {r["c"]: [[m, tonnes(v)] for m, v in gold[r["c"]]["oz"].items()] for r in countries[:40]}
     return {"today": today.isoformat(), "world": world_row, "groups": groups, "countries": countries, "buyers": buyers, "sellers": sellers,
             "world_line": [[m, tonnes(v)] for m, v in w_oz.items()], "world_years": yearly_net(w_oz), "lines": lines,
             "price": [[m, v] for m, v in price.items()], "test": buy_test(w_oz, price) if price else None,
+            "reserves": {"countries": res_c, "groups": res_g, "falling": res_fall, "world_line": res_line, "newest": newest_res},
             "read": read_line(world_row, countries, buyers), "rules": {"split": SPLIT, "oz_per_tonne": OZ_PER_TONNE}}
