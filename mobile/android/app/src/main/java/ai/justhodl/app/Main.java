@@ -32,7 +32,7 @@ import java.util.List;
 import org.json.JSONObject;
 
 /** The one window: the app's own screens in a view that can reach nothing but this app. */
-public final class Main extends Activity {
+public final class Main extends Activity implements Tube.Page {
     static volatile boolean up;
     WebView web;
     Tube tube;
@@ -63,11 +63,11 @@ public final class Main extends Activity {
         s.setTextZoom(100);
         s.setSupportMultipleWindows(false);
         s.setMediaPlaybackRequiresUserGesture(true);
-        web.setWebViewClient(new Screens());
+        screens = Update.screens(this);
+        web.setWebViewClient(new Screens(this, screens, this::recreate));
         web.addJavascriptInterface(new Bridge(this), "JHNative");
         bars(true);
         web.setOnApplyWindowInsetsListener((v, i) -> { room(i); return i; });
-        screens = Update.screens(this);
         web.loadUrl(App.HOME + "/index.html");
         came(getIntent());
         Watch.renew(this, false);
@@ -78,8 +78,8 @@ public final class Main extends Activity {
     }
 
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); came(i); }
-    @Override protected void onStart() { super.onStart(); up = true; }
-    @Override protected void onStop() { super.onStop(); up = false; tube.close(); if (!isChangingConfigurations()) Watch.renew(this, true); }
+    @Override protected void onStart() { super.onStart(); up = true; Behind.halt(); }
+    @Override protected void onStop() { super.onStop(); up = false; tube.close(); if (!isChangingConfigurations()) { Watch.renew(this, true); Behind.plan(this, 90000L); } }
     @Override protected void onResume() { super.onResume(); web.onResume(); }
     @Override protected void onPause() { web.onPause(); super.onPause(); }
     @Override protected void onDestroy() { tube.close(); ((ViewGroup) web.getParent()).removeView(web); web.destroy(); super.onDestroy(); }
@@ -107,11 +107,12 @@ public final class Main extends Activity {
     /** Something the phone has to say; json is a JSON value. Kept until the screens listen. */
     void say(String name, String json) { runOnUiThread(() -> { if (ready) tell(name, json); else waiting.add(new String[]{name, json}); }); }
     private void tell(String name, String json) { web.evaluateJavascript("window.__jhsay(" + JSONObject.quote(name) + "," + safe(json) + ")", null); }
-    void answer(int id, boolean ok, Object v) {
+    @Override public android.content.Context at() { return this; }
+    @Override public void answer(int id, boolean ok, Object v) {
         String j = v == null ? "null" : v instanceof String ? JSONObject.quote((String) v) : v.toString();
         runOnUiThread(() -> web.evaluateJavascript("window.__jhn(" + id + "," + ok + "," + safe(j) + ")", null));
     }
-    private static String safe(String j) { return j.replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"); }
+    static String safe(String j) { return j.replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"); }
 
     @SuppressWarnings("deprecation")
     void bars(boolean shown) {
@@ -149,7 +150,11 @@ public final class Main extends Activity {
         if (code == 5 && askedNotes > 0) { answer(askedNotes, true, r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED ? "granted" : "denied"); askedNotes = 0; }
     }
 
-    private final class Screens extends WebViewClient {
+    static final class Screens extends WebViewClient {
+        private final android.content.Context c;
+        private final File screens;
+        private final Runnable gone;
+        Screens(android.content.Context c, File screens, Runnable gone) { this.c = c; this.screens = screens; this.gone = gone; }
         private WebResourceResponse no(int status) { return new WebResourceResponse("text/plain", "utf-8", status, "No", Collections.singletonMap("Cache-Control", "no-store"), new java.io.ByteArrayInputStream(new byte[0])); }
 
         @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest q) {
@@ -165,7 +170,7 @@ public final class Main extends Activity {
             String n = path.substring(1);
             if (!n.matches("[A-Za-z0-9][A-Za-z0-9._-]*")) return no(404);
             try {
-                InputStream i = screens != null ? new FileInputStream(new File(screens, n)) : getAssets().open("ui/" + n);
+                InputStream i = screens != null ? new FileInputStream(new File(screens, n)) : c.getAssets().open("ui/" + n);
                 String t = n.endsWith(".html") ? "text/html" : n.endsWith(".js") ? "text/javascript" : n.endsWith(".css") ? "text/css" : n.endsWith(".woff2") ? "font/woff2" : "application/json";
                 return new WebResourceResponse(t, t.startsWith("font") ? null : "utf-8", 200, "OK", Collections.singletonMap("Cache-Control", "no-store"), i);
             } catch (IOException e) { return no(404); }
@@ -173,6 +178,6 @@ public final class Main extends Activity {
         @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest q) { return !q.getUrl().toString().startsWith(App.HOME + "/index.html"); }
 
         /** Android took the page's memory back: the window starts again where the screens were kept. */
-        @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { Log.w("JustHodl", "the page's process ended, crash " + d.didCrash()); recreate(); return true; }
+        @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { Log.w("JustHodl", "the page's process ended, crash " + d.didCrash()); gone.run(); return true; }
     }
 }

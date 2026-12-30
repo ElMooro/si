@@ -38,7 +38,7 @@ export async function token() {
   const r = await native('keyGet', { name: 'renew' });
   if (!r) return '';
   const a = await auth('token?grant_type=refresh_token', { refresh_token: r });
-  if (a.status === 400 || a.status === 401 || a.status === 403) { await out(); return ''; }
+  if (a.status === 400 || a.status === 401 || a.status === 403) { if (!window.__behind) await out(); return ''; }     // the page nobody sees signs nobody out: the app may just have renewed the key itself
   if (a.status !== 200) throw new Error('The sign-in service did not answer.');
   access = { token: a.body.access_token, until: Date.now() + (a.body.expires_in || 3600) * 1000 - 60000 };
   await native('keySet', { name: 'renew', value: a.body.refresh_token });

@@ -175,6 +175,22 @@ sh(`chmod 644 /data/local/tmp/*.html /data/local/tmp/*.json; run-as ${APP} mkdir
   const e = await p.evaluate(() => new Promise((ok) => { let got = null; window.__tube.list('PLmacromacro123', [], async (x) => { got = x; }).then((l) => ok({ first: got && got.items.length, all: l.items && l.items.length })); })); check(e.first > 0 && e.all === 3, 'the first rows of a list are handed over at once ' + JSON.stringify(e));
   const w = t('read', 'capt0000002'); await wait(300); sh('input keyevent 3'); const gone = await w.catch(() => ({ kind: 'stopped' })); await wait(1500); start(); await wait(2000); check(['stopped', undefined].includes(gone.kind), 'leaving the app ends the page: ' + (gone.kind || 'it was done before'));
 }
+// 5c2. the same while the app is closed and the screen is dark (Khalid, 2026-12-30): on the charger Android opens the reading page out of sight
+{
+  const pages = async () => { const v = await device.webView({ pkg: APP }); const x = await v.page(); return x.context().pages(); }, dark = () => /mWakefulness=(Asleep|Dozing)/.test(sh('dumpsys power | grep -m1 mWakefulness='));
+  await p.evaluate(() => localStorage.setItem('jh:tubeStay', 'true')); check(await call('behind', { on: true, data: true }) === true, 'the phone can go on while the app is closed');
+  sh('dumpsys battery set ac 1'); sh('dumpsys battery set status 2'); sh('dumpsys battery set level 90'); sh('input keyevent 3'); await wait(1500); sh('input keyevent 223'); await wait(1500); check(dark(), 'the screen is dark'); sh(`cmd jobscheduler run -f ${APP} 10`); await wait(5000);
+  const far = await until(async () => (await pages()).find((x) => /behind=1/.test(x.url())), 40000, 'the page out of sight');
+  if (far) {
+    const alive = (x) => x.evaluate(() => new Promise((ok) => { let n = 0; const t = performance.now(), f = () => { n++; if (performance.now() - t < 2000) requestAnimationFrame(f); }; requestAnimationFrame(f); setTimeout(() => ok({ hidden: document.hidden, frames: n, wide: innerWidth, high: innerHeight }), 2500); }));
+    const a = await alive(far); console.log('     out of sight: ' + JSON.stringify(a)); check(!a.hidden && a.frames > 5, 'the page out of sight is awake with the screen dark');
+    const t = (f, ...b) => far.evaluate(([g, c]) => window.__tube[g](...c), [f, b]), w = t('read', 'advt0000001'); await wait(2500); const yt = (await pages()).find((x) => /youtube\.com/.test(x.url())); if (yt) console.log('     its page of YouTube: ' + JSON.stringify(await alive(yt).catch((e) => e.message.slice(0, 80)))); console.log('     ' + JSON.stringify(await w).slice(0, 160));
+    const v = await t('read', 'capt0000001'), l = await t('list', '@fedguy', []); check(dark() && v.stage === 'done' && /Bank reserves/.test(JSON.stringify(v.segs)) && l.items?.length === 4, 'a video and a whole channel are read with the screen dark');
+  }
+  sh('input keyevent 224'); sh('wm dismiss-keyguard'); await wait(1000); start(); await wait(4000); check(!(await pages()).some((x) => /behind=1/.test(x.url())), 'opening the app ends it'); p = await page();
+  sh('input keyevent 3'); await wait(1500); check(/JOB #.*10:.*ai\.justhodl\.app\/\.Behind|\/10: .*Behind/.test(sh(`dumpsys jobscheduler | grep Behind || true`)), 'closing it plans the next round');
+  await p.evaluate(() => localStorage.removeItem('jh:tubeStay')); sh('dumpsys battery reset'); start(); await wait(2500); p = await page(); check(!crashes().length, 'nothing crashed ' + crashes().slice(0, 3).join(' | ').slice(0, 300));
+}
 adb('shell', `am start -W -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'https://youtu.be/capt0000001?si=x' -n ${APP}/.Main`); await wait(2500); check(top().includes('.Main') && !crashes().length, 'a link shared from another app opens this one'); shot('shared');
 
 // 5d. a newer version is offered on the first screen, although it was announced before any page listened (his phone, 2026-12-28)

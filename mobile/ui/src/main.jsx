@@ -77,4 +77,5 @@ const sides = () => { if (!last) return; const wide = innerWidth > innerHeight; 
 addEventListener('resize', sides);
 on('room', ({ top, bottom, keys }) => { last = { bottom }; sides(); const s = document.documentElement.style; s.setProperty('--st', top + 'px'); s.setProperty('--sb', bottom + 'px'); s.setProperty('--kb', Math.max(0, keys - bottom) + 'px'); const f = document.activeElement; if (keys && f && /INPUT|TEXTAREA/.test(f.tagName)) setTimeout(() => f.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60); });
 document.addEventListener('contextmenu', (e) => { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
-render(<App />, document.getElementById('app'));
+// the reading page of the closed app (Behind.java) shows nothing and does one thing
+if (window.__behind) { if (owns()) readVideos(); else native('behind', { again: 12 * 3600e3 }).catch(() => {}); } else render(<App />, document.getElementById('app'));

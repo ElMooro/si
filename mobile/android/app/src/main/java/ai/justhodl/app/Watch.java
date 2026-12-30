@@ -65,6 +65,7 @@ public final class Watch extends JobService {
 
     @Override public boolean onStartJob(JobParameters p) {
         run = new Thread(() -> {
+            if (p.getJobId() == DAY) Behind.still(this);
             if (p.getJobId() != JOB) { Update.quietly(this); jobFinished(p, false); return; }
             try { prices(this); } catch (Exception e) { Log.w("JustHodl", "prices: " + e); }
             try { feed(this); } catch (Exception e) { Log.w("JustHodl", "feed: " + e); }

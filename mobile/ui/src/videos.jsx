@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { Empty, Icon, Sec, Skel, page, toast } from './lib/ui.jsx';
 import { native, buzz } from './lib/native.js';
 import { useSignal, useStore } from './lib/store.js';
-import { HERE, able, ask, at, find, fresh, look, shared } from './lib/reader.js';
+import { HERE, able, ask, at, find, fresh, look, plan, shared } from './lib/reader.js';
 import { about, checked, clock, doing, idOf, link, listIdOf, nameOf, waits, aroundOf, pieces, whole } from './lib/video.js';
 import { Playlists } from './playlists.jsx';
 import { Newer } from './newer.jsx';
@@ -24,11 +24,11 @@ function One({ id }) {
 }
 // what this phone does by itself while the app is open
 function Here() {
-  const [ok, set] = useState(false), [o, keep] = useStore('tube', {}), now = useSignal(at); useEffect(() => { able().then(set); }, []);
-  if (!ok) return null; const c = { ...HERE, ...o }, flip = (k) => { buzz('tick'); keep({ ...c, [k]: !c[k] }); setTimeout(look, 50); };
+  const [ok, set] = useState(false), [away, can] = useState(false), [o, keep] = useStore('tube', {}), now = useSignal(at); useEffect(() => { able().then(set); plan().then(can); }, []);
+  if (!ok) return null; const c = { ...HERE, ...o }, flip = (k) => { buzz('tick'); keep({ ...c, [k]: !c[k] }); setTimeout(() => { plan(); look(); }, 50); };
   const T = ({ k, t, s }) => <button class="row" role="switch" aria-checked={!!c[k]} onClick={() => flip(k)}><span class={'tick' + (c[k] ? ' on' : '')} aria-hidden="true" /><div class="m"><b>{t}</b><small class="wrap">{s}</small></div></button>;
   return <Sec title="On this phone">{now ? <p class="mut" role="status" style="margin-bottom:12px">Reading {now.title === 'a video' || now.title === 'a list of videos' ? now.title : `“${now.title}”`} now.</p> : null}
-    <div class="card"><T k="on" t="Write videos out here" s="While JustHodl is open on the screen. Videos without captions are left for your computer." />{c.on ? <><T k="data" t="Channels and playlists on mobile data too" s="Otherwise they wait for Wi-Fi. A link you add yourself always works." /><T k="awake" t="Keep the screen on" s="So it goes on by itself while the phone lies there. Best on the charger." /></> : null}</div></Sec>;
+    <div class="card"><T k="on" t="Write videos out here" s="While JustHodl is open on the screen. Videos without captions are left for your computer." />{c.on ? <>{away ? <T k="behind" t="Go on while JustHodl is closed" s="A few minutes at a time while the phone charges on Wi-Fi, also with the screen off. Nothing runs on the battery alone." /> : null}<T k="data" t="Channels and playlists on mobile data too" s="Otherwise they wait for Wi-Fi. A link you add yourself always works." /><T k="awake" t="Keep the screen on" s="So it goes on by itself while the phone lies there. Best on the charger." /></> : null}</div></Sec>;
 }
 const NONE = 'YouTube shows no channel or public playlist with this name. Try it as it is written on YouTube, or paste its link.';
 function Which({ f, take, close }) {

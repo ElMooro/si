@@ -42,23 +42,7 @@ final class Bridge {
 
     private Object go(int id, String what, JSONObject a) throws Exception {
         switch (what) {
-            case "info": return new JSONObject().put("version", BuildConfig.VERSION_NAME).put("code", BuildConfig.VERSION_CODE).put("sdk", Build.VERSION.SDK_INT).put("device", Build.MODEL);
-            case "keyGet": return Keys.get("js." + a.getString("name"));
-            case "keySet": {
-                Keys.set("js." + a.getString("name"), a.optString("value"));
-                if ("floor".equals(a.getString("name"))) { Keys.set("floor", a.optString("value")); Watch.plan(m); }
-                return true;
-            }
-            case "post": {
-                try {
-                    Reads.Answer r = Reads.post(a.getString("url"), a.optString("method", "POST"), a.optJSONObject("headers") == null ? new JSONObject() : a.getJSONObject("headers"), a.optString("body"));
-                    if (a.getString("url").equals(App.SITE + "/_door/out")) Keys.set("door", "");
-                    return new JSONObject().put("status", r.status).put("body", new String(r.body, StandardCharsets.UTF_8));
-                } catch (IOException e) {
-                    if (String.valueOf(e.getMessage()).startsWith("not an address")) throw e;
-                    return new JSONObject().put("status", 0).put("body", "");
-                }
-            }
+            case "info": case "keyGet": case "keySet": case "post": return plain(m, what, a);
             case "buzz": {
                 boolean ok = "ok".equals(a.optString("kind"));
                 m.runOnUiThread(() -> m.web.performHapticFeedback(ok ? (Build.VERSION.SDK_INT >= 30 ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.VIRTUAL_KEY) : HapticFeedbackConstants.CLOCK_TICK));
@@ -80,21 +64,8 @@ final class Bridge {
                 m.runOnUiThread(() -> { m.setRequestedOrientation(w ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT); m.bars(!w); });
                 return true;
             }
-            case "tube": {                                                                      // a page of YouTube behind the screens (Tube.java)
-                String todo = a.getString("do");
-                m.runOnUiThread(() -> {
-                    try {
-                        switch (todo) {
-                            case "open": m.tube.open(a.getString("url")); m.answer(id, true, true); return;
-                            case "js": m.tube.js(id, a.getString("code")); return;
-                            case "close": m.tube.close(); m.answer(id, true, true); return;
-                            case "awake": if (a.optBoolean("on")) m.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else m.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); m.answer(id, true, true); return;
-                            default: m.answer(id, true, new JSONObject().put("metered", m.tube.metered()));
-                        }
-                    } catch (Exception e) { m.answer(id, false, String.valueOf(e.getMessage())); }
-                });
-                return LATER;
-            }
+            case "tube": m.runOnUiThread(() -> tube(m, m.tube, id, a, m.getWindow())); return LATER;     // a page of YouTube behind the screens (Tube.java)
+            case "behind": Behind.choose(m, a.optBoolean("on"), a.optBoolean("data")); return true;      // the same while the app is closed (Behind.java)
             case "ready": m.ready(); return true;
             case "leave": m.runOnUiThread(() -> m.moveTaskToBack(true)); return true;
             case "update": {
@@ -104,6 +75,42 @@ final class Bridge {
             }
             default: throw new IOException("This needs a newer version of the app.");
         }
+    }
+
+    /** What the reading page may ask for with and without the app's window. */
+    static Object plain(android.content.Context m, String what, JSONObject a) throws Exception {
+        switch (what) {
+            case "info": return new JSONObject().put("version", BuildConfig.VERSION_NAME).put("code", BuildConfig.VERSION_CODE).put("sdk", Build.VERSION.SDK_INT).put("device", Build.MODEL);
+            case "keyGet": return Keys.get("js." + a.getString("name"));
+            case "keySet": {
+                Keys.set("js." + a.getString("name"), a.optString("value"));
+                if ("floor".equals(a.getString("name"))) { Keys.set("floor", a.optString("value")); Watch.plan(m); }
+                return true;
+            }
+            case "post": {
+                try {
+                    Reads.Answer r = Reads.post(a.getString("url"), a.optString("method", "POST"), a.optJSONObject("headers") == null ? new JSONObject() : a.getJSONObject("headers"), a.optString("body"));
+                    if (a.getString("url").equals(App.SITE + "/_door/out")) Keys.set("door", "");
+                    return new JSONObject().put("status", r.status).put("body", new String(r.body, StandardCharsets.UTF_8));
+                } catch (IOException e) {
+                    if (String.valueOf(e.getMessage()).startsWith("not an address")) throw e;
+                    return new JSONObject().put("status", 0).put("body", "");
+                }
+            }
+            default: throw new IOException("This needs a newer version of the app.");
+        }
+    }
+    static void tube(Tube.Page m, Tube t, int id, JSONObject a, android.view.Window w) {
+        String todo = a.optString("do");
+        try {
+            switch (todo) {
+                case "open": t.open(a.getString("url")); m.answer(id, true, true); return;
+                case "js": t.js(id, a.getString("code")); return;
+                case "close": t.close(); m.answer(id, true, true); return;
+                case "awake": if (w == null) { m.answer(id, true, true); return; } if (a.optBoolean("on")) w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else w.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); m.answer(id, true, true); return;
+                default: m.answer(id, true, new JSONObject().put("metered", t.metered()));
+            }
+        } catch (Exception e) { m.answer(id, false, String.valueOf(e.getMessage())); }
     }
 
     /** A page that is not ours opens in the phone's own browser, as a tab over the app. */
