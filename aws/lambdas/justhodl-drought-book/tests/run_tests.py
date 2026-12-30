@@ -63,7 +63,7 @@ def test_build_orders_and_reads():
     assert doc["national"]["n"] == "Lower 48 states" and doc["states"][0]["s"] == "WY", doc["states"][0]
     assert [b["b"] for b in doc["belts"]] == ["corn", "soybeans", "wheat", "cattle"]
     assert doc["years"][0]["y"] == 2000 and doc["years"][1]["chg"] is not None
-    assert "lower 48" in doc["read"] and "driest" in doc["read"], doc["read"]
+    assert "lower 48" in doc["read"] and "Driest farm belt" in doc["read"], doc["read"]
     assert len(doc["series"]["d1"]["w"]) == 1400
 
 

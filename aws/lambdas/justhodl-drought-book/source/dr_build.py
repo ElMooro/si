@@ -180,7 +180,7 @@ def read_line(nat_row, belt_rows):
     s = "%.0f%% of the lower 48 is in drought (D1 or worse), %s on a year; %.1f%% is extreme or exceptional." % (
         nat_row["d1"], ("%+.0f points" % nat_row["c52"]) if nat_row.get("c52") is not None else "change unknown", nat_row["d3"])
     if worst:
-        s += " Of the farm belts, %s is driest: %.0f%% in drought." % (worst["name"].lower(), worst["d1"])
+        s += " Driest farm belt: %s, %.0f%% in drought." % (worst["name"].lower(), worst["d1"])
     return s
 
 

@@ -22,7 +22,7 @@ import urllib.request
 import dr_build as B
 
 ENGINE = "justhodl-drought-book"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/drought-book.json"
 STATE = "data/drought-book/_state.json"

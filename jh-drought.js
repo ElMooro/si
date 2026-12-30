@@ -152,7 +152,7 @@
       doc = j;
       var nat = j.national || {};
       $("dr-status").textContent = "Drought Monitor week of " + (j.as_of || "?") + " · weekly since " + (j.first_week || "2000") + " · built " + String(j.generated_at || "").slice(0, 16).replace("T", " ") + " UTC";
-      $("dr-read").textContent = (j.read || "") + (nat.pct != null ? " That is more than in " + ord(nat.pct) + " percent of weeks since 2000." : "");
+      $("dr-read").textContent = (j.read || "") + (nat.pct != null ? " That is drier than " + Math.round(nat.pct) + "% of weeks since 2000." : "");
       $("dr-map").innerHTML = mapSvg(j, Math.max(340, Math.min(900, $("dr-map").clientWidth || 760)));
       $("dr-belts").innerHTML = beltsHtml(j);
       $("dr-states").innerHTML = statesHtml(j);
