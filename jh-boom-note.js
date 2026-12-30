@@ -1,4 +1,4 @@
-/* jh-boom-note.js 1.1.1 (2026-12-30) jh-reskin-skip - one line on the pages that pick stocks and funds: which names shown there sit in industries with the
+/* jh-boom-note.js 1.1.2 (2026-12-30) jh-reskin-skip - one line on the pages that pick stocks and funds: which names shown there sit in industries with the
  * worst and the best signs today (scripts/boom_signs, data/boom-signs/stocks.json). Khalid, 2026-12-30: "engines and pages that would give us and edge and
  * intel to predict which stocks would.boom". It reads the page and changes none of its numbers. The warning side is the one that held up in the test. */
 (function (root) {
@@ -15,8 +15,8 @@
   /* the tickers a page shows: links to a chart, and cells that hold nothing but a ticker */
   function names(doc) {
     var seen = {}, out = [], put = function (t, sure) { t = String(t || "").trim().toUpperCase(); if (/^[A-Z][A-Z.\-]{0,5}$/.test(t) && !seen[t] && (sure || !WORDS[t])) { seen[t] = 1; out.push(t); } };
-    [].forEach.call(doc.querySelectorAll("a[href*='chart.html?'],a[href*='why.html?']"), function (a) { if (a.closest && a.closest("#jh-boom-note")) return; var m = /[?&](?:s|t|symbol|ticker)=([A-Za-z.\-]{1,6})(?:&|#|$)/.exec(a.getAttribute("href") || ""); if (m) put(m[1], true); });
-    [].forEach.call(doc.querySelectorAll("tr[data-s],tr[data-sym]"), function (e) { put(e.getAttribute("data-s") || e.getAttribute("data-sym"), true); });
+    [].forEach.call(doc.querySelectorAll("a[href*='chart.html?'],a[href*='why.html?'],a[href*='buy-check.html?']"), function (a) { if (a.closest && a.closest("#jh-boom-note")) return; var m = /[?&](?:s|t|symbol|ticker)=([A-Za-z.\-]{1,6})(?:&|#|$)/.exec(a.getAttribute("href") || ""); if (m) put(m[1], true); });
+    [].forEach.call(doc.querySelectorAll("tr[data-s],tr[data-sym],tr[data-t]"), function (e) { put(e.getAttribute("data-s") || e.getAttribute("data-sym") || e.getAttribute("data-t"), true); });
     [].forEach.call(doc.querySelectorAll("td,td b,td strong,th[scope=row],.tk,[data-t],[data-sym],[data-ticker]"), function (e) {
       var x = e.children.length ? "" : (e.textContent || "").trim(), a = e.getAttribute("data-t") || e.getAttribute("data-sym") || e.getAttribute("data-ticker");
       if (a && a === x) put(a, true); else if (x.length > 1 && x.length < 7 && x === x.toUpperCase()) put(x, false);
@@ -53,7 +53,7 @@
       root.setTimeout(go, 1200);
     }, function () {});
   }
-  var api = { version: "1.1.1", of: of, names: names, html: html, sum: sum, pages: PAGES, raw: RAW };
+  var api = { version: "1.1.2", of: of, names: names, html: html, sum: sum, pages: PAGES, raw: RAW };
   root.JHBoomNote = api;
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
   if (root.document.readyState === "loading") root.document.addEventListener("DOMContentLoaded", start); else start();

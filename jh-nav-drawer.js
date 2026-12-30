@@ -70,7 +70,7 @@
     }
     /* Industry signs on the pages that pick stocks (Khalid 2026-12-30: "give us and edge and intel to predict which stocks would.boom"): jh-boom-note.js */
     if (!window.JHBoomNote && /^\/(pick-models|asset-picker|best-trades|katlin|fortress|buy-check|buy-screener|opportunity-finder|investor-styles|leaders|explosive|theme-heat|who-buys|industry-cycle|port-cargo|manufacturing|commodity-monitor|import-canary|korea-trade|grid-queue)(\.html)?$/.test(location.pathname)) {
-      var _bn = document.createElement("script"); _bn.src = "/jh-boom-note.js?v=20261230c"; _bn.defer = true;
+      var _bn = document.createElement("script"); _bn.src = "/jh-boom-note.js?v=20261230d"; _bn.defer = true;
       (document.head || document.documentElement).appendChild(_bn);
     }
     /* Post a chart to X (Khalid 2026-12-24: "a feature of you can view and post charts on x"): jh-post-x.js puts its button in the top bar */
