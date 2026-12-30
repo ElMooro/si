@@ -33,16 +33,16 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
       - name: Look at the page
-        if: contains(fromJSON('["look", "live", "cloud"]'), github.event.inputs.job)
+        if: contains(fromJSON('["look", "live", "cloud", "dividends"]'), github.event.inputs.job)
         run: |
           pip install -q requests
-          case "$JOB" in live) N=ops_19644_season_live;; cloud) N=ops_19642_season_first_light;; *) N=ops_19643_season_preview;; esac
+          case "$JOB" in live) N=ops_19644_season_live;; dividends) N=ops_19645_season_dividends;; cloud) N=ops_19642_season_first_light;; *) N=ops_19643_season_preview;; esac
           python3 aws/ops/STAGED/$N.py || E=1
           cat aws/ops/reports/latest/${N}_sealed.md 2>/dev/null || true
           exit ${E:-0}
         env:
           JOB: ${{ github.event.inputs.job }}
-      - if: github.event.inputs.job != 'look' && github.event.inputs.job != 'live' && github.event.inputs.job != 'cloud'
+      - if: github.event.inputs.job != 'look' && github.event.inputs.job != 'live' && github.event.inputs.job != 'cloud' && github.event.inputs.job != 'dividends'
         run: python3 scripts/season/record.py "$JOB"
         env:
           JOB: ${{ github.event.inputs.job || 'record' }}
