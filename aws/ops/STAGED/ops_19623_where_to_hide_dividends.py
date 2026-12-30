@@ -74,7 +74,7 @@ def main():
         off = [(t, [z for z in v if abs(z[1][0] - z[2][0]) > .6]) for t, v in good]
         off = [(t, z) for t, z in off if z]
         r.log("read %d, failed %d, with a figure more than 0.6 points off: %d, with three or more: %d" % (len(good), len(out) - len(good), len(off), len([1 for _t, z in off if len(z) >= 3])))
-        (ROOT / "aws/ops/reports/latest/ops_19623_sealed.md").write_text(seal(base64.b64encode(gzip.compress(json.dumps({"docs": {"off": off, "cols": every["cols"], "bad": [x for x in out if isinstance(x[1], str)][:20]}, "shots": {}}).encode())).decode(), CERT))
+        (ROOT / "aws/ops/reports/latest/ops_19623_sealed.md").write_text(seal(base64.b64encode(gzip.compress(json.dumps({"docs": {"off": off, "cols": every["cols"], "late": [(t, v[-1]) for t, v in good if v and v[-1][0] == cs[-1]["id"]], "bad": [x for x in out if isinstance(x[1], str)][:20]}, "shots": {}}).encode())).decode(), CERT))
 
 
 if __name__ == "__main__":
