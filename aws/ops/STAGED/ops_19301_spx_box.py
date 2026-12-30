@@ -55,8 +55,8 @@ PANE = """(i) => { const p = document.querySelector(".osc[data-oid='" + i + "']"
 MENU = """() => { const m = document.getElementById('jhsp-menu'); if (!m) return null; const b = m.getBoundingClientRect();
   return {on: m.classList.contains('on'), labs: [...m.querySelectorAll('.lab span:first-child')].map(x => x.textContent), rows: [...m.querySelectorAll('button.go')].map(x => [x.dataset.id, x.querySelector('.nm').textContent, x.querySelector('.v').textContent, x.querySelector('.y').textContent, !!x.querySelector('.hot')]),
   l: b.left, r: b.right, t: b.top, b: b.bottom, vw: innerWidth, vh: innerHeight, over: m.scrollWidth - m.clientWidth}; }"""
-BAR = """() => { const t = document.getElementById('tfbar'), i = document.getElementById('btn-ind'), s = document.getElementById('btn-spx'); if (!t || !i || !s) return null; const last = t.lastElementChild;
-  return {h: t.offsetHeight, ind: i.offsetTop, spx: s.offsetTop, last: last.offsetTop, tops: [...new Set([...t.children].filter(x => x.offsetParent).map(x => x.offsetTop))], right: s.getBoundingClientRect().right, next: s.nextElementSibling && s.nextElementSibling.id}; }"""
+BAR = """() => { const t = document.getElementById('tfbar'), i = document.getElementById('btn-ind'), s = document.getElementById('btn-spx'); if (!t || !i || !s) return null; 
+  return {h: t.offsetHeight, ind: i.offsetTop, spx: s.offsetTop, without: (() => { s.style.display = 'none'; const x = t.offsetHeight; s.style.display = ''; return x; })(), prev: s.previousElementSibling && s.previousElementSibling.id, tops: [...new Set([...t.children].filter(x => x.offsetParent).map(x => x.offsetTop))], right: s.getBoundingClientRect().right, next: s.nextElementSibling && s.nextElementSibling.id}; }"""
 
 with report("ops_19301_spx_box") as r:
     fails, shots, notes = [], {}, []
@@ -140,7 +140,7 @@ with report("ops_19301_spx_box") as r:
                 bar()
                 b = safe_eval(page, BAR) or {}
                 notes.append([name, "bar", b])
-                check(b and b.get("ind") == b.get("spx"), "%s: the button stands on the same line as Indicators %s" % (name, b))
+                check(b and b.get("prev") == "btn-khalid" and b.get("h") == b.get("without") and (phone or b.get("ind") == b.get("spx")), "%s: the button stands after Khalid and adds no line to the top bar %s" % (name, b))
                 press("#btn-spx")
                 m = {}
                 for _ in range(80):
@@ -153,6 +153,8 @@ with report("ops_19301_spx_box") as r:
                 check(m.get("on") and len(m.get("labs") or []) == 6 and len(rows) == len(IDS) + 13, "%s: the box opens with %d indicators in %d groups" % (name, len(rows), len(m.get("labs") or [])))
                 miss = [i for i in IDS if not rows.get(i) or rows[i][2] in ("…", "not read", "–", "")]
                 check(not miss, "%s: today's reading beside every one of the box's own %d %s" % (name, len(IDS), miss))
+                full = safe_eval(page, "() => { const o = window.JHSpx.data('spdd'); return o ? new Date(o.first * 1000).toISOString().slice(0, 10) : ''; }")
+                check(str(full).startswith("1927"), "%s: the S&P 500's fall from its high is measured since 1927 (%s)" % (name, full))
                 check(m.get("l", -1) >= 0 and m.get("r", 9999) <= m.get("vw", 0) + 1 and m.get("b", 9999) <= m.get("vh", 0) + 1 and m.get("over", 9) <= 1, "%s: the box fits the screen" % name)
                 shot("menu-top")
                 safe_eval(page, "() => { const m = document.getElementById('jhsp-menu'); m.scrollTop = m.scrollHeight; return 1; }")
