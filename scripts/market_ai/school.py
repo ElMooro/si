@@ -51,6 +51,7 @@ GRADES, STATE, FIRST, PAST = S.PRIV + "school/grades.json", S.PRIV + "school/sta
 ORDER = S.PRIV + "school/order.npz"                       # daily.py leaves the order of the markets here
 HANDED = "/tmp/market_ai_gathered.pkl"                    # and today's readings here, on the same machine only
 BUDGET = 6 * 60 if "brief" in sys.argv else int(os.environ.get("SCHOOL_MINUTES", "22")) * 60
+SETTLE = 6                                                # days in which a grade follows a close that was still being settled
 LIVE = 40                                                 # graded days a change needs beside the method in use before it may replace it
 AGAIN = 120                                               # days until a change that didn't help may be tried again
 T0, W = time.time(), {}
@@ -176,12 +177,14 @@ def predict(st, cur, rec, raws, first, as_of, now):
 
 
 def grade_all(st, done, day):
-    """every open prediction whose day has come, checked against what happened -> the new rows."""
+    """every open prediction whose day has come, checked against what happened -> the new rows. For a few days a grade is checked again,
+    because a close read in the evening (gold, oil, the dollar, Bitcoin) can still be settled a little higher or lower."""
     by = {t["id"]: t for t in W["ts"]}
     fresh = []
     for key in sorted(k for k in S.names(S.PRIV + "school/calls/") if k.endswith(".json")):
         a = key.rsplit("/", 1)[1][:-5]
-        if a in st["closed"]:
+        again = [k for k, r in done.items() if k.startswith(a + "|") and Q.dn(day) - Q.dn(r["to"]) <= SETTLE]
+        if a in st["closed"] and not again:
             continue
         d = S.get(key, S.PRIVATE)
         i = int(np.searchsorted(W["days"], Q.dn(a)))
@@ -190,15 +193,28 @@ def grade_all(st, done, day):
         left = 0
         for c in d["calls"]:
             k = "%s|%s" % (a, c["id"])
-            if k in done or c["id"] not in by:
+            if c["id"] not in by or (k in done and k not in again):
                 continue
             g = MS.grade(by[c["id"]], i, c)
+            if k in done:
+                r = done[k]
+                if g and (g["x"] != r["x"] or g["y"] != r["y"]):
+                    was = MS.right(r)
+                    r.update(y=g["y"], x=g["x"], z=g["z"])
+                    if MS.right(r) != was:                         # the settled close is on the other side: its miss goes, or a new one is explained
+                        st["misses"] = [m for m in st["misses"] if (m["id"], m["made"]) != (c["id"], a)]
+                        fresh.append((c, r))
+                    else:
+                        for m in st["misses"]:
+                            if (m["id"], m["made"]) == (c["id"], a):
+                                m.update(x=g["x"], z=g["z"])
+                continue
             if g is None:
                 left += 1
                 continue
             done[k] = dict(g, as_of=a, on=day, h=c["h"], subject=c["subject"], tr=c.get("trial") or {})
             fresh.append((c, done[k]))
-        if not left:
+        if not left and a not in st["closed"]:
             st["closed"].append(a)
     return fresh
 

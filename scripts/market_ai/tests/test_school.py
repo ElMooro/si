@@ -98,6 +98,21 @@ class School(unittest.TestCase):
             self.assertEqual(Z.grade_all(self.st, done, "2026-01-06"), [])      # graded once
             ask = Z.explain(self.st, done, fresh, self.cur, "2026-01-05")
             self.assertEqual(len(ask), 2)
+            t, k = next(t for t in Z.W["ts"] if t["id"] == "vix_day"), a + "|vix_day"
+            real, near = MS.grade, Q.ds(Q.dn(done[k]["to"]) + 2)
+            settled = lambda move: mock.patch.object(Z.MS, "grade", lambda u, i, c: dict(real(u, i, c), **move) if u is t else real(u, i, c))  # noqa: E731
+            with settled({"x": .5}):                                        # the close was settled later: the grade follows, once, only for a few days
+                self.assertEqual(Z.grade_all(self.st, done, "2026-06-05"), [])
+                self.assertNotEqual(done[k]["x"], .5)
+                self.assertEqual(Z.grade_all(self.st, done, near), [])
+                self.assertEqual((done[k]["x"], [m["x"] for m in self.st["misses"] if m["id"] == "vix_day"]), (.5, [.5]))
+            with settled({"y": 1 - done[k]["y"]}):                          # on the other side: it was right after all, so its miss goes
+                self.assertEqual(len(Z.grade_all(self.st, done, near)), 1)
+                self.assertEqual([m["id"] for m in self.st["misses"]], ["up_SPY_week"])
+            again = Z.grade_all(self.st, done, near)
+            self.assertEqual(len(again), 1)
+            Z.explain(self.st, done, again, self.cur, near)
+            self.assertEqual(len(self.st["misses"]), 2)
             for m in self.st["misses"]:
                 self.assertIn(m["verdict"], (MS.UNLUCKY, MS.WRONG, MS.RARE, MS.GUESS))
                 self.assertTrue(m["why"] and m["change"])
