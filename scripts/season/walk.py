@@ -109,7 +109,7 @@ def walk(R, member, sp, months, first, buckets=BUCKETS, min_years=MIN_YEARS):
 
 def table(out, field, a="0000", b="9999"):
     F = {m: x for m, *x in field if a <= m <= b}
-    rows = [{"bucket": "all names", "months": len(F), "names": round(np.mean([x[0] for x in F.values()]), 0), "avg": round(100 * np.mean([x[1] for x in F.values()]), 2), "up": round(100 * np.mean([x[2] for x in F.values()]), 1)}]
+    rows = [{"bucket": "all names", "months": len(F), "names": int(np.mean([x[0] for x in F.values()])), "avg": round(100 * float(np.mean([x[1] for x in F.values()])), 2), "up": round(100 * float(np.mean([x[2] for x in F.values()])), 1)}]
     for k, v in out.items():
         v = [x for x in v if a <= x[0] <= b]
         if not v:

@@ -5,7 +5,7 @@ import re
 
 import sn_core as C
 
-RULE = (2.0, 1.0)              # a season held up when its t over all years is 2 or more and 1 or more in each half (scripts/season/walk.py)
+RULE = (0.0, 1.3)              # held up: 1.3 or more in each half of its years (about 1 in 10 by luck, each); set on 2008-2016, checked on 2017 on (scripts/season/)
 SHARDS = 48
 SP = "S&P 500"
 GEARED = re.compile(r"\b(-?\d(\.\d+)?x|ultrapro|ultrashort|inverse|leveraged|bull|bear)\b|\bultra\b(?![\s-]*short)|\bproshares\b[\s-]*short\b(?![\s-]*term)|\bvix\b|\bshort (bitcoin|ether|qqq|s&p|dow|russell)", re.I)
