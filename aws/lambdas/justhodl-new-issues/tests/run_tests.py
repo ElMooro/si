@@ -34,6 +34,8 @@ def t_part_and_weeks():
     rows = list(B.idx_rows(IDX))
     p = B.quarter_part(rows, keep_from="2026-05-01")
     assert p["w"]["320193"] == {"2026-05-04": 2}
+    assert p["last"] == "2026-05-06"
+    assert B.days_after("2026-12-10", date(2026, 12, 15)) == ["2026-12-11", "2026-12-14", "2026-12-15"]
     assert [r["path"] for r in p["recent"]] == ["edgar/data/320193/0001193125-26-111111.txt"]
     wk = B.merged_weeks([p], {"320193", "789019"})
     assert wk == [["2025-05-05", 1, 1], ["2026-05-04", 2, 1]], wk
@@ -53,6 +55,13 @@ def t_sheet():
 def t_money_words():
     t = B.term_sheet("<p>$2.5 billion aggregate principal amount of 5.125% Senior Notes due 2034, T+95 bps</p>")
     assert t["amount"] == 2.5e9 and t["spread_bp"] == 95 and t["tranches"][0]["due"] == 2034
+
+
+def t_make_whole_is_not_the_spread():
+    t = B.term_sheet("<p>$1,000,000,000 4.500% Notes due 2034</p><p>Make-Whole Call: T+15 bps</p><p>Benchmark Treasury: 4.25% due 2034, spread T+85 bps</p>")
+    assert t["spread_bp"] == 85, t
+    t = B.term_sheet("<p>$600,000,000 5.000% Notes due 2031</p><p>Spread to Benchmark Treasury: +92 basis points</p><p>Optional Redemption: T+15 bps</p>")
+    assert t["spread_bp"] == 92, t
 
 
 def t_issuer_filter():

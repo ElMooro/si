@@ -21,18 +21,22 @@ import gzip
 import json
 import os
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
 import ni_build as B
 
 ENGINE = "justhodl-new-issues"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/new-issues.json"
 STATE = "new-issues-bank/v1/_state.json"
 PART = "new-issues-bank/v1/q/%s.json.gz"
 SHEET = "new-issues-bank/v1/sheet/%s.json"
+DAY = "new-issues-bank/v1/day/%s.json.gz"
+PART_V = 2                     # raise when quarter_part() keeps more, so banked quarters are read again
+PARSER = 2                     # raise when term_sheet() reads differently, so kept sheets are read again
 IDX_PREFIX = "data/warm/edgar-filings/full-index/"
 JSON_PREFIX = "data/warm/edgar-filings/"
 FIRST_YEAR = 2006
@@ -166,9 +170,9 @@ def run(event=None, context=None, log=print):
     read_now, failed = [], []
     for q in sorted(src, reverse=True):
         rec = src[q]
-        if (seen.get(q) or {}).get("etag") == rec["etag"] and q not in recent_q:
-            continue
-        if (seen.get(q) or {}).get("etag") == rec["etag"] and q in recent_q and (seen.get(q) or {}).get("keep_from") == keep_from:
+        old = seen.get(q) or {}
+        same = old.get("etag") == rec["etag"] and old.get("v") == PART_V
+        if same and (q not in recent_q or old.get("keep_from") == keep_from):
             continue
         if time.time() - t0 > budget * 0.5:
             break
@@ -178,7 +182,7 @@ def run(event=None, context=None, log=print):
             part = B.quarter_part(rows, keep_from=keep_from if q in recent_q else None)
             del raw
             put_json(client, PART % q, part)
-            seen[q] = {"etag": rec["etag"], "kind": rec["kind"], "filers": len(part["w"]), "keep_from": keep_from if q in recent_q else None,
+            seen[q] = {"etag": rec["etag"], "v": PART_V, "kind": rec["kind"], "filers": len(part["w"]), "keep_from": keep_from if q in recent_q else None,
                        "read_at": now.isoformat(timespec="seconds")}
             read_now.append(q)
         except Exception as e:  # noqa: BLE001
@@ -188,20 +192,44 @@ def run(event=None, context=None, log=print):
     log("quarters: %d listed, %d read now, %d failed" % (len(src), len(read_now), len(failed)))
 
     parts = [p for p in (get_json(client, PART % q) for q in sorted(seen) if q in src) if p]
+    # SEC's daily index fills the days after the newest banked filing (the bank can run behind)
+    last = max([p.get("last") or "" for p in parts] or [""])
+    day_parts = []
+    for d in B.days_after(last, today):
+        cached = get_json(client, DAY % d)
+        if cached is None or (not cached.get("final") and d >= (today - timedelta(days=3)).isoformat()):
+            try:
+                q = (int(d[5:7]) - 1) // 3 + 1
+                txt = sec_text("edgar/daily-index/%s/QTR%d/master.%s.idx" % (d[:4], q, d.replace("-", "")))
+                cached = B.quarter_part(B.idx_rows(txt), keep_from=keep_from)
+                cached["final"] = d < (today - timedelta(days=1)).isoformat()
+                put_json(client, DAY % d, cached)
+                time.sleep(0.25)
+            except urllib.error.HTTPError as e:
+                if e.code not in (403, 404):
+                    log("daily index %s: %s" % (d, e))
+                cached = None
+            except Exception as e:  # noqa: BLE001
+                log("daily index %s: %s" % (d, str(e)[:120]))
+                cached = None
+        if cached:
+            day_parts.append(cached)
+    log("daily index: banked filings end %s, %d later days read" % (last or "?", len(day_parts)))
+    parts += day_parts
     recent = [r for p in parts for r in (p.get("recent") or []) if r["date"] >= keep_from and r["cik"] in info]
     recent.sort(key=lambda r: r["date"], reverse=True)
     parsed, fetched, sheet_fail = {}, 0, 0
     for r in recent:
         acc = r["path"].rsplit("/", 1)[-1].replace(".txt", "")
         cached = get_json(client, SHEET % acc)
-        if cached is not None:
+        if cached is not None and cached.get("parser") == PARSER:
             parsed[r["path"]] = cached.get("sheet")
             continue
         if fetched >= MAX_SHEETS or time.time() - t0 > budget * 0.85:
             continue
         try:
             sheet = B.term_sheet(sec_text(r["path"]))
-            put_json(client, SHEET % acc, {"path": r["path"], "sheet": sheet, "read_at": now.isoformat(timespec="seconds")}, gz=False, max_age=0)
+            put_json(client, SHEET % acc, {"path": r["path"], "sheet": sheet, "parser": PARSER, "read_at": now.isoformat(timespec="seconds")}, gz=False, max_age=0)
             parsed[r["path"]] = sheet
         except Exception as e:  # noqa: BLE001
             sheet_fail += 1
@@ -223,7 +251,7 @@ def run(event=None, context=None, log=print):
         "sectors": {"weeks": sec_weeks, "rows": sectors},
         "issuers": {"cols": ["t", "name", "sector", "filings_365d"], "rows": B.top_issuers(parts, info, today)[:60]},
         "coverage": {"members_kept": len(info), "financials_left_out": skipped, "quarters_listed": len(src), "quarters_read": len([q for q in seen if q in src]),
-                     "read_now": read_now, "failed": failed, "recent_fwps": len(recent), "sheets_read": len([p for p in parsed.values() if p]),
+                     "read_now": read_now, "failed": failed, "recent_fwps": len(recent), "banked_through": last or None, "daily_days": len(day_parts), "sheets_read": len([p for p in parsed.values() if p]),
                      "sheets_waiting": max(0, len(recent) - len(parsed))},
         "source": SOURCE,
         "method": ["A filing is a free writing prospectus (FWP), most often the pricing term sheet of a bond deal, or a 424B2 prospectus supplement; each counts once in the week it was filed.",

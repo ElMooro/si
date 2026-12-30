@@ -48,18 +48,33 @@ def json_rows(doc):
 
 
 def quarter_part(rows, keep_from=None):
-    """one quarter's bond-deal filings -> {"w": {cik: {week: n}}, "recent": [rows on or after keep_from]}"""
-    w, recent = {}, []
+    """one quarter's (or one day's) bond-deal filings -> {"w": {cik: {week: n}}, "recent": [FWP rows on or after keep_from], "last": newest date}"""
+    w, recent, last = {}, [], ""
     for r in rows:
         c, d = r["cik"], r["date"]
         if not c or len(d) != 10:
             continue
+        if d > last:
+            last = d
         k = week_of(d)
         cw = w.setdefault(c, {})
         cw[k] = cw.get(k, 0) + 1
         if keep_from and d >= keep_from and r["form"] == "FWP":
             recent.append(r)
-    return {"w": w, "recent": recent}
+    return {"w": w, "recent": recent, "last": last}
+
+
+def days_after(last, today):
+    """weekdays after the newest banked filing date up to today, for SEC's daily index"""
+    out = []
+    if not last:
+        return out
+    d = date.fromisoformat(last) + timedelta(days=1)
+    while d <= today:
+        if d.weekday() < 5:
+            out.append(d.isoformat())
+        d += timedelta(days=1)
+    return out[-40:]
 
 
 def merged_weeks(parts, ciks, since="2006-01-02"):
@@ -142,6 +157,20 @@ RATINGS = re.compile(r"(?:expected\s+)?ratings?\s*(?:\([^)]{0,40}\))?\s*\**\s*[:
 GRADE = re.compile(r"(?<![A-Za-z])(Aaa|Aa[123]|Baa[123]|Ba[123]|Caa[123]|A[123]|B[123]|AAA|AA[+-]?|BBB[+-]?|BB[+-]?|CCC[+-]?|A[+-]?|B[+-]?)(?![A-Za-z0-9])")
 
 
+CALL_WORDS = re.compile(r"make[- ]whole|redemption|redeem|call", re.I)
+
+
+def spread_of(text):
+    """the new notes' spread over the benchmark Treasury; a 'T+10 bps' inside a make-whole call clause is not the pricing spread"""
+    m = SPREAD2.search(text)
+    if m:
+        return int(m.group(1))
+    for m in SPREAD.finditer(text):
+        if not CALL_WORDS.search(text[max(0, m.start() - 45):m.start()]):
+            return int(m.group(1))
+    return None
+
+
 def ratings_of(text):
     """the grades on a term sheet's ratings line, e.g. 'A2 / A / A+'; None when the sheet gives none"""
     m = RATINGS.search(text)
@@ -191,8 +220,7 @@ def term_sheet(text):
         seen.add((c, d))
         tranches.append({"coupon": float(c), "due": int(d)})
     out = {"amount": amount_of(head), "tranches": tranches[:8], "floating": bool(FLOAT.search(head))}
-    m = SPREAD.search(head) or SPREAD2.search(head)
-    out["spread_bp"] = int(m.group(1)) if m else None
+    out["spread_bp"] = spread_of(head)
     m = YIELD.search(head)
     out["yield"] = float(m.group(1)) if m else None
     out["ratings"] = ratings_of(head)
