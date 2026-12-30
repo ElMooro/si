@@ -720,6 +720,7 @@
       "rv-iv-scanner.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
       "scorecard.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
       "screener/index.html": ["stop","Financial Modeling Prep, Massive (Polygon), Yahoo Finance"],
+      "season.html": ["stop","Financial Modeling Prep"],
       "sec-filings.html": ["stop","TradingView"],
       "sector-emergence.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
       "sector-flow.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],

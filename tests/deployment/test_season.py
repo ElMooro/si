@@ -44,3 +44,11 @@ def test_schedule_matches_the_manifest():
     rows = [x for x in json.loads(text('config', 'schedule-manifest.json'))['schedules'] if x['name'] == sch['schedule_name']]
     assert len(rows) == 1 and rows[0]['expr'] == sch['cron'] and rows[0]['state'] == 'ENABLED'
     assert rows[0]['targets'][0]['arn'].endswith(':function:justhodl-season')
+
+
+def test_page_icon_and_go_command_are_wired():
+    page = text('season.html')
+    assert 'data-jh-own-order="1"' in page and '/jh-season.js' in page and 'content="justhodl-season"' in page
+    a, b = text('jh-tool-cats.js'), text('desktop', 'src', 'shared', 'toolcats.js')
+    assert a == b and '"t-season"' in a
+    assert 'id: "SEASON"' in text('jh-chart-bbgo.js') and '/season.html' in text('desktop', 'registry.json')

@@ -42,6 +42,7 @@
     cycle: '<path d="M2.5 15.5C5 4.5 8.6 4.5 12 12s7 7.5 9.5-3.5"/><path d="M2.5 20.5h19" stroke-dasharray="2 2.4"/><circle cx="7.2" cy="7.1" r="1.7"/><circle cx="16.7" cy="17" r="1.7"/>',
     ways: '<path d="M3 12h5.5c4 0 3.5-7 8.5-7h3.5M8.5 12c4 0 3.5 7 8.5 7h3.5M8.5 12h12"/><path d="M18 2.6L20.6 5 18 7.4M18 9.6l2.6 2.4-2.6 2.4M18 16.6l2.6 2.4-2.6 2.4"/>',
     hide: '<path d="M12 2.8v2.4M3.500 13.200a8.500 8 0 0 1 17 0z"/><path d="M12 13.200v5.600a2.200 2.200 0 0 1-4.400 0"/><path d="M9 13.200c0-3.800 1.200-6.500 3-8 1.800 1.500 3 4.200 3 8"/>',
+    season: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.800v2.800M12 18.400v2.800M2.800 12h2.800M18.400 12h2.800M5.500 5.500l2 2M16.500 16.500l2 2M18.500 5.500l-2 2M7.500 16.500l-2 2"/>',
     star: '<path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.5l6-.8z"/>',
     fedbuy: '<path d="M3 9l9-5.5L21 9z"/><path d="M5.5 9v6M9.5 9v3M14.5 9v3M18.5 9v6"/><path d="M12 14v7M8.8 17.9l3.2 3.2 3.2-3.2"/>',
     repo: '<path d="M4 9a8.5 8.5 0 0 1 15-1.5M20 15a8.5 8.5 0 0 1-15 1.5"/><path d="M19.5 3.5v4.2h-4.2M4.5 20.5v-4.2h4.2"/><path d="M14.2 10c-.4-.8-1.2-1.2-2.2-1.2-1.3 0-2.2.6-2.2 1.6 0 2.2 4.4 1 4.4 3.2 0 1-.9 1.6-2.2 1.6-1 0-1.8-.4-2.2-1.2M12 7.4v9.2"/>',
@@ -389,6 +390,21 @@
         ["/where-to-hide.html#s-past", "Who hid best each time"],
         ["/drawdowns.html", "Drawdowns of every asset"],
         ["/fortress.html", "Fortress: stocks that hold on bad days"]] },
+    /* Khalid, 2026-12-30 17:17 UTC: "another engine and page called season which tracks stocks and etfs seasonality and how much they
+       pump or dump during that season". */
+    { id: "t-season", label: "Season", icon: "season", rgb: "255,176,240", top: true,
+      tip: "When in the year each stock and ETF tends to pump or dump, by how much, and how often it really did",
+      note: "Pump seasons of stocks repeat a little. Dump seasons and ETF seasons did not repeat in the test.",
+      links: [
+        ["/season.html", "In season now and next"],
+        ["/season.html#s-pump", "Pump season: biggest usual gains"],
+        ["/season.html#s-dump", "Dump season: biggest usual falls"],
+        ["/season.html#s-year", "The year at a glance"],
+        ["/season.html#s-one", "One stock or ETF, year by year"],
+        ["/season.html#s-test", "Do seasons repeat?"],
+        ["/season.html#s-live", "The live record"],
+        ["/flow-dates.html", "Quarter-end and expiry days"],
+        ["/commodity-monitor.html#s-season", "Commodity seasons"]] },
     /* Khalid, 2026-12-27 17:47 UTC: "it should learn how to be my personal assistant sitting in justhodl app so i can ask it questions
        or ask it to go research something for me or do projects for me". */
     { id: "t-assist", label: "My assistant", icon: "assist", rgb: "0,208,255", under: "home",

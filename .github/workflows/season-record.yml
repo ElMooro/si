@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       job:
-        description: 'record (default), study (prints the wide table of rules, writes nothing) or engine (the engine itself, from the repository)'
+        description: 'record (default), study (prints the wide table of rules, writes nothing) engine (the engine itself, from the repository) or look (only pictures of the page, sealed)'
         default: record
 permissions:
   contents: read
@@ -32,6 +32,14 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
-      - run: python3 scripts/season/record.py "$JOB"
+      - name: Look at the page
+        if: github.event.inputs.job == 'look'
+        run: |
+          pip install -q requests
+          python3 aws/ops/STAGED/ops_19643_season_preview.py
+          cat aws/ops/reports/latest/ops_19643_season_preview.md
+          cat aws/ops/reports/latest/ops_19643_season_preview_sealed.md
+      - if: github.event.inputs.job != 'look'
+        run: python3 scripts/season/record.py "$JOB"
         env:
           JOB: ${{ github.event.inputs.job || 'record' }}
