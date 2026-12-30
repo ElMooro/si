@@ -27,7 +27,7 @@ import study as Y  # noqa: E402
 import words as T_  # noqa: E402
 from industries import HIRE, MAP  # noqa: E402
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 OUT = "data/boom-signs"
 COST = .0025
 BIG = 2000                # companies worth $2 billion or more
@@ -90,6 +90,19 @@ def signs_table(T, X, ret, sp, M, kept):
 
 def spread_doc(o):
     return {k: ({y: lst(v) for y, v in x.items()} if k == "by" else r3(x)) for k, x in o.items()}
+
+
+def warned(I, R, sp, ok, m, h=6, low=.2):
+    """stocks of the industries with the worst fifth of the scores against the others: how much less they made over the next six months, how sure
+    that is, and how many of 100 fell 15 points or more behind the S&P 500"""
+    F = K.after(R, h)
+    ahead = F - np.array([np.prod(1 + sp[t + 1:t + 1 + h]) - 1 if t + h < len(sp) else np.nan for t in range(len(sp))])
+    use = ok & np.isfinite(ahead) & np.isfinite(I)
+    bad, rest = use & (I < low), use & (I >= low)
+    d = np.array([ahead[bad[:, t], t].mean() - ahead[rest[:, t], t].mean() if m[t] and bad[:, t].any() and rest[:, t].any() else np.nan for t in range(I.shape[1])])
+    a, t = Y.nw(d, h - 1)
+    share = lambda q: r3((ahead[q & m] <= -.15).mean())  # noqa: E731
+    return {"gap": r3(a), "t": r3(t, 1), "behind": share(bad), "rest": share(rest)}
 
 
 def main(log=print):
@@ -163,6 +176,7 @@ def main(log=print):
     era = np.array([m >= "2011-01" for m in M[:n]])
     stest["tenths"] = [lst(v) for v in K.parts(st[:, :n], F12, sp12, era, ok[:, :n])]
     rec["stocks"] = stest
+    rec["warning"] = {e: warned(ind[:, :n], Rs[:, :n], sp[:n], ok[:, :n], m) for e, m in (("then", (np.array(M[:n]) >= "2003-01") & ~era), ("since", era))}
     log("stocks tested, %.0f s" % (time.time() - t0))
 
     # ---- metals
@@ -274,11 +288,19 @@ def main(log=print):
     for x in doc["test"]["stocks"].values():
         for v in x.values():
             v.pop("by", None)
+    # ---- every stock and fund by its industry, for the pages and engines that pick stocks
+    place = {x["n"]: q for q, x in enumerate(rows)}
+    trade = (Mc[:, -1] >= 300) & np.isfinite(Rs[:, -1])
+    small = {"schema": 1, "as_of": doc["as_of"], "generated_at": doc["generated_at"], "industries": [[x["n"], x["s"], x["was"][1]] for x in rows], "t": {tick[i]: place[old[g[i]]] for i in np.nonzero(trade)[0] if old[g[i]] in place},
+             "funds": {}, "test": rec["warning"]}
+    for x in rows:
+        if x["etf"]:
+            small["funds"].setdefault(x["etf"], []).append(place[x["n"]])
     n0 = M.index("2000-01")
     cum = lambda a: np.cumsum(np.log1p(np.nan_to_num(a)), 0)  # noqa: E731
     lead = 100 * np.exp(cum(ret) - cum(sp)[:, None])
     hist = {"months": M[n0:], "sp": lst(100 * np.exp(cum(sp))[n0:], 1), "i": {x["n"]: {"s": [round(100 * float(v)) if math.isfinite(v) else None for v in IR[n0:, at[x["n"]]]], "l": lst(100 * lead[n0:, at[x["n"]]] / lead[n0, at[x["n"]]], 1)} for x in rows}}
-    sizes = {k: publish(k, v) for k, v in ((OUT + ".json", doc), (OUT + "/record.json", rec), (OUT + "/history.json", hist), (OUT + "/metals.json", dict(mhist, series=shist)))}
+    sizes = {k: publish(k, v) for k, v in ((OUT + ".json", doc), (OUT + "/record.json", rec), (OUT + "/stocks.json", small), (OUT + "/history.json", hist), (OUT + "/metals.json", dict(mhist, series=shist)))}
     log("written %s, %.0f s" % (", ".join("%s %d KB" % (k, v / 1000) for k, v in sizes.items()), time.time() - t0))
     return doc, rec
 

@@ -15,6 +15,7 @@ Reads only what the system already publishes or keeps (no paid source is added):
   * data/pick-models.json + /monthly-top.json, data/regime-board/{history,picks}.json, data/theme-heat.json + /history.json,
     data/combined-score.json + /history.json, data/regime-verdict.json + /history.json, data/decision-desk.json,
     data/buy-check.json + /screener.json, data/sell-signals.json, data/earnings.json
+  * data/boom-signs/stocks.json (industry booms and busts): a caution beside a pick whose industry has some of the worst signs
   * private banks, read only: risk-engine-bank/v1, asset-picker-bank/pm, asset-performance-bank/v2 (dividend-adjusted closes)
   * the picks' own daily closes through the site's data proxy (the bars chart.html draws); the 3-month bill from FRED
 
@@ -41,11 +42,12 @@ import time
 import urllib.parse
 import urllib.request
 
+import boom_signs_read
 import bt_build as B
 import bt_core as C
 
 ENGINE = "justhodl-best-trades"
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/best-trades.json"
 HIST = "data/best-trades/history.json"
@@ -237,6 +239,9 @@ def run(event=None, context=None, log=print):
     inp["sell"] = {r["t"]: r for r in (got.get("sell") or {}).get("rows") or [] if isinstance(r, dict) and r.get("t")}
     inp["bc_rows"] = {r["sym"]: {"pass": sum(1 for v in r["ok"].values() if v), "of": sum(1 for v in r["ok"].values() if v is not None)}
                       for r in (got.get("screener") or {}).get("rows") or [] if isinstance(r.get("ok"), dict)}
+    signs = boom_signs_read.load(client, BUCKET)
+    inp["signs"] = {r["t"]: {"read": boom_signs_read.of(signs, r["t"]), "against": boom_signs_read.warning(signs, r["t"])} for r in rows if boom_signs_read.of(signs, r["t"])}
+    log("industry signs: %s" % ("read for %d of %d picks" % (len(inp["signs"]), len(rows)) if signs else "not there or too old"))
     inp["earn"] = {}
     for r in (got.get("earn") or {}).get("upcoming") or []:
         inp["earn"].setdefault(r.get("t"), r.get("date"))

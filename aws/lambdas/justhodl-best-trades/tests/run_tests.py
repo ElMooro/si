@@ -6,7 +6,7 @@ import random
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "source"))
+sys.path[:0] = [os.path.join(HERE, "..", "source"), os.path.join(HERE, "..", "..", "..", "shared")]
 import bt_build as B  # noqa: E402
 import bt_core as C  # noqa: E402
 import lambda_function as LF  # noqa: E402
@@ -257,6 +257,31 @@ def it_refuses_to_publish_without_its_inputs():
         assert "regime-verdict" in str(e)
     else:
         raise AssertionError("published without the market regime")
+
+
+@test
+def a_pick_in_a_badly_scored_industry_is_told_and_nothing_else_changes():
+    import boom_signs_read as Q
+    d = {"industries": [["Steel", 91, 88], ["Gold", 3, 21], ["Silver", 1, 39]], "t": {"AAA": 0, "BBB": 1}, "funds": {"GDX": [1, 2]}, "test": {"since": {"gap": -0.021, "t": -2.4}}}
+    assert Q.of(d, "AAA") == {"industry": "Steel", "score": 91, "was": 88, "read": "boom"} and Q.warning(d, "AAA") is None
+    assert Q.warning(d, "BBB") == "Its industry, Gold, has some of the worst signs of all (3 of 100). Since 2011 stocks of such industries did 2.1 points worse over six months."
+    assert Q.of(d, "GDX")["score"] == 2 and Q.of(d, "ZZZ") is None and Q.of(None, "AAA") is None
+    d["test"]["since"]["t"] = -1.2
+    assert Q.warning(d, "BBB").endswith("(3 of 100).")          # luck is not told as a fact
+    rows = B.attach([{"t": t, "list": "vmq", "against": []} for t in ("AAA", "BBB", "ZZZ")], {"signs": {t: {"read": Q.of(d, t), "against": Q.warning(d, t)} for t in ("AAA", "BBB")}})
+    assert [len(r["against"]) for r in rows] == [0, 1, 0] and "industry_signs" not in rows[2] and rows[0]["industry_signs"]["score"] == 91
+
+    class S3:
+        def get_object(self, Bucket, Key):
+            import io
+            assert Key == Q.KEY
+            return {"Body": io.BytesIO(json.dumps(dict(d, generated_at=self.at)).encode())}
+    from datetime import datetime, timezone
+    c, now = S3(), datetime(2026, 12, 30, tzinfo=timezone.utc)
+    c.at = "2026-12-29T12:00:00Z"
+    assert Q.load(c, now=now)
+    c.at = "2026-12-20T12:00:00Z"
+    assert Q.load(c, now=now) is None and Q.load(None, now=now) is None
 
 
 if __name__ == "__main__":

@@ -431,6 +431,11 @@ def attach(rows, inp):
         q = bc.get(r["t"])
         if q:
             r["checklist"] = q
+        g = (inp.get("signs") or {}).get(r["t"])                                      # the industry booms and busts scores: the warning side held up in their test
+        if g:
+            r["industry_signs"] = g["read"]
+            if g.get("against"):
+                r["against"].append(g["against"])
         if earn.get(r["t"]):
             r["earnings"] = earn[r["t"]]
         r["spark"] = (inp.get("spark") or {}).get(r["t"])

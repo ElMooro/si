@@ -307,6 +307,15 @@ def ways(d):
     return rec("passed" if ok else "none", "%d of %d ways of picking five markets a month beat holding the S&P 500 after 2011 by more than luck." % (len(ok), len(rs)), None, "numbers")
 
 
+def boomsigns(d):
+    """Booms and busts ahead: the ten best-scored industries after costs against the S&P 500, 2011 on; the bad side is told beside it"""
+    b, w = get(d, "own.since.best") or {}, get(d, "own.since.worst") or {}
+    if not (num(b.get("year")) and num(b.get("sp")) and num(w.get("year"))):
+        return None
+    t = "The ten best-scored industries made %.1f%% a year after costs since 2011 against %.1f%% for the S&P 500; the ten worst made %.1f%%." % (100 * b["year"], 100 * b["sp"], 100 * w["year"])
+    return rec("passed" if b["year"] > b["sp"] else "none", t, None, "numbers", b.get("t"))
+
+
 def explosive(d):
     """Most explosive: owning the wildest tenth of stocks for a year, against the S&P 500, 2011 on. That wild names stay wild is a fact about them, no edge"""
     t = get(d, "persistence.stock.top.late") or {}
@@ -566,6 +575,7 @@ FC, DDUE, VB = "data/futures-curves.json", "data/debt-due.json", "data/value-ban
 WB = "data/who-buys.json"
 WI = "data/ways-in.json"
 XP = "data/explosive/record.json"
+BS = "data/boom-signs/record.json"
 FD = "data/flow-dates.json"
 
 
@@ -608,6 +618,7 @@ def tools():
         T("theme", "Hottest themes", "Picks", "/theme-heat.html", "data/theme-heat.json", path_verdict("record.verdict", None, theme_cmp, "record.judged.t"), links=["/theme-heat.html#s-map", "/theme-heat.html#s-etfs", "/theme-heat.html#s-stocks", "/theme-heat.html#s-record", "/theme-heat.html#s-today"], does="the five themes gaining the most"),
         T("best", "Best trades", "Picks", "/best-trades.html", "data/best-trades.json", best_trades, does="one short list from the proven pickers"),
         T("ways", "Ways to invest: market lists", "Picks", "/ways-in.html", WI, ways, links=["/ways-in.html#s-scan", "/ways-in.html#s-board", "/ways-in.html#s-record"], does="every way into a market, the best one, and where markets stand"),
+        T("boomsigns", "Booms and busts ahead: industries", "Picks", "/boom-signs.html", BS, boomsigns, links=["/boom-signs.html#s-all", "/boom-signs.html#s-stocks", "/boom-signs.html#s-test"], does="scores every industry on orders, prices, room, customers and sales"),
         T("explosive", "Most explosive stocks", "Picks", "/explosive.html", XP, explosive, links=["/explosive.html#s-list", "/explosive.html#s-moving", "/explosive.html#s-test"], does="names whose pumps and dumps run the furthest"),
         T("finder", "Opportunity finder", "Picks", "/opportunity-finder.html", OF, finder, links=["/opportunity-finder.html#s-now", "/opportunity-finder.html#s-methods"], does="big upside, small downside setups"),
         T("rb_assets", "Regime board: asset classes", "Picks", "/regime-board.html", "data/regime-board.json", edge_level("edge.assets", "words"), links=["/regime-board.html#s-test"], does="best assets for today's regime"),
