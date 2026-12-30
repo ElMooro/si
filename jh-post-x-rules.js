@@ -769,6 +769,7 @@
       "targets.html": ["stop","Financial Modeling Prep, TradingView"],
       "tax-plan.html": ["private","your plan"],
       "term-premium.html": ["ok","Federal Reserve Bank of New York"],
+      "theme-heat.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
       "theme-tiers.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
       "themes.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
       "theses.html": ["stop","Financial Modeling Prep, Massive (Polygon), Yahoo Finance"],
