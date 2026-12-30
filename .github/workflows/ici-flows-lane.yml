@@ -27,7 +27,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python3 -m pip install -q boto3 playwright
+      - run: python3 -m pip install -q boto3 playwright xlrd openpyxl
       - name: Browser
         run: google-chrome --version || python3 -m playwright install chromium --with-deps
       - name: Lane boundary tests (no network, no AWS)
@@ -43,3 +43,6 @@ jobs:
           aws-region: ${{ secrets.AWS_REGION }}
       - name: Acquire the releases, publish the native packet, extend the desk feed
         run: python3 aws/ops/checks/run_ici_flows_lane.py
+      - name: Money market funds, the workbook, the monthly release and the yearly tables (private bank of justhodl-money-fund-flows)
+        if: always() && !cancelled()
+        run: python3 aws/ops/checks/ici_money_funds.py
