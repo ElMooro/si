@@ -1,0 +1,157 @@
+# Metal by metal
+
+**Status:** success  
+**Duration:** 7.4s  
+**Finished:** 2026-12-30T21:24:52+00:00  
+
+## Log
+- `21:24:51` Steel: users seen 96%; biggest: Iron and steel mills and ferroallo 12%, Motor vehicle metal stamping 7%, Plate work and fabricated structur 6%, Steel product manufacturing from p 6%, Ornamental and architectural metal 4%, Oil and gas extraction 3%
+- `21:24:51` Iron ore: users seen 96%; biggest: Iron and steel mills and ferroallo 12%, Motor vehicle metal stamping 7%, Plate work and fabricated structur 6%, Steel product manufacturing from p 6%, Ornamental and architectural metal 4%, Oil and gas extraction 3%
+- `21:24:51` Copper: users seen 81%; biggest: Copper rolling, drawing, extruding 13%, Communication and energy wire and  11%, Nonferrous Metal (except Aluminum) 6%, Wireless telecommunications carrie 5%, Valve and fittings other than plum 3%, Air conditioning, refrigeration, a 3%
+- `21:24:51` Aluminum: users seen 99%; biggest: Aluminum product manufacturing fro 25%, Soft drink and ice manufacturing 14%, Metal can, box, and other metal co 14%, Ornamental and architectural metal 4%, Nonferrous metal foundries 4%, Alumina refining and primary alumi 3%
+- `21:24:51` Nickel: users seen 98%; biggest: Copper rolling, drawing, extruding 17%, Nonferrous metal (except copper an 16%, Iron and steel mills and ferroallo 12%, Jewelry and silverware manufacturi 6%, Nonferrous Metal (except Aluminum) 5%, Storage battery manufacturing 4%
+- `21:24:51` Zinc: users seen 98%; biggest: Copper rolling, drawing, extruding 17%, Nonferrous metal (except copper an 16%, Iron and steel mills and ferroallo 12%, Jewelry and silverware manufacturi 6%, Nonferrous Metal (except Aluminum) 5%, Storage battery manufacturing 4%
+- `21:24:51` Lead: users seen 98%; biggest: Copper rolling, drawing, extruding 17%, Nonferrous metal (except copper an 16%, Iron and steel mills and ferroallo 12%, Jewelry and silverware manufacturi 6%, Nonferrous Metal (except Aluminum) 5%, Storage battery manufacturing 4%
+- `21:24:51` Tin: users seen 98%; biggest: Copper rolling, drawing, extruding 17%, Nonferrous metal (except copper an 16%, Iron and steel mills and ferroallo 12%, Jewelry and silverware manufacturi 6%, Nonferrous Metal (except Aluminum) 5%, Storage battery manufacturing 4%
+- `21:24:51` Silver: users seen 98%; biggest: Copper rolling, drawing, extruding 17%, Nonferrous metal (except copper an 16%, Iron and steel mills and ferroallo 12%, Jewelry and silverware manufacturi 6%, Nonferrous Metal (except Aluminum) 5%, Storage battery manufacturing 4%
+- `21:24:51` Platinum: users seen 98%; biggest: Copper rolling, drawing, extruding 17%, Nonferrous metal (except copper an 16%, Iron and steel mills and ferroallo 12%, Jewelry and silverware manufacturi 6%, Nonferrous Metal (except Aluminum) 5%, Storage battery manufacturing 4%
+- `21:24:51` Gold: users seen 98%; biggest: Copper rolling, drawing, extruding 21%, Nonferrous metal (except copper an 17%, Iron and steel mills and ferroallo 13%, Jewelry and silverware manufacturi 8%, Nonferrous Metal (except Aluminum) 6%, Storage battery manufacturing 5%
+- `21:24:52` Coking coal: users seen 96%; biggest: Iron and steel mills and ferroallo 12%, Motor vehicle metal stamping 8%, Plate work and fabricated structur 6%, Steel product manufacturing from p 6%, Ornamental and architectural metal 4%, Other Motor Vehicle Parts Manufact 3%
+- `21:24:52` Scrap steel: users seen 96%; biggest: Iron and steel mills and ferroallo 10%, Motor vehicle metal stamping 7%, Plate work and fabricated structur 6%, Steel product manufacturing from p 5%, Ornamental and architectural metal 4%, Other Motor Vehicle Parts Manufact 3%
+# Every metal together: after a rising sign less after a falling one, points; metals right of all; median t
+
+- `21:24:52` backlog_yoy -> makers, 6 months, 1998-2010: -5.0; up in 4 of 9; median t -0.2
+- `21:24:52` backlog_yoy -> makers, 6 months, 2011-: -1.7; up in 5 of 9; median t 0.1
+- `21:24:52` backlog_yoy -> makers, 12 months, 1998-2010: 5.0; up in 8 of 9; median t 0.7 | Steel 14(1.4) Iron ore 12(1.5) Copper -37(-1.7) Aluminum 14(0.6) Nickel 7(0.7) Zinc 7(0.7) Lead 7(0.7) Tin 7(0.7) Scrap steel 14(1.4)
+- `21:24:52` backlog_yoy -> makers, 12 months, 2011-: -1.0; up in 5 of 9; median t 0.3 | Steel -18(-1.4) Iron ore -19(-1.6) Copper 29(1.5) Aluminum -1(-0.1) Nickel 4(0.3) Zinc 4(0.3) Lead 4(0.3) Tin 4(0.3) Scrap steel -18(-1.4)
+- `21:24:52` backlog_yoy -> price, 6 months, 1998-2010: -6.9; up in 0 of 9; median t -0.5
+- `21:24:52` backlog_yoy -> price, 6 months, 2011-: -4.9; up in 1 of 9; median t -1.2
+- `21:24:52` backlog_yoy -> price, 12 months, 1998-2010: -9.2; up in 1 of 9; median t -0.7 | Steel -8(-1.6) Iron ore 3(0.2) Copper -10(-0.7) Aluminum -11(-1.1) Nickel -28(-1.5) Zinc -1(-0.1) Lead -2(-0.2) Tin -9(-0.7) Scrap steel -16(-1.6)
+- `21:24:52` backlog_yoy -> price, 12 months, 2011-: -8.3; up in 1 of 9; median t -0.8 | Steel -15(-2.4) Iron ore -7(-0.6) Copper 3(0.5) Aluminum -8(-1.1) Nickel -2(-0.3) Zinc -12(-1.6) Lead -4(-0.8) Tin -7(-0.6) Scrap steel -24(-3.1)
+- `21:24:52` backlog_yoy -> users, 6 months, 1998-2010: -4.4; up in 0 of 9; median t -1.7
+- `21:24:52` backlog_yoy -> users, 6 months, 2011-: -1.5; up in 1 of 9; median t -0.3
+- `21:24:52` backlog_yoy -> users, 12 months, 1998-2010: -5.7; up in 0 of 9; median t -1.2 | Steel -4(-0.7) Iron ore -4(-0.7) Copper -2(-0.6) Aluminum -6(-1.2) Nickel -8(-2.1) Zinc -8(-2.1) Lead -8(-2.1) Tin -8(-2.1) Scrap steel -4(-0.8)
+- `21:24:52` backlog_yoy -> users, 12 months, 2011-: 1.5; up in 6 of 9; median t 1.4 | Steel -8(-1.9) Iron ore -8(-1.9) Copper 6(1.7) Aluminum 4(1.5) Nickel 7(1.4) Zinc 7(1.4) Lead 7(1.4) Tin 7(1.4) Scrap steel -8(-2.2)
+- `21:24:52` demand_6m -> makers, 6 months, 1972-1997: -1.5; up in 5 of 13; median t -0.1
+- `21:24:52` demand_6m -> makers, 6 months, 1998-2010: -14.3; up in 1 of 12; median t -2.0
+- `21:24:52` demand_6m -> makers, 6 months, 2011-: -2.8; up in 4 of 12; median t -0.4
+- `21:24:52` demand_6m -> makers, 12 months, 1972-1997: -1.8; up in 4 of 13; median t -0.2 | Steel -5(-1.0) Iron ore -5(-0.8) Copper -1(-0.1) Aluminum -1(-0.2) Nickel 2(0.3) Zinc 2(0.3) Lead 2(0.3) Tin 2(0.3) Silver -5(-0.4) Platinum -5(-0.4) Gold -3(-0.3) Coking coal -2(-0.2) Scrap steel -5(-0.9)
+- `21:24:52` demand_6m -> makers, 12 months, 1998-2010: -19.2; up in 1 of 12; median t -0.9 | Steel -12(-1.3) Iron ore -13(-1.4) Copper -76(-2.8) Aluminum 4(0.2) Nickel -12(-0.8) Zinc -12(-0.8) Lead -12(-0.8) Tin -12(-0.8) Platinum -45(-2.9) Gold -25(-2.0) Coking coal -5(-0.4) Scrap steel -10(-1.0)
+- `21:24:52` demand_6m -> makers, 12 months, 2011-: -18.5; up in 0 of 12; median t -1.6 | Steel -19(-1.5) Iron ore -19(-1.6) Copper -32(-2.0) Aluminum -38(-2.4) Nickel -15(-1.6) Zinc -15(-1.6) Lead -15(-1.6) Tin -15(-1.6) Platinum -27(-1.8) Gold -3(-0.3) Coking coal -5(-0.2) Scrap steel -18(-1.5)
+- `21:24:52` demand_6m -> price, 6 months, 1972-1997: 3.9; up in 11 of 13; median t 1.4
+- `21:24:52` demand_6m -> price, 6 months, 1998-2010: -1.4; up in 6 of 13; median t -0.4
+- `21:24:52` demand_6m -> price, 6 months, 2011-: -3.1; up in 4 of 13; median t -0.9
+- `21:24:52` demand_6m -> price, 12 months, 1972-1997: 5.3; up in 11 of 13; median t 0.9 | Steel 2(1.0) Iron ore -2(-0.6) Copper 6(1.1) Aluminum 0(0.0) Nickel 8(1.2) Zinc 4(0.6) Lead 13(2.1) Tin 18(2.7) Silver 7(0.9) Platinum -1(-0.1) Gold 4(0.7) Coking coal 4(1.7) Scrap steel 5(0.8)
+- `21:24:52` demand_6m -> price, 12 months, 1998-2010: -4.7; up in 3 of 13; median t -0.5 | Steel -2(-0.5) Iron ore -6(-0.5) Copper 2(0.1) Aluminum 9(1.3) Nickel -22(-1.4) Zinc -8(-0.6) Lead -8(-0.6) Tin -1(-0.1) Silver -0(-0.0) Platinum -7(-0.7) Gold -2(-0.5) Coking coal 3(1.3) Scrap steel -18(-2.3)
+- `21:24:52` demand_6m -> price, 12 months, 2011-: -10.7; up in 1 of 13; median t -2.0 | Steel -9(-1.7) Iron ore -24(-2.2) Copper -13(-2.5) Aluminum -16(-3.3) Nickel -1(-0.1) Zinc -7(-1.3) Lead -9(-2.9) Tin -18(-2.4) Silver -13(-2.0) Platinum -9(-1.6) Gold -2(-0.5) Coking coal 5(1.1) Scrap steel -23(-3.1)
+- `21:24:52` demand_6m -> users, 6 months, 1998-2010: -6.4; up in 0 of 13; median t -3.0
+- `21:24:52` demand_6m -> users, 6 months, 2011-: -2.7; up in 1 of 13; median t -1.3
+- `21:24:52` demand_6m -> users, 12 months, 1998-2010: -6.8; up in 1 of 13; median t -1.6 | Steel -7(-2.1) Iron ore -7(-2.1) Copper 0(0.1) Aluminum -9(-2.3) Nickel -7(-1.6) Zinc -7(-1.6) Lead -7(-1.6) Tin -7(-1.6) Silver -7(-1.6) Platinum -7(-1.6) Gold -7(-1.4) Coking coal -8(-2.2) Scrap steel -9(-2.5)
+- `21:24:52` demand_6m -> users, 12 months, 2011-: -6.8; up in 1 of 13; median t -1.8 | Steel -7(-1.8) Iron ore -7(-1.8) Copper -5(-1.5) Aluminum 0(0.1) Nickel -8(-1.8) Zinc -8(-1.8) Lead -8(-1.8) Tin -8(-1.8) Silver -8(-1.8) Platinum -8(-1.8) Gold -7(-1.7) Coking coal -7(-1.8) Scrap steel -6(-1.7)
+- `21:24:52` demand_less_output -> makers, 6 months, 1972-1997: -0.2; up in 5 of 13; median t -0.6
+- `21:24:52` demand_less_output -> makers, 6 months, 1998-2010: -6.6; up in 5 of 12; median t -1.2
+- `21:24:52` demand_less_output -> makers, 6 months, 2011-: -5.6; up in 1 of 12; median t -0.2
+- `21:24:52` demand_less_output -> makers, 12 months, 1972-1997: 0.9; up in 5 of 13; median t -0.4 | Steel -5(-1.2) Iron ore -7(-1.4) Copper 5(1.0) Aluminum -3(-0.7) Nickel -2(-0.4) Zinc -2(-0.4) Lead -2(-0.4) Tin -2(-0.4) Silver 10(0.9) Platinum 10(0.9) Gold 9(0.9) Coking coal 4(0.5) Scrap steel -4(-1.0)
+- `21:24:52` demand_less_output -> makers, 12 months, 1998-2010: -12.4; up in 4 of 12; median t -0.6 | Steel 12(1.6) Iron ore 8(1.2) Copper -77(-3.4) Aluminum 8(0.3) Nickel -10(-0.6) Zinc -10(-0.6) Lead -10(-0.6) Tin -10(-0.6) Platinum -51(-4.0) Gold -19(-1.8) Coking coal -0(-0.0) Scrap steel 11(1.3)
+- `21:24:52` demand_less_output -> makers, 12 months, 2011-: -6.7; up in 1 of 12; median t -0.5 | Steel -15(-1.6) Iron ore -15(-1.6) Copper -3(-0.2) Aluminum -4(-0.3) Nickel -6(-0.5) Zinc -6(-0.5) Lead -6(-0.5) Tin -6(-0.5) Platinum -1(-0.0) Gold 19(1.3) Coking coal -20(-1.0) Scrap steel -18(-1.8)
+- `21:24:52` demand_less_output -> price, 6 months, 1972-1997: 0.7; up in 6 of 13; median t -0.0
+- `21:24:52` demand_less_output -> price, 6 months, 1998-2010: 0.7; up in 6 of 13; median t -0.2
+- `21:24:52` demand_less_output -> price, 6 months, 2011-: -2.1; up in 4 of 13; median t -0.5
+- `21:24:52` demand_less_output -> price, 12 months, 1972-1997: 2.7; up in 8 of 13; median t 0.4 | Steel -3(-1.4) Iron ore -7(-2.2) Copper 0(0.0) Aluminum 9(1.5) Nickel -6(-0.9) Zinc 2(0.4) Lead -5(-0.7) Tin -1(-0.2) Silver 17(1.7) Platinum 5(0.8) Gold 14(2.1) Coking coal 3(1.2) Scrap steel 6(1.0)
+- `21:24:52` demand_less_output -> price, 12 months, 1998-2010: 3.6; up in 7 of 13; median t 0.7 | Steel 12(2.1) Iron ore 10(0.7) Copper -18(-2.2) Aluminum -9(-1.5) Nickel 15(0.7) Zinc 15(0.8) Lead 14(0.9) Tin -11(-1.2) Silver -1(-0.1) Platinum -7(-0.7) Gold -4(-0.8) Coking coal 4(2.0) Scrap steel 28(2.7)
+- `21:24:52` demand_less_output -> price, 12 months, 2011-: -1.1; up in 5 of 13; median t -0.4 | Steel -4(-0.8) Iron ore 1(0.2) Copper 4(0.7) Aluminum 2(0.3) Nickel -3(-0.4) Zinc -6(-1.2) Lead -3(-0.8) Tin 4(0.5) Silver -0(-0.0) Platinum -5(-0.9) Gold 6(1.1) Coking coal -7(-1.2) Scrap steel -3(-0.4)
+- `21:24:52` demand_less_output -> users, 6 months, 1998-2010: -2.1; up in 4 of 13; median t -0.8
+- `21:24:52` demand_less_output -> users, 6 months, 2011-: -1.5; up in 4 of 13; median t -0.8
+- `21:24:52` demand_less_output -> users, 12 months, 1998-2010: -0.7; up in 8 of 13; median t 0.2 | Steel 2(0.4) Iron ore 2(0.4) Copper -5(-2.1) Aluminum 11(2.2) Nickel 2(0.2) Zinc 2(0.2) Lead 2(0.2) Tin 2(0.2) Silver -6(-1.2) Platinum -6(-1.2) Gold -6(-1.1) Coking coal -7(-1.6) Scrap steel 1(0.2)
+- `21:24:52` demand_less_output -> users, 12 months, 2011-: -2.2; up in 5 of 13; median t -0.8 | Steel -5(-1.1) Iron ore -5(-1.1) Copper 1(0.3) Aluminum -2(-0.8) Nickel 3(1.1) Zinc 3(1.1) Lead 3(1.1) Tin 3(1.1) Silver -9(-2.4) Platinum -9(-2.4) Gold -9(-2.1) Coking coal -2(-0.5) Scrap steel -4(-1.0)
+- `21:24:52` demand_yoy -> makers, 6 months, 1972-1997: -1.8; up in 2 of 13; median t -0.8
+- `21:24:52` demand_yoy -> makers, 6 months, 1998-2010: -8.4; up in 1 of 12; median t -1.0
+- `21:24:52` demand_yoy -> makers, 6 months, 2011-: -11.2; up in 0 of 12; median t -1.6
+- `21:24:52` demand_yoy -> makers, 12 months, 1972-1997: -2.7; up in 4 of 13; median t -1.3 | Steel -6(-1.4) Iron ore -5(-0.9) Copper -3(-0.7) Aluminum -6(-1.3) Nickel -5(-1.3) Zinc -5(-1.3) Lead -5(-1.3) Tin -5(-1.3) Silver 1(0.0) Platinum 1(0.0) Gold 3(0.3) Coking coal 9(1.2) Scrap steel -6(-1.4)
+- `21:24:52` demand_yoy -> makers, 12 months, 1998-2010: -10.1; up in 8 of 12; median t 0.2 | Steel 9(0.7) Iron ore 1(0.1) Copper -75(-2.2) Aluminum 8(0.4) Nickel 3(0.2) Zinc 3(0.2) Lead 3(0.2) Tin 3(0.2) Platinum -56(-6.0) Gold -22(-1.5) Coking coal -4(-0.2) Scrap steel 7(0.6)
+- `21:24:52` demand_yoy -> makers, 12 months, 2011-: -28.3; up in 0 of 12; median t -2.0 | Steel -31(-2.3) Iron ore -33(-2.8) Copper -36(-2.3) Aluminum -50(-3.2) Nickel -22(-2.0) Zinc -22(-2.0) Lead -22(-2.0) Tin -22(-2.0) Platinum -25(-1.8) Gold -7(-0.6) Coking coal -40(-1.6) Scrap steel -31(-2.3)
+- `21:24:52` demand_yoy -> price, 6 months, 1972-1997: 3.0; up in 10 of 13; median t 0.9
+- `21:24:52` demand_yoy -> price, 6 months, 1998-2010: -2.7; up in 3 of 13; median t -0.2
+- `21:24:52` demand_yoy -> price, 6 months, 2011-: -7.3; up in 1 of 13; median t -2.0
+- `21:24:52` demand_yoy -> price, 12 months, 1972-1997: 2.5; up in 9 of 13; median t 0.5 | Steel 2(1.0) Iron ore 2(0.5) Copper 1(0.2) Aluminum -6(-0.8) Nickel -6(-0.7) Zinc -8(-1.4) Lead 1(0.2) Tin 10(1.5) Silver 16(1.6) Platinum 6(0.8) Gold 11(1.6) Coking coal 5(1.6) Scrap steel -1(-0.3)
+- `21:24:52` demand_yoy -> price, 12 months, 1998-2010: -6.3; up in 4 of 13; median t -0.5 | Steel -6(-1.6) Iron ore -7(-0.5) Copper -9(-0.8) Aluminum 5(0.8) Nickel -25(-1.8) Zinc -4(-0.3) Lead 2(0.2) Tin -4(-0.3) Silver 2(0.2) Platinum -9(-1.0) Gold -3(-1.0) Coking coal 4(1.9) Scrap steel -26(-3.0)
+- `21:24:52` demand_yoy -> price, 12 months, 2011-: -15.7; up in 1 of 13; median t -2.4 | Steel -18(-2.4) Iron ore -22(-2.0) Copper -17(-2.9) Aluminum -24(-4.8) Nickel -9(-1.2) Zinc -18(-3.1) Lead -11(-2.6) Tin -33(-4.0) Silver -15(-2.2) Platinum -6(-1.4) Gold -3(-0.8) Coking coal 2(0.5) Scrap steel -30(-3.5)
+- `21:24:52` demand_yoy -> users, 6 months, 1998-2010: -4.1; up in 0 of 13; median t -1.7
+- `21:24:52` demand_yoy -> users, 6 months, 2011-: -3.4; up in 1 of 13; median t -2.1
+- `21:24:52` demand_yoy -> users, 12 months, 1998-2010: -5.8; up in 0 of 13; median t -1.2 | Steel -5(-0.9) Iron ore -5(-0.9) Copper -3(-0.9) Aluminum -11(-2.8) Nickel -5(-1.2) Zinc -5(-1.2) Lead -5(-1.2) Tin -5(-1.2) Silver -5(-1.2) Platinum -5(-1.2) Gold -7(-1.5) Coking coal -6(-1.0) Scrap steel -7(-1.4)
+- `21:24:52` demand_yoy -> users, 12 months, 2011-: -6.1; up in 2 of 13; median t -2.1 | Steel -6(-1.5) Iron ore -6(-1.5) Copper 0(0.1) Aluminum 2(0.6) Nickel -8(-2.2) Zinc -8(-2.2) Lead -8(-2.2) Tin -8(-2.2) Silver -8(-2.2) Platinum -8(-2.2) Gold -8(-2.1) Coking coal -6(-1.5) Scrap steel -5(-1.3)
+- `21:24:52` makers_use_chg -> makers, 6 months, 1972-1997: 2.3; up in 8 of 8; median t 0.8
+- `21:24:52` makers_use_chg -> makers, 6 months, 1998-2010: -6.9; up in 3 of 7; median t -2.0
+- `21:24:52` makers_use_chg -> makers, 6 months, 2011-: -4.0; up in 3 of 7; median t -0.9
+- `21:24:52` makers_use_chg -> makers, 12 months, 1972-1997: 3.1; up in 8 of 8; median t 0.4 | Steel 6(1.4) Iron ore 9(1.8) Aluminum 2(0.4) Silver 0(0.0) Platinum 0(0.0) Gold 0(0.0) Coking coal 2(0.3) Scrap steel 6(1.4)
+- `21:24:52` makers_use_chg -> makers, 12 months, 1998-2010: -7.8; up in 1 of 7; median t -0.5 | Steel -14(-1.4) Iron ore -14(-1.4) Aluminum -5(-0.2) Platinum -8(-0.5) Gold 2(0.3) Coking coal -3(-0.2) Scrap steel -14(-1.4)
+- `21:24:52` makers_use_chg -> makers, 12 months, 2011-: -22.1; up in 0 of 7; median t -2.3 | Steel -22(-2.4) Iron ore -20(-2.3) Aluminum -43(-2.8) Platinum -18(-1.5) Gold -13(-1.4) Coking coal -16(-0.8) Scrap steel -22(-2.4)
+- `21:24:52` makers_use_chg -> price, 6 months, 1972-1997: 1.3; up in 5 of 8; median t 0.9
+- `21:24:52` makers_use_chg -> price, 6 months, 1998-2010: -3.9; up in 3 of 8; median t -0.9
+- `21:24:52` makers_use_chg -> price, 6 months, 2011-: -4.7; up in 1 of 8; median t -1.0
+- `21:24:52` makers_use_chg -> price, 12 months, 1972-1997: 2.7; up in 8 of 8; median t 0.6 | Steel 3(1.8) Iron ore 2(0.7) Aluminum 5(0.7) Silver 2(0.3) Platinum 2(0.3) Gold 3(0.4) Coking coal 1(0.8) Scrap steel 2(0.5)
+- `21:24:52` makers_use_chg -> price, 12 months, 1998-2010: -4.3; up in 3 of 8; median t -0.5 | Steel -12(-2.3) Iron ore -13(-0.9) Aluminum -13(-1.4) Silver 21(3.6) Platinum -1(-0.2) Gold 12(3.6) Coking coal 3(1.5) Scrap steel -32(-2.9)
+- `21:24:52` makers_use_chg -> price, 12 months, 2011-: -12.7; up in 1 of 8; median t -2.0 | Steel -14(-2.4) Iron ore -17(-2.2) Aluminum -19(-3.2) Silver -12(-1.6) Platinum -11(-1.9) Gold -7(-1.5) Coking coal 3(0.9) Scrap steel -25(-4.1)
+- `21:24:52` makers_use_chg -> users, 6 months, 1998-2010: -2.3; up in 4 of 8; median t -1.0
+- `21:24:52` makers_use_chg -> users, 6 months, 2011-: -1.2; up in 0 of 8; median t -0.7
+- `21:24:52` makers_use_chg -> users, 12 months, 1998-2010: -2.3; up in 3 of 8; median t -0.6 | Steel -4(-0.8) Iron ore -4(-0.8) Aluminum -7(-1.6) Silver 0(0.1) Platinum 0(0.1) Gold -1(-0.3) Coking coal 0(0.1) Scrap steel -4(-0.9)
+- `21:24:52` makers_use_chg -> users, 12 months, 2011-: -4.5; up in 0 of 8; median t -1.4 | Steel -6(-2.0) Iron ore -6(-2.0) Aluminum -2(-1.0) Silver -4(-1.0) Platinum -4(-1.0) Gold -3(-0.8) Coking coal -6(-1.7) Scrap steel -6(-1.9)
+- `21:24:52` orders_yoy -> makers, 6 months, 1998-2010: -9.1; up in 1 of 9; median t -0.2
+- `21:24:52` orders_yoy -> makers, 6 months, 2011-: -3.9; up in 0 of 9; median t -0.5
+- `21:24:52` orders_yoy -> makers, 12 months, 1998-2010: -6.4; up in 8 of 9; median t 0.3 | Steel 2(0.3) Iron ore 0(0.0) Copper -96(-2.2) Aluminum 12(0.4) Nickel 5(0.3) Zinc 5(0.3) Lead 5(0.3) Tin 5(0.3) Scrap steel 2(0.3)
+- `21:24:52` orders_yoy -> makers, 12 months, 2011-: -14.8; up in 0 of 9; median t -1.1 | Steel -21(-1.8) Iron ore -22(-2.0) Copper -25(-1.3) Aluminum -19(-1.1) Nickel -6(-0.5) Zinc -6(-0.5) Lead -6(-0.5) Tin -6(-0.5) Scrap steel -21(-1.8)
+- `21:24:52` orders_yoy -> price, 6 months, 1998-2010: -5.1; up in 2 of 9; median t -0.4
+- `21:24:52` orders_yoy -> price, 6 months, 2011-: -4.0; up in 1 of 9; median t -1.2
+- `21:24:52` orders_yoy -> price, 12 months, 1998-2010: -7.8; up in 2 of 9; median t -0.7 | Steel -9(-1.7) Iron ore -10(-0.7) Copper -3(-0.3) Aluminum -7(-0.7) Nickel -21(-1.2) Zinc -1(-0.0) Lead 4(0.3) Tin 2(0.2) Scrap steel -25(-2.4)
+- `21:24:52` orders_yoy -> price, 12 months, 2011-: -12.9; up in 1 of 9; median t -2.1 | Steel -13(-2.2) Iron ore -17(-1.7) Copper -11(-1.8) Aluminum -12(-2.0) Nickel 7(0.9) Zinc -16(-2.6) Lead -10(-2.4) Tin -19(-2.1) Scrap steel -26(-3.6)
+- `21:24:52` orders_yoy -> users, 6 months, 1998-2010: -4.6; up in 0 of 9; median t -1.6
+- `21:24:52` orders_yoy -> users, 6 months, 2011-: -3.3; up in 0 of 9; median t -1.3
+- `21:24:52` orders_yoy -> users, 12 months, 1998-2010: -3.6; up in 1 of 9; median t -0.8 | Steel -4(-0.8) Iron ore -4(-0.8) Copper 2(0.5) Aluminum -7(-1.1) Nickel -4(-0.8) Zinc -4(-0.8) Lead -4(-0.8) Tin -4(-0.8) Scrap steel -5(-0.9)
+- `21:24:52` orders_yoy -> users, 12 months, 2011-: -5.8; up in 0 of 9; median t -1.3 | Steel -8(-2.4) Iron ore -8(-2.4) Copper -5(-1.5) Aluminum -3(-1.3) Nickel -5(-1.0) Zinc -5(-1.0) Lead -5(-1.0) Tin -5(-1.0) Scrap steel -8(-2.5)
+- `21:24:52` price_3m -> makers, 6 months, 1972-1997: 1.7; up in 10 of 13; median t 0.6
+- `21:24:52` price_3m -> makers, 6 months, 1998-2010: -8.8; up in 1 of 12; median t -1.0
+- `21:24:52` price_3m -> makers, 6 months, 2011-: 1.0; up in 6 of 12; median t 0.0
+- `21:24:52` price_3m -> makers, 12 months, 1972-1997: 4.8; up in 11 of 13; median t 1.1 | Steel 5(1.4) Iron ore -8(-1.6) Copper 4(1.0) Aluminum 5(1.6) Nickel -3(-0.8) Zinc 3(0.7) Lead 5(1.2) Tin 3(0.9) Silver 16(1.5) Platinum 9(1.1) Gold 11(1.2) Coking coal 6(0.8) Scrap steel 5(1.5)
+- `21:24:52` price_3m -> makers, 12 months, 1998-2010: -9.6; up in 3 of 12; median t -0.8 | Steel -6(-0.6) Iron ore 4(0.4) Copper -38(-1.3) Aluminum -16(-1.0) Nickel -6(-0.5) Zinc 1(0.2) Lead 7(0.8) Tin -9(-0.7) Platinum -13(-1.1) Gold -15(-2.1) Coking coal -8(-0.9) Scrap steel -17(-2.0)
+- `21:24:52` price_3m -> makers, 12 months, 2011-: -2.0; up in 5 of 12; median t -0.2 | Steel -1(-0.2) Iron ore 2(0.3) Copper -10(-0.9) Aluminum 0(0.1) Nickel -2(-0.3) Zinc -7(-0.9) Lead -4(-0.7) Tin 11(1.8) Platinum -10(-0.8) Gold 4(0.3) Coking coal -12(-1.1) Scrap steel 3(0.5)
+- `21:24:52` price_3m -> price, 6 months, 1972-1997: 3.0; up in 12 of 13; median t 0.9
+- `21:24:52` price_3m -> price, 6 months, 1998-2010: 3.8; up in 10 of 13; median t 0.8
+- `21:24:52` price_3m -> price, 6 months, 2011-: 0.5; up in 9 of 13; median t 0.4
+- `21:24:52` price_3m -> price, 12 months, 1972-1997: 5.0; up in 12 of 13; median t 1.1 | Steel 4(2.6) Iron ore 2(0.6) Copper -2(-0.5) Aluminum 7(1.8) Nickel 7(0.8) Zinc 0(0.1) Lead 2(0.5) Tin 3(0.6) Silver 13(1.4) Platinum 9(1.7) Gold 11(2.3) Coking coal 4(2.7) Scrap steel 6(1.1)
+- `21:24:52` price_3m -> price, 12 months, 1998-2010: 2.2; up in 9 of 13; median t 0.4 | Steel -4(-0.8) Iron ore 8(0.6) Copper 9(1.6) Aluminum -0(-0.1) Nickel 3(0.4) Zinc 13(1.5) Lead 1(0.2) Tin 11(1.3) Silver 1(0.1) Platinum -5(-1.1) Gold 2(0.9) Coking coal 3(2.2) Scrap steel -14(-1.3)
+- `21:24:52` price_3m -> price, 12 months, 2011-: 0.4; up in 8 of 13; median t 0.2 | Steel 1(0.4) Iron ore -3(-0.4) Copper 1(0.2) Aluminum 1(0.3) Nickel -6(-0.9) Zinc -1(-0.3) Lead -4(-1.9) Tin 1(0.2) Silver 7(1.1) Platinum -1(-0.2) Gold 6(1.3) Coking coal 1(0.5) Scrap steel 2(0.4)
+- `21:24:52` price_3m -> users, 6 months, 1998-2010: -1.9; up in 3 of 13; median t -0.9
+- `21:24:52` price_3m -> users, 6 months, 2011-: 0.6; up in 5 of 13; median t -0.3
+- `21:24:52` price_3m -> users, 12 months, 1998-2010: -2.4; up in 2 of 13; median t -0.9 | Steel -4(-0.9) Iron ore 0(0.1) Copper -1(-0.7) Aluminum -4(-1.1) Nickel -2(-0.7) Zinc -0(-0.1) Lead -0(-0.2) Tin -6(-1.7) Silver -2(-0.9) Platinum -3(-1.4) Gold -3(-1.6) Coking coal 4(1.1) Scrap steel -8(-2.1)
+- `21:24:52` price_3m -> users, 12 months, 2011-: -0.4; up in 4 of 13; median t -0.8 | Steel -2(-0.8) Iron ore -2(-0.9) Copper -2(-0.9) Aluminum -1(-0.4) Nickel -3(-1.5) Zinc -5(-1.8) Lead -4(-1.7) Tin 2(0.9) Silver 4(1.2) Platinum 4(1.2) Gold 8(1.8) Coking coal -2(-0.9) Scrap steel -1(-0.3)
+- `21:24:52` price_yoy -> makers, 6 months, 1972-1997: 4.1; up in 12 of 13; median t 1.1
+- `21:24:52` price_yoy -> makers, 6 months, 1998-2010: -8.9; up in 4 of 12; median t -0.6
+- `21:24:52` price_yoy -> makers, 6 months, 2011-: -2.8; up in 1 of 12; median t -0.5
+- `21:24:52` price_yoy -> makers, 12 months, 1972-1997: 7.9; up in 12 of 13; median t 1.2 | Steel 0(0.0) Iron ore -8(-1.2) Copper 7(1.2) Aluminum 4(0.9) Nickel 2(0.4) Zinc 2(0.3) Lead 11(1.8) Tin 11(1.7) Silver 16(1.3) Platinum 25(2.2) Gold 22(1.8) Coking coal 5(0.6) Scrap steel 6(1.3)
+- `21:24:52` price_yoy -> makers, 12 months, 1998-2010: -10.8; up in 7 of 12; median t 0.1 | Steel 19(1.6) Iron ore 7(0.4) Copper -75(-1.7) Aluminum 9(0.3) Nickel 0(0.0) Zinc 9(0.6) Lead 4(0.3) Tin -2(-0.2) Platinum -51(-4.0) Gold -11(-0.6) Coking coal -40(-2.2) Scrap steel 4(0.3)
+- `21:24:52` price_yoy -> makers, 12 months, 2011-: -7.3; up in 2 of 12; median t -0.5 | Steel -16(-1.4) Iron ore -7(-0.8) Copper -5(-0.4) Aluminum -6(-0.4) Nickel -6(-0.6) Zinc -3(-0.3) Lead -7(-0.7) Tin 6(0.7) Platinum 8(0.4) Gold -2(-0.1) Coking coal -35(-1.2) Scrap steel -15(-1.5)
+- `21:24:52` price_yoy -> price, 6 months, 1972-1997: 3.7; up in 12 of 13; median t 1.1
+- `21:24:52` price_yoy -> price, 6 months, 1998-2010: 0.9; up in 8 of 13; median t 0.3
+- `21:24:52` price_yoy -> price, 6 months, 2011-: -0.6; up in 6 of 13; median t -0.1
+- `21:24:52` price_yoy -> price, 12 months, 1972-1997: 2.7; up in 9 of 13; median t 0.6 | Steel 5(2.7) Iron ore 3(0.9) Copper -11(-2.0) Aluminum -2(-0.3) Nickel 6(0.8) Zinc -2(-0.2) Lead 2(0.2) Tin 3(0.5) Silver 10(0.9) Platinum 4(0.6) Gold 15(2.1) Coking coal 5(2.0) Scrap steel -3(-0.5)
+- `21:24:52` price_yoy -> price, 12 months, 1998-2010: -0.8; up in 6 of 13; median t -0.1 | Steel -1(-0.2) Iron ore -12(-0.8) Copper 3(0.3) Aluminum -0(-0.1) Nickel -4(-0.2) Zinc 15(1.0) Lead -2(-0.1) Tin 2(0.2) Silver 4(0.4) Platinum -19(-2.7) Gold 11(2.7) Coking coal 5(1.5) Scrap steel -12(-1.0)
+- `21:24:52` price_yoy -> price, 12 months, 2011-: -2.6; up in 5 of 13; median t -0.5 | Steel -6(-1.3) Iron ore -11(-1.5) Copper 3(0.6) Aluminum -7(-1.2) Nickel -3(-0.4) Zinc -10(-1.5) Lead -9(-2.3) Tin -4(-0.5) Silver 15(1.7) Platinum 6(0.8) Gold 8(1.5) Coking coal 1(0.3) Scrap steel -17(-2.5)
+- `21:24:52` price_yoy -> users, 6 months, 1998-2010: -2.2; up in 2 of 13; median t -0.8
+- `21:24:52` price_yoy -> users, 6 months, 2011-: -1.4; up in 4 of 13; median t -0.5
+- `21:24:52` price_yoy -> users, 12 months, 1998-2010: -1.6; up in 4 of 13; median t -0.3 | Steel 0(0.0) Iron ore 6(0.7) Copper 2(0.7) Aluminum -2(-0.3) Nickel -0(-0.0) Zinc -1(-0.2) Lead -4(-1.0) Tin -4(-0.7) Silver -9(-2.4) Platinum -4(-0.7) Gold -5(-1.2) Coking coal 3(0.4) Scrap steel -4(-0.6)
+- `21:24:52` price_yoy -> users, 12 months, 2011-: -3.2; up in 3 of 13; median t -1.1 | Steel -10(-2.7) Iron ore -8(-2.6) Copper -2(-0.6) Aluminum -4(-1.5) Nickel -9(-2.5) Zinc -4(-1.1) Lead -9(-1.9) Tin -1(-0.2) Silver 5(1.2) Platinum 4(1.0) Gold 6(1.4) Coking coal -3(-0.6) Scrap steel -9(-2.6)
+# Today
+
+- `21:24:52` Steel: price_yoy 22.3, price_3m 4.6, demand_yoy 2.9, demand_6m 2.3, orders_yoy 17.7, backlog_yoy 6.4, demand_less_output -0.4
+- `21:24:52` Iron ore: price_yoy -12.3, price_3m -6.1, demand_yoy 2.9, demand_6m 2.3, orders_yoy 17.7, backlog_yoy 6.4, demand_less_output -0.4
+- `21:24:52` Copper: price_yoy 19.3, price_3m -8.9, demand_yoy 3.1, demand_6m 2.2, orders_yoy 19.2, backlog_yoy 15.5, demand_less_output -2.7
+- `21:24:52` Aluminum: price_yoy 9.3, price_3m -5.0, demand_yoy 1.6, demand_6m 3.3, orders_yoy 19.2, backlog_yoy 15.5, demand_less_output -1.8
+- `21:24:52` Nickel: price_yoy 6.4, price_3m -6.8, demand_yoy 3.3, demand_6m 3.4, orders_yoy 19.2, backlog_yoy 15.5, demand_less_output 1.8
+- `21:24:52` Zinc: price_yoy 16.2, price_3m -3.7, demand_yoy 3.3, demand_6m 3.4, orders_yoy 19.2, backlog_yoy 15.5, demand_less_output 1.8
+- `21:24:52` Lead: price_yoy -8.4, price_3m -1.0, demand_yoy 3.3, demand_6m 3.4, orders_yoy 19.2, backlog_yoy 15.5, demand_less_output 1.8
+- `21:24:52` Tin: price_yoy 17.8, price_3m -22.7, demand_yoy 3.3, demand_6m 3.4, orders_yoy 19.2, backlog_yoy 15.5, demand_less_output 1.8
+- `21:24:52` Silver: price_yoy -6.1, price_3m -32.2, demand_yoy 3.3, demand_6m 3.4, demand_less_output 5.2
+- `21:24:52` Platinum: price_yoy -9.7, price_3m -22.5, demand_yoy 3.3, demand_6m 3.4, demand_less_output 5.2
+- `21:24:52` Gold: price_yoy -6.7, price_3m -14.4, demand_yoy 3.1, demand_6m 3.5, demand_less_output 5.1
+- `21:24:52` Coking coal: price_yoy -6.3, price_3m -0.4, demand_yoy 3.0, demand_6m 2.4, demand_less_output 3.2
+- `21:24:52` Scrap steel: price_yoy 14.3, price_3m 1.1, demand_yoy 3.2, demand_6m 2.4, orders_yoy 17.7, backlog_yoy 6.4, demand_less_output -0.2
