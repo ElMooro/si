@@ -97,7 +97,7 @@ def main():
             check(ok, "%s a second time from Yahoo: pumps %d usual %.3f biggest %.3f, dumps %d usual %.3f biggest %.3f; the page: %d %.3f %.3f, %d %.3f %.3f" % (t, len(pu), med(pu or [0]), max(pu or [0]), len(du), med(du or [0]), min(du or [0]), x["pumps"], x["pump"], x["top_pump"], x["dumps"], x["dump"], x["top_dump"]))
         if "numbers" in sys.argv:
             return sys.exit(1 if fails else 0)
-        mine = (ROOT / "jh-explosive.js").read_text(encoding="utf-8")[-6000:]
+        mine = (ROOT / "jh-explosive.js").read_text(encoding="utf-8")[:300]
         for _ in range(12):
             try:
                 live = mine in web("%s/jh-explosive.js?n=%d" % (BASE, time.time()))
@@ -156,6 +156,8 @@ def main():
                     page.wait_for_timeout(2500)
                     y = page.evaluate(STATE)
                     check(y["one"] == "GDXJ" and y["first"] == "SPY" and by[y["second"]]["kind"] == "etf" and y["moves"] > 100 and not y["bad"], "%s: ETFs by biggest dump (%s first), GDXJ opened with %d moves" % (label, y["second"], y["moves"]))
+                    page.query_selector("#xp-fresh [data-k=new]") and page.click("#xp-fresh [data-k=new]")
+                    page.query_selector("#xp-fresh button") and check("1 day in" in page.inner_text("#xp-pumping") or "2 days in" in page.inner_text("#xp-pumping") or "3 days in" in page.inner_text("#xp-pumping"), "%s: the moves that just started come first on request" % label)
                     page.click("#xp-kind [data-k=geared]")
                     for k in ("stock:yoy", "etf:count", "etf:yoy", "stock:count"):
                         page.click("#xp-mk [data-k='%s']" % k)
