@@ -22,6 +22,7 @@ def t_matcher():
     f = B.matcher(MEMBERS)
     assert f("EXXON MOBIL") == "XOM" and f("SOUTHERN") == "SO" and f("DUKE ENERGY CAROLINAS") == "DUK" and f("3M") == "MMM"
     assert f("SOUTHERN CALIFORNIA EDISON") is None and f("AES") == "AES" and f("AESOP FARMS") is None
+    assert B.matcher([("XOM", "ExxonMobil Corporation", "Energy")])("EXXON MOBIL") == "XOM"
 
 
 def t_rows_and_totals():
@@ -39,6 +40,16 @@ def t_rows_and_totals():
     assert ow["OTHER POWER LLC"] == 4000
     tab = B.company_table({2022: {"SO": [5000, 1]}, 2023: ct}, {t: (n, s) for t, n, s in MEMBERS}, 2023)
     assert tab[0][0] == "SO" and tab[0][4] == -20.0 and tab[1][4] is None
+
+
+def t_suppliers_left_out():
+    names = {3: "Power Plants", 10: "Petroleum Product Suppliers", 11: "Natural Gas and Natural Gas Liquids Suppliers", 13: "Injection of CO2", 4: "Refineries"}
+    skip = B.supplier_ids(names)
+    assert skip == {"10", "11", "13"}, skip
+    rows = [[1, "Refinery", "TX", 0, 0, "", "VALERO ENERGY CORP (100%)", 5000, {"4": 1000, "10": 4000}]]
+    assert B.sector_totals(rows, skip) == {"4": 1000}
+    assert B.company_totals(rows, B.matcher([("VLO", "Valero Energy", "Energy")]), skip) == {"VLO": [1000, 1]}
+    assert B.owner_totals(rows, skip) == {"VALERO ENERGY CORP": 1000}
 
 
 def t_history_and_read():

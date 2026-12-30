@@ -25,7 +25,7 @@ import urllib.request
 import es_build as B
 
 ENGINE = "justhodl-emissions-book"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/emissions-book.json"
 STATE = "emissions-book-bank/v1/_state.json"
@@ -150,22 +150,24 @@ def run(event=None, context=None, log=print):
     state.update({"engine": ENGINE, "version": VERSION, "years": have, "empty": empty, "updated_at": now.isoformat(timespec="seconds")})
     put_json(client, STATE, state, gz=False, max_age=0)
 
+    skip = B.supplier_ids(sectors)
+    log("supplier sectors left out of every total: %s" % sorted(skip))
     by_sector, by_company, latest_rows, latest = {}, {}, [], None
     for y in sorted(int(k) for k in have):
         d = get_json(client, YEAR % y)
         if not d:
             continue
         rows = d["rows"]
-        by_sector[y] = B.sector_totals(rows)
-        by_company[y] = B.company_totals(rows, find)
+        by_sector[y] = B.sector_totals(rows, skip)
+        by_company[y] = B.company_totals(rows, find, skip)
         latest, latest_rows = y, rows
     if latest is None:
         raise RuntimeError("no year banked")
     names = {str(k): v for k, v in sectors.items()}
     sec_ids = sorted({s for v in by_sector.values() for s in v}, key=lambda s: -(by_sector[latest].get(s) or 0))
     sector_hist = [[y] + [by_sector[y].get(s, 0) for s in sec_ids] for y in sorted(by_sector)]
-    owners = sorted(B.owner_totals(latest_rows).items(), key=lambda kv: -kv[1])[:40]
-    top_sites = sorted(latest_rows, key=lambda r: -r[7])[:40]
+    owners = sorted(B.owner_totals(latest_rows, skip).items(), key=lambda kv: -kv[1])[:40]
+    top_sites = sorted(latest_rows, key=lambda r: -B.direct(r, skip))[:40]
     companies = B.company_table(by_company, info, latest)
     doc = {
         "engine": ENGINE, "version": VERSION, "generated_at": now.isoformat(timespec="seconds"), "latest_year": latest,
@@ -174,11 +176,13 @@ def run(event=None, context=None, log=print):
         "companies": companies, "company_cols": ["t", "name", "sector", "tonnes", "change_pct", "sites", "first_year_tonnes", "change_since_first_pct"],
         "company_years": {t: [[y, (by_company[y].get(t) or [None])[0]] for y in sorted(by_company)] for t in [c[0] for c in companies[:25]]},
         "owners": [[n, round(v)] for n, v in owners],
-        "sites": [[r[1], r[2], r[6], r[7], names.get(max(r[8], key=lambda s: r[8][s]) if r[8] else "", "")] for r in top_sites],
+        "sites": [[r[1], r[2], r[6], round(B.direct(r, skip)), names.get(max((k for k in r[8] if k not in skip), key=lambda s: r[8][s], default=""), "")] for r in top_sites],
+        "left_out_sectors": sorted(names.get(k, k) for k in skip),
         "coverage": {"years": sorted(int(k) for k in have), "read_now": read_now, "sites_latest": len(latest_rows),
                      "sp500_matched": len(companies), "members": len(members)},
         "source": SOURCE,
-        "method": ["Emissions are each site's reported greenhouse gases in tonnes of CO2 equivalent, summed over its sectors.",
+        "method": ["Emissions are each site's own reported greenhouse gases in tonnes of CO2 equivalent, summed over its sectors.",
+                   "Suppliers of fuel and CO2 also report what their products would emit when others burn them; those figures are left out of every total here, as in EPA's own totals of direct emitters, so nothing is counted twice.",
                    "A site with several owners is split by the shares EPA lists; an owner is matched to an S&P 500 company by name (legal words dropped).",
                    "Only sites that emit 25,000 tonnes a year or more must report, so this is most of US industrial and power emissions, not every source.",
                    "EPA publishes a year's data in the autumn of the next year."],

@@ -47,6 +47,7 @@ def matcher(members):
         if not c or len(c) < 2:
             continue
         exact.setdefault(c, t)
+        exact.setdefault(c.replace(" ", ""), t)
         if " " in c and len(c) >= 8:
             multi.append((c, t))
     multi.sort(key=lambda x: -len(x[0]))
@@ -54,6 +55,8 @@ def matcher(members):
     def find(pc):
         if pc in exact:
             return exact[pc]
+        if pc.replace(" ", "") in exact:
+            return exact[pc.replace(" ", "")]
         for c, t in multi:
             if pc == c or pc.startswith(c + " "):
                 return t
@@ -85,34 +88,52 @@ def compact(rows):
     return [[k, v[0], v[1], v[2], v[3], v[4], v[5], round(v[6]), {str(s): round(t) for s, t in v[7].items()}] for k, v in rows.items() if v[6] > 0]
 
 
-def sector_totals(rows):
+def supplier_ids(names):
+    """sector ids whose figures are the emissions of fuel or CO2 a company SUPPLIES (burned downstream by others), not its own sites'
+    emissions; EPA's own direct-emitter totals leave them out, and so does every total here"""
+    return {str(k) for k, v in names.items() if re.search(r"supplier|supply|injection", str(v or ""), re.I)}
+
+
+def direct(r, skip=()):
+    """a site's own (direct) emissions: its sectors minus the supplier ones"""
+    return sum(v for s, v in r[8].items() if s not in skip)
+
+
+def sector_totals(rows, skip=()):
     t = {}
     for r in rows:
         for s, v in r[8].items():
-            t[s] = t.get(s, 0) + v
+            if s not in skip:
+                t[s] = t.get(s, 0) + v
     return t
 
 
-def company_totals(rows, find):
-    """{ticker: [tonnes, sites]} with each site's emissions split by its owners' shares"""
+def company_totals(rows, find, skip=()):
+    """{ticker: [tonnes, sites]} with each site's direct emissions split by its owners' shares"""
     out = {}
     for r in rows:
+        own = direct(r, skip)
+        if own <= 0:
+            continue
         for pc, share, _ in parents(r[6]):
             t = find(pc)
             if not t:
                 continue
             a = out.setdefault(t, [0.0, 0])
-            a[0] += r[7] * share
+            a[0] += own * share
             a[1] += 1
     return {t: [round(v[0]), v[1]] for t, v in out.items()}
 
 
-def owner_totals(rows):
-    """{owner name: tonnes} for every owner, S&P member or not"""
+def owner_totals(rows, skip=()):
+    """{owner name: direct tonnes} for every owner, S&P member or not"""
     out = {}
     for r in rows:
+        own = direct(r, skip)
+        if own <= 0:
+            continue
         for pc, share, name in parents(r[6]):
-            out[name] = out.get(name, 0.0) + r[7] * share
+            out[name] = out.get(name, 0.0) + own * share
     return out
 
 
