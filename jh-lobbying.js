@@ -14,9 +14,10 @@
   function full(doc) { return (doc.totals || []).filter(function (t) { return t[3] >= 4; }); }
 
   function tiles(doc) {
-    var f = full(doc), y = f[f.length - 1], p = f[f.length - 2], top = (doc.top || [])[0];
-    var t = [["S&P 500 lobbying, " + (y ? y[0] : "latest year"), y ? usd(y[1]) + (p && p[1] ? " <small class='" + (y[1] >= p[1] ? "up" : "dn") + "'>" + (y[1] >= p[1] ? "+" : "") + (100 * (y[1] / p[1] - 1)).toFixed(0) + "%</small>" : "") : "–"],
-      ["Companies that lobbied", y ? y[2] + " <small>of " + (doc.members || "?") + "</small>" : "–"],
+    var f = full(doc), top = (doc.top || [])[0], w = doc.window || [], rows = doc.companies || [], tot = 0, prev = 0, n = 0;
+    rows.forEach(function (r) { tot += r.spend || 0; prev += r.prev || 0; if (r.spend) n++; });
+    var t = [["S&P 500 lobbying, " + (w.length ? w[0] + " to " + w[w.length - 1] : "last four quarters"), w.length ? usd(tot) + (doc.window_before && prev ? " <small class='" + (tot >= prev ? "up" : "dn") + "'>" + (tot >= prev ? "+" : "") + (100 * (tot / prev - 1)).toFixed(0) + "%</small>" : "") : "–"],
+      ["Companies that lobbied", n + " <small>of " + (doc.members || "?") + "</small>"],
       ["Biggest spender", top ? esc(top.n) + " <small>" + usd(top.spend) + "</small>" : "–"],
       ["Whole years read", f.length + " <small>since 2008</small>"]];
     return t.map(function (x) { return "<div class='lb-tile'><div class='lb-k'>" + esc(x[0]) + "</div><div class='lb-v'>" + x[1] + "</div></div>"; }).join("");
@@ -25,9 +26,9 @@
   function topHtml(doc, q, sel) {
     q = String(q || "").trim().toUpperCase();
     var rows = (doc.companies || []).filter(function (r) { return !q || r.t.toUpperCase().indexOf(q) === 0 || String(r.n).toUpperCase().indexOf(q) >= 0; });
-    return "<table class='lb-t' data-lb-top='1'><thead><tr><th class='l'>#</th><th class='l'>Company</th><th class='l'>Ticker</th><th class='l'>Sector</th><th>Spend</th><th>Year</th><th>Change</th><th>Paid to outside firms</th><th>This year so far</th></tr></thead><tbody>" +
+    return "<table class='lb-t' data-lb-top='1'><thead><tr><th class='l'>#</th><th class='l'>Company</th><th class='l'>Ticker</th><th class='l'>Sector</th><th>Last four quarters</th><th>Four quarters before</th><th>Change</th><th>Paid to outside firms</th></tr></thead><tbody>" +
       rows.slice(0, q ? 60 : 200).map(function (r, i) {
-        return "<tr data-lb-t='" + esc(r.t) + "'" + (r.t === sel ? " class='sel'" : "") + "><td class='l mut'>" + (i + 1) + "</td><td class='l'>" + esc(r.n) + "</td><td class='l'>" + esc(r.t) + "</td><td class='l mut'>" + esc(r.sector) + "</td><td>" + usd(r.spend) + "</td><td>" + (r.last_year || "–") + "</td><td>" + pct(r.chg_pct) + "</td><td>" + usd(r.outside_paid) + "</td><td>" + usd(r.ytd) + "</td></tr>";
+        return "<tr data-lb-t='" + esc(r.t) + "'" + (r.t === sel ? " class='sel'" : "") + "><td class='l mut'>" + (i + 1) + "</td><td class='l'>" + esc(r.n) + "</td><td class='l'>" + esc(r.t) + "</td><td class='l mut'>" + esc(r.sector) + "</td><td>" + usd(r.spend) + "</td><td>" + usd(r.prev) + "</td><td>" + pct(r.chg_pct) + "</td><td>" + usd(r.outside_paid) + "</td></tr>";
       }).join("") + "</tbody></table>" + (rows.length ? "" : "<p class='mut' style='padding:8px'>No company found.</p>");
   }
 
@@ -49,11 +50,11 @@
   }
 
   function firmsHtml(r) {
-    return "<table class='lb-t'><thead><tr><th class='l'>Outside firms, " + (r.last_year || "") + "</th><th>Paid</th></tr></thead><tbody>" +
+    return "<table class='lb-t'><thead><tr><th class='l'>Outside firms, last four quarters</th><th>Paid</th></tr></thead><tbody>" +
       ((r.firms || []).length ? r.firms.map(function (f) { return "<tr><td class='l'>" + esc(f[0]) + "</td><td>" + usd(f[1]) + "</td></tr>"; }).join("") : "<tr><td class='l mut' colspan='2'>None reported</td></tr>") + "</tbody></table>";
   }
   function issuesHtml(r) {
-    return "<table class='lb-t'><thead><tr><th class='l'>Issues lobbied on, " + (r.last_year || "") + "</th><th>Reports</th></tr></thead><tbody>" +
+    return "<table class='lb-t'><thead><tr><th class='l'>Issues lobbied on, last four quarters</th><th>Reports</th></tr></thead><tbody>" +
       ((r.issues || []).length ? r.issues.map(function (f) { return "<tr><td class='l'>" + esc(f[0]) + "</td><td>" + f[1] + "</td></tr>"; }).join("") : "<tr><td class='l mut' colspan='2'>None reported</td></tr>") + "</tbody></table>";
   }
   function coYearsHtml(r) {
@@ -65,7 +66,7 @@
   }
 
   function moversHtml(rows, title) {
-    return "<table class='lb-t'><thead><tr><th class='l'>" + esc(title) + "</th><th>Spend</th><th>Year before</th><th>Change</th></tr></thead><tbody>" +
+    return "<table class='lb-t'><thead><tr><th class='l'>" + esc(title) + "</th><th>Last four quarters</th><th>Four before</th><th>Change</th></tr></thead><tbody>" +
       (rows || []).map(function (r) { return "<tr data-lb-t='" + esc(r.t) + "'><td class='l'>" + esc(r.n) + " <span class='mut'>" + esc(r.t) + "</span></td><td>" + usd(r.spend) + "</td><td>" + usd(r.prev) + "</td><td>" + pct(r.chg_pct) + "</td></tr>"; }).join("") + "</tbody></table>";
   }
 
@@ -116,7 +117,8 @@
       if (!r) return;
       sel = t;
       $("s-company").hidden = false;
-      $("lb-co-h").innerHTML = esc(r.n) + " <span>" + esc(r.t) + " · " + usd(r.spend) + " in " + (r.last_year || "?") + ", lobbying a quarter</span>";
+      var w = doc.window || [];
+      $("lb-co-h").innerHTML = esc(r.n) + " <span>" + esc(r.t) + " · " + usd(r.spend) + " in the four quarters to " + esc(w[w.length - 1] || "?") + ", lobbying a quarter</span>";
       $("lb-co-svg").innerHTML = quartersSvg(r, Math.max(600, Math.min(1500, $("lb-co-svg").clientWidth || 1000)));
       $("lb-co-firms").innerHTML = firmsHtml(r);
       $("lb-co-issues").innerHTML = issuesHtml(r);

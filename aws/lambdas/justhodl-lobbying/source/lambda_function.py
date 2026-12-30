@@ -22,7 +22,7 @@ import time
 import lb_build as B
 
 ENGINE = "justhodl-lobbying"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/lobbying.json"
 BANK = "data/lobbying-bank/"
@@ -86,12 +86,13 @@ def run(event=None, context=None, log=print):
     for t, v in vs.items():
         for x in v:
             first.setdefault(x.split()[0] if x else "", []).append(t)
-    per, done, partial = {}, {}, []
+    per, done, partial, complete = {}, {}, [], set()
     for y, q, key in quarters(client):
         d = get_json(client, key) or {}
         recs = d.get("records") or []
         if d.get("complete"):
             done[y] = done.get(y, 0) + 1
+            complete.add((y, "Q%d" % q))
         else:
             partial.append("%d-Q%d" % (y, q))
         for r in recs:
@@ -106,22 +107,24 @@ def run(event=None, context=None, log=print):
                     per.setdefault(t, []).append(B.from_bank(r))
                     break
         log("%d-Q%d: %d records, complete %s" % (y, q, len(recs), bool(d.get("complete"))))
+    window, before = B.windows(complete)
     rows = []
     for t, fl in per.items():
         sp = B.spend(fl)
         if sp:
-            rows.append(B.company(t, mem[t]["n"], mem[t]["sector"], sp, now.year))
+            rows.append(B.company(t, mem[t]["n"], mem[t]["sector"], sp, window, before))
     rows.sort(key=lambda r: -(r["spend"] or 0))
     years_q = {y: done.get(y, 0) for y in sorted(set(done) | {int(p[:4]) for p in partial})}
     doc = {"engine": ENGINE, "version": VERSION, "generated_at": now.isoformat(timespec="seconds"), "source": SOURCE,
-           "members": len(mem), "totals": B.totals(rows, years_q), "totals_cols": ["year", "usd", "companies_spending", "quarters_read"],
+           "members": len(mem), "window": ["%d-%s" % pk for pk in window], "window_before": ["%d-%s" % pk for pk in before] if before else None,
+           "totals": B.totals(rows, years_q), "totals_cols": ["year", "usd", "companies_spending", "quarters_read"],
            "top": rows[:60],
            "risers": sorted([r for r in rows if r["chg_pct"] is not None and (r["prev"] or 0) >= 250000], key=lambda r: -r["chg_pct"])[:15],
            "fallers": sorted([r for r in rows if r["chg_pct"] is not None and (r["prev"] or 0) >= 250000], key=lambda r: r["chg_pct"])[:15],
            "companies": rows, "coverage": {"with_spend": len(rows), "quarters_by_year": [[y, years_q[y]] for y in sorted(years_q)], "being_read": partial},
            "method": ["A company's spend each quarter is its own Lobbying Disclosure Act report when it files one (that figure must include what it pays outside firms), otherwise the income the outside firms report from it; the newest report per firm and quarter counts (an amendment replaces what it amends).",
                       "Filings are matched to today's S&P 500 members by the company's own name as the filer wrote it, including units that carry it and firms filing on its behalf, never trade groups or subsidiaries filed under another name.",
-                      "Quarters come from the lobbying bank that justhodl-lobbying-intel keeps from lda.gov; older quarters are being loaded, and a year counts in the totals once all four of its quarters are read."]}
+                      "Quarters come from the lobbying bank that justhodl-lobbying-intel keeps from lda.gov; older quarters are being loaded, and a year counts in the totals once all four of its quarters are read. Each company's spend is over the last four quarters read in full, beside the four before them."]}
     by_sector = {}
     for r in rows:
         if r["spend"]:

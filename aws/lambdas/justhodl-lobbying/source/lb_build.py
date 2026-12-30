@@ -4,10 +4,14 @@ from __future__ import annotations
 
 import re
 
-SUFFIX = {"INC", "INCORPORATED", "CORP", "CORPORATION", "CO", "COMPANY", "LTD", "LIMITED", "PLC", "LLC", "LP", "L P", "NV", "N V", "SA", "AG",
-          "SE", "HOLDINGS", "HOLDING", "GROUP", "THE", "CLASS", "A", "B", "C", "COS", "COMPANIES", "INTERNATIONAL", "INTL", "AND", "&", "DE", "USA", "US",
-          "NEW", "TRUST", "REIT", "BANCORP", "BANCORPORATION"}
-KEEP_TAIL = {"BANCORP", "BANCORPORATION", "GROUP", "HOLDINGS", "INTERNATIONAL", "COMPANIES"}
+SUFFIX = {"INC", "INCORPORATED", "CORP", "CORPORATION", "CO", "COMPANY", "LTD", "LIMITED", "PLC", "LLC", "LP", "NV", "SA", "AG", "SE", "THE",
+          "CLASS", "A", "B", "C", "DE", "N", "V", "L", "P"}
+GENERIC_TAIL = {"GROUP", "HOLDINGS", "HOLDING", "INTERNATIONAL", "COMPANIES", "COS", "INTL"}
+GENERIC_WORD = {"AMERICAN", "GENERAL", "UNITED", "NATIONAL", "FIRST", "PUBLIC", "SOUTHERN", "NORTHERN", "WESTERN", "EASTERN", "CENTRAL", "GLOBAL",
+                "INTERNATIONAL", "CONSOLIDATED", "UNIVERSAL", "CAPITAL", "STATE", "PACIFIC", "ATLANTIC", "DIGITAL", "HEALTH", "ENERGY", "DOMINION"}
+UNIT_WORDS = {"SERVICES", "SERVICE", "CLIENT", "COMPANY", "CO", "CORP", "CORPORATION", "INC", "LLC", "LP", "USA", "US", "AMERICA", "NORTH",
+              "HOLDINGS", "HOLDING", "GROUP", "GOVERNMENT", "AFFAIRS", "PUBLIC", "SECTOR", "AND", "ITS", "AFFILIATES", "SUBSIDIARIES", "INCLUDING",
+              "FKA", "DBA", "OPERATIONS", "MANAGEMENT", "CORPORATE", "ENTERPRISES", "THE", "OF", "DELAWARE", "LTD", "PLC", "L", "P"}
 # names the filers use that a plain cleaning does not reach
 ALIASES = {"GOOGL": ["GOOGLE", "ALPHABET"], "GOOG": ["GOOGLE", "ALPHABET"], "META": ["META PLATFORMS", "FACEBOOK"], "BRK.B": ["BERKSHIRE HATHAWAY"],
            "XOM": ["EXXON MOBIL", "EXXONMOBIL"], "JPM": ["JPMORGAN CHASE", "JP MORGAN CHASE", "JPMORGAN"], "T": ["AT T", "ATT"],
@@ -37,6 +41,11 @@ def clean(name):
 def variants(ticker, name):
     base = clean(name)
     out = [base] if base else []
+    w = base.split()
+    if len(w) >= 2 and w[-1] in GENERIC_TAIL:
+        short = w[:-1]
+        if len(short) >= 2 or (len(short[0]) >= 5 and short[0] not in GENERIC_WORD):
+            out.append(" ".join(short))
     if base and " " in base:
         out.append(base.replace(" ", ""))
     for a in ALIASES.get(ticker, []):
@@ -78,7 +87,12 @@ def matches(client_name, vs):
         if c in vs or c.replace(" ", "") in vs:
             return True
         for v in vs:
-            if c.startswith(v + " ") and not (set(c[len(v):].split()) & OTHER_ORG):
+            if not c.startswith(v + " "):
+                continue
+            rest = c[len(v):].split()
+            if set(rest) & OTHER_ORG:
+                continue
+            if (" " in v and v.split()[0] not in GENERIC_WORD) or len(v.split()) >= 3 or rest[0] in UNIT_WORDS:
                 return True
     return False
 
@@ -176,27 +190,44 @@ ISSUES = {"TAX": "Taxes", "HCR": "Health", "DEF": "Defense", "ENG": "Energy", "T
           "UTI": "Utilities", "NAT": "Natural resources", "FOR": "Foreign relations", "GOV": "Government issues", "LAW": "Law enforcement", "CAW": "Clean air and water"}
 
 
-def company(ticker, name, sector, sp, today_year):
+def company(ticker, name, sector, sp, window, before=None):
+    """one member: spend over the last four quarters read in full (window), and over the four before them when those are read too"""
     yrs = years_of(sp)
-    full = [y for y in sorted(yrs) if y < today_year]
-    last = full[-1] if full else None
-    prev = yrs.get(last - 1) if last else None
+    cur = sum(sp[pk]["total"] for pk in window if pk in sp)
+    prev = sum(sp[pk]["total"] for pk in before if pk in sp) if before else None
     q = sorted(sp)
     firms, issues = {}, {}
-    for pk in q:
-        if last and pk[0] == last:
+    for pk in window:
+        if pk in sp:
             for k, v in sp[pk]["firms"].items():
                 firms[k] = firms.get(k, 0) + v
             for k, v in sp[pk]["issues"].items():
                 issues[k] = issues.get(k, 0) + v
-    ih = sum(sp[pk]["in_house"] for pk in q if last and pk[0] == last)
-    out_paid = sum(sp[pk]["outside"] for pk in q if last and pk[0] == last)
-    return {"t": ticker, "n": name, "sector": sector, "last_year": last, "spend": round(yrs.get(last, 0)) if last else None,
-            "prev": round(prev) if prev is not None else None, "chg_pct": round(100.0 * (yrs[last] / prev - 1), 1) if last and prev else None,
-            "in_house": round(ih), "outside_paid": round(out_paid), "ytd": round(yrs.get(today_year, 0)), "years": [[y, round(yrs[y])] for y in sorted(yrs)],
-            "quarters": [[pk[0], pk[1], round(sp[pk]["total"])] for pk in q],
+    ih = sum(sp[pk]["in_house"] for pk in window if pk in sp)
+    out_paid = sum(sp[pk]["outside"] for pk in window if pk in sp)
+    return {"t": ticker, "n": name, "sector": sector, "spend": round(cur), "prev": round(prev) if prev is not None else None,
+            "chg_pct": round(100.0 * (cur / prev - 1), 1) if prev else None, "in_house": round(ih), "outside_paid": round(out_paid),
+            "years": [[y, round(yrs[y])] for y in sorted(yrs)], "quarters": [[pk[0], pk[1], round(sp[pk]["total"])] for pk in q],
             "firms": [[k, round(v)] for k, v in sorted(firms.items(), key=lambda kv: -kv[1])[:12]],
             "issues": [[ISSUES.get(k, k), v] for k, v in sorted(issues.items(), key=lambda kv: -kv[1])[:8]]}
+
+
+def windows(complete):
+    """(the last four complete quarters, the four before them or None when any is missing) from a set of (year, "Qn")"""
+    order = sorted(complete)
+    if len(order) < 4:
+        return order, None
+    last = order[-4:]
+
+    def back(pk, n):
+        y, q = pk[0], int(pk[1][1])
+        for _ in range(n):
+            q -= 1
+            if q == 0:
+                y, q = y - 1, 4
+        return (y, "Q%d" % q)
+    before = [back(pk, 4) for pk in last]
+    return last, (before if all(b in complete for b in before) else None)
 
 
 def totals(rows, quarters_read):
@@ -215,12 +246,15 @@ def totals(rows, quarters_read):
 
 def read_line(doc):
     top = doc.get("top") or []
-    yrs = [t for t in doc.get("totals") or [] if t[3] >= 4]
-    if not top or not yrs:
+    w = doc.get("window") or []
+    if not top or not w:
         return ""
-    y = yrs[-1]
-    bits = ["S&P 500 companies reported $%.2f billion of federal lobbying in %d (%d of them spent)" % (y[1] / 1e9, y[0], y[2])]
-    if len(yrs) >= 2 and yrs[-2][1]:
-        bits.append("%+.0f%% on %d" % (100.0 * (y[1] / yrs[-2][1] - 1), yrs[-2][0]))
+    tot = sum(r["spend"] or 0 for r in doc.get("companies") or [])
+    n = sum(1 for r in doc.get("companies") or [] if r["spend"])
+    bits = ["S&P 500 companies reported $%.2f billion of federal lobbying in the four quarters %s to %s (%d of them spent)" % (tot / 1e9, w[0], w[-1], n)]
+    if doc.get("window_before"):
+        p = sum(r["prev"] or 0 for r in doc.get("companies") or [])
+        if p:
+            bits.append("%+.0f%% on the four quarters before" % (100.0 * (tot / p - 1)))
     bits.append("the most: %s, $%.1f million" % (top[0]["n"], top[0]["spend"] / 1e6))
     return "; ".join(bits) + "."
