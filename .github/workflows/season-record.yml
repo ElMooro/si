@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       job:
-        description: 'record (default), study (prints the wide table of rules, writes nothing) engine (the engine itself, from the repository) look (only pictures of the page, sealed) or live (the page on the site, through the door)'
+        description: 'record (default), study (prints the wide table of rules, writes nothing) engine (the engine itself, from the repository) look (only pictures of the page, sealed) live (the page on the site, through the door) or cloud (one run of the engine in the cloud)'
         default: record
 permissions:
   contents: read
@@ -33,16 +33,16 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
       - name: Look at the page
-        if: contains(fromJSON('["look", "live"]'), github.event.inputs.job)
+        if: contains(fromJSON('["look", "live", "cloud"]'), github.event.inputs.job)
         run: |
           pip install -q requests
-          N=$([ "$JOB" = "live" ] && echo ops_19644_season_live || echo ops_19643_season_preview)
+          case "$JOB" in live) N=ops_19644_season_live;; cloud) N=ops_19642_season_first_light;; *) N=ops_19643_season_preview;; esac
           python3 aws/ops/STAGED/$N.py || E=1
-          cat aws/ops/reports/latest/${N}_sealed.md || true
+          cat aws/ops/reports/latest/${N}_sealed.md 2>/dev/null || true
           exit ${E:-0}
         env:
           JOB: ${{ github.event.inputs.job }}
-      - if: github.event.inputs.job != 'look' && github.event.inputs.job != 'live'
+      - if: github.event.inputs.job != 'look' && github.event.inputs.job != 'live' && github.event.inputs.job != 'cloud'
         run: python3 scripts/season/record.py "$JOB"
         env:
           JOB: ${{ github.event.inputs.job || 'record' }}
