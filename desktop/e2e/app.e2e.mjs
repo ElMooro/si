@@ -951,6 +951,11 @@ try {
     for (let i = 0; ; i++) {
       try { await loc.waitFor({ state: 'attached', timeout: 10000 }); await loc.scrollIntoViewIfNeeded({ timeout: 5000 }); await loc.click({ timeout: 5000 }); return; }
       catch (e) {
+        // Playwright's waits poll on drawn frames, and a menu page on a busy test PC can draw none for a minute (builds
+        // 404 and 405: the S&P 500 screen tab was there, counted, yet every wait timed out). Click it from the page's own
+        // script, which needs no frame; the menu's handler takes clicks that bubble up.
+        const done = await loc.evaluateAll((els) => { const el = els[0]; if (!el || !el.isConnected) return false; el.scrollIntoView({ block: 'nearest' }); el.click(); return true; }).catch(() => false);
+        if (done) { console.log('sideClick: clicked from the page'); return; }
         // Last try: hand the click to the menu's own handler (it listens for clicks that bubble up), so a menu that keeps
         // redrawing can't stall the whole run.
         if (i >= 4) { try { await loc.first().dispatchEvent('click', {}, { timeout: 5000 }); console.log('sideClick: dispatched'); return; } catch (e2) { throw e; } }

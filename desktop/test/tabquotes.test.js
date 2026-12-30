@@ -54,3 +54,21 @@ test('TabQuotes: a FRED tab and a coin the live route misses twice both get a ch
   t += 10 * 60 * 1000; await tq.check();
   assert.strictEqual(urls.filter(u => u.includes('fred%3ADGS10')).length, n, 'series read at most every 30 minutes');
 });
+
+test('TabQuotes: a series read that fails is tried again after 90 seconds, a good one after 30 minutes', async () => {
+  let t = 1e12, fail = true, reads = 0;
+  const tq = new TabQuotes({
+    proxy: 'P', symbols: () => ['FRED:UNRATE'], onChange: () => {}, now: () => t,
+    fetchJson: async (u) => { if (!u.includes('/series')) return null; reads++; if (fail) throw new Error('busy'); return { unit: 'Percent', obs: [['2026-10-01', 4.1], ['2026-11-01', 4.0]] }; },
+  });
+  await tq.check();
+  assert.strictEqual(reads, 1);
+  assert.strictEqual(tq.get('FRED:UNRATE'), null);
+  t += 60 * 1000; await tq.check();
+  assert.strictEqual(reads, 1, 'not again within 90 s');
+  fail = false; t += 31 * 1000; await tq.check();
+  assert.strictEqual(reads, 2, 'tried again after 90 s');
+  assert.strictEqual(tq.get('FRED:UNRATE').chgPts, -0.1);
+  t += 10 * 60 * 1000; await tq.check();
+  assert.strictEqual(reads, 2, 'a good read waits 30 minutes');
+});

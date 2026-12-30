@@ -57,6 +57,7 @@ class TabQuotes {
     this.yAt = {};                   // yahoo id -> last read time
     this.sAt = {};                   // symbol -> last /series read time
     this.miss = {};                  // symbol -> live reads in a row that came back empty
+    this.sOk = {};                   // symbol -> whether its last series read gave a figure
     this.missAt = {};                // symbol -> when the live read last came back empty
     this.timer = null;
   }
@@ -101,14 +102,17 @@ class TabQuotes {
     }
     for (const s of [...quotes.keys(), ...yahoo.keys()]) if (!this.q[s] && (this.miss[s] || 0) >= 1 && !series.has(s)) series.set(s, s);
     // Series move once a day or less: each is read at most every 30 minutes, six a round, through the proxy's cache.
+    // A read that came back empty or failed is tried again after 90 seconds, not 30 minutes (a busy proxy once left a
+    // FRED tab blank for half an hour).
     let m = 0;
     for (const [s, id] of series) {
       if (m >= 6) break;
-      if (this.sAt[s] && t - this.sAt[s] < 30 * 60 * 1000) continue;
+      if (this.sAt[s] && t - this.sAt[s] < (this.sOk[s] ? 30 * 60 * 1000 : 90 * 1000)) continue;
       m++;
       this.sAt[s] = t;
       const doc = await this.fetchJson(`${this.proxy}/series?id=${encodeURIComponent(id)}`).catch(() => null);
       const v = fromSeries(doc);
+      this.sOk[s] = !!v;
       if (v) put(s, v);
     }
     if (changed) this.onChange();
