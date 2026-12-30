@@ -6,14 +6,15 @@ from collections import defaultdict
 
 import ct_words as W
 
-MIN_PHRASES = 5          # a speech with fewer policy phrases says too little to score
+MIN_PHRASES = 3          # a single speech with fewer policy phrases gets no score of its own
+MIN_POOL = 6             # a bank's month (or months) needs this many phrases across its speeches
 AHEAD = 6                # months ahead for the rate test
 BASE = 36                # months of the bank's own past the tone is held against
 SPLIT = "2011-01"
 
 
-def tone(h, d):
-    return round((h - d) / float(h + d), 3) if h + d >= MIN_PHRASES else None
+def tone(h, d, floor=MIN_PHRASES):
+    return round((h - d) / float(h + d), 3) if h + d >= floor else None
 
 
 def month(d):
@@ -38,29 +39,34 @@ def score_rows(rows):
 
 
 def monthly(speeches):
-    """{bank: {month: [mean tone, n]}} and the global {month: [mean of bank means, banks]}"""
-    acc = defaultdict(lambda: defaultdict(list))
+    """{bank: {month: [tone of the month's phrases pooled, speeches, hawkish, dovish]}} and the global {month: [mean of bank tones, banks]}"""
+    acc = defaultdict(lambda: defaultdict(lambda: [0, 0, 0]))
     for s in speeches:
-        if s.get("b") and s.get("s") is not None and len(s.get("d") or "") >= 7:
-            acc[s["b"]][month(s["d"])].append(s["s"])
-    out = {b: {m: [round(sum(v) / len(v), 3), len(v)] for m, v in ms.items()} for b, ms in acc.items()}
+        if s.get("b") and len(s.get("d") or "") >= 7:
+            x = acc[s["b"]][month(s["d"])]
+            x[0] += 1
+            x[1] += s.get("h") or 0
+            x[2] += s.get("v") or 0
+    out = {b: {m: [tone(x[1], x[2], MIN_POOL), x[0], x[1], x[2]] for m, x in ms.items()} for b, ms in acc.items()}
     g = defaultdict(list)
     for b, ms in out.items():
-        for m, (v, n) in ms.items():
-            g[m].append(v)
+        for m, x in ms.items():
+            if x[0] is not None:
+                g[m].append(x[0])
     glob = {m: [round(sum(v) / len(v), 3), len(v)] for m, v in g.items()}
     return out, glob
 
 
 def roll(ms, m, k=3):
-    """mean tone over the k months to m, weighted by speeches; None with fewer than 2 speeches"""
-    tot = n = 0
+    """tone of all the bank's phrases over the k months to m; None with fewer than MIN_POOL phrases or 2 speeches"""
+    h = d = n = 0
     for i in range(k):
         x = ms.get(madd(m, -i))
         if x:
-            tot += x[0] * x[1]
             n += x[1]
-    return (round(tot / n, 3), n) if n >= 2 else (None, n)
+            h += x[2]
+            d += x[3]
+    return (tone(h, d, MIN_POOL), n) if n >= 2 else (None, n)
 
 
 def rate_at(rates, m):
@@ -112,6 +118,7 @@ def test(mon, rates_by_area):
 
 def pack(ms, first="1996-01"):
     """{month: [v, n]} -> [first month, [v or None]] up to the newest month"""
+    ms = {m: x for m, x in (ms or {}).items() if x[0] is not None}
     if not ms:
         return None
     ks = sorted(ms)
@@ -133,9 +140,11 @@ def banks_table(mon, speeches, rates_by_area, today_m):
     rows = []
     for b, ms in mon.items():
         newest = max(ms)
+        if not any(x[0] is not None for x in ms.values()):
+            continue
         t3, k = roll(ms, newest)
         t3y, _ = roll(ms, madd(newest, -12))
-        t12 = [ms[m][0] for m in ms if madd(newest, -11) <= m <= newest]
+        t12 = roll(ms, newest, 12)[0]
         info = W.INFO[b]
         rates = rates_by_area.get(info["area"]) or {}
         rk = sorted(rates)
@@ -143,7 +152,7 @@ def banks_table(mon, speeches, rates_by_area, today_m):
         r_y = rate_at(rates, madd(rk[-1], -12)) if rk else None
         rows.append({"b": b, "n": info["name"], "area": info["area"], "group": info["group"], "speeches": count[b], "last": last.get(b),
                      "month": newest, "tone3": t3, "tone3_n": k, "tone3_y": t3y, "chg": round(t3 - t3y, 3) if t3 is not None and t3y is not None else None,
-                     "tone12": round(sum(t12) / len(t12), 3) if t12 else None, "rate": r_now, "rate_month": rk[-1] if rk else None,
+                     "tone12": t12, "rate": r_now, "rate_month": rk[-1] if rk else None,
                      "rate_chg": round(r_now - r_y, 2) if r_now is not None and r_y is not None else None, "stale": madd(newest, 12) < today_m})
     first = [r for r in rows if r["b"] == "FED"]
     rest = sorted([r for r in rows if r["b"] != "FED"], key=lambda r: (r["stale"], r["tone3"] is None, -(r["tone3"] or -9), r["n"]))
@@ -156,10 +165,11 @@ def years(mon, glob):
         out["global"].setdefault(m[:4], []).append(v)
     out["global"] = {y: round(sum(v) / len(v), 3) for y, v in out["global"].items()}
     for b, ms in mon.items():
-        yy = defaultdict(list)
-        for m, (v, n) in ms.items():
-            yy[m[:4]].append(v)
-        out[b] = {y: round(sum(v) / len(v), 3) for y, v in yy.items() if len(v) >= 2}
+        yy = defaultdict(lambda: [0, 0])
+        for m, x in ms.items():
+            yy[m[:4]][0] += x[2]
+            yy[m[:4]][1] += x[3]
+        out[b] = {y: tone(h, d, MIN_POOL) for y, (h, d) in yy.items() if tone(h, d, MIN_POOL) is not None}
     return out
 
 

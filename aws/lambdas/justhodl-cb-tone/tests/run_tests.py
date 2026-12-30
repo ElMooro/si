@@ -29,9 +29,9 @@ def test_score_rows_and_tone():
 
 
 def test_monthly_roll_and_rate():
-    sp = [{"b": "FED", "d": "2020-01-05", "s": 0.5}, {"b": "FED", "d": "2020-02-05", "s": -0.5}, {"b": "ECB", "d": "2020-02-05", "s": 0.1}]
+    sp = [{"b": "FED", "d": "2020-01-05", "h": 6, "v": 2}, {"b": "FED", "d": "2020-02-05", "h": 2, "v": 6}, {"b": "ECB", "d": "2020-02-05", "h": 3, "v": 1}]
     mon, glob = B.monthly(sp)
-    assert mon["FED"]["2020-01"] == [0.5, 1] and glob["2020-02"] == [-0.2, 2]
+    assert mon["FED"]["2020-01"] == [0.5, 1, 6, 2] and mon["ECB"]["2020-02"][0] is None and glob["2020-02"] == [-0.5, 1]
     assert B.roll(mon["FED"], "2020-02") == (0.0, 2) and B.roll(mon["FED"], "2020-01")[0] is None
     assert B.rate_at({"2020-01": 1.5}, "2020-03") == 1.5 and B.madd("2020-11", 3) == "2021-02"
 
@@ -44,8 +44,8 @@ def test_build_test_and_table():
         for mo in range(1, 13):
             m = "%d-%02d" % (y, mo)
             cyc = (y * 12 + mo) // 24 % 2
-            s = 0.6 if cyc == 0 else -0.6
-            sp += [{"b": "BOC", "d": m + "-05", "s": s, "u": m + "a", "a": "A", "t": "T"}, {"b": "BOC", "d": m + "-15", "s": s, "u": m + "b", "a": "A", "t": "T"}]
+            h, v = (4, 1) if cyc == 0 else (1, 4)
+            sp += [{"b": "BOC", "d": m + "-05", "h": h, "v": v, "s": 0.6, "u": m + "a", "a": "A", "t": "T"}, {"b": "BOC", "d": m + "-15", "h": h, "v": v, "s": 0.6, "u": m + "b", "a": "A", "t": "T"}]
             rates[m] = None
     r = {}
     lvl = 2.0
