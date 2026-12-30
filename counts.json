@@ -1,6 +1,6 @@
 {
  "last_test": {
-  "at": "2026-12-26T18:46:40.518095+00:00",
+  "at": "2026-12-30T15:33:18.112733+00:00",
   "planted_success_raised_the_alarm": true,
   "refusal_stayed_quiet": true,
   "asked_again_it_still_counts": true
@@ -167,7 +167,7 @@
    "old_pass_tried_by_strangers": 0
   },
   "2026-12-29": {
-   "strangers_who_got_something": 1622,
+   "strangers_who_got_something": 0,
    "refused": 6999,
    "by_place": {
     "the pages": {
@@ -199,7 +199,7 @@
      "refused": 1573
     },
     "the gateways": {
-     "got": 1622,
+     "got": 0,
      "refused": 188
     }
    },
@@ -207,20 +207,20 @@
    "old_pass_tried_by_strangers": 0
   },
   "2026-12-30": {
-   "strangers_who_got_something": 1418,
-   "refused": 6071,
+   "strangers_who_got_something": 0,
+   "refused": 6164,
    "by_place": {
     "the pages": {
      "got": 0,
-     "refused": 2989
+     "refused": 3053
     },
     "the pages on the second address": {
      "got": 0,
-     "refused": 525
+     "refused": 528
     },
     "the data proxy": {
      "got": 0,
-     "refused": 398
+     "refused": 424
     },
     "the AI proxy": {
      "got": 0,
@@ -239,7 +239,7 @@
      "refused": 1805
     },
     "the gateways": {
-     "got": 1418,
+     "got": 0,
      "refused": 292
     }
    },
@@ -248,26 +248,22 @@
   }
  },
  "total_since_the_lock": {
-  "strangers_who_got_something": 3040,
-  "refused": 108172,
+  "strangers_who_got_something": 0,
+  "refused": 108265,
   "old_pass_tried_by_strangers": 0
  },
- "looked_at": "2026-12-30T14:52:00.318243+00:00",
- "looks": 96,
+ "looked_at": "2026-12-30T15:33:32.617486+00:00",
+ "looks": 97,
  "covers_until": {
-  "requests": "2026-12-30T14:47:00.318243+00:00",
-  "stored_files": "2026-12-30T12:22:00.318243+00:00",
+  "requests": "2026-12-30T15:28:32.617486+00:00",
+  "stored_files": "2026-12-30T13:03:32.617486+00:00",
   "engine_addresses": "2026-12-30T14:00:00+00:00"
  },
- "alarm": true,
+ "alarm": false,
  "last_look": {
-  "strangers_who_got_something": 461,
-  "refused": 1268,
-  "why": {
-   "the gateways": {
-    "a gateway answered": 461
-   }
-  },
+  "strangers_who_got_something": 0,
+  "refused": 93,
+  "why": {},
   "answers_with_nothing_in_them": 0,
   "our_own_checks": 0
  },
@@ -278,7 +274,7 @@
    "views": "GitHub shows this to the owner only",
    "clones": "GitHub shows this to the owner only"
   },
-  "our_own_runs_today": 956
+  "our_own_runs_today": 1093
  },
  "corrected": [
   {
@@ -295,7 +291,36 @@
    "day": "2026-12-26",
    "counted_by_mistake": 2,
    "corrected_at": "2026-12-26T18:29:44.282831+00:00"
+  },
+  {
+   "day": "2026-12-29",
+   "counted_by_mistake": 788,
+   "corrected_at": "2026-12-30T15:33:32.617486+00:00"
+  },
+  {
+   "day": "2026-12-29",
+   "counted_by_mistake": 459,
+   "corrected_at": "2026-12-30T15:33:32.617486+00:00"
+  },
+  {
+   "day": "2026-12-29",
+   "counted_by_mistake": 375,
+   "corrected_at": "2026-12-30T15:33:32.617486+00:00"
+  },
+  {
+   "day": "2026-12-30",
+   "counted_by_mistake": 311,
+   "corrected_at": "2026-12-30T15:33:32.617486+00:00"
+  },
+  {
+   "day": "2026-12-30",
+   "counted_by_mistake": 646,
+   "corrected_at": "2026-12-30T15:33:32.617486+00:00"
+  },
+  {
+   "day": "2026-12-30",
+   "counted_by_mistake": 461,
+   "corrected_at": "2026-12-30T15:33:32.617486+00:00"
   }
- ],
- "last_success_seen": "2026-12-30T14:52:00.318243+00:00"
+ ]
 }
