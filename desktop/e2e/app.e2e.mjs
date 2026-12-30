@@ -1739,7 +1739,7 @@ try {
   { const href = '/power-world.html';
     await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
     const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes('/power-world.html') ? x : null; }, 60000, 1000);
-    const js = "(function(){if(document.body.getAttribute('data-pw-ready')!=='1')return '';return JSON.stringify({co:document.querySelectorAll('#pw-co tr[data-pw-a]').length,ev:document.querySelectorAll('#pw-ev tr[data-pw-e]').length,mix:document.querySelectorAll('#pw-mix rect[data-pw-y]').length,sel:document.body.getAttribute('data-pw-sel'),lines:document.querySelectorAll('#pw-ct-svg path[data-pw-line]').length})})()";
+    const js = "(function(){if(document.body.getAttribute('data-pw-ready')!=='1'||!document.body.getAttribute('data-pw-sel'))return '';return JSON.stringify({co:document.querySelectorAll('#pw-co tr[data-pw-a]').length,ev:document.querySelectorAll('#pw-ev tr[data-pw-e]').length,mix:document.querySelectorAll('#pw-mix rect[data-pw-y]').length,sel:document.body.getAttribute('data-pw-sel'),lines:document.querySelectorAll('#pw-ct-svg path[data-pw-line]').length})})()";
     const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
     const v = got ? JSON.parse(got) : null;
     check('world electricity draws in the app: countries, fuel bars by year, the US history and electric car sales', !!v && v.co >= 60 && v.ev >= 40 && v.mix >= 100 && v.sel === 'United States' && v.lines >= 4, v || (st && st.title));
@@ -2222,7 +2222,8 @@ try {
       check('every open chart tab shows its change, in the background too (stock, fund, coin, index, currency, FRED)', mine.length >= want.length && mine.every(x => x.pc), report.tabChanges);
       check('background chart tabs show the change on a second line that fits the tab', mine.filter(x => x.two).length >= want.length - 1, report.tabChanges);
       await windowShot('20-tab-changes');
-      for (const t of (await T((t) => t.tabs())).tabs) if (!before.has(t.id) && !t.pinned) await T((tt, id) => tt.closeTab(id), t.id).catch(() => {});
+      // ten charts closing at once can keep the app busy; one that does not answer must not hold the whole test (run 416, Dec 30: 15 minutes here)
+      for (const t of (await T((t) => t.tabs())).tabs) if (!before.has(t.id) && !t.pinned) await Promise.race([T((tt, id) => tt.closeTab(id), t.id).catch(() => {}), sleep(15000)]);
       await sleep(1000);
     }
 

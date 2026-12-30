@@ -53,10 +53,10 @@ jobs:
           N=$(git log --since="25 hours ago" --format=%H -- ':(glob)*.html' ':(glob)*.js' ':(glob)*.css' ':(glob)*/**/*.html' ':(glob)*/**/*.js' ':(glob)*/**/*.css' ':(exclude)aws/**' ':(exclude)tests/**' ':(exclude)scripts/**' ':(exclude)desktop/**' | wc -l)
           D=$(git log --since="25 hours ago" --format=%H -- desktop | wc -l)
           echo "site commits in the last day: $N, app commits: $D"
-          # The last app build that came from a push failed: build again, so the fixes and pages since then still ship.
+          # The last app build that came from a push failed, or was put aside for a newer run (this one, on Dec 30): build again, so the fixes and pages since then still ship.
           L=$(gh api "repos/${{ github.repository }}/actions/workflows/build-desktop.yml/runs?event=push&status=completed&per_page=1" --jq '.workflow_runs[0].conclusion' 2>/dev/null || echo unknown)
           echo "last app build from a push: $L"
-          if { [ "$N" -gt 0 ] && [ "$D" -eq 0 ]; } || [ "$L" = "failure" ]; then echo "build=true" >> "$GITHUB_OUTPUT"; else echo "build=false" >> "$GITHUB_OUTPUT"; fi
+          if { [ "$N" -gt 0 ] && [ "$D" -eq 0 ]; } || [ "$L" = "failure" ] || [ "$L" = "cancelled" ]; then echo "build=true" >> "$GITHUB_OUTPUT"; else echo "build=false" >> "$GITHUB_OUTPUT"; fi
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Wait until the site deploy of this commit is live (new pages in the menu must open in the test)
