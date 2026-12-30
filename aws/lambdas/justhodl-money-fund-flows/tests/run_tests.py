@@ -123,6 +123,8 @@ def test_the_industrys_files():
 def test_the_release_lane_wins_over_the_workbook():
     x = R.ici_weeks({"money_market_history": [{"week_ending": "2026-12-23", "total": 8081.02, "government": 6678.58}]}, [{"d": "2026-12-16", "total": 5}, {"d": "2026-12-23", "total": 7, "prime": 3}])
     assert [w["d"] for w in x] == ["2026-12-16", "2026-12-23"] and x[1]["total"] == 8081020000000 and x[1]["prime"] == 3
+    y = R.ici_weeks({"money_market_history": [{"week_ending": "2026-12-23", "total": 8081.02}]}, [{"d": "2026-12-23", "total": 8081018000000}])
+    assert y[0]["total"] == 8081018000000                                                                   # the same number, less rounded
 
 
 def world():
