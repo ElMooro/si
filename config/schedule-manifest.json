@@ -16935,6 +16935,21 @@
      "path": null
     }
    ]
+  },
+  {
+   "expr": "cron(20 7 * * ? *)",
+   "group": "default",
+   "kind": "scheduler",
+   "name": "justhodl-cb-tone-daily",
+   "state": "ENABLED",
+   "timezone": "UTC",
+   "targets": [
+    {
+     "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-cb-tone",
+     "input": "{}",
+     "path": null
+    }
+   ]
   }
  ]
 }
