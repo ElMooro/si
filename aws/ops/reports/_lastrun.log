@@ -1,949 +1,165 @@
-executing-against: feb8b0abaed32cbaeae40ea45ac848fc639ab18f
-[10:06:32] screener/data.json 2026-12-30T09:54:17+00:00: keys ['generated_at', 'generated_at_unix', 'elapsed_seconds', 'count', 'stocks', 'donor_inputs'], count 503, rows 500, generated 2026-12-30T09:54:16.284538+00:00
-[10:06:32] XOM in screener: False
-[10:06:32] UNP in screener: False
-[10:06:32] XEL in screener: False
-[10:06:32] AAPL in screener: True
-[10:06:32] versions [('2026-12-30T09:54', 3219043), ('2026-12-29T09:54', 3213384), ('2026-12-28T09:54', 3212727), ('2026-12-27T09:54', 3212543), ('2026-12-26T09:54', 3213175), ('2026-12-25T17:42', 3188576), ('2026-12-25T09:54', 3187399), ('2026-12-25T01:30', 3188397), ('2026-12-24T09:57', 3182530), ('2026-12-24T09:54', 3188329), ('2026-12-23T18:13', 3188715), ('2026-12-23T18:11', 3188921), ('2026-12-23T09:54', 3189571)]
-[10:06:32] "FAIL XOM": 0 lines []
-[10:06:32] "FAIL UNP": 0 lines []
-[10:06:33] "FAIL XEL": 0 lines []
-[10:06:33] "symbols |": 1 lines [('12-17 09:51', '503 symbols | 0.1s')]
-[10:06:33] "=== DONE": 1 lines [('12-17 09:54', '=== DONE: 503 stocks in 188.2s ===')]
-[10:06:34] "ERR XOM": 0 lines []
-[10:06:34] "SP500 attempt": 0 lines []
-[10:06:34] all FAIL symbols in 30 days: []
-[10:06:34] sample FAIL messages: []
-[10:06:34] ✅ trace done
+executing-against: 7d3cd3ebe58742a719c09bb81528ded55234fe68
+[10:47:27] census generated 2026-12-24T00:10:56.879821+00:00 version 1.11.1 coverage {'universe': 500, 'scored': 484, 'dormant_n': 16, 'dormant_sample': ['BE', 'ECHO', 'FERG', 'HONA', 'ILMN', 'LNG', 'OKTA', 'P', 'RDDT', 'RKT', 'ROIV', 'SKYD']}
+[10:47:27] cursor {'cursor': 504, 'universe': 500, 'depth': 2, 'version': '1.11.0', 'at': '2026-12-15T06:35:35.100138+00:00'}
+[10:47:28] matrix generated 2026-12-24T00:10:56.670063+00:00, 484 tickers
+[10:47:28] forensic screen generated 2026-12-29T00:39:32.200741+00:00, 500 issuers
+[10:47:28] census engine last modified 2026-12-23T23:54:27.000+0000
+[10:47:28] BE: NO cache, in forensic True, in matrix False
+[10:47:28] ECHO: NO cache, in forensic True, in matrix False
+[10:47:28] FERG: NO cache, in forensic True, in matrix False
+[10:47:28] HONA: NO cache, in forensic True, in matrix False
+[10:47:28] ILMN: NO cache, in forensic True, in matrix False
+[10:47:28] LNG: NO cache, in forensic True, in matrix False
+[10:47:28] OKTA: NO cache, in forensic True, in matrix False
+[10:47:28] P: NO cache, in forensic True, in matrix False
+[10:47:28] RDDT: NO cache, in forensic True, in matrix False
+[10:47:28] RKT: NO cache, in forensic True, in matrix False
+[10:47:28] ROIV: NO cache, in forensic True, in matrix False
+[10:47:28] SKYD: NO cache, in forensic True, in matrix False
+[10:47:28] SN: NO cache, in forensic True, in matrix False
+[10:47:28] TWLO: NO cache, in forensic True, in matrix False
+[10:47:28] VMRK: NO cache, in forensic True, in matrix False
+[10:47:28] VYLR: NO cache, in forensic True, in matrix False
+[10:47:28] XOM: cache 2026-08-01T09:26 (1667218 bytes), in forensic False, in matrix False
+[10:47:28] UNP: cache 2026-08-01T06:01 (1607545 bytes), in forensic False, in matrix False
+[10:47:28] XEL: cache 2026-08-01T06:13 (1516954 bytes), in forensic False, in matrix False
+[10:47:28] to build: ['BE', 'ECHO', 'FERG', 'HONA', 'ILMN', 'LNG', 'OKTA', 'P', 'RDDT', 'RKT', 'ROIV', 'SKYD', 'SN', 'TWLO', 'VMRK', 'VYLR', 'XOM', 'UNP', 'XEL']
+[10:47:54] warm ['BE', 'ECHO', 'FERG', 'HONA', 'ILMN', 'LNG'] in 26 s: {"BE_quarter": {"ok": true, "n": 19, "keys": 267}, "ECHO_quarter": {"ok": true, "n": 19, "keys": 256}, "FERG_quarter": {"ok": true, "n": 21, "keys": 270}, "HONA_quarter": {"ok": true, "n": 5, "keys": 191}, "ILMN_quarter": {"ok": true, "n": 19, "keys": 268}, "LNG_quarter": {"ok": true, "n": 19, "keys": 270}}
+[10:48:31] warm ['OKTA', 'P', 'RDDT', 'RKT', 'ROIV', 'SKYD'] in 22 s: {"OKTA_quarter": {"ok": true, "n": 23, "keys": 266}, "P_quarter": {"ok": true, "n": 23, "keys": 269}, "RDDT_quarter": {"ok": true, "n": 19, "keys": 261}, "RKT_quarter": {"ok": true, "n": 19, "keys": 265}, "ROIV_quarter": {"ok": true, "n": 16, "keys": 249}, "SKYD_quarter": {"ok": true, "n": 11, "keys": 256}}
+[10:49:09] warm ['SN', 'TWLO', 'VMRK', 'VYLR', 'XOM', 'UNP'] in 23 s: {"SN_quarter": {"ok": true, "n": 19, "keys": 270}, "TWLO_quarter": {"ok": true, "n": 19, "keys": 263}, "VMRK_quarter": {"ok": true, "n": 19, "keys": 267}, "VYLR_quarter": {"ok": true, "n": 3, "keys": 132}, "XOM_quarter": {"ok": true, "n": 19, "keys": 261}, "UNP_quarter": {"ok": true, "n": 19, "keys": 270}}
+[10:49:28] warm ['XEL'] in 4 s: {"XEL_quarter": {"ok": true, "n": 19, "keys": 262}}
+[10:49:43] built today: []; errors {}
+[10:49:43] ✗ 0 of 19 member caches built
 
-→ Report written to aws/ops/reports/latest/ops_15069_screener_drop_trace.md
-[10:07:37] log: refreshed 0 of 0 due (0 failed)
-[10:07:37] log: listings: 126 on the calendar, 282 prospectuses
-[10:07:37] log: wrote 27294 bytes, 503 company files in 11.9 s
-[10:07:37] log: XRAY TraceId: 1-6b34d7dd-1c8c86977fda43dc07af518e	SegmentId: 7a872b8e959ce0d1	Sampled: true	
-[10:07:37] version 1.0.2 counts {"members": 503, "in_bank": 503, "with_lines": 489, "with_places": 407, "with_pay": 493, "refreshed_today": 0, "listings_ahead": 0}
-[10:07:37] FY2015 n=267 share={"asia": 4.84, "china": 3.13, "europe": 10.99, "japan": 0.82, "latam": 3.73, "other": 21.08, "us": 55.41} same={"n": 192, "change": {"asia": 0.28, "china": 0.12, "europe": -0.52, "japan": 0.03, "latam": -0.04, "other": -2.09, "us": 2.22}}
-[10:07:37] FY2016 n=275 share={"asia": 4.63, "china": 2.84, "europe": 11.17, "japan": 1.16, "latam": 4.35, "other": 17.8, "us": 58.06} same={"n": 258, "change": {"asia": -0.2, "china": -0.19, "europe": 0.2, "japan": 0.37, "latam": 0.15, "other": -2.39, "us": 2.06}}
-[10:07:37] FY2017 n=286 share={"asia": 4.68, "china": 2.7, "europe": 10.37, "japan": 1.03, "latam": 4.13, "other": 19.25, "us": 57.83} same={"n": 268, "change": {"asia": 0.29, "china": 0.06, "europe": -0.7, "japan": -0.05, "latam": 0.33, "other": 0.39, "us": -0.32}}
-[10:07:37] FY2018 n=304 share={"asia": 5.1, "china": 2.65, "europe": 10.04, "japan": 0.99, "latam": 4.17, "other": 20.3, "us": 56.75} same={"n": 275, "change": {"asia": 0.55, "china": 0.04, "europe": 0.1, "japan": 0.01, "latam": 0.33, "other": 0.88, "us": -1.91}}
-[10:07:37] FY2019 n=307 share={"asia": 5.28, "china": 2.33, "europe": 10.63, "japan": 1.01, "latam": 5.2, "other": 17.81, "us": 57.74} same={"n": 296, "change": {"asia": 0.12, "china": -0.34, "europe": 0.44, "japan": 0.02, "latam": 0.29, "other": -2.28, "us": 1.75}}
-[10:07:37] FY2020 n=319 share={"asia": 5.66, "china": 2.44, "europe": 11.54, "japan": 1.07, "latam": 5.36, "other": 15.77, "us": 58.16} same={"n": 304, "change": {"asia": 0.38, "china": 0.12, "europe": 0.94, "japan": 0.06, "latam": 0.13, "other": -2.16, "us": 0.53}}
-[10:07:37] FY2021 n=322 share={"asia": 6.3, "china": 2.78, "europe": 11.9, "japan": 1.03, "latam": 5.55, "other": 16.36, "us": 56.08} same={"n": 312, "change": {"asia": 0.03, "china": 0.34, "europe": 0.08, "japan": -0.04, "latam": -0.29, "other": 0.6, "us": -0.71}}
-[10:07:37] FY2022 n=329 share={"asia": 4.94, "china": 2.72, "europe": 10.81, "japan": 0.91, "latam": 5.0, "other": 17.84, "us": 57.78} same={"n": 319, "change": {"asia": -1.33, "china": -0.07, "europe": -0.99, "japan": -0.11, "latam": -0.52, "other": 1.31, "us": 1.72}}
-[10:07:37] FY2023 n=333 share={"asia": 4.92, "china": 2.34, "europe": 10.59, "japan": 0.91, "latam": 5.24, "other": 17.45, "us": 58.55} same={"n": 322, "change": {"asia": -0.04, "china": -0.41, "europe": -0.2, "japan": -0.0, "latam": 0.13, "other": -0.16, "us": 0.68}}
-[10:07:37] FY2024 n=334 share={"asia": 5.06, "china": 2.32, "europe": 10.78, "japan": 0.9, "latam": 5.3, "other": 16.73, "us": 58.91} same={"n": 320, "change": {"asia": 0.09, "china": 0.12, "europe": 0.11, "japan": -0.03, "latam": 0.04, "other": -1.13, "us": 0.79}}
-[10:07:37] FY2025 n=363 share={"asia": 5.39, "china": 2.28, "europe": 10.74, "japan": 0.71, "latam": 5.51, "other": 19.54, "us": 55.83} same={"n": 328, "change": {"asia": 0.31, "china": -0.11, "europe": -0.11, "japan": -0.27, "latam": 0.25, "other": 1.68, "us": -1.76}}
-[10:07:37] listings ahead 0 past 126 first ahead null
-[10:07:37] ceo top {"t": "TSLA", "name": "Tesla, Inc.", "who": "Elon Musk Technoking of Tesla and Chief Executive Officer", "year": 2025, "total": 158359009867.0, "stock_share": 100.0, "change": null}
-[10:07:37] ✗ rerun read back
+→ Report written to aws/ops/reports/latest/ops_15075_census_new_members.md
+❌ OPS-FAIL: aws/ops/pending/ops_15075_census_new_members.py
+[10:52:28] log: NEWS_SENTIMENT_POSITIVE        5
+[10:52:28] log: ENTERED_TIER                   3
+[10:52:28] log: SCORE_JUMP                     3
+[10:52:28] log: DEATH_CROSS                    3
+[10:52:28] log: CHEAP_FORWARD_PE               2
+[10:52:28] log: DCF_UPSIDE_50                  2
+[10:52:28] log: [history] aggregating 30 snapshots: 2026-12-01 → 2026-12-30
+[10:52:28] log: [history] wrote 610.2 KB · 507 symbols × 30 days · rising=124 falling=24
+[10:52:28] log: [alerts] async-fired justhodl-screener-alerts
+[10:52:28] run in 164 s: {"statusCode": 200, "headers": {"Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET,POST,OPTIONS"}, "body": "{\"success\": true, \"count\": 503, \"elapsed_seconds\": 158.6, \"generated_at\": \"2026-12-30T10:52:25.537290+00:00\"}"}
+[10:52:29] screener count 503, rows 503, unique 503, generated 2026-12-30T10:52:25.537290+00:00; members missing []
+[10:52:29] ✅ screener file holds every member it counted: 503 of 503, XOM True, UNP True, XEL True
 
-→ Report written to aws/ops/reports/latest/ops_15039_company_book_rerun.md
-❌ OPS-FAIL: aws/ops/pending/ops_15039_company_book_rerun.py
-[10:07:58] log: read USDA file: 13 crops
-[10:07:58] log: wrote 13 crops in 19.4 s
-[10:07:58] log: REPORT RequestId: b2eaebfd-5872-42ee-9799-177941d95842	Duration: 19497.71 ms	Billed Duration: 19657 ms	Memory Size: 1536 MB	Max Memory Used: 195 MB	Init Duration: 158.68 ms	
-[10:07:58] log: XRAY TraceId: 1-6b34d7ea-0ce05c252f29df25039656d7	SegmentId: 3f6e8523056e3be3	Sampled: true	
-[10:07:58] run in 20 s: {"engine": "justhodl-crop-book", "version": "1.0.0", "at": "2026-12-30T10:07:57+00:00", "psd_digest": "cf152aaf2f5892c3", "snap_month": "2026-12", "snap_before": null, "crops": 13, "doc_bytes": 1608, "elapsed_seconds": 19.4, "ok": true}
-[10:07:58] Corn 2026/27 prod 1282.082 use 1304.064 stu 21.58 xc 11.63 rank 30.0 tight price 210.2919 (2026-11) yoy 4.3
-[10:07:58] Soybeans 2026/27 prod 442.824 use 442.688 stu 28.02 xc 26.02 rank 40.0 normal price 445.1715 (2026-11) yoy 8.5
-[10:07:58] Wheat 2026/27 prod 829.158 use 824.818 stu 34.3 xc 24.23 rank 70.0 loose price 196.3506 (2026-11) yoy 16.0
-[10:07:58] Rice 2026/27 prod 531.339 use 535.935 stu 36.74 xc 23.24 rank 96.7 very loose price 438.5238 (2026-11) yoy 30.5
-[10:07:58] Soybean meal 2026/27 prod 302.643 use 298.134 stu 6.73 xc 8.9 rank 76.7 loose price 401.9618 (2026-11) yoy 26.0
-[10:07:58] Soybean oil 2026/27 prod 75.331 use 73.858 stu 8.81 xc 10.73 rank 20.0 tight price 1423.3975 (2026-11) yoy 29.5
-[10:07:58] Palm oil 2026/27 prod 78.921 use 78.071 stu 17.53 xc 17.84 rank 33.3 normal price 1013.6359 (2026-11) yoy 3.7
-[10:07:58] Rapeseed 2026/27 prod 98.994 use 98.56 stu 11.15 xc 9.3 rank 30.0 tight price 1531.2902 (2026-11) yoy 20.1
-[10:07:58] Sugar 2026/27 prod 178.083 use 176.436 stu 22.55 xc 21.92 rank 16.7 tight price 18.189 (2026-11) yoy 24.4
-[10:07:58] Cotton 2026/27 prod 115.899 use 122.896 stu 55.11 xc 40.24 rank 10.0 very tight price 89.9476 (2026-11) yoy 19.5
-[10:07:58] Coffee 2026/27 prod 191.577 use 179.342 stu 14.16 xc 14.47 rank 6.7 very tight price 319.7129 (2026-11) yoy -22.0
-[10:07:58] Barley 2026/27 prod 163.157 use 157.497 stu 16.04 xc 17.57 rank 56.7 normal price 124.2883 (2026-11) yoy 10.3
-[10:07:58] Sorghum 2026/27 prod 61.434 use 61.178 stu 5.95 xc 6.71 rank 6.7 very tight price None (None) yoy None
-[10:07:58] corn curve {'n': 30, 'slope_pct': -12.62, 'corr': -0.631} test {'low_n': 22, 'low_avg': 4.3, 'low_up': 50, 'other_n': 11, 'other_avg': 5.9, 'other_up': 64} producers ['United States', 'China', 'Brazil', 'Argentina', 'European Union']
-[10:07:58] ✅ book: 13 crops, USDA month 2026-12
-[10:07:58] installing playwright
-[10:08:11] desktop {"k":"corn","status":"USDA estimate of 2026-12 · 13 crops · built 2026-12-30 10:07 UTC","read":"Corn 2026/27: USDA sees world stocks at 11.6% of a year's use outside China (down 2.1 points with China on a year), tighter than 70% of years since 1996. Since 1996 a point more of stocks to use has gone with a price 12.6% lower (correlation -0.63). After its tightest third of years the price rose the next year 50% of the time, +4.3% on average, against 64% and +5.9% otherwise (22 and 11 years, USDA's revised numbers","crops":13,"bars":31,"dots":30,"sheet":10,"who":32,"us":5,"nan":false,"wide":0}
-[10:08:11] ✅ desktop: corn first, 13 crops, 31 years of stocks, 30 price dots
-[10:08:13] ✅ desktop: a click on wheat opens it (wheat)
-[10:08:14] phone {"k":"corn","status":"USDA estimate of 2026-12 · 13 crops · built 2026-12-30 10:07 UTC","read":"Corn 2026/27: USDA sees world stocks at 11.6% of a year's use outside China (down 2.1 points with China on a year), tighter than 70% of years since 1996. Since 1996 a point more of stocks to use has gone with a price 12.6% lower (correlation -0.63). After its tightest third of years the price rose the next year 50% of the time, +4.3% on average, against 64% and +5.9% otherwise (22 and 11 years, USDA's revised numbers","crops":13,"bars":31,"dots":30,"sheet":10,"who":32,"us":5,"nan":false,"wide":0}
-[10:08:14] ✅ phone: corn first, 13 crops, 31 years of stocks, 30 price dots
-[10:08:14] ✅ crop book live
+→ Report written to aws/ops/reports/latest/ops_15070_screener_full_list.md
+[10:52:29] 32 snapshots, first ['screener/snapshots/2026-11-29.json'] last ['screener/snapshots/2026-12-30.json']
+[10:52:29] 2026-11-29: count 503 rows 503 XOM True UNP True XEL True
+[10:52:29] 2026-11-30: count 503 rows 503 XOM True UNP True XEL True
+[10:52:29] 2026-12-01: count 503 rows 503 XOM True UNP True XEL True
+[10:52:29] 2026-12-02: count 503 rows 503 XOM True UNP True XEL True
+[10:52:29] 2026-12-03: count 503 rows 503 XOM True UNP True XEL True
+[10:52:30] 2026-12-04: count 503 rows 503 XOM True UNP True XEL True
+[10:52:30] 2026-12-05: count 503 rows 503 XOM True UNP True XEL True
+[10:52:30] 2026-12-06: count 503 rows 503 XOM True UNP True XEL True
+[10:52:30] 2026-12-07: count 503 rows 503 XOM True UNP True XEL True
+[10:52:30] 2026-12-08: count 503 rows 503 XOM True UNP True XEL True
+[10:52:30] 2026-12-09: count 503 rows 503 XOM True UNP True XEL True
+[10:52:30] 2026-12-10: count 503 rows 503 XOM True UNP True XEL True
+[10:52:30] 2026-12-11: count 503 rows 503 XOM True UNP True XEL True
+[10:52:30] 2026-12-12: count 503 rows 503 XOM True UNP True XEL True
+[10:52:30] 2026-12-13: count 503 rows 503 XOM True UNP True XEL True
+[10:52:30] 2026-12-14: count 503 rows 503 XOM True UNP True XEL True
+[10:52:30] 2026-12-15: count 503 rows 503 XOM True UNP True XEL True
+[10:52:30] 2026-12-16: count 503 rows 503 XOM True UNP True XEL True
+[10:52:30] 2026-12-17: count 503 rows 503 XOM True UNP True XEL True
+[10:52:30] 2026-12-18: count 503 rows 503 XOM True UNP True XEL True
+[10:52:30] 2026-12-19: count 503 rows 503 XOM True UNP True XEL True
+[10:52:30] 2026-12-20: count 503 rows 503 XOM True UNP True XEL True
+[10:52:30] 2026-12-21: count 503 rows 503 XOM True UNP True XEL True
+[10:52:30] 2026-12-22: count 503 rows 503 XOM True UNP True XEL True
+[10:52:30] 2026-12-23: count 503 rows 503 XOM True UNP True XEL True
+[10:52:30] 2026-12-24: count 503 rows 503 XOM True UNP True XEL True
+[10:52:30] 2026-12-25: count 503 rows 503 XOM True UNP True XEL True
+[10:52:30] 2026-12-26: count 503 rows 503 XOM True UNP True XEL True
+[10:52:30] 2026-12-27: count 503 rows 503 XOM True UNP True XEL True
+[10:52:31] 2026-12-28: count 503 rows 503 XOM True UNP True XEL True
+[10:52:31] 2026-12-29: count 503 rows 503 XOM True UNP True XEL True
+[10:52:31] 2026-12-30: count 503 rows 503 XOM True UNP True XEL True
+[10:52:31] ✅ history read
 
-→ Report written to aws/ops/reports/latest/ops_15040_crop_book_first_run.md
-[10:08:30] log: 10-year 4.96, premium 4.62
-[10:08:30] log: histories: {'live': 504}
-[10:08:30] log: wrote 33568 bytes, 423 files in 14.5 s
-[10:08:30] log: REPORT RequestId: 0622a241-b2a3-47f2-9716-dfb065e87c5e	Duration: 14563.31 ms	Billed Duration: 15131 ms	Memory Size: 1024 MB	Max Memory Used: 515 MB	Init Duration: 567.23 ms	
-[10:08:30] run in 15 s: {"engine": "justhodl-dividend-book", "version": "1.0.1", "at": "2026-12-30T10:08:27+00:00", "counts": {"members": 503, "payers": 399, "histories": {"live": 504}, "calendar": 88}, "doc_bytes": 33568, "sym_written": 423, "elapsed_seconds": 14.5, "ok": true}
-[10:08:30] rates {'rf': 4.96, 'erp': 4.62, 'erp_as_of': '2026-12-01', 'long_run_g': 4.0, 'stage_years': 5} counts {'members': 503, 'payers': 399, 'histories': {'live': 504}, 'calendar': 88}
-[10:08:30] row {"t": "SPY", "name": "S&P 500 (SPDR S&P 500 ETF)", "sector": "Index fund", "price": 736.27, "freq": 4, "ttm": 7.9259, "fwd": 9.346, "yield": 1.08, "fwd_yield": 1.27, "g5": 5.05, "g10": 5.64, "streak": 16, "raise_pct": 9.57, "raise_month": 6, "r": 9.58, "ddm": 173.52, "ddm_vs_price": -76.4, "implied_
-[10:08:30] row {"t": "GIS", "name": "General Mills, Inc.", "sector": "Consumer Defensive", "price": 30.98, "freq": 4, "ttm": 2.44, "fwd": 2.5093, "yield": 7.88, "fwd_yield": 8.1, "g5": 4.1, "g10": 3.41, "streak": 20, "raise_pct": 3.79, "raise_month": 7, "r": 7.27, "ddm": 77.01, "ddm_vs_price": 148.6, "implied_g": 
-[10:08:30] row {"t": "FIS", "name": "Fidelity National Information Services, Inc.", "sector": "Technology", "price": 24.95, "freq": 4, "ttm": 1.76, "fwd": 1.9512, "yield": 7.05, "fwd_yield": 7.82, "g5": 2.71, "g10": 4.4, "streak": 1, "raise_pct": 10.87, "raise_month": 3, "r": 9.27, "ddm": 35.42, "ddm_vs_price": 42
-[10:08:30] row {"t": "VICI", "name": "VICI Properties Inc.", "sector": "Real Estate", "price": 24.08, "freq": 4, "ttm": 1.82, "fwd": 1.8788, "yield": 7.56, "fwd_yield": 7.8, "g5": 7.06, "g10": null, "streak": 7, "raise_pct": 4.22, "raise_month": 9, "r": 7.93, "ddm": 53.15, "ddm_vs_price": 120.7, "implied_g": -14.3
-[10:08:30] row {"t": "KHC", "name": "The Kraft Heinz Company", "sector": "Consumer Defensive", "price": 24.64, "freq": 4, "ttm": 1.6, "fwd": 1.6, "yield": 6.49, "fwd_yield": 6.49, "g5": 0.0, "g10": -3.35, "streak": 6, "raise_pct": null, "raise_month": null, "r": 7.27, "ddm": 42.34, "ddm_vs_price": 71.8, "implied_g
-[10:08:30] row {"t": "PFE", "name": "Pfizer Inc.", "sector": "Healthcare", "price": 26.67, "freq": 4, "ttm": 1.72, "fwd": 1.72, "yield": 6.45, "fwd_yield": 6.45, "g5": 2.5, "g10": 4.38, "streak": 15, "raise_pct": 2.47, "raise_month": 1, "r": 7.27, "ddm": 49.85, "ddm_vs_price": 86.9, "implied_g": -13.82, "bench": f
-[10:08:30] breadth {'y': 2022, 'n': 364, 'raised': 321, 'held': 31, 'cut': 12, 'raised_pct': 88.2, 'cut_pct': 3.3, 'median_ch': 8.13, 'raised_chg': 6.1}
-[10:08:30] breadth {'y': 2023, 'n': 372, 'raised': 325, 'held': 35, 'cut': 12, 'raised_pct': 87.4, 'cut_pct': 3.2, 'median_ch': 7.1, 'raised_chg': -0.8}
-[10:08:30] breadth {'y': 2024, 'n': 381, 'raised': 305, 'held': 47, 'cut': 29, 'raised_pct': 80.1, 'cut_pct': 7.6, 'median_ch': 6.12, 'raised_chg': -7.3}
-[10:08:30] breadth {'y': 2025, 'n': 389, 'raised': 325, 'held': 50, 'cut': 14, 'raised_pct': 83.5, 'cut_pct': 3.6, 'median_ch': 5.97, 'raised_chg': 3.4}
-[10:08:30] ✅ book read back
-[10:08:32] desktop {"rows":60,"first":"SPY","second":"VZ Verizon Communications Inc.$51.455.5%5.5%+1.9%+2.1%25 (1 cut since 1996)+1.9% in Oct2027-04-09 · $0.708$81.18+57.8%-10.1% a yr","status":"As of 2026-12-30 · 399 of 503 S&P 500 members pay a dividend · 88 ex-dates in the next 45 days","read":"The S&P 500 fund yields 1.1% on the past year's payouts, which grew 5.0% a year over five years. In 2025, 83.5% of members raised their dividend and 3.6% cut it (raisers up 3.4 points on the year before). Model rate: 10-year Treasury 5.0% plus beta times a 4.6% equity premium; 5 years at each company's own growth, then 4% a year.","years":31,"breadth":30,"cal":88,"nan":false,"wide":0}
-[10:08:32] ✅ desktop: SPY first, 60 rows, 31 years of dividends, 30 years of breadth, 88 ex-dates
-[10:08:34] ✅ desktop: a click opens the second row (VZ | SpreadsheetCopyLast payment2027-01-08 · $0.708Pays4 times a yearPast 12 months$2.813Next 12 months, forecast$2.857Discount rate7.3%Model value$81.18Growth the price assumes-10.1% a year for 5 yearsSpecial payments, 5 yearsnone§2.2Next payments, forecastEx-date (about)Amount2027-04-09$0.70752027-07-0)
-[10:08:37] phone {"rows":60,"first":"SPY","second":"VZ Verizon Communications Inc.$51.455.5%5.5%+1.9%+2.1%25 (1 cut since 1996)+1.9% in Oct2027-04-09 · $0.708$81.18+57.8%-10.1% a yr","status":"As of 2026-12-30 · 399 of 503 S&P 500 members pay a dividend · 88 ex-dates in the next 45 days","read":"The S&P 500 fund yields 1.1% on the past year's payouts, which grew 5.0% a year over five years. In 2025, 83.5% of members raised their dividend and 3.6% cut it (raisers up 3.4 points on the year before). Model rate: 10-year Treasury 5.0% plus beta times a 4.6% equity premium; 5 years at each company's own growth, then 4% a year.","years":31,"breadth":30,"cal":88,"nan":false,"wide":0}
-[10:08:37] ✅ phone: SPY first, 60 rows, 31 years of dividends, 30 years of breadth, 88 ex-dates
-[10:08:37] ✅ dividend book live
+→ Report written to aws/ops/reports/latest/ops_15071_screener_history_trace.md
+[10:52:42] log: EIA: months 2008-01 to 2026-10, columns ['nameplate-capacity-mw', 'net-summer-capacity-mw', 'net-winter-capacity-mw', 'operating-year-month', 'planned-retirement-year-month', 'planned-derate-year-month', 'planned-derate-summer-cap-mw', 'planned-uprate-year-month', 'planned-uprate-summer-cap-mw', 'co
+[10:52:42] log: newest month 2026-10: 28646 generator rows
+[10:52:42] log: S&P 500 members read: 503 (XOM True)
+[10:52:42] log: refineries not placed: ['WILMINGTON REFINERY, CA', 'PRINCETON, LA', 'WILMINGTON ASPHALT PLANT, CA', 'KERN, CA']
+[10:52:42] log: LNG exports: 13304 rows, 129 months
+[10:52:42] log: wrote 274008 bytes in 10.9 s
+[10:52:42] log: REPORT RequestId: ee88ecbc-d5c5-49b3-afe5-cbcbc38754e0	Duration: 10944.13 ms	Billed Duration: 10945 ms	Memory Size: 1536 MB	Max Memory Used: 360 MB	
+[10:52:42] run 1 in 11 s: {"engine": "justhodl-energy-map", "version": "1.2.1", "ok": true, "period": "2026-10", "plants": 14922, "mapped": 12077, "years": 18, "left": 0, "doc_bytes": 274008, "refineries": 124, "lng_plants": 14, "export_months": 129, "refinery_years": 31, "elapsed_seconds": 10.9}
+[10:52:42] period 2026-10 total 1423040 MW, read: US power plants hold 1,423 GW of capacity (gas 41%, coal 13%, solar 12%); 64.1 GW started in the last 12 months, mostly solar (29.2 GW); 19.3 GW is planned to retire in the next two years.
+[10:52:42] by fuel {'oil': 32031, 'wind': 168006, 'hydro': 102284, 'gas': 584169, 'coal': 181648, 'nuclear': 103698, 'battery': 57626, 'solar': 175267, 'geothermal': 4092, 'biomass': 12508, 'other': 1711}
+[10:52:42] added 12m {'gas': 6782, 'battery': 17387, 'oil': 30, 'hydro': 4, 'solar': 29201, 'wind': 10632, 'biomass': 11, 'geothermal': 43} retiring 24m {'gas': 6470, 'coal': 12529, 'hydro': 6, 'oil': 194, 'biomass': 24, 'wind': 80, 'solar': 9, 'battery': 1} planned 24m {}
+[10:52:42] coverage {'generators': 28646, 'plants': 14922, 'mapped': 12077, 'years': ['2008-12', '2009-12', '2010-12', '2011-12', '2012-12', '2013-12', '2014-12', '2015-12', '2016-12', '2017-12', '2018-12', '2019-12', '2020-12', '2021-12', '2022-12', '2023-12', '2024-12', '2025-12']}
+[10:52:42] outline states 49, points 12077
+[10:52:42] gas: US plants can liquefy 14.1 billion cubic feet of gas a day for export; 7.8 more are being built; exports in the last 12 months: 6332 billion cubic feet (+25% on the year before); pipelines between states can carry 517 billion cubic feet a day (2025).
+[10:52:42] operating 14.09 building 7.82 Bcf/d
+[10:52:42] plants [('Sabine Pass', 'LA', 3.56, 0.0, '2016-02'), ('Rio Grande LNG Phase 1', 'TX', 0.0, 2.16, '2027-06'), ('Golden Pass', 'TX', 0.0, 2.03, '2026-06'), ('Freeport', 'TX', 1.98, 0.0, '2019-09'), ('Corpus Christi', 'TX', 1.79, 0.0, '2018-12'), ('Cameron', 'LA', 1.78, 0.0, '2019-05'), ('Port Arthur LNG Phase 1', 'TX', 0.0, 1.58, '2027-06'), ('Calcasieu Pass', 'LA', 1.32, 0.0, '2022-03'), ('Corpus Christi Liquefaction Stage 3', 'TX', 1.32, 0.0, '2025-02'), ('Plaquemines LNG Phase 1', 'LA', 1.32, 0.0, '2024-12'), ('Plaquemines LNG Phase 2', 'LA', 0.0, 1.32, '2025-09'), ('Woodside Louisiana LNG Phase 1', 'LA', 0.0, 0.73, '2029-06'), ('Cove Point', 'MD', 0.69, 0.0, '2018-03'), ('Elba Island', 'GA', 0.33, 0.0, '2019-09')]
+[10:52:42] points 14 of 14 plants: ['Sabine Pass', 'Rio Grande LNG Phase 1', 'Golden Pass', 'Freeport', 'Corpus Christi', 'Cameron', 'Port Arthur LNG Phase 1', 'Calcasieu Pass', 'Corpus Christi Liquefaction Stage 3', 'Plaquemines LNG Phase 1', 'Plaquemines LNG Phase 2', 'Woodside Louisiana LNG Phase 1', 'Cove Point', 'Elba Island']
+[10:52:42] capacity years [[2016, 1.19, 1.19, 0], [2017, 2.37, 1.19, 0], [2018, 4.25, 1.88, 0], [2019, 7.52, 3.27, 0], [2020, 9.53, 2.01, 0], [2021, 10.12, 0.59, 0], [2022, 11.44, 1.32, 0], [2023, 11.44, 0, 0], [2024, 12.76, 1.32, 0], [2025, 14.08, 1.32, 1.32], [2026, 14.08, 0, 1.35], [2027, 14.08, 0, 3.7], [2028, 14.08, 0, 0.72], [2029, 14.08, 0, 0.73]]
+[10:52:42] exports months 129, first ['2016-01', 0.0] last ['2026-09', 532.5]
+[10:52:42] countries [['Egypt', 1281.3], ['Netherlands', 1259.0], ['Italy', 957.1], ['France', 887.2], ['Spain', 760.2], ['Germany', 758.2], ['United Kingdom', 756.9], ['Turkey', 658.8], ['South Korea', 646.5], ['Japan', 624.7], ['India', 584.9], ['Taiwan', 536.6]]
+[10:52:42] pipe years [[1990, 242729, 149, None], [1994, 264219, 151, 21490], [1995, 268291, 152, 4072], [2022, 509699, 165, 897], [2023, 511487, 165, 1788], [2024, 515610, 165, 4123], [2025, 517358, 165, 1748]]
+[10:52:42] links 70, top [[20962, 'LA', 'MS'], [20438, 'MS', 'AL'], [18941, 'TX', 'LA'], [12596, 'TN', 'KY'], [11625, 'PA', 'NJ'], [11411, 'AR', 'MS'], [10188, 'KY', 'TN'], [10029, 'MS', 'TN']]
+[10:52:42] flows [['MS', 43341, 42266, 1075], ['LA', 31446, 33305, -1859], ['TN', 24728, 23940, 788], ['TX', 17543, 30688, -13145], ['PA', 15780, 32110, -16330], ['AL', 26038, 21475, 4563], ['KY', 23924, 22623, 1301], ['OH', 23519, 21877, 1642]]
+[10:52:42] ✅ gas read back: 14 plants, 14 placed, 14.09 Bcf/d, 33 pipeline years, 129 export months
+[10:52:42] refineries: 124 US refineries can run 18.16 million barrels of crude a day (January 2026); -263 thousand on the year before; 176 refineries in 1994; closed since a year earlier: Wilmington (CA).
+[10:52:42] placed 114, not placed ['WILMINGTON REFINERY, CA', 'PRINCETON, LA', 'WILMINGTON ASPHALT PLANT, CA', 'KERN, CA'], years missing [1996, 1998]
+[10:52:42] ✅ refineries read back: 124 refineries, 31 years, 114 placed
+[10:52:42] ✅ map read back
+[10:52:42] installing playwright
+[10:52:55] desktop {"states":49,"plants":12077,"years":19,"flows":9,"st":51,"first":"TX1,116208 GWgas","tiles":"US power plant capacity1423 GWGas share41%Started in the last 12 months64.1 GWPlanned to retire within 2 years19.3 GW","status":"EIA generator list for 2026-10 · 14,922 plants, 12,077 on the map · built 2026-12-30 10:52 UTC","read":"US power plants hold 1,423 GW of capacity (gas 41%, coal 13%, solar 12%); 64.1 GW started in the last 12 months, mostly solar (29.2 GW); 19.3 GW is planned to retire in the next two years.","nan":false,"wide":0}
+[10:52:55] ✅ desktop: 49 state shapes, 12077 plants, 19 years, 51 states (first TX1,116208 GWgas)
+[10:52:56] ✅ desktop: nuclear filter (nuclear 56)
+[10:52:57] desktop refineries {"layer":"ref","refs":114,"plants":0,"years":31,"owners":30,"list":124,"first":"Marathon PetroleumMPC112,748k b/d15.1%","tiles":"Oil refineries, January 2026124Crude they can run18.16 mb/dChange on the year before-263k b/dRefineries in 1994176Idle34k b/d","ch":"SpreadsheetCopyWhatRefineryStateOwnerCrude capacity changeClosedWilmingtonCAPhillips 66-139k b/dBiggerCorpus Christi WestTXFlint Hills Resources+22k b/dBiggerLindenNJPhillips 66+17k b/d","shown":true,"nan":false}
+[10:52:57] ✅ desktop: refinery layer 114 dots, 31 years, 30 owners, 124 refineries
+[10:52:58] desktop gas {"layer":"gas","plants":14,"links":70,"power":0,"cap":14,"months":129,"ctry":25,"pipes":33,"list":14,"tiles":"LNG export capacity14.1 Bcf/dBeing built7.8 Bcf/dLNG exports, last 12 months6,332 Bcf +25%Pipelines between states, 2025517 Bcf/d","shown":true,"nan":false}
+[10:52:58] ✅ desktop: gas layer 14 plants, 70 pipeline links, 33 years of pipelines, 129 export months, 25 countries
+[10:52:59] phone {"states":49,"plants":12077,"years":19,"flows":9,"st":51,"first":"TX1,116208 GWgas","tiles":"US power plant capacity1423 GWGas share41%Started in the last 12 months64.1 GWPlanned to retire within 2 years19.3 GW","status":"EIA generator list for 2026-10 · 14,922 plants, 12,077 on the map · built 2026-12-30 10:52 UTC","read":"US power plants hold 1,423 GW of capacity (gas 41%, coal 13%, solar 12%); 64.1 GW started in the last 12 months, mostly solar (29.2 GW); 19.3 GW is planned to retire in the next two years.","nan":false,"wide":0}
+[10:52:59] ✅ phone: 49 state shapes, 12077 plants, 19 years, 51 states (first TX1,116208 GWgas)
+[10:53:00] phone refineries {"layer":"ref","refs":114,"plants":0,"years":31,"owners":30,"list":124,"first":"Marathon PetroleumMPC112,748k b/d15.1%","tiles":"Oil refineries, January 2026124Crude they can run18.16 mb/dChange on the year before-263k b/dRefineries in 1994176Idle34k b/d","ch":"SpreadsheetCopyWhatRefineryStateOwnerCrude capacity changeClosedWilmingtonCAPhillips 66-139k b/dBiggerCorpus Christi WestTXFlint Hills Resources+22k b/dBiggerLindenNJPhillips 66+17k b/d","shown":true,"nan":false}
+[10:53:00] ✅ phone: refinery layer 114 dots, 31 years, 30 owners, 124 refineries
+[10:53:01] phone gas {"layer":"gas","plants":14,"links":70,"power":0,"cap":14,"months":129,"ctry":25,"pipes":33,"list":14,"tiles":"LNG export capacity14.1 Bcf/dBeing built7.8 Bcf/dLNG exports, last 12 months6,332 Bcf +25%Pipelines between states, 2025517 Bcf/d","shown":true,"nan":false}
+[10:53:01] ✅ phone: gas layer 14 plants, 70 pipeline links, 33 years of pipelines, 129 export months, 25 countries
+[10:53:01] ✅ energy map gas live
 
-→ Report written to aws/ops/reports/latest/ops_15041_dividend_book_first_run.md
-[10:08:38] data: built 2026-12-30T05:14:10+00:00, 26 exchanges, first XNYS
-[10:08:41] desktop {"rows":26,"first":"XNYS","ny":"New York Stock Exchange and NasdaqNew YorkWed 05:08closedopens4h 21m09:30 to 16:00","states":"XNYS:closed CMES:open XTKS:closed XSHG:closed XHKG:closed XLON:open XBOM:closed XPAR:open XETR:open XTSE:closed XKRX:closed XTAI:closed XSWX:open XASX:closed XAMS:open XSTO:open XMIL:open XMAD:open XSES:closed BVMF:closed XJSE:open XMEX:closed XIDX:closed XSAU:open XIST:open XWAR:open","read":"New York is closed, opening in 4h 21m. 13 of 26 exchanges are trading now (Chicago, London, Paris, Frankfurt, Zurich, Amsterdam and more).","bars":32,"coming":44,"year":20,"nan":false,"wide":0}
-[10:08:41] ✅ desktop: New York first, 26 exchanges, 32 session bars, 44 holidays coming, 20 in the year list
-[10:08:43] phone {"rows":26,"first":"XNYS","ny":"New York Stock Exchange and NasdaqNew YorkWed 05:08closedopens4h 21m09:30 to 16:00","states":"XNYS:closed CMES:open XTKS:closed XSHG:closed XHKG:closed XLON:open XBOM:closed XPAR:open XETR:open XTSE:closed XKRX:closed XTAI:closed XSWX:open XASX:closed XAMS:open XSTO:open XMIL:open XMAD:open XSES:closed BVMF:closed XJSE:open XMEX:closed XIDX:closed XSAU:open XIST:open XWAR:open","read":"New York is closed, opening in 4h 21m. 13 of 26 exchanges are trading now (Chicago, London, Paris, Frankfurt, Zurich, Amsterdam and more).","bars":32,"coming":44,"year":20,"nan":false,"wide":0}
-[10:08:43] ✅ phone: New York first, 26 exchanges, 32 session bars, 44 holidays coming, 20 in the year list
-[10:08:43] ✅ market hours live
-
-→ Report written to aws/ops/reports/latest/ops_15042_market_hours_page.md
-[10:08:44] OK https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/ links 6: ['/htdocs/degree_days/', '2020/', 'daily_data/', 'daily_forecasts_7day/', 'legacy_files/', 'llf/']
-[10:08:44] OK https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/ links 51: ['/htdocs/degree_days/weighted/', '1981/', '1982/', '1983/', '1984/', '1985/', '1986/', '1987/', '1988/', '1989/', '1990/', '1991/', '1992/', '1993/', '1994/', '1995/', '1996/', '1997/', '1998/', '1999/', '2000/', '2001/', '2002/', '2003/', '2004/', '2005/', '2006/', '2007/', '2008/', '2009/', '2010/', '2011/', '2012/', '2013/', '2014/', '2015/', '2016/', '2017/', '2018/', '2019/']
-[10:08:45] OK https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2026/ links 16: ['/htdocs/degree_days/weighted/daily_data/', 'BottledTankLPGas.Heating.txt', 'ClimateDivisions.Cooling.txt', 'ClimateDivisions.Heating.txt', 'CoalCoke.Heating.txt', 'Electricity.Heating.txt', 'FuelOilKeroseneEtc.Heating.txt', 'NoFuelUsed.Heating.txt', 'OtherFuel.Heating.txt', 'Population.Cooling.txt', 'Population.Heating.txt', 'SolarEnergy.Heating.txt', 'StatesCONUS.Cooling.txt', 'StatesCONUS.Heating.txt', 'UtilityGas.Heating.txt', 'Wood.Heating.txt']
-[10:08:45] OK https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/1996/ links 16: ['/htdocs/degree_days/weighted/daily_data/', 'BottledTankLPGas.Heating.txt', 'ClimateDivisions.Cooling.txt', 'ClimateDivisions.Heating.txt', 'CoalCoke.Heating.txt', 'Electricity.Heating.txt', 'FuelOilKeroseneEtc.Heating.txt', 'NoFuelUsed.Heating.txt', 'OtherFuel.Heating.txt', 'Population.Cooling.txt', 'Population.Heating.txt', 'SolarEnergy.Heating.txt', 'StatesCONUS.Cooling.txt', 'StatesCONUS.Heating.txt', 'UtilityGas.Heating.txt', 'Wood.Heating.txt']
-[10:08:45] OK https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/1981/ links 16: ['/htdocs/degree_days/weighted/daily_data/', 'BottledTankLPGas.Heating.txt', 'ClimateDivisions.Cooling.txt', 'ClimateDivisions.Heating.txt', 'CoalCoke.Heating.txt', 'Electricity.Heating.txt', 'FuelOilKeroseneEtc.Heating.txt', 'NoFuelUsed.Heating.txt', 'OtherFuel.Heating.txt', 'Population.Cooling.txt', 'Population.Heating.txt', 'SolarEnergy.Heating.txt', 'StatesCONUS.Cooling.txt', 'StatesCONUS.Heating.txt', 'UtilityGas.Heating.txt', 'Wood.Heating.txt']
-[10:08:46] OK daily_data/2026/Population.Heating.txt lines 14
-[10:08:46]    | Product: Daily Heating Degree Days
-[10:08:46]    | Regions: CPC::Regions::CensusDivisions
-[10:08:46]    | Weights: Population
-[10:08:46]    | Region|20260101|20260102|20260103|20260104|20260105|20260106|20260107|20260108|20260109|20260110|20260111|20260112|20260113|20260114|20260115|20260116|20260117|20260118|20260119|20260120|20260121|20260122|20260123|20260124|20260125|20260126|20260127|20260128|20260129|20260130|20260131|20260201|20260
-[10:08:46]    | 1|41|47|45|43|45|41|34|29|30|30|28|33|31|27|25|40|38|36|36|47|45|40|39|57|54|52|52|53|54|57|55|55|46|45|46|45|47|47|55|49|44|38|36|39|40|39|37|36|33|31|34|34|36|38|39|42|35|37|32|35|46|44|31|31|33|28|21|18|15|19|21|32|28|29|21|26|37|35|27|25|26|29|29|26|18|22|35|30|19|13|11|27|18|16|21|22|27|28|25|1
-[10:08:46]    regions: ['Region', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'CONUS']
-[10:08:46] NO daily_data/2026/Gas.Heating.txt <HTTPError 404: 'Not Found'>
-[10:08:46] OK daily_data/2026/Population.Cooling.txt lines 14
-[10:08:46]    | Product: Daily Cooling Degree Days
-[10:08:46]    | Regions: CPC::Regions::CensusDivisions
-[10:08:46]    | Weights: Population
-[10:08:46]    | Region|20260101|20260102|20260103|20260104|20260105|20260106|20260107|20260108|20260109|20260110|20260111|20260112|20260113|20260114|20260115|20260116|20260117|20260118|20260119|20260120|20260121|20260122|20260123|20260124|20260125|20260126|20260127|20260128|20260129|20260130|20260131|20260201|20260
-[10:08:46]    | 1|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|1|1|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|3|3|7|9|0|0|0|0|0|0|3|0|0|
-[10:08:46]    regions: ['Region', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'CONUS']
-[10:08:46] OK daily_data/1996/Population.Heating.txt lines 14
-[10:08:46]    | Product: Daily Heating Degree Days
-[10:08:46]    | Regions: Regions::CensusDivisions
-[10:08:46]    | Weights: Population
-[10:08:46]    | Region|19960101|19960102|19960103|19960104|19960105|19960106|19960107|19960108|19960109|19960110|19960111|19960112|19960113|19960114|19960115|19960116|19960117|19960118|19960119|19960120|19960121|19960122|19960123|19960124|19960125|19960126|19960127|19960128|19960129|19960130|19960131|19960201|19960
-[10:08:46]    | 1|36|38|45|51|59|60|58|52|51|47|49|48|39|36|38|49|37|26|23|32|44|41|34|26|30|44|32|31|44|39|39|52|49|49|58|61|57|50|40|30|30|31|38|55|52|45|46|45|46|50|38|25|22|22|23|22|24|26|24|33|44|40|39|43|42|35|38|43|50|51|43|36|31|25|22|28|33|28|26|25|26|28|32|31|25|18|28|36|32|29|26|23|22|27|26|25|25|27|30|3
-[10:08:46]    regions: ['Region', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'CONUS']
-[10:08:46] ✅ probe done
-
-→ Report written to aws/ops/reports/latest/ops_15043_noaa_degree_days_probe.md
-[10:08:54] run: {"engine": "justhodl-dividend-book", "version": "1.0.1", "at": "2026-12-30T10:08:51+00:00", "counts": {"members": 503, "payers": 399, "histories": {"live": 504}, "calendar": 88}, "doc_bytes": 33568, "sym_written": 423, "elapsed_seconds": 7.4, "ok": true}
-[10:08:54] SPY ttm 7.9259 fwd 9.346 yield 1.08 fwd_yield 1.27 last 2027-03-19
-[10:08:54] PFE ttm 1.72 fwd 1.72 yield 6.45 fwd_yield 6.45 last 2027-04-09
-[10:08:54] VZ ttm 2.8125 fwd 2.8572 yield 5.47 fwd_yield 5.55 last 2027-04-09
-[10:08:54] FIS ttm 1.76 fwd 1.9512 yield 7.05 fwd_yield 7.82 last 2027-03-16
-[10:08:54] KHC ttm 1.6 fwd 1.6 yield 6.49 fwd_yield 6.49 last 2027-03-05
-[10:08:54] VICI ttm 1.82 fwd 1.8788 yield 7.56 fwd_yield 7.8 last 2027-03-17
-[10:08:54] KO ttm 2.12 fwd 2.2208 yield 2.24 fwd_yield 2.35 last 2027-03-04
-[10:08:54] JNJ ttm 5.32 fwd 5.5547 yield 2.05 fwd_yield 2.14 last 2027-02-23
-[10:08:54] top 8 by forward yield: [('GIS', 8.1), ('FIS', 7.82), ('VICI', 7.8), ('KHC', 6.49), ('PFE', 6.45), ('AMCR', 6.43), ('HRL', 6.32), ('F', 5.99)]
-[10:08:54] ✅ dividend book 1.0.1 read back
-[10:08:55] forecast dir: ['/htdocs/degree_days/weighted/', '2014/', '2015/', '2016/', '2017/', '2018/', '2019/', '2020/', '2021/', '2022/', '2023/', '2024/', '2025/', '2026/', 'latest/']
-
-→ Report written to aws/ops/reports/latest/ops_15044_dividend_rerun_and_forecast_probe.md
-[10:09:07] log: gas: 10 regions, CONUS days 15703
-[10:09:07] log: hdd: 10 regions, CONUS days 15703
-[10:09:07] log: cdd: 10 regions, CONUS days 15703
-[10:09:07] log: forecast files: ['BottledTankLPGas.Heating.txt', 'ClimateDivisions.Cooling.txt', 'ClimateDivisions.Heating.txt', 'CoalCoke.Heating.txt', 'Electricity.Heating.txt', 'FuelOilKeroseneEtc.Heating.txt', 'NoFuelUsed.Heating.txt', 'OtherFuel.Heating.txt', 'Population.Cooling.txt', 'Population.Heating.txt',
-[10:09:07] log: wrote 17585 bytes in 11.6 s
-[10:09:07] log: REPORT RequestId: 94561560-1b40-4fe2-ab37-332ea8c779ab	Duration: 11608.16 ms	Billed Duration: 11762 ms	Memory Size: 1024 MB	Max Memory Used: 145 MB	Init Duration: 153.26 ms	
-[10:09:07] run in 12 s: {"engine": "justhodl-weather-book", "version": "1.0.1", "at": "2026-12-30T10:08:56+00:00", "doc_bytes": 17585, "forecast": true, "elapsed_seconds": 11.6, "ok": true}
-[10:09:07] gas last 2026-12-28 week {'days': 7, 'actual': 179.0, 'normal': 183.3, 'last_year': 149.0, 'vs_normal': -2.3, 'vs_last_year': 20.1} season {'days': 181, 'actual': 1390.0, 'normal': 1601.5, 'last_year': 1621.0, 'vs_normal': -13.2, 'vs_last_year': -14.3} next {'days': 7, 'from': '2026-12-29', 'to': '2027-01-04', 'forecast': 170.0, 'normal': 194.0, 'vs_normal': -12.4} months 371 winters 31
-[10:09:07] hdd last 2026-12-28 week {'days': 7, 'actual': 165.0, 'normal': 165.7, 'last_year': 133.0, 'vs_normal': -0.4, 'vs_last_year': 24.1} season {'days': 181, 'actual': 1258.0, 'normal': 1429.3, 'last_year': 1445.0, 'vs_normal': -12.0, 'vs_last_year': -12.9} next {'days': 7, 'from': '2026-12-29', 'to': '2027-01-04', 'forecast': 157.0, 'normal': 174.3, 'vs_normal': -9.9} months 371 winters 31
-[10:09:07] cdd last 2026-12-28 week {'days': 7, 'actual': 1.0, 'normal': 1.7, 'last_year': 5.0, 'vs_normal': -41.2, 'vs_last_year': -80.0} season {'days': 362, 'actual': 1491.0, 'normal': 1402.2, 'last_year': 1326.0, 'vs_normal': 6.3, 'vs_last_year': 12.4} next {'days': 7, 'from': '2026-12-29', 'to': '2027-01-04', 'forecast': 0.0, 'normal': 1.7, 'vs_normal': -100.0} months 371 winters 0
-[10:09:07] gas link {'n': 99, 'corr': 0.474, 'cold_n': 15, 'cold_up': 73, 'cold_avg': 15.3, 'warm_n': 24, 'warm_up': 8, 'warm_avg': -13.3, 'all_up': 42, 'all_avg': -0.4} forecast True
-[10:09:07] ✅ book read back
-[10:09:11] desktop {"rows":10,"first":"CONUS","us":"United States (lower 48)179-2.3%+20.1%-12.0%1,390-13.2%170 -12.4%","status":"NOAA days to 2026-12-28 · with NOAA's forecast · built 2026-12-30 10:08 UTC","read":"Across the lower 48, the last 7 days had 179 gas heating days, 2.3% warmer than normal. Since July 1 the winter runs 13.2% warmer than normal and 14.3% warmer than last year. NOAA's forecast for 2026-12-29 to 2027-01-04 is 12.4% warmer than normal. Since 1997, winter months 10% or more colder than normal saw the Henry Hub gas price rise 73% of the time (+15.3% on average), against 42% for all winter months.","days":120,"winters":31,"months":36,"nan":false,"wide":0}
-[10:09:11] ✅ desktop: lower 48 first, 10 regions, 120 days, 31 winters, 36 months
-[10:09:11] ✅ desktop: cooling days switch (cdd 120)
-[10:09:12] phone {"rows":10,"first":"CONUS","us":"United States (lower 48)179-2.3%+20.1%-12.0%1,390-13.2%170 -12.4%","status":"NOAA days to 2026-12-28 · with NOAA's forecast · built 2026-12-30 10:08 UTC","read":"§1Across the lower 48, the last 7 days had 179 gas heating days, 2.3% warmer than normal. Since July 1 the winter runs 13.2% warmer than normal and 14.3% warmer than last year. NOAA's forecast for 2026-12-29 to 2027-01-04 is 12.4% warmer than normal. Since 1997, winter months 10% or more colder than normal saw the Henry Hub gas price rise 73% of the time (+15.3% on average), against 42% for all winter months.","days":120,"winters":31,"months":36,"nan":false,"wide":0}
-[10:09:12] ✅ phone: lower 48 first, 10 regions, 120 days, 31 winters, 36 months
-[10:09:12] ✅ weather book live
-
-→ Report written to aws/ops/reports/latest/ops_15045_weather_book_first_run.md
-[10:09:17] log: members: 428 bond issuers kept, 72 financial companies left out
-[10:09:17] log: quarters: 84 listed, 0 read now, 0 failed
-[10:09:17] log: daily index: banked filings end 2026-12-28, 0 later days read
-[10:09:17] log: term sheets: 14 recent FWPs, 0 read now, 0 failed
-[10:09:17] log: wrote 8096 bytes in 4.2 s
-[10:09:17] log: REPORT RequestId: e22ca54e-ec28-41cf-b8c7-f9b64e3c7d04	Duration: 4225.40 ms	Billed Duration: 4381 ms	Memory Size: 1024 MB	Max Memory Used: 118 MB	Init Duration: 154.80 ms	
-[10:09:17] run 1 in 5 s: {"engine": "justhodl-new-issues", "version": "1.0.2", "ok": true, "weeks": 1003, "deals": 13, "sheets_read_now": 0, "read_now": [], "failed": [], "doc_bytes": 8096, "elapsed_seconds": 4.2}
-[10:09:22] log: members: 428 bond issuers kept, 72 financial companies left out
-[10:09:22] log: quarters: 84 listed, 0 read now, 0 failed
-[10:09:22] log: daily index: banked filings end 2026-12-28, 0 later days read
-[10:09:22] log: term sheets: 14 recent FWPs, 0 read now, 0 failed
-[10:09:22] log: wrote 8096 bytes in 4.3 s
-[10:09:22] log: REPORT RequestId: 4c5ddb3c-a4ab-4875-9e93-418dbf4fe13a	Duration: 4330.32 ms	Billed Duration: 4331 ms	Memory Size: 1024 MB	Max Memory Used: 119 MB	
-[10:09:22] run 2 in 4 s: {"engine": "justhodl-new-issues", "version": "1.0.2", "ok": true, "weeks": 1003, "deals": 13, "sheets_read_now": 0, "read_now": [], "failed": [], "doc_bytes": 8096, "elapsed_seconds": 4.3}
-[10:09:22] summary {'deals_30d': 3, 'amount_30d': 1550000000, 'median_spread_30d': 100, 'last_week': ['2026-12-07', 2, 1], 'weeks': 1003, 'avg_same_month': 6.5}
-[10:09:22] coverage {'members_kept': 428, 'financials_left_out': 72, 'quarters_listed': 84, 'quarters_read': 84, 'failed': [], 'recent_fwps': 14, 'banked_through': '2026-12-28', 'daily_days': 0, 'sheets_read': 13, 'sheets_waiting': 0}
-[10:09:22] years [[2006, 191, None, False], [2007, 294, 53.9, False], [2008, 284, -3.4, False], [2009, 341, 20.1, False], [2010, 308, -9.7, False], [2011, 328, 6.5, False], [2012, 434, 32.3, False], [2013, 361, -16.8, False], [2014, 373, 3.3, False], [2015, 440, 18.0, False], [2016, 411, -6.6, False], [2017, 548, 33.3, False], [2018, 423, -22.8, False], [2019, 521, 23.2, False], [2020, 738, 41.7, False], [2021, 454, -38.5, False], [2022, 328, -27.8, False], [2023, 421, 28.4, False], [2024, 539, 28.0, False], [2025, 564, 4.6, False], [2026, 513, -9.0, True]]
-[10:09:22] deal 2026-12-08 EQIX 750000000.0 [{'coupon': 6.3, 'due': 2034}] 140 6.32 None
-[10:09:22] deal 2026-12-01 CHRW 800000000.0 [{'coupon': 5.85, 'due': 2029}, {'coupon': 6.0, 'due': 2031}, {'coupon': 6.25, 'due': 2033}, {'coupon': 6.45, 'due': 2036}] 100 5.86 Baa2 / BBB+
-[10:09:22] deal 2026-11-30 BDX None [{'coupon': 3.901, 'due': 2029}] 63 3.901 None
-[10:09:22] deal 2026-11-24 ROK None [{'coupon': 4.25, 'due': 2033}] 103 4.34 A3 / A- / A
-[10:09:22] deal 2026-11-20 GOOG 2000000000.0 [{'coupon': 4.1, 'due': 2029}, {'coupon': 4.8, 'due': 2034}, {'coupon': 5.325, 'due': 2038}, {'coupon': 6.0, 'due': 2066}] 75 None Aa2 / AA+
-[10:09:22] deal 2026-11-19 BSX 3000000000.0 [{'coupon': 3.875, 'due': 2028}, {'coupon': 4.125, 'due': 2030}, {'coupon': 4.5, 'due': 2034}, {'coupon': 4.75, 'due': 2038}, {'coupon': 5.125, 'due': 2046}] None None None
-[10:09:22] deal 2026-11-19 SW 600000000.0 [{'coupon': 6.134, 'due': 2037}, {'coupon': 6.567, 'due': 2056}, {'coupon': 4.0, 'due': 2028}, {'coupon': 3.9, 'due': 2028}] 107 None Baa2 / BBB / BBB+
-[10:09:22] deal 2026-11-17 DUK 875000000.0 [{'coupon': 6.05, 'due': 2036}] 100 5.095 Baa2 / BBB
-[10:09:22] deal 2026-11-17 NXPI None [{'coupon': 4.625, 'due': 2034}, {'coupon': 4.875, 'due': 2037}] 122 None Baa2 / BBB+ / BBB+
-[10:09:22] deal 2026-11-16 AMT 1317000000.0 [{'coupon': 4.2, 'due': 2031}, {'coupon': 4.5, 'due': 2034}] 80 None Baa2 / BBB+ / BBB+
-[10:09:22] deal 2026-11-16 AME 600000000.0 [{'coupon': 4.5, 'due': 2032}] 90 4.511 A3 / BBB+
-[10:09:22] deal 2026-11-16 AME 500000000.0 [{'coupon': 5.55, 'due': 2031}] 65 None A3 / BBB+
-[10:09:22] issuers [['GOOG', 'Alphabet Inc. (Class C)', 'Communication Services', 18], ['EQIX', 'Equinix', 'Real Estate', 12], ['NEE', 'NextEra Energy', 'Utilities', 12], ['T', 'AT&T', 'Communication Services', 12], ['VZ', 'Verizon', 'Communication Services', 12], ['AMT', 'American Tower', 'Real Estate', 8], ['ORCL', 'Oracle Corporation', 'Technology', 8], ['D', 'Dominion Energy', 'Utilities', 7], ['META', 'Meta Platforms', 'Communication Services', 7], ['AME', 'Ametek', 'Industrials', 6]]
-[10:09:22] sectors [['Industrials', 51], ['Technology', 33], ['Utilities', 31], ['Communication Services', 28], ['Real Estate', 24], ['Consumer Defensive', 20], ['Consumer Cyclical', 18], ['Healthcare', 16], ['Energy', 10], ['Basic Materials', 3]]
-[10:09:22] ✅ book read back: 21 years, 13 deals, 13 with terms
-[10:09:25] desktop {"deals":13,"first":"2026-12-08EQIX EquinixReal Estate$750M6.30% 2034+140 bp6.320%–FWP","status":"428 S&P 500 companies outside finance · 13 term sheets read · built 2026-12-30 10:09 UTC","read":"3 bond deals by S&P 500 companies outside finance in the last 30 days, raising about $1.55B; the middle deal priced 100 bp over Treasuries; 2026 so far has 9% fewer deal filings than the same weeks of 2025.","months":252,"years":21,"sectors":10,"issuers":40,"xl":4,"nan":false,"wide":0}
-[10:09:25] ✅ desktop: 13 deals, 252 months, 21 years, 10 sectors, 40 issuers, 4 spreadsheet bars
-[10:09:28] phone {"deals":13,"first":"2026-12-08EQIX EquinixReal Estate$750M6.30% 2034+140 bp6.320%–FWP","status":"428 S&P 500 companies outside finance · 13 term sheets read · built 2026-12-30 10:09 UTC","read":"§73 bond deals by S&P 500 companies outside finance in the last 30 days, raising about $1.55B; the middle deal priced 100 bp over Treasuries; 2026 so far has 9% fewer deal filings than the same weeks of 2025.","months":252,"years":21,"sectors":10,"issuers":40,"xl":4,"nan":false,"wide":0}
-[10:09:28] ✅ phone: 13 deals, 252 months, 21 years, 10 sectors, 40 issuers, 4 spreadsheet bars
-[10:09:28] ✅ new issues live
-
-→ Report written to aws/ops/reports/latest/ops_15046_new_issues_first_run.md
-[10:09:28] EIA org services: 55
-[10:09:28] matching: ['Natural_Gas_Storage_Regions']
-[10:09:29] Natural_Gas_Storage_Regions | Natural_Gas_Storage_Regions | count 5 | max 2000 | fields ['FID', 'Region', 'Shape_Leng', 'Shape_Area', 'Shape__Area', 'Shape__Length']
-[10:09:29] hub power plants: HTTP Error 404: Not Found
-[10:09:29] hub petroleum refineries: HTTP Error 404: Not Found
-[10:09:29] hub liquefied natural gas: HTTP Error 404: Not Found
-[10:09:29] hub natural gas processing plants: HTTP Error 404: Not Found
-[10:09:29] hub underground natural gas storage: HTTP Error 404: Not Found
-[10:09:30] https://www2.census.gov/geo/tiger/GENZ2023/shp/cb_2023_us_state_20m.zip -> 200, 186432 bytes
-[10:09:30] https://raw.githubusercontent.com/PublicaMundi/MappingAPI/master/data/geojson/us-states.json -> 200, 89263 bytes
-[10:09:31] MUB -> 200, 1659 lines; head ['<!DOCTYPE html>', '<html xmlns="http://www.w3.org/1999/xhtml" prefix="og: http://ogp.me/ns#" lang="en-US" xml:lang="en-US">', '<head>', '<link rel="preload" href="/blk-one02-c-assets/include/bundles/minified-5119c77340e8077b0c2bc888ee2cbc62.css" as="style" />', '<link rel="preload" href="/blk-one02-c-assets/include/bundles/minified-5cf99b7ceaec85b9c65872cd1f222c94.css" as="style" />', '<link rel="preload" href="/blk-one02-c-assets/include/bundles/minified-3d36d7357bfb8465588396a64fb3ef90.css" as="style" />', '<link rel="preload" href="/blk-one02-c-assets/include/bundles/minified-88447b24070cb88e7674f7027516fdab.css" as="style" />', '<link rel="preload" href="/blk-one02-c-assets/include/bundles/minified-4f4540c416ad67ffb3ed0f9dc771dc27.css" as="style" />', '<link rel="preload" href="/blk-one02-c-assets/include/bundles/minified-80facfcff1e99bfc6d0f3172f47474e1.css" as="style" />', '<link rel="preload" href="/blk-one02-c-assets/include/bundles/minified-fb787b1552e8bc2791784e73a20ba4b4.css" as="style" />', '<link rel="preload" href="/blk-one02-c-assets/include/bundles/minified-bcc17d66ca66b2742f8c240497925528.css" as="style" />', '<link rel="preload" href="/blk-one02-c-assets/include/bundles/minified-4ad29d19b467709818b4562db1a37349.css" as="style" />']
-[10:09:31] MUB2 -> 200, 8088 lines; head ['iShares National Muni Bond ETF', 'Fund Holdings as of,"Dec 29, 2026"', 'Inception Date,"Sep 07, 2007"', 'Shares Outstanding,"539,600,000.00"', 'Stock,"-"', 'Bond,"-"', 'Cash,"-"', 'Other,"-"', '', 'Name,Sector,Asset Class,Market Value,Weight (%),Notional Value,Par Value,CUSIP,ISIN,SEDOL,Price,Location,Exchange,Currency,Duration,YTM (%),FX Rate,Maturity,Coupon (%),Mod. Duration,Yield to Call (%),Yield to Worst (%),R', '"BLACKROCK LIQ MUNICASH CL INS MMF","Cash and/or Derivatives","Money Market","1,627,719,046.79","2.94","1,627,719,046.79","1,627,556,291.00","09248U841","US09248U8412","B0BW5H6","1.00","United States","-","USD","0.00","3', '"USD CASH","Cash and/or Derivatives","Cash","547,537,610.62","0.99","547,537,610.62","547,537,611.00","-","-","-","100.00","United States","-","USD","0.00","4.16","1.00","-","0.00","0.00","-","4.16","0.00","4.16","USD","']
-[10:09:31] ✅ probe done
-
-→ Report written to aws/ops/reports/latest/ops_15047_eia_atlas_probe.md
-[10:09:34] MUB None: 4706821 bytes, 8067 rows, asOf 20261229
-[10:09:34] fields: ['accrualDate', 'asOfDate', 'assetClass', 'countryOfRisk', 'couponRate', 'currencyCode', 'cusip', 'dateList', 'duration', 'exchange', 'holdingPercent', 'isin', 'issueDate', 'issueName', 'localFxRate', 'marketCurrencyCode', 'marketValue', 'maturityDate', 'modifiedDuration', 'notionalValue', 'parValue', 'realDuration', 'realYieldToMaturity', 'sectorName', 'sedol', 'unitPrice', 'yieldToCall', 'yieldToMaturity', 'yieldToWorst']
-[10:09:35] row 0: {'accrualDate': None, 'assetClass': 'Money Market', 'countryOfRisk': 'United States', 'couponRate': 4.16, 'currencyCode': 'USD', 'cusip': '09248U841', 'dateList': 20261229, 'duration': 0.0, 'exchange': None, 'holdingPercent': 2.93512, 'isin': 'US09248U8412', 'issueDate': 19840223, 'issueName': 'BLACKROCK LIQ MUNICASH CL INS MMF', 'localFxRate': 1.0, 'marketCurrencyCode': 'USD', 'marketValue': 1627719046.79, 'maturityDate': None, 'modifiedDuration': 0.0, 'notionalValue': 1627719046.79, 'parValue': 1627556291.0, 'realDuration': 0.0, 'realYieldToMaturity': 3.13, 'sectorName': 'Cash and/or Derivatives', 'sedol': 'B0BW5H6', 'unitPrice': 1.0, 'yieldToCall': None, 'yieldToMaturity': 3.13, 'yieldToWorst': 3.13}
-[10:09:35] row 1: {'accrualDate': None, 'assetClass': 'Cash', 'countryOfRisk': 'United States', 'couponRate': 0.0, 'currencyCode': 'USD', 'cusip': None, 'dateList': 20261130, 'duration': 0.0, 'exchange': None, 'holdingPercent': 0.98733, 'isin': None, 'issueDate': 19890101, 'issueName': 'USD CASH', 'localFxRate': 1.0, 'marketCurrencyCode': 'USD', 'marketValue': 547537610.62, 'maturityDate': None, 'modifiedDuration': 0.0, 'notionalValue': 547537610.62, 'parValue': 547537611.0, 'realDuration': 0.0, 'realYieldToMaturity': 4.16, 'sectorName': 'Cash and/or Derivatives', 'sedol': None, 'unitPrice': 100.0, 'yieldToCall': None, 'yieldToMaturity': 4.16, 'yieldToWorst': 4.16}
-[10:09:35] row 2: {'accrualDate': 20251216, 'assetClass': 'Fixed Income', 'countryOfRisk': 'United States', 'couponRate': 5.0, 'currencyCode': 'USD', 'cusip': '91412HWH2', 'dateList': 20260930, 'duration': 7.52, 'exchange': None, 'holdingPercent': 0.15394, 'isin': 'US91412HWH29', 'issueDate': 20251216, 'issueName': 'UNIVERSITY CALIF REVS', 'localFxRate': 1.0, 'marketCurrencyCode': 'USD', 'marketValue': 85372560.38, 'maturityDate': 20360515, 'modifiedDuration': 7.54, 'notionalValue': 85372560.38, 'parValue': 76190000.0, 'realDuration': 7.54, 'realYieldToMaturity': 3.55, 'sectorName': 'Education', 'sedol': None, 'unitPrice': 111.44, 'yieldToCall': None, 'yieldToMaturity': 3.55, 'yieldToWorst': 3.55}
-[10:09:35] row 3: {'accrualDate': 20250702, 'assetClass': 'Fixed Income', 'countryOfRisk': 'United States', 'couponRate': 5.0, 'currencyCode': 'USD', 'cusip': '91514ANG6', 'dateList': 20251231, 'duration': 7.17, 'exchange': None, 'holdingPercent': 0.1511, 'isin': 'US91514ANG66', 'issueDate': 20250615, 'issueName': 'UNIVERSITY TEX UNIV REVS', 'localFxRate': 1.0, 'marketCurrencyCode': 'USD', 'marketValue': 83793962.94, 'maturityDate': 20360815, 'modifiedDuration': 7.57, 'notionalValue': 83793962.94, 'parValue': 75560000.0, 'realDuration': 6.94, 'realYieldToMaturity': 3.76, 'sectorName': 'Education', 'sedol': None, 'unitPrice': 109.04, 'yieldToCall': None, 'yieldToMaturity': 3.87, 'yieldToWorst': 3.76}
-[10:09:35] MUB None: list index out of range
-[10:09:38] MUB 20261130: 4651436 bytes, 7964 rows, asOf 20261130
-[10:09:41] MUB 20201231: 2870197 bytes, 4644 rows, asOf 20201231
-[10:09:44] MUB 20141231: 1604833 bytes, 2463 rows, asOf 20141231
-[10:09:46] MUB 20081231: 495673 bytes, 239 rows, asOf 20081231
-[10:09:46] fields: ['accrualDate', 'asOfDate', 'assetClass', 'countryOfRisk', 'couponRate', 'currencyCode', 'cusip', 'dateList', 'duration', 'exchange', 'holdingPercent', 'isin', 'issueDate', 'issueName', 'localFxRate', 'marketCurrencyCode', 'marketValue', 'maturityDate', 'modifiedDuration', 'notionalValue', 'parValue', 'realDuration', 'realYieldToMaturity', 'sectorName', 'sedol', 'unitPrice', 'yieldToCall', 'yieldToMaturity', 'yieldToWorst']
-[10:09:46] row 0: {'accrualDate': None, 'assetClass': 'Fixed Income', 'countryOfRisk': 'United States', 'couponRate': 5.0, 'currencyCode': 'USD', 'cusip': '658256RU8', 'dateList': 20261229, 'duration': 2.91, 'exchange': None, 'holdingPercent': 1.956779, 'isin': 'US658256RU84', 'issueDate': None, 'issueName': 'NORTH CAROLINA ST', 'localFxRate': 1.0, 'marketCurrencyCode': 'USD', 'marketValue': 16945604.5, 'maturityDate': 20120301, 'modifiedDuration': None, 'notionalValue': None, 'parValue': 15545000.0, 'realDuration': None, 'realYieldToMaturity': None, 'sectorName': 'Various Purpose', 'sedol': None, 'unitPrice': 109.01, 'yieldToCall': 2.04, 'yieldToMaturity': 2.04, 'yieldToWorst': None}
-[10:09:46] row 1: {'accrualDate': None, 'assetClass': 'Fixed Income', 'countryOfRisk': 'United States', 'couponRate': 5.0, 'currencyCode': 'USD', 'cusip': '79575DXF2', 'dateList': 20261130, 'duration': 3.67, 'exchange': None, 'holdingPercent': 1.81009, 'isin': 'US79575DXF22', 'issueDate': None, 'issueName': 'SALT RIVER PROJ AZ', 'localFxRate': 1.0, 'marketCurrencyCode': 'USD', 'marketValue': 15675284.0, 'maturityDate': 20380101, 'modifiedDuration': None, 'notionalValue': None, 'parValue': 16400000.0, 'realDuration': None, 'realYieldToMaturity': None, 'sectorName': 'Utility', 'sedol': None, 'unitPrice': 95.58, 'yieldToCall': 5.63, 'yieldToMaturity': 5.3, 'yieldToWorst': None}
-[10:09:46] row 2: {'accrualDate': None, 'assetClass': 'Fixed Income', 'countryOfRisk': 'United States', 'couponRate': 5.0, 'currencyCode': 'USD', 'cusip': '452151QA4', 'dateList': 20260930, 'duration': 3.73, 'exchange': None, 'holdingPercent': 1.765789, 'isin': 'US452151QA42', 'issueDate': None, 'issueName': 'ILLINOIS ST', 'localFxRate': 1.0, 'marketCurrencyCode': 'USD', 'marketValue': 15291640.0, 'maturityDate': 20130301, 'modifiedDuration': None, 'notionalValue': None, 'parValue': 14000000.0, 'realDuration': None, 'realYieldToMaturity': None, 'sectorName': 'Various Purpose', 'sedol': None, 'unitPrice': 109.23, 'yieldToCall': 2.64, 'yieldToMaturity': 2.64, 'yieldToWorst': None}
-[10:09:46] row 3: {'accrualDate': None, 'assetClass': 'Fixed Income', 'countryOfRisk': 'United States', 'couponRate': 4.5, 'currencyCode': 'USD', 'cusip': '576000FG3', 'dateList': 20251231, 'duration': 0.37, 'exchange': None, 'holdingPercent': 1.715036, 'isin': 'US576000FG30', 'issueDate': None, 'issueName': 'MASSACHUSETTS ST SCH BLDG AUTH DED', 'localFxRate': 1.0, 'marketCurrencyCode': 'USD', 'marketValue': 14852118.0, 'maturityDate': 20350815, 'modifiedDuration': None, 'notionalValue': None, 'parValue': 17400000.0, 'realDuration': None, 'realYieldToMaturity': None, 'sectorName': 'Tax-Revenue', 'sedol': None, 'unitPrice': 85.36, 'yieldToCall': 6.77, 'yieldToMaturity': 5.56, 'yieldToWorst': None}
-[10:09:46] MUB 20081231: list index out of range
-[10:09:48] MUB 20071231: 409233 bytes, 56 rows, asOf 20071231
-[10:09:49] EIA layers: ['Natural_Gas_Storage_Regions', 'PADD_EIA', 'Petroleum_Administration_for_Defense_Districts__PADD____Subdistricts', 'SedimentaryBasins_US_EIA', 'ShaleFormation_Marcellus_Extent_EIA_Aug2015_v2', 'ShalePlay_AboYeso_Boundary_EIA_Aug2015_v2', 'ShalePlay_Bakken_Boundary_EIA_Aug2015_v2', 'ShalePlay_Bakken_Elevation_EIA_08Jan2015', 'ShalePlay_Bakken_Isopach_EIA_08Jan2015', 'ShalePlay_Delaware_Boundary_EIA_Aug2015_v2', 'ShalePlay_EagleFord_Boundary_EIA_Aug2015_v2', 'ShalePlay_EagleFord_Elevation_EIA_Aug2015', 'ShalePlay_EagleFord_Isopach_EIA_Aug2015', 'ShalePlay_GlorietaYeso_Boundary_EIA_Aug2015_v2', 'ShalePlay_Marcellus_Boundary_EIA_Aug2015_v2', 'ShalePlay_Marcellus_Elevation_EIA_08Jan2015', 'ShalePlay_Marcellus_Isopach_EIA_08Jan2015', 'ShalePlay_Midland_Spraberry_Lower_Elevation_EIA_202111', 'ShalePlay_Midland_Spraberry_Lower_Isopach_EIA_202111', 'ShalePlay_Midland_Spraberry_Middle_Elevation_EIA_202111', 'ShalePlay_Midland_Spraberry_Middle_Isopach_EIA_202111', 'ShalePlay_Midland_Spraberry_Upper_Elevation_EIA_202111', 'ShalePlay_Midland_Spraberry_Upper_Isopach_EIA_202111', 'ShalePlay_Midland_SpraberryLower_Boundary_EIA_202111', 'ShalePlay_Midland_SpraberryMiddle_Boundary_EIA_202111', 'ShalePlay_Midland_SpraberryUpper_Boundary_EIA_202111', 'ShalePlay_Midland_Wolfcamp_A_Elevation_EIA_202111', 'ShalePlay_Midland_Wolfcamp_A_Isopach_EIA_202111', 'ShalePlay_Midland_Wolfcamp_B_Elevation_EIA_202111', 'ShalePlay_Midland_Wolfcamp_B_Isopach_EIA_202111', 'ShalePlay_Midland_Wolfcamp_C_Elevation_EIA_202111', 'ShalePlay_Midland_Wolfcamp_C_Isopach_EIA_202111', 'ShalePlay_Midland_Wolfcamp_D_Elevation_EIA_202111', 'ShalePlay_Midland_Wolfcamp_D_Isopach_EIA_202111', 'ShalePlay_Midland_WolfcampA_Boundary_EIA_Nov2021', 'ShalePlay_Midland_WolfcampB_Boundary_EIA_Nov2021', 'ShalePlay_Midland_WolfcampC_Boundary_EIA_Nov2021', 'ShalePlay_Midland_WolfcampD_Boundary_EIA_Nov2021', 'ShalePlay_Niobrara_Boundary_EIA_Aug2015_v2', 'ShalePlay_Niobrara_Elevation_EIA_08Jan2015', 'ShalePlay_Niobrara_Isopach_EIA_08Jan2015', 'ShalePlay_PointPleasant_Elevation_EIA_May2016', 'ShalePlay_PointPleasant_Isopach_EIA_May2016', 'ShalePlay_ThreeForks_Boundary__EIA_Aug2015_v2', 'ShalePlay_ThreeForks_Elevation_EIA_08Jan2015', 'ShalePlay_Utica_Boundary_EIA_May2016', 'ShalePlay_Utica_Elevation_EIA_May2016', 'ShalePlay_Utica_Isopach_EIA_May2016_shp', 'ShalePlay_Wolfcamp_Boundary_EIA_201809', 'ShalePlay_Wolfcamp_Elevation_EIA_201712', 'ShalePlay_Wolfcamp_Isopach_200FtInterval_EIA_201712', 'ShalePlay_Wolfcamp_Isopach_400FtInterval_EIA_201712', 'survey123_2a5a62160bbf466d976aa1bd4a06eb9e_fieldworker', 'TightOil_ShaleGas_Plays_Lower48_EIA', 'US_Census_Regions_Divisions']
-[10:09:49] ✅ probe done
-
-→ Report written to aws/ops/reports/latest/ops_15048_muni_and_eia_names_probe.md
-[10:09:53] log: members: 428 bond issuers kept, 72 financial companies left out
-[10:09:53] log: quarters: 84 listed, 0 read now, 0 failed
-[10:09:53] log: daily index: banked filings end 2026-12-28, 0 later days read
-[10:09:53] log: term sheets: 14 recent FWPs, 0 read now, 0 failed
-[10:09:53] log: wrote 8096 bytes in 3.6 s
-[10:09:53] log: REPORT RequestId: 6879538d-fa2d-4c5b-8a20-711b98b1a014	Duration: 3656.58 ms	Billed Duration: 3657 ms	Memory Size: 1024 MB	Max Memory Used: 119 MB	
-[10:09:53] run 1 in 4 s: {"engine": "justhodl-new-issues", "version": "1.0.2", "ok": true, "weeks": 1003, "deals": 13, "sheets_read_now": 0, "read_now": [], "failed": [], "doc_bytes": 8096, "elapsed_seconds": 3.6}
-[10:09:59] log: members: 428 bond issuers kept, 72 financial companies left out
-[10:09:59] log: quarters: 84 listed, 0 read now, 0 failed
-[10:09:59] log: daily index: banked filings end 2026-12-28, 0 later days read
-[10:09:59] log: term sheets: 14 recent FWPs, 0 read now, 0 failed
-[10:09:59] log: wrote 8096 bytes in 6.5 s
-[10:09:59] log: REPORT RequestId: 7fe62ff3-8e9a-4e0f-b285-476241304fed	Duration: 6533.03 ms	Billed Duration: 6534 ms	Memory Size: 1024 MB	Max Memory Used: 120 MB	
-[10:09:59] run 2 in 7 s: {"engine": "justhodl-new-issues", "version": "1.0.2", "ok": true, "weeks": 1003, "deals": 13, "sheets_read_now": 0, "read_now": [], "failed": [], "doc_bytes": 8096, "elapsed_seconds": 6.5}
-[10:10:00] summary {'deals_30d': 3, 'amount_30d': 1550000000, 'median_spread_30d': 100, 'last_week': ['2026-12-07', 2, 1], 'weeks': 1003, 'avg_same_month': 6.5}
-[10:10:00] coverage {'members_kept': 428, 'financials_left_out': 72, 'quarters_listed': 84, 'quarters_read': 84, 'failed': [], 'recent_fwps': 14, 'banked_through': '2026-12-28', 'daily_days': 0, 'sheets_read': 13, 'sheets_waiting': 0}
-[10:10:00] version 1.0.2
-[10:10:00] years [[2006, 191, None, False], [2007, 294, 53.9, False], [2008, 284, -3.4, False], [2009, 341, 20.1, False], [2010, 308, -9.7, False], [2011, 328, 6.5, False], [2012, 434, 32.3, False], [2013, 361, -16.8, False], [2014, 373, 3.3, False], [2015, 440, 18.0, False], [2016, 411, -6.6, False], [2017, 548, 33.3, False], [2018, 423, -22.8, False], [2019, 521, 23.2, False], [2020, 738, 41.7, False], [2021, 454, -38.5, False], [2022, 328, -27.8, False], [2023, 421, 28.4, False], [2024, 539, 28.0, False], [2025, 564, 4.6, False], [2026, 513, -9.0, True]]
-[10:10:00] deal 2026-12-08 EQIX 750000000.0 [{'coupon': 6.3, 'due': 2034}] 140 6.32 None
-[10:10:00] deal 2026-12-01 CHRW 800000000.0 [{'coupon': 5.85, 'due': 2029}, {'coupon': 6.0, 'due': 2031}, {'coupon': 6.25, 'due': 2033}, {'coupon': 6.45, 'due': 2036}] 100 5.86 Baa2 / BBB+
-[10:10:00] deal 2026-11-30 BDX None [{'coupon': 3.901, 'due': 2029}] 63 3.901 None
-[10:10:00] deal 2026-11-24 ROK None [{'coupon': 4.25, 'due': 2033}] 103 4.34 A3 / A- / A
-[10:10:00] deal 2026-11-20 GOOG 2000000000.0 [{'coupon': 4.1, 'due': 2029}, {'coupon': 4.8, 'due': 2034}, {'coupon': 5.325, 'due': 2038}, {'coupon': 6.0, 'due': 2066}] 75 None Aa2 / AA+
-[10:10:00] deal 2026-11-19 BSX 3000000000.0 [{'coupon': 3.875, 'due': 2028}, {'coupon': 4.125, 'due': 2030}, {'coupon': 4.5, 'due': 2034}, {'coupon': 4.75, 'due': 2038}, {'coupon': 5.125, 'due': 2046}] None None None
-[10:10:00] deal 2026-11-19 SW 600000000.0 [{'coupon': 6.134, 'due': 2037}, {'coupon': 6.567, 'due': 2056}, {'coupon': 4.0, 'due': 2028}, {'coupon': 3.9, 'due': 2028}] 107 None Baa2 / BBB / BBB+
-[10:10:00] deal 2026-11-17 DUK 875000000.0 [{'coupon': 6.05, 'due': 2036}] 100 5.095 Baa2 / BBB
-[10:10:00] deal 2026-11-17 NXPI None [{'coupon': 4.625, 'due': 2034}, {'coupon': 4.875, 'due': 2037}] 122 None Baa2 / BBB+ / BBB+
-[10:10:00] deal 2026-11-16 AMT 1317000000.0 [{'coupon': 4.2, 'due': 2031}, {'coupon': 4.5, 'due': 2034}] 80 None Baa2 / BBB+ / BBB+
-[10:10:00] deal 2026-11-16 AME 600000000.0 [{'coupon': 4.5, 'due': 2032}] 90 4.511 A3 / BBB+
-[10:10:00] deal 2026-11-16 AME 500000000.0 [{'coupon': 5.55, 'due': 2031}] 65 None A3 / BBB+
-[10:10:00] issuers [['GOOG', 'Alphabet Inc. (Class C)', 'Communication Services', 18], ['EQIX', 'Equinix', 'Real Estate', 12], ['NEE', 'NextEra Energy', 'Utilities', 12], ['T', 'AT&T', 'Communication Services', 12], ['VZ', 'Verizon', 'Communication Services', 12], ['AMT', 'American Tower', 'Real Estate', 8], ['ORCL', 'Oracle Corporation', 'Technology', 8], ['D', 'Dominion Energy', 'Utilities', 7], ['META', 'Meta Platforms', 'Communication Services', 7], ['AME', 'Ametek', 'Industrials', 6]]
-[10:10:00] sectors [['Industrials', 51], ['Technology', 33], ['Utilities', 31], ['Communication Services', 28], ['Real Estate', 24], ['Consumer Defensive', 20], ['Consumer Cyclical', 18], ['Healthcare', 16], ['Energy', 10], ['Basic Materials', 3]]
-[10:10:00] ✅ book read back: 21 years, 13 deals, 13 with terms
-[10:10:03] desktop {"deals":13,"first":"2026-12-08EQIX EquinixReal Estate$750M6.30% 2034+140 bp6.320%–FWP","status":"428 S&P 500 companies outside finance · 13 term sheets read · built 2026-12-30 10:09 UTC","read":"3 bond deals by S&P 500 companies outside finance in the last 30 days, raising about $1.55B; the middle deal priced 100 bp over Treasuries; 2026 so far has 9% fewer deal filings than the same weeks of 2025.","months":252,"years":21,"sectors":10,"issuers":40,"xl":4,"nan":false,"wide":0}
-[10:10:03] ✅ desktop: 13 deals, 252 months, 21 years, 10 sectors, 40 issuers, 4 spreadsheet bars
-[10:10:04] phone {"deals":13,"first":"2026-12-08EQIX EquinixReal Estate$750M6.30% 2034+140 bp6.320%–FWP","status":"428 S&P 500 companies outside finance · 13 term sheets read · built 2026-12-30 10:09 UTC","read":"3 bond deals by S&P 500 companies outside finance in the last 30 days, raising about $1.55B; the middle deal priced 100 bp over Treasuries; 2026 so far has 9% fewer deal filings than the same weeks of 2025.","months":252,"years":21,"sectors":10,"issuers":40,"xl":4,"nan":false,"wide":0}
-[10:10:04] ✅ phone: 13 deals, 252 months, 21 years, 10 sectors, 40 issuers, 4 spreadsheet bars
-[10:10:04] ✅ new issues live
-
-→ Report written to aws/ops/reports/latest/ops_15049_new_issues_rerun.md
-[10:10:26] log: months: 224 banked, 0 read now, 0 missing []
-[10:10:26] log: newest day 2026-12-29: 8018 bonds
-[10:10:26] log: wrote 11106 bytes in 20.8 s
-[10:10:26] log: REPORT RequestId: 8b596461-21e8-4bc0-95ab-45641d00c069	Duration: 20766.08 ms	Billed Duration: 20889 ms	Memory Size: 1536 MB	Max Memory Used: 128 MB	Init Duration: 122.11 ms	
-[10:10:26] run 1 in 21 s: {"engine": "justhodl-muni-book", "version": "1.0.1", "ok": true, "day": "2026-12-29", "bonds": 8018, "months_banked": 224, "read_now": 0, "missing": [], "left": 0, "doc_bytes": 11106, "elapsed_seconds": 20.8}
-[10:10:26] as of 2026-12-29, 8018 bonds, all 4.287, read: 10-year munis yield about 4.00% (6.76% taxable-equivalent at the top rate); 79% of the 10-year Treasury yield; up 0.97 points on a year.
-[10:10:26] curve [[1, 3.163, 733, 4094084311, 5.343, 4.75], [3, 3.28, 683, 4350485168, 5.541, 4.85], [5, 3.469, 745, 4726457186, 5.86, 4.87], [7, 3.677, 644, 4585499433, 6.211, 4.94], [10, 4.002, 1321, 8555502346, 6.76, 5.04], [15, 4.557, 1525, 8739884645, 7.698, None], [20, 5.063, 1088, 7030854748, 8.552, 5.47], [30, 5.255, 1278, 10629191959, 8.877, 5.44]]
-[10:10:26] ratios {'1': 66.6, '3': 67.6, '5': 71.2, '7': 74.4, '10': 79.4, '20': 92.6, '30': 96.6}
-[10:10:26] coverage {'months_banked': 224, 'first_month': '2007-10', 'read_now': [], 'missing': [], 'state_unknown_share': 7.9, 'treasury_read': [1, 3, 5, 7, 10, 20, 30]}
-[10:10:26] month ['2007-10-31', 46, 4.038, None, None, 4.009, None, 4.375, 89.5, 92.3, None]
-[10:10:26] month ['2007-11-30', 53, 3.937, None, 3.313, 3.839, None, 4.364, 96.7, 99.2, None]
-[10:10:26] month ['2007-12-31', 54, 3.914, None, 3.245, 3.799, None, 4.384, 94.0, 98.5, None]
-[10:10:26] month ['2025-11-28', 6041, 3.432, 2.608, 2.589, 3.04, 4.187, 4.368, 75.6, 93.5, 176]
-[10:10:26] month ['2025-12-31', 6098, 3.412, 2.417, 2.531, 3.027, 4.214, 4.44, 72.4, 91.7, 202]
-[10:10:26] month ['2026-01-30', 6160, 3.309, 2.327, 2.351, 2.88, 4.167, 4.468, 67.6, 91.7, 214]
-[10:10:26] month ['2026-02-27', 6219, 3.146, 2.223, 2.225, 2.723, 3.93, 4.304, 68.6, 92.8, 208]
-[10:10:26] month ['2026-03-31', 6364, 3.594, 2.467, 2.795, 3.336, 4.271, 4.599, 77.6, 94.2, 213]
-[10:10:26] month ['2026-04-30', 6448, 3.512, 2.739, 2.735, 3.218, 4.131, 4.464, 73.1, 89.6, 173]
-[10:10:26] month ['2026-05-29', 6614, 3.516, 2.689, 2.761, 3.23, 4.128, 4.457, 72.6, 89.3, 177]
-[10:10:26] month ['2026-06-30', 6748, 3.447, 2.722, 2.737, 3.184, 4.012, 4.329, 71.7, 88.2, 161]
-[10:10:26] month ['2026-07-31', 6858, 3.724, 2.495, 3.04, 3.518, 4.352, 4.62, 74.1, 87.7, 212]
-[10:10:26] month ['2026-08-31', 6980, 3.795, 2.483, 2.99, 3.607, 4.472, 4.737, 75.9, 90.2, 225]
-[10:10:26] month ['2026-09-30', 7242, 4.578, 3.725, 3.869, 4.391, 5.182, 5.294, 83.0, 93.9, 157]
-[10:10:26] month ['2026-10-30', 7868, 4.037, 2.81, 3.179, 3.749, 4.775, 5.0, 75.9, 94.2, 219]
-[10:10:26] month ['2026-11-30', 7902, 4.053, 3.0, 3.27, 3.735, 4.761, 5.021, 75.8, 94.6, 202]
-[10:10:26] month ['2026-12-29', 8018, 4.287, 3.163, 3.469, 4.002, 5.063, 5.255, 79.4, 96.6, 209]
-[10:10:26] year ends [['2007', 54, 3.799, 94.0, 98.5], ['2008', 236, 4.214, 187.3, 190.1], ['2009', 574, 3.648, 94.8, 99.5], ['2010', 1125, 3.671, 111.2, 126.1], ['2011', 1660, 2.065, 109.3, 153.3], ['2012', 2255, 1.821, 102.3, 121.9], ['2013', 2179, 2.558, 84.1, 120.6], ['2014', 2459, 1.904, 87.7, 103.9], ['2015', 2897, 1.959, 86.3, 89.7], ['2016', 3249, 2.454, 100.2, 105.2], ['2017', 3500, 2.161, 90.0, 97.2], ['2018', 3733, 2.517, 93.6, 107.0], ['2019', 4197, 1.557, 81.1, 93.1], ['2020', 4619, 0.858, 92.3, 96.7], ['2021', 5020, 0.958, 63.0, 80.4], ['2022', 5501, 2.999, 77.3, 105.9], ['2023', 5786, 2.71, 69.8, 93.7], ['2024', 5818, 3.327, 72.6, 85.6], ['2025', 6098, 3.027, 72.4, 91.7], ['2026', 8018, 4.002, 79.4, 96.6]]
-[10:10:26] states [['NY', 1330, 17.46, 4.486, 14.0, 4.161, 16], ['CA', 1317, 16.31, 4.151, 13.3, 3.815, -19], ['TX', 914, 11.62, 4.39, 14.7, 4.007, 0], ['?', 655, 7.87, 4.424, 15.7, 3.941, -6], ['MA', 321, 4.26, 4.363, 15.2, 3.819, -18], ['IL', 305, 4.18, 4.566, 11.3, 4.349, 35], ['NJ', 246, 4.07, 4.15, 10.0, 4.191, 19], ['WA', 267, 3.45, 4.081, 11.7, 3.924, -8], ['FL', 271, 2.97, 4.467, 15.0, 4.289, 29], ['PA', 261, 2.92, 4.35, 13.0, 4.152, 15], ['CT', 218, 2.4, 3.792, 7.9, 3.883, -12], ['MD', 132, 1.94, 3.675, 7.5, 3.741, -26], ['DC', 140, 1.68, 4.342, 12.9, 4.14, 14], ['CO', 161, 1.65, 4.447, 15.5, 3.969, -3], ['GA', 134, 1.52, 3.976, 11.7, 4.172, 17]]
-[10:10:26] sectors [['State Tax-Backed', 2235, 31.13, 4.071, 10.7, 4.037, 4], ['Local Tax-Backed', 1618, 20.09, 4.308, 13.3, 4.012, 1], ['Utility', 1598, 18.28, 4.488, 15.7, 3.975, -3], ['Transportation', 1029, 11.38, 4.501, 14.6, 4.161, 16], ['School Districts', 858, 9.91, 4.471, 15.5, 4.079, 8], ['Education', 551, 8.41, 4.182, 13.5, 3.752, -25], ['Prerefund/Escrow', 106, 0.65, 3.144, 2.0, None, None], ['Other Industries', 21, 0.14, 4.777, 21.0, 3.969, -3], ['Housing', 1, 0.01, 3.24, 3.7, None, None], ['Other', 1, 0.01, 3.64, 13.4, None, None]]
-[10:10:26] ✅ book read back: 8018 bonds, 225 months, 49 states
-[10:10:28] desktop {"pts":23,"months":225,"ratio":2,"years":20,"states":49,"first":"New York1,33017.5%4.49%14.04.16%+16 bp","tiles":"10-year muni yield4.00%Taxable-equivalent at the top rate6.76%10-year muni / Treasury79%30-year muni / Treasury97%30 years minus 1 year209 bp","status":"8,018 bonds held on 2026-12-29 · month ends since 2007-10 · built 2026-12-30 10:10 UTC","read":"10-year munis yield about 4.00% (6.76% taxable-equivalent at the top rate); 79% of the 10-year Treasury yield; up 0.97 points on a year.","xl":4,"nan":false,"wide":0}
-[10:10:28] ✅ desktop: 23 curve points, 225 months, 20 years, 49 states (first New York1,33017.5%4.49%14.04.16%+16 bp), 4 spreadsheet bars
-[10:10:30] phone {"pts":23,"months":225,"ratio":2,"years":20,"states":49,"first":"New York1,33017.5%4.49%14.04.16%+16 bp","tiles":"10-year muni yield4.00%Taxable-equivalent at the top rate6.76%10-year muni / Treasury79%30-year muni / Treasury97%30 years minus 1 year209 bp","status":"8,018 bonds held on 2026-12-29 · month ends since 2007-10 · built 2026-12-30 10:10 UTC","read":"§810-year munis yield about 4.00% (6.76% taxable-equivalent at the top rate); 79% of the 10-year Treasury yield; up 0.97 points on a year.","xl":4,"nan":false,"wide":0}
-[10:10:30] ✅ phone: 23 curve points, 225 months, 20 years, 49 states (first New York1,33017.5%4.49%14.04.16%+16 bp), 4 spreadsheet bars
-[10:10:30] ✅ muni book live
-
-→ Report written to aws/ops/reports/latest/ops_15050_muni_book_first_run.md
-
-→ Report written to aws/ops/reports/latest/ops_15051_eia_generators_probe.md
-Traceback (most recent call last):
-  File "/home/runner/work/si/si/aws/ops/pending/ops_15051_eia_generators_probe.py", line 26, in <module>
-    meta = get(BASE + "?" + urllib.parse.urlencode({"api_key": key}))["response"]
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/si/si/aws/ops/pending/ops_15051_eia_generators_probe.py", line 19, in get
-    with urllib.request.urlopen(req, timeout=60) as r:
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 215, in urlopen
-    return opener.open(url, data, timeout)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/si/si/aws/shared/jh_pass.py", line 97, in opened
-    return plain(self, fullurl, data, *args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 521, in open
-    response = meth(req, response)
-               ^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 630, in http_response
-    response = self.parent.error(
-               ^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 559, in error
-    return self._call_chain(*args)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 492, in _call_chain
-    result = func(*args)
-             ^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 639, in http_error_default
-    raise HTTPError(req.full_url, code, msg, hdrs, fp)
-urllib.error.HTTPError: HTTP Error 403: Forbidden
-❌ OPS-FAIL: aws/ops/pending/ops_15051_eia_generators_probe.py
-[10:13:00] log: EIA: months 2008-01 to 2026-10, columns ['nameplate-capacity-mw', 'net-summer-capacity-mw', 'net-winter-capacity-mw', 'operating-year-month', 'planned-retirement-year-month', 'planned-derate-year-month', 'planned-derate-summer-cap-mw', 'planned-uprate-year-month', 'planned-uprate-summer-cap-mw', 'co
-[10:13:00] log: newest month 2026-10: 28646 generator rows
-[10:13:00] log: S&P 500 members read: 503 (XOM True)
-[10:13:00] log: refineries not placed: ['WILMINGTON REFINERY, CA', 'PRINCETON, LA', 'WILMINGTON ASPHALT PLANT, CA', 'KERN, CA']
-[10:13:00] log: wrote 269850 bytes in 148.0 s
-[10:13:00] log: REPORT RequestId: 99f57d83-688c-475c-b9df-d29dd204ea39	Duration: 148008.99 ms	Billed Duration: 148156 ms	Memory Size: 1536 MB	Max Memory Used: 201 MB	Init Duration: 146.60 ms	
-[10:13:00] run 1 in 148 s: {"engine": "justhodl-energy-map", "version": "1.1.3", "ok": true, "period": "2026-10", "plants": 14922, "mapped": 12077, "years": 18, "left": 0, "doc_bytes": 269850, "refineries": 124, "refinery_years": 31, "elapsed_seconds": 148.0}
-[10:13:00] period 2026-10 total 1423040 MW, read: US power plants hold 1,423 GW of capacity (gas 41%, coal 13%, solar 12%); 64.1 GW started in the last 12 months, mostly solar (29.2 GW); 19.3 GW is planned to retire in the next two years.
-[10:13:00] by fuel {'oil': 32031, 'wind': 168006, 'hydro': 102284, 'gas': 584169, 'coal': 181648, 'nuclear': 103698, 'battery': 57626, 'solar': 175267, 'geothermal': 4092, 'biomass': 12508, 'other': 1711}
-[10:13:00] added 12m {'gas': 6782, 'battery': 17387, 'oil': 30, 'hydro': 4, 'solar': 29201, 'wind': 10632, 'biomass': 11, 'geothermal': 43} retiring 24m {'gas': 6470, 'coal': 12529, 'hydro': 6, 'oil': 194, 'biomass': 24, 'wind': 80, 'solar': 9, 'battery': 1} planned 24m {}
-[10:13:00] coverage {'generators': 28646, 'plants': 14922, 'mapped': 12077, 'years': ['2008-12', '2009-12', '2010-12', '2011-12', '2012-12', '2013-12', '2014-12', '2015-12', '2016-12', '2017-12', '2018-12', '2019-12', '2020-12', '2021-12', '2022-12', '2023-12', '2024-12', '2025-12']}
-[10:13:00] history [['2008-12', 1104485], ['2009-12', 1121685], ['2010-12', 1138563], ['2011-12', 1153147], ['2012-12', 1167995], ['2013-12', 1164023], ['2014-12', 1172577], ['2015-12', 1167365], ['2016-12', 1177184], ['2017-12', 1186943], ['2018-12', 1196488], ['2019-12', 1197917], ['2020-12', 1212241], ['2021-12', 1241578], ['2022-12', 1253748], ['2023-12', 1280555], ['2024-12', 1324740], ['2025-12', 1376741], ['2026-10', 1423040]]
-[10:13:00] states [['TX', 1116, 207923], ['CA', 1956, 110423], ['FL', 348, 81967], ['IL', 696, 53658], ['PA', 286, 53350], ['AZ', 209, 46074], ['NY', 1188, 44469], ['GA', 269, 43573], ['NC', 936, 40233], ['OK', 153, 37777], ['MI', 294, 36352], ['OH', 222, 36131]]
-[10:13:00] top [['Grand Coulee', 'WA', 'hydro', 6809.0, 33, None], ['Vogtle', 'GA', 'nuclear', 4658.0, 4, None], ['West County Energy Center', 'FL', 'gas', 4263.0, 12, None], ['Palo Verde', 'AZ', 'nuclear', 4209.6, 3, None], ['W A Parish', 'TX', 'coal', 4008.4, 9, None], ['Browns Ferry', 'AL', 'nuclear', 3854.0, 3, None], ['Bowen', 'GA', 'coal', 3498.6, 4, None], ['Crystal River', 'FL', 'gas', 3449.0, 8, '2034-06'], ['Barry', 'AL', 'gas', 3343.5, 12, None], ['Gibson', 'IN', 'coal', 3339.5, 5, None]]
-[10:13:00] outline states 49, points 12077
-[10:13:00] ✅ map read back
-[10:13:02] desktop {"states":49,"plants":12077,"years":19,"flows":9,"st":51,"first":"TX1,116208 GWgas","tiles":"US power plant capacity1423 GWGas share41%Started in the last 12 months64.1 GWPlanned to retire within 2 years19.3 GW","status":"EIA generator list for 2026-10 · 14,922 plants, 12,077 on the map · built 2026-12-30 10:10 UTC","read":"US power plants hold 1,423 GW of capacity (gas 41%, coal 13%, solar 12%); 64.1 GW started in the last 12 months, mostly solar (29.2 GW); 19.3 GW is planned to retire in the next two years.","nan":false,"wide":0}
-[10:13:02] ✅ desktop: 49 state shapes, 12077 plants, 19 years, 51 states (first TX1,116208 GWgas)
-[10:13:03] ✅ desktop: nuclear filter (nuclear 56)
-[10:13:04] phone {"states":49,"plants":12077,"years":19,"flows":9,"st":51,"first":"TX1,116208 GWgas","tiles":"US power plant capacity1423 GWGas share41%Started in the last 12 months64.1 GWPlanned to retire within 2 years19.3 GW","status":"EIA generator list for 2026-10 · 14,922 plants, 12,077 on the map · built 2026-12-30 10:10 UTC","read":"US power plants hold 1,423 GW of capacity (gas 41%, coal 13%, solar 12%); 64.1 GW started in the last 12 months, mostly solar (29.2 GW); 19.3 GW is planned to retire in the next two years.","nan":false,"wide":0}
-[10:13:04] ✅ phone: 49 state shapes, 12077 plants, 19 years, 51 states (first TX1,116208 GWgas)
-[10:13:04] ✅ energy map live
-
-→ Report written to aws/ops/reports/latest/ops_15052_energy_map_first_run.md
-[10:13:05] pub_dim_facility/year/=/2023/rows/0:3/JSON -> 200, 4321 bytes: [
-{
-  "facility_id": 1000001,
-  "latitude": 48.828707,
-  "longitude": -122.685533,
-  "city": "FERNDALE",
-  "state": "WA",
-  "zip": "98248",
-  "county_fips": "53073",
-  "county": "WHATCOM COUNTY",
-  "address1": "5105 LAKE TERRELL ROAD",
-  "address2": null,
-  "facility_name": "PSE Ferndale Generating Station",
-  "state_name": "Washington",
-  "naics_code": "221112",
-  "year": 2023,
-  "bamm_used_desc": null,
-  "emission_classification_code": "DEFAULT",
-  "program_name": "FRS",
-  "program_sys_id": "110000490166",
-  "frs_id": "110000490166",
-  "cems_used": null,
-  "co2_captured": null,
-  "reported_subparts": "D",
-  "bamm_approved": null,
-  "emitted_co2_supplied": null,
-  "tribal_land_id": null,
-  "eggrt_facility_id": 521939,
-  "parent_company": "PUGET HOLDINGS LLC (100%)",
-  "reported_industry_types": "D",
-  "facility_types": "Direct Emitter",
-  "submission_id": 357720,
-  "uu_rd_exempt": null,
-  "reporting_status": null,
-  "process_stationary_cml": null,
-  "comments": null,
-  "rr_mrv_plan_url": null,
-  "rr_monitoring_plan_filename": null,
-  "rr_monitoring_plan": null
-},
-{
-  "facility_id": 1000002,
-  "latitude": 40.371053,
-  "longitude": -85.198134,
-  "city": "DUNKIRK",
-  "state": "IN",
-  "zip": "47336",
-  "county_fips": "18075",
-  "county": "JAY COUNTY",
-  "address1": "524 E. CENTER STREET",
-  "address2": null,
-  "facility_name": "Ardagh Glass Inc. (Dunkirk)",
-  "state_name": "Indiana",
-  "naics_code": "327213",
-  "year": 2023,
-  "bamm_used_desc": null,
-  "emission_classification_c
-[10:13:06] pub_dim_facility/year/=/2023/count/JSON -> 200, 36 bytes: [
-{
-  "TOTALQUERYRESULTS": 11281
+→ Report written to aws/ops/reports/latest/ops_15072_energy_map_gas.md
+[10:53:02] 52729874652: status failed, started 2026-12-30T10:22:34.100645+00:00, error ValueError, captures 0, source errors {'https://financialmodelingprep.com/stable/balance-sheet-statement?symbol=A&period=annual&limit=5': 'RuntimeError', 'https://financialmodelingprep.com/stable/cash-flow-statement?symbol=A&period=annual&limit=5': 'RuntimeError', 'https://financialmodelingprep.com/stable/income-statement?symbol=A&period=annual&limit=5': 'RuntimeError'}
+[10:53:02]   A balance-sheet-statement annual: status failed, http 429, error ValueError, headers {'content-length': '150', 'content-type': 'application/json; charset=utf-8', 'date': 'Wed, 30 Dec 2026 10:22:42 GMT', 'etag': 'W/"96-Sev+E0I9HSpCHRKGHzSx6mGyfSM"'}, bytes 150
+[10:53:02]     body: {
+  "Error Message": "Limit Reach . Please upgrade your plan or visit our documentation for more details at https://site.<redacted>.com/"
 }
-]
-[10:13:07] pub_facts_sector_ghg_emission/year/=/2023/rows/0:3/JSON -> 200, 514 bytes: [
-{
-  "facility_id": 1000001,
-  "year": 2023,
-  "sector_id": 3,
-  "subsector_id": 1,
-  "gas_id": 1,
-  "co2e_emission": 714523.1
-},
-{
-  "facility_id": 1000001,
-  "year": 2023,
-  "sector_id": 3,
-  "subsector_id": 1,
-  "gas_id": 2,
-  "co2e_emission": 333.25
-},
-{
-  "facility_id": 1000001,
-  "year": 2023,
-  "sector_id": 3,
-  "subsector_id": 1,
-  "gas_id": 3,
-  "co2e_emission": 400.81
-},
-{
-  "facility_id": 1000002,
-  "year": 2023,
-  "sector_id": 8,
-  "subsector_id": 7,
-  "gas_id": 1,
-  "co2e_emission": 116870.1
+[10:53:02]   A cash-flow-statement annual: status failed, http 429, error ValueError, headers {'content-length': '150', 'content-type': 'application/json; charset=utf-8', 'date': 'Wed, 30 Dec 2026 10:22:41 GMT', 'etag': 'W/"96-Sev+E0I9HSpCHRKGHzSx6mGyfSM"'}, bytes 150
+[10:53:02]     body: {
+  "Error Message": "Limit Reach . Please upgrade your plan or visit our documentation for more details at https://site.<redacted>.com/"
 }
-]
-[10:13:08] pub_facts_sector_ghg_emission/year/=/2023/count/JSON -> 200, 36 bytes: [
-{
-  "TOTALQUERYRESULTS": 26272
+[10:53:02]   A income-statement annual: status failed, http 429, error ValueError, headers {'content-length': '150', 'content-type': 'application/json; charset=utf-8', 'date': 'Wed, 30 Dec 2026 10:22:41 GMT', 'etag': 'W/"96-Sev+E0I9HSpCHRKGHzSx6mGyfSM"'}, bytes 150
+[10:53:02]     body: {
+  "Error Message": "Limit Reach . Please upgrade your plan or visit our documentation for more details at https://site.<redacted>.com/"
 }
-]
-[10:13:09] pub_facts_subp_ghg_emission/year/=/2023/rows/0:3/JSON -> 200, 435 bytes: [
-{
-  "facility_id": 1000001,
-  "sub_part_id": 2,
-  "co2e_emission": 333.25,
-  "gas_id": 2,
-  "year": 2023
-},
-{
-  "facility_id": 1000001,
-  "sub_part_id": 2,
-  "co2e_emission": 400.81,
-  "gas_id": 3,
-  "year": 2023
-},
-{
-  "facility_id": 1000001,
-  "sub_part_id": 2,
-  "co2e_emission": 714523.1,
-  "gas_id": 1,
-  "year": 2023
-},
-{
-  "facility_id": 1000002,
-  "sub_part_id": 1,
-  "co2e_emission": 38.75,
-  "gas_id": 2,
-  "year": 2023
-}
-]
-[10:13:09] pub_dim_sector/rows/0:40/JSON -> 200, 2573 bytes: [
-{
-  "sector_id": 2,
-  "sector_code": "WASTE",
-  "sector_name": "Waste",
-  "sector_type": "E",
-  "sector_color": "#9B9EBB",
-  "sort_order": 6
-},
-{
-  "sector_id": 3,
-  "sector_code": "POWERPLANTS",
-  "sector_name": "Power Plants",
-  "sector_type": "E",
-  "sector_color": "#FFBD59",
-  "sort_order": 1
-},
-{
-  "sector_id": 4,
-  "sector_code": "REFINERIES",
-  "sector_name": "Refineries",
-  "sector_type": "E",
-  "sector_color": "#FFFF7F",
-  "sort_order": 3
-},
-{
-  "sector_id": 5,
-  "sector_code": "CHEMICALS",
-  "sector_name": "Chemicals",
-  "sector_type": "E",
-  "sector_color": "#99D8F5",
-  "sort_order": 4
-},
-{
-  "sector_id": 6,
-  "sector_code": "METALS",
-  "sector_name": "Metals",
-  "sector_type": "E",
-  "sector_color": "#B9B9CF",
-  "sort_order": 7
-},
-{
-  "sector_id": 7,
-  "sector_code": "PULPANDPAPER",
-  "sector_name": "Pulp and Paper",
-  "sector_type": "E",
-  "sector_color": "#D7D7E4",
-  "sort_order": 9
-},
-{
-  "sector_id": 8,
-  "sector_code": "MINERALS",
-  "sector_name": "Minerals",
-  "sector_type": "E",
-  "sector_color": "#DDEDF4",
-  "sort_order": 8
-},
-{
-  "sector_id": 9,
-  "sector_code": "COAL_TO_LIQUIDS_SUP",
-  "sector_name": "Coal-based Liquid Fuel Supply",
-  "sector_type": "S",
-  "sector_color": null,
-  "sort_order": 1
-},
-{
-  "sector_id": 10,
-  "sector_code": "PETROLEUM_SUP",
-  "sector_name": "Petroleum Product Suppliers",
-  "sector_type": "S",
-  "sector_color": null,
-  "sort_order": 2
-},
-{
-  "sector_id": 11,
-  "sector_code": "NG_NGL_SUP",
-  "sector_name": "Natural Gas and Na
-[10:13:09] pub_dim_facility/year/=/2010/count/JSON -> 200, 35 bytes: [
-{
-  "TOTALQUERYRESULTS": 6873
-}
-]
-[10:13:10] pub_dim_facility/year/=/2024/count/JSON -> 200, 32 bytes: [
-{
-  "TOTALQUERYRESULTS": 0
-}
-]
-[10:13:10] ✅ probe done
+[10:53:02] 52622227850: status complete, started 2026-12-29T21:56:41.839070+00:00, error None, captures 3000, source errors {}
+[10:53:02] ✅ journal read
 
-→ Report written to aws/ops/reports/latest/ops_15053_epa_ghgrp_probe.md
-[10:13:28] log: months: 224 banked, 0 read now, 0 missing []
-[10:13:28] log: newest day 2026-12-29: 8018 bonds
-[10:13:28] log: wrote 11107 bytes in 17.7 s
-[10:13:28] log: REPORT RequestId: 58e9e568-dee2-4fc9-adda-dfc478e44a6c	Duration: 17722.24 ms	Billed Duration: 17723 ms	Memory Size: 1536 MB	Max Memory Used: 142 MB	
-[10:13:28] run 1 in 18 s: {"engine": "justhodl-muni-book", "version": "1.0.1", "ok": true, "day": "2026-12-29", "bonds": 8018, "months_banked": 224, "read_now": 0, "missing": [], "left": 0, "doc_bytes": 11107, "elapsed_seconds": 17.7}
-[10:13:28] as of 2026-12-29, 8018 bonds, all 4.287, read: 10-year munis yield about 4.00% (6.76% taxable-equivalent at the top rate); 79% of the 10-year Treasury yield; up 0.97 points on a year.
-[10:13:28] curve [[1, 3.163, 733, 4094084311, 5.343, 4.75], [3, 3.28, 683, 4350485168, 5.541, 4.85], [5, 3.469, 745, 4726457186, 5.86, 4.87], [7, 3.677, 644, 4585499433, 6.211, 4.94], [10, 4.002, 1321, 8555502346, 6.76, 5.04], [15, 4.557, 1525, 8739884645, 7.698, None], [20, 5.063, 1088, 7030854748, 8.552, 5.47], [30, 5.255, 1278, 10629191959, 8.877, 5.44]]
-[10:13:28] ratios {'1': 66.6, '3': 67.6, '5': 71.2, '7': 74.4, '10': 79.4, '20': 92.6, '30': 96.6}
-[10:13:28] coverage {'months_banked': 224, 'first_month': '2007-10', 'read_now': [], 'missing': [], 'state_unknown_share': 7.9, 'treasury_read': [1, 3, 5, 7, 10, 20, 30]}
-[10:13:28] month ['2007-10-31', 46, 4.038, None, None, 4.009, None, 4.375, 89.5, 92.3, None]
-[10:13:28] month ['2007-11-30', 53, 3.937, None, 3.313, 3.839, None, 4.364, 96.7, 99.2, None]
-[10:13:28] month ['2007-12-31', 54, 3.914, None, 3.245, 3.799, None, 4.384, 94.0, 98.5, None]
-[10:13:28] month ['2025-11-28', 6041, 3.432, 2.608, 2.589, 3.04, 4.187, 4.368, 75.6, 93.5, 176]
-[10:13:28] month ['2025-12-31', 6098, 3.412, 2.417, 2.531, 3.027, 4.214, 4.44, 72.4, 91.7, 202]
-[10:13:28] month ['2026-01-30', 6160, 3.309, 2.327, 2.351, 2.88, 4.167, 4.468, 67.6, 91.7, 214]
-[10:13:28] month ['2026-02-27', 6219, 3.146, 2.223, 2.225, 2.723, 3.93, 4.304, 68.6, 92.8, 208]
-[10:13:28] month ['2026-03-31', 6364, 3.594, 2.467, 2.795, 3.336, 4.271, 4.599, 77.6, 94.2, 213]
-[10:13:28] month ['2026-04-30', 6448, 3.512, 2.739, 2.735, 3.218, 4.131, 4.464, 73.1, 89.6, 173]
-[10:13:28] month ['2026-05-29', 6614, 3.516, 2.689, 2.761, 3.23, 4.128, 4.457, 72.6, 89.3, 177]
-[10:13:28] month ['2026-06-30', 6748, 3.447, 2.722, 2.737, 3.184, 4.012, 4.329, 71.7, 88.2, 161]
-[10:13:28] month ['2026-07-31', 6858, 3.724, 2.495, 3.04, 3.518, 4.352, 4.62, 74.1, 87.7, 212]
-[10:13:28] month ['2026-08-31', 6980, 3.795, 2.483, 2.99, 3.607, 4.472, 4.737, 75.9, 90.2, 225]
-[10:13:28] month ['2026-09-30', 7242, 4.578, 3.725, 3.869, 4.391, 5.182, 5.294, 83.0, 93.9, 157]
-[10:13:28] month ['2026-10-30', 7868, 4.037, 2.81, 3.179, 3.749, 4.775, 5.0, 75.9, 94.2, 219]
-[10:13:28] month ['2026-11-30', 7902, 4.053, 3.0, 3.27, 3.735, 4.761, 5.021, 75.8, 94.6, 202]
-[10:13:28] month ['2026-12-29', 8018, 4.287, 3.163, 3.469, 4.002, 5.063, 5.255, 79.4, 96.6, 209]
-[10:13:28] year ends [['2007', 54, 3.799, 94.0, 98.5], ['2008', 236, 4.214, 187.3, 190.1], ['2009', 574, 3.648, 94.8, 99.5], ['2010', 1125, 3.671, 111.2, 126.1], ['2011', 1660, 2.065, 109.3, 153.3], ['2012', 2255, 1.821, 102.3, 121.9], ['2013', 2179, 2.558, 84.1, 120.6], ['2014', 2459, 1.904, 87.7, 103.9], ['2015', 2897, 1.959, 86.3, 89.7], ['2016', 3249, 2.454, 100.2, 105.2], ['2017', 3500, 2.161, 90.0, 97.2], ['2018', 3733, 2.517, 93.6, 107.0], ['2019', 4197, 1.557, 81.1, 93.1], ['2020', 4619, 0.858, 92.3, 96.7], ['2021', 5020, 0.958, 63.0, 80.4], ['2022', 5501, 2.999, 77.3, 105.9], ['2023', 5786, 2.71, 69.8, 93.7], ['2024', 5818, 3.327, 72.6, 85.6], ['2025', 6098, 3.027, 72.4, 91.7], ['2026', 8018, 4.002, 79.4, 96.6]]
-[10:13:28] states [['NY', 1330, 17.46, 4.486, 14.0, 4.161, 16], ['CA', 1317, 16.31, 4.151, 13.3, 3.815, -19], ['TX', 914, 11.62, 4.39, 14.7, 4.007, 0], ['?', 655, 7.87, 4.424, 15.7, 3.941, -6], ['MA', 321, 4.26, 4.363, 15.2, 3.819, -18], ['IL', 305, 4.18, 4.566, 11.3, 4.349, 35], ['NJ', 246, 4.07, 4.15, 10.0, 4.191, 19], ['WA', 267, 3.45, 4.081, 11.7, 3.924, -8], ['FL', 271, 2.97, 4.467, 15.0, 4.289, 29], ['PA', 261, 2.92, 4.35, 13.0, 4.152, 15], ['CT', 218, 2.4, 3.792, 7.9, 3.883, -12], ['MD', 132, 1.94, 3.675, 7.5, 3.741, -26], ['DC', 140, 1.68, 4.342, 12.9, 4.14, 14], ['CO', 161, 1.65, 4.447, 15.5, 3.969, -3], ['GA', 134, 1.52, 3.976, 11.7, 4.172, 17]]
-[10:13:28] sectors [['State Tax-Backed', 2235, 31.13, 4.071, 10.7, 4.037, 4], ['Local Tax-Backed', 1618, 20.09, 4.308, 13.3, 4.012, 1], ['Utility', 1598, 18.28, 4.488, 15.7, 3.975, -3], ['Transportation', 1029, 11.38, 4.501, 14.6, 4.161, 16], ['School Districts', 858, 9.91, 4.471, 15.5, 4.079, 8], ['Education', 551, 8.41, 4.182, 13.5, 3.752, -25], ['Prerefund/Escrow', 106, 0.65, 3.144, 2.0, None, None], ['Other Industries', 21, 0.14, 4.777, 21.0, 3.969, -3], ['Housing', 1, 0.01, 3.24, 3.7, None, None], ['Other', 1, 0.01, 3.64, 13.4, None, None]]
-[10:13:28] ✅ book read back: 8018 bonds, 225 months, 49 states
-[10:13:32] desktop {"pts":23,"months":225,"ratio":2,"years":20,"states":49,"first":"New York1,33017.5%4.49%14.04.16%+16 bp","tiles":"10-year muni yield4.00%Taxable-equivalent at the top rate6.76%10-year muni / Treasury79%30-year muni / Treasury97%30 years minus 1 year209 bp","status":"8,018 bonds held on 2026-12-29 · month ends since 2007-10 · built 2026-12-30 10:10 UTC","read":"10-year munis yield about 4.00% (6.76% taxable-equivalent at the top rate); 79% of the 10-year Treasury yield; up 0.97 points on a year.","xl":4,"nan":false,"wide":0}
-[10:13:32] ✅ desktop: 23 curve points, 225 months, 20 years, 49 states (first New York1,33017.5%4.49%14.04.16%+16 bp), 4 spreadsheet bars
-[10:13:34] phone {"pts":23,"months":225,"ratio":2,"years":20,"states":49,"first":"New York1,33017.5%4.49%14.04.16%+16 bp","tiles":"10-year muni yield4.00%Taxable-equivalent at the top rate6.76%10-year muni / Treasury79%30-year muni / Treasury97%30 years minus 1 year209 bp","status":"8,018 bonds held on 2026-12-29 · month ends since 2007-10 · built 2026-12-30 10:10 UTC","read":"§810-year munis yield about 4.00% (6.76% taxable-equivalent at the top rate); 79% of the 10-year Treasury yield; up 0.97 points on a year.","xl":4,"nan":false,"wide":0}
-[10:13:34] ✅ phone: 23 curve points, 225 months, 20 years, 49 states (first New York1,33017.5%4.49%14.04.16%+16 bp), 4 spreadsheet bars
-[10:13:34] ✅ muni book live
+→ Report written to aws/ops/reports/latest/ops_15073_statement_refresh_journal.md
+[10:53:02] filings/?client_name=exxon%20mobil&filing_year=2025&page_size=25 -> None in 0.0s {}
+[10:53:02]   body b'<urlopen error [Errno -2] Name or service not known>'
+[10:53:02] filings/?filing_year=2025&filing_period=third_quarter&page_size=25 -> None in 0.0s {}
+[10:53:02]   body b'<urlopen error [Errno -2] Name or service not known>'
+[10:53:02] filings/?filing_year=2025&filing_period=third_quarter&page_size=100 -> None in 0.0s {}
+[10:53:02]   body b'<urlopen error [Errno -2] Name or service not known>'
+[10:53:02] filings/?filing_year=1999&page_size=1 -> None in 0.0s {}
+[10:53:02]   body b'<urlopen error [Errno -2] Name or service not known>'
+[10:53:02] clients/?client_name=exxon&page_size=5 -> None in 0.0s {}
+[10:53:02]   body b'<urlopen error [Errno -2] Name or service not known>'
+[10:53:02] constants/filing/filingtypes/ -> None in 0.0s {}
+[10:53:02]   body b'<urlopen error [Errno -2] Name or service not known>'
+[10:53:02] https://disclosurespreview.house.gov/ld/ldxmlrelease/2025/3Q/ -> 500 {} b'The page cannot be displayed because an internal server error has occurred.'
+[10:53:02] https://disclosurespreview.house.gov/?index=%22lobbying-disclosures%22 -> 500 {} b'The page cannot be displayed because an internal server error has occurred.'
+[10:53:02] https://lda.senate.gov/system/public/ -> None {} b'<urlopen error [Errno -2] Name or service not known>'
+[10:53:02] ✅ probe done
 
-→ Report written to aws/ops/reports/latest/ops_15054_muni_book_rerun.md
-[10:13:44] log: EIA: months 2008-01 to 2026-10, columns ['nameplate-capacity-mw', 'net-summer-capacity-mw', 'net-winter-capacity-mw', 'operating-year-month', 'planned-retirement-year-month', 'planned-derate-year-month', 'planned-derate-summer-cap-mw', 'planned-uprate-year-month', 'planned-uprate-summer-cap-mw', 'co
-[10:13:44] log: newest month 2026-10: 28646 generator rows
-[10:13:44] log: S&P 500 members read: 503 (XOM True)
-[10:13:44] log: refineries not placed: ['WILMINGTON REFINERY, CA', 'PRINCETON, LA', 'WILMINGTON ASPHALT PLANT, CA', 'KERN, CA']
-[10:13:44] log: wrote 269851 bytes in 8.3 s
-[10:13:44] log: REPORT RequestId: 8db8843a-a9e7-408e-b962-3aac112e98c4	Duration: 8373.02 ms	Billed Duration: 8374 ms	Memory Size: 1536 MB	Max Memory Used: 214 MB	
-[10:13:44] run 1 in 8 s: {"engine": "justhodl-energy-map", "version": "1.1.3", "ok": true, "period": "2026-10", "plants": 14922, "mapped": 12077, "years": 18, "left": 0, "doc_bytes": 269851, "refineries": 124, "refinery_years": 31, "elapsed_seconds": 8.3}
-[10:13:44] period 2026-10 total 1423040 MW, read: US power plants hold 1,423 GW of capacity (gas 41%, coal 13%, solar 12%); 64.1 GW started in the last 12 months, mostly solar (29.2 GW); 19.3 GW is planned to retire in the next two years.
-[10:13:44] by fuel {'oil': 32031, 'wind': 168006, 'hydro': 102284, 'gas': 584169, 'coal': 181648, 'nuclear': 103698, 'battery': 57626, 'solar': 175267, 'geothermal': 4092, 'biomass': 12508, 'other': 1711}
-[10:13:44] added 12m {'gas': 6782, 'battery': 17387, 'oil': 30, 'hydro': 4, 'solar': 29201, 'wind': 10632, 'biomass': 11, 'geothermal': 43} retiring 24m {'gas': 6470, 'coal': 12529, 'hydro': 6, 'oil': 194, 'biomass': 24, 'wind': 80, 'solar': 9, 'battery': 1} planned 24m {}
-[10:13:44] coverage {'generators': 28646, 'plants': 14922, 'mapped': 12077, 'years': ['2008-12', '2009-12', '2010-12', '2011-12', '2012-12', '2013-12', '2014-12', '2015-12', '2016-12', '2017-12', '2018-12', '2019-12', '2020-12', '2021-12', '2022-12', '2023-12', '2024-12', '2025-12']}
-[10:13:44] history [['2008-12', 1104485], ['2009-12', 1121685], ['2010-12', 1138563], ['2011-12', 1153147], ['2012-12', 1167995], ['2013-12', 1164023], ['2014-12', 1172577], ['2015-12', 1167365], ['2016-12', 1177184], ['2017-12', 1186943], ['2018-12', 1196488], ['2019-12', 1197917], ['2020-12', 1212241], ['2021-12', 1241578], ['2022-12', 1253748], ['2023-12', 1280555], ['2024-12', 1324740], ['2025-12', 1376741], ['2026-10', 1423040]]
-[10:13:44] states [['TX', 1116, 207923], ['CA', 1956, 110423], ['FL', 348, 81967], ['IL', 696, 53658], ['PA', 286, 53350], ['AZ', 209, 46074], ['NY', 1188, 44469], ['GA', 269, 43573], ['NC', 936, 40233], ['OK', 153, 37777], ['MI', 294, 36352], ['OH', 222, 36131]]
-[10:13:44] top [['Grand Coulee', 'WA', 'hydro', 6809.0, 33, None], ['Vogtle', 'GA', 'nuclear', 4658.0, 4, None], ['West County Energy Center', 'FL', 'gas', 4263.0, 12, None], ['Palo Verde', 'AZ', 'nuclear', 4209.6, 3, None], ['W A Parish', 'TX', 'coal', 4008.4, 9, None], ['Browns Ferry', 'AL', 'nuclear', 3854.0, 3, None], ['Bowen', 'GA', 'coal', 3498.6, 4, None], ['Crystal River', 'FL', 'gas', 3449.0, 8, '2034-06'], ['Barry', 'AL', 'gas', 3343.5, 12, None], ['Gibson', 'IN', 'coal', 3339.5, 5, None]]
-[10:13:44] outline states 49, points 12077
-[10:13:44] ✅ map read back
-[10:13:46] desktop {"states":49,"plants":12077,"years":19,"flows":9,"st":51,"first":"TX1,116208 GWgas","tiles":"US power plant capacity1423 GWGas share41%Started in the last 12 months64.1 GWPlanned to retire within 2 years19.3 GW","status":"EIA generator list for 2026-10 · 14,922 plants, 12,077 on the map · built 2026-12-30 10:10 UTC","read":"US power plants hold 1,423 GW of capacity (gas 41%, coal 13%, solar 12%); 64.1 GW started in the last 12 months, mostly solar (29.2 GW); 19.3 GW is planned to retire in the next two years.","nan":false,"wide":0}
-[10:13:46] ✅ desktop: 49 state shapes, 12077 plants, 19 years, 51 states (first TX1,116208 GWgas)
-[10:13:47] ✅ desktop: nuclear filter (nuclear 56)
-[10:13:49] phone {"states":49,"plants":12077,"years":19,"flows":9,"st":51,"first":"TX1,116208 GWgas","tiles":"US power plant capacity1423 GWGas share41%Started in the last 12 months64.1 GWPlanned to retire within 2 years19.3 GW","status":"EIA generator list for 2026-10 · 14,922 plants, 12,077 on the map · built 2026-12-30 10:10 UTC","read":"§8US power plants hold 1,423 GW of capacity (gas 41%, coal 13%, solar 12%); 64.1 GW started in the last 12 months, mostly solar (29.2 GW); 19.3 GW is planned to retire in the next two years.","nan":false,"wide":0}
-[10:13:49] ✅ phone: 49 state shapes, 12077 plants, 19 years, 51 states (first TX1,116208 GWgas)
-[10:13:49] ✅ energy map live
-
-→ Report written to aws/ops/reports/latest/ops_15055_energy_map_first_run.md
-[10:14:01] log: supplier sectors left out of every total: ['10', '11', '12', '13', '17', '9']
-[10:14:01] log: wrote 9815 bytes in 10.6 s
-[10:14:01] log: REPORT RequestId: 981d7977-c35a-41ae-8417-573fe0d58c51	Duration: 10626.93 ms	Billed Duration: 10774 ms	Memory Size: 1536 MB	Max Memory Used: 118 MB	Init Duration: 146.59 ms	
-[10:14:01] run 1 in 11 s: {"engine": "justhodl-emissions-book", "version": "1.0.1", "ok": true, "latest": 2023, "years": 14, "read_now": [], "left": 0, "matched": 115, "doc_bytes": 9815, "elapsed_seconds": 10.6}
-[10:14:01] latest 2023 read: Large US sites reported 2697 million tonnes of greenhouse gases in 2023; down 4.5% on the year before; 20% below 2010; the largest S&P 500 emitter is Vistra Corp. (86 million tonnes).
-[10:14:01] history [[2010, 3350439747, None], [2011, 3474801194, 3.7], [2012, 3328526137, -4.2], [2013, 3349592206, 0.6], [2014, 3363014914, 0.4], [2015, 3211227367, -4.5], [2016, 3135171941, -2.4], [2017, 3071215308, -2.0], [2018, 3135617808, 2.1], [2019, 3002591229, -4.2], [2020, 2738159396, -8.8], [2021, 2852356551, 4.2], [2022, 2824650139, -1.0], [2023, 2696950127, -4.5]]
-[10:14:01] sectors ['Power Plants', 'Petroleum and Natural Gas Systems', 'Chemicals', 'Refineries', 'Other', 'Pulp and Paper', 'Waste', 'Minerals', 'Metals']
-[10:14:01] coverage {'years': [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023], 'read_now': [], 'sites_latest': 7804, 'sp500_matched': 115, 'members': 503}
-[10:14:01] company ['VST', 'Vistra Corp.', 'Utilities', 86320991, -6.6, 40, None, None]
-[10:14:01] company ['SO', 'Southern Company', 'Utilities', 76718003, -8.7, 54, 124350059, -38.3]
-[10:14:01] company ['DUK', 'Duke Energy', 'Utilities', 72775624, -7.3, 48, 82104891, -11.4]
-[10:14:01] company ['BRK-B', 'Berkshire Hathaway', 'Financial Services', 53083762, -8.9, 129, 58393813, -9.1]
-[10:14:01] company ['AEP', 'American Electric Power', 'Utilities', 48971842, -16.6, 26, 129418337, -62.2]
-[10:14:01] company ['NEE', 'NextEra Energy', 'Utilities', 42867508, 2.9, 26, 5323186, 705.3]
-[10:14:01] company ['ETR', 'Entergy', 'Utilities', 38142109, -5.2, 30, 35044747, 8.8]
-[10:14:01] company ['XOM', 'ExxonMobil', 'Energy', 37903509, -10.3, 59, 25514390, 48.6]
-[10:14:01] company ['XEL', 'Xcel Energy', 'Utilities', 36581949, -4.0, 36, 56083058, -34.8]
-[10:14:01] company ['PSX', 'Phillips 66', 'Energy', 31446025, 26.0, 70, None, None]
-[10:14:01] company ['D', 'Dominion Energy', 'Utilities', 29531844, -10.7, 38, None, None]
-[10:14:01] company ['MPC', 'Marathon Petroleum', 'Energy', 28916523, -1.1, 28, 9237980, 213.0]
-[10:14:01] company ['IP', 'International Paper', 'Consumer Cyclical', 27358108, -4.2, 28, 29894013, -8.5]
-[10:14:01] company ['PPL', 'PPL Corporation', 'Utilities', 26919145, -6.9, 9, 7278551, 269.8]
-[10:14:01] company ['VLO', 'Valero Energy', 'Energy', 23517864, 1.4, 27, 21370474, 10.0]
-[10:14:01] company ['DTE', 'DTE Energy', 'Utilities', 23423240, -16.5, 24, 40531740, -42.2]
-[10:14:01] company ['EVRG', 'Evergy', 'Utilities', 23109087, -15.5, 14, None, None]
-[10:14:01] company ['NRG', 'NRG Energy', 'Utilities', 22461425, -30.7, 16, 43482152, -48.3]
-[10:14:01] company ['CVX', 'Chevron Corporation', 'Energy', 21292781, -13.3, 46, 12805104, 66.3]
-[10:14:01] company ['CF', 'CF Industries', 'Basic Materials', 20579426, 4.0, 6, 14192614, 45.0]
-[10:14:01] company ['AEE', 'Ameren', 'Utilities', 19790345, -20.4, 14, 58893386, -66.4]
-[10:14:01] company ['WEC', 'WEC Energy Group', 'Utilities', 18352652, -0.6, 22, None, None]
-[10:14:01] company ['CMS', 'CMS Energy', 'Utilities', 17253085, -2.7, 14, 21444430, -19.5]
-[10:14:01] company ['DOW', 'Dow Inc.', 'Basic Materials', 16645250, 1.1, 15, None, None]
-[10:14:01] company ['FE', 'FirstEnergy', 'Utilities', 15338451, -7.7, 3, None, None]
-[10:14:01] owners [['Vistra Corp', 86315363], ['THE SOUTHERN CO', 76718003], ['DUKE ENERGY CORP', 72775624], ['BERKSHIRE HATHAWAY INC', 53055964], ['AMERICAN ELECTRIC POWER CO INC', 48971842], ['CPN MANAGEMENT LP', 47703517], ['NEXTERA ENERGY INC', 42867508], ['US GOVERNMENT (%)', 41586948], ['ENTERGY CORP', 38142109], ['EXXON MOBIL CORP', 37903509], ['XCEL ENERGY INC', 36581949], ['KOCH INDUSTRIES INC', 35026293], ['PHILLIPS 66', 31446025], ['DOMINION ENERGY INC', 29531844], ['MARATHON PETROLEUM CORP', 28916523]]
-[10:14:01] ✅ book read back: 14 years, 115 S&P companies
-[10:14:03] desktop {"years":14,"co":115,"bars":126,"first":"VST Vistra Corp.Utilities86.3 Mt-6.6%40–","tiles":"Large US sites, 20232697 MtChange on the year before-4.5%Since 2010-19.5%S&P 500 companies' share40%Largest S&P 500 emitterVistra Corp. 86.3 Mt","status":"EPA reporting years 2010 to 2023 · 7,804 sites · 115 S&P 500 companies matched · built 2026-12-30 10:13 UTC","read":"Large US sites reported 2697 million tonnes of greenhouse gases in 2023; down 4.5% on the year before; 20% below 2010; the largest S&P 500 emitter is Vistra Corp. (86 million tonnes).","nan":false,"wide":0}
-[10:14:03] ✅ desktop: 14 years, 115 companies (first VST Vistra Corp.Utilities86.3 Mt-6.6%40–), 126 bars
-[10:14:05] phone {"years":14,"co":115,"bars":126,"first":"VST Vistra Corp.Utilities86.3 Mt-6.6%40–","tiles":"Large US sites, 20232697 MtChange on the year before-4.5%Since 2010-19.5%S&P 500 companies' share40%Largest S&P 500 emitterVistra Corp. 86.3 Mt","status":"EPA reporting years 2010 to 2023 · 7,804 sites · 115 S&P 500 companies matched · built 2026-12-30 10:13 UTC","read":"§6Large US sites reported 2697 million tonnes of greenhouse gases in 2023; down 4.5% on the year before; 20% below 2010; the largest S&P 500 emitter is Vistra Corp. (86 million tonnes).","nan":false,"wide":0}
-[10:14:05] ✅ phone: 14 years, 115 companies (first VST Vistra Corp.Utilities86.3 Mt-6.6%40–), 126 bars
-[10:14:05] ✅ emissions book live
-
-→ Report written to aws/ops/reports/latest/ops_15056_emissions_book_first_run.md
-[10:14:16] log: supplier sectors left out of every total: ['10', '11', '12', '13', '17', '9']
-[10:14:16] log: wrote 9815 bytes in 9.8 s
-[10:14:16] log: REPORT RequestId: b41b76a4-d4e6-4626-b2dd-00cd5ff342b1	Duration: 9839.41 ms	Billed Duration: 9840 ms	Memory Size: 1536 MB	Max Memory Used: 119 MB	
-[10:14:16] run 1 in 10 s: {"engine": "justhodl-emissions-book", "version": "1.0.1", "ok": true, "latest": 2023, "years": 14, "read_now": [], "left": 0, "matched": 115, "doc_bytes": 9815, "elapsed_seconds": 9.8}
-[10:14:16] latest 2023 read: Large US sites reported 2697 million tonnes of greenhouse gases in 2023; down 4.5% on the year before; 20% below 2010; the largest S&P 500 emitter is Vistra Corp. (86 million tonnes).
-[10:14:16] history [[2010, 3350439747, None], [2011, 3474801194, 3.7], [2012, 3328526137, -4.2], [2013, 3349592206, 0.6], [2014, 3363014914, 0.4], [2015, 3211227367, -4.5], [2016, 3135171941, -2.4], [2017, 3071215308, -2.0], [2018, 3135617808, 2.1], [2019, 3002591229, -4.2], [2020, 2738159396, -8.8], [2021, 2852356551, 4.2], [2022, 2824650139, -1.0], [2023, 2696950127, -4.5]]
-[10:14:16] sectors ['Power Plants', 'Petroleum and Natural Gas Systems', 'Chemicals', 'Refineries', 'Other', 'Pulp and Paper', 'Waste', 'Minerals', 'Metals']
-[10:14:16] coverage {'years': [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023], 'read_now': [], 'sites_latest': 7804, 'sp500_matched': 115, 'members': 503}
-[10:14:16] left out ['Coal-based Liquid Fuel Supply', 'Industrial Gas Suppliers', 'Injection of CO2', 'Natural Gas and Natural Gas Liquids Suppliers', 'Petroleum Product Suppliers', 'Suppliers of CO2']
-[10:14:16] sites [['James H Miller Jr', 'AL', 'THE SOUTHERN CO (95.92%); POWERSOUTH ENERGY COOPERATIVE (4.08%)', 16558381, 'Power Plants'], ['Labadie', 'MO', 'AMEREN CORP (100%)', 15388715, 'Power Plants'], ['Gen J M Gavin', 'OH', 'LIGHTSTONE GENERATION LLC (100%)', 13451174, 'Power Plants'], ['Martin Lake', 'TX', 'Vistra Corp (100%)', 12787949, 'Power Plants'], ['EXXONMOBIL Bt Site', 'TX', 'EXXON MOBIL CORP (100%)', 12693547, 'Refineries'], ['Oak Grove', 'TX', 'Vistra Corp (100%)', 12278594, 'Power Plants'], ['PRAIRIE STATE GENERATING STATION', 'IL', 'PRAIRIE STATE ENERGY CAMPUS MANAGEMENT CO (100%)', 11456295, 'Power Plants'], ['Monroe', 'MI', 'DTE ENERGY CO (100%)', 11413347, 'Power Plants'], ['Harrison Power Station', 'WV', 'FIRSTENERGY CORP (100%)', 11179958, 'Power Plants'], ['Laramie River', 'WY', 'BASIN ELECTRIC POWER COOPERATIVE (42.27%); TRI-STATE GENERATION & TRANSMISSION ASSOC INC (27.13%); WESTERN MINNESOTA MUNICIPAL POWER AGENCY (16.47%); LINCOLN ELECTRIC SYSTEM (12.76%); WYOMING MUNICIPAL POWER AGENCY INC (1.37%)', 10979532, 'Power Plants']]
-[10:14:16] company ['VST', 'Vistra Corp.', 'Utilities', 86320991, -6.6, 40, None, None]
-[10:14:16] company ['SO', 'Southern Company', 'Utilities', 76718003, -8.7, 54, 124350059, -38.3]
-[10:14:16] company ['DUK', 'Duke Energy', 'Utilities', 72775624, -7.3, 48, 82104891, -11.4]
-[10:14:16] company ['BRK-B', 'Berkshire Hathaway', 'Financial Services', 53083762, -8.9, 129, 58393813, -9.1]
-[10:14:16] company ['AEP', 'American Electric Power', 'Utilities', 48971842, -16.6, 26, 129418337, -62.2]
-[10:14:16] company ['NEE', 'NextEra Energy', 'Utilities', 42867508, 2.9, 26, 5323186, 705.3]
-[10:14:16] company ['ETR', 'Entergy', 'Utilities', 38142109, -5.2, 30, 35044747, 8.8]
-[10:14:16] company ['XOM', 'ExxonMobil', 'Energy', 37903509, -10.3, 59, 25514390, 48.6]
-[10:14:16] company ['XEL', 'Xcel Energy', 'Utilities', 36581949, -4.0, 36, 56083058, -34.8]
-[10:14:16] company ['PSX', 'Phillips 66', 'Energy', 31446025, 26.0, 70, None, None]
-[10:14:16] company ['D', 'Dominion Energy', 'Utilities', 29531844, -10.7, 38, None, None]
-[10:14:16] company ['MPC', 'Marathon Petroleum', 'Energy', 28916523, -1.1, 28, 9237980, 213.0]
-[10:14:16] company ['IP', 'International Paper', 'Consumer Cyclical', 27358108, -4.2, 28, 29894013, -8.5]
-[10:14:16] company ['PPL', 'PPL Corporation', 'Utilities', 26919145, -6.9, 9, 7278551, 269.8]
-[10:14:16] company ['VLO', 'Valero Energy', 'Energy', 23517864, 1.4, 27, 21370474, 10.0]
-[10:14:16] company ['DTE', 'DTE Energy', 'Utilities', 23423240, -16.5, 24, 40531740, -42.2]
-[10:14:16] company ['EVRG', 'Evergy', 'Utilities', 23109087, -15.5, 14, None, None]
-[10:14:16] company ['NRG', 'NRG Energy', 'Utilities', 22461425, -30.7, 16, 43482152, -48.3]
-[10:14:16] company ['CVX', 'Chevron Corporation', 'Energy', 21292781, -13.3, 46, 12805104, 66.3]
-[10:14:16] company ['CF', 'CF Industries', 'Basic Materials', 20579426, 4.0, 6, 14192614, 45.0]
-[10:14:16] company ['AEE', 'Ameren', 'Utilities', 19790345, -20.4, 14, 58893386, -66.4]
-[10:14:16] company ['WEC', 'WEC Energy Group', 'Utilities', 18352652, -0.6, 22, None, None]
-[10:14:16] company ['CMS', 'CMS Energy', 'Utilities', 17253085, -2.7, 14, 21444430, -19.5]
-[10:14:16] company ['DOW', 'Dow Inc.', 'Basic Materials', 16645250, 1.1, 15, None, None]
-[10:14:16] company ['FE', 'FirstEnergy', 'Utilities', 15338451, -7.7, 3, None, None]
-[10:14:16] owners [['Vistra Corp', 86315363], ['THE SOUTHERN CO', 76718003], ['DUKE ENERGY CORP', 72775624], ['BERKSHIRE HATHAWAY INC', 53055964], ['AMERICAN ELECTRIC POWER CO INC', 48971842], ['CPN MANAGEMENT LP', 47703517], ['NEXTERA ENERGY INC', 42867508], ['US GOVERNMENT (%)', 41586948], ['ENTERGY CORP', 38142109], ['EXXON MOBIL CORP', 37903509], ['XCEL ENERGY INC', 36581949], ['KOCH INDUSTRIES INC', 35026293], ['PHILLIPS 66', 31446025], ['DOMINION ENERGY INC', 29531844], ['MARATHON PETROLEUM CORP', 28916523]]
-[10:14:16] ✅ book read back: 14 years, 115 S&P companies
-[10:14:19] desktop {"years":14,"co":115,"bars":126,"first":"VST Vistra Corp.Utilities86.3 Mt-6.6%40–","tiles":"Large US sites, 20232697 MtChange on the year before-4.5%Since 2010-19.5%S&P 500 companies' share40%Largest S&P 500 emitterVistra Corp. 86.3 Mt","status":"EPA reporting years 2010 to 2023 · 7,804 sites · 115 S&P 500 companies matched · built 2026-12-30 10:13 UTC","read":"Large US sites reported 2697 million tonnes of greenhouse gases in 2023; down 4.5% on the year before; 20% below 2010; the largest S&P 500 emitter is Vistra Corp. (86 million tonnes).","nan":false,"wide":0}
-[10:14:19] ✅ desktop: 14 years, 115 companies (first VST Vistra Corp.Utilities86.3 Mt-6.6%40–), 126 bars
-[10:14:22] phone {"years":14,"co":115,"bars":126,"first":"VST Vistra Corp.Utilities86.3 Mt-6.6%40–","tiles":"Large US sites, 20232697 MtChange on the year before-4.5%Since 2010-19.5%S&P 500 companies' share40%Largest S&P 500 emitterVistra Corp. 86.3 Mt","status":"EPA reporting years 2010 to 2023 · 7,804 sites · 115 S&P 500 companies matched · built 2026-12-30 10:13 UTC","read":"§6Large US sites reported 2697 million tonnes of greenhouse gases in 2023; down 4.5% on the year before; 20% below 2010; the largest S&P 500 emitter is Vistra Corp. (86 million tonnes).","nan":false,"wide":0}
-[10:14:22] ✅ phone: 14 years, 115 companies (first VST Vistra Corp.Utilities86.3 Mt-6.6%40–), 126 bars
-[10:14:22] ✅ emissions book live
-
-→ Report written to aws/ops/reports/latest/ops_15057_emissions_book_rerun.md
-[10:14:23] https://www.eia.gov/petroleum/refinerycapacity/ -> 200 text/html; charset=UTF-8, 26 links: ['/petroleum/refinerycapacity/archive/1994/refcap94.xls', '/petroleum/refinerycapacity/archive/1995/refcap95.xls', '/petroleum/refinerycapacity/archive/1997/refcap97.xls', '/petroleum/refinerycapacity/archive/1999/refcap99.xls', '/petroleum/refinerycapacity/archive/2000/refcap00.xls', '/petroleum/refinerycapacity/archive/2001/refcap01.xls', '/petroleum/refinerycapacity/archive/2002/refcap02.xls', '/petroleum/refinerycapacity/archive/2003/refcap03.xls', '/petroleum/refinerycapacity/archive/2004/refcap04.xls', '/petroleum/refinerycapacity/archive/2005/refcap05.xls', '820notes.pdf', 'refcap26.pdf', 'refcap26.xlsx', 'table1.pdf', 'table10.pdf', 'table11.pdf', 'table12.pdf', 'table13.pdf', 'table2.pdf', 'table3.pdf', 'table4.pdf', 'table5.pdf', 'table6.pdf', 'table7.pdf', 'table8.pdf', 'table9.pdf']
-[10:14:23] https://www.eia.gov/petroleum/refinerycapacity/archive/ -> 200 text/html; charset=UTF-8, 10 links: ['/petroleum/refinerycapacity/archive/1994/refcap94.xls', '/petroleum/refinerycapacity/archive/1995/refcap95.xls', '/petroleum/refinerycapacity/archive/1997/refcap97.xls', '/petroleum/refinerycapacity/archive/1999/refcap99.xls', '/petroleum/refinerycapacity/archive/2000/refcap00.xls', '/petroleum/refinerycapacity/archive/2001/refcap01.xls', '/petroleum/refinerycapacity/archive/2002/refcap02.xls', '/petroleum/refinerycapacity/archive/2003/refcap03.xls', '/petroleum/refinerycapacity/archive/2004/refcap04.xls', '/petroleum/refinerycapacity/archive/2005/refcap05.xls']
-[10:14:23] https://www.eia.gov/petroleum/refinerycapacity/table3.xlsx: HTTP Error 404: Not Found
-[10:14:23] https://www.eia.gov/petroleum/refinerycapacity/table3.xls: HTTP Error 404: Not Found
-[10:14:23] https://www.eia.gov/petroleum/refinerycapacity/refcap23.xls: HTTP Error 404: Not Found
-[10:14:23] gazetteer 1220953 bytes, 2023_Gaz_place_national.txt, 32330 lines: ['USPS\tGEOID\tANSICODE\tNAME\tLSAD\tFUNCSTAT\tALAND\tAWATER\tALAND_SQMI\tAWATER_SQMI\tINTPTLAT\tINTPTLONG                                                                                                 ', 'AL\t0100100\t02582661\tAbanda CDP\t57\tS\t7764034\t34284\t2.998\t0.013\t33.091627\t-85.527029                                                                                                                      ', 'AL\t0100124\t02403054\tAbbeville city\t25\tA\t40255361\t107642\t15.543\t0.042\t31.564706\t-85.259121                                                                                                               ']
-[10:14:23] ✅ probe done
-
-→ Report written to aws/ops/reports/latest/ops_15058_refinery_probe.md
-[10:14:23] refcap26: No module named 'openpyxl'
-[10:14:24] refcap05.xls sheets ['TABLE']
-[10:14:24] sheet TABLE (3884 rows): [['SURVEY', 'PERIOD', 'COMPANY_NAME', 'STATE', 'SITE', 'PADD', 'PRODUCT', 'SUPPLY', 'QUANTITY'], ['820', '0501', 'AGE REFINING INC', 'Texas', 'SAN ANTONIO', '3', 'OPERATING CAPACITY', 'Atmospheric Crude Distillation', '10308.0'], ['820', '0501', 'AGE REFINING INC', 'Texas', 'SAN ANTONIO', '3', 'OPERATING CAPACITY', 'Atmospheric Crude Distillation', '11500.0'], ['820', '0501', 'AGE REFINING INC', 'Texas', 'SAN ANTONIO', '3', 'TOTAL OPER CAP (PROJECTED, NEX', 'Atmospheric Crude Distillation', '11500.0'], ['820', '0501', 'AGE REFINING INC', 'Texas', 'SAN ANTONIO', '3', 'TOTAL OPERABLE CAPACITY', 'Atmospheric Crude Distillation', '10308.0'], ['820', '0501', 'AGE REFINING INC', 'Texas', 'SAN ANTONIO', '3', 'TOTAL OPERABLE CAPACITY', 'Atmospheric Crude Distillation', '11500.0'], ['820', '0501', 'AMERADA HESS CORP', 'New Jersey', 'PORT READING', '1', 'ALKYLATES', 'Production Capacity, Current Y', '7000.0'], ['820', '0501', 'AMERADA HESS CORP', 'New Jersey', 'PORT READING', '1', 'ALKYLATES', 'Production Capacity, Next Year', '7000.0'], ['820', '0501', 'AMERADA HESS CORP', 'New Jersey', 'PORT READING', '1', 'CAT CRACKING: FRESH FEED', 'Downstream Charge Capacity, Cu', '59000.0']]
-[10:14:30] archive found: {2006: ['archive/2006/refcap06.xls 603136', 'archive/2006/refcap06.pdf 875904'], 2007: ['archive/2007/refcap07.xls 606720', 'archive/2007/refcap07.pdf 979547'], 2008: ['archive/2008/refcap08.xls 671232', 'archive/2008/refcap08.pdf 877361'], 2009: ['archive/2009/refcap09.xls 660480', 'archive/2009/refcap09.pdf 1042384'], 2010: ['archive/2010/refcap10.xls 729600', 'archive/2010/refcap10.pdf 911078'], 2011: ['archive/2011/refcap11.xls 736768', 'archive/2011/refcap11.pdf 861581'], 2012: ['archive/2012/refcap12.xls 712192', 'archive/2012/refcap12.pdf 1056577'], 2013: ['archive/2013/refcap13.xls 706560', 'archive/2013/refcap13.pdf 1057749'], 2014: ['archive/2014/refcap14.xls 711168', 'archive/2014/refcap14.pdf 966864'], 2015: ['archive/2015/refcap15.xls 708096', 'archive/2015/refcap15.pdf 897382'], 2016: ['archive/2016/refcap16.xls 711168', 'archive/2016/refcap16.pdf 869151'], 2017: ['archive/2017/refcap17.xls 711168', 'archive/2017/refcap17.pdf 997689'], 2018: ['archive/2018/refcap18.xls 694272', 'archive/2018/refcap18.pdf 901088'], 2019: ['archive/2019/refcap19.xls 686080', 'archive/2019/refcap19.pdf 1165753'], 2020: ['archive/2020/refcap20.xls 693760', 'archive/2020/refcap20.pdf 1307740'], 2021: ['archive/2021/refcap21.xls 659456', 'archive/2021/refcap21.pdf 1308154'], 2022: ['archive/2022/refcap22.xls 652800', 'archive/2022/refcap22.pdf 1093677'], 2023: ['archive/2023/refcap23.xls 637440', 'archive/2023/refcap23.pdf 1086041']}
-[10:14:30] archive/2010/: HTTP Error 403: Forbidden
-[10:14:30] archive/2020/: HTTP Error 403: Forbidden
-[10:14:30] ✅ probe done
-
-→ Report written to aws/ops/reports/latest/ops_15059_refinery_probe_2.md
-[10:14:38] log: EIA: months 2008-01 to 2026-10, columns ['nameplate-capacity-mw', 'net-summer-capacity-mw', 'net-winter-capacity-mw', 'operating-year-month', 'planned-retirement-year-month', 'planned-derate-year-month', 'planned-derate-summer-cap-mw', 'planned-uprate-year-month', 'planned-uprate-summer-cap-mw', 'co
-[10:14:38] log: newest month 2026-10: 28646 generator rows
-[10:14:38] log: S&P 500 members read: 503 (XOM True)
-[10:14:38] log: refineries not placed: ['WILMINGTON REFINERY, CA', 'PRINCETON, LA', 'WILMINGTON ASPHALT PLANT, CA', 'KERN, CA']
-[10:14:38] log: wrote 269849 bytes in 8.1 s
-[10:14:38] log: REPORT RequestId: a836c0c3-063e-4b8e-9986-53bb2b32af95	Duration: 8145.50 ms	Billed Duration: 8146 ms	Memory Size: 1536 MB	Max Memory Used: 216 MB	
-[10:14:38] run 1 in 8 s: {"engine": "justhodl-energy-map", "version": "1.1.3", "ok": true, "period": "2026-10", "plants": 14922, "mapped": 12077, "years": 18, "left": 0, "doc_bytes": 269849, "refineries": 124, "refinery_years": 31, "elapsed_seconds": 8.1}
-[10:14:38] period 2026-10 total 1423040 MW, read: US power plants hold 1,423 GW of capacity (gas 41%, coal 13%, solar 12%); 64.1 GW started in the last 12 months, mostly solar (29.2 GW); 19.3 GW is planned to retire in the next two years.
-[10:14:38] by fuel {'oil': 32031, 'wind': 168006, 'hydro': 102284, 'gas': 584169, 'coal': 181648, 'nuclear': 103698, 'battery': 57626, 'solar': 175267, 'geothermal': 4092, 'biomass': 12508, 'other': 1711}
-[10:14:38] added 12m {'gas': 6782, 'battery': 17387, 'oil': 30, 'hydro': 4, 'solar': 29201, 'wind': 10632, 'biomass': 11, 'geothermal': 43} retiring 24m {'gas': 6470, 'coal': 12529, 'hydro': 6, 'oil': 194, 'biomass': 24, 'wind': 80, 'solar': 9, 'battery': 1} planned 24m {}
-[10:14:38] coverage {'generators': 28646, 'plants': 14922, 'mapped': 12077, 'years': ['2008-12', '2009-12', '2010-12', '2011-12', '2012-12', '2013-12', '2014-12', '2015-12', '2016-12', '2017-12', '2018-12', '2019-12', '2020-12', '2021-12', '2022-12', '2023-12', '2024-12', '2025-12']}
-[10:14:38] history [['2008-12', 1104485], ['2009-12', 1121685], ['2010-12', 1138563], ['2011-12', 1153147], ['2012-12', 1167995], ['2013-12', 1164023], ['2014-12', 1172577], ['2015-12', 1167365], ['2016-12', 1177184], ['2017-12', 1186943], ['2018-12', 1196488], ['2019-12', 1197917], ['2020-12', 1212241], ['2021-12', 1241578], ['2022-12', 1253748], ['2023-12', 1280555], ['2024-12', 1324740], ['2025-12', 1376741], ['2026-10', 1423040]]
-[10:14:38] states [['TX', 1116, 207923], ['CA', 1956, 110423], ['FL', 348, 81967], ['IL', 696, 53658], ['PA', 286, 53350], ['AZ', 209, 46074], ['NY', 1188, 44469], ['GA', 269, 43573], ['NC', 936, 40233], ['OK', 153, 37777], ['MI', 294, 36352], ['OH', 222, 36131]]
-[10:14:38] top [['Grand Coulee', 'WA', 'hydro', 6809.0, 33, None], ['Vogtle', 'GA', 'nuclear', 4658.0, 4, None], ['West County Energy Center', 'FL', 'gas', 4263.0, 12, None], ['Palo Verde', 'AZ', 'nuclear', 4209.6, 3, None], ['W A Parish', 'TX', 'coal', 4008.4, 9, None], ['Browns Ferry', 'AL', 'nuclear', 3854.0, 3, None], ['Bowen', 'GA', 'coal', 3498.6, 4, None], ['Crystal River', 'FL', 'gas', 3449.0, 8, '2034-06'], ['Barry', 'AL', 'gas', 3343.5, 12, None], ['Gibson', 'IN', 'coal', 3339.5, 5, None]]
-[10:14:38] outline states 49, points 12077
-[10:14:38] refineries: 124 US refineries can run 18.16 million barrels of crude a day (January 2026); -263 thousand on the year before; 176 refineries in 1994; closed since a year earlier: Wilmington (CA).
-[10:14:38] refinery history [[1994, 176, 15717960], [1995, 171, 16069280], [1997, 159, 16031785], [1999, 155, 16791290], [2000, 155, 17093871], [2001, 153, 17177371], [2002, 150, 17367391], [2003, 148, 17338870], [2004, 148, 17499998], [2005, 147, 17729370], [2006, 146, 17911714], [2007, 145, 18021392], [2008, 145, 18171747], [2009, 144, 18182450], [2010, 142, 18083790], [2011, 142, 18236370], [2012, 137, 17737178], [2013, 136, 17823659], [2014, 136, 17924630], [2015, 135, 17967088], [2016, 137, 18317036], [2017, 137, 18617027], [2018, 132, 18598497], [2019, 132, 18802435], [2020, 133, 19152485], [2021, 127, 18304100], [2022, 128, 18120210], [2023, 126, 18060369], [2024, 127, 18384228], [2025, 126, 18423493], [2026, 124, 18160493]]
-[10:14:38] by padd [['3', 'Gulf Coast', 52, 9876563], ['2', 'Midwest', 25, 4282670], ['5', 'West Coast', 24, 2419871], ['1', 'East Coast', 8, 928300], ['4', 'Rocky Mountain', 15, 653089]]
-[10:14:38] owners [['Marathon Petroleum', 'MPC', 11, 2748000], ['Valero', 'VLO', 13, 2231300], ['ExxonMobil', 'XOM', 4, 1967000], ['Phillips 66', 'PSX', 6, 1219700], ['Chevron', 'CVX', 4, 941431], ['Flint Hills Resources', '', 3, 712500], ['Bp Products North America', '', 2, 673500], ['Motiva Enterprises', '', 1, 656400], ['Wrb Refining', '', 2, 494000], ['Citgo Petroleum', '', 1, 471200], ['Deer Park Refining', '', 1, 312500], ['Totalenergies Petrochem & Refg', '', 1, 238000], ['Shell Oil Products', '', 1, 231153], ['Chalmette Refining', '', 1, 190000]]
-[10:14:38] changes {'closed': [['Phillips 66', 'CA', 'WILMINGTON', 138700]], 'opened': [], 'changed': [['Flint Hills Resources', 'TX', 'CORPUS CHRISTI WEST', 290000, 21500], ['Phillips 66', 'NJ', 'LINDEN', 275000, 16500]]}
-[10:14:38] placed 114, not placed ['WILMINGTON REFINERY, CA', 'PRINCETON, LA', 'WILMINGTON ASPHALT PLANT, CA', 'KERN, CA'], years missing [1996, 1998]
-[10:14:38] largest [['Motiva Enterprises', '', 'Port Arthur', 'TX', '3', 656400, 656400, 0], ['Marathon Petroleum', 'MPC', 'Galveston Bay', 'TX', '3', 631000, 631000, 0], ['Marathon Petroleum', 'MPC', 'Garyville', 'LA', '3', 617000, 617000, 0], ['Exxonmobil Refining & Supply', 'XOM', 'Beaumont', 'TX', '3', 612000, 612000, 0], ['Exxonmobil Refining & Supply', 'XOM', 'Baytown', 'TX', '3', 564500, 564500, 0], ['Exxonmobil Refining & Supply', 'XOM', 'Baton Rouge', 'LA', '3', 523500, 523500, 0], ['Citgo Petroleum', '', 'Lake Charles', 'LA', '3', 471200, 471200, 0], ['Bp Products North America', '', 'Whiting', 'IN', '2', 435000, 435000, 0]]
-[10:14:38] ✅ refineries read back: 124 refineries, 31 years, 114 placed
-[10:14:38] ✅ map read back
-[10:14:42] desktop {"states":49,"plants":12077,"years":19,"flows":9,"st":51,"first":"TX1,116208 GWgas","tiles":"US power plant capacity1423 GWGas share41%Started in the last 12 months64.1 GWPlanned to retire within 2 years19.3 GW","status":"EIA generator list for 2026-10 · 14,922 plants, 12,077 on the map · built 2026-12-30 10:10 UTC","read":"US power plants hold 1,423 GW of capacity (gas 41%, coal 13%, solar 12%); 64.1 GW started in the last 12 months, mostly solar (29.2 GW); 19.3 GW is planned to retire in the next two years.","nan":false,"wide":0}
-[10:14:42] ✅ desktop: 49 state shapes, 12077 plants, 19 years, 51 states (first TX1,116208 GWgas)
-[10:14:43] ✅ desktop: nuclear filter (nuclear 56)
-[10:14:43] desktop refineries {"layer":"ref","refs":114,"plants":0,"years":31,"owners":30,"list":124,"first":"Marathon PetroleumMPC112,748k b/d15.1%","tiles":"Oil refineries, January 2026124Crude they can run18.16 mb/dChange on the year before-263k b/dRefineries in 1994176Idle34k b/d","ch":"SpreadsheetCopyWhatRefineryStateOwnerCrude capacity changeClosedWilmingtonCAPhillips 66-139k b/dBiggerCorpus Christi WestTXFlint Hills Resources+22k b/dBiggerLindenNJPhillips 66+17k b/d","shown":true,"nan":false}
-[10:14:43] ✅ desktop: refinery layer 114 dots, 31 years, 30 owners, 124 refineries
-[10:14:46] phone {"states":49,"plants":12077,"years":19,"flows":9,"st":51,"first":"TX1,116208 GWgas","tiles":"US power plant capacity1423 GWGas share41%Started in the last 12 months64.1 GWPlanned to retire within 2 years19.3 GW","status":"EIA generator list for 2026-10 · 14,922 plants, 12,077 on the map · built 2026-12-30 10:10 UTC","read":"§8US power plants hold 1,423 GW of capacity (gas 41%, coal 13%, solar 12%); 64.1 GW started in the last 12 months, mostly solar (29.2 GW); 19.3 GW is planned to retire in the next two years.","nan":false,"wide":0}
-[10:14:46] ✅ phone: 49 state shapes, 12077 plants, 19 years, 51 states (first TX1,116208 GWgas)
-[10:14:47] phone refineries {"layer":"ref","refs":114,"plants":0,"years":31,"owners":30,"list":124,"first":"Marathon PetroleumMPC112,748k b/d15.1%","tiles":"Oil refineries, January 2026124Crude they can run18.16 mb/dChange on the year before-263k b/dRefineries in 1994176Idle34k b/d","ch":"SpreadsheetCopyWhatRefineryStateOwnerCrude capacity changeClosedWilmingtonCAPhillips 66-139k b/dBiggerCorpus Christi WestTXFlint Hills Resources+22k b/dBiggerLindenNJPhillips 66+17k b/d","shown":true,"nan":false}
-[10:14:47] ✅ phone: refinery layer 114 dots, 31 years, 30 owners, 124 refineries
-[10:14:47] ✅ energy map refineries live
-
-→ Report written to aws/ops/reports/latest/ops_15061_energy_map_refineries_rerun.md
-[10:14:56] log: EIA: months 2008-01 to 2026-10, columns ['nameplate-capacity-mw', 'net-summer-capacity-mw', 'net-winter-capacity-mw', 'operating-year-month', 'planned-retirement-year-month', 'planned-derate-year-month', 'planned-derate-summer-cap-mw', 'planned-uprate-year-month', 'planned-uprate-summer-cap-mw', 'co
-[10:14:56] log: newest month 2026-10: 28646 generator rows
-[10:14:56] log: S&P 500 members read: 503 (XOM True)
-[10:14:56] log: refineries not placed: ['WILMINGTON REFINERY, CA', 'PRINCETON, LA', 'WILMINGTON ASPHALT PLANT, CA', 'KERN, CA']
-[10:14:56] log: wrote 269849 bytes in 8.3 s
-[10:14:56] log: REPORT RequestId: 83ee885a-6104-445e-be70-cb92a3846d26	Duration: 8292.33 ms	Billed Duration: 8293 ms	Memory Size: 1536 MB	Max Memory Used: 216 MB	
-[10:14:56] run 1 in 8 s: {"engine": "justhodl-energy-map", "version": "1.1.3", "ok": true, "period": "2026-10", "plants": 14922, "mapped": 12077, "years": 18, "left": 0, "doc_bytes": 269849, "refineries": 124, "refinery_years": 31, "elapsed_seconds": 8.3}
-[10:14:56] period 2026-10 total 1423040 MW, read: US power plants hold 1,423 GW of capacity (gas 41%, coal 13%, solar 12%); 64.1 GW started in the last 12 months, mostly solar (29.2 GW); 19.3 GW is planned to retire in the next two years.
-[10:14:56] by fuel {'oil': 32031, 'wind': 168006, 'hydro': 102284, 'gas': 584169, 'coal': 181648, 'nuclear': 103698, 'battery': 57626, 'solar': 175267, 'geothermal': 4092, 'biomass': 12508, 'other': 1711}
-[10:14:56] added 12m {'gas': 6782, 'battery': 17387, 'oil': 30, 'hydro': 4, 'solar': 29201, 'wind': 10632, 'biomass': 11, 'geothermal': 43} retiring 24m {'gas': 6470, 'coal': 12529, 'hydro': 6, 'oil': 194, 'biomass': 24, 'wind': 80, 'solar': 9, 'battery': 1} planned 24m {}
-[10:14:56] coverage {'generators': 28646, 'plants': 14922, 'mapped': 12077, 'years': ['2008-12', '2009-12', '2010-12', '2011-12', '2012-12', '2013-12', '2014-12', '2015-12', '2016-12', '2017-12', '2018-12', '2019-12', '2020-12', '2021-12', '2022-12', '2023-12', '2024-12', '2025-12']}
-[10:14:56] history [['2008-12', 1104485], ['2009-12', 1121685], ['2010-12', 1138563], ['2011-12', 1153147], ['2012-12', 1167995], ['2013-12', 1164023], ['2014-12', 1172577], ['2015-12', 1167365], ['2016-12', 1177184], ['2017-12', 1186943], ['2018-12', 1196488], ['2019-12', 1197917], ['2020-12', 1212241], ['2021-12', 1241578], ['2022-12', 1253748], ['2023-12', 1280555], ['2024-12', 1324740], ['2025-12', 1376741], ['2026-10', 1423040]]
-[10:14:56] states [['TX', 1116, 207923], ['CA', 1956, 110423], ['FL', 348, 81967], ['IL', 696, 53658], ['PA', 286, 53350], ['AZ', 209, 46074], ['NY', 1188, 44469], ['GA', 269, 43573], ['NC', 936, 40233], ['OK', 153, 37777], ['MI', 294, 36352], ['OH', 222, 36131]]
-[10:14:56] top [['Grand Coulee', 'WA', 'hydro', 6809.0, 33, None], ['Vogtle', 'GA', 'nuclear', 4658.0, 4, None], ['West County Energy Center', 'FL', 'gas', 4263.0, 12, None], ['Palo Verde', 'AZ', 'nuclear', 4209.6, 3, None], ['W A Parish', 'TX', 'coal', 4008.4, 9, None], ['Browns Ferry', 'AL', 'nuclear', 3854.0, 3, None], ['Bowen', 'GA', 'coal', 3498.6, 4, None], ['Crystal River', 'FL', 'gas', 3449.0, 8, '2034-06'], ['Barry', 'AL', 'gas', 3343.5, 12, None], ['Gibson', 'IN', 'coal', 3339.5, 5, None]]
-[10:14:56] outline states 49, points 12077
-[10:14:56] refineries: 124 US refineries can run 18.16 million barrels of crude a day (January 2026); -263 thousand on the year before; 176 refineries in 1994; closed since a year earlier: Wilmington (CA).
-[10:14:56] refinery history [[1994, 176, 15717960], [1995, 171, 16069280], [1997, 159, 16031785], [1999, 155, 16791290], [2000, 155, 17093871], [2001, 153, 17177371], [2002, 150, 17367391], [2003, 148, 17338870], [2004, 148, 17499998], [2005, 147, 17729370], [2006, 146, 17911714], [2007, 145, 18021392], [2008, 145, 18171747], [2009, 144, 18182450], [2010, 142, 18083790], [2011, 142, 18236370], [2012, 137, 17737178], [2013, 136, 17823659], [2014, 136, 17924630], [2015, 135, 17967088], [2016, 137, 18317036], [2017, 137, 18617027], [2018, 132, 18598497], [2019, 132, 18802435], [2020, 133, 19152485], [2021, 127, 18304100], [2022, 128, 18120210], [2023, 126, 18060369], [2024, 127, 18384228], [2025, 126, 18423493], [2026, 124, 18160493]]
-[10:14:56] by padd [['3', 'Gulf Coast', 52, 9876563], ['2', 'Midwest', 25, 4282670], ['5', 'West Coast', 24, 2419871], ['1', 'East Coast', 8, 928300], ['4', 'Rocky Mountain', 15, 653089]]
-[10:14:56] owners [['Marathon Petroleum', 'MPC', 11, 2748000], ['Valero', 'VLO', 13, 2231300], ['ExxonMobil', 'XOM', 4, 1967000], ['Phillips 66', 'PSX', 6, 1219700], ['Chevron', 'CVX', 4, 941431], ['Flint Hills Resources', '', 3, 712500], ['Bp Products North America', '', 2, 673500], ['Motiva Enterprises', '', 1, 656400], ['Wrb Refining', '', 2, 494000], ['Citgo Petroleum', '', 1, 471200], ['Deer Park Refining', '', 1, 312500], ['Totalenergies Petrochem & Refg', '', 1, 238000], ['Shell Oil Products', '', 1, 231153], ['Chalmette Refining', '', 1, 190000]]
-[10:14:56] changes {'closed': [['Phillips 66', 'CA', 'WILMINGTON', 138700]], 'opened': [], 'changed': [['Flint Hills Resources', 'TX', 'CORPUS CHRISTI WEST', 290000, 21500], ['Phillips 66', 'NJ', 'LINDEN', 275000, 16500]]}
-[10:14:56] placed 114, not placed ['WILMINGTON REFINERY, CA', 'PRINCETON, LA', 'WILMINGTON ASPHALT PLANT, CA', 'KERN, CA'], years missing [1996, 1998]
-[10:14:56] largest [['Motiva Enterprises', '', 'Port Arthur', 'TX', '3', 656400, 656400, 0], ['Marathon Petroleum', 'MPC', 'Galveston Bay', 'TX', '3', 631000, 631000, 0], ['Marathon Petroleum', 'MPC', 'Garyville', 'LA', '3', 617000, 617000, 0], ['Exxonmobil Refining & Supply', 'XOM', 'Beaumont', 'TX', '3', 612000, 612000, 0], ['Exxonmobil Refining & Supply', 'XOM', 'Baytown', 'TX', '3', 564500, 564500, 0], ['Exxonmobil Refining & Supply', 'XOM', 'Baton Rouge', 'LA', '3', 523500, 523500, 0], ['Citgo Petroleum', '', 'Lake Charles', 'LA', '3', 471200, 471200, 0], ['Bp Products North America', '', 'Whiting', 'IN', '2', 435000, 435000, 0]]
-[10:14:56] ✅ refineries read back: 124 refineries, 31 years, 114 placed
-[10:14:56] ✅ map read back
-[10:14:58] desktop {"states":49,"plants":12077,"years":19,"flows":9,"st":51,"first":"TX1,116208 GWgas","tiles":"US power plant capacity1423 GWGas share41%Started in the last 12 months64.1 GWPlanned to retire within 2 years19.3 GW","status":"EIA generator list for 2026-10 · 14,922 plants, 12,077 on the map · built 2026-12-30 10:10 UTC","read":"US power plants hold 1,423 GW of capacity (gas 41%, coal 13%, solar 12%); 64.1 GW started in the last 12 months, mostly solar (29.2 GW); 19.3 GW is planned to retire in the next two years.","nan":false,"wide":0}
-[10:14:58] ✅ desktop: 49 state shapes, 12077 plants, 19 years, 51 states (first TX1,116208 GWgas)
-[10:14:59] ✅ desktop: nuclear filter (nuclear 56)
-[10:15:00] desktop refineries {"layer":"ref","refs":114,"plants":0,"years":31,"owners":30,"list":124,"first":"Marathon PetroleumMPC112,748k b/d15.1%","tiles":"Oil refineries, January 2026124Crude they can run18.16 mb/dChange on the year before-263k b/dRefineries in 1994176Idle34k b/d","ch":"SpreadsheetCopyWhatRefineryStateOwnerCrude capacity changeClosedWilmingtonCAPhillips 66-139k b/dBiggerCorpus Christi WestTXFlint Hills Resources+22k b/dBiggerLindenNJPhillips 66+17k b/d","shown":true,"nan":false}
-[10:15:00] ✅ desktop: refinery layer 114 dots, 31 years, 30 owners, 124 refineries
-[10:15:03] phone {"states":49,"plants":12077,"years":19,"flows":9,"st":51,"first":"TX1,116208 GWgas","tiles":"US power plant capacity1423 GWGas share41%Started in the last 12 months64.1 GWPlanned to retire within 2 years19.3 GW","status":"EIA generator list for 2026-10 · 14,922 plants, 12,077 on the map · built 2026-12-30 10:10 UTC","read":"§8US power plants hold 1,423 GW of capacity (gas 41%, coal 13%, solar 12%); 64.1 GW started in the last 12 months, mostly solar (29.2 GW); 19.3 GW is planned to retire in the next two years.","nan":false,"wide":0}
-[10:15:03] ✅ phone: 49 state shapes, 12077 plants, 19 years, 51 states (first TX1,116208 GWgas)
-[10:15:03] phone refineries {"layer":"ref","refs":114,"plants":0,"years":31,"owners":30,"list":124,"first":"Marathon PetroleumMPC112,748k b/d15.1%","tiles":"Oil refineries, January 2026124Crude they can run18.16 mb/dChange on the year before-263k b/dRefineries in 1994176Idle34k b/d","ch":"SpreadsheetCopyWhatRefineryStateOwnerCrude capacity changeClosedWilmingtonCAPhillips 66-139k b/dBiggerCorpus Christi WestTXFlint Hills Resources+22k b/dBiggerLindenNJPhillips 66+17k b/d","shown":true,"nan":false}
-[10:15:03] ✅ phone: refinery layer 114 dots, 31 years, 30 owners, 124 refineries
-[10:15:04] ✅ energy map refineries live
-
-→ Report written to aws/ops/reports/latest/ops_15062_energy_map_refinery_owners.md
-[10:15:05] drugsfda export 2026-12-29, files [('https://download.open.fda.gov/drug/drugsfda/drug-drugsfda-0001-of-0001.json.zip', '9.04')]
-[10:15:05] other drug sets: ['drugsfda', 'orangebook', 'label', 'enforcement', 'event', 'shortages', 'ndc']
-[10:15:06] applications 29550, meta {"disclaimer": "Do not rely on openFDA to make decisions regarding medical care. While we make every effort to ensure that data is accurate, you should assume all results are unvalidated. We may limit or otherwise restrict your access to the API in line with our Terms of Service.", "terms": "https:/
-[10:15:06] sample keys ['submissions', 'application_number', 'sponsor_name', 'openfda', 'products']
-[10:15:06] sample {"submissions": [{"submission_type": "SUPPL", "submission_number": "45", "submission_status": "AP", "submission_status_date": "20130918", "review_priority": "STANDARD", "submission_class_code": "MANUF (CMC)", "submission_class_code_description": "Manufacturing (CMC)", "application_docs": [{"id": "40741", "url": "http://www.accessdata.fda.gov/drugsatfda_docs/nda/2013/017422Orig1s045.pdf", "date": "20150821", "type": "Review"}]}, {"submission_type": "SUPPL", "submission_number": "37", "submission_status": "AP", "submission_status_date": "20070817", "review_priority": "N/A", "submission_class_code": "MANUF (CMC)", "submission_class_code_description": "Manufacturing (CMC)", "application_docs": [{"id": "33261", "url": "http://www.accessdata.fda.gov/drugsatfda_docs/label/2007/017422s037lbl.pdf", "date": "20070821", "type": "Label"}, {"id": "40740", "url": "http://www.accessdata.fda.gov/drugsatfda_docs/nda/2007/017422Orig1s037.pdf", "date": "20150128", "type": "Review"}, {"id": "13133", "url": "http://www.accessdata.fda.gov/drugsatfda_docs/appletter/2007/017422s037ltr.pdf", "date": "20070822", "type": "Letter"}]}, {"submission_type": "SUPPL", "submission_number": "29", "submission_status": "AP", "submission_status_date": "19910613", "review_priority": "STANDARD", "submission_class_code": "MANUF (CMC)", "submission_class_code_description": "Manufacturing (CMC)"}, {"submission_type": "SUPPL", "submission_number": "35", "submission_status": "AP", "submission_status_date": "20030227", "review_priority": "STANDARD", "submission_class_code": "LABELING", "submission_class_code_description": "Labeling", "application_docs": [{"id": "578", "url": "http://www.accessdata.fda.gov/drugsatfda_docs/appletter/2003/17422slr035ltr.pdf", "date": "20030310", "type": "Letter"}]}, {"submission_type": "SUPPL", "submission_number": "27", "submission_status": "AP", "submission_status_date": "19890914", "review_priority": "STANDARD", "submission_class_code": "MANUF (CMC)", "submission_class_code_description": "Manufacturing (CMC)"}, {"submission_type": "SUPPL", "submission_number": "9", "submission_status": "AP", "submission_status_date": "19830210", "review_priority": "STANDARD", "submission_class_code": "MANUF (CMC)", "submission_class_code_description": "Manufacturing (CMC)"}, {"submission_type": "ORIG", "submission_number": "1", "submission_status": "AP", "submission_status_date": "19770307", "review_priority": "STANDARD", "submission_class_code": "TYPE 1", "submission_class_code_descr
-[10:15:06] sample products [{"product_number": "001", "reference_drug": "Yes", "brand_name": "BICNU", "active_ingredients": [{"name": "CARMUSTINE", "strength": "100MG/VIAL"}], "reference_standard": "Yes", "dosage_form": "INJECTABLE", "route": "INJECTION", "marketing_status": "Prescription", "te_code": "AP"}]
-[10:15:06] types [('SUPPL', 162718), ('ORIG', 26872)]
-[10:15:06] classes [('LABELING', 87586), ('MANUF (CMC)', 65606), (None, 11027), ('UNKNOWN', 9638), ('EFFICACY', 5677), ('REMS', 3214), ('TYPE 1', 1796), ('TYPE 3', 1673), ('TYPE 5', 1236), ('N/A', 545), ('TYPE 4', 379), ('S', 311), ('BIOEQUIV', 227), ('TYPE 2', 181), ('TYPE 6', 86), ('MEDGAS', 83), ('TYPE 1/4', 74), ('BIOSIMILAR', 56), ('TYPE 7', 46), ('TYPE 3/4', 32), ('TYPE 8', 29), ('TYPE 9', 26), ('TYPE 10', 18), ('TYPE 2/3', 18), ('TYPE 9- BLA', 10)]
-[10:15:06] status [('AP', 188460), ('TA', 1128), ('CR', 1), (None, 1)]; priority [('STANDARD', 95898), (None, 76344), ('PRIORITY', 11171), ('UNKNOWN', 3110), ('N/A', 2068), ('901 REQUIRED', 986), ('901 ORDER', 13)]
-[10:15:06] prefixes [('AND', 23122), ('NDA', 5934), ('BLA', 494)]
-[10:15:06] new molecule approvals by year [('1987', 21), ('1988', 17), ('1989', 22), ('1990', 22), ('1991', 32), ('1992', 25), ('1993', 26), ('1994', 21), ('1995', 29), ('1996', 56), ('1997', 37), ('1998', 37), ('1999', 35), ('2000', 25), ('2001', 26), ('2002', 23), ('2003', 24), ('2004', 36), ('2005', 19), ('2006', 20), ('2007', 18), ('2008', 25), ('2009', 26), ('2010', 20), ('2011', 27), ('2012', 37), ('2013', 25), ('2014', 37), ('2015', 41), ('2016', 20), ('2017', 44), ('2018', 55), ('2019', 47), ('2020', 52), ('2021', 46), ('2022', 36), ('2023', 52), ('2024', 49), ('2025', 47), ('2026', 59)]
-[10:15:06] sponsors [('WATSON LABS', 902), ('HIKMA', 612), ('CHARTWELL RX', 526), ('HOSPIRA', 467), ('SANDOZ', 446), ('PHARMOBEDIENT', 345), ('FRESENIUS KABI USA', 338), ('RISING', 336), ('TEVA', 298), ('AUROBINDO PHARMA LTD', 286), ('APOTEX', 271), ('ANI PHARMS', 248), ('AUROBINDO PHARMA', 238), ('ZYDUS PHARMS', 238), ('MYLAN', 235), ('LUPIN', 232), ('AMNEAL', 219), ('ALEMBIC', 214), ('DR REDDYS', 206), ('PH HEALTH', 201), ('EPIC PHARMA LLC', 198), ('NOVARTIS', 194), ('PFIZER', 191), ('TEVA PHARMS USA', 188), ('IVAX SUB TEVA PHARMS', 173), ('SUN PHARM INDUSTRIES', 169), ('SUN PHARM', 160), ('MACLEODS PHARMS', 158), ('ALKEM LABS LTD', 158), ('EUGIA PHARMA', 158), ('ACCORD HLTHCARE', 156), ('GLENMARK PHARMS LTD', 153), ('GLAND', 153), ('BAXTER HLTHCARE', 149), ('BARR', 148), ('ABBVIE', 145), ('SUN PHARMA CANADA', 141), ('GLAXOSMITHKLINE', 139), ('LANNETT', 134), ('PUREPAC PHARM', 130), ('ROXANE', 128), ('TEVA PHARMS', 127), ('AMNEAL PHARMS', 127), ('MSN', 127), ('SANOFI AVENTIS US', 124), ('ACTAVIS ELIZABETH', 121), ('NOVITIUM PHARMA', 120), ('SCIEGEN PHARMS', 119), ('SUN PHARM INDS LTD', 116), ('LILLY', 116), ('ZYDUS LIFESCIENCES', 116), ('TARO', 115), ('CIPLA', 114), ('APOTHECON', 114), ('ABBOTT', 113), ('STRIDES PHARMA', 113), ('ABRAXIS PHARM', 113), ('STRIDES PHARMA INTL', 111), ('APOTEX INC', 109), ('COSETTE PHARMS NC', 109)]
-[10:15:06] ✅ probe done
-
-→ Report written to aws/ops/reports/latest/ops_15063_openfda_probe.md
-[10:15:12] log: Drugs@FDA export 2026-12-29: 29550 applications
-[10:15:12] log: approval events 27487, S&P 500 members 503
-[10:15:12] log: wrote 4911 bytes in 3.4 s
-[10:15:12] log: REPORT RequestId: 76947845-11f0-438b-bd31-2aeee5b331a4	Duration: 3425.31 ms	Billed Duration: 3542 ms	Memory Size: 3008 MB	Max Memory Used: 501 MB	Init Duration: 116.18 ms	
-[10:15:12] run 1 in 4 s: {"engine": "justhodl-drug-approvals", "version": "1.0.2", "ok": true, "events": 27487, "years": 42, "companies": 15, "recent": 64, "ytd": [57, 48], "doc_bytes": 4911, "elapsed_seconds": 3.4}
-[10:15:12] read: The FDA approved 57 new medicines in 2026 so far (48 by the same day of 2025); the record is 58 in 1996; Eli Lilly leads the S&P 500 drug makers with 2 in the last 12 months.
-[10:15:12] ytd [57, 48], uses [229, 253], export 2026-12-29
-[10:15:12] years [[1985, 27, 0, 26, 291, None], [1986, 20, 2, 42, 363, -7], [1987, 22, 1, 25, 389, 2], [1988, 17, 0, 30, 359, -5], [1989, 22, 2, 33, 147, 5], [1990, 23, 1, 30, 59, 1], [1991, 32, 4, 41, 165, 9], [1992, 26, 1, 42, 152, -6], [1993, 26, 3, 49, 153, 0], [1994, 23, 4, 46, 169, -3], [1995, 29, 0, 57, 182, 6], [1996, 58, 6, 111, 205, 29], [1997, 39, 4, 95, 255, -19], [1998, 37, 9, 119, 225, -2], [1999, 38, 5, 95, 185, 1], [2000, 29, 5, 132, 243, -9], [2001, 27, 5, 96, 218, -2], [2002, 22, 5, 150, 316, -5], [2003, 26, 6, 140, 256, 4], [2004, 34, 6, 133, 366, 8], [2005, 20, 7, 131, 332, -14], [2006, 21, 4, 134, 352, 1], [2007, 18, 2, 139, 472, -3], [2008, 25, 3, 135, 458, 7], [2009, 26, 6, 131, 457, 1], [2010, 20, 7, 95, 429, -6], [2011, 30, 6, 113, 461, 10], [2012, 37, 7, 123, 512, 7], [2013, 26, 2, 122, 417, -11], [2014, 41, 11, 148, 425, 15], [2015, 45, 15, 141, 573, 4], [2016, 21, 8, 162, 613, -24], [2017, 48, 15, 209, 840, 27], [2018, 58, 17, 235, 813, 10], [2019, 49, 11, 254, 826, -9], [2020, 54, 13, 259, 752, 5], [2021, 47, 14, 240, 627, -7], [2022, 35, 14, 221, 737, -12], [2023, 56, 18, 217, 768, 21], [2024, 48, 16, 222, 717, -8], [2025, 48, 14, 253, 659, 0], [2026, 57, 12, 229, 693, 9]]
-[10:15:12] companies [('LLY', 2, 15, 7, 22, 'Onswik'), ('MRK', 0, 18, 3, 13, ''), ('JNJ', 1, 12, 5, 22, 'Icotyde'), ('ABBV', 2, 9, 3, 31, 'Juvmo'), ('REGN', 2, 3, 3, 9, 'Livsayis'), ('PFE', 0, 8, 8, 25, 'Hympavzi'), ('BMY', 1, 4, 5, 23, 'Zenbexus'), ('GILD', 1, 2, 4, 14, 'Hepcludex'), ('VRTX', 0, 3, 2, 5, 'Journavx'), ('BIIB', 0, 2, 3, 9, 'Zurzuvae'), ('INCY', 0, 2, 2, 4, 'Niktimvo'), ('AMGN', 0, 1, 1, 14, 'Imdelltra'), ('ABT', 0, 0, 0, 0, 'Meridia'), ('BAX', 0, 0, 0, 1, 'Myxredlin'), ('VTRS', 0, 0, 0, 7, 'Pretomanid')]
-[10:15:12] recent 64: [['2026-12-22', 'new_use', 'Rybrevant Faspro', 'Amivantamab And Hyaluronidase-Lpuj', 'Janssen Biotech', 'JNJ', 'Endoglycosidase', False, 'BLA761433'], ['2026-12-18', 'novel', 'Lohypto', 'Lorundrostat', 'Mineralys Therapeutics Inc', '', '', False, 'NDA221027'], ['2026-12-17', 'new_use', 'Zepbound', 'Tirzepatide', 'Eli Lilly And Co', 'LLY', 'Glucose-dependent Insulinotropic Polypeptide Receptor Agonist', False, 'NDA217806'], ['2026-12-17', 'new_use', 'Darzalex Faspro', 'Daratumumab And Hyaluronidase-Fihj', 'Janssen Biotech', 'JNJ', '', False, 'BLA761145'], ['2026-12-15', 'biosimilar', 'Nylaspeg', 'Pegfilgrastim', 'Qilu Pharmaceutical Co., Ltd.', '', 'Leukocyte Growth Factor', False, 'BLA761518'], ['2026-12-14', 'novel', 'Khondaya', 'Ianalumab-Bdux', 'Novartis Pharms Corp', '', '', True, 'BLA761479'], ['2026-12-11', 'new_use', 'Foundayo', 'Orforglipron Calcium', 'Eli Lilly And Co', 'LLY', '', False, 'NDA220934'], ['2026-12-10', 'new_use', 'Venclexta', 'Venetoclax', 'Abbvie', 'ABBV', 'BCL-2 Inhibitor', False, 'NDA208573'], ['2026-12-10', 'new_use', 'Talvey', 'Talquetamab-Tgvs', 'Janssen Biotech', 'JNJ', '', False, 'BLA761342'], ['2026-12-10', 'new_use', 'Tecvayli', 'Teclistamab-Cqyv', 'Janssen Biotech', 'JNJ', '', False, 'BLA761291'], ['2026-12-04', 'biosimilar', 'Sybdensi', 'Denosumab-Bcfi', 'Dr Reddys Labs Sa', '', '', False, 'BLA761471'], ['2026-12-04', 'biosimilar', 'Gomosdi', 'Golimumab-Akft', 'Alvotech Usa Inc', '', '', False, 'BLA761462']]
-[10:15:12] classes [['Kinase Inhibitor', 12], ['Programmed Death Receptor-1 Blocking Antibody', 3], ['Acetylcholine Release Inhibitor', 2], ['Bispecific CD20-directed CD3 T Cell Engager', 2], ['Endothelin Receptor Antagonist', 2], ['Estrogen Receptor Antagonist', 2], ['Hypoxia-inducible Factor Prolyl Hydroxylase Inhibitor', 2], ['Janus Kinase Inhibitor', 2], ['Leukocyte Growth Factor', 2], ['Neuroactive Steroid Gamma-Aminobutyric Acid A Receptor Positive Modulator', 2], ['Radioactive Diagnostic Agent', 2], ['Respiratory Syncytial Virus Anti-F Protein Monoclonal Antibody', 2]]
-[10:15:12] months [['2026-07', 5, 19, 68], ['2026-08', 7, 14, 41], ['2026-09', 9, 16, 50], ['2026-10', 2, 25, 44], ['2026-11', 10, 18, 69], ['2026-12', 3, 18, 38]]
-[10:15:12] ✅ drug approvals read back
-[10:15:13] desktop {"years":81,"rows":42,"co":15,"recent":64,"months":36,"cls":25,"first":"Eli LillyLLY215722Onswik 2026-09-23","tiles":"New medicines in 2026 so far57 48 a year earlierRecord before this year58 in 1996Priority reviews among them65%New uses approved so far229 253 a year earlierMost new medicines, S&P 500, 12 monthsEli Lilly 2","status":"FDA Drugs@FDA file of 2026-12-29 · 42 years · built 2026-12-30 10:15 UTC","read":"The FDA approved 57 new medicines in 2026 so far (48 by the same day of 2025); the record is 58 in 1996; Eli Lilly leads the S&P 500 drug makers with 2 in the last 12 months.","nan":false,"wide":0}
-[10:15:13] ✅ desktop: 81 years, 15 companies (first Eli LillyLLY215722Onswik 2026-09-23), 64 recent, 36 months, 25 classes
-[10:15:14] ✅ desktop: S&P 500 filter (sp 31)
-[10:15:16] phone {"years":81,"rows":42,"co":15,"recent":64,"months":36,"cls":25,"first":"Eli LillyLLY215722Onswik 2026-09-23","tiles":"New medicines in 2026 so far57 48 a year earlierRecord before this year58 in 1996Priority reviews among them65%New uses approved so far229 253 a year earlierMost new medicines, S&P 500, 12 monthsEli Lilly 2","status":"FDA Drugs@FDA file of 2026-12-29 · 42 years · built 2026-12-30 10:15 UTC","read":"§7The FDA approved 57 new medicines in 2026 so far (48 by the same day of 2025); the record is 58 in 1996; Eli Lilly leads the S&P 500 drug makers with 2 in the last 12 months.","nan":false,"wide":0}
-[10:15:16] ✅ phone: 81 years, 15 companies (first Eli LillyLLY215722Onswik 2026-09-23), 64 recent, 36 months, 25 classes
-[10:15:17] ✅ drug approvals live
-
-→ Report written to aws/ops/reports/latest/ops_15064_drug_approvals_first_run.md
-[10:15:20] log: Drugs@FDA export 2026-12-29: 29550 applications
-[10:15:20] log: approval events 27487, S&P 500 members 503
-[10:15:20] log: wrote 4911 bytes in 2.7 s
-[10:15:20] log: REPORT RequestId: 37f221a0-686a-45a8-8c89-6cbf80d8d605	Duration: 2768.74 ms	Billed Duration: 2769 ms	Memory Size: 3008 MB	Max Memory Used: 522 MB	
-[10:15:20] run 1 in 3 s: {"engine": "justhodl-drug-approvals", "version": "1.0.2", "ok": true, "events": 27487, "years": 42, "companies": 15, "recent": 64, "ytd": [57, 48], "doc_bytes": 4911, "elapsed_seconds": 2.7}
-[10:15:20] read: The FDA approved 57 new medicines in 2026 so far (48 by the same day of 2025); the record is 58 in 1996; Eli Lilly leads the S&P 500 drug makers with 2 in the last 12 months.
-[10:15:20] ytd [57, 48], uses [229, 253], export 2026-12-29
-[10:15:20] years [[1985, 27, 0, 26, 291, None], [1986, 20, 2, 42, 363, -7], [1987, 22, 1, 25, 389, 2], [1988, 17, 0, 30, 359, -5], [1989, 22, 2, 33, 147, 5], [1990, 23, 1, 30, 59, 1], [1991, 32, 4, 41, 165, 9], [1992, 26, 1, 42, 152, -6], [1993, 26, 3, 49, 153, 0], [1994, 23, 4, 46, 169, -3], [1995, 29, 0, 57, 182, 6], [1996, 58, 6, 111, 205, 29], [1997, 39, 4, 95, 255, -19], [1998, 37, 9, 119, 225, -2], [1999, 38, 5, 95, 185, 1], [2000, 29, 5, 132, 243, -9], [2001, 27, 5, 96, 218, -2], [2002, 22, 5, 150, 316, -5], [2003, 26, 6, 140, 256, 4], [2004, 34, 6, 133, 366, 8], [2005, 20, 7, 131, 332, -14], [2006, 21, 4, 134, 352, 1], [2007, 18, 2, 139, 472, -3], [2008, 25, 3, 135, 458, 7], [2009, 26, 6, 131, 457, 1], [2010, 20, 7, 95, 429, -6], [2011, 30, 6, 113, 461, 10], [2012, 37, 7, 123, 512, 7], [2013, 26, 2, 122, 417, -11], [2014, 41, 11, 148, 425, 15], [2015, 45, 15, 141, 573, 4], [2016, 21, 8, 162, 613, -24], [2017, 48, 15, 209, 840, 27], [2018, 58, 17, 235, 813, 10], [2019, 49, 11, 254, 826, -9], [2020, 54, 13, 259, 752, 5], [2021, 47, 14, 240, 627, -7], [2022, 35, 14, 221, 737, -12], [2023, 56, 18, 217, 768, 21], [2024, 48, 16, 222, 717, -8], [2025, 48, 14, 253, 659, 0], [2026, 57, 12, 229, 693, 9]]
-[10:15:20] companies [('LLY', 2, 15, 7, 22, 'Onswik'), ('MRK', 0, 18, 3, 13, ''), ('JNJ', 1, 12, 5, 22, 'Icotyde'), ('ABBV', 2, 9, 3, 31, 'Juvmo'), ('REGN', 2, 3, 3, 9, 'Livsayis'), ('PFE', 0, 8, 8, 25, 'Hympavzi'), ('BMY', 1, 4, 5, 23, 'Zenbexus'), ('GILD', 1, 2, 4, 14, 'Hepcludex'), ('VRTX', 0, 3, 2, 5, 'Journavx'), ('BIIB', 0, 2, 3, 9, 'Zurzuvae'), ('INCY', 0, 2, 2, 4, 'Niktimvo'), ('AMGN', 0, 1, 1, 14, 'Imdelltra'), ('ABT', 0, 0, 0, 0, 'Meridia'), ('BAX', 0, 0, 0, 1, 'Myxredlin'), ('VTRS', 0, 0, 0, 7, 'Pretomanid')]
-[10:15:20] recent 64: [['2026-12-22', 'new_use', 'Rybrevant Faspro', 'Amivantamab And Hyaluronidase-Lpuj', 'Janssen Biotech', 'JNJ', 'Endoglycosidase', False, 'BLA761433'], ['2026-12-18', 'novel', 'Lohypto', 'Lorundrostat', 'Mineralys Therapeutics Inc', '', '', False, 'NDA221027'], ['2026-12-17', 'new_use', 'Zepbound', 'Tirzepatide', 'Eli Lilly And Co', 'LLY', 'Glucose-dependent Insulinotropic Polypeptide Receptor Agonist', False, 'NDA217806'], ['2026-12-17', 'new_use', 'Darzalex Faspro', 'Daratumumab And Hyaluronidase-Fihj', 'Janssen Biotech', 'JNJ', '', False, 'BLA761145'], ['2026-12-15', 'biosimilar', 'Nylaspeg', 'Pegfilgrastim', 'Qilu Pharmaceutical Co., Ltd.', '', 'Leukocyte Growth Factor', False, 'BLA761518'], ['2026-12-14', 'novel', 'Khondaya', 'Ianalumab-Bdux', 'Novartis Pharms Corp', '', '', True, 'BLA761479'], ['2026-12-11', 'new_use', 'Foundayo', 'Orforglipron Calcium', 'Eli Lilly And Co', 'LLY', '', False, 'NDA220934'], ['2026-12-10', 'new_use', 'Venclexta', 'Venetoclax', 'Abbvie', 'ABBV', 'BCL-2 Inhibitor', False, 'NDA208573'], ['2026-12-10', 'new_use', 'Talvey', 'Talquetamab-Tgvs', 'Janssen Biotech', 'JNJ', '', False, 'BLA761342'], ['2026-12-10', 'new_use', 'Tecvayli', 'Teclistamab-Cqyv', 'Janssen Biotech', 'JNJ', '', False, 'BLA761291'], ['2026-12-04', 'biosimilar', 'Sybdensi', 'Denosumab-Bcfi', 'Dr Reddys Labs Sa', '', '', False, 'BLA761471'], ['2026-12-04', 'biosimilar', 'Gomosdi', 'Golimumab-Akft', 'Alvotech Usa Inc', '', '', False, 'BLA761462']]
-[10:15:20] classes [['Kinase Inhibitor', 12], ['Programmed Death Receptor-1 Blocking Antibody', 3], ['Acetylcholine Release Inhibitor', 2], ['Bispecific CD20-directed CD3 T Cell Engager', 2], ['Endothelin Receptor Antagonist', 2], ['Estrogen Receptor Antagonist', 2], ['Hypoxia-inducible Factor Prolyl Hydroxylase Inhibitor', 2], ['Janus Kinase Inhibitor', 2], ['Leukocyte Growth Factor', 2], ['Neuroactive Steroid Gamma-Aminobutyric Acid A Receptor Positive Modulator', 2], ['Radioactive Diagnostic Agent', 2], ['Respiratory Syncytial Virus Anti-F Protein Monoclonal Antibody', 2]]
-[10:15:20] novel in recent: [('2026-12-18', 'Lohypto', 'Lorundrostat', 'Mineralys Therapeutics Inc'), ('2026-12-14', 'Khondaya', 'Ianalumab-Bdux', 'Novartis Pharms Corp'), ('2026-12-03', 'Velexbru', 'Tirabrutinib Hydrochloride', 'Deciphera Pharms'), ('2026-11-24', 'Ekitna', 'Bezuclastinib', 'Cogent'), ('2026-11-23', 'Welgemda', 'Ribitol', 'Ml Bio'), ('2026-11-18', 'Livsayis', 'Cemdisiran Sodium', 'Regeneron'), ('2026-11-18', 'Infilbray', 'Venglustat Malate', 'Genzyme Sanofi'), ('2026-11-17', 'Lembaz', 'Adrabetadex', 'Mandos'), ('2026-11-17', 'Nelkarmi', 'Neladalkib', 'Nuvalent'), ('2026-11-16', 'Wilserdly', 'Giredestrant Tartrate', 'Genentech Inc'), ('2026-11-13', 'Klygefa', 'Gefurulimab-Gaks', 'Alexion Pharm'), ('2026-11-10', 'Pimjetmi', 'Pimicotinib Hydrochloride', 'Emd Serono Inc'), ('2026-11-09', 'Sunharbo', 'Asundexian', 'Bayer Healthcare'), ('2026-10-20', 'Hibsago', 'Bepirovirsen Sodium', 'Glaxosmithkline'), ('2026-10-09', 'Hovilpri', 'Pritelivir Mesylate', 'Aicuris Anti-Infect'), ('2026-09-28', 'Emcitate', 'Tiratricol', 'Rare Thyroid'), ('2026-09-25', 'Atebrioz', 'Zilurgisertib Fumarate', 'Mirum'), ('2026-09-25', 'Juvmo', 'Tavapadon', 'Abbvie'), ('2026-09-23', 'Lyrfigtu', 'Lirafugratinib Hydrochloride', 'Elevar'), ('2026-09-23', 'Onswik', 'Insulin Efsitora Alfa-Gobe', 'Eli Lilly And Co'), ('2026-09-11', 'Pixclara', 'Floretyrosine F-18', 'Telix'), ('2026-09-11', 'Isembyld', 'Apitegromab-Mstn', 'Scholar Rock Inc'), ('2026-09-04', 'Etcamah', 'Camizestrant', 'Astrazeneca'), ('2026-09-03', 'Zanvastro', 'Zilganersen Sodium', 'Ionis Pharms Inc')]
-[10:15:20] months [['2026-07', 5, 19, 68], ['2026-08', 7, 14, 41], ['2026-09', 9, 16, 50], ['2026-10', 2, 25, 44], ['2026-11', 10, 18, 69], ['2026-12', 3, 18, 38]]
-[10:15:20] ✅ drug approvals read back
-[10:15:24] desktop {"years":81,"rows":42,"co":15,"recent":64,"months":36,"cls":25,"first":"Eli LillyLLY215722Onswik 2026-09-23","tiles":"New medicines in 2026 so far57 48 a year earlierRecord before this year58 in 1996Priority reviews among them65%New uses approved so far229 253 a year earlierMost new medicines, S&P 500, 12 monthsEli Lilly 2","status":"FDA Drugs@FDA file of 2026-12-29 · 42 years · built 2026-12-30 10:15 UTC","read":"The FDA approved 57 new medicines in 2026 so far (48 by the same day of 2025); the record is 58 in 1996; Eli Lilly leads the S&P 500 drug makers with 2 in the last 12 months.","nan":false,"wide":0}
-[10:15:24] ✅ desktop: 81 years, 15 companies (first Eli LillyLLY215722Onswik 2026-09-23), 64 recent, 36 months, 25 classes
-[10:15:24] ✅ desktop: S&P 500 filter (sp 31)
-[10:15:27] phone {"years":81,"rows":42,"co":15,"recent":64,"months":36,"cls":25,"first":"Eli LillyLLY215722Onswik 2026-09-23","tiles":"New medicines in 2026 so far57 48 a year earlierRecord before this year58 in 1996Priority reviews among them65%New uses approved so far229 253 a year earlierMost new medicines, S&P 500, 12 monthsEli Lilly 2","status":"FDA Drugs@FDA file of 2026-12-29 · 42 years · built 2026-12-30 10:15 UTC","read":"§7The FDA approved 57 new medicines in 2026 so far (48 by the same day of 2025); the record is 58 in 1996; Eli Lilly leads the S&P 500 drug makers with 2 in the last 12 months.","nan":false,"wide":0}
-[10:15:27] ✅ phone: 81 years, 15 companies (first Eli LillyLLY215722Onswik 2026-09-23), 64 recent, 36 months, 25 classes
-[10:15:27] ✅ drug approvals live
-
-→ Report written to aws/ops/reports/latest/ops_15065_drug_approvals_biosimilar_fix.md
-[10:15:30] log: Drugs@FDA export 2026-12-29: 29550 applications
-[10:15:30] log: approval events 27487, S&P 500 members 503
-[10:15:30] log: wrote 4911 bytes in 3.0 s
-[10:15:30] log: REPORT RequestId: b9a20bd2-80a1-4ed4-814a-d2ac32f9ee18	Duration: 3010.81 ms	Billed Duration: 3011 ms	Memory Size: 3008 MB	Max Memory Used: 523 MB	
-[10:15:30] run 1 in 3 s: {"engine": "justhodl-drug-approvals", "version": "1.0.2", "ok": true, "events": 27487, "years": 42, "companies": 15, "recent": 64, "ytd": [57, 48], "doc_bytes": 4911, "elapsed_seconds": 3.0}
-[10:15:31] read: The FDA approved 57 new medicines in 2026 so far (48 by the same day of 2025); the record is 58 in 1996; Eli Lilly leads the S&P 500 drug makers with 2 in the last 12 months.
-[10:15:31] ytd [57, 48], uses [229, 253], export 2026-12-29
-[10:15:31] years [[1985, 27, 0, 26, 291, None], [1986, 20, 2, 42, 363, -7], [1987, 22, 1, 25, 389, 2], [1988, 17, 0, 30, 359, -5], [1989, 22, 2, 33, 147, 5], [1990, 23, 1, 30, 59, 1], [1991, 32, 4, 41, 165, 9], [1992, 26, 1, 42, 152, -6], [1993, 26, 3, 49, 153, 0], [1994, 23, 4, 46, 169, -3], [1995, 29, 0, 57, 182, 6], [1996, 58, 6, 111, 205, 29], [1997, 39, 4, 95, 255, -19], [1998, 37, 9, 119, 225, -2], [1999, 38, 5, 95, 185, 1], [2000, 29, 5, 132, 243, -9], [2001, 27, 5, 96, 218, -2], [2002, 22, 5, 150, 316, -5], [2003, 26, 6, 140, 256, 4], [2004, 34, 6, 133, 366, 8], [2005, 20, 7, 131, 332, -14], [2006, 21, 4, 134, 352, 1], [2007, 18, 2, 139, 472, -3], [2008, 25, 3, 135, 458, 7], [2009, 26, 6, 131, 457, 1], [2010, 20, 7, 95, 429, -6], [2011, 30, 6, 113, 461, 10], [2012, 37, 7, 123, 512, 7], [2013, 26, 2, 122, 417, -11], [2014, 41, 11, 148, 425, 15], [2015, 45, 15, 141, 573, 4], [2016, 21, 8, 162, 613, -24], [2017, 48, 15, 209, 840, 27], [2018, 58, 17, 235, 813, 10], [2019, 49, 11, 254, 826, -9], [2020, 54, 13, 259, 752, 5], [2021, 47, 14, 240, 627, -7], [2022, 35, 14, 221, 737, -12], [2023, 56, 18, 217, 768, 21], [2024, 48, 16, 222, 717, -8], [2025, 48, 14, 253, 659, 0], [2026, 57, 12, 229, 693, 9]]
-[10:15:31] companies [('LLY', 2, 15, 7, 22, 'Onswik'), ('MRK', 0, 18, 3, 13, ''), ('JNJ', 1, 12, 5, 22, 'Icotyde'), ('ABBV', 2, 9, 3, 31, 'Juvmo'), ('REGN', 2, 3, 3, 9, 'Livsayis'), ('PFE', 0, 8, 8, 25, 'Hympavzi'), ('BMY', 1, 4, 5, 23, 'Zenbexus'), ('GILD', 1, 2, 4, 14, 'Hepcludex'), ('VRTX', 0, 3, 2, 5, 'Journavx'), ('BIIB', 0, 2, 3, 9, 'Zurzuvae'), ('INCY', 0, 2, 2, 4, 'Niktimvo'), ('AMGN', 0, 1, 1, 14, 'Imdelltra'), ('ABT', 0, 0, 0, 0, 'Meridia'), ('BAX', 0, 0, 0, 1, 'Myxredlin'), ('VTRS', 0, 0, 0, 7, 'Pretomanid')]
-[10:15:31] recent 64: [['2026-12-22', 'new_use', 'Rybrevant Faspro', 'Amivantamab And Hyaluronidase-Lpuj', 'Janssen Biotech', 'JNJ', 'Endoglycosidase', False, 'BLA761433'], ['2026-12-18', 'novel', 'Lohypto', 'Lorundrostat', 'Mineralys Therapeutics Inc', '', '', False, 'NDA221027'], ['2026-12-17', 'new_use', 'Zepbound', 'Tirzepatide', 'Eli Lilly And Co', 'LLY', 'Glucose-dependent Insulinotropic Polypeptide Receptor Agonist', False, 'NDA217806'], ['2026-12-17', 'new_use', 'Darzalex Faspro', 'Daratumumab And Hyaluronidase-Fihj', 'Janssen Biotech', 'JNJ', '', False, 'BLA761145'], ['2026-12-15', 'biosimilar', 'Nylaspeg', 'Pegfilgrastim', 'Qilu Pharmaceutical Co., Ltd.', '', 'Leukocyte Growth Factor', False, 'BLA761518'], ['2026-12-14', 'novel', 'Khondaya', 'Ianalumab-Bdux', 'Novartis Pharms Corp', '', '', True, 'BLA761479'], ['2026-12-11', 'new_use', 'Foundayo', 'Orforglipron Calcium', 'Eli Lilly And Co', 'LLY', '', False, 'NDA220934'], ['2026-12-10', 'new_use', 'Venclexta', 'Venetoclax', 'Abbvie', 'ABBV', 'BCL-2 Inhibitor', False, 'NDA208573'], ['2026-12-10', 'new_use', 'Talvey', 'Talquetamab-Tgvs', 'Janssen Biotech', 'JNJ', '', False, 'BLA761342'], ['2026-12-10', 'new_use', 'Tecvayli', 'Teclistamab-Cqyv', 'Janssen Biotech', 'JNJ', '', False, 'BLA761291'], ['2026-12-04', 'biosimilar', 'Sybdensi', 'Denosumab-Bcfi', 'Dr Reddys Labs Sa', '', '', False, 'BLA761471'], ['2026-12-04', 'biosimilar', 'Gomosdi', 'Golimumab-Akft', 'Alvotech Usa Inc', '', '', False, 'BLA761462']]
-[10:15:31] classes [['Kinase Inhibitor', 12], ['Programmed Death Receptor-1 Blocking Antibody', 3], ['Acetylcholine Release Inhibitor', 2], ['Bispecific CD20-directed CD3 T Cell Engager', 2], ['Endothelin Receptor Antagonist', 2], ['Estrogen Receptor Antagonist', 2], ['Hypoxia-inducible Factor Prolyl Hydroxylase Inhibitor', 2], ['Janus Kinase Inhibitor', 2], ['Leukocyte Growth Factor', 2], ['Neuroactive Steroid Gamma-Aminobutyric Acid A Receptor Positive Modulator', 2], ['Radioactive Diagnostic Agent', 2], ['Respiratory Syncytial Virus Anti-F Protein Monoclonal Antibody', 2]]
-[10:15:31] novel in recent: [('2026-12-18', 'Lohypto', 'Lorundrostat', 'Mineralys Therapeutics Inc'), ('2026-12-14', 'Khondaya', 'Ianalumab-Bdux', 'Novartis Pharms Corp'), ('2026-12-03', 'Velexbru', 'Tirabrutinib Hydrochloride', 'Deciphera Pharms'), ('2026-11-24', 'Ekitna', 'Bezuclastinib', 'Cogent'), ('2026-11-23', 'Welgemda', 'Ribitol', 'Ml Bio'), ('2026-11-18', 'Livsayis', 'Cemdisiran Sodium', 'Regeneron'), ('2026-11-18', 'Infilbray', 'Venglustat Malate', 'Genzyme Sanofi'), ('2026-11-17', 'Lembaz', 'Adrabetadex', 'Mandos'), ('2026-11-17', 'Nelkarmi', 'Neladalkib', 'Nuvalent'), ('2026-11-16', 'Wilserdly', 'Giredestrant Tartrate', 'Genentech Inc'), ('2026-11-13', 'Klygefa', 'Gefurulimab-Gaks', 'Alexion Pharm'), ('2026-11-10', 'Pimjetmi', 'Pimicotinib Hydrochloride', 'Emd Serono Inc'), ('2026-11-09', 'Sunharbo', 'Asundexian', 'Bayer Healthcare'), ('2026-10-20', 'Hibsago', 'Bepirovirsen Sodium', 'Glaxosmithkline'), ('2026-10-09', 'Hovilpri', 'Pritelivir Mesylate', 'Aicuris Anti-Infect'), ('2026-09-28', 'Emcitate', 'Tiratricol', 'Rare Thyroid'), ('2026-09-25', 'Atebrioz', 'Zilurgisertib Fumarate', 'Mirum'), ('2026-09-25', 'Juvmo', 'Tavapadon', 'Abbvie'), ('2026-09-23', 'Lyrfigtu', 'Lirafugratinib Hydrochloride', 'Elevar'), ('2026-09-23', 'Onswik', 'Insulin Efsitora Alfa-Gobe', 'Eli Lilly And Co'), ('2026-09-11', 'Pixclara', 'Floretyrosine F-18', 'Telix'), ('2026-09-11', 'Isembyld', 'Apitegromab-Mstn', 'Scholar Rock Inc'), ('2026-09-04', 'Etcamah', 'Camizestrant', 'Astrazeneca'), ('2026-09-03', 'Zanvastro', 'Zilganersen Sodium', 'Ionis Pharms Inc')]
-[10:15:31] months [['2026-07', 5, 19, 68], ['2026-08', 7, 14, 41], ['2026-09', 9, 16, 50], ['2026-10', 2, 25, 44], ['2026-11', 10, 18, 69], ['2026-12', 3, 18, 38]]
-[10:15:31] ✅ drug approvals read back
-[10:15:34] desktop {"years":81,"rows":42,"co":15,"recent":64,"months":36,"cls":25,"first":"Eli LillyLLY215722Onswik 2026-09-23","tiles":"New medicines in 2026 so far57 48 a year earlierRecord before this year58 in 1996Priority reviews among them65%New uses approved so far229 253 a year earlierMost new medicines, S&P 500, 12 monthsEli Lilly 2","status":"FDA Drugs@FDA file of 2026-12-29 · 42 years · built 2026-12-30 10:15 UTC","read":"The FDA approved 57 new medicines in 2026 so far (48 by the same day of 2025); the record is 58 in 1996; Eli Lilly leads the S&P 500 drug makers with 2 in the last 12 months.","nan":false,"wide":0}
-[10:15:34] ✅ desktop: 81 years, 15 companies (first Eli LillyLLY215722Onswik 2026-09-23), 64 recent, 36 months, 25 classes
-[10:15:34] ✅ desktop: S&P 500 filter (sp 31)
-[10:15:37] phone {"years":81,"rows":42,"co":15,"recent":64,"months":36,"cls":25,"first":"Eli LillyLLY215722Onswik 2026-09-23","tiles":"New medicines in 2026 so far57 48 a year earlierRecord before this year58 in 1996Priority reviews among them65%New uses approved so far229 253 a year earlierMost new medicines, S&P 500, 12 monthsEli Lilly 2","status":"FDA Drugs@FDA file of 2026-12-29 · 42 years · built 2026-12-30 10:15 UTC","read":"§7The FDA approved 57 new medicines in 2026 so far (48 by the same day of 2025); the record is 58 in 1996; Eli Lilly leads the S&P 500 drug makers with 2 in the last 12 months.","nan":false,"wide":0}
-[10:15:37] ✅ phone: 81 years, 15 companies (first Eli LillyLLY215722Onswik 2026-09-23), 64 recent, 36 months, 25 classes
-[10:15:37] ✅ drug approvals live
-
-→ Report written to aws/ops/reports/latest/ops_15066_drug_approvals_one_per_molecule.md
-[10:15:37] https://www.eia.gov/naturalgas/data.php: HTTP Error 403: Forbidden
-[10:15:38] https://www.eia.gov/naturalgas/pipelines/EIA-NaturalGasPipelineProjects.php: HTTP Error 403: Forbidden
-[10:15:38] https://www.eia.gov/naturalgas/ngqs/: HTTP Error 403: Forbidden
-[10:15:38] https://www.eia.gov/naturalgas/U.S.liquefactioncapacity.xlsx: HTTP Error 403: Forbidden
-[10:15:38] https://www.eia.gov/naturalgas/pipelines/EIA-StatetoStateCapacity.xlsx: HTTP Error 403: Forbidden
-[10:15:38] https://www.eia.gov/naturalgas/pipelines/EIA-NaturalGasPipelineProjects.xlsx: HTTP Error 403: Forbidden
-[10:15:38] natural-gas/move/poe2: 1973-01 to 2026-09, facets ['duoarea', 'product', 'process', 'series']
-[10:15:50] natural-gas/move/poe2 rows: [{"period": "2026-09", "duoarea": "NUS-NJA", "area-name": "JPN", "product": "EPG0", "product-name": "Natural Gas", "process": "PNG", "process-name": "Liquefied Natural Gas Exports Price", "series": "N9133JA3", "series-description": "Price of Liquefied U.S. Natural Gas Exports to Japan (Dollars per Thousand Cubic Feet)", "value": "7.65", "units": "$/MCF"}, {"period": "2026-09", "duoarea": "NUS-NRS", "area-name": "RUS", "product": "EPG0", "product-name": "Natural Gas", "process": "PNG", "process-name": "Liquefied Natural Gas Exports Price", "series": "N9133RU3", "series-description": "Price of Liquefied U.S. Natural Gas Exports to Russia (Dollars per Thousand Cubic Feet)", "value": null, "units": "$/MCF"}, {"period": "2026-09", "duoarea": "NUS-NKS", "area-name": "KOR", "product": "EPG0", "product-name": "Natural Gas", "process": "PNG", "process-name": "Liquefied Natural Gas Exports Price", "series": "NGM_EPG0_PNG_NUS-NKS_DMCF", "series-description": "Price of Liquefied U.S. Natural Gas Exports to South Korea (Dollars per Thousand Cubic Feet)", "value": "8.6", "units": "$/MCF"}, {"period": "2026-09", "duoarea": "NUS-NJO", "area-name": "JOR", "product": "EPG0", "product-name": "Natural Gas", "process": "PNG", "process-name": "Liquefied Natural Gas Exports Price", "series": "NGM_EPG0_PNG_NUS-NJO_DMCF", "series-description": "Price of Liquefied U.S. Natural Gas Exports to Jordan (Dollars per Thousand Cubic Feet)", "value": null, "units": "$/MCF"}, {"period": "2026-09", "duoarea": "NUS-NJM", "area-name": "JAM", "product": "EPG0", "product-name": "Natural Gas", "process": "PNG", "process-name": "Liquefied Natural Gas Exports Price", "series": "NGM_EPG0_PNG_NUS-NJM_DMCF", "series-description": "Price of Liquefied U.S. Natural Gas Exports to Jamaica (Dollars per Thousand Cubic Feet)", "value": "5.45", "units": "$/MCF"}, {"period": "2026-09", "duoarea": "NUS-NIT", "area-name": "ITA", "product": "EPG0", "product-name": "Natural Gas", "process": "PNG", "process-name": "Liquefied Natural Gas Exports Price", "series": "NGM_EPG0_PNG_NUS-NIT_DMCF", "series-description": "Price of Liquefied U.S. Natural Gas Exports to Italy (Dollars per Thousand Cubic Feet)", "value": "10.2", "units": "$/MCF"}, {"period": "2026-09", "duoarea": "NUS-NIS", "area-name": "ISR", "product": "EPG0", "product-name": "Natural Gas", "process": "PNG", "process-name": "Liquefied Natural Gas Exports Price", "series": "NGM_EPG0_PNG_NUS-NIS_DMCF", "series-description": "Price of Liquefied U.S. Natural Gas
-[10:16:11] natural-gas/move/expc: 1973-01 to 2026-09, facets ['duoarea', 'product', 'process', 'series']
-[10:16:44] natural-gas/move/expc rows: [{"period": "2026-09", "duoarea": "NUS-Z00", "area-name": "U.S.", "product": "EPG0", "product-name": "Natural Gas", "process": "PEX", "process-name": "Exports (Price)", "series": "N9130US3", "series-description": "Price of U.S. Natural Gas Exports (Dollars per Thousand Cubic Feet)", "value": "6.73", "units": "$/MCF"}, {"period": "2026-09", "duoarea": "NUS-Z00", "area-name": "U.S.", "product": "EPG0", "product-name": "Natural Gas", "process": "PNG", "process-name": "Liquefied Natural Gas Exports Price", "series": "N9133US3", "series-description": "Price of Liquefied U.S. Natural Gas Exports (Dollars per Thousand Cubic Feet)", "value": "9.06", "units": "$/MCF"}, {"period": "2026-09", "duoarea": "NUS-NCA", "area-name": "CAN", "product": "EPG0", "product-name": "Natural Gas", "process": "ETR", "process-name": "Exports by Truck", "series": "NGM_EPG0_ETR_NUS-NCA_DMCF", "series-description": "Price of Liquefied U.S. Natural Gas Exports by Truck to Canada (Dollars per Thousand Cubic Feet)", "value": "13.35", "units": "$/MCF"}, {"period": "2026-09", "duoarea": "NUS-Z00", "area-name": "U.S.", "product": "EPG0", "product-name": "Natural Gas", "process": "ERE", "process-name": "Re-Exports", "series": "NGM_EPG0_ERE_NUS-Z00_MMCF", "series-description": "Liquefied U.S. Natural Gas Re-Exports (MMcf)", "value": "0", "units": "MMCF"}, {"period": "2026-09", "duoarea": "NUS-Z00", "area-name": "U.S.", "product": "EPG0", "product-name": "Natural Gas", "process": "ERE", "process-name": "Re-Exports", "series": "NGM_EPG0_ERE_NUS-Z00_DMCF", "series-description": "Price of Liquefied U.S. Natural Gas Re-Exports (Dollars per Thousand Cubic Feet)", "value": null, "units": "$/MCF"}, {"period": "2026-09", "duoarea": "NUS-NUK", "area-name": "GBR", "product": "EPG0", "product-name": "Natural Gas", "process": "ERE", "process-name": "Re-Exports", "series": "NGM_EPG0_ERE_NUS-NUK_MMCF", "series-description": "Liquefied U.S. Natural Gas Re-Exports to United Kingdom (Million Cubic Feet)", "value": "0", "units": "MMCF"}, {"period": "2026-09", "duoarea": "NUS-NUK", "area-name": "GBR", "product": "EPG0", "product-name": "Natural Gas", "process": "ERE", "process-name": "Re-Exports", "series": "NGM_EPG0_ERE_NUS-NUK_DMCF", "series-description": "Price of Liquefied U.S. Natural Gas Re-Exports to United Kingdom (Dollars per Thousand Cubic Feet)", "value": null, "units": "$/MCF"}, {"period": "2026-09", "duoarea": "NUS-NTU", "area-name": "TUR", "product": "EPG0", "product-name": "Natural Gas", "process": 
-[10:16:44] ✅ probe done
-
-→ Report written to aws/ops/reports/latest/ops_15067_lng_pipeline_probe.md
-[10:16:45] company book 2026-12-30T10:07:34+00:00: 503 members
-[10:16:45] sp500.json 2026-12-29T22:03:46+00:00: 483 members, diag census {"generated_at": "2026-12-24T00:10:56.670063+00:00", "n_tickers": 484, "cols_missing": []}, reprice {"census_px_date": "2026-12-24", "now_px_date": "2026-12-28", "members_repriced": 482, "members_flat": 2}
-[10:16:45] matrix 2026-12-24T00:10:57+00:00: 484 tickers, generated 2026-12-24T00:10:56.670063+00:00, mcap null for 1
-[10:16:45] members not in matrix (19): ['BE', 'ECHO', 'FERG', 'HONA', 'ILMN', 'LNG', 'OKTA', 'P', 'RDDT', 'RKT', 'ROIV', 'SKYD', 'SN', 'TWLO', 'UNP', 'VMRK', 'VYLR', 'XEL', 'XOM']
-[10:16:45] members in matrix with no market value (20): ['BE', 'ECHO', 'FDXF', 'FERG', 'HONA', 'ILMN', 'LNG', 'OKTA', 'P', 'RDDT', 'RKT', 'ROIV', 'SKYD', 'SN', 'TWLO', 'UNP', 'VMRK', 'VYLR', 'XEL', 'XOM']
-[10:16:45] in matrix but not members (0): []
-[10:16:45] XOM: in matrix False, mcap None, in sp500.json False
-[10:16:45] forensic-screen 2026-12-29T17:27:42+00:00: generated 2026-12-29T00:39:32.200741+00:00, 500 issuers; members missing (3): ['UNP', 'XEL', 'XOM']
-[10:16:45] forensic keys ['call', 'calls_eligible', 'clock_issues', 'complete_aligned_records', 'contract', 'corroborated_current_issuer_roots', 'current_identity_quarantined_rows', 'current_identity_statuses', 'empty_responses', 'execution_eligible', 'financial_statement_acquisition_completed_at', 'financial_statement_acquisition_started_at', 'forecast_qualified', 'generated_at', 'grade', 'identity_index', 'independent_investment_votes', 'index_membership_verified', 'issuer_roots_independently_verified', 'issuers']; XOM present False
-[10:16:45] census 2026-12-24T00:10:57+00:00: coverage {"universe": 500, "scored": 484, "dormant_n": 16, "dormant_sample": ["BE", "ECHO", "FERG", "HONA", "ILMN", "LNG", "OKTA", "P", "RDDT", "RKT", "ROIV", "SKYD"]}
-[10:16:45] census dormant null
-[10:16:45] cache XOM: 2026-08-01T09:26:42+00:00, 1667218 bytes
-[10:16:45] cache BE: ClientError
-[10:16:45] cache ECHO: ClientError
-[10:16:45] cache FERG: ClientError
-[10:16:45] cache HONA: ClientError
-[10:16:45] cache ILMN: ClientError
-[10:16:45] cache LNG: ClientError
-[10:16:45] history tail [["2026-11-04", {"spx": 7623.68, "pe": 24.26, "fpe": 20.09, "ey": 4.12, "dy": 1.08, "erp": -0.83, "r20": 28.3, "cap_t": 68654524241255.8}], ["2026-11-05", {"spx": 7623.68, "pe": 24.67, "fpe": 20.43, "ey": 4.05, "dy": 1.06, "erp": -0.85, "r20": 28.7, "cap_t": 69810841760846.8}], ["2026-11-06", {"spx": 7623.68, "pe": 23.69, "fpe": 19.61, "ey": 4.22, "dy": 1.1, "erp": -0.68, "r20": 27.7, "cap_t": 67027486598693.2}], ["2026-11-09", {"spx": 7376.86, "pe": 23.75, "fpe": 19.66, "ey": 4.21, "dy": 1.1, "erp": -0.65, "r20": 27.8, "cap_t": 67205862213625.8}], ["2026-11-10", {"spx": 7376.86, "pe": 24.27, "fpe": 20.1, "ey": 4.12, "dy": 1.08, "erp": -0.76, "r20": 28.4, "cap_t": 68683685385292.3}], ["2026-11-11", {"spx": 7376.86, "pe": 24.2, "fpe": 20.04, "ey": 4.13, "dy": 1.08, "erp": -0.75, "r20": 28.3, "cap_t": 68472653877345.8}], ["2026-11-12", {"spx": 7376.86, "pe": 24.51, "fpe": 20.3, "ey": 4.08, "dy": 1.06, "erp": -0.9, "r20": 28.6, "cap_t": 69365641191688.8}], ["2026-11-13", {"spx": 7376.86, "pe": 24.45, "fpe": 20.25, "ey": 4.09, "dy": 1.07, "erp": -1.01, "r20": 28.5, "cap_t": 69189536880190.2}], ["2026-11-16", {"spx": 7376.86, "pe": 24.65, "fpe": 20.47, "ey": 4.06, "dy": 1.06, "erp": -1.09, "r20": 28.7, "cap_t": 69773628061714.4}], ["2026-11-17", {"spx": 7376.86, "pe": 24.09, "fpe": 20.01, "ey": 4.15, "dy": 1.08, "erp": -0.97, "r20": 28.2, "cap_t": 68188988277054.4}], ["2026-11-18", {"spx": 7376.86, "pe": 23.85, "fpe": 19.81, "ey": 4.19, "dy": 1.09, "erp": -0.91, "r20": 27.9, "cap_t": 67530564211919.4}], ["2026-11-19", {"spx": 7376.86, "pe": 23.82, "fpe": 19.78, "ey": 4.2, "dy": 1.09, "erp": -0.87, "r20": 27.9, "cap_t": 67425942353178.0}], ["2026-11-20", {"spx": 7376.86, "pe": 23.28, "fpe": 19.34, "ey": 4.3, "dy": 1.12, "erp": -0.74, "r20": 27.4, "cap_t": 65913582741417.9}], ["2026-11-23", {"spx": 7237.71, "pe": 22.34, "fpe": 18.55, "ey": 4.48, "dy": 1.17, "erp": -0.44, "r20": 26.4, "cap_t": 63242750245184.3}], ["2026-11-24", {"spx": 7200.82, "pe": 23.62, "fpe": 19.62, "ey": 4.23, "dy": 1.1, "erp": -0.69, "r20": 27.7, "cap_t": 66860929846915.9}], ["2026-11-25", {"spx": 7185.96, "pe": 23.4, "fpe": 19.43, "ey": 4.27, "dy": 1.11, "erp": -0.64, "r20": 27.5, "cap_t": 66251510765572.6}], ["2026-11-26", {"spx": 7182.78, "pe": 23.28, "fpe": 19.33, "ey": 4.3, "dy": 1.12, "erp": -0.61, "r20": 27.4, "cap_t": 65913098854886.2}], ["2026-11-27", {"spx": 7304.1, "pe": 23.28, "fpe": 19.33, "ey": 4.3, "dy": 1.12, "erp": -0.55, "r20": 27.4, "cap_t": 65913098854886.2}], ["2026-11-
-[10:16:45] matrix versions [('2026-12-24T00:10', 1130090), ('2026-12-15T06:40', 1132529), ('2026-12-01T06:41', 1136998), ('2026-11-15T07:33', 1139468), ('2026-10-01T06:48', 1145883)]
-[10:16:45] ✅ trace done
-
-→ Report written to aws/ops/reports/latest/ops_15068_sp500_members_trace.md
+→ Report written to aws/ops/reports/latest/ops_15076_lobbying_probe.md
