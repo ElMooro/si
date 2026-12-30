@@ -1,0 +1,83 @@
+- `19:46:42` 20876 speeches in 115s; unplaced 799
+- `19:46:50` doc 186 KB, gz 30 KB, counts {'speeches': 20876, 'scored': 8537, 'banks': 68, 'unplaced': 799}
+**Status:** success  
+**Duration:** 124.1s  
+**Finished:** 2026-12-30T19:46:50+00:00  
+
+## Log
+- `19:46:50` read: The Fed's speeches lean hawkish (+0.56 over the 3 months to 2026-09, more hawkish than a year earlier). Most hawkish now: Bank of Italy; most dovish: Bank of England.
+- `19:46:50` test {"early": {"n": 784, "right": 434, "share": 55, "moves": 813, "guess_share": 62, "banks": 19}, "late": {"n": 1068, "right": 703, "share": 66, "moves": 1110, "guess_share": 66, "banks": 26}, "verdict": "no edge"}
+- `19:46:50` row {"b": "FED", "tone3": 0.563, "tone3_y": -0.12, "tone12": 0.06, "rate": 4.125, "rate_chg": 0.5, "speeches": 2504, "last": "2026-09-28", "stale": false}
+- `19:46:50` row {"b": "BDI", "tone3": 0.81, "tone3_y": null, "tone12": 0.323, "rate": 2.5, "rate_chg": 0.5, "speeches": 472, "last": "2026-09-21", "stale": false}
+- `19:46:50` row {"b": "NORG", "tone3": 0.742, "tone3_y": -0.286, "tone12": 0.585, "rate": 4.5, "rate_chg": 0.5, "speeches": 328, "last": "2026-09-24", "stale": false}
+- `19:46:50` row {"b": "DNBNL", "tone3": 0.692, "tone3_y": null, "tone12": 0.44, "rate": 2.5, "rate_chg": 0.5, "speeches": 268, "last": "2026-08-07", "stale": false}
+- `19:46:50` row {"b": "BNR", "tone3": 0.667, "tone3_y": null, "tone12": 0.75, "rate": 6.5, "rate_chg": 0.0, "speeches": 77, "last": "2026-07-30", "stale": false}
+- `19:46:50` row {"b": "SNB", "tone3": 0.583, "tone3_y": null, "tone12": 0.429, "rate": 0.0, "rate_chg": 0.0, "speeches": 433, "last": "2026-09-24", "stale": false}
+- `19:46:50` row {"b": "SARB", "tone3": 0.417, "tone3_y": -0.548, "tone12": 0.491, "rate": 7.25, "rate_chg": 0.5, "speeches": 436, "last": "2026-08-04", "stale": false}
+- `19:46:50` row {"b": "BCCH", "tone3": 0.4, "tone3_y": null, "tone12": 0.297, "rate": 4.75, "rate_chg": NaN, "speeches": 147, "last": "2026-05-19", "stale": false}
+- `19:46:50` row {"b": "CBI", "tone3": 0.375, "tone3_y": null, "tone12": 0.375, "rate": 8.0, "rate_chg": NaN, "speeches": 96, "last": "2026-05-28", "stale": false}
+- `19:46:50` row {"b": "MAS", "tone3": 0.167, "tone3_y": null, "tone12": 0.294, "rate": null, "rate_chg": null, "speeches": 338, "last": "2026-09-11", "stale": false}
+- `19:46:50` row {"b": "NBU", "tone3": 0.167, "tone3_y": null, "tone12": -0.128, "rate": null, "rate_chg": null, "speeches": 38, "last": "2026-07-30", "stale": false}
+- `19:46:50` row {"b": "BOG", "tone3": 0.143, "tone3_y": -0.385, "tone12": -0.235, "rate": 2.5, "rate_chg": 0.5, "speeches": 190, "last": "2026-07-10", "stale": false}
+- `19:46:50` row {"b": "ECB", "tone3": 0.143, "tone3_y": -0.071, "tone12": 0.005, "rate": 2.5, "rate_chg": 0.5, "speeches": 2664, "last": "2026-09-28", "stale": false}
+- `19:46:50` row {"b": "BOC", "tone3": 0.1, "tone3_y": -0.091, "tone12": 0.143, "rate": 2.75, "rate_chg": 0.5, "speeches": 616, "last": "2026-09-21", "stale": false}
+- `19:46:50` row {"b": "RBA", "tone3": 0.088, "tone3_y": -0.351, "tone12": 0.2, "rate": 4.85, "rate_chg": 1.25, "speeches": 590, "last": "2026-09-18", "stale": false}
+- `19:46:50` row {"b": "BOJ", "tone3": 0.01, "tone3_y": -0.265, "tone12": -0.144, "rate": 1.5, "rate_chg": 0.75, "speeches": 817, "last": "2026-09-10", "stale": false}
+- `19:46:50` row {"b": "BUBA", "tone3": -0.143, "tone3_y": null, "tone12": -0.185, "rate": 2.5, "rate_chg": 0.5, "speeches": 942, "last": "2026-09-22", "stale": false}
+- `19:46:50` row {"b": "CNB", "tone3": -0.167, "tone3_y": -0.333, "tone12": -0.067, "rate": 4.0, "rate_chg": 0.5, "speeches": 72, "last": "2026-04-30", "stale": false}
+- `19:46:50` row {"b": "NBS", "tone3": -0.167, "tone3_y": null, "tone12": -0.034, "rate": 6.0, "rate_chg": 0.25, "speeches": 157, "last": "2026-07-16", "stale": false}
+- `19:46:50` row {"b": "BOE", "tone3": -0.333, "tone3_y": 0.0, "tone12": -0.082, "rate": 4.0, "rate_chg": 0.25, "speeches": 835, "last": "2026-09-28", "stale": false}
+- `19:46:50` row {"b": "OENB", "tone3": null, "tone3_y": null, "tone12": null, "rate": 2.5, "rate_chg": 0.5, "speeches": 58, "last": "2026-06-19", "stale": false}
+- `19:46:50` row {"b": "BNM", "tone3": null, "tone3_y": null, "tone12": 0.571, "rate": 2.75, "rate_chg": 0.0, "speeches": 587, "last": "2026-09-09", "stale": false}
+- `19:46:50` row {"b": "BOA", "tone3": null, "tone3_y": null, "tone12": 0.0, "rate": null, "rate_chg": null, "speeches": 327, "last": "2026-06-12", "stale": false}
+- `19:46:50` row {"b": "BOF", "tone3": null, "tone3_y": 0.0, "tone12": 0.407, "rate": 2.5, "rate_chg": 0.5, "speeches": 221, "last": "2026-09-16", "stale": false}
+- `19:46:50` row {"b": "BDF", "tone3": null, "tone3_y": null, "tone12": -0.138, "rate": 2.5, "rate_chg": 0.5, "speeches": 478, "last": "2026-09-18", "stale": false}
+- `19:46:50` row {"b": "BOK", "tone3": null, "tone3_y": -0.156, "tone12": 0.429, "rate": 3.25, "rate_chg": 0.75, "speeches": 108, "last": "2026-09-02", "stale": false}
+- `19:46:50` row {"b": "BOM", "tone3": null, "tone3_y": null, "tone12": 0.0, "rate": null, "rate_chg": null, "speeches": 173, "last": "2026-09-21", "stale": false}
+- `19:46:50` row {"b": "BON", "tone3": null, "tone3_y": null, "tone12": null, "rate": null, "rate_chg": null, "speeches": 36, "last": "2026-01-26", "stale": false}
+- `19:46:50` row {"b": "BDE", "tone3": null, "tone3_y": null, "tone12": null, "rate": 2.5, "rate_chg": 0.5, "speeches": 385, "last": "2026-09-04", "stale": false}
+- `19:46:50` row {"b": "BOT", "tone3": null, "tone3_y": null, "tone12": null, "rate": 1.0, "rate_chg": -0.25, "speeches": 236, "last": "2026-06-11", "stale": false}
+- `19:46:50` row {"b": "BOU", "tone3": null, "tone3_y": null, "tone12": null, "rate": null, "rate_chg": null, "speeches": 161, "last": "2026-08-28", "stale": false}
+- `19:46:50` row {"b": "BOZ", "tone3": null, "tone3_y": null, "tone12": null, "rate": null, "rate_chg": null, "speeches": 168, "last": "2026-05-22", "stale": false}
+- `19:46:50` row {"b": "BNB", "tone3": null, "tone3_y": null, "tone12": 0.667, "rate": null, "rate_chg": null, "speeches": 65, "last": "2026-06-02", "stale": false}
+- `19:46:50` row {"b": "BCRA", "tone3": null, "tone3_y": null, "tone12": null, "rate": 29.0, "rate_chg": -11.0, "speeches": 35, "last": "2026-04-29", "stale": false}
+- `19:46:50` row {"b": "CBC", "tone3": null, "tone3_y": -0.111, "tone12": 0.0, "rate": 2.5, "rate_chg": 0.5, "speeches": 16, "last": "2026-03-27", "stale": false}
+- `19:46:50` row {"b": "CBIE", "tone3": null, "tone3_y": -0.333, "tone12": 0.433, "rate": 2.5, "rate_chg": 0.5, "speeches": 413, "last": "2026-09-18", "stale": false}
+- `19:46:50` row {"b": "CBSL", "tone3": null, "tone3_y": -0.455, "tone12": -0.231, "rate": null, "rate_chg": null, "speeches": 79, "last": "2026-09-11", "stale": false}
+- `19:46:50` row {"b": "CBRT", "tone3": null, "tone3_y": null, "tone12": -0.556, "rate": 36.0, "rate_chg": -2.0, "speeches": 109, "last": "2026-08-13", "stale": false}
+- `19:46:50` row {"b": "HKMA", "tone3": null, "tone3_y": null, "tone12": null, "rate": 4.5, "rate_chg": 0.5, "speeches": 313, "last": "2026-09-11", "stale": false}
+- `19:46:50` row {"b": "NBSK", "tone3": null, "tone3_y": null, "tone12": null, "rate": 2.5, "rate_chg": 0.5, "speeches": 6, "last": "2026-03-04", "stale": false}
+- `19:46:50` row {"b": "PBOC", "tone3": null, "tone3_y": null, "tone12": -0.778, "rate": 3.0, "rate_chg": 0.0, "speeches": 123, "last": "2026-07-07", "stale": false}
+- `19:46:50` row {"b": "RBI", "tone3": null, "tone3_y": null, "tone12": -0.125, "rate": 5.5, "rate_chg": 0.0, "speeches": 1009, "last": "2026-09-23", "stale": false}
+- `19:46:50` row {"b": "RBNZ", "tone3": null, "tone3_y": null, "tone12": 0.84, "rate": 3.0, "rate_chg": 0.75, "speeches": 209, "last": "2026-03-24", "stale": false}
+- `19:46:50` row {"b": "SBP", "tone3": null, "tone3_y": null, "tone12": null, "rate": null, "rate_chg": null, "speeches": 135, "last": "2025-12-03", "stale": false}
+- `19:46:50` row {"b": "RIKS", "tone3": null, "tone3_y": 0.429, "tone12": 0.019, "rate": 2.0, "rate_chg": NaN, "speeches": 518, "last": "2026-09-18", "stale": false}
+- `19:46:50` row {"b": "CBR", "tone3": 0.231, "tone3_y": -0.143, "tone12": -0.284, "rate": 14.0, "rate_chg": -2.0, "speeches": 39, "last": "2021-12-17", "stale": true}
+- `19:46:50` row {"b": "NBP", "tone3": 0.143, "tone3_y": null, "tone12": -0.417, "rate": 3.75, "rate_chg": -0.25, "speeches": 20, "last": "2007-11-26", "stale": true}
+- `19:46:50` row {"b": "BANXICO", "tone3": 0.111, "tone3_y": null, "tone12": 0.2, "rate": 6.25, "rate_chg": -0.75, "speeches": 99, "last": "2025-10-10", "stale": true}
+- `19:46:50` row {"b": "BOB", "tone3": -0.111, "tone3_y": null, "tone12": -0.111, "rate": null, "rate_chg": null, "speeches": 47, "last": "2024-02-22", "stale": true}
+- `19:46:50` row {"b": "CBN", "tone3": -0.52, "tone3_y": null, "tone12": -0.52, "rate": null, "rate_chg": null, "speeches": 33, "last": "2021-11-26", "stale": true}
+- `19:46:50` row {"b": "BCL", "tone3": -0.667, "tone3_y": null, "tone12": -0.667, "rate": 2.5, "rate_chg": 0.5, "speeches": 39, "last": "2015-10-27", "stale": true}
+- `19:46:50` row {"b": "EP", "tone3": -0.667, "tone3_y": null, "tone12": -0.667, "rate": 2.5, "rate_chg": 0.5, "speeches": 23, "last": "2025-09-18", "stale": true}
+- `19:46:50` row {"b": "BSP", "tone3": null, "tone3_y": null, "tone12": null, "rate": NaN, "rate_chg": NaN, "speeches": 569, "last": "2025-11-17", "stale": true}
+- `19:46:50` row {"b": "BI", "tone3": null, "tone3_y": null, "tone12": null, "rate": 6.25, "rate_chg": 1.5, "speeches": 66, "last": "2025-11-28", "stale": true}
+- `19:46:50` row {"b": "BOGH", "tone3": null, "tone3_y": null, "tone12": null, "rate": null, "rate_chg": null, "speeches": 55, "last": "2022-08-31", "stale": true}
+- `19:46:50` row {"b": "BOI", "tone3": null, "tone3_y": null, "tone12": null, "rate": 3.25, "rate_chg": -1.0, "speeches": 108, "last": "2022-11-16", "stale": true}
+- `19:46:50` row {"b": "LB", "tone3": null, "tone3_y": null, "tone12": null, "rate": 2.5, "rate_chg": 0.5, "speeches": 33, "last": "2025-05-20", "stale": true}
+- `19:46:50` row {"b": "BDP", "tone3": null, "tone3_y": null, "tone12": null, "rate": 2.5, "rate_chg": 0.5, "speeches": 91, "last": "2025-09-30", "stale": true}
+- `19:46:50` row {"b": "BSI", "tone3": null, "tone3_y": null, "tone12": null, "rate": 2.5, "rate_chg": 0.5, "speeches": 16, "last": "2025-11-18", "stale": true}
+- `19:46:50` row {"b": "BANREP", "tone3": null, "tone3_y": null, "tone12": 0.2, "rate": 12.5, "rate_chg": 3.25, "speeches": 171, "last": "2025-09-04", "stale": true}
+- `19:46:50` row {"b": "BCB", "tone3": null, "tone3_y": null, "tone12": null, "rate": 13.75, "rate_chg": -1.25, "speeches": 14, "last": "2025-11-20", "stale": true}
+- `19:46:50` row {"b": "CBK", "tone3": null, "tone3_y": null, "tone12": null, "rate": null, "rate_chg": null, "speeches": 183, "last": "2024-06-11", "stale": true}
+- `19:46:50` row {"b": "CBM", "tone3": null, "tone3_y": 0.143, "tone12": 0.333, "rate": 2.5, "rate_chg": 0.5, "speeches": 59, "last": "2023-11-14", "stale": true}
+- `19:46:50` row {"b": "HNB", "tone3": null, "tone3_y": null, "tone12": null, "rate": NaN, "rate_chg": NaN, "speeches": 13, "last": "2025-05-30", "stale": true}
+- `19:46:50` row {"b": "DNB", "tone3": null, "tone3_y": null, "tone12": -0.429, "rate": 2.35, "rate_chg": 0.75, "speeches": 113, "last": "2025-11-07", "stale": true}
+- `19:46:50` row {"b": "MNB", "tone3": null, "tone3_y": null, "tone12": null, "rate": 5.5, "rate_chg": -1.0, "speeches": 13, "last": "2022-10-03", "stale": true}
+- `19:46:50` row {"b": "NBB", "tone3": null, "tone3_y": null, "tone12": -0.236, "rate": 2.5, "rate_chg": 0.5, "speeches": 42, "last": "2024-05-08", "stale": true}
+- `19:46:50` row {"b": "RBF", "tone3": null, "tone3_y": null, "tone12": null, "rate": null, "rate_chg": null, "speeches": 135, "last": "2025-11-10", "stale": true}
+- `19:46:50` years global {'2004': -0.276, '2006': -0.125, '2008': -0.028, '2009': -0.551, '2010': -0.474, '2018': -0.309, '2020': -0.708, '2022': 0.151, '2023': 0.318, '2024': -0.05, '2026': 0.147, '2002': -0.439, '2003': -0.481, '2007': 0.134, '2011': -0.307, '2012': -0.523, '2013': -0.541, '2014': -0.497, '2015': -0.503, '2016': -0.559, '2017': -0.437, '2019': -0.477, '2021': -0.562, '2025': -0.169, '2000': 0.019, '2001': -0.382, '1998': -0.054, '1999': -0.285, '2005': -0.33, '1997': -0.069, '1996': -0.6}
+- `19:46:50` years FED {'1997': 0.085, '1998': -0.178, '1999': -0.227, '2000': 0.034, '2001': -0.377, '2002': -0.72, '2003': -0.649, '2004': -0.497, '2005': -0.569, '2006': -0.175, '2007': -0.156, '2008': -0.198, '2009': -0.576, '2010': -0.562, '2011': -0.715, '2012': -0.756, '2013': -0.72, '2014': -0.636, '2015': -0.558, '2016': -0.625, '2017': -0.41, '2018': -0.294, '2019': -0.592, '2020': -0.784, '2021': -0.603, '2022': 0.31, '2023': 0.239, '2024': -0.207, '2025': -0.111, '2026': 0.2}
+- `19:46:50` years ECB {'1998': -0.6, '1999': -0.575, '2000': 0.171, '2001': 0.13, '2002': 0.222, '2003': -0.1, '2004': 0.235, '2005': 0.541, '2006': -0.022, '2007': 0.2, '2008': -0.008, '2009': -0.466, '2010': -0.337, '2011': -0.19, '2012': -0.356, '2013': -0.681, '2014': -0.742, '2015': -0.76, '2016': -0.779, '2017': -0.753, '2018': -0.591, '2019': -0.696, '2020': -0.623, '2021': -0.457, '2022': 0.185, '2023': 0.452, '2024': 0.12, '2025': -0.128, '2026': 0.179}
+- `19:46:50` years BOE {'1997': 0.125, '1998': 0.065, '1999': -0.3, '2000': -0.31, '2001': -0.636, '2002': -0.654, '2003': -0.778, '2004': 0.156, '2005': 0.037, '2006': -0.014, '2007': 0.306, '2008': 0.045, '2009': -0.748, '2010': -0.597, '2011': -0.549, '2012': -0.794, '2013': -0.576, '2014': -0.388, '2015': -0.612, '2016': -0.637, '2017': -0.351, '2018': -0.292, '2019': -0.39, '2020': -0.605, '2021': -0.46, '2022': 0.096, '2023': 0.167, '2024': 0.041, '2025': -0.056, '2026': -0.034}
+- `19:46:50` years BOJ {'1996': -0.6, '1997': 0.208, '1998': -0.829, '1999': -0.789, '2000': -0.685, '2001': -0.937, '2002': -0.899, '2003': -0.902, '2004': -0.889, '2005': -0.838, '2006': -0.73, '2007': -0.455, '2008': -0.376, '2009': -0.682, '2010': -0.828, '2011': -0.718, '2012': -0.848, '2013': -0.756, '2014': -0.367, '2015': -0.264, '2016': -0.709, '2017': -0.493, '2018': -0.388, '2019': -0.375, '2020': -0.623, '2021': -0.728, '2022': -0.152, '2023': -0.329, '2024': -0.326, '2025': -0.316, '2026': -0.11}
+- `19:46:50` ✅ dry done
