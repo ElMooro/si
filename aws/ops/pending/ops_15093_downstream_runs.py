@@ -62,12 +62,11 @@ with report("ops_15093_downstream_runs") as r:
             r.log("%s | %-24s last run %s | %s | schedule %s" % (group, n, t.isoformat()[:16] if t else "none", "after fix" if t and t >= fix else "BEFORE fix", expr(fn)))
         r.log("%s readers: %d ran after the fix, %d not yet: %s" % (group, len(after), len(before), before))
     sp = json.loads(s3.get_object(Bucket=B, Key="data/sp500.json")["Body"].read())
-    names = set()
-    for x in sp.get("members") or []:
-        names.add(x.get("t") or x.get("ticker") or x.get("symbol") if isinstance(x, dict) else x)
+    mem = sp.get("members") or []
+    names = set(mem) if isinstance(mem, dict) else {(x.get("t") or x.get("ticker") or x.get("symbol")) if isinstance(x, dict) else (x[0] if isinstance(x, list) else x) for x in mem}
     scr = json.loads(s3.get_object(Bucket=B, Key="screener/data.json")["Body"].read())
     rows = scr.get("stocks") or scr.get("data") or scr.get("rows") or []
-    st = {(x.get("symbol") or x.get("ticker") or x.get("t")) for x in rows if isinstance(x, dict)}
+    st = {(x.get("symbol") or x.get("ticker") or x.get("t")) for x in rows if isinstance(x, dict)} if isinstance(rows, list) else set(rows)
     r.log("sp500.json %d members; screener %d; in the screener but not in sp500.json: %s" % (len(names), len(st), sorted(st - names)[:10]))
     raw = s3.get_object(Bucket=B, Key="data/sp500-history.json")["Body"].read()
     h = json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
