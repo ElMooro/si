@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
 import store as S  # noqa: E402
-from industries import MAP  # noqa: E402
+from industries import HIRE, MAP  # noqa: E402
 
 M3_PARTS = ("NO", "UO", "VS", "TI")
 # key: (FRED id, months until it is public at a month's end, what it is)
@@ -38,7 +38,6 @@ PPI = {"steel": "PCU331110331110", "steel_old": "WPU1017", "fabmetal": "PCU33233
        "computers": "PCU334111334111", "commequip": "PCU33423342", "furniture": "PCU337337", "refined": "PCU324110324110", "chemicals": "PCU32513251", "speccem": "PCU32553255",
        "paper": "PCU322322", "foodppi": "PCU311311", "resin": "PCU325211325211", "power": "WPU0543", "coalppi": "WPU051", "scrap": "WPU1012", "alum_shapes": "WPU102501", "copper_shapes": "WPU102502",
        "steel_mill": "WPU101", "nonferrous": "WPU102", "metals_all": "WPU10", "copper_wire": "WPU1026"}
-CES = {"Steel": "CES3133110001", "Oil & Gas E&P": "CES1021100001"}
 
 
 def g17(name, text):
@@ -118,6 +117,7 @@ def main(log=print):
     want = {"m3:" + r + p: r + p for r in sorted({x for d in MAP.values() for x in d["m3"]}) for p in M3_PARTS}
     want.update({"d:" + k: v[0] for k, v in SERIES.items()})
     want.update({"ppi:" + k: v for k, v in PPI.items()})
+    want.update({"ces:" + k: "CES" + k for k in sorted(set(HIRE.values()))})
     miss = []
 
     def one(k):

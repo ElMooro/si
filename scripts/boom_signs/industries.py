@@ -148,3 +148,27 @@ def table():
 
 
 MAP = table()
+
+# jobs in the industry, from the Bureau of Labor Statistics' monthly count of payrolls (CES)
+HIRE = {}
+for _k, _v in {
+    "3133110001": "Steel", "3133130001": "Aluminum", "1021220001": "Copper|Other Industrial Metals & Mining|Gold|Silver|Other Precious Metals & Mining", "1021210001": "Coking Coal|Thermal Coal",
+    "3133200001": "Metal Fabrication|Tools & Accessories", "3133300001": "Specialty Industrial Machinery|Industrial Distribution", "3133310001": "Farm & Heavy Construction Machinery",
+    "3133530001": "Electrical Equipment & Parts", "3133450001": "Scientific & Technical Instruments", "3133340001": "Building Products & Equipment|Pollution & Treatment Controls", "3132700001": "Building Materials",
+    "3132100001": "Lumber & Wood Production", "2023610001": "Residential Construction", "2023700001": "Engineering & Construction", "3133640001": "Aerospace & Defense", "4348100001": "Airlines",
+    "4348200001": "Railroads", "4348400001": "Trucking", "4349200001": "Integrated Freight & Logistics", "4348300001": "Marine Shipping", "3133600101": "Auto Manufacturers", "3133630001": "Auto Parts",
+    "3133620001": "Recreational Vehicles", "4244110001": "Auto & Truck Dealerships", "3133440001": "Semiconductors|Semiconductor Equipment & Materials|Electronic Components", "3133410001": "Computer Hardware",
+    "3133420001": "Communication Equipment", "3133700001": "Furnishings Fixtures & Appliances|Business Equipment & Supplies", "6056160001": "Security & Protection Services", "1021100001": "Oil & Gas E&P|Oil & Gas Integrated",
+    "1021300001": "Oil & Gas Drilling|Oil & Gas Equipment & Services", "4348600001": "Oil & Gas Midstream", "3232400001": "Oil & Gas Refining & Marketing", "3232500001": "Chemicals|Specialty Chemicals|Agricultural Inputs|Household & Personal Products",
+    "3232200001": "Paper & Paper Products|Packaging & Containers", "3231500001": "Apparel Manufacturing|Footwear & Accessories", "3231100001": "Packaged Foods|Farm Products|Confectioners",
+    "3232540001": "Drug Manufacturers - General|Drug Manufacturers - Specialty & Generic|Biotechnology", "3133910001": "Medical Devices|Medical Instruments & Supplies",
+    "4422000001": "Utilities - Regulated Electric|Utilities - Regulated Gas|Utilities - Regulated Water|Utilities - Diversified|Utilities - Independent Power Producers|Utilities - Renewable",
+    "6056200001": "Waste Management", "5553200001": "Rental & Leasing Services", "6056132001": "Staffing & Employment Services", "4244400001": "Home Improvement Retail", "4244500001": "Grocery Stores",
+    "4200000001": "Specialty Retail|Apparel Retail|Department Stores|Discount Stores|Internet Retail", "7072250001": "Restaurants", "7072100001": "Lodging|Resorts & Casinos", "7071300001": "Leisure|Gambling",
+    "5051700001": "Telecom Services", "5051200001": "Entertainment", "6054180001": "Advertising Agencies", "5051320001": "Software - Application|Software - Infrastructure", "6054150001": "Information Technology Services",
+    "5051900001": "Internet Content & Information", "6054160001": "Consulting Services", "6056100001": "Specialty Business Services", "8081200001": "Personal Services", "6561000001": "Education & Training Services",
+    "6562200001": "Medical Care Facilities", "6054170001": "Diagnostics & Research", "5552200001": "Banks - Regional|Banks - Diversified|Credit Services|Mortgage Finance", "5552300001": "Capital Markets|Asset Management",
+    "5552400001": "Healthcare Plans|Insurance - Life|Insurance - Property & Casualty|Insurance - Diversified|Insurance - Specialty|Insurance - Reinsurance|Insurance Brokers", "5553100001": "Real Estate Services",
+}.items():
+    for _n in _v.split("|"):
+        HIRE[_n] = _k

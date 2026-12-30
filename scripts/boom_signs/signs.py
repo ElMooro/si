@@ -7,7 +7,7 @@ import sys
 import numpy as np
 
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
-from industries import MAP  # noqa: E402
+from industries import HIRE, MAP  # noqa: E402
 from inputs import SERIES  # noqa: E402
 
 BASIC = ("steel", "fabmetal", "machinery")
@@ -159,6 +159,14 @@ class World:
                 return np.nanmean(np.array(L), 0)
         S["what_drives_it"] = self.each(lambda d: drive(d, 12))
         S["what_drives_it_6m"] = self.each(lambda d: drive(d, 6))
+        hire = {}
+        for n, f in (("hiring_yoy", lambda x: grow(x, 12)), ("hiring_turn", lambda x: grow(x, 6) - later(grow(x, 6), 6))):
+            X = np.full((len(self.months), self.J), np.nan)
+            for j, i in enumerate(self.inds):
+                if i in HIRE and "ces:" + HIRE[i] in self.D:
+                    X[:, j] = later(f(smooth(self.line("ces:" + HIRE[i]), 3)), 2)       # small industries are counted a month after the headline
+            hire[n] = X
+        S.update(hire)
         return {k: later(v, self.wait) for k, v in S.items()} if self.wait else S
 
     # ---- who buys from whom, from the government's detailed use table
