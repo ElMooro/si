@@ -31,12 +31,13 @@ import zlib
 
 import jh_pass  # noqa: F401  (the site's own addresses answer only with the pass)
 import wi_build as B
+import wi_right as R
 import wi_scan as S
 import wi_things as W
 import wi_xray as X
 
 ENGINE = "justhodl-ways-in"
-VERSION = "1.0.3"
+VERSION = "1.1.0"
 LEV = {t["keys"][0][3:]: (t["lev"], t.get("pnre") or "(?!)") for t in W.THINGS if t["keys"][0].startswith("th:") and t.get("lev")}      # theme -> how its funds are called
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC, ONE, STATE = "data/ways-in.json", "data/ways-in/one.json", "data/ways-in/_state.json"
@@ -281,7 +282,30 @@ def shard(t):
     return zlib.crc32(t.encode()) % SHARDS
 
 
-def prices(o, want, today, log, left, force=False):
+def judges(o, log):
+    """the private bank's month returns of every fund, only to tell which of FMP's adjusted closes count a payout twice"""
+    t = (o.get("sharadar-bank/m/sfp.json.gz") or {}).get("t") or {}
+    log("funds to hold prices against: %d" % len(t))
+    return t
+
+
+def closes_right(o, s, a, truth, mended):
+    """dividend-adjusted closes from day a on; worked out again where payouts were counted twice"""
+    spans = [(a, None)] if a >= "2007" else [(a, "2006-12-31"), ("2007-01-01", None)]
+    rows = [x for u, z in spans for x in o.closes(s, u, z)]
+    if s not in truth or len(rows) < 60:
+        return rows
+
+    def light():
+        d = {x["date"][:10]: float(x["price"]) for u, z in spans for x in o.fmp("historical-price-eod/light", symbol=s, **{"from": u, **({"to": z} if z else {})}) if x.get("price")}
+        return sorted(d.items())
+    rows, way = R.right(rows, R.judge(truth[s]), light, lambda: o.fmp("dividends", symbol=s, limit=1000), lambda: o.fmp("splits", symbol=s, limit=1000))
+    if way:
+        mended[s] = way
+    return rows
+
+
+def prices(o, want, today, log, left, truth, mended, force=False):
     """weekly closes with dividends added back, five years, from the private bank; a sixth of the funds re-read a day, new ones at once"""
     bank = {}
     for d in each(lambda i: o.get(BANK % ("px/%02d.json.gz" % i)), range(SHARDS), 24):
@@ -289,14 +313,16 @@ def prices(o, want, today, log, left, force=False):
     due = [t for t in want if t not in bank]
     first = len(due)
     due += [t for t in want if t in bank and (force or zlib.crc32(t.encode()) % 6 == today.toordinal() % 6) and bank[t].get("at") != today.isoformat()]
+    old = [t for t in want if t in bank and bank[t].get("v") != 2 and t in truth and t not in set(due)]       # read before payouts were checked: once more
+    due += old
     t0, done = time.time(), 0
     for i in range(0, len(due), 240):
         if time.time() - t0 > left:
             break
         part = due[i:i + 240]
-        for t, r in zip(part, each(o.closes, part, 24)):
+        for t, r in zip(part, each(lambda t: closes_right(o, t, "2021-12-01", truth, mended), part, 24)):
             if r and len(r) > 3:
-                bank[t] = {"at": today.isoformat(), "w": [[d, round(c, 4)] for d, c in B.weekly(r)]}
+                bank[t] = {"at": today.isoformat(), "v": 2, "w": [[d, round(c, 4)] for d, c in B.weekly(r)]}
                 done += 1
             elif t not in bank and r is not None:
                 bank[t] = {"at": today.isoformat(), "w": []}
@@ -422,7 +448,7 @@ def fund_returns(o, look, cost, old, log):
     return {"sets": sorted(done), "r": r}, bool(todo)
 
 
-def long_series(o, today, old, px, log):
+def long_series(o, today, old, px, truth, mended, log):
     """monthly levels for each market back to the 1990s: ICE BofA total return, index or old fund, then today's fund"""
     ice = {}
     for r in (o.get("data/bofa-heat.json") or {}).get("rows") or []:
@@ -438,9 +464,13 @@ def long_series(o, today, old, px, log):
     ice.update({"pink:" + k: v for k, v in pink.items()})
     need = sorted({s for t in W.THINGS for s in t["long"] if not s.startswith(("ice:", "pink:"))} | {t["bm"] for t in W.THINGS if t["bm"]})
     bank = (old or {}).get("m") or {}
-    fresh = old and (today - datetime.fromisoformat(old["at"]).date()).days < 1
+    fresh = old and old.get("v") == 2 and (today - datetime.fromisoformat(old["at"]).date()).days < 1
 
     def one(s):
+        if s in truth:                                                  # an ETF: the whole line at once, held against the bank
+            rows = closes_right(o, s, "1993-01-01", truth, mended)
+            if rows:
+                return s, {k: float("%.6g" % v) for k, v in B.to_monthly(rows).items()}
         rows = o.closes(s, "2007-01-01")
         head = bank.get(s) or {}
         if not head or min(head) > "2007-02":
@@ -456,7 +486,7 @@ def long_series(o, today, old, px, log):
         got = dict(v for v in each(one, need, 16) if v and v[1])
         bank = {**bank, **got}
         log("long histories: %d of %d read" % (len(got), len(need)))
-    return {"at": today.isoformat(), "m": bank}, ice
+    return {"at": today.isoformat(), "v": 2, "m": bank}, ice
 
 
 # ------------------------------------------------------------------------------------------------ the run
@@ -774,7 +804,8 @@ def run(event=None, context=None, log=print, dry=None):
     want |= shown
     log("mutual funds on a list: %d" % len(shown))
     left = 420 if dry else max(60, (context.get_remaining_time_in_millis() / 1000.0 - 240) if context else 420)
-    px, read = prices(o, want, today, log, left, "prices" in force)
+    truth, mended = judges(o, log), {}
+    px, read = prices(o, want, today, log, left, truth, mended, "prices" in force)
     if read:
         save_prices(o, px)
     weekly = {t: [tuple(x) for x in v["w"]] for t, v in px.items() if v.get("w")}
@@ -782,7 +813,10 @@ def run(event=None, context=None, log=print, dry=None):
         p = (prof.get(t) or {}).get("px")
         if p and w and 0.8 < p / w[-1][1] < 1.25 and w[-1][0] < today.isoformat():
             w.append((today.isoformat(), p))
-    long_, ice = long_series(o, today, bank["long"], weekly, log)
+    long_, ice = long_series(o, today, bank["long"], weekly, truth, mended, log)
+    del truth
+    log("payouts counted twice: %d funds worked out again (%s), %d no way agrees: %s" % (sum(v != "none agrees" for v in mended.values()), " ".join(sorted(t for t, v in mended.items() if v != "none agrees"))[:600],
+                                                                                         sum(v == "none agrees" for v in mended.values()), " ".join(sorted(t for t, v in mended.items() if v == "none agrees"))[:300]))
     o.put(BANK % "long.json.gz", long_, 60)
     log("prices ready at %.0f s" % (time.time() - t0))
 

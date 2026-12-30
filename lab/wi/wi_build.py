@@ -359,7 +359,7 @@ PROPER = frozenset("Treasury Treasuries S&P Nasdaq Dow US CCC-rated B-rated BB-r
 
 def cousin(r):
     """a geared or inverse fund on a wider or different index says so (SJB is short all junk bonds, not CCC alone)"""
-    return " It follows a close cousin of this market, so the match is rough." if r.get("corr") is not None and abs(r["corr"]) < 0.93 else ""
+    return " It follows a wider or slightly different market, so it won't match exactly." if r.get("corr") is not None and abs(r["corr"]) < 0.93 else ""
 
 
 def alts(rows, best, inverse_only=False):
