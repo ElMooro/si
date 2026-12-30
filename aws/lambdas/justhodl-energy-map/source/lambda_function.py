@@ -31,7 +31,7 @@ import em_xl as X
 import er_build as R
 
 ENGINE = "justhodl-energy-map"
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/energy-map.json"
 STATE = "energy-map-bank/v1/_state.json"
@@ -165,7 +165,13 @@ def refineries(client, now, frame, t0, budget, log):
         if raw is None:
             missing[y] = today
             continue
-        rows = R.compact(R.refineries(X.first_sheet(raw)))
+        try:
+            rows = R.compact(R.refineries(X.first_sheet(raw)))
+        except Exception as e:  # noqa: BLE001
+            import traceback
+            log("refineries %s: could not read %s: %s | %s" % (y, name, str(e)[:120], traceback.format_exc()[-600:].replace("\n", " / ")))
+            missing[y] = today
+            continue
         if len(rows) < 80:
             log("refineries %s: only %d read from %s, left out" % (y, len(rows), name))
             missing[y] = today
@@ -175,6 +181,7 @@ def refineries(client, now, frame, t0, budget, log):
         missing.pop(y, None)
         newest = max(newest, year)
         log("refineries %s: %d from %s" % (y, len(rows), name))
+        put_json(client, REF_BANK + "_state.json", {"years": have, "missing": missing}, gz=False, max_age=0)
     put_json(client, REF_BANK + "_state.json", {"years": have, "missing": missing}, gz=False, max_age=0)
     if not have:
         return None
@@ -288,7 +295,8 @@ def run(event=None, context=None, log=print):
     try:
         doc["refineries"] = refineries(client, now, frame, t0, budget, log)
     except Exception as e:  # noqa: BLE001
-        log("refineries: %s" % str(e)[:200])
+        import traceback
+        log("refineries: %s | %s" % (str(e)[:200], traceback.format_exc()[-700:].replace("\n", " / ")))
         old = get_json(client, DOC) or {}
         doc["refineries"] = old.get("refineries")
     if doc.get("refineries"):

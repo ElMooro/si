@@ -59,6 +59,9 @@ def xlsx_book(raw):
             idx = int(row.get("r") or len(rows) + 1) - 1
             while len(rows) < idx:
                 rows.append([])
+            rows.append([cells.get(i) for i in range(max(cells) + 1)] if cells else [])
+        sheets[sh.get("name")] = rows
+    return {"date1904": d1904, "sheets": sheets}
 
 
 def first_sheet(raw):

@@ -177,11 +177,11 @@
       tip.textContent = t; tip.hidden = false;
       tip.style.left = Math.min(e.clientX + 12, win.innerWidth - 300) + "px"; tip.style.top = (e.clientY + 14) + "px";
     });
-    function drawMap() { $("em-map").innerHTML = mapSvg(doc, only, layer); $("em-keys").innerHTML = keysHtml(doc, only, layer); d.body.setAttribute("data-em-fuel", only || "all"); d.body.setAttribute("data-em-layer", layer); }
+    function drawMap() { $("em-map").innerHTML = mapSvg(doc, only, layer); $("em-keys").innerHTML = keysHtml(doc, only, layer); d.body.setAttribute("data-em-fuel", only || "all"); d.body.setAttribute("data-em-view", layer); }
     d.addEventListener("click", function (e) {
-      var l = e.target && e.target.closest && e.target.closest("[data-em-layer]");
+      var l = e.target && e.target.closest && e.target.closest("button[data-em-layer]");
       if (l && doc) { layer = l.getAttribute("data-em-layer"); only = ""; drawMap(); return; }
-      var b = e.target && e.target.closest && e.target.closest("[data-em-fuel]");
+      var b = e.target && e.target.closest && e.target.closest("button[data-em-fuel]");
       if (!b || !doc) return;
       only = b.getAttribute("data-em-fuel");
       drawMap();
