@@ -1,5 +1,5 @@
-"""Credit cycle 1.0.0 (justhodl-credit-cycle): first run from the BIS bulk files, read back data/credit-cycle.json and the bank refresh, then
-credit-cycle.html on desktop and phone through the site door as the app, a country pressed and the year-change view."""
+"""Central bank gold 1.1.0 (justhodl-cb-gold, with reserves by country): first run from the IMF bank already in the system, read back data/cb-gold.json, then
+cb-gold.html on desktop and phone through the site door as the app, a country pressed. Writes only the engine's own documents."""
 from pathlib import Path
 import base64
 import gzip
@@ -15,23 +15,22 @@ sys.path.insert(0, str(ROOT / "aws" / "ops" / "checks"))
 from ops_report import report  # noqa: E402
 import door_browser as DOOR  # noqa: E402
 
-FN = "justhodl-credit-cycle"
-SINCE = datetime(2026, 12, 30, 19, 35, tzinfo=timezone.utc)
+FN = "justhodl-cb-gold"
+SINCE = datetime(2026, 12, 30, 20, 21, tzinfo=timezone.utc)
 BASE = "https://justhodl.ai"
-JS = ("() => { const b = document.body.getAttribute('data-cc-ready'); if (b === 'error') return JSON.stringify({error: document.getElementById('cc-status').textContent});"
-      " if (b !== '1') return null; const f = document.querySelector('#cc-rows tr[data-cc-a]');"
-      " return JSON.stringify({rows: document.querySelectorAll('#cc-rows tr[data-cc-a]').length, first: f ? f.getAttribute('data-cc-a') : '', lines: document.querySelectorAll('#cc-one path[data-cc-line]').length,"
-      " heat: document.querySelectorAll('#cc-heat tr[data-cc-hy]').length, tests: document.querySelectorAll('#cc-test tr[data-cc-t]').length, eps: document.querySelectorAll('#cc-ep tr[data-cc-ep]').length,"
-      " tiles: document.getElementById('cc-tiles').textContent.slice(0, 300), read: document.getElementById('cc-read').textContent, status: document.getElementById('cc-status').textContent,"
-      " credit: document.getElementById('cc-credit').textContent.length,"
+JS = ("() => { const b = document.body.getAttribute('data-cg-ready'); if (b === 'error') return JSON.stringify({error: document.getElementById('cg-status').textContent});"
+      " if (b !== '1') return null; const f = document.querySelector('#cg-co tr[data-cg-c]');"
+      " return JSON.stringify({rows: document.querySelectorAll('#cg-co tr[data-cg-c]').length, first: f ? f.getAttribute('data-cg-c') : '', years: document.querySelectorAll('#cg-years rect[data-cg-y]').length,"
+      " buy: document.querySelectorAll('#cg-buy [data-cg-c]').length, line: document.querySelectorAll('#cg-one path[data-cg-line]').length, tests: document.querySelectorAll('#cg-test tr[data-cg-t]').length, res: document.querySelectorAll('#cg-res tr[data-cg-r]').length,"
+      " tiles: document.getElementById('cg-tiles').textContent.slice(0, 300), read: document.getElementById('cg-read').textContent, status: document.getElementById('cg-status').textContent,"
       " nan: /NaN|undefined/.test(document.body.innerText), wide: document.documentElement.scrollWidth - document.documentElement.clientWidth}); }")
 
-with report("ops_15113_credit_cycle_first_and_proof") as r:
+with report("ops_15125_cb_gold_first_and_proof") as r:
     import boto3
     from botocore.config import Config
     lam = boto3.client("lambda", region_name="us-east-1", config=Config(read_timeout=620, retries={"max_attempts": 0}))
     s3 = boto3.client("s3", region_name="us-east-1")
-    for k in range(330):
+    for k in range(150):
         try:
             c = lam.get_function(FunctionName=FN)["Configuration"]
             lm = datetime.strptime(c["LastModified"][:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
@@ -54,17 +53,25 @@ with report("ops_15113_credit_cycle_first_and_proof") as r:
     if out.get("FunctionError"):
         r.fail(str(body)[:600])
         sys.exit(1)
-    raw = s3.get_object(Bucket="justhodl-dashboard-live", Key="data/credit-cycle.json")["Body"].read()
+    raw = s3.get_object(Bucket="justhodl-dashboard-live", Key="data/cb-gold.json")["Body"].read()
     doc = json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
     r.log("read: %s" % doc.get("read"))
-    r.log("newest %s counts %s" % (doc.get("newest"), doc.get("counts")))
-    for row in doc["rows"][:12]:
-        r.log("row %s" % json.dumps(row)[:300])
+    r.log("world %s" % doc.get("world"))
+    for row in doc["countries"][:15]:
+        r.log("country %s" % row)
+    r.log("buyers %s" % [(x["n"], x["c12"], x["month"]) for x in doc["buyers"][:10]])
+    r.log("sellers %s" % [(x["n"], x["c12"], x["month"]) for x in doc["sellers"][:10]])
+    r.log("groups %s" % [(x["n"], x["t"], x["month"]) for x in doc["groups"]])
+    r.log("price first %s last %s (%d months)" % (doc["price"][:2], doc["price"][-3:], len(doc["price"])))
+    r.log("years last %s" % doc["world_years"][-12:])
     r.log("test %s" % json.dumps(doc.get("test")))
-    st = json.loads(s3.get_object(Bucket="justhodl-dashboard-live", Key="data/credit-cycle/_state.json")["Body"].read())
-    r.log("bank refresh %s" % st.get("bank"))
-    ok = doc["counts"]["countries"] >= 40 and doc["newest"] >= "2026-Q1" and doc["rows"][0]["a"] == "US"
-    (r.ok if ok else r.fail)("credit cycle read back: %d countries, newest %s" % (doc["counts"]["countries"], doc["newest"]))
+    rs = doc.get("reserves") or {}
+    r.log("version %s; reserves newest %s, %d countries, %d groups; falling %s" % (doc.get("version"), rs.get("newest"), len(rs.get("countries") or []), len(rs.get("groups") or []),
+          [(x["n"], x["p6"], x["bn"]) for x in (rs.get("falling") or [])]))
+    for row in (rs.get("countries") or [])[:12]:
+        r.log("reserves %s" % row)
+    ok = len(doc["countries"]) >= 60 and doc["world"] and len(doc["world_years"]) >= 60 and doc.get("version") == "1.1.0" and len(rs.get("countries") or []) >= 60
+    (r.ok if ok else r.fail)("central bank gold read back: %d countries, %d years" % (len(doc["countries"]), len(doc["world_years"])))
     if not ok:
         sys.exit(1)
     fails = []
@@ -85,7 +92,7 @@ with report("ops_15113_credit_cycle_first_and_proof") as r:
             page.on("pageerror", lambda e: errs.append(str(e)[:160]))
             got = None
             for attempt in range(40):
-                page.goto("%s/credit-cycle.html?nocache=%d" % (BASE, time.time() * 1000), wait_until="domcontentloaded", timeout=90000)
+                page.goto("%s/cb-gold.html?nocache=%d" % (BASE, time.time() * 1000), wait_until="domcontentloaded", timeout=90000)
                 for _ in range(60):
                     got = safe_eval(page, JS)
                     if got:
@@ -97,22 +104,20 @@ with report("ops_15113_credit_cycle_first_and_proof") as r:
                 time.sleep(25)
             r.log("%s %s" % (name, got))
             v = json.loads(got) if got else {}
-            good = v.get("first") == "US" and v.get("rows", 0) >= 40 and v.get("lines", 0) >= 2 and v.get("heat", 0) >= 30 and v.get("tests") == 4 and v.get("eps", 0) >= 40 and v.get("credit", 0) > 50 and not v.get("nan")
-            (r.ok if good else r.fail)("%s: %s rows (first %s), %s lines, %s heat rows, %s episodes" % (name, v.get("rows"), v.get("first"), v.get("lines"), v.get("heat"), v.get("eps")))
+            good = v.get("first") == "G001" and v.get("rows", 0) >= 60 and v.get("years", 0) >= 60 and v.get("line", 0) >= 1 and v.get("tests", 0) == 2 and v.get("res", 0) >= 60 and not v.get("nan")
+            (r.ok if good else r.fail)("%s: %s rows (first %s), %s years, %s buyers" % (name, v.get("rows"), v.get("first"), v.get("years"), v.get("buy")))
             if not good:
                 fails.append(name)
             else:
-                page.click("#cc-rows tr[data-cc-a='JP']")
-                page.wait_for_timeout(800)
-                page.click("[data-cc-mode-b='chg']")
+                page.click("#cg-co tr[data-cg-c='CHN']")
                 k = None
                 for _ in range(20):
-                    k = safe_eval(page, "() => document.body.getAttribute('data-cc-pick') + ' | ' + document.body.getAttribute('data-cc-mode') + ' | ' + document.getElementById('cc-one-h').textContent + ' | ' + document.querySelectorAll('#cc-one path[data-cc-line]').length")
-                    if k and k.startswith("JP | chg"):
+                    k = safe_eval(page, "() => document.body.getAttribute('data-cg-pick') + ' | ' + document.getElementById('cg-one-h').textContent + ' | ' + document.querySelectorAll('#cg-one path[data-cg-line]').length")
+                    if k and k.startswith("CHN"):
                         break
                     page.wait_for_timeout(500)
-                (r.ok if k and k.startswith("JP | chg") and "Japan" in k else r.fail)("%s: Japan pressed, change on a year drawn (%s)" % (name, k))
-                if not (k and k.startswith("JP | chg")):
+                (r.ok if k and k.startswith("CHN") and "China" in k else r.fail)("%s: pressing China draws its holdings (%s)" % (name, k))
+                if not (k and k.startswith("CHN")):
                     fails.append(name + " press")
             if (v.get("wide") or 0) > 4:
                 r.warn("%s: page is %s px wider than the screen" % (name, v.get("wide")))
@@ -123,4 +128,4 @@ with report("ops_15113_credit_cycle_first_and_proof") as r:
     if fails:
         r.fail("; ".join(fails))
         sys.exit(1)
-    r.ok("credit cycle live")
+    r.ok("central bank gold live")

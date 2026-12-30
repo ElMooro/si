@@ -30,7 +30,7 @@ with report("ops_15121_tariffs_first_and_proof") as r:
     from botocore.config import Config
     lam = boto3.client("lambda", region_name="us-east-1", config=Config(read_timeout=920, retries={"max_attempts": 0}))
     s3 = boto3.client("s3", region_name="us-east-1")
-    for k in range(330):
+    for k in range(150):
         try:
             c = lam.get_function(FunctionName=FN)["Configuration"]
             lm = datetime.strptime(c["LastModified"][:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)

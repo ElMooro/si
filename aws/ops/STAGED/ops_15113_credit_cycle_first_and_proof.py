@@ -1,5 +1,5 @@
-"""Yen interventions 1.0.0 (justhodl-fx-intervention): first run from the Ministry of Finance file and FRED dollar-yen, read back
-data/fx-intervention.json, then fx-intervention.html on desktop and phone through the site door as the app. Writes only the engine's own documents."""
+"""Credit cycle 1.0.0 (justhodl-credit-cycle): first run from the BIS bulk files, read back data/credit-cycle.json and the bank refresh, then
+credit-cycle.html on desktop and phone through the site door as the app, a country pressed and the year-change view."""
 from pathlib import Path
 import base64
 import gzip
@@ -15,23 +15,23 @@ sys.path.insert(0, str(ROOT / "aws" / "ops" / "checks"))
 from ops_report import report  # noqa: E402
 import door_browser as DOOR  # noqa: E402
 
-FN = "justhodl-fx-intervention"
-SINCE = datetime(2026, 12, 30, 19, 15, tzinfo=timezone.utc)
+FN = "justhodl-credit-cycle"
+SINCE = datetime(2026, 12, 30, 19, 35, tzinfo=timezone.utc)
 BASE = "https://justhodl.ai"
-JS = ("() => { const b = document.body.getAttribute('data-fi-ready'); if (b === 'error') return JSON.stringify({error: document.getElementById('fi-status').textContent});"
-      " if (b !== '1') return null; const f = document.querySelector('#fi-ep tr[data-fi-ep]');"
-      " return JSON.stringify({dots: document.querySelectorAll('#fi-line circle[data-fi-day]').length, eps: document.querySelectorAll('#fi-ep tr[data-fi-ep]').length, first: f ? f.getAttribute('data-fi-ep') : '',"
-      " years: document.querySelectorAll('#fi-years rect[data-fi-y]').length, tests: document.querySelectorAll('#fi-test tr[data-fi-t]').length,"
-      " tiles: document.getElementById('fi-tiles').textContent.slice(0, 300), read: document.getElementById('fi-read').textContent, status: document.getElementById('fi-status').textContent,"
-      " credit: document.getElementById('fi-credit').textContent.length,"
+JS = ("() => { const b = document.body.getAttribute('data-cc-ready'); if (b === 'error') return JSON.stringify({error: document.getElementById('cc-status').textContent});"
+      " if (b !== '1') return null; const f = document.querySelector('#cc-rows tr[data-cc-a]');"
+      " return JSON.stringify({rows: document.querySelectorAll('#cc-rows tr[data-cc-a]').length, first: f ? f.getAttribute('data-cc-a') : '', lines: document.querySelectorAll('#cc-one path[data-cc-line]').length,"
+      " heat: document.querySelectorAll('#cc-heat tr[data-cc-hy]').length, tests: document.querySelectorAll('#cc-test tr[data-cc-t]').length, eps: document.querySelectorAll('#cc-ep tr[data-cc-ep]').length,"
+      " tiles: document.getElementById('cc-tiles').textContent.slice(0, 300), read: document.getElementById('cc-read').textContent, status: document.getElementById('cc-status').textContent,"
+      " credit: document.getElementById('cc-credit').textContent.length,"
       " nan: /NaN|undefined/.test(document.body.innerText), wide: document.documentElement.scrollWidth - document.documentElement.clientWidth}); }")
 
-with report("ops_15108_fx_intervention_first_and_proof") as r:
+with report("ops_15113_credit_cycle_first_and_proof") as r:
     import boto3
     from botocore.config import Config
     lam = boto3.client("lambda", region_name="us-east-1", config=Config(read_timeout=620, retries={"max_attempts": 0}))
     s3 = boto3.client("s3", region_name="us-east-1")
-    for k in range(330):
+    for k in range(150):
         try:
             c = lam.get_function(FunctionName=FN)["Configuration"]
             lm = datetime.strptime(c["LastModified"][:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
@@ -54,19 +54,17 @@ with report("ops_15108_fx_intervention_first_and_proof") as r:
     if out.get("FunctionError"):
         r.fail(str(body)[:600])
         sys.exit(1)
-    raw = s3.get_object(Bucket="justhodl-dashboard-live", Key="data/fx-intervention.json")["Body"].read()
+    raw = s3.get_object(Bucket="justhodl-dashboard-live", Key="data/credit-cycle.json")["Body"].read()
     doc = json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
     r.log("read: %s" % doc.get("read"))
-    r.log("totals %s rate %s on %s" % (doc.get("totals"), doc.get("rate"), doc.get("rate_day")))
-    for e in doc["episodes"][-12:]:
-        r.log("episode %s" % e)
-    for e in sorted(doc["episodes"], key=lambda x: -x["bn"])[:6]:
-        r.log("biggest %s %s %s bn chg %s" % (e["start"], e["yen"], e["bn"], e["chg"]))
-    r.log("years %s" % doc["years"][-10:])
+    r.log("newest %s counts %s" % (doc.get("newest"), doc.get("counts")))
+    for row in doc["rows"][:12]:
+        r.log("row %s" % json.dumps(row)[:300])
     r.log("test %s" % json.dumps(doc.get("test")))
-    r.log("line %d weeks %s .. %s" % (len(doc["line"]), doc["line"][:1], doc["line"][-1:]))
-    ok = doc["totals"]["days"] >= 300 and len(doc["episodes"]) >= 40 and doc["days"][0]["d"] <= "1991-06-01" and doc.get("rate")
-    (r.ok if ok else r.fail)("yen interventions read back: %d days, %d episodes" % (doc["totals"]["days"], len(doc["episodes"])))
+    st = json.loads(s3.get_object(Bucket="justhodl-dashboard-live", Key="data/credit-cycle/_state.json")["Body"].read())
+    r.log("bank refresh %s" % st.get("bank"))
+    ok = doc["counts"]["countries"] >= 40 and doc["newest"] >= "2026-Q1" and doc["rows"][0]["a"] == "US"
+    (r.ok if ok else r.fail)("credit cycle read back: %d countries, newest %s" % (doc["counts"]["countries"], doc["newest"]))
     if not ok:
         sys.exit(1)
     fails = []
@@ -87,7 +85,7 @@ with report("ops_15108_fx_intervention_first_and_proof") as r:
             page.on("pageerror", lambda e: errs.append(str(e)[:160]))
             got = None
             for attempt in range(40):
-                page.goto("%s/fx-intervention.html?nocache=%d" % (BASE, time.time() * 1000), wait_until="domcontentloaded", timeout=90000)
+                page.goto("%s/credit-cycle.html?nocache=%d" % (BASE, time.time() * 1000), wait_until="domcontentloaded", timeout=90000)
                 for _ in range(60):
                     got = safe_eval(page, JS)
                     if got:
@@ -99,10 +97,23 @@ with report("ops_15108_fx_intervention_first_and_proof") as r:
                 time.sleep(25)
             r.log("%s %s" % (name, got))
             v = json.loads(got) if got else {}
-            good = v.get("dots", 0) >= 300 and v.get("eps", 0) >= 40 and v.get("first", "") >= "2024" and v.get("years", 0) >= 15 and v.get("tests") == 4 and v.get("credit", 0) > 50 and not v.get("nan")
-            (r.ok if good else r.fail)("%s: %s dots, %s episodes (newest %s), %s years" % (name, v.get("dots"), v.get("eps"), v.get("first"), v.get("years")))
+            good = v.get("first") == "US" and v.get("rows", 0) >= 40 and v.get("lines", 0) >= 2 and v.get("heat", 0) >= 30 and v.get("tests") == 4 and v.get("eps", 0) >= 40 and v.get("credit", 0) > 50 and not v.get("nan")
+            (r.ok if good else r.fail)("%s: %s rows (first %s), %s lines, %s heat rows, %s episodes" % (name, v.get("rows"), v.get("first"), v.get("lines"), v.get("heat"), v.get("eps")))
             if not good:
                 fails.append(name)
+            else:
+                page.click("#cc-rows tr[data-cc-a='JP']")
+                page.wait_for_timeout(800)
+                page.click("[data-cc-mode-b='chg']")
+                k = None
+                for _ in range(20):
+                    k = safe_eval(page, "() => document.body.getAttribute('data-cc-pick') + ' | ' + document.body.getAttribute('data-cc-mode') + ' | ' + document.getElementById('cc-one-h').textContent + ' | ' + document.querySelectorAll('#cc-one path[data-cc-line]').length")
+                    if k and k.startswith("JP | chg"):
+                        break
+                    page.wait_for_timeout(500)
+                (r.ok if k and k.startswith("JP | chg") and "Japan" in k else r.fail)("%s: Japan pressed, change on a year drawn (%s)" % (name, k))
+                if not (k and k.startswith("JP | chg")):
+                    fails.append(name + " press")
             if (v.get("wide") or 0) > 4:
                 r.warn("%s: page is %s px wider than the screen" % (name, v.get("wide")))
             if errs:
@@ -112,4 +123,4 @@ with report("ops_15108_fx_intervention_first_and_proof") as r:
     if fails:
         r.fail("; ".join(fails))
         sys.exit(1)
-    r.ok("yen interventions live")
+    r.ok("credit cycle live")
