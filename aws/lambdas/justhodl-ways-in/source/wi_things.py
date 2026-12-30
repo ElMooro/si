@@ -172,7 +172,7 @@ THINGS = [
     T("coal", "Coal companies", SEC, "coal|coal stocks|COAL", "ind:Coal", "COAL", ["COAL"]),
     T("tobacco", "Tobacco", SEC, "tobacco|cigarettes|tobacco stocks", "ind:Tobacco", "PM", ["PM"]),
     # ------------------------------------------------------------------------------------------------ themes
-    T("ai", "Artificial intelligence", THM, "AI|artificial intelligence|machine learning|AI stocks", "th:ai", "AIQ", ["AIQ"], lev=r"\bAI\b|Artificial Int"),
+    T("ai", "Artificial intelligence", THM, "AI|artificial intelligence|machine learning|AI stocks", "th:ai", "AIQ", ["AIQ"], lev=r"\bAI\b|Artificial Int", pnre=r"AI[- ](Enhanced|Powered|Driven|Managed|Select|Assisted|Augmented)|Powered by AI|(Equity|Bond|Income) ETF$|Premium"),
     T("cyber", "Cybersecurity", THM, "cybersecurity|cyber|cyber security|CIBR|HACK", "th:cyber", "CIBR", ["CIBR"], lev="Cyber"),
     T("cloud", "Cloud computing", THM, "cloud|cloud computing|SKYY", "th:cloud", "SKYY", ["SKYY"], seeds=["SKYY", "WCLD", "CLOU"], lev="Cloud"),
     T("robotics", "Robots and automation", THM, "robotics|robots|automation|humanoid robots|BOTZ", "th:robotics", "BOTZ", ["BOTZ"], lev="Robot"),
@@ -180,7 +180,8 @@ THINGS = [
     T("fintech", "Fintech and payments", THM, "fintech|payments|digital payments", "th:fintech", "FINX", ["IPAY"], lev="Fintech"),
     T("cryptostocks", "Crypto companies and miners", THM, "crypto stocks|bitcoin miners|blockchain stocks|blockchain|crypto miners", "th:crypto", "BLOK", ["BLOK"], up="btc", lev="Crypto Ind|Blockchain"),
     T("space", "Space and satellites", THM, "space|satellites|rockets|space stocks", "th:space", "UFO", ["UFO"], lev="Space"),
-    T("nuclear", "Uranium and nuclear power", THM, "nuclear|uranium|nuclear power|uranium miners|SMR|small modular reactors|URA", "th:nuclear", "URA", ["URA"], lev="Uranium|Nuclear"),
+    T("uranium", "Uranium miners", THM, "uranium|uranium miners|uranium stocks|yellowcake|URA|URNM", "th:uranium", "URA", ["URA"], lev=r"Uranium(?! (and|&) Nuclear)", seeds=["URA", "URNM"]),
+    T("nuclear", "Uranium and nuclear power", THM, "nuclear|nuclear power|nuclear energy|SMR|small modular reactors|nuclear stocks|NLR", "th:nuclear", "URA", ["URA"], lev="Uranium|Nuclear"),
     T("clean", "Clean energy", THM, "clean energy|renewables|renewable energy|green energy|wind|ICLN", "th:clean", "ICLN", ["PBW", "ICLN"], lev="Clean Energy"),
     T("solar", "Solar power", THM, "solar|solar stocks|solar power|TAN", "ind:Solar", "TAN", ["TAN"], lev="Solar"),
     T("batteries", "Lithium and batteries", THM, "lithium|batteries|battery|LIT|battery metals", "th:batteries", "LIT", ["LIT"], lev="Lithium|Battery"),
