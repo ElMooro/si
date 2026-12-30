@@ -6,7 +6,7 @@ import math
 
 MIN_YEARS = 10                 # fewer years of a month than this are shown, never judged
 MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
-CELL = ("n", "up", "med", "avg", "gain", "loss", "best", "best_year", "worst", "worst_year", "vs_sp", "beat", "own", "t", "t1", "t2", "last", "avg10", "verdict")
+CELL = ("n", "up", "med", "avg", "gain", "loss", "best", "best_year", "worst", "worst_year", "vs_sp", "beat", "own", "z", "z1", "z2", "last", "avg10", "verdict")
 WEEKS = 52
 
 

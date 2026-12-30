@@ -72,6 +72,51 @@ def test_a_month_list_is_graded_on_what_came():
     assert g["up"] == {"n": 2, "avg": 2.0, "rose": 1, "ahead": 1} and g["down"] is None and g["middle"] == 1.0
 
 
+def test_a_whole_run_from_an_empty_bank():
+    """the engine against a made-up provider: fills the bank, publishes, and a second run asks only for this year"""
+    import json
+    import types
+    import lambda_function as L
+    from datetime import datetime, timezone
+    end = "2026-12-29"
+    full = {"^SP500TR": tape("1987-12-01", end, lambda y, m: 0.9), "^GSPC": tape("1927-12-01", end, lambda y, m: 0.5), "AAA": tape("1987-11-16", end, lambda y, m: 5 + (y % 5 - 2) * 0.2 if m == 1 else (y % 3) - 1.0),
+            "YNG": tape("2022-03-01", end, lambda y, m: 1.0)}
+    asked, store = [], {}
+    facts = [["AAA", "Aaa Inc", "stock", None, "Tech", "x", 2e9, 1e7, 1], ["YNG", "Young", "stock", None, "Tech", "x", 2e9, 1e7, 0]]
+    store[L.WIDE] = {"cols": ["t", "name", "kind", "cls", "sector", "industry", "mcap", "adv", "sp"], "rows": facts + [["Z%d" % i, "small", "stock", None, None, None, 1.0, 1.0, 0] for i in range(3000)]}
+
+    class Api(L.Fmp):
+        def closes(self, t, start, end=None):
+            asked.append((t, start))
+            return {d: v for d, v in full.get(t, []) if d >= start and (end is None or d <= end)}
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 12, 30, 17, 0, tzinfo=timezone.utc)
+    was = L.Fmp, L.get_json, L.put_json, L.s3, L.datetime
+    sys.modules["managed_secret"] = types.SimpleNamespace(managed_secret=lambda *a: "x")
+    L.Fmp, L.get_json, L.put_json, L.s3, L.datetime = Api, lambda c, k: store.get(k), lambda c, k, o, max_age=0: store.__setitem__(k, json.loads(json.dumps(o, allow_nan=False))) or 1, lambda: None, Clock
+    try:
+        one = L.run({}, None, lambda *a: None)
+        assert one["published"] and one["names"] == 1, one
+        first = len(asked)
+        assert ("YNG", "2020-01-01") in asked and ("YNG", "2004-01-01") not in asked, "a young name's older windows are not asked"
+        d = store["data/season.json"]
+        assert d["running"] == {"month": 12, "label": "2026-12", "sessions_left": 2} and d["focus"] == 1 and d["as_of"] == "2026-12-29"
+        jan = store["data/season/m/1.json"]
+        row = dict(zip(jan["cols"], jan["rows"][0]))
+        assert row["t"] == "AAA" and row["n"] == 39 and row["up"] == 39 and abs(row["med"] - 5) < 0.3 and row["now"] is None and row["verdict"] == "held_up", row
+        dec = store["data/season/m/12.json"]
+        assert dict(zip(dec["cols"], dec["rows"][0]))["now"] is not None
+        assert store["data/season/live.json"]["entries"]["2027-01"]["up"][0][0] == "AAA"
+        assert store["data/season/n/sp.json"]["t"][B.SP]["long"]["grid"][-1][0] == 1928
+        two = L.run({}, None, lambda *a: None)
+        assert two["published"] and len(asked) - first == 2, "a quiet day asks for this year's closes only"
+    finally:
+        L.Fmp, L.get_json, L.put_json, L.s3, L.datetime = was
+
+
 if __name__ == "__main__":
     n = 0
     for k, f in sorted(globals().items()):

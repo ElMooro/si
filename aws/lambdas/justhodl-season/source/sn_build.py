@@ -47,6 +47,13 @@ def universe(wide):
     return out
 
 
+def sessions_left(d):
+    """trading days from d (one itself) to the end of its month"""
+    import flow_calendar as CAL
+    from datetime import timedelta
+    return sum(1 for i in range(31) if (d + timedelta(days=i)).month == d.month and CAL.is_open(d + timedelta(days=i)))
+
+
 def unbroken(rows, gap=45):
     """a long hole means the ticker belonged to someone else before: keep what came after it"""
     from datetime import date

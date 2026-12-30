@@ -190,7 +190,7 @@ def run(event=None, context=None, log=print):
     ahead = CAL.ahead(closed + timedelta(days=1))
     month_now = ahead.year * 12 + ahead.month - 1                     # the month the next session belongs to
     done = month_now - 1                                              # the last finished month
-    days_left = len(list(CAL.sessions(ahead, CAL.month_end(ahead.year, ahead.month))))
+    days_left = B.sessions_left(ahead)
     wide = get_json(client, WIDE)
     if not wide or len(wide.get("rows") or []) < 3000:
         raise RuntimeError("the whole-market table is missing or short")
