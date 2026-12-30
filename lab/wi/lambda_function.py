@@ -637,6 +637,10 @@ def mret_stats(r):
     return o
 
 
+# preferred shares, warrants and baby bonds that trade under a symbol of their own and carry the whole company's market value
+NOT_SHARE = re.compile(r"\b(Pfd|Preferred|Depository Shs|Depositary Shs Repr|Warrants?|Debentures?|Notes? due|Senior Notes?|Subordinated)\b|\d%", re.I)
+
+
 def stocks_for(thing, prof, themes, spx):
     """the companies themselves, biggest first, for a thing made of shares"""
     pre = {k.split(":")[0] for k in thing["keys"]}
@@ -646,7 +650,7 @@ def stocks_for(thing, prof, themes, spx):
     names = set().union(*[themes.get(k[3:], set()) for k in want if k.startswith("th:")]) if any(k.startswith("th:") for k in want) else set()
     out = []
     for t, p in prof.items():
-        if p["ex"] not in US_EX or p["etf"] or p["fund"] or not p["live"] or p["cap"] < 5e7 or p["ind"] == "Shell Companies" or not p["px"] or "-P" in t:
+        if p["ex"] not in US_EX or p["etf"] or p["fund"] or not p["live"] or p["cap"] < 5e7 or p["ind"] == "Shell Companies" or not p["px"] or "-P" in t or NOT_SHARE.search(p["n"]):
             continue
         if ("sec:" + p["sec"].replace(" ", "_")) in want or ("ind:" + p["ind"].replace(" ", "_")) in want or ("ctry:" + p["cc"]) in want or t in names:
             out.append([t, p["n"], round(p["cap"]), p["px"], round(100 * p["div"] / p["px"], 1) if p["div"] else None, p["beta"], 1 if t in spx else 0])
@@ -795,8 +799,9 @@ def run(event=None, context=None, log=print, dry=None):
                 r.update(mret_stats(mr[r["sid"]]))
                 r["to"] = r.get("ret_to")
         best, how = B.pick(rows, th)
-        srcs, long_src = [], []
-        for s in th["long"]:
+        srcs, long_src, use = [], [], []
+        for s in [s for s in th["long"] if s != th["bm"]] + ([th["bm"]] if th["bm"] else []):
+            use.append(s)
             if s.startswith("ice:"):
                 srcs.append(ice.get(s[4:]))
                 long_src.append("ICE BofA %s index, total return" % s[4:])
@@ -806,12 +811,15 @@ def run(event=None, context=None, log=print, dry=None):
             else:
                 srcs.append(long_["m"].get(s))
                 long_src.append(s)
-        ms, starts = B.splice(srcs)
+        ms, starts = B.splice(srcs, [i for i, s in enumerate(use) if s.startswith("ice:")])
         ms = B.filled(ms)
         hist = [[k, float("%.5g" % v)] for k, v in ms]
-        real = next((d for s, d in zip(th["long"], starts) if d and not s.startswith("pink:")), None)
+        real = next((d for s, d in zip(use, starts) if d and not s.startswith("pink:")), None)
         series[th["id"]] = [(k, v) for k, v in hist if real and k >= real]
         st = B.today(ms)
+        if st and bm and not use[0].startswith("ice:"):                     # the year to the last close, as in the table, not to the last month end
+            x = B.stats(bm)
+            st.update({k: x[q] for k, q in (("m12", "r1"), ("m3", "q")) if x.get(q) is not None})
         th["today"] = st
         doc = {"engine": ENGINE, "version": VERSION, "generated_at": now.isoformat(timespec="seconds"), "id": th["id"], "name": th["name"], "cls": th["cls"], "aliases": th["aliases"][:12], "bm": th["bm"],
                "cols": B.COLS, "rows": [B.row_out(r) for r in B.sort_rows(rows, best)], "today": st, "note": th.get("note"), "up": th.get("up"),
@@ -853,6 +861,7 @@ def run(event=None, context=None, log=print, dry=None):
     fr = {r["s"]: r for r in finder.get("rows") or []}
     link = {"sp500": "^GSPC", "ndx": "^NDX", "small": "^RUT", "gold": "GCUSD", "silver": "SIUSD", "oil": "CLUSD", "copper": "HGUSD", "natgas": "NGUSD", "platinum": "PLUSD", "btc": "BTCUSD", "eth": "ETHUSD", "sol": "SOLUSD", "usd": "DX-Y.NYB"}
     for r in rows:
+        r.update({k: docs[r["id"]]["today"][k] for k in ("m12", "m3") if (docs[r["id"]]["today"] or {}).get(k) is not None})
         f = fr.get(link.get(r["id"]) or docs[r["id"]]["bm"])
         if f:
             r["fd"] = {"ev": f.get("ev"), "proven": f.get("proven") or [], "on": f.get("on") or [], "stop": f.get("stop_pct"), "target": f.get("target_pct")}
@@ -863,16 +872,19 @@ def run(event=None, context=None, log=print, dry=None):
     where = {}
     for i in index:
         for r in docs[i["id"]]["rows"]:
-            if r[0] and r[3] is not None:
+            if r[0] and r[3] is not None and r[3] >= 40:
                 where.setdefault(r[0], []).append((r[3] - (20 if W.BY_ID[i["id"]]["keys"][0].startswith("ov:") else 0), i["id"]))
-            elif r[0]:
+            elif r[0] and r[3] is None:
                 where.setdefault(r[0], []).append((50, i["id"]))
     ftab = [[f["t"], f["n"][:70], f["k"], f["fee"], f["yld"], round(f["aum"]) if f["aum"] else None, f["dv"], f["mult"], [x for _, x in sorted(where.get(f["t"], []), reverse=True)[:4]] or None]
             for f in sorted(all_funds, key=lambda f: -(f["aum"] or 0)) if f["t"] and (f["k"] != "MF" or f["t"] in where)]
-    stab = [[t, p["n"][:60], round(p["cap"]), p["ind"]] for t, p in sorted(prof.items(), key=lambda x: -x[1]["cap"]) if t in listed and p["cap"] >= 3e7 and p["ind"] not in ("Shell Companies", "") and "-P" not in t]
+    stab = [[t, p["n"][:60], round(p["cap"]), p["ind"]] for t, p in sorted(prof.items(), key=lambda x: -x[1]["cap"]) if t in listed and p["cap"] >= 3e7 and p["ind"] not in ("Shell Companies", "") and "-P" not in t and not NOT_SHARE.search(p["n"])]
     fund_n = {f.get("sid") or sid_of.get(f["t"]): f for f in all_funds if f["t"]}
     priv = []
+    public = {X.namekey(p["n"]) for t, p in prof.items() if p["live"] and p["cap"] > 3e8 and not p["etf"] and not p["fund"]}
     for q in look["private"]:
+        if X.namekey(q["name"]) in public:                                     # a listed company's unlisted share class is not a private company
+            continue
         got = [[fund_n[s]["t"], fund_n[s]["n"], fund_n[s]["k"], w] for s, w in q["funds"] if s in fund_n][:12]
         if got:
             priv.append({"n": q["name"], "v": q["value"], "k": q["n"], "f": got})

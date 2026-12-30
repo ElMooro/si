@@ -364,7 +364,8 @@ def alts(rows, best, inverse_only=False):
     bs = best["share"] if best else 0
     pure = [r for r in rows if r["k"] in ("ETF", "CEF") and r["mult"] == 1 and r.get("share") is not None and ok(r) and (not best or r["t"] != best["t"])]
     near = [r for r in pure if r["share"] >= 0.6 * bs]
-    inc = [r for r in near if r.get("yld") and (not best or r["yld"] >= (best.get("yld") or 0) + 1.0) and not r.get("yld_odd")]
+    by = (best.get("yld") if best else 0) or 0
+    inc = [r for r in near if r.get("yld") and r["yld"] >= by + 1.0 and not r.get("yld_odd") and (r["opt"] or r["yld"] <= min(14, by + 8)) and (r.get("corr") is None or r["corr"] >= 0.5)]
     if inc:
         r = max(inc, key=lambda r: r["yld"])
         out.append(["income", r["t"], "Pays more: %.1f%% over the last year%s.%s" % (r["yld"], ", by borrowing" if r.get("borrow") and r["borrow"] >= 10 else ", by selling options" if r["opt"] else "",
@@ -474,10 +475,11 @@ def to_monthly(pts):
     return out
 
 
-def splice(series):
-    """[{ym: level}, ...] oldest source first -> one level series: each later source takes over from its first month, scaled to join. -> ([(ym, level)], [first month of each source used])"""
+def splice(series, keep=()):
+    """[{ym: level}, ...] oldest source first -> one level series: each later source takes over from its first month in common, scaled to join, unless the place of the one
+    before is in keep (an index that is better than the fund after it: that fund then only carries it on past its last month). -> ([(ym, level)], [first month of each source used])"""
     out, starts = {}, []
-    for s in series:
+    for n, s in enumerate(series):
         if not s:
             starts.append(None)
             continue
@@ -489,8 +491,9 @@ def splice(series):
         last = max(out)
         common = [k for k in ks if k in out]
         if common:
-            j = common[-1] if ks[-1] > last else None
-            if j is None:
+            held = any(i in keep and series[i] for i in range(n))
+            j = common[0] if not held else common[-1] if ks[-1] > last else None
+            if j is None or ks[-1] < last:
                 starts.append(None)
                 continue
             f = out[j] / s[j]
