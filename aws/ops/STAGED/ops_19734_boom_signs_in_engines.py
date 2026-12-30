@@ -2,6 +2,7 @@
 """ops 19734 - the industry signs inside the picking engines, live (Khalid, Dec 30 20:27 UTC): Best trades and Proven tools run once with the new code
 (argument "engines"), and the line on the pages that pick stocks and on the pages that show the raw signs, read through the sign-in door."""
 from pathlib import Path
+import gzip
 import importlib.util
 import json
 import sys
@@ -23,7 +24,10 @@ def main():
     import door_browser as D
     fails, s3 = [], boto3.client("s3", region_name="us-east-1")
     lam = boto3.client("lambda", region_name="us-east-1", config=Config(read_timeout=600, retries={"max_attempts": 0}))
-    doc = lambda k: json.loads(s3.get_object(Bucket=BUCKET, Key=k)["Body"].read())  # noqa: E731
+
+    def doc(k):
+        raw = s3.get_object(Bucket=BUCKET, Key=k)["Body"].read()
+        return json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
     with report(NAME) as r:
         def check(ok, t):
             (r.ok if ok else r.fail)(str(t)[:1200])
