@@ -678,6 +678,17 @@ function wireIpc() {
   ipcMain.on('tab:activate', (e, id) => { if (fromAppShell(e)) { closePalette(); tabs.activate(id); } });
   ipcMain.on('tab:close', (e, id) => { if (fromAppShell(e)) tabs.close(id); });
   ipcMain.on('tab:move', (e, id, to) => { if (fromAppShell(e)) tabs.move(id, to); });
+  // Khalid 2026-12-31: when the tabs no longer fit, a button at the end of the strip lists every open tab, with its change.
+  ipcMain.on('tab:list', (e) => {
+    if (!fromAppShell(e)) return;
+    const st = withQuotes(tabs.state());
+    const items = (st.tabs || []).map((t) => {
+      const q = t.q, ch = q && q.chgPct != null ? ` ${q.chgPct > 0 ? '+' : ''}${Number(q.chgPct).toFixed(2)}%` : '';
+      const name = t.symbol ? `${t.symbol}${t.tf ? ' ' + t.tf : ''}${ch}` : (t.pinned ? 'Chart' : (t.title || t.url));
+      return { label: String(name).slice(0, 80), type: 'radio', checked: t.id === st.active, click: () => { closePalette(); tabs.activate(t.id); } };
+    });
+    if (items.length) Menu.buildFromTemplate(items).popup({ window: win });
+  });
   ipcMain.on('tab:menu', (e, id) => {
     if (!fromAppShell(e)) return;
     const t = tabs.get(id);

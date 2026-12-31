@@ -10,53 +10,79 @@ svg.ic, #topbar svg { width: 16px; height: 16px; fill: none; stroke: currentColo
 kbd { font: 11px/1 "Segoe UI", system-ui, sans-serif; color: var(--tx3); border: 1px solid var(--line2); border-radius: 4px; padding: 2px 5px; }
 
 /* ---------- top bar ---------- */
-#topbar { position: fixed; inset: 0 0 auto 0; height: var(--top); display: flex; align-items: center; gap: 6px; padding: 0 0 0 8px; background: var(--bg); border-bottom: 1px solid var(--line); -webkit-app-region: drag; }
+/* Khalid 2026-12-31: the tab row holds only tabs. Menu, back, forward, reload and search sit in the corner above the left
+   menu (#toolbox, as wide as the menu, so they take no tab room); the chart layouts and chart tools sit in the bottom bar. */
+#topbar { position: fixed; inset: 0 0 auto 0; height: var(--top); display: flex; align-items: stretch; background: var(--bg); border-bottom: 1px solid var(--line); -webkit-app-region: drag; }
 #topbar button, #tabs .tab { -webkit-app-region: no-drag; }
-.tb-btn { width: 30px; height: 30px; border-radius: 6px; display: grid; place-items: center; color: var(--tx2); }
+.tb-btn { width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; color: var(--tx2); flex: none; }
 .tb-btn:hover { background: var(--bg3); color: var(--tx); }
 .tb-btn:disabled { opacity: .35; pointer-events: none; }
-#brand { display: flex; align-items: center; gap: 7px; font-weight: 600; letter-spacing: .2px; padding: 0 6px 0 2px; width: 196px; }
-body.side-collapsed #brand { width: auto; }
-body.side-collapsed #brand span { display: none; }
+#toolbox { flex: none; width: var(--side); height: var(--top); display: flex; align-items: center; gap: 2px; padding: 0 8px 0 6px; border-right: 1px solid var(--line); background: var(--bg); }
+#brand { display: flex; align-items: center; flex: none; padding: 0 4px 0 2px; }
 #brand img { width: 20px; height: 20px; border-radius: 5px; }
-.nav-btns { display: flex; gap: 2px; }
-#tabs { flex: 1 1 auto; min-width: 0; display: flex; align-items: flex-end; gap: 2px; height: 100%; padding-top: 7px; overflow: hidden; }
-#tabs .tablist { flex: 0 1 auto; min-width: 0; display: flex; align-items: flex-end; gap: 2px; height: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
-#tabs .tablist::-webkit-scrollbar { display: none; }
-.tab { position: relative; display: flex; align-items: center; gap: 7px; height: 36px; min-width: 92px; max-width: 220px; flex: 0 1 200px; padding: 0 8px 0 11px; border-radius: 8px 8px 0 0; color: var(--tx2); cursor: default; border: 1px solid transparent; border-bottom: 0; }
-.tab:hover { background: var(--bg2); color: var(--tx); }
-.tab.on { background: var(--bg2); color: var(--tx); border-color: var(--line); }
-.tab.on::after { content: ""; position: absolute; left: 10px; right: 10px; top: -1px; height: 2px; border-radius: 2px; background: var(--acc); }
-.tab.pinned { flex: 0 0 auto; max-width: none; padding-right: 12px; font-weight: 600; }
-.tab.pinned { position: sticky; left: 0; z-index: 2; background: var(--bg); }
-.tab.pinned.on, .tab.pinned:hover { background: var(--bg2); }
-.tab:not(.on):not(:hover) .x { display: none; }
-.tab.on:not(.pinned) { min-width: 116px; }
-.tab .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tab .x { width: 20px; height: 20px; border-radius: 4px; display: grid; place-items: center; color: var(--tx3); opacity: 0; }
-.tab:hover .x, .tab.on .x { opacity: 1; }
-.tab .x:hover { background: var(--line2); color: var(--tx); }
-.tab .x svg { width: 12px; height: 12px; }
-.tab .spin { width: 12px; height: 12px; border: 2px solid var(--line2); border-top-color: var(--acc2); border-radius: 50%; animation: spin .8s linear infinite; flex: none; }
-.tab.failed .t { color: var(--warn); }
-@keyframes spin { to { transform: rotate(360deg); } }
-#tabs .newtab { flex: none; align-self: center; width: 28px; height: 28px; margin-left: 2px; border-radius: 6px; display: grid; place-items: center; color: var(--tx3); -webkit-app-region: no-drag; }
-#tabs .newtab:hover { background: var(--bg3); color: var(--tx); }
-#tabs .newtab svg { width: 16px; height: 16px; }
-.tab .sym { font-weight: 600; letter-spacing: .2px; }
-.tab .tf { color: var(--tx3); font-size: 11px; margin-left: 4px; }
-#chart-btns { display: flex; align-items: center; gap: 1px; margin-left: 6px; padding-left: 6px; border-left: 1px solid var(--line); }
-#chart-btns .tb-btn { width: 28px; height: 28px; }
-#chart-btns svg { width: 17px; height: 17px; }
-#search-btn { display: flex; align-items: center; gap: 8px; height: 30px; flex: 0 50 300px; min-width: 150px; padding: 0 8px 0 10px; border-radius: 7px; background: var(--bg2); border: 1px solid var(--line); color: var(--tx3); margin-left: 6px; }
+#brand span { display: none; }
+.nav-btns { display: flex; gap: 0; flex: none; }
+#search-btn { display: flex; align-items: center; gap: 7px; height: 28px; flex: 1 1 auto; min-width: 28px; margin-left: 4px; padding: 0 7px; border-radius: 7px; background: var(--bg2); border: 1px solid var(--line); color: var(--tx3); overflow: hidden; }
 #search-btn:hover { border-color: var(--line2); color: var(--tx2); }
 #search-btn span { flex: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#winctl-space { width: 140px; height: 100%; flex: none; }
+#search-btn kbd { display: none; }
+/* a narrow menu (small window): the logo and the word Search give way, every button stays */
+@media (max-width: 1035px) { #brand { display: none; } #search-btn span { display: none; } #search-btn { flex: 0 0 28px; justify-content: center; padding: 0; } }
+/* the menu folded to its icons: the same buttons in a small block of two columns above the icons */
+body.side-collapsed #toolbox { position: absolute; left: 0; top: 0; z-index: 6; width: var(--side-c); height: auto; display: grid; grid-template-columns: 26px 26px; gap: 4px 2px; justify-content: center; align-content: start; padding: 8px 0 7px; border-bottom: 1px solid var(--line); }
+body.side-collapsed #toolbox .tb-btn, body.side-collapsed #search-btn { width: 26px; height: 26px; }
+body.side-collapsed #brand { display: none; }
+body.side-collapsed .nav-btns { display: contents; }
+body.side-collapsed #search-btn { grid-column: 2; grid-row: 1; margin: 0; padding: 0; justify-content: center; }
+body.side-collapsed #search-btn span { display: none; }
+body.side-collapsed #tabs { margin-left: var(--side-c); }
+body.side-collapsed #sidebar { top: calc(var(--top) + 59px); }
+
+/* ---------- tabs: every tab one shape, its full name and figures in view; the strip scrolls when they don't all fit ---------- */
+#tabs { flex: 1 1 auto; min-width: 0; display: flex; align-items: flex-end; gap: 0; padding: 6px 0 0 4px; overflow: hidden; }
+#tabs .tablist { position: relative; flex: 0 1 auto; min-width: 0; display: flex; align-items: flex-end; gap: 1px; height: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-behavior: smooth; }
+#tabs .tablist::-webkit-scrollbar { display: none; }
+#tabs.over-l .tablist { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 28px); }
+#tabs.over-r .tablist { -webkit-mask-image: linear-gradient(270deg, transparent 0, #000 28px); }
+#tabs.over-l.over-r .tablist { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%); }
+.tab { position: relative; flex: 0 0 auto; display: flex; align-items: center; gap: 7px; height: 37px; min-width: 96px; max-width: 230px; padding: 0 6px 0 10px; border-radius: 8px 8px 0 0; color: var(--tx2); cursor: default; border: 1px solid transparent; border-bottom: 0; }
+.tab::before { content: ""; position: absolute; left: -1px; top: 10px; bottom: 9px; width: 1px; background: var(--line2); }
+.tab:first-child::before, .tab.on::before, .tab.on + .tab::before, .tab:hover::before, .tab:hover + .tab::before { display: none; }
+.tab:hover { background: var(--bg3); color: var(--tx); }
+.tab.on { background: var(--bg2); color: var(--tx); border-color: var(--line2); }
+.tab.on::after { content: ""; position: absolute; left: -1px; right: -1px; top: -1px; height: 2px; border-radius: 8px 8px 0 0; background: var(--acc); }
+.tab.on .sym, .tab.on .t > .nm { color: #fff; }
+.tab.pinned { position: sticky; left: 0; z-index: 2; background: var(--bg); }
+.tab.pinned.on { background: var(--bg2); }
+.tab.pinned:hover { background: var(--bg3); }
+.tab > svg.ic { width: 15px; height: 15px; color: var(--tx3); }
+.tab.on > svg.ic { color: var(--acc); }
+.tab .t { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tab .x { width: 18px; height: 18px; border-radius: 4px; display: grid; place-items: center; color: var(--tx3); flex: none; visibility: hidden; }
+.tab:hover .x, .tab.on .x { visibility: visible; }
+.tab .x:hover { background: var(--line2); color: var(--tx); }
+.tab .x svg { width: 11px; height: 11px; }
+.tab.pinned { padding-right: 12px; }
+.tab .spin { width: 13px; height: 13px; border: 2px solid var(--line2); border-top-color: var(--acc2); border-radius: 50%; animation: spin .8s linear infinite; flex: none; }
+.tab.failed .t { color: var(--warn); }
+@keyframes spin { to { transform: rotate(360deg); } }
+#tabs .tab-ctl { flex: none; align-self: center; width: 26px; height: 26px; margin-left: 2px; border-radius: 6px; display: grid; place-items: center; color: var(--tx3); -webkit-app-region: no-drag; }
+#tabs .tab-ctl:hover { background: var(--bg3); color: var(--tx); }
+#tabs .tab-ctl svg { width: 15px; height: 15px; }
+#tabs .tabs-all { width: auto; padding: 0 6px; gap: 3px; display: none; font-size: 11px; font-variant-numeric: tabular-nums; }
+#tabs.over-l .tabs-all, #tabs.over-r .tabs-all { display: flex; align-items: center; }
+#tabs .tabs-all svg { width: 13px; height: 13px; }
+.tab .sym { font-weight: 600; letter-spacing: .2px; color: var(--tx); }
+.tab .tf { color: var(--tx3); font-size: 11px; margin-left: 5px; font-weight: 400; }
+.tab .t > .nm { color: var(--tx); }
+#winctl-space { width: 140px; flex: none; }
 body.mac #winctl-space { width: 8px; }
-body.mac #topbar { padding-left: 78px; }
-/* 2026-12-11: on a smaller window the chart tabs keep their room. The search box and the brand give way first, so a new tab and its + stay in view. */
-@media (max-width: 1280px) { #search-btn kbd { display: none; } #brand { width: auto; } #brand span { display: none; } }
-@media (max-width: 980px) { #search-btn { flex-basis: 38px; min-width: 38px; } #search-btn span { display: none; } }
+body.mac #toolbox { padding-left: 78px; width: auto; }
+
+/* chart layouts and chart tools, in the bottom bar */
+#chart-btns { display: flex; align-items: center; gap: 1px; padding: 0 6px; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+#chart-btns .tb-btn { width: 24px; height: 20px; border-radius: 4px; }
+#chart-btns svg { width: 15px; height: 15px; }
 
 /* ---------- sidebar ---------- */
 #sidebar { position: fixed; left: 0; top: var(--top); bottom: var(--status); width: var(--side); display: flex; flex-direction: column; background: var(--bg); border-right: 1px solid var(--line); }
@@ -557,14 +583,14 @@ body.side-collapsed #sidebar .sr { display: none; }
 .scbt.vol b { background: #2a6ad6; } .scbt.vol b.hi { background: #26b596; }
 .scbt i { position: absolute; top: -3px; width: 2px; height: 10px; margin-left: -1px; background: var(--tx); border-radius: 1px; }
 
-/* Live price on chart tabs */
-.tab .tq { margin-left: 6px; font-size: 10.5px; font-variant-numeric: tabular-nums; color: var(--tx2); white-space: nowrap; }
-.tab .tq .ar { font-size: 8px; margin-right: 2px; } .tab .tq .px { margin-left: 4px; }
-/* Two-line chart tab (2026-12-29): ticker on top, change then price under it; the price is cut first when the tab is narrow. */
-.tab .t.t2 { display: flex; flex-direction: column; justify-content: center; line-height: 1.15; }
-.tab .t.t2 .l1, .tab .t.t2 .l2 { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tab .t.t2 .l1 .sym { font-size: 12px; }
-.tab .t.t2 .tq { margin-left: 0; font-size: 10.5px; }
+/* Live price on chart tabs: the ticker and interval on top, the day's change and the price under it, both in full */
+.tab .tq { margin-left: 6px; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--tx2); white-space: nowrap; }
+.tab .tq .ar { font-size: 8px; margin-right: 3px; vertical-align: 1px; } .tab .tq .px { margin-left: 6px; color: var(--tx2); }
+.tab .t.t2 { display: flex; flex-direction: column; justify-content: center; gap: 1px; line-height: 1.15; overflow: visible; }
+.tab .t.t2 .l1, .tab .t.t2 .l2 { display: block; white-space: nowrap; }
+.tab .t.t2 .l1 .sym { font-size: 12.5px; }
+.tab .t.t2 .tq { margin-left: 0; }
+.tab .t.t2 .tq.wait { color: var(--tx3); }
 .tab .tq.up .ar, .tab .tq.up .pc { color: #26b596; } .tab .tq.dn .ar, .tab .tq.dn .pc { color: #f2576a; }
 
 /* Pinned S&P 500 and US 10Y at the left of the bottom bar; headings for the day's movers in the scroll */

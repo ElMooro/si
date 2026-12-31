@@ -7,22 +7,21 @@
 <link rel="stylesheet" href="shell.css">
 </head>
 <body>
+  <!-- Khalid 2026-12-31: "the tools ... need to put somewhere else bcs they are taking some space in the tabs and i need all the
+       space i can get there". The tab row now holds only tabs; menu, back, forward, reload and search sit in the corner above
+       the left menu, and the chart layouts and chart tools in the bottom bar. -->
   <header id="topbar">
-    <button id="menu-btn" class="tb-btn" title="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <div id="brand"><img src="../../build/icon.png" alt=""><span>JustHodl</span></div>
-    <div class="nav-btns">
-      <button id="back" class="tb-btn" title="Back (Alt+Left)"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
-      <button id="fwd" class="tb-btn" title="Forward (Alt+Right)"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-      <button id="reload" class="tb-btn" title="Reload (Ctrl+R)"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg></button>
+    <div id="toolbox">
+      <button id="menu-btn" class="tb-btn" title="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <div id="brand"><img src="../../build/icon.png" alt=""><span>JustHodl</span></div>
+      <div class="nav-btns">
+        <button id="back" class="tb-btn" title="Back (Alt+Left)"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button id="fwd" class="tb-btn" title="Forward (Alt+Right)"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button id="reload" class="tb-btn" title="Reload (Ctrl+R)"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg></button>
+      </div>
+      <button id="search-btn" title="Search desks, pages, engines (Ctrl+K)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><span>Search</span><kbd>Ctrl K</kbd></button>
     </div>
     <nav id="tabs"></nav>
-    <div id="chart-btns" title="Chart">
-      <button id="layout-1" class="tb-btn" data-layout="1" title="One chart (Alt+1)"></button>
-      <button id="layout-2" class="tb-btn" data-layout="2" title="Two charts side by side (Alt+2)"></button>
-      <button id="layout-4" class="tb-btn" data-layout="4" title="Four charts (Alt+4)"></button>
-      <button id="chart-menu" class="tb-btn" title="Chart: new tab, layouts, reversal radar, volume, picture"></button>
-    </div>
-    <button id="search-btn" title="Search everything (Ctrl+K)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><span>Search desks, pages, engines</span><kbd>Ctrl K</kbd></button>
     <div id="winctl-space"></div>
   </header>
   <aside id="sidebar">
@@ -36,6 +35,12 @@
     <span id="st-index"></span>
     <span id="st-page"></span>
     <span id="st-tape" class="grow"></span>
+    <div id="chart-btns" title="Chart">
+      <button id="layout-1" class="tb-btn" data-layout="1" title="One chart (Alt+1)"></button>
+      <button id="layout-2" class="tb-btn" data-layout="2" title="Two charts side by side (Alt+2)"></button>
+      <button id="layout-4" class="tb-btn" data-layout="4" title="Four charts (Alt+4)"></button>
+      <button id="chart-menu" class="tb-btn" title="Chart: new tab, layouts, reversal radar, volume, picture"></button>
+    </div>
     <span id="st-update"></span>
     <span id="st-version"></span>
   </footer>

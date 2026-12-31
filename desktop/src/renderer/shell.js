@@ -1195,10 +1195,15 @@ function markActive() {
   document.querySelectorAll('#side-scroll .it[data-id]').forEach(b => b.classList.toggle('on', !!p && b.dataset.id === 'page:' + p));
 }
 
+// A tab's price with thousands marks (49,581.37), so a long one reads at a glance.
+function tabPx(v) {
+  const a = Math.abs(v), d = a >= 1 ? 2 : a >= 0.01 ? 4 : 6;
+  return v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+}
 // The tab's live price and day change, coloured, with a ▲ or ▼ (TradingView's tab strip).
 function tabQuoteHtml(q) {
   if (!q || q.px == null) return '';
-  const a = Math.abs(q.px), px = q.px.toFixed(a >= 1 ? 2 : a >= 0.01 ? 4 : 6);
+  const px = tabPx(q.px);
   const ch = q.chgPct != null ? q.chgPct : q.chgPts;
   if (ch == null) return `<span class="tq"><span class="px">${esc(px)}</span></span>`;
   const cls = ch > 0 ? 'up' : ch < 0 ? 'dn' : '';
@@ -1215,14 +1220,23 @@ function tabQuoteTip(t) {
   if (q.basis === 'obs') return `${t.symbol}: ${px}` + (q.chgPct != null ? `, ${q.chgPct > 0 ? '+' : ''}${q.chgPct}%` : q.chgPts != null ? `, ${q.chgPts > 0 ? '+' : ''}${q.chgPts} points` : '') + ` from the reading before${q.asOf ? ' (latest reading ' + q.asOf + ')' : ''}`;
   return `${t.symbol}: last ${px}` + (q.chgPct != null ? `, ${q.chgPct > 0 ? '+' : ''}${q.chgPct}% on the day` : '');
 }
-// A chart tab reads like TradingView's: the ticker, then the interval (the main chart keeps its chart icon).
+// Every chart tab has one shape (Khalid 2026-12-31: "this top tabs need better iux design and looks"): the ticker and its
+// interval on top, the day's change and the price under it, in full; until the first price comes the second line waits.
+// A page tab shows its name on one line at the same height.
 function tabLabel(t) {
-  // A chart tab that is not the pinned main chart shows two short lines: the ticker on top, its change and price under
-  // it, so the change stays readable when many tabs are open (Khalid, 2026-12-29: "All the tabs on top that are opened as
-  // chart should show the price change").
-  if (t.symbol && !t.pinned && t.q && t.q.px != null) return `<span class="t t2" title="${esc(tabQuoteTip(t))}"><span class="l1"><span class="sym">${esc(t.symbol)}</span>${t.tf ? `<span class="tf">${esc(t.tf)}</span>` : ''}</span><span class="l2">${tabQuoteHtml(t.q)}</span></span>`;
-  if (t.symbol) return `<span class="t"${t.q ? ` title="${esc(tabQuoteTip(t))}"` : ''}><span class="sym">${esc(t.symbol)}</span>${t.tf ? `<span class="tf">${esc(t.tf)}</span>` : ''}${tabQuoteHtml(t.q)}</span>`;
-  return `<span class="t">${esc(t.pinned ? 'Chart' : (t.title || pathOf(t.url)))}</span>`;
+  if (t.symbol) {
+    const l2 = t.q && t.q.px != null ? tabQuoteHtml(t.q) : '<span class="tq wait">…</span>';
+    return `<span class="t t2"${t.q ? ` title="${esc(tabQuoteTip(t))}"` : ''}><span class="l1"><span class="sym">${esc(t.symbol)}</span>${t.tf ? `<span class="tf">${esc(t.tf)}</span>` : ''}</span><span class="l2">${l2}</span></span>`;
+  }
+  return `<span class="t"><span class="nm">${esc(t.pinned ? 'Chart' : (t.title || pathOf(t.url)))}</span></span>`;
+}
+// When the tabs no longer fit, the strip fades at the edge that hides more, and a button shows how many there are and lists
+// them all (the mouse wheel and Ctrl+Tab still move along the strip).
+function markTabOverflow() {
+  const box = $('#tabs'), list = box && box.querySelector('.tablist');
+  if (!list) return;
+  const l = list.scrollLeft > 2, r = list.scrollLeft + list.clientWidth < list.scrollWidth - 2;
+  box.classList.toggle('over-l', l); box.classList.toggle('over-r', r);
 }
 // 2026-12-11: the tabs sit in their own strip that scrolls sideways (mouse wheel too) once they no longer fit, like a browser.
 // The + stays in view outside it, and the tab you are on is always scrolled into view.
@@ -1234,19 +1248,23 @@ function showActiveTab() {
   if (a < list.scrollLeft) list.scrollLeft = a;
   else if (b > list.scrollLeft + list.clientWidth) list.scrollLeft = b - list.clientWidth;
 }
-window.addEventListener('resize', showActiveTab);
+window.addEventListener('resize', () => { showActiveTab(); markTabOverflow(); });
 function renderTabs() {
   const el = $('#tabs');
   const prev = el.querySelector('.tablist');
   const keep = prev ? prev.scrollLeft : 0;
   el.innerHTML = '<div class="tablist">' + S.tabs.tabs.map(t => {
-    const lead = t.loading ? '<span class="spin"></span>' : (t.pinned || t.symbol != null ? JHIcon('chart') : '');
+    const lead = t.loading ? '<span class="spin"></span>' : JHIcon(t.pinned || t.symbol != null ? 'chart' : 'page');
     const tip = t.symbol ? `${t.symbol} chart${t.tf ? ' · ' + t.tf : ''}` : (t.title || '');
     return `<div class="tab ${t.id === S.tabs.active ? 'on' : ''} ${t.pinned ? 'pinned' : ''} ${t.failed || t.crashed ? 'failed' : ''}" data-tab="${esc(t.id)}" title="${esc(tip + '\n' + t.url)}" draggable="${t.pinned ? 'false' : 'true'}">` +
       `${lead}${tabLabel(t)}${t.pinned ? '' : `<button class="x" title="Close (Ctrl+W)">${X_ICON}</button>`}</div>`;
-  }).join('') + `</div><button class="newtab" id="newtab" title="New chart tab (Ctrl+T)">${JHIcon('plus')}</button>`;
-  el.querySelector('.tablist').scrollLeft = keep;
+  }).join('') + `</div><button class="newtab tab-ctl" id="newtab" title="New chart tab (Ctrl+T)">${JHIcon('plus')}</button>` +
+    `<button class="tabs-all tab-ctl" id="tabs-all" title="All open tabs">${S.tabs.tabs.length}<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>`;
+  const list = el.querySelector('.tablist');
+  list.scrollLeft = keep;
+  list.addEventListener('scroll', markTabOverflow, { passive: true });
   showActiveTab();
+  markTabOverflow();
   const t = activeTab();
   $('#back').disabled = !(t && t.canBack);
   $('#fwd').disabled = !(t && t.canForward);
@@ -1538,6 +1556,7 @@ document.addEventListener('click', (e) => {
     return;
   }
   if (tgt.closest('#newtab')) { jh.newChart(); return; }
+  if (tgt.closest('#tabs-all')) { if (jh.tabList) jh.tabList(); return; }
   const lay = tgt.closest('[data-layout]');
   if (lay) { jh.chartLayout(Number(lay.dataset.layout)); return; }
   if (tgt.closest('#chart-menu')) { jh.chartMenu(); return; }

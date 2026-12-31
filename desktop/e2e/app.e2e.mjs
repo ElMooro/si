@@ -2376,6 +2376,22 @@ try {
     return nv ? { tabs: document.querySelectorAll('#tabs .tab').length, nvda: seen(nv, lb) && nv.classList.contains('on'), plus: !!plus && seen(plus, box) } : null;
   }), 15000, 500);
   check('the tab strip shows the NVDA tab and the + button, in view', !!strip && strip.nvda && strip.plus, strip);
+  { // Khalid 2026-12-31: "the tools ... need to put somewhere else bcs they are taking some space in the tabs": the tab row holds
+    // only tabs; menu, back, forward, reload and search sit above the left menu, the chart layouts and chart tools in the bottom bar,
+    // and every chart tab shows its ticker, change and price in full.
+    const tb = await until(() => shell.evaluate(() => {
+      const r = (id) => { const e = document.getElementById(id); return e ? e.getBoundingClientRect() : null; };
+      const tabs = r('tabs'), side = r('sidebar'), box = r('toolbox'), stat = r('statusbar');
+      if (!tabs || !side || !box || !stat) return null;
+      const inTabs = ['menu-btn', 'back', 'fwd', 'reload', 'search-btn', 'layout-1', 'chart-menu'].filter(id => document.getElementById('tabs').contains(document.getElementById(id)));
+      const tools = ['menu-btn', 'back', 'fwd', 'reload', 'search-btn'].every(id => { const b = r(id); return b && b.width > 10 && b.right <= side.right + 1 && b.left >= 0; });
+      const chartBtns = ['layout-1', 'layout-2', 'layout-4', 'chart-menu'].every(id => { const b = r(id); return b && b.width > 10 && b.top >= stat.top - 1; });
+      const cut = [...document.querySelectorAll('#tabs .tab .t2 .l1, #tabs .tab .t2 .l2')].filter(e => e.scrollWidth > e.clientWidth + 1).length;
+      return { inTabs, tools, chartBtns, cut, tabsLeft: Math.round(tabs.left), sideRight: Math.round(side.right), wide: Math.round(tabs.width) };
+    }), 10000, 500);
+    check('the tab row holds only tabs: menu, back, forward, reload and search above the left menu, layouts and chart tools in the bottom bar, no tab text cut', !!tb && tb.inTabs.length === 0 && tb.tools && tb.chartBtns && tb.cut === 0 && tb.tabsLeft >= tb.sideRight - 2, tb);
+    await windowShot('01t-top-tabs');
+  }
   if (ct) {
     const ok = await until(() => T((t, id) => t.execInTab(id, "typeof window.jhSetLayout==='function' && typeof window.jhToggleIndicator==='function' ? 'yes' : ''"), ct.id), 90000, 1000);
     check('the NVDA chart tab is a full chart', ok === 'yes');

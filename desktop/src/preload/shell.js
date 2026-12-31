@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld('jh', {
   closeTab: (id) => ipcRenderer.send('tab:close', id),
   moveTab: (id, to) => ipcRenderer.send('tab:move', id, to),
   tabMenu: (id) => ipcRenderer.send('tab:menu', id),
+  tabList: () => ipcRenderer.send('tab:list'),
   back: () => ipcRenderer.send('nav:back'),
   forward: () => ipcRenderer.send('nav:forward'),
   reload: () => ipcRenderer.send('nav:reload'),
