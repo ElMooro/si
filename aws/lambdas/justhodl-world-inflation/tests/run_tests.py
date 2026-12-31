@@ -41,7 +41,7 @@ def test_row_real_rate_and_currency():
     br = doc["rows"][2]
     assert br["real"] == 5.0 and br["fx12"] == 25.0 and br["rising"], br
     de = [r for r in doc["rows"] if r["a"] == "DE"][0]
-    assert de["euro"] and de["fx12"] == 0.0 and de["rate"] is None
+    assert de["euro"] and de["fx12"] == 0.0 and de["rate"] == 2.0 and de["real"] == 0.0, de
     assert "real policy rate is +1.0" in doc["read"], doc["read"]
 
 

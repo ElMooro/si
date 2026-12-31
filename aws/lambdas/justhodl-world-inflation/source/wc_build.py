@@ -9,7 +9,10 @@ SPLIT = "2009-01"        # real-rate currency test looked at on 1996-2008, judge
 LONG_FROM = "1996-01"
 HOT = 5.0
 AHEAD = 12
-EURO = {"AT", "BE", "CY", "DE", "EE", "ES", "FI", "FR", "GR", "HR", "IE", "IT", "LT", "LU", "LV", "MT", "NL", "PT", "SI", "SK"}
+JOIN = {"AT": "1999-01", "BE": "1999-01", "DE": "1999-01", "ES": "1999-01", "FI": "1999-01", "FR": "1999-01", "IE": "1999-01", "IT": "1999-01", "LU": "1999-01",
+        "NL": "1999-01", "PT": "1999-01", "GR": "2001-01", "SI": "2007-01", "CY": "2008-01", "MT": "2008-01", "SK": "2009-01", "EE": "2011-01",
+        "LV": "2014-01", "LT": "2015-01", "HR": "2023-01", "BG": "2026-01"}     # the month each country took up the euro
+EURO = set(JOIN)
 FIRST = ("US", "XM")
 
 
@@ -129,11 +132,11 @@ def real_test(cpi, pol, fx):
     for m in months:
         pick = []
         for a, s in cpi.items():
-            if (a in EURO and m >= "1999-01") or (a == "XM" and m < "1999-01") or a == "US":
+            if (a in EURO and m >= JOIN[a]) or (a == "XM" and m < "1999-01") or a == "US":
                 continue
             v = s.get(m)
             r = (pol.get(a) or {}).get(m)
-            g = fx_change(fx, "XM" if a in EURO else a, madd(m, AHEAD), AHEAD)
+            g = fx_change(fx, "XM" if a in EURO and m >= JOIN[a] else a, madd(m, AHEAD), AHEAD)
             if v is None or r is None or g is None:
                 continue
             pick.append((r - v, g))
@@ -167,10 +170,10 @@ def years(cpi, pol):
     out = []
     for y in ys:
         m = y + "-12"
-        v = sorted(s[m] for a, s in cpi.items() if m in s and not (a in EURO and y >= "1999"))
+        v = sorted(s[m] for a, s in cpi.items() if m in s and not (a in EURO and m >= JOIN[a]))
         if len(v) < 10:
             continue
-        reals = [pol[a][m] - cpi[a][m] for a in cpi if m in cpi[a] and m in (pol.get(a) or {}) and not (a in EURO and y >= "1999")]
+        reals = [pol[a][m] - cpi[a][m] for a in cpi if m in cpi[a] and m in (pol.get(a) or {}) and not (a in EURO and m >= JOIN[a])]
         out.append({"y": int(y), "n": len(v), "mid": round(v[len(v) // 2], 2), "hot": round(100.0 * sum(1 for x in v if x > HOT) / len(v)),
                     "neg_real": round(100.0 * sum(1 for x in reals if x < 0) / len(reals)) if reals else None})
     return out
@@ -208,7 +211,18 @@ def read_line(rows):
     return s
 
 
+def with_ecb(pol):
+    """euro members carry the ECB's rate from the month they took up the euro (the BIS lists it under the euro area only)"""
+    out = dict(pol)
+    for a, j in JOIN.items():
+        xm = {m: v for m, v in (pol.get("XM") or {}).items() if m >= j}
+        out[a] = dict(sorted({**{m: v for m, v in (pol.get(a) or {}).items() if m < j}, **xm}.items()))
+    return out
+
+
 def build(cpi, names, pol, fx, today):
+    test = real_test(cpi, pol, fx)
+    pol = with_ecb(pol)
     rows = [x for x in (row(a, names.get(a, a), cpi, pol, fx) for a in cpi) if x]
     first = [r for r in rows if r["a"] in FIRST]
     first.sort(key=lambda r: FIRST.index(r["a"]))
@@ -217,6 +231,6 @@ def build(cpi, names, pol, fx, today):
     lines = {r["a"]: {"cpi": pack(cpi[r["a"]]), "rate": pack({k: v for k, v in (pol.get(r["a"]) or {}).items()}),
                       "real": pack({m: round((pol.get(r["a"]) or {})[m] - v, 2) for m, v in cpi[r["a"]].items() if m in (pol.get(r["a"]) or {})})} for r in rows}
     newest = max((r["m"] for r in rows), default=None)
-    return {"today": today.isoformat(), "newest": newest, "rows": rows, "lines": lines, "years": years(cpi, pol), "test": real_test(cpi, pol, fx),
+    return {"today": today.isoformat(), "newest": newest, "rows": rows, "lines": lines, "years": years(cpi, pol), "test": test,
             "read": read_line(rows), "counts": {"areas": len(rows), "with_rate": sum(1 for r in rows if r["rate"] is not None)},
             "rules": {"hot": HOT, "split": SPLIT, "long_from": LONG_FROM}}

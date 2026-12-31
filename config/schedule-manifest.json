@@ -17010,6 +17010,21 @@
      "path": null
     }
    ]
+  },
+  {
+   "expr": "cron(30 7 * * ? *)",
+   "group": "default",
+   "kind": "scheduler",
+   "name": "justhodl-world-inflation-daily",
+   "state": "ENABLED",
+   "timezone": "UTC",
+   "targets": [
+    {
+     "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-world-inflation",
+     "input": "{}",
+     "path": null
+    }
+   ]
   }
  ]
 }
