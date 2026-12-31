@@ -26,7 +26,7 @@ import ns_build as B
 import ns_core as N
 import ns_read as R
 
-VERSION = "1.2.12"   # 1.2.12: a Singapore table can be found by its title (its composite leading index changes number with its base year); 1.2.11: a Taiwan index of 0 (a month not yet published) is left out; 1.2.10: Taiwan industrial production table (all industry, manufacturing); 1.2.9: bceao_cu tries the newest bulletin folders first and any page holding the table; 1.2.8: reader bceao_cu (BCEAO bulletin table 7.3, PDF read with the pypdf copy kept here); 1.2.7: readers nbp (National Bank of Poland rates), boe (Bank of England database), csd (Hong Kong C&SD API), Taiwan import and export price tables; 1.2.6: reader csvlink (a CSV whose address changes each release), publisher ns-uk-insolvency
+VERSION = "1.2.13"   # 1.2.12, 1.2.13: a Singapore table can be found by its title (its composite leading index changes number with its base year); 1.2.11: a Taiwan index of 0 (a month not yet published) is left out; 1.2.10: Taiwan industrial production table (all industry, manufacturing); 1.2.9: bceao_cu tries the newest bulletin folders first and any page holding the table; 1.2.8: reader bceao_cu (BCEAO bulletin table 7.3, PDF read with the pypdf copy kept here); 1.2.7: readers nbp (National Bank of Poland rates), boe (Bank of England database), csd (Hong Kong C&SD API), Taiwan import and export price tables; 1.2.6: reader csvlink (a CSV whose address changes each release), publisher ns-uk-insolvency
 # 1.2.5
 BUCKET = os.environ.get("BUCKET", "justhodl-dashboard-live")
 PREFIX = os.environ.get("NS_PREFIX", "data/warm/natstats/")

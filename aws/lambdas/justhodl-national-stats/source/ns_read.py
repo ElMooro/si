@@ -382,18 +382,28 @@ def _step(obs):
 
 
 def singstat_find(net, e):
-    """Singapore's office gives a table a new number when it changes the base year.  e["find"] = the words to look for, e["re"] = what the title must
-    say: every table that fits is read and the one whose figures run furthest is kept, under the plan's own steady number e["t"]."""
-    d = net.json("https://tablebuilder.singstat.gov.sg/api/table/resourceid?keyword=%s&searchOption=title" % urllib.parse.quote(e["find"]))
-    found = [(str(r["id"]), N.clean(r["title"])) for r in ((d.get("Data") or {}).get("records") or []) if r.get("id") and re.search(e["re"], str(r.get("title")), re.I)]
-    best = []
-    for i, _ in found[:6]:
-        rows = singstat(net, {"t": i, "c": e["c"], "n": e.get("n")})
-        if rows and (not best or max(s["obs"][-1][0] for s in rows) > max(s["obs"][-1][0] for s in best)):
-            best = [dict(s, id=e["t"] + "." + s["id"].split(".", 1)[-1]) for s in rows]
+    """Singapore's office gives a table a new number when it changes the base year or puts two tables together.  e["find"] = the words to look for,
+    e["re"] = what the title must say, e["row"] = what the row must say when the table holds more than that: every table that fits is read and the
+    one whose figures run furthest is kept, under the plan's own steady number e["t"]."""
+    seen = {}
+    for w in e["find"]:
+        d = net.json("https://tablebuilder.singstat.gov.sg/api/table/resourceid?keyword=%s&searchOption=all" % urllib.parse.quote(w))
+        for r in (d.get("Data") or {}).get("records") or []:
+            if r.get("id"):
+                seen[str(r["id"])] = N.clean(r.get("title"))
+    fits = [i for i, t in seen.items() if re.search(e["re"], t, re.I)]
+    best, end = [], []
+    for i in fits[:6]:
+        rows = singstat(net, {"t": i, "c": e["c"]})
+        rows = [s for s in rows if len(rows) == 1 or re.search(e["row"], s["name"].rsplit(", ", 1)[-1], re.I)]
+        end.append([i, rows[0]["obs"][-1][0] if rows else None])
+        if rows and (not best or rows[0]["obs"][-1][0] > best[0]["obs"][-1][0]):
+            best = rows[:1]
     if not best:
-        raise RuntimeError("no table fits: %s" % found[:6])
-    return best[:e.get("max", 3000)]
+        raise RuntimeError("no table fits: %s of %d %s" % (end, len(seen), [i + " " + t[:40] for i, t in seen.items() if re.search("leading|composite", t, re.I)][:6]))
+    if (date.today() - date.fromisoformat(best[0]["obs"][-1][0])).days > 400:
+        raise RuntimeError("the newest figure is old: %s" % end)
+    return [dict(best[0], id=e["t"] + ".1", name=e["n"])]
 
 
 def singstat(net, e):
