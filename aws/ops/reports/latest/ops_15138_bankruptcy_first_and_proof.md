@@ -1,0 +1,132 @@
+- `03:44:07` not deployed yet (ResourceNotFoundException)
+- `03:44:27` not deployed yet (ResourceNotFoundException)
+**Status:** failure  
+**Duration:** 2481.2s  
+**Finished:** 2026-12-31T04:25:27+00:00  
+
+## Error
+
+```
+SystemExit: 1
+```
+
+## Log
+- `03:44:47` not deployed yet (ResourceNotFoundException)
+- `03:45:07` not deployed yet (ResourceNotFoundException)
+- `03:45:27` not deployed yet (ResourceNotFoundException)
+- `03:45:47` not deployed yet (ResourceNotFoundException)
+- `03:46:07` not deployed yet (ResourceNotFoundException)
+- `03:46:28` not deployed yet (ResourceNotFoundException)
+- `03:46:48` not deployed yet (ResourceNotFoundException)
+- `03:47:08` not deployed yet (ResourceNotFoundException)
+- `03:47:28` not deployed yet (ResourceNotFoundException)
+- `03:47:48` not deployed yet (ResourceNotFoundException)
+- `03:48:08` not deployed yet (ResourceNotFoundException)
+- `03:48:28` not deployed yet (ResourceNotFoundException)
+- `03:48:48` not deployed yet (ResourceNotFoundException)
+- `03:49:08` not deployed yet (ResourceNotFoundException)
+- `03:49:28` not deployed yet (ResourceNotFoundException)
+- `03:49:48` not deployed yet (ResourceNotFoundException)
+- `03:50:08` not deployed yet (ResourceNotFoundException)
+- `03:50:29` not deployed yet (ResourceNotFoundException)
+- `03:50:49` not deployed yet (ResourceNotFoundException)
+- `03:51:09` not deployed yet (ResourceNotFoundException)
+- `03:51:29` not deployed yet (ResourceNotFoundException)
+- `03:51:49` not deployed yet (ResourceNotFoundException)
+- `03:52:09` not deployed yet (ResourceNotFoundException)
+- `03:52:29` not deployed yet (ResourceNotFoundException)
+- `03:52:49` not deployed yet (ResourceNotFoundException)
+- `03:53:09` not deployed yet (ResourceNotFoundException)
+- `03:53:29` not deployed yet (ResourceNotFoundException)
+- `03:53:49` not deployed yet (ResourceNotFoundException)
+- `03:54:09` not deployed yet (ResourceNotFoundException)
+- `03:54:29` not deployed yet (ResourceNotFoundException)
+- `03:54:50` not deployed yet (ResourceNotFoundException)
+- `03:55:10` not deployed yet (ResourceNotFoundException)
+- `03:55:30` not deployed yet (ResourceNotFoundException)
+- `03:55:50` not deployed yet (ResourceNotFoundException)
+- `03:56:10` not deployed yet (ResourceNotFoundException)
+- `03:56:30` not deployed yet (ResourceNotFoundException)
+- `03:56:50` not deployed yet (ResourceNotFoundException)
+- `03:57:10` not deployed yet (ResourceNotFoundException)
+- `03:57:30` not deployed yet (ResourceNotFoundException)
+- `03:57:50` not deployed yet (ResourceNotFoundException)
+- `03:58:10` not deployed yet (ResourceNotFoundException)
+- `03:58:30` not deployed yet (ResourceNotFoundException)
+- `03:58:51` not deployed yet (ResourceNotFoundException)
+- `03:59:11` not deployed yet (ResourceNotFoundException)
+- `03:59:31` not deployed yet (ResourceNotFoundException)
+- `03:59:51` not deployed yet (ResourceNotFoundException)
+- `04:00:11` not deployed yet (ResourceNotFoundException)
+- `04:00:31` not deployed yet (ResourceNotFoundException)
+- `04:00:51` not deployed yet (ResourceNotFoundException)
+- `04:01:11` not deployed yet (ResourceNotFoundException)
+- `04:01:31` not deployed yet (ResourceNotFoundException)
+- `04:01:51` not deployed yet (ResourceNotFoundException)
+- `04:02:11` not deployed yet (ResourceNotFoundException)
+- `04:02:32` not deployed yet (ResourceNotFoundException)
+- `04:02:52` not deployed yet (ResourceNotFoundException)
+- `04:03:12` not deployed yet (ResourceNotFoundException)
+- `04:03:32` not deployed yet (ResourceNotFoundException)
+- `04:03:52` not deployed yet (ResourceNotFoundException)
+- `04:04:12` not deployed yet (ResourceNotFoundException)
+- `04:04:32` not deployed yet (ResourceNotFoundException)
+- `04:04:52` not deployed yet (ResourceNotFoundException)
+- `04:05:12` not deployed yet (ResourceNotFoundException)
+- `04:05:32` not deployed yet (ResourceNotFoundException)
+- `04:05:52` not deployed yet (ResourceNotFoundException)
+- `04:06:12` not deployed yet (ResourceNotFoundException)
+- `04:06:33` not deployed yet (ResourceNotFoundException)
+- `04:06:53` not deployed yet (ResourceNotFoundException)
+- `04:07:13` not deployed yet (ResourceNotFoundException)
+- `04:07:33` not deployed yet (ResourceNotFoundException)
+- `04:07:53` not deployed yet (ResourceNotFoundException)
+- `04:08:13` not deployed yet (ResourceNotFoundException)
+- `04:08:33` not deployed yet (ResourceNotFoundException)
+- `04:08:53` not deployed yet (ResourceNotFoundException)
+- `04:09:13` not deployed yet (ResourceNotFoundException)
+- `04:09:33` not deployed yet (ResourceNotFoundException)
+- `04:09:53` not deployed yet (ResourceNotFoundException)
+- `04:10:14` not deployed yet (ResourceNotFoundException)
+- `04:10:34` not deployed yet (ResourceNotFoundException)
+- `04:10:54` not deployed yet (ResourceNotFoundException)
+- `04:11:14` not deployed yet (ResourceNotFoundException)
+- `04:11:34` not deployed yet (ResourceNotFoundException)
+- `04:11:54` not deployed yet (ResourceNotFoundException)
+- `04:12:14` not deployed yet (ResourceNotFoundException)
+- `04:12:34` not deployed yet (ResourceNotFoundException)
+- `04:12:54` not deployed yet (ResourceNotFoundException)
+- `04:13:14` not deployed yet (ResourceNotFoundException)
+- `04:13:34` not deployed yet (ResourceNotFoundException)
+- `04:13:54` not deployed yet (ResourceNotFoundException)
+- `04:14:15` not deployed yet (ResourceNotFoundException)
+- `04:14:35` not deployed yet (ResourceNotFoundException)
+- `04:14:55` not deployed yet (ResourceNotFoundException)
+- `04:15:15` not deployed yet (ResourceNotFoundException)
+- `04:15:35` not deployed yet (ResourceNotFoundException)
+- `04:15:55` not deployed yet (ResourceNotFoundException)
+- `04:16:15` not deployed yet (ResourceNotFoundException)
+- `04:16:35` not deployed yet (ResourceNotFoundException)
+- `04:16:55` not deployed yet (ResourceNotFoundException)
+- `04:17:15` not deployed yet (ResourceNotFoundException)
+- `04:17:35` not deployed yet (ResourceNotFoundException)
+- `04:17:56` not deployed yet (ResourceNotFoundException)
+- `04:18:16` not deployed yet (ResourceNotFoundException)
+- `04:18:36` not deployed yet (ResourceNotFoundException)
+- `04:18:56` not deployed yet (ResourceNotFoundException)
+- `04:19:16` not deployed yet (ResourceNotFoundException)
+- `04:19:36` not deployed yet (ResourceNotFoundException)
+- `04:25:27` log: asked 268 months, 3441 filings in all, errors [], 310 s
+- `04:25:27` log: wrote 4186 bytes; 45 public companies told the SEC they filed for bankruptcy in the 12 months to 2026-12, +2% on a year. Most: Biotech and drugs (11). Newest: CID Holdco, Inc. on 2026-12-28.
+- `04:25:27` log: REPORT RequestId: 44278e14-eb37-42b8-9935-ef65f9534c3d	Duration: 310648.58 ms	Billed Duration: 310794 ms	Memory Size: 512 MB	Max Memory Used: 105 MB	Init Duration: 144.95 ms	
+- `04:25:27` run in 311 s: {"engine": "justhodl-bankruptcy-monitor", "version": "1.0.0", "at": "2026-12-31T04:20:18+00:00", "stamp": "6ec00909034fc56a", "doc_bytes": 4186, "newest": "2026-12-28", "elapsed_seconds": 310.6, "ok": true}
+- `04:25:27` read: 45 public companies told the SEC they filed for bankruptcy in the 12 months to 2026-12, +2% on a year. Most: Biotech and drugs (11). Newest: CID Holdco, Inc. on 2026-12-28.
+- `04:25:27` newest 2026-12-28 counts {'filings': 3441, 'cases': 1936}
+- `04:25:27` recent {"d": "2026-12-28", "n": "CID Holdco, Inc.", "t": "DAIC", "sec": "Technology", "st": "NV", "adsh": "0001213900-26-132781", "cik": "2033770"}
+- `04:25:27` recent {"d": "2026-12-23", "n": "Amaze Holdings, Inc.", "t": "AMZE", "sec": "Retail and restaurants", "st": "CA", "adsh": "0001493152-26-057943", "cik": "1880343"}
+- `04:25:27` recent {"d": "2026-12-17", "n": "Optimum Communications, Inc.", "t": "OPTU", "sec": "Media and telecom", "st": "NY", "adsh": "0001213900-26-130300", "cik": "1702780"}
+- `04:25:27` recent {"d": "2026-12-11", "n": "Kartoon Studios, Inc.", "t": "TOON", "sec": "Media and telecom", "st": "CA", "adsh": "0001683168-26-009450", "cik": "1355848"}
+- `04:25:27` recent {"d": "2026-12-10", "n": "LiveWire Group, Inc.", "t": "LVWR", "sec": "Industrials", "st": "WI", "adsh": "0001898795-26-000141", "cik": "1898795"}
+- `04:25:27` years [{'y': 2004, 'n': 88}, {'y': 2005, 'n': 189}, {'y': 2006, 'n': 134}, {'y': 2007, 'n': 114}, {'y': 2008, 'n': 138}, {'y': 2009, 'n': 210}, {'y': 2010, 'n': 92}, {'y': 2011, 'n': 81}, {'y': 2012, 'n': 69}, {'y': 2013, 'n': 72}, {'y': 2014, 'n': 44}, {'y': 2015, 'n': 57}, {'y': 2016, 'n': 96}, {'y': 2017, 'n': 59}, {'y': 2018, 'n': 47}, {'y': 2019, 'n': 57}, {'y': 2020, 'n': 88}, {'y': 2021, 'n': 18}, {'y': 2022, 'n': 27}, {'y': 2023, 'n': 87}, {'y': 2024, 'n': 80}, {'y': 2025, 'n': 44}, {'y': 2026, 'n': 45}] sectors [{'sec': 'Biotech and drugs', 'n': 11, 'prev': 9}, {'sec': 'Retail and restaurants', 'n': 8, 'prev': 2}, {'sec': 'Real estate and finance', 'n': 5, 'prev': 2}, {'sec': 'Media and telecom', 'n': 4, 'prev': 0}, {'sec': 'Technology', 'n': 3, 'prev': 8}] errors []
+- `04:25:27` test {"early": {"from": "2006-12", "to": "2014-12", "on": 19, "on_hit": 37, "off": 78, "off_hit": 32}, "late": {"from": "2015-01", "to": "2025-12", "on": 53, "on_hit": 2, "off": 79, "off_hit": 33}, "verdict": "no edge", "rule": {"rise": 25.0, "fall": 10.0, "split": "2015-01"}}
+- `04:25:27` ✗ bankruptcy monitor read back: 1936 cases, 19 recent, newest 2026-12-28
