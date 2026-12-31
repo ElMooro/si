@@ -10,6 +10,9 @@ Hyperliquid's funding for the weeks Binance's monthly files don't cover yet, the
   data/crypto-strategies/curves.json   growth of $1 by rule
   data/crypto-together.json            correlation, beta, bad weeks
   data/crypto-seasons.json             months, weekdays, halvings, falls
+  data/crypto-dominance.json           Bitcoin and stablecoin dominance, altseason, tested
+  data/crypto-miners-desk.json         miners' income, giving up, what the listed ones hold, tested
+  data/crypto-transfers.json           coins moved into exchanges, huge days, tested
 """
 from __future__ import annotations
 
@@ -23,6 +26,7 @@ import urllib.request
 import cs_bank as K
 import cs_build as U
 import cs_core as C
+import cs_signals as S
 
 ENGINE, VERSION = "justhodl-crypto-strategies", "1.0.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
@@ -79,6 +83,61 @@ def hyper_funding(since, notes):
     return {d: sum(v) / len(v) for d, v in acc.items()}
 
 
+CAPS = ("btc", "ltc", "xrp", "doge", "dash", "eth", "xmr", "etc", "bch", "xlm", "zec", "ada", "xem", "neo", "bsv", "trx", "bnb", "dgb", "vtc", "dcr")
+HOLD = "crypto-lab-bank/v1/miners-hold.json.gz"
+
+
+def biggest(notes, day):
+    """the ten largest Bitcoin transactions of a day (Blockchair's public address); who sent them is not known"""
+    try:
+        u = "https://api.blockchair.com/bitcoin/transactions?q=time(%s),is_coinbase(false)&s=output_total(desc)&limit=10" % day
+        with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": K.UA}), timeout=40) as r:
+            d = json.loads(r.read())["data"]
+        return {"day": day, "rows": [[x["time"][:16], round(x["output_total"] / 1e8), round(x["output_total_usd"]), x["input_count"], x["output_count"]] for x in d]}
+    except Exception as e:  # noqa: BLE001
+        notes.append("the largest transactions did not load (%s)" % type(e).__name__)
+        return None
+
+
+def signals(client, days, btc, px, picks_run, B, now, notes, dry):
+    """dominance and altseason, miners, transfers into exchanges"""
+    h = load(client, "data/alts-vs-btc/history.json")["s"]
+
+    def ser(k):
+        x = h.get(k)
+        if not x:
+            return None
+        rows = [r for r in (x.get("w") or []) if r[1] is not None]
+        if x.get("d0"):
+            a = date.fromisoformat(x["d0"])
+            rows += [[(a + timedelta(i)).isoformat(), v] for i, v in enumerate(x.get("d") or []) if v is not None]
+        return C.fill(rows, days)
+    hist = {k: ser(k) for k in ("btc.d", "eth.d", "stable.d", "usdt.d", "usdc.d", "others.d", "breadth.90d.50")}
+    caps = {}
+    for k in CAPS:
+        try:
+            c = load(client, CM % k)["m"].get("CapMrktCurUSD")
+            if c:
+                caps[k] = C.fill(c, days)
+        except Exception:  # noqa: BLE001
+            pass
+    G, i0 = picks_run
+    dom = S.dominance_doc(days, hist, caps, B, G[("field", 0)], i0, px["BTC"])
+
+    def m(d, k):
+        return C.fill(d.get(k) or [], days)
+    try:
+        old = load(client, HOLD)
+    except Exception:  # noqa: BLE001
+        old = {}
+    mine, hold = S.miners_doc(days, {"hash": m(btc, "HashRate"), "iss_usd": m(btc, "IssTotUSD"), "iss_ntv": m(btc, "IssTotNtv"), "fee_ntv": m(btc, "FeeTotNtv")}, px["BTC"], load(client, "data/crypto-treasuries.json"), old, now.date().isoformat())
+    if not dry:
+        put(client, HOLD, hold, private=True)
+    eth = load(client, CM % "eth")["m"]
+    tra = S.transfers_doc(days, {a: {"in": m(d, "FlowInExNtv"), "out": m(d, "FlowOutExNtv"), "held": m(d, "SplyExNtv"), "supply": m(d, "SplyCur"), "px": px[a]} for a, d in (("BTC", btc), ("ETH", eth)) if a in px}, biggest(notes, days[-1]))
+    return dom, mine, tra
+
+
 def run(event=None, context=None, log=print):
     event = event or {}
     t0 = time.time()
@@ -124,7 +183,7 @@ def run(event=None, context=None, log=print):
     doc, curves, R = U.rules_doc(days, px, x, spy, gold, bills)
     U.vote(doc)
     log("rules %.0f s" % (time.time() - t0))
-    doc["picks"], pcurves, B = U.picks_doc(bank, skip, px["BTC"], days, log)
+    doc["picks"], pcurves, B, picks_run = U.picks_doc(bank, skip, px["BTC"], days, log)
     log("picks %.0f s" % (time.time() - t0))
     coins = [k for k, _ in B.field(B.n - 1, 25)]
     if "BTC" in coins:
@@ -140,15 +199,19 @@ def run(event=None, context=None, log=print):
         assets["eth"] = ("Ether", px["ETH"])
     tog = U.together_doc(days, assets, coins, B)
     sea = U.seasons_doc(days, {k: v for k, v in (("btc", assets["btc"]), ("eth", assets.get("eth")), ("spy", ("S&P 500", spy)), ("gold", assets.get("gold"))) if v})
+    dom, mine, tra = signals(client, days, btc, px, picks_run, B, now, notes, event.get("dry"))
+    log("signals %.0f s" % (time.time() - t0))
     gen = now.isoformat(timespec="seconds")
     head = {"engine": ENGINE, "version": VERSION, "generated_at": gen, "credit": CREDIT, "notes": notes, "spx_day": spx_day}
     doc.update(head, names=names, inputs={"mvrv": x["mvrv"][-1], "fear_greed": (x.get("fg") or [None])[-1], "funding": f7[-1], "stable": x["stable"][-1]})
     curves = dict(head, rules=curves, picks=pcurves)
     tog.update(head)
-    sea.update(head)
+    for q in (sea, dom, mine, tra):
+        q.update(head)
     if event.get("dry"):
-        return {"doc": doc, "curves": curves, "together": tog, "seasons": sea, "seconds": round(time.time() - t0)}
-    size = [put(client, k, v) for k, v in (("data/crypto-strategies.json", doc), ("data/crypto-strategies/curves.json", curves), ("data/crypto-together.json", tog), ("data/crypto-seasons.json", sea))]
+        return {"doc": doc, "curves": curves, "together": tog, "seasons": sea, "dominance": dom, "miners": mine, "transfers": tra, "seconds": round(time.time() - t0)}
+    size = [put(client, k, v) for k, v in (("data/crypto-strategies.json", doc), ("data/crypto-strategies/curves.json", curves), ("data/crypto-together.json", tog), ("data/crypto-seasons.json", sea),
+                                             ("data/crypto-dominance.json", dom), ("data/crypto-miners-desk.json", mine), ("data/crypto-transfers.json", tra))]
     log("wrote %s bytes, %.0f s" % (size, time.time() - t0))
     return {"ok": True, "as_of": last, "read": doc["read"], "bytes": size, "seconds": round(time.time() - t0), "notes": notes}
 

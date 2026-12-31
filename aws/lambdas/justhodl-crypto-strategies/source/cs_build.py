@@ -21,7 +21,7 @@ NAMES = {   # id: (name, group, what it does in plain words)
     "three": ("Three speeds", "momentum", "A third in for each of: up over 4 weeks, 3 months, a year."),
     "vol40": ("Hold less when it swings more", "size", "Sized so that the holding swings about 40% a year, never more than all in."),
     "trendvol": ("200-day average, sized by swings", "size", "Above the 200-day average, and sized to swing about 40% a year."),
-    "trendvol20": ("The same, half the swings", "size", "Above the 200-day average, and sized to swing about 20% a year, close to a stock fund."),
+    "trendvol20": ("200-day average, half those swings", "size", "Above the 200-day average, and sized to swing about 20% a year, close to a stock fund."),
     "threevol": ("Three speeds, sized by swings", "size", "The three speeds, and sized to swing about 40% a year."),
     "mvrv": ("Cheap and dear on what holders paid", "value", "Buys when the price is under what the average coin was last moved at, sells at 3.5 times it (MVRV)."),
     "mvrvrank": ("More when cheap, less when dear", "value", "Holds more the lower MVRV stands in its own past."),
@@ -63,6 +63,8 @@ def rules_doc(days, px, x, spy, gold, cash):
         g, _, _ = C.play(R[k], rs, cs, days, i0, len(days) - 1)
         curves[k] = C.weekly(g, days, i0)
         r["years"] = C.years(R[k], rs, cs, days, i0)
+        pe, pl = (r.get("early") or {}).get("p"), (r.get("late") or {}).get("p")
+        r["sure"] = bool(r["verdict"] in ("more", "calmer") and pe is not None and pl is not None and pe <= 0.05 and pl <= 0.05)
         nm = NAMES[k]
         r.update({"id": k, "name": nm[0], "group": nm[1], "what": nm[2]})
         if k in LATER:
@@ -98,7 +100,7 @@ def rules_doc(days, px, x, spy, gold, cash):
                     "late": {z: (v.get("late") or {}).get(z) for z in ("ann", "worst", "gain_per_fall")}} for k, v in t.items()}}
     mix = C.mixes(spy, ps, gold if gold and gold[start] else None, cash, days, start, R["ma200"], SPLIT) if spy and spy[start] else []
     return {"hold": T["hold"], "rules": rows, "bench": bench, "other": other, "mixes": mix, "split": SPLIT, "from": days[start], "as_of": days[-1], "price": round(ps[-1], 2),
-            "tested": len(rows)}, curves, R
+            "tested": len(rows), "sure": [r["id"] for r in rows if r["sure"]]}, curves, R
 
 
 def vote(doc):
@@ -151,7 +153,7 @@ def picks_doc(bank, skip, btc_full, all_days, log=print):
             since.append(x["c"][-1] / x["c"][0] - 1)
     return {"from": bd[i0], "split": "2023-01-01", "as_of": bd[-1], "coins": len(B.c), "gone": gone, "trading": len(alive), "btc": base, "rules": rows, "today": P.today(B),
             "spread": {"n": n, "rules": tally}, "lost_since_listing": {"n": len(since), "lost": sum(1 for v in since if v < 0), "lost90": sum(1 for v in since if v < -0.9), "middle": round(P.med(since), 4)},
-            "brake_on": not brake[-1]}, curves, B
+            "brake_on": not brake[-1]}, curves, B, (G, i0)
 
 
 # ---- how coins move together ----
@@ -326,7 +328,7 @@ def seasons_doc(days, assets, btc_from="2011-01"):
         i = days.index(h)
         end = days.index(hs[a + 1]) if a + 1 < 4 else len(days) - 1
         seg = ps[i:end + 1]
-        k = max(range(len(seg)), key=lambda q: seg[q])
+        k = max(range(min(len(seg), 800)), key=lambda q: seg[q])   # the top of the cycle, not the next one's early run
         k2 = min(range(k, len(seg)), key=lambda q: seg[q])
         cyc.append({"halving": h, "price": round(ps[i], 2), "top_day": k, "top": days[i + k], "top_x": round(seg[k] / seg[0], 2), "low_day": k2, "low": days[i + k2], "low_fall": round(seg[k2] / seg[k] - 1, 3),
                     "line": [[q, float("%.4g" % (seg[q] / seg[0]))] for q in range(0, len(seg), 7)], "running": a == 3})

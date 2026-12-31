@@ -26,8 +26,8 @@ MONEY = set("""USDC BUSD TUSD USDP PAX USDS USDSB DAI FDUSD UST USTC USDE SUSD U
 VAI DAI PAXG XAUT WBTC WBETH BETH BNSOL STETH WSTETH CBBTC BTCB WETH BFUSD U USDQ EURT MXN ARS COP CZK JPY PLN RON KRW USDX LDUSDT""".split())
 LEV = re.compile(r"(UP|DOWN|BULL|BEAR)$")
 LEV_OK = {"JUP", "SYRUP", "PUMP", "SUP", "UP"}
-COIN_B = {"BNB", "ARB", "SHIB", "CKB", "BTTB", "ONDOB", "GMB"}   # Binance names a tokenised share <ticker>B since late 2026: those are stocks, not coins
-B_FROM = date(2026, 9, 1)
+COIN_B = {"BNB", "ARB", "SHIB", "CKB", "BTTB", "ONDOB", "GMB"}   # Binance names a tokenised share <ticker>B since 2026: those are stocks, not coins
+B_FROM = date(2026, 1, 1)
 
 
 def get(url, tries=4, timeout=60):

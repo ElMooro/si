@@ -267,7 +267,7 @@ def judge(e, l, he, hl, pe, pl):
     more = e["ann"] >= he["ann"] and l["ann"] >= hl["ann"] and e["worst"] > he["worst"] and l["worst"] > hl["worst"]
     gp = lambda s: s["gain_per_fall"] if s["gain_per_fall"] is not None else 99  # noqa: E731
     a, b = gp(e) > gp(he) * 1.1, gp(l) > gp(hl) * 1.1
-    sh = e["sharpe"] > he["sharpe"] and l["sharpe"] > hl["sharpe"]
+    sh = (e["sharpe"] or 0) > (he["sharpe"] or 0) and (l["sharpe"] or 0) > (hl["sharpe"] or 0)
     if more:
         return "more"
     if a and b and sh:
