@@ -36,7 +36,8 @@ test('every window of the box exists in the engine, once, and is drawn by this f
     assert.ok(new RegExp('\\{id:"' + id + '",n:"[^"]+",on:0,cat:"S&P 500",k:"spxb"').test(eng), id);
     const f = S.def(id);
     assert.ok(f.what && f.src && f.every && f.need.length && Math.abs(f.bad) === 1, id);
-    assert.ok(S.record[id] && ['none', 'hint', 'held', 'short'].includes(S.record[id].v), id);
+    if (!f.lite) assert.ok(S.record[id] && ['none', 'hint', 'held', 'short'].includes(S.record[id].v), id);
+    else assert.deepStrictEqual(f.need, ['dr', 'dg.' + id], id);      // its record comes with the day's summary
   }
   for (const id of inBox.filter((x) => !S.ids.includes(x))) assert.ok(eng.includes('{id:"' + id + '"'), id + ' was already on the chart');
   for (const id of ['xeps', 'spccc', 'spfci', 'spfail']) assert.ok(inBox.includes(id));     // the ones he named
@@ -159,4 +160,59 @@ test('color tags: red tagged ones stand on top of the drop box, then yellow, gre
   ['spcape', 'spab', 'xeps', 'spccc', 'spfail'].forEach((id) => T.set(id, ''));
   assert.deepEqual(rows(html()), [...all]);
   assert.deepEqual(T.list().map((x) => x.id), ['kh-three']);
+});
+
+/* the professionals' direction gauges (Dec 31 2026): a day's summary for the list, one file a gauge for its window */
+const Q = (a, b, v) => ({ v, q: { '1m': [a, b, .1, .1, 1.5, 1, 9, 'none'], '3m': [a, b, .1, .1, 4, 3, 9, v], '6m': [a, b, .1, .1, 8.8, 6.2, 9, 'none'], '12m': [a, b, .1, .1, 15, 13, 9, 'none'], fall: [69.4, 68.8, .01, .05, 45.8, 21.4, 5, 'none'] } });
+const D0 = 14000, G = Array.from({ length: 2000 }, () => 1), V = Array.from({ length: 2001 }, (_, i) => i / 10);
+const DR = { best: ['spsemi', 'spab5'], tried: 560, hold: [6.8, 13.7], beat: ['spcuts'], gauges: { spsemi: { t: D0 + 2000, v: 200, a: 163.5, f: D0, n: 2001, up: 1, h: 99.9 }, spoil: { t: D0 + 2000, v: 200, a: 163.5, f: D0, n: 2001, up: -1, h: .1 }, spads: { t: D0, v: 1, f: D0, up: 1, h: 50, r: 1 } },
+  score: { spsemi: { ...Q(54, 55, 'held'), c: [5.3, 13.2] }, spoil: Q(58, 58, 'held'), spab5: Q(52, 46, 'held'), spads: Q(60, 54, 'none'), spcape: Q(50, 48, 'none') } };
+
+test('the best tested stand first, each only once, and the list reads the summary alone', () => {
+  S._set({ dr: DR });
+  const g = S.shown();
+  assert.strictEqual(g[0][0], 'Best tested for direction');
+  assert.deepStrictEqual(g[0][1], ['spsemi', 'spab5']);
+  const all = g.flatMap((x) => x[1]);
+  assert.strictEqual(new Set(all).size, all.length);
+  assert.strictEqual(all.length, S.groups.flatMap((x) => x[1]).length);
+  const h = S.menuHtml(), row = (id) => h.slice(h.indexOf("data-row='" + id + "'"), h.indexOf('</button>', h.indexOf("data-row='" + id + "'")));
+  assert.ok(h.indexOf('Best tested for direction') < h.indexOf('Company profits'));
+  assert.match(row('spsemi'), /class='v cool'>200%/);                       // hopeful side: green
+  assert.match(row('spoil'), /class='v hot'>200%/);                         // a high oil price is the cautious side: red
+  assert.match(row('spsemi'), /6 months 54 \/ 55, falls 69 \/ 69/);
+  assert.match(h, /560 questions, 3 held up/);
+  assert.match(h, /only 1 of them \(Central banks cutting less raising\), and averaging them all called direction no better/);
+});
+
+test('a gauge window draws its own file and says how it did on past moves', () => {
+  S._set({ dr: DR, 'dg.spsemi': { d: D0, g: G, v: V }, 'dg.spoil': { d: D0, g: G, v: V } });
+  const a = S.data('spsemi'), b = S.glance('spsemi');
+  assert.strictEqual(a.now, b.now); assert.strictEqual(a.last, b.last); assert.strictEqual(a.first, b.first); assert.strictEqual(a.ago, b.ago);
+  assert.ok(a.place < 1 && S.data('spoil').place > 99);
+  const w = window_('spsemi', [0, 1, 1999, 2000].map((i) => ({ time: (D0 + i) * DAY, close: 1 })));
+  assert.deepStrictEqual(w.pts.map((p) => p.value), [0, 199.8, 199.9, 200]);
+  assert.match(w.text, /right order 6 months 54 \/ 55, falls 69 \/ 69 of 100, held up in both periods, luck not ruled out/);
+  const c = S.cardHtml('spsemi');
+  assert.match(c, /S&amp;P 500 12 months ahead<\/td><td>54<\/td><td>55/);
+  assert.match(c, /\+8\.8% on average in the six months after its most hopeful fifth of readings, usual \+6\.2%/);
+  assert.match(c, /fell 10% or more 46% of the time, usual 21%/);
+  assert.match(c, /earned 13\.2% a year since 2011 and 5\.3% before, simply holding 13\.7% and 6\.8%/);
+  assert.match(S.cardHtml('spads'), /redraws the past, so the score may flatter it/);
+  assert.match(S.cardHtml('spcape'), /S&amp;P 500 1 month ahead/);           // the earlier ones carry their direction record too
+});
+
+test('what is weighed can be another line than what is drawn', () => {
+  const j = V.map((x, i) => (i === 2000 ? -5 : x));
+  S._set({ dr: DR, 'dg.spthr': { d: D0, g: G, v: V, j } });
+  const o = S.data('spthr');
+  assert.strictEqual(o.now, 200);
+  assert.ok(o.place > 99);
+});
+
+test('without the summary the box still opens, in its usual order', () => {
+  S._set({}); delete require.cache[require.resolve('../jh-chart-spx.js')];
+  const F = require('../jh-chart-spx.js');
+  assert.strictEqual(F.shown()[0][0], 'Company profits');
+  assert.match(F.menuHtml(), /none of these reliably calls/);
 });

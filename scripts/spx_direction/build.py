@@ -22,11 +22,11 @@ import gauges as G
 import record as R
 import together as TG
 
-VERSION = "1.0.0"
-FRED = ["DFF", "DGS3MO", "DGS10", "THREEFYTP10", "DRTSCILM", "BAA10Y", "ICSA", "GACDFSA066MSFRBPHI", "NOCDFSA066MSFRBPHI", "UMCSENT", "USEPUINDXD", "DCOILWTICO", "NCBEILQ027S", "FBCELLQ027S",
+VERSION = "1.1.0"
+FRED = ["DFF", "DTB3", "DGS3MO", "DGS10", "THREEFYTP10", "DRTSCILM", "BAA10Y", "ICSA", "GACDFSA066MSFRBPHI", "NOCDFSA066MSFRBPHI", "UMCSENT", "USEPUINDXD", "DCOILWTICO", "NCBEILQ027S", "FBCELLQ027S",
         "BCNSDODNS", "CMDEBT", "FGSDODNS", "SLGSDODNS", "DODFFSWCMI", "NCBCEBQ027S", "MMMFFAQ027S", "BOGZ1FL664090005Q", "BOGZ1FL665080003Q"]
 VINT = ["M2SL", "CPIAUCSL", "CPILFESL", "UNRATE", "PERMIT", "CFNAIMA3"]
-PX = ["^GSPC", "DX-Y.NYB", "^VVIX", "^MOVE", "HG=F", "GC=F", "PL=F", "XLY", "XLP", "^SOX", "^DJT", "^DJI", "^RUT", "AUDJPY=X"]
+PX = ["^GSPC", "^SP500TR", "DX-Y.NYB", "^VVIX", "^MOVE", "HG=F", "GC=F", "PL=F", "XLY", "XLP", "^SOX", "^DJT", "^DJI", "^RUT", "AUDJPY=X"]
 MOST_MISSING = 12
 
 
@@ -77,12 +77,22 @@ def main(args):
     gs = {i: gs[i] for i in G.RULES if i in gs}
     doc = {"engine": "spx-direction", "version": VERSION, "generated": now.isoformat(timespec="seconds"), "as_of": G.ds(days[-1]), "gauges": gs, "missing": [b.split(":")[0] for b in bad]}
     if old.get("score") and old.get("judged", "")[:7] == now.strftime("%Y-%m") and old.get("version") == VERSION and "force" not in args:
-        doc.update({k: old[k] for k in ("score", "tried", "best", "judged", "together") if k in old})
+        doc.update({k: old[k] for k in ("score", "tried", "best", "judged", "together", "hold", "beat") if k in old})
     else:
         with open(os.path.join(RD.HERE, "earlier.json")) as h:
             E = json.load(h)
         score, tried, best = R.judge(made, px, days, E["judged"])
-        doc.update(score=score, tried=tried, best=best, judged=now.strftime("%Y-%m-%d"), together=TG.together([R.hopeful(g, days) for g in made.values()], px, days))
+        total, bills = G.clean(S.px("^SP500TR")), G.fr(S.fred("DTB3"))
+        hold = R.cash(None, days, total, bills)
+        for i, z in score.items():
+            z["c"] = R.cash(R.hopeful(made[i], days), days, total, bills) if i in made else E["cash"].get(i)
+        beat = [i for i, z in score.items() if z.get("c") and None not in z["c"] and all(a > b for a, b in zip(z["c"], hold))]
+        print("holding", hold, "beaten in both periods by", {i: score[i]["c"] for i in beat})
+        for i in beat:
+            if i not in best:
+                score[i]["v"] = "rule"
+                best.append(i)
+        doc.update(hold=hold, beat=beat, score=score, tried=tried, best=best, judged=now.strftime("%Y-%m-%d"), together=TG.together([R.hopeful(g, days) for g in made.values()], px, days))
         print("together", doc["together"])
     for i in doc["best"]:
         print("best", i, doc["score"][i]["v"], {k: z[:4] for k, z in doc["score"][i]["q"].items()})

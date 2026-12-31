@@ -43,6 +43,23 @@ def ask(h, px, days):
     return out
 
 
+def cash(h, days, total, bills):
+    """what a year brought to someone who left the S&P 500 for Treasury bills whenever the gauge stood in its least hopeful fifth, acting the
+    day after, 0.05% a switch, dividends in: [1996 to 2010, since]. h None: simply holding. A span where the gauge has no say half the time: None."""
+    t = dict(total)
+    k = np.array([i for i, d in enumerate(days) if d in t and d >= G.dn(T.START)])
+    d, v = days[k], np.array([t[x] for x in days[k]])
+    r = v[1:] / v[:-1] - 1
+    c = np.array([(G.at(bills, int(a), 10) or 0) / 100 * (b - a) / 365 for a, b in zip(d, d[1:])])
+    ok = np.isfinite(h[k][:-1]) if h is not None else np.ones(len(r), bool)
+    on = np.append(True, ~(ok & (h[k][:-1] <= 20))[:-1]) if h is not None else np.ones(len(r), bool)
+    x = np.where(on, r, c) - .0005 * np.abs(np.diff(np.append(1, on * 1)))
+    out = []
+    for m in (d[:-1] < G.dn(T.SPLIT), d[:-1] >= G.dn(T.SPLIT)):
+        out.append(round(float((np.prod(1 + x[m]) ** (252 / m.sum()) - 1) * 100), 1) if m.any() and ok[m].mean() >= .5 else None)
+    return out
+
+
 def judge(items, px, days, earlier=None):
     """items: {id: gauge}. earlier: {id: {question: result}} of gauges judged before. -> (scores, tried, best)"""
     R = dict(earlier or {})

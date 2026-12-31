@@ -52,6 +52,9 @@ def test_record_finds_a_real_link_and_not_a_made_up_one():
     assert S["good"]["q"]["3m"][:2] == S["flip"]["q"]["3m"][:2] and S["good"]["q"]["3m"][1] > 65
     h = R.hopeful(good, d)
     assert np.isnan(h[:700]).all() and abs(np.nanmean(h) - 50) < 12
+    total = [(int(a), float(v)) for a, v in zip(d, px)]
+    hold, rule = R.cash(None, d, total, [(int(d[0]), 0.0)]), R.cash(h, d, total, [(int(d[0]), 0.0)])
+    assert rule[0] > hold[0] and rule[1] > hold[1] and R.cash(np.where(d < G.dn("2011-01-01"), np.nan, 50.0), d, total, [(int(d[0]), 0.0)])[0] is None
     late = dict(good, p=[(a, k + 40, v) for a, k, v in good["p"]])                                   # a later release may not count earlier
     x, y = R.hopeful(late, d), h
     i = 5000

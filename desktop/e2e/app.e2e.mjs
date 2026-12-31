@@ -614,7 +614,7 @@ try {
   {
     const box = await until(() => chartJs("(function(){if(!window.JHSpx)return '';var m=document.getElementById('jhsp-menu');if(!(m&&m.classList.contains('on'))){var b=document.getElementById('btn-spx');if(!b)return '';b.click();m=document.getElementById('jhsp-menu');}if(!m)return '';var r=[].slice.call(m.querySelectorAll('button.go'));if(!r.length||r.some(function(x){return x.querySelector('.v').textContent==='…'}))return '';return JSON.stringify({groups:m.querySelectorAll('.lab').length,rows:r.length,unread:r.filter(function(x){return x.querySelector('.v').textContent==='not read'}).length})})()"), 90000, 1500);
     const bx = box ? JSON.parse(box) : null;
-    check('S&P 500 drop box lists its groups with today\'s readings', !!bx && bx.groups >= 8 && bx.rows >= 70 && bx.unread === 0, bx);
+    check('S&P 500 drop box lists its groups with today\'s readings', !!bx && bx.groups >= 12 && bx.rows >= 121 && bx.unread === 0, bx);
     await windowShot('01k7-spx-box');
     // color tags, red on top (Khalid, 2026-12-31 00:33 UTC); his own tags are put back at once
     const spTag = await until(() => chartJs("(function(){var T=window.JHKhalidTags,m=document.getElementById('jhsp-menu');if(!T||!m||!m.classList.contains('on')||!m.querySelector('[data-ktag=spcape]'))return '';var a=T.get('spcape'),b=T.get('spccc');T.set('spcape','yellow');T.set('spccc','red');var t=[].map.call(m.querySelectorAll('.jhkt-top .row'),function(x){return x.dataset.row}),c=m.querySelector(\".jhkt-top [data-row='spccc'] .jhkt-m\"),o={red:t.indexOf('spccc'),yellow:t.indexOf('spcape'),color:c?getComputedStyle(c).backgroundColor:'',buttons:m.querySelectorAll('[data-ktag]').length};T.set('spcape',a);T.set('spccc',b);return JSON.stringify(o)})()"), 30000, 1000);
@@ -625,6 +625,12 @@ try {
     await sleep(2000);
     await windowShot('01k7-spx-windows');
     await chartJs("(function(){['spccc','spni','spcape','spfail','spath'].forEach(function(id){window.jhToggleIndicator(id,false)});return 1})()");
+    // the tools professionals use to call direction, the best tested first (Khalid, 2026-12-31 11:12 UTC: "Keep adding popula tools and metrics that  hedge funds and institutions use to predict direction of future sp500 moves")
+    const dirs = await until(() => chartJs("(function(){var S=window.JHSpx,g=S&&S.shown()[0];if(!g||g[0]!=='Best tested for direction'||g[1].length<2)return '';var ids=['spoil','spsemi','spntfs','spalloc'];ids.forEach(function(id){if(!window.jhIndicatorOn(id))window.jhToggleIndicator(id,true)});var v=ids.map(function(id){var x=document.querySelector(\".osc[data-oid='\"+id+\"'] .osc-v\");return x?x.textContent:''});return v.every(function(t){return /\\d/.test(t)&&!/loading/.test(t)})?JSON.stringify({best:g[1],v:v}):''})()"), 90000, 1500);
+    check('oil, chips, the Fed curve and the share of money in stocks draw in the app, with the best tested gauges first in the box', !!dirs, dirs);
+    await sleep(1500);
+    await windowShot('01k7-spx-direction');
+    await chartJs("(function(){['spoil','spsemi','spntfs','spalloc'].forEach(function(id){window.jhToggleIndicator(id,false)});return 1})()");
   }
 
   // ---- Quant tools (Khalid, 2026-12-19: "Test and add all 8"): the Quant icon line under the Turns icons turns each tool's pane on ----

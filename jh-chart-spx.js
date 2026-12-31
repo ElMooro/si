@@ -1,4 +1,4 @@
-/* jh-chart-spx.js 1.2.1 (2026-12-31) - the "S&P 500" drop box on chart.html's top bar, and the windows it opens.
+/* jh-chart-spx.js 2.0.0 (2026-12-31) - the "S&P 500" drop box on chart.html's top bar, and the windows it opens.
    Khalid, Dec 30 2026 15:23 UTC: "I like the sp500 earnings breadth and growth indictator on my chart add more sp 500 indicator to my
    chart under a drop box sp500 also add ccc semi worst indicator there and financial conditions indicator and us treasuries total fails
    to deliver and fails to receive and any n plumbing and risk indicator there".
@@ -14,6 +14,13 @@
    color tags of the Khalid menu (jh-chart-khalid-tags.js, one store for both menus, kept for all his devices). Tagged ones leave their
    group and stand at the very top: red first, then yellow, green, orange, in both menus, the newest first inside a color.
 
+   2.0.0, his Dec 31 2026 11:12 UTC words: "Keep adding popula tools and metrics that  hedge funds and institutions use to predict direction
+   of future sp500 moves": 50 more windows, worked out once a day by scripts/spx_direction (a free GitHub machine) from public files and
+   documents JustHodl already writes. data/sp500-direction.json holds today's readings and the tested record of EVERY gauge in the box: is
+   the S&P 500 higher after 1, 3, 6 and 12 months the more hopeful a reading is, on 1996-2010 and again since 2011; the ones that held up
+   best stand in the first group. One gauge's history is read only when its window or its i is opened. Averaging them all did not call the
+   direction better since 2011 than the best ones alone, so there is no combined line.
+
    One button, right beside Indicators: groups of rows, each row with today's reading and its change from a year ago, one press switches its
    window on or off, the i says what it is, where it comes from, how far back it goes and what the S&P 500 did after its worst readings.
    The windows with an engine entry sp... (k spxb) are drawn here; the rest of the list are windows the chart already had.
@@ -26,7 +33,7 @@
    jh-reskin-skip: red means stressed here and the colors follow the page's own variables otherwise. */
 (function () {
   "use strict";
-  var VERSION = "1.2.1", PROXY = "https://justhodl-data-proxy.raafouis.workers.dev", DAY = 86400;
+  var VERSION = "2.0.0", PROXY = "https://justhodl-data-proxy.raafouis.workers.dev", DAY = 86400;
   var RED = "#ef5350", GREEN = "#26a69a", AMBER = "#f0b429", BLUE = "#42a5f5", CYAN = "#4fc3f7", GREY = "#868b99", GUIDE = "rgba(150,150,150,.5)";
   var W = typeof window !== "undefined" ? window : null, D = W ? W.document : null;
   /* [share of days followed by a 10% fall, the usual share, separate times, first year tested, right order of 100] */
@@ -46,11 +53,13 @@
     mo: { url: "/data/sp500-money.json" }, lv: { url: "/data/sp500-levels.json" },
     NCBEILQ027S: { fred: 1 }, TNWMVBSNNCB: { fred: 1 }, GDP: { fred: 1 }, NFCI: { fred: 1 }, ANFCI: { fred: 1 }, STLFSI4: { fred: 1 }, VIXCLS: { fred: 1 }, "^GSPC": { px: 1, long: 1 }, RSP: { px: 1 }, SPY: { px: 1 }
   };
+  SRC.dr = { url: "/data/sp500-direction.json" };
+  function srcOf(k) { return SRC[k] || (k.slice(0, 3) === "dg." ? { url: "/data/sp500-direction/" + k.slice(3) + ".json" } : null); }
   var DOC = {}, WAIT = {}, FAIL = {};
   function closes(b) { var o = []; (b || []).forEach(function (x) { if (x && num(x.close) && x.close > 0) { var t = typeof x.time === "number" ? x.time : sec(String(x.time).slice(0, 10)); o.push([Math.floor(t / DAY) * DAY, x.close]); } }); return o; }
   function bars(k) { return W.jhKlines ? Promise.resolve(W.jhKlines(k, "1d")).then(function (b) { var o = closes(b); if (o.length < 250) throw new Error("few bars"); return o; }) : Promise.reject(new Error("the chart is not up yet")); }
   function read(k) {
-    var s = SRC[k];
+    var s = srcOf(k);
     if (s.long) return Promise.all([bars(k), fetch(PROXY + "/yf-ohlc?symbol=" + encodeURIComponent(k) + "&range=max&interval=1d").then(function (r) { return r.ok ? r.json() : {}; }).then(function (d) { return closes(d.bars); }).catch(function () { return []; })])
       .then(function (x) { var from = x[0][0][0]; return x[1].filter(function (p) { return p[0] < from; }).concat(x[0]); });      // the chart keeps bars from 1970; the S&P 500 goes back to 1927
     if (s.px) return bars(k);
@@ -110,6 +119,16 @@
   function overGdp(low, scale) { return function (d) { var m = {}; d[low].forEach(function (x) { m[x[0]] = x[1]; }); return pairs(d.NCBEILQ027S.map(function (x) { return [quarterEnd(x[0]), num(m[x[0]]) && m[x[0]] > 0 ? x[1] / m[x[0]] * scale : NaN]; })); }; }
   function pick(x) { return function (y, z) { return x ? z : y; }; }
   function weekly(k, get) { return function (d) { var x = get(d[k]) || []; return pairs((d[k].weeks || []).map(function (w, i) { return [sec(w), x[i]]; })); }; }
+
+  /* one gauge's own file: the first day, the days to each next one, the readings, and what is weighed where that is another line */
+  function own(id) {
+    return function (d) {
+      var x = d["dg." + id], o = { t: [], v: x.v.slice() }, t = x.d;
+      o.t.push(t * DAY); x.g.forEach(function (g) { t += g; o.t.push(t * DAY); });
+      if (x.j) o.judge = x.j.slice();
+      return o;
+    };
+  }
 
   /* bad: +1 a high reading is the stressed side, -1 a low one. guide: lines worth seeing. */
   var EGS = "JustHodl's earnings growth engine, every member as the index stood that month", ICE = "ICE BofA index from FRED, kept by JustHodl since 1996", PLUMB = "JustHodl's plumbing gauges engine",
@@ -177,25 +196,92 @@
     spliqs: { n: "Liquidity strain score", need: ["ab"], get: weekly("ab", function (d) { return ((d.blocks || {}).liquidity || {}).score; }), u: " of 100", d: 0, bad: 1, c: AMBER, guide: [85], every: "weekly", src: "JustHodl's alarm board", what: "The two most strained parts of the money picture (Fed balance sheet, its bond holdings, lending, fails) against their own record, 0 to 100." },
     spvix: { n: "VIX", need: ["VIXCLS"], get: function (d) { return pairs(d.VIXCLS); }, u: "", d: 1, bad: 1, c: AMBER, guide: [20, 30], every: "daily", src: "Cboe, from FRED (VIXCLS)", what: "The swing in the S&P 500 that options price in for the next 30 days." },
     spstress: { n: "Market stress score", need: ["ab"], get: weekly("ab", function (d) { return ((d.blocks || {}).stress || {}).score; }), u: " of 100", d: 0, bad: 1, c: AMBER, guide: [85], every: "weekly", src: "JustHodl's alarm board", what: "The two most stressed parts of credit, European stress, Italy against Germany and fails, against their own record, 0 to 100." },
-    spcri: { n: "Crisis score", need: ["cs"], get: weekly("cs", function (d) { return d.crisis_score; }), u: " of 100", d: 0, bad: 1, c: RED, guide: [80], every: "weekly", src: "JustHodl's crisis scorecard", what: "Your crisis engines in one number, 0 to 100, replayed week by week as each would have read at the time." }
+    spcri: { n: "Crisis score", need: ["cs"], get: weekly("cs", function (d) { return d.crisis_score; }), u: " of 100", d: 0, bad: 1, c: RED, guide: [80], every: "weekly", src: "JustHodl's crisis scorecard", what: "Your crisis engines in one number, 0 to 100, replayed week by week as each would have read at the time." },
+    /* ---- where big money already sits */
+    spcta: { n: "Trend funds' S&P 500 position", lite: 1, need: ["dr", "dg.spcta"], get: own("spcta"), bad: -1, u: "%", d: 0, c: CYAN, guide: [0], every: "weekly", src: "JustHodl's systematic flows engine, from prices", what: "How long or short trend followers (CTAs) are in the S&P 500, as a share of the most their rules would hold. Desks watch it for buying or selling still to come. High means they ride a rising trend." },
+    spvct: { n: "Volatility control funds' stock share", lite: 1, need: ["dr", "dg.spvct"], get: own("spvct"), bad: 1, u: "%", d: 0, c: CYAN, every: "weekly", src: "JustHodl's systematic flows engine, from prices", what: "How much stock funds that aim for steady swings hold. Low means they have been forced out and must buy back as markets calm; high means they are full." },
+    spam: { n: "Fund managers' net S&P 500 futures", lite: 1, need: ["dr", "dg.spam"], get: own("spam"), bad: 1, u: "% of all", d: 1, c: BLUE, every: "weekly", src: "US futures regulator (CFTC) trader reports, through JustHodl's smart money engine", what: "Futures big fund managers hold long less short, as a share of all open contracts. Very high means few are left to buy." },
+    splev: { n: "Hedge funds' net S&P 500 futures", lite: 1, need: ["dr", "dg.splev"], get: own("splev"), bad: -1, u: "% of all", d: 1, c: AMBER, guide: [0], every: "weekly", src: "US futures regulator (CFTC) trader reports, through JustHodl's smart money engine", what: "The same for leveraged funds. They are nearly always short, often against stocks they own, so its turns say more than its level." },
+    spspec: { n: "Speculators' net S&P 500 futures", lite: 1, need: ["dr", "dg.spspec"], get: own("spspec"), bad: 1, u: "% of all", d: 1, c: AMBER, guide: [0], every: "weekly", src: "US futures regulator (CFTC) trader reports, through JustHodl's smart money engine", what: "Large traders with no business to protect, long less short. Read against the crowd: heavily short is said to come before rises." },
+    spdix: { n: "Dark pool buying (DIX)", lite: 1, need: ["dr", "dg.spdix"], get: own("spdix"), bad: -1, u: "%", d: 1, c: GREEN, every: "daily", src: "SqueezeMetrics, through JustHodl's dark pool engine, five-day average", what: "Share of off-exchange trading in S&P 500 stocks that looks like buying. High is read as big investors quietly adding." },
+    spgex: { n: "Dealers' option hedging (GEX)", lite: 1, need: ["dr", "dg.spgex"], get: own("spgex"), bad: 1, u: "", pre: "$", post: "bn", d: 1, c: CYAN, guide: [0], every: "daily", src: "SqueezeMetrics, through JustHodl's dark pool engine, five-day average", what: "How much option dealers must trade against each 1% move of the S&P 500. High means they calm the market; near or under zero they add to its swings, which is common near lows." },
+    spins: { n: "Insiders buying their own stock", lite: 1, need: ["dr", "dg.spins"], get: own("spins"), bad: -1, u: "%", d: 0, c: GREEN, every: "monthly", src: "SEC insider filings, through JustHodl's insider history engine", what: "Of company insiders who traded over three months, the share that bought. Insiders buy most after falls." },
+    spmgn: { n: "Money borrowed to buy stocks, on a year", lite: 1, need: ["dr", "dg.spmgn"], get: own("spmgn"), bad: 1, u: "%", d: 0, c: RED, hist: 1, guide: [0], every: "monthly, out about four weeks later", src: "FINRA margin debt", what: "Growth of loans that investors took against their stocks. Very fast growth marked the tops of 2000, 2007 and 2021." },
+    spcash: { n: "Cash in money funds against stocks", lite: 1, need: ["dr", "dg.spcash"], get: own("spcash"), bad: -1, u: "%", d: 1, c: GREEN, every: "quarterly, out ten weeks later", src: "Federal Reserve Z.1 accounts", what: "Money market funds as a share of the value of all US stocks: the cash on the sidelines. High means much could still be put to work." },
+    spalloc: { n: "Share of everyone's money in stocks", lite: 1, need: ["dr", "dg.spalloc"], get: own("spalloc"), bad: 1, u: "%", d: 1, c: AMBER, every: "quarterly, out ten weeks later", src: "Federal Reserve Z.1 accounts", what: "US stocks as a share of all stocks, bonds and loans that investors hold. It speaks about the next ten years, not the next months: readings under 30% were followed by about 12% a year over ten years, readings above 45%, all of them around the year 2000, by a loss." },
+    spiss: { n: "New shares less buybacks", lite: 1, need: ["dr", "dg.spiss"], get: own("spiss"), bad: 1, u: "%", d: 2, c: BLUE, hist: 1, guide: [0], every: "quarterly, out ten weeks later", src: "Federal Reserve Z.1 accounts", what: "What companies sold in new stock less what they bought back over a year, as a share of their value. Companies sell stock when it is dear, so high is read as a warning." },
+    spbd: { n: "Wall Street dealers' leverage", lite: 1, need: ["dr", "dg.spbd"], get: own("spbd"), bad: 1, u: "x", d: 1, c: AMBER, every: "quarterly, out ten weeks later", src: "Federal Reserve Z.1 accounts", what: "How many dollars of assets brokers and dealers hold for each dollar of their own. High means plenty of risk is already taken." },
+    /* ---- central banks, rates and money */
+    spcuts: { n: "Central banks cutting less raising", lite: 1, need: ["dr", "dg.spcuts"], get: own("spcuts"), bad: -1, u: "%", d: 0, c: GREEN, hist: 1, guide: [0], every: "monthly", src: "Bank for International Settlements policy rates, through JustHodl's central banks engine", what: "Of about 35 central banks, the share whose rate is lower than six months ago less the share whose rate is higher. Easier money is said to lift stocks later." },
+    spfed: { n: "Fed rate against a year ago", lite: 1, need: ["dr", "dg.spfed"], get: own("spfed"), bad: 1, u: " pts", d: 2, c: AMBER, hist: 1, guide: [0], every: "daily", src: "Federal Reserve, from FRED (DFF)", what: "How much the Fed has raised (above zero) or cut (below) in a year: don't fight the Fed." },
+    spntfs: { n: "Fed's own recession curve", lite: 1, need: ["dr", "dg.spntfs"], get: own("spntfs"), bad: -1, u: " pts", d: 2, c: CYAN, guide: [0], every: "daily, some days late", src: "Federal Reserve Board's fitted Treasury curve and the 3-month bill", what: "The near-term forward spread Fed economists use: the 3-month rate markets expect in a year and a half less today's. Below zero means markets expect cuts because of trouble." },
+    sp10y3m: { n: "10-year less 3-month Treasury yield", lite: 1, need: ["dr", "dg.sp10y3m"], get: own("sp10y3m"), bad: -1, u: " pts", d: 2, c: CYAN, guide: [0], every: "daily", src: "US Treasury, from FRED", what: "The yield curve that called most recessions. Below zero is the warning, though it often comes a year or more early." },
+    sp10ch: { n: "10-year yield over six months", lite: 1, need: ["dr", "dg.sp10ch"], get: own("sp10ch"), bad: 1, u: " pts", d: 2, c: AMBER, hist: 1, guide: [0], every: "daily", src: "US Treasury, from FRED", what: "How far the 10-year Treasury yield rose or fell in half a year. Fast rises press on stock prices." },
+    sptp: { n: "Extra pay for holding long bonds", lite: 1, need: ["dr", "dg.sptp"], get: own("sptp"), bad: -1, u: "%", d: 2, c: BLUE, guide: [0], every: "daily, a week late", src: "Federal Reserve Board model, from FRED (THREEFYTP10)", what: "The 10-year term premium: what investors ask for the risk of holding a 10-year bond instead of rolling short ones." },
+    spm2: { n: "Money supply growth after inflation", lite: 1, need: ["dr", "dg.spm2"], get: own("spm2"), bad: -1, u: "%", d: 1, c: GREEN, guide: [0], every: "monthly", src: "Federal Reserve and US Labor Department, as first published", what: "How fast US money (M2) grows on a year, less consumer price inflation. More money than prices need tends to find its way into markets." },
+    /* ---- the economy ahead */
+    spads: { n: "US economy day by day (ADS)", lite: 1, need: ["dr", "dg.spads"], get: own("spads"), bad: -1, u: "", d: 2, c: CYAN, guide: [0], every: "about weekly", src: "Philadelphia Fed ADS business conditions index", what: "Jobs, output, income and sales in one daily number. Zero is average growth." },
+    spcfn: { n: "US activity, 85 measures (CFNAI)", lite: 1, need: ["dr", "dg.spcfn"], get: own("spcfn"), bad: -1, u: "", d: 2, c: CYAN, guide: [0, -0.7], every: "monthly", src: "Chicago Fed national activity index, three-month average, as first published", what: "Zero is average growth; under -0.70 a recession has usually begun." },
+    spclaim: { n: "New jobless claims on a year", lite: 1, need: ["dr", "dg.spclaim"], get: own("spclaim"), bad: 1, u: "%", d: 0, c: RED, guide: [0], every: "weekly", src: "US Labor Department, from FRED (ICSA), four-week average", what: "Growth of people newly out of work. A steady rise was an early sign of most recessions." },
+    spjob: { n: "Jobless rate off its low (Sahm)", lite: 1, need: ["dr", "dg.spjob"], get: own("spjob"), bad: 1, u: " pts", d: 2, c: RED, guide: [0.5], every: "monthly", src: "US Labor Department, as first published", what: "The jobless rate's three-month average less its lowest of the year before. Past 0.50 a recession has nearly always been under way." },
+    spperm: { n: "Building permits on a year", lite: 1, need: ["dr", "dg.spperm"], get: own("spperm"), bad: -1, u: "%", d: 0, c: GREEN, hist: 1, guide: [0], every: "monthly", src: "US Census Bureau, as first published", what: "New homes that got a permit, against a year before. Housing turns before the rest of the economy." },
+    spphil: { n: "New factory orders (Philadelphia Fed)", lite: 1, need: ["dr", "dg.spphil"], get: own("spphil"), bad: -1, u: "", d: 0, c: GREEN, hist: 1, guide: [0], every: "monthly", src: "Philadelphia Fed manufacturing survey, three-month average", what: "Firms with more new orders less firms with fewer: a free stand-in for the ISM new orders index." },
+    spsurp: { n: "US data against forecasts", lite: 1, need: ["dr", "dg.spsurp"], get: own("spsurp"), bad: -1, u: "", d: 0, c: CYAN, hist: 1, guide: [0], every: "daily", src: "JustHodl's economic surprise index", what: "Above zero, US figures come in better than economists expected." },
+    spmich: { n: "Consumer mood (Michigan)", lite: 1, need: ["dr", "dg.spmich"], get: own("spmich"), bad: 1, u: "", d: 0, c: BLUE, every: "monthly", src: "University of Michigan consumer sentiment, from FRED", what: "Read against the crowd: the gloomiest months were often good times to own stocks." },
+    spnews: { n: "Mood of economic news", lite: 1, need: ["dr", "dg.spnews"], get: own("spnews"), bad: -1, u: "", d: 2, c: CYAN, guide: [0], every: "weekly", src: "San Francisco Fed daily news sentiment index", what: "How upbeat US newspapers write about the economy. Zero is neutral." },
+    spepu: { n: "Policy uncertainty in the news", lite: 1, need: ["dr", "dg.spepu"], get: own("spepu"), bad: -1, u: "", d: 0, c: AMBER, every: "daily", src: "Baker, Bloom and Davis, from FRED (USEPUINDXD), 30-day average", what: "How often newspapers write about uncertain economic policy. Investors ask a better price when it is high, so high is read as hopeful." },
+    spoil: { n: "Oil price on a year", lite: 1, need: ["dr", "dg.spoil"], get: own("spoil"), bad: 1, u: "%", d: 0, c: RED, guide: [0], every: "daily, some days late", src: "US Energy Department (WTI), from FRED", what: "How much dearer oil is than a year ago. Sharp rises act like a tax on spending and profits." },
+    spcycle: { n: "Late-cycle risk mix", lite: 1, need: ["dr", "dg.spcycle"], get: own("spcycle"), bad: 1, u: " of 100", d: 0, c: RED, guide: [70], every: "monthly", src: "JustHodl, from Shiller's file, the Treasury, the Philadelphia Fed and the US Labor Department", what: "A bear market gauge of the kind big banks publish: stock prices to earnings, a flat yield curve, strong factories, low joblessness and core inflation, each as its place in its own past, averaged." },
+    /* ---- credit, from the banks' and bond buyers' side */
+    spebp: { n: "Bond buyers' nerves (excess bond premium)", lite: 1, need: ["dr", "dg.spebp"], get: own("spebp"), bad: 1, u: " pts", d: 2, c: RED, guide: [0], every: "monthly", src: "Federal Reserve Board (Gilchrist and Zakrajsek)", what: "The part of company bond spreads that default risk does not explain. Above zero, lenders are pulling back." },
+    spsloos: { n: "Banks tightening their loans", lite: 1, need: ["dr", "dg.spsloos"], get: own("spsloos"), bad: 1, u: "%", d: 0, c: RED, hist: 1, guide: [0], every: "quarterly", src: "Federal Reserve loan officer survey, from FRED (DRTSCILM)", what: "Share of banks making it harder for larger companies to borrow, less those making it easier." },
+    spbaa: { n: "Company bond spread over three months", lite: 1, need: ["dr", "dg.spbaa"], get: own("spbaa"), bad: 1, u: " pts", d: 2, c: RED, hist: 1, guide: [0], every: "daily", src: "Moody's Baa yield less the 10-year Treasury, from FRED (BAA10Y)", what: "Change in the extra yield that solid-to-middling companies pay. Widening is an early warning." },
+    /* ---- what other markets say */
+    spsemi: { n: "Chip stocks against the S&P 500", lite: 1, need: ["dr", "dg.spsemi"], get: own("spsemi"), bad: -1, u: "%", d: 0, c: GREEN, guide: [0], every: "daily", src: "PHLX Semiconductor index and S&P 500 closes", what: "How much chip stocks beat (above zero) or trailed the S&P 500 over six months. Chips feel a slowdown first." },
+    spcyc: { n: "Shopping against everyday goods", lite: 1, need: ["dr", "dg.spcyc"], get: own("spcyc"), bad: -1, u: "%", d: 0, c: GREEN, guide: [0], every: "daily", src: "Closes of the XLY and XLP funds", what: "Consumer discretionary stocks against staples over six months. Investors hide in everyday goods when they turn careful." },
+    spdol: { n: "Dollar over six months", lite: 1, need: ["dr", "dg.spdol"], get: own("spdol"), bad: 1, u: "%", d: 1, c: AMBER, hist: 1, guide: [0], every: "daily", src: "ICE US Dollar Index closes", what: "How much the dollar gained or lost in half a year. A rising dollar tightens money around the world and cuts foreign profits." },
+    spcuau: { n: "Copper against gold", lite: 1, need: ["dr", "dg.spcuau"], get: own("spcuau"), bad: -1, u: "%", d: 0, c: AMBER, guide: [0], every: "daily", src: "Futures closes", what: "Copper follows growth, gold follows fear. Six-month change of one against the other." },
+    spgp: { n: "Gold against platinum", lite: 1, need: ["dr", "dg.spgp"], get: own("spgp"), bad: -1, u: "x", d: 2, c: AMBER, every: "daily", src: "Futures closes", what: "Ounces of platinum one ounce of gold buys. Gold dear against platinum means investors fear big risks, and stocks are then said to be priced to do well." },
+    sptran: { n: "Transports against industrials", lite: 1, need: ["dr", "dg.sptran"], get: own("sptran"), bad: -1, u: "%", d: 0, c: BLUE, guide: [0], every: "daily", src: "Dow Jones averages", what: "Dow theory's check: goods that are made must also be moved. Six-month change of one against the other." },
+    spsml: { n: "Small companies against the S&P 500", lite: 1, need: ["dr", "dg.spsml"], get: own("spsml"), bad: -1, u: "%", d: 0, c: BLUE, guide: [0], every: "daily", src: "Russell 2000 and S&P 500 closes", what: "Small companies lean on the home economy and on loans, so they are watched for early turns." },
+    spajy: { n: "Australian dollar in yen", lite: 1, need: ["dr", "dg.spajy"], get: own("spajy"), bad: -1, u: "%", d: 0, c: CYAN, guide: [0], every: "daily", src: "Currency closes", what: "The currency pair traders watch for appetite for risk, over six months. The yen rises when they take money home." },
+    spworld: { n: "World markets in an uptrend", lite: 1, need: ["dr", "dg.spworld"], get: own("spworld"), bad: -1, u: "%", d: 0, c: GREEN, guide: [50], every: "daily", src: "JustHodl's world indices engine", what: "Share of stock markets outside the US that stand above their own 40-week average." },
+    /* ---- trend and calendar */
+    spmom: { n: "S&P 500 momentum, 12 months less the last", lite: 1, need: ["dr", "dg.spmom"], get: own("spmom"), bad: -1, u: "%", d: 0, c: GREEN, hist: 1, guide: [0], every: "daily", src: "S&P 500 daily closes", what: "The trend signal quant funds follow: the gain from a year ago to a month ago." },
+    spcop: { n: "Coppock curve", lite: 1, need: ["dr", "dg.spcop"], get: own("spcop"), bad: -1, u: "", d: 0, c: GREEN, hist: 1, guide: [0], every: "monthly", src: "S&P 500 month-end closes", what: "A slow momentum line made to find major lows: the classic buy is a turn up from below zero." },
+    spthr: { n: "Breadth thrust: stocks above their 20-day average", lite: 1, need: ["dr", "dg.spthr"], get: own("spthr"), bad: -1, u: "%", d: 0, c: GREEN, guide: [90], every: "daily", src: "JustHodl's count over the members of each day, from your Sharadar price history", what: "A jump from few stocks to 90% or more marks buying everywhere at once. The highest day of the last three months is what is weighed." },
+    spsea: { n: "Season and election cycle", lite: 1, need: ["dr", "dg.spsea"], get: own("spsea"), bad: -1, u: "%", d: 1, c: BLUE, hist: 1, guide: [0], every: "monthly", src: "S&P 500 closes since 1927", what: "What the next six months did on average from this month of the year and this half of the president's term, from earlier years only." },
+    /* ---- swings */
+    spvvix: { n: "Swings of the VIX itself (VVIX)", lite: 1, need: ["dr", "dg.spvvix"], get: own("spvvix"), bad: 1, u: "", d: 0, c: AMBER, every: "daily", src: "Cboe, five-day average", what: "What options on the VIX cost: how nervous investors are about sudden fear." },
+    spmove: { n: "Swings in Treasury bonds (MOVE)", lite: 1, need: ["dr", "dg.spmove"], get: own("spmove"), bad: 1, u: "", d: 0, c: AMBER, every: "daily", src: "ICE BofA MOVE index, five-day average", what: "The VIX of the bond market. Trouble in bonds often reaches stocks." }
   };
   /* the windows the chart already had; the ones with a reading here only show it in the list */
   var HAD = {
     xeps: { n: "Earnings breadth and growth", need: ["eg"], get: monthly("net"), u: " pts", d: 0, bad: -1, rec: 1, every: "monthly", src: EGS, what: "Share of S&P 500 companies with growing earnings minus the share with falling ones, with the index's own earnings growth as a line." },
     xbnhl: { n: "New highs minus new lows", need: ["br"], get: spread("nh", "nl"), u: "", d: 0, bad: -1 },
     xbadl: { n: "Advance-decline line" }, xbmco: { n: "McClellan oscillator" }, xcred: { n: "CCC credit spread trend" }, xliq: { n: "Fed net liquidity" }, xvts: { n: "VIX against 3-month VIX" }, xskew: { n: "SKEW: priced crash risk" },
-    xfrag: { n: "Fragility: absorption, turbulence" }, xrai: { n: "Risk appetite" }, xrgm: { n: "Market regime, every engine" }
+    xfrag: { n: "Fragility: absorption, turbulence" }, xrai: { n: "Risk appetite" }, xvrp: { n: "Volatility risk premium", lite: 1, need: ["dr", "dg.xvrp"], get: own("xvrp"), u: "", d: 0, bad: -1, every: "daily", src: "JustHodl's quant tools engine, VIX and S&P 500 closes", what: "The VIX squared less the swings a model expects over the next month, in variance points: how much more investors pay for S&P 500 insurance than it should cost. High means fear is overpriced, which paid well over the next month." }, xrgm: { n: "Market regime, every engine" }
   };
   var GROUPS = [
     ["Company profits", ["xeps", "spni", "speps", "sprvt", "spbeat", "sprev", "spsec", "sprec", "sploss", "sptop", "spnm", "spom", "spgm", "spmar", "sproe", "spfcf", "spbb", "spcapx", "spnd", "spic"]],
     ["Valuation ratios", ["spcape", "sppe", "spmed", "spps", "sppb", "spev", "sppf", "sperp", "spdy", "spby", "spbuf", "spq"]],
+    ["Where big money sits", ["spcta", "spvct", "spam", "splev", "spspec", "spdix", "spgex", "spins", "spmgn", "spcash", "spalloc", "spiss", "spbd"]],
+    ["Central banks, rates and money", ["spcuts", "spfed", "spntfs", "sp10y3m", "sp10ch", "sptp", "spm2"]],
+    ["The economy ahead", ["spoil", "spads", "spcfn", "spclaim", "spjob", "spperm", "spphil", "spsurp", "spmich", "spnews", "spepu", "spcycle"]],
+    ["What other markets say", ["spsemi", "spdol", "spgp", "spcyc", "spcuau", "sptran", "spsml", "spajy", "spworld"]],
     ["How many stocks", ["spab", "spab5", "spath", "spatl", "spnear", "spbear", "spfall", "spup", "spgc", "xbnhl", "xbadl", "xbmco", "spus", "spush"]],
-    ["Price", ["spdd", "sp200", "speqw"]],
-    ["Credit and financial conditions", ["spccc", "sphy", "spfci", "spfsi", "xcred"]],
+    ["Price, trend and season", ["spdd", "sp200", "speqw", "spmom", "spcop", "spthr", "spsea"]],
+    ["Credit and financial conditions", ["spccc", "sphy", "spebp", "spsloos", "spbaa", "spfci", "spfsi", "xcred"]],
     ["US Treasury fails", ["spfail"]],
     ["Plumbing", ["spplm", "sprepo", "spbill", "spcurve", "spres", "spliqs", "xliq"]],
-    ["Risk", ["spcri", "spstress", "spvix", "xvts", "xskew", "xfrag", "xrai", "xrgm"]]
+    ["Risk", ["spcri", "spstress", "spvix", "xvrp", "xvts", "xskew", "spvvix", "spmove", "xfrag", "xrai", "xrgm"]]
   ];
+  /* the ones that held up best on past moves stand first, as the last monthly test left them; the rest stay in their own group */
+  var BEST = "Best tested for direction";
+  function groups() {
+    var b = ((DOC.dr || {}).best || []).filter(def); if (!b.length) return GROUPS;
+    return [[BEST, b]].concat(GROUPS.map(function (g) { return [g[0], g[1].filter(function (id) { return b.indexOf(id) < 0; })]; }));
+  }
   function spread(a, b) { return function (d) { var c = d.br.cols, i = c.indexOf(a), j = c.indexOf(b); return pairs(d.br.rows.map(function (r) { return [sec(r[0]), r[i] - r[j]]; })); }; }
   function def(id) { return DEF[id] || HAD[id] || null; }
 
@@ -230,6 +316,12 @@
     if (y >= 0 && o.t[y] >= yearBack(o.last) - 45 * DAY) { o.ago = o.v[y]; o.ago2 = o.w ? o.w[y] : NaN; o.nago = num(o.n) ? o.c[y] : NaN; }
     return DATA[id] = o;
   }
+  /* today's reading from the daily summary, for the list; the window and the i read the whole history */
+  function glance(id) {
+    var g = DOC.dr && (DOC.dr.gauges || {})[id]; if (!g || !def(id) || !def(id).lite) return null;
+    return { t: [g.t * DAY], v: [g.v], last: g.t * DAY, first: g.f * DAY, now: g.v, ago: num(g.a) ? g.a : undefined, now2: NaN, n: NaN, grow: NaN, place: 100 - g.h };
+  }
+  function look(id) { return data(id) || glance(id); }
   function need(id) { return Promise.all((def(id).need || []).map(load)).then(function () { return data(id); }); }
   function fmt(f, v, sign) {
     if (!num(v)) return "–";
@@ -237,6 +329,14 @@
     return (z ? "" : v < 0 ? "−" : sign ? "+" : "") + (f.pre || "") + s + (f.post || "") + (sign ? (f.u === "%" ? " pts" : f.u === " of 100" || f.u === " of 11" ? "" : f.u) : f.u);
   }
   function hot(o, f) { return !!o && !f.calm && num(o.place) && o.place >= 80; }      // calm: a slow drift, so its place in history is no stress
+  function cool(o, f) { return !!o && !!f.lite && num(o.place) && o.place <= 20; }
+  function lean(o, f) { return !f.lite || !num(o.place) ? "" : o.place >= 80 ? "on its cautious side" : o.place <= 20 ? "on its hopeful side" : "in its middle"; }
+  /* of 100 pairs of days, how many it put in the right order: [to 2010, since 2011, luck, luck, after its strongest fifth since 2011, usual, separate times, verdict] */
+  var ASKS = [["1m", "1 month"], ["3m", "3 months"], ["6m", "6 months"], ["12m", "12 months"]];
+  var DIR = { edge: "held up in both periods, beyond luck", held: "held up in both periods, luck not ruled out", leaned: "leaned the right way in both periods, luck not ruled out", rule: "beat holding in both periods, luck not ruled out", hint: "leaned right on one question, luck not ruled out", none: "did not call direction", short: "too short to judge" };
+  function score(id) { return (DOC.dr && (DOC.dr.score || {})[id]) || null; }
+  function pts(z) { return z.slice(0, 2).map(function (x) { return num(x) ? Math.round(x) : "–"; }).join(" / "); }
+  function scored(id) { var s = score(id); return s ? "6 months " + pts(s.q["6m"]) + ", falls " + pts(s.q.fall) : ""; }
   function where(o, f) {
     if (!num(o.place)) return "";
     var y = new Date(o.first * 1000).getUTCFullYear(), side = o.place >= 50, p = Math.min(99, Math.round(side ? o.place : 100 - o.place));
@@ -244,7 +344,7 @@
     return (side === f.bad > 0 ? "higher than " : "lower than ") + p + "% of its readings since " + y;
   }
   function reads(id) {
-    var f = def(id), o = data(id); if (!o) return "";
+    var f = def(id), o = look(id); if (!o) return "";
     if (pair(f)) return f.two[0].toLowerCase() + " " + fmt(f, o.now) + ", " + f.two[1].toLowerCase() + " " + fmt(f, o.now2);
     return num(o.n) ? many(o.n) + " (" + fmt(f, o.now) + ")" : fmt(f, o.now);
   }
@@ -267,9 +367,17 @@
     return "After its most stressed fifth of readings the S&P 500 fell 10% or more within six months. " + one(r.e, (r.e ? r.e[3] : "") + " to 2010") + one(r.l, (r.l ? r.l[3] : "") + " on") +
       (r.v === "short" ? "One stretch only, too short to judge." : r.v === "held" || r.v === "hint" ? HELD : "It did not hold up in both periods, so it shows stress but does not call falls on its own.");
   }
+  function told(id) {                               // the record in words, for the hover and the i
+    var s = score(id), z, d = DOC.dr; if (!s) return "";
+    z = s.q["6m"];
+    return "In the right order, of 100 pairs of days (1996 to 2010 / since 2011, 50 is a coin): " + ASKS.map(function (k) { return k[1] + " ahead " + pts(s.q[k[0]]); }).join(", ") + ", falls of 10% " + pts(s.q.fall) + ". It " + DIR[s.v].replace("too short", "is too short") + "." +
+      (num(z[4]) && num(z[5]) ? " Since 2011, after its most hopeful fifth of readings the S&P 500 moved " + sgn(z[4]) + "% on average over six months, usual " + sgn(z[5]) + "%." : "") + (d.gauges && d.gauges[id] && d.gauges[id].r ? " Its publisher redraws the past, so the score may flatter it." : "");
+  }
+  function sgn(x) { return (x < 0 ? "−" : "+") + Math.abs(x).toFixed(1); }
   function tip(id) {
-    var f = def(id), o = data(id), a = [f.n, f.what];
+    var f = def(id), o = look(id), a = [f.n, f.what];
     if (o) a.push("Now " + reads(id) + (num(o.ago) ? ", a year ago " + before(f, o) : "") + (num(o.grow) ? " (" + change(f, o) + ")" : "") + (where(o, f) ? ", " + where(o, f) : "") + ". " + say(o.last) + ".");
+    if (score(id)) a.push(told(id));
     if (RECORD[id]) a.push(record(id));
     if (f.src) a.push("Source: " + f.src + ". Updated " + f.every + (o ? ", from " + say(o.first) : "") + ".");
     return a.join("\n");
@@ -300,6 +408,7 @@
     var id = ctx.o.id, f = DEF[id]; if (!f) return null;
     ctx.out = ctx.out || [];
     var o = data(id);
+    if (!DOC.dr && !WAIT.dr && !FAIL.dr) load("dr").catch(function () {});       // the record of every gauge, for the hover and the i
     if (!o) {
       var bad = f.need.some(function (k) { return FAIL[k] && Date.now() - FAIL[k] < 60000; });
       head(ctx, id, bad ? "its history could not be read, press it again in a minute" : "loading…", bad ? "not read" : "loading…");
@@ -324,7 +433,7 @@
     var L = f.hist ? c.addHistogramSeries(Object.assign({ base: 0 }, opt)) : c.addLineSeries(Object.assign({ crosshairMarkerVisible: true, crosshairMarkerRadius: 3 }, opt));
     L.setData(f.two ? main.map(function (p) { return { time: p.time, value: p.value }; }) : main); ctx.out.push(L);
     var ch = change(f, o), r = RECORD[id];
-    head(ctx, id, reads(id) + (num(o.ago) ? ", a year ago " + before(f, o) + (f.trend && ch ? " (" + ch + ")" : "") : "") + (where(o, f) ? " · " + where(o, f).replace(" its readings", "").replace("% of since", "% since") : "") + (r ? " · " + SAY[r.v] : "") + " · " + say(o.last),
+    head(ctx, id, reads(id) + (num(o.ago) ? ", a year ago " + before(f, o) + (f.trend && ch ? " (" + ch + ")" : "") : "") + (where(o, f) ? " · " + where(o, f).replace(" its readings", "").replace("% of since", "% since") : "") + (f.lite ? (score(id) ? " · right order " + scored(id) + " of 100, " + DIR[score(id).v] : "") : r ? " · " + SAY[r.v] : "") + " · " + say(o.last),
       brief(f, o) + (ch ? " · " + ch + " y/y" : ""));
     return main;
   }
@@ -337,15 +446,16 @@
     s.textContent = "#tfbar #btn-spx{color:var(--fg,#d1d4dc);border-color:" + CYAN + "}" +
       ".jhsp-i{margin-left:6px;width:18px;height:18px;border-radius:50%;border:1px solid " + AMBER + ";background:none;color:" + AMBER + ";font:italic 12px Georgia,serif;line-height:1;cursor:pointer;padding:0;pointer-events:auto;vertical-align:middle;flex:none}" +
       "#jhsp-menu{position:fixed;z-index:100000;display:none;box-sizing:border-box;width:min(440px,calc(100vw - 16px));max-height:76vh;overflow:hidden;background:var(--bg2,#1e222d);border:1px solid var(--line,#2a2e39);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.4);padding:4px 0 6px;font:13px -apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg,#d1d4dc)}" +
-      "#jhsp-menu.on{display:flex;flex-direction:column}#jhsp-menu .body{overflow:auto;min-height:0}#jhsp-menu .find{padding:4px 10px 6px}#jhsp-menu .find input{width:100%;box-sizing:border-box;height:30px;padding:0 8px;border:1px solid var(--line,#2a2e39);border-radius:4px;background:transparent;color:inherit;font:inherit}#jhsp-menu .shut{display:none}#jhsp-menu .lab{display:flex;width:100%;align-items:baseline;gap:8px;background:none;border:0;border-top:1px solid var(--line,#2a2e39);padding:9px 44px 7px 12px;color:inherit;font:inherit;text-align:left;cursor:pointer}#jhsp-menu .lab:hover{background:var(--hover,#2a2e39)}#jhsp-menu .gn{font-weight:600}#jhsp-menu .gi,#jhsp-menu .gy{color:" + GREY + ";font-size:12px}#jhsp-menu .gi b{color:" + RED + ";font-weight:400}#jhsp-menu .gy{margin-left:auto}" +
+      "#jhsp-menu.on{display:flex;flex-direction:column}#jhsp-menu .body{overflow:auto;min-height:0}#jhsp-menu .find{padding:4px 10px 6px}#jhsp-menu .find input{width:100%;box-sizing:border-box;height:30px;padding:0 8px;border:1px solid var(--line,#2a2e39);border-radius:4px;background:transparent;color:inherit;font:inherit}#jhsp-menu .shut{display:none}#jhsp-menu .lab{display:flex;width:100%;align-items:baseline;gap:8px;background:none;border:0;border-top:1px solid var(--line,#2a2e39);padding:9px 44px 7px 12px;color:inherit;font:inherit;text-align:left;cursor:pointer}#jhsp-menu .lab:hover{background:var(--hover,#2a2e39)}#jhsp-menu .gn{font-weight:600}#jhsp-menu .gi,#jhsp-menu .gy{color:" + GREY + ";font-size:12px}#jhsp-menu .gi b{color:" + RED + ";font-weight:400}#jhsp-menu .gi i{color:" + GREEN + ";font-style:normal}#jhsp-menu .gy{margin-left:auto}" +
       "#jhsp-menu .row{display:flex;align-items:center}#jhsp-menu .row button.go{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto 74px;gap:8px;align-items:center;text-align:left;background:none;border:0;color:inherit;padding:6px 0 6px 12px;cursor:pointer;font:inherit;line-height:1.25}" +
       "#jhsp-menu .row button.go:hover{background:var(--hover,#2a2e39)}#jhsp-menu .row button.go.on .nm{color:" + CYAN + "}#jhsp-menu .v,#jhsp-menu .y{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}#jhsp-menu .y,#jhsp-menu .op{color:" + GREY + ";font-size:12px}#jhsp-menu .v.hot{color:" + RED + ";font-weight:600}" +
+      "#jhsp-menu .v.cool{color:" + GREEN + ";font-weight:600}#jhsp-menu .sc{display:block;color:" + GREY + ";font-size:11px;margin-top:1px}" +
       "#jhsp-menu .nfo{background:none;border:0;color:" + AMBER + ";cursor:pointer;width:36px;padding:6px 0;font:italic 14px Georgia,serif}#jhsp-menu .foot{padding:8px 12px 4px;color:" + GREY + ";font-size:11.5px;line-height:1.45;border-top:1px solid var(--line,#2a2e39);margin-top:6px}" +
       "#jhsp-menu .row .jhkt+button.go{padding-left:6px}#jhsp-menu .nm .jhkt-m{-webkit-box-decoration-break:clone;box-decoration-break:clone;line-height:1.6}#jhsp-menu .lab.tl{border-top:0;cursor:default}#jhsp-menu .lab.tl:hover{background:none}#jhsp-menu .jhkt-top+.lab{border-top:0}" +
       "@media(max-width:480px){#jhsp-menu .row button.go{grid-template-columns:minmax(0,1fr) fit-content(86px) 58px}#jhsp-menu .v{white-space:normal}#jhsp-menu .nfo{width:30px}}" +
       "#jhsp-menu .off{background:none;border:1px solid var(--line,#2a2e39);border-radius:4px;color:inherit;font:inherit;font-size:12px;padding:4px 10px;cursor:pointer;margin:6px 0 2px 12px}" +
       "#jhsp-card{position:fixed;z-index:100001;right:16px;top:64px;width:min(400px,calc(100vw - 16px));max-height:calc(100vh - 90px);overflow:auto;box-sizing:border-box;background:var(--bg2,#1e222d);color:var(--fg,#d1d4dc);border:1px solid var(--line,#2a2e39);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.45);padding:14px 16px;font:13px/1.5 -apple-system,Segoe UI,Roboto,sans-serif}" +
-      "#jhsp-card .t{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600}#jhsp-card .x{background:none;border:0;color:inherit;font-size:22px;line-height:1;cursor:pointer;padding:2px 8px}#jhsp-card .big{font-size:24px;font-weight:600;margin:4px 0 0}#jhsp-card .big.hot{color:" + RED + "}#jhsp-card p{margin:6px 0}#jhsp-card .q{color:" + GREY + "}" +
+      "#jhsp-card .t{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600}#jhsp-card .x{background:none;border:0;color:inherit;font-size:22px;line-height:1;cursor:pointer;padding:2px 8px}#jhsp-card .big{font-size:24px;font-weight:600;margin:4px 0 0}#jhsp-card .big.hot{color:" + RED + "}#jhsp-card .big.cool{color:" + GREEN + "}#jhsp-card p{margin:6px 0}#jhsp-card .q{color:" + GREY + "}" +
       "#jhsp-card table{width:100%;border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums}#jhsp-card th{font-weight:500;color:" + GREY + ";text-align:right;font-size:11.5px;padding:3px 0}#jhsp-card td{text-align:right;padding:4px 0;border-top:1px solid var(--line,#2a2e39)}#jhsp-card th+th,#jhsp-card td+td{padding-left:12px;white-space:nowrap}#jhsp-card th:first-child,#jhsp-card td:first-child{text-align:left}@media(max-width:640px){#jhsp-card{right:8px;left:8px;width:auto;top:56px}}";
     (D.head || D.documentElement).appendChild(s);
   }
@@ -354,33 +464,38 @@
   var HEARD = false;
   function tags() { var T = W && W.JHKhalidTags; if (T && !HEARD && T.on) { HEARD = true; T.on(paint); } return T || null; }
   function rowHtml(id, top) {
-    var T = tags(), f = def(id), o = data(id), on = isOn(id), bad = (f.need || []).some(function (k) { return FAIL[k]; });
+    var T = tags(), f = def(id), o = look(id), on = isOn(id), bad = (f.lite ? ["dr"] : f.need || []).some(function (k) { return FAIL[k]; });
     var v = o ? brief(f, o) : f.need ? (bad ? "not read" : "…") : "<span class=op>open</span>";
-    return "<div class=row data-row='" + id + "'>" + (T ? T.button(id, f.n) : "") + "<button type=button class='go" + (on ? " on" : "") + "' data-id='" + id + "' aria-pressed=" + on + (f.what || o ? " title='" + esc(tip(id)) + "'" : "") + "><span class=nm>" + (top === true && T ? "<span" + T.mark(id) + ">" : "") + (on ? "✓ " : "") + esc(f.n) + (top === true && T ? "</span>" : "") + "</span><span class='v" + (hot(o, f) ? " hot" : "") + "'>" + v + "</span><span class=y>" +
+    return "<div class=row data-row='" + id + "'>" + (T ? T.button(id, f.n) : "") + "<button type=button class='go" + (on ? " on" : "") + "' data-id='" + id + "' aria-pressed=" + on + (f.what || o ? " title='" + esc(tip(id)) + "'" : "") + "><span class=nm>" + (top === true && T ? "<span" + T.mark(id) + ">" : "") + (on ? "✓ " : "") + esc(f.n) + (top === true && T ? "</span>" : "") + (score(id) ? "<span class=sc>" + scored(id) + "</span>" : "") + "</span><span class='v" + (hot(o, f) ? " hot" : cool(o, f) ? " cool" : "") + "'>" + v + "</span><span class=y>" +
       (o ? change(f, o).replace(" pts", "") : "") + "</span></button>" + (f.what ? "<button type=button class=nfo data-nfo='" + id + "' aria-label='What is " + esc(f.n) + "'>i</button>" : "<span class=nfo></span>") + "</div>" + (T ? T.strip(id, f.n) : "");
   }
   var OPEN = null, FIND = "", KEEP = "jh-spx-open";
   function opened() { if (!OPEN) { try { OPEN = JSON.parse(W.localStorage.getItem(KEEP) || "null"); } catch (e) {} if (!Array.isArray(OPEN)) OPEN = []; } return OPEN; }
   function flip(name) { var o = opened(), i = o.indexOf(name); if (i >= 0) o.splice(i, 1); else o.push(name); try { W.localStorage.setItem(KEEP, JSON.stringify(o)); } catch (e) {} }
   function menuHtml() {
-    var some = GROUPS.some(function (g) { return g[1].some(isOn); }), q = FIND.trim().toLowerCase(), any = 0, T = tags(), home = {}, up = {}, top = "";
+    var ALL = groups(), some = ALL.some(function (g) { return g[1].some(isOn); }), q = FIND.trim().toLowerCase(), any = 0, T = tags(), home = {}, up = {}, top = "";
     var fits = function (id, g) { return !q || (def(id).n + " " + g + " " + (def(id).what || "")).toLowerCase().indexOf(q) >= 0; };
     if (T) {
-      T.css(); GROUPS.forEach(function (g) { g[1].forEach(function (id) { home[id] = g[0]; }); });
+      T.css(); ALL.forEach(function (g) { g[1].forEach(function (id) { home[id] = g[0]; }); });
       T.list().forEach(function (x) { if (!home[x.id]) return; up[x.id] = 1; if (fits(x.id, home[x.id])) { top += rowHtml(x.id, true); any++; } });
       if (top) top = "<div class=jhkt-top><div class='lab tl'><span class=gn>Your color tags</span><span class=gy>vs a year ago</span></div>" + top + "</div>";
     }
-    var body = GROUPS.map(function (g) {
+    var body = ALL.map(function (g) {
       var all = g[1].filter(function (id) { return !up[id]; }), ids = all.filter(function (id) { return fits(id, g[0]); }); if (!ids.length) return ""; any++;
-      var on = all.filter(isOn).length, red = all.filter(function (id) { var o = data(id); return hot(o, def(id)); }).length, sh = !!q || opened().indexOf(g[0]) >= 0;
-      return "<button type=button class='lab' data-group='" + esc(g[0]) + "' aria-expanded=" + sh + "><span class=gn>" + (sh ? "▾ " : "▸ ") + esc(g[0]) + "</span><span class=gi>" + all.length + (on ? ", " + on + " on" : "") + (red ? ", <b>" + red + " in red</b>" : "") + "</span><span class=gy>" + (sh ? "vs a year ago" : "") + "</span></button><div class='grp" + (sh ? "" : " shut") + "'>" + ids.map(function (id) { return rowHtml(id); }).join("") + "</div>";
+      var on = all.filter(isOn).length, red = all.filter(function (id) { return hot(look(id), def(id)); }).length, green = all.filter(function (id) { return cool(look(id), def(id)); }).length, sh = !!q || opened().indexOf(g[0]) >= 0;
+      return "<button type=button class='lab' data-group='" + esc(g[0]) + "' aria-expanded=" + sh + "><span class=gn>" + (sh ? "▾ " : "▸ ") + esc(g[0]) + "</span><span class=gi>" + all.length + (on ? ", " + on + " on" : "") + (red ? ", <b>" + red + " in red</b>" : "") + (green ? ", <i>" + green + " in green</i>" : "") + "</span><span class=gy>" + (sh ? "vs a year ago" : "") + "</span></button><div class='grp" + (sh ? "" : " shut") + "'>" + ids.map(function (id) { return rowHtml(id); }).join("") + "</div>";
     }).join("");
     return top + body + (any ? "" : "<div class=foot>Nothing here goes by that name.</div>") + (some ? "<button type=button class=off>Turn these off</button>" : "") +
-      "<div class=foot>Red numbers: in the most stressed fifth of its own past. The right column is the change from a year ago. Tested since 1996, none of these reliably calls S&amp;P 500 falls on its own; press an i for its record.</div>";
+      "<div class=foot>" + foot() + "</div>";
+  }
+  function foot() {
+    var d = DOC.dr, k = d && d.score ? Object.keys(d.score) : [], n = k.filter(function (id) { return d.score[id].v === "held" || d.score[id].v === "edge"; }).length;
+    return "Red: in the fifth of its own past that is said to come before trouble. Green: in the fifth that is said to come before rises. The right column is the change from a year ago." +
+      (k.length ? " The small line is the test on past moves: of 100 pairs of days, how many it put in the right order six months ahead and before falls of 10%, 1996 to 2010 / since 2011; 50 is a coin. Of " + k.length + " gauges asked " + d.tried + " questions, " + n + " held up in both periods, and some would by luck alone. Leaving stocks while one stood in its cautious fifth earned more than simply holding in both periods for " + ((d.beat || []).length ? "only " + d.beat.length + " of them (" + d.beat.filter(def).map(function (id) { return esc(def(id).n); }).join(", ") + ")" : "none of them") + ", and averaging them all called direction no better." : " Tested since 1996, none of these reliably calls S&amp;P 500 falls on its own; press an i for its record.");
   }
   function paint() { if (!menu || !menu.classList.contains("on")) return; var b = menu.querySelector(".body"), y = b.scrollTop; b.innerHTML = menuHtml(); b.scrollTop = y; }
   function fill() {                                // today's readings, one document after the other so the chart keeps its own pace
-    var ks = []; GROUPS.forEach(function (g) { g[1].forEach(function (id) { (def(id).need || []).forEach(function (k) { if (ks.indexOf(k) < 0 && !DOC[k] && !(FAIL[k] && Date.now() - FAIL[k] < 60000)) ks.push(k); }); }); });
+    var ks = FAIL.dr && Date.now() - FAIL.dr < 60000 || DOC.dr ? [] : ["dr"]; GROUPS.forEach(function (g) { g[1].forEach(function (id) { (def(id).lite ? [] : def(id).need || []).forEach(function (k) { if (ks.indexOf(k) < 0 && !DOC[k] && !(FAIL[k] && Date.now() - FAIL[k] < 60000)) ks.push(k); }); }); });
     var lane = function () { var k = ks.shift(); if (!k || !menu || !menu.classList.contains("on")) return; load(k).then(paint, paint).then(lane); };
     lane(); lane(); lane();
   }
@@ -413,16 +528,26 @@
     menu.classList.add("on"); btn.setAttribute("aria-expanded", "true"); paint(); place(); fill();
   }
   function shut() { var c = D && D.getElementById("jhsp-card"); if (c) c.parentNode.removeChild(c); }
+  function verdict(id) {
+    var f = def(id), s = score(id), z = s.q["6m"], y = s.q.fall, g = ((DOC.dr || {}).gauges || {})[id] || {}, t = DIR[s.v];
+    return t.charAt(0).toUpperCase() + t.slice(1) + "." + (num(z[4]) && num(z[5]) ? " Since 2011 the S&P 500 moved " + sgn(z[4]) + "% on average in the six months after its most hopeful fifth of readings, usual " + sgn(z[5]) + "%." : "") +
+      (num(y[4]) && num(y[5]) ? " After its least hopeful fifth it fell 10% or more " + Math.round(y[4]) + "% of the time, usual " + Math.round(y[5]) + "%." : "") + (s.c && num(s.c[1]) && DOC.dr.hold ? " Leaving stocks for Treasury bills while it stood in that fifth earned " + s.c[1].toFixed(1) + "% a year since 2011" + (num(s.c[0]) ? " and " + s.c[0].toFixed(1) + "% before" : "") + ", simply holding " + DOC.dr.hold[1].toFixed(1) + "%" + (num(s.c[0]) ? " and " + DOC.dr.hold[0].toFixed(1) + "%" : "") + "." : "") + (g.r ? " Its publisher redraws the past, so the score may flatter it." : "");
+  }
   function cardHtml(id) {
-    var f = def(id), o = data(id), r = RECORD[id], h = "<div class=t><span>" + esc(f.n) + "</span><button type=button class=x aria-label=Close>×</button></div>";
-    if (o) h += "<div class='big" + (hot(o, f) ? " hot" : "") + "'>" + esc(brief(f, o)) + "</div><div class=q>" + esc((pair(f) ? f.two[0] + " / " + f.two[1].toLowerCase() + ", " : num(o.n) ? fmt(f, o.now) + " of them, " : "") + say(o.last) + (num(o.ago) ? ". A year ago " + before(f, o) + (f.trend && num(o.grow) ? ", " + change(f, o) + " since" : "") : "") + (where(o, f) ? ". " + (f.add ? "Both together: " : "") + where(o, f).replace(/^./, function (c) { return f.add ? c : c.toUpperCase(); }) : "")) + ".</div>";
+    var f = def(id), o = look(id), r = RECORD[id], sc = score(id), h = "<div class=t><span>" + esc(f.n) + "</span><button type=button class=x aria-label=Close>×</button></div>";
+    if (o) h += "<div class='big" + (hot(o, f) ? " hot" : cool(o, f) ? " cool" : "") + "'>" + esc(brief(f, o)) + "</div><div class=q>" + esc((pair(f) ? f.two[0] + " / " + f.two[1].toLowerCase() + ", " : num(o.n) ? fmt(f, o.now) + " of them, " : "") + say(o.last) + (num(o.ago) ? ". A year ago " + before(f, o) + (f.trend && num(o.grow) ? ", " + change(f, o) + " since" : "") : "") + (where(o, f) ? ". " + (f.add ? "Both together: " : "") + where(o, f).replace(/^./, function (c) { return f.add ? c : c.toUpperCase(); }) : "")) + ".</div>";
     h += "<p>" + esc(f.what) + "</p>";
+    if (sc) {
+      h += "<table><tr><th>Right order, of 100 pairs of days</th><th>1996 to 2010</th><th>Since 2011</th></tr>" + ASKS.concat(f.lite ? [["fall", "Falls of 10% within 6 months"]] : []).map(function (k) {
+        var z = sc.q[k[0]]; return "<tr><td>" + (k[0] === "fall" ? k[1] : "S&amp;P 500 " + k[1] + " ahead") + "</td><td>" + (num(z[0]) ? Math.round(z[0]) : "no data") + "</td><td>" + (num(z[1]) ? Math.round(z[1]) : "no data") + "</td></tr>";
+      }).join("") + "</table><div class=q>" + esc("50 is a coin. " + verdict(id)) + "</div>";
+    }
     if (r) {
       h += "<table><tr><th>S&amp;P 500 falls 10% or more within six months</th><th>Stressed</th><th>Usual</th></tr>";
       [[r.e, "to 2010"], [r.l, "to now"]].forEach(function (z) { if (z[0]) h += "<tr><td>" + z[0][3] + " " + z[1] + "</td><td>" + (num(z[0][0]) ? Math.round(z[0][0]) + "%" : "never there") + "</td><td>" + Math.round(z[0][1]) + "%</td></tr>"; });
       h += "</table><div class=q>Stressed means the worst fifth of its own past at the time. " + (r.v === "short" ? "One stretch only, too short to judge." : r.v === "held" || r.v === "hint" ? HELD : "It did not hold up in both periods: read it as a picture of stress, not as a call that a fall is coming.") + "</div>";
     }
-    return h + "<p class=q>" + esc("Source: " + f.src + ". Updated " + f.every + (o ? ". Starts " + say(o.first) : "") + ".") + "</p>";
+    return h + "<p class=q>" + esc((f.lite ? "Source: " + f.src + ", worked out by JustHodl. Updated " : "Source: " + f.src + ". Updated ") + f.every + (o ? ". Starts " + say(o.first) : "") + ".") + "</p>";
   }
   function card(id) {
     if (!D || !def(id) || !def(id).what) return; css(); shut();
@@ -440,7 +565,7 @@
     if (after) bar.insertBefore(b, after.nextSibling); else bar.appendChild(b);
     btn = b;
   }
-  var api = { version: VERSION, ids: Object.keys(DEF), def: def, groups: GROUPS, record: RECORD, draw: draw, data: data, need: need, tip: tip, places: places, mapBars: mapBars, menuHtml: menuHtml, cardHtml: cardHtml, fmt: fmt, card: card, open: open, close: function () { shutMenu(); shut(); }, reads: reads,
+  var api = { version: VERSION, ids: Object.keys(DEF), def: def, groups: GROUPS, shown: groups, record: RECORD, score: score, glance: glance, scored: scored, draw: draw, data: data, need: need, tip: tip, places: places, mapBars: mapBars, menuHtml: menuHtml, cardHtml: cardHtml, fmt: fmt, card: card, open: open, close: function () { shutMenu(); shut(); }, reads: reads,
     _set: function (docs) { DATA = {}; Object.keys(docs).forEach(function (k) { DOC[k] = docs[k]; }); } };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (!D) return;

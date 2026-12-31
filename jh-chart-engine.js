@@ -364,6 +364,56 @@
     {id:"spvix",n:"VIX",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
     {id:"spstress",n:"Market stress score",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
     {id:"spcri",n:"Crisis score",on:0,cat:"S&P 500",k:"spxb",c:"#ef5350"},
+    {id:"spcta",n:"Trend funds' S&P 500 position",on:0,cat:"S&P 500",k:"spxb",c:"#4fc3f7"},
+    {id:"spvct",n:"Volatility control funds' stock share",on:0,cat:"S&P 500",k:"spxb",c:"#4fc3f7"},
+    {id:"spam",n:"Fund managers' net S&P 500 futures",on:0,cat:"S&P 500",k:"spxb",c:"#42a5f5"},
+    {id:"splev",n:"Hedge funds' net S&P 500 futures",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"spspec",n:"Speculators' net S&P 500 futures",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"spdix",n:"Dark pool buying (DIX)",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
+    {id:"spgex",n:"Dealers' option hedging (GEX)",on:0,cat:"S&P 500",k:"spxb",c:"#4fc3f7"},
+    {id:"spins",n:"Insiders buying their own stock",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
+    {id:"spmgn",n:"Money borrowed to buy stocks, on a year",on:0,cat:"S&P 500",k:"spxb",c:"#ef5350"},
+    {id:"spcash",n:"Cash in money funds against stocks",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
+    {id:"spalloc",n:"Share of everyone's money in stocks",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"spiss",n:"New shares less buybacks",on:0,cat:"S&P 500",k:"spxb",c:"#42a5f5"},
+    {id:"spbd",n:"Wall Street dealers' leverage",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"spcuts",n:"Central banks cutting less raising",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
+    {id:"spfed",n:"Fed rate against a year ago",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"spntfs",n:"Fed's own recession curve",on:0,cat:"S&P 500",k:"spxb",c:"#4fc3f7"},
+    {id:"sp10y3m",n:"10-year less 3-month Treasury yield",on:0,cat:"S&P 500",k:"spxb",c:"#4fc3f7"},
+    {id:"sp10ch",n:"10-year yield over six months",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"sptp",n:"Extra pay for holding long bonds",on:0,cat:"S&P 500",k:"spxb",c:"#42a5f5"},
+    {id:"spm2",n:"Money supply growth after inflation",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
+    {id:"spads",n:"US economy day by day (ADS)",on:0,cat:"S&P 500",k:"spxb",c:"#4fc3f7"},
+    {id:"spcfn",n:"US activity, 85 measures (CFNAI)",on:0,cat:"S&P 500",k:"spxb",c:"#4fc3f7"},
+    {id:"spclaim",n:"New jobless claims on a year",on:0,cat:"S&P 500",k:"spxb",c:"#ef5350"},
+    {id:"spjob",n:"Jobless rate off its low (Sahm)",on:0,cat:"S&P 500",k:"spxb",c:"#ef5350"},
+    {id:"spperm",n:"Building permits on a year",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
+    {id:"spphil",n:"New factory orders (Philadelphia Fed)",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
+    {id:"spsurp",n:"US data against forecasts",on:0,cat:"S&P 500",k:"spxb",c:"#4fc3f7"},
+    {id:"spmich",n:"Consumer mood (Michigan)",on:0,cat:"S&P 500",k:"spxb",c:"#42a5f5"},
+    {id:"spnews",n:"Mood of economic news",on:0,cat:"S&P 500",k:"spxb",c:"#4fc3f7"},
+    {id:"spepu",n:"Policy uncertainty in the news",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"spoil",n:"Oil price on a year",on:0,cat:"S&P 500",k:"spxb",c:"#ef5350"},
+    {id:"spcycle",n:"Late-cycle risk mix",on:0,cat:"S&P 500",k:"spxb",c:"#ef5350"},
+    {id:"spebp",n:"Bond buyers' nerves (excess bond premium)",on:0,cat:"S&P 500",k:"spxb",c:"#ef5350"},
+    {id:"spsloos",n:"Banks tightening their loans",on:0,cat:"S&P 500",k:"spxb",c:"#ef5350"},
+    {id:"spbaa",n:"Company bond spread over three months",on:0,cat:"S&P 500",k:"spxb",c:"#ef5350"},
+    {id:"spsemi",n:"Chip stocks against the S&P 500",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
+    {id:"spcyc",n:"Shopping against everyday goods",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
+    {id:"spdol",n:"Dollar over six months",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"spcuau",n:"Copper against gold",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"spgp",n:"Gold against platinum",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"sptran",n:"Transports against industrials",on:0,cat:"S&P 500",k:"spxb",c:"#42a5f5"},
+    {id:"spsml",n:"Small companies against the S&P 500",on:0,cat:"S&P 500",k:"spxb",c:"#42a5f5"},
+    {id:"spajy",n:"Australian dollar in yen",on:0,cat:"S&P 500",k:"spxb",c:"#4fc3f7"},
+    {id:"spworld",n:"World markets in an uptrend",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
+    {id:"spmom",n:"S&P 500 momentum, 12 months less the last",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
+    {id:"spcop",n:"Coppock curve",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
+    {id:"spthr",n:"Breadth thrust: stocks above their 20-day average",on:0,cat:"S&P 500",k:"spxb",c:"#26a69a"},
+    {id:"spsea",n:"Season and election cycle",on:0,cat:"S&P 500",k:"spxb",c:"#42a5f5"},
+    {id:"spvvix",n:"Swings of the VIX itself (VVIX)",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
+    {id:"spmove",n:"Swings in Treasury bonds (MOVE)",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
     {id:"vsspx",n:"vs S&P 500",on:0,cat:"Stats",c:"#2962ff",h:136}
   ];
   var cqOscCache={};
@@ -8176,7 +8226,7 @@ else if(o.id==="rvol"){
       row("xbeta","Beta vs leaders (high beta running, leaders sideways)")+
       row("xyoy","YoY turn forecast (where the year change is heading)")+
       "<button type=button data-six-all style='margin:2px 0 6px'>Show all six</button>"+
-      "<div class=lab>S&amp;P 500</div><button type=button data-spx-box>S&amp;P 500 ▾ profits, valuation, highs and lows, credit, risk</button>"+
+      "<div class=lab>S&amp;P 500</div><button type=button data-spx-box>S&amp;P 500 ▾ direction, profits, big money, economy, credit, risk</button>"+
       "<div class=lab>TREND REVERSAL (TESTED SINCE 1996)</div>"+
       row("xcrsi","Connors RSI: short-term washouts (tested edge)")+
       row("xwt","WaveTrend (reference, no edge)")+
