@@ -1,4 +1,4 @@
-/* jh-fund-style.js 1.1.0 - Fund style analysis page (fund-style.html): every liquid fund's and S&P 500 stock's returns-based style mix,
+/* jh-fund-style.js 1.1.1 - Fund style analysis page (fund-style.html): every liquid fund's and S&P 500 stock's returns-based style mix,
    look-up, your saved portfolio's mix, the most traded funds, drift over ten years and the out-of-sample check. Reads /data/fund-style.json
    from justhodl-fund-style (weights and fit statistics only). 2026-12-31. jh-reskin-skip */
 (function (root) {
@@ -55,10 +55,10 @@
   function perfTestHtml(doc) {
     var t = doc.perf_test; if (!t || !t.capture) return "";
     var names = { capture: "Best capture ratio (up capture over down capture)", ir: "Best information ratio" };
-    var h = "<table class='fs-t' data-jh-own-order='1' data-jh-nosort='1' style='margin-top:10px'><thead><tr><th class='l'>Top fifth of funds by</th><th>Before 2011: top fifth</th><th>rest</th><th>Since 2011: top fifth</th><th>rest</th><th class='l'>Verdict</th></tr></thead><tbody>";
+    var h = "<div class='fs-scroll fs-pt-wrap'><table class='fs-t' data-jh-own-order='1' data-jh-nosort='1' style='margin-top:10px'><thead><tr><th class='l'>Top fifth of funds by</th><th>Before 2011: top fifth</th><th>rest</th><th>Since 2011: top fifth</th><th>rest</th><th class='l'>Verdict</th></tr></thead><tbody>";
     ["capture", "ir"].forEach(function (k2) { var v = t[k2] || {}, e = v.early || {}, l = v.late || {};
       h += "<tr data-fs-pt='" + k2 + "'><th class='l'>" + names[k2] + "</th><td>" + f(e.hi, 1, "%") + "</td><td>" + f(e.rest, 1, "%") + "</td><td>" + f(l.hi, 1, "%") + "</td><td>" + f(l.rest, 1, "%") + "</td><td class='l'>" + esc(v.verdict || "–") + "</td></tr>"; });
-    return "<p class='fs-note' style='font-size:13px;color:var(--tx);margin-top:12px'>Did funds that looked best against the S&amp;P 500 over three years keep beating it the next year? Each December since 2000, funds trading at least $2 million a day were ranked; the table shows the median fund's return over the next 12 months against the S&amp;P 500 fund, averaged over the years.</p>" + h + "</tbody></table>";
+    return "<p class='fs-note' style='font-size:13px;color:var(--tx);margin-top:12px'>Did funds that looked best against the S&amp;P 500 over three years keep beating it the next year? Each December since 2000, funds trading at least $2 million a day were ranked; the table shows the median fund's return over the next 12 months against the S&amp;P 500 fund, averaged over the years.</p>" + h + "</tbody></table></div>";
   }
 
   function fundsHtml(doc) {
