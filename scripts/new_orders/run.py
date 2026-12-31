@@ -164,6 +164,15 @@ def his(L, tv, bank):
         elif how in ("same", "stand", "calc"):
             row.update(how="none", note="The source hasn't answered yet: " + note)
         out.append(row)
+    one = {}
+    for x in out:                                                            # tickers that show the same figure the same way share a row
+        k = (x.get("id"), x.get("shows")) if x.get("id") else x["t"]
+        if k in one:
+            one[k]["also"].append(x["t"])
+            one[k]["lists"] = sorted(set(one[k]["lists"] + x["lists"]))
+        else:
+            one[k] = dict(x, also=[])
+    out = list(one.values())
     rank = {"same": 0, "calc": 1, "stand": 1, "other": 3, "none": 2}
     out.sort(key=lambda x: (rank[x["how"]] > 1, not x["n"].startswith("United States"), rank[x["how"]], -(x.get("v") or 0) if x.get("kd") == "amt" and x["n"].startswith("United States") else 0, x["n"]))
     return lists, out
@@ -269,8 +278,8 @@ def words(doc, L):
         head = "Orders grow only because prices do" + (", and the newest surveys are cooling" if most else "")
     else:
         head = "Orders are shrinking" + (", but less than before" if dg["r"] > dg["r3"] else "")
-    out = [["Durable goods", "Orders for machines, cars, planes and computers are %.1f%% %s a year earlier over the last three months. After their own prices that is %+.1f%%." % (abs(dg["r"]), "above" if up else "below", rd["r"])],
-           ["All factories", "Counting food, fuel and chemicals too, orders are %+.1f%% on a year, and %+.1f%% after prices." % (fo["r"], doc["real"]["r"])]]
+    out = [["Durable goods", "Orders for machines, cars, planes and computers are %.1f%% %s a year earlier over the last three months. After price rises they are %s %.1f%%." % (abs(dg["r"]), "above" if up else "below", "up" if rd["r"] > 0 else "down", abs(rd["r"]))],
+           ["All factories", "Counting food, fuel and chemicals too, orders are %s %.1f%% on a year, but %s %.1f%% after price rises." % ("up" if fo["r"] > 0 else "down", abs(fo["r"]), "up" if doc["real"]["r"] > 0 else "down", abs(doc["real"]["r"]))]]
     p = doc["parts"]
     top = sorted(p["rows"], key=lambda x: -x[1])
     lead, low = top[:3], top[-1]
@@ -283,6 +292,11 @@ def words(doc, L):
     out.append(["What comes next", "%d of %d US surveys are weaker than three months ago. The surveys turn about %d months before factory output and %d months before factory jobs, so %s." % (cool, len(fast), q["output"][0], q["jobs"][0], "slower output growth by %s is likely" % said(M.month(M.at(ism["m"]) + q["output"][0])) if most else "output should keep growing into %s" % said(M.month(M.at(ism["m"]) + q["output"][0])) if ism["r"] > 0 else "output is likely to stay weak into %s" % said(M.month(M.at(ism["m"]) + q["output"][0])))])
     tw, cn = g["TWN:orders"], g["CHN:orders"]
     out.append(["The rest of the world", "%d of 100 countries have better orders than a year ago, %d of 100 better than three months ago. Taiwan's export orders are %s %.0f%%, China's official survey is %s 50 (%.1f)." % (round(b["year"]), round(b["quarter"]), "up" if tw["r"] > 0 else "down", abs(tw["r"]), "under" if cn["v"] < 50 else "at or over", cn["v"])])
+    q = [x for x in doc["industries"][2:] if x.get("s6") is not None and x["yoy"] > 15]
+    if q:
+        x = min(q, key=lambda x: x["s6"])
+        if x["s6"] < -10:
+            out.append(["Orders against stocks", "They disagree most in %s: orders are up %.0f%% on a year while the stocks fell %.0f%% in six months. Orders show what is already bought, stocks what investors expect next." % (x["n"][0].lower() + x["n"][1:], x["yoy"], -x["s6"])])
     out.append(["For stocks", "Orders say what factories will do, not what the S&P 500 will do. Since 2011 the index did better in the year after weak orders than after strong ones, and orders didn't tell which country's stocks would do better. The tests are below."])
     tone = "good" if up and rd["r"] > .5 and not most else "mixed" if up else "bad"
     return {"head": head, "tone": tone, "say": out, "cool": [cool, len(fast)]}
@@ -309,6 +323,7 @@ def build(D, state, freq, tv, bank, fwd, panel=None):
     j = M.last(L["USA:oi"])
     doc["breadth"] = {"m": M.month(j), "year": r(B["year"][j], 0), "quarter": r(B["quarter"][j], 0), "n": int(B["n_year"][j])}
     doc["lists"], doc["tickers"] = his(L, tv, bank)
+    doc["live"] = [sum(1 + len(x["also"]) for x in doc["tickers"] if x.get("id")), sum(1 + len(x["also"]) for x in doc["tickers"])]
     doc["companies"] = companies(fwd)
     doc["test"] = tests(D, L)
     if panel:
@@ -373,8 +388,7 @@ def main(log=print):
     doc, hist, ind = build(D, state, freq, tv, X.barometer, fwd, stocks)
     for k, v in ((OUT + ".json", doc), (OUT + "/history.json", hist), (OUT + "/industries.json", ind)):
         log("%s %d KB" % (k, publish(S, k, v) / 1000))
-    live = [x for x in doc["tickers"] if x.get("id")]
-    log("%s | %d of %d tickers live | %.0f s" % (doc["read"]["head"], len(live), len(doc["tickers"]), time.time() - t0))
+    log("%s | %d of %d tickers live | %.0f s" % (doc["read"]["head"], doc["live"][0], doc["live"][1], time.time() - t0))
     return doc
 
 

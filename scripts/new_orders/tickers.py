@@ -7,7 +7,7 @@ A ticker he adds later that isn't named here is looked up among the watchlist ba
 
 EU = {"AT": ("AUT", "Austria"), "BE": ("BEL", "Belgium"), "CZ": ("CZE", "Czechia"), "DK": ("DNK", "Denmark"), "ES": ("ESP", "Spain"), "FR": ("FRA", "France"), "GR": ("GRC", "Greece"), "HU": ("HUN", "Hungary"), "IE": ("IRL", "Ireland"),
       "IT": ("ITA", "Italy"), "LU": ("LUX", "Luxembourg"), "NL": ("NLD", "Netherlands"), "PL": ("POL", "Poland"), "PT": ("PRT", "Portugal"), "RO": ("ROU", "Romania"), "SK": ("SVK", "Slovakia")}
-SURVEY = "The European Union's monthly factory survey: per cent of factories calling their order books full, less per cent calling them thin. The national office's own orders index isn't offered free in one place."
+SURVEY = "The European Union's monthly factory survey instead of the national office's index."
 US = "Census Bureau, monthly, seasonally adjusted."
 
 T = {
@@ -17,8 +17,8 @@ T = {
     "ECONOMICS:USDGOED": ("United States durable goods orders without defense", "us:ADXDNO", "same", US), "ECONOMICS:USNDCGOEA": ("United States business equipment orders (capital goods without defense and aircraft)", "us:NEWORDER", "same", US),
     "FRED:NEWORDER": ("United States business equipment orders (capital goods without defense and aircraft)", "us:NEWORDER", "same", US), "FRED:ACDGNO": ("United States orders for consumer durable goods", "us:ACDGNO", "same", US),
     "FRED:ACOGNO": ("United States orders for consumer goods", "us:ACOGNO", "same", US), "FRED:ATCGNO": ("United States orders for capital goods", "us:ATCGNO", "same", US), "FRED:A34SNO": ("United States orders for computers and electronics", "us:A34SNO", "same", US),
-    "ECONOMICS:USMNO": ("United States ISM factory survey, new orders", "USA:oi", "stand", "The ISM index is licensed. The OECD publishes the same survey answer free on another scale (above 0 = more factories with rising orders)."),
-    "ECONOMICS:USNMNO": ("United States ISM services survey, new orders", "us:NOBNDIF066MSFRBPHI", "stand", "The ISM index is licensed. Shown instead: new orders at service companies in the Philadelphia Fed's survey."),
+    "ECONOMICS:USMNO": ("United States ISM factory survey, new orders", "USA:oi", "stand", "The ISM index is licensed. This is the OECD's free copy of the same answers, on a scale where 0 = no change."),
+    "ECONOMICS:USNMNO": ("United States ISM services survey, new orders", "us:NOBNDIF066MSFRBPHI", "stand", "The ISM index is licensed. Shown instead: service companies in the Philadelphia Fed's survey."),
     "ECONOMICS:USPHFNORD": ("Philadelphia Fed factory survey, new orders", "us:NOCDFSA066MSFRBPHI", "same", ""), "ECONOMICS:USNYESNORDI": ("New York Fed factory survey, new orders", "us:NOCDISA066MSFRBNY", "same", ""),
     "ECONOMICS:USKFNORDI": ("Kansas City Fed factory survey, new orders", "us:kc", "same", ""), "ECONOMICS:USDFMNORDI": ("Dallas Fed factory survey, new orders", "us:dallas", "same", ""),
     "ECONOMICS:USCFNAISOII": ("Chicago Fed activity index, sales, orders and stocks part", "us:SOANDI", "same", ""),
@@ -28,7 +28,7 @@ T = {
     "ECONOMICS:GBNO": ("United Kingdom new orders in construction", "GBR:construction", "same", "Office for National Statistics, volume, every quarter, 2024 = 100."),
     "ECONOMICS:GBFO": ("United Kingdom factory order books (CBI survey)", "GBR:orders", "same", "CBI industrial trends survey: the balance in its monthly press release, before August 2020 from the OECD's copy."),
     "ECONOMICS:JPNO": ("Japan machinery orders from private companies", "JPN:orders", "same", "Cabinet Office, without ships, billion yen."), "ECONOMICS:JPMO": ("Japan core machinery orders, change on a month", "JPN:core", "same", "Cabinet Office, without ships and power companies; the change on the month."),
-    "ECONOMICS:JPMTO": ("Japan machine tool orders", "JPN:tools", "stand", "The machine tool builders' association keeps its figures closed to programs. Shown instead: machine tools in the Cabinet Office's count of machinery orders."),
+    "ECONOMICS:JPMTO": ("Japan machine tool orders", "JPN:tools", "stand", "The builders' association closes its figures to programs. Shown instead: machine tools in the Cabinet Office's count."),
     "ECONOMICS:TWNO": ("Taiwan export orders", "TWN:orders", "same", "Ministry of Economic Affairs, million US dollars."), "ECONOMICS:FINO": ("Finland new orders in manufacturing", "FIN:orders", "same", "Statistics Finland, 2021 = 100."),
     "ECONOMICS:FIFO": ("Finland factory orders, change on a year", "FIN:orders", "same", "Statistics Finland, 2021 = 100."), "ECONOMICS:SENO": ("Sweden new orders in industry", "SWE:orders", "same", "Statistics Sweden, volume, 2021 = 100."),
     "ECONOMICS:AUNO": ("Australia new orders in manufacturing", "AUS:oi", "same", "Westpac-ACCI survey of industrial trends, every quarter, in the OECD's copy."), "ECONOMICS:NONO": ("Norway new orders in manufacturing", "NOR:oi", "stand", "Statistics Norway stopped its orders index in 2017. Shown instead: its factory survey, every quarter."),
