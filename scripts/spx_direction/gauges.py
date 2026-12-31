@@ -80,9 +80,12 @@ def lag(p, n):
     return [(a, a + n, v) for a, v in p]
 
 
-def months(p, n):
-    """monthly or quarterly figures stamped on their first day: shown at the end of the span, out n days after that first day."""
-    return [(a, a + n, v) for a, v in p]
+def months(p, n, span=0):
+    """monthly (span 1) or quarterly (3) figures stamped on their first day: shown at the end of the span, out n days after that first day."""
+    def end(a):
+        y, m = divmod(int(ds(a)[:4]) * 12 + int(ds(a)[5:7]) - 1 + span - 1, 12)
+        return month_end("%04d-%02d" % (y, m + 1))
+    return [(end(a) if span else a, a + n, v) for a, v in p]
 
 
 def vintage(rows, how, need=1):
@@ -225,7 +228,7 @@ def risk_mix(S, cape):
              place(months(fr(S.fred("GACDFSA066MSFRBPHI")), 21)),
              [(k, 100 - v) for k, v in place(vintage(S.vint("UNRATE"), lambda n: (max(n), n[max(n)])), 1)],      # low unemployment = high
              place(vintage(core, growth(12)), 1)]
-    days, out = sorted({k for k, _ in parts[2]} | {k for k, _ in parts[0]}), []
+    days, out = sorted({min(k, S.today) for k, _ in parts[2]} | {min(k, S.today) for k, _ in parts[0]}), []
     for d in days:
         v = [at(p, d, 100) for p in parts]
         v = [x for x in v if x is not None]
@@ -247,9 +250,10 @@ def top_of(p, n):
     return [(p[i][0], max(v[max(0, i - n + 1):i + 1])) for i in range(len(p))]
 
 
-def positions(S, k, n=0):
+def positions(S, k):
+    """net futures as a share of open contracts, four-week average: in the weeks contracts are rolled over everyone holds two at once."""
     R = S.doc("data/smart-money-reads/history.json")
-    return [(dn(w), dn(w) + n, v) for w, v in zip(R["weeks"], R["cols"][k]) if v is not None]
+    return lag(mean(clean((dn(w), v) for w, v in zip(R["weeks"], R["cols"][k]) if v is not None), 4), 0)
 
 
 def flows(S, part, k):
@@ -281,7 +285,7 @@ def money_growth(S):
 
 def premium(S):
     e = [r.split(",") for r in S.free("ebp").strip().splitlines()[1:]]
-    return months([(dn(r[0]), float(r[2])) for r in e if len(r) > 2 and r[2] not in ("", "NA")], 38)
+    return months([(dn(r[0]), float(r[2])) for r in e if len(r) > 2 and r[2] not in ("", "NA")], 38, 1)
 
 
 def conditions(S):
@@ -350,7 +354,7 @@ RULES = {
     "spam": (-1, 0, lambda S: positions(S, "am_net")), "splev": (1, 0, lambda S: positions(S, "lev_net")), "spspec": (-1, 0, lambda S: positions(S, "spec_net")),
     "spmgn": (-1, 0, lambda S: lag(change(clean((month_end(k), v) for k, v in S.doc("data/warm/finra-margin/history.json").items()), 365, slack=40), 26)),
     "spdix": (1, 0, lambda S: dark(S, "dix_pct")), "spgex": (-1, 0, lambda S: dark(S, "gex_billions")), "spins": (1, 0, insiders),
-    "spalloc": (-1, 0, lambda S: months(z1(S)[0], 165)), "spiss": (-1, 0, lambda S: months(z1(S)[1], 165)), "spcash": (1, 0, lambda S: months(z1(S)[2], 165)), "spbd": (-1, 0, lambda S: months(z1(S)[3], 165)),
+    "spalloc": (-1, 0, lambda S: months(z1(S)[0], 165, 3)), "spiss": (-1, 0, lambda S: months(z1(S)[1], 165, 3)), "spcash": (1, 0, lambda S: months(z1(S)[2], 165, 3)), "spbd": (-1, 0, lambda S: months(z1(S)[3], 165, 3)),
     "spcuts": (1, 0, lambda S: lag(cuts(S.doc("data/central-banks/history.json")), 1)), "spfed": (-1, 0, lambda S: lag(change(mean(f(S, "DFF"), 5), 365, False), 1)),
     "spntfs": (1, 0, lambda S: lag(forward_gap(S.free("gsw"), S.fred("DGS3MO")), 5)), "sp10y3m": (1, 0, lambda S: lag(both(f(S, "DGS10"), f(S, "DGS3MO"), lambda a, b: a - b), 1)),
     "sp10ch": (-1, 0, lambda S: lag(change(f(S, "DGS10"), 182, False), 1)), "sptp": (1, 1, lambda S: lag(f(S, "THREEFYTP10"), 7)), "spm2": (1, 0, money_growth),

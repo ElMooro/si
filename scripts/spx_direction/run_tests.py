@@ -15,6 +15,8 @@ import together as TG  # noqa: E402
 
 def test_days_and_changes():
     assert G.ds(G.dn("2026-02-28")) == "2026-02-28" and G.ds(G.month_end("2024-02")) == "2024-02-29" and G.month_end("2025-12") == G.dn("2025-12-31")
+    q = G.dn("2026-07-01")
+    assert [G.ds(G.months([(q, 1.0)], 40, n)[0][0]) for n in (0, 1, 3)] == ["2026-07-01", "2026-07-31", "2026-09-30"]
     p = [(i, 100.0 + i) for i in range(400)]
     c = G.change(p, 365)
     assert c[0][0] == 365 and abs(c[0][1] - 365.0) < 1e-9 and G.at(p, 399.5, 5) == 499.0 and G.at(p, 500, 5) is None
