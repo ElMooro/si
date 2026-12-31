@@ -7,6 +7,8 @@ close. Each rule also runs with a brake: in dollars while Bitcoin is under its 2
 import math
 from datetime import date, timedelta
 
+from crypto_study import med  # noqa: F401
+
 TOP, HOLD, FIELD, AGE, MIN_V = 10, 28, 100, 120, 1000   # MIN_V in thousands of dollars a day
 SIDE = 0.0025
 RULES = [
@@ -23,12 +25,6 @@ RULES = [
     ("new", "Newest listings", "Coins listed 120 to 365 days ago, newest first"),
     ("strongbig", "Strong and big", "Of the 30 most traded, the ten with the best 3 months"),
 ]
-
-
-def med(xs):
-    xs = sorted(xs)
-    n = len(xs)
-    return (xs[n // 2] + xs[(n - 1) // 2]) / 2 if n else 0
 
 
 class Bank:

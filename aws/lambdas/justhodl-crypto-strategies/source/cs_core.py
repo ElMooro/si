@@ -7,7 +7,9 @@ earns Treasury bills (the BIL fund, 0 before 2007). Every change of position pay
 are slid round the calendar 400 times; the share of slides that would have earned as much is the chance that the timing is luck."""
 import math
 import random
-from datetime import date, timedelta
+from datetime import date
+
+from crypto_study import days_between, fill, rank_so_far, ret, sma  # noqa: F401  shared with the other crypto engines
 
 DAY0 = date(2010, 7, 18)
 HALVINGS = ["2012-11-28", "2016-07-09", "2020-05-11", "2024-04-20", "2028-04-15"]
@@ -15,39 +17,6 @@ HALVINGS = ["2012-11-28", "2016-07-09", "2020-05-11", "2024-04-20", "2028-04-15"
 
 def cost(d):
     return 0.005 if d < "2018" else 0.0025
-
-
-def days_between(a, b):
-    a, b = date.fromisoformat(a), date.fromisoformat(b)
-    return [(a + timedelta(i)).isoformat() for i in range((b - a).days + 1)]
-
-
-def fill(rows, days):
-    """a series on the calendar: the last value known at each day (None before the first)"""
-    m = dict((r[0], r[1]) for r in rows)
-    early = [r for r in rows if r[0] < days[0]]
-    last, out = (early[-1][1] if early else None), []
-    for d in days:
-        v = m.get(d)
-        if v is not None:
-            last = v
-        out.append(last)
-    return out
-
-
-def sma(xs, n):
-    out, s, q = [], 0.0, 0
-    for i, x in enumerate(xs):
-        if x is None:
-            out.append(None)
-            s, q = 0.0, 0
-            continue
-        s += x
-        q += 1
-        if q > n:
-            s -= xs[i - n]
-        out.append(s / n if q >= n else None)
-    return out
 
 
 def vol(ps, n=30):
@@ -60,19 +29,6 @@ def vol(ps, n=30):
             continue
         m = sum(w) / n
         out[i] = math.sqrt(sum((x - m) ** 2 for x in w) / (n - 1) * 365)
-    return out
-
-
-def rank_so_far(xs, least=365):
-    """share of the past (that day included) at or below each value; nothing before a year of values"""
-    from bisect import bisect_right, insort
-    seen, out = [], []
-    for x in xs:
-        if x is None:
-            out.append(None)
-            continue
-        insort(seen, x)
-        out.append(bisect_right(seen, x) / len(seen) if len(seen) >= least else None)
     return out
 
 
@@ -170,10 +126,6 @@ def btc_rules(days, ps, x):
         out["stocks"] = ts
         out["both"] = [None if a is None or b is None else a * b for a, b in zip(ts, out["ma200"])]
     return {k: (step_week(v) if k in SIZED else v) for k, v in out.items()}
-
-
-def ret(ps):
-    return [0.0] + [b / a - 1 if a and b else 0.0 for a, b in zip(ps, ps[1:])]
 
 
 def play(ws, rs, cs, days, i0, i1, free=False):
