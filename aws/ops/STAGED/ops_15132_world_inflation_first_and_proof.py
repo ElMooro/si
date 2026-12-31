@@ -16,7 +16,7 @@ from ops_report import report  # noqa: E402
 import door_browser as DOOR  # noqa: E402
 
 FN = "justhodl-world-inflation"
-SINCE = datetime(2026, 12, 31, 3, 0, tzinfo=timezone.utc)
+SINCE = datetime(2026, 12, 31, 3, 27, tzinfo=timezone.utc)
 BASE = "https://justhodl.ai"
 JS = ("() => { const b = document.body.getAttribute('data-wc-ready'); if (b === 'error') return JSON.stringify({error: document.getElementById('wc-status').textContent});"
       " if (b !== '1') return null; const f = document.querySelector('#wc-co tr[data-wc-a]');"

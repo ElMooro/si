@@ -42,10 +42,11 @@ def num(v):
         return None
 
 
-def flat_rows(text):
-    """BIS flat CSV -> iterator of {dim: value} with codes split off"""
-    rd = csv.reader(io.StringIO(text.lstrip("\ufeff")))
-    hdr = [h.split(":", 1)[0].strip() for h in next(rd)]
+def flat_rows(src):
+    """BIS flat CSV (the text, or an open text file read line by line so a large file never sits in memory whole) -> iterator of
+    {dim: value} with codes split off"""
+    rd = csv.reader(io.StringIO(src) if isinstance(src, str) else src)
+    hdr = [h.split(":", 1)[0].strip().lstrip("\ufeff") for h in next(rd)]
     for raw in rd:
         if len(raw) < len(hdr) - 4:
             continue

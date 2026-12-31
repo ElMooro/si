@@ -23,7 +23,7 @@ import zipfile
 import wc_build as B
 
 ENGINE = "justhodl-world-inflation"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/world-inflation.json"
 STATE = "data/world-inflation/_state.json"
@@ -71,8 +71,9 @@ def fetch(url, tries=3):
 
 
 def flat(flow):
+    """the flow's CSV as an open text file, read line by line (the dollar exchange rate file is over 300 MB unzipped)"""
     z = zipfile.ZipFile(io.BytesIO(fetch(BULK % flow)))
-    return z.read(z.namelist()[0]).decode("utf-8", "replace")
+    return io.TextIOWrapper(z.open(z.namelist()[0]), encoding="utf-8-sig", errors="replace", newline="")
 
 
 def policy_rates(text):
