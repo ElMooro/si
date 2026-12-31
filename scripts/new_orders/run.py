@@ -44,7 +44,7 @@ def pack(x, d=2):
 
 def keep(d, x):
     """as many figures after the point as the size of the number needs"""
-    return 0 if abs(x) >= 1000 else 1 if abs(x) >= 50 else d
+    return 0 if abs(x) >= 1000 else 1 if abs(x) >= 50 else d if abs(x) >= 1 else d + 1
 
 
 def lines(D):
@@ -160,7 +160,7 @@ def his(L, tv, bank):
             i = M.last(x)
             row.update(id=sid, kd=kd, u=G.unit(sid), m=f["m"], q=f["q"], v=r(x[i], keep(1, x[i])), m1=r(f["m1"]), y1=r(f["y1"]), pct=r(f["pct"], 0), ph=f["ph"], **{"from": f["from"]})
             row["shows"] = K.shows(s)
-            row["spark"] = [r(v) for v in M.reading(x, "amt" if kd == "mom" else kd)[i - 59:i + 1:3 if f["q"] else 1]]
+            row["spark"] = [r(v) for v in M.reading(x, "amt" if kd == "mom" else kd)[i - (57 if f["q"] else 59):i + 1:3 if f["q"] else 1]]
         elif how in ("same", "stand", "calc"):
             row.update(how="none", note="The source hasn't answered yet: " + note)
         out.append(row)

@@ -29,7 +29,7 @@
     if (u === 'mo') return v.toFixed(1) + ' months';
     if (u === 'ix') return v.toFixed(1);
     if (u === '%') return pct(v);
-    return sg(v);
+    return sg(v, Math.abs(v) < .95 && v !== 0 ? 2 : 1);
   }
   function chips(id, list, cur, cb) {
     var el = $(id);
@@ -251,7 +251,7 @@
         var amt = x.kd === 'amt', v = x.shows === 'yoy' && amt ? pct(x.y1) + '<small class="mut"> on a year</small>' : x.shows === 'mom' ? pct(x.m1) + '<small class="mut"> on a month</small>' : fig(x.v, x.u);
         return '<tr' + (x.id ? ' data-go="' + esc(x.id) + '" data-s="1"' : '') + '><th class="n">' + esc(x.n) + '<small>' + esc([x.t].concat(x.also).map(function (t) { return t.replace(/ECONOMICS:|FRED:/g, ''); }).join(', ')) + '</small></th>' + (x.id ? '<td>' + v + '</td><td>' + (amt ? pc(x.y1) : '<span class="' + (x.y1 > 0 ? 'up' : 'dn') + '">' + sg(x.y1) + '</span>') + '</td><td>' + spark(x.spark) + '</td><td>' + meter(x.pct) + '</td><td class="l">' + tag(x.ph, !amt) + '</td><td class="mut">' + mon(x.m) + '</td>' : '<td class="mut">–</td><td class="mut">–</td><td></td><td class="mut">–</td><td class="l mut">–</td><td class="mut">–</td>') + '<td class="w l"><span class="no-tag ' + x.how + '">' + W[x.how] + '</span> ' + esc(x.note) + '</td></tr>';
       }).join('') + '</tbody></table>';
-    $('no-his-note').innerHTML = 'Same figure: what TradingView shows, from the office that publishes it. Stand-in: a free figure for the same thing where the one TradingView shows is licensed or closed. Order books in the EU survey: factories calling them full, less those calling them thin. A ticker you add to one of these lists shows up here by itself. The United States leading indicator belongs to <a href="/leading-indicators.html">Leading indicators</a>.';
+    $('no-his-note').innerHTML = 'Same figure: what TradingView shows, from the office that publishes it. Stand-in: a free figure for the same thing where the one TradingView shows is licensed or closed. On a year is the newest month alone; the direction takes three months together. Order books in the EU survey: factories calling them full, less those calling them thin. A ticker you add to one of these lists shows up here by itself. The United States leading indicator belongs to <a href="/leading-indicators.html">Leading indicators</a>.';
   }
 
   /* ---------- 6. companies ---------- */

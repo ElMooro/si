@@ -50,6 +50,15 @@ def test_readers():
     assert len(X.seed()["china"]) >= 179 and len(X.seed()["cbi"]) >= 90
 
 
+def test_months():
+    import calendar
+    import time
+    t = lambda x: calendar.timegm(time.strptime(x, "%Y-%m-%d %H:%M"))  # noqa: E731
+    for stamp, month in (("2026-12-31 17:05", "2026-12"), ("2026-11-30 23:00", "2026-12"), ("2026-11-30 15:00", "2026-12"), ("2026-10-31 18:30", "2026-11"), ("2026-12-01 05:00", "2026-12"),
+                         ("2026-12-31 00:00", "2026-12"), ("1998-07-31 13:30", "1998-07"), ("2003-10-31 14:30", "2003-10")):
+        assert X.month_of(t(stamp)) == month, stamp
+
+
 def test_measure():
     x = M.line({m: 100 * 1.01 ** i for i, m in enumerate(months("2000-01", 60))})
     y = M.reading(x, "amt")
