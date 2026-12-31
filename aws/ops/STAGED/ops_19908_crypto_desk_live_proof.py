@@ -3,6 +3,7 @@
 pixels through the sign-in door, every part drawn, nothing wider than the screen, no broken words, and the icon and GO codes in the served files.
 Prints counts and the pages' own words only."""
 from pathlib import Path
+import importlib.util
 import json
 import sys
 import time
@@ -25,7 +26,6 @@ def main():
     import boto3
     import door_browser as D
     from botocore.config import Config
-    from playwright.sync_api import sync_playwright
     fails = []
     lam = boto3.client("lambda", region_name="us-east-1", config=Config(read_timeout=620, retries={"max_attempts": 0}))
     s3 = boto3.client("s3", region_name="us-east-1")
@@ -44,8 +44,11 @@ def main():
         for k in ("crypto-strategies", "crypto-dominance", "crypto-miners-desk", "crypto-transfers", "crypto-seasons", "crypto-together", "crypto-desk", "crypto-screener", "crypto-fees"):
             h = s3.head_object(Bucket="justhodl-dashboard-live", Key="data/%s.json" % k)
             r.log("%s %d bytes %s" % (k, h["ContentLength"], h["LastModified"]))
-        with sync_playwright() as pw:
-            b = pw.chromium.launch()
+        spec = importlib.util.spec_from_file_location("a", next((ROOT / "aws/ops/STAGED").glob("ops_6846_*.py")))
+        A = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(A)
+        with A.ensure_playwright(r.log)() as pw:
+            b = A.launch(pw, r.log)
             for w, hh in ((1440, 900), (390, 844)):
                 ctx = b.new_context(viewport={"width": w, "height": hh})
                 ctx.add_cookies([D.cookie()])
