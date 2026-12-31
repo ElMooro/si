@@ -122,3 +122,4 @@ with report("ops_15152_fx_styles_proof") as r:
         r.fail("; ".join(fails))
         sys.exit(1)
     r.ok("currency valuation live")
+# rerun after the site update 17:23
