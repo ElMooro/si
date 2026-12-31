@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-31T20:32:46.855556+00:00",
+  "observed_at": "2026-12-31T20:33:12.400571+00:00",
   "runs": [
     {
       "id": 53032920688,
@@ -151,105 +151,105 @@
             {
               "number": 16,
               "name": "Forward the pages folded into another page (config/folded-pages.json)",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-31T20:32:44Z",
-              "completed_at": null
+              "completed_at": "2026-12-31T20:32:47Z"
             },
             {
               "number": 17,
               "name": "Build standalone workspace engines from chart-pro (universe-heatmap.html, macro-economic-data.html, assets/jh-workspaces.*)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-31T20:32:47Z",
+              "completed_at": "2026-12-31T20:32:47Z"
             },
             {
               "number": 18,
               "name": "Bake section numbers into every page + ship home layout/registry (ops 5200)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-31T20:32:47Z",
+              "completed_at": "2026-12-31T20:32:48Z"
             },
             {
               "number": 19,
               "name": "Preserve homepage source (offline; no market snapshot)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-31T20:32:48Z",
+              "completed_at": "2026-12-31T20:32:48Z"
             },
             {
               "number": 20,
               "name": "CI gate \u2014 template leaks + dead-paint ratchet",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-31T20:32:48Z",
+              "completed_at": "2026-12-31T20:32:48Z"
             },
             {
               "number": 21,
               "name": "Put on each page the parts of the pages folded into it (config/folded-parts.json)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-31T20:32:48Z",
+              "completed_at": "2026-12-31T20:32:48Z"
             },
             {
               "number": 22,
               "name": "Bake right-rail source references (offline)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-31T20:32:48Z",
+              "completed_at": "2026-12-31T20:32:48Z"
             },
             {
               "number": 23,
               "name": "Bake engine directory (source references; availability unchecked)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-31T20:32:48Z",
+              "completed_at": "2026-12-31T20:32:57Z"
             },
             {
               "number": 24,
               "name": "Preserve provider page source (offline; no live inventory snapshot)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-31T20:32:57Z",
+              "completed_at": "2026-12-31T20:32:57Z"
             },
             {
               "number": 25,
               "name": "Reskin legacy palette -> Amber (all pages; index+screener untouched)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-31T20:32:57Z",
+              "completed_at": "2026-12-31T20:32:59Z"
             },
             {
               "number": 26,
               "name": "Content-hash stamp ALL shared JS/CSS (html + dynamic in-JS refs)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-31T20:32:59Z",
+              "completed_at": "2026-12-31T20:33:00Z"
             },
             {
               "number": 27,
               "name": "Bake SEO layer (canonical/OG/description + sitemap)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-31T20:33:00Z",
+              "completed_at": "2026-12-31T20:33:00Z"
             },
             {
               "number": 28,
               "name": "Build complete producer-to-page data contracts",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-31T20:33:00Z",
               "completed_at": null
             },
             {
