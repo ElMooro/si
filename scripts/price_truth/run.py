@@ -3,6 +3,7 @@ import base64
 import gzip
 import io
 import json
+import math
 import sys
 import time
 import zlib
@@ -14,6 +15,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "aws/shared"), str(ROOT / "aws/ops/checks")]
 from sealed_report import seal  # noqa: E402
+import truth as T  # noqa: E402
 
 BUCKET = "justhodl-dashboard-live"
 CERT = """-----BEGIN CERTIFICATE-----
@@ -87,71 +89,71 @@ def nxt(ym):
     return "%d-%02d" % ((y, m + 1) if m < 12 else (y + 1, 1))
 
 
-def main():
-    t0 = time.time()
-    m1, m2 = js("sharadar-bank/m/sep.json.gz")["t"], js("sharadar-bank/m/sfp.json.gz")["t"]
-    truth = {**m1, **m2}
-    print("months of", len(truth), "names", round(time.time() - t0), "s", flush=True)
+def packed():
+    """({name: {day: total return line}}, market {day: log move}, events {name: {day: {kinds}}}) of the second bank"""
     meta = js("explosive-bank/v1/meta.json")
-    days, at = meta["days"], {d: i for i, d in enumerate(meta["days"])}
-    pack = {}
+    days, pack = meta["days"], {}
 
     def shard(a):
         z = np.load(io.BytesIO(s3().get_object(Bucket=BUCKET, Key="explosive-bank/v1/px-%s-%02d.npz" % a)["Body"].read()))
-        nm, i0, n, c, ad = z["names"], z["i0"], z["n"], z["c"], z["a"]
+        nm, i0, n, ad = z["names"], z["i0"], z["n"], z["a"]
         off = np.concatenate([[0], np.cumsum(n)])
-        return a[0], {str(t): (int(i0[k]), c[off[k]:off[k + 1]], ad[off[k]:off[k + 1]]) for k, t in enumerate(nm)}
+        return {str(t): (int(i0[k]), ad[off[k]:off[k + 1]]) for k, t in enumerate(nm)}
     for kind in ("sep", "sfp"):
         with ThreadPoolExecutor(6) as ex:
-            for _, d in ex.map(shard, [(kind, k) for k in range(meta["shards"][kind])]):
+            for d in ex.map(shard, [(kind, k) for k in range(meta["shards"][kind])]):
                 pack.update(d)
-    print("days", len(days), days[-1], "names", len(pack), round(time.time() - t0), "s", flush=True)
     acts = {}
     for d, a, t, _, v, *_x in js("sharadar-bank/actions.json.gz")["rows"]:
-        if a in ("dividend", "spinoffdividend", "split", "spinoff", "adrratiosplit", "spunofffrom", "acquisitionof", "mergerfrom"):
-            acts.setdefault(t, {}).setdefault(d, []).append((a, v))
-    out = {}
-    for st, prefix in STORES.items():
-        ks = keys(prefix)
+        if a in ("dividend", "spinoffdividend", "split", "spinoff", "adrratiosplit", "spunofffrom"):
+            acts.setdefault(t, {}).setdefault(d, set()).add(a)
+    return days, pack, acts
 
-        def one(k):
-            s = k.rsplit("/", 1)[1][:-8].replace("%5E", "^")
-            q = truth.get(s.replace("-", "."))
-            try:
-                rows, m = lines(js(k))
-            except Exception as e:  # noqa: BLE001
-                return s, {"err": repr(e)[:60]}
-            if not q or len(m) < 14:
-                return s, None
-            ms = sorted(x for x in m if x in q and q[x][1] and m[x])[:-1]
-            g = {b: 100 * (m[b] / m[a] - q[b][1] / q[a][1]) for a, b in zip(ms, ms[1:]) if nxt(a) == b}
-            if not g:
-                return s, None
-            yr = 100 * (((m[ms[-1]] / m[ms[0]]) / (q[ms[-1]][1] / q[ms[0]][1])) ** (12 / (len(ms) - 1)) - 1)
-            far = {b: round(v, 2) for b, v in g.items() if abs(v) > FAR}
-            r = {"n": len(g), "far": far, "yr": round(yr, 3), "from": ms[0], "to": ms[-1]}
-            if far and len(rows) > 400 and s.replace("-", ".") in pack:
-                i0, c, ad = pack[s.replace("-", ".")]
-                mv, ac, prev = [], acts.get(s.replace("-", "."), {}), None
-                for d, v in rows:
-                    i = at.get(d)
-                    if i is None or not i0 <= i < i0 + len(c):
-                        prev = None
-                        continue
-                    i -= i0
-                    if prev and i == prev[0] + 1:
-                        f = (float(ad[i]) / float(ad[i - 1])) / (v / prev[1]) - 1
-                        if abs(f) > .001:
-                            mv.append([d, round(100 * f, 3), [[a, None if x is None else (round(100 * x / float(c[i - 1]), 3) if "div" in a else x)] for a, x in ac.get(d, [])]])
-                    prev = (i, v)
-                r["days"] = mv
-            return s, r
+
+def line(days, x):
+    i0, a = x
+    return {days[i0 + i]: float(v) for i, v in enumerate(a) if v > 0}
+
+
+def main():
+    t0 = time.time()
+    days, pack, acts = packed()
+    spy = line(days, pack["SPY"])
+    ks = sorted(spy)
+    market = {b: math.log(spy[b] / spy[a]) for a, b in zip(ks, ks[1:])}
+    print("days", len(days), days[-1], "names", len(pack), round(time.time() - t0), "s", flush=True)
+    out = {}
+    only = sys.argv[2:]
+    for st in only or ("risk", "sell", "stat", "builder", "rr", "quant", "hide"):
+        files = keys(STORES[st])
         with ThreadPoolExecutor(40) as ex:
-            got = dict(ex.map(one, ks))
-        good = {s: v for s, v in got.items() if v and "n" in v}
-        out[st] = {s: v for s, v in good.items() if v["far"]}
-        print("%-8s files %d, held %d, high >.3 %d, high >.1 %d, low <-.3 %d, any month off %d, 3+ months off %d, errors %d, %d s" % (st, len(ks), len(good), sum(v["yr"] > .3 for v in good.values()), sum(v["yr"] > .1 for v in good.values()), sum(v["yr"] < -.3 for v in good.values()),
-              len(out[st]), sum(len(v["far"]) >= 3 for v in good.values()), sum(1 for v in got.values() if v and "err" in v), time.time() - t0), flush=True)
+            docs = list(ex.map(js, files))
+        res, tally = {}, {}
+        for k, doc in zip(files, docs):
+            s = k.rsplit("/", 1)[1][:-8]
+            t = s.replace("-", ".")
+            if t not in pack or not isinstance(doc, dict):
+                continue
+            rows, _ = lines(doc)
+            z = T.ratio(rows, line(days, pack[t]))
+            if len(z) < 60:
+                continue
+            if not T.same_company(z):
+                res[s] = {"other company": len(z)}
+                continue
+            ev = acts.get(t, {})
+            js_ = T.judge(z, T.steps(z, ev), ev, market)
+            if js_:
+                yrs = len(z) / 252
+                net = {w: sum(r["s"] for r in js_ if r["say"] == w) for w in ("own", "other", "open")}
+                res[s] = {"yrs": round(yrs, 1), "net": {w: round(100 * v, 2) for w, v in net.items()}, "all": round(100 * (z[-1][3] - z[0][3]), 2), "st": [[r["d"], round(100 * r["s"], 2), r["say"], round(r["lead"], 1), round(100 * r["own"], 1), round(100 * r["oth"], 1), "+".join(r["ev"])] for r in js_]}
+                for r in js_:
+                    tally[r["say"]] = tally.get(r["say"], 0) + 1
+        out[st] = res
+        fix = [v for v in res.values() if "st" in v and any(x[2] == "own" for x in v["st"])]
+        print("%-8s files %d, names with steps %d, to put right %d (too high %d, too low %d; over .3 points a year high %d low %d), other company %d, steps %s, %d s" % (st, len(files), len(res), len(fix),
+              sum(v["net"]["own"] < 0 for v in fix), sum(v["net"]["own"] > 0 for v in fix), sum(v["net"]["own"] / v["yrs"] < -.3 for v in fix), sum(v["net"]["own"] / v["yrs"] > .3 for v in fix),
+              sum("other company" in v for v in res.values()), tally, time.time() - t0), flush=True)
     print(seal(base64.b64encode(zlib.compress(json.dumps(out).encode(), 9)).decode(), CERT))
 
 
