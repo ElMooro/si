@@ -48,13 +48,13 @@ function Doors({ on }) {
 // The markets now, live, in the order a day is read.
 const NOW = [['^IXIC', 'Nasdaq'], ['^RUT', 'Small caps'], ['SMH', 'Chips'], ['^TNX', '10-year'], ['^VIX', 'VIX'], ['DX-Y.NYB', 'Dollar'], ['GC=F', 'Gold'], ['CL=F', 'Oil'], ['BTC-USD', 'Bitcoin']];
 function Now({ live }) {
-  return <Sec title="Markets now" more="All moves" on={openMoves}><div class="now">{NOW.map(([s, n]) => { const q = live.get(s), y = s === '^TNX', bad = s === '^VIX'; return <button key={s} onClick={() => openChart(s, n)}><span>{n}</span><b class="n">{q ? (y ? q.px.toFixed(2) + '%' : px(q.px).replace(/\.\d+$/, (d) => (q.px >= 10000 ? '' : d))) : '–'}</b><small class={'n ' + (!q ? 'mut' : bad ? { up: 'dn', dn: 'up' }[tone(q.pct)] || 'flat' : y ? 'mut' : tone(q.pct))}>{!q ? '' : y ? `${q.chg < 0 ? '−' : '+'}${Math.abs(q.chg).toFixed(2)}` : pct(q.pct, 1)}</small></button>; })}</div></Sec>;
+  return <Sec title="Markets now" more="All moves" on={openMoves}><div class="now">{NOW.map(([s, n]) => { const q = live.get(s), y = s === '^TNX', bad = s === '^VIX'; return <button key={s} onClick={() => openChart(s, n)}><span>{n}</span><b class="n">{q ? (y ? q.px.toFixed(2) + '%' : px(q.px).replace(/\.\d+$/, (d) => (q.px >= 10000 ? '' : d))) : '–'}</b><small class={'n ' + (!q ? 'mut' : bad ? { up: 'dn', dn: 'up' }[tone(q.pct)] || 'flat' : y ? 'mut' : tone(Math.round(q.pct * 10)))}>{!q ? '' : y ? `${q.chg < 0 ? '−' : '+'}${Math.abs(q.chg).toFixed(2)}` : pct(q.pct, 1)}</small></button>; })}</div></Sec>;
 }
 function Heat() {
   const [d] = useDoc(MAPS), m = d && d.maps.sectors, go = () => { buzz(); keep('mapKind', 'stocks'); window.__go('maps'); }; if (d && !m) return null;
   return <Sec title="Sectors" more="All heat maps" on={go}>{m ? <><div class="heatg four">{[first(m), ...tiles(m).filter((t) => t.g === 'Sectors')].filter(Boolean).slice(0, 12).map((t) => <Tile key={t.sym} t={t} m={m} span="1D" tiny />)}</div><p class="note" style="padding:10px 4px 0">Close of {close(m.d)}.</p></> : <Skel h={210} />}</Sec>;
 }
-const LEAD = ['cpi', 'un', 'hy', 'netliq', 'pe', 'a200'], SHORT = { cpi: 'Inflation', un: 'Unemployment', hy: 'Junk spread', netliq: 'Net liquidity', pe: 'S&P 500 P/E', a200: 'Over 200-day' };
+const LEAD = ['cpi', 'un', 'hy', 'netliq', 'pe', 'a200'], SHORT = { cpi: 'Inflation', un: 'Jobless rate', hy: 'Junk spread', netliq: 'Net liquidity', pe: 'S&P 500 P/E', a200: 'Over 200-day' };
 function Key() {
   const [d] = useDoc(BOARD), l = d ? LEAD.map((k) => d.rows.find((r) => r.id === k)).filter(Boolean) : null, go = () => { buzz(); keep('numPane', 'key'); window.__go('num'); }; if (l && !l.length) return null;
   return <Sec title="Key numbers" more={d ? `All ${d.rows.length}` : ''} on={go}>{l ? <div class="now">{l.map((r) => <NumTile key={r.id} r={r} name={SHORT[r.id]} />)}</div> : <Skel h={180} />}</Sec>;
