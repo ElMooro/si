@@ -1818,11 +1818,12 @@ try {
   { const href = '/market-hours.html';
     await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
     const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes('/market-hours.html') ? x : null; }, 60000, 1000);
-    const js = "(function(){if(document.body.getAttribute('data-mh-ready')!=='1')return '';var r=[].slice.call(document.querySelectorAll('#mh-clock tr[data-mh-ex]'));return JSON.stringify({rows:r.length,first:r[0]&&r[0].getAttribute('data-mh-ex'),bars:document.querySelectorAll('#mh-strip rect[data-mh-bar]').length,year:document.querySelectorAll('#mh-year tbody tr').length})})()";
+    // `due` = sessions of the page's own file that fall in the next 24 hours, so a holiday with none (Jan 1) expects no bars
+    const js = "(function(){if(document.body.getAttribute('data-mh-ready')!=='1')return '';var r=[].slice.call(document.querySelectorAll('#mh-clock tr[data-mh-ex]'));var o={rows:r.length,first:r[0]&&r[0].getAttribute('data-mh-ex'),bars:document.querySelectorAll('#mh-strip rect[data-mh-bar]').length,year:document.querySelectorAll('#mh-year tbody tr').length};return fetch('/data/market-hours.json',{credentials:'same-origin'}).then(function(x){return x.json()}).then(function(j){var n=Date.now(),e=n+864e5,d=0;(j.exchanges||[]).forEach(function(x){(x.sessions||[]).forEach(function(q){if(q[2]>n&&q[1]<e)d++})});o.due=d;return JSON.stringify(o)}).catch(function(){o.due=-1;return JSON.stringify(o)})})()";
     const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
     const v = got ? JSON.parse(got) : null;
-    // on New Year's Eve only four exchanges have a session in the next 24 hours, so a few bars are right
-    check('market hours draw in the app: New York first, 24 or more exchanges, the next 24 hours of sessions, a holiday list', !!v && v.first === 'XNYS' && v.rows >= 24 && v.bars >= 3 && v.year >= 5, v || (st && st.title));
+    // on New Year's Eve only four exchanges have a session in the next 24 hours, and on Jan 1 none: the bars must match the file
+    check('market hours draw in the app: New York first, 24 or more exchanges, the next 24 hours of sessions, a holiday list', !!v && v.first === 'XNYS' && v.rows >= 24 && v.due >= 0 && (v.due === 0 ? v.bars === 0 : v.bars >= Math.min(3, v.due)) && v.year >= 5, v || (st && st.title));
     await sleep(1500);
     await windowShot('19k19-market-hours');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
