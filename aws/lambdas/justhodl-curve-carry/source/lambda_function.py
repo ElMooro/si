@@ -21,7 +21,7 @@ import urllib.request
 import cc_build as B
 
 ENGINE = "justhodl-curve-carry"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/curve-carry.json"
 STATE = "data/curve-carry/_state.json"

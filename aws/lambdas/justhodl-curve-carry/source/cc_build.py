@@ -109,7 +109,12 @@ def test(me, split="2011"):
             if len(hi) >= 12 and len(rest) >= 12:
                 e[era] = {"months_hi": len(hi), "hi": round(statistics.fmean(hi), 2), "rest": round(statistics.fmean(rest), 2)}
         if "early" in e and "late" in e:
-            e["verdict"] = "held up in both periods" if all(e[k]["hi"] > e[k]["rest"] for k in ("early", "late")) else "no edge"
+            if min(e["early"]["months_hi"], e["late"]["months_hi"]) < 24:
+                e["verdict"] = "too few high months to judge"
+            else:
+                e["verdict"] = "held up in both periods" if all(e[k]["hi"] > e[k]["rest"] for k in ("early", "late")) else "no edge"
+        elif "early" in e:
+            e["verdict"] = "too few high months since 2011 to judge"
         out["maturity"][str(n)] = e
     for era, v in xs.items():
         if len(v) >= 24:
@@ -168,6 +173,11 @@ def read_line(now, t, then):
         s += "The 10-year Treasury yields %.2f%% and, if the curve holds still, earns %+.2f%% a year more than three-month money from carry and roll-down; yields can rise %.0f basis points in three months before that is lost. " % (by[10]["yield"], by[10]["carry_roll"], by[10]["breakeven_bp"])
     if best:
         s += "Per year of duration the %d-year pays most. " % best["n"]
+    ten = ((t or {}).get("maturity") or {}).get("10") or {}
+    if ten.get("verdict") == "held up in both periods":
+        s += "Months when the 10-year's carry and roll-down was high against its own past were followed by better three months in both periods. "
+    elif ten.get("verdict"):
+        s += "A high 10-year carry and roll-down: %s. " % ten["verdict"]
     p = (t or {}).get("pick") or {}
     s += "Picking the maturity with the most carry and roll-down " + ("beat an equal mix in both periods." if p.get("verdict") == "held up in both periods" else "did not reliably beat an equal mix.")
     return s
