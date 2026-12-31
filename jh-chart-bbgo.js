@@ -115,6 +115,7 @@
     { id: "CENB", n: "Central bank monitor · every policy rate, last move, real rate", g: "Macro", href: "/central-banks.html" },
     { id: "CBMV", n: "Central bank moves · who is hiking and cutting since 1996", g: "Macro", href: "/central-banks.html#s-cycle" },
     { id: "TAYL", n: "Fed policy rule · the Fed's rate against the Taylor rule, the balanced approach and a slow-moving rule from core inflation and the output gap, every month since 1990, tested (FRED)", g: "Macro", href: "/central-banks.html#s-rule" },
+    { id: "RECP", n: "US recession odds · the New York Fed's yield-curve model, the Sahm rule and a model on both re-fitted on what was known then, every month since 1960, scored on every recession (FRED)", g: "Macro", href: "/recession-odds.html" },
     { id: "EVTS", n: "Corporate events calendar · dividends, splits, IPOs, earnings", g: "Equity", href: "/corp-calendar.html" },
     { id: "WCRS", n: "Currency strength ranking", g: "Macro", href: "/fx-matrix.html" },
     { id: "FXC", n: "Currency cross rates and moves", g: "Macro", href: "/fx-matrix.html#s-matrix" },

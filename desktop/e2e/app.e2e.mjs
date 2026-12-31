@@ -2103,6 +2103,18 @@ try {
     await windowShot('19k45-policy-rule');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
+  // ---- US recession odds (same ask) ----
+  { const href = '/recession-odds.html';
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes('/recession-odds.html') ? x : null; }, 60000, 1000);
+    const js = "(function(){var rd=document.body.getAttribute('data-ro-ready');if(rd==='error')return JSON.stringify({pending:document.getElementById('ro-status').textContent});if(rd!=='1')return '';return JSON.stringify({lines:document.querySelectorAll('#ro-odds path[data-ro-line]').length,recs:document.querySelectorAll('#ro-odds rect[data-ro-rec]').length,leads:document.querySelectorAll('#ro-leads tr[data-ro-l]').length,score:document.querySelectorAll('#ro-score tr[data-ro-s]').length})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('US recession odds draw in the app: both models since 1960, recessions shaded, every recession and the scores (or says its first run is still to come)', !!v && (!!v.pending || (v.lines === 2 && v.recs >= 8 && v.leads >= 8 && v.score >= 5)), v || (st && st.title));
+    await sleep(1500);
+    await windowShot('19k46-recession-odds');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
 
 
   // ---- opportunity finder (Khalid, Dec 17 "build all of them", methods 1-7): the menu entry opens the page drawn, S&P 500 first ----

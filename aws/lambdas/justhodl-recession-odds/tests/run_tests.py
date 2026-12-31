@@ -28,7 +28,7 @@ def t_build():
     assert doc["rows"][0][0] >= "1960-01" and doc["now"]["nyfed"] is not None and doc["own_model"]["coef"]
     s = doc["score"]["own"]
     assert s["early"]["skill"] > 20 and s["late"]["months"] > 100, s
-    assert doc["leads"] and doc["leads"][0]["nyfed"] is not None
+    assert doc["leads"] and doc["leads"][0]["nyfed"] is not None and doc["leads"][0]["nyfed"] > 0, doc["leads"][0]
     assert "New York Fed" in doc["read"]
     assert abs(B.phi(0) - 0.5) < 1e-12 and B.solve([[2, 0], [0, 4]], [2, 4]) == [1.0, 1.0]
 

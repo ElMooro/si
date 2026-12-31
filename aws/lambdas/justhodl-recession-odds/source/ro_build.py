@@ -11,6 +11,7 @@ NYFED = (-0.5333, -0.6330)        # the New York Fed's probit: P = N(a + b * spr
 FIT_FROM = "1960-01"
 SCORE_FROM = "1975-01"            # own model is scored only once it has 15 years to learn from
 SPLIT = "2000-01"
+WARN = 30.0                       # odds counted as a warning, %: the level that came before past recessions on the yield curve
 
 
 def madd(m, n):
@@ -136,8 +137,9 @@ def score(rows, rec, col):
         base = statistics.fmean(l for _, l in pts)
         brier = statistics.fmean((p - l) ** 2 for p, l in pts)
         brier0 = statistics.fmean((base - l) ** 2 for _, l in pts)
-        warned = sum(1 for p, l in pts if p >= 0.5 and l == 1)
-        false = sum(1 for p, l in pts if p >= 0.5 and l == 0)
+        thr = 0.5 if col == "sahm" else WARN / 100
+        warned = sum(1 for p, l in pts if p >= thr and l == 1)
+        false = sum(1 for p, l in pts if p >= thr and l == 0)
         res[key] = {"months": len(pts), "share_ahead": round(100 * base), "brier": round(brier, 3), "brier_base": round(brier0, 3),
                     "skill": round(100 * (1 - brier / brier0)) if brier0 else None, "warned": warned, "false": false}
     return res
@@ -158,19 +160,20 @@ def episodes(rec):
 
 
 def lead_table(rows, rec):
-    """for each recession since 1960: the first month in the 24 before its start when each model said 50% or more (or Sahm gap 0.5)"""
+    """for each recession since 1960: how many months before its start each model first said 30% or more (Sahm: a gap of 0.5), looking
+    from 24 months before to 6 months after"""
     by = {r[0]: r for r in rows}
     out = []
     for s, e in episodes(rec):
         if s < "1962-01":
             continue
         line = {"start": s, "end": e}
-        for col, i, thr in (("nyfed", 3, 50), ("own", 4, 50), ("sahm", 2, 0.5)):
+        for col, i, thr in (("nyfed", 3, WARN), ("own", 4, WARN), ("sahm", 2, 0.5)):
             first = None
             for k in range(24, -7, -1):
                 r = by.get(madd(s, -k))
                 if r and r[i] is not None and r[i] >= thr:
-                    first = -k
+                    first = k          # months before the start (negative = after it began)
                     break
             line[col] = first
         out.append(line)

@@ -705,6 +705,7 @@
       "readthrough.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
       "real-economy-tape.html": ["stop","Financial Modeling Prep"],
       "rebalance-radar.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
+      "recession-odds.html": ["stop","Financial Modeling Prep"],
       "regime-map.html": ["stop","Financial Modeling Prep, Massive (Polygon), CoinMarketCap"],
       "regime-verdict.html": ["stop","Financial Modeling Prep"],
       "regime.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
