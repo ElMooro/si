@@ -10,8 +10,12 @@ import math
 from datetime import date
 from statistics import median
 
+import numpy as np
+
 SMALL, BIG, SURE = .0005, .03, 3.0        # a step worth taking out, one judged alone, how much likelier (natural log) one reading must be
-NEAR, FAR = 5, 20                         # sessions looked at on either side of a step: on a day with an event, on any other
+NEAR = 20                                 # sessions looked at on either side of a large jump
+LEAST, CLEAR, LEAP = 10, 9.0, .002        # a change of level with no event behind it: sessions on each side, times its noise, size
+MANY = 12                                 # so many payouts off in one direction are no chance
 JUMPY = 6                                 # so many large jumps, up and down, with no event behind them
 MIX = 1 / 3                               # small steps that go both ways more evenly than this are judged as one group
 
@@ -21,32 +25,51 @@ def ratio(rows, other):
     return [(d, v, other[d], math.log(other[d] / v)) for d, v in rows if v and v > 0 and other.get(d)]
 
 
+def _split(L, a, b, cuts):
+    """further breaks inside L[a:b]: where the mean level changes for good, by more than its noise can explain"""
+    n = b - a
+    if n < 2 * LEAST:
+        return
+    x = np.asarray(L[a:b])
+    c = np.concatenate([[0.0], np.cumsum(x)])
+    k = np.arange(LEAST, n - LEAST + 1)
+    d = (c[n] - c[k]) / (n - k) - c[k] / k
+    q = np.abs(np.diff(x))
+    sd = max(1e-5, 1.0484 * float(np.median(q)), .7 * float(np.sqrt(np.mean(np.minimum(q, 6 * np.median(q) + 1e-5) ** 2))))
+    t = np.abs(d) / (sd * np.sqrt(1 / k + 1 / (n - k)))
+    i = int(np.argmax(t))
+    if t[i] > CLEAR and abs(d[i]) > LEAP:
+        m = a + int(k[i])
+        # the change sits on the day whose own jump comes nearest to it
+        m = min(range(max(a + 1, m - 3), min(b, m + 4)), key=lambda j: abs(L[j] - L[j - 1] - d[i]))
+        cuts.add(m)
+        _split(L, a, m, cuts)
+        _split(L, m, b, cuts)
+
+
 def steps(z, events):
-    """[(index in z, size)] of lasting steps: on days with an event of the second source, and wherever the ratio jumps and stays"""
-    n, L, out, last = len(z), [x[3] for x in z], [], -99
-    cand = []
+    """[(index in z, size)]: the ratio is taken as flat between breaks (days with an event of the second source, large jumps that last, and any other
+    lasting change of level), so a step is the difference of two mean levels, rounding of single closes averages out, and all steps add up to the
+    whole gap"""
+    n, L = len(z), [x[3] for x in z]
+    jump = [0.0] + [L[i] - L[i - 1] for i in range(1, n)]
+    noise = median(abs(x) for x in jump)
+    cuts = set()
+    big = [i for i in range(1, n) if abs(jump[i]) > BIG]
+    for j, i in enumerate(big):                       # a bad print that is gone within two sessions is no change of level
+        lo, hi = max(big[j - 1] if j else 0, i - NEAR), min(big[j + 1] if j + 1 < len(big) else n, i + NEAR)
+        if i - lo >= 3 and hi - i >= 3 or (i - lo >= 3 or i < 3) and i + 2 < n and abs(L[i + 2] - L[i - 1]) > .7 * abs(jump[i]):
+            cuts.add(i)
     for i in range(1, n):
-        e = abs(L[i] - L[i - 1])
-        if z[i][0] in events or e > .003:
-            cand.append((0 if z[i][0] in events else 1, i))
-    took = set()
-    for _, i in sorted(cand):
-        if any(abs(i - k) <= NEAR for k in took):
-            continue
-        far = NEAR if z[i][0] in events else FAR      # with no event behind it a step has to last a month: a bad print does not
-        a, b = L[max(0, i - far):i], L[i:i + far]
-        if len(a) < 2 or not b:
-            continue
-        s = median(b) - median(a)
-        if abs(s) < SMALL:
-            continue
-        # where exactly: the day whose own jump comes nearest to the step
-        k = min(range(max(1, i - 3), min(n, i + 4)), key=lambda j: abs(L[j] - L[j - 1] - s))
-        if abs(L[k] - L[k - 1] - s) > max(.5 * abs(s), .002):
-            continue
-        took.add(i)
-        out.append((k, s))
-    return sorted(out)
+        if z[i][0] in events and not any(j in cuts for j in range(i - 3, i + 4)):
+            k = max(range(max(1, i - 2), min(n, i + 3)), key=lambda j: abs(jump[j]) + (1e-9 if j == i else 0))
+            cuts.add(k if abs(jump[k]) > 4 * noise + .001 and abs(jump[i]) < .3 * abs(jump[k]) else i)
+    for a, b in zip([0, *sorted(cuts)], [*sorted(cuts), n]):
+        _split(L, a, b, cuts)
+    cuts = sorted(cuts)
+    edge = [0, *cuts, n]
+    level = [median(L[a:b]) if b - a < 5 else sum(sorted(L[a:b])[(b - a) // 10:(b - a) - (b - a) // 10]) / ((b - a) - 2 * ((b - a) // 10)) for a, b in zip(edge, edge[1:])]
+    return [(k, level[j + 1] - level[j]) for j, k in enumerate(cuts)]
 
 
 def usual(z, market):
@@ -60,7 +83,7 @@ def tail(x, w):
     return 2.5 * math.log(1 + (x / w) ** 2 / 4)
 
 
-def judge(z, st, events, market):
+def judge(z, st, events, market, pay=None):
     """each step with its verdict: 'own' = the stored line is wrong there, 'other' = the second source is, 'open' = neither can be shown"""
     if not st:
         return []
@@ -70,12 +93,13 @@ def judge(z, st, events, market):
         m = market.get(d, 0.0)
         own, oth = math.log(z[k][1] / z[k - 1][1]) - m, math.log(z[k][2] / z[k - 1][2]) - m
         w = max(sd, .5 * abs(m))
-        r = {"d": d, "s": s, "k": k, "own": own, "oth": oth, "lead": tail(own, w) - tail(oth, w), "ev": sorted(events.get(d, ()))}
+        r = {"d": d, "s": s, "k": k, "own": own, "oth": oth, "lead": tail(own, w) - tail(oth, w), "ev": near(z, k, events)}
         out.append(r)
         if abs(s) < BIG:
             kinds.setdefault(bool(r["ev"]), []).append(r)
     for g in kinds.values():
         settle(g, sd)
+    missing(out, pay)
     for r in out:
         r["say"] = say(r)
     return second_look(out)
@@ -106,6 +130,21 @@ def second_look(out):
     return out
 
 
+def missing(out, pay):
+    """the stored line leaves listed payouts out altogether: each step is the whole payout of its day.  Not a question of which size is right, so the
+    market's moves only have to not speak against it"""
+    g = [r for r in out if r["ev"] and r["s"] > 0 and pay and pay.get(r["d"], 0) > .0005]
+    whole = [r for r in g if .85 < r["s"] / pay[r["d"]] < 1.15]
+    if len(whole) >= 4 and len(whole) >= .7 * len(g) and sum(r["lead"] for r in {r.get("of", id(r)): r for r in whole}.values()) > -SURE:
+        for r in whole:
+            r["lead"] = max(r["lead"], SURE + .001)
+
+
+def near(z, k, events):
+    """the events of the second source on the step's day, or within two sessions of it"""
+    return sorted(events.get(z[k][0], ())) or sorted({e for j in range(max(0, k - 2), min(len(z), k + 3)) for e in events.get(z[j][0], ())})
+
+
 def say(r):
     return "own" if r["lead"] > SURE else "other" if r["lead"] < -SURE else "open"
 
@@ -115,13 +154,19 @@ def settle(g, sd):
     so that picking the ups or the downs alone can never move a line"""
     up, dn = sum(r["s"] for r in g if r["s"] > 0), -sum(r["s"] for r in g if r["s"] < 0)
     one = min(up, dn) > MIX * max(up, dn)
+    if one and abs(up - dn) < MIX * (up + dn):
+        for r in g:
+            r["lead"], r["of"], r["mix"] = 0.0, len(g), True
+        return
     for part in ([g] if one else [[r for r in g if r["s"] > 0], [r for r in g if r["s"] <= 0]]):
         lead = sum(r["own"] ** 2 - r["oth"] ** 2 for r in part if abs(r["own"]) < 8 * sd) / (2 * sd * sd)
+        if not one and len(part) >= MANY and 0 < lead <= SURE and part[0]["ev"]:
+            lead = SURE + .001      # a dozen listed payouts, all off in one direction, and the market's moves side with the payout list as well
         for r in part:
             r["lead"], r["of"], r["mix"] = lead, len(part), one
 
 
-def monthly(m, line, events, market, sure=None, end=None):
+def monthly(m, line, events, market, sure=None, end=None, pay=None):
     """the same for a store that keeps month ends only: m = [(last day of the month, close)], line = {day: second source}.  sure = {month: (verdict, size)}
     of a store that holds the same line day by day and was judged there; end = the day the newest stored close is from (its month may still have been
     running), without it the newest month is left out"""
@@ -173,6 +218,7 @@ def monthly(m, line, events, market, sure=None, end=None):
             r["lead"] = 0.0
     for g in kinds.values():
         settle(g, sd)
+    missing([r for r in out if "say" not in r], pay)
     for r in out:
         r.setdefault("say", say(r))
     return second_look(out)
@@ -183,7 +229,7 @@ def worth(js, floor=.01):
     st = [(r["d"], r["s"]) for r in js if r["say"] == "own"]
     gross, net = sum(abs(s) for _, s in st), abs(sum(s for _, s in st))
     big = any(abs(s) >= BIG for _, s in st)
-    return sorted(st) if big or (net >= floor and net >= MIX * gross) else []
+    return sorted(st) if big or net >= floor or gross >= 3 * floor else []
 
 
 def put_right(rows, st):
