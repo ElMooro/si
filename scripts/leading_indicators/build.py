@@ -29,19 +29,20 @@ SPEC = {"cli": ("diff", 0, 1, P100), "bci": ("diff", 0, 1, P100), "sum8": ("diff
         "us_fed_mfg": ("diff", 1, 0, "points above its own average"), "us_fed_all": ("diff", 1, 0, "points above its own average"), "eu_gdp_y": ("diff", 0, 1, "% on a year"), "eu_gdp_q": ("diff", 0, 1, "%, yearly rate"),
         "eu_ind": ("diff", 1, 0, "more good than bad answers, points"), "eu_esi": ("diff", 1, 0, P100), "eem": ("pct", 1, 0, "dollars a share, month's average"), "us_gap": ("diff", 0, 1, "% above what the economy can make"),
         "fred:MCUMFN": ("diff", 1, 1, "% of plants in use"), "fred:WEI": ("diff", 1, 0, "% growth on a year"), "fred:VNWOSAMFRBDAL": ("diff", 1, 0, "more up than down, points"), "jp_tools": ("pct", 1, 2, "billion yen a month"),
-        "tw": ("pct", 1, 1, "index"), "jp": ("pct", 1, 2, "index, 2020 = 100"), "my": ("pct", 1, 2, "index"), "sg": ("pct", 0, 2, "index, by quarter"), "za": ("pct", 1, 2, "index, 2019 = 100"), "no": ("pct", 1, 2, "volume, seasonally adjusted"),
-        "pe": ("diff", 1, 2, "% growth on a year"), "cl": ("diff", 1, 2, "% growth on a year"), "fi": ("pct", 1, 2, "index"), "py": ("diff", 1, 2, "% growth on a year"), "us_lead": ("pct", 1, 1, "index, 1982 = 100")}
+        "tw": ("pct", 1, 1, "index"), "jp": ("pct", 1, 2, "index, 2020 = 100"), "my": ("pct", 1, 2, "index"), "sg": ("pct", 0, 2, "index, by quarter"), "no": ("pct", 1, 2, "million kroner a month, after prices"),
+        "pe": ("diff", 1, 2, "% growth on a year"), "cl": ("diff", 1, 2, "% growth on a year"), "fi": ("pct", 1, 2, "index"), "us_lead": ("pct", 1, 1, "index, 1982 = 100")}
 QUARTERLY = ("eu_gdp_y", "eu_gdp_q", "sg", "us_gap")
 SOURCE = {"cli": "OECD", "bci": "OECD", "sum8": "OECD", "bci_us_eu": "OECD", "us_orders": "Federal Reserve Banks of Philadelphia, New York and Dallas", "us_fed_mfg": "Federal Reserve Banks of Philadelphia, New York and Dallas",
           "us_fed_all": "Federal Reserve Banks of Philadelphia, New York and Dallas", "eu_gdp_y": "Eurostat", "eu_gdp_q": "Eurostat", "eu_ind": "European Commission", "eu_esi": "European Commission", "eem": "market prices", "us_gap": "BEA and CBO, by FRED",
           "fred:MCUMFN": "Federal Reserve Board", "fred:WEI": "Federal Reserve Bank of Dallas", "fred:VNWOSAMFRBDAL": "Federal Reserve Bank of Dallas", "jp_tools": "Cabinet Office of Japan", "tw": "National Development Council, Taiwan",
-          "jp": "Cabinet Office of Japan", "my": "Department of Statistics Malaysia", "sg": "Singapore Department of Statistics", "za": "South African Reserve Bank", "no": "Statistics Norway", "pe": "Central Reserve Bank of Peru",
-          "cl": "Central Bank of Chile, by mindicador.cl", "fi": "Statistics Finland", "py": "Central Bank of Paraguay", "us_lead": "worked out here from public figures"}
+          "jp": "Cabinet Office of Japan", "my": "Department of Statistics Malaysia", "sg": "Singapore Department of Statistics", "no": "Statistics Norway", "pe": "Central Reserve Bank of Peru",
+          "cl": "Central Bank of Chile, by mindicador.cl", "fi": "Statistics Finland", "us_lead": "worked out here from public figures"}
 # how old the newest month may be before an indicator counts as stopped
 LATE = {"sg": 8, "eu_gdp_y": 8, "eu_gdp_q": 8, "us_gap": 8, "bci": 5, "jp_tools": 6}
-PARTS = [("AWHMAN", "Hours worked in factories", "diff", 1), ("ICSA", "New jobless claims, fewer is better", "pct", -1), ("orders", "Orders for consumer goods, after prices", "pct", 1), ("NOCDFSA066MSFRBPHI", "New orders survey, Philadelphia Fed", "level", 1),
-         ("capex", "Orders for machines and equipment, after prices", "pct", 1), ("PERMIT", "Permits to build homes", "pct", 1), ("spx", "S&P 500", "pct", 1), ("curve", "10-year Treasury yield less the Fed's rate", "level", 1),
-         ("UMCSENT", "Consumers' mood", "diff", 1), ("NFCICREDIT", "Credit conditions, easier is better", "level", -1)]
+# id, name, how its move is counted, which way is good, the name inside a sentence
+PARTS = [("AWHMAN", "Hours worked in factories", "diff", 1, "factory hours"), ("ICSA", "New jobless claims, fewer is better", "pct", -1, "jobless claims"), ("orders", "Orders for consumer goods, after prices", "pct", 1, "orders for consumer goods"),
+         ("NOCDFSA066MSFRBPHI", "New orders survey, Philadelphia Fed", "level", 1, "the new orders survey"), ("capex", "Orders for machines and equipment, after prices", "pct", 1, "orders for machines"), ("PERMIT", "Permits to build homes", "pct", 1, "home building permits"),
+         ("spx", "S&P 500", "pct", 1, "the S&P 500"), ("curve", "10-year Treasury yield less the Fed's rate", "level", 1, "the yield curve"), ("UMCSENT", "Consumers' mood", "diff", 1, "consumers' mood"), ("NFCICREDIT", "Credit conditions, easier is better", "level", -1, "credit conditions")]
 FRED = ["USREC", "AWHMAN", "ICSA", "ACOGNO", "CUSR0000SAC", "NOCDFSA066MSFRBPHI", "NEWORDER", "WPSFD41312", "PERMIT", "GS10", "FEDFUNDS", "UMCSENT", "NFCICREDIT", "GDPC1", "GDPPOT", "MCUMFN", "WEI", "VNWOSAMFRBDAL",
         "NOCDISA066MSFRBNY", "GACDFSA066MSFRBPHI", "GACDISA066MSFRBNY", "BACTSAMFRBDAL", "TSSOSBACTUAMFRBDAL", "BACDINA066MNFRBNY"]
 
@@ -130,7 +131,7 @@ def gather(S, g, now, bank, log):
         z = X["jp_tools"]
         X["jp_tools"] = z / 1e9 if np.nanmedian(z) > 1e9 else z / 1e3 if np.nanmedian(z) > 5e4 else z
     parts = {"orders": F("ACOGNO") / F("CUSR0000SAC"), "capex": F("NEWORDER") / F("WPSFD41312"), "spx": X["spx"], "curve": F("GS10") - F("FEDFUNDS")}
-    P = [(name, parts.get(i, F(i)), how, s) for i, name, how, s in PARTS]
+    P = [(name, parts.get(i, F(i)), how, s) for i, name, how, s, _ in PARTS]
     e = C.last(F("AWHMAN"))
     for _, x, _, _ in P:                                                       # a running month is no month yet
         x[(e or g.n) + 2:] = np.nan
@@ -209,14 +210,14 @@ def make(S, now, bank, first, log=print, earlier=None):
             bad.setdefault(k, "too few months")
             continue
         r["late"] = g.b - C.mi(r["m"]) > LATE.get(k, LATE.get(k.split(":")[0], 4))
-        r["test"] = C.judge(g, C.known(pace[k], spec(k)[2]), fall, rec, tops, starts)
+        r["test"] = C.judge(g, C.known(pace[k], spec(k)[2]), fall, rec, tops, starts, k.split(":")[0] in ("cli", "bci", "sum8", "bci_us_eu", "us_lead", "us_gap"))
         if k.startswith("cli:") or k == "sum8":
             who = T.OECD8 if k == "sum8" else (k[4:],)
             z = np.array([published(g, first, a) for a in who]).mean(0)
             if np.isfinite(z).sum() > 200:
                 r["revised"] = {q: r["test"][q] for q in ("fall", "rec", "v", "luck", "alarm")}
                 now_ = C.judge(g, z, fall, rec, tops, starts)
-                now_["rec"], now_["rec_n"] = r["test"]["rec"], r["test"]["rec_n"]           # two recessions since 1999 are too few: the long record is on today's figures
+                now_.update({q: r["test"][q] for q in ("rec", "rec2", "rec_n", "rec_luck")})           # two recessions since 1999 are too few: the long record is on today's figures
                 now_["starts"] = [a if a is not None else b for a, b in zip(now_["starts"], r["test"]["starts"])]
                 now_["tops"] = [a if a is not None else b for a, b in zip(now_["tops"], r["test"]["tops"])]
                 now_["pub"] = g.m[int(np.flatnonzero(np.isfinite(z))[0])]
@@ -232,7 +233,7 @@ def make(S, now, bank, first, log=print, earlier=None):
     f3 = C.share_rising(Z)
     e = C.last(b3)
     br = {"n": len(A), "m": g.m[e], "now": sig(b3[e], 3), "up": int((M3[:, e] > 0).sum()), "of": int(np.isfinite(M3[:, e]).sum()), "ago3": sig(b3[e - 3], 3), "ago12": sig(b3[e - 12], 3), "year": sig(b12[C.last(b12)], 3),
-          "place": sig(C.place(b3), 3), "test": C.judge(g, C.known(b3, 1) - 50, fall, rec, tops, starts), "after": after(g, C.known(b3, 1), days, px)}
+          "place": sig(C.place(b3), 3), "test": C.judge(g, C.known(b3, 1) - 50, fall, rec, tops, starts, True), "after": after(g, C.known(b3, 1), days, px)}
     if np.isfinite(f3).sum() > 200:
         br["first"] = C.judge(g, f3 - 50, fall, rec, tops, starts)
         br["after_first"] = after(g, f3, days, px)
@@ -252,7 +253,7 @@ def make(S, now, bank, first, log=print, earlier=None):
         t = C.last(x[:e + 1])
         if t is None:
             continue
-        parts.append({"n": name, "m": g.m[t], "now": sig(np.nansum(us["share"][j][e - 2:e + 1]), 3), "year": sig(np.nansum(us["share"][j][e - 11:e + 1]), 3), "from": g.m[int(np.flatnonzero(np.isfinite(us["share"][j]))[0])]})
+        parts.append({"n": name, "s": PARTS[j][4], "m": g.m[t], "now": sig(np.nansum(us["share"][j][e - 2:e + 1]), 3), "year": sig(np.nansum(us["share"][j][e - 11:e + 1]), 3), "from": g.m[int(np.flatnonzero(np.isfinite(us["share"][j]))[0])]})
     lead = {"parts": parts, "m": g.m[e], "six": sig(100 * ((X["us_lead"][e] / X["us_lead"][e - 6]) ** 2 - 1), 3)} if e is not None else {"parts": []}
     # ---- his list, the largest first
     rows = []
@@ -291,7 +292,7 @@ def main(args):
         print("already done today")
         return 0
     bank, first = S.bank("series", {}), S.bank("editions", {})
-    first = RD.oecd_editions(first, now, set(T.AREAS), print)
+    first = RD.oecd_editions(first, now, set(T.AREAS) | {"G20", "G7"}, print)
     try:
         own = own_changes(S.doc("data/watch-barometers/l/107443051.json"))
     except ValueError:
@@ -308,6 +309,7 @@ def main(args):
             print("  %-20s as revised: %s %s" % ("", r["revised"]["v"], [sig(z, 3) for z in r["revised"]["fall"]]))
     b = doc["breadth"]
     print("breadth", {k: b.get(k) for k in ("m", "now", "up", "of", "ago3", "ago12", "year", "place", "moved", "pub")}, "\n  test", b["test"], "\n  first", b.get("first"), "\n  after", b["after"], "\n  after, as published", b.get("after_first"))
+    print("Peru", list((bank.get("pe") or {}).get("o", {}).items())[-15:], "\nNorway", list((bank.get("no") or {}).get("o", {}).items())[-4:], "\nTaiwan", list((bank.get("tw") or {}).get("o", {}).items())[-15:])
     print("falls", doc["falls"], "\nrecessions", doc["recessions"], "\nUS index", doc["us"], "\nS&P 500", doc["spx"])
     print(json.dumps(doc["say"], indent=1, ensure_ascii=False))
     if len(doc["series"]) < 30 or doc["live"] < 40:

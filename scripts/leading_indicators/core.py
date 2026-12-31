@@ -210,19 +210,22 @@ def alarms(p, y, k):
     return {"n": int(n), "hit": int(hit), "usual": round(float(z.mean()), 3) if len(z) else None}
 
 
-def judge(g, p, fall, rec, tops, starts):
+def judge(g, p, fall, rec, tops, starts, corrected=False):
     """the whole record of one reading p (already as known at each month end; below nought = weaker)"""
     i = np.arange(g.n)
     a, b = (i >= g.i(START)) & (i < g.i(SPLIT)), i >= g.i(SPLIT)
     s = -p
-    r = {"fall": [order(s, fall, a), order(s, fall, b)], "rec": order(s, rec, i >= 0), "rec_n": sum(1 for t in starts if lead(p, t) is not None)}
+    r = {"fall": [order(s, fall, a), order(s, fall, b)], "rec": order(s, rec, i >= 0), "rec2": [order(s, rec, i < g.i("1985-01")), order(s, rec, i >= g.i("1985-01"))], "rec_n": sum(1 for t in starts if lead(p, t) is not None)}
     r["luck"] = shifted(s, fall, [a, b])
+    r["rec_luck"] = shifted(s, rec, [i >= 0])
     r["tops"] = [lead(p, t) for t in tops]
     r["starts"] = [lead(p, t) for t in starts]
     r["alarm"] = alarms(p, fall, i >= g.i(START))
     z = p[(i >= g.i(START)) & np.isfinite(p)]
     r["weak"] = round(float((z < 0).mean()), 3) if len(z) else None
     r["v"] = verdict(r)
+    if corrected:                                                              # a line corrected and smoothed afterwards always looks wiser than it was: it can lean, never pass
+        r["corrected"], r["v"] = True, "leaned" if r["v"] == "led" else r["v"]
     return r
 
 
@@ -265,7 +268,8 @@ def lead_index(parts, first=120):
             sd = v[v <= np.quantile(v, .98)].mean() * 1.2533                     # a robust size: one lockdown month must not shrink all later ones
             C[k, t] = np.clip(d[t] / sd, -6, 6) if sd > 0 else np.nan
     m = np.isfinite(C).sum(0)
-    step = np.where(m >= max(4, len(parts) // 2), np.nansum(np.where(np.isfinite(C), C, 0), 0) / np.maximum(m, 1), np.nan)
+    want = np.array([max(max(4, len(parts) // 2), .75 * m[max(0, t - 6):t + 1].max()) for t in range(n)])     # a month most parts haven't reported yet is no month
+    step = np.where(m >= want, np.nansum(np.where(np.isfinite(C), C, 0), 0) / np.maximum(m, 1), np.nan)
     ok = np.flatnonzero(np.isfinite(step))
     out = np.full(n, np.nan)
     if len(ok):

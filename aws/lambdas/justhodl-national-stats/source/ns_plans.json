@@ -7400,6 +7400,13 @@
     },
     {
      "k": "singstat",
+     "t": "M240421",
+     "c": "output",
+     "n": "Composite leading index",
+     "max": 60
+    },
+    {
+     "k": "singstat",
      "t": "M550001",
      "c": "tourism",
      "max": 60

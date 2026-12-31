@@ -133,7 +133,7 @@ def editions(text, want):
     return out
 
 
-def oecd_editions(bank, now, want, log, since=1999):
+def oecd_editions(bank, now, want, log, since=2001):
     """the bank of first prints: whole years once, afterwards only the newest editions"""
     y, m = int(now[:4]), int(now[5:7])
     todo = [(yy, ["%04d%02d" % (yy, mm) for mm in range(1, (m if yy == y else 12) + 1)]) for yy in range(since, y + 1) if yy >= y or str(yy) not in bank.get("years", [])]
@@ -155,16 +155,12 @@ def oecd_editions(bank, now, want, log, since=1999):
 
 
 # ---------------------------------------------------------------- the national offices
-def singapore(b):
-    for r in json.loads(b)["Data"]["row"]:
-        if re.search("leading", r.get("rowText", ""), re.I) or len(json.loads(b)["Data"]["row"]) == 1:
-            out = {}
-            for c in r["columns"]:
-                k = re.fullmatch(r"(\d{4})\s*(\d)Q", c["key"].strip())
-                if k and num(c["value"]) is not None:
-                    out[ym(k[1], int(k[2]) * 3)] = num(c["value"])
-            return out
-    raise ValueError("no leading row")
+def singapore(doc):
+    """from the bank justhodl-national-stats keeps: the office answers it, and turns this machine away"""
+    r = [x for x in doc["series"] if x["id"].startswith("M240421.") and re.search("leading", x["name"], re.I)]
+    if not r:
+        raise ValueError("the leading index is not in the bank yet")
+    return {ym(o[0][:4], (int(o[0][5:7]) - 1) // 3 * 3 + 3): o[1] for o in max(r, key=lambda x: len(x["obs"]))["obs"]}
 
 
 def malaysia(b):
@@ -226,37 +222,6 @@ def japan(sheets):
         if len(out) > 200:
             return out
     raise ValueError("no leading index in the workbook: %s" % list(sheets)[:6])
-
-
-def dated(sheets, words):
-    """a workbook whose first columns hold months: the first number column whose heads name one of the words, else the first number column"""
-    best = {}
-    for rows in sheets.values():
-        at = [(i, next(c for c in r[:4] if isinstance(c, (date, datetime)))) for i, r in enumerate(rows) if any(isinstance(c, (date, datetime)) for c in r[:4])]
-        if len(at) < 100:
-            continue
-        top = rows[max(0, at[0][0] - 8):at[0][0]]
-        wide = max(len(r) for r in rows)
-        ok = [j for j in range(1, wide) if sum(1 for i, _ in at if len(rows[i]) > j and num(rows[i][j]) is not None and not isinstance(rows[i][j], datetime)) > .8 * len(at)]
-        named = [j for j in ok if any(len(r) > j and isinstance(r[j], str) and re.search(words, r[j], re.I) for r in top)]
-        for j in (named or ok)[:1]:
-            d = {ym(t.year, t.month): num(rows[i][j]) for i, t in at if len(rows[i]) > j and num(rows[i][j]) is not None}
-            best = d if len(d) > len(best) else best
-    if not best:
-        raise ValueError("no monthly column: %s" % {k: len(v) for k, v in sheets.items()})
-    return best
-
-
-def sarb(b):
-    d = json.loads(b)
-    d = d if isinstance(d, list) else next(v for v in d.values() if isinstance(v, list))
-    out = {}
-    for r in d:
-        p = next((str(v) for k, v in r.items() if re.search("period|date", k, re.I) and re.match(r"\d{4}", str(v))), None)
-        v = next((num(v) for k, v in r.items() if re.search("value", k, re.I) and num(v) is not None), None)
-        if p and v is not None:
-            out[ym(p[:4], re.sub(r"\D", "", p)[4:6])] = v
-    return out
 
 
 def norway(net=web):
@@ -399,24 +364,15 @@ class Sources:
             raise ValueError("no workbook on the page")
         return japan(cells(web(urllib.parse.urljoin("https://www.esri.cao.go.jp/en/stat/di/di-e.html", a[0]))))
 
-    def py(self):
-        t = web("https://www.bcp.gov.py/indicador-mensual-de-actividad-economica-del-paraguay-imaep-").decode("utf-8", "replace")
-        a = [x for x in re.findall(r'href="([^"]+\.xlsx?[^"]*)"', t, re.I)]
-        if not a:
-            raise ValueError("no workbook on the page")
-        a.sort(key=lambda x: not re.search("imaep", x, re.I))
-        return yoy(dated(cells(web(urllib.parse.urljoin("https://www.bcp.gov.py/", a[0].replace("&amp;", "&").replace(" ", "%20")))), "imaep|general|global"))
-
     def jp_tools(self):
         k = self.doc("data/warm/early-warning/machinery-orders.json.gz")["kinds"]
         return {m[:7]: v["machine_tools"] for m, v in k.items() if num(v.get("machine_tools")) is not None}
 
     def offices(self, now, bank):
         """-> {key: how to ask}"""
-        return {"tw": self.tw, "jp": self.jp, "py": self.py, "jp_tools": self.jp_tools,
-                "sg": lambda: singapore(web("https://tablebuilder.singstat.gov.sg/api/table/tabledata/M240421?limit=3000")),
+        return {"tw": self.tw, "jp": self.jp, "jp_tools": self.jp_tools,
+                "sg": lambda: singapore(self.doc("data/warm/natstats/ns-singapore/series.json.gz")),
                 "my": lambda: malaysia(web("https://storage.dosm.gov.my/mei/mei.csv")),
-                "za": lambda: sarb(web("https://custom.resbank.co.za/SarbWebApi/WebIndicators/Shared/GetTimeseriesObservations/KBP7090N/1960-01-01/" + now)),
                 "no": norway, "pe": lambda: yoy(bcrp(self.st.raw("data/warm/bcrp/cycle/PERU.json.gz"))),
                 "cl": lambda: chile((bank.get("cl") or {}).get("o"), now), "fi": lambda: finland(self.doc("data/warm/natstats/ns-finland/series.json.gz")),
                 "eu_esi": lambda: eurostat("ei_bssi_m_r2/M.BS-ESI-I.SA.EA21"), "eu_ind": lambda: eurostat("ei_bsin_m_r2/M.BS-ICI.SA.BAL.EA21"),

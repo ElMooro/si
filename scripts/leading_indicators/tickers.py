@@ -50,7 +50,7 @@ ROWS = [
     ("ECONOMICS:MYLEI", "Malaysia's own leading index", "MYS", "lead", "my", "own", ""),
     ("ECONOMICS:SGLEI", "Singapore's own leading index", "SGP", "lead", "sg", "own", ""),
     ("ECONOMICS:THLEI", "Bank of Thailand leading index", "THA", "lead", None, "none", "the Bank of Thailand gives it to machines only with its own key (free, needs an account)"),
-    ("ECONOMICS:ZALEI", "South African Reserve Bank leading index", "ZAF", "lead", "za", "own", ""),
+    ("ECONOMICS:ZALEI", "South African Reserve Bank leading index", "ZAF", "lead", "cli:ZAF", "near", "the Reserve Bank gives its own out as a PDF only; the OECD's index is built for the same purpose"),
     ("ECONOMICS:GBLEI", "Conference Board leading index", "GBR", "lead", "cli:GBR", "near", "the Conference Board sells it; the OECD's index is built for the same purpose"),
     cli("BRCLI"), cli("CACLI"), cli("CNCLI"), cli("MXCLI"), cli("JPCLI"), cli("INCLI"), cli("ITCLI"), cli("FRCLI"), cli("AUCLI"), cli("GBCLI"), cli("TRCLI"), cli("DECLI"), cli("USCLI"), cli("ZACLI"), cli("IDCLI"),
     ("ECONOMICS:CALEI", "Canada's composite leading index", "CAN", "lead", "cli:CAN", "near", "no free current source found; the OECD's index is built for the same purpose"),
@@ -64,7 +64,7 @@ ROWS = [
     ("ECONOMICS:PALEI", "Economic activity, monthly (Imae)", "PAN", "act", None, "none", "Panama's office publishes it as a PDF only; and it is activity, not a leading index"),
     ("ECONOMICS:TRLEI", "Central bank leading index", "TUR", "lead", "cli:TUR", "near", "the central bank asks for a key; it built the index together with the OECD"),
     ("ECONOMICS:PHLEI", "Philippines' own leading index", "PHL", "lead", None, "none", "no current figure is published: the last one found is from 2014"),
-    ("ECONOMICS:PYLEI", "Economic activity, monthly (Imaep)", "PRY", "act", "py", "own", "TradingView calls it leading; it is activity month by month"),
+    ("ECONOMICS:PYLEI", "Economic activity, monthly (Imaep)", "PRY", "act", None, "none", "Paraguay's central bank turns automatic readers away; and it is activity, not a leading index"),
     ("ECONOMICS:USLEI", "Conference Board leading index", "USA", "lead", "us_lead", "near", "the Conference Board sells it; rebuilt here from the public figures behind it"),
     ("FRED:USSLIND", "Philadelphia Fed leading index", "USA", "lead", "us_lead", "near", "ended in February 2020; read from the same rebuilt index"),
 ]

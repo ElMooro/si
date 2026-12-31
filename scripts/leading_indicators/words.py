@@ -65,8 +65,7 @@ def say(d):
     if S.get("us_lead") and U["parts"]:
         r = S["us_lead"]
         q = sorted(U["parts"], key=lambda x: x["now"] or 0)
-        lo, hi = [x["n"].lower().replace("s&p", "S&P").replace("philadelphia fed", "Philadelphia Fed").replace("treasury", "Treasury").replace("fed's", "Fed's") for x in q if (x["now"] or 0) < 0][:3], [
-            x["n"].lower().replace("s&p", "S&P").replace("philadelphia fed", "Philadelphia Fed").replace("treasury", "Treasury").replace("fed's", "Fed's") for x in q[::-1] if (x["now"] or 0) > 0][:3]
+        lo, hi = [x["s"] for x in q if (x["now"] or 0) < 0][:3], [x["s"] for x in q[::-1] if (x["now"] or 0) > 0][:3]
         t = "The rebuilt US leading index %s over three months (%+.1f%%) and is %+.1f%% on the year. " % ("fell" if r["p"] < 0 else "rose", r["p"], r["y"])
         t += ("Pulling it up: %s. " % join(hi) if hi else "") + ("Pulling it down: %s." % join(lo) if lo else "Nothing is pulling it down.")
         o = S.get("cli:USA")
@@ -74,6 +73,9 @@ def say(d):
             t += " The OECD's index for the US says the opposite, so the US signal is not settled."
         elif o:
             t += " The OECD's index for the US agrees."
+        z = r["test"]
+        if z["rec"] and z["rec"] >= 70 and z["rec_luck"] is not None and z["rec_luck"] <= .05:
+            t += " This is one to watch for a recession: it put %d of 100 pairs of months in the right order before the last %d." % (round(z["rec"]), z["rec_n"])
         pts.append({"t": "The United States", "x": t})
     sv = {r["k"]: r for r in d["rows"] if r["kind"] == "survey" and r["k"] in S and not S[r["k"]]["late"]}
     if len(sv) > 3:

@@ -89,8 +89,8 @@ def test_readers():
     assert o["cli"] == {"USA": {"2026-11": 100.94}} and o["bci"]["USA"]["2026-11"] == 99
     e = RD.editions("DATAFLOW,REF_AREA,EDITION,TIME_PERIOD,OBS_VALUE\n" + "".join("X,USA,202612,2026-%02d,%s\n" % (m, 100 + m) for m in range(5, 12)), {"USA"})
     assert e == {"2026-12": {"USA": [3.0, None, 1, 111.0]}}
-    s = {"Data": {"row": [{"rowText": "Composite Leading Index", "columns": [{"key": "2026 3Q", "value": "120.5"}, {"key": "2026 2Q", "value": "119"}]}]}}
-    assert RD.singapore(json.dumps(s)) == {"2026-09": 120.5, "2026-06": 119.0}
+    s = {"series": [{"id": "M240421.1", "name": "Composite Leading Index", "obs": [["2026-04-01", 119.0], ["2026-07-01", 120.5]]}, {"id": "M1.1", "name": "Leading", "obs": []}]}
+    assert RD.singapore(s) == {"2026-09": 120.5, "2026-06": 119.0}
     b = io.BytesIO()
     with zipfile.ZipFile(b, "w") as z:
         z.writestr("manifest.csv", "a,b\n1,2\n")
@@ -99,7 +99,6 @@ def test_readers():
     rows = [["", "", "", ""], ["", None, "Leading Index", "Coincident Index"]] + [[1985 + i // 12 if i % 12 == 0 else None, i % 12 + 1, 90 + i / 10, 80] for i in range(300)]
     j = RD.japan({"s": rows})
     assert j["1985-01"] == 90 and j["1986-02"] == 91.3 and len(j) == 300
-    assert RD.sarb(json.dumps([{"Period": "2026-10-31T00:00:00", "Value": 120.0}])) == {"2026-10": 120.0}
     assert abs(RD.yoy({"2025-01": 100.0, "2026-01": 103.0})["2026-01"] - 3) < 1e-9
 
 

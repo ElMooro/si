@@ -27,9 +27,9 @@ def wave(scale=1.0, start="1960-01", end="2026-11", base=100.0, drift=0.0):
 
 class Fake:
     def offices(self, now, bank):
-        act = ("pe", "cl", "py", "eu_gdp_y", "eu_gdp_q")
+        act = ("pe", "cl", "eu_gdp_y", "eu_gdp_q")
         o = {k: (lambda k=k: wave(1.5, "2000-01", "2026-10", 3.0)) for k in act}
-        o.update({k: (lambda k=k: wave(1.5, "1982-01", "2026-10", 100.0, .001)) for k in ("tw", "jp", "my", "za", "no", "fi", "jp_tools", "sg")})
+        o.update({k: (lambda k=k: wave(1.5, "1982-01", "2026-10", 100.0, .001)) for k in ("tw", "jp", "my", "no", "fi", "jp_tools", "sg")})
         o.update({"eu_esi": lambda: wave(6, "1985-01", "2026-12"), "eu_ind": lambda: wave(6, "1985-01", "2026-12", -5)})
         return o
 
@@ -55,9 +55,9 @@ def documents():
     ar = {a: wave(1.0, "1965-01") for a in T.AREAS + ["G20", "G7"]}
     RD.oecd_now = lambda: {"cli": ar, "bci": {a: wave(.9, "1975-01") for a in ("USA", "CHN", "G20", "EA20")}, "cci": {}}
     first = {"e": {}}
-    for e in G.m[G.i("1999-06"):]:
+    for e in G.m[G.i("2001-01"):]:
         first["e"][e] = {}
-        for a in T.AREAS:
+        for a in T.AREAS + ["G20"]:
             s, i = ar[a], C.mi(e) - 1
             if s.get(C.mm(i)) and s.get(C.mm(i - 12)):
                 first["e"][e][a] = [round(s[C.mm(i)] - s[C.mm(i - 3)] + float(RNG.normal(0, .15)), 3), round(s[C.mm(i)] - s[C.mm(i - 12)], 3), 1, s[C.mm(i)]]
