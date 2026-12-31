@@ -14,6 +14,9 @@ for p in ("aws/ops", "aws/ops/checks", "aws/shared"):
 NAME, BASE = "ops_19908_crypto_desk_live_proof", "https://justhodl.ai"
 PAGES = [("crypto-desk", "data-cdk-ready"), ("crypto-strategies", "data-cst-ready"), ("crypto-dominance", "data-cdo-ready"), ("crypto-miners", "data-cmi-ready"), ("crypto-screener", "data-csc-ready"), ("crypto-fees", "data-cfe-ready"),
          ("crypto-seasons", "data-cse-ready"), ("crypto-together", "data-ctg-ready")]
+ENGINES = ("justhodl-crypto-strategies", "justhodl-crypto-desk")
+DOCS = ("crypto-strategies", "crypto-dominance", "crypto-miners-desk", "crypto-transfers", "crypto-seasons", "crypto-together", "crypto-desk", "crypto-screener", "crypto-fees")
+CODES = ("CRYPTO", "CDOM", "ALTSN", "CMINE", "CXFER", "CSTRAT", "CSCRN")
 STATE = """(m) => { const n = s => document.querySelectorAll(s).length, t = s => ((document.querySelector(s) || {}).innerText || '');
   const cut = [...document.querySelectorAll('.wrap svg')].flatMap(s => { const b = s.getBoundingClientRect(); return b.width ? [...s.querySelectorAll('text')].filter(x => { const c = x.getBoundingClientRect(); return c.width && (c.right > b.right + 2 || c.left < b.left - 2); }).map(x => x.textContent) : []; });
   const empty = [...document.querySelectorAll('.wrap [id^=x-]')].filter(x => !x.innerHTML.trim() && !/^(INPUT|SELECT|BUTTON)$/.test(x.tagName)).map(x => x.id);
@@ -36,12 +39,12 @@ def main():
                 fails.append(t)
             return ok
         if "norun" not in sys.argv:
-            for e in ("justhodl-crypto-strategies", "justhodl-crypto-desk"):
+            for e in ENGINES:
                 t0 = time.time()
                 x = lam.invoke(FunctionName=e, Payload=b"{}")
                 out = x["Payload"].read().decode()[:900]
                 check(x.get("FunctionError") is None and '"ok": true' in out, "%s %.0f s: %s" % (e, time.time() - t0, out))
-        for k in ("crypto-strategies", "crypto-dominance", "crypto-miners-desk", "crypto-transfers", "crypto-seasons", "crypto-together", "crypto-desk", "crypto-screener", "crypto-fees"):
+        for k in DOCS:
             h = s3.head_object(Bucket="justhodl-dashboard-live", Key="data/%s.json" % k)
             r.log("%s %d bytes %s" % (k, h["ContentLength"], h["LastModified"]))
         spec = importlib.util.spec_from_file_location("a", next((ROOT / "aws/ops/STAGED").glob("ops_6846_*.py")))
@@ -73,7 +76,7 @@ def main():
             p = ctx.new_page()
             p.goto(BASE + "/bb-go.html", wait_until="domcontentloaded", timeout=45000)
             p.wait_for_timeout(2500)
-            got = p.evaluate("""async () => { const g = window.jhBbGo; const t = await (await fetch('/jh-tool-cats.js?x=' + Date.now())).text(); return {codes: ['CRYPTO', 'CDOM', 'ALTSN', 'CMINE', 'CXFER', 'CSTRAT', 'CSCRN'].map(c => (g.catalog().find(x => x.id === c) || {}).href), icon: t.includes('"t-crypto"')}; }""")
+            got = p.evaluate("""async (codes) => { const g = window.jhBbGo; const t = await (await fetch('/jh-tool-cats.js?x=' + Date.now())).text(); return {codes: codes.map(c => (g.catalog().find(x => x.id === c) || {}).href), icon: t.includes('"t-crypto"')}; }""", list(CODES))
             check(all(got["codes"]) and got["icon"], "GO codes and icon: %s" % json.dumps(got))
             b.close()
         if fails:

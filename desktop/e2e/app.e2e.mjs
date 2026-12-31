@@ -209,7 +209,7 @@ try {
     // Khalid 2026-12-30 17:17 UTC: "another engine and page called season which tracks stocks and etfs seasonality and how much they pump or dump during that season"
     ['t-season', /Season/, '00j17s-season-panel', (r) => r.links >= 9, 'the seasons page and its sections'],
     // Khalid 2026-12-31 21:14 UTC: "The next big gap i think my system need coverage on is crypto tool"
-    ['t-crypto', /Crypto/, '00j17u-crypto-panel', (r) => r.links >= 18, 'the crypto desk, the tested rules, dominance, miners, the screener and every older crypto page'],
+    ['t-crypto', /Crypto/, '00j17u-crypto-panel', (r) => r.links >= 24, 'the crypto desk, the tested rules, dominance, miners, the screener and every older crypto page'],
     // Khalid 2026-12-30 17:17 UTC: "Another one called market cycle that tracks the length of asset classes bull and bear markets"
     ['t-cycle', /Market cycle/, '00j17z-market-cycle-panel', (r) => r.links >= 8, 'the market cycle page, its sections and the drawdowns'],
     // Khalid 2026-12-27 04:05 UTC: "my ai model should have an icon under go and it should show me its progress daily"
@@ -1695,6 +1695,8 @@ try {
     ['/crypto-desk.html', 'data-cdk-ready', "{say:n('#x-read li'),tiles:n('#x-tiles .jc-tile'),tools:n('#x-tools .jc-tile'),rows:n('#x-big tbody tr'),first:t('#x-big tbody tr')}", (v) => v.say >= 3 && v.tiles === 8 && v.tools >= 18 && v.rows >= 9 && /^S&P 500/.test(v.first), 'the crypto desk: the read, the tiles, every tool with its line, the largest coins under the S&P 500'],
     ['/crypto-dominance.html', 'data-cdo-ready', "{say:n('#x-read li'),tiles:n('#x-tiles .jc-tile'),line:n('main svg path, .wrap svg path')}", (v) => v.tiles >= 4 && v.line >= 2, 'Bitcoin and stablecoin dominance and altseason with their charts'],
     ['/crypto-miners.html', 'data-cmi-ready', "{say:n('#x-read li'),tiles:n('#x-tiles .jc-tile'),line:n('.wrap svg path')}", (v) => v.tiles >= 4 && v.line >= 2, 'miners giving up and transfers into exchanges with their charts'],
+    ['/crypto-funds.html', 'data-cfu-ready', "{say:n('#x-read li'),tiles:n('#x-tiles .jc-tile'),line:n('.wrap svg path'),rows:n('.wrap tbody tr')}", (v) => v.tiles >= 4 && v.rows >= 3, 'the crypto funds, every fund and the companies that hold coins'],
+    ['/crypto-options.html', 'data-cop-ready', "{say:n('#x-read li'),tiles:n('#x-tiles .jc-tile'),line:n('.wrap svg path'),rows:n('.wrap tbody tr')}", (v) => v.tiles >= 4 && v.rows >= 3, 'the options desk with its range, insurance and big bets'],
   ]) {
     await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
     const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href) ? x : null; }, 60000, 1000);

@@ -6,7 +6,7 @@
  "timeout": 300,
  "handler": "lambda_function.lambda_handler",
  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
- "description": "Crypto options, funds and treasury companies, funding across exchanges, Ether and its layer 2s, mood and betting odds, yields and hacks, each tested (data/crypto-options-desk.json and six more)",
+ "description": "Crypto options, funds and treasury companies, funding across exchanges, Ether and its layer 2s, mood and betting odds, yields and hacks, each tested (data/crypto-options-desk.json and five more)",
  "env": {"S3_BUCKET": "justhodl-dashboard-live"},
  "eventbridge_scheduler": {
   "schedule_name": "justhodl-crypto-markets-daily",

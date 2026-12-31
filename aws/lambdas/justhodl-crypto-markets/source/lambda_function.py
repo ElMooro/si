@@ -28,11 +28,13 @@ import crypto_study as S
 ENGINE, VERSION = "justhodl-crypto-markets", "1.0.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 CM, KS = "data/warm/coinmetrics/a/%s.json.gz", "https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=%s&limit=100"
+BEACON = "https://ethereum-beacon-api.publicnode.com/eth/v1/beacon/states/head/"
 DER = "https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=%s&kind=option"
 PM = "https://gamma-api.polymarket.com/events?limit=100&tag_slug=%s&closed=false&order=volume&ascending=false"
 DOCS = {"flows": "data/crypto-etf-flows/funds.json", "flowsum": "data/crypto-etf-flows.json", "gaps": "data/crypto-etf-arb.json", "treas": "data/crypto-treasuries.json", "cot": "data/crypto-cot.json", "venues": "data/crypto-venues.json", "venser": "data/warm/crypto-venues/series.json.gz",
         "gex": "data/crypto-gex.json", "skews": "data/crypto-options-history.json", "deribit": "data/warm/deribit/series.json.gz", "btc": CM % "btc", "eth": CM % "eth", "bills": "asset-returns-bank/BIL.json.gz"}
 WEB = {"obtc": DER % "BTC", "oeth": DER % "ETH", "supply": "https://ultrasound.money/api/v2/fees/supply-over-time", "queue": "https://raw.githubusercontent.com/etheralpha/validatorqueue-com/main/historical_data.json", "l2": "https://api.growthepie.com/v1/fundamentals.json", "l2names": "https://api.growthepie.com/v1/master.json",
+       "stake": "https://ultrasound.money/api/v2/fees/effective-balance-sum", "reward": "https://ultrasound.money/api/v2/fees/validator-rewards", "enter": BEACON + "pending_deposits",
        "fng": "https://api.alternative.me/fng/?limit=0", "pmc": PM % "crypto", "pmb": PM % "bitcoin", "kmax": KS % "KXBTCMAXY", "kmin": KS % "KXBTCMINY", "pools": "https://yields.llama.fi/pools", "hacks": "https://api.llama.fi/hacks"}
 CREDIT = {"options": "Options: Deribit public market data. Prices: Coin Metrics community data.", "funds": "Fund flows: Farside Investors (farside.co.uk). Companies: CoinGecko public treasury list, as companies report. Futures: CFTC.",
           "funding": "Funding and open bets: eleven exchanges' public pages. History: Binance public data, Hyperliquid.", "ether": "Coin Metrics community data (CC BY-NC 4.0). Supply: ultrasound.money. Staking: validatorqueue.com. Layer 2s: growthepie.com (CC BY-NC 4.0).",
@@ -86,6 +88,26 @@ def hyper(coin, since, notes):
     except Exception as e:  # noqa: BLE001
         notes.append("%s funding of the last weeks missing (%s)" % (coin, type(e).__name__))
     return {d: 8 * sum(v) / len(v) for d, v in day.items() if len(v) >= 20}
+
+
+def staking(D, supply_now, day, notes):
+    """what the chain itself says today: Ether staked, waiting to get in and on its way out"""
+    try:
+        eth = D["stake"]["sum"] / 1e9
+        x = {"date": day, "own": 1, "staked_percent": round(100 * eth / supply_now, 2)}
+    except (TypeError, KeyError, ZeroDivisionError):
+        return None
+    r = D.get("reward") or {}
+    if (r.get("issuance") or {}).get("apr"):
+        x["apr"] = round(100 * sum((r.get(k) or {}).get("apr") or 0 for k in ("issuance", "mev", "tips")), 2)
+    if (D.get("enter") or {}).get("data") is not None:
+        x["entry_queue"] = round(sum(int(v["amount"]) for v in D["enter"]["data"]) / 1e9)
+    try:   # 34 MB: read once a day, only its sum is kept
+        v = ask(BEACON + "validators?status=active_exiting")["data"]
+        x["exit_queue"] = round(sum(int(q["validator"]["effective_balance"]) for q in v) / 1e9)
+    except Exception as e:  # noqa: BLE001
+        notes.append("exits not read (%s)" % str(e)[:60])
+    return x
 
 
 def run(event=None, context=None, log=print):
@@ -147,7 +169,12 @@ def run(event=None, context=None, log=print):
     def ether():
         m = {k: S.fill(em[k], days) for k in ("AdrActCnt", "FeeTotNtv", "SplyExNtv", "SplyCur", "CapMVRVCur")}
         names = {k: v.get("name_short") or v.get("name") for k, v in ((D["l2names"] or {}).get("chains") or {}).items()}
-        return B.ether_doc(days, m, px, D["supply"], D["queue"], D["l2"], names, (((D["flowsum"] or {}).get("eth_etf")) or {}).get("cum_30d_usd"))
+        try:
+            own = load(client, "data/ether-desk.json").get("own")
+        except Exception:  # noqa: BLE001
+            own = None
+        t = staking(D, ((D["supply"] or {}).get("d1") or [{}])[-1].get("supply"), today, notes)
+        return B.ether_doc(days, m, px, D["supply"], D["queue"], D["l2"], names, (((D["flowsum"] or {}).get("eth_etf")) or {}).get("cum_30d_usd"), t, own)
 
     def mood():
         fg = {datetime.fromtimestamp(int(x["timestamp"]), timezone.utc).date().isoformat(): int(x["value"]) for x in D["fng"]["data"]}

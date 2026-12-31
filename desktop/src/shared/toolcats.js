@@ -489,7 +489,7 @@
     /* Khalid, 2026-12-31 21:14 UTC: "The next big gap i think my system need coverage on is crypto tool. My system barely have any crypto tool"; 21:46 UTC:
        "Also you need to add bitcoin dominance, stable coins dominance. Bitcoin miners eelling and capitulation,  huge transfers into exchanges, altseason metrics". */
     { id: "t-crypto", label: "Crypto", icon: "crypto", rgb: "247,147,26", top: true,
-      tip: "Every crypto tool in one place: tested rules, dominance and altseason, miners and exchange transfers, 800 coins, fees, seasons",
+      tip: "Every crypto tool in one place: tested rules, dominance and altseason, miners and exchange transfers, 800 coins, funds, options, funding, Ether, fees, mood, yields",
       note: "Trend rules made Bitcoin's falls smaller. Dominance, altseason, miners and transfers had no lasting edge in the tests.",
       links: [
         ["/crypto-desk.html", "Crypto desk: every tool and what it says today"],
@@ -500,6 +500,12 @@
         ["/crypto-fees.html", "Fees and revenue of protocols and chains"],
         ["/crypto-seasons.html", "Halvings, seasons and big falls"],
         ["/crypto-together.html", "What Bitcoin moves with"],
+        ["/crypto-options.html", "Options desk: expected moves, what a fall costs to insure, big bets"],
+        ["/crypto-funds.html", "Funds and treasury companies: who is buying"],
+        ["/crypto-funding.html", "Funding map: what it costs to stay long"],
+        ["/ether-desk.html", "Ether: staking, supply, use and layer 2s"],
+        ["/crypto-mood.html", "Mood and odds: fear and greed, attention, bettors"],
+        ["/crypto-yields.html", "Yields against Treasury bills, and hacks"],
         ["/alts-vs-btc.html", "Altcoins against Bitcoin"],
         ["/altseason.html", "Altseason checks"],
         ["/crypto-positioning.html", "Leverage and positioning"],

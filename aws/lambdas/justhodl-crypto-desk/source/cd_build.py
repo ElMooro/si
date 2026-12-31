@@ -251,7 +251,7 @@ def pc(v, k=0, sign=False):
     return "–" if v is None else ("%+.*f%%" if sign else "%.*f%%") % (k, v)
 
 
-SOON = {"/crypto-funds.html", "/crypto-funding.html", "/crypto-options.html", "/ether-desk.html", "/crypto-mood.html"}   # pages still being built: taken out of here as each goes live
+SOON = set()   # pages still being built go in here, and out as each goes live
 
 
 def lines(D):
@@ -283,9 +283,9 @@ def lines(D):
     add("Who owns crypto", "/crypto-map.html", "Heat map", "The largest coins by size and move", lambda: "The largest coins, drawn by size", D.get("map"))
     add("Who is selling", "/crypto-miners.html", "Miners and exchange transfers", "Miners giving up, and coins sent to exchanges", lambda: "%s; %d huge day%s into exchanges in 30" % ("Miners are giving up" if mi["now"]["cap"] else "Miners are adding machines", tr["coins"]["BTC"]["count30"], "" if tr["coins"]["BTC"]["count30"] == 1 else "s"), mi)
     add("Who is selling", "/crypto-pressure.html", "Buying and selling pressure", "Coin by coin, who hits the market", lambda: "Bitcoin, 30 days: %s net %s" % (big(abs(ag["btc"]["net30"])), "bought" if ag["btc"]["net30"] > 0 else "sold"), pr)
-    add("Who is selling", "/crypto-funds.html", "Funds and treasury companies", "Bitcoin and ether funds, and companies that hold coins", lambda: "Bitcoin funds: %s in 30 trading days" % big(g(ef, "btc_etf.cum_30d_usd")), ef)
+    add("Who is selling", "/crypto-funds.html", "Funds and treasury companies", "Bitcoin and ether funds, and companies that hold coins", lambda: "Bitcoin funds: %s in a month, %s in a year" % tuple(big(D["funds"]["coins"]["BTC"][k] * 1e6) for k in ("m", "y")), D.get("funds"))
     add("Borrowing and bets", "/crypto-positioning.html", "Leverage and positioning", "Open bets, funding and crowding since 2020", lambda: "Open bets are %s of Bitcoin's value" % pc(lt["oi_to_mcap_pct"], 1), ps)
-    add("Borrowing and bets", "/crypto-funding.html", "Funding map", "What it costs to stay long, coin by coin and exchange by exchange", lambda: "Across exchanges: %s a year" % pc(g(vn, "totals.fund"), 1, True), vn)
+    add("Borrowing and bets", "/crypto-funding.html", "Funding map", "What it costs to stay long, coin by coin and exchange by exchange", lambda: "%s a year across exchanges; sellers pay on %d of %d coins" % (pc(D["funding"]["total"], 1, True), D["funding"]["count"]["neg"], D["funding"]["count"]["n"]), D.get("funding"))
     add("Borrowing and bets", "/crypto-options.html", "Options desk", "Where the big option bets sit", lambda: D["options"]["line"], D.get("options"))
     add("Value", "/onchain.html", "On-chain value", "What holders paid, since 2010", lambda: "Bitcoin costs %.2f times what holders paid" % g(ra, "btc.mvrv"), ra)
     add("Value", "/btc-cycle.html", "Cycle bands", "Bitcoin against its long-run path", lambda: "Fair value on its long-run path: $%s" % format(round(g(cyc, "rainbow.fair_value")), ","), ra)
@@ -295,6 +295,7 @@ def lines(D):
     add("Risk and cash", "/crypto-together.html", "Moves together", "Bitcoin against stocks, gold, bonds and other coins", lambda: "With the S&P 500: %.2f" % next(a["now"] for a in tg["assets"] if a["id"] == "spy"), tg)
     add("Risk and cash", "/crypto-liquidity.html", "Crypto cash", "Stablecoins waiting on the side", lambda: "%s in stablecoins, %s in 30 days" % (big(g(lq, "stablecoin_supply.total_usd")), pc(g(lq, "stablecoin_supply.chg_30d_pct"), 1, True)), lq)
     add("Risk and cash", "/crypto-risk.html", "Dump risk", "Bubble and leverage signs together", lambda: "Greed and fear at %d of 100" % g(lq, "fear_greed.value"), D.get("risk"))
+    add("Risk and cash", "/crypto-yields.html", "Yields and hacks", "What dollars and coins earn against Treasury bills, and what gets stolen", lambda: "Lent dollars earn %.1f%%, Treasury bills %.1f%%" % (D["yields"]["avg"], D["yields"]["bill"]), D.get("yields"))
     add("Risk and cash", "/crypto-mood.html", "Mood and odds", "Fear and greed, attention, and what bettors expect", lambda: D["mood"]["line"], D.get("mood"))
     add("Find", "/crypto-opportunities.html", "Volume surges", "Coins with unusual trading", lambda: "%d coins with a volume surge" % g(D["opps"], "summary.n_volume_surge"), D.get("opps"))
     add("Find", "/dex.html", "New coins on exchanges without a middleman", "Fresh pools; most of these coins fail", lambda: "Fresh pools and their dangers", D.get("dex"))

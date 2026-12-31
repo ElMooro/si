@@ -7,7 +7,7 @@
   var UP = "#3ec97a", DN = "#ff6b78";
   var PAGES = [
     ["/crypto-desk.html", "Crypto desk"], ["/crypto-strategies.html", "Strategies tested"], ["/crypto-dominance.html", "Dominance and altseason"], ["/crypto-miners.html", "Miners and transfers"], ["/crypto-screener.html", "Coin screener"],
-    ["/crypto-fees.html", "Fees and revenue"], ["/crypto-seasons.html", "Seasons and halvings"], ["/crypto-together.html", "Moves together"], ["/alts-vs-btc.html", "Altcoins against Bitcoin"], ["/crypto-positioning.html", "Leverage"], ["/crypto-pressure.html", "Buying and selling"], ["/onchain.html", "On-chain value"]
+    ["/crypto-fees.html", "Fees and revenue"], ["/crypto-seasons.html", "Seasons and halvings"], ["/crypto-together.html", "Moves together"], ["/crypto-options.html", "Options"], ["/crypto-funds.html", "Funds and companies"], ["/crypto-funding.html", "Funding map"], ["/ether-desk.html", "Ether"], ["/crypto-mood.html", "Mood and odds"], ["/crypto-yields.html", "Yields and hacks"], ["/alts-vs-btc.html", "Altcoins against Bitcoin"], ["/crypto-positioning.html", "Leverage"], ["/crypto-pressure.html", "Buying and selling"], ["/onchain.html", "On-chain value"]
   ];
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -169,7 +169,22 @@
       { k: "p", h: "Chance it<br>was luck", tip: "Recent years: share of 400 random placings of the same days with a gap as wide", s: function (r) { var v = g(r, "late", "p"); return v == null ? null : -v; }, f: function (r) { return pct(g(r, "late", "p"), 0); } },
       { k: "c", h: "Separate<br>times", tip: "How many separate spells the reading was on, all years", s: function (r) { return g(r, "whole", "runs"); }, f: function (r) { return num(g(r, "whole", "runs")); } }], rows, { id: o.id });
   }
-  var api = { tests: tests, WORD: WORD, COL: COL, PAGES: PAGES, esc: esc, ok: ok, pct: pct, big: big, price: price, num: num, dt: dt, sg: sg, t0: t0, start: start, get: get, tiles: tiles, table: table, line: line, bars: bars, heat: heat, yoy: yoy, MON: MON, CSS: CSS };
+  /* the start every page shares: reads its document, fills the status line, draws, and says so when it can't */
+  function page(win, url, ready, draw) {
+    var d = win.document; start(win);
+    return get(win, url).then(function (j) {
+      d.getElementById("x-status").textContent = "Through " + dt(j.as_of) + " · built " + String(j.generated_at).slice(0, 16).replace("T", " ") + " UTC";
+      draw(j, function (id) { return d.getElementById(id); }); d.body.setAttribute(ready, "1");
+    }).catch(function (e) { d.body.setAttribute(ready, "error"); d.getElementById("x-status").textContent = "Could not read the file (" + (e && e.message || e) + ")."; d.getElementById("x-read").textContent = "It is written once a day; try again in a minute."; if (win.console) win.console.error(e); });
+  }
+  /* one line under a table of tests */
+  function tested(ts) {
+    var e = ts.filter(function (t) { return t.verdict === "edge"; }), h = ts.filter(function (t) { return t.verdict === "hint"; });
+    return "<b>" + (e.length ? e.map(function (t) { return esc(t.name); }).join(", ") + " had an edge in both periods." : "None of the " + ts.length + " readings had an edge in both periods.") + "</b>" + (h.length ? " " + h.map(function (t) { return esc(t.name); }).join(", ") + (h.length > 1 ? " are weak hints" : " is a weak hint") + ": the right way both times, but no more than luck could do." : "");
+  }
+  /* buttons that switch one drawing: xs [[id, name]] */
+  function pick(el, xs, on, fn) { function draw() { el.innerHTML = xs.map(function (x) { return "<button data-p='" + esc(x[0]) + "'" + (x[0] === on ? " class='on'" : "") + ">" + esc(x[1]) + "</button>"; }).join(""); } el.onclick = function (e) { var b = e.target.closest("[data-p]"); if (!b) return; on = b.dataset.p; draw(); fn(on); }; draw(); fn(on); }
+  var api = { page: page, tested: tested, pick: pick, tests: tests, WORD: WORD, COL: COL, PAGES: PAGES, esc: esc, ok: ok, pct: pct, big: big, price: price, num: num, dt: dt, sg: sg, t0: t0, start: start, get: get, tiles: tiles, table: table, line: line, bars: bars, heat: heat, yoy: yoy, MON: MON, CSS: CSS };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.JHC = api;
 })(typeof window !== "undefined" ? window : globalThis);

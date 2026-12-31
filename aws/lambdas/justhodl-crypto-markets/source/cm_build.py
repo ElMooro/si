@@ -78,11 +78,16 @@ def funds_doc(days, flows, summary, gaps, treas, cot, px):
 
 
 # ---- funding across exchanges ----
+SHARE = re.compile(r"(?i)tokeni[sz]ed (stock|etf|share|fund)|xstock|\(robinhood\)|\(backpack\)|\(ondo\)|ondo tokenized|bstock")
+
+
 def funding_doc(days, venues, hist, px, liq):
     """venues: the coins of eleven exchanges with each market's yearly funding; hist: {coin: Bitcoin-style 8-hour average by day since 2020}"""
     out = {"as_of": venues.get("as_of"), "total": (venues.get("totals") or {}).get("fund"), "oi": (venues.get("totals") or {}).get("oi")}
     names, rows = {}, []
     for c in venues.get("coins") or []:
+        if SHARE.search(c.get("n") or ""):   # company shares sold as coins are not crypto
+            continue
         by = {}
         for m in c.get("m") or []:
             if m[1] == "perp" and len(m) > 6 and num(m[6]) is not None and (m[5] or 0) > 0:
@@ -132,7 +137,7 @@ def funding_doc(days, venues, hist, px, liq):
 
 
 # ---- Ether ----
-def ether_doc(days, m, px, supply, queue, l2, names, flows_month):
+def ether_doc(days, m, px, supply, queue, l2, names, flows_month, today=None, own=None):
     """m: Coin Metrics on days; supply: {"since_burn": [...], "d30": ...}; queue: daily staking rows; l2: growthepie rows of the last 90 days"""
     n = len(days)
     ratio = [a / b if a and b else None for a, b in zip(px["ETH"], px["BTC"])]
@@ -151,8 +156,13 @@ def ether_doc(days, m, px, supply, queue, l2, names, flows_month):
         m30 = (supply.get("d30") or [{}])[0].get("supply")
         now.update(supply=round(cur), since_merge=None if not merge else round(cur - merge), supply_y=None if not ya else round(cur / ya - 1, 5), supply_m=None if not m30 else round((cur / m30) ** (365 / 30) - 1, 5))
         out["series"]["supply"] = {"d": [d for d, _ in s], "v": [round(v) for _, v in s]}
-    if queue:
-        q = [x for x in queue if x.get("date")]
+    q = [x for x in queue or [] if x.get("date")]
+    if q or own:
+        # the public file of staking days stopped on Oct 25 2026: our own reading of the chain goes on from there
+        q += [dict(v, date=d) for d, v in sorted((own or {}).items()) if not q or d > q[-1]["date"]]
+        if today:
+            q = [x for x in q if x["date"] < today["date"]] + [today]
+        out["own"] = {x["date"]: {k: v for k, v in x.items() if k != "date"} for x in q if x.get("own")}
         f = lambda k: {"d": [x["date"] for x in q if num(x.get(k)) is not None], "v": [x[k] for x in q if num(x.get(k)) is not None]}  # noqa: E731
         out["series"].update(staked=f("staked_percent"), entry=f("entry_queue"), exit=f("exit_queue"))
         if any(num(x.get("apr")) for x in q):
