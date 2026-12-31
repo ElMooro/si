@@ -107,6 +107,14 @@ body.side-collapsed .go-item .go-k { display: inline-block; }
   #quick-items .home-item, #quick-items .go-item, #quick-items .q-item { height: 26px; }
   #quick-items .home-item svg { width: 16px; height: 16px; }
 }
+/* 22 icons now end with his YouTube transcripts (New orders and Leading indicators came on Dec 31 2026): a lower window takes slimmer rows still. */
+@media (max-height: 746px) {
+  .quick { gap: 2px; }
+  #quick-items .home-item, #quick-items .go-item, #quick-items .q-item { height: 24px; }
+}
+@media (max-height: 700px) {
+  #quick-items .home-item, #quick-items .go-item, #quick-items .q-item { height: 22px; }
+}
 .q-drag { touch-action: manipulation; }
 .jh-drag-src { opacity: .3; outline: 1px dashed rgba(var(--qc, 34,197,94),.9); outline-offset: -1px; }
 .jh-drag-ghost { cursor: grabbing; }
