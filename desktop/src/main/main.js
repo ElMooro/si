@@ -45,7 +45,9 @@ if (process.env.JH_USER_DATA) app.setPath('userData', process.env.JH_USER_DATA);
 if (process.env.JH_E2E === '1') {
   app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
   app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
-  app.commandLine.appendSwitch('disable-renderer-backgrounding');
+  // No 'disable-renderer-backgrounding' (Dec 16 to Dec 31): it kept every hidden chart tab running at full speed, so the test
+  // PC sat at 92% CPU with a dozen tabs open and the menu drew no frame for a minute (build 447). Hidden tabs slow down in
+  // the test as they do on his computer; the two switches above keep the visible window drawing.
 }
 if (process.platform === 'win32') app.setAppUserModelId('ai.justhodl.desktop');   // Windows toasts carry the app's name
 
