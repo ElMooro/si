@@ -40,7 +40,7 @@ def test_rows_breadth_and_read():
     b3 = doc["breadth"][-1][1]
     assert 55 < b3 < 75, b3
     assert doc["revisions"] and doc["revisions"][0]["m"] == "2026-10" and doc["revisions"][0]["by"] == 40, doc["revisions"]
-    assert "US employers added +150k jobs" in doc["read"] and "Unemployment 4.5%" in doc["read"], doc["read"]
+    assert "US employers added 150k jobs" in doc["read"] and "Unemployment 4.5%" in doc["read"], doc["read"]
     assert doc["years"][-1]["jobs"] == 1800 or doc["years"][-1]["y"] == 2025
 
 

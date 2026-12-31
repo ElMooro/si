@@ -181,7 +181,9 @@ def read_line(rows, other, b):
     t = next((r for r in rows if r["c"] == TOTAL), None)
     if not t:
         return ""
-    s = "US employers added %s jobs in %s (3-month average %s)." % (("%+.0fk" % t["m1"]) if t["m1"] is not None else "?", t["m"], ("%+.0fk" % t["m3"]) if t["m3"] is not None else "?")
+    m1 = t["m1"]
+    verb = "added %.0fk jobs" % m1 if m1 is not None and m1 >= 0 else ("lost %.0fk jobs" % -m1 if m1 is not None else "changed jobs by an unknown number")
+    s = "US employers %s in %s (3-month average %s)." % (verb, t["m"], ("%+.0fk" % t["m3"]) if t["m3"] is not None else "?")
     u = next((r for r in other if r["c"] == "LNS14000000"), None)
     if u:
         s += " Unemployment %.1f%%." % u["v"]

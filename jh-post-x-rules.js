@@ -590,6 +590,7 @@
       "invest.html": ["stop","TradingView"],
       "investor-styles.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
       "ipo-pipeline.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
+      "jobs.html": ["stop","Financial Modeling Prep"],
       "journal.html": ["private","your journal"],
       "jsi.html": ["stop","Financial Modeling Prep, Massive (Polygon), Yahoo Finance"],
       "ka/index.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
