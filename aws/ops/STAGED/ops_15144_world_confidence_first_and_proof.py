@@ -16,7 +16,7 @@ from ops_report import report  # noqa: E402
 import door_browser as DOOR  # noqa: E402
 
 FN = "justhodl-world-confidence"
-SINCE = datetime(2026, 12, 31, 5, 5, tzinfo=timezone.utc)
+SINCE = datetime(2026, 12, 31, 4, 59, tzinfo=timezone.utc)
 BASE = "https://justhodl.ai"
 JS = ("() => { const b = document.body.getAttribute('data-cf-ready'); if (b === 'error') return JSON.stringify({error: document.getElementById('cf-status').textContent});"
       " if (b !== '1') return null; const f = document.querySelector('#cf-co tr[data-cf-a]');"
