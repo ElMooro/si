@@ -6,7 +6,8 @@ single decision for ex: risk on , risk off, inflation, deflation etc".
 
 Seven calls (risk on/off, growth, inflation/disinflation, liquidity, credit, rates, dollar), each a forecast with its own outcome,
 each fed by readings from the system's engines (quant tools, combined score, beta vs leaders, earnings growth, the regime engine,
-the regime board, US cycle) and FRED. Weights are each reading's tested edge on 1996-2010, frozen and judged on 2011 onward
+the regime board, US cycle) and FRED. The risk call itself is the one of
+justhodl-risk-on-off (since 2026-12-31), so the site gives one answer. Weights are each reading's tested edge on 1996-2010, frozen and judged on 2011 onward
 (rv_build.py). Engines without history before 2011 are shown with today's reading and carry no weight (rv_context.py).
 
 Reads only what the system already keeps or publishes free: the engines' documents in the bucket, FRED (the system's key,
@@ -51,7 +52,8 @@ RESOLVER = os.environ.get("JH_RESOLVER", "https://justhodl-data-proxy.raafouis.w
 ENGINE_DOCS = {"qt_market": "data/quant-tools/market.json", "qt_timing": "data/quant-tools/timing.json",
                "spx": "data/quant-tools/spx.json", "cs_hist": "data/combined-score/history.json",
                "eg_hist": "data/earnings-growth/history.json", "bl_series": "data/beta-leaders/series.json",
-               "rb_hist": "data/regime-board/history.json", "regime": "data/regime.json", "us_cycle": "data/us-cycle.json"}
+               "rb_hist": "data/regime-board/history.json", "regime": "data/regime.json", "us_cycle": "data/us-cycle.json",
+               "switch": "data/risk-on-off.json"}
 WAREHOUSE = ["BAMLH0A0HYM2", "BAMLH0A3HYC"]
 SOURCE = [
     {"name": "FRED, Federal Reserve Bank of St. Louis: growth, inflation, rates, financial conditions, money, credit", "url": "https://fred.stlouisfed.org/"},

@@ -27,7 +27,7 @@ import math
 import dd_assets as A
 from dd_math import shift, pct_chg
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 GRADE_ORDER = "ABCDEF"
 GRADE_TEXT = {"A": "Proven: carries weight and still worked after 2010",
               "B": "Holds up: carries weight and still pointed the right way after 2010",
@@ -68,6 +68,15 @@ def grade_tested(w, train, test):
             return "B"
         return "C"
     return "D"
+
+
+def grade_vote(w, falls):
+    """a metric of the risk on, risk off engine: it votes when it warned of falls before 2011; how many of 100 lucky copies did as well
+    since then sets the grade"""
+    if not w:
+        return "D"
+    luck = ((falls or {}).get("late") or [None] * 3)[2]
+    return "C" if luck is None or luck > 20 else ("A" if luck <= 5 else "B")
 
 
 def grade_context(row, stale):
@@ -133,8 +142,8 @@ def macro_topics(rv, ctx_rows, ages, limits, rv_age):
             continue
         legs = []
         for g in ax.get("legs") or []:
-            gr = "F" if stale_rv else grade_tested(g.get("w"), g.get("train"), g.get("test"))
-            legs.append({"name": g.get("name"), "source": g.get("source"), "page": "/regime-verdict.html#s-axes", "kind": "tested",
+            gr = "F" if stale_rv else (grade_vote(g.get("w"), g["falls"]) if g.get("falls") else grade_tested(g.get("w"), g.get("train"), g.get("test")))
+            legs.append({"name": g.get("name"), "source": g.get("source"), "page": (ax.get("by") or {}).get("page") or "/regime-verdict.html#s-axes", "kind": "tested",
                          "w": g.get("w") or 0.0, "z": g.get("z"), "raw": g.get("raw"), "lean": g.get("lean"), "pull": g.get("pull") or 0.0,
                          "train": g.get("train"), "test": g.get("test"), "grade": gr, "grade_text": GRADE_TEXT[gr]})
         ctx = _context_for(tid, ctx_rows, rv.get("engines"), ages, limits)
@@ -146,7 +155,7 @@ def macro_topics(rv, ctx_rows, ages, limits, rv_age):
                     "year_ago": ax.get("year_ago"), "year_change": ax.get("year_change"), "month": ax.get("month"), "h": ax.get("h"),
                     "outcome": ax.get("outcome"), "verdict": v, "grade": DECISION_GRADE.get(v, "E"),
                     "record": {"train": ax.get("train"), "test": ax.get("test")}, "drivers": ax.get("drivers") or [],
-                    "page": "/regime-verdict.html#s-axes", "engines": rows, "context_tally": _tally(ctx),
+                    "page": (ax.get("by") or {}).get("page") or "/regime-verdict.html#s-axes", "by": ax.get("by"), "engines": rows, "context_tally": _tally(ctx),
                     "counts": _counts(rows)})
     return out
 

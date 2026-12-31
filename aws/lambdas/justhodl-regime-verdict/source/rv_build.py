@@ -27,11 +27,12 @@ import math
 from rv_math import (mi, ym, shift, month_range, last_in_month, monthly_known, ffill, pct_chg, diff, mean_back, vs_mean,
                      ratio_to_mean, neg, combine, expanding_z, pearson, ic_t, logistic_fit, logistic_p, curve_stats)
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 TRAIN = ("1996-01", "2010-12")
 TEST_FROM = "2011-01"
 START = "1985-01"
 T_MIN, W_CAP, CALL_BAND = 1.0, 3.0, 0.10
+SIDE = 0.11              # the least a risk score says while the risk on, risk off engine holds its call; just outside CALL_BAND
 
 AXES = [
     {"id": "risk", "name": "Risk", "up": "Risk on", "down": "Risk off", "mixed": "Mixed", "h": 3,
@@ -323,8 +324,37 @@ def _within(m, a, b):
     return a <= m <= b
 
 
-def fit_and_score(L, months, Y, end):
-    """standardize legs, set weights on 1996-2010, score every month, call, odds and the tested record of every axis."""
+def switched(doc, as_of, months):
+    """the risk call of the risk on, risk off engine as this page's own risk score, or None when it is missing or more than four days
+    behind the S&P 500 (this page's own readings then make the call, as they did until 2026-12-31).
+
+    The score is the balance of the metrics' votes. That engine keeps its call until the other side is clear, so the balance can sit on
+    the wrong side of zero for a while: there the score stops at SIDE. Whoever reads the score alone still reads the same call."""
+    from datetime import date
+    c, m = (doc or {}).get("call") or {}, (doc or {}).get("months") or {}
+    try:
+        if c.get("state") not in ("on", "off") or abs((date.fromisoformat(as_of) - date.fromisoformat(doc["as_of"])).days) > 4:
+            return None
+        out = {k: (max(s, SIDE) if on else min(s, -SIDE)) for k, s, on in zip(m["m"], m["score"], m["on"]) if s is not None and on is not None and k in months}
+    except (KeyError, TypeError, ValueError):
+        return None
+    return out if doc["as_of"][:7] in out and len(out) > 300 else None
+
+
+def switch_legs(doc):
+    """the metrics behind that call in the shape of this page's readings: one vote each, no weight for the ones that only stand beside it"""
+    of, out = float(doc["call"]["of"]), []
+    for g in doc.get("metrics") or []:
+        r, v = g.get("record") or {}, g.get("vote") or 0
+        falls = {k: [(r.get(k) or {}).get(x) for x in ("fall_on", "fall_off", "luck")] for k in ("early", "late")}
+        out.append({"id": g["id"], "name": g["name"], "source": g["group"].lower(), "w": 1.0 if g.get("votes") else 0.0, "z": None, "raw": g.get("value"), "lean": "up" if v > 0 else ("down" if v < 0 else "flat"),
+                    "pull": round(v / of, 3) if g.get("votes") else 0.0, "train": None, "test": None, "tested": bool(g.get("votes")), "falls": falls, "moves": g.get("moves")})
+    return out
+
+
+def fit_and_score(L, months, Y, end, given=None):
+    """standardize legs, set weights on 1996-2010, score every month, call, odds and the tested record of every axis.
+    given: {axis: score by month} of an axis whose call another engine makes; it is judged like the others."""
     for g in L:
         g["z"] = {m: v / 2.5 for m, v in expanding_z(g["s"], months).items()}
     res = {}
@@ -354,6 +384,8 @@ def fit_and_score(L, months, Y, end):
                     den += g["w"]
             if den > 0:
                 score[m] = num / den
+        own = score
+        score = (given or {}).get(ax) or score
         trp = [(score[m], 1 if y[m] > 0 else 0) for m in months if _within(m, *TRAIN) and m in score and m in y]
         la, lb = logistic_fit([p[0] for p in trp], [p[1] for p in trp]) if len(trp) >= 24 else (0.0, 0.0)
 
@@ -381,8 +413,16 @@ def fit_and_score(L, months, Y, end):
                         ("up", up_rows), ("mixed", [v for s, v in rows if call(s) == "mixed"]), ("down", dn_rows)) if x},
                     "n_up": len(up_rows), "n_down": len(dn_rows)}
         rec_train, rec_test = judge(*TRAIN), judge(TEST_FROM, end)
-        res[ax] = {"score": score, "logit": (la, lb), "train": rec_train, "test": rec_test, "legs": mine, "call": call}
+        res[ax] = {"score": score, "logit": (la, lb), "train": rec_train, "test": rec_test, "legs": mine, "call": call, "own": own}
     return res
+
+
+def judge_own(res, Y, months, end):
+    """the link of the older risk reading with what followed since 2011, kept beside the new one"""
+    own, y = res["risk"]["own"], Y.get("risk") or {}
+    rows = [(own[m], y[m]) for m in months if _within(m, TEST_FROM, end) and m in own and m in y]
+    ic = pearson([a for a, _ in rows], [b for _, b in rows]) if len(rows) >= 24 else None
+    return {"n": len(rows), "ic": round(ic, 3), "t": round(ic_t(ic, len(rows), 3), 2)} if ic is not None else None
 
 
 def verdict_of(rt):
@@ -514,7 +554,9 @@ def build(inp, end, context=None, generated_at=None):
     L = legs(P)
     Y = outcomes(P, months)
     last_full = shift(end, -1)
-    res = fit_and_score(L, months, Y, last_full)
+    sw = inp.get("switch")
+    by = switched(sw, str(inp["spx"][-1][0])[:10] if inp.get("spx") else "", set(months))
+    res = fit_and_score(L, months, Y, last_full, {"risk": by} if by else None)
     axes, scores_now = [], {}
     for a in AXES:
         ax = a["id"]
@@ -554,6 +596,16 @@ def build(inp, end, context=None, generated_at=None):
                      "drivers": [{"id": d["id"], "name": d["name"], "source": d["source"], "lean": d["lean"], "pull": d["pull"]} for d in drivers],
                      "legs": legs_out})
     A = {x["id"]: x for x in axes}
+    if by:
+        a, r, c, legs_ = A["risk"], res["risk"], sw["call"], switch_legs(sw)
+        o = r["own"].get(a["month"])
+        side = 1 if c["state"] == "on" else -1
+        a["before"] = {"score": _r(o, 3), "call": r["call"](o) if o is not None else None, "n_tested": a["n_tested"], "n_legs": a["n_legs"], "legs": a["legs"], "test": judge_own(res, Y, months, last_full)}
+        a["by"] = {"engine": "justhodl-risk-on-off", "page": "/risk-on-off.html", "as_of": sw["as_of"], "state": c["state"], "since": c["since"], "on": c["on"], "off": c["off"], "of": c["of"], "more": c["more"],
+                   "balance": c["score"], "strength": c.get("strength"), "against": sw.get("against")}
+        near = sorted((g for g in legs_ if g["tested"] and g["lean"] == ("up" if side > 0 else "down")), key=lambda g: -(g["moves"] or 0))[:4]
+        a.update({"legs": legs_, "n_legs": len(legs_), "n_tested": c["of"], "agreement": round(100.0 * (c["on"] if side > 0 else c["off"]) / c["of"]),
+                  "drivers": [{"id": d["id"], "name": d["name"], "source": d["source"], "lean": d["lean"], "pull": d["pull"]} for d in near]})
     timing = risk_timing(res, P, months, last_full)
     crash = crash_odds(res, inp, months, last_full)
     gc, ic = A["growth"]["call"], A["inflation"]["call"]
@@ -577,6 +629,8 @@ def build(inp, end, context=None, generated_at=None):
             "macro": qline, "nearest_quadrant": qname,
             "text": "%s. %s." % (risk["label"], qline),
             "others": [{"id": x["id"], "label": x["label"], "verdict": x["verdict"]} for x in axes if x["id"] not in ("risk",)]}
+    if by:
+        head["by"] = A["risk"]["by"]
     tested_n = sum(x["n_tested"] for x in axes)
     hist = {"months": [m for m in months if m >= TRAIN[0]], "axes": {}, "truth": {}}
     for x in axes:
@@ -591,6 +645,8 @@ def build(inp, end, context=None, generated_at=None):
                            "ip_yoy": "Industrial production, 12 months (month known)", "pay_yoy": "Payrolls, 12 months (month known)",
                            "nfci": "Chicago Fed financial conditions index", "hy": "ICE BofA US high yield spread, %", "y10": "10-year Treasury yield, %", "dxy": "Dollar index"}
     hist["band"] = CALL_BAND
+    if by:                                                          # what this page's own readings said until the risk call moved
+        hist["risk_before"] = [_r(res["risk"]["own"].get(m), 3) for m in hist["months"]]
     doc = {"engine": "justhodl-regime-verdict", "version": VERSION, "generated_at": generated_at, "month": end, "last_full_month": last_full,
            "headline": head, "axes": axes, "state": _state(P, end if end in (P.get("SPX") or {}) else last_full),
            "record": {"risk_timing": timing, "crash_odds": crash, "train": list(TRAIN), "test_from": TEST_FROM},
@@ -602,5 +658,5 @@ def build(inp, end, context=None, generated_at=None):
            "engines": context or [],
            "notes": ["Monthly growth and inflation figures use today's revised data, so the test flatters those two axes a little; the release lag (one or two months) is respected.",
                      "Weights were set on 1996-2010 and frozen; the 2011-2026 record was never seen while setting them.",
-                     "Engines without history before 2011 are listed with today's reading and carry no weight."]}
+                     "Engines without history before 2011 are listed with today's reading and carry no weight."] + (["The risk call comes from Risk on, risk off since 2026-12-31: before 2011 and since, its score put more months in the right order ahead of a fall of 7%. This page's own 16 risk readings are kept beside it."] if by else [])}
     return doc, hist, {"axes": {x["id"]: {"call": x["call"], "score": x["score"]} for x in axes}, "month": end}

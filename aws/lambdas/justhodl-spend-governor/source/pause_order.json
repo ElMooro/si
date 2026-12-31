@@ -13,7 +13,7 @@
   "market-tape", "intraday-pulse", "live-pulse", "fmp-bank", "fmp-walker", "bank-factors", "reference-shelf", "direct-sources", "fred-cache", "data-library", "world-indices",
   "equity-research", "stock-analyzer", "stock-xray", "ticker-360", "stock-valuations", "watchlist", "ask", "ask-desk", "ai", "ai-chat", "door-relay",
   "asset-picker", "asset-performance", "pick-models", "investor-styles", "best-*", "katlin", "bottom", "fortress", "leaders", "strength", "campaign-scan", "master-*", "combined-score", "buy-check",
-  "sell-rules", "conviction-engine", "top-signals", "bottom-signals", "decision-desk", "desk-*", "portfolio*", "risk-engine", "risk-gate", "risk-regime", "regime-board", "regime-map", "smart-money-*",
+  "sell-rules", "conviction-engine", "top-signals", "bottom-signals", "decision-desk", "desk-*", "portfolio*", "risk-engine", "risk-on-off", "regime-verdict", "risk-gate", "risk-regime", "regime-board", "regime-map", "smart-money-*",
   "thesis-engine", "signal-logger", "signal-board", "outcome-checker", "quant-tools", "proven-*", "beta-leaders", "gamma-vol", "systematic-flows", "crowding-board", "event-desk", "sector-*", "allocator",
   "daily-*", "daily-report-v3", "morning-*", "my-brief", "econ-calendar", "macro-calendar", "news-wire", "finviz-news", "early-warning", "earnings-calls", "earnings-tracker", "canary-warroom",
   "repo", "repo-market", "auction-*", "treasury-buyers", "fed-buying", "dollar-desk", "credit-before-equity", "bond-warroom", "plumbing-gauges", "global-markets", "global-flow-desk", "flow-dates", "market-cycle",

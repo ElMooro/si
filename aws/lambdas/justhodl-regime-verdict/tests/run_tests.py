@@ -150,6 +150,29 @@ def build_writes_seven_axes_and_history_from_1996():
 
 
 @test
+def the_risk_call_is_the_switch_s_when_it_is_fresh():
+    inp = synthetic()
+    old, h0, _ = B.build(inp, "2026-11", [], "2026-11-29T00:00:00+00:00")
+    ms = M.month_range("1996-01", "2026-11")
+    on = [1 if k % 20 < 14 else 0 for k in range(len(ms))]
+    sc = [.5 if o else -.4 for o in on]
+    on[-1], sc[-1] = 0, .2                                          # the votes lean on, the call still holds at off
+    vote = {"id": "vix", "group": "Volatility", "name": "VIX", "votes": True, "vote": -1, "value": 20.0, "moves": 2.0, "record": {"early": {"fall_on": 20.0, "fall_off": 40.0, "luck": 3.0}, "late": None}}
+    sw = {"as_of": "2026-11-27", "call": {"state": "off", "since": "2026-10-01", "on": 9, "off": 12, "of": 22, "more": 5, "score": .2}, "months": {"m": ms, "score": sc, "on": on},
+          "metrics": [vote, dict(vote, id="btc", votes=False, vote=1)]}
+    doc, hist, _ = B.build(dict(inp, switch=sw), "2026-11", [], "2026-11-29T00:00:00+00:00")
+    a, h = doc["axes"][0], doc["headline"]
+    assert a["call"] == "down" and a["score"] == -B.SIDE and h["risk_call"] == "down" and h["risk"] == "Risk off" and h["by"]["on"] == 9, h
+    assert a["before"]["score"] == old["axes"][0]["score"] and hist["risk_before"] == h0["axes"]["risk"] and [x["score"] for x in doc["axes"][1:]] == [x["score"] for x in old["axes"][1:]]
+    assert all(v is None or (v > B.CALL_BAND) == bool(o) and abs(v) > B.CALL_BAND for v, o in zip(hist["axes"]["risk"], on)), "never mixed"
+    assert a["n_tested"] == 22 and [g["tested"] for g in a["legs"]] == [True, False] and a["drivers"][0]["id"] == "vix"
+    json.dumps([doc, hist], allow_nan=False)
+    for bad in (None, {}, dict(sw, as_of="2026-11-10"), dict(sw, months={}), dict(sw, call={"state": "?"})):
+        d, h2, _ = B.build(dict(inp, switch=bad), "2026-11", [], "2026-11-29T00:00:00+00:00")
+        assert d["axes"][0] == old["axes"][0] and "risk_before" not in h2, "without a fresh call the page's own readings make it"
+
+
+@test
 def risk_timing_uses_last_months_call():
     inp = synthetic()
     months, P = B.build_panel(inp, "2026-11")

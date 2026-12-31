@@ -339,6 +339,11 @@ def market(inp):
     off = C.finite(score) and score <= C.RISK_OFF
     reads = [{"id": "risk", "name": "Market regime", "page": "/regime-verdict.html", "read": h.get("risk") or "No read", "lean": "wait" if off else "buy",
               "note": ("Risk score %+.2f. The tested rule waits at %.2f or lower." % (score, C.RISK_OFF)).replace("-", "\u2212") if C.finite(score) else "No score today.", "tested": True}]
+    by = h.get("by") if isinstance(h.get("by"), dict) and (h.get("by") or {}).get("of") else None      # the risk on, risk off engine makes the call and counts votes
+    if by:
+        k = by.get("more") or 0
+        reads[0].update({"name": "Risk on, risk off", "page": "/risk-on-off.html",
+                         "note": "%d of %d metrics say risk on. %d more %s to change sides before the call does." % (by["on"], by["of"], k, "has" if k == 1 else "have")})
     c = dd.get("conclusion") or {}
     if c.get("stance"):
         d = "defens" in c["stance"].lower() or "reduce" in c["stance"].lower()
@@ -362,7 +367,7 @@ def market(inp):
     if C.finite(sp.get("score")):
         reads.append({"id": "spx", "name": "Combined score, S&P 500", "page": "/combined-score.html", "read": (sp.get("read") or "hold").capitalize(),
                       "lean": {"buy": "buy", "sell": "wait"}.get(sp.get("read"), "mixed"), "note": "%.0f of 100 against all markets' 1996-2010 scores." % sp["score"]})
-    return {"action": "wait" if off else "buy", "risk_score": score, "flips_at": C.RISK_OFF, "reads": reads,
+    return {"action": "wait" if off else "buy", "risk_score": score, "flips_at": C.RISK_OFF, "by": {k: by.get(k) for k in ("on", "of", "more", "since", "state")} if by else None, "reads": reads,
             "wait_count": sum(1 for r in reads if r["lean"] == "wait"), "of": len(reads)}
 
 
