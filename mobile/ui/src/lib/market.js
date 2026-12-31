@@ -135,7 +135,7 @@ export async function barsFor(sym, iv) {
 const live = new Map();       // sym -> { px, chg, pct, at }
 const want = new Map();       // sym -> count
 const ears = new Set();
-let timer = 0, busy = false;
+let timer = 0, busy = false, soon = 0, missed = 0;
 export const liveOf = (s) => live.get(s) || null;
 let tell = 0;
 // A row is drawn again only when a price really moved, and rows that moved together are drawn once.
@@ -144,17 +144,19 @@ async function round() {
   if (busy || document.hidden || !want.size) return;
   busy = true;
   try {
-    const all = [...want.keys()], st = all.filter((s) => kindOf(s) === 'stock').slice(0, 120), rest = all.filter((s) => !['stock', 'series'].includes(kindOf(s))).slice(0, 14);
+    const all = [...want.keys()], st = all.filter((s) => kindOf(s) === 'stock').slice(0, 120), rest = all.filter((s) => !['stock', 'series'].includes(kindOf(s))).slice(0, 18);
     const jobs = [];
     for (let i = 0; i < st.length; i += 60) {
       const part = st.slice(i, i + 60);
       jobs.push(proxyOrNull(`quotes?tickers=${enc(part.map((s) => s.replace('-', '.')).sort().join(','))}`, { ttl: 20000 }).then((d) => { const t = (d && d.tickers) || {}; for (const s of part) { const q = t[s.replace('-', '.')]; if (q && q.price > 0) put(s, { px: q.price, chg: q.change, pct: q.changePct, prev: q.prevClose, hi: q.high, lo: q.low, vol: q.volume, at: q.lastTradeTs || q.updatedTs || 0 }); } }));
     }
-    for (const s of rest) jobs.push(proxyOrNull(`yf-ohlc?symbol=${enc(s)}&range=5d&nowarehouse=1`, { ttl: 60000 }).then((d) => { const b = toBars(d); if (b.length > 1) { const a = b[b.length - 1], p = b[b.length - 2].close; put(s, { px: a.close, chg: a.close - p, pct: (a.close / p - 1) * 100, prev: p, hi: a.high, lo: a.low, at: a.time * 1000 }); } }));
+    // A month, not five days: over five days the source answers with nothing for gold, oil and every other future (Dec 31 2026).
+    for (const s of rest) jobs.push(proxyOrNull(`yf-ohlc?symbol=${enc(s)}&range=1mo&nowarehouse=1`, { ttl: 60000 }).then((d) => { const b = toBars(d); if (b.length > 1) { const a = b[b.length - 1], p = b[b.length - 2].close; put(s, { px: a.close, chg: a.close - p, pct: (a.close / p - 1) * 100, prev: p, hi: a.high, lo: a.low, at: a.time * 1000 }); } }));
     await Promise.all(jobs);
+    // A price that did not come is asked for again within seconds, three times at most, not at the next half minute.
+    if (missed < 3 && [...st, ...rest].some((x) => !live.has(x))) { missed++; clearTimeout(soon); soon = setTimeout(round, 2500 * missed); }
   } finally { busy = false; }
 }
-let soon = 0;
 export function useLive(list) {
   const key = (Array.isArray(list) ? list : [list]).filter(Boolean).join(',');
   const [, tick] = useState(0);
@@ -163,7 +165,7 @@ export function useLive(list) {
     for (const s of syms) want.set(s, (want.get(s) || 0) + 1);
     const f = () => tick((n) => n + 1);
     ears.add(f);
-    if (syms.some((s) => !live.has(s))) { clearTimeout(soon); soon = setTimeout(round, 30); }
+    if (syms.some((s) => !live.has(s))) { missed = 0; clearTimeout(soon); soon = setTimeout(round, 30); }
     if (!timer) timer = setInterval(round, 30000);
     return () => { ears.delete(f); for (const s of syms) { const n = want.get(s) - 1; n > 0 ? want.set(s, n) : want.delete(s); } };
   }, [key]);

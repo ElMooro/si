@@ -22,7 +22,10 @@ export const place = (r) => (r.rank == null ? '' : r.rank >= 99 ? `Among the hig
 // The long line, one reading a month: [["1996-01-28", 5.2], ...]; year = each against the same month a year before.
 export function long(s, asYear, r) {
   if (!s) return []; let [y, m] = s[0].split('-').map(Number); const all = s[1].map((v) => { const d = `${y}-${String(m).padStart(2, '0')}-28`; if (++m > 12) { m = 1; y++; } return [d, v]; });
-  return (asYear ? all.map(([d, v], i) => { const p = i >= 12 ? all[i - 12][1] : null; return [d, v == null || p == null || (r.yk === 'pct' && !p) ? null : r.yk === 'pct' ? (v / p - 1) * 100 : v - p]; }) : all).filter((x) => x[1] != null);
+  const l = (asYear ? all.map(([d, v], i) => { const p = i >= 12 ? all[i - 12][1] : null; return [d, v == null || p == null || (r.yk === 'pct' && !p) ? null : r.yk === 'pct' ? (v / p - 1) * 100 : v - p]; }) : all).filter((x) => x[1] != null);
+  // The line ends on the figure above it, which is counted from the day, not from the month.
+  if (asYear && l.length && r.yr != null) l[l.length - 1] = [l[l.length - 1][0], r.yr];
+  return l;
 }
 // The few that lead the screen, in this order when they are there.
 export const LEAD = ['crisis', 'vix', 'y10', 'cpi', 'hy', 'netliq', 'un', 'pe'];

@@ -177,7 +177,7 @@ def today(k):
             break
         k.p.wait_for_timeout(500)
     for s in ("GC=F", "CL=F", "HG=F"):
-        print("     " + s, k.p.evaluate("async(s)=>{const r=await fetch('/_jh/p/yf-ohlc?symbol='+encodeURIComponent(s)+'&range=5d&nowarehouse=1'),t=await r.text();let n=0;try{const d=JSON.parse(t);n=(d.bars||d.candles||d.data||d.rows||[]).length+' '+Object.keys(d).join()}catch(e){n='no json'}return r.status+' '+t.length+' '+n}", s))
+        print("     " + s, k.p.evaluate("async(s)=>{const r=await fetch('/_jh/p/yf-ohlc?symbol='+encodeURIComponent(s)+'&range=1mo&nowarehouse=1'),t=await r.text();let n=0;try{const d=JSON.parse(t);n=(d.bars||d.candles||d.data||d.rows||[]).length+' bars '+Object.keys(d).join()}catch(e){n='no json'}return r.status+' '+t.length+' '+n}", s))
     check(k.p.locator(".now button").first.is_visible() and sum("–" in x for x in k.p.locator(".now b").all_inner_texts()) == 0, "today: every market has its price: " + ", ".join(x.replace("\n", " ") for x in k.p.locator(".now button").all_inner_texts()[:9]))
     whole = k.p.evaluate("()=>document.querySelector('.tab.on').scrollHeight")
     for i, y in enumerate((640, 1280, 1920, 2560)):
