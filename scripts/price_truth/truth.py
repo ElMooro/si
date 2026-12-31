@@ -10,7 +10,8 @@ import math
 from statistics import median
 
 SMALL, BIG, SURE = .0005, .03, 3.0        # a step worth taking out, one judged alone, how much likelier (natural log) one reading must be
-NEAR = 5                                  # sessions on either side of a step
+NEAR, FAR = 5, 20                         # sessions looked at on either side of a step: on a day with an event, on any other
+MIX = 1 / 3                               # small steps that go both ways more evenly than this are judged as one group
 
 
 def ratio(rows, other):
@@ -30,7 +31,8 @@ def steps(z, events):
     for _, i in sorted(cand):
         if any(abs(i - k) <= NEAR for k in took):
             continue
-        a, b = L[max(0, i - NEAR):i], L[i:i + NEAR]
+        far = NEAR if z[i][0] in events else FAR      # with no event behind it a step has to last a month: a bad print does not
+        a, b = L[max(0, i - far):i], L[i:i + far]
         if len(a) < 2 or not b:
             continue
         s = median(b) - median(a)
@@ -51,30 +53,114 @@ def usual(z, market):
     return max(.002, 1.4826 * x[len(x) // 2]) if x else .02
 
 
+def tail(x, w):
+    """how unlikely a day this far from the market is; heavy tails: a day can be ten times the usual one"""
+    return 2.5 * math.log(1 + (x / w) ** 2 / 4)
+
+
 def judge(z, st, events, market):
     """each step with its verdict: 'own' = the stored line is wrong there, 'other' = the second source is, 'open' = neither can be shown"""
     if not st:
         return []
-    sd, out, groups = usual(z, market), [], {}
+    sd, out, kinds = usual(z, market), [], {}
     for k, s in st:
         d = z[k][0]
         m = market.get(d, 0.0)
         own, oth = math.log(z[k][1] / z[k - 1][1]) - m, math.log(z[k][2] / z[k - 1][2]) - m
         w = max(sd, .5 * abs(m))
-        # heavy tails: a day can be ten times the usual one
-        f = lambda x: 2.5 * math.log(1 + (x / w) ** 2 / 4)  # noqa: E731
-        lead = f(own) - f(oth)
-        r = {"d": d, "s": s, "k": k, "own": own, "oth": oth, "lead": lead, "ev": sorted(events.get(d, ()))}
+        r = {"d": d, "s": s, "k": k, "own": own, "oth": oth, "lead": tail(own, w) - tail(oth, w), "ev": sorted(events.get(d, ()))}
         out.append(r)
         if abs(s) < BIG:
-            groups.setdefault((bool(r["ev"]), s > 0), []).append(r)
-    for g in groups.values():
-        lead = sum(((r["own"]) ** 2 - (r["oth"]) ** 2) for r in g if abs(r["own"]) < 8 * sd) / (2 * sd * sd)
-        for r in g:
-            r["lead"], r["of"] = lead, len(g)
+            kinds.setdefault(bool(r["ev"]), []).append(r)
+    for g in kinds.values():
+        settle(g, sd)
     for r in out:
-        r["say"] = "own" if r["lead"] > SURE else "other" if r["lead"] < -SURE else "open"
+        r["say"] = say(r)
     return out
+
+
+def say(r):
+    return "own" if r["lead"] > SURE else "other" if r["lead"] < -SURE else "open"
+
+
+def settle(g, sd):
+    """small steps of one kind are judged together; when they go both ways they are noise on the same line and are judged (and taken out) as one,
+    so that picking the ups or the downs alone can never move a line"""
+    up, dn = sum(r["s"] for r in g if r["s"] > 0), -sum(r["s"] for r in g if r["s"] < 0)
+    one = min(up, dn) > MIX * max(up, dn)
+    for part in ([g] if one else [[r for r in g if r["s"] > 0], [r for r in g if r["s"] <= 0]]):
+        lead = sum(r["own"] ** 2 - r["oth"] ** 2 for r in part if abs(r["own"]) < 8 * sd) / (2 * sd * sd)
+        for r in part:
+            r["lead"], r["of"], r["mix"] = lead, len(part), one
+
+
+def monthly(m, line, events, market, sure=None):
+    """the same for a store that keeps month ends only: m = [(last day of the month, close)], line = {day: second source}.  sure = {month: (verdict, size)}
+    of a store that holds the same line day by day and was judged there"""
+    days = sorted(line)
+    if len(m) < 6 or len(days) < 60:
+        return []
+    mv = {b: math.log(line[b] / line[a]) - market.get(b, 0.0) for a, b in zip(days, days[1:])}
+    x = sorted(abs(v) for v in mv.values())
+    sd = max(.002, 1.4826 * x[len(x) // 2])
+    pos, out, kinds = {}, [], {}
+    last = {}
+    for d in days:
+        last[d[:7]] = d
+    pts = [(a[:7], last[a[:7]], v) for a, v in m if a[:7] in last and v and v > 0]
+    for i, d in enumerate(days):
+        pos[d] = i
+    for (_, d0, v0), (ym, d1, v1) in zip(pts, pts[1:]):
+        s = math.log(line[d1] / v1) - math.log(line[d0] / v0)
+        if abs(s) < SMALL or pos[d1] - pos[d0] > 24:
+            continue
+        inside = days[pos[d0] + 1:pos[d1] + 1]
+        ev = [d for d in inside if events.get(d)]
+        r = {"d": inside[-1], "ym": ym, "s": s, "ev": sorted({e for d in ev for e in events[d]})}
+        if sure and ym in sure and abs(sure[ym][1] - s) < max(.003, .2 * abs(s)):
+            r["lead"], r["say"] = 0.0, sure[ym][0]
+            r["d"] = max(ev, key=lambda d: abs(mv[d])) if ev else inside[-1]
+            out.append(r)
+            continue
+        if ev:                      # the step sits on the event's day
+            d = max(ev, key=lambda d: ("spinoffdividend" in events[d] or "split" in events[d], abs(mv[d])))
+        else:                       # no event: the day on which the second source made that very move, if it did
+            d = min(inside, key=lambda d: abs(mv[d] - s))
+        w = max(sd, .5 * abs(market.get(d, 0.0)))
+        r.update(d=d, own=mv[d] - s, oth=mv[d], lead=tail(mv[d] - s, w) - tail(mv[d], w))
+        if not ev and abs(s) >= BIG and abs(mv[d] - s) > max(.25 * abs(s), 2 * sd):
+            r["lead"] = tail(s, sd) - tail(0, sd)      # no such move in the second source: only the stored line made it
+            r["d"] = inside[len(inside) // 2]
+        out.append(r)
+        if abs(s) < BIG and ev:
+            kinds.setdefault(True, []).append(r)
+        elif abs(s) < BIG:
+            r["lead"] = 0.0
+    for g in kinds.values():
+        settle(g, sd)
+    for r in out:
+        r.setdefault("say", say(r))
+    return out
+
+
+def worth(js, floor=.01):
+    """the steps to take out of the stored line: [(day, size)], or [] when together they would move it by less than one part in a hundred"""
+    st = [(r["d"], r["s"]) for r in js if r["say"] == "own"]
+    gross, net = sum(abs(s) for _, s in st), abs(sum(s for _, s in st))
+    big = any(abs(s) >= BIG for _, s in st)
+    return sorted(st) if big or (net >= floor and net >= MIX * gross) else []
+
+
+def put_right(rows, st):
+    """rows with the steps taken out: before a step's day everything is scaled by exp(-size), so its own move stays on every other day and the newest
+    close is untouched.  rows = [[day, close, ...]]"""
+    out, k, f = [], len(st) - 1, 0.0
+    for r in reversed(rows):
+        while k >= 0 and r[0] < st[k][0]:
+            f -= st[k][1]
+            k -= 1
+        out.append([r[0], r[1] * math.exp(f), *r[2:]] if f else list(r))
+    return out[::-1]
 
 
 def same_company(z):

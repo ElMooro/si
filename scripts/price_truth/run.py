@@ -115,6 +115,29 @@ def line(days, x):
     return {days[i0 + i]: float(v) for i, v in enumerate(a) if v > 0}
 
 
+def by_month(js_):
+    """{month: (verdict, size)} of a judged daily line: the verdict of the month's largest step, the size of all of its steps"""
+    m = {}
+    for r in js_:
+        m.setdefault(r["d"][:7], []).append(r)
+    return {k: (max(v, key=lambda r: abs(r["s"]))["say"], sum(r["s"] for r in v)) for k, v in m.items()}
+
+
+def look(st, doc, ln, ev, market, sure):
+    """(judged steps, sessions, whole gap) of one stored document"""
+    rows, m = lines(doc)
+    if st == "pm" or not rows:
+        pts = [(x[0], x[1]) for x in doc["m"]] if isinstance(doc.get("m"), list) else sorted(m.items())
+        js_ = T.monthly(pts, ln, ev, market, sure)
+        return js_, 21 * len(pts), None
+    z = T.ratio(rows, ln)
+    if len(z) < 60:
+        return None, 0, None
+    if not T.same_company(z):
+        return "other company", len(z), None
+    return T.judge(z, T.steps(z, ev), ev, market), len(z), z[-1][3] - z[0][3]
+
+
 def main():
     t0 = time.time()
     days, pack, acts = packed()
@@ -122,38 +145,43 @@ def main():
     ks = sorted(spy)
     market = {b: math.log(spy[b] / spy[a]) for a, b in zip(ks, ks[1:])}
     print("days", len(days), days[-1], "names", len(pack), round(time.time() - t0), "s", flush=True)
-    out = {}
+    out, known = {}, {}
     only = sys.argv[2:]
-    for st in only or ("risk", "sell", "stat", "builder", "rr", "quant", "hide"):
+    for st in only or ("risk", "sell", "stat", "builder", "rr", "quant", "hide", "regime", "pm"):
         files = keys(STORES[st])
         with ThreadPoolExecutor(40) as ex:
             docs = list(ex.map(js, files))
-        res, tally = {}, {}
+        res, tally, old, novol, months = {}, {}, 0, 0, 0
         for k, doc in zip(files, docs):
             s = k.rsplit("/", 1)[1][:-8]
             t = s.replace("-", ".")
             if t not in pack or not isinstance(doc, dict):
                 continue
-            rows, _ = lines(doc)
-            z = T.ratio(rows, line(days, pack[t]))
-            if len(z) < 60:
+            rows, m = lines(doc)
+            old += bool((rows and rows[0][0] < "1997-12-01" and st != "pm") or (m and min(m) < "1997-12"))
+            if st == "pm":
+                v = [x[2] for x in doc.get("m") or []][12:]
+                months += len(v)
+                novol += sum(x is None for x in v)
+            js_, n, whole = look(st, doc, line(days, pack[t]), acts.get(t, {}), market, known.get(s))
+            if js_ == "other company":
+                res[s] = {"other company": n}
                 continue
-            if not T.same_company(z):
-                res[s] = {"other company": len(z)}
+            if not js_:
                 continue
-            ev = acts.get(t, {})
-            js_ = T.judge(z, T.steps(z, ev), ev, market)
-            if js_:
-                yrs = len(z) / 252
-                net = {w: sum(r["s"] for r in js_ if r["say"] == w) for w in ("own", "other", "open")}
-                res[s] = {"yrs": round(yrs, 1), "net": {w: round(100 * v, 2) for w, v in net.items()}, "all": round(100 * (z[-1][3] - z[0][3]), 2), "st": [[r["d"], round(100 * r["s"], 2), r["say"], round(r["lead"], 1), round(100 * r["own"], 1), round(100 * r["oth"], 1), "+".join(r["ev"])] for r in js_]}
-                for r in js_:
-                    tally[r["say"]] = tally.get(r["say"], 0) + 1
+            if st in ("risk", "sell", "stat"):
+                known.setdefault(s, by_month(js_))
+            fix = T.worth(js_)
+            net = {w: sum(r["s"] for r in js_ if r["say"] == w) for w in ("own", "other", "open")}
+            res[s] = {"yrs": round(n / 252, 1), "fix": round(100 * sum(x for _, x in fix), 2), "net": {w: round(100 * v, 2) for w, v in net.items()}, "all": whole and round(100 * whole, 2),
+                      "st": [[r["d"], round(100 * r["s"], 2), r["say"], round(r["lead"], 1), round(100 * r.get("own", 0), 1), round(100 * r.get("oth", 0), 1), "+".join(r["ev"])] for r in js_ if r["say"] != "open" or abs(r["s"]) > .01]}
+            for r in js_:
+                tally[r["say"]] = tally.get(r["say"], 0) + 1
         out[st] = res
-        fix = [v for v in res.values() if "st" in v and any(x[2] == "own" for x in v["st"])]
-        print("%-8s files %d, names with steps %d, to put right %d (too high %d, too low %d; over .3 points a year high %d low %d), other company %d, steps %s, %d s" % (st, len(files), len(res), len(fix),
-              sum(v["net"]["own"] < 0 for v in fix), sum(v["net"]["own"] > 0 for v in fix), sum(v["net"]["own"] / v["yrs"] < -.3 for v in fix), sum(v["net"]["own"] / v["yrs"] > .3 for v in fix),
-              sum("other company" in v for v in res.values()), tally, time.time() - t0), flush=True)
+        fix = [v for v in res.values() if v.get("fix")]
+        print("%-8s files %d, to put right %d (too high %d, too low %d; over .3 points a year high %d low %d), other company %d, steps %s, reach before 1998: %d, months without a swing %d of %d, %d s" % (
+            st, len(files), len(fix), sum(v["fix"] < 0 for v in fix), sum(v["fix"] > 0 for v in fix), sum(v["fix"] / v["yrs"] < -.3 for v in fix), sum(v["fix"] / v["yrs"] > .3 for v in fix),
+            sum("other company" in v for v in res.values()), tally, old, novol, months, time.time() - t0), flush=True)
     print(seal(base64.b64encode(zlib.compress(json.dumps(out).encode(), 9)).decode(), CERT))
 
 
