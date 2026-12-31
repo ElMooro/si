@@ -52,7 +52,7 @@ from datetime import date, datetime, timezone
 
 import boto3
 
-VERSION = "1.4.0"
+VERSION = "1.4.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT_KEY = "data/cycle/features.json.gz"
 MANIFEST_KEY = "data/cycle/features-manifest.json"
@@ -110,7 +110,7 @@ FEATURE_META = {
     "imports_yoy":     ("trade",     +1, "merchandise imports value, % y/y"),
     "export_orders":   ("trade",     +1, "OECD BTS export order books, balance"),
     "biz_expect":      ("survey",    +1, "central bank business survey: economy expected in 12 months, index (50 = neutral)"),
-    "gdp_m_yoy":       ("activity",  +1, "monthly GDP index, % y/y"),
+    "gdp_m_yoy":       ("activity",  +1, "monthly GDP, seasonally adjusted, % y/y"),
     # side metrics (not in the composite; reported for fragility context)
     "credit_gap":      ("side",      -1, "BIS credit-to-GDP gap (pp)"),
     "dsr":             ("side",      -1, "BIS debt service ratio, private non-financial (%)"),
@@ -292,8 +292,9 @@ AREAS = "+".join(ISO3)
 ISO2_LIST = "+".join(ISO2[i] for i in ISO3)
 OECD_BASE = "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,"
 # BCRP series code -> feature (order fixes the column order of the multi-series answer)
-BCRP_CODES = ("PD37981AM", "PN01770AM", "PN38714BM", "PN38718BM")
-BCRP_FEATURES = {"PD37981AM": ("biz_expect", "level"), "PN01770AM": ("gdp_m_yoy", "yoy"),
+# PN01773AM = GDP, seasonally adjusted. PN01770AM, read until 2026-12-31, is another series: it said +24% for July 2026 when GDP grew 3.7%
+BCRP_CODES = ("PD37981AM", "PN01773AM", "PN38714BM", "PN38718BM")
+BCRP_FEATURES = {"PD37981AM": ("biz_expect", "level"), "PN01773AM": ("gdp_m_yoy", "yoy"),
                  "PN38714BM": ("exports_yoy", "yoy"), "PN38718BM": ("imports_yoy", "yoy")}
 JSON_LANES = {"BCRP_PE"}
 IMF_TRADE_AREAS = ("PER", "MAR", "COL", "CRI", "ARG", "SAU", "THA", "MYS", "PHL", "VNM", "EGY", "HKG", "SGP", "TWN",
