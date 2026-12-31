@@ -93,7 +93,7 @@
     if (root.__jhKhalid) return;
     if (document.querySelector('script[src*="jh-chart-khalid.js"]')) return;
     var s = document.createElement("script");
-    s.src = "/jh-chart-khalid.js?v=12"; /* bump with each change of jh-chart-khalid.js */
+    s.src = "/jh-chart-khalid.js?v=13"; /* bump with each change of jh-chart-khalid.js */
     s.async = true;
     (document.head || document.documentElement).appendChild(s);
   }
@@ -177,7 +177,7 @@
     if (root.JHSpx) return;
     if (document.querySelector('script[src*="jh-chart-spx.js"]')) return;
     var s = document.createElement("script");
-    s.src = "/jh-chart-spx.js?v=3"; /* bump with each change of jh-chart-spx.js */
+    s.src = "/jh-chart-spx.js?v=4"; /* bump with each change of jh-chart-spx.js */
     s.async = true;
     (document.head || document.documentElement).appendChild(s);
   }

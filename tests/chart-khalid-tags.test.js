@@ -18,10 +18,9 @@ test('four colors in the order he named them, all bright enough for black letter
 test('tagged ones stand by color, the newest first inside a color; a removed tag is gone', () => {
   let d = T.tidy(null);
   d = T.put(d, 'kh-a', 'red', 10); d = T.put(d, 'kh-b', 'yellow', 20); d = T.put(d, 'rsi', 'yellow', 30); d = T.put(d, 'kh-c', 'green', 40);
-  assert.deepEqual(T.order(d).map((x) => x.id), ['rsi', 'kh-b', 'kh-c', 'kh-a']);
-  assert.deepEqual(T.order(d, 'red').map((x) => x.id), ['kh-a', 'rsi', 'kh-b', 'kh-c']);          // the S&P 500 drop box: red ahead of the rest
+  assert.deepEqual(T.order(d).map((x) => x.id), ['kh-a', 'rsi', 'kh-b', 'kh-c']);          // red ahead of the rest: "Yes, red first", Dec 31 2026 00:57 UTC
   d = T.put(d, 'rsi', '', 50);
-  assert.deepEqual(T.order(d).map((x) => x.id), ['kh-b', 'kh-c', 'kh-a']);
+  assert.deepEqual(T.order(d).map((x) => x.id), ['kh-a', 'kh-b', 'kh-c']);
   assert.equal(T.put(d, 'rsi', 'red', 1).m['l:rsi'].at, 51);                        // a slow clock never loses to an older tag
 });
 
@@ -48,7 +47,7 @@ test('the menu draws the tagged group first, and a tag moves a row there and bac
   assert.deepEqual(rows(), ['kh-a', 'kh-b', 'rsi']);
   assert.ok(!m.innerHTML.includes('Your color tags'));
   win.JHKhalidTags.set('rsi', 'red'); win.JHKhalidTags.set('kh-b', 'yellow'); win.jhKhalid.paint();
-  assert.deepEqual(rows(), ['kh-b', 'rsi', 'kh-a']);
+  assert.deepEqual(rows(), ['rsi', 'kh-b', 'kh-a']);
   assert.ok(m.innerHTML.indexOf('Your color tags') < m.innerHTML.indexOf('From your brain notes'));
   assert.ok(m.innerHTML.includes('#fff200') && m.innerHTML.includes('No edge found'), 'a tagged one still says what its record is');
   win.JHKhalidTags.set('kh-b', ''); win.JHKhalidTags.set('rsi', ''); win.jhKhalid.paint();

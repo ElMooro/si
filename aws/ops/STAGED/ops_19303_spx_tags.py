@@ -139,7 +139,7 @@ with report("ops_19303_spx_tags") as r:
                 if not check(wait(), name + ": the chart, the box and the tags load"):
                     shot("failed")
                     continue
-                check(safe_eval(page, "() => window.JHSpx.version + ' ' + window.JHKhalidTags.version") == "1.2.0 1.1.0", name + ": the new versions run")
+                check(safe_eval(page, "() => window.JHSpx.version + ' ' + window.JHKhalidTags.version") == "1.2.1 1.2.0", name + ": the new versions run")
                 if not touch:
                     safe_eval(page, "() => { window.JHKhalidTags.list().forEach(x => window.JHKhalidTags.set(x.id, '')); return 1; }")
                     menu()
@@ -184,6 +184,12 @@ with report("ops_19303_spx_tags") as r:
                     k = safe_eval(page, "() => { const m = document.getElementById('jhk-menu'), f = m.querySelector('[data-ktag]'), i = f.getAttribute('data-ktag'); f.click(); m.querySelector(\"[data-kid='\" + i + \"'][data-kcol='yellow']\").click(); const x = m.querySelector('.jhkt-top'), o = {top: x ? [...x.querySelectorAll('[data-row]')].map(n => n.dataset.row) : [], sp: /spccc|spni/.test(x ? x.innerHTML : ''), h: f.offsetWidth, css: x ? getComputedStyle(x.querySelector('.jhkt-m')).backgroundColor : ''}; window.JHKhalidTags.set(i, ''); return o; }") or {}
                     notes.append([name, "khalid", k])
                     check(len(k.get("top") or []) == 1 and not k.get("sp") and k.get("css") == YELLOW, "desktop: the Khalid menu's own tags work as before, without the S&P 500 ones: %s" % k)
+                    q = safe_eval(page, "() => { const m = document.getElementById('jhk-menu'), T = window.JHKhalidTags, ids = [...m.querySelectorAll('[data-ktag]')].map(x => x.dataset.ktag).slice(0, 5); [['orange', 0], ['red', 1], ['green', 2], ['yellow', 3], ['red', 4]].forEach(p => T.set(ids[p[1]], p[0])); window.jhKhalid.paint(); m.scrollTop = 0; return {ids: ids, top: [...m.querySelectorAll('.jhkt-top [data-row]')].map(n => n.dataset.row), tags: T.list().length}; }") or {}
+                    i5 = q.get("ids") or [""] * 5
+                    notes.append([name, "khalid order", q])
+                    check(len(i5) == 5 and q.get("top") == [i5[4], i5[1], i5[3], i5[2], i5[0]], "desktop: the Khalid menu puts red first, the newest red ahead, then yellow, green, orange: %s" % q)
+                    shot("khalid")
+                    safe_eval(page, "() => { %s.forEach(i => window.JHKhalidTags.set(i, '')); return 1; }" % json.dumps(i5))
                     page.wait_for_timeout(1500)
                     check(wait(), "desktop: opened again")
                     menu()
@@ -210,6 +216,11 @@ with report("ops_19303_spx_tags") as r:
                     m = look("touched")
                     check("spbb " + GREEN in (m.get("top") or []), name + ": a tag can be set by touch")
                     shot("touched")
+                    k = safe_eval(page, "() => { window.JHSpx.close(); const T = window.JHKhalidTags; window.jhKhalid.open(); const m = document.getElementById('jhk-menu'), ids = [...m.querySelectorAll('[data-ktag]')].map(x => x.dataset.ktag).slice(0, 2); T.set(ids[0], 'yellow'); T.set(ids[1], 'red'); window.jhKhalid.paint(); m.scrollTop = 0; return {ids: ids, top: [...m.querySelectorAll('.jhkt-top [data-row]')].map(n => n.dataset.row)}; }") or {}
+                    check(len(k.get("ids") or []) == 2 and k.get("top") == k["ids"][::-1], "%s: the Khalid menu puts red first too: %s" % (name, k))
+                    shot("khalid")
+                    safe_eval(page, "() => { %s.forEach(i => window.JHKhalidTags.set(i, '')); document.getElementById('jhk-menu').classList.remove('on'); return 1; }" % json.dumps(k.get("ids") or []))
+                    menu()
                     group("spgc")
                     safe_eval(page, "() => { document.querySelector(\"#jhsp-menu [data-row='spab5']\").scrollIntoView(); return 1; }")
                     shot("group")

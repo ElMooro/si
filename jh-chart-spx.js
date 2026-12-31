@@ -1,4 +1,4 @@
-/* jh-chart-spx.js 1.2.0 (2026-12-31) - the "S&P 500" drop box on chart.html's top bar, and the windows it opens.
+/* jh-chart-spx.js 1.2.1 (2026-12-31) - the "S&P 500" drop box on chart.html's top bar, and the windows it opens.
    Khalid, Dec 30 2026 15:23 UTC: "I like the sp500 earnings breadth and growth indictator on my chart add more sp 500 indicator to my
    chart under a drop box sp500 also add ccc semi worst indicator there and financial conditions indicator and us treasuries total fails
    to deliver and fails to receive and any n plumbing and risk indicator there".
@@ -12,7 +12,7 @@
 
    1.2.0, his Dec 31 2026 00:33 UTC words: "Now add color tag to sp500 with ref tagged indicators moved to top" (read as red): the marker
    color tags of the Khalid menu (jh-chart-khalid-tags.js, one store for both menus, kept for all his devices). Tagged ones leave their
-   group and stand at the very top: red first, then yellow, green, orange as in the Khalid menu, the newest first inside a color.
+   group and stand at the very top: red first, then yellow, green, orange, in both menus, the newest first inside a color.
 
    One button, right beside Indicators: groups of rows, each row with today's reading and its change from a year ago, one press switches its
    window on or off, the i says what it is, where it comes from, how far back it goes and what the S&P 500 did after its worst readings.
@@ -26,7 +26,7 @@
    jh-reskin-skip: red means stressed here and the colors follow the page's own variables otherwise. */
 (function () {
   "use strict";
-  var VERSION = "1.2.0", PROXY = "https://justhodl-data-proxy.raafouis.workers.dev", DAY = 86400;
+  var VERSION = "1.2.1", PROXY = "https://justhodl-data-proxy.raafouis.workers.dev", DAY = 86400;
   var RED = "#ef5350", GREEN = "#26a69a", AMBER = "#f0b429", BLUE = "#42a5f5", CYAN = "#4fc3f7", GREY = "#868b99", GUIDE = "rgba(150,150,150,.5)";
   var W = typeof window !== "undefined" ? window : null, D = W ? W.document : null;
   /* [share of days followed by a 10% fall, the usual share, separate times, first year tested, right order of 100] */
@@ -367,7 +367,7 @@
     var fits = function (id, g) { return !q || (def(id).n + " " + g + " " + (def(id).what || "")).toLowerCase().indexOf(q) >= 0; };
     if (T) {
       T.css(); GROUPS.forEach(function (g) { g[1].forEach(function (id) { home[id] = g[0]; }); });
-      T.list("red").forEach(function (x) { if (!home[x.id]) return; up[x.id] = 1; if (fits(x.id, home[x.id])) { top += rowHtml(x.id, true); any++; } });
+      T.list().forEach(function (x) { if (!home[x.id]) return; up[x.id] = 1; if (fits(x.id, home[x.id])) { top += rowHtml(x.id, true); any++; } });
       if (top) top = "<div class=jhkt-top><div class='lab tl'><span class=gn>Your color tags</span><span class=gy>vs a year ago</span></div>" + top + "</div>";
     }
     var body = GROUPS.map(function (g) {
