@@ -10,13 +10,13 @@ on:
   workflow_dispatch:
     inputs:
       args:
-        description: 'dry = work out and print, change no page; force = again on a day already done; look = only draw the page from made-up figures (no key, nothing read or written)'
+        description: 'dry = work out and print, change no page; force = again on a day already done; look = only draw the page from made-up figures (no key, nothing read or written); live = prove the live page on desktop and phone, change nothing'
         required: false
         default: ''
 permissions:
   contents: read
 concurrency:
-  group: leading-indicators-${{ inputs.args == 'look' && 'look' || 'run' }}
+  group: leading-indicators-${{ inputs.args == 'look' && 'look' || inputs.args == 'live' && 'live' || 'run' }}
   cancel-in-progress: false
 jobs:
   look:
@@ -51,7 +51,16 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
+      - name: Prove the live page
+        if: inputs.args == 'live'
+        run: |
+          pip install -q requests
+          rc=0
+          python3 aws/ops/STAGED/ops_19841_leading_indicators_live.py || rc=$?
+          cat aws/ops/reports/latest/ops_19841_leading_indicators_live.md
+          exit $rc
       - name: Build
+        if: inputs.args != 'live'
         env:
           ARGS: ${{ github.event.inputs.args }}
           PYTHONUNBUFFERED: '1'
