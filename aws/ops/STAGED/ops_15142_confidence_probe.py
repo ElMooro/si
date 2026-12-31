@@ -14,8 +14,12 @@ with report("ops_15142_confidence_probe") as r:
     s3 = boto3.client("s3", region_name="us-east-1")
     raw = s3.get_object(Bucket="justhodl-dashboard-live", Key="data/cycle/features.json.gz")["Body"].read()
     d = json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
-    g = d.get("grid") or []
-    r.log("top keys %s; grid %d from %s to %s" % (list(d.keys())[:10], len(g), g[:2], g[-2:]))
+    g0 = d.get("grid")
+    r.log("top keys %s; grid type %s %s" % (list(d.keys())[:10], type(g0).__name__, (list(g0.keys())[:10] if isinstance(g0, dict) else str(g0)[:200])))
+    g = g0 if isinstance(g0, list) else (g0.get("months") or g0.get("dates") or g0.get("grid") or [])
+    if isinstance(g0, dict) and not g:
+        r.log("grid sample %s" % json.dumps(g0)[:400])
+    r.log("grid %d from %s to %s" % (len(g), g[:2], g[-2:]))
     cs = d.get("countries") or {}
     r.log("countries %d: %s" % (len(cs), sorted(cs)))
     for name in ("cci", "bci", "cons_conf_eu", "ind_conf_eu"):
