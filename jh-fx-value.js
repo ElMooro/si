@@ -1,4 +1,4 @@
-/* jh-fx-value.js 1.0.0 - Currency valuation monitor page (fx-value.html): every currency's BIS real effective exchange rate against its own
+/* jh-fx-value.js 1.1.0 - Currency valuation monitor page (fx-value.html): every currency's BIS real effective exchange rate against its own
    averages, its history, the world month by month and a test of cheap against dear currencies. Reads /data/fx-value.json from
    justhodl-fx-value (BIS effective exchange rates). 2026-12-31. jh-reskin-skip */
 (function (root) {
@@ -96,6 +96,25 @@
     return "<p class='fv-note' style='font-size:13px;color:var(--tx)'>" + v + " Valuation tells you where a currency stands, not when it turns.</p><div class='fv-scroll'>" + h + "</div>";
   }
 
+
+  function z(v) { return v == null ? "<span class='mut'>–</span>" : "<span class='" + (v >= 1 ? "up" : v <= -1 ? "dn" : "") + "'>" + (v > 0 ? "+" : "") + v.toFixed(1) + "</span>"; }
+  function stylesHtml(doc) {
+    var st = doc.styles, t = doc.style_test;
+    if (!st || !st.rows || !st.rows.length) return "<p class='mut'>No style scores yet.</p>";
+    var h = "<div class='fv-scroll'><table class='fv-t' id='fv-sty-t' data-jh-own-order='1' data-jh-nosort='1'><thead><tr><th class='l'>Currency, " + esc(mon(st.m)) + "</th><th>Combined score</th><th>Carry: rate gap</th><th>Score</th><th>Value: below 10-year average</th><th>Score</th><th>Momentum: 12 months</th><th>Score</th></tr></thead><tbody>";
+    st.rows.forEach(function (r) { h += "<tr class='pick" + (r.c === "US" ? " bench" : "") + "' data-fv-a='" + esc(r.c) + "' data-fv-s='" + esc(r.c) + "'><th class='l'>" + esc(r.n) + "</th><td>" + z(r.score) + "</td><td>" + (r.carry > 0 ? "+" : "") + r.carry.toFixed(2) + "</td><td>" + z(r.zc) + "</td><td>" + (r.value > 0 ? "+" : "") + r.value.toFixed(1) + "%</td><td>" + z(r.zv) + "</td><td>" + sg(r.momentum) + "</td><td>" + z(r.zm) + "</td></tr>"; });
+    h += "</tbody></table></div>";
+    if (t && t.all) {
+      h += "<table class='fv-t' id='fv-sty-test' data-jh-own-order='1' data-jh-nosort='1' style='margin-top:12px'><thead><tr><th class='l'>Style</th><th>Top fifth less bottom fifth a year, 1990-2010</th><th>2011 on</th><th>Months top did better, 2011 on</th><th>Verdict</th></tr></thead><tbody>";
+      [["all", "All three together"], ["carry", "Carry"], ["value", "Value"], ["momentum", "Momentum"]].forEach(function (k) {
+        var x = t[k[0]] || {}, e = x.early || {}, l = x.late || {};
+        h += "<tr data-fv-st='" + k[0] + "'><th class='l'>" + k[1] + "</th><td>" + sg(e.gap).replace("%", " pts") + "</td><td>" + sg(l.gap).replace("%", " pts") + "</td><td>" + (l.top_beat == null ? "–" : l.top_beat + "%") + "</td><td>" + esc(x.verdict || "–") + "</td></tr>";
+      });
+      h += "</tbody></table><p class='fv-note'>Earned = the currency's move against its trading partners plus the policy rate gap over 12 months, before costs. Carry held because high-rate currencies paid their rate gap and, on average, did not fall by as much; its losses come in sudden unwinds (see the carry unwind warning, GO UNWND). One currency with a very high rate (Türkiye today) can top the carry column on its own.</p>";
+    }
+    return h;
+  }
+
   function mount(win) {
     var d = win.document, doc = null, pick = "US";
     function $(id) { return d.getElementById(id); }
@@ -128,12 +147,13 @@
       $("fv-co").innerHTML = currenciesHtml(j);
       $("fv-world").innerHTML = worldSvg(j.world_long && j.world_long.length > (j.world || []).length ? j.world_long : j.world, wd("fv-world"));
       $("fv-test").innerHTML = testHtml(j);
+      if ($("fv-styles")) $("fv-styles").innerHTML = stylesHtml(j);
       drawOne();
       d.body.setAttribute("data-fv-ready", "1");
     }).catch(function (e) { d.body.setAttribute("data-fv-ready", "error"); $("fv-status").textContent = "Could not read the currency valuation monitor (" + (e && e.message || e) + ")."; });
   }
 
-  var api = { mount: mount, tiles: tiles, currenciesHtml: currenciesHtml, lineSvg: lineSvg, oneSeries: oneSeries, worldSvg: worldSvg, testHtml: testHtml, unpack: unpack, trail: trail };
+  var api = { mount: mount, stylesHtml: stylesHtml, tiles: tiles, currenciesHtml: currenciesHtml, lineSvg: lineSvg, oneSeries: oneSeries, worldSvg: worldSvg, testHtml: testHtml, unpack: unpack, trail: trail };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.JHFxValue = api;
 })(typeof window !== "undefined" ? window : globalThis);

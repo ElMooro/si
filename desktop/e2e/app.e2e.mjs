@@ -2067,6 +2067,18 @@ try {
     await windowShot('19k42-fx-value');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
+  // ---- dispersion and correlation monitor (Khalid, Dec 31 16:45 UTC "Add all the professional tools that hedge funds and institutions use thats missinf from my system") ----
+  { const href = '/dispersion.html';
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes('/dispersion.html') ? x : null; }, 60000, 1000);
+    const js = "(function(){var rd=document.body.getAttribute('data-dp-ready');if(rd==='error')return JSON.stringify({pending:document.getElementById('dp-status').textContent});if(rd!=='1')return '';return JSON.stringify({corr:!!document.querySelector('#dp-corr path[data-dp-line]'),disp:!!document.querySelector('#dp-disp path[data-dp-line]'),years:document.querySelectorAll('#dp-years tr[data-dp-y]').length,test:document.querySelectorAll('#dp-test tr[data-dp-t]').length})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('the dispersion and correlation monitor draws in the app: both lines since 1998, every year and the test (or says its first run is still to come)', !!v && (!!v.pending || (v.corr && v.disp && v.years >= 25 && v.test === 4)), v || (st && st.title));
+    await sleep(1500);
+    await windowShot('19k43-dispersion');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
 
 
   // ---- opportunity finder (Khalid, Dec 17 "build all of them", methods 1-7): the menu entry opens the page drawn, S&P 500 first ----

@@ -450,6 +450,7 @@
       "digest-trends.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
       "dilution.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
       "dislocations.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
+      "dispersion.html": ["stop","Sharadar"],
       "distribution-composite.html": ["stop","Yahoo Finance"],
       "divergence-v2.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
       "dividend-book.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
