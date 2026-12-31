@@ -33,13 +33,13 @@ def funds_doc(days, flows, summary, gaps, treas, cot, px):
         for d, v in tot:
             s += v
             cum.append((d, s))
-        back = lambda n: sum(v for _, v in tot[-n:])  # noqa: E731
+        back = lambda n: round(sum(v for _, v in tot[-n:]), 1)  # noqa: E731
         info = {f["etf"]: f for f in ((summary or {}).get("%s_etf" % c.lower()) or {}).get("funds") or []}
         fs = []
         for i, f in enumerate(names, 1):
             v = [num(r[i]) or 0 for r in rows]
             q = info.get(f) or {}
-            fs.append({"t": f, "n": q.get("name") or f, "aum": q.get("aum_usd"), "d1": v[-1], "w": sum(v[-5:]), "m": sum(v[-21:]), "q": sum(v[-63:]), "y": sum(v[-252:]), "all": round(sum(v), 1), "gap": prem.get(f)})
+            fs.append({"t": f, "n": q.get("name") or f, "aum": q.get("aum_usd"), "d1": round(v[-1], 1), "w": round(sum(v[-5:]), 1), "m": round(sum(v[-21:]), 1), "q": round(sum(v[-63:]), 1), "y": round(sum(v[-252:]), 1), "all": round(sum(v), 1), "gap": prem.get(f)})
         fs.sort(key=lambda f: -(f["aum"] or 0))
         # tested on the calendar: money of the last ten trading days, in the top or bottom fifth of the past year
         f10 = S.fill([(tot[i][0], sum(v for _, v in tot[i - 9:i + 1])) for i in range(9, len(tot))], days)
@@ -59,7 +59,7 @@ def funds_doc(days, flows, summary, gaps, treas, cot, px):
             a = date.fromisoformat(d)
             q = (a - timedelta(a.weekday())).isoformat()
             w[q] = w.get(q, 0) + v
-        out["coins"][c] = {"funds": fs, "last": last, "d1": tot[-1][1], "w": back(5), "m": back(21), "q": back(63), "y": back(252), "all": round(s, 1), "run": run, "aum": sum(f["aum"] or 0 for f in fs), "tests": tests,
+        out["coins"][c] = {"funds": fs, "last": last, "d1": round(tot[-1][1], 1), "w": back(5), "m": back(21), "q": back(63), "y": back(252), "all": round(s, 1), "run": run, "aum": sum(f["aum"] or 0 for f in fs), "tests": tests,
                            "series": {"cum": {"d": [d for d, _ in cum], "v": [round(v, 1) for _, v in cum]}, "week": {"d": sorted(w), "v": [round(w[k], 1) for k in sorted(w)]}}}
     comp = []
     prices = {k: num(v.get("price_usd")) for k, v in ((treas or {}).get("coins") or {}).items()}
@@ -311,7 +311,7 @@ def yields_doc(pools, hacks, bill, today):
     row = lambda p: {"p": p["project"], "c": p["chain"], "s": p["symbol"], "tvl": round(p["tvlUsd"]), "apy": round(p["apy"], 2), "base": None if num(p.get("apyBase")) is None else round(p["apyBase"], 2), "extra": None if not num(p.get("apyReward")) else round(p["apyReward"], 2), "m": None if num(p.get("apyMean30d")) is None else round(p["apyMean30d"], 2), "note": p.get("poolMeta")}  # noqa: E731
     dollars = [row(p) for p in P if p.get("stablecoin") and p.get("ilRisk") != "yes" and p.get("exposure") == "single" and p["apy"] < 60]
     dollars.sort(key=lambda r: -(r["m"] if r["m"] is not None else r["apy"]))
-    stake = [row(p) for p in P if not p.get("stablecoin") and p.get("exposure") == "single" and p["tvlUsd"] >= 5e7 and p["apy"] < 40 and re.search(r"^(W?ST?ETH|WEETH|RETH|CBETH|WBETH|EETH|JITOSOL|MSOL|JUPSOL|BNSOL|SOL|WETH|ETH|WBTC|CBBTC|BTCB|BNB|SLISBNB)$", p["symbol"], re.I)]
+    stake = [row(p) for p in P if not p.get("stablecoin") and p.get("exposure") == "single" and p["tvlUsd"] >= 5e7 and .1 < p["apy"] < 40 and re.search(r"^(W?ST?ETH|WEETH|RETH|CBETH|WBETH|EETH|JITOSOL|MSOL|JUPSOL|BNSOL|SOL|WETH|ETH|WBTC|CBBTC|BTCB|BNB|SLISBNB)$", p["symbol"], re.I)]
     stake.sort(key=lambda r: -r["tvl"])
     w = [(r["m"] if r["m"] is not None else r["apy"], r["tvl"]) for r in dollars]
     avg = sum(a * b for a, b in w) / sum(b for _, b in w) if w else None
@@ -336,5 +336,5 @@ def yields_doc(pools, hacks, bill, today):
         q[0] += x[1]
         q[1] += 1
     return {"as_of": today, "dollars": dollars[:80], "staking": stake[:40], "avg": None if avg is None else round(avg, 2), "bill": bill, "n": len(dollars),
-            "hacks": {"years": {k: [round(v[0]), v[1], round(v[2])] for k, v in sorted(by.items())}, "last": [hr(x) for x in H[-40:]][::-1], "biggest": [hr(x) for x in sorted(H, key=lambda x: -x[1])[:25]], "year": round(sum(x[1] for x in yr)), "count": len(yr), "how": sorted(([k, round(v[0]), v[1]] for k, v in how.items()), key=lambda r: -r[1])},
+            "hacks": {"years": {k: [round(v[0]), v[1], round(v[2])] for k, v in sorted(by.items())}, "last": [hr(x) for x in H[-40:]][::-1], "biggest": [hr(x) for x in sorted(H, key=lambda x: -x[1])[:25]], "year": round(sum(x[1] for x in yr)), "year_back": round(sum(num(x[2].get("returnedFunds")) or 0 for x in yr)), "count": len(yr), "how": sorted(([k, round(v[0]), v[1]] for k, v in how.items()), key=lambda r: -r[1])},
             "line": None if avg is None or bill is None else "Dollars lent out earn %.1f%% a year; Treasury bills pay %.1f%%" % (avg, bill)}

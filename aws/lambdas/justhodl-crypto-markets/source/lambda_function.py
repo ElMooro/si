@@ -56,7 +56,15 @@ def put(client, key, obj):
 
 
 def ask(url):
-    return json.loads(K.get(url, tries=3, timeout=70))
+    import urllib.request
+    err = None
+    for _ in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": K.UA, "Accept": "application/json, text/plain, */*"}), timeout=70) as r:
+                return json.loads(r.read())
+        except Exception as e:  # noqa: BLE001
+            err = e
+    raise err
 
 
 def hyper(coin, since, notes):
