@@ -28,7 +28,7 @@ def market(n_days, n_names, rho):
         doc = {}
         for t in px:
             px[t] *= 1 + math.sqrt(rho) * f + math.sqrt(1 - rho) * random.gauss(0, 0.01)
-            doc[t] = [px[t], px[t] * 1.01, px[t] * 0.99, px[t], 1e6, px[t], px[t]]
+            doc[t] = [px[t] * 0.998, px[t] * 1.01, px[t] * 0.99, px[t], 1e6, px[t], px[t]]
         out.append((d, doc))
     return out
 
@@ -66,6 +66,8 @@ def t_test_and_build():
             spx["%04d-%02d" % (y, mo)] = lvl
     doc = B.build(rows, spx, "2026-12-31")
     assert doc["now"]["corr"] is not None and doc["years"] and "correlation" in doc["read"]
+    nd = doc["night_day"]
+    assert nd["months"] and set(nd["periods"]) <= {"early", "late"} and len(doc["rows"][-1]) == len(B.COLS), nd["periods"]
     assert doc["now"]["illiq"] is not None and doc["now"]["hl"] is not None and len(doc["years"][-1]) == 5 and "illiq" in doc["test"]
     assert doc["test"]["corr"]["verdict"] in ("no edge", "warned in both periods")
 

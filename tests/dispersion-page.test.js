@@ -22,6 +22,9 @@ const DOC = {
 test('tiles, both lines and the years, newest first', () => {
   const t = W.tiles(DOC); assert.match(t, /0\.21/); assert.match(t, /rank 33/); assert.match(t, /0\.42 bp/); assert.match(t, /0\.95x its past year/);
   assert.match(W.lineSvg(DOC.rows, 'illiq', 900, { lo: 0, unit: ' bp' }), /data-dp-line='illiq'/);
+  const ND = { months: Array.from({ length: 60 }, (_, i) => ['20' + String(10 + Math.floor(i / 12)) + '-' + String(1 + i % 12).padStart(2, '0'), 1 + i / 20, 1 - i / 200]), periods: { early: { night: 8, day: -2, all: 6 }, late: { night: 9, day: 3, all: 12 } }, verdict: 'nights beat days in both periods' };
+  assert.equal((W.nightSvg(ND, 900).match(/data-dp-nd=/g) || []).length, 2);
+  assert.match(W.nightHtml(Object.assign({}, DOC, { night_day: ND })), /nights beat days in both periods/);
   assert.match(W.lineSvg(DOC.rows, 'corr', 900, { lo: 0 }), /data-dp-line='corr'/);
   assert.match(W.lineSvg(DOC.rows, 'disp21', 900, { lo: 0, pct: 1 }), /data-dp-line='disp21'/);
   const y = W.yearsHtml(DOC); assert.ok(y.indexOf("data-dp-y='2026'") < y.indexOf("data-dp-y='2024'")); assert.match(y, /-0\.13/);
@@ -33,7 +36,7 @@ test('the test says plainly what held', () => {
 
 test('the page and GO command are wired', () => {
   assert.match(PAGE, /<meta name="jh-primary-engine" content="justhodl-dispersion">/);
-  for (const id of ['s-corr', 's-disp', 's-liq', 's-years', 's-test', 's-method']) assert.ok(PAGE.includes('id="' + id + '"'), id);
+  for (const id of ['s-corr', 's-disp', 's-liq', 's-night', 's-years', 's-test', 's-method']) assert.ok(PAGE.includes('id="' + id + '"'), id);
   assert.ok(PAGE.indexOf('jh-dispersion.js') < PAGE.indexOf('jh-nav-drawer.js'));
   assert.match(PAGE, /personal use/);
   assert.match(GO, /id: "DISP"[^\n]*href: "\/dispersion\.html"/);

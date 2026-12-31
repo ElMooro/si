@@ -1,4 +1,4 @@
-/* jh-dispersion.js 1.1.1 - Dispersion and correlation monitor page (dispersion.html): S&P 500 members' average correlation and return
+/* jh-dispersion.js 1.2.0 - Dispersion and correlation monitor page (dispersion.html): S&P 500 members' average correlation and return
    spread every day since 1998, year by year and tested. Reads /data/dispersion.json from justhodl-dispersion (counted from the private
    Sharadar bank; statistics only). 2026-12-31. jh-reskin-skip */
 (function (root) {
@@ -42,7 +42,40 @@
     s += "<circle cx='" + X(tt(l[0])).toFixed(1) + "' cy='" + Y(l[1]).toFixed(1) + "' r='3.4' fill='" + (opt.color || "#2fbf71") + "' data-tip='" + esc(dt(l[0]) + ": " + (opt.pct ? l[1].toFixed(1) + "%" : l[1].toFixed(2) + (opt.unit || ""))) + "'/>";
     return s + "</svg>";
   }
-  var doc_cols = ["day", "n", "corr", "disp21", "disp1", "ew", "illiq", "hl"];
+  var doc_cols = ["day", "n", "corr", "disp21", "disp1", "ew", "illiq", "hl", "on", "id"];
+
+  function nightSvg(nd, w) {
+    var ms = (nd && nd.months) || [];
+    if (ms.length < 24) return "<p class='mut'>Too few months.</p>";
+    w = w || 900;
+    var H = 260, L = 48, R = 12, T = 12, B = 26;
+    var vals = []; ms.forEach(function (m) { vals.push(m[1], m[2]); });
+    var lo = Math.log(Math.min.apply(null, vals) * 0.9), hi = Math.log(Math.max.apply(null, vals) * 1.1);
+    var X = function (i) { return L + (w - L - R) * i / (ms.length - 1); }, Y = function (v) { return T + (H - T - B) * (1 - (Math.log(v) - lo) / ((hi - lo) || 1)); };
+    var s = "<svg class='dp-svg' viewBox='0 0 " + w + " " + H + "' role='img' aria-label='night and day'>";
+    [0.25, 0.5, 1, 2, 4, 8, 16, 32, 64].forEach(function (g) { if (Math.log(g) < lo || Math.log(g) > hi) return; s += "<line x1='" + L + "' x2='" + (w - R) + "' y1='" + Y(g).toFixed(1) + "' y2='" + Y(g).toFixed(1) + "' stroke='#1f232c'/><text x='" + (L - 5) + "' y='" + (Y(g) + 4).toFixed(1) + "' text-anchor='end' class='ax'>$" + g + "</text>"; });
+    ms.forEach(function (m, i) { if (m[0].slice(5) === "01" && +m[0].slice(0, 4) % 4 === 0) s += "<text x='" + X(i).toFixed(1) + "' y='" + (H - 7) + "' class='ax'>" + m[0].slice(0, 4) + "</text>"; });
+    [[1, "#4da3ff", "night"], [2, "#ff8a5c", "day"]].forEach(function (c) {
+      s += "<path data-dp-nd='" + c[2] + "' d='" + ms.map(function (m, i) { return (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(m[c[0]]).toFixed(1); }).join("") + "' fill='none' stroke='" + c[1] + "' stroke-width='1.5'/>";
+      var l = ms[ms.length - 1];
+      s += "<circle cx='" + X(ms.length - 1).toFixed(1) + "' cy='" + Y(l[c[0]]).toFixed(1) + "' r='3.4' fill='" + c[1] + "' data-tip='" + esc((c[2] === "night" ? "Held only overnight" : "Held only by day") + ": $1 became $" + l[c[0]].toFixed(2)) + "'/>";
+    });
+    return s + "</svg>";
+  }
+
+  function nightHtml(doc) {
+    var nd = doc.night_day; if (!nd || !nd.periods) return "<p class='mut'>Night and day returns come with the next full count.</p>";
+    var p = nd.periods, e = p.early || {}, l = p.late || {};
+    function pc(v) { return v == null ? "–" : (v > 0 ? "+" : "") + v.toFixed(1) + "%"; }
+    var last = (nd.months || [])[(nd.months || []).length - 1] || [];
+    var h = "<p class='dp-note' style='font-size:13px;color:var(--tx)'>$1 in the average S&amp;P 500 member held only overnight (bought at the close, sold at the next open) became <b>$" + (last[1] == null ? "–" : last[1].toFixed(2)) + "</b> since 1998; held only by day (bought at the open, sold at the close) it became <b>$" + (last[2] == null ? "–" : last[2].toFixed(2)) + "</b>. Before costs: trading twice a day would cost more than either earns. Verdict: " + esc(nd.verdict || "–") + ".</p>";
+    h += "<div class='dp-key'><span><i style='background:#4da3ff'></i>Held only overnight</span><span><i style='background:#ff8a5c'></i>Held only by day</span></div>";
+    h += "<table class='dp-t' data-jh-own-order='1' data-jh-nosort='1' style='margin-top:10px'><thead><tr><th class='l'>Return a year, equal weight</th><th>1998 to 2010</th><th>2011 on</th></tr></thead><tbody>" +
+      "<tr data-dp-ndr='all'><th class='l'>Held all the time</th><td>" + pc(e.all) + "</td><td>" + pc(l.all) + "</td></tr>" +
+      "<tr data-dp-ndr='night'><th class='l'>Only overnight (close to open, dividends in)</th><td>" + pc(e.night) + "</td><td>" + pc(l.night) + "</td></tr>" +
+      "<tr data-dp-ndr='day'><th class='l'>Only by day (open to close)</th><td>" + pc(e.day) + "</td><td>" + pc(l.day) + "</td></tr></tbody></table>";
+    return h;
+  }
 
   function yearsHtml(doc) {
     var ys = (doc.years || []).slice().reverse();
@@ -89,13 +122,14 @@
       $("dp-disp").innerHTML = lineSvg(j.rows || [], "disp21", wd("dp-disp"), { lo: 0, pct: 1, color: "#f0b429" });
       if ($("dp-illiq")) $("dp-illiq").innerHTML = lineSvg(j.rows || [], "illiq", wd("dp-illiq"), { lo: 0, color: "#4da3ff", unit: " bp" });
       if ($("dp-hl")) $("dp-hl").innerHTML = lineSvg(j.rows || [], "hl", wd("dp-hl"), { lo: 0, color: "#ff8a5c", unit: " bp" });
+      if ($("dp-night")) $("dp-night").innerHTML = nightSvg(j.night_day, wd("dp-night")) + nightHtml(j);
       $("dp-years").innerHTML = yearsHtml(j);
       $("dp-test").innerHTML = testHtml(j);
       d.body.setAttribute("data-dp-ready", "1");
     }).catch(function (e) { d.body.setAttribute("data-dp-ready", "error"); $("dp-status").textContent = "Could not read the dispersion monitor (" + (e && e.message || e) + ")."; });
   }
 
-  var api = { mount: mount, tiles: tiles, lineSvg: lineSvg, yearsHtml: yearsHtml, testHtml: testHtml };
+  var api = { mount: mount, tiles: tiles, lineSvg: lineSvg, yearsHtml: yearsHtml, testHtml: testHtml, nightSvg: nightSvg, nightHtml: nightHtml };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.JHDispersion = api;
 })(typeof window !== "undefined" ? window : globalThis);

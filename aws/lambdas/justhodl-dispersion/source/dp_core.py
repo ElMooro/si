@@ -10,7 +10,7 @@ from collections import deque
 
 WIN = 63           # three months of trading days for the correlation
 DWIN = 21          # one month for the spread of returns
-COLS = ["day", "n", "corr", "disp21", "disp1", "ew", "illiq", "hl"]
+COLS = ["day", "n", "corr", "disp21", "disp1", "ew", "illiq", "hl", "on", "id"]
 K = 3 - 2 * math.sqrt(2)
 SPLIT = "2011-01"
 AHEAD = 6          # months
@@ -35,10 +35,10 @@ def count(day_docs, members):
     hl_prev, amq, hlq = {}, {}, deque(maxlen=DWIN)
     for d, doc in day_docs:
         if not doc:
-            rows.append([d, 0, None, None, None, None])
+            rows.append([d, 0] + [None] * (len(COLS) - 2))
             continue
         m = members.get(d) or frozenset()
-        today = []
+        today, ons, ids = [], [], []
         for t in m:
             v = doc.get(t)
             ca = v[5] if v and len(v) > 5 else None
@@ -69,6 +69,12 @@ def count(day_docs, members):
             if len(s[3]) > DWIN:
                 s[4] -= s[3].popleft()
             today.append(r)
+            o, c = (v[0], v[3]) if len(v) > 3 else (None, None)
+            if isinstance(o, (int, float)) and isinstance(c, (int, float)) and o > 0 and c > 0:
+                dr = c / o - 1
+                if abs(dr) < 0.5:
+                    ids.append(dr)
+                    ons.append((1 + r) / (1 + dr) - 1)        # overnight, dividends included: the day's total return less the open-to-close move
             dv = (v[3] * v[4]) if isinstance(v[3], (int, float)) and isinstance(v[4], (int, float)) and v[3] > 0 and v[4] > 0 else 0
             if dv > 0:
                 a = amq.get(t)
@@ -126,7 +132,8 @@ def count(day_docs, members):
         hv = [x for x in hlq if x is not None]
         hl = round(1e4 * statistics.fmean(hv), 2) if len(hv) >= 15 else None            # estimated bid-ask spread, basis points, 21-day average
         rows.append([d, len(sig), corr, round(100 * d21, 3) if d21 is not None else None, round(100 * d1, 3) if d1 is not None else None,
-                     round(100 * ew, 4) if ew is not None else None, illiq, hl])
+                     round(100 * ew, 4) if ew is not None else None, illiq, hl,
+                     round(100 * statistics.fmean(ons), 4) if len(ons) >= 100 else None, round(100 * statistics.fmean(ids), 4) if len(ids) >= 100 else None])
     return rows
 
 
@@ -235,6 +242,41 @@ def read_line(rows, test):
     return s
 
 
+def night_day(rows, split="2011"):
+    """equal-weight S&P 500 members: growth of $1 held only overnight (close to next open, dividends in) and only by day (open to close),
+    by month; and the yearly return of each before and since `split`, against holding all the time."""
+    i_on, i_id, i_ew = COLS.index("on"), COLS.index("id"), COLS.index("ew")
+    months, cur = [], None
+    acc = {"early": [0.0, 0.0, 0.0, 0], "late": [0.0, 0.0, 0.0, 0]}
+    g_on = g_id = 1.0
+    for r in rows:
+        if len(r) <= i_id or r[i_on] is None or r[i_id] is None or r[i_ew] is None:
+            continue
+        on, dy, ew = r[i_on] / 100, r[i_id] / 100, r[i_ew] / 100
+        g_on *= 1 + on
+        g_id *= 1 + dy
+        e = acc["early" if r[0][:4] < split else "late"]
+        e[0] += math.log1p(on)
+        e[1] += math.log1p(dy)
+        e[2] += math.log1p(ew)
+        e[3] += 1
+        mo = r[0][:7]
+        if cur != mo:
+            months.append([mo, None, None])
+            cur = mo
+        months[-1][1], months[-1][2] = round(g_on, 4), round(g_id, 4)
+    per = {}
+    for k, e in acc.items():
+        if e[3] >= 250:
+            yrs = e[3] / 252
+            per[k] = {"days": e[3], "night": round(100 * (math.exp(e[0] / yrs) - 1), 2), "day": round(100 * (math.exp(e[1] / yrs) - 1), 2),
+                      "all": round(100 * (math.exp(e[2] / yrs) - 1), 2)}
+    held = None
+    if "early" in per and "late" in per:
+        held = "nights beat days in both periods" if all(per[k]["night"] > per[k]["day"] for k in per) else ("days beat nights in both periods" if all(per[k]["day"] > per[k]["night"] for k in per) else "no steady side")
+    return {"months": months, "periods": per, "verdict": held, "split": split}
+
+
 def build(rows, spx, today):
     rows = [r for r in rows if r[1]]
     test = warn_test(rows, spx)
@@ -248,4 +290,4 @@ def build(rows, spx, today):
                     "illiq_pct": pct_so_far(vs_past_year(month_end(rows, "illiq"))).get(last[0][:7]),
                     "hl_pct": pct_so_far(vs_past_year(month_end(rows, "hl"))).get(last[0][:7])} if last else None,
             "corr_pct": [[m, v] for m, v in sorted(pc.items())], "disp_pct": [[m, v] for m, v in sorted(pd.items())],
-            "years": years(rows), "test": test, "read": read_line(rows, test)}
+            "years": years(rows), "test": test, "night_day": night_day(rows), "read": read_line(rows, test)}
