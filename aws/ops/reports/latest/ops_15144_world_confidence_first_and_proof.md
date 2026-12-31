@@ -1,0 +1,80 @@
+- `05:01:45` not deployed yet (ResourceNotFoundException)
+- `05:02:05` not deployed yet (ResourceNotFoundException)
+**Status:** success  
+**Duration:** 2347.0s  
+**Finished:** 2026-12-31T05:40:52+00:00  
+
+## Log
+- `05:02:25` not deployed yet (ResourceNotFoundException)
+- `05:02:45` not deployed yet (ResourceNotFoundException)
+- `05:03:06` not deployed yet (ResourceNotFoundException)
+- `05:03:26` not deployed yet (ResourceNotFoundException)
+- `05:03:46` not deployed yet (ResourceNotFoundException)
+- `05:04:06` not deployed yet (ResourceNotFoundException)
+- `05:04:26` not deployed yet (ResourceNotFoundException)
+- `05:04:46` not deployed yet (ResourceNotFoundException)
+- `05:05:06` not deployed yet (ResourceNotFoundException)
+- `05:05:26` not deployed yet (ResourceNotFoundException)
+- `05:05:46` not deployed yet (ResourceNotFoundException)
+- `05:06:06` not deployed yet (ResourceNotFoundException)
+- `05:06:26` not deployed yet (ResourceNotFoundException)
+- `05:06:46` not deployed yet (ResourceNotFoundException)
+- `05:07:07` not deployed yet (ResourceNotFoundException)
+- `05:07:27` not deployed yet (ResourceNotFoundException)
+- `05:07:47` not deployed yet (ResourceNotFoundException)
+- `05:08:11` log: countries 39, stock indexes 28, 4 s
+- `05:08:11` log: wrote 45526 bytes; US consumer confidence ranks 2 of 100 in its own history since 2001, business confidence 69. The middle country's consumers rank 29; 38% of countries are in their gloomiest fifth. Gloomiest: Australia (0); most cheerful: Mexico (86).
+- `05:08:11` log: REPORT RequestId: 294f2b2e-96c7-4ad1-a377-5eca08bc77d4	Duration: 4094.32 ms	Billed Duration: 4214 ms	Memory Size: 1024 MB	Max Memory Used: 152 MB	Init Duration: 119.31 ms	
+- `05:08:11` run in 4 s: {"engine": "justhodl-world-confidence", "version": "1.0.0", "at": "2026-12-31T05:08:08+00:00", "stamp": "ae9b22e2c994e9ca", "doc_bytes": 45526, "newest": "2026-11", "elapsed_seconds": 4.1, "ok": true}
+- `05:08:11` read: US consumer confidence ranks 2 of 100 in its own history since 2001, business confidence 69. The middle country's consumers rank 29; 38% of countries are in their gloomiest fifth. Gloomiest: Australia (0); most cheerful: Mexico (86).
+- `05:08:11` newest 2026-11 counts {'countries': 39, 'consumer': 38, 'business': 36, 'with_stock': 23}
+- `05:08:11` row {"c": "USA", "n": "United States", "cons": {"m": "2026-11", "v": 55.41, "pct": 2, "c3": -0.22, "c12": 0.54, "pct_1y": 2, "low": 48.2, "high": 111.68}, "bus": {"m": "2026-11", "v": 10.8, "pct": 69, "c3": 1.6, "c12": 14.4, "pct_1y": 15, "low": -35.2, "high": 27.9}, "gap": 67, "stock12": 7.14}
+- `05:08:11` row {"c": "MEX", "n": "Mexico", "cons": {"m": "2026-10", "v": 44.97, "pct": 86, "c3": -0.03, "c12": -0.6, "pct_1y": 88, "low": 28.63, "high": 48.9}, "bus": {"m": "2026-11", "v": 96.26, "pct": 23, "c3": 0.6, "c12": -0.6, "pct_1y": 27, "low": 67.5, "high": 118.8}, "gap": -63, "stock12": 10.19}
+- `05:08:11` row {"c": "HUN", "n": "Hungary", "cons": {"m": "2026-11", "v": -5.1, "pct": 85, "c3": -1.9, "c12": 19.2, "pct_1y": 41, "low": -57.5, "high": 6.3}, "bus": {"m": "2026-11", "v": -5.6, "pct": 40, "c3": 2.5, "c12": 5.8, "pct_1y": 12, "low": -35.0, "high": 17.0}, "gap": -45, "stock12": null}
+- `05:08:11` row {"c": "IDN", "n": "Indonesia", "cons": {"m": "2026-10", "v": 19.9, "pct": 73, "c3": 3.1, "c12": -1.3, "pct_1y": 78, "low": -41.85, "high": 28.9}, "bus": null, "gap": null, "stock12": -40.42}
+- `05:08:11` world [['2026-09', 37, 51, 32], ['2026-10', 25, 45, 41], ['2026-11', 29, 48, 38]]
+- `05:08:11` test {"early": {"from": "2006-12", "to": "2015-12", "n": 104, "gloomy": 1.71, "cheerful": 0.84, "gloomy_beat": 54, "per_month": 10.0, "gap": 0.87}, "late": {"from": "2016-01", "to": "2025-11", "n": 113, "gloomy": 11.4, "cheerful": 5.83, "gloomy_beat": 64, "per_month": 11.8, "gap": 5.57}, "verdict": "no edge", "rule": {"low": 20, "high": 80, "ahead": 12, "split": "2016-01"}}
+- `05:08:11` ✅ world confidence read back: 39 countries, 276 world months, newest 2026-11
+- `05:08:11` installing playwright
+- `05:08:58` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:09:54` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:10:49` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:11:44` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:12:40` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:13:35` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:14:31` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:15:26` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:16:22` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:17:17` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:18:12` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:19:08` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:20:03` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:20:58` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:21:54` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:22:49` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:23:45` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:24:40` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:25:35` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:26:31` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:27:26` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:28:22` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:29:17` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:30:12` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:31:08` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:32:03` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:32:58` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:33:54` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:34:49` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:35:45` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:36:40` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:37:35` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:38:31` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:39:26` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:40:22` desktop: not there yet (Page not found · JustHodl.AI, )
+- `05:40:47` desktop {"rows":39,"first":"USA","line":2,"world":276,"test":2,"x":0,"tiles":"US consumers, Nov 20262 of 100a year ago 2; reading 55.41US business69 of 100a year ago 15Middle country's consumers29 of 100business 48In their gloomiest fifth38%of countries, consumersCountries3938 consumer and 36 business surveys","read":"US consumer confidence ranks 2 of 100 in its own history since 2001, business confidence 69. The middle country's consumers rank 29; 38% of countries are in their gloomiest fifth. Gloomiest: Australia (0); most cheerful: Mexico (86).","status":"OECD surveys to Nov 2026 · 39 countries · built 2026-12-31 05:08 UTC","nan":false,"wide":0}
+- `05:40:47` ✅ desktop: 39 countries, 276 world months
+- `05:40:48` ✅ desktop: Mexico pressed (MEX | Mexico: confidence ranked in its own history so far (0 gloomiest, 100 most cheerful) | 2)
+- `05:40:51` phone {"rows":39,"first":"USA","line":2,"world":276,"test":2,"x":0,"tiles":"US consumers, Nov 20262 of 100a year ago 2; reading 55.41US business69 of 100a year ago 15Middle country's consumers29 of 100business 48In their gloomiest fifth38%of countries, consumersCountries3938 consumer and 36 business surveys","read":"§6US consumer confidence ranks 2 of 100 in its own history since 2001, business confidence 69. The middle country's consumers rank 29; 38% of countries are in their gloomiest fifth. Gloomiest: Australia (0); most cheerful: Mexico (86).","status":"OECD surveys to Nov 2026 · 39 countries · built 2026-12-31 05:08 UTC","nan":false,"wide":0}
+- `05:40:51` ✅ phone: 39 countries, 276 world months
+- `05:40:52` ✅ phone: Mexico pressed (MEX | §2Mexico: confidence ranked in its own history so far (0 gloomiest, 100 most cheerful) | 2)
+- `05:40:52` ✅ world confidence live
