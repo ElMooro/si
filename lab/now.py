@@ -1,16 +1,15 @@
-import sys,os,json,time
+import sys,os,re,io,json
 sys.path[:0]=[os.getcwd()+"/scripts/new_orders",os.getcwd()+"/scripts/boom_signs",os.getcwd()+"/aws/shared"]
-import sources as X
+os.system("pip install -q xlrd")
+import store as S
 O=sys.argv[1]; os.makedirs(O,exist_ok=True)
-t=time.time(); D,st,f=X.everything(write=False)
-json.dump({"D":D,"state":st,"freq":f},open(O+"/all.json","w")); print(len(D),"series %.0f s"%(time.time()-t)); print(json.dumps(st)[:1500])
-import store as S,io,zipfile
-import numpy as np
-try:
-    z=np.load(io.BytesIO(S.s3().get_object(Bucket=X.PRIVATE,Key="watch-barometers/v1/bank.npz")["Body"].read()),allow_pickle=False)
-    d=json.loads(bytes(z["meta"]).decode()); ids=d["ids"]; tv=S.doc("data/tv-watchlists.json"); print(type(tv),list(tv)[:8] if isinstance(tv,dict) else len(tv))
-    keep={}
-    for i,s in enumerate(ids):
-        if s.split(":")[0] in("ECONOMICS","FRED") and (s.endswith(("NO","FO","NORDI","NORD","MTO","MO","CORD")) or "ORDER" in s): keep[s]={"d":[int(x) for x in z["day"][z["off"][i]:z["off"][i+1]]],"v":[float(x) for x in z["val"][z["off"][i]:z["off"][i+1]]],"m":d["m"].get(s)}
-    json.dump(keep,open(O+"/bank.json","w")); json.dump(tv,open(O+"/tv.json","w")); print(len(keep))
-except Exception as e: print("bank",str(e)[:200])
+for n,u in (("dallas","https://www.dallasfed.org/~/media/Documents/research/surveys/tmos/documents/index_sa.xls"),("rich","https://www.richmondfed.org/-/media/RichmondFedOrg/region_communities/regional_data_analysis/regional_economy/surveys_of_business_conditions/manufacturing/data/mfg_historicaldata.xlsx"),("kc","https://www.kansascityfed.org/surveys/manufacturing-survey/"),("kc2","https://www.kansascityfed.org/surveys/manufacturing-survey/data/"),("cbi","https://www.cbi.org.uk/media-centre/")):
+    try:
+        b=S.web(u,50,tries=1); open(O+"/"+n,"wb").write(b); print(n,len(b),b[:4]); 
+        if n.startswith("kc"): print(re.findall(r'href="([^"]*(?:xls|csv|hist)[^"]*)"',b.decode("utf8","replace"))[:10])
+        if n=="dallas":
+            import xlrd; w=xlrd.open_workbook(file_contents=b); s=w.sheet_by_index(0); print(s.nrows,s.row_values(0)[:12],s.row_values(s.nrows-1)[:12])
+        if n=="rich":
+            import openpyxl; s=openpyxl.load_workbook(io.BytesIO(b),read_only=True,data_only=True).worksheets[0]; r=list(s.iter_rows(values_only=True)); print(len(r),r[0][:12],r[-1][:12])
+    except Exception as e: print(n,"FAIL",str(e)[:120])
+r=S.s3().list_objects_v2(Bucket=S.BUCKET,Prefix="data/warm/regionalfed",MaxKeys=30); print([x["Key"] for x in r.get("Contents",[])][:30])
