@@ -7,7 +7,10 @@ His levels: the round numbers he watches (the VIX at 30, oil at 100, the curve a
 Moves with: his notes tie every market to the dollar, yields, Fed money, oil, fear. How closely any chart has moved with each of them
 over the last year, against its usual, and the links that broke. Asked of 27 markets (links): does a link last, and does a broken one
 come back? (Dec 29 2026. The other way round was tried first and failed: of 748 pairs of a sign of his and a market, those that led
-before 2011 led after it 48 times in 100, a coin, so there is no "what leads this chart".)"""
+before 2011 led after it 48 times in 100, a coin, so there is no "what leads this chart".)
+How it takes a fall: crises are what his notes come back to most (2008, 2020, the next one). What any chart did in every fall of 10% or more
+of the S&P 500, and whether a past of falling more or less says anything about the next one (falls_file). Dec 31 2026. Tried beside it and
+failed: what each market did after his warnings were lit, before 2011 against since, came out the same way 45 times in 100."""
 from __future__ import annotations
 
 import numpy as np
@@ -195,3 +198,74 @@ def links_file(desk, lags, split, start, day):
             continue
         rows.append({"id": x, "name": nm, "side": side, "price": price[x], "v": [None if not np.isfinite(z) else float("%.5g" % z) for z in val[x]]})
     return {"as_of": day(int(week[-1])), "weeks": [int(z) for z in week], "rows": rows, "markets": len(ASKED), "score": links(ch, week, split, start)}
+
+
+# ---- how a chart takes a fall of the S&P 500 -----------------------------------------------------------------------------------------
+CUT, LIGHT, HEAVY = .10, .8, 1.2                    # a fall counts from 10%; falling four fifths as much or less is light, a fifth more is heavy
+# the same questions asked once, on Dec 31 2026, of every US stock and fund that traded, those that are gone included (counts only)
+WIDE = {"asked": "2026-12-31", "stocks": {"early": {"n": 2, "all": 2352, "allless": 1301, "light": 768, "less": 493, "heavy": 866, "more": 453}, "late": {"n": 6, "all": 11908, "allless": 5297, "light": 2997, "less": 1909, "heavy": 5185, "more": 3526, "miss": 10.4, "same": 10.8}},
+        "funds": {"late": {"n": 5, "all": 2716, "allless": 1638, "light": 1065, "less": 925, "heavy": 506, "more": 359}}}
+
+
+def falls(v, cut=CUT):
+    """-> ([(top, low, back at a record)], the open one or None): every fall of `cut` or more between two record closes"""
+    out, k, low, inside = [], 0, 0, False
+    for i, x in enumerate(v):
+        if x >= v[k]:
+            if inside:
+                out.append((k, low, i))
+            k, inside = i, False
+        elif x <= v[k] * (1 - cut) and (not inside or x < v[low]):
+            low, inside = i, True
+    return out, ((k, low) if inside else None)
+
+
+def pull(a, s, end, n=YEAR, step=5):
+    """how far something goes when the S&P 500 goes 1%: its five-day moves against the index's over the year up to day `end`"""
+    b = end - n - step + 1
+    if b < 0:
+        return np.nan
+    x, y = np.log(s[b:end + 1]), np.log(a[b:end + 1])
+    x, y = x[step:] - x[:-step], y[step:] - y[:-step]
+    ok = np.isfinite(x) & np.isfinite(y)
+    if ok.sum() < n * .8:
+        return np.nan
+    x, y = x[ok] - x[ok].mean(), y[ok] - y[ok].mean()
+    return float((x * y).sum() / (x * x).sum())
+
+
+def guess(past, now):
+    """how hard it should take the next fall, against the S&P 500: half its middle past fall, half its last year. Two past falls or nothing."""
+    p = [z for z in past if np.isfinite(z)]
+    return (float(np.median(p)) + now) / 2 if len(p) >= 2 and np.isfinite(now) else np.nan
+
+
+def falls_file(desk, split, start, day):
+    """the public file of the panel 'How it takes a fall': the S&P 500's falls, its last year of closes and the tool's record on markets"""
+    s, days = desk.raw("spx"), desk.days
+    done, now = falls(s)
+    rec = {h: {"n": 0, "all": 0, "allless": 0, "light": 0, "less": 0, "heavy": 0, "more": 0, "rank": []} for h in ("early", "late")}
+    A_, took = {t: desk.raw(t) for t in ASKED if t != "spx"}, {}
+    for t, a in A_.items():
+        with np.errstate(all="ignore"):
+            took[t] = [np.log(a[l] / a[k]) / np.log(s[l] / s[k]) for k, l, _ in done]
+    for q, (k, l, _) in enumerate(done):
+        g = np.array([guess(took[t][:q], pull(A_[t], s, k)) for t in A_])
+        r = np.array([took[t][q] for t in A_])
+        ok = np.isfinite(g) & np.isfinite(r)
+        if days[k] < start or ok.sum() < 8:
+            continue
+        z, g, r = rec["early" if days[k] < split else "late"], g[ok], r[ok]
+        rank = lambda x: np.argsort(np.argsort(x)).astype(float)  # noqa: E731
+        z["n"] += 1
+        z["all"] += len(r)
+        z["allless"] += int((r < 1).sum())
+        z["light"] += int((g <= LIGHT).sum())
+        z["less"] += int(((g <= LIGHT) & (r < 1)).sum())
+        z["heavy"] += int((g >= HEAVY).sum())
+        z["more"] += int(((g >= HEAVY) & (r > 1)).sum())
+        z["rank"].append(round(float(np.corrcoef(rank(g), rank(r))[0, 1]), 2))
+    row = lambda k, l, b: {"top": int(days[k]), "low": int(days[l]), "back": None if b is None else int(days[b]), "fall": round(float(s[l] / s[k] - 1) * 100, 1)}  # noqa: E731
+    n = YEAR + 12
+    return {"as_of": day(int(days[-1])), "falls": [row(*f) for f in done] + ([row(*now, None)] if now else []), "off": round(float(s[-1] / np.nanmax(s) - 1) * 100, 1),
+            "spx": [[int(d), round(float(v), 2)] for d, v in zip(days[-n:], s[-n:])], "markets": len(A_), "score": rec, "wide": WIDE}

@@ -604,6 +604,9 @@ try {
     check('Then and now lays today over the past tops', Number(then) >= 7, then);
     const moves = await until(() => chartJs("(function(){var T=window.JHKhalidTools;if(!T||!T.moves)return '';if(!document.querySelector('#jhkt-then.mv'))T.moves();var c=document.querySelector('#jhkt-then.mv');return c?c.getAttribute('data-rows')||'':''})()"), 60000, 1500);
     check('What it moves with lists his readings for the symbol on the chart', Number(moves) >= 10, moves);
+    const takes = await until(() => chartJs("(function(){var T=window.JHKhalidTools;if(!T.takes)return '';if(!document.querySelector('#jhkt-then.tk'))T.takes();return (document.getElementById('jhkt-then')||{getAttribute:function(){}}).getAttribute('data-rows')||''})()"), 60000, 1500);
+    check('How it takes a fall lists the S&P 500 falls the symbol on the chart lived through', Number(takes) >= 5, takes);
+    await chartJs("(function(){window.JHKhalidTools.close();return 1})()");
     await windowShot('01k6-khalid-then');
     const levels = await until(() => chartJs("(function(){var T=window.JHKhalidTools;if(!document.querySelector('#jhkt-then.lv'))T.levels();var n=document.querySelectorAll('#jhkt-then [data-lv]').length;return n?String(n):''})()"), 60000, 1500);
     check('Your levels lists the levels from his notes', Number(levels) >= 12, levels);

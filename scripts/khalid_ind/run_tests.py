@@ -86,6 +86,20 @@ def test_moves_with():
     assert ((w + 3) % 7 == 4)[:-1].all() and w[-1] == d[-1]
 
 
+def test_takes_a_fall():
+    import tools as TT
+    v = np.array([100., 105, 94, 90, 100, 106, 100, 107, 95])
+    assert TT.falls(v) == ([(1, 3, 5)], (7, 8)) and TT.falls(v[:8]) == ([(1, 3, 5)], None)      # a dip of less than a tenth is no fall
+    rng = np.random.default_rng(3)
+    m = rng.normal(0, .01, 700)
+    s, a = np.exp(np.cumsum(m)), np.exp(np.cumsum(1.5 * m))
+    assert abs(TT.pull(a, s, 699) - 1.5) < 1e-9 and np.isnan(TT.pull(a, s, 200))
+    b = a.copy()
+    b[600:] *= 3                                    # nothing after the day is seen
+    assert TT.pull(b, s, 599) == TT.pull(a, s, 599)
+    assert abs(TT.guess([1., 3., np.nan, 2.], 1.) - 1.5) < 1e-9 and np.isnan(TT.guess([1.], 1.)) and np.isnan(TT.guess([1., 2.], np.nan))
+
+
 def test_trial():
     px = np.array([100., 99, 98, 94, 97, 100, 101, 102, 103, 104])
     y = T.outcome(px, {"of": "spx", "what": "fall5", "n": 3, "dir": 1})

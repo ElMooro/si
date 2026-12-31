@@ -1,4 +1,4 @@
-/* jh-chart-khalid-tools.js 1.1.0 (2026-12-29) - chart tools built from what Khalid's brain notes come back to, for the Khalid menu on chart.html.
+/* jh-chart-khalid-tools.js 1.2.0 (2026-12-31) - chart tools built from what Khalid's brain notes come back to, for the Khalid menu on chart.html.
    Khalid, Dec 28 2026 18:41 UTC: "you have to keep scanning my brain to read the notes to determine if there are any new indicators or
    chart tools you can build. Test them first and give them a score like you did with khalid indicators".
 
@@ -13,11 +13,14 @@
    4. What it moves with (Dec 29 2026, the daily pass over his notes): how closely the symbol on the chart has gone with the dollar, yields,
       Fed money, oil, fear and the other things his notes tie markets to, over the last year, against its usual, since 1996, and which
       links broke. Its record: does a link last another year, does a broken one come back (scripts/khalid_ind/tools.py, links).
+   5. How it takes a fall (Dec 31 2026, the daily pass): crises are what his notes come back to most. What the symbol on the chart did in
+      every fall of 10% or more of the S&P 500, how hard it should take the next one, and how often such a guess was right
+      (scripts/khalid_ind/tools.py, falls_file). The falls can be marked on the chart.
    jh-chart-khalid.js loads this file and draws the rows; nothing here changes the engine or its files.
    jh-reskin-skip: its colours carry meaning. */
 (function () {
   "use strict";
-  var VERSION = "1.1.0", KEY = "jh-khalid-shade", HIGH = 80, SPLIT = Date.UTC(2011, 0, 1) / 1000, START = Date.UTC(1996, 0, 1) / 1000;
+  var VERSION = "1.2.0", KEY = "jh-khalid-shade", HIGH = 80, SPLIT = Date.UTC(2011, 0, 1) / 1000, START = Date.UTC(1996, 0, 1) / 1000;
   var W = typeof window !== "undefined" ? window : null, D = W ? W.document : null;
   function num(x) { return typeof x === "number" && isFinite(x); }
 
@@ -123,7 +126,34 @@
     }).filter(Boolean).sort(function (a, b) { return (b.id === "spx") - (a.id === "spx") || Math.abs(b.now) - Math.abs(a.now); });
   }
 
-  var api = { version: VERSION, ranks: ranks, outcome: outcome, score: score, alike: alike, compare: compare, link: link, movers: movers };
+  /* ---- how a chart takes a fall of the S&P 500, the same rules as scripts/khalid_ind/tools.py (pull, guess) */
+  function mid(a) { var b = a.slice().sort(function (x, y) { return x - y; }), n = b.length; return n ? (b[(n - 1) >> 1] + b[n >> 1]) / 2 : null; }
+  function pull(a, s) {                              // five-day moves against the index's over the last year; a, s: closes on the same days, newest last
+    var x = [], y = [], n = s.length, i, mx = 0, my = 0, xy = 0, xx = 0;
+    for (i = Math.max(5, n - 252); i < n; i++) if (num(a[i]) && num(a[i - 5]) && a[i] > 0 && a[i - 5] > 0) { x.push(Math.log(s[i] / s[i - 5])); y.push(Math.log(a[i] / a[i - 5])); }
+    if (n < 257 || x.length < 252 * .8) return null;
+    for (i = 0; i < x.length; i++) { mx += x[i]; my += y[i]; } mx /= x.length; my /= x.length;
+    for (i = 0; i < x.length; i++) { xy += (x[i] - mx) * (y[i] - my); xx += (x[i] - mx) * (x[i] - mx); }
+    return xx ? xy / xx : null;
+  }
+  function hit(times, fall) { return (Math.exp(times * Math.log(1 - fall / 100)) - 1) * 100; }
+  /* bars: daily [{time, close}]; doc: falls.json -> {rows (newest first): own change, times the S&P's, days back to its own level}, past, pull, times} */
+  function taking(bars, doc) {
+    var day = bars.map(function (b) { return Math.floor(b.time / 86400); });
+    function at(d) { var lo = 0, hi = day.length; while (lo < hi) { var m = (lo + hi) >> 1; if (day[m] <= d) lo = m + 1; else hi = m; } return lo && d - day[lo - 1] <= 8 && bars[lo - 1].close > 0 ? lo - 1 : -1; }
+    var rows = doc.falls.map(function (f) {
+      var a = at(f.top), b = at(f.low), r = { top: f.top, low: f.low, spx: f.fall, open: f.back == null, spxback: f.back == null ? null : f.back - f.low, own: null, times: null, back: null };
+      if (a < 0 || b <= a) return r;
+      r.own = (bars[b].close / bars[a].close - 1) * 100; r.times = Math.log(bars[b].close / bars[a].close) / Math.log(1 + f.fall / 100);
+      for (var i = b; i < bars.length; i++) if (bars[i].close >= bars[a].close) { r.back = day[i] - f.low; break; }
+      return r;
+    }).reverse();
+    var past = rows.filter(function (r) { return !r.open && num(r.times); }).map(function (r) { return r.times; });
+    var p = pull(doc.spx.map(function (z) { var i = at(z[0]); return i < 0 ? null : bars[i].close; }), doc.spx.map(function (z) { return z[1]; }));
+    return { rows: rows, past: past, mid: mid(past), pull: p, times: past.length >= 2 && num(p) ? (mid(past) + p) / 2 : null };
+  }
+
+  var api = { pull: pull, hit: hit, taking: taking, version: VERSION, ranks: ranks, outcome: outcome, score: score, alike: alike, compare: compare, link: link, movers: movers };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (!W || !D) return;
   W.JHKhalidTools = api;
@@ -134,20 +164,24 @@
   function KI() { return W.JHKhalidInd; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function view() { try { return W.jhGetView ? W.jhGetView() : {}; } catch (e) { return {}; } }
+  var FELL = { id: "~falls", name: "S&P 500 falls of 10% or more", kind: "danger" }, FD = null;
+  function getFalls() { return FD ? Promise.resolve(FD) : W.fetch("/data/khalid-indicators/falls.json", { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { FD = d; return d; }); }
+  function itemOf(id) { return id === FELL.id ? FELL : id && KI() && KI().item ? KI().item(id) : null; }
   function readings(id, bars) {
+    if (id === FELL.id) return getFalls().then(function (d) { return bars.map(function (b) { var t = Math.floor(b.time / 86400); return d.falls.some(function (f) { return t > f.top && t <= f.low; }) ? 100 : 0; }); });
     return KI().file(id).then(function (f) { var m = KI().mapBars(bars, f.t); return m.map(function (j) { return j >= 0 && num(f.v[j]) ? f.v[j] : null; }); });
   }
   function wipe() { if (S.series && S.chart) { try { S.chart.removeSeries(S.series); } catch (e) {} } S = { chart: null, series: null, bars: null, id: "" }; }
   function chip(i) {
     var c = D.getElementById("jhkt-chip"); if (!i) { if (c) c.remove(); return; }
-    if (!c) { c = D.createElement("div"); c.id = "jhkt-chip"; D.body.appendChild(c); c.addEventListener("click", function (e) { e.stopPropagation(); if (e.target.closest("[data-x]")) shade(""); else KI().card(on); }); }
-    var red = i.kind === "danger", h = "<i style='background:" + (red ? "#ef5350" : "#26a69a") + "'></i><span>" + esc(i.name) + " at 80 or more</span><button type=button data-x aria-label='Stop shading'>×</button>";
+    if (!c) { c = D.createElement("div"); c.id = "jhkt-chip"; D.body.appendChild(c); c.addEventListener("click", function (e) { e.stopPropagation(); if (e.target.closest("[data-x]")) shade(""); else if (on === FELL.id) takes(); else KI().card(on); }); }
+    var red = i.kind === "danger", h = "<i style='background:" + (red ? "#ef5350" : "#26a69a") + "'></i><span>" + esc(i.name) + (i === FELL ? "" : " at 80 or more") + "</span><button type=button data-x aria-label='Stop shading'>×</button>";
     if (c.innerHTML !== h) c.innerHTML = h;
     var el = D.getElementById("chart"), r = el ? el.getBoundingClientRect() : { left: 0, top: 80, height: 400 };
     c.style.left = Math.max(6, r.left + 8) + "px"; c.style.top = Math.max(60, r.top + r.height - 66) + "px";
   }
   function paintShade() {
-    var ch = W.jhDeskChart, B = W.lastBars || [], i = on && KI() && KI().item ? KI().item(on) : null;
+    var ch = W.jhDeskChart, B = W.lastBars || [], i = itemOf(on);
     if (!on) { if (S.series) wipe(); chip(null); return; }
     if (!i || !ch || B.length < 2) return;
     chip(i);
@@ -164,7 +198,7 @@
       } catch (e) {}
     }, function () { S = { chart: null, series: null, bars: null, id: "" }; });
   }
-  function shade(id) { on = id || ""; if (id) LAST = id; try { W.localStorage.setItem(KEY, on); } catch (e) {} paintShade(); if (W.jhKhalid) W.jhKhalid.paint(); var b = D.querySelector("#khi-card [data-shade]"); if (b) b.textContent = on === b.getAttribute("data-shade") ? "Stop shading the chart" : "Shade the chart with it"; }
+  function shade(id) { on = id || ""; if (id && id !== FELL.id) LAST = id; try { W.localStorage.setItem(KEY, on); } catch (e) {} paintShade(); if (W.jhKhalid) W.jhKhalid.paint(); var b = D.querySelector("#khi-card [data-shade]"); if (b) b.textContent = on === b.getAttribute("data-shade") ? "Stop shading the chart" : "Shade the chart with it"; }
 
   /* the part of an indicator's card that belongs to the symbol on the chart */
   function here(i, box) {
@@ -302,6 +336,39 @@
     for (var i = a; i <= n; i += (n - i > 6 ? 3 : 1)) { if (!num(r[i])) { pen = false; continue; } d += (pen ? "L" : "M") + (2 + (i - a) / (n - a) * 236).toFixed(1) + " " + (18 - r[i] * 16).toFixed(1); pen = true; }
     return "<svg viewBox='0 0 240 36' width=240 height=36 role=img aria-label='Its link every year'><line x1=2 x2=238 y1=18 y2=18 stroke='rgba(134,139,153,.5)'/><path d='" + d + "' fill=none stroke='#4f8ff7' stroke-width=1.5 /></svg>";
   }
+  /* ---------------------------------------------------------------- how it takes a fall */
+  function takes() {
+    css(); closeThen();
+    var p = D.createElement("div"); p.id = "jhkt-then"; p.className = "mv tk"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "How it takes a fall");
+    p.innerHTML = "<div class=khi-top><b>How it takes a fall</b><button type=button class=khi-x aria-label=Close>×</button></div><div class=jhkt-body>Working it out…</div>";
+    D.body.appendChild(p); p.addEventListener("click", function (e) { e.stopPropagation(); if (e.target.classList.contains("khi-x")) return closeThen(); if (e.target.closest("[data-mark]")) { shade(on === FELL.id ? "" : FELL.id); drawTakes(p); } });
+    getFalls().then(function () { setTimeout(function () { drawTakes(p); }, 20); }, function () { p.querySelector(".jhkt-body").textContent = "The past falls could not be read, try again in a minute."; });
+  }
+  function mon(d) { return new Date(d * 864e5).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }); }
+  function long(d) { return d == null ? "not yet" : d < 45 ? Math.max(1, d) + (d > 1 ? " days" : " day") : d < 700 ? Math.round(d / 30.4) + " months" : (d / 365.25).toFixed(1) + " years"; }
+  function pct0(x) { return (x > .5 ? "+" : x < -.5 ? "\u2212" : "") + Math.abs(Math.round(x)) + "%"; }
+  function drawTakes(p) {
+    var v = view(), B = (W.lastBars || []).filter(function (b) { return b && num(b.close) && b.close > 0; }), body = p.querySelector(".jhkt-body"), nm = esc(v.symbol || "this symbol"), self = /^\^?(GSPC|SPX|SPY|VOO|IVV)$/.test(v.symbol || "");
+    if (v.tf !== "1d") { body.innerHTML = "<p>Switch the chart to daily bars to see how " + nm + " takes a fall of the S&P 500.</p>"; return; }
+    var r = taking(B, FD), rows = r.rows.filter(function (z) { return num(z.own); }), t = self ? null : r.times, last = r.rows[0], g = itemOf("braindanger");
+    if (!rows.length) { body.innerHTML = "<p>" + nm + " has no daily prices from any S&P 500 fall of 10% or more.</p>"; return; }
+    var worse = rows.filter(function (z) { return z.times > 1; }).length, x = function (z) { return Math.abs(z).toFixed(1); };
+    var say = self ? "The S&P 500 has fallen 10% or more " + r.rows.length + " times since 1990." : !num(t) ? nm + " needs two past falls and a year of daily prices before a guess is fair." :
+      t <= .05 ? "If the S&P 500 falls, " + nm + " should hold or rise, going by its past falls and its last year." :
+      Math.abs(t - 1) < .1 ? "If the S&P 500 falls, " + nm + " should fall about as far." : "If the S&P 500 falls, " + nm + " should fall about " + x(t) + " times as far.";
+    var Z = function (q) { return 2 + (Math.max(-100, Math.min(60, q)) + 100) / 160 * 236; }, bar = function (q, y, c) { return "<rect x=" + Math.min(Z(0), Z(q)).toFixed(1) + " y=" + y + " width=" + Math.max(1, Math.abs(Z(q) - Z(0))).toFixed(1) + " height=7 rx=1.5 fill='" + c + "'/>"; };
+    var S = FD.score, w = FD.wide || {}, pc = function (a, b) { return b ? Math.round(a / b * 100) : null; }, two2 = function (q) { return pc(q.less, q.light) + " (usual " + pc(q.allless, q.all) + ")"; };
+    body.innerHTML = "<p data-times='" + (num(t) ? t.toFixed(2) : "") + "'>" + say + (last && last.open ? " The fall that began in " + mon(last.top) + " is still open: " + Math.abs(last.spx).toFixed(1) + "% at its low, now " + Math.abs(FD.off).toFixed(1) + "% under the high." : "") + (g && g.today ? " Your danger gauge reads " + Math.round(g.today.v) + " of 100." : "") + "</p>" +
+      (num(t) ? "<div class=tk-if>" + [10, 20, 35].map(function (f) { return "<div><i>S&P 500 \u2212" + f + "%</i><b>" + pct0(hit(t, f)) + "</b></div>"; }).join("") + "</div>" : "") +
+      "<button type=button class=jhkt-b data-mark>" + (on === FELL.id ? "Stop marking the falls on the chart" : "Mark the falls on the chart") + "</button>" +
+      "<div class=jhkt-t><table><tr><th>S&P 500 fall</th><th>From its top to its low</th><th>Back to where it was, after the low</th></tr>" + r.rows.map(function (z) {
+        return "<tr data-tk='" + z.top + "'><td><b>" + mon(z.top) + "</b>" + (z.open ? " <em class=on>open</em>" : "") + "<div><i>" + long(z.low - z.top) + " down</i></div></td><td><svg viewBox='0 0 240 22' width=240 height=22 role=img aria-label='S&P 500 " + pct0(z.spx) + (self || !num(z.own) ? "" : ", " + nm + " " + pct0(z.own)) + "'>" + (self ? bar(z.spx, 7, "#ef5350") : bar(z.spx, 2, "#868b99") + (num(z.own) ? bar(z.own, 12, z.own < 0 ? "#ef5350" : "#26a69a") : "")) + "<line x1=" + Z(0).toFixed(1) + " x2=" + Z(0).toFixed(1) + " y1=0 y2=22 stroke='#868b99'/></svg><div><i>S&P 500 " + pct0(z.spx) + "</i>" + (self ? "" : num(z.own) ? " <b>" + nm + " " + pct0(z.own) + "</b>" : " <i>no prices yet</i>") + "</div></td><td><i>S&P 500 " + long(z.spxback) + "</i>" + (self || !num(z.own) ? "" : "<br><b>" + (z.own >= 0 ? "never under" : long(z.back)) + "</b>") + "</td></tr>";
+      }).join("") + "</table></div>" + (self ? "" : "<div class=khi-note>It fell harder than the S&P 500 in " + worse + " of " + rows.length + ". Past falls: " + (num(r.mid) ? r.mid.toFixed(1) : "–") + " times the S&P 500's in the middle case; last year: " + (num(r.pull) ? r.pull.toFixed(1) : "–") + ". The guess is halfway between. As of " + esc(FD.as_of) + ".</div>") +
+      "<h5>Can you go by it?</h5><div class=khi-ver><b class=v-held>" + KI().SAY.held[0] + ".</b> What should fall lightly did fall less than the S&P 500:<ul><li><b>" + FD.markets + " markets:</b> " + two2(S.early) + " times in 100 from 1996 to 2010, " + two2(S.late) + " since.</li>" +
+      (w.stocks ? "<li><b>US stocks:</b> " + two2(w.stocks.early) + " and " + two2(w.stocks.late) + ".</li>" : "") + (w.funds ? "<li><b>US funds:</b> " + two2(w.funds.late) + " since 2011.</li>" : "") + "</ul>" +
+      (w.stocks ? "How far is a rough guess: for a stock it missed by about " + Math.round(w.stocks.late.miss) + " points, hardly better than guessing the S&P 500's own fall. " : "") + "It doesn't say when a fall comes.</div>";
+    p.setAttribute("data-rows", String(rows.length));
+  }
   function paintLines() {
     var ch = W.jhDeskChart, B = W.lastBars || [], sym = String(view().symbol || "").toUpperCase();
     function off() { LS.s.forEach(function (x) { try { LS.chart.removeSeries(x); } catch (e) {} }); LS = { chart: null, bars: null, s: [] }; }
@@ -320,14 +387,14 @@
   }
   function css() {
     if (D.getElementById("jhkt2-css")) return; var s = D.createElement("style"); s.id = "jhkt2-css";
-    s.textContent = "#jhkt-then .jhkt-t{overflow-x:auto}#jhkt-then table{border-collapse:collapse;width:100%;margin-top:4px}#jhkt-then th{text-align:left;font-size:11px;font-weight:500;color:#868b99;padding:4px 8px 4px 0}#jhkt-then td{vertical-align:top;border-top:1px solid var(--line,#2a2e39);padding:7px 8px 7px 0;font-variant-numeric:tabular-nums}#jhkt-then td button{background:none;border:0;color:inherit;font:600 13px/1.3 inherit;font-weight:600;padding:0;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:#868b99;text-underline-offset:3px}#jhkt-then td i{font-style:normal;color:#868b99}#jhkt-then td em{font-style:normal;color:#868b99}#jhkt-then td em.on{color:#f0b429}#jhkt-then .v-held,#jhkt-then .v-edge{color:#26a69a}#jhkt-then .v-hint{color:#f0b429}#jhkt-then svg{max-width:none;display:block}#jhkt-then.mv td:nth-child(2) svg{display:inline-block;vertical-align:middle;margin-right:8px}@media(max-width:640px){#jhkt-then th:nth-child(3){display:none}#jhkt-then tr{display:flex;flex-wrap:wrap;border-top:1px solid var(--line,#2a2e39)}#jhkt-then td{border:0;flex:1 1 46%;box-sizing:border-box}#jhkt-then td:nth-child(3){flex:1 1 100%;padding-top:0}#jhkt-then tr:first-child{display:none}}#jhkt-then{position:fixed;z-index:100001;left:50%;top:56px;transform:translateX(-50%);width:min(860px,calc(100vw - 16px));max-height:calc(100vh - 76px);overflow:auto;box-sizing:border-box;background:var(--bg2,#1e222d);color:var(--fg,#d1d4dc);border:1px solid var(--line,#2a2e39);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.5);padding:14px 16px;font:13px/1.45 -apple-system,Segoe UI,Roboto,sans-serif}#jhkt-then p{margin:4px 0 8px}#jhkt-then h5{margin:12px 0 6px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#868b99}" +
+    s.textContent = "#jhkt-then .tk-if{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}#jhkt-then .tk-if div{flex:1 1 90px;border:1px solid var(--line,#2a2e39);border-radius:6px;padding:7px 10px}#jhkt-then .tk-if i{display:block;font-style:normal;font-size:11px;color:#868b99}#jhkt-then .tk-if b{font-size:18px;font-variant-numeric:tabular-nums}#jhkt-then .khi-ver ul{margin:4px 0;padding-left:18px}#jhkt-then .jhkt-t{overflow-x:auto}#jhkt-then table{border-collapse:collapse;width:100%;margin-top:4px}#jhkt-then th{text-align:left;font-size:11px;font-weight:500;color:#868b99;padding:4px 8px 4px 0}#jhkt-then td{vertical-align:top;border-top:1px solid var(--line,#2a2e39);padding:7px 8px 7px 0;font-variant-numeric:tabular-nums}#jhkt-then td button{background:none;border:0;color:inherit;font:600 13px/1.3 inherit;font-weight:600;padding:0;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:#868b99;text-underline-offset:3px}#jhkt-then td i{font-style:normal;color:#868b99}#jhkt-then td em{font-style:normal;color:#868b99}#jhkt-then td em.on{color:#f0b429}#jhkt-then .v-held,#jhkt-then .v-edge{color:#26a69a}#jhkt-then .v-hint{color:#f0b429}#jhkt-then svg{max-width:none;display:block}#jhkt-then.mv td:nth-child(2) svg{display:inline-block;vertical-align:middle;margin-right:8px}@media(max-width:640px){#jhkt-then th:nth-child(3){display:none}#jhkt-then tr{display:flex;flex-wrap:wrap;border-top:1px solid var(--line,#2a2e39)}#jhkt-then td{border:0;flex:1 1 46%;box-sizing:border-box}#jhkt-then td:nth-child(3){flex:1 1 100%;padding-top:0}#jhkt-then tr:first-child{display:none}}#jhkt-then{position:fixed;z-index:100001;left:50%;top:56px;transform:translateX(-50%);width:min(860px,calc(100vw - 16px));max-height:calc(100vh - 76px);overflow:auto;box-sizing:border-box;background:var(--bg2,#1e222d);color:var(--fg,#d1d4dc);border:1px solid var(--line,#2a2e39);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.5);padding:14px 16px;font:13px/1.45 -apple-system,Segoe UI,Roboto,sans-serif}#jhkt-then p{margin:4px 0 8px}#jhkt-then h5{margin:12px 0 6px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#868b99}" +
       ".jhkt-l{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.jhkt-l button{display:flex;align-items:center;gap:6px;background:none;border:1px solid var(--line,#2a2e39);border-radius:5px;color:inherit;font:inherit;padding:5px 8px;cursor:pointer}.jhkt-l button.off{opacity:.4}.jhkt-l i{width:12px;height:3px;border-radius:2px}.jhkt-l em{font-style:normal;color:#868b99;font-variant-numeric:tabular-nums}" +
       ".jhkt-b{background:none;border:1px solid #f0b429;color:#f0b429;border-radius:5px;font:inherit;padding:5px 10px;cursor:pointer;margin:0 0 6px}#jhkt-chip{position:fixed;z-index:60;display:flex;align-items:center;gap:7px;background:rgba(18,20,27,.92);color:#d1d4dc;border:1px solid #2a2e39;border-radius:5px;font:12px -apple-system,Segoe UI,Roboto,sans-serif;padding:4px 4px 4px 8px;cursor:pointer}#jhkt-chip i{width:12px;height:12px;border-radius:2px;opacity:.8}#jhkt-chip button{background:none;border:0;color:inherit;font-size:16px;line-height:1;cursor:pointer;padding:2px 6px}";
     (D.head || D.documentElement).appendChild(s);
   }
   function menuHtml() {
-    var i = on && KI() && KI().item ? KI().item(on) : null;
-    return "<div class=lab>Chart tools from your notes</div><div class=row><button type=button class='go' data-ktool=moves title='How closely the symbol on the chart goes with the dollar, yields, Fed money, oil and fear, and which links broke'>What it moves with: dollar, yields, Fed money</button></div><div class=row><button type=button class='go' data-ktool=then title='Today laid over 2000, 2007, 2020 and the other big tops'>Then and now: today against past tops</button></div>" +
+    var i = itemOf(on);
+    return "<div class=lab>Chart tools from your notes</div><div class=row><button type=button class='go' data-ktool=takes title='What the symbol on the chart did in every S&P 500 fall of 10% or more, and how hard it should take the next one'>How it takes a fall: 1998, 2008, 2020 and the rest</button></div><div class=row><button type=button class='go' data-ktool=moves title='How closely the symbol on the chart goes with the dollar, yields, Fed money, oil and fear, and which links broke'>What it moves with: dollar, yields, Fed money</button></div><div class=row><button type=button class='go' data-ktool=then title='Today laid over 2000, 2007, 2020 and the other big tops'>Then and now: today against past tops</button></div>" +
       "<div class=row><button type=button class='go' data-ktool=levels title='The VIX at 30, the 10-year at 5%, the curve at zero and the other numbers your notes watch'>Your levels: where each one stands</button></div>" +
       "<div class=row><button type=button class='go" + (i ? " on" : "") + "' data-ktool=shade title='Paints the chart wherever one of your indicators stood at 80 or more. Open any indicator with its i to shade with that one.'>" + (i ? "✓ Shading: " + esc(i.name) : "Shade the chart with an indicator") + "</button></div>";
   }
@@ -336,9 +403,10 @@
     if (b.getAttribute("data-ktool") === "then") { then(); return "then"; }
     if (b.getAttribute("data-ktool") === "levels") { levels(); return "then"; }
     if (b.getAttribute("data-ktool") === "moves") { moves(); return "then"; }
+    if (b.getAttribute("data-ktool") === "takes") { takes(); return "then"; }
     shade(on ? "" : LAST || "braindanger"); return "shade";
   }
-  Object.assign(api, { menuHtml: menuHtml, press: press, here: here, shade: shade, then: then, levels: levels, moves: moves, again: function (id) { if (id === on) { wipe(); paintShade(); } }, close: closeThen, css: css, state: function () { return { on: on, drawn: !!S.series, days: S.n || 0, lines: LS.s.length }; } });
+  Object.assign(api, { menuHtml: menuHtml, press: press, here: here, shade: shade, then: then, levels: levels, moves: moves, takes: takes, again: function (id) { if (id === on) { wipe(); paintShade(); } }, close: closeThen, css: css, state: function () { return { on: on, drawn: !!S.series, days: S.n || 0, lines: LS.s.length }; } });
   css();
   D.addEventListener("keydown", function (e) { if (e.key === "Escape") closeThen(); });
   D.addEventListener("click", function (e) { var p = D.getElementById("jhkt-then"); if (p && !p.contains(e.target) && !(e.target.closest && e.target.closest("[data-ktool],#khi-card"))) closeThen(); });

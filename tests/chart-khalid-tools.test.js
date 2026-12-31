@@ -74,3 +74,24 @@ test('the panel says how it was tested, and what it does not say', () => {
   ['data-ktool=moves', '/data/khalid-indicators/links.json', 'It says what moves together, not what moves first', 'Switch the chart to daily bars'].forEach((w) => assert.ok(s.includes(w), w));
   assert.ok(read('scripts/khalid_ind/build.py').includes('files["links"]'));
 });
+
+test('how it takes a fall: a name that falls twice as far, one that rises, and one too young to guess', () => {
+  const d0 = 14000, n = 1600, r = rng(4), spx = [], twice = [], anti = []; let s = 100, a = 50, b = 20;
+  const slope = (i) => (i > 300 && i <= 340 ? -0.006 : i > 700 && i <= 760 ? -0.005 : 0.0009);
+  for (let i = 0; i < n; i++) { const m = slope(i) + (r() - 0.5) * 0.004; s *= Math.exp(m); a *= Math.exp(2 * m); b *= Math.exp(-0.5 * m); spx.push(s); twice.push(a); anti.push(b); }
+  const bars = (v) => v.map((c, i) => ({ time: (d0 + i) * DAY + 3600, close: c }));
+  const fall = (k, l, back) => ({ top: d0 + k, low: d0 + l, back: back && d0 + back, fall: (spx[l] / spx[k] - 1) * 100 });
+  const doc = { falls: [fall(300, 340, 560), fall(700, 760, 1100), fall(1500, 1510, null)], spx: spx.slice(-264).map((v, i) => [d0 + n - 264 + i, v]) };
+  const x = T.taking(bars(twice), doc), y = T.taking(bars(anti), doc), z = T.taking(bars(twice).slice(-1000), doc);
+  assert.strictEqual(x.rows.length, 3); assert.ok(x.rows[0].open && x.rows[2].top === d0 + 300);                       // newest first
+  assert.strictEqual(x.past.length, 2); assert.ok(Math.abs(x.times - 2) < 1e-6 && Math.abs(x.pull - 2) < 1e-6);        // the open fall is not a past one
+  assert.ok(Math.abs(y.times + 0.5) < 1e-6 && y.rows[1].own > 0 && y.rows[1].back === 0);
+  assert.ok(z.past.length === 1 && z.times === null && z.rows[2].own === null);
+  assert.ok(Math.abs(T.hit(2, 20) + 36) < 1e-9 && Math.abs(T.hit(0, 20)) < 1e-9);
+});
+
+test('the fall panel shows its record beside the usual, and says what it cannot do', () => {
+  const s = read('jh-chart-khalid-tools.js'), py = read('scripts/khalid_ind/tools.py');
+  ['data-ktool=takes', '/data/khalid-indicators/falls.json', "It doesn't say when a fall comes", 'hardly better than guessing'].forEach((w) => assert.ok(s.includes(w), w));
+  assert.ok(read('scripts/khalid_ind/build.py').includes('files["falls"]') && py.includes('def falls_file'));
+});

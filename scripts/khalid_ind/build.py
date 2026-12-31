@@ -360,6 +360,8 @@ def main(argv):
     files["levels"] = {"as_of": Q.ds(today), "usual": {"up": round(float(np.nanmean(y[0])), 2), "fall": round(float(np.nanmean(y[1])) * 100, 1)}, "rows": lev}
     files["links"] = TT.links_file(D, {"chf": 1, "krw": 1, "aud": 1}, Q.dn(T.SPLIT), Q.dn(T.START), Q.ds)
     log("moves with: %d readings, %d weeks, as of %s, record %s" % (len(files["links"]["rows"]), len(files["links"]["weeks"]), files["links"]["as_of"], files["links"]["score"]))
+    files["falls"] = TT.falls_file(D, Q.dn(T.SPLIT), Q.dn(T.START), Q.ds)
+    log("takes a fall: %d falls, off its high %s%%, record %s" % (len(files["falls"]["falls"]), files["falls"]["off"], files["falls"]["score"]))
     log("tops: " + ", ".join("%s %s%%" % (Q.ds(t["day"]), t["fall"]) for t in files["tops"]["tops"]))
     if not dry:
         for key, f in files.items():
