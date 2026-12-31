@@ -1,0 +1,60 @@
+- `17:34:26` not deployed yet (ResourceNotFoundException)
+- `17:34:46` not deployed yet (ResourceNotFoundException)
+**Status:** success  
+**Duration:** 873.1s  
+**Finished:** 2026-12-31T17:48:58+00:00  
+
+## Log
+- `17:35:06` not deployed yet (ResourceNotFoundException)
+- `17:35:26` not deployed yet (ResourceNotFoundException)
+- `17:35:47` not deployed yet (ResourceNotFoundException)
+- `17:36:07` not deployed yet (ResourceNotFoundException)
+- `17:36:27` not deployed yet (ResourceNotFoundException)
+- `17:36:47` not deployed yet (ResourceNotFoundException)
+- `17:37:07` not deployed yet (ResourceNotFoundException)
+- `17:37:27` not deployed yet (ResourceNotFoundException)
+- `17:37:47` not deployed yet (ResourceNotFoundException)
+- `17:38:07` not deployed yet (ResourceNotFoundException)
+- `17:38:27` not deployed yet (ResourceNotFoundException)
+- `17:38:47` not deployed yet (ResourceNotFoundException)
+- `17:39:08` not deployed yet (ResourceNotFoundException)
+- `17:39:28` not deployed yet (ResourceNotFoundException)
+- `17:39:48` not deployed yet (ResourceNotFoundException)
+- `17:40:08` not deployed yet (ResourceNotFoundException)
+- `17:40:28` not deployed yet (ResourceNotFoundException)
+- `17:40:48` not deployed yet (ResourceNotFoundException)
+- `17:41:08` not deployed yet (ResourceNotFoundException)
+- `17:41:28` not deployed yet (ResourceNotFoundException)
+- `17:41:48` not deployed yet (ResourceNotFoundException)
+- `17:42:08` not deployed yet (ResourceNotFoundException)
+- `17:42:28` not deployed yet (ResourceNotFoundException)
+- `17:42:48` not deployed yet (ResourceNotFoundException)
+- `17:43:09` not deployed yet (ResourceNotFoundException)
+- `17:43:29` not deployed yet (ResourceNotFoundException)
+- `17:43:49` not deployed yet (ResourceNotFoundException)
+- `17:44:09` not deployed yet (ResourceNotFoundException)
+- `17:44:29` not deployed yet (ResourceNotFoundException)
+- `17:44:49` not deployed yet (ResourceNotFoundException)
+- `17:45:09` not deployed yet (ResourceNotFoundException)
+- `17:45:29` not deployed yet (ResourceNotFoundException)
+- `17:45:49` not deployed yet (ResourceNotFoundException)
+- `17:46:09` not deployed yet (ResourceNotFoundException)
+- `17:46:29` not deployed yet (ResourceNotFoundException)
+- `17:46:49` not deployed yet (ResourceNotFoundException)
+- `17:47:10` not deployed yet (ResourceNotFoundException)
+- `17:47:30` not deployed yet (ResourceNotFoundException)
+- `17:48:43` log: funds 1637, stocks 494, drift 140, 52 s; Over the three years to 2026-12 the S&P 500 fund behaved like US large growth 54%, US large value 43% (fit 100%). Across the 140 most traded funds, a mix fitted on three years explained a median 85% of the next year's monthly moves (91% within the fitted year
+- `17:48:43` log: wrote 63920 bytes
+- `17:48:43` log: REPORT RequestId: 05c16ee7-fef4-4f34-8ef3-6837caa5705b	Duration: 52746.09 ms	Billed Duration: 52848 ms	Memory Size: 3008 MB	Max Memory Used: 918 MB	Init Duration: 100.97 ms	
+- `17:48:43` run in 53 s: {"engine": "justhodl-fund-style", "version": "1.0.0", "at": "2026-12-31T17:47:50+00:00", "stamp": "2026-12-23|1.0.0", "doc_bytes": 63920, "month": "2026-12", "elapsed_seconds": 52.4, "ok": true}
+- `17:48:43` read: Over the three years to 2026-12 the S&P 500 fund behaved like US large growth 54%, US large value 43% (fit 100%). Across the 140 most traded funds, a mix fitted on three years explained a median 85% of the next year's monthly moves (91% within the fitted years).
+- `17:48:43` counts {'funds': 1637, 'stocks': 494} test {"funds": 140, "fit_in": 0.913, "next_year": 0.853, "held_80": 53, "fitted_to": "2025-12", "checked_to": "2026-12"}
+- `17:48:43` ✅ fund style read back: {'funds': 1637, 'stocks': 494}
+- `17:48:43` installing playwright
+- `17:48:57` desktop {"rows":60,"first":"SPY","one":true,"drift":28,"tiles":"S&P 500 fund, fit100%US large growth 54%, US large value 43%Funds fitted1637and 494 S&P 500 stocksMix held the next year85%median fit, 140 most traded fundsThree years to2026-12monthly returns","read":"Over the three years to 2026-12 the S&P 500 fund behaved like US large growth 54%, US large value 43% (fit 100%). Across the 140 most traded funds, a mix fitted on three years explained a median 85% of the next year's monthly moves (91% within the fitted years).","status":"Three years of monthly returns to 2026-12 · 1637 funds and 494 stocks · built 2026-12-31 17:47 UTC","nan":false,"wide":0}
+- `17:48:57` ✅ desktop: 60 years, None
+- `17:48:57` ✅ desktop: lines and tables drawn
+- `17:48:58` phone {"rows":60,"first":"SPY","one":true,"drift":28,"tiles":"S&P 500 fund, fit100%US large growth 54%, US large value 43%Funds fitted1637and 494 S&P 500 stocksMix held the next year85%median fit, 140 most traded fundsThree years to2026-12monthly returns","read":"§1Over the three years to 2026-12 the S&P 500 fund behaved like US large growth 54%, US large value 43% (fit 100%). Across the 140 most traded funds, a mix fitted on three years explained a median 85% of the next year's monthly moves (91% within the fitted years).","status":"Three years of monthly returns to 2026-12 · 1637 funds and 494 stocks · built 2026-12-31 17:47 UTC","nan":false,"wide":0}
+- `17:48:58` ✅ phone: 60 years, None
+- `17:48:58` ✅ phone: lines and tables drawn
+- `17:48:58` ✅ fund style live
