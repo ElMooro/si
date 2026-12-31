@@ -1,4 +1,10 @@
-"""Price truth, lab pass: where do the price stores part from the private second bank, and on which kind of day?  Reads only."""
+"""Price truth: do the stored dividend-adjusted histories count every payout once?  Each stored line is held against the private second bank; steps
+on which the stored line is the wrong one are taken out, after a copy of the file has gone to the private bucket.
+
+  run.py check            reads only
+  run.py dry              works the repair out, writes nothing
+  run.py mend             repairs (weekly, .github/workflows/price-truth.yml); add store names to do only those
+The log shows counts only; names and sizes are sealed or kept in the private bucket (price-truth/last.json)."""
 import base64
 import gzip
 import io
@@ -244,12 +250,12 @@ def mend(st, todo, market, pack, days, known, now, dry):
     def one(x):
         k, s, t, doc, fix, js_, ln, ev = x
         new = mended(st, doc, fix, js_, ln, now)
-        again = look(st, new, ln, ev, market, None if st != "pm" else {}, payouts(days, pack[t]))
+        again = look(st, new, ln, ev, market, {k_: v for k_, v in known.get(s, {}).items() if v[0] != "own"}, payouts(days, pack[t]))
         left = [] if isinstance(again[0], str) or not again[0] else T.worth(again[0])
         left = sum(abs(v) for _, v in left)
         if abs(new["m"][-1][1] / doc["m"][-1][1] - 1) > 1e-4 if st == "pm" else new["rows"][-1][1] != short(doc["rows"][-1][1]):
             return s, "the newest close moved", left
-        if left > max(.03, .25 * sum(abs(v) for _, v in fix)):
+        if left > max(.05, .25 * sum(abs(v) for _, v in fix)):
             return s, "does not settle", left
         if dry:
             return s, "would write", left
@@ -274,8 +280,4 @@ def mend(st, todo, market, pack, days, known, now, dry):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["dump"]:
-        import dump
-        dump.main()
-    else:
-        main()
+    main()

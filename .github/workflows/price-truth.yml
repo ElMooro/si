@@ -10,7 +10,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: price-truth
+  group: price-truth-${{ github.ref_name }}-${{ github.event.inputs.args }}
   cancel-in-progress: false
 jobs:
   truth:
@@ -28,6 +28,6 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
-      - run: python3 scripts/price_truth/run.py $ARGS
+      - run: case "$ARGS" in snap*|start*|fetch*) python3 scripts/price_truth/readers.py $ARGS;; *) python3 scripts/price_truth/run.py $ARGS;; esac
         env:
           ARGS: ${{ github.event.inputs.args || 'check' }}
