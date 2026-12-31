@@ -28,7 +28,7 @@ import cs_build as U
 import cs_core as C
 import cs_signals as S
 
-ENGINE, VERSION = "justhodl-crypto-strategies", "1.0.0"
+ENGINE, VERSION = "justhodl-crypto-strategies", "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 BANK = "crypto-lab-bank/v1/binance.json.gz"
 CM = "data/warm/coinmetrics/a/%s.json.gz"
