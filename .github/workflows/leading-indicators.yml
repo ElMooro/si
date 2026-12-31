@@ -1,0 +1,60 @@
+# Leading indicators (Khalid, 2026-12-31: "Do the same for Leading indicators. There is also a tradinview list for that one too"). Once a day: the
+# 62 tickers of his TradingView list from the OECD, FRED and the national offices, how each one did before recessions and S&P 500 falls, and the
+# share of countries whose leading index is rising. It writes data/leading-indicators.json, which leading-indicators.html reads. It runs on
+# GitHub's own machine, which costs nothing; on AWS it only reads and writes files. It starts no engine and asks no paid service. A failed run
+# changes nothing: yesterday's page stays.
+name: Leading indicators
+on:
+  schedule:            # GitHub starts these late or skips some, so three chances: the later ones stop at once if the day is done
+    - cron: '26 13 * * *'
+    - cron: '52 16 * * *'
+    - cron: '34 21 * * *'
+  workflow_dispatch:
+    inputs:
+      args:
+        description: 'dry = work out and print, write nothing; force = again on a day already done; look = only draw the page from made-up figures (no key, nothing read or written)'
+        required: false
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: leading-indicators
+  cancel-in-progress: false
+jobs:
+  look:
+    if: inputs.args == 'look'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q numpy openpyxl playwright && python3 -m playwright install --with-deps chromium
+      - run: python3 scripts/leading_indicators/look.py /tmp/made-up /tmp/pictures
+  run:
+    if: github.ref == 'refs/heads/main' && inputs.args != 'look'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q boto3 numpy openpyxl
+      - run: python3 scripts/leading_indicators/run_tests.py
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - name: Build
+        env:
+          ARGS: ${{ github.event.inputs.args }}
+          PYTHONUNBUFFERED: '1'
+        run: python3 scripts/leading_indicators/build.py $ARGS
