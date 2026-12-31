@@ -2013,6 +2013,18 @@ try {
     await windowShot('19k38-world-growth');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
+  // ---- bankruptcy monitor (Khalid, Dec 31 02:55 UTC "Keep adding all the bloomberg tools to my system . The ones missing from my system") ----
+  { const href = '/bankruptcy.html';
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes('/bankruptcy.html') ? x : null; }, 60000, 1000);
+    const js = "(function(){var rd=document.body.getAttribute('data-bk-ready');if(rd==='error')return JSON.stringify({pending:document.getElementById('bk-status').textContent});if(rd!=='1')return '';return JSON.stringify({recent:document.querySelectorAll('#bk-recent tr[data-bk-c]').length,months:document.querySelectorAll('#bk-months rect[data-bk-m]').length,line:!!document.querySelector('#bk-months path[data-bk-line]'),sectors:document.querySelectorAll('#bk-sectors tr[data-bk-s]').length,years:document.querySelectorAll('#bk-years rect[data-bk-y]').length,test:document.querySelectorAll('#bk-test tr[data-bk-t]').length})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('the bankruptcy monitor draws in the app: newest cases, 200+ months with the 12-month line, industries, every year since 2004 and the test (or says its first run is still to come)', !!v && (!!v.pending || (v.recent >= 1 && v.months >= 200 && v.line && v.sectors >= 3 && v.years >= 20 && v.test === 2)), v || (st && st.title));
+    await sleep(1500);
+    await windowShot('19k39-bankruptcy');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
 
 
   // ---- opportunity finder (Khalid, Dec 17 "build all of them", methods 1-7): the menu entry opens the page drawn, S&P 500 first ----

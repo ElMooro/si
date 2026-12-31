@@ -350,6 +350,7 @@
       "backtest.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
       "backtests.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
       "baggers.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
+      "bankruptcy.html": ["stop","Financial Modeling Prep"],
       "barometers.html": ["private","your watchlists"],
       "beige-book.html": ["stop","Financial Modeling Prep"],
       "beneish.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
