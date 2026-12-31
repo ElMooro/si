@@ -186,4 +186,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:2] == ["dump"]:
+        import dump
+        dump.main()
+    else:
+        main()
