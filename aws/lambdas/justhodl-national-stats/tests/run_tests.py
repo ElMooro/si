@@ -210,6 +210,21 @@ class SecondRound(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             R.tw_cbc(self.net(doc), {"t": "EF01M01"})
 
+    def test_singapore_table_found_by_its_title(self):
+        def table(y):
+            return {"Data": {"title": "x", "row": [{"seriesNo": "1", "rowText": "Composite Leading Index", "uoM": "Index", "columns": [{"key": "%d %dQ" % (y + k // 4, k % 4 + 1), "value": str(100 + k)} for k in range(8)]}]}}
+
+        class Net:
+            def json(self, url, **k):
+                if "resourceid?keyword=leading%20index" in url:
+                    return {"Data": {"records": [{"id": "M1", "title": "Composite Leading Index (2015 = 100), Quarterly"}, {"id": "M3", "title": "Leading Index of Shops"},
+                                                 {"id": "M2", "title": "Composite Leading Index (2023 = 100), Quarterly"}]}}
+                return table(2025 if "/M2?" in url else 2019)
+        out = R.singstat(Net(), {"t": "CLI", "find": "leading index", "re": "composite leading index", "c": "output", "n": "Composite leading index"})
+        self.assertEqual([(s["id"], len(s["obs"]), s["obs"][-1][0][:4]) for s in out], [("CLI.1", 8, "2026")])
+        with self.assertRaises(RuntimeError):
+            R.singstat(Net(), {"t": "CLI", "find": "leading index", "re": "nothing like it", "c": "output"})
+
     def test_taiwan_auctions_by_maturity(self):
         head = "期別,發行日期,年期,公告發行額,票面利率,最低得標利率,最高得標利率,得標高低利差,加權平均利率"
         row = lambda n, d, y, lo, hi, v: ",".join((n, d, str(y), "300", "1", str(lo), str(hi), "0.1", str(v)))

@@ -7400,7 +7400,9 @@
     },
     {
      "k": "singstat",
-     "t": "M240421",
+     "t": "CLI",
+     "find": "leading index",
+     "re": "composite leading index",
      "c": "output",
      "n": "Composite leading index",
      "max": 60

@@ -381,8 +381,25 @@ def _step(obs):
     return "D" if gap < 6 else "W" if gap < 20 else "M" if gap < 60 else "Q" if gap < 150 else "A"
 
 
+def singstat_find(net, e):
+    """Singapore's office gives a table a new number when it changes the base year.  e["find"] = the words to look for, e["re"] = what the title must
+    say: every table that fits is read and the one whose figures run furthest is kept, under the plan's own steady number e["t"]."""
+    d = net.json("https://tablebuilder.singstat.gov.sg/api/table/resourceid?keyword=%s&searchOption=title" % urllib.parse.quote(e["find"]))
+    found = [(str(r["id"]), N.clean(r["title"])) for r in ((d.get("Data") or {}).get("records") or []) if r.get("id") and re.search(e["re"], str(r.get("title")), re.I)]
+    best = []
+    for i, _ in found[:6]:
+        rows = singstat(net, {"t": i, "c": e["c"], "n": e.get("n")})
+        if rows and (not best or max(s["obs"][-1][0] for s in rows) > max(s["obs"][-1][0] for s in best)):
+            best = [dict(s, id=e["t"] + "." + s["id"].split(".", 1)[-1]) for s in rows]
+    if not best:
+        raise RuntimeError("no table fits: %s" % found[:6])
+    return best[:e.get("max", 3000)]
+
+
 def singstat(net, e):
     """Singapore's Table Builder: a time series table, rows = series."""
+    if e.get("find"):
+        return singstat_find(net, e)
     d = net.json("https://tablebuilder.singstat.gov.sg/api/table/tabledata/%s?limit=3000" % e["t"])["Data"]
     out = []
     for r in d.get("row") or []:

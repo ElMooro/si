@@ -19,7 +19,7 @@ def main():
 
     def bank():
         b = s3.get_object(Bucket="justhodl-dashboard-live", Key="data/warm/natstats/ns-singapore/series.json.gz")["Body"].read()
-        return [x for x in json.loads(gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b)["series"] if x["id"].startswith("M240421.")]
+        return [x for x in json.loads(gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b)["series"] if x["id"].startswith("CLI.")]
     with report("ops_19840_singapore_leading_index") as r:
         got = bank()
         if not got:
@@ -33,6 +33,9 @@ def main():
         for x in got:
             r.log("%s %s: %d readings, %s to %s" % (x["id"], x["name"], len(x["obs"]), x["obs"][0], x["obs"][-1]))
         if not got:
+            for p in json.loads(s3.get_object(Bucket="justhodl-dashboard-live", Key="data/national-stats.json")["Body"].read())["publishers"]:
+                if p["slug"] == "ns-singapore":
+                    r.log("read %s, errors %s" % (p.get("read_at"), json.dumps(p.get("errors"))))
             r.fail("no leading index in the bank")
             sys.exit(1)
         r.ok("Singapore's leading index is in the bank")

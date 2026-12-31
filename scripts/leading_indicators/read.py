@@ -157,7 +157,7 @@ def oecd_editions(bank, now, want, log, since=2001):
 # ---------------------------------------------------------------- the national offices
 def singapore(doc):
     """from the bank justhodl-national-stats keeps: the office answers it, and turns this machine away"""
-    r = [x for x in doc["series"] if x["id"].startswith("M240421.") and re.search("leading", x["name"], re.I)]
+    r = [x for x in doc["series"] if x["id"].startswith("CLI.") and re.search("leading", x["name"], re.I)]
     if not r:
         raise ValueError("the leading index is not in the bank yet")
     return {ym(o[0][:4], (int(o[0][5:7]) - 1) // 3 * 3 + 3): o[1] for o in max(r, key=lambda x: len(x["obs"]))["obs"]}
