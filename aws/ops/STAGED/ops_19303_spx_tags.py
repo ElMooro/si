@@ -59,7 +59,7 @@ FILES = ["jh-chart-ai-desk.js", "jh-chart-khalid.js", "jh-chart-khalid-tags.js",
 
 
 def plain(t):
-    return re.sub(r"\?v=[\w.]+", "?v=", t)                                                                   # the site's build stamps ?v= itself
+    return re.sub(r"(\?v=[\w.]+)", "", t)                                                                   # the site's build stamps ?v= itself
 
 
 with report("ops_19303_spx_tags") as r:
@@ -73,6 +73,10 @@ with report("ops_19303_spx_tags") as r:
     ours = {f: (ROOT / f).read_text() for f in FILES}
     late = [f for f in FILES if plain(p8040.get("/%s?n=%d" % (f, time.time()))) != plain(ours[f])]
     r.kv(mode="early" if late else "live", not_live_yet=", ".join(late))
+    for f in late:
+        live, here = plain(p8040.get("/%s?n=%d" % (f, time.time()))), plain(ours[f])
+        at = next((i for i, (x, y) in enumerate(zip(live, here)) if x != y), min(len(live), len(here)))
+        r.log("%s differs at %d (%d live, %d here): live %r, here %r" % (f, at, len(live), len(here), live[at:at + 60], here[at:at + 60]))
 
     def own(route):
         f = route.request.url.split("?")[0].rsplit("/", 1)[-1]
