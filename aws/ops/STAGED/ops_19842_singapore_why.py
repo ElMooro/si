@@ -11,14 +11,10 @@ sys.path.insert(0, str(ROOT / "aws/ops"))
 
 
 def main():
-    import re
     import boto3
     from ops_report import report
     s3 = boto3.client("s3", region_name="us-east-1")
-    src = (ROOT / "aws/lambdas/justhodl-national-stats/source/lambda_function.py").read_text()
-    key = re.search(r'^STATUS\s*=\s*(.+)$', src, re.M).group(1)
-    pre = re.search(r'^PREFIX\s*=\s*"([^"]+)"', src, re.M).group(1)
-    key = pre + re.search(r'"([^"]+)"', key).group(1) if key.startswith("PREFIX") else re.search(r'"([^"]+)"', key).group(1)
+    key, pre = "data/national-stats.json", "data/warm/natstats/"
 
     def doc(k):
         b = s3.get_object(Bucket="justhodl-dashboard-live", Key=k)["Body"].read()
