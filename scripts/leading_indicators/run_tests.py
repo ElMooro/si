@@ -103,6 +103,8 @@ def test_readers():
     rows = [["", "", "", ""], ["", None, "Leading Index", "Coincident Index"]] + [[1985 + i // 12 if i % 12 == 0 else None, i % 12 + 1, 90 + i / 10, 80] for i in range(300)]
     j = RD.japan({"s": rows})
     assert j["1985-01"] == 90 and j["1986-02"] == 91.3 and len(j) == 300
+    p = {"config": {"series": [{"name": "GDP by sector - Construction"}, {"name": "GDP - Seasonally adjusted"}]}, "periods": [{"name": "Nov.2025", "values": ["9", "100"]}, {"name": "Nov.26", "values": ["1", "103"]}, {"name": "Dic.26", "values": ["1", "n.d."]}]}
+    assert {k: round(v, 6) for k, v in RD.peru(json.dumps(p)).items()} == {"2026-11": 3.0}
     assert abs(RD.yoy({"2025-01": 100.0, "2026-01": 103.0})["2026-01"] - 3) < 1e-9
 
 

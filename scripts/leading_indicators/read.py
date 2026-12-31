@@ -241,13 +241,20 @@ def norway(net=web):
     return {r["key"][k][:4] + "-" + r["key"][k][-2:]: num(r["values"][0]) for r in d["data"] if num(r["values"][0]) is not None}
 
 
-def bcrp(b, code=1):
+def peru(b):
+    """the central bank's table of one or more series: the one it names plain GDP, seasonally adjusted if it is there. -> per cent on a year"""
+    d = json.loads(b)
+    names = [re.sub(r"\s+", " ", str(x.get("name"))) for x in d["config"]["series"]]
+    j = next((i for i, n in enumerate(names) if re.search(r"deseason|seasonally adj|desestacional", n, re.I)), None)
+    if j is None:
+        raise ValueError("no seasonally adjusted GDP among %s" % names)
     out = {}
-    for p in json.loads(b)["periods"]:
-        a = str(p.get("name")).split(".")
-        if len(a) == 2 and a[0][:3].lower() in MON and num((p.get("values") or [None] * 4)[code]) is not None:
-            out[ym(a[1], MON[a[0][:3].lower()])] = num(p["values"][code])
-    return out
+    for p in d["periods"]:
+        a = re.fullmatch(r"([A-Za-z]{3})[a-z]*\.(\d{2,4})", str(p.get("name")).strip())
+        m = a and (MON.get(a[1].lower()) or {"ene": 1, "abr": 4, "ago": 8, "set": 9, "dic": 12}.get(a[1].lower()))
+        if m and num(p["values"][j]) is not None:
+            out[ym(int(a[2]) + (0 if len(a[2]) == 4 else 2000 if int(a[2]) < 60 else 1900), m)] = num(p["values"][j])
+    return yoy(out)
 
 
 def finland(doc):
@@ -373,7 +380,7 @@ class Sources:
         return {"tw": self.tw, "jp": self.jp, "jp_tools": self.jp_tools,
                 "sg": lambda: singapore(self.doc("data/warm/natstats/ns-singapore/series.json.gz")),
                 "my": lambda: malaysia(web("https://storage.dosm.gov.my/mei/mei.csv")),
-                "no": norway, "pe": lambda: yoy(bcrp(self.st.raw("data/warm/bcrp/cycle/PERU.json.gz"))),
+                "no": norway, "pe": lambda: peru(web("https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PN01773AM-PN01728AM-PN01770AM/json/1995-1/2030-12/ing")),
                 "cl": lambda: chile((bank.get("cl") or {}).get("o"), now), "fi": lambda: finland(self.doc("data/warm/natstats/ns-finland/series.json.gz")),
                 "eu_esi": lambda: eurostat("ei_bssi_m_r2/M.BS-ESI-I.SA.EA21"), "eu_ind": lambda: eurostat("ei_bsin_m_r2/M.BS-ICI.SA.BAL.EA21"),
                 "eu_gdp_y": lambda: eurostat("namq_10_gdp/Q.CLV_PCH_SM.SCA.B1GQ.EA21"),

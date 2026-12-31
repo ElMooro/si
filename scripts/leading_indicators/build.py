@@ -30,13 +30,15 @@ SPEC = {"cli": ("diff", 0, 1, P100), "bci": ("diff", 0, 1, P100), "sum8": ("diff
         "eu_ind": ("diff", 1, 0, "more good than bad answers, points"), "eu_esi": ("diff", 1, 0, P100), "eem": ("pct", 1, 0, "dollars a share, month's average"), "us_gap": ("diff", 0, 1, "% above what the economy can make"),
         "fred:MCUMFN": ("diff", 1, 1, "% of plants in use"), "fred:WEI": ("diff", 1, 0, "% growth on a year"), "fred:VNWOSAMFRBDAL": ("diff", 1, 0, "more up than down, points"), "jp_tools": ("pct", 1, 2, "billion yen a month"),
         "tw": ("pct", 1, 1, "index"), "jp": ("pct", 1, 2, "index, 2020 = 100"), "my": ("pct", 1, 2, "index"), "sg": ("pct", 0, 2, "index, by quarter"), "no": ("pct", 1, 2, "million kroner a month, after prices"),
-        "pe": ("diff", 1, 2, "% growth on a year"), "cl": ("diff", 1, 2, "% growth on a year"), "fi": ("pct", 1, 2, "index"), "us_lead": ("pct", 1, 1, "index, 1982 = 100")}
+        "pe": ("diff", 1, 2, "% growth on a year, seasonally adjusted"), "cl": ("diff", 1, 2, "% growth on a year"), "fi": ("pct", 1, 2, "index"), "us_lead": ("pct", 1, 1, "index, 1982 = 100")}
 QUARTERLY = ("eu_gdp_y", "eu_gdp_q", "sg", "us_gap")
 SOURCE = {"cli": "OECD", "bci": "OECD", "sum8": "OECD", "bci_us_eu": "OECD", "us_orders": "Federal Reserve Banks of Philadelphia, New York and Dallas", "us_fed_mfg": "Federal Reserve Banks of Philadelphia, New York and Dallas",
           "us_fed_all": "Federal Reserve Banks of Philadelphia, New York and Dallas", "eu_gdp_y": "Eurostat", "eu_gdp_q": "Eurostat", "eu_ind": "European Commission", "eu_esi": "European Commission", "eem": "market prices", "us_gap": "BEA and CBO, by FRED",
           "fred:MCUMFN": "Federal Reserve Board", "fred:WEI": "Federal Reserve Bank of Dallas", "fred:VNWOSAMFRBDAL": "Federal Reserve Bank of Dallas", "jp_tools": "Cabinet Office of Japan", "tw": "National Development Council, Taiwan",
           "jp": "Cabinet Office of Japan", "my": "Department of Statistics Malaysia", "sg": "Singapore Department of Statistics", "no": "Statistics Norway", "pe": "Central Reserve Bank of Peru",
           "cl": "Central Bank of Chile, by mindicador.cl", "fi": "Statistics Finland", "us_lead": "worked out here from public figures"}
+# where a key was read from another place before: its old copy no longer counts
+ORIGIN = {"pe": "PN01773AM"}
 # how old the newest month may be before an indicator counts as stopped
 LATE = {"sg": 8, "eu_gdp_y": 8, "eu_gdp_q": 8, "us_gap": 8, "bci": 5, "jp_tools": 6}
 # id, name, how its move is counted, which way is good, the name inside a sentence
@@ -88,13 +90,13 @@ def gather(S, g, now, bank, log):
             v = {m: x for m, x in v.items() if x is not None and np.isfinite(x)}
             if len(v) < 36:
                 raise ValueError("only %d months" % len(v))
-            old = (bank.get(k) or {}).get("o") or {}
+            old = (bank.get(k) or {}).get("o") or {} if (bank.get(k) or {}).get("from") == ORIGIN.get(k) else {}
             if old and max(v) < max(old):
                 raise ValueError("an older copy: %s" % max(v))
-            bank[k] = {"o": v, "got": now}
+            bank[k] = {"o": v, "got": now, "from": ORIGIN.get(k)}
         except Exception as ex:  # noqa: BLE001
             bad[k] = "%s: %s" % (type(ex).__name__, str(ex)[:120])
-        if bank.get(k):
+        if bank.get(k) and bank[k].get("from") == ORIGIN.get(k):
             X[k] = g.put(bank[k]["o"])
     for k, f in fo.items():
         take(k, f.result)
