@@ -64,18 +64,23 @@ a{color:var(--acc)}#fs-status{font-family:var(--mono);font-size:11.5px;color:var
   <div class="fs-scroll" id="fs-funds"></div>
 </section>
 
-<section id="s-drift" data-jh-sec="4">
+<section id="s-perf" data-jh-sec="4">
+  <h2>Performance against the S&amp;P 500 <span>the 60 most traded funds over three years: beta, how much of the S&amp;P's up and down months each caught, alpha, information and Sortino ratios, and the deepest fall and longest time under a high since each started</span></h2>
+  <div class="fs-scroll" id="fs-perf"></div>
+</section>
+
+<section id="s-drift" data-jh-sec="5">
   <h2 id="fs-drift-h">How the mix drifted <span>the mix at each year's end over the last ten years</span></h2>
   <div id="fs-drift"></div>
 </section>
 
-<section id="s-test" data-jh-sec="5">
+<section id="s-test" data-jh-sec="6">
   <h2>Does the mix hold? <span>a mix fitted on three years, then held fixed for the next year: how much of that year's monthly moves it still explained</span></h2>
   <div id="fs-test"></div>
 </section>
 
-<section id="s-method" data-jh-sec="6"><h2>Method and sources</h2>
-  <p class="fs-note">For each fund and stock, its 36 monthly total returns to the latest month end are matched by the weights on the 13 index funds (IVE, IVW, IJS, IJT, EFA, EEM, SHY, TLT, LQD, HYG, GLD, VNQ, DBC) that make the squared misses smallest, each weight at least zero and all adding to 100% (Sharpe, 1992). Fit is R squared; tracking is the yearly standard deviation of the misses. Month-end prices adjusted for splits and dividends come from Khalid's Sharadar history (personal use): only the weights and fit statistics leave it. Funds are those trading $2 million or more on the last day of the month, up to 2,600, plus today's S&amp;P 500 members. A low fit means the fund does something these 13 index funds can't copy (options, leverage, single themes, currency). See also <a href="/etf.html">ETF desk</a>, <a href="/etf-holdings-desk.html">ETF holdings</a> and <a href="/portfolio-engine.html">Portfolio</a>.</p>
+<section id="s-method" data-jh-sec="7"><h2>Method and sources</h2>
+  <p class="fs-note">For each fund and stock, its 36 monthly total returns to the latest month end are matched by the weights on the 13 index funds (IVE, IVW, IJS, IJT, EFA, EEM, SHY, TLT, LQD, HYG, GLD, VNQ, DBC) that make the squared misses smallest, each weight at least zero and all adding to 100% (Sharpe, 1992). Fit is R squared; tracking is the yearly standard deviation of the misses. Month-end prices adjusted for splits and dividends come from Khalid's Sharadar history (personal use): only the weights and fit statistics leave it. Funds are those trading $2 million or more on the last day of the month, up to 2,600, plus today's S&amp;P 500 members. A low fit means the fund does something these 13 index funds can't copy (options, leverage, single themes, currency). Against the S&amp;P 500 fund (SPY) over the same 36 months: beta from the regression of monthly returns, up and down capture as the average return in the S&amp;P's up (down) months over the S&amp;P's own, alpha a year from the regression, information ratio as excess return a year over its tracking error, Sortino as return a year over downside swings; the deepest fall and longest time under a high use every month since the fund or stock started. See also <a href="/etf.html">ETF desk</a>, <a href="/etf-holdings-desk.html">ETF holdings</a> and <a href="/portfolio-engine.html">Portfolio</a>.</p>
 </section>
 </div>
 <div id="fs-tip" hidden></div>

@@ -1,4 +1,4 @@
-/* jh-fund-style.js 1.0.0 - Fund style analysis page (fund-style.html): every liquid fund's and S&P 500 stock's returns-based style mix,
+/* jh-fund-style.js 1.1.0 - Fund style analysis page (fund-style.html): every liquid fund's and S&P 500 stock's returns-based style mix,
    look-up, your saved portfolio's mix, the most traded funds, drift over ten years and the out-of-sample check. Reads /data/fund-style.json
    from justhodl-fund-style (weights and fit statistics only). 2026-12-31. jh-reskin-skip */
 (function (root) {
@@ -33,7 +33,32 @@
     var n = k(doc), rows = doc.factors.map(function (f, i) { return [r[i], f.n, i]; }).filter(function (x) { return x[0] >= 0.005; }).sort(function (a, b) { return b[0] - a[0]; });
     var h = "<div data-fs-one='" + esc(t) + "'><p><b>" + esc(t) + "</b> (" + (r[n + 2] === "s" ? "stock" : "fund") + ") behaves like <b>" + esc(mixLabel(doc, r)) + "</b>. Fit " + pc(r[n]) + ", tracking " + (r[n + 1] == null ? "–" : r[n + 1].toFixed(1) + "% a year") + ".</p>" + bar(doc, r);
     h += "<table class='fs-t' data-jh-own-order='1' data-jh-nosort='1' style='margin-top:8px'><tbody>" + rows.map(function (x) { return "<tr><th class='l'><i style='display:inline-block;width:10px;height:10px;border-radius:2px;background:" + COLORS[x[2]] + "'></i> " + esc(x[1]) + "</th><td>" + Math.round(100 * x[0]) + "%</td></tr>"; }).join("") + "</tbody></table></div>";
-    return h;
+    return h + perfOne(doc, t);
+  }
+
+  function f(v, d, suf) { return v == null ? "–" : (+v).toFixed(d) + (suf || ""); }
+  function perfOne(doc, t) {
+    var p = (doc.perf || {})[t]; if (!p) return "";
+    return "<p style='margin-top:10px'><b>Against the S&amp;P 500</b> over the same three years: beta " + f(p[0], 2) + ", it caught " + f(p[1], 0, "%") + " of the S&amp;P's up months and " + f(p[2], 0, "%") + " of its down months.</p>" +
+      "<div class='fs-scroll'><table class='fs-t' data-jh-own-order='1' data-jh-nosort='1' data-fs-perf='" + esc(t) + "'><thead><tr><th>Beta</th><th>Up capture</th><th>Down capture</th><th>Alpha a year</th><th>Information ratio</th><th>Sortino</th><th>Deepest fall</th><th>Longest under a high</th></tr></thead><tbody><tr>" +
+      "<td>" + f(p[0], 2) + "</td><td>" + f(p[1], 0, "%") + "</td><td>" + f(p[2], 0, "%") + "</td><td>" + f(p[3], 1, "%") + "</td><td>" + f(p[4], 2) + "</td><td>" + f(p[5], 2) + "</td><td>" + f(p[6], 1, "%") + "</td><td>" + (p[7] == null ? "–" : p[7] + " months") + "</td></tr></tbody></table></div>";
+  }
+
+  function perfHtml(doc) {
+    var list = (doc.active || []).slice();
+    if (list.indexOf("SPY") > 0) list = ["SPY"].concat(list.filter(function (x) { return x !== "SPY"; }));
+    var h = "<table class='fs-t' id='fs-perf-t' data-jh-own-order='1' data-jh-nosort='1'><thead><tr><th class='l'>Fund</th><th>Beta</th><th>Up capture</th><th>Down capture</th><th>Alpha a year</th><th>Information ratio</th><th>Sortino</th><th>Deepest fall</th><th>Longest under a high, months</th></tr></thead><tbody>";
+    list.forEach(function (t) { var p = (doc.perf || {})[t]; if (!p) return; h += "<tr class='pick" + (t === "SPY" ? " bench" : "") + "' data-fs-a='" + esc(t) + "'><th class='l'>" + esc(t) + "</th><td>" + f(p[0], 2) + "</td><td>" + f(p[1], 0, "%") + "</td><td>" + f(p[2], 0, "%") + "</td><td>" + f(p[3], 1, "%") + "</td><td>" + f(p[4], 2) + "</td><td>" + f(p[5], 2) + "</td><td>" + f(p[6], 1, "%") + "</td><td>" + (p[7] == null ? "–" : p[7]) + "</td></tr>"; });
+    return h + "</tbody></table>";
+  }
+
+  function perfTestHtml(doc) {
+    var t = doc.perf_test; if (!t || !t.capture) return "";
+    var names = { capture: "Best capture ratio (up capture over down capture)", ir: "Best information ratio" };
+    var h = "<table class='fs-t' data-jh-own-order='1' data-jh-nosort='1' style='margin-top:10px'><thead><tr><th class='l'>Top fifth of funds by</th><th>Before 2011: top fifth</th><th>rest</th><th>Since 2011: top fifth</th><th>rest</th><th class='l'>Verdict</th></tr></thead><tbody>";
+    ["capture", "ir"].forEach(function (k2) { var v = t[k2] || {}, e = v.early || {}, l = v.late || {};
+      h += "<tr data-fs-pt='" + k2 + "'><th class='l'>" + names[k2] + "</th><td>" + f(e.hi, 1, "%") + "</td><td>" + f(e.rest, 1, "%") + "</td><td>" + f(l.hi, 1, "%") + "</td><td>" + f(l.rest, 1, "%") + "</td><td class='l'>" + esc(v.verdict || "–") + "</td></tr>"; });
+    return "<p class='fs-note' style='font-size:13px;color:var(--tx);margin-top:12px'>Did funds that looked best against the S&amp;P 500 over three years keep beating it the next year? Each December since 2000, funds trading at least $2 million a day were ranked; the table shows the median fund's return over the next 12 months against the S&amp;P 500 fund, averaged over the years.</p>" + h + "</tbody></table>";
   }
 
   function fundsHtml(doc) {
@@ -89,7 +114,7 @@
 
   function testHtml(doc) {
     var t = doc.test; if (!t) return "<p class='mut'>No check yet.</p>";
-    return "<p class='fs-note' style='font-size:13px;color:var(--tx)'>Across the " + t.funds + " most traded funds, the mix fitted on the three years to " + esc(t.fitted_to) + " explained a median <b>" + pc(t.fit_in) + "</b> of their monthly moves in those years and <b>" + pc(t.next_year) + "</b> in the following year, held fixed. " + t.held_80 + "% of the funds kept a fit of 80% or more out of sample. Style analysis describes; it does not forecast returns.</p>";
+    return "<p class='fs-note' style='font-size:13px;color:var(--tx)'>Across the " + t.funds + " most traded funds, the mix fitted on the three years to " + esc(t.fitted_to) + " explained a median <b>" + pc(t.fit_in) + "</b> of their monthly moves in those years and <b>" + pc(t.next_year) + "</b> in the following year, held fixed. " + t.held_80 + "% of the funds kept a fit of 80% or more out of sample. Style analysis describes; it does not forecast returns.</p>" + perfTestHtml(doc);
   }
 
   function mount(win) {
@@ -123,6 +148,7 @@
       $("fs-tiles").innerHTML = tiles(j);
       $("fs-key").innerHTML = key(j);
       $("fs-funds").innerHTML = fundsHtml(j);
+      if ($("fs-perf")) $("fs-perf").innerHTML = perfHtml(j);
       $("fs-test").innerHTML = testHtml(j);
       var raw = null; try { raw = win.localStorage.getItem(STORE); } catch (e) { raw = null; }
       $("fs-book").innerHTML = bookHtml(j, raw);
@@ -133,7 +159,7 @@
     }).catch(function (e) { d.body.setAttribute("data-fs-ready", "error"); $("fs-status").textContent = "Could not read fund style analysis (" + (e && e.message || e) + ")."; });
   }
 
-  var api = { mount: mount, tiles: tiles, oneHtml: oneHtml, fundsHtml: fundsHtml, bookMix: bookMix, bookHtml: bookHtml, driftSvg: driftSvg, testHtml: testHtml, mixLabel: mixLabel };
+  var api = { mount: mount, tiles: tiles, oneHtml: oneHtml, fundsHtml: fundsHtml, bookMix: bookMix, bookHtml: bookHtml, driftSvg: driftSvg, testHtml: testHtml, mixLabel: mixLabel, perfHtml: perfHtml, perfOne: perfOne, perfTestHtml: perfTestHtml };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.JHFundStyle = api;
 })(typeof window !== "undefined" ? window : globalThis);

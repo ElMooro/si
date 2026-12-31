@@ -18,7 +18,7 @@ import time
 import fs_build as B
 
 ENGINE = "justhodl-fund-style"
-VERSION = "1.0.0"
+VERSION = "1.1.0"   # 1.1.0: performance against the S&P 500 (capture, beta, alpha, information and Sortino ratios, falls) + capture test
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/fund-style.json"
 STATE = "data/fund-style/_state.json"
