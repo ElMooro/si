@@ -75,6 +75,9 @@ def holders(V, days, urpd):
     whale = add(*[V["balance_%s_btc_supply" % k] for k in BIG[:3]])
     for k, v in (("lth", V["lth_supply"]), ("whale", whale)):
         now[k + "_m"], now[k + "_y"] = (rnd(v[-1] - v[-1 - q]) for q in (30, 365))
+    L = V["lth_supply"]   # the month's largest single day: hundreds of thousands of old coins on one day are mostly an exchange or custodian changing wallets, not a sale
+    q = min(range(len(L) - 30, len(L)), key=lambda i: L[i] - L[i - 1] if L[i] is not None and L[i - 1] is not None else 0)
+    now["jump"] = {"d": days[q], "n": round(L[q - 1] - L[q])} if L[q] is not None and L[q - 1] is not None and L[q - 1] - L[q] > 150000 else None
     now["whales"] = sum(last(V["balance_%s_btc_address_count" % k]) for k in BIG[:3])
     now["profit_rank"] = round(100 * S.rank_so_far([None if q is None or d < T0 else q for q, d in zip(V["supply_in_profit_share"], days)])[-1])
     big = []

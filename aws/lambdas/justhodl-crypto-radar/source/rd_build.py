@@ -241,9 +241,9 @@ def buzz(ape, trend, dev, market, own, day):
     dv = []
     for r in dev:
         w = r["w"]
-        w = w[:-1]   # the running week is not over
-        while len(w) > 30 and not any(w[-3:]):
-            w = w[:-1]   # GitHub has not counted these yet
+        w, cut = w[:-1], False   # the running week is not over
+        while len(w) > 30 and not w[-1] and (not any(w[-3:]) or cut):
+            w, cut = w[:-1], True   # GitHub has not counted these yet
         a, b = sum(w[-4:]) / 4, sum(w) / len(w)
         dv.append({"id": r["id"], "n": r["n"], "repo": r["repo"], "m": sum(w[-4:]), "y": sum(w), "chg": chg(a, b), "w": r["w"], "px_y": (market.get("sym:" + r["id"]) or {}).get("y")})
     dv.sort(key=lambda r: -r["y"])

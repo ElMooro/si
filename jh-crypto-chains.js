@@ -1,0 +1,29 @@
+/* jh-crypto-chains.js 1.0.0 - crypto-chains.html: data/crypto-chains.json, written once a day by justhodl-crypto-radar. Khalid, 2026-12-31 22:52 UTC: "Add all the popular crypto tools and all the
+   crypto data from all the top crypto paltforms that my system dont have". jh-reskin-skip */
+(function (root) {
+  "use strict";
+  var K = root.JHC || (typeof require !== "undefined" ? require("./jh-crypto-kit.js") : null), pct = K.pct, esc = K.esc, sg = K.sg, big = K.big, num = K.num;
+  var C = [K.COL.eth, K.COL.spy, "#2fb3c9", K.COL.red, K.COL.gold, K.COL.btc, K.COL.green, K.COL.pink];
+  function mv(v) { return v < 0 ? "down " : "up "; }
+  function read(j) {
+    var n = j.now, up = j.chains.slice(0, 20).filter(function (r) { return r.m > 0; });
+    return "<b>" + big(n.tvl) + " is at work in DeFi, " + mv(n.y) + pct(Math.abs(n.y), 0) + " in a year and " + pct(Math.abs(n.high), 0) + " under the high of " + K.dt(n.high_at) + ".</b><ul><li><b>Who has it:</b> Ethereum holds " + num(n.eth) + "%. " + (up.length ? up.length + " of the 20 largest chains grew in a month" + (up.length <= 3 ? ": " + up.map(function (r) { return esc(r.id); }).join(", ") : "") + "." : "None of the 20 largest chains grew in a month.") + "</li><li><b>Trading:</b> " + big(n.dex) + " in 30 days, " + mv(n.dex_y) + pct(Math.abs(n.dex_y), 0) + " in a year.</li><li><b>Fees:</b> " + big(n.fee) + " in 30 days, " + mv(n.fee_y) + pct(Math.abs(n.fee_y), 0) + ". <b>Open bets:</b> " + big(n.oi) + ", " + mv(n.oi_y) + pct(Math.abs(n.oi_y), 0) + ".</li></ul>";
+  }
+  function ch(v) { return v == null ? "<span class='mut'>–</span>" : sg(v, 0); }
+  function mount(win) {
+    return K.page(win, "/data/crypto-chains.json", "data-cch-ready", function (j, $) {
+      var n = j.now, s = j.series; $("x-read").innerHTML = read(j);
+      $("x-tiles").innerHTML = K.tiles([["Money locked", big(n.tvl), sg(n.m, 0) + " in a month"], ["DEX trading, 30 days", big(n.dex), sg(n.dex_y, 0) + " in a year"], ["Fees, 30 days", big(n.fee), sg(n.fee_y, 0) + " in a year"], ["Open bets on chain", big(n.oi), sg(n.oi_y, 0) + " in a year"], ["Ethereum's share", num(n.eth) + "%", "of money locked"]]);
+      K.table($("x-chains"), [{ k: "id", h: "Chain", l: 1, f: function (r) { return "<b>" + esc(r.id) + "</b>" + (r.sym ? " <small>" + esc(r.sym) + "</small>" : ""); } }, { k: "tvl", h: "Money<br>locked", s: function (r) { return r.tvl; }, f: function (r) { return big(r.tvl); } }, { k: "m", h: "A month", s: function (r) { return r.m; }, f: function (r) { return ch(r.m); } }, { k: "y", h: "A year", s: function (r) { return r.y; }, f: function (r) { return ch(r.y); } }, { k: "dex", h: "Traded,<br>30 days", s: function (r) { return r.dex; }, f: function (r) { return r.dex ? big(r.dex) : "–"; } }, { k: "fee", h: "Fees,<br>30 days", s: function (r) { return r.fee; }, f: function (r) { return r.fee ? big(r.fee) : "–"; } }, { k: "fm", h: "Fees,<br>a month", s: function (r) { return r.fee_m; }, f: function (r) { return ch(r.fee_m); } }, { k: "st", h: "Stablecoins", s: function (r) { return r.st; }, f: function (r) { return r.st ? big(r.st) : "–"; } }, { k: "x", h: "Coin's value /<br>money locked", s: function (r) { return r.mult; }, f: function (r) { return r.mult ? num(r.mult, r.mult < 10 ? 1 : 0) + "x" : "–"; } }, { k: "p", h: "Its coin,<br>a year", s: function (r) { return r.px_y; }, f: function (r) { return ch(r.px_y); } }], j.chains, { sort: "tvl", limit: 25, id: "x-chains-t" });
+      var V = { tvl: "Money locked", dex: "DEX trading, 30 days", fee: "Fees, 30 days", oi: "Open bets on chain" };
+      K.pick($("x-v"), Object.keys(V).map(function (k) { return [k, V[k]]; }), "tvl", function (k) { K.line($("x-chart"), { series: [{ id: k, name: V[k], color: K.COL.btc, d: s[k].d, v: s[k].v }], year: true, fall: true, zero: true, fmt: function (v) { return big(v); } }); });
+      K.line($("x-share"), { series: j.big.map(function (k, i) { return { id: k, name: k, color: C[i], d: j.share[k].d, v: j.share[k].v }; }), zero: true, range: "3Y", fmt: function (v) { return num(v, v < 5 ? 1 : 0) + "%"; } });
+      K.table($("x-cats"), [{ k: "id", h: "Use", l: 1, f: function (r) { return "<b>" + esc(NAME[r.id] || r.id) + "</b>"; } }, { k: "t", h: "Money", s: function (r) { return r.tvl; }, f: function (r) { return big(r.tvl); } }, { k: "w", h: "A week", s: function (r) { return r.w; }, f: function (r) { return r.w == null ? "–" : sg(r.w, 1); } }, { k: "n", h: "Services", f: function (r) { return num(r.n); } }, { k: "b", h: "Largest", l: 1, f: function (r) { return esc(r.top) + " <small>" + r.share + "%</small>"; } }], j.cats, { sort: "t", limit: 15, id: "x-cats-t" });
+      K.table($("x-prot"), [{ k: "id", h: "Service", l: 1, f: function (r) { return "<b>" + esc(r.id) + "</b>" + (r.sym ? " <small>" + esc(r.sym) + "</small>" : ""); } }, { k: "c", h: "Use", l: 1, f: function (r) { return esc(NAME[r.cat] || r.cat); } }, { k: "t", h: "Money", s: function (r) { return r.tvl; }, f: function (r) { return big(r.tvl); } }, { k: "w", h: "A week", s: function (r) { return r.w; }, f: function (r) { return r.w == null ? "–" : sg(r.w, 1); } }], j.protocols, { sort: "t", limit: 20, id: "x-prot-t" });
+      $("x-test-r").innerHTML = K.tested(j.tests); K.tests($("x-test"), j.tests, "90", { id: "x-test-t" });
+    });
+  }
+  var NAME = { Dexs: "Exchanges without a middleman", CDP: "Dollars borrowed against coins", RWA: "Real-world assets", "Liquid Staking": "Staking that stays tradable", Bridge: "Bridges between chains", "Canonical Bridge": "Chains' own bridges", "Risk Curators": "Managed lending", Derivatives: "Futures and other bets", Restaking: "Staking twice", "Yield Aggregator": "Yield finders" };
+  var api = { mount: mount, read: read };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; root.JHCryptoChains = api;
+})(typeof window !== "undefined" ? window : globalThis);

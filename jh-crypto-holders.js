@@ -9,7 +9,7 @@
     var n = j.now, u = n.price < n.sth, m = j.now.lth_m;
     return "<b>" + num(100 - n.profit) + "% of all Bitcoin is worth less than was paid for it" + (n.profit_rank <= 15 ? ", one of the worst readings since 2012" : "") + ".</b><ul>" +
       "<li><b>Recent buyers</b> paid " + K.price(n.sth) + " on average and are " + pct(Math.abs(n.sth_mvrv - 1), 0) + (u ? " under water" : " ahead") + ".</li>" +
-      "<li><b>Long-term holders</b> paid " + K.price(n.lth) + " and are " + pct(Math.abs(n.lth_mvrv - 1), 0) + (n.lth_mvrv < 1 ? " under water" : " ahead") + ". They " + (m > 0 ? "added " : "sold ") + num(Math.abs(m)) + " coins in a month and hold " + num(n.lth_share) + "% of all.</li>" +
+      "<li><b>Long-term holders</b> paid " + K.price(n.lth) + " and are " + pct(Math.abs(n.lth_mvrv - 1), 0) + (n.lth_mvrv < 1 ? " under water" : " ahead") + ". " + (m > 0 ? "They added " + num(m) + " coins in a month" : num(-m) + " coins left their hands or changed wallets in a month") + (n.jump ? ", " + num(n.jump.n) + " of them on " + K.dt(n.jump.d) + " alone. A day like that is mostly an exchange moving its own coins, so don't read it all as selling" : "") + ". They hold " + num(n.lth_share) + "% of all.</li>" +
       "<li><b>Sellers</b> " + (n.sopr < 1 ? "take losses: a coin sold this week fetched " + pct(1 - n.sopr, 1) + " less than it cost." : "still gain: a coin sold this week fetched " + pct(n.sopr - 1, 1) + " more than it cost.") + "</li></ul>";
   }
   function box(el) { var W = Math.max(320, el.clientWidth || 900); return { W: W, H: W < 560 ? 270 : 340, s: W < 560 }; }

@@ -55,7 +55,7 @@ ok(max(abs(v[i] / v[i - 1] - 1) for i in range(1, len(v))) < .02, "an exchange t
 ok(e["now"]["btc_m"] == 120 and e["now"]["btc_y"] == 365 * 3 and e["rows"][0]["st"] == 1000000, "moves only over those that reported on both days")
 
 z = B.buzz([{"ticker": "BTC.X", "name": "Bitcoin", "mentions": 30, "mentions_24h_ago": 10, "upvotes": 5}], None, [{"id": "BTC", "n": "Bitcoin", "repo": "b/b", "w": [10] * 44 + [20] * 4 + [0] * 4}], {"sym:BTC": {"d": .1, "w": .2, "cap": 5, "y": .3}}, None, "2026-01-01")
-ok(z["rise"] == ["BTC"] and z["dev"][0]["m"] == 60 + 0 or z["dev"][0]["m"] == 80, "uncounted weeks are not a stop: %s" % z["dev"][0]["m"])
+ok(z["rise"] == ["BTC"] and z["dev"][0]["m"] == 80, "uncounted weeks are not a stop: %s" % z["dev"][0]["m"])
 
 ses = [d for d in days if datetime.fromisoformat(d).weekday() < 5]
 px = {"SPY": {d: 100 + i * .05 for i, d in enumerate(ses)}}
