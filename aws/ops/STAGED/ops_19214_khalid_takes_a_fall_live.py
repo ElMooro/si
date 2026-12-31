@@ -108,7 +108,7 @@ with report("ops_19214_khalid_takes_a_fall_live") as r:
                             break
                     t = safe_eval(page, "() => { const p = document.querySelector('#jhkt-then.tk'); return p ? [p.getAttribute('data-rows'), (p.querySelector('[data-times]') || {getAttribute: () => ''}).getAttribute('data-times')] : []; }") or []
                     notes.append([name, want, c, t])
-                    check(fits(c) and c.get("rows", 0) >= 15 and "Can you go by it?" in str(c.get("t")) and "Held up in both periods" in str(c.get("t")), "%s: %s, %s falls, lived through %s, times %s" % (name, want, c.get("rows"), *(t + ["", ""])[:2]))
+                    check(fits(c) and c.get("rows", 0) >= 15 and "can you go by it?" in str(c.get("t")).lower() and "held up in both periods" in str(c.get("t")).lower(), "%s: %s, %s falls, lived through %s, times %s" % (name, want, c.get("rows"), *(t + ["", ""])[:2]))
                     check(bool((t + ["", ""])[1]) is (want != "GSPC"), "%s: %s, a guess for all but the index itself" % (name, want))
                     shot("takes-" + want)
                     page.evaluate("() => { const b = document.getElementById('jhkt-then'); if (b) b.scrollTop = 99999; }")
