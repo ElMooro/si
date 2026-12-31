@@ -1,4 +1,4 @@
-"""ops 19214 - live proof of the Dec 31 2026 pass over Khalid's notes: the chart tool "How it takes a fall". Real presses on desktop and a phone, on a stock,
+"""ops 19214 - live proof of the Dec 31 2026 pass over Khalid's notes: the chart tool "How it takes a fall" and two new indicators. Real presses on desktop and a phone, on a stock,
 gold, bitcoin and the index itself. Pictures are sealed. Changes nothing of his."""
 from pathlib import Path
 import base64
@@ -133,6 +133,26 @@ with report("ops_19214_khalid_takes_a_fall_live") as r:
                         check(safe_eval(page, "() => !document.getElementById('jhkt-chip') && !window.JHKhalidTools.state().drawn") is True, "%s: and taken off again" % name)
                     else:
                         press("#jhkt-then .khi-x")
+                n = safe_eval(page, "() => window.JHKhalidInd.items().map(i => i.id)") or []
+                check(len(n) >= 60 and "washed" in n and "homesturn" in n and "unpaid" not in n, "%s: %s indicators, the two new ones among them" % (name, len(n)))
+                for i in ("washed", "homesturn"):
+                    safe_eval(page, "(i) => { window.jhToggleIndicator('kh-' + i, true); return 1; }", i)
+                    v = {}
+                    for _ in range(20):
+                        page.wait_for_timeout(700)
+                        v = safe_eval(page, PANE, "kh-" + i) or {}
+                        if str(v.get("read"))[:1].isdigit():
+                            break
+                    check(str(v.get("read"))[:1].isdigit() and v.get("canvas", 0) > 0, "%s: %s draws (%s)" % (name, i, str(v.get("read"))[:40]))
+                    menu()
+                    press("#jhk-menu [data-khi='%s']" % i)
+                    page.wait_for_timeout(1500)
+                    c = safe_eval(page, BOX, "#khi-card") or {}
+                    notes.append([name, i, c])
+                    check(fits(c) and "Looks promising" in str(c.get("t")) or "romising" in str(c.get("t")), "%s: %s's card shows its record" % (name, i))
+                    shot(i)
+                    press("#khi-card .khi-x")
+                    safe_eval(page, "(i) => { window.jhToggleIndicator('kh-' + i, false); return 1; }", i)
             except Exception as e:  # noqa: BLE001
                 check(False, "%s: a real press failed (%s)" % (name, str(e)[:300]))
                 shot("error")

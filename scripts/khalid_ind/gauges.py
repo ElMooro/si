@@ -291,9 +291,30 @@ G4 = [
      "parts": [P("gold", "pct", 1, 126), P("dxy", "pct", -1, 126), P("y3m", "chg", -1, 126)]},
 ]
 ROUND4_BORN = "2026-12-30"
-ALL = G + G2 + G3 + G4
+# the fifth round, Dec 31 2026: things his notes name that had no free reading here until now, written whole before any was tested
+G5 = [
+    {"id": "unpaid", "name": "Unpaid loans pile up", "kind": "danger", "how": "all", "from": ["company_defaults up & loan_standards up = warning", "junk_spread up > card_delinquency up"],
+     "idea": "More borrowers falling behind while banks ask for more before they lend. The trouble has started and the way out is closing.",
+     "parts": [P("unpaid", "chg", 1, 252), P("lending", "level", 1)]},
+    {"id": "homesturn", "name": "Homes lose their lift", "kind": "danger", "how": "avg", "from": ["home_prices down = warning", "mortgage_rate up > home_prices down", "china_stocks down & home_prices down = warning"],
+     "idea": "The home is most families' savings. When dearer mortgages stop prices from rising, spending and banks feel it next.",
+     "parts": [P("homeprice", "pct", -1, 252), P("mortgage", "chg", 1, 252)]},
+    {"id": "costs", "name": "Costs outrun prices", "kind": "danger", "how": "all", "from": ["producer_prices up = warning", "producer_prices up > inflation up", "profits up > sp500 up"],
+     "idea": "What factories pay rises faster than what shoppers pay, and company profits give way.",
+     "parts": [P("factoryprice-cpi", "level", 1), P("profits", "pct", -1, 252)]},
+    {"id": "trucks", "name": "Factory prices fall, curve upside down", "kind": "danger", "how": "avg", "from": ["curve_10y2y inverted & freight down & producer_prices down = warning"],
+     "idea": "Falling factory prices with short yields above long ones: business slows before anyone says so. Your note names freight too, but its free history is too short to test.",
+     "parts": [P("factoryprice", "level", -1), P("y10-y2", "level", -1)]},
+    {"id": "washed", "name": "Prices cool, stocks washed out", "kind": "chance", "how": "all", "from": ["producer_prices down = bottom", "bitcoin up & producer_prices down = bottom", "inflation down > sp500 up"],
+     "idea": "Bottoms come when factory prices fall and stocks are already far under their high: the Fed can help again.",
+     "parts": [P("factoryprice", "level", -1), P("spx", "off_high", -1, 252)]},
+]
+ROUND5_BORN = "2026-12-31"
+ALL = G + G2 + G3 + G4 + G5
 # tested on Dec 29 2026, once each, and left off the chart: no edge in one or both periods. Their questions stay in the count.
 LEFT_OUT = {"repoalarm", "orders", "mainstreet", "jobtrend", "heavy", "flush", "leading", "slowsqueeze", "goldbeats", "doorshut", "shrinking", "growthup", "laterush", "oiltide", "bondfuel", "bankwind", "energywind",
             "hawk", "coolstrong", "yenpull",
             # and the nine of Dec 30 2026, all without an edge in both periods
-            "exodus", "drainsmall", "dearmoney", "chinayen", "boldlead", "smallwind", "abroadwind", "chinawind", "silverwind"}
+            "exodus", "drainsmall", "dearmoney", "chinayen", "boldlead", "smallwind", "abroadwind", "chinawind", "silverwind",
+            # and three of the five of Dec 31 2026
+            "unpaid", "costs", "trucks"}

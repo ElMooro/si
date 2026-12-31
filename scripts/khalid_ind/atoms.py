@@ -58,6 +58,8 @@ ATOMS = {
     "deposits": (("fred:DPSACBW027SBOG",), "bank deposits", "price", 30), "mxn": (("fred:DEXMXUS",), "pesos per dollar", "price", 16), "brl": (("fred:DEXBZUS",), "Brazilian real per dollar", "price", 16),
     "zar": (("fred:DEXSFUS",), "South African rand per dollar", "price", 16), "inr": (("fred:DEXINUS",), "rupees per dollar", "price", 16), "y1": (("fred:DGS1",), "the 1-year Treasury yield", "rate", 8), "eth": (("px:ETH",), "Ether", "price", 8),
     "profits": (("fred:CP",), "company profits", "price", 330),
+    # added on Dec 31 2026: things his notes name that had no reading here yet
+    "unpaid": (("fred:DRALACBS",), "loans behind on their payments", "rate", 260), "homeprice": (("fred:CSUSHPINSA",), "US home prices", "price", 150), "factoryprice": (("fred:PPIACO:12m",), "factory prices on a year", "rate", 60),
     "toplike": (("calc:toplike",), "how closely the S&P 500's last year matches a past top", "rate", 8), "bondlink": (("calc:bondlink",), "stocks and Treasuries moving together, 6 months", "rate", 10), "dollarlink": (("calc:dollarlink",), "stocks and the dollar moving together, 6 months", "rate", 10)}
 OPS = ("level", "pct", "chg", "off_high", "off_low", "vs_avg")
 SPAN = {5: "a week", 10: "two weeks", 21: "a month", 42: "2 months", 63: "3 months", 126: "6 months", 189: "9 months", 252: "a year", 504: "2 years"}
