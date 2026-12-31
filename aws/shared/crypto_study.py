@@ -4,7 +4,7 @@ How a reading is tested: on every day it was on, what did the price do over the 
 Neighbouring days share most of their future, so days are not cases: the same on-and-off pattern is slid round the calendar 400 times and
 the figure given is the share of slides with a gap at least as wide in the same direction."""
 import random
-from datetime import date, timedelta
+from datetime import date, timedelta  # noqa: F401  (date is used by its readers)
 
 HOR = (30, 90, 180)
 
