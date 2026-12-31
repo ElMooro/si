@@ -2521,6 +2521,12 @@ try {
     const alTab = await until(async () => { const s = await T((t) => t.tabs()); const a = s.tabs.find(x => x.id === s.active); return a && /alarm-board/i.test(a.url) ? a : null; }, 20000);
     check('clicking an alarm block opens the alarm board page', !!alTab, alTab && alTab.url);
 
+    // Chart tabs the checks above opened and no longer read: each one in the background costs the test PC about 7% of its
+    // processor, and with a dozen of them it sat at 92-95% and the menu answered nothing for minutes (builds 447 and 449:
+    // the S&P 500 screen tabs never drew, then the test ran out of time). Every check below reads only the tab it opens.
+    { const s0 = await T((t) => t.tabs());
+      for (const t of s0.tabs) if (t.id !== 'chart' && t.id !== s0.active && !t.pinned && /\/chart\.html/.test(t.url)) await Promise.race([T((tt, id) => tt.closeTab(id), t.id).catch(() => {}), sleep(15000)]);
+      await sleep(1500); }
     // ---- Leverage (Khalid 2026-12-13): FINRA margin debt, money into 3x bull and 3x inverse funds and their returns ----
     const lvw = await until(async () => { const x = await T((t) => t.watch()); return x && x.leverage ? x.leverage : null; }, 45000, 1500);
     report.leverage = lvw && { headline: lvw.headline, margin: lvw.margin && [lvw.margin.month, lvw.margin.debtB, lvw.margin.yoyPct, lvw.margin.pace, lvw.margin.since, lvw.margin.spark.length],
