@@ -30,7 +30,7 @@ with report("ops_19906_crypto_signals_study") as r:
     d, m, t = o["dominance"], o["miners"], o["transfers"]
     r.log("notes %s" % o["doc"]["notes"])
     r.log("DOM now %s" % d["now"])
-    r.log("old until %s gap %s season %s spells %s" % (d["old_until"], d["old_gap"], d["season"], d["spells"]))
+    r.log("season %s spells %s" % (d["season"], d["spells"]))
     tests(r, d["tests"])
     for x in d["rotation"]:
         r.log("ROT %s %s | %s | %s" % (x["name"], x["on"], {k: x["early"][k] for k in ("ann", "worst")}, {k: x["late"][k] for k in ("ann", "worst")}))
@@ -42,6 +42,5 @@ with report("ops_19906_crypto_signals_study") as r:
         r.log("FLOW %s now %s count %s/%s last %s" % (k, x["now"], x["count30"], x["count365"], x["last"]))
         tests(r, x["tests"])
         r.log("days %s" % x["days"][:8])
-    r.log("biggest %s" % t.get("biggest"))
     r.log("PICKS today %s" % {k: [z[0] for z in v] for k, v in o["doc"]["picks"]["today"].items()})
     r.log("sure %s; sizes %s" % (o["doc"]["sure"], {k: len(json.dumps(o[k])) // 1024 for k in ("doc", "dominance", "miners", "transfers")}))

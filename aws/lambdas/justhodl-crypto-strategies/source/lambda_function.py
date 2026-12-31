@@ -83,23 +83,10 @@ def hyper_funding(since, notes):
     return {d: sum(v) / len(v) for d, v in acc.items()}
 
 
-CAPS = ("btc", "ltc", "xrp", "doge", "dash", "eth", "xmr", "etc", "bch", "xlm", "zec", "ada", "xem", "neo", "bsv", "trx", "bnb", "dgb", "vtc", "dcr")
 HOLD = "crypto-lab-bank/v1/miners-hold.json.gz"
 
 
-def biggest(notes, day):
-    """the ten largest Bitcoin transactions of a day (Blockchair's public address); who sent them is not known"""
-    try:
-        u = "https://api.blockchair.com/bitcoin/transactions?q=time(%s),is_coinbase(false)&s=output_total(desc)&limit=10" % day
-        with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": K.UA}), timeout=40) as r:
-            d = json.loads(r.read())["data"]
-        return {"day": day, "rows": [[x["time"][:16], round(x["output_total"] / 1e8), round(x["output_total_usd"]), x["input_count"], x["output_count"]] for x in d]}
-    except Exception as e:  # noqa: BLE001
-        notes.append("the largest transactions did not load (%s)" % type(e).__name__)
-        return None
-
-
-def signals(client, days, btc, px, picks_run, B, now, notes, dry):
+def signals(client, days, btc, px, picks_run, B, now, dry):
     """dominance and altseason, miners, transfers into exchanges"""
     h = load(client, "data/alts-vs-btc/history.json")["s"]
 
@@ -113,16 +100,8 @@ def signals(client, days, btc, px, picks_run, B, now, notes, dry):
             rows += [[(a + timedelta(i)).isoformat(), v] for i, v in enumerate(x.get("d") or []) if v is not None]
         return C.fill(rows, days)
     hist = {k: ser(k) for k in ("btc.d", "eth.d", "stable.d", "usdt.d", "usdc.d", "others.d", "breadth.90d.50")}
-    caps = {}
-    for k in CAPS:
-        try:
-            c = load(client, CM % k)["m"].get("CapMrktCurUSD")
-            if c:
-                caps[k] = C.fill(c, days)
-        except Exception:  # noqa: BLE001
-            pass
     G, i0 = picks_run
-    dom = S.dominance_doc(days, hist, caps, B, G[("field", 0)], i0, px["BTC"])
+    dom = S.dominance_doc(days, hist, B, G[("field", 0)], i0, px["BTC"])
 
     def m(d, k):
         return C.fill(d.get(k) or [], days)
@@ -134,7 +113,7 @@ def signals(client, days, btc, px, picks_run, B, now, notes, dry):
     if not dry:
         put(client, HOLD, hold, private=True)
     eth = load(client, CM % "eth")["m"]
-    tra = S.transfers_doc(days, {a: {"in": m(d, "FlowInExNtv"), "out": m(d, "FlowOutExNtv"), "held": m(d, "SplyExNtv"), "supply": m(d, "SplyCur"), "px": px[a]} for a, d in (("BTC", btc), ("ETH", eth)) if a in px}, biggest(notes, days[-1]))
+    tra = S.transfers_doc(days, {a: {"in": m(d, "FlowInExNtv"), "out": m(d, "FlowOutExNtv"), "held": m(d, "SplyExNtv"), "supply": m(d, "SplyCur"), "px": px[a]} for a, d in (("BTC", btc), ("ETH", eth)) if a in px})
     return dom, mine, tra
 
 
@@ -199,7 +178,7 @@ def run(event=None, context=None, log=print):
         assets["eth"] = ("Ether", px["ETH"])
     tog = U.together_doc(days, assets, coins, B)
     sea = U.seasons_doc(days, {k: v for k, v in (("btc", assets["btc"]), ("eth", assets.get("eth")), ("spy", ("S&P 500", spy)), ("gold", assets.get("gold"))) if v})
-    dom, mine, tra = signals(client, days, btc, px, picks_run, B, now, notes, event.get("dry"))
+    dom, mine, tra = signals(client, days, btc, px, picks_run, B, now, event.get("dry"))
     log("signals %.0f s" % (time.time() - t0))
     gen = now.isoformat(timespec="seconds")
     head = {"engine": ENGINE, "version": VERSION, "generated_at": gen, "credit": CREDIT, "notes": notes, "spx_day": spx_day}

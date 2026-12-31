@@ -88,16 +88,23 @@ def ago(v, n):
     return v[-1 - n] if len(v) > n else None
 
 
-# ---- dominance and altseason ----
-def old_dominance(days, caps):
-    """Bitcoin's share of the coins Coin Metrics follows: a stand-in for the years before the full list starts"""
-    b, out = caps["btc"], []
-    for i in range(len(days)):
-        t = sum(c[i] for c in caps.values() if c[i])
-        out.append(100 * b[i] / t if b[i] and t and sum(1 for c in caps.values() if c[i]) >= 3 else None)
+def rank_window(xs, n=730, least=300):
+    """share of the last n days at or below each value: for readings whose usual level drifts over the years"""
+    from bisect import bisect_right, insort, bisect_left
+    out, q, seen = [], [], []
+    for x in xs:
+        q.append(x)
+        if x is not None:
+            insort(seen, x)
+        if len(q) > n:
+            old = q[-n - 1]
+            if old is not None:
+                seen.pop(bisect_left(seen, old))
+        out.append(None if x is None or len(seen) < least else bisect_right(seen, x) / len(seen))
     return out
 
 
+# ---- dominance and altseason ----
 def alt_index(B, days, n=50, look=90):
     """share of the 50 most traded coins (Bitcoin left out) that did better than Bitcoin over 90 days, on the coins of each day"""
     off = days.index(B.day(0))
@@ -136,20 +143,17 @@ def rotation(days, rs_btc, rs_alt, plans, i0, split):
     return out
 
 
-def dominance_doc(days, hist, caps, B, field_g, field_i0, btc, coins_n=50):
+def dominance_doc(days, hist, B, field_g, field_i0, btc):
     """hist: series of the Altcoins against Bitcoin engine ({id: closes on days}); field_g: growth of all 100 coins in equal parts"""
-    old = old_dominance(days, caps)
-    bd = [x if x is not None else y for x, y in zip(hist["btc.d"], old)]
-    i17 = next(i for i, v in enumerate(hist["btc.d"]) if v is not None)
-    gapn = [abs(a - b) for a, b in zip(hist["btc.d"][i17:i17 + 365], old[i17:i17 + 365]) if a is not None and b is not None]
+    bd = hist["btc.d"]
     alt = alt_index(B, days)
-    out = {"as_of": days[-1], "old_until": days[i17], "old_gap": round(sum(gapn) / len(gapn), 1) if gapn else None, "series": {}, "now": {}}
+    out = {"as_of": days[-1], "series": {}, "now": {}}
     for k, v in (("btc", bd), ("stable", hist.get("stable.d")), ("eth", hist.get("eth.d")), ("usdt", hist.get("usdt.d")), ("usdc", hist.get("usdc.d")), ("alts", hist.get("others.d")), ("alt", alt), ("breadth", hist.get("breadth.90d.50"))):
         if not v or not any(q is not None for q in v):
             continue
         i0 = next(i for i, q in enumerate(v) if q is not None)
-        if k == "btc":
-            i0 = max(i0, days.index("2013-05-01"))
+        if k in ("stable", "usdt", "usdc"):   # the first years were a rounding error
+            i0 = max(i0, days.index("2017-01-01"))
         out["series"][k] = pack(days, v, i0)
         s = [q for q in v[i0:] if q is not None]
         out["now"][k] = {"v": round(v[-1], 2), "m": None if ago(v, 30) is None else round(v[-1] - ago(v, 30), 2), "q": None if ago(v, 90) is None else round(v[-1] - ago(v, 90), 2), "y": None if ago(v, 365) is None else round(v[-1] - ago(v, 365), 2),
@@ -162,12 +166,12 @@ def dominance_doc(days, hist, caps, B, field_g, field_i0, btc, coins_n=50):
     m90 = C.sma([v if v is not None else None for v in bd], 90)
     fall = [None if m is None or v is None else v < m for v, m in zip(bd, m90)]
     st = hist["stable.d"]
-    rk = C.rank_so_far(st, 365)
-    rows = [test_row("altseason", "Altseason: 75 or more of 100 coins beat Bitcoin", "Do the other coins keep beating Bitcoin?", [None if v is None else v >= 75 for v in alt], rel, days, "2023-01-01", 1, "alts", off),
-            test_row("btcseason", "Bitcoin season: 25 or fewer beat Bitcoin", "Do the other coins turn and catch up?", [None if v is None else v <= 25 for v in alt], rel, days, "2023-01-01", 1, "alts", off),
+    rk = rank_window(st)
+    rows = [test_row("altseason", "Altseason: three in four coins beat Bitcoin", "Do the other coins keep beating Bitcoin?", [None if v is None else v >= 75 for v in alt], rel, days, "2023-01-01", 1, "alts", off),
+            test_row("btcseason", "Bitcoin season: one in four or fewer beat it", "Do the other coins turn and catch up?", [None if v is None else v <= 25 for v in alt], rel, days, "2023-01-01", 1, "alts", off),
             test_row("domfall", "Bitcoin dominance falling", "Under its 90-day average: do the other coins beat Bitcoin next?", fall, rel, days, "2023-01-01", 1, "alts", off),
-            test_row("stablehigh", "Stablecoin dominance high", "In the top fifth of its past: does Bitcoin rise next?", [None if r is None else r >= .8 for r in rk], btc, days, "2022-01-01", 1, "btc"),
-            test_row("stablelow", "Stablecoin dominance low", "In the bottom fifth of its past: does Bitcoin fall next?", [None if r is None else r <= .2 for r in rk], btc, days, "2022-01-01", -1, "btc"),
+            test_row("stablehigh", "Stablecoin dominance high", "In the top fifth of its last two years: does Bitcoin rise next?", [None if r is None else r >= .8 for r in rk], btc, days, "2022-01-01", 1, "btc"),
+            test_row("stablelow", "Stablecoin dominance low", "In the bottom fifth of its last two years: does Bitcoin fall next?", [None if r is None else r <= .2 for r in rk], btc, days, "2022-01-01", -1, "btc"),
             test_row("stablefall", "Stablecoin dominance falling", "Under its 90-day average: does Bitcoin rise next?", [None if m is None or v is None else v < m for v, m in zip(st, C.sma(st, 90))], btc, days, "2022-01-01", 1, "btc")]
     out["tests"] = rows
     rb, ra = C.ret(btc), [0.0] + [b / a - 1 if a and b else 0.0 for a, b in zip(fg, fg[1:])]
@@ -262,13 +266,22 @@ def miners_doc(days, m, ps, treas, old, gen_day):
 
 
 # ---- transfers into exchanges ----
-def transfers_doc(days, coins, big=None):
+def transfers_doc(days, coins):
     """coins: {"BTC": {in, out, held, px (closes), supply}, "ETH": ...}: coins moved into and out of exchange wallets each day"""
     out = {"as_of": days[-1], "coins": {}}
     for k, x in coins.items():
         inn, ot, held, ps = x["in"], x["out"], x["held"], x["px"]
         n = len(days)
-        net = [None if a is None or b is None else a - b for a, b in zip(inn, ot)]
+        # two counts of the same thing: in less out, and the change in what exchange wallets hold. When a wallet gets or loses its label one of
+        # them jumps and the other does not, so the smaller move of the two is kept.
+        net, relabel = [None] * n, [False] * n
+        for i in range(1, n):
+            if inn[i] is None or ot[i] is None:
+                continue
+            a = inn[i] - ot[i]
+            b = held[i] - held[i - 1] if held[i] is not None and held[i - 1] is not None else a
+            net[i] = a if abs(a) <= abs(b) else b
+            relabel[i] = abs(a - b) > .002 * (held[i] or 1e18)
         i0 = next(i for i, v in enumerate(net) if v is not None and ps[i]) + 400
         i0 = max(i0, days.index("2013-01-01"))
         # a day is huge when more went in than on 98 of 100 days of the past year, net of what left (a wallet reshuffle moves both ways)
@@ -282,21 +295,19 @@ def transfers_doc(days, coins, big=None):
         s30 = [None if i < 29 or None in net[i - 29:i + 1] else sum(net[i - 29:i + 1]) for i in range(n)]
         sh7 = [None if v is None or not h else 100 * v / h for v, h in zip(s7, held)]
         sh30 = [None if v is None or not h else 100 * v / h for v, h in zip(s30, held)]
-        r7, r30 = C.rank_so_far(sh7, 365), C.rank_so_far(sh30, 365)
+        r7, r30 = rank_window(sh7), rank_window(sh30)
         week = [None if i < i0 or huge[i] is None else any(huge[max(0, i - 6):i + 1]) for i in range(n)]
         sp = "2018-01-01" if k == "BTC" else "2021-01-01"
         tests = [test_row("huge", "A huge day into exchanges", "In the week after a day when more came in, net, than on 98 of 100 days of the past year", week, ps, days, sp, -1, k.lower(), i0, (7, 30, 90)),
-                 test_row("in7", "A heavy week in", "Net flow in over 7 days in the top tenth of its past", [None if r is None else r >= .9 for r in r7], ps, days, sp, -1, k.lower(), i0, (7, 30, 90)),
-                 test_row("in30", "A heavy month in", "Net flow in over 30 days in the top tenth of its past", [None if r is None else r >= .9 for r in r30], ps, days, sp, -1, k.lower(), i0, (7, 30, 90)),
-                 test_row("out30", "A heavy month out", "Net flow out over 30 days in the top tenth of its past", [None if r is None else r <= .1 for r in r30], ps, days, sp, 1, k.lower(), i0, (7, 30, 90))]
+                 test_row("in7", "A heavy week in", "Net flow in over 7 days in the top tenth of its last two years", [None if r is None else r >= .9 for r in r7], ps, days, sp, -1, k.lower(), i0, (7, 30, 90)),
+                 test_row("in30", "A heavy month in", "Net flow in over 30 days in the top tenth of its last two years", [None if r is None else r >= .9 for r in r30], ps, days, sp, -1, k.lower(), i0, (7, 30, 90)),
+                 test_row("out30", "A heavy month out", "Net flow out over 30 days in the top tenth of its last two years", [None if r is None else r <= .1 for r in r30], ps, days, sp, 1, k.lower(), i0, (7, 30, 90))]
         for i in range(max(i0, n - 730), n):
             if huge[i]:
                 top.append({"d": days[i], "net": round(net[i]), "usd": round(net[i] * ps[i]), "in": round(inn[i]), "px": round(ps[i], 2), "after": [None if i + h >= n else round(ps[i + h] / ps[i] - 1, 3) for h in (7, 30, 90)]})
         sup = x["supply"]
         out["coins"][k] = {"tests": tests, "days": top[::-1][:25], "count30": sum(1 for v in huge[-30:] if v), "count365": sum(1 for v in huge[-365:] if v), "last": top[-1]["d"] if top else None,
                            "now": {"in": round(inn[-1]), "out": round(ot[-1]), "net": round(net[-1]), "net_usd": round(net[-1] * ps[-1]), "net7": round(s7[-1]), "net7_usd": round(s7[-1] * ps[-1]), "net30": round(s30[-1]), "net30_usd": round(s30[-1] * ps[-1]), "rank7": round(100 * r7[-1]), "rank30": round(100 * r30[-1]),
-                                   "held": round(held[-1]), "held_share": round(100 * held[-1] / sup[-1], 2), "held_y": None if not held[-366] else round(held[-1] / held[-366] - 1, 4), "huge": bool(huge[-1])},
+                                   "held": round(held[-1]), "held_share": round(100 * held[-1] / sup[-1], 2), "held_y": None if not held[-366] else round(held[-1] / held[-366] - 1, 4), "huge": bool(huge[-1]), "relabel365": sum(1 for v in relabel[-365:] if v)},
                            "series": {"net30": pack(days, s30, i0), "held": pack(days, [None if h is None or not s else 100 * h / s for h, s in zip(held, sup)], i0), "in": pack(days, C.sma([v if v is not None else None for v in [None if a is None or not p else a * p for a, p in zip(inn, ps)]], 7), i0), "price": pack(days, ps, i0)}}
-    if big:
-        out["biggest"] = big
     return out
