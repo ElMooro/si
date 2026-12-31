@@ -40,5 +40,5 @@ function Ready() {
 export function ShareTab({ on }) {
   useSignal(me); const all = owns(), [k, set] = useStore('sharePane', 'ready');
   if (!all) return <FeedTab on={on} />;
-  return <><div class="top"><h1>Share</h1></div><div style="padding:0 var(--pad) 12px"><Seg of={[['ready', 'To post'], ['feed', 'My charts']]} v={k} set={set} /></div>{k === 'feed' ? <FeedTab on={on} inner /> : <Ready />}</>;
+  return <><div class="top" style="padding-left:6px"><button class="ib" aria-label="Back" onClick={() => window.__go('today')}><Icon n="back" /></button><h1>Share</h1></div><div style="padding:0 var(--pad) 12px"><Seg of={[['ready', 'To post'], ['feed', 'My charts']]} v={k} set={set} /></div>{k === 'feed' ? <FeedTab on={on} inner /> : <Ready />}</>;
 }

@@ -4,7 +4,7 @@
  "timeout": 300,
  "handler": "lambda_function.lambda_handler",
  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
- "description": "Moves (data/moves.json): every rare move across markets, stocks, rates, credit, repo, the Fed, auctions, releases and fund flows, each against its own history; first screen of the phone app",
+ "description": "Moves (data/moves.json): every rare move across markets, stocks, rates, credit, repo, the Fed, auctions, releases and fund flows, each against its own history; key numbers and heat maps of the phone app",
  "env": {
   "S3_BUCKET": "justhodl-dashboard-live"
  },

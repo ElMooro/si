@@ -171,7 +171,7 @@ try:
         check(comes(p, 500, 6), "screens that do not come up are left, and the ones before are back")
         p.wait_for_timeout(7000)
         check(version(p) == 500, "and are not tried again and again")
-        press(p, "moves")
+        press(p, "today")
         p.get_by_label("Account and settings").tap()
         p.wait_for_timeout(600)
         line = p.locator("button.row", has_text="Version").inner_text()

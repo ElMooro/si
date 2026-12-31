@@ -1,0 +1,83 @@
+// Today, the first screen: the S&P 500, what comes out next, what the system says, and the markets at a glance, each a door to its
+// own screen (Khalid, 2026-12-31: "It should have the economic calendar. The most important heatmaps ... most important metrics and
+// data from my system ... make it more useful").
+import { useMemo } from 'preact/hooks';
+import { Icon, Sec, Skel, page } from './lib/ui.jsx';
+import { useDoc } from './lib/net.js';
+import { get, set as keep } from './lib/store.js';
+import { buzz, native } from './lib/native.js';
+import { pct, px, tone } from './lib/fmt.js';
+import { useLive } from './lib/market.js';
+import { session } from './lib/session.js';
+import * as M from './lib/moves.js';
+import { general, merge, since } from './lib/heads.js';
+import { openChart } from './chart.jsx';
+import { openPage } from './lib/go.js';
+import { MinuteCard } from './minute.jsx';
+import { Lens } from './search.jsx';
+import { Videos } from './videos.jsx';
+import { Newer } from './newer.jsx';
+import { Soon } from './calendar.jsx';
+import { Lead } from './calls.jsx';
+import { NumTile } from './numbers.jsx';
+import { Tile } from './maps.jsx';
+import { DOC as MAPS, close, first, tiles } from './lib/maps.js';
+import { DOC as BOARD } from './lib/board.js';
+import { Head, Rare, openMoves, useMain } from './moves.jsx';
+import { signInFirst } from './you.jsx';
+import { me, owns } from './lib/auth.js';
+import { mineList, useNames } from './lib/names.js';
+
+// His YouTube transcripts, right below his AI (Khalid, 2026-12-28: "Put the youtube transcript icon right below the ai icon"): paste a
+// link, read and copy the text. They belong to his account alone, so nobody else who is signed in has the button.
+export const openVideos = () => page('YouTube transcripts', <Videos />, { key: 'videos' });
+const videos = () => { if (me.value) openVideos(); else signInFirst(() => owns() && openVideos()); };
+const FLAGS = { red: '242,54,69', blue: '71,122,255', green: '24,176,148', orange: '255,152,0', purple: '186,85,211', cyan: '0,188,212', pink: '255,92,150' };
+// One row right under the chart: his AI first (2026-12-27: "right underneath the chart icon for easy access"), his transcripts, then
+// every list and his seven colors. The assistant itself answers only on his computer, so it has no button here.
+function Doors({ on }) {
+  const [d] = useDoc('data/watch-barometers/menu.json', { every: on ? 3600000 : 0 }), c = ((d && d.colors) || []).filter((x) => FLAGS[x[0]]); useNames();
+  const said = (k) => mineList('c:' + k) || k[0].toUpperCase() + k.slice(1), go = (h, t) => { buzz(); openPage(h, t); };
+  return <div class="doors hs">
+    <button aria-label="My AI model" onClick={() => go('/ai-progress.html', 'My AI model')}><i><Icon n="model" style="color:var(--gold)" /></i><span>My AI</span></button>
+    <button aria-label="My coding AI" onClick={() => go('/ai-progress.html#code', 'My coding AI')}><i><Icon n="code" style="color:var(--gold)" /></i><span>Coding AI</span></button>
+    {me.value && !owns() ? null : <button aria-label="YouTube transcripts" onClick={() => { buzz(); videos(); }}><i><Icon n="video" style="color:#ff5a3c" /></i><span>YouTube</span></button>}
+    <button class="wl" style="--qc:77,163,255" aria-label="All your watchlists" onClick={() => go('/barometers.html#wl', 'Your watchlists')}><i><b>WL</b></i><span>All lists</span></button>
+    {c.map(([k, id, n, say]) => <button class="wl" key={k} style={`--qc:${FLAGS[k]}`} aria-label={`${k} color tag, ${n} tickers. ${say}`} onClick={() => go('/barometers.html#l=' + id, mineList('c:' + k) || `${said(k)} list`)}><i><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 5.5h14l-4 6.5 4 6.500H5z" /></svg></i><span>{said(k)}</span></button>)}</div>;
+}
+// The markets now, live, in the order a day is read.
+const NOW = [['^IXIC', 'Nasdaq'], ['^RUT', 'Small caps'], ['SMH', 'Chips'], ['^TNX', '10-year'], ['^VIX', 'VIX'], ['DX-Y.NYB', 'Dollar'], ['GC=F', 'Gold'], ['CL=F', 'Oil'], ['BTC-USD', 'Bitcoin']];
+function Now({ live }) {
+  return <Sec title="Markets now" more="All moves" on={openMoves}><div class="now">{NOW.map(([s, n]) => { const q = live.get(s), y = s === '^TNX', bad = s === '^VIX'; return <button key={s} onClick={() => openChart(s, n)}><span>{n}</span><b class="n">{q ? (y ? q.px.toFixed(2) + '%' : px(q.px).replace(/\.\d+$/, (d) => (q.px >= 10000 ? '' : d))) : '–'}</b><small class={'n ' + (!q ? 'mut' : bad ? { up: 'dn', dn: 'up' }[tone(q.pct)] || 'flat' : y ? 'mut' : tone(q.pct))}>{!q ? '' : y ? `${q.chg < 0 ? '−' : '+'}${Math.abs(q.chg).toFixed(2)}` : pct(q.pct, 1)}</small></button>; })}</div></Sec>;
+}
+function Heat() {
+  const [d] = useDoc(MAPS), m = d && d.maps.sectors, go = () => { buzz(); keep('mapKind', 'stocks'); window.__go('maps'); }; if (d && !m) return null;
+  return <Sec title="Sectors" more="All heat maps" on={go}>{m ? <><div class="heatg four">{[first(m), ...tiles(m).filter((t) => t.g === 'Sectors')].filter(Boolean).slice(0, 12).map((t) => <Tile key={t.sym} t={t} m={m} span="1D" />)}</div><p class="note" style="padding:10px 4px 0">Close of {close(m.d)}.</p></> : <Skel h={210} />}</Sec>;
+}
+const LEAD = ['cpi', 'un', 'hy', 'netliq', 'pe', 'a200'];
+function Key() {
+  const [d] = useDoc(BOARD), l = d ? LEAD.map((k) => d.rows.find((r) => r.id === k)).filter(Boolean) : null, go = () => { buzz(); keep('numPane', 'key'); window.__go('num'); }; if (l && !l.length) return null;
+  return <Sec title="Key numbers" more={d ? `All ${d.rows.length}` : ''} on={go}>{l ? <div class="now">{l.map((r) => <NumTile key={r.id} r={r} />)}</div> : <Skel h={180} />}</Sec>;
+}
+// The last headlines the News screen kept and the day's general ones: nothing is asked for again here.
+function News({ on }) {
+  const [day] = useDoc('data/finviz-news.json'), l = useMemo(() => { const seen = new Set(); return [...(get('heads', null) || []), ...merge(general(day))].filter((x) => Date.now() - x.at < 3 * 864e5 && !seen.has(x.url) && seen.add(x.url)).sort((a, b) => b.at - a.at).slice(0, 3); }, [day, on]);
+  return l.length ? <Sec title="News" more="All news" on={() => { buzz(); window.__go('news'); }}><div class="card">{l.map((x) => <button class="row" key={x.url} onClick={() => native('tab', { url: x.url })}><span class="m"><b style="white-space:normal;line-height:1.35">{x.title}</b><small>{x.site}, {since(x.at)}</small></span></button>)}</div></Sec> : null;
+}
+export function TodayTab({ on, account }) {
+  const [d] = useDoc('data/moves.json', { every: on ? 900000 : 0 }), s = session(), { live, band } = useMain(on, d), n = d ? d.moves.length : 0; useLive(on ? ['^VIX'] : []);
+  return <>
+    <div class="top"><h1>Today<small>{s.open ? <span class="live" style="margin-right:7px" /> : null}{s.text}</small></h1><Lens /><button class="ib" aria-label="Share a chart" onClick={() => { buzz(); window.__go('share'); }}><Icon n="share" /></button>{account ? <button class="ib" aria-label="Account and settings" onClick={account}><Icon n="you" /></button> : null}</div>
+    <Newer />
+    <Head on={on} band={band} live={live} />
+    <Doors on={on} />
+    <Soon on={on} />
+    <Sec title="What the system says" more="All calls" on={() => { buzz(); keep('numPane', 'calls'); window.__go('num'); }}><Lead on={on} /></Sec>
+    <Now live={live} />
+    <Heat />
+    <Key />
+    <div class="sec"><MinuteCard on={on} band={band} /></div>
+    {n ? <Sec title="Rare moves" more={n > 2 ? `All ${n}` : ''} on={openMoves}><Rare d={d} most={2} /></Sec> : null}
+    <News on={on} />
+    <div style="height:32px" /></>;
+}

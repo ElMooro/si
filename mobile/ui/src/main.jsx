@@ -1,20 +1,21 @@
-// JustHodl on the phone: five tabs of data (Khalid, 2026-12-25: "about displaying data and moves more than tools") and whatever is
-// open on top of them. The chart is a screen of its own behind them: every market in the app opens it, back returns.
+// JustHodl on the phone: five tabs of data (Khalid, 2026-12-25: "about displaying data and moves more than tools"; 2026-12-31: the
+// calendar, heat maps and key numbers) and whatever is open on top of them. The chart is a screen of its own behind them: every market in the app opens it, back returns.
 import { Component, render } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import './style.css';
 import { Icon, Stack, Toast, Empty, stack, close, page } from './lib/ui.jsx';
 import { native, buzz, on } from './lib/native.js';
-import { useSignal, useStore } from './lib/store.js';
+import { get, set as keep, useSignal, useStore } from './lib/store.js';
 import { useLive } from './lib/market.js';
 import { me, owns } from './lib/auth.js';
 import { useNamesFresh } from './lib/names.js';
 import { whoami } from './lib/floor.js';
 import { at as place, note } from './lib/trace.js';
 import { again, start } from './lib/renew.js';
-import { MovesTab, openVideos } from './moves.jsx';
+import { TodayTab, openVideos } from './today.jsx';
 import { shared, start as readVideos } from './lib/reader.js';
-import { MoneyTab } from './money.jsx';
+import { MapsTab } from './maps.jsx';
+import { NumbersTab } from './numbers.jsx';
 import { NewsTab } from './news.jsx';
 import { ShareTab } from './share.jsx';
 import { CalendarTab } from './calendar.jsx';
@@ -22,11 +23,12 @@ import { ChartTab, onTab, openChart, symbol } from './chart.jsx';
 import { useComputer } from './computer.jsx';
 import { You, YouTab, Welcome, saveAlerts, alertsList, checkAlerts } from './you.jsx';
 
-const TABS = [['moves', 'moves', 'Moves', MovesTab], ['cal', 'cal', 'Calendar', CalendarTab], ['money', 'money', 'Money', MoneyTab], ['news', 'news', 'News', NewsTab], ['share', 'share', 'Share', ShareTab], ['chart', 'chart', 'Chart', ChartTab], ['you', 'you', 'You', YouTab]];
-const MINE = ['moves', 'cal', 'money', 'news', 'share'], THEIRS = ['share', 'chart', 'you'];   // the buttons of the owner, of a member
-const OLD = { today: 'moves', more: 'moves', tools: 'moves', feed: 'share' };                  // names a notice or an older link may still use
+const TABS = [['today', 'moves', 'Today', TodayTab], ['cal', 'cal', 'Calendar', CalendarTab], ['maps', 'heat', 'Maps', MapsTab], ['num', 'num', 'Numbers', NumbersTab], ['news', 'news', 'News', NewsTab], ['share', 'share', 'Share', ShareTab], ['chart', 'chart', 'Chart', ChartTab], ['you', 'you', 'You', YouTab]];
+const MINE = ['today', 'cal', 'maps', 'num', 'news'], THEIRS = ['share', 'chart', 'you'];   // the buttons of the owner, of a member
+const BEHIND = ['chart', 'share'];                                                          // screens without a button of their own for the owner
+const OLD = { moves: 'today', more: 'today', tools: 'today', feed: 'share', money: 'num' };  // names a notice or an older link may still use
 const PANE = { chart: ' fixed', cal: ' pane' };
-const same = again();           // the tab he was on when new screens took over
+const same = ((k) => OLD[k] || k)(again());           // the tab he was on when new screens took over
 const account = () => page('Account', <You inPage />, { key: 'you' });
 let trail = [];                 // where a chart was opened from, so "back" goes there and not home
 
@@ -38,7 +40,7 @@ class Safe extends Component {
 }
 function App() {
   useNamesFresh(owns());
-  const who = useSignal(me), all = owns(), home = all ? 'moves' : 'share', keys = all ? MINE : THEIRS, tabs = TABS.filter(([k]) => keys.includes(k) || k === 'chart');
+  const who = useSignal(me), all = owns(), home = all ? 'today' : 'share', keys = all ? MINE : THEIRS, tabs = TABS.filter(([k]) => keys.includes(k) || BEHIND.includes(k));
   const first = tabs.some(([k]) => k === same) ? same : home, begun = useRef(false);
   const [tab, setTab] = useState(first), [been, setBeen] = useState({ [first]: 1 }), [al] = useStore('alerts', []);
   const live = useLive(al.filter((a) => !a.hit).map((a) => a.sym));
@@ -46,7 +48,7 @@ function App() {
   useEffect(() => { checkAlerts(); }, [[...live.values()].map((q) => q.px).join()]);
   const show = (t) => { setBeen((b) => ({ ...b, [t]: 1 })); setTab(t); };
   const clear = () => { const l = stack.value; stack.set([]); for (const s of l) if (s.onClose) s.onClose(); trail = []; };
-  const go = (t) => { const from = tab; clear(); if (t === 'chart' && from !== 'chart') trail.push({ tab: from, up: [] }); show(OLD[t] || t); };
+  const go = (t) => { const from = tab; clear(); if (t === 'money' && !['auctions', 'repo', 'fed'].includes(get('numPane', ''))) keep('numPane', 'auctions'); if (t === 'chart' && from !== 'chart') trail.push({ tab: from, up: [] }); show(OLD[t] || t); };
   const toChart = (_, was) => { const up = stack.value.filter((s) => !s.away).map((s) => s.id); if (tab !== 'chart' || up.length) { trail.push({ tab, up, sym: was }); trail = trail.slice(-12); stack.set((l) => l.map((s) => (up.includes(s.id) ? { ...s, away: true } : s))); } show('chart'); };
   window.__go = go; window.__tab = () => tab; onTab(toChart); place.tab = tab;
   window.__home = () => {

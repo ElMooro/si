@@ -82,6 +82,18 @@ function Card({ r, now }) {
   </button>;
 }
 
+// The first screen's calendar: what counts next with the time left, then today's figures and the big days after it.
+function Line({ r, now }) {
+  const x = r.rows[0], w = x && E.against(x), k = E.dayKey(r.at), today = k === E.dayKey(now);
+  return <button class="row cl" onClick={() => openRelease(r)}><span class="t n">{today ? E.hour(r.at) : new Date(E.noon(k)).toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric' })}</span><span class="m"><b>{r.title}</b></span><span class="r n">{x && x.a != null ? <b class={w ? w.c : ''}>{val(x, 'a')}</b> : x && x.e != null ? <span class="mut">exp. {val(x, 'e')}</span> : x && x.p != null ? <span class="mut">was {val(x, 'p')}</span> : null}</span></button>;
+}
+export function Soon({ on }) {
+  const { list, now, c } = useCal(on), r = list && E.nextKey(list, now), l = list ? E.agenda(list, now, r) : [], today = E.dayKey(now), some = l.filter((x) => E.dayKey(x.at) === today), later = l.filter((x) => E.dayKey(x.at) !== today);
+  return <Sec title="Economic calendar" more="All dates" on={() => { buzz(); window.__go('cal'); }}><div class="card">{list ? null : c && c.err ? <button class="row" onClick={() => refresh(true)}><span class="m">The calendar did not come.</span><span class="goldc">Try again</span></button> : <Skel h={96} />}
+    {r ? <button class="next lead" onClick={() => openRelease(r)}><div class="d"><small>{new Date(r.at).toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'short' })}</small><b class="n">{+E.dayKey(r.at).slice(8)}</b></div><div class="m"><b>{r.title}</b><small>{E.dayWord(E.dayKey(r.at), now) || new Date(r.at).toLocaleDateString('en-US', { timeZone: 'America/Chicago', weekday: 'long' })}, {E.hour(r.at)}{r.rows[0].e != null ? `. Expected ${val(r.rows[0], 'e')}, before ${val(r.rows[0], 'p') || '–'}` : r.rows[0].p != null ? `. Before ${val(r.rows[0], 'p')}` : ''}</small></div><span class="left">{E.until(r.at - now)}</span></button> : null}
+    {some.length ? <p class="dl">Today</p> : null}{some.map((x) => <Line key={x.id} r={x} now={now} />)}{later.length ? <p class="dl">Then</p> : null}{later.map((x) => <Line key={x.id} r={x} now={now} />)}</div></Sec>;
+}
+
 /* ---------- one release, whole ---------- */
 export const openRelease = (r) => page(r.title, <Release r0={r} />, { sub: [E.shortDay(r.at), r.bare ? '' : E.hour(r.at) + ' Central', r.c !== 'US' ? E.WHERE[r.c] : ''].filter(Boolean).join(', '), key: 'release' });
 function Release({ r0 }) {
@@ -112,14 +124,20 @@ function Past({ p, unit, how }) {
 /* ---------- the tab ---------- */
 // A day without anything is said, so the list always starts from today.
 const quiet = (k, f) => { const h = holidays(+k.slice(0, 4)).h.get(Date.parse(k + 'T00:00:00Z')); return `${h ? `${h}: the US market is closed. ` : ''}${f === 'earn' ? 'No company of size reports today.' : f === 'key' ? 'Nothing big is due today.' : 'Nothing is due today.'}`; };
+// What else falls on a day: Treasury auctions, options expiries, index changes. Drawn small under the day's reports.
+const bn = (v) => (v ? ` $${v} billion` : '');
+function Also({ x }) {
+  return <div class="card also">{x.ev.map((e) => <p key={e[2]}><b>{e[2]}</b>{e[3] ? `. ${e[3].charAt(0).toUpperCase() + e[3].slice(1)}` : ''}</p>)}{x.auc.length ? <p><b>Treasury auctions</b> {x.auc.map((a) => a.t.replace(/-([WYD])/, (m) => m.toLowerCase()) + bn(a.size)).join(', ')}</p> : null}</div>;
+}
 const WHICH = [['key', 'Big ones'], ['us', 'All US'], ['world', 'World'], ['earn', 'Earnings']];
 export function CalendarTab({ on }) {
   const { list, now, c } = useCal(on), [guesses] = useGuesses(list), [f, setF] = useStore('calWhich', 'key'), box = useRef(null), strip = useRef(null), today = E.dayKey(now), [sel, setSel] = useState(today), jump = useRef(0), put = useRef('');
   const [e] = useDoc(f === 'earn' ? 'data/earnings.json' : null), er = useMemo(() => (e ? quickfeeds.earningsSoon({ upcoming: (e.upcoming || []).filter((x) => x && (x.sp500 || +x.mcap_b >= 0.5)) }, Date.now(), { days: 21, limit: 300 }) : null), [e]);
   const days = useMemo(() => { const m = new Map(); if (f === 'earn') { for (const x of er || []) { if (!m.has(x.date)) m.set(x.date, []); m.get(x.date).push(x); } return m; } for (const r of list || []) if (E.FILTER[f](r)) { const k = E.dayKey(r.at); if (!m.has(k)) m.set(k, []); m.get(k).push(r); } return m; }, [list, f, er]);
+  const [bd] = useDoc('data/moves/board.json'), [mny] = useDoc('data/moves/money.json'), also = useMemo(() => { const m = new Map(), at = (k) => { if (!m.has(k)) m.set(k, { ev: [], auc: [] }); return m.get(k); }; for (const e of (bd && bd.dates) || []) at(e[0]).ev.push(e); for (const a of (mny && mny.auctions.next) || []) at(a.d).auc.push(a); return m; }, [bd, mny]), more = f === 'key' || f === 'us';
   const marks = useMemo(() => { const m = {}; for (const r of list || []) { const k = E.dayKey(r.at); if (E.FILTER.key(r)) m[k] = 'key'; else if (!m[k] && r.c === 'US' && r.i > 1) m[k] = 'has'; } return m; }, [list]);
   const all = useMemo(() => { const k0 = E.noon(today); return Array.from({ length: 7 + 22 }, (_, i) => E.dayKey(k0 + (i - 7) * 86400000)).filter((k) => ![0, 6].includes(new Date(E.noon(k)).getUTCDay()) || k === today || days.has(k)); }, [today, days]);
-  const shown = [...new Set([...days.keys(), ...(days.size ? [today] : [])])].sort(), scroller = () => box.current && box.current.parentElement;
+  const shown = [...new Set([...days.keys(), ...(days.size ? [today] : []), ...(days.size && more ? [...also].filter(([k, x]) => x.ev.length && k >= today).map(([k]) => k) : [])])].sort(), scroller = () => box.current && box.current.parentElement;
   const go = (k, smooth) => { const t = scroller(); if (!t || !box.current) return; const target = shown.find((x) => x >= k) || shown[shown.length - 1], el = target && box.current.querySelector(`[data-day="${target}"]`); if (!el) return; jump.current = Date.now(); setSel(k); t.scrollTo({ top: el.offsetTop - 2, behavior: smooth ? 'smooth' : 'auto' }); };
   const centre = (k) => { const b = strip.current && strip.current.querySelector(`[data-k="${k}"]`); if (b) strip.current.scrollTo({ left: b.offsetLeft - strip.current.clientWidth / 2 + 24, behavior: 'smooth' }); };
   // It opens on today, and stays where he left it afterwards.
@@ -135,7 +153,7 @@ export function CalendarTab({ on }) {
     <div class="scroller">
     {f === 'earn' ? (er ? null : <div class="sec"><Skel h={64} n={6} /></div>) : !list ? (c && c.err ? <Empty title="The calendar did not come"><p>Check your connection.</p><button class="btn line" style="margin-top:18px" onClick={() => refresh(true)}>Try again</button></Empty> : <div class="sec"><Skel h={150} n={4} /></div>) : null}
     <div ref={box} style="position:relative">{shown.map((k) => <section class="day" key={k} data-day={k}><h2>{E.dayWord(k, now) || new Date(E.noon(k)).toLocaleDateString('en-US', { timeZone: 'America/Chicago', weekday: 'long' })}<span>{new Date(E.noon(k)).toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'long', day: 'numeric' })}</span></h2>
-      {!days.has(k) ? <div class="card pad mut">{quiet(k, f)}</div> : f === 'earn' ? <div class="card">{days.get(k).sort((a, b) => (b.capB || 0) - (a.capB || 0)).map((x) => <button class="row" key={x.t} onClick={() => openChart(x.t, x.name)}><div class="m"><b>{x.t}</b><small>{x.name}</small></div><div class="r"><b class="n">{x.capB ? big(x.capB * 1e9, '$') : ''}</b><small>{x.time === 'BMO' ? 'Before the open' : x.time === 'AMC' ? 'After the close' : ''}</small></div></button>)}</div> : days.get(k).map((r) => <Card key={r.id} r={r} now={now} />)}</section>)}
+      {!days.has(k) ? (more && also.has(k) && also.get(k).ev.length ? null : <div class="card pad mut">{quiet(k, f)}</div>) : f === 'earn' ? <div class="card">{days.get(k).sort((a, b) => (b.capB || 0) - (a.capB || 0)).map((x) => <button class="row" key={x.t} onClick={() => openChart(x.t, x.name)}><div class="m"><b>{x.t}</b><small>{x.name}</small></div><div class="r"><b class="n">{x.capB ? big(x.capB * 1e9, '$') : ''}</b><small>{x.time === 'BMO' ? 'Before the open' : x.time === 'AMC' ? 'After the close' : ''}</small></div></button>)}</div> : days.get(k).map((r) => <Card key={r.id} r={r} now={now} />)}{more && also.has(k) ? <Also x={also.get(k)} /> : null}</section>)}
       {(f === 'earn' ? er : list) && !shown.length ? <Empty title="Nothing in these weeks">Choose another list above.</Empty> : null}</div>
     {list && f !== 'earn' ? <p class="note" style="padding-top:18px">{G.score(guesses).n ? G.said(G.score(guesses)) + '. ' : ''}Hours are Central time. {c.live && !c.kept ? 'Figures arrive the minute they are published.' : `No live answer right now: this is the copy of ${E.shortDay(c.at)}, ${E.hour(c.at)}.`}</p> : null}
     <div style="height:30vh" /></div></>;

@@ -1,4 +1,4 @@
-"""justhodl-moves 1.0.0: what moved in a way it rarely does, anywhere in the system. The first screen of the phone app.
+"""justhodl-moves 1.1.0: what moved in a way it rarely does, anywhere in the system. The first screen of the phone app.
 
 Khalid, 2026-12-25: "I think the app should be about displaying data and moves more than tools. So like economic calendar,
 treasury auctions, repo markets , news. Unusual activity anywhere in the system."
@@ -11,7 +11,8 @@ the word "pattern" is used only when 20 or more separate cases differ clearly fr
 Reads what the system already keeps, once a day: the private price banks of the risk and asset performance engines (FMP daily
 closes and volume), FRED through the data proxy, Treasury's own auction results (FiscalData, no key), the owner's release record
 (surprise-index), the fund issuers' share counts (etf-universe), and the auction, repo and Fed desks. Writes data/moves.json and
-data/moves/money.json (the Money screen: mv_money.py). No paid source, no AI, no signal logged.
+data/moves/money.json (the Money screen: mv_money.py). Since 1.1.0 also data/moves/board.json with board-history.json (the key numbers:
+mv_board.py) and data/moves/maps.json (the heat maps: mv_maps.py), from documents other engines have written the same day. No paid source, no AI, no signal logged.
 """
 from __future__ import annotations
 try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
@@ -29,13 +30,16 @@ import time
 import urllib.parse
 import urllib.request
 
+import mv_board as B
 import mv_core as C
 import mv_list as L
+import mv_maps as H
 import mv_money as Y
 
-ENGINE, VERSION = "justhodl-moves", "1.0.1"
+ENGINE, VERSION = "justhodl-moves", "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT, MONEY = "data/moves.json", "data/moves/money.json"
+BOARD, LONG, MAPS = "data/moves/board.json", "data/moves/board-history.json", "data/moves/maps.json"
 PROXY = "https://justhodl-data-proxy.raafouis.workers.dev"
 RISK, AP = "risk-engine-bank/v1/%s.json.gz", "asset-performance-bank/v2/%s.json.gz"
 TREASURY = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query"
@@ -290,7 +294,7 @@ def collect(s3, log=print):
         stocks = {k: f.result() for k, f in st.items()}
         funds = [f.result() for f in fu.values()]
     with ThreadPoolExecutor(5) as ex:
-        ids = [x[0] for x in L.FRED] + ["DFEDTARL", "DFEDTARU"]
+        ids = list(dict.fromkeys([x[0] for x in L.FRED] + ["DFEDTARL", "DFEDTARU"] + B.FRED_MORE))
         fr = dict(zip(ids, ex.map(lambda x: safe("fred:" + x, lambda: fred(x), []), ids)))
     dk, fa = desk.result() or {}, fails.result() or {}
     by = safe("Treasury sales", lambda: sales(au.result() + desk_rows(dk)), {})
@@ -309,6 +313,18 @@ def collect(s3, log=print):
     return {"markets": markets, "stocks": {k: v for k, v in stocks.items() if v}, "fred": fr, "auctions": auction_measures(by), "sales": by, "upcoming": up, "buybacks": bb, "buyers": buyers.result(), "fails": [(d, v) for d, v in fd if v is not None], "releases": release_measures(pa.result()), "funds": fl, "missing": miss}
 
 
+def screens(s3, fred_series, log=print):
+    """The key numbers and the heat maps, from documents that stand in the bucket already."""
+    keys = {**{"b:" + k: v for k, v in B.DOCS.items()}, **{"m:" + k: v for k, v in H.DOCS.items()}}
+    with ThreadPoolExecutor(8) as ex:
+        got = dict(zip(keys, ex.map(lambda k: read(s3, k), keys.values())))
+    head = {"engine": ENGINE, "version": VERSION, "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    board, long = B.build(fred_series, {k[2:]: v for k, v in got.items() if k[0] == "b"}, date.today().isoformat())
+    maps = H.build({k[2:]: v for k, v in got.items() if k[0] == "m"})
+    log(f"board {len(board['rows'])} rows, without {board['missing']}; maps {list(maps['maps'])}, without {maps['missing']}")
+    return {**head, **board}, {**head, **long}, {**head, **maps}
+
+
 def lambda_handler(event=None, context=None):
     import boto3
     from botocore.config import Config
@@ -318,9 +334,18 @@ def lambda_handler(event=None, context=None):
     doc, money = build(src), {"engine": ENGINE, "version": VERSION, "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), **Y.build(src)}
     if not doc["moves"] and doc["watched"] < 300:
         raise RuntimeError("too little was read to say anything; the last file stays")
+    try:
+        board, long, maps = screens(s3, src["fred"])
+    except Exception as e:  # noqa: BLE001 - the moves do not wait for these: the last files stay, and the log says why
+        print(f"screens: {type(e).__name__} {str(e)[:200]}")
+        doc["missing"].append("key numbers and maps")
+        board = long = maps = None
     doc["took_s"] = round(time.time() - t, 1)
     if not (event or {}).get("dry"):
         s3.put_object(Bucket=BUCKET, Key=OUT, Body=json.dumps(doc, separators=(",", ":"), allow_nan=False).encode(), ContentType="application/json", CacheControl="max-age=300")
         s3.put_object(Bucket=BUCKET, Key=MONEY, Body=json.dumps(money, separators=(",", ":"), allow_nan=False).encode(), ContentType="application/json", CacheControl="max-age=300")
+        for key, d, ok in ((BOARD, board, board and len(board["rows"]) >= 20), (LONG, long, board and len(board["rows"]) >= 20), (MAPS, maps, maps and len(maps["maps"]) >= 3)):
+            if ok:
+                s3.put_object(Bucket=BUCKET, Key=key, Body=json.dumps(d, separators=(",", ":"), allow_nan=False).encode(), ContentType="application/json", CacheControl="max-age=300")
     print(json.dumps({"as_of": doc["as_of"], "watched": doc["watched"], "cards": len(doc["moves"]), "missing": doc["missing"], "took_s": doc["took_s"]}))
-    return {"ok": True, "cards": len(doc["moves"]), "doc": doc if (event or {}).get("dry") else None, "money": money if (event or {}).get("dry") else None}
+    return {"ok": True, "cards": len(doc["moves"]), "doc": doc if (event or {}).get("dry") else None, "money": money if (event or {}).get("dry") else None, **({"board": board, "long": long, "maps": maps} if (event or {}).get("dry") else {})}

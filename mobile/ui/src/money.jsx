@@ -1,8 +1,7 @@
-// Money: Treasury auctions, the repo market and the Fed, as charts to swipe through. Figures: data/moves/money.json, worked out
+// Treasury auctions, the repo market and the Fed, three pages of the Numbers screen (numbers.jsx). Figures: data/moves/money.json, worked out
 // after each close by aws/lambdas/justhodl-moves (Treasury, the New York Fed and FRED; official figures, all of them free to show).
-import { useRef, useState } from 'preact/hooks';
-import { Icon, Sec, Wait, Chips, page } from './lib/ui.jsx';
-import { useDoc } from './lib/net.js';
+import { useState } from 'preact/hooks';
+import { Sec, Chips, page } from './lib/ui.jsx';
 import { buzz } from './lib/native.js';
 import { useStore } from './lib/store.js';
 import { Plot } from './lib/plot.jsx';
@@ -11,7 +10,7 @@ import { posts } from './lib/posts.js';
 import { postIt } from './share.jsx';
 import { auctionWord, billions, lastWeek, repoWord } from './lib/cash.js';
 
-const DOC = 'data/moves/money.json', PANES = [['auctions', 'Auctions'], ['repo', 'Repo'], ['fed', 'The Fed']];
+const DOC = 'data/moves/money.json';
 // Every chart here rests on official figures, so each can go out as a picture.
 const send = (d, id) => { const p = posts(d).find((x) => x.id === id); return p ? { more: 'Post', on: () => { buzz(); postIt(p); } } : {}; };
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
@@ -61,9 +60,4 @@ function Fed({ d }) {
     <Sec title="Bank reserves" {...send(d, 'reserves')}><div class="card pad"><Plot v={f.reserves} color="var(--violet)" zero say={t} words="Cash banks hold at the Fed" /></div><p class="note" style="padding:10px 4px 0">Cash that banks keep at the Fed. Repo trouble in 2019 began when it had shrunk for two years.</p></Sec>
     <Sec title="The Treasury's cash" {...send(d, 'cash')}><div class="card pad"><Plot v={f.cash} color="var(--gold)" zero say={(v) => billions(v)} words="The Treasury's account at the Fed" /></div><p class="note" style="padding:10px 4px 0">When this account fills up it takes cash out of the markets. When it is spent the cash comes back.</p></Sec></>;
 }
-export function MoneyTab({ on }) {
-  const [d, s] = useDoc(DOC, { every: on ? 900000 : 0 }), [k, set] = useStore('moneyPane', 'auctions'), from = useRef(null), turn = (n) => { const i = PANES.findIndex((p) => p[0] === k) + n; if (PANES[i]) { buzz(); set(PANES[i][0]); const e = document.querySelector('.tab.on'); if (e) e.scrollTo({ top: 0 }); } };
-  const down = (e) => { from.current = e.target.closest('.plt,.hs') ? null : [e.touches[0].clientX, e.touches[0].clientY]; }, up = (e) => { const f = from.current, t = e.changedTouches[0]; if (!f) return; const x = t.clientX - f[0], y = t.clientY - f[1]; if (Math.abs(x) > 64 && Math.abs(x) > 2 * Math.abs(y)) turn(x < 0 ? 1 : -1); };
-  const P = { auctions: Auctions, repo: Repo, fed: Fed }[k] || Auctions;
-  return <div onTouchStart={down} onTouchEnd={up} style="min-height:100%"><div class="top"><h1>Money</h1></div><div style="padding:2px 0 0"><Chips of={PANES} v={k} set={set} /></div>{d ? <P d={d} key={k} /> : <Wait s={s} h={170} n={3} />}<div style="height:32px" /></div>;
-}
+export const MONEY = { auctions: Auctions, repo: Repo, fed: Fed }, MONEYDOC = DOC;

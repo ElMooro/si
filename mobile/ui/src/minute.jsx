@@ -32,5 +32,5 @@ function Story({ d }) {
   return <div class="story"><div class="bars">{d.cards.map((x, j) => <i key={x.id}><u key={x.id + (j === i)} class={j < i ? 'full' : j === i ? 'run' : ''} style={{ animationDuration: EACH + 'ms', animationPlayState: held ? 'paused' : 'running' }} /></i>)}</div>
     <div class="top"><h1 style="font-size:17px;font-weight:600;color:var(--mut)">{d.title}</h1><button class="ib" aria-label="Close" onClick={() => close()}><Icon n="close" /></button></div>
     <div class="body" key={c.id} onPointerDown={down} onPointerUp={up} onClick={tap} onPointerCancel={() => { start.current = null; hold(false); }}><span class="k">{c.k}</span><strong style={{ color: c.id === 'spx' || c.id === 'far' || c.id === 'repo' ? hue(c.tone) : 'var(--tx)' }}>{c.big}</strong><p>{c.t}</p>{c.sub ? <p class="mut">{c.sub}</p> : null}{c.spark ? <Trail v={c.spark} h={130} color={hue(c.tone)} wide /> : null}</div>
-    <div class="acts" style="padding-bottom:20px"><button class="btn line" onClick={go}>{c.go.sym ? 'Open the chart' : c.go.tab ? 'Open Money' : 'Read more'}</button></div></div>;
+    <div class="acts" style="padding-bottom:20px"><button class="btn line" onClick={go}>{c.go.sym ? 'Open the chart' : c.go.tab ? 'Open Numbers' : 'Read more'}</button></div></div>;
 }

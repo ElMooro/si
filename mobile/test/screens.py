@@ -54,7 +54,7 @@ class Phone:
 
     def tab(self, name):
         self.clear()
-        if self.who in ("owner", "small", "abroad") and name in ("Chart", "Feed"):      # the owner reaches these from inside the five tabs
+        if self.who in ("owner", "small", "abroad") and name in ("Chart", "Feed", "Share"):      # the owner reaches these from inside the five tabs
             self.p.evaluate("(t)=>window.__go(t)", name.lower())
             time.sleep(0.4)
             if name == "Feed":
@@ -115,7 +115,7 @@ def phase(k, name, f):
         k.clear()
 
 
-PARTS = {"first": "moves calendar small", "data": "money news ready", "chart": "chart rough", "": "moves calendar money news ready chart share small rough", "owner": "moves calendar money news ready chart share small rough", "people": "share"}
+PARTS = {"first": "today calendar small", "data": "maps numbers news ready", "chart": "chart rough", "": "today calendar maps numbers news ready chart share small rough", "owner": "today calendar maps numbers news ready chart share small rough", "people": "share"}
 
 
 def owner(b, size=(412, 892), who="owner", parts=PARTS.get(only, only), zone="America/Chicago"):
@@ -123,10 +123,10 @@ def owner(b, size=(412, 892), who="owner", parts=PARTS.get(only, only), zone="Am
     k.shot("welcome", 1.6)
     k.sign_in("owner@example.com")
     price(k)
-    for n, f in (("moves", moves), ("calendar", calendar), ("money", money), ("news", news), ("ready", ready), ("chart", chart), ("share", share), ("small", small), ("rough", rough)):
+    for n, f in (("today", today), ("calendar", calendar), ("maps", maps), ("numbers", numbers), ("news", news), ("ready", ready), ("chart", chart), ("share", share), ("small", small), ("rough", rough)):
         if n in parts.split():
             phase(k, n, f)
-    k.tab("Moves")
+    k.tab("Today")
     k.p.get_by_label("Account and settings").tap()
     k.shot("account", 1)
     k.clear()
@@ -139,7 +139,7 @@ def scrolled(k, name, to, wait=1.0, box=".tab.on"):
 
 
 def price(k):
-    """The S&P 500 on Moves, once it is there."""
+    """The S&P 500 on Today, once it is there."""
     k.p.locator(".hero .v").wait_for()
     t = time.time()
     while time.time() - t < 25 and k.p.locator(".hero .v").inner_text() == "–":
@@ -147,31 +147,51 @@ def price(k):
     return k.p.locator(".hero .v").inner_text()
 
 
-def moves(k):
+BLANK = re.compile(r"NaN|undefined|null|Invalid Date|\[object")
+
+
+def clean(k, name, box=".tab.on"):
+    t = k.p.locator(box).last.inner_text()
+    check(not BLANK.search(t), f"{name}: no blank figure" + (f" ({BLANK.search(t).group()} near {t[max(0, BLANK.search(t).start() - 40):BLANK.search(t).end() + 20]!r})" if BLANK.search(t) else ""))
+    return t
+
+
+def today(k):
     got = price(k)
-    check(re.match(r"^\d,\d{3}\.\d\d$", got) is not None, "moves: the S&P 500 " + got)
-    check(k.p.locator("nav.bar button").all_inner_texts() == ["Moves", "Calendar", "Money", "News", "Share"], "five tabs: " + ", ".join(k.p.locator("nav.bar button").all_inner_texts()))
-    k.p.locator(".mvc").first.wait_for()
-    k.shot("moves", 2.5)
-    ai = k.p.locator(".tab.on .myai button")
-    check(ai.all_inner_texts() == ["My AI model", "My coding AI", "YouTube transcripts"] and ai.nth(2).bounding_box()["y"] > ai.first.bounding_box()["y"] + 40 and ai.first.bounding_box()["y"] + 48 < k.p.viewport_size["height"], "moves: his AI is right underneath the chart, in sight, and his YouTube transcripts right below it")
-    # his watchlists by color tag, the colors first (his words, 2026-12-27)
-    k.p.locator(".tab.on .wls button").nth(7).wait_for()
-    wl = [x.split("\n") for x in k.p.locator(".tab.on .wls button").all_inner_texts()]
-    check([x[0] for x in wl][1:] == ["Red", "Blue", "Green", "Orange", "Purple", "Cyan", "Pink"] and wl[0][0] == "WL" and all(int(x[-1]) > 0 for x in wl), "moves: WL and his seven colors, each with its tickers counted: " + ", ".join(" ".join(x) for x in wl))
-    n = k.p.locator(".mvc").count()
-    check(n >= 1 and k.p.locator(".mvc", has_text=re.compile("1 in|Record|First in|New ")).count() == n, f"moves: {n} rare moves, each with how rare it is")
-    check(k.p.locator(".usl").first.inner_text().startswith("S&P 500"), "moves: the S&P 500 stands first among the markets")
+    check(re.match(r"^\d,\d{3}\.\d\d$", got) is not None, "today: the S&P 500 " + got)
+    check(k.p.locator("nav.bar button").all_inner_texts() == ["Today", "Calendar", "Maps", "Numbers", "News"], "five tabs: " + ", ".join(k.p.locator("nav.bar button").all_inner_texts()))
+    k.p.locator(".next.lead").wait_for()
+    k.p.locator(".heatg .ht").nth(11).wait_for()
+    k.p.locator(".gauge.call").nth(3).wait_for()
+    k.shot("today", 2.5)
+    # his words, 2026-12-31: "It should have the economic calendar": in sight without a finger moved
+    b, bar = k.p.locator(".next.lead").bounding_box(), k.p.locator("nav.bar").bounding_box()["y"]
+    check(b["y"] + b["height"] < bar, f"today: the next big release is in sight at once ({b['y']:.0f} to {b['y'] + b['height']:.0f}, the bar at {bar:.0f})")
+    check(k.p.locator(".row.cl").count() >= 2 and re.search(r"in \d|now", k.p.locator(".next .left").inner_text()) is not None, f"today: with the time left ({k.p.locator('.next .left').inner_text()}) and {k.p.locator('.row.cl').count()} more dates")
+    # his AI, transcripts and seven colors, right underneath the chart (2026-12-27 and 28)
+    d = k.p.locator(".tab.on .doors button")
+    d.nth(10).wait_for()
+    check([x.split("\n")[-1] for x in d.all_inner_texts()] == ["My AI", "Coding AI", "YouTube", "All lists", "Red", "Blue", "Green", "Orange", "Purple", "Cyan", "Pink"] and d.first.bounding_box()["y"] < b["y"], "today: his AI, transcripts, lists and seven colors stand right under the chart")
+    check(k.p.locator(".now button").first.is_visible() and sum("–" in x for x in k.p.locator(".now b").all_inner_texts()) == 0, "today: every market has its price: " + ", ".join(x.replace("\n", " ") for x in k.p.locator(".now button").all_inner_texts()[:9]))
     whole = k.p.evaluate("()=>document.querySelector('.tab.on').scrollHeight")
-    for i, y in enumerate((640, 1280, 1920)):
-        scrolled(k, f"moves-{i + 2}", y)
-    print("     moves is", whole, "tall")
-    check(not re.search(r"NaN|undefined|null", k.p.locator(".tab.on").inner_text()), "moves: no blank figure")
-    for i in range(min(n, 3)):
-        k.p.locator(".mvc").nth(i).tap()
-        k.shot(f"move-{i + 1}", 0.8)
-        check(k.see("How rare") and not re.search(r"NaN|undefined|null", k.p.locator(".sheet").inner_text()), "moves: one opens with how rare it is and what followed")
+    for i, y in enumerate((640, 1280, 1920, 2560)):
+        scrolled(k, f"today-{i + 2}", y)
+    print("     today is", whole, "tall")
+    clean(k, "today")
+    for i in range(4):
+        k.p.locator(".gauge.call").nth(i).tap()
+        k.p.wait_for_timeout(900)
+        k.shot(f"lead-{i + 1}", 0.5)
+        clean(k, f"today: call {i + 1} opens", ".sheet")
         k.back()
+    k.p.locator(".ht").nth(1).tap()
+    k.shot("tile", 0.6)
+    check(k.p.locator(".low .spans div").count() == 6 and not BLANK.search(k.p.locator(".low").inner_text()), "today: a sector opens with every span")
+    k.back()
+    k.p.locator(".next.lead").tap()
+    k.p.wait_for_timeout(700)
+    check(k.p.locator(".sheet").count() == 1, "today: the next release opens")
+    k.back()
     k.p.locator(".mnt").tap()
     n, seen = 0, []
     while k.p.locator(".story").count() and n < 12:
@@ -180,35 +200,130 @@ def moves(k):
         k.p.locator(".story .body").tap(position={"x": 300, "y": 300})
         k.p.wait_for_timeout(250)
         n += 1
-    check(n >= 4 and not k.p.locator(".story").count() and not re.search(r"NaN|undefined|null", " ".join(seen)), f"the day in a minute: {n} cards, and it closes after the last")
-    with_chart = k.p.locator(".usl").nth(1)
-    with_chart.tap()
+    check(n >= 4 and not k.p.locator(".story").count() and not BLANK.search(" ".join(seen)), f"the day in a minute: {n} cards, and it closes after the last")
+    k.tap("All moves")
+    k.p.locator(".sheet .mvc").first.wait_for()
+    k.shot("moves", 0.8)
+    n = k.p.locator(".sheet .mvc").count()
+    check(n >= 1 and k.p.locator(".sheet .mvc", has_text=re.compile("1 in|Record|First in|New ")).count() == n, f"moves: {n} rare moves, each with how rare it is")
+    check(k.p.locator(".sheet .usl").first.inner_text().startswith("S&P 500"), "moves: the S&P 500 stands first among the markets")
+    clean(k, "moves", ".sheet")
+    k.p.locator(".sheet .mvc").first.tap()
+    k.shot("move", 0.8)
+    check(k.see("How rare") and not BLANK.search(k.p.locator(".sheet").last.inner_text()), "moves: one opens with how rare it is and what followed")
+    k.back()
+    k.p.locator(".sheet .usl").nth(1).tap()
     k.p.wait_for_timeout(3500)
     k.shot("move-chart")
     check(k.p.locator(".plot .wait").count() == 0 and k.p.locator("nav.bar").is_hidden(), "moves: a market opens its chart, with the room the buttons had")
     k.p.locator(".ch .head").get_by_label("Back").tap()
     k.p.wait_for_timeout(500)
-    check(k.p.locator("nav.bar .on").inner_text().strip() == "Moves", "the arrow on the chart returns to where it was opened")
+    check(k.p.locator("nav.bar .on").inner_text().strip() == "Today" and k.p.locator(".sheet .usl").first.is_visible(), "the arrow on the chart returns to where it was opened")
 
 
-def money(k):
-    k.tab("Money")
+def maps(k):
+    k.tab("Maps")
+    k.p.locator(".tab.on canvas").wait_for()
+    k.shot("maps", 1.4)
+    c = re.match(r"(\d+) up, (\d+) down", k.p.locator(".count span").last.inner_text().replace("\n", " "))
+    check(c is not None and int(c.group(1)) + int(c.group(2)) > 450, "maps: the S&P 500's stocks, " + k.p.locator(".count").inner_text())
+    seen = k.p.evaluate("()=>{const c=document.querySelector('.tab.on canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,s=new Set();for(let i=0;i<d.length;i+=4*997)s.add((d[i]>>4)+','+(d[i+1]>>4)+','+(d[i+2]>>4));return s.size}")
+    check(seen > 12, f"maps: the map is drawn in {seen} shades")
+    b = k.p.locator(".tab.on canvas").bounding_box()
+    k.p.touchscreen.tap(b["x"] + 60, b["y"] + 60)                    # the largest company
+    k.p.wait_for_timeout(500)
+    k.shot("maps-stock", 0.5)
+    check(k.p.locator(".low .spans div").count() == 6 and "%" in k.p.locator(".low").inner_text(), "maps: a stock opens with every span: " + k.p.locator(".low").inner_text().replace("\n", " ")[:90])
+    k.back()
+    k.p.touchscreen.tap(b["x"] + 14, b["y"] + 9)                     # the name of the first sector
+    k.p.wait_for_timeout(500)
+    k.shot("maps-sector", 0.6)
+    check(k.p.get_by_role("button", name="All sectors").count() == 1, "maps: a sector's name goes into it")
+    k.tap("All sectors")
+    k.tap("1Y", exact=True)
+    k.shot("maps-year", 0.7)
+    scrolled(k, "maps-ends", 700)
+    clean(k, "maps")
+    for name, least in (("Sectors", 38), ("All markets", 30), ("World", 35), ("Themes", 35), ("Crypto", 0)):
+        k.p.evaluate("()=>document.querySelector('.tab.on').scrollTo(0,0)")
+        k.p.locator(".tab.on .hs .chip", has_text=re.compile("^" + name + "$")).tap()
+        k.p.wait_for_timeout(400)
+        k.shot("maps-" + name.split()[-1].lower(), 0.7)
+        n = k.p.locator(".tab.on .ht").count()
+        check(n >= least if least else k.p.locator(".tab.on canvas").count() == 1, f"maps: {name}, {n} tiles")
+        if name in ("Sectors", "World", "Themes"):
+            check(k.p.locator(".tab.on .ht").first.inner_text().split("\n")[0] in ("S&P 500", "United States"), f"maps: {name}, the S&P 500 first")
+        clean(k, "maps: " + name)
+    k.p.locator(".tab.on .hs .chip", has_text="S&P 500").tap()
+    k.tap("1D", exact=True)
+    k.p.locator(".tab.on .hs .chip", has_text="World").tap()
+    k.p.locator(".tab.on .ht").nth(3).tap()
+    k.tap("Open the chart")
+    k.p.wait_for_timeout(3500)
+    k.shot("maps-chart")
+    check(k.p.locator(".plot .wait").count() == 0, "maps: a tile opens its chart")
+    k.back()
+
+
+def numbers(k):
+    k.tab("Numbers")
+    k.p.locator(".tab.on .gauge.call").nth(9).wait_for()
+    k.shot("numbers", 1.2)
+    n = k.p.locator(".tab.on .gauge.call").count()
+    check(n == 10, f"numbers: {n} daily calls: " + ", ".join(x.split("\n")[0] + " " + x.split("\n")[1] for x in k.p.locator(".tab.on .gauge.call").all_inner_texts()))
+    clean(k, "numbers: calls")
+    for i in range(4, n):
+        t = k.p.locator(".tab.on .gauge.call").nth(i)
+        name = t.inner_text().split("\n")[0]
+        if name == "Hottest themes":
+            continue
+        t.tap()
+        k.p.locator(".sheet .row, .sheet .pick1").first.wait_for()
+        k.shot("call-" + name.split()[0].lower() + f"-{i}", 0.8)
+        clean(k, "numbers: " + name, ".sheet")
+        k.p.evaluate("()=>document.querySelector('.sheet .scroll').scrollTo(0,650)")
+        k.shot("call-" + name.split()[0].lower() + f"-{i}b", 0.5)
+        k.back()
+    k.p.locator(".tab.on .gauge.call", has_text="Hottest themes").tap()
+    k.p.wait_for_timeout(600)
+    check(k.p.locator("nav.bar .on").inner_text().strip() == "Maps" and k.p.locator(".tab.on .chip.on").first.inner_text() == "Themes", "numbers: the hottest themes open their map")
+    k.p.evaluate("()=>localStorage.setItem('jh:mapKind','\"stocks\"')")
+    k.tab("Numbers")
+    k.p.locator(".tab.on .chip", has_text="Key numbers").tap()
+    k.p.locator(".tab.on .nr").nth(30).wait_for()
+    k.shot("key", 0.9)
+    n = k.p.locator(".tab.on .nr").count()
+    check(n >= 38, f"numbers: {n} key numbers")
+    clean(k, "numbers: key")
+    for i, y in enumerate((760, 1520, 2280)):
+        scrolled(k, f"key-{i + 2}", y, 0.5)
+    for i in (1, 9, 16):
+        k.p.locator(".tab.on .nr").nth(i).tap()
+        k.p.locator(".sheet .plt svg").wait_for()
+        k.shot(f"number-{i}", 0.7)
+        k.tap("Change on a year", exact=True)
+        k.shot(f"number-{i}-year", 0.6)
+        clean(k, "numbers: " + k.p.locator(".sheet h1").inner_text().split("\n")[0], ".sheet")
+        k.back()
+    k.p.locator(".tab.on .chip", has_text="Money in and out").tap()
+    k.p.locator(".tab.on .io").nth(8).wait_for()
+    k.shot("flows", 0.8)
+    scrolled(k, "flows-2", 900)
+    clean(k, "numbers: money in and out")
+    k.p.locator(".tab.on .hs .chip", has_text="Auctions").tap()
     k.p.locator(".sale").first.wait_for()
-    k.shot("money", 1.2)
-    for i, y in enumerate((700, 1400, 2300)):
-        scrolled(k, f"money-{i + 2}", y)
-    check(k.p.locator(".sale").count() >= 3 and k.p.locator(".plt svg").count() >= 1, f"money: {k.p.locator('.sale').count()} auction results")
+    k.shot("auctions", 0.9)
+    check(k.p.locator(".sale").count() >= 3 and k.p.locator(".plt svg").count() >= 1, f"auctions: {k.p.locator('.sale').count()} results")
     k.p.locator(".sale").first.tap()
     k.shot("sale", 0.8)
-    check(k.see("Who took it"), "money: an auction opens with its own history")
+    check(k.see("Who took it"), "auctions: one opens with its own history")
     k.back()
     for name, least in (("Repo", 4), ("The Fed", 4)):
-        k.tap(name, exact=True)
+        k.p.locator(".tab.on .hs .chip", has_text=name).tap()
         k.p.wait_for_timeout(700)
         k.shot("money-" + name.split()[-1].lower(), 0.6)
-        scrolled(k, "money-" + name.split()[-1].lower() + "-2", 760)
-        text = k.p.locator(".tab.on").inner_text()
-        check(k.p.locator(".tab.on .plt svg").count() >= least and not re.search(r"NaN|undefined|null", text), f"money: {name}, {k.p.locator('.tab.on .plt svg').count()} charts")
+        clean(k, name)
+        check(k.p.locator(".tab.on .plt svg").count() >= least, f"{name}: {k.p.locator('.tab.on .plt svg').count()} charts")
     k.p.evaluate("()=>document.querySelector('.tab.on').scrollTo(0,0)")
     b = k.p.locator(".tab.on h1").bounding_box()
     t = k.c.new_cdp_session(k.p)
@@ -216,7 +331,7 @@ def money(k):
         t.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [{"x": x, "y": b["y"] + 190}]})
     t.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
     k.p.wait_for_timeout(500)
-    check(k.p.locator(".tab.on .chip.on").first.inner_text() == "Repo", "money: a swipe turns to the page before")
+    check(k.p.locator(".tab.on .chip.on").first.inner_text() == "Repo", "numbers: a swipe turns to the page before")
 
 
 def news(k):
@@ -235,7 +350,8 @@ def news(k):
 
 
 def ready(k):
-    k.tab("Share")
+    k.tab("Today")
+    k.p.get_by_label("Share a chart").tap()
     k.p.locator(".rp").first.wait_for()
     k.shot("ready", 1)
     n = k.p.locator(".rp").count()
@@ -418,8 +534,8 @@ def chart(k):
     k.p.reload()
     time.sleep(2)
     k.bars()
-    k.tab("Moves")
-    k.p.locator(".tab.on .wls button", has_text="Danger").wait_for(timeout=30000)
+    k.tab("Today")
+    k.p.locator(".tab.on .doors button", has_text="Danger").wait_for(timeout=30000)
     k.shot("names-colors")
     k.tab("Chart")
     k.p.locator(".ch .sy small", has_text="My chip leader").wait_for(timeout=30000)
@@ -462,7 +578,7 @@ def rough(k):
     check("High" not in k.p.locator(".quote").inner_text(), "chart: the reading goes when the finger lifts")
     k.p.evaluate("()=>{for(const x of Object.keys(sessionStorage))sessionStorage.removeItem(x)}")
     k.c.route("**/_jh/**", lambda r: r.abort())
-    for t in ("Moves", "Money", "News"):
+    for t in ("Today", "Maps", "Numbers", "News"):
         k.tab(t)
         k.p.wait_for_timeout(1500)
         check(len(k.p.locator(".tab.on").inner_text()) > 40, f"no signal: {t} still says something")
@@ -491,7 +607,7 @@ def rough(k):
     k.p.wait_for_timeout(300)
     k.shot("slow-chart")
     check(k.p.evaluate("()=>window.__chart.bars.length===0||window.__chart.shapes.length===0"), "slow signal: the last stock's chart is gone at once")
-    for t in ("Moves", "Calendar", "Share", "Chart"):
+    for t in ("Today", "Calendar", "Share", "Chart"):
         k.tab(t)
     k.p.wait_for_timeout(9000)
     check(k.p.locator(".plot .wait").count() == 0 and "AMD" in k.p.locator(".ch .sy").inner_text(), "slow signal: the chart still comes")
@@ -524,7 +640,7 @@ def share(k):
 
 def small(k):
     """Nothing written on a screen is cut, and nothing to press is smaller than a thumb."""
-    for t in ("Moves", "Calendar", "Money", "News", "Share", "Chart"):
+    for t in ("Today", "Calendar", "Maps", "Numbers", "News", "Share", "Chart"):
         k.tab(t)
         k.p.wait_for_timeout(900)
         few = k.p.evaluate("()=>[...document.querySelectorAll('.tab.on button')].filter(b=>{const r=b.getBoundingClientRect();return r.width&&(r.height<34||r.width<34)}).map(b=>(b.innerText||b.ariaLabel||'?').slice(0,20)+' '+Math.round(b.getBoundingClientRect().width)+'x'+Math.round(b.getBoundingClientRect().height)).slice(0,5)")
@@ -591,7 +707,7 @@ def newcomer(b, who, sym, view, answer=None):
 
 
 def order(k):
-    k.tab("Moves" if k.who == "owner" else "You")
+    k.tab("Today" if k.who == "owner" else "You")
     k.tab("Feed")
     k.p.wait_for_timeout(900)
     k.p.evaluate("()=>document.querySelector('.tab.on').scrollTo(0,0)")

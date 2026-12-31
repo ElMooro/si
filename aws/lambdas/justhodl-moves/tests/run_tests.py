@@ -7,7 +7,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "source"))
 import lambda_function as F  # noqa: E402
+import mv_board as B  # noqa: E402
 import mv_core as C  # noqa: E402
+import mv_maps as H  # noqa: E402
 import mv_list as L  # noqa: E402
 import mv_money as Y  # noqa: E402
 
@@ -185,6 +187,81 @@ class Whole(unittest.TestCase):
     def test_the_file_is_plain_json(self):
         import json
         json.dumps(F.build(self.src(), log=lambda *a: None), allow_nan=False)
+
+
+class Board(unittest.TestCase):
+    @staticmethod
+    def month(i):
+        return f"{1995 + i // 12}-{i % 12 + 1:02d}-01"
+
+    def test_a_year_change_uses_the_same_month(self):
+        rows = [(self.month(i), 100 * 1.02 ** (i / 12)) for i in range(60) if i != 40]                # one month never came
+        got = dict(B.yoy(rows))
+        self.assertAlmostEqual(got[self.month(30)], 2.0, 6)
+        self.assertNotIn(self.month(52), got)                                                       # nothing to hold it against
+        self.assertEqual(B.back([("2024-01-01", 1), ("2025-01-01", 2), ("2026-01-01", 3)], "2026-01-01"), 2)
+        self.assertIsNone(B.back([("2020-01-01", 1), ("2026-01-01", 3)], "2026-01-01"))
+
+    def test_net_liquidity_takes_each_day_as_it_was(self):
+        f = {"WALCL": [("2020-01-01", 4e6), ("2020-01-08", 5e6)], "WTREGEN": [("2020-01-01", 4e5), ("2020-01-08", 5e5)], "RRPONTSYD": [("2020-01-02", 200.0), ("2020-01-09", 900.0)]}
+        self.assertEqual([(d, round(v, 3)) for d, v in B.netliq(f)], [("2020-01-01", 3.6), ("2020-01-08", 4.3)])
+
+    def test_the_place_in_its_record(self):
+        days = [(DAYS[i], float(i % 100)) for i in range(1000)] + [(DAYS[1000], 98.5)]
+        b, long = B.build({"VIXCLS": days}, {}, DAYS[1000])
+        r = b["rows"][0]
+        self.assertEqual((r["id"], r["v"], r["rank"], r["s"]), ("vix", 98.5, 99, "d"))
+        self.assertEqual(r["chg"], round(98.5 - 95, 2))
+        self.assertLessEqual(len(r["sp"]), 60)
+        self.assertEqual(long["series"]["vix"][0], "2000-01")
+        self.assertIn("Unemployment rate", b["missing"])
+
+    def test_months_without_a_reading_stay_empty(self):
+        self.assertEqual(B.monthly([("1995-12-31", 9), ("1996-01-31", 1), ("1996-04-30", 4)]), ["1996-01", [1, None, None, 4]])
+        self.assertEqual([B.end_of(m) for m in ("2026-02", "2026-12", "2028-02")], ["2026-02-28", "2026-12-31", "2028-02-29"])
+        self.assertEqual(B.mmf({"cols": {"m": ["m", "all", "a_all"]}, "m": [["2026-10", 1, 7900], ["2026-11", 2, 8000]]}), [("2026-10-31", 7.9), ("2026-11-30", 8.0)])
+
+    def test_the_crisis_score_is_held_against_its_own_kind(self):
+        docs = {"crisis": {"score": 77.0, "as_of": "2020-03-13", "without_lists": {"score": 70.0}}, "crisis_history": {"weeks": ["2020-02-07", "2020-02-14", "2020-02-21", "2020-02-28", "2020-03-06"], "crisis_score": [50, 55, 60, 65, 68]}}
+        r = B.build({}, docs, "2020-03-13")[0]["rows"][0]
+        self.assertEqual((r["v"], r["chg"], r["sp"][-1]), (77.0, 2.0, 70.0))
+
+    def test_market_days_of_the_next_weeks(self):
+        e = [{"date": d, "kind": k, "title": "t", "sub": "s"} for d, k in (("2026-12-30", "opex_m"), ("2026-12-31", "quarter_end"), ("2027-01-29", "month_end"), ("2027-01-15", "opex_m"), ("2027-03-19", "opex_q"))]
+        self.assertEqual([x[0] for x in B.dates({"events": e}, "2026-12-31")], ["2026-12-31", "2027-01-15"])
+
+    def test_every_row_is_whole(self):
+        ids = [r[0] for r in B.ROWS]
+        self.assertEqual(len(ids), len(set(ids)))
+        for r in B.ROWS:
+            self.assertIn(r[1], B.GROUPS)
+            self.assertTrue(r[10].endswith("."), r[0])
+            self.assertIn(r[7], (-1, 0, 1))
+
+
+class Maps(unittest.TestCase):
+    def test_what_is_missing_is_left_out(self):
+        self.assertEqual(H.build({})["maps"], {})
+        self.assertEqual(len(H.build({})["missing"]), 6)
+
+    def test_the_index_itself_stands_for_the_fund(self):
+        fund = lambda t, d: {"t": t, "n": t, "grp": "us_sector", "d": "2026-12-30", "r": {"d": d, "w": 1, "m": 2, "q": 3, "h": 4, "y": 5}}          # noqa: E731
+        risk = {"map": {"tiles": [fund("SPY", -0.89)] + [fund(s, 1.0) for s, _ in H.SECTORS]}}
+        us = {"sym": "^GSPC", "name": "United States", "date": "2026-12-30", "ch": {"1D": -0.8, "1W": 0, "1M": 0, "3M": 0, "6M": 0, "1Y": 0}}
+        got = H.build({"risk": risk, "world": {"markets": [us]}})["maps"]["sectors"]
+        self.assertEqual(got["first"][:2] + got["first"][4:5], ["^GSPC", "S&P 500", -0.8])
+        self.assertEqual(len(got["t"][0]), 4 + len(got["win"]))
+
+    def test_coins_pegged_to_a_dollar_are_no_market(self):
+        c = [{"t": f"C{i}", "n": f"Coin {i}", "sz": 1e9 * (20 - i), "c": 1, "w": 1, "m1": 5, "m3": 5} for i in range(12)] + [{"t": "USDT", "n": "Tether", "sz": 9e11, "c": 0, "w": 0, "m1": 0, "m3": 0}, {"t": "USDX", "n": "New dollar", "sz": 9e11, "c": 0, "w": 0, "m1": 0.01, "m3": 0}]
+        self.assertEqual([t[0] for t in H.coins({"tiles": c})["t"]][:2], ["C0-USD", "C1-USD"])
+        self.assertEqual(len(H.coins({"tiles": c})["t"]), 12)
+
+    def test_money_in_and_out_of_funds(self):
+        l = [{"t": f"F{i}", "n": "f", "g": "Equity" if i % 2 else "Fixed Income", "sz": 1e9, "f5": i - 150} for i in range(300)]
+        f = H.flows({"tiles": l, "as_of": "2026-12-30"})
+        self.assertEqual((f["in"][0][:3], f["out"][0][:3]), (["F299", "f", 149], ["F0", "f", -150]))
+        self.assertEqual(sum(k[1] for k in f["kinds"]), sum(x["f5"] for x in l))
 
 
 if __name__ == "__main__":

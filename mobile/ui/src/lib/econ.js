@@ -130,3 +130,8 @@ export function fromDoc(d) {
   const l = [...((d && d.recent) || []), ...((d && d.upcoming) || [])];
   return l.map((e) => [`${e.date} ${e.time_utc || '00:00'}`, BACKC[e.country] || e.country, e.event, e.impact === 'HIGH' ? 3 : 2, ...(/ vote /i.test(` ${e.event} `) ? [e.raw_previous, e.raw_estimate, e.raw_actual] : [e.previous, e.consensus, e.actual]), e.unit]);
 }
+// The first screen's list under the next big release: today's US figures, the big ones before the small, then the big ones after it.
+export function agenda(l, now = Date.now(), skip, most = 4) {
+  const k = dayKey(now), us = l.filter((r) => r.c === 'US' && !r.bare && r !== skip && (r.key || r.i > 1)), today = us.filter((r) => dayKey(r.at) === k).sort((a, b) => !!b.key - !!a.key || b.i - a.i || a.at - b.at).slice(0, most).sort((a, b) => a.at - b.at);
+  return [...today, ...us.filter((r) => r.key && r.at > now && dayKey(r.at) !== k).slice(0, Math.max(0, most - today.length))];
+}
