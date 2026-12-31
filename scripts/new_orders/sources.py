@@ -22,7 +22,7 @@ PRIVATE = "justhodl-ai-857687956942"
 M3 = ("AMTM", "AMDM", "A31S", "A31A", "A31C", "AANM", "A32S", "A33S", "A33C", "A33D", "A33E", "A33H", "A33I", "A33M", "A34S", "A34H", "A34K", "A34X", "ACRP", "A35S", "A35A", "A35B", "A35C", "A36S", "AMVP", "ABTP", "ANAP", "ADAP",
       "A36Z", "A37S", "ATGP", "ACMS", "ADEF", "AITI", "ACDG", "ACOG", "ATCG", "ANDE", "ADXT", "ADXD", "AMXT", "AMXD")
 FRED = {"DGORDER": "1992", "NEWORDER": "1992", "NOCDFSA066MSFRBPHI": "1968", "NOFDFSA066MSFRBPHI": "1968", "UOCDFSA066MSFRBPHI": "1968", "NOCDISA066MSFRBNY": "2001", "NOFDISA066MSFRBNY": "2001", "NOBNDIF066MSFRBPHI": "2011", "SOANDI": "1967",
-        "USREC": "1910", "PCUOMFGOMFG": "1984", "IPMAN": "1972", "MANEMP": "1939", "INDPRO": "1919"}
+        "AMNMNO": "1992", "USREC": "1910", "PCUOMFGOMFG": "1984", "WPSFD41312": "1980", "PCU331331": "1984", "PCU332332": "1984", "PCU333333": "2003", "PCU334334": "2003", "PCU335335": "2003", "PCU336336": "2003", "PCU337337": "1984", "PCU339339": "2003", "IPMAN": "1972", "MANEMP": "1939", "INDPRO": "1919"}
 OECD = "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_BTS,4.0/..OB+OI+XR.PB.C.....?startPeriod=1955&dimensionAtObservation=AllDimensions&format=csvfile"
 Q = {"Q1": "03", "Q2": "06", "Q3": "09", "Q4": "12"}
 
@@ -159,15 +159,19 @@ def get_china(old):
     raise RuntimeError("no release on the first three pages")
 
 
-def get_cbi(old, oecd_uk=None):
+def get_cbi(old):
+    """asked only while this month's or last month's balance is missing, one page and at most two releases a day"""
     out = dict(seed()["cbi"], **(old.get("GBR:orders_said") or {}))
-    seen = set(old.get("read") or [])
-    for i in (1, 2, 3):
-        for u in cbi.links(S.web("https://www.cbi.org.uk/media-centre/?page=%d" % i, 60).decode("utf8", "replace")):
-            if u not in seen:
-                out.update(cbi.read(S.web("https://www.cbi.org.uk" + u, 60).decode("utf8", "replace")))
-                seen.add(u)
-    return {"GBR:orders_said": out, "read": sorted(seen)}
+    seen = list(old.get("read") or [])
+    now = time.strftime("%Y-%m")
+    if max(out) < (now if time.gmtime().tm_mday >= 17 else cbi.before(now)):
+        new = [u for u in cbi.links(S.web("https://www.cbi.org.uk/media-centre/", 60, tries=1).decode("utf8", "replace")) if u not in seen][:2]
+        for u in new:
+            got = cbi.read(S.web("https://www.cbi.org.uk" + u, 60, tries=1).decode("utf8", "replace"))
+            out.update(got)
+            if got or "industrial-trends" not in u:
+                seen.append(u)
+    return {"GBR:orders_said": out, "read": seen[-200:]}
 
 
 def get_canada(old):
@@ -254,18 +258,68 @@ def get_fred(old):
     except Exception:  # noqa: BLE001
         pass
     today = time.strftime("%Y-%m-%d")
-    for i in ids:
-        have = old.get(i) or {}
-        w = phys.get("m3:" + i)
+
+    def one(i):
+        have, w = old.get("us:" + i) or {}, phys.get("m3:" + i)
         try:
             o = S.fred("series/observations", series_id=i, observation_start="1910-01-01", observation_end=today)["observations"]
             v = {x["date"][:7]: float(x["value"]) for x in o if x["value"] not in (".", "")}
-            out[i] = v if len(v) >= len(have) - 2 else have
+            return i, v if len(v) >= len(have) - 2 else have
         except Exception:  # noqa: BLE001
-            out[i] = w if w and len(w) >= len(have) else have
-        if not out[i]:
-            raise RuntimeError("no " + i)
-    return {"us:" + k: v for k, v in out.items()} | {k: v for k, v in out.items()}
+            return i, w if w and len(w) >= len(have) else have
+    with ThreadPoolExecutor(5) as p:                                        # the store spaces the questions out
+        out.update(p.map(one, ids))
+    lost = [i for i, v in out.items() if not v]
+    if lost:
+        raise RuntimeError("no " + ", ".join(lost[:4]))
+    return {"us:" + k: v for k, v in out.items()}
+
+
+def book(body, col, date=0):
+    """{month: value} of one column of a workbook whose first row names the columns"""
+    import datetime as dt
+    import openpyxl
+    rows = list(openpyxl.load_workbook(io.BytesIO(body), read_only=True, data_only=True).worksheets[0].iter_rows(values_only=True))
+    k = [str(x or "").strip().lower() for x in rows[0]].index(col.lower())
+    out = {}
+    for r in rows[1:]:
+        d = r[date]
+        if isinstance(d, str):
+            m = re.match(r"([A-Za-z]{3})[a-z]*-(\d\d)$", d.strip())
+            d = dt.datetime.strptime(m.group(1).title() + m.group(2), "%b%y") if m else None
+        if d and num(r[k]) is not None:
+            out["%d-%02d" % (d.year, d.month)] = num(r[k])
+    return out
+
+
+def get_regional(old):
+    """the Dallas, Richmond and Kansas City Feds' own files; Kansas City's page doesn't answer programs, so its line comes from the watchlist barometers' bank"""
+    out = {"us:dallas": book(ask("https://www.dallasfed.org/~/media/Documents/research/surveys/tmos/documents/index_sa.xls"), "Vnwo"),
+           "us:richmond": book(ask("https://www.richmondfed.org/-/media/RichmondFedOrg/region_communities/regional_data_analysis/regional_economy/surveys_of_business_conditions/manufacturing/data/mfg_historicaldata.xlsx"), "sa_mfg_new_orders_c")}
+    out["us:kc"] = barometer(["ECONOMICS:USKFNORDI"])["ECONOMICS:USKFNORDI"]["v"]
+    return out
+
+
+_B = {}
+
+
+def barometer(ids):
+    """series of the watchlist barometers' private bank by ticker: {ticker: {v: {month: value}, name, unit, by}}"""
+    import datetime as dt
+    import numpy as np
+    if not _B:
+        z = np.load(io.BytesIO(S.s3().get_object(Bucket=PRIVATE, Key="watch-barometers/v1/bank.npz")["Body"].read()), allow_pickle=False)
+        _B.update(z=z, doc=json.loads(bytes(z["meta"]).decode()))
+        _B["at"] = {s: i for i, s in enumerate(_B["doc"]["ids"])}
+        _B["arr"] = {k: z[k] for k in ("off", "day", "val")}
+    out, a, day0 = {}, _B["arr"], dt.date(1970, 1, 1)
+    for s in ids:
+        i = _B["at"].get(s)
+        if i is not None:
+            q = slice(a["off"][i], a["off"][i + 1])
+            m = _B["doc"]["m"].get(s) or {}
+            out[s] = {"v": {(day0 + dt.timedelta(days=int(d))).isoformat()[:7]: float(v) for d, v in zip(a["day"][q], a["val"][q])}, "name": m.get("name"), "unit": m.get("unit"), "by": m.get("p"), "via": m.get("via")}
+    return out
 
 
 def get_firsts(old):
@@ -310,6 +364,7 @@ INDEX = {"CAN": "^GSPTSE", "MEX": "^MXX", "BRA": "^BVSP", "GBR": "^FTSE", "DEU":
 # name: (reader, who publishes it, address, how many days its newest month may trail before the page says so)
 FEEDS = {
     "fred": (get_fred, "US Census Bureau (M3) and the regional Federal Reserve banks, through FRED", "https://www.census.gov/manufacturing/m3/index.html"),
+    "regional": (get_regional, "Federal Reserve Banks of Dallas, Richmond and Kansas City", "https://www.dallasfed.org/research/surveys/tmos"),
     "firsts": (get_firsts, "First prints of the US figures, ALFRED (St. Louis Fed)", "https://alfred.stlouisfed.org/"),
     "oecd": (get_oecd, "OECD business tendency surveys (CC BY 4.0)", "https://data-explorer.oecd.org/"),
     "china": (get_china, "National Bureau of Statistics of China", "https://www.stats.gov.cn/english/PressRelease/"),
@@ -362,11 +417,11 @@ def everything(log=print, write=True):
     with ThreadPoolExecutor(6) as p:
         for n, d, ok, why in p.map(one, FEEDS):
             freq.update(d.get("freq") or {})
-            D.update({k: v for k, v in d.items() if k not in ("freq", "read", "old") and v and not (n == "fred" and not k.startswith("us:"))})
+            D.update({k: v for k, v in d.items() if k not in ("freq", "read", "old") and v})
             months = [max(v) for k, v in d.items() if isinstance(v, dict) and v and k not in ("freq", "old") and not k.startswith(("told", "day"))]
             state[n] = {"ok": ok, "name": FEEDS[n][1], "url": FEEDS[n][2], "newest": max(months)[:7] if months else None}
     uk = D.get("GBR:ob") or {}
-    said = D.pop("GBR:orders_said", {})
+    said = D.pop("GBR:orders_said", None) or seed()["cbi"]
     first = "2020-08"                                                        # the OECD's copy of the CBI's survey runs to March 2021, the press releases carry on
     D["GBR:orders"] = dict({m: v for m, v in uk.items() if m < first}, **{m: v for m, v in said.items() if m >= first})
     return D, state, freq
