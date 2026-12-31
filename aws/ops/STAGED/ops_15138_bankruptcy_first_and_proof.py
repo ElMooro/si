@@ -43,7 +43,7 @@ with report("ops_15138_bankruptcy_first_and_proof") as r:
         r.fail("engine not deployed")
         sys.exit(1)
     t0 = time.time()
-    out = lam.invoke(FunctionName=FN, InvocationType="RequestResponse", Payload=b'{"force": true, "full": true}', LogType="Tail")
+    out = lam.invoke(FunctionName=FN, InvocationType="RequestResponse", Payload=b'{"force": true}', LogType="Tail")
     tail = base64.b64decode(out.get("LogResult") or b"").decode("utf-8", "replace")
     for line in tail.splitlines()[-14:]:
         if line.strip() and not line.startswith(("START", "END", "XRAY")):
@@ -61,7 +61,7 @@ with report("ops_15138_bankruptcy_first_and_proof") as r:
         r.log("recent %s" % json.dumps(row, ensure_ascii=False))
     r.log("years %s sectors %s errors %s" % (doc["years"], doc["sectors"][:5], doc.get("errors")))
     r.log("test %s" % json.dumps(doc.get("test")))
-    ok = doc["counts"]["cases"] >= 1500 and len(doc["years"]) >= 22 and len(doc["months"]) >= 260 and len(doc["recent"]) >= 1 and "SEC" in doc.get("credit", "")
+    ok = doc["counts"]["cases"] >= 1500 and len(doc["years"]) >= 22 and len(doc["months"]) >= 260 and len(doc["recent"]) >= 1 and "Securities and Exchange Commission" in doc.get("credit", "")
     (r.ok if ok else r.fail)("bankruptcy monitor read back: %d cases, %d recent, newest %s" % (doc["counts"]["cases"], len(doc["recent"]), doc["newest"]))
     if not ok:
         sys.exit(1)
