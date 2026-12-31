@@ -48,7 +48,7 @@ ROWS = [
     ("ECONOMICS:AULEI", "Westpac and Melbourne Institute leading index", "AUS", "lead", "cli:AUS", "near", "sold by its makers; the OECD's index is built for the same purpose"),
     ("ECONOMICS:MXLEI", "Economic activity, monthly", "MEX", "act", "cli:MEX", "near", "Mexico's office asks for a free key; the OECD's index is a real leading one, better than the activity figure"),
     ("ECONOMICS:MYLEI", "The government's own leading index", "MYS", "lead", "my", "own", ""),
-    ("ECONOMICS:SGLEI", "The government's own leading index", "SGP", "lead", "sg", "own", ""),
+    ("ECONOMICS:SGLEI", "The government's own leading index", "SGP", "lead", None, "none", "the office ended its table in March 2025 and now names only the change of the quarter, in the text of its reports"),
     ("ECONOMICS:THLEI", "Bank of Thailand leading index", "THA", "lead", None, "none", "the Bank of Thailand gives it to machines only with its own key (free, needs an account)"),
     ("ECONOMICS:ZALEI", "South African Reserve Bank leading index", "ZAF", "lead", "cli:ZAF", "near", "the Reserve Bank gives its own out as a PDF only; the OECD's index is built for the same purpose"),
     ("ECONOMICS:GBLEI", "Conference Board leading index", "GBR", "lead", "cli:GBR", "near", "the Conference Board sells it; the OECD's index is built for the same purpose"),

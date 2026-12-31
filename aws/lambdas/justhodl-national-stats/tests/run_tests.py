@@ -210,24 +210,6 @@ class SecondRound(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             R.tw_cbc(self.net(doc), {"t": "EF01M01"})
 
-    def test_singapore_table_found_by_its_title(self):
-        y = date.today().year
-
-        def row(no, name, y0):
-            return {"seriesNo": no, "rowText": name, "uoM": "Index", "columns": [{"key": "%d %dQ" % (y0 + k // 4, k % 4 + 1), "value": str(int(no) * 100 + k)} for k in range(8)]}
-
-        class Net:
-            def json(self, url, **k):
-                if "resourceid" in url:
-                    return {"Data": {"records": [{"id": "M1", "title": "Composite Leading Index (2015 = 100), Quarterly"}, {"id": "M3", "title": "Leading Shops"},
-                                                 {"id": "M2", "title": "Composite Coincident And Leading Indices, Quarterly"}]}}
-                return {"Data": {"title": "x", "row": [row("1", "Composite Coincident Index", y - 1), row("2", "Composite Leading Index", y - 1)] if "/M2?" in url else [row("3", "Total", 2019)]}}
-        e = {"t": "CLI", "find": ["leading", "composite"], "re": "leading ind", "row": "leading", "c": "output", "n": "Composite leading index"}
-        out = R.singstat(Net(), e)
-        self.assertEqual([(s["id"], s["name"], s["obs"][-1][1], s["obs"][-1][0][:4]) for s in out], [("CLI.1", "Composite leading index", 207.0, str(y))])
-        with self.assertRaises(RuntimeError):
-            R.singstat(Net(), dict(e, re="nothing like it"))
-
     def test_taiwan_auctions_by_maturity(self):
         head = "期別,發行日期,年期,公告發行額,票面利率,最低得標利率,最高得標利率,得標高低利差,加權平均利率"
         row = lambda n, d, y, lo, hi, v: ",".join((n, d, str(y), "300", "1", str(lo), str(hi), "0.1", str(v)))

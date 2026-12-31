@@ -29,18 +29,18 @@ SPEC = {"cli": ("diff", 0, 1, P100), "bci": ("diff", 0, 1, P100), "sum8": ("diff
         "us_fed_mfg": ("diff", 1, 0, "points above its own average"), "us_fed_all": ("diff", 1, 0, "points above its own average"), "eu_gdp_y": ("diff", 0, 1, "% on a year"), "eu_gdp_q": ("diff", 0, 1, "%, yearly rate"),
         "eu_ind": ("diff", 1, 0, "more good than bad answers, points"), "eu_esi": ("diff", 1, 0, P100), "eem": ("pct", 1, 0, "dollars a share, month's average"), "us_gap": ("diff", 0, 1, "% above what the economy can make"),
         "fred:MCUMFN": ("diff", 1, 1, "% of plants in use"), "fred:WEI": ("diff", 1, 0, "% growth on a year"), "fred:VNWOSAMFRBDAL": ("diff", 1, 0, "more up than down, points"), "jp_tools": ("pct", 1, 2, "billion yen a month"),
-        "tw": ("diff", 0, 1, P100), "jp": ("pct", 1, 2, "index, 2020 = 100"), "my": ("pct", 1, 2, "index"), "sg": ("pct", 0, 2, "index, by quarter"), "no": ("pct", 1, 2, "million kroner a month, after prices"),
+        "tw": ("diff", 0, 1, P100), "jp": ("pct", 1, 2, "index, 2020 = 100"), "my": ("pct", 1, 2, "index"), "no": ("pct", 1, 2, "million kroner a month, after prices"),
         "pe": ("diff", 1, 2, "% growth on a year, seasonally adjusted"), "cl": ("diff", 1, 2, "% growth on a year"), "fi": ("pct", 1, 2, "index"), "us_lead": ("pct", 1, 1, "index, 1982 = 100")}
-QUARTERLY = ("eu_gdp_y", "eu_gdp_q", "sg", "us_gap")
+QUARTERLY = ("eu_gdp_y", "eu_gdp_q", "us_gap")
 SOURCE = {"cli": "OECD", "bci": "OECD", "sum8": "OECD", "bci_us_eu": "OECD", "us_orders": "Federal Reserve Banks of Philadelphia, New York and Dallas", "us_fed_mfg": "Federal Reserve Banks of Philadelphia, New York and Dallas",
           "us_fed_all": "Federal Reserve Banks of Philadelphia, New York and Dallas", "eu_gdp_y": "Eurostat", "eu_gdp_q": "Eurostat", "eu_ind": "European Commission", "eu_esi": "European Commission", "eem": "market prices", "us_gap": "BEA and CBO, by FRED",
           "fred:MCUMFN": "Federal Reserve Board", "fred:WEI": "Federal Reserve Bank of Dallas", "fred:VNWOSAMFRBDAL": "Federal Reserve Bank of Dallas", "jp_tools": "Cabinet Office of Japan", "tw": "National Development Council, Taiwan",
-          "jp": "Cabinet Office of Japan", "my": "Department of Statistics Malaysia", "sg": "Singapore Department of Statistics", "no": "Statistics Norway", "pe": "Central Reserve Bank of Peru",
+          "jp": "Cabinet Office of Japan", "my": "Department of Statistics Malaysia", "no": "Statistics Norway", "pe": "Central Reserve Bank of Peru",
           "cl": "Central Bank of Chile, by mindicador.cl", "fi": "Statistics Finland", "us_lead": "worked out here from public figures"}
 # where a key was read from another place before: its old copy no longer counts
 ORIGIN = {"pe": "PN01773AM", "tw": "less its trend"}
 # how old the newest month may be before an indicator counts as stopped
-LATE = {"sg": 8, "eu_gdp_y": 8, "eu_gdp_q": 8, "us_gap": 8, "bci": 5, "jp_tools": 6}
+LATE = {"eu_gdp_y": 8, "eu_gdp_q": 8, "us_gap": 8, "bci": 5, "jp_tools": 6}
 # id, name, how its move is counted, which way is good, the name inside a sentence
 PARTS = [("AWHMAN", "Hours worked in factories", "diff", 1, "factory hours"), ("ICSA", "New jobless claims, fewer is better", "pct", -1, "jobless claims"), ("orders", "Orders for consumer goods, after prices", "pct", 1, "orders for consumer goods"),
          ("NOCDFSA066MSFRBPHI", "New orders survey, Philadelphia Fed", "level", 1, "the new orders survey"), ("capex", "Orders for machines and equipment, after prices", "pct", 1, "orders for machines"), ("PERMIT", "Permits to build homes", "pct", 1, "home building permits"),

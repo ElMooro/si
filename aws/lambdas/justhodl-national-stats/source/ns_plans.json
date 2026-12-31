@@ -7400,19 +7400,6 @@
     },
     {
      "k": "singstat",
-     "t": "CLI",
-     "find": [
-      "leading",
-      "composite"
-     ],
-     "re": "leading ind",
-     "row": "leading",
-     "c": "output",
-     "n": "Composite leading index",
-     "max": 60
-    },
-    {
-     "k": "singstat",
      "t": "M550001",
      "c": "tourism",
      "max": 60

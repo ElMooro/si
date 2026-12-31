@@ -155,14 +155,6 @@ def oecd_editions(bank, now, want, log, since=2001):
 
 
 # ---------------------------------------------------------------- the national offices
-def singapore(doc):
-    """from the bank justhodl-national-stats keeps: the office answers it, and turns this machine away"""
-    r = [x for x in doc["series"] if x["id"].startswith("CLI.") and re.search("leading", x["name"], re.I)]
-    if not r:
-        raise ValueError("the leading index is not in the bank yet")
-    return {ym(o[0][:4], (int(o[0][5:7]) - 1) // 3 * 3 + 3): o[1] for o in max(r, key=lambda x: len(x["obs"]))["obs"]}
-
-
 def malaysia(b):
     return {r["date"][:7]: num(r["leading"]) for r in csv.DictReader(io.StringIO(b.decode("utf-8-sig"))) if num(r.get("leading")) is not None}
 
@@ -378,7 +370,6 @@ class Sources:
     def offices(self, now, bank):
         """-> {key: how to ask}"""
         return {"tw": self.tw, "jp": self.jp, "jp_tools": self.jp_tools,
-                "sg": lambda: singapore(self.doc("data/warm/natstats/ns-singapore/series.json.gz")),
                 "my": lambda: malaysia(web("https://storage.dosm.gov.my/mei/mei.csv")),
                 "no": norway, "pe": lambda: peru(web("https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PN01773AM-PN01728AM-PN01770AM/json/1995-1/2030-12/ing")),
                 "cl": lambda: chile((bank.get("cl") or {}).get("o"), now), "fi": lambda: finland(self.doc("data/warm/natstats/ns-finland/series.json.gz")),

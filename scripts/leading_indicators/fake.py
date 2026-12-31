@@ -29,7 +29,7 @@ class Fake:
     def offices(self, now, bank):
         act = ("pe", "cl", "eu_gdp_y", "eu_gdp_q")
         o = {k: (lambda k=k: wave(1.5, "2000-01", "2026-10", 3.0)) for k in act}
-        o.update({k: (lambda k=k: wave(1.5, "1982-01", "2026-10", 100.0, .001)) for k in ("tw", "jp", "my", "no", "fi", "jp_tools", "sg")})
+        o.update({k: (lambda k=k: wave(1.5, "1982-01", "2026-10", 100.0, .001)) for k in ("tw", "jp", "my", "no", "fi", "jp_tools")})
         o.update({"eu_esi": lambda: wave(6, "1985-01", "2026-12"), "eu_ind": lambda: wave(6, "1985-01", "2026-12", -5)})
         return o
 
