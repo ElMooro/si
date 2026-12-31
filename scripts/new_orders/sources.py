@@ -332,6 +332,12 @@ def get_firsts(old):
     return out
 
 
+def month_of(t):
+    """the month a bar belongs to.  A bar stamped at its exchange's midnight reads as the evening before in our clock (21:00, 23:00, 15:00 in Japan, 18:30 in India);
+    US bars of older days carry the open (13:30, 14:30) and the running bar the minute of its last trade: those two are taken as they stand"""
+    return time.strftime("%Y-%m", time.gmtime(t + 43200 if t % 1800 == 0 and t % 86400 >= 54000 else t))
+
+
 def get_market(old):
     """the S&P 500 with dividends and without, and each country's main index: month-end closes, kept private"""
     import jh_pass  # noqa: F401  (the site's sign-in door)
@@ -344,7 +350,7 @@ def get_market(old):
             w = {}
             for b in d.get("bars") or []:
                 if b.get("close"):
-                    w[time.strftime("%Y-%m", time.gmtime(b["time"] + 43200))] = float(b["close"])
+                    w[month_of(b["time"])] = float(b["close"])
             if len(w) > 60:
                 out["px:" + k] = w
                 if k == "sp":
