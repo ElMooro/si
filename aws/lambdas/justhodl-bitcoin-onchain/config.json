@@ -6,7 +6,7 @@
  "timeout": 600,
  "handler": "lambda_function.lambda_handler",
  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
- "description": "Bitcoin on-chain: 1,500 free Bitview series with full history for the library and chart, who holds and at what cost, cycle signals tested, and the mining network (data/bitcoin-holders.json, bitcoin-cycle.json, bitcoin-network.json)",
+ "description": "Bitcoin on-chain: 800 free Bitview series with full history for the library and chart, who holds and at what cost, cycle signals tested, and the mining network (data/bitcoin-holders.json, bitcoin-cycle.json, bitcoin-network.json)",
  "env": {"S3_BUCKET": "justhodl-dashboard-live"},
  "eventbridge_scheduler": {
   "schedule_name": "justhodl-bitcoin-onchain-daily",

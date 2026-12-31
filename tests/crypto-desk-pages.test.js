@@ -8,7 +8,7 @@ const path = require('node:path');
 const R = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(R, f), 'utf8');
 const K = require('../jh-crypto-kit.js');
-const NAMES = ['crypto-desk', 'crypto-strategies', 'crypto-dominance', 'crypto-miners', 'crypto-screener', 'crypto-fees', 'crypto-seasons', 'crypto-together', 'crypto-options', 'crypto-funds', 'crypto-funding', 'crypto-mood', 'crypto-yields', 'ether-desk'];
+const NAMES = ['crypto-desk', 'crypto-strategies', 'crypto-dominance', 'crypto-miners', 'crypto-screener', 'crypto-fees', 'crypto-seasons', 'crypto-together', 'crypto-options', 'crypto-funds', 'crypto-funding', 'crypto-mood', 'crypto-yields', 'crypto-cycle', 'crypto-holders', 'crypto-network', 'ether-desk'];
 
 for (const n of NAMES) {
   test(n + '.html holds every element its script fills, loads its file and names no private store', () => {
@@ -16,7 +16,7 @@ for (const n of NAMES) {
     const made = new Set([...js.matchAll(/id='(x-[a-z0-9-]+)'/g)].map((m) => m[1]));
     for (const m of js.matchAll(/(?:\$|fresh)\("(x-[a-z0-9-]+)"\)/g)) assert.ok(page.includes('id="' + m[1] + '"') || made.has(m[1]), m[1]);
     assert.ok(page.includes('jh-crypto-kit.js') && page.includes('jh-' + n + '.js'));
-    assert.match(page, /<meta name="jh-primary-engine" content="justhodl-crypto-(desk|strategies|markets)"/);
+    assert.match(page, /<meta name="jh-primary-engine" content="justhodl-(crypto-(desk|strategies|markets)|bitcoin-onchain)"/);
     assert.match(js, /jh-reskin-skip/);
     assert.doesNotMatch(page + js, /crypto-lab-bank/); assert.doesNotMatch(page.replace(/<title>.*<\/title>/, '') + js, /—/);
     assert.doesNotThrow(() => require('../jh-' + n + '.js'));
@@ -64,4 +64,13 @@ test('dump risk says the chance, the usual one and what it rests on', () => {
   const D = require('../jh-crypto-dump.js');
   const t = D.read({ score: 23, usual: 36, age: 984, on: 3, n: 12, now: { '90_30': { like: .11 }, '30_20': { like: .08 } }, options: { dn20: .14, e: '2027-01-29' } });
   assert.match(t, /about 23 in 100, below the usual 36/); assert.match(t, /only four halvings/); assert.match(t, /3 of 12 are on/);
+});
+
+test('holders, cycle signals and the network say what they read, and which way', () => {
+  const H = require('../jh-crypto-holders.js'); const now = { price: 48000, sth: 60000, lth: 40000, sth_mvrv: .8, lth_mvrv: 1.2, profit: 44, profit_rank: 5, lth_m: -52000, lth_share: 75, sopr: .97 };
+  const h = H.read({ now }); assert.match(h, /56% of all Bitcoin is worth less than was paid/); assert.match(h, /20% under water/); assert.match(h, /20% ahead\. They sold 52,000 coins/); assert.match(h, /take losses.*3\.0% less than it cost/);
+  assert.match(H.read({ now: { ...now, sth_mvrv: 1.3, sth: 37000, sopr: 1.02 } }), /30% ahead.*still gain/s);
+  const C = require('../jh-crypto-cycle.js'); const d = { bottom: 10, n_bottom: 24, top: 1, n_top: 19, n_tests: 43, edge: 0, tests: [{ h: { 365: { early: { mid: .9, rest_mid: 2 }, late: { mid: .93, rest_mid: .26 } } } }] };
+  assert.match(C.read(d), /10 of 24 bottom signals are on, and 1 of 19 top signals/); assert.match(C.read(d), /none of the 43 signals/); assert.match(C.read(d), /before 2018 it did worse/); assert.equal(C.val({ how: 'x' }, 1.234), '1.23');
+  const N = require('../jh-crypto-network.js'); assert.match(N.read({ now: { hashrate_y: -.12, hashrate_high: -.2, price_y: -.36, next: 8, next_at: 1799469664404, prev: -5.9, top2: 45, fees: .9, halving: 470 } }), /12% lower than a year ago and 20% under its record.*36% less.*\+8\.0% around Jan 9, 2027.*45% of blocks together\./s);
 });

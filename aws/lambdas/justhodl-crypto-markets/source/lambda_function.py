@@ -68,6 +68,12 @@ def ask(url):
                 return json.loads(r.read())
         except Exception as e:  # noqa: BLE001
             err = e
+            if getattr(e, "code", 0) == 406:   # Polymarket refuses some ways of asking from the cloud: ask once more, plainly
+                try:
+                    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "research-client/1.0"}), timeout=70) as r:
+                        return json.loads(r.read())
+                except Exception as e2:  # noqa: BLE001
+                    raise e2
     raise err
 
 

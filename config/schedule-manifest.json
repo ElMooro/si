@@ -17220,6 +17220,21 @@
      "path": null
     }
    ]
+  },
+  {
+   "expr": "cron(20 13 * * ? *)",
+   "group": "default",
+   "kind": "scheduler",
+   "name": "justhodl-bitcoin-onchain-daily",
+   "state": "ENABLED",
+   "timezone": "UTC",
+   "targets": [
+    {
+     "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-bitcoin-onchain",
+     "input": "{}",
+     "path": null
+    }
+   ]
   }
  ]
 }

@@ -49,7 +49,7 @@ for _g, _slugs in {
                      "ns-latin-america ns-saudi ns-qatar ns-bahrain ns-new-zealand ns-mongolia ns-luxembourg ns-azerbaijan "
                      "ns-morocco ns-canada-cfib ns-eu-oil-bulletin ns-uzbekistan ns-kazakhstan ns-macau ns-uk-nationwide ns-germany-ifo ns-uk-insolvency ns-poland-nbp ns-uk-boe ns-hong-kong-csd ns-bceao",
     "markets": "instrument tv polygon polygon-bank polygon-eod fmp fmp-bank fmp-walker yahoo tradingview tradingview-vault-live cboe "
-               "cboeindex deribit coinbase coingecko cmc cryptoquant coinmetrics defillama alphavantage nasdaq-datalink "
+               "cboeindex deribit coinbase coingecko cmc cryptoquant coinmetrics bitview defillama alphavantage nasdaq-datalink "
                "borrow-cost prediction-markets embaskets worldcurves",
     "companies": "sec-edgar sec-bulk sec-dera sec-midas gleif openfigi fundamentals-history earnings-transcripts "
                  "equity-research-tickers quiver benzinga ipo-calendar biotech-catalysts activist-radar factor-book ici-flows dtcc",
@@ -67,7 +67,7 @@ NAMES = {
     "boe": "Bank of England", "ofr": "OFR (Office of Financial Research)", "ofr-hfm": "OFR Hedge Fund Monitor",
     "ofr-bsrm": "OFR Bank Systemic Risk Monitor", "ofr-fsi": "OFR Financial Stress Index", "nyfed": "New York Fed",
     "instrument": "Stocks, ETFs and funds", "tv": "TradingView symbols", "regionalfed": "Regional Federal Reserve Banks",
-    "defillama": "DefiLlama", "altsbtc": "Altcoins against Bitcoin", "embaskets": "Emerging and frontier market baskets", "worldcurves": "World yield curves", "cryptovenues": "Crypto exchanges", "cboeindex": "Cboe indexes", "cboe": "Cboe", "cftc": "CFTC (Commitments of Traders)",
+    "defillama": "DefiLlama", "altsbtc": "Altcoins against Bitcoin", "embaskets": "Emerging and frontier market baskets", "worldcurves": "World yield curves", "cryptovenues": "Crypto exchanges", "bitview": "Bitcoin on-chain (Bitview)", "cboeindex": "Cboe indexes", "cboe": "Cboe", "cftc": "CFTC (Commitments of Traders)",
     "ns-norway": "Statistics Norway",
     "ns-sweden": "Statistics Sweden",
     "ns-finland": "Statistics Finland",

@@ -8,7 +8,7 @@
   function read(j) {
     var n = j.now;
     return "<b>One Ether buys " + n.ratio.toFixed(4) + " Bitcoin, " + pct(n.ratio_y, 0, true) + " in a year and " + pct(n.ratio / n.ratio_high[0] - 1, 0) + " from its best in " + n.ratio_high[1].slice(0, 4) + ".</b><ul>" +
-      (n.staked != null ? "<li><b>Staking:</b> " + pct(n.staked / 100, 0) + " of all Ether is locked up and earns " + (n.apr || 0).toFixed(1) + "% a year" + (n.entry != null && n.exit != null ? "; " + eth(n.entry) + " wait to get in and " + eth(n.exit) + " to get out" : "") + ".</li>" : "") +
+      (n.staked != null ? "<li><b>Staking:</b> " + pct(n.staked / 100, 0) + " of all Ether is locked up and earns " + (n.apr || 0).toFixed(1) + "% a year" + (n.entry != null && n.exit != null ? "; " + eth(n.entry) + " Ether waits to get in and " + eth(n.exit) + " to get out" : "") + ".</li>" : "") +
       (n.supply_y != null ? "<li><b>Supply:</b> " + (n.supply_y > 0 ? "growing " : "shrinking ") + pct(Math.abs(n.supply_y), 1) + " a year, so it is " + (n.supply_y > 0 ? "not " : "") + "getting scarcer.</li>" : "") +
       "<li><b>Price against what holders paid:</b> " + n.mvrv.toFixed(2) + " times" + (n.mvrv < 1 ? ", so the average holder is losing" : "") + ". " + pct(n.exchanges / 100, 0) + " of the coins sit on exchanges.</li></ul>";
   }

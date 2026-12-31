@@ -35,12 +35,16 @@ def keep(name, root):
         return False
     if root in ONLY:
         return bool(re.search(ONLY[root], name))
+    if USD_OK.match(name):
+        return True
+    if re.match(r"^price_(ema|sma|return|max|min)_(?!200)", name) or re.match(r"^age_(under|over)_[46]m_", name) or re.match(r"^balance_.*_sats_.*_delta", name):
+        return False
     if DROP.search(name) or (name.endswith("_usd") and not USD_OK.match(name)):
         return False
     w = WINDOW.findall(re.sub(r"^(age_[0-9a-z]+_to_[0-9a-z]+_|age_(over|under|up_to)_[0-9a-z]+_|received_unspent_after_[0-9a-z]+_)", "", name))
     if w and not FREE_WIN.match(name) and not all(x in KEEP_WIN for x in w):
         return False
-    if name.startswith("age_") and not name.startswith("age_under_4m_"):
+    if name.startswith("age_"):
         return bool(AGE_KEEP.search(name))
     if name.startswith("balance_"):
         return bool(BAL_KEEP.search(name))

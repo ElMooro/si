@@ -6,7 +6,7 @@
   var N = { BTC: "Bitcoin", ETH: "Ether", SOL: "Solana", XRP: "XRP", DOGE: "Dogecoin" }, C = { BTC: K.COL.btc, ETH: K.COL.eth, SOL: K.COL.rule, XRP: K.COL.spy, DOGE: K.COL.gold };
   function yr(v) { return v == null ? "–" : pct(v / 100, Math.abs(v) < 10 ? 1 : 0, true); }
   function read(j) {
-    var b = j.now.BTC, w = b.v > 25 ? "The crowd is heavily long" : b.v < 0 ? "Sellers are paying: the crowd bets on a fall" : "Nobody is paying much, so bets are balanced";
+    var b = j.now.BTC, w = b.v > 25 ? "The crowd is heavily long" : b.v < 0 ? "Sellers are paying: the crowd bets on a fall" : b.rank >= 90 ? "Buyers pay more than usual, though far from the extremes of 2021" : "Nobody is paying much, so bets are balanced";
     return "<b>" + w + ": staying long Bitcoin " + (b.v < 0 ? "pays " : "costs ") + yr(Math.abs(b.v)).replace("+", "") + " a year.</b><ul><li><b>Against its past:</b> higher than on " + b.rank + " of 100 days in two years; the average since 2020 is " + yr(b.avg) + ".</li><li><b>All coins together:</b> " + yr(j.total) + " a year. Sellers pay on " + j.count.neg + " of " + j.count.n + " coins, and buyers pay over 30% on " + j.count.hot + ".</li><li><b>Open bets:</b> " + big(j.oi) + " on eleven exchanges.</li></ul>";
   }
   function mount(win) {

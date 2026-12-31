@@ -1274,16 +1274,16 @@ for _slug, _name in NATSTATS.items():
                                               "each series with its whole published history.", freq="M"), need=60)
 
 
-def coinmetrics_adapter():
-    """justhodl-coinmetrics writes an index (data/warm/coinmetrics/series.json.gz) naming parts of about 1.5M points each."""
-    key = "data/warm/coinmetrics/series.json.gz"
+def parts_adapter(name, slug, note):
+    """an engine's index (data/warm/<slug>/series.json.gz) naming parts, read one part at a time"""
+    key = "data/warm/%s/series.json.gz" % slug
 
     def sig(ctx):
         return ctx.head(key)
 
     def build(ctx):
         idx = _gunzip_json(ctx.get_bytes(key)) or {}
-        parts = [p for p in idx.get("parts") or [] if isinstance(p, str) and p.startswith("data/warm/coinmetrics/series-")]
+        parts = [p for p in idx.get("parts") or [] if isinstance(p, str) and p.startswith("data/warm/%s/series-" % slug)]
 
         def gen():
             for p in parts:
@@ -1294,14 +1294,20 @@ def coinmetrics_adapter():
                         yield {"id": s["id"], "name": s["name"], "unit": s.get("unit"), "freq": s.get("freq") or "D",
                                "cat": s.get("cat") or "other", "cat_name": s.get("cat_name") or "Other", "obs": o}
                 del doc
-        note = ("Coin Metrics community data, daily: active addresses, transactions, hash rate, fees, issuance, supply, market "
-                "cap, MVRV, exchange inflows and outflows, reference rates and price for every coin that has more than a trading "
-                "volume figure, bitcoin since 2009. Free community data under CC BY-NC 4.0, credited to Coin Metrics.")
         return {"series": gen(), "ext": [], "note": note}
-    return {"name": "Coin Metrics", "sig": sig, "build": build}
+    return {"name": name, "sig": sig, "build": build}
 
 
-ADAPTERS["coinmetrics"] = dict(coinmetrics_adapter(), need=200)
+# written by justhodl-coinmetrics, parts of about 1.5M points each
+ADAPTERS["coinmetrics"] = dict(parts_adapter("Coin Metrics", "coinmetrics",
+                                             "Coin Metrics community data, daily: active addresses, transactions, hash rate, fees, issuance, supply, market "
+                                             "cap, MVRV, exchange inflows and outflows, reference rates and price for every coin that has more than a trading "
+                                             "volume figure, bitcoin since 2009. Free community data under CC BY-NC 4.0, credited to Coin Metrics."), need=200)
+# written by justhodl-bitcoin-onchain (Khalid, 2026-12-31 22:52 UTC: "all the crypto data from all the top crypto paltforms that my system dont have")
+ADAPTERS["bitview"] = dict(parts_adapter("Bitcoin on-chain (Bitview)", "bitview",
+                                         "Bitcoin's chain, daily since 2009: what holders paid and their gains and losses, short and long-term holders, coins by "
+                                         "age and by wallet size, SOPR, MVRV, NUPL and the cycle models, coins destroyed, mining power, difficulty, fees, pools "
+                                         "and activity. Open data under CC BY 4.0, credited to Bitview (bitview.space)."), need=300)
 
 
 ADAPTERS["sentiment-surveys"] = files_adapter("Sentiment surveys", files=[("data/sentiment-surveys.json", "Surveys")],

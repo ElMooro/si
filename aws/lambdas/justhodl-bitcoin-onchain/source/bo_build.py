@@ -12,6 +12,9 @@ WAVES = [("m1", "Under a month", ("under_1h", "1h_to_1d", "1d_to_1w", "1w_to_1m"
          ("y2", "1 to 2 years", ("1y_to_18m", "18m_to_2y")), ("y3", "2 to 3 years", ("2y_to_3y",)), ("y5", "3 to 5 years", ("3y_to_4y", "4y_to_5y")), ("y10", "5 to 10 years", ("5y_to_6y", "6y_to_7y", "7y_to_8y", "8y_to_10y")), ("old", "Over 10 years", ("10y_to_12y", "12y_to_15y", "over_15y"))]
 
 
+BIG, BIG_N = ("over_100k", "10k_to_100k", "1k_to_10k", "100_to_1k", "10_to_100", "1_to_10"), ("Over 100,000", "10,000 to 100,000", "1,000 to 10,000", "100 to 1,000", "10 to 100", "1 to 10")
+
+
 def last(v):
     return next((x for x in reversed(v or []) if x is not None), None)
 
@@ -69,12 +72,15 @@ def holders(V, days, urpd):
     now = {k: rnd(last(V[i])) for k, i in (("price", "price_close"), ("real", "realized_price"), ("sth", "sth_realized_price"), ("lth", "lth_realized_price"), ("mean", "true_market_mean"), ("nupl", "nupl"), ("profit", "supply_in_profit_share"),
                                           ("sth_share", "sth_supply_share"), ("lth_share", "lth_supply_share"), ("sth_mvrv", "sth_mvrv"), ("lth_mvrv", "lth_mvrv"), ("sopr", "sopr_1w"), ("sth_sopr", "sth_sopr_1w"), ("lth_sopr", "lth_sopr_1w"), ("unmoved", "age_over_1y_supply_share"),
                                           ("lth_loss", "lth_supply_in_loss_share"), ("sth_loss", "sth_supply_in_loss_share"))}
-    for k, i in (("lth", "lth_supply"), ("whale", "balance_over_1k_btc_supply")):
-        now[k + "_m"], now[k + "_y"] = (rnd(V[i][-1] - V[i][-1 - q]) for q in (30, 365))
+    whale = add(*[V["balance_%s_btc_supply" % k] for k in BIG[:3]])
+    for k, v in (("lth", V["lth_supply"]), ("whale", whale)):
+        now[k + "_m"], now[k + "_y"] = (rnd(v[-1] - v[-1 - q]) for q in (30, 365))
+    now["whales"] = sum(last(V["balance_%s_btc_address_count" % k]) for k in BIG[:3])
     now["profit_rank"] = round(100 * S.rank_so_far([None if q is None or d < T0 else q for q, d in zip(V["supply_in_profit_share"], days)])[-1])
     big = []
-    for k, nm in (("balance_over_10k_btc", "Over 10,000"), ("balance_1k_to_10k_btc", "1,000 to 10,000"), ("balance_100_to_1k_btc", "100 to 1,000"), ("balance_10_to_100_btc", "10 to 100"), ("balance_1_to_10_btc", "1 to 10"), ("balance_under_1_btc", "Under 1")):
-        c, s, h = (V.get(k + x) for x in ("_address_count", "_supply", "_supply_share"))
+    small = sorted(k[8:-14] for k in V if k.startswith("balance_") and k.endswith("_sats_address_count") and not k.startswith(("balance_over", "balance_0_sats", "balance_under")))
+    for nm, ks in [(n_, [k + "_btc"]) for k, n_ in zip(BIG, BIG_N)] + [("Under 1", small)]:
+        c, s, h = (add(*[V["balance_" + k + x] for k in ks if "balance_" + k + x in V]) for x in ("_address_count", "_supply", "_supply_share"))
         if c and s and h:
             big.append({"n": nm, "count": last(c), "count_y": rnd(c[-1] / c[-366] - 1), "btc": round(last(s)), "share": rnd(last(h)), "m": round(s[-1] - s[-31]), "y": round(s[-1] - s[-366])})
     lp, sp = V["realized_profit_sum_24h"], V["realized_loss_sum_24h"]
@@ -102,7 +108,7 @@ def holders(V, days, urpd):
     return {"as_of": days[-1], "now": now, "tests": tests, "big": big, "week": wk, "urpd": urpd,
             "waves": {"d": [days[i] for i in ix], "k": [[k, nm] for k, nm, _ in WAVES], "v": {k: [round(waves[k][i] or 0, 2) for i in ix] for k in waves}},
             "series": {k: S.pack(days, V[i], a) for k, i in (("price", "price_close"), ("real", "realized_price"), ("sth", "sth_realized_price"), ("lth", "lth_realized_price"), ("mean", "true_market_mean"), ("nupl", "nupl"), ("profit", "supply_in_profit_share"),
-                                                            ("lth_share", "lth_supply_share"), ("sopr", "sopr_1w"), ("sth_mvrv", "sth_mvrv"), ("lth_mvrv", "lth_mvrv"), ("whales", "balance_over_1k_btc_address_count"), ("whale_btc", "balance_over_1k_btc_supply"))}}
+                                                            ("lth_share", "lth_supply_share"), ("sopr", "sopr_1w"), ("sth_mvrv", "sth_mvrv"), ("lth_mvrv", "lth_mvrv"))} | {"whale_btc": S.pack(days, whale, a), "whales": S.pack(days, add(*[V["balance_%s_btc_address_count" % k] for k in BIG[:3]]), a)}}
 
 
 def signals(V, days):

@@ -1,4 +1,4 @@
-"""The crypto desk (Khalid, 2026-12-31: "The next big gap i think my system need coverage on is crypto tool"): three engines a day on data already in the
+"""The crypto desk (Khalid, 2026-12-31: "The next big gap i think my system need coverage on is crypto tool"): four engines a day on data already in the
 system and on open pages, their schedules, their tests and the coin bank they share."""
 import json
 import os
@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-ENGINES = ('justhodl-crypto-strategies', 'justhodl-crypto-markets', 'justhodl-crypto-desk')
+ENGINES = ('justhodl-crypto-strategies', 'justhodl-crypto-markets', 'justhodl-bitcoin-onchain', 'justhodl-crypto-desk')
 
 
 def text(*parts):
