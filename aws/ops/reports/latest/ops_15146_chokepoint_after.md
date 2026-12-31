@@ -1,8 +1,8 @@
-- `15:29:11` chokepoint last run 2026-12-30T15:31
-- `15:29:11` data/chokepoint.json written 2026-12-30T15:31
-**Status:** failure  
-**Duration:** 0.6s  
-**Finished:** 2026-12-31T15:29:11+00:00  
+- `15:33:55` chokepoint last run 2026-12-31T15:30
+- `15:33:55` data/chokepoint.json written 2026-12-31T15:31
+**Status:** success  
+**Duration:** 1.1s  
+**Finished:** 2026-12-31T15:33:55+00:00  
 
 ## Log
-- `15:29:11` ✗ chokepoint after the census fix: False
+- `15:33:55` ✅ chokepoint after the census fix: True
