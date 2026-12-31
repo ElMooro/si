@@ -12,13 +12,13 @@ on:
   workflow_dispatch:
     inputs:
       args:
-        description: 'dry = work out and print, write nothing; force = again on a day already done; look = only draw the page from made-up figures (no key, nothing read or written)'
+        description: 'dry = work out and print, change no page; force = again on a day already done; look = only draw the page from made-up figures (no key, nothing read or written)'
         required: false
         default: ''
 permissions:
   contents: read
 concurrency:
-  group: leading-indicators
+  group: leading-indicators-${{ inputs.args == 'look' && 'look' || 'run' }}
   cancel-in-progress: false
 jobs:
   look:

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """build - once a day: the Leading indicators page's figures (Khalid, 2026-12-31: "The next engine and page i want you to build is New orders. My
 tradingview has a list ... Make sure the page has an icon in go", then "Do the same for Leading indicators. There is also a tradinview list for
-that one too"). Free: it runs on GitHub's machine, starts nothing on AWS and asks no paid service. "dry" writes nothing; "force" builds again on
+that one too"). Free: it runs on GitHub's machine, starts nothing on AWS and asks no paid service. "dry" shows nothing on the site (only the first prints it had to read are kept); "force" builds again on
 a day already done.
 
 data/leading-indicators.json      what the 62 tickers of his list say now, how each one did before recessions and S&P 500 falls, the share of the
@@ -259,7 +259,7 @@ def make(S, now, bank, first, log=print, earlier=None):
     for n, (t, what, c, kind, k, match, say) in enumerate(T.ROWS):
         r = {"t": t, "n": what, "c": c, "kind": kind, "k": k, "match": match, "say": say, "pos": n + 1}
         o = (earlier or {}).get(t)
-        if o and match == "near":
+        if o and match == "near" and kind == "survey":
             r["own"] = o
         r["live"] = bool(k in ser and not ser[k]["late"])
         rows.append(r)
@@ -279,8 +279,9 @@ def how_pct(k):
 
 
 def own_changes(doc):
-    """the licensed surveys themselves: only how they moved, from the barometers' public page, never where they stand"""
-    return {r["s"]: {"m": str(r.get("d"))[:7], "q": r.get("q"), "y": r.get("y")} for r in doc.get("rows") or [] if r.get("q") is not None}
+    """the licensed surveys themselves: only how they moved, from the barometers' public page, never where they stand. A row that shows a level
+    there is no licensed one: it already reads the free relative."""
+    return {r["s"]: {"m": str(r.get("d"))[:7], "q": r.get("q"), "y": r.get("y"), "u": "points" if r.get("u") else "%"} for r in doc.get("rows") or [] if r.get("q") is not None and r.get("v") is None and r.get("d")}
 
 
 def main(args):
@@ -311,10 +312,10 @@ def main(args):
     print(json.dumps(doc["say"], indent=1, ensure_ascii=False))
     if len(doc["series"]) < 30 or doc["live"] < 40:
         raise SystemExit("too little answered: yesterday's page stays")
+    S.keep("editions", first)                                                  # what was published at the time never changes: read once, kept even on a trial
     if "dry" in args:
         return 0
     S.keep("series", bank)
-    S.keep("editions", first)
     S.put(RD.PUB[1] + "h.json", hist)
     S.put(RD.PUB[0], doc)
     return 0
