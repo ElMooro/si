@@ -1,0 +1,84 @@
+- `18:47:07` log: funds 1637, stocks 494, drift 140, 58 s; Over the three years to 2026-12 the S&P 500 fund behaved like US large growth 54%, US large value 43% (fit 100%). Its deepest fall from a month-end high was -50.8%, and its longest time under a high was 74 months. Across the 140 most traded funds, a mix fitte
+- `18:47:07` log: wrote 104041 bytes
+**Status:** success  
+**Duration:** 1276.0s  
+**Finished:** 2026-12-31T19:07:24+00:00  
+
+## Log
+- `18:47:07` log: REPORT RequestId: 3d3000a2-a30b-4288-8203-ff0e60067320	Duration: 58174.79 ms	Billed Duration: 58281 ms	Memory Size: 3008 MB	Max Memory Used: 917 MB	Init Duration: 106.15 ms	
+- `18:47:07` run in 59 s: {"engine": "justhodl-fund-style", "version": "1.1.0", "at": "2026-12-31T18:46:10+00:00", "stamp": "2026-12-23|1.1.0", "doc_bytes": 104041, "month": "2026-12", "elapsed_seconds": 57.9, "ok": true}
+- `18:47:08` read: Over the three years to 2026-12 the S&P 500 fund behaved like US large growth 54%, US large value 43% (fit 100%). Its deepest fall from a month-end high was -50.8%, and its longest time under a high was 74 months. Across the 140 most traded funds, a mix fitted on three years explained a median 85% of the next year's monthly moves (91% within the fitted years).
+- `18:47:08` counts {'funds': 1637, 'stocks': 494} test {"funds": 140, "fit_in": 0.913, "next_year": 0.853, "held_80": 53, "fitted_to": "2025-12", "checked_to": "2026-12"}
+- `18:47:08` perf SPY [1.0, 100.0, 100.0, 0.0, None, 2.96, -50.8, 74] QQQ [1.32, 113.0, 111.0, -2.8, 0.28, 2.16, -81.1, 174]
+- `18:47:08` perf test {"capture": {"early": {"years": 8, "hi": 4.24, "rest": 3.77, "won": 5}, "late": {"years": 16, "hi": -8.93, "rest": -6.08, "won": 6}, "verdict": "no edge"}, "ir": {"early": {"years": 8, "hi": 2.35, "rest": 4.04, "won": 5}, "late": {"years": 16, "hi": -4.13, "rest": -9.39, "won": 13}, "verdict": "no edge"}, "rule": {"window": 36, "top": "fifth", "ahead": 12, "split": "2011", "min_dv": 2000000.0}}
+- `18:47:08` perf rows 2131
+- `18:47:08` ✅ fund style read back: {'funds': 1637, 'stocks': 494}
+- `18:47:08` page wait: HTTP Error 403: Forbidden
+- `18:47:28` page wait: HTTP Error 403: Forbidden
+- `18:47:48` page wait: HTTP Error 403: Forbidden
+- `18:48:08` page wait: HTTP Error 403: Forbidden
+- `18:48:28` page wait: HTTP Error 403: Forbidden
+- `18:48:48` page wait: HTTP Error 403: Forbidden
+- `18:49:08` page wait: HTTP Error 403: Forbidden
+- `18:49:29` page wait: HTTP Error 403: Forbidden
+- `18:49:49` page wait: HTTP Error 403: Forbidden
+- `18:50:09` page wait: HTTP Error 403: Forbidden
+- `18:50:29` page wait: HTTP Error 403: Forbidden
+- `18:50:49` page wait: HTTP Error 403: Forbidden
+- `18:51:09` page wait: HTTP Error 403: Forbidden
+- `18:51:29` page wait: HTTP Error 403: Forbidden
+- `18:51:49` page wait: HTTP Error 403: Forbidden
+- `18:52:09` page wait: HTTP Error 403: Forbidden
+- `18:52:29` page wait: HTTP Error 403: Forbidden
+- `18:52:49` page wait: HTTP Error 403: Forbidden
+- `18:53:09` page wait: HTTP Error 403: Forbidden
+- `18:53:29` page wait: HTTP Error 403: Forbidden
+- `18:53:49` page wait: HTTP Error 403: Forbidden
+- `18:54:09` page wait: HTTP Error 403: Forbidden
+- `18:54:30` page wait: HTTP Error 403: Forbidden
+- `18:54:50` page wait: HTTP Error 403: Forbidden
+- `18:55:10` page wait: HTTP Error 403: Forbidden
+- `18:55:30` page wait: HTTP Error 403: Forbidden
+- `18:55:50` page wait: HTTP Error 403: Forbidden
+- `18:56:10` page wait: HTTP Error 403: Forbidden
+- `18:56:30` page wait: HTTP Error 403: Forbidden
+- `18:56:50` page wait: HTTP Error 403: Forbidden
+- `18:57:10` page wait: HTTP Error 403: Forbidden
+- `18:57:30` page wait: HTTP Error 403: Forbidden
+- `18:57:50` page wait: HTTP Error 403: Forbidden
+- `18:58:10` page wait: HTTP Error 403: Forbidden
+- `18:58:30` page wait: HTTP Error 403: Forbidden
+- `18:58:50` page wait: HTTP Error 403: Forbidden
+- `18:59:10` page wait: HTTP Error 403: Forbidden
+- `18:59:30` page wait: HTTP Error 403: Forbidden
+- `18:59:50` page wait: HTTP Error 403: Forbidden
+- `19:00:10` page wait: HTTP Error 403: Forbidden
+- `19:00:30` page wait: HTTP Error 403: Forbidden
+- `19:00:50` page wait: HTTP Error 403: Forbidden
+- `19:01:11` page wait: HTTP Error 403: Forbidden
+- `19:01:31` page wait: HTTP Error 403: Forbidden
+- `19:01:51` page wait: HTTP Error 403: Forbidden
+- `19:02:11` page wait: HTTP Error 403: Forbidden
+- `19:02:31` page wait: HTTP Error 403: Forbidden
+- `19:02:51` page wait: HTTP Error 403: Forbidden
+- `19:03:11` page wait: HTTP Error 403: Forbidden
+- `19:03:31` page wait: HTTP Error 403: Forbidden
+- `19:03:51` page wait: HTTP Error 403: Forbidden
+- `19:04:11` page wait: HTTP Error 403: Forbidden
+- `19:04:31` page wait: HTTP Error 403: Forbidden
+- `19:04:51` page wait: HTTP Error 403: Forbidden
+- `19:05:11` page wait: HTTP Error 403: Forbidden
+- `19:05:31` page wait: HTTP Error 403: Forbidden
+- `19:05:51` page wait: HTTP Error 403: Forbidden
+- `19:06:11` page wait: HTTP Error 403: Forbidden
+- `19:06:31` page wait: HTTP Error 403: Forbidden
+- `19:06:51` page wait: HTTP Error 403: Forbidden
+- `19:07:11` installing playwright
+- `19:07:23` desktop {"rows":60,"first":"SPY","one":true,"perf":60,"perf1":"SPY","pt":2,"drift":28,"tiles":"S&P 500 fund, fit100%US large growth 54%, US large value 43%Funds fitted1637and 494 S&P 500 stocksMix held the next year85%median fit, 140 most traded fundsThree years to2026-12monthly returns","read":"Over the three years to 2026-12 the S&P 500 fund behaved like US large growth 54%, US large value 43% (fit 100%). Its deepest fall from a month-end high was -50.8%, and its longest time under a high was 74 months. Across the 140 most traded funds, a mix fitted on three years explained a median 85% of the next year's monthly moves (91% within the fitted years).","status":"Three years of monthly returns to 2026-12 · 1637 funds and 494 stocks · built 2026-12-31 18:46 UTC","nan":false,"wide":0}
+- `19:07:23` ✅ desktop: 60 years, None
+- `19:07:23` ✅ desktop: lines and tables drawn
+- `19:07:24` phone {"rows":60,"first":"SPY","one":true,"perf":60,"perf1":"SPY","pt":2,"drift":28,"tiles":"S&P 500 fund, fit100%US large growth 54%, US large value 43%Funds fitted1637and 494 S&P 500 stocksMix held the next year85%median fit, 140 most traded fundsThree years to2026-12monthly returns","read":"Over the three years to 2026-12 the S&P 500 fund behaved like US large growth 54%, US large value 43% (fit 100%). Its deepest fall from a month-end high was -50.8%, and its longest time under a high was 74 months. Across the 140 most traded funds, a mix fitted on three years explained a median 85% of the next year's monthly moves (91% within the fitted years).","status":"Three years of monthly returns to 2026-12 · 1637 funds and 494 stocks · built 2026-12-31 18:46 UTC","nan":false,"wide":529}
+- `19:07:24` ✅ phone: 60 years, None
+- `19:07:24` ✅ phone: lines and tables drawn
+- `19:07:24` ⚠ phone: page is 529 px wider than the screen
+- `19:07:24` ✅ fund style live
