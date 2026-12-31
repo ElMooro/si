@@ -5,10 +5,8 @@
 # changes nothing: yesterday's page stays.
 name: Leading indicators
 on:
-  schedule:            # GitHub starts these late or skips some, so three chances: the later ones stop at once if the day is done
+  schedule:            # once a day, as every engine; GitHub now and then skips a day, which figures that come out once a month can stand
     - cron: '26 13 * * *'
-    - cron: '52 16 * * *'
-    - cron: '34 21 * * *'
   workflow_dispatch:
     inputs:
       args:
