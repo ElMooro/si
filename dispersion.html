@@ -38,7 +38,7 @@ a{color:var(--acc)}#dp-status{font-family:var(--mono);font-size:11.5px;color:var
 .dp-bar.pos .bk i{background:#2fbf71}.dp-bar.neg .bk i{background:#ff5c6c}
 </style></head><body>
 <div class="wrap">
-<h1>Dispersion and correlation monitor</h1>
+<h1>Dispersion, correlation and liquidity monitor</h1>
 <p class="sub">How closely S&amp;P 500 stocks move together and how far apart their returns are, the way volatility desks and stock pickers watch them. High correlation means the market trades as one block (usually in a scare), so picking stocks matters less; high dispersion means winners and losers are far apart, so picking matters more. Counted every day since 1998 over the members of each day, companies that later left included.</p>
 <div id="dp-status">Loading…</div>
 <div id="dp-read">Loading the counts…</div>
@@ -54,18 +54,24 @@ a{color:var(--acc)}#dp-status{font-family:var(--mono);font-size:11.5px;color:var
   <div id="dp-disp"></div>
 </section>
 
-<section id="s-years" data-jh-sec="3">
+<section id="s-liq" data-jh-sec="3">
+  <h2>Market liquidity since 1998 <span>how easily S&amp;P 500 stocks trade: the middle member's price move per $1 million traded (Amihud) and its bid-ask spread estimated from daily highs and lows (Corwin and Schultz), basis points, 21-day averages</span></h2>
+  <div id="dp-illiq"></div>
+  <div id="dp-hl"></div>
+</section>
+
+<section id="s-years" data-jh-sec="4">
   <h2>Year by year <span>average correlation and average monthly spread each calendar year</span></h2>
   <div class="dp-scroll" id="dp-years"></div>
 </section>
 
-<section id="s-test" data-jh-sec="4">
-  <h2>Did high readings come before falls? <span>months in the top fifth of their own history so far against the rest: how often the S&amp;P 500 fell 10% or more within 6 months, and the average 6-month move</span></h2>
+<section id="s-test" data-jh-sec="5">
+  <h2>Did high readings come before falls? <span>correlation, dispersion, illiquidity and trading spread: months in the top fifth of their own history so far against the rest: how often the S&amp;P 500 fell 10% or more within 6 months, and the average 6-month move</span></h2>
   <div id="dp-test"></div>
 </section>
 
-<section id="s-method" data-jh-sec="5"><h2>Method and sources</h2>
-  <p class="dp-note">Each trading day the members of that day's S&amp;P 500 with three months of daily returns are taken. Average correlation is worked out from the variance of their equal-weight basket against their own variances (the standard shortcut desks use, equal weights). Dispersion is the spread of their one-month returns; the day's spread of returns is kept too. Prices are split- and dividend-adjusted closes from Khalid's Sharadar history (personal use): only these daily statistics leave it. A reading's rank uses only months up to it. The test compares months in the top fifth with the rest on the S&amp;P 500's monthly level from Robert Shiller's data (datasets/s-and-p-500, PDDL), looks at 1998 to 2010 and judges 2011 onward. See also <a href="/quant-tools.html">Quant tools</a>, <a href="/vol-desk.html">Volatility desk</a> and <a href="/sp500.html">S&amp;P 500</a>.</p>
+<section id="s-method" data-jh-sec="6"><h2>Method and sources</h2>
+  <p class="dp-note">Each trading day the members of that day's S&amp;P 500 with three months of daily returns are taken. Average correlation is worked out from the variance of their equal-weight basket against their own variances (the standard shortcut desks use, equal weights). Dispersion is the spread of their one-month returns; the day's spread of returns is kept too. Illiquidity is each member's 21-day average of its absolute daily return divided by the dollars traded (Amihud, 2002), the middle member shown; the trading spread is each member's bid-ask spread estimated from two days' highs and lows (Corwin and Schultz, 2012), the middle member's averaged over 21 days. Prices are split- and dividend-adjusted closes from Khalid's Sharadar history (personal use): only these daily statistics leave it. A reading's rank uses only months up to it. The test compares months in the top fifth with the rest on the S&amp;P 500's monthly level from Robert Shiller's data (datasets/s-and-p-500, PDDL), looks at 1998 to 2010 and judges 2011 onward. See also <a href="/quant-tools.html">Quant tools</a>, <a href="/vol-desk.html">Volatility desk</a> and <a href="/sp500.html">S&amp;P 500</a>.</p>
 </section>
 </div>
 <div id="dp-tip" hidden></div>

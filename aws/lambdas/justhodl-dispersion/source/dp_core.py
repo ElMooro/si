@@ -10,7 +10,8 @@ from collections import deque
 
 WIN = 63           # three months of trading days for the correlation
 DWIN = 21          # one month for the spread of returns
-COLS = ["day", "n", "corr", "disp21", "disp1", "ew"]
+COLS = ["day", "n", "corr", "disp21", "disp1", "ew", "illiq", "hl"]
+K = 3 - 2 * math.sqrt(2)
 SPLIT = "2011-01"
 AHEAD = 6          # months
 FALL = 10.0        # % fall counted
@@ -31,6 +32,7 @@ def count(day_docs, members):
     returns over the last 21 days, disp1 = spread of the day's returns (%), ew = the equal-weight members' return that day (%).
     Each stock keeps running sums over its window, so a day costs one pass over the members."""
     prev, st, ewq, rows = {}, {}, deque(maxlen=WIN), []
+    hl_prev, amq, hlq = {}, {}, deque(maxlen=DWIN)
     for d, doc in day_docs:
         if not doc:
             rows.append([d, 0, None, None, None, None])
@@ -67,9 +69,36 @@ def count(day_docs, members):
             if len(s[3]) > DWIN:
                 s[4] -= s[3].popleft()
             today.append(r)
+            dv = (v[3] * v[4]) if isinstance(v[3], (int, float)) and isinstance(v[4], (int, float)) and v[3] > 0 and v[4] > 0 else 0
+            if dv > 0:
+                a = amq.get(t)
+                if a is None:
+                    a = amq[t] = [deque(), 0.0]
+                x = abs(r) / (dv / 1e6)
+                a[0].append(x)
+                a[1] += x
+                if len(a[0]) > DWIN:
+                    a[1] -= a[0].popleft()
+        hl_today = []
+        for t in m:
+            v = doc.get(t)
+            if not v or not all(isinstance(v[k], (int, float)) and v[k] > 0 for k in (1, 2)) or v[1] < v[2]:
+                hl_prev.pop(t, None)
+                continue
+            h, l = v[1], v[2]
+            pv = hl_prev.get(t)
+            hl_prev[t] = (h, l)
+            if pv is None or h / l > 1.5 or pv[0] / pv[1] > 1.5:
+                continue
+            beta = math.log(h / l) ** 2 + math.log(pv[0] / pv[1]) ** 2
+            gamma = math.log(max(h, pv[0]) / min(l, pv[1])) ** 2
+            alpha = (math.sqrt(2 * beta) - math.sqrt(beta)) / K - math.sqrt(gamma / K)
+            hl_today.append(max(0.0, 2 * (math.exp(alpha) - 1) / (1 + math.exp(alpha))))
+        hlq.append(statistics.median(hl_today) if len(hl_today) >= 100 else None)
         for t in list(prev):
             if t not in m and t not in doc:
                 prev.pop(t, None)
+                amq.pop(t, None)
         ew = sum(today) / len(today) if today else None
         ewq.append(ew if ew is not None else 0.0)
         sig, month = [], []
@@ -92,8 +121,12 @@ def count(day_docs, members):
                 corr = round(max(-1.0, min(1.0, (n * n * sp * sp - s2) / den)), 4)
         d21 = _sd(month) if len(month) >= 100 else None
         d1 = _sd(today) if len(today) >= 100 else None
+        am = [amq[t][1] / len(amq[t][0]) for t in m if t in amq and len(amq[t][0]) == DWIN]
+        illiq = round(statistics.median(am) * 1e4, 4) if len(am) >= 100 else None      # basis points of move per $1M traded, 21-day average, middle member
+        hv = [x for x in hlq if x is not None]
+        hl = round(1e4 * statistics.fmean(hv), 2) if len(hv) >= 15 else None            # estimated bid-ask spread, basis points, 21-day average
         rows.append([d, len(sig), corr, round(100 * d21, 3) if d21 is not None else None, round(100 * d1, 3) if d1 is not None else None,
-                     round(100 * ew, 4) if ew is not None else None])
+                     round(100 * ew, 4) if ew is not None else None, illiq, hl])
     return rows
 
 
@@ -132,7 +165,7 @@ def warn_test(rows, spx):
     the rest: how often the S&P 500 fell 10% or more below that month's level within the next 6 months, and the average 6-month move;
     looked at before 2011, judged after."""
     out = {}
-    for col in ("corr", "disp21"):
+    for col in ("corr", "disp21", "illiq", "hl"):
         pc = pct_so_far(month_end(rows, col))
         per = {"early": {"hi": [], "rest": []}, "late": {"hi": [], "rest": []}}
         for m, p in pc.items():
@@ -163,14 +196,16 @@ def warn_test(rows, spx):
 
 
 def years(rows):
-    """per calendar year: average correlation and average monthly spread"""
+    """per calendar year: average correlation, monthly spread, illiquidity and estimated trading spread"""
     by = {}
     for r in rows:
-        if r[2] is not None:
-            by.setdefault(r[0][:4], {"c": [], "d": []})["c"].append(r[2])
-        if r[3] is not None:
-            by.setdefault(r[0][:4], {"c": [], "d": []})["d"].append(r[3])
-    return [[y, round(statistics.fmean(v["c"]), 3) if v["c"] else None, round(statistics.fmean(v["d"]), 2) if v["d"] else None] for y, v in sorted(by.items())]
+        b = by.setdefault(r[0][:4], {"c": [], "d": [], "i": [], "h": []})
+        for k, i in (("c", 2), ("d", 3), ("i", 6), ("h", 7)):
+            if len(r) > i and r[i] is not None:
+                b[k].append(r[i])
+    def avg(x, n):
+        return round(statistics.fmean(x), n) if x else None
+    return [[y, avg(v["c"], 3), avg(v["d"], 2), avg(v["i"], 3), avg(v["h"], 1)] for y, v in sorted(by.items())]
 
 
 def read_line(rows, test):
@@ -195,6 +230,7 @@ def build(rows, spx, today):
     pd = pct_so_far(month_end(rows, "disp21"))
     return {"generated_at": today, "cols": COLS, "first": rows[0][0] if rows else None, "last": last[0] if last else None, "rows": rows,
             "now": {"day": last[0], "n": last[1], "corr": last[2], "disp21": last[3], "disp1": last[4], "corr_pct": pc.get(last[0][:7]),
-                    "disp_pct": pd.get(last[0][:7])} if last else None,
+                    "disp_pct": pd.get(last[0][:7]), "illiq": last[6] if len(last) > 6 else None, "hl": last[7] if len(last) > 7 else None,
+                    "illiq_pct": pct_so_far(month_end(rows, "illiq")).get(last[0][:7]), "hl_pct": pct_so_far(month_end(rows, "hl")).get(last[0][:7])} if last else None,
             "corr_pct": [[m, v] for m, v in sorted(pc.items())], "disp_pct": [[m, v] for m, v in sorted(pd.items())],
             "years": years(rows), "test": test, "read": read_line(rows, test)}

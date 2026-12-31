@@ -2074,7 +2074,7 @@ try {
     const js = "(function(){var rd=document.body.getAttribute('data-dp-ready');if(rd==='error')return JSON.stringify({pending:document.getElementById('dp-status').textContent});if(rd!=='1')return '';return JSON.stringify({corr:!!document.querySelector('#dp-corr path[data-dp-line]'),disp:!!document.querySelector('#dp-disp path[data-dp-line]'),years:document.querySelectorAll('#dp-years tr[data-dp-y]').length,test:document.querySelectorAll('#dp-test tr[data-dp-t]').length})})()";
     const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
     const v = got ? JSON.parse(got) : null;
-    check('the dispersion and correlation monitor draws in the app: both lines since 1998, every year and the test (or says its first run is still to come)', !!v && (!!v.pending || (v.corr && v.disp && v.years >= 25 && v.test === 4)), v || (st && st.title));
+    check('the dispersion, correlation and liquidity monitor draws in the app: its lines since 1998, every year and the test (or says its first run is still to come)', !!v && (!!v.pending || (v.corr && v.disp && v.years >= 25 && v.test >= 4)), v || (st && st.title));
     await sleep(1500);
     await windowShot('19k43-dispersion');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});

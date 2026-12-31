@@ -26,7 +26,7 @@ import sharadar_bank as SBK
 import sharadar_breadth as BR
 
 ENGINE = "justhodl-dispersion"
-VERSION = "1.0.0"
+VERSION = "1.1.0"   # 1.1.0: market liquidity (Amihud illiquidity, high-low trading spread)
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/dispersion.json"
 STATE = "data/dispersion/_state.json"
@@ -79,6 +79,8 @@ def run(event=None, context=None, log=print):
     now = datetime.now(timezone.utc)
     old = get_json(client, DOC) or {}
     rows = old.get("rows") or []
+    if rows and len(rows[-1]) < len(C.COLS) and not event.get("history"):
+        return {"ok": True, "note": "the history needs counting again for the new columns (event history)"}
     last = rows[-1][0] if rows and not event.get("history") else None
     if not last and not event.get("history"):
         return {"ok": True, "note": "waiting for the history (event history)"}
@@ -116,7 +118,7 @@ def run(event=None, context=None, log=print):
         return {"dry": True, "read": doc["read"], "now": doc["now"], "test": doc["test"], "years": doc["years"][-5:], "first": doc["first"], "last": doc["last"]}
     generated = now.isoformat(timespec="seconds")
     doc.update({"engine": ENGINE, "version": VERSION, "generated_at": generated, "credit": CREDIT,
-                "note": "Average correlation: how closely the S&P 500's members move together day to day over three months (0 = not at all, 1 = in lockstep). Dispersion: how far apart their returns are over one month. Members of each day, so companies that later left are counted while they were in."})
+                "note": "Average correlation: how closely the S&P 500's members move together day to day over three months (0 = not at all, 1 = in lockstep). Dispersion: how far apart their returns are over one month. Illiquidity (Amihud): the middle member's price move per $1 million traded, basis points, 21-day average. Trading spread (Corwin and Schultz): the middle member's bid-ask spread estimated from daily highs and lows, basis points, 21-day average. Members of each day, so companies that later left are counted while they were in."})
     size = put_json(client, DOC, doc, max_age=1800)
     state = {"engine": ENGINE, "version": VERSION, "at": generated, "last": doc["last"], "doc_bytes": size, "elapsed_seconds": round(time.time() - t0, 1)}
     put_json(client, STATE, state, gz=False, max_age=300)
