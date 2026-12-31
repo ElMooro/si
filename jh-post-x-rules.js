@@ -530,6 +530,7 @@
       "freight-pulse.html": ["stop","Financial Modeling Prep, Yahoo Finance, Trading Economics"],
       "frontrun.html": ["stop","Financial Modeling Prep, TradingView"],
       "fund-filings.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
+      "fund-style.html": ["stop","Sharadar"],
       "fundamental-census.html": ["stop","TradingView, Finviz"],
       "fundamental-graphs.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
       "fundamentals-history.html": ["stop","Financial Modeling Prep"],

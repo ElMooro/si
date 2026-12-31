@@ -83,7 +83,12 @@ def rule_test(rows, ff, spx):
                     "moved_rest": round(100 * sum(x for x, _ in g["rest"]) / len(g["rest"])),
                     "spx_in": round(statistics.fmean(sp_in), 2) if sp_in else None, "spx_rest": round(statistics.fmean(sp_rest), 2) if sp_rest else None}
         e, l = r.get("early"), r.get("late")
-        r["verdict"] = "held up in both periods" if e and l and e["moved_in"] >= e["moved_rest"] + 10 and l["moved_in"] >= l["moved_rest"] + 10 else "no edge"
+        if not e or not l or min(e["n_in"], e["n_rest"], l["n_in"], l["n_rest"]) < 24:
+            r["verdict"] = "too few months to judge"
+        elif e["moved_in"] >= e["moved_rest"] + 10 and l["moved_in"] >= l["moved_rest"] + 10:
+            r["verdict"] = "held up in both periods"
+        else:
+            r["verdict"] = "no edge"
         res[kind] = r
     res["rule"] = {"wide": WIDE, "ahead": AHEAD, "split": SPLIT, "move": 0.25}
     return res

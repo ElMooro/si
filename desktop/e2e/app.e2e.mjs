@@ -2079,6 +2079,30 @@ try {
     await windowShot('19k43-dispersion');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
+  // ---- fund style analysis (Khalid, Dec 31 16:45 UTC "Add all the professional tools that hedge funds and institutions use thats missinf from my system") ----
+  { const href = '/fund-style.html';
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes('/fund-style.html') ? x : null; }, 60000, 1000);
+    const js = "(function(){var rd=document.body.getAttribute('data-fs-ready');if(rd==='error')return JSON.stringify({pending:document.getElementById('fs-status').textContent});if(rd!=='1')return '';var f=document.querySelector('#fs-funds tr[data-fs-a]');return JSON.stringify({rows:document.querySelectorAll('#fs-funds tr[data-fs-a]').length,first:f?f.getAttribute('data-fs-a'):'',one:!!document.querySelector('#fs-one [data-fs-one]'),drift:document.querySelectorAll('#fs-drift rect[data-fs-d]').length})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('fund style analysis draws in the app: the S&P 500 fund first, 40+ funds, its mix and its drift (or says its first run is still to come)', !!v && (!!v.pending || (v.first === 'SPY' && v.rows >= 40 && v.one && v.drift >= 10)), v || (st && st.title));
+    await sleep(1500);
+    await windowShot('19k44-fund-style');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
+  // ---- Fed policy rule section on the central bank monitor (same ask) ----
+  { const href = '/central-banks.html#s-rule';
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes('/central-banks.html') ? x : null; }, 60000, 1000);
+    const js = "(function(){var rd=document.body.getAttribute('data-pr-ready');if(rd==='error')return JSON.stringify({pending:1});if(rd!=='1')return '';return JSON.stringify({lines:document.querySelectorAll('#pr-chart path[data-pr-line]').length,years:document.querySelectorAll('#pr-years tr[data-pr-y]').length,test:document.querySelectorAll('#pr-test tr[data-pr-t]').length})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('the Fed policy rule draws on the central bank monitor: four lines since 1990, every year and the test (or says its first run is still to come)', !!v && (!!v.pending || (v.lines === 4 && v.years >= 30 && v.test >= 3)), v || (st && st.title));
+    await sleep(1500);
+    await windowShot('19k45-policy-rule');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
 
 
   // ---- opportunity finder (Khalid, Dec 17 "build all of them", methods 1-7): the menu entry opens the page drawn, S&P 500 first ----
