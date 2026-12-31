@@ -126,6 +126,21 @@ def strict_blocks_of_the_bloomberg_rounds_read_as_their_own_verdict():
     assert one(out, "mendgap")["verdict"] == "edge" and one(out, "mendgap")["strict"]["v"] == "after_costs"
 
 
+@test
+def crypto_tools_are_judged_on_their_own_tests():
+    st = lambda a, w=-.7: {"ann": a, "worst": w, "sharpe": a}
+    d = {"tested": 24, "hold": {"late": st(.16, -.81)}, "rules": [{"id": "halving", "name": "Halving", "sure": True, "late": st(.5)}],
+         "picks": {"btc": {"early": st(.6), "late": st(.3)}, "rules": [{"plain": {"early": st(.7), "late": st(.1)}}]}}
+    assert C.crypto_rules(d)["raw"] == "none"   # four halvings prove nothing
+    d["rules"].append({"id": "mom28", "name": "Up over 4 weeks", "sure": True, "late": st(.31)})
+    r = C.crypto_rules(d)
+    assert C.norm(r["raw"]) == "risk" and "31% a year" in r["text"] and "worst fall of 70%" in r["text"]
+    assert C.crypto_picks(d)["raw"] == "none" and "0 of 1" in C.crypto_picks(d)["text"]
+    f = C.crypto_signs("miner")
+    assert f({"tests": [{"name": "a", "verdict": "hint"}]})["raw"] == "none" and f({"tests": [{"name": "a", "verdict": "edge"}]})["raw"] == "weak edge" and f({}) is None
+
+
+
 if __name__ == "__main__":
     ok = 0
     for fn in TESTS:

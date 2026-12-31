@@ -1046,6 +1046,7 @@ const STRATEGY_PAGES = [
   ['page', '/boom-signs.html', 'Booms and busts ahead: industries and stocks, from orders, metals and freight'],
   ['page', '/leading-indicators.html', 'Leading indicators: what turns before the economy, country by country'],
   ['page', '/new-orders.html', 'New orders: US industries, 43 countries and your own list'],
+  ['page', '/crypto-strategies.html', 'Crypto strategies: rules, picking coins and how much Bitcoin, tested'],
   ['page', '/explosive.html', 'Most explosive: stocks and ETFs that pump big and dump big'],
   ['page', '/ways-in.html', 'Ways to invest: type anything, see every way in and the best one'],
   ['page', '/risk-reward.html', 'Risk versus reward meter'],

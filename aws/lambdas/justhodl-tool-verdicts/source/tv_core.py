@@ -325,6 +325,39 @@ def explosive(d):
     return rec("passed" if ok else "none", "Wild names stayed wild, but owning the wildest tenth of stocks made %.1f%% a year since 2011 against %.1f%% for the S&P 500." % (100 * t["mean"], 100 * t["spx"]), None, "numbers")
 
 
+def crypto_rules(d):
+    """Crypto strategies: a rule counts only beyond luck in both periods; the halving calendar rests on four halvings, so it never does. Two dozen rules were
+    tried, so a pass is shown as smaller falls and never as a proven edge"""
+    rs = [x for x in d.get("rules") or [] if x.get("sure") and x.get("id") != "halving" and x.get("late")]
+    if not d.get("tested") or not num(get(d, "hold.late.ann")):
+        return None
+    if not rs:
+        return rec("none", "None of %d rules on Bitcoin beat holding it by more than luck in both periods." % d["tested"], None, "numbers")
+    b, h = max(rs, key=lambda x: x["late"].get("sharpe") or 0), d["hold"]["late"]
+    return rec("cuts risk", "%s: %.0f%% a year since 2018 with a worst fall of %.0f%%, against %.0f%% and %.0f%% for holding Bitcoin. %d rules were tried." % (b["name"], 100 * b["late"]["ann"], -100 * b["late"]["worst"], 100 * h["ann"], -100 * h["worst"], d["tested"]), None, "numbers")
+
+
+def crypto_picks(d):
+    p = d.get("picks") or {}
+    e, l = get(p, "btc.early.ann"), get(p, "btc.late.ann")
+    rs = [x["plain"] for x in p.get("rules") or [] if get(x, "plain.early.ann") is not None and get(x, "plain.late.ann") is not None]
+    if not (rs and num(e) and num(l)):
+        return None
+    ok = [x for x in rs if x["early"]["ann"] > e and x["late"]["ann"] > l]
+    return rec("weak edge" if ok else "none", "%d of %d ways of picking coins beat holding Bitcoin in both periods, coins that died included." % (len(ok), len(rs)), None, "numbers")
+
+
+def crypto_signs(what, path="tests"):
+    """readings of dominance, altseason, miners and exchange transfers: an edge only when one held in both periods beyond luck"""
+    def f(d):
+        ts = get(d, path) or []
+        if not ts:
+            return None
+        ok = [t["name"] for t in ts if t.get("verdict") == "edge"]
+        return rec("weak edge" if ok else "none", ("%s held up in both periods." % ok[0]) if ok else "None of %d %s readings said anything lasting about later returns." % (len(ts), what), None, "numbers")
+    return f
+
+
 def onoff(d):
     """Risk on, risk off: the S&P 500 held only while the call is on, against holding it, and how often falls of 7% followed each call.
     The bar is the regime verdict's: a clearly better return for the risk (0.10) or it earns nothing over holding"""
@@ -592,6 +625,7 @@ WI = "data/ways-in.json"
 XP = "data/explosive/record.json"
 RO = "data/risk-on-off.json"
 BS = "data/boom-signs/record.json"
+CX = "data/crypto-strategies.json"
 FD = "data/flow-dates.json"
 
 
@@ -636,6 +670,11 @@ def tools():
         T("ways", "Ways to invest: market lists", "Picks", "/ways-in.html", WI, ways, links=["/ways-in.html#s-scan", "/ways-in.html#s-board", "/ways-in.html#s-record"], does="every way into a market, the best one, and where markets stand"),
         T("boomsigns", "Booms and busts ahead: industries", "Picks", "/boom-signs.html", BS, boomsigns, links=["/boom-signs.html#s-all", "/boom-signs.html#s-stocks", "/boom-signs.html#s-test"], does="scores every industry on orders, prices, room, customers and sales"),
         T("explosive", "Most explosive stocks", "Picks", "/explosive.html", XP, explosive, links=["/explosive.html#s-list", "/explosive.html#s-moving", "/explosive.html#s-test"], does="names whose pumps and dumps run the furthest"),
+        T("crypto_rules", "Bitcoin trend rules", "Timing", "/crypto-strategies.html", CX, crypto_rules, links=["/crypto-strategies.html#s-now", "/crypto-strategies.html#s-grow", "/crypto-strategies.html#s-mix", "/crypto-desk.html"], does="when to hold Bitcoin and when to stand aside"),
+        T("crypto_dom", "Dominance and altseason", "Timing", "/crypto-dominance.html", "data/crypto-dominance.json", crypto_signs("dominance and altseason"), links=["/crypto-dominance.html#s-alt", "/crypto-dominance.html#s-test"], does="Bitcoin, stablecoins or the other coins"),
+        T("crypto_miners", "Bitcoin miners giving up", "Timing", "/crypto-miners.html", "data/crypto-miners-desk.json", crypto_signs("miner"), links=["/crypto-miners.html#s-test"], does="miners selling and switching off"),
+        T("crypto_flows", "Huge transfers into exchanges", "Timing", "/crypto-miners.html#s-flow", "data/crypto-transfers.json", crypto_signs("Bitcoin transfer", "coins.BTC.tests"), does="coins sent to be sold"),
+        T("crypto_picks", "Picking coins", "Picks", "/crypto-strategies.html#s-picks", CX, crypto_picks, links=["/crypto-screener.html"], does="twelve ways to choose coins"),
         T("finder", "Opportunity finder", "Picks", "/opportunity-finder.html", OF, finder, links=["/opportunity-finder.html#s-now", "/opportunity-finder.html#s-methods"], does="big upside, small downside setups"),
         T("rb_assets", "Regime board: asset classes", "Picks", "/regime-board.html", "data/regime-board.json", edge_level("edge.assets", "words"), links=["/regime-board.html#s-test"], does="best assets for today's regime"),
         T("rb_etfs", "Regime board: ETFs", "Picks", "/regime-board.html", "data/regime-board.json", edge_level("edge.etfs", "words"), does="best funds for today's regime"),

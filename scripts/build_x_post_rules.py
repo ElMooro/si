@@ -62,7 +62,8 @@ OK = {
 # ---- official figures with some fund or metal prices among them: he looks before he goes on ----
 CHECK = {"manufacturing.html", "industry-cycle.html", "unemployment.html", "econ-forecasts.html"}
 # ---- pages written by a GitHub workflow, with no engine of their own to read ----
-STOP = {"boom-signs.html": "Sharadar, Cass", "new-orders.html": "CBI, OECD; ISM stand-ins"}
+STOP = {"boom-signs.html": "Sharadar, Cass", "new-orders.html": "CBI, OECD; ISM stand-ins",
+        "crypto-strategies.html": "Binance, Coin Metrics", "crypto-dominance.html": "CoinMarketCap, Coin Metrics", "crypto-miners.html": "Coin Metrics", "crypto-seasons.html": "Coin Metrics", "crypto-together.html": "Binance, Sharadar"}
 # ---- chart series by their id's first part ----
 SERIES = {
     "nyfed": ["ok", NYFED], "nyfed-research": ["ok", NYFED], "ofr": ["ok", "Office of Financial Research"], "ofr-fsi": ["ok", "Office of Financial Research"],

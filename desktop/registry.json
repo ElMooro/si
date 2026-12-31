@@ -142,7 +142,7 @@
       "id": "crypto",
       "title": "Crypto",
       "icon": "coin",
-      "items": ["desk:crypto", "page:/alts-vs-btc.html|Altcoins against Bitcoin", "page:/onchain.html|On-chain desk", "page:/crypto/|Crypto intelligence", "page:/crypto-pressure.html|Crypto buy/sell pressure", "page:/crypto-positioning.html|Crypto leverage and positioning", "page:/crypto-liquidity.html", "page:/crypto-risk.html", "page:/crypto-opportunities.html", "page:/crypto-narratives.html"]
+      "items": ["desk:crypto", "page:/crypto-desk.html|Crypto desk: every crypto tool and what it says today", "page:/crypto-strategies.html|Crypto strategies tested: 24 rules, picking coins, how much Bitcoin to hold", "page:/crypto-dominance.html|Bitcoin and stablecoin dominance, and altseason", "page:/crypto-miners.html|Bitcoin miners giving up, and huge transfers into exchanges", "page:/crypto-screener.html|Coin screener: 800 coins by return, risk, trend, funding and fees", "page:/crypto-fees.html|Crypto fees and revenue: what protocols and chains earn", "page:/crypto-seasons.html|Bitcoin halvings, seasons and big falls", "page:/crypto-together.html|What Bitcoin moves with: stocks, gold, bonds, other coins", "page:/alts-vs-btc.html|Altcoins against Bitcoin", "page:/onchain.html|On-chain desk", "page:/crypto/|Crypto intelligence", "page:/crypto-pressure.html|Crypto buy/sell pressure", "page:/crypto-positioning.html|Crypto leverage and positioning", "page:/crypto-liquidity.html", "page:/crypto-risk.html", "page:/crypto-opportunities.html", "page:/crypto-narratives.html"]
     },
     {
       "id": "system",

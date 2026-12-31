@@ -19,6 +19,14 @@ def r(v, k=4):
 
 
 # ---- fees and revenue ----
+# the coin of a business whose parts carry none themselves (DefiLlama keeps it on the parent)
+COIN = {"hyperliquid": "HYPE", "uniswap": "UNI", "lido": "LDO", "pump": "PUMP", "morpho": "MORPHO", "ethena": "ENA", "maker": "SKY", "sky": "SKY", "ether-fi": "ETHFI", "pancakeswap": "CAKE", "raydium": "RAY", "curve-finance": "CRV", "curve": "CRV", "meteora": "MET",
+        "spark": "SPK", "justlend": "JST", "sushi": "SUSHI", "sushiswap": "SUSHI", "gmx": "GMX", "dydx": "DYDX", "jito": "JTO", "aerodrome": "AERO", "compound-finance": "COMP", "compound": "COMP", "pendle": "PENDLE", "synthetix": "SNX", "balancer": "BAL",
+        "maple": "SYRUP", "maple-finance": "SYRUP", "virtuals-protocol": "VIRTUAL", "lighter": "LIT", "near-protocol": "NEAR", "aster": "ASTER", "edgex": "EDGE", "ondo-finance": "ONDO", "orca": "ORCA", "jupiter": "JUP", "kamino": "KMNO", "drift": "DRIFT", "frax-finance": "FRAX",
+        "frax": "FRAX", "rocket-pool": "RPL", "eigenlayer": "EIGEN", "eigencloud": "EIGEN", "fluid": "FLUID", "venus": "XVS", "euler": "EUL", "quickswap": "QUICK", "trader-joe": "JOE", "lfj": "JOE", "velodrome": "VELO", "camelot": "GRAIL", "moonwell": "WELL", "sun": "SUN",
+        "sunswap": "SUN", "sun-io": "SUN", "world-liberty-financial": "WLFI", "chainlink": "LINK", "ens": "ENS", "layerzero": "ZRO", "wormhole": "W", "across": "ACX", "1inch": "1INCH", "1inch-network": "1INCH", "cow-swap": "COW", "cowswap": "COW", "plume": "PLUME", "falcon-finance": "FF", "resolv": "RESOLV"}
+
+
 def fee_groups(fees, revenue, holders, protocols, chains):
     """one row per business: versions of one protocol are added up under their parent, chains stand on their own"""
     by_id, parents = {}, {}
@@ -56,8 +64,9 @@ def fee_groups(fees, revenue, holders, protocols, chains):
                     g["cmc"] = str(q["cmcId"])
                 if q.get("symbol") not in (None, "-", "") and not g["sym"]:
                     g["sym"] = q["symbol"]
-            if par and not chain and not g["tvl"]:
+            if par and not chain:
                 g["tvl"] = sum(n(q.get("tvl")) or 0 for q in parents.get(par, []))
+                g["want"] = COIN.get(par.split("#")[-1])
             elif p and not chain:
                 g["tvl"] = n(p.get("tvl")) or 0
     add(fees, "f")
@@ -78,7 +87,12 @@ def fees_doc(groups, coins, today):
     """coins: {cmc id: screener facts}; yearly figures are the last 30 days times 365/30"""
     k = 365.0 / 30
     rows = []
+    by_sym = {}
+    for i, c in sorted(coins.items(), key=lambda kv: -(kv[1].get("r") or 9e9)):   # the largest coin of a symbol wins
+        by_sym[c["s"]] = i
     for g in groups:
+        if g.get("want") in by_sym:
+            g["cmc"] = by_sym[g["want"]]
         f30 = g.get("f_d30")
         if not f30 or f30 < 50000:
             continue
@@ -147,8 +161,11 @@ def flags(x):
 def screener(board, venues, pressure, bank, share, feerows, spy, today):
     ven = {str(c["id"]): c for c in venues.get("coins") or []}
     prs = {c["s"]: c for c in pressure.get("coins") or []}
-    fee = {x["cmc"]: x for x in feerows if x.get("cmc")}
-    end = max(x["s"] + len(x["c"]) for x in bank["coins"].values())
+    fee = {}
+    for x in feerows:   # a coin behind an app and a chain is judged on the larger of the two
+        if x.get("cmc") and (x["f30"] or 0) > (fee.get(x["cmc"], {}).get("f30") or 0):
+            fee[x["cmc"]] = x
+    end = max((x["s"] + len(x["c"]) for x in bank["coins"].values()), default=0)
     live = {}
     for k, x in bank["coins"].items():
         if x["s"] + len(x["c"]) >= end - 1 and not share(k, x["s"]):
@@ -264,7 +281,7 @@ def lines(D):
     add("Who owns crypto", "/altseason.html", "Altseason checks", "Thirteen signs of an altseason, for and against", lambda: "Score %s of 100: %s" % (round(g(D["altseason"], "composite.score")), str(g(D["altseason"], "composite.phase")).replace("_", " ").lower()), D.get("altseason"))
     add("Who owns crypto", "/crypto-narratives.html", "Themes", "Which kinds of coins money moves into", lambda: "Best theme in a day: %s, %s" % (nr["hot"][0]["name"], pc(nr["hot"][0]["market_cap_change_24h"], 1, True)), nr)
     add("Who owns crypto", "/crypto-map.html", "Heat map", "The largest coins by size and move", lambda: "The largest coins, drawn by size", D.get("map"))
-    add("Who is selling", "/crypto-miners.html", "Miners and exchange transfers", "Miners giving up, and coins sent to exchanges", lambda: "%s; %d huge days into exchanges in 30" % ("Miners are giving up" if mi["now"]["cap"] else "Miners are adding machines", tr["coins"]["BTC"]["count30"]), mi)
+    add("Who is selling", "/crypto-miners.html", "Miners and exchange transfers", "Miners giving up, and coins sent to exchanges", lambda: "%s; %d huge day%s into exchanges in 30" % ("Miners are giving up" if mi["now"]["cap"] else "Miners are adding machines", tr["coins"]["BTC"]["count30"], "" if tr["coins"]["BTC"]["count30"] == 1 else "s"), mi)
     add("Who is selling", "/crypto-pressure.html", "Buying and selling pressure", "Coin by coin, who hits the market", lambda: "Bitcoin, 30 days: %s net %s" % (big(abs(ag["btc"]["net30"])), "bought" if ag["btc"]["net30"] > 0 else "sold"), pr)
     add("Who is selling", "/crypto-funds.html", "Funds and treasury companies", "Bitcoin and ether funds, and companies that hold coins", lambda: "Bitcoin funds: %s in 30 trading days" % big(g(ef, "btc_etf.cum_30d_usd")), ef)
     add("Borrowing and bets", "/crypto-positioning.html", "Leverage and positioning", "Open bets, funding and crowding since 2020", lambda: "Open bets are %s of Bitcoin's value" % pc(lt["oi_to_mcap_pct"], 1), ps)
@@ -277,7 +294,7 @@ def lines(D):
     add("Value", "/crypto-seasons.html", "Seasons, halvings and falls", "Months, halving cycles and every big fall", lambda: "Day %s after the halving; %s under the high" % (format(se["halvings"]["today_day"], ","), pc(-100 * se["from_high"]["now"])), se)
     add("Risk and cash", "/crypto-together.html", "Moves together", "Bitcoin against stocks, gold, bonds and other coins", lambda: "With the S&P 500: %.2f" % next(a["now"] for a in tg["assets"] if a["id"] == "spy"), tg)
     add("Risk and cash", "/crypto-liquidity.html", "Crypto cash", "Stablecoins waiting on the side", lambda: "%s in stablecoins, %s in 30 days" % (big(g(lq, "stablecoin_supply.total_usd")), pc(g(lq, "stablecoin_supply.chg_30d_pct"), 1, True)), lq)
-    add("Risk and cash", "/crypto-risk.html", "Dump risk", "Bubble and leverage signs together", lambda: "Greed and fear at %s of 100" % g(lq, "fear_greed.value"), D.get("risk"))
+    add("Risk and cash", "/crypto-risk.html", "Dump risk", "Bubble and leverage signs together", lambda: "Greed and fear at %d of 100" % g(lq, "fear_greed.value"), D.get("risk"))
     add("Risk and cash", "/crypto-mood.html", "Mood and odds", "Fear and greed, attention, and what bettors expect", lambda: D["mood"]["line"], D.get("mood"))
     add("Find", "/crypto-opportunities.html", "Volume surges", "Coins with unusual trading", lambda: "%d coins with a volume surge" % g(D["opps"], "summary.n_volume_surge"), D.get("opps"))
     add("Find", "/dex.html", "New coins on exchanges without a middleman", "Fresh pools; most of these coins fail", lambda: "Fresh pools and their dangers", D.get("dex"))
