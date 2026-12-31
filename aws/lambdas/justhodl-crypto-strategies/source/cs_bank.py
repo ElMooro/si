@@ -25,7 +25,9 @@ D0 = date(2017, 8, 17)
 MONEY = set("""USDC BUSD TUSD USDP PAX USDS USDSB DAI FDUSD UST USTC USDE SUSD USD1 USDD GUSD PYUSD XUSD RLUSD EURI AEUR EUR GBP AUD BRL TRY RUB UAH NGN ZAR IDRT BIDR BKRW BVND
 VAI DAI PAXG XAUT WBTC WBETH BETH BNSOL STETH WSTETH CBBTC BTCB WETH BFUSD U USDQ EURT MXN ARS COP CZK JPY PLN RON KRW USDX LDUSDT""".split())
 LEV = re.compile(r"(UP|DOWN|BULL|BEAR)$")
-LEV_OK = {"JUP", "SYRUP", "PUMP", "SUP", "UP", "BULL", "BEAR"}
+LEV_OK = {"JUP", "SYRUP", "PUMP", "SUP", "UP"}
+COIN_B = {"BNB", "ARB", "SHIB", "CKB", "BTTB", "ONDOB", "GMB"}   # Binance names a tokenised share <ticker>B since late 2026: those are stocks, not coins
+B_FROM = date(2026, 9, 1)
 
 
 def get(url, tries=4, timeout=60):
@@ -59,7 +61,13 @@ def listing(prefix, delim="/"):
 def is_coin(base):
     if not base or base in MONEY or not base.isascii():
         return False
-    return base in LEV_OK or not (LEV.search(base) and len(base) > 4)
+    return base in LEV_OK or not LEV.search(base)
+
+
+def is_share(name, start):
+    """a tokenised share (AMDB, SNDKB): ends in B and was listed after Binance began listing them"""
+    b = name.split("#")[0]
+    return b.endswith("B") and len(b) >= 3 and b not in COIN_B and D0 + timedelta(start) >= B_FROM
 
 
 def rows_of(raw):
