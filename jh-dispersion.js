@@ -1,4 +1,4 @@
-/* jh-dispersion.js 1.2.0 - Dispersion and correlation monitor page (dispersion.html): S&P 500 members' average correlation and return
+/* jh-dispersion.js 1.2.1 - Dispersion and correlation monitor page (dispersion.html): S&P 500 members' average correlation and return
    spread every day since 1998, year by year and tested. Reads /data/dispersion.json from justhodl-dispersion (counted from the private
    Sharadar bank; statistics only). 2026-12-31. jh-reskin-skip */
 (function (root) {
@@ -66,7 +66,7 @@
   function nightHtml(doc) {
     var nd = doc.night_day; if (!nd || !nd.periods) return "<p class='mut'>Night and day returns come with the next full count.</p>";
     var p = nd.periods, e = p.early || {}, l = p.late || {};
-    function pc(v) { return v == null ? "–" : (v > 0 ? "+" : "") + v.toFixed(1) + "%"; }
+    function pc(v) { return v == null ? "–" : (v > 0 ? "+" : "") + v.toFixed(Math.abs(v) < 1 ? 3 : 1) + "%"; }
     var last = (nd.months || [])[(nd.months || []).length - 1] || [];
     var h = "<p class='dp-note' style='font-size:13px;color:var(--tx)'>$1 in the average S&amp;P 500 member held only overnight (bought at the close, sold at the next open) became <b>$" + (last[1] == null ? "–" : last[1].toFixed(2)) + "</b> since 1998; held only by day (bought at the open, sold at the close) it became <b>$" + (last[2] == null ? "–" : last[2].toFixed(2)) + "</b>. Before costs: trading twice a day would cost more than either earns. Verdict: " + esc(nd.verdict || "–") + ".</p>";
     h += "<div class='dp-key'><span><i style='background:#4da3ff'></i>Held only overnight</span><span><i style='background:#ff8a5c'></i>Held only by day</span></div>";
@@ -74,6 +74,14 @@
       "<tr data-dp-ndr='all'><th class='l'>Held all the time</th><td>" + pc(e.all) + "</td><td>" + pc(l.all) + "</td></tr>" +
       "<tr data-dp-ndr='night'><th class='l'>Only overnight (close to open, dividends in)</th><td>" + pc(e.night) + "</td><td>" + pc(l.night) + "</td></tr>" +
       "<tr data-dp-ndr='day'><th class='l'>Only by day (open to close)</th><td>" + pc(e.day) + "</td><td>" + pc(l.day) + "</td></tr></tbody></table>";
+    var tm = nd.tom || {}, te = tm.early, tl = tm.late;
+    if (te && tl) {
+      h += "<h3 style='margin:16px 0 6px;font-size:14px'>Turn of the month</h3><p class='dp-note' style='font-size:13px;color:var(--tx)'>The last trading day of each month and the first three of the next are about " + tl.share_of_days + "% of trading days. Verdict: " + esc(nd.tom_verdict || "–") + ".</p>";
+      h += "<div class='dp-scroll'><table class='dp-t' data-jh-own-order='1' data-jh-nosort='1'><thead><tr><th class='l'>Average member, a day</th><th>1998 to 2010</th><th>2011 on</th></tr></thead><tbody>" +
+        "<tr data-dp-tom='tom'><th class='l'>Turn of the month</th><td>" + pc(te.tom_avg) + "</td><td>" + pc(tl.tom_avg) + "</td></tr>" +
+        "<tr data-dp-tom='other'><th class='l'>Every other day</th><td>" + pc(te.other_avg) + "</td><td>" + pc(tl.other_avg) + "</td></tr>" +
+        "<tr data-dp-tom='share'><th class='l'>Share of all gains made on those days</th><td>" + (te.share_of_gain == null ? "–" : te.share_of_gain + "%") + "</td><td>" + (tl.share_of_gain == null ? "–" : tl.share_of_gain + "%") + "</td></tr></tbody></table></div>";
+    }
     return h;
   }
 

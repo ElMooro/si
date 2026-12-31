@@ -67,6 +67,7 @@ def t_test_and_build():
     doc = B.build(rows, spx, "2026-12-31")
     assert doc["now"]["corr"] is not None and doc["years"] and "correlation" in doc["read"]
     nd = doc["night_day"]
+    assert "tom" in nd
     assert nd["months"] and set(nd["periods"]) <= {"early", "late"} and len(doc["rows"][-1]) == len(B.COLS), nd["periods"]
     assert doc["now"]["illiq"] is not None and doc["now"]["hl"] is not None and len(doc["years"][-1]) == 5 and "illiq" in doc["test"]
     assert doc["test"]["corr"]["verdict"] in ("no edge", "warned in both periods")

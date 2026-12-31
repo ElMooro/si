@@ -274,7 +274,28 @@ def night_day(rows, split="2011"):
     held = None
     if "early" in per and "late" in per:
         held = "nights beat days in both periods" if all(per[k]["night"] > per[k]["day"] for k in per) else ("days beat nights in both periods" if all(per[k]["day"] > per[k]["night"] for k in per) else "no steady side")
-    return {"months": months, "periods": per, "verdict": held, "split": split}
+    # turn of the month: the last trading day of a month and the first three of the next, against every other day
+    days = [r for r in rows if len(r) > i_ew and r[i_ew] is not None]
+    tag = [False] * len(days)
+    for k in range(1, len(days)):
+        if days[k][0][:7] != days[k - 1][0][:7]:
+            for j in (k - 1, k, k + 1, k + 2):
+                if 0 <= j < len(days):
+                    tag[j] = True
+    tom = {}
+    for era in ("early", "late"):
+        a = [days[k][i_ew] for k in range(len(days)) if tag[k] and (days[k][0][:4] < split) == (era == "early")]
+        b = [days[k][i_ew] for k in range(len(days)) if not tag[k] and (days[k][0][:4] < split) == (era == "early")]
+        if len(a) > 100 and len(b) > 100:
+            ma, mb = statistics.fmean(a), statistics.fmean(b)
+            tot = sum(math.log1p(x / 100) for x in a) + sum(math.log1p(x / 100) for x in b)
+            share = round(100 * sum(math.log1p(x / 100) for x in a) / tot) if tot > 0 else None
+            tom[era] = {"tom_days": len(a), "other_days": len(b), "tom_avg": round(ma, 3), "other_avg": round(mb, 3), "share_of_gain": share,
+                        "share_of_days": round(100 * len(a) / (len(a) + len(b)))}
+    tv = None
+    if "early" in tom and "late" in tom:
+        tv = "turn of the month beat other days in both periods" if all(tom[k]["tom_avg"] > tom[k]["other_avg"] for k in tom) else "no steady edge"
+    return {"months": months, "periods": per, "verdict": held, "split": split, "tom": tom, "tom_verdict": tv}
 
 
 def build(rows, spx, today):
