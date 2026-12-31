@@ -26,6 +26,9 @@ def grow(m, a, b):
 
 
 def main(stamp, names):
+    if stamp == "last":
+        stamp = json.loads(R.s3().get_object(Bucket=R.PRIVATE, Key="price-truth/last.json")["Body"].read())["at"]
+        print("copies of", stamp)
     key = managed_secret(("AV_KEY", "ALPHAVANTAGE_KEY", "ALPHA_VANTAGE_API_KEY", "ALPHAVANTAGE_API_KEY"), ("/justhodl/alphavantage/api-key",))
     days, pack, _ = R.packed()
     out, good = {}, 0
