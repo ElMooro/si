@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       args:
-        description: 'dry = work out and print, change no page; force = again on a day already done; look = only draw the page from made-up figures (no key, nothing read or written); live = prove the live page on desktop and phone, change nothing'
+        description: 'dry = work out and print, change no page; force = again on a day already done; look = only draw the page from made-up figures (no key, nothing read or written); live = prove the live page on desktop and phone, change nothing; bank = read the Singapore office again into the national statistics bank, then force'
         required: false
         default: ''
 permissions:
@@ -59,9 +59,12 @@ jobs:
           python3 aws/ops/STAGED/ops_19841_leading_indicators_live.py || rc=$?
           cat aws/ops/reports/latest/ops_19841_leading_indicators_live.md
           exit $rc
+      - name: Singapore into the bank
+        if: inputs.args == 'bank'
+        run: python3 aws/ops/STAGED/ops_19840_singapore_leading_index.py
       - name: Build
         if: inputs.args != 'live'
         env:
-          ARGS: ${{ github.event.inputs.args }}
+          ARGS: ${{ github.event.inputs.args == 'bank' && 'force' || github.event.inputs.args }}
           PYTHONUNBUFFERED: '1'
         run: python3 scripts/leading_indicators/build.py $ARGS
