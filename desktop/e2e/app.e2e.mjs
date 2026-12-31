@@ -2055,6 +2055,18 @@ try {
     await windowShot('19k41-world-confidence');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
+  // ---- currency valuation monitor (Khalid, Dec 31 16:45 UTC "Add all the professional tools that hedge funds and institutions use thats missinf from my system") ----
+  { const href = '/fx-value.html';
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes('/fx-value.html') ? x : null; }, 60000, 1000);
+    const js = "(function(){var rd=document.body.getAttribute('data-fv-ready');if(rd==='error')return JSON.stringify({pending:document.getElementById('fv-status').textContent});if(rd!=='1')return '';var f=document.querySelector('#fv-co tr[data-fv-a]');return JSON.stringify({rows:document.querySelectorAll('#fv-co tr[data-fv-a]').length,first:f?f.getAttribute('data-fv-a'):'',line:!!document.querySelector('#fv-one path[data-fv-line]'),world:document.querySelectorAll('#fv-world rect[data-fv-w]').length,test:document.querySelectorAll('#fv-test tr[data-fv-t]').length})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('the currency valuation monitor draws in the app: the dollar first, 50+ currencies, the currency line, the world month by month and the test (or says its first run is still to come)', !!v && (!!v.pending || (v.first === 'US' && v.rows >= 50 && v.line && v.world >= 200 && v.test === 2)), v || (st && st.title));
+    await sleep(1500);
+    await windowShot('19k42-fx-value');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
 
 
   // ---- opportunity finder (Khalid, Dec 17 "build all of them", methods 1-7): the menu entry opens the page drawn, S&P 500 first ----

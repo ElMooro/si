@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Currency valuation monitor: real exchange rates against their own history — JustHodl AI</title>
+<meta name="description" content="Which currencies are cheap or dear, the way institutional currency desks judge it: every currency's real effective exchange rate against its own averages since 1994 and over ten years, its rank in its own history, moves, the world month by month and a tested check.">
+<meta name="jh-primary-engine" content="justhodl-fx-value">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><path d='M18 78V52h12v26zM38 78V34h12v44zM58 78V44h12v34zM78 78V22h-0z' fill='%234da3ff'/></svg>"><rect width='100' height='100' rx='20' fill='%23000'/><path d='M18 70h28l-6-18H24zM54 70h28l-6-18H60zM36 46h28l-6-18H42z' fill='%23e0b53a'/></svg>">
+<style>
+/* jh-reskin-skip */
+:root{--bg:#000;--bg1:#0b0c0f;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#8a91a0;--acc:#4da3ff;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:1560px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1040px;line-height:1.5}
+h2{font-size:16px;margin:30px 0 6px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}h3{font-size:13.5px;margin:14px 0 4px}section{scroll-margin-top:64px}
+a{color:var(--acc)}#fv-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 6px}
+#fv-read{background:var(--bg1);border:1px solid var(--line);border-left:3px solid #f0b429;border-radius:10px;padding:12px 14px;margin:8px 0;max-width:1100px;font-size:14px;line-height:1.55}
+#fv-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:10px 0}.fv-tile{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.fv-tile .k{font-size:11.5px;color:var(--tx3)}.fv-tile .v{font:600 18px var(--mono);margin:3px 0}.fv-tile .x{font-size:11.5px;color:var(--tx2)}
+.fv-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;max-height:640px}
+.fv-note{font-size:12px;color:var(--tx3);margin:6px 0 0;line-height:1.55;max-width:1100px}
+#fv-tip{position:fixed;z-index:80;pointer-events:none;background:#14161c;border:1px solid #2a2f3a;border-radius:8px;padding:6px 8px;font-size:12px;color:var(--tx)}#fv-tip[hidden]{display:none}
+.fv-t{border-collapse:collapse;width:100%;font-size:12.5px;font-family:var(--mono)}.fv-t th,.fv-t td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.fv-t thead th{position:sticky;top:0;background:var(--bg1);color:var(--tx2);font-weight:500;z-index:1}.fv-t .l{text-align:left}.fv-t tbody th{font-weight:500}
+.fv-t tr.bench th,.fv-t tr.bench td{background:#0f1622}.fv-t tr.pick{cursor:pointer}.fv-t tr.pick:hover{background:#121621}.up{color:#2fbf71}.dn{color:#ff5c6c}.mut{color:var(--tx3)}
+.fv-svg{width:100%;height:auto;display:block;margin:6px 0}.fv-svg .ax{fill:var(--tx3);font:10.5px var(--mono)}
+.fv-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media (max-width:860px){.fv-two{grid-template-columns:1fr}}
+.fv-bar{display:grid;grid-template-columns:150px 1fr 90px;gap:8px;align-items:center;font:12.5px var(--mono);padding:3px 0;cursor:pointer}.fv-bar .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fv-bar .bk{background:#11141a;border-radius:4px;height:12px;overflow:hidden}.fv-bar .bk i{display:block;height:100%}.buy .bk i{background:#2fbf71}.sell .bk i{background:#ff5c6c}.fv-bar .vl{text-align:right}
+@media (max-width:760px){.wrap{padding:10px 10px 30px}h1{font-size:19px}.fv-bar{grid-template-columns:110px 1fr 80px}}
+.fv-key{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--tx2);margin:2px 0 8px}.fv-key i{display:inline-block;width:12px;height:3px;margin-right:5px;vertical-align:middle}
+.am{color:#d28e05}.fv-btns{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.fv-btns button{background:var(--bg1);border:1px solid var(--line);color:var(--tx2);border-radius:7px;padding:5px 10px;font-size:12.5px;cursor:pointer}.fv-btns button.on{border-color:#ff9f43;color:var(--tx)}
+.fv-heat td{padding:3px 4px;font-size:11px;text-align:center;min-width:26px}.fv-heat th{padding:3px 6px}
+.fv-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media (max-width:860px){.fv-two{grid-template-columns:1fr}}
+.fv-mv{display:grid;grid-template-columns:1fr 150px 60px;gap:8px;font:12.5px var(--mono);padding:4px 0;border-bottom:1px solid var(--line);cursor:pointer}.fv-mv .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fv-mv .vl{text-align:right}.fv-mv.upm .vl{color:#ff5c6c}.fv-mv.dnm .vl{color:#2fbf71}
+
+.fv-t tr.sec th{background:#0b0e14;color:var(--tx2);text-align:left;font-family:Inter,system-ui,sans-serif;font-size:12px;padding-top:9px}
+.fv-t th.l1{padding-left:18px}.fv-t th.l2{padding-left:30px}.fv-t th.l3{padding-left:42px;color:var(--tx2)}
+.fv-pct{display:inline-block;width:46px;height:8px;background:#11141a;border-radius:4px;vertical-align:middle;margin-right:6px;overflow:hidden}.fv-pct i{display:block;height:100%;background:#ff9f43}
+.fv-lg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--tx2);margin:2px 0 8px}.fv-lg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.fv-bar.pos .bk i{background:#2fbf71}.fv-bar.neg .bk i{background:#ff5c6c}
+</style></head><body>
+<div class="wrap">
+<h1>Currency valuation monitor</h1>
+<p class="sub">Which currencies are cheap and which are dear, the way institutional currency desks judge it. A currency's real effective exchange rate is its value against its trading partners' currencies after prices; when it stands well above its own long average the currency is dear, well below it is cheap. Each currency is shown against its average since 1994 and over the last ten years, with its rank in its own history and how it moved. The dollar first, then the dearest.</p>
+<div id="fv-status">Loading…</div>
+<div id="fv-read">Loading the exchange rates…</div>
+<div id="fv-tiles"></div>
+
+<section id="s-currencies" data-jh-sec="1">
+  <h2>Every currency <span>gaps in % against its own averages (+ dear, − cheap); rank 0 to 100 in its own history; press a currency for its history</span></h2>
+  <div class="fv-scroll" id="fv-co"></div>
+</section>
+
+<section id="s-one" data-jh-sec="2">
+  <h2 id="fv-one-h">US dollar</h2>
+  <div class="fv-lg"><span><i style="background:#f0b429"></i>real effective rate</span><span><i style="background:#4da3ff"></i>its ten-year average so far</span><span><i style="background:#8a93a6"></i>nominal effective rate</span></div>
+  <div id="fv-one"></div>
+</section>
+
+<section id="s-world" data-jh-sec="3">
+  <h2>The world month by month <span>line: the middle currency's gap to its ten-year average and the dollar's; bars: share of currencies 10% or more dear (up) and cheap (down)</span></h2>
+  <div id="fv-world"></div>
+</section>
+
+<section id="s-test" data-jh-sec="4">
+  <h2>Did cheap currencies gain? <span>each month, the cheapest fifth of currencies against their own ten-year average against the dearest fifth: how they moved against their trading partners over the next two years</span></h2>
+  <div id="fv-test"></div>
+</section>
+
+<section id="s-method" data-jh-sec="5"><h2>Method and sources</h2>
+  <p class="fv-note">Real effective exchange rates are the BIS broad basket (64 economies, monthly since 1994) and narrow basket (27 economies, since 1964), each an index of the currency against its trading partners weighted by trade and adjusted for consumer prices. A currency's gap is how far the latest month stands above or below the average of its months so far (all of them, or the last 120). The ten-year gap at any past month uses only months up to it. The test uses the narrow basket so it can start in 1974, compares the cheapest fifth with the dearest fifth each month, measures the next 24 months of the nominal effective rate (what holding the currency against its partners gave, before interest), looks at 1974 to 2010 and judges 2011 onward. Interest earned on a currency is left out, so carry is not in these figures. Source: Bank for International Settlements (BIS), effective exchange rate statistics (cite the BIS). Arranged and tested by JustHodl. See also <a href="/fx-matrix.html">Currency strength</a>, <a href="/dollar-indexes.html">Dollar indexes</a>, <a href="/world-inflation.html">World inflation and real rates</a> and <a href="/forwards.html">Currency forwards</a>.</p>
+</section>
+</div>
+<div id="fv-tip" hidden></div>
+<script src="/jh-fx-value.js?v=20261231"></script>
+<script>JHFxValue.mount(window);</script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>
