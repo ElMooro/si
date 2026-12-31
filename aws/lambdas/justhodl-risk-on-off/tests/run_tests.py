@@ -101,6 +101,7 @@ def the_call_holds_until_the_other_side_is_clear():
     # 15 of 22 on is 0.36, 14 is 0.27
     assert C.switch([-1.0] + [(2 * 14 - 22) / 22, (2 * 15 - 22) / 22]) == [0, 0, 1]
     assert B.more(-3, 22, 0) == 5 and B.more(8, 22, 1) == 8 and B.more(6, 22, 0) == 1
+    assert B.near([0, -1, -1, -1, -1, -1], -3, 22, 0) == 6 and B.near([-1] * 5, -3, 22, 0) == 5 and B.near([-1], -3, 22, 0) is None and B.near([1] * 9, 8, 22, 1) == 8
 
 
 @test
@@ -172,6 +173,11 @@ def the_document_is_whole_and_agrees_with_itself():
         assert a["from"] == b["to"] and a["on"] != b["on"]
     assert s[-1]["from"] <= "1996-01-31" and HIST["on"][-1] == s[0]["on"] and len(HIST["d"]) == len(HIST["spx"]) == len(HIST["score"]) == len(HIST["on"])
     assert set(c["to_on"]) | set(c["to_off"]) <= {m["id"] for m in v}
+    votes = {m["id"]: m["vote"] for m in v}
+    side = c["to_off"] if c["state"] == "on" else c["to_on"]
+    if c["near"] and c["near"] <= len(side):
+        s2 = c["on"] - c["off"] + sum((-1 if c["state"] == "on" else 1) - votes[k] for k in side[:c["near"]])
+        assert abs(s2 / 22) > .3 and (s2 > 0) != (c["state"] == "on")
     n = len(DOC["months"]["m"])
     assert n == 372 and all(len(m["months"]) == n for m in DOC["metrics"]) and DOC["assets"][0]["id"] == "SPX"
 

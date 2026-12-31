@@ -71,6 +71,7 @@
       "<div class='rv-call2'>" + esc(h.macro || "") + "</div>" +
       "<div class='rv-why'>Risk score " + sp(r.score) + (num(r.p_up) ? " (after this call the S&amp;P 500 beat bills over 3 months " + pctTxt(r.p_up) + " of the time since 2011" + (num(r.p_any) ? ", any month " + pctTxt(r.p_any) : "") + ") " : " ") + verdictTag(r.verdict) +
       " \u00b7 Inflation " + esc(inf.label || "") + " " + verdictTag(inf.verdict) + " \u00b7 Growth " + esc(g.label || "") + " " + verdictTag(g.verdict) + "</div>";
+    if (r.by) big += "<div class='rv-why'>The risk call is the one of <a href='/risk-on-off.html'>Risk on, risk off</a>: " + r.by.on + " of " + r.by.of + " metrics say risk on, and it has stood since " + esc(r.by.since) + ".</div>";
     var co = ((doc.record || {}).crash_odds || {}).test || {};
     if (co.down && co.up) big += "<div class='rv-why'>Since 2011, months called risk off were followed by an S&amp;P 500 fall of 7% or more within 3 months " + f1(co.down.fall_pct) + "% of the time, against " + f1(co.up.fall_pct) + "% after risk on calls.</div>";
     var f = h.fall || {};
@@ -93,8 +94,21 @@
     });
     return h + "</div>";
   }
+  /* the risk call comes from the risk on, risk off engine: its metrics vote once each, and what counts is how often the S&P 500 fell after each side */
+  function votesHtml(axis) {
+    var by = axis.by, b = axis.before || {}, fall = function (x) { return x && num(x[0]) && num(x[1]) ? f1(x[0]) + "% / " + f1(x[1]) + "%" : "\u2014"; };
+    var h = "<p class='pm-note'>This call is made by <a href='/risk-on-off.html'>Risk on, risk off</a>: <b>" + by.on + " of " + by.of + "</b> metrics say risk on. It put more months in the right order ahead of a fall of 7% than this page's own " + (b.n_legs || 16) +
+      " readings, before 2011 and since, so the site gives one answer." + (num(b.score) ? " Those readings score " + sp(b.score) + " today" + (b.call === "up" ? " (risk on)" : b.call === "down" ? " (risk off)" : " (mixed)") + "." : "") + "</p>";
+    h += "<div class='pm-scroll'><table class='pm-tbl rv-legs'><thead><tr><th>Metric</th><th>Kind</th><th>Says</th><th class='num'>Falls of 7% after on / off, to 2010</th><th class='num'>Since 2011</th></tr></thead><tbody>";
+    (axis.legs || []).forEach(function (g) {
+      h += "<tr class='" + (g.tested ? "pick" : "") + "'><td class='nm'>" + esc(g.name) + "</td><td class='pm-dim'>" + esc(g.source) + (g.tested ? "" : ", no vote") + "</td><td>" + (g.lean === "up" ? "\u25b2 on" : g.lean === "down" ? "\u25bc off" : "on its line") +
+        "</td><td class='num'>" + fall((g.falls || {}).early) + "</td><td class='num'>" + fall((g.falls || {}).late) + "</td></tr>";
+    });
+    return h + "</tbody></table></div>";
+  }
   function legsHtml(axis) {
     if (!axis) return "";
+    if (axis.by) return votesHtml(axis);
     var h = "<p class='pm-note'><b>" + esc(axis.name) + "</b> forecasts: " + esc(axis.outcome) + ". " + (axis.n_tested || 0) + " of " + (axis.n_legs || 0) +
       " readings earned a weight on 1996-2010; the rest are shown and carry none.</p>";
     h += "<div class='pm-scroll'><table class='pm-tbl rv-legs'><thead><tr><th>Reading</th><th>From</th><th class='num'>Weight</th><th class='num'>Now (z)</th><th>Leans</th><th class='num'>Pull</th>" +

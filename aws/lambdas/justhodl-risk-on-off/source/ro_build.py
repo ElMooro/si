@@ -94,7 +94,8 @@ def build(days, src):
     call = {"state": "on" if on[-1] else "off", "since": days[a], "sessions": n - 1 - a, "score": r(sc[-1], 3), "on": n_on, "off": n_off, "of": n_all, "need_on": need_on, "need_off": need_off,
             "more": more(n_on - n_off, n_all, on[-1]), "spx": r(100 * (spx[-1] / spx[a] - 1), 1), "spx_px": r(spx[-1], 2),
             "strength": strength(on[-1], sc[-1]), "week_ago": back(V, sc, on, 5), "month_ago": back(V, sc, on, 21), "year_ago": back(V, sc, on, 252),
-            "to_on": [m["id"] for m in flips if m["vote"] <= 0][:8], "to_off": [m["id"] for m in flips if m["vote"] > 0][:8]}
+            "to_on": [m["id"] for m in flips if m["vote"] <= 0][:12], "to_off": [m["id"] for m in flips if m["vote"] > 0][:12]}
+    call["near"] = near([m["vote"] for m in flips if (m["vote"] > 0) == bool(on[-1])], n_on - n_off, n_all, on[-1])
     changed = [{"id": k, "to": V[k][-1]} for k in M.VOTERS if V[k][-1] is not None and V[k][-2] is not None and V[k][-1] != V[k][-2]]
     wkx = lambda s: C.inside(wk, days, s)                         # noqa: E731
     bill = [None if v is None else v / 100 / 252 for v in C.fill(C.align(src("fred:DTB3"), days))]
@@ -140,6 +141,15 @@ def more(total, n, on):
     while (total + 2 * k) / n <= C.BAND + 1e-9 if not on else (total - 2 * k) / n >= -C.BAND - 1e-9:
         k += 1
     return k
+
+
+def near(votes, total, n, on):
+    """the same, taking them in the order given; one that sits on its line moves the sum by one only. None: all of them together don't do it"""
+    for k, v in enumerate(votes, 1):
+        total += (-1 if on else 1) - v
+        if total / n < -C.BAND - 1e-9 if on else total / n > C.BAND + 1e-9:
+            return k
+    return None
 
 
 def strength(on, s):

@@ -48,3 +48,13 @@ def test_schedule_matches_the_manifest_and_runs_before_its_readers():
     regime = json.loads(text('aws', 'lambdas', 'justhodl-regime-verdict', 'config.json'))['eventbridge_scheduler']['cron']
     beta = json.loads(text('aws', 'lambdas', 'justhodl-beta-leaders', 'config.json'))['eventbridge_scheduler']['cron']
     assert at(beta) + 10 <= at(sch['cron']) and at(sch['cron']) + 15 <= at(regime)                             # once a day, after its newest source, before Market regime
+
+
+def test_page_icon_and_go_command_are_wired_and_one_call_rules():
+    page = text('risk-on-off.html')
+    assert 'data-jh-own-order="1"' in page and '/jh-risk-on-off.js' in page and 'content="justhodl-risk-on-off"' in page
+    for f in ('jh-tool-cats.js', os.path.join('desktop', 'src', 'shared', 'toolcats.js')):
+        assert '"t-onoff"' in text(f)
+    go = text('jh-chart-bbgo.js')
+    assert 'id: "ONOFF"' in go and 'id: "RISKON"' in go and '/risk-on-off.html' in text('desktop', 'registry.json')
+    assert '"switch": "data/risk-on-off.json"' in text('aws', 'lambdas', 'justhodl-regime-verdict', 'source', 'lambda_function.py')      # Market regime takes this call

@@ -17,7 +17,7 @@ beside the tool here turns them into the verdict; "study" = the record is kept i
 import math
 import tv_strict as TS
 
-VERSION = "1.0.4"
+VERSION = "1.0.5"
 ORDER = ["edge", "risk", "weak", "none", "untested"]
 GROUP = {"edge": "proven", "risk": "risk", "weak": "ref", "none": "ref", "untested": "untested"}
 LABEL = {"edge": "Proven", "risk": "Cuts risk", "weak": "Weak edge", "none": "No edge", "untested": "Not tested"}
@@ -325,6 +325,21 @@ def explosive(d):
     return rec("passed" if ok else "none", "Wild names stayed wild, but owning the wildest tenth of stocks made %.1f%% a year since 2011 against %.1f%% for the S&P 500." % (100 * t["mean"], 100 * t["spx"]), None, "numbers")
 
 
+def onoff(d):
+    """Risk on, risk off: the S&P 500 held only while the call is on, against holding it, and how often falls of 7% followed each call.
+    The bar is the regime verdict's: a clearly better return for the risk (0.10) or it earns nothing over holding"""
+    r = {p: get(d, "record.%s" % p) or {} for p in ("early", "late")}
+    f = {p: r[p].get("follow") or {} for p in r}
+    y = {p: [[get(f[p], w + ".year"), get(f[p], w + ".worst")] for w in ("call", "hold")] for p in r}
+    late, a, b = r["late"], get(f["late"], "call.sharpe"), get(f["late"], "hold.sharpe")
+    if not (num(a) and num(b) and num(late.get("fall_on")) and num(late.get("fall_off"))):
+        return None
+    lv = "passed" if a >= b + .1 and y["late"][0][0] > y["late"][1][0] else "cuts risk" if a >= b + .1 else "none"
+    t = "Since 2011 the S&P 500 fell 7%% within three months after %.0f%% of risk on weeks and %.0f%% of risk off weeks; luck alone does as well in %.0f of 100 tries." % (late["fall_on"], late["fall_off"], late.get("luck") or 0)
+    c = cmp_of(y["early"][0], y["early"][1], y["late"][0], y["late"][1])
+    return rec(lv, t + " " + cmp_text(c), c, "numbers")
+
+
 def edge_level(path, words):
     def f(d):
         e = get(d, path)
@@ -575,6 +590,7 @@ FC, DDUE, VB = "data/futures-curves.json", "data/debt-due.json", "data/value-ban
 WB = "data/who-buys.json"
 WI = "data/ways-in.json"
 XP = "data/explosive/record.json"
+RO = "data/risk-on-off.json"
 BS = "data/boom-signs/record.json"
 FD = "data/flow-dates.json"
 
@@ -637,6 +653,7 @@ def tools():
         T("replica", "Trend fund replica", "Score and decisions", "/combined-score.html#s-trend", CS, replica, does="copies what trend funds hold"),
         T("cs_stocks", "Combined score: S&P 500 stocks", "Score and decisions", "/combined-score.html#s-stocks", CS, path_verdict("stocks.verdict", lambda d: "The stock version of the score did not reliably beat holding all members in both halves." if norm(get(d, "stocks.verdict")) == "none" else ""), does="the same score on single stocks"),
         T("drift", "Earnings surprise drift", "Score and decisions", "/combined-score.html#s-earn", CS, path_verdict("earnings.verdict", lambda d: "The best surprises made %s a year against %s for the worst after 2010, but %s against %s in 1996-2010." % tuple(pct(get(d, "earnings.%s.cagr" % k), 1, 100) for k in ("test.top", "test.bottom", "train.top", "train.bottom"))), does="stocks that beat estimates keep rising"),
+        T("onoff", "Risk on, risk off", "Score and decisions", "/risk-on-off.html", RO, onoff, links=["/risk-on-off.html#s-votes", "/risk-on-off.html#s-record"], does="22 metrics vote on whether to hold risk"),
         T("rv_risk", "Regime verdict: risk on or off", "Score and decisions", "/regime-verdict.html", RV, path_verdict("axes.0.verdict", None, risk_timing), "xrgm", links=["/regime-verdict.html#s-today"], does="one call from every engine"),
         T("rv_infl", "Regime verdict: inflation", "Score and decisions", "/regime-verdict.html#s-axes", RV, axis("inflation"), does="inflation rising or falling"),
         T("rv_growth", "Regime verdict: growth", "Score and decisions", "/regime-verdict.html#s-axes", RV, axis("growth"), does="growth speeding up or slowing"),

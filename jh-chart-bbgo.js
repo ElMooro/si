@@ -331,6 +331,8 @@
     { id: "HFETF", n: "Sector rotation and dual momentum · S&P sector funds and Antonacci's global equities momentum", g: "Ideas & discovery", href: "/pick-models.html#s-etf" },
     { id: "SCORE", n: "Combined score · one buy, hold or sell read per market from every tested tool, weighted by its edge", g: "Ideas & discovery", href: "/combined-score.html" },
     { id: "SCOREB", n: "Combined score board · every market by score, S&P 500 first, leaders next", g: "Ideas & discovery", href: "/combined-score.html#s-board" },
+    { id: "ONOFF", n: "Risk on, risk off · 22 metrics vote on today's call, what would flip it, every switch since 1996", g: "Ideas & discovery", href: "/risk-on-off.html" },
+    { id: "RISKON", n: "Risk on, risk off · every metric and its vote", g: "Ideas & discovery", href: "/risk-on-off.html#s-votes" },
     { id: "REGIME", n: "Market regime verdict · one call from every engine: risk on or off, growth, inflation, liquidity, credit, rates, dollar", g: "Ideas & discovery", href: "/regime-verdict.html" },
     { id: "RGMAX", n: "Regime verdict readings · every engine and series behind each call, with its tested weight", g: "Ideas & discovery", href: "/regime-verdict.html#s-axes" },
     { id: "RGMHIS", n: "Regime calls since 1996 · each axis score against what happened, change on a year", g: "Ideas & discovery", href: "/regime-verdict.html#s-history" },
@@ -627,7 +629,7 @@
   CATALOG.forEach(function (f) { BY[f.id] = f; });
   /* Board order on bb-go.html: leaders first (S&P 500 at the top of it), then the heat maps, then the rest. */
   var GROUPS = ["Leaders & strength", "Heat maps", "Smart money & flows", "Wyckoff & setups", "Ideas & discovery", "Rates, credit & plumbing", "Global macro", "Options & volatility", "Crypto", "Research & fundamentals", "Equity", "Market", "Macro", "Chart", "Studies", "System"];
-  var POPULAR = ["SPXD", "LEAD", "SPMAP", "REPO", "MYHM", "APMAP", "HM", "SMFP", "MOMN", "INDC", "ILMAP", "MFMAP", "WBAR", "RTAT", "CARRY", "STRG", "CRSC", "ALBD", "LIQD", "13F", "WSCL", "TBUY", "UNEM", "EXPLO", "MCYC", "GCYC", "MOST", "WEI"];
+  var POPULAR = ["SPXD", "LEAD", "SPMAP", "REPO", "MYHM", "APMAP", "HM", "SMFP", "MOMN", "INDC", "ILMAP", "MFMAP", "WBAR", "RTAT", "CARRY", "STRG", "CRSC", "ALBD", "LIQD", "13F", "WSCL", "TBUY", "UNEM", "ONOFF", "EXPLO", "MCYC", "GCYC", "MOST", "WEI"];
 
   function catalog() { return CATALOG.slice(); }
 

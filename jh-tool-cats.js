@@ -42,6 +42,7 @@
     cycle: '<path d="M2.5 15.5C5 4.5 8.6 4.5 12 12s7 7.5 9.5-3.5"/><path d="M2.5 20.5h19" stroke-dasharray="2 2.4"/><circle cx="7.2" cy="7.1" r="1.7"/><circle cx="16.7" cy="17" r="1.7"/>',
     signs: '<path d="M4 19.500v-6M9 19.500v-10M14 19.500v-15M19.200 8.500v10.500m-2.600-2.700 2.600 2.700 2.600-2.700"/>',
     boom: '<path d="M12 2.2l1.9 5 5-2.3-2.3 5 5 1.9-5 1.9 2.3 5-5-2.3-1.9 5-1.9-5-5 2.3 2.3-5-5-1.9 5-1.9-2.3-5 5 2.3z"/><path d="M12 14.3v-4.6M10.2 11.3L12 9.5l1.8 1.8"/>',
+    onoff: '<rect x="2.5" y="6.5" width="19" height="11" rx="5.5"/><circle cx="15.8" cy="12" r="2.9"/><path d="M5.8 12h4M7.8 10v4"/>',
     ways: '<path d="M3 12h5.5c4 0 3.5-7 8.5-7h3.5M8.5 12c4 0 3.5 7 8.5 7h3.5M8.5 12h12"/><path d="M18 2.6L20.6 5 18 7.4M18 9.6l2.6 2.4-2.6 2.4M18 16.6l2.6 2.4-2.6 2.4"/>',
     hide: '<path d="M12 2.8v2.4M3.500 13.200a8.500 8 0 0 1 17 0z"/><path d="M12 13.200v5.600a2.200 2.200 0 0 1-4.400 0"/><path d="M9 13.200c0-3.800 1.200-6.500 3-8 1.800 1.500 3 4.200 3 8"/>',
     season: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.800v2.800M12 18.400v2.800M2.800 12h2.800M18.400 12h2.800M5.500 5.500l2 2M16.500 16.500l2 2M18.500 5.500l-2 2M7.500 16.500l-2 2"/>',
@@ -171,6 +172,21 @@
         ["/earnings-season.html", "Earnings season scorecard"],
         ["/earnings.html", "Earnings calendar"],
         ["/earnings-quality.html", "Earnings quality"]] },
+    /* Khalid, 2026-12-31 01:14 UTC: "Add a risk engine and page that shows risk on and risk off based on metrics of course"
+       (justhodl-risk-on-off, /risk-on-off.html). Market regime, Final decisions and Best trades take this call. */
+    { id: "t-onoff", label: "Risk on, risk off", icon: "onoff", rgb: "0,214,143",
+      tip: "Is today risk on or risk off: 22 metrics vote once each, since when, and what would flip it, with every switch since 1996",
+      note: "It says how rough the road may be, not which way prices go. Market regime, Final decisions and Best trades take the same call.",
+      links: [
+        ["/risk-on-off.html", "Today's call and the votes behind it"],
+        ["/risk-on-off.html#s-flip", "What would flip it"],
+        ["/risk-on-off.html#s-votes", "Every metric and its vote"],
+        ["/risk-on-off.html#s-one", "One metric over time, with change on a year"],
+        ["/risk-on-off.html#s-map", "Every vote since 1996"],
+        ["/risk-on-off.html#s-past", "Every call since 1996 and the S&P 500 after it"],
+        ["/risk-on-off.html#s-assets", "What each market did under each call"],
+        ["/risk-on-off.html#s-record", "How far to trust it"],
+        ["/risk-on-off.html#s-others", "What your other risk readings say today"]] },
     /* Khalid, 2026-12-19 17:48 UTC: "consolidate all my engines to be able to come up with one unified decision ... risk on , risk
        off, inflation, deflation etc" (justhodl-regime-verdict, /regime-verdict.html) */
     { id: "t-regime", label: "Market regime", icon: "scale", rgb: "249,115,22",
