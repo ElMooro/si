@@ -1,3 +1,2 @@
-export PYTHONPATH=si/aws/shared
-pip install -q playwright && python -m playwright install --with-deps chromium-headless-shell > /dev/null 2>&1
-python look.py
+export PYTHONPATH=si/aws/shared RO_SHOTS=$PWD/out
+python si/aws/ops/STAGED/ops_19761_risk_on_off_proof.py
