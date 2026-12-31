@@ -8,9 +8,10 @@ import time
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "aws" / "ops"))
+sys.path.insert(0, str(ROOT / "aws" / "shared"))
 sys.path.insert(0, str(ROOT / "aws" / "lambdas" / "justhodl-crypto-strategies" / "source"))
 from ops_report import report  # noqa: E402
-import cs_bank as K  # noqa: E402
+import crypto_bank as K  # noqa: E402
 
 with report("ops_19903_crypto_coin_bank") as r:
     import boto3

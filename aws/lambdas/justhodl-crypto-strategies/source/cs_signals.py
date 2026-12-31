@@ -274,7 +274,7 @@ def transfers_doc(days, coins):
         n = len(days)
         # two counts of the same thing: in less out, and the change in what exchange wallets hold. When a wallet gets or loses its label one of
         # them jumps and the other does not, so the smaller move of the two is kept.
-        net, relabel = [None] * n, [False] * n
+        net, relabel, own = [None] * n, [False] * n, []
         for i in range(1, n):
             if inn[i] is None or ot[i] is None:
                 continue
@@ -282,6 +282,9 @@ def transfers_doc(days, coins):
             b = held[i] - held[i - 1] if held[i] is not None and held[i - 1] is not None else a
             net[i] = a if abs(a) <= abs(b) else b
             relabel[i] = abs(a - b) > .002 * (held[i] or 1e18)
+            if held[i - 1] and abs(net[i]) > .025 * held[i - 1]:   # over a fortieth of all coins on exchanges in a day: an exchange moving house, not customers
+                own.append([days[i], round(net[i])])
+                net[i], relabel[i] = 0.0, True
         i0 = next(i for i, v in enumerate(net) if v is not None and ps[i]) + 400
         i0 = max(i0, days.index("2013-01-01"))
         # a day is huge when more went in than on 98 of 100 days of the past year, net of what left (a wallet reshuffle moves both ways)
@@ -306,7 +309,7 @@ def transfers_doc(days, coins):
             if huge[i]:
                 top.append({"d": days[i], "net": round(net[i]), "usd": round(net[i] * ps[i]), "in": round(inn[i]), "px": round(ps[i], 2), "after": [None if i + h >= n else round(ps[i + h] / ps[i] - 1, 3) for h in (7, 30, 90)]})
         sup = x["supply"]
-        out["coins"][k] = {"tests": tests, "days": top[::-1][:25], "count30": sum(1 for v in huge[-30:] if v), "count365": sum(1 for v in huge[-365:] if v), "last": top[-1]["d"] if top else None,
+        out["coins"][k] = {"tests": tests, "days": top[::-1][:25], "count30": sum(1 for v in huge[-30:] if v), "count365": sum(1 for v in huge[-365:] if v), "last": top[-1]["d"] if top else None, "own_moves": own[-12:][::-1],
                            "now": {"in": round(inn[-1]), "out": round(ot[-1]), "net": round(net[-1]), "net_usd": round(net[-1] * ps[-1]), "net7": round(s7[-1]), "net7_usd": round(s7[-1] * ps[-1]), "net30": round(s30[-1]), "net30_usd": round(s30[-1] * ps[-1]), "rank7": round(100 * r7[-1]), "rank30": round(100 * r30[-1]),
                                    "held": round(held[-1]), "held_share": round(100 * held[-1] / sup[-1], 2), "held_y": None if not held[-366] else round(held[-1] / held[-366] - 1, 4), "huge": bool(huge[-1]), "relabel365": sum(1 for v in relabel[-365:] if v)},
                            "series": {"net30": pack(days, s30, i0), "held": pack(days, [None if h is None or not s else 100 * h / s for h, s in zip(held, sup)], i0), "in": pack(days, C.sma([v if v is not None else None for v in [None if a is None or not p else a * p for a, p in zip(inn, ps)]], 7), i0), "price": pack(days, ps, i0)}}

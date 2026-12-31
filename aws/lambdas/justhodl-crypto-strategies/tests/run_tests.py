@@ -6,8 +6,9 @@ import sys
 import unittest
 from datetime import date, timedelta
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "source"))
-import cs_bank as K  # noqa: E402
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [os.path.join(HERE, "..", "source"), os.path.join(HERE, "..", "..", "..", "shared")]
+import crypto_bank as K  # noqa: E402
 import cs_build as U  # noqa: E402
 import cs_core as C  # noqa: E402
 import cs_picks as P  # noqa: E402

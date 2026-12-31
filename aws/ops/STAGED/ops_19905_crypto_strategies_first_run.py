@@ -7,6 +7,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "aws" / "ops"))
+sys.path.insert(0, str(ROOT / "aws" / "shared"))
 sys.path.insert(0, str(ROOT / "aws" / "lambdas" / "justhodl-crypto-strategies" / "source"))
 from ops_report import report  # noqa: E402
 os.environ.setdefault("AWS_DEFAULT_REGION", "us-east-1")

@@ -23,7 +23,7 @@ import os
 import time
 import urllib.request
 
-import cs_bank as K
+import crypto_bank as K
 import cs_build as U
 import cs_core as C
 import cs_signals as S

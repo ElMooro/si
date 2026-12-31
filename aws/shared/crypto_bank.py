@@ -1,4 +1,4 @@
-"""cs_bank 1.0.0 - every coin Binance ever listed against the dollar, the dead ones included, one close and dollar volume a day.
+"""crypto_bank 1.0.0 - every coin Binance ever listed against the dollar, the dead ones included, one close and dollar volume a day.
 
 Built once from Binance's public archive (data.binance.vision, monthly files of daily bars per pair since Aug 2017; pairs that were taken
 off the exchange stay in it), then topped up daily from its public market-data address. A picking rule tested only on today's coins meets
