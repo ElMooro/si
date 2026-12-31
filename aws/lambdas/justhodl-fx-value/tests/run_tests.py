@@ -57,6 +57,22 @@ def t_test():
     assert t["early"]["to"] < "2011-01" <= t["late"]["from"]
 
 
-for f in (t_read_and_build, t_gap_and_rank, t_test):
+def t_styles():
+    eer, names = B.read_eer(fake())
+    pol_csv = "STRUCTURE,STRUCTURE_ID,ACTION,FREQ:Frequency,REF_AREA:Reference area,TIME_PERIOD:Time period or range,OBS_VALUE:Observation Value\n"
+    areas = ["US", "JP", "CH", "GB", "CA", "AU", "NO", "SE", "NZ", "MX", "BR", "ZA", "KR"]
+    for i, a in enumerate(areas):
+        for m in months("1980-01", 563):
+            pol_csv += "dataflow,BIS,I,M: Monthly,%s: x,%s,%.2f\n" % (a, m, 1 + i * 0.5)
+    pol = B.read_policy(pol_csv)
+    assert pol["JP"]["2000-01"] == 1.5
+    doc = B.build(eer, names, "2026-12-31", pol)
+    st = doc["styles"]
+    assert st["rows"][0]["c"] == "US" and len(st["rows"]) >= 10 and all(k in st["rows"][1] for k in ("carry", "value", "momentum", "score"))
+    t = doc["style_test"]
+    assert set(t) >= {"all", "carry", "value", "momentum", "rule"} and t["carry"]["early"]["n"] > 100
+
+
+for f in (t_read_and_build, t_gap_and_rank, t_test, t_styles):
     f()
-print("ok 3 tests")
+print("ok 4 tests")

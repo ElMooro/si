@@ -22,14 +22,16 @@ import zipfile
 import fv_build as B
 
 ENGINE = "justhodl-fx-value"
-VERSION = "1.0.0"
+VERSION = "1.1.0"   # 1.1.0: carry, value and momentum scores and their test (BIS policy rates)
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/fx-value.json"
 STATE = "data/fx-value/_state.json"
 BULK = "https://data.bis.org/static/bulk/WS_EER_csv_flat.zip"
+POL = "https://data.bis.org/static/bulk/WS_CBPOL_csv_flat.zip"
 UA = "Mozilla/5.0 (JustHodl currency valuation)"
-CREDIT = "Source: Bank for International Settlements (BIS), effective exchange rate statistics (data.bis.org). Arranged and tested by JustHodl."
-SOURCE = [{"name": "BIS effective exchange rates (WS_EER)", "url": "https://data.bis.org/topics/EER"}]
+CREDIT = "Source: Bank for International Settlements (BIS), effective exchange rate and central bank policy rate statistics (data.bis.org). Arranged and tested by JustHodl."
+SOURCE = [{"name": "BIS effective exchange rates (WS_EER)", "url": "https://data.bis.org/topics/EER"},
+          {"name": "BIS central bank policy rates (WS_CBPOL)", "url": "https://data.bis.org/topics/CBPOL"}]
 
 
 def s3():
@@ -76,11 +78,14 @@ def run(event=None, context=None, log=print):
     eer, names = B.read_eer(io.TextIOWrapper(z.open(z.namelist()[0]), encoding="utf-8-sig", errors="replace", newline=""))
     if len(eer) < 100:
         raise RuntimeError("the BIS effective exchange rate file is too small (%d series)" % len(eer))
-    doc = B.build(eer, names, now.date().isoformat())
+    zp = zipfile.ZipFile(io.BytesIO(fetch(POL)))
+    pol = B.read_policy(io.TextIOWrapper(zp.open(zp.namelist()[0]), encoding="utf-8-sig", errors="replace", newline=""))
+    doc = B.build(eer, names, now.date().isoformat(), pol)
     log("currencies %d, long %d, %.0f s" % (doc["counts"]["currencies"], doc["counts"]["long"], time.time() - t0))
-    stamp = hashlib.sha256(json.dumps([doc["newest"], [(r["c"], r["v"]) for r in doc["rows"]], VERSION]).encode()).hexdigest()[:16]
+    stamp = hashlib.sha256(json.dumps([doc["newest"], [(r["c"], r["v"]) for r in doc["rows"]], (doc.get("styles") or {}).get("rows"), VERSION]).encode()).hexdigest()[:16]
     if event.get("dry"):
-        return {"dry": True, "read": doc["read"], "counts": doc["counts"], "test": doc["test"], "newest": doc["newest"], "world": doc["world"][-3:], "rows": doc["rows"][:8]}
+        return {"dry": True, "read": doc["read"], "counts": doc["counts"], "test": doc["test"], "newest": doc["newest"], "world": doc["world"][-3:], "rows": doc["rows"][:8],
+                "styles": (doc.get("styles") or {}).get("rows", [])[:8], "styles_m": (doc.get("styles") or {}).get("m"), "style_test": doc.get("style_test")}
     old = get_json(client, STATE) or {}
     if old.get("stamp") == stamp and not event.get("force"):
         log("nothing new")

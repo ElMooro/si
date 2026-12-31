@@ -204,7 +204,7 @@ def read_line(rows, w):
     return s
 
 
-def build(eer, names, today):
+def build(eer, names, today, pol=None):
     real = {a: s for (t, b, a), s in eer.items() if t == "R" and b == "B"}
     nom = {a: s for (t, b, a), s in eer.items() if t == "N" and b == "B"}
     real_n = {a: s for (t, b, a), s in eer.items() if t == "R" and b == "N"}
@@ -214,7 +214,130 @@ def build(eer, names, today):
     long_world = world({a: s for a, s in real_n.items() if a not in SKIP}, "1974-01")
     test = value_test(real_n, nom_n)
     lines = {a: {"real": pack(s), "nom": pack(nom.get(a)), "real_long": pack(real_n.get(a))} for a, s in real.items()}
+    styles = styles_now(eer, names, pol) if pol else None
+    stest = style_test(real_n, nom_n, pol) if pol else None
     return {"generated_at": today, "newest": max(r["m"] for r in rows) if rows else None, "rows": rows, "world": w, "world_long": long_world,
-            "test": test, "lines": lines, "read": read_line(rows, w),
+            "test": test, "lines": lines, "read": read_line(rows, w), "styles": styles, "style_test": stest,
             "counts": {"currencies": len(rows), "long": len(real_n), "dear10": sum(1 for r in rows if (r["gap10"] or 0) >= 10),
                        "cheap10": sum(1 for r in rows if (r["gap10"] or 0) <= -10)}}
+
+
+# ---- 1.1.0: carry, value and momentum, the three currency styles institutional currency funds rank by ----
+EURO = {"AT", "BE", "DE", "ES", "FI", "FR", "IE", "IT", "LU", "NL", "PT", "GR", "SI", "CY", "MT", "SK", "EE", "LV", "LT", "HR", "BG"}
+FAHEAD = 12
+
+
+def read_policy(src):
+    """BIS WS_CBPOL flat CSV -> {area: {YYYY-MM: rate at month end}} (monthly where given, else the month's last daily value)"""
+    rd = csv.reader(io.StringIO(src) if isinstance(src, str) else src)
+    hdr = [h.split(":", 1)[0].strip().lstrip("\ufeff") for h in next(rd)]
+    mon, day = {}, {}
+    for raw in rd:
+        r = dict(zip(hdr, raw))
+        v = num(r.get("OBS_VALUE"))
+        if v is None or abs(v) > 500:
+            continue
+        f, a, p = code(r.get("FREQ")), code(r.get("REF_AREA")), str(r.get("TIME_PERIOD") or "").strip()
+        if f == "M" and len(p) == 7:
+            mon.setdefault(a, {})[p] = v
+        elif f == "D" and len(p) == 10:
+            cur = day.setdefault(a, {}).get(p[:7])
+            if cur is None or p >= cur[0]:
+                day[a][p[:7]] = (p, v)
+    out = {}
+    for a in set(mon) | set(day):
+        dd = {m: pv[1] for m, pv in day.get(a, {}).items()}
+        dd.update({m: v for m, v in mon.get(a, {}).items() if m not in dd})
+        out[a] = dd
+    return out
+
+
+def _z(d):
+    vals = [v for v in d.values() if v is not None]
+    if len(vals) < 5:
+        return {}
+    mu, sd = statistics.fmean(vals), statistics.pstdev(vals)
+    return {k: (v - mu) / sd for k, v in d.items() if v is not None and sd}
+
+
+def styles_at(m, real, nom, pol):
+    """{area: {carry, value, momentum, score}} for month m: carry = policy rate less the month's middle rate, value = how far the real
+    rate stands BELOW its ten-year average (cheap scores high), momentum = the nominal effective rate's change over 12 months; score =
+    the average of the three after each is put on one scale across the month's currencies"""
+    carry, value, mom = {}, {}, {}
+    rates = {a: (pol.get(a) or {}).get(m) for a in real}
+    mid = statistics.median([v for v in rates.values() if v is not None]) if any(v is not None for v in rates.values()) else None
+    for a in real:
+        g = gap_at(real[a], m, WINDOW)
+        c = chg(nom.get(a) or {}, m, 12)
+        if g is None or c is None or rates.get(a) is None or mid is None:
+            continue
+        carry[a], value[a], mom[a] = rates[a] - mid, -g, c
+    zc, zv, zm = _z(carry), _z(value), _z(mom)
+    out = {}
+    for a in zc:
+        if a in zv and a in zm:
+            out[a] = {"carry": round(carry[a], 2), "value": round(value[a], 2), "momentum": round(mom[a], 2),
+                      "score": round((zc[a] + zv[a] + zm[a]) / 3, 2), "zc": round(zc[a], 2), "zv": round(zv[a], 2), "zm": round(zm[a], 2)}
+    return out
+
+
+def style_test(real, nom, pol, start="1990-01"):
+    """each month, the top fifth of currencies by each style (and by the three together) against the bottom fifth: the next 12 months'
+    nominal effective rate change plus the rate gap earned over them; looked at before 2011, judged after"""
+    areas = [a for a in real if a not in SKIP]
+    real = {a: real[a] for a in areas}
+    end = max(max(s) for s in real.values())
+    acc = {k: {"early": [], "late": []} for k in ("score", "zc", "zv", "zm")}
+    for m in months_between(start, madd(end, -FAHEAD)):
+        st = styles_at(m, real, nom, pol)
+        if len(st) < 10:
+            continue
+        rates = {a: (pol.get(a) or {}).get(m) for a in st}
+        mid = statistics.median(v for v in rates.values() if v is not None)
+        fwd = {}
+        for a in st:
+            f = chg(nom.get(a) or {}, madd(m, FAHEAD), FAHEAD)
+            if f is not None:
+                fwd[a] = f + (rates[a] - mid)
+        for key in acc:
+            ranked = sorted((st[a][key], fwd[a]) for a in st if a in fwd)
+            if len(ranked) < 10:
+                continue
+            k = max(1, len(ranked) * LOW // 100)
+            lo = statistics.fmean(f for _, f in ranked[:k])
+            hi = statistics.fmean(f for _, f in ranked[-k:])
+            acc[key]["late" if m >= SPLIT else "early"].append((m, hi, lo, len(ranked)))
+    out = {}
+    for key, per in acc.items():
+        res = {}
+        for p, rows in per.items():
+            if not rows:
+                continue
+            res[p] = {"from": rows[0][0], "to": rows[-1][0], "n": len(rows), "per_month": round(statistics.fmean(r[3] for r in rows), 1),
+                      "top": round(statistics.fmean(r[1] for r in rows), 2), "bottom": round(statistics.fmean(r[2] for r in rows), 2),
+                      "top_beat": round(100 * sum(1 for r in rows if r[1] > r[2]) / len(rows))}
+            res[p]["gap"] = round(res[p]["top"] - res[p]["bottom"], 2)
+        e, l = res.get("early", {}), res.get("late", {})
+        res["verdict"] = "held up in both periods" if e.get("gap", 0) >= 1 and l.get("gap", 0) >= 1 else ("worked the wrong way in both periods" if e.get("gap", 0) <= -1 and l.get("gap", 0) <= -1 else "no edge")
+        out[{"score": "all", "zc": "carry", "zv": "value", "zm": "momentum"}[key]] = res
+    out["rule"] = {"ahead": FAHEAD, "low": LOW, "split": SPLIT, "basket": "narrow (27 economies)", "earned": "nominal effective rate change plus the policy rate less the middle rate"}
+    return out
+
+
+def styles_now(eer, names, pol):
+    real = {a: s for (t, b, a), s in eer.items() if t == "R" and b == "B" and a not in EURO and a not in SKIP or (t == "R" and b == "B" and a == "XM")}
+    nom = {a: s for (t, b, a), s in eer.items() if t == "N" and b == "B"}
+    pol = dict(pol)
+    if "XM" in pol:
+        for a in EURO:
+            pol.setdefault(a, pol["XM"])
+    m = max(max(s) for s in real.values())
+    st = styles_at(m, real, nom, pol)
+    if len(st) < 10:
+        m = madd(m, -1)
+        st = styles_at(m, real, nom, pol)
+    rows = [dict(c=a, n=names.get(a, a), **v) for a, v in st.items()]
+    rows.sort(key=lambda r: -r["score"])
+    us = [r for r in rows if r["c"] == "US"]
+    return {"m": m, "rows": us + [r for r in rows if r["c"] != "US"]}
