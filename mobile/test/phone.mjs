@@ -83,6 +83,7 @@ await until(() => p.evaluate(() => document.querySelectorAll('.gauge.call').leng
 check(await p.evaluate(() => document.querySelector('.next.lead').getBoundingClientRect().bottom < document.querySelector('nav.bar').getBoundingClientRect().top), 'the next big release is in sight without a finger moved');
 await p.evaluate(() => document.querySelector('.tab.on').scrollTo(0, 700)); await wait(1200); shot('today-2'); await p.evaluate(() => document.querySelector('.tab.on').scrollTo(0, 1400)); await wait(1200); shot('today-3'); await p.evaluate(() => document.querySelector('.tab.on').scrollTo(0, 0));
 // The chart and the feed are reached from inside the five tabs.
+check(await p.evaluate(() => [...document.querySelectorAll('.gauge.call .bar')].length >= 3 && [...document.querySelectorAll('.gauge.call .bar')].every((x) => x.offsetWidth > 100)), 'the calls show their bars');
 const tab = (t) => p.evaluate((x) => (x === 'Chart' || x === 'Feed' ? window.__go(x.toLowerCase()) : window.__go({ Calendar: 'cal', Numbers: 'num' }[x] || x.toLowerCase())), t);
 await tab('Calendar'); await until(() => p.evaluate(() => document.querySelectorAll('.rel').length > 5), 25000, 'the calendar'); await wait(1200); shot('calendar');
 check(await p.evaluate(() => /7:30 AM/.test(document.querySelector('.scroller').innerText)), 'the calendar speaks Chicago time');
