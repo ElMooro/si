@@ -42,12 +42,14 @@ def test_reader_and_quarter_math():
 def test_rows_order_and_recession():
     qs = quarters("1995-Q1", "2026-Q3")
     g = {"USA": {"G1": {q: 0.6 for q in qs}, "GY": {q: 2.4 for q in qs}}, "G20": {"G1": {q: 0.8 for q in qs}, "GY": {q: 3.2 for q in qs}},
+         "RUS": {"G1": {q: 0.5 for q in qs if q < "2021-Q4"}, "GY": {q: 2.0 for q in qs if q < "2021-Q4"}},
          "DEU": {"G1": {**{q: 0.2 for q in qs}, "2026-Q2": -0.1, "2026-Q3": -0.2}, "GY": {q: 0.5 for q in qs}}, "IND": {"G1": {q: 1.8 for q in qs}, "GY": {q: 7.5 for q in qs}}}
     px = {"USA": {m: 100 + i for i, m in enumerate(months("2010-01", "2026-12"))}}
     doc = B.build(g, {"US": {"cpi": 3.7, "real": 0.2, "rate": 3.88}}, px, date(2026, 12, 31))
     assert [r["a"] for r in doc["rows"]] == ["USA", "G20", "IND", "DEU"], [r["a"] for r in doc["rows"]]
     us, de = doc["rows"][0], doc["rows"][3]
     assert us["cpi"] == 3.7 and us["stock12"] is not None and de["recession"] and doc["counts"]["recession"] == 1
+    assert doc["stale"] == ["Russia"]
     assert "Germany" in doc["read"] and "Fastest: India" in doc["read"], doc["read"]
 
 

@@ -115,6 +115,8 @@ def row(a, g, wc, px):
     w = wc.get(ISO2.get(a, "")) or {}
     p = px.get(a) or {}
     pm = max(p) if p else None
+    if pm and pm < "%s-%02d" % (q[:4], int(q[6]) * 3):      # the index stopped before the quarter ended: no 12-month move
+        pm = None
     return {"a": a, "n": NAMES.get(a, a), "q": q, "qq": g1.get(q), "qq_ann": ann(g1.get(q)), "qq_prev": g1.get(qadd(q, -1)), "yy": gy.get(q), "yy_1q": gy.get(qadd(q, -1)),
             "yy_1y": gy.get(qadd(q, -4)), "avg": round(sum(hist) / len(hist), 2) if hist else None, "pct": pct_rank(hist, gy.get(q)),
             "neg4": sum(1 for x in last4 if x is not None and x < 0), "recession": neg2, "group": a in GROUPS,
@@ -225,6 +227,9 @@ def read_line(rows):
 
 def build(g, wc, px, today):
     rows = [x for x in (row(a, d, wc, px) for a, d in g.items()) if x]
+    top = max((r["q"] for r in rows if not r["group"]), default="1900-Q1")
+    stale = sorted(r["n"] for r in rows if r["q"] < qadd(top, -4))      # stopped publishing (Russia since 2021): left out of the table
+    rows = [r for r in rows if r["q"] >= qadd(top, -4)]
     first = sorted([r for r in rows if r["a"] in FIRST], key=lambda r: FIRST.index(r["a"]))
     seen = set()
     first = [r for r in first if not (ISO2.get(r["a"]) == "XM" and "XM" in seen) and not seen.add(ISO2.get(r["a"], r["a"]))]
@@ -233,5 +238,5 @@ def build(g, wc, px, today):
     lines = {r["a"]: {"yy": pack(g[r["a"]].get("GY") or {}), "qq": pack(g[r["a"]].get("G1") or {})} for r in rows}
     newest = max((r["q"] for r in rows if not r["group"]), default=None)
     return {"today": today.isoformat(), "newest": newest, "rows": rows, "lines": lines, "years": years(g), "test": growth_test(g, px), "read": read_line(rows),
-            "counts": {"countries": sum(1 for r in rows if not r["group"]), "recession": sum(1 for r in rows if r["recession"] and not r["group"]),
+            "stale": stale, "counts": {"countries": sum(1 for r in rows if not r["group"]), "recession": sum(1 for r in rows if r["recession"] and not r["group"]),
                        "with_stock": sum(1 for r in rows if r["stock12"] is not None)}, "rules": {"long_from": LONG_FROM, "split": SPLIT, "lag_days": LAG_DAYS}}
