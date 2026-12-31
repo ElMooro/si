@@ -54,6 +54,8 @@ STORES = {"risk": "risk-engine-bank/v1/", "pm": "asset-picker-bank/pm/", "sell":
 PRIVATE = "justhodl-ops-private-857687956942"
 MEND = ("risk", "sell", "stat", "quant", "pm")
 # payouts that BOTH sources get wrong, from the company's own record: FMC gave 1.71986 shares of FMC Technologies for each share on Dec 31 2001
+# a real crash that the stored line halves (MicroStrategy fell 62% on Mar 20 2000, the day it restated its accounts): the second source is right
+REAL = {"MSTR": {"2000-03-20"}}
 BOTH = {"FMC": {"2002-01-02": .62}}
 _c = None
 
@@ -221,6 +223,9 @@ def main():
                 for r in js_:
                     if r["say"] == "own" and r["d"][:7] == d[:7] and abs(r["s"]) > .5:
                         r["s"] += more
+            for r in js_:
+                if any(abs(r["s"]) > .3 and (r["d"] == d or st == "pm" and r["d"][:7] == d[:7]) for d in REAL.get(s, ())):
+                    r["say"] = "own"
             if st in ("risk", "sell", "stat"):
                 known.setdefault(s, by_month(js_))
             fix = T.worth(js_)
