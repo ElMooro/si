@@ -22,7 +22,7 @@ const DOC = {
 test('tiles, both lines and the years, newest first', () => {
   const t = W.tiles(DOC); assert.match(t, /0\.21/); assert.match(t, /rank 33/); assert.match(t, /0\.42 bp/); assert.match(t, /0\.95x its past year/);
   assert.match(W.lineSvg(DOC.rows, 'illiq', 900, { lo: 0, unit: ' bp' }), /data-dp-line='illiq'/);
-  const ND = { months: Array.from({ length: 60 }, (_, i) => ['20' + String(10 + Math.floor(i / 12)) + '-' + String(1 + i % 12).padStart(2, '0'), 1 + i / 20, 1 - i / 200]), periods: { early: { night: 8, day: -2, all: 6 }, late: { night: 9, day: 3, all: 12 } }, verdict: 'nights beat days in both periods', tom: { early: { tom_avg: 0.12, other_avg: 0.02, share_of_gain: 60, share_of_days: 19 }, late: { tom_avg: 0.09, other_avg: 0.04, share_of_gain: 35, share_of_days: 19 } }, tom_verdict: 'turn of the month beat other days in both periods' };
+  const ND = { months: Array.from({ length: 60 }, (_, i) => ['20' + String(10 + Math.floor(i / 12)) + '-' + String(1 + i % 12).padStart(2, '0'), 1 + i / 20, 1 - i / 200]), periods: { early: { night: 8, day: -2, all: 6 }, late: { night: 9, day: 3, all: 12 } }, verdict: 'nights beat days in both periods', tom: { early: { tom_avg: 0.12, other_avg: 0.02, share_of_gain: 60, share_of_days: 19 }, late: { tom_avg: 0.09, other_avg: 0.04, share_of_gain: 35, share_of_days: 19 } }, tom_verdict: 'strong before 2011, faded since' };
   assert.equal((W.nightSvg(ND, 900).match(/data-dp-nd=/g) || []).length, 2);
   assert.match(W.nightHtml(Object.assign({}, DOC, { night_day: ND })), /nights beat days in both periods/);
   assert.equal((W.nightHtml(Object.assign({}, DOC, { night_day: ND })).match(/data-dp-tom=/g) || []).length, 3);

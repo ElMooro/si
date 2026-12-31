@@ -294,7 +294,9 @@ def night_day(rows, split="2011"):
                         "share_of_days": round(100 * len(a) / (len(a) + len(b)))}
     tv = None
     if "early" in tom and "late" in tom:
-        tv = "turn of the month beat other days in both periods" if all(tom[k]["tom_avg"] > tom[k]["other_avg"] for k in tom) else "no steady edge"
+        strong = {k: tom[k]["share_of_gain"] is not None and tom[k]["share_of_gain"] >= tom[k]["share_of_days"] + 5 for k in tom}
+        tv = ("turn of the month earned well above its share of days in both periods" if all(strong.values()) else
+              "strong before 2011, faded since" if strong["early"] and not strong["late"] else "no steady edge")
     return {"months": months, "periods": per, "verdict": held, "split": split, "tom": tom, "tom_verdict": tv}
 
 
