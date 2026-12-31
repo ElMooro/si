@@ -9,6 +9,7 @@ from datetime import date, datetime, timedelta, timezone
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "..", "source"), os.path.join(HERE, "..", "..", "..", "shared")]
 import cm_build as B  # noqa: E402
+import cm_dump as P  # noqa: E402
 import cm_options as O  # noqa: E402
 import crypto_study as S  # noqa: E402
 
@@ -32,6 +33,18 @@ def option(k, c, oi, iv=60.0, f=50000.0, e="29JAN27"):
 
 
 class Markets(unittest.TestCase):
+    def test_dump_risk_counts_what_followed(self):
+        self.assertEqual([None if v is None else round(v, 3) for v in P.lows([100.0, 90.0, 70.0, 120.0], 2)], [-.3, -.222, None, None])
+        n = len(DAYS)
+        m = {"mvrv": [1 + i % 7 / 7 for i in range(n)], "in": [10.0] * n, "out": [9.0] * n, "supply": [1e6] * n, "hash": [float(i + 1) for i in range(n)]}
+        d = P.doc(DAYS, PX["BTC"], m, None)
+        self.assertEqual((len(d["signs"]), d["window"], d["inside"]), (12, [480, 850], False))
+        self.assertTrue(0 <= d["score"] <= 100 and d["on"] == sum(1 for x in d["signs"] if x["on"]))
+        self.assertIn("usual %d" % d["usual"], d["line"])
+        # a price that never falls has no fall after any sign
+        up = P.doc(DAYS, [100.0 * 1.001 ** i for i in range(n)], m, None)
+        self.assertEqual((up["score"], up["usual"]), (0, 0))
+
     def test_black_holds_put_call_parity(self):
         c, p = (O.black(100.0, 90.0, .5, .6, x) for x in (True, False))
         self.assertAlmostEqual(c - p, 10.0, places=6)

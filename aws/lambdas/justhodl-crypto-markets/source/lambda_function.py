@@ -21,6 +21,7 @@ import os
 import time
 
 import cm_build as B
+import cm_dump as P
 import cm_options as O
 import crypto_bank as K
 import crypto_study as S
@@ -38,6 +39,7 @@ WEB = {"obtc": DER % "BTC", "oeth": DER % "ETH", "supply": "https://ultrasound.m
        "fng": "https://api.alternative.me/fng/?limit=0", "pmc": PM % "crypto", "pmb": PM % "bitcoin", "kmax": KS % "KXBTCMAXY", "kmin": KS % "KXBTCMINY", "pools": "https://yields.llama.fi/pools", "hacks": "https://api.llama.fi/hacks"}
 CREDIT = {"options": "Options: Deribit public market data. Prices: Coin Metrics community data.", "funds": "Fund flows: Farside Investors (farside.co.uk). Companies: CoinGecko public treasury list, as companies report. Futures: CFTC.",
           "funding": "Funding and open bets: eleven exchanges' public pages. History: Binance public data, Hyperliquid.", "ether": "Coin Metrics community data (CC BY-NC 4.0). Supply: ultrasound.money. Staking: validatorqueue.com. Layer 2s: growthepie.com (CC BY-NC 4.0).",
+          "dump": "Prices, holders' cost, transfers and mining power: Coin Metrics community data (CC BY-NC 4.0). Options: Deribit.",
           "mood": "Fear and greed: alternative.me. Readers: Wikimedia. Odds: Polymarket, Kalshi.", "yields": "Yields and hacks: DefiLlama. Treasury bills: the BIL fund with dividends."}
 
 
@@ -193,9 +195,15 @@ def run(event=None, context=None, log=print):
     make("ether", ether)
     make("mood", mood)
     make("yields", yields)
+
+    def dump():
+        x = ((out.get("options") or {}).get("coins") or {}).get("BTC") or {}
+        o = (x.get("insure") or [None])[0]
+        return P.doc(days, px["BTC"], {k: S.fill(bm[v], days) for k, v in (("mvrv", "CapMVRVCur"), ("in", "FlowInExNtv"), ("out", "FlowOutExNtv"), ("supply", "SplyCur"), ("hash", "HashRate"))}, o and {k: o[k] for k in ("e", "days", "dn20")})
+    make("dump", dump)
     if event.get("dry"):
         return {"docs": out, "notes": notes, "seconds": round(time.time() - t0)}
-    keys = {"options": "data/crypto-options-desk.json", "funds": "data/crypto-funds.json", "funding": "data/crypto-funding-map.json", "ether": "data/ether-desk.json", "mood": "data/crypto-mood.json", "yields": "data/crypto-yields.json"}
+    keys = {"options": "data/crypto-options-desk.json", "funds": "data/crypto-funds.json", "funding": "data/crypto-funding-map.json", "ether": "data/ether-desk.json", "mood": "data/crypto-mood.json", "yields": "data/crypto-yields.json", "dump": "data/crypto-dump.json"}
     size = {}
     for k, d in out.items():   # a part that failed keeps yesterday's file
         d["notes"] = notes

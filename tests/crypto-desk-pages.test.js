@@ -59,3 +59,9 @@ test('the second round of pages says what it reads in plain words, and never cla
   assert.match(O.read({ coins: { BTC: o } }), /\$43,500 to \$56,500/); assert.match(O.read({ coins: { BTC: o } }), /fear a fall/);
   assert.equal(require('../jh-crypto-mood.js').word(19), 'extreme fear');
 });
+
+test('dump risk says the chance, the usual one and what it rests on', () => {
+  const D = require('../jh-crypto-dump.js');
+  const t = D.read({ score: 23, usual: 36, age: 984, on: 3, n: 12, now: { '90_30': { like: .11 }, '30_20': { like: .08 } }, options: { dn20: .14, e: '2027-01-29' } });
+  assert.match(t, /about 23 in 100, below the usual 36/); assert.match(t, /only four halvings/); assert.match(t, /3 of 12 are on/);
+});

@@ -7,7 +7,7 @@
   var UP = "#3ec97a", DN = "#ff6b78";
   var PAGES = [
     ["/crypto-desk.html", "Crypto desk"], ["/crypto-strategies.html", "Strategies tested"], ["/crypto-dominance.html", "Dominance and altseason"], ["/crypto-miners.html", "Miners and transfers"], ["/crypto-screener.html", "Coin screener"],
-    ["/crypto-fees.html", "Fees and revenue"], ["/crypto-seasons.html", "Seasons and halvings"], ["/crypto-together.html", "Moves together"], ["/crypto-options.html", "Options"], ["/crypto-funds.html", "Funds and companies"], ["/crypto-funding.html", "Funding map"], ["/ether-desk.html", "Ether"], ["/crypto-mood.html", "Mood and odds"], ["/crypto-yields.html", "Yields and hacks"], ["/alts-vs-btc.html", "Altcoins against Bitcoin"], ["/crypto-positioning.html", "Leverage"], ["/crypto-pressure.html", "Buying and selling"], ["/onchain.html", "On-chain value"]
+    ["/crypto-fees.html", "Fees and revenue"], ["/crypto-seasons.html", "Seasons and halvings"], ["/crypto-together.html", "Moves together"], ["/crypto-options.html", "Options"], ["/crypto-funds.html", "Funds and companies"], ["/crypto-funding.html", "Funding map"], ["/ether-desk.html", "Ether"], ["/crypto-mood.html", "Mood and odds"], ["/crypto-yields.html", "Yields and hacks"], ["/crypto-risk.html", "Dump risk"], ["/alts-vs-btc.html", "Altcoins against Bitcoin"], ["/crypto-positioning.html", "Leverage"], ["/crypto-pressure.html", "Buying and selling"], ["/onchain.html", "On-chain value"]
   ];
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }

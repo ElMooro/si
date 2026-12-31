@@ -294,7 +294,7 @@ def lines(D):
     add("Value", "/crypto-seasons.html", "Seasons, halvings and falls", "Months, halving cycles and every big fall", lambda: "Day %s after the halving; %s under the high" % (format(se["halvings"]["today_day"], ","), pc(-100 * se["from_high"]["now"])), se)
     add("Risk and cash", "/crypto-together.html", "Moves together", "Bitcoin against stocks, gold, bonds and other coins", lambda: "With the S&P 500: %.2f" % next(a["now"] for a in tg["assets"] if a["id"] == "spy"), tg)
     add("Risk and cash", "/crypto-liquidity.html", "Crypto cash", "Stablecoins waiting on the side", lambda: "%s in stablecoins, %s in 30 days" % (big(g(lq, "stablecoin_supply.total_usd")), pc(g(lq, "stablecoin_supply.chg_30d_pct"), 1, True)), lq)
-    add("Risk and cash", "/crypto-risk.html", "Dump risk", "Bubble and leverage signs together", lambda: "Greed and fear at %d of 100" % g(lq, "fear_greed.value"), D.get("risk"))
+    add("Risk and cash", "/crypto-risk.html", "Dump risk", "How likely a big fall is, from what followed days like this", lambda: D["dump"]["line"], D.get("dump"))
     add("Risk and cash", "/crypto-yields.html", "Yields and hacks", "What dollars and coins earn against Treasury bills, and what gets stolen", lambda: "Lent dollars earn %.1f%%, Treasury bills %.1f%%" % (D["yields"]["avg"], D["yields"]["bill"]), D.get("yields"))
     add("Risk and cash", "/crypto-mood.html", "Mood and odds", "Fear and greed, attention, and what bettors expect", lambda: D["mood"]["line"], D.get("mood"))
     add("Find", "/crypto-opportunities.html", "Volume surges", "Coins with unusual trading", lambda: "%d coins with a volume surge" % g(D["opps"], "summary.n_volume_surge"), D.get("opps"))

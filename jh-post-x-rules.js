@@ -437,7 +437,7 @@
       "crypto-options.html": ["stop","Deribit"],
       "crypto-positioning.html": ["stop","Financial Modeling Prep"],
       "crypto-pressure.html": ["stop","Financial Modeling Prep, CoinMarketCap"],
-      "crypto-risk.html": ["stop","Financial Modeling Prep, Massive (Polygon), CoinMarketCap"],
+      "crypto-risk.html": ["stop","Coin Metrics, Deribit"],
       "crypto-screener.html": ["stop","CoinMarketCap"],
       "crypto-seasons.html": ["stop","Coin Metrics"],
       "crypto-strategies.html": ["stop","Binance, Coin Metrics"],

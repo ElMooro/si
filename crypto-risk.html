@@ -1,51 +1,55 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Crypto Dump-Risk · JustHodl AI</title>
-<meta name="description" content="Multi-factor crypto cycle dump-risk gauge: halving cycle, MVRV, leverage, macro risk (yields/inflation/credit spreads), and fear/greed.">
-<style>
-:root{--bg:#0a0e14;--bg-1:#0c1018;--bg-2:#0f1420;--border:#1c2433;--border-bright:#2a3550;--fg-0:#fff;--fg-1:#e1e8f4;--fg-2:#a8b3c7;--fg-3:#6f7b91;--cyan:#22d3ee;--green:#26ffaf;--amber:#fbbf24;--red:#ff5577;--violet:#a78bfa;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;--sans:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif}
-*{margin:0;padding:0;box-sizing:border-box}
-body{background:var(--bg);color:var(--fg-1);font-family:var(--sans);font-size:14px;min-height:100vh}
-a{color:var(--cyan);text-decoration:none}
-.header{height:56px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;padding:0 24px;background:var(--bg-1)}
-.brand{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-weight:700}
-.brand-dot{width:8px;height:8px;background:var(--green);border-radius:50%;box-shadow:0 0 8px var(--green)}
-.nav{display:flex;gap:4px;margin-left:12px;flex-wrap:wrap}.nav a{padding:7px 11px;font-size:12px;color:var(--fg-3);border-radius:5px;font-family:var(--mono)}.nav a.active{color:var(--cyan)}
-.wrap{max-width:920px;margin:0 auto;padding:34px 24px 70px}
-.hero h1{font-size:28px;font-weight:800;color:var(--fg-0)}
-.hero h1 .grad{background:linear-gradient(90deg,var(--cyan),var(--green));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.hero p{color:var(--fg-2);margin:6px 0 16px;max-width:720px}
-.gauge{background:var(--bg-1);border:1px solid var(--border);border-radius:16px;padding:26px;text-align:center;margin-bottom:18px}
-.score{font-family:var(--mono);font-size:64px;font-weight:800;line-height:1}
-.level{font-family:var(--mono);font-size:16px;font-weight:700;letter-spacing:1px;margin-top:6px}
-.bar{height:10px;background:var(--bg-2);border-radius:6px;margin:18px auto;max-width:520px;overflow:hidden;position:relative}
-.bar .fill{height:100%;border-radius:6px;transition:width .6s}
-.action{color:var(--fg-2);font-size:13.5px;max-width:560px;margin:12px auto 0;line-height:1.5}
-.factors{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
-@media(max-width:680px){.factors{grid-template-columns:1fr}.score{font-size:48px}}
-.fac{background:var(--bg-1);border:1px solid var(--border);border-radius:12px;padding:15px 17px}
-.fac .ftop{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
-.fac .fname{font-family:var(--mono);font-size:11px;color:var(--fg-1);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
-.fac .fw{font-family:var(--mono);font-size:9px;color:var(--fg-3)}
-.fac .frisk{font-family:var(--mono);font-size:22px;font-weight:800}
-.fac .fnote{font-size:12px;color:var(--fg-2);line-height:1.45}
-.fac .fbar{height:5px;background:var(--bg-2);border-radius:3px;margin:8px 0;overflow:hidden}
-.fac .fbar .ff{height:100%}
-.sub{font-family:var(--mono);font-size:10.5px;color:var(--fg-3);margin-top:6px;border-top:1px solid var(--border);padding-top:6px}
-.honesty{background:rgba(251,191,36,0.06);border:1px solid #3a2a1a;border-radius:10px;padding:14px 18px;font-size:12.5px;color:var(--fg-2);line-height:1.6;margin-top:14px}
-.loading{text-align:center;padding:50px;color:var(--fg-3);font-family:var(--mono)}
-.disc{margin-top:18px;font-size:11px;color:var(--fg-3);font-family:var(--mono);line-height:1.6}
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crypto dump risk: how likely a big fall is, and what each warning sign was worth — JustHodl AI</title>
+<meta name="description" content="How often Bitcoin fell 20% or 30% within 30 and 90 days on days like today, and what really followed each warning sign, before and since 2018.">
+<meta name="jh-primary-engine" content="justhodl-crypto-markets">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><circle cx='50' cy='50' r='34' fill='none' stroke='%23e76624' stroke-width='9'/><path d='M40 30v40M40 32h14a9 9 0 0 1 0 18H40h16a10 10 0 0 1 0 20H40' fill='none' stroke='%23e76624' stroke-width='8'/></svg>">
+<style>/* jh-reskin-skip: this page draws in its own colours, from jh-crypto-kit.js */ html,body{background:#000;color:#e8ebf1}
+#s-old{--bg:#0a0e14;--bg-1:#0c1018;--bg-2:#0f1420;--border:#1c2433;--border-bright:#2a3550;--fg-0:#fff;--fg-1:#e1e8f4;--fg-2:#a8b3c7;--fg-3:#6f7b91;--cyan:#22d3ee;--green:#26ffaf;--amber:#fbbf24;--red:#ff5577;--violet:#a78bfa;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;--sans:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif}
+#s-old .gauge{background:var(--bg-1);border:1px solid var(--border);border-radius:16px;padding:26px;text-align:center;margin-bottom:18px}
+#s-old .score{font-family:var(--mono);font-size:64px;font-weight:800;line-height:1}
+#s-old .level{font-family:var(--mono);font-size:16px;font-weight:700;letter-spacing:1px;margin-top:6px}
+#s-old .bar{height:10px;background:var(--bg-2);border-radius:6px;margin:18px auto;max-width:520px;overflow:hidden;position:relative}
+#s-old .bar .fill{height:100%;border-radius:6px;transition:width .6s}
+#s-old .action{color:var(--fg-2);font-size:13.5px;max-width:560px;margin:12px auto 0;line-height:1.5}
+#s-old .factors{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+@media(max-width:680px){#s-old .factors{grid-template-columns:1fr}#s-old .score{font-size:48px}}
+#s-old .fac{background:var(--bg-1);border:1px solid var(--border);border-radius:12px;padding:15px 17px}
+#s-old .fac .ftop{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+#s-old .fac .fname{font-family:var(--mono);font-size:11px;color:var(--fg-1);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+#s-old .fac .fw{font-family:var(--mono);font-size:9px;color:var(--fg-3)}
+#s-old .fac .frisk{font-family:var(--mono);font-size:22px;font-weight:800}
+#s-old .fac .fnote{font-size:12px;color:var(--fg-2);line-height:1.45}
+#s-old .fac .fbar{height:5px;background:var(--bg-2);border-radius:3px;margin:8px 0;overflow:hidden}
+#s-old .fac .fbar .ff{height:100%}
+#s-old .sub{font-family:var(--mono);font-size:10.5px;color:var(--fg-3);margin-top:6px;border-top:1px solid var(--border);padding-top:6px}
+#s-old .honesty{background:rgba(251,191,36,0.06);border:1px solid #3a2a1a;border-radius:10px;padding:14px 18px;font-size:12.5px;color:var(--fg-2);line-height:1.6;margin-top:14px}
+#s-old .loading{text-align:center;padding:50px;color:var(--fg-3);font-family:var(--mono)}
+#s-old .disc{margin-top:18px;font-size:11px;color:var(--fg-3);font-family:var(--mono);line-height:1.6}
 #fresh-slot{margin-bottom:14px}
 </style></head><body>
-<div style="max-width:1000px;margin:10px auto 0;padding:0 16px"><a href="/crypto-emergence.html" style="display:block;background:#121822;border:1px solid #f5b343;border-radius:10px;padding:10px 14px;color:#f5b343;text-decoration:none;font:600 13px -apple-system,sans-serif">🪙 Crypto Emergence — is crypto starting an early-innings bull? See the trigger levels →</a></div>
-
-<header class="header"><div class="brand"><span class="brand-dot"></span><span>JustHodl<span style="color:var(--fg-3)">.AI</span></span></div>
-<nav class="nav"><a href="/">Home</a><a href="/crypto-narratives.html">Crypto Narratives</a><a href="/crypto-opportunities.html">Crypto Opps</a><a href="/crypto-risk.html" class="active">Dump Risk</a><a href="/bond-vol.html">Bond Vol</a><a href="/glossary.html">Glossary</a></nav></header>
 <div class="wrap">
-<div class="hero"><h1>Crypto <span class="grad">Dump-Risk</span> Gauge</h1>
-<p>Research context covering proposed crypto drawdown factors: the 4-year <b>halving cycle</b> (dominant), <b>MVRV</b> over-extension, perp <b>leverage/funding</b>, <b>macro risk</b> (rising yields, inflation, &amp; HY credit spreads), and the bond-vol regime. Predictive accuracy and portfolio suitability require separate validation.</p></div>
-<div id="fresh-slot"></div>
-<div id="content"><div class="loading">Loading dump-risk gauge…</div></div>
+<nav id="jc-nav" aria-label="Crypto pages"></nav>
+<h1>Dump risk</h1>
+<p class="sub">How likely a big fall is from here, counted from what really happened on days like this one.</p>
+<div class="jc-st" id="x-status">Loading…</div>
+<div class="jc-read" id="x-read">Loading…</div>
+<div class="jc-tiles" id="x-tiles"></div>
+
+<section id="s-signs" data-jh-sec="1"><h2>What each warning sign was worth</h2><p class="jc-note">How often a fall of 20% came within 90 days while the sign was on, against all other days.</p>
+<div class="jc-scroll" id="x-signs"></div>
+</section>
+
+<section id="s-years" data-jh-sec="2"><h2>How often buyers met a big fall, year by year</h2><p class="jc-note">Share of days in each year from which Bitcoin fell 20% or more within 90 days.</p>
+<div id="x-years"></div>
+</section>
+
+<section id="s-old" data-jh-sec="3"><h2>The older gauge</h2><p class="jc-note">Ten parts weighed by hand. Its total stays blank because two parts, what holders paid and funding, were not measured well enough there.</p>
+<details><summary style="cursor:pointer">Open its parts</summary><div id="fresh-slot"></div><div id="content"><div class="loading">Loading…</div></div></details>
+</section>
 </div>
+<script src="/jh-crypto-kit.js?v=202612312"></script>
+<script src="/jh-crypto-dump.js?v=202612312"></script>
+<script>JHCryptoDump.mount(window);</script>
 <script>
 const PROXY="https://justhodl-data-proxy.raafouis.workers.dev";
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
@@ -85,10 +89,7 @@ load();
 </script>
 <script src="/freshness.js"></script>
 <script>window.addEventListener('load',function(){if(window.Freshness)Freshness.fromUrl('fresh-slot','/data/crypto-cycle-risk.json',{label:'Gauge',freshHrs:8,staleHrs:18});});</script>
-<script src="/cmdk.js"></script>
-  <script src="/jh-enhance.js" data-feed="data/crypto-cycle-risk.json" data-bars="top_drivers:factor:weight" data-title="Crypto cycle risk — top drivers" data-sub="factor contributions to cycle risk" ></script>
-  <script src="/jh-page-ai.js" defer></script>
-<script src="/jh-nav-drawer.js" defer></script>
 <script src="/jh-wire.js" defer data-feeds="data/coinbase-premium.json|justhodl-coinbase-premium|COINBASE PREMIUM;data/crypto-basis-history.json|justhodl-crypto-basis|CRYPTO BASIS;data/crypto-cot-history.json|justhodl-crypto-cot|CRYPTO COT;data/crypto-dvol.json|justhodl-crypto-dvol|CRYPTO DVOL;data/crypto-etf-flows-history.json|justhodl-crypto-etf-flows|CRYPTO ETF FLOWS;data/crypto-funding.json|justhodl-crypto-funding|CRYPTO FUNDING;data/crypto-gex.json|justhodl-crypto-gex|CRYPTO GEX;data/crypto-narratives.json|justhodl-crypto-narratives|CRYPTO NARRATIVES;data/crypto-options-history.json|justhodl-crypto-options|CRYPTO OPTIONS;data/crypto-options-surface-history.json|justhodl-crypto-options-surface|CRYPTO OPTIONS SURFACE;data/crypto-engine-trust.json|justhodl-crypto-scorecard|CRYPTO SCORECARD;data/hyperliquid-perps-history.json|justhodl-hyperliquid-perps|HYPERLIQUID PERPS"></script>
+<script src="/jh-nav-drawer.js" defer></script>
 <script src="/sidebar.js" defer></script>
 </body></html>
