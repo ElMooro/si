@@ -20,6 +20,10 @@ def cap(s):
     return s[:1].upper() + s[1:]
 
 
+def month(m):
+    return "%s %s" % ("January February March April May June July August September October November December".split()[int(m[5:7]) - 1], m[:4])
+
+
 def pct(v, d=0):
     return "%.*f%%" % (d, v)
 
@@ -88,6 +92,14 @@ def say(d):
         else:
             t += "That is in line with the leading indexes." if (n > len(sv) / 2) == (s > 50) else "That is mixed, like the leading indexes themselves."
         pts.append({"t": "What companies say", "x": t})
+    good = [k for k, r in S.items() if r["test"]["v"] == "led" and not r["late"]]
+    if good:
+        lab = lambda k: T.NAMES.get(k[4:], k[4:]) + "'s OECD index" if k.startswith("cli:") else next(("%s, %s" % (T.NAMES.get(r["c"], r["c"]), T.NEAR.get(k) or r["n"][0].lower() + r["n"][1:]) for r in d["rows"] if r["k"] == k), k)    # noqa: E731
+        bad, ok = [k for k in good if S[k]["side"] < 0], [k for k in good if S[k]["side"] > 0]
+        t = "%d of the %d indicators tried here passed the test on both halves of history. " % (len(good), len(S))
+        t += ("Falling now: %s. " % "; ".join("%s, since %s" % (lab(k), month(S[k]["since"])) for k in bad) if bad else "None of them is falling now. ") + ("Rising: %s." % "; ".join(lab(k) for k in ok) if ok else "None of them is rising." if bad else "")
+        t += " Most of the proven ones warn, which weighs more than the plain count of countries." if len(good) > 1 and len(bad) > len(good) / 2 else " Most of the proven ones don't warn." if len(good) > 1 and len(ok) > len(good) / 2 else ""
+        pts.append({"t": "The ones with a record", "x": t})
     A = B.get("after_first") or B["after"]
     b = band(A, s)
     tested = B.get("first") or B["test"]

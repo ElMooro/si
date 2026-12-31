@@ -268,7 +268,7 @@ def make(S, now, bank, first, log=print, earlier=None):
     yy = "%d%s" % (int(days[-1][:4]) - 1, days[-1][4:])
     q = C.mm(C.mi(days[-1][:7]) - 3) + days[-1][7:]
     spx = {"d": days[-1], "v": round(float(end), 2), "q": sig(100 * (end / ago(q) - 1), 3), "y": sig(100 * (end / ago(yy) - 1), 3), "high": sig(100 * (end / px[-252:].max() - 1), 3)}
-    doc = {"engine": "leading-indicators", "version": VERSION, "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "as_of": now, "rows": rows, "series": ser, "areas": A, "names": T.NAMES, "size": T.SIZE,
+    doc = {"engine": "leading-indicators", "version": VERSION, "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "as_of": now, "rows": rows, "series": ser, "areas": A, "names": T.NAMES, "size": T.SIZE, "near": T.NEAR,
            "breadth": br, "us": lead, "spx": spx, "recessions": R, "falls": [[a, b, round(d, 3), o] for a, b, d, o in F], "live": sum(r["live"] for r in rows), "tried": len(ser) + 2,
            "missing": sorted(k for k in bad if k in SPEC or k == "oecd"), "old": {k: bank[k]["got"] for k in bad if bank.get(k)}}
     doc["say"] = W.say(doc)

@@ -183,7 +183,7 @@
       '<tr class="bench"><th class="l">S&amp;P 500<small>the yardstick</small></th><td>' + px(s.v) + '<small>' + day(s.d, false) + '</small></td><td>' + pc(s.q) + '</td><td>' + pc(s.y) + '</td><td class="l mut">–</td><td class="l mut">–</td><td>–</td><td>–</td><td class="l">' + spark(hist('spx'), BLUE) + '</td></tr>' +
       R.map(function (r) {
         var z = ser(r.k), t = z && z.test;
-        return '<tr class="pick' + (z ? '' : ' nov') + (r.k && r.k === S.id ? ' sel' : '') + '"' + (z ? ' data-k="' + r.k + '"' : '') + '><th class="l">' + esc(d.names[r.c] || r.c) + ': ' + esc(r.n) + '<small>' + esc(short(r.t)) + ' · ' + KIND[r.kind] + (r.match === 'near' ? ' · stand-in' : '') + (z && z.late ? ' · stopped' : '') + '</small></th><td>' + (z ? num(z.v, dg(z.v)) + '<small>' + mo(z.m) + '</small>' : '–') + '</td><td>' + chg(z, z && z.p) + '</td><td>' + chg(z, z && z.y) + '</td><td class="l">' + arrow(z) + (z && z.phase ? '<br><span class="li-ph">' + PH[z.phase] + '</span>' : '') + '</td><td class="l">' + (t ? vd(t) : '<span class="mut">' + (r.k ? 'no figure today' : 'no free source') + '</span>') + '</td><td>' + (t ? num(t.fall[0], 0) : '–') + '</td><td>' + (t ? num(t.fall[1], 0) : '–') + '</td><td class="l">' + spark(hist(r.k), z && z.side > 0 ? UP : DN) + '</td></tr>';
+        return '<tr class="pick' + (z ? '' : ' nov') + (r.k && r.k === S.id ? ' sel' : '') + '"' + (z ? ' data-k="' + r.k + '"' : '') + '><th class="l">' + esc(d.names[r.c] || r.c) + ': ' + esc(r.n) + '<small>' + esc(short(r.t)) + ' · ' + KIND[r.kind] + (r.match === 'near' ? ' · shown: ' + esc((S.d.near || {})[r.k] || 'the OECD’s index') : '') + (z && z.late ? ' · stopped' : '') + '</small></th><td>' + (z ? num(z.v, dg(z.v)) + '<small>' + mo(z.m) + '</small>' : '–') + '</td><td>' + chg(z, z && z.p) + '</td><td>' + chg(z, z && z.y) + '</td><td class="l">' + arrow(z) + (z && z.phase ? '<br><span class="li-ph">' + PH[z.phase] + '</span>' : '') + '</td><td class="l">' + (t ? vd(t) : '<span class="mut">' + (r.k ? 'no figure today' : 'no free source') + '</span>') + '</td><td>' + (t ? num(t.fall[0], 0) : '–') + '</td><td>' + (t ? num(t.fall[1], 0) : '–') + '</td><td class="l">' + spark(hist(r.k), z && z.side > 0 ? UP : DN) + '</td></tr>';
       }).join(''));
     $('li-list').onclick = pick;
   }
@@ -191,8 +191,7 @@
 
   /* ---------- one indicator ---------- */
   function rowsOf(k) { return S.d.rows.filter(function (r) { return r.k === k; }); }
-  function label(k) { var r = rowsOf(k)[0]; return k.indexOf('cli:') === 0 ? nm(k.slice(4)) + ': OECD leading index' : r ? (S.d.names[r.c] || r.c) + ': ' + (r.match === 'near' ? NEAR[k] || r.n : r.n) : k; }
-  var NEAR = { 'bci:G20': 'companies’ confidence, G20 (OECD)', 'bci:USA': 'companies’ confidence (OECD, from the ISM survey)', 'bci:CHN': 'companies’ confidence (OECD)', bci_us_eu: 'companies’ confidence, average (OECD)', us_orders: 'new orders in three Fed districts', us_fed_mfg: 'factories in three Fed districts', us_fed_all: 'factories and services in three Fed districts', eu_ind: 'industry survey (European Commission)', eu_esi: 'economic sentiment (European Commission)', jp_tools: 'machine tool orders (Cabinet Office)', us_gap: 'the economy against what it can make', us_lead: 'leading index, rebuilt' };
+  function label(k) { var r = rowsOf(k)[0]; return k.indexOf('cli:') === 0 ? nm(k.slice(4)) + ': OECD leading index' : r ? (S.d.names[r.c] || r.c) + ': ' + (r.match === 'near' ? (S.d.near || {})[k] || r.n : r.n) : k; }
   function open(k, scroll) {
     if (!ser(k)) return;
     S.id = k; $('li-pick').value = k; safe([one, list]); document.documentElement.setAttribute('data-li-one', k);

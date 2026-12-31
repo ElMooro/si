@@ -23,6 +23,10 @@ def test_list():
         assert k is None or k in B.SPEC or k.split(":")[0] in B.SPEC, t
 
 
+    near = {r[4] for r in T.ROWS if r[5] == "near" and not r[4].startswith("cli:")}
+    assert near <= set(T.NEAR) and "ISM" not in T.NEAR["us_orders"], near - set(T.NEAR)               # a stand-in never carries the sold survey's name as its own
+
+
 def test_months():
     g = C.Grid("2026-12")
     assert C.mm(C.mi("2026-12") + 1) == "2027-01" and g.m[-1] == "2026-12" and g.m[g.i("1996-01")] == "1996-01"
