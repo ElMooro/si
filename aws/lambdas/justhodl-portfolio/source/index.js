@@ -10,7 +10,7 @@
    Writes data/portfolio-engine.json, data/portfolio-engine/{weekly,test,rows,history,_state}.json. It places no trades and holds no one's
    portfolio: a reader's own holdings are worked out in the browser by the same math file and never come here. */
 const zlib = require('zlib'), M = require('./model.js'), B = require('./build.js'), co = require('./company.js'), C = M.C;
-const VERSION = '1.0.3', TEST_V = 1, W = 52, BUCKET = process.env.S3_BUCKET || 'justhodl-dashboard-live', MAIN = 'data/portfolio-engine.json', DIR = 'data/portfolio-engine/';
+const VERSION = '1.0.4', TEST_V = 2, W = 52, BUCKET = process.env.S3_BUCKET || 'justhodl-dashboard-live', MAIN = 'data/portfolio-engine.json', DIR = 'data/portfolio-engine/';
 const UA = 'JustHodl Research admin@justhodl.ai', FMP = 'https://financialmodelingprep.com/stable/', sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let s3, S3, ssm, SSM;
 function aws() { if (!s3) { S3 = require('@aws-sdk/client-s3'); SSM = require('@aws-sdk/client-ssm'); s3 = new S3.S3Client({ region: 'us-east-1' }); ssm = new SSM.SSMClient({ region: 'us-east-1' }); } }
@@ -29,6 +29,8 @@ async function pool(items, n, f) { const out = new Array(items.length); let i = 
 const BANK = { SPY: 1, QQQ: 1, IWM: 1, EFA: 1, EEM: 1, VNQ: 1, XLV: 1, XLP: 1, XLU: 1, SMH: 1, TLT: 1, IEF: 1, SHY: 1, TIP: 1, LQD: 1, HYG: 1, GLD: 1, SLV: 1, USO: 1, DBC: 1, UUP: 1, BTCUSD: 1, ETHUSD: 1, NVDA: 1 };
 async function prices(sym, fmp, to) {
   if (BANK[sym]) { try { const d = await get('risk-engine-bank/v1/' + encodeURIComponent(sym) + '.json.gz'); if (d.rows && d.rows.length > 200) return { rows: d.rows.map((x) => [x[0], x[1]]), from: 'bank' }; } catch (e) { /* the provider is next */ } }
+  /* the sell rules' store holds the same closes, checked against a second source every week (the provider halves MicroStrategy's 62% fall of March 20 2000) */
+  try { const d = await get('sell-rules-bank/v1/' + encodeURIComponent(sym) + '.json.gz'), r = d.rows || []; if (r.length > 200 && Date.parse(to) - Date.parse(r[r.length - 1][0]) < 5 * 864e5) return { rows: r.map((x) => [x[0], x[1]]), from: 'bank' }; } catch (e) { /* the provider is next */ }
   const got = new Map(); for (const [a, b] of [['1990-01-01', '2009-12-31'], ['2010-01-01', to]]) for (const x of await web(FMP + 'historical-price-eod/dividend-adjusted?symbol=' + encodeURIComponent(sym) + '&from=' + a + '&to=' + b + '&apikey=' + fmp, 'FMP ' + sym) || []) { const c = x.adjClose == null ? x.close : x.adjClose; if (c > 0) got.set(String(x.date).slice(0, 10), c); }
   return { rows: [...got.entries()].sort((p, q) => (p[0] < q[0] ? -1 : 1)), from: 'FMP' };
 }
