@@ -174,9 +174,17 @@
     return "<table class='bt-tbl'><thead><tr><th>Day</th><th>Market</th><th>List, first to last</th></tr></thead><tbody>" + (doc.recent_days || []).slice().reverse().map(function (d) {
       return "<tr><td>" + esc(dayName(d.date)) + "</td><td class='" + (d.action === "wait" ? "warn" : "pos") + "'>" + (d.action === "wait" ? "Don't buy yet" : "Buy") + "</td><td class='note'>" + esc((d.t || []).join(", ")) + "</td></tr>"; }).join("") + "</tbody></table>";
   }
+  /* what can be said of the rule's choice: it led its field on the prices of the day it was chosen; prices corrected later can put others ahead */
+  function chosen(r) {
+    var me = r.grid.filter(function (g) { return g.select === r.rule.select && g.weight === r.rule.weight && g.gate === r.rule.gate; })[0];
+    var n = me ? r.grid.filter(function (g) { return g.early.sharpe > me.early.sharpe; }).length : 0;
+    var then = " and was judged on the years after, which it never saw.";
+    if (r.rule_is_best_early !== false || !n) return "That rule had the best return for risk of " + r.grid.length + " on 1996-2010" + then;
+    return "That rule was chosen for its return for risk on 1996-2010" + then + " On prices corrected since, " + n + " of the " + r.grid.length + " ways did better in those years. The rule stays, because switching now would be choosing with hindsight.";
+  }
   function howText(doc) {
     var r = doc.record;
-    return "Each of the five methods puts forward its first two names, no name or same-exposure fund twice, and never the S&P 500 itself. All ten are held equally from one month end to the next. When the market regime reads risk off the money sits in Treasury bills. That rule had the best return for risk of " + r.grid.length + " on 1996-2010 and was then judged on the years after, which it never saw. Between month ends the page shows how the list would look if the month ended today.";
+    return "Each of the five methods puts forward its first two names, no name or same-exposure fund twice, and never the S&P 500 itself. All ten are held equally from one month end to the next. When the market regime reads risk off the money sits in Treasury bills. " + chosen(r) + " Between month ends the page shows how the list would look if the month ended today.";
   }
 
   /* ---------------------------------------------------------------- chart */
