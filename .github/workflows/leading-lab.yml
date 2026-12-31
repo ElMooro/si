@@ -1,0 +1,32 @@
+name: Leading lab
+on:
+  push:
+    branches: [leading-lab]
+permissions:
+  contents: write
+concurrency:
+  group: leading-lab
+  cancel-in-progress: true
+jobs:
+  lab:
+    if: "!contains(github.event.head_commit.message, '[out]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: main, path: si}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q boto3 numpy requests openpyxl
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - run: mkdir -p out && (timeout 1200 bash run.sh > out/log.txt 2>&1 || echo "EXIT $?" >> out/log.txt)
+      - run: |
+          tar czf o.tgz out
+          openssl cms -encrypt -aes256 -binary -outform DER -in o.tgz -out out.cms cert.pem
+          git config user.name lab; git config user.email noreply@anthropic.com
+          git add -f out.cms; git commit -qm "[out] $GITHUB_RUN_NUMBER [skip-deploy] [skip-ops]"; git push -q origin HEAD:leading-lab
