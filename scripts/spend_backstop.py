@@ -9,7 +9,7 @@ covers exactly those gaps, with the same readings and the same kind of holds:
      same state, so a brake or freeze that is due still happens.  Its switches (mode, schedule, alarm line) are checked every time.
   2. Downloads.  What left the live bucket for the internet since the last look (s3_live.py, access log, $0.09 a GB).  An ordinary DAY is
      8-40 GB.  30 GB an hour twice in a row, or 60 GB at once, trips: one address behind most of it is denied; if it is many, or it goes
-     on, the bucket's public reads are closed.  Engines keep running.  It opens again by itself after 6 hours; the third time in a month
+     on, the bucket's public reads are closed.  The first reading is a small sample; one that is high is read again over all of the log before it counts.  Engines keep running.  It opens again by itself after 6 hours; the third time in a month
      it stays closed until someone opens it (--open).
   3. Other regions.  Nothing of ours runs outside us-east-1 (and the backup copies in us-west-2).  A function found anywhere else is set
      to zero and reported.
@@ -218,6 +218,17 @@ class Run:
             self.event("download-fuse-open", "downloads open again (%s)" % why, {"why": why})
         return did
 
+    def measured(self, since):
+        """A quick look at a sixteenth of the log; a figure on or over the hourly line is read again over all sixteen parts, and that one counts.  When the
+        second reading cannot be made, the first stands: a flood is never waved through."""
+        m = sl.measure(self.s3, LIVE, since, self.now, ACCOUNT, HOME, k=400, budget_s=100)
+        if m.get("ok") and m["gb_out"] / max(m["hours"], 0.5) >= RATE_GB_H:
+            full = sl.measure(self.s3, LIVE, since, self.now, ACCOUNT, HOME, k=6000, budget_s=170, workers=48, whole=True)
+            self.say("downloads: a high first reading, read again over the whole log: %s" % (("still high" if full["gb_out"] / max(full["hours"], 0.5) >= RATE_GB_H else "it was a wrong estimate")
+                                                                                              if full.get("ok") else "not possible (%s), the first one stands" % full.get("reason")))
+            m = dict(full, first_gb=m["gb_out"]) if full.get("ok") else m
+        return m
+
     def downloads(self, reading=None):
         st = self.state
         if not self.look and self.hands and st.get("until") and self.now >= when(st["until"]):
@@ -225,20 +236,22 @@ class Run:
         last = when(st["at"]) if st.get("at") else self.now - timedelta(hours=1)
         asked = bool(st.get("asked")) and self.hands
         since = max(min(last, self.now - timedelta(hours=1)) if asked else last, self.now - timedelta(hours=3))
-        m = reading or sl.measure(self.s3, LIVE, since, self.now, ACCOUNT, HOME, k=400, budget_s=150)
+        m = reading or self.measured(since)
         if not m.get("ok"):
             st["misses"] = int(st.get("misses") or 0) + 1
             self.say("downloads: no measurement this time (%s)" % m.get("reason"))
             if st["misses"] == 6:
                 self.event("backstop-governor", "the bucket's access log could not be read 6 times in a row", {"reason": m.get("reason")})
             return "unmeasured"
-        st.update(misses=0, at=self.now.isoformat(), last={k: m[k] for k in ("gb_out", "gb_public", "hours", "log_files", "read") if k in m})
+        st.update(misses=0, at=self.now.isoformat(), last={k: m[k] for k in ("gb_out", "gb_public", "hours", "log_files", "read", "first_gb") if k in m})
         trip, watch = sl.strikes({"downloads": m["gb_out"]}, RATE_GB_H, HARD_GB, m["hours"], st.get("suspects"), self.now)
         if asked:                                           # the engine saw it twice (or far too much at once): one more high look is enough
             trip = trip or sorted(watch)
             if not self.look:
                 st.pop("asked", None)
         st["suspects"] = watch
+        if asked and not trip and not self.look:
+            self.event("download-flood-over", "downloads are normal again: nothing was closed", {k: m[k] for k in ("gb_out", "hours")}, ["%.0f GB left AWS in the last %.1f hours." % (m["gb_out"], m["hours"])])
         if trip and not self.look:
             if st.get("block_before"):
                 self.say("downloads: still high, already closed")

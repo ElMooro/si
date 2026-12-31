@@ -212,7 +212,7 @@ def test_the_workflow_runs_hourly_with_read_only_repo_rights():
     y = (ROOT / ".github/workflows/spend-backstop.yml").read_text(encoding="utf-8")
     assert "cron: '11,26,41,56 * * * *'" in y and "contents: read" in y and "write" not in y.split("jobs:")[0]
     relay = (ROOT / ".github/workflows/governor-alerts.yml").read_text(encoding="utf-8")
-    for kind in ("download-fuse", "download-fuse-open", "download-flood", "backstop-governor", "backstop-region", "backstop-database"):
+    for kind in ("download-fuse", "download-fuse-open", "download-flood", "download-flood-over", "backstop-governor", "backstop-region", "backstop-database"):
         assert '"%s"' % kind in relay, kind
 
 
@@ -276,3 +276,36 @@ def test_the_engine_never_reopens_and_the_run_outside_does():
     out = bs.Run(T0, make=w.make, key=bs.FLOW)
     out.downloads(reading(1))
     assert "denied" not in out.state and "until" not in out.state
+
+
+def with_measures(first, second, body):
+    """The quick look says `first` GB, the whole log `second` (None: it cannot be read).  -> which looks were made."""
+    asked, real = [], bs.sl.measure
+
+    def measure(*a, whole=False, **k):
+        asked.append(whole)
+        gb = second if whole else first
+        return {"ok": False, "reason": "not read in time"} if gb is None else reading(gb)
+    bs.sl.measure = measure
+    try:
+        body()
+    finally:
+        bs.sl.measure = real
+    return asked
+
+
+def test_a_high_figure_counts_only_when_the_whole_log_says_so():
+    for first, second, want, looks in ((81, 2, "normal", [False, True]), (81, 90, "closed", [False, True]), (81, None, "closed", [False, True]), (35, 3, "normal", [False, True]), (5, 500, "normal", [False])):
+        w = World()
+        r, got = w.run(0), []
+        assert with_measures(first, second, lambda: got.append(r.downloads())) == looks and got == [want], (first, second)
+        assert (w.block == OPEN) == (want == "normal") and bool(w.events()) == (want != "normal")
+        assert not r.state["suspects"]
+
+
+def test_an_alarm_that_was_nothing_is_called_off():
+    w = World()
+    r = w.run(0)
+    r.state["asked"] = T0.isoformat()
+    with_measures(4, 4, r.downloads)
+    assert [e["kind"] for e in w.events()] == ["download-flood-over"] and w.block == OPEN and "asked" not in r.state

@@ -380,3 +380,14 @@ Khalid, 2026-12-30: "Raise it to $600", so that the features he asked for are no
 * **Proof**: the made-up months of `tests/run_tests.py` run at both limits; each one ends under its own.
 
 Way back: ops 18612 with the two names swapped, or edit the budget's amount (the governor reads it every hour).
+
+## A high download figure is read twice (2026-12-31)
+
+At 04:37 UTC on Dec 31 the backstop mailed "81 GB left AWS in 1.0 hours". All 49,139 log files of that hour were read afterwards (ops 18613): it was 2.1 GB. The hourly look reads 400 log
+files of one sixteenth of the log; the line of one 145 MB download of the Windows installer lay in a file of a few hundred bytes, was drawn, and stood for some 35 x 16 like it. The run from
+GitHub looked again 90 seconds later, found an ordinary hour and closed nothing.
+
+* A first figure of 30 GB an hour or more is now read again over all sixteen parts with 6,000 files (`s3_live.measure(whole=True)`), and that one counts. If that reading cannot be
+  made, the first stands. The lines themselves (30 GB twice, 60 GB at once) did not move.
+* When the engine has raised the alarm and the run outside finds an ordinary hour, it says so (`download-flood-over`), so an alarm no longer stands without an end.
+* `{"action": "whole"}` on `justhodl-spend-backstop` makes the long reading by hand (reads only). The engine has 1,024 MB for it.

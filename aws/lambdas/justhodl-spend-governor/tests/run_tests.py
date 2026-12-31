@@ -1191,6 +1191,19 @@ def test_s3_live_prices_the_hour():
     check(m["ok"] and m["who"][0]["name"] == "justhodl-loop" and m["who"][0]["writes"] == 16000, "one part of 16 read, scaled: %s" % m["who"][:1])
     check(abs(m["who"][0]["usd"] - 16000 * 1.08e-5) < 0.001 and abs(m["gb_out"] - 1600) < 0.5 and m["top_ips"][0][0] == "9.9.9.9", "writes and downloads priced (%s GB)" % m["gb_out"])
     check(not sl.measure(ArrivedLog(now, [(20, put)] * 3), "live", now - timedelta(hours=1), now, "1", "r")["ok"], "three log files are no measurement")
+    get2 = LOG % ("9.9.9.9", "-", "REST.GET.OBJECT", str(145 * 1024 ** 2))                 # 2026-12-31: one installer in a tiny file among thousands of long ones
+    long_put = "\n".join([put] * 12)
+
+    class OnePart(ArrivedLog):
+        def list_objects_v2(self, Bucket, Prefix, MaxKeys, StartAfter=None):
+            r = super().list_objects_v2(Bucket, Prefix, MaxKeys, StartAfter)
+            return r if Prefix.endswith("-E") else dict(r, Contents=[x for x in r["Contents"] if not x["Key"].endswith("00000")])
+    log, args = OnePart(now, [(20, get2)] + [(20, long_put)] * 900), ("live", now - timedelta(hours=1), now, "1", "r")       # 14:07 UTC reads part E
+    small = [sl.measure(log, *args, k=200, rng=random.Random(i))["gb_out"] for i in range(200)]
+    full = [sl.measure(log, *args, k=6000, rng=random.Random(i), whole=True)["gb_out"] for i in range(3)]
+    check(max(small) > 60 and max(full) < 6, "0.14 GB in one line: a sixteenth of the log can make it %.0f GB, the whole log at most %.1f" % (max(small), max(full)))
+    m = sl.measure(ArrivedLog(now, [(20, "\n".join([put] * 10 + [get]))] * 100), *args, k=2000, whole=True)
+    check(abs(m["gb_out"] - 1600) < 0.5 and m["who"][0]["writes"] == 16000, "all 16 parts read count once each (%s GB)" % m["gb_out"])
     trip, watch = sl.strikes({"a": 11.0, "b": 6.0, "c": 6.0, "d": 1.0}, 5, 10, 1.0, {"c": (now - timedelta(hours=1)).isoformat()}, now)
     check(trip == ["a", "c"] and list(watch) == ["b"], "hard line at once, hourly line on the second look")
 
