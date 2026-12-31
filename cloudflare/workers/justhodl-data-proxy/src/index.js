@@ -48,6 +48,7 @@ import { orSaved } from "./saved-copies.js";
 import { sharadarDesk } from "./sharadar-desk.js";
 import { brainVideos, videoNotes, takeVideoWrites } from "./brain-videos.js";
 import { aiPractice } from "./ai-practice.js";
+import { shortRange } from "./short-range.js";
 
 const BUCKET_BASE = "https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com";
 
@@ -2172,6 +2173,8 @@ export default {
         });
         const data = await resp.json();
         let bars = yahooResultToBars(data), changed = null;
+        // 2026-12-31: a few days of a future come back empty from Yahoo, a month does not (short-range.js)
+        bars = await shortRange(data, bars, range, async () => yahooResultToBars(await (await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=${interval}&range=1mo`, { headers: YF_UA, cf: { cacheTtl: 300, cacheEverything: true } })).json()));
         if (bars.length < 2 && !forceYahoo) { changed = await carryOn(BUCKET_BASE, symbol, null, interval); if (changed) bars = changed.bars; }
         const out = JSON.stringify({ symbol, ...(changed || {}), bars, count: bars.length, source: "yahoo" });
         const finalResp = new Response(out, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=300", "X-Cache": "MISS", "X-Source": "yahoo", ...corsHeaders() } });

@@ -48,6 +48,6 @@ test('a version of itself that won goes to his computers; anything that is not f
 });
 test('the Worker change is ledgered in both preservation chains', () => {
   const hash = (s) => crypto.createHash('sha256').update(s).digest('hex'), H = require('./helpers/worker-userstore-preservation.cjs'), t = require('./fixtures/worker-ai-practice/transition.json'), raw = fs.readFileSync(path.join(ROOT, t.path), 'utf8');
-  assert.equal(hash(raw), t.after_sha256); assert.equal(hash(H.peelAiPractice(raw, t.path)), t.before_sha256);
+  assert.equal(hash(H.peelShortRange(raw, t.path)), t.after_sha256); assert.equal(hash(H.peelAiPractice(raw, t.path)), t.before_sha256);
   assert.match(fs.readFileSync(path.join(__dirname, 'deployment/worker_userstore_preservation.py'), 'utf8'), /raw = peel_ai_practice\(raw, file\)/);
 });
