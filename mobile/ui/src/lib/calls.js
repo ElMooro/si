@@ -36,13 +36,15 @@ export { years };
 // From the board's own short copy of the large documents.
 export function rest(c) {
   const out = []; if (!c) return out;
-  if (c.cycle) out.push({ id: 'cycle', name: 'Market cycle', big: c.cycle.state === 'bull' ? 'Bull market' : 'Bear market', tone: c.cycle.state === 'bull' ? 1 : -1, say: `S&P 500, ${years(c.cycle.age)} old. ${c.cycle.bulls} of ${c.cycle.of} markets are in one` });
+  if (c.cycle) out.push({ id: 'cycle', name: 'Market cycle', big: c.cycle.state === 'bull' ? 'Bull market' : 'Bear market', tone: c.cycle.state === 'bull' ? 1 : -1, say: `S&P 500, for ${years(c.cycle.age)}. ${c.cycle.bulls} of ${c.cycle.of} markets ${c.cycle.state === 'bull' ? 'too' : 'are in a bull market'}` });
   if (c.theme) out.push({ id: 'theme', name: 'Hottest themes', big: c.theme.best[0][0], tone: 0, say: `Then ${and(c.theme.best.slice(1).map((x) => low(x[0])))}` });
-  if (c.boom) out.push({ id: 'boom', name: 'Booms and busts ahead', big: c.boom.best[0][0], tone: 0, say: `Weakest signs: ${low(c.boom.worst[0][0])}` });
+  if (c.boom) out.push({ id: 'boom', name: 'Booms and busts ahead', big: trade(c.boom.best[0][0]), tone: 0, say: `Strongest signs. Weakest: ${trade(c.boom.worst[0][0]).toLowerCase()}` });
   if (c.hide) out.push({ id: 'hide', name: 'Where to hide', big: up(c.hide.best[0][0].replace(/^Cash: /, '')), tone: 0, say: `Held up in ${c.hide.best[0][1]} of ${c.hide.best[0][2]} crises` });
-  if (c.his) out.push({ id: 'his', name: 'Your own indicators', big: `${c.his.danger} warn`, tone: c.his.danger > c.his.of_danger / 3 ? -1 : 0, say: `Of ${c.his.of_danger} danger signs. ${c.his.chance} of ${c.his.of_chance} chance signs are lit` });
+  if (c.his) out.push({ id: 'his', name: 'Your own indicators', big: `${c.his.danger} of ${c.his.of_danger} warn`, tone: c.his.danger > c.his.of_danger / 3 ? -1 : 0, say: `Danger signs from your notes. ${c.his.chance} of ${c.his.of_chance} chance signs are lit` });
   return out;
 }
+// "Oil & Gas Midstream" is Oil and gas midstream, "REIT - Mortgage" is Mortgage REITs.
+export const trade = (s) => { const r = /^REIT - (.+)$/.exec(s || ''); return r ? `${r[1]} REITs` : up(String(s || '').replace(/^Other /, '').replace(/ - /g, ', ').replace(/&/g, 'and').toLowerCase()); };
 // "CINEMARK HOLDINGS INC" is Cinemark Holdings: names in capitals are set in ordinary letters, short tickers inside them are left.
 export const name = (s) => String(s || '').replace(/,? (INC|CORP|CO|LTD|PLC|LLC|LP|NV|SA|AG|SE)\.?$/i, '').replace(/[A-Z][A-Z']{2,}/g, (w) => (s === s.toUpperCase() ? w.charAt(0) + w.slice(1).toLowerCase() : w));
 // How each kind of asset did in the falls of the S&P 500 it lived through: the index first, then the best shelter.

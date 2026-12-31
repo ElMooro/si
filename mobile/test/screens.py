@@ -172,6 +172,12 @@ def today(k):
     d = k.p.locator(".tab.on .doors button")
     d.nth(10).wait_for()
     check([x.split("\n")[-1] for x in d.all_inner_texts()] == ["My AI", "Coding AI", "YouTube", "All lists", "Red", "Blue", "Green", "Orange", "Purple", "Cyan", "Pink"] and d.first.bounding_box()["y"] < b["y"], "today: his AI, transcripts, lists and seven colors stand right under the chart")
+    for _ in range(40):                                                  # the last price can take a few seconds to arrive
+        if not any("–" in x for x in k.p.locator(".now b").all_inner_texts()):
+            break
+        k.p.wait_for_timeout(500)
+    for s in ("GC=F", "CL=F", "HG=F"):
+        print("     " + s, k.p.evaluate("async(s)=>{const r=await fetch('/_jh/p/yf-ohlc?symbol='+encodeURIComponent(s)+'&range=5d&nowarehouse=1'),t=await r.text();let n=0;try{const d=JSON.parse(t);n=(d.bars||d.candles||d.data||d.rows||[]).length+' '+Object.keys(d).join()}catch(e){n='no json'}return r.status+' '+t.length+' '+n}", s))
     check(k.p.locator(".now button").first.is_visible() and sum("–" in x for x in k.p.locator(".now b").all_inner_texts()) == 0, "today: every market has its price: " + ", ".join(x.replace("\n", " ") for x in k.p.locator(".now button").all_inner_texts()[:9]))
     whole = k.p.evaluate("()=>document.querySelector('.tab.on').scrollHeight")
     for i, y in enumerate((640, 1280, 1920, 2560)):
@@ -383,7 +389,7 @@ def calendar(k):
     check("7:30 AM" in text and "Weekly jobless claims" in text and "181K" in text, "calendar: 13:30 UTC is 7:30 AM in Chicago")
     check("exp" in text.lower() and "Better than expected" in text and "Weaker than expected" in text, "calendar: figures against what was expected")
     k.p.locator(".rel", has_text="Jobs report").tap()
-    k.see("Unemployment rate")
+    k.p.locator(".sheet .tab3", has_text="Unemployment rate").wait_for()
     k.p.wait_for_timeout(1500)
     k.shot("release")
     if k.p.locator(".gs .pick").count():

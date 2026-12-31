@@ -2,11 +2,11 @@
 import { against, rare, size, what, nameIn, dayName, chgText } from './moves.js';
 import { auctionWord, billions, repoWord } from './cash.js';
 import * as E from './econ.js';
-const p = (v, d = 1) => `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(d)}%`, side = (v) => (v > 0 ? 1 : v < 0 ? -1 : 0);
+const p = (v, d = 1) => `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(d)}%`, times = (z) => (Math.floor(Math.abs(z) * 10 + 1e-9) / 10).toFixed(1), side = (v) => (v > 0 ? 1 : v < 0 ? -1 : 0);
 export function minute({ band, moves, money, list, now = Date.now(), today, open }) {
   const out = [], l = against(band), spx = l.find((x) => x.sym === '^GSPC'), rest = l.filter((x) => x.sym !== '^GSPC'), far = rest[0], loud = rest.filter((x) => Math.abs(x.z) >= 2).length;
-  if (spx) out.push({ id: 'spx', k: 'S&P 500', big: p(spx.chg, 2), tone: side(spx.chg), t: Math.abs(spx.z) >= 2 ? `A big day: ${Math.abs(spx.z).toFixed(1)} times its usual move.` : Math.abs(spx.z) >= 1 ? 'More than its usual day.' : 'An ordinary day.', sub: loud ? `${loud} of ${l.length} markets moved at least twice their usual day.` : `Nothing out of the ordinary in the other ${rest.length} markets.`, go: { sym: '^GSPC' } });
-  if (far && Math.abs(far.z) >= 1) out.push({ id: 'far', k: 'Furthest from its usual day', big: `${far.label} ${chgText(far, 1)}`, tone: side(far.chg), t: `${Math.abs(far.z).toFixed(1)} times what it usually moves in a day.`, go: { sym: far.sym } });
+  if (spx) out.push({ id: 'spx', k: 'S&P 500', big: p(spx.chg, 2), tone: side(spx.chg), t: Math.abs(spx.z) >= 2 ? `A big day: ${times(spx.z)} times its usual move.` : Math.abs(spx.z) >= 1 ? 'More than its usual day.' : 'An ordinary day.', sub: loud ? `${loud} of ${l.length} markets moved at least twice their usual day.` : `Nothing out of the ordinary in the other ${rest.length} markets.`, go: { sym: '^GSPC' } });
+  if (far && Math.abs(far.z) >= 1) out.push({ id: 'far', k: 'Furthest from its usual day', big: `${far.label} ${chgText(far, 1)}`, tone: side(far.chg), t: `${times(far.z)} times what it usually moves in a day.`, go: { sym: far.sym } });
   const days = [...new Set(((moves && moves.moves) || []).map((m) => m.day))].sort().reverse(), fresh = days[0] && Date.parse(today) - Date.parse(days[0]) <= 4 * 864e5 ? moves.moves.filter((m) => m.day === days[0]) : [];
   for (const m of fresh.slice(0, 2)) out.push({ id: 'm:' + m.id, k: `Rare move, ${dayName(m.day, today).replace(/^(Today|Yesterday)$/, (w) => w.toLowerCase())}`, big: nameIn(m), tone: m.tone || 0, t: `${size(m)}${m.grp === 'Releases' ? ',' : ''} ${what(m)}.`, sub: `${rare(m)}.`, spark: m.spark, go: { move: m } });
   const shown = (list || []).filter((r) => r.c === 'US' && r.out && r.at <= now && now - r.at < 30 * 36e5 && r.rows[0].a != null && r.rows[0].e != null).sort((a, b) => b.key - a.key || b.i - a.i)[0];

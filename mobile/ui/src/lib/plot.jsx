@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 
 const day = (d, long) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', ...(long ? { day: 'numeric', year: 'numeric' } : { year: 'numeric' }) });
 const T = (d) => Date.parse(d + 'T12:00:00Z');
-export function Plot({ v, h = 190, color = 'var(--blue)', bars, band, mid, say, zero, words }) {
+export function Plot({ v, h = 190, color = 'var(--blue)', bars, band, mid, say, zero, words, months }) {
   const box = useRef(null), [w, setW] = useState(0), [at, setAt] = useState(null), p = (v || []).filter((x) => x[1] != null);
   useEffect(() => { const f = () => box.current && setW(box.current.clientWidth), ro = new ResizeObserver(f); f(); ro.observe(box.current); return () => ro.disconnect(); }, []);
   if (p.length < 2) return <div ref={box} class="plt" style={{ height: h }} />;
@@ -14,7 +14,7 @@ export function Plot({ v, h = 190, color = 'var(--blue)', bars, band, mid, say, 
   const line = p.map((x, k) => `${k ? 'L' : 'M'}${X(k).toFixed(1)} ${Y(x[1]).toFixed(1)}`).join('');
   const edge = B && B.map((x, k) => `${k ? `H${XT(T(x[0])).toFixed(1)}V` : `M${XT(T(x[0])).toFixed(1)} `}${Y(x[2]).toFixed(1)}`).join('') + `H${w - R}` + `V${Y(B[B.length - 1][1]).toFixed(1)}` + [...B].reverse().map((x, k, l) => `H${XT(T(x[0])).toFixed(1)}${l[k + 1] ? `V${Y(l[k + 1][1]).toFixed(1)}` : ''}`).join('') + 'Z';
   return <div class="plt" ref={box} onTouchStart={pick} onTouchMove={pick} onTouchEnd={() => setAt(null)} onTouchCancel={() => setAt(null)} role="img" aria-label={words || ''}>
-    <div class="rd n"><b style={{ color: at == null ? undefined : color }}>{say(p[i][1])}</b><span>{day(p[i][0], true)}</span></div>
+    <div class="rd n"><b style={{ color: at == null ? undefined : color }}>{say(p[i][1])}</b><span>{day(p[i][0], !months)}</span></div>
     {w ? <svg width={w} height={h} style="display:block"><line x1="0" x2={w} y1={Y(bars || zero ? 0 : lo + pad)} y2={Y(bars || zero ? 0 : lo + pad)} stroke="var(--line)" />
       {edge ? <path d={edge} fill="var(--s3)" /> : null}{mid != null ? <line x1="0" x2={w} y1={Y(mid)} y2={Y(mid)} stroke="var(--mut)" stroke-dasharray="3 4" /> : null}
       {bars ? p.map((x, k) => <rect key={k} x={X(k) - bw * 0.36} width={Math.max(1.5, bw * 0.72)} y={Math.min(Y(x[1]), Y(0))} height={Math.max(1.5, Math.abs(Y(x[1]) - Y(0)))} rx={Math.min(3, bw * 0.3)} fill={k === i ? color : 'var(--s3)'} style={k === i ? null : { filter: 'brightness(1.5)' }} />) : <><path d={line} fill="none" stroke={color} stroke-width="2" stroke-linejoin="round" /><circle cx={X(i)} cy={Y(p[i][1])} r="4.5" fill={color} />{at != null ? <line x1={X(i)} x2={X(i)} y1="4" y2={H} stroke="var(--mut)" stroke-width="1" /> : null}</>}

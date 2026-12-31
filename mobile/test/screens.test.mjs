@@ -50,7 +50,7 @@ test('the calls in a few words', () => {
   assert.equal(C.decision(d).big, 'Keep your usual stock weight'); assert.equal(C.decision(d).say, 'Favor long bonds, less gold and Bitcoin'); assert.equal(C.decision(d).tone, 0);   // an untested lean colours nothing
   assert.equal(C.fall(d).big, '35%'); assert.equal(C.fall(d).tone, -1); assert.equal(C.fall({ conclusion: {} }), null);
   assert.equal(C.crisis({ score: 77, alarm_at: 85, band: 'ELEVATED' }).say, 'Elevated. The alarm is at 85'); assert.equal(C.trades({ market: { action: 'wait' }, picks: [{ t: 'SCHD' }] }).say, 'Next in line: SCHD');
-  assert.deepEqual(C.rest(null), []); assert.equal(C.years(1540), '4.2 years'); assert.equal(C.years(45), '45 days');
+  assert.deepEqual(C.rest(null), []); assert.equal(C.years(1540), '4.2 years'); assert.equal(C.trade('Other Precious Metals & Mining'), 'Precious metals and mining'); assert.equal(C.trade('REIT - Mortgage'), 'Mortgage REITs'); assert.equal(C.trade('Banks - Regional'), 'Banks, regional'); assert.equal(C.years(45), '45 days');
   assert.equal(C.name('CINEMARK HOLDINGS INC'), 'Cinemark Holdings'); assert.equal(C.name('iShares MSCI Japan ETF'), 'iShares MSCI Japan ETF');
   assert.deepEqual(C.hiders({ assets: [{ id: 'B', n: 'b', cr: [[1], [1], [1], [-1], [1]] }, { id: 'SP500', n: 's', cr: [[-1], [-1], [-1], [-1], [-1]] }, { id: 'N', n: 'new', cr: [[9], null] }] }).map((x) => [x.n, x.rose]), [['s', 0], ['b', 4]]);
 });

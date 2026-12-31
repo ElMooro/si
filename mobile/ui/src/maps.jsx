@@ -46,7 +46,7 @@ function Tree({ m, span, only, zoom, tall }) {
   return <Canvas draw={draw} h={(w) => Math.round(Math.max(360, Math.min(tall, w * 1.62)))} deps={[l, span]} onClick={tap} role="img" aria-label={`Heat map of ${only || (m.id === 'stocks' ? 'the S&P 500' : 'the largest coins')}`} />;
 }
 /* ---------- everything else: one tile each, the same size ---------- */
-export const Tile = ({ t, m, span, wide }) => <button class={'ht' + (wide ? ' wide' : '')} style={{ background: heat(t.ch[span], M.full(m.id, span)) }} onClick={() => openTile(t, m)}><span>{named(t)}</span><b class="n">{t.ch[span] == null ? '–' : pct(t.ch[span], 1)}</b></button>;
+export const Tile = ({ t, m, span, wide, tiny }) => <button class={'ht' + (wide ? ' wide' : '')} style={{ background: heat(t.ch[span], M.full(m.id, span)) }} onClick={() => openTile(t, m)}><span>{tiny && t.name === 'Communications' ? 'Comms' : named(t)}</span><b class="n">{t.ch[span] == null ? '–' : pct(t.ch[span], 1)}</b></button>;
 function Grid({ m, span }) {
   const l = M.tiles(m), f = M.first(m), by = m.id === 'themes' ? [['', l]] : M.groups(l), sort = (a) => (m.id === 'assets' ? a : [...a].sort((x, y) => (y.ch[span] ?? -1e9) - (x.ch[span] ?? -1e9)));
   return <div style="padding:0 var(--pad)">{f ? <div class="heatg"><Tile t={f} m={m} span={span} wide /></div> : null}
@@ -65,7 +65,7 @@ export function MapsTab({ on }) {
     <div class="pills tight">{(m ? m.win : SPANS).map((w) => <button key={w} class={w === span ? 'on' : ''} onClick={() => { buzz(); setSpan(w); }}>{w}</button>)}</div>
     {!m ? <Wait s={s} h={420} n={1} /> : <div ref={box}>
       <p class="count">{sec ? <button class="lnk" style="padding-left:0" onClick={() => { buzz(); setSec(''); }}><Icon n="back" s={17} style="vertical-align:-3px" /> All sectors</button> : null}<span><b class="up n">{c.up}</b> up, <b class="dn n">{c.down}</b> down {M.SAID[span]}</span></p>
-      {tree ? <div style="padding:0 10px"><Tree m={m} span={span} only={sec} zoom={setSec} tall={Math.max(400, innerHeight - 330)} /></div> : <Grid m={m} span={span} />}
+      {tree ? <div style="padding:0 10px"><div><Tree m={m} span={span} only={sec} zoom={setSec} tall={Math.max(400, innerHeight - 352)} /></div></div> : <Grid m={m} span={span} />}
       <p class="note" style="padding-top:12px">{M.close(m.d) ? `${m.id === 'crypto' ? 'Prices of' : 'Close of'} ${M.close(m.d)}. ` : ''}{sec ? `${M.sector(sec)}: ` : ''}{m.id === 'stocks' ? (sec ? 'tap a stock for more.' : 'Larger tiles are larger companies. Tap one, or a sector’s name to go into it.') : m.id === 'crypto' ? 'Larger tiles are larger coins. Coins pegged to a dollar are left out.' : m.id === 'themes' ? 'Each theme through its main fund.' : m.id === 'world' ? 'Each country’s main index in its own money.' : m.id === 'assets' ? 'Currencies are against the dollar.' : 'Each through the fund that follows it.'}</p>
       <Ends m={sec ? { ...m, t: m.t.filter((r) => r[2] === sec) } : m} span={span} /></div>}
     <div style="height:32px" /></>;

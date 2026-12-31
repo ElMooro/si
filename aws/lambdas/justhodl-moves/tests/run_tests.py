@@ -252,6 +252,10 @@ class Maps(unittest.TestCase):
         self.assertEqual(got["first"][:2] + got["first"][4:5], ["^GSPC", "S&P 500", -0.8])
         self.assertEqual(len(got["t"][0]), 4 + len(got["win"]))
 
+    def test_company_names_without_their_legal_tail(self):
+        for a, b in (("Apple Inc. Common Stock", "Apple"), ("Alphabet Inc. Class A Common Stock", "Alphabet"), ("Alcoa Corporation", "Alcoa"), ("Agilent Technologies, Inc.", "Agilent Technologies"), ("Eli Lilly and Company", "Eli Lilly"), ("The Coca-Cola Company", "Coca-Cola"), ("Johnson & Johnson", "Johnson & Johnson"), ("Berkshire Hathaway Inc.", "Berkshire Hathaway"), (None, "")):
+            self.assertEqual(H.plain(a), b)
+
     def test_coins_pegged_to_a_dollar_are_no_market(self):
         c = [{"t": f"C{i}", "n": f"Coin {i}", "sz": 1e9 * (20 - i), "c": 1, "w": 1, "m1": 5, "m3": 5} for i in range(12)] + [{"t": "USDT", "n": "Tether", "sz": 9e11, "c": 0, "w": 0, "m1": 0, "m3": 0}, {"t": "USDX", "n": "New dollar", "sz": 9e11, "c": 0, "w": 0, "m1": 0.01, "m3": 0}]
         self.assertEqual([t[0] for t in H.coins({"tiles": c})["t"]][:2], ["C0-USD", "C1-USD"])

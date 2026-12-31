@@ -4,6 +4,8 @@ the commodity and crypto maps and the hottest themes. Pure.
 
 Each map: win = the spans it has, t = its tiles, [symbol of the chart, name, group, size, then the change per span in per cent].
 """
+import re
+
 WIN = ["1D", "1W", "1M", "3M", "6M", "1Y"]
 DOCS = {"stocks": "data/market-map.json", "risk": "data/regime-map.json", "world": "data/world-indices.json", "crypto": "data/crypto-map.json", "goods": "data/commodity-map.json", "themes": "data/theme-heat.json", "moves": "data/theme-heat/moves.json", "funds": "data/etf-map.json"}
 
@@ -18,7 +20,7 @@ ASSETS = [
 GOODS = [("GCUSD", "Gold", "GC=F"), ("SIUSD", "Silver", "SI=F"), ("HGUSD", "Copper", "HG=F"), ("CLUSD", "Oil", "CL=F"), ("NGUSD", "Natural gas", "NG=F"), ("PLUSD", "Platinum", "PL=F"), ("ZCUSX", "Corn", "ZC=F"), ("KEUSX", "Wheat", "KE=F"), ("ZSUSX", "Soybeans", "ZS=F"), ("KCUSX", "Coffee", "KC=F"), ("CCUSD", "Cocoa", "CC=F")]
 COINS = [("BTC", "Bitcoin"), ("ETH", "Ether"), ("SOL", "Solana"), ("XRP", "XRP")]
 FX = {"EUR", "JPY", "GBP", "CHF", "AUD"}
-KIND = {"Equity": "Stock funds", "Fixed Income": "Bond funds", "Commodities": "Commodity funds", "Commodity": "Commodity funds", "Currency": "Currency funds"}
+KIND = {"Equity": "Stock funds", "Fixed Income": "Bond funds", "Commodities": "Commodity funds", "Commodity": "Commodity funds", "Currency": "Currency funds", "Real Estate": "Real estate funds", "Multi Asset": "Mixed funds"}
 PEGGED = {"USDT", "USDC", "DAI", "USDE", "USDS", "FDUSD", "PYUSD", "TUSD", "USD1", "USDD", "BUSD", "FRAX", "GUSD", "USDP", "RLUSD", "USDG", "USDF", "USDY", "BUIDL", "USDTB", "STETH", "WSTETH", "WBTC", "WETH", "WBETH", "WEETH", "CBBTC", "XAUT", "PAXG"}
 
 
@@ -38,12 +40,19 @@ def row(sym, name, grp, size, ch):
     return [sym, name, grp, size, *ch]
 
 
-def stocks(doc):
+def plain(n):
+    """"Apple Inc. Common Stock" is Apple."""
+    n = re.sub(r"\s*(-\s*)?(Class [A-C]\b.*|Common (Stock|Shares).*|Ordinary Shares.*|American Depositary.*|\(The\))$", "", str(n or "")).strip(" ,-")
+    n = re.sub(r"(,? (Inc|Corp|Corporation|Incorporated|Company|Co|Ltd|Limited|plc|PLC|N\.V|NV|S\.A|Holdings?))\.?$", "", n)
+    return re.sub(r"^The |( and| &)$", "", n.strip(" ,")).strip(" ,&")[:40]
+
+
+def stocks(doc, names):
     l = [t for t in (doc or {}).get("tiles") or [] if t.get("mc")]
     if len(l) < 300:
         return None
     l.sort(key=lambda t: -t["mc"])
-    return {"id": "stocks", "win": WIN, "d": doc.get("as_of_session"), "t": [row(t["t"], "", t.get("s") or "Other", round(t["mc"] / 1e9, 1), [r1(t.get(k)) for k in ("c", "w", "m1", "m3", "m6", "y1")]) for t in l],
+    return {"id": "stocks", "win": WIN, "d": doc.get("as_of_session"), "t": [row(t["t"], plain(names.get(t["t"]) or names.get(t["t"].replace(".", "-"))), t.get("s") or "Other", round(t["mc"] / 1e9, 1), [r1(t.get(k)) for k in ("c", "w", "m1", "m3", "m6", "y1")]) for t in l],
             "up": sum((t.get("c") or 0) > 0 for t in l), "down": sum((t.get("c") or 0) < 0 for t in l)}
 
 
@@ -119,5 +128,5 @@ def build(docs):
     us = next((x for x in (docs.get("world") or {}).get("markets") or [] if x.get("sym") == "^GSPC" and x.get("ch")), None)
     if us and "SPY" in k and us.get("date") == k["SPY"]["d"]:                       # the index itself, so one number stands everywhere
         k["SPY"]["ch"] = [r1(us["ch"].get(w)) for w in WIN]
-    made = {"stocks": stocks(docs.get("stocks")), "sectors": sectors(k), "assets": assets(k, docs.get("goods"), docs.get("crypto")), "world": world(docs.get("world")), "themes": themes(docs.get("themes"), docs.get("moves")), "crypto": coins(docs.get("crypto"))}
+    made = {"stocks": stocks(docs.get("stocks"), {t: r[0] for t, r in ((docs.get("moves") or {}).get("rows") or {}).items()}), "sectors": sectors(k), "assets": assets(k, docs.get("goods"), docs.get("crypto")), "world": world(docs.get("world")), "themes": themes(docs.get("themes"), docs.get("moves")), "crypto": coins(docs.get("crypto"))}
     return {"maps": {a: b for a, b in made.items() if b}, "flows": flows(docs.get("funds")), "missing": [a for a, b in made.items() if not b]}

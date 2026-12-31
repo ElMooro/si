@@ -341,7 +341,7 @@ button.m{text-align:left;color:inherit}
 .row.cl{min-height:48px;padding:9px 18px;gap:12px}.row.cl .t{flex:none;width:66px;color:var(--mut);font-size:14px}.row.cl b{font-size:15.5px}.row.cl .r{font-size:14.5px}.row.cl::before{display:none}
 .now{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .now button{background:var(--s1);border-radius:17px;padding:12px 12px 11px;text-align:left;min-width:0}
-.now span{display:block;font-size:13.5px;font-weight:540;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.now b{display:block;font-size:18px;font-weight:650;letter-spacing:-.035em;margin-top:4px;white-space:nowrap}.now small{display:block;font-size:14px;font-weight:580;margin-top:1px;white-space:nowrap}
+.now span{display:block;font-size:13px;font-weight:540;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.now b{display:block;font-size:18px;font-weight:650;letter-spacing:-.035em;margin-top:4px;white-space:nowrap}.now small{display:block;font-size:14px;font-weight:580;margin-top:1px;white-space:nowrap}
 .gauge.call{display:flex;flex-direction:column}.gauge.call small{margin-top:auto;padding-top:9px}.gauge.call strong{text-wrap:balance}
 .bar.mark,.bar.thin{display:block;position:relative;height:5px;border-radius:3px;background:var(--s3);margin-top:11px;overflow:visible}.bar.mark i,.bar.thin i{display:block;height:100%;border-radius:3px}.bar.mark u{position:absolute;top:-3px;bottom:-3px;width:2px;border-radius:1px;background:var(--tx)}
 .bar.thin{margin-top:9px;margin-right:6px;overflow:hidden}.bar.tall{height:10px;border-radius:5px;margin-top:18px}.bar.tall i{border-radius:5px}

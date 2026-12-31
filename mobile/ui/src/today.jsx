@@ -52,12 +52,12 @@ function Now({ live }) {
 }
 function Heat() {
   const [d] = useDoc(MAPS), m = d && d.maps.sectors, go = () => { buzz(); keep('mapKind', 'stocks'); window.__go('maps'); }; if (d && !m) return null;
-  return <Sec title="Sectors" more="All heat maps" on={go}>{m ? <><div class="heatg four">{[first(m), ...tiles(m).filter((t) => t.g === 'Sectors')].filter(Boolean).slice(0, 12).map((t) => <Tile key={t.sym} t={t} m={m} span="1D" />)}</div><p class="note" style="padding:10px 4px 0">Close of {close(m.d)}.</p></> : <Skel h={210} />}</Sec>;
+  return <Sec title="Sectors" more="All heat maps" on={go}>{m ? <><div class="heatg four">{[first(m), ...tiles(m).filter((t) => t.g === 'Sectors')].filter(Boolean).slice(0, 12).map((t) => <Tile key={t.sym} t={t} m={m} span="1D" tiny />)}</div><p class="note" style="padding:10px 4px 0">Close of {close(m.d)}.</p></> : <Skel h={210} />}</Sec>;
 }
-const LEAD = ['cpi', 'un', 'hy', 'netliq', 'pe', 'a200'];
+const LEAD = ['cpi', 'un', 'hy', 'netliq', 'pe', 'a200'], SHORT = { cpi: 'Inflation', un: 'Unemployment', hy: 'Junk spread', netliq: 'Net liquidity', pe: 'S&P 500 P/E', a200: 'Over 200-day' };
 function Key() {
   const [d] = useDoc(BOARD), l = d ? LEAD.map((k) => d.rows.find((r) => r.id === k)).filter(Boolean) : null, go = () => { buzz(); keep('numPane', 'key'); window.__go('num'); }; if (l && !l.length) return null;
-  return <Sec title="Key numbers" more={d ? `All ${d.rows.length}` : ''} on={go}>{l ? <div class="now">{l.map((r) => <NumTile key={r.id} r={r} />)}</div> : <Skel h={180} />}</Sec>;
+  return <Sec title="Key numbers" more={d ? `All ${d.rows.length}` : ''} on={go}>{l ? <div class="now">{l.map((r) => <NumTile key={r.id} r={r} name={SHORT[r.id]} />)}</div> : <Skel h={180} />}</Sec>;
 }
 // The last headlines the News screen kept and the day's general ones: nothing is asked for again here.
 function News({ on }) {
