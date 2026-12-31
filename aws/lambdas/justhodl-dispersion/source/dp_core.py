@@ -140,6 +140,18 @@ def month_end(rows, col):
     return out
 
 
+def vs_past_year(vals_by_month):
+    """{month: the month's value over the average of the 12 months before it} - for readings with a long trend (trading costs have fallen
+    for decades), so a reading is judged against its own recent past"""
+    out = {}
+    ms = sorted(vals_by_month)
+    for i, m in enumerate(ms):
+        prior = [vals_by_month[x] for x in ms[max(0, i - 12):i]]
+        if len(prior) == 12 and sum(prior) > 0:
+            out[m] = round(vals_by_month[m] / (sum(prior) / 12), 3)
+    return out
+
+
 def pct_so_far(vals_by_month):
     """{month: 0-100 rank of the month's value among all months up to it}, from the 36th month on"""
     out, seen = {}, []
@@ -166,7 +178,8 @@ def warn_test(rows, spx):
     looked at before 2011, judged after."""
     out = {}
     for col in ("corr", "disp21", "illiq", "hl"):
-        pc = pct_so_far(month_end(rows, col))
+        me = month_end(rows, col)
+        pc = pct_so_far(vs_past_year(me) if col in ("illiq", "hl") else me)
         per = {"early": {"hi": [], "rest": []}, "late": {"hi": [], "rest": []}}
         for m, p in pc.items():
             if m not in spx or madd(m, AHEAD) not in spx:
@@ -231,6 +244,8 @@ def build(rows, spx, today):
     return {"generated_at": today, "cols": COLS, "first": rows[0][0] if rows else None, "last": last[0] if last else None, "rows": rows,
             "now": {"day": last[0], "n": last[1], "corr": last[2], "disp21": last[3], "disp1": last[4], "corr_pct": pc.get(last[0][:7]),
                     "disp_pct": pd.get(last[0][:7]), "illiq": last[6] if len(last) > 6 else None, "hl": last[7] if len(last) > 7 else None,
-                    "illiq_pct": pct_so_far(month_end(rows, "illiq")).get(last[0][:7]), "hl_pct": pct_so_far(month_end(rows, "hl")).get(last[0][:7])} if last else None,
+                    "illiq_x": vs_past_year(month_end(rows, "illiq")).get(last[0][:7]), "hl_x": vs_past_year(month_end(rows, "hl")).get(last[0][:7]),
+                    "illiq_pct": pct_so_far(vs_past_year(month_end(rows, "illiq"))).get(last[0][:7]),
+                    "hl_pct": pct_so_far(vs_past_year(month_end(rows, "hl"))).get(last[0][:7])} if last else None,
             "corr_pct": [[m, v] for m, v in sorted(pc.items())], "disp_pct": [[m, v] for m, v in sorted(pd.items())],
             "years": years(rows), "test": test, "read": read_line(rows, test)}

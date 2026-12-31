@@ -26,7 +26,7 @@ import sharadar_bank as SBK
 import sharadar_breadth as BR
 
 ENGINE = "justhodl-dispersion"
-VERSION = "1.1.0"   # 1.1.0: market liquidity (Amihud illiquidity, high-low trading spread)
+VERSION = "1.1.1"   # 1.1.0: market liquidity (Amihud illiquidity, high-low trading spread); 1.1.1: liquidity judged against its own past year
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/dispersion.json"
 STATE = "data/dispersion/_state.json"

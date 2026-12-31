@@ -16,7 +16,7 @@ from ops_report import report  # noqa: E402
 import door_browser as DOOR  # noqa: E402
 
 FN = "justhodl-dispersion"
-SINCE = datetime(2026, 12, 31, 18, 10, tzinfo=timezone.utc)
+SINCE = datetime(2026, 12, 31, 18, 30, tzinfo=timezone.utc)
 BASE = "https://justhodl.ai"
 JS = ("() => { const b = document.body.getAttribute('data-dp-ready'); if (b === 'error') return JSON.stringify({error: document.getElementById('dp-status').textContent});"
       " if (b !== '1') return null;"
@@ -25,7 +25,7 @@ JS = ("() => { const b = document.body.getAttribute('data-dp-ready'); if (b === 
       " tiles: document.getElementById('dp-tiles').textContent.slice(0, 300), read: document.getElementById('dp-read').textContent, status: document.getElementById('dp-status').textContent,"
       " nan: /NaN|undefined/.test(document.body.innerText), wide: document.documentElement.scrollWidth - document.documentElement.clientWidth}); }")
 
-with report("ops_15161_dispersion_liquidity_proof") as r:
+with report("ops_15162_dispersion_liquidity_proof2") as r:
     import boto3
     from botocore.config import Config
     lam = boto3.client("lambda", region_name="us-east-1", config=Config(read_timeout=320, retries={"max_attempts": 0}))
@@ -57,10 +57,23 @@ with report("ops_15161_dispersion_liquidity_proof") as r:
     doc = json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
     r.log("read: %s" % doc.get("read"))
     r.log("now %s" % json.dumps(doc.get("now")))
-    ok = len(doc.get("rows") or []) > 7000 and (doc.get("now") or {}).get("illiq") is not None and doc.get("version") == "1.1.0" and "personal use" in doc.get("credit", "")
+    ok = len(doc.get("rows") or []) > 7000 and (doc.get("now") or {}).get("illiq") is not None and doc.get("version") == "1.1.1" and (doc.get("now") or {}).get("illiq_x") is not None and "personal use" in doc.get("credit", "")
     (r.ok if ok else r.fail)("dispersion read back: %d days, %s to %s" % (len(doc.get("rows") or []), doc.get("first"), doc.get("last")))
     if not ok:
         sys.exit(1)
+    import urllib.request
+    for k in range(60):
+        try:
+            js = urllib.request.urlopen(BASE + "/jh-dispersion.js?probe=%d" % int(time.time()), timeout=30).read().decode("utf-8", "replace")
+            pg = urllib.request.urlopen(BASE + "/dispersion.html?probe=%d" % int(time.time()), timeout=30).read().decode("utf-8", "replace")
+            if "jh-dispersion.js 1.1.1" in js and "s-liq" in pg:
+                r.log("page live after %d checks" % k)
+                break
+        except Exception as e:
+            r.log("page wait: %s" % str(e)[:120])
+        time.sleep(20)
+    r.log("now %s" % json.dumps(doc.get("now")))
+    r.log("test %s" % json.dumps({k: (doc.get("test") or {}).get(k) for k in ("illiq", "hl")}))
     fails = []
     _s = importlib.util.spec_from_file_location("p8040", str(ROOT / "aws/ops/STAGED/ops_8040_chart_pro_watchlist_names_proof.py"))
     p8040 = importlib.util.module_from_spec(_s)
@@ -91,7 +104,7 @@ with report("ops_15161_dispersion_liquidity_proof") as r:
                 time.sleep(25)
             r.log("%s %s" % (name, got))
             v = json.loads(got) if got else {}
-            good = v.get("x") == 2 and v.get("rows", 0) >= 25 and v.get("first") == "US" and v.get("line", 0) >= 1 and v.get("world", 0) >= 200 and v.get("test") == 2 and not v.get("nan")
+            good = "past year" in v.get("tiles", "") and v.get("x") == 2 and v.get("rows", 0) >= 25 and v.get("first") == "US" and v.get("line", 0) >= 1 and v.get("world", 0) >= 200 and v.get("test") == 2 and not v.get("nan")
             (r.ok if good else r.fail)("%s: %s years, %s" % (name, v.get("rows"), v.get("world")))
             if not good:
                 fails.append(name)

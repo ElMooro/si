@@ -1,4 +1,4 @@
-/* jh-dispersion.js 1.1.0 - Dispersion and correlation monitor page (dispersion.html): S&P 500 members' average correlation and return
+/* jh-dispersion.js 1.1.1 - Dispersion and correlation monitor page (dispersion.html): S&P 500 members' average correlation and return
    spread every day since 1998, year by year and tested. Reads /data/dispersion.json from justhodl-dispersion (counted from the private
    Sharadar bank; statistics only). 2026-12-31. jh-reskin-skip */
 (function (root) {
@@ -15,8 +15,8 @@
     return tile("Average correlation, " + esc(dt(n.day)), f2(n.corr), "rank " + (n.corr_pct == null ? "–" : n.corr_pct) + " of 100 since 1998") +
       tile("Dispersion, one month", n.disp21 == null ? "–" : n.disp21.toFixed(1) + "%", "rank " + (n.disp_pct == null ? "–" : n.disp_pct) + " of 100") +
       tile("Spread of the day's returns", n.disp1 == null ? "–" : n.disp1.toFixed(2) + "%", "across " + (n.n || "–") + " members") +
-      tile("Illiquidity", n.illiq == null ? "–" : n.illiq.toFixed(2) + " bp", "per $1M traded; rank " + (n.illiq_pct == null ? "–" : n.illiq_pct) + " of 100") +
-      tile("Trading spread", n.hl == null ? "–" : n.hl.toFixed(1) + " bp", "estimated; rank " + (n.hl_pct == null ? "–" : n.hl_pct) + " of 100") +
+      tile("Illiquidity", n.illiq == null ? "–" : n.illiq.toFixed(2) + " bp", "per $1M traded; " + (n.illiq_x == null ? "" : n.illiq_x.toFixed(2) + "x its past year") ) +
+      tile("Trading spread", n.hl == null ? "–" : n.hl.toFixed(1) + " bp", "estimated; " + (n.hl_x == null ? "" : n.hl_x.toFixed(2) + "x its past year")) +
       tile("Reading", n.corr_pct == null ? "–" : n.corr_pct >= 80 ? "Moving as one" : n.corr_pct <= 20 ? "Each its own way" : "In between", n.disp_pct >= 80 ? "a stock picker's market" : n.disp_pct <= 20 ? "little gap between winners and losers" : "");
   }
 
@@ -66,7 +66,7 @@
     var v = "<b class='" + (c.verdict === "warned in both periods" ? "up" : "am") + "'>" + (c.verdict === "warned in both periods" ? "High correlation warned of falls in both periods." : "No edge as a warning.") + "</b> High correlation came with more falls before 2011 (" + ce.fall_hi + "% against " + ce.fall_rest + "%) but fewer since (" + cl.fall_hi + "% against " + cl.fall_rest + "%)" +
       (better ? ", and in both periods the S&P 500 did better over the next 6 months after high correlation, because it is high near the end of scares." : ".");
     var il = t.illiq || {};
-    if (il.early) v += " Illiquidity: " + (il.verdict === "warned in both periods" ? "high readings warned of falls in both periods (" + il.early.fall_hi + "% against " + il.early.fall_rest + "%, then " + il.late.fall_hi + "% against " + il.late.fall_rest + "%)." : "no edge as a warning.");
+    if (il.early) v += " Illiquidity (judged against its own past year, as trading costs have fallen for decades): " + (il.verdict === "warned in both periods" ? "high readings warned of falls in both periods (" + il.early.fall_hi + "% against " + il.early.fall_rest + "%, then " + il.late.fall_hi + "% against " + il.late.fall_rest + "%)." : "no edge as a warning.");
     return "<p class='dp-note' style='font-size:13px;color:var(--tx)'>" + v + "</p><div class='dp-scroll'>" + h + "</div>";
   }
 
