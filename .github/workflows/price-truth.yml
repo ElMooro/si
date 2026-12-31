@@ -10,7 +10,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: price-truth-${{ github.ref_name }}-${{ github.event.inputs.args }}
+  group: price-truth-${{ github.run_id }}
   cancel-in-progress: false
 jobs:
   truth:
