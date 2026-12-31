@@ -28,9 +28,10 @@ import chain_guard          # the fleet-wide trigger cap: every engine start is 
 import pb_build as B
 import pb_math as M
 import pb_universe as U
+import steady_line as SL
 
 ENGINE = "justhodl-portfolio-builder"
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/portfolio-builder.json"
 STATE = "data/portfolio-builder/_state.json"
@@ -123,11 +124,11 @@ def fmp_rows(key, sym, since, to=None):
     return sorted(rows.values())
 
 
-def rebased(old, new):
+def rebased(old, new, tol=SL.SAME):
     """True when the provider's adjusted closes for days already held have moved (a payout or split)."""
     held = dict(old)
     for d, c in new:
-        if d in held and held[d] > 0 and abs(c / held[d] - 1) > 0.002:
+        if d in held and held[d] > 0 and abs(c / held[d] - 1) > tol:
             return True
     return False
 
@@ -155,7 +156,8 @@ def bank_rows(client, key, sym, today, deadline):
         if rows:
             new = fmp_rows(key, sym, (date.fromisoformat(rows[-1][0]) - timedelta(days=14)).isoformat())
             if rebased(rows, new):
-                new, rows = whole(), []
+                joined, _ = SL.join(rows, new)       # past days keep their moves; the history is read again only when nothing overlaps
+                rows, new = (joined, []) if joined else ([], whole())
         else:
             new = whole()
     except Exception as e:  # noqa: BLE001

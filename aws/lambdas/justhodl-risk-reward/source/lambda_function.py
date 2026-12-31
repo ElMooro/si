@@ -47,9 +47,10 @@ import rr_chains as RC
 import rr_options as O
 import rr_math as M
 import rr_universe as U
+import steady_line as SL
 
 ENGINE = "justhodl-risk-reward"
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/risk-reward.json"
 SYM = "data/risk-reward/s/%s.json"
@@ -188,8 +189,8 @@ def own_rows(client, key, sym, today, deadline):
             rows = [] if new else rows
         elif rows:
             new = fmp_rows(key, sym, (date.fromisoformat(rows[-1][0]) - timedelta(days=14)).isoformat())
-            if rebased(rows, new):
-                new, rows = whole(), []
+            joined, _ = SL.join(rows, new)           # past days keep their moves; the history is read again only when nothing overlaps
+            rows, new = (joined, []) if joined else ([], whole())
         else:
             new = whole()
     except Exception:  # noqa: BLE001

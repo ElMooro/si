@@ -14,6 +14,7 @@ from datetime import date, timedelta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "source"))
+sys.path.append(os.path.join(HERE, "..", "..", "..", "shared"))
 import types  # noqa: E402
 sys.modules.setdefault("chain_guard", types.SimpleNamespace(begin=lambda e, c=None: 0))
 import lambda_function as L  # noqa: E402

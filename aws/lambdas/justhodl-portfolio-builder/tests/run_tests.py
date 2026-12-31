@@ -6,6 +6,7 @@ import random
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "source"))
+sys.path.append(os.path.join(os.path.dirname(__file__), "..", "..", "..", "shared"))
 import pb_build as B   # noqa: E402
 import pb_math as M   # noqa: E402
 import pb_universe as U   # noqa: E402

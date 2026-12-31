@@ -30,9 +30,10 @@ import urllib.parse
 import urllib.request
 
 import sa_build as B
+import steady_line as SL
 
 ENGINE = "justhodl-stat-arb"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/stat-arb.json"
 DETAIL = "data/stat-arb/p/%s.json"
@@ -151,10 +152,9 @@ def refresh(c, key, sym, today):
             rows = old
         else:
             start = (datetime.fromisoformat(old[-1][0]) - timedelta(days=20)).date().isoformat()
-            rows, full = B.merge_rows(old, prices(key, sym, start))
-            how = "topped up"
-            if full:
-                rows, how = prices(key, sym, "1990-01-01"), "re-read (re-based)"
+            new = prices(key, sym, start)
+            rows, _ = SL.join(old, new)          # a payout or split moves every earlier close by one factor: past days keep their moves
+            rows, how = ([list(r) for r in rows], "topped up") if rows else (prices(key, sym, "1990-01-01"), "re-read (no days in common)")
         if rows and rows != old:
             put_json(c, BANK % sym, {"sym": sym, "rows": rows, "updated": today}, gz=True)
         return sym, rows, how

@@ -39,9 +39,10 @@ import urllib.request
 import market_symbols as MS
 import re_build as B
 import re_universe as U
+import steady_line as SL
 
 ENGINE = "justhodl-risk-engine"
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/risk-engine.json"
 CAL = "data/risk-engine/calendar.json"
@@ -162,8 +163,12 @@ def refresh(client, key, sym, today, deadline):
             rows = [] if new else rows
         elif rows:
             new = fmp_rows(key, sym, (date.fromisoformat(rows[-1][0]) - timedelta(days=14)).isoformat())
-            if B.rebased([(r[0], r[1]) for r in rows], [(r[0], r[1]) for r in new]):
-                new, rows, note = whole(), [], "history read again (adjusted closes changed after a payout or split)"
+            if B.rebased([(r[0], r[1]) for r in rows], [(r[0], r[1]) for r in new], SL.SAME):
+                joined, by = SL.join(rows, new)      # a payout or split moved every earlier close by one factor: past days keep their moves
+                if joined:
+                    rows, new, note = joined, [], "history kept, moved by %.4f after a payout or split" % by
+                else:
+                    new, rows, note = whole(), [], "history read again (no days in common)"
         else:
             new = whole()
     except Exception as e:  # noqa: BLE001

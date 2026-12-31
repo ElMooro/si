@@ -62,9 +62,10 @@ import qt_records as QR
 import qt_timing as TM
 import qt_universe as U
 from short_rates import monthly_rates
+import steady_line as SL
 
 ENGINE = "justhodl-quant-tools"
-VERSION = "1.2.5"
+VERSION = "1.2.6"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/quant-tools.json"
 HIST = "data/quant-tools/history.json"
@@ -203,7 +204,7 @@ def fmp_rows(key, sym, since, to=None):
 
 def stock_rows(client, fkey, sym, deadline):
     """(sym, rows, note): the private bank of one stock's adjusted closes, brought up to date from FMP. A payout or split
-    changes every earlier adjusted close, so when the overlap disagrees the whole history is read again."""
+    changes every earlier adjusted close by one factor, so the held history is moved by it (steady_line)."""
     k = STOCK_BANK % urllib.parse.quote(sym, safe="")
     held = get_json(client, k) or {}
     rows = {r[0]: r[1] for r in held.get("rows") or [] if isinstance(r, list) and len(r) >= 2}
@@ -214,13 +215,13 @@ def stock_rows(client, fkey, sym, deadline):
         if rows:
             last = max(rows)
             new = fmp_rows(fkey, sym, (date.fromisoformat(last) - timedelta(days=14)).isoformat())
-            same = [d for d in new if d in rows]
-            if same and any(abs(new[d] / rows[d] - 1) > 0.002 for d in same):
-                rows, note = {}, "read again (adjusted closes changed)"
+            joined, by = SL.join(rows.items(), new.items())
+            if not joined:
+                rows, note = {}, "read again (no days in common)"
                 for a, b in FMP_WINDOWS:
                     rows.update(fmp_rows(fkey, sym, a, b))
-            else:
-                rows.update(new)
+            else:                # a payout or split moves every earlier close by one factor: past days keep their moves
+                rows, note = dict(joined), "ok" if by == 1.0 else "history kept, moved by %.4f" % by
         else:
             for a, b in FMP_WINDOWS:
                 rows.update(fmp_rows(fkey, sym, a, b))

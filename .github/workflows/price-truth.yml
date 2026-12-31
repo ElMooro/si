@@ -1,11 +1,14 @@
 # Do the system's own price stores count every payout once?  Each store's history is held against the private second bank and put right
-# (scripts/price_truth/).  Prints counts only: no licensed row, and what must be looked at closely leaves sealed.
+# (scripts/price_truth/).  Saturdays it repairs whatever a new first read of a history brought in; the old file goes to the private bucket first.
+#  Prints counts only: no licensed row, and what must be looked at closely leaves sealed.
 name: Price truth
 on:
+  schedule:
+    - cron: '20 13 * * 6'
   workflow_dispatch:
     inputs:
       args:
-        description: 'arguments of scripts/price_truth/run.py: check (default, writes nothing), mend, look ...'
+        description: 'check (writes nothing), dry (works the repair out, writes nothing), mend; then store names, if only some'
         default: check
 permissions:
   contents: read
@@ -30,4 +33,4 @@ jobs:
           aws-region: ${{ secrets.AWS_REGION }}
       - run: python3 scripts/price_truth/run.py $ARGS
         env:
-          ARGS: ${{ github.event.inputs.args || 'check' }}
+          ARGS: ${{ github.event.inputs.args || 'mend' }}

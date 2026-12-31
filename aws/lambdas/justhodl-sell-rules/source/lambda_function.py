@@ -44,9 +44,10 @@ import urllib.request
 import market_symbols as MS
 import sr_rules as R
 import sr_universe as U
+import steady_line as SL
 
 ENGINE = "justhodl-sell-rules"
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/sell-rules.json"
 SIG = "data/sell-signals.json"
@@ -211,8 +212,12 @@ def load_one(client, key, sym, today, deadline, fetch=True):
     try:
         if rows:
             new = fmp_rows(key, sym, (date.fromisoformat(rows[-1][0]) - timedelta(days=14)).isoformat())
-            if rebased(rows, new):
-                new, rows, note = whole(), [], "history read again (adjusted closes changed)"
+            if rebased(rows, new, SL.SAME):
+                joined, by = SL.join(rows, new)      # a payout or split moved every earlier close by one factor: past days keep their moves
+                if joined:
+                    rows, new, note = joined, [], "history kept, moved by %.4f" % by
+                else:
+                    new, rows, note = whole(), [], "history read again (no days in common)"
         else:
             new = whole()
     except Exception as e:  # noqa: BLE001

@@ -46,9 +46,10 @@ import pk_backtest as B
 import pk_etf as E
 import pk_signals as S
 import pk_universe as U
+import steady_line as SL
 
 ENGINE = "justhodl-asset-picker"
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/asset-picker.json"
 RECORD = "data/asset-picker/record.json"
@@ -274,14 +275,14 @@ def refresh_px(client, api, t, today, force=False, daily=False):
                 ds, v = (x.get("date") or "")[:10], x.get("adjClose")
                 if len(ds) == 10 and isinstance(v, (int, float)) and v > 0:
                     new[ds] = float(v)
-            have = dict(tail)
-            rebased = any(ds in have and abs(new[ds] / have[ds] - 1) > 0.002 for ds in new)
-            if not rebased and new:
-                have.update(new)
-                rows = sorted(have.items())
-                old = {m[0]: m for m in held["m"]}
+            rows, by = SL.join(tail, new.items()) if new else (None, None)
+            if rows:
+                # a payout or split moves every earlier close by one factor: past months keep their moves and their swing
+                old = {m[0]: [m[0], SL._short(m[1] * by), m[2]] if by != 1.0 else m for m in held["m"]}
+                running = A.month_end(rows[0][0]) if not old else A.month_end(min(new))
                 for m in monthly_from_daily(rows):
-                    old[m[0]] = m
+                    if m[0] >= running or m[0] not in old:
+                        old[m[0]] = m
                 tail = rows[-320:]
                 doc = dict(held, m=[old[k] for k in sorted(old)], tail=tail, last_day=tail[-1][0], at=today)
                 put_json(client, bkey("pm", t), doc, gz=True)
