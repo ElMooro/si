@@ -48,7 +48,7 @@ def main():
     with report("ops_19913_crypto_fees_study") as r:
         ls = json.loads(gzip.decompress(s3.get_object(Bucket=B_, Key="crypto-lab-bank/v1/binance.json.gz")["Body"].read()))
         B = K.Bank(ls)
-        doc = json.loads(s3.get_object(Bucket=B_, Key="data/crypto-fees.json")["Body"].read())
+        doc = json.loads(gzip.decompress(s3.get_object(Bucket=B_, Key="data/crypto-fees.json")["Body"].read()))
         r.log("bank coins %d days %d; doc keys %s; row %s" % (len(B.c), B.n, list(doc)[:12], json.dumps(doc["apps"][0])[:300]))
         ov = ask("https://api.llama.fi/overview/fees?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true&dataType=dailyFees")
         pr = ask("https://api.llama.fi/protocols")
