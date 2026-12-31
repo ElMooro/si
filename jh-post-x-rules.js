@@ -650,6 +650,7 @@
       "my-portfolio.html": ["stop","Financial Modeling Prep, Massive (Polygon), Yahoo Finance"],
       "narrative.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
       "new-issues.html": ["stop","Financial Modeling Prep"],
+      "new-orders.html": ["stop","CBI, OECD; ISM stand-ins"],
       "news-tape.html": ["stop","Finviz"],
       "news.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
       "nobrainers.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],

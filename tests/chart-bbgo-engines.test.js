@@ -44,6 +44,7 @@ const NAMED = {
   TRADES: '/best-trades.html', TRREC: '/best-trades.html#s-record',
   PICK: '/asset-picker.html', PICKS: '/asset-picker.html#s-stocks', PICKA: '/asset-picker.html#s-assets', REGM: '/asset-picker.html#s-regime', ETFSC: '/asset-picker.html#s-funds',
   RISKR: '/risk-reward.html', RRPK: '/risk-reward.html#s-picks', RRBD: '/risk-reward.html#s-board', RRMC: '/risk-reward.html#s-one', RROP: '/risk-reward.html#s-opt',
+  NEWORD: '/new-orders.html', ORDIND: '/new-orders.html#s-ind', ORDMAP: '/new-orders.html#s-world', ORDTIK: '/new-orders.html#s-his', ORDTST: '/new-orders.html#s-test',
   BSIGN: '/boom-signs.html', BSALL: '/boom-signs.html#s-all', METDEM: '/boom-signs.html#s-metals', ORDFR: '/boom-signs.html#s-series', BSTEST: '/boom-signs.html#s-test',
   LEADI: '/leading-indicators.html', LEADC: '/leading-indicators.html#s-clock', USLEI: '/leading-indicators.html#s-us', LEADT: '/leading-indicators.html#s-score',
   SEASON: '/season.html', SEAYR: '/season.html#s-year', SEATST: '/season.html#s-test',

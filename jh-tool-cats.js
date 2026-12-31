@@ -41,6 +41,7 @@
     model: '<rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9.5 6V3M14.5 6V3M9.5 21v-3M14.5 21v-3M6 9.5H3M6 14.5H3M21 9.5h-3M21 14.5h-3"/><path d="M8.8 14l2.2-2.6 1.7 1.6 2.6-3.4"/>',
     cycle: '<path d="M2.5 15.5C5 4.5 8.6 4.5 12 12s7 7.5 9.5-3.5"/><path d="M2.5 20.5h19" stroke-dasharray="2 2.4"/><circle cx="7.2" cy="7.1" r="1.7"/><circle cx="16.7" cy="17" r="1.7"/>',
     signs: '<path d="M4 19.500v-6M9 19.500v-10M14 19.500v-15M19.200 8.500v10.500m-2.600-2.700 2.600 2.700 2.600-2.700"/>',
+    orders: '<path d="M5.500 3.500h13v17l-2.200-1.600-2.150 1.600L12 18.900l-2.150 1.600L7.700 18.900l-2.200 1.600zM8.500 8h7M8.500 11.200h3.200"/><path d="m12 14.600 1.700 1.700 3-3.300"/>',
     lead: '<path d="M2.500 17.500C6 17.500 6.500 7 10.500 7s4 8 7.500 5.500 2-3.500 3.500-4.500"/><path d="M8 20.500c3.500 0 4-7 7-7s3.500 4.500 6.500 3" stroke-dasharray="2 2.200"/><circle cx="10.500" cy="7" r="1.700"/><path d="M10.500 5.300V2.500"/>',
     boom: '<path d="M12 2.2l1.9 5 5-2.3-2.3 5 5 1.9-5 1.9 2.3 5-5-2.3-1.9 5-1.9-5-5 2.3 2.3-5-5-1.9 5-1.9-2.3-5 5 2.3z"/><path d="M12 14.3v-4.6M10.2 11.3L12 9.5l1.8 1.8"/>',
     onoff: '<rect x="2.5" y="6.5" width="19" height="11" rx="5.5"/><circle cx="15.8" cy="12" r="2.9"/><path d="M5.8 12h4M7.8 10v4"/>',
@@ -392,6 +393,21 @@
         ["/boom-signs.html#s-signs", "Every sign, tested alone"],
         ["/industry-cycle.html", "Strong and weak industries: factories and jobs"],
         ["/port-cargo.html", "Port cargo"]] },
+    /* Khalid, 2026-12-31 18:02 UTC: "The next engine and page i want you to build is New orders. My tradingview has a list of New orders tickers
+       that you can add to my engine and page . Make sure the page has an icon in go". */
+    { id: "t-orders", label: "New orders", icon: "orders", rgb: "96,165,170", top: true,
+      tip: "What customers just ordered from factories: the US by industry, 43 countries and every ticker of your New orders lists",
+      note: "Orders show factory output about five months ahead. They didn't time the S&P 500 in the tests.",
+      links: [
+        ["/new-orders.html", "What orders say now"],
+        ["/new-orders.html#s-chart", "History since 1952, and the change on a year"],
+        ["/new-orders.html#s-ind", "US industries: orders and work in hand"],
+        ["/new-orders.html#s-world", "Around the world: map and 43 countries"],
+        ["/new-orders.html#s-his", "Your New orders tickers"],
+        ["/new-orders.html#s-test", "What orders told investors, tested"],
+        ["/forward-orders.html", "Companies by the orders they hold"],
+        ["/manufacturing.html", "US manufacturing"],
+        ["/industry-cycle.html", "Strong and weak industries"]] },
     /* Khalid, 2026-12-31 18:04 UTC: "Do the same for Leading indicators. There is also a tradinview list for that one too" (his New orders
        ask before it: "Make sure the page has an icon in go"). scripts/leading_indicators, once a day. */
     { id: "t-lead", label: "Leading indicators", icon: "lead", rgb: "178,255,89", top: true,

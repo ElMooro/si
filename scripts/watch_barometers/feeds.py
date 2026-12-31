@@ -31,12 +31,13 @@ GROWTH = re.compile(r"growth|per ?cent|rate", re.I)
 # TradingView codes the saved map matches to a different figure: broad money is not a central bank's balance sheet, the value of
 # imports is not their price, factory output is not new orders. Better blank than wrong.
 NOT_THE_SAME = {("CBBS", "FM.LBL.BMNY.CN"), ("IPRI", "TM.VAL.MRCH.XD.WD"), ("NO", "NV.IND.MANF.KD.ZG"), ("CU", "NV.IND.MANF.ZS"),
-                ("INBR", "FR.INR.LEND"), ("BR", "FR.INR.LEND"), ("GDPQQ", "NY.GDP.MKTP.KD.ZG"), ("CPR", "FR.INR.RINR"), ("FO", "BX.KLT.DINV.CD.WD")}
+                ("INBR", "FR.INR.LEND"), ("BR", "FR.INR.LEND"), ("GDPQQ", "NY.GDP.MKTP.KD.ZG"), ("CPR", "FR.INR.RINR"), ("FO", "BX.KLT.DINV.CD.WD"),
+                ("MTO", "TM.VAL.MRCH.CD.WT")}                                # machine tool orders are not a country's imports
 
 
 # and the same for answers known only by their name: code ending -> words that give the mismatch away (xxBR are bankruptcies, not a bank rate)
 WRONG_NAME = {"BR": r"interest rate|lending", "INTR": r"long-term|10-year", "INBR": r"^reserves", "BCOI": r"ease of doing", "IPRI": r"import value",
-              "LEI": r"coincident"}
+              "LEI": r"coincident", "MTO": r"merchandise imports"}
 
 
 OFFICE = ("fred", "worldbank", "eurostat", "oecd", "imf", "bis", "census", "bls", "bea", "eia", "ecb", "lib")
