@@ -825,6 +825,7 @@
       "who-buys.html": ["private","data licensed to you alone"],
       "why-cross-signal.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
       "why-now.html": ["stop","Financial Modeling Prep, Massive (Polygon), Yahoo Finance"],
+      "world-confidence.html": ["stop","Financial Modeling Prep"],
       "world-curves.html": ["stop","Financial Modeling Prep, Yahoo Finance, TradingView"],
       "world-growth.html": ["stop","Financial Modeling Prep"],
       "world-indices.html": ["stop","Financial Modeling Prep"],

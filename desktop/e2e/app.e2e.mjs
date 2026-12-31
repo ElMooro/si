@@ -2037,6 +2037,18 @@ try {
     await windowShot('19k40-jobs');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
+  // ---- world confidence monitor (Khalid, Dec 31 02:55 UTC "Keep adding all the bloomberg tools to my system . The ones missing from my system") ----
+  { const href = '/world-confidence.html';
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes('/world-confidence.html') ? x : null; }, 60000, 1000);
+    const js = "(function(){var rd=document.body.getAttribute('data-cf-ready');if(rd==='error')return JSON.stringify({pending:document.getElementById('cf-status').textContent});if(rd!=='1')return '';var f=document.querySelector('#cf-co tr[data-cf-a]');return JSON.stringify({rows:document.querySelectorAll('#cf-co tr[data-cf-a]').length,first:f?f.getAttribute('data-cf-a'):'',line:!!document.querySelector('#cf-one path[data-cf-line]'),world:document.querySelectorAll('#cf-world rect[data-cf-w]').length,test:document.querySelectorAll('#cf-test tr[data-cf-t]').length})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('the world confidence monitor draws in the app: the US first, 30+ countries, the country line, the world month by month and the test (or says its first run is still to come)', !!v && (!!v.pending || (v.first === 'USA' && v.rows >= 30 && v.line && v.world >= 200 && v.test === 2)), v || (st && st.title));
+    await sleep(1500);
+    await windowShot('19k41-world-confidence');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
 
 
   // ---- opportunity finder (Khalid, Dec 17 "build all of them", methods 1-7): the menu entry opens the page drawn, S&P 500 first ----
