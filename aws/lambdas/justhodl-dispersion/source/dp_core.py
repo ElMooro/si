@@ -1,0 +1,200 @@
+"""Pure building blocks of the stock dispersion and correlation monitor: for every trading day, over that day's S&P 500 members, how far
+apart the members' returns are (dispersion) and how closely they move together (average correlation over three months), the way
+institutional volatility and stock-picking desks watch them; and a test of whether high correlation or high dispersion came before
+S&P 500 falls. No network here."""
+from __future__ import annotations
+
+import math
+import statistics
+from collections import deque
+
+WIN = 63           # three months of trading days for the correlation
+DWIN = 21          # one month for the spread of returns
+COLS = ["day", "n", "corr", "disp21", "disp1", "ew"]
+SPLIT = "2011-01"
+AHEAD = 6          # months
+FALL = 10.0        # % fall counted
+
+
+def _sd(xs):
+    n = len(xs)
+    if n < 2:
+        return None
+    mu = sum(xs) / n
+    return math.sqrt(max(0.0, sum((x - mu) ** 2 for x in xs) / n))
+
+
+def count(day_docs, members):
+    """day_docs: [(day, {ticker: [o, h, l, c, v, closeadj, closeunadj]})] in order; members: {day: frozenset}. One row per day (COLS):
+    n members with three months of returns, corr = average pairwise correlation of their daily returns over the last 63 days (from the
+    variance of the equal-weight basket against the members' own variances), disp21 = spread (standard deviation, %) of the members'
+    returns over the last 21 days, disp1 = spread of the day's returns (%), ew = the equal-weight members' return that day (%).
+    Each stock keeps running sums over its window, so a day costs one pass over the members."""
+    prev, st, ewq, rows = {}, {}, deque(maxlen=WIN), []
+    for d, doc in day_docs:
+        if not doc:
+            rows.append([d, 0, None, None, None, None])
+            continue
+        m = members.get(d) or frozenset()
+        today = []
+        for t in m:
+            v = doc.get(t)
+            ca = v[5] if v and len(v) > 5 else None
+            if not isinstance(ca, (int, float)) or ca <= 0:
+                continue
+            p = prev.get(t)
+            prev[t] = ca
+            if p is None:
+                continue
+            r = ca / p - 1
+            if abs(r) > 0.9 or r <= -0.999:     # a split the old day file does not know yet, or a bad print
+                st.pop(t, None)
+                continue
+            lr = math.log1p(r)
+            s = st.get(t)
+            if s is None:
+                s = st[t] = [deque(), 0.0, 0.0, deque(), 0.0]      # returns, sum, sum of squares, log returns (21), their sum
+            q = s[0]
+            q.append(r)
+            s[1] += r
+            s[2] += r * r
+            if len(q) > WIN:
+                o = q.popleft()
+                s[1] -= o
+                s[2] -= o * o
+            s[3].append(lr)
+            s[4] += lr
+            if len(s[3]) > DWIN:
+                s[4] -= s[3].popleft()
+            today.append(r)
+        for t in list(prev):
+            if t not in m and t not in doc:
+                prev.pop(t, None)
+        ew = sum(today) / len(today) if today else None
+        ewq.append(ew if ew is not None else 0.0)
+        sig, month = [], []
+        for t in m:
+            s = st.get(t)
+            if not s:
+                continue
+            if len(s[0]) == WIN:
+                mu = s[1] / WIN
+                sig.append(math.sqrt(max(0.0, s[2] / WIN - mu * mu)))
+            if len(s[3]) == DWIN:
+                month.append(math.expm1(s[4]))
+        corr = None
+        if len(sig) >= 100 and len(ewq) == WIN:
+            n = len(sig)
+            s1, s2 = sum(sig), sum(x * x for x in sig)
+            sp = _sd(list(ewq))
+            den = s1 * s1 - s2
+            if den > 0 and sp is not None:
+                corr = round(max(-1.0, min(1.0, (n * n * sp * sp - s2) / den)), 4)
+        d21 = _sd(month) if len(month) >= 100 else None
+        d1 = _sd(today) if len(today) >= 100 else None
+        rows.append([d, len(sig), corr, round(100 * d21, 3) if d21 is not None else None, round(100 * d1, 3) if d1 is not None else None,
+                     round(100 * ew, 4) if ew is not None else None])
+    return rows
+
+
+def month_end(rows, col):
+    """{YYYY-MM: the last value of the month}"""
+    i = COLS.index(col)
+    out = {}
+    for r in rows:
+        if r[i] is not None:
+            out[r[0][:7]] = r[i]
+    return out
+
+
+def pct_so_far(vals_by_month):
+    """{month: 0-100 rank of the month's value among all months up to it}, from the 36th month on"""
+    out, seen = {}, []
+    for m in sorted(vals_by_month):
+        v = vals_by_month[m]
+        seen.append(v)
+        if len(seen) >= 36:
+            out[m] = round(100 * sum(1 for x in seen if x < v) / (len(seen) - 1))
+    return out
+
+
+def madd(m, n):
+    y, mo = int(m[:4]), int(m[5:7]) + n
+    while mo > 12:
+        y, mo = y + 1, mo - 12
+    while mo < 1:
+        y, mo = y - 1, mo + 12
+    return "%04d-%02d" % (y, mo)
+
+
+def warn_test(rows, spx):
+    """spx: {YYYY-MM: S&P 500 level}. For correlation and for dispersion: months in the top fifth of their own history so far against
+    the rest: how often the S&P 500 fell 10% or more below that month's level within the next 6 months, and the average 6-month move;
+    looked at before 2011, judged after."""
+    out = {}
+    for col in ("corr", "disp21"):
+        pc = pct_so_far(month_end(rows, col))
+        per = {"early": {"hi": [], "rest": []}, "late": {"hi": [], "rest": []}}
+        for m, p in pc.items():
+            if m not in spx or madd(m, AHEAD) not in spx:
+                continue
+            path = [spx.get(madd(m, k)) for k in range(1, AHEAD + 1)]
+            if any(x is None for x in path):
+                continue
+            fell = min(path) <= spx[m] * (1 - FALL / 100)
+            ret = 100 * (spx[madd(m, AHEAD)] / spx[m] - 1)
+            per["late" if m >= SPLIT else "early"]["hi" if p >= 80 else "rest"].append((fell, ret))
+        res = {}
+        for k, g in per.items():
+            if not g["hi"] or not g["rest"]:
+                continue
+            res[k] = {"n_hi": len(g["hi"]), "n_rest": len(g["rest"]),
+                      "fall_hi": round(100 * sum(f for f, _ in g["hi"]) / len(g["hi"])), "fall_rest": round(100 * sum(f for f, _ in g["rest"]) / len(g["rest"])),
+                      "ret_hi": round(statistics.fmean(r for _, r in g["hi"]), 2), "ret_rest": round(statistics.fmean(r for _, r in g["rest"]), 2)}
+        e, l = res.get("early"), res.get("late")
+        if e and l and e["fall_hi"] >= e["fall_rest"] + 5 and l["fall_hi"] >= l["fall_rest"] + 5:
+            v = "warned in both periods"
+        else:
+            v = "no edge"
+        res["verdict"] = v
+        out[col] = res
+    out["rule"] = {"top": 80, "ahead": AHEAD, "fall": FALL, "split": SPLIT}
+    return out
+
+
+def years(rows):
+    """per calendar year: average correlation and average monthly spread"""
+    by = {}
+    for r in rows:
+        if r[2] is not None:
+            by.setdefault(r[0][:4], {"c": [], "d": []})["c"].append(r[2])
+        if r[3] is not None:
+            by.setdefault(r[0][:4], {"c": [], "d": []})["d"].append(r[3])
+    return [[y, round(statistics.fmean(v["c"]), 3) if v["c"] else None, round(statistics.fmean(v["d"]), 2) if v["d"] else None] for y, v in sorted(by.items())]
+
+
+def read_line(rows, test):
+    last = next((r for r in reversed(rows) if r[2] is not None and r[3] is not None), None)
+    if not last:
+        return ""
+    pc = pct_so_far(month_end(rows, "corr"))
+    pd = pct_so_far(month_end(rows, "disp21"))
+    m = last[0][:7]
+    s = "S&P 500 stocks move together with an average correlation of %.2f over the last three months (rank %s of 100 since 1998); " % (last[2], pc.get(m, "–"))
+    s += "the spread of their monthly returns is %.1f%% (rank %s of 100). " % (last[3], pd.get(m, "–"))
+    c = (test or {}).get("corr", {})
+    s += "High correlation " + ("warned of falls in both periods." if c.get("verdict") == "warned in both periods" else "did not reliably warn of falls.")
+    return s
+
+
+def build(rows, spx, today):
+    rows = [r for r in rows if r[1]]
+    test = warn_test(rows, spx)
+    last = rows[-1] if rows else None
+    pc = pct_so_far(month_end(rows, "corr"))
+    pd = pct_so_far(month_end(rows, "disp21"))
+    return {"generated_at": today, "cols": COLS, "first": rows[0][0] if rows else None, "last": last[0] if last else None, "rows": rows,
+            "now": {"day": last[0], "n": last[1], "corr": last[2], "disp21": last[3], "disp1": last[4], "corr_pct": pc.get(last[0][:7]),
+                    "disp_pct": pd.get(last[0][:7])} if last else None,
+            "corr_pct": [[m, v] for m, v in sorted(pc.items())], "disp_pct": [[m, v] for m, v in sorted(pd.items())],
+            "years": years(rows), "test": test, "read": read_line(rows, test)}
