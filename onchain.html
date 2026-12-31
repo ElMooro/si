@@ -53,9 +53,9 @@ svg.bigc{width:100%;height:440px;display:block;margin-top:8px}
 </style></head><body><div class="wrap">
 <h1>⛓️ ON-CHAIN DESK</h1>
 <div id="ocl" data-jh-own-order></div>
-<h2 class="sec">CryptoQuant catalog (archive: CryptoQuant stopped being used on Dec 3, 2026, last data Nov 24)</h2>
+<details id="old"><summary class="sec" style="cursor:pointer">Older figures from CryptoQuant, stopped on Nov 24, 2026 (open to see them)</summary>
 <div class="sub" id="meta">Loading catalog…</div>
-<div id="app" class="load">Loading…</div>
+<div id="app" class="load">Loading…</div></details>
 <div id="modal" onclick="if(event.target.id==='modal')MC()"><div id="mbox"><span id="mx" onclick="MC()">✕</span><h3 id="mt"></h3><div id="msub" class="comp"></div><div class="tgl"><b id="tgP" class="on" onclick="MM('pct')">PERCENTILE (shared 0–100%)</b><b id="tgR" onclick="MM('raw')">RAW (own scales)</b></div><div id="mch"></div><div id="mhist"></div></div></div>
 <script src="/jh-nav-drawer.js" defer></script>
 <script src="/jh-onchain-live.js?v=20261217" defer></script>
@@ -112,7 +112,10 @@ function MM(mode){MODE=mode;document.getElementById("tgP").className=mode==="pct
 function MC(){document.getElementById("modal").classList.remove("on")}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")MC()});
 function F(q){q=(q||"").toLowerCase();document.querySelectorAll(".c[data-k]").forEach(el=>{el.style.display=!q||el.dataset.k.includes(q)?"":"none"})}
-(async()=>{
+/* the source stopped, so this part waits closed and is read only when he opens it (Khalid's crypto round, 2026-12-31) */
+document.getElementById("old").addEventListener("toggle",(ev)=>{if(ev.target.open&&!M_READ){M_READ=true;OLD()}});
+let M_READ=false;
+const OLD=(async()=>{
  const [d,S]=await Promise.all([j("data/cryptoquant-onchain.json"),j("data/cryptoquant-series.json")]);
  const app=document.getElementById("app");
  if(!d||!d.metrics){app.textContent="Feed unavailable.";return}
@@ -156,7 +159,7 @@ function F(q){q=(q||"").toLowerCase();document.querySelectorAll(".c[data-k]").fo
  }
  html+=`<div class="c" style="margin-top:16px"><div class="comp">${d.source||""} · ${d.grading||""} · ${d.plan_note||""}</div></div>`;
  app.className="";app.innerHTML=html;
-})();
+});
 </script></div>
 <script defer src="/jh-page-ai.js"></script>
 <script src="/sidebar.js" defer></script>

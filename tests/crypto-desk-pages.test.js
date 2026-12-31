@@ -44,7 +44,7 @@ test('the screener keeps its filters honest and explains every warning', () => {
   const S = require('../jh-crypto-screener.js');
   assert.ok(S.pass({ mc: 2e9, fl: [], s: 'ABC', n: 'Abc' }, { min: 1e9, clean: 1, q: 'ab' })); assert.ok(!S.pass({ mc: 2e9, fl: ['new'], s: 'ABC', n: 'Abc' }, { min: 0, clean: 1, q: '' }));
   assert.deepEqual(Object.keys(S.FL).sort(), ['crowded', 'dilution', 'down90', 'new', 'thin']);
-  assert.ok(S.V.find((v) => v.id === 'fees').w.includes('not been tested'));
+  assert.ok(S.V.find((v) => v.id === 'fees').w.includes('lost to Bitcoin in both halves'));
 });
 
 test('the second round of pages says what it reads in plain words, and never claims an edge the tests did not find', () => {

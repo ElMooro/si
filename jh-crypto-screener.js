@@ -18,7 +18,7 @@
     { id: "strong", n: "Strongest over a year", c: "p mc y1 by1 m3 m1 dd hi t200 fl", s: "y1", f: function (r) { return r.y1 != null; } },
     { id: "trend", n: "In an uptrend", c: "p mc t200 m1 m3 y1 dd vol fund fl", s: "t200", f: function (r) { return r.t200 > 0 && r.up28 && r.up91; }, w: "Above the 200-day average and up over 4 weeks and 3 months: the rules that held up best on Bitcoin. On other coins they made falls smaller far more often than they made money." },
     { id: "calm", n: "Smallest falls", c: "p mc dd vol beta y1 hi m3 fl", s: "dd", f: function (r) { return r.dd != null && r.days > 365; } },
-    { id: "fees", n: "Cheap for the fees", c: "p mc pf f30 hy y1 dil fl", s: "pf", f: function (r) { return r.pf != null && r.f30 >= 3e5; }, w: "Cheap against fees has not been tested as a reason to buy. Fees can vanish, and new coins dilute you." },
+    { id: "fees", n: "Cheap for the fees", c: "p mc pf f30 hy y1 dil fl", s: "pf", f: function (r) { return r.pf != null && r.f30 >= 3e5; }, w: "Cheap against fees was no reason to buy: such coins lost to Bitcoin in both halves of the test since 2021. Fees can vanish, and new coins dilute you." },
     { id: "bought", n: "Bought most", c: "p mc buy m1 m3 y1 fund fl", s: "buy", f: function (r) { return r.buy != null; } },
     { id: "crowd", n: "Costly to stay long", c: "p mc fund oimc m1 m3 vol fl", s: "fund", f: function (r) { return r.fund != null; } },
     { id: "down", n: "Weakest", c: "p mc y1 m3 hi dil fl", s: "y1", d: 1, f: function (r) { return r.y1 != null; } }];
