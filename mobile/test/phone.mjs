@@ -142,7 +142,7 @@ await call('share', { image: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADU
 check(/Chooser|Resolver|intentresolver/i.test(top()), "the phone's share sheet opens"); back(); await wait(1200);
 // 5. told while the app is closed
 sh(`pm grant ${APP} android.permission.POST_NOTIFICATIONS`);
-await call('alerts', { list: [{ id: 'a1', sym: 'BTC-USD', name: 'Bitcoin', op: 'up', px: 1, stock: false }, { id: 'a2', sym: 'ETH-USD', name: 'Ether', op: 'up', px: 99999999, stock: false }] });
+await call('alerts', { list: [{ id: 'a1', sym: 'BTC-USD', name: 'Bitcoin', op: 'up', px: 1, stock: false }, { id: 'a2', sym: 'ETH-USD', name: 'Ether', op: 'up', px: 99999999, stock: false }, { id: 'a3', sym: 'GC=F', name: 'Gold', op: 'up', px: 1, stock: false }, { id: 'a4', sym: 'CL=F', name: 'Oil', op: 'dn', px: 100000, stock: false }] });
 if (process.env.FRIEND) {
   const ask = (op, a) => fetch(process.env.FLOOR, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + process.env.FRIEND }, body: JSON.stringify({ op, ...a }) }).then((r) => r.json());
   const f = await ask('feed', { sort: 'new' });
@@ -152,6 +152,7 @@ sh('input keyevent 3'); await wait(1500); sh(`cmd jobscheduler run -f ${APP} 7`)
 const told = (re) => re.test(sh('dumpsys notification --noredact'));
 await until(() => told(/Bitcoin is above/), 40000, 'the price notification'); await wait(4000);
 check(!told(/Ether is above/), 'an alert that was not reached stays quiet');
+check(!!await until(() => told(/Gold is above/) && told(/Oil is below/), 30000, 'the alerts on gold and oil'), 'alerts on gold and oil go off too: a few days of a future have bars');
 if (process.env.FRIEND) check(told(/A friend was here/), 'a message on a shared chart is told while the app is closed');
 sh('cmd statusbar expand-notifications'); await wait(1800); shot('notifications'); sh('cmd statusbar collapse');
 start('-a', 'open.1', '--es', 'sym', 'BTC-USD'); await wait(5000); shot('from-notification');

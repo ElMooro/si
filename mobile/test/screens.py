@@ -430,7 +430,9 @@ def calendar(k):
     k.p.wait_for_timeout(1200)
     k.shot("release-out")
     k.p.locator(".sheet .btn.gold").tap()
-    k.p.wait_for_timeout(5000)
+    k.p.wait_for_timeout(3000)
+    k.p.wait_for_function("()=>document.querySelector('.quote .v')&&!document.querySelector('.plot .wait')", timeout=30000)      # the figures come over the air: now and then they take longer
+    k.p.wait_for_timeout(1000)
     k.shot("release-chart")
     check(k.p.locator(".plot .wait").count() == 0, "calendar: a release opens its chart")
     said = k.p.evaluate("()=>[document.querySelector('.quote .v').innerText.replace(/[^0-9.]/g,''), window.__chart.bars.slice(-1)[0].close, document.querySelector('.quote .o').innerText]")
