@@ -56,9 +56,11 @@ def steps(z, events):
     noise = median(abs(x) for x in jump)
     cuts = set()
     big = [i for i in range(1, n) if abs(jump[i]) > BIG]
-    for j, i in enumerate(big):                       # a bad print that is gone within two sessions is no change of level
+    for j, i in enumerate(big):                       # a print that is gone within two sessions is no change of level
         lo, hi = max(big[j - 1] if j else 0, i - NEAR), min(big[j + 1] if j + 1 < len(big) else n, i + NEAR)
         if i - lo >= 3 and hi - i >= 3 or (i - lo >= 3 or i < 3) and i + 2 < n and abs(L[i + 2] - L[i - 1]) > .7 * abs(jump[i]):
+            cuts.add(i)
+        elif abs(jump[i]) > 2 * BIG:                  # gone again soon, but too large to be a print: both ways are judged, so a false fall of a few days goes too
             cuts.add(i)
     for i in range(1, n):
         if z[i][0] in events and not any(j in cuts for j in range(i - 3, i + 4)):
@@ -123,7 +125,8 @@ def second_look(out):
                 if q["say"] != "own" and q["s"] * r["s"] < 0 and abs(abs(q["s"] / r["s"]) - 1) < .25 and abs((date.fromisoformat(q["d"]) - date.fromisoformat(r["d"])).days) < 400:
                     r["say"], r["why"] = "open", "same payout, another day"
                     break
-    if sum(abs(r["s"]) >= BIG and not r["ev"] for r in out) >= JUMPY and len({r["s"] > 0 for r in out if abs(r["s"]) >= BIG and not r["ev"]}) == 2:
+    loose = [r["s"] > 0 for r in out if abs(r["s"]) >= BIG and not r["ev"] and r["say"] != "own"]
+    if len(loose) >= JUMPY and len(set(loose)) == 2:
         for r in out:
             if r["say"] == "own":
                 r["say"], r["why"] = "open", "jumps about"
