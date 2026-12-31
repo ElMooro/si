@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 import run as R
 
 DOCS = ["risk-engine", "sell-rules", "sell-signals", "stat-arb", "portfolio-builder", "risk-reward", "quant-tools", "asset-picker", "best-trades", "combined-score", "pick-models", "regime-board",
-        "decision-desk", "investor-styles", "moves", "rotation-dashboard", "live-scorecard", "tool-verdicts", "debt-due", "value-bands", "proven-portfolio"]
+        "decision-desk", "investor-styles", "moves", "rotation-dashboard", "live-scorecard", "tool-verdicts", "debt-due", "value-bands", "portfolio-engine", "where-to-hide", "proven-portfolio"]
 
 
 def of(name):
@@ -52,7 +52,7 @@ def start(names, wait=1500):
         while left and time.time() - t0 < wait:
             time.sleep(8)
             for n in sorted(left):
-                if stamp("data/%s.json" % n) > t0:
+                if stamp("data/%s.json" % {"portfolio": "portfolio-engine"}.get(n, n)) > t0:
                     left.discard(n)
                     print("%-20s published after %d s" % (n, time.time() - t0), flush=True)
         if left:
