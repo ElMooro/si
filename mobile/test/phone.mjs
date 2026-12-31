@@ -212,7 +212,7 @@ await tab('Today'); await wait(3000);
 sh('cmd connectivity airplane-mode enable'); await wait(3000); sh(`am force-stop ${APP}`); await wait(800); start(); await wait(7000);
 p = await page();
 await until(() => p.evaluate(() => document.querySelectorAll('.gauge.call').length === 4 && !!document.querySelector('.next.lead')), 30000, 'Today without a signal'); await wait(3000); shot('no-signal');
-check(await p.evaluate(() => document.querySelectorAll('.usl').length >= 3 && !!document.querySelector('.line canvas') && /^\d,\d{3}\./.test(document.querySelector('.hero .v').innerText)), 'without a signal the last figures stay on screen');
+check(await p.evaluate(() => document.querySelectorAll('.ht').length >= 12 && document.querySelectorAll('.now b').length >= 15 && !!document.querySelector('.line canvas') && /^\d,\d{3}\./.test(document.querySelector('.hero .v').innerText)), 'without a signal the last figures stay on screen');
 await tab('Calendar'); await wait(2500); shot('no-signal-calendar');
 check(await p.evaluate(() => document.querySelectorAll('.rel').length > 5), 'the calendar too');
 sh('cmd connectivity airplane-mode disable'); await wait(4000);
