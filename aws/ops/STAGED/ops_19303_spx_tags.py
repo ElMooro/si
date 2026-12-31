@@ -59,7 +59,7 @@ FILES = ["jh-chart-ai-desk.js", "jh-chart-khalid.js", "jh-chart-khalid-tags.js",
 
 
 def plain(t):
-    return re.sub(r"(\?v=[\w.]+)", "", t)                                                                   # the site's build stamps ?v= itself
+    return re.sub(r"#[0-9a-fA-F]{6}\b", "#", re.sub(r"\?v=[\w.]+", "", t))                                                                   # the site's build stamps ?v= itself and restyles some colors
 
 
 with report("ops_19303_spx_tags") as r:
