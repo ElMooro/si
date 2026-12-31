@@ -1,5 +1,5 @@
 """UK factory order books in the CBI's own monthly press releases: the balance the Confederation of British Industry states in words each month
-(per cent of factories calling order books above normal less per cent calling them below).  jh-reads one page a day; the older months are in seed.json."""
+(per cent of factories calling order books above normal less per cent calling them below).  one page a day is read; the older months are in seed.json."""
 import html
 import re
 
@@ -23,18 +23,25 @@ def before(m):
 def read(page):
     """{month: balance}: the month of the release and, when it names it, the month before"""
     t = plain(page)
+    t = t[max(0, t.find("Not yet a member")):]           # the menu above the text carries dates of coming events
     d = re.search(r"\b(\d{1,2}) (%s) (20\d\d)\b" % "|".join(MN), t)
     if not d:
         return {}
     now = "%s-%02d" % (d.group(3), MN.index(d.group(2)) + 1)
-    for q in re.finditer(r"(?i)(?<!export )(?<!export and total )(?:total )?order books", t[d.end():]):
+    for q in re.finditer(r"(?i)(?<!export )(?<!export and total )(?:(?:total )?order books|total new orders were (?:above|below))", t[d.end():]):
         s = t[d.end():][q.end():q.end() + 240]
         s = re.split(r"(?i)long[- ]run average|export order|stock", s)[0]
         a = re.search(N + r"[^%]{0,14}?\bfrom " + N, s)
         if not a:
             a = re.search(r"\(" + N + r"\)[^%]{0,60}\(" + N + r" in \w+\)", s) or re.search(r"(?:to|at|of|in \w+) \(?" + N + r"\)? ?\(?from " + N, s)
+        a = a or re.search(r"^ \(" + N + r"\)[^%]{0,60}\(" + N, s)
         if a:
-            return {now: float(a.group(1)), before(now): float(a.group(2))}
+            w = re.match(r"[^)]{0,3} in (%s)" % "|".join(MN), s[a.end():])
+            old = before(now)
+            if w:                                       # the quarterly release compares with three months earlier
+                k = MN.index(w.group(1)) + 1
+                old = "%d-%02d" % (int(now[:4]) - (k > int(now[5:])), k)
+            return {now: float(a.group(1)), old: float(a.group(2))}
         a = re.search(r"in %s \(" % d.group(2) + N, s) or re.search(r"giving a balance of " + N, s)
         if a:
             return {now: float(a.group(1))}

@@ -1,18 +1,16 @@
-import sys,os,json,re,time
-sys.path[:0]=[os.getcwd()+"/scripts/boom_signs",os.getcwd()+"/scripts/new_orders",os.getcwd()+"/aws/shared"]
-import store as S
+import sys,os,json,time
+sys.path[:0]=[os.getcwd()+"/scripts/new_orders",os.getcwd()+"/scripts/boom_signs",os.getcwd()+"/aws/shared"]
+import sources as X
 O=sys.argv[1]; os.makedirs(O,exist_ok=True)
-from concurrent.futures import ThreadPoolExecutor
-U=json.load(open("lab/cbi_more.json")); L={}
-def pg(i):
-    try: h=S.web("https://www.cbi.org.uk/media-centre/?page=%d"%i,40,tries=2).decode("utf8","replace")
-    except Exception as e: return
-    for m in re.finditer(r'href="?(/media-centre/articles/[^"\s>]+)',h): L[m.group(1)]=i
-with ThreadPoolExecutor(4) as p: list(p.map(pg,[34,60,61,62,63,91,92,93,94,95,96,97,98,99,100,101,102]))
-A={}
-def art(u):
-    try: A[u]=S.web("https://www.cbi.org.uk"+u,40,tries=2).decode("utf8","replace")
-    except Exception as e: A[u]="ERR "+str(e)[:80]
-with ThreadPoolExecutor(3) as p: list(p.map(art,U))
-json.dump({"L":L,"A":A},open(O+"/m.json","w")); print({k[-40:]:v[:60] for k,v in A.items() if v[:3]=="ERR"})
-print([k for k in L if re.search("output|orders|stock|price",k)][:60])
+t=time.time(); D,st,f=X.everything(write=False)
+json.dump({"D":D,"state":st,"freq":f},open(O+"/all.json","w")); print(len(D),"series %.0f s"%(time.time()-t)); print(json.dumps(st)[:1500])
+import store as S,io,zipfile
+import numpy as np
+try:
+    z=np.load(io.BytesIO(S.s3().get_object(Bucket=X.PRIVATE,Key="watch-barometers/v1/bank.npz")["Body"].read()),allow_pickle=False)
+    d=json.loads(bytes(z["meta"]).decode()); ids=d["ids"]; tv=S.doc("data/tv-watchlists.json"); print(type(tv),list(tv)[:8] if isinstance(tv,dict) else len(tv))
+    keep={}
+    for i,s in enumerate(ids):
+        if s.split(":")[0] in("ECONOMICS","FRED") and (s.endswith(("NO","FO","NORDI","NORD","MTO","MO","CORD")) or "ORDER" in s): keep[s]={"d":[int(x) for x in z["day"][z["off"][i]:z["off"][i+1]]],"v":[float(x) for x in z["val"][z["off"][i]:z["off"][i+1]]],"m":d["m"].get(s)}
+    json.dump(keep,open(O+"/bank.json","w")); json.dump(tv,open(O+"/tv.json","w")); print(len(keep))
+except Exception as e: print("bank",str(e)[:200])
