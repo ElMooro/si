@@ -22,3 +22,4 @@ with report("ops_15146_chokepoint_after") as r:
             pass
     ok = bool(t) and t >= datetime(2026, 12, 30, 16, 50, tzinfo=timezone.utc)
     (r.ok if ok else r.fail)("chokepoint after the census fix: %s" % ok)
+# rerun 15:32
