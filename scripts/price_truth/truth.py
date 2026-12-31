@@ -94,9 +94,10 @@ def settle(g, sd):
             r["lead"], r["of"], r["mix"] = lead, len(part), one
 
 
-def monthly(m, line, events, market, sure=None):
+def monthly(m, line, events, market, sure=None, end=None):
     """the same for a store that keeps month ends only: m = [(last day of the month, close)], line = {day: second source}.  sure = {month: (verdict, size)}
-    of a store that holds the same line day by day and was judged there"""
+    of a store that holds the same line day by day and was judged there; end = the day the newest stored close is from (its month may still have been
+    running), without it the newest month is left out"""
     days = sorted(line)
     if len(m) < 6 or len(days) < 60:
         return []
@@ -106,10 +107,16 @@ def monthly(m, line, events, market, sure=None):
     pos, out, kinds = {}, [], {}
     last = {}
     for d in days:
-        last[d[:7]] = d
+        if not end or d <= end:
+            last[d[:7]] = d
+    if not end:
+        m = m[:-1]
     pts = [(a[:7], last[a[:7]], v) for a, v in m if a[:7] in last and v and v > 0]
     for i, d in enumerate(days):
         pos[d] = i
+    e = [abs(math.log(line[b[1]] / b[2]) - math.log(line[a[1]] / a[2])) for a, b in zip(pts, pts[1:])]
+    if sum(x < .006 for x in e) < .6 * len(e):
+        return "other company"
     for (_, d0, v0), (ym, d1, v1) in zip(pts, pts[1:]):
         s = math.log(line[d1] / v1) - math.log(line[d0] / v0)
         if abs(s) < SMALL or pos[d1] - pos[d0] > 24:

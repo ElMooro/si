@@ -128,7 +128,7 @@ def look(st, doc, ln, ev, market, sure):
     rows, m = lines(doc)
     if st == "pm" or not rows:
         pts = [(x[0], x[1]) for x in doc["m"]] if isinstance(doc.get("m"), list) else sorted(m.items())
-        js_ = T.monthly(pts, ln, ev, market, sure)
+        js_ = T.monthly(pts, ln, ev, market, sure, doc.get("last_day"))
         return js_, 21 * len(pts), None
     z = T.ratio(rows, ln)
     if len(z) < 60:
