@@ -16,7 +16,7 @@ from ops_report import report  # noqa: E402
 import door_browser as DOOR  # noqa: E402
 
 FN = "justhodl-dispersion"
-SINCE = datetime(2026, 12, 31, 18, 30, tzinfo=timezone.utc)
+SINCE = datetime(2026, 12, 31, 18, 15, tzinfo=timezone.utc)
 BASE = "https://justhodl.ai"
 JS = ("() => { const b = document.body.getAttribute('data-dp-ready'); if (b === 'error') return JSON.stringify({error: document.getElementById('dp-status').textContent});"
       " if (b !== '1') return null;"
