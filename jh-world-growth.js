@@ -114,7 +114,7 @@
     var v = t.verdict === "held up in both periods" ? "<b class='up'>Held up in both periods.</b> Stock markets of countries whose growth sped up the most did at least a point better over the next 6 months than those slowing the most, before and after 2016." :
       t.verdict === "the slowing third did better in both periods" ? "<b class='am'>The opposite held.</b> Markets of countries slowing the most did better in both periods: by the time a GDP figure is out, prices have already moved." :
       "<b class='am'>No edge.</b> Speeding-up growth did not come before better stock markets in both periods" + ((e.gap < 0 && l.gap < 0) ? "; if anything the slowing third did better (" + (e.gap || 0).toFixed(1) + " and " + (l.gap || 0).toFixed(1) + " points), a sign that markets move before the GDP figure is out." : ".");
-    return "<p class='wg-note' style='font-size:13px;color:var(--tx)'>" + v + "</p>" + h;
+    return "<p class='wg-note' style='font-size:13px;color:var(--tx)'>" + v + "</p>" + "<div class='wg-scroll'>" + h + "</div>";
   }
 
   function mount(win) {

@@ -83,7 +83,7 @@
     var v = t.verdict === "held up in both periods" ? "<b class='up'>Held up in both periods.</b> Falls of 10% came at least 10 points more often after a rising count than after other months, before and after 2015." :
       t.verdict === "too few rising months to judge" ? "<b class='am'>Too few months to judge.</b> The count rose fast too rarely to test it fairly." :
       "<b class='am'>No edge.</b> A rising count did not come before S&amp;P 500 falls more often than other months. Bankruptcies mostly follow a downturn: they peak after the market has already fallen, so the count tells you how deep the damage went, not what comes next.";
-    return "<p class='bk-note' style='font-size:13px;color:var(--tx)'>" + v + "</p>" + h;
+    return "<p class='bk-note' style='font-size:13px;color:var(--tx)'>" + v + "</p>" + "<div class='bk-scroll'>" + h + "</div>";
   }
 
   function mount(win) {

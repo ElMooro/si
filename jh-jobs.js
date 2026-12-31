@@ -110,7 +110,7 @@
     var rec = t.verdict === "held up in both periods" ? "<b class='up'>Recessions: held up in both periods.</b> A recession began within a year at least 15 points more often after months when fewer than half of industries were hiring, before and after 2008." :
       t.verdict === "too few narrow months to judge" ? "<b class='am'>Recessions: too few narrow months to judge.</b>" : "<b class='am'>Recessions: no edge.</b> Narrow hiring did not come before recessions clearly more often in both periods; often it came once a recession had already begun.";
     var fall = t.verdict_fall === "held up in both periods" ? " <b class='up'>Falls: held up in both periods.</b> S&amp;P 500 falls of 10% followed narrow months at least 10 points more often." : " <b class='am'>Falls: no edge</b> for S&amp;P 500 falls of 10% within a year.";
-    return "<p class='jb-note' style='font-size:13px;color:var(--tx)'>" + rec + fall + "</p>" + h;
+    return "<p class='jb-note' style='font-size:13px;color:var(--tx)'>" + rec + fall + "</p>" + "<div class='jb-scroll'>" + h + "</div>";
   }
 
   function mount(win) {

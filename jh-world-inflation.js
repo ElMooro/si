@@ -100,7 +100,7 @@
     h += "</tbody></table>";
     var v = t.verdict === "held up in both periods" ? "<b class='up'>Held up in both periods.</b> Currencies of countries with the highest real policy rates rose against the dollar by at least a point a year more than those with the lowest, before and after 2009." :
       "<b class='am'>No edge.</b> A high real policy rate did not come before a stronger currency in both periods (it needs a gap of a point or more and the highest third ahead in 55% of months). Counting the spot move only, high real rates often mark currencies already under pressure; the interest earned is left out.";
-    return "<p class='wc-note' style='font-size:13px;color:var(--tx)'>" + v + "</p>" + h;
+    return "<p class='wc-note' style='font-size:13px;color:var(--tx)'>" + v + "</p>" + "<div class='wc-scroll'>" + h + "</div>";
   }
 
   function mount(win) {
