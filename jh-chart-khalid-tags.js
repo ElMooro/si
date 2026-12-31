@@ -1,11 +1,12 @@
-/* jh-chart-khalid-tags.js 1.0.0 (2026-12-28) - marker color tags for the indicators in the Khalid menu on chart.html.
+/* jh-chart-khalid-tags.js 1.1.0 (2026-12-31) - marker color tags for the indicators in the Khalid menu on chart.html,
+   and in the S&P 500 drop box (jh-chart-spx.js) since 1.1.0; one indicator has one color, whichever menu shows it.
    Khalid, Dec 28 2026 18:23 UTC: "Add market yellow, green, orange, red color tags all in marker super bright to khalid indicators
    so i can color tag them. The ones i color tag move to the top".
 
    One color per indicator, or none. Tagged ones stand in a group of their own at the top of the menu: yellow, green, orange, red (the
    order he named them), the newest tag first inside a color. Kept in this browser (jh-khalid-tags) and at the door for all his devices
    (/_door/tags, the same store as his names). Every tag has its own date and the newer one stays, so two devices never undo each other;
-   an empty color is a tag he took off. jh-chart-khalid.js draws the menu and loads this file.
+   an empty color is a tag he took off. A menu can ask for one color ahead of the others: list("red"). jh-chart-khalid.js draws the menu and loads this file.
    jh-reskin-skip: the four colors are the point of it. */
 (function (root) {
   "use strict";
@@ -24,11 +25,12 @@
   function merge(a, b) { a = tidy(a); b = tidy(b); Object.keys(b.m).forEach(function (k) { if (!a.m[k] || b.m[k].at > a.m[k].at) a.m[k] = b.m[k]; }); return a; }
   function same(a, b) { var x = Object.keys(a.m); return x.length === Object.keys(b.m).length && x.every(function (k) { return b.m[k] && a.m[k].at === b.m[k].at && a.m[k].n === b.m[k].n; }); }
   function put(d, id, color, now) { d = tidy(d); var k = "l:" + id, was = d.m[k]; d.m[k] = { n: HEX[color] ? color : "", at: Math.max(now || Date.now(), was ? was.at + 1 : 0) }; return d; }
-  function order(d) {
+  function order(d, first) {                       // first: a color that goes ahead of the others
+    var rank = function (c) { return c === first ? -1 : RANK[c]; };
     return Object.keys(d.m).filter(function (k) { return d.m[k].n; }).map(function (k) { return { id: k.slice(2), color: d.m[k].n, at: d.m[k].at }; })
-      .sort(function (a, b) { return RANK[a.color] - RANK[b.color] || b.at - a.at || (a.id < b.id ? -1 : 1); });
+      .sort(function (a, b) { return rank(a.color) - rank(b.color) || b.at - a.at || (a.id < b.id ? -1 : 1); });
   }
-  var pure = { version: "1.0.0", KEY: KEY, COLORS: COLORS, tidy: tidy, merge: merge, same: same, put: put, order: order };
+  var pure = { version: "1.1.0", KEY: KEY, COLORS: COLORS, tidy: tidy, merge: merge, same: same, put: put, order: order };
   if (typeof module !== "undefined" && module.exports) module.exports = pure;
   if (!root.document || !root.localStorage) return;
 
@@ -86,17 +88,17 @@
   function css() {
     if (root.document.getElementById("jhkt-css")) return;
     var s = root.document.createElement("style"); s.id = "jhkt-css";
-    s.textContent = "#jhk-menu .jhkt{flex:none;background:none;border:0;padding:0 2px 0 10px;width:30px;align-self:stretch;cursor:pointer;display:flex;align-items:center}#jhk-menu .jhkt span{width:15px;height:15px;border-radius:4px;box-sizing:border-box;opacity:.5;background:conic-gradient(from 45deg,#fff200 0 25%,#2bff2b 0 50%,#ff9500 0 75%,#ff2d2d 0)}" +
-      "#jhk-menu .jhkt:hover span,#jhk-menu .jhkt[aria-expanded=true] span,#jhk-menu .jhkt.on span{opacity:1}#jhk-menu .jhkt+button.go{padding-left:6px}" +
-      "#jhk-menu .jhkt-m{color:#000!important;font-weight:600;padding:3px 7px;border-radius:3px;min-width:0}#jhk-menu .jhkt-vd{display:block;color:#868b99;font-size:11px;padding:1px 7px 0}" +
-      "#jhk-menu .jhkt-s{display:flex;gap:8px;align-items:center;padding:4px 12px 8px 36px}#jhk-menu .jhkt-c{flex:none;width:44px;height:30px;border:2px solid transparent;border-radius:5px;color:#000;font:700 15px/1 -apple-system,Segoe UI,Roboto,sans-serif;cursor:pointer;padding:0}#jhk-menu .jhkt-c:hover,#jhk-menu .jhkt-c[aria-pressed=true]{border-color:var(--fg,#fff)}" +
-      "#jhk-menu .jhkt-n{background:none;border:1px solid var(--line,#2a2e39);border-radius:5px;color:inherit;font:inherit;height:30px;padding:0 9px;cursor:pointer}" +
-      "#jhk-menu .jhkt-top{border-bottom:1px solid var(--line,#2a2e39);padding-bottom:6px;margin-bottom:2px}@media(pointer:coarse){#jhk-menu .jhkt-c,#jhk-menu .jhkt-n{height:38px}#jhk-menu .row button.go,#jhk-menu .khi-r button.go{padding-top:9px;padding-bottom:9px}}";
+    s.textContent = ":is(#jhk-menu,#jhsp-menu) .jhkt{flex:none;background:none;border:0;padding:0 2px 0 10px;width:30px;align-self:stretch;cursor:pointer;display:flex;align-items:center}:is(#jhk-menu,#jhsp-menu) .jhkt span{width:15px;height:15px;border-radius:4px;box-sizing:border-box;opacity:.5;background:conic-gradient(from 45deg,#fff200 0 25%,#2bff2b 0 50%,#ff9500 0 75%,#ff2d2d 0)}" +
+      ":is(#jhk-menu,#jhsp-menu) .jhkt:hover span,:is(#jhk-menu,#jhsp-menu) .jhkt[aria-expanded=true] span,:is(#jhk-menu,#jhsp-menu) .jhkt.on span{opacity:1}:is(#jhk-menu,#jhsp-menu) .jhkt+button.go{padding-left:6px}" +
+      ":is(#jhk-menu,#jhsp-menu) .jhkt-m{color:#000!important;font-weight:600;padding:3px 7px;border-radius:3px;min-width:0}:is(#jhk-menu,#jhsp-menu) .jhkt-vd{display:block;color:#868b99;font-size:11px;padding:1px 7px 0}" +
+      ":is(#jhk-menu,#jhsp-menu) .jhkt-s{display:flex;gap:8px;align-items:center;padding:4px 12px 8px 36px}:is(#jhk-menu,#jhsp-menu) .jhkt-c{flex:none;width:44px;height:30px;border:2px solid transparent;border-radius:5px;color:#000;font:700 15px/1 -apple-system,Segoe UI,Roboto,sans-serif;cursor:pointer;padding:0}:is(#jhk-menu,#jhsp-menu) .jhkt-c:hover,:is(#jhk-menu,#jhsp-menu) .jhkt-c[aria-pressed=true]{border-color:var(--fg,#fff)}" +
+      ":is(#jhk-menu,#jhsp-menu) .jhkt-n{background:none;border:1px solid var(--line,#2a2e39);border-radius:5px;color:inherit;font:inherit;height:30px;padding:0 9px;cursor:pointer}" +
+      ":is(#jhk-menu,#jhsp-menu) .jhkt-top{border-bottom:1px solid var(--line,#2a2e39);padding-bottom:6px;margin-bottom:2px}@media(pointer:coarse){:is(#jhk-menu,#jhsp-menu) .jhkt-c,:is(#jhk-menu,#jhsp-menu) .jhkt-n{height:38px}#jhk-menu .row button.go,#jhk-menu .khi-r button.go{padding-top:9px;padding-bottom:9px}}";
     (root.document.head || root.document.documentElement).appendChild(s);
   }
   root.addEventListener("storage", function (e) { if (e.key === KEY) { read(); tell(); } });
   root.document.addEventListener("visibilitychange", function () { if (!root.document.hidden) pull(); });
-  root.JHKhalidTags = { version: pure.version, COLORS: COLORS, get: get, set: set, list: function () { return order(read()); }, button: button, strip: strip, mark: mark, press: press, css: css, pull: pull, shut: function () { open = ""; }, on: function (f) { heard.push(f); }, pure: pure };
+  root.JHKhalidTags = { version: pure.version, COLORS: COLORS, get: get, set: set, list: function (first) { return order(read(), first); }, button: button, strip: strip, mark: mark, press: press, css: css, pull: pull, shut: function () { open = ""; }, on: function (f) { heard.push(f); }, pure: pure };
   if (root.jhKhalid && root.jhKhalid.paint) root.jhKhalid.paint();
   setTimeout(function () { pull(true); }, 1500);
 })(typeof window !== "undefined" ? window : globalThis);

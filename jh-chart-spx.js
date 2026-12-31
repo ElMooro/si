@@ -1,4 +1,4 @@
-/* jh-chart-spx.js 1.1.0 (2026-12-30) - the "S&P 500" drop box on chart.html's top bar, and the windows it opens.
+/* jh-chart-spx.js 1.2.0 (2026-12-31) - the "S&P 500" drop box on chart.html's top bar, and the windows it opens.
    Khalid, Dec 30 2026 15:23 UTC: "I like the sp500 earnings breadth and growth indictator on my chart add more sp 500 indicator to my
    chart under a drop box sp500 also add ccc semi worst indicator there and financial conditions indicator and us treasuries total fails
    to deliver and fails to receive and any n plumbing and risk indicator there".
@@ -9,6 +9,10 @@
    important metrics like that": the index as one company (data/sp500-money.json, by week since 1998 over the members of each day, reports
    as first filed), Shiller's file since 1871, the Fed's market value of US companies, and how high or low the members stand
    (data/sp500-levels.json, daily since 1998). Both documents: aws/shared/sharadar_index.py. Groups open and close, and there is a search.
+
+   1.2.0, his Dec 31 2026 00:33 UTC words: "Now add color tag to sp500 with ref tagged indicators moved to top" (read as red): the marker
+   color tags of the Khalid menu (jh-chart-khalid-tags.js, one store for both menus, kept for all his devices). Tagged ones leave their
+   group and stand at the very top: red first, then yellow, green, orange as in the Khalid menu, the newest first inside a color.
 
    One button, right beside Indicators: groups of rows, each row with today's reading and its change from a year ago, one press switches its
    window on or off, the i says what it is, where it comes from, how far back it goes and what the S&P 500 did after its worst readings.
@@ -22,7 +26,7 @@
    jh-reskin-skip: red means stressed here and the colors follow the page's own variables otherwise. */
 (function () {
   "use strict";
-  var VERSION = "1.1.0", PROXY = "https://justhodl-data-proxy.raafouis.workers.dev", DAY = 86400;
+  var VERSION = "1.2.0", PROXY = "https://justhodl-data-proxy.raafouis.workers.dev", DAY = 86400;
   var RED = "#ef5350", GREEN = "#26a69a", AMBER = "#f0b429", BLUE = "#42a5f5", CYAN = "#4fc3f7", GREY = "#868b99", GUIDE = "rgba(150,150,150,.5)";
   var W = typeof window !== "undefined" ? window : null, D = W ? W.document : null;
   /* [share of days followed by a 10% fall, the usual share, separate times, first year tested, right order of 100] */
@@ -337,6 +341,8 @@
       "#jhsp-menu .row{display:flex;align-items:center}#jhsp-menu .row button.go{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto 74px;gap:8px;align-items:center;text-align:left;background:none;border:0;color:inherit;padding:6px 0 6px 12px;cursor:pointer;font:inherit;line-height:1.25}" +
       "#jhsp-menu .row button.go:hover{background:var(--hover,#2a2e39)}#jhsp-menu .row button.go.on .nm{color:" + CYAN + "}#jhsp-menu .v,#jhsp-menu .y{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}#jhsp-menu .y,#jhsp-menu .op{color:" + GREY + ";font-size:12px}#jhsp-menu .v.hot{color:" + RED + ";font-weight:600}" +
       "#jhsp-menu .nfo{background:none;border:0;color:" + AMBER + ";cursor:pointer;width:36px;padding:6px 0;font:italic 14px Georgia,serif}#jhsp-menu .foot{padding:8px 12px 4px;color:" + GREY + ";font-size:11.5px;line-height:1.45;border-top:1px solid var(--line,#2a2e39);margin-top:6px}" +
+      "#jhsp-menu .row .jhkt+button.go{padding-left:6px}#jhsp-menu .nm .jhkt-m{-webkit-box-decoration-break:clone;box-decoration-break:clone;line-height:1.6}#jhsp-menu .lab.tl{border-top:0;cursor:default}#jhsp-menu .lab.tl:hover{background:none}#jhsp-menu .jhkt-top+.lab{border-top:0}" +
+      "@media(max-width:480px){#jhsp-menu .row button.go{grid-template-columns:minmax(0,1fr) fit-content(86px) 58px}#jhsp-menu .v{white-space:normal}#jhsp-menu .nfo{width:30px}}" +
       "#jhsp-menu .off{background:none;border:1px solid var(--line,#2a2e39);border-radius:4px;color:inherit;font:inherit;font-size:12px;padding:4px 10px;cursor:pointer;margin:6px 0 2px 12px}" +
       "#jhsp-card{position:fixed;z-index:100001;right:16px;top:64px;width:min(400px,calc(100vw - 16px));max-height:calc(100vh - 90px);overflow:auto;box-sizing:border-box;background:var(--bg2,#1e222d);color:var(--fg,#d1d4dc);border:1px solid var(--line,#2a2e39);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.45);padding:14px 16px;font:13px/1.5 -apple-system,Segoe UI,Roboto,sans-serif}" +
       "#jhsp-card .t{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600}#jhsp-card .x{background:none;border:0;color:inherit;font-size:22px;line-height:1;cursor:pointer;padding:2px 8px}#jhsp-card .big{font-size:24px;font-weight:600;margin:4px 0 0}#jhsp-card .big.hot{color:" + RED + "}#jhsp-card p{margin:6px 0}#jhsp-card .q{color:" + GREY + "}" +
@@ -344,24 +350,33 @@
     (D.head || D.documentElement).appendChild(s);
   }
   function isOn(id) { try { return !!(W.jhIndicatorOn && W.jhIndicatorOn(id)); } catch (e) { return false; } }
-  function rowHtml(id) {
-    var f = def(id), o = data(id), on = isOn(id), bad = (f.need || []).some(function (k) { return FAIL[k]; });
+  /* the color tags of the Khalid menu (jh-chart-khalid-tags.js), the same ones here; red ahead of the others: Khalid, Dec 31 2026 00:33 UTC */
+  var HEARD = false;
+  function tags() { var T = W && W.JHKhalidTags; if (T && !HEARD && T.on) { HEARD = true; T.on(paint); } return T || null; }
+  function rowHtml(id, top) {
+    var T = tags(), f = def(id), o = data(id), on = isOn(id), bad = (f.need || []).some(function (k) { return FAIL[k]; });
     var v = o ? brief(f, o) : f.need ? (bad ? "not read" : "…") : "<span class=op>open</span>";
-    return "<div class=row><button type=button class='go" + (on ? " on" : "") + "' data-id='" + id + "' aria-pressed=" + on + (f.what || o ? " title='" + esc(tip(id)) + "'" : "") + "><span class=nm>" + (on ? "✓ " : "") + esc(f.n) + "</span><span class='v" + (hot(o, f) ? " hot" : "") + "'>" + v + "</span><span class=y>" +
-      (o ? change(f, o).replace(" pts", "") : "") + "</span></button>" + (f.what ? "<button type=button class=nfo data-nfo='" + id + "' aria-label='What is " + esc(f.n) + "'>i</button>" : "<span class=nfo></span>") + "</div>";
+    return "<div class=row data-row='" + id + "'>" + (T ? T.button(id, f.n) : "") + "<button type=button class='go" + (on ? " on" : "") + "' data-id='" + id + "' aria-pressed=" + on + (f.what || o ? " title='" + esc(tip(id)) + "'" : "") + "><span class=nm>" + (top === true && T ? "<span" + T.mark(id) + ">" : "") + (on ? "✓ " : "") + esc(f.n) + (top === true && T ? "</span>" : "") + "</span><span class='v" + (hot(o, f) ? " hot" : "") + "'>" + v + "</span><span class=y>" +
+      (o ? change(f, o).replace(" pts", "") : "") + "</span></button>" + (f.what ? "<button type=button class=nfo data-nfo='" + id + "' aria-label='What is " + esc(f.n) + "'>i</button>" : "<span class=nfo></span>") + "</div>" + (T ? T.strip(id, f.n) : "");
   }
   var OPEN = null, FIND = "", KEEP = "jh-spx-open";
   function opened() { if (!OPEN) { try { OPEN = JSON.parse(W.localStorage.getItem(KEEP) || "null"); } catch (e) {} if (!Array.isArray(OPEN)) OPEN = []; } return OPEN; }
   function flip(name) { var o = opened(), i = o.indexOf(name); if (i >= 0) o.splice(i, 1); else o.push(name); try { W.localStorage.setItem(KEEP, JSON.stringify(o)); } catch (e) {} }
   function menuHtml() {
-    var some = GROUPS.some(function (g) { return g[1].some(isOn); }), q = FIND.trim().toLowerCase(), any = 0;
+    var some = GROUPS.some(function (g) { return g[1].some(isOn); }), q = FIND.trim().toLowerCase(), any = 0, T = tags(), home = {}, up = {}, top = "";
+    var fits = function (id, g) { return !q || (def(id).n + " " + g + " " + (def(id).what || "")).toLowerCase().indexOf(q) >= 0; };
+    if (T) {
+      T.css(); GROUPS.forEach(function (g) { g[1].forEach(function (id) { home[id] = g[0]; }); });
+      T.list("red").forEach(function (x) { if (!home[x.id]) return; up[x.id] = 1; if (fits(x.id, home[x.id])) { top += rowHtml(x.id, true); any++; } });
+      if (top) top = "<div class=jhkt-top><div class='lab tl'><span class=gn>Your color tags</span><span class=gy>vs a year ago</span></div>" + top + "</div>";
+    }
     var body = GROUPS.map(function (g) {
-      var ids = g[1].filter(function (id) { return !q || (def(id).n + " " + g[0] + " " + (def(id).what || "")).toLowerCase().indexOf(q) >= 0; }); if (!ids.length) return ""; any++;
-      var on = g[1].filter(isOn).length, red = g[1].filter(function (id) { var o = data(id); return hot(o, def(id)); }).length, sh = !!q || opened().indexOf(g[0]) >= 0;
-      return "<button type=button class='lab' data-group='" + esc(g[0]) + "' aria-expanded=" + sh + "><span class=gn>" + (sh ? "▾ " : "▸ ") + esc(g[0]) + "</span><span class=gi>" + g[1].length + (on ? ", " + on + " on" : "") + (red ? ", <b>" + red + " in red</b>" : "") + "</span><span class=gy>" + (sh ? "vs a year ago" : "") + "</span></button><div class='grp" + (sh ? "" : " shut") + "'>" + ids.map(rowHtml).join("") + "</div>";
+      var all = g[1].filter(function (id) { return !up[id]; }), ids = all.filter(function (id) { return fits(id, g[0]); }); if (!ids.length) return ""; any++;
+      var on = all.filter(isOn).length, red = all.filter(function (id) { var o = data(id); return hot(o, def(id)); }).length, sh = !!q || opened().indexOf(g[0]) >= 0;
+      return "<button type=button class='lab' data-group='" + esc(g[0]) + "' aria-expanded=" + sh + "><span class=gn>" + (sh ? "▾ " : "▸ ") + esc(g[0]) + "</span><span class=gi>" + all.length + (on ? ", " + on + " on" : "") + (red ? ", <b>" + red + " in red</b>" : "") + "</span><span class=gy>" + (sh ? "vs a year ago" : "") + "</span></button><div class='grp" + (sh ? "" : " shut") + "'>" + ids.map(function (id) { return rowHtml(id); }).join("") + "</div>";
     }).join("");
-    return body + (any ? "" : "<div class=foot>Nothing here goes by that name.</div>") + (some ? "<button type=button class=off>Turn these off</button>" : "") +
-      "<div class=foot>Red: in the most stressed fifth of its own past. The right column is the change from a year ago. Tested since 1996, none of these reliably calls S&amp;P 500 falls on its own; press an i for its record.</div>";
+    return top + body + (any ? "" : "<div class=foot>Nothing here goes by that name.</div>") + (some ? "<button type=button class=off>Turn these off</button>" : "") +
+      "<div class=foot>Red numbers: in the most stressed fifth of its own past. The right column is the change from a year ago. Tested since 1996, none of these reliably calls S&amp;P 500 falls on its own; press an i for its record.</div>";
   }
   function paint() { if (!menu || !menu.classList.contains("on")) return; var b = menu.querySelector(".body"), y = b.scrollTop; b.innerHTML = menuHtml(); b.scrollTop = y; }
   function fill() {                                // today's readings, one document after the other so the chart keeps its own pace
@@ -370,7 +385,7 @@
     lane(); lane(); lane();
   }
   function place() { if (!btn || !menu) return; var r = btn.getBoundingClientRect(), w = menu.offsetWidth || 440; menu.style.left = Math.max(8, Math.min(r.left, W.innerWidth - w - 8)) + "px"; menu.style.top = Math.max(8, r.bottom + 4) + "px"; menu.style.maxHeight = Math.max(240, W.innerHeight - r.bottom - 16) + "px"; }
-  function shutMenu() { if (menu) menu.classList.remove("on"); if (btn) btn.setAttribute("aria-expanded", "false"); }
+  function shutMenu() { if (menu) menu.classList.remove("on"); if (tags()) tags().shut(); if (btn) btn.setAttribute("aria-expanded", "false"); }
   function open() {
     css();
     if (!menu) {
@@ -378,6 +393,14 @@
       menu.querySelector("input").addEventListener("input", function () { FIND = this.value; menu.querySelector(".body").scrollTop = 0; paint(); });
       menu.addEventListener("click", function (e) {
         e.stopPropagation(); var q = e.target.closest ? function (s) { return e.target.closest(s); } : function () { return null; };
+        var T = tags(), p = T ? T.press(e.target) : "";
+        if (p) {
+          paint();
+          var row = menu.querySelector("[data-row='" + p.id + "']"), next = row && row.nextElementSibling, see = !p.moved && next && next.classList.contains("jhkt-s") ? next : row;
+          if (see && see.scrollIntoView) see.scrollIntoView({ block: "nearest" });
+          var dot = row && row.querySelector(".jhkt"); if (dot && dot.focus) dot.focus({ preventScroll: true });
+          return;
+        }
         var i = q("[data-nfo]"); if (i) return card(i.getAttribute("data-nfo"));
         var g = q("[data-group]"); if (g) { flip(g.getAttribute("data-group")); return paint(); }
         if (q(".off")) { GROUPS.forEach(function (g) { g[1].forEach(function (id) { if (isOn(id)) W.jhToggleIndicator(id, false); }); }); return paint(); }
@@ -386,6 +409,7 @@
     }
     var m = D.getElementById("menu"); if (m) m.className = "menu";
     ["jhk-menu", "jhv-menu"].forEach(function (x) { var n = D.getElementById(x); if (n) n.classList.remove("on"); });
+    if (tags()) { tags().shut(); tags().pull(); }        // a tag set on another device
     menu.classList.add("on"); btn.setAttribute("aria-expanded", "true"); paint(); place(); fill();
   }
   function shut() { var c = D && D.getElementById("jhsp-card"); if (c) c.parentNode.removeChild(c); }

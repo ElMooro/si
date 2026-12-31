@@ -614,6 +614,10 @@ try {
     const bx = box ? JSON.parse(box) : null;
     check('S&P 500 drop box lists its groups with today\'s readings', !!bx && bx.groups >= 8 && bx.rows >= 70 && bx.unread === 0, bx);
     await windowShot('01k7-spx-box');
+    // color tags, red on top (Khalid, 2026-12-31 00:33 UTC); his own tags are put back at once
+    const spTag = await until(() => chartJs("(function(){var T=window.JHKhalidTags,m=document.getElementById('jhsp-menu');if(!T||!m||!m.classList.contains('on')||!m.querySelector('[data-ktag=spcape]'))return '';var a=T.get('spcape'),b=T.get('spccc');T.set('spcape','yellow');T.set('spccc','red');var t=[].map.call(m.querySelectorAll('.jhkt-top .row'),function(x){return x.dataset.row}),c=m.querySelector(\".jhkt-top [data-row='spccc'] .jhkt-m\"),o={red:t.indexOf('spccc'),yellow:t.indexOf('spcape'),color:c?getComputedStyle(c).backgroundColor:'',buttons:m.querySelectorAll('[data-ktag]').length};T.set('spcape',a);T.set('spccc',b);return JSON.stringify(o)})()"), 30000, 1000);
+    const st = spTag ? JSON.parse(spTag) : null;
+    check('S&P 500 drop box: a red tagged indicator moves to the top, ahead of a yellow one', !!st && st.red === 0 && st.yellow > st.red && st.color === 'rgb(255, 45, 45)' && st.buttons >= 70, st);
     const drawn = await until(() => chartJs("(function(){if(window.JHSpx)window.JHSpx.close();var ids=['spccc','spni','spcape','spfail','spath'];ids.forEach(function(id){if(!window.jhIndicatorOn(id))window.jhToggleIndicator(id,true)});var v=ids.map(function(id){var x=document.querySelector(\".osc[data-oid='\"+id+\"'] .osc-v\");return x?x.textContent:''});return /%/.test(v[0])&&/\\$\\d/.test(v[1])&&/\\dx/.test(v[2])&&/\\$\\d/.test(v[3])&&/stock/.test(v[4])?JSON.stringify(v):''})()"), 90000, 1500);
     check('CCC yield to worst, total profits, Shiller P/E, Treasury fails and all-time highs draw in the app', !!drawn, drawn);
     await sleep(2000);

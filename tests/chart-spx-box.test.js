@@ -130,3 +130,33 @@ test('the chart loads the box, the Indicators list opens it, and the edit is the
   assert.strictEqual(sha(eng), L.after);
   assert.strictEqual(sha(ledger.peelSpxBox(eng, 'jh-chart-engine.js')), L.before);
 });
+
+// Khalid, Dec 31 2026 00:33 UTC: "Now add color tag to sp500 with ref tagged indicators moved to top"
+test('color tags: red tagged ones stand on top of the drop box, then yellow, green, orange, and each goes back when its tag is off', () => {
+  const vm = require('node:vm'), store = {}, nodes = {}, heard = {};
+  const el = () => { const n = { style: {}, kids: {}, setAttribute() {}, appendChild() {}, insertBefore() {}, addEventListener(k, f) { n['on_' + k] = f; }, classList: { s: new Set(), add(x) { this.s.add(x); }, remove(x) { this.s.delete(x); }, contains(x) { return this.s.has(x); } },
+    querySelector(q) { return n.id === 'jhsp-menu' && /^(input|\.body)$/.test(q) ? (n.kids[q] = n.kids[q] || el()) : null; }, querySelectorAll() { return []; }, getBoundingClientRect() { return { left: 0, bottom: 0 }; }, contains() { return true; } }; return n; };
+  const bar = el(); nodes.tfbar = bar; bar.appendChild = (n) => { nodes[n.id] = n; };
+  const doc = { readyState: 'loading', hidden: false, head: el(), body: el(), documentElement: el(), addEventListener(k, f) { (heard[k] = heard[k] || []).push(f); }, getElementById: (i) => nodes[i] || null, createElement: el, querySelector: () => null };
+  doc.body.appendChild = (n) => { nodes[n.id] = n; };
+  const win = { document: doc, innerWidth: 400, innerHeight: 800, addEventListener() {}, localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } }, jhIndicatorOn: () => false };
+  const run = (f) => vm.runInNewContext(read(f), { window: win, setInterval() {}, setTimeout() {}, clearTimeout() {}, fetch: () => new Promise(() => {}), Promise, Date, JSON, Math, console });
+  run('jh-chart-spx.js'); heard.DOMContentLoaded.forEach((f) => f());
+  const html = () => { win.JHSpx.open(); return nodes['jhsp-menu'].kids['.body'].innerHTML; };
+  const rows = (h) => [...h.matchAll(/data-row='([^']+)'/g)].map((x) => x[1]), groups = (h) => [...h.matchAll(/data-group='([^']+)'/g)].map((x) => x[1]);
+  assert.ok(!html().includes('data-ktag'), 'without the tags file the box still opens');
+  run('jh-chart-khalid-tags.js');
+  const all = win.JHSpx.groups.flatMap((g) => g[1]), T = win.JHKhalidTags, plain = html();
+  assert.deepEqual(rows(plain), [...all]);
+  assert.strictEqual((plain.match(/data-ktag=/g) || []).length, all.length, 'every row has its tag button');
+  assert.ok(!plain.includes('Your color tags'));
+  T.set('kh-three', 'red'); T.set('spcape', 'yellow'); T.set('spab', 'orange'); T.set('xeps', 'green'); T.set('spccc', 'red'); T.set('spfail', 'red');
+  const h = html();
+  assert.deepEqual(rows(h).slice(0, 5), ['spfail', 'spccc', 'spcape', 'xeps', 'spab']);            // the Khalid menu's own tag stays in the Khalid menu
+  assert.deepEqual(rows(h).slice().sort(), [...all].sort(), 'none twice, none lost');
+  assert.ok(h.indexOf('Your color tags') < h.indexOf('data-group') && /#ff2d2d/.test(h));
+  assert.deepEqual(groups(h), groups(plain).filter((g) => g !== 'US Treasury fails'));             // its only indicator stands on top
+  ['spcape', 'spab', 'xeps', 'spccc', 'spfail'].forEach((id) => T.set(id, ''));
+  assert.deepEqual(rows(html()), [...all]);
+  assert.deepEqual(T.list().map((x) => x.id), ['kh-three']);
+});

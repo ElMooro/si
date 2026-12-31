@@ -19,6 +19,7 @@ test('tagged ones stand by color, the newest first inside a color; a removed tag
   let d = T.tidy(null);
   d = T.put(d, 'kh-a', 'red', 10); d = T.put(d, 'kh-b', 'yellow', 20); d = T.put(d, 'rsi', 'yellow', 30); d = T.put(d, 'kh-c', 'green', 40);
   assert.deepEqual(T.order(d).map((x) => x.id), ['rsi', 'kh-b', 'kh-c', 'kh-a']);
+  assert.deepEqual(T.order(d, 'red').map((x) => x.id), ['kh-a', 'rsi', 'kh-b', 'kh-c']);          // the S&P 500 drop box: red ahead of the rest
   d = T.put(d, 'rsi', '', 50);
   assert.deepEqual(T.order(d).map((x) => x.id), ['kh-b', 'kh-c', 'kh-a']);
   assert.equal(T.put(d, 'rsi', 'red', 1).m['l:rsi'].at, 51);                        // a slow clock never loses to an older tag
