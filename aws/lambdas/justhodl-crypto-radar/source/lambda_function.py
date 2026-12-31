@@ -14,7 +14,7 @@ event {"dry": true} writes nothing and returns the documents; {"only": ["traders
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 import gzip
 import json
 import os
@@ -31,7 +31,7 @@ ENGINE, VERSION = "justhodl-crypto-radar", "1.0.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 KEYS = {k: "data/crypto-%s.json" % k for k in ("traders", "chains", "exchanges", "buzz", "stocks", "tools")}
 CREDIT = {"traders": "Hyperliquid public market data.", "chains": "DefiLlama (defillama.com).", "exchanges": "DefiLlama (defillama.com), from wallets the exchanges publish; volumes: CoinGecko.",
-          "buzz": "Mentions: ApeWisdom. Searches: CoinGecko. Code: GitHub's public counts.", "stocks": "The system's own daily closes; Bitcoin: Coin Metrics community data.", "tools": "Coin Metrics community data, the system's own histories, CME futures from Yahoo Finance."}
+          "buzz": "Mentions: ApeWisdom. Searches: CoinGecko. Code: GitHub's public counts.", "stocks": "Daily closes: Yahoo Finance, checked against the system's own; Bitcoin: Coin Metrics community data.", "tools": "Coin Metrics community data, the system's own histories, CME futures from Yahoo Finance."}
 UA = {"User-Agent": "research-client/1.0", "Accept-Encoding": "gzip"}
 LL, HL, CG = "https://api.llama.fi/", "https://api.hyperliquid.xyz/info", "https://api.coingecko.com/api/v3/"
 NC = "excludeTotalDataChart=%s&excludeTotalDataChartBreakdown=true"
@@ -189,9 +189,20 @@ def do_buzz(cx):
 def do_stocks(cx):
     px = {}
     for t in ["SPY"] + [x[0] for x in B.STOCKS]:
-        b = PB.closes(t, 2100, False)
-        if b:
-            px[t] = dict(b)
+        y = soft(cx["notes"], t, "https://query1.finance.yahoo.com/v8/finance/chart/%s?period1=1514764800&period2=%d&interval=1d" % (t, time.time()), None, 2, 20)
+        try:
+            y = y["chart"]["result"][0]
+            old = {datetime.fromtimestamp(a, timezone.utc).date().isoformat(): c for a, c in zip(y["timestamp"], y["indicators"]["adjclose"][0]["adjclose"]) if c}
+        except (TypeError, KeyError, IndexError):
+            old = {}
+        own = dict(PB.closes(t, 2100, False))
+        same = [d for d in sorted(own)[-30:] if d in old]
+        if old and same and max(abs(old[d] / own[d] - 1) for d in same[-5:]) > .03:   # two sources that disagree: the system's own, which is shorter
+            cx["notes"].append("%s: two price sources disagree, the shorter one is used" % t)
+            old = {}
+        if old or own:
+            px[t] = old or own
+        time.sleep(.15)
     if len(px) < 15:
         raise RuntimeError("only %d stocks have prices" % len(px))
     return B.stocks(px, cx["btc"], None, cx["days"])
@@ -209,8 +220,7 @@ def do_tools(cx):
     if y:
         r = y["chart"]["result"][0]
         q = r["indicators"]["quote"][0]
-        off = r["meta"].get("gmtoffset") or -21600
-        bars = [((datetime.fromtimestamp(t, timezone.utc) + timedelta(seconds=off)).date().isoformat(), *v) for t, *v in zip(r["timestamp"], q["open"], q["high"], q["low"], q["close"]) if all(v)]
+        bars = [(datetime.fromtimestamp(t, timezone.utc).date().isoformat(), *v) for t, *v in zip(r["timestamp"], q["open"], q["high"], q["low"], q["close"]) if all(v)]
         out["gaps"] = B.gaps(sorted(set(bars)), cx["btc"], cx["days"])
     return out
 

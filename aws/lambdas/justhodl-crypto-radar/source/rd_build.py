@@ -112,7 +112,7 @@ def traders(T, states, meta, board, own, day):
     P.sort(key=lambda q: -q["usd"])
     def slim(q):
         return {"who": q["who"], "coin": q["coin"], "side": "long" if q["side"] > 0 else "short", "usd": round(q["usd"]), "entry": r3(q["entry"], 5), "liq": r3(q["liq"], 5), "away": round(q["liq"] / px[q["coin"]] - 1, 3) if q["liq"] else None, "lev": q["lev"], "pnl": round(q["pnl"] or 0), "best": q["best"], "ever": round(q["all"])}
-    M = sorted(T, key=lambda t: -t["m"])[:25]
+    M = sorted((t for t in T if t["vlm"] > 1e6), key=lambda t: -t["m"])[:25]   # traders, not the exchange's own fund or people who only hold its coin
     return {"as_of": day, "now": now, "coins": coins[:60], "liq": liq, "big": [slim(q) for q in P[:80]], "month": [{"who": short(t["a"]), "m": round(t["m"]), "mr": round(t["mr"], 3), "ever": round(t["all"]), "v": round(t["v"]), "vlm": round(t["vlm"])} for t in M], "keep": {k: keep[k] for k in sorted(keep)[-1500:]}}
 
 
@@ -145,7 +145,7 @@ def chains(raw, ps, days, market):
         h = line(raw["by"][n], days) if raw["by"].get(n) else None
         m = market.get("sym:" + (c.get("tokenSymbol") or "?"))
         dx, fe = raw["dexby"].get(n), raw["feeby"].get(n)
-        rows.append({"id": n, "sym": c.get("tokenSymbol"), "tvl": round(f(c.get("tvl")) or 0), "m": chg(h[-1], h[-31]) if h else None, "y": chg(h[-1], h[-366]) if h else None, "dex": dx and dx[0], "dex_m": dx and chg(dx[0], dx[1]), "fee": fe and fe[0], "fee_m": fe and chg(fe[0], fe[1]), "st": round(st.get(n, 0)), "cap": m and m["cap"], "mult": round(m["cap"] / c["tvl"], 2) if m and c.get("tvl") and m["cap"] else None, "px_y": m and m.get("y")})
+        rows.append({"id": n, "sym": c.get("tokenSymbol"), "tvl": round(f(c.get("tvl")) or 0), "m": chg(h[-1], h[-31]) if h else None, "y": chg(h[-1], h[-366]) if h else None, "dex": dx and round(dx[0]), "dex_m": dx and chg(dx[0], dx[1]), "fee": fe and round(fe[0]), "fee_m": fe and chg(fe[0], fe[1]), "st": round(st.get(n, 0)), "cap": m and m["cap"], "mult": round(m["cap"] / c["tvl"], 2) if m and c.get("tvl") and m["cap"] else None, "px_y": m and m.get("y")})
     rows.sort(key=lambda r: -r["tvl"])
     cat = {}
     for p in raw["protocols"]:
@@ -241,8 +241,11 @@ def buzz(ape, trend, dev, market, own, day):
     dv = []
     for r in dev:
         w = r["w"]
+        w = w[:-1]   # the running week is not over
+        while len(w) > 30 and not any(w[-3:]):
+            w = w[:-1]   # GitHub has not counted these yet
         a, b = sum(w[-4:]) / 4, sum(w) / len(w)
-        dv.append({"id": r["id"], "n": r["n"], "repo": r["repo"], "m": sum(w[-4:]), "y": sum(w), "chg": chg(a, b), "w": w, "px_y": (market.get("sym:" + r["id"]) or {}).get("y")})
+        dv.append({"id": r["id"], "n": r["n"], "repo": r["repo"], "m": sum(w[-4:]), "y": sum(w), "chg": chg(a, b), "w": r["w"], "px_y": (market.get("sym:" + r["id"]) or {}).get("y")})
     dv.sort(key=lambda r: -r["y"])
     tr = [{"id": (c["item"].get("symbol") or "").upper(), "n": c["item"].get("name"), "rank": c["item"].get("market_cap_rank"), "d": f(((c["item"].get("data") or {}).get("price_change_percentage_24h") or {}).get("usd"))} for c in (trend or {}).get("coins") or []]
     ct = [{"n": c.get("name"), "d": f(((c.get("data") or {}).get("market_cap_change_percentage_24h") or {}).get("usd"))} for c in (trend or {}).get("categories") or []]
@@ -320,15 +323,18 @@ def stocks(px, btc, spx, days):
 
 
 # ---------------------------------------------------------------- drip buying and CME gaps
+ALWAYS = "2026-06-01"
+
+
 def gaps(bars, btc, days):
     """bars [(day, open, high, low, close)] of the CME future; a gap = an open over 0.5% away from the close before a weekend. How often is it filled, and how often is a level just as
     far away touched on ordinary days?"""
     ix = {d: i for i, d in enumerate(days)}
     G = []
-    for i in range(1, len(bars)):
+    for i in range(1, len(bars)):   # CME trades at weekends too since May 29 2026, so no new gap has formed since
         a, b = bars[i - 1], bars[i]
         wait = (date.fromisoformat(b[0]) - date.fromisoformat(a[0])).days
-        if wait < 3 or not a[4] or not b[1]:
+        if b[0] > ALWAYS or wait < 3 or not a[4] or not b[1]:
             continue
         g = b[1] / a[4] - 1
         if abs(g) < .005:
