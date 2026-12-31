@@ -31,7 +31,7 @@ ROWS = [
     ("ECONOMICS:USCPMI", "Factory and services survey (S&P Global composite PMI)", "USA", "survey", "us_fed_all", "near", PMI + "; factories and services asked by the New York, Philadelphia and Dallas Feds"),
     ("ECONOMICS:USMPMI", "Factory survey (S&P Global PMI)", "USA", "survey", "us_fed_mfg", "near", PMI + "; factories asked by the New York, Philadelphia and Dallas Feds"),
     ("ECONOMICS:EUMPMI", "Factory survey (S&P Global PMI)", "Euro area", "survey", "eu_ind", "near", PMI + "; the European Commission's industry survey asks the same"),
-    ("AMEX:EEM", "Emerging market stocks fund", "Emerging", "mkt", "eem", "same", ""),
+    ("AMEX:EEM", "Stocks fund (EEM)", "Emerging", "mkt", "eem", "same", ""),
     ("ECONOMICS:USMPMI+ECONOMICS:EUMPMI", "Your sum of the US and euro area factory surveys", "US + euro area", "survey", "bci_us_eu", "near", PMI + "; the average of the OECD's business confidence of both"),
     ("FRED:CHNLORSGPNOSTSAM", "The economy against its trend, the yardstick of the OECD index", "CHN", "act", "bci:CHN", "near", "ended in December 2023; China's own companies survey, as the OECD scales it, follows the same cycle"),
     ("FRED:USALORSGPNOSTSAM", "The economy against its trend, the yardstick of the OECD index", "USA", "act", "us_gap", "near", "ended in November 2023; worked out here the same way: real GDP against what the economy can make"),
@@ -41,7 +41,7 @@ ROWS = [
     ("ECONOMICS:USDFMNORDI", "Factories' new orders, Texas (Dallas Fed)", "USA", "survey", "fred:VNWOSAMFRBDAL", "same", ""),
     ("ECONOMICS:JPMTO", "Machine tool orders", "JPN", "hard", "jp_tools", "near", "the makers' association gives no permission for automatic use; Japan's Cabinet Office counts machine tool orders too"),
     ("ECONOMICS:USWEI", "Weekly economic index (Dallas Fed)", "USA", "act", "fred:WEI", "same", ""),
-    ("ECONOMICS:TWLEI", "The government's own leading index", "TWN", "lead", "tw", "own", ""),
+    ("ECONOMICS:TWLEI", "The government's own leading index", "TWN", "lead", "tw", "own", "the trend-adjusted form the office announces"),
     ("ECONOMICS:JPLEI", "The government's own leading index", "JPN", "lead", "jp", "own", ""),
     ("ECONOMICS:CNLEI", "Conference Board leading index", "CHN", "lead", "cli:CHN", "near", "the Conference Board sells it; the OECD's index is built for the same purpose"),
     ("ECONOMICS:BRLEI", "Conference Board and FGV leading index", "BRA", "lead", "cli:BRA", "near", "sold by its makers; the OECD's index is built for the same purpose"),
@@ -55,7 +55,7 @@ ROWS = [
     cli("BRCLI"), cli("CACLI"), cli("CNCLI"), cli("MXCLI"), cli("JPCLI"), cli("INCLI"), cli("ITCLI"), cli("FRCLI"), cli("AUCLI"), cli("GBCLI"), cli("TRCLI"), cli("DECLI"), cli("USCLI"), cli("ZACLI"), cli("IDCLI"),
     ("ECONOMICS:CALEI", "Canada's composite leading index", "CAN", "lead", "cli:CAN", "near", "no free current source found; the OECD's index is built for the same purpose"),
     ("ECONOMICS:NOLEI", "Mainland economy, monthly growth", "NOR", "act", "no", "own", "TradingView calls it leading; it is the size of the economy, month by month"),
-    ("ECONOMICS:PELEI", "Economic activity, monthly", "PER", "act", "pe", "own", "TradingView calls it leading; it is the monthly GDP"),
+    ("ECONOMICS:PELEI", "Economic activity, monthly", "PER", "act", "pe", "own", "TradingView calls it leading; it is the monthly GDP, here seasonally adjusted"),
     ("ECONOMICS:KRLEI", "Statistics Korea leading index", "KOR", "lead", "cli:KOR", "near", "Korea's office asks for a key; the OECD's index is built for the same purpose"),
     ("ECONOMICS:BOLEI", "Economic activity, monthly", "BOL", "act", None, "none", "no figure after December 2024 was found; and it is activity, not a leading index"),
     ("ECONOMICS:CLLEI", "Economic activity, monthly (Imacec)", "CHL", "act", "cl", "own", "TradingView calls it leading; it is the monthly GDP"),
@@ -70,7 +70,7 @@ ROWS = [
 ]
 NAMES = {"USA": "United States", "CHN": "China", "JPN": "Japan", "DEU": "Germany", "IND": "India", "GBR": "United Kingdom", "FRA": "France", "ITA": "Italy", "BRA": "Brazil", "CAN": "Canada", "MEX": "Mexico", "KOR": "South Korea",
          "AUS": "Australia", "ESP": "Spain", "IDN": "Indonesia", "TUR": "Türkiye", "ZAF": "South Africa", "TWN": "Taiwan", "SGP": "Singapore", "THA": "Thailand", "MYS": "Malaysia", "PHL": "Philippines", "NOR": "Norway",
-         "FIN": "Finland", "CHL": "Chile", "PER": "Peru", "ECU": "Ecuador", "PAN": "Panama", "BOL": "Bolivia", "PRY": "Paraguay"}
+         "FIN": "Finland", "CHL": "Chile", "PER": "Peru", "ECU": "Ecuador", "PAN": "Panama", "BOL": "Bolivia", "PRY": "Paraguay", "Emerging": "Emerging markets"}
 # largest economies first (his rule: leaders at the top), by the IMF's 2025 dollars
 SIZE = ["World", "USA", "US + euro area", "Euro area", "CHN", "DEU", "JPN", "IND", "GBR", "FRA", "ITA", "BRA", "CAN", "MEX", "KOR", "AUS", "ESP", "IDN", "TUR", "TWN", "SGP", "NOR", "THA", "PHL", "MYS", "ZAF", "CHL", "FIN", "PER",
         "ECU", "PAN", "BOL", "PRY", "Emerging"]

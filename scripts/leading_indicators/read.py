@@ -168,7 +168,7 @@ def malaysia(b):
 
 
 def taiwan(b):
-    """a zip of tables; the one that has the column 領先指標綜合指數"""
+    """a zip of tables; the one that has the column 領先指標不含趨勢指數, the leading index less its trend, which is the figure the office announces"""
     z = zipfile.ZipFile(io.BytesIO(b))
     for n in z.namelist():
         if not n.lower().endswith(".csv"):
@@ -180,7 +180,7 @@ def taiwan(b):
             except UnicodeDecodeError:
                 rows = []
         h = [c.strip() for c in rows[0]] if rows else []
-        j = next((i for i, c in enumerate(h) if c.startswith("領先指標綜合指數")), None)
+        j = next((i for i, c in enumerate(h) if c.startswith("領先指標不含趨勢指數")), None)
         if j is None:
             continue
         out = {}

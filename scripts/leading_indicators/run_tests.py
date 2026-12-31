@@ -99,7 +99,7 @@ def test_readers():
     with zipfile.ZipFile(b, "w") as z:
         z.writestr("manifest.csv", "a,b\n1,2\n")
         z.writestr("x.csv", "Date,領先指標綜合指數,領先指標不含趨勢指數\n198201,18.1,99\n202611,150.2,101\n".encode("utf-8-sig"))
-    assert RD.taiwan(b.getvalue()) == {"1982-01": 18.1, "2026-11": 150.2}
+    assert RD.taiwan(b.getvalue()) == {"1982-01": 99.0, "2026-11": 101.0}
     rows = [["", "", "", ""], ["", None, "Leading Index", "Coincident Index"]] + [[1985 + i // 12 if i % 12 == 0 else None, i % 12 + 1, 90 + i / 10, 80] for i in range(300)]
     j = RD.japan({"s": rows})
     assert j["1985-01"] == 90 and j["1986-02"] == 91.3 and len(j) == 300

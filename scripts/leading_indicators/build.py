@@ -29,7 +29,7 @@ SPEC = {"cli": ("diff", 0, 1, P100), "bci": ("diff", 0, 1, P100), "sum8": ("diff
         "us_fed_mfg": ("diff", 1, 0, "points above its own average"), "us_fed_all": ("diff", 1, 0, "points above its own average"), "eu_gdp_y": ("diff", 0, 1, "% on a year"), "eu_gdp_q": ("diff", 0, 1, "%, yearly rate"),
         "eu_ind": ("diff", 1, 0, "more good than bad answers, points"), "eu_esi": ("diff", 1, 0, P100), "eem": ("pct", 1, 0, "dollars a share, month's average"), "us_gap": ("diff", 0, 1, "% above what the economy can make"),
         "fred:MCUMFN": ("diff", 1, 1, "% of plants in use"), "fred:WEI": ("diff", 1, 0, "% growth on a year"), "fred:VNWOSAMFRBDAL": ("diff", 1, 0, "more up than down, points"), "jp_tools": ("pct", 1, 2, "billion yen a month"),
-        "tw": ("pct", 1, 1, "index"), "jp": ("pct", 1, 2, "index, 2020 = 100"), "my": ("pct", 1, 2, "index"), "sg": ("pct", 0, 2, "index, by quarter"), "no": ("pct", 1, 2, "million kroner a month, after prices"),
+        "tw": ("diff", 0, 1, P100), "jp": ("pct", 1, 2, "index, 2020 = 100"), "my": ("pct", 1, 2, "index"), "sg": ("pct", 0, 2, "index, by quarter"), "no": ("pct", 1, 2, "million kroner a month, after prices"),
         "pe": ("diff", 1, 2, "% growth on a year, seasonally adjusted"), "cl": ("diff", 1, 2, "% growth on a year"), "fi": ("pct", 1, 2, "index"), "us_lead": ("pct", 1, 1, "index, 1982 = 100")}
 QUARTERLY = ("eu_gdp_y", "eu_gdp_q", "sg", "us_gap")
 SOURCE = {"cli": "OECD", "bci": "OECD", "sum8": "OECD", "bci_us_eu": "OECD", "us_orders": "Federal Reserve Banks of Philadelphia, New York and Dallas", "us_fed_mfg": "Federal Reserve Banks of Philadelphia, New York and Dallas",
@@ -38,7 +38,7 @@ SOURCE = {"cli": "OECD", "bci": "OECD", "sum8": "OECD", "bci_us_eu": "OECD", "us
           "jp": "Cabinet Office of Japan", "my": "Department of Statistics Malaysia", "sg": "Singapore Department of Statistics", "no": "Statistics Norway", "pe": "Central Reserve Bank of Peru",
           "cl": "Central Bank of Chile, by mindicador.cl", "fi": "Statistics Finland", "us_lead": "worked out here from public figures"}
 # where a key was read from another place before: its old copy no longer counts
-ORIGIN = {"pe": "PN01773AM"}
+ORIGIN = {"pe": "PN01773AM", "tw": "less its trend"}
 # how old the newest month may be before an indicator counts as stopped
 LATE = {"sg": 8, "eu_gdp_y": 8, "eu_gdp_q": 8, "us_gap": 8, "bci": 5, "jp_tools": 6}
 # id, name, how its move is counted, which way is good, the name inside a sentence
@@ -212,7 +212,7 @@ def make(S, now, bank, first, log=print, earlier=None):
             bad.setdefault(k, "too few months")
             continue
         r["late"] = g.b - C.mi(r["m"]) > LATE.get(k, LATE.get(k.split(":")[0], 4))
-        r["test"] = C.judge(g, C.known(pace[k], spec(k)[2]), fall, rec, tops, starts, k.split(":")[0] in ("cli", "bci", "sum8", "bci_us_eu", "us_lead", "us_gap"))
+        r["test"] = C.judge(g, C.known(pace[k], spec(k)[2]), fall, rec, tops, starts, k.split(":")[0] in ("cli", "bci", "sum8", "bci_us_eu", "us_lead", "us_gap", "tw"))
         if k.startswith("cli:") or k == "sum8":
             who = T.OECD8 if k == "sum8" else (k[4:],)
             z = np.array([published(g, first, a) for a in who]).mean(0)
