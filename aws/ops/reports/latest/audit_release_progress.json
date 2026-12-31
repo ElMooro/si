@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-31T20:32:40.447875+00:00",
+  "observed_at": "2026-12-31T20:32:46.855556+00:00",
   "runs": [
     {
       "id": 53032920688,
@@ -135,25 +135,25 @@
             {
               "number": 14,
               "name": "Assemble lean site artifact",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-31T20:29:29Z",
-              "completed_at": null
+              "completed_at": "2026-12-31T20:32:42Z"
             },
             {
               "number": 15,
               "name": "List every data provider the engines read, for data.html (scripts/data_providers)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-31T20:32:42Z",
+              "completed_at": "2026-12-31T20:32:44Z"
             },
             {
               "number": 16,
               "name": "Forward the pages folded into another page (config/folded-pages.json)",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-31T20:32:44Z",
               "completed_at": null
             },
             {
