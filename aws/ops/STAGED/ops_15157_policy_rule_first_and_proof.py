@@ -16,7 +16,7 @@ from ops_report import report  # noqa: E402
 import door_browser as DOOR  # noqa: E402
 
 FN = "justhodl-policy-rule"
-SINCE = datetime(2026, 12, 31, 17, 40, tzinfo=timezone.utc)
+SINCE = datetime(2026, 12, 31, 17, 31, tzinfo=timezone.utc)
 BASE = "https://justhodl.ai"
 JS = ("() => { const b = document.body.getAttribute('data-pr-ready'); if (b === 'error') return JSON.stringify({error: 'policy rule'});"
       " if (b !== '1') return null;"
