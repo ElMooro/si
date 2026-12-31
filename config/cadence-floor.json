@@ -66,6 +66,10 @@
   {
    "file": "khalid-indicators.yml",
    "why": "Not an engine (Khalid, 2026-12-28: indicators from his brain notes under Khalid on the chart): one daily result with three chances, because GitHub starts crons late or skips them; a run takes under a minute on GitHub's own machine and only reads and writes files on AWS (well under $0.10 a month). Starts no engine."
+  },
+  {
+   "file": "spx-direction.yml",
+   "why": "Not an engine (Khalid, 2026-12-31: the tools hedge funds use to call the S&P 500, in the chart's drop box): one daily result with two chances, because GitHub starts crons late or skips them; the second stops at once when the day is done. About two minutes on GitHub's own machine; on AWS it only reads and writes files (cents a month). Starts no engine."
   }
  ]
 }
