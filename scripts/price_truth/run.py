@@ -174,7 +174,7 @@ def main():
             fix = T.worth(js_)
             net = {w: sum(r["s"] for r in js_ if r["say"] == w) for w in ("own", "other", "open")}
             res[s] = {"yrs": round(n / 252, 1), "fix": round(100 * sum(x for _, x in fix), 2), "net": {w: round(100 * v, 2) for w, v in net.items()}, "all": whole and round(100 * whole, 2),
-                      "st": [[r["d"], round(100 * r["s"], 2), r["say"], round(r["lead"], 1), round(100 * r.get("own", 0), 1), round(100 * r.get("oth", 0), 1), "+".join(r["ev"])] for r in js_ if r["say"] != "open" or abs(r["s"]) > .01]}
+                      "st": [[r["d"], round(100 * r["s"], 2), r["say"], round(r["lead"], 1), round(100 * r.get("own", 0), 1), round(100 * r.get("oth", 0), 1), "+".join(r["ev"]), r.get("why", "")] for r in js_ if r["say"] != "open" or abs(r["s"]) > .01]}
             for r in js_:
                 tally[r["say"]] = tally.get(r["say"], 0) + 1
         out[st] = res

@@ -7,10 +7,12 @@ goes.  So the steps are found, and each is judged before anything is changed: on
 day's return, so the line whose own move that day stands far from the market's is the wrong one.  Small payouts are judged together, a kind at a
 time.  Only steps on which the stored line is the wrong one are taken out; the stored line's own move is kept on every other day."""
 import math
+from datetime import date
 from statistics import median
 
 SMALL, BIG, SURE = .0005, .03, 3.0        # a step worth taking out, one judged alone, how much likelier (natural log) one reading must be
 NEAR, FAR = 5, 20                         # sessions looked at on either side of a step: on a day with an event, on any other
+JUMPY = 6                                 # so many large jumps, up and down, with no event behind them
 MIX = 1 / 3                               # small steps that go both ways more evenly than this are judged as one group
 
 
@@ -76,6 +78,31 @@ def judge(z, st, events, market):
         settle(g, sd)
     for r in out:
         r["say"] = say(r)
+    return second_look(out)
+
+
+def second_look(out):
+    """what a single step can't show: large steps of one kind and one direction are weighed together; one payout credited on two different days is no
+    fault in the level; and a line that jumps about with no event behind it is not the same print, so it is left alone"""
+    kinds = {}
+    for r in out:
+        if abs(r["s"]) >= BIG and r["say"] == "open":
+            kinds.setdefault((bool(r["ev"]), r["s"] > 0), []).append(r)
+    for g in kinds.values():
+        t = sum(r["lead"] for r in g)
+        if len(g) >= 3 and abs(t) > SURE:
+            for r in g:
+                r["say"], r["lead"] = "own" if t > 0 else "other", t
+    for r in out:
+        if r["say"] == "own" and abs(r["s"]) >= .02:
+            for q in out:
+                if q["say"] != "own" and q["s"] * r["s"] < 0 and abs(abs(q["s"] / r["s"]) - 1) < .25 and abs((date.fromisoformat(q["d"]) - date.fromisoformat(r["d"])).days) < 400:
+                    r["say"], r["why"] = "open", "same payout, another day"
+                    break
+    if sum(abs(r["s"]) >= BIG and not r["ev"] for r in out) >= JUMPY and len({r["s"] > 0 for r in out if abs(r["s"]) >= BIG and not r["ev"]}) == 2:
+        for r in out:
+            if r["say"] == "own":
+                r["say"], r["why"] = "open", "jumps about"
     return out
 
 
@@ -109,7 +136,7 @@ def monthly(m, line, events, market, sure=None, end=None):
     for d in days:
         if not end or d <= end:
             last[d[:7]] = d
-    if not end:
+    if not end or end > days[-1]:
         m = m[:-1]
     pts = [(a[:7], last[a[:7]], v) for a, v in m if a[:7] in last and v and v > 0]
     for i, d in enumerate(days):
@@ -136,7 +163,8 @@ def monthly(m, line, events, market, sure=None, end=None):
         w = max(sd, .5 * abs(market.get(d, 0.0)))
         r.update(d=d, own=mv[d] - s, oth=mv[d], lead=tail(mv[d] - s, w) - tail(mv[d], w))
         if not ev and abs(s) >= BIG and abs(mv[d] - s) > max(.25 * abs(s), 2 * sd):
-            r["lead"] = tail(s, sd) - tail(0, sd)      # no such move in the second source: only the stored line made it
+            # no such move in the second source: only the stored line made it (or, half way, neither can be shown)
+            r["lead"] = tail(s, sd) if abs(mv[d] - s) > .7 * abs(s) else 0.0
             r["d"] = inside[len(inside) // 2]
         out.append(r)
         if abs(s) < BIG and ev:
@@ -147,7 +175,7 @@ def monthly(m, line, events, market, sure=None, end=None):
         settle(g, sd)
     for r in out:
         r.setdefault("say", say(r))
-    return out
+    return second_look(out)
 
 
 def worth(js, floor=.01):
