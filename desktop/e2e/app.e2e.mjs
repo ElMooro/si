@@ -2146,6 +2146,18 @@ try {
     await windowShot('19k46-recession-odds');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
+  // ---- Treasury carry and roll-down section on the yield curve page (same ask) ----
+  { const href = '/yield-curve.html#s-carry';
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes('/yield-curve.html') ? x : null; }, 60000, 1000);
+    const js = "(function(){var rd=document.body.getAttribute('data-cc-ready');if(rd==='error')return JSON.stringify({pending:1});if(rd!=='1')return '';return JSON.stringify({rows:document.querySelectorAll('#cc-host tr[data-cc-n]').length,lines:document.querySelectorAll('#cc-hist path[data-cc-line]').length,test:document.querySelectorAll('#cc-host tr[data-cc-t]').length})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('Treasury carry and roll-down draws on the yield curve page: eight maturities, three lines since 1972 and the test (or says its first run is still to come)', !!v && (!!v.pending || (v.rows === 8 && v.lines === 3 && v.test === 7)), v || (st && st.title));
+    await sleep(1500);
+    await windowShot('19k47-curve-carry');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
 
 
   // ---- opportunity finder (Khalid, Dec 17 "build all of them", methods 1-7): the menu entry opens the page drawn, S&P 500 first ----

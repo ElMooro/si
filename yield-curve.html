@@ -91,6 +91,12 @@ nav.crumbs a:hover{color:var(--cyan);border-bottom-color:var(--cyan)}
   <div class="grid" id="metrics"><div class="loading">…</div></div>
   <section id="jh-yield-curve-research" aria-label="Yield Curve source desk"></section>
 
+  <section id="s-carry">
+  <h2>Carry and Roll-Down by Maturity</h2>
+  <p class="note" style="margin:0 0 8px">What each Treasury maturity earns over three-month money in three months if the curve holds still (its yield plus the roll down to a shorter maturity), and how far yields can rise before that is lost: the way rates desks rank maturities.</p>
+  <div id="cc-host"><div class="loading">…</div></div>
+  </section>
+
   <h2>Historical Context — Crises, Tops &amp; Bottoms</h2>
   <div id="histctx"><div class="loading">BENCHMARKING vs HISTORY…</div></div>
 
@@ -424,6 +430,7 @@ if(typeof JHYieldCurveResearch!=='undefined')JHYieldCurveResearch.install(window
 })();
 </script>
   <script src="/jh-page-ai.js" defer></script>
+<script src="/jh-curve-carry.js?v=20261231"></script>
 <script src="/jh-nav-drawer.js" defer></script>
 
 <script src="/jh-us10y-snapshot.js" defer></script>

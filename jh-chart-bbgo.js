@@ -425,6 +425,7 @@
     { id: "MMCH", n: "Market machine", g: "Ideas & discovery", href: "/market-machine.html" },
     { id: "REPO", n: "Repo market · today's cost of cash, who lends and borrows, what the Fed did", g: "Rates, credit & plumbing", href: "/repo.html" },
     { id: "REPX", n: "Repo at market tops, crashes and money squeezes, and today", g: "Rates, credit & plumbing", href: "/repo.html#s-like" },
+    { id: "ROLLD", n: "Treasury carry and roll-down · what each maturity earns over three-month money if the curve holds still, breakevens, since 1972, tested (Fed Board fitted curve)", g: "Rates, credit & plumbing", href: "/yield-curve.html#s-carry" },
     { id: "REPH", n: "Repo measures through time · since 1996 where official figures exist, change on a year", g: "Rates, credit & plumbing", href: "/repo.html#s-hist" },
     { id: "REPT", n: "Repo at month, quarter and year ends since 1998", g: "Rates, credit & plumbing", href: "/repo.html#s-turns" },
     { id: "PLMB", n: "Plumbing and stress", g: "Rates, credit & plumbing", href: "/plumbing.html" },
