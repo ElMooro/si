@@ -5,7 +5,7 @@ import unittest
 from datetime import date, timedelta
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "source"))
+sys.path[:0] = [str(Path(__file__).resolve().parents[1] / "source"), str(Path(__file__).resolve().parents[3] / "shared")]
 import lambda_function as F  # noqa: E402
 import mv_board as B  # noqa: E402
 import mv_core as C  # noqa: E402

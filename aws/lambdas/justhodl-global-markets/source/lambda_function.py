@@ -10,6 +10,7 @@ WHAT IT PUBLISHES
                                      the companies that led it, and what the data says was behind its move
   data/global-markets/<ISO3>.json    one document per country: the daily series, every company of its basket, its
                                      sectors, the dated releases and the headlines (written only when it changed)
+  data/moves/world.json              the phone app's small copy of the desk (aws/shared/phone_world.py)
   data/global-markets.json           the first engine's document, key for key, for the engines and pages that read it
                                      (justhodl-regime-composite, justhodl-morning-intelligence, justhodl-ai-chat,
                                      global-macro.html, global/, composite/)
@@ -38,11 +39,13 @@ import gm_desk as D
 import gm_legacy as G
 import gm_universe as U
 import gm_warehouse as W
+import phone_world
 
 VERSION = D.VERSION
 S3_BUCKET = "justhodl-dashboard-live"
 OUTPUT_KEY = "data/global-markets.json"
 DESK_KEY = "data/global-markets-desk.json"
+PHONE_KEY = "data/moves/world.json"                          # the phone app's small copy of the desk
 COUNTRY_ROOT = "data/global-markets/"
 STATE_KEY = COUNTRY_ROOT + "state.json"
 MIN_MARKETS = 30            # a desk with fewer priced stock markets than this is not published: the last one stands
@@ -164,6 +167,12 @@ def lambda_handler(event=None, context=None):
             built["desk"]["elapsed_seconds"] = round(time.time() - started, 1)
             built["desk"]["country_documents"] = {"root": COUNTRY_ROOT, "n": len(built["countries"]), "written_this_run": written}
             put(s3, DESK_KEY, body_of(built["desk"]))
+            try:                                           # the small copy owes the desk nothing: without it the phone keeps the last one
+                small = phone_world.build(json.loads(body_of(built["desk"])))
+                if small:
+                    put(s3, PHONE_KEY, body_of({"engine": "justhodl-global-markets", "version": VERSION, "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), **small}))
+            except Exception as exc:                       # noqa: BLE001
+                print(f"  ✗ phone copy not written: {type(exc).__name__}")
             put(s3, STATE_KEY, body_of({"schema": "global-markets-state.v1", "updated_at": now.isoformat(timespec="seconds"), "version": VERSION, "hashes": hashes}))
             print(f"  ✓ desk written: {out['countries']} countries, {out['with_stocks']} with a stock market; {written} of {len(built['countries'])} country documents changed")
         legacy["elapsed_seconds"] = round(time.time() - started, 1)

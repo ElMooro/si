@@ -14,7 +14,7 @@ import types
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "..", "source")
-sys.path.insert(0, SRC)
+sys.path[:0] = [SRC, os.path.join(HERE, "..", "..", "..", "shared")]
 
 
 class FakeS3:
@@ -408,7 +408,7 @@ def test_the_handler_writes_only_what_changed_and_keeps_the_first_document():
     assert out["dry_run"] and FAKE.puts == [] and sent == [] and out["with_stocks"] == len(U.COUNTRIES)
     out = json.loads(H.lambda_handler({"quiet": True})["body"])
     n_docs = sum(1 for k in FAKE.puts if k.startswith(H.COUNTRY_ROOT) and k != H.STATE_KEY)
-    assert FAKE.puts[-1] == H.OUTPUT_KEY and FAKE.puts[-2] == H.STATE_KEY and FAKE.puts[-3] == H.DESK_KEY and n_docs == out["country_documents_written"] == len(U.COUNTRIES)
+    assert FAKE.puts[-1] == H.OUTPUT_KEY and FAKE.puts[-2] == H.STATE_KEY and FAKE.puts[-3:-2] == [H.PHONE_KEY] and FAKE.puts[-4] == H.DESK_KEY and n_docs == out["country_documents_written"] == len(U.COUNTRIES)
     assert sent == []
     legacy = json.loads(FAKE.store[H.OUTPUT_KEY])
     first = ["generated_at", "generated_at_unix", "version", "source", "elapsed_seconds", "n_etfs", "n_with_data", "n_with_err", "by_sym", "composite", "composite_regime",
@@ -424,7 +424,7 @@ def test_the_handler_writes_only_what_changed_and_keeps_the_first_document():
     # a second run on the same warehouse rewrites no country document
     FAKE.puts = []
     out = json.loads(H.lambda_handler({"quiet": True})["body"])
-    assert out["country_documents_written"] == 0 and FAKE.puts == [H.DESK_KEY, H.STATE_KEY, H.OUTPUT_KEY]
+    assert out["country_documents_written"] == 0 and FAKE.puts == [H.DESK_KEY, H.PHONE_KEY, H.STATE_KEY, H.OUTPUT_KEY]
 
 
 def test_guards_a_thin_desk_is_not_published_and_an_empty_bank_writes_nothing():
