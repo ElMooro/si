@@ -420,7 +420,10 @@ def teach(o):
     a = ("The signs together warned " + joined(["%d trading days before the S&P 500 was 10%% down in %s" % (v, "2007" if k == "2008" else k) for k, v in first]) + ". ") if first else "The signs together gave no early warning in any of the four crises. "
     if late:
         a += "In %s they turned only once the trouble had started. " % joined(late)
-    return a + "Until 2010, %d of 100 stressed days were followed by a 10%% fall within six months, against %d of 100 ordinary days. Since 2011 it is %d against %d, so stress alone is no reason to sell." % (round(o["early"]["hit"]), round(o["early"]["base"]), round(o["late"]["hit"]), round(o["late"]["base"]))
+    if all("hit" in (o.get(e) or {}) for e in ("early", "late")):
+        x = [int(o[e][k] + .5) for e in ("early", "late") for k in ("hit", "base")]
+        a += "Until 2010, %d of 100 stressed days were followed by a 10%% fall within six months, against %d of 100 ordinary days. Since 2011 it is %d against %d" % tuple(x) + (", so stress alone is no reason to sell." if x[2] < x[3] + 5 else ".")
+    return a.strip()
 
 
 def joined(a):

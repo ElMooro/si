@@ -18,7 +18,7 @@
   function sg(v, n) { if (!ok(v)) return '–'; var a = Math.abs(v).toFixed(n == null ? 1 : n); return (+a === 0 ? '' : v < 0 ? '−' : '+') + a; }
   function pct(v, n) { return ok(v) ? sg(v, n) + '%' : '–'; }
   function cash(v, n) { var a = Math.abs(v), m = v < 0 ? '−$' : '$'; return a >= 1000 ? m + (a / 1000).toFixed(2) + ' trillion' : m + a.toFixed(n == null ? (a < 100 ? 1 : 0) : n) + ' billion'; }
-  function fig(v, u) { return !ok(v) ? '–' : u === '%' ? v.toFixed(2) + '%' : u === 'bp' ? (v < 0 ? '−' : '') + Math.abs(v / 100).toFixed(2) + ' points' : u === '$bn' ? cash(v) : v.toFixed(1); }
+  function fig(v, u) { return !ok(v) ? '–' : u === '%' ? (v < -.004 ? '−' : '') + Math.abs(v).toFixed(2) + '%' : u === 'bp' ? (v < 0 ? '−' : '') + Math.abs(v / 100).toFixed(2) + ' points' : u === '$bn' ? cash(v) : v.toFixed(1); }
   function axis(v, u) { var a = Math.abs(v), m = v < 0 ? '−' : ''; return u === '$bn' ? m + '$' + (a >= 1000 ? +(a / 1000).toFixed(2) + 'tn' : +a.toFixed(1) + 'bn') : u === 'bp' ? m + (a / 100).toFixed(2) : u === '%' ? m + +a.toFixed(2) + '%' : m + +a.toFixed(2); }
   function chg(v, c) { return !ok(v) ? '<span class="mut">–</span>' : '<span class="' + (Math.abs(v) < .005 ? 'mut' : v > 0 ? 'up' : 'dn') + '">' + (c === '%' ? pct(v) : c === '$bn' ? (v > 0 ? '+' : v < 0 ? '−' : '') + '$' + Math.abs(v).toFixed(1) + 'bn' : c === 'bp' ? sg(v / 100, 2) : sg(v, 2)) + '</span>'; }
   function day(d, y) { return d ? MON[+d.slice(5, 7) - 1] + ' ' + (+d.slice(8, 10)) + (y === false ? '' : ', ' + d.slice(0, 4)) : '–'; }
@@ -174,18 +174,20 @@
     $('mk-over-sub').textContent = day(b.d);
     /* names over and under the line in turn, moved apart so that none covers another */
     var P = [['Reverse repo floor', b.rrpr, GREY], ['Cheapest 1% of repo', b.cheap, C[2]], ['Federal funds', b.ff, C[1]], ['Paid on reserves', b.iorb, GREY], ['Repo (SOFR)', b.repo, C[0]], ['Dearest 1% of repo', b.dear, C[3]]].filter(function (x) { return ok(x[1]); }).sort(function (x, y) { return x[1] - y[1]; });
-    var v = P.map(function (x) { return x[1]; }).concat(b.top, b.bot), lo = Math.min.apply(null, v) - .03, hi = Math.max.apply(null, v) + .03, X = function (y) { return 16 + (y - lo) / (hi - lo) * (w - 32); }, H = small ? 176 : 118, mid = H / 2, out = '';
+    var v = P.map(function (x) { return x[1]; }).concat(b.top, b.bot), lo = Math.min.apply(null, v) - .03, hi = Math.max.apply(null, v) + .03, X = function (y) { return 16 + (y - lo) / (hi - lo) * (w - 32); }, H = small ? 34 : 118, mid = H / 2, out = '';
     el.setAttribute('viewBox', '0 0 ' + w + ' ' + H); el.style.height = H + 'px';
     out += '<rect x="' + X(b.bot) + '" y="' + (mid - 9) + '" width="' + (X(b.top) - X(b.bot)) + '" height="18" rx="4" fill="#8a91a0" opacity=".25"/><line x1="8" x2="' + (w - 8) + '" y1="' + mid + '" y2="' + mid + '" stroke="#2a2f3a"/>';
-    var wide = function (s) { return s.length * 6.3 + 8; }, rows = small ? [[], [], [], []] : [[], []];
+    keys('mk-lad-key', small ? P.map(function (x) { return [x[0], x[2], x[1].toFixed(2) + '%', 1]; }).concat([['the Fed’s range', '#33363d', b.bot.toFixed(2) + '% to ' + b.top.toFixed(2) + '%', 1]]) : []);
+    if (small) { P.forEach(function (x) { out += '<circle cx="' + X(x[1]) + '" cy="' + mid + '" r="6" fill="' + x[2] + '" stroke="#000" stroke-width="2"/>'; }); P = []; }
+    var wide = function (s) { return s.length * 6.3 + 8; }, rows = [[], []];
     P.forEach(function (x, k) {
-      var up = k % 2 === 0, t = x[0] + ' ' + x[1].toFixed(2) + '%', ww = wide(t), cx = Math.max(ww / 2 + 2, Math.min(w - ww / 2 - 2, X(x[1]))), lanes = small ? (up ? [0, 1] : [2, 3]) : [up ? 0 : 1], lane = lanes[0];
-      for (var i = 0; i < lanes.length; i++) { var l = rows[lanes[i]], e = l.length ? l[l.length - 1] : -1e9; if (cx - ww / 2 > e) { lane = lanes[i]; break; } if (i === lanes.length - 1) { lane = lanes[i]; cx = Math.min(w - ww / 2 - 2, e + ww / 2); } }
+      var up = k % 2 === 0, t = x[0] + ' ' + x[1].toFixed(2) + '%', ww = wide(t), cx = Math.max(ww / 2 + 2, Math.min(w - ww / 2 - 2, X(x[1]))), lane = up ? 0 : 1, l = rows[lane], e = l.length ? l[l.length - 1] : -1e9;
+      if (cx - ww / 2 < e) cx = Math.min(w - ww / 2 - 2, e + ww / 2);
       rows[lane].push(cx + ww / 2);
-      var off = small ? (lane === 0 || lane === 2 ? 28 : 52) : 34, y = up ? mid - off : mid + off + 8;
+      var off = 34, y = up ? mid - off : mid + off + 8;
       out += '<path d="M' + X(x[1]) + ' ' + (mid + (up ? -6 : 6)) + 'L' + cx + ' ' + (up ? y + 4 : y - 12) + '" stroke="#3a404d" fill="none"/><circle cx="' + X(x[1]) + '" cy="' + mid + '" r="6" fill="' + x[2] + '" stroke="#000" stroke-width="2"/><text x="' + cx + '" y="' + y + '" text-anchor="middle">' + esc(t) + '</text>';
     });
-    out += '<text class="m" x="' + X(b.bot) + '" y="' + (H - 4) + '" text-anchor="start">Fed’s range ' + b.bot.toFixed(2) + '% to ' + b.top.toFixed(2) + '%</text>';
+    if (!small) out += '<text class="m" x="' + X(b.bot) + '" y="' + (H - 4) + '" text-anchor="start">Fed’s range ' + b.bot.toFixed(2) + '% to ' + b.top.toFixed(2) + '%</text>';
     el.innerHTML = out;
     var z = function (k) { return c.d.map(function (x, i) { return [num(x), c[k][i]]; }).filter(function (q) { return ok(q[1]); }); }, L = [{ n: 'Dearest 1% of repo', c: C[3], p: z('dear'), u: '%', w: 1.2, gap: 12 }, { n: 'Repo (SOFR)', c: C[0], p: z('repo'), u: '%', w: 2.1, gap: 12 }, { n: 'Federal funds', c: C[1], p: z('ff'), u: '%', w: 1.7, gap: 12 }];
     plot('mk-cor', L, num(c.d[0]), num(c.d[c.d.length - 1]), { band: [z('top'), z('bot')], u: '%' });
@@ -284,14 +286,14 @@
     });
     var ty = function (f, dd) { return dd ? '<small>' + (f === 'M' ? 'monthly, ' + mon(dd) : day(dd, false)) + '</small>' : ''; };
     $('mk-land').innerHTML = '<table class="mk-t"><thead><tr><th class="n">Market</th><th>Central bank’s<br>rate</th><th>Overnight</th><th>3 months</th><th>On a year</th><th>Above its<br>central bank</th><th>Usual</th><th class="l"></th></tr></thead><tbody><tr class="bench"><th class="n">S&amp;P 500<small>the yardstick, percent on a year</small></th><td colspan="3"></td><td>' + chg(d.sp.y1, '%') + '</td><td colspan="3"></td></tr>' + A.map(function (c) {
-      return '<tr data-go="' + (c.mid || c.oid) + '"><th class="n">' + esc(c.n) + (c.bank ? '<small>' + esc(c.bank) + '</small>' : '') + '</th><td>' + fig(c.policy, '%') + ty('D', c.pd) + '</td><td>' + fig(c.over, '%') + ty(c.overf || 'D', c.od) + '</td><td>' + fig(c.m3, '%') + ty(c.m3f || 'D', c.md) + '</td><td>' + chg(c.y, 'pt') + '</td><td>' + (ok(c.gap) ? sg(c.gap, 2) : '<span class="mut">–</span>') + '</td><td class="mut">' + (ok(c.usual) ? sg(c.usual, 2) : '–') + '</td><td class="l">' + (c.tight ? '<span class="mk-tag bad">unusually far above</span>' : '') + '</td></tr>'; }).join('') + '</tbody></table>';
+      return '<tr data-go="' + (c.mid || c.oid) + '"><th class="n">' + esc(c.n) + (c.bank ? '<small>' + esc(c.bank) + '</small>' : '') + '</th><td>' + (c.c === 'USA' ? d.band.bot.toFixed(2) + ' to ' + d.band.top.toFixed(2) + '%' : fig(c.policy, '%')) + ty('D', c.pd) + '</td><td>' + fig(c.over, '%') + ty(c.overf || 'D', c.od) + '</td><td>' + fig(c.m3, '%') + ty(c.m3f || 'D', c.md) + '</td><td>' + chg(c.y, 'pt') + '</td><td>' + (ok(c.gap) ? sg(c.gap, 2) : '<span class="mut">–</span>') + '</td><td class="mut">' + (ok(c.usual) ? sg(c.usual, 2) : '–') + '</td><td class="l">' + (c.tight ? '<span class="mk-tag bad">unusually far above</span>' : '') + '</td></tr>'; }).join('') + '</tbody></table>';
   }
 
   /* ---------- 10. the test ---------- */
   function test() {
     var d = S.doc, T = d.test, w = T.whole, M = d.months, N = {};
     d.signs.forEach(function (s) { N[s.k] = s; });
-    var lead = function (q) { return !q || q.say === 'none' ? ['no data yet', ' no'] : q.say === 'silent' ? ['stayed quiet', ''] : q.say === 'before' ? [q.lead + ' days before', ' good'] : q.lead > 0 ? [q.lead + ' days before', ''] : q.lead === 0 ? ['the same day', ''] : [-q.lead + ' days after', q.say === 'after' ? ' bad' : '']; };
+    var lead = function (q) { return !q || q.say === 'none' ? ['no data yet', ' no'] : q.say === 'silent' ? ['stayed quiet', ''] : q.say === 'before' ? [q.lead + ' days before', ' good'] : q.lead > 0 ? [q.lead + ' days before', ''] : q.lead === 0 ? ['the same day', ''] : [-q.lead + (q.lead === -1 ? ' day after' : ' days after'), q.say === 'after' ? ' bad' : '']; };
     $('mk-facts').innerHTML = CR.map(function (c) { var q = w.crises[c[0]], z = lead(q); return '<div><span>' + c[1] + ', ' + c[2] + '</span><b>' + (q.say === 'before' ? 'Warned ' + z[0] + '.' : q.say === 'silent' ? 'No warning.' : 'Late: ' + z[0] + '.') + '</b> At the worst, ' + q.lit + ' of ' + q.n + ' signs were lit.</div>'; }).join('');
     /* the grid: one row a sign, one step a month; equal months drawn as one block */
     var el = $('mk-grid'), W = Math.max(320, el.clientWidth || 1000), side = W > 760, l = side ? 300 : 0, rh = side ? 20 : 30, n = M.m.length, cw = (W - l - 4) / n, K = ['*sp', '*all'].concat(d.signs.map(function (s) { return s.k; })), top = 20, out = '', H = top + K.length * rh + 4;
