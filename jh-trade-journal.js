@@ -127,12 +127,18 @@
     var a = 0, b = R.d.length - 1, k = 0; while (a <= b) { var m = (a + b) >> 1; if (R.d[m] <= d) { k = m; a = m + 1; } else b = m - 1; }
     return C.days(R.d[k], d) > 7 ? null : R.on[k] ? 1 : 0;
   }
-  var NAMES = { smart_money: 'Smart money', smart_money_footprint: 'Smart money footprints', insider_cluster: 'Insider buying', eps_velocity: 'Estimate revisions', momentum_leaders: 'Momentum leaders', deep_value: 'Deep value', compound_signal: 'Combined signal', ml_predictions: 'Model predictions', industry_cycle: 'Industry cycle', pead: 'After-earnings drift' };
-  function plain(s) { if (NAMES[s]) return NAMES[s]; s = String(s || '').replace(/^justhodl[-_]/, '').replace(/[_:-]+/g, ' ').trim(); return s.charAt(0).toUpperCase() + s.slice(1); }
+  var NAMES = { smart_money: 'Smart money', smart_money_footprint: 'Smart money footprints', insider_cluster: 'Insider buying', eps_velocity: 'Estimate revisions', momentum_leaders: 'Momentum leaders', deep_value: 'Deep value', compound_signal: 'Combined signal', ml_predictions: 'Model predictions', industry_cycle: 'Industry cycle', pead: 'After-earnings drift', earnings_pead: 'After-earnings drift', pead_signals: 'After-earnings drift', dist_composite: 'Distribution composite', accum_composite: 'Accumulation composite', etf_stealth_accum: 'ETF stealth accumulation', ml_risk: 'Machine learning risk', insider_clusters: 'Insider buying', defcon: 'Crisis level' };
+  var OWN = Object.prototype.hasOwnProperty, WORDS = { etf: 'ETF', etfs: 'ETFs', eps: 'EPS', dxy: 'dollar index', adx: 'ADX', atr: 'ATR', gex: 'gamma', dvol: 'volatility', pead: 'after-earnings drift', iv: 'implied volatility', rv: 'realized volatility', vix: 'VIX', vix9d: '9-day VIX', ipo: 'IPO', reit: 'REIT', nav: 'NAV', ai: 'AI', sec: 'SEC', '13f': '13F', cot: 'futures positioning', cftc: 'CFTC', finra: 'FINRA', ftd: 'failed deliveries', eva: 'EVA', gf: 'GF', btc: 'Bitcoin', mvrv: 'MVRV', spx: 'S&P 500', ndx: 'Nasdaq 100', ma: 'moving average', ma200: '200-day average', ps: 'price to sales', yc: 'yield curve', lce: 'loans', obfr: 'overnight rate', sofr: 'SOFR', iorb: 'Fed rate', dfii10: '10-year real yield', arb: 'arbitrage', recon: 'rebalancing', ark: 'ARK', edgar: 'SEC filings', jh: 'JustHodl', hp: 'high probability', ir: 'rotation', rrg: 'graph', khalid: 'Khalid', finviz: 'Finviz', benzinga: 'Benzinga', finnhub: 'Finnhub', polygon: 'Polygon', stocktwits: 'Stocktwits', russell: 'Russell', beneish: 'Beneish', spy: 'SPY', gld: 'GLD', eem: 'EEM', vxx: 'VXX', eur: 'EUR', jpy: 'JPY', corr: 'correlation', diff: 'difference', vol: 'volatility', inst: 'institutional', prob: 'probability', intel: 'intelligence' };
+  /* paper books, tests, sizes and his own lists are no call on a name */
+  var NOT = /^inv:|shadow|trade-journal|user-watchlist|paper-book|simulated|trade-tickets|backtest|validation|calibrat|meta-labeler|sizing|risk-sizer|fabric|tradingview|census|liquidity-(capacity|profile)|secretary|factor-decomposition|playbook-rules/;
+  function plain(s) {
+    s = String(s || ''); if (OWN.call(NAMES, s)) return NAMES[s]; s = s.replace(/^(justhodl|eng)[-_:]/, '').replace(/[.-]?(plain|decisive-call|names|summary|latest)$/, '').replace(/^nobrainer_[A-Z]+$/, 'theme funds to buy').replace(/^momentum_[a-z]{3}$/, 'momentum');
+    var k = s.replace(/-/g, '_'); if (OWN.call(NAMES, k)) return NAMES[k]; s = s.split(/[_:.-]+/).filter(Boolean).map(function (w) { return OWN.call(WORDS, w.toLowerCase()) ? WORDS[w.toLowerCase()] : w; }).join(' '); return s.charAt(0).toUpperCase() + s.slice(1);
+  }
   /* calls of the week before he bought, the day itself included: one line an engine, its newest */
   function called(z) {
     var d = S.sig[C.shard(name(z))], L = d && d.t && d.t[name(z)], o = [], had = {};
-    (L || []).forEach(function (r) { var g = C.days(r[0], z.x.from); if (g < 0 || g > 7 || had[r[1]]) return; had[r[1]] = 1; o.push({ d: r[0], e: plain(d.types[r[1]]), s: r[2], w: r[3], r: r[4], x: r[5] }); });
+    (L || []).forEach(function (r) { var g = C.days(r[0], z.x.from); if (g < 0 || g > 7 || NOT.test(d.types[r[1]])) return; var e = plain(d.types[r[1]]); if (had[e]) return; had[e] = 1; o.push({ d: r[0], e: e, s: r[2], w: r[3], r: r[4], x: r[5] }); });
     return o;
   }
 
