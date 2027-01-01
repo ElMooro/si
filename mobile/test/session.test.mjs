@@ -23,3 +23,10 @@ test('every hour and day on a screen names its zone, so a phone set to another o
   for (const f of [...readdirSync(dir), ...readdirSync(new URL('lib/', dir)).map((x) => 'lib/' + x)].filter((x) => /\.jsx?$/.test(x))) for (const m of readFileSync(new URL(f, dir), 'utf8').matchAll(/toLocale(Date|Time)?String\([^;]{0,200}/g)) if ((m[1] || /month|hour|weekday/.test(m[0].slice(0, 90))) && !/timeZone/.test(m[0].slice(0, 90))) bad.push(f + ': ' + m[0].slice(0, 80));
   assert.deepEqual(bad, []);
 });
+test('a thin stock keeps the clock on its day line', async () => {
+  const { slots } = await import('../ui/src/lib/session.js'), day = 1798675200, at = (m) => ({ t: day + m * 60, v: 1 });
+  assert.deepEqual(slots({ inside: true, day, l: [at(570), at(575), at(600), at(955)] }), [0, 1, 6, 77]);
+  assert.deepEqual(slots({ inside: true, day, l: [at(580), at(955)] }), [2, 77]);                       // its first trade came late
+  assert.deepEqual(slots({ inside: true, day, l: [at(0), at(5), at(15)] }), [0, 1, 3]);                 // a coin trades all day
+  assert.deepEqual(slots({ l: [at(0), at(900)] }), [0, 1]);
+});

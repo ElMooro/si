@@ -4,10 +4,10 @@ import * as V from '../ui/src/lib/views.js';
 import { corpDays } from '../ui/src/lib/corp.js';
 
 const index = { tools: { pick: { verdict: 'weak', href: '/a', title: 'A' }, sell: { verdict: 'edge', href: '/b' }, hide: { verdict: null } } };
-const v = { pick: { rank: 464, of: 501, traps: [], lean: -1 }, sell: { v: 'Watch', fire: ['Two closes under', 'Month end under', 'Trails', 'More'], lean: 0 }, hide: { score: 237, lean: null }, comps: { industry: 'Chips', n: 38, m: [['P/E', 14.48, 40.99, 16], ['ROE %', 106.67, 8.72, 99], ['Dividend yield %', 1, 2, 3], ['Debt/equity', 0.15, 0.44, 18]] }, _sum: { views: 3, up_all: 0, down_all: 1, proven: 0 } };
+const v = { pick: { rank: 464, of: 501, traps: ['altman', 'dd'], lean: -1 }, sell: { v: 'Watch', fire: ['Two closes under', 'Month end under', 'Trails', 'More'], lean: 0 }, hide: { score: 237, lean: null }, comps: { industry: 'Chips', n: 38, m: [['P/E', 14.48, 40.99, 16], ['ROE %', 106.67, 8.72, 99], ['Dividend yield %', 1, 2, 3], ['Debt/equity', 0.15, 0.44, 18]] }, _sum: { views: 3, up_all: 0, down_all: 1, proven: 0 } };
 test('each engine in a plain sentence, what passed its test first', () => {
   const l = V.rows(index, v);
-  assert.deepEqual(l.map((x) => x.k), ['sell', 'pick', 'hide']); assert.equal(l[1].text, 'Ranked 464 of 501 in the S&P 500'); assert.equal(l[0].text, 'Watch. 4 of its rules fired: Two closes under, month end under, trails'); assert.equal(l[2].text, 'Fell 2.4 times as hard as the S&P 500');
+  assert.deepEqual(l.map((x) => x.k), ['sell', 'pick', 'hide']); assert.equal(l[1].text, 'Ranked 464 of 501 in the S&P 500. Warnings: a weak balance sheet, a thin cushion against default'); assert.equal(l[0].text, 'Watch. 4 of its rules fired: Two closes under, month end under, trails'); assert.equal(l[2].text, 'Fell 2.4 times as hard as the S&P 500');
   assert.deepEqual(l[0].test, ['Passed its test', 'up']); assert.equal(l[2].test, null); assert.deepEqual(V.rows(index, null), []);
   assert.equal(V.say('hide', { score: 40 }), 'Fell 60% less than the S&P 500'); assert.equal(V.say('finder', { p_target: 7.1 }), 'A setup now, reaches its target 7 times in 100'); assert.equal(V.say('drift', { sue: 5 }), 'Earnings came in far above forecasts');
   for (const k of ['pick', 'score', 'drift', 'sell', 'boom', 'finder', 'explosive', 'hide', 'style', 'rr', 'etf']) assert.ok(!/NaN|undefined|null/.test(V.say(k, k === 'boom' ? { industry: 'x', place: 1, of: 2 } : k === 'pick' ? { rank: 1, of: 2 } : {})), k);

@@ -246,7 +246,7 @@
   function flowsView(a) {
     if (!a || !a.flows) return "";
     var es = a.etf_summary || {}, fl = a.flows, b = fl.boards || {}, h = '<div class="fp-tiles">';
-    h += tile("Money into ETFs, 5 days", signedUsd(es.w5), "every unleveraged US ETF; 20 days " + signedUsd(es.w20) + "; assets " + usd(es.aum) + (es.flows_as_of ? "; flows to " + esc(es.flows_as_of) : ""), num(es.w5) >= 0 ? "up" : "dn");
+    h += tile("Money into ETFs, 5 days", signedUsd(es.w5), "unleveraged US ETFs that publish their share count; 20 days " + signedUsd(es.w20) + "; assets " + usd(es.aum) + (es.flows_as_of ? "; flows to " + esc(es.flows_as_of) : ""), num(es.w5) >= 0 ? "up" : "dn");
     h += tile("ETF footprints buying · $250M+", pct(es.buying_share_pct, 0), (es.over_250m || 0) + " unleveraged ETFs; " + pct(es.selling_share_pct, 0) + " selling", num(es.buying_share_pct) >= num(es.selling_share_pct) ? "up" : "dn");
     (fl.by_class || []).slice(0, 6).forEach(function (c) { h += tile(c.cls + " ETFs, 20 days", signedUsd(c.w20), "5 days " + signedUsd(c.w5) + "; " + sgn(c.p20, 2) + "% of " + usd(c.aum) + " in " + (c.n || 0) + " funds", num(c.w20) >= 0 ? "up" : "dn"); });
     h += "</div>";

@@ -16,6 +16,8 @@ export const year = (r) => (r.yr == null ? '' : r.yk === 'pct' ? `${r.yr < 0 ? '
 export const tone = (v, r) => (!v || !r.side ? '' : (v > 0) === (r.side > 0) ? 'up' : 'dn');
 const M = (d, o) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', ...o }), days = (a, b) => (Date.parse(b) - Date.parse(a)) / 864e5;
 export const span = (r) => (r.s === 'q' ? 'on the quarter' : r.s === 'm' ? (days(r.was, r.d) > 45 ? `since ${M(r.was, { month: 'short' })}` : 'on the month') : days(r.was, r.d) > 12 ? `since ${M(r.was, { month: 'short', day: 'numeric' })}` : 'on the week');
+// A daily reading that is a day or more behind the newest one says its day: FRED has the VIX a day after the market page.
+export const late = (r, l) => (r.s === 'd' && l.some((x) => x.s === 'd' && x.d > r.d) ? `${M(r.d, { month: 'short', day: 'numeric' })}, ` : '');
 export const when = (r) => (r.s === 'q' ? `Quarter from ${M(r.d, { month: 'long', year: 'numeric' })}` : r.s === 'm' && r.d.endsWith('-01') ? M(r.d, { month: 'long', year: 'numeric' }) : M(r.d, { month: 'long', day: 'numeric', year: 'numeric' }));
 // Where today's reading stands among all its own since the record began.
 export const place = (r) => (r.rank == null ? '' : r.rank >= 99 ? `Among the highest since ${r.from}` : r.rank <= 1 ? `Among the lowest since ${r.from}` : r.rank >= 50 ? `Higher than ${r.rank}% of its readings since ${r.from}` : `Lower than ${100 - r.rank}% of its readings since ${r.from}`);

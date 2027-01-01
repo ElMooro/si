@@ -60,3 +60,18 @@ test('the first screen lists today first, then the big days after it', () => {
   assert.deepEqual(agenda(l, now, l[4]).map((x) => l.indexOf(x)), [0, 1, 6]);
   assert.deepEqual(agenda(l, now, null, 2).map((x) => l.indexOf(x)), [0, 1]);
 });
+test('a daily number that is behind the newest one says its day', () => {
+  const l = [{ s: 'd', d: '2026-12-30' }, { s: 'd', d: '2026-12-31' }, { s: 'm', d: '2026-11-01' }];
+  assert.deepEqual(l.map((r) => B.late(r, l)), ['Dec 30, ', '', '']);
+});
+
+test('risk on or off: each metric says where it stands in words that read right', () => {
+  const of = (o) => C.stand({ line_words: 'its one-year average', ...o });
+  assert.equal(C.stand({ unit: 'px', gap: -1.856, line_words: 'its 200-day average' }), '1.9% below its 200-day average');
+  assert.equal(C.stand({ unit: 'of4', value: 2, gap: 0, line_words: 'half of them (Japan, Germany, UK, Hong Kong)' }), '2 of 4 (Japan, Germany, UK, Hong Kong)');
+  assert.equal(C.stand({ unit: 'pct', value: 44.1352, gap: -5.865, line_words: 'half of them' }), '44% of them');
+  assert.equal(C.stand({ unit: 'pct', value: -7.05416, gap: -2.054, line_words: 'minus 5%' }), '−7.1% from it, the line is minus 5%');
+  assert.equal(of({ unit: 'pct', value: 3.56, gap: 0.578 }), '3.56%, 0.58 above its one-year average');
+  assert.equal(of({ unit: 'pct', value: -2.938, gap: 0.003 }), '−2.94%, just above its one-year average');
+  assert.equal(of({ unit: 'pts', value: 17.69, gap: -0.991 }), '17.7, 1.0 below its one-year average');
+});
