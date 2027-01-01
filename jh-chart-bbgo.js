@@ -701,6 +701,7 @@
     { id: "CHPR", n: "Second chart · chart pro", g: "Chart", href: "/chart-pro.html" },
     { id: "CMAC", n: "Macro chart", g: "Chart", href: "/chart-macro.html" },
     { id: "TVLT", n: "TradingView vault", g: "Chart", href: "/tradingview.html" },
+    { id: "LAUNCH", n: "Launcher · your biggest tools on one page, each over its own latest data", g: "System", href: "/launcher.html" },
     { id: "DESK", n: "Command desk · home", g: "System", href: "/index.html" },
     { id: "ENGD", n: "Engine directory", g: "System", href: "/engines.html" },
     { id: "EDAT", n: "Engine data · every engine's output", g: "System", href: "/engine-data.html" },

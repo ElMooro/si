@@ -49,6 +49,7 @@
     orders: '<path d="M5.500 3.500h13v17l-2.200-1.600-2.150 1.600L12 18.900l-2.150 1.600L7.700 18.900l-2.200 1.600zM8.500 8h7M8.500 11.200h3.200"/><path d="m12 14.600 1.700 1.700 3-3.300"/>',
     lead: '<path d="M2.500 17.500C6 17.500 6.500 7 10.500 7s4 8 7.500 5.500 2-3.500 3.500-4.500"/><path d="M8 20.500c3.500 0 4-7 7-7s3.500 4.500 6.500 3" stroke-dasharray="2 2.200"/><circle cx="10.500" cy="7" r="1.700"/><path d="M10.500 5.300V2.500"/>',
     journal: '<path d="M6.200 3.500h11.300A1.500 1.500 0 0 1 19 5v14a1.500 1.500 0 0 1-1.500 1.500H6.200z"/><path d="M4 7.500h2.200M4 12h2.200M4 16.500h2.200"/><path d="M9 15l2.400-3.400 2.200 1.800 2.900-4.900"/>',
+    launch: '<rect x="3.500" y="3.500" width="7" height="7" rx="1.800"/><rect x="13.500" y="3.500" width="7" height="7" rx="1.800"/><rect x="3.500" y="13.500" width="7" height="7" rx="1.800"/><path d="M14 20.500l6.500-6.500M15.300 13.800h5.200V19"/>',
     hot: '<path d="M12.3 2.6c.9 3.9 5.6 6 5.6 11.4a5.9 5.9 0 0 1-11.8 0c0-2.3 1.1-3.9 2.5-5.2.2 1.9 1 2.8 2.1 3.3-.5-3.5.1-6.9 1.6-9.5z"/>',
     boom: '<path d="M12 2.2l1.9 5 5-2.3-2.3 5 5 1.9-5 1.9 2.3 5-5-2.3-1.9 5-1.9-5-5 2.3 2.3-5-5-1.9 5-1.9-2.3-5 5 2.3z"/><path d="M12 14.3v-4.6M10.2 11.3L12 9.5l1.8 1.8"/>',
     onoff: '<rect x="2.5" y="6.5" width="19" height="11" rx="5.5"/><circle cx="15.8" cy="12" r="2.9"/><path d="M5.8 12h4M7.8 10v4"/>',
@@ -234,6 +235,25 @@
         ["/combined-score.html", "Combined score"],
         ["/risk-reward.html", "Risk versus reward meter"],
         ["/sell.html", "When to sell"]] },
+    /* Khalid, 2027-01-01 20:57 UTC: "put in an icon for it under go icon so that i can just access whatever i feel like. But make aure this one only
+       have the biggest features so.this way it justify its spot and it has a unique purpose": the first icon under GO, one press opens the page. */
+    { id: "t-launch", label: "Launcher", icon: "launch", rgb: "255,210,74", top: true, open: "/launcher.html",
+      tip: "Your biggest tools on one page: big cards, each over its own latest data",
+      note: "Only the biggest tools stand here; everything else is in GO.",
+      links: [
+        ["/launcher.html", "Launcher: your biggest tools at a glance"],
+        ["/best-trades.html", "Best trades"],
+        ["/risk-on-off.html", "Risk on, risk off"],
+        ["/whats-hot.html", "What's hot"],
+        ["/market-map.html", "S&P 500 heat map"],
+        ["/compare-graphs.html", "Compare graphs"],
+        ["/indicator-screener.html", "Stock screener"],
+        ["/institutional-money.html", "Money in and out"],
+        ["/crypto-desk.html", "Crypto"],
+        ["/world-curves.html", "Yield curves"],
+        ["/repo.html", "Repo and the Fed"],
+        ["/market-calendar.html", "Calendar"],
+        ["/news-flow.html", "News flow"]] },
     /* Khalid, 2026-12-21 16:59 UTC: "Add 2 engines: first that would help me analyze a stock , etf or any other asset class i wanna buy ...
        Put the icon for it below go"; 17:03 UTC: "The 2nd engine would give a list of stocks and etfs and asset classes that fit that
        criteria" (justhodl-buy-check, /buy-check.html and /buy-screener.html). top: true puts it right under GO by default. */

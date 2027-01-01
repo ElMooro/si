@@ -624,6 +624,7 @@
       "khalid.html": ["private","your own engine"],
       "khalidrisk.html": ["private","your own engine"],
       "kill-theses.html": ["stop","Massive (Polygon)"],
+      "launcher.html": ["private","a menu of your own tools"],
       "lce.html": ["stop","Financial Modeling Prep, Massive (Polygon), Yahoo Finance"],
       "leader-observations.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
       "leaders.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],

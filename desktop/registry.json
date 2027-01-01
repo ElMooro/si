@@ -16,6 +16,7 @@
       "title": "Chart tools",
       "icon": "candles",
       "items": [
+        "page:/launcher.html|Launcher: your biggest tools on one page",
         "page:/chart-pro.html|Second chart (chart-pro)",
         "page:/x-desk.html|Post to X: your charts, your posts and their replies, accounts you follow"
       ]

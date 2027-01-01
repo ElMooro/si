@@ -27,6 +27,7 @@ function load(withWorkspace) {
 }
 
 const NAMED = {
+  LAUNCH: '/launcher.html',
   ETFF: '/institutional-money.html?tab=flows', FL: '/institutional-money.html?tab=flows', INOUT: '/inflows-outflows.html', MMFL: '/inflows-outflows.html#jh-mmf',
   EPSS: '/earnings-season.html', ESEC: '/earnings-season.html#s-sectors', REPO: '/repo.html', REPX: '/repo.html#s-like', REPH: '/repo.html#s-hist', REPT: '/repo.html#s-turns', LEAD: '/leaders.html', SPXD: '/sp500.html', HM: '/universe-heatmap.html',
   MYHM: '/my-heatmap.html', APMAP: '/asset-performance.html', SPMAP: '/market-map.html', ILMAP: '/industry-leaders-map.html', MOMAP: '/momentum-map.html', MFMAP: '/money-flow-map.html',

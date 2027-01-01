@@ -40,6 +40,7 @@ CLOSED = [
 ]
 # ---- private pages: his money, notes, lists, or data licensed to him alone ----
 PRIVATE = {
+    "launcher.html": "a menu of your own tools",
     "portfolio-engine.html": "your own portfolio", "portfolio.html": "your own portfolio", "start-of-day.html": "your own book",
     "my-heatmap.html": "your own list", "trade-journal.html": "your trades", "journal.html": "your journal", "watchlist.html": "your watchlist", "barometers.html": "your watchlists",
     "brain.html": "your notes", "brain-check.html": "rules from your notes", "settings.html": "your account", "wealth-plan.html": "your plan",
