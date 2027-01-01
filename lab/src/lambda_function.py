@@ -87,9 +87,10 @@ def yahoo(t, whole, tries=4):
 
 
 def pack(rows):
-    """a whole record -> what the bank keeps: one close a week, and the last sessions one by one"""
+    """a whole record -> what the bank keeps: one close a week, the last sessions one by one, and its highest and lowest close of all days"""
     w = C.weekly([d for d, _ in rows], [c for _, c in rows])
-    return {"w": [[x[1], float("%.6g" % x[2])] for x in w], "d": [[d, float("%.6g" % c)] for d, c in rows[-DAYS:]]}
+    return {"w": [[x[1], float("%.6g" % x[2])] for x in w], "d": [[d, float("%.6g" % c)] for d, c in rows[-DAYS:]],
+            "hi": list(max(rows, key=lambda x: (x[1], x[0]))), "lo": list(min(rows, key=lambda x: (x[1], x[0])))}
 
 
 def join(held, new):
@@ -106,7 +107,8 @@ def join(held, new):
         if w and C.week(w[-1][0]) == x[0]:
             w.pop()
         w.append([x[1], x[2]])
-    return {"w": w, "d": d, "at": held["at"]}
+    every = [tuple(held["hi"]), tuple(held["lo"])] + list(new)
+    return {"w": w, "d": d, "at": held["at"], "hi": list(max(every, key=lambda x: (x[1], x[0]))), "lo": list(min(every, key=lambda x: (x[1], x[0])))}
 
 
 def closes(bank, names, today):
@@ -115,7 +117,7 @@ def closes(bank, names, today):
 
     def one(t):
         h = bank.get(t)
-        if h and h.get("at") and (zlib.crc32(t.encode()) % 7 != turn or h["at"] == today):
+        if h and h.get("at") and h.get("hi") and (zlib.crc32(t.encode()) % 7 != turn or h["at"] == today):
             new = yahoo(t, False)
             x = join(h, new) if new else h
             if x:
@@ -206,7 +208,7 @@ def calls(s3, bank, names, limit=600):
 def index_row(doc, bars, now_day, closed):
     """the S&P 500 as one company, for the first row"""
     v = lambda part, k, w="agg": ((doc.get(part) or {}).get(k) or {}).get(w)   # noqa: E731
-    d = B.prices(bars["w"], bars["d"], now_day, closed)
+    d = B.prices(bars["w"], bars["d"], now_day, closed, bars["hi"], bars["lo"])
     pe, eg = v("valuation", "pe_ttm"), v("forward", "ntm_earnings_growth_pct")
     d.update(t="S&P 500", name="S&P 500 index", sector="All companies", industry="", cap=(doc.get("index") or {}).get("total_mcap"), pe=pe, fpe=v("forward", "pe_fwd"), eg=eg, peg=pe / eg if pe and eg and eg > 1 else None,
              ps=v("valuation", "ps_ttm"), pb=v("valuation", "pb"), pfcf=v("valuation", "p_fcf_ttm"), eve=v("valuation", "ev_ebitda_ttm"), fcfy=v("valuation", "fcf_yield_pct"), dy=v("yield", "dividend_yield_pct"),
@@ -258,7 +260,7 @@ def run(s3, dry=False):
         if not h or h["d"][-1][0] < (date.fromisoformat(last) - timedelta(days=6)).isoformat():
             bad.append(t)
             continue
-        d = B.prices(h["w"], h["d"], today, closed)
+        d = B.prices(h["w"], h["d"], today, closed, h["hi"], h["lo"])
         M = {k: col[k][i] for k in col}
         a, b = spell(caps, t), (spell(secs, t) or {}).get("marketCap")
         cap = a * 1e6 if a else None

@@ -40,16 +40,15 @@ def finished(weeks, now_day, closed):
     return weeks if date.fromisoformat(now_day) > monday + timedelta(days=4) or (date.fromisoformat(now_day) == monday + timedelta(days=4) and closed) else weeks[:-1]
 
 
-def prices(long, daily, now_day, closed):
-    """everything that needs closes only. long = [(day, close)] one a week since the record starts, daily = the last two to three years of sessions"""
+def prices(long, daily, now_day, closed, high, low):
+    """everything that needs closes only. long = [(day, close)] one a week since the record starts, daily = the last two to three years of sessions, high and low = (day, close) of all its days"""
     weeks = [(C.week(d), d, c, c) for d, c in long]
     W = finished(weeks, now_day, closed)
     days, px = [d for d, _ in daily], [x for _, x in daily]
     c, wd = [w[2] for w in W], [w[1] for w in W]
     o, now = {}, px[-1]
     every = [(d, x) for d, x in long if d < days[0]] + list(daily)
-    hi_d, hi = max(every, key=lambda x: (x[1], x[0]))
-    lo_d, lo = min(every, key=lambda x: (x[1], x[0]))
+    (hi_d, hi), (lo_d, lo) = high, low
     o.update(px=now, d1=100 * (now / px[-2] - 1), w1=back(days, px, 7), m1=back(days, px, 30), m3=back(days, px, 91), m6=back(days, px, 182), y1=back(days, px, 365))
     ld, lx = [d for d, _ in every], [x for _, x in every]
     o["y3"], o["y5"] = back(ld, lx, 1096), back(ld, lx, 1826)
