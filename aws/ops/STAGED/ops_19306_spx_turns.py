@@ -1,0 +1,220 @@
+"""ops 19306 - proof of the early turns on the indicator windows (jh-chart-indturn.js through jh-chart-indyoy.js 1.6.0, the "Turning now" list of
+jh-chart-spx.js 2.1.0; Khalid 2027-01-01 01:07 UTC "there has to be a better way to see early trend reversal on these indicators"): the CCC
+window on %YoY as it was and as it is, other windows, the list and the card, at desktop 1440 and phones 390 and 360. While the site still
+serves the older files, the repository's own are put in their place inside this browser (mode "early"); once live nothing is replaced (mode
+"live"). It works in the proofs' own slot at the door; his tags and choices are never read or changed. Pictures are sealed."""
+from pathlib import Path
+import base64
+import importlib.util
+import json
+import re
+import subprocess
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "aws" / "ops"))
+sys.path.insert(0, str(ROOT / "aws" / "ops" / "checks"))
+from ops_report import report  # noqa: E402
+import door_browser as DOOR  # noqa: E402
+from sealed_report import seal  # noqa: E402
+
+CERT = """-----BEGIN CERTIFICATE-----
+MIIEGzCCAoOgAwIBAgIUByJa8VW4Mc9FqcTpUUGttxWKLwcwDQYJKoZIhvcNAQEL
+BQAwHTEbMBkGA1UEAwwSb3BzLXNlYWxlZC1zcHgtYm94MB4XDTI2MTIzMDE1Mjcw
+M1oXDTI3MDIwODE1MjcwM1owHTEbMBkGA1UEAwwSb3BzLXNlYWxlZC1zcHgtYm94
+MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA1XOY4MOXTyXgAu7mD1IT
+ZfZa18P2bwMc4fURDId0mieBTAUwDn4b+SeLAKRb6vJqWfEKW85YrUZcvkj3iktL
+tbikehzsJ3t2ddHmkS56KeXDaP8dJk1fgFZ/kU6LSvn+sr6orkjGQYLXy0UWmzTc
+90SlCyVyCLUAajHJY/G5qPIiVv8ENoxHQqEjdxmFgd4/aahDzlGgrrDJ+d7/FxXJ
+4k60H5Vi4IbND9DpMLDfYPnF1wocJ4RBzOpT7fR3yPg6MN/4EGrdFa9OM1Kw66qv
+Ymn1sBTrMuqR6I03fIAhWKzIFD5f9etb769i4KfzRsDvHqCxYVjUoqgCzaDTUCsu
+k6wyNedH0EDbpc6JaM8M+4yxlOsHSIHmaD5IqVpaSRwfyDwDZIT629q9hyl2Ezc3
+SBtHaHuqdPoXs2lPzYBWUu11Xk5nKpacILukQuAJn0TrlAjFZu12hI/3OhN54pU6
+YJfI6Qfj50bNBozzgdWSuTeVi0EwkF2Rg07mvg5zAzqrAgMBAAGjUzBRMB0GA1Ud
+DgQWBBQ1ceKtYuEKawCy6fLzodxbdfFqjzAfBgNVHSMEGDAWgBQ1ceKtYuEKawCy
+6fLzodxbdfFqjzAPBgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBgQBT
+qzYUsHpGtz//yMJ2qWJXoR9zjMSxPjInRYN33U4JBl1l9Piz7qfkHypREmn+WD5F
+jLq8eU5DS3msuQfTBHtpYQ+/cRWAFG4A5eFMZNhvy+5cwkfn9+DRyVtxn79wbVzY
+RQTLU+MCzHnPjs1ZxK5GxM8eCor5U4bNKvlq7n4cPp+20rWdGKW7zAEc3CL89c+y
+8qlly/tlG62bmbVUpgOgoOb1y2KKMbj94+M9fa4WgfbCzLNuxKUyUziOSd+1F7xK
+KWUxyyfGiUaBxU399vvXsXdsNwEyngKBzehx4lSzUQFZuLfrleCko2iUdu9EJ/P6
+7Cc3Z2E1aFw7LBXFrdfLphQqoCC34QN4ezwkImNtvxSSn01NflkaQb5PFCG0kWW7
+uOlATLxjdqfdXS6jRwf1p1VsjzVDgiRt2iQhp9jEfNmN30QUUl+91YHSkJ2aMPJV
+iXhSs+CRVDPtNujZRNAL8nyJ1zoACG8VsScTdEZugvXYz+zkd6UBwGmmROe/ifY=
+-----END CERTIFICATE-----
+"""
+_s = importlib.util.spec_from_file_location("p8040", str(ROOT / "aws/ops/STAGED/ops_8040_chart_pro_watchlist_names_proof.py"))
+p8040 = importlib.util.module_from_spec(_s)
+_src = open(_s.origin).read().split("\nwith report(")[0].split("\nif __name__")[0]
+exec(compile(_src, _s.origin, "exec"), p8040.__dict__)
+safe_eval = p8040.safe_eval
+URL = "https://justhodl.ai/chart.html?s=%5EGSPC"
+READY = "() => !!((window.lastBars||[]).length > 100 && window.jhToggleIndicator && window.JHKhalidTags && window.JHSpx && window.JHIndYoY && window.JHIndYoY.patched() && document.getElementById('btn-spx'))"
+LAB = "claude/spx-turns-lab"
+FILES = ["jh-chart-ai-desk.js", "jh-fred-ui.js", "jh-chart-indyoy.js", "jh-chart-indturn.js", "jh-chart-spx.js"]
+SEE = """(i) => { const o = document.querySelector(".osc[data-oid='" + i + "']"), q = (s) => { const x = o && o.querySelector(s); return x && getComputedStyle(x).display !== 'none' ? x : null; }; if (!o) return null;
+  const c = q('.jhit-c'), t = q('.jhiy-t'), v = q('.osc-v'), y = q('.jhiy-v'), h = o.querySelector('.osc-head').getBoundingClientRect(), x = o.querySelector('[data-act=x]'), xr = x && x.getBoundingClientRect();
+  return {chip: c ? c.textContent : '', tip: c ? c.title : '', color: c ? getComputedStyle(c).color : '', turns: t ? t.classList.contains('on') : null, v: v ? v.textContent.slice(0, 120) : '', yoy: y ? y.textContent : '', close: xr ? xr.right <= innerWidth + 1 && xr.width > 0 : false, tall: Math.round(h.height), seen: window.JHIndTurn ? window.JHIndTurn.seen(i) : null}; }"""
+
+
+def plain(t):
+    return re.sub(r"#[0-9a-fA-F]{6}\b", "#", re.sub(r"\?v=[\w.]+", "", t))
+
+
+with report("ops_19306_spx_turns") as r:
+    fails, shots, notes = [], {}, []
+
+    def check(ok, what):
+        r.log(("PASS " if ok else "FAIL ") + str(what)[:700])
+        if not ok:
+            fails.append(str(what)[:200])
+        return ok
+
+    def live(f):
+        try:
+            return plain(p8040.get("/%s?n=%d" % (f, time.time())))
+        except Exception:  # noqa: BLE001
+            return ""
+    lab = subprocess.run(["git", "rev-parse", "-q", "--verify", "origin/" + LAB], cwd=ROOT, capture_output=True).returncode == 0                # a trial copy, while there is one
+    ours = {f: subprocess.run(["git", "show", "origin/%s:%s" % (LAB, f)], cwd=ROOT, capture_output=True, check=True).stdout.decode() if lab else (ROOT / f).read_text() for f in FILES}
+    late = [f for f in FILES if live(f) != plain(ours[f])]
+    r.kv(mode="early" if late else "live", not_live_yet=", ".join(late))
+
+    def own(route):
+        f = route.request.url.split("?")[0].rsplit("/", 1)[-1]
+        return route.fulfill(status=200, content_type="application/javascript", body=ours[f]) if f in late else route.fallback()
+    sync_playwright = p8040.ensure_playwright(r.log)
+    with sync_playwright() as pw:
+        br = p8040.launch(pw, r.log)
+        phone = {"is_mobile": True, "has_touch": True, "device_scale_factor": 2}
+        for name, kw in (("desktop", {"viewport": {"width": 1440, "height": 900}}), ("phone-390", dict(phone, viewport={"width": 390, "height": 844})), ("phone-360", dict(phone, viewport={"width": 360, "height": 780}))):
+            ctx = br.new_context(**kw)
+            ctx.add_cookies([DOOR.cookie()])
+            ctx.route("**/*", DOOR.as_the_app())
+            ctx.route("**/*.js*", own)
+            page = ctx.new_page()
+            errs = []
+            page.on("pageerror", lambda e: errs.append(str(e)[:160]))
+            touch = name != "desktop"
+            press = (lambda q: page.tap(q, timeout=8000)) if touch else (lambda q: page.click(q, timeout=8000))
+
+            def shot(k, clip=None):
+                shots[name + "-" + k] = page.screenshot(type="jpeg", quality=80, **({"clip": clip} if clip else {}))
+
+            def js(code, arg=None):
+                return safe_eval(page, code) if arg is None else page.evaluate(code, arg)
+
+            def window_(i, k):                                                                       # one window alone, in the middle of the screen
+                b = js("(i) => { const o = document.querySelector(\".osc[data-oid='\" + i + \"']\"); o.scrollIntoView({block: 'center'}); return 1; }", i)
+                page.wait_for_timeout(900)
+                b = js("(i) => { const b = document.querySelector(\".osc[data-oid='\" + i + \"']\").getBoundingClientRect(); return {x: Math.max(0, b.left), y: Math.max(0, b.top), width: Math.min(innerWidth, b.width), height: Math.min(innerHeight - Math.max(0, b.top), b.height)}; }", i)
+                shot(k, b)
+
+            def see(i):
+                x = js(SEE, i)
+                notes.append([name, i, x])
+                return x or {}
+
+            def show(i, mode, turns=True):
+                js("([i, m, t]) => { const s = JSON.parse(localStorage.getItem('jh-ind-yoy') || '{}'); if (m) s[i] = m; else delete s[i]; localStorage.setItem('jh-ind-yoy', JSON.stringify(s)); window.JHIndTurn.want(i, t); window.jhToggleIndicator(i, true); return 1; }", [i, mode, turns])
+                x = {}
+                for _ in range(25):
+                    page.wait_for_timeout(700)
+                    x = js(SEE, i) or {}
+                    if re.search(r"\d", x.get("v", "")) and "loading" not in x["v"] and (not turns or x.get("chip") or x.get("seen")):
+                        break
+                page.wait_for_timeout(600)
+                return see(i)
+
+            def zoom(tf):
+                js("(tf) => { const b = document.querySelector(\"#tfbar [data-tf='\" + tf + \"']\") || [...document.querySelectorAll('#tfbar button')].find(x => x.textContent.trim() === tf); if (b) b.click(); return !!b; }", tf)
+                page.wait_for_timeout(4000)
+            try:
+                page.goto(URL, wait_until="domcontentloaded", timeout=90000)
+                ok = False
+                for _ in range(60):
+                    if safe_eval(page, READY) is True:
+                        ok = True
+                        break
+                    page.wait_for_timeout(1000)
+                if not check(ok, name + ": the chart loads"):
+                    shot("failed")
+                    continue
+                page.wait_for_timeout(3000)
+                check(js("() => window.JHIndYoY.version + ' ' + (window.JHIndTurn || {}).version + ' ' + window.JHSpx.version") == "1.6.0 1.0.0 2.1.0", name + ": the new versions run")
+                zoom("W")                                                                            # the weekly chart of his photo
+                x = show("spccc", "pct", False)
+                check(x.get("turns") is False and not x.get("chip"), name + ": with Turns off the window is as it was: %s" % x.get("yoy"))
+                window_("spccc", "ccc-before")
+                x = show("spccc", "pct")
+                s = x.get("seen") or {}
+                check(x.get("turns") is True and bool(x.get("chip")) and s.get("marks", 0) >= 10, "%s: CCC on %%YoY: %s, %s marks, in three months %s" % (name, x.get("chip"), s.get("marks"), s.get("in3")))
+                check("Its own record since" in x.get("tip", "") and "did not call the S&P 500" in x.get("tip", ""), name + ": the hover holds its own record")
+                check(x.get("close") is True, name + ": the window's own buttons stay on the screen (head %s px)" % x.get("tall"))
+                window_("spccc", "ccc-after")
+                shot("ccc-screen")
+                for i, mode in ([("spoil", "pct"), ("spab", "pct"), ("spfci", "chg"), ("spni", "pct"), ("spccc", ""), ("rsi", "chg"), ("xeps", "chg")] if not touch else [("spni", "pct"), ("spab", "pct")]):
+                    x = show(i, mode, True)
+                    s = x.get("seen") or {}
+                    check(bool(x.get("chip")) and s.get("marks", 0) >= 3, "%s: %s %s: %s, %s marks" % (name, i, mode or "plain", x.get("chip"), s.get("marks")))
+                    window_(i, "w-" + i + ("-plain" if not mode else ""))
+                    js("(i) => { window.jhToggleIndicator(i, false); return 1; }", i)
+                if not touch:
+                    zoom("D")
+                    x = show("spccc", "pct")
+                    s = x.get("seen") or {}
+                    check(s.get("marks", 0) >= 10, "desktop: the daily chart marks the same turns (%s): %s" % (s.get("marks"), x.get("chip")))
+                    window_("spccc", "ccc-daily")
+                    press(".osc[data-oid='spccc'] .jhiy-t")
+                    page.wait_for_timeout(1500)
+                    check(see("spccc").get("turns") is False, "desktop: a press on Turns switches it off")
+                    press(".osc[data-oid='spccc'] .jhiy-t")
+                    page.wait_for_timeout(1500)
+                    check(see("spccc").get("turns") is True, "desktop: and on again")
+                js("() => { ['spccc'].forEach(i => window.jhToggleIndicator(i, false)); try { localStorage.removeItem('jh-spx-open'); } catch (e) {} window.scrollTo(0, 0); return 1; }")
+                page.wait_for_timeout(800)
+                if not touch:
+                    page.mouse.move(720, 60)
+                    page.wait_for_timeout(300)
+                    page.mouse.move(720, 2)
+                    page.wait_for_timeout(900)
+                press("#btn-spx")
+                m = {}
+                for _ in range(25):
+                    page.wait_for_timeout(1000)
+                    m = js("() => { const m = document.getElementById('jhsp-menu'), b = m.getBoundingClientRect(), y = m.querySelector('.body'); return {n: m.querySelectorAll('.trow').length, rows: m.querySelectorAll('.row').length, lab: (m.querySelector('.turns .lab') || {}).textContent || '', t: (m.querySelector('.turns') || {}).innerText || '', over: y.scrollWidth - y.clientWidth, l: b.left, r: b.right, vw: innerWidth}; }") or {}
+                    if m.get("n") and m.get("rows") == 121:
+                        break
+                notes.append([name, "menu", m])
+                check(m.get("n", 0) >= 3 and m.get("rows") == 121, "%s: the list opens with the ones turning now: %s, %s rows under it" % (name, m.get("lab"), m.get("rows")))
+                check(m.get("l", -1) >= 0 and m.get("r", 9999) <= m.get("vw", 0) + 1 and m.get("over", 9) <= 1, name + ": the box fits the screen")
+                page.wait_for_timeout(600)
+                shot("menu")
+                i = js("() => document.querySelector('#jhsp-menu [data-turn]').dataset.turn")
+                press("#jhsp-menu [data-turn='%s']" % i)
+                page.wait_for_timeout(3500)
+                x = see(i)
+                check(bool(x.get("chip")) and bool(x.get("yoy")), "%s: a press opens %s on its change from a year ago, turns marked: %s %s" % (name, i, x.get("yoy"), x.get("chip")))
+                row = js("(i) => window.JHSpx && document.querySelector(\"#jhsp-menu [data-turn='\" + i + \"'] .v\").textContent", i)
+                check((row or "")[:1] == x.get("chip", "")[:1], "%s: the list and the window say the same: %s / %s" % (name, row, x.get("chip")))
+                js("() => { window.JHSpx.card('spccc'); return 1; }")
+                page.wait_for_timeout(2500)
+                c = js("() => { const c = document.getElementById('jhsp-card'), b = c.getBoundingClientRect(); return {t: c.innerText, l: b.left, r: b.right, vw: innerWidth}; }") or {}
+                check("How its change from a year ago turns" in c.get("t", "") and c.get("l", -1) >= 0 and c.get("r", 9999) <= c.get("vw", 0) + 1, name + ": the i tells how it turns and fits")
+                shot("card")
+            except Exception as e:  # noqa: BLE001
+                shot("failed")
+                check(False, "%s: a real press failed (%s)" % (name, str(e)[:400]))
+            check(not errs, "%s: no script errors %s" % (name, errs[:3]))
+            ctx.close()
+        br.close()
+    sealed = seal(json.dumps({"notes": notes, "shots": {k: base64.b64encode(v).decode() for k, v in shots.items()}}), CERT)
+    r.lines.append("<!-- SEALED")
+    r.lines.append(sealed if isinstance(sealed, str) else sealed.decode())
+    r.lines.append("SEALED-END -->")
+    r.kv(problems=len(fails), pictures=len(shots))
+    if fails:
+        r.fail("; ".join(fails[:8]))
+        sys.exit(1)
+    r.ok("the turns draw on desktop and phones")
