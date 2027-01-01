@@ -33,7 +33,7 @@ jobs:
           python-version: '3.12'
       - name: Install the exact packages
         run: |
-          python3 -m pip install -q --require-hashes --only-binary=:all: -r scripts/market_ai/requirements.txt
+          python3 -m pip install -q --require-hashes --only-binary=:all: -r scripts/market_ai/requirements.txt; python3 -m pip install -q scikit-learn
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
@@ -59,7 +59,7 @@ jobs:
       - uses: ./.github/actions/code-ai-setup
         with: {data: 'no'}
       - run: |
-          python3 -m pip install -q --require-hashes --only-binary=:all: -r scripts/market_ai/requirements.txt
+          python3 -m pip install -q --require-hashes --only-binary=:all: -r scripts/market_ai/requirements.txt; python3 -m pip install -q scikit-learn
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
