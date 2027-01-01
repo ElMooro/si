@@ -59,6 +59,7 @@ SEE = """(i) => { const o = document.querySelector(".osc[data-oid='" + i + "']")
 
 
 def plain(t):
+    t = re.sub(r"rgba?\([^)]*\)", "rgb", t)                                                                  # the site's build restyles colors
     return re.sub(r"#[0-9a-fA-F]{6}\b", "#", re.sub(r"\?v=[\w.]+", "", t))
 
 
