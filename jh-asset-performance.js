@@ -155,9 +155,12 @@
       squarify(items, 0, 0, W, Hh, out);
       el.innerHTML = out.map(function (o) {
         var a = o.it.a, v = o.it.r, st = cellStyle(v, SPAN[S.win]), area = o.w * o.h, fs = Math.max(9, Math.min(20, Math.sqrt(area) / 4.6));
+        /* the whole name fits its tile: smaller letters, then two lines, and only then a cut */
+        var nm = String(label(a)), one = (o.w - 6) / (nm.length * 0.61), two = (o.w - 6) / (Math.max.apply(null, nm.split(' ').map(function (q) { return q.length; })) * 0.61), wrap = one < Math.min(fs, 10) && nm.indexOf(' ') > 0 && o.h > 36 && two > one;
+        fs = Math.max(8, Math.min(fs, wrap ? Math.min(two, (o.h - 14) / (nm.split(' ').length * 1.15)) : one)); if ((wrap ? two : one) < 8) nm = nm.slice(0, Math.max(2, Math.floor((o.w - 6) / 4.9) - 1)) + '\u2026';
         var showT = o.w > 28 && o.h > 16, showV = o.w > 40 && o.h > 30;
         return '<div class="ap-tile' + (a.stale ? ' stale' : '') + '" data-s="' + esc(a.s) + '" style="left:' + o.x.toFixed(1) + 'px;top:' + o.y.toFixed(1) + 'px;width:' + o.w.toFixed(1) + 'px;height:' + o.h.toFixed(1) + 'px;' + st + '">' +
-          (showT ? '<b style="font-size:' + fs.toFixed(0) + 'px">' + esc(label(a)) + '</b>' : '') + (showV ? '<span style="font-size:' + Math.max(9, fs * 0.66).toFixed(0) + 'px">' + fp(v) + '</span>' : '') + '</div>';
+          (showT ? '<b style="font-size:' + fs.toFixed(1) + 'px' + (wrap ? ';white-space:normal' : '') + '">' + esc(nm) + '</b>' : '') + (showV ? '<span style="font-size:' + Math.max(9, fs * 0.66).toFixed(0) + 'px">' + fp(v) + '</span>' : '') + '</div>';
       }).join('');
       bindTips(el);
     });

@@ -140,7 +140,7 @@
   } });
 
   /* Crypto opportunities: is the volume there, and has the price already moved? */
-  E.add('crypto-opportunities.html', { docs: ['data/crypto-opportunities.json'], view: function (d) {
+  E.add('crypto-opportunities.html', { before: '.state-banner', docs: ['data/crypto-opportunities.json'], view: function (d) {
     if (!d) return null; var V = rowsOf(d.top_volume_surge).filter(function (r) { return num(r.vol_change_24h_pct) != null && num(r.pct_change_24h) != null; }), s = d.summary || {}, cv = num(s.n_convergence) || 0; if (num(s.universe_size) == null) return null;
     var fl = V.filter(function (r) { return Math.abs(r.pct_change_24h) < 5; });
     return { asOf: d.as_of, sla: 2, read: (cv ? plural(cv, 'coin') + ' ' + is(cv, 'has', 'have') + ' two signals at once.' : 'No coin has two signals at once, which is what this page looks for.') + (V.length ? ' ' + plural(V.length, 'coin') + ' ' + is(V.length, 'has', 'have') + ' a jump in trading alone' + (fl.length ? ', and ' + list(fl.map(function (r) { return r.ticker; }), 4) + ' ' + is(fl.length, 'has', 'have') + ' not moved 5% yet.' : ', and all of them have already moved.') : ''),

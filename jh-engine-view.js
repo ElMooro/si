@@ -449,11 +449,12 @@
 
   function pageName(win) { var p = String((win.location && win.location.pathname) || '').replace(/^\/+/, ''); if (!p || /\/$/.test(p)) p += 'index.html'; if (!/\.html$/.test(p)) p = PAGES[p + '.html'] ? p + '.html' : p; return p; }
   function place(doc, host) {
-    var at = VIEWS[pageName(doc.defaultView || {})], el = at && at.before && doc.querySelector(at.before); if (el && el.parentNode) { el.parentNode.insertBefore(host, el); return; }  // a page whose own markup is broken names its spot
+    var at = VIEWS[pageName(doc.defaultView || {})], el = at && at.before && doc.querySelector(at.before); if (el && el.parentNode) { el.parentNode.insertBefore(host, el); return true; }  // a page whose own markup is broken names its spot
     var h1 = doc.querySelector('main h1, .wrap h1, .container h1, h1'), a = null;
-    if (h1) { a = h1; var up = h1.parentElement, n = 0; while (up && up !== doc.body && n++ < 5) { var r = up.getBoundingClientRect(); if ((/^(HEADER)$/.test(up.tagName) && r.height < 640) || (/\b(hero|header|head|hdr|top|page-head|masthead|intro|title|titlebar|topbar)\b/i.test(up.className || '') && r.height < 420) || (r.height < 230 && r.height > 0 && up.tagName !== 'MAIN')) a = up; up = up.parentElement; } }
+    if (h1) { a = h1; var up = h1.parentElement, n = 0; while (up && up !== doc.body && n++ < 5) { var r = up.getBoundingClientRect(); if ((/^(HEADER)$/.test(up.tagName) && r.height < 640) || (/\b(hero|header|head|hdr|top|page-head|masthead|intro|title|titlebar|topbar)\b/i.test(up.className || '') && r.height < 420) || (r.height < 230 && r.height > 0 && up.tagName !== 'MAIN' && !up.querySelector('section,nav,table,form'))) a = up; up = up.parentElement; } }
     if (a && a.parentNode && a !== doc.body) { var gs = doc.defaultView && doc.defaultView.getComputedStyle, pr = a.parentElement, it = a, up4 = 0, cs; while (gs && pr && pr !== doc.body && pr.tagName !== 'MAIN' && up4++ < 4) { cs = gs(pr); if (/flex/.test(cs.display) && !/^column/.test(cs.flexDirection) && pr.children.length > 1 && pr.getBoundingClientRect().height < 1100 && pr.clientWidth > 1.25 * it.getBoundingClientRect().width) a = pr; it = pr; pr = pr.parentElement; } var nx = a.nextElementSibling; while (nx && nx !== host && /^(P|NAV|SMALL)$/.test(nx.tagName) && nx.getBoundingClientRect().height < 130) { a = nx; nx = nx.nextElementSibling; } a.parentNode.insertBefore(host, a.nextSibling); }
-    else if (doc.body) doc.body.insertBefore(host, doc.body.firstChild);
+    else if (doc.body) { doc.body.insertBefore(host, doc.body.firstChild); return false; }
+    return true;
   }
   var cache = {};
   function load(win, key) {
@@ -500,15 +501,15 @@
     st.status = 'waiting';
     function go() {
       if (doc.querySelector('.jev:not([data-fold])') || (doc.body && doc.body.hasAttribute('data-jh-no-view'))) return; var spec = VIEWS[page]; if (!spec) { st.status = 'no view'; return; }
-      st.status = 'loading'; Promise.all(spec.docs.map(function (k) { return load(win, k); })).then(function (L) {
+      st.status = 'loading'; Promise.all(spec.docs.map(function (k) { return load(win, k); })).then(function (L) { return new Promise(function (ok) { var t = 0; (function look() { if (t++ > 20 || doc.querySelector('h1')) ok(L); else win.setTimeout(look, 150); })(); }); }).then(function (L) {   // a page that writes its own title late is waited for, three seconds at most
         var d = {}, v = null; st.docs = {}; spec.docs.forEach(function (k, i) { d[k] = L[i]; st.docs[k] = L[i] ? 'read' : 'not read'; });
         try { v = clean(spec.view.apply(null, L.concat([d]))); } catch (e) { st.error = String(e && e.stack || e).slice(0, 300); }
         if (!v) { st.status = 'empty'; return; }
         if (!doc.getElementById('jev-css')) { var s = doc.createElement('style'); s.id = 'jev-css'; s.textContent = CSS; doc.head.appendChild(s); }
-        var host = doc.createElement('section'); host.className = 'jev'; host.id = 'engine-view'; host.setAttribute('data-jh-own-order', '1'); host.setAttribute('data-jh-chrome', '1'); host.setAttribute('data-jh-no-modes', '1'); host.innerHTML = headHtml(v, win.__jhNow || Date.now()) + '<div class="jev-grid"></div>'; place(doc, host);
+        var host = doc.createElement('section'); host.className = 'jev'; host.id = 'engine-view'; host.setAttribute('data-jh-own-order', '1'); host.setAttribute('data-jh-chrome', '1'); host.setAttribute('data-jh-no-modes', '1'); host.innerHTML = headHtml(v, win.__jhNow || Date.now()) + '<div class="jev-grid"></div>'; var seated = place(doc, host);
         try { draw(win, host, v); st.status = 'drawn'; st.panels = v.panels.map(function (p) { return p.type; }); st.read = v.read; } catch (e) { st.status = 'draw failed'; st.error = String(e && e.stack || e).slice(0, 300); host.parentNode.removeChild(host); return; }
         wire(win, host, v); var w0 = host.clientWidth, rt; win.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (host.clientWidth !== w0) { w0 = host.clientWidth; draw(win, host, v); } }, 180); });
-        var n = 0, iv = win.setInterval(function () { if (++n > 16) win.clearInterval(iv); if (!doc.contains(host)) { place(doc, host); st.replaced = (st.replaced || 0) + 1; } if (host.clientWidth !== w0) { w0 = host.clientWidth; draw(win, host, v); } }, 1500);
+        var n = 0, iv = win.setInterval(function () { if (++n > 16) win.clearInterval(iv); if (!seated && doc.contains(host) && doc.querySelector('h1')) seated = place(doc, host); if (!doc.contains(host)) { seated = place(doc, host); st.replaced = (st.replaced || 0) + 1; } if (host.clientWidth !== w0) { w0 = host.clientWidth; draw(win, host, v); } }, 1500);
       });
     }
     var s = doc.createElement('script'); s.src = FILES[PAGES[page]]; s.async = true; s.onload = function () { if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', function () { win.setTimeout(go, 60); }); else win.setTimeout(go, 60); }; s.onerror = function () { st.status = 'bundle not read'; }; doc.head.appendChild(s);

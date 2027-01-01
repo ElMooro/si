@@ -67,7 +67,9 @@ function tapePublication(packet, now = Date.now()) {
   }
   function mount(c){
     var h=document.querySelector("h1");
-    if(h){ var host=h.closest("header,section,div")||h; if(host.parentNode){ host.parentNode.insertBefore(c, host.nextSibling); return; } }
+    if(h){ var host=h.closest("header,section,div")||h;
+      for(var up=host.parentElement,i=0;up&&up!==document.body&&up.tagName!=="MAIN"&&i<4;up=up.parentElement,i++){ var cs=getComputedStyle(up); if(/flex/.test(cs.display)&&!/^column/.test(cs.flexDirection)||up.tagName==="HEADER") host=up; }   /* never inside the title's own row */
+      if(host.parentNode){ host.parentNode.insertBefore(c, host.nextSibling); return; } }
     document.body.insertBefore(c, document.body.firstChild);
   }
 

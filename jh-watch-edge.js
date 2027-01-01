@@ -221,7 +221,7 @@
     return q;
   }
   function mount() {
-    var at = page(location.pathname); if (at === "barometers" || root.JHWatchEdgeOn) return;
+    var at = page(location.pathname); if (at === "barometers" || root.JHWatchEdgeOn || /[?&]embed=/.test(location.search)) return;   // one section of a page shown inside another keeps its room for its own figures
     root.JHWatchEdgeOn = 1;                                                          // a page that loads this file twice still gets one panel
     Promise.all([get(TOPICS).then(function (d) { return Promise.all([d, (d.plug || []).indexOf(at) >= 0 ? get(PLUG + at + ".json").catch(function () { return null; }) : null]); }), get(EDGE).catch(function () { return null; })]).then(function (a) {
       a = [a[0][0], a[1], a[0][1]];
@@ -230,6 +230,7 @@
       (function put() {                                                             // a page that draws itself late, or draws itself again, gets it back
         var up = document.querySelector(".jh-we-top"), t = d.jhFirst;
         if (!up && t) { up = document.createElement("div"); up.innerHTML = strip(t); up = up.firstChild; up.onclick = function (e) { e.preventDefault(); d.scrollIntoView({ behavior: "smooth", block: "start" }); }; if (seat(up)) over(up); else up = null; }
+        var jev = document.querySelector(".jev"); if (jev && jev.offsetHeight > 200 && document.contains(d) && d.compareDocumentPosition(jev) & 4 && own(up) === jev) d.remove();   // the engine's picture came after the panel did
         if (!document.contains(d)) {
           var b = own(up), same = b && b === d.jhAt && Math.abs(b.offsetHeight - d.jhTall) < 40; d.jhAt = b; d.jhTall = b ? b.offsetHeight : 0;
           if (b && (same || n > 3)) { b.parentNode.insertBefore(d, b.nextSibling); if (b.parentElement === document.body) { d.style.margin = "14px auto"; d.style.maxWidth = "min(1400px, calc(100% - 32px))"; } }

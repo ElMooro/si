@@ -235,7 +235,8 @@ document.addEventListener('DOMContentLoaded',function(){
     h+='</div>';
     sec.innerHTML=h;
     var bar=document.querySelector('div[style*="7c2d12"]');
-    (bar&&bar.parentNode)?bar.parentNode.insertBefore(sec,bar.nextSibling):document.body.insertBefore(sec,document.body.firstChild);
+    var hd=document.querySelector('.jev')||(document.querySelector('header h1')||{closest:function(){return null;}}).closest('header');
+    (hd&&hd.parentNode)?hd.parentNode.insertBefore(sec,hd.nextSibling):(bar&&bar.parentNode)?bar.parentNode.insertBefore(sec,bar.nextSibling):document.body.insertBefore(sec,document.body.firstChild);
   }).catch(function(e){console.log('congress-direct',e);});
 });</script>
 <script src="/jh-enhance.js" data-feed="data/lobbying-intel.json" data-bars="all_tickers:ticker:score" data-title="Lobbying intensity (score)" data-max="20"></script>

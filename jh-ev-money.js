@@ -98,7 +98,7 @@
   } });
 
   /* Record highs: how far below its record is each market, and when did the records come? */
-  E.add('ath.html', { docs: ['data/ath.json', 'data/report.json'], view: function (a, r) {
+  E.add('ath.html', { before: '#statsBar', docs: ['data/ath.json', 'data/report.json'], view: function (a, r) {
     if (!a || !r || !r.stocks) return null;
     var split = [], est = [], R = [], last = '', upd = Object.keys(a).map(function (k) { return String(a[k] && a[k].ath_date); }).filter(function (x) { return /^\d/.test(x); }).sort().pop();
     Object.keys(a).forEach(function (k) {

@@ -361,7 +361,8 @@ footer{margin:34px 0 10px;padding-top:14px;border-top:1px solid var(--border);co
     $("wr-banner").className = "wr-banner " + esc(w.posture || "UNKNOWN");
     $("wr-headline").textContent = w.words || "";
     $("wr-brief").textContent = (w.brief || "") + ((D.history && D.history.text) ? " " + D.history.text : "");
-    $("wr-fresh").textContent = "session " + (D.session || "") + " · permission updated " + ago(D.permission_refreshed_at || D.generated_at) + " · research " + ago(D.research_generated_at || D.generated_at) + " (" + (D.research_status || "unknown") + ") · " + (w.legs || []).length + " legs" + (w.missing && w.missing.length ? " · missing: " + w.missing.join(", ") : "");
+    $("wr-fresh").textContent = "session " + (D.session || "") + " · permission updated " + ago(D.permission_refreshed_at || D.generated_at) + " · research " + ago(D.research_generated_at || D.generated_at) + " (" + (D.research_status || "unknown") + ") · " + (w.legs || []).length + " legs";
+    if (w.missing && w.missing.length) { var ms = document.createElement("details"), mt = document.createElement("summary"); mt.textContent = w.missing.length + " inputs left out today"; mt.style.cursor = "pointer"; ms.appendChild(mt); ms.appendChild(document.createTextNode(w.missing.join(" · "))); $("wr-fresh").appendChild(ms); }
     var A = w.authority || {}, L = w.local || {}, G = w.raw_gate || {};
     var authOk = A.status === "FRESH";
     $("wr-auth").innerHTML =

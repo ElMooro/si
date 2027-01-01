@@ -122,11 +122,11 @@ function quadrant(rs){
   // sweet-spot quadrant shading (high score + low PEG)
   ctx.fillStyle='rgba(38,255,175,0.06)';ctx.fillRect(pad,30,(W-30-pad)*0.45,(H-pad-30)*0.45);
   ctx.fillStyle='#26ffaf';ctx.font='18px IBM Plex Mono';ctx.fillText('SWEET SPOT',pad+14,52);
-  const pegMax=4;
+  const pegMax=4, sc=rs.slice(0,80).map(r=>r.compounder_score).filter(v=>v!=null), yLo=Math.max(0,Math.floor(Math.min(...sc,95)/5)*5-5);   // the scale starts just under the lowest score shown
   rs.slice(0,80).forEach(r=>{
     const peg=(r.growth_intel||{}).peg_forward; if(peg==null)return;
     const x=pad+Math.min(peg,pegMax)/pegMax*(W-30-pad);
-    const y=(H-pad)-(r.compounder_score/100)*(H-pad-30);
+    const y=(H-pad)-((r.compounder_score-yLo)/(100-yLo))*(H-pad-30);
     const [vc]=VCOL[r.verdict]||['#6f7b91'];
     ctx.fillStyle=vc;ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fill();
     ctx.fillStyle='#e1e8f4';ctx.font='18px IBM Plex Mono';ctx.fillText(r.ticker,x+10,y+5);

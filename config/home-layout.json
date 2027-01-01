@@ -1,11 +1,11 @@
 {
  "schema": 2,
- "note": "Bond war room stays bonds.html §2. Dollar / liquidity / risk use macro-rooms.html painted in the same wr table chrome. Reset on /.",
+ "note": "Bond war room stays bonds.html section 2. Since Jan 1, 2027 dollar, liquidity and risk are pictures (the macro-rooms page moved into nowcast-desk, and its blocks here had all shown that page's title). Reset on /.",
  "blocks": [
   {"type": "section", "page": "bonds", "sec": "2", "w": 3, "title": "Global bond war room"},
-  {"type": "section", "page": "macro-rooms", "sec": "1", "w": 3, "title": "Dollar war room"},
-  {"type": "section", "page": "macro-rooms", "sec": "2", "w": 3, "title": "Liquidity war room"},
-  {"type": "section", "page": "macro-rooms", "sec": "3", "w": 3, "title": "Risk war room"},
+  {"type": "picture", "page": "macro-rooms", "w": 3, "title": "Dollar, rates, credit and the Fed", "titleLocked": true},
+  {"type": "picture", "page": "liquidity-reversal", "w": 3, "title": "Is money getting easier or tighter?", "titleLocked": true},
+  {"type": "picture", "page": "risk-regime", "w": 3, "title": "Is worry rising in stocks or credit?", "titleLocked": true},
   {"type": "section", "page": "repo", "sec": "1", "w": 3, "title": "Repo board"}
  ]
 }

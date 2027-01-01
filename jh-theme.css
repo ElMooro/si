@@ -83,6 +83,7 @@ button{font-family:var(--jh-mono)}
   border-left:1px solid var(--jh-line);overflow-y:auto;pointer-events:auto;
   transform:translateX(100%);transition:transform .18s ease-out}
 .jhr-wrap.jhr-open .jhr-panel{transform:translateX(0)}
+.jhr-wrap:not(.jhr-open) .jhr-panel{visibility:hidden}
 .jhr-close{position:absolute;top:8px;right:10px;background:none;border:none;color:var(--jh-dim);
   font-size:16px;cursor:pointer;line-height:1}
 .jhr-close:hover{color:var(--jh-amber)}
@@ -108,6 +109,7 @@ button{font-family:var(--jh-mono)}
 @media (max-width:1400px){
   .jhr-wrap{position:static;pointer-events:auto}
   .jhr-tab,.jhr-close{display:none}
+  .jhr-wrap:not(.jhr-open) .jhr-panel{visibility:visible}
   .jhr-panel{position:static;transform:none;width:auto;max-width:none;border-left:none;
     border-top:1px solid var(--jh-line);margin-top:24px}
 }

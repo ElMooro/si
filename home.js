@@ -4,6 +4,7 @@
  *   bonds#1.4            a numbered section of a page, rendered live by the page itself (same-origin embed)
  *   bond-warroom/japan   a panel of an engine's output feed, rendered here in the war-room table
  *   auctions             a whole page
+ *   risk-regime~picture  the picture a page opens with (jh-engine-view.js), drawn here without loading the page
  * Addresses come from jh-sections.js (every page numbers its sections §1, §1.1 …) and from the
  * engine registry (851 engines, learned contracts). Layout persists to the signed-in account via the
  * data-proxy /workspace/home store (revisioned) and to this device otherwise.
@@ -293,7 +294,7 @@ if (typeof module === "object" && module.exports) {
   function toast(msg) { var t = $("hd-toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._tm); t._tm = setTimeout(function () { t.classList.remove("on"); }, 1800); }
   function pageKeyOf(href) { return String(href || "").replace(/^\/+/, "").replace(/\/index\.html$/, "").replace(/\.html?$/, "").replace(/\/$/, "") || "index"; }
   function pageHref(key) { return "/" + key + ".html"; }
-  function blockRef(b) { return b.type === "engine" ? b.ref + (b.panel ? "/" + b.panel : "") : b.type === "section" ? b.page + "#" + b.sec : b.page; }
+  function blockRef(b) { return b.type === "engine" ? b.ref + (b.panel ? "/" + b.panel : "") : b.type === "section" ? b.page + "#" + b.sec : b.type === "picture" ? b.page + "~picture" : b.page; }
   function has(v) { return v !== undefined && v !== null && v !== ""; }
   function pick(obj, paths) { for (var i = 0; i < paths.length; i++) { var v = get(obj, paths[i]); if (has(v)) return v; } return undefined; }
   function asCount(v) { if (Array.isArray(v)) return v.length; if (isObj(v)) return Object.keys(v).length; return has(v) ? v : null; }
@@ -398,9 +399,14 @@ if (typeof module === "object" && module.exports) {
   }
 
   // ------------------------------------------------------------------ state
+  /* The war rooms page moved into another page on Dec 28, 2026, and its three blocks here all showed that page's title.
+     A saved desk that still asks for them gets the pictures that answer the same questions. */
+  var ROOMS = { "1": ["macro-rooms", "Dollar, rates, credit and the Fed"], "2": ["liquidity-reversal", "Is money getting easier or tighter?"], "3": ["risk-regime", "Is worry rising in stocks or credit?"] };
   function normBlock(b) {
     if (!b || typeof b !== "object") return null;
-    var t = b.type === "engine" || b.type === "section" || b.type === "page" ? b.type : null;
+    var room = b.type === "section" && /^\/?macro-rooms(\.html)?$/.test(String(b.page || "")) && ROOMS[String(b.sec || "1").split(".")[0]];
+    if (room) b = { id: b.id, type: "picture", page: room[0], title: room[1], titleLocked: true, w: b.w };
+    var t = b.type === "engine" || b.type === "section" || b.type === "page" || b.type === "picture" ? b.type : null;
     if (!t) return null;
     var out = { id: String(b.id || uid()), type: t, w: [1, 2, 3].indexOf(Number(b.w)) >= 0 ? Number(b.w) : (t === "engine" ? 1 : t === "section" ? 2 : 3), title: String(b.title || "").slice(0, 120), titleLocked: b.titleLocked === true };
     if (t === "engine") {
@@ -473,6 +479,7 @@ if (typeof module === "object" && module.exports) {
     var q = String(raw || "").trim().replace(/^https?:\/\/[^/]+/, "").replace(/^\/+/, "").replace(/\.html?(?=[#§/ ]|$)/i, "");
     if (!q) return null;
     var m;
+    if ((m = q.match(/^([a-z0-9][a-z0-9_\/-]*?)\s*(?:~|\s)\s*picture$/i))) { var pq = pageKeyOf(m[1]); if (pq) return { type: "picture", page: pq }; }
     if ((m = q.match(/^([a-z0-9][a-z0-9_\/-]*?)\s*(?:#|§|\s+§?\s*)(\d+(?:\.\d+)?)$/i))) { var pk = pageKeyOf(m[1]); if (pageByKey.has(pk) || sectionsOf(pk)) return { type: "section", page: pk, sec: m[2] }; }
     if ((m = q.match(/^(?:justhodl-)?([a-z0-9][a-z0-9_-]*)\/([a-z0-9_.\[\]-]+)$/i)) && engineByShort.has(m[1].toLowerCase())) return { type: "engine", ref: m[1].toLowerCase(), panel: m[2] };
     if ((m = q.match(/^(?:justhodl-)?([a-z0-9][a-z0-9_-]*)$/i))) {
@@ -692,6 +699,22 @@ if (typeof module === "object" && module.exports) {
     embedMeta.set(b.id, { red: red, amber: amber, stale: fr.cls === "stale", title: b.title, rows: Array.isArray(v) ? v.length : 0 });
     heartbeat();
   }
+  /* a page's opening picture, drawn in this page: no second page to load */
+  function engineViews() {
+    if (window.JHEngineView) return Promise.resolve(window.JHEngineView);
+    return engineViews.p = engineViews.p || new Promise(function (ok, no) { var s = document.createElement("script"); s.src = "/jh-engine-view.js?v=1"; s.onload = function () { window.JHEngineView ? ok(window.JHEngineView) : no(new Error("not loaded")); }; s.onerror = function () { no(new Error("not loaded")); }; document.head.appendChild(s); });
+  }
+  function renderPicture(node, b) {
+    var body = node.querySelector(".body"), href = pageHref(b.page), fb = node.querySelector(".fresh"); body.innerHTML = '<div class="hd-skel" style="height:120px"></div>';
+    node.querySelector(".foot").innerHTML = '<span>' + esc(href) + '</span><span><a href="' + esc(href) + '">open page ↗</a></span>';
+    fb.className = "fresh unknown"; fb.textContent = "loading";
+    var box = document.createElement("div"); box.className = "hd-picture"; box.style.cssText = "height:auto;min-height:0";
+    engineViews().then(function (E) { body.appendChild(box); return E.show(window, b.page + ".html", box); }).then(function (st) {
+      var sk = body.querySelector(".hd-skel"); if (sk) sk.remove();
+      if (st !== "drawn") throw new Error(st);
+      fb.className = "fresh fresh"; fb.textContent = "LIVE"; embedMeta.set(b.id, { red: 0, amber: 0, stale: !!box.querySelector(".jev-age.old"), title: b.title }); heartbeat();
+    }).catch(function () { body.innerHTML = '<div class="msg">This picture can\u2019t be drawn right now. <a href="' + esc(href) + '">Open its page</a></div>'; fb.className = "fresh unknown"; fb.textContent = "not drawn"; });
+  }
   function renderSection(node, b) {
     var body = node.querySelector(".body"); body.innerHTML = '<div class="hd-skel" style="height:120px"></div>';
     var f = document.createElement("iframe"); f.loading = "lazy"; f.title = b.title || blockRef(b); f.dataset.bid = b.id;
@@ -729,7 +752,7 @@ if (typeof module === "object" && module.exports) {
   function render() {
     var grid = $("hd-grid"); grid.innerHTML = "";
     if (!state.blocks.length) { grid.innerHTML = '<div class="hd-block w3"><div class="msg">Your desk is empty. Type an address above — <b>bonds#1</b>, <b>bond-warroom/japan</b>, <b>auctions</b> — or search words like <b>jgb</b>, <b>auction</b>, <b>liquidity</b>.</div></div>'; heartbeat(); return; }
-    state.blocks.forEach(function (b, i) { if (!b.title) addTitle(b); var n = blockNode(b, i); grid.appendChild(n); if (b.type === "engine") renderEngine(n, b); else renderSection(n, b); });
+    state.blocks.forEach(function (b, i) { if (!b.title) addTitle(b); var n = blockNode(b, i); grid.appendChild(n); if (b.type === "engine") renderEngine(n, b); else if (b.type === "picture") renderPicture(n, b); else renderSection(n, b); });
     if (window.JustHodlSections) setTimeout(function () { window.JustHodlSections.rerun(); }, 50);
     heartbeat();
   }
