@@ -17,10 +17,11 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: khalid-indicators
+  group: khalid-lab-${{ github.run_id }}
   cancel-in-progress: false
 jobs:
   run:
+    if: ${{ !startsWith(inputs.args, 'read') }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -44,3 +45,24 @@ jobs:
           PYTHONUNBUFFERED: '1'
         run: |
           python3 scripts/khalid_ind/lab.py $ARGS
+  many:
+    if: ${{ startsWith(inputs.args, 'read') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: ./.github/actions/code-ai-setup
+        with: {data: 'no'}
+      - run: |
+          python3 -m pip install -q --require-hashes --only-binary=:all: -r scripts/market_ai/requirements.txt
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - run: python3 -u scripts/khalid_ind/lab.py read ${{ matrix.shard }} ${{ strategy.job-total }} 110

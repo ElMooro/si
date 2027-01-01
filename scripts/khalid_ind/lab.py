@@ -39,7 +39,11 @@ def survey():
     return json.dumps({"total": total, "whole": whole, "n": len(V), "keys": any_["keys"], "about": sorted(any_["about"]), "rows": rows})
 if __name__ == "__main__":
     try:
-        out = {"survey": survey}[sys.argv[1]]()
+        if sys.argv[1] == "survey": out = survey()
+        elif sys.argv[1] == "read":
+            import lab_read; out = lab_read.go(int(sys.argv[2]), int(sys.argv[3]), float(sys.argv[4]))
+        else:
+            out = __import__(sys.argv[1]).go(*sys.argv[2:])
     except Exception as ex:
         tb = ex.__traceback__; at = []
         while tb: at.append("%s:%d" % (os.path.basename(tb.tb_frame.f_code.co_filename), tb.tb_lineno)); tb = tb.tb_next
