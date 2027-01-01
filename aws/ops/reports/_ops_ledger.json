@@ -477,6 +477,13 @@
    "sha256": "1cddeb84d7bd33bb29899fca68fc59cd3cf67429c1b9d737dc5833894ef6296d",
    "status": "success"
   },
+  "aws/ops/STAGED/ops_18628_symdir_release.py": {
+   "commit": "d89eb5377418799304413a6c47f3793334a9b21f",
+   "recorded_at": "2027-01-01T18:27:18Z",
+   "run_id": "53178823505",
+   "sha256": "aa8569af00b92afca617bee7f895e049c7ac6eb460e18b32ecdb78ce6e295b34",
+   "status": "success"
+  },
   "aws/ops/STAGED/ops_19009_yearly_rows_live.py": {
    "commit": "342aace86dd55501aec61de8282d898e3eb6c18a",
    "recorded_at": "2026-12-28T00:26:04Z",
