@@ -263,8 +263,8 @@ def run(s3, dry=False):
             continue
         d = B.prices(h["w"], h["d"], today, closed, h["hi"], h["lo"])
         M = {k: col[k][i] for k in col}
-        was = (M.get("pe_ttm") or 0) * (M.get("eps_ttm") or 0)                     # the price the table was worked out at
-        a, b = spell(caps, t), M["mcap"] * d["px"] / was if M.get("mcap") and was > 0 and .3 < d["px"] / was < 3 else M.get("mcap")
+        a, n_ = spell(caps, t), M.get("revenue_ttm") / M["revenue_ps_ttm"] if M.get("revenue_ttm") and M.get("revenue_ps_ttm") else None      # the table's share count
+        b = n_ * d["px"] if n_ and n_ > 0 and t != "BRK-B" else None
         cap = a * 1e6 if a else None
         if b and (not cap or b / cap > 1.3 and t not in B.MULTI):                  # newly issued shares (a merger) or a second class the first source misses
             cap = b

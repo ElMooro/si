@@ -51,3 +51,10 @@ for k in c[4:]:
     v=[(r[K(k)],r[0]) for r in doc["rows"][1:] if isinstance(r[K(k)],(int,float))]
     if v: v.sort(); print(k,len(v),v[0],v[len(v)//2][0],v[-1])
 print(len(json.dumps(doc)))
+so=common.js("data/stock-order.json")["caps_musd"]; C=mx["cols"]; sr=common.js("data/warm/sec-ratios/latest.json.gz")["tickers"]; out=[]
+for j,t in enumerate(T):
+    a=so.get(t) or so.get(t.replace("-",".")); n=C["revenue_ttm"][j]/C["revenue_ps_ttm"][j] if C["revenue_ttm"][j] and C["revenue_ps_ttm"][j] else None; r=i.get(t); s_=(sr.get(t) or sr.get(t.replace("-",".")) or {}).get("marketCap")
+    if r:
+        b=n*r[K("px")] if n else None
+        if not a or (b and abs(b/(a*1e6)-1)>.12) or (s_ and a and abs(s_/(a*1e6)-1)>.12): out.append((t,a and round(a/1e3,1),b and round(b/1e9,1),s_ and round(s_/1e9,1),C["mcap"][j] and round(C["mcap"][j]/1e9,1)))
+print("CAPS order,shares x price,sec,table",out)
