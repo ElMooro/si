@@ -13,6 +13,7 @@ HERE = Path(__file__).resolve().parent
 SRC = HERE.parent / "source" / "lambda_function.py"
 sys.path.insert(0, str(HERE.parents[2] / "shared"))
 
+sys.path.insert(0, str(HERE.parent / "source"))
 import price_bank as PB  # noqa: E402
 import grade_ledger as GL  # noqa: E402
 from outcome_integrity import assess_outcome  # noqa: E402
@@ -296,6 +297,13 @@ def test_checker_rebuilds_the_ledger_writes_open_signals_once_and_keeps_expired_
     assert summary["write_back"]["errors"] == 0, summary["write_back"]
     assert summary["write_back"]["graded_windows"] == 2 and summary["write_back"]["outcome_rows_already_present"] == 1
     assert s3.objects[GL.SUMMARY_KEY] and any(k.startswith(GL.HISTORY_ROOT) for k in s3.objects)
+    import by_ticker
+    shards = [json.loads(gzip.decompress(v)) for k, v in s3.objects.items() if k.startswith(by_ticker.ROOT)]
+    T = {t: (d, v) for d in shards for t, v in d["t"].items()}
+    assert len(shards) == 64 and {"AAA", "CCC", "XYZ"} <= set(T), sorted(T)
+    d, v = T["CCC"]
+    assert [x[2] for x in v] == [1] * len(v) and v[0][0] >= v[-1][0] and d["types"][v[0][1]], v
+    assert mod.lambda_handler({"only": "by_ticker"}, None)["statusCode"] == 200
     # a second run finds nothing new to write and the same grades
     mod2, stab2, otab2 = load_checker(s3, list(stab.items.values()), list(otab.items.values()))
     s2 = mod2.run(budget_s=60, now=NOW)

@@ -32,6 +32,7 @@ except Exception:  # noqa: BLE001
 import price_bank as PB
 import grade_ledger as GL
 import graded_signals as GS
+import by_ticker
 from outcome_integrity import CONTRACT as OUTCOME_CONTRACT
 
 REGION = "us-east-1"
@@ -269,6 +270,11 @@ def run(budget_s=840.0, write=True, now=None):
         writes = {"dry_run": True, "would_update_signals": len(open_work),
                   "would_write_windows": sum(len(w[1]) for w in open_work)}
     summary["write_back"] = writes
+    if write:
+        try:  # past calls by ticker for the trading journal; never in the way of the grades
+            summary["by_ticker"] = by_ticker.publish(s3, S3_BUCKET, signals, rows, GL.IDX, now.isoformat())
+        except Exception as e:  # noqa: BLE001
+            print("[CHECKER] by-ticker files failed: %s" % e)
     summary["ledger_bytes"] = len(body)
     summary["timings_s"]["total"] = round(time.time() - t0, 1)
     if write:
@@ -284,6 +290,9 @@ def lambda_handler(event, context):
     if event.get("validation_only"):
         return {"ok": True, "validation_only": True, "lineage_contract": OUTCOME_CONTRACT, "ledger_contract": GL.CONTRACT,
                 "ledger_writes": 0}
+    if event.get("only") == "by_ticker":   # from the ledger as it stands, no table scan
+        out = by_ticker.publish(s3, S3_BUCKET, [], GL.load(s3, S3_BUCKET)[1], GL.IDX, datetime.now(timezone.utc).isoformat())
+        return {"statusCode": 200, "body": json.dumps(out)}
     remaining = context.get_remaining_time_in_millis() / 1000.0 if context and hasattr(context, "get_remaining_time_in_millis") else 840.0
     summary = run(budget_s=max(30.0, remaining - 60.0), write=not event.get("dry_run"))
     resolved = (summary.get("write_back") or {}).get("graded_windows", 0)

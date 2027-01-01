@@ -125,19 +125,19 @@ body.side-collapsed .go-item .go-k { display: inline-block; }
 #quick-items .q-tool span { font-weight: 600; }
 /* A small laptop's window: slimmer rows, so Chart, his AI icons and his YouTube transcripts stay in sight without scrolling
    (Khalid 2026-12-27: "right underneath the chart icon for easy access") now that more engines have an icon above them. */
-@media (max-height: 760px) {
+@media (max-height: 766px) {
   .quick { gap: 3px; }
-  #quick-items .home-item, #quick-items .go-item, #quick-items .q-item { height: 26px; }
+  #quick-items .home-item, #quick-items .go-item, #quick-items .q-item { height: 25px; }
   #quick-items .home-item svg { width: 16px; height: 16px; }
 }
-/* 22 icons now end with his YouTube transcripts (New orders and Leading indicators came on Dec 31 2026): a lower window takes slimmer rows still. */
-@media (max-height: 746px) {
+/* 25 rows now end with his YouTube transcripts (the trading journal came on Jan 1 2027): a lower window takes slimmer rows still. */
+@media (max-height: 752px) {
   .quick { gap: 2px; }
-  #quick-items .home-item, #quick-items .go-item, #quick-items .q-item { height: 24px; }
+  #quick-items .home-item, #quick-items .go-item, #quick-items .q-item { height: 23px; }
 }
-@media (max-height: 700px) {
+@media (max-height: 705px) {
   .quick { gap: 1px; }
-  #quick-items .home-item, #quick-items .go-item, #quick-items .q-item { height: 22px; }
+  #quick-items .home-item, #quick-items .go-item, #quick-items .q-item { height: 21px; }
 }
 .q-drag { touch-action: manipulation; }
 .jh-drag-src { opacity: .3; outline: 1px dashed rgba(var(--qc, 34,197,94),.9); outline-offset: -1px; }

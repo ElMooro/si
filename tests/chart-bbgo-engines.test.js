@@ -36,6 +36,7 @@ const NAMED = {
   WCRV: '/world-curves.html', BTPB: '/world-curves.html#l=BTPBUND', EUCRV: '/world-curves.html#g=bund', CRYCV: '/world-curves.html#g=carry', WCINV: '/world-curves.html#l=WINV',
   SHDR: '/sharadar.html',
   AUCT: '/auctions.html', AUCX: '/auctions.html#s-crisis', AUCN: '/auctions.html#s-next', AUCI: '/auction-inputs.html',
+  JOUR: '/trade-journal.html', JADD: '/trade-journal.html#add', JFILE: '/trade-journal.html#file', JCAL: '/trade-journal.html#s-cal', JSPX: '/trade-journal.html#s-spx', JHAB: '/trade-journal.html#s-habits', JDEC: '/journal.html',
   ONOFF: '/risk-on-off.html', RISKON: '/risk-on-off.html#s-votes',
   MCYC: '/market-cycle.html', MCTP: '/market-cycle.html#s-turns',
   QEND: '/flow-dates.html', OPEX: '/flow-dates.html#s-opt', MEND: '/flow-dates.html#s-pattern', PENS: '/flow-dates.html#s-plans', JPMC: '/flow-dates.html#s-hedge',

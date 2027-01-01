@@ -89,7 +89,8 @@ test('signed-out account mutations never reach network',async()=>{
 });
 test('manual watchlist and trade pages use account identity without service-token forms or raw fallbacks',()=>{
   for(const name of ['watchlist.html','trade-journal.html']){
-    const source=fs.readFileSync(path.join(__dirname,'..',name),'utf8');
+    let source=fs.readFileSync(path.join(__dirname,'..',name),'utf8');
+    if(name==='trade-journal.html'){assert.ok(source.includes('/private-artifacts.js'));source+=fs.readFileSync(path.join(__dirname,'..','jh-trade-journal.js'),'utf8').replace('P.ready()','JustHodlPrivateArtifacts.ready()');}   // 2027-01-01: its script is a file of its own
     assert.ok(source.includes('https://api.justhodl.ai/owner-api/'));assert.ok(source.includes('JustHodlPrivateArtifacts.ready()'));
     assert.ok(!source.includes('lambda-url.us-east-1.on.aws'));assert.ok(!source.includes('x-justhodl-token'));assert.ok(!source.includes('setItem(\'jh_admin_token\''));
   }

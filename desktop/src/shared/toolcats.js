@@ -45,6 +45,7 @@
     xpost: '<path d="M3.500 4h17v12.500h-9L7 20.500v-4H3.500z"/><path d="M9 7.300l6 6M15 7.300l-6 6"/>',
     orders: '<path d="M5.500 3.500h13v17l-2.200-1.600-2.150 1.600L12 18.900l-2.150 1.600L7.700 18.900l-2.200 1.600zM8.500 8h7M8.500 11.200h3.200"/><path d="m12 14.600 1.700 1.700 3-3.300"/>',
     lead: '<path d="M2.500 17.500C6 17.500 6.500 7 10.500 7s4 8 7.500 5.500 2-3.500 3.500-4.500"/><path d="M8 20.500c3.500 0 4-7 7-7s3.500 4.500 6.500 3" stroke-dasharray="2 2.200"/><circle cx="10.500" cy="7" r="1.700"/><path d="M10.500 5.300V2.500"/>',
+    journal: '<path d="M6.200 3.500h11.300A1.500 1.500 0 0 1 19 5v14a1.500 1.500 0 0 1-1.500 1.500H6.200z"/><path d="M4 7.500h2.200M4 12h2.200M4 16.500h2.200"/><path d="M9 15l2.400-3.400 2.200 1.800 2.900-4.900"/>',
     boom: '<path d="M12 2.2l1.9 5 5-2.3-2.3 5 5 1.9-5 1.9 2.3 5-5-2.3-1.9 5-1.9-5-5 2.3 2.3-5-5-1.9 5-1.9-2.3-5 5 2.3z"/><path d="M12 14.3v-4.6M10.2 11.3L12 9.5l1.8 1.8"/>',
     onoff: '<rect x="2.5" y="6.5" width="19" height="11" rx="5.5"/><circle cx="15.8" cy="12" r="2.9"/><path d="M5.8 12h4M7.8 10v4"/>',
     ways: '<path d="M3 12h5.5c4 0 3.5-7 8.5-7h3.5M8.5 12c4 0 3.5 7 8.5 7h3.5M8.5 12h12"/><path d="M18 2.6L20.6 5 18 7.4M18 9.6l2.6 2.4-2.6 2.4M18 16.6l2.6 2.4-2.6 2.4"/>',
@@ -248,6 +249,22 @@
         ["/buy-screener.html#s-head", "Screener today: what fits and what is one rule away"],
         ["/decisions.html", "Final decisions"],
         ["/crisis-score.html", "Crisis score"]] },
+    /* Khalid, 2027-01-01 17:11 UTC: "I just came across a cool feature: Trading journal" (justhodl-trade-journal, /trade-journal.html). Right after the
+       buy checklist: first whether to buy, then what came of it. */
+    { id: "t-journal", label: "Trading journal", icon: "journal", rgb: "170,240,220", top: true,
+      tip: "Your own trades: what they made beside the same dollars in the S&P 500, a calendar, your habits and your risk. Type a trade or load your broker's file",
+      note: "Private to your account. Nothing is connected to your broker.",
+      links: [
+        ["/trade-journal.html", "My trading journal"],
+        ["/trade-journal.html#add", "Add a trade"],
+        ["/trade-journal.html#file", "Load a broker's file"],
+        ["/trade-journal.html#s-cal", "Calendar: every day's result"],
+        ["/trade-journal.html#s-list", "All my trades"],
+        ["/trade-journal.html#s-spx", "Against the S&P 500"],
+        ["/trade-journal.html#s-said", "What JustHodl said the day I bought"],
+        ["/trade-journal.html#s-habits", "My habits: what makes and what costs money"],
+        ["/trade-journal.html#s-risk", "Risk, stops and bad luck"],
+        ["/journal.html", "Decision journal: calls I locked in, graded later"]] },
     /* Khalid, 2026-12-23 19:31 UTC: "Add another engine for yield curves it should cover all important yields curves worlwide ...
        and make sure you ads an icon forit belowe go". */
     { id: "t-curves", label: "Yield curves", icon: "curves", rgb: "192,132,252", top: true,
