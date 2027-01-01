@@ -26,3 +26,4 @@ test('bond indexes: spreads in points, a wider one is red', () => {
   const y = K.months(['2023-01', [100, ...Array(11).fill(null), 110]], true, true); assert.equal(y.length, 1); assert.equal(y[0][0], '2024-01-28'); assert.ok(Math.abs(y[0][1] - 10) < 1e-9);
 });
 test('futures: where the speculators stand', () => { assert.deepEqual([95, 70, 50, 20, 1].map(K.stance), ['Crowded long', 'Leaning long', 'In the middle', 'Leaning short', 'Crowded short']); });
+test('what a market is measured by is said short', () => { assert.deepEqual(['its 8 largest listed companies, by market value', 'ECH (US-listed fund, in dollars)', 'BIST 100', null].map(K.gauge), ['Its 8 largest companies', 'US-listed fund ECH', 'BIST 100', '']); });
