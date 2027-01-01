@@ -317,6 +317,21 @@ class Markets(unittest.TestCase):
         self.assertEqual(I.m(12_340_000), 12)
         self.assertEqual(I.build({})[1], None)
 
+    def test_stocks_funds_and_economies(self):
+        import mv_stocks as S
+        screen = [{"symbol": "BRK-B" if i == 0 else f"S{i}", "name": "Name", "sector": "Energy", "industry": "Oil", "price": 110, "sma200": 100, "forwardPE": 10 + i if i else -3, "siShares": 5, "floatShares": 100, "upgrades30d": 3, "downgrades30d": 1, "insiderNet90dUsd": -2e6} for i in range(401)]
+        tiles = [{"t": "BRK.B" if i == 0 else f"S{i}", "mc": 1e12 - i * 1e9, "c": 1.0, "m1": -2.5} for i in range(401)]
+        d = S.stocks({"screen": {"stocks": screen, "generated_at": "2026-12-31T10:00:00Z"}, "stocks": {"tiles": tiles, "as_of_session": "2026-12-31"}, "sp": {"forward": {"pe_fwd": {"agg": 21.3}}}})
+        r = dict(zip(d["cols"], d["rows"][0][6:]))
+        self.assertEqual((d["rows"][0][0], r["fpe"], r["short"], r["votes"], r["ins"], r["line"], r["m"]), ("BRK.B", None, 5.0, 2, -2.0, 10.0, -2.5))      # a loss has no price to earnings
+        self.assertEqual((d["whole"], len(d["mid"])), ({"fpe": 21.3}, len(S.COLS)))
+        self.assertIsNone(S.stocks({}))
+        self.assertIsNone(S.funds({}))
+        self.assertIsNone(S.economies({}))
+        self.assertEqual([S.middle([3, None, 1]), S.middle([1, 2]), S.middle([])], [2.0, 1.5, None])
+        self.assertEqual([S.short("SPDR Gold Trust"), S.short("Vanguard S&P 500 ETF")], ["SPDR Gold", "Vanguard S&P 500"])
+        self.assertEqual([S.key("Korea"), S.key("Türkiye"), S.key("Czech Republic"), S.key("Czechia")], ["south korea", "turkey", "czech republic", "czech republic"])
+
     def test_a_missing_document_leaves_its_part_out(self):
         import mv_assets as A
         import mv_credit as K

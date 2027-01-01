@@ -13,7 +13,7 @@ closes and volume), FRED through the data proxy, Treasury's own auction results 
 (surprise-index), the fund issuers' share counts (etf-universe), and the auction, repo and Fed desks. Writes data/moves.json and
 data/moves/money.json (the Money screen: mv_money.py). Since 1.1.0 also data/moves/board.json with board-history.json (the key numbers:
 mv_board.py) and data/moves/maps.json (the heat maps: mv_maps.py), from documents other engines have written the same day. Since 1.2.0 (Khalid, 2027-01-01) the Markets screen's files: world.json (mv_world),
-assets.json and fall.json (mv_assets), credit.json with one small file per index (mv_credit), inflows.json and managers.json (mv_inflows). No paid source, no AI, no signal logged.
+assets.json and fall.json (mv_assets), credit.json with one small file per index (mv_credit), inflows.json and managers.json (mv_inflows), stocks.json, funds.json and economies.json (mv_stocks). No paid source, no AI, no signal logged.
 """
 from __future__ import annotations
 try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
@@ -36,12 +36,13 @@ import mv_board as B
 import mv_core as C
 import mv_credit as K
 import mv_inflows as I
+import mv_stocks as S
 import mv_list as L
 import mv_maps as H
 import mv_money as Y
 import mv_world as W
 
-ENGINE, VERSION = "justhodl-moves", "1.2.0"
+ENGINE, VERSION = "justhodl-moves", "1.3.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT, MONEY = "data/moves.json", "data/moves/money.json"
 BOARD, LONG, MAPS = "data/moves/board.json", "data/moves/board-history.json", "data/moves/maps.json"
@@ -333,7 +334,7 @@ def screens(s3, fred_series, log=print):
 def markets(s3, log=print):
     """The Markets screen: {file under data/moves/: document}. One part that can't be made leaves its last file standing, and is named."""
     head = {"engine": ENGINE, "version": VERSION, "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
-    keys = {"world": W.DOC, "credit": K.DOC, **{"a:" + k: v for k, v in A.DOCS.items()}, **{"i:" + k: v for k, v in I.DOCS.items()}}
+    keys = {"world": W.DOC, "credit": K.DOC, **{"a:" + k: v for k, v in A.DOCS.items()}, **{"i:" + k: v for k, v in I.DOCS.items()}, **{"s:" + k: v for k, v in S.DOCS.items()}}
     with ThreadPoolExecutor(12) as ex:
         got = dict(zip(keys, ex.map(lambda k: read(s3, k), keys.values())))
         # funds from the bank that counts their dividends, everything else and the index from the bank of closes
@@ -355,6 +356,9 @@ def markets(s3, log=print):
     put("world", lambda: W.build(got["world"]))
     put("assets", lambda: A.assets(part("a:"), rows))
     put("fall", lambda: A.hide(part("a:")))
+    put("stocks", lambda: S.stocks(part("s:")))
+    put("funds", lambda: S.funds(part("s:")))
+    put("economies", lambda: S.economies(part("s:")))
     flows = I.build(part("i:")) if any(part("i:").values()) else ({}, None)
     put("inflows", lambda: flows[0] if len(flows[0]) > 4 else None)
     put("managers", lambda: flows[1])
