@@ -76,7 +76,7 @@ test('a video that stands still after the computer slept is taken again later; o
 });
 test('how many stand open at once goes by the memory that is free, and by whether he sits at the computer', () => {
   const at = (g, a) => new VideoQueue({ videos: {}, log: () => {}, exec: () => null, freeGb: () => g, away: () => a }).lanes();
-  assert.deepEqual([at(.3, true), at(.4, true), at(1.5, true), at(.4, false), at(1, false), at(4, false)], [1, 2, 3, 1, 2, 3]);
+  assert.deepEqual([at(.3, true), at(.4, true), at(1.5, true), at(.4, false), at(1, false), at(4, false)], [1, 2, 3, 1, 1, 1], 'one at a time while he works (Khalid, 2027-01-01: "My system is very slow and isnt loading")');
 });
 test('his coding practice goes on beside a list: on his laptop 52 videos came in in 26 minutes with it at work (2026-12-30)', async () => {
   const a = queue(), says = []; a.q.videos.claim = (on) => says.push(on); for (let i = 0; i < 4; i++) await a.q.look(); assert.deepEqual(says, []); assert.ok(a.q.last && a.q.last.many === 1);

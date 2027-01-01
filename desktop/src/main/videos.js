@@ -78,6 +78,8 @@ class Videos {
     w.webContents.setAudioMuted(true);
     w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     this.wins.add(w); w.on('closed', () => this.wins.delete(w));
+    // what he has open himself goes first on the processor
+    w.webContents.on('did-start-loading', () => { try { const pid = w.webContents.getOSProcessId(); if (pid) require('os').setPriority(pid, require('os').constants.priority.PRIORITY_BELOW_NORMAL); } catch (e) { /* not allowed here */ } });
     return w;
   }
   youtube() {
@@ -247,7 +249,7 @@ class Videos {
   }
 }
 
-const HANGS = 12 * 60 * 1000;
+const HANGS = 12 * 60 * 1000, TIGHT_GB = .7;
 // what he waits for: links, names, lists not read yet, and how many videos of his lists
 const waiting = (d) => { const n = (d && d.next) || {}; return { n: n.pause ? 0 : n.n || 0, ids: new Set([...due(d && d.queue).map((q) => q.id), ...(n.pause ? [] : [...(n.look || []).map((l) => l.id), ...(n.find || [])])]) }; };
 const within = (p, ms) => new Promise((ok, no) => { const t = setTimeout(() => no(new Error('no answer')), ms); Promise.resolve(p).then((r) => { clearTimeout(t); ok(r); }, (e) => { clearTimeout(t); no(e); }); });
@@ -303,10 +305,15 @@ class VideoQueue {
   // Is it written down right? First what needs no listening (does the text reach over the whole video, terms with a known spelling),
   // for every video; then one video is listened to and compared, when the larger model is there to do it.
   // as fast as list-work.js says, over all of the lists
-  async rest() { if (!this.restMs) return; const p = pace(this.paced, Date.now(), this.every || this.restMs); this.paced = p.keep; await sleep(p.wait); }
+  async rest() {
+    if (!this.restMs) return; const here = !this.away(), e = this.every || this.restMs, p = pace(here && this.paced ? { ...this.paced, n: Math.min(this.paced.n, 1) } : this.paced, Date.now(), here ? Math.max(e, 60000) : e); this.paced = p.keep; await sleep(p.wait);
+    for (let i = 0; i < 20 && !this.away() && this.freeGb() < TIGHT_GB; i++) { this.beat = Date.now(); await sleep(15000); }   // five minutes at most, then one all the same
+  }
   // how many of a list's videos stand open at once: each takes about 0.4 GB while it opens, and while he is away
   // Windows puts aside what nobody looks at (his laptop, 2026-12-30: 0.4 GB free with the channel at work)
-  lanes() { const g = this.freeGb(), a = this.away(); return g < (a ? .35 : .9) ? 1 : g < (a ? 1.2 : 2) ? 2 : 3; }
+  // (Khalid, 2027-01-01, with his playlists being read beside him: "My system is very slow and isnt loading"). While he is at the laptop it is one at a time,
+  // at most one a minute, and none while his memory is nearly full; the several at once are for when he is away from it.
+  lanes() { const g = this.freeGb(); return !this.away() || g < .35 ? 1 : g < 1.2 ? 2 : 3; }
   async checks(doc, soon = false, listen = true) {
     const all = (doc && doc.videos) || [], todo = doc && doc.todo;
     for (const v of todo ? todo.check.map((id) => ({ id })) : all.filter((x) => !x.check).slice(0, 40)) { const d = await this.call('GET', undefined, '?id=' + v.id); if (d && d.ok) await this.call('PUT', { check: quickCheck(d.doc) }); }
