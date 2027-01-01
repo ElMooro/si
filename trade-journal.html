@@ -8,18 +8,18 @@
 <style>/* jh-reskin-skip */
 :root{--bg:#000;--bg1:#0b0c0f;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#8a91a0;--acc:#7c9cff;--on:#1fa971;--off:#e76624;--mono:'IBM Plex Mono',ui-monospace,monospace}
 *{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
-header.tj-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(0,0,0,.94);z-index:50}
+header.tj-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#000;z-index:50}
 .brand{font-family:var(--mono);font-weight:800}.brand i{display:inline-block;width:8px;height:8px;background:var(--acc);border-radius:50%;margin-right:7px}
 header nav a{color:var(--tx2);text-decoration:none;font-size:12.5px;margin-left:14px}header nav a:hover,header nav a.on{color:var(--acc)}
 .wrap{max-width:1560px;margin:0 auto;padding:16px 20px 40px}
 h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1040px;line-height:1.5}
-h2{font-size:16px;margin:34px 0 6px}section{scroll-margin-top:64px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}
+[hidden]{display:none!important}html{scroll-padding-top:104px}h2{font-size:16px;margin:34px 0 6px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}
 h3{font-size:13.5px;margin:18px 0 6px;color:var(--tx)}h3 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}
 a{color:var(--acc)}.mut{color:var(--tx3)}.on1{color:#4fd39b}.off1{color:#ff9458}
 #tj-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 6px}
 #tj-now{background:var(--bg1);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:10px;padding:14px 16px;margin:8px 0;max-width:1100px}
 #tj-now p{margin:0 0 6px;font-size:14px;line-height:1.55;color:var(--tx2)}#tj-now p.big{font-size:18px;line-height:1.35;color:var(--tx);font-weight:600}#tj-now p:last-child{margin:0}
-.tj-tiles{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));margin:8px 0}
+.tj-tiles{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));margin:8px 0}
 .tj-tile{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.tj-tile i{display:block;font-style:normal;font-size:11.5px;font-weight:600;color:var(--tx2)}.tj-tile b{display:block;font-size:20px;margin:3px 0;font-family:var(--mono)}.tj-tile small{color:var(--tx3);font-size:11.5px;line-height:1.4;display:block}
 .tj-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.tj-bar label{font-family:var(--mono);font-size:10.5px;color:var(--tx3);margin:0 2px 0 6px}
 .tj-chips{display:flex;flex-wrap:wrap;gap:4px}.tj-chip{font-family:var(--mono);font-size:11.5px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--tx2);background:var(--bg1)}
@@ -37,7 +37,7 @@ table.tj-t{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:
 .tj-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tj-two>*{min-width:0}
 #tj-tip{position:fixed;z-index:80;pointer-events:none;background:#14161c;border:1px solid #2a2f3a;border-radius:8px;padding:7px 9px;font-size:12px;color:var(--tx);max-width:320px;line-height:1.5}#tj-tip[hidden]{display:none}
 #tj-method ul{color:var(--tx2);font-size:12.5px;line-height:1.6;padding-left:18px;max-width:1100px}
-@media (max-width:760px){.wrap{padding:10px 10px 30px}header.tj-top{flex-wrap:wrap;padding:10px 12px;position:static}section{scroll-margin-top:8px}header nav{display:flex;flex-wrap:wrap;gap:4px 12px}header nav a{margin-left:0}
+@media (max-width:760px){.wrap{padding:10px 10px 30px}header.tj-top{flex-wrap:wrap;padding:10px 12px;position:static}html{scroll-padding-top:60px}.tj-jump{padding-left:46px}header nav{display:flex;flex-wrap:wrap;gap:4px 12px}header nav a{margin-left:0}
   h1{font-size:19px}#tj-now p.big{font-size:16px}.tj-tiles{grid-template-columns:1fr 1fr}.tj-tile b{font-size:16px}.tj-two{grid-template-columns:1fr}.tj-t th,.tj-t td{padding:6px 7px}.tj-t td.w{min-width:200px}.tj-t tbody th{white-space:normal;min-width:96px}}
 .wrap .jh-secbadge.float{display:none!important}
 .tj-call{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}.tj-call b.st{font-size:40px;line-height:1.05;letter-spacing:.01em}.tj-call span{color:var(--tx2);font-size:14px}
@@ -49,7 +49,7 @@ table.tj-t{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:
 @media (max-width:760px){.tj-call b.st{font-size:32px}.tj-t small{max-width:190px}.tj-t tbody th{min-width:128px}}
 .tj-do{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.tj-b{font:600 13.5px Inter,system-ui,sans-serif;color:var(--tx);background:var(--bg1);border:1px solid #333a47;border-radius:9px;padding:10px 15px;cursor:pointer;min-height:42px}.tj-b:hover{border-color:var(--acc)}.tj-b.main{background:var(--acc);border-color:var(--acc);color:#000}.tj-b.sm{min-height:34px;padding:6px 11px;font-size:12.5px}.tj-b.bad{color:#ff9458}.tj-b:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.tj-jump{position:sticky;top:46px;z-index:40;background:rgba(0,0,0,.95);border-bottom:1px solid var(--line);padding:8px 0;margin:8px 0;display:flex;gap:6px 14px;overflow-x:auto;scrollbar-width:none}.tj-jump a{color:var(--tx2);text-decoration:none;font-size:12.5px;white-space:nowrap;padding:5px 2px}.tj-jump a:hover{color:var(--acc)}
+.tj-jump{position:sticky;top:46px;z-index:40;background:#000;border-bottom:1px solid var(--line);padding:8px 0;margin:8px 0;display:flex;gap:6px 14px;overflow-x:auto;scrollbar-width:none}.tj-jump a{color:var(--tx2);text-decoration:none;font-size:12.5px;white-space:nowrap;padding:5px 2px}.tj-jump a:hover{color:var(--acc)}
 .tj-filt{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:8px 0}.tj-filt select{font-family:var(--mono);font-size:12px;color:var(--tx);background:var(--bg1);border:1px solid var(--line);border-radius:8px;padding:8px 9px;max-width:190px}
 .tj-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.tj-two>*{min-width:0}.tj-two h3{margin-top:10px}
 .tj-test{background:#3a2a00;border:2px solid #f5c542;color:#ffe08a;font-weight:700;border-radius:10px;padding:10px 14px;margin:8px 0;font-size:14px}.tj-test[hidden]{display:none}
@@ -68,7 +68,7 @@ table.tj-t{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:
 .tj-hab{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}.tj-hab>div{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:12px 14px}.tj-hab h3{margin:0 0 4px}.tj-hab p{margin:0 0 8px;font-size:12.5px;color:var(--tx2);line-height:1.5}.tj-hab .r{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:12.5px;margin:6px 0 0}.tj-hab .r i{grid-column:1/-1;height:8px;background:#14171d;border-radius:4px;position:relative;font-style:normal;overflow:hidden}.tj-hab .r i u{position:absolute;top:0;bottom:0;border-radius:4px}.tj-hab .r b{font-family:var(--mono)}.tj-hab .r small{grid-column:1/-1;color:var(--tx3);font-size:11.5px}
 dialog.tj-pop{width:min(1120px,96vw);max-height:94vh;overflow:auto;background:#07080a;color:var(--tx);border:1px solid #2a2f3a;border-radius:14px;padding:0}dialog.tj-pop::backdrop{background:rgba(0,0,0,.72)}.tj-pop .in{padding:16px 18px 20px}.tj-pop .top{position:sticky;top:0;background:#07080a;z-index:5;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line)}.tj-pop .top h2{margin:0;font-size:18px}.tj-facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}.tj-facts div{background:var(--bg1);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:11.5px;color:var(--tx2)}.tj-facts b{display:block;font:600 15px var(--mono);color:var(--tx);margin-top:2px}.tj-said{margin:6px 0;padding-left:18px;color:var(--tx2);font-size:13px;line-height:1.6}
 .tj-scor{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.tj-scor .big{font:800 54px var(--mono)}.tj-part{display:grid;grid-template-columns:minmax(180px,1fr) 2fr 60px;gap:10px;align-items:center;font-size:12.5px;margin:7px 0}.tj-part i{height:10px;border-radius:5px;background:#14171d;overflow:hidden}.tj-part i u{display:block;height:100%;background:var(--acc);border-radius:5px}.tj-part b{font-family:var(--mono);text-align:right}
-.tj-t tr.open td:nth-child(3){color:var(--acc)}.tj-words{font-size:13px;color:var(--tx2);line-height:1.55;white-space:pre-wrap;margin:0 0 8px}
+.tj-t tr.open td:nth-child(7){color:var(--acc)}.tj-words{font-size:13px;color:var(--tx2);line-height:1.55;white-space:pre-wrap;margin:0 0 8px}
 @media (max-width:900px){.tj-two,.tj-empty{grid-template-columns:1fr}.tj-form{grid-template-columns:1fr 1fr}}
 @media (max-width:760px){.tj-jump{top:0}.tj-cal{grid-template-columns:repeat(7,1fr);gap:3px}.tj-cal .wk,.tj-cal .hw{display:none}.tj-cal button,.tj-cal .x{min-height:54px;padding:4px}.tj-cal b{font-size:10.5px;margin-top:4px}.tj-cal small{display:none}.tj-filt select{max-width:47%}.tj-part{grid-template-columns:1fr 60px}.tj-part i{grid-column:1/-1;grid-row:2}.tj-hab{grid-template-columns:1fr}.tj-pop .in{padding:12px}}
 </style></head><body data-jh-no-view="1">
@@ -92,7 +92,7 @@ dialog.tj-pop{width:min(1120px,96vw);max-height:94vh;overflow:auto;background:#0
 <div class="tj-bar"><label>Show</label><div class="tj-chips" id="tj-curvev"></div></div><div class="tj-bar" id="tj-curvek"></div><svg class="tj-svg" id="tj-curve" role="img" aria-label="Your profit over time beside the same dollars in the S&amp;P 500"></svg>
 <div class="tj-bar" style="margin-top:12px"><label>By</label><div class="tj-chips" id="tj-per"></div></div><svg class="tj-svg" id="tj-bars" role="img" aria-label="Profit and loss by period"></svg></section>
 
-<section id="s-cal" data-jh-sec="3"><h2>Calendar <span>the day a sale was made; tap a day for its trades and your note</span></h2><div class="tj-bar" id="tj-calbar"></div><div class="tj-cal" id="tj-cal"></div><h3>The whole year <span id="tj-year-sub"></span></h3><div class="tj-bar"><div class="tj-chips" id="tj-yearv"></div></div><div class="tj-scroll" style="border:0;max-height:none"><svg class="tj-svg" id="tj-year" role="img" aria-label="Every day of the year"></svg></div></section>
+<section id="s-cal" data-jh-sec="3"><h2>Calendar <span>the day a sale was made; tap a day for its trades and your note</span></h2><div class="tj-bar" id="tj-calbar"></div><div class="tj-cal" id="tj-cal"></div><h3>Twelve months <span id="tj-year-sub"></span></h3><div class="tj-bar"><div class="tj-chips" id="tj-yearv"></div></div><div class="tj-scroll" style="border:0;max-height:none"><svg class="tj-svg" id="tj-year" role="img" aria-label="Every day of the year"></svg></div></section>
 
 <section id="s-list" data-jh-sec="4"><h2>Trades <span id="tj-list-sub"></span></h2><div class="tj-bar"><label>First</label><div class="tj-chips" id="tj-sort"></div></div><div class="tj-scroll" id="tj-list"></div></section>
 

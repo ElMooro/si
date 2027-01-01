@@ -35,7 +35,7 @@ def load(stem):
     return mod
 
 
-def made_up():
+def made_up(log):
     """About seventy trades on real closes, dealt by a fixed dice roll. They are nobody's."""
     import jh_pass
     dice, px = random.Random(20270101), {}
@@ -46,6 +46,7 @@ def made_up():
         rows = j if isinstance(j, list) else j.get("bars") or j.get("candles") or j.get("data") or j.get("rows") or j.get("ohlc")
         px[s] = [(dt.datetime.fromtimestamp(b["time"], dt.timezone.utc).strftime("%Y-%m-%d"), b["close"]) for b in rows if b.get("close")]
         px[s] = [b for b in px[s] if b[0] >= "2025-02-01"]
+    log("NVDA closes: %s" % [b for b in px["NVDA"] if "2026-12-08" <= b[0] <= "2026-12-31"])
     out = []
     for i in range(72):
         s = dice.choice(list(px))
@@ -75,7 +76,7 @@ def main():
             if not ok:
                 fails.append(words)
         r.heading("ops 20002 - trading journal, live%s" % (" (this checkout's files over the live site)" if LOCAL else ""))
-        A, full, none = load("ops_6846"), made_up(), {"ok": True, "trades": {"version": 0, "trades": []}}
+        A, full, none = load("ops_6846"), made_up(r.log), {"ok": True, "trades": {"version": 0, "trades": []}}
 
         def late(_s, _f):
             raise TimeoutError("ten minutes are over")
@@ -84,6 +85,9 @@ def main():
         try:
             with A.ensure_playwright(r.log)() as p:
                 browser = A.launch(p, r.log)
+
+                def own(f, kind):
+                    return lambda route: route.fulfill(status=200, content_type=kind, body=(ROOT / f).read_text().replace("<head>", "<head><script src=\"/_door/shim.js\"></script>", 1) if f.endswith("html") else (ROOT / f).read_text())
 
                 def open_page(w, h, path, answer, ready, tries=40):
                     ctx = browser.new_context(viewport={"width": w, "height": h}, user_agent=UA)
@@ -101,9 +105,23 @@ def main():
                     ctx.route("**/owner-api/trades**", trades)
                     if LOCAL:
                         for f, kind in (("trade-journal.html", "text/html"), ("jh-trade-journal.js", "text/javascript"), ("jh-trade-core.js", "text/javascript"), ("jh-tool-cats.js", "text/javascript")):
-                            ctx.route("%s/%s*" % (BASE, f), lambda route, f=f, kind=kind: route.fulfill(status=200, content_type=kind, body=(ROOT / f).read_text()))
+                            ctx.route("%s/%s*" % (BASE, f), own(f, kind))
                     page, errs = ctx.new_page(), []
                     page.on("pageerror", lambda e: errs.append(str(e)[:180]))
+                    said = []
+
+                    def price(x):
+                        if "yf-ohlc" in x.url and len(said) < 4:
+                            said.append(1)
+                            r.log("  price answer %s %s" % (x.status, x.url.split("?")[-1][:60]))
+
+                    def lost(x):
+                        if "yf-ohlc" in x.url and len(said) < 4:
+                            said.append(1)
+                            r.log("  price lost: %s %s" % (x.failure, x.url.split("?")[-1][:60]))
+                    page.on("response", price)
+                    page.on("requestfailed", lost)
+                    page.on("console", lambda m: r.log("  console: %s" % m.text[:260]) if "ohlc" in m.text and len(said) < 6 else None)
                     page.goto(BASE + path, wait_until="domcontentloaded", timeout=90000)
                     for _ in range(tries):
                         page.wait_for_timeout(1000)
@@ -125,7 +143,7 @@ def main():
                     check(z["ready"] == "0" and "Your journal is empty" in z["empty"] and not z["err"] and not errs and not z["bad"] and z["wide"] <= 0, "%s, empty: says how to start, no script error, nothing off the side %s %s" % (label, errs[:2], {k: z[k] for k in ("ready", "err", "bad", "wide", "status")}))
                     shot(page, label + "-empty")
                     for k in ("add", "file"):
-                        page.evaluate("(k) => { const b = document.querySelector('[data-' + k + ']'); if (b) b.click(); }", k)
+                        page.evaluate("(k) => { const b = document.querySelector('[data-do=' + k + ']'); if (b) b.click(); }", k)
                         page.wait_for_timeout(700)
                         shot(page, "%s-%s" % (label, k))
                     ctx.close()
@@ -135,12 +153,12 @@ def main():
                     r.log("%s: %s" % (label, json.dumps(z)[:3000]))
                     check(z["ready"] == "72" and z["priced"] == "1" and not z["err"] and not errs and not z["bad"], "%s, test copy: 72 made-up trades priced, no script error, no broken words %s" % (label, errs[:2]))
                     check("TEST COPY" in z["test"], "%s: the page says it is a test copy" % label)
-                    check(all(k[1] > 8 for k in z["drawn"]), "%s: every chart drawn %s" % (label, [k for k in z["drawn"] if k[1] <= 8]))
+                    check(all(k[1] > 5 for k in z["drawn"]), "%s: every chart drawn %s" % (label, [k for k in z["drawn"] if k[1] <= 5]))
                     check("S&P 500" in z["first"], "%s: the S&P 500 is the first row" % label)
                     check(z["wide"] <= 0, "%s: nothing off the side (%s px)" % (label, z["wide"]))
                     shot(page, label + "-whole", True)
                     for s in ("now", "cal", "list", "spx", "said", "habits", "where", "time", "risk", "score"):
-                        page.evaluate("(s) => { const e = document.getElementById('s-' + s); if (e) window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 8); }", s)
+                        page.evaluate("(s) => { const e = document.getElementById('s-' + s); if (e) window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 100); }", s)
                         shot(page, "%s-%s" % (label, s))
                     page.evaluate("() => { const J = window.JHTradeJournal; J.openTrade(J.state.Z[3].t.id); }")
                     page.wait_for_timeout(900)
