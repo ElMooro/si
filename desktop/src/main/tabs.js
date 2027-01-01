@@ -7,7 +7,7 @@ const { classify, decide, toSiteUrl, samePage, chartState, chartUrl } = require(
 let nextId = 1;
 
 class Tabs {
-  constructor({ win, session, xSession, pagePreload, offlineFile, store, homeUrl, getBounds, onState, onKey, onSignIn, log }) {
+  constructor({ win, session, xSession, pagePreload, offlineFile, store, homeUrl, getBounds, onState, onKey, onSignIn, log, freeGb, now }) {
     this.win = win;
     this.session = session;
     this.xSession = xSession; // X's tabs only
@@ -23,10 +23,18 @@ class Tabs {
     this.tabs = [];
     this.activeId = null;
     this._emitT = null;
+    // Resting tabs (Khalid 2027-01-01: "My system is very slow and isnt loading"; the app's test showed one chart tab holding 1.1 to
+    // 2.4 GB, and his laptop has 16 GB). A tab he hasn't looked at for a while gives back its memory: its page is swapped for a
+    // small local one, and the page opens again at the same address the moment he comes back to it. The main chart never rests.
+    this.freeGb = freeGb || (() => 99);
+    this.now = now || Date.now;
+    this.restAfterMs = 20 * 60 * 1000;      // not looked at for 20 minutes
+    this.restTightMs = 2 * 60 * 1000;       // or 2 minutes while memory is short
+    this.tightGb = 2.5;
   }
 
   // ---------- create / close / switch ----------
-  create(url, { pinned = false, activate = true, id = null, title = '' } = {}) {
+  create(url, { pinned = false, activate = true, id = null, title = '', asleep = false } = {}) {
     const x = classify(toSiteUrl(url)) === 'x' && !!this.xSession; // X: its own session and no bridge to the app
     const view = new WebContentsView({
       webPreferences: {
@@ -41,13 +49,15 @@ class Tabs {
     view.setBackgroundColor('#000000');
     const tab = {
       id: id || 't' + (nextId++), view, pinned, url: toSiteUrl(url), title: title || 'Loading…',
-      loading: true, failed: false, crashed: false, x, chart: x ? null : chartState(toSiteUrl(url)),
+      loading: true, failed: false, crashed: false, x, chart: x ? null : chartState(toSiteUrl(url)), seenAt: this.now(),
     };
     this.tabs.push(tab);
     this.win.contentView.addChildView(view);
     view.setVisible(false);
     this._wire(tab);
-    view.webContents.loadURL(tab.url).catch(() => {});
+    // Tabs brought back when the app starts rest until he opens them, so the app doesn't open a dozen pages at once.
+    if (asleep && !pinned && !activate) { tab.asleep = true; tab.loading = false; tab.restedAt = this.now(); view.webContents.loadFile(this.offlineFile, { query: { url: tab.url, code: 'asleep', desc: '' } }).catch(() => {}); }
+    else view.webContents.loadURL(tab.url).catch(() => {});
     if (activate) this.activate(tab.id); else this.emit();
     return tab;
   }
@@ -59,7 +69,11 @@ class Tabs {
   activate(id) {
     const tab = this.get(id);
     if (!tab) return;
+    const was = this.active;
+    if (was && was.id !== id) was.seenAt = this.now();
     this.activeId = id;
+    tab.seenAt = this.now();
+    if (tab.asleep) this.wake(tab);
     for (const t of this.tabs) t.view.setVisible(t.id === id);
     this.layout();
     if (!this.overlayOpen) tab.view.webContents.focus();
@@ -104,7 +118,8 @@ class Tabs {
     if (!newTab) {
       const same = this.tabs.find(t => !t.pinned && samePage(t.url, full));
       if (same) {
-        if (same.url !== full) same.view.webContents.loadURL(full).catch(() => {});
+        if (same.asleep) same.url = full;
+        else if (same.url !== full) same.view.webContents.loadURL(full).catch(() => {});
         this.activate(same.id);
         return same;
       }
@@ -119,9 +134,57 @@ class Tabs {
     const t = writing(url) ? null : this.tabs.filter(q => q.x && !writing(q.url) && !writing(q.view.webContents.getURL())).pop();
     if (!t) return this.create(url, { activate });
     t.url = url;
+    if (t.asleep) t.asleep = false;
     t.view.webContents.loadURL(url).catch(() => {});
     if (activate) this.activate(t.id);
     return t;
+  }
+
+  // ---------- resting tabs ----------
+  // May this tab rest? Not the main chart, not the one in view, not one still opening, playing sound or holding a post being written.
+  canRest(t) {
+    if (!t || t.pinned || t.asleep || t.id === this.activeId || t.loading || t.failed || t.crashed) return false;
+    const wc = t.view.webContents;
+    if (wc.isDestroyed() || (wc.isCurrentlyAudible && wc.isCurrentlyAudible())) return false;
+    if (/\/(?:intent|compose)\//.test(wc.getURL() || '')) return false;
+    return true;
+  }
+  rest(id, why = '') {
+    const t = this.get(id);
+    if (!this.canRest(t)) return false;
+    const wc = t.view.webContents;
+    const u = wc.getURL();
+    if (u && !u.startsWith('file:')) t.url = u;      // where he was, the chart's symbol and interval included
+    t.asleep = true;
+    t.restedAt = this.now();
+    wc.loadFile(this.offlineFile, { query: { url: t.url, code: 'asleep', desc: '' } }).catch(() => {});
+    this.log(`tab rests (${why || 'not looked at'}): ${t.chart ? 'chart' : 'page'}`);
+    this.emit();
+    return true;
+  }
+  wake(t) {
+    if (!t || !t.asleep) return;
+    t.asleep = false;
+    t.woke = true;   // the history of the resting page is cleared once the page is back
+    t.view.webContents.loadURL(t.url).catch(() => {});
+  }
+  // Called every minute: tabs he hasn't looked at for 20 minutes rest, and while memory is short, the ones not looked at for
+  // 2 minutes, the longest unseen first, until there is room again.
+  restIdle() {
+    const now = this.now(), tight = this.freeGb() < this.tightGb;
+    const list = this.tabs.filter(t => this.canRest(t)).sort((a, b) => (a.seenAt || 0) - (b.seenAt || 0));
+    let n = 0;
+    for (const t of list) {
+      const unseen = now - (t.seenAt || 0);
+      if (unseen >= this.restAfterMs) { if (this.rest(t.id, 'not looked at for 20 minutes')) n++; }
+      else if (tight && unseen >= this.restTightMs && n < 3) { if (this.rest(t.id, 'memory short')) n++; }
+    }
+    return n;
+  }
+  startResting() {
+    clearInterval(this.restT);
+    this.restT = setInterval(() => { try { this.restIdle(); } catch (e) { /* next minute */ } }, 60 * 1000);
+    if (this.restT.unref) this.restT.unref();
   }
 
   // ---------- chart tabs (one ticker per tab, like TradingView) ----------
@@ -182,7 +245,7 @@ class Tabs {
   reload(hard) {
     const t = this.active;
     if (!t) return;
-    if (t.failed || t.crashed) { t.failed = t.crashed = false; t.view.webContents.loadURL(t.url).catch(() => {}); return; }
+    if (t.failed || t.crashed || t.asleep) { t.failed = t.crashed = t.asleep = false; t.view.webContents.loadURL(t.url).catch(() => {}); return; }
     if (hard) t.view.webContents.reloadIgnoringCache(); else t.view.webContents.reload();
   }
   home() { const c = this.chart; if (c) { this.activate(c.id); if (!/\/chart\.html/.test(c.view.webContents.getURL())) c.view.webContents.loadURL(this.homeUrl).catch(() => {}); } }
@@ -214,7 +277,7 @@ class Tabs {
         return {
           id: t.id, title: t.title, url: t.url, pinned: t.pinned, loading: t.loading,
           symbol: t.chart ? t.chart.symbol || '' : null, tf: t.chart ? t.chart.tf || '' : null,
-          failed: t.failed, crashed: t.crashed,
+          failed: t.failed, crashed: t.crashed, asleep: !!t.asleep,
           canBack: !!(nh && nh.canGoBack()), canForward: !!(nh && nh.canGoForward()),
           zoom: Math.round(t.view.webContents.getZoomFactor() * 100),
         };
@@ -225,7 +288,9 @@ class Tabs {
     clearTimeout(this._emitT);
     this._emitT = setTimeout(() => {
       this.onState(this.state());
-      this.store.set('tabs', this.tabs.filter(t => !t.pinned && !t.failed).map(t => t.url));
+      const keep = this.tabs.filter(t => !t.pinned && !t.failed);
+      this.store.set('tabs', keep.map(t => t.url));
+      this.store.set('tabTitles', Object.fromEntries(keep.filter(t => t.title && t.title !== 'Loading…').map(t => [t.url, t.title])));
       const i = this.tabs.findIndex(t => t.id === this.activeId);
       this.store.set('activeTab', Math.max(0, i));
     }, 30);
@@ -244,7 +309,7 @@ class Tabs {
       } catch (e) { /* ignore */ }
       this.emit();
     };
-    wc.on('page-title-updated', (e, title) => { tab.title = tab.x ? String(title || 'X').slice(0, 120) : cleanPageTitle(title); this.emit(); });
+    wc.on('page-title-updated', (e, title) => { if (tab.asleep) return; tab.title = tab.x ? String(title || 'X').slice(0, 120) : cleanPageTitle(title); this.emit(); });
     // Khalid 2027-01-01 ("My system is very slow and isnt loading", a tab stuck on Loading over a black page): a page whose first screen has not come
     // after 45 seconds is stopped and says so, with Try again, instead of staying black.
     wc.on('did-start-navigation', (e, u0, inPlace, isMain) => {
@@ -261,8 +326,11 @@ class Tabs {
       }, this.slowMs || 45000);
       if (tab.slowT.unref) tab.slowT.unref();
     });
-    wc.on('dom-ready', () => { tab.dom = true; clearTimeout(tab.slowT); });
-    wc.on('did-start-loading', () => { tab.loading = true; this.emit(); });
+    wc.on('dom-ready', () => {
+      tab.dom = true; clearTimeout(tab.slowT);
+      if (tab.woke && !String(wc.getURL()).startsWith('file:')) { tab.woke = false; try { wc.navigationHistory.clear(); } catch (e) { /* older Electron */ } }
+    });
+    wc.on('did-start-loading', () => { if (!tab.asleep) { tab.loading = true; this.emit(); } });
     wc.on('did-stop-loading', () => { tab.loading = false; this.emit(); });
     wc.on('did-navigate', (e, url) => { if (!url.startsWith('file:')) tab.failed = false; onNav(url); });
     wc.on('did-navigate-in-page', (e, url, isMain) => { if (isMain) onNav(url); });
@@ -308,11 +376,40 @@ class Tabs {
     });
     wc.on('render-process-gone', (e, details) => {
       if (details.reason === 'clean-exit') return;
+      clearTimeout(tab.hungT);
+      const hung = tab.hung; tab.hung = false;
+      // A tab out of view that crashed (most often out of memory) rests, and opens again when he comes back to it.
+      if (tab.id !== this.activeId && !tab.pinned) {
+        tab.asleep = true; tab.restedAt = this.now();
+        wc.loadFile(this.offlineFile, { query: { url: tab.url, code: 'asleep', desc: '' } }).catch(() => {});
+        this.log(`tab out of view stopped (${details.reason}): it rests`);
+        this.emit();
+        return;
+      }
+      // The page in view starts again by itself once; if it stops again within two minutes, he is told, with Reload.
+      if (!hung && this.now() - (tab.restartedAt || 0) > 2 * 60 * 1000) {
+        tab.restartedAt = this.now();
+        this.log(`page stopped (${details.reason}): started again`);
+        setTimeout(() => { if (!wc.isDestroyed()) wc.loadURL(tab.url).catch(() => {}); }, 800);
+        return;
+      }
       tab.crashed = true;
-      tab.title = 'Page stopped';
-      wc.loadFile(this.offlineFile, { query: { url: tab.url, code: 'crash', desc: details.reason } }).catch(() => {});
+      tab.title = hung ? 'Not answering' : 'Page stopped';
+      wc.loadFile(this.offlineFile, { query: { url: tab.url, code: hung ? 'hung' : 'crash', desc: details.reason } }).catch(() => {});
       this.emit();
     });
+    // A page that stops answering for 45 seconds is stopped, so it can't hold the whole app; the one in view says so, with Reload.
+    wc.on('unresponsive', () => {
+      clearTimeout(tab.hungT);
+      tab.hungT = setTimeout(() => {
+        if (wc.isDestroyed()) return;
+        this.log('a page did not answer for 45 seconds: stopped');
+        tab.hung = tab.id === this.activeId;
+        try { wc.forcefullyCrashRenderer(); } catch (x) { /* gone */ }
+      }, this.hungMs || 45000);
+      if (tab.hungT.unref) tab.hungT.unref();
+    });
+    wc.on('responsive', () => { clearTimeout(tab.hungT); });
 
     wc.on('before-input-event', (e, input) => { if (this.onKey(input)) e.preventDefault(); });
 

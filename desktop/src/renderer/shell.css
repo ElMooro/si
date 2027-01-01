@@ -625,3 +625,7 @@ body.side-collapsed #sidebar .sr { display: none; }
 #ctag-pick button.x { width: auto; border-radius: 5px; background: #2a2e39; color: #d1d4dc; padding: 0 9px; font-size: 11px; border: 1px solid #363a45; }
 #qpanel .qer { grid-template-columns: 12px 10px auto 1fr auto; }
 #qpanel .qer .ctg { grid-row: 1 / 3; }
+
+/* a tab resting to save memory: a little quieter, as in a browser */
+.tab.resting:not(.on) { opacity: .62; }
+.tab.resting:not(.on):hover { opacity: .9; }

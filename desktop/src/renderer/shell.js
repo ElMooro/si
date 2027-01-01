@@ -1262,7 +1262,7 @@ function renderTabs() {
   el.innerHTML = '<div class="tablist">' + S.tabs.tabs.map(t => {
     const lead = t.loading ? '<span class="spin"></span>' : JHIcon(t.pinned || t.symbol != null ? 'chart' : 'page');
     const tip = t.symbol ? `${t.symbol} chart${t.tf ? ' · ' + t.tf : ''}` : (t.title || '');
-    return `<div class="tab ${t.id === S.tabs.active ? 'on' : ''} ${t.pinned ? 'pinned' : ''} ${t.failed || t.crashed ? 'failed' : ''}" data-tab="${esc(t.id)}" title="${esc(tip + '\n' + t.url)}" draggable="${t.pinned ? 'false' : 'true'}">` +
+    return `<div class="tab ${t.id === S.tabs.active ? 'on' : ''} ${t.pinned ? 'pinned' : ''} ${t.failed || t.crashed ? 'failed' : ''} ${t.asleep ? 'resting' : ''}" data-tab="${esc(t.id)}" title="${esc(tip + (t.asleep ? '\nResting to save memory: opens again when you click it' : '') + '\n' + t.url)}" draggable="${t.pinned ? 'false' : 'true'}">` +
       `${lead}${tabLabel(t)}${t.pinned ? '' : `<button class="x" title="Close (Ctrl+W)">${X_ICON}</button>`}</div>`;
   }).join('') + `</div><button class="newtab tab-ctl" id="newtab" title="New chart tab (Ctrl+T)">${JHIcon('plus')}</button>` +
     `<button class="tabs-all tab-ctl" id="tabs-all" title="All open tabs">${S.tabs.tabs.length}<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>`;

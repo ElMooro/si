@@ -595,7 +595,7 @@ function startTabs(ses, xSes) {
   const homeUrl = toSiteUrl((catalog.index && catalog.index.home && catalog.index.home.href) || '/chart.html');
   tabs = new Tabs({
     win, session: ses, xSession: xSes, pagePreload: PRELOAD_PAGE, offlineFile: path.join(RENDERER, 'offline.html'),
-    store, homeUrl, getBounds: pageBounds, log,
+    store, homeUrl, getBounds: pageBounds, log, freeGb: () => require('node:os').freemem() / 1073741824,
     onState: (s) => { send('tabs', withQuotes(s)); followChartSymbol(); if (tabQuotes) tabQuotes.nudge(); },
     onKey: (input) => handleKey(input, 'page'),
     onSignIn: () => { if (link) link.ask(); },
@@ -606,9 +606,11 @@ function startTabs(ses, xSes) {
   const chartUrl = resume && classify(resume) === 'app' && /\/chart\.html/.test(resume) ? resume : homeUrl;
   tabs.create(chartUrl, { pinned: true, id: 'chart', title: 'Chart', activate: true });
   const saved = (store.get('tabs') || []).filter(u => ['app', 'x'].includes(classify(u))).slice(0, 12);
-  const created = saved.map(u => tabs.create(u, { activate: false }));
-  const ai = store.get('activeTab') || 0;
+  const ai = store.get('activeTab') || 0, titles = store.get('tabTitles') || {};
+  // Only the tab he was on opens at once; the others rest, with their names, until he clicks them (they used to all open together).
+  const created = saved.map((u, i) => tabs.create(u, { activate: false, asleep: i !== ai - 1, title: titles[u] || '' }));
   if (ai > 0 && created[ai - 1]) tabs.activate(created[ai - 1].id);
+  if (process.env.JH_E2E !== '1') tabs.startResting();
   layout();
 }
 
@@ -1141,8 +1143,8 @@ app.whenReady().then(async () => {
   siteUpdates = new SiteUpdates({
     fetch: (u, o) => limitedFetch(u, o, 30000), url: SITE_MANIFEST_URL, origin: new URL(SITE).origin,
     intervalMs: SITE_CHECK_MS, idleS: SITE_IDLE_S, log,
-    tabs: () => (tabs ? tabs.tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL() || t.url, visible: t.id === tabs.activeId })) : []),
-    reload: (id) => { const t = tabs && tabs.get(id); if (!t) return; if (t.failed || t.crashed) { t.failed = t.crashed = false; t.view.webContents.loadURL(t.url).catch(() => {}); } else t.view.webContents.reloadIgnoringCache(); },
+    tabs: () => (tabs ? tabs.tabs.map(t => ({ id: t.id, url: (!t.asleep && t.view.webContents.getURL()) || t.url, visible: t.id === tabs.activeId })) : []),
+    reload: (id) => { const t = tabs && tabs.get(id); if (!t || t.asleep) return; if (t.failed || t.crashed) { t.failed = t.crashed = false; t.view.webContents.loadURL(t.url).catch(() => {}); } else t.view.webContents.reloadIgnoringCache(); },
     idleSeconds: () => powerMonitor.getSystemIdleTime(),
     windowAway: () => !win || win.isMinimized() || !win.isVisible(),
   });
@@ -1225,7 +1227,9 @@ app.whenReady().then(async () => {
       coding: () => coding.state(),
       codingSet: (x) => coding.set(x),
       codingMenu: () => codingMenu().map((m) => [m.label, m.checked]),
-      tabUrl: (id) => { const t = tabs.get(id); return t && t.view.webContents.getURL(); },
+      tabUrl: (id) => { const t = tabs.get(id); return t && (t.asleep ? t.url : t.view.webContents.getURL()); },
+      restTab: (id) => tabs.rest(id, 'test'),
+      tabMemory: async (id) => { const t = tabs.get(id); if (!t) return null; const pid = t.view.webContents.getOSProcessId(); const m = app.getAppMetrics().find(x => x.pid === pid); return m ? Math.round(m.memory.workingSetSize / 1024) : null; },
       closeTab: (id) => tabs.close(id),
       xTabs: () => tabs.tabs.filter(t => t.x).map(t => ({ id: t.id, url: t.view.webContents.getURL(), apart: t.view.webContents.session === xSes && xSes !== ses })),
       focusTab: (id) => { const t = tabs.get(id); if (!t) return false; win.show(); win.focus(); tabs.activate(id); t.view.webContents.focus(); return true; },

@@ -2606,6 +2606,26 @@ try {
     await T((t) => t.removeWorkspace('E2E workspace'));
     await sleep(300);
     check('a workspace can be deleted', (await shell.locator('.wsr[data-ws="E2E workspace"]').count()) === 0);
+    // Resting tabs (Khalid 2027-01-01, "My system is very slow and isnt loading"): a tab out of view gives its memory back and
+    // opens again at the same address when it is clicked.
+    {
+      const rt = await T((t) => t.openItem({ type: 'page', href: '/engines.html' }, { newTab: true }));
+      const eng = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(q => /\/engines\.html/.test(q.url) && !q.loading); return x || null; }, 30000, 1000);
+      await sleep(4000);
+      const before = eng && await T((t, id) => t.tabMemory(id), eng.id);
+      await T((t) => t.focusTab('chart'));
+      const rested = eng && await T((t, id) => t.restTab(id), eng.id);
+      await sleep(5000);
+      const after = eng && await T((t, id) => t.tabMemory(id), eng.id);
+      const st = eng && (await T((t) => t.tabs())).tabs.find(q => q.id === eng.id);
+      await windowShot('09b-resting-tab');
+      check('a tab out of view rests and gives back most of its memory, keeping its address', !!rested && !!st && st.asleep && /\/engines\.html/.test(st.url) && before > 0 && after > 0 && after < before * 0.6, { before, after, asleep: st && st.asleep, url: st && st.url });
+      await T((t, id) => t.focusTab(id), eng.id);
+      const back = eng && await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(q => q.id === eng.id); return x && !x.asleep && !x.loading && /\/engines\.html/.test(await T((t, id) => t.tabUrl(id), eng.id) || '') ? x : null; }, 30000, 1000);
+      check('clicking a resting tab opens its page again where it was', !!back, back && back.url);
+      if (eng) await T((t, id) => t.closeTab && t.closeTab(id), eng.id);
+      await T((t) => t.focusTab('chart'));
+    }
   }
 
   // ---- price alerts in the background: made in the menu, read from the chart, real prices from the proxy ----
