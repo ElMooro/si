@@ -107,3 +107,7 @@ def main():
         finally:
             blob = base64.b64encode(gzip.compress(json.dumps(out, default=str).encode())).decode()
             r.lines += ["<!-- SEALED", sealed_report.seal(blob, (ROOT / "aws/ops/checks/sealed_report_172.pem").read_text()), "SEALED-END -->"]
+
+
+if __name__ == "__main__":
+    main()
