@@ -58,6 +58,7 @@
     season: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.800v2.800M12 18.400v2.800M2.800 12h2.800M18.400 12h2.800M5.500 5.500l2 2M16.500 16.500l2 2M18.500 5.500l-2 2M7.500 16.500l-2 2"/>',
     star: '<path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.5l6-.8z"/>',
     fedbuy: '<path d="M3 9l9-5.5L21 9z"/><path d="M5.5 9v6M9.5 9v3M14.5 9v3M18.5 9v6"/><path d="M12 14v7M8.8 17.9l3.2 3.2 3.2-3.2"/>',
+    money: '<rect x="2.400" y="7" width="19.200" height="10.800" rx="1.600"/><circle cx="12" cy="12.400" r="2.700"/><path d="M5.600 10v.02M18.400 14.800v.02M5 4.200h14M5 20.600h14"/>',
     repo: '<path d="M4 9a8.5 8.5 0 0 1 15-1.5M20 15a8.5 8.5 0 0 1-15 1.5"/><path d="M19.5 3.5v4.2h-4.2M4.5 20.5v-4.2h4.2"/><path d="M14.2 10c-.4-.8-1.2-1.2-2.2-1.2-1.3 0-2.2.6-2.2 1.6 0 2.2 4.4 1 4.4 3.2 0 1-.9 1.6-2.2 1.6-1 0-1.8-.4-2.2-1.2M12 7.4v9.2"/>',
   };
   var CATS = [
@@ -185,10 +186,12 @@
     /* Khalid, 2026-12-31 01:14 UTC: "Add a risk engine and page that shows risk on and risk off based on metrics of course"
        (justhodl-risk-on-off, /risk-on-off.html). Market regime, Final decisions and Best trades take this call. */
     { id: "t-onoff", label: "Risk on, risk off", icon: "onoff", rgb: "0,214,143",
-      tip: "Is today risk on or risk off: 22 metrics vote once each, since when, and what would flip it, with every switch since 1996",
+      tip: "Is today risk on or risk off: 28 metrics that held up in 1998, 2008 and 2020 vote once each, since when, and what would flip it, with every switch since 1996",
       note: "It says how rough the road may be, not which way prices go. Market regime, Final decisions and Best trades take the same call.",
       links: [
         ["/risk-on-off.html", "Today's call and the votes behind it"],
+        ["/risk-on-off.html#s-crises", "Each metric in the crises of 1998, 2008 and 2020"],
+        ["/risk-on-off.html#s-lists", "Every ticker of your own risk on, risk off lists, tested"],
         ["/risk-on-off.html#s-flip", "What would flip it"],
         ["/risk-on-off.html#s-votes", "Every metric and its vote"],
         ["/risk-on-off.html#s-one", "One metric over time, with change on a year"],
@@ -449,6 +452,23 @@
         ["/repo.html#s-turns", "Month, quarter and year ends since 1998"],
         ["/repo.html#s-table", "Every measure today"],
         ["/repo.html#s-board", "All 1,800 series"]] },
+    /* Khalid, 2027-01-01 20:46 UTC: "build an engine and page that track money markets. And have that in my desktop app and phone app". */
+    { id: "t-money", label: "Money markets", icon: "money", rgb: "159,175,90", top: true,
+      tip: "Is cash easy or scarce today: overnight rates, Treasury bills, commercial paper, CDs, money funds, the Fed and 28 markets abroad",
+      note: "The warning signs came early in 2007 only. In 1998, 2019 and 2020 they turned once the trouble had started.",
+      links: [
+        ["/money-markets.html", "Today: calm or short of cash"],
+        ["/money-markets.html#s-all", "What moved: every rate and amount"],
+        ["/money-markets.html#s-hist", "Any line through time, change on a year"],
+        ["/money-markets.html#s-over", "Overnight cash against the Fed's range"],
+        ["/money-markets.html#s-spike", "Spikes, newest and biggest since 1998"],
+        ["/money-markets.html#s-cp", "Commercial paper and CDs"],
+        ["/money-markets.html#s-funds", "Money market funds: flows, holdings, yields"],
+        ["/money-markets.html#s-fed", "Bank reserves and emergency cash from the Fed"],
+        ["/money-markets.html#s-world", "Money markets abroad"],
+        ["/money-markets.html#s-test", "Did the signs work in 1998, 2008, 2019 and 2020?"],
+        ["/repo.html", "Repo market"],
+        ["/inflows-outflows.html", "Money fund inflows and outflows"]] },
     /* Khalid, 2026-12-24 19:03 UTC: "build an engine that would pick stocks and etfs and different assets classes and allocations based
        on different famous investors style ... make sure the engine explained why these stocks and etfs were picked". */
     { id: "t-famous", label: "Famous investors", icon: "star", rgb: "184,196,255", top: true,

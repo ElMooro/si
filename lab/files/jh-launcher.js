@@ -1,4 +1,4 @@
-/* jh-launcher.js 1.0.0 - the launcher: twelve big cards, each with its icon over a dimmed peek of that tool's own data. jh-reskin-skip
+/* jh-launcher.js 1.0.1 - the launcher: twelve big cards, each with its icon over a dimmed peek of that tool's own data. jh-reskin-skip
    Khalid, 2027-01-01, with a photo of a charting app's new tab: "here is an idea of future design improvements", then "Build that one page" and "put in
    an icon for it under go icon so that i can just access whatever i feel like. But make aure this one only have the biggest features so.this way it
    justify its spot and it has a unique purpose". So: twelve cards, never one for every tool; a new card takes another one's place.
@@ -57,7 +57,7 @@
   }
   function when(ms) { var d = new Date(ms), h = d.getHours(), m = ("0" + d.getMinutes()).slice(-2); return DAY[d.getDay()] + " " + (h % 12 || 12) + ":" + m + (h < 12 ? " AM" : " PM"); }
 
-  /* one short line under each name, and the day it is from. Each says only what its document says. */
+  /* one short line under each name, and under it the day it is from: never over the peek, whose newest figures stand in that corner. Each says only what its document says. */
   var SAY = {
     best: function (d) { var n = (d.picks || []).map(function (p) { return p.t; }); return [(d.market || {}).action === "wait" ? "Don't buy yet, " + n.length + " names ready" : n.length ? n.slice(0, 4).join(", ") : "No pick today", d.as_of]; },
     risk: function (d) { var c = d.call; return [(c.state === "on" ? "On" : "Off") + " since " + day(c.since) + ", " + c.on + " of " + c.of + " metrics on", d.as_of]; },
@@ -177,7 +177,7 @@
     }
   };
 
-  var api = { version: "1.0.0", cards: CARDS, say: SAY, draw: DRAW, events: events, when: when, lines: lines, squares: squares, strongest: strongest, monday: monday, pct: pct, cash: cash, day: day, own: OWN };
+  var api = { version: "1.0.1", cards: CARDS, say: SAY, draw: DRAW, events: events, when: when, lines: lines, squares: squares, strongest: strongest, monday: monday, pct: pct, cash: cash, day: day, own: OWN };
   root.JHLauncher = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 
@@ -185,7 +185,7 @@
   api.page = function (win) {
     var doc = win.document, grid = doc.getElementById("lz-grid"), T = win.JHToolCats, GOT = {}, el = doc.documentElement;
     CARDS.forEach(function (k) { var cat = k.cat && T && T.byId(k.cat); k.ink = k.rgb || (cat && cat.rgb) || "77,163,255"; k.svg = k.own ? '<svg viewBox="0 0 24 24" aria-hidden="true">' + OWN[k.own] + "</svg>" : cat ? T.svg(cat.icon) : ""; });
-    grid.innerHTML = CARDS.map(function (k) { return '<a class="lz" id="lz-' + k.id + '" href="' + esc(k.href) + '" style="--c:' + k.ink + '"><canvas aria-hidden="true"></canvas><time></time><span class="lz-i">' + k.svg + '</span><b>' + esc(k.name) + '</b><small>&nbsp;</small></a>'; }).join("");
+    grid.innerHTML = CARDS.map(function (k) { return '<a class="lz" id="lz-' + k.id + '" href="' + esc(k.href) + '" style="--c:' + k.ink + '"><canvas aria-hidden="true"></canvas><span class="lz-i">' + k.svg + '</span><b>' + esc(k.name) + '</b><small>&nbsp;</small><time>&nbsp;</time></a>'; }).join("");
 
     function read(name) { return win.fetch(DATA + name).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
     /* this week's calendar; once its last big release is out, next week's as well */
