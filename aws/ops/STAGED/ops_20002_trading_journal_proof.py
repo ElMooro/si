@@ -107,6 +107,20 @@ def main():
                             ctx.route("%s/%s*" % (BASE, f), own(f, kind))
                     page, errs = ctx.new_page(), []
                     page.on("pageerror", lambda e: errs.append(str(e)[:180]))
+                    said = []
+
+                    def price(x):
+                        if "yf-ohlc" in x.url and len(said) < 4:
+                            said.append(1)
+                            r.log("  price answer %s %s" % (x.status, x.url.split("?")[-1][:60]))
+
+                    def lost(x):
+                        if "yf-ohlc" in x.url and len(said) < 4:
+                            said.append(1)
+                            r.log("  price lost: %s %s" % (x.failure, x.url.split("?")[-1][:60]))
+                    page.on("response", price)
+                    page.on("requestfailed", lost)
+                    page.on("console", lambda m: r.log("  console: %s" % m.text[:260]) if "ohlc" in m.text and len(said) < 6 else None)
                     page.goto(BASE + path, wait_until="domcontentloaded", timeout=90000)
                     for _ in range(tries):
                         page.wait_for_timeout(1000)

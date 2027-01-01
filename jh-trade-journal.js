@@ -96,8 +96,10 @@
     if (S.px[k]) return Promise.resolve(S.px[k]);
     if (S.gone[k] === true) return Promise.resolve(null);
     if (S.gone[k]) return S.gone[k];
-    return S.gone[k] = json(PX + '/yf-ohlc?symbol=' + encodeURIComponent(k) + '&range=max&interval=1d').then(function (j) { var b = C.bars(j); if (b.length < 2) throw new Error('no prices'); S.px[k] = b; return b; }).catch(function () { S.gone[k] = true; return null; });
+    function ask() { return json(PX + '/yf-ohlc?symbol=' + encodeURIComponent(k) + '&range=max&interval=1d').then(function (j) { var b = C.bars(j); if (b.length < 2) throw new Error('no prices'); S.px[k] = b; return b; }); }
+    return S.gone[k] = ask().catch(function () { return new Promise(function (go) { setTimeout(go, 1500); }).then(ask); }).catch(function () { S.gone[k] = true; return null; });
   }
+  function late() { return document.documentElement.getAttribute('data-tj-priced') ? 'could not be read just now. Open the page again in a minute.' : 'are being read.'; }
   function pool(list, n, f) { var i = 0, a = []; function one() { if (i >= list.length) return Promise.resolve(); var x = list[i++]; return f(x).then(one, one); } for (var k = 0; k < n; k++) a.push(one()); return Promise.all(a); }
   function prices() {
     var want = {}, done = 0, t;
@@ -201,7 +203,7 @@
       }
       t.push(['Deepest fall', s.dd ? usd(-s.dd) : 'none', -s.dd, s.dd ? 'from ' + day(s.ddFrom) + ' to ' + day(s.ddTo) : 'never below an earlier high']);
     }
-    if (open.length) t.push(['Open now', val ? usd(val) : many(open.length, 'trade'), null, val ? usd(un, 1) + ' not yet taken' : 'prices are being read']);
+    if (open.length) t.push(['Open now', val ? usd(val) : many(open.length, 'trade'), null, val ? usd(un, 1) + ' not yet taken' : 'prices ' + late().split('.')[0]]);
     $('tj-tiles').innerHTML = t.map(function (x) { return '<div class="tj-tile"><i>' + esc(x[0]) + '</i><b class="' + (x[2] == null ? '' : cls(x[2])) + '">' + esc(x[1]) + '</b><small>' + esc(x[3]) + '</small></div>'; }).join('');
     curve(); bars();
   }
@@ -317,7 +319,7 @@
   function tipOf(z) { return '<b>' + esc(z.t.ticker) + '</b> ' + day(z.x.from) + (z.x.closed ? ' to ' + day(z.x.to) : ', open') + '<br>you ' + pc(z.b.allPct) + ', ' + usd(z.b.all, 1) + (z.b.spxPct != null ? '<br>S&amp;P 500 ' + pc(z.b.spxPct) + ', ' + usd(z.b.spx, 1) : ''); }
   function market() {
     var s = S.st, V = s.list.filter(function (z) { return z.b.spxPct != null; }), w = $('tj-spx-words'), b, W, g = '';
-    if (!V.length) { w.textContent = S.spy ? 'This part starts with your first closed trade.' : 'Prices of the S&P 500 are being read.'; return starts(['tj-scat', 'tj-edge'], ''); }
+    if (!V.length) { w.textContent = S.spy ? 'This part starts with your first closed trade.' : 'Prices of the S&P 500 ' + late(); return starts(['tj-scat', 'tj-edge'], ''); }
     w.innerHTML = num(s.beat, 0) + ' of 100 trades beat the index. On average a trade did ' + (s.edge >= 0 ? '<b class="on1">' + num(s.edge, 1) + ' points better' : '<b class="off1">' + num(-s.edge, 1) + ' points worse') + '</b> than the S&amp;P 500 over its own days. Dividends are left out on both sides.';
     var clip = function (A, q) { return C.quant(A.map(Math.abs).sort(function (x, y) { return x - y; }), q); }, mx = Math.max(3, clip(V.map(function (z) { return z.b.spxPct; }), 1) * 1.15), my = Math.max(5, clip(V.map(function (z) { return z.x.pct; }), V.length > 20 ? 0.97 : 1) * 1.12), H = 300, l = 46, big = high(V.map(function (z) { return z.x.bought; }));
     b = box('tj-scat', H); W = b[1]; var X = function (v) { return l + (W - l - 10) * (v + mx) / (2 * mx); }, Y = function (v) { return 10 + (H - 44) * (my - Math.max(-my, Math.min(my, v))) / (2 * my); };
