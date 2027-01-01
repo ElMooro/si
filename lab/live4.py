@@ -10,9 +10,9 @@ def text(n):
 t0 = time.time(); ok = False
 L = boto3.client('lambda', config=Config(read_timeout=600, retries={'max_attempts': 0})); S = boto3.client('s3')
 if 'engine' in open('lab/job').read():
-    for i in range(110):
+    for i in range(200):
         r = L.invoke(FunctionName='justhodl-screen-pack', Payload=b'{}') if i % 6 == 0 else None
-        if r is not None and b'1.0.1' in r['Payload'].read(): break
+        if r is not None and b'1.0.2' in r['Payload'].read(): break
         time.sleep(10)
     time.sleep(20); print('engine in place', i); r = L.invoke(FunctionName='justhodl-screen-pack', Payload=b'{}'); print(r.get('FunctionError'), r['Payload'].read()[:900])
 while time.time() - t0 < 1500:
