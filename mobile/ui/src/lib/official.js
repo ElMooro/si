@@ -2,9 +2,9 @@
 // Department, Census, BEA and the regional Feds within minutes to hours. Only the exact period a row names is used, never an older one.
 // Rows are the calendar's own: [date time UTC, country, name, impact, before, expected, actual, unit]. Pure but for `read`.
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-// name: [series, how, divided by]. v the level, d the change, m on the month, y on the year.
+// name: [series, how, divided by]. v the level, d the change, m on the month, y on the year, a the average of four weeks.
 const MAP = {
-  'initial jobless claims': ['ICSA', 'v', 1000], 'jobless claims 4-week average': ['IC4WSA', 'v', 1000], 'continuing jobless claims': ['CCSA', 'v', 1000],
+  'initial jobless claims': ['ICSA', 'v', 1000], 'jobless claims 4-week average': ['ICSA', 'a', 1000], 'continuing jobless claims': ['CCSA', 'v', 1000],
   'non farm payrolls': ['PAYEMS', 'd'], 'nonfarm payrolls private': ['USPRIV', 'd'], 'manufacturing payrolls': ['MANEMP', 'd'], 'government payrolls': ['USGOVT', 'd'], 'unemployment rate': ['UNRATE', 'v'], 'u-6 unemployment rate': ['U6RATE', 'v'], 'participation rate': ['CIVPART', 'v'], 'average hourly earnings mom': ['CES0500000003', 'm'], 'average hourly earnings yoy': ['CES0500000003', 'y'], 'average weekly hours': ['AWHAETP', 'v'],
   'jolts job openings': ['JTSJOL', 'v', 1000], 'jolts job quits': ['JTSQUL', 'v', 1000],
   'cpi s.a': ['CPIAUCSL', 'v'], 'cpi': ['CPIAUCNS', 'v'], 'inflation rate mom': ['CPIAUCSL', 'm'], 'inflation rate yoy': ['CPIAUCNS', 'y'], 'core inflation rate mom': ['CPILFESL', 'm'], 'core inflation rate yoy': ['CPILFENS', 'y'],
@@ -29,6 +29,7 @@ export function periodDay(name, at) {
 // pts: [["2026-12-26", 181000], ...] oldest first.
 export function figure([, how, by = 1], pts, day) {
   const i = pts.findIndex((x) => x[0] === day); if (i < 0) return null;
+  if (how === 'a') { const w = pts.slice(i - 3, i + 1); return i < 3 || Date.parse(w[3][0]) - Date.parse(w[0][0]) !== 21 * 864e5 ? null : +(w.reduce((a, x) => a + x[1], 0) / 4 / by).toFixed(2); }
   const v = pts[i][1], back = how === 'y' ? 12 : 1, o = how === 'v' ? 0 : i >= back ? pts[i - back] : null;
   if (o === null || (how !== 'v' && !isFinite(o[1]))) return null;
   if (how === 'y' && o[0].slice(5) !== day.slice(5)) return null;                       // a month is missing in between: no figure rather than a wrong one
