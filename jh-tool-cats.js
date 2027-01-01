@@ -186,10 +186,12 @@
     /* Khalid, 2026-12-31 01:14 UTC: "Add a risk engine and page that shows risk on and risk off based on metrics of course"
        (justhodl-risk-on-off, /risk-on-off.html). Market regime, Final decisions and Best trades take this call. */
     { id: "t-onoff", label: "Risk on, risk off", icon: "onoff", rgb: "0,214,143",
-      tip: "Is today risk on or risk off: 22 metrics vote once each, since when, and what would flip it, with every switch since 1996",
+      tip: "Is today risk on or risk off: 28 metrics that held up in 1998, 2008 and 2020 vote once each, since when, and what would flip it, with every switch since 1996",
       note: "It says how rough the road may be, not which way prices go. Market regime, Final decisions and Best trades take the same call.",
       links: [
         ["/risk-on-off.html", "Today's call and the votes behind it"],
+        ["/risk-on-off.html#s-crises", "Each metric in the crises of 1998, 2008 and 2020"],
+        ["/risk-on-off.html#s-lists", "Every ticker of your own risk on, risk off lists, tested"],
         ["/risk-on-off.html#s-flip", "What would flip it"],
         ["/risk-on-off.html#s-votes", "Every metric and its vote"],
         ["/risk-on-off.html#s-one", "One metric over time, with change on a year"],

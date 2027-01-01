@@ -367,7 +367,7 @@
     { id: "HFETF", n: "Sector rotation and dual momentum · S&P sector funds and Antonacci's global equities momentum", g: "Ideas & discovery", href: "/pick-models.html#s-etf" },
     { id: "SCORE", n: "Combined score · one buy, hold or sell read per market from every tested tool, weighted by its edge", g: "Ideas & discovery", href: "/combined-score.html" },
     { id: "SCOREB", n: "Combined score board · every market by score, S&P 500 first, leaders next", g: "Ideas & discovery", href: "/combined-score.html#s-board" },
-    { id: "ONOFF", n: "Risk on, risk off · 22 metrics vote on today's call, what would flip it, every switch since 1996", g: "Ideas & discovery", href: "/risk-on-off.html" },
+    { id: "ONOFF", n: "Risk on, risk off · 28 metrics vote on today's call, each tested in the crises of 1998, 2008 and 2020, what would flip it, every switch since 1996", g: "Ideas & discovery", href: "/risk-on-off.html" },
     { id: "RISKON", n: "Risk on, risk off · every metric and its vote", g: "Ideas & discovery", href: "/risk-on-off.html#s-votes" },
     { id: "REGIME", n: "Market regime verdict · one call from every engine: risk on or off, growth, inflation, liquidity, credit, rates, dollar", g: "Ideas & discovery", href: "/regime-verdict.html" },
     { id: "RGMAX", n: "Regime verdict readings · every engine and series behind each call, with its tested weight", g: "Ideas & discovery", href: "/regime-verdict.html#s-axes" },

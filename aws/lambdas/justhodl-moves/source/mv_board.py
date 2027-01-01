@@ -14,7 +14,7 @@ GROUPS = ["Risk and fear", "Rates", "Money and liquidity", "Economy", "Prices of
 ROWS = [
     ("crisis", "Risk and fear", "Crisis score", "crisis", "level", "", 0, -1, "diff", "", "Stress across credit, volatility, funding and Europe, from 0 to 100, with your watchlists in it. The alarm line is 85. Its line and its changes are without them."),
     ("vix", "Risk and fear", "VIX, fear in the S&P 500", "fred:VIXCLS", "level", "", 1, -1, "diff", "^VIX", "How much option prices say the S&P 500 will swing over the next month. Above 30 is fear."),
-    ("riskon", "Risk and fear", "Metrics that say risk on", "riskon", "level", " of 22", 0, 1, "diff", "", "How many of the 22 metrics of the risk on, risk off call point up. 15 or more turn it on."),
+    ("riskon", "Risk and fear", "Metrics that say risk on", "riskon", "level", " of 28", 0, 1, "diff", "", "How many of the 28 metrics of the risk on, risk off call point up. 19 or more turn it on."),
     ("hy", "Risk and fear", "Junk bond spread", "fred:BAMLH0A0HYM2", "level", "%", 2, -1, "diff", "fred:BAMLH0A0HYM2", "What weak companies pay over Treasuries. It climbs when lenders get nervous."),
     ("ccc", "Risk and fear", "Weakest junk bonds (CCC)", "fred:BAMLH0A3HYC", "level", "%", 2, -1, "diff", "fred:BAMLH0A3HYC", "The extra yield on the companies closest to default. It usually moves first."),
     ("nfci", "Risk and fear", "Financial conditions, Chicago Fed", "fred:NFCI", "level", "", 2, -1, "diff", "fred:NFCI", "Below zero money is easier to get than usual, above zero it is tighter."),
@@ -127,7 +127,7 @@ def rows_of(where, fred, docs):
         return out
     if where == "riskon":
         h, now = g("riskon"), g("riskon_now").get("call") or {}
-        sc, of = h.get("score") or [], now.get("of") or 22              # score = (on - off) / of; the count itself is kept for today only
+        sc, of = h.get("score") or [], now.get("of") or 28              # score = (on - off) / of; the count itself is kept for today only
         out = [(d, round((s + 1) / 2 * of)) for d, s in zip(h.get("d") or [], sc) if s is not None]
         day = g("riskon_now").get("as_of")
         return [x for x in out if x[0] < day] + [(day, now["on"])] if day and now.get("on") is not None else out

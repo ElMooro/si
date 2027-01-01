@@ -21,12 +21,23 @@ def test_engine_tests_pass():
 
 def test_known_hosts_and_pure_parts():
     code = text(SRC, 'source', 'lambda_function.py').split('"""', 2)[2]
-    assert set(re.findall(r'https?://([^/"\'{?%]+)', code)) <= {'api.stlouisfed.org', 'query1.finance.yahoo.com', 'www.financialresearch.gov', 'justhodl-data-proxy.raafouis.workers.dev'}
-    for f in ('ro_core.py', 'ro_build.py', 'ro_metrics.py'):
+    assert set(re.findall(r'https?://([^/"\'{?%]+)', code)) <= {'api.stlouisfed.org', 'query1.finance.yahoo.com', 'www.financialresearch.gov', 'www.mof.go.jp', 'justhodl-data-proxy.raafouis.workers.dev'}
+    for f in ('ro_core.py', 'ro_build.py', 'ro_crisis.py', 'ro_metrics.py'):
         for word in ('urllib', 'boto3', 'os.environ', 'requests', 'random'):
             assert word not in text(SRC, 'source', f), (f, word)
     for word in ('lambda_client', '.invoke(', 'put_events', 'sqs', 'sns', 'anthropic', 'openai'):
         assert word not in code.lower(), word
+
+
+def test_his_lists_are_tested_every_week_and_no_close_gets_out():
+    run = subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'risk_lists', 'tests.py')], capture_output=True, text=True, timeout=120)
+    assert run.returncode == 0 or "No module named 'numpy'" in run.stderr, run.stdout[-800:] + run.stderr[-800:]
+    job = text('.github', 'workflows', 'risk-lists.yml')
+    assert 'scripts/risk_lists/run.py' in job and 'scripts/risk_lists/tests.py' in job and "cron: '23 6 * * 6'" in job
+    code = text('scripts', 'risk_lists', 'run.py')
+    assert code.count('put_object') == 2 and 'PESO = "risk-on-off-bank/v1/before-CLP.json.gz"' in code and 'OUT, LISTS = "1.0.0", "data/risk-on-off/lists.json", "data/tv-watchlists.json"' in code
+    for word in ('.invoke(', 'put_events', 'financialmodelingprep'):
+        assert word not in code
 
 
 def test_closes_stay_private():

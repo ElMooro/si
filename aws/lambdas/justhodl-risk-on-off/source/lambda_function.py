@@ -2,11 +2,12 @@
 
 Khalid, Dec 31 2026: "Add a risk engine and page that shows risk on and risk off based on metrics of course".
 
-22 metrics of stocks, breadth, credit, volatility, metals and bonds vote, one vote each; 28 more are shown with the reason why they have no
-vote. The call changes only when about two thirds of the votes agree. What a vote is: ro_metrics.py. How the call and its record are made:
+28 metrics vote, one vote each: those that held up in the crises of 1998, 2008 and 2020 and passed the other rules of ro_metrics.py (Khalid,
+Jan 1 2027: "when i see history always they must have sustained 1998 crisis, 2008, 2019 crisis"). 59 more are shown with the reason why they
+have no vote. The call changes only when about two thirds of the votes agree. What a vote is: ro_metrics.py. How the call and its record are made:
 ro_core.py. Other engines (Market regime, Final decisions, Best trades) read this call, so there is one answer.
-What it reads: closes the asset-returns engine keeps, FRED, Yahoo, the stress index of the Office of Financial Research, and four of our own
-documents. Every outside source has a private copy: one that does not answer costs a day, not a metric.
+What it reads: closes the asset-returns engine keeps, FRED, Yahoo, Japan's Ministry of Finance, the stress index of the Office of Financial
+Research, and four of our own documents. His TradingView lists themselves are tested once a week by scripts/risk_lists. Every outside source has a private copy: one that does not answer costs a day, not a metric.
 What it writes: data/risk-on-off.json, data/risk-on-off/history.json, data/risk-on-off/m/<metric>.json, and data/risk-on-off/calls.json, where
 each day's call is written once and never again, so the calls made from now on can be graded as they were said."""
 try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
@@ -33,7 +34,7 @@ from datetime import datetime, timedelta, timezone
 import ro_build as B
 import ro_metrics as M
 
-ENGINE, VERSION = "justhodl-risk-on-off", "1.0.0"
+ENGINE, VERSION = "justhodl-risk-on-off", "2.0.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC, HIST, ONE, CALLS = "data/risk-on-off.json", "data/risk-on-off/history.json", "data/risk-on-off/m/%s.json", "data/risk-on-off/calls.json"
 BANK = "risk-on-off-bank/v1/"                                    # outside data/: raw closes are never handed out
@@ -43,7 +44,9 @@ UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.3
 FRED = "https://api.stlouisfed.org/fred/series/observations?file_type=json&series_id=%s&observation_start=1984-01-01&api_key=%s"
 YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/%s?period1=315532800&period2=%d&interval=1d"
 OFR = "https://www.financialresearch.gov/financial-stress-index/data/fsi.csv"
-LEAST = 18                                                       # of the 22 votes; with fewer the last page stays
+MOF = ("https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/historical/jgbcme_all.csv", "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme.csv")
+H10 = {"HKD": ("DEXHKUS", 1), "SEK": ("DEXSDUS", 1), "DKK": ("DEXDNUS", 1), "CHF": ("DEXSZUS", 1), "NZD": ("DEXUSNZ", -1)}     # the Fed's daily rates; -1: dollars for one of them
+LEAST = 23                                                       # of the 28 votes; with fewer the last page stays
 
 
 def client():
@@ -77,7 +80,7 @@ def http(url, timeout=60, tries=3, text=False):
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as x:
                 b = x.read()
                 b = gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b
-                return b.decode("utf-8-sig") if text else json.loads(b)
+                return b.decode("utf-8-sig", "replace") if text else json.loads(b)
         except urllib.error.HTTPError as ex:
             err = RuntimeError("HTTP %d" % ex.code)              # the address may hold a key: never in a message
             if ex.code in (400, 401, 403, 404):
@@ -139,6 +142,40 @@ class Sources:
         t = list(csv.DictReader(io.StringIO(http(OFR, text=True))))
         return [(x["Date"], float(x["OFR FSI"])) for x in t if x.get("OFR FSI")]
 
+    def japan(self):
+        """Japan's own 2-year yield: every day since 1974, and the month that is running"""
+        out = {}
+        for u in MOF:
+            k = None
+            for x in csv.reader(io.StringIO(http(u, text=True))):
+                if x and x[0] == "Date":
+                    k = x.index("2Y")
+                elif k and len(x) > k and x[0].count("/") == 2 and x[k] not in ("", "-"):
+                    a, b, c = x[0].split("/")
+                    out["%s-%02d-%02d" % (a, int(b), int(c))] = float(x[k])
+        return sorted(out.items())
+
+    def fx(self, c):
+        """how many of a currency buy one dollar: the official daily rate, and the market's for the days it is not out yet"""
+        if c == "CLP":                                            # the BIS's daily rate since 1982, put in the bank every Saturday by scripts/risk_lists
+            old = self.kept("before-CLP", lambda: self.yahoo("CLP=X"), once=True)
+        else:
+            sid, k = H10[c]
+            old = [(d, v ** k) for d, v in self.kept(sid, lambda: self.fred(sid))]
+        out = list(old)
+        for d, v in self.kept(c + "=X", lambda: self.yahoo(c + "=X")):
+            if (not out or d > out[-1][0]) and (not out or abs(v / out[-1][1] - 1) < .15):       # a misprint is no move
+                out.append((d, v))
+        return out
+
+    def older(self, new, key, sym):
+        """a fund and, before its first day, the same fund's older shares"""
+        old = self.kept(key, lambda: self.yahoo(sym), once=True)
+        if not new:
+            return []
+        at = [v for d, v in old if d <= new[0][0]]
+        return [(d, v * new[0][1] / at[-1]) for d, v in old if d < new[0][0]] + new if at else new
+
     def kept(self, name, make, once=False):
         """today's answer, and before it the years a source has stopped serving, from the copy"""
         key = BANK + urllib.parse.quote(name, safe="") + ".json.gz"
@@ -159,11 +196,13 @@ class Sources:
 
     def own(self, what):
         if what == "em":                                          # the fund of 1994 and, from its first day, the one with dividends
-            new, old = self.bank("EEM"), self.kept("before-EM", lambda: self.yahoo("VEIEX"), once=True)
-            if not new:
-                return []
-            at = [v for d, v in old if d <= new[0][0]]
-            return [(d, v * new[0][1] / at[-1]) for d, v in old if d < new[0][0]] + new if at else new
+            return self.older(self.bank("EEM"), "before-EM", "VEIEX")
+        if what == "vpl":
+            return self.older(self.kept("VPL", lambda: self.yahoo("VPL")), "before-VPL", "VPACX")
+        if what == "jp2":
+            return self.kept("jp2", self.japan)
+        if what.startswith("fx"):
+            return self.fx(what[2:])
         if what == "ofr":
             return self.kept("ofr", self.ofr)
         if what == "hibeta":
@@ -206,7 +245,7 @@ class Sources:
 
     def load(self):
         self.key(), self.table()
-        names = ["bank:" + x for x in M.BANK] + ["fred:" + x for x in M.FRED] + ["yahoo:" + x for x in M.YAHOO] + ["own:" + x for x in ("a200", "a50", "nhnl", "ad", "hibeta", "vrp", "ciss", "ofr", "em")]
+        names = ["bank:" + x for x in M.BANK] + ["fred:" + x for x in M.FRED] + ["yahoo:" + x for x in M.YAHOO] + ["own:" + x for x in M.OWN]
 
         def make(n):
             try:
@@ -253,7 +292,7 @@ def run(event, now, s3=None):
     put_json(s3, CALLS, calls)
     size = put_json(s3, DOC, doc)
     return {"ok": True, "as_of": doc["as_of"], "call": doc["call"], "record": {p: {k: doc["record"][p].get(k) for k in ("fall_on", "fall_off", "luck", "order")} for p in ("early", "late")}, "changed": doc["changed"],
-            "spells": len(doc["spells"]), "redrawn": redrawn, "missing": doc["missing"], "notes": src.notes, "bytes": size, "read_s": round(t1 - t0, 1), "seconds": round(time.time() - t0, 1)}
+            "crisis": {k: doc["record"]["crisis"][k]["s"] for k in ("c98", "c08", "c20", "repo")}, "slipped": doc["slipped"], "no_covid": doc["record"]["late"]["no_covid"], "spells": len(doc["spells"]), "redrawn": redrawn, "missing": doc["missing"], "notes": src.notes, "bytes": size, "read_s": round(t1 - t0, 1), "seconds": round(time.time() - t0, 1)}
 
 
 def lambda_handler(event, context):
