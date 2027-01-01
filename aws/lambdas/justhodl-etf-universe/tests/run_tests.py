@@ -215,6 +215,9 @@ def test_holders_of_a_stock_and_look_through():
     assert h.n == 3 and h.shares == 196461879.0 + 10.0 + 114647031.0
     assert abs(h.lt[1] - (1e9 * 0.0831 - 5e8 * 0.0918)) < 1e-3 and abs(h.lt[2] - 2e9 * 0.0831) < 1e-3
     assert [x[1] for x in sorted(h.top, reverse=True)] == ["IVV", "QQQ", "SOXL"]
+    was = list(h.lt)
+    h.add("HEMI", 305076.0, 305076.0, 0.0, (None, 972081.0, None))            # shares in the weight column: held, but no money read from it
+    assert h.lt == was and h.n == 4
     big = B.Holders()
     for i in range(B.TOP_FUNDS + 30):
         big.add("F%d" % i, 1.0, 1.0, float(i), None)

@@ -26,7 +26,7 @@ import math
 import re
 
 SCHEMA = "etf-universe.v1"
-VERSION = "1.3.1"
+VERSION = "1.3.2"
 WINDOWS = (1, 5, 20, 60, 126, 252)    # sessions: a day, a week, a month, a quarter, half a year, a year (2026-12-17: 126 and 252 for the heat map)
 STALE_DAYS = 6               # a fund whose newest day is older than this against the market's newest day is not ranked
 SHARE_NOISE = 100            # shares: since 2026-12-14 iShares' file gives shares outstanding to fractions of a share
@@ -458,6 +458,9 @@ def board(funds, key, n=60, reverse=True, keep=None):
     return sorted(pool, key=lambda f: f[key], reverse=reverse)[:n]
 
 
+MAX_LINE = 300.0                       # one line over three times the whole fund is a share count in the weight column (HEMI, Dec 31 2026: $3.0B of AutoZone a week)
+
+
 class Holders:
     """Which funds hold a security, kept small: totals and the largest holders."""
 
@@ -472,7 +475,7 @@ class Holders:
         self.n += 1
         self.shares += shares or 0.0
         self.mv += mv or 0.0
-        if flows and weight:
+        if flows and weight and abs(weight) <= MAX_LINE:
             for i, f in enumerate(flows):
                 if f:
                     self.lt[i] += f * weight / 100.0

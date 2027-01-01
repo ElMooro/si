@@ -49,6 +49,7 @@
     orders: '<path d="M5.500 3.500h13v17l-2.200-1.600-2.150 1.600L12 18.900l-2.150 1.600L7.700 18.900l-2.200 1.600zM8.500 8h7M8.500 11.200h3.200"/><path d="m12 14.600 1.700 1.700 3-3.300"/>',
     lead: '<path d="M2.500 17.500C6 17.500 6.500 7 10.500 7s4 8 7.500 5.500 2-3.500 3.500-4.500"/><path d="M8 20.500c3.500 0 4-7 7-7s3.500 4.500 6.500 3" stroke-dasharray="2 2.200"/><circle cx="10.500" cy="7" r="1.700"/><path d="M10.500 5.300V2.500"/>',
     journal: '<path d="M6.200 3.500h11.300A1.500 1.500 0 0 1 19 5v14a1.500 1.500 0 0 1-1.500 1.500H6.200z"/><path d="M4 7.500h2.200M4 12h2.200M4 16.500h2.200"/><path d="M9 15l2.400-3.400 2.200 1.800 2.900-4.900"/>',
+    hot: '<path d="M12.3 2.6c.9 3.9 5.6 6 5.6 11.4a5.9 5.9 0 0 1-11.8 0c0-2.3 1.1-3.9 2.5-5.2.2 1.9 1 2.8 2.1 3.3-.5-3.5.1-6.9 1.6-9.5z"/>',
     boom: '<path d="M12 2.2l1.9 5 5-2.3-2.3 5 5 1.9-5 1.9 2.3 5-5-2.3-1.9 5-1.9-5-5 2.3 2.3-5-5-1.9 5-1.9-2.3-5 5 2.3z"/><path d="M12 14.3v-4.6M10.2 11.3L12 9.5l1.8 1.8"/>',
     onoff: '<rect x="2.5" y="6.5" width="19" height="11" rx="5.5"/><circle cx="15.8" cy="12" r="2.9"/><path d="M5.8 12h4M7.8 10v4"/>',
     ways: '<path d="M3 12h5.5c4 0 3.5-7 8.5-7h3.5M8.5 12c4 0 3.5 7 8.5 7h3.5M8.5 12h12"/><path d="M18 2.6L20.6 5 18 7.4M18 9.6l2.6 2.4-2.6 2.4M18 16.6l2.6 2.4-2.6 2.4"/>',
@@ -267,6 +268,20 @@
         ["/compare-graphs.html#r-uscurve", "The US curve now, a year ago and in 2007"],
         ["/fundamental-graphs.html", "One company's numbers over time"],
         ["/compare.html", "Companies side by side"]] },
+    /* Khalid, 2027-01-01 19:55 UTC: "In both desktop and mobile app you should highlist hottest themes, hottest etfs, hottest stocks. Etfs and
+       stocks with biggest inflows and outflows. Stocks and etfs and themes witn biggest mentions". */
+    { id: "t-hot", label: "What's hot", icon: "hot", rgb: "255,87,34", top: true,
+      tip: "The hottest themes, ETFs and stocks today, the biggest inflows and outflows, and who is talked about most",
+      note: "Hot is not a reason to buy: the 20 hottest stocks trailed the S&P 500 since 2011.",
+      links: [
+        ["/whats-hot.html", "What's hot today: the whole list"],
+        ["/whats-hot.html#s-hot", "Hottest themes, ETFs and stocks"],
+        ["/whats-hot.html#s-money", "Biggest inflows and outflows"],
+        ["/whats-hot.html#s-talk", "Most mentioned, against a usual week"],
+        ["/whats-hot.html#s-test", "Does buying what's hot pay?"],
+        ["/theme-heat.html", "Every theme by heat"],
+        ["/retail-flow.html", "What small investors buy and sell"],
+        ["/news-flow.html", "News flow"]] },
     /* Khalid, 2027-01-01 17:15 UTC, a photo of TradingView's Macro maps: "Im going to add pictures of cool features and easy icons to find them". */
     { id: "t-maps", label: "Macro maps", icon: "maps", rgb: "70,205,215", top: true,
       tip: "The world on one map, with a slider through time: inflation, interest rates, growth, unemployment, 10-year yields, debt and more",
