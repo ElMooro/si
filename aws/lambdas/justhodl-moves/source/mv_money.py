@@ -1,7 +1,9 @@
 """The Money screen of the phone app: Treasury auctions, repo and the Fed, small enough for a phone (data/moves/money.json). Pure."""
 from bisect import bisect_right
 
-TERMS = ["4-Week", "8-Week", "13-Week", "26-Week", "52-Week", "2-Year", "3-Year", "5-Year", "7-Year", "10-Year", "20-Year", "30-Year"]
+from mv_yields import quarters
+
+TERMS = ["4-Week", "6-Week", "8-Week", "13-Week", "17-Week", "26-Week", "52-Week", "2-Year", "3-Year", "5-Year", "7-Year", "10-Year", "20-Year", "30-Year"]
 
 
 def median(v):
@@ -28,7 +30,7 @@ def auctions(by, upcoming, most=36):
             rec.append({"d": d, "t": t, "size": round(a["size"] / 1e9, 1) if a["size"] else None, "btc": a["btc"], "btc0": round(median(b), 2) if b else None, "rank": share(five, a["btc"]) if a["btc"] and len(five) >= 12 else None, "pd": _r(a["pd"]), "pd0": _r(median(p)) if p else None, "ind": _r(a["ind"]), "y": a["y"]})
         if t in TERMS:
             k = l[-60:]
-            terms[t] = {"d": [d for d, _ in k], "btc": [a["btc"] for _, a in k], "y": [a["y"] for _, a in k]}
+            terms[t] = {"d": [d for d, _ in k], "btc": [a["btc"] for _, a in k], "y": [a["y"] for _, a in k], "q": quarters(days)}
     rec.sort(key=lambda r: (r["d"], TERMS.index(r["t"]) if r["t"] in TERMS else 99), reverse=True)
     return {"recent": rec[:most], "terms": terms, "next": upcoming}
 

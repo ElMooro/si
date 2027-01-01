@@ -19,6 +19,7 @@ import { Videos } from './videos.jsx';
 import { Newer } from './newer.jsx';
 import { Soon } from './calendar.jsx';
 import { Lead } from './calls.jsx';
+import { TreasuryCard } from './treasuries.jsx';
 import { NumTile } from './numbers.jsx';
 import { Tile } from './maps.jsx';
 import * as K from './lib/marks.js';
@@ -81,6 +82,7 @@ export function TodayTab({ on, account }) {
     <Soon on={on} />
     <Sec title="What the system says" more="All calls" on={() => { buzz(); keep('numPane', 'calls'); window.__go('num'); }}><Lead on={on} /></Sec>
     <Now live={live} />
+    <TreasuryCard />
     <Heat />
     <Hold />
     <Key />

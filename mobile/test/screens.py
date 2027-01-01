@@ -115,7 +115,7 @@ def phase(k, name, f):
         k.clear()
 
 
-PARTS = {"first": "today calendar small", "data": "markets maps numbers news ready", "chart": "chart rough", "": "today calendar markets maps numbers news ready chart share small rough", "owner": "today calendar markets maps numbers news ready chart share small rough", "people": "share"}
+PARTS = {"first": "today calendar small", "data": "markets treasuries maps numbers news ready", "chart": "chart rough", "": "today calendar markets treasuries maps numbers news ready chart share small rough", "owner": "today calendar markets treasuries maps numbers news ready chart share small rough", "people": "share"}
 
 
 def owner(b, size=(412, 892), who="owner", parts=PARTS.get(only, only), zone="America/Chicago"):
@@ -123,7 +123,7 @@ def owner(b, size=(412, 892), who="owner", parts=PARTS.get(only, only), zone="Am
     k.shot("welcome", 1.6)
     k.sign_in("owner@example.com")
     price(k)
-    for n, f in (("today", today), ("calendar", calendar), ("markets", markets), ("maps", maps), ("numbers", numbers), ("news", news), ("ready", ready), ("chart", chart), ("share", share), ("small", small), ("rough", rough)):
+    for n, f in (("today", today), ("calendar", calendar), ("markets", markets), ("treasuries", treasuries), ("maps", maps), ("numbers", numbers), ("news", news), ("ready", ready), ("chart", chart), ("share", share), ("small", small), ("rough", rough)):
         if n in parts.split():
             phase(k, n, f)
     k.tab("Today")
@@ -281,6 +281,47 @@ def first(k, name):
     """His rule: the S&P 500 stands at the top of every list."""
     t = k.p.locator(".tab.on .row").first.inner_text().split("\n")[0]
     check(t == "S&P 500", f"{name}: the S&P 500 first ({t})")
+
+
+def treasuries(k):
+    """His words, 2027-01-01: "Also add us treasury auctions and us treasury yields to my app"."""
+    k.tab("Today")
+    k.p.locator(".tab.on .now", has_text="10Y less 2Y").wait_for()
+    k.p.locator(".tab.on .now", has_text="10Y less 2Y").scroll_into_view_if_needed()
+    k.shot("tsy-today", 0.8)
+    clean(k, "treasuries: first screen")
+    k.tap("All yields")
+    k.p.locator(".tab.on .io").nth(10).wait_for()
+    k.p.evaluate("()=>document.querySelector('.tab.on').scrollTo(0,0)")
+    k.shot("yields", 0.9)
+    n = k.p.locator(".tab.on .io").count()
+    check(n == 11, f"treasuries: {n} maturities")
+    clean(k, "treasuries: yields")
+    for i, y in enumerate((620, 1240, 1900)):
+        scrolled(k, f"yields-{i + 2}", y, 0.5)
+    k.tap("A year ago", exact=True)
+    k.shot("yields-curve", 0.6)
+    k.p.locator(".tab.on .io").nth(8).tap()
+    k.p.locator(".sheet .plt svg").wait_for()
+    k.shot("yield", 0.8)
+    check(k.see("Since 1996"), "treasuries: the 10-year goes back to 1996")
+    k.tap("Change on a year", exact=True)
+    k.shot("yield-year", 0.6)
+    clean(k, "treasuries: one yield", ".sheet")
+    scrolled(k, "yield-2", 700, 0.5, ".sheet .scroll")
+    k.back()
+    k.p.evaluate("()=>document.querySelector('.tab.on').scrollTo(0,0)")
+    chip(k, "Auctions", 1)
+    k.p.locator(".sale").first.wait_for()
+    k.shot("auctions", 0.9)
+    check(k.p.locator(".sale").count() >= 3 and k.p.locator(".plt svg").count() >= 1, f"auctions: {k.p.locator('.sale').count()} results")
+    clean(k, "treasuries: auctions")
+    for i, y in enumerate((700, 1400)):
+        scrolled(k, f"auctions-{i + 2}", y, 0.5)
+    k.p.locator(".sale").first.tap()
+    k.shot("sale", 0.8)
+    check(k.see("Who took it"), "auctions: one opens with its own history")
+    k.back()
 
 
 def markets(k):
@@ -486,14 +527,6 @@ def numbers(k):
         k.shot(f"number-{i}-year", 0.6)
         clean(k, "numbers: " + k.p.locator(".sheet h1").inner_text().split("\n")[0], ".sheet")
         k.back()
-    k.p.locator(".tab.on .hs .chip", has_text="Auctions").tap()
-    k.p.locator(".sale").first.wait_for()
-    k.shot("auctions", 0.9)
-    check(k.p.locator(".sale").count() >= 3 and k.p.locator(".plt svg").count() >= 1, f"auctions: {k.p.locator('.sale').count()} results")
-    k.p.locator(".sale").first.tap()
-    k.shot("sale", 0.8)
-    check(k.see("Who took it"), "auctions: one opens with its own history")
-    k.back()
     for name, least in (("Repo", 4), ("The Fed", 4)):
         k.p.locator(".tab.on .hs .chip", has_text=name).tap()
         k.p.wait_for_timeout(700)

@@ -41,8 +41,9 @@ import mv_list as L
 import mv_maps as H
 import mv_money as Y
 import mv_world as W
+import mv_yields as T
 
-ENGINE, VERSION = "justhodl-moves", "1.3.0"
+ENGINE, VERSION = "justhodl-moves", "1.4.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT, MONEY = "data/moves.json", "data/moves/money.json"
 BOARD, LONG, MAPS = "data/moves/board.json", "data/moves/board-history.json", "data/moves/maps.json"
@@ -133,11 +134,25 @@ def passing(week, daily):
 
 
 def auctions():
-    q = urllib.parse.urlencode({"fields": "auction_date,security_type,security_term,original_security_term,reopening,inflation_index_security,floating_rate,bid_to_cover_ratio,primary_dealer_accepted,indirect_bidder_accepted,comp_accepted,total_accepted,high_yield,high_investment_rate",
-                                "filter": "auction_date:gte:1998-01-01", "sort": "auction_date", "page[size]": 10000, "page[number]": 1})
+    q = urllib.parse.urlencode({"fields": "auction_date,security_type,security_term,original_security_term,reopening,inflation_index_security,floating_rate,bid_to_cover_ratio,primary_dealer_accepted,indirect_bidder_accepted,comp_accepted,total_accepted,total_tendered,high_yield,high_investment_rate",
+                                "filter": "auction_date:gte:1996-01-01", "sort": "auction_date", "page[size]": 10000, "page[number]": 1})
     d = http_json(TREASURY + "?" + q, timeout=90)
     more = [] if int((d.get("meta") or {}).get("total-pages") or 1) < 2 else http_json(TREASURY + "?" + q.replace("page%5Bnumber%5D=1", "page%5Bnumber%5D=2"), timeout=90)["data"]
     return d["data"] + more
+
+
+def par(kind, log=print):
+    """The Treasury's own yields of this year and the last: out in the evening, a working day before FRED has them."""
+    names, out = ({m[0]: m[3] for m in T.REAL} if "real" in kind else {m[0]: m[3] for m in T.MAT}), {}
+    for y in (date.today().year - 1, date.today().year):
+        u = f"https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/{y}/all?type={kind}&field_tdr_date_value={y}&page&_format=csv"
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": UA}), timeout=40) as r:
+                for k, d in T.table(r.read().decode("utf-8", "replace"), names).items():
+                    out.setdefault(k, {}).update(d)
+        except Exception as e:  # noqa: BLE001 - FRED still has all but the newest day
+            log(f"{kind} {y}: {type(e).__name__}")
+    return out
 
 
 def num(x):
@@ -159,8 +174,11 @@ def sales(rows):
         sold = num(r.get("comp_accepted")) or num(r.get("total_accepted"))
         pd = num(r.get("primary_dealer_accepted"))
         ind, y = num(r.get("indirect_bidder_accepted")), num(r.get("high_yield")) or num(r.get("high_investment_rate"))
-        if num(r.get("bid_to_cover_ratio")):                 # announced but not sold yet has none
-            by.setdefault(term, {})[r["auction_date"]] = {"btc": num(r["bid_to_cover_ratio"]), "pd": 100 * pd / sold if pd is not None and sold else None, "ind": 100 * ind / sold if ind is not None and sold else None, "size": num(r.get("total_accepted")), "y": y}
+        btc = num(r.get("bid_to_cover_ratio"))               # announced but not sold yet has none
+        if not btc and r["auction_date"] < "2000" and num(r.get("total_tendered")) and num(r.get("total_accepted")):
+            btc = round(num(r["total_tendered"]) / num(r["total_accepted"]), 2)      # the data set gives the ratio from late 1999 only
+        if btc:
+            by.setdefault(term, {})[r["auction_date"]] = {"btc": btc, "pd": 100 * pd / sold if pd is not None and sold else None, "ind": 100 * ind / sold if ind is not None and sold else None, "size": num(r.get("total_accepted")), "y": y}
     return by
 
 
@@ -331,6 +349,14 @@ def screens(s3, fred_series, log=print):
     return {**head, **board}, {**head, **long}, {**head, **maps}
 
 
+def quiet(f, *a):
+    try:
+        return f(*a)
+    except Exception as e:  # noqa: BLE001
+        print(f"{a}: {type(e).__name__}")
+        return None
+
+
 def markets(s3, log=print):
     """The Markets screen: {file under data/moves/: document}. One part that can't be made leaves its last file standing, and is named."""
     head = {"engine": ENGINE, "version": VERSION, "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
@@ -359,6 +385,12 @@ def markets(s3, log=print):
     put("stocks", lambda: S.stocks(part("s:")))
     put("funds", lambda: S.funds(part("s:")))
     put("economies", lambda: S.economies(part("s:")))
+    def yields():
+        with ThreadPoolExecutor(6) as ex:
+            f = dict(zip(T.FRED, ex.map(lambda x: quiet(fred, x), T.FRED)))
+            a, b = ex.map(par, ("daily_treasury_yield_curve", "daily_treasury_real_yield_curve"))
+        return T.build(f, a, b)
+    put("yields", yields)
     flows = I.build(part("i:")) if any(part("i:").values()) else ({}, None)
     put("inflows", lambda: flows[0] if len(flows[0]) > 4 else None)
     put("managers", lambda: flows[1])
