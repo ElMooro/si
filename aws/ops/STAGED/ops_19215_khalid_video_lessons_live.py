@@ -157,7 +157,7 @@ with report("ops_19215_khalid_video_lessons_live") as r:
                     page.wait_for_timeout(1500)
                     c = safe_eval(page, BOX, "#khi-card") or {}
                     notes.append([name, i, c])
-                    check(fits(c) and "romising" in str(c.get("t")), "%s: %s's card shows its record" % (name, i))
+                    check(fits(c) and any(w in str(c.get("t")).lower() for w in ("looks promising", "held up in both")), "%s: %s's card shows its record" % (name, i))
                     shot(i)
                     press("#khi-card .khi-x")
                     safe_eval(page, "(i) => { window.jhToggleIndicator('kh-' + i, false); return 1; }", i)
