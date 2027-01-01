@@ -375,9 +375,10 @@ class Yields(unittest.TestCase):
         self.assertIsNone(T.build({}, {}, {}))
 
     def test_bids_per_dollar_before_the_ratio_was_published(self):
-        r = {"security_type": "Note", "original_security_term": "5-Year", "auction_date": "1998-02-25", "total_tendered": "32603343000", "total_accepted": "13656043000", "high_yield": "5.605"}
-        self.assertEqual(F.sales([r])["5-Year"]["1998-02-25"]["btc"], 2.39)
-        self.assertEqual(F.sales([{**r, "auction_date": "2026-02-25"}]), {})
+        r = {"security_type": "Note", "original_security_term": "5-Year", "auction_date": "1998-02-25", "total_tendered": "32603343000", "total_accepted": "13656043000", "offering_amt": "11000000000", "bid_to_cover_ratio": "9.9", "high_yield": "5.605"}
+        self.assertEqual(F.sales([r])["5-Year"]["1998-02-25"]["btc"], 2.72)
+        self.assertEqual(F.sales([{**r, "auction_date": "2026-02-25"}])["5-Year"]["2026-02-25"]["btc"], 9.9)
+        self.assertEqual(F.sales([{**r, "total_tendered": "null"}]), {})
 
     def test_sales_by_quarter(self):
         import mv_yields as T

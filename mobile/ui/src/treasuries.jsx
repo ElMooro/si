@@ -19,7 +19,7 @@ const PANES = [['yields', 'Yields'], ['auctions', 'Auctions']], LIVE = [['^FVX',
 function Curve({ c, w }) {
   const n = c.k.length, old = c[w] || [], all = [...c.now, ...old].filter((v) => v != null), lo = Math.min(...all), hi = Math.max(...all), p = (hi - lo) * 0.14 || 0.1, X = (i) => 14 + i * (312 / (n - 1)), T = (v) => 12 + (hi + p - v) / (hi - lo + 2 * p) * 138;
   const path = (l) => { let s = ''; l.forEach((v, i) => { if (v != null) s += `${s ? 'L' : 'M'}${X(i).toFixed(1)} ${T(v).toFixed(1)}`; }); return s; }, mark = [0, c.k.indexOf('2Y'), c.k.indexOf('10Y'), n - 1];
-  return <svg viewBox="0 0 340 176" style="display:block;width:100%" role="img" aria-label="The Treasury yield curve">{[0, 1, 2].map((i) => <line key={i} x1="0" x2="340" y1={14 + i * 67} y2={14 + i * 67} stroke="var(--line)" />)}<path d={path(old)} fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="4 5" /><path d={path(c.now)} fill="none" stroke="var(--gold)" stroke-width="2.6" stroke-linejoin="round" />{c.now.map((v, i) => <circle key={i} cx={X(i)} cy={T(v)} r="3.2" fill="var(--gold)" />)}{mark.map((i) => <text key={i} x={X(i)} y={T(c.now[i]) - 9} class="ax" text-anchor={i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'} style="fill:var(--tx);font-size:12px">{c.now[i].toFixed(2)}</text>)}{c.k.map((k, i) => <text key={k} x={X(i)} y="171" class="ax" text-anchor="middle" style="font-size:11.5px">{k}</text>)}</svg>;
+  return <svg viewBox="0 0 340 176" style="display:block;width:100%" role="img" aria-label="The Treasury yield curve">{[0, 1, 2].map((i) => <line key={i} x1="0" x2="340" y1={14 + i * 67} y2={14 + i * 67} stroke="var(--line)" />)}<path d={path(old)} fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="4 5" /><path d={path(c.now)} fill="none" stroke="var(--gold)" stroke-width="2.6" stroke-linejoin="round" />{c.now.map((v, i) => <circle key={i} cx={X(i)} cy={T(v)} r="3.2" fill="var(--gold)" />)}{mark.map((i) => <text key={i} x={X(i) + (i && i < n - 1 ? 4 : 0)} y={T(c.now[i]) - 10} class="ax" text-anchor={i === 0 ? 'start' : i === n - 1 ? 'end' : 'end'} style="fill:var(--tx);font-size:12px">{c.now[i].toFixed(2)}</text>)}{c.k.map((k, i) => <text key={k} x={X(i)} y="171" class="ax" text-anchor="middle" style="fill:var(--mut);font-size:11.5px">{k}</text>)}</svg>;
 }
 /* ---------- one maturity, or one gap ---------- */
 function One({ d, r }) {
@@ -32,7 +32,7 @@ function One({ d, r }) {
 const open = (d, r) => { buzz(); page(r.n, <One d={d} r={r} />, { sub: `US Treasury, ${K.dated(r.d)}`, key: 'yield' }); };
 function Now() {
   const q = useLive(LIVE.map((x) => x[0])), l = LIVE.map(([s, n]) => [s, n, q.get(s)]); if (!l.every((x) => x[2])) return null;
-  return <Sec title="Trading now"><div class="now">{l.map(([s, n, x]) => <button key={s} onClick={chartOf(s, n + ' Treasury yield')}><span>{n}</span><b class="n">{x.px.toFixed(2)}%</b><small class={'n ' + K.tone(x.chg * 100)}>{K.bp(x.chg * 100)}</small></button>)}</div></Sec>;
+  return <Sec title="Latest trade"><div class="now">{l.map(([s, n, x]) => <button key={s} onClick={chartOf(s, n + ' Treasury yield')}><span>{n}</span><b class="n">{x.px.toFixed(2)}%</b><small class={'n ' + K.tone(x.chg * 100)}>{K.bp(x.chg * 100)}</small></button>)}</div></Sec>;
 }
 function Yields() {
   const [d, s] = useDoc(Y.YIELDS), [span0, setSpan] = useStore('ySpan', '1M'), [w, setW] = useStore('yCurve', '1M'); if (!d) return <Wait s={s} h={170} n={4} />;

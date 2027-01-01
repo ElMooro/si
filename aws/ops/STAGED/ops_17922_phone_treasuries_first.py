@@ -28,8 +28,10 @@ def main():
     old = F.read(s3, F.MONEY)
     desk = F.read(s3, "data/auction-desk.json") or {}
     rows = F.auctions()
-    both = [(F.num(r["bid_to_cover_ratio"]), F.num(r["total_tendered"]) / F.num(r["total_accepted"])) for r in rows if r["auction_date"] < "2003" and F.num(r.get("bid_to_cover_ratio")) and F.num(r.get("total_accepted")) and F.num(r.get("total_tendered"))]
-    print("ratio as published against bids over sold, 1999 to 2002:", len(both), "sales,", sum(abs(a - b) <= 0.011 for a, b in both), "equal, farthest", round(max(abs(a - b) for a, b in both), 3))
+    both = [(r["auction_date"], F.num(r["bid_to_cover_ratio"]) - F.cover(r)) for r in rows if r["auction_date"] < "2005" and F.num(r.get("bid_to_cover_ratio")) and F.cover(r)]
+    far = [d for d, g in both if abs(g) > 0.0101]
+    print("published ratio against ours, 1999 to 2004:", len(both), "sales, last day apart", max(far), "; from", F.SAME, sum(d >= F.SAME for d, _ in both), "equal")
+    assert max(far) < F.SAME, "the published ratio is another measure after the day we switch to it"
     by = F.sales(rows + F.desk_rows(desk))
     new = F.Y.auctions(by, old["auctions"]["next"])
     assert [r["d"] for r in new["recent"]][:5] == [r["d"] for r in old["auctions"]["recent"]][:5], "the newest sales differ"

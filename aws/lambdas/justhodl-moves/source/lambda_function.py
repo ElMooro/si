@@ -134,7 +134,7 @@ def passing(week, daily):
 
 
 def auctions():
-    q = urllib.parse.urlencode({"fields": "auction_date,security_type,security_term,original_security_term,reopening,inflation_index_security,floating_rate,bid_to_cover_ratio,primary_dealer_accepted,indirect_bidder_accepted,comp_accepted,total_accepted,total_tendered,high_yield,high_investment_rate",
+    q = urllib.parse.urlencode({"fields": "auction_date,security_type,security_term,original_security_term,reopening,inflation_index_security,floating_rate,bid_to_cover_ratio,primary_dealer_accepted,indirect_bidder_accepted,comp_accepted,total_accepted,total_tendered,offering_amt,high_yield,high_investment_rate",
                                 "filter": "auction_date:gte:1996-01-01", "sort": "auction_date", "page[size]": 10000, "page[number]": 1})
     d = http_json(TREASURY + "?" + q, timeout=90)
     more = [] if int((d.get("meta") or {}).get("total-pages") or 1) < 2 else http_json(TREASURY + "?" + q.replace("page%5Bnumber%5D=1", "page%5Bnumber%5D=2"), timeout=90)["data"]
@@ -162,6 +162,16 @@ def num(x):
         return None
 
 
+SAME = "2001-03-01"                                              # from here the published ratio is the one cover() gives, to the cent (ops 17923)
+
+
+def cover(r):
+    """Bids for each dollar offered, from the Treasury's totals, leaving out what the Fed took on top of the sale. The data set has no ratio before
+    late 1999 and another measure (competitive bids only) until early 2001, so the early years are worked out the way the later ones are published."""
+    bid, sold, offer = num(r.get("total_tendered")), num(r.get("total_accepted")), num(r.get("offering_amt"))
+    return round((bid - max(0, sold - offer)) / offer, 2) if bid and sold and offer else None
+
+
 def sales(rows):
     """{maturity: {day: what was sold}}, ordinary bills, notes and bonds. Reopened sales belong to the maturity the note was first sold with."""
     by = {}
@@ -174,9 +184,7 @@ def sales(rows):
         sold = num(r.get("comp_accepted")) or num(r.get("total_accepted"))
         pd = num(r.get("primary_dealer_accepted"))
         ind, y = num(r.get("indirect_bidder_accepted")), num(r.get("high_yield")) or num(r.get("high_investment_rate"))
-        btc = num(r.get("bid_to_cover_ratio"))               # announced but not sold yet has none
-        if not btc and r["auction_date"] < "2000" and num(r.get("total_tendered")) and num(r.get("total_accepted")):
-            btc = round(num(r["total_tendered"]) / num(r["total_accepted"]), 2)      # the data set gives the ratio from late 1999 only
+        btc = cover(r) if r["auction_date"] < SAME else num(r.get("bid_to_cover_ratio"))               # announced but not sold yet has none
         if btc:
             by.setdefault(term, {})[r["auction_date"]] = {"btc": btc, "pd": 100 * pd / sold if pd is not None and sold else None, "ind": 100 * ind / sold if ind is not None and sold else None, "size": num(r.get("total_accepted")), "y": y}
     return by

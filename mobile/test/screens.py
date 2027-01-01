@@ -316,7 +316,7 @@ def treasuries(k):
     k.shot("auctions", 0.9)
     check(k.p.locator(".sale").count() >= 3 and k.p.locator(".plt svg").count() >= 1, f"auctions: {k.p.locator('.sale').count()} results")
     clean(k, "treasuries: auctions")
-    for i, y in enumerate((700, 1400)):
+    for i, y in enumerate((700, 1400, 1950)):
         scrolled(k, f"auctions-{i + 2}", y, 0.5)
     k.p.locator(".sale").first.tap()
     k.shot("sale", 0.8)
