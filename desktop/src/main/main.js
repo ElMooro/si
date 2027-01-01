@@ -905,12 +905,14 @@ function wireCoding() {
   ipcMain.handle('page:coding', (e) => (fromSitePage(e) && coding ? coding.state() : null));
   ipcMain.handle('page:coding:set', (e, x) => (fromSitePage(e) && coding && x ? coding.set({ on: x.on, gentle: x.gentle }) : null));
 }
+// the owner-only addresses of our data service, asked by this process itself (Node's own client, which does not wait behind the pages)
+const ownerDirect = async (method, body, token, where) => { const r = await limitedFetch(PROXY + where, { method, headers: { Authorization: 'Bearer ' + token, ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) }, 40000, nodeFetchAll || undefined); return { ok: r.ok, status: r.status, doc: await r.json().catch(() => null) }; };
 function startCoding(session) {
   const e2e = process.env.JH_E2E === '1'; let asleep = false;
   coding = new Coding({
     dir: path.join(app.getPath('userData'), 'coding-ai'), runtime: codingRuntime(), log, version: app.getVersion(), name: require('node:os').hostname(),
     fetch: (u, o) => net.fetch(u, { ...o, credentials: 'omit' }),
-    mail: ((line) => (b) => line.ask('PUT', b))(new OwnerLine({ path: '/owner-api/ai-practice', session, exec: (js) => { const t = chartPage(); return t ? t.view.webContents.executeJavaScript(js, true) : null; } })),
+    mail: ((line) => (b) => line.ask('PUT', b))(new OwnerLine({ path: '/owner-api/ai-practice', session, direct: ownerDirect, exec: (js) => { const t = chartPage(); return t ? t.view.webContents.executeJavaScript(js, true) : null; } })),
     prefs: { get: () => ({ on: store.get('codingOn'), gentle: store.get('codingGentle') }), set: (x) => { if ('on' in x) store.set('codingOn', x.on); if ('gentle' in x) store.set('codingGentle', x.gentle); store.flush(); } },
     power: { battery: () => battery, idleSeconds: () => powerMonitor.getSystemIdleTime(), asleep: () => asleep, opening: pageOpening, front: usingApp, giving: () => (assistantOn() || assistant && assistant.model.server && require('node:os').totalmem() < 24 * 1024 ** 3 ? 'assistant' : videos && videos.heavy ? 'video' : ''), own: () => app.getAppMetrics().reduce((n, x) => n + (x.memory ? x.memory.workingSetSize : 0), 0) / 1048576 },
     onChange: (s) => { if (tabs) for (const t of tabs.tabs) if (/\/ai-progress/.test(t.view.webContents.getURL() || '')) t.view.webContents.send('page:coding:at', s); },
@@ -928,7 +930,7 @@ const assistantOn = () => !!(assistant && (assistant.job || assistant.projectOn 
 function startAssistant(session) {
   const e2e = process.env.JH_E2E === '1', stand = e2e ? process.env.JH_ASSISTANT_STAND_IN || '' : '';
   const pages = () => (tabs ? tabs.tabs.filter((t) => /\/assistant(?:\.html)?(?:[?#]|$)/.test(t.view.webContents.getURL() || '')) : []);
-  const notes = new Notes({ ask: ((line) => (m) => line.ask(m))(new OwnerLine({ path: '/brain?videos=1', session, exec: (js) => { const t = chartPage(); return t ? t.view.webContents.executeJavaScript(js, true) : null; } })) });
+  const notes = new Notes({ ask: ((line) => (m) => line.ask(m))(new OwnerLine({ path: '/brain?videos=1', session, direct: ownerDirect, exec: (js) => { const t = chartPage(); return t ? t.view.webContents.executeJavaScript(js, true) : null; } })) });
   let given = false;
   assistant = new Desk({
     dir: path.join(app.getPath('userData'), 'assistant'), runtime: codingRuntime(), log, notes, fetchDoc, fetchJson, proxy: PROXY, symbols: () => (symbolIndex ? symbolIndex.list : []),
