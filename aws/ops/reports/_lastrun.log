@@ -1,1 +1,6 @@
-executing-against: d89eb5377418799304413a6c47f3793334a9b21f
+executing-against: 8e4a1646acbfc8ac04d437450eb50521ffe0ab64
+ops 18628 - end the symbol engine's false hold
+[18:36:15] whole days on record: 15
+[18:36:41] ✅ the hold is over and the lookups answer
+
+→ Report written to aws/ops/reports/latest/ops_18628_symdir_release.md
