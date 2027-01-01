@@ -747,7 +747,7 @@
       "revenue-acceleration.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
       "risk-desk.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
       "risk-gate.html": ["stop","Financial Modeling Prep"],
-      "risk-on-off.html": ["stop","Financial Modeling Prep, Yahoo Finance"],
+      "risk-on-off.html": ["stop","Financial Modeling Prep, Yahoo Finance, TradingView"],
       "risk-regime.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
       "risk-sizer.html": ["private","your position sizes"],
       "rotation-chains.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
