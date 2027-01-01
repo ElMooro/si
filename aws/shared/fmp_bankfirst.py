@@ -59,6 +59,7 @@ BULK_MAX_AGE_DAYS = 3.2
 MISS_STORM = 25
 BANK_TIME_CAP_S = float(os.environ.get("FMP_BANKFIRST_TIME_CAP_S") or 90)
 BANK_TIME_SHARE = float(os.environ.get("FMP_BANKFIRST_TIME_SHARE") or 0.35)    # of the control window's wall time (15 min -> up to 315 s)
+CAP_WHEN_USEFUL = 8
 STATEMENT_LIMIT_MAX = {"annual": 12, "quarter": 16}
 STATS = {"hits": 0, "misses": 0, "stale": 0, "unshaped": 0, "passthrough": 0, "errors": 0, "bypassed": 0, "own": 0, "tail": 0, "last_good": 0}     # own = hits answered by the system's own bank of SEC filings
 _installed = {"done": False, "real": None}
@@ -303,6 +304,10 @@ def answer(url):
     # seconds of bank time per request across hundreds of requests in 15 minutes - a flat 90 s put it into bypass (every
     # ask live -> 429 under the FMP block -> "0/43 endpoints returned data"); a single batch invocation is unaffected
     cap = max(BANK_TIME_CAP_S, BANK_TIME_SHARE * max(0.0, time.time() - _ctl["since"]))
+    # 2027-01-01: the time is added up over all threads, so a bank that answered every one of 212 questions was left after 43 s
+    # and the other 291 histories were downloaded. A bank that answers most of what it is asked keeps CAP_WHEN_USEFUL times the cap.
+    if _ctl["hits"] >= 0.5 * _ctl["attempts"]:
+        cap *= CAP_WHEN_USEFUL
     if _ctl["bank_time"] > cap:
         _bypass("bank time cap %.0fs" % cap)
     elif len(rec) >= RECENT_N and sum(x[0] for x in rec) / len(rec) > RECENT_SLOW_S and not any(x[1] for x in rec):

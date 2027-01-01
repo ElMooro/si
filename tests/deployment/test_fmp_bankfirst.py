@@ -239,11 +239,13 @@ def test_bankfirst_steps_aside_when_it_would_cost_more():
         fmp_bankfirst._reset_ctl(time.time() - 600)
         fmp_bankfirst._ctl["bank_time"] = 100.0
         assert _get("https://financialmodelingprep.com/stable/key-executives?symbol=A&apikey=S") == [{"symbol": "A"}] and fmp_bankfirst._ctl["off"] is None, fmp_bankfirst._ctl["off"]
-        fmp_bankfirst._ctl["bank_time"] = 300.0
+        fmp_bankfirst._ctl["bank_time"] = 300.0               # it answers every question: 300 s over all threads is no reason to download
+        assert _get("https://financialmodelingprep.com/stable/key-executives?symbol=A&apikey=S") == [{"symbol": "A"}] and fmp_bankfirst._ctl["off"] is None
+        fmp_bankfirst._ctl["attempts"] = 40                   # it answers few: the cap stands
         _get("https://financialmodelingprep.com/stable/key-executives?symbol=A&apikey=S")
         assert fmp_bankfirst._ctl["off"] and "bank time cap 210s" in fmp_bankfirst._ctl["off"], fmp_bankfirst._ctl["off"]
         fmp_bankfirst._reset_ctl(time.time())                 # a fresh window: the 90 s floor applies
-        fmp_bankfirst._ctl["bank_time"] = 95.0
+        fmp_bankfirst._ctl["bank_time"], fmp_bankfirst._ctl["attempts"] = 95.0, 40
         _get("https://financialmodelingprep.com/stable/key-executives?symbol=A&apikey=S")
         assert fmp_bankfirst._ctl["off"] and "bank time cap 90s" in fmp_bankfirst._ctl["off"], fmp_bankfirst._ctl["off"]
     finally:

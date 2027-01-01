@@ -12,6 +12,7 @@ From then on, for every urllib request of this process to financialmodelingprep.
   * nothing good is overwritten with nothing: for 15 minutes after a refusal in this process, a document under data/ that
     would shrink below KEEP_SHARE of the stored one is not written. The stored one stays, with its own date;
   * a count: one log line per burst, "[fmp-guard] use {...}" = calls, bytes over the wire and bytes read, by endpoint.
+The daily sum and its alarm: scripts/fmp_use.py, workflow fmp-use.yml.
 Without S3 (tests, a role that may not read the marker) every rule but the marker still holds. The key is never printed."""
 from __future__ import annotations
 
