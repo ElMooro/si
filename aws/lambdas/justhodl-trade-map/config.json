@@ -10,9 +10,9 @@
   },
   "eventbridge_scheduler": {
     "schedule_name": "justhodl-trade-map-daily",
-    "cron": "cron(10 13 * * ? *)",
+    "cron": "cron(40 14 * * ? *)",
     "timezone": "UTC",
     "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
-    "description": "Trade and shipping map document, daily 13:10 UTC (after the PortWatch and port-cargo engines)"
+    "description": "Trade and shipping map document, daily 14:40 UTC (after the PortWatch and port-cargo engines)"
   }
 }

@@ -12722,7 +12722,7 @@
    ]
   },
   {
-   "expr": "cron(40 12 * * ? *)",
+   "expr": "cron(20 14 * * ? *)",
    "group": "default",
    "kind": "scheduler",
    "name": "justhodl-port-cargo-daily",
@@ -15212,7 +15212,7 @@
    ]
   },
   {
-   "expr": "cron(10 13 * * ? *)",
+   "expr": "cron(40 14 * * ? *)",
    "group": "default",
    "kind": "scheduler",
    "name": "justhodl-trade-map-daily",

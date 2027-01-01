@@ -14,8 +14,8 @@
     "S3_BUCKET": "justhodl-dashboard-live"
   },
   "schedule": {
-    "expression": "cron(40 12 * * ? *)",
-    "description": "12:40 UTC daily \u2014 after PortWatch upstream refresh",
+    "expression": "cron(20 14 * * ? *)",
+    "description": "14:20 UTC daily - the IMF PortWatch service is quiet then; its shared quota was full 12:40-13:10 UTC Dec 27-30 (ops 18429, 18431)",
     "scheduler_name": "justhodl-port-cargo-daily"
   },
   "tags": {

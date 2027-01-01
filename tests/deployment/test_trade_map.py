@@ -38,14 +38,14 @@ def test_config_and_schedule_once_a_day_after_both_source_engines():
     cfg = json.loads(text('aws', 'lambdas', 'justhodl-trade-map', 'config.json'))
     sch = cfg['eventbridge_scheduler']
     assert cfg['runtime'] == 'python3.12' and cfg['handler'] == 'lambda_function.lambda_handler' and len(cfg['description']) <= 256
-    assert sch['schedule_name'] == 'justhodl-trade-map-daily' and sch['cron'] == 'cron(10 13 * * ? *)' and sch['timezone'] == 'UTC'
+    assert sch['schedule_name'] == 'justhodl-trade-map-daily' and sch['cron'] == 'cron(40 14 * * ? *)' and sch['timezone'] == 'UTC'
     manifest = json.loads(text('config', 'schedule-manifest.json'))
     by = {e['name']: e for e in manifest['schedules']}
     mine = by[sch['schedule_name']]
     assert mine['expr'] == sch['cron'] and mine['targets'][0]['arn'].endswith(':function:justhodl-trade-map')
-    assert by['justhodl-portwatch-daily']['expr'] == 'cron(20 11 * * ? *)' and by['justhodl-port-cargo-daily']['expr'] == 'cron(40 12 * * ? *)'
+    assert by['justhodl-portwatch-daily']['expr'] == 'cron(20 11 * * ? *)' and by['justhodl-port-cargo-daily']['expr'] == 'cron(20 14 * * ? *)'
     cargo = json.loads(text('aws', 'lambdas', 'justhodl-port-cargo', 'config.json'))
-    assert 12 * 60 + 40 + cargo['timeout'] / 60.0 < 13 * 60 + 10, 'the cargo engine has finished before this one reads its document'
+    assert 14 * 60 + 20 + cargo['timeout'] / 60.0 < 14 * 60 + 40, 'the cargo engine has finished before this one reads its document'
 
 
 def test_every_chokepoint_the_engine_names_has_a_place():
