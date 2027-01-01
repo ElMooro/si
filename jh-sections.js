@@ -217,6 +217,10 @@
         trapped = /^(inline-)?(grid|flex)$/.test(pd);
       } catch (e) {}
       if (!trapped) return;
+      // Trapped in a grid or flex heading, but its new place would be the same one: moving it again changes nothing and
+      // only starts the next pass (Jan 1 2027: engines.html laid itself out about 35 times a second with nobody touching it).
+      var hh = ownHeading(el) || prevHeading(el);
+      if (hh ? old.parentNode === hh : old.parentNode === el.parentNode || old.parentNode === el) return;
     }
     if (old) old.remove();
     var b = document.createElement("a");
@@ -310,7 +314,22 @@
     if (sig !== lastSig) { lastSig = sig; try { document.dispatchEvent(new CustomEvent("jh:sections", { detail: { page: page, sections: window.JH_SECTIONS, settled: settled } })); } catch (e) { } }
     if (window.parent !== window) { try { parent.postMessage({ jh: "sections", page: page, title: document.title, sections: window.JH_SECTIONS, settled: settled }, location.origin); } catch (e) { } }
   }
-  function schedule(ms) { clearTimeout(passTimer); passTimer = setTimeout(function () { try { pass(); } catch (e) { console.warn("jh-sections", e); } }, ms || 250); }
+  // A pass walks the whole page and measures it, so passes stay apart: after the page has settled at most one every
+  // 2 seconds, a slow pass waits 20 times its own length before the next, and a tab out of view waits until it is seen.
+  var lastPass = 0, passCost = 0, hiddenDue = false;
+  function runPass() {
+    if (document.hidden) { hiddenDue = true; return; }
+    var t0 = Date.now();
+    try { pass(); } catch (e) { console.warn("jh-sections", e); }
+    lastPass = Date.now(); passCost = lastPass - t0;
+  }
+  function schedule(ms) {
+    clearTimeout(passTimer);
+    var wait = ms || 250;
+    if (settled) wait = Math.max(wait, lastPass + Math.max(2000, passCost * 20) - Date.now());
+    passTimer = setTimeout(runPass, Math.max(0, wait));
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && hiddenDue) { hiddenDue = false; schedule(50); } });
 
   // ---------- embed mode ----------
   function findTarget() {
@@ -360,6 +379,10 @@
   }
 
   // ---------- boot ----------
+  function onlyOurs(list) {
+    for (var k = 0; k < list.length; k++) { var x = list[k]; if (!(x.nodeType === 1 && (x.classList.contains("jh-secbadge") || x.id === "jh-sec-toast"))) return false; }
+    return true;
+  }
   function boot() {
     css();
     pass();
@@ -368,6 +391,7 @@
       for (var i = 0; i < muts.length; i++) {
         var m = muts[i];
         if (m.target && m.target.closest && m.target.closest(".jh-secbadge,#jh-sec-toast")) continue;
+        if (m.type === "childList" && onlyOurs(m.addedNodes) && onlyOurs(m.removedNodes)) continue;   // this script's own badges
         if (embedState.keep && m.type === "childList" && m.target === document.body) {
           for (var j = 0; j < m.addedNodes.length; j++) { var a = m.addedNodes[j]; if (a instanceof HTMLElement && !embedState.keep.has(a) && !/^(SCRIPT|STYLE|LINK)$/.test(a.tagName)) a.style.setProperty("display", "none", "important"); }
         }
