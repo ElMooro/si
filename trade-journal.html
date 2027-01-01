@@ -13,13 +13,13 @@ header.tj-top{display:flex;justify-content:space-between;align-items:center;gap:
 header nav a{color:var(--tx2);text-decoration:none;font-size:12.5px;margin-left:14px}header nav a:hover,header nav a.on{color:var(--acc)}
 .wrap{max-width:1560px;margin:0 auto;padding:16px 20px 40px}
 h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1040px;line-height:1.5}
-h2{font-size:16px;margin:34px 0 6px}section{scroll-margin-top:64px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}
+[hidden]{display:none!important}html{scroll-padding-top:104px}h2{font-size:16px;margin:34px 0 6px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}
 h3{font-size:13.5px;margin:18px 0 6px;color:var(--tx)}h3 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}
 a{color:var(--acc)}.mut{color:var(--tx3)}.on1{color:#4fd39b}.off1{color:#ff9458}
 #tj-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 6px}
 #tj-now{background:var(--bg1);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:10px;padding:14px 16px;margin:8px 0;max-width:1100px}
 #tj-now p{margin:0 0 6px;font-size:14px;line-height:1.55;color:var(--tx2)}#tj-now p.big{font-size:18px;line-height:1.35;color:var(--tx);font-weight:600}#tj-now p:last-child{margin:0}
-.tj-tiles{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));margin:8px 0}
+.tj-tiles{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));margin:8px 0}
 .tj-tile{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.tj-tile i{display:block;font-style:normal;font-size:11.5px;font-weight:600;color:var(--tx2)}.tj-tile b{display:block;font-size:20px;margin:3px 0;font-family:var(--mono)}.tj-tile small{color:var(--tx3);font-size:11.5px;line-height:1.4;display:block}
 .tj-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.tj-bar label{font-family:var(--mono);font-size:10.5px;color:var(--tx3);margin:0 2px 0 6px}
 .tj-chips{display:flex;flex-wrap:wrap;gap:4px}.tj-chip{font-family:var(--mono);font-size:11.5px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--tx2);background:var(--bg1)}
@@ -37,7 +37,7 @@ table.tj-t{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:
 .tj-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tj-two>*{min-width:0}
 #tj-tip{position:fixed;z-index:80;pointer-events:none;background:#14161c;border:1px solid #2a2f3a;border-radius:8px;padding:7px 9px;font-size:12px;color:var(--tx);max-width:320px;line-height:1.5}#tj-tip[hidden]{display:none}
 #tj-method ul{color:var(--tx2);font-size:12.5px;line-height:1.6;padding-left:18px;max-width:1100px}
-@media (max-width:760px){.wrap{padding:10px 10px 30px}header.tj-top{flex-wrap:wrap;padding:10px 12px;position:static}section{scroll-margin-top:8px}header nav{display:flex;flex-wrap:wrap;gap:4px 12px}header nav a{margin-left:0}
+@media (max-width:760px){.wrap{padding:10px 10px 30px}header.tj-top{flex-wrap:wrap;padding:10px 12px;position:static}html{scroll-padding-top:60px}header nav{display:flex;flex-wrap:wrap;gap:4px 12px}header nav a{margin-left:0}
   h1{font-size:19px}#tj-now p.big{font-size:16px}.tj-tiles{grid-template-columns:1fr 1fr}.tj-tile b{font-size:16px}.tj-two{grid-template-columns:1fr}.tj-t th,.tj-t td{padding:6px 7px}.tj-t td.w{min-width:200px}.tj-t tbody th{white-space:normal;min-width:96px}}
 .wrap .jh-secbadge.float{display:none!important}
 .tj-call{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}.tj-call b.st{font-size:40px;line-height:1.05;letter-spacing:.01em}.tj-call span{color:var(--tx2);font-size:14px}
@@ -92,7 +92,7 @@ dialog.tj-pop{width:min(1120px,96vw);max-height:94vh;overflow:auto;background:#0
 <div class="tj-bar"><label>Show</label><div class="tj-chips" id="tj-curvev"></div></div><div class="tj-bar" id="tj-curvek"></div><svg class="tj-svg" id="tj-curve" role="img" aria-label="Your profit over time beside the same dollars in the S&amp;P 500"></svg>
 <div class="tj-bar" style="margin-top:12px"><label>By</label><div class="tj-chips" id="tj-per"></div></div><svg class="tj-svg" id="tj-bars" role="img" aria-label="Profit and loss by period"></svg></section>
 
-<section id="s-cal" data-jh-sec="3"><h2>Calendar <span>the day a sale was made; tap a day for its trades and your note</span></h2><div class="tj-bar" id="tj-calbar"></div><div class="tj-cal" id="tj-cal"></div><h3>The whole year <span id="tj-year-sub"></span></h3><div class="tj-bar"><div class="tj-chips" id="tj-yearv"></div></div><div class="tj-scroll" style="border:0;max-height:none"><svg class="tj-svg" id="tj-year" role="img" aria-label="Every day of the year"></svg></div></section>
+<section id="s-cal" data-jh-sec="3"><h2>Calendar <span>the day a sale was made; tap a day for its trades and your note</span></h2><div class="tj-bar" id="tj-calbar"></div><div class="tj-cal" id="tj-cal"></div><h3>Twelve months <span id="tj-year-sub"></span></h3><div class="tj-bar"><div class="tj-chips" id="tj-yearv"></div></div><div class="tj-scroll" style="border:0;max-height:none"><svg class="tj-svg" id="tj-year" role="img" aria-label="Every day of the year"></svg></div></section>
 
 <section id="s-list" data-jh-sec="4"><h2>Trades <span id="tj-list-sub"></span></h2><div class="tj-bar"><label>First</label><div class="tj-chips" id="tj-sort"></div></div><div class="tj-scroll" id="tj-list"></div></section>
 

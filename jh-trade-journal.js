@@ -189,12 +189,12 @@
       P.push('<p class="big">' + (s.net >= 0 ? 'You are up <span class="on1">' + usd(s.net, 1) : 'You are down <span class="off1">' + usd(-s.net)) + '</span> on what you sold, after ' + usd(s.fees) + ' of fees.</p>');
       if (s.nSpx) P.push('<p>The same dollars in the S&amp;P 500 over the same days would have made <b>' + usd(s.spx, 1) + '</b>. ' + (s.mine >= s.spx ? 'Your choices added <b class="on1">' + usd(s.mine - s.spx, 1) + '</b>.' : 'Your choices cost <b class="off1">' + usd(s.spx - s.mine) + '</b> against simply holding the index.') + '</p>');
       if (L) P.push('<p>' + (L.up >= 97.5 ? 'These gains are hard to explain by luck alone: drawn again at random, your trades end up ahead ' + num(Math.min(99, L.up), 0) + ' times in 100.' : L.up <= 2.5 ? 'The losses are too steady to be bad luck alone.' : 'It is too early to tell skill from luck: drawn again at random, your trades end up ahead ' + num(L.up, 0) + ' times in 100' + (L.need && L.need > s.closed && L.need < 2000 ? ', and about ' + num(L.need, 0) + ' trades like these would settle it' : '') + '.') + '</p>');
-      if (best && s.netClosed > 0 && best.x.net > s.netClosed * 0.6 && s.closed > 4) P.push('<p>' + esc(best.t.ticker) + ' alone made ' + usd(best.x.net) + '. Without it the rest come to ' + usd(s.netClosed - best.x.net, 1) + '.</p>');
+      if (best && s.netClosed > 0 && best.x.net > s.netClosed * 0.6 && s.closed > 4) P.push('<p>' + 'One ' + esc(best.t.ticker) + ' trade made ' + usd(best.x.net) + '. Without it the rest come to ' + usd(s.netClosed - best.x.net, 1) + '.</p>');
     }
     w.innerHTML = P.join(''); w.style.borderLeftColor = s.dayKeys.length ? tint(s.net) : BLUE;
     if (s.dayKeys.length) {
       t.push(['Profit on sales', usd(s.net, 1), s.net, 'gains ' + usd(s.gain) + ', losses ' + usd(s.loss)]);
-      if (s.nSpx) t.push(['Against the S&P 500', usd(s.mine - s.spx, 1), s.mine - s.spx, 'beat it in ' + num(s.beat, 0) + ' of 100 trades']);
+      if (s.nSpx) t.push(['Against the S&P 500', usd(s.mine - s.spx, 1), s.mine - s.spx, num(s.beat, 0) + '% of trades beat it']);
       if (s.closed) {
         t.push(['Trades won', num(s.win, 0) + '%', null, s.wins + ' won, ' + s.losses + ' lost' + (s.even ? ', ' + s.even + ' even' : '')]);
         t.push(['Made for each $1 lost', s.pf == null ? 'no losses' : '$' + num(s.pf, 2), s.pf == null ? 1 : s.pf - 1, 'above $1 means profit']);
@@ -281,11 +281,11 @@
     }
     $('tj-cal').innerHTML = h;
     $('tj-calbar').innerHTML = '<button type="button" class="tj-b sm" data-cal="-1" aria-label="The month before">‹</button><b style="min-width:110px;text-align:center">' + MON[mo - 1] + ' ' + y + '</b><button type="button" class="tj-b sm" data-cal="1" aria-label="The month after">›</button><span style="font-size:13px;margin-left:8px">' + (n ? '<b class="' + cls(tot) + '">' + usd(tot, 1) + '</b> <span class="mut">from ' + many(n, 'sale') + '</span>' : '<span class="mut">no sales this month</span>') + '</span>';
-    year(y);
+    year(y, mo);
   }
-  function year(y) {
-    chips('tj-yearv', [['net', 'Profit'], ['win', 'Trades won'], ['n', 'Number of sales']], S.yearv, function (k) { S.yearv = k; year(y); });
-    var D = S.st.byDay, K = S.st.dayKeys.filter(function (d) { return d.slice(0, 4) === String(y); }), b = $('tj-year'), cell = 15, W = 54 * cell + 40, t0 = Date.UTC(y, 0, 1), f = (new Date(t0).getUTCDay() + 6) % 7, n = (Date.UTC(y + 1, 0, 1) - t0) / DAY, g = '', i, big = high(K.map(function (d) { return Math.abs(D[d].v); }).concat(1)), most = high(K.map(function (d) { return D[d].n; }).concat(1)), up = K.filter(function (d) { return D[d].v > 0; }).length;
+  function year(y, mo) {
+    chips('tj-yearv', [['net', 'Profit'], ['win', 'Trades won'], ['n', 'Number of sales']], S.yearv, function (k) { S.yearv = k; year(y, mo); });
+    var D = S.st.byDay, t0 = Date.UTC(y, mo - 12, 1), t1 = Date.UTC(y, mo, 1), K = S.st.dayKeys.filter(function (d) { var t = C.ms(d); return t >= t0 && t < t1; }), b = $('tj-year'), cell = 15, W = 54 * cell + 40, f = (new Date(t0).getUTCDay() + 6) % 7, n = (t1 - t0) / DAY, g = '', i, big = high(K.map(function (d) { return Math.abs(D[d].v); }).concat(1)), most = high(K.map(function (d) { return D[d].n; }).concat(1)), up = K.filter(function (d) { return D[d].v > 0; }).length;
     b.style.minWidth = W + 'px'; b.setAttribute('viewBox', '0 0 ' + W + ' ' + (7 * cell + 28)); b.style.height = 7 * cell + 28 + 'px';
     for (i = 0; i < n; i++) {
       var d = C.iso(t0 + i * DAY), k = i + f, x = 32 + Math.floor(k / 7) * cell, yy = 20 + (k % 7) * cell, v = D[d], c = '#14171d', o = 1;
@@ -294,10 +294,11 @@
       if (d.slice(8) === '01') g += txt(x, 13, MON[+d.slice(5, 7) - 1]);
     }
     ['Mon', 'Wed', 'Fri'].forEach(function (d, j) { g += txt(2, 20 + (j * 2) * cell + 10, d); });
-    b.innerHTML = g; $('tj-year-sub').textContent = y + (K.length ? ': ' + up + ' of ' + many(K.length, 'selling day') + ' ended up' : ': no sales');
+    b.innerHTML = g; $('tj-year-sub').textContent = MON[new Date(t0).getUTCMonth()] + ' ' + new Date(t0).getUTCFullYear() + ' to ' + MON[mo - 1] + ' ' + y + (K.length ? ': ' + up + ' of ' + many(K.length, 'selling day') + ' ended up' : ': no sales'); if (b.parentNode && b.parentNode.scrollWidth > b.parentNode.clientWidth) b.parentNode.scrollLeft = 1e4;
   }
 
   /* ---------- the list ---------- */
+  function ended(V) { return V.slice().sort(function (a, b) { var p = a.x.to || '9999', q = b.x.to || '9999'; return p < q ? -1 : p > q ? 1 : a.x.from < b.x.from ? -1 : a.x.from > b.x.from ? 1 : 0; }); }
   function newest(a, b) { var p = a.x.to || '9999', q = b.x.to || '9999'; return q < p ? -1 : q > p ? 1 : a.x.from < b.x.from ? 1 : a.x.from > b.x.from ? -1 : 0; }
   function ahead(z) { return z.b.spx == null || !live(z) ? null : z.b.all - z.b.spx; }
   function live(z) { return z.x.closed || z.b.price; }
@@ -310,9 +311,9 @@
     $('tj-list-sub').textContent = 'tap one to open it';
     var row = function (z) {
       var t = z.t, x = z.x, b = z.b, e = ahead(z), on = live(z), sub = (x.long ? '' : 'sold short ') + (t.setup || (t.tags || [])[0] || (t.kind === 'coin' ? 'coin' : ''));
-      return '<tr class="pick' + (x.closed ? '' : ' open') + '" data-id="' + esc(t.id) + '" tabindex="0"><th class="l">' + esc(t.ticker) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</th><td>' + day(x.from) + '<small>' + price(x.entry) + '</small></td><td>' + (x.closed ? day(x.to) + '<small>' + price(x.exit) + '</small>' : 'open<small>' + (b.price ? 'now ' + price(b.price) : z.other || S.gone[z.key] === true ? 'no price' : '') + '</small>') + '</td><td>' + held(x.closed ? x.days : C.days(x.from, today())) + '</td><td>' + usd(x.bought) + '</td><td class="' + cls(on ? b.all : null) + '">' + (on ? arrow(b.all) : '') + usd(on ? b.all : null, 1) + '</td><td class="' + cls(on ? b.allPct : null) + '">' + pc(on ? b.allPct : null) + '</td><td>' + pc(b.spxPct) + '</td><td class="' + cls(e) + '">' + usd(e, 1) + '</td><td>' + pc(b.worst) + '</td><td class="l">' + riskTag(z.risk) + '</td><td class="l">' + (z.said == null ? '–' : z.said > 0 ? '<span class="on1">▲ liked it</span>' : z.said < 0 ? '<span class="off1">▼ warned</span>' : 'mixed') + '</td><td class="l">' + stars(t.rating) + '</td></tr>';
+      return '<tr class="pick' + (x.closed ? '' : ' open') + '" data-id="' + esc(t.id) + '" tabindex="0"><th class="l">' + esc(t.ticker) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</th><td class="' + cls(on ? b.all : null) + '">' + (on ? arrow(b.all) : '') + usd(on ? b.all : null, 1) + '</td><td class="' + cls(on ? b.allPct : null) + '">' + pc(on ? b.allPct : null) + '</td><td>' + pc(b.spxPct) + '</td><td class="' + cls(e) + '">' + usd(e, 1) + '</td><td>' + day(x.from) + '<small>' + price(x.entry) + '</small></td><td>' + (x.closed ? day(x.to) + '<small>' + price(x.exit) + '</small>' : 'open<small>' + (b.price ? 'now ' + price(b.price) : z.other || S.gone[z.key] === true ? 'no price' : '') + '</small>') + '</td><td>' + held(x.closed ? x.days : C.days(x.from, today())) + '</td><td>' + usd(x.bought) + '</td><td>' + pc(b.worst) + '</td><td class="l">' + riskTag(z.risk) + '</td><td class="l">' + (z.said == null ? '–' : z.said > 0 ? '<span class="on1">▲ liked it</span>' : z.said < 0 ? '<span class="off1">▼ warned</span>' : 'mixed') + '</td><td class="l">' + stars(t.rating) + '</td></tr>';
     };
-    $('tj-list').innerHTML = V.length ? '<table class="tj-t"><thead><tr><th class="l">Symbol</th><th>Bought</th><th>Sold</th><th>Held</th><th>Money put in</th><th>Result</th><th>Result %</th><th>S&amp;P 500</th><th>Against it</th><th>Worst point</th><th class="l">Risk call</th><th class="l">Engines</th><th class="l">Rating</th></tr></thead><tbody><tr class="bench"><th class="l">S&amp;P 500<small>the same dollars and days</small></th><td></td><td></td><td></td><td>' + usd(put) + '</td><td class="' + cls(sp) + '">' + usd(sp, 1) + '</td><td>' + pc(put && sp != null ? 100 * sp / put : null) + '</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>' + W.map(row).join('') + '</tbody></table>' + (V.length > W.length ? '<div style="padding:10px"><button type="button" class="tj-b sm" data-more>Show ' + (V.length - W.length) + ' more</button></div>' : '') : '<p class="tj-note" style="padding:12px">No trade fits these filters.</p>';
+    $('tj-list').innerHTML = V.length ? '<table class="tj-t"><thead><tr><th class="l">Symbol</th><th>Result</th><th>Result %</th><th>S&amp;P 500</th><th>Against it</th><th>Bought</th><th>Sold</th><th>Held</th><th>Money put in</th><th>Worst point</th><th class="l">Risk call</th><th class="l">Engines</th><th class="l">Rating</th></tr></thead><tbody><tr class="bench"><th class="l">S&amp;P 500<small>the same dollars and days</small></th><td class="' + cls(sp) + '">' + usd(sp, 1) + '</td><td>' + pc(put && sp != null ? 100 * sp / put : null) + '</td><td></td><td></td><td></td><td></td><td></td><td>' + usd(put) + '</td><td></td><td></td><td></td><td></td></tr>' + W.map(row).join('') + '</tbody></table>' + (V.length > W.length ? '<div style="padding:10px"><button type="button" class="tj-b sm" data-more>Show ' + (V.length - W.length) + ' more</button></div>' : '') : '<p class="tj-note" style="padding:12px">No trade fits these filters.</p>';
   }
 
   /* ---------- against the S&P 500 ---------- */
@@ -320,7 +321,7 @@
   function market() {
     var s = S.st, V = s.list.filter(function (z) { return z.b.spxPct != null; }), w = $('tj-spx-words'), b, W, g = '';
     if (!V.length) { w.textContent = S.spy ? 'This part starts with your first closed trade.' : 'Prices of the S&P 500 ' + late(); return starts(['tj-scat', 'tj-edge'], ''); }
-    w.innerHTML = num(s.beat, 0) + ' of 100 trades beat the index. On average a trade did ' + (s.edge >= 0 ? '<b class="on1">' + num(s.edge, 1) + ' points better' : '<b class="off1">' + num(-s.edge, 1) + ' points worse') + '</b> than the S&amp;P 500 over its own days. Dividends are left out on both sides.';
+    w.innerHTML = num(s.beat, 0) + '% of your closed trades beat the index. On average a trade did ' + (s.edge >= 0 ? '<b class="on1">' + num(s.edge, 1) + ' points better' : '<b class="off1">' + num(-s.edge, 1) + ' points worse') + '</b> than the S&amp;P 500 over its own days. Dividends are left out on both sides.';
     var clip = function (A, q) { return C.quant(A.map(Math.abs).sort(function (x, y) { return x - y; }), q); }, mx = Math.max(3, clip(V.map(function (z) { return z.b.spxPct; }), 1) * 1.15), my = Math.max(5, clip(V.map(function (z) { return z.x.pct; }), V.length > 20 ? 0.97 : 1) * 1.12), H = 300, l = 46, big = high(V.map(function (z) { return z.x.bought; }));
     b = box('tj-scat', H); W = b[1]; var X = function (v) { return l + (W - l - 10) * (v + mx) / (2 * mx); }, Y = function (v) { return 10 + (H - 44) * (my - Math.max(-my, Math.min(my, v))) / (2 * my); };
     ticks(-my, my, 5).forEach(function (v) { g += hl(Y(v), l, W - 10, v === 0 ? 'z' : 'g') + txt(l - 5, Y(v) + 4, num(v, 0) + '%', ' text-anchor="end"'); });
@@ -443,7 +444,7 @@
     var b = box('tj-hist', 250), W = b[1], top = high(N), w = (W - 50) / N.length, X = function (v) { return 34 + (v / st - a0) * w; }, Y = function (n) { return 216 - 176 * n / top; }, g = '', dp = st % 1 ? 1 : 0;
     ticks(0, top, 4).forEach(function (v) { if (v % 1 === 0) g += hl(Y(v), 34, W - 12) + txt(28, Y(v) + 4, String(v), ' text-anchor="end"'); });
     N.forEach(function (n, i) { var v = (a0 + i) * st; if (n) g += rect(X(v) + 1, Y(n), w - 2, 216 - Y(n), v >= 0 ? UP : DN, ' rx="2"' + tipA(many(n, 'trade') + ' between ' + pc(v, dp) + ' and ' + pc(v + st, dp))); if (i % Math.ceil(N.length / (W / 62)) === 0) g += txt(X(v), 234, num(v, dp) + '%', ' text-anchor="middle"'); });
-    [[s.avgWinPct, 'average win', 14], [s.avgLossPct, 'average loss', 28]].forEach(function (m) { if (m[0] == null) return; var x = X(m[0]), e = x > W - 150; g += vl(x, m[2] - 8, 216, 'n') + txt(x + (e ? -4 : 4), m[2], m[1] + ' ' + pc(m[0]), ' class="t" text-anchor="' + (e ? 'end' : 'start') + '"'); });
+    [[s.avgWinPct, 'average win', 14], [s.avgLossPct, 'average loss', 28, 1]].forEach(function (m) { if (m[0] == null) return; var x = X(m[0]), e = x > W - 150 || m[3] && x > 150; g += vl(x, m[2] - 8, 216, 'n') + txt(x + (e ? -4 : 4), m[2], m[1] + ' ' + pc(m[0]), ' class="t" text-anchor="' + (e ? 'end' : 'start') + '"'); });
     b[0].innerHTML = g;
   }
   function weekdays(L) {
@@ -461,8 +462,8 @@
   /* ---------- risk ---------- */
   function risk() {
     safe([openNow, falls, otherOrder, against, stopTable]);
-    var V = S.st.list, R = C.orders(V.map(function (z) { return z.x.net; })), W = [], Q = V.filter(function (z) { var st = +z.t.stop; return st && (z.x.entry - st) * (z.x.long ? 1 : -1) > 0; }).map(function (z) { return z.x.net / (Math.abs(z.x.entry - z.t.stop) * z.x.qty); });
-    if (R) W.push('In another order the same trades would usually have fallen ' + usd(R.typical) + ' from a high at some point, and in the unlucky 1 in 20 by ' + usd(R.bad) + ' or more. Yours fell ' + usd(R.real) + '. Be ready for the larger figure.');
+    var V = S.st.list, R = C.orders(ended(V).map(function (z) { return z.x.net; })), W = [], Q = V.filter(function (z) { var st = +z.t.stop; return st && (z.x.entry - st) * (z.x.long ? 1 : -1) > 0; }).map(function (z) { return z.x.net / (Math.abs(z.x.entry - z.t.stop) * z.x.qty); });
+    if (R) W.push('In another order the same trades would usually have fallen ' + usd(R.typical) + ' from a high at some point, and in the unlucky 1 in 20 by ' + usd(R.bad) + ' or more. Yours, counted trade by trade, fell ' + usd(R.real) + '. Be ready for the larger figure.');
     if (Q.length >= 4) W.push('Where you planned a stop, a trade made ' + num(C.mean(Q), 2) + ' times what it risked on average.');
     W.push('The stop table looks back: its best line is not a promise for the next trades. A stop is counted at the day’s opening price when the price jumped past it.');
     $('tj-risk-words').textContent = V.length >= 5 ? W.join(' ') : '';
@@ -484,7 +485,7 @@
     b[0].innerHTML = g + xDates(K, X, 214, W);
   }
   function otherOrder() {
-    var V = S.st.list, R = C.orders(V.map(function (z) { return z.x.net; })); $('tj-ord-sub').textContent = R ? '2,000 tries' : ''; if (!R) return none('tj-ord', 'Starts with eight closed trades', 90);
+    var V = S.st.list, R = C.orders(ended(V).map(function (z) { return z.x.net; })); $('tj-ord-sub').textContent = R ? '2,000 tries' : ''; if (!R) return none('tj-ord', 'Starts with eight closed trades', 90);
     var b = box('tj-ord', 220), W = b[1], F = R.fan, n = F.length - 1, me = 0, mine = [0].concat(V.map(function (z) { return me += z.x.net; })), p = pad(Math.min(low(mine), low(F.map(function (f) { return f[0]; }))), Math.max(high(mine), high(F.map(function (f) { return f[4]; })))), X = function (i) { return 58 + (W - 70) * i / n; }, Y = function (v) { return 10 + 184 * (p[1] - v) / (p[1] - p[0]); }, g = '';
     var band = function (a, c, o) { return '<path d="' + F.map(function (f, i) { return (i ? 'L' : 'M') + f1(X(i)) + ' ' + f1(Y(f[c])); }).join('') + F.map(function (_, i) { i = n - i; return 'L' + f1(X(i)) + ' ' + f1(Y(F[i][a])); }).join('') + 'Z" fill="' + BLUE + '" opacity="' + o + '"/>'; };
     ticks(p[0], p[1], 4).forEach(function (v) { g += hl(Y(v), 58, W - 12, v === 0 ? 'z' : 'g') + txt(53, Y(v) + 4, short(v).replace('+', ''), ' text-anchor="end"'); });
@@ -498,8 +499,8 @@
     b[0].innerHTML = g + txt(W - 12, 252, 'worst point during the trade, deeper to the right', ' text-anchor="end"');
   }
   function stopTable() {
-    var T = C.stops(S.V, S.px);
-    $('tj-stops').innerHTML = !T ? '<p class="tj-note" style="padding:12px">Starts with five closed trades that have prices.</p>' : '<table class="tj-t"><thead><tr><th class="l">Stop</th><th>Profit</th><th>Change</th><th>Trades stopped</th><th>Deepest fall</th></tr></thead><tbody>' + T.rows.map(function (r) { var d = r[1] - T.rows[0][1]; return '<tr' + (r[0] ? '' : ' class="bench"') + '><th class="l">' + (r[0] ? r[0] + '% below the buy' : 'As you traded') + '</th><td class="' + cls(r[1]) + '">' + usd(r[1], 1) + '</td><td class="' + cls(d) + '">' + (r[0] ? usd(d, 1) : '') + '</td><td>' + (r[0] ? r[2] + ' of ' + T.n : '') + '</td><td>' + usd(-r[3]) + '</td></tr>'; }).join('') + '</tbody></table>';
+    var T = C.stops(ended(S.V), S.px);
+    $('tj-stops').innerHTML = !T ? '<p class="tj-note" style="padding:12px">Starts with five closed trades that have prices.</p>' : '<table class="tj-t"><thead><tr><th class="l">Stop</th><th>Profit</th><th>Change</th><th>Trades stopped</th><th>Deepest fall, trade by trade</th></tr></thead><tbody>' + T.rows.map(function (r) { var d = r[1] - T.rows[0][1]; return '<tr' + (r[0] ? '' : ' class="bench"') + '><th class="l">' + (r[0] ? r[0] + '% below the buy' : 'As you traded') + '</th><td class="' + cls(r[1]) + '">' + usd(r[1], 1) + '</td><td class="' + cls(d) + '">' + (r[0] ? usd(d, 1) : '') + '</td><td>' + (r[0] ? r[2] + ' of ' + T.n : '') + '</td><td>' + usd(-r[3]) + '</td></tr>'; }).join('') + '</tbody></table>';
   }
   function score() {
     var r = C.score(S.V), w = $('tj-score'); if (r.need) { w.innerHTML = '<p class="tj-note" style="font-size:13px">The score starts after ten closed trades. ' + many(r.need, 'more is', 'more are') + ' needed.</p>'; return; }
