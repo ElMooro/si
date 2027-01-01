@@ -36,7 +36,7 @@ except Exception:  # noqa: BLE001 - the guard never blocks the engine
     fmp_guard = None
 
 ENGINE = "justhodl-filing-words"
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/filing-words.json"
 STATE = "data/filing-words/_state.json"
@@ -157,7 +157,7 @@ def fmp_key():
 def fmp(path, key, **q):
     """(answer, bytes read); raises on a refusal"""
     url = FMP + path + "?" + urllib.parse.urlencode(dict(q, apikey=key))
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "JustHodl research (personal use)"}), timeout=40) as r:
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "JustHodl research (personal use)"}), timeout=20) as r:
         raw = r.read()
     return json.loads(raw or b"null"), len(raw)
 
@@ -191,6 +191,14 @@ def calls_part(client, t0, budget, event, log):
         return {"stop": "no FMP key (%s)" % type(e).__name__}, None
     pats = C.patterns(B.TERMS)
     lock = threading.Lock()
+    saved = [0]
+
+    def keep(final=False):
+        """the bank so far: a run that is cut short loses at most the last few hundred calls"""
+        if event.get("dry"):
+            return
+        put_json(client, CALLS, {"seen": seen, "dates": dates, "tried": tried, "bytes": used + run_bytes, "days": dict(days, **{day: int(days.get(day, 0)) + run_bytes}),
+                                 "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}, max_age=60)
 
     def over():
         return time.time() - t0 > budget or stop is not None
@@ -227,14 +235,21 @@ def calls_part(client, t0, budget, event, log):
                     tried[sym + "|" + k] = day
             return
         text = (d[0].get("content") if isinstance(d, list) and d and isinstance(d[0], dict) else None) or ""
+        h = C.count(text, pats) if len(text) > 2000 else None
         with lock:
             run_bytes += nb
             asked += 1
             if len(text) > 2000:
-                seen.setdefault(sym, {})[k] = {"d": str((d[0].get("date") or dd))[:10], "h": C.count(text, pats), "v": C.COUNT_V}
+                seen.setdefault(sym, {})[k] = {"d": str((d[0].get("date") or dd))[:10], "h": h, "v": C.COUNT_V}
                 tried.pop(sym + "|" + k, None)
             else:
                 tried[sym + "|" + k] = day          # not out yet: tried again after three days
+            due = asked - saved[0] >= 1500
+            if due:
+                saved[0] = asked
+        if due:
+            with lock:
+                keep()
 
     stale = [s for s in mem if (dates.get(s) or {}).get("at", "") < (today.fromordinal(today.toordinal() - DATES_EVERY)).isoformat()]
     with ThreadPoolExecutor(CALL_WORKERS) as ex:
@@ -327,7 +342,7 @@ def run(event=None, context=None, log=print):
     calls_info = None
     if not event.get("no_calls"):
         try:
-            calls_info, calls_doc = calls_part(client, t0, BUDGET + 20, event, log)
+            calls_info, calls_doc = calls_part(client, t0, 720, event, log)
             if calls_doc:
                 doc["calls"] = calls_doc
         except Exception as e:  # noqa: BLE001 - the filings half is published whatever happens to the calls half
