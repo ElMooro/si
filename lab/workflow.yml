@@ -1,0 +1,40 @@
+# A work branch only, never merged: looks at the live pages and hands back an encrypted result.
+name: Visuals lab
+on:
+  push:
+    branches: [visuals-lab]
+permissions:
+  contents: write
+concurrency: { group: 'visuals-lab-${{ github.sha }}', cancel-in-progress: false }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { parts: '${{ steps.p.outputs.parts }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "parts=$(cat lab/parts.json)" >> "$GITHUB_OUTPUT"
+  lab:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy: { fail-fast: false, max-parallel: 12, matrix: { part: '${{ fromJson(needs.plan.outputs.parts) }}' } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - run: mkdir -p "$RUNNER_TEMP/out" && PART='${{ matrix.part }}' bash lab/run.sh "$RUNNER_TEMP/out" > "$RUNNER_TEMP/out/log-${{ matrix.part }}.txt" 2>&1 || echo "rc $?" >> "$RUNNER_TEMP/out/log-${{ matrix.part }}.txt"
+      - name: Encrypted result
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cd "$RUNNER_TEMP/out" && tar czf ../o.tgz . && cd ..
+          openssl cms -encrypt -binary -aes-256-cbc -outform DER -in o.tgz -out o.sealed "$GITHUB_WORKSPACE/lab/seal.pem"
+          split -b 24m o.sealed part-
+          for f in part-*; do base64 -w0 "$f" > b64; jq -n --rawfile c b64 '{content: $c, encoding: "base64"}' > j.json
+          echo "sealed ${{ matrix.part }} $f $(gh api -X POST "repos/$GITHUB_REPOSITORY/git/blobs" --input j.json --jq .sha)"; done
