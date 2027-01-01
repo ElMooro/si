@@ -12,11 +12,11 @@ L = boto3.client('lambda', config=Config(read_timeout=600, retries={'max_attempt
 if 'engine' in open('lab/job').read():
     for i in range(200):
         r = L.invoke(FunctionName='justhodl-screen-pack', Payload=b'{}') if i % 6 == 0 else None
-        if r is not None and b'1.0.2' in r['Payload'].read(): break
+        if r is not None and b'1.0.3' in r['Payload'].read(): break
         time.sleep(10)
     time.sleep(20); print('engine in place', i); r = L.invoke(FunctionName='justhodl-screen-pack', Payload=b'{}'); print(r.get('FunctionError'), r['Payload'].read()[:900])
-while time.time() - t0 < 1500:
-    try: ok = "id: 'inds'" in text('jh-chart-tools.js') and 'JHNewsFlow' in text('jh-news-flow.js') and 'r.one' in text('jh-fund-screener.js') and 'news-flow|' in text('jh-ticker-desks.js')
+while time.time() - t0 < 2400:
+    try: ok = "id: 'inds'" in text('jh-chart-tools.js') and 'JHNewsFlow' in text('jh-news-flow.js') and 'r.one' in text('jh-fund-screener.js') and 'news-flow|' in text('jh-ticker-desks.js') and 'from the same feed' in text('jh-news-flow.js') and 'jh-news-about' in text('news-flow.html')
     except Exception as e: err = str(e)[:80]
     if ok: break
     time.sleep(10)
