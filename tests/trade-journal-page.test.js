@@ -53,3 +53,8 @@ test('a file is previewed, saved once, kept apart from other screens, and can be
   await press('data-load'); assert.equal(sent.length, 2); assert.equal(doc.trades.length, 1); assert.match(els['tj-msg'].innerHTML, /1 trade saved/); J.filePanel(); J.text(csv, 'robinhood-2026.csv'); assert.match(els['tj-prev'].innerHTML, /already in your journal/);
   await press('data-undo'); assert.equal(doc.trades.length, 0); assert.deepEqual([...(window.__tjErr || [])], []);
 });
+test('engines are named in plain words, and tests, paper books and his own lists are no call', () => {
+  const a = JS.indexOf('  var NAMES ='), b = JS.indexOf('\n  }\n', a), f = {}; vm.runInNewContext(JS.slice(a, b + 4) + '; out.plain = plain; out.NOT = NOT;', { out: f });
+  for (const [k, v] of [['eng:sector-tilt', 'Sector tilt'], ['etf_distribution_rally', 'ETF distribution rally'], ['eps_velocity', 'Estimate revisions'], ['eng:eps-velocity-names', 'Estimate revisions'], ['nobrainer_SOXX', 'Theme funds to buy'], ['eng:bonds-decisive-call', 'Bonds'], ['earnings_pead', 'After-earnings drift'], ['constructor', 'Constructor']]) assert.equal(f.plain(k), v);
+  for (const k of ['inv:eng:ai-infra-stack', 'shadow-adx-trend', 'eng:trade-journal', 'eng:paper-book', 'eng:user-watchlist', 'eng:theme-cascade-backtest']) assert.ok(f.NOT.test(k), k); assert.ok(!f.NOT.test('smart_money'));
+});
