@@ -30,7 +30,7 @@ def main():
     key = boto3.client("ssm", region_name="us-east-1").get_parameter(Name="/justhodl/fmp/api-key", WithDecryption=True)["Parameter"]["Value"]
     print("::add-mask::" + key)
     with report("ops_18766_quotes_and_news") as rep:
-        for name, path in (("quotes", "/quotes?tickers=MSFT,AAPL"), ("news", "/news?ticker=SPY"), ("5-minute bars", "/yf-ohlc?symbol=SPY&range=5d&interval=5m"), ("daily bars", "/yf-ohlc?symbol=SPY&range=1mo&interval=1d")):
+        for name, path in (("quotes", "/quotes?tickers=MSFT,AAPL"), ("news", "/news?ticker=SPY"), ("news of a name not asked before", "/news?ticker=KO"), ("5-minute bars", "/yf-ohlc?symbol=SPY&range=5d&interval=5m"), ("daily bars", "/yf-ohlc?symbol=SPY&range=1mo&interval=1d")):
             code, body, s = get(P + path)
             try:
                 d = json.loads(body)
