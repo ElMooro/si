@@ -1,4 +1,4 @@
-/* jh-chart-labels.js 1.1.0 (2027-01-01) jh-reskin-skip (signal colours are meaning, not theme)
+/* jh-chart-labels.js 1.2.0 (2027-01-01) jh-reskin-skip (signal colours are meaning, not theme)
    Khalid, 2027-01-01 17:21 UTC: "In a lot of indicators when you have writings like this it blocks the most current data. Like i cant see it it hide it".
 
    The chart library writes the name of a line or level inside the plot, left of its number, right over the newest bars. This file stands
@@ -8,7 +8,7 @@
    The code that draws keeps writing `title` as before and still reads it back. */
 (function(){
   "use strict";
-  var VERSION="1.1.0", W=window, LC=W.LightweightCharts;
+  var VERSION="1.2.0", W=window, LC=W.LightweightCharts;
   if(!LC||typeof LC.createChart!=="function"||W.JHLabels) return;
   var ADD=["addLineSeries","addAreaSeries","addBaselineSeries","addHistogramSeries","addCandlestickSeries","addBarSeries"], charts=[];
   function num(x){ return typeof x==="number"&&isFinite(x); }
@@ -43,6 +43,7 @@
       var p=at&&at.get?at.get(E.s):null, v=valOf(p); if(v==null){ v=E.last; p=E.point; }
       function say(x){ return text(R,E,o,x); }
       if(E.name&&o.lastValueVisible!==false&&num(v)) out.push({name:E.name,flat:E.flat,color:(p&&p.color)||o.color||o.lineColor||o.topLineColor||o.upColor||"#b2b5be",value:E.last,text:say(v),s:E.s});
+      (E.marks||[]).forEach(function(m){ out.push({name:m.name,color:m.color||"#b2b5be",value:null,text:"",s:E.s,level:true}); });
       E.lines.forEach(function(L){
         var q={}; try{ q=L.options.call(L.pl)||{}; }catch(e){}
         if(!L.name||q.axisLabelVisible===false||!num(q.price)) return;
@@ -98,13 +99,28 @@
     pl.applyOptions=function(q){ if(q&&q.title!=null) L.name=String(q.title); var r=L.apply.call(pl,without(q)); soon(R); return r; };
     E.lines.push(L); soon(R); return pl;
   }
+  /* Marks that come with a long word ("Congress"): each keeps its dot on its bar, the word stands once per run of equal ones and never
+     on the newest 12 bars. times = the bars' times, px = pixels a bar. -> {marks, said: names whose word was left out} */
+  function words(list,times,px){
+    if(!Array.isArray(list)||!list.length||!times||times.length<20) return {marks:list,said:[]};
+    var at={}, n=times.length, said=[], last={}, room=Math.max(12,Math.ceil(64/(px>0?px:6)));
+    times.forEach(function(t,i){ at[typeof t==="object"?JSON.stringify(t):t]=i; });
+    return {marks:list.map(function(m){
+      var x=m&&String(m.text||""), i=m?at[typeof m.time==="object"?JSON.stringify(m.time):m.time]:null; if(!x||x.length<6||i==null) return m;
+      var wide=Math.ceil(x.length*3.3/(px>0?px:6)), k=x+"|"+m.position, keep=i+wide<n-12&&!(last[k]!=null&&i-last[k]<room);
+      if(keep){ last[k]=i; return m; }
+      if(!said.some(function(q){ return q.name===x; })) said.push({name:x,color:m.color}); return Object.assign({},m,{text:""});
+    }),said:said};
+  }
   function wrap(R,s,title){
-    var E={s:s,name:String(title||""),last:null,point:null,flat:false,lines:[],raw:{options:s.options,applyOptions:s.applyOptions,setData:s.setData,update:s.update,createPriceLine:s.createPriceLine,removePriceLine:s.removePriceLine}};
+    var E={s:s,times:null,marks:[],name:String(title||""),last:null,point:null,flat:false,lines:[],raw:{options:s.options,applyOptions:s.applyOptions,setData:s.setData,update:s.update,createPriceLine:s.createPriceLine,removePriceLine:s.removePriceLine}};
     R.series.push(E);
     s.options=function(){ var o=E.raw.options.call(s); return o&&E.name?Object.assign({},o,{title:E.name}):o; };
     s.applyOptions=function(o){ if(o&&o.title!=null) E.name=String(o.title); var r=E.raw.applyOptions.call(s,without(o)); soon(R); return r; };
-    s.setData=function(d){ var r=E.raw.setData.apply(s,arguments); E.last=E.point=null; for(var i=(d||[]).length-1;i>=0;i--){ var v=valOf(d[i]); if(v!=null){ E.last=v; E.point=d[i]; break; } } E.flat=(d||[]).length>5&&d.every(function(p){ var v=valOf(p); return v==null||v===E.last; }); soon(R); return r; };
-    s.update=function(p){ var r=E.raw.update.apply(s,arguments), v=valOf(p); if(v!=null){ E.last=v; E.point=p; } soon(R); return r; };
+    s.setData=function(d){ var r=E.raw.setData.apply(s,arguments); E.last=E.point=null; if(R.el.id==="host") E.times=(d||[]).map(function(p){ return p&&p.time; }); for(var i=(d||[]).length-1;i>=0;i--){ var v=valOf(d[i]); if(v!=null){ E.last=v; E.point=d[i]; break; } } E.flat=(d||[]).length>5&&d.every(function(p){ var v=valOf(p); return v==null||v===E.last; }); soon(R); return r; };
+    s.update=function(p){ var r=E.raw.update.apply(s,arguments), v=valOf(p); if(E.times&&p&&p.time!==E.times[E.times.length-1]) E.times.push(p.time); if(v!=null){ E.last=v; E.point=p; } soon(R); return r; };
+    if(R.el.id==="host"&&typeof s.setMarkers==="function"){ var mark=s.setMarkers; s.setMarkers=function(m){
+      var w=0; try{ w=R.c.timeScale().options().barSpacing; }catch(e){} var q=m; try{ q=words(m,E.times,w); E.marks=q.said; q=q.marks; soon(R); }catch(e){ q=m; } return mark.call(s,q); }; }
     s.createPriceLine=function(o){ return line(R,E,o); };
     s.removePriceLine=function(pl){ E.lines=E.lines.filter(function(L){ return L.pl!==pl; }); soon(R); return E.raw.removePriceLine.call(s,pl); };
     return s;
@@ -117,7 +133,7 @@
       var b=R.el.getBoundingClientRect(), w=0; try{ w=R.c.priceScale("right").width(); }catch(e){}
       if(!(w>0)||ev.clientX<b.right-w||ev.clientX>b.right) return hide();
       var y=ev.clientY-b.top, hit=[];
-      rows(R).forEach(function(r){ var q=null; try{ q=r.s.priceToCoordinate(r.value); }catch(e){} if(num(q)&&Math.abs(q-y)<=34) hit.push([q,r]); });
+      rows(R).forEach(function(r){ var q=null; if(r.value==null) return; try{ q=r.s.priceToCoordinate(r.value); }catch(e){} if(num(q)&&Math.abs(q-y)<=34) hit.push([q,r]); });
       if(!hit.length) return hide();
       hit.sort(function(p,q){ return p[0]-q[0]; }); css();
       if(!tip){ tip=document.createElement("div"); tip.className="jhkey-t"; R.el.appendChild(tip); if(getComputedStyle(R.el).position==="static") R.el.style.position="relative"; }
@@ -168,5 +184,5 @@
   var make=LC.createChart, mine=function(el){ var c=make.apply(this,arguments), box=typeof el==="string"?document.getElementById(el):el; try{ return box?adopt(c,box):c; }catch(e){ return c; } };
   /* the library's own object is frozen, so the page gets a copy whose createChart is ours */
   var copy={}; Object.keys(LC).forEach(function(k){ copy[k]=LC[k]; }); copy.createChart=mine; W.LightweightCharts=copy;
-  W.JHLabels={version:VERSION,clear:clear,away:away,charts:function(){ return charts; },rows:function(c){ return c&&c.__jhLabels?rows(c.__jhLabels):[]; },repaint:function(){ charts.forEach(function(R){ R.key=null; soon(R); }); }};
+  W.JHLabels={version:VERSION,words:words,clear:clear,away:away,charts:function(){ return charts; },rows:function(c){ return c&&c.__jhLabels?rows(c.__jhLabels):[]; },repaint:function(){ charts.forEach(function(R){ R.key=null; soon(R); }); }};
 })();

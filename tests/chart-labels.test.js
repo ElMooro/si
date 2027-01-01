@@ -86,3 +86,10 @@ test('the price chart keeps its bars clear: its names have a row over the chart,
   assert.match(s, /@media\(max-width:760px\)[\s\S]*html:not\(\.jh-struct-open\) \.jh-desk>div:first-child,html:not\(\.jh-struct-open\) #vol-tools\{display:none!important\}/);
   assert.match(st, /classList\.toggle\("jh-struct-open", !!open\)/); assert.match(read('jh-chart-distribution.js'), /jh-chart-structure\.js\?v=20270101/);
 });
+
+test('a long word of a mark stands once per run and never on the newest bars; the dot stays and the row over the chart names it', () => {
+  const B = boot().box.JHLabels.words, times = Array.from({ length: 100 }, (_, i) => i + 1), m = (time, text) => ({ time, position: 'belowBar', color: '#ab47bc', shape: 'circle', text });
+  const r = JSON.parse(JSON.stringify(B([m(60, 'Congress'), m(62, 'Congress'), m(64, 'TOP'), m(80, 'Congress'), m(95, 'Congress'), m(99, 'TOP')], times, 8)));
+  assert.deepEqual(r.marks.map(x => x.text), ['Congress', '', 'TOP', 'Congress', '', 'TOP']); assert.deepEqual(r.said, [{ name: 'Congress', color: '#ab47bc' }]); assert.ok(r.marks.every(x => x.shape === 'circle'));
+  assert.deepEqual(JSON.parse(JSON.stringify(B([], times, 8))), { marks: [], said: [] });
+});
