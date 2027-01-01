@@ -69,7 +69,7 @@ document.getElementById("sb_x").onclick=function(){toggle(false);};
   if(window.__jhToolRowHook)return;
   window.__jhToolRowHook=true;
   var s=document.createElement("script");
-  s.src="/jh-tool-row.js?v=20270101a";
+  s.src="/jh-tool-row.js?v=20270101b";
   s.defer=true;
   document.head.appendChild(s);
 })();

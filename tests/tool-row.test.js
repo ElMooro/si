@@ -3,9 +3,9 @@
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 const root = path.join(__dirname, ".."), src = fs.readFileSync(path.join(root, "jh-tool-row.js"), "utf8");
 function load(p, search) { let timers = 0; const win = { document: { documentElement: {} }, location: { pathname: p, search: search || "" }, setInterval() { timers++; return 1; }, clearInterval() {} }; win.window = win; vm.runInNewContext(src, win); return { win, timers: () => timers }; }
-test("it works on engine pages and leaves the chart, the home page, his own pages and embedded parts alone", () => {
-  for (const p of ["/bonds.html", "/repo", "/ciss.html", "/charts.html", "/crypto/index.html"]) assert.equal(load(p).timers(), 1, p);
-  for (const p of ["/", "/index.html", "/chart.html", "/chart", "/khalid.html", "/khalid/index.html", "/khalidrisk.html"]) assert.equal(load(p).timers(), 0, p);
+test("it works on engine pages and leaves the chart, his own pages and embedded parts alone", () => {
+  for (const p of ["/", "/index.html", "/bonds.html", "/repo", "/ciss.html", "/charts.html", "/crypto/index.html"]) assert.equal(load(p).timers(), 1, p);
+  for (const p of ["/chart.html", "/chart", "/khalid.html", "/khalid/index.html", "/khalidrisk.html"]) assert.equal(load(p).timers(), 0, p);
   assert.equal(load("/bonds.html", "?embed=2").timers(), 0);
 });
 test("every button it moves exists under that name, and the sidebar brings the file", () => {

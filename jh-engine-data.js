@@ -358,7 +358,7 @@
       var q = /[?&](?:ticker|t)=([^&#]+)/.exec(win.location.search || '');
       if (q) take(decodeURIComponent(q[1]));
     }
-    if (!doc.querySelector('.jed-jump')) {
+    if (!doc.querySelector('.jed-jump') && !/[?&](embed|jhframe)=/.test(String(win.location && win.location.search || ''))) {   // a block of another page shows no button of its own (it stood over the figures)
       /* shown while the reader is at the top of the page, so it says the section exists without sitting on the content */
       var jump = el(doc, 'button', 'jed-jump', 'All engine data \u2193'), near = false;
       var place = function () { jump.style.display = !host.__sheet && (near || (win.pageYOffset || 0) > 260) ? 'none' : ''; };

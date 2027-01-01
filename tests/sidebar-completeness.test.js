@@ -29,7 +29,7 @@ test('whole sidebar renders Materials Orders, filters and opens/closes without a
  vm.runInNewContext(s.source,s.scope);assert.equal(s.elements.size,6);
 });
 test('ticker extension is retained once; every page asks once for the engine data list (2026-12-11) and the stopped files notice and the phone fit (2026-12-22), Post to X (2026-12-24) and the one row of small buttons (2027-01-01)',()=>{
- const E='/jh-engine-pages.js?v=20261211a',S='/jh-stopped-files.js?v=20261222a',R='/jh-tool-row.js?v=20270101a',F='/jh-phone-fit.js?v=20261222c',X='/jh-post-x.js?v=20270101b';
+ const E='/jh-engine-pages.js?v=20261211a',S='/jh-stopped-files.js?v=20261222a',R='/jh-tool-row.js?v=20270101b',F='/jh-phone-fit.js?v=20261222c',X='/jh-post-x.js?v=20270101b';
  assert.deepEqual(mount().scripts,[E,S,R,F,X]);
  const s=mount('ticker.html');assert.deepEqual(s.scripts,['/jh-ticker-desks.js',E,S,R,F,X]);
  vm.runInNewContext(s.source,s.scope);assert.deepEqual(s.scripts,['/jh-ticker-desks.js',E,S,R,F,X]);

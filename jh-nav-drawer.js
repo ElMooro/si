@@ -85,6 +85,11 @@
       var _we = document.createElement("script"); _we.src = "/jh-watch-edge.js?v=20261227-3"; _we.defer = true;
       (document.head || document.documentElement).appendChild(_we);
     }
+    /* the small buttons in one row, and the side handles out of a chart's way on a phone: pages without the sidebar (home, Wyckoff desk) get it here */
+    if (!window.__jhToolRowHook) {
+      window.__jhToolRowHook = true; var _tr = document.createElement("script"); _tr.src = "/jh-tool-row.js?v=20270101b"; _tr.defer = true;
+      (document.head || document.documentElement).appendChild(_tr);
+    }
     if (_themed && !document.querySelector("[data-jh-no-chrome]") && !document.getElementById("jh-chrome")) {
       var bar = document.createElement("div");
       bar.id = "jh-chrome"; bar.className = "jh-topbar";

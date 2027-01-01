@@ -2,10 +2,10 @@
  * Khalid, 2027-01-01, on labels at the right edge: "it blocks the most current data . Like i cant see it"; 2026-12-31: "i need all the space i can get".
  * Up to seven of them floated over the lower corners (Post to X, Page explanation, All engine data, the research notes and the status), on a phone
  * over half the chart. Each keeps its own action; only its place changes. A page that opens on an engine view has them in that view's head
- * (jh-engine-view.js). A page with no title, the chart, the home page and his own pages stay as they are. */
+ * (jh-engine-view.js). The chart and his own pages stay as they are. */
 (function (root) {
   "use strict";
-  var WHAT = "#jhpx-btn.float,#jhpai-fab,.jed-jump,.jh-tenor-pill,.jh-liq-pill,.jh-lce-pill,.jhi-fab", OFF = /^\/?(index|chart|chart-pro|workspace|khalid|khalidrisk|404)?(\.html)?$|^\/khalid\//;
+  var WHAT = "#jhpx-btn.float,#jhpai-fab,.jed-jump,.jh-tenor-pill,.jh-liq-pill,.jh-lce-pill,.jhi-fab", OFF = /^\/?(chart|chart-pro|workspace|khalid|khalidrisk|404)(\.html)?$|^\/khalid\//;
   var CSS = ".jh-tool-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 10px}.jh-tool-row:empty{display:none}body>.jh-tool-row{max-width:min(1400px,calc(100% - 32px));margin-left:auto;margin-right:auto}"
     + ".jh-tool-row>*,.jev-tools>*{position:static!important;box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;height:24px!important;width:auto!important;padding:0 9px!important;margin:0!important;border-radius:5px!important;border:1px solid #23262f!important;background:none!important;box-shadow:none!important;transform:none!important;animation:none!important;font:500 11.5px/22px Inter,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#a9adb7!important;text-decoration:none!important;white-space:nowrap;cursor:pointer}"
     + ".jh-tool-row>*:hover,.jev-tools>*:hover{color:#dfe2e8!important;border-color:#7d828f!important}#jhpx-btn{order:-1}"
