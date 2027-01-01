@@ -16,7 +16,7 @@
   function pct(v, d) { if (!ok(v)) return "–"; var a = Math.abs(v), t = a.toFixed(d == null ? (a < 99.95 ? 1 : 0) : d); return (+t === 0 ? "" : v < 0 ? "−" : "+") + t + "%"; }
   function pc(v) { return ok(v) ? '<span class="' + (v >= 0 ? "wh-up" : "wh-dn") + '">' + pct(v) + "</span>" : '<span class="wh-mut">–</span>'; }
   function cash(v, sign) {
-    if (!ok(v)) return "–";
+    if (!ok(v)) return "–"; if (!v) return "$0";
     var a = Math.abs(v), t = a >= 9.995e11 ? (a / 1e12).toFixed(2) + "T" : a >= 9.995e9 ? (a / 1e9).toFixed(1) + "B" : a >= 9.995e8 ? (a / 1e9).toFixed(2) + "B" : a >= 1e6 ? Math.round(a / 1e6) + "M" : Math.round(a / 1e3) + "K";
     return (sign === false ? "" : v < 0 ? "−" : "+") + "$" + t;
   }
@@ -29,8 +29,8 @@
 
   /* ------------------------------------------------------------------ small pictures */
   function heatBar(h) { return '<i class="wh-bar"><u style="width:' + Math.max(2, h).toFixed(0) + "%;background:" + heatColor(h) + '"></u></i><b class="wh-n">' + Math.round(h) + "</b>"; }
-  /* this week's count, the white mark is a usual week */
-  function talkBar(r, max) { var w = function (v) { return (100 * Math.sqrt(Math.max(0, v) / max)).toFixed(1); }; return '<i class="wh-bar wh-talk"><u style="width:' + w(r.n) + '%"></u>' + (ok(r.usual) ? '<s style="left:' + Math.min(99, w(r.usual)) + '%"></s>' : "") + '</i><b class="wh-n">' + num(r.n) + "</b>"; }
+  /* how far this week is from a usual one: the white mark is a usual week, the end of the track three of them */
+  function talkBar(r) { var x = r.new ? 3 : ok(r.x) ? Math.min(3, r.x) : null; return '<i class="wh-bar wh-talk">' + (x == null ? "" : '<u style="width:' + Math.max(2, 100 * x / 3).toFixed(1) + "%" + (x >= 1.5 ? ";background:#ffb020" : "") + '"></u><s style="left:33.3%"></s>') + '</i><b class="wh-n">' + num(r.n) + "</b>"; }
   function weeks(a) {
     if (!a || !a.length) return ""; var m = Math.max.apply(null, a.concat([1])), n = a.length;
     return '<svg class="wh-wk" viewBox="0 0 ' + n * 6 + ' 18" preserveAspectRatio="none" aria-hidden="true">' + a.map(function (v, i) { var h = Math.max(1, 17 * v / m); return '<rect x="' + (i * 6 + 0.7) + '" y="' + (18 - h).toFixed(1) + '" width="4.6" height="' + h.toFixed(1) + '" class="' + (i === n - 1 ? "on" : "") + '"/>'; }).join("") + "</svg>";
@@ -48,8 +48,8 @@
     return card(title, sub, "<ol>" + rows.slice(0, 5).map(function (r) { return '<li><a href="' + href("etfs", r) + '">' + name("etfs", r) + '</a><span class="wh-v"><i class="wh-bar"><u class="' + side + '" style="width:' + Math.max(2, 100 * Math.abs(r[v]) / max).toFixed(0) + '%"></u></i></span><em>' + cc(r[v]) + "</em></li>"; }).join("") + "</ol>");
   }
   function frontTalk(doc, kind, label) {
-    var rows = doc.mentions[kind].top.slice(0, 5), max = Math.max.apply(null, rows.map(function (r) { return Math.max(r.n, r.usual || 0); }).concat([1]));
-    return card("Most mentioned " + label, "times a usual week", "<ol>" + rows.map(function (r) { return '<li><a href="/whats-hot.html#s-talk">' + name(kind, r) + '</a><span class="wh-v">' + talkBar(r, max) + "</span><em class='" + (r.new || r.x >= 1.5 ? "wh-hot" : "") + "'>" + (times(r) || "–") + "</em></li>"; }).join("") + "</ol>");
+    var rows = doc.mentions[kind].top.slice(0, 5);
+    return card("Most mentioned " + label, "this week, and times a usual week", "<ol>" + rows.map(function (r) { return '<li><a href="/whats-hot.html#s-talk">' + name(kind, r) + '</a><span class="wh-v">' + talkBar(r) + "</span><em class='" + (r.new || r.x >= 1.5 ? "wh-hot" : "") + "'>" + (times(r) || "–") + "</em></li>"; }).join("") + "</ol>");
   }
   function front(doc) {
     var f = doc.flows, b = doc.bench, m = doc.mentions, t = doc.test;
@@ -58,15 +58,15 @@
       '<div class="wh-row wh-4">' + frontFlow(f.etfs.w.in, "flow", "ETFs: money in", "one week", "in") + frontFlow(f.etfs.w.out, "flow", "ETFs: money out", "one week", "out") +
       frontFlow(f.stocks.w.in, "press", "Stocks: money in", "one week, estimate", "in") + frontFlow(f.stocks.w.out, "press", "Stocks: money out", "one week, estimate", "out") + "</div>" +
       '<div class="wh-row wh-3">' + frontTalk(doc, "stocks", "stocks") + frontTalk(doc, "etfs", "ETFs") + frontTalk(doc, "themes", "themes") + "</div>" +
-      '<p class="wh-foot">Closes of ' + day(doc.as_of) + ". Mentions: headlines and Reddit, " + day(m.from) + " to " + day(m.to) + "; the white mark is a usual week. Hot is not a reason to buy" + (t && ok(t.hot) ? ": buying the 20 hottest stocks made " + (100 * t.hot).toFixed(1) + "% a year since " + t.from.slice(0, 4) + ", the S&amp;P 500 " + (100 * t.sp).toFixed(1) + "%." : ".") + "</p>";
+      '<p class="wh-foot">Closes of ' + day(doc.as_of) + ". Mentions: headlines and Reddit, " + day(m.from) + " to " + day(m.to) + "; the white mark is a usual week, the full bar three. Hot is not a reason to buy" + (t && ok(t.hot) ? ": buying the 20 hottest stocks made " + (100 * t.hot).toFixed(1) + "% a year since " + t.from.slice(0, 4) + ", the S&amp;P 500 " + (100 * t.sp).toFixed(1) + "%." : ".") + "</p>";
   }
-  var CSS = ".wh{--wh-tx:#e8ebf1;--wh-tx2:#a6acb8;--wh-tx3:#8a91a0;--wh-line:#242833;--wh-bg:#0d0f13;color:var(--wh-tx);font-family:Inter,system-ui,sans-serif}.wh *{box-sizing:border-box}.wh-up{color:#2fbf71}.wh-dn{color:#ff5c6c}.wh-mut{color:#8a91a0}" +
+  var CSS = ".wh{--wh-tx:#e8ebf1;--wh-tx2:#a6acb8;--wh-tx3:#8a91a0;--wh-line:#242833;--wh-bg:#0d0f13;color:var(--wh-tx);font-family:Inter,system-ui,sans-serif}.wh *{box-sizing:border-box}.wh h2,.wh h3,.wh h4,.wh h3 span,.wh th,.wh th *,.wh td,.wh p,.wh li,.wh em,.wh b{font-family:Inter,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important}.wh-up{color:#2fbf71}.wh-dn{color:#ff5c6c}.wh-mut{color:#8a91a0}" +
     ".wh-front{margin:0 0 12px}.wh-front header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:0 0 8px}.wh-front h2{margin:0;font-size:19px;font-weight:700}.wh-front header p{margin:0;font-size:13px;color:var(--wh-tx2)}.wh-front header a{margin-left:auto;font-size:13px;color:#4da3ff;text-decoration:none}.wh-front header a:hover{text-decoration:underline}" +
     ".wh-row{display:grid;gap:10px;margin:0 0 10px}.wh-3{grid-template-columns:repeat(3,minmax(0,1fr))}.wh-4{grid-template-columns:repeat(4,minmax(0,1fr))}" +
     ".wh-card{background:var(--wh-bg);border:1px solid var(--wh-line);border-radius:10px;padding:10px 12px;min-width:0}.wh-card h3{margin:0 0 5px;font-size:13.5px;font-weight:650;color:var(--wh-tx);display:flex;justify-content:space-between;gap:8px;text-transform:none;letter-spacing:0}.wh-card h3 span{font-weight:400;font-size:11.5px;color:var(--wh-tx3);text-align:right}" +
     ".wh-card ol{list-style:none;margin:0;padding:0}.wh-card li{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(70px,1fr) 58px;gap:8px;align-items:center;min-height:25px;font-size:12.8px;border-top:1px solid #171a21}.wh-4 .wh-card li{grid-template-columns:minmax(0,1.25fr) minmax(36px,.7fr) 64px}.wh-card li:first-child{border-top:0}.wh-card li a{color:inherit;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.wh-card li a:hover b{text-decoration:underline}.wh-card li b{font-weight:650}.wh-card li small{margin-left:6px;font-size:11.5px;color:var(--wh-tx3)}.wh-card em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--wh-tx2)}.wh-card em.wh-hot{color:#ffb020;font-weight:650}" +
     ".wh-v{display:flex;align-items:center;gap:7px;min-width:0}.wh-bar{position:relative;flex:1;height:8px;border-radius:4px;background:#1b1f27;min-width:30px}.wh-bar u{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#4da3ff}.wh-bar u.in{background:#2fbf71}.wh-bar u.out{background:#ff5c6c}.wh-bar s{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;text-decoration:none}.wh-n{min-width:26px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600;font-size:12.3px}" +
-    ".wh-foot{margin:2px 0 0;font-size:12px;line-height:1.5;color:var(--wh-tx3)}.wh-wk{width:56px;height:18px;display:block}.wh-wk rect{fill:#3a4152}.wh-wk rect.on{fill:#4da3ff}" +
+    ".wh-foot{margin:2px 0 0;font-size:12px;line-height:1.5;color:var(--wh-tx3)}.wh-wk{width:48px;margin-left:auto;height:18px;display:block}.wh-wk rect{fill:#3a4152}.wh-wk rect.on{fill:#4da3ff}" +
     "@media(max-width:1180px){.wh-4{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:860px){.wh-3,.wh-4{grid-template-columns:minmax(0,1fr)}}";
   function css(doc) { if (doc.getElementById("wh-css")) return; var s = doc.createElement("style"); s.id = "wh-css"; s.textContent = CSS; doc.head.appendChild(s); }
   function get(win, url) { return win.fetch(url, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); }); }
@@ -111,9 +111,9 @@
       var m = doc.mentions, sp = m.sp;
       chips("wh-tk", [["top", "Most mentioned"], ["jump", "Jumping"]], st.talk, function (x) { st.talk = x; talk(); });
       $("wh-talk").innerHTML = ["stocks", "etfs", "themes"].map(function (k) {
-        var rows = m[k][st.talk].slice(0, 20), K = { stocks: "Stocks", etfs: "ETFs", themes: "Themes" }[k], max = Math.max.apply(null, rows.map(function (r) { return Math.max(r.n, r.usual || 0); }).concat(sp && k !== "themes" && st.talk === "top" ? [sp.n] : []).concat([1]));
-        function row(r, cls) { return '<tr class="' + cls + (st.one === r.k ? " on" : "") + '"' + (cls ? "" : ' data-k="' + esc(r.k) + '" tabindex="0"') + '><th class="n">' + (cls ? "<b>S&amp;P 500</b>" : name(k, r)) + '</th><td class="h"><span class="wh-v">' + talkBar(r, max) + '</span></td><td class="' + (r.new || r.x >= 1.5 ? "hot" : "") + '">' + (times(r) || "–") + "</td><td>" + weeks(r.wk) + "</td><td>" + num(r.news) + "</td><td>" + (ok(r.reddit) ? num(r.reddit) : "–") + "</td></tr>"; }
-        return '<div class="whp-card"><h3>' + K + " <span>" + (k === "themes" ? "headlines that name it" : "headlines and Reddit") + "</span></h3>" + (rows.length ? "<table data-jh-nosort='1' data-jh-own-order='1' data-jhx-off='1'><thead><tr><th class='n'>Name</th><th>Mentions</th><th>Times usual</th><th>9 weeks</th><th>Headlines</th><th>Reddit</th></tr></thead><tbody>" + (sp && st.talk === "top" ? row(sp, "sp") : "") + rows.map(function (r) { return row(r, ""); }).join("") + "</tbody></table>" : '<p class="whp-note">Nothing here is talked about half again as much as usual.</p>') + "</div>";
+        var rows = m[k][st.talk].slice(0, 20), K = { stocks: "Stocks", etfs: "ETFs", themes: "Themes" }[k];
+        function row(r, cls) { return '<tr class="' + cls + (st.one === r.k ? " on" : "") + '"' + (cls ? "" : ' data-k="' + esc(r.k) + '" tabindex="0"') + '><th class="n">' + (cls ? "<b>S&amp;P 500</b>" : name(k, r)) + '</th><td class="h"><span class="wh-v">' + talkBar(r) + '</span></td><td class="' + (r.new || r.x >= 1.5 ? "hot" : "") + '">' + (times(r) || "–") + "</td><td>" + weeks(r.wk) + "</td><td>" + num(r.news) + "</td><td>" + (ok(r.reddit) ? num(r.reddit) : "–") + "</td></tr>"; }
+        return '<div class="whp-card"><h3>' + K + " <span>" + (k === "themes" ? "headlines that name it" : "headlines and Reddit") + "</span></h3>" + (rows.length ? "<table data-jh-nosort='1' data-jh-own-order='1' data-jhx-off='1'><thead><tr><th class='n'>Name</th><th>Mentions</th><th>Times usual</th><th>9 weeks</th><th>News</th><th>Reddit</th></tr></thead><tbody>" + (sp && st.talk === "top" ? row(sp, "sp") : "") + rows.map(function (r) { return row(r, ""); }).join("") + "</tbody></table>" : '<p class="whp-note">Nothing here is talked about half again as much as usual.</p>') + "</div>";
       }).join("");
     }
     function one(k, go) {

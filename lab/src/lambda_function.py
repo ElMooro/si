@@ -26,7 +26,7 @@ OUT, HIST = "data/whats-hot.json", "data/whats-hot/history.json"
 BANK = "whats-hot-bank/v1/"
 EOD_ROOT = "data/warm/polygon-full/eod/"
 SPAN = 7 * B.WEEKS               # days of talk read
-RULES = "2027-01-01b"            # change it and every kept day is counted again
+RULES = "2027-01-01c"            # change it and every kept day is counted again
 CATCH_UP = 3                     # days of headlines one run may fetch
 
 
@@ -96,7 +96,11 @@ def reddit_bank(c, doc):
     if d and at and at not in bank["days"]:
         bank["days"][at] = d
         keep(c, "reddit.json.gz", bank)
-    return bank["days"]
+    out = {}
+    for k, v in bank["days"].items():                                      # the list of words grows: every kept day is read by today's
+        m = {t: n for t, n in v["m"].items() if t not in B.REDDIT_WORDS}
+        out[k] = {"n": sum(m.values()), "m": m}
+    return out
 
 
 def dollars(c, tickers):
@@ -229,7 +233,7 @@ def run(event=None):
         r["chg"] = (by_screen.get(r["k"]) or {}).get("w1")
     lists = {}
     for kind, rows, pre in (("stocks", m_stocks, "s:"), ("etfs", m_funds, "f:"), ("themes", m_themes, "t:")):
-        top, jump = rows[:25], B.jumping(rows)
+        top, jump = [r for r in rows[:25] if r["n"] >= 5], B.jumping(rows)
         for r in top + jump:
             r["ex"] = examples(counts, week, pre + r["k"])
         lists[kind] = {"top": top, "jump": jump, "named": len(rows)}

@@ -228,7 +228,7 @@ class Funds:
             for k in self.first.get(w, ()):
                 if k + " " in low and self.TALK.search(s):
                     out.append(self.full[k])
-        return list(dict.fromkeys(out))
+        return [t for t in dict.fromkeys(out) if t not in ("XRP", "SOL", "BTC", "ETH", "DOGE", "ADA", "LTC", "DAX")]      # the coin or the index, not the fund
 
 
 def themes_of(s):
