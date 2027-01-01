@@ -15,6 +15,7 @@ Reads   data/fundamental-census-matrix.json     the 503 members and 280 figures 
         data/fallen-giants/record.json          the long test (scripts/fallen_giants/record.py, once a month)
 Asks    Yahoo                                   daily closes: the last month of each name, and its whole record once a week or after a split or spin-off
         FMP earning-call-transcript             only calls not read before (about 20 KB each, 500 a quarter); one figure is kept, no text
+        FMP analyst-estimates                   each company's yearly estimates, again after a new filing or five weeks (about 15 small answers a day)
 Keeps   fallen-giants-bank/v1/ (private)        px.json.gz closes, orders.json.gz
 Writes  data/fallen-giants.json                 one row a company, the S&P 500 first
         data/fallen-giants/t/<T>.json           one company: weekly closes since its record starts, its signals, its sales and orders
@@ -140,6 +141,35 @@ def facts(s3, cik):
     return {"log": a, "adv": b}
 
 
+def fmp(path, key=[]):   # noqa: B006 the key is asked once a run
+    if not key:
+        import fmp_guard
+        from managed_secret import managed_secret
+        fmp_guard.install()
+        key.append(managed_secret(("FMP_KEY", "FMP_API_KEY"), ("/justhodl/fmp/api-key",)))
+    with urllib.request.urlopen(urllib.request.Request("https://financialmodelingprep.com/stable/%s&apikey=%s" % (path, key[0]), headers={"User-Agent": "JustHodl/1.0"}), timeout=40) as x:
+        return json.loads(x.read())
+
+
+def estimates(bank, names, filed, today, limit=600):
+    """analysts' yearly averages, asked again after a new filing or when five weeks old; a name that can't be read keeps what it had"""
+    old = (date.fromisoformat(today) - timedelta(days=35)).isoformat()
+    todo = [t for t in names if not bank.get(t) or bank[t]["at"] < old or (filed.get(t) or "") != bank[t].get("filed")]
+
+    def one(t):
+        try:
+            L = fmp("analyst-estimates?symbol=%s&period=annual&limit=10&page=0" % urllib.parse.quote(t))
+            return t, sorted([x["date"], x.get("epsAvg"), x.get("revenueAvg")] for x in L if x.get("date"))
+        except Exception:  # noqa: BLE001 asked again next day
+            return t, None
+    n = 0
+    with ThreadPoolExecutor(4) as ex:
+        for t, y in ex.map(one, todo[:limit]):
+            if y is not None:
+                bank[t], n = {"at": today, "filed": filed.get(t) or "", "y": y}, n + 1
+    return n, min(len(todo), limit) - n
+
+
 def calls(s3, bank, names, limit=600):
     """reads the earnings calls not read before; keeps one figure of each, never the text"""
     dates = (get(s3, "filing-words-bank/v1/calls.json.gz", {}) or {}).get("dates") or {}
@@ -152,17 +182,12 @@ def calls(s3, bank, names, limit=600):
                 todo.append((t, y, q, d))
     if not todo:
         return 0, 0
-    import fmp_guard
-    from managed_secret import managed_secret
-    fmp_guard.install()
-    key, n, bad = managed_secret(("FMP_KEY", "FMP_API_KEY"), ("/justhodl/fmp/api-key",)), 0, 0
+    n = bad = 0
 
     def one(x):
         t, y, q, d = x
-        u = "https://financialmodelingprep.com/stable/earning-call-transcript?symbol=%s&year=%s&quarter=%s&apikey=%s" % (urllib.parse.quote(t), y, q, key)
         try:
-            with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "JustHodl/1.0"}), timeout=40) as r_:
-                body = json.loads(r_.read())
+            body = fmp("earning-call-transcript?symbol=%s&year=%s&quarter=%s" % (urllib.parse.quote(t), y, q))
             text = (body[0] if isinstance(body, list) and body else {}).get("content") or ""
             return t, d, len(text), O.said(text) if len(text) > 3000 else None
         except Exception:  # noqa: BLE001 asked again next day
@@ -220,6 +245,11 @@ def run(s3, dry=False):
     except Exception as e:  # noqa: BLE001 without FMP the figures of the last call stay
         print("calls not read:", type(e).__name__)
         read, missed = 0, -1
+    try:
+        est = estimates(od.setdefault("est", {}), T, {t: (sc[t].get("metrics") or {}).get("filed") for t in T}, today)
+    except Exception as e:  # noqa: BLE001 without FMP the last estimates stay
+        print("estimates not read:", type(e).__name__)
+        est = 0, -1
     caps, secs, names = so.get("caps_musd") or {}, sec.get("tickers") or {}, bars.get("names") or {}
     col, secn, ind = mx["cols"], mx.get("sectors") or [], mx.get("industries") or []
     rows, why, events, close2, docs = [], {}, [], [], {}
@@ -238,7 +268,7 @@ def run(s3, dry=False):
         d.update(t=t, name=(spell(names, t) or [None])[0] or sc[t].get("name") or t, sector=secn[i] if i < len(secn) else None, industry=ind[i] if i < len(ind) else None, cap=cap)
         d["lost"] = cap * (d["hi"] / d["px"] - 1) if cap else None
         money = (d["sector"] or "").startswith("Financ") and bool(B.MONEY.search(d["industry"] or "")) and not (d["industry"] or "").startswith("Financial - Data")
-        w, y = B.worth(t, d["px"], cap, M, sc[t].get("metrics") or {}, money)
+        w, y = B.worth(t, d["px"], cap, M, sc[t].get("metrics") or {}, money, (od["est"].get(t) or {}).get("y"), today)
         d.update(w)
         f = od["facts"].get(t) or {}
         o, y2 = B.orders(t, (od["calls"].get(t) or {}).get("call"), f.get("log"), f.get("adv"))
@@ -270,7 +300,7 @@ def run(s3, dry=False):
            "rows": [B.row(idx_row)] + [B.row(d) for d in rows], "why": why, "events": events, "near": [[d["t"], k, round(v, 1)] for d in rows for k, v in B.near(d)], "counts": counts,
            "tail": tail(rec, rows, docs), "part_orders": B.PART_ORDERS,
            "check": {"second_source": len(close2), "agree": sum(1 for _, x in close2 if x <= .005), "off": [t for t, x in close2 if x > .005][:20]}, "missing": sorted(set(bad))[:30], "sources": SOURCES,
-           "asked": {"whole": len(whole), "calls": read, "calls_missed": missed, "filers": len(stale)}}
+           "asked": {"whole": len(whole), "calls": read, "calls_missed": missed, "filers": len(stale), "estimates": est[0], "estimates_missed": est[1]}}
     doc["seconds"] = round(time.time() - t0, 1)
     if dry:
         return doc, docs

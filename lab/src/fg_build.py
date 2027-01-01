@@ -11,7 +11,7 @@ COLS = ["t", "name", "sector", "industry", "cap", "px", "d1", "w1", "m1", "m3", 
         "dn", "hi", "hi_d", "lost", "dn52", "low", "low_d", "up_low", "start", "low_since", "weeks",
         "sq", "sq_d", "sq_t", "dq", "dq_d", "dq_t", "db", "db_d", "db_line", "db_gap", "db_goal", "ma", "ma_gap", "ma_d", "ma_w", "rsi",
         "pe", "fpe", "peg", "ps", "pb", "pfcf", "eve", "fcfy", "dy",
-        "ord", "ord_k", "ord_usd", "ord_d", "adv", "adv_d", "sq_y", "sy", "s3", "eq_y", "ey", "eg", "fy",
+        "ord", "ord_k", "ord_usd", "ord_d", "adv", "adv_d", "sq_y", "sy", "s3", "eq_y", "ey", "eg", "sg", "fy",
         "gm", "om", "nm", "roe", "roic", "nde", "icov", "cr", "z", "f", "sh", "short", "q_end", "filed"]
 SQ = {"on": 1, "up": 2, "dn": 3}
 MONEY = re.compile(r"bank|insur|capital markets|credit|asset management|mortgage|financial", re.I)
@@ -107,7 +107,19 @@ def prices(long, daily, now_day, closed):
     return o
 
 
-def worth(t, px, cap, M, sc, money):
+def ahead_of(est, q_end, day):
+    """analysts' own yearly averages -> profit a share over the next twelve months, and growth of next fiscal year on this one. Both years are the
+    analysts' figures, so their way of counting profit is the same on both sides. est = [[fiscal year end, profit a share, sales]]"""
+    y = sorted(x for x in est or [] if x[1] is not None and x[0] > max(q_end or "", (date.fromisoformat(day) - timedelta(days=75)).isoformat()))
+    if not y or (date.fromisoformat(y[0][0]) - date.fromisoformat(day)).days > 400:
+        return None
+    a, b = y[0], y[1] if len(y) > 1 and 330 <= (date.fromisoformat(y[1][0]) - date.fromisoformat(y[0][0])).days <= 400 else None
+    w = min(1, max(0, (date.fromisoformat(a[0]) - date.fromisoformat(day)).days / 365))
+    return {"ntm": a[1] * w + b[1] * (1 - w) if b else a[1] if w > .5 else None, "y1": a[1], "eg": 100 * (b[1] / a[1] - 1) if b and a[1] > 0 else None,
+            "sg": 100 * (b[2] / a[2] - 1) if b and a[2] and b[2] else None}
+
+
+def worth(t, px, cap, M, sc, money, est=None, day=None):
     """the valuation and growth figures. cap in dollars today; M = the company's row of the fundamentals table (its own price date), sc = its newest filed quarter"""
     o, why = {}, {}
     g = M.get
@@ -122,28 +134,31 @@ def worth(t, px, cap, M, sc, money):
         why["pe"] = "It lost money over the last four quarters"
     else:
         o["pe"] = px / eps
-    was = (g("pe_ttm") or 0) * (g("eps_ttm") or 0)                                 # the price the table was worked out at
-    k = px / was if was > 0 else None
-    if g("pe_fwd") and k and .3 < k < 3:
-        if g("pe_fwd") > 0:
-            o["fpe"] = g("pe_fwd") * k
+    e = ahead_of(est, sc.get("quarter_end"), day)
+    if e is None:
+        why["fpe"] = why["eg"] = why["sg"] = why["peg"] = "No analyst estimates on file"
+    else:
+        if e["ntm"] is not None and e["ntm"] > 0:
+            o["fpe"] = px / e["ntm"]
         else:
             why["fpe"] = "Analysts expect a loss"
-    else:
-        why["fpe"] = "No analyst estimates on file"
-    if "pe" in o and "fpe" in o:
-        o["eg"] = 100 * (o["pe"] / o["fpe"] - 1)
-        if o["eg"] <= 0:
-            why["peg"] = "Analysts expect profit to fall, and a PEG needs growth"
-        elif o["eg"] > 100:
-            why["peg"] = "Profit is coming back from very little (%d%% growth expected), which makes a PEG meaningless" % o["eg"]
-        elif o["eg"] < 1:
+        o["sg"] = e["sg"]
+        if e["eg"] is None:
+            why["eg"] = "Analysts expect a loss this fiscal year, so growth has no percentage" if e["y1"] is not None and e["y1"] <= 0 else "No estimate for next fiscal year"
+        elif e["eg"] > 300:
+            why["eg"] = "Profit is coming back from almost nothing (%+.0f%% expected)" % e["eg"]
+        else:
+            o["eg"] = e["eg"]
+        if "fpe" not in o or e["eg"] is None:
+            why["peg"] = why.get("fpe") or why["eg"]
+        elif e["eg"] <= 0:
+            why["peg"] = "Analysts expect profit to fall next fiscal year, and a PEG needs growth"
+        elif e["eg"] > 100:
+            why["peg"] = "Profit is coming back from very little (%+.0f%% expected), which makes a PEG meaningless" % e["eg"]
+        elif e["eg"] < 1:
             why["peg"] = "Almost no profit growth is expected"
         else:
-            o["peg"] = o["pe"] / o["eg"]
-    else:
-        why["peg"] = why.get("pe") or why.get("fpe")
-        why["eg"] = why["peg"]
+            o["peg"] = o["fpe"] / e["eg"]
     rev = sc.get("rev_ttm") or g("revenue_ttm")
     if cap and rev and rev > 0:
         o["ps"] = cap / rev
@@ -153,8 +168,8 @@ def worth(t, px, cap, M, sc, money):
     else:
         why["pb"] = "It owes more than it owns on paper"
     o["dy"] = 100 * (g("dps_ttm") or 0) / px
-    if o["dy"] > 20:
-        o["dy"] = None
+    if not 0 <= o["dy"] <= 20:
+        o["dy"], why["dy"] = None, "The payout on file doesn't fit the price"
     fcf = g("fcf_ttm")
     if money:
         for x in ("pfcf", "eve", "fcfy", "nde", "gm", "icov", "cr", "z"):
@@ -176,10 +191,14 @@ def worth(t, px, cap, M, sc, money):
         o["gm"], o["nde"], o["icov"], o["cr"], o["z"] = g("gross_margin_pct"), g("netdebt_to_ebitda_ttm"), g("interest_coverage_ttm"), g("current_ratio"), g("altman_z")
     o["f"], o["sh"], o["short"] = g("piotroski_f"), g("share_count_yoy_pct"), g("short_float_pct")
     o["q_end"], o["filed"] = sc.get("quarter_end"), sc.get("filed")
-    for x in ("ey", "eq_y", "fy"):
+    for x in ("ey", "eq_y", "fy", "sq_y", "sy"):
         if o.get(x) is not None and abs(o[x]) > 1000:
             why[x] = "Growth from almost nothing (%+.0f%%)" % o[x]
             o[x] = None
+    for x, top, say in (("roe", 1000, "Its own money on paper is almost nothing, so the figure has no meaning"), ("roic", 1000, "The money put in is almost nothing on paper, so the figure has no meaning"),
+                        ("sh", 300, "A merger or a new listing changed the share count, so a year's change has no meaning")):
+        if o.get(x) is not None and abs(o[x]) > top:
+            o[x], why[x] = None, say
     return o, why
 
 
