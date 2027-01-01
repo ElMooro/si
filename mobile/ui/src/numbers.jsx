@@ -1,5 +1,5 @@
-// Numbers: what the system says today and the figures that matter most, then auctions, repo and the Fed (Khalid,
-// 2026-12-31: "most important metrics and data from my system"). Money in and out of funds moved to the Markets screen on 2027-01-01.
+// Numbers: what the system says today and the figures that matter most, then repo and the Fed (Khalid,
+// 2026-12-31: "most important metrics and data from my system"). Money in and out of funds and the Treasury auctions moved to the Markets screen on 2027-01-01.
 import { useState } from 'preact/hooks';
 import { Icon, Sec, Seg, Wait, Chips, Spark, page } from './lib/ui.jsx';
 import { useDoc } from './lib/net.js';
@@ -13,7 +13,7 @@ import * as B from './lib/board.js';
 import { MONEY, MONEYDOC } from './money.jsx';
 import { Calls } from './calls.jsx';
 
-const PANES = [['calls', 'Daily calls'], ['key', 'Key numbers'], ['auctions', 'Auctions'], ['repo', 'Repo'], ['fed', 'The Fed']];
+const PANES = [['calls', 'Daily calls'], ['key', 'Key numbers'], ['repo', 'Repo'], ['fed', 'The Fed']];
 const hue = (t) => (t === 'up' ? 'var(--up)' : t === 'dn' ? 'var(--dn)' : 'var(--blue)');
 // Where the reading stands among all of its own: left end the lowest ever, right end the highest.
 const Place = ({ r }) => (r.rank == null ? null : <span class="plc" aria-hidden="true"><i style={{ left: `${Math.max(2, Math.min(98, r.rank))}%` }} /></span>);

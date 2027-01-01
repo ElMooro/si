@@ -342,5 +342,48 @@ class Markets(unittest.TestCase):
         self.assertIsNone(A.assets({}, {}))
 
 
+class Yields(unittest.TestCase):
+    """Khalid, 2027-01-01: "Also add us treasury auctions and us treasury yields to my app"."""
+    def line(self, v, n=900, step=0.0):
+        return [(d, round(v + i * step, 4)) for i, d in enumerate((date(2026, 12, 31) - timedelta(days=n - 1 - i)).isoformat() for i in range(n))]
+
+    def test_the_treasurys_file_is_read_by_its_headings(self):
+        import mv_yields as T
+        csv = 'Date,"1 Mo","2 Yr","10 Yr"\n12/31/2026,4.37,4.98,5.21\n12/30/2026,4.33,,5.06\n'
+        self.assertEqual(T.table(csv, {"2Y": "2 Yr", "10Y": "10 Yr", "7Y": "7 Yr"}), {"2Y": {"2026-12-31": 4.98}, "10Y": {"2026-12-31": 5.21, "2026-12-30": 5.06}})
+        self.assertEqual(T.table("<html>busy</html>", {"2Y": "2 Yr"}), {})
+
+    def test_moves_are_in_hundredths_against_the_day_that_stood(self):
+        import mv_yields as T
+        r = self.line(4.0, step=0.001)
+        self.assertEqual(T.moves(r)[:3], [0, 1, 3])
+        self.assertIsNone(T.moves(r)[6])                                                 # five years are not there
+        self.assertIsNone(T.at([("2026-01-05", 4.0)], "2026-06-30"))                     # a reading long gone is no reading
+        self.assertEqual(T.months([("1995-12-29", 1.0), ("1996-01-30", 2.0), ("1996-03-29", 3.0)]), ["1996-01", [2.0, None, 3.0]])
+
+    def test_the_document_and_a_series_that_stopped(self):
+        import mv_yields as T
+        f = {m[2]: self.line(3 + i / 10) for i, m in enumerate(T.MAT)}
+        f["DFII10"] = self.line(1.5)
+        f["DFII30"] = self.line(2.0)[:-60]
+        d = T.build(f, {"10Y": {"2026-12-31": 3.0}}, {})
+        self.assertEqual([r["k"] for r in d["rows"]], [m[0] for m in T.MAT])
+        self.assertEqual([r["k"] for r in d["real"] + d["hope"]], ["R10", "E10"])
+        g = d["gaps"][0]
+        self.assertEqual((g["v"], g["since"], g["ch"][0]), (-0.4, "2026-12-31", -80))
+        self.assertEqual((d["curve"]["now"][8], d["curve"]["1M"][8]), (3.0, 3.8))
+        self.assertIsNone(T.build({}, {}, {}))
+
+    def test_bids_per_dollar_before_the_ratio_was_published(self):
+        r = {"security_type": "Note", "original_security_term": "5-Year", "auction_date": "1998-02-25", "total_tendered": "32603343000", "total_accepted": "13656043000", "high_yield": "5.605"}
+        self.assertEqual(F.sales([r])["5-Year"]["1998-02-25"]["btc"], 2.39)
+        self.assertEqual(F.sales([{**r, "auction_date": "2026-02-25"}]), {})
+
+    def test_sales_by_quarter(self):
+        import mv_yields as T
+        q = T.quarters({"1995-11-01": {"btc": 9}, "2000-01-05": {"btc": 2.0, "pd": None, "y": 6.0}, "2000-03-05": {"btc": 3.0, "pd": 40, "y": 7.0}, "2000-04-01": {"btc": 1.0}})
+        self.assertEqual(q, [["2000-Q1", 2.5, 40.0, 6.5], ["2000-Q2", 1.0, None, None]])
+
+
 if __name__ == "__main__":
     unittest.main()

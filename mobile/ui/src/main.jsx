@@ -17,6 +17,7 @@ import { shared, start as readVideos } from './lib/reader.js';
 import { MapsTab } from './maps.jsx';
 import { MarketsTab } from './markets.jsx';
 import { NumbersTab } from './numbers.jsx';
+import { toAuctions } from './treasuries.jsx';
 import { NewsTab } from './news.jsx';
 import { ShareTab } from './share.jsx';
 import { CalendarTab } from './calendar.jsx';
@@ -27,7 +28,7 @@ import { You, YouTab, Welcome, saveAlerts, alertsList, checkAlerts } from './you
 const TABS = [['today', 'moves', 'Today', TodayTab], ['cal', 'cal', 'Calendar', CalendarTab], ['mkt', 'globe', 'Markets', MarketsTab], ['maps', 'heat', 'Maps', MapsTab], ['num', 'num', 'Numbers', NumbersTab], ['news', 'news', 'News', NewsTab], ['share', 'share', 'Share', ShareTab], ['chart', 'chart', 'Chart', ChartTab], ['you', 'you', 'You', YouTab]];
 const MINE = ['today', 'cal', 'mkt', 'maps', 'num', 'news'], THEIRS = ['share', 'chart', 'you'];   // the buttons of the owner, of a member
 const BEHIND = ['chart', 'share'];                                                          // screens without a button of their own for the owner
-const OLD = { moves: 'today', more: 'today', tools: 'today', feed: 'share', money: 'num' };  // names a notice or an older link may still use
+const OLD = { moves: 'today', more: 'today', tools: 'today', feed: 'share', money: 'mkt' };  // names a notice or an older link may still use
 const PANE = { chart: ' fixed', cal: ' pane' };
 const same = ((k) => OLD[k] || k)(again());           // the tab he was on when new screens took over
 const account = () => page('Account', <You inPage />, { key: 'you' });
@@ -49,7 +50,7 @@ function App() {
   useEffect(() => { checkAlerts(); }, [[...live.values()].map((q) => q.px).join()]);
   const show = (t) => { setBeen((b) => ({ ...b, [t]: 1 })); setTab(t); };
   const clear = () => { const l = stack.value; stack.set([]); for (const s of l) if (s.onClose) s.onClose(); trail = []; };
-  const go = (t) => { const from = tab; clear(); if (t === 'money' && !['auctions', 'repo', 'fed'].includes(get('numPane', ''))) keep('numPane', 'auctions'); if (t === 'chart' && from !== 'chart') trail.push({ tab: from, up: [] }); show(OLD[t] || t); };
+  const go = (t) => { const from = tab; clear(); if (t === 'money') toAuctions(); if (t === 'chart' && from !== 'chart') trail.push({ tab: from, up: [] }); show(OLD[t] || t); };
   const toChart = (_, was) => { const up = stack.value.filter((s) => !s.away).map((s) => s.id); if (tab !== 'chart' || up.length) { trail.push({ tab, up, sym: was }); trail = trail.slice(-12); stack.set((l) => l.map((s) => (up.includes(s.id) ? { ...s, away: true } : s))); } show('chart'); };
   window.__go = go; window.__tab = () => tab; onTab(toChart); place.tab = tab;
   window.__home = () => {
