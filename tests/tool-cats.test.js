@@ -14,10 +14,10 @@ test("the site and the Windows app carry the same tools category file", () => {
 });
 
 const FOLDED = { pages: JSON.parse(read("config/folded-pages.json")).pages, parts: JSON.parse(read("config/folded-parts.json")).parts };
-test("thirty-nine tools categories, each with its own colour and icon, and every link is a real page and section", () => {
-  assert.deepStrictEqual(T.cats.map((c) => c.id), ["t-proven", "t-risk", "t-timing", "t-picks", "t-score", "t-alloc", "t-turns", "t-earn", "t-onoff", "t-regime", "t-decide", "t-launch", "t-buy", "t-compare", "t-hot", "t-maps", "t-screen", "t-journal", "t-curves", "t-qend", "t-shar", "t-auct", "t-fedbuy", "t-repo", "t-famous", "t-ways", "t-signs", "t-orders", "t-lead", "t-boom", "t-cycle", "t-hide", "t-season", "t-crypto", "t-x", "t-assist", "t-model", "t-code", "t-yt"]);
-  assert.strictEqual(new Set(T.cats.map((c) => c.rgb)).size, 39);
-  assert.strictEqual(new Set(T.cats.map((c) => c.icon)).size, 39);
+test("forty tools categories, each with its own colour and icon, and every link is a real page and section", () => {
+  assert.deepStrictEqual(T.cats.map((c) => c.id), ["t-proven", "t-risk", "t-timing", "t-picks", "t-score", "t-alloc", "t-turns", "t-earn", "t-onoff", "t-regime", "t-decide", "t-launch", "t-buy", "t-compare", "t-hot", "t-maps", "t-screen", "t-journal", "t-curves", "t-qend", "t-shar", "t-auct", "t-fedbuy", "t-repo", "t-money", "t-famous", "t-ways", "t-signs", "t-orders", "t-lead", "t-boom", "t-cycle", "t-hide", "t-season", "t-crypto", "t-x", "t-assist", "t-model", "t-code", "t-yt"]);
+  assert.strictEqual(new Set(T.cats.map((c) => c.rgb)).size, 40);
+  assert.strictEqual(new Set(T.cats.map((c) => c.icon)).size, 40);
   for (const c of T.cats) {
     assert.ok(c.links.length >= (c.id === "t-assist" ? 4 : c.id === "t-yt" ? 3 : 6), c.id + " has its pages");
     assert.match(T.svg(c.icon), /^<svg class="ic /);

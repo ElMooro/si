@@ -57,6 +57,7 @@ const NAMED = {
   CGRAPH: '/compare-graphs.html', YCCOMP: '/compare-graphs.html#r-curves',
   NOWTHEN: '/compare-graphs.html#r-bulls',
   HOT: '/whats-hot.html', HOTIO: '/whats-hot.html#s-money', HOTSAY: '/whats-hot.html#s-talk',
+  MONEY: '/money-markets.html', MONEYS: '/money-markets.html#s-spike', MONEYF: '/money-markets.html#s-funds', MONEYC: '/money-markets.html#s-cp', MONEYW: '/money-markets.html#s-world', MONEYT: '/money-markets.html#s-test',
   NEWORD: '/new-orders.html', ORDIND: '/new-orders.html#s-ind', ORDMAP: '/new-orders.html#s-world', ORDTIK: '/new-orders.html#s-his', ORDTST: '/new-orders.html#s-test',
   BSIGN: '/boom-signs.html', BSALL: '/boom-signs.html#s-all', METDEM: '/boom-signs.html#s-metals', ORDFR: '/boom-signs.html#s-series', BSTEST: '/boom-signs.html#s-test',
   LEADI: '/leading-indicators.html', LEADC: '/leading-indicators.html#s-clock', USLEI: '/leading-indicators.html#s-us', LEADT: '/leading-indicators.html#s-score',

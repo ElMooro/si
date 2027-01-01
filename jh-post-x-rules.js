@@ -669,6 +669,7 @@
       "momentum-observations.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
       "momentum.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
       "money-flow.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
+      "money-markets.html": ["stop","Bundesbank Euribor, ICI"],
       "movers.html": ["stop","Finviz"],
       "munis.html": ["stop","Financial Modeling Prep"],
       "my-heatmap.html": ["private","your own list"],

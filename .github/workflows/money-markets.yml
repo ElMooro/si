@@ -1,0 +1,36 @@
+# Money markets (Khalid, 2027-01-01: "build an engine and page that track money markets. And have that in my desktop app and phone app").  Every day:
+# reads what overnight cash, Treasury bills, commercial paper, bank deposits and money funds cost and hold, here and in 28 markets abroad, from the
+# offices that publish them, holds fourteen warning signs against 1998, 2008, 2019 and 2020 and writes data/money-markets.json, its history files and
+# data/money-markets/phone.json.  It runs on GitHub's own machine, about two minutes, starts no engine and asks no paid source; on AWS it only reads
+# and writes files (cents a month).  Prints counts only.  A source that doesn't answer keeps its last good copy, and a failed run changes nothing.
+name: Money markets
+on:
+  schedule:
+    - cron: '50 23 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: money-markets
+  cancel-in-progress: false
+jobs:
+  run:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q boto3 numpy openpyxl
+      - run: python3 scripts/money_markets/run_tests.py
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - run: python3 scripts/money_markets/run.py
