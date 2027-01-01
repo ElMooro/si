@@ -96,9 +96,21 @@ export function stand(l, d, now) {
       if (l.why) return l.next ? [`${l.why} It is tried again by itself ${l.next <= now ? 'now' : 'at ' + when(l.next)}.`, false] : [`${l.why} It is not tried again by itself.`, true];
       return l.kept === 0 ? ['', false] : up ? [`Your ${last[0]} reads the list now. Its name and number of videos show here in a moment.`, false] : [shut, true];
     }
+    if (l.why && l.tried > l.at) return [`Not checked since ${when(l.at)}: ${l.why} What is saved stays in your brain.`, /^(?:shut|gone)$/.test(l.kind || '')];
     if (!l.left || d.pause > now) return ['', false]; if (!up) return [shut, true]; if (last[0] === 'phone' && /^wifi/.test(did)) return ['Waits for you: your phone saves lists on Wi-Fi only.', true];
     if ((l.reading || []).length) return [`Reading now: ${l.reading.map((t) => '“' + t + '”').join(', ')}.`, false];
     const m = Math.round((now - Math.max((l.last && l.last.at) || 0, l.at || 0)) / 60000); return m > 25 ? [`Nothing was saved for ${m < 120 ? m + ' minutes' : Math.round(m / 60) + ' hours'}. JustHodl looks again every few minutes by itself.`, false] : ['The next video opens in a moment.', false];
+}
+// the daily look through his lists: when it was, what was new, and what is still to come -> [sentence, needs him]
+export function daily(d, now) {
+  const y = d && d.daily; if (!y) return ['', false];
+  const when = (t) => new Date(t).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' Central', lists = (n) => n + (n === 1 ? ' playlist or channel' : ' playlists and channels'), fresh = (y.news || []).filter((x) => now - x.at < 86400000).length;
+  const a = [`JustHodl looks through your ${lists(y.n)} for new videos once a day by itself.`];
+  if (y.at) a.push(`Last check: ${when(y.at)}, ${fresh ? fresh + (fresh === 1 ? ' new video' : ' new videos') : 'nothing new'} in 24 hours.`);
+  if (y.waiting) a.push(`${y.waiting} still to check today, while JustHodl is open.`); else if (y.next) a.push(`Next check after ${when(y.next)}.`);
+  if (y.home !== undefined) a.push('New public playlists of your own channel join by themselves.');
+  if (y.shut) a.push(`${y.shut} can’t be checked any more, see below.`);
+  return [a.join(' '), y.shut > 0];
 }
 // what did not work, in a few words: "7 tried, again later: It came in another language."
 export function trouble(l) {

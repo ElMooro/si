@@ -32,6 +32,10 @@ def main():
             return
         key.write_text(ssm.get_parameter(Name=NAME, WithDecryption=True)["Parameter"]["Value"])
         lists = json.loads(gzip.decompress(subprocess.run(["openssl", "cms", "-decrypt", "-binary", "-inform", "PEM", "-in", str(SEALED), "-inkey", str(key)], check=True, capture_output=True).stdout))
+        home = lists.pop("home", "") if isinstance(lists, dict) else ""                            # his own channel, for the daily look for new playlists
+        lists = lists.get("lists", []) if isinstance(lists, dict) else lists
+        if home:
+            rep.log("his channel is known: %s" % ("lists" in L.put({"home": home}, tok)))
         have = {v for x in L.ask(L.R + "?lists=1", tok).get("lists", []) for v in [x["id"]]}
         good = 0
         for x in lists:

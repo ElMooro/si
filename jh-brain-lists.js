@@ -64,9 +64,21 @@
       if (l.why) return l.next ? [`${l.why} It is tried again by itself ${l.next <= now ? 'now' : 'at ' + when(l.next)}.`, false] : [`${l.why} It is not tried again by itself.`, true];
       return l.kept === 0 ? ['', false] : up ? [`Your ${last[0]} reads the list now. Its name and number of videos show here in a moment.`, false] : [shut, true];
     }
+    if (l.why && l.tried > l.at) return [`Not checked since ${when(l.at)}: ${l.why} What is saved stays in your brain.`, /^(?:shut|gone)$/.test(l.kind || '')];
     if (!l.left || d.pause > now) return ['', false]; if (!up) return [shut, true]; if (last[0] === 'phone' && /^wifi/.test(did)) return ['Waits for you: your phone saves lists on Wi-Fi only.', true];
     if ((l.reading || []).length) return [`Reading now: ${l.reading.map((t) => '“' + t + '”').join(', ')}.`, false];
     const m = Math.round((now - Math.max((l.last && l.last.at) || 0, l.at || 0)) / 60000); return m > 25 ? [`Nothing was saved for ${m < 120 ? m + ' minutes' : Math.round(m / 60) + ' hours'}. JustHodl looks again every few minutes by itself.`, false] : ['The next video opens in a moment.', false];
+  }
+  // the daily look through his lists: when it was, what was new, and what is still to come -> [sentence, needs him]
+  function daily(d, now) {
+    const y = d && d.daily; if (!y) return ['', false];
+    const when = (t) => new Date(t).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' Central', lists = (n) => n + (n === 1 ? ' playlist or channel' : ' playlists and channels'), fresh = (y.news || []).filter((x) => now - x.at < 86400000).length;
+    const a = [`JustHodl looks through your ${lists(y.n)} for new videos once a day by itself.`];
+    if (y.at) a.push(`Last check: ${when(y.at)}, ${fresh ? fresh + (fresh === 1 ? ' new video' : ' new videos') : 'nothing new'} in 24 hours.`);
+    if (y.waiting) a.push(`${y.waiting} still to check today, while JustHodl is open.`); else if (y.next) a.push(`Next check after ${when(y.next)}.`);
+    if (y.home !== undefined) a.push('New public playlists of your own channel join by themselves.');
+    if (y.shut) a.push(`${y.shut} can’t be checked any more, see below.`);
+    return [a.join(' '), y.shut > 0];
   }
   // what did not work, in a few words: "7 tried, again later: It came in another language."
   function trouble(l) {
@@ -98,6 +110,9 @@
       if (S.say) h += '<p class="l-p" role="status" style="color:var(--fg-1)">' + esc(S.say) + (S.off ? ' <button class="btn ghost" data-l="switch">Open Google’s switch</button>' : '') + '</p>';
       if (L.length) h += '<div class="l-top"><div class="y-h" style="margin:14px 0 2px">CHANNELS AND PLAYLISTS (' + L.length + ')</div>' + (D.at && can ? '<button class="btn ghost" data-l="connect">Update from YouTube</button>' : '') + '</div>';
       if (note) h += '<p class="l-p">' + esc(note) + '</p>';
+      // the daily look: when it was and what it found, each new video with the list it came from
+      const look = daily(D, now), news = (D && D.daily && D.daily.news) || [];
+      if (look[0]) h += '<div data-daily><p class="l-p"' + (look[1] ? ' style="color:var(--amber,#f5a524)"' : '') + '>' + esc(look[0]) + '</p>' + (news.length ? '<details' + (S.news ? ' open' : '') + '><summary class="l-p" style="cursor:pointer">New in the last 7 days (' + news.length + ')</summary>' + news.map((x) => '<div class="l-row"><div style="flex:1;min-width:0"><b>' + esc(x.title) + '</b><span>' + esc([x.list, x.done ? SAYS.done : 'Waiting'].filter(Boolean).join(' · ')) + '</span></div></div>').join('') + '</details>' : '') + '</div>';
       if (L.some((l) => l.on && l.left)) h += '<label class="l-p" style="display:flex;gap:9px;align-items:center;cursor:pointer"><input type="checkbox" data-awake' + (D.awake ? ' checked' : '') + ' style="width:16px;height:16px;margin:0;accent-color:var(--violet)">Keep the laptop awake until the list is done. Only while it is plugged in and its lid is open.</label>';
       h += L.map((l) => '<div class="l-row"><input type="checkbox" data-pick="' + esc(l.id) + '"' + (l.on ? ' checked' : '') + ' aria-label="Write out ' + esc(l.title || l.id) + '"><button class="l-o" data-list="' + esc(l.id) + '" aria-expanded="' + (S.open === l.id) + '"><b>' + esc(l.title || (l.channel ? 'YouTube channel' : 'Playlist')) + '</b><span>' + esc(listLine(l)) + '</span>' + state(l, now) + (l.kept ? '<i class="l-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + l.kept + '" aria-valuenow="' + (l.done || 0) + '"><i style="width:' + Math.round(1000 * (l.done || 0) / l.kept) / 10 + '%"></i><i class="no" style="width:' + Math.round(1000 * (l.failed || 0) / l.kept) / 10 + '%"></i></i>' : '') + (l.last ? '<span>' + esc(newest(l, now)) + '</span>' : '') + (trouble(l) ? '<span>' + esc(trouble(l)) + '</span>' : '') + '</button>' + ((l.whys || []).length || l.why && !l.kept ? '<button class="btn ghost l-x" data-retry="' + esc(l.id) + '" title="Try the ones that did not work again now">Try again</button>' : '') + (l.src === 'link' ? '<button class="btn ghost l-x" data-drop="' + esc(l.id) + '" aria-label="Take it off this list">Remove</button>' : '') + '</div>' + (S.open === l.id ? inside(l) : '')).join('');
       if (D && !D.at && can) h += '<div class="l-row" style="margin-top:10px"><div style="flex:1"><span>Only for your private playlists: connect YouTube. JustHodl can look there, never change anything.</span></div><button class="btn ghost l-x" data-l="connect">Connect YouTube</button></div>';
@@ -138,6 +153,7 @@
       F.say = 'Your computer or phone looks “' + q + '” up when JustHodl is open there. Its link works right away.'; draw();
       for (let i = 0; i < 120 && mine(); i++) { await new Promise((ok) => setTimeout(ok, i < 12 ? 5000 : 20000)); if (d.hidden) continue; const r = await o.call('GET', '?find=1'); if (!mine()) return; if (r.status === 200 && r.doc.q === q && r.doc.at) { F.matches = r.doc.matches; F.say = F.matches.length ? '' : r.doc.why || none; return draw(); } }
     }
+    o.el.addEventListener('toggle', (e) => { if (e.target.closest && e.target.closest('[data-daily]')) S.news = e.target.open; }, true);
     o.el.addEventListener('change', (e) => { if (e.target.dataset && 'awake' in e.target.dataset) { const on = e.target.checked; S.doc.awake = on; o.call('PUT', '', { awake: on }).then((r) => { if (r.status !== 200) { S.doc.awake = !on; S.say = 'That did not go through. Try again in a moment.'; } draw(); nudge(); }); return; } const id = e.target.dataset && e.target.dataset.pick; if (id) put({ pick: { id: id, on: e.target.checked } }).then((ok) => { if (ok && e.target.checked) nudge(); }); });
     o.el.addEventListener('click', (e) => {
       const b = e.target.closest && e.target.closest('button'); if (!b) return;
@@ -146,5 +162,5 @@
     });
     return { read: read, add: add, find: find, state: S, around: (p) => { S.around = p && !((S.doc && S.doc.lists) || []).some((l) => l.id === p && l.on) ? p : ''; draw(); } };
   }
-  return { listIdOf: listIdOf, nameOf: nameOf, waits: waits, aroundOf: aroundOf, listLine: listLine, toGo: toGo, odd: odd, shelfOf: shelfOf, stand: stand, trouble: trouble, newest: newest, SAYS: SAYS, BLOCKED: BLOCKED, TESTERS: TESTERS, start: start };
+  return { listIdOf: listIdOf, nameOf: nameOf, waits: waits, aroundOf: aroundOf, listLine: listLine, toGo: toGo, odd: odd, shelfOf: shelfOf, stand: stand, daily: daily, trouble: trouble, newest: newest, SAYS: SAYS, BLOCKED: BLOCKED, TESTERS: TESTERS, start: start };
 });

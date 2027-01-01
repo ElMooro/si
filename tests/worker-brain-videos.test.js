@@ -267,7 +267,7 @@ test('fewer rows than YouTube counts: what was found before stays and the whole 
   const env = { USER_DATA: kvList() }, H = 3600e3, id = 'PLabcdefghij123wxyz', at = (t) => ({ now: () => t }), next = async (t) => (await ask(env, 'GET', '', { q: PC, ...at(t) })).doc.next;
   await put(env, { addlist: id }, at(1e9)); await put(env, { page: { id, title: 'x', items: rows('f', 1, 100), all: 250 } }, at(1e9)); assert.equal((await next(1e9 + 2 * H)).look.length, 0); const l1 = (await next(1e9 + 4 * H)).look; assert.deepEqual([l1.length, l1[0].known], [1, []], 'from the start, not only its newest');
   await put(env, { page: { id, title: 'x', items: rows('f', 90, 111), all: 250 } }, at(1e9 + 4 * H)); assert.equal((await next(1e9 + 4 * H)).n, 200, 'nothing found before is lost'); assert.equal((await next(1e9 + 8 * H)).look.length, 1);
-  await put(env, { page: { id, title: 'x', items: rows('f', 1, 200), all: 250 } }, at(1e9 + 8 * H)); assert.equal((await next(1e9 + 12 * H)).look.length, 0, 'the rest is private or deleted'); assert.ok((await next(1e9 + 30 * H)).look[0].known.length > 0);
+  await put(env, { page: { id, title: 'x', items: rows('f', 1, 200), all: 250 } }, at(1e9 + 8 * H)); assert.equal((await next(1e9 + 12 * H)).look.length, 0, 'the rest is private or deleted'); assert.deepEqual((await next(1e9 + 30 * H)).look[0].known, [], 'a playlist is always read whole: he puts new ones at its end');
   for (const [n, k] of [[1, 'private'], [2, 'load']]) await put(env, { failed: vid('f', n), kind: k, why: k }, at(1e9)); let d = (await ask(env, 'GET', '', { q: '?lists=1', ...at(1e9) })).doc; assert.deepEqual([d.lists[0].failed, d.lists[0].later, d.awake], [1, 1, false]); assert.equal(d.lists[0].whys.length, 2);
   assert.deepEqual(await put(env, { awake: true }).then((r) => r.doc.awake), true); d = (await put(env, { retry: id }, at(1e9))).doc; assert.deepEqual([d.lists[0].failed, d.lists[0].later, d.lists[0].left, d.awake], [0, 0, 200, true]); assert.equal((await put(env, { retry: 'PLnotthere1234wxyz' })).status, 400);
 });
@@ -298,4 +298,26 @@ test('a list that could not be read: why, when it is tried again, soon first and
   const n = vid('f', 1); await ask(env, 'GET', '', { q: PC, ...at(t) }); const pc = PC.match(/app=([a-z0-9]+)/)[1]; assert.equal((await put(env, { reading: [n], pc }, at(t))).status, 200); assert.equal((await row(t)).reading.length, 1); const states = async (x) => (await ask(env, 'GET', '', { q: '?list=' + id, ...at(x) })).doc.items.map((v) => v.state); assert.deepEqual(await states(t), ['reading', 'waiting', 'waiting']); assert.deepEqual(await states(t + 11 * 60e3), ['waiting', 'waiting', 'waiting']);
   const s = await put(env, { save: { ...V, id: n, segs: segs(5), from: 'playlist' } }, at(t)); assert.deepEqual(s.doc.video.lists, ['Made up']); assert.equal((await states(t))[0], 'done'); assert.deepEqual((await ask(env, 'GET', '', { q: '?notes=0', ...at(t) })).doc.notes[0].about.lists, ['Made up']);
   await put(env, { addlist: 'PLsecondone12' }, at(t)); await put(env, { page: { id: 'PLsecondone12', title: 'Second', items: rows('f', 1, 1) } }, at(t)); await put(env, { redo: n }, at(t)); assert.deepEqual((await ask(env, 'GET', '', { q: '?id=' + n, ...at(t) })).doc.video.lists, ['Made up', 'Second']);
+});
+
+// Khalid, 2027-01-01: "you should scan my playlists daily and add anything new that isnt on my brain yet bcs i add stuff all the time"
+test('once a day every list is read again: only what is new is saved, a new public playlist joins, one that turned private says so', async () => {
+  const env = { USER_DATA: kvList() }, H = 3600e3, a = 'PLabcdefghij1', b = 'PLabcdefghij2', c = 'PLabcdefghij3', x = 'PLabcdefghij4', home = 'channel/UC' + 'h'.repeat(22), at = (t) => ({ now: () => t }); let t = 1e9;
+  const next = async () => (await ask(env, 'GET', '', { q: PC, ...at(t) })).doc.next, lists = async () => (await ask(env, 'GET', '', { q: '?lists=1', ...at(t) })).doc, page = (id, items) => put(env, { page: { id, title: 'List ' + id.slice(-1), items } }, at(t));
+  for (const id of [a, b, c]) { await put(env, { addlist: id }, at(t)); await page(id, rows(id.slice(-1), 1, 3)); }
+  for (const id of ['1', '2', '3']) for (const r of rows(id, 1, 3)) await put(env, { save: { ...V, id: r[0], segs: segs(5), from: 'playlist' } }, at(t));
+  assert.deepEqual([(await lists()).daily.news, (await next()).look, (await next()).n], [[], [], 0], 'a list he just added is not news, and nothing is read twice the same day');
+  assert.equal((await put(env, { home: 'https://x' }, at(t))).status, 400); await put(env, { home }, at(t)); assert.deepEqual((await next()).find, [home + '/playlists']);
+  const found = (ids) => put(env, { found: { q: home + '/playlists', matches: ids.map((id) => ({ id, title: 'List ' + id.slice(-1) })) } }, at(t));
+  await found(['PLsomethingelse']); assert.equal((await lists()).lists.length, 3, 'a page that does not hold his lists is not his page'); assert.deepEqual((await next()).find, [], 'not again at once'); t += 4 * H; assert.equal((await next()).find.length, 1); await found([a, b, c]); assert.deepEqual((await next()).find, []);
+  // the next day, the laptop was off for two: all are due, and read whole
+  t += 48 * H; const n = await next(); assert.deepEqual(n.look.map((l) => [l.id, l.known]), [[a, []], [b, []], [c, []]]); assert.equal((await lists()).daily.waiting, 3); assert.equal(n.find.length, 1);
+  await page(a, [...rows('1', 1, 3), ...rows('1', 4, 1)]); await page(b, rows('2', 1, 3)); await put(env, { page: { id: c, why: 'This playlist is private.', kind: 'shut' } }, at(t)); await found([a, b, x]);
+  let d = await lists(); assert.deepEqual(d.daily.news.map((v) => [v.id, v.list, v.done]), [[vid('1', 4), 'List 1', false]]); assert.deepEqual([d.daily.n, d.daily.shut, d.lists[2].why, d.lists[2].kept, d.lists[3].id, d.lists[3].on], [4, 1, 'This playlist is private.', 3, x, true]); assert.equal(d.daily.at, t);
+  const m = await next(); assert.deepEqual(m.items.map((v) => v.id), [vid('1', 4)], 'only the missing one'); assert.deepEqual(m.look.map((l) => [l.id, l.fresh]), [[x, true]]);
+  await page(x, rows('4', 1, 1)); await put(env, { save: { ...V, id: vid('1', 4), segs: segs(5), from: 'playlist' } }, at(t)); d = await lists(); assert.deepEqual(d.daily.news.map((v) => [v.list, v.done]), [['List 4', false], ['List 1', true]]);
+  // the private one is tried every day for as long as it stands there, and is fine again when he opens it
+  for (let i = 0; i < 6; i++) { t += 25 * H; assert.ok((await next()).look.some((l) => l.id === c), 'day ' + i); await put(env, { page: { id: c, why: 'This playlist is private.', kind: 'shut' } }, at(t)); } t += 25 * H; await page(c, rows('3', 1, 3)); assert.equal((await lists()).daily.shut, 0);
+  // what he took off the list does not come back by itself; added by hand it does
+  await put(env, { droplist: x }, at(t)); await found([a, b, x]); assert.equal((await lists()).lists.length, 3); await put(env, { addlist: x }, at(t)); assert.equal((await lists()).lists.length, 4);
 });
