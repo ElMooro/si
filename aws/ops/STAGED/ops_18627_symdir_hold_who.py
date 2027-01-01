@@ -37,6 +37,26 @@ def main():
             out[m] = dict(sorted(pts.items()))
         return out
 
+    def doors():
+        out = {}
+        for fn in (FN, "justhodl-edgar-insiders"):
+            for m in ("UrlRequestCount", "Url4xxCount", "Url5xxCount", "Invocations", "Throttles"):
+                pts = {}
+                for x in cw.get_metric_statistics(Namespace="AWS/Lambda", MetricName=m, Dimensions=[{"Name": "FunctionName", "Value": fn}], StartTime=D(0), EndTime=NOW, Period=900, Statistics=["Sum"])["Datapoints"]:
+                    pts[x["Timestamp"].strftime("%H:%M")] = round(x["Sum"])
+                out[fn + " " + m] = dict(sorted(pts.items()))
+        return out
+
+    def runs():
+        i = logs.start_query(logGroupName="/aws/lambda/" + FN, startTime=int(D(13).timestamp()), endTime=int(NOW.timestamp()), limit=10000, queryString=(
+            r"filter @type = 'REPORT' | stats count() as n, sum(@billedDuration)/1000 as s, sum(@billedDuration < 30) as tiny by bin(10m) as h"))["queryId"]
+        for _ in range(100):
+            r = logs.get_query_results(queryId=i)
+            if r["status"] in ("Complete", "Failed", "Cancelled", "Timeout"):
+                break
+            time.sleep(1)
+        return [[x["value"].strip() for x in row] for row in r["results"]]
+
     def asked():
         i = logs.start_query(logGroupName="/aws/lambda/" + FN, startTime=int(D(13).timestamp()), endTime=int(NOW.timestamp()), limit=10000, queryString=(
             r"filter @message like /\[asked\]/ | parse @message /\[asked\] (?<path>\S+) ms=(?<ms>\d+) ids=(?<ids>\d+) by=(?<kind>.*)/ | stats count() as n, sum(ms)/1000 as s by bin(10m) as h, path, kind"))["queryId"]
@@ -95,14 +115,14 @@ def main():
     KEY = "spend-governor/state.json"
     with report("ops_18627_symdir_hold_who") as r:
         r.heading("ops 18627 - the symbol engine's hold (read only)")
-        jobs = {"meters": meters, "asked": asked, "callers": callers, "guard": guard, "events": events, "reserved": lambda: lam.get_function_concurrency(FunctionName=FN).get("ReservedConcurrentExecutions")}
+        jobs = {"meters": meters, "asked": asked, "doors": doors, "runs": runs, "callers": callers, "guard": guard, "events": events, "reserved": lambda: lam.get_function_concurrency(FunctionName=FN).get("ReservedConcurrentExecutions")}
 
         def do(k):
             try:
                 OUT[k] = jobs[k]()
             except (Exception, SystemExit) as e:  # noqa: BLE001
                 OUT[k] = "%s: %s" % (type(e).__name__, str(e)[:300])
-        with ThreadPoolExecutor(6) as ex:
+        with ThreadPoolExecutor(8) as ex:
             list(ex.map(do, jobs))
         for k, v in OUT.items():
             r.log("%s: %s" % (k, v[:200] if isinstance(v, str) else "read"))
