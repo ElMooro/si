@@ -1,9 +1,9 @@
-import json, gzip, sys
+import json, gzip, sys, os; os.makedirs("out/d", exist_ok=True)
 from concurrent.futures import ThreadPoolExecutor
 sys.path[:0] = ["si/scripts/watch_barometers", "si/aws/shared"]
 import feeds
 R = feeds.Reader(); R.online = True; out = {}
-ids = ["bisfx:%s:USD:D" % c for c in "CLP PKR ISK IDR PHP MAD HUF ILS RON PEN KRW TWD SGD INR SEK NOK DKK HKD THB MYR CZK PLN TRY BRL MXN ZAR COP RUB".split()] + ["COT:097741_F_L_NCNL", "COT:097741_F_NCNL", "cftc:legacy:097741:noncomm_net", "TVC:JXY", "TVC:MOVE", "INDEX:CPC"]
+ids = ["bisfx:%s:USD:D" % c for c in "CLP PKR ISK IDR PHP MAD HUF ILS RON PEN KRW TWD SGD INR SEK NOK DKK HKD THB MYR CZK PLN TRY BRL MXN ZAR COP RUB".split()]
 def f(i):
     try:
         d = R.L.fetch_series(i); return i, [(str(a)[:10], float(v)) for a, v in d["obs"] if v is not None]

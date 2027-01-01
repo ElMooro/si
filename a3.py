@@ -22,7 +22,7 @@ def job(s):
 with ThreadPoolExecutor(16) as p:
     for s, b in p.map(job, ids):
         if b: out[s] = b
-R.close(); print("directory", len(ids), len(out), round(time.time() - T0), flush=True)
+print("ERR", list(m.get("err", {}).items())[:60]); R.close(); print("directory", len(ids), len(out), round(time.time() - T0), flush=True)
 def yh(s):
     t = US.match(s).group(2).replace(".", "-")
     for k in range(2):
