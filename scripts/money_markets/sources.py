@@ -227,8 +227,12 @@ def get_fred(old):
 def get_bills(old):
     out = {}
     y = TODAY().year
-    for k in ([y] if old else []) + ([y - 1] if not old or TODAY().month < 3 else []) + ([y] if not old else []):
-        out = merge(out, bills(text("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/%d/all?type=daily_treasury_bill_rates&field_tdr_date_value=%d&page&_format=csv" % (k, k))))
+    for k in ([y - 1] if not old or TODAY().month < 3 else []) + [y]:
+        try:
+            out = merge(out, bills(text("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/%d/all?type=daily_treasury_bill_rates&field_tdr_date_value=%d&page&_format=csv" % (k, k))))
+        except Exception:  # noqa: BLE001
+            if k != y or TODAY().timetuple().tm_yday > 7:                   # the new year's file starts with its first trading day
+                raise
     return merge(old, out)
 
 
