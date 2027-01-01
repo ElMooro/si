@@ -8,7 +8,7 @@ Q = ["apple","AAPL","gold","unemployment","10 year yield","bitcoin","nasdaq","eu
 with sync_playwright() as p:
     b = p.chromium.launch(channel='chrome', headless=True)
     ctx = b.new_context(); ctx.add_cookies([DOOR.cookie()]); ctx.route('**/*', DOOR.as_the_app())
-    pg = ctx.new_page(); pg.goto('https://justhodl.ai/library.html', wait_until='domcontentloaded'); time.sleep(3)
+    pg = ctx.new_page(); pg.goto('https://justhodl.ai/compare.html', wait_until='domcontentloaded'); time.sleep(6)
     pg.add_script_tag(url='https://justhodl.ai/jh-search-lib.js')
     r = pg.evaluate("""async (qs) => { const o = {cats: JHSearchLib.CATS}; for (const q of qs) { try { o[q] = (await JHSearchLib.search(q, {limit: 12})).rows; } catch (e) { o[q] = String(e); } } o.pop = {}; for (const c of o.cats) { try { o.pop[c[0]] = (await JHSearchLib.popular(c[0], 12)).map(x => [x.id, x.sym, x.name]); } catch (e) {} } return o; }""", Q)
     json.dump(r, open(OUT / 'search.json', 'w'))
