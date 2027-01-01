@@ -1181,6 +1181,9 @@ ADAPTERS["worldcurves"] = dict(series_doc_adapter("World yield curves (JustHodl)
 ADAPTERS["cryptovenues"] = dict(series_doc_adapter("Crypto exchanges (public market data)", "data/warm/crypto-venues/series.json.gz",
                                                    "Volume, open interest and funding summed over eleven exchanges each day, and Gate's daily record of "
                                                    "liquidations, open interest and long/short ratios for the largest coins."), need=60)
+ADAPTERS["cryptodesk"] = dict(series_doc_adapter("Crypto desk (JustHodl)", "data/warm/crypto-desk/series.json.gz",
+                                                 "The lines of the crypto pages: Bitcoin and stablecoin dominance, altseason, coins held on exchanges, fund flows, funding, option skew, Ether "
+                                                 "staking, fear and greed, miners' income, money in DeFi and cycle signals. Weekly before the last two years."), need=30)
 ADAPTERS["deribit"] = dict(series_doc_adapter("Deribit", "data/warm/deribit/series.json.gz",
                                               "Deribit's DVOL implied volatility indexes, daily close, high and low since 2021."), need=30)
 ADAPTERS["occ"] = dict(series_doc_adapter("OCC (Options Clearing Corporation)", "data/warm/occ/series.json.gz",

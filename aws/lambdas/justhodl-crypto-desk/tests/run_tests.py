@@ -53,6 +53,16 @@ class Desk(unittest.TestCase):
             self.assertIn(f, by["NEWC"]["fl"])
         self.assertEqual(by["BTC"].get("fl") or [], [])
 
+    def test_the_pages_lines_as_library_series(self):
+        import cd_series as SR
+        n = [i for _, _, i, _, _, _ in SR.L]
+        self.assertEqual(len(n), len(set(n)))
+        self.assertTrue(all(c in SR.CATS for *_, c in SR.L))
+        d = ["2026-01-%02d" % (i + 1) for i in range(31)]
+        o = SR.build({"dominance": {"series": {"btc": {"d": d, "v": [None] + [60.0] * 30}, "stable": {"d": d[:5], "v": [1] * 5}}}, "chains": {"share": {"Hyperliquid L1": {"d": d, "v": [2.0] * 31}}},
+                      "whales": {"keep": {"2026-01-01": [50, 40, 30, 1, 1]}}}, "x", "now")
+        self.assertEqual([(s["id"], len(s["obs"])) for s in o["series"]], [("dominance_btc", 30), ("tvl_share_hyperliquid_l1", 31)])   # too short or missing: left out, never made up
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -19,6 +19,7 @@ import time
 import urllib.request
 
 import cd_build as B
+import cd_series as SR
 import crypto_bank as K
 
 ENGINE, VERSION = "justhodl-crypto-desk", "1.0.0"
@@ -107,7 +108,10 @@ def run(event=None, context=None, log=print):
     if event.get("dry"):
         return {"desk": desk, "screener": scr, "fees": fees}
     size = [put(client, "data/crypto-desk.json", desk), put(client, "data/crypto-screener.json", scr), put(client, "data/crypto-fees.json", fees)]
-    return {"ok": True, "bytes": size, "seconds": round(time.time() - t0), "notes": notes, "silent": [t["href"] for t in tools if not t["now"]], "missing": miss}
+    lib = SR.build(D, "Worked out on JustHodl's crypto pages from open data: Coin Metrics, CoinMarketCap, DefiLlama, Farside, Deribit, Binance, Hyperliquid, Alternative.me, Bitview, mempool.space, Wikimedia", head["generated_at"])
+    body = gzip.compress(json.dumps(lib, separators=(",", ":"), allow_nan=False).encode(), 6)
+    client.put_object(Bucket=BUCKET, Key=SR.KEY, Body=body, ContentType="application/gzip")
+    return {"ok": True, "library": len(lib["series"]), "bytes": size, "seconds": round(time.time() - t0), "notes": notes, "silent": [t["href"] for t in tools if not t["now"]], "missing": miss}
 
 
 def lambda_handler(event, context):

@@ -116,6 +116,16 @@ class Markets(unittest.TestCase):
         d = B.yields_doc([p, dict(p, project="unknown-farm", apy=50.0), dict(p, tvlUsd=1e5), dict(p, outlier=True)], [{"date": t, "name": "X", "amount": 100, "returnedFunds": 40, "classification": "Key"}, {"date": t - 86400 * 800, "name": "Y", "amount": 7}], 4.1, "2026-12-31")
         self.assertEqual((d["n"], d["avg"], d["hacks"]["year"], d["hacks"]["year_back"], d["hacks"]["count"]), (1, 4.0, 100, 40, 1))
 
+    def test_the_days_option_trades(self):
+        import cm_options as O
+        now = datetime(2026, 12, 31, 14, tzinfo=timezone.utc)
+        t = lambda i, d, a, p, b=None, k=0: dict({"instrument_name": i, "direction": d, "amount": a, "price": p, "index_price": 50000, "trade_id": "%s%s%s" % (i, d, k), "iv": 50, "timestamp": 1}, **({"block_trade_id": b} if b else {}))   # noqa: E731
+        o = O.tape([t("BTC-8JAN27-60000-C", "buy", 100, .01, "B1"), t("BTC-8JAN27-60000-C", "buy", 100, .01, "B1", 1), t("BTC-8JAN27-40000-P", "sell", 10, .02), t("ODD", "buy", 1, 1)], 50000, now, {"2026-12-30": [1, 2, 3, 4]})
+        self.assertEqual((o["n"], o["cb"], o["ps"], o["block"]), (2, 100000, 10000, 91))   # one block in two fills is one trade
+        self.assertEqual((o["big"][0]["n"], o["big"][0]["days"], o["big"][0]["away"]), (200, 8, .2))
+        self.assertEqual(o["keep"]["2026-12-31"], [100000, 0, 0, 10000])
+        self.assertIsNone(O.tape([], 50000, now))
+
 
 if __name__ == "__main__":
     unittest.main()

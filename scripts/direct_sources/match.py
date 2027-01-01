@@ -132,7 +132,7 @@ EXTRA = {"claims:us": ("claims", "https://oui.doleta.gov/unemploy/wkclaims/repor
          "h10:broad": ("html_table", "https://www.federalreserve.gov/releases/h10/summary/jrxwtfbc_nm.htm", {}, None), "h10:advanced": ("html_table", "https://www.federalreserve.gov/releases/h10/summary/jrxwtfnc_nm.htm", {}, None),
          "h10:emerging": ("html_table", "https://www.federalreserve.gov/releases/h10/summary/jrxwtfoc_nm.htm", {}, None),
          "ust:hqmpar": ("book", "https://home.treasury.gov/system/files/226/hqm_qh_pars.xls", {}, None)}
-LIB_SKIP = {"fed-board", "bea", "census-us", "cftc", "finra", "te-mirror", "coinmetrics", "cmc", "cryptoquant", "cryptovenues", "bitview", "defillama", "deribit", "coinbase", "altsbtc", "occ", "sec-midas", "dtcc",
+LIB_SKIP = {"fed-board", "bea", "census-us", "cftc", "finra", "te-mirror", "coinmetrics", "cmc", "cryptoquant", "cryptovenues", "bitview", "cryptodesk", "defillama", "deribit", "coinbase", "altsbtc", "occ", "sec-midas", "dtcc",
             "taiwan-revenue", "ici-flows", "nasa", "embaskets"}
 
 

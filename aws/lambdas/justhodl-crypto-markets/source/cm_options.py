@@ -1,7 +1,7 @@
 """cm_options 1.0.0 - Bitcoin and ether options read from Deribit's public book: what traders expect, what a fall costs to insure, where the
 big bets sit, and whether dear or cheap options ever told you what the price did next (pure)."""
 import math
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 import crypto_study as S
 
@@ -191,3 +191,32 @@ def realized(ps, n=30):
             m = sum(w) / n
             out[i] = 100 * math.sqrt(sum((x - m) ** 2 for x in w) / (n - 1) * 365)
     return out
+
+
+def tape(trades, spot, now, keep=None, n=25):
+    """the last day's option trades: what buyers and sellers paid for calls and for puts, and the largest single trades. trades: Deribit's own rows"""
+    T, seen = {}, {"cb": 0.0, "cs": 0.0, "pb": 0.0, "ps": 0.0}
+    for x in trades:
+        p = str(x.get("instrument_name") or "").split("-")
+        try:
+            e = datetime.strptime(p[1], "%d%b%y").date()
+            k, amt = float(p[2].replace("d", ".")), float(x["amount"])
+            usd = amt * float(x["price"]) * float(x.get("index_price") or spot)
+        except (IndexError, KeyError, TypeError, ValueError):
+            continue
+        call, buy = p[3] == "C", x.get("direction") == "buy"
+        seen[("c" if call else "p") + ("b" if buy else "s")] += usd
+        b = x.get("block_trade_id")
+        i = (b, x["instrument_name"], buy) if b else (x.get("trade_id") or len(T), x["instrument_name"], buy)
+        q = T.setdefault(i, {"e": e.isoformat(), "k": k, "call": call, "buy": buy, "n": 0.0, "usd": 0.0, "iv": x.get("iv"), "block": bool(b), "t": x.get("timestamp")})
+        q["n"] += amt
+        q["usd"] += usd
+    if not T:
+        return None
+    big = sorted(T.values(), key=lambda q: -q["usd"])[:n]
+    for q in big:
+        q.update(n=round(q["n"], 1), usd=round(q["usd"]), size=round(q["n"] * spot), away=round(q["k"] / spot - 1, 3), days=(date.fromisoformat(q["e"]) - now.date()).days)
+    tot = sum(seen.values())
+    keep = dict(keep or {})
+    keep[now.date().isoformat()] = [round(seen[k]) for k in ("cb", "cs", "pb", "ps")]
+    return {"n": len(T), "usd": round(tot), "block": round(100 * sum(q["usd"] for q in T.values() if q["block"]) / tot) if tot else None, **{k: round(v) for k, v in seen.items()}, "big": big, "keep": {k: keep[k] for k in sorted(keep)[-1500:]}}

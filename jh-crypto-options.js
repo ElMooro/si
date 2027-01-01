@@ -30,6 +30,11 @@
     for (var i = 0; i < n - 1; i++) if (k[i][0] <= x.spot && x.spot < k[i + 1][0]) { var a = L + (i + .5 + (x.spot - k[i][0]) / (k[i + 1][0] - k[i][0])) * bw; s += "<line x1='" + a + "' x2='" + a + "' y1='" + (T - 6) + "' y2='" + (H - B) + "' stroke='#fff' stroke-dasharray='4 4'/><text class='o' x='" + a + "' y='" + (T - 12) + "' text-anchor='middle'>Now " + K.price(x.spot) + "</text>"; }
     el.className = "jc-ch"; el.innerHTML = s + "</svg>";
   }
+  /* bought calls and sold puts gain from a rise; bought puts and sold calls gain from a fall */
+  function tape(t, n) {
+    var up = t.cb + t.ps, dn = t.pb + t.cs, h = Math.round(100 * up / (up + dn));
+    return "<b>" + K.big(t.usd) + " changed hands in " + n + " options in a day: " + h + "% on trades that gain from a rise.</b><ul><li><b>Calls:</b> " + K.big(t.cb) + " bought, " + K.big(t.cs) + " sold.</li><li><b>Puts:</b> " + K.big(t.pb) + " bought, " + K.big(t.ps) + " sold.</li><li><b>Blocks:</b> " + t.block + "% was agreed in private. One day says little; our own record of this has only just begun.</li></ul>";
+  }
   function mount(win) {
     return K.page(win, "/data/crypto-options-desk.json", "data-cop-ready", function (j, $) {
       $("x-read").innerHTML = read(j); var b = j.coins.BTC, e = j.coins.ETH || {}, n = b.now || {};
@@ -39,6 +44,10 @@
         var x = cur = j.coins[c], q; cone($("x-cone"), x); strikes($("x-strikes"), x);
         var fresh = function (id) { q = $(id).cloneNode(false); $(id).replaceWith(q); return q; };
         K.table(fresh("x-exp"), [{ k: "e", h: "Until", l: 1, f: function (r) { return K.dt(r.e); } }, { k: "d", h: "Days", f: function (r) { return num(r.days, r.days < 5 ? 1 : 0); } }, { k: "m", h: "Expected<br>move", f: function (r) { return "±" + pct(r.move, r.move < .1 ? 1 : 0); } }, { k: "a", h: "From", f: function (r) { return K.price(x.spot * (1 - r.move)); } }, { k: "b", h: "To", f: function (r) { return K.price(x.spot * (1 + r.move)); } }, { k: "u", h: "Open bets", s: function (r) { return r.usd; }, f: function (r) { return big(r.usd); } }, { k: "p", h: "Puts for<br>each call", s: function (r) { return r.pc; }, f: function (r) { return num(r.pc, 2); } }, { k: "n", h: "Price where<br>options pay least", tip: "Often called max pain. The idea that the price drifts there is not proven", f: function (r) { return K.price(r.pain); } }, { k: "s", h: "Calls less<br>puts", tip: "Points of yearly swing; under zero, puts cost more", s: function (r) { return r.skew; }, f: function (r) { return r.skew == null ? "–" : sg(r.skew, 1); } }], x.expiries, { id: "x-exp-t" });
+        var t = x.tape; if (t) {
+          $("x-tape-r").innerHTML = tape(t, N[c]);
+          K.table(fresh("x-tape"), [{ k: "w", h: "Trade", l: 1, f: function (r) { return "<b>" + (r.buy ? "Bought" : "Sold") + (r.call ? " calls" : " puts") + "</b> <small>" + (r.block ? "block" : "") + "</small>"; } }, { k: "g", h: "Gains if", l: 1, f: function (r) { return (r.call === r.buy) ? "<span class='up'>" + (r.buy ? "it rises past" : "it stays over") + "</span>" : "<span class='dn'>" + (r.buy ? "it falls under" : "it stays under") + "</span>"; } }, { k: "k", h: "Price level", f: function (r) { return K.price(r.k); } }, { k: "a", h: "From today", f: function (r) { return pct(r.away, 0, true); } }, { k: "e", h: "Until", f: function (r) { return K.dt(r.e); } }, { k: "u", h: "Paid", s: function (r) { return r.usd; }, f: function (r) { return K.big(r.usd); } }, { k: "s", h: "On coins<br>worth", s: function (r) { return r.size; }, f: function (r) { return K.big(r.size); } }], t.big, { sort: "u", limit: 12, id: "x-tape-t" });
+        } else { $("x-tape-r").textContent = "The trades were not read today."; $("x-tape").innerHTML = ""; }
         K.table(fresh("x-ins"), [{ k: "e", h: "Insured until", l: 1, f: function (r) { return K.dt(r.e) + " <small>" + Math.round(r.days) + " days</small>"; } }, { k: "a", h: "A fall past<br>10%", f: function (r) { return pct(r.p10, 1); } }, { k: "b", h: "A fall past<br>20%", f: function (r) { return pct(r.p20, 1); } }, { k: "c", h: "A fall past<br>30%", f: function (r) { return pct(r.p30, 1); } }, { k: "x", h: "Chance it ends<br>20% lower", f: function (r) { return pct(r.dn20, 0); } }, { k: "y", h: "Chance it ends<br>20% higher", f: function (r) { return pct(r.up20, 0); } }, { k: "z", h: "Chance it ends<br>50% higher", f: function (r) { return pct(r.up50, 0); } }], x.insure, { id: "x-ins-t" });
         $("x-ins-r").textContent = "Example: with $1,000 of " + N[c] + ", covering any fall past 20% until " + K.dt(x.insure[0].e) + " costs about " + K.price(1000 * x.insure[0].p20) + ". These are fair prices; a real order pays a bit more. The chances are what option prices imply, not a forecast.";
         if (x.now) { $("x-vol-r").innerHTML = "<b>Options priced in more movement than came on " + pct(x.paid.share, 0) + " of days since 2021.</b> By " + num(x.paid.avg, 0) + " points of yearly swing on average: buying protection usually costs more than it returns. Now they price " + num(x.now.dvol, 0) + "% a year."; K.line($("x-vol"), { series: [{ id: "dvol", name: "Expected, from options", short: "expected", color: K.COL.btc, d: x.series.dvol.d, v: x.series.dvol.v }, { id: "real", name: "Real, last 30 days", short: "real", color: K.COL.grey, d: x.series.real.d, v: x.series.real.v }], year: true, zero: true, range: "3Y", fmt: function (v) { return Math.round(v) + "%"; } }); }
@@ -47,6 +56,6 @@
       });
     });
   }
-  var api = { mount: mount, read: read };
+  var api = { mount: mount, tape: tape, read: read };
   if (typeof module !== "undefined" && module.exports) module.exports = api; root.JHCryptoOptions = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -98,6 +98,24 @@ def hyper(coin, since, notes):
     return {d: 8 * sum(v) / len(v) for d, v in day.items() if len(v) >= 20}
 
 
+def day_trades(coin, now, notes, pages=14):
+    """Deribit's option trades of the last 24 hours, newest first, a thousand at a time"""
+    end = int(now.timestamp() * 1000)
+    start, out = end - 86400000, []
+    try:
+        for _ in range(pages):
+            r = ask("https://www.deribit.com/api/v2/public/get_last_trades_by_currency_and_time?currency=%s&kind=option&start_timestamp=%d&end_timestamp=%d&count=1000&sorting=desc" % (coin, start, end))["result"]
+            t = r.get("trades") or []
+            out += t
+            if not r.get("has_more") or not t:
+                break
+            end = t[-1]["timestamp"] - 1
+            time.sleep(.2)
+    except Exception as e:  # noqa: BLE001
+        notes.append("%s option trades: %d read, then %s" % (coin, len(out), str(e)[:60]))
+    return out
+
+
 def staking(D, supply_now, day, notes):
     """what the chain itself says today: Ether staked, waiting to get in and on its way out"""
     try:
@@ -162,7 +180,16 @@ def run(event=None, context=None, log=print):
                 if s["id"] == "dvol.%s.close" % c:
                     dv[c.upper()] = S.fill(s["obs"], days)
         books = {c: ((D[k] or {}).get("result")) for c, k in (("BTC", "obtc"), ("ETH", "oeth")) if D[k]}
-        return O.doc(days, books, px, dv, D["skews"], D["gex"], now)
+        d = O.doc(days, books, px, dv, D["skews"], D["gex"], now)
+        try:
+            was = load(client, "data/crypto-options-desk.json")["coins"]
+        except Exception:  # noqa: BLE001
+            was = {}
+        for c, x in d["coins"].items():
+            t = O.tape(day_trades(c, now, notes), x["spot"], now, ((was.get(c) or {}).get("tape") or {}).get("keep"))
+            if t:
+                x["tape"] = t
+        return d
 
     def funding():
         hist = {}

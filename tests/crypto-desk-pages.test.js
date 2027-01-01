@@ -89,3 +89,8 @@ test('big traders, exchanges, chains, stocks, buzz and the buying tools say what
   const g = (a, b) => ({ drip: { rows: [{ id: 'BTC', won: 72, low_d: -.09, low_l: -.15 }, { id: 'SPX', won: 84 }] }, gaps: { rate: { 7: { gap: 78, other: 70 }, 30: { gap: a, other: b }, 90: { gap: a, other: b } } } });
   assert.match(D.read(g(86, 85)), /72 of 100 starts in Bitcoin and 84 in the S&P 500.*no more than any nearby level/s); assert.match(D.read(g(95, 60)), /did pull the price/);
 });
+
+test('the option trades of the day: bought calls and sold puts lean on a rise', () => {
+  const O = require('../jh-crypto-options.js'); const h = O.tape({ usd: 1e8, cb: 4e7, cs: 1e7, pb: 2e7, ps: 3e7, block: 45 }, 'Bitcoin');
+  assert.match(h, /in a day: 70% on trades that gain from a rise.*bought, \$10\.?0?M sold.*45% was agreed in private/s);
+});
