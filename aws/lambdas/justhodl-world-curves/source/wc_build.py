@@ -2,9 +2,11 @@
 
 build(sources, fx, spx, recessions, now) -> (doc, history files, small charts, library).  Pure: no network, no clock of its own."""
 import bisect
+from datetime import date
 import wc_catalog as K
 import wc_core as C
 
+EPOCH = date(1970, 1, 1).toordinal()
 FRESH = 10                                 # an official daily yield newer than this many days needs no other publisher's tail
 STALE = {"D": 12, "W": 20, "M": 100, "E": 75}
 OLD_OK = "1996-12-31"
@@ -269,6 +271,51 @@ K_CURVE = {
     "IS": {t + "Y": ["isl:" + t] for t in K.ISLAND},
     "AU": {"2Y": ["rba:FCMYGBAG2D"], "3Y": ["rba:FCMYGBAG3D"], "5Y": ["rba:FCMYGBAG5D"], "10Y": ["rba:FCMYGBAG10D"]},
 }
+
+
+# more maturities than the lines above need, for whole curves on any date (compare-graphs.html)
+WHOLE = {
+    "US": {"3M": ["par:3M", "fred:DGS3MO", "fred:DTB3"], "6M": ["par:6M", "fred:DGS6MO"], "1Y": ["par:1Y", "fred:DGS1"], "2Y": ["par:2Y", "fred:DGS2"], "3Y": ["par:3Y", "fred:DGS3"], "5Y": ["par:5Y", "fred:DGS5"], "7Y": ["par:7Y", "fred:DGS7"],
+           "10Y": ["par:10Y", "fred:DGS10"], "20Y": ["par:20Y", "fred:DGS20"], "30Y": ["par:30Y", "fred:DGS30"]},
+    "DE": {t + "Y": ["buba:D%02d" % int(t), "buba:M%02d" % int(t)] for t in ("1", "2", "3", "5", "7", "10", "20", "30")},          # one curve for every maturity: the Bundesbank's own, monthly since 1972
+    "JP": {t + "Y": ["mofa:" + t] for t in ("1", "2", "3", "5", "7", "10", "20", "30")},
+    "CH": {t + "Y": ["snb:" + t] for t in ("2", "3", "5", "7", "10", "20", "30")},
+    "EA": {t: ["ecb:YC.AAA." + t.rstrip("Y")] for t in ("3M", "6M", "1Y", "2Y", "3Y", "5Y", "7Y", "10Y", "20Y", "30Y")},
+}
+
+
+def whole_curves(src, today):
+    """{country: {"from", "m": maturities, "d0", "gap", "v": {maturity: [yield or None for each day]}, "src"}}: every maturity a country
+    has, day by day, each joined from its publishers as the lines are; a country needs three maturities with a yield of the last weeks"""
+    out = {}
+    order = ["3M", "6M", "1Y", "2Y", "3Y", "5Y", "7Y", "10Y", "20Y", "30Y"]
+    for cc in K.NAMES:
+        got, who = {}, set()
+        for t in order:
+            own = WHOLE.get(cc, {}).get(t)
+            names = own or (K_CURVE.get(cc, {}).get(t, []) + [n for n in K.Y.get(cc + t, []) if n not in K_CURVE.get(cc, {}).get(t, [])])
+            official = [n for n in names if not n.startswith("tv:")]
+            clean = {n: C.misprints(C.pace(src.get(n) or []))[0] for n in official}
+            rs, used, _no = C.join([(n, clean[n]) for n in official], today=today)
+            late = not rs or rs[-1][2] != "D" or C.gap_days(rs[-1][0], today) > FRESH
+            tv = src.get("tv:%s-%s" % (cc.lower(), t.lower())) or []
+            if late and rs and tv and not own:
+                rs, more, _bad = C.tail(rs, "tv", tv, today)
+                used += [more] if more else []
+            elif not rs and tv:
+                rs, used = C.misprints(C.pace(tv))[0], [{"src": "tv:"}]
+            if rs:
+                got[t] = {x[0]: round(x[1], 3) for x in rs}
+                who |= {K.PUBLISHER[u["src"].split(":")[0]] for u in used}
+        fresh = [t for t, q in got.items() if C.gap_days(max(q), today) <= 45]
+        if len(fresh) < 3:
+            continue
+        days = sorted({d for t in got for d in got[t]})
+        n0 = date.fromisoformat(days[0]).toordinal() - EPOCH
+        nums = [date.fromisoformat(d).toordinal() - EPOCH for d in days]
+        m = [t for t in order if t in got]
+        out[cc] = {"cc": cc, "n": K.NAMES[cc], "from": days[0], "m": m, "d0": n0, "gap": [0] + [b - a for a, b in zip(nums, nums[1:])], "v": {t: [got[t].get(d) for d in days] for t in m}, "src": sorted(who)}
+    return out
 
 
 def taiwan(src, ten, today):

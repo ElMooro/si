@@ -56,6 +56,27 @@ def rows_are_clean_and_dated_by_kind():
 
 
 @test
+def whole_curves_join_every_maturity_and_keep_gaps_open():
+    src = {"par:%s" % t: days("2020-01-01", "2026-12-22", lambda d, k=k: 3 + k / 10.0) for k, t in enumerate(["3M", "2Y", "10Y"])}
+    src["fred:DGS10"] = days("2015-01-01", "2020-06-30", lambda d: 3.2)
+    src["buba:D10"] = days("2020-01-01", "2026-12-22", lambda d: 2.0)
+    w = B.whole_curves(src, TODAY)
+    assert list(w) == ["US"], list(w)                                 # one maturity is no curve
+    u = w["US"]
+    assert u["m"] == ["3M", "2Y", "10Y"] and u["from"] == "2015-01-01" and len(u["gap"]) == len(u["v"]["10Y"]) == len(u["v"]["3M"])
+    assert u["v"]["3M"][0] is None and u["v"]["10Y"][0] == 3.2 and u["v"]["10Y"][-1] == 3.2 and u["v"]["2Y"][-1] == 3.1
+    assert u["d0"] + sum(u["gap"]) == date(2026, 12, 22).toordinal() - date(1970, 1, 1).toordinal()
+
+
+@test
+def japans_ministry_is_read_with_every_maturity():
+    old = b"Interest Rate,,,(Unit : %)\r\nDate,1Y,2Y,10Y\r\n1974/9/24,10.327,9.362,-\r\n2026/11/30,0.9,1.1,1.9\r\n"
+    now = b"Interest Rate (December, 2026),,,(Unit : %)\r\nDate,1Y,2Y,10Y\r\n2026/12/1,0.95,1.15,1.95\r\n"
+    q = R.mof(old, now)
+    assert q["1"][0] == ["1974-09-24", 10.327, "D"] and q["10"] == [["2026-11-30", 1.9, "D"], ["2026-12-01", 1.95, "D"]]
+
+
+@test
 def a_running_month_has_no_average_and_few_days_make_none():
     rs = days("2026-10-01", "2026-12-22", lambda d: 2.0)
     m = C.monthly(rs, "M", TODAY)
@@ -256,7 +277,7 @@ def the_other_files():
     assert R.bde(b'"C","X"\n"FRECUENCIA","DIARIA"\n"02 ENE 1996","9.5"\n')["X"] == [["1996-01-02", 9.5, "D"]]
     assert R.bundesbank("x\n1997-08-07;5,61;\n1997-08-08;.;\n", "D") == [["1997-08-07", 5.61, "D"]]
     assert R.oecd("REF_AREA,FREQ,MEASURE,TIME_PERIOD,OBS_VALUE\nITA,M,IRLT,1996-01,10.4\nITA,A,IRLT,1996,9\n") == {("ITA", "IRLT"): [["1996-01-15", 10.4, "M"]]}
-    assert R.snb('"Date";"D0";"D1";"Value"\n"1996-01-08";"CHF";"10J";"3.7"\n"1996-01-08";"CHF";"5J";"3"\n') == {"10": [["1996-01-08", 3.7, "D"]]}
+    assert R.snb('"Date";"D0";"D1";"Value"\n"1996-01-08";"CHF";"10J";"3.7"\n"1996-01-08";"CHF";"5J";"3"\n') == {"10": [["1996-01-08", 3.7, "D"]], "5": [["1996-01-08", 3.0, "D"]]}
     assert R.boc('"x"\n"date","BD.CDN.10YR.DQ.YLD","BD.CDN.LONG.DQ.YLD"\n"2001-01-02","5.3","5.5"\n') == {"10": [["2001-01-02", 5.3, "D"]], "30": [["2001-01-02", 5.5, "D"]]}
     assert R.hkma([{"end_of_day": "1996-10-31", "efn_10y": 7.1, "efb_91d": 5.0, "efn_15y": None}, {"end_of_day": "2018-11-09", "closing_ref_rate_10y**": 2.457}]) == {"10y": [["1996-10-31", 7.1, "D"]], "91d": [["1996-10-31", 5.0, "D"]], "g10y": [["2018-11-09", 2.457, "D"]]}
     assert R.imf('<Series A="1" COUNTRY="KOR" ><Obs TIME_PERIOD="1996-M01" OBS_VALUE="10.0" D="O"/></Series><Series COUNTRY="AGO" ></Series>', {"KOR"}) == {"KOR": [["1996-01-15", 10.0, "M"]]}

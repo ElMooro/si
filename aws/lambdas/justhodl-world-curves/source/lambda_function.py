@@ -37,10 +37,12 @@ import wc_catalog as K
 import wc_core as C
 import wc_read as R
 
-ENGINE, VERSION = "justhodl-world-curves", "1.1.0"
+ENGINE, VERSION = "justhodl-world-curves", "1.2.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC, SPARK, LIB = "data/world-curves.json", "data/world-curves/spark.json", "data/warm/world-curves/series.json.gz"
 HIST = "data/world-curves/h/%s.json"
+WHOLE = "data/world-curves/y/%s.json"                              # a country's yields of every maturity, day by day (compare-graphs.html)
+MOF = "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/"
 BANK = "world-curves-bank/v1/"
 PAR = "data/warm/treasury-par/curve.json.gz"
 NAT = "data/warm/natstats/%s/series.json.gz"
@@ -53,7 +55,7 @@ GILT_ALL, GILT_NOW, OIS_ALL = ("data/warm/boe-full/curves/" + x for x in ("glcno
 OECD = "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_FINMARK,4.0/.M.IRLT+IR3TIB+IRSTCI.PA.....?format=csvfile&dimensionAtObservation=AllDimensions"
 BUBA = "https://api.statistiken.bundesbank.de/rest/data/BBSIS/%s.I.ZST.ZI.EUR.S1311.B.A604.R%sXX.R.A.A._Z._Z.A?format=csv"
 BDE = "https://www.bde.es/webbe/es/estadisticas/compartido/datos/csv/%s.csv"
-ECB_YC = "https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_%s.SV_C_YM.SR_2Y+SR_10Y?format=csvdata&detail=dataonly"
+ECB_YC = "https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_%s.SV_C_YM.%s?format=csvdata&detail=dataonly"
 ECB_FM = "https://data-api.ecb.europa.eu/service/data/FM/M.U2.EUR.4F.BB.U2_2Y+U2_10Y.YLD?format=csvdata&detail=dataonly"
 ECB_IRS = "https://data-api.ecb.europa.eu/service/data/IRS/M.GR.L.L40.CI.0000.EUR.N.Z?format=csvdata&detail=dataonly"
 SNB = "https://data.snb.ch/api/cube/rendeiduebd/data/csv/en"
@@ -213,7 +215,7 @@ class Inputs:
         def buba():
             out = {}
             for f in "DM":
-                for y in ("01", "02", "05", "10", "30"):
+                for y in ("01", "02", "03", "05", "07", "10", "20", "30"):
                     out[f + y] = R.bundesbank(http(BUBA % (f, y)), "D" if f == "D" else "E")
             return out
 
@@ -226,8 +228,8 @@ class Inputs:
 
         def ecb():
             out = {}
-            for tag, n in (("A", "AAA"), ("C", "ALL")):
-                for k, v in R.ecb(http(ECB_YC % tag, 90), "D").items():
+            for tag, n, ask in (("A", "AAA", "+".join("SR_" + t for t in TENORS)), ("C", "ALL", "SR_2Y+SR_10Y")):
+                for k, v in R.ecb(http(ECB_YC % (tag, ask), 150), "D").items():
                     out["YC.%s.%s" % (n, k.rsplit("SR_", 1)[1].rstrip("Y"))] = v
             out.update(R.ecb(http(ECB_FM), "M"))
             out.update(R.ecb(http(ECB_IRS), "M"))
@@ -246,11 +248,11 @@ class Inputs:
             return {k: v for k, v in R.hkma(recs).items() if k in ("91d", "2y")}
 
         jobs = {"oecd": ("oecd:", lambda: {"%s:%s" % k: v for k, v in R.oecd(http(OECD, 150)).items() if k[0] in set(K.ISO.values())}, 0, lambda v: len(v) > 80),
-                "bundesbank": ("buba:", buba, 0, lambda v: len(v) == 10 and all(v.values())), "banco_de_espana": ("bde:", tables, 0, lambda v: len(v) >= 20), "ecb": ("ecb:", ecb, 0, lambda v: len(v) >= 6),
+                "bundesbank": ("buba:", buba, 0, lambda v: len(v) == 16 and all(v.values())), "banco_de_espana": ("bde:", tables, 0, lambda v: len(v) >= 20), "ecb": ("ecb:", ecb, 0, lambda v: len(v) >= 6),
                 "snb": ("snb:", lambda: R.snb(http(SNB)), 3, lambda v: len(v.get("10") or []) > 5000), "bank_of_canada": ("boc:", bank_of_canada, 0, lambda v: len(v) == 4),
                 "statistics_canada": ("sc:", lambda: R.statcan(http(STATCAN, 150), {"v80691322", "v80691326", "v80691327"}), 36500, lambda v: len(v) == 3),
                 "iceland": ("isl:", lambda: R.sedlabanki(http(ICELAND, 120), K.ISLAND), 0, lambda v: len(v) == len(K.ISLAND) and len(v["2"]) > 1500),
-                "hkma": ("hk:", hong_kong, 3, lambda v: len(v.get("2y") or []) > 3000), "imf": ("imf:", lambda: R.imf(http(IMF, 90, headers={"User-Agent": "JustHodl/1.0", "Accept": "application/xml"}), {"KOR", "MYS"}), 6, lambda v: len(v) == 2)}
+                "ministry_of_finance": ("mofa:", lambda: R.mof(http(MOF + "historical/jgbcme_all.csv", 90), http(MOF + "jgbcme.csv", 40)), 0, lambda v: len(v.get("10") or []) > 9000), "hkma": ("hk:", hong_kong, 3, lambda v: len(v.get("2y") or []) > 3000), "imf": ("imf:", lambda: R.imf(http(IMF, 90, headers={"User-Agent": "JustHodl/1.0", "Accept": "application/xml"}), {"KOR", "MYS"}), 6, lambda v: len(v) == 2)}
         with ThreadPoolExecutor(5) as pool:
             got = {n: pool.submit(self.kept, n, j[1], j[2], j[3]) for n, j in jobs.items()}
             for n, f in got.items():
@@ -258,7 +260,7 @@ class Inputs:
 
     def fred(self):
         """what only FRED keeps: US yields before 1990, recession months, older exchange rates"""
-        ids = ["DGS3MO", "DGS1", "DGS2", "DGS5", "DGS10", "DGS30", "DTB3", "USREC"] + [x for x, _s in K.FX.values() if not x.startswith("bis:")]
+        ids = ["DGS3MO", "DGS1", "DGS2", "DGS5", "DGS10", "DGS30", "DTB3", "DGS6MO", "DGS3", "DGS7", "DGS20", "USREC"] + [x for x, _s in K.FX.values() if not x.startswith("bis:")]
         key = {}
 
         def one(i):
@@ -270,7 +272,7 @@ class Inputs:
             early = i.startswith("DGS") or i == "DTB3"
             out[i] = self.kept("fred/" + i, lambda i=i: one(i), 30 if early else 0, lambda v: len(v) > 300) or []
             time.sleep(0.15)
-        for i in ids[:7]:
+        for i in ids[:11]:
             rs = C.rows(out[i], "D")
             self.src["fred:" + i] = R.bill_as_bond(rs) if i == "DTB3" else rs
         return out
@@ -355,13 +357,16 @@ def run(event, now, log=print):
     log("built %d lines at %.0f s; notes %s %s" % (len(hist), time.time() - t0, q.notes, doc["build_notes"]))
     if missing:
         raise RuntimeError("no figure for %s" % missing)           # the last good page stays
+    whole = B.whole_curves(q.src, now.date().isoformat())
+    doc["whole"] = [[c, w["from"], w["m"]] for c, w in whole.items()]
     doc.update(engine=ENGINE, version=VERSION, notes=q.notes, bands=rec, sources=SOURCES)
-    out = {"ok": True, "as_of": doc["as_of"], "count": doc["count"], "read": doc["read"], "late": doc["late"], "stale": [x["id"] for x in doc["lines"] if x["stale"]], "must_stale": stale, "notes": q.notes, "build_notes": doc["build_notes"]}
+    out = {"ok": True, "as_of": doc["as_of"], "count": doc["count"], "read": doc["read"], "late": doc["late"], "stale": [x["id"] for x in doc["lines"] if x["stale"]], "must_stale": stale, "notes": q.notes, "build_notes": doc["build_notes"], "whole": {c: [w["from"], len(w["gap"]), "/".join(w["m"])] for c, w in whole.items()}}
     if (event or {}).get("dry"):
         return dict(out, dry=True, seconds=round(time.time() - t0, 1))
     with ThreadPoolExecutor(16) as pool:                           # the charts' files first, the page's document last
         size = sum(pool.map(lambda k: put_json(s3, HIST % k, hist[k], age=1800), hist))
-    sizes = {"h": size, "spark": put_json(s3, SPARK, spark, age=1800), "lib": put_json(s3, LIB, lib, encoded=False), "doc": put_json(s3, DOC, doc)}
+        size2 = sum(pool.map(lambda k: put_json(s3, WHOLE % k, whole[k], age=1800), whole))
+    sizes = {"h": size, "whole": size2, "spark": put_json(s3, SPARK, spark, age=1800), "lib": put_json(s3, LIB, lib, encoded=False), "doc": put_json(s3, DOC, doc)}
     log("wrote %s in %.0f s" % (sizes, time.time() - t0))
     return dict(out, bytes=sizes, seconds=round(time.time() - t0, 1))
 

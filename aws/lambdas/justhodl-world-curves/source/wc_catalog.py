@@ -17,7 +17,7 @@ ISO = {"US": "USA", "DE": "DEU", "FR": "FRA", "IT": "ITA", "ES": "ESP", "PT": "P
 PUBLISHER = {"par": "US Treasury", "fred": "FRED (US Treasury constant maturity)", "buba": "Deutsche Bundesbank", "riks": "Sveriges Riksbank", "bde": "Banco de España", "oecd": "OECD",
              "ecb": "European Central Bank", "boe": "Bank of England", "mof": "Japan Ministry of Finance", "sc": "Statistics Canada", "boc": "Bank of Canada", "rba": "Reserve Bank of Australia",
              "snb": "Swiss National Bank", "hk": "Hong Kong Monetary Authority", "sg": "Singapore Department of Statistics", "za": "South African Reserve Bank",
-             "te": "Trading Economics (daily history kept in the warehouse)", "imf": "International Monetary Fund", "tv": "TradingView daily close",
+             "mofa": "Japan Ministry of Finance", "te": "Trading Economics (daily history kept in the warehouse)", "imf": "International Monetary Fund", "tv": "TradingView daily close",
              "twcb": "Central Bank of the Republic of China (Taiwan)", "twcl": "TradingView daily close", "isl": "Central Bank of Iceland"}
 
 BDE3 = {"FR": "D_1NBBP303", "IT": "D_1NBBP309", "PT": "D_1NBBP316", "IE": "D_1NBBP305", "NL": "D_1NBBP310", "BE": "D_1NBBP307", "AT": "D_1NBBP315", "FI": "D_1NBBP314",

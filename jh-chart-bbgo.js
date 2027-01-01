@@ -1106,6 +1106,15 @@
     }
   } catch (e) {}
 
+  /* TradingView's tools beside the chart, an icon each, comparing graphs first (Khalid, 2027-01-01): jh-chart-tools.js */
+  try {
+    if (!window.JHChartTools && document.getElementById("rrail") && !document.querySelector("script[src*='jh-chart-tools.js']")) {
+      var ct = document.createElement("script");
+      ct.src = "/jh-chart-tools.js?v=20270101a"; ct.defer = true;
+      (document.head || document.documentElement).appendChild(ct);
+    }
+  } catch (e) {}
+
   /* the names he gives his tickers and lists stand on every page GO is on: jh-names.js (Khalid, 2026-12-28) */
   try {
     if (!window.JHNames && !document.querySelector("script[src*='jh-names.js']")) {

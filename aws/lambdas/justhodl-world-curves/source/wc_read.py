@@ -167,9 +167,25 @@ def snb(raw):
     text = raw.decode("utf-8-sig") if isinstance(raw, bytes) else raw
     out = {}
     for r in csv.reader(io.StringIO(text), delimiter=";"):
-        if len(r) == 4 and r[1] == "CHF" and r[2] in ("2J", "10J") and num(r[3]) is not None:
+        if len(r) == 4 and r[1] == "CHF" and re.match(r"^\d+J$", r[2]) and num(r[3]) is not None:
             out.setdefault(r[2][:-1], []).append((r[0], num(r[3])))
     return {k: C.rows(q, "D") for k, q in out.items()}
+
+
+def mof(*books):
+    """{years: rows} of Japan's Ministry of Finance: every maturity since September 1974, then the running month"""
+    out = {}
+    for raw in books:
+        head = None
+        for r in csv.reader(io.StringIO(raw.decode("shift_jis", "replace") if isinstance(raw, bytes) else raw)):
+            if r and r[0].strip() == "Date":
+                head = [x.strip().rstrip("Y") for x in r]
+            elif head and r and re.match(r"^\d{4}/\d{1,2}/\d{1,2}$", r[0].strip()):
+                day = "%04d-%02d-%02d" % tuple(int(x) for x in r[0].strip().split("/"))
+                for y, v in zip(head[1:], r[1:]):
+                    if num(v) is not None:
+                        out.setdefault(y, {})[day] = num(v)
+    return {y: C.rows(list(q.items()), "D") for y, q in out.items()}
 
 
 def boc(raw):
