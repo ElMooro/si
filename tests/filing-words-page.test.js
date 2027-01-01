@@ -43,7 +43,14 @@ test('who uses it escapes names and links tickers to the symbol page; search goe
   assert.equal(K.secPage(' '), null);
 });
 
+test('earnings calls table: shares, change and who said it, linked', () => {
+  const d = Object.assign({}, DOC, { calls: { quarters: ['2025Q3', '2025Q4'], n: [480, 490], through: '2025Q4', left: 12, rows: { recession: { now: 20, yago: 10, chg: 10, series: [10, 20], top: [['NVDA', 4], ['A<b>', 2]] } } } });
+  const h = K.callsHtml(d);
+  assert.match(h, /490 S&amp;P 500 calls read for 2025 Q4/); assert.match(h, /12 older calls/); assert.match(h, /symbol.html\?s=NVDA/); assert.ok(!h.includes('A<b>')); assert.match(h, /class='dn'>\+10.0/);
+  assert.match(K.callsHtml(DOC), /still being read/);
+});
+
 test('page, engine tag, credit and GO codes', () => {
-  assert.ok(PAGE.includes('justhodl-filing-words') && PAGE.includes('/jh-filing-words.js') && PAGE.includes('id="fw-search"') && PAGE.includes('EDGAR full-text search'));
+  assert.ok(PAGE.includes('justhodl-filing-words') && PAGE.includes('/jh-filing-words.js') && PAGE.includes('id="fw-search"') && PAGE.includes('id="fw-calls"') && PAGE.includes('EDGAR full-text search'));
   assert.match(GO, /id: "WORDS"[^}]*href: "\/filing-words.html"/); assert.match(GO, /id: "FSRCH"[^}]*#s-search"/);
 });

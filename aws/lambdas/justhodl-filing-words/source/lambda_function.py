@@ -26,10 +26,17 @@ import urllib.parse
 import urllib.request
 
 import fw_build as B
+import fw_calls as C
 from edgar import USER_AGENT
 
+try:  # every request to FMP through the one guarded door: a refusal holds the fleet, use is counted by endpoint
+    import fmp_guard
+    fmp_guard.install()
+except Exception:  # noqa: BLE001 - the guard never blocks the engine
+    fmp_guard = None
+
 ENGINE = "justhodl-filing-words"
-VERSION = "1.0.2"
+VERSION = "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/filing-words.json"
 STATE = "data/filing-words/_state.json"
@@ -39,8 +46,15 @@ SHILLER = "https://raw.githubusercontent.com/datasets/s-and-p-500/main/data/data
 FTS = "https://efts.sec.gov/LATEST/search-index"
 FORMS = "10-K,10-Q,8-K"
 WORKERS = 6
-BUDGET = 800
+BUDGET = 780
 GAP = 0.13                 # at most about 7.5 requests a second to the SEC, under its fair-access limit of ten
+CALLS = "filing-words-bank/v1/calls.json.gz"
+SP500 = "data/sp500.json"
+FMP = "https://financialmodelingprep.com/stable/"
+CALL_WORKERS = 3
+CALLS_CAP = 1_500_000_000      # bytes for the whole first fill: about 0.6 GB expected; past this the engine stops asking and says so
+RUN_CAP = 700_000_000          # bytes in one run
+DATES_EVERY = 7                # a company's list of calls is read again once a week
 CREDIT = ("Source: U.S. Securities and Exchange Commission, EDGAR full-text search (forms 10-K, 10-Q and 8-K with their exhibits). "
           "S&P 500: Robert Shiller's monthly data (datasets/s-and-p-500, PDDL) and month-end closes. Counted and tested by JustHodl.")
 SOURCE = [{"name": "SEC EDGAR full-text search", "url": "https://efts.sec.gov/LATEST/search-index"}]
@@ -135,6 +149,126 @@ def month_closes(rows):
     return {k: v[1] for k, v in sorted(out.items())}
 
 
+def fmp_key():
+    from managed_secret import managed_secret
+    return managed_secret(("FMP_KEY", "FMP_API_KEY"), ("/justhodl/fmp/api-key",))
+
+
+def fmp(path, key, **q):
+    """(answer, bytes read); raises on a refusal"""
+    url = FMP + path + "?" + urllib.parse.urlencode(dict(q, apikey=key))
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "JustHodl research (personal use)"}), timeout=40) as r:
+        raw = r.read()
+    return json.loads(raw or b"null"), len(raw)
+
+
+def members(client):
+    sp = get_json(client, SP500) or {}
+    mem = sp.get("members") or []
+    out = set()
+    for m in (mem.keys() if isinstance(mem, dict) else mem):
+        t = (m.get("ticker") or m.get("symbol")) if isinstance(m, dict) else (m[0] if isinstance(m, list) and m else m)
+        if t:
+            out.add(str(t).upper().replace(".", "-"))
+    return sorted(out)
+
+
+def calls_part(client, t0, budget, event, log):
+    """The S&P 500's earnings calls since 2022: the list of each company's calls once a week, every new call once; only the counts of
+    the 22 words are kept. Stops at the first refusal, or when the fill uses far more than expected."""
+    bank = get_json(client, CALLS) or {}
+    seen, dates, tried = bank.get("seen") or {}, bank.get("dates") or {}, bank.get("tried") or {}
+    used, days = int(bank.get("bytes") or 0), bank.get("days") or {}
+    mem = members(client)
+    today = datetime.now(timezone.utc).date()
+    day = today.isoformat()
+    stop, run_bytes, asked = None, 0, 0
+    if len(mem) < 400:
+        return {"stop": "S&P 500 list not readable (%d names)" % len(mem)}, None
+    try:
+        key = fmp_key()
+    except Exception as e:  # noqa: BLE001
+        return {"stop": "no FMP key (%s)" % type(e).__name__}, None
+    pats = {t[0]: C.pattern(t[2]) for t in B.TERMS}
+    lock = threading.Lock()
+
+    def over():
+        return time.time() - t0 > budget or stop is not None
+
+    def ask_dates(sym):
+        nonlocal run_bytes, asked, stop
+        if over():
+            return
+        try:
+            d, nb = fmp("earning-call-transcript-dates", key, symbol=sym)
+        except Exception as e:  # noqa: BLE001
+            if "429" in str(e) or "402" in str(e) or "403" in str(e):
+                stop = "FMP refused (%s)" % str(e)[:60]
+            return
+        with lock:
+            run_bytes += nb
+            asked += 1
+            lst = [[int(x["fiscalYear"]), int(x["quarter"]), str(x.get("date") or "")[:10]] for x in (d or []) if isinstance(x, dict) and x.get("fiscalYear") and x.get("quarter")]
+            dates[sym] = {"at": day, "l": [x for x in lst if x[2] >= C.FIRST_DAY]}
+
+    def ask_call(job):
+        nonlocal run_bytes, asked, stop
+        sym, y, q, dd = job
+        if over() or used + run_bytes > CALLS_CAP or run_bytes > RUN_CAP:
+            return
+        k = "%dQ%d" % (y, q)
+        try:
+            d, nb = fmp("earning-call-transcript", key, symbol=sym, year=y, quarter=q)
+        except Exception as e:  # noqa: BLE001
+            if "429" in str(e) or "402" in str(e) or "403" in str(e):
+                stop = "FMP refused (%s)" % str(e)[:60]
+            else:
+                with lock:
+                    tried[sym + "|" + k] = day
+            return
+        text = (d[0].get("content") if isinstance(d, list) and d and isinstance(d[0], dict) else None) or ""
+        with lock:
+            run_bytes += nb
+            asked += 1
+            if len(text) > 2000:
+                seen.setdefault(sym, {})[k] = {"d": str((d[0].get("date") or dd))[:10], "h": C.count(text, pats)}
+                tried.pop(sym + "|" + k, None)
+            else:
+                tried[sym + "|" + k] = day          # not out yet: tried again after three days
+
+    stale = [s for s in mem if (dates.get(s) or {}).get("at", "") < (today.fromordinal(today.toordinal() - DATES_EVERY)).isoformat()]
+    with ThreadPoolExecutor(CALL_WORKERS) as ex:
+        list(ex.map(ask_dates, stale))
+    back3 = today.fromordinal(today.toordinal() - 3).isoformat()
+    jobs = []
+    for s in mem:
+        for y, q, dd in (dates.get(s) or {}).get("l") or []:
+            k = "%dQ%d" % (y, q)
+            if k in (seen.get(s) or {}) or dd > day or tried.get(s + "|" + k, "") > back3:
+                continue
+            jobs.append((s, y, q, dd))
+    jobs.sort(key=lambda j: j[3], reverse=True)                 # newest calls first
+    limit = int(event.get("calls_limit") or 0)
+    if limit:
+        jobs = jobs[:limit]
+    with ThreadPoolExecutor(CALL_WORKERS) as ex:
+        list(ex.map(ask_call, jobs))
+    used += run_bytes
+    days[day] = int(days.get(day, 0)) + run_bytes
+    days = dict(sorted(days.items())[-60:])
+    left = sum(1 for s in mem for y, q, dd in (dates.get(s) or {}).get("l") or [] if "%dQ%d" % (y, q) not in (seen.get(s) or {}) and dd <= day)
+    if used > CALLS_CAP and left:
+        stop = stop or "stopped: the fill used %.2f GB, well over the 0.6 GB expected" % (used / 1e9)
+    info = {"asked": asked, "run_mb": round(run_bytes / 1e6, 1), "used_gb": round(used / 1e9, 3), "left": left, "calls": sum(len(v) for v in seen.values()),
+            "companies": len(seen), "stop": stop}
+    log("calls: %s" % json.dumps(info))
+    if not event.get("dry"):
+        put_json(client, CALLS, {"seen": seen, "dates": dates, "tried": tried, "bytes": used, "days": days, "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}, max_age=60)
+    doc = C.build(seen, mem, B.TERMS, today)
+    doc.update({"read_calls": info["calls"], "left": left, "stop": stop, "used_gb": info["used_gb"]})
+    return info, doc
+
+
 def run(event=None, context=None, log=print):
     event = event or {}
     t0 = time.time()
@@ -188,19 +322,32 @@ def run(event=None, context=None, log=print):
         return {"ok": True, "filling": True, "asked": asked, "left": left, "errors": errors[:5]}
     doc = B.build(counts, extra, shiller(), month_closes(get_json(client, SPX)), now.date())
     doc["filling"] = left
-    stamp = hashlib.sha256(json.dumps([doc["through"], doc["series"], [r["companies"] for r in doc["rows"]], left, VERSION]).encode()).hexdigest()[:16]
+    calls_info = None
+    if not event.get("no_calls"):
+        try:
+            calls_info, calls_doc = calls_part(client, t0, BUDGET + 20, event, log)
+            if calls_doc:
+                doc["calls"] = calls_doc
+        except Exception as e:  # noqa: BLE001 - the filings half is published whatever happens to the calls half
+            calls_info = {"stop": "calls part failed: %s" % str(e)[:120]}
+            log(calls_info["stop"])
+        if calls_info and not doc.get("calls"):
+            old_doc = get_json(client, DOC) or {}
+            if old_doc.get("calls"):
+                doc["calls"] = old_doc["calls"]
+    stamp = hashlib.sha256(json.dumps([doc["through"], doc["series"], [r["companies"] for r in doc["rows"]], left, doc.get("calls"), VERSION]).encode()).hexdigest()[:16]
     old = get_json(client, STATE) or {}
     if event.get("dry"):
-        return {"dry": True, "read": doc["read"], "left": left, "rows": [{k: r[k] for k in ("id", "now", "yoy", "rank", "test")} for r in doc["rows"]]}
+        return {"dry": True, "read": doc["read"], "left": left, "calls": calls_info, "rows": [{k: r[k] for k in ("id", "now", "yoy", "rank", "test")} for r in doc["rows"]]}
     if old.get("stamp") == stamp and not event.get("force"):
         log("nothing new")
-        return {"ok": True, "unchanged": True, "left": left}
+        return {"ok": True, "unchanged": True, "left": left, "calls": calls_info}
     generated = now.isoformat(timespec="seconds")
     doc.update({"engine": ENGINE, "version": VERSION, "generated_at": generated, "source": SOURCE, "credit": CREDIT, "errors": errors[:10],
                 "note": "Counts are filings (a 10-K, 10-Q or 8-K with its exhibits) that hold the word or phrase at least once, from SEC EDGAR full-text search by filing date; the share is per 1,000 filings that month carrying the usual forward-looking line. The running month is left out until it ends."})
     size = put_json(client, DOC, doc, max_age=1800)
     state = {"engine": ENGINE, "version": VERSION, "at": generated, "stamp": stamp, "doc_bytes": size, "through": doc["through"], "left": left,
-             "asked": asked, "elapsed_seconds": round(time.time() - t0, 1)}
+             "asked": asked, "calls": calls_info, "elapsed_seconds": round(time.time() - t0, 1)}
     put_json(client, STATE, state, gz=False, max_age=300)
     log("wrote %d bytes; %s" % (size, doc["read"]))
     return dict(state, ok=True)

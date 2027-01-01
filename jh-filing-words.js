@@ -1,4 +1,4 @@
-/* jh-filing-words.js 1.0.0 - Filing word trends page (filing-words.html): how often US public companies bring up 22 words and phrases
+/* jh-filing-words.js 1.1.0 - Filing word trends page (filing-words.html): how often US public companies bring up 22 words and phrases
    (recession, layoffs, tariffs, supply chain, material weakness, artificial intelligence ...) in their 10-K, 10-Q and 8-K filings, month by
    month since 2001, up to three words on one chart beside the S&P 500, who uses each word most, a search of every filing and a test.
    Reads /data/filing-words.json from justhodl-filing-words. 2027-01-01. jh-reskin-skip */
@@ -98,6 +98,34 @@
     return h + "</tbody></table></div></div>";
   }
 
+  function qs(q) { return q ? q.slice(0, 4) + " Q" + q.slice(5) : "–"; }
+  function callsHtml(doc) {
+    var c = doc.calls;
+    if (!c || !c.quarters || !c.quarters.length) return "<p class='mut'>The S&amp;P 500's earnings calls are still being read.</p>";
+    var last = c.n[c.n.length - 1] || 0;
+    var h = "<p class='fw-note'>" + last + " S&amp;P 500 calls read for " + esc(qs(c.through)) + " (calls held in that calendar quarter)" + (c.left ? "; " + c.left + " older calls still to read" : "") + (c.stop ? "; " + esc(c.stop) : "") + ". Counted apart from filings.</p>";
+    h += "<table class='fw-t' data-jh-own-order='1' data-jh-nosort='1' data-jhx-off='1'><thead><tr><th class='l'>Word or phrase</th><th>Share of calls</th><th>A year before</th><th>Change, points</th><th class='l'>Since 2022</th><th class='l'>Said most by</th></tr></thead><tbody>";
+    (doc.groups || []).forEach(function (g) {
+      h += "<tr class='grp'><th colspan='6' class='l'>" + esc(g) + "</th></tr>";
+      (doc.rows || []).filter(function (r) { return r.group === g; }).forEach(function (r) {
+        var x = (c.rows || {})[r.id] || {}, ch = x.chg;
+        var cc = ch == null ? "mut" : (r.kind === "warn" ? (ch > 0 ? "dn" : "up") : r.kind === "good" ? (ch > 0 ? "up" : "dn") : "mut");
+        var sp = (x.series || []).map(function (v) { return v; });
+        h += "<tr data-fwc='" + esc(r.id) + "'><th class='l'>" + esc(r.name) + "</th><td>" + (x.now == null ? "–" : f(x.now) + "%") + "</td><td>" + (x.yago == null ? "–" : f(x.yago) + "%") + "</td><td><span class='" + cc + "'>" + (ch == null ? "–" : (ch > 0 ? "+" : "") + f(ch)) + "</span></td><td class='l'>" + sparkRaw(sp, 90, 20) + "</td><td class='l fw-names'>" +
+          (x.top || []).slice(0, 5).map(function (t) { return "<a href='/symbol.html?s=" + encodeURIComponent(t[0]) + "'>" + esc(t[0]) + "</a><span class='mut'>×" + t[1] + "</span>"; }).join(" ") + "</td></tr>";
+      });
+    });
+    return h + "</tbody></table>";
+  }
+  function sparkRaw(v, w, h) {
+    var pts = [], hi = -Infinity, lo = Infinity;
+    v.forEach(function (x) { if (x != null) { hi = Math.max(hi, x); lo = Math.min(lo, x); } });
+    if (!isFinite(hi)) return "";
+    if (hi === lo) { hi = lo + 1; }
+    v.forEach(function (x, i) { if (x != null) pts.push((v.length < 2 ? 0 : i / (v.length - 1) * w).toFixed(1) + "," + (h - 1 - (x - lo) / (hi - lo) * (h - 2)).toFixed(1)); });
+    return "<svg width='" + w + "' height='" + h + "' viewBox='0 0 " + w + " " + h + "' style='vertical-align:middle'><polyline fill='none' stroke='#ff9f43' stroke-width='1.2' points='" + pts.join(" ") + "'/></svg>";
+  }
+
   function testHtml(doc) {
     var h = "<table class='fw-t' data-jh-own-order='1' data-jh-nosort='1' data-jhx-off='1'><thead><tr><th class='l'>Word</th><th>Rising months 2001-10</th><th>Fell 10%, rising / other</th><th>12-month move, rising / other</th><th>Rising months since 2011</th><th>Fell 10%, rising / other</th><th>12-month move, rising / other</th><th class='l'>Verdict</th></tr></thead><tbody>";
     (doc.rows || []).forEach(function (r) {
@@ -158,6 +186,7 @@
       $("fw-read").textContent = j.read || "";
       $("fw-tiles").innerHTML = tiles(j);
       $("fw-test").innerHTML = testHtml(j);
+      if ($("fw-calls")) $("fw-calls").innerHTML = callsHtml(j);
       $("fw-credit").textContent = j.credit || "";
       draw();
       d.body.setAttribute("data-fw-ready", "1");
@@ -167,7 +196,7 @@
     });
   }
 
-  var api = { mount: mount, tableHtml: tableHtml, chartSvg: chartSvg, whoHtml: whoHtml, testHtml: testHtml, tiles: tiles, secPage: secPage, roll: roll };
+  var api = { mount: mount, callsHtml: callsHtml, tableHtml: tableHtml, chartSvg: chartSvg, whoHtml: whoHtml, testHtml: testHtml, tiles: tiles, secPage: secPage, roll: roll };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.JHFilingWords = api;
 })(typeof window !== "undefined" ? window : this);

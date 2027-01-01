@@ -18,13 +18,13 @@ def text(*parts):
 
 def test_engine_tests_pass():
     run = subprocess.run([sys.executable, os.path.join(ENGINE, 'tests', 'run_tests.py')], capture_output=True, text=True, timeout=120)
-    assert run.returncode == 0 and 'ok 2 tests' in run.stdout, run.stdout[-600:] + run.stderr[-600:]
+    assert run.returncode == 0 and 'ok 3 tests' in run.stdout, run.stdout[-600:] + run.stderr[-600:]
 
 
 def test_it_reads_only_public_sources_and_starts_nothing():
     src = text('aws', 'lambdas', 'justhodl-filing-words', 'source', 'lambda_function.py')
-    pure = text('aws', 'lambdas', 'justhodl-filing-words', 'source', 'fw_build.py')
-    assert {u.rstrip('.') for u in re.findall(r'https://[a-z0-9.\-]+', src)} <= {'https://efts.sec.gov', 'https://raw.githubusercontent.com'} and 'from edgar import USER_AGENT' in src
+    pure = text('aws', 'lambdas', 'justhodl-filing-words', 'source', 'fw_build.py') + text('aws', 'lambdas', 'justhodl-filing-words', 'source', 'fw_calls.py')
+    assert {u.rstrip('.') for u in re.findall(r'https://[a-z0-9.\-]+', src)} <= {'https://efts.sec.gov', 'https://raw.githubusercontent.com', 'https://financialmodelingprep.com'} and 'fmp_guard.install()' in src and 'from edgar import USER_AGENT' in src
     for word in ('urllib', 'boto3', 'os.environ', 'requests', 'random', 'datetime.now'):
         assert word not in pure, word
     for word in ('lambda_client', '.invoke(', 'put_events', 'sqs', 'sns', 'anthropic', 'openai', 'log_signal'):

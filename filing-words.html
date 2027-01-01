@@ -27,6 +27,7 @@ a{color:var(--acc)}#fw-status{font-family:var(--mono);font-size:11.5px;color:var
 #fw-key{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--tx2);margin:2px 0 6px}#fw-key i{display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle}
 .fw-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media (max-width:860px){.fw-two{grid-template-columns:1fr}}
 .fw-bar{display:grid;grid-template-columns:170px 1fr 60px;gap:8px;align-items:center;font:12.5px var(--mono);padding:3px 0}.fw-bar .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fw-names a{margin-right:2px}.fw-names .mut{margin-right:8px;font-size:11px}
 .fw-bar .bk{background:#11141a;border-radius:4px;height:12px;overflow:hidden}.fw-bar .bk i{display:block;height:100%;background:#4da3ff}.fw-bar .vl{text-align:right}
 #fw-search{display:flex;gap:8px;max-width:640px;margin:6px 0}#fw-search input{flex:1;background:var(--bg1);border:1px solid var(--line);border-radius:8px;color:var(--tx);padding:8px 10px;font-size:14px}
 #fw-search button{background:#12304f;border:1px solid #1f4d7a;color:#e8ebf1;border-radius:8px;padding:8px 14px;font-size:13px;cursor:pointer}
@@ -50,29 +51,35 @@ a{color:var(--acc)}#fw-status{font-family:var(--mono);font-size:11.5px;color:var
   <div id="fw-chart"></div>
 </section>
 
-<section id="s-who" data-jh-sec="3">
+<section id="s-calls" data-jh-sec="3">
+  <h2>On earnings calls <span>the same words in the S&amp;P 500's earnings calls since 2022: share of calls that said each one in the latest quarter, against a year before, and who said it most</span></h2>
+  <div class="fw-scroll" id="fw-calls"></div>
+</section>
+
+<section id="s-who" data-jh-sec="4">
   <h2>Who is saying it <span>the latest whole month, for the last word you picked</span></h2>
   <div id="fw-who"></div>
 </section>
 
-<section id="s-search" data-jh-sec="4">
+<section id="s-search" data-jh-sec="5">
   <h2>Search every filing <span>any word or phrase across every 10-K, 10-Q and 8-K since 2001, in the SEC's own full-text search</span></h2>
   <form id="fw-search"><input id="fw-q" type="search" placeholder="e.g. price increases, GLP-1, reshoring" aria-label="Word or phrase to search in SEC filings" autocomplete="off"><button type="submit">Search the SEC</button></form>
   <p class="fw-note">Opens the SEC's EDGAR full-text search in a new window, with the 10-K, 10-Q and 8-K forms picked. Words of more than one word are searched as a phrase.</p>
 </section>
 
-<section id="s-test" data-jh-sec="5">
+<section id="s-test" data-jh-sec="6">
   <h2>Did a rising word come before S&amp;P 500 moves? <span>months when a word's three-month share was up 25% or more on a year, against the rest: how often the S&amp;P 500 fell 10% within a year, and its average move over the year</span></h2>
   <div class="fw-scroll" id="fw-test"></div>
 </section>
 
-<section id="s-method" data-jh-sec="6"><h2>Method and sources</h2>
+<section id="s-method" data-jh-sec="7"><h2>Method and sources</h2>
   <p class="fw-note">Each count is the number of filings (a 10-K, 10-Q or 8-K with its exhibits) that hold the word or phrase at least once, by filing date, from SEC EDGAR full-text search, which starts in 2001. The share is per 1,000 filings that month carrying "forward-looking statements", so busy filing months don't read as more worry, and charts use three months together. The running month is left out until it ends. The industry and company lists are the ones the SEC's search ranks first for the latest whole month. The test looks at 2001-2010 and at 2011 onward apart; a word counts as a signal only when it worked in both.</p>
+  <p class="fw-note">Earnings calls: the transcripts of S&amp;P 500 companies' calls since 2022 (Financial Modeling Prep, for personal use), read once each; only how often each word was said is kept, never the words of a call. Calls are counted apart from filings, so the filing line since 2001 doesn't change when they join.</p>
   <p class="fw-note" id="fw-credit">Source: U.S. Securities and Exchange Commission, EDGAR full-text search.</p>
 </section>
 </div>
 <div id="fw-tip" hidden></div>
-<script src="/jh-filing-words.js?v=20270101"></script>
+<script src="/jh-filing-words.js?v=20270101b"></script>
 <script>JHFilingWords.mount(window);</script>
 <script src="/jh-nav-drawer.js" defer></script>
 <script src="/sidebar.js" defer></script>
