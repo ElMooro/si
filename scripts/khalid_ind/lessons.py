@@ -76,7 +76,8 @@ def signs(B, M):
 
 
 # ---- the crowd: the same lessons read across every stock at once ---------------------------------------------------------------
-CROWD = {"lead": "last quarter's leaders now 15 percent or more under their high", "fail": "breakouts of the last two months back under where they started", "sell": "stocks whose volume goes to down days"}
+CROWD = {"lead": "last quarter's leaders now 15 percent or more under their high", "fail": "breakouts of the last two months back under where they started", "sell": "stocks whose volume goes to down days",
+         "hi": "stocks at a one-year high", "lo": "stocks at a one-year low"}
 
 
 def crowd(B, ok):
@@ -89,6 +90,8 @@ def crowd(B, ok):
         Z["lead"] = (lead & (off < .85)).astype(float), lead.astype(float)
         uv = mean(np.where(c > lag(c, 1), v, 0), 40) / mean(v, 40)
         Z["sell"] = (ok & (uv <= .42)).astype(float), ok.astype(float)
+        Z["hi"] = (ok & (c >= top(c, 252))).astype(float), ok.astype(float)
+        Z["lo"] = (ok & (c <= low(c, 252))).astype(float), ok.astype(float)
         hi = lag(top(h, 252), 1)
         RH, RL = lag(top(h, 40), 3), lag(low(l, 40), 3)
         w = RH / RL - 1
