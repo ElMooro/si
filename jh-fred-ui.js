@@ -929,7 +929,7 @@
     if (!PRO && !D.querySelector("script[src*='jh-chart-indyoy']")) { var iy = D.createElement("script"); iy.src = "/jh-chart-indyoy.js?v=202701013"; (D.head || D.documentElement).appendChild(iy);
       var it = D.createElement("script"); it.src = "/jh-chart-indturn.js?v=3"; (D.head || D.documentElement).appendChild(it); } /* 2027-01-01: early turns on those windows */
     /* 2027-01-01: each classic indicator's own record since 1996 in the list and behind its "?", and a Source that works (jh-chart-ind-record.js) */
-    if (!PRO && !D.querySelector("script[src*='jh-chart-ind-record']")) { var ir = D.createElement("script"); ir.src = "/jh-chart-ind-record.js?v=1"; (D.head || D.documentElement).appendChild(ir); }
+    if (!PRO && !D.querySelector("script[src*='jh-chart-ind-record']")) { var ir = D.createElement("script"); ir.src = "/jh-chart-ind-record.js?v=2"; (D.head || D.documentElement).appendChild(ir); }
     var ok = PRO ? proChart() : mainChart();
     if (ok) started = true;
     return ok;

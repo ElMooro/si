@@ -1,4 +1,4 @@
-/* jh-chart-ind-record.js 1.0.0 (2027-01-01) jh-reskin-skip (signal colours are meaning, not theme)
+/* jh-chart-ind-record.js 1.0.1 (2027-01-01) jh-reskin-skip (signal colours are meaning, not theme)
    Every classic indicator shows what happened after its own textbook signals. Khalid: "Test them first and give them a score";
    2027-01-01 17:00 UTC: "review all the indicators and see if you can improve any".
 
@@ -77,7 +77,7 @@
     var c=chip(id); if(c){ b.appendChild(add("span","margin-left:8px;padding:1px 7px;border-radius:9px;border:1px solid "+c[1]+";color:"+c[1]+";font-weight:600;letter-spacing:0",c[0])); }
     var cav=hb.querySelector(".caveat"); hb.insertBefore(b,cav); hb.insertBefore(q,cav);
   }
-  function inList(){ var L=D.getElementById("indlist"); if(!L) return; if(!D.getElementById("jhrec-css")){ var st=D.createElement("style"); st.id="jhrec-css"; st.textContent="#inddlg .qhelp{display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1}"; (D.head||D.documentElement).appendChild(st); } L.querySelectorAll("[data-add]").forEach(function(row){ if(row.querySelector(".jhrec")) return; var c=chip(row.getAttribute("data-add")), at=row.querySelector(".qhelp"); if(!c||!at) return; var e=add("span","flex:none;margin-left:auto;padding:0 7px;border-radius:9px;border:1px solid "+c[1]+";color:"+c[1]+";font:600 10px/16px IBM Plex Sans,sans-serif;white-space:nowrap",c[0]); e.className="jhrec"; e.title="Track record since 1996: press ? for the figures"; at.parentNode.insertBefore(e,at); }); }
+  function inList(){ var L=D.getElementById("indlist"); if(!L) return; if(!D.getElementById("jhrec-css")){ var st=D.createElement("style"); st.id="jhrec-css"; st.textContent="#inddlg .irow .qhelp{display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1}"; (D.head||D.documentElement).appendChild(st); } L.querySelectorAll("[data-add]").forEach(function(row){ if(row.querySelector(".jhrec")) return; var c=chip(row.getAttribute("data-add")), at=row.querySelector(".qhelp"); if(!c||!at) return; var e=add("span","flex:none;margin-left:auto;padding:0 7px;border-radius:9px;border:1px solid "+c[1]+";color:"+c[1]+";font:600 10px/16px IBM Plex Sans,sans-serif;white-space:nowrap",c[0]); e.className="jhrec"; e.title="Track record since 1996: press ? for the figures"; at.parentNode.insertBefore(e,at); }); }
   function inSet(item,osc){
     var box=D.getElementById("indset"), pick=item.src||"close"; if(!box) return;
     function fix(){

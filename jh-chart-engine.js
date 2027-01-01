@@ -445,7 +445,7 @@
   /* big numbers on a window's axis in T, B, M or K: written out (1,698,954,390,000.00) they made the axis so wide that the newest bars stood 40 pixels left of the same day on the price chart */
   function shortNumber(v){ var a=Math.abs(v), k=a>=1e12?[1e12,"T"]:a>=1e9?[1e9,"B"]:a>=1e6?[1e6,"M"]:a>=1e3?[1e3,"K"]:null; if(!k) return a>=100||a===0?v.toFixed(0):v.toFixed(2); a=v/k[0]; return a.toFixed(Math.abs(a)>=100?1:2)+k[1]; }
   function shortNumbers(list,pts){
-    var top=0; (pts||[]).forEach(function(p){ var a=p&&Math.abs(p.value); if(a>top) top=a; }); if(!(top>=1e5)) return;
+    var top=0, see=function(p){ var a=p&&Math.abs(p.value); if(a>top) top=a; }; (pts||[]).forEach(see); if(!(pts&&pts.length)) list.forEach(function(s){ try{ s.data().forEach(see); }catch(e){} }); if(!(top>=1e5)) return;
     list.forEach(function(s){ try{ s.applyOptions({priceFormat:{type:"custom",minMove:1,formatter:shortNumber}}); }catch(e){} });
   }
   /* a daily measure put on the bars of the chart (the windows slide with the price chart by bar number, so a line that started years earlier or had weekends ran months behind it): the
