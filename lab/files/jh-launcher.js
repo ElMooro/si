@@ -59,12 +59,12 @@
 
   /* one short line under each name, and the day it is from. Each says only what its document says. */
   var SAY = {
-    best: function (d) { var n = (d.picks || []).map(function (p) { return p.t; }); return [(d.held || {}).position === "cash" ? "Waiting in cash, " + n.length + " names ready" : n.length ? n.slice(0, 4).join(", ") : "No pick today", d.as_of]; },
-    risk: function (d) { var c = d.call; return ["Risk " + c.state + " since " + day(c.since) + ", " + c.on + " of " + c.of + " on", d.as_of]; },
-    hot: function (d) { var t = d.hot.themes[0], s = d.hot.stocks[0]; return [t.name + ", " + s.t, d.as_of]; },
+    best: function (d) { var n = (d.picks || []).map(function (p) { return p.t; }); return [(d.market || {}).action === "wait" ? "Don't buy yet, " + n.length + " names ready" : n.length ? n.slice(0, 4).join(", ") : "No pick today", d.as_of]; },
+    risk: function (d) { var c = d.call; return [(c.state === "on" ? "On" : "Off") + " since " + day(c.since) + ", " + c.on + " of " + c.of + " metrics on", d.as_of]; },
+    hot: function (d) { var t = d.hot.themes[0], s = d.hot.stocks[0]; return [t.name + " and " + s.t + " lead", d.as_of]; },
     map: function (d) { var b = d.breadth; return [pct(b.mcap_weighted_chg, 2) + ", " + b.advancers + " up, " + b.decliners + " down", (d.live && d.live.session) || d.as_of_session]; },
     compare: function (d) { return [["S&P 500"].concat(lines(d).slice(1).map(function (l) { return l.t; })).join(", "), d.as_of]; },
-    screen: function (d) { var r = strongest(d); return ["Strongest: " + r.slice(0, 3).map(function (x) { return x.t; }).join(", "), (d.live && d.live.session) || d.as_of_session]; },
+    screen: function (d) { var r = strongest(d); return ["3-month leaders: " + r.slice(0, 3).map(function (x) { return x.t; }).join(", "), (d.live && d.live.session) || d.as_of_session]; },
     flows: function (d) { var w = d.flows.etfs.w; return [w.in[0].t + " " + cash(w.in[0].flow) + ", " + w.out[0].t + " " + cash(w.out[0].flow), d.flows.as_of]; },
     crypto: function (d) { var b = d.big[0]; return [b.n + " $" + Math.round(b.p).toLocaleString("en-US") + ", " + pct(100 * b.d1), d.as_of]; },
     yields: function (d) { var c = d.curve, at = function (k) { return c.now[c.k.indexOf(k)]; }; return ["2-year " + at("2Y").toFixed(2) + "%, 10-year " + at("10Y").toFixed(2) + "%", d.d]; },
@@ -72,7 +72,7 @@
     cal: function (d) { var n = events(d.weeks, d.now)[0]; return [n ? n.name + ", " + when(n.at) : "No big release left this week", null]; },
     news: function (d) { var t = (d.top_tickers || [])[0]; return [t ? t.ticker + " leads with " + t.n + " headlines" : (d.news || []).length + " headlines", String(d.generated_at || "").slice(0, 10)]; }
   };
-  function strongest(d) { return d.tiles.filter(function (t) { return ok(t.rs); }).sort(function (a, b) { return b.rs - a.rs; }); }
+  function strongest(d) { return d.tiles.filter(function (t) { return ok(t.m3); }).sort(function (a, b) { return b.m3 - a.m3; }); }
   /* S&P 500 and the two picks furthest from each other over the same days, each from 0 */
   function lines(d) {
     var n = (d.benchmark.spark || []).length, L = [{ t: "S&P 500", v: d.benchmark.spark || [] }].concat((d.picks || []).filter(function (p) { return p.spark && p.spark.length === n; }).map(function (p) { return { t: p.t, v: p.spark }; }));
@@ -118,7 +118,7 @@
     hot: function (c, w, h, d) {
       var R = rows(h, 8), half = w / 2, sc = function (x) { return Math.max(0.05, (x - 50) / 50); };
       d.hot.themes.slice(0, R.n).forEach(function (r, i) { var y = R.y(i); bar(c, 10, y - 9, (half - 46) * sc(r.heat), 18, "rgba(255," + Math.round(190 - 120 * sc(r.heat)) + ",50,.62)"); c.font = "600 12px " + F; word(c, fit(c, r.name, half - 56), 16, y, 12, "#fff"); });
-      d.hot.stocks.slice(0, R.n).forEach(function (r, i) { var y = R.y(i); word(c, r.t, half + 44, y, 13.5, TX, "left", 700); word(c, pct(r.w), w - 12, y, 13, sign(r.w), "right"); });
+      d.hot.stocks.slice(0, R.n).forEach(function (r, i) { var y = R.y(i); if (w < 240) { word(c, r.t, w - 10, y, 12.5, sign(r.w), "right", 700); return; } word(c, r.t, half + 44, y, 13.5, TX, "left", 700); word(c, pct(r.w), w - 12, y, 13, sign(r.w), "right"); });
     },
     map: function (c, w, h, d) {
       var by = {}; d.tiles.forEach(function (t) { if (t.mc > 0) (by[t.s] = by[t.s] || { s: 0, l: [] }).l.push({ s: t.mc, o: t }); });
@@ -139,7 +139,7 @@
     },
     screen: function (c, w, h, d) {
       var R = rows(h, 8), r = strongest(d).slice(0, R.n), at = [0.44, 0.63, 0.82, 1].map(function (a) { return a * (w - 12); });
-      r.forEach(function (t, i) { var y = R.y(i); if (i % 2) { c.fillStyle = "rgba(255,255,255,.035)"; c.fillRect(0, y - 12, w, 24); } word(c, t.t, 14, y, 13.5, TX, "left", 700); [t.c, t.m1, t.m3, t.y1].forEach(function (v, k) { word(c, pct(v, Math.abs(v) >= 100 ? 0 : 1), at[k], y, 12, sign(v), "right"); }); });
+      r.forEach(function (t, i) { var y = R.y(i); if (i % 2) { c.fillStyle = "rgba(255,255,255,.035)"; c.fillRect(0, y - 12, w, 24); } word(c, t.t, 14, y, 13.5, TX, "left", 700); [t.c, t.m1, t.m3, t.y1].forEach(function (v, k) { if (w < 240 && k < 2) return; word(c, pct(v, Math.abs(v) >= 100 ? 0 : 1), at[k], y, 12, sign(v), "right"); }); });
     },
     flows: function (c, w, h, d) {
       var R = rows(h, 8), f = d.flows.etfs.w, m = Math.max(Math.abs(f.in[0].flow), Math.abs(f.out[0].flow)), mid = w / 2, L = mid - 56;
@@ -200,7 +200,7 @@
     function show(k) {
       return get(k).then(function (d) {
         if (k.data === d) return; k.data = d; var a = doc.getElementById("lz-" + k.id), s = SAY[k.id](d); paint(k);
-        a.querySelector("small").textContent = s[0]; var t = a.querySelector("time"); t.textContent = day(s[1]); if (s[1]) { t.dateTime = s[1]; t.className = Date.now() - Date.parse(s[1] + "T21:00:00Z") > 5 * 864e5 ? "old" : ""; }
+        a.querySelector("small").innerHTML = s[0].split(", ").map(function (x) { return x.length < 25 ? "<span>" + esc(x) + "</span>" : esc(x); }).join(", "); var t = a.querySelector("time"); t.textContent = day(s[1]); if (s[1]) { t.dateTime = s[1]; t.className = Date.now() - Date.parse(s[1] + "T21:00:00Z") > 5 * 864e5 ? "old" : ""; }
         a.setAttribute("aria-label", k.name + ". " + s[0] + (s[1] ? ", " + day(s[1]) : "")); a.classList.add("on"); k.bad = false;
       }).catch(function (e) { k.bad = true; if (!k.data) doc.getElementById("lz-" + k.id).querySelector("small").textContent = "No preview right now, the page opens"; if (win.console) win.console.warn("launcher", k.id, e && e.message); });
     }
