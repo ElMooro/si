@@ -926,7 +926,7 @@
   function start() {
     if (started) return; css();
     /* 2026-12-21: change from a year ago and % on a year in every indicator window of the main chart (jh-chart-indyoy.js) */
-    if (!PRO && !D.querySelector("script[src*='jh-chart-indyoy']")) { var iy = D.createElement("script"); iy.src = "/jh-chart-indyoy.js?v=202701012"; (D.head || D.documentElement).appendChild(iy);
+    if (!PRO && !D.querySelector("script[src*='jh-chart-indyoy']")) { var iy = D.createElement("script"); iy.src = "/jh-chart-indyoy.js?v=202701013"; (D.head || D.documentElement).appendChild(iy);
       var it = D.createElement("script"); it.src = "/jh-chart-indturn.js?v=3"; (D.head || D.documentElement).appendChild(it); } /* 2027-01-01: early turns on those windows */
     var ok = PRO ? proChart() : mainChart();
     if (ok) started = true;
