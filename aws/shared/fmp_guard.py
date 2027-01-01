@@ -44,6 +44,8 @@ KEPT = []
 
 # ---------------------------------------------------------------- the marker ------------------------------------------
 def _client():
+    if _st["s3"] is None and not (os.environ.get("AWS_LAMBDA_FUNCTION_NAME") or os.environ.get("FMP_GUARD_MARKER") == "1"):
+        _st["s3"] = False                  # only an engine reads the fleet's marker: a test on a runner with keys must not
     if _st["s3"] is None:
         try:
             import boto3

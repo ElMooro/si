@@ -36,7 +36,7 @@ The plan's data is finite (150 GB per 30 days for the whole account, spent on 20
   * a price history the bank holds up to an earlier session is not downloaded again: only the days since (a week of
     overlap) are asked for and put on the banked rows (`tail`). Every shared close must agree, else the whole history is;
   * while FMP refuses the account (fmp_guard.held) the banks answer with the last rows they hold, whatever their age
-    (`last_good`, header X-JH-As-Of), quotes with the last close and its own stamp. What they do not hold is the 429.
+    (`last_good`, header X-JH-As-Of), quotes with the last close, stamped with its own session. What they do not hold is the 429.
 Counters: STATS = {"hits", "misses", "stale", "unshaped", "passthrough", "errors", "bypassed"}; print_stats() logs one line.
 """
 from __future__ import annotations

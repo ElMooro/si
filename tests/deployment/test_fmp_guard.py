@@ -49,6 +49,7 @@ def scenario():
     import fmp_bankfirst
     import fmp_guard
     from datetime import datetime, timedelta, timezone
+    assert fmp_guard._client() is None                          # outside an engine the real marker is never read
     s3, asked, mode = S3(), [], {"refuse": False, "rows": None}
     fmp_guard._st["s3"] = fmp_bank._S3 = s3
 
