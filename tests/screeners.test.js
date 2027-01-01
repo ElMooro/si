@@ -29,3 +29,8 @@ test('the screens he saves follow his account', () => {
     assert.ok(nav.includes(`${k}: "${key}"`)); const src = read(file); assert.ok(src.includes(`KEY = '${key}'`)); assert.match(src, /ts: Date\.now\(\), list:/); assert.match(src, /__jhUserSync\.push/);
   }
 });
+
+test('a fund whose yield is one large one-time payout stays out of the income list', () => {
+  const fs = require('node:fs'), src = fs.readFileSync(require('node:path').join(__dirname, '..', 'jh-fund-screener.js'), 'utf8'), f = new Function('big', 'return ' + /id: 'income'.*?f: (function \(r\) \{.*?\}) \}/.exec(src)[1])(() => true), r = { lev: 0, pays: 4, yld: 9, r1: 5 };
+  assert.equal(f({ ...r, one: 30 }), true); assert.equal(f({ ...r, one: 88 }), false); assert.equal(f({ ...r, pays: 12, one: 9 }), true); assert.equal(f({ ...r, pays: 13, one: 40 }), false); assert.equal(f(r), true);
+});

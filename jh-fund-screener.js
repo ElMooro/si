@@ -20,7 +20,7 @@
     { id: 'best-year', n: 'Best year', s: 'r1', c: 'perf', w: 'Without leveraged funds, over $100M.', f: function (r) { return !r.lev && big(r); } },
     { id: 'best-five', n: 'Best five years', s: 'r5', c: 'div', w: 'Return a year with dividends, without leveraged funds, over $100M.', f: function (r) { return !r.lev && big(r) && r.r5 != null; } },
     { id: 'steady', n: 'Steady growers', s: 'r5', c: 'risk', w: 'More than 5% a year over five years and never down more than 20% on the way.', f: function (r) { return !r.lev && big(r) && r.r5 > 5 && r.dd5 > -20; } },
-    { id: 'income', n: 'Income', s: 'yld', c: 'div', w: 'Paid at least four times, yields 4% to 20% and made money over the year, over $100M. A high payout is not a high return.', f: function (r) { return !r.lev && big(r) && r.pays >= 4 && r.yld >= 4 && r.yld <= 20 && r.r1 > 0; } },
+    { id: 'income', n: 'Income', s: 'yld', c: 'div', w: 'Paid at least four times, yields 4% to 20% without leaning on a one-time payout, and made money over the year, over $100M. A high payout is not a high return.', f: function (r) { return !r.lev && big(r) && r.pays >= 4 && r.yld >= 4 && r.yld <= 20 && r.r1 > 0 && !(r.one * r.pays > 250); } },
     { id: 'money-in', n: 'Money coming in', s: 'w1f', c: 'flow', f: function (r) { return r.w1f > 0; } },
     { id: 'money-out', n: 'Money leaving', s: 'w1f', dir: 1, c: 'flow', f: function (r) { return r.w1f < 0; } },
     { id: 'cheap', n: 'Low cost', s: 'aum', c: 'over', w: '0.10% a year or less, over $1B.', f: function (r) { return r.fee != null && r.fee <= 0.1 && big(r, 1e9); } },

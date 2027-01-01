@@ -162,6 +162,7 @@ def measure(rows, now, market, pays=None, nav=None, nav_day=None, geared=False):
     year = [x for d, x in pays if d > back(now, 365)]
     out["yld"] = 100 * sum(year) / last if year and days[0] <= back(now, 350) else None
     out["pays"] = len(year)
+    out["one"] = 100 * max(year) / sum(year) if year and sum(year) > 0 else None       # the largest payout's share of the year: a one-time payout stands out
     daily = [c[j] / c[j - 1] - 1 for j in range(max(cut, n - YEAR) + 1, n + 1)]
     out["vol"] = 100 * sd(daily) * sqrt(YEAR) if len(daily) >= 60 else None
     out["beta"] = beta(weekly(days[cut:], c[cut:]), market)
@@ -182,8 +183,8 @@ def measure(rows, now, market, pays=None, nav=None, nav_day=None, geared=False):
     return out
 
 
-COLS = ("px", "d1", "w1", "m1", "m3", "m6", "ytd", "y1", "y3", "y5", "r1", "r3", "r5", "yld", "pays", "vol", "beta", "dd1", "dd5", "rv", "vch", "adv", "rsi", "s50", "s200", "hi", "prem")
-DIGITS = {"px": 4, "beta": 2, "rv": 2, "prem": 2, "adv": 0, "pays": 0, "vch": 0, "rsi": 1}
+COLS = ("px", "d1", "w1", "m1", "m3", "m6", "ytd", "y1", "y3", "y5", "r1", "r3", "r5", "yld", "pays", "vol", "beta", "dd1", "dd5", "rv", "vch", "adv", "rsi", "s50", "s200", "hi", "prem", "one")
+DIGITS = {"px": 4, "beta": 2, "rv": 2, "prem": 2, "adv": 0, "pays": 0, "one": 0, "vch": 0, "rsi": 1}
 
 
 def line(m):

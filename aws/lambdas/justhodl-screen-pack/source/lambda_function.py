@@ -20,7 +20,7 @@ from zoneinfo import ZoneInfo
 
 import sk_core as C
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 EOD = "data/warm/polygon-full/eod/"
 DAYS, WEEKS = 520, 280

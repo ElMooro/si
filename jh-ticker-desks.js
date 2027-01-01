@@ -5,6 +5,8 @@
   window.__jhTickerDesks = true;
   var page = (location.pathname.split("/").pop() || "").toLowerCase();
   if (page === "inventory-drawdown.html") return;
+  /* tool pages take ?s= from the chart: the headlines or the comparison is all they should show (2027-01-01) */
+  if (/^(news-flow|compare-graphs|macro-maps|market-calendar|fund-screener|indicator-screener)(\.html)?$/.test(page)) return;
   var q = "";
   try {
     var p = new URLSearchParams(location.search);

@@ -73,7 +73,8 @@ class Core(unittest.TestCase):
         m = C.measure(flat, "2026-12-31", self.mk, [("2026-03-02", .5), ("2026-09-01", .5), ("2027-02-01", 9)])
         self.assertAlmostEqual(m["yld"], 2, 6)
         self.assertAlmostEqual(m["r1"], 100 * (1.01 ** 2 - 1), 6)
-        self.assertEqual((m["y1"], m["pays"]), (0, 2))
+        self.assertEqual((m["y1"], m["pays"], m["one"]), (0, 2, 50))
+        self.assertEqual(C.measure(flat, "2026-12-31", self.mk, [("2026-03-02", .1), ("2026-09-01", .9)])["one"], 90)
 
     def test_a_missed_split_leaves_the_figures_behind_it_blank(self):
         r = [(d, *(4 * [20.0 if i >= 1300 else 2.0]), 1e6) for i, d in enumerate(self.days)]
