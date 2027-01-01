@@ -68,7 +68,16 @@ def main():
         rep.log("work kept: %s; next: %s videos, pause %s, reads %d lists; to listen to: %d" % ({a: b for a, b in w.items() if a not in ("id", "pc")}, (q.get("next") or {}).get("n"), (q.get("next") or {}).get("pause"), len((q.get("next") or {}).get("read") or []), len((q.get("todo") or {}).get("ear") or [])))
         rep.log("sound check at work: %s %s, %s, heard %s of %s s" % (w.get("stage"), w.get("why"), ago(w.get("at")), w.get("heard"), w.get("length")))
         rep.log("videos in his brain: %s, single links waiting: %d %s" % (q.get("total", len(V)), len(q.get("queue", [])), [(x.get("kind"), x.get("tries")) for x in q.get("queue", [])]))
-        for v in V[:30]:
+        every, at = list(V), len(V)
+        while V and at < (q.get("total") or 0):
+            more = ask(R + "?videos=%d" % at, tok).get("videos", [])
+            if not more:
+                break
+            every += more
+            at += len(more)
+        done = [v for v in every if (v.get("check") or {}).get("level") == 2]
+        rep.log("second listening, all %d videos: done %d (%.0f of %.0f hours), with something marked %d, marks %d, an advert in the way %d, tried without success %d" % (len(every), len(done), sum(v["seconds"] for v in done) / 3600, sum(v["seconds"] for v in every) / 3600, sum(bool(v["check"].get("doubts")) for v in done), sum(v["check"].get("doubts") or 0 for v in done), sum(bool((v.get("check") or {}).get("ad")) for v in every), sum((v.get("check") or {}).get("level") != 2 and bool((v.get("check") or {}).get("tries")) for v in every)))
+        for v in V[:12]:
             n = ask(R + "?id=" + v["id"], tok)
             rep.log("   saved %s%s: %d min, %s words, %s, %s lines, notes %s, check level %s doubts %s" % (ago(v["saved"]), " (list)" if v.get("from") else "", v["seconds"] / 60, v.get("words"), "listened" if v["how"] == "listened" else "automatic captions" if v["auto"] else "channel's captions", len(n.get("lines", [])), v.get("parts"), (v.get("check") or {}).get("level"), (v.get("check") or {}).get("doubts")) + ", looked at %s, tries %s, %s" % (ago((v.get("check") or {}).get("at")), (v.get("check") or {}).get("tries"), (n.get("video", {}).get("check") or {}).get("why", "")))
         notes = [n for n in ask(P + "/brain", tok).get("notes", []) if n.get("kind") == "video"] or [n for n in ask(R + "?notes=0", tok).get("notes", [])]
