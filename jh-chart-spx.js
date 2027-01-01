@@ -1,4 +1,4 @@
-/* jh-chart-spx.js 2.1.1 (2027-01-01) - the "S&P 500" drop box on chart.html's top bar, and the windows it opens.
+/* jh-chart-spx.js 2.1.2 (2027-01-01) - the "S&P 500" drop box on chart.html's top bar, and the windows it opens.
    Khalid, Dec 30 2026 15:23 UTC: "I like the sp500 earnings breadth and growth indictator on my chart add more sp 500 indicator to my
    chart under a drop box sp500 also add ccc semi worst indicator there and financial conditions indicator and us treasuries total fails
    to deliver and fails to receive and any n plumbing and risk indicator there".
@@ -37,7 +37,7 @@
    jh-reskin-skip: red means stressed here and the colors follow the page's own variables otherwise. */
 (function () {
   "use strict";
-  var VERSION = "2.1.1", PROXY = "https://justhodl-data-proxy.raafouis.workers.dev", DAY = 86400;
+  var VERSION = "2.1.2", PROXY = "https://justhodl-data-proxy.raafouis.workers.dev", DAY = 86400;
   var RED = "#ef5350", GREEN = "#26a69a", AMBER = "#f0b429", BLUE = "#42a5f5", CYAN = "#4fc3f7", GREY = "#868b99", GUIDE = "rgba(150,150,150,.5)";
   var W = typeof window !== "undefined" ? window : null, D = W ? W.document : null;
   /* [share of days followed by a 10% fall, the usual share, separate times, first year tested, right order of 100] */
@@ -432,8 +432,10 @@
       s.setData(main.map(function (p) { return { time: p.time, value: g }; })); ctx.out.push(s);
     });
     var fm = { type: "price", precision: f.d, minMove: Math.pow(10, -f.d) };
-    if (two.length) { var s2 = c.addLineSeries({ color: f.c2, lineWidth: pair(f) ? 2 : 1, lastValueVisible: true, priceLineVisible: false, title: f.two[1], priceFormat: fm }); s2.jhTurnSkip = true; s2.setData(two); ctx.out.push(s2); }
-    var opt = { color: f.c, lineWidth: 2, lastValueVisible: true, priceLineVisible: false, title: f.two ? f.two[0] : "", priceFormat: fm };
+    /* the names of two lines stand above the plot, so they cover neither line (1.7.0 of jh-chart-indyoy.js and later) */
+    var Y = W && W.JHIndYoY, named = false; try { named = !!(f.two && two.length && Y && Y.info && Y.info(c, "names", [[f.two[0], f.c], [f.two[1], f.c2]])); } catch (e) {}
+    if (two.length) { var s2 = c.addLineSeries({ color: f.c2, lineWidth: pair(f) ? 2 : 1, lastValueVisible: true, priceLineVisible: false, title: named ? "" : f.two[1], priceFormat: fm }); s2.jhTurnSkip = true; s2.setData(two); ctx.out.push(s2); }
+    var opt = { color: f.c, lineWidth: 2, lastValueVisible: true, priceLineVisible: false, title: f.two && !named ? f.two[0] : "", priceFormat: fm };
     var L = f.hist ? c.addHistogramSeries(Object.assign({ base: 0 }, opt)) : c.addLineSeries(Object.assign({ crosshairMarkerVisible: true, crosshairMarkerRadius: 3 }, opt));
     L.setData(f.two ? main.map(function (p) { return { time: p.time, value: p.value }; }) : main); ctx.out.push(L);
     var ch = change(f, o), r = RECORD[id];

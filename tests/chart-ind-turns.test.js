@@ -80,7 +80,7 @@ test('a window gets colors, marks and the chip once, from the line that carries 
   assert.ok(a && a.marks.length > 10 && new Set(a.pts.map((p) => p.color)).size >= 2);
   assert.ok(a.marks.every((m, i) => !i || m.time >= a.marks[i - 1].time));
   assert.equal(go(other), null, 'a second line of the same window is left alone');
-  assert.equal(made.length, 1); assert.ok(made[0].q.price === made[0].d[made[0].d.length - 1].value && /in 3 months/.test(made[0].q.title));
+  assert.equal(made.length, 1); assert.ok(made[0].q.price === made[0].d[made[0].d.length - 1].value && made[0].q.title === '');
   const empty = { pane: { querySelector: () => null }, id: 'rsi', series: {}, pts: pts.map((p) => ({ time: p.time })), raw: pts, mode: '' };
   assert.equal(T.apply(empty), null, 'the empty line the chart keeps in each window is not the indicator');
 });
@@ -98,4 +98,16 @@ test('wired: the button, the two views, the S&P 500 box\'s own list and the day\
   assert.match(h, /Turning now/); assert.match(h, /1 for the worse/); assert.match(h, /data-turn='spccc'/); assert.match(h, /▲ up likely/);
   assert.ok(!h.includes("data-turn='spni'"), 'an old turn is no news');
   assert.ok(h.indexOf('Turning now') < h.indexOf('Company profits'));
+});
+
+// Khalid, Jan 1 2027 06:08 UTC: "All the arrow you put in the indicators are inconvenient bcs they hide the indicator"
+test('nothing is drawn on an indicator line: marks, records and the names of two lines stand in the strip above the plot', () => {
+  const y = fs.readFileSync(path.join(R, 'jh-chart-indyoy.js'), 'utf8'), t_ = fs.readFileSync(path.join(R, 'jh-chart-indturn.js'), 'utf8'), s = fs.readFileSync(path.join(R, 'jh-chart-spx.js'), 'utf8');
+  const wrap = y.slice(y.indexOf('function wrapSeries('));
+  assert.ok(wrap.indexOf('toLane(api, pane, s)') > 0 && wrap.indexOf('toLane(api, pane, s)') < wrap.indexOf('s.setMarkers.bind(s)'), 'every window\'s marks go to the strip before anything else binds them');
+  assert.ok(!t_.includes('jhit-r{position:absolute') && !t_.includes('title: "in 3 months"'));
+  assert.ok(s.includes('named ? "" : f.two[1]'));
+  const said = {}, r = T.calc(t, v, 'pct', now), pts = t.slice(60).map((x, i) => ({ time: x - 4 * DAY, value: r.y[i + 60] }));
+  const a = T.apply({ pane: { querySelector: () => null }, id: 'rsi', series: {}, pts, raw: t.map((x, i) => ({ time: x - 4 * DAY, value: v[i] })), mode: 'pct', info: (k, p) => { said[k] = p; }, add: null });
+  assert.ok(a.marks.every((m) => /^Turn(ed)? (up|down)( likely)?, [A-Z][a-z]{2} \d{1,2}, \d{4}$/.test(m.tip)), a.marks[0].tip);
 });

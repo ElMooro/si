@@ -1,4 +1,4 @@
-/* jh-chart-indturn.js 1.1.0 (2027-01-01) - early turns on the indicator windows of chart.html.
+/* jh-chart-indturn.js 1.2.0 (2027-01-01) - early turns on the indicator windows of chart.html.
    Khalid, Jan 1 2027 01:07 UTC, with a photo of the CCC bonds window on %YoY: "there has to be a better way to see early trend reversal
    on these indicators". The line changed color only when the year change crossed zero, months after it had turned.
 
@@ -16,6 +16,9 @@
    away later (only a publisher's own revisions can change it).
    Red = going the bad way for that indicator, green = the good way; where no side is bad, green is up and red is down.
 
+   1.2.0, his 06:08 UTC words: "All the arrow you put in the indicators are inconvenient bcs they hide the indicator": the arrows and this
+   window's record stand in the strip above the plot (jh-chart-indyoy.js), and nothing lies on the line.
+
    TESTED on the 112 gauges of the S&P 500 box since 1996, against the tops and bottoms a person sees afterwards (swings of one and a half
    usual three-month moves of their own time). The figures, for all of them and for each one alone, are worked out again every day by
    scripts/spx_direction/turns.js (data/sp500-direction/turns.json) and every window shows its own. Whoever wants the color sooner gets more
@@ -25,7 +28,7 @@
    jh-reskin-skip: red, green and amber carry meaning. */
 (function () {
   "use strict";
-  var VERSION = "1.1.0", DAY = 86400, WEEK = 7 * DAY, W0 = 1 * DAY;      // Jan 2 1970 was a Friday
+  var VERSION = "1.2.0", DAY = 86400, WEEK = 7 * DAY, W0 = 1 * DAY;      // Jan 2 1970 was a Friday
   var RED = "#ef5350", GREEN = "#26a69a", AMBER = "#ffb300", GREY = "#868b99";
   var W = typeof window !== "undefined" ? window : null, D = W ? W.document : null, KEY = "jh-ind-turns";
   var SPAN = 13, YEAR = 52, PAST = 260, OLD = 200 * DAY, MOVE = 4, EARLY = 1.5, SURE = 2.5, AHEAD = 1.5;
@@ -174,7 +177,7 @@
     if (z.k === "turning") return a + (small ? "turning" : "turning " + w + ", " + say(z.day));
     return a + (small ? say(z.day) : w + " since " + say(z.day));
   }
-  /* the line in the window: this indicator's own record, in a few words */
+  /* the words above the plot: this indicator's own record, in a few words */
   function own(r, small) {
     var o = r.record; if (o.turns < 4 || !o.early.n) return "";
     if (!r.mode) return (small ? "Here: arrow " : "This one's own record, " + o.turns + " turns: arrow ") + lagSay(o.sure.lag) + ", " + o.sure.bad + " of " + o.sure.n + " false";
@@ -232,7 +235,7 @@
       for (; k < r.marks.length && r.marks[k].w <= wk; k++) {
         if (!num(q.value)) continue;
         var m = r.marks[k], up = m.d > 0;
-        marks.push({ time: p.time, position: up ? "belowBar" : "aboveBar", shape: up ? "arrowUp" : "arrowDown", color: m.k === "likely" ? AMBER : color(m.d, bad), size: m.k === "likely" ? 1 : 1.3, text: "" });
+        marks.push({ time: p.time, position: up ? "belowBar" : "aboveBar", shape: up ? "arrowUp" : "arrowDown", color: m.k === "likely" ? AMBER : color(m.d, bad), size: m.k === "likely" ? 1 : 1.3, text: "", tip: (m.k === "likely" ? (up ? "Turn up likely, " : "Turn down likely, ") : up ? "Turned up, " : "Turned down, ") + say(friday(r.from + m.w), true) });
       }
     }
     if (r.path && a.add && !pane.__jhitF) {
@@ -242,10 +245,10 @@
         var line = a.add({ color: AMBER, lineWidth: 2, lineStyle: 1, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false, title: "", priceFormat: { type: "custom", minMove: 0.01, formatter: function (x) { return fmt(x, r.pct); } },
           autoscaleInfoProvider: function () { return { priceRange: { minValue: lo, maxValue: hi } }; } });
         line.setData(future(a.pts, r.path));
-        line.createPriceLine({ price: r.path[SPAN - 1], color: AMBER, lineWidth: 1, lineStyle: 1, lineVisible: false, axisLabelVisible: true, title: "in 3 months" });      // the dotted line can run past the edge, its end can't
+        line.createPriceLine({ price: r.path[SPAN - 1], color: AMBER, lineWidth: 1, lineStyle: 1, lineVisible: false, axisLabelVisible: true, title: "" });      // the dotted line can run past the edge, its end can't
       } catch (e2) {}
     }
-    head(pane, id, r, f.n || "", bad);
+    head(pane, id, r, f.n || "", bad, a.info);
     SEEN[id] = { view: a.mode, now: r.now, record: r.record, marks: marks.length, in3: r.now.f };
     return { pts: out, marks: marks };
   }
@@ -262,17 +265,17 @@
   function css() {
     if (D.getElementById("jhit-css")) return;
     var s = D.createElement("style"); s.id = "jhit-css";
-    s.textContent = ".osc-head.jhit .osc-n{white-space:nowrap}.osc-head.jhit .osc-v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}.jhit-r{position:absolute;left:10px;top:25px;z-index:3;pointer-events:none;font:11px/15px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted,#868b99);white-space:nowrap;max-width:calc(100% - 90px);overflow:hidden;text-overflow:ellipsis}.osc-head .jhit-c{font:700 11px ui-monospace,SFMono-Regular,Menlo,monospace;margin-left:6px;padding:0 6px;border-radius:3px;border:1px solid currentColor;white-space:nowrap;cursor:help;line-height:16px;flex:none}@media (max-width:760px){.jhit-r{font-size:10px;left:6px}.osc-head .jhit-c{font-size:10px;margin-left:3px;padding:0 3px}}";
+    s.textContent = ".osc-head.jhit .osc-n{white-space:nowrap}.osc-head.jhit .osc-v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}.osc-head .jhit-c{font:700 11px ui-monospace,SFMono-Regular,Menlo,monospace;margin-left:6px;padding:0 6px;border-radius:3px;border:1px solid currentColor;white-space:nowrap;cursor:help;line-height:16px;flex:none}@media (max-width:760px){.osc-head .jhit-c{font-size:10px;margin-left:3px;padding:0 3px}}";
     (D.head || D.documentElement).appendChild(s);
   }
-  function head(pane, id, r, name, bad) {
+  function head(pane, id, r, name, bad, info) {
     var h = pane.querySelector(".osc-head"); if (!h) return; css(); h.classList.add("jhit");
     var c = h.querySelector(".jhit-c"), z = r.now;
     if (!c) { c = D.createElement("span"); c.className = "jhit-c"; var v = h.querySelector(".jhiy-v") || h.querySelector(".osc-n"); if (v && v.nextSibling) h.insertBefore(c, v.nextSibling); else h.appendChild(c); }
     c.textContent = chip(z, W.innerWidth < 760); c.style.display = c.textContent ? "" : "none";
     c.style.color = z.k === "likely" ? AMBER : color(z.d, bad); c.title = words(r, name, bad);
-    var q = pane.querySelector(".jhit-r"), w = own(r, W.innerWidth < 760); if (!q && D.createElement) { q = D.createElement("div"); q.className = "jhit-r"; pane.appendChild(q); }
-    q.style.top = (h.offsetTop + h.offsetHeight + 3) + "px"; q.textContent = w; q.style.display = w ? "" : "none";
+    var small = W.innerWidth < 760, w = own(r, small);
+    if (info) { info("ahead", r.path ? [[(small ? "3 mo " : "dotted line: ") + fmt(r.path[SPAN - 1], r.pct) + (small ? "" : " in 3 months"), AMBER]] : []); info("record", w ? [[w]] : []); }
   }
 
   var api = { version: VERSION, calc: calc, state: state, record: record, grade: grade, own: own, weeks: weeks, legs: legs, usual: usual, ahead: ahead, future: future, chip: chip, words: words, color: color, fmt: fmt, friday: friday, weekOf: weekOf,
