@@ -717,8 +717,13 @@ def meter(ctx, state, cfg, now, force=False):
     if m.get("month") != month:
         if m.get("month"):
             record_event("meter-month-close", {"month": m.get("month"), "mtd": m.get("mtd"), "reads": m.get("reads")}, now)
+        # v1.9.2: the per-day record (the anomaly sentinel's baselines: the last 14 complete days) is not a month's
+        # figure and stays through the rollover. Until 2027-01-01 it was cleared with the month, so the first windows of
+        # every month measured each engine against the 600-invocation floor instead of 3x its own median day, and
+        # justhodl-symdir (2,359 invocations) and justhodl-edgar-insiders (1,869) were held 6 h at 03:07 UTC (#236).
+        daily = m.get("daily") or {}
         m.clear()
-        m.update({"month": month, "mtd": {}, "rate": {}, "reads": 0, "end": None, "reconciled_day": None})
+        m.update({"month": month, "mtd": {}, "rate": {}, "reads": 0, "end": None, "reconciled_day": None, "daily": daily})
     last = core.as_utc(m["end"]) if m.get("end") else None
     if not force and last is not None and (now - last).total_seconds() < cfg["meter_interval_h"] * 3600 - 120:
         return {"ran": False, "window_h": 0.0, "rate": m.get("rate") or {}}

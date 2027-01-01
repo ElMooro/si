@@ -106,7 +106,7 @@ To keep an engine running through a freeze, add it to `exempt_functions` in `con
 * v1.1.0 (2026-10-17): fast fuse - runaway alarms reach the governor through SNS and sustained burners are
   throttled in seconds (`docs/ops/RUNAWAY_GUARDRAILS.md`). v1.1.1: every tick checks that the runaway alarms
   still exist, are enabled and still notify the governor; problems are e-mailed once a day.
-* **$600 from 2026-12-30** (v1.9.1 below), $400 from 2026-12-25 to then (v1.9.0). October 2026 ran with `cap_overrides["2026-10"] = $3,500`; $600 from 2026-11-01 (budget
+* **$600 from 2026-12-30** (v1.9.1 below; v1.9.2 of 2027-01-01 changed no limit), $400 from 2026-12-25 to then (v1.9.0). October 2026 ran with `cap_overrides["2026-10"] = $3,500`; $600 from 2026-11-01 (budget
   `JustHodl-Monthly-Hard-Cap-600`, ops 6555; the -500 budget is retired by ops 6556).
 * v1.2.0 (2026-10-20, Khalid: "never goes past $600 ... every engine once every 24 hours"):
   - **Diffuse-storm fuse.** The Oct 12-16 loop was one hot pair, but a storm spread over many functions each
@@ -380,6 +380,19 @@ Khalid, 2026-12-30: "Raise it to $600", so that the features he asked for are no
 * **Proof**: the made-up months of `tests/run_tests.py` run at both limits; each one ends under its own.
 
 Way back: ops 18612 with the two names swapped, or edit the budget's amount (the governor reads it every hour).
+
+## v1.9.2 (2027-01-01) - the anomaly baselines survive the month rollover
+
+At 03:07 UTC on New Year's Day the governor held `justhodl-symdir` (2,359 invocations in the window) and `justhodl-edgar-insiders` (1,869) for six hours as anomalies
+(#236), both with `baseline_days: 0` and the 600-invocation floor as their limit. Neither engine had changed: `meter()` cleared its whole record when the month key
+changed, the per-day record (the last 14 complete days, what `anomaly_baselines` reads) with it, so the first windows of every month measured each engine against
+the floor instead of 3x its own median day. symdir does a few thousand lookups an hour; it had been held this way once in December too (its `holds` count of 1).
+
+* The per-day record now stays through the rollover (`meter()` carries `daily` over); month-to-date, the rates and the read counter still restart at zero.
+* The month's anomaly record (`anomalies.holds`, the third-hold-becomes-CAP count) still restarts with the month, as before. The 6 h cooldown released both engines
+  by itself at 09:07 (`anomaly-release` record); January's record counts one hold each for them.
+* Proof: `tests/run_tests.py::test_anomaly_baselines_survive_the_month_rollover` (three days of record, a rollover, the baseline still has its days, an ordinary
+  engine on the 1st is not a suspect). Nothing else moved; no control.json, cap or threshold changed.
 
 ## A high download figure is read twice (2026-12-31)
 

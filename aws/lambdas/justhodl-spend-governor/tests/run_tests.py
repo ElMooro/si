@@ -960,6 +960,7 @@ def test_engine_cap_shuts_an_engine_down_and_only_release_cap_brings_it_back():
     check("rollover" in out and w["lambda"].fns["justhodl-alpha"]["reserved"] == 0 and st["ledger"]["lambda:justhodl-alpha"]["stage"] == "CAP",
           "the 1st of the month does not lift it")
     check(st["meter"]["month"] == "2026-11", "the meter starts a fresh month")
+    check(st["meter"]["mtd"] == {} or all(v < 0.01 for v in st["meter"]["mtd"].values()), "month-to-date restarts at zero")
     w["lambda"].fns["justhodl-alpha"]["reserved"] = None                        # someone un-throttles it by hand
     at("2026-11-01T01:07:00")
     gov.lambda_handler({"action": "tick"}, Context())
@@ -1218,6 +1219,29 @@ def ticks(w, start_iso, hours, step_h=1.0):
         gov.now_utc = lambda t=t: t
         out = gov.lambda_handler({"action": "tick"}, Context())
     return out
+
+
+def test_anomaly_baselines_survive_the_month_rollover():
+    """2027-01-01 03:07 UTC (#236): the first metered window of January held justhodl-symdir (2,359 invocations) and
+    justhodl-edgar-insiders (1,869) with baseline_days 0, because meter() cleared the daily record with the month and
+    every engine was measured against the 600-invocation floor. The 14-day record is not a month's figure: it stays."""
+    w = world(FLEET, actual=10, durations={"justhodl-alpha": 100000.0, "justhodl-gamma": 50000.0})
+    set_control(w)
+    ticks(w, "2026-10-02T00:30:00", 72)                                  # three quiet days of baseline (as the sentinel test)
+    st = state_of(w)
+    before = sorted(st["meter"]["daily"])
+    check(len(before) >= 3 and st["meter"]["month"] == "2026-10", "a daily record exists before the rollover: %s" % before)
+    out = ticks(w, "2026-11-01T00:07:00", 1)
+    st = state_of(w)
+    check("rollover" in out and st["meter"]["month"] == "2026-11", "the month rolled over and the meter restarted")
+    after = sorted(st["meter"]["daily"])
+    check(set(before) <= set(after), "the daily record survived the rollover: before %s, after %s" % (before, after))
+    base = core.anomaly_baselines(st["meter"]["daily"], "2026-11-01", 14)
+    check("justhodl-alpha" in base and base["justhodl-alpha"][2] >= 3, "the anomaly baseline on the 1st still has its days: %s" % str(base.get("justhodl-alpha")))
+    out = ticks(w, "2026-11-01T01:07:00", 1)
+    st = state_of(w)
+    check(not (st.get("anomalies") or {}).get("suspects") and w["lambda"].fns["justhodl-alpha"].get("reserved") is None,
+          "an ordinary engine on the 1st of the month is not a suspect")
 
 
 def test_anomaly_sentinel_holds_a_storm_for_a_cooldown_then_releases_and_the_third_time_is_permanent():

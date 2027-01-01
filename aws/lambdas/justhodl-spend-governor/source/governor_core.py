@@ -26,7 +26,7 @@ by an operator, because the 1st of the month does not fix a runaway.
 import fnmatch
 from datetime import datetime, timedelta, timezone
 
-VERSION = "1.9.1"
+VERSION = "1.9.2"
 STAGES = ("NORMAL", "BRAKE", "FREEZE")
 LEVEL = {s: i for i, s in enumerate(STAGES)}
 
