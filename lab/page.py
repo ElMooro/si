@@ -13,7 +13,7 @@ with sync_playwright() as p:
         for n, f in MINE.items():
             t = f.read_text()
             if n.endswith('html'): t = t.replace('<head>', '<head><script src="/_door/shim.js"></script>', 1)
-            c.route('**/' + n + '*', lambda r, t=t, n=n: r.fulfill(body=t, content_type='text/html' if n.endswith('html') else 'application/javascript'))
+            c.route('**/' + n + '*', (lambda t, n: lambda r: r.fulfill(body=t, content_type='text/html' if n.endswith('html') else 'application/javascript'))(t, n))
         return c
     def ready(pg, n=25):
         t = time.time()
@@ -33,9 +33,12 @@ with sync_playwright() as p:
             pg.evaluate("document.querySelectorAll('.lz:after');const s=document.createElement('style');s.textContent='.lz canvas{opacity:1!important;filter:none!important}.lz:after,.lz-i,.lz b,.lz small,.lz time{display:none!important}';document.head.appendChild(s)"); pg.wait_for_timeout(500); pg.screenshot(path=str(OUT / 'bare.png'))
             pg.keyboard.press('Enter'); pg.wait_for_timeout(2500); print('enter opens', pg.url)
             if 'targets' in J:
+                # every card is pressed in a tab of its own, all at once
+                T = []
                 for i in range(12):
-                    pg.goto('https://justhodl.ai/launcher.html', wait_until='domcontentloaded'); ready(pg); a = pg.locator('.lz').nth(i); n = a.get_attribute('id'); a.click(); pg.wait_for_load_state('domcontentloaded'); pg.wait_for_timeout(5500); print(n, pg.url, '|', pg.title()[:80]); pg.screenshot(path=str(OUT / ('T-' + n + '.jpg')), type='jpeg', quality=60)
-                pg.go_back(); print('back', ready(pg), pg.url)
+                    q = c.new_page(); q.goto('https://justhodl.ai/launcher.html', wait_until='commit'); q.wait_for_selector('.lz:nth-child(%d)' % (i + 1)); a = q.locator('.lz').nth(i); n = a.get_attribute('id'); a.click(no_wait_after=True); T.append((n, q))
+                pg.wait_for_timeout(9000)
+                for n, q in T: q.bring_to_front(); q.wait_for_timeout(700); print(n, q.url, '|', q.title()[:80]); q.screenshot(path=str(OUT / ('T-' + n + '.jpg')), type='jpeg', quality=60); q.close()
             if 'home' in J:
                 for n, u in (('home', '/'), ('go', '/bb-go.html')): pg.goto('https://justhodl.ai' + u, wait_until='domcontentloaded'); pg.wait_for_timeout(9000); pg.screenshot(path=str(OUT / ('now-' + n + '.png')))
         c.close()
