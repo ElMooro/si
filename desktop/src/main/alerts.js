@@ -198,8 +198,11 @@ class PriceAlerts {
       const doc = await this.fetchJson(`${this.proxy}/quotes?tickers=${encodeURIComponent(p.quotes.join(','))}`);
       Object.assign(got, pricesFromQuotes(doc));
     }
-    await Promise.all(p.yahoo.map(async id => {
-      const doc = await this.fetchJson(`${this.proxy}/yf-ohlc?symbol=${encodeURIComponent(id)}&range=5d&interval=1d&nowarehouse=1`);
+    // when the live source refuses (it answers, but with no prices), the free daily closes stand in, at most 20 a round
+    const missing = p.quotes.filter(id => got[id.toUpperCase()] == null && got[id] == null).slice(0, 20);
+    await Promise.all([...p.yahoo, ...missing].map(async id => {
+      const y = missing.includes(id) ? id.replace('.', '-') : id;   // BRK.B on /quotes is BRK-B on Yahoo
+      const doc = await this.fetchJson(`${this.proxy}/yf-ohlc?symbol=${encodeURIComponent(y)}&range=5d&interval=1d&nowarehouse=1`);
       const px = priceFromBars(doc);
       if (px != null) got[id] = px;
     }));

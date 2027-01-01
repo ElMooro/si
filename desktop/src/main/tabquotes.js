@@ -90,6 +90,9 @@ class TabQuotes {
       const doc = await this.fetchJson(`${this.proxy}/quotes?tickers=${encodeURIComponent(ids.join(','))}`).catch(() => null);
       const got = fromQuotes(doc);
       for (const [s, id] of quotes) put(s, got[id]);
+      // the live source can refuse (Jan 1 2027: the stock quote provider's monthly limit was spent and /quotes came back empty):
+      // those tabs then take the free daily closes, so a chart tab never sits on "…"
+      for (const [s, id] of quotes) if (!got[id]) yahoo.set(s, id.replace('.', '-'));   // BRK.B is BRK-B there
     }
     let n = 0;
     for (const [s, id] of yahoo) {

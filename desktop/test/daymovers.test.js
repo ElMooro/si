@@ -26,3 +26,17 @@ test('DayMovers reads the universe in batches of 50 and reports once per change'
   await dm.refresh();
   assert.strictEqual(n, 1);
 });
+
+test('DayMovers takes the last two daily closes when the live source answers with no prices, and says so', async () => {
+  const list = Array.from({ length: 30 }, (_, i) => ['S' + String.fromCharCode(65 + i % 26) + (i >= 26 ? 'Z' : ''), 'n', 's']);
+  let t = 0, bars = 0;
+  const dm = new DayMovers({ proxy: 'P', symbols: () => list, now: () => t,
+    fetchJson: async (u) => { if (u.includes('/quotes')) return { tickers: {} }; bars++; const k = list.findIndex(e => u.includes('symbol=' + e[0] + '&')); return { bars: [{ close: 100 }, { close: 100 + (k - 15) / 2 }] }; } });
+  const s = await dm.refresh();
+  assert.strictEqual(s.from, 'daily');
+  assert.strictEqual(s.up.length, 5);
+  assert.strictEqual(s.dn.length, 5);
+  assert.strictEqual(bars, 30);
+  t = 60 * 1000; await dm.refresh();
+  assert.strictEqual(bars, 30);   // not read again within 15 minutes
+});

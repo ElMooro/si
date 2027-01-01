@@ -173,3 +173,22 @@ test('an alert added while a check is reading prices is kept', async () => {
   assert.deepStrictEqual(pa.list().map(a => a.sym), ['AMD', 'QCOM']);
   assert.strictEqual(pa.list()[0].dir, 'above');
 });
+
+test('when the live quote source answers with no prices, the free daily closes stand in and the alert still fires', async () => {
+  const store = tmpStore();
+  const asked = [], toasts = [];
+  const fetchJson = async (url) => {
+    asked.push(url);
+    if (url.startsWith(PROXY + '/quotes')) return { tickers: {}, ts: 1 };   // Jan 1 2027: the provider's limit was spent
+    if (url.includes('symbol=MSFT')) return { bars: [{ time: 1, close: 463 }, { time: 2, close: 466 }] };
+    if (url.includes('symbol=BRK-B')) return { bars: [{ time: 1, close: 500 }] };
+    return null;
+  };
+  const pa = new A.PriceAlerts({ store, fetchJson, proxy: PROXY, readChart: async () => [], writeChart: async () => {}, notify: (n) => toasts.push(n) });
+  pa.add({ sym: 'MSFT', price: 1, dir: 'above' });
+  pa.add({ sym: 'BRK.B', price: 9999, dir: 'above' });
+  await pa.check();
+  assert.ok(toasts.some(x => /^MSFT rose above 1\.00/.test(x.title)), JSON.stringify(toasts));
+  assert.strictEqual(pa.state().alerts.find(a => a.sym === 'BRK.B').px, 500);
+  assert.ok(asked.some(u => u.includes('symbol=BRK-B')));
+});

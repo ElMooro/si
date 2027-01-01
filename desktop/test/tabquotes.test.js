@@ -72,3 +72,13 @@ test('TabQuotes: a series read that fails is tried again after 90 seconds, a goo
   t += 10 * 60 * 1000; await tq.check();
   assert.strictEqual(reads, 2, 'a good read waits 30 minutes');
 });
+
+test('a stock tab takes the free daily closes when the live quote source answers with no prices', async () => {
+  const urls = [];
+  const tq = new TabQuotes({ proxy: 'P', symbols: () => ['MSFT', 'BRK.B'], onChange: () => {}, now: () => 1e12,
+    fetchJson: async (u) => { urls.push(u); return u.includes('/quotes') ? { tickers: {} } : { bars: [{ close: 100 }, { close: 101 }] }; } });
+  await tq.check();
+  assert.ok(urls.some(u => u.includes('yf-ohlc?symbol=MSFT&')));
+  assert.ok(urls.some(u => u.includes('yf-ohlc?symbol=BRK-B&')));
+  assert.strictEqual(tq.q.MSFT.px, 101);
+});

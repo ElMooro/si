@@ -50,9 +50,26 @@ class DayMovers {
       const t = doc && doc.tickers;
       if (t && typeof t === 'object') for (const k of Object.keys(t)) quotes[k.toUpperCase().replace('.', '-')] = t[k];
     }
-    const r = rank(quotes, names);
+    let r = rank(quotes, names), from = 'live';
+    // The live source can refuse (Jan 1 2027: the stock quote provider's monthly limit was spent and /quotes answered with
+    // no prices). Then the last two daily closes from the free daily bars stand in, read at most every 15 minutes, six at a
+    // time, and the bar says where the moves come from.
+    if (!r.n) {
+      if (this.data && this.data.from === 'daily' && this.now() - Date.parse(this.data.at) < 15 * 60 * 1000) return this.data;
+      this.log('day movers: no live quotes, reading daily closes');
+      const daily = {}, todo = uni.slice();
+      const one = async () => {
+        for (let u = todo.shift(); u; u = todo.shift()) {
+          const doc = await this.fetchJson(`${this.proxy}/yf-ohlc?symbol=${encodeURIComponent(u.t)}&range=5d&interval=1d&nowarehouse=1`).catch(() => null);
+          const c = (doc && Array.isArray(doc.bars) ? doc.bars : []).map(b => num(b && b.close)).filter(v => v != null && v > 0);
+          if (c.length > 1) daily[u.t] = { price: c[c.length - 1], prevClose: c[c.length - 2] };
+        }
+      };
+      await Promise.all(Array.from({ length: 6 }, one));
+      r = rank(daily, names); from = 'daily';
+    }
     if (!r.n) { this.log('day movers: no quotes'); return null; }
-    const next = { ...r, of: uni.length, at: new Date(this.now()).toISOString() };
+    const next = { ...r, of: uni.length, from, at: new Date(this.now()).toISOString() };
     const same = this.data && JSON.stringify([this.data.up, this.data.dn]) === JSON.stringify([next.up, next.dn]);
     this.data = next;
     if (!same) this.onChange(next);

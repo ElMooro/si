@@ -1342,7 +1342,7 @@ function tickerItems() {
   if (M.us10y) seen.add('us 10y');
   const mv = S.movers;
   if (mv && (mv.up.length || mv.dn.length)) {
-    const one = (r) => add({ label: r.t, value: r.px.toFixed(2), chg: sgnTxt(r.chgPct), tone: r.chgPct > 0 ? 'up' : 'dn', chart: r.t, tip: `${r.n || r.t}: ${sgnTxt(r.chgPct)} on the day. Among the ${mv.of} largest US stocks, read ${new Date(mv.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.` });
+    const one = (r) => add({ label: r.t, value: r.px.toFixed(2), chg: sgnTxt(r.chgPct), tone: r.chgPct > 0 ? 'up' : 'dn', chart: r.t, tip: `${r.n || r.t}: ${sgnTxt(r.chgPct)} on the day${mv.from === 'daily' ? ' (last two daily closes: the live quote source is not answering)' : ''}. Among the ${mv.of} largest US stocks, read ${new Date(mv.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.` });
     if (mv.up.length) { out.push({ head: 'up', label: 'Top gainers today' }); mv.up.forEach(one); }
     if (mv.dn.length) { out.push({ head: 'dn', label: 'Top losers today' }); mv.dn.forEach(one); }
   }
