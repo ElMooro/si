@@ -593,6 +593,15 @@ try {
     await chartJs("(function(){window.jhToggleIndicator('rsi',false);return 1})()");
   }
 
+  // ---- Names never cover the newest bars (Khalid, 2027-01-01: "it blocks the most current data . Like i cant see it it hide it") ----
+  {
+    const nm = await until(() => chartJs("(function(){var L=window.JHLabels;if(!L||!window.jhToggleIndicator)return '';if(!window.jhIndicatorOn('xrgm'))window.jhToggleIndicator('xrgm',true);var o=document.querySelector(\".osc[data-oid='xrgm']\"),k=o&&o.querySelector('.jhkey'),h=o&&o.querySelector('.osc-host');if(!k||!h||!/growth score/.test(k.textContent))return '';var inside=0;L.charts().forEach(function(R){R.series.forEach(function(E){if((E.raw.options.call(E.s)||{}).title)inside++;E.lines.forEach(function(q){if((q.options.call(q.pl)||{}).title)inside++})})});return JSON.stringify({key:k.textContent,charts:L.charts().length,inside:inside,above:k.getBoundingClientRect().bottom<=h.getBoundingClientRect().top+1})})()"), 90000, 1500);
+    const nn = nm ? JSON.parse(nm) : null;
+    check('no name of a line lies over the newest bars, and the key above the window names them', !!nn && nn.inside === 0 && nn.above && nn.charts >= 2, nn);
+    await windowShot('01k5b-names-off-the-bars');
+    await chartJs("(function(){window.jhToggleIndicator('xrgm',false);return 1})()");
+  }
+
   // ---- Indicators from his brain notes (Khalid, 2026-12-28: "ai should try to develop new indicators based solely on my brain notes and put them under khalid on chart") ----
   {
     const menu = await until(() => chartJs("(function(){if(!window.JHKhalidInd||!window.JHKhalidInd.items().length)return '';var m=document.getElementById('jhk-menu');if(!(m&&m.classList.contains('on'))){var b=document.getElementById('btn-khalid');if(!b)return '';b.click();m=document.getElementById('jhk-menu');}if(!m)return '';var n=m.querySelectorAll('.khi-r').length;return n&&n===window.JHKhalidInd.items().length?String(n):''})()"), 90000, 1500);
