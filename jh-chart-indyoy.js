@@ -263,7 +263,7 @@
     if (anchor) head.insertBefore(rb, anchor); else head.appendChild(rb);
     if (!REBASE[id]) {
       var tb = document.createElement("button"); tb.type = "button"; tb.className = "jhiy-b jhiy-t"; tb.setAttribute("data-jhiy", "turns"); tb.textContent = "Turns";
-      tb.title = "Early turns: colors the year-ago line by where it is heading, and marks when a turn is likely (amber) and when it has turned (arrow). Click again to hide it.";
+      tb.title = "Early turns: colors the year-ago line by where it is heading, and marks when a turn is likely (amber arrow) and when it has turned (red or green arrow). Click again to hide it.";
       tb.addEventListener("mousedown", function (ev) { ev.stopPropagation(); });
       tb.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); var T = W.JHIndTurn; if (!T) return; T.want(id, !T.wanted(id)); repaint(id); });
       tb.__light = function () { var T = W.JHIndTurn; tb.style.display = T ? "" : "none"; tb.classList.toggle("on", !!(T && T.wanted(id))); };

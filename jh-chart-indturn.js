@@ -5,9 +5,9 @@
    Three steps, from the earliest to the surest, all on a window's year-ago view (the last two also on the plain view):
      turn likely   the numbers of a year ago that the change is measured against are already known for the months ahead. Let the indicator
                    grow at its own long-run pace, and the year change of the next 13 weeks can be worked out (the dotted line). When that
-                   stands half a usual three-month move or more the other way from where the line is heading, a turn is likely: amber mark.
+                   stands half a usual three-month move or more the other way from where the line is heading, a turn is likely: amber arrow.
      turning       the line came back from its last top or bottom by one usual three-month move: the line changes color there.
-     turned        it came back by two: solid arrow.
+     turned        it came back by two: red or green arrow.
    "Usual three-month move" = the middle size of the line's own 13-week moves over the five years before. Judged once a week on Friday's
    close with what was known then; a mark never moves or goes away later (only a publisher's own revisions can change it).
    Red = going the bad way for that indicator, green = the good way; where no side is bad, green is up and red is down.
@@ -166,7 +166,7 @@
     var z = r.now, o = r.record, yr = !!r.mode, s = [];
     s.push((name ? name + ": " : "") + (z.k === "none" ? "not enough history to call a turn yet." : chip(z) + "."));
     if (num(z.f)) s.push((yr ? "Its year change reads " : "It reads ") + fmt(z.y, r.pct) + " now and about " + fmt(z.f, r.pct) + " in three months if it only keeps its own long-run pace, because the numbers it will be measured against are already known (dotted line).");
-    s.push("Amber mark: a turn is likely. Color change: it came back from its top or bottom by one usual three-month move. Solid arrow: by two. " + (bad ? "Red is the bad way for this one (" + (bad > 0 ? "up" : "down") + "), green the good way." : "Green is up, red is down.") + " Judged on each Friday's close, and a mark never moves afterwards.");
+    s.push("Amber arrow: a turn is likely. Color change: it came back from its top or bottom by one usual three-month move. Red or green arrow: by two. " + (bad ? "Red is the bad way for this one (" + (bad > 0 ? "up" : "down") + "), green the good way." : "Green is up, red is down.") + " Judged on each Friday's close, and a mark never moves afterwards.");
     if (o.turns >= 4) {
       s.push("Its own record since " + say(o.from, true) + ", " + o.turns + " turns. " + (o.likely[0] >= 4 ? "Turn likely: " + lagSay(o.lag.likely) + " in the middle case, and the line went that way over the next three months " + o.likely[1] + " of " + o.likely[0] + " times; no mark before " + o.missed.likely + ". " : "") +
         "Color change: " + lagSay(o.lag.early) + ", and " + (o.early[0] - o.early[1]) + " of " + o.early[0] + " were false. " + (yr ? "Crossing zero, the old color: " + (o.lag.zero === null ? "never in time" : lagSay(o.lag.zero)) + ", and not at all for " + o.missed.zero + "." : ""));
@@ -191,7 +191,7 @@
   function apply(a) {
     var pane = a.pane, id = a.id, f = def(id) || {}, bad = f.bad || 0, src = null, n = a.pts.length, i;
     if (pane.__jhit && pane.__jhit !== a.series) return null;
-    if (a.series.jhTurnSkip || n < 60) return null;
+    if (a.series.jhTurnSkip || a.pts.filter(function (p) { return p && num(p.value); }).length < 60) return null;      // the chart also keeps an empty line in each window
     try { src = W.JHSpx && W.JHSpx.ids.indexOf(id) >= 0 ? W.JHSpx.data(id) : null; } catch (e) {}
     var t = src ? src.t : a.raw.map(function (p) { return p && num(p.value) ? sec(p.time) : NaN; }), v = src ? src.v : a.raw.map(function (p) { return p ? p.value : NaN; });
     var end = bar(a.pts, n - 1, n), today = Date.now() / 1000, r = calc(t, v, a.mode, Math.min(end + WEEK, today));
@@ -207,14 +207,17 @@
       for (; k < r.marks.length && r.marks[k].w <= wk; k++) {
         if (!num(q.value)) continue;
         var m = r.marks[k], up = m.d > 0;
-        marks.push({ time: p.time, position: up ? "belowBar" : "aboveBar", shape: m.k === "likely" ? "circle" : up ? "arrowUp" : "arrowDown", color: m.k === "likely" ? AMBER : color(m.d, bad), size: m.k === "likely" ? 0.8 : 1.2, text: "" });
+        marks.push({ time: p.time, position: up ? "belowBar" : "aboveBar", shape: up ? "arrowUp" : "arrowDown", color: m.k === "likely" ? AMBER : color(m.d, bad), size: m.k === "likely" ? 1 : 1.3, text: "" });
       }
     }
     if (r.path && a.add && !pane.__jhitF) {
       pane.__jhitF = true;
       try {
-        var line = a.add({ color: AMBER, lineWidth: 2, lineStyle: 1, lastValueVisible: true, priceLineVisible: false, crosshairMarkerVisible: false, title: "in 3 months", priceFormat: { type: "custom", minMove: 0.01, formatter: function (x) { return fmt(x, r.pct); } } });
+        var lo = Math.min.apply(null, r.path), hi = Math.max.apply(null, r.path);
+        var line = a.add({ color: AMBER, lineWidth: 2, lineStyle: 1, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false, title: "", priceFormat: { type: "custom", minMove: 0.01, formatter: function (x) { return fmt(x, r.pct); } },
+          autoscaleInfoProvider: function () { return { priceRange: { minValue: lo, maxValue: hi } }; } });
         line.setData(future(a.pts, r.path));
+        line.createPriceLine({ price: r.path[SPAN - 1], color: AMBER, lineWidth: 1, lineStyle: 1, lineVisible: false, axisLabelVisible: true, title: "in 3 months" });      // the dotted line can run past the edge, its end can't
       } catch (e2) {}
     }
     head(pane, id, r, f.n || "", bad);
@@ -234,11 +237,11 @@
   function css() {
     if (D.getElementById("jhit-css")) return;
     var s = D.createElement("style"); s.id = "jhit-css";
-    s.textContent = ".osc-head .jhit-c{font:700 11px ui-monospace,SFMono-Regular,Menlo,monospace;margin-left:6px;padding:0 6px;border-radius:3px;border:1px solid currentColor;white-space:nowrap;cursor:help;line-height:16px;flex:none}@media (max-width:760px){.osc-head .jhit-c{font-size:10px;margin-left:3px;padding:0 3px}}";
+    s.textContent = ".osc-head.jhit .osc-n{white-space:nowrap}.osc-head.jhit .osc-v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}.osc-head .jhit-c{font:700 11px ui-monospace,SFMono-Regular,Menlo,monospace;margin-left:6px;padding:0 6px;border-radius:3px;border:1px solid currentColor;white-space:nowrap;cursor:help;line-height:16px;flex:none}@media (max-width:760px){.osc-head .jhit-c{font-size:10px;margin-left:3px;padding:0 3px}}";
     (D.head || D.documentElement).appendChild(s);
   }
   function head(pane, id, r, name, bad) {
-    var h = pane.querySelector(".osc-head"); if (!h) return; css();
+    var h = pane.querySelector(".osc-head"); if (!h) return; css(); h.classList.add("jhit");
     var c = h.querySelector(".jhit-c"), z = r.now;
     if (!c) { c = D.createElement("span"); c.className = "jhit-c"; var v = h.querySelector(".jhiy-v") || h.querySelector(".osc-n"); if (v && v.nextSibling) h.insertBefore(c, v.nextSibling); else h.appendChild(c); }
     c.textContent = chip(z, W.innerWidth < 760); c.style.display = c.textContent ? "" : "none";
