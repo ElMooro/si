@@ -22,7 +22,7 @@ function Price({ sym }) {
   const q = useLive([sym]).get(sym), [r, set] = useState('1D'), [d, s] = useLoad(() => lineOf(sym, r), [sym, r]), [kept, keep] = useState(null); useEffect(() => { if (d) keep(d); }, [d]);
   const l = d || kept, end = l && l.l.length ? l.l[l.l.length - 1].v : null, c = r === '1D' ? (q ? q.pct : null) : l && l.base && d ? ((q ? q.px : end) / l.base - 1) * 100 : null;
   return <><div class="hero" style="padding-top:0"><div class="v n" style="font-size:38px">{q ? px(q.px) : end ? px(end) : '–'}</div><div class={'c n ' + tone(c)}>{c == null ? '' : pct(c)} <span>{{ '1D': 'on the day', '1M': 'in a month', '6M': 'in six months', '1Y': 'in a year', '5Y': 'in five years' }[r]}</span></div></div>
-    {l && l.l.length > 1 ? <Line d={l} h={120} up={(c ?? 0) >= 0} /> : s.err ? <p class="note" style="padding:20px var(--pad)">No line came for this one.</p> : <div style="height:130px" />}<div class="pills tight">{SPANS.map(([k, n]) => <button key={k} class={k === r ? 'on' : ''} onClick={() => { buzz(); set(k); }}>{n}</button>)}</div></>;
+    {l && l.l.length > 1 ? <Line d={l} h={120} up={(c ?? 0) >= 0} /> : s.err ? <p class="note" style="padding:20px var(--pad)">No line came for this one.</p> : <div style="padding:0 var(--pad)"><Skel h={112} /></div>}<div class="pills tight">{SPANS.map(([k, n]) => <button key={k} class={k === r ? 'on' : ''} onClick={() => { buzz(); set(k); }}>{n}</button>)}</div></>;
 }
 function Views({ sym }) {
   const [i] = useDoc(V.INDEX), [d, s] = useDoc(V.shard(sym)), [all, set] = useState(false), v = d && (d.t || {})[sym.replace('-', '.')] || (d && (d.t || {})[sym]); if (!d || !i) return s.err ? null : <Sec title="What your system says"><Skel h={190} /></Sec>; if (!v) return null;
