@@ -67,7 +67,8 @@ def verdicts(doc):
     out = {}
     for r in (doc or {}).get("tools") or []:
         if isinstance(r, dict) and r.get("id"):
-            out[r["id"]] = {"v": r.get("verdict"), "n": r.get("name"), "text": (r.get("text") or r.get("line") or "")[:300]}
+            txt = r.get("text") or r.get("line") or (r.get("rec") or {}).get("text") if isinstance(r.get("rec"), dict) else r.get("text") or r.get("line")
+            out[r["id"]] = {"v": r.get("verdict"), "n": r.get("name"), "text": (txt or "")[:300]}
     return out
 
 
@@ -111,17 +112,19 @@ def build(docs, today):
         if not isinstance(r, dict):
             continue
         s = r.get("score")
-        put(out, r.get("t"), "score", {"score": round(s, 2) if num(s) else None, "read": r.get("read"),
-                                       "lean": (1 if s > 0.5 else -1 if s < -0.5 else 0) if num(s) else None})
+        rd = str(r.get("read") or "").lower()
+        put(out, r.get("t"), "score", {"score": round(s, 1) if num(s) else None, "read": r.get("read"),
+                                       "lean": 1 if "buy" in rd else -1 if "sell" in rd else 0 if rd else None})
         if num(r.get("sue")):
             put(out, r.get("t"), "drift", {"sue": round(r["sue"], 2), "date": r.get("sue_date"), "lean": 1 if r["sue"] > 1 else -1 if r["sue"] < -1 else 0})
     # sell rules
     sd = docs.get("sell") or {}
+    rname = {x.get("id"): x.get("name") for x in sd.get("rules") or [] if isinstance(x, dict)}
     for r in sd.get("rows") or []:
         if not isinstance(r, dict):
             continue
         v = r.get("v")
-        put(out, r.get("t"), "sell", {"v": v, "why": (r.get("why") or "")[:160] if isinstance(r.get("why"), str) else None, "fire": (r.get("fire") or [])[:5],
+        put(out, r.get("t"), "sell", {"v": v, "why": (r.get("why") or "")[:160] if isinstance(r.get("why"), str) else None, "fire": [rname.get(f, f) for f in (r.get("fire") or [])[:6]],
                                       "cls": r.get("cls"), "lean": -1 if v == "Sell" else 0 if v == "Watch" else 1 if v == "Hold" else None})
     worked = sd.get("worked") or {}
     # booms and busts ahead: the stock's industry and its rank among the industries
@@ -160,7 +163,8 @@ def build(docs, today):
     # risk and reward over 3 months (chance of a rise, gain to loss)
     for r in (docs.get("rr") or {}).get("symbols") or []:
         if isinstance(r, dict) and r.get("s"):
-            put(out, r["s"], "rr", {"p_up3": r.get("p_up3"), "omega3": r.get("omega3"), "picks": (r.get("picks") or [])[:3], "lean": None})
+            srcs = sorted({p.get("src") for p in r.get("picks") or [] if isinstance(p, dict) and p.get("src")})
+            put(out, r["s"], "rr", {"p_up3": r.get("p_up3"), "omega3": r.get("omega3"), "from": srcs[:4], "lean": None})
     # lists: best trades today, regime board, opportunity finder, asset picker ideas
     for key, doc, fields in (("best", docs.get("best"), ("t",)), ("rb", docs.get("rb"), ("t", "s", "sym")), ("ideas", docs.get("ideas"), ("sym",))):
         for t in tickers_of(doc, *fields):
@@ -182,10 +186,11 @@ def build(docs, today):
         tools[k] = {"title": title, "href": href, "tool": tid, "verdict": (v or {}).get("v"), "text": (v or {}).get("text")}
     shards = {}
     for t, views in out.items():
-        proven = [k for k, x in views.items() if x.get("lean") is not None and tools[k]["verdict"] in ("edge", "risk")]
-        up = sum(1 for k in proven if views[k]["lean"] > 0)
-        down = sum(1 for k in proven if views[k]["lean"] < 0)
-        views["_sum"] = {"views": len(views), "proven": len(proven), "up": up, "down": down}
+        leaning = [k for k, x in views.items() if x.get("lean") is not None]
+        proven = [k for k in leaning if tools[k]["verdict"] in ("edge", "risk")]
+        views["_sum"] = {"views": len(views), "leaning": len(leaning), "up_all": sum(1 for k in leaning if views[k]["lean"] > 0),
+                         "down_all": sum(1 for k in leaning if views[k]["lean"] < 0), "proven": len(proven),
+                         "up": sum(1 for k in proven if views[k]["lean"] > 0), "down": sum(1 for k in proven if views[k]["lean"] < 0)}
         shards.setdefault(shard(t), {})[t] = views
     index = {"generated_at": today, "tickers": len(out), "tools": tools, "order": ORDER, "shards": sorted(shards), "sell_worked": worked,
              "sources": SOURCES}
