@@ -45,7 +45,7 @@ def one(arg):
 def bins(x, q): return np.searchsorted(q, np.nan_to_num(x, nan=0.0), "right").astype(np.int8)
 def table(Xb, nb):
     M = np.zeros((Xb.shape[1], sum(nb)), np.float32); a = 0
-    for j, k in enumerate(nb): M[np.arange(len(M)), a + Xb[j]] = 1; a += k
+    for j, k in enumerate(nb): M[np.arange(len(M)), a + Xb[j].astype(int)] = 1; a += k
     return M
 def fit(M, y, ridge=200.0, it=12):
     b = np.zeros(M.shape[1]); b0 = np.log(y.mean() / (1 - y.mean()))
