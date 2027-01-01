@@ -40,6 +40,7 @@ BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT, NAME, BANK = "data/fallen-giants.json", "data/fallen-giants/t/%s.json", "fallen-giants-bank/v1/"
 SPX, DAYS = "^GSPC", 620
 ET = ZoneInfo("America/New_York")
+NAMES = {"SLB": "SLB N.V."}                                                       # the list of names writes initials as a word
 SOURCES = [{"name": "Yahoo Finance", "url": "https://finance.yahoo.com/", "note": "Daily closes since each company's record there starts, splits and spin-offs taken out, dividends not added"},
            {"name": "SEC company facts", "url": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces", "note": "Sales, profit, signed work not yet delivered and money paid ahead, as each company filed them"},
            {"name": "FMP", "url": "https://financialmodelingprep.com/", "note": "Analyst estimates, ratios and earnings calls (personal use)"},
@@ -267,7 +268,7 @@ def run(s3, dry=False):
         if b and (not cap or b / cap > 1.3 and t not in B.MULTI):                  # newly issued shares (a merger) or a second class the first source misses
             cap = b
         cap = cap or M.get("mcap")
-        d.update(t=t, name=(spell(names, t) or [None])[0] or sc[t].get("name") or t, sector=secn[i] if i < len(secn) else None, industry=ind[i] if i < len(ind) else None, cap=cap)
+        d.update(t=t, name=NAMES.get(t) or (spell(names, t) or [None])[0] or sc[t].get("name") or t, sector=secn[i] if i < len(secn) else None, industry=ind[i] if i < len(ind) else None, cap=cap)
         d["lost"] = cap * (d["hi"] / d["px"] - 1) if cap else None
         money = (d["sector"] or "").startswith("Financ") and bool(B.MONEY.search(d["industry"] or "")) and not (d["industry"] or "").startswith("Financial - Data")
         w, y = B.worth(t, d["px"], cap, M, sc[t].get("metrics") or {}, money, (od["est"].get(t) or {}).get("y"), today)
