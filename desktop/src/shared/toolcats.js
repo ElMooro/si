@@ -42,6 +42,7 @@
     cycle: '<path d="M2.5 15.5C5 4.5 8.6 4.5 12 12s7 7.5 9.5-3.5"/><path d="M2.5 20.5h19" stroke-dasharray="2 2.4"/><circle cx="7.2" cy="7.1" r="1.7"/><circle cx="16.7" cy="17" r="1.7"/>',
     signs: '<path d="M4 19.500v-6M9 19.500v-10M14 19.500v-15M19.200 8.500v10.500m-2.600-2.700 2.600 2.700 2.600-2.700"/>',
     crypto: '<circle cx="9.200" cy="14.300" r="6.700"/><path d="M12.700 4.300a6.700 6.700 0 1 1 6.200 11.300"/><path d="M7.500 11.300h2.300a1.500 1.500 0 0 1 0 3H7.500h2.700a1.500 1.500 0 0 1 0 3H7.500zM8.900 10v1.300M8.900 17.300v1.300"/>',
+    xpost: '<path d="M3.500 4h17v12.500h-9L7 20.500v-4H3.500z"/><path d="M9 7.300l6 6M15 7.300l-6 6"/>',
     orders: '<path d="M5.500 3.500h13v17l-2.200-1.600-2.150 1.600L12 18.900l-2.150 1.600L7.700 18.900l-2.200 1.600zM8.500 8h7M8.500 11.200h3.200"/><path d="m12 14.600 1.700 1.700 3-3.300"/>',
     lead: '<path d="M2.500 17.500C6 17.500 6.500 7 10.500 7s4 8 7.500 5.500 2-3.500 3.500-4.500"/><path d="M8 20.500c3.500 0 4-7 7-7s3.500 4.500 6.500 3" stroke-dasharray="2 2.200"/><circle cx="10.500" cy="7" r="1.700"/><path d="M10.500 5.300V2.500"/>',
     boom: '<path d="M12 2.2l1.9 5 5-2.3-2.3 5 5 1.9-5 1.9 2.3 5-5-2.3-1.9 5-1.9-5-5 2.3 2.3-5-5-1.9 5-1.9-2.3-5 5 2.3z"/><path d="M12 14.3v-4.6M10.2 11.3L12 9.5l1.8 1.8"/>',
@@ -527,6 +528,17 @@
         ["/crypto-map.html", "Heat map of coins"],
         ["/crypto-opportunities.html", "Volume surges"],
         ["/crypto-emergence.html", "New coins"]] },
+    /* Khalid, 2027-01-01 00:04 UTC: "I should have the option to post charts directly on x and chat about them. I dont see that feature". */
+    { id: "t-x", label: "Post to X", icon: "xpost", rgb: "255,255,255", top: true,
+      tip: "Post a chart to X with your view, come back to each post's replies, and open the accounts you follow",
+      note: "Every chart has its own white Post to X button. You press Post on X yourself.",
+      links: [
+        ["/x-desk.html#s-post", "Post a chart"],
+        ["/x-desk.html#s-mine", "Your posts and their replies"],
+        ["/x-desk.html#s-find", "Search X for a ticker or a topic"],
+        ["/x-desk.html#s-list", "Accounts, lists and searches you follow"],
+        ["/x-desk.html#s-official", "Official accounts to add"],
+        ["/chart.html", "Your chart: the button is on its ticker line"]] },
     /* Khalid, 2026-12-27 17:47 UTC: "it should learn how to be my personal assistant sitting in justhodl app so i can ask it questions
        or ask it to go research something for me or do projects for me". */
     { id: "t-assist", label: "My assistant", icon: "assist", rgb: "0,208,255", under: "home",

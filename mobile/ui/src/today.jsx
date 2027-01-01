@@ -67,7 +67,7 @@ function News({ on }) {
 export function TodayTab({ on, account }) {
   const [d] = useDoc('data/moves.json', { every: on ? 900000 : 0 }), s = session(), { live, band } = useMain(on, d), n = d ? d.moves.length : 0; useLive(on ? ['^VIX'] : []);
   return <>
-    <div class="top"><h1>Today<small>{s.open ? <span class="live" style="margin-right:7px" /> : null}{s.text}</small></h1><Lens /><button class="ib" aria-label="Share a chart" onClick={() => { buzz(); window.__go('share'); }}><Icon n="share" /></button>{account ? <button class="ib" aria-label="Account and settings" onClick={account}><Icon n="you" /></button> : null}</div>
+    <div class="top"><h1>Today<small>{s.open ? <span class="live" style="margin-right:7px" /> : null}{s.text}</small></h1><Lens /><button class="xpill" aria-label="Post a chart to X" onClick={() => { buzz(); keep('sharePane', 'ready'); window.__go('share'); }}><Icon n="xpost" s={13} />Post</button>{account ? <button class="ib" aria-label="Account and settings" onClick={account}><Icon n="you" /></button> : null}</div>
     <Newer />
     <Head on={on} band={band} live={live} />
     <Doors on={on} />

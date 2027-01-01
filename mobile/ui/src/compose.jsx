@@ -9,6 +9,7 @@ import { api, changed, member } from './lib/floor.js';
 import { me } from './lib/auth.js';
 import { px, pct, num } from './lib/fmt.js';
 import { openChartData, shortOf } from './lib/market.js';
+import { keepPost } from './lib/xposts.js';
 import { signInFirst } from './you.jsx';
 
 const W = 1080;
@@ -72,15 +73,20 @@ function Compose({ ctx }) {
   };
   const share = async () => {
     const text = [view.trim(), ok && ok.level === 'ok' && ok.credit ? 'Source: ' + ok.credit : ''].filter(Boolean).join('\n\n');
-    if (!ok || ok.level === 'ok') { await native('share', { image: pic.toDataURL('image/png').split(',')[1], name: s.replace(/\W+/g, '-').toLowerCase() + '.png', text }); return; }
-    const tv = judge.tvSymbol(ctx.sym);
-    open((p) => <div style="padding:0 var(--pad) 8px"><p class="why">This price data is licensed to you alone, so its picture stays inside JustHodl. Your words can go out with a link to the same chart on TradingView.</p><div class="acts" style="padding:16px 0 0"><button class="btn gold" onClick={() => { native('share', { text: `${view.trim() || `${ctx.name || s}: my view`}${tv ? `\n\nhttps://www.tradingview.com/chart/?symbol=${encodeURIComponent(tv)}` : ''}` }); p.close(); }}>Share my words and the link</button><button class="btn line" onClick={async () => { await native('save', { image: pic.toDataURL('image/png').split(',')[1], name: `justhodl-${Date.now()}.png` }); toast('Saved to your photos'); p.close(); }}>Keep the picture for myself</button></div></div>, { low: true, title: 'About this picture' });
+    const sent = (x) => { keepPost({ x, t: ctx.words ? 'Your view on ' + s : ctx.name || s, sym: ctx.sym }); toast('Your post is listed under My posts'); };
+    if (!ctx.words && (!ok || ok.level === 'ok')) { await native('share', { image: pic.toDataURL('image/png').split(',')[1], name: s.replace(/\W+/g, '-').toLowerCase() + '.png', text }); sent(text); return; }
+    const tv = judge.tvSymbol(ctx.sym), say = `${view.trim() || `${ctx.name || s}: my view`}${tv ? `\n\nhttps://www.tradingview.com/chart/?symbol=${encodeURIComponent(tv)}` : ''}`;
+    if (ctx.words) { await native('share', { text: say }); sent(say); return; }
+    open((p) => <div style="padding:0 var(--pad) 8px"><p class="why">This price data is licensed to you alone, so its picture stays inside JustHodl. Your words can go out with a link to the same chart on TradingView.</p><div class="acts" style="padding:16px 0 0"><button class="btn gold" onClick={() => { native('share', { text: say }); sent(say); p.close(); }}>Post my words and the link</button><button class="btn line" onClick={async () => { await native('save', { image: pic.toDataURL('image/png').split(',')[1], name: `justhodl-${Date.now()}.png` }); toast('Saved to your photos'); p.close(); }}>Keep the picture for myself</button></div></div>, { low: true, title: 'About this picture' });
   };
   return <>
-    <Top title={ctx.words ? 'Your view on ' + s : 'Share this chart'} right={ctx.words ? null : <button class="ib" aria-label="Share outside the app" onClick={share}><Icon n="out" /></button>} />
+    <Top title={ctx.words ? 'Your view on ' + s : 'Post this chart'} />
     <div class="scroll" style="padding-left:16px;padding-right:16px">
       {pic ? <><img class="shot" src={src} alt={`Chart of ${ctx.name || s}`} /><div style="height:14px" /></> : null}<Seg of={STANCE} v={stance} set={setStance} />
       <div style="height:12px" /><textarea class="fld" rows={4} maxLength={1500} placeholder={`What do you see in ${s}?`} aria-label="Your view" value={view} onInput={(e) => setView(e.target.value)} />
+      <button class="btn x" style="margin-top:12px" onClick={share}><Icon n="xpost" /> Post to X</button>
+      <p class="note" style="padding:10px 2px 0">Your phone asks where it goes: pick X, then press Post there.</p>
+      <div class="lab" style="padding:20px 2px 0">Or on your own feed</div>
       <div class="row" style="padding:12px 2px"><div class="m"><b>Survey</b><small>Let people vote on it</small></div><Switch on={svOn} set={setSvOn} label="Survey" /></div>
       {svOn ? <div class="card pad"><div class="hs" style="padding:0;margin:0 -16px 12px;padding-left:16px">{ASK(s).map(([a, o]) => <button class={'chip' + (q === a ? ' on' : '')} key={a} onClick={() => { buzz(); setQ(a); setOps(o); }}>{a}</button>)}</div>
         <input class="fld" value={q} maxLength={120} aria-label="Question" onInput={(e) => setQ(e.target.value)} />
@@ -89,7 +95,7 @@ function Compose({ ctx }) {
         <div class="lab" style="padding-left:0">Open for</div><Seg of={ENDS} v={ends} set={setEnds} /></div> : null}
       <div class="row" style="padding:12px 2px"><div class="m"><b>My levels</b><small>Entry, target and stop</small></div><Switch on={lvOn} set={setLvOn} label="My levels" /></div>
       {lvOn ? <div style="display:flex;gap:8px;padding-bottom:12px">{lvl('entry', 'Entry')}{lvl('target', 'Target')}{lvl('stop', 'Stop')}</div> : null}
-      <button class="btn gold" disabled={busy} onClick={post}>{busy ? 'Posting…' : who ? 'Post to the feed' : 'Sign in to post'}</button>
+      <button class="btn line" disabled={busy} onClick={post}>{busy ? 'Posting…' : who ? 'Post to the feed' : 'Sign in to post'}</button>
       <p class="note" style="padding:12px 2px">{ctx.words ? 'Stock prices can\'t be shown on this feed, so your view goes out in words. Readers can open the chart on TradingView.' : ok && ok.level !== 'ok' ? 'This picture uses price data licensed to you alone. Others see your view, levels, survey and chat, and the picture stays with you.' : 'Everyone on the feed can see this chart.'}{m && m.alone ? ' Today the feed is only yours.' : ''}</p>
     </div>
   </>;

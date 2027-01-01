@@ -82,3 +82,21 @@ test("it is on every page and on the chart, and the rules are the ones the build
 test("on a phone nothing of the side panel lies over the Post button", () => {
   assert.match(read("jh-theme.css"), /\.jhr-wrap\{position:static;pointer-events:auto\}\s*\.jhr-tab,\.jhr-close\{display:none\}/);
 });
+
+/* Khalid, 2027-01-01 00:04 UTC: "I should have the option to post charts directly on x and chat about them. I dont see that feature" */
+test("his view goes first, the chart's name and source under it", () => {
+  assert.equal(P.textOf(" Jobs are slowing. ", "US unemployment\nSource: FRED"), "Jobs are slowing.\n\nUS unemployment\nSource: FRED"); assert.equal(P.textOf("", "a"), "a"); assert.equal(P.textOf("b", ""), "b");
+});
+test("a stock's words carry its ticker and name TradingView as the picture's owner", () => {
+  assert.equal(P.wordsFor("NVDA", true), "$NVDA\nChart: TradingView"); assert.equal(P.wordsFor("BRK-B", true), "$BRK.B\nChart: TradingView"); assert.equal(P.wordsFor("BTC-USD", true), "$BTC\nChart: TradingView");
+  assert.equal(P.wordsFor("NASDAQ:AAPL", false), "$AAPL"); assert.equal(P.wordsFor("lib:a/b.C", true), "Chart: TradingView");
+});
+test("the list of his posts keeps only what it knows: no outside page, no address that is not a post on X", () => {
+  const r = JSON.parse(JSON.stringify(P.cleanPosts({ ts: 9, me: "khalid_x", items: [{ id: 1, at: 5, x: "hi", p: "//evil.example", u: "https://x.com/a/status/123456789" }, { at: 4, x: "b", p: "/chart.html#s=fred%3AUNRATE", u: "https://evil.example/x" }, { x: "no day" }, null] })));
+  assert.equal(r.items.length, 2); assert.equal(r.items[0].p, ""); assert.equal(r.items[0].u, "https://x.com/a/status/123456789"); assert.equal(r.items[1].u, ""); assert.equal(r.items[1].p, "/chart.html#s=fred%3AUNRATE"); assert.equal(r.me, "khalid_x");
+  assert.equal(P.cleanPosts({ items: Array.from({ length: 90 }, (_, i) => ({ at: i + 1, x: "x" })) }).items.length, 60); assert.equal(P.cleanPosts(null).items.length, 0);
+});
+test("the button is named and always in sight: on the chart's ticker line, else in the page's corner, never in the bar that hides", () => {
+  assert.match(SRC, /<span>Post to X<\/span>/); assert.match(SRC, /querySelectorAll\("\.jhfu-u"\)/); assert.doesNotMatch(SRC, /getElementById\("tfbar"\)/); assert.match(read("jh-fred-ui.js"), /jhfu-u/);
+  assert.match(read("jh-nav-drawer.js"), /xposts: "jh_xposts"/); assert.match(read("jh-tool-cats.js"), /id: "t-x", label: "Post to X"[^\n]*top: true/);
+});

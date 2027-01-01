@@ -1,7 +1,12 @@
 /* jh-reskin-skip */
-/* jh-post-x.js 1.0.1 - post a chart to X.
+/* jh-post-x.js 2.0.0 - post a chart to X with his view, and keep the list of what he sent.
  *
  * Khalid, 2026-12-24 21:49 UTC: "Im thinking a feature of you can view and post charts on x".
+ *
+ * 2026-12-31 (2.0.0), Khalid: "I should have the option to post charts directly on x and chat about them. I dont see that feature". The old
+ * button sat in chart.html's top bar, which hides until the mouse reaches the edge, and showed only a cross. Now a white "Post to X"
+ * button stays on the chart's own ticker line, a pill stays in the corner of every other page, and each chart shows one under the mouse.
+ * He writes his view with the chart; what he sends is listed on x-desk.html (localStorage "jh_xposts"), each with a way to its replies.
  *
  * A "Post to X" button on every page and on the chart. It asks which chart (when there are several), makes a clean picture of it
  * and a caption he can edit, and hands both to X. HE presses Post on X; this file never posts, signs in or calls X's API.
@@ -11,7 +16,8 @@
  *
  * Which charts (jh-post-x-rules.js, made by scripts/build_x_post_rules.py; the terms were read on 2026-12-24):
  *   ok       open figures: the source is written on the picture and in the caption
- *   stop     the data's owner does not allow it (FMP, Massive, Yahoo, TradingView, Sharadar, S&P, ICE ...): no picture is made
+ *   stop     the data's owner does not allow it (FMP, Massive, Yahoo, TradingView, Sharadar, S&P, ICE ...): no picture is made; his words
+ *            can go, and for a price chart TradingView's own picture of it
  *   private  his portfolio, notes, lists, or data licensed to him alone: no button at all
  *   check    terms not read for this chart: he is told so and must tick that he looked
  * FRED series are held against data/x-post/fred-rights.json (series whose owner wants permission first; refreshed monthly).
@@ -129,6 +135,22 @@
     while (xLength(t + src) > 280 && t.length > 10) t = t.slice(0, t.length - 6).replace(/\s+\S*$/, "") + "…";
     return t + src;
   }
+  // what X gets: his view first, then the chart's name and source
+  function textOf(view, under) { view = String(view || "").trim(); under = String(under || "").trim(); return view && under ? view + "\n\n" + under : view || under; }
+  // words for a chart whose picture stays here: the ticker X knows it by, and whose picture he adds
+  function wordsFor(sym, tv) {
+    var t = coinOf(sym) || (/^[A-Z]{1,5}(?:[.-][A-Z])?$/.exec(String(sym || "").toUpperCase().replace(/^[A-Z]+:/, "")) || [""])[0];
+    return (t ? "$" + t.toUpperCase().replace("-", ".") : "") + (tv ? (t ? "\n" : "") + "Chart: TradingView" : "");
+  }
+  // his sent posts: {v, ts, me, items:[{id, at, t, s, p, x, u}]}, newest first, 60 kept
+  function cleanPosts(r) {
+    var o = { v: 1, ts: r && +r.ts || 0, me: r && /^[A-Za-z0-9_]{1,15}$/.test(r.me || "") ? r.me : "", items: [] };
+    (r && Array.isArray(r.items) ? r.items : []).forEach(function (q) {
+      if (!q || o.items.length >= 60 || !q.at || !q.x) return;
+      o.items.push({ id: String(q.id || q.at).slice(0, 24), at: +q.at, t: String(q.t || "").slice(0, 120), s: String(q.s || "").slice(0, 120), p: /^\/[^\/\\]/.test(q.p || "") ? String(q.p).slice(0, 300) : "", x: String(q.x).slice(0, 1000), u: /^https:\/\/x\.com\/[A-Za-z0-9_]{1,15}\/status\/\d{5,25}$/.test(q.u || "") ? q.u : "" });
+    });
+    return o;
+  }
   // "What it plans to buy" says little away from its page: the page's name goes in front, unless the two share a word that carries it
   function fullTitle(page, t) {
     page = String(page || "").trim(); t = String(t || "").trim();
@@ -145,7 +167,7 @@
     return { W: W, H: H, k: kk, x: Math.round((W - cw * kk) / 2), y: Math.round(head + (room - ch * kk) / 2), head: head, foot: foot, side: side };
   }
 
-  var pure = { xLength: xLength, intentUrl: intentUrl, worst: worst, ownedIn: ownedIn, leaks: leaks, legs: legs, judgeId: judgeId, judgePage: judgePage, pageName: pageName, tvSymbol: tvSymbol, coinOf: coinOf, captionOf: captionOf, fullTitle: fullTitle, frameOf: frameOf };
+  var pure = { xLength: xLength, intentUrl: intentUrl, worst: worst, ownedIn: ownedIn, leaks: leaks, legs: legs, judgeId: judgeId, judgePage: judgePage, pageName: pageName, tvSymbol: tvSymbol, coinOf: coinOf, captionOf: captionOf, fullTitle: fullTitle, textOf: textOf, wordsFor: wordsFor, cleanPosts: cleanPosts, frameOf: frameOf };
 
   /* ---------- where it runs ---------- */
   var path = String(w.location && w.location.pathname || "/"), PAGE = pageName(path);
@@ -177,6 +199,17 @@
       }
     } catch (e) {}
     return out;
+  }
+
+  /* ---------- what he sent ---------- */
+  var POSTS = "jh_xposts";
+  function keepPost(text, info) {
+    try {
+      var R = cleanPosts(JSON.parse(w.localStorage.getItem(POSTS) || "null")), now = Date.now(), first = R.items[0];
+      if (first && first.x === text && now - first.at < 6e5) { first.at = now; }
+      else R.items.unshift({ id: String(now), at: now, t: info.title || "", s: info.symbol || "", p: CHART ? "/chart.html" + (info.symbol ? "#s=" + encodeURIComponent(info.symbol) : "") : path + String(w.location.hash || "").slice(0, 80), x: text, u: "" });
+      R.ts = now; R.items = R.items.slice(0, 60); w.localStorage.setItem(POSTS, JSON.stringify(R)); if (w.__jhUserSync) w.__jhUserSync.push();
+    } catch (e) {}
   }
 
   /* ---------- finding the charts ---------- */
@@ -333,13 +366,15 @@
   }
 
   /* ---------- the window ---------- */
-  var CSS = "#jhpx-btn{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid #3a3f4b;border-radius:14px;color:#fff;background:#000;font:600 12px Inter,system-ui,sans-serif;white-space:nowrap}#jhpx-btn:hover,#jhpx-btn:focus-visible{border-color:#fff}#jhpx-btn svg{width:12px;height:12px}#jhpx-btn.float{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9000;height:36px;padding:0 14px;border-radius:18px;box-shadow:0 6px 20px rgba(0,0,0,.6)}"
-    + "#tfbar #jhpx-btn{height:30px;padding:0 9px;border-radius:4px;border-color:var(--line,#2a2e39);margin:auto 4px}#jhpx-pick{position:absolute;inset:0;z-index:2147483000;pointer-events:none}#jhpx-pick button{all:unset;box-sizing:border-box;position:absolute;pointer-events:auto;cursor:pointer;border:2px solid #fff;border-radius:8px;background:rgba(255,255,255,.05)}#jhpx-pick button:hover,#jhpx-pick button:focus-visible{background:rgba(255,255,255,.16)}#jhpx-pick button span{position:absolute;left:8px;top:8px;background:#fff;color:#000;border-radius:14px;padding:5px 11px;font:600 12.5px Inter,system-ui,sans-serif}"
+  var CSS = "#jhpx-btn,#jhpx-chip{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:inline-flex;align-items:center;gap:6px;color:#000;background:#fff;border:1px solid #fff;font:700 12px Inter,system-ui,sans-serif;white-space:nowrap}#jhpx-btn:hover,#jhpx-chip:hover{background:#d9e8ff;border-color:#d9e8ff}#jhpx-btn:focus-visible,#jhpx-chip:focus-visible{outline:2px solid #4da3ff;outline-offset:2px}#jhpx-btn svg,#jhpx-chip svg{width:11px;height:11px;flex:none}"
+    + "#jhpx-btn.line{height:20px;padding:0 8px;border-radius:4px;font-size:11.5px;margin:0 6px 0 4px;vertical-align:middle;pointer-events:auto}#jhpx-btn.on{position:absolute;left:10px;bottom:64px;z-index:7;height:28px;padding:0 11px;border-radius:14px}"
+    + "#jhpx-btn.float{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:99990;height:38px;padding:0 15px;border-radius:19px;font-size:13.5px;box-shadow:0 6px 20px rgba(0,0,0,.6)}#jhpx-chip{position:fixed;z-index:99989;height:28px;padding:0 11px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.6)}#jhpx-pick{position:absolute;inset:0;z-index:2147483000;pointer-events:none}#jhpx-pick button{all:unset;box-sizing:border-box;position:absolute;pointer-events:auto;cursor:pointer;border:2px solid #fff;border-radius:8px;background:rgba(255,255,255,.05)}#jhpx-pick button:hover,#jhpx-pick button:focus-visible{background:rgba(255,255,255,.16)}#jhpx-pick button span{position:absolute;left:8px;top:8px;background:#fff;color:#000;border-radius:14px;padding:5px 11px;font:600 12.5px Inter,system-ui,sans-serif}"
     + "#jhpx-bar{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483001;display:flex;gap:12px;align-items:center;background:#fff;color:#000;border-radius:22px;padding:8px 10px 8px 16px;font:600 13.5px Inter,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.6);width:max-content;max-width:94vw}#jhpx-bar button{all:unset;cursor:pointer;background:#000;color:#fff;border-radius:16px;padding:6px 12px;flex:none}"
     + "#jhpx{position:fixed;inset:0;z-index:2147483002;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:14px}#jhpx .w{box-sizing:border-box;width:min(760px,100%);max-height:100%;overflow:auto;background:#0b0c0f;border:1px solid #2a2f3a;border-radius:14px;padding:16px 18px 18px;color:#e8ebf1;font:14px/1.5 Inter,system-ui,sans-serif;text-align:left}#jhpx .h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}#jhpx .h b{font-size:16px}#jhpx .h button{all:unset;cursor:pointer;padding:4px 10px;font-size:20px;line-height:1;color:#a9adb7}"
     + "#jhpx img{display:block;width:100%;border:1px solid #23262f;border-radius:8px;background:#000}#jhpx label.f{display:block;margin:12px 0 4px;color:#a9adb7;font-size:12.5px}#jhpx input[type=text],#jhpx textarea{box-sizing:border-box;width:100%;background:#000;color:#fff;border:1px solid #2a2f3a;border-radius:8px;padding:9px 11px;font:14px/1.45 Inter,system-ui,sans-serif}#jhpx textarea{min-height:104px;resize:vertical}#jhpx .n{display:flex;justify-content:space-between;gap:10px;color:#8a91a0;font-size:12.5px;margin-top:4px}#jhpx .n .over{color:#ff9458;font-weight:700}"
-    + "#jhpx .m{margin:12px 0 0;padding:10px 12px;border-radius:8px;border:1px solid #2a2f3a;background:#11141a}#jhpx .m.warn{border-color:#7a4425;background:#1a110a}#jhpx .c{display:flex;gap:9px;align-items:flex-start;margin:8px 0 0;cursor:pointer}#jhpx .c input{margin-top:4px;flex:none}#jhpx .a{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#jhpx .a button{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 16px;border-radius:20px;border:1px solid #3a3f4b;font-weight:600;color:#e8ebf1}#jhpx .a button.p{background:#fff;color:#000;border-color:#fff}#jhpx .a button[disabled]{opacity:.4;cursor:not-allowed}#jhpx .a button:focus-visible{outline:2px solid #4da3ff;outline-offset:2px}"
-    + "@media(max-width:560px){#jhpx{padding:0;align-items:flex-end}#jhpx .w{border-radius:14px 14px 0 0;max-height:94vh;padding:14px 14px calc(16px + env(safe-area-inset-bottom))}#jhpx .a button{flex:1 1 100%;text-align:center}#jhpx-btn .l{display:none}#jhpx-btn.float .l{display:inline}}";
+    + "#jhpx .m{margin:12px 0 0;padding:10px 12px;border-radius:8px;border:1px solid #2a2f3a;background:#11141a}#jhpx .m.warn{border-color:#7a4425;background:#1a110a}#jhpx .c{display:flex;gap:9px;align-items:flex-start;margin:8px 0 0;cursor:pointer}#jhpx .c input{margin-top:4px;flex:none}#jhpx .a{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#jhpx .a button{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 16px;border-radius:20px;border:1px solid #3a3f4b;font-weight:600;color:#e8ebf1}#jhpx .a button.p{background:#fff;color:#000;border-color:#fff}#jhpx .a button[disabled]{opacity:.4;cursor:not-allowed}#jhpx .a button:focus-visible{outline:2px solid #4da3ff;outline-offset:2px}#jhpx ol{margin:10px 0 0;padding-left:20px}#jhpx ol li{margin:4px 0}#jhpx label.f.v{color:#fff;font-size:14px;font-weight:600}#jhpx #jhpx-c{min-height:76px}#jhpx .sent{margin:12px 0 0;padding:12px;border-radius:8px;background:#0d1f14;border:1px solid #1f6b3f}#jhpx .sent a{color:#7db8ff}"
+    + "@media(min-width:900px){#jhpx .w.two{width:min(1120px,100%)}#jhpx .two .g{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 20px;align-items:start}#jhpx .two .g>div:last-child label.f:first-child{margin-top:0}}"
+    + "@media(max-width:560px){#jhpx{padding:0;align-items:flex-end}#jhpx .w{border-radius:14px 14px 0 0;max-height:94vh;padding:14px 14px calc(16px + env(safe-area-inset-bottom))}#jhpx .a button{flex:1 1 100%;text-align:center}}";
   function css() { if (d.getElementById("jhpx-css")) return; var s = d.createElement("style"); s.id = "jhpx-css"; s.textContent = CSS; (d.head || d.documentElement).appendChild(s); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   var MARK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg>';
@@ -355,18 +390,30 @@
   }
   function say(t) { var x = win('<p style="margin:0">' + esc(t) + "</p>", "Post to X"); return x; }
 
+  function sentNote(x) {                                                        // the last word of the window: where the replies come
+    var o = x.querySelector(".sent"); if (!o) { o = d.createElement("div"); o.className = "sent"; x.querySelector(".w").appendChild(o); }
+    o.innerHTML = 'X is open with your words. Once you press Post there, come back to it any time under <a href="/x-desk.html#s-mine" target="_blank" rel="noopener">your posts</a> to read and answer replies.';
+    if (o.scrollIntoView) o.scrollIntoView({ block: "nearest" });
+  }
+  // this chart's picture stays here: his words can go, and for a price chart TradingView's own picture with them
   function refuse(info) {
-    var j = info.judge, sym = info.main && (info.symbol || ""), tv = info.main ? tvSymbol(sym) : "", coin = info.main ? coinOf(sym) : "", price = info.main && j.why.indexOf("market prices") >= 0;
-    var why = price ? "This chart draws market prices from sources that let you look at them but not publish them." : "This chart can't go into a public post: " + j.why.join("; ") + ".";
-    var html = '<p style="margin:0 0 8px">' + esc(why) + "</p>";
-    if (price) html += '<p style="margin:0">TradingView lets its own chart pictures be posted. Open ' + esc(tv || "the ticker") + " there, press the camera, and share it to X.</p>";
-    if (coin) html += '<p style="margin:8px 0 0">Coin Metrics\' daily ' + esc(coin.toUpperCase()) + " price is free to show, so the chart here can use that line instead.</p>";
-    html += '<div class="a">' + (coin ? '<button type="button" class="p" data-coin>Use that price line</button>' : "") + (price ? '<button type="button" ' + (coin ? "" : 'class="p" ') + "data-tv>Open on TradingView</button>" : "") + '<button type="button" data-x>Close</button></div>';
-    var x = win(html, "This one can't be posted"), b;
-    if ((b = x.querySelector("[data-tv]"))) b.onclick = function () { w.open("https://www.tradingview.com/chart/" + (tv ? "?symbol=" + encodeURIComponent(tv) : ""), "_blank", "noopener"); shut(); };
+    var j = info.judge, sym = info.main && (info.symbol || ""), tv = info.main ? tvSymbol(sym) : "", coin = info.main ? coinOf(sym) : "", price = info.main && j.why.indexOf("market prices") >= 0, who = me();
+    var why = price ? "These prices are licensed for you to look at, not to publish, so this picture stays in JustHodl. TradingView lets its own picture of the same chart be posted." : "This picture stays in JustHodl: " + j.why.join("; ") + ". Your own words about it can go.";
+    var html = '<p style="margin:0">' + esc(why) + '</p><label class="f v" for="jhpx-v">Your view</label><textarea id="jhpx-v" placeholder="What do you see here? End with a question to get replies."></textarea><label class="f" for="jhpx-c">Under it</label><input type="text" id="jhpx-c"><div class="n"><span data-w></span><span data-n></span></div>';
+    if (price) html += "<ol><li>Open " + esc(tv || "the ticker") + " on TradingView, press the camera there and copy the picture.</li><li>Open X with your view, press " + (phone() ? "and hold to paste" : "Ctrl+V") + ", then Post.</li></ol>";
+    html += '<div class="a">' + (price ? '<button type="button" class="p" data-tv>1. Open TradingView</button>' : "") + '<button type="button" class="p" data-go>' + (price ? "2. " : "") + "Open X with my view</button>" + (coin ? '<button type="button" data-coin>Use a ' + esc(coin.toUpperCase()) + " line I can post</button>" : "") + "</div>";
+    var x = win(html, price ? "Post " + (w.jhDisplayTicker ? w.jhDisplayTicker(sym) : sym) + " to X" : "Post to X"), b, V = x.querySelector("#jhpx-v"), C = x.querySelector("#jhpx-c"), G = x.querySelector("[data-go]");
+    x.setAttribute("data-stop", "1"); C.value = (price ? wordsFor(sym, true) : info.title || "").replace(/\n/g, "  ");
+    function text() { return textOf(V.value, C.value.replace(/ {2,}/g, "\n")); }
+    function state() {
+      var n = xLength(text()), bad = leaks(text(), who), W = x.querySelector("[data-w]"), N = x.querySelector("[data-n]");
+      W.className = bad.length ? "over" : ""; W.textContent = bad.length ? "Take out " + bad.join(" and ") + " first" : ""; N.textContent = n + " / 280"; N.className = n > 280 ? "over" : ""; G.disabled = bad.length > 0 || !V.value.trim();
+    }
+    V.oninput = C.oninput = state; state();
+    G.onclick = function () { keepPost(text(), info); w.open(intentUrl(text()), "_blank", "noopener"); sentNote(x); };
+    if ((b = x.querySelector("[data-tv]"))) b.onclick = function () { w.open("https://www.tradingview.com/chart/" + (tv ? "?symbol=" + encodeURIComponent(tv) : ""), "_blank", "noopener"); };
     if ((b = x.querySelector("[data-coin]"))) b.onclick = function () { shut(); if (w.jhGoSymbol) w.jhGoSymbol("lib:coinmetrics/" + coin + ".PriceUSD"); };
-    (x.querySelector(".a button") || x).focus();
-    return x;
+    V.focus(); return x;
   }
 
   function open(el) {
@@ -377,20 +424,21 @@
       var notes = CHART && w.jhDrawCore ? w.jhDrawCore.drawings().length : 0, bg = ground(el), who = me();
       var S = { title: info.title, drawings: true, blob: null, canvas: null, looked: j.level === "ok" };
       var credit = j.credits.join("; ");
-      var x = win('<img alt="The picture that will go into the post"><label class="f" for="jhpx-t">Title on the picture</label><input type="text" id="jhpx-t" maxlength="110"><label class="f" for="jhpx-c">Caption</label><textarea id="jhpx-c"></textarea><div class="n"><span data-w></span><span data-n></span></div>'
+      var x = win('<div class="g"><div><img alt="The picture that will go into the post"></div><div><label class="f v" for="jhpx-v">Your view</label><textarea id="jhpx-v" placeholder="What do you see here? End with a question to get replies."></textarea><label class="f" for="jhpx-c">Under it</label><textarea id="jhpx-c"></textarea><div class="n"><span data-w></span><span data-n></span></div><label class="f" for="jhpx-t">Title on the picture</label><input type="text" id="jhpx-t" maxlength="110">'
         + (notes ? '<label class="c"><input type="checkbox" data-d checked><span>Keep my drawings and notes in the picture</span></label>' : "")
         + (j.level === "check" ? '<div class="m warn">I can\'t confirm that this chart\'s data may be published: ' + esc(j.why.join("; ")) + '.<label class="c"><input type="checkbox" data-k><span>I looked at where this data comes from and it may be shown in public</span></label></div>' : "")
-        + '<div class="m" data-how></div><div class="a"></div>', "Post to X");
+        + '<div class="m" data-how></div><div class="a"></div></div></div>', "Post to X");
+      x.querySelector(".w").classList.add("two"); var V = x.querySelector("#jhpx-v"); function text() { return textOf(V.value, C.value); }
       var img = x.querySelector("img"), T = x.querySelector("#jhpx-t"), C = x.querySelector("#jhpx-c"), A = x.querySelector(".a"), how = x.querySelector("[data-how]"), touched = false;
       T.value = S.title; C.value = captionOf(S.title, j.credits);
       var files = function () { return [new w.File([S.blob], "chart.png", { type: "image/png" })]; };
       var canShare = phone() && !!(w.navigator.canShare && w.navigator.share);
-      how.textContent = canShare ? "Pick X in the list that opens. The picture and caption go with it, and you press Post there."
-        : phone() ? "X opens with your caption. Hold your finger on the text there, choose Paste to add the picture, then press Post."
-        : "X opens with your caption. Press Ctrl+V there to add the picture, then press Post.";
-      A.innerHTML = (canShare ? '<button type="button" class="p" data-share>Share to X</button>' : '<button type="button" class="p" data-go>Copy picture and open X</button>') + '<button type="button" data-copy>Copy caption</button><button type="button" data-save>Save picture</button>';
+      how.textContent = canShare ? "Pick X in the list that opens. The picture and your words go with it, and you press Post there."
+        : phone() ? "X opens with your words. Hold your finger on the text there, choose Paste to add the picture, then press Post."
+        : "X opens with your words. Press Ctrl+V there to add the picture, then press Post.";
+      A.innerHTML = (canShare ? '<button type="button" class="p" data-share>Share to X</button>' : '<button type="button" class="p" data-go>Copy picture and open X</button>') + '<button type="button" data-copy>Copy words</button><button type="button" data-save>Save picture</button>';
       function state() {
-        var n = xLength(C.value), bad = leaks(C.value + " \n " + T.value, who), own = ownedIn(C.value + " " + T.value), W = x.querySelector("[data-w]"), N = x.querySelector("[data-n]");
+        var n = xLength(text()), bad = leaks(text() + " \n " + T.value, who), own = ownedIn(C.value + " " + T.value), W = x.querySelector("[data-w]"), N = x.querySelector("[data-n]");
         W.className = bad.length ? "over" : ""; W.textContent = bad.length ? "Take out " + bad.join(" and ") + " first" : (own.length ? "It names " + own.join(" and ") : (credit ? "The source is on the picture" : ""));
         N.textContent = n + " / 280"; N.className = n > 280 ? "over" : "";
         var off = !S.blob || !S.looked || bad.length > 0;
@@ -406,24 +454,24 @@
         }).catch(function (e) { how.textContent = "The picture could not be made: " + (e && e.message || "unknown") + "."; x.setAttribute("data-ready", "failed"); });
       }
       var tt; T.oninput = function () { if (!touched) C.value = captionOf(T.value, j.credits); clearTimeout(tt); tt = setTimeout(function () { draw(false); }, 250); state(); };
-      C.oninput = function () { touched = true; state(); };
+      C.oninput = function () { touched = true; state(); }; V.oninput = state;
       var k = x.querySelector("[data-k]"), dr = x.querySelector("[data-d]"); if (k) k.onchange = function () { S.looked = k.checked; state(); };
       if (dr) dr.onchange = function () { S.drawings = dr.checked; draw(true); };
-      function copyText() { return w.navigator.clipboard ? w.navigator.clipboard.writeText(C.value) : Promise.reject(Error("no clipboard")); }
+      function copyText() { return w.navigator.clipboard ? w.navigator.clipboard.writeText(text()) : Promise.reject(Error("no clipboard")); }
       A.onclick = function (e) {
         var b = e.target.closest("button"); if (!b || b.disabled) return;
-        if (b.hasAttribute("data-copy")) { copyText().then(function () { b.textContent = "Caption copied"; }, function () { C.focus(); C.select(); }); return; }
+        if (b.hasAttribute("data-copy")) { copyText().then(function () { b.textContent = "Words copied"; }, function () { C.focus(); C.select(); }); return; }
         if (b.hasAttribute("data-save")) { var a = d.createElement("a"); a.href = S.url; a.download = (T.value.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "chart") + ".png"; a.click(); return; }
         if (b.hasAttribute("data-share")) {
           copyText().catch(function () {});                                     // some versions of X drop the words: they are on the clipboard too
-          w.navigator.share({ files: files(), text: C.value }).catch(function (er) { if (er && er.name !== "AbortError") { how.textContent = "This phone would not share the picture. Save it, then add it in X."; } });
+          w.navigator.share({ files: files(), text: text() }).then(function () { keepPost(text(), info); sentNote(x); }).catch(function (er) { if (er && er.name !== "AbortError") { how.textContent = "This phone would not share the picture. Save it, then add it in X."; } });
           return;
         }
-        var go = function () { w.open(intentUrl(C.value), "_blank", "noopener"); };
+        var go = function () { keepPost(text(), info); w.open(intentUrl(text()), "_blank", "noopener"); sentNote(x); };
         if (!(w.navigator.clipboard && w.ClipboardItem)) { how.textContent = "This browser can't copy pictures. Save it, then add it in X."; return; }
         w.navigator.clipboard.write([new w.ClipboardItem({ "image/png": S.blob })]).then(function () { how.textContent = "Picture copied. In X, " + (phone() ? "hold your finger on the text and choose Paste" : "press Ctrl+V") + " to add it, then press Post."; go(); }, function () { how.textContent = "The picture could not be copied. Save it, then add it in X."; });
       };
-      state(); C.focus(); return draw(true).then(function () { return x; });
+      state(); V.focus(); return draw(true).then(function () { return x; });
     });
   }
 
@@ -435,7 +483,7 @@
     if (f) { try { if (f.contentWindow.JHPostX) return f.contentWindow.JHPostX.pick(); } catch (e) {} }
     if (!CHART && here("").level === "private") { say("This page is private, so its charts stay here."); return []; }
     var L = charts();
-    if (!L.length) { say("There's no chart on this page yet. If it's still loading, try again in a moment."); return L; }
+    if (!L.length) { refuse({ judge: { level: "stop", why: ["no chart is drawn on this page right now"] }, title: clean(pageTitle(d.body)), symbol: "" }); return L; }
     if (L.length === 1) { open(L[0]); return L; }
     var P = d.createElement("div"); P.id = "jhpx-pick"; P.style.height = d.documentElement.scrollHeight + "px"; var bx = d.body.getBoundingClientRect(), fixed = w.getComputedStyle(d.body).position !== "static";
     L.forEach(function (el) {
@@ -450,31 +498,67 @@
   }
 
   /* ---------- the button ---------- */
-  function button(float) {
-    var b = d.createElement("button"); b.id = "jhpx-btn"; b.type = "button"; b.title = "Post a chart to X: picture and caption ready, you press Post"; b.setAttribute("aria-label", "Post a chart to X"); if (float) b.className = "float";
-    b.innerHTML = MARK + '<span class="l">Post</span>'; b.onclick = function (e) { e.stopPropagation(); back = b; pick(); }; return b;
+  function button(cls) {
+    var b = d.createElement("button"); b.id = "jhpx-btn"; b.type = "button"; b.title = "Post this chart to X with your view: picture and words ready, you press Post"; b.setAttribute("aria-label", "Post a chart to X"); b.className = cls;
+    b.innerHTML = MARK + "<span>Post to X</span>"; b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); back = b; unchip(); pick(); };
+    ["mousedown", "pointerdown", "touchstart", "dblclick"].forEach(function (t) { b.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true }); });   // not a drag of the chart
+    return b;
+  }
+  function vis(x) { var r = x && x.getBoundingClientRect(); return !!(r && r.width > 2 && r.height > 2 && r.bottom > 0 && r.right > 0 && r.top < w.innerHeight && w.getComputedStyle(x).visibility !== "hidden"); }
+  // chart.html: on the ticker line (beside "Value"), which is always on the chart; with that line hidden, on the chart's corner
+  function placeChart() {
+    var have = d.getElementById("jhpx-btn"), st = d.getElementById("stage"); if (!st) return;
+    var wrap = [].filter.call(d.querySelectorAll(".jhfu-u"), function (x) { return x.querySelector(".jhfu-q,.jhfu-pin") && vis(x.querySelector("button")); })[0];
+    if (wrap) { if (have && wrap.contains(have)) return; if (have) have.parentNode.removeChild(have); css(); wrap.insertBefore(button("line"), wrap.firstChild); return; }
+    if (have && st.contains(have) && have.className === "on") return; if (have) have.parentNode.removeChild(have); css(); st.appendChild(button("on"));
+  }
+  // the corner pill stands above the site's own corner buttons
+  function stack() {
+    var b = d.getElementById("jhpx-btn"); if (!b || b.className !== "float") return; b.style.bottom = "";
+    for (var n = 0; n < 6; n++) {
+      var a = b.getBoundingClientRect(), top = null;
+      ["jhpai-fab", "cmdk-fab", "symbar-fab"].concat([].slice.call(d.querySelectorAll("body>a,body>button,body>div"))).forEach(function (q) {
+        var e = typeof q === "string" ? d.getElementById(q) : q; if (!e || e === b || e.id === "jhpx-chip") return;
+        var s = w.getComputedStyle(e), r = e.getBoundingClientRect(); if (s.position !== "fixed" || s.display === "none" || s.visibility === "hidden" || s.pointerEvents === "none" || +s.opacity === 0 || r.width < 8 || r.width > 340 || r.height > 90) return;
+        if (Math.min(a.right, r.right) - Math.max(a.left, r.left) > 2 && Math.min(a.bottom, r.bottom) - Math.max(a.top, r.top) > 2) top = top == null ? r.top : Math.min(top, r.top);
+      });
+      if (top == null) break; b.style.bottom = Math.round(w.innerHeight - top + 8) + "px";
+    }
   }
   function place() {
-    var have = d.getElementById("jhpx-btn");
-    if (CHART) {
-      var bar = d.getElementById("tfbar"); if (!bar || (have && bar.contains(have))) return;
-      var after = d.getElementById("btn-khalid") || d.getElementById("btn-vip") || d.getElementById("btn-ind"); css(); var b = button(false); b.querySelector(".l").textContent = "";
-      if (after && after.parentNode === bar) bar.insertBefore(b, after.nextSibling); else bar.appendChild(b); return;
-    }
-    if (have || here("").level === "private" || PAGE === "x-desk.html" || PAGE === "chart-pro.html") return;
-    var top = d.getElementById("jh-chrome"), seen = top && top.getBoundingClientRect().height > 0 && w.getComputedStyle(top).visibility !== "hidden";
-    if (!charts().length) return;                                               // no chart, no button; looked at again below
-    css(); if (seen) { var cc = top.querySelector(".jhc-clock"); top.insertBefore(button(false), cc || null); } else d.body.appendChild(button(true));
+    if (CHART) return placeChart();
+    if (d.getElementById("jhpx-btn")) return stack();
+    if (here("").level === "private" || PAGE === "x-desk.html" || PAGE === "index.html" || PAGE === "404.html") return;
+    if (!(rules().pages || {})[PAGE] && !charts().length) return;
+    css(); d.body.appendChild(button("float")); stack();
   }
-  // a badge pinned to the corner ("data 9 h old") can lie on the button: the button steps to its left
-  function uncover() {
-    var b = d.getElementById("jhpx-btn"); if (!b || CHART || b.className === "float") return;
-    var r = b.getBoundingClientRect(), e = r.width && d.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-    if (!e || b.contains(e) || e.contains(b) || e.closest("#jhpx,#jhpx-pick,#jhpx-bar,#jhnav-drawer,.jhnav-drawer")) return;
-    var by = r.right - e.getBoundingClientRect().left + 8; if (by > 0 && by < 260) b.style.marginRight = (parseFloat(b.style.marginRight) || 0) + by + "px";
+  // a mouse over any chart of a page brings that chart's own button
+  var chipFor = null;
+  function unchip() { var c = d.getElementById("jhpx-chip"); if (c) c.parentNode.removeChild(c); chipFor = null; }
+  function chips() {
+    if (CHART || phone() || here("").level === "private" || PAGE === "x-desk.html") return;
+    d.addEventListener("mouseover", function (e) {
+      var t = e.target; if (!t || !t.closest || d.getElementById("jhpx-pick") || d.getElementById("jhpx")) return; if (t.closest("#jhpx-chip")) return;
+      var g = t.closest("svg,canvas"); while (g && g.parentElement && g.parentElement.closest("svg")) g = g.parentElement.closest("svg");
+      var h = g && hostOf(g); if (h && h === chipFor) return;
+      if (!h || !shown(h) || h.closest("nav,header,button,a,#jh-chrome,.jhnav,.jhr-wrap")) { unchip(); return; }
+      unchip(); css(); var r = h.getBoundingClientRect(), c = d.createElement("button"); if (r.width < 300 || r.height < 120 || r.top < -200) return;
+      c.id = "jhpx-chip"; c.type = "button"; c.innerHTML = MARK + "<span>Post to X</span>"; c.style.cssText = "top:" + Math.max(8, r.top + 6) + "px;left:" + Math.max(8, Math.min(w.innerWidth, r.right) - 112) + "px"; c.setAttribute("aria-label", "Post this chart to X");
+      c.onclick = function (ev) { ev.stopPropagation(); var el = h; unchip(); open(el); }; d.body.appendChild(c); chipFor = h;
+    });
+    w.addEventListener("scroll", unchip, { passive: true, capture: true });
   }
-  w.JHPostX = { version: "1.0.1", pick: pick, open: open, charts: charts, read: readChart, close: shut, pure: pure };
-  function boot() { place(); var n = 0, t = setInterval(function () { place(); uncover(); if (!CHART && ++n > 40) clearInterval(t); }, 1500); }
-  if (w.JHPostXRules) ready(); else { var s = d.createElement("script"); s.src = "/jh-post-x-rules.js?v=20261224a"; s.onload = ready; s.onerror = ready; (d.head || d.documentElement).appendChild(s); }
+  // x-desk.html's ready charts open with ?post=1: the window comes up by itself once the chart is drawn
+  function auto() {
+    if (!/[?&]post=1\b/.test(w.location.search || "")) return; var n = 0, want = /[#&]s=([^&]+)/.exec(w.location.hash || ""); want = want ? decodeURIComponent(want[1]).toLowerCase() : "";
+    var t = setInterval(function () {
+      if (++n > 60) return clearInterval(t); if (!charts().length) return;
+      if (CHART) { var v = w.jhGetView && w.jhGetView(), o = w.jhChartEvidence && w.jhChartEvidence.observations; if (!v || (want && String(v.symbol).toLowerCase() !== want) || !(w.lastBars || o) || n < 5) return; }
+      clearInterval(t); setTimeout(pick, 900);
+    }, 500);
+  }
+  w.JHPostX = { version: "2.0.0", pick: pick, open: open, charts: charts, read: readChart, close: shut, pure: pure };
+  function boot() { place(); chips(); auto(); var n = 0, t = setInterval(function () { place(); if (!CHART && ++n > 40) clearInterval(t); }, CHART ? 700 : 1500); }
+  if (w.JHPostXRules) ready(); else { var s = d.createElement("script"); s.src = "/jh-post-x-rules.js?v=20261231a"; s.onload = ready; s.onerror = ready; (d.head || d.documentElement).appendChild(s); }
   function ready() { if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", boot); else boot(); }
 })(typeof window !== "undefined" ? window : {});

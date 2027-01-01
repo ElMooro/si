@@ -357,7 +357,7 @@ def news(k):
 
 def ready(k):
     k.tab("Today")
-    k.p.get_by_label("Share a chart").tap()
+    k.p.get_by_label("Post a chart to X").tap()
     k.p.locator(".rp").first.wait_for()
     k.shot("ready", 1)
     n = k.p.locator(".rp").count()
@@ -371,11 +371,24 @@ def ready(k):
     k.p.locator(".rp").first.tap()
     k.p.locator(".sheet img.shot").wait_for()
     k.p.get_by_label("Your words").fill("Demand holds up.")
-    k.p.locator(".sheet .btn.gold").tap()
+    k.p.locator(".sheet .btn.x").tap()
     k.p.wait_for_timeout(400)
     sent = k.p.evaluate("()=>(window.__shared||[]).slice(-1)[0]")
     check(sent and sent["text"] == "Demand holds up." and sent["bytes"] > 20000, f"share: the phone's list gets the picture and his words ({sent and sent['bytes']} bytes)")
     k.back()
+    # Khalid, 2027-01-01: "post charts directly on x and chat about them": what he sent is listed, each with its way back to X
+    k.tap("My posts")
+    k.p.locator(".xq").first.wait_for()
+    k.p.get_by_label("Your X name").fill("@someone")
+    k.tap("Save", exact=True)
+    k.p.wait_for_timeout(300)
+    k.tap("Open it and reply")
+    url = k.p.evaluate("()=>((window.__opened||[]).slice(-1)[0]||{}).url||''")
+    check("from%3Asomeone" in url and "Demand%20holds%20up" in url, f"my posts: the button finds his post on X ({url})")
+    k.tap("Replies to you on X")
+    check(k.p.evaluate("()=>((window.__opened||[]).slice(-1)[0]||{}).url||''") == "https://x.com/notifications/mentions", "my posts: replies to him open on X")
+    k.shot("my-posts", 0.6)
+    k.tap("To post")
 
 
 def calendar(k):
@@ -625,7 +638,7 @@ def rough(k):
 def share(k):
     k.tab("Chart")
     k.p.wait_for_timeout(1500)
-    k.tap("Share", exact=True)
+    k.tap("Post to X", exact=True)
     k.p.wait_for_timeout(1200)
     k.p.get_by_label("Your view").fill("Holding above the zone I drew. I think it goes to the old high next.")
     k.shot("share")
@@ -682,7 +695,7 @@ def newcomer(b, who, sym, view, answer=None):
     check(k.p.evaluate("()=>window.__chart.shapes.length") == 1, f"{who}: a line drawn on the chart")
     k.tap("Done", exact=True)
     k.shot("own-chart")
-    k.tap("Share", exact=True)
+    k.tap("Post to X", exact=True)
     k.p.wait_for_timeout(900)
     k.p.get_by_label("Your view").fill(view)
     k.shot("share")

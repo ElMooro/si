@@ -75,7 +75,7 @@
     }
     /* Post a chart to X (Khalid 2026-12-24: "a feature of you can view and post charts on x"): jh-post-x.js puts its button in the top bar */
     if (!window.JHPostX && !document.querySelector("script[src*='jh-post-x.js']")) {
-      var _px = document.createElement("script"); _px.src = "/jh-post-x.js?v=20261224b"; _px.defer = true;
+      var _px = document.createElement("script"); _px.src = "/jh-post-x.js?v=20261231a"; _px.defer = true;
       (document.head || document.documentElement).appendChild(_px);
     }
     /* what his watchlists add to an engine, on that engine's page (Khalid 2026-12-26: "implement those finding into all my different engines") */
@@ -270,7 +270,8 @@
     watchicons: "jh-watch-pins" /* Khalid 2026-12-27: his order of the watchlist icons at the right edge (jh-watch-rail.js) */,
     folio: "jh-portfolio-mix" /* Khalid 2026-12-22: his own portfolios (portfolio-engine.html), private to his account */,
     shares: "jh-my-shares" /* Khalid 2026-12-28: the shares he holds (jh-my-shares.js, portfolio-engine.html), private to his account */,
-    xdesk: "jh_xdesk" /* Khalid 2026-12-24: the X accounts, lists and searches he picked (x-desk.html), private to his account */ };
+    xdesk: "jh_xdesk" /* Khalid 2026-12-24: the X accounts, lists and searches he picked (x-desk.html), private to his account */,
+    xposts: "jh_xposts" /* Khalid 2026-12-31: the posts he sent to X, to come back to their replies, private to his account */ };
   function getExtras(){
     var o = {};
     for (var k in SYNC_EXTRA) { try { var v = JSON.parse(localStorage.getItem(SYNC_EXTRA[k]) || "null"); if (v && typeof v === "object") o[k] = v; } catch(e){} }

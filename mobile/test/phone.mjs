@@ -99,7 +99,7 @@ await tab('Money'); await until(() => p.evaluate(() => document.querySelectorAll
 await tab('News'); await until(() => p.evaluate(() => document.querySelectorAll('.hl').length > 5), 40000, 'the headlines'); await wait(2000); shot('news');
 await tab('Share'); await until(() => p.evaluate(() => document.querySelectorAll('.rp').length > 5), 25000, 'the charts ready to post');
 await p.evaluate(() => document.querySelector('.rp').click()); await until(() => p.evaluate(() => !!document.querySelector('.sheet img.shot')), 15000, 'a picture to post'); await wait(800); shot('post');
-await p.evaluate(() => document.querySelector('.sheet .btn.gold').click()); await wait(3000); shot('post-where');
+await p.evaluate(() => document.querySelector('.sheet .btn.x').click()); await wait(3000); shot('post-where');
 check(/Chooser|Resolver|intentresolver/i.test(top()), "Post opens the phone's share list"); back(); await wait(1200); back(); await wait(900);
 await tab('Today'); await wait(800); await tab('Chart'); await wait(6000); shot('chart');
 check(await p.evaluate(() => !document.querySelector('.plot .wait')), 'the chart draws');
@@ -131,7 +131,7 @@ if (process.env.SEAT) {
   const kb = await p.evaluate(() => ({ keys: parseInt(getComputedStyle(document.documentElement).getPropertyValue('--kb'), 10), end: document.activeElement.getBoundingClientRect().bottom, high: innerHeight }));
   check(kb.keys > 100 && kb.end <= kb.high - kb.keys + 4, 'the keyboard leaves the text in sight: ' + JSON.stringify(kb));
   sh('input keyevent 111'); await wait(900);
-  await p.evaluate(() => [...document.querySelectorAll('.sheet .btn.gold')].pop().click());
+  await p.evaluate(() => [...document.querySelectorAll('.sheet .btn')].find((b) => /feed/.test(b.innerText)).click());
   await until(() => p.evaluate(() => /Test from the phone/.test((document.querySelector('.tab.on') || {}).innerText || '')), 25000, 'the shared chart on the feed');
   await wait(2500); shot('feed');
   check(await p.evaluate(() => !!document.querySelector('.post img')), 'the picture is on the feed, over the real address');

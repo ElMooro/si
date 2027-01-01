@@ -32,3 +32,14 @@ test("the page loads nothing of X, is found in the menu and GO, and his list goe
   const h = read("x-desk.html"); assert.doesNotMatch(h, /<iframe|(?:src|href)="https?:\/\/(?:x|twitter|platform)\./);
   assert.match(read("desktop/registry.json"), /page:\/x-desk\.html\|/); assert.match(read("jh-chart-bbgo.js"), /id: "XDESK"[^\n]*x-desk\.html/); assert.match(read("jh-nav-drawer.js"), /xdesk: "jh_xdesk"/);
 });
+
+test("a post he sent is found again: by its link when he gave it, else by its first words under his name", () => {
+  assert.equal(P.firstWords("\n Jobs \"are\" slowing https://a.b now\nmore"), "Jobs are slowing now"); assert.ok(P.firstWords("word ".repeat(50)).length <= 60);
+  assert.equal(new URL(P.postUrl({ x: "Jobs are slowing" }, "khalid_x")).searchParams.get("q"), 'from:khalid_x "Jobs are slowing"'); assert.equal(P.postUrl({ x: "a", u: "https://x.com/a/status/1234567" }, "b"), "https://x.com/a/status/1234567");
+  assert.equal(P.nameOf("@khalid_x"), "khalid_x"); assert.equal(P.nameOf("https://x.com/khalid_x"), "khalid_x"); assert.equal(P.nameOf("two words"), "");
+  assert.deepEqual(J(P.statusOf("https://twitter.com/Ab_1/status/1234567890?s=20")), { me: "Ab_1", u: "https://x.com/Ab_1/status/1234567890" }); assert.equal(P.statusOf("https://x.com.evil.example/a/status/12345"), null);
+});
+test("every ready chart may be posted: open data only, on pages that are there", () => {
+  const w = {}; new Function("window", read("jh-post-x-rules.js"))(w); const R = w.JHPostXRules;
+  for (const [n, h] of P.READY) { const m = /^\/([\w-]+\.html)\?post=1(?:#s=(.+))?$/.exec(h); assert.ok(m, n); assert.ok(fs.existsSync(path.join(ROOT, m[1])), h); if (m[2]) assert.match(m[2], /^(fred:|lib:coinmetrics\/)/, n); else assert.equal((R.pages[m[1]] || [])[0], "ok", h); }
+});

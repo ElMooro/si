@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { findUrl, firstWords, nameOf } from '../ui/src/lib/xposts.js';
 import { sma, ema, boll, rsi, macd, yoy, copp, zToDate, yoyZ, heikin, against } from '../ui/src/lib/maths.js';
 const close = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) < e, `${a} is not ${b}`);
 test('averages wait for enough bars', () => { assert.deepEqual(sma([1, 2, 3, 4], 3), [null, null, 2, 3]); assert.deepEqual(ema([1, 2, 3, 4], 3), [null, null, 2, 3]); });
@@ -31,4 +32,11 @@ test('Z-score and YoY Z-score to date (as chart.html\'s Z and YoY Z): prices aga
   const early = zToDate(b.slice(0, 2500)); assert.equal(early[early.length - 1].value, z[early.length - 1].value);
   assert.ok(z.every((p) => Math.abs(p.value) < 4));
   const y = yoyZ(b); assert.ok(y.length > 100 && y[0].time >= (366 + 1826) * D - D);
+});
+
+test('a post he sent is found again on X by its first words under his name', () => {
+  assert.equal(firstWords('\n "Jobs" are slowing https://x.y now\nSource: BLS'), 'Jobs are slowing now');
+  assert.ok(firstWords('word '.repeat(40)).length <= 60);
+  assert.equal(findUrl({ x: 'Jobs are slowing' }, 'someone'), 'https://x.com/search?q=from%3Asomeone%20%22Jobs%20are%20slowing%22&f=live');
+  assert.equal(nameOf('https://x.com/SomeOne'), 'SomeOne'); assert.equal(nameOf('@a_b'), 'a_b'); assert.equal(nameOf('not a name'), '');
 });

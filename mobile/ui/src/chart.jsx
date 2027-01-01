@@ -129,7 +129,7 @@ export function ChartTab({ on }) {
         <button class={'k' + (set.inds.length ? ' on' : '')} onClick={() => open(() => <IndSheet />, { low: true, title: 'Indicators', key: 'inds' })}><Icon n="ind" /><span>Studies</span></button>
         <button class={'k' + (cmp.length ? ' on' : '')} onClick={() => open(() => <Find title="Compare with" pick={(s, n) => { learn(canon(s), n); setCmp((c) => [...new Set([...c, canon(s)])].filter((x) => x !== sym).slice(-3)); close(); }} extra={cmp.length ? <div class="hs" style="padding-bottom:12px">{cmp.map((s) => <button class="chip on" key={s} onClick={() => { setCmp((c) => c.filter((x) => x !== s)); close(); }}>{shortOf(s)} <Icon n="close" s={13} /></button>)}</div> : null} />, { key: 'cmp' })}><Icon n="vs" /><span>Compare</span></button>
         <button class="k" onClick={() => { buzz(); setDraw(true); }}><Icon n="pen" /><span>Draw</span></button>
-        <button class="k go" onClick={share}><Icon n="share" /><span>Share</span></button>
+        <button class="k go xp" aria-label="Post to X" onClick={share}><Icon n="xpost" /><span>Post to X</span></button>
       </div>
     </>}
   </div>;

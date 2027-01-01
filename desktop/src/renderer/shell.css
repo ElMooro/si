@@ -139,6 +139,7 @@ body.side-collapsed .go-item .go-k { display: inline-block; }
   #quick-items .home-item, #quick-items .go-item, #quick-items .q-item { height: 24px; }
 }
 @media (max-height: 700px) {
+  .quick { gap: 1px; }
   #quick-items .home-item, #quick-items .go-item, #quick-items .q-item { height: 22px; }
 }
 .q-drag { touch-action: manipulation; }
