@@ -37,8 +37,14 @@ with sync_playwright() as p:
         if not r: continue
         pg2 = ctx.new_page(); pg2.goto('https://justhodl.ai/compare-graphs.html?panel=1&add=' + __import__('urllib.parse').parse.quote(r['id'], safe=''), wait_until='domcontentloaded'); w = ready(pg2, 15)
         res[q] = [r['id'], r['cg'], w, pg2.evaluate("[...document.querySelectorAll('#cg-chips > *')].map(x => x.innerText.replace(/\\s+/g,' ')).join(' | ')"), pg2.evaluate("(document.getElementById('cg-note')||{}).innerText||''")[:160]]; print(res[q]); pg2.close()
-        if time.time() - t > 150: break
+        if time.time() - t > 120: break
     json.dump(res, open(OUT/'opened.json','w'))
+    for i in ['DE10Y','JP10Y','GB10Y','FR10Y','BTC.D','TOPIX','FRED:DGS10','US10Y']:
+        try: print(i, pg.evaluate("(i) => fetch('https://justhodl-data-proxy.raafouis.workers.dev/series?id=' + encodeURIComponent(i)).then(r => r.json()).then(d => [d.unit, d.freq, (d.obs||[]).length, (d.obs||[])[0], (d.obs||[]).slice(-1)[0], d.provider_name])", i))
+        except Exception as e: print(i, str(e)[:120])
+    for h in ['r-fed','r-tech','r-then','r-assets','r-ccc','r-sales','r-nvda','r-gold','r-yields','r-btc','r-jobs','r-bulls']:
+        pg.goto('about:blank'); pg.goto('https://justhodl.ai/compare-graphs.html#' + h, wait_until='domcontentloaded'); w = ready(pg, 15); pg.wait_for_timeout(400)
+        print(h, w, pg.evaluate("[...document.querySelectorAll('#cg-chips > *')].map(x => x.innerText.replace(/\\s+/g,' ')).join(' | ')")); pg.screenshot(path=str(OUT/(h+'.png')))
     pg.goto('https://justhodl.ai/chart.html?s=NVDA', wait_until='domcontentloaded'); pg.wait_for_timeout(9000)
     pg.evaluate("window.JHChartTools && JHChartTools.open('compare')"); pg.wait_for_timeout(6000); pg.screenshot(path=str(OUT/'p1.png'))
     c2 = ctx_(390, 844, True); ph = c2.new_page()

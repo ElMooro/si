@@ -17,7 +17,7 @@
   }
   var TOOLS = [
     { id: 'compare', n: 'Compare graphs', c: '92,160,255', w: 860, u: compareUrl, p: '<path d="M3 17l5-7 4 4 8-10"/><path d="M3 8l6 7 5-8 7 9"/>' },
-    { id: 'curves', n: 'Yield curves of two or more countries', c: '240,170,60', w: 760, u: function () { return '/compare-graphs.html?panel=1#m=curve&k=US&k=DE&k=JP'; }, p: '<path d="M3 20V4M3 20h18"/><path d="M5 15c3-7 7-8 15-8.500M5 17.500c4-3 8-4 15-4.500"/>' },
+    { id: 'curves', n: 'Yield curves of two or more countries', c: '240,170,60', w: 760, u: function () { return '/compare-graphs.html?panel=1#r-curves'; }, p: '<path d="M3 20V4M3 20h18"/><path d="M5 15c3-7 7-8 15-8.500M5 17.500c4-3 8-4 15-4.500"/>' },
     { id: 'numbers', n: 'Company numbers over time', c: '60,200,150', w: 860, u: function () { var s = sym().toUpperCase().replace(/^[A-Z]+:/, ''), t = /^[A-Z]{1,5}([.\-][A-Z])?$/.test(s) ? s.replace('.', '-') : 'AAPL'; return '/compare-graphs.html?panel=1#l=stack&y=own&r=10y&g=co:' + t + ':revenue:q&g=co:' + t + ':net_income:q&g=co:' + t + ':pe:t'; }, p: '<path d="M4 20v-6M9 20V9M14 20v-8M19 20V5"/><path d="M3 9l6-5 5 4 6-5" opacity=".65"/>' },
     { id: 'calendar', n: 'Economic calendar', c: '235,110,140', w: 620, u: function () { return '/econ-calendar.html?panel=1'; }, p: '<rect x="3.500" y="5" width="17" height="15" rx="2"/><path d="M3.500 10h17M8 3v4M16 3v4M8 14h3M8 17h6"/>' },
     { id: 'news', n: 'News flow', c: '170,140,250', w: 620, u: function () { return '/news-tape.html?panel=1'; }, p: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2"/><path d="M7 9h7M7 12.500h7M7 16h4"/>' }

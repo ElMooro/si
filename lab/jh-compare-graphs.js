@@ -18,7 +18,9 @@
     ['S&P 500 and the Fed’s balance sheet', { l: 'own', r: '20y', g: [P('^GSPC'), F('WALCL')] }], ['NVIDIA, Microsoft, Apple', { r: '5y', g: [P('NVDA'), P('MSFT'), P('AAPL')] }], ['S&P 500 now, 2007 and 2000', { up: 1, r: '3y', g: [[P('^GSPC'), { s: '2025-01-02' }], [P('^GSPC'), { s: '2007-10-09' }], [P('^GSPC'), { s: '2000-03-24' }]] }],
     ['Stocks, gold, long Treasuries', { r: '10y', g: [P('^GSPC'), P('GC=F'), P('TLT')] }], ['S&P 500 and CCC bonds', { l: 'own', r: '5y', lay: 'stack', g: [P('^GSPC'), F('BAMLH0A3HYC')] }], ['Apple and Google: sales', { l: 'own', lay: 'stack', r: 'max', g: [R('AAPL:revenue:q'), R('GOOGL:revenue:q')] }], ['NVIDIA: price, sales, price to earnings', { l: 'own', lay: 'stack', r: '10y', g: [P('NVDA'), R('NVDA:revenue:q'), R('NVDA:pe:t')] }],
     ['Gold and the real yield', { l: 'own', r: 'max', g: [P('GC=F'), [F('DFII10'), { inv: true }]] }], ['US, Germany, Japan: 10-year', { l: 'same', r: '1996', g: [F('DGS10'), F('IRLTLT01DEM156N'), F('IRLTLT01JPM156N')] }], ['Bitcoin and the Nasdaq', { l: 'own', r: '5y', log: 1, g: [P('BTC-USD'), P('^NDX')] }], ['Jobs, prices, the Fed', { l: 'yy', r: '1996', lay: 'stack', g: [F('UNRATE'), F('CPIAUCSL'), [F('FEDFUNDS'), { as: 'v' }]] }],
-    ['Yield curves: US now, a year ago, 2007', { k: [['US', ''], ['US', '-1y'], ['US', '2007-02-27']] }], ['Yield curves: US, Germany, Japan, UK', { k: [['US', ''], ['DE', ''], ['JP', ''], ['GB', '']] }]];
+    ['Bull markets since 1990 from their low', { up: 1, r: '5y', g: [[P('^GSPC'), { s: '2022-10-12' }], [P('^GSPC'), { s: '2002-10-09' }], [P('^GSPC'), { s: '2009-03-09' }], [P('^GSPC'), { s: '1990-10-11' }]] }], ['Yield curves: US now, a year ago, 2007', { k: [['US', ''], ['US', '-1y'], ['US', '2007-02-27']] }], ['Yield curves: US, Germany, Japan, UK', { k: [['US', ''], ['DE', ''], ['JP', ''], ['GB', '']] }]];
+  /* their own addresses, for links: compare-graphs.html#r-fed */
+  var SETS = { 'r-fed': 0, 'r-tech': 1, 'r-then': 2, 'r-assets': 3, 'r-ccc': 4, 'r-sales': 5, 'r-nvda': 6, 'r-gold': 7, 'r-yields': 8, 'r-btc': 9, 'r-jobs': 10, 'r-bulls': 11, 'r-uscurve': 12, 'r-curves': 13 };
   var RANGES = [['6m', '6M', 6], ['1y', '1Y', 12], ['3y', '3Y', 36], ['5y', '5Y', 60], ['10y', '10Y', 120], ['20y', '20Y', 240], ['1996', '1996', 0], ['max', 'All', 0]];
   var S = C.decode(''), D = {}, BUSY = {}, FAIL = {}, NM = {}, V = { a: 0, b: 1 }, H = null, REC = null, PANES = [], PAIR = { a: 0, b: 1, k: 'ratio' }, LAST = null, today = C.dayOf(new Date().toISOString());
   var YC = { doc: null, h: {}, sel: 0 }, panel = /[?&]panel=1/.test(location.search);
@@ -68,12 +70,20 @@
   function free() { var u = S.g.map(function (g) { return g.c || 0; }); for (var i = 0; i < COLORS.length; i++) if (u.indexOf(i) < 0) return i; return S.g.length % COLORS.length; }
   function color(g) { return COLORS[(g.c || 0) % COLORS.length]; }
 
+  /* a standard trader's name (jh-std-names.js, the table the chart and every search box use): prices under their Yahoo name, which reach
+     furthest back; the Fed's and the bond indexes' figures at FRED; other countries' yields where that table finds them freshest */
+  function std(s) {
+    var N = window.JHStdNames, x = N && window.JH_STD_NAMES && N.lookup(s); if (!x || x.entry < 0) return '';
+    var y = (x.ids || []).filter(function (i) { return /^\^|=F$|=X$|-USD$|^DX-Y/.test(i); })[0], f = (x.ids || []).filter(function (i) { return /^fred:/i.test(i); })[0], id = y && !/^(yield|rate|credit)$/.test(x.kind) ? P(y) : f && x.kind !== 'yield' ? F(f.slice(5)) : 'sr:' + x.id;
+    if (!NM[id]) NM[id] = x.name; return id;
+  }
+  function named() { return new Promise(function (ok) { var n = 0, t = setInterval(function () { var N = window.JHStdNames; if (N) { clearInterval(t); N.ready().then(ok, ok); } else if (++n > 40) { clearInterval(t); ok(); } }, 50); }); }
   /* a name from the search box or the address to one of our ids */
   function idOf(raw) {
     var s = String(raw || '').trim(); if (/^(px|sr|co|jh|kh):/.test(s)) return s; if (!s) return '';
     if (/^[a-z][\w-]*:/.test(s)) return 'sr:' + s; if (/^FRED:/i.test(s)) return 'sr:FRED:' + s.slice(5).toUpperCase();
     var u = s.toUpperCase(), m = /^([A-Z_]+):(.+)$/.exec(u), ex = m ? m[1] : '', t = m ? m[2] : u, f;
-    if (ALIAS[t]) return P(ALIAS[t]); f = /^([A-Z0-9]{1,4}?)[12]!$/.exec(t); if (f) return P(f[1] + '=F');
+    if (ALIAS[t]) return P(ALIAS[t]); if (!ex && (f = std(s))) return f; f = /^([A-Z0-9]{1,4}?)[12]!$/.exec(t); if (f) return P(f[1] + '=F');
     f = /^([A-Z0-9]{2,10}?)-?(USDT|USDC|USD)$/.exec(t); if (f && (/^(BINANCE|COINBASE|CRYPTO|BITSTAMP|KRAKEN|BYBIT|OKX|GEMINI|BITFINEX)$/.test(ex) || /-USD$/.test(t) || f[2] !== 'USD')) return P(f[1] + '-USD');
     if (/^[A-Z]{6}$/.test(t) && /^(FX|FX_IDC|OANDA|FOREXCOM|SAXO|PEPPERSTONE)$/.test(ex)) return P(t + '=X');
     if (!ex || /^(NASDAQ|NYSE|AMEX|ARCA|BATS|CBOE|US|TVC|SP|DJ|INDEX|OTC|NYSEARCA)$/.test(ex)) return P(t.replace(/^([A-Z]+)\.([A-Z])$/, '$1-$2'));
@@ -285,7 +295,7 @@
       var w = ws.filter(function (x) { return WORDS[x]; })[0], tk = w && s.split(/\s+/).filter(function (x) { return !WORDS[x.toLowerCase()] && /^[A-Za-z]{1,5}$/.test(x); })[0]; if (tk) out = [head('Company numbers')].concat(numbers(tk.toUpperCase(), WORDS[w]));
       if (!s && !cat) { var rec = []; try { rec = JSON.parse(localStorage.getItem('jh-compare-recent') || '[]'); } catch (e) {} if (rec.length) out = out.concat([head('Lately')], rec.slice(0, 6).map(function (x) { if (x[1]) NM[x[0]] = NM[x[0]] || x[1]; return row(x[0], name({ id: x[0] }), NM[x[0]] || ''); })); return show(out.concat([head('Often compared')], ['^GSPC', 'GC=F', 'BTC-USD', '^TNX', 'DX-Y.NYB', '^VIX', 'CL=F', '^NDX'].map(function (x) { return row(P(x), NAMES[x], ''); }), ['WALCL', 'UNRATE', 'CPIAUCSL', 'BAMLH0A3HYC', 'T10Y2Y', 'DFII10'].map(function (x) { return row(F(x), NAMES['FRED:' + x], ''); }))); }
       if (!out.length) hits.style.opacity = 0.55;
-      setTimeout(function () { if (me !== run) return; var L = window.JHSearchLib; if (!L) return show(out.concat([row(idOf(s), s, 'Open this name')])); (s ? L.search(s, { cat: cat || undefined, limit: 40 }).then(function (r) { return r.rows; }) : L.popular(cat, 40)).then(function (rows) { if (me !== run) return; var have = {}; rows.filter(function (r) { return r.cat !== 'd'; }).forEach(function (r) { var id = idOf(r.id); if (have[id]) return; have[id] = 1; out.push(row(id, r.sym || r.id, r.name, r.src, r.cat === 's' && /^px:[A-Z]{1,5}(-[A-Z])?$/.test(id) ? rest(id) : null)); }); if (/^[A-Za-z]{1,5}([.\-][A-Za-z])?$/.test(s) && !have[idOf(s)] && !cat) out.unshift(row(idOf(s), s.toUpperCase(), 'Open this ticker')); show(out.length ? out : [head('Nothing under that name. Try the company or the series by another word.')]); }, function () { if (me === run) show(out.concat([head('The search is not answering right now.'), row(idOf(s), s, 'Open this name')])); }); }, s ? 130 : 0);
+      setTimeout(function () { if (me !== run) return; var L = window.JHSearchLib; if (!L) return show(out.concat([row(idOf(s), s, 'Open this name')])); Promise.all([s ? L.search(s, { cat: cat || undefined, limit: 40 }).then(function (r) { return r.rows; }) : L.popular(cat, 40), named()]).then(function (got) { var rows = got[0]; if (me !== run) return; var have = {}; rows.filter(function (r) { return r.cat !== 'd'; }).forEach(function (r) { var id = idOf(r.id); if (have[id]) return; have[id] = 1; out.push(row(id, r.sym || r.id, r.name, r.src, r.cat === 's' && /^px:[A-Z]{1,5}(-[A-Z])?$/.test(id) ? rest(id) : null)); }); if (/^[A-Za-z]{1,5}([.\-][A-Za-z])?$/.test(s) && !have[idOf(s)] && !cat) out.unshift(row(idOf(s), s.toUpperCase(), 'Open this ticker')); show(out.length ? out : [head('Nothing under that name. Try the company or the series by another word.')]); }, function () { if (me === run) show(out.concat([head('The search is not answering right now.'), row(idOf(s), s, 'Open this name')])); }); }, s ? 130 : 0);
     }
     function show(l) { hits.style.opacity = 1; hits.textContent = ''; l.forEach(function (x) { hits.appendChild(x); }); hits.scrollTop = 0; mark(0); }
     function mark(n) { var l = hits.querySelectorAll('.hit'); l.forEach(function (x, i) { x.classList.toggle('at', i === n); }); if (l[n]) l[n].scrollIntoView({ block: 'nearest' }); box._at = n; }
@@ -418,11 +428,16 @@
   function boot() {
     var q = $('cg-ready'); q.appendChild(el('label', { text: 'Ready made' })); READY.forEach(function (x) { q.appendChild(el('button', { type: 'button', text: x[0], on: { click: function () { ready(x); } } })); });
     $('cg-save').addEventListener('click', save); $('cg-open').addEventListener('click', opened); $('cg-pic').addEventListener('click', picture);
+    start2();
+  }
+  function start2() {
     var h = location.hash.slice(1), s = C.decode(location.search), last = ''; try { last = localStorage.getItem('jh-compare-last') || ''; } catch (e) {}
-    S = C.decode(h); var add = S.add.concat(s.add).map(idOf).filter(Boolean);
-    if (add.length) { S.g = add.slice(0, MOST).map(function (i, n) { return { id: i, c: n }; }); if (add.length === 1 && add[0] !== P('^GSPC')) S.g.push({ id: P('^GSPC'), c: 1 }); S.range = '5y'; changed(); }
+    S = C.decode(h); var ask = S.add.concat(s.add), add = [];
+    if (ask.length && !boot.named && ask.some(function (x) { return !/^(px|sr|co|jh|kh):/.test(x); })) { boot.named = 1; return named().then(function () { start2(); }); }
+    add = ask.map(idOf).filter(function (x, i, a) { return x && a.indexOf(x) === i; });
+    if (SETS[h] !== undefined) ready(READY[SETS[h]]); else if (add.length) { S.g = add.slice(0, MOST).map(function (i, n) { return { id: i, c: n }; }); if (add.length === 1 && add[0] !== P('^GSPC')) S.g.push({ id: P('^GSPC'), c: 1 }); S.range = '5y'; changed(); }
     else if (S.g.length || S.k.length) { norm(); changed(); } else if (last && C.decode(last).g.length + C.decode(last).k.length) { S = C.decode(last); norm(); changed(); } else ready(READY[1]);
-    window.addEventListener('hashchange', function () { var n = location.hash.slice(1); if (n !== C.encode(S)) { var d = C.decode(n); if (d.g.length || d.k.length) openHash(n); } });
+    window.addEventListener('hashchange', function () { var n = location.hash.slice(1); if (SETS[n] !== undefined) return ready(READY[SETS[n]]); if (n !== C.encode(S)) { var d = C.decode(n); if (d.g.length || d.k.length) openHash(n); } });
     var rs = 0; window.addEventListener('resize', function () { clearTimeout(rs); rs = setTimeout(function () { if (S.mode === 'curve') curves(); else { build(); tables(); } }, 120); });
   }
   window.JHCompareGraphs = { idOf: idOf, state: function () { return S; }, view: function () { return V; }, open: openHash, add: put, ready: READY };
