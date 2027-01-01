@@ -99,6 +99,27 @@ def since(rows):
     return rows[i][0] if i else None
 
 
+def fresher(fr, par, real, vix=()):
+    """FRED has a day's yields and VIX a working day late. Their own publishers' newest days are put behind FRED's last one, so that the
+    key numbers and the moves stand on the same day as the yields screen. A source that does not agree with FRED on the days both have is
+    not used. Returns how many days each series gained."""
+    g = lambda t, k: t.get(k) or {}                                                            # noqa: E731
+    minus = lambda a, b: {d: round(v - b[d], 2) for d, v in a.items() if d in b}                # noqa: E731
+    ten, real10 = g(par, "10Y"), g(real, "R10")
+    own = {"DGS2": g(par, "2Y"), "DGS10": ten, "DGS30": g(par, "30Y"), "DFII10": real10, "T10Y2Y": minus(ten, g(par, "2Y")), "T10Y3M": minus(ten, g(par, "3M")),
+           "T10YIE": minus(ten, real10), "VIXCLS": {d: round(v, 2) for d, v in vix}}
+    got = {}
+    for k, new in own.items():
+        old = fr.get(k) or []
+        both = [(v, new[d]) for d, v in old[-15:] if d in new]
+        if len(both) < 5 or sum(abs(x - y) > 0.0151 for x, y in both) > 1:
+            continue
+        more = sorted((d, v) for d, v in new.items() if d > old[-1][0])[:5]
+        if more:
+            fr[k], got[k] = old + more, len(more)
+    return got
+
+
 def build(fred, par, real):
     """fred: {series: [(day, v)]}; par, real: the Treasury's newest files as table() gives them."""
     line = {}

@@ -44,7 +44,7 @@ import mv_rolled as O
 import mv_world as W
 import mv_yields as T
 
-ENGINE, VERSION = "justhodl-moves", "1.5.0"
+ENGINE, VERSION = "justhodl-moves", "1.5.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT, MONEY = "data/moves.json", "data/moves/money.json"
 BOARD, LONG, MAPS = "data/moves/board.json", "data/moves/board-history.json", "data/moves/maps.json"
@@ -75,10 +75,10 @@ def read(s3, key):
     return json.loads(gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b)
 
 
-def bank(s3, sym):
+def bank(s3, sym, banks=None):
     """Daily rows of one symbol, from whichever private bank reaches further on."""
     best = []
-    for k in (RISK, AP):
+    for k in banks or (RISK, AP):
         d = read(s3, k % urllib.parse.quote(sym, safe=""))
         r = [x for x in (d or {}).get("rows") or [] if x[1]]
         if r and (not best or (r[-1][0], len(r)) > (best[-1][0], len(best))):
@@ -322,6 +322,8 @@ def collect(s3, log=print):
         au = ex.submit(safe, "Treasury auctions", auctions, [])
         desk, buyers = ex.submit(read, s3, "data/auction-desk.json"), ex.submit(read, s3, "data/treasury-buyers.json")
         fails = ex.submit(read, s3, "data/repo-history/NYPD-PD_AFtD_T-A.json")
+        own = [ex.submit(par, k) for k in ("daily_treasury_yield_curve", "daily_treasury_real_yield_curve")]
+        vix = ex.submit(bank, s3, "^VIX", (RISK, AP, TR))
         pa = ex.submit(safe, "releases", lambda: read(s3, "release-history/us.json.gz"), {})
         markets = {k: [(r[0], r[1]) for r in f.result()] for k, f in mk.items()}
         stocks = {k: f.result() for k, f in st.items()}
@@ -329,6 +331,8 @@ def collect(s3, log=print):
     with ThreadPoolExecutor(5) as ex:
         ids = list(dict.fromkeys([x[0] for x in L.FRED] + ["DFEDTARL", "DFEDTARU"] + B.FRED_MORE))
         fr = dict(zip(ids, ex.map(lambda x: safe("fred:" + x, lambda: fred(x), []), ids)))
+    own = [f.result() for f in own]
+    log(f"newer than FRED: {T.fresher(fr, *own, [(r[0], r[1]) for r in vix.result()])}")
     dk, fa = desk.result() or {}, fails.result() or {}
     by = safe("Treasury sales", lambda: sales(au.result() + desk_rows(dk)), {})
     rolled = safe("what the Fed took at auctions", lambda: O.build(au.result() + desk_rows(dk), (dk.get("buybacks") or {}).get("operations")), None)
@@ -344,7 +348,7 @@ def collect(s3, log=print):
     now = markets["^GSPC"][-1][0] if markets.get("^GSPC") else date.today().isoformat()
     late = [k for k, v in [*markets.items(), *fr.items(), *((f["t"], f["rows"]) for f in fl), ("deliveries that failed", fd), ("Treasury auctions", [(d,) for d in sorted({d for t in by.values() for d in t})])] if v and stale(v, now)]
     miss += [f"{k} is late" for k in late] + [k for k, v in markets.items() if not v] + ([f"{sum(not v for v in stocks.values())} stocks without a record"] if any(not v for v in stocks.values()) else [])
-    return {"markets": markets, "stocks": {k: v for k, v in stocks.items() if v}, "fred": fr, "auctions": auction_measures(by), "sales": by, "upcoming": up, "buybacks": bb, "buyers": buyers.result(), "fails": [(d, v) for d, v in fd if v is not None], "releases": release_measures(pa.result()), "funds": fl, "rolled": rolled, "missing": miss}
+    return {"markets": markets, "stocks": {k: v for k, v in stocks.items() if v}, "fred": fr, "own": own, "auctions": auction_measures(by), "sales": by, "upcoming": up, "buybacks": bb, "buyers": buyers.result(), "fails": [(d, v) for d, v in fd if v is not None], "releases": release_measures(pa.result()), "funds": fl, "rolled": rolled, "missing": miss}
 
 
 def screens(s3, fred_series, log=print):
@@ -367,7 +371,7 @@ def quiet(f, *a):
         return None
 
 
-def markets(s3, log=print):
+def markets(s3, log=print, own=None):
     """The Markets screen: {file under data/moves/: document}. One part that can't be made leaves its last file standing, and is named."""
     head = {"engine": ENGINE, "version": VERSION, "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
     keys = {"world": W.DOC, "credit": K.DOC, **{"a:" + k: v for k, v in A.DOCS.items()}, **{"i:" + k: v for k, v in I.DOCS.items()}, **{"s:" + k: v for k, v in S.DOCS.items()}}
@@ -398,8 +402,7 @@ def markets(s3, log=print):
     def yields():
         with ThreadPoolExecutor(6) as ex:
             f = dict(zip(T.FRED, ex.map(lambda x: quiet(fred, x), T.FRED)))
-            a, b = ex.map(par, ("daily_treasury_yield_curve", "daily_treasury_real_yield_curve"))
-        return T.build(f, a, b)
+        return T.build(f, *(own or [par("daily_treasury_yield_curve"), par("daily_treasury_real_yield_curve")]))
     put("yields", yields)
     flows = I.build(part("i:")) if any(part("i:").values()) else ({}, None)
     put("inflows", lambda: flows[0] if len(flows[0]) > 4 else None)
@@ -428,7 +431,7 @@ def lambda_handler(event=None, context=None):
         doc["missing"].append("key numbers and maps")
         board = long = maps = None
     try:
-        more, miss = markets(s3)
+        more, miss = markets(s3, own=src.get("own"))
     except Exception as e:  # noqa: BLE001
         print(f"markets: {type(e).__name__} {str(e)[:200]}")
         more, miss = {}, ["the Markets screen"]
