@@ -13,7 +13,7 @@ def meta():
     return json.loads(raw(ROOT + "meta.json"))
 def who():
     import xp_build as B
-    return B.universe(json.loads(raw("sharadar-bank/tickers.json.gz")), json.loads(raw("data/etf-universe/etfs.json"))) if False else B.universe(json.loads(raw("sharadar-bank/tickers.json.gz")), {"columns": ["t", "n", "lev", "bear"], "rows": []})
+    return B.universe(json.loads(raw("sharadar-bank/tickers.json.gz")), json.loads(raw(B.ETFS_KEY)))
 def load(arg):
     kind, k, kinds = arg
     z = np.load(io.BytesIO(raw(ROOT + "px-%s-%02d.npz" % (kind, k))))
