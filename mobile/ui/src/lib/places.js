@@ -17,7 +17,7 @@ export const GROUPS = [
     { n: 'Calendar', i: 'cal', k: 'economic releases events', tab: 'cal', keep: {} }, { n: 'Week ahead', i: 'cal', k: 'earnings dividends listings splits calendar ipo', page: '/market-calendar.html' }, { n: 'Economies', i: 'globe', k: 'growth inflation unemployment countries', ...mkt('econ') },
     { n: 'Key numbers', i: 'num', k: 'inflation jobs net liquidity', ...num('key') }, { n: 'S&P 500 signs', i: 'scale', k: 'direction predict positioning dealers gamma', ...num('signs') }, { n: 'Daily calls', i: 'read', k: 'what the system says crisis score risk', ...num('calls') }, { n: 'News', i: 'news', k: 'headlines', tab: 'news', keep: {} }]],
   ['Yours', 'gold', [
-    { n: 'Watchlists', i: 'star', k: 'lists colors', page: '/barometers.html#wl' }, { n: 'Journal', i: 'pen', k: 'trading journal trades', page: '/trade-journal.html' }, { n: 'Post to X', i: 'xpost', k: 'share chart tweet', tab: 'share', keep: { sharePane: 'ready' } },
+    { n: 'Watchlists', i: 'star', k: 'lists colors red tags', own: 'lists' }, { n: 'Journal', i: 'pen', k: 'trading journal trades log', own: 'journal' }, { n: 'Post to X', i: 'xpost', k: 'share chart tweet', tab: 'share', keep: { sharePane: 'ready' } },
     { n: 'Fund screener', i: 'filter', k: 'etf screener', page: '/fund-screener.html' }, { n: 'Signal screener', i: 'ind', k: 'indicator screener rsi', page: '/indicator-screener.html' }, { n: 'News flow', i: 'news', k: 'news by ticker', page: '/news-flow.html' },
     { n: 'My AI', i: 'model', k: 'ai model', page: '/ai-progress.html' }, { n: 'Coding AI', i: 'code', k: 'ai coding', page: '/ai-progress.html#code' }]],
 ];

@@ -16,6 +16,7 @@ import { openPage } from './lib/go.js';
 import { MinuteDoor } from './minute.jsx';
 import { MoversCard, useSession } from './movers.jsx';
 import { openAll } from './all.jsx';
+import { openList, openLists } from './lists.jsx';
 import { fresh, when } from './lib/live.js';
 import { Lens } from './search.jsx';
 import { Videos } from './videos.jsx';
@@ -55,8 +56,8 @@ function Doors({ on, band }) {
     <button aria-label="My AI model" onClick={() => go('/ai-progress.html', 'My AI model')}><i><Icon n="model" style="color:var(--gold)" /></i><span>My AI</span></button>
     <button aria-label="My coding AI" onClick={() => go('/ai-progress.html#code', 'My coding AI')}><i><Icon n="code" style="color:var(--gold)" /></i><span>Coding AI</span></button>
     {me.value && !owns() ? null : <button aria-label="YouTube transcripts" onClick={() => { buzz(); videos(); }}><i><Icon n="video" style="color:#ff5a3c" /></i><span>YouTube</span></button>}
-    <button class="wl" style="--qc:77,163,255" aria-label="All your watchlists" onClick={() => go('/barometers.html#wl', 'Your watchlists')}><i><b>WL</b></i><span>All lists</span></button>
-    {c.map(([k, id, n, say]) => <button class="wl" key={k} style={`--qc:${FLAGS[k]}`} aria-label={`${k} color tag, ${n} tickers. ${say}`} onClick={() => go('/barometers.html#l=' + id, mineList('c:' + k) || `${said(k)} list`)}><i><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 5.5h14l-4 6.5 4 6.500H5z" /></svg></i><span>{said(k)}</span></button>)}</div>;
+    <button class="wl" style="--qc:77,163,255" aria-label="All your watchlists" onClick={openLists}><i><b>WL</b></i><span>All lists</span></button>
+    {c.map(([k, id, n, say]) => <button class="wl" key={k} style={`--qc:${FLAGS[k]}`} aria-label={`${k} color tag, ${n} tickers. ${say}`} onClick={() => openList(id, null)}><i><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 5.5h14l-4 6.5 4 6.500H5z" /></svg></i><span>{said(k)}</span></button>)}</div>;
 }
 // The markets now, live, in the order a day is read.
 const NOW = [['^IXIC', 'Nasdaq'], ['^RUT', 'Small caps'], ['SMH', 'Chips'], ['^TNX', '10-year'], ['^VIX', 'VIX'], ['DX-Y.NYB', 'Dollar'], ['GC=F', 'Gold'], ['CL=F', 'Oil'], ['BTC-USD', 'Bitcoin']];

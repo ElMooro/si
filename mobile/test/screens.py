@@ -115,7 +115,7 @@ def phase(k, name, f):
         k.clear()
 
 
-PARTS = {"first": "today calendar small", "data": "markets treasuries maps numbers signs fed news ready", "fed": "fed", "signs": "signs markets", "pics": "pics", "chart": "chart rough", "": "today calendar markets treasuries maps numbers fed news ready chart share small rough", "owner": "today calendar markets treasuries maps numbers news ready chart share small rough", "people": "share"}
+PARTS = {"first": "today calendar small", "data": "markets treasuries maps numbers signs lists journal fed news ready", "fed": "fed", "signs": "signs markets", "lists": "lists journal", "pics": "pics", "chart": "chart rough", "": "today calendar markets treasuries maps numbers fed news ready chart share small rough", "owner": "today calendar markets treasuries maps numbers news ready chart share small rough", "people": "share"}
 
 
 def owner(b, size=(412, 892), who="owner", parts=PARTS.get(only, only), zone="America/Chicago"):
@@ -123,7 +123,7 @@ def owner(b, size=(412, 892), who="owner", parts=PARTS.get(only, only), zone="Am
     k.shot("welcome", 1.6)
     k.sign_in("owner@example.com")
     price(k)
-    for n, f in (("today", today), ("calendar", calendar), ("markets", markets), ("treasuries", treasuries), ("maps", maps), ("numbers", numbers), ("fed", fed), ("signs", signs), ("pics", pics), ("news", news), ("ready", ready), ("chart", chart), ("share", share), ("small", small), ("rough", rough)):
+    for n, f in (("today", today), ("calendar", calendar), ("markets", markets), ("treasuries", treasuries), ("maps", maps), ("numbers", numbers), ("fed", fed), ("signs", signs), ("lists", lists), ("journal", journal), ("pics", pics), ("news", news), ("ready", ready), ("chart", chart), ("share", share), ("small", small), ("rough", rough)):
         if n in parts.split():
             phase(k, n, f)
     k.tab("Today")
@@ -171,7 +171,7 @@ def today(k):
     # his AI, transcripts and seven colors, right underneath the chart (2026-12-27 and 28)
     d = k.p.locator(".tab.on .doors button")
     d.nth(16).wait_for()
-    check([x.split("\n")[-1] for x in d.all_inner_texts()] == ["All", "Compare", "Brief", "Fed lending", "Repo", "Fed buying", "My AI", "Coding AI", "YouTube", "All lists", "Red", "Blue", "Green", "Orange", "Purple", "Cyan", "Pink"] and d.first.bounding_box()["y"] < b["y"], "today: his AI, transcripts, lists and seven colors stand right under the chart")
+    check([x.split("\n")[-1] for x in d.all_inner_texts()] == ["All", "Compare", "Pictures", "Brief", "Fed lending", "Repo", "Fed buying", "My AI", "Coding AI", "YouTube", "All lists", "Red", "Blue", "Green", "Orange", "Purple", "Cyan", "Pink"] and d.first.bounding_box()["y"] < b["y"], "today: his AI, transcripts, lists and seven colors stand right under the chart")
     for _ in range(40):                                                  # the last price can take a few seconds to arrive
         if not any("–" in x for x in k.p.locator(".now b").all_inner_texts()):
             break
@@ -641,6 +641,85 @@ def pics(k):
     b.evaluate("(e)=>e.click()")
     check(k.p.locator(".jev-tb").count() == 1, "pictures: Numbers shows the table behind a picture")
     k.shot("pic-table", 0.4)
+
+
+def lists(k):
+    """His watchlists: red first, a list in words with its gauge and every ticker, and its name in the one search."""
+    k.tab("Today")
+    k.p.locator('.doors button[aria-label="All your watchlists"]').evaluate("(e)=>e.click()")
+    k.p.locator(".sheet .lst").nth(20).wait_for()
+    k.shot("lists", 0.9)
+    check("red" in k.p.locator(".sheet .lst").first.inner_text().lower() or k.p.locator(".sheet .lst").first.locator(".flg").evaluate("(e)=>getComputedStyle(e).color") == "rgb(242, 54, 69)", "lists: the red color tag stands first")
+    k.p.evaluate("()=>document.querySelector('.sheet .scroll').scrollTo(0,620)")
+    k.shot("lists-2", 0.4)
+    clean(k, "lists", ".sheet")
+    k.p.evaluate("()=>document.querySelector('.sheet .scroll').scrollTo(0,0)")
+    for i, name in ((0, "red"), (6, "pink")):
+        k.p.locator(".sheet .lst").nth(i).evaluate("(e)=>e.click()")
+        k.p.locator(".sheet .tkr").nth(3).wait_for()
+        k.p.locator(".sheet .plt svg").first.wait_for()
+        k.shot(f"list-{name}", 1.0)
+        check("S&P 500" in k.p.locator(".sheet .tkr").first.inner_text(), f"list {name}: the S&P 500 stands on top")
+        k.p.locator(".sheet .tkr").first.evaluate("(e)=>e.scrollIntoView({block:'center'})")
+        k.shot(f"list-{name}-2", 0.4)
+        k.tap("Up most", exact=True)
+        k.shot(f"list-{name}-up", 0.5)
+        clean(k, f"list {name}", ".sheet")
+        if name == "red":
+            k.tap("As you made it", exact=True)
+            k.p.locator('.sheet input[aria-label="Find a ticker"]').fill("walcl")
+            k.p.locator(".sheet .tkr", has=k.p.locator("small", has_text=re.compile("^WALCL$"))).first.evaluate("(e)=>e.click()")
+            k.p.locator(".sheet").last.locator(".plt svg").first.wait_for()
+            k.shot("list-own", 0.9)
+            k.tap("Change on a year", exact=True)
+            k.shot("list-own-year", 0.6)
+            k.back()
+            time.sleep(0.4)
+        k.back()
+        time.sleep(0.4)
+    k.back()
+
+
+def journal(k):
+    """His trading journal on made-up trades: the totals beside the S&P 500, a new trade, selling half of it, and deleting it."""
+    k.tab("Today")
+    k.p.get_by_role("button", name="All screens").first.evaluate("(e)=>e.click()")
+    k.p.locator(".sheet button", has_text="Journal").first.evaluate("(e)=>e.click()")
+    top = k.p.locator(".sheet").last
+    top.locator(".card .row").nth(3).wait_for()
+    k.p.wait_for_function("()=>/S&P [+−]/.test([...document.querySelectorAll('.sheet')].pop().innerText)", timeout=40000)
+    k.shot("journal", 1.0)
+    check("against" in top.inner_text() and "Open" in top.inner_text() and "Closed" in top.inner_text(), "journal: what the trades made beside the S&P 500")
+    clean(k, "journal", ".sheet")
+    top.locator(".card .row").first.evaluate("(e)=>e.click()")
+    k.shot("journal-trade", 1.0)
+    clean(k, "journal: one trade", ".sheet")
+    k.back()
+    time.sleep(0.4)
+    k.tap("Add a trade")
+    k.shot("journal-add", 0.8)
+    clean(k, "journal: the form", ".sheet")
+    k.tap("Save this trade")
+    check("Type the symbol" in k.p.locator(".sheet").last.inner_text(), "journal: an empty form says what is missing")
+    k.p.get_by_label("Symbol", exact=True).fill("amd")
+    k.p.get_by_label("Day", exact=True).fill("2026-12-01")
+    k.p.get_by_label("How many", exact=True).fill("$500")
+    k.tap("Use the price of now")
+    k.shot("journal-add-2", 0.5)
+    k.tap("Save this trade")
+    k.p.locator(".sheet .card .row", has_text="AMD").first.wait_for()
+    k.shot("journal-added", 1.2)
+    k.p.locator(".sheet .card .row", has_text="AMD").first.evaluate("(e)=>e.click()")
+    k.tap("I sold it")
+    k.shot("journal-sell", 0.8)
+    k.tap("Save the sale")
+    k.p.wait_for_function("()=>/closed after/.test([...document.querySelectorAll('.sheet')].pop().innerText)")
+    k.shot("journal-sold", 0.8)
+    k.tap("Delete this trade")
+    k.tap("Press again to delete it")
+    k.p.wait_for_function("()=>{const t=[...document.querySelectorAll('.sheet')].pop().innerText;return /Add a trade/.test(t)&&!/AMD/.test(t)}")
+    check(True, "journal: a trade goes in, is sold and is deleted")
+    k.back()
 
 
 def signs(k):
@@ -1208,8 +1287,40 @@ def together(o, a, b_, c):
     check("Cy" not in order(a), "a deleted account takes its charts with it")
 
 
+SITE = ["compare-graphs.html#r=1y&g=px%3A%5EGSPC&g=sr%3AFRED%3AWALCL", "compare-graphs.html", "macro-maps.html", "market-calendar.html", "trade-journal.html", "fund-screener.html", "indicator-screener.html", "news-flow.html", "ai-progress.html", "barometers.html"]
+
+
+def site(b):
+    """The pages of the site that the app opens, as the app opens them (its key, the owner's cookie), on a screen of his phone's size."""
+    import os
+    c = b.new_context(viewport={"width": 384, "height": 720}, device_scale_factor=2, is_mobile=True, has_touch=True, timezone_id="America/Chicago", user_agent="Mozilla/5.0 (Linux; Android 14; SM-S911U) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36")
+    c.add_cookies([{"name": "__Secure-jh_door", "value": os.environ["JH_COOKIE"], "domain": "justhodl.ai", "path": "/", "secure": True, "httpOnly": True, "sameSite": "Lax"}])
+    ours = re.compile(r"^https://(?:(?:www\.|api\.)?justhodl\.ai|justhodl-(?:data|ai)-proxy\.raafouis\.workers\.dev)(?=[/?#]|$)", re.I)
+    c.route("**/*", lambda r: r.continue_(headers={**r.request.headers, "x-jh-app": os.environ["JH_APP"]}) if ours.match(r.request.url) else r.continue_())
+    for i, u in enumerate(SITE):
+        g = c.new_page()
+        name = f"site-{i:02d}-{u.split('.')[0]}"
+        g.goto("https://justhodl.ai/" + u, wait_until="domcontentloaded", timeout=45000)
+        g.wait_for_timeout(9000)
+        g.screenshot(path=str(OUT / f"{name}.jpg"), type="jpeg", quality=80)
+        g.evaluate("()=>window.scrollTo(0,640)")
+        g.wait_for_timeout(700)
+        g.screenshot(path=str(OUT / f"{name}-2.jpg"), type="jpeg", quality=80)
+        wide = g.evaluate("()=>Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)-innerWidth")
+        check("Continue with Google" not in g.inner_text("body"), f"site: {u.split('#')[0]} opens for its owner")
+        check(wide <= 2, f"site: {u.split('#')[0]} fits the phone's width (wider by {wide})")
+        g.close()
+
+
 with sync_playwright() as p:
     b = p.chromium.launch(args=["--enable-features=OverlayScrollbar"])
+    if only == "site":
+        try:
+            site(b)
+        finally:
+            b.close()
+        print("PROBLEMS" if bad else "all good", *bad, sep="\n")
+        sys.exit(1 if bad else 0)
     try:
         o = owner(b)
         if only in ("", "owner", "first"):

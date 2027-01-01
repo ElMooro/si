@@ -26,5 +26,5 @@ test('the words', () => {
 test('every screen is found by its name and by what is on it', () => {
   const n = (q) => findPlace(q).map((p) => p.n);
   assert.equal(n('repo')[0], 'Repo and SOFR'); assert.equal(n('compare')[0], 'Compare graphs'); assert.ok(n('dividends').includes('Week ahead')); assert.equal(n('discount window')[0], 'Fed lending'); assert.deepEqual(n('q'), []); assert.deepEqual(n('zzzz'), []);
-  assert.equal(new Set(PLACES.map((p) => p.n)).size, PLACES.length); for (const p of PLACES) assert.ok(p.page || p.tab, p.n);
+  assert.equal(new Set(PLACES.map((p) => p.n)).size, PLACES.length); for (const p of PLACES) assert.ok(p.page || p.tab || p.own, p.n);
 });

@@ -20,6 +20,8 @@ const searchLib = {
     b.onLoad({ filter: /^names$/, namespace: 'site' }, async () => ({ contents: `const module={exports:{}},window={};\n${await read('jh-names.js')}\n;export const names=module.exports;`, loader: 'js' }));
     // the S&P 500 box of the chart: what each gauge is called and means, taken from its own file, so both say the same
     b.onLoad({ filter: /^spx-gauges$/, namespace: 'site' }, async () => ({ contents: `export const gauges=${JSON.stringify(spxGauges())};`, loader: 'js' }));
+    // the arithmetic of his trading journal, one copy for the site and the phone
+    b.onLoad({ filter: /^trade-core$/, namespace: 'site' }, async () => ({ contents: `const module={exports:{}},window={};\n${await read('jh-trade-core.js')}\n;export const core=module.exports;`, loader: 'js' }));
     b.onLoad({ filter: /^rights$/, namespace: 'site' }, async () => ({ contents: `const window={document:{readyState:'loading',addEventListener(){}},location:{pathname:'/'}};\n${await read('jh-post-x-rules.js')}\n;${await read('jh-post-x.js')}\n;export const judge=window.JHPostX.pure,rules=window.JHPostXRules;`, loader: 'js' }));
   },
 };

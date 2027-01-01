@@ -21,6 +21,11 @@ async function carry(url) {
   seen.set(url, { at: Date.now(), r }); r.catch(() => seen.delete(url));
   const a = await r; log.asked++; if (a.status !== 200) { log.bad.push(a.status + ' ' + url.slice(0, 160)); seen.delete(url); } return a;
 }
+const fill = (i, d, s, q, p) => ({ i, d, s, q, p, f: 0 }), book = { version: 3, n: 9, trades: [
+  { id: 't_1', ticker: 'NVDA', kind: 'stock', direction: 'LONG', status: 'OPEN', thesis: 'A made-up trade of the test.', stop: 90, target: 250, fills: [fill('a', '2025-04-08', 'B', 10, 97)] },
+  { id: 't_2', ticker: 'BTC', kind: 'coin', direction: 'LONG', status: 'OPEN', fills: [fill('a', '2026-03-02', 'B', 0.05, 68000)] },
+  { id: 't_3', ticker: 'TSLA', kind: 'stock', direction: 'SHORT', status: 'CLOSED', fills: [fill('a', '2026-01-12', 'S', 5, 440), fill('b', '2026-02-20', 'B', 5, 410)] },
+  { id: 't_4', ticker: 'PLTR', kind: 'stock', direction: 'LONG', status: 'CLOSED', fills: [fill('a', '2025-11-03', 'B', 20, 205), fill('b', '2025-12-02', 'S', 20, 168)] }] };
 // The sign-in service of the tests: a token says who it is.
 function people(q) {
   const u = new URL(q.url), b = JSON.parse(q.body || '{}'), ok = (who) => ({ status: 200, body: JSON.stringify({ access_token: 'tok-' + who, refresh_token: 'ref-' + who, expires_in: 3600, user: { id: 'u-' + who, email: who + '@example.com' } }) });
@@ -29,6 +34,16 @@ function people(q) {
   if (LINK && u.pathname === '/_door/link/waiting') return { status: 200, body: JSON.stringify({ asks: [{ id: 'a'.repeat(16), name: 'HP-LAPTOP', at: Date.now(), ...(LINK === 'here' ? { number: '482913' } : {}) }] }) };
   if (LINK && u.pathname === '/_door/link/answer') return b.id || b.number === '482913' ? { status: 200, body: '{"ok":true}' } : { status: 404, body: '{}' };
   if (u.pathname === '/_door/out' || u.pathname.endsWith('/logout')) return { status: 200, body: '{}' };
+  // his trading journal: made-up trades, kept as long as this server runs
+  if (u.pathname.startsWith('/_door/p/owner-api/trades')) {
+    if (!/^Bearer tok-owner$/.test((q.headers || {}).Authorization || '')) return { status: 401, body: '{"err":"personal account sign-in required"}' };
+    if (b.apply) {
+      if (b.apply.base !== book.version || !book.turned) { book.turned = true; book.version++; return { status: 409, body: '{"err":"changed elsewhere"}' }; }      // the first save meets a journal changed on another screen
+      for (const t of b.apply.put || []) { t.id = t.id || 't_' + ++book.n; const in_ = t.direction === 'SHORT' ? 'S' : 'B', held = t.fills.reduce((a, f) => a + (f.s === in_ ? f.q : -f.q), 0); t.status = held > 1e-9 ? 'OPEN' : 'CLOSED'; book.trades = [...book.trades.filter((x) => x.id !== t.id), t]; }
+      book.trades = book.trades.filter((x) => !(b.apply.drop || []).includes(x.id)); book.version++;
+    }
+    return { status: 200, body: JSON.stringify({ trades: { version: book.version, trades: book.trades }, test: {} }) };
+  }
   const g = u.searchParams.get('grant_type');
   if (g === 'password') return b.password === 'test-pass' ? ok(b.email.split('@')[0]) : { status: 400, body: '{"error":"invalid_grant"}' };
   if (g === 'refresh_token') return ok(String(b.refresh_token).slice(4));

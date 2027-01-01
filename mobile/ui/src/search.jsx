@@ -10,6 +10,10 @@ import { FED } from './rules.jsx';
 import { mine, findMine, useNames } from './lib/names.js';
 import { findPlace } from './lib/places.js';
 import { openPlace } from './all.jsx';
+import { openList } from './lists.jsx';
+import { owns } from './lib/auth.js';
+import * as L from './lib/lists.js';
+import { useDoc } from './lib/net.js';
 
 const BUCKET = 'https://justhodl-dashboard-live.s3.amazonaws.com/', PROXY = 'https://justhodl-data-proxy.raafouis.workers.dev/';
 const lib = searchLib({ fetch: (u) => fetch(u.startsWith(BUCKET) ? '/_jh/b/' + u.slice(BUCKET.length) : '/_jh/p/' + u.slice(PROXY.length)) });
@@ -17,7 +21,7 @@ const CATS = [['', 'All'], ['s', 'Stocks'], ['f', 'Funds'], ['c', 'Crypto'], ['i
 const FIRST = [SPX, 'NVDA', 'AAPL', 'BTC-USD', 'GC=F', '^TNX', 'DX-Y.NYB', '^VIX', 'CL=F', '^NDX'];
 
 export function SearchSheet({ pick, title = 'Search', extra, places }) {
-  const [q, setQ] = useState(''), [cat, setCat] = useState(''), [r, setR] = useState({ rows: [], busy: false }), box = useRef(null), run = useRef(0); useNames();
+  const [q, setQ] = useState(''), [cat, setCat] = useState(''), [r, setR] = useState({ rows: [], busy: false }), box = useRef(null), run = useRef(0), [lists] = useDoc(places && owns() && q.trim().length > 2 ? L.INDEX : null, { ttl: 3600000 }); useNames();
   useEffect(() => { setTimeout(() => box.current && box.current.focus(), 320); }, []);
   useEffect(() => {
     const me = ++run.current, s = q.trim();
@@ -38,6 +42,7 @@ export function SearchSheet({ pick, title = 'Search', extra, places }) {
     <div style="padding:4px 0 10px"><Chips of={CATS} v={cat} set={setCat} /></div>{extra}
     <div class="scroll">
       {places && s && !cat ? findPlace(s, 3).map((x) => <button class="row" key={'p' + x.n} onClick={() => openPlace(x)}><Icon n={x.i} style="color:var(--gold);flex:none" /><div class="m"><b>{x.n}</b><small>{x.page ? 'A page of your system' : 'A screen of this app'}</small></div></button>) : null}
+      {places && !cat && s.length > 2 && lists ? L.pick(L.rows(lists), { q: s, by: 'name' }).slice(0, 3).map((x) => <button class="row" key={'l' + x.id} onClick={() => openList(x.id, x)}><Icon n="star" style="color:var(--gold);flex:none" /><div class="m"><b>{x.title}</b><small>Your watchlist{x.ans ? `. ${x.ans}` : ''}</small></div></button>) : null}
       {!s && !cat ? own.map((x) => <Row key={x} id={x} sym={shortOf(x)} name={nameOf(x)} />) : <>
         {typed && !known && !near.length && !r.busy ? <Row id={typed} sym={typed} name="Open this ticker" /> : null}
         {near.map((x) => <Row key={'n' + x} id={x} sym={shortOf(x)} name={nameOf(x) || (r.rows.find((y) => canon(y.id) === x) || {}).name || ''} />)}
