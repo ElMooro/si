@@ -16607,7 +16607,7 @@
    ]
   },
   {
-   "expr": "cron(40 23 * * ? *)",
+   "expr": "cron(52 23 * * ? *)",
    "group": "default",
    "kind": "scheduler",
    "name": "justhodl-moves-daily",

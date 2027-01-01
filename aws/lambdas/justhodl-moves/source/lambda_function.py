@@ -1,4 +1,4 @@
-"""justhodl-moves 1.1.0: what moved in a way it rarely does, anywhere in the system. The first screen of the phone app.
+"""justhodl-moves 1.2.0: what moved in a way it rarely does, anywhere in the system. The first screen of the phone app.
 
 Khalid, 2026-12-25: "I think the app should be about displaying data and moves more than tools. So like economic calendar,
 treasury auctions, repo markets , news. Unusual activity anywhere in the system."
@@ -12,7 +12,8 @@ Reads what the system already keeps, once a day: the private price banks of the 
 closes and volume), FRED through the data proxy, Treasury's own auction results (FiscalData, no key), the owner's release record
 (surprise-index), the fund issuers' share counts (etf-universe), and the auction, repo and Fed desks. Writes data/moves.json and
 data/moves/money.json (the Money screen: mv_money.py). Since 1.1.0 also data/moves/board.json with board-history.json (the key numbers:
-mv_board.py) and data/moves/maps.json (the heat maps: mv_maps.py), from documents other engines have written the same day. No paid source, no AI, no signal logged.
+mv_board.py) and data/moves/maps.json (the heat maps: mv_maps.py), from documents other engines have written the same day. Since 1.2.0 (Khalid, 2027-01-01) the Markets screen's files: world.json (mv_world),
+assets.json and fall.json (mv_assets), credit.json with one small file per index (mv_credit), inflows.json and managers.json (mv_inflows). No paid source, no AI, no signal logged.
 """
 from __future__ import annotations
 try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
@@ -30,18 +31,22 @@ import time
 import urllib.parse
 import urllib.request
 
+import mv_assets as A
 import mv_board as B
 import mv_core as C
+import mv_credit as K
+import mv_inflows as I
 import mv_list as L
 import mv_maps as H
 import mv_money as Y
+import mv_world as W
 
-ENGINE, VERSION = "justhodl-moves", "1.1.0"
+ENGINE, VERSION = "justhodl-moves", "1.2.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT, MONEY = "data/moves.json", "data/moves/money.json"
 BOARD, LONG, MAPS = "data/moves/board.json", "data/moves/board-history.json", "data/moves/maps.json"
 PROXY = "https://justhodl-data-proxy.raafouis.workers.dev"
-RISK, AP = "risk-engine-bank/v1/%s.json.gz", "asset-performance-bank/v2/%s.json.gz"
+RISK, AP, TR = "risk-engine-bank/v1/%s.json.gz", "asset-performance-bank/v2/%s.json.gz", "asset-returns-bank/%s.json.gz"
 TREASURY = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query"
 SHOW_DAYS = 10                                 # sessions shown
 UA = "JustHodl-Moves/1.0"
@@ -325,6 +330,42 @@ def screens(s3, fred_series, log=print):
     return {**head, **board}, {**head, **long}, {**head, **maps}
 
 
+def markets(s3, log=print):
+    """The Markets screen: {file under data/moves/: document}. One part that can't be made leaves its last file standing, and is named."""
+    head = {"engine": ENGINE, "version": VERSION, "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    keys = {"world": W.DOC, "credit": K.DOC, **{"a:" + k: v for k, v in A.DOCS.items()}, **{"i:" + k: v for k, v in I.DOCS.items()}}
+    with ThreadPoolExecutor(12) as ex:
+        got = dict(zip(keys, ex.map(lambda k: read(s3, k), keys.values())))
+        # funds from the bank that counts their dividends, everything else and the index from the bank of closes
+        line = lambda s: (((read(s3, TR % urllib.parse.quote(s, safe="")) or {}).get("rows") if s.isalpha() and len(s) < 6 else None) or (read(s3, AP % urllib.parse.quote(s, safe="")) or {}).get("rows") or [])          # noqa: E731
+        rows = dict(zip(["^GSPC"] + A.WANTED, ex.map(line, ["^GSPC"] + A.WANTED)))
+    part = lambda p: {k[2:]: v for k, v in got.items() if k.startswith(p)}                          # noqa: E731
+    out, miss = {}, []
+
+    def put(name, f):
+        try:
+            d = f()
+        except Exception as e:  # noqa: BLE001
+            log(f"{name}: {type(e).__name__} {str(e)[:160]}")
+            d = None
+        if d:
+            out[name] = {**head, **d}
+        else:
+            miss.append(name)
+    put("world", lambda: W.build(got["world"]))
+    put("assets", lambda: A.assets(part("a:"), rows))
+    put("fall", lambda: A.hide(part("a:")))
+    flows = I.build(part("i:")) if any(part("i:").values()) else ({}, None)
+    put("inflows", lambda: flows[0] if len(flows[0]) > 4 else None)
+    put("managers", lambda: flows[1])
+    index, each = K.build(got["credit"]) if got["credit"] else (None, {})
+    put("credit", lambda: index)
+    for k, d in each.items():
+        out["credit/" + k] = d
+    log(f"markets: {len(out)} files, without {miss}; {len((out.get('assets') or {}).get('rows') or [])} assets, {len((out.get('world') or {}).get('rows') or [])} countries; in and out without {flows[0].get('missing')}")
+    return out, miss
+
+
 def lambda_handler(event=None, context=None):
     import boto3
     from botocore.config import Config
@@ -340,6 +381,12 @@ def lambda_handler(event=None, context=None):
         print(f"screens: {type(e).__name__} {str(e)[:200]}")
         doc["missing"].append("key numbers and maps")
         board = long = maps = None
+    try:
+        more, miss = markets(s3)
+    except Exception as e:  # noqa: BLE001
+        print(f"markets: {type(e).__name__} {str(e)[:200]}")
+        more, miss = {}, ["the Markets screen"]
+    doc["missing"] += [f"markets: {x}" for x in miss]
     doc["took_s"] = round(time.time() - t, 1)
     if not (event or {}).get("dry"):
         s3.put_object(Bucket=BUCKET, Key=OUT, Body=json.dumps(doc, separators=(",", ":"), allow_nan=False).encode(), ContentType="application/json", CacheControl="max-age=300")
@@ -347,5 +394,7 @@ def lambda_handler(event=None, context=None):
         for key, d, ok in ((BOARD, board, board and len(board["rows"]) >= 20), (LONG, long, board and len(board["rows"]) >= 20), (MAPS, maps, maps and len(maps["maps"]) >= 3)):
             if ok:
                 s3.put_object(Bucket=BUCKET, Key=key, Body=json.dumps(d, separators=(",", ":"), allow_nan=False).encode(), ContentType="application/json", CacheControl="max-age=300")
+        with ThreadPoolExecutor(8) as ex:
+            list(ex.map(lambda k: s3.put_object(Bucket=BUCKET, Key=f"data/moves/{k}.json", Body=json.dumps(more[k], separators=(",", ":"), allow_nan=False).encode(), ContentType="application/json", CacheControl="max-age=300"), more))
     print(json.dumps({"as_of": doc["as_of"], "watched": doc["watched"], "cards": len(doc["moves"]), "missing": doc["missing"], "took_s": doc["took_s"]}))
-    return {"ok": True, "cards": len(doc["moves"]), "doc": doc if (event or {}).get("dry") else None, "money": money if (event or {}).get("dry") else None, **({"board": board, "long": long, "maps": maps} if (event or {}).get("dry") else {})}
+    return {"ok": True, "cards": len(doc["moves"]), "doc": doc if (event or {}).get("dry") else None, "money": money if (event or {}).get("dry") else None, **({"board": board, "long": long, "maps": maps, "more": more} if (event or {}).get("dry") else {})}

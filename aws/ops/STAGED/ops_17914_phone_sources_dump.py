@@ -25,6 +25,9 @@ industry-cycle manufacturing em-baskets world-curves crypto-map global-markets c
 credit-cycle world-inflation world-growth trend-turns institutional-money institutions etf-flows portfolio-engine live-scorecard ways-in opportunity-finder screener/data""".split()
 
 
+LOCAL = {}                                  # {key: document} worked out on this machine and not in the bucket (ops 17918 --look)
+
+
 def main():
     import boto3
     s3 = boto3.client("s3", region_name="us-east-1")
@@ -34,6 +37,8 @@ def main():
 
     def one(n):
         k = n if n.endswith((".json", ".gz")) else (f"data/{n}.json" if not n.startswith("screener") else f"{n}.json")
+        if k in LOCAL:
+            return k, len(json.dumps(LOCAL[k])), "here", json.dumps(LOCAL[k]).encode()
         try:
             o = s3.get_object(Bucket=BUCKET, Key=k)
             if o["ContentLength"] > 9_000_000:
