@@ -94,6 +94,7 @@ def signals(days, p, older=None):
         put(n, F[v])
     put("low5", C.new_lows(c))
     m = C.sma(c, C.LONG_N)
+    out["_weeks"] = [(end[i], under[i], None if m[i] is None else c[i] < m[i]) for i in range(len(c)) if end[i] >= 0]
     dn, up = C.crossings(c, m)
     put("ma_dn", dn), put("ma_up", up)
     put("ma_deep", [next(i for i in range(a, b + 1) if c[i] < .75 * m[i]) for a, b in C.below_runs(c, m) if min(c[i] / m[i] for i in range(a, b + 1)) < .75])
@@ -308,9 +309,28 @@ def main():
         for book, sig in ((ev, got[t][2]), (late, got[t][3] or {})):
             for k in book:
                 book[k] += [(i0 + i + 1, j) for i in sig.get(k, ()) if i0 + i + 1 <= last[j] and M[i0 + i, j]]
+    # how many members stood how far under their highest close, week by week (their highs are known from December 31, 1997 on)
+    ends, B_ = {}, {}
+    for i, d in enumerate(days):
+        ends[C.week(d)] = i
+    for t, j in at.items():
+        for q, u, b in got[t][2]["_weeks"]:
+            i = got[t][0] + q
+            e = ends[C.week(days[i])]
+            if M[i, j] and e - i < 5:
+                x = B_.setdefault(e, [0, 0, 0, 0, 0, 0])
+                x[0] += 1
+                for z, v in ((1, .2), (2, .3), (3, .5)):
+                    x[z] += u <= -v
+                if b is not None:
+                    x[4] += 1
+                    x[5] += b
+    share = lambda a, b: round(100 * a / b, 1) if b else None   # noqa: E731
+    W_ = [(days[e], x) for e, x in sorted(B_.items()) if x[0] >= 400][:-1]                # the last week may still be running
+    breadth = {"w": [d for d, _ in W_], "d20": [share(x[1], x[0]) for _, x in W_], "d30": [share(x[2], x[0]) for _, x in W_], "d50": [share(x[3], x[0]) for _, x in W_], "b": [share(x[5], x[4]) if x[4] >= 250 else None for _, x in W_]}
     within = lambda v, a, b: [(i, j) for i, j in v if a <= days[i] <= b]   # noqa: E731
     doc = {"engine": "fallen-giants-record", "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "first": days[0], "last": days[-1], "members": len(names),
-           "gone": int(sum(1 for t in names if last[at[t]] < n - 5)), "signals": [], "crises": [], "recovery": [], "big": BIG, "horizons": H}
+           "gone": int(sum(1 for t in names if last[at[t]] < n - 5)), "signals": [], "crises": [], "recovery": [], "big": BIG, "horizons": H, "breadth": breadth}
     for k, label in SIGNALS:
         v = ev[k]
         r = {"id": k, "label": label, "all": line(v, F, MKT, AVG, LOW, months), "big": line([(i, j) for i, j in v if j in big[months[i]]], F, MKT, AVG, LOW, months)}
