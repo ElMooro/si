@@ -39,7 +39,7 @@
   "use strict";
   var W = typeof window !== "undefined" ? window : this;
   if (W.JHIndYoY && W.JHIndYoY.version) return;
-  var VERSION = "1.7.0", KEY = "jh-ind-yoy", DAY = 86400, GAP_DAYS = 31;
+  var VERSION = "1.7.1", KEY = "jh-ind-yoy", DAY = 86400, GAP_DAYS = 31;
 
   /* ---------- pure math (tested in tests/chart-ind-yoy.test.js) ---------- */
   function tsec(t) {
@@ -474,7 +474,7 @@
   function info(api, key, parts) {
     var pane = paneOf(api); if (!pane) return false;
     var L = laneFor(api, pane); L.info[key] = parts || []; if (!laneEl(L, pane)) return false;
-    L.row.textContent = "";
+    L.row.textContent = ""; if (pane.__jhkey) L.row.appendChild(pane.__jhkey);      // the key of names (jh-chart-labels.js) shares this row
     ["names", "ahead", "record"].forEach(function (k) { (L.info[k] || []).forEach(function (p) { if (!p[0]) return; var e = document.createElement("span"); e.textContent = p[0]; if (p[1]) e.style.color = p[1]; L.row.appendChild(e); }); });
     L.row.style.display = L.row.childNodes.length ? "" : "none";
     return true;

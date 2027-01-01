@@ -1,0 +1,13 @@
+{
+ "$comment": "Khalid, Jan 1 2027 17:21 UTC: \"In a lot of indicators when you have writings like this it blocks the most current data\". chart.html loads jh-chart-labels.js straight after the chart library.",
+ "chart.html": {
+  "after": "fa4fdaf5f301ef18265d40174c6a16c75ed8731d83db90f2909653b95cf76020",
+  "before": "24d8c067f3b4b65e1278d9a25ceebe219e877fdcfa47bef30d77d25d9efcd87c",
+  "pairs": [
+   [
+    "<script src=\"https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js\"></script>\n<script src=\"/jh-chart-labels.js?v=20270101\"></script><!-- names of lines stand above the plot, never over the newest bars; must come before anything that draws (2027-01-01) -->\n<style>",
+    "<script src=\"https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js\"></script>\n<style>"
+   ]
+  ]
+ }
+}

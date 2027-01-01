@@ -165,7 +165,7 @@ test('the ledger takes the Trend box layer off first', () => {
   const eng = read('jh-chart-engine.js');
   assert.equal(sha(ledger.peelKeeps(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].after);   // Dec 22: the chart keeps its settings (layer on top)
   assert.equal(sha(ledger.peelTrendBox(eng, 'jh-chart-engine.js')), W['jh-chart-engine.js'].after);
-  assert.equal(ledger.peelTrendBox(read('chart.html'), 'chart.html'), read('chart.html'));
+  assert.equal(ledger.peelTrendBox(read('chart.html'), 'chart.html'), ledger.peelLabels(read('chart.html'), 'chart.html'));   // Jan 1 2027: the labels file is the only newer edit of the page
 });
 
 test('forecasts: next month volatility and next 5 bars range beat today\'s reading on the S&P 500 since 2013', () => {

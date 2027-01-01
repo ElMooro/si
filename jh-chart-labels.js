@@ -1,0 +1,150 @@
+/* jh-chart-labels.js 1.0.0 (2027-01-01) jh-reskin-skip (signal colours are meaning, not theme)
+   Khalid, 2027-01-01 17:21 UTC: "In a lot of indicators when you have writings like this it blocks the most current data. Like i cant see it it hide it".
+
+   The chart library writes the name of a line or level inside the plot, left of its number, right over the newest bars. This file stands
+   between the library and everything that draws (it loads straight after the library), so no name reaches the plot any more, whoever
+   draws: the number keeps its box on the price axis, and the name moves to a thin key above the plot with the same colour and its value,
+   following the pointer. Resting the pointer on the axis (or a tap there) lists the names of the boxes near it.
+   The code that draws keeps writing `title` as before and still reads it back. */
+(function(){
+  "use strict";
+  var VERSION="1.0.0", W=window, LC=W.LightweightCharts;
+  if(!LC||typeof LC.createChart!=="function"||W.JHLabels) return;
+  var ADD=["addLineSeries","addAreaSeries","addBaselineSeries","addHistogramSeries","addCandlestickSeries","addBarSeries"], charts=[];
+  function num(x){ return typeof x==="number"&&isFinite(x); }
+  function valOf(p){ return !p?null:num(p.value)?p.value:num(p.close)?p.close:null; }
+  function without(o){ return o&&o.title?Object.assign({},o,{title:""}):o; }
+  function css(){
+    if(document.getElementById("jhkey-css")) return;
+    var st=document.createElement("style"); st.id="jhkey-css";
+    st.textContent=".jhkey{display:flex;flex:none;align-items:center;gap:0 10px;height:15px;overflow:hidden;white-space:nowrap;font:11px/15px 'IBM Plex Mono',ui-monospace,Menlo,monospace;color:#b2b5be;box-sizing:border-box;min-width:0;max-width:100%}"+
+      ".jhkey span,#oscwrap .jhlane-i .jhkey span{flex:none;min-width:auto;overflow:visible}.jhkey i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;font-style:normal}.jhkey b{font-weight:600;margin-left:5px}"+
+      ".osc>.jhkey{padding:0 10px}.osc-head .jhkey{margin:0 6px}.jhlane-i .jhkey{max-width:78%}.osc.osc-hid .jhkey{display:none}"+
+      ".jhkey-m{margin-left:14px;gap:0 12px;cursor:default}.jhkey-o{position:absolute;left:10px;top:6px;z-index:5;pointer-events:none}"+
+      ".jhkey-t{position:absolute;right:0;z-index:9;display:none;padding:4px 8px;border:1px solid #363a45;border-radius:4px;background:#1e222d;color:#fff;font:11px/16px 'IBM Plex Mono',ui-monospace,Menlo,monospace;white-space:nowrap;pointer-events:none}"+
+      ".jhkey-t i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}@media(max-width:760px){.jhkey{font-size:10px;gap:0 8px}.osc>.jhkey{padding:0 6px}.osc .jhkey b,.jhkey-m{display:none}.jhlane-i .jhkey{max-width:none}}";
+    (document.head||document.documentElement).appendChild(st);
+  }
+  /* a number as the axis writes it */
+  function text(R,E,o,x){
+    var a=Math.abs(x), t=o.priceFormat&&o.priceFormat.type, loc=null;
+    if(t!=="custom"&&a>=1e7) return a>=1e12?(x/1e12).toFixed(2)+"T":a>=1e9?(x/1e9).toFixed(2)+"B":(x/1e6).toFixed(2)+"M";
+    if(t==="price"||!t) try{ loc=R.c.options().localization.priceFormatter; if(typeof loc==="function") return loc(x); }catch(e){}
+    try{ return E.s.priceFormatter().format(x); }catch(e){ return String(x); }
+  }
+  /* what the axis shows and who it is: [{name, color, value, text}] in the order drawn; `at` = values under the pointer */
+  function rows(R,at){
+    var out=[];
+    R.series.forEach(function(E){
+      var o={}; try{ o=E.raw.options.call(E.s)||{}; }catch(e){}
+      if(o.visible===false) return;
+      var p=at&&at.get?at.get(E.s):null, v=valOf(p); if(v==null){ v=E.last; p=E.point; }
+      function say(x){ return text(R,E,o,x); }
+      if(E.name&&o.lastValueVisible!==false&&num(v)) out.push({name:E.name,flat:E.flat,color:(p&&p.color)||o.color||o.lineColor||o.topLineColor||o.upColor||"#b2b5be",value:E.last,text:say(v),s:E.s});
+      E.lines.forEach(function(L){
+        var q={}; try{ q=L.options.call(L.pl)||{}; }catch(e){}
+        if(!L.name||q.axisLabelVisible===false||!num(q.price)) return;
+        var t=say(q.price); out.push({name:L.name,color:q.axisLabelColor||q.color||"#b2b5be",value:q.price,text:L.name.indexOf(t)>=0||/^[HL] [-+\d$]/.test(L.name)?"":t,s:E.s,level:true});
+      });
+    });
+    return out;
+  }
+  function low(x){ return String(x||"").toLowerCase().replace(/\s+/g," ").trim(); }
+  function same(a,b){ a=low(a); b=low(b); return !!a&&!!b&&(a===b||b.indexOf(a)===0||a.indexOf(b)===0); }
+  /* where a chart's key stands: an indicator window has one name in its title row and more of them in a row above its plot (the row of
+     jh-chart-indyoy.js where there is one); the price chart has it beside Volume in its legend; a second chart at its top left */
+  function put(box,into,before){ if(box.parentNode!==into||box.nextSibling!==before){ var was=box.parentNode; into.insertBefore(box,before); if(was&&was!==into) empty(was); } }
+  function empty(up){ if(up&&/jhlane-i/.test(up.className)&&!up.childNodes.length) up.style.display="none"; }
+  function place(R,n){
+    var box=R.box, pane=R.el.closest?R.el.closest(".osc"):null, at;
+    box.className="jhkey";
+    if(pane){
+      var v=pane.querySelector(".osc-head .osc-v"), strip=pane.querySelector(".jhlane-i");
+      if(n===1&&v&&pane.clientWidth>760){ pane.__jhkey=null; put(box,v.parentNode,v.nextSibling===box?box.nextSibling:v.nextSibling); return; }
+      pane.__jhkey=box;
+      if(strip){ put(box,strip,strip.firstChild===box?box.nextSibling:strip.firstChild); strip.style.display=""; }
+      else put(box,R.el.parentNode,R.el);
+      return;
+    }
+    if(R.el.id==="host"){
+      var lg=document.getElementById("legend"); if(!lg) return; box.className="jhkey jhkey-m";
+      at=lg.querySelector(".leg-row[data-kind=vol]"); if(at) put(box,at,null); else put(box,lg,null);
+      if(!R.watch){ R.watch=new MutationObserver(function(){ if(!box.isConnected){ R.key=null; soon(R); } }); R.watch.observe(lg,{childList:true}); }
+      return;
+    }
+    box.className="jhkey jhkey-o"; if(R.el.parentNode) put(box,R.el.parentNode,null);
+  }
+  function paint(R){
+    R.raf=0; if(R.dead||!R.el.isConnected) return;
+    var list=rows(R,R.at), pane=R.el.closest?R.el.closest(".osc"):null, own=pane?(pane.querySelector(".osc-n")||{}).textContent:"";
+    if(R.el.id==="host"){ var leg=[].map.call(document.querySelectorAll("#legend .leg-n"),function(n){ return n.textContent; }); list=list.filter(function(r){ return !r.flat&&(r.level||!leg.some(function(n){ return same(r.name,n); })); }); }
+    else { list=list.filter(function(r){ return !r.flat; }); if(pane&&list.length===1&&same(list[0].name,own)) list=[]; }      // a fixed guide line (70, 30, 0) needs no name here: the axis says it
+    var seen={}; list=list.filter(function(r){ var k=r.name+"|"+r.text; if(seen[k]) return false; seen[k]=1; return true; });
+    var key=JSON.stringify(list.map(function(r){ return [r.name,r.color,r.text]; }));
+    if(key===R.key&&(!list.length||R.box&&R.box.isConnected)) return;
+    R.key=key;
+    if(!list.length){ if(R.box){ var up=R.box.parentNode; R.box.remove(); empty(up); if(pane) pane.__jhkey=null; } return; }
+    css();
+    if(!R.box){ R.box=document.createElement("div"); R.box.className="jhkey"; }
+    R.box.textContent="";
+    list.forEach(function(r){ var e=document.createElement("span"), i=document.createElement("i"); i.style.background=r.color; e.appendChild(i); e.appendChild(document.createTextNode(r.name)); if(r.text){ var b=document.createElement("b"); b.textContent=r.text; e.appendChild(b); } R.box.appendChild(e); });
+    R.box.title=list.map(function(r){ return r.name+" "+r.text; }).join("  ·  ");
+    place(R,list.length);
+  }
+  function soon(R){ if(!R.raf&&!R.dead) R.raf=requestAnimationFrame(function(){ paint(R); }); }
+  function line(R,E,o){
+    var pl=E.raw.createPriceLine.call(E.s,without(o)), L={pl:pl,name:String(o&&o.title||""),options:pl.options,apply:pl.applyOptions};
+    pl.options=function(){ var q=L.options.call(pl); return q&&L.name?Object.assign({},q,{title:L.name}):q; };
+    pl.applyOptions=function(q){ if(q&&q.title!=null) L.name=String(q.title); var r=L.apply.call(pl,without(q)); soon(R); return r; };
+    E.lines.push(L); soon(R); return pl;
+  }
+  function wrap(R,s,title){
+    var E={s:s,name:String(title||""),last:null,point:null,flat:false,lines:[],raw:{options:s.options,applyOptions:s.applyOptions,setData:s.setData,update:s.update,createPriceLine:s.createPriceLine,removePriceLine:s.removePriceLine}};
+    R.series.push(E);
+    s.options=function(){ var o=E.raw.options.call(s); return o&&E.name?Object.assign({},o,{title:E.name}):o; };
+    s.applyOptions=function(o){ if(o&&o.title!=null) E.name=String(o.title); var r=E.raw.applyOptions.call(s,without(o)); soon(R); return r; };
+    s.setData=function(d){ var r=E.raw.setData.apply(s,arguments); E.last=E.point=null; for(var i=(d||[]).length-1;i>=0;i--){ var v=valOf(d[i]); if(v!=null){ E.last=v; E.point=d[i]; break; } } E.flat=(d||[]).length>5&&d.every(function(p){ var v=valOf(p); return v==null||v===E.last; }); soon(R); return r; };
+    s.update=function(p){ var r=E.raw.update.apply(s,arguments), v=valOf(p); if(v!=null){ E.last=v; E.point=p; } soon(R); return r; };
+    s.createPriceLine=function(o){ return line(R,E,o); };
+    s.removePriceLine=function(pl){ E.lines=E.lines.filter(function(L){ return L.pl!==pl; }); soon(R); return E.raw.removePriceLine.call(s,pl); };
+    return s;
+  }
+  /* the axis says who its boxes are: the names near the pointer, in the order they stand there */
+  function axis(R){
+    var tip=null, off=0;
+    function hide(){ if(tip) tip.style.display="none"; }
+    function near(ev,tap){
+      var b=R.el.getBoundingClientRect(), w=0; try{ w=R.c.priceScale("right").width(); }catch(e){}
+      if(!(w>0)||ev.clientX<b.right-w||ev.clientX>b.right) return hide();
+      var y=ev.clientY-b.top, hit=[];
+      rows(R).forEach(function(r){ var q=null; try{ q=r.s.priceToCoordinate(r.value); }catch(e){} if(num(q)&&Math.abs(q-y)<=34) hit.push([q,r]); });
+      if(!hit.length) return hide();
+      hit.sort(function(p,q){ return p[0]-q[0]; }); css();
+      if(!tip){ tip=document.createElement("div"); tip.className="jhkey-t"; R.el.appendChild(tip); if(getComputedStyle(R.el).position==="static") R.el.style.position="relative"; }
+      tip.textContent=""; hit.forEach(function(h){ var d=document.createElement("div"), i=document.createElement("i"); i.style.background=h[1].color; d.appendChild(i); d.appendChild(document.createTextNode(h[1].name+(h[1].text?" "+h[1].text:""))); tip.appendChild(d); });
+      tip.style.display="block"; tip.style.right=(w+6)+"px"; tip.style.top=Math.max(2,Math.min(y-tip.offsetHeight/2,b.height-tip.offsetHeight-2))+"px";
+      clearTimeout(off); if(tap) off=setTimeout(hide,3500);
+    }
+    R.el.addEventListener("mousemove",function(ev){ near(ev,false); },{passive:true});
+    R.el.addEventListener("mouseleave",hide);
+    R.el.addEventListener("click",function(ev){ near(ev,true); });
+  }
+  /* on the library's own chart class, once, so this stays the innermost layer: the year-ago views and everything else wrap around it */
+  var hooked=false;
+  function hook(c){
+    if(hooked) return; hooked=true; var P=Object.getPrototypeOf(c), rm=P.removeSeries, end=P.remove;
+    ADD.forEach(function(m){ var f=P[m]; if(typeof f!=="function") return; P[m]=function(o){ var s=f.call(this,without(o)), R=this.__jhLabels; return R?wrap(R,s,o&&o.title):s; }; });
+    P.removeSeries=function(s){ var R=this.__jhLabels; if(R){ R.series=R.series.filter(function(E){ return E.s!==s; }); soon(R); } return rm.apply(this,arguments); };
+    P.remove=function(){ var R=this.__jhLabels; if(R){ R.dead=true; if(R.box) R.box.remove(); charts=charts.filter(function(x){ return x!==R; }); } return end.apply(this,arguments); };
+  }
+  function adopt(c,el){
+    var R={c:c,el:el,series:[],raf:0,key:"[]",at:null,box:null,dead:false}; c.__jhLabels=R; hook(c); charts.push(R);
+    try{ c.subscribeCrosshairMove(function(p){ var at=p&&p.time!=null?p.seriesData:null; if(!at&&!R.at) return; R.at=at; soon(R); }); }catch(e){}
+    try{ axis(R); }catch(e){}
+    return c;
+  }
+  var make=LC.createChart, mine=function(el){ var c=make.apply(this,arguments), box=typeof el==="string"?document.getElementById(el):el; try{ return box?adopt(c,box):c; }catch(e){ return c; } };
+  /* the library's own object is frozen, so the page gets a copy whose createChart is ours */
+  var copy={}; Object.keys(LC).forEach(function(k){ copy[k]=LC[k]; }); copy.createChart=mine; W.LightweightCharts=copy;
+  W.JHLabels={version:VERSION,charts:function(){ return charts; },rows:function(c){ return c&&c.__jhLabels?rows(c.__jhLabels):[]; },repaint:function(){ charts.forEach(function(R){ R.key=null; soon(R); }); }};
+})();
