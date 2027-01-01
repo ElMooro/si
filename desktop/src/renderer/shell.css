@@ -629,3 +629,7 @@ body.side-collapsed #sidebar .sr { display: none; }
 /* a tab resting to save memory: a little quieter, as in a browser */
 .tab.resting:not(.on) { opacity: .62; }
 .tab.resting:not(.on):hover { opacity: .9; }
+/* A narrow window (a small laptop, or the app beside another window): a long name stays on one line inside its button, cut
+   with "…" and whole in its tooltip, instead of spilling over the buttons above and below (Jan 1 2027, 1000 px window). */
+#quick-items .home-item { min-width: 0; }
+#quick-items .home-item > span:not(.go-k):not(.qn) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
