@@ -27,4 +27,3 @@ const DAY = (d, o) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { t
 export const clock = (at, tz = 'America/Chicago') => new Date(at).toLocaleTimeString('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' });
 // Which day these figures belong to, in words.
 export const when = (d) => (!d || !d.session ? '' : d.live && d.at ? `At ${clock(d.at)}, prices about 15 minutes old` : `Close of ${DAY(d.session, { weekday: 'long', month: 'short', day: 'numeric' })}`);
-export const title = (d) => (d && d.live ? 'Moving most today' : d ? `Moved most on ${DAY(d.session, { weekday: 'long' })}` : 'Moving most');

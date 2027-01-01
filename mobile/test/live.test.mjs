@@ -18,7 +18,7 @@ test('funds, metals, coins, the index and what the phone knows itself', () => {
 });
 test('the words', () => {
   assert.equal(L.when(doc), 'At 12:35 PM, prices about 15 minutes old'); assert.equal(L.when({ session: '2026-12-31', live: false }), 'Close of Thursday, Dec 31');
-  assert.equal(L.title(doc), 'Moving most today'); assert.equal(L.title({ session: '2026-12-31' }), 'Moved most on Thursday');
+  
   assert.equal(L.traded({ usd: 1240, times: 3.2 }), '$1.2B, 3.2× usual'); assert.equal(L.traded({ usd: 88, times: null }), '$88M'); assert.equal(L.traded({ usd: null, times: null }), '');
   assert.deepEqual(L.list(doc, 'up')[0], { sym: 'ABC', name: 'Alpha', ch: 12.5, usd: 340, times: 3.2, px: 41 });
   assert.deepEqual(L.renew([['NVDA', 'n', 0, 0], ['ZZ', 'n', 0, 0]], 3, doc, '2026-12-31', 'stocks').map((r) => r[3]), [2, null]); assert.equal(L.renew([], 3, doc, '2027-01-04', 'stocks'), null);

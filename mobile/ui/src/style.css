@@ -376,7 +376,7 @@ button.m{text-align:left;color:inherit}
 .now.mv small{font-size:13px;font-weight:480;overflow:hidden;text-overflow:ellipsis}.now.mv span{color:var(--tx);font-weight:620;font-size:14.5px}
 .all{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 6px}.all button{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;font-size:12.5px;font-weight:550;color:var(--tx);min-width:0;line-height:1.2;justify-content:flex-start}
 .all i{width:58px;height:54px;border-radius:17px;background:var(--s1);display:grid;place-items:center;font-style:normal}.all span{max-width:100%;overflow-wrap:break-word}
-.sec>.wide{margin:0 calc(-1*var(--pad)) 12px}.lnk.all1{padding-left:4px;display:flex;align-items:center;gap:3px;margin-top:6px;min-height:40px}
+.sec>.wide,.sec>.wide2{margin:0 calc(-1*var(--pad)) 12px}.lnk.all1{padding-left:4px;display:flex;align-items:center;gap:3px;margin-top:6px;min-height:40px}
 .lv{font-size:14px;font-weight:600;color:var(--up);display:inline-flex;align-items:center;gap:6px;flex:none}
 button.mood{display:block;width:100%;text-align:left}button.mood svg{vertical-align:-2px;color:var(--dim)}
 .two1 .btn{margin:0}.two1{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px var(--pad) 0}.chip.pick{justify-content:space-between;min-width:0;padding:0 12px 0 16px}.chip.pick span{overflow:hidden;text-overflow:ellipsis}.chip.pick svg{flex:none}
@@ -402,3 +402,4 @@ button.mood{display:block;width:100%;text-align:left}button.mood svg{vertical-al
 .tkr .m b{white-space:normal;line-height:1.3}.tkr.spx{background:var(--s2)}.tkr .beat{display:flex;height:9px;gap:0;margin-top:7px}.tkr .beat u{flex:1;text-decoration:none}.tkr .beat .u{background:var(--up)}.tkr .beat .d{background:var(--dn)}.tkr .beat .z{background:#39405a}
 .two2{display:grid;grid-template-columns:62px 62px;text-align:right;flex:none;font-size:15px;font-weight:600}.hd .two2{font-size:13px;font-weight:560;color:var(--mut)}.hd{justify-content:space-between;padding:0 18px 0 4px;color:var(--mut);font-size:13px;margin-bottom:8px}
 .jg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}.jf{display:block;margin-bottom:0}.jf>span{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin:0 4px 6px}.jf em{font-style:normal;color:var(--dim)}.jf .fld{min-width:0}.jf+.btn,.jf+p{margin-top:16px}.jf input[type=date]{color-scheme:dark}
+.io .two s{position:absolute;top:-3px;width:2px;height:12px;margin-left:-1px;border-radius:1px;background:var(--tx)}

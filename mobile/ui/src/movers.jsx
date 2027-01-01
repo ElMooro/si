@@ -19,10 +19,11 @@ export function Breadth({ w, more }) {
   const all = w.up + w.down + w.flat || 1;
   return <div class="brd"><div class="bar" aria-hidden="true"><i style={{ flex: w.up / all, background: 'var(--up)' }} /><i style={{ flex: w.flat / all, background: 'var(--s3)' }} /><i style={{ flex: w.down / all, background: 'var(--dn)' }} /></div><div class="t"><span class="up n">{w.up.toLocaleString('en-US')} up</span><span class="dn n">{w.down.toLocaleString('en-US')} down</span></div>{more ? <p class="note" style="padding:6px 0 0">{w.high} at their highest close of a year, {w.low} at their lowest.</p> : null}</div>;
 }
-export function MoversCard({ on }) {
-  const [d, s] = useSession(on), go = (k) => () => { buzz(); window.__open('mkt', { mktPane: 'movers', ...(k ? { mvList: k } : {}) }); }; useNames(); if (!d) return s.err ? null : <Sec title="Moving most"><Skel h={190} /></Sec>;
-  const cell = (x) => <button key={x.sym} onClick={openStock(x.sym, named(x))}><span>{x.sym}</span><b class={'n ' + tone(x.ch)}>{pct(x.ch, 1)}</b><small class="mut">{named(x)}</small></button>, up = L.list(d, 'up').slice(0, 3), dn = L.list(d, 'down').slice(0, 3); if (!up.length && !dn.length) return null;
-  return <Sec title={L.title(d)} more="All movers" on={go('')}><div class="now mv">{up.map(cell)}{dn.map(cell)}</div><Breadth w={d.wide} /></Sec>;
+// The same in short, one view of What's hot on Today (hot.jsx).
+export function MoversTiles({ on }) {
+  const [d, s] = useSession(on); useNames(); if (!d) return s.err ? <p class="note">The movers did not come. They are asked for again.</p> : <Skel h={190} />;
+  const cell = (x) => <button key={x.sym} onClick={openStock(x.sym, named(x))}><span>{x.sym}</span><b class={'n ' + tone(x.ch)}>{pct(x.ch, 1)}</b><small class="mut">{named(x)}</small></button>, up = L.list(d, 'up').slice(0, 3), dn = L.list(d, 'down').slice(0, 3);
+  return <><div class="now mv">{up.map(cell)}{dn.map(cell)}</div><Breadth w={d.wide} /><p class="note" style="padding:8px 4px 0">{L.when(d)}</p></>;
 }
 export function Movers({ on }) {
   const [d, s] = useSession(on), [k0, set] = useStore('mvList', 'up'), k = L.LISTS.some((x) => x[0] === k0) ? k0 : 'up', q = useLive(on ? [SPX] : []).get(SPX); useNames(); if (!d) return <Wait s={s} h={64} n={9} />;

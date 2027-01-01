@@ -115,7 +115,7 @@ def phase(k, name, f):
         k.clear()
 
 
-PARTS = {"first": "today calendar small", "data": "markets treasuries maps numbers signs lists journal fed news ready", "fed": "fed", "signs": "signs markets", "lists": "lists journal", "pics": "pics", "chart": "chart rough", "": "today calendar markets treasuries maps numbers fed news ready chart share small rough", "owner": "today calendar markets treasuries maps numbers news ready chart share small rough", "people": "share"}
+PARTS = {"first": "today calendar small", "data": "markets treasuries maps numbers signs lists journal hot fed news ready", "fed": "fed", "signs": "signs markets", "lists": "lists journal", "hot": "hot", "pics": "pics", "chart": "chart rough", "": "today calendar markets treasuries maps numbers fed news ready chart share small rough", "owner": "today calendar markets treasuries maps numbers news ready chart share small rough", "people": "share"}
 
 
 def owner(b, size=(412, 892), who="owner", parts=PARTS.get(only, only), zone="America/Chicago"):
@@ -123,7 +123,7 @@ def owner(b, size=(412, 892), who="owner", parts=PARTS.get(only, only), zone="Am
     k.shot("welcome", 1.6)
     k.sign_in("owner@example.com")
     price(k)
-    for n, f in (("today", today), ("calendar", calendar), ("markets", markets), ("treasuries", treasuries), ("maps", maps), ("numbers", numbers), ("fed", fed), ("signs", signs), ("lists", lists), ("journal", journal), ("pics", pics), ("news", news), ("ready", ready), ("chart", chart), ("share", share), ("small", small), ("rough", rough)):
+    for n, f in (("today", today), ("calendar", calendar), ("markets", markets), ("treasuries", treasuries), ("maps", maps), ("numbers", numbers), ("fed", fed), ("signs", signs), ("lists", lists), ("journal", journal), ("hot", hot), ("pics", pics), ("news", news), ("ready", ready), ("chart", chart), ("share", share), ("small", small), ("rough", rough)):
         if n in parts.split():
             phase(k, n, f)
     k.tab("Today")
@@ -170,8 +170,8 @@ def today(k):
     check(k.p.locator(".row.cl").count() >= 2 and re.search(r"in \d|now", k.p.locator(".next .left").inner_text()) is not None, f"today: with the time left ({k.p.locator('.next .left').inner_text()}) and {k.p.locator('.row.cl').count()} more dates")
     # his AI, transcripts and seven colors, right underneath the chart (2026-12-27 and 28)
     d = k.p.locator(".tab.on .doors button")
-    d.nth(16).wait_for()
-    check([x.split("\n")[-1] for x in d.all_inner_texts()] == ["All", "Compare", "Pictures", "Brief", "Fed lending", "Repo", "Fed buying", "My AI", "Coding AI", "YouTube", "All lists", "Red", "Blue", "Green", "Orange", "Purple", "Cyan", "Pink"] and d.first.bounding_box()["y"] < b["y"], "today: his AI, transcripts, lists and seven colors stand right under the chart")
+    d.nth(17).wait_for()
+    check([x.split("\n")[-1] for x in d.all_inner_texts()] == ["All", "Compare", "Pictures", "Brief", "Journal", "Fed lending", "Repo", "Fed buying", "My AI", "Coding AI", "YouTube", "All lists", "Red", "Blue", "Green", "Orange", "Purple", "Cyan", "Pink"] and d.first.bounding_box()["y"] < b["y"], "today: his AI, transcripts, lists and seven colors stand right under the chart")
     for _ in range(40):                                                  # the last price can take a few seconds to arrive
         if not any("–" in x for x in k.p.locator(".now b").all_inner_texts()):
             break
@@ -184,7 +184,10 @@ def today(k):
         scrolled(k, f"today-{i + 2}", y)
     check(whole < 3000, f"today: a short first screen ({whole} tall)")
     clean(k, "today")
+    hw = k.p.locator(".tab.on .wide2 .chip")
+    hw.filter(has_text="Movers").first.evaluate("(e)=>e.click()")
     mv = k.p.locator(".tab.on .now.mv button")
+    k.p.locator(".tab.on .brd").wait_for()
     check(mv.count() == 6 and all("%" in x for x in mv.all_inner_texts()), "today: the three largest rises and falls: " + ", ".join(x.replace("\n", " ") for x in mv.all_inner_texts()))
     for v in ("Yields", "The Fed", "Holding up", "Key numbers", "Sectors"):
         k.p.locator(".tab.on .wide .chip", has_text=re.compile("^" + v + "$")).tap()
@@ -368,6 +371,7 @@ def markets(k):
     """His words, 2027-01-01: "Global stock market performance. All different ice boa metrics to it. All different asset class performance.
     Asset classes that are holding against dumps. Which are dumping even harder", "institutional data such as inflows and outflows"."""
     k.tab("Markets")
+    chip(k, "Movers")
     k.p.locator(".tab.on .io").nth(20).wait_for()
     k.shot("movers", 0.9)
     first(k, "markets: movers")
@@ -677,6 +681,39 @@ def lists(k):
             time.sleep(0.4)
         k.back()
         time.sleep(0.4)
+    k.back()
+
+
+def hot(k):
+    """What's hot (2027-01-01: "hottest themes, hottest etfs, hottest stocks ... biggest inflows and outflows ... biggest mentions"): the block on
+    Today, every list with the S&P 500 on top, and one theme."""
+    k.tab("Today")
+    sec = k.p.locator(".tab.on .sec:has(.wide2)")
+    sec.locator(".now.mv button").nth(5).wait_for()
+    for v in ("Hottest", "Money in", "Money out", "Most mentioned"):
+        sec.locator(".chip", has_text=re.compile("^" + v + "$")).evaluate("(e)=>e.click()")
+        sec.scroll_into_view_if_needed()
+        k.shot("hot-today-" + v.split()[-1].lower(), 0.6)
+        check(sec.locator(".now.mv button").count() == 6, f"today: what's hot, {v}: " + ", ".join(x.replace("\n", " ") for x in sec.locator(".now.mv button").all_inner_texts()))
+        clean(k, "today: what's hot, " + v)
+    sec.locator("header .lnk").evaluate("(e)=>e.click()")
+    for kind, views in (("Themes", ("Hottest", "Most mentioned", "Talk jumped")), ("ETFs", ("Hottest", "Money in", "Money out", "Most mentioned")), ("Stocks", ("Hottest", "Money in", "Money out", "Most mentioned", "Talk jumped"))):
+        k.p.locator(".tab.on .seg button", has_text=re.compile("^" + kind + "$")).first.evaluate("(e)=>e.click()")
+        for v in views:
+            k.p.locator(".tab.on .chip", has_text=re.compile("^" + v + "$")).first.evaluate("(e)=>e.click()")
+            k.p.locator(".tab.on .row.io").nth(2).wait_for()
+            k.shot(f"hot-{kind.lower()}-{v.split()[-1].lower()}", 0.5)
+            top = k.p.locator(".tab.on .row.io").first.inner_text()
+            check("S&P 500" in top or v == "Talk jumped", f"what's hot, {kind}, {v}: {k.p.locator('.tab.on .row.io').count()} rows, first {top!r}")
+            clean(k, f"what's hot, {kind}, {v}")
+    k.p.locator(".tab.on .seg button", has_text=re.compile("^Themes$")).first.evaluate("(e)=>e.click()")
+    k.p.locator(".tab.on .chip", has_text=re.compile("^Hottest$")).first.evaluate("(e)=>e.click()")
+    k.p.locator(".tab.on .row.io").nth(1).evaluate("(e)=>e.click()")
+    k.p.locator(".sheet .big2").wait_for()
+    k.shot("hot-theme", 1.0)
+    clean(k, "what's hot: one theme", ".sheet")
+    k.p.evaluate("()=>document.querySelector('.sheet .scroll').scrollTo(0,560)")
+    k.shot("hot-theme-2", 0.4)
     k.back()
 
 

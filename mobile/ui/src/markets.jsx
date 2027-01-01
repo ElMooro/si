@@ -16,11 +16,12 @@ import { Flows } from './inflows.jsx';
 import { Credit } from './credit.jsx';
 import { Funds, Stocks } from './stocks.jsx';
 import { Movers } from './movers.jsx';
+import { Hot } from './hot.jsx';
 import { Crypto } from './crypto.jsx';
 import { Treasuries } from './treasuries.jsx';
 import { Economies } from './economies.jsx';
 
-const PANES = [['movers', 'Movers'], ['world', 'World'], ['assets', 'Asset classes'], ['fall', 'In a fall'], ['tsy', 'Treasuries'], ['stocks', 'Stocks'], ['etfs', 'ETFs'], ['coins', 'Crypto'], ['econ', 'Economies'], ['flows', 'Money in and out'], ['credit', 'ICE BofA bonds']];
+const PANES = [['hot', 'What’s hot'], ['movers', 'Movers'], ['world', 'World'], ['assets', 'Asset classes'], ['fall', 'In a fall'], ['tsy', 'Treasuries'], ['stocks', 'Stocks'], ['etfs', 'ETFs'], ['coins', 'Crypto'], ['econ', 'Economies'], ['flows', 'Money in and out'], ['credit', 'ICE BofA bonds']];
 const FULL = { '1D': 2, '1W': 4, '1M': 8, '3M': 16, '6M': 22, YTD: 30, '1Y': 30, '3Y': 25, '5Y': 20, '10Y': 20 };
 const Tiles = ({ win, r }) => <div class="spans">{win.map((w, i) => r[i] == null ? null : <div key={w} style={{ background: heat(r[i], FULL[w]) }}><small>{w}</small><b class="n">{pct(r[i], 1)}</b></div>)}</div>;
 
@@ -103,5 +104,5 @@ function Fall() {
       {k === 'now' && h && h.stocks ? <Names h={h} /> : null}</>}</>;
 }
 export function MarketsTab({ on }) {
-  return <Panes title="Markets" of={PANES} name="mktPane">{(k) => (k === 'movers' ? <Movers on={on} /> : k === 'world' ? <World on={on} /> : k === 'assets' ? <Assets /> : k === 'fall' ? <Fall /> : k === 'tsy' ? <Treasuries /> : k === 'stocks' ? <Stocks on={on} /> : k === 'etfs' ? <Funds on={on} /> : k === 'coins' ? <Crypto on={on} /> : k === 'econ' ? <Economies /> : k === 'flows' ? <Flows /> : <Credit />)}</Panes>;
+  return <Panes title="Markets" of={PANES} name="mktPane">{(k) => (k === 'hot' ? <Hot on={on} /> : k === 'movers' ? <Movers on={on} /> : k === 'world' ? <World on={on} /> : k === 'assets' ? <Assets /> : k === 'fall' ? <Fall /> : k === 'tsy' ? <Treasuries /> : k === 'stocks' ? <Stocks on={on} /> : k === 'etfs' ? <Funds on={on} /> : k === 'coins' ? <Crypto on={on} /> : k === 'econ' ? <Economies /> : k === 'flows' ? <Flows /> : <Credit />)}</Panes>;
 }
