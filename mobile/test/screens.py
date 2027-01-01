@@ -58,7 +58,7 @@ class Phone:
             self.p.evaluate("(t)=>window.__go(t)", name.lower())
             time.sleep(0.4)
             if name == "Feed":
-                self.p.get_by_role("tab", name="My charts").tap()
+                self.p.get_by_role("tab", name="My feed").tap()
         else:
             if self.p.locator("nav.bar").is_hidden():
                 self.back()

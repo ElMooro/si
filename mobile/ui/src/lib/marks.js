@@ -7,6 +7,8 @@ const D = (d, o) => new Date((d.length === 7 ? d + '-15' : d) + 'T12:00:00Z').to
 export const dated = (d) => (d ? D(d, { month: 'long', day: 'numeric' }) : '');
 export const month = (d) => (d ? D(d, { month: 'long', year: 'numeric' }) : '');
 export const short = (d) => (d ? D(d, { month: 'short', day: 'numeric' }) : '');
+// What a country's market is measured by, said short.
+export const gauge = (x) => String(x || '').replace(/^its (\d+) largest listed companies, by market value$/, 'Its $1 largest companies').replace(/^(\S+) \(US-listed fund, in dollars\)$/, 'US-listed fund $1').replace(' (USD, net return)', '');
 const num = (v) => (typeof v === 'number' && isFinite(v) ? v : null);
 // Leaders first, what has no figure last; the S&P 500 is taken out to stand above the list.
 export const ranked = (l, f) => [...l].sort((a, b) => (num(f(b)) ?? -1e9) - (num(f(a)) ?? -1e9));

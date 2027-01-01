@@ -11,23 +11,17 @@ import { Panes } from './lib/panes.jsx';
 import { Plot } from './lib/plot.jsx';
 import { Bar, Spans, chartOf } from './bars.jsx';
 import * as K from './lib/marks.js';
-import W from './lib/world.json';
+import { Globe } from './lib/globe.jsx';
 import { Flows } from './inflows.jsx';
 import { Credit } from './credit.jsx';
 
 const PANES = [['world', 'World'], ['assets', 'Asset classes'], ['fall', 'In a fall'], ['flows', 'Money in and out'], ['credit', 'ICE BofA bonds']];
 const FULL = { '1D': 2, '1W': 4, '1M': 8, '3M': 16, '6M': 22, YTD: 30, '1Y': 30, '3Y': 25, '5Y': 20, '10Y': 20 };
-const Tiles = ({ win, r }) => <div class="spans">{win.map((w, i) => <div key={w} style={{ background: heat(r[i], FULL[w]) }}><small>{w}</small><b class="n">{pct(r[i], 1)}</b></div>)}</div>;
+const Tiles = ({ win, r }) => <div class="spans">{win.map((w, i) => r[i] == null ? null : <div key={w} style={{ background: heat(r[i], FULL[w]) }}><small>{w}</small><b class="n">{pct(r[i], 1)}</b></div>)}</div>;
 
 /* ---------- the world ---------- */
-const VIEW = { '': [0, 0, 960, 415], Europe: [450, 27, 144, 110], 'Asia Pacific': [600, 74, 330, 232], 'Latin America': [205, 165, 190, 205], 'North America': [90, 20, 330, 180], 'Middle East, Africa': [427, 105, 219, 235] };
-const STATE = { BOOMING: ['Booming', 'up'], RISING: ['Rising', 'up'], FALLING: ['Falling', 'dn'], DUMPING: ['Falling hard', 'dn'] };
-function Globe({ rows, i, k, g, span, open }) {
-  const b = VIEW[g] || VIEW[''], by = new Map(rows.map((r) => [r.i, r]));
-  return <svg viewBox={b.join(' ')} class="globe" role="img" aria-label={`Map of the world's stock markets, ${K.SPAN[span]}`}>{Object.entries(W.p).map(([c, d]) => { const r = by.get(c); return <path key={c} d={d} fill={r ? heat(r[k][i], FULL[span]) : 'var(--s1)'} stroke="var(--bg)" stroke-width={b[2] / 960 * 0.9} onClick={r ? () => open(r) : undefined} />; })}</svg>;
-}
 function Country({ r, win }) {
-  const l = r.lead['1M'], row = (x) => <button class="row" key={x[0]} onClick={chartOf(x[0], x[1])}><span class="m"><b>{x[1]}</b><small>{x[0]}</small></span><span class={'r n ' + tone(x[2])} style="font-weight:620">{pct(x[2], 1)}</span></button>, s = STATE[r.st];
+  const l = r.lead['1M'], row = (x) => <button class="row" key={x[0]} onClick={chartOf(x[0], x[1])}><span class="m"><b>{x[1]}</b><small>{x[0]}</small></span><span class={'r n ' + tone(x[2])} style="font-weight:620">{pct(x[2], 1)}</span></button>;
   return <><div class="sec" style="padding-top:6px"><div class="big2"><strong class={'n ' + tone(r.l[2])}>{pct(r.l[2], 1)}</strong><span>on the month, {r.hi ? `${r.hi}% under its high of the last year` : 'at its high of the last year'}</span></div>{r.why['1M'] ? <p class="why" style="margin-top:14px">{r.why['1M']}</p> : null}</div>
     {r.sp.length > 8 ? <Sec title="Last three months, in dollars"><div class="card pad"><Spark v={r.sp} w={300} h={84} /></div></Sec> : null}
     <Sec title={r.fund ? 'Every span, in dollars' : 'Every span, in its own money'}><Tiles win={win} r={r.l} /></Sec>{r.fund ? null : <Sec title="In dollars"><Tiles win={win} r={r.u} /></Sec>}
@@ -38,12 +32,12 @@ function Country({ r, win }) {
 function World() {
   const [d, s] = useDoc(K.WORLD), [span0, setSpan] = useStore('wSpan', '1M'), [own, setOwn] = useStore('wOwn', 'l'), [g, setG] = useState(''); if (!d) return <Wait s={s} h={230} n={3} />;
   const span = d.win.includes(span0) ? span0 : '1M', i = d.win.indexOf(span), v = (r) => r[own][i], l = K.ranked(d.rows.filter((r) => r.i !== 'USA' && (!g || r.g === g)), v), us = d.rows.find((r) => r.i === 'USA'), all = [us, ...l], max = K.full(all.map(v)), up = all.filter((r) => v(r) > 0).length, dn = all.filter((r) => v(r) < 0).length;
-  const open = (r) => { buzz(); page(r.n, <Country r={r} win={d.win} />, { sub: `${r.x}, close of ${K.short(r.d)}`, key: 'country' }); }, sub = (r) => { const q = STATE[r.st]; return [r.x, q && q[0]].filter(Boolean).join(', '); };
+  const open = (r) => { buzz(); page(r.n, <Country r={r} win={d.win} />, { sub: `${K.gauge(r.x)}, close of ${K.short(r.d)}`, key: 'country' }); };
   return <><div style="padding:12px 0 8px"><Spans of={d.win} v={span} set={setSpan} /></div>
-    <div style="padding:4px 10px 0"><Globe rows={d.rows} i={i} k={own} g={g} span={span} open={open} /></div>
+    <div style="padding:4px 10px 0"><Globe rows={d.rows} color={(r) => heat(r[own][i], FULL[span])} g={g} words={`Map of the world's stock markets, ${K.SPAN[span]}`} open={open} /></div>
     <p class="count"><span><b class="up n">{up}</b> up, <b class="dn n">{dn}</b> down {K.SPAN[span]}</span></p>
     <Chips of={[['', 'Everywhere'], ...[...new Set(d.regions.map((x) => x[0]))].map((x) => [x, x])]} v={g} set={setG} />
-    <div class="sec" style="padding-top:14px"><div style="margin-bottom:12px"><Seg of={[['l', 'In its own money'], ['u', 'In dollars']]} v={own} set={setOwn} /></div><div class="card">{all.map((r, n) => <Bar key={r.i} n={r.i === 'USA' ? 'S&P 500' : r.n} sub={r.i === 'USA' ? 'United States' : sub(r)} v={v(r)} max={max} lead={n === 0} go={() => open(r)} />)}</div></div>
+    <div class="sec" style="padding-top:14px"><div style="margin-bottom:12px"><Seg of={[['l', 'In its own money'], ['u', 'In dollars']]} v={own} set={setOwn} /></div><div class="card">{all.map((r, n) => <Bar key={r.i} n={r.i === 'USA' ? 'S&P 500' : r.n} sub={r.i === 'USA' ? 'United States' : K.gauge(r.x)} v={v(r)} max={max} lead={n === 0} go={() => open(r)} />)}</div></div>
     <Sec title="Regions, in dollars"><div class="card">{K.ranked(d.sides.map((x) => ({ n: x[0], v: x[i + 1] })), (x) => x.v).map((x) => <Bar key={x.n} n={x.n} v={x.v} max={K.full(d.sides.map((y) => y[i + 1]))} />)}</div></Sec>
     <p class="note" style="padding-top:12px">Closes of {K.dated(d.d)}; a market that was shut shows its last one. Tap a country for its bonds and the companies behind the move.</p></>;
 }
