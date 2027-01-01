@@ -26,6 +26,6 @@ test('headlines: title, outlet, New York time and link, nothing but https links'
 });
 test('the Worker change is ledgered in both preservation chains', () => {
   const hash = (s) => crypto.createHash('sha256').update(s).digest('hex'), H = require('./helpers/worker-userstore-preservation.cjs'), t = require('./fixtures/worker-yahoo-stand-in/transition.json'), raw = fs.readFileSync(path.join(ROOT, t.path), 'utf8');
-  assert.equal(hash(raw), t.after_sha256); assert.equal(hash(H.peelYahooStandIn(raw, t.path)), t.before_sha256);
+  assert.equal(hash(H.peelNewsFlow(raw, t.path)), t.after_sha256); assert.equal(hash(H.peelYahooStandIn(raw, t.path)), t.before_sha256);
   assert.match(fs.readFileSync(path.join(__dirname, 'deployment/worker_userstore_preservation.py'), 'utf8'), /raw = peel_yahoo_stand_in\(raw, file\)/);
 });

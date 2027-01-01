@@ -1000,7 +1000,8 @@ function qNewsHtml() {
   const mkt = sectionHtml('_qnews', 'Market headlines', 'news', [], { keepEmpty: true, open: true, count: items.length,
     top: (items.length ? items.map(row).join('') : '<div class="wsub quiet">Headlines are still loading.</div>') + (N.generated ? `<div class="wsub quiet">News engine read ${esc(ago(N.generated))}. Each headline opens in your browser.</div>` : '') });
   const links = qLinks('_qnews-links', 'News pages', 'page', [
-    ['page', '/news-tape.html', 'News tape: busiest names today'], ['page', '/news-tape.html?part=news', 'News flow'],
+    ['page', '/news-flow.html', 'News flow: the chart\'s stock, a watchlist or the market'],
+    ['page', '/news-tape.html', 'News tape: busiest names today'], ['page', '/news-tape.html?part=news', 'News this morning'],
     ['page', '/analyst-actions.html', 'Analyst upgrades and downgrades'], ['page', '/finviz-signals.html?part=finviz', 'Finviz news and signals'],
     ['page', '/retail-flow.html?part=more', 'Retail flow and sentiment'], ['page', '/earnings.html', 'Earnings calls, listen live']]);
   return mine + mkt + links;
@@ -1046,6 +1047,8 @@ const STRATEGY_PAGES = [
   ['page', '/where-to-hide.html', 'Where to hide: what falls least when the market breaks'],
   ['page', '/boom-signs.html', 'Booms and busts ahead: industries and stocks, from orders, metals and freight'],
   ['page', '/leading-indicators.html', 'Leading indicators: what turns before the economy, country by country'],
+  ['page', '/fund-screener.html', 'Fund screener: every US fund by kind, return, risk, flows and yield'],
+  ['page', '/indicator-screener.html', 'Indicator screener: any indicator with your own settings'],
   ['page', '/macro-maps.html', 'Macro maps: the world by inflation, rates, growth, jobs and yields, with a time slider'],
   ['page', '/compare-graphs.html', 'Compare graphs: prices, company numbers, economies and yield curves'],
   ['page', '/new-orders.html', 'New orders: US industries, 43 countries and your own list'],

@@ -106,6 +106,8 @@ def run(s3, now=None):
                     continue
                 rows = C.bars(json.loads(body), day_of)
                 f = by_fund.get(t)
+                if f and re.match(r"\d{4}-\d\d-\d\d", str(f.get("inception") or "")):
+                    rows = [r for r in rows if r[0] >= f["inception"][:10]]   # a ticker used again: the bars before the fund's first day are another company's
                 if f:
                     got[t] = C.measure(rows, day, market, C.payouts(pay.get(t, []), cut.get(t, []), loaded), f.get("nav"), str(f.get("as_of") or "")[:10], bool(f.get("lev")))
                 if t in sets and len(rows) >= 60:

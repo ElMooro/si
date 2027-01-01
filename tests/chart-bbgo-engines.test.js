@@ -49,6 +49,8 @@ const NAMED = {
   COPT: '/crypto-options.html', CETF: '/crypto-funds.html', CTREAS: '/crypto-funds.html#s-comp', CFUND: '/crypto-funding.html', ETHER: '/ether-desk.html', CMOOD: '/crypto-mood.html', CODDS: '/crypto-mood.html#s-odds', CYIELD: '/crypto-yields.html', CHACK: '/crypto-yields.html#s-hacks',
   CCYC: '/crypto-cycle.html', CHOLD: '/crypto-holders.html', CWAVE: '/crypto-holders.html#s-waves', CCOST: '/crypto-holders.html#s-map', CNET: '/crypto-network.html',
   CWHALE: '/crypto-traders.html', CWIPE: '/crypto-traders.html#s-liq', CEXCH: '/crypto-exchanges.html', CRES: '/crypto-exchanges.html#s-hold', CCHAIN: '/crypto-chains.html', CTVL: '/crypto-chains.html#s-all', CSTOCK: '/crypto-stocks.html', CDCA: '/crypto-tools.html', CGAP: '/crypto-tools.html#s-gaps', CBUZZ: '/crypto-buzz.html', CDEV: '/crypto-buzz.html#s-dev',
+  ETFSCR: '/fund-screener.html', ETFINC: '/fund-screener.html#income', INDSCR: '/indicator-screener.html', GOLDX: '/indicator-screener.html#golden',
+  NFLOW: '/news-flow.html', NWATCH: '/news-flow.html#watchlist',
   MMAP: '/macro-maps.html', MMRATE: '/macro-maps.html#rate', CALW: '/market-calendar.html', CALE: '/market-calendar.html#earnings',
   CALD: '/market-calendar.html#dividends', CALI: '/market-calendar.html#listings',
   CGRAPH: '/compare-graphs.html', YCCOMP: '/compare-graphs.html#r-curves',

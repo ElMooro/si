@@ -61,6 +61,12 @@
     { id: "CALE", n: "Calendar · earnings a week at a time, S&P 500 or your watchlists", g: "Equity", href: "/market-calendar.html#earnings" },
     { id: "CALD", n: "Calendar · dividends a week at a time", g: "Equity", href: "/market-calendar.html#dividends" },
     { id: "CALI", n: "Calendar · new listings and splits a week at a time", g: "Equity", href: "/market-calendar.html#listings" },
+    { id: "ETFSCR", n: "Fund screener · every US fund by kind, return, risk, flows, yield and cost, with ready-made screens", g: "Ideas & discovery", href: "/fund-screener.html" },
+    { id: "ETFINC", n: "Fund screener · income: regular payers that also made money", g: "Ideas & discovery", href: "/fund-screener.html#income" },
+    { id: "INDSCR", n: "Indicator screener · any indicator with your own settings over 2,000 stocks and funds, daily or weekly", g: "Ideas & discovery", href: "/indicator-screener.html" },
+    { id: "GOLDX", n: "Indicator screener · golden crosses now", g: "Ideas & discovery", href: "/indicator-screener.html#golden" },
+    { id: "NFLOW", n: "News flow · headlines for the stock on your chart, a watchlist, or the market", g: "Market", href: "/news-flow.html" },
+    { id: "NWATCH", n: "News flow · one of your watchlists", g: "Market", href: "/news-flow.html#watchlist" },
     { id: "MAGS", n: "Magnificent 7 vs this name", g: "Chart" },
     { id: "GF", n: "Fundamentals / valuation", g: "Equity", tab: "val" },
     { id: "GE", n: "Estimates graph", g: "Equity", tab: "est" },
@@ -1122,7 +1128,7 @@
   try {
     if (!window.JHChartTools && document.getElementById("rrail") && !document.querySelector("script[src*='jh-chart-tools.js']")) {
       var ct = document.createElement("script");
-      ct.src = "/jh-chart-tools.js?v=20270101b"; ct.defer = true;
+      ct.src = "/jh-chart-tools.js?v=20270101c"; ct.defer = true;
       (document.head || document.documentElement).appendChild(ct);
     }
   } catch (e) {}

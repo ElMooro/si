@@ -2500,14 +2500,14 @@ export default {
           { headers: { "Content-Type": "application/json", ...corsHeaders() } });
       }
       const fmpKey = env.FMP_KEY || "";   /* audit 2026-09-08 INST-06: Worker secret from SSM, no literal */
-      const nKey = new Request(`https://news.cache/${ticker}`, { method: "GET" });
+      const flow = url.searchParams.get("src") === "yahoo";   /* 2027-01-01: the news flow of a whole watchlist asks Yahoo's feed only, never FMP */
+      const nKey = new Request(`https://news.cache/${flow ? "flow/" : ""}${ticker}`, { method: "GET" });
       const nc = caches.default;
       const hit = await nc.match(nKey);
       if (hit) { const b = await hit.text(); return new Response(b, { headers: { "Content-Type": "application/json", "X-Cache": "HIT", ...corsHeaders() } }); }
       try {
         const u = `https://financialmodelingprep.com/stable/news/stock?symbols=${ticker}&limit=20&apikey=${fmpKey}`;
-        const resp = await fetch(u, { cf: { cacheTtl: 600, cacheEverything: true } });
-        let rows = await resp.json();
+        let rows = flow ? [] : await (await fetch(u, { cf: { cacheTtl: 600, cacheEverything: true } })).json();
         if (!Array.isArray(rows)) rows = [];
         if (!rows.length) rows = await yahooHeadlines(ticker);   /* 2027-01-01: FMP's allowance was used up, so Yahoo's feed stands in */
         const news = rows.slice(0, 20).map(n => ({

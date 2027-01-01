@@ -66,8 +66,21 @@ def peel_massive_standin(raw, file):
     assert hashlib.sha256(raw.encode()).hexdigest() == t['before_sha256'], file
     return raw
 
+def peel_news_flow(raw, file):
+    """2027-01-01: the news flow that asks Yahoo's feed only; same peel as peelNewsFlow in the .cjs helper (the newest layer, taken off inside peel_yahoo_stand_in)."""
+    t = json.loads((R/'tests/fixtures/worker-news-flow/transition.json').read_bytes())
+    if file != t['path'] or hashlib.sha256(raw.encode()).hexdigest() != t['after_sha256']:
+        return raw
+    for e in reversed(t['replacements']):
+        assert raw.count(e['after']) == 1, "news flow hunk"
+        raw = raw.replace(e['after'], e['before'], 1)
+    assert hashlib.sha256(raw.encode()).hexdigest() == t['before_sha256'], file
+    return raw
+
+
 def peel_yahoo_stand_in(raw, file):
     """2026-12-31: the yahoo stand-ins of futures; same peel as peelShortRange in the .cjs helper (the newest layer, taken off inside peel_ai_practice)."""
+    raw = peel_news_flow(raw, file)
     t = json.loads((R/'tests/fixtures/worker-yahoo-stand-in/transition.json').read_bytes())
     if file != t['path'] or hashlib.sha256(raw.encode()).hexdigest() != t['after_sha256']:
         return raw

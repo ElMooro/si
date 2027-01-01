@@ -43,6 +43,7 @@
     signs: '<path d="M4 19.500v-6M9 19.500v-10M14 19.500v-15M19.200 8.500v10.500m-2.600-2.700 2.600 2.700 2.600-2.700"/>',
     crypto: '<circle cx="9.200" cy="14.300" r="6.700"/><path d="M12.700 4.300a6.700 6.700 0 1 1 6.200 11.300"/><path d="M7.500 11.300h2.300a1.500 1.500 0 0 1 0 3H7.500h2.700a1.500 1.500 0 0 1 0 3H7.500zM8.900 10v1.300M8.900 17.300v1.300"/>',
     xpost: '<path d="M3.500 4h17v12.500h-9L7 20.500v-4H3.500z"/><path d="M9 7.300l6 6M15 7.300l-6 6"/>',
+    screen: '<path d="M3 4h18l-7 8v6l-4 2v-8z"/><path d="M16 17l2 2 4-4.500"/>',
     maps: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 2.500 4 5.500 4 9s-1 6.500-4 9c-3-2.500-4-5.500-4-9s1-6.500 4-9"/><path d="M4.500 7.500h15M4.500 16.500h15" stroke-dasharray="2 2"/>',
     compare: '<path d="M3 17l5-7 4 4 8.500-10"/><path d="M3 7.500l6 7.500 5-8.500 7 9.500" stroke-dasharray="2.200 2"/>',
     orders: '<path d="M5.500 3.500h13v17l-2.200-1.600-2.150 1.600L12 18.900l-2.150 1.600L7.700 18.900l-2.200 1.600zM8.500 8h7M8.500 11.200h3.200"/><path d="m12 14.600 1.700 1.700 3-3.300"/>',
@@ -280,6 +281,22 @@
         ["/macro-maps.html#debt", "Government debt"],
         ["/market-calendar.html#economy", "Calendar: economic releases, week by week"],
         ["/global-markets.html", "Stock markets of the world on a map"]] },
+    /* Khalid, 2027-01-01 17:15 UTC, photos of TradingView's ETF screener, Pine screener and News Flow. */
+    { id: "t-screen", label: "Screeners", icon: "screen", rgb: "90,214,140", top: true,
+      tip: "Find funds by kind, return, risk, flows or yield, and stocks by any indicator with your own settings",
+      note: "Tick two or three names in a screener and press Compare to draw them together.",
+      links: [
+        ["/fund-screener.html", "Fund screener: every US fund"],
+        ["/fund-screener.html#best-five", "Funds: best five years"],
+        ["/fund-screener.html#income", "Funds: income"],
+        ["/fund-screener.html#money-in", "Funds: money coming in"],
+        ["/indicator-screener.html", "Indicator screener: your own settings"],
+        ["/indicator-screener.html#golden", "Indicators: golden cross"],
+        ["/indicator-screener.html#dip", "Indicators: dip in an uptrend"],
+        ["/indicator-screener.html#high", "Indicators: new one-year high"],
+        ["/buy-screener.html#s-list", "Buy screener: what passes your checklist"],
+        ["/crypto-screener.html", "Coin screener"],
+        ["/news-flow.html#watchlist", "News flow: your watchlists"]] },
     /* Khalid, 2027-01-01 17:11 UTC: "I just came across a cool feature: Trading journal" (justhodl-trade-journal, /trade-journal.html). Right after the
        buy checklist: first whether to buy, then what came of it. */
     { id: "t-journal", label: "Trading journal", icon: "journal", rgb: "170,240,220", top: true,
