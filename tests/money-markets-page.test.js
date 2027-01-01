@@ -49,7 +49,9 @@ test('it draws whole, with the S&P 500 first in every list', async () => {
 
 test('every line opens, as a figure and as a change on a year, from every start; no name is written over a chart', async () => {
   const { els, J, press, wait } = await render();
-  for (const l of D.lines) for (const v of ['level', 'year']) { J.state.view = v; J.pick(l[0]); await wait(); assert.match(els['mk-name'].innerHTML, /<b>[^<]+<\/b>/, l[0]); clean(els); }
+  for (const l of D.lines) for (const v of ['level', 'year']) { J.state.view = v; J.pick(l[0]); await wait(); assert.match(els['mk-name'].innerHTML, /<b>[^<]+<\/b>/, l[0]); assert.ok(count(els['mk-svg'].innerHTML, /<path d="M/g) >= 1, l[0] + ' ' + v); clean(els); }
+  const c = await render((f) => { const q = f['data/money-markets/h/b6.json'] = JSON.parse(JSON.stringify(f['data/money-markets/h/b13.json'])); q.t = q.t.slice(0, 90); q.v = q.v.slice(0, 90); });
+  c.J.state.view = 'year'; c.J.pick('b6'); await c.wait(); assert.match(c.els['mk-hist-note'].textContent, /not a year old/); assert.ok(count(c.els['mk-svg'].innerHTML, /<path d="M/g) === 1);
   J.pick('repo'); await wait();
   for (const s of ['1950-01-01', '1996-01-01', '2007-01-01', '2019-01-01']) { await press('mk-span', s); assert.ok(count(els['mk-svg'].innerHTML, /<path d="M/g) >= 1, s); }
   for (const id of ['mk-svg', 'mk-cor', 'mk-cp', 'mk-res', 'mk-curve']) for (const m of els[id].innerHTML.matchAll(/<text[^>]*>([^<]*)</g)) assert.match(m[1], /^[−$\d.,]|^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/, id + ' ' + m[1]);
