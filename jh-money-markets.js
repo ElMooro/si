@@ -23,7 +23,7 @@
   function chg(v, c) { return !ok(v) ? '<span class="mut">–</span>' : '<span class="' + (Math.abs(v) < .005 ? 'mut' : v > 0 ? 'up' : 'dn') + '">' + (c === '%' ? pct(v) : c === '$bn' ? (v > 0 ? '+' : v < 0 ? '−' : '') + '$' + Math.abs(v).toFixed(1) + 'bn' : c === 'bp' ? sg(v / 100, 2) : sg(v, 2)) + '</span>'; }
   function day(d, y) { return d ? MON[+d.slice(5, 7) - 1] + ' ' + (+d.slice(8, 10)) + (y === false ? '' : ', ' + d.slice(0, 4)) : '–'; }
   function mon(d) { return d ? MON[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4) : '–'; }
-  function when(d) { var t = new Date(d); return isNaN(t) ? '–' : MON[t.getMonth()] + ' ' + t.getDate() + ', ' + t.getFullYear() + ', ' + t.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); }
+  function when(d) { var t = new Date(d); return isNaN(t) ? '–' : t.toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' Chicago time'; }
   function num(d) { return Date.parse(d + 'T00:00:00Z') / 864e5; }
   function iso(x) { return new Date(Math.round(x) * 864e5).toISOString().slice(0, 10); }
   function near(e, sel) { return e && e.target && e.target.closest ? e.target.closest(sel) : null; }
@@ -115,7 +115,7 @@
   var STATE = ['#3987e5', '#c98500', '#d95926'], LV = ['usual', 'raised', 'high', 'extreme'];
   function now() {
     var d = S.doc, late = d.sources.filter(function (x) { return !x.ok; }).map(function (x) { return x.name; });
-    $('mk-status').textContent = 'Read again ' + when(d.generated_at) + '. Newest market day: ' + day(d.as_of) + '.' + (late.length ? ' No answer today, kept from before: ' + late.join(', ') + '.' : '');
+    $('mk-status').textContent = 'Read again ' + when(d.generated_at) + '. Newest overnight rates: ' + day(d.as_of) + '.' + (late.length ? ' No answer today, kept from before: ' + late.join(', ') + '.' : '');
     $('mk-head').innerHTML = '<i style="background:' + STATE[d.now.state] + '"></i>' + esc(d.read.head) + '.';
     $('mk-now-sub').textContent = d.now.lit + ' of ' + d.now.n + ' warning signs lit; ' + ['calm', 'tighter than usual', 'short of cash'][d.now.state] + ' since ' + day(d.now.since);
     $('mk-say').innerHTML = d.read.say.map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('');
@@ -145,7 +145,7 @@
     var id = S.id;
     return all([id, 'sp']).then(function (z) {
       if (id !== S.id || !z[0]) return;
-      var q = z[0], sp = z[1], money = q.u === '$bn', yr = S.view === 'year', p = yr ? year(q) : q.p, b = Math.max(num(S.doc.as_of), q.p[q.p.length - 1][0]), a = Math.max(num(S.span), p.length ? p[0][0] : 0), u = yr ? (money ? '%y' : q.u === 'bp' ? 'bp' : 'pt') : q.u;
+      var q = z[0], sp = z[1], money = q.u === '$bn', p = S.view === 'year' ? year(q) : q.p, yr = S.view === 'year' && p.length > 1, short = S.view === 'year' && !yr, p = yr ? p : q.p, b = Math.max(num(S.doc.as_of), q.p[q.p.length - 1][0]), a = Math.max(num(S.span), p.length ? p[0][0] : 0), u = yr ? (money ? '%y' : q.u === 'bp' ? 'bp' : 'pt') : q.u;
       if (b - q.p[q.p.length - 1][0] > 500) b = q.p[q.p.length - 1][0];
       if (a > b - 400) a = p.length ? p[0][0] : b - 400;
       var f = yr ? function (v) { return money ? pct(v) : sg(q.u === 'bp' ? v / 100 : v, 2) + ' points'; } : null;
@@ -157,7 +157,7 @@
       var n = q.p[q.p.length - 1];
       $('mk-name').innerHTML = '<b>' + esc(q.n) + '</b><span>' + (q.p.length ? 'newest ' + fig(n[1], q.u) + ', ' + day(iso(n[0])) + '; starts ' + mon(iso(q.p[0][0])) : '') + '</span>';
       keys('mk-key', [[yr ? q.n + ', change on a year' : q.n, C[0], yr && p.length ? f(p[p.length - 1][1]) : fig(n[1], q.u)], ['US recession', '#3a3d45', '', 1]]);
-      $('mk-hist-note').textContent = (q.say ? q.say + ' ' : '') + 'Source: ' + q.src + '.' + (q.u === 'bp' ? ' In percentage points.' : '');
+      $('mk-hist-note').textContent = (short ? 'This line is not a year old yet, so it shows the figure itself. ' : '') + (q.say ? q.say + ' ' : '') + 'Source: ' + q.src + '.' + (q.u === 'bp' ? ' In percentage points.' : '');
       $('mk-more').value = id;
     });
   }
