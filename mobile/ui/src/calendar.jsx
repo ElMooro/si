@@ -10,19 +10,23 @@ import { buzz } from './lib/native.js';
 import { big, cap, pct, tone } from './lib/fmt.js';
 import { dailyBars } from './lib/market.js';
 import * as E from './lib/econ.js';
+import * as O from './lib/official.js';
 import * as G from './lib/guess.js';
 import { openChart } from './chart.jsx';
 import { holidays } from './lib/session.js';
 
 /* ---------- one calendar for the whole app: the copy on the phone first, then the live one, else the day's document ---------- */
 const cal = signal(get('cal', null) ? { ...get('cal', null), kept: true } : null);          // { at, rows, live, kept, err }
+// A figure that is out and not in the calendar comes from where it is published, once the calendar itself stands.
+const points = (id) => dailyBars(id).then((b) => b.map((x) => [new Date(x.time * 1000).toISOString().slice(0, 10), x.close]));
+async function official() { const c = cal.value; if (!c || !c.rows) return; try { const rows = await O.fill(c.rows, points); if (rows && cal.value === c) { const v = { ...c, rows }; cal.set(v); keep('cal', v); } } catch { /* the calendar stands without them */ } }
 let asked = 0, busy = null;
 export function refresh(force) {
   if (busy || (!force && Date.now() - asked < 45000)) return busy;
   asked = Date.now();
   busy = api('calendar').then((r) => { const v = { at: r.at, rows: r.rows, live: true }; keep('cal', v); cal.set(v); }, async () => {
     try { const d = await doc('data/econ-calendar.json', { ttl: 600000 }), rows = E.fromDoc(d), at = Date.parse(d.generated_at || d.generated || '') || Date.now(); if (!rows.length) throw new Error('empty'); if (cal.value && cal.value.at > at) cal.set({ ...cal.value, kept: true }); else cal.set({ at, rows, live: false }); } catch (e) { cal.set(cal.value ? { ...cal.value, kept: true, err: true } : { err: true, rows: null }); }
-  }).finally(() => { busy = null; });
+  }).then(official).finally(() => { busy = null; });
   return busy;
 }
 export function useCal(on) {
