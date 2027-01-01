@@ -76,7 +76,7 @@
     {id:"wma20",n:"WMA 20",c:"#78909c",on:0,k:"wma",p:20,cat:"MA"},
     {id:"hull20",n:"Hull 20",c:"#00897b",on:0,k:"hull",p:20,cat:"MA"},
     {id:"vwma20",n:"VWMA 20",c:"#42a5f5",on:0,k:"vwma",p:20,cat:"MA"},
-    {id:"vwap",n:"VWAP",c:"#ab47bc",on:0,k:"vwap",cat:"Volume"},
+    {id:"vwap",n:"VWAP (day or year)",c:"#ab47bc",on:0,k:"vwap",cat:"Volume"},
     {id:"bb",n:"Bollinger Bands",c:"#2962ff",c2:"#26c6da",on:0,k:"bb",p:20,mult:2,cat:"Channel"},
     {id:"kalm",n:"Kalman trend line",c:"#00e5ff",on:0,k:"kalm",cat:"Quant",w:2},
     {id:"kc",n:"Keltner 20",c:"#5c6bc0",on:0,k:"kc",cat:"Channel"},
@@ -99,7 +99,7 @@
     {id:"sqz",n:"Squeeze",c:"#c62828",on:0,k:"sqz",cat:"Volatility"},
     {id:"pat",n:"Candle patterns",c:"#37474f",on:0,k:"pat",cat:"Patterns"},
     {id:"ce",n:"Chandelier 22",c:"#00897b",on:0,k:"ce",cat:"Trend"},
-    {id:"vwapb",n:"VWAP bands",c:"#6a1b9a",on:0,k:"vwapb",cat:"Volume"},
+    {id:"vwapb",n:"VWAP bands 2σ",c:"#6a1b9a",on:0,k:"vwapb",cat:"Volume"},
     {id:"cam",n:"Camarilla pivots",c:"#5d4037",on:0,k:"cam",cat:"Levels"},
     {id:"kama",n:"Kaufman AMA 10",c:"#00838f",on:0,k:"kama",p:10,cat:"MA"},
     {id:"wilder",n:"Wilder MA 14",c:"#6a1b9a",on:0,k:"wilder",p:14,cat:"MA"},
@@ -203,7 +203,7 @@
     {id:"rvi",n:"RVI 10",on:0,cat:"Momentum"},
     {id:"cmo",n:"CMO 14",on:0,cat:"Momentum"},
     {id:"mass",n:"Mass Index",on:0,cat:"Volatility"},
-    {id:"copp",n:"Coppock",on:0,cat:"Momentum"},
+    {id:"copp",n:"Coppock (bars)",on:0,cat:"Momentum"},
     {id:"cvd",n:"CVD (est.)",on:0,cat:"Volume"},
     {id:"rvol",n:"RVOL 20",on:0,cat:"Volume",p:20,c:"#2962ff"},
     {id:"voldd",n:"Relative Volume",on:0,cat:"Volume",p:50,mult:2,c:"#787b86",c2:"#2962ff",c3:"#ff6d00"},
@@ -231,8 +231,8 @@
     {id:"rngpos",n:"Range Position",on:0,cat:"Stats",p:252,ob:80,os:20},
     {id:"htrsi",n:"Weekly RSI",on:0,cat:"Momentum",p:14,ob:70,os:30,c:"#2962ff"},
     {id:"etfflow",n:"ETF Flow $",on:0,cat:"Flow",c:"#2962ff"},
-    {id:"tra",n:"Total return (100)",on:0,cat:"Stats",c:"#f0b429"},
-    {id:"gseas",n:"Seasonality vs avg",on:0,cat:"Stats",c:"#26c6da"},
+    {id:"tra",n:"Total return with dividends (100)",on:0,cat:"Stats",c:"#f0b429"},
+    {id:"gseas",n:"This year against the usual year",on:0,cat:"Stats",c:"#26c6da"},
     {id:"ratio",n:"Ratio vs SPY",on:0,cat:"Stats",c:"#2962ff"},
     {id:"adrpct",n:"ADR used %",on:0,cat:"Volatility",p:20,ob:100,os:50,c:"#089981"},
     {id:"erevs",n:"Reversal score",on:0,cat:"Reversal",ob:3,c:"#f0b429"},
@@ -297,6 +297,12 @@
     {id:"xqqe",n:"QQE",on:0,cat:"Reversal",k:"revx",c:"#42a5f5"},
     {id:"xlag",n:"Laguerre RSI",on:0,cat:"Reversal",k:"revx",c:"#ff7043"},
     /* 2026-12-28 S&P 500 market breadth since 1998 (jh-chart-breadth.js, loaded on first use): members of each day, from the Sharadar history */
+    /* 2027-01-01 indicator review: five that held up in both halves since 1996 for volatility or for falls (jh-chart-more.js, loaded on first use) */
+    {id:"xstr",n:"Distance from the 200-day, with its own past",on:0,cat:"Risk",k:"more",c:"#4fc3f7"},
+    {id:"xsmi",n:"Stochastic Momentum Index (SMI)",on:0,cat:"Momentum",k:"more",c:"#ab47bc"},
+    {id:"xrvix",n:"Relative Volatility Index (Dorsey)",on:0,cat:"Volatility",k:"more",c:"#26c6da"},
+    {id:"xyz",n:"Yang-Zhang volatility (nights, days, ranges)",on:0,cat:"Volatility",k:"more",c:"#ffb300"},
+    {id:"xcta",n:"Trend funds' signal (CTA)",on:0,cat:"Trend",k:"more",c:"#26a69a"},
     {id:"xbmco",n:"McClellan oscillator (S&P 500 breadth)",on:0,cat:"Breadth",k:"brd",c:"#26a69a"},
     {id:"xbp200",n:"% of S&P 500 above 200-day",on:0,cat:"Breadth",k:"brd",c:"#4fc3f7"},
     {id:"xbp50",n:"% of S&P 500 above 50-day",on:0,cat:"Breadth",k:"brd",c:"#ab47bc"},
@@ -416,6 +422,10 @@
     {id:"spmove",n:"Swings in Treasury bonds (MOVE)",on:0,cat:"S&P 500",k:"spxb",c:"#f0b429"},
     {id:"vsspx",n:"vs S&P 500",on:0,cat:"Stats",c:"#2962ff",h:136}
   ];
+  /* 2027-01-01: the settings offered a length for every study and most drawings never read it. These are the lengths each one starts with; src = open, hl2, hlc3 instead of the close. */
+  (function(){ var L={kc:20,dc:20,env:20,st:10,zz:5,ce:22,adr:20,stoch:14,stochrsi:14,cci:20,willr:14,mfi:14,cmf:20,atr:14,mom:10,roc:12,aroon:25,trix:15,force:13,dpo:20,vortex:14,eld:13,fisher:10,rvi:10,cmo:14,mass:25,bop:14};
+    INDS.concat(OSC).forEach(function(i){ if(i.p==null&&L[i.id]) i.p=L[i.id]; i.p0=i.p; }); })();
+  function fromSrc(d,src){ if(!src||src==="close"||!d) return d; return d.map(function(b){ var v=src==="open"?b.open:src==="hl2"?(b.high+b.low)/2:src==="hlc3"?(b.high+b.low+b.close)/3:b.close; return {time:b.time,open:b.open,high:b.high,low:b.low,close:v,volume:b.volume}; }); }
   var cqOscCache={};
   function ensureCqOsc(){
     if(!window.JHChartCatalog || typeof window.JHChartCatalog.cqOscSpecs!=="function") return;
@@ -432,9 +442,32 @@
     if(!row||row==="pending") return [];
     return row;
   }
+  /* big numbers on a window's axis in T, B, M or K: written out (1,698,954,390,000.00) they made the axis so wide that the newest bars stood 40 pixels left of the same day on the price chart */
+  function shortNumber(v){ var a=Math.abs(v), k=a>=1e12?[1e12,"T"]:a>=1e9?[1e9,"B"]:a>=1e6?[1e6,"M"]:a>=1e3?[1e3,"K"]:null; if(!k) return a>=100||a===0?v.toFixed(0):v.toFixed(2); a=v/k[0]; return a.toFixed(Math.abs(a)>=100?1:2)+k[1]; }
+  function shortNumbers(list,pts){
+    var top=0; (pts||[]).forEach(function(p){ var a=p&&Math.abs(p.value); if(a>top) top=a; }); if(!(top>=1e5)) return;
+    list.forEach(function(s){ try{ s.applyOptions({priceFormat:{type:"custom",minMove:1,formatter:shortNumber}}); }catch(e){} });
+  }
+  /* a daily measure put on the bars of the chart (the windows slide with the price chart by bar number, so a line that started years earlier or had weekends ran months behind it): the
+     reading of the bar's own day, of its last day on weekly and longer bars, of the day before on intraday ones; nothing when the newest reading is over ten days older */
+  function onBars(p,d){
+    var o=[], k=0, v=null, at=0, i, day=function(t){ return Math.floor(t/86400); }, gaps=d.slice(-40).map(function(b,i,a){ return i?b.time-a[i-1].time:0; }).sort(function(a,b){ return a-b; }), gap=gaps[Math.floor(gaps.length/2)]||86400;
+    for(i=0;i<d.length;i++){
+      var to=gap<72000?day(d[i].time)-1:gap<5*86400?day(d[i].time):(i+1<d.length?day(d[i+1].time):day(d[i].time+gap))-1;
+      while(k<p.length&&day(p[k].time)<=to){ v=p[k].value; at=day(p[k].time); k++; }
+      if(v!=null&&to-at<=10) o.push({time:d[i].time,value:v});
+    }
+    return o;
+  }
   function loadCqOsc(key){
     if(!key||cqOscCache[key]) return;
     cqOscCache[key]="pending";
+    /* 2027-01-01: CryptoQuant stopped answering in November. The same measure comes from Coin Metrics' free data where there is one (jh-chart-more.js); the old history stays for the rest */
+    needMore().then(function(M){ return M&&M.onchain?M.onchain(key):null; }).catch(function(){ return null; }).then(function(r){ if(!r||!r.pts||!r.pts.length) return loadCqOld(key); cqOscCache[key]=r.pts; cqOscCache[key].what=r.what; cqOscCache[key].from=r.from; if(lastBars.length) paint(lastBars); });
+  }
+  var morePromise=null;
+  function needMore(){ if(window.JHMore) return Promise.resolve(window.JHMore); if(!morePromise) morePromise=new Promise(function(ok){ var s=document.createElement("script"); s.src="/jh-chart-more.js?v=1"; s.onload=function(){ ok(window.JHMore||null); }; s.onerror=function(){ morePromise=null; ok(null); }; document.head.appendChild(s); }); return morePromise; }
+  function loadCqOld(key){
     var p=(window.JHChartCatalog && typeof window.JHChartCatalog.klines==="function")
       ? window.JHChartCatalog.klines("CQ:"+key)
       : Promise.resolve(null);
@@ -1106,9 +1139,10 @@
   function hull(d,n){ var n2=Math.max(1,Math.round(n/2)), ns=Math.max(1,Math.round(Math.sqrt(n))); var e1=wma(d,n2), e2=wma(d,n), map={},i; for(i=0;i<e2.length;i++) map[e2[i].time]=e2[i].value; var raw=[]; for(i=0;i<e1.length;i++) if(map[e1[i].time]!=null) raw.push({time:e1[i].time,close:2*e1[i].value-map[e1[i].time]}); return wma(raw,ns); }
   function vwma(d,n){
     if(!completeVolumes(d))return []; var o=[],i,j; for(i=0;i<d.length;i++){ if(i+1<n)continue; var pv=0,vv=0; for(j=i-n+1;j<=i;j++){ pv+=d[j].close*d[j].volume; vv+=d[j].volume; } if(vv)o.push({time:d[i].time,value:pv/vv}); } return o; }
-  function vwap(d){
-    if(!completeVolumes(d))return []; var o=[],pv=0,vv=0,i; for(i=0;i<d.length;i++){ var tp=(d[i].high+d[i].low+d[i].close)/3; pv+=tp*d[i].volume; vv+=d[i].volume; if(vv)o.push({time:d[i].time,value:pv/vv}); } return o; }
-  function twap(d){ var o=[],s=0,i; for(i=0;i<d.length;i++){ s+=(d[i].high+d[i].low+d[i].close)/3; o.push({time:d[i].time,value:s/(i+1)}); } return o; }
+  /* VWAP, its bands and TWAP start again where a trader would start them: each day on minute and hour charts, each January on daily charts; weeks and longer run from the first bar */
+  function anchorOf(d){ return dayBars(d)?(barGap(d)<6*86400?"year":"all"):"day"; }
+  function vwap(d){ return periodVwap(d, anchorOf(d)); }
+  function twap(d){ var o=[],s=0,c=0,i,a=anchorOf(d),dl=dayBars(d),key=null; for(i=0;i<d.length;i++){ var k=periodKey(d[i].time,a,dl); if(k!==key){ key=k; s=0; c=0; } s+=(d[i].high+d[i].low+d[i].close)/3; c++; o.push({time:d[i].time,value:s/c}); } return o; }
   function cvd(d){
     if(!completeVolumes(d))return []; var o=[],v=0,i; for(i=0;i<d.length;i++){ var hl=d[i].high-d[i].low; var buy=hl? ((d[i].close-d[i].low)/hl)*d[i].volume : d[i].volume*0.5; v+= buy-(d[i].volume-buy); o.push({time:d[i].time,value:v}); } return o; }
   function rvolSeries(d,n){
@@ -1121,7 +1155,30 @@
     }
     return out;
   }
-  function atr(d,n){ var o=[],tr=[],i; for(i=0;i<d.length;i++){ var prev=i?d[i-1].close:d[i].close; tr.push(Math.max(d[i].high-d[i].low, Math.abs(d[i].high-prev), Math.abs(d[i].low-prev))); } var s=0; for(i=0;i<tr.length;i++){ s+=tr[i]; if(i>=n)s-=tr[i-n]; if(i>=n-1)o.push({time:d[i].time,value:s/n}); } return o; }
+  /* 2027-01-01 indicator review (Khalid: "review all the indicators and see if you can improve any"): each formula below was held against
+     its author's rule and TA-Lib on real bars (tests/chart-indicator-math.test.js). Bars of a day or longer keep their own UTC date. */
+  function barGap(d){ var g=[],i,n=(d||[]).length; for(i=Math.max(1,n-60);i<n;i++) g.push(d[i].time-d[i-1].time); g.sort(function(a,b){return a-b;}); return g.length?g[g.length>>1]:86400; }
+  function dayBars(d){ return barGap(d)>=20*3600; }
+  function barsPerYear(d){
+    var g=barGap(d), n=(d||[]).length, i, w=0, c=0, yrs;
+    if(g>=80*86400) return 4; if(g>=25*86400) return 12; if(g>=6*86400) return 52;
+    if(g>=20*3600){ for(i=Math.max(0,n-60);i<n;i++){ c++; if(new Date(d[i].time*1000).getUTCDay()%6===0) w++; } return w>c/7?365:252; }
+    i=Math.max(0,n-5001); yrs=n>1?(d[n-1].time-d[i].time)/31557600:0;
+    return yrs>0.02?(n-1-i)/yrs:252*23400/Math.max(1,g);
+  }
+  function nextTimes(d,k){
+    var g=barGap(d), t=d[d.length-1].time, o=[], five=g>=20*3600&&g<6*86400&&barsPerYear(d)===252, x;
+    while(o.length<k){
+      if(g>=25*86400){ x=new Date(t*1000); x.setUTCDate(1); x.setUTCMonth(x.getUTCMonth()+(g>=80*86400?3:1)); t=Math.floor(x.getTime()/1000); }
+      else { t+=g; if(five) while(new Date(t*1000).getUTCDay()%6===0) t+=86400; }
+      o.push(t);
+    }
+    return o;
+  }
+  function wilderOf(a,n){ var o=new Array(a.length), s=0, i; for(i=0;i<a.length;i++){ if(i<n){ s+=a[i]; o[i]=i===n-1?(s/=n):null; } else o[i]=s=(s*(n-1)+a[i])/n; } return o; }
+  function trOf(d){ return d.map(function(b,i){ var p=i?d[i-1].close:b.close; return Math.max(b.high-b.low, Math.abs(b.high-p), Math.abs(b.low-p)); }); }
+  function asClose(a){ return a.map(function(p){ return {time:p.time,close:p.value}; }); }
+  function atr(d,n){ var w=wilderOf(trOf(d),n), o=[], i; for(i=n-1;i<d.length;i++) o.push({time:d[i].time,value:w[i]}); return o; }
   function rsi(d,n){ var o=[],g=0,l=0,i; for(i=1;i<d.length;i++){ var ch=d[i].close-d[i-1].close, gv=Math.max(ch,0), lv=Math.max(-ch,0); if(i<=n){ g+=gv; l+=lv; if(i===n){ g/=n; l/=n; o.push({time:d[i].time,value:l?100-100/(1+g/l):100}); } } else { g=(g*(n-1)+gv)/n; l=(l*(n-1)+lv)/n; o.push({time:d[i].time,value:l?100-100/(1+g/l):100}); } } return o; }
   function macd(d,fast,slow,sig){
     fast=fast||12; slow=slow||26; sig=sig||9;
@@ -1135,31 +1192,49 @@
     return hist;
   }
   function stoch(d,n,k,dper){ k=k||3; var kv=[],i,j; for(i=0;i<d.length;i++){ if(i+1<n) continue; var hi=-1e99,lo=1e99; for(j=i-n+1;j<=i;j++){ if(d[j].high>hi)hi=d[j].high; if(d[j].low<lo)lo=d[j].low; } kv.push({time:d[i].time,value:hi===lo?50:((d[i].close-lo)/(hi-lo))*100}); } return sma(kv.map(function(p){return {time:p.time,close:p.value};}),k); }
-  function stochRsi(d){ var r=rsi(d,14); return stoch(r.map(function(p){return {time:p.time,high:p.value,low:p.value,close:p.value};}),14,3); }
+  function stochRsi(d,n){ n=n||14; var r=rsi(d,n); return stoch(r.map(function(p){return {time:p.time,high:p.value,low:p.value,close:p.value};}),n,3); }
   function heikin(d){ var o=[],i; for(i=0;i<d.length;i++){ var b=d[i], hc=(b.open+b.high+b.low+b.close)/4, ho=i? (o[i-1].open+o[i-1].close)/2 : (b.open+b.close)/2; o.push({time:b.time,open:ho,high:Math.max(b.high,ho,hc),low:Math.min(b.low,ho,hc),close:hc,volume:b.volume}); } return o; }
-  function supertrend(d,n,m){ n=n||10; m=m||3; var a=atr(d,n), o=[],i,map={}; for(i=0;i<a.length;i++) map[a[i].time]=a[i].value; var up=0,dn=0,dir=1; for(i=0;i<d.length;i++){ var at=map[d[i].time]; if(at==null) continue; var mid=(d[i].high+d[i].low)/2, bu=mid+m*at, bd=mid-m*at; if(i){ if(bd>up) up=bd; else if(d[i-1].close<up) up=bd; if(bu<dn) dn=bu; else if(d[i-1].close>dn) dn=bu; } else { up=bd; dn=bu; } if(d[i].close>dn) dir=1; else if(d[i].close<up) dir=-1; o.push({time:d[i].time,value:dir>0?up:dn}); } return o; }
+  function supertrend(d,n,m){ n=n||10; m=m||3; var a=atr(d,n), o=[],i,map={}; for(i=0;i<a.length;i++) map[a[i].time]=a[i].value; var up=null,dn=null,dir=1; for(i=0;i<d.length;i++){ var at=map[d[i].time]; if(at==null) continue; var mid=(d[i].high+d[i].low)/2, bu=mid+m*at, bd=mid-m*at, pc=i?d[i-1].close:d[i].close; up=up==null||bd>up||pc<up?bd:up; dn=dn==null||bu<dn||pc>dn?bu:dn; if(d[i].close>dn) dir=1; else if(d[i].close<up) dir=-1; o.push({time:d[i].time,value:dir>0?up:dn,dir:dir,color:dir>0?UP:DN}); } return o; }
   function ichimoku(d){
-    function mid(len,i){ var hi=-1e99,lo=1e99,j; for(j=Math.max(0,i-len+1);j<=i;j++){ if(d[j].high>hi)hi=d[j].high; if(d[j].low<lo)lo=d[j].low; } return (hi+lo)/2; }
-    var conv=[],base=[],spanA=[],spanB=[],chikou=[],i;
-    var step=(!d||d.length<2)?86400:Math.max(1, d[d.length-1].time-d[d.length-2].time);
-    for(i=0;i<d.length;i++){
-      var c=mid(9,i), b=mid(26,i);
-      conv.push({time:d[i].time,value:c});
-      base.push({time:d[i].time,value:b});
-      spanA.push({time:d[i].time+26*step,value:(c+b)/2});
-      spanB.push({time:d[i].time+26*step,value:mid(52,i)});
-      if(i>=26) chikou.push({time:d[i-26].time,value:d[i].close});
+    function mid(len,i){ if(i<len-1) return null; var hi=-1e99,lo=1e99,j; for(j=i-len+1;j<=i;j++){ if(d[j].high>hi)hi=d[j].high; if(d[j].low<lo)lo=d[j].low; } return (hi+lo)/2; }
+    var conv=[],base=[],spanA=[],spanB=[],chikou=[],i, off=25, nx=d&&d.length?nextTimes(d,off):[];
+    for(i=0;i<(d||[]).length;i++){
+      var c=mid(9,i), b=mid(26,i), q=mid(52,i), t=i+off<d.length?d[i+off].time:nx[i+off-d.length];
+      if(c!=null) conv.push({time:d[i].time,value:c});
+      if(b!=null){ base.push({time:d[i].time,value:b}); spanA.push({time:t,value:(c+b)/2}); }
+      if(q!=null) spanB.push({time:t,value:q});
+      if(i>=off) chikou.push({time:d[i-off].time,value:d[i].close});
     }
     return {conv:conv,base:base,spanA:spanA,spanB:spanB,chikou:chikou};
   }
-  function sar(d,af0,afm){ af0=af0||0.02; afm=afm||0.2; if(d.length<3) return []; var o=[], up=d[1].close>=d[0].close, ep=up?d[1].high:d[1].low, af=af0, s=up?d[0].low:d[0].high, i; o.push({time:d[0].time,value:s}); for(i=1;i<d.length;i++){ s=s+af*(ep-s); if(up){ if(d[i].low<s){ up=false; s=ep; ep=d[i].low; af=af0; } else { if(d[i].high>ep){ ep=d[i].high; af=Math.min(afm,af+af0); } } } else { if(d[i].high>s){ up=true; s=ep; ep=d[i].high; af=af0; } else { if(d[i].low<ep){ ep=d[i].low; af=Math.min(afm,af+af0); } } } o.push({time:d[i].time,value:s}); } return o; }
+  function sar(d,af0,afm){ af0=af0||0.02; afm=afm||0.2; if(d.length<3) return []; var o=[], up=d[1].close>=d[0].close, ep=up?d[1].high:d[1].low, af=af0, s=up?d[0].low:d[0].high, i; o.push({time:d[0].time,value:s}); for(i=1;i<d.length;i++){ s=s+af*(ep-s); s=up?Math.min(s,d[i-1].low,d[Math.max(0,i-2)].low):Math.max(s,d[i-1].high,d[Math.max(0,i-2)].high); if(up){ if(d[i].low<s){ up=false; s=Math.max(ep,d[i].high); ep=d[i].low; af=af0; } else { if(d[i].high>ep){ ep=d[i].high; af=Math.min(afm,af+af0); } } } else { if(d[i].high>s){ up=true; s=Math.min(ep,d[i].low); ep=d[i].high; af=af0; } else { if(d[i].low<ep){ ep=d[i].low; af=Math.min(afm,af+af0); } } } o.push({time:d[i].time,value:s}); } return o; }
   function bbands(d,n,k){ n=n||20; k=k||2; var m=sma(d,n), up=[],dn=[],i,j; for(i=n-1;i<d.length;i++){ var ss=0, mv=m[i-(n-1)].value; for(j=0;j<n;j++){ var dv=d[i-j].close-mv; ss+=dv*dv; } var sd=Math.sqrt(ss/n); up.push({time:d[i].time,value:mv+k*sd}); dn.push({time:d[i].time,value:mv-k*sd}); } return {m:m,up:up,dn:dn}; }
   function keltner(d,n){ n=n||20; var m=ema(d,n), a=atr(d,n), map={},i,up=[],dn=[]; for(i=0;i<a.length;i++) map[a[i].time]=a[i].value; for(i=0;i<m.length;i++){ var at=map[m[i].time]; if(at==null) continue; up.push({time:m[i].time,value:m[i].value+2*at}); dn.push({time:m[i].time,value:m[i].value-2*at}); } return {m:m,up:up,dn:dn}; }
   function donchian(d,n){ n=n||20; var up=[],dn=[],mid=[],i,j; for(i=0;i<d.length;i++){ if(i+1<n) continue; var hi=-1e99,lo=1e99; for(j=i-n+1;j<=i;j++){ if(d[j].high>hi)hi=d[j].high; if(d[j].low<lo)lo=d[j].low; } up.push({time:d[i].time,value:hi}); dn.push({time:d[i].time,value:lo}); mid.push({time:d[i].time,value:(hi+lo)/2}); } return {m:mid,up:up,dn:dn}; }
   function envelope(d,n,pct){ n=n||20; pct=pct||0.025; var m=sma(d,n), up=[],dn=[],i; for(i=0;i<m.length;i++){ up.push({time:m[i].time,value:m[i].value*(1+pct)}); dn.push({time:m[i].time,value:m[i].value*(1-pct)}); } return {m:m,up:up,dn:dn}; }
-  function pivots(d){ if(d.length<2) return []; var b=d[d.length-2], pp=(b.high+b.low+b.close)/3, r1=2*pp-b.low, s1=2*pp-b.high, r2=pp+(b.high-b.low), s2=pp-(b.high-b.low); var t=d[d.length-1].time; return {pp:{time:t,value:pp},r1:{time:t,value:r1},s1:{time:t,value:s1},r2:{time:t,value:r2},s2:{time:t,value:s2}}; }
-  function alligator(d){ function smma(arr,n){ return ema(arr,n); } function med(shift,n){ var o=[],i; for(i=0;i<d.length;i++){ var j=i-shift; if(j<0) continue; o.push({time:d[i].time,close:(d[j].high+d[j].low)/2}); } return sma(o,n); } return {jaw:med(8,13),teeth:med(5,8),lips:med(3,5)}; }
-  function zigzag(d,pct){ pct=pct||0.05; var o=[], last=d[0], dir=0, i; o.push({time:d[0].time,value:d[0].close}); for(i=1;i<d.length;i++){ var ch=(d[i].close-last.close)/last.close; if(dir>=0 && ch<=-pct){ o.push({time:d[i].time,value:d[i].close}); last=d[i]; dir=-1; } else if(dir<=0 && ch>=pct){ o.push({time:d[i].time,value:d[i].close}); last=d[i]; dir=1; } } o.push({time:d[d.length-1].time,value:d[d.length-1].close}); return o; }
+  /* the day, week or month just finished: on minute and hour charts the day before, not the bar before */
+  function lastSession(d){
+    var n=d.length, last=d[n-1], i, k, kp=null, o=null, op=last.open;
+    if(dayBars(d)) return {b:d[n-2],open:last.open};
+    k=periodKey(last.time,"day");
+    for(i=n-1;i>=0;i--){ var q=periodKey(d[i].time,"day"); if(q===k){ op=d[i].open; continue; } if(kp==null){ kp=q; o={high:d[i].high,low:d[i].low,close:d[i].close,open:d[i].open}; } if(q!==kp) break; o.high=Math.max(o.high,d[i].high); o.low=Math.min(o.low,d[i].low); o.open=d[i].open; }
+    return {b:o,open:op};
+  }
+  function pivots(d){ if(d.length<2) return []; var b=lastSession(d).b; if(!b) return []; var pp=(b.high+b.low+b.close)/3, r1=2*pp-b.low, s1=2*pp-b.high, r2=pp+(b.high-b.low), s2=pp-(b.high-b.low); var t=d[d.length-1].time; return {pp:{time:t,value:pp},r1:{time:t,value:r1},s1:{time:t,value:s1},r2:{time:t,value:r2},s2:{time:t,value:s2}}; }
+  function alligator(d){ var mid=d.map(function(b){ return (b.high+b.low)/2; }); function smma(n,shift){ var w=wilderOf(mid,n), o=[], i; for(i=n-1+shift;i<d.length;i++) o.push({time:d[i].time,value:w[i-shift]}); return o; } return {jaw:smma(13,8),teeth:smma(8,5),lips:smma(5,3)}; }
+  function zigzag(d,pct){ /* turns stand on the real high or low; a turn is certain only once price has moved pct back from it, so the last leg can still move */
+    pct=pct||0.05; var o=[], n=(d||[]).length, dir=0, hi=0, lo=0, i; if(!n) return o;
+    function put(i,v){ if(o.length&&o[o.length-1].time===d[i].time) return; o.push({time:d[i].time,value:v}); }
+    for(i=1;i<n;i++){
+      if(dir>=0&&d[i].high>=d[hi].high) hi=i;
+      if(dir<=0&&d[i].low<=d[lo].low) lo=i;
+      if(dir>=0&&hi<i&&d[i].low<=d[hi].high*(1-pct)){ if(!o.length&&lo<hi) put(lo,d[lo].low); put(hi,d[hi].high); dir=-1; lo=i; }
+      else if(dir<=0&&lo<i&&d[i].high>=d[lo].low*(1+pct)){ if(!o.length&&hi<lo) put(hi,d[hi].high); put(lo,d[lo].low); dir=1; hi=i; }
+    }
+    if(dir>0) put(hi,d[hi].high); else if(dir<0) put(lo,d[lo].low); else put(0,d[0].close);
+    put(n-1,d[n-1].close);
+    return o;
+  }
   function linreg(d,n){ n=n||20; var o=[],i,j; for(i=0;i<d.length;i++){ if(i+1<n) continue; var sx=0,sy=0,sxy=0,sx2=0; for(j=0;j<n;j++){ sx+=j; sy+=d[i-n+1+j].close; sxy+=j*d[i-n+1+j].close; sx2+=j*j; } var den=n*sx2-sx*sx, sl=den?(n*sxy-sx*sy)/den:0, ic=(sy-sl*sx)/n; o.push({time:d[i].time,value:ic+sl*(n-1)}); } return o; }
   function cci(d,n){ n=n||20; var tp=d.map(function(b){return {time:b.time,close:(b.high+b.low+b.close)/3};}), m=sma(tp,n), o=[],i,j,map={}; for(i=0;i<m.length;i++) map[m[i].time]=m[i].value; for(i=n-1;i<d.length;i++){ var mean=map[d[i].time], md=0; for(j=0;j<n;j++) md+=Math.abs(tp[i-n+1+j].close-mean); md/=n; o.push({time:d[i].time,value:md? (tp[i].close-mean)/(0.015*md):0}); } return o; }
   function willr(d,n){ n=n||14; var o=[],i,j; for(i=0;i<d.length;i++){ if(i+1<n) continue; var hi=-1e99,lo=1e99; for(j=i-n+1;j<=i;j++){ if(d[j].high>hi)hi=d[j].high; if(d[j].low<lo)lo=d[j].low; } o.push({time:d[i].time,value:hi===lo?0: -100*(hi-d[i].close)/(hi-lo)}); } return o; }
@@ -1190,12 +1265,12 @@
     if(!completeVolumes(d))return []; var o=[],v=0,i; for(i=0;i<d.length;i++){ var hl=d[i].high-d[i].low; v+= hl? ((d[i].close-d[i].low)-(d[i].high-d[i].close))/hl*d[i].volume : 0; o.push({time:d[i].time,value:v}); } return o; }
   function cmf(d,n){
     if(!completeVolumes(d))return []; n=n||20; var o=[],i,j; for(i=0;i<d.length;i++){ if(i+1<n) continue; var mf=0,vol=0; for(j=i-n+1;j<=i;j++){ var hl=d[j].high-d[j].low; mf+= hl? ((d[j].close-d[j].low)-(d[j].high-d[j].close))/hl*d[j].volume : 0; vol+=d[j].volume; } o.push({time:d[i].time,value:vol?mf/vol:0}); } return o; }
-  function adx(d,n){ n=n||14; var tr=[],pdm=[],mdm=[],i; for(i=1;i<d.length;i++){ var up=d[i].high-d[i-1].high, dn=d[i-1].low-d[i].low; pdm.push(up>dn&&up>0?up:0); mdm.push(dn>up&&dn>0?dn:0); tr.push(Math.max(d[i].high-d[i].low, Math.abs(d[i].high-d[i-1].close), Math.abs(d[i].low-d[i-1].close))); } function wild(a,n){ var o=[],s=0,i; for(i=0;i<a.length;i++){ if(i<n){ s+=a[i]; if(i===n-1) o.push(s/n); } else { s=s-(s/n)+a[i]; o.push(s); } } return o; } var str=wild(tr,n), sp=wild(pdm,n), sm=wild(mdm,n), dx=[],o=[]; for(i=0;i<str.length;i++){ var pdi=str[i]?100*sp[i]/str[i]:0, mdi=str[i]?100*sm[i]/str[i]:0, sum=pdi+mdi; dx.push(sum?100*Math.abs(pdi-mdi)/sum:0); } var ad=wild(dx,n); for(i=0;i<ad.length;i++) o.push({time:d[i+n*2-1]&&d[i+n*2-1].time || d[d.length-1].time, value:ad[i]}); return o.filter(function(p){return p.time;}); }
+  function adx(d,n){ return dmi(d,n).map(function(p){ return {time:p.time,value:p.adx}; }); }
   function ao(d){ var mid=d.map(function(b){return {time:b.time,close:(b.high+b.low)/2};}); var f=sma(mid,5), s=sma(mid,34), map={},i,o=[]; for(i=0;i<s.length;i++) map[s[i].time]=s[i].value; for(i=0;i<f.length;i++) if(map[f[i].time]!=null) o.push({time:f[i].time,value:f[i].value-map[f[i].time]}); return o; }
   function mom(d,n){ n=n||10; var o=[],i; for(i=n;i<d.length;i++) o.push({time:d[i].time,value:d[i].close-d[i-n].close}); return o; }
   function roc(d,n){ n=n||12; var o=[],i; for(i=n;i<d.length;i++) if(d[i-n].close) o.push({time:d[i].time,value:(d[i].close/d[i-n].close-1)*100}); return o; }
-  function aroon(d,n){ n=n||25; var up=[],i,j; for(i=0;i<d.length;i++){ if(i+1<n) continue; var hi=-1e99,lo=1e99,ih=i,il=i; for(j=i-n+1;j<=i;j++){ if(d[j].high>=hi){hi=d[j].high;ih=j;} if(d[j].low<=lo){lo=d[j].low;il=j;} } up.push({time:d[i].time,value:100*(n-(i-ih))/n}); } return up; }
-  function uo(d){ function avg(bp,tr,n){ var s1=0,s2=0,i; for(i=d.length-n;i<d.length;i++){ if(i<1) continue; s1+=bp[i]; s2+=tr[i]; } return s2?s1/s2:0; } var bp=[],tr=[],i; bp[0]=0; tr[0]=d[0].high-d[0].low; for(i=1;i<d.length;i++){ var mn=Math.min(d[i].low,d[i-1].close); bp.push(d[i].close-mn); tr.push(Math.max(d[i].high,d[i-1].close)-mn); } var o=[],i2; for(i2=28;i2<d.length;i2++){ var slice=d.slice(0,i2+1), b=bp.slice(0,i2+1), t=tr.slice(0,i2+1); var a7=avg(b,t,7), a14=avg(b,t,14), a28=avg(b,t,28); o.push({time:d[i2].time,value:100*(4*a7+2*a14+a28)/7}); } return o; }
+  function aroon(d,n){ return aroonFull(d,n).up; }
+  function uo(d){ var bp=[0],tr=[0],i,o=[],k=[7,14,28],s=[[0,0],[0,0],[0,0]]; for(i=1;i<d.length;i++){ var mn=Math.min(d[i].low,d[i-1].close); bp.push(d[i].close-mn); tr.push(Math.max(d[i].high,d[i-1].close)-mn); k.forEach(function(n,j){ s[j][0]+=bp[i]; s[j][1]+=tr[i]; if(i>n){ s[j][0]-=bp[i-n]; s[j][1]-=tr[i-n]; } }); if(i>=28){ var r=s.map(function(x){ return x[1]>0?x[0]/x[1]:0; }); o.push({time:d[i].time,value:100*(4*r[0]+2*r[1]+r[2])/7}); } } return o; }
   function trix(d,n){ n=n||15; var e1=ema(d,n), e2=ema(e1.map(function(p){return {time:p.time,close:p.value};}),n), e3=ema(e2.map(function(p){return {time:p.time,close:p.value};}),n), o=[],i; for(i=1;i<e3.length;i++) if(e3[i-1].value) o.push({time:e3[i].time,value:(e3[i].value-e3[i-1].value)/e3[i-1].value*100}); return o; }
   function chaikin(d){ var ad=adline(d); var e3=ema(ad.map(function(p){return {time:p.time,close:p.value};}),3), e10=ema(ad.map(function(p){return {time:p.time,close:p.value};}),10), map={},i,o=[]; for(i=0;i<e10.length;i++) map[e10[i].time]=e10[i].value; for(i=0;i<e3.length;i++) if(map[e3[i].time]!=null) o.push({time:e3[i].time,value:e3[i].value-map[e3[i].time]}); return o; }
   function force(d,n){
@@ -1205,8 +1280,8 @@
   function dpo(d,n){ n=n||20; var m=sma(d,n), shift=Math.floor(n/2)+1, o=[],i; for(i=0;i<m.length;i++){ var idx=i+(n-1)-shift; if(idx>=0 && idx<d.length) o.push({time:d[idx].time,value:d[idx].close-m[i].value}); } return o; }
   function dema(d,n){ var e1=ema(d,n), e2=ema(e1.map(function(p){return {time:p.time,close:p.value};}),n), map={},i,o=[]; for(i=0;i<e2.length;i++) map[e2[i].time]=e2[i].value; for(i=0;i<e1.length;i++) if(map[e1[i].time]!=null) o.push({time:e1[i].time,value:2*e1[i].value-map[e1[i].time]}); return o; }
   function tema(d,n){ var e1=ema(d,n), e2=ema(e1.map(function(p){return {time:p.time,close:p.value};}),n), e3=ema(e2.map(function(p){return {time:p.time,close:p.value};}),n), m2={},m3={},i,o=[]; for(i=0;i<e2.length;i++) m2[e2[i].time]=e2[i].value; for(i=0;i<e3.length;i++) m3[e3[i].time]=e3[i].value; for(i=0;i<e1.length;i++) if(m2[e1[i].time]!=null&&m3[e1[i].time]!=null) o.push({time:e1[i].time,value:3*e1[i].value-3*m2[e1[i].time]+m3[e1[i].time]}); return o; }
-  function t3ma(d,n){ return ema(ema(ema(d,n).map(function(p){return {time:p.time,close:p.value};}),n).map(function(p){return {time:p.time,close:p.value};}),n); }
-  function mcginley(d,n){ n=n||14; if(!d.length) return []; var o=[], md=d[0].close, i; for(i=0;i<d.length;i++){ var k=n*Math.pow(md/Math.max(d[i].close,1e-12),4); md=md+(d[i].close-md)/Math.max(k,1); if(i>=n-1) o.push({time:d[i].time,value:md}); } return o; }
+  function t3ma(d,n,v){ v=v==null?0.7:v; var e=[ema(d,n)], k, m=[], i, o=[]; for(k=1;k<6;k++) e.push(ema(asClose(e[k-1]),n)); for(k=2;k<6;k++){ m[k]={}; for(i=0;i<e[k].length;i++) m[k][e[k][i].time]=e[k][i].value; } var c1=-v*v*v, c2=3*v*v+3*v*v*v, c3=-6*v*v-3*v-3*v*v*v, c4=1+3*v+v*v*v+3*v*v; for(i=0;i<e[5].length;i++){ var t=e[5][i].time; if(m[2][t]!=null&&m[3][t]!=null&&m[4][t]!=null) o.push({time:t,value:c1*m[5][t]+c2*m[4][t]+c3*m[3][t]+c4*m[2][t]}); } return o; }
+  function mcginley(d,n){ n=n||14; if(!d.length) return []; var o=[], md=d[0].close, i; for(i=0;i<d.length;i++){ var k=n*Math.pow(d[i].close/(md||1e-12),4); md=md+(d[i].close-md)/Math.max(k,1); if(i>=n-1) o.push({time:d[i].time,value:md}); } return o; }
   function fractals(d){ var up=[],dn=[],i; for(i=2;i<d.length-2;i++){ if(d[i].high>d[i-1].high&&d[i].high>d[i-2].high&&d[i].high>d[i+1].high&&d[i].high>d[i+2].high) up.push({time:d[i].time,value:d[i].high}); if(d[i].low<d[i-1].low&&d[i].low<d[i-2].low&&d[i].low<d[i+1].low&&d[i].low<d[i+2].low) dn.push({time:d[i].time,value:d[i].low}); } return {up:up,dn:dn}; }
   function squeeze(d,n,bbMult,kcMult){
     n=n||20; bbMult=bbMult||2; kcMult=kcMult||1.5;
@@ -1257,34 +1332,28 @@
     }
     return o;
   }
+  function bbTight(bw,n){ /* the 15th percentile of the last n widths, worked out with what was known on each bar */
+    var w=[], o=[], i, at=function(v){ var lo=0, hi=w.length; while(lo<hi){ var m=(lo+hi)>>1; if(w[m]<v) lo=m+1; else hi=m; } return lo; };
+    for(i=0;i<bw.length;i++){ w.splice(at(bw[i].value),0,bw[i].value); if(i>=n) w.splice(at(bw[i-n].value),1); o.push({time:bw[i].time,value:w[Math.floor((w.length-1)*0.15)]}); }
+    return o;
+  }
   function vortex(d,n){ n=n||14; var o=[],i,j; for(i=n;i<d.length;i++){ var vp=0,vm=0,tr=0; for(j=i-n+1;j<=i;j++){ vp+=Math.abs(d[j].high-d[j-1].low); vm+=Math.abs(d[j].low-d[j-1].high); tr+=Math.max(d[j].high-d[j].low, Math.abs(d[j].high-d[j-1].close), Math.abs(d[j].low-d[j-1].close)); } o.push({time:d[i].time,value:tr?vp/tr:0}); } return o; }
   function elder(d,n){ n=n||13; var e=ema(d,n), map={},i,o=[]; for(i=0;i<e.length;i++) map[e[i].time]=e[i].value; for(i=0;i<d.length;i++) if(map[d[i].time]!=null) o.push({time:d[i].time,value:d[i].high-map[d[i].time]}); return o; }
-  function kst(d){ function rc(n){ return roc(d,n); } function sm(arr,n){ return sma(arr.map(function(p){return {time:p.time,close:p.value};}),n); } var r1=sm(rc(10),10), r2=sm(rc(15),10), r3=sm(rc(20),10), r4=sm(rc(30),15), m={},i,o=[]; r2.forEach(function(p){m[p.time]=(m[p.time]||0)+p.value*2;}); r3.forEach(function(p){m[p.time]=(m[p.time]||0)+p.value*3;}); r4.forEach(function(p){m[p.time]=(m[p.time]||0)+p.value*4;}); for(i=0;i<r1.length;i++) if(m[r1[i].time]!=null) o.push({time:r1[i].time,value:r1[i].value+m[r1[i].time]}); return o; }
-  function fisher(d,n){ n=n||10; var o=[],i,j; for(i=0;i<d.length;i++){ if(i+1<n) continue; var hi=-1e99,lo=1e99; for(j=i-n+1;j<=i;j++){ if(d[j].high>hi)hi=d[j].high; if(d[j].low<lo)lo=d[j].low; } var v=hi===lo?0:2*((d[i].close-lo)/(hi-lo)-0.5); v=Math.max(-0.999,Math.min(0.999,v)); var prev=o.length?o[o.length-1].raw:0; var val=0.5*Math.log((1+v)/(1-v))+0.5*prev; o.push({time:d[i].time,value:val,raw:val}); } return o; }
-  function rvi(d,n){ n=n||10; var o=[],i,j; for(i=n;i<d.length;i++){ var num=0,den=0; for(j=0;j<n;j++){ num+=d[i-j].close-d[i-j].open; den+=d[i-j].high-d[i-j].low; } o.push({time:d[i].time,value:den?num/den:0}); } return o; }
+  function kst(d){ function sm(n,k){ var m={}; sma(asClose(roc(d,n)),k).forEach(function(p){ m[p.time]=p.value; }); return m; } var a=sm(10,10), b=sm(15,10), c=sm(20,10), e=sm(30,15), o=[]; d.forEach(function(x){ var t=x.time; if(a[t]!=null&&b[t]!=null&&c[t]!=null&&e[t]!=null) o.push({time:t,value:a[t]+2*b[t]+3*c[t]+4*e[t]}); }); return o; }
+  function fisher(d,n){ n=n||10; var o=[],i,j,v=0,f=0,mid=d.map(function(b){ return (b.high+b.low)/2; }); for(i=n-1;i<d.length;i++){ var hi=-1e99,lo=1e99; for(j=i-n+1;j<=i;j++){ if(mid[j]>hi)hi=mid[j]; if(mid[j]<lo)lo=mid[j]; } v=0.66*((hi>lo?(mid[i]-lo)/(hi-lo):0.5)-0.5)+0.67*v; v=Math.max(-0.999,Math.min(0.999,v)); f=0.5*Math.log((1+v)/(1-v))+0.5*f; o.push({time:d[i].time,value:f}); } return o; }
+  function rvi(d,n){ n=n||10; function sw(g){ return d.map(function(b,i){ return i<3?null:(g(d[i])+2*g(d[i-1])+2*g(d[i-2])+g(d[i-3]))/6; }); } var a=sw(function(b){ return b.close-b.open; }), h=sw(function(b){ return b.high-b.low; }), o=[], x=0, y=0, i; for(i=3;i<d.length;i++){ x+=a[i]; y+=h[i]; if(i>=n+3){ x-=a[i-n]; y-=h[i-n]; } if(i>=n+2) o.push({time:d[i].time,value:y>0?x/y:0}); } return o; }
+  function swmaOf(a){ var o=[], i; for(i=3;i<a.length;i++) o.push({time:a[i].time,value:(a[i].value+2*a[i-1].value+2*a[i-2].value+a[i-3].value)/6}); return o; }
   function cmo(d,n){ n=n||14; var o=[],i; for(i=n;i<d.length;i++){ var up=0,dn=0,j; for(j=0;j<n;j++){ var ch=d[i-j].close-d[i-j-1].close; if(ch>0) up+=ch; else dn-=ch; } o.push({time:d[i].time,value:(up+dn)?100*(up-dn)/(up+dn):0}); } return o; }
   function massIndex(d,n){ n=n||25; var hl=d.map(function(b){return {time:b.time,close:b.high-b.low};}); var e1=ema(hl,9), e2=ema(e1.map(function(p){return {time:p.time,close:p.value};}),9), ratio=[],i,map={}; for(i=0;i<e2.length;i++) map[e2[i].time]=e2[i].value; for(i=0;i<e1.length;i++) if(map[e1[i].time]) ratio.push({time:e1[i].time,value:e1[i].value/map[e1[i].time]}); var o=[],s=0; for(i=0;i<ratio.length;i++){ s+=ratio[i].value; if(i>=n) s-=ratio[i-n].value; if(i>=n-1) o.push({time:ratio[i].time,value:s}); } return o; }
   function coppock(d){ var r14=roc(d,14), r11=roc(d,11), map={},i,sum=[]; for(i=0;i<r11.length;i++) map[r11[i].time]=r11[i].value; for(i=0;i<r14.length;i++) if(map[r14[i].time]!=null) sum.push({time:r14[i].time,close:r14[i].value+map[r14[i].time]}); return wma(sum,10); }
-  function chandelier(d,n,m){ n=n||22; m=m||3; var a=atr(d,n), o=[],i,j,am={}; for(i=0;i<a.length;i++) am[a[i].time]=a[i].value; for(i=n;i<d.length;i++){ var hi=-1e99; for(j=i-n+1;j<=i;j++) if(d[j].high>hi) hi=d[j].high; var at=am[d[i].time]; if(at!=null) o.push({time:d[i].time,value:hi-m*at}); } return o; }
-  function vwapBands(d,n,k){
-    n=n||20; k=k||2;
-    var mid=vwap(d), mmap={}, i, j, up=[], dn=[];
-    mid.forEach(function(p){ mmap[p.time]=p.value; });
-    for(i=0;i<d.length;i++){
-      var vw=mmap[d[i].time]; if(vw==null||i+1<n) continue;
-      var ss=0, c=0;
-      for(j=i-n+1;j<=i;j++){
-        var v2=mmap[d[j].time]; if(v2==null) continue;
-        var tp=(d[j].high+d[j].low+d[j].close)/3;
-        ss+=(tp-v2)*(tp-v2); c++;
-      }
-      var sd=c?Math.sqrt(ss/c):0;
-      up.push({time:d[i].time,value:vw+k*sd});
-      dn.push({time:d[i].time,value:vw-k*sd});
-    }
+  function chandelier(d,n,m){ /* the stop of the side that is on: under the highest high in a rise, over the lowest low in a fall; it only moves the trend's way until price closes through it */
+    n=n||22; m=m||3; var w=wilderOf(trOf(d),n), o=[], i, j, up=null, dn=null, dir=1; for(i=n-1;i<d.length;i++){ var hi=-1e99, lo=1e99, pc=i?d[i-1].close:d[i].close; for(j=i-n+1;j<=i;j++){ if(d[j].high>hi) hi=d[j].high; if(d[j].low<lo) lo=d[j].low; } var a=hi-m*w[i], b=lo+m*w[i], pu=up, pd=dn; up=up!=null&&pc>up?Math.max(a,up):a; dn=dn!=null&&pc<dn?Math.min(b,dn):b; if(pd!=null&&d[i].close>pd) dir=1; else if(pu!=null&&d[i].close<pu) dir=-1; o.push({time:d[i].time,value:dir>0?up:dn,dir:dir,color:dir>0?UP:DN}); } return o; }
+  function vwapBands(d,n,k){ /* k = volume-weighted standard deviations from the VWAP since its start */
+    k=k||2; var mid=[], up=[], dn=[], a=anchorOf(d), dl=dayBars(d), key=null, pv=0, vv=0, p2=0, i; if(!completeVolumes(d)) return {m:mid,up:up,dn:dn};
+    for(i=0;i<d.length;i++){ var q=periodKey(d[i].time,a,dl), tp=(d[i].high+d[i].low+d[i].close)/3, v=d[i].volume||0; if(q!==key){ key=q; pv=vv=p2=0; } pv+=tp*v; vv+=v; p2+=tp*tp*v; if(!vv) continue; var w=pv/vv, sd=Math.sqrt(Math.max(0,p2/vv-w*w)), t=d[i].time; mid.push({time:t,value:w}); up.push({time:t,value:w+k*sd}); dn.push({time:t,value:w-k*sd}); }
     return {m:mid,up:up,dn:dn};
   }
-  function camarilla(d){ if(d.length<2) return null; var b=d[d.length-2], r=b.high-b.low, t=d[d.length-1].time; return {r3:{time:t,value:b.close+r*1.1/4}, r4:{time:t,value:b.close+r*1.1/2}, s3:{time:t,value:b.close-r*1.1/4}, s4:{time:t,value:b.close-r*1.1/2}, pp:{time:t,value:(b.high+b.low+b.close)/3}}; }
+  function camarilla(d){ if(d.length<2) return null; var b=lastSession(d).b; if(!b) return null; var r=b.high-b.low, t=d[d.length-1].time; return {r3:{time:t,value:b.close+r*1.1/4}, r4:{time:t,value:b.close+r*1.1/2}, s3:{time:t,value:b.close-r*1.1/4}, s4:{time:t,value:b.close-r*1.1/2}, pp:{time:t,value:(b.high+b.low+b.close)/3}}; }
   function pearson(a,b){ var n=Math.min(a.length,b.length); if(n<8) return null; var sa=0,sb=0,i; for(i=0;i<n;i++){ sa+=a[i]; sb+=b[i]; } var ma=sa/n, mb=sb/n, num=0, da=0, db=0; for(i=0;i<n;i++){ var xa=a[i]-ma, xb=b[i]-mb; num+=xa*xb; da+=xa*xa; db+=xb*xb; } var den=Math.sqrt(da*db); return den?num/den:0; }
   function rets(d){ var o=[],i; for(i=1;i<d.length;i++) if(d[i-1].close) o.push(d[i].close/d[i-1].close-1); return o; }
   function retsByTime(d){
@@ -1338,12 +1407,11 @@
     }
     return o;
   }
-  function aroonFull(d,n){
+  function aroonFull(d,n){ /* the window is the last n bars and the one before them, so it runs from 0 to 100 */
     n=n||25; var up=[],dn=[],i,j;
-    for(i=0;i<d.length;i++){
-      if(i+1<n) continue;
+    for(i=n;i<d.length;i++){
       var hi=-1e99,lo=1e99,ih=i,il=i;
-      for(j=i-n+1;j<=i;j++){ if(d[j].high>=hi){hi=d[j].high;ih=j;} if(d[j].low<=lo){lo=d[j].low;il=j;} }
+      for(j=i-n;j<=i;j++){ if(d[j].high>=hi){hi=d[j].high;ih=j;} if(d[j].low<=lo){lo=d[j].low;il=j;} }
       up.push({time:d[i].time,value:100*(n-(i-ih))/n});
       dn.push({time:d[i].time,value:100*(n-(i-il))/n});
     }
@@ -1380,7 +1448,7 @@
     return o;
   }
   function histVol(d,n){
-    n=n||20; var o=[],i,j;
+    n=n||20; var o=[],i,j,py=Math.sqrt(typeof barsPerYear==='function'?barsPerYear(d):252); /* a year holds 252 trading days, 365 coin days, 52 weeks, 12 months */
     for(i=n;i<d.length;i++){
       var s=0,s2=0,c=0;
       for(j=i-n+1;j<=i;j++){
@@ -1389,7 +1457,7 @@
       }
       if(c<2) continue;
       var mean=s/c, v=(s2-c*mean*mean)/(c-1);
-      o.push({time:d[i].time,value:Math.sqrt(Math.max(0,v))*Math.sqrt(252)*100});
+      o.push({time:d[i].time,value:Math.sqrt(Math.max(0,v))*py*100});
     }
     return o;
   }
@@ -1519,7 +1587,7 @@
     for(i=1;i<d.length;i++){
       var dist=((d[i].high+d[i].low)/2)-((d[i-1].high+d[i-1].low)/2);
       var box=(d[i].volume||0)/Math.max(1e-12,d[i].high-d[i].low);
-      raw.push({time:d[i].time,close:box?dist/box:0});
+      raw.push({time:d[i].time,close:box?1e8*dist/box:0});
     }
     return sma(raw,n);
   }
@@ -1550,10 +1618,10 @@
     for(i=0;i<a.length;i++) if(map[a[i].time]!=null) o.push({time:a[i].time,value:a[i].value-map[a[i].time]});
     return o;
   }
-  function bop(d){
+  function bop(d,n){
     var raw=[],i;
     for(i=0;i<d.length;i++){ var r=d[i].high-d[i].low; raw.push({time:d[i].time,close:r?(d[i].close-d[i].open)/r:0}); }
-    return sma(raw,14);
+    return sma(raw,n||14);
   }
   function demarker(d,n){
     n=n||14; var demp=[],demn=[],i,s1=0,s2=0,o=[];
@@ -1570,17 +1638,19 @@
   }
   function fibPivots(d){
     if(d.length<2) return null;
-    var b=d[d.length-2], r=b.high-b.low, pp=(b.high+b.low+b.close)/3, t=d[d.length-1].time;
+    var b=lastSession(d).b; if(!b) return null;
+    var r=b.high-b.low, pp=(b.high+b.low+b.close)/3, t=d[d.length-1].time;
     return {pp:{time:t,value:pp}, r1:{time:t,value:pp+0.382*r}, r2:{time:t,value:pp+0.618*r}, r3:{time:t,value:pp+r}, s1:{time:t,value:pp-0.382*r}, s2:{time:t,value:pp-0.618*r}, s3:{time:t,value:pp-r}};
   }
   function woodiePivots(d){
     if(d.length<2) return null;
-    var b=d[d.length-2], last=d[d.length-1], pp=(b.high+b.low+2*last.open)/4, r=b.high-b.low, t=last.time;
+    var ls=lastSession(d), b=ls.b, last=d[d.length-1]; if(!b) return null;
+    var pp=(b.high+b.low+2*ls.open)/4, r=b.high-b.low, t=last.time;
     return {pp:{time:t,value:pp}, r1:{time:t,value:2*pp-b.low}, s1:{time:t,value:2*pp-b.high}, r2:{time:t,value:pp+r}, s2:{time:t,value:pp-r}};
   }
   function demarkPivots(d){
     if(d.length<2) return null;
-    var b=d[d.length-2], x, t=d[d.length-1].time;
+    var b=lastSession(d).b, x, t=d[d.length-1].time; if(!b) return null;
     if(b.close<b.open) x=b.high+2*b.low+b.close;
     else if(b.close>b.open) x=2*b.high+b.low+b.close;
     else x=b.high+b.low+2*b.close;
@@ -1788,8 +1858,8 @@
     nyYMDMemo.set(hk, out);
     return {y:out.y, m:out.m, d:out.d};
   }
-  function periodKey(ts, kind){
-    var p=nyYMD(ts);
+  function periodKey(ts, kind, daily){ /* daily: the bar is a day or longer, stamped by its own UTC date (New York's clock would put Monday in the week before) */
+    var u=daily?new Date(ts*1000):null, p=u?{y:u.getUTCFullYear(),m:u.getUTCMonth()+1,d:u.getUTCDate()}:nyYMD(ts);
     if(kind==="day") return p.y+"-"+p.m+"-"+p.d;
     if(kind==="month") return p.y+"-"+p.m;
     if(kind==="year") return String(p.y);
@@ -1803,9 +1873,9 @@
   }
   function periodVwap(d, kind){
     if(!completeVolumes(d))return [];
-    var o=[], pv=0, vv=0, key=null, i;
+    var o=[], pv=0, vv=0, key=null, i, dl=dayBars(d);
     for(i=0;i<d.length;i++){
-      var k=periodKey(d[i].time, kind);
+      var k=periodKey(d[i].time, kind, dl);
       if(k!==key){ key=k; pv=0; vv=0; }
       var tp=(d[i].high+d[i].low+d[i].close)/3;
       pv+=tp*(d[i].volume||0); vv+=d[i].volume||0;
@@ -1816,20 +1886,21 @@
   function keyLevels(d){
     if(!d||d.length<2) return null;
     var now=Date.now()/1000, last=d[d.length-1];
-    if(last.time>now) now=last.time;
-    var curD=periodKey(now,"day"), curW=periodKey(now,"week"), curM=periodKey(now,"month");
+    var dl=dayBars(d), ny=nyYMD(now), own=last.time>now||(dl&&last.time>=Date.UTC(ny.y,ny.m-1,ny.d+1)/1000); /* a coin's new day starts before New York's */
+    if(own) now=last.time; own=own&&dl;
+    var curD=periodKey(now,"day",own), curW=periodKey(now,"week",own), curM=periodKey(now,"month",own);
     var day={hi:-1e99,lo:1e99,c:null}, week={hi:-1e99,lo:1e99,c:null}, month={hi:-1e99,lo:1e99,c:null};
     var cweek={hi:-1e99,lo:1e99,c:null}, cmonth={hi:-1e99,lo:1e99,c:null};
     var prevD=null, prevW=null, prevM=null, i;
     for(i=d.length-1;i>=0;i--){
-      var dk=periodKey(d[i].time,"day"), wk=periodKey(d[i].time,"week"), mk=periodKey(d[i].time,"month");
+      var dk=periodKey(d[i].time,"day",dl), wk=periodKey(d[i].time,"week",dl), mk=periodKey(d[i].time,"month",dl);
       if(!prevD && dk!==curD) prevD=dk;
       if(!prevW && wk!==curW) prevW=wk;
       if(!prevM && mk!==curM) prevM=mk;
       if(prevD&&prevW&&prevM) break;
     }
     for(i=0;i<d.length;i++){
-      var dk=periodKey(d[i].time,"day"), wk=periodKey(d[i].time,"week"), mk=periodKey(d[i].time,"month");
+      var dk=periodKey(d[i].time,"day",dl), wk=periodKey(d[i].time,"week",dl), mk=periodKey(d[i].time,"month",dl);
       if(dk===prevD){ if(d[i].high>day.hi)day.hi=d[i].high; if(d[i].low<day.lo)day.lo=d[i].low; day.c=d[i].close; }
       if(wk===prevW){ if(d[i].high>week.hi)week.hi=d[i].high; if(d[i].low<week.lo)week.lo=d[i].low; week.c=d[i].close; }
       if(mk===prevM){ if(d[i].high>month.hi)month.hi=d[i].high; if(d[i].low<month.lo)month.lo=d[i].low; month.c=d[i].close; }
@@ -1839,7 +1910,7 @@
     function ok(x){ return x && isFinite(x.hi) && x.hi>-1e90 && isFinite(x.lo) && x.lo<1e90 && x.c!=null; }
     var wOpen=null, mOpen=null;
     for(i=0;i<d.length;i++){
-      var wk=periodKey(d[i].time,"week"), mk=periodKey(d[i].time,"month");
+      var wk=periodKey(d[i].time,"week",dl), mk=periodKey(d[i].time,"month",dl);
       if(wk===curW && wOpen==null) wOpen=d[i].open;
       if(mk===curM && mOpen==null) mOpen=d[i].open;
     }
@@ -1883,31 +1954,33 @@
     }
     return o;
   }
-  function totalReturn100(d){
+  /* 100 on the first bar, every dividend put back into the shares on its day. cash = [[day, dollars a share in today's shares]]; without any it is the price alone */
+  function totalReturn100(d,cash){
     if(!d||!d.length||!d[0].close) return [];
-    var b0=d[0].close, o=[], i;
-    for(i=0;i<d.length;i++) o.push({time:d[i].time,value:100*d[i].close/b0});
+    var o=[], i, u=1, k=0, c=(cash||[]).filter(function(x){ return x[0]>d[0].time&&x[1]>0; }).sort(function(a,b){ return a[0]-b[0]; });
+    for(i=0;i<d.length;i++){ while(i&&k<c.length&&c[k][0]<=d[i].time){ if(c[k][1]<0.5*d[i].close) u*=1+c[k][1]/d[i].close; k++; } o.push({time:d[i].time,value:100*u*d[i].close/d[0].close}); }
     return o;
   }
+  function cashPaid(pack){ /* dollars a share on each ex-day, in today's shares (splits after it taken out) */
+    var sp=((pack&&pack.splits)||[]).map(function(r){ return [Date.parse(String(r.execution_date||r.ex_date||r.date||"").slice(0,10)+"T00:00:00Z")/1000, r.split_to&&r.split_from?r.split_to/r.split_from:0]; }).filter(function(x){ return x[0]>0&&x[1]>0; });
+    return ((pack&&pack.div)||[]).map(function(r){ var t=Date.parse(String(r.ex_dividend_date||r.exDate||r.date||"").slice(0,10)+"T00:00:00Z")/1000, a=+(r.cash_amount!=null?r.cash_amount:r.dividend!=null?r.dividend:r.amount); sp.forEach(function(x){ if(x[0]>t) a/=x[1]; }); return [t,a]; }).filter(function(x){ return x[0]>0&&x[1]>0; });
+  }
+  /* this year so far against the usual year: % since the last close of the year before, and the average of the same trading day in all full years
+     before it (five at least). Nothing after a bar is used for that bar. */
   function gseasOsc(d){
-    if(!d||d.length<80) return [];
-    var buckets={}, i, m, ret;
-    for(i=1;i<d.length;i++){
-      m=new Date(d[i].time*1000).getUTCMonth();
-      ret=d[i-1].close?(d[i].close/d[i-1].close-1):0;
-      (buckets[m]=buckets[m]||[]).push(ret);
+    var out={now:[],avg:[],last:null}; if(!d||d.length<80||!dayBars(d)) return out;
+    var sum=[], yrs=0, cur=null, k=0, path=[], base=null, full=false, end=[], i, y;
+    function close(){ if(full&&path.length>=8){ var n=Math.max(sum.length,path.length), j; for(j=0;j<n;j++) sum[j]=(sum[j]||yrs*(sum.length?sum[sum.length-1]/Math.max(1,yrs):0))+(j<path.length?path[j]:path[path.length-1]); yrs++; end.push(path.slice()); } }
+    for(i=0;i<d.length;i++){
+      y=new Date(d[i].time*1000).getUTCFullYear();
+      if(y!==cur){ close(); full=cur!=null; cur=y; k=0; path=[]; base=i?d[i-1].close:null; }
+      if(!base) continue;
+      var v=100*(d[i].close/base-1); path.push(v); out.now.push({time:d[i].time,value:v});
+      if(yrs>=5&&sum.length) out.avg.push({time:d[i].time,value:sum[Math.min(k,sum.length-1)]/yrs});
+      k++;
     }
-    var avg=[0,1,2,3,4,5,6,7,8,9,10,11].map(function(k){
-      var a=buckets[k]||[];
-      return a.length?a.reduce(function(s,x){return s+x;},0)/a.length:0;
-    });
-    var o=[];
-    for(i=1;i<d.length;i++){
-      m=new Date(d[i].time*1000).getUTCMonth();
-      ret=d[i-1].close?(d[i].close/d[i-1].close-1):0;
-      o.push({time:d[i].time,value:(ret-avg[m])*100});
-    }
-    return o;
+    if(yrs>=5&&k){ var j=k-1, rest=end.map(function(p){ return 100*((1+p[p.length-1]/100)/(1+p[Math.min(j,p.length-1)]/100)-1); }); out.last={now:path[path.length-1],avg:sum[Math.min(j,sum.length-1)]/yrs,years:yrs,rest:rest.reduce(function(a,b){return a+b;},0)/rest.length,up:rest.filter(function(x){return x>0;}).length,left:sum.length-k}; }
+    return out;
   }
   function drawdownPct(d){
     var o=[], peak=-1e99, i;
@@ -1927,9 +2000,9 @@
     return o;
   }
   function weekBars(d){
-    var map={}, order=[], i;
+    var map={}, order=[], i, dl=dayBars(d);
     for(i=0;i<d.length;i++){
-      var k=periodKey(d[i].time,"week");
+      var k=periodKey(d[i].time,"week",dl);
       if(!map[k]){ map[k]={time:d[i].time,open:d[i].open,high:d[i].high,low:d[i].low,close:d[i].close,volume:reportedVolume(d[i].volume)}; order.push(k); }
       else {
         var w=map[k];
@@ -1940,20 +2013,12 @@
     }
     return order.map(function(k){ return map[k]; });
   }
+  /* each bar sees the weeks finished before it and its own week so far, never the Friday still to come */
+  function weeksSoFar(d){ var o=[], done=[], key=null, i, dl=dayBars(d); for(i=0;i<d.length;i++){ var k=periodKey(d[i].time,"week",dl); if(k!==key){ if(key!=null) done.push(d[i-1].close); key=k; } o.push(done.length); } return {n:o,done:done}; }
   function htfSma(d){
-    var w=weekBars(d), s10=sma(w,10), s40=sma(w,40), s10k={}, s40k={}, wkey={}, i;
-    w.forEach(function(b){ wkey[b.time]=periodKey(b.time,"week"); });
-    s10.forEach(function(p){ var k=wkey[p.time]; if(k) s10k[k]=p.value; });
-    s40.forEach(function(p){ var k=wkey[p.time]; if(k) s40k[k]=p.value; });
-    var o10=[], o40=[], last10=null, last40=null;
-    for(i=0;i<d.length;i++){
-      var k=periodKey(d[i].time,"week");
-      if(s10k[k]!=null) last10=s10k[k];
-      if(s40k[k]!=null) last40=s40k[k];
-      if(last10!=null) o10.push({time:d[i].time,value:last10});
-      if(last40!=null) o40.push({time:d[i].time,value:last40});
-    }
-    return {s10:o10,s40:o40};
+    var w=weeksSoFar(d), cum=[0], i; w.done.forEach(function(c){ cum.push(cum[cum.length-1]+c); });
+    function at(n){ var o=[]; for(i=0;i<d.length;i++){ var k=w.n[i]; if(k>=n-1) o.push({time:d[i].time,value:(cum[k]-cum[k-n+1]+d[i].close)/n}); } return o; }
+    return {s10:at(10),s40:at(40)};
   }
   function swingPts(d){
     var fr=fractals(d), pts=[];
@@ -2216,13 +2281,13 @@
     return {fromH:lastH?fromT(lastH.time):[], fromL:lastL?fromT(lastL.time):[]};
   }
   function htfRsi(d, n){
-    var w=weekBars(d), r=rsi(w, n||14), rk={}, wkey={}, i, last=null, o=[];
-    w.forEach(function(b){ wkey[b.time]=periodKey(b.time,"week"); });
-    r.forEach(function(p){ var k=wkey[p.time]; if(k) rk[k]=p.value; });
+    n=n||14; var w=weeksSoFar(d), g=0, l=0, have=0, o=[], i;
     for(i=0;i<d.length;i++){
-      var k=periodKey(d[i].time,"week");
-      if(rk[k]!=null) last=rk[k];
-      if(last!=null) o.push({time:d[i].time,value:last});
+      var k=w.n[i];
+      while(have<k-1){ have++; var c=w.done[have]-w.done[have-1], a=Math.max(c,0), b=Math.max(-c,0); if(have<=n){ g+=a/n; l+=b/n; } else { g=(g*(n-1)+a)/n; l=(l*(n-1)+b)/n; } }
+      if(k<n) continue;
+      var x=d[i].close-w.done[k-1], u=Math.max(x,0), v=Math.max(-x,0), G=k===n?g+u/n:(g*(n-1)+u)/n, L=k===n?l+v/n:(l*(n-1)+v)/n;
+      o.push({time:d[i].time,value:L?100-100/(1+G/L):100});
     }
     return o;
   }
@@ -2318,9 +2383,16 @@
     if(divCache[tkr] && Date.now()-divAt<1800000) return divCache[tkr];
     try{
       var r=await fetch(PROXY+"/poly/ref?ticker="+encodeURIComponent(tkr),{cache:"no-store"});
-      if(r.ok){ var j=await r.json(); divCache[tkr]={div:j.dividends||j.results||[], news:j.news||[], splits:j.splits||[]}; divAt=Date.now(); }
+      if(r.ok){ var j=await r.json(); var rowsOf=function(x){ return Array.isArray(x)?x:x&&Array.isArray(x.results)?x.results:[]; }; divCache[tkr]={div:rowsOf(j.dividends||j), news:rowsOf(j.news), splits:rowsOf(j.splits)}; divAt=Date.now(); }
     }catch(e){ divCache[tkr]=divCache[tkr]||{div:[],news:[],splits:[]}; }
     return divCache[tkr]||{div:[],news:[],splits:[]};
+  }
+  /* the last 20 dividends and the splits of a ticker, from the same desk route as the rest of its page */
+  var divBook={};
+  function loadDivBook(t){
+    divBook[t]="pending";
+    function one(kind){ return fetch(PROXY+"/poly/"+kind+"?ticker="+encodeURIComponent(t)).then(function(r){ return r.ok?r.json():null; }).then(function(j){ return j&&Array.isArray(j.results)?j.results:[]; }).catch(function(){ return []; }); }
+    return Promise.all([one("dividends"),one("splits")]).then(function(r){ divBook[t]={div:r[0],splits:r[1]}; });
   }
   function dvdMarks(d, pack){
     var mk=[], rows=(pack&&pack.div)||[];
@@ -2969,6 +3041,8 @@
         if(x.on!=null) i.on=!!x.on;
         if(x.hide!=null) i.hide=!!x.hide;
         if(x.p!=null) i.p=x.p;
+        if(x.src) i.src=x.src;
+        if(x.p!=null&&i.p0&&+x.p!==i.p0&&!/^(macd|pspread|relvol|voldd|bb|fibauto)$/.test(i.id)) i.n=String(i.n).replace(/\d+/,String(x.p));
         if(x.p2!=null) i.p2=x.p2;
         if(x.p3!=null) i.p3=x.p3;
         if(x.ob!=null) i.ob=x.ob;
@@ -3716,39 +3790,41 @@
         }
         function maLast(x){ return /^(sma20|sma50|sma200|ema21|ema50|ema200|vwap|svwap)$/.test(x.id) || x.k==="st" || x.k==="vwap"; }
         function line(pts, color, w){ if(ind.hide) return; addLine(pts, color||ind.c, w||maW(ind), {last:maLast(ind), title:ind.n}); }
+        var ds=fromSrc(d,ind.src);
         function store(id, pts){ overlayMap[id]=pts; line(pts); }
-        if(ind.k==="sma") store(ind.id, sma(d,ind.p));
-        if(ind.k==="ema") store(ind.id, ema(d,ind.p));
-        if(ind.k==="wma") store(ind.id, wma(d,ind.p));
-        if(ind.k==="hull") store(ind.id, hull(d,ind.p));
-        if(ind.k==="vwma") store(ind.id, vwma(d,ind.p));
+        function dotLine(pts, color, r){ if(ind.hide) return; var dl=addLine(pts, color||ind.c, 1, {title:ind.n}); if(dl) dl.applyOptions({lineVisible:false,pointMarkersVisible:true,pointMarkersRadius:r||2}); }
+        if(ind.k==="sma") store(ind.id, sma(ds,ind.p));
+        if(ind.k==="ema") store(ind.id, ema(ds,ind.p));
+        if(ind.k==="wma") store(ind.id, wma(ds,ind.p));
+        if(ind.k==="hull") store(ind.id, hull(ds,ind.p));
+        if(ind.k==="vwma") store(ind.id, vwma(ds,ind.p));
         if(ind.k==="vwap") store(ind.id, vwap(d));
         if(ind.k==="svwap") store(ind.id, periodVwap(d,"day"));
-        if(ind.k==="linreg") store(ind.id, linreg(d,ind.p));
-        if(ind.k==="dema") store(ind.id, dema(d,ind.p));
-        if(ind.k==="tema") store(ind.id, tema(d,ind.p));
-        if(ind.k==="t3") store(ind.id, t3ma(d,ind.p));
-        if(ind.k==="mcg") store(ind.id, mcginley(d,ind.p));
+        if(ind.k==="linreg") store(ind.id, linreg(ds,ind.p));
+        if(ind.k==="dema") store(ind.id, dema(ds,ind.p));
+        if(ind.k==="tema") store(ind.id, tema(ds,ind.p));
+        if(ind.k==="t3") store(ind.id, t3ma(ds,ind.p));
+        if(ind.k==="mcg") store(ind.id, mcginley(ds,ind.p));
         if(ind.k==="kalm"){ var KQ=(typeof window!=="undefined")&&window.JHQuant; if(KQ&&KQ.kalmanLine){ try{ store(ind.id, KQ.kalmanLine(d)); }catch(eKq){} } }
-        if(ind.k==="bb"){ var bb=bbands(d, ind.p||20, ind.mult||2); overlayMap[ind.id]=bb.m; if(!ind.hide){ addLine(bb.m, ind.c||"#2962ff", Math.max(2, ind.w||2), {last:true, title:"BB Avg"}); addLine(bb.up, ind.c2||"#26c6da", 1, {title:"BB Upper"}); addLine(bb.dn, ind.c2||"#26c6da", 1, {title:"BB Lower"}); } }
-        if(ind.k==="kc"){ var kc=keltner(d); store(ind.id, kc.m); line(kc.up); line(kc.dn); }
-        if(ind.k==="dc"){ var dc=donchian(d); store(ind.id, dc.m); line(dc.up); line(dc.dn); }
-        if(ind.k==="env"){ var en=envelope(d); store(ind.id, en.m); line(en.up); line(en.dn); }
-        if(ind.k==="st") store(ind.id, supertrend(d));
-        if(ind.k==="sar") store(ind.id, sar(d));
+        if(ind.k==="bb"){ var bb=bbands(ds, ind.p||20, ind.mult||2); overlayMap[ind.id]=bb.m; if(!ind.hide){ addLine(bb.m, ind.c||"#2962ff", Math.max(2, ind.w||2), {last:true, title:"BB Avg"}); addLine(bb.up, ind.c2||"#26c6da", 1, {title:"BB Upper"}); addLine(bb.dn, ind.c2||"#26c6da", 1, {title:"BB Lower"}); } }
+        if(ind.k==="kc"){ var kc=keltner(d,ind.p); store(ind.id, kc.m); line(kc.up); line(kc.dn); }
+        if(ind.k==="dc"){ var dc=donchian(d,ind.p); store(ind.id, dc.m); line(dc.up); line(dc.dn); }
+        if(ind.k==="env"){ var en=envelope(d,ind.p); store(ind.id, en.m); line(en.up); line(en.dn); }
+        if(ind.k==="st") store(ind.id, supertrend(d,ind.p));
+        if(ind.k==="sar"){ overlayMap[ind.id]=sar(d); dotLine(overlayMap[ind.id], ind.c, 1.5); }
         if(ind.k==="ich"){ var ich=ichimoku(d); store(ind.id, ich.conv); line(ich.base,"#e91e63"); line(ich.spanA,"#26a69a"); line(ich.spanB,"#ab47bc"); if(ich.chikou&&ich.chikou.length) line(ich.chikou,"#787b86",1); lastIch=ich; }
         if(ind.k==="piv"){ var pv=pivots(d); if(pv.pp && !ind.hide){ addPriceLine(pv.pp.value,"#546e7a","P"); addPriceLine(pv.r1.value,DN,"R1"); addPriceLine(pv.s1.value,UP,"S1"); addPriceLine(pv.r2.value,DN,"R2"); addPriceLine(pv.s2.value,UP,"S2"); } }
         if(ind.k==="allig"){ var ag=alligator(d); store(ind.id, ag.jaw); line(ag.teeth,"#f23645"); line(ag.lips,"#089981"); }
-        if(ind.k==="zz") store(ind.id, zigzag(d));
+        if(ind.k==="zz") store(ind.id, zigzag(d,(ind.p||5)/100));
         if(ind.k==="pc" && d.length>1 && !ind.hide) addPriceLine(d[d.length-2].close, "#787b86", "PDC");
-        if(ind.k==="frac"){ var fr=fractals(d); line(fr.up, UP, 1); line(fr.dn, DN, 1); }
+        if(ind.k==="frac"){ var fr=fractals(d); dotLine(fr.up, DN, 2.5); dotLine(fr.dn, UP, 2.5); }
         if(ind.k==="sqz"){ overlayMap.sqz=squeeze(d, ind.p||20); }
         if(ind.k==="voltape"){ /* volume-pane labels */ }
-        if(ind.k==="ce") store(ind.id, chandelier(d));
+        if(ind.k==="ce") store(ind.id, chandelier(d,ind.p));
         if(ind.k==="vwapb"){ var vb=vwapBands(d); store(ind.id, vb.m); line(vb.up); line(vb.dn); }
         if(ind.k==="cam"){ var cm=camarilla(d); if(cm && !ind.hide){ addPriceLine(cm.r4.value,DN,"R4"); addPriceLine(cm.r3.value,DN,"R3"); addPriceLine(cm.s3.value,UP,"S3"); addPriceLine(cm.s4.value,UP,"S4"); } }
-        if(ind.k==="kama") store(ind.id, kama(d, ind.p||10));
-        if(ind.k==="wilder") store(ind.id, wilderMa(d, ind.p||14));
+        if(ind.k==="kama") store(ind.id, kama(ds, ind.p||10));
+        if(ind.k==="wilder") store(ind.id, wilderMa(ds, ind.p||14));
         if(ind.k==="twap") store(ind.id, twap(d));
         if(ind.k==="avgdev"){ var adb=avgDev(d, ind.p||20, ind.mult||2); overlayMap[ind.id]=adb.m; if(!ind.hide){ addLine(adb.m, ind.c||"#2962ff", 2, {last:true, title:"Avg"}); addLine(adb.up1, "#26c6da", 1, {title:"+1σ"}); addLine(adb.dn1, "#26c6da", 1, {title:"-1σ"}); addLine(adb.up2, "#787b86", 1, {title:"+2σ"}); addLine(adb.dn2, "#787b86", 1, {title:"-2σ"}); } }
         if(ind.k==="seb"){ var sb=seBands(d, ind.p||20, ind.mult||2); overlayMap[ind.id]=sb.m; if(!ind.hide){ addLine(sb.m, ind.c||"#5c6bc0", 2, {last:true, title:"LinReg"}); addLine(sb.up, "#26c6da", 1); addLine(sb.dn, "#26c6da", 1); } }
@@ -4207,17 +4283,17 @@
             var sf=stochFull(bars, o.p||14, 3, 3);
             addD(sf.k, "#ab47bc", "%K");
             addD(sf.d, "#ff6d00", "%D");
-          } else if(o.id==="atr") addD(atr(bars,14), "#6a6d78", "ATR");
-          else if(o.id==="cci") addD(cci(bars,20), "#26c6da", "CCI");
-          else if(o.id==="willr") addD(willr(bars,14), "#ef6c00", "W%R");
-          else if(o.id==="mfi") addD(mfi(bars,14), "#00897b", "MFI");
+          } else if(o.id==="atr") addD(atr(bars,o.p||14), "#6a6d78", "ATR");
+          else if(o.id==="cci") addD(cci(bars,o.p||20), "#26c6da", "CCI");
+          else if(o.id==="willr") addD(willr(bars,o.p||14), "#ef6c00", "W%R");
+          else if(o.id==="mfi") addD(mfi(bars,o.p||14), "#00897b", "MFI");
           else if(o.id==="obv") addD(obv(bars), "#5c6bc0", "OBV");
-          else if(o.id==="mom") addD(mom(bars,10), "#e91e63", "MOM");
-          else if(o.id==="roc") addD(roc(bars,12), "#ff6d00", "ROC");
+          else if(o.id==="mom") addD(mom(bars,o.p||10), "#e91e63", "MOM");
+          else if(o.id==="roc") addD(roc(bars,o.p||12), "#ff6d00", "ROC");
           else if(o.id==="adx") addD(adx(bars, o.p||14), "#2962ff", "ADX");
-          else if(o.id==="cmf") addD(cmf(bars,20), "#43a047", "CMF");
+          else if(o.id==="cmf") addD(cmf(bars,o.p||20), "#43a047", "CMF");
           else if(o.id==="uo") addD(uo(bars), "#2962ff", "UO");
-          else if(o.id==="cmo") addD(cmo(bars,14), "#ef6c00", "CMO");
+          else if(o.id==="cmo") addD(cmo(bars,o.p||14), "#ef6c00", "CMO");
           else if(o.id==="rvol"){
             var dockPoints=rvolSeries(bars,o.p||20)||[], dockRun=[];
             function flushDockRV(){if(dockRun.length)addD(dockRun,o.c||"#2962ff","RVOL");dockRun=[];}
@@ -4348,6 +4424,7 @@
       head.querySelector("[data-act=x]").onclick=function(){ o.on=false; saveLay(); if(lastBars.length) paint(lastBars); };
       var c=LW.createChart(host,{ autoSize:true, layout:{background:{type:"solid",color:p.bg},textColor:p.text,fontFamily:MONO,fontSize:10}, grid:{vertLines:{color:gridOn?p.grid:"transparent"},horzLines:{color:gridOn?(p.gridH||p.grid):"transparent"}}, timeScale:{ visible:idx===on.length-1, borderColor:p.border, ticksVisible:true }, rightPriceScale:{ borderColor:p.border, ticksVisible:true, entireTextOnly:true, minimumWidth:52 }, crosshair:xhairOpts(), handleScroll:false, handleScale:false });
       bindSync(c); oscCharts.push(c);
+      var ownFrom=oscSeries.length;
       try{ var padS=c.addLineSeries({lastValueVisible:false,priceLineVisible:false,crosshairMarkerVisible:false}); padS.setData((d||[]).map(function(b){ return {time:b.time}; })); oscSeries.push(padS); }catch(ePad){}
       host.__jhChart=c;
       var vlSvg=document.createElementNS("http://www.w3.org/2000/svg","svg");
@@ -4365,12 +4442,16 @@
         if(t==null) return;
         placeSyncedVLine(t);
       });
-      var col=o.c||ACC, per=o.p, railPts=null;
+      var col=o.c||ACC, per=o.p, railPts=null, ds=fromSrc(d,o.src);
       function addO(fn, color){ railPts=fn||railPts; var s=c.addLineSeries({color:color||col,lineWidth:o.w||1,lastValueVisible:true,priceLineVisible:false,title:o.n,crosshairMarkerVisible:true,crosshairMarkerRadius:3}); s.setData(fn||[]); oscSeries.push(s); if(fn&&fn.length){ var lastv=fn[fn.length-1].value; var ve=head.querySelector(".osc-v"); if(ve&&lastv!=null) ve.textContent=(Math.abs(lastv)>=100?fmt(lastv):lastv.toFixed(2)); } }
       function bands(lo,hi){ try{ var s=c.addLineSeries({color:"rgba(242,54,69,.55)",lineWidth:1,lineStyle:2,lastValueVisible:true,priceLineVisible:false,title:"OB"}); s.setData((d||[]).map(function(b){return {time:b.time,value:hi};})); var s2=c.addLineSeries({color:"rgba(8,153,129,.55)",lineWidth:1,lineStyle:2,lastValueVisible:true,priceLineVisible:false,title:"OS"}); s2.setData((d||[]).map(function(b){return {time:b.time,value:lo};})); oscSeries.push(s,s2); }catch(e){} }
+      /* a window's second lines (2027-01-01): its signal, its level, its words */
+      function also(pts,color,title){ try{ var q=c.addLineSeries({color:color||"#ff6d00",lineWidth:1,lastValueVisible:!!title,priceLineVisible:false,title:title||"",crosshairMarkerVisible:false}); q.setData(pts||[]); oscSeries.push(q); }catch(e){} }
+      function level(v,color){ try{ var q=c.addLineSeries({color:color||"rgba(120,123,134,.45)",lineWidth:1,lineStyle:2,lastValueVisible:false,priceLineVisible:false,crosshairMarkerVisible:false}); q.setData((d||[]).map(function(b){ return {time:b.time,value:v}; })); oscSeries.push(q); }catch(e){} }
+      function say(t,why){ var q=head.querySelector(".osc-v"); if(q){ q.textContent=t; if(why) q.title=why; } }
       if(o.hide){ pane.dataset.hid="1"; pane.classList.add("osc-hid"); pane.style.height="auto"; pane.style.minHeight="0"; pane.style.flex="none"; host.style.cssText="position:absolute;left:0;top:100%;width:100%;height:160px;visibility:hidden;pointer-events:none"; }
       if(o.id==="rsi"){
-        var rs=rsi(d,per||14);
+        var rs=rsi(ds,per||14);
         addO(rs, col);
         bands(o.os!=null?o.os:30, o.ob!=null?o.ob:70);
         try{
@@ -4381,7 +4462,7 @@
         if(rs.length){ var veR=head.querySelector(".osc-v"); var lastR=rs[rs.length-1].value; if(veR&&lastR!=null) veR.textContent=lastR.toFixed(1)+(lastR>=(o.ob||70)?" OB":lastR<=(o.os||30)?" OS":""); }
       }
       else if(o.id==="macd"){
-        var m=macd(d, o.p||12, o.p2||26, o.p3||9);
+        var m=macd(ds, o.p||12, o.p2||26, o.p3||9);
         var h=c.addHistogramSeries({ lastValueVisible:false, priceLineVisible:false, title:"Hist" });
         h.setData(m.map(function(p,ix){
           var prev=ix?m[ix-1].hist:p.hist;
@@ -4405,11 +4486,11 @@
         bands(o.os!=null?o.os:20, o.ob!=null?o.ob:80);
         if(sf.k.length){ var veS=head.querySelector(".osc-v"); var lastK=sf.k[sf.k.length-1].value; if(veS&&lastK!=null) veS.textContent=lastK.toFixed(1); }
       }
-      else if(o.id==="stochrsi") addO(stochRsi(d), "#7e57c2");
-      else if(o.id==="atr") addO(atr(d,14), "#6a6d78");
-      else if(o.id==="cci"){ addO(cci(d,20), "#26c6da"); bands(-100,100); }
-      else if(o.id==="willr"){ addO(willr(d,14), "#ef6c00"); bands(-80,-20); }
-      else if(o.id==="mfi"){ addO(mfi(d,14), "#00897b"); bands(o.os!=null?o.os:20, o.ob!=null?o.ob:80); }
+      else if(o.id==="stochrsi"){ var srK=stochRsi(ds,per); addO(srK, "#7e57c2"); also(sma(asClose(srK),3),"#ff6d00","%D"); bands(20,80); }
+      else if(o.id==="atr") addO(atr(d,per||14), "#90a4ae");
+      else if(o.id==="cci"){ addO(cci(d,per||20), "#26c6da"); bands(-100,100); }
+      else if(o.id==="willr"){ addO(willr(d,per||14), "#ef6c00"); bands(-80,-20); }
+      else if(o.id==="mfi"){ addO(mfi(d,per||14), "#00897b"); bands(o.os!=null?o.os:20, o.ob!=null?o.ob:80); }
       else if(o.id==="obv"){
         var obPoints=obv(d),obLast=obPoints.length?obPoints[obPoints.length-1].value:null;
         addO(obPoints,"#5c6bc0");
@@ -4419,7 +4500,7 @@
         if(oscSeries.length)oscSeries[oscSeries.length-1].applyOptions({lastValueVisible:obKnown,pointMarkersVisible:true,pointMarkersRadius:2});
       }
       else if(o.id==="ad") addO(adline(d), "#6d4c41");
-      else if(o.id==="cmf") addO(cmf(d,20), "#43a047");
+      else if(o.id==="cmf"){ addO(cmf(d,per||20), "#43a047"); level(0); }
       else if(o.id==="adx"){
         var dm=dmi(d, o.p||14);
         try{
@@ -4433,21 +4514,21 @@
         if(dm.length){ var veA=head.querySelector(".osc-v"); var lastA=dm[dm.length-1]; if(veA) veA.textContent="ADX "+lastA.adx.toFixed(1)+"  +DI "+lastA.pdi.toFixed(1)+"  −DI "+lastA.mdi.toFixed(1); }
       }
       else if(o.id==="ao"){ var a=ao(d); var h2=c.addHistogramSeries({}); h2.setData(a.map(function(p){return {time:p.time,value:p.value,color:p.value>=0?UP:DN};})); oscSeries.push(h2); }
-      else if(o.id==="mom") addO(mom(d,10), "#e91e63");
-      else if(o.id==="roc") addO(roc(d,12), "#ff6d00");
+      else if(o.id==="mom"){ addO(mom(ds,per||10), "#e91e63"); level(0); }
+      else if(o.id==="roc"){ addO(roc(ds,per||12), "#ff6d00"); level(0); }
       else if(o.id==="aroon"){
         var ar=aroonFull(d, o.p||25);
         addO(ar.up, "#089981");
         try{ var arn=c.addLineSeries({color:"#f23645",lineWidth:1.5,lastValueVisible:true,priceLineVisible:false,title:"Aroon Down"}); arn.setData(ar.dn||[]); oscSeries.push(arn); }catch(e){}
         if(ar.up.length){ var veAr=head.querySelector(".osc-v"); var lastAr=ar.up[ar.up.length-1].value; if(veAr&&lastAr!=null) veAr.textContent=lastAr.toFixed(0); }
       }
-      else if(o.id==="uo") addO(uo(d), "#2962ff");
-      else if(o.id==="trix") addO(trix(d,15), "#7e57c2");
-      else if(o.id==="chaikin") addO(chaikin(d), "#8d6e63");
-      else if(o.id==="force") addO(force(d,13), "#c62828");
-      else if(o.id==="ppo") addO(ppo(d), "#00695c");
-      else if(o.id==="tsi") addO(tsi(d), "#4527a0");
-      else if(o.id==="dpo") addO(dpo(d,20), "#37474f");
+      else if(o.id==="uo"){ addO(uo(d), "#2962ff"); bands(30,70); }
+      else if(o.id==="trix"){ var tx9=trix(ds,per||15); addO(tx9, "#7e57c2"); also(ema(asClose(tx9),9),"#ff6d00","Signal"); level(0); }
+      else if(o.id==="chaikin"){ addO(chaikin(d), "#8d6e63"); level(0); }
+      else if(o.id==="force"){ addO(force(d,per||13), "#c62828"); level(0); }
+      else if(o.id==="ppo"){ var pp9=ppo(ds); addO(pp9, "#26a69a"); also(ema(asClose(pp9),9),"#ff6d00","Signal"); level(0); }
+      else if(o.id==="tsi"){ var ts9=tsi(ds); addO(ts9, "#9575cd"); also(ema(asClose(ts9),13),"#ff6d00","Signal"); level(0); }
+      else if(o.id==="dpo"){ addO(dpo(ds,per||20), "#90a4ae"); level(0); }
       else if(o.id==="vortex"){
         var vf=vortexFull(d, o.p||14);
         addO(vf.p, "#089981");
@@ -4463,12 +4544,12 @@
         }catch(e){ addO(elder(d,13), "#ef6c00"); }
         if(ef.bull.length){ var veE=head.querySelector(".osc-v"); var lastE=ef.bull[ef.bull.length-1].value; if(veE&&lastE!=null) veE.textContent=fmt(lastE); }
       }
-      else if(o.id==="kst") addO(kst(d), "#5c6bc0");
-      else if(o.id==="fisher") addO(fisher(d,10), "#6a1b9a");
-      else if(o.id==="rvi") addO(rvi(d,10), "#00838f");
-      else if(o.id==="cmo"){ addO(cmo(d,14), "#ef6c00"); bands(-50,50); }
-      else if(o.id==="mass") addO(massIndex(d,25), "#5d4037");
-      else if(o.id==="copp") addO(coppock(d), "#1565c0");
+      else if(o.id==="kst"){ var ks9=kst(ds); addO(ks9, "#5c6bc0"); also(sma(asClose(ks9),9),"#ff6d00","Signal"); level(0); }
+      else if(o.id==="fisher"){ var fi9=fisher(d,per||10); addO(fi9, "#ab47bc"); also(fi9.slice(1).map(function(p,i){ return {time:p.time,value:fi9[i].value}; }),"#ff6d00","Trigger"); level(0); }
+      else if(o.id==="rvi"){ var rv9=rvi(d,per||10); addO(rv9, "#26c6da"); also(swmaOf(rv9),"#ff6d00","Signal"); level(0); }
+      else if(o.id==="cmo"){ addO(cmo(ds,per||14), "#ef6c00"); bands(-50,50); }
+      else if(o.id==="mass"){ addO(massIndex(d,per||25), "#a1887f"); level(27,"rgba(242,54,69,.55)"); level(26.5,"rgba(240,180,41,.55)"); }
+      else if(o.id==="copp"){ addO(coppock(ds), "#42a5f5"); level(0); }
       else if(o.id==="cvd"){ var cd=cvd(d); var h3=c.addHistogramSeries({}); h3.setData(cd.map(function(p,i){ var prev=i?cd[i-1].value:0; var step=p.value-prev; return {time:p.time,value:p.value,color:step>=0?UP:DN}; })); oscSeries.push(h3); }
 else if(o.id==="rvol"){
         var rvN=o.p||20;
@@ -4562,13 +4643,12 @@ else if(o.id==="rvol"){
       else if(o.id==="bbw"){
         var bw=bbWidthSeries(d, o.p||20, o.mult||2);
         var bwa=bbWidthAvg(bw, o.p||20);
-        var vals=bw.map(function(p){return p.value;}).filter(function(x){return isFinite(x);}).sort(function(a,b){return a-b;});
-        var p15=vals.length?vals[Math.floor(vals.length*0.15)]:2;
+        var tightLine=bbTight(bw, 252), p15=tightLine.length?tightLine[tightLine.length-1].value:0;
         var hb=c.addHistogramSeries({ lastValueVisible:false, priceLineVisible:false });
         hb.setData(bw.map(function(p,i){
           var prev=i?bw[i-1].value:p.value;
-          var tight=p.value<=p15;
-          var tightening=p.value<p15*1.6 && p.value<prev;
+          var tl=tightLine[i].value, tight=p.value<=tl;
+          var tightening=p.value<tl*1.6 && p.value<prev;
           return {time:p.time,value:p.value,color:tight?"#089981":tightening?"#f0b429":"#787b86"};
         }));
         oscSeries.push(hb);
@@ -4576,7 +4656,7 @@ else if(o.id==="rvol"){
           var avgL=c.addLineSeries({color:"#2962ff",lineWidth:1,lastValueVisible:true,priceLineVisible:false,title:"BB avg width"});
           avgL.setData(bwa); oscSeries.push(avgL);
           var th=c.addLineSeries({color:"#089981",lineWidth:1,lineStyle:2,lastValueVisible:false,priceLineVisible:false});
-          th.setData(bw.map(function(p){ return {time:p.time,value:p15}; }));
+          th.setData(tightLine);
           oscSeries.push(th);
         }catch(e){}
         if(bw.length){ var ve=head.querySelector(".osc-v"); var lastw=bw[bw.length-1].value; if(ve) ve.textContent=(lastw!=null?lastw.toFixed(2)+"%":"")+(lastw<=p15?" SQZ":""); }
@@ -4605,7 +4685,7 @@ else if(o.id==="rvol"){
       }
       else if(o.id==="bbp"){ addO(bbPctB(d, o.p||20, o.mult||2), "#2962ff"); bands(o.os!=null?o.os:20, o.ob!=null?o.ob:80); try{ var midB=c.addLineSeries({color:"rgba(120,123,134,.4)",lineWidth:1,lineStyle:3,lastValueVisible:false,priceLineVisible:false}); midB.setData((d||[]).map(function(b){return {time:b.time,value:50};})); oscSeries.push(midB); }catch(e){} }
       else if(o.id==="hv") addO(histVol(d, o.p||20), "#ff6d00");
-      else if(o.id==="zscore"){ addO(zScore(d, o.p||20), "#2962ff"); bands(-2,2); }
+      else if(o.id==="zscore"){ addO(zScore(ds, o.p||20), "#2962ff"); bands(-2,2); }
       else if(o.id==="beta") addO(betaVs(d, spyBars, o.p||60), "#7e57c2");
       else if(o.id==="rsline"){ addO(rsLine(d, spyBars), "#2962ff"); var rsS=oscSeries[oscSeries.length-1]; try{ var rs100=c.addLineSeries({color:"rgba(120,123,134,.4)",lineWidth:1,lineStyle:2,lastValueVisible:false,priceLineVisible:false,autoscaleInfoProvider:function(){ return null; }}); rs100.setData((d||[]).map(function(b){return {time:b.time,value:100};})); oscSeries.push(rs100); }catch(e){}
         try{ var rr=rsRollover(d, spyBars, o.p||63); if(rr.marks.length&&rsS&&rsS.setMarkers) rsS.setMarkers(rr.marks); var veR=head.querySelector(".osc-v");
@@ -4629,8 +4709,8 @@ else if(o.id==="rvol"){
           } }catch(eRl){} }
       else if(o.id==="corrspy"){ addO(rollCorr(d, spyBars, o.p||60), "#26c6da"); bands(-0.5, 0.8); }
       else if(o.id==="volosc"){ var vo=volOsc(d, o.p||5, o.p2||20); var hvo=c.addHistogramSeries({lastValueVisible:true,priceLineVisible:false}); hvo.setData(vo.map(function(p){return {time:p.time,value:p.value,color:p.value>=0?UP:DN};})); oscSeries.push(hvo); if(vo.length){ var veV=head.querySelector(".osc-v"); var lastV=vo[vo.length-1].value; if(veV&&lastV!=null) veV.textContent=lastV.toFixed(1)+"%"; } }
-      else if(o.id==="eom") addO(eom(d, o.p||14), "#00897b");
-      else if(o.id==="chv") addO(chaikinVol(d, o.p||10), "#8d6e63");
+      else if(o.id==="eom"){ addO(eom(d, o.p||14), "#26a69a"); level(0); }
+      else if(o.id==="chv"){ addO(chaikinVol(d, o.p||10), "#8d6e63"); level(0); }
       else if(o.id==="ulcer") addO(ulcer(d, o.p||14), "#c62828");
       else if(o.id==="natr") addO(natr(d, o.p||14), "#6a6d78");
       else if(o.id==="ac"){ var acs=accel(d); var hac=c.addHistogramSeries({lastValueVisible:false,priceLineVisible:false}); hac.setData(acs.map(function(p,i){ var prev=i?acs[i-1].value:p.value; return {time:p.time,value:p.value,color:p.value>=0?(p.value>=prev?"#089981":"#26a69a"):(p.value>=prev?"#ef9a9a":"#f23645")}; })); oscSeries.push(hac); if(acs.length){ var veAc=head.querySelector(".osc-v"); var lastAc=acs[acs.length-1].value; if(veAc&&lastAc!=null) veAc.textContent=fmt(lastAc); } }
@@ -4670,11 +4750,11 @@ else if(o.id==="rvol"){
         if(veV&&lv) veV.textContent=lv.value.toFixed(2)+(pv2?(Math.abs(lv.value)>=Math.abs(pv2.value)?(lv.value>=0?" buyers speeding up":" sellers speeding up"):(lv.value>=0?" buying fading":" selling fading")):"");
       }
       else if(o.id==="tdrei"){ addO(tdRei(d, o.p||5), o.c||"#f0b429"); bands(o.os!=null?o.os:-40, o.ob!=null?o.ob:40); }
-      else if(o.id==="mao") addO(maOsc(d, o.p||10, o.p2||30), o.c||"#2962ff");
+      else if(o.id==="mao"){ addO(maOsc(d, o.p||10, o.p2||30), o.c||"#2962ff"); level(0); }
       else if(o.id==="vhf") addO(vhf(d, o.p||28), o.c||"#26a69a");
       else if(o.id==="chop"){ addO(chopIdx(d, o.p||14), o.c||"#ab47bc"); bands(38.2, 61.8); }
       else if(o.id==="stdev") addO(stdevClose(d, o.p||20), o.c||"#ff6d00");
-      else if(o.id==="bop"){ addO(bop(d), "#3949ab"); try{ var zB=c.addLineSeries({color:"rgba(120,123,134,.4)",lineWidth:1,lastValueVisible:false,priceLineVisible:false}); zB.setData((d||[]).map(function(b){return {time:b.time,value:0};})); oscSeries.push(zB); }catch(e){} }
+      else if(o.id==="bop"){ addO(bop(d,per), "#5c7cfa"); try{ var zB=c.addLineSeries({color:"rgba(120,123,134,.4)",lineWidth:1,lastValueVisible:false,priceLineVisible:false}); zB.setData((d||[]).map(function(b){return {time:b.time,value:0};})); oscSeries.push(zB); }catch(e){} }
       else if(o.id==="dem"){ addO(demarker(d, o.p||14), "#e91e63"); bands(o.os!=null?o.os:30, o.ob!=null?o.ob:70); }
       else if(o.id==="ddown"){
         var dd=drawdownPct(d);
@@ -4734,25 +4814,22 @@ else if(o.id==="rvol"){
           var fromH=fl[0]&&fl[0].d;
           var lab = raw==null ? "no print" : ((raw>=0?"+":"")+(Math.abs(raw)>=1e9?(raw/1e9).toFixed(2)+"B":(raw/1e6).toFixed(0)+"M"));
           if(veF) veF.textContent = lab+" · "+nH.toLocaleString()+" sess"+(fromH?" · "+fromH:"");
-        } else if(head.querySelector(".osc-v")) head.querySelector(".osc-v").textContent="ETF Global — loading tape…";
+        } else if(head.querySelector(".osc-v")) head.querySelector(".osc-v").textContent="money in and out of a fund: open an ETF such as SPY to see it";
       }
       else if(o.id==="tra"){
-        var tr=totalReturn100(d);
-        addO(tr, o.c||"#f0b429");
-        try{
-          var zT=c.addLineSeries({color:"rgba(120,123,134,.4)",lineWidth:1,lineStyle:2,lastValueVisible:false,priceLineVisible:false});
-          zT.setData((tr.length?tr:d).map(function(p){ return {time:p.time,value:100}; })); oscSeries.push(zT);
-        }catch(eT){}
+        var cs=divBook[bare(active)], trP=cashPaid(cs&&cs!=="pending"?cs:null).sort(function(a,b){ return a[0]-b[0]; }), trD=d;
+        if(!cs) loadDivBook(bare(active)).then(function(){ if(lastBars.length) paintOsc(lastBars); });
+        if(trP.length>=20&&trP[0][0]>d[0].time) trD=d.filter(function(b){ return b.time>=trP[0][0]-86400*5; });          /* only the last 20 are on file: both lines start with the oldest of them */
+        var tr=totalReturn100(trD, trP), px1=totalReturn100(trD);
+        addO(tr, o.c||"#f0b429"); if(trP.length) also(px1,"rgba(150,160,175,.8)","Price alone"); level(100);
+        if(tr.length>1){ var trN=trP.filter(function(x){ return x[0]>trD[0].time; }), trY=(trD[trD.length-1].time-trD[0].time)/31557600, trA=function(a){ return trY>=1?(Math.pow(a[a.length-1].value/100,1/trY)*100-100).toFixed(1)+"% a year":(a[a.length-1].value-100).toFixed(1)+"%"; }, trS=new Date(trD[0].time*1000).toISOString().slice(0,7);
+          say(cs==="pending"||!cs?"reading the dividends…":trN.length?trA(tr)+" with "+trN.length+" dividends, "+trA(px1)+" without · since "+trS:trA(px1)+", no dividends on file", trN.length?"Each dividend buys more of the same on its ex-day, before tax. Dividends on file from "+new Date(trP[0][0]*1000).toISOString().slice(0,10)+".":""); }
       }
       else if(o.id==="gseas"){
-        var gs=gseasOsc(d);
-        var hg=c.addHistogramSeries({lastValueVisible:true,priceLineVisible:false,title:"vs seasonal"});
-        hg.setData(gs.map(function(p){ return {time:p.time,value:p.value,color:p.value>=0?UP:DN}; }));
-        oscSeries.push(hg);
-        try{
-          var zG=c.addLineSeries({color:"rgba(120,123,134,.35)",lineWidth:1,lastValueVisible:false,priceLineVisible:false});
-          zG.setData((gs.length?gs:d).map(function(p){ return {time:p.time,value:0}; })); oscSeries.push(zG);
-        }catch(eG){}
+        var gs=gseasOsc(d), gl=gs.last;
+        addO(gs.now, o.c||"#26c6da"); also(gs.avg,"#f0b429","Usual year"); level(0);
+        if(gl) say("this year "+(gl.now>=0?"+":"")+gl.now.toFixed(1)+"%, usual by now "+(gl.avg>=0?"+":"")+gl.avg.toFixed(1)+"%"+(gl.left>3?", rest of the year "+(gl.rest>=0?"+":"")+gl.rest.toFixed(1)+"% on average, up in "+gl.up+" of "+gl.years:""), "Usual year = the average of the "+gl.years+" full years before, on the same trading day. A usual year is a picture of the past: tested on single names, a good season did not repeat well enough to trade on.");
+        else say(dayBars(d)?"needs five full years of prices":"needs daily, weekly or monthly bars");
       }
       else if(o.id==="ratio"){
         var rt=(window.jhInst && window.jhInst.ratioVs(d, spyBars)) || [];
@@ -4819,6 +4896,11 @@ else if(o.id==="rvol"){
         if(SPb&&typeof SPb.draw==="function"){ try{ var spPts=SPb.draw({c:c,d:d,o:o,head:head,out:oscSeries,sym:active,tf:tf}); if(spPts&&spPts.length) railPts=spPts; }catch(eSp){ if(veSp) veSp.textContent="could not draw"; } }
         else if(veSp) veSp.textContent="loading…";
       }
+      else if(o.k==="more"){ /* 2027-01-01 five more windows, drawn by jh-chart-more.js (loaded the first time one is on) */
+        var MR=(typeof window!=="undefined")&&window.JHMore;
+        if(MR&&typeof MR.draw==="function"){ try{ var mrPts=MR.draw({c:c,d:d,o:o,head:head,out:oscSeries,sym:active,tf:tf,ann:barsPerYear(d)}); if(mrPts&&mrPts.length) railPts=mrPts; }catch(eMr){ say("could not draw"); } }
+        else { say("loading…"); needMore().then(function(M){ if(M&&lastBars.length) paintOsc(lastBars); }); }
+      }
       else if(o.k==="revx"){ /* 2026-12-28 trend reversal tools, drawn by jh-chart-revx.js (loaded the first time one is on) */
         var RX=(typeof window!=="undefined")&&window.JHRevX, veRx=head.querySelector(".osc-v");
         if(RX&&typeof RX.draw==="function"){ try{ var rxPts=RX.draw({c:c,d:d,o:o,head:head,out:oscSeries,sym:active,tf:tf}); if(rxPts&&rxPts.length) railPts=rxPts; }catch(eRx){ if(veRx) veRx.textContent="could not draw"; } }
@@ -4831,11 +4913,15 @@ else if(o.id==="rvol"){
           loadCqOsc(ck);
           if(head.querySelector(".osc-v")) head.querySelector(".osc-v").textContent=cqOscCache[ck]&&cqOscCache[ck]!=="pending"?"CryptoQuant has no history for this one":"CryptoQuant EOD — loading…";
         } else {
-          addO(pts, o.c||"#f0b429");
-          var cqEnd=pts[pts.length-1].time, cqGap=(Date.now()/1000-cqEnd)/86400, cqV=head.querySelector(".osc-v");
+          addO(onBars(pts,d), o.c||"#f0b429");
+          var cqEnd=pts[pts.length-1].time, cqGap=(Date.now()/1000-cqEnd)/86400, cqV=head.querySelector(".osc-v"), cqW=pts.what;
+          if(cqV&&cqW){ var cqL=pts[pts.length-1].value, cqA=Math.abs(cqL); cqV.textContent=(cqA>=1e9?(cqL/1e9).toFixed(2)+"B":cqA>=1e6?(cqL/1e6).toFixed(2)+"M":cqA>=1e3?Math.round(cqL).toLocaleString("en-US"):cqA>=1?cqL.toFixed(2):cqL.toPrecision(3))+" · "+cqW+" · "+(pts.from||"Coin Metrics")+", free, daily"; }
           if(cqV&&cqGap>7){ cqV.textContent="ends "+new Date(cqEnd*1000).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"})+": CryptoQuant stopped answering, not a current reading"; cqV.style.color="#f0b429"; }
         }
       }
+      shortNumbers(oscSeries.slice(ownFrom),railPts);
+      { var longV=head.querySelector(".osc-v"); if(longV&&/^[-−]?[\d,]{9,}(\.\d+)?$/.test(longV.textContent)) longV.textContent=shortNumber(+longV.textContent.replace(/,/g,"").replace("−","-")); }
+      { var quiet=head.querySelector(".osc-v"); if(quiet&&(!quiet.textContent||quiet.textContent==="Unavailable")&&/^(mfi|obv|ad|cmf|chaikin|force|cvd|volosc|eom|rvol|voldd)$/.test(o.id)&&(!completeVolumes(d)||!d.slice(-60).some(function(b){ return b.volume>0; }))) quiet.textContent=d.slice(-60).some(function(b){ return b.volume>0; })?"part of this history comes without volume":"no trading volume for this symbol"; else if(quiet&&!quiet.textContent&&!(railPts&&railPts.length)&&/^(htrsi|htfma|copp|kst|rngpos)$/.test(o.id)) quiet.textContent="not enough bars at this interval"; }
       if(oscSrOn(o.id) && railPts && railPts.length>24) drawOscRails(c, d, railPts, o);
       if(lastTest && lastTest.equity && lastTest.equity.length && o.id==="macd"){ /* equity lives in test tab */ }
     });
@@ -5531,6 +5617,7 @@ else if(o.id==="rvol"){
     }
     if(areaOn) parts.push(window.jhSrAreasSvg(lastBars, INDS, {w:w,h:h,xy:xy}));
     svg.innerHTML=parts.join("");
+    if(window.JHLabels&&JHLabels.clear) JHLabels.clear(svg,{bars:lastBars,xy:xy});
   }
 
   function paintVolTape(){
@@ -5960,17 +6047,17 @@ else if(o.id==="rvol"){
       if(o.id==="rsi") return rsi(bars, o.p||14);
       if(o.id==="macd") return macd(bars, o.p||12, o.p2||26, o.p3||9).map(function(p){ return {time:p.time,value:p.macd}; });
       if(o.id==="stoch") return (stochFull(bars, o.p||14, 3, 3).k)||[];
-      if(o.id==="atr") return atr(bars,14);
-      if(o.id==="cci") return cci(bars,20);
-      if(o.id==="willr") return willr(bars,14);
-      if(o.id==="mfi") return mfi(bars,14);
+      if(o.id==="atr") return atr(bars,o.p||14);
+      if(o.id==="cci") return cci(bars,o.p||20);
+      if(o.id==="willr") return willr(bars,o.p||14);
+      if(o.id==="mfi") return mfi(bars,o.p||14);
       if(o.id==="obv") return obv(bars);
-      if(o.id==="mom") return mom(bars,10);
-      if(o.id==="roc") return roc(bars,12);
+      if(o.id==="mom") return mom(bars,o.p||10);
+      if(o.id==="roc") return roc(bars,o.p||12);
       if(o.id==="adx") return adx(bars, o.p||14);
-      if(o.id==="cmf") return cmf(bars,20);
+      if(o.id==="cmf") return cmf(bars,o.p||20);
       if(o.id==="uo") return uo(bars);
-      if(o.id==="cmo") return cmo(bars,14);
+      if(o.id==="cmo") return cmo(bars,o.p||14);
       if(o.id==="rvol") return rvolSeries(bars, o.p||20)||[];
       return [];
     }
@@ -8472,7 +8559,7 @@ else if(o.id==="rvol"){
   function saveLay(){
     function snap(arr){
       return arr.filter(function(i){ return i.on || i.hide || i.ob!=null || i.os!=null || i.p2!=null; }).map(function(i){
-        return {id:i.id,on:!!i.on,hide:!!i.hide,p:i.p,p2:i.p2,p3:i.p3,ob:i.ob,os:i.os,mult:i.mult,c:i.c,c2:i.c2,c3:i.c3,w:i.w,h:i.h};
+        return {id:i.id,on:!!i.on,hide:!!i.hide,p:i.p,p2:i.p2,p3:i.p3,ob:i.ob,os:i.os,mult:i.mult,c:i.c,c2:i.c2,c3:i.c3,w:i.w,h:i.h,src:i.src};
       });
     }
     saveJSON(LAY_KEY,{kindV:3,gridV:2,gridOn:gridOn,watermark:watermark,magnet:magnet,magnetMode:magnetMode,layout:layout,kind:kind,tf:tf,invert:invert,hiLo:hiLo,crossMode:crossMode,tzName:tzName,tzOff:tzOff,stayTool:stayTool,mode:mode,scale:keptScale(),volOn:volOn,volOff:!volOn,volHide:volHide,dark:dark,liveOn:liveOn,dwinOn:dwinOn,miniOn:miniOn,leftOn:leftOn,inds:snap(INDS),osc:snap(OSC)});

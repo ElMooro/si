@@ -3,7 +3,7 @@ const R=path.join(__dirname,'..'),p={exports:{}};Function('exports','module',pro
 function functions(raw){const nodes=p.exports.parse(raw,{ecmaVersion:'latest'}).body.find(n=>n.expression?.callee?.type==='FunctionExpression').expression.callee.body.body;return Object.fromEntries(nodes.filter(n=>n.type==='FunctionDeclaration').map(n=>[n.id.name,raw.slice(n.start,n.end)]));}
 const now=functions(fs.readFileSync(path.join(R,'jh-chart-engine.js'),'utf8')),old=functions(fs.readFileSync(path.join(__dirname,'fixtures/chart-market-volume/pre507/jh-chart-engine.js.txt'),'utf8'));
 const basic=['reportedVolume','volumeTotal','volumeFields','completeVolumes','volumeMean','toBars','sanitizeBars','uniq','rvolAt','rvolSeries','resampleToTf','utcMidnight','asDaily','mergeByDay','fillCandleBodies','weekBars','toRange','roundBar','roundBars','roundTick','tickSize','tickPrec','tickFromBars','fmtVol','obv'];
-function context(extra=[],prior=false){const f=prior?old:now,c={spec:id=>[id],periodKey:t=>new Date(t*1000).toISOString().slice(0,10),observationAxes:new WeakMap(),document:{getElementById:()=>null}};vm.createContext(c);vm.runInContext([...new Set(basic.concat(extra))].filter(n=>f[n]).map(n=>f[n]).join('\n'),c);return c;}
+function context(extra=[],prior=false){const f=prior?old:now,c={spec:id=>[id],periodKey:(t,k)=>k==='year'||k==='all'?'one':new Date(t*1000).toISOString().slice(0,10),observationAxes:new WeakMap(),document:{getElementById:()=>null}};vm.createContext(c);vm.runInContext([...new Set(basic.concat(extra))].filter(n=>f[n]).map(n=>f[n]).join('\n'),c);return c;}
 const serial=x=>JSON.parse(JSON.stringify(x)),rows=values=>values.map((volume,i)=>({time:Date.UTC(2026,0,i+1)/1000,open:100+i,high:102+i,low:99+i,close:101+i,volume}));
 
 test('reported volume requires an explicit finite nonnegative number, including genuine zero',()=>{
@@ -60,12 +60,14 @@ test('the OBV anchor remains explicit and missing subsequent volume breaks the c
  const c=context(),d=rows([null,100,null,100]),result=c.obv(d);assert.equal(result[0].value,0);assert.equal(result[1].value,100);assert.equal(result[2].value,undefined);assert.equal(result[3].value,undefined);
 });
 test('legacy volume-dependent overlays are explicitly unavailable for incomplete retained frames',()=>{
- const names=['vwma','vwap','cvd','mfi','adline','cmf','force','volOsc','eom','periodVwap','avwapFromAth','swingVwap'],c=context(names),d=rows(Array(80).fill(100));d[30].volume=null;
+ const names=['vwma','vwap','cvd','mfi','adline','cmf','force','volOsc','eom','periodVwap','avwapFromAth','swingVwap'],c=context(names.concat('anchorOf','dayBars','barGap')),d=rows(Array(80).fill(100));d[30].volume=null;
  for(const n of names)assert.deepEqual(serial(c[n](d,14,20)),n==='swingVwap'?{fromH:[],fromL:[]}:[],n);
 });
 test('complete-frame legacy arithmetic stays byte-for-byte numerically compatible',()=>{
- const names=['vwma','vwap','cvd','mfi','adline','cmf','force','volOsc','eom','periodVwap','avwapFromAth','swingVwap','ema','sma','swingPts','fractals'],a=context(names),b=context(names,true),d=rows(Array.from({length:80},(_,i)=>100+i));
- for(const name of names.slice(0,12))assert.deepEqual(serial(a[name](d,14,20)),serial(b[name](d,14,20)),name);
+ const names=['vwma','vwap','cvd','mfi','adline','cmf','force','volOsc','eom','periodVwap','avwapFromAth','swingVwap','ema','sma','swingPts','fractals'],a=context(names.concat('anchorOf','dayBars','barGap')),b=context(names,true),d=rows(Array.from({length:80},(_,i)=>100+i));
+ for(const name of names.slice(0,12).filter(n=>n!=='eom'))assert.deepEqual(serial(a[name](d,14,20)),serial(b[name](d,14,20)),name);
+ // 2027-01-01: Ease of Movement is written in its usual scale (1e8 times the old one), otherwise the same
+ const x=serial(a.eom(d,14)),y=serial(b.eom(d,14));assert.equal(x.length,y.length);x.forEach((p,i)=>assert.ok(Math.abs(p.value/(y[i].value*1e8)-1)<1e-9));
 });
 test('frame clearing disables redraw ownership before removeSeries callbacks can recreate an old profile',()=>{
  const c=context(['wipe']),elements=new Map([['hud',{textContent:'old',style:{display:'block'}}],['ohlc',{textContent:'old',style:{}}]]),removed=[];

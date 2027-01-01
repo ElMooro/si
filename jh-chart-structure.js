@@ -231,6 +231,8 @@
       var n = Object.keys(baseOn).filter(function (k) { return on[k]; }).length;
       cap.textContent = "STRUCT" + (n ? " " + n : "") + (open ? " \u25be" : " \u25b8");
       cap.setAttribute("aria-expanded", open ? "true" : "false");
+      // 2027-01-01 (Khalid: nothing may cover the newest bars): on a phone the chips beside this box lay on them, so there they open and fold with it (jh-chart-labels.js).
+      document.documentElement.classList.toggle("jh-struct-open", !!open);
       cap.title = open ? "Fold the structure marks" : "Structure marks: double tops and bottoms, accumulation, distribution, springs, upthrusts, thrusts, climaxes";
       bar.style.background = open ? "#12110Cee" : "transparent";
       bar.style.borderColor = open ? "#2B2820" : "transparent";
@@ -241,6 +243,7 @@
         // 2027-01-01 (Khalid, photo: the figures line and these buttons sat on the volume bars and the chart's logo): the buttons
         // start right of the logo and stand one row above the figures line under the cursor (#ohlc, given its own dark strip).
         st.setProperty("--jh-struct-w", open ? "64px" : (bar.offsetWidth ? bar.offsetWidth + 68 : 130) + "px");
+        var dk = document.querySelector(".jh-desk>div"); if (dk && dk.offsetWidth) st.setProperty("--jh-desk-w", dk.offsetWidth + 6 + "px");
         st.setProperty("--jh-struct-b", open ? (bar.offsetHeight || 28) + 56 + "px" : "54px");
       };
       if (bar.isConnected) room(); else setTimeout(room, 0);

@@ -1,4 +1,4 @@
-/* jh-chart-labels.js 1.0.0 (2027-01-01) jh-reskin-skip (signal colours are meaning, not theme)
+/* jh-chart-labels.js 1.1.0 (2027-01-01) jh-reskin-skip (signal colours are meaning, not theme)
    Khalid, 2027-01-01 17:21 UTC: "In a lot of indicators when you have writings like this it blocks the most current data. Like i cant see it it hide it".
 
    The chart library writes the name of a line or level inside the plot, left of its number, right over the newest bars. This file stands
@@ -8,7 +8,7 @@
    The code that draws keeps writing `title` as before and still reads it back. */
 (function(){
   "use strict";
-  var VERSION="1.0.0", W=window, LC=W.LightweightCharts;
+  var VERSION="1.1.0", W=window, LC=W.LightweightCharts;
   if(!LC||typeof LC.createChart!=="function"||W.JHLabels) return;
   var ADD=["addLineSeries","addAreaSeries","addBaselineSeries","addHistogramSeries","addCandlestickSeries","addBarSeries"], charts=[];
   function num(x){ return typeof x==="number"&&isFinite(x); }
@@ -20,9 +20,11 @@
     st.textContent=".jhkey{display:flex;flex:none;align-items:center;gap:0 10px;height:15px;overflow:hidden;white-space:nowrap;font:11px/15px 'IBM Plex Mono',ui-monospace,Menlo,monospace;color:#b2b5be;box-sizing:border-box;min-width:0;max-width:100%}"+
       ".jhkey span,#oscwrap .jhlane-i .jhkey span{flex:none;min-width:auto;overflow:visible}.jhkey i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;font-style:normal}.jhkey b{font-weight:600;margin-left:5px}"+
       ".osc>.jhkey{padding:0 10px}.osc-head .jhkey{margin:0 6px}.jhlane-i .jhkey{max-width:78%}.osc.osc-hid .jhkey{display:none}"+
-      ".jhkey-m{margin-left:14px;gap:0 12px;cursor:default}.jhkey-o{position:absolute;left:10px;top:6px;z-index:5;pointer-events:none}"+
+      ".jhkey-m{padding:0 12px;gap:0 14px;cursor:default;background:var(--bg,#000)}"+
       ".jhkey-t{position:absolute;right:0;z-index:9;display:none;padding:4px 8px;border:1px solid #363a45;border-radius:4px;background:#1e222d;color:#fff;font:11px/16px 'IBM Plex Mono',ui-monospace,Menlo,monospace;white-space:nowrap;pointer-events:none}"+
-      ".jhkey-t i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}@media(max-width:760px){.jhkey{font-size:10px;gap:0 8px}.osc>.jhkey{padding:0 6px}.osc .jhkey b,.jhkey-m{display:none}.jhlane-i .jhkey{max-width:none}}";
+      ".jhkey-t i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}@media(max-width:760px){.jhkey{font-size:10px;gap:0 8px}.osc>.jhkey{padding:0 6px}.osc .jhkey b,.jhkey-m{display:none}.jhlane-i .jhkey{max-width:none}"+
+      /* a phone: the buttons of the price chart keep off the newest bars. The legend's rows end before them, and the chips at the bottom open and fold with STRUCT (jh-chart-structure.js) */
+      "#chart-readouts>#legend{max-width:calc(100% - 42px)}#jt-chip{font-size:0!important;gap:0!important}html:not(.jh-struct-open) .jh-desk>div:first-child,html:not(.jh-struct-open) #vol-tools{display:none!important}}";
     (document.head||document.documentElement).appendChild(st);
   }
   /* a number as the axis writes it */
@@ -52,7 +54,7 @@
   function low(x){ return String(x||"").toLowerCase().replace(/\s+/g," ").trim(); }
   function same(a,b){ a=low(a); b=low(b); return !!a&&!!b&&(a===b||b.indexOf(a)===0||a.indexOf(b)===0); }
   /* where a chart's key stands: an indicator window has one name in its title row and more of them in a row above its plot (the row of
-     jh-chart-indyoy.js where there is one); the price chart has it beside Volume in its legend; a second chart at its top left */
+     jh-chart-indyoy.js where there is one); the price chart has a thin row of its own right over it; any other chart none: the pointer on its axis says the names */
   function put(box,into,before){ if(box.parentNode!==into||box.nextSibling!==before){ var was=box.parentNode; into.insertBefore(box,before); if(was&&was!==into) empty(was); } }
   function empty(up){ if(up&&/jhlane-i/.test(up.className)&&!up.childNodes.length) up.style.display="none"; }
   function place(R,n){
@@ -67,12 +69,9 @@
       return;
     }
     if(R.el.id==="host"){
-      var lg=document.getElementById("legend"); if(!lg) return; box.className="jhkey jhkey-m";
-      at=lg.querySelector(".leg-row[data-kind=vol]"); if(at) put(box,at,null); else put(box,lg,null);
-      if(!R.watch){ R.watch=new MutationObserver(function(){ if(!box.isConnected){ R.key=null; soon(R); } }); R.watch.observe(lg,{childList:true}); }
+      at=document.getElementById("stage"); if(!at) return; box.className="jhkey jhkey-m"; put(box,at.parentNode,at);                                       // a row of its own over the chart: in the legend it lay on older bars
       return;
     }
-    box.className="jhkey jhkey-o"; if(R.el.parentNode) put(box,R.el.parentNode,null);
   }
   function paint(R){
     R.raf=0; if(R.dead||!R.el.isConnected) return;
@@ -83,6 +82,7 @@
     var key=JSON.stringify(list.map(function(r){ return [r.name,r.color,r.text]; }));
     if(key===R.key&&(!list.length||R.box&&R.box.isConnected)) return;
     R.key=key;
+    if(!pane&&R.el.id!=="host") return;                     // the other chart pages have a readout of their own: the pointer on the axis names the lines there
     if(!list.length){ if(R.box){ var up=R.box.parentNode; R.box.remove(); empty(up); if(pane) pane.__jhkey=null; } return; }
     css();
     if(!R.box){ R.box=document.createElement("div"); R.box.className="jhkey"; }
@@ -137,6 +137,28 @@
     P.removeSeries=function(s){ var R=this.__jhLabels; if(R){ R.series=R.series.filter(function(E){ return E.s!==s; }); soon(R); } return rm.apply(this,arguments); };
     P.remove=function(){ var R=this.__jhLabels; if(R){ R.dead=true; if(R.box) R.box.remove(); charts=charts.filter(function(x){ return x!==R; }); } return end.apply(this,arguments); };
   }
+  /* Words that studies write on the price chart themselves (patterns, zones, sweeps): over the newest bars a short tag steps above or under
+     them and a long one moves left, so the last 12 bars stay in view. b = {x, hi, lo} per bar in pixels, t = {l, r, t, b} of one text. */
+  function away(t,b,zone,taken){
+    var hi=Infinity, lo=-Infinity, h=t.b-t.t, w=t.r-t.l, cut=false, i;
+    for(i=0;i<b.length;i++) if(b[i].x>=zone&&b[i].x>=t.l-3&&b[i].x<=t.r+3){ hi=Math.min(hi,b[i].hi); lo=Math.max(lo,b[i].lo); if(b[i].hi<t.b&&b[i].lo>t.t) cut=true; }
+    if(!cut) return null;
+    function free(y){ return !taken.some(function(q){ return q.l<t.r&&q.r>t.l&&q.t<y+h&&q.b>y; }); }
+    if(w<=90){ for(i=0;i<5;i++){ var up=hi-3-h-i*(h+1), dn=lo+3+i*(h+1), a=Math.abs(up-t.t), z=Math.abs(dn-t.t), one=up>2&&free(up)?up:null, two=free(dn)?dn:null; if(one!=null&&(two==null||a<=z)) return {x:0,y:one-t.t}; if(two!=null) return {x:0,y:two-t.t}; } return {x:0,y:hi-3-h-t.t}; }
+    return {x:Math.max(-t.l+2,zone-6-t.r),y:0};
+  }
+  function clear(svg,ctx){
+    try{
+      var d=ctx.bars||[], n=d.length, near=d.slice(-12), b=[], i; if(!svg||n<20) return 0;
+      for(i=0;i<near.length;i++){ var H=ctx.xy(near[i].time,near[i].high), L=ctx.xy(near[i].time,near[i].low); if(H&&L) b.push({x:H.x,hi:H.y,lo:L.y}); }
+      if(!b.length) return 0;
+      var end=b[b.length-1].x, zone=Math.min(b[0].x,end-60), all=svg.querySelectorAll("text"), taken=[], n2=0;
+      for(i=0;i<all.length;i++){ var e=all[i], x=parseFloat(e.getAttribute("x")); if(!(x>zone-460)||x>end+3) continue; var q=e.getBBox(); if(!q.width||q.x+q.width<zone) continue;
+        var t={l:q.x,r:q.x+q.width,t:q.y,b:q.y+q.height}, m=away(t,b,zone,taken); if(m){ var mv="translate("+m.x.toFixed(1)+" "+m.y.toFixed(1)+")", box=e.previousElementSibling; e.setAttribute("transform",mv); if(box&&box.tagName==="rect"&&Math.abs(+box.getAttribute("height")-q.height)<12&&Math.abs(+box.getAttribute("x")-q.x)<10) box.setAttribute("transform",mv); t={l:t.l+m.x,r:t.r+m.x,t:t.t+m.y,b:t.b+m.y}; n2++; }
+        taken.push(t); }
+      return n2;
+    }catch(e){ return 0; }
+  }
   function adopt(c,el){
     var R={c:c,el:el,series:[],raf:0,key:"[]",at:null,box:null,dead:false}; c.__jhLabels=R; hook(c); charts.push(R);
     try{ c.subscribeCrosshairMove(function(p){ var at=p&&p.time!=null?p.seriesData:null; if(!at&&!R.at) return; R.at=at; soon(R); }); }catch(e){}
@@ -146,5 +168,5 @@
   var make=LC.createChart, mine=function(el){ var c=make.apply(this,arguments), box=typeof el==="string"?document.getElementById(el):el; try{ return box?adopt(c,box):c; }catch(e){ return c; } };
   /* the library's own object is frozen, so the page gets a copy whose createChart is ours */
   var copy={}; Object.keys(LC).forEach(function(k){ copy[k]=LC[k]; }); copy.createChart=mine; W.LightweightCharts=copy;
-  W.JHLabels={version:VERSION,charts:function(){ return charts; },rows:function(c){ return c&&c.__jhLabels?rows(c.__jhLabels):[]; },repaint:function(){ charts.forEach(function(R){ R.key=null; soon(R); }); }};
+  W.JHLabels={version:VERSION,clear:clear,away:away,charts:function(){ return charts; },rows:function(c){ return c&&c.__jhLabels?rows(c.__jhLabels):[]; },repaint:function(){ charts.forEach(function(R){ R.key=null; soon(R); }); }};
 })();

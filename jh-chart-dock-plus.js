@@ -161,14 +161,15 @@
     d.forEach(function (b) { if (b.close > peak) peak = b.close; var x = b.close / peak - 1; if (x < dd) { dd = x; at = b.time; } });
     return { dd: dd, at: at };
   }
+  /* Wilder's, as on the chart (2027-01-01): a mean of the first n true ranges, then one n-th of each new one */
   function atr(d, n) {
     if (d.length < n + 1) return null;
-    var s = 0;
-    for (var i = d.length - n; i < d.length; i++) {
-      var b = d[i], p = d[i - 1].close, h = fin(b.high) ? b.high : b.close, l = fin(b.low) ? b.low : b.close;
-      s += Math.max(h - l, Math.abs(h - p), Math.abs(l - p));
+    var s = 0, a = null;
+    for (var i = 1; i < d.length; i++) {
+      var b = d[i], p = d[i - 1].close, h = fin(b.high) ? b.high : b.close, l = fin(b.low) ? b.low : b.close, t = Math.max(h - l, Math.abs(h - p), Math.abs(l - p));
+      if (i < n) s += t; else if (i === n) a = (s + t) / n; else a += (t - a) / n;
     }
-    return s / n;
+    return a;
   }
   function rsi(d, n) {
     if (d.length < n + 1) return null;

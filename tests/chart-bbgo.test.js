@@ -75,7 +75,7 @@ test("popular Terminal functions are on the keyboard and mapped to harvests", ()
 });
 
 test("engine ships Ichimoku displacement, cloud, RTH session, splits, and yellow GO bar", () => {
-  assert.match(engine, /spanA\.push\(\{time:d\[i\]\.time\+26\*step/);
+  assert.match(engine, /off=25, nx=d&&d\.length\?nextTimes\(d,off\)/);   // 2027-01-01: the cloud stands 25 bars ahead on real trading days
   assert.match(engine, /chikou\.push/);
   assert.match(engine, /function paintIchCloud/);
   assert.match(engine, /function paintSessionShade/);

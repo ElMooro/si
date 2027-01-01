@@ -59,6 +59,15 @@ test('layers that wrap the chart class later (year-ago views) keep working and t
   assert.deepEqual(B.rows(), [['x', '50.00']]);
 });
 
+test('words a study writes on the price chart step off the newest bars', () => {
+  const A = boot().box.JHLabels.away, bars = [100, 107, 114].map(x => ({ x, hi: 50, lo: 90 }));
+  const tag = A({ l: 100, r: 130, t: 60, b: 72 }, bars, 95, []); assert.equal(tag.x, 0); assert.ok(60 + tag.y + 12 <= 47 || 60 + tag.y >= 93, 'a short tag goes over or under the bars');
+  const long = A({ l: 20, r: 300, t: 60, b: 72 }, bars, 95, []); assert.ok(300 + long.x <= 95 || 20 + long.x === 2); assert.equal(long.y, 0);
+  assert.equal(A({ l: 100, r: 130, t: 10, b: 22 }, bars, 95, []), null); assert.equal(A({ l: 125, r: 150, t: 60, b: 72 }, bars, 95, []), null);
+  const two = A({ l: 100, r: 130, t: 60, b: 72 }, bars, 95, [{ l: 100, r: 130, t: 60 + tag.y, b: 72 + tag.y }]); assert.notEqual(two.y, tag.y);
+  assert.match(read('jh-chart-engine.js'), /if\(window\.JHLabels&&JHLabels\.clear\) JHLabels\.clear\(svg,\{bars:lastBars,xy:xy\}\);/);
+});
+
 test('chart.html loads it straight after the library and before everything that draws', () => {
   const html = read('chart.html'), lib = html.indexOf('/lightweight-charts.standalone.production.js"></script>'), own = html.indexOf('<script src="/jh-chart-labels.js'), next = html.indexOf('<script', lib + 10);
   assert.ok(lib > 0 && own === next, 'nothing may stand between the library and jh-chart-labels.js');
@@ -69,4 +78,11 @@ test('chart.html loads it straight after the library and before everything that 
 
 test('the strip of an indicator window takes the key in when it is rewritten', () => {
   assert.match(read('jh-chart-indyoy.js'), /L\.row\.textContent = ""; if \(pane\.__jhkey\) L\.row\.appendChild\(pane\.__jhkey\)/);
+});
+
+test('the price chart keeps its bars clear: its names have a row over the chart, and on a phone its buttons stay off the newest bars', () => {
+  const s = read('jh-chart-labels.js'), st = read('jh-chart-structure.js');
+  assert.match(s, /document\.getElementById\("stage"\)[^\n]*put\(box,at\.parentNode,at\)/); assert.ok(!/leg-row\[data-kind=vol\]/.test(s), 'not in the legend, which lies on the bars');
+  assert.match(s, /@media\(max-width:760px\)[\s\S]*html:not\(\.jh-struct-open\) \.jh-desk>div:first-child,html:not\(\.jh-struct-open\) #vol-tools\{display:none!important\}/);
+  assert.match(st, /classList\.toggle\("jh-struct-open", !!open\)/); assert.match(read('jh-chart-distribution.js'), /jh-chart-structure\.js\?v=20270101/);
 });

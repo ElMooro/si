@@ -128,7 +128,7 @@ test('a history that cannot be read says so instead of drawing something else', 
 test('the chart loads the box, the Indicators list opens it, and the edit is the newest engine ledger layer', () => {
   assert.match(read('jh-chart-ai-desk.js'), /s\.src = "\/jh-chart-spx\.js\?v=\d+"/);
   assert.ok(eng.includes('data-spx-box'));
-  assert.strictEqual(sha(eng), L.after);
+  assert.strictEqual(sha(ledger.peelIndReview(eng, 'jh-chart-engine.js')), L.after);
   assert.strictEqual(sha(ledger.peelSpxBox(eng, 'jh-chart-engine.js')), L.before);
 });
 

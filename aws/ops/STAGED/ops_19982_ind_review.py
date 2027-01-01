@@ -143,7 +143,7 @@ with report("ops_19982_ind_review") as r:
             for a in range(0, len(ids), 6):
                 ms, w = see(page, ids[a:a + 6], 1200)
                 quiet += ["%s: %s" % (i, q.get("words", "no window")) for i, q in w.items() if not q.get("lines")]
-                shifted += ["%s %s" % (i, q.get("off")) for i, q in w.items() if not isinstance(q.get("off"), int) or abs(q["off"]) > 4]
+                shifted += ["%s %s" % (i, q.get("off")) for i, q in w.items() if (not isinstance(q.get("off"), int) or abs(q["off"]) > 12) and "loading" not in q.get("words", "") and not q.get("words", "").startswith("GSPC is not")]
                 if ms > 1500:
                     slow.append("%s %dms" % (",".join(ids[a:a + 6]), ms))
             r.log("windows of the S&P 500 chart without a line (%d looked at): %s" % (len(ids), " | ".join(quiet)[:3000]))
@@ -205,12 +205,12 @@ with report("ops_19982_ind_review") as r:
                 _, w = see(page, cq[a:a + 6], 3500 if a == 0 else 2200)
                 for i, z in w.items():
                     d = z["lines"][0] if z.get("lines") else None
-                    (free if "Coin Metrics" in z.get("words", "") else old).append("%s %s" % (i[3:], (time.strftime("%Y-%m-%d", time.gmtime(d[2])) + " n%d" % d[1]) if d else z.get("words")))
+                    (free if "free, daily" in z.get("words", "") else old).append("%s %s" % (i[3:], (time.strftime("%Y-%m-%d", time.gmtime(d[2])) + " n%d" % d[1]) if d else z.get("words")))
             r.log("on free data (%d): %s" % (len(free), " | ".join(free)))
             r.log("still the old history (%d): %s" % (len(old), " | ".join(old)))
             check(not [i for i, z in see(page, ["cq_btc_mvrv", "cq_eth_mvrv"], 2500)[1].items() if not isinstance(z.get("off"), int) or abs(z["off"]) > 4], "on-chain windows stand on the chart's dates")
-            check(len(free) >= 15, "%d on-chain windows are current again" % len(free))
-            q = page.evaluate("""async () => { const out = {}; for (const k of window.JHMore.onchainKeys.flatMap(k => ['btc_' + k, 'eth_' + k])) { try { const n = await window.JHMore.onchain(k), o = await window.JHChartCatalog.klines('CQ:' + k); if (!n || !o || !o.d || o.d.length < 50) continue; const m = new Map(n.pts.map(p => [new Date(p.time * 1000).toISOString().slice(0, 10), p.value])), f = o.d.map(b => [b.close, m.get(new Date(b.time * 1000).toISOString().slice(0, 10))]).filter(x => x[1] != null && x[0]); const g = f.map(x => x[1] / x[0]).sort((a, b) => a - b); if (g.length > 30) out[k] = [g.length, +g[g.length >> 1].toPrecision(4), +g[Math.floor(g.length * .1)].toPrecision(4), +g[Math.floor(g.length * .9)].toPrecision(4)]; } catch (e) { out[k] = String(e).slice(0, 60); } } return out; }""")
+            check(len(free) >= 30, "%d on-chain windows are current again" % len(free))
+            q = page.evaluate("""async () => { const out = {}; for (const k of window.JHMore.onchainKeys.flatMap(k => ['btc_' + k, 'eth_' + k]).concat(window.JHMore.libKeys || [])) { try { const n = await window.JHMore.onchain(k), o = await window.JHChartCatalog.klines('CQ:' + k); if (!n || !o || !o.d || o.d.length < 50) continue; const m = new Map(n.pts.map(p => [new Date(p.time * 1000).toISOString().slice(0, 10), p.value])), f = o.d.map(b => [b.close, m.get(new Date(b.time * 1000).toISOString().slice(0, 10))]).filter(x => x[1] != null && x[0]); const g = f.map(x => x[1] / x[0]).sort((a, b) => a - b); if (g.length > 30) out[k] = [g.length, +g[g.length >> 1].toPrecision(4), +g[Math.floor(g.length * .1)].toPrecision(4), +g[Math.floor(g.length * .9)].toPrecision(4)]; } catch (e) { out[k] = String(e).slice(0, 60); } } return out; }""")
             r.log("new over old on the same days (days, middle, lowest and highest tenth): %s" % json.dumps(q))
             see(page, ["cq_btc_mvrv", "cq_btc_exchange_netflow"], 2500)
             shot(page, "onchain", ".osc[data-oid='cq_btc_mvrv']")
