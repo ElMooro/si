@@ -33,4 +33,4 @@ def test_known_hosts_and_pure_parts():
 def test_once_a_day_and_in_the_manifest():
     sch = json.loads(text(SRC, 'config.json'))['eventbridge_scheduler']
     row = [r for r in json.loads(text('config', 'schedule-manifest.json'))['schedules'] if r['name'] == sch['schedule_name']]
-    assert len(row) == 1 and row[0]['expr'] == sch['cron'] == 'cron(52 23 * * ? *)'
+    assert len(row) == 1 and row[0]['expr'] == sch['cron'] == 'cron(40 23 * * ? *)'
