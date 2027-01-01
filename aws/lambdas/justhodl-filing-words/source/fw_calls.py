@@ -6,6 +6,9 @@ from __future__ import annotations
 import re
 
 FIRST_DAY = "2022-01-01"
+COUNT_V = 2                # raise it when the way a call is counted changes: every call is then read again once
+# words a call says more ways than a filing writes them: the short "AI" (capitals, a word of its own) beside the spelled-out words
+CALL_EXTRA = {"ai": r"(?<![A-Za-z0-9.])A\.?I\.?(?![A-Za-z0-9])"}
 PHRASE = re.compile(r'"([^"]+)"')
 
 
@@ -19,6 +22,18 @@ def pattern(query):
     if not ps:
         return None
     return re.compile(r"(?<![a-z0-9])(?:" + "|".join(re.escape(p).replace(r"\ ", r"[\s\-]+") for p in ps) + r")(?![a-z0-9])", re.I)
+
+
+def patterns(terms):
+    """{id: compiled pattern} for calls: each term's phrases (any case) and, where CALL_EXTRA has one, its short form (case kept)"""
+    out = {}
+    for t in terms:
+        p = pattern(t[2])
+        extra = CALL_EXTRA.get(t[0])
+        if extra:
+            p = re.compile("(?:" + (p.pattern if p else "(?!x)x") + ")|(?-i:" + extra + ")", re.I) if p else re.compile(extra)
+        out[t[0]] = p
+    return out
 
 
 def count(text, pats):

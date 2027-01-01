@@ -36,7 +36,7 @@ except Exception:  # noqa: BLE001 - the guard never blocks the engine
     fmp_guard = None
 
 ENGINE = "justhodl-filing-words"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/filing-words.json"
 STATE = "data/filing-words/_state.json"
@@ -52,7 +52,7 @@ CALLS = "filing-words-bank/v1/calls.json.gz"
 SP500 = "data/sp500.json"
 FMP = "https://financialmodelingprep.com/stable/"
 CALL_WORKERS = 3
-CALLS_CAP = 1_500_000_000      # bytes for the whole first fill: about 0.6 GB expected; past this the engine stops asking and says so
+CALLS_CAP = 1_500_000_000      # bytes in all: the first fill (0.51 GB) and one reading again for the short "AI" (about 0.5 GB); past this the engine stops asking and says so
 RUN_CAP = 700_000_000          # bytes in one run
 DATES_EVERY = 7                # a company's list of calls is read again once a week
 CREDIT = ("Source: U.S. Securities and Exchange Commission, EDGAR full-text search (forms 10-K, 10-Q and 8-K with their exhibits). "
@@ -189,7 +189,7 @@ def calls_part(client, t0, budget, event, log):
         key = fmp_key()
     except Exception as e:  # noqa: BLE001
         return {"stop": "no FMP key (%s)" % type(e).__name__}, None
-    pats = {t[0]: C.pattern(t[2]) for t in B.TERMS}
+    pats = C.patterns(B.TERMS)
     lock = threading.Lock()
 
     def over():
@@ -231,7 +231,7 @@ def calls_part(client, t0, budget, event, log):
             run_bytes += nb
             asked += 1
             if len(text) > 2000:
-                seen.setdefault(sym, {})[k] = {"d": str((d[0].get("date") or dd))[:10], "h": C.count(text, pats)}
+                seen.setdefault(sym, {})[k] = {"d": str((d[0].get("date") or dd))[:10], "h": C.count(text, pats), "v": C.COUNT_V}
                 tried.pop(sym + "|" + k, None)
             else:
                 tried[sym + "|" + k] = day          # not out yet: tried again after three days
@@ -244,7 +244,8 @@ def calls_part(client, t0, budget, event, log):
     for s in mem:
         for y, q, dd in (dates.get(s) or {}).get("l") or []:
             k = "%dQ%d" % (y, q)
-            if k in (seen.get(s) or {}) or dd > day or tried.get(s + "|" + k, "") > back3:
+            old = (seen.get(s) or {}).get(k)
+            if (old and int(old.get("v") or 1) >= C.COUNT_V) or dd > day or tried.get(s + "|" + k, "") > back3:
                 continue
             jobs.append((s, y, q, dd))
     jobs.sort(key=lambda j: j[3], reverse=True)                 # newest calls first
@@ -256,7 +257,8 @@ def calls_part(client, t0, budget, event, log):
     used += run_bytes
     days[day] = int(days.get(day, 0)) + run_bytes
     days = dict(sorted(days.items())[-60:])
-    left = sum(1 for s in mem for y, q, dd in (dates.get(s) or {}).get("l") or [] if "%dQ%d" % (y, q) not in (seen.get(s) or {}) and dd <= day)
+    left = sum(1 for s in mem for y, q, dd in (dates.get(s) or {}).get("l") or []
+               if int(((seen.get(s) or {}).get("%dQ%d" % (y, q)) or {}).get("v") or 0) < C.COUNT_V and dd <= day)
     if used > CALLS_CAP and left:
         stop = stop or "stopped: the fill used %.2f GB, well over the 0.6 GB expected" % (used / 1e9)
     info = {"asked": asked, "run_mb": round(run_bytes / 1e6, 1), "used_gb": round(used / 1e9, 3), "left": left, "calls": sum(len(v) for v in seen.values()),

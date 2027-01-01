@@ -39,6 +39,9 @@ def test_calls():
     h = C.count("We saw a Slowdown; a reduction-in-force and layoffs. Tariffs, tariffs! Artificial Intelligence in our data centers.", pats)
     assert h == {"slowdown": 1, "layoffs": 2, "tariffs": 2, "ai": 1, "datacenter": 1}, h
     assert C.count("tariffsx untariffs", pats) == {}
+    cp = C.patterns(B.TERMS)
+    assert C.count("Our AI platform and A.I. agents; artificial intelligence. Said, AIG, C3.ai, aim, OpenAI's.", cp).get("ai") == 3, C.count("Our AI platform and A.I. agents; artificial intelligence. Said, AIG, C3.ai, aim, OpenAI's.", cp)
+    assert C.count("the ai team", cp).get("ai") is None and C.count("Tariffs and tariffs", cp)["tariffs"] == 2
     seen = {}
     for i in range(60):
         s = "S%02d" % i
