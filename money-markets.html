@@ -39,6 +39,8 @@ table.mk-t{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:
 #mk-method ul{color:var(--tx2);font-size:12.5px;line-height:1.6;padding-left:18px;max-width:1100px}#mk-method b{color:var(--tx)}
 .mk-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 20px;background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:13px 15px;margin-top:8px}.mk-facts div{font-size:13px;line-height:1.5}.mk-facts span{display:block;color:var(--tx3);font-size:11.5px}
 .wrap .jh-secbadge.float,.jhr-wrap{display:none!important}
+/* the site's menu button and side tabs stand at the edges: keep row names and figures clear of them */
+@media (min-width:761px) and (max-width:1700px){.wrap{padding-left:56px;padding-right:34px}}
 @media (max-width:1300px){.mk-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.mk-lamps{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:1100px){.mk-two{grid-template-columns:minmax(0,1fr)}.mk-facts{grid-template-columns:1fr 1fr}}
 @media (max-width:760px){.wrap{padding:10px 10px 30px}header.mk-top{flex-wrap:wrap;padding:10px 12px;position:static}section{scroll-margin-top:8px}header nav{display:flex;flex-wrap:wrap;gap:4px 12px}header nav a{margin-left:0}h1{font-size:19px}#mk-head{font-size:17px}.mk-svg{height:260px}.mk-svg.s{height:220px}.mk-svg.xs{height:110px}.mk-tiles,.mk-lamps{grid-template-columns:repeat(2,minmax(0,1fr))}.mk-tile strong{font-size:18px}.mk-say{grid-template-columns:minmax(0,1fr);gap:1px 0}.mk-say dd{margin-bottom:8px}.mk-t th.n{white-space:normal;min-width:136px;max-width:158px;line-height:1.3}.mk-t th.n small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.mk-bar{grid-template-columns:minmax(0,1fr) auto;gap:3px 10px}.mk-bar>div{grid-column:1/-1;grid-row:2}}
@@ -77,7 +79,7 @@ table.mk-t{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:
 </div>
 <div id="mk-tip" hidden></div>
 <script src="/jh-world-map.js?v=20261231"></script>
-<script src="/jh-money-markets.js?v=20270101b"></script>
+<script src="/jh-money-markets.js?v=20270101c"></script>
 <script src="/jh-nav-drawer.js" defer></script>
 <script src="/sidebar.js" defer></script>
 </body></html>

@@ -23,7 +23,7 @@
   function chg(v, c) { return !ok(v) ? '<span class="mut">–</span>' : '<span class="' + (Math.abs(v) < .005 ? 'mut' : v > 0 ? 'up' : 'dn') + '">' + (c === '%' ? pct(v) : c === '$bn' ? (v > 0 ? '+' : v < 0 ? '−' : '') + '$' + Math.abs(v).toFixed(1) + 'bn' : c === 'bp' ? sg(v / 100, 2) : sg(v, 2)) + '</span>'; }
   function day(d, y) { return d ? MON[+d.slice(5, 7) - 1] + ' ' + (+d.slice(8, 10)) + (y === false ? '' : ', ' + d.slice(0, 4)) : '–'; }
   function mon(d) { return d ? MON[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4) : '–'; }
-  function when(d) { var t = new Date(d); return isNaN(t) ? '–' : MON[t.getMonth()] + ' ' + t.getDate() + ', ' + t.getFullYear() + ', ' + t.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); }
+  function when(d) { var t = new Date(d); return isNaN(t) ? '–' : t.toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' Chicago time'; }
   function num(d) { return Date.parse(d + 'T00:00:00Z') / 864e5; }
   function iso(x) { return new Date(Math.round(x) * 864e5).toISOString().slice(0, 10); }
   function near(e, sel) { return e && e.target && e.target.closest ? e.target.closest(sel) : null; }

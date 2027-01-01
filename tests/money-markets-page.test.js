@@ -62,6 +62,7 @@ test('the chips, a link to one line, and a day without figures', async () => {
   for (const k of ['*', '!', 'Overnight', 'Treasury bills']) { await press('mk-groups', k); clean(els); }
   for (const k of ['0', '4', '*']) { await press('mk-curve-pick', k); clean(els); }
   for (const s of D.signs) { await press('mk-spike-pick', s.k); clean(els); }
+  const t = await render((f) => { f['data/money-markets.json'].generated_at = '2027-01-01T21:29:32Z'; }); assert.match(t.els['mk-status'].textContent, /Jan 1, 2027, 3:29.PM Chicago time/);
   const a = await render(null, '#m=b13'); assert.equal(a.J.state.id, 'b13'); assert.equal(a.els['s-hist'].seen, 1);
   const b = await render((f) => { delete f['data/money-markets.json']; }); assert.equal(b.ready, 'error'); assert.match(b.els['mk-status'].textContent, /could not be read/);
 });
