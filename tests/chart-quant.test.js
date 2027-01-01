@@ -253,7 +253,9 @@ test('timing tools: the pane module carries the engine record word for word', ()
   assert.equal(QT.record_timing.vts.verdict, 'risk');
 });
 
-test('timing tools: each pane draws from the engine file with today\'s reading and its record on hover', () => {
+test('timing tools: each pane draws from the engine file with today\'s reading and its record on hover', (t) => {
+  // the fixture is the engine's file of December 2026; a date in another year than today's is shown with its year, so read it on its own day
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-19T15:00:00Z') });
   QT._set('tim', JSON.parse(read('tests/fixtures/quant-timing/timing.json')));
   const want = {
     xvts: /^VIX term structure 0\.93 \(VIX 20\.38 \/ 3-month 22\.01\) \u00b7 contango/,
