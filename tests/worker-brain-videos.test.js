@@ -324,3 +324,8 @@ test('once a day every list is read again: only what is new is saved, a new publ
   // what he took off the list does not come back by itself; added by hand it does
   await put(env, { droplist: x }, at(t)); await found([a, b, x]); assert.equal((await lists()).lists.length, 3); await put(env, { addlist: x }, at(t)); assert.equal((await lists()).lists.length, 4);
 });
+
+test('the second listening is asked only of a Windows app that leaves the computer alone while he uses it', async () => {
+  const env = { USER_DATA: kvList() }, of = async (v, kind = 'laptop') => (await ask(env, 'GET', '', { q: '?app=' + v.replace(/\D/g, '') + 'abcd&kind=' + kind + '&en=1&v=' + v })).doc.better; await put(env, { better: true });
+  assert.deepEqual([await of('2.0.484'), await of('2.0.485'), await of('2.0.512'), (await ask(env, 'GET')).doc.better], [false, true, true, true]);
+});

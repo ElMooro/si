@@ -259,6 +259,8 @@ async function device(env, k, url, ix, now, keep) {
   if (write) { for (const p of Object.keys(by)) if (now - by[p].at > 30 * 86400e3) delete by[p]; by[pc] = { at: now, kind: me.kind, v: str(url.searchParams.get("v"), 20), ...(did ? { did } : {}), ...(had && had.on && now - had.onAt < READS ? { on: had.on, onAt: had.onAt } : {}) }; await env.USER_DATA.put(k.seen, JSON.stringify({ ...d, by })); }
   return { me, by };
 }
+// the Windows app listens a second time only while nobody uses the computer since 2.0.485: an earlier one slowed his laptop with it, so it isn't asked to
+const older = (v, n) => { const m = /^2\.0\.(\d+)$/.exec(v || ""); return !!m && +m[1] < n; };
 const rowOf = (v) => { const c = v.check; return c ? { ...v, check: { at: c.at, level: c.level, tries: c.tries, doubts: c.doubts, agree: c.agree, share: c.share } } : v; };
 // the videos his devices have open right now, as each of them says when it begins one
 const READS = 10 * 60e3, readingNow = (by, now) => new Set(Object.values(by || {}).flatMap((x) => (x.on && now - x.onAt < READS ? x.on : [])));
@@ -453,7 +455,7 @@ export async function brainVideos(request, env, url, { resolveIdentity, storeFor
     }
     if (id === null) {
       const ix = await index(env, k), t = now(), dev = await device(env, k, url, ix, t, () => env.USER_DATA.put(k.index, JSON.stringify(ix))), by = dev ? dev.by : (await read(env, k.seen, {})).by || {}, from = Math.max(0, parseInt(url.searchParams.get("videos"), 10) || 0);
-      return say(200, { ...ix, queue: queued(ix, !!(dev && dev.me.en)), videos: ix.videos.slice(from, from + ROWS), total: ix.videos.length, seen: lastSeen(by), work: await read(env, k.work, null), ...(dev ? { todo: todoOf(ix, t) } : {}), next: await nextOf(env, k, ix, t, dev && dev.me, by).catch(() => null) });
+      return say(200, { ...ix, better: ix.better && !(dev && dev.me.kind === "laptop" && older(url.searchParams.get("v"), 485)), queue: queued(ix, !!(dev && dev.me.en)), videos: ix.videos.slice(from, from + ROWS), total: ix.videos.length, seen: lastSeen(by), work: await read(env, k.work, null), ...(dev ? { todo: todoOf(ix, t) } : {}), next: await nextOf(env, k, ix, t, dev && dev.me, by).catch(() => null) });
     }
     if (!ID.test(id)) return say(400, { error: "that is not a video" });
     const doc = await read(env, k.one(id), null);
