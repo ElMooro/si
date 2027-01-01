@@ -103,17 +103,20 @@ def reddit_bank(c, doc):
     return out
 
 
-def dollars(c, tickers):
-    """dollars traded a session, oldest first, from the daily bank of every US listing"""
+def traded(c, tickers):
+    """{ticker: (dollars traded a session, oldest first, change over five sessions)} from the daily bank of every US listing"""
+    import polygon_bankfirst as bankfirst
     def one(t):
         key = EOD_ROOT + "".join(ch if (ch.isalnum() or ch in "._-^") else "_" for ch in t)[:80] + ".json.gz"
         try:
-            rows = (read(c, key) or {}).get("rows") or []
+            doc = read(c, key) or {}
+            rows = [r for r in doc.get("rows") or [] if isinstance(r, list) and len(r) >= 6 and r[4]][-273:]
         except Exception:  # noqa: BLE001 - a fund the bank doesn't hold is ranked without attention, so not at all
             return t, None
-        return t, [float(r[4]) * float(r[5] or 0) for r in rows[-273:] if isinstance(r, list) and len(r) >= 6 and r[4]]
+        splits = [(str(d)[:10], float(f)) for d, f in doc.get("later_splits") or [] if f]
+        return t, ([float(r[4]) * float(r[5] or 0) for r in rows], B.week_change([(bankfirst._row_date(r[0]).isoformat(), float(r[4])) for r in rows[-6:]], splits))
     with ThreadPoolExecutor(16) as pool:
-        return {t: v for t, v in pool.map(one, tickers) if v}
+        return {t: v for t, v in pool.map(one, tickers) if v and v[0]}
 
 
 def examples(counts, days, key, n=3):
@@ -162,7 +165,11 @@ def run(event=None):
     B.theme_weeks(themes, moves)
     stocks = B.stocks_hot(hots)
     field = B.fund_field(screen)
-    etfs, n_etfs = B.funds_hot(field, by_fund, dollars(c, [f["t"] for f in field]), W)
+    bars = traded(c, sorted({f["t"] for f in field} | {"SPY"}))
+    for t, (_, w) in bars.items():                                        # the screen's week is seven days on the calendar; the stocks' is five sessions
+        if t in by_screen:
+            by_screen[t]["w1"] = w
+    etfs, n_etfs = B.funds_hot(field, by_fund, {t: v[0] for t, v in bars.items()}, W)
     theme_name = {t["id"]: t["name"] for t in heat["themes"]}
     sp = by_screen.get("SPY") or {}
     spu = by_fund.get("SPY") or {}
@@ -170,6 +177,11 @@ def run(event=None):
 
     # money
     fund_money, left = B.fund_flows(universe, by_screen)
+    rest = {r["t"] for io in ("in", "out") for r in fund_money["w"][io]} - set(bars)
+    more = traded(c, sorted(rest))
+    for io in ("in", "out"):
+        for r in fund_money["w"][io]:
+            r["chg"] = (bars.get(r["t"]) or more.get(r["t"]) or (None, None))[1]
     stock_money = B.stock_flows(moves)
     cur = [f for f in universe if f["current"]]
     cover = {"current": len(cur), "of": len(universe), "assets_share": round(100.0 * sum(f["aum"] or 0 for f in cur) / max(1.0, sum(f["aum"] or 0 for f in universe)), 1), "left_out": len(left)}
@@ -230,7 +242,7 @@ def run(event=None):
     for r in m_stocks:
         r["chg"] = chg(r["k"])
     for r in m_funds:
-        r["chg"] = (by_screen.get(r["k"]) or {}).get("w1")
+        r["chg"] = (bars.get(r["k"]) or (None, None))[1]
     lists = {}
     for kind, rows, pre in (("stocks", m_stocks, "s:"), ("etfs", m_funds, "f:"), ("themes", m_themes, "t:")):
         top, jump = [r for r in rows[:25] if r["n"] >= 5], B.jumping(rows)

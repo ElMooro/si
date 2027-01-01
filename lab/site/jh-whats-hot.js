@@ -85,7 +85,7 @@
       var h = doc.hot, b = doc.bench;
       $("wh-hot").innerHTML = KINDS.map(function (K) {
         var k = K[0], theme = k === "themes", rows = h[k], stock = k === "stocks";
-        return '<div class="whp-card"><h3>' + K[1] + ' <span>' + rows.length + " hottest of " + num(h.of[k]) + "</span></h3><table data-jh-nosort='1' data-jh-own-order='1' data-jhx-off='1'><thead><tr><th class='n'>Name</th><th>Heat</th><th>1 week</th><th>1 month</th><th>1 year</th><th>" + (stock ? "Through funds, 1 week" : "Money, 1 week") + "</th></tr></thead><tbody>" +
+        return '<div class="whp-card"><h3>' + K[1] + ' <span>' + rows.length + " hottest of " + num(h.of[k]) + "</span></h3><table data-jh-nosort='1' data-jh-own-order='1' data-jhx-off='1'><thead><tr><th class='n'>Name</th><th>Heat</th><th>1 week</th><th>1 month</th><th>1 year</th><th>" + (stock ? "Via ETFs, week" : "Money, week") + "</th></tr></thead><tbody>" +
           '<tr class="sp"><th class="n"><b>S&amp;P 500</b></th><td></td><td>' + pc(b.w) + "</td><td>" + pc(b.m) + "</td><td>" + pc(b.y) + "</td><td>" + cc(b.flow_w) + "</td></tr>" +
           rows.map(function (r) { return '<tr data-go="' + href(k, r) + '"><th class="n"><i>' + r.rank + "</i>" + name(k, r) + (r.new ? '<span class="whp-new">new</span>' : "") + '</th><td class="h"><span class="wh-v">' + heatBar(r.heat) + "</span></td><td>" + pc(r.w) + "</td><td>" + pc(r.m) + "</td><td>" + pc(r.y) + "</td><td>" + cc(r.flow_w) + "</td></tr>"; }).join("") + "</tbody></table></div>";
       }).join("");

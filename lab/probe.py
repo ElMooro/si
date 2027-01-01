@@ -1,5 +1,5 @@
 import sys, json, re, time, urllib.request
-sys.path.insert(0, 'lab/src')
+sys.path[:0] = ['lab/src', 'aws/shared']
 import lambda_function as L
 from datetime import datetime, timezone
 c = L.s3(); d = L.read(c, L.OUT)

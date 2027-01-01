@@ -102,6 +102,17 @@ def fund_field(funds):
             and not (f["cls"] == "Fixed Income" and re.search(r"ultra[- ]?short|t-?bill|0-3 month|1-3 month|0-1 year|treasury bill|floating rate treasury|money market|cash", "%s %s" % (f["name"], f["focus"]), re.I))]
 
 
+def week_change(rows, splits=()):
+    """[(day, close)] oldest first -> percent over the last five sessions, the same week as the stocks', on today's share count"""
+    if len(rows) < 6:
+        return None
+    (d, a), b = rows[-6], rows[-1][1]
+    for day, f in splits:
+        if d < day and f:
+            a *= f
+    return round(100.0 * (b / a - 1), 2) if a and b else None
+
+
 def surge(rows, recent=21, base=252):
     """[dollars traded a session], oldest first -> log(mean of the last 21 / mean of the 252 before)"""
     if len(rows) < recent + base:
@@ -161,6 +172,15 @@ def fund_flows(funds, prices, n=15):
     return out, sorted(left)
 
 
+def through(flow, j):
+    """money through the funds holding a stock. A week over three times its month comes from one fund's misread holding, not from buyers
+    (AutoZone, Dec 31 2026: $3.0B in a week, $81M in the month around it): left blank"""
+    v = (flow or [None] * 5)[j]
+    if j == 1 and ok(v) and abs(v) > 3e8 and ok(flow[2]) and abs(v) > 3 * abs(flow[2]):
+        return None
+    return v
+
+
 def stock_flows(moves, n=15):
     """A stock has no inflow of its own: every share bought is a share sold. `press` is the estimate (which end of the day's range it closed at,
     times the dollars traded), `flow` the money that came through the funds holding it."""
@@ -173,7 +193,7 @@ def stock_flows(moves, n=15):
             p = (r[i["press"]] or [None] * 5)[j]
             if not ok(p) or t == "GOOG" or not ok(r[i["cap"]]) or r[i["blank"]]:
                 continue
-            f, s = (r[i["flow"]] or [None] * 5)[j], (r[i["press_share"]] or [None] * 5)[j]
+            f, s = through(r[i["flow"]], j), (r[i["press_share"]] or [None] * 5)[j]
             rows.append({"t": t, "name": r[i["name"]], "press": p, "share": s, "funds": f, "cap": r[i["cap"]], "chg": r[i[ch]]})
         by = sorted(rows, key=lambda r: -r["press"])
         th = sorted([r for r in rows if ok(r["funds"])], key=lambda r: -r["funds"])

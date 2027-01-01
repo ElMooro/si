@@ -1,5 +1,5 @@
 import sys, json, gzip, time, collections
-sys.path.insert(0, 'lab/src')
+sys.path[:0] = ['lab/src', 'aws/shared']
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 import lambda_function as L, wh_press as P, wh_build as B
 from datetime import datetime, timezone, timedelta
