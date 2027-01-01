@@ -197,6 +197,7 @@ with report("ops_19307_ind_lane") as r:
                         r.log("%s: %s shows no mark on this stretch" % (name, i))
                     window_(i, "o-" + i)
                     js("(i) => { window.jhToggleIndicator(i, false); return 1; }", i)
+                show("spccc", "pct")
                 b = js("() => { const c = document.querySelector(\".osc[data-oid='spccc'] .jhlane canvas\"); c.scrollIntoView({block: 'center'}); return 1; }")
                 page.wait_for_timeout(600)
                 b = js("() => { const c = document.querySelector(\".osc[data-oid='spccc'] .jhlane canvas\").getBoundingClientRect(), m = window.JHIndYoY.lane('spccc').marks.slice(-2)[0]; return {x: c.left + m.x, y: c.top + 6, say: m.say}; }")
