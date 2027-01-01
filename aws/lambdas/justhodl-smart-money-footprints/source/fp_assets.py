@@ -241,17 +241,25 @@ def leg_positioning(m):
     return clamp(s), "; ".join(bits) + " (week of %s)" % m.get("date")
 
 
+def fresh(funds):
+    """ETF universe rows without the flows of funds whose share count stopped coming. Vanguard's came from ETF Global until 2026-12-09, and that
+    week's $17B into VOO stood as "the last five sessions" until January."""
+    gone = ("w1", "w5", "w20", "w60", "p5", "p20", "run")
+    return {t: f if f.get("current", True) else {**f, **{k: None for k in gone if k in f}} for t, f in funds.items()}
+
+
 def sum_flows(plain):
     aum = sum(num(f.get("aum")) or 0 for f in plain)
     w5 = sum(num(f.get("w5")) or 0 for f in plain)
     w20 = sum(num(f.get("w20")) or 0 for f in plain)
     w1 = sum(num(f.get("w1")) or 0 for f in plain)
     w60 = sum(num(f.get("w60")) or 0 for f in plain if f.get("w60") is not None)
-    return {"aum": aum, "w1": w1, "w5": w5, "w20": w20, "w60": w60}
+    read = sum(num(f.get("aum")) or 0 for f in plain if num(f.get("w20")) is not None or num(f.get("w5")) is not None)
+    return {"aum": aum, "read": read, "w1": w1, "w5": w5, "w20": w20, "w60": w60}
 
 
 def leg_market_flows(tot):
-    aum = tot.get("aum") or 0
+    aum = tot.get("read", tot.get("aum")) or 0                            # only the funds whose flows are of this week
     if aum <= 0:
         return None
     p20, p5 = 100.0 * tot["w20"] / aum, 100.0 * tot["w5"] / aum
@@ -376,9 +384,10 @@ def flows_by_category(funds, tape):
         if f.get("lev") or is_bear(f.get("name")):
             continue
         k = (f.get("cls") or "Other", f.get("cat") or "Other")
-        a = agg.setdefault(k, {"cls": k[0], "cat": k[1], "n": 0, "aum": 0.0, "w1": 0.0, "w5": 0.0, "w20": 0.0, "w60": 0.0, "acc": 0, "dist": 0, "read": 0})
+        a = agg.setdefault(k, {"cls": k[0], "cat": k[1], "n": 0, "aum": 0.0, "aum_flows": 0.0, "w1": 0.0, "w5": 0.0, "w20": 0.0, "w60": 0.0, "acc": 0, "dist": 0, "read": 0})
         a["n"] += 1
         a["aum"] += num(f.get("aum")) or 0
+        a["aum_flows"] += 0 if num(f.get("w20")) is None else num(f.get("aum")) or 0     # the part of it whose flows are known
         for w in ("w1", "w5", "w20", "w60"):
             a[w] += num(f.get(w)) or 0
         t = tape.get(f.get("t"))
@@ -388,7 +397,7 @@ def flows_by_category(funds, tape):
             a["dist"] += num(t["score"]) <= -20
     res = []
     for a in agg.values():
-        a["p20"] = round(100.0 * a["w20"] / a["aum"], 2) if a["aum"] else None
+        a["p20"] = round(100.0 * a["w20"] / a["aum_flows"], 2) if a["aum_flows"] else None
         res.append(a)
     return sorted(res, key=lambda a: -a["aum"])
 
@@ -396,12 +405,12 @@ def flows_by_category(funds, tape):
 def flows_by_class(cats):
     agg = {}
     for c in cats:
-        a = agg.setdefault(c["cls"], {"cls": c["cls"], "n": 0, "aum": 0.0, "w1": 0.0, "w5": 0.0, "w20": 0.0, "w60": 0.0})
-        for k in ("n", "aum", "w1", "w5", "w20", "w60"):
+        a = agg.setdefault(c["cls"], {"cls": c["cls"], "n": 0, "aum": 0.0, "aum_flows": 0.0, "w1": 0.0, "w5": 0.0, "w20": 0.0, "w60": 0.0})
+        for k in ("n", "aum", "aum_flows", "w1", "w5", "w20", "w60"):
             a[k] += c[k]
     res = []
     for a in agg.values():
-        a["p20"] = round(100.0 * a["w20"] / a["aum"], 2) if a["aum"] else None
+        a["p20"] = round(100.0 * a["w20"] / a["aum_flows"], 2) if a["aum_flows"] else None
         res.append(a)
     return sorted(res, key=lambda a: -a["aum"])
 
@@ -551,7 +560,7 @@ def build_assets(docs, book, now):
     tape = B.table(docs.get("tape"))
     inst = B.table(docs.get("inst13f"))
     nport = B.table(docs.get("nport"))
-    funds = B.table(docs.get("etf_funds"))
+    funds = fresh(B.table(docs.get("etf_funds")))
     cot_by_t = {m.get("t"): m for m in ((docs.get("cot") or {}).get("markets") or []) if m.get("t")}
     cx = docs.get("cx") or {}
     flist = list(funds.values())

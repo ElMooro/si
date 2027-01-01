@@ -29,3 +29,9 @@ export function session(now = Date.now(), tz = 'America/Chicago') {
 // When that New York day ends, in seconds after its midnight (13:00 before some holidays).
 export const endOf = (day) => (kind(day * 1000).end || 960) * 60;
 export const tradingDay = (ms) => { const p = nyParts(ms); return !kind(U(p.year, p.month, p.day)).shut; };
+// Where each five-minute price stands on a day's line. A stock that trades little has no price in some of them: the line keeps the clock.
+export function slots(d) {
+  const l = d.l; if (!d.inside || l.length < 2) return l.map((_, j) => j);
+  const open = d.day + 570 * 60, from = l[0].t >= open && l[0].t < open + 3600 ? open : l[0].t;
+  return l.map((p) => Math.floor((p.t - from) / 300));
+}
