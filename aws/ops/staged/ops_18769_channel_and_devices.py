@@ -55,8 +55,12 @@ def main():
             rep.log("a computer of his: JustHodl %s, last heard %s, practice %s %s %s" % (c.get("app"), ago(c.get("seen")), c.get("on"), c.get("stage"), str(c.get("why") or "")[:60]))
         for i, x in enumerate(d.get("lists", []), 1):
             rep.log("list %d: %s from %s, ticked %s, %s videos, %s in his brain, %s to go, %s not readable, read %s, last try %s, %s" % (i, "channel" if x.get("channel") or x["id"].startswith("UU") else "playlist", x.get("src"), x.get("on"), x.get("kept"), x.get("done"), x.get("left"), x.get("failed"), ago(x.get("at")), ago(x.get("tried")), "with a reason: " + (re.search(KNOWN + "|show this playlist", x["why"]) or ["other"])[0] if x.get("why") else "no trouble"))
+            i_d = x["id"]
+            rep.log("   address: kind %s, %d signs, capitals %s, small %s; has a title %s, added %s, says: %s" % (i_d[:2], len(i_d), any(c.isupper() for c in i_d[2:]), any(c.islower() for c in i_d[2:]), bool(x.get("title")), ago(x.get("added")), str(x.get("why") or "")[:140]))
             it = ask(R + "?list=" + x["id"], tok).get("items", [])
             rep.log("   states: %s; reasons: %s; longest %d min, all together %.1f hours" % (dict(Counter(v["state"] for v in it)), dict(Counter("another language, held" if v["why"].startswith("It came in another language") else "no English text" if "no English text" in v["why"] else (re.search(KNOWN, v["why"]) or ["other"])[0] for v in it if v.get("why"))), max([v["seconds"] for v in it] or [0]) / 60, sum(v["seconds"] for v in it) / 3600))
+        f = ask(R + "?find=1", tok)
+        rep.log("name looked up: asked %s, answered %s, matches %s, %s" % (ago(f.get("asked")), ago(f.get("at")), dict(Counter(str(m.get("kind")) for m in f.get("matches", []))), "with a reason" if f.get("why") else "no reason"))
         V = q.get("videos", [])
         w = q.get("work") or {}
         rep.log("work kept: %s; next: %s videos, pause %s, reads %d lists; to listen to: %d" % ({a: b for a, b in w.items() if a not in ("id", "pc")}, (q.get("next") or {}).get("n"), (q.get("next") or {}).get("pause"), len((q.get("next") or {}).get("read") or []), len((q.get("todo") or {}).get("ear") or [])))
