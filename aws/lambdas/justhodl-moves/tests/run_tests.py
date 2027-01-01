@@ -347,6 +347,17 @@ class Yields(unittest.TestCase):
     def line(self, v, n=900, step=0.0):
         return [(d, round(v + i * step, 4)) for i, d in enumerate((date(2026, 12, 31) - timedelta(days=n - 1 - i)).isoformat() for i in range(n))]
 
+    def test_the_newest_day_comes_from_its_own_publisher(self):
+        import mv_yields as T
+        days = [f"2026-12-{d:02d}" for d in range(14, 31)]
+        flat = lambda v, more=None: {**{d: v for d in days}, **({"2026-12-31": more} if more else {})}          # noqa: E731
+        fr = {"DGS2": list(flat(4.83).items()), "DGS10": list(flat(5.06).items()), "T10Y2Y": list(flat(0.23).items()), "T10YIE": list(flat(2.5).items()), "VIXCLS": list(flat(16.8).items()), "DGS30": []}
+        got = T.fresher(fr, {"2Y": flat(4.83, 4.98), "10Y": flat(5.06, 5.21), "30Y": flat(5.4, 5.5)}, {"R10": flat(2.1, 2.2)}, list(flat(16.8, 17.694).items()))
+        self.assertEqual((fr["DGS2"][-1], fr["DGS10"][-1], fr["T10Y2Y"][-1], fr["VIXCLS"][-1]), (("2026-12-31", 4.98), ("2026-12-31", 5.21), ("2026-12-31", 0.23), ("2026-12-31", 17.69)))
+        self.assertEqual(fr["T10YIE"][-1], ("2026-12-30", 2.5))                                # does not agree with the one worked out (2.96): left alone
+        self.assertEqual((got, fr["DGS30"]), ({"DGS2": 1, "DGS10": 1, "T10Y2Y": 1, "VIXCLS": 1}, []))
+        self.assertEqual(T.fresher({"DGS10": [("2026-12-30", 5.0)]}, {}, {}), {})
+
     def test_the_treasurys_file_is_read_by_its_headings(self):
         import mv_yields as T
         csv = 'Date,"1 Mo","2 Yr","10 Yr"\n12/31/2026,4.37,4.98,5.21\n12/30/2026,4.33,,5.06\n'
