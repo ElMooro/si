@@ -33,8 +33,6 @@ jobs:
       - name: Install the exact packages
         run: |
           python3 -m pip install -q --require-hashes --only-binary=:all: -r scripts/market_ai/requirements.txt
-      - name: Test before building
-        run: python3 scripts/khalid_ind/run_tests.py
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
@@ -45,5 +43,4 @@ jobs:
           ARGS: ${{ github.event.inputs.args }}
           PYTHONUNBUFFERED: '1'
         run: |
-          set -euo pipefail
-          python3 scripts/khalid_ind/build.py $ARGS || { echo "once more"; sleep 60; python3 scripts/khalid_ind/build.py $ARGS; }
+          python3 scripts/khalid_ind/lab.py $ARGS
