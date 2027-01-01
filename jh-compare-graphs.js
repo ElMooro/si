@@ -44,6 +44,8 @@
       if (p.length < 2) throw new Error('no prices under that name'); return p;
     });
   }); }
+  function script(u) { return once('js:' + u, function () { return new Promise(function (ok, no) { var s = el('script', { src: u }); s.onload = ok; s.onerror = function () { no(new Error('did not load')); }; document.head.appendChild(s); }); }); }
+  function macro() { return window.JHMacroData ? Promise.resolve(window.JHMacroData) : script('/jh-world-map.js?v=20261231').then(function () { return script('/jh-macro-data.js?v=20270101a'); }).then(function () { return window.JHMacroData; }); }
   function filings(t) { return once('co:' + t, function () { return json('/data/warm/fundamentals-history/t/' + encodeURIComponent(t) + '.json.gz', 1).catch(function (e) { throw new Error(/stored/.test(e.message) ? 'no US filings are kept for ' + t : e.message); }); }); }
   function kind(id) { return id.slice(0, 2); }
   function rest(id) { return id.slice(3); }
@@ -53,7 +55,9 @@
     if (k === 'sr') return once(id, function () { return json(PROXY + 'series?id=' + encodeURIComponent(r), 3); }).then(function (d) { var p = C.parseObs(d); if (p.length < 2) throw new Error('no figures under that name'); if (d.name && !NM[id]) NM[id] = d.name; return { p: p, unit: d.unit || '', src: d.provider_name || '', freq: d.freq }; });
     if (k === 'co') { var q = r.split(':'), m = C.metric(q[1]); if (!m) return Promise.reject(new Error('an unknown company number')); return Promise.all([filings(q[0]), m[3] === 'd' ? px(q[0]) : null]).then(function (x) { var p = C.company(x[0], q[1], q[2] || 't', x[1]); if (p.length < 2) throw new Error(q[0] + ' does not report this'); return { p: p, unit: m[2], src: 'company filings (SEC)', bars: m[3] === 'f' && m[3] !== 'd' }; }); }
     /* a government yield out of its country's whole-curve file, which goes back furthest; where that file has none, the search's own source */
-    if (k === 'yc') { var w = r.split(':'); return once('yc:' + w[0], function () { return json('/data/world-curves/y/' + w[0] + '.json', 1); }).then(function (d) { var x = d.d0, p = []; (d.v[w[1]] || []).forEach(function (v, i) { x += d.gap[i]; if (v != null) p.push([x, v]); }); if (p.length < 60) throw new Error('short'); return { p: p, unit: '%', src: 'the government bond or central bank source of that country' }; }).catch(function () { return load('sr:' + w[0] + (w[1].length < 3 && /Y$/.test(w[1]) ? '0' : '') + w[1]); }); }
+    if (k === 'yc') { var w = r.split(':'); return once('yc:' + w[0], function () { return json('/data/world-curves/y/' + w[0] + '.json', 1); }).then(function (d) { var x = d.d0, p = []; (d.v[w[1]] || []).forEach(function (v, i) { x += d.gap[i]; if (v != null) p.push([x, v]); }); if (p.length < 60) throw new Error('short'); return { p: p, unit: '%', src: 'the government bond or central bank source of that country', hole: 100 }; }).catch(function () { return load('sr:' + w[0] + (w[1].length < 3 && /Y$/.test(w[1]) ? '0' : '') + w[1]); }); }
+    /* one country's figure out of Macro maps: wm:inflation|USA */
+    if (k === 'wm') { var c = r.split('|'); return macro().then(function (M) { var m = M.get(c[0]); return (m ? Promise.resolve(m) : M.byId(c[0], function (u) { return once('doc:' + u, function () { return json(u, 1); }); })).then(function (m) { return once('wm:' + c[0], function () { return M.load(m, function (u) { return once('doc:' + u, function () { return json(u, 1); }); }); }).then(function (L) { var l = L[c[1]]; if (!l) throw new Error('no figures for that country'); NM[id] = M.nameOf(c[1]) + ': ' + (m.auto ? m.n : m.n.charAt(0).toLowerCase() + m.n.slice(1)); return { p: l.p, unit: m.u === 'people' ? 'persons' : m.u, src: l.src, hole: l.old ? 800 : 0 }; }); }); }); }
     if (k === 'jh') return once(id, function () { return json('/data/sp500-direction/' + encodeURIComponent(r) + '.json', 1); }).then(function (d) { var x = OWN.filter(function (o) { return o[0] === r; })[0]; return { p: C.parseGap({ d0: d.d, gap: [0].concat(d.g), v: d.v }), unit: x ? x[2] : '', src: 'JustHodl' }; });
     if (k === 'kh') return once(id, function () { return json('/data/khalid-indicators/' + encodeURIComponent(r) + '.json', 1); }).then(function (d) { return { p: C.parseGap(d), unit: 'score', src: 'JustHodl, 0 to 100' }; });
     return Promise.reject(new Error('unknown'));
@@ -82,7 +86,7 @@
   function named() { return new Promise(function (ok) { var n = 0, t = setInterval(function () { var N = window.JHStdNames; if (N) { clearInterval(t); N.ready().then(ok, ok); } else if (++n > 40) { clearInterval(t); ok(); } }, 50); }); }
   /* a name from the search box or the address to one of our ids */
   function idOf(raw) {
-    var s = String(raw || '').trim(); if (/^(px|sr|co|jh|kh|yc):/.test(s)) return s; if (!s) return '';
+    var s = String(raw || '').trim(); if (/^(px|sr|co|jh|kh|yc|wm):/.test(s)) return s; if (!s) return '';
     if (/^[a-z][\w-]*:/.test(s)) return 'sr:' + s; if (/^FRED:/i.test(s)) return 'sr:FRED:' + s.slice(5).toUpperCase();
     var u = s.toUpperCase(), m = /^([A-Z_]+):(.+)$/.exec(u), ex = m ? m[1] : '', t = m ? m[2] : u, f;
     if (ALIAS[t]) return P(ALIAS[t]); if (!ex && (f = std(s))) return f; f = /^([A-Z0-9]{1,4}?)[12]!$/.exec(t); if (f) return P(f[1] + '=F');
@@ -96,7 +100,7 @@
   function months() { for (var i = 0; i < RANGES.length; i++) if (RANGES[i][0] === S.range) return RANGES[i][2]; return 120; }
   function start(g) { return S.lined ? C.dayOf(g.s) || (D[g.id] ? D[g.id].p[0][0] : 0) : 0; }
   function live() { return S.g.filter(function (g) { return !g.off && D[g.id]; }); }
-  function line(g) { var d = D[g.id], o = start(g), k = g.id + '|' + o + '|' + (g.sh || 0); if (!g._l || g._l.k !== k || g._l.n !== d.p.length) g._l = { k: k, n: d.p.length, p: C.shift(d.p, g.sh).map(o ? function (x) { return [x[0] - o, x[1]]; } : function (x) { return x; }), unit: d.unit, freq: d.freq, bars: d.bars }; return g._l; }
+  function line(g) { var d = D[g.id], o = start(g), k = g.id + '|' + o + '|' + (g.sh || 0); if (!g._l || g._l.k !== k || g._l.n !== d.p.length) g._l = { k: k, n: d.p.length, p: C.shift(d.p, g.sh).map(o ? function (x) { return [x[0] - o, x[1]]; } : function (x) { return x; }), unit: d.unit, freq: d.freq, bars: d.bars, hole: d.hole }; return g._l; }
   function fit() {
     var l = live(), m = months(); if (!l.length) return;
     var end = Math.max.apply(null, l.map(function (g) { var p = line(g).p; return p[p.length - 1][0]; })), first = Math.min.apply(null, l.map(function (g) { return line(g).p[0][0]; }));
@@ -163,7 +167,7 @@
   function lineTicks(W) { var yr = V.b / 365.25, st = yr > 12 ? 24 : yr > 5 ? 12 : yr > 2 ? 6 : yr > 0.9 ? 3 : 1, out = []; if (W < 560) st *= 2; for (var m = -Math.floor(-V.a / 30.44 / st) * st; m * 30.4375 <= V.b; m += st) out.push([m * 30.4375, m === 0 ? 'start' : (m > 0 ? '+' : '−') + (Math.abs(m) % 12 ? Math.abs(m) + 'M' : Math.abs(m) / 12 + 'Y')]); return out; }
   var HOLE = { D: 24, W: 30, M: 75, Q: 200, Y: 800 };
   function path(x, v, a, X, Y) {
-    var p = v.p, i = Math.max(0, C.lowIndex(p, V.a) - 1), n = Math.min(p.length - 1, C.lowIndex(p, V.b)), hole = HOLE[v.l.freq], last = null, c = null, go = false;
+    var p = v.p, i = Math.max(0, C.lowIndex(p, V.a) - 1), n = Math.min(p.length - 1, C.lowIndex(p, V.b)), hole = v.l.hole || HOLE[v.l.freq], last = null, c = null, go = false;
     x.strokeStyle = v.color; x.lineWidth = 1.9; x.lineJoin = x.lineCap = 'round'; x.beginPath();
     function put(a1, b1) { if (go) x.lineTo(a1, b1); else { x.moveTo(a1, b1); go = true; } }
     function flush() { if (!c) return; put(c.x, c.a); if (c.hi !== c.lo) { if (c.ih < c.il) { put(c.x, c.hi); put(c.x, c.lo); } else { put(c.x, c.lo); put(c.x, c.hi); } } put(c.x, c.z); c = null; }
@@ -437,7 +441,7 @@
   function start2() {
     var h = location.hash.slice(1), s = C.decode(location.search), last = ''; try { last = localStorage.getItem('jh-compare-last') || ''; } catch (e) {}
     S = C.decode(h); var ask = S.add.concat(s.add), add = [];
-    if (ask.length && !boot.named && ask.some(function (x) { return !/^(px|sr|co|jh|kh|yc):/.test(x); })) { boot.named = 1; return named().then(function () { start2(); }); }
+    if (ask.length && !boot.named && ask.some(function (x) { return !/^(px|sr|co|jh|kh|yc|wm):/.test(x); })) { boot.named = 1; return named().then(function () { start2(); }); }
     add = ask.map(idOf).filter(function (x, i, a) { return x && a.indexOf(x) === i; });
     if (SETS[h] !== undefined) ready(READY[SETS[h]]); else if (add.length) { S.g = add.slice(0, MOST).map(function (i, n) { return { id: i, c: n }; }); if (add.length === 1 && add[0] !== P('^GSPC')) S.g.push({ id: P('^GSPC'), c: 1 }); S.range = '5y'; changed(); }
     else if (S.g.length || S.k.length) { norm(); changed(); } else if (last && C.decode(last).g.length + C.decode(last).k.length) { S = C.decode(last); norm(); changed(); } else ready(READY[1]);
