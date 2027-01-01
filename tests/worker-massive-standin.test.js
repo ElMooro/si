@@ -268,9 +268,9 @@ test('the worker change is eleven ledgered hunks and both preservation chains kn
   assert.match(fs.readFileSync(path.join(__dirname, 'deployment/worker_userstore_preservation.py'), 'utf8'), /def normalize\(raw,file\):\n(?:    raw = peel_stale_tail\(raw, file\)\n)?    raw = peel_massive_standin\(raw, file\)\n    raw = peel_crypto_tape\(raw, file\)/);
 });
 
-test('the stand-in asks FMP only, names no key in what it returns, and the Worker asks Massive first', () => {
+test('the stand-in asks FMP, then Yahoo when FMP gives nothing, names no key in what it returns, and the Worker asks Massive first', () => {
   const src = fs.readFileSync(path.join(SRC, 'massive-standin.js'), 'utf8'), index = fs.readFileSync(path.join(SRC, 'index.js'), 'utf8');
-  assert.deepEqual([...new Set((src.match(/https:\/\/[a-z0-9.\-]+/g) || []))].sort(), ['https://api.massive.com', 'https://financialmodelingprep.com']);
+  assert.deepEqual([...new Set((src.match(/https:\/\/[a-z0-9.\-]+/g) || []))].sort(), ['https://api.massive.com', 'https://feeds.finance.yahoo.com', 'https://financialmodelingprep.com', 'https://query1.finance.yahoo.com']);
   assert.ok(!/console\.(log|error|warn)/.test(src) && !src.includes('\x40'));
   assert.ok(!/cusip|isin|figi/i.test(src.replace(/\/\/[^\n]*/g, '')), 'no identifier field is read');
   assert.match(index, /const snapData = await snapshotTickers\(snapUrl, tickers, env, \{ cf: \{ cacheTtl: 30, cacheEverything: true \} \}\);/);

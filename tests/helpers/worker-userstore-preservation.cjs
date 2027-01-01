@@ -62,9 +62,19 @@ function peelMassiveStandin(raw,file){
 // layer, taken off first, inside peelOwnerSession.
 // 2026-12-25: peel the second service secret accepted while the pass is being changed (hunk and hashes in fixtures/worker-second-secret); the
 // newest layer, taken off first, inside peelSavedCopies.
+// 2027-01-01: peel Yahoo standing in for FMP's headlines (hunks and hashes in fixtures/worker-yahoo-stand-in); the newest layer, taken off
+// first, inside peelShortRange.
+function peelYahooStandIn(raw,file){
+ const t=require('../fixtures/worker-yahoo-stand-in/transition.json');
+ if(file!==t.path||hash(raw)!==t.after_sha256)return raw;
+ for(const e of [...t.replacements].reverse()){assert.equal(raw.split(e.after).length,2,'yahoo stand-in hunk');raw=raw.replace(e.after,()=>e.before);}
+ assert.equal(hash(raw),t.before_sha256,file);
+ return raw;
+}
 // 2026-12-31: peel the short ranges of futures (hunks and hashes in fixtures/worker-short-range); the newest layer, taken off
 // first, inside peelAiPractice.
 function peelShortRange(raw,file){
+ raw=peelYahooStandIn(raw,file);
  const t=require('../fixtures/worker-short-range/transition.json');
  if(file!==t.path||hash(raw)!==t.after_sha256)return raw;
  for(const e of [...t.replacements].reverse()){assert.equal(raw.split(e.after).length,2,'short range hunk');raw=raw.replace(e.after,()=>e.before);}
@@ -183,4 +193,4 @@ function peelStaleTail(raw,file){
  return raw;
 }
 function normalize(raw,file){raw=peelStaleTail(raw,file);raw=peelMassiveStandin(raw,file);raw=peelCryptoTape(raw,file);raw=peelCrawlerGate(raw,file);raw=peelEdgeRevalidate(raw,file);raw=peelHeatRange(raw,file);const t=manifest.entries[file];if(!t)return raw;assert.equal(hash(raw),t.after_sha256,file);for(const e of [...t.replacements].reverse()){assert.equal(raw.split(e.after).length,2,file);raw=raw.replace(e.after,e.before);}assert.equal(hash(raw),t.before_sha256,file);assert.equal(raw,fs.readFileSync(path.join(R,t.before_path),'utf8'),file);return raw;}
-module.exports={peelShortRange,peelAiPractice,peelBrainVideos,peelEmptyPreflight,peelSecondSecret,peelSavedCopies,normalize,manifest,peelDeepIntraday,peelCoinHistory,peelCryptoDeep,peelTickerChanges,peelSignInDoor,peelSharadarDesk,peelOwnerSession};
+module.exports={peelYahooStandIn,peelShortRange,peelAiPractice,peelBrainVideos,peelEmptyPreflight,peelSecondSecret,peelSavedCopies,normalize,manifest,peelDeepIntraday,peelCoinHistory,peelCryptoDeep,peelTickerChanges,peelSignInDoor,peelSharadarDesk,peelOwnerSession};

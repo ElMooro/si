@@ -99,7 +99,45 @@ export async function snapshotTickers(snapUrl, tickers, env, init) {
     const r = init ? await fetch(snapUrl, init) : await fetch(snapUrl);
     if (!refused(r.status)) return r.json();
   }
-  return (await standInSnapshot(tickers, env)) || {tickers: []};
+  const given = (await standInSnapshot(tickers, env)) || {tickers: []};
+  return given.tickers.length ? given : (await yahooSnapshot(tickers)) || given;
+}
+
+// FMP answers nothing either (2027-01-01: its plan's 30 day allowance was used up, so quotes, alerts and headlines were empty): Yahoo's free
+// list of last prices, twenty names a request. It carries the last price and the close before, no volume and no day range.
+export function yahooTickers(doc, want) {
+  const out = [];
+  for (const [symbol, x] of Object.entries(doc || {})) {
+    if (!want.has(symbol) || !x || !Array.isArray(x.close)) continue;
+    let i = x.close.length - 1; while (i >= 0 && !(num(x.close[i]) > 0)) i--;
+    if (i < 0) continue;
+    out.push(quoteToTicker({price: x.close[i], previousClose: num(x.previousClose) ?? num(x.chartPreviousClose), timestamp: num((x.timestamp || [])[i])}, want.get(symbol)));
+  }
+  return out;
+}
+const YAHOO = {headers: {'User-Agent': 'Mozilla/5.0 (compatible; JustHodl/1.0)', Accept: '*/*'}};
+export async function yahooSnapshot(tickers, ttl = 60) {
+  const want = new Map((tickers || []).map(t => [fmpSymbol(t), String(t).toUpperCase()]).filter(([s]) => /^[A-Z0-9\-^]{1,12}$/.test(s))), ids = [...want.keys()], parts = [];
+  for (let i = 0; i < ids.length; i += 20) parts.push(ids.slice(i, i + 20));
+  const docs = await Promise.all(parts.map(async p => {
+    try { const r = await fetch('https://query1.finance.yahoo.com/v8/finance/spark?range=1d&interval=1d&symbols=' + p.map(encodeURIComponent).join(','), {...YAHOO, cf: {cacheTtl: ttl, cacheEverything: true}}); return r.ok ? await r.json() : null; } catch (e) { return null; }
+  }));
+  const rows = docs.flatMap(d => yahooTickers(d, want));
+  return rows.length ? {status: 'OK', tickers: rows, stand_in: {source: 'yahoo', not_carried: ['volume', 'the day range', 'trades outside the regular session']}} : null;
+}
+
+// Yahoo's headlines of one name, in the shape of /news. Its feed gives the title, the link, the day and a line or two.
+export function feedRows(xml) {
+  const plain = s => String(s || '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&amp;/g, '&').trim();
+  return String(xml || '').split(/<item[ >]/).slice(1, 21).map(x => {
+    const of = k => plain((new RegExp('<' + k + '(?: [^>]*)?>([\\s\\S]*?)</' + k + '>').exec(x) || [])[1]), url = of('link'), at = Date.parse(of('pubDate'));
+    let site = 'Yahoo Finance'; try { const h = new URL(url).hostname.replace(/^www\./, ''); if (!/yahoo\.com$/.test(h)) site = h; } catch (e) { return null; }
+    return of('title') && /^https:\/\//.test(url) ? {title: of('title'), site, date: at ? newYorkText(at) : '', url, text: of('description').slice(0, 200), image: ''} : null;
+  }).filter(Boolean);
+}
+const newYorkText = ms => new Date(ms - newYorkOffset(ms) * 1000).toISOString().slice(0, 19).replace('T', ' ');
+export async function yahooHeadlines(ticker, ttl = 600) {
+  try { const r = await fetch('https://feeds.finance.yahoo.com/rss/2.0/headline?region=US&lang=en-US&s=' + encodeURIComponent(fmpSymbol(ticker)), {...YAHOO, cf: {cacheTtl: ttl, cacheEverything: true}}); return r.ok ? feedRows(await r.text()) : []; } catch (e) { return []; }
 }
 
 // ---------------------------------------------------------------------------------------------- bars

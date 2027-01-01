@@ -7,7 +7,7 @@ import { handleAskDesk } from './ask_desk_api.js';
 import {reviewedArtifact, serveReviewedArtifact} from './reviewed-artifacts.js';
 import {warehouseOHLC, formingSession, yahooChartSymbol, isCryptoWarehouse, mergeBarsPrefer, yahooResultToBars, binanceSymbol, binanceKlinesToBars} from './warehouse-ohlc.js';
 import {sameCoinDaily, coinbaseProduct, coinbaseCandlesToBars, formingBars, utcToday, bankLastDay, intradayPlan, intradayPages, intradayBars} from './crypto-tape.js';
-import {massiveOff, refused as massiveRefused, snapshotTickers, massiveBars, standInReference, rehearsal as massiveRehearsal, cacheSpace as massiveCacheSpace, olderCoinRows} from './massive-standin.js';
+import {yahooHeadlines, massiveOff, refused as massiveRefused, snapshotTickers, massiveBars, standInReference, rehearsal as massiveRehearsal, cacheSpace as massiveCacheSpace, olderCoinRows} from './massive-standin.js';
 import {staleTail} from './stale-tail.js';
 import {carryOn} from './ticker-changes.js';
 import {deepCryptoHistory} from './crypto-deep.js';
@@ -2509,13 +2509,14 @@ export default {
         const resp = await fetch(u, { cf: { cacheTtl: 600, cacheEverything: true } });
         let rows = await resp.json();
         if (!Array.isArray(rows)) rows = [];
+        if (!rows.length) rows = await yahooHeadlines(ticker);   /* 2027-01-01: FMP's allowance was used up, so Yahoo's feed stands in */
         const news = rows.slice(0, 20).map(n => ({
           title: n.title, site: n.publisher || n.site, date: n.publishedDate || n.date,
           url: n.url, text: (n.text || "").slice(0, 200), image: n.image || "",
         }));
         const out = JSON.stringify({ ticker, news });
         const fr = new Response(out, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600", "X-Cache": "MISS", ...corsHeaders() } });
-        ctx.waitUntil(nc.put(nKey, new Response(out, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } })));
+        if (news.length) ctx.waitUntil(nc.put(nKey, new Response(out, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } })));
         return fr;
       } catch (e) {
         return new Response(JSON.stringify({ news: [], error: String(e) }),
