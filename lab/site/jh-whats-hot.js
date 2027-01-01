@@ -41,15 +41,15 @@
   function card(title, sub, body, more) { return '<article class="wh-card"><h3>' + title + "<span>" + sub + "</span></h3>" + body + "</article>"; }
   function frontHot(doc, kind, label) {
     var rows = doc.hot[kind].slice(0, 5);
-    return card("Hottest " + label, "heat, and the last week", "<ol>" + rows.map(function (r) { return '<li><a href="' + href(kind, r) + '">' + name(kind, r) + '</a><span class="wh-v">' + heatBar(r.heat) + "</span><em>" + pc(r.w) + "</em></li>"; }).join("") + "</ol>");
+    return card("Hottest " + label, "heat, and the last week", "<ol>" + rows.map(function (r) { return '<li><a title="' + esc(r.name) + '" href="' + href(kind, r) + '">' + name(kind, r) + '</a><span class="wh-v">' + heatBar(r.heat) + "</span><em>" + pc(r.w) + "</em></li>"; }).join("") + "</ol>");
   }
   function frontFlow(rows, v, title, sub, side) {
     var max = Math.max.apply(null, rows.map(function (r) { return Math.abs(r[v]); }).concat([1]));
-    return card(title, sub, "<ol>" + rows.slice(0, 5).map(function (r) { return '<li><a href="' + href("etfs", r) + '">' + name("etfs", r) + '</a><span class="wh-v"><i class="wh-bar"><u class="' + side + '" style="width:' + Math.max(2, 100 * Math.abs(r[v]) / max).toFixed(0) + '%"></u></i></span><em>' + cc(r[v]) + "</em></li>"; }).join("") + "</ol>");
+    return card(title, sub, "<ol>" + rows.slice(0, 5).map(function (r) { return '<li><a title="' + esc(r.name) + '" href="' + href("etfs", r) + '">' + name("etfs", r) + '</a><span class="wh-v"><i class="wh-bar"><u class="' + side + '" style="width:' + Math.max(2, 100 * Math.abs(r[v]) / max).toFixed(0) + '%"></u></i></span><em>' + cc(r[v]) + "</em></li>"; }).join("") + "</ol>");
   }
   function frontTalk(doc, kind, label) {
     var rows = doc.mentions[kind].top.slice(0, 5);
-    return card("Most mentioned " + label, "this week, and times a usual week", "<ol>" + rows.map(function (r) { return '<li><a href="/whats-hot.html#s-talk">' + name(kind, r) + '</a><span class="wh-v">' + talkBar(r) + "</span><em class='" + (r.new || r.x >= 1.5 ? "wh-hot" : "") + "'>" + (times(r) || "–") + "</em></li>"; }).join("") + "</ol>");
+    return card("Most mentioned " + label, "this week, and times a usual week", "<ol>" + rows.map(function (r) { return '<li><a title="' + esc(r.name) + '" href="/whats-hot.html#s-talk">' + name(kind, r) + '</a><span class="wh-v">' + talkBar(r) + "</span><em class='" + (r.new || r.x >= 1.5 ? "wh-hot" : "") + "'>" + (times(r) || "–") + "</em></li>"; }).join("") + "</ol>");
   }
   function front(doc) {
     var f = doc.flows, b = doc.bench, m = doc.mentions, t = doc.test;
