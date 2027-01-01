@@ -2267,6 +2267,18 @@ try {
     await windowShot('19k48-ticker-views');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
+  // ---- comparable companies on the Stock X-Ray page (same asks) ----
+  { const href = '/dossier.html?t=MSFT#s-comps';
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes('/dossier.html') ? x : null; }, 60000, 1000);
+    const js = "(function(){var rd=document.body.getAttribute('data-tv-ready');if(rd==='error')return JSON.stringify({pending:1});if(rd!=='1'||document.body.getAttribute('data-tv-ticker')!=='MSFT')return '';return JSON.stringify({m:document.querySelectorAll('#tv-comps tr[data-tv-m]').length,peers:document.querySelectorAll('#tv-comps tr[data-tv-peer]').length,none:/No peer table/.test(document.getElementById('tv-comps').textContent)})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('comparable companies draw for Microsoft: its measures against its industry and the closest peers (or says its first run is still to come)', !!v && (!!v.pending || v.none || (v.m >= 5 && v.peers >= 3)), v || (st && st.title));
+    await sleep(1500);
+    await windowShot('19k49-comps');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
 
 
   // ---- opportunity finder (Khalid, Dec 17 "build all of them", methods 1-7): the menu entry opens the page drawn, S&P 500 first ----

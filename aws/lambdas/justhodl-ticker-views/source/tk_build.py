@@ -18,7 +18,14 @@ SOURCES = {
     "ideas": "data/asset-picker/ideas.json",
     "etf": "data/etf-universe/stocks.json",
     "verdicts": "data/tool-verdicts.json",
+    "ratios": "data/warm/sec-ratios/latest.json.gz",
 }
+
+# comparable companies: ratio field in the SEC ratios bank -> (short name, higher is better?, scale)
+COMPS = [("priceToEarningsRatioTTM", "P/E", False, 1), ("evToEBITDATTM", "EV/EBITDA", False, 1), ("priceToSalesRatioTTM", "P/S", False, 1),
+         ("priceToFreeCashFlowRatioTTM", "P/FCF", False, 1), ("freeCashFlowYieldTTM", "FCF yield %", True, 100), ("grossProfitMarginTTM", "Gross margin %", True, 100),
+         ("operatingProfitMarginTTM", "Operating margin %", True, 100), ("returnOnEquityTTM", "ROE %", True, 100), ("debtToEquityRatioTTM", "Debt/equity", False, 1),
+         ("dividendYieldTTM", "Dividend yield %", True, 100)]
 
 # engine view -> (title, tool id in the tool verdicts engine, page)
 VIEWS = {
@@ -36,8 +43,9 @@ VIEWS = {
     "style": ("Fund style and performance against the S&P 500", None, "/fund-style.html#s-perf"),
     "rr": ("Risk and reward over 3 months", None, "/risk-reward.html"),
     "etf": ("Held by ETFs", None, "/institutional-money.html"),
+    "comps": ("Compared with its peers (SEC filings)", None, "/dossier.html#s-comps"),
 }
-ORDER = ["pick", "score", "drift", "sell", "boom", "best", "rb", "finder", "ideas", "explosive", "hide", "style", "rr", "etf"]
+ORDER = ["pick", "score", "drift", "sell", "boom", "best", "rb", "finder", "ideas", "explosive", "hide", "style", "rr", "etf", "comps"]
 
 
 def num(x):
@@ -93,6 +101,64 @@ def tickers_of(doc, *keys):
                     walk(v, d + 1)
     walk(doc, 0)
     return found
+
+
+def pctile(vals, x):
+    if not vals or x is None:
+        return None
+    below = sum(1 for v in vals if v < x)
+    same = sum(1 for v in vals if v == x)
+    return round(100 * (below + 0.5 * same) / len(vals))
+
+
+def median(vals):
+    v = sorted(vals)
+    n = len(v)
+    return None if not n else v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2
+
+
+def comps(ratios, industry_of):
+    """{ticker: {"industry", "n", "m": [[name, value, peer median, percentile among peers], ...], "peers": [[t, cap, P/E, EV/EBITDA, ROE %], ...]}}
+    Peers are the companies in the same industry (Booms and busts ahead's list) that the SEC ratios bank covers; a ratio that makes no sense
+    (negative earnings for P/E, say) is left out of the peer figures rather than counted."""
+    by_ind = {}
+    for t, r in ratios.items():
+        ind = industry_of.get(t)
+        if ind is not None and isinstance(r, dict) and num(r.get("marketCap")) and r["marketCap"] > 0:
+            by_ind.setdefault(ind, []).append(t)
+    out = {}
+    for ind, ts in by_ind.items():
+        if len(ts) < 4:
+            continue
+        col = {}
+        for f, nm, hi, sc in COMPS:
+            vals = []
+            for t in ts:
+                v = ratios[t].get(f)
+                if num(v) and not (not hi and f != "debtToEquityRatioTTM" and v <= 0) and abs(v) < 1e5:
+                    vals.append(v)
+            col[f] = vals
+        for t in ts:
+            r = ratios[t]
+            rows = []
+            for f, nm, hi, sc in COMPS:
+                v = r.get(f)
+                ok = num(v) and not (not hi and f != "debtToEquityRatioTTM" and v <= 0) and abs(v) < 1e5
+                vals = col[f]
+                if len(vals) < 4:
+                    continue
+                md = median(vals)
+                rows.append([nm, round(v * sc, 2) if ok else None, round(md * sc, 2) if md is not None else None, pctile(vals, v) if ok else None])
+            cap = r["marketCap"]
+            near = sorted((x for x in ts if x != t), key=lambda x: abs(__import__("math").log(ratios[x]["marketCap"] / cap)))[:6]
+            peers = []
+            for x in sorted(near, key=lambda x: -ratios[x]["marketCap"]):
+                q = ratios[x]
+                pe, ee, roe = q.get("priceToEarningsRatioTTM"), q.get("evToEBITDATTM"), q.get("returnOnEquityTTM")
+                peers.append([x, round(q["marketCap"] / 1e9, 1), round(pe, 1) if num(pe) and pe > 0 else None, round(ee, 1) if num(ee) and ee > 0 else None,
+                              round(100 * roe, 1) if num(roe) else None])
+            out[t] = {"industry": ind, "n": len(ts), "cap_b": round(cap / 1e9, 1), "m": rows, "peers": peers}
+    return out
 
 
 def build(docs, today):
@@ -178,6 +244,14 @@ def build(docs, today):
         pct = r.get("pct_of_shares_out")
         if t and num(pct):
             put(out, t, "etf", {"pct": round(pct, 1), "n_funds": r.get("n_funds"), "lean": None})
+    # comparable companies from the SEC ratios bank, peers by industry
+    rt = (docs.get("ratios") or {}).get("tickers") or {}
+    ind_of = {}
+    for t, i in (b.get("t") or {}).items():
+        if isinstance(i, int) and 0 <= i < ni:
+            ind_of[t.upper()] = inds[i][0]
+    for t, c in comps({k.upper(): v for k, v in rt.items()}, ind_of).items():
+        put(out, t, "comps", dict(c, lean=None))
     vd = verdicts(docs.get("verdicts"))
     tools = {}
     for k in ORDER:

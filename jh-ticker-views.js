@@ -1,4 +1,4 @@
-/* jh-ticker-views.js 1.0.0 - "What every JustHodl engine says" on the Stock X-Ray page (dossier.html, #s-views) and, for each holding of
+/* jh-ticker-views.js 1.1.0 - "What every JustHodl engine says" on the Stock X-Ray page (dossier.html, #s-views) and, for each holding of
    the saved book (localStorage jh-portfolio-mix), on the same page (#s-book-views). Reads /data/ticker-views/index.json and
    /data/ticker-views/<letter>.json from justhodl-ticker-views. Each engine's reading sits beside that engine's own test record.
    2027-01-01. jh-reskin-skip */
@@ -46,11 +46,27 @@
       ["Engine", "Its reading today", "Lean", "Its own test"].map(function (x, i) { return "<th style='text-align:left;padding:5px 8px;border-bottom:1px solid #2a2f3a;color:#8a93a6;white-space:nowrap'>" + x + "</th>"; }).join("") + "</tr></thead><tbody>";
     order.forEach(function (k) {
       var x = v[k], tl = idx.tools[k] || {};
-      if (!x) return;
+      if (!x || k === "comps") return;
       h += "<tr data-tv-k='" + k + "'><td style='padding:5px 8px;border-bottom:1px solid #1f232c;white-space:nowrap'><a href='" + esc(tl.href || "#") + "' style='color:#46c8ff'>" + esc(tl.title || k) + "</a></td><td style='padding:5px 8px;border-bottom:1px solid #1f232c'>" + line(k, x) +
         "</td><td style='padding:5px 8px;border-bottom:1px solid #1f232c;white-space:nowrap'>" + lean(x.lean) + "</td><td style='padding:5px 8px;border-bottom:1px solid #1f232c' title='" + esc(tl.text || "") + "'>" + badge(tl.verdict) + "</td></tr>";
     });
     return head + h + "</tbody></table></div>";
+  }
+
+  function compsHtml(t, c) {
+    if (!c || !c.m || !c.m.length) return "<p style='color:#8a93a6'>No peer table for " + esc(t) + ": the SEC ratios bank or the industry list doesn't cover it.</p>";
+    var th = function (x, l) { return "<th style='text-align:" + (l ? "left" : "right") + ";padding:5px 8px;border-bottom:1px solid #2a2f3a;color:#8a93a6;white-space:nowrap'>" + x + "</th>"; };
+    var td = function (x, l) { return "<td style='text-align:" + (l ? "left" : "right") + ";padding:5px 8px;border-bottom:1px solid #1f232c;white-space:nowrap'>" + x + "</td>"; };
+    var h = "<p style='font-size:13px;margin:0 0 6px'>" + esc(t) + " ($" + f(c.cap_b, 1) + " billion) against the " + (c.n - 1) + " other companies in <b>" + esc(c.industry) + "</b> that file with the SEC. Rank 0 is the lowest of the group, 100 the highest.</p>";
+    h += "<div style='overflow-x:auto'><table data-jh-own-order='1' data-jh-nosort='1' data-jhx-off='1' data-tv-comps='" + esc(t) + "' style='width:100%;border-collapse:collapse;font-size:13px'><thead><tr>" + th("Measure", 1) + th(esc(t)) + th("Peer middle") + th("Rank among peers") + "</tr></thead><tbody>";
+    c.m.forEach(function (m) { h += "<tr data-tv-m='" + esc(m[0]) + "'>" + td(esc(m[0]), 1) + td(f(m[1], 1)) + td(f(m[2], 1)) + td(m[3] == null ? "–" : m[3] + " of 100") + "</tr>"; });
+    h += "</tbody></table></div>";
+    if (c.peers && c.peers.length) {
+      h += "<p style='font-size:13px;margin:12px 0 6px'>Closest in size, largest first:</p><div style='overflow-x:auto'><table data-jh-own-order='1' data-jh-nosort='1' data-jhx-off='1' style='width:100%;border-collapse:collapse;font-size:13px'><thead><tr>" + th("Company", 1) + th("Value, $ billion") + th("P/E") + th("EV/EBITDA") + th("ROE %") + "</tr></thead><tbody>";
+      c.peers.forEach(function (p) { h += "<tr class='pick' data-tv-peer='" + esc(p[0]) + "' style='cursor:pointer'>" + td("<span style='color:#46c8ff'>" + esc(p[0]) + "</span>", 1) + td(f(p[1], 1)) + td(f(p[2], 1)) + td(f(p[3], 1)) + td(f(p[4], 1)) + "</tr>"; });
+      h += "</tbody></table></div>";
+    }
+    return h + "<p style='font-size:11px;color:#8a93a6;margin-top:6px'>Twelve months to the latest filing, from the companies' own SEC filings; negative earnings are left out of P/E and the multiples.</p>";
   }
 
   function bookOf(raw) {
@@ -88,7 +104,7 @@
     function show(t) {
       t = String(t || "").trim().toUpperCase();
       if (!t || !idx) return;
-      load(shard(t)).then(function (m) { host.innerHTML = viewsHtml(idx, t, m[t]); d.body.setAttribute("data-tv-ticker", t); }).catch(function (e) { host.innerHTML = "<p>Could not read the views (" + esc(e.message) + ").</p>"; });
+      load(shard(t)).then(function (m) { host.innerHTML = viewsHtml(idx, t, m[t]); var ch = d.getElementById("tv-comps"); if (ch) ch.innerHTML = compsHtml(t, m[t] && m[t].comps); d.body.setAttribute("data-tv-ticker", t); }).catch(function (e) { host.innerHTML = "<p>Could not read the views (" + esc(e.message) + ").</p>"; });
     }
     root.JHTickerViews.show = show;
     win.fetch("/data/ticker-views/index.json", { credentials: "same-origin" }).then(function (r) { if (!r.ok) throw new Error("index " + r.status); return r.json(); }).then(function (j) {
@@ -98,6 +114,8 @@
       show(tk ? tk.value : q || "SPY");
       if (typeof win.show === "function" && !win.show.__tv) { var old = win.show; win.show = function () { var r = old.apply(this, arguments); show(tk ? tk.value : ""); return r; }; win.show.__tv = true; }
       if (tk) tk.addEventListener("keydown", function (e) { if (e.key === "Enter") setTimeout(function () { show(tk.value); }, 0); });
+      var ch0 = d.getElementById("tv-comps");
+      if (ch0) ch0.addEventListener("click", function (e) { var tr = e.target.closest && e.target.closest("tr[data-tv-peer]"); if (!tr) return; var t = tr.getAttribute("data-tv-peer"); if (tk) tk.value = t; if (typeof win.show === "function") win.show(); else show(t); });
       if (bhost) {
         var raw = null; try { raw = win.localStorage.getItem(STORE); } catch (e) { raw = null; }
         var book = bookOf(raw);
@@ -115,7 +133,7 @@
     }).catch(function (e) { host.innerHTML = "<p>Could not read the ticker views (" + esc(e && e.message || e) + ").</p>"; d.body.setAttribute("data-tv-ready", "error"); });
   }
 
-  var api = { mount: mount, viewsHtml: viewsHtml, bookHtml: bookHtml, bookOf: bookOf, shard: shard, line: line };
+  var api = { mount: mount, viewsHtml: viewsHtml, compsHtml: compsHtml, bookHtml: bookHtml, bookOf: bookOf, shard: shard, line: line };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.JHTickerViews = api;
   if (typeof window !== "undefined" && window.document) {

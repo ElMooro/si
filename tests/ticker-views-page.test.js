@@ -24,6 +24,15 @@ test('book rows, largest first', () => {
   assert.equal(W.shard('brk.b'), 'B');
 });
 
+test('peer table', () => {
+  const c = { industry: 'Semis', n: 5, cap_b: 4000, m: [['P/E', 50, 45, 62], ['ROE %', 20, 20, 50]], peers: [['AVGO', 1500, 40, 28, 20]] };
+  const h = W.compsHtml('NVDA', c);
+  assert.equal((h.match(/data-tv-m=/g) || []).length, 2);
+  assert.match(h, /62 of 100/);
+  assert.match(h, /data-tv-peer='AVGO'/);
+  assert.match(W.compsHtml('X', null), /No peer table/);
+});
+
 test('the page holds both sections and loads the script', () => {
-  assert.ok(PAGE.includes('id="s-views"') && PAGE.includes('id="tv-host"') && PAGE.includes('id="tv-book"') && PAGE.includes('/jh-ticker-views.js'));
+  assert.ok(PAGE.includes('id="s-views"') && PAGE.includes('id="tv-host"') && PAGE.includes('id="tv-book"') && PAGE.includes('id="tv-comps"') && PAGE.includes('/jh-ticker-views.js'));
 });
