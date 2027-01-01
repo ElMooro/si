@@ -1,96 +1,96 @@
-- `03:31:03` lists: 18, one video every 120 s, rest until: none, devices seen: {'phone': ('129 min ago', '2.0.70', ''), 'laptop': ('1 min ago', '2.0.484', 'read 0s of 1')}
-- `03:31:03` a computer of his: JustHodl 2.0.484 f8.3 j1.7 a, last heard 0 min ago, practice True waiting 
+- `03:37:22` lists: 18, one video every 120 s, rest until: none, devices seen: {'phone': ('135 min ago', '2.0.70', ''), 'laptop': ('1 min ago', '2.0.484', 'read 0s of 3')}
+- `03:37:22` a computer of his: JustHodl 2.0.484 f8.2 j1.7 a, last heard 0 min ago, practice True waiting 
 **Status:** success  
-**Duration:** 6.4s  
-**Finished:** 2027-01-01T03:31:09+00:00  
+**Duration:** 8.6s  
+**Finished:** 2027-01-01T03:37:29+00:00  
 
 ## Log
-- `03:31:03` list 1: channel from link, ticked True, 299 videos, 299 in his brain, 0 to go, 0 not readable, read 244 min ago, last try never, no trouble
-- `03:31:03`    address: kind UU, 24 signs, capitals True, small True; has a title True, added never, says: 
-- `03:31:03`    states: {'done': 299}; reasons: {'another language, held': 8}; longest 25 min, all together 31.9 hours
-- `03:31:03` list 2: playlist from link, ticked True, 51 videos, 12 in his brain, 39 to go, 0 not readable, read 104 min ago, last try never, no trouble
-- `03:31:03`    address: kind PL, 13 signs, capitals True, small True; has a title True, added never, says: 
-- `03:31:03`    states: {'done': 12, 'waiting': 39}; reasons: {}; longest 289 min, all together 36.6 hours
-- `03:31:03` list 3: playlist from link, ticked True, 17 videos, 0 in his brain, 17 to go, 0 not readable, read 1124 min ago, last try never, no trouble
-- `03:31:03`    address: kind PL, 13 signs, capitals True, small True; has a title True, added never, says: 
-- `03:31:03`    states: {'waiting': 17}; reasons: {}; longest 45 min, all together 5.2 hours
-- `03:31:03` list 4: playlist from link, ticked True, 8 videos, 0 in his brain, 8 to go, 0 not readable, read 1123 min ago, last try never, no trouble
-- `03:31:03`    address: kind PL, 13 signs, capitals True, small True; has a title True, added never, says: 
-- `03:31:03`    states: {'waiting': 8}; reasons: {}; longest 35 min, all together 3.7 hours
-- `03:31:03` list 5: playlist from link, ticked True, 9 videos, 2 in his brain, 7 to go, 0 not readable, read 12 min ago, last try never, no trouble
-- `03:31:03`    address: kind PL, 13 signs, capitals True, small True; has a title True, added never, says: 
-- `03:31:03`    states: {'waiting': 7, 'done': 2}; reasons: {}; longest 33 min, all together 3.5 hours
-- `03:31:03` list 6: playlist from link, ticked True, 73 videos, 27 in his brain, 46 to go, 0 not readable, read 1032 min ago, last try never, no trouble
-- `03:31:03`    address: kind PL, 13 signs, capitals True, small True; has a title True, added never, says: 
-- `03:31:03`    states: {'done': 27, 'waiting': 46}; reasons: {}; longest 582 min, all together 49.9 hours
-- `03:31:03` list 7: playlist from link, ticked True, 24 videos, 2 in his brain, 22 to go, 0 not readable, read 1031 min ago, last try never, no trouble
-- `03:31:03`    address: kind PL, 13 signs, capitals True, small True; has a title True, added never, says: 
-- `03:31:03`    states: {'waiting': 22, 'done': 2}; reasons: {}; longest 43 min, all together 8.1 hours
-- `03:31:03` list 8: playlist from link, ticked True, 2 videos, 0 in his brain, 2 to go, 0 not readable, read 11 min ago, last try never, no trouble
-- `03:31:03`    address: kind PL, 13 signs, capitals True, small True; has a title True, added never, says: 
-- `03:31:03`    states: {'waiting': 2}; reasons: {}; longest 207 min, all together 3.7 hours
-- `03:31:03` list 9: playlist from link, ticked True, 2 videos, 0 in his brain, 2 to go, 0 not readable, read 10 min ago, last try never, no trouble
-- `03:31:03`    address: kind PL, 13 signs, capitals True, small True; has a title True, added never, says: 
-- `03:31:04`    states: {'waiting': 2}; reasons: {}; longest 31 min, all together 1.0 hours
-- `03:31:04` list 10: playlist from link, ticked True, 2 videos, 0 in his brain, 2 to go, 0 not readable, read 10 min ago, last try never, no trouble
-- `03:31:04`    address: kind PL, 13 signs, capitals True, small True; has a title True, added never, says: 
-- `03:31:04`    states: {'waiting': 2}; reasons: {}; longest 31 min, all together 0.9 hours
-- `03:31:04` list 11: playlist from link, ticked True, 1 videos, 0 in his brain, 1 to go, 0 not readable, read 10 min ago, last try never, no trouble
-- `03:31:04`    address: kind PL, 13 signs, capitals True, small True; has a title True, added never, says: 
-- `03:31:04`    states: {'waiting': 1}; reasons: {}; longest 30 min, all together 0.5 hours
-- `03:31:04` list 12: playlist from link, ticked True, 1 videos, 0 in his brain, 1 to go, 0 not readable, read 10 min ago, last try never, no trouble
-- `03:31:04`    address: kind PL, 13 signs, capitals True, small True; has a title True, added never, says: 
-- `03:31:04`    states: {'waiting': 1}; reasons: {}; longest 33 min, all together 0.6 hours
-- `03:31:04` list 13: playlist from link, ticked True, 6 videos, 0 in his brain, 6 to go, 0 not readable, read 1029 min ago, last try never, no trouble
-- `03:31:04`    address: kind PL, 13 signs, capitals True, small True; has a title True, added never, says: 
-- `03:31:04`    states: {'waiting': 6}; reasons: {}; longest 36 min, all together 2.6 hours
-- `03:31:04` list 14: playlist from link, ticked True, 1 videos, 0 in his brain, 1 to go, 0 not readable, read 9 min ago, last try never, no trouble
-- `03:31:04`    address: kind PL, 13 signs, capitals True, small True; has a title True, added never, says: 
-- `03:31:04`    states: {'waiting': 1}; reasons: {}; longest 36 min, all together 0.6 hours
-- `03:31:04` list 15: playlist from link, ticked True, 1 videos, 0 in his brain, 1 to go, 0 not readable, read 9 min ago, last try never, no trouble
-- `03:31:04`    address: kind PL, 13 signs, capitals True, small True; has a title True, added never, says: 
-- `03:31:04`    states: {'waiting': 1}; reasons: {}; longest 32 min, all together 0.5 hours
-- `03:31:04` list 16: playlist from link, ticked True, 11 videos, 0 in his brain, 11 to go, 0 not readable, read 1028 min ago, last try never, no trouble
-- `03:31:04`    address: kind PL, 13 signs, capitals True, small True; has a title True, added never, says: 
-- `03:31:04`    states: {'waiting': 11}; reasons: {}; longest 36 min, all together 3.1 hours
-- `03:31:04` list 17: playlist from link, ticked True, 12 videos, 1 in his brain, 11 to go, 0 not readable, read 8 min ago, last try never, no trouble
-- `03:31:04`    address: kind PL, 13 signs, capitals True, small True; has a title True, added never, says: 
-- `03:31:04`    states: {'done': 1, 'waiting': 11}; reasons: {}; longest 164 min, all together 6.2 hours
-- `03:31:04` list 18: playlist from link, ticked True, 8 videos, 1 in his brain, 7 to go, 0 not readable, read 8 min ago, last try never, no trouble
-- `03:31:04`    address: kind PL, 34 signs, capitals True, small True; has a title True, added never, says: 
-- `03:31:04`    states: {'waiting': 7, 'done': 1}; reasons: {}; longest 28 min, all together 1.5 hours
-- `03:31:04` name looked up: asked 132 min ago, answered 105 min ago, matches {'channel': 6, 'playlist': 6}, no reason
-- `03:31:04` work kept: {}; next: 119 videos, pause 0, reads 0 lists; to listen to: 0
-- `03:31:04` sound check at work: None None, never, heard None of None s
-- `03:31:04` videos in his brain: 313, single links waiting: 0 []
-- `03:31:04`    saved 1 min ago (list): 13 min, 2254 words, automatic captions, 47 lines, notes 1, check level None doubts None, looked at never, tries None, 
-- `03:31:04`    saved 3 min ago (list): 20 min, 2842 words, automatic captions, 57 lines, notes 1, check level None doubts None, looked at never, tries None, 
-- `03:31:04`    saved 5 min ago (list): 21 min, 3642 words, automatic captions, 74 lines, notes 1, check level None doubts None, looked at never, tries None, 
-- `03:31:05`    saved 6 min ago (list): 289 min, 56288 words, automatic captions, 835 lines, notes 11, check level None doubts None, looked at never, tries None, 
-- `03:31:05`    saved 102 min ago (list): 100 min, 16677 words, automatic captions, 360 lines, notes 2, check level 1 doubts 2, looked at 11 min ago, tries 0, 
-- `03:31:05`    saved 103 min ago (list): 210 min, 35051 words, automatic captions, 605 lines, notes 6, check level 1 doubts 49, looked at 11 min ago, tries 0, 
-- `03:31:05`    saved 103 min ago (list): 203 min, 33142 words, automatic captions, 766 lines, notes 4, check level 1 doubts 1, looked at 11 min ago, tries 0, 
-- `03:31:05`    saved 103 min ago (list): 24 min, 3920 words, automatic captions, 72 lines, notes 1, check level 1 doubts 1, looked at 11 min ago, tries 0, 
-- `03:31:05`    saved 103 min ago (list): 19 min, 3352 words, automatic captions, 69 lines, notes 1, check level 1 doubts 0, looked at 11 min ago, tries 0, 
-- `03:31:06`    saved 103 min ago (list): 17 min, 2934 words, automatic captions, 62 lines, notes 1, check level 1 doubts 0, looked at 11 min ago, tries 0, 
-- `03:31:06`    saved 103 min ago (list): 13 min, 2074 words, automatic captions, 40 lines, notes 1, check level 1 doubts 0, looked at 11 min ago, tries 0, 
-- `03:31:06`    saved 519 min ago: 23 min, 3372 words, automatic captions, 74 lines, notes 1, check level 2 doubts 1, looked at 155 min ago, tries 0, 
-- `03:31:06`    saved 1882 min ago (list): 17 min, 2553 words, automatic captions, 45 lines, notes 1, check level 2 doubts 3, looked at 1862 min ago, tries 0, 
-- `03:31:06`    saved 1882 min ago (list): 21 min, 3345 words, automatic captions, 62 lines, notes 2, check level 2 doubts 2, looked at 1839 min ago, tries 0, 
-- `03:31:06`    saved 1882 min ago (list): 7 min, 1111 words, automatic captions, 25 lines, notes 1, check level 2 doubts 0, looked at 1828 min ago, tries 0, 
-- `03:31:06`    saved 1882 min ago (list): 7 min, 1034 words, automatic captions, 21 lines, notes 1, check level 2 doubts 0, looked at 1815 min ago, tries 0, 
-- `03:31:06`    saved 1883 min ago (list): 15 min, 2091 words, automatic captions, 50 lines, notes 1, check level 2 doubts 0, looked at 1799 min ago, tries 0, 
-- `03:31:06`    saved 1890 min ago (list): 10 min, 1470 words, automatic captions, 31 lines, notes 1, check level 2 doubts 0, looked at 1753 min ago, tries 0, 
-- `03:31:07`    saved 1891 min ago (list): 12 min, 1673 words, automatic captions, 41 lines, notes 1, check level 2 doubts 0, looked at 1740 min ago, tries 0, 
-- `03:31:07`    saved 1891 min ago (list): 58 min, 8880 words, automatic captions, 209 lines, notes 2, check level 1 doubts 0, looked at 1881 min ago, tries 0, 
-- `03:31:07`    saved 1891 min ago (list): 58 min, 9654 words, automatic captions, 232 lines, notes 2, check level 1 doubts 0, looked at 1881 min ago, tries 0, 
-- `03:31:07`    saved 1891 min ago (list): 12 min, 1966 words, automatic captions, 50 lines, notes 1, check level 1 doubts 0, looked at 1880 min ago, tries 0, 
-- `03:31:07`    saved 1892 min ago (list): 12 min, 2071 words, automatic captions, 51 lines, notes 1, check level 1 doubts 1, looked at 1890 min ago, tries 0, 
-- `03:31:07`    saved 1892 min ago (list): 31 min, 3273 words, automatic captions, 73 lines, notes 1, check level 1 doubts 0, looked at 1890 min ago, tries 0, 
-- `03:31:07`    saved 1892 min ago (list): 12 min, 2065 words, automatic captions, 49 lines, notes 1, check level 1 doubts 0, looked at 1890 min ago, tries 0, 
-- `03:31:07`    saved 1893 min ago (list): 13 min, 2385 words, automatic captions, 54 lines, notes 1, check level 1 doubts 0, looked at 1890 min ago, tries 0, 
-- `03:31:08`    saved 1893 min ago (list): 13 min, 2489 words, automatic captions, 57 lines, notes 1, check level 1 doubts 0, looked at 1890 min ago, tries 0, 
-- `03:31:08`    saved 1902 min ago (list): 14 min, 2465 words, automatic captions, 56 lines, notes 1, check level 1 doubts 0, looked at 1892 min ago, tries 0, 
-- `03:31:08`    saved 1902 min ago (list): 13 min, 2247 words, automatic captions, 55 lines, notes 1, check level 1 doubts 0, looked at 1892 min ago, tries 0, 
-- `03:31:08`    saved 1903 min ago (list): 15 min, 2664 words, automatic captions, 64 lines, notes 1, check level 1 doubts 0, looked at 1892 min ago, tries 0, 
-- `03:31:09` video notes: 146 of 123 videos, title is the first line in 146
+- `03:37:22` list 1: channel from link, ticked True, 299 videos, 299 in his brain, 0 to go, 0 not readable, read 250 min ago, last try never, no trouble
+- `03:37:22`    address: kind UU, 24 signs, capitals True, small True; has a title True, added never, says: 
+- `03:37:22`    states: {'done': 299}; reasons: {'another language, held': 8}; longest 25 min, all together 31.9 hours
+- `03:37:22` list 2: playlist from link, ticked True, 51 videos, 15 in his brain, 36 to go, 0 not readable, read 111 min ago, last try never, no trouble
+- `03:37:22`    address: kind PL, 13 signs, capitals True, small True; has a title True, added never, says: 
+- `03:37:23`    states: {'done': 15, 'waiting': 36}; reasons: {}; longest 289 min, all together 36.6 hours
+- `03:37:23` list 3: playlist from link, ticked True, 17 videos, 0 in his brain, 17 to go, 0 not readable, read 1130 min ago, last try never, no trouble
+- `03:37:23`    address: kind PL, 13 signs, capitals True, small True; has a title True, added never, says: 
+- `03:37:23`    states: {'waiting': 17}; reasons: {}; longest 45 min, all together 5.2 hours
+- `03:37:23` list 4: playlist from link, ticked True, 8 videos, 0 in his brain, 8 to go, 0 not readable, read 1130 min ago, last try never, no trouble
+- `03:37:23`    address: kind PL, 13 signs, capitals True, small True; has a title True, added never, says: 
+- `03:37:23`    states: {'waiting': 8}; reasons: {}; longest 35 min, all together 3.7 hours
+- `03:37:23` list 5: playlist from link, ticked True, 9 videos, 2 in his brain, 7 to go, 0 not readable, read 19 min ago, last try never, no trouble
+- `03:37:23`    address: kind PL, 13 signs, capitals True, small True; has a title True, added never, says: 
+- `03:37:23`    states: {'waiting': 7, 'done': 2}; reasons: {}; longest 33 min, all together 3.5 hours
+- `03:37:23` list 6: playlist from link, ticked True, 73 videos, 28 in his brain, 45 to go, 0 not readable, read 1038 min ago, last try never, no trouble
+- `03:37:23`    address: kind PL, 13 signs, capitals True, small True; has a title True, added never, says: 
+- `03:37:23`    states: {'done': 28, 'waiting': 45}; reasons: {}; longest 582 min, all together 49.9 hours
+- `03:37:23` list 7: playlist from link, ticked True, 24 videos, 2 in his brain, 22 to go, 0 not readable, read 1038 min ago, last try never, no trouble
+- `03:37:23`    address: kind PL, 13 signs, capitals True, small True; has a title True, added never, says: 
+- `03:37:23`    states: {'waiting': 22, 'done': 2}; reasons: {}; longest 43 min, all together 8.1 hours
+- `03:37:23` list 8: playlist from link, ticked True, 2 videos, 0 in his brain, 2 to go, 0 not readable, read 17 min ago, last try never, no trouble
+- `03:37:23`    address: kind PL, 13 signs, capitals True, small True; has a title True, added never, says: 
+- `03:37:23`    states: {'waiting': 2}; reasons: {}; longest 207 min, all together 3.7 hours
+- `03:37:23` list 9: playlist from link, ticked True, 2 videos, 0 in his brain, 2 to go, 0 not readable, read 17 min ago, last try never, no trouble
+- `03:37:23`    address: kind PL, 13 signs, capitals True, small True; has a title True, added never, says: 
+- `03:37:23`    states: {'waiting': 2}; reasons: {}; longest 31 min, all together 1.0 hours
+- `03:37:23` list 10: playlist from link, ticked True, 2 videos, 0 in his brain, 2 to go, 0 not readable, read 17 min ago, last try never, no trouble
+- `03:37:23`    address: kind PL, 13 signs, capitals True, small True; has a title True, added never, says: 
+- `03:37:23`    states: {'waiting': 2}; reasons: {}; longest 31 min, all together 0.9 hours
+- `03:37:23` list 11: playlist from link, ticked True, 1 videos, 0 in his brain, 1 to go, 0 not readable, read 16 min ago, last try never, no trouble
+- `03:37:23`    address: kind PL, 13 signs, capitals True, small True; has a title True, added never, says: 
+- `03:37:24`    states: {'waiting': 1}; reasons: {}; longest 30 min, all together 0.5 hours
+- `03:37:24` list 12: playlist from link, ticked True, 1 videos, 0 in his brain, 1 to go, 0 not readable, read 16 min ago, last try never, no trouble
+- `03:37:24`    address: kind PL, 13 signs, capitals True, small True; has a title True, added never, says: 
+- `03:37:24`    states: {'waiting': 1}; reasons: {}; longest 33 min, all together 0.6 hours
+- `03:37:24` list 13: playlist from link, ticked True, 6 videos, 0 in his brain, 6 to go, 0 not readable, read 1036 min ago, last try never, no trouble
+- `03:37:24`    address: kind PL, 13 signs, capitals True, small True; has a title True, added never, says: 
+- `03:37:24`    states: {'waiting': 6}; reasons: {}; longest 36 min, all together 2.6 hours
+- `03:37:24` list 14: playlist from link, ticked True, 1 videos, 0 in his brain, 1 to go, 0 not readable, read 15 min ago, last try never, no trouble
+- `03:37:24`    address: kind PL, 13 signs, capitals True, small True; has a title True, added never, says: 
+- `03:37:24`    states: {'waiting': 1}; reasons: {}; longest 36 min, all together 0.6 hours
+- `03:37:24` list 15: playlist from link, ticked True, 1 videos, 0 in his brain, 1 to go, 0 not readable, read 15 min ago, last try never, no trouble
+- `03:37:24`    address: kind PL, 13 signs, capitals True, small True; has a title True, added never, says: 
+- `03:37:24`    states: {'waiting': 1}; reasons: {}; longest 32 min, all together 0.5 hours
+- `03:37:24` list 16: playlist from link, ticked True, 11 videos, 0 in his brain, 11 to go, 0 not readable, read 1035 min ago, last try never, no trouble
+- `03:37:24`    address: kind PL, 13 signs, capitals True, small True; has a title True, added never, says: 
+- `03:37:24`    states: {'waiting': 11}; reasons: {}; longest 36 min, all together 3.1 hours
+- `03:37:24` list 17: playlist from link, ticked True, 12 videos, 1 in his brain, 11 to go, 0 not readable, read 14 min ago, last try never, no trouble
+- `03:37:24`    address: kind PL, 13 signs, capitals True, small True; has a title True, added never, says: 
+- `03:37:24`    states: {'done': 1, 'waiting': 11}; reasons: {}; longest 164 min, all together 6.2 hours
+- `03:37:24` list 18: playlist from link, ticked True, 8 videos, 1 in his brain, 7 to go, 0 not readable, read 14 min ago, last try never, no trouble
+- `03:37:24`    address: kind PL, 34 signs, capitals True, small True; has a title True, added never, says: 
+- `03:37:24`    states: {'waiting': 7, 'done': 1}; reasons: {}; longest 28 min, all together 1.5 hours
+- `03:37:24` name looked up: asked 138 min ago, answered 111 min ago, matches {'channel': 6, 'playlist': 6}, no reason
+- `03:37:24` work kept: {}; next: 116 videos, pause 0, reads 0 lists; to listen to: 0
+- `03:37:24` sound check at work: None None, never, heard None of None s
+- `03:37:24` videos in his brain: 316, single links waiting: 0 []
+- `03:37:24`    saved 1 min ago (list): 17 min, 3030 words, automatic captions, 62 lines, notes 1, check level None doubts None, looked at never, tries None, 
+- `03:37:25`    saved 3 min ago (list): 29 min, 4244 words, automatic captions, 92 lines, notes 1, check level None doubts None, looked at never, tries None, 
+- `03:37:25`    saved 5 min ago (list): 21 min, 3733 words, automatic captions, 75 lines, notes 1, check level None doubts None, looked at never, tries None, 
+- `03:37:25`    saved 7 min ago (list): 13 min, 2254 words, automatic captions, 47 lines, notes 1, check level None doubts None, looked at never, tries None, 
+- `03:37:25`    saved 9 min ago (list): 20 min, 2842 words, automatic captions, 57 lines, notes 1, check level None doubts None, looked at never, tries None, 
+- `03:37:25`    saved 11 min ago (list): 21 min, 3642 words, automatic captions, 74 lines, notes 1, check level None doubts None, looked at never, tries None, 
+- `03:37:25`    saved 13 min ago (list): 289 min, 56288 words, automatic captions, 835 lines, notes 11, check level None doubts None, looked at never, tries None, 
+- `03:37:25`    saved 109 min ago (list): 100 min, 16677 words, automatic captions, 360 lines, notes 2, check level 1 doubts 2, looked at 18 min ago, tries 0, 
+- `03:37:26`    saved 109 min ago (list): 210 min, 35051 words, automatic captions, 605 lines, notes 6, check level 1 doubts 49, looked at 17 min ago, tries 0, 
+- `03:37:26`    saved 109 min ago (list): 203 min, 33142 words, automatic captions, 766 lines, notes 4, check level 1 doubts 1, looked at 17 min ago, tries 0, 
+- `03:37:26`    saved 109 min ago (list): 24 min, 3920 words, automatic captions, 72 lines, notes 1, check level 1 doubts 1, looked at 17 min ago, tries 0, 
+- `03:37:26`    saved 109 min ago (list): 19 min, 3352 words, automatic captions, 69 lines, notes 1, check level 1 doubts 0, looked at 17 min ago, tries 0, 
+- `03:37:26`    saved 109 min ago (list): 17 min, 2934 words, automatic captions, 62 lines, notes 1, check level 1 doubts 0, looked at 17 min ago, tries 0, 
+- `03:37:26`    saved 110 min ago (list): 13 min, 2074 words, automatic captions, 40 lines, notes 1, check level 1 doubts 0, looked at 17 min ago, tries 0, 
+- `03:37:26`    saved 525 min ago: 23 min, 3372 words, automatic captions, 74 lines, notes 1, check level 2 doubts 1, looked at 161 min ago, tries 0, 
+- `03:37:26`    saved 1888 min ago (list): 17 min, 2553 words, automatic captions, 45 lines, notes 1, check level 2 doubts 3, looked at 1868 min ago, tries 0, 
+- `03:37:27`    saved 1888 min ago (list): 21 min, 3345 words, automatic captions, 62 lines, notes 2, check level 2 doubts 2, looked at 1845 min ago, tries 0, 
+- `03:37:27`    saved 1888 min ago (list): 7 min, 1111 words, automatic captions, 25 lines, notes 1, check level 2 doubts 0, looked at 1834 min ago, tries 0, 
+- `03:37:27`    saved 1889 min ago (list): 7 min, 1034 words, automatic captions, 21 lines, notes 1, check level 2 doubts 0, looked at 1822 min ago, tries 0, 
+- `03:37:27`    saved 1889 min ago (list): 15 min, 2091 words, automatic captions, 50 lines, notes 1, check level 2 doubts 0, looked at 1805 min ago, tries 0, 
+- `03:37:27`    saved 1897 min ago (list): 10 min, 1470 words, automatic captions, 31 lines, notes 1, check level 2 doubts 0, looked at 1759 min ago, tries 0, 
+- `03:37:27`    saved 1897 min ago (list): 12 min, 1673 words, automatic captions, 41 lines, notes 1, check level 2 doubts 0, looked at 1746 min ago, tries 0, 
+- `03:37:27`    saved 1897 min ago (list): 58 min, 8880 words, automatic captions, 209 lines, notes 2, check level 1 doubts 0, looked at 1888 min ago, tries 0, 
+- `03:37:28`    saved 1898 min ago (list): 58 min, 9654 words, automatic captions, 232 lines, notes 2, check level 1 doubts 0, looked at 1887 min ago, tries 0, 
+- `03:37:28`    saved 1898 min ago (list): 12 min, 1966 words, automatic captions, 50 lines, notes 1, check level 1 doubts 0, looked at 1887 min ago, tries 0, 
+- `03:37:28`    saved 1899 min ago (list): 12 min, 2071 words, automatic captions, 51 lines, notes 1, check level 1 doubts 1, looked at 1897 min ago, tries 0, 
+- `03:37:28`    saved 1899 min ago (list): 31 min, 3273 words, automatic captions, 73 lines, notes 1, check level 1 doubts 0, looked at 1897 min ago, tries 0, 
+- `03:37:28`    saved 1899 min ago (list): 12 min, 2065 words, automatic captions, 49 lines, notes 1, check level 1 doubts 0, looked at 1897 min ago, tries 0, 
+- `03:37:28`    saved 1899 min ago (list): 13 min, 2385 words, automatic captions, 54 lines, notes 1, check level 1 doubts 0, looked at 1897 min ago, tries 0, 
+- `03:37:28`    saved 1899 min ago (list): 13 min, 2489 words, automatic captions, 57 lines, notes 1, check level 1 doubts 0, looked at 1897 min ago, tries 0, 
+- `03:37:29` video notes: 146 of 123 videos, title is the first line in 146
