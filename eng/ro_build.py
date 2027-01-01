@@ -12,7 +12,7 @@ AGAINST = {"measured": "2027-01-01", "what": "pairs in the right order of 100, a
 # measured once, Jan 1 2027, before the new votes went live: how much of the record the crises test itself explains. Falls of 7% within three
 # months after on, after off, and luck, since 2011 without Nov 15 2019 to Jun 30 2020.
 HONEST = {"measured": "2027-01-01", "both": 48, "both_2020": 47, "rest": 25, "rest_2020": 16,                       # held in 1998 and 2008, and then in 2020; the same for the others
-          "random": 56, "all": [87, 14.7, 31.6, 1.7], "failed": [26, 16.4, 30.3, 10.5], "groups": [8, 14.2, 32.2, 1.7]}
+          "mixes": 56, "all": [87, 14.7, 31.6, 1.7], "failed": [26, 16.4, 30.3, 10.5], "groups": [8, 14.2, 32.2, 1.7]}
 ASSETS = (("SPX", "S&P 500", "Stocks", "bank:SPY"), ("NDX", "Nasdaq 100", "Stocks", "bank:QQQ"), ("RUT", "Small US companies", "Stocks", "bank:IWM"), ("TECH", "Technology stocks", "Stocks", "bank:XLK"),
           ("UTIL", "Utility stocks", "Stocks", "bank:XLU"), ("STAP", "Everyday-goods stocks", "Stocks", "bank:XLP"), ("EM", "Emerging market stocks", "Stocks", "own:em"), ("REIT", "Property funds", "Stocks", "bank:VNQ"),
           ("HY", "Junk bonds", "Bonds", "fred:BAMLHYH0A0HYM2TRIV"), ("IG", "Company bonds", "Bonds", "bank:LQD"), ("T10", "10-year Treasuries", "Bonds", "t10"), ("T20", "20-year Treasuries", "Bonds", "bank:TLT"),

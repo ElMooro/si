@@ -80,7 +80,7 @@ def http(url, timeout=60, tries=3, text=False):
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as x:
                 b = x.read()
                 b = gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b
-                return b.decode("utf-8-sig") if text else json.loads(b)
+                return b.decode("utf-8-sig", "replace") if text else json.loads(b)
         except urllib.error.HTTPError as ex:
             err = RuntimeError("HTTP %d" % ex.code)              # the address may hold a key: never in a message
             if ex.code in (400, 401, 403, 404):
