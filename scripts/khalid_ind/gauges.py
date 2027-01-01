@@ -21,7 +21,7 @@ WHOLE = [
     {"id": "brainchance", "name": "Brain chance gauge", "kind": "chance", "of": "rise",
      "idea": "Every condition your notes call good for stocks, read at once. The more often you come back to an idea, the more it counts."}]
 # readings of the later years looked at while these were being written (questions and variants), counted as tries that failed
-SEEN_WHILE_WRITING = 88            # 84 up to Dec 29 2026, and four on Dec 31: the index rising on thin or heavy volume, an idea of his video notes, no edge
+SEEN_WHILE_WRITING = 110           # 22 on Jan 1 2027: eleven more ways to read the videos' lessons across all US stocks, no edge. Before that 88: 84 up to Dec 29 2026, and four on Dec 31: the index rising on thin or heavy volume, an idea of his video notes, no edge
 G = [
     {"id": "crisis", "name": "Crisis signature", "kind": "danger", "how": "avg", "from": ["g5_001", "g5_002", "g5_003", "g2_003", "g3_080"],
      "idea": "A real crisis has a signature: the dollar jumps while oil and copper are dumped, short Treasury yields fall and company bonds are sold, all at the same time.",
@@ -310,7 +310,20 @@ G5 = [
      "parts": [P("factoryprice", "level", -1), P("spx", "off_high", -1, 252)]},
 ]
 ROUND5_BORN = "2026-12-31"
-ALL = G + G2 + G3 + G4 + G5
+# the sixth round, Jan 1 2027: from the chart lessons of the videos in his brain ("identify tops. Identify when a trend is about to end"), read across every US stock at once
+G6 = [
+    {"id": "leadersbreak", "name": "Leaders break", "kind": "danger", "how": "avg", "from": ["video: leaders break first"],
+     "idea": "The videos in your brain say the strongest stocks give out before the market does. This counts last quarter's leaders that now sit 15 percent or more under their high, out of all US stocks.",
+     "parts": [P("crowdlead", "level", 1)]},
+    {"id": "outfail", "name": "Breakouts stop working", "kind": "danger", "how": "avg", "from": ["video: breakouts that fail"],
+     "idea": "In a healthy market a stock that breaks out moves on at once. This counts the breakouts of the last two months that fell back under where they started.",
+     "parts": [P("crowdfail", "level", 1)]},
+    {"id": "sellingside", "name": "Volume on the selling side", "kind": "danger", "how": "avg", "from": ["video: volume on down days"],
+     "idea": "Big holders can't sell without leaving volume behind on the down days. This is the share of US stocks where that has been so for two months.",
+     "parts": [P("crowdsell", "level", 1)]},
+]
+ROUND6_BORN = "2027-01-01"
+ALL = G + G2 + G3 + G4 + G5 + G6
 # tested on Dec 29 2026, once each, and left off the chart: no edge in one or both periods. Their questions stay in the count.
 LEFT_OUT = {"repoalarm", "orders", "mainstreet", "jobtrend", "heavy", "flush", "leading", "slowsqueeze", "goldbeats", "doorshut", "shrinking", "growthup", "laterush", "oiltide", "bondfuel", "bankwind", "energywind",
             "hawk", "coolstrong", "yenpull",

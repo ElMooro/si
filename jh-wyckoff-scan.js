@@ -132,6 +132,13 @@
     try { window.top.location.href = href; } catch (e2) { location.href = href; }
   }
 
+  /* 2027-01-01, Khalid: "Analyze them ... improve my existing indicators". Every mark asked of history as it stood on its own day (scripts/khalid_ind, the
+     long test of his videos' rules): US stocks since 1998, gone ones included, against the same day's stocks with the same swings and last year. */
+  var RECORD = {
+    accum: 'Tested as they stood on the day: three months later these stocks were 0.8 points behind similar stocks before 2011 and level with them since. That is no edge. On an old chart the marks look better than they were, because a mark is taken off when a lower low comes within 100 sessions.',
+    bottom: 'Tested as they stood on the day: three months later these stocks were 0.5 points behind similar stocks before 2011 and 0.9 behind since. That is no edge. On an old chart the marks look better than they were, because a mark is taken off when a lower low comes within 100 sessions.',
+    dist: 'Tested on the day: three months later these stocks were 0.2 points behind similar stocks before 2011 and 0.1 ahead since. That is no edge.'
+  };
   var OWN = { accum: 'The desk\u2019s own accumulation rows' + DOT + 'phase detector, radar and Katlin', bottom: 'The bottom desk\u2019s own rows' + DOT + 'its board, graded' };
   function removePanel() {
     ['scan-panel', 'scan-own-label'].forEach(function (id) {
@@ -191,6 +198,7 @@
     el.innerHTML = '<h2>' + esc(TITLE[tab]) + DOT + num(all.length) + ' names</h2>'
       + '<p class="sc-sub">The chart\u2019s own scan, run over ' + num(u.scanned_stock) + ' listed stocks and ' + num(u.scanned_etf) + ' plain ETFs on the bars of ' + esc(d.as_of) + ': ' + windowWord
       + '. Click a column to sort it, click it again to reverse. Click a row to open it on the chart with the marks on. \u201cNow\u201d is where the last close stands against the mark\u2019s own level.</p>'
+      + '<p class="sc-sub" data-sc-record><b>What the record says.</b> ' + esc(RECORD[tab]) + ' The signs that did hold up are on any stock\u2019s daily chart: Khalid, then What your videos teach.</p>'
       + '<div class="sc-bar">' + [['stock', 'STOCKS ' + num(counts.stock)], ['etf', 'ETFS ' + num(counts.etf)], ['all', 'ALL ' + num(all.length)]].map(function (b) {
         return '<button type="button" data-sc-kind="' + b[0] + '" aria-pressed="' + (view.kind === b[0] ? 'true' : 'false') + '">' + b[1] + '</button>'; }).join('')
       + (P ? '<button type="button" data-sc-order="priority" aria-pressed="' + (arranged ? 'true' : 'false') + '" title="Industry leaders first, largest first, then every other name by market value. Nothing is left out.">LEADERS' + DOT + 'LARGEST FIRST</button>'

@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       args:
-        description: 'dry = test and print, write nothing'
+        description: 'dry = test and print, write nothing; record = the long test of the video lessons again (reads about 2 GB)'
         required: false
         default: ''
 permissions:
@@ -22,7 +22,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -46,4 +46,7 @@ jobs:
           PYTHONUNBUFFERED: '1'
         run: |
           set -euo pipefail
+          if [ "$ARGS" = "record" ]; then python3 scripts/khalid_ind/lessons_record.py; ARGS=""; fi
+          # which stocks show a lesson of his videos tonight, and the crowd's three readings; if it fails, yesterday's stand and the rest goes on
+          python3 scripts/khalid_ind/crowd.py $ARGS || { echo "once more"; sleep 45; python3 scripts/khalid_ind/crowd.py $ARGS || echo "the crowd's readings stay as they were"; }
           python3 scripts/khalid_ind/build.py $ARGS || { echo "once more"; sleep 60; python3 scripts/khalid_ind/build.py $ARGS; }

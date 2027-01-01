@@ -1,4 +1,4 @@
-/* jh-chart-khalid-tools.js 1.2.0 (2026-12-31) - chart tools built from what Khalid's brain notes come back to, for the Khalid menu on chart.html.
+/* jh-chart-khalid-tools.js 1.3.0 (2027-01-01) - chart tools built from what Khalid's brain notes come back to, for the Khalid menu on chart.html.
    Khalid, Dec 28 2026 18:41 UTC: "you have to keep scanning my brain to read the notes to determine if there are any new indicators or
    chart tools you can build. Test them first and give them a score like you did with khalid indicators".
 
@@ -16,11 +16,12 @@
    5. How it takes a fall (Dec 31 2026, the daily pass): crises are what his notes come back to most. What the symbol on the chart did in
       every fall of 10% or more of the S&P 500, how hard it should take the next one, and how often such a guess was right
       (scripts/khalid_ind/tools.py, falls_file). The falls can be marked on the chart.
+   6. What your videos teach (Jan 1 2027): the signs of his videos that held up, in a file of its own, jh-chart-khalid-lessons.js.
    jh-chart-khalid.js loads this file and draws the rows; nothing here changes the engine or its files.
    jh-reskin-skip: its colours carry meaning. */
 (function () {
   "use strict";
-  var VERSION = "1.2.0", KEY = "jh-khalid-shade", HIGH = 80, SPLIT = Date.UTC(2011, 0, 1) / 1000, START = Date.UTC(1996, 0, 1) / 1000;
+  var VERSION = "1.3.0", KEY = "jh-khalid-shade", HIGH = 80, SPLIT = Date.UTC(2011, 0, 1) / 1000, START = Date.UTC(1996, 0, 1) / 1000;
   var W = typeof window !== "undefined" ? window : null, D = W ? W.document : null;
   function num(x) { return typeof x === "number" && isFinite(x); }
 
@@ -394,12 +395,13 @@
   }
   function menuHtml() {
     var i = itemOf(on);
-    return "<div class=lab>Chart tools from your notes</div><div class=row><button type=button class='go' data-ktool=takes title='What the symbol on the chart did in every S&P 500 fall of 10% or more, and how hard it should take the next one'>How it takes a fall: 1998, 2008, 2020 and the rest</button></div><div class=row><button type=button class='go' data-ktool=moves title='How closely the symbol on the chart goes with the dollar, yields, Fed money, oil and fear, and which links broke'>What it moves with: dollar, yields, Fed money</button></div><div class=row><button type=button class='go' data-ktool=then title='Today laid over 2000, 2007, 2020 and the other big tops'>Then and now: today against past tops</button></div>" +
+    return "<div class=lab>Chart tools from your notes</div>" + (W.JHKhalidLessons ? "<div class=row><button type=button class='go" + (W.JHKhalidLessons.state().on ? " on" : "") + "' data-ktool=lessons title='The signs of Wyckoff, Livermore and the others that held up when tested: how a big rise starts, what to stay away from, when a trend ends'>What your videos teach: starts, tops, the end of a trend</button></div>" : "") + "<div class=row><button type=button class='go' data-ktool=takes title='What the symbol on the chart did in every S&P 500 fall of 10% or more, and how hard it should take the next one'>How it takes a fall: 1998, 2008, 2020 and the rest</button></div><div class=row><button type=button class='go' data-ktool=moves title='How closely the symbol on the chart goes with the dollar, yields, Fed money, oil and fear, and which links broke'>What it moves with: dollar, yields, Fed money</button></div><div class=row><button type=button class='go' data-ktool=then title='Today laid over 2000, 2007, 2020 and the other big tops'>Then and now: today against past tops</button></div>" +
       "<div class=row><button type=button class='go' data-ktool=levels title='The VIX at 30, the 10-year at 5%, the curve at zero and the other numbers your notes watch'>Your levels: where each one stands</button></div>" +
       "<div class=row><button type=button class='go" + (i ? " on" : "") + "' data-ktool=shade title='Paints the chart wherever one of your indicators stood at 80 or more. Open any indicator with its i to shade with that one.'>" + (i ? "✓ Shading: " + esc(i.name) : "Shade the chart with an indicator") + "</button></div>";
   }
   function press(t) {
     var b = t && t.closest ? t.closest("[data-ktool]") : null; if (!b) return "";
+    if (b.getAttribute("data-ktool") === "lessons") { if (W.JHKhalidLessons) W.JHKhalidLessons.open(); return "then"; }
     if (b.getAttribute("data-ktool") === "then") { then(); return "then"; }
     if (b.getAttribute("data-ktool") === "levels") { levels(); return "then"; }
     if (b.getAttribute("data-ktool") === "moves") { moves(); return "then"; }
