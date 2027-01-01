@@ -1749,7 +1749,7 @@ try {
   { const href = '/compare-graphs.html#l=stack&y=own&r=10y&g=px:%5EGSPC&g=co:AAPL:revenue:q&g=sr:DGS10';
     await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
     const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes('/compare-graphs.html') ? x : null; }, 60000, 1000);
-    const js = "(function(){if(document.documentElement.getAttribute('data-cg-ready')!=='true')return '';var n=function(s){return document.querySelectorAll(s).length};return JSON.stringify({chips:n('#cg-chips .chip'),bad:n('#cg-chips .chip.bad'),charts:n('#cg-charts .cv'),rows:n('#cg-fig tbody tr'),first:(document.querySelector('#cg-fig tbody th')||{}).textContent,pairs:n('#cg-pairs tbody tr')})})()";
+    const js = "(function(){if(document.documentElement.getAttribute('data-cg-ready')!=='true')return '';var n=function(s){return document.querySelectorAll(s).length};return JSON.stringify({chips:n('#cg-chips .chip'),bad:n('#cg-chips .chip.bad'),charts:n('#cg-charts .cv'),rows:n('#cg-fig tbody tr'),first:(document.querySelector('#cg-fig tbody th')||{}).textContent,pairs:n('#cg-say p')})})()";
     const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 60000, 1500) : '';
     const v = got ? JSON.parse(got) : null;
     check('Compare graphs draws in the app: a price, a company number and a yield stacked on the same dates, the S&P 500 first in the figures', !!v && v.chips === 3 && v.bad === 0 && v.charts === 3 && v.rows >= 3 && /S&P 500/.test(v.first) && v.pairs >= 1, v || (st && st.title));
