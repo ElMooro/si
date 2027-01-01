@@ -219,7 +219,8 @@
   function css() {
     if (document.getElementById("jhiy-css")) return;
     var st = document.createElement("style"); st.id = "jhiy-css";
-    st.textContent = ".osc-head .jhiy-b{font:700 10px/16px ui-monospace,SFMono-Regular,Menlo,monospace;color:#9598a1;background:transparent;border:1px solid #2a2e39;border-radius:3px;padding:0 5px;margin:0 0 0 4px;cursor:pointer;white-space:nowrap}" +
+    /* the chart library puts its logo on every window, over the line; the price chart above keeps the one its licence asks for */
+    st.textContent = "#oscwrap .osc-host #tv-attr-logo{display:none}.osc-head .jhiy-b{font:700 10px/16px ui-monospace,SFMono-Regular,Menlo,monospace;color:#9598a1;background:transparent;border:1px solid #2a2e39;border-radius:3px;padding:0 5px;margin:0 0 0 4px;cursor:pointer;white-space:nowrap}" +
       ".osc-head .jhiy-b:hover{color:#e0e3eb;border-color:#5d606b}.osc-head .jhiy-b.on{color:#000;background:#f0b429;border-color:#f0b429}" +
       ".osc-head .jhiy-r{color:#ff1744;border-color:#ff1744;font-weight:800}.osc-head .jhiy-r:hover{color:#fff;background:#ff1744;border-color:#ff1744}" +
       ".osc-head .jhiy-dvb.on{color:#fff;background:rgba(255,23,68,.55);border-color:#ff1744}" +
@@ -441,7 +442,7 @@
     var cv = L.cv, all = [], ts = null, w = 0; if (!cv || !cv.isConnected) return;
     L.sets.forEach(function (q) { all = all.concat(q.m); });
     cv.style.display = all.length ? "" : "none"; L.seen = []; if (!all.length) return;
-    try { ts = L.api.timeScale(); w = ts.width(); } catch (e) { return; }
+    try { ts = L.api.timeScale(); w = ts.width(); if (!(w > 0)) w = L.api.paneSize().width; } catch (e) { return; }      // a window without the date axis says width 0
     if (!(w > 0)) return;
     var r = W.devicePixelRatio || 1, g = cv.getContext("2d"); if (!g) return;
     cv.style.width = w + "px"; cv.width = Math.round(w * r); cv.height = Math.round(LANE * r); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, LANE);
@@ -481,6 +482,8 @@
   function wrapSeries(api, s, origAdd) {
     var pane = paneOf(api); if (!pane || !s || s.__jhiy) return s;
     try { toLane(api, pane, s); } catch (e) {}
+    /* the name on a line's own value tag covers the line's last months and only repeats the window's title */
+    try { var tl = String(s.options().title || "").toLowerCase(), nm = String((pane.querySelector(".osc-n") || {}).textContent || "").toLowerCase(); if (tl && nm && (nm.indexOf(tl) === 0 || tl.indexOf(nm) === 0)) s.applyOptions({ title: "" }); } catch (e) {}
     try { paneScale(api, pane, s); } catch (e) {}
     oscApis.add(api); bindAlign(); alignSoon();
     var id = pane.getAttribute("data-oid"), mode = modeOf(id);
