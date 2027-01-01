@@ -2400,14 +2400,20 @@ try {
       const r = (id) => { const e = document.getElementById(id); return e ? e.getBoundingClientRect() : null; };
       const tabs = r('tabs'), side = r('sidebar'), box = r('toolbox'), stat = r('statusbar');
       if (!tabs || !side || !box || !stat) return null;
-      const inTabs = ['menu-btn', 'back', 'fwd', 'reload', 'search-btn', 'layout-1', 'chart-menu'].filter(id => document.getElementById('tabs').contains(document.getElementById(id)));
-      const tools = ['menu-btn', 'back', 'fwd', 'reload', 'search-btn'].every(id => { const b = r(id); return b && b.width > 10 && b.right <= side.right + 1 && b.left >= 0; });
+      const inTabs = ['menu-btn', 'search-btn', 'layout-1', 'chart-menu'].filter(id => document.getElementById('tabs').contains(document.getElementById(id)));
+      const gone = ['back', 'fwd', 'reload'].filter(id => document.getElementById(id)).length;   // Khalid 2027-01-01: "Remove these from there"
+      const tools = gone === 0 && ['menu-btn', 'search-btn'].every(id => { const b = r(id); return b && b.width > 10 && b.right <= side.right + 1 && b.left >= 0; });
       const chartBtns = ['layout-1', 'layout-2', 'layout-4', 'chart-menu'].every(id => { const b = r(id); return b && b.width > 10 && b.top >= stat.top - 1; });
       const cut = [...document.querySelectorAll('#tabs .tab .t2 .l1, #tabs .tab .t2 .l2')].filter(e => e.scrollWidth > e.clientWidth + 1).length;
-      return { inTabs, tools, chartBtns, cut, tabsLeft: Math.round(tabs.left), sideRight: Math.round(side.right), wide: Math.round(tabs.width) };
+      return { inTabs, gone, tools, chartBtns, cut, tabsLeft: Math.round(tabs.left), sideRight: Math.round(side.right), wide: Math.round(tabs.width) };
     }), 10000, 500);
-    check('the tab row holds only tabs: menu, back, forward, reload and search above the left menu, layouts and chart tools in the bottom bar, no tab text cut', !!tb && tb.inTabs.length === 0 && tb.tools && tb.chartBtns && tb.cut === 0 && tb.tabsLeft >= tb.sideRight - 2, tb);
+    check('the tab row holds only tabs: menu and search above the left menu, no back, forward or reload buttons, layouts and chart tools in the bottom bar, no tab text cut', !!tb && tb.inTabs.length === 0 && tb.tools && tb.chartBtns && tb.cut === 0 && tb.tabsLeft >= tb.sideRight - 2, tb);
     await windowShot('01t-top-tabs');
+    // Khalid 2027-01-01 (photo): the figures line under the cursor and the AVWAP / VP / PDH / S/R buttons sat on top of each other and
+    // the chart's logo at the bottom left of the price chart; now none of them covers another.
+    const ov = await until(() => T((t) => t.execInTab('chart', "(function(){var q=function(e){if(!e)return null;var b=e.getBoundingClientRect();return b.width>2&&b.height>2&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden'?b:null};var o=document.getElementById('ohlc');if(!o||!document.getElementById('jh-struct'))return '';var av=[].slice.call(document.querySelectorAll('button')).find(function(b){return b.textContent.trim()==='AVWAP'});var L=[['figures',q(o)],['struct',q(document.getElementById('jh-struct'))],['chips',q(av&&av.parentNode)],['logo',q(document.getElementById('tv-attr-logo'))]].filter(function(x){return x[1]});var hit=[];for(var i=0;i<L.length;i++)for(var j=i+1;j<L.length;j++){var a=L[i][1],b=L[j][1];if(a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1)hit.push(L[i][0]+'/'+L[j][0])}return JSON.stringify({seen:L.map(function(x){return x[0]}),hit:hit})})()")).catch(() => ''), 20000, 1000);
+    const ovv = ov ? JSON.parse(ov) : null;
+    check('the chart\'s figures line, its bottom-left buttons and its logo do not cover each other', !!ovv && ovv.seen.indexOf('struct') >= 0 && ovv.hit.length === 0, ovv);
   }
   if (ct) {
     const ok = await until(() => T((t, id) => t.execInTab(id, "typeof window.jhSetLayout==='function' && typeof window.jhToggleIndicator==='function' ? 'yes' : ''"), ct.id), 90000, 1000);

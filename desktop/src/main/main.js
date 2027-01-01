@@ -555,6 +555,8 @@ function createWindow() {
   if (!isMac) Menu.setApplicationMenu(null);
   win.loadFile(path.join(RENDERER, 'shell.html'));
   win.webContents.on('before-input-event', (e, input) => { if (handleKey(input, 'shell')) e.preventDefault(); });
+  // the mouse's side buttons go back and forward, as in a browser (Windows sends them to the window as app commands)
+  win.on('app-command', (e, cmd) => { if (!tabs) return; if (cmd === 'browser-backward') tabs.back(); else if (cmd === 'browser-forward') tabs.forward(); });
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (e) => e.preventDefault());
 
@@ -762,6 +764,11 @@ function wireIpc() {
   ipcMain.on('app:menu', (e) => {
     if (!fromAppShell(e)) return;
     Menu.buildFromTemplate([
+      // Khalid 2027-01-01: back, forward and reload left the corner above the menu; they live here, on right-click and on keys
+      { label: 'Back', accelerator: 'Alt+Left', enabled: !!(tabs.active && tabs.active.view.webContents.navigationHistory.canGoBack()), click: () => tabs.back() },
+      { label: 'Forward', accelerator: 'Alt+Right', enabled: !!(tabs.active && tabs.active.view.webContents.navigationHistory.canGoForward()), click: () => tabs.forward() },
+      { label: 'Reload', accelerator: 'CmdOrCtrl+R', click: () => tabs.reload(false) },
+      { type: 'separator' },
       { label: 'Search everything…', accelerator: 'CmdOrCtrl+K', click: () => openPalette('all') },
       { label: 'All chart desks', click: () => openPalette('desks') },
       { label: 'All pages', click: () => openPalette('pages') },

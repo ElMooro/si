@@ -209,11 +209,18 @@
   })();
   function legend() {
     if (document.getElementById("jh-struct")) return;
+    if (!document.getElementById("jh-ohlc-strip")) {
+      var oc = document.createElement("style");
+      oc.id = "jh-ohlc-strip";
+      oc.textContent = "#ohlc{left:64px!important;bottom:30px!important;padding:1px 6px;border-radius:3px;background:rgba(0,0,0,.78);white-space:nowrap;max-width:calc(100% - 140px);overflow:hidden;text-overflow:ellipsis}#ohlc:empty{padding:0;background:none}" +
+        "html[data-theme=light] #ohlc{background:rgba(255,255,255,.85)}";
+      (document.head || document.documentElement).appendChild(oc);
+    }
     var host = document.getElementById("host");
     if (!host || !host.parentNode) return;
     var bar = document.createElement("div");
     bar.id = "jh-struct";
-    bar.style.cssText = "position:absolute;z-index:20;left:8px;bottom:32px;display:flex;flex-wrap:wrap;gap:3px;max-width:78%;padding:3px 4px;background:#12110Cee;border:1px solid #2B2820;font:11px monospace;color:#b5ad99";
+    bar.style.cssText = "position:absolute;z-index:20;left:64px;bottom:52px;display:flex;flex-wrap:wrap;gap:3px;max-width:78%;padding:3px 4px;background:#12110Cee;border:1px solid #2B2820;font:11px monospace;color:#b5ad99";
     /* 2026-12-22 (Khalid: boxes lay over the chart): folded to its name until it is wanted. The nine buttons covered the newest bars on a
        phone. Open or folded is remembered; with a mark switched on, the name shows how many. */
     var cap = document.createElement("button"), btns = [], open = 0;
@@ -231,8 +238,10 @@
       // The AVWAP / VP / PDH chips sat underneath this box and could not be pressed: they stand beside it, or above it when it is open.
       var room = function () {
         var st = document.documentElement.style;
-        st.setProperty("--jh-struct-w", open ? "8px" : (bar.offsetWidth ? bar.offsetWidth + 12 : 74) + "px");
-        st.setProperty("--jh-struct-b", open ? (bar.offsetHeight || 28) + 38 + "px" : "36px");
+        // 2027-01-01 (Khalid, photo: the figures line and these buttons sat on the volume bars and the chart's logo): the buttons
+        // start right of the logo and stand one row above the figures line under the cursor (#ohlc, given its own dark strip).
+        st.setProperty("--jh-struct-w", open ? "64px" : (bar.offsetWidth ? bar.offsetWidth + 68 : 130) + "px");
+        st.setProperty("--jh-struct-b", open ? (bar.offsetHeight || 28) + 56 + "px" : "54px");
       };
       if (bar.isConnected) room(); else setTimeout(room, 0);
     }

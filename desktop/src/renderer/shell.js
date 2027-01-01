@@ -1266,8 +1266,6 @@ function renderTabs() {
   showActiveTab();
   markTabOverflow();
   const t = activeTab();
-  $('#back').disabled = !(t && t.canBack);
-  $('#fwd').disabled = !(t && t.canForward);
   // 2026-12-13 (Khalid): no page path in the bottom bar; only a zoom that isn't 100% shows there.
   $('#st-page').textContent = t && t.zoom && t.zoom !== 100 ? `zoom ${t.zoom}%` : '';
   markActive();
@@ -1567,9 +1565,6 @@ document.addEventListener('click', (e) => {
   if (qb) { openQuick(qb.dataset.quick, !!qb.dataset.qlib, { newTab: e.ctrlKey || e.metaKey || e.shiftKey }); return; }
   if (tgt.closest('[data-qclose]')) { closeQuick(); return; }
   if (tgt.closest('#search-btn')) { jh.openPalette('all', ''); return; }
-  if (tgt.closest('#back')) { jh.back(); return; }
-  if (tgt.closest('#fwd')) { jh.forward(); return; }
-  if (tgt.closest('#reload')) { jh.reload(); return; }
   if (tgt.closest('#menu-btn')) { jh.appMenu(); return; }
   if (tgt.closest('#collapse-btn')) { jh.setSidebar(!S.prefs.sidebarCollapsed); return; }
   if (tgt.closest('#restart-update')) { jh.installUpdate(); return; }

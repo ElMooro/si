@@ -10,8 +10,9 @@ svg.ic, #topbar svg { width: 16px; height: 16px; fill: none; stroke: currentColo
 kbd { font: 11px/1 "Segoe UI", system-ui, sans-serif; color: var(--tx3); border: 1px solid var(--line2); border-radius: 4px; padding: 2px 5px; }
 
 /* ---------- top bar ---------- */
-/* Khalid 2026-12-31: the tab row holds only tabs. Menu, back, forward, reload and search sit in the corner above the left
-   menu (#toolbox, as wide as the menu, so they take no tab room); the chart layouts and chart tools sit in the bottom bar. */
+/* Khalid 2026-12-31: the tab row holds only tabs. Menu, logo and search sit in the corner above the left menu (#toolbox, as
+   wide as the menu, so they take no tab room); the chart layouts and chart tools sit in the bottom bar. 2027-01-01: back,
+   forward and reload have no buttons; keys, mouse side buttons, right-click and the menu do it. */
 #topbar { position: fixed; inset: 0 0 auto 0; height: var(--top); display: flex; align-items: stretch; background: var(--bg); border-bottom: 1px solid var(--line); -webkit-app-region: drag; }
 #topbar button, #tabs .tab { -webkit-app-region: no-drag; }
 .tb-btn { width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; color: var(--tx2); flex: none; }
@@ -21,22 +22,18 @@ kbd { font: 11px/1 "Segoe UI", system-ui, sans-serif; color: var(--tx3); border:
 #brand { display: flex; align-items: center; flex: none; padding: 0 4px 0 2px; }
 #brand img { width: 20px; height: 20px; border-radius: 5px; }
 #brand span { display: none; }
-.nav-btns { display: flex; gap: 0; flex: none; }
 #search-btn { display: flex; align-items: center; gap: 7px; height: 28px; flex: 1 1 auto; min-width: 28px; margin-left: 4px; padding: 0 7px; border-radius: 7px; background: var(--bg2); border: 1px solid var(--line); color: var(--tx3); overflow: hidden; }
 #search-btn:hover { border-color: var(--line2); color: var(--tx2); }
 #search-btn span { flex: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#search-btn kbd { display: none; }
+#search-btn kbd { flex: none; }
 /* a narrow menu (small window): the logo and the word Search give way, every button stays */
-@media (max-width: 1035px) { #brand { display: none; } #search-btn span { display: none; } #search-btn { flex: 0 0 28px; justify-content: center; padding: 0; } }
-/* the menu folded to its icons: the same buttons in a small block of two columns above the icons */
-body.side-collapsed #toolbox { position: absolute; left: 0; top: 0; z-index: 6; width: var(--side-c); height: auto; display: grid; grid-template-columns: 26px 26px; gap: 4px 2px; justify-content: center; align-content: start; padding: 8px 0 7px; border-bottom: 1px solid var(--line); }
+@media (max-width: 1035px) { #brand { display: none; } #search-btn span, #search-btn kbd { display: none; } #search-btn { flex: 0 0 28px; justify-content: center; padding: 0; } }
+/* the menu folded to its icons: menu and search side by side in its 56 px */
+body.side-collapsed #toolbox { width: var(--side-c); gap: 1px; justify-content: center; padding: 0 2px; }
 body.side-collapsed #toolbox .tb-btn, body.side-collapsed #search-btn { width: 26px; height: 26px; }
 body.side-collapsed #brand { display: none; }
-body.side-collapsed .nav-btns { display: contents; }
-body.side-collapsed #search-btn { grid-column: 2; grid-row: 1; margin: 0; padding: 0; justify-content: center; }
-body.side-collapsed #search-btn span { display: none; }
-body.side-collapsed #tabs { margin-left: var(--side-c); }
-body.side-collapsed #sidebar { top: calc(var(--top) + 59px); }
+body.side-collapsed #search-btn { flex: 0 0 26px; margin: 0; padding: 0; justify-content: center; }
+body.side-collapsed #search-btn span, body.side-collapsed #search-btn kbd { display: none; }
 
 /* ---------- tabs: every tab one shape, its full name and figures in view; the strip scrolls when they don't all fit ---------- */
 #tabs { flex: 1 1 auto; min-width: 0; display: flex; align-items: flex-end; gap: 0; padding: 6px 0 0 4px; overflow: hidden; }
