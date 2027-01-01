@@ -529,6 +529,7 @@
       "fedwatch.html": ["stop","Financial Modeling Prep, Yahoo Finance"],
       "filing-activity.html": ["ok","SEC EDGAR"],
       "filing-redflags.html": ["stop","TradingView"],
+      "filing-words.html": ["stop","Financial Modeling Prep"],
       "financial-conditions.html": ["stop","Massive (Polygon)"],
       "finiviz.html": ["stop","Finviz"],
       "finviz-signals.html": ["stop","Finviz"],

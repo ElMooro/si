@@ -614,6 +614,8 @@
     { id: "XRAY", n: "Every engine on one ticker · each JustHodl engine's reading on one stock or fund today, beside that engine's test record (the symbol page's Every engine tab)", g: "Research & fundamentals", href: "/symbol.html?tab=views" },
     { id: "MYBOOK", n: "Your book, holding by holding · sell rules and every tested engine's lean for each holding of your saved portfolio", g: "Research & fundamentals", href: "/start-of-day.html#s-book-views" },
     { id: "COMPS", n: "Comparable companies · a stock's valuation, margins and returns against the others in its industry, from SEC filings, with the closest peers in size", g: "Research & fundamentals", href: "/symbol.html?tab=peers" },
+    { id: "WORDS", n: "Filing word trends · how often US companies bring up recession, layoffs, tariffs, supply chain, material weakness, AI and more in SEC filings since 2001, up to three on one chart, who says it, tested against the S&P 500", g: "Research & fundamentals", href: "/filing-words.html" },
+    { id: "FSRCH", n: "Search every SEC filing · any word or phrase across every 10-K, 10-Q and 8-K since 2001, in the SEC's own full-text search", g: "Research & fundamentals", href: "/filing-words.html#s-search" },
     { id: "XSIG", n: "Cross-signal evidence", g: "Research & fundamentals", href: "/why-cross-signal.html" },
     { id: "VALU", n: "Valuations · cheap against expensive", g: "Research & fundamentals", href: "/valuations.html" },
     { id: "EVAS", n: "EVA spread · return on capital against its cost", g: "Research & fundamentals", href: "/eva.html" },

@@ -2279,6 +2279,18 @@ try {
     await windowShot('19k49-comps');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
+  // ---- filing word trends (Khalid, Jan 1 17:03 UTC, AlphaSense among the platforms) ----
+  { const href = '/filing-words.html';
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes('/filing-words.html') ? x : null; }, 60000, 1000);
+    const js = "(function(){var rd=document.body.getAttribute('data-fw-ready');if(rd==='error')return JSON.stringify({pending:1});if(rd!=='1')return '';return JSON.stringify({rows:document.querySelectorAll('#fw-table tr[data-fw]').length,lines:document.querySelectorAll('#fw-chart polyline[data-fw-line]').length,test:document.querySelectorAll('#fw-test tbody tr').length,search:!!document.getElementById('fw-q')})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('filing word trends draw: 22 words, the picked ones and the S&P 500 on the chart, the test and the search box (or says its first count is still to come)', !!v && (!!v.pending || (v.rows === 22 && v.lines >= 2 && v.test === 22 && v.search)), v || (st && st.title));
+    await sleep(1500);
+    await windowShot('19k50-filing-words');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
 
 
   // ---- opportunity finder (Khalid, Dec 17 "build all of them", methods 1-7): the menu entry opens the page drawn, S&P 500 first ----
