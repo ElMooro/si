@@ -1,9 +1,308 @@
-- `18:37:33` PASS the better model is on
-- `18:37:33` his computer: nothing sent yet
+- `07:40:58` switched on: HTTP 200
+- `07:42:04` PASS the better model is on
 **Status:** success  
-**Duration:** 1.0s  
-**Finished:** 2026-12-28T18:37:33+00:00  
+**Duration:** 107.5s  
+**Finished:** 2027-01-01T07:42:44+00:00  
 
 ## Log
-- `18:37:33` video 1: check level 2, tries 0, agrees 0.992, why: , speech en, marks 4 {'number/2': 2, 'name/1': 1, 'name/2': 1}
-- `18:37:33` video 2: check level 1, tries 1, agrees None, why: The video stopped playing on this computer., speech en-US, marks 0 {}
+- `07:42:04` his computer: nothing sent yet
+- `07:42:04` video 1: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:04` video 2: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:04` video 3: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:04` video 4: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:04` video 5: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:04` video 6: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:05` video 7: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:05` video 8: check level 1, tries 0, agrees None, why: , speech en, marks 13 {'name/1': 13}
+- `07:42:05` video 9: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:05` video 10: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:05` video 11: check level 1, tries 0, agrees None, why: , speech en, marks 1 {'name/1': 1}
+- `07:42:05` video 12: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:06` video 13: check level 1, tries 0, agrees None, why: , speech en, marks 5 {'name/1': 5}
+- `07:42:06` video 14: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:06` video 15: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:06` video 16: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:06` video 17: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:06` video 18: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:06` video 19: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:07` video 20: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:07` video 21: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:07` video 22: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:07` video 23: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:07` video 24: check level 1, tries 0, agrees None, why: , speech en, marks 1 {'name/1': 1}
+- `07:42:07` video 25: check level 1, tries 0, agrees None, why: , speech en, marks 1 {'name/1': 1}
+- `07:42:07` video 26: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:07` video 27: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:08` video 28: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:08` video 29: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:08` video 30: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:08` video 31: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:08` video 32: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:08` video 33: check level 1, tries 0, agrees None, why: , speech en, marks 1 {'name/1': 1}
+- `07:42:08` video 34: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:09` video 35: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:09` video 36: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:09` video 37: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:09` video 38: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:09` video 39: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:09` video 40: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:10` video 41: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:10` video 42: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:10` video 43: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:10` video 44: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:10` video 45: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:10` video 46: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:10` video 47: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:11` video 48: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:11` video 49: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:11` video 50: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:11` video 51: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:11` video 52: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:11` video 53: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:11` video 54: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:12` video 55: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:12` video 56: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:12` video 57: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:12` video 58: check level 1, tries 0, agrees None, why: , speech en, marks 1 {'name/1': 1}
+- `07:42:12` video 59: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:12` video 60: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:12` video 61: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:13` video 62: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:13` video 63: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:13` video 64: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:13` video 65: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:13` video 66: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:13` video 67: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:13` video 68: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:14` video 69: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:14` video 70: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:14` video 71: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:14` video 72: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:14` video 73: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:14` video 74: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:14` video 75: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:14` video 76: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:15` video 77: check level 1, tries 0, agrees None, why: , speech en, marks 1 {'name/1': 1}
+- `07:42:15` video 78: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:15` video 79: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:15` video 80: check level 1, tries 0, agrees None, why: , speech en, marks 5 {'name/1': 5}
+- `07:42:15` video 81: check level 1, tries 0, agrees None, why: , speech en, marks 2 {'name/1': 2}
+- `07:42:15` video 82: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:15` video 83: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:16` video 84: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:16` video 85: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:16` video 86: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:16` video 87: check level 1, tries 0, agrees None, why: , speech en, marks 1 {'name/1': 1}
+- `07:42:16` video 88: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:16` video 89: check level 1, tries 0, agrees None, why: , speech en, marks 1 {'name/1': 1}
+- `07:42:16` video 90: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:17` video 91: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:17` video 92: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:17` video 93: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:17` video 94: check level 1, tries 0, agrees None, why: , speech en, marks 1 {'name/1': 1}
+- `07:42:17` video 95: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:17` video 96: check level 1, tries 0, agrees None, why: , speech en, marks 1 {'name/1': 1}
+- `07:42:17` video 97: check level 1, tries 0, agrees None, why: , speech en-GB, marks 0 {}
+- `07:42:17` video 98: check level 1, tries 0, agrees None, why: , speech en, marks 1 {'name/1': 1}
+- `07:42:18` video 99: check level 1, tries 0, agrees None, why: , speech en, marks 1 {'name/1': 1}
+- `07:42:18` video 100: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:18` video 101: check level 1, tries 0, agrees None, why: , speech en, marks 2 {'name/1': 2}
+- `07:42:18` video 102: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:18` video 103: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:18` video 104: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:18` video 105: check level 1, tries 0, agrees None, why: , speech en, marks 1 {'name/1': 1}
+- `07:42:18` video 106: check level 1, tries 0, agrees None, why: , speech en, marks 5 {'name/1': 5}
+- `07:42:19` video 107: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:19` video 108: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:19` video 109: check level 1, tries 0, agrees None, why: , speech en, marks 5 {'name/1': 5}
+- `07:42:19` video 110: check level 1, tries 0, agrees None, why: , speech en, marks 1 {'name/1': 1}
+- `07:42:19` video 111: check level 1, tries 0, agrees None, why: , speech en, marks 4 {'name/1': 4}
+- `07:42:19` video 112: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:19` video 113: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:20` video 114: check level 1, tries 0, agrees None, why: , speech en, marks 2 {'name/1': 2}
+- `07:42:20` video 115: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:20` video 116: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:20` video 117: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:20` video 118: check level 1, tries 0, agrees None, why: , speech en, marks 1 {'name/1': 1}
+- `07:42:20` video 119: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:20` video 120: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:20` video 121: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:21` video 122: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:21` video 123: check level 1, tries 0, agrees None, why: , speech en, marks 2 {'name/1': 2}
+- `07:42:21` video 124: check level 1, tries 0, agrees None, why: , speech en, marks 49 {'name/1': 49}
+- `07:42:21` video 125: check level 1, tries 0, agrees None, why: , speech en, marks 1 {'name/1': 1}
+- `07:42:21` video 126: check level 1, tries 0, agrees None, why: , speech en, marks 1 {'name/1': 1}
+- `07:42:22` video 127: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:22` video 128: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:22` video 129: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:22` video 130: check level 2, tries 0, agrees 0.998, why: , speech en, marks 1 {'words/1': 1}
+- `07:42:22` video 131: check level 2, tries 0, agrees 0.993, why: , speech en, marks 3 {'words/2': 2, 'name/1': 1}
+- `07:42:22` video 132: check level 2, tries 0, agrees 0.994, why: , speech en, marks 2 {'words/1': 2}
+- `07:42:22` video 133: check level 2, tries 0, agrees 0.987, why: , speech en, marks 0 {}
+- `07:42:22` video 134: check level 2, tries 0, agrees 0.992, why: , speech en, marks 0 {}
+- `07:42:23` video 135: check level 2, tries 0, agrees 0.99, why: , speech en, marks 0 {}
+- `07:42:23` video 136: check level 2, tries 0, agrees 0.993, why: , speech en, marks 0 {}
+- `07:42:23` video 137: check level 2, tries 0, agrees 0.972, why: , speech en, marks 0 {}
+- `07:42:23` video 138: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:23` video 139: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:23` video 140: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:23` video 141: check level 1, tries 0, agrees None, why: , speech en, marks 1 {'name/1': 1}
+- `07:42:24` video 142: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:24` video 143: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:24` video 144: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:24` video 145: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:24` video 146: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:24` video 147: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:24` video 148: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:24` video 149: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:25` video 150: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:25` video 151: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:25` video 152: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:25` video 153: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:25` video 154: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:25` video 155: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:25` video 156: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:25` video 157: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:26` video 158: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:26` video 159: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:26` video 160: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:26` video 161: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:26` video 162: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:26` video 163: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:26` video 164: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:26` video 165: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:27` video 166: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:27` video 167: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:27` video 168: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:27` video 169: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:27` video 170: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:27` video 171: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:27` video 172: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:27` video 173: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:28` video 174: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:28` video 175: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:28` video 176: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:28` video 177: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:28` video 178: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:28` video 179: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:28` video 180: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:29` video 181: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:29` video 182: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:29` video 183: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:29` video 184: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:29` video 185: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:29` video 186: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:29` video 187: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:29` video 188: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:30` video 189: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:30` video 190: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:30` video 191: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:30` video 192: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:30` video 193: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:30` video 194: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:30` video 195: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:30` video 196: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:31` video 197: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:31` video 198: check level 1, tries 0, agrees None, why: , speech en, marks 1 {'name/1': 1}
+- `07:42:31` video 199: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:31` video 200: check level 1, tries 0, agrees None, why: , speech en, marks 1 {'name/1': 1}
+- `07:42:31` video 201: check level 1, tries 0, agrees None, why: , speech en, marks 1 {'name/1': 1}
+- `07:42:31` video 202: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:31` video 203: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:32` video 204: check level 1, tries 0, agrees None, why: , speech en, marks 1 {'name/1': 1}
+- `07:42:32` video 205: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:32` video 206: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:32` video 207: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:32` video 208: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:32` video 209: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:32` video 210: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:32` video 211: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:33` video 212: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:33` video 213: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:33` video 214: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:33` video 215: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:33` video 216: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:33` video 217: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:33` video 218: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:33` video 219: check level 1, tries 0, agrees None, why: , speech en, marks 2 {'name/1': 2}
+- `07:42:34` video 220: check level 1, tries 0, agrees None, why: , speech en, marks 1 {'name/1': 1}
+- `07:42:34` video 221: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:34` video 222: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:34` video 223: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:34` video 224: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:34` video 225: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:34` video 226: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:35` video 227: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:35` video 228: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:35` video 229: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:35` video 230: check level 1, tries 0, agrees None, why: , speech en, marks 1 {'name/1': 1}
+- `07:42:35` video 231: check level 1, tries 0, agrees None, why: , speech en, marks 2 {'name/1': 2}
+- `07:42:35` video 232: check level 1, tries 0, agrees None, why: , speech en, marks 1 {'name/1': 1}
+- `07:42:35` video 233: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:35` video 234: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:36` video 235: check level 1, tries 0, agrees None, why: , speech en, marks 1 {'name/1': 1}
+- `07:42:36` video 236: check level 1, tries 0, agrees None, why: , speech en, marks 2 {'name/1': 2}
+- `07:42:36` video 237: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:36` video 238: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:36` video 239: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:36` video 240: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:36` video 241: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:37` video 242: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:37` video 243: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:37` video 244: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:37` video 245: check level 1, tries 0, agrees None, why: , speech en, marks 1 {'name/1': 1}
+- `07:42:37` video 246: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:37` video 247: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:37` video 248: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:37` video 249: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:38` video 250: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:38` video 251: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:38` video 252: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:38` video 253: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:38` video 254: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:38` video 255: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:38` video 256: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:39` video 257: check level 1, tries 0, agrees None, why: , speech en, marks 2 {'name/1': 2}
+- `07:42:39` video 258: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:39` video 259: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:39` video 260: check level 1, tries 0, agrees None, why: , speech en, marks 2 {'name/1': 2}
+- `07:42:39` video 261: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:39` video 262: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:39` video 263: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:39` video 264: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:40` video 265: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:40` video 266: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:40` video 267: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:40` video 268: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:40` video 269: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:40` video 270: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:40` video 271: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:40` video 272: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:41` video 273: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:41` video 274: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:41` video 275: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:41` video 276: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:41` video 277: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:41` video 278: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:41` video 279: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:41` video 280: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:42` video 281: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:42` video 282: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:42` video 283: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:42` video 284: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:42` video 285: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:42` video 286: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:42` video 287: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:43` video 288: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:43` video 289: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:43` video 290: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:43` video 291: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:43` video 292: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:43` video 293: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:43` video 294: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:43` video 295: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:44` video 296: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:44` video 297: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:44` video 298: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
+- `07:42:44` video 299: check level 1, tries 0, agrees None, why: , speech en, marks 1 {'name/1': 1}
+- `07:42:44` video 300: check level 1, tries 0, agrees None, why: , speech en, marks 0 {}
