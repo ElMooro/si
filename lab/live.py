@@ -11,7 +11,7 @@ t0 = time.time(); ok = False
 def text(n):
     u = 'https://justhodl.ai/%s?n=%d' % (n, time.time()); return urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 jh-ops', 'Cache-Control': 'no-cache'}), timeout=40).read().decode('utf-8', 'replace')
 while time.time() - t0 < 1500 and not ok:
-    try: ok = 'jh-launcher.js' in text('launcher.html') and '3-month leaders' in text('jh-launcher.js') and 't-launch' in text('jh-tool-cats.js')
+    try: ok = 'jh-launcher.js' in text('launcher.html') and '3-month leaders' in text('jh-launcher.js') and '1.0.1' in text('jh-launcher.js') and 't-launch' in text('jh-tool-cats.js')
     except Exception as e: err = str(e)[:90]
     if not ok: time.sleep(8)
 print('site serves it', ok, int(time.time() - t0))
