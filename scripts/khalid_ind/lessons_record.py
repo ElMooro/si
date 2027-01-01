@@ -8,13 +8,16 @@ from __future__ import annotations
 import json
 import math
 import multiprocessing as mp
+import os
 import sys
 import time
 
 import numpy as np
 
-import lessons as LS
-import tape as TP
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.join(os.path.dirname(HERE), "market_ai")]
+import lessons as LS  # noqa: E402
+import tape as TP  # noqa: E402
 
 SPANS, CUT, HOLD, COST = {"m1": 21, "m3": 63, "m6": 126}, "2011-01-01", 63, .0015
 _G = {}
@@ -29,9 +32,7 @@ def who():
 
 def index(days):
     """the S&P 500 as the fund SPY with dividends, on the tape's days"""
-    import store as S  # noqa: F401 - scripts/market_ai, read only
-    import load as L   # noqa: F401
-    import sources as Z
+    import sources as Z                                                  # scripts/market_ai, read only
     import series as Q
     row = {a[0]: a for a in Z.ASSETS}["SPY"]
     p = {Q.ds(d) if not isinstance(d, str) else d: v for d, v in Z.clean(Z.bank(*row[3:5]))}
