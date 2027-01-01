@@ -85,6 +85,9 @@ def main():
             with A.ensure_playwright(r.log)() as p:
                 browser = A.launch(p, r.log)
 
+                def own(f, kind):
+                    return lambda route: route.fulfill(status=200, content_type=kind, body=(ROOT / f).read_text())
+
                 def open_page(w, h, path, answer, ready, tries=40):
                     ctx = browser.new_context(viewport={"width": w, "height": h}, user_agent=UA)
                     ctx.add_cookies([D.cookie()])
@@ -101,7 +104,7 @@ def main():
                     ctx.route("**/owner-api/trades**", trades)
                     if LOCAL:
                         for f, kind in (("trade-journal.html", "text/html"), ("jh-trade-journal.js", "text/javascript"), ("jh-trade-core.js", "text/javascript"), ("jh-tool-cats.js", "text/javascript")):
-                            ctx.route("%s/%s*" % (BASE, f), lambda route, f=f, kind=kind: route.fulfill(status=200, content_type=kind, body=(ROOT / f).read_text()))
+                            ctx.route("%s/%s*" % (BASE, f), own(f, kind))
                     page, errs = ctx.new_page(), []
                     page.on("pageerror", lambda e: errs.append(str(e)[:180]))
                     page.goto(BASE + path, wait_until="domcontentloaded", timeout=90000)
