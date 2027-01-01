@@ -67,3 +67,4 @@ engine(name) list plural rowsOf get(o,'a.b') q median pctile byDesc byAsc count 
 
 ## The site's small buttons
 Post to X, Page explanation, All engine data and the research notes stand in the view's head (`.jev-tools`), or in one row under the title on a page without a view (`jh-tool-row.js`). They never float over a chart: Khalid, Jan 1, 2027, "it blocks the most current data". A page that wants them elsewhere gives its own spot `data-jhpx-home`.
+On a phone the two side handles (GO at the left, his watchlists at the right) draw back to a sliver while he reads down, and come out on the way up (`jh-tool-row.js`, `away`). The old `jh-enhance.js` bar card stands under the view, never above the title. A bar or heat-table name too long for its column stands on two lines; a matrix cell with a word instead of a number needs both `x` (the word) and `c` (its tone).

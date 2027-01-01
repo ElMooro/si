@@ -13,3 +13,10 @@ test("every button it moves exists under that name, and the sidebar brings the f
   for (const w of ["jhpx-btn", "jhpai-fab", "jed-jump", "jh-tenor-pill", "jh-liq-pill", "jh-lce-pill", "jhi-fab"]) { assert.ok(src.includes(w), w); assert.ok(all.includes(w), w); }
   assert.match(fs.readFileSync(path.join(root, "sidebar.js"), "utf8"), /\/jh-tool-row\.js\?v=/);
 });
+test("on a phone the side handles draw back while reading down and return on the way up", () => {
+  const away = load("/index.html").win.JHToolRow.away;
+  assert.equal(away(300, 200, false), true);   // reading down: a sliver is left
+  assert.equal(away(303, 300, true), true);    // a small move changes nothing
+  assert.equal(away(260, 300, true), false);   // back up: out again
+  assert.match(src, /wr-handle:not\(\[aria-expanded=true\]\)/); assert.match(src, /jhnav-handle:not\(\.jhnav-open\)/);
+});

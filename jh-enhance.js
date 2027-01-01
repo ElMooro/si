@@ -66,7 +66,10 @@ function tapePublication(packet, now = Date.now()) {
     return c;
   }
   function mount(c){
-    var h=document.querySelector("h1");
+    /* the page's own engine view answers first: this card stands under it, also when the view comes later */
+    var v=document.querySelector("#engine-view"), n=0; if(v&&v.parentNode){ v.parentNode.insertBefore(c, v.nextSibling); return; }
+    if(typeof setInterval==="function") var w=setInterval(function(){ var e=document.querySelector("#engine-view"); if(e&&e.parentNode&&e.offsetHeight&&(e.compareDocumentPosition(c)&2)) e.parentNode.insertBefore(c, e.nextSibling); if(e&&e.offsetHeight||++n>20) clearInterval(w); }, 700);
+    var h=document.querySelector("h1")||document.querySelector(".page-title")||document.querySelector("header,.topbar");
     if(h){ var host=h.closest("header,section,div")||h;
       for(var up=host.parentElement,i=0;up&&up!==document.body&&up.tagName!=="MAIN"&&i<4;up=up.parentElement,i++){ var cs=getComputedStyle(up); if(/flex/.test(cs.display)&&!/^column/.test(cs.flexDirection)||up.tagName==="HEADER") host=up; }   /* never inside the title's own row */
       if(host.parentNode){ host.parentNode.insertBefore(c, host.nextSibling); return; } }
