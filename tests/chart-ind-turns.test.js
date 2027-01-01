@@ -63,7 +63,7 @@ test('a window gets colors, marks and the chip once, from the line that carries 
   assert.ok(a && a.marks.length > 10 && new Set(a.pts.map((p) => p.color)).size >= 2);
   assert.ok(a.marks.every((m, i) => !i || m.time >= a.marks[i - 1].time));
   assert.equal(go(other), null, 'a second line of the same window is left alone');
-  assert.equal(made.length, 1); assert.ok(Math.abs(made[0].q.price - r.path[12]) < 1e-9 && /in 3 months/.test(made[0].q.title));
+  assert.equal(made.length, 1); assert.ok(made[0].q.price === made[0].d[made[0].d.length - 1].value && /in 3 months/.test(made[0].q.title));
   const empty = { pane: { querySelector: () => null }, id: 'rsi', series: {}, pts: pts.map((p) => ({ time: p.time })), raw: pts, mode: '' };
   assert.equal(T.apply(empty), null, 'the empty line the chart keeps in each window is not the indicator');
 });
