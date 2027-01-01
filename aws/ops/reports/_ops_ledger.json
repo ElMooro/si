@@ -470,6 +470,13 @@
    "sha256": "168a0025339fa5cdf6daea3907ca47883458c9649e2205b8c55eddcf230d2446",
    "status": "success"
   },
+  "aws/ops/STAGED/ops_18627_symdir_hold_who.py": {
+   "commit": "2e9badf55a547e000ae8f80fa9700391a3deb4c0",
+   "recorded_at": "2027-01-01T18:01:52Z",
+   "run_id": "53176715731",
+   "sha256": "1cddeb84d7bd33bb29899fca68fc59cd3cf67429c1b9d737dc5833894ef6296d",
+   "status": "success"
+  },
   "aws/ops/STAGED/ops_19009_yearly_rows_live.py": {
    "commit": "342aace86dd55501aec61de8282d898e3eb6c18a",
    "recorded_at": "2026-12-28T00:26:04Z",
@@ -3016,6 +3023,13 @@
    "recorded_at": "2026-12-30T10:53:02Z",
    "run_id": "52733192892",
    "sha256": "bd83dfc835c4230e1ce5328f088764cc984d17fa809ede7c33fcc096d9a2f82f",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15074_energy_map_gas_rerun.py": {
+   "commit": "2e9badf55a547e000ae8f80fa9700391a3deb4c0",
+   "recorded_at": "2027-01-01T18:04:43Z",
+   "run_id": "53176715731",
+   "sha256": "bd7a94f2f396c1749f4eb64f5f7438aab5d67e730dee5382c16c93be2097e231",
    "status": "success"
   },
   "aws/ops/pending/ops_15075_census_new_members.py": {
