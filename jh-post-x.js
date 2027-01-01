@@ -1,5 +1,5 @@
 /* jh-reskin-skip */
-/* jh-post-x.js 2.0.0 - post a chart to X with his view, and keep the list of what he sent.
+/* jh-post-x.js 2.0.1 - post a chart to X with his view, and keep the list of what he sent.
  *
  * Khalid, 2026-12-24 21:49 UTC: "Im thinking a feature of you can view and post charts on x".
  *
@@ -138,6 +138,7 @@
   // what X gets: his view first, then the chart's name and source
   function textOf(view, under) { view = String(view || "").trim(); under = String(under || "").trim(); return view && under ? view + "\n\n" + under : view || under; }
   // words for a chart whose picture stays here: the ticker X knows it by, and whose picture he adds
+  function coinName(s) { var m = /^lib:coinmetrics\/(\w+)\.PriceUSD$/i.exec(String(s || "")), c = m && m[1].toLowerCase(); return c ? ({ btc: "Bitcoin", eth: "Ether", sol: "Solana", xrp: "XRP", doge: "Dogecoin", ada: "Cardano", ltc: "Litecoin" }[c] || c.toUpperCase()) + " price in US dollars" : ""; }
   function wordsFor(sym, tv) {
     var t = coinOf(sym) || (/^[A-Z]{1,5}(?:[.-][A-Z])?$/.exec(String(sym || "").toUpperCase().replace(/^[A-Z]+:/, "")) || [""])[0];
     return (t ? "$" + t.toUpperCase().replace("-", ".") : "") + (tv ? (t ? "\n" : "") + "Chart: TradingView" : "");
@@ -167,7 +168,7 @@
     return { W: W, H: H, k: kk, x: Math.round((W - cw * kk) / 2), y: Math.round(head + (room - ch * kk) / 2), head: head, foot: foot, side: side };
   }
 
-  var pure = { xLength: xLength, intentUrl: intentUrl, worst: worst, ownedIn: ownedIn, leaks: leaks, legs: legs, judgeId: judgeId, judgePage: judgePage, pageName: pageName, tvSymbol: tvSymbol, coinOf: coinOf, captionOf: captionOf, fullTitle: fullTitle, textOf: textOf, wordsFor: wordsFor, cleanPosts: cleanPosts, frameOf: frameOf };
+  var pure = { xLength: xLength, intentUrl: intentUrl, worst: worst, ownedIn: ownedIn, leaks: leaks, legs: legs, judgeId: judgeId, judgePage: judgePage, pageName: pageName, tvSymbol: tvSymbol, coinOf: coinOf, captionOf: captionOf, fullTitle: fullTitle, textOf: textOf, wordsFor: wordsFor, coinName: coinName, cleanPosts: cleanPosts, frameOf: frameOf };
 
   /* ---------- where it runs ---------- */
   var path = String(w.location && w.location.pathname || "/"), PAGE = pageName(path);
@@ -350,7 +351,7 @@
       var cmp = (Array.isArray(w.compare) ? w.compare : []).map(function (c) { return typeof c === "string" ? c : c && (c.s || c.symbol || c.id) || ""; }).filter(Boolean);
       var ids = legs(v.symbol); cmp.forEach(function (c) { ids = ids.concat(legs(c)); });
       return rights().then(function (R) {
-        var j = worst(ids.map(function (i) { return judgeId(i, rules(), R, w.jhWatchlistRoute); })), name = clean(pk && pk.name) || (w.jhDisplayTicker ? w.jhDisplayTicker(v.symbol) : v.symbol);
+        var j = worst(ids.map(function (i) { return judgeId(i, rules(), R, w.jhWatchlistRoute); })), name = coinName(v.symbol) || clean(pk && pk.name) || (w.jhDisplayTicker ? w.jhDisplayTicker(v.symbol) : v.symbol);
         var how = { yoy: "change from a year earlier", pct: "% change", pch: "% change" }[v.mode] || (v.mode && v.mode !== "price" ? String(v.mode) : "");
         return { judge: j, symbol: v.symbol, title: name + (cmp.length ? " and " + cmp.join(", ") : "") + (how ? ", " + how : ""), sub: pk && pk.unit ? String(pk.unit) : "", legend: [], main: true };
       });
@@ -500,7 +501,7 @@
   /* ---------- the button ---------- */
   function button(cls) {
     var b = d.createElement("button"); b.id = "jhpx-btn"; b.type = "button"; b.title = "Post this chart to X with your view: picture and words ready, you press Post"; b.setAttribute("aria-label", "Post a chart to X"); b.className = cls;
-    b.innerHTML = MARK + "<span>Post to X</span>"; b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); back = b; unchip(); pick(); };
+    b.innerHTML = "<span>Post to X</span>"; b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); back = b; unchip(); pick(); };
     ["mousedown", "pointerdown", "touchstart", "dblclick"].forEach(function (t) { b.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true }); });   // not a drag of the chart
     return b;
   }
@@ -543,21 +544,22 @@
       var h = g && hostOf(g); if (h && h === chipFor) return;
       if (!h || !shown(h) || h.closest("nav,header,button,a,#jh-chrome,.jhnav,.jhr-wrap")) { unchip(); return; }
       unchip(); css(); var r = h.getBoundingClientRect(), c = d.createElement("button"); if (r.width < 300 || r.height < 120 || r.top < -200) return;
-      c.id = "jhpx-chip"; c.type = "button"; c.innerHTML = MARK + "<span>Post to X</span>"; c.style.cssText = "top:" + Math.max(8, r.top + 6) + "px;left:" + Math.max(8, Math.min(w.innerWidth, r.right) - 112) + "px"; c.setAttribute("aria-label", "Post this chart to X");
+      c.id = "jhpx-chip"; c.type = "button"; c.innerHTML = "<span>Post to X</span>"; c.style.cssText = "top:" + Math.max(8, r.top + 6) + "px;left:" + Math.max(8, Math.min(w.innerWidth, r.right) - 112) + "px"; c.setAttribute("aria-label", "Post this chart to X");
       c.onclick = function (ev) { ev.stopPropagation(); var el = h; unchip(); open(el); }; d.body.appendChild(c); chipFor = h;
     });
     w.addEventListener("scroll", unchip, { passive: true, capture: true });
   }
   // x-desk.html's ready charts open with ?post=1: the window comes up by itself once the chart is drawn
   function auto() {
-    if (!/[?&]post=1\b/.test(w.location.search || "")) return; var n = 0, want = /[#&]s=([^&]+)/.exec(w.location.hash || ""); want = want ? decodeURIComponent(want[1]).toLowerCase() : "";
+    var at = ""; try { at = w.performance.getEntriesByType("navigation")[0].name; } catch (e) {}                  // the chart rewrites its address early and drops ?post=1
+    at = at || w.location.href; if (!/[?&]post=1\b/.test(at)) return; var n = 0, want = /[#&]s=([^&]+)/.exec(at); want = want ? decodeURIComponent(want[1]).toLowerCase() : "";
     var t = setInterval(function () {
       if (++n > 60) return clearInterval(t); if (!charts().length) return;
       if (CHART) { var v = w.jhGetView && w.jhGetView(), o = w.jhChartEvidence && w.jhChartEvidence.observations; if (!v || (want && String(v.symbol).toLowerCase() !== want) || !(w.lastBars || o) || n < 5) return; }
       clearInterval(t); setTimeout(pick, 900);
     }, 500);
   }
-  w.JHPostX = { version: "2.0.0", pick: pick, open: open, charts: charts, read: readChart, close: shut, pure: pure };
+  w.JHPostX = { version: "2.0.1", pick: pick, open: open, charts: charts, read: readChart, close: shut, pure: pure };
   function boot() { place(); chips(); auto(); var n = 0, t = setInterval(function () { place(); if (!CHART && ++n > 40) clearInterval(t); }, CHART ? 700 : 1500); }
   if (w.JHPostXRules) ready(); else { var s = d.createElement("script"); s.src = "/jh-post-x-rules.js?v=20261231a"; s.onload = ready; s.onerror = ready; (d.head || d.documentElement).appendChild(s); }
   function ready() { if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", boot); else boot(); }

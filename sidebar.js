@@ -80,7 +80,7 @@ document.getElementById("sb_x").onclick=function(){toggle(false);};
   window.__jhPostXHook=true;
   try{if(document.querySelector("script[src*='jh-post-x.js']"))return;}catch(e){}
   var s=document.createElement("script");
-  s.src="/jh-post-x.js?v=20261231a";
+  s.src="/jh-post-x.js?v=20270101a";
   s.defer=true;
   document.head.appendChild(s);
 })();

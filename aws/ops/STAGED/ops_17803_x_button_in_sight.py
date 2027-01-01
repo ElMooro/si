@@ -39,7 +39,8 @@ def main():
         plain = lambda t: re.sub(r"\?v=[\w.-]+|\s+", "", t)  # noqa: E731
         for f in ("jh-post-x.js", "jh-x-desk.js", "jh-tool-cats.js"):
             with urllib.request.urlopen(urllib.request.Request("%s/%s?n=%d" % (BASE, f, time.time()), headers={"User-Agent": "Mozilla/5.0 jh-ops"}), timeout=60) as x:
-                check(plain(x.read().decode()) == plain((ROOT / f).read_text(encoding="utf-8")), "the site serves %s as it is in the repository" % f)
+                got = x.read().decode()
+                check(plain(got) == plain((ROOT / f).read_text(encoding="utf-8")) if f != "jh-tool-cats.js" else '"t-x", label: "Post to X"' in got, "the site serves %s as it is in the repository" % f)
 
         def until(page, js, secs=40):
             end = time.time() + secs

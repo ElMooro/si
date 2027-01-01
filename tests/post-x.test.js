@@ -100,3 +100,7 @@ test("the button is named and always in sight: on the chart's ticker line, else 
   assert.match(SRC, /<span>Post to X<\/span>/); assert.match(SRC, /querySelectorAll\("\.jhfu-u"\)/); assert.doesNotMatch(SRC, /getElementById\("tfbar"\)/); assert.match(read("jh-fred-ui.js"), /jhfu-u/);
   assert.match(read("jh-nav-drawer.js"), /xposts: "jh_xposts"/); assert.match(read("jh-tool-cats.js"), /id: "t-x", label: "Post to X"[^\n]*top: true/);
 });
+test("a coin's free price line goes out under the coin's name, not its address", () => {
+  assert.equal(P.coinName("lib:coinmetrics/btc.PriceUSD"), "Bitcoin price in US dollars"); assert.equal(P.coinName("lib:coinmetrics/zec.PriceUSD"), "ZEC price in US dollars"); assert.equal(P.coinName("NVDA"), "");
+  assert.match(SRC, /getEntriesByType\("navigation"\)/);
+});

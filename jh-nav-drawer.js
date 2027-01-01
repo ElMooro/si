@@ -75,7 +75,7 @@
     }
     /* Post a chart to X (Khalid 2026-12-24: "a feature of you can view and post charts on x"): jh-post-x.js puts its button in the top bar */
     if (!window.JHPostX && !document.querySelector("script[src*='jh-post-x.js']")) {
-      var _px = document.createElement("script"); _px.src = "/jh-post-x.js?v=20261231a"; _px.defer = true;
+      var _px = document.createElement("script"); _px.src = "/jh-post-x.js?v=20270101a"; _px.defer = true;
       (document.head || document.documentElement).appendChild(_px);
     }
     /* what his watchlists add to an engine, on that engine's page (Khalid 2026-12-26: "implement those finding into all my different engines") */
