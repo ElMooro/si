@@ -149,7 +149,7 @@ test('the indicator windows follow the price chart by date when it shows other p
   assert.ok(/dense\.push\(onAt \?/.test(SRC), 'shading has a point on every bar of the window');
   assert.ok(/if \(x\.text\) \{ if \(t - prev >= gap\) prev = t; else o\.text = ""; \}/.test(SRC), 'RS roll words kept, thinned only where they would overlap');
   const ui = fs.readFileSync(path.join(R, 'jh-fred-ui.js'), 'utf8');
-  assert.ok(ui.includes('jh-chart-indyoy.js?v=20261228'));
+  assert.ok(ui.includes('jh-chart-indyoy.js?v=20270101'));
 });
 
 test('the RS line hover keeps the market top warning the chart wrote, with the 100 line in front, once', async () => {
@@ -178,7 +178,7 @@ test('the RS line window opens as the indicator: the red divergence is an add-on
 // 2026-12-28, Khalid: "I should be able to make indicators fit by expanding them and contracting them in side numbers"
 test('every indicator window lets its numbers be dragged, double-click fits, and a pinned 0-100 gauge fits its year-ago changes', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'jh-chart-indyoy.js'), 'utf8');
-  assert.match(src, /VERSION = "1\.5\.0"/);
+  assert.match(src, /VERSION = "1\.6\.0"/);
   assert.ok(src.includes('function bindDrag') && src.includes('"dblclick"') && src.includes('"touchmove"') && src.includes('function setRange'));
   assert.ok(!src.includes('handleScale:'), 'the windows keep every lightweight-charts gesture off: they follow the price chart\'s dates');
   assert.ok(src.includes('autoscaleInfoProvider: function (base) { return base(); }'), 'year-ago view fits below zero');

@@ -1,4 +1,4 @@
-/* jh-chart-spx.js 2.0.0 (2026-12-31) - the "S&P 500" drop box on chart.html's top bar, and the windows it opens.
+/* jh-chart-spx.js 2.1.0 (2027-01-01) - the "S&P 500" drop box on chart.html's top bar, and the windows it opens.
    Khalid, Dec 30 2026 15:23 UTC: "I like the sp500 earnings breadth and growth indictator on my chart add more sp 500 indicator to my
    chart under a drop box sp500 also add ccc semi worst indicator there and financial conditions indicator and us treasuries total fails
    to deliver and fails to receive and any n plumbing and risk indicator there".
@@ -21,6 +21,10 @@
    best stand in the first group. One gauge's history is read only when its window or its i is opened. Averaging them all did not call the
    direction better since 2011 than the best ones alone, so there is no combined line.
 
+   2.1.0, his Jan 1 2027 01:07 UTC words: "there has to be a better way to see early trend reversal on these indicators": the windows mark
+   their turns (jh-chart-indturn.js, drawn through jh-chart-indyoy.js), and the list opens with the ones whose year change is turning now
+   (data/sp500-direction/turns.json, worked out every day with the same file, so the list and the windows say the same).
+
    One button, right beside Indicators: groups of rows, each row with today's reading and its change from a year ago, one press switches its
    window on or off, the i says what it is, where it comes from, how far back it goes and what the S&P 500 did after its worst readings.
    The windows with an engine entry sp... (k spxb) are drawn here; the rest of the list are windows the chart already had.
@@ -33,7 +37,7 @@
    jh-reskin-skip: red means stressed here and the colors follow the page's own variables otherwise. */
 (function () {
   "use strict";
-  var VERSION = "2.0.0", PROXY = "https://justhodl-data-proxy.raafouis.workers.dev", DAY = 86400;
+  var VERSION = "2.1.0", PROXY = "https://justhodl-data-proxy.raafouis.workers.dev", DAY = 86400;
   var RED = "#ef5350", GREEN = "#26a69a", AMBER = "#f0b429", BLUE = "#42a5f5", CYAN = "#4fc3f7", GREY = "#868b99", GUIDE = "rgba(150,150,150,.5)";
   var W = typeof window !== "undefined" ? window : null, D = W ? W.document : null;
   /* [share of days followed by a 10% fall, the usual share, separate times, first year tested, right order of 100] */
@@ -53,7 +57,7 @@
     mo: { url: "/data/sp500-money.json" }, lv: { url: "/data/sp500-levels.json" },
     NCBEILQ027S: { fred: 1 }, TNWMVBSNNCB: { fred: 1 }, GDP: { fred: 1 }, NFCI: { fred: 1 }, ANFCI: { fred: 1 }, STLFSI4: { fred: 1 }, VIXCLS: { fred: 1 }, "^GSPC": { px: 1, long: 1 }, RSP: { px: 1 }, SPY: { px: 1 }
   };
-  SRC.dr = { url: "/data/sp500-direction.json" };
+  SRC.dr = { url: "/data/sp500-direction.json" }; SRC.tn = { url: "/data/sp500-direction/turns.json" };
   function srcOf(k) { return SRC[k] || (k.slice(0, 3) === "dg." ? { url: "/data/sp500-direction/" + k.slice(3) + ".json" } : null); }
   var DOC = {}, WAIT = {}, FAIL = {};
   function closes(b) { var o = []; (b || []).forEach(function (x) { if (x && num(x.close) && x.close > 0) { var t = typeof x.time === "number" ? x.time : sec(String(x.time).slice(0, 10)); o.push([Math.floor(t / DAY) * DAY, x.close]); } }); return o; }
@@ -428,7 +432,7 @@
       s.setData(main.map(function (p) { return { time: p.time, value: g }; })); ctx.out.push(s);
     });
     var fm = { type: "price", precision: f.d, minMove: Math.pow(10, -f.d) };
-    if (two.length) { var s2 = c.addLineSeries({ color: f.c2, lineWidth: pair(f) ? 2 : 1, lastValueVisible: true, priceLineVisible: false, title: f.two[1], priceFormat: fm }); s2.setData(two); ctx.out.push(s2); }
+    if (two.length) { var s2 = c.addLineSeries({ color: f.c2, lineWidth: pair(f) ? 2 : 1, lastValueVisible: true, priceLineVisible: false, title: f.two[1], priceFormat: fm }); s2.jhTurnSkip = true; s2.setData(two); ctx.out.push(s2); }
     var opt = { color: f.c, lineWidth: 2, lastValueVisible: true, priceLineVisible: false, title: f.two ? f.two[0] : "", priceFormat: fm };
     var L = f.hist ? c.addHistogramSeries(Object.assign({ base: 0 }, opt)) : c.addLineSeries(Object.assign({ crosshairMarkerVisible: true, crosshairMarkerRadius: 3 }, opt));
     L.setData(f.two ? main.map(function (p) { return { time: p.time, value: p.value }; }) : main); ctx.out.push(L);
@@ -453,6 +457,7 @@
       "#jhsp-menu .nfo{background:none;border:0;color:" + AMBER + ";cursor:pointer;width:36px;padding:6px 0;font:italic 14px Georgia,serif}#jhsp-menu .foot{padding:8px 12px 4px;color:" + GREY + ";font-size:11.5px;line-height:1.45;border-top:1px solid var(--line,#2a2e39);margin-top:6px}" +
       "#jhsp-menu .row .jhkt+button.go{padding-left:6px}#jhsp-menu .nm .jhkt-m{-webkit-box-decoration-break:clone;box-decoration-break:clone;line-height:1.6}#jhsp-menu .lab.tl{border-top:0;cursor:default}#jhsp-menu .lab.tl:hover{background:none}#jhsp-menu .jhkt-top+.lab{border-top:0}" +
       "@media(max-width:480px){#jhsp-menu .row button.go{grid-template-columns:minmax(0,1fr) fit-content(86px) 58px}#jhsp-menu .v{white-space:normal}#jhsp-menu .nfo{width:30px}}" +
+      "#jhsp-menu .trow button.go{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto 62px;gap:8px;align-items:center;text-align:left;background:none;border:0;color:inherit;padding:6px 12px;cursor:pointer;font:inherit;line-height:1.25}#jhsp-menu .trow button.go:hover{background:var(--hover,#2a2e39)}#jhsp-menu .trow button.go.on .nm{color:" + CYAN + "}#jhsp-menu .turns{border-bottom:1px solid var(--line,#2a2e39)}#jhsp-menu .turns .lab{padding-right:12px;border-top:0}#jhsp-menu .turns .foot{border-top:0;margin-top:0}#jhsp-menu .more{background:none;border:0;color:" + CYAN + ";font:inherit;font-size:12px;padding:4px 12px;cursor:pointer}" +
       "#jhsp-menu .off{background:none;border:1px solid var(--line,#2a2e39);border-radius:4px;color:inherit;font:inherit;font-size:12px;padding:4px 10px;cursor:pointer;margin:6px 0 2px 12px}" +
       "#jhsp-card{position:fixed;z-index:100001;right:16px;top:64px;width:min(400px,calc(100vw - 16px));max-height:calc(100vh - 90px);overflow:auto;box-sizing:border-box;background:var(--bg2,#1e222d);color:var(--fg,#d1d4dc);border:1px solid var(--line,#2a2e39);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.45);padding:14px 16px;font:13px/1.5 -apple-system,Segoe UI,Roboto,sans-serif}" +
       "#jhsp-card .t{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600}#jhsp-card .x{background:none;border:0;color:inherit;font-size:22px;line-height:1;cursor:pointer;padding:2px 8px}#jhsp-card .big{font-size:24px;font-weight:600;margin:4px 0 0}#jhsp-card .big.hot{color:" + RED + "}#jhsp-card .big.cool{color:" + GREEN + "}#jhsp-card p{margin:6px 0}#jhsp-card .q{color:" + GREY + "}" +
@@ -485,8 +490,30 @@
       var on = all.filter(isOn).length, red = all.filter(function (id) { return hot(look(id), def(id)); }).length, green = all.filter(function (id) { return cool(look(id), def(id)); }).length, sh = !!q || opened().indexOf(g[0]) >= 0;
       return "<button type=button class='lab' data-group='" + esc(g[0]) + "' aria-expanded=" + sh + "><span class=gn>" + (sh ? "▾ " : "▸ ") + esc(g[0]) + "</span><span class=gi>" + all.length + (on ? ", " + on + " on" : "") + (red ? ", <b>" + red + " in red</b>" : "") + (green ? ", <i>" + green + " in green</i>" : "") + "</span><span class=gy>" + (sh ? "vs a year ago" : "") + "</span></button><div class='grp" + (sh ? "" : " shut") + "'>" + ids.map(function (id) { return rowHtml(id); }).join("") + "</div>";
     }).join("");
-    return top + body + (any ? "" : "<div class=foot>Nothing here goes by that name.</div>") + (some ? "<button type=button class=off>Turn these off</button>" : "") +
+    return top + turnHtml(q) + body + (any ? "" : "<div class=foot>Nothing here goes by that name.</div>") + (some ? "<button type=button class=off>Turn these off</button>" : "") +
       "<div class=foot>" + foot() + "</div>";
+  }
+  /* the indicators whose year change turned in the last three Fridays, his red tagged ones first, then the newest; red = turning the bad way for stocks or credit, green = the good way */
+  var NEW = 2, MOST = 8, ALLTURNS = false, IT = function () { return W && W.JHIndTurn; };
+  function turning() {
+    var r = (DOC.tn || {}).rows || {}, last = (DOC.tn || {}).week || 0;
+    return Object.keys(r).filter(function (id) { return def(id) && r[id].k !== "none" && last - r[id].w <= NEW; }).sort(function (a, b) { var T = tags(), t = T && T.get ? (T.get(b) === "red") - (T.get(a) === "red") : 0; return t || r[b].w - r[a].w || (r[a].k === "likely" ? 0 : 1) - (r[b].k === "likely" ? 0 : 1); });
+  }
+  function turnHtml(q) {
+    var ids = turning(), r = (DOC.tn || {}).rows || {}, bad, all = q ? [] : ids; if (!all.length) return "";
+    bad = all.filter(function (id) { return r[id].d === def(id).bad; }).length;
+    var sh = opened().indexOf("-turns") < 0, some = ALLTURNS ? all : all.slice(0, MOST);
+    return "<div class=turns><button type=button class=lab data-group='-turns' aria-expanded=" + sh + "><span class=gn>" + (sh ? "▾ " : "▸ ") + "Turning now</span><span class=gi><b>" + bad + " for the worse</b>, <i>" + (all.length - bad) + " for the better</i></span><span class=gy>" + (sh ? "since" : "") + "</span></button><div class='grp" + (sh ? "" : " shut") + "'>" +
+      some.map(function (id) {
+        var z = r[id], f = def(id), likely = z.k === "likely", w = z.d > 0 ? "up" : "down", on = isOn(id);
+        var f1 = function (v) { return (v < 0 ? "−" : "+") + Math.abs(v).toLocaleString("en-US", { maximumFractionDigits: Math.abs(v) >= 100 ? 0 : Math.abs(v) >= 1 ? 1 : 2, minimumFractionDigits: Math.abs(v) >= 100 ? 0 : Math.abs(v) >= 1 ? 1 : 2 }) + (z.p ? "%" : ""); };
+        return "<div class=trow><button type=button class='go" + (on ? " on" : "") + "' data-turn='" + id + "' title='" + esc(f.n + ": " + (z.p ? "percent change" : "change") + " from a year ago " + f1(z.y) + (num(z.f) ? ", about " + f1(z.f) + " in three months at its own long-run pace" : "") + ". Press to open its window on the change from a year ago.") + "'><span class=nm>" + (on ? "✓ " : "") + (tags() && tags().get(id) ? "<span" + tags().mark(id) + ">" + esc(f.n) + "</span>" : esc(f.n)) + "<span class=sc>on a year " + f1(z.y) + (num(z.f) ? ", in 3 months " + f1(z.f) : "") + "</span></span><span class='v " + (z.d === f.bad ? "hot" : "cool") + "'>" + (z.d > 0 ? "▲ " : "▼ ") + (likely ? w + " likely" : z.k === "turning" ? "turning " + w : "turned " + w) + "</span><span class=y>" + say((z.w * 7 + 1) * DAY).replace(/, \d+$/, "") + "</span></button></div>";
+      }).join("") + (all.length > some.length ? "<button type=button class=more>Show all " + all.length + "</button>" : "") +
+      "<div class=foot>" + turnFoot() + "</div></div></div>";
+  }
+  function turnFoot() {
+    var p = ((DOC.tn || {}).pooled || {}).since, q = ((DOC.tn || {}).pooled || {}).before; if (!p || !q) return "";
+    return "The change from a year ago, judged every Friday. Likely: the numbers of a year ago already point the other way; the line then went that way over three months " + p.likely + " of 100 times since 2011 (" + q.likely + " before), about when it turned. Turning: it came back by a usual three-month move, " + p.early_lag + " weeks late, " + p.early_false + " of 100 false. Turned: by two, " + p.sure_lag + " weeks late, " + p.sure_false + " of 100 false. Waiting for it to cross zero was " + p.zero_lag + " weeks late and missed " + (100 - p.zero_caught) + " of 100 turns. None of this called the S&amp;P 500 itself better than luck.";
   }
   function foot() {
     var d = DOC.dr, k = d && d.score ? Object.keys(d.score) : [], n = k.filter(function (id) { return d.score[id].v === "held" || d.score[id].v === "edge"; }).length;
@@ -495,11 +522,16 @@
   }
   function paint() { if (!menu || !menu.classList.contains("on")) return; var b = menu.querySelector(".body"), y = b.scrollTop; b.innerHTML = menuHtml(); b.scrollTop = y; }
   function fill() {                                // today's readings, one document after the other so the chart keeps its own pace
-    var ks = FAIL.dr && Date.now() - FAIL.dr < 60000 || DOC.dr ? [] : ["dr"]; GROUPS.forEach(function (g) { g[1].forEach(function (id) { (def(id).lite ? [] : def(id).need || []).forEach(function (k) { if (ks.indexOf(k) < 0 && !DOC[k] && !(FAIL[k] && Date.now() - FAIL[k] < 60000)) ks.push(k); }); }); });
+    var ks = ["dr", "tn"].filter(function (k) { return !DOC[k] && !(FAIL[k] && Date.now() - FAIL[k] < 60000); }); GROUPS.forEach(function (g) { g[1].forEach(function (id) { (def(id).lite ? [] : def(id).need || []).forEach(function (k) { if (ks.indexOf(k) < 0 && !DOC[k] && !(FAIL[k] && Date.now() - FAIL[k] < 60000)) ks.push(k); }); }); });
     var lane = function () { var k = ks.shift(); if (!k || !menu || !menu.classList.contains("on")) return; load(k).then(paint, paint).then(lane); };
     lane(); lane(); lane();
   }
   function place() { if (!btn || !menu) return; var r = btn.getBoundingClientRect(), w = menu.offsetWidth || 440; menu.style.left = Math.max(8, Math.min(r.left, W.innerWidth - w - 8)) + "px"; menu.style.top = Math.max(8, r.bottom + 4) + "px"; menu.style.maxHeight = Math.max(240, W.innerHeight - r.bottom - 16) + "px"; }
+  function openTurn(id) {                          // the list speaks of the change from a year ago, so the window opens on it
+    if (!W.jhToggleIndicator) return;
+    if (!isOn(id) && W.JHIndYoY && W.JHIndYoY.setMode) { try { if (!W.JHIndYoY.modes()[id]) { var m = JSON.parse(W.localStorage.getItem("jh-ind-yoy") || "{}") || {}; m[id] = "pct"; W.localStorage.setItem("jh-ind-yoy", JSON.stringify(m)); } } catch (e) {} if (IT()) IT().want(id, true); }
+    W.jhToggleIndicator(id);
+  }
   function shutMenu() { if (menu) menu.classList.remove("on"); if (tags()) tags().shut(); if (btn) btn.setAttribute("aria-expanded", "false"); }
   function open() {
     css();
@@ -517,6 +549,8 @@
           return;
         }
         var i = q("[data-nfo]"); if (i) return card(i.getAttribute("data-nfo"));
+        if (q(".more")) { ALLTURNS = true; return paint(); }
+        var n = q("[data-turn]"); if (n) { openTurn(n.getAttribute("data-turn")); paint(); setTimeout(paint, 80); return; }
         var g = q("[data-group]"); if (g) { flip(g.getAttribute("data-group")); return paint(); }
         if (q(".off")) { GROUPS.forEach(function (g) { g[1].forEach(function (id) { if (isOn(id)) W.jhToggleIndicator(id, false); }); }); return paint(); }
         var b = q("[data-id]"); if (b && W.jhToggleIndicator) { W.jhToggleIndicator(b.getAttribute("data-id")); paint(); setTimeout(paint, 80); }
@@ -547,6 +581,8 @@
       [[r.e, "to 2010"], [r.l, "to now"]].forEach(function (z) { if (z[0]) h += "<tr><td>" + z[0][3] + " " + z[1] + "</td><td>" + (num(z[0][0]) ? Math.round(z[0][0]) + "%" : "never there") + "</td><td>" + Math.round(z[0][1]) + "%</td></tr>"; });
       h += "</table><div class=q>Stressed means the worst fifth of its own past at the time. " + (r.v === "short" ? "One stretch only, too short to judge." : r.v === "held" || r.v === "hint" ? HELD : "It did not hold up in both periods: read it as a picture of stress, not as a call that a fall is coming.") + "</div>";
     }
+    var T = IT(), dd = T && (f.need || []).every(function (k) { return DOC[k]; }) ? data(id) : null, tr = dd ? T.calc(dd.t, dd.v, "pct", Date.now() / 1000) : null;
+    if (tr) h += "<p><b>How its change from a year ago turns</b></p>" + T.words(tr, "", f.bad).split("\n").map(function (x) { return "<p class=q>" + esc(x) + "</p>"; }).join("");
     return h + "<p class=q>" + esc((f.lite ? "Source: " + f.src + ", worked out by JustHodl. Updated " : "Source: " + f.src + ". Updated ") + f.every + (o ? ". Starts " + say(o.first) : "") + ".") + "</p>";
   }
   function card(id) {

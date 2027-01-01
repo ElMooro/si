@@ -30,12 +30,16 @@
  * and through repaints, live updates and reloads in the same browser session, for the same ticker, frequency and view; a new ticker
  * starts fitted. In a year-ago view a window that pins its own range (a 0 to 100 gauge) fits its changes instead, so the line no longer
  * vanishes below zero (Blood Indicator's year change looked cut off).
+ *
+ * 1.6.0 (2027-01-01, Khalid: "there has to be a better way to see early trend reversal on these indicators"): a Turns button. The line
+ * is colored by where it is heading instead of by the side of zero, with a mark when a turn is likely and another when it has turned
+ * (jh-chart-indturn.js, which holds the rules and their test). On by itself in the S&P 500 box's windows and the Khalid indicators.
  */
 (function () {
   "use strict";
   var W = typeof window !== "undefined" ? window : this;
   if (W.JHIndYoY && W.JHIndYoY.version) return;
-  var VERSION = "1.5.0", KEY = "jh-ind-yoy", DAY = 86400, GAP_DAYS = 31;
+  var VERSION = "1.6.0", KEY = "jh-ind-yoy", DAY = 86400, GAP_DAYS = 31;
 
   /* ---------- pure math (tested in tests/chart-ind-yoy.test.js) ---------- */
   function tsec(t) {
@@ -257,6 +261,14 @@
     rb.addEventListener("mousedown", function (ev) { ev.stopPropagation(); });
     rb.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); if (modeOf(id)) { setMode(id, ""); repaint(id); } });
     if (anchor) head.insertBefore(rb, anchor); else head.appendChild(rb);
+    if (!REBASE[id]) {
+      var tb = document.createElement("button"); tb.type = "button"; tb.className = "jhiy-b jhiy-t"; tb.setAttribute("data-jhiy", "turns"); tb.textContent = "Turns";
+      tb.title = "Early turns: colors the year-ago line by where it is heading, and marks when a turn is likely (amber arrow) and when it has turned (red or green arrow). Click again to hide it.";
+      tb.addEventListener("mousedown", function (ev) { ev.stopPropagation(); });
+      tb.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); var T = W.JHIndTurn; if (!T) return; T.want(id, !T.wanted(id)); repaint(id); });
+      tb.__light = function () { var T = W.JHIndTurn; tb.style.display = T ? "" : "none"; tb.classList.toggle("on", !!(T && T.wanted(id))); };
+      tb.__light(); head.insertBefore(tb, rb);
+    }
     if (id === "rsline") {
       var db = document.createElement("button"); db.type = "button"; db.className = "jhiy-b jhiy-dvb" + (divWanted(id) ? " on" : ""); db.setAttribute("data-jhiy", "div"); db.textContent = "Div";
       db.title = "Red shading where price rose while the RS line fell by more than the S&P 500's usual 4-month move. An add-on: the line stays as it is. Click again to hide it.\n\n" + DIV.record;
@@ -373,6 +385,11 @@
     chip.title = DIV.record + (ls ? "\nLast shaded stretch on this chart: " + day(ls.from) + " to " + day(ls.to) + (lastOn ? " (still on)" : "") + "." : "\nNo shaded stretch on this chart.");
     divState[h.id] = { on: !!lastOn, stretches: spans.length, days: on.length, last: ls ? { from: day(ls.from), to: day(ls.to) } : null };
   }
+  function turnsOn(id) { try { return !!(W.JHIndTurn && W.JHIndTurn.wanted(id)); } catch (e) { return false; } }
+  function turns(api, pane, id, s, pts, raw, mode, add) {
+    if (REBASE[id] || !turnsOn(id)) return null;
+    try { return W.JHIndTurn.apply({ api: api, pane: pane, id: id, series: s, pts: pts, raw: raw, mode: mode, add: add ? function (o) { var l = add.call(api, o); try { paneScale(api, pane, l); } catch (e) {} return l; } : null }); } catch (e) { return null; }
+  }
   function wrapSeries(api, s, origAdd) {
     var pane = paneOf(api); if (!pane || !s || s.__jhiy) return s;
     try { paneScale(api, pane, s); } catch (e) {}
@@ -389,6 +406,17 @@
     }
     if (!mode) {
       delete state[id];
+      if (!REBASE[id] && turnsOn(id) && !s.__jhtl) {
+        s.__jhtl = true;
+        var setL = s.setData.bind(s), mkL = s.setMarkers ? s.setMarkers.bind(s) : null, own = [], mine = [];
+        var putL = function () { if (mkL) try { mkL(own.concat(mine).sort(function (a, b) { return tsec(a.time) - tsec(b.time); })); } catch (e) {} };
+        if (mkL) s.setMarkers = function (m) { own = Array.isArray(m) ? m.slice() : []; putL(); };
+        s.setData = function (d) {
+          var r = setL(d), t = Array.isArray(d) && !isConstant(d) ? turns(api, pane, id, s, d, d, "", null) : null;
+          if (t) { mine = t.marks; putL(); }
+          return r;
+        };
+      }
       if ((divOn || REBASE[id]) && !s.__jhdvw) {
         s.__jhdvw = true; var set0 = s.setData.bind(s);
         s.setData = function (d) {
@@ -412,9 +440,9 @@
        view the window fits the changes instead */
     try { var ao = s.options && s.options(); if (ao && typeof ao.autoscaleInfoProvider === "function") s.applyOptions({ autoscaleInfoProvider: function (base) { return base(); } }); } catch (e) {}
     var setRaw = s.setData.bind(s), updRaw = s.update ? s.update.bind(s) : null, raw = [], pctFmt = false;
-    var mkRaw = s.setMarkers ? s.setMarkers.bind(s) : null, engineMk = [], topMk = [], topOn = false;
+    var mkRaw = s.setMarkers ? s.setMarkers.bind(s) : null, engineMk = [], topMk = [], topOn = false, turnMk = null;
     /* in a year-ago view the tested top marks stand alone: the level view's own "RS roll" marks belong to the line as it was */
-    function marks() { if (!mkRaw) return; var all = (topOn ? [] : engineMk).concat(topMk); all.sort(function (a, b) { return tsec(a.time) - tsec(b.time); }); try { mkRaw(all); } catch (e) {} }
+    function marks() { if (!mkRaw) return; var all = (topOn || turnMk ? [] : engineMk).concat(topMk, turnMk || []); all.sort(function (a, b) { return tsec(a.time) - tsec(b.time); }); try { mkRaw(all); } catch (e) {} }
     if (mkRaw) s.setMarkers = function (m) { engineMk = Array.isArray(m) ? m.slice() : []; marks(); };
     function topMarks(res) {
       topMk = [];
@@ -436,9 +464,11 @@
       if (isConstant(raw)) return setRaw(raw.map(function (p) { return { time: p.time }; }));
       var res = yoy(raw, mode);
       if (res.mode === "pct" && !pctFmt) { pctFmt = true; try { s.applyOptions({ priceFormat: { type: "custom", minMove: 0.01, formatter: function (v) { return (v >= 0 ? "+" : "") + v.toFixed(1) + "%"; } } }); } catch (e) {} }
-      setRaw(res.pts);
+      var tn = turns(api, pane, id, s, res.pts, raw, res.mode, ORIG.addLineSeries || origAdd);
+      setRaw(tn ? tn.pts : res.pts);
+      if (tn) { turnMk = tn.marks; marks(); }
       var tm = topMarks(res);
-      note(pane, mode, res, origAdd, api, tm);
+      if (!s.jhTurnSkip) note(pane, mode, res, origAdd, api, tm);      /* the header's number belongs to the window's main line, not its second one */
     }
     s.setData = function (data) { raw = Array.isArray(data) ? data.slice() : []; if (REBASE[id] && raw.length && !isConstant(raw)) raw = rebase(raw).pts; return draw(); };
     if (updRaw) s.update = function (pt) {
@@ -626,7 +656,14 @@
     return true;
   }
 
-  W.JHIndYoY = { version: VERSION, fixReadout: fixReadout, yoy: yoy, yearBack: yearBack, isConstant: isConstant, tops: tops, prep: prep, TOPS: TOPS, divergence: divergence, DIV: DIV, align: function () { alignPanes(); return alignState; },
+  /* jh-chart-indturn.js came after windows were painted: light their Turns buttons and draw them again */
+  function turnsReady() {
+    Array.prototype.forEach.call(document.querySelectorAll(".osc-head .jhiy-t"), function (b) { if (b.__light) b.__light(); });
+    var on = Array.prototype.map.call(document.querySelectorAll("#oscwrap .osc[data-oid]"), function (p) { return p.getAttribute("data-oid"); }).filter(function (id) { return !REBASE[id] && turnsOn(id); });
+    if (on.length) repaint(on[0]);
+  }
+
+  W.JHIndYoY = { version: VERSION, turnsReady: turnsReady, fixReadout: fixReadout, yoy: yoy, yearBack: yearBack, isConstant: isConstant, tops: tops, prep: prep, TOPS: TOPS, divergence: divergence, DIV: DIV, align: function () { alignPanes(); return alignState; },
     paneRange: function (id) {
       var out = null;
       oscApis.forEach(function (a) { var el = null; try { el = a.chartElement(); } catch (e) {} var p = el && el.closest && el.closest("#oscwrap .osc[data-oid]");

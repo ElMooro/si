@@ -646,6 +646,12 @@ try {
     await sleep(1500);
     await windowShot('01k7-spx-direction');
     await chartJs("(function(){['spoil','spsemi','spntfs','spalloc'].forEach(function(id){window.jhToggleIndicator(id,false)});return 1})()");
+    // early turns on the indicator windows (Khalid, 2027-01-01 01:07 UTC: "there has to be a better way to see early trend reversal on these indicators")
+    const turn = await until(() => chartJs("(function(){var T=window.JHIndTurn,Y=window.JHIndYoY;if(!T||!Y)return '';if(!window.__e2eTurn){window.__e2eTurn={m:Y.modes().spccc||''};var m=JSON.parse(localStorage.getItem('jh-ind-yoy')||'{}');m.spccc='pct';localStorage.setItem('jh-ind-yoy',JSON.stringify(m));window.jhToggleIndicator('spccc',true)}var o=document.querySelector(\".osc[data-oid='spccc']\"),c=o&&o.querySelector('.jhit-c'),s=T.seen('spccc');if(!c||!c.textContent||!s||s.view!=='pct'||s.marks<10)return '';return JSON.stringify({chip:c.textContent,marks:s.marks,on:o.querySelector('.jhiy-t').classList.contains('on')})})()"), 60000, 1500);
+    check('the CCC window marks its turns in the app: a colored line, arrows and a dated label', !!turn && JSON.parse(turn).on && /(likely|turning|since)/.test(JSON.parse(turn).chip), turn);
+    await sleep(1500);
+    await windowShot('01k7-spx-turns');
+    await chartJs("(function(){var m=JSON.parse(localStorage.getItem('jh-ind-yoy')||'{}');if(window.__e2eTurn&&window.__e2eTurn.m)m.spccc=window.__e2eTurn.m;else delete m.spccc;localStorage.setItem('jh-ind-yoy',JSON.stringify(m));window.jhToggleIndicator('spccc',false);return 1})()");
   }
 
   // ---- Quant tools (Khalid, 2026-12-19: "Test and add all 8"): the Quant icon line under the Turns icons turns each tool's pane on ----

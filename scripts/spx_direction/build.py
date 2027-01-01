@@ -5,6 +5,7 @@ starts nothing on AWS and asks no paid service. "dry" as an argument writes noth
 
 data/sp500-direction.json        today's reading of every gauge, a year ago, its place in its own past, and the tested record of every
                                  gauge in the box (worked out again on the first run of each month)
+data/sp500-direction/turns.json  which indicators of the box are turning now and how well each sign of a turn did (turns.js, the chart's own code)
 data/sp500-direction/<id>.json   one gauge's whole history: {"d": first day, "g": [days to the next], "v": [readings], "j": what is weighed}
 No combined reading is shown: averaging all of them, only the ones that worked before 2011, or weighting each by its own record as it
 stood every New Year does no better than the single best ones since 2011 (together.py; asked again every month, kept in "together")."""
@@ -13,7 +14,9 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import json
 import os
+import subprocess
 import sys
+import tempfile
 
 import numpy as np
 
@@ -22,7 +25,7 @@ import gauges as G
 import record as R
 import together as TG
 
-VERSION = "1.1.2"
+VERSION = "1.2.0"
 FRED = ["DFF", "DTB3", "DGS3MO", "DGS10", "THREEFYTP10", "DRTSCILM", "BAA10Y", "ICSA", "GACDFSA066MSFRBPHI", "NOCDFSA066MSFRBPHI", "UMCSENT", "USEPUINDXD", "DCOILWTICO", "NCBEILQ027S", "FBCELLQ027S",
         "BCNSDODNS", "CMDEBT", "FGSDODNS", "SLGSDODNS", "DODFFSWCMI", "NCBCEBQ027S", "MMMFFAQ027S", "BOGZ1FL664090005Q", "BOGZ1FL665080003Q"]
 VINT = ["M2SL", "CPIAUCSL", "CPILFESL", "UNRATE", "PERMIT", "CFNAIMA3"]
@@ -58,6 +61,39 @@ def one(g):
     return s, f
 
 
+DOCS = {"eg": "data/earnings-growth/history.json", "pg": "data/plumbing-gauges.json", "df": "data/fails-to-deliver/dealers.json", "cs": "data/crisis-scorecard-history.json",
+        "ab": "data/alarm-board-history.json", "br": "data/sp500-breadth.json", "mo": "data/sp500-money.json", "lv": "data/sp500-levels.json"}
+LINES = ["NFCI", "ANFCI", "STLFSI4", "VIXCLS", "NCBEILQ027S", "TNWMVBSNNCB", "GDP"]
+
+
+def turns(S, files):
+    """the chart's own code over the documents the chart reads -> the turns document, or None: the list then keeps yesterday's."""
+    docs, bad = {"dg." + i: f for i, f in files.items()}, []
+    day = lambda x: G.dn(x) if isinstance(x, str) else x                 # noqa: E731
+    for k, how in [(k, lambda p=p: S.doc(p)) for k, p in DOCS.items()] + [(k, lambda k=k: [[day(a) * 86400, v] for a, v in S.fred(k)]) for k in LINES] + [(k, lambda k=k: [[a * 86400, v] for a, v in S.px(k)]) for k in ("^GSPC", "RSP", "SPY")]:
+        try:
+            docs[k] = how()
+        except Exception as ex:  # noqa: BLE001
+            bad.append("%s: %s" % (k, str(ex)[:80]))
+    docs["dr"] = {"gauges": {}}
+    print("turns: not read", bad)
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            a, b = os.path.join(d, "in.json"), os.path.join(d, "out.json")
+            with open(a, "w") as h:
+                json.dump(docs, h)
+            r = subprocess.run(["node", os.path.join(RD.HERE, "turns.js"), a, b], capture_output=True, text=True, timeout=300)
+            print(r.stdout[-1500:], r.stderr[-800:])
+            if r.returncode:
+                return None
+            with open(b) as h:
+                t = json.load(h)
+    except Exception as ex:  # noqa: BLE001
+        print("turns: %s" % str(ex)[:200])
+        return None
+    return t if len(t["rows"]) >= 90 else None
+
+
 def main(args):
     S = RD.Sources()
     now = datetime.now(timezone.utc)
@@ -86,7 +122,7 @@ def main(args):
         hold = R.cash(None, days, total, bills)
         for i, z in score.items():
             z["c"] = R.cash(R.hopeful(made[i], days), days, total, bills) if i in made else E["cash"].get(i)
-        beat = [i for i, z in score.items() if z.get("c") and None not in z["c"] and all(a > b for a, b in zip(z["c"], hold))]
+        beat = [i for i, z in score.items() if z.get("c") and None not in z["c"] and all(a > b for a, b in zip(z["c"], hold if i in made else E["hold"]))]      # the earlier ones were worked out to Dec 30 2026, so against holding to that day
         print("holding", hold, "beaten in both periods by", {i: score[i]["c"] for i in beat})
         for i in beat:
             if i not in best:
@@ -97,10 +133,13 @@ def main(args):
     for i in doc["best"]:
         print("best", i, doc["score"][i]["v"], {k: z[:4] for k, z in doc["score"][i]["q"].items()})
     print("%d gauges, %d questions, as of %s, %d KB" % (len(gs), doc["tried"], doc["as_of"], len(json.dumps(doc)) // 1024))
+    tn = turns(S, files)
     if "dry" in args:
         return 0
     for i, f in files.items():
         S.put(RD.PUB[1] + i + ".json", f)
+    if tn:
+        S.put(RD.PUB[1] + "turns.json", dict(tn, generated=now.isoformat(timespec="seconds")))
     S.put(RD.PUB[0], doc)
     return 0
 
