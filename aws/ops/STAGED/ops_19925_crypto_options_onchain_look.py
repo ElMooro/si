@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "aws/ops/checks"))
 from ops_report import report  # noqa: E402
 import door_browser as DOOR  # noqa: E402
 
-PAGES = [("crypto-options", "#x-tape tr", "#s-tape"), ("crypto-holders", ".jc-read", ".jc-read"), ("onchain", "main", "main")]
+PAGES = [("crypto-options", "#x-tape tr", "#s-tape"), ("crypto-holders", ".jc-read", ".jc-read"), ("onchain", ".wrap .dial", ".wrap"), ("crypto-exchanges", "#x-read li:nth-child(4)", "#x-read")]
 
 with report("ops_19925_crypto_options_onchain_look") as r:
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "playwright"], check=True)

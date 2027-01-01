@@ -1,4 +1,4 @@
-/* jh-crypto-exchanges.js 1.0.0 - crypto-exchanges.html: data/crypto-exchanges.json, written once a day by justhodl-crypto-radar. Khalid, 2026-12-31 22:52 UTC: "Add all the popular crypto tools and all the
+/* jh-crypto-exchanges.js 1.0.1 - crypto-exchanges.html: data/crypto-exchanges.json, written once a day by justhodl-crypto-radar. Khalid, 2026-12-31 22:52 UTC: "Add all the popular crypto tools and all the
    crypto data from all the top crypto paltforms that my system dont have". jh-reskin-skip */
 (function (root) {
   "use strict";
@@ -8,9 +8,16 @@
     var n = j.now, o = j.rows.filter(function (r) { return r.btc_m != null && r.btc > 5000 && r.btc_m < -.05 * r.btc; });
     return "<b>" + num(n.n) + " exchanges hold " + num(n.btc) + " Bitcoin, " + num(Math.abs(n.btc_m)) + (n.btc_m > 0 ? " more" : " fewer") + " than a month ago.</b><ul><li><b>A year:</b> " + coins(n.btc_y) + " Bitcoin (" + pct(n.btc_yp, 0, true) + "). Part of it can be wallets they only now publish.</li><li><b>Cash on the side:</b> " + big(n.st) + " in stablecoins, " + pct(n.st_yp, 0, true) + " in a year and " + (n.st_m < 0 ? "−" : "+") + big(Math.abs(n.st_m)) + " in a month. " + (n.st_m < 0 ? "Less money waits to buy." : "More money waits to buy.") + "</li><li><b>Signs of a run:</b> " + (o.length ? o.map(function (r) { return esc(r.id) + " lost " + pct(-r.btc_m / (r.btc - r.btc_m), 0) + " of its Bitcoin in a month"; }).join("; ") + "." : "none. No large exchange lost over 5% of its Bitcoin in a month.") + "</li></ul>";
   }
+  /* the other count, from the blockchain (crypto-transfers.json): said beside this one, because the two can point opposite ways */
+  function second(n, t) {
+    var v = ((((t || {}).coins || {}).BTC || {}).series || {}).net30, x = v && v.v.length ? v.v[v.v.length - 1] : null;
+    if (x == null || n.btc_m == null) return "";
+    return "<li><b>A second count" + ((x > 0) === (n.btc_m > 0) ? " agrees:" : " says the opposite:") + "</b> wallets watched on the blockchain " + (x > 0 ? "took in " : "lost ") + num(Math.abs(Math.round(x))) + " Bitcoin over 30 days (<a href='/crypto-miners.html#s-flow'>transfers</a>). It knows other wallets than the exchanges publish" + ((x > 0) === (n.btc_m > 0) ? "." : ", so don't lean on either one alone.") + "</li>";
+  }
   function mount(win) {
     return K.page(win, "/data/crypto-exchanges.json", "data-cex-ready", function (j, $) {
       var n = j.now, s = j.series; $("x-read").innerHTML = read(j);
+      K.get(win, "/data/crypto-transfers.json").then(function (t) { var u = $("x-read").querySelector("ul"); if (u) u.insertAdjacentHTML("beforeend", second(n, t)); }).catch(function () {});
       $("x-tiles").innerHTML = K.tiles([["Bitcoin on exchanges", num(n.btc), coins(n.btc_m) + " in a month"], ["Part of all Bitcoin", num(100 * n.btc / 20.1e6, 1) + "%", ""], ["Ether on exchanges", num(n.eth), ""], ["Stablecoins on exchanges", big(n.st), sg(n.st_yp, 0) + " in a year"]]);
       var V = { btc: ["Bitcoin", function (v) { return big(v, false); }], eth: ["Ether", function (v) { return big(v, false); }], st: ["Stablecoins", function (v) { return big(v); }] };
       K.pick($("x-v"), Object.keys(V).map(function (k) { return [k, V[k][0]]; }), "btc", function (k) { K.line($("x-chart"), { series: [{ id: k, name: V[k][0] + " on exchanges", color: k === "btc" ? K.COL.btc : k === "eth" ? K.COL.eth : K.COL.rule, d: s[k].d, v: s[k].v }], year: true, fmt: V[k][1] }); });
@@ -20,6 +27,6 @@
       $("x-test-r").innerHTML = K.tested(j.tests); K.tests($("x-test"), j.tests, "90", { id: "x-test-t" });
     });
   }
-  var api = { mount: mount, read: read };
+  var api = { mount: mount, read: read, second: second };
   if (typeof module !== "undefined" && module.exports) module.exports = api; root.JHCryptoExchanges = api;
 })(typeof window !== "undefined" ? window : globalThis);
