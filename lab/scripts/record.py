@@ -20,6 +20,7 @@ import multiprocessing as mp
 import os
 import sys
 import time
+import warnings
 import zlib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
@@ -29,6 +30,8 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.environ.get("FG_SRC") or os.path.join(HERE, "..", "..", "aws", "lambdas", "justhodl-fallen-giants", "source"))
 import fg_core as C  # noqa: E402
+
+warnings.filterwarnings("ignore", category=RuntimeWarning)                               # means of days on which no name has a figure yet
 
 BUCKET, BANK, OUT = "justhodl-dashboard-live", "explosive-bank/v1/", "data/fallen-giants/record.json"
 H = {"m1": 21, "m3": 63, "m6": 126, "y1": 252}
@@ -129,7 +132,7 @@ def shard(a):
             if len(r) > 30 and r[-1] / r[0] < 1.06:                                       # the two records agree on the days they share
                 f = r[len(r) // 2]
                 late = signals(ds, p, [(d, x * f) for d, x in old if d < ds[0]])
-        out[t] = (int(i0[j]), ad, signals(ds, p), late)
+        out[t] = (int(i0[j]), ad, signals(ds, p), late, p)
     return out
 
 
@@ -243,16 +246,72 @@ def main():
         MKT[h][:-q] = S[q:] / S[:-q] - 1
         with np.errstate(all="ignore"):
             AVG[h] = np.nanmean(np.where(M, x, np.nan), axis=1)
+    np.seterr(all="ignore")
     LOW = np.full_like(A, np.nan)                                                         # the deepest close of the next half year
     for i in range(n - 1):
         LOW[i] = np.nanmin(A[i:min(n, i + 127)], axis=0) / A[i] - 1 if i + 126 < n else np.nan
     months = [d[:7] for d in days]
-    # the largest members of each month, by the market values of the month before
-    big = {}
-    cols = caps.get("months") or caps.get("m") or []
-    rows = caps.get("rows") or caps.get("t") or caps.get("caps") or {}
-    print("market value file", {k: (type(v).__name__, len(v) if hasattr(v, "__len__") else v) for k, v in caps.items()}, str(next(iter(rows.items())) if isinstance(rows, dict) and rows else rows)[:200], flush=True)
-    return locals()
+    # the largest members of each month, by market value at the end of the month before (the record of values starts in December 1998)
+    cap, big = {t: {m: v[1] for m, v in (caps["t"].get(t) or {}).items()} for t in names}, {}
+    for m in sorted(set(months)):
+        y, q = int(m[:4]), int(m[5:])
+        b4 = max("1998-12", "%d-%02d" % ((y - 1, 12) if q == 1 else (y, q - 1)))
+        i = months.index(m)
+        big[m] = {at[t] for t in sorted((t for t in mem[i] if t in at and cap[t].get(b4)), key=lambda t: -cap[t][b4])[:BIG]}
+    ev, late = {k: [] for k, _ in SIGNALS}, {k: [] for k, _ in SIGNALS}
+    for t, j in at.items():
+        i0 = got[t][0]
+        for book, sig in ((ev, got[t][2]), (late, got[t][3] or {})):
+            for k in book:
+                book[k] += [(i0 + i + 1, j) for i in sig.get(k, ()) if i0 + i + 1 <= last[j] and M[i0 + i, j]]
+    within = lambda v, a, b: [(i, j) for i, j in v if a <= days[i] <= b]   # noqa: E731
+    doc = {"engine": "fallen-giants-record", "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "first": days[0], "last": days[-1], "members": len(names),
+           "gone": int(sum(1 for t in names if last[at[t]] < n - 5)), "signals": [], "crises": [], "recovery": [], "big": BIG, "horizons": H}
+    for k, label in SIGNALS:
+        v = ev[k]
+        r = {"id": k, "label": label, "all": line(v, F, MKT, AVG, LOW, months), "big": line([(i, j) for i, j in v if j in big[months[i]]], F, MKT, AVG, LOW, months)}
+        for e, a_, b_ in ERAS:
+            r[e] = line(within(v, a_, b_), F, MKT, AVG, LOW, months)
+        r["verdict"] = verdict(r["early"], r["late"])
+        doc["signals"].append(r)
+    base = [(i, j) for i in range(5, n, 21) for j in np.nonzero(M[i])[0] if i <= last[j]]
+    doc["any"] = {"all": line(base, F, MKT, AVG, LOW, months), **{e: line(within(base, a_, b_), F, MKT, AVG, LOW, months) for e, a_, b_ in ERAS}}
+    for cid, label, a_, b_ in CRISES:
+        ia, ib = next(i for i, d in enumerate(days) if d >= a_), max(i for i, d in enumerate(days) if d <= b_)
+        lo = ia + int(np.nanargmin(S[ia:ib + 1]))
+        hi = ia + int(np.nanargmax(S[ia:lo + 1]))
+        c_ = {"id": cid, "label": label, "from": a_, "to": b_, "sp_fall": rnd(S[lo] / S[hi] - 1), "high": days[hi], "low": days[lo], "any": line(within(base, a_, b_), F, MKT, AVG, LOW, months), "rows": []}
+        for k, label_ in SIGNALS:
+            v, use = within(ev[k], a_, b_), "all"
+            if cid == "1998" and k in ("ma_dn", "ma_deep", "ma_up", "sq_on", "sq_up", "sq_dn", "sq_fall", "db_ma", "low5"):
+                v, use = within(late[k], a_, b_), "alive"                      # these need years of closes before 1998: only companies that still trade have them for free
+            c_["rows"].append({"id": k, "who": use, **line(v, F, MKT, AVG, LOW, months)})
+        doc["crises"].append(c_)
+    for k, lev in (("fall30", 30), ("fall40", 40), ("fall50", 50), ("fall60", 60)):
+        r = {"fall": lev}
+        for y in (1, 3, 5, 10):
+            back = seen = 0
+            for i, j in ev[k]:
+                i0, p_ = got[names[j]][0], got[names[j]][4]
+                q = i - i0
+                top, end = p_[:q].max(), min(len(p_), q + 252 * y)
+                hit = p_[q:end].max() >= top
+                if hit or i + 252 * y < n:
+                    seen += i + 252 * y < n
+                    back += hit and i + 252 * y < n
+            r["y%d" % y] = {"n": int(seen), "back": round(100 * back / seen) if seen else None}
+        f = [(i, j) for i, j in ev[k] if i + 1260 < n]
+        r["lost90"] = round(100 * sum(1 for i, j in f if A[min(n - 1, i + 1260), j] / A[i, j] <= .1) / len(f)) if f else None
+        r["beat5"] = round(100 * sum(1 for i, j in f if A[i + 1260, j] / A[i, j] > S[i + 1260] / S[i]) / len(f)) if f else None
+        r["mid5"], r["sp5"] = (rnd(np.median([A[i + 1260, j] / A[i, j] - 1 for i, j in f])), rnd(np.mean([S[i + 1260] / S[i] - 1 for i, j in f]))) if f else (None, None)
+        doc["recovery"].append(r)
+    doc["seconds"] = round(time.time() - t0)
+    body = json.dumps(doc, separators=(",", ":"), allow_nan=False).encode()
+    if os.environ.get("FG_KEEP"):
+        open(os.environ["FG_KEEP"], "wb").write(body)
+    else:
+        c.put_object(Bucket=BUCKET, Key=OUT, Body=body, ContentType="application/json", CacheControl="public, max-age=300")
+    print("events", sum(len(v) for v in ev.values()), "signals", len(doc["signals"]), "seconds", doc["seconds"], flush=True)
 
 
 if __name__ == "__main__":
