@@ -39,6 +39,7 @@ from datetime import datetime, timedelta, timezone
 
 import boto3
 from ciss_readthrough import context as ciss_readthrough
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 try:
     import _fred_shim  # noqa: F401
 except Exception:

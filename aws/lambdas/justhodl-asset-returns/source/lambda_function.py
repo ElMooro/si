@@ -32,6 +32,7 @@ import ar_core as A
 import ar_pay as P
 import ar_risk as R
 import ar_universe as U
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 
 ENGINE = "justhodl-asset-returns"
 VERSION = "1.2.0"

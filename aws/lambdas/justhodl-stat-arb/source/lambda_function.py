@@ -31,6 +31,7 @@ import urllib.request
 
 import sa_build as B
 import steady_line as SL
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 
 ENGINE = "justhodl-stat-arb"
 VERSION = "1.0.2"

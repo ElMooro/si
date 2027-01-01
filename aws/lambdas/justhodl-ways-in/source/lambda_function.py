@@ -30,6 +30,7 @@ import zipfile
 import zlib
 
 import jh_pass  # noqa: F401  (the site's own addresses answer only with the pass)
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 import wi_build as B
 import wi_right as R
 import wi_scan as S

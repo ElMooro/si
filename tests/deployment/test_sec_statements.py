@@ -520,10 +520,10 @@ def test_a_silent_bank_or_an_old_document_hands_back_to_the_paid_bank():
 
 def test_an_own_bank_miss_never_passes_for_the_paid_banks_freshness():
     """The own bank opens a document, cannot stand in, and the paid bank answers: the answer's freshness is the paid
-    bank's own (three days old here -> the provider), never the own document's."""
+    bank's own (four days old here -> the provider), never the own document's."""
     s3, calls = Bucket(), []
     fresh(s3, switch={"statements": "first"}, docs={"AAPL": BARE})
-    paid_bank(s3, (datetime.now(timezone.utc) - timedelta(days=3)).isoformat())
+    paid_bank(s3, (datetime.now(timezone.utc) - timedelta(days=4)).isoformat())
     install(calls)
     try:
         assert ask("income-statement?symbol=AAPL&limit=3")[0] == {"live": True}

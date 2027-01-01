@@ -43,6 +43,7 @@ import borrow_read
 import cb_build as B
 import cb_funds as F
 import cb_sec as S
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 
 ENGINE = "justhodl-crowding-board"
 VERSION = "1.0.1"

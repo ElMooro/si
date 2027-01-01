@@ -32,6 +32,7 @@ import urllib.request
 import boto3
 
 import ea_build as B
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 
 ENGINE = "justhodl-etf-assets"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")

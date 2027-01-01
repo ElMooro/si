@@ -25,6 +25,7 @@ import urllib.request
 
 import bh_build as B
 import fundamentals_read
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 
 ENGINE = "justhodl-buyback-heat"
 VERSION = B.VERSION

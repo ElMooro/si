@@ -40,6 +40,7 @@ import market_symbols as MS
 import re_build as B
 import re_universe as U
 import steady_line as SL
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 
 ENGINE = "justhodl-risk-engine"
 VERSION = "1.0.3"

@@ -30,6 +30,7 @@ import urllib.request
 
 import vb_build as B
 import strict_test as S
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 
 ENGINE = "justhodl-value-bands"
 VERSION = "1.1.0"

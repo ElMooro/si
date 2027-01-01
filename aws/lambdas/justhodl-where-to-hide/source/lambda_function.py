@@ -15,6 +15,7 @@ try:  # FRED first, the publisher's own number when FRED is missing or late (aws
 except Exception:  # noqa: BLE001 - it never blocks the engine
     pass
 import jh_pass  # noqa: F401 - the data proxy asks who is reading
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 import gzip
 import json
 import os

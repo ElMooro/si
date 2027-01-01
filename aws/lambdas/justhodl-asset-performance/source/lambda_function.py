@@ -33,6 +33,7 @@ import urllib.request
 
 import ap_build as B
 import ap_universe as U
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 
 ENGINE = "justhodl-asset-performance"
 VERSION = "1.0.1"

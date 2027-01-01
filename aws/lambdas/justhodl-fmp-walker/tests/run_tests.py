@@ -317,6 +317,61 @@ def test_a_price_history_is_read_whole_again_after_a_recorded_split():
     lf._today = real
 
 
+def test_v140_nothing_is_downloaded_twice():
+    """Reference lists weekly, dated histories from their newest day, paged feeds until a page brings nothing new."""
+    lf, s3, fake = boot()
+    spec = lf._spec()
+    by = {d["id"]: d for d in spec["datasets"]}
+    assert by["stock-list"]["every_days"] == 7 and by["commitment-of-traders-report"]["increment_days"] and by["insider-trading-search"]["until_seen"]
+    lf.lambda_handler({})
+    first = dict(fake.by_endpoint)
+    lf.lambda_handler({})
+    for ep in ("stock-list", "etf-list", "cik-list", "financial-statement-symbol-list"):
+        assert fake.by_endpoint[ep] == first[ep], ep                                       # read a moment ago: not again
+    assert fake.by_endpoint["sp500-constituent"] == first["sp500-constituent"] + 1          # a daily list still is
+    w = lf.Walker(spec, "test-key-not-real", {"datasets": {}}, {}, {})
+    w.today, w.today_s = datetime(2026, 12, 31).date(), "2026-12-31"
+    # a dated history grows from its newest day
+    d, key = by["commitment-of-traders-report"], lf.__dict__.get("ROOT", "data/warm/fmp/") + "commitment-of-traders-report/ES.json.gz"
+    old = [{"date": "2026-12-15", "v": 2}, {"date": "2000-01-04", "v": 1}]
+    s3.store[key] = gzip.compress(J(old))
+    asked = []
+
+    def answer(endpoint, params, max_bytes=0):
+        asked.append(dict(params))
+        return "ok", [{"date": "2026-12-22", "v": 3}, {"date": "2026-12-15", "v": 9}], 50
+    w.fx.get = answer
+    w.state["whole_reads"] = {"commitment-of-traders-report/ES": "2026-12-01"}
+    assert w._entity_job(d, "ES") == "ok"
+    assert asked[-1]["from"] == "2026-10-31" and [r["v"] for r in gz(s3, key)] == [3, 9, 1], (asked, gz(s3, key))
+    w.state["whole_reads"]["commitment-of-traders-report/ES"] = "2026-08-01"                 # four months on: whole once
+    w._entity_job(d, "ES")
+    assert asked[-1]["from"] == "2000-01-01" and w.state["whole_reads"]["commitment-of-traders-report/ES"] == "2026-12-31"
+    s3.store[key] = gzip.compress(J([{"date": "2026-12-15", "v": 2}, {"date": "2026-12-15", "v": 1}]))      # two rows a date: never merged
+    w._entity_job(d, "ES")
+    assert asked[-1]["from"] == "2000-01-01"
+    # a paged feed stops at the page it already holds
+    d, key = by["insider-trading-search"], "data/warm/fmp/insider-trading-search/AAPL.json.gz"
+    feed = [{"symbol": "AAPL", "n": n} for n in range(5000, 0, -1)]
+    pages = []
+    s3.store.pop(key, None)
+
+    def paged(endpoint, params, max_bytes=0):
+        pages.append(params["page"])
+        rows = feed[params["page"] * 1000:(params["page"] + 1) * 1000]
+        return ("ok", rows, 9) if rows else ("empty", None, 0)
+    w.fx.get = paged
+    w._entity_job(d, "AAPL")
+    assert pages == [0, 1, 2, 3, 4, 5] and gz(s3, key) == feed
+    feed = [{"symbol": "AAPL", "n": 5001}] + feed
+    pages.clear()
+    w._entity_job(d, "AAPL")
+    assert pages == [0] and gz(s3, key) == feed
+    w.fx.get = lambda *a, **k: ("http429", None, 0)                                         # refused: the banked rows stay
+    w._entity_job(d, "AAPL")
+    assert gz(s3, key) == feed
+
+
 def test_bandwidth_limit_parks_the_walker_for_the_day():
     """v1.3.0: FMP's 429 'Bandwidth Limit Reach' is not a per-minute limit - the run stops, records, and the next
     invocation is skipped until the hold expires (schedules probe once a day; the conductor reads the hold)."""
@@ -368,7 +423,7 @@ def test_second_run_is_write_if_changed_and_resumes():
     man = json.loads(s3.store[root + "manifest.json"])
     assert man["runs"] == 2
     # dated_always lists still write a dated copy every run; latest unchanged
-    assert fake2.by_endpoint.get("stock-list") == 1
+    assert fake2.by_endpoint.get("stock-list") is None and fake2.by_endpoint.get("sp500-constituent") == 1      # v1.4.0: a reference list waits a week, a daily list does not
     st = json.loads(s3.store[root + "_state/state.json"])
     assert st["datasets"]["price-target"]["lap"] >= 2
     assert s3.puts - puts1 < puts1, (s3.puts, puts1)

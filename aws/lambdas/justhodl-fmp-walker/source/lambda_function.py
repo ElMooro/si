@@ -30,6 +30,12 @@ How
     cursor, entities/day and the measured rotation in days, served/not-served endpoints with http verdicts, skipped
     endpoints with reasons.
 
+v1.4.0 (2027-01-01, the plan's 150 GB per 30 days was spent): three ways of not downloading the same rows again.
+  * "every_days": N on a dataset = it is read again only N days after its last good read (whole-market reference lists);
+  * "increment_days": N on a dated history = asked from its newest banked day less N days and merged, as prices are; the whole
+    history is read again after WHOLE_AGAIN_DAYS, or at once when the rows cannot be told apart by date;
+  * "until_seen": true on a newest-first paged feed = pages are read until one brings nothing new, older rows stay banked.
+
 Key: managed_secret(("FMP_KEY", "FMP_API_KEY"), ("/justhodl/fmp/api-key",)).  Never printed.
 Schedule: EventBridge Scheduler justhodl-fmp-walker-daily cron(27 23 * * ? *) UTC (after fmp-bank 23:13).
 Cost: ~13 min x 1 GB a day (~$0.35/month of Lambda) + S3 PUTs for changed objects; backfill days add the conductor's
@@ -56,8 +62,12 @@ from botocore.config import Config
 
 from managed_secret import managed_secret
 
+import fmp_guard
+
+fmp_guard.install()                     # packed answers, one refusal for the whole fleet, a count by endpoint
+
 ENGINE = "justhodl-fmp-walker"
-VERSION = "1.3.1"   # 1.3.1 (2026-12-23): a price history is read whole again after a recorded split
+VERSION = "1.4.0"   # 1.3.1 (2026-12-23): a price history is read whole again after a recorded split
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 STABLE = "https://financialmodelingprep.com/stable"
 UA = {"User-Agent": "JustHodl Research (raafouis@gmail.com) fmp-walker/" + VERSION}
@@ -65,6 +75,7 @@ BUDGET_S = int(os.environ.get("FMP_WALKER_BUDGET_S", "780") or 780)
 WORKERS = int(os.environ.get("FMP_WALKER_WORKERS", "12") or 12)
 BYTES_PER_RUN = int(os.environ.get("FMP_WALKER_BYTES_PER_RUN", str(1536 * 1024 * 1024)) or 1536 * 1024 * 1024)   # v1.3.0: FMP Ultimate = 150 GB per rolling 30 days, shared by the whole fleet
 BANDWIDTH_HOLD_S = int(os.environ.get("FMP_WALKER_BANDWIDTH_HOLD_S", "72000") or 72000)                                # a "Bandwidth Limit Reach" answer parks the walker for 20 h
+WHOLE_AGAIN_DAYS = 120                                                                                                    # an increment_days history is read whole again after this many days
 PRICE_INCREMENT_DAYS = 7                                                                                               # price histories: fetch from (newest banked - 7 d) and merge, not the whole file
 RPS = float(os.environ.get("FMP_WALKER_RPS", "18") or 18)   # 18 req/s is the proven ceiling for this key: 28 req/s drew 503 x 429 in one run (2026-10-25 23:27 UTC); the price lane gets its own daily run instead
 PER_ENTITY_MAX_BYTES = int(os.environ.get("FMP_WALKER_MAX_BYTES", "25000000") or 25_000_000)
@@ -580,6 +591,9 @@ class Walker:
         if d["kind"] in self.skip_kinds:
             return False
         e = self.cat.get(d["id"]) or {}
+        if d.get("every_days") and not self.only and e.get("last_verdict") == "ok" and e.get("last_ok_at"):
+            if (self.today - datetime.fromisoformat(str(e["last_ok_at"])[:10]).date()).days < int(d["every_days"]):
+                return False                                      # a reference list: last read is recent enough
         if e.get("last_verdict", "").startswith("http4") and str(e.get("last_at", ""))[:10] == self.today_s and e.get("last_verdict") != "http429":
             return False                                          # refused today: recorded, try again tomorrow
         return True
@@ -760,6 +774,40 @@ class Walker:
                         return
         st["cursor_month"] = "%04d-%02d" % (cy, cm) if (cy, cm) <= tm else "%04d-%02d" % tm
 
+    def by_date(self, rows, whole_key):
+        """True when a banked history may be extended: one row a date, and read whole within WHOLE_AGAIN_DAYS. A history banked before
+        v1.4.0 counts as read whole on the first day it is looked at, spread over the period by its name."""
+        days = [str(r.get("date") or "")[:10] for r in rows if isinstance(r, dict)]
+        if len(days) != len(rows) or "" in days or len(set(days)) != len(days):
+            return False
+        reads = self.state.setdefault("whole_reads", {})
+        if whole_key not in reads:
+            reads[whole_key] = (self.today - timedelta(days=int(hashlib.sha1(whole_key.encode()).hexdigest(), 16) % WHOLE_AGAIN_DAYS)).isoformat()
+        return (self.today - date.fromisoformat(reads[whole_key])).days < WHOLE_AGAIN_DAYS
+
+    def new_pages(self, d, pe, prev, maxb):
+        """A newest-first paged feed: pages until one is almost entirely banked already, then the banked rows behind them."""
+        sig = lambda r: hashlib.sha1(json.dumps(r, sort_keys=True, default=str).encode()).digest()      # noqa: E731
+        prev = prev if isinstance(prev, list) else []
+        seen, rows, total = {sig(r) for r in prev}, [], 0
+        for page in range(int(d.get("max_pages") or 10)):
+            p = self.params(d, {**pe, "page": page})
+            if d.get("limit"):
+                p["limit"] = d["limit"]
+            v, data, nb = self.fx.get(d["endpoint"], p, maxb)
+            total += nb
+            if v != "ok" or not isinstance(data, list):
+                if page and v == "empty":
+                    break                                         # past the last page
+                return (v, None, total) if not (v == "empty" and prev) else ("ok", prev, total)
+            fresh = [r for r in data if sig(r) not in seen]
+            rows += fresh
+            if seen and len(fresh) < max(1, len(data) // 20):
+                break
+            if d.get("limit") and len(data) < int(d["limit"]) * 0.9:
+                break
+        return "ok", rows + prev, total
+
     def _entity_job(self, d, ent, extra_params=None, period=None):
         """One entity (and optional period) -> fetch + bank.  Returns verdict."""
         pe = {d["entity_param"]: ent} if d.get("entity_param") and not str(d["entity_param"]).startswith("@") else {}
@@ -782,19 +830,25 @@ class Walker:
         # v1.3.0 incremental histories: a banked price history is extended from (its newest date - PRICE_INCREMENT_DAYS),
         # not re-downloaded from 1960 - the plan's bandwidth (150 GB / 30 days) is what the full files burned through
         prev_rows, inc_params = None, dict(self.params(d, pe))
-        if d.get("endpoint", "").startswith("historical-price-eod/") and not period and not d.get("paged"):
+        price = d.get("endpoint", "").startswith("historical-price-eod/")
+        whole_key = (d.get("store_as") or d["id"]) + "/" + key[len(self.root) + len(d.get("store_as") or d["id"]) + 1:-8]
+        if (price or d.get("increment_days")) and not period and not d.get("paged"):
             prev_rows = _j(key)
+            if not price and isinstance(prev_rows, list) and not self.by_date(prev_rows, whole_key):
+                prev_rows = None
             newest = max((str(r.get("date") or "")[:10] for r in prev_rows if isinstance(r, dict)), default="") if isinstance(prev_rows, list) and prev_rows else ""
             if newest and self.split_pending(d, ent):
                 prev_rows = None                                  # one whole read: every row on today's share count
             elif newest:
                 try:
-                    inc_params["from"] = (datetime.strptime(newest, "%Y-%m-%d").date() - timedelta(days=PRICE_INCREMENT_DAYS)).isoformat()
+                    inc_params["from"] = (datetime.strptime(newest, "%Y-%m-%d").date() - timedelta(days=PRICE_INCREMENT_DAYS if price else int(d["increment_days"]))).isoformat()
                 except ValueError:
                     prev_rows = None
             else:
                 prev_rows = None
-        if d.get("paged"):
+        if d.get("paged") and d.get("until_seen"):
+            v, data, nb = self.new_pages(d, pe, _j(key), maxb)
+        elif d.get("paged"):
             v, data, nb, npages = self.fx.pages(d["endpoint"], self.params(d, pe), limit=d.get("limit"), max_pages=int(d.get("max_pages") or 10), max_bytes=maxb)
         else:
             v, data, nb = self.fx.get(d["endpoint"], inc_params, maxb)
@@ -805,6 +859,8 @@ class Walker:
             data = prev_rows
         if v == "ok" and prev_rows is None:
             self.split_read(d, ent)
+            if d.get("increment_days") and not price:
+                self.state.setdefault("whole_reads", {})[whole_key] = self.today_s
         if v == "ok":
             self.bank(d, key, data, {"endpoint": d["endpoint"], "entity": ent, "pulled_at": self.today_s, **{k: str(v2) for k, v2 in (pe.items()) if k not in (d.get("entity_param"),)}})
         elif v == "empty":

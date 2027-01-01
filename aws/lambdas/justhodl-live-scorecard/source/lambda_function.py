@@ -40,6 +40,7 @@ import ls_build as B
 import ls_corrections as C
 import ls_core as K
 import ls_sources as S
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 
 ENGINE = "justhodl-live-scorecard"
 VERSION = "1.2.1"

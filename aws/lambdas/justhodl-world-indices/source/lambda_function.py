@@ -26,6 +26,7 @@ import urllib.request
 
 import wi_core as W
 import wi_universe as U
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 
 ENGINE = "justhodl-world-indices"
 VERSION = "1.0.0"

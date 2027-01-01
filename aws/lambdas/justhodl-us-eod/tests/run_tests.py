@@ -38,6 +38,7 @@ class FakeS3:
 
 sys.modules.setdefault("boto3", types.SimpleNamespace(client=lambda *a, **k: FakeS3()))
 sys.modules["managed_secret"] = types.SimpleNamespace(managed_secret=lambda env, ssm=(): "KEY-NEVER-PRINTED")
+sys.modules["fmp_guard"] = types.SimpleNamespace(install=lambda: None)      # the shared door to FMP has its own tests (tests/deployment/test_fmp_guard.py)
 
 import ue_build as B          # noqa: E402
 import lambda_function as L   # noqa: E402

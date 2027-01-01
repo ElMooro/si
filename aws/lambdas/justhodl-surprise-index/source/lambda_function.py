@@ -30,6 +30,7 @@ import urllib.request
 
 import si_core as S
 import econ_cal as EC
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 
 ENGINE = "justhodl-surprise-index"
 VERSION = "1.2.0"

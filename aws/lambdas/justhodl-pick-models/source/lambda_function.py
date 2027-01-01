@@ -51,6 +51,7 @@ import urllib.request
 import hf_build as B
 import hf_sharadar as SH
 import hf_stock as H
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 
 ENGINE = "justhodl-pick-models"
 VERSION = "1.3.1"

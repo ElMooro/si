@@ -21,6 +21,7 @@ import urllib.parse
 import urllib.request
 
 import cc_core as C
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 
 try:  # the factor book (aws/shared/bank_enrich): trailing-year dividend yields, to tell a special from a regular payment
     import bank_enrich as _book

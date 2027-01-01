@@ -46,6 +46,7 @@ import zipfile
 import rb_core as C
 import rb_universe as U
 import rb_signals as S
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 
 ENGINE = "justhodl-regime-board"
 VERSION = "1.2.0"

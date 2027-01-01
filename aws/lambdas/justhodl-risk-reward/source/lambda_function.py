@@ -48,6 +48,7 @@ import rr_options as O
 import rr_math as M
 import rr_universe as U
 import steady_line as SL
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 
 ENGINE = "justhodl-risk-reward"
 VERSION = "1.1.1"

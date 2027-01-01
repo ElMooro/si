@@ -63,6 +63,7 @@ sys.modules.setdefault("boto3", types.SimpleNamespace(client=lambda *a, **k: FAK
 sys.modules.setdefault("botocore", types.ModuleType("botocore"))
 sys.modules.setdefault("botocore.config", types.SimpleNamespace(Config=lambda **k: None))
 sys.modules["managed_secret"] = types.SimpleNamespace(managed_secret=lambda env, ssm=(): "KEY-NEVER-PRINTED")
+sys.modules["fmp_guard"] = types.SimpleNamespace(install=lambda: None)      # the shared door to FMP has its own tests (tests/deployment/test_fmp_guard.py)
 sys.modules["edgar"] = types.SimpleNamespace(USER_AGENT="the declared client name (a stand-in here)")
 
 import sr_build as B                    # noqa: E402

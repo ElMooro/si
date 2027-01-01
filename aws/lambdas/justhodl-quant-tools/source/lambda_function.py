@@ -63,6 +63,7 @@ import qt_timing as TM
 import qt_universe as U
 from short_rates import monthly_rates
 import steady_line as SL
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 
 ENGINE = "justhodl-quant-tools"
 VERSION = "1.2.6"
