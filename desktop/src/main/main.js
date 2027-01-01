@@ -1096,8 +1096,9 @@ app.whenReady().then(async () => {
     BrowserWindow, session, net, log, userAgent: cleanUserAgent(ses.getUserAgent()),
     libDir: app.isPackaged ? path.join(process.resourcesPath, 'listen') : path.join(ROOT, '..', 'build', 'listen'),
     modelDir: path.join(app.getPath('userData'), 'speech-model'),
-    // his assistant's answer comes first, a low battery is left alone (a video he asked for himself goes on), and the coding practice makes room
-    room: (ear) => (assistantOn() ? 'assistant' : ear && battery.on && battery.level !== null && battery.level < .4 ? 'battery' : ''),
+    // his assistant's answer comes first, a low battery is left alone (a video he asked for himself goes on), a saved video is only
+    // compared with its sound while nobody uses the computer (2027-01-01: "My system is very slow"), and the coding practice makes room
+    room: (ear) => (assistantOn() ? 'assistant' : ear && battery.on && battery.level !== null && battery.level < .4 ? 'battery' : ear && powerMonitor.getSystemIdleTime() < 600 ? 'here' : ''),
     onHeavy: (on) => { if (coding) { if (on) coding.unload(); coding.poke(); } },
     memoryOf: (w) => { try { const p = w.webContents.getOSProcessId(), m = app.getAppMetrics().find((x) => x.pid === p); return m && m.memory ? m.memory.peakWorkingSetSize || m.memory.workingSetSize : 0; } catch (e) { return 0; } },
     // Tests only: a page made by the test answers for YouTube, so a test run never reaches it.

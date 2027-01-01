@@ -450,7 +450,7 @@ export async function brainVideos(request, env, url, { resolveIdentity, storeFor
   if (b.at) {                                                                                  // a key of its own: it is written while other pages write the list
     const a = b.at, num = (x) => (Number.isFinite(x) && x >= 0 ? Math.round(x) : 0);
     if (!ID.test(String(a.id)) || !["fetching", "listening", "waiting"].includes(a.stage)) return say(400, { error: "that is no state" });
-    const w = { id: a.id, stage: a.stage, why: ["memory", "assistant", "battery", "disk", "download", "net", "turn"].includes(a.why) ? a.why : "", heard: num(a.heard), length: num(a.length), got: num(a.got), size: num(a.size), pc: str(a.pc, 12), at: now() };
+    const w = { id: a.id, stage: a.stage, why: ["memory", "assistant", "battery", "here", "disk", "download", "net", "turn"].includes(a.why) ? a.why : "", heard: num(a.heard), length: num(a.length), got: num(a.got), size: num(a.size), pc: str(a.pc, 12), at: now() };
     await env.USER_DATA.put(k.work, JSON.stringify(w));
     return say(200, { ok: true });
   }

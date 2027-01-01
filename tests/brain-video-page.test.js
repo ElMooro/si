@@ -29,7 +29,7 @@ test('the check is told in words: whole or not, how much the second listener hea
 
 test('what the computer is doing about a check, the same on the page and the phone; an old state says nothing', async () => {
   const P = await import('../mobile/ui/src/lib/video.js'), vs = [{ id: 'a', title: 'T' }], w = (o) => ({ id: 'a', at: 1e12, ...o });
-  for (const [o, re] of [[{ stage: 'fetching', got: 1.2e8, size: 6.8e8 }, /120 of 680 MB. Then it checks “T”/], [{ stage: 'listening', heard: 750, length: 2007 }, /comparing “T” with its sound: 12:30 of 33:27/], [{ stage: 'waiting', why: 'memory' }, /too little free memory/], [{ stage: 'waiting', why: 'assistant' }, /assistant is answering first/]]) { const t = V.doing(w(o), vs, 1e12 + 60000); assert.match(t, re); assert.equal(P.doing(w(o), vs, 1e12 + 60000), t); }
+  for (const [o, re] of [[{ stage: 'fetching', got: 1.2e8, size: 6.8e8 }, /120 of 680 MB. Then it checks “T”/], [{ stage: 'listening', heard: 750, length: 2007 }, /comparing “T” with its sound: 12:30 of 33:27/], [{ stage: 'waiting', why: 'here' }, /the computer is in use\. It goes on once nobody has touched it/], [{ stage: 'waiting', why: 'memory' }, /too little free memory/], [{ stage: 'waiting', why: 'assistant' }, /assistant is answering first/]]) { const t = V.doing(w(o), vs, 1e12 + 60000); assert.match(t, re); assert.equal(P.doing(w(o), vs, 1e12 + 60000), t); }
   assert.equal(V.doing(w({ stage: 'listening' }), vs, 1e12 + 26 * 60000), ''); assert.equal(V.doing(null, vs, 1), '');
 });
 

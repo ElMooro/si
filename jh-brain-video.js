@@ -39,7 +39,7 @@
     var v = (videos || []).filter(function (x) { return x.id === w.id; })[0], t = v ? '“' + v.title + '”' : 'your video';
     if (w.stage === 'fetching') return 'Your computer is downloading the better speech model: ' + Math.round(w.got / 1e6) + ' of ' + Math.round(w.size / 1e6) + ' MB. Then it checks ' + t + '.';
     if (w.stage === 'listening') return 'Your computer is comparing ' + t + ' with its sound' + (w.length ? ': ' + clock(w.heard) + ' of ' + clock(w.length) : '') + '.';
-    return t + ' waits to be compared with its sound: ' + ({ memory: 'your computer has too little free memory right now. Closing a few programs helps.', assistant: 'your assistant is answering first.', battery: 'the battery is low.', disk: 'the disk is nearly full. It needs 3 GB of room.', download: 'the download stopped. It tries again by itself.', net: 'the video did not load. It tries again by itself.', turn: 'another video goes first.' }[w.why] || 'it goes on by itself.');
+    return t + ' waits to be compared with its sound: ' + ({ memory: 'your computer has too little free memory right now. Closing a few programs helps.', assistant: 'your assistant is answering first.', battery: 'the battery is low.', here: 'the computer is in use. It goes on once nobody has touched it for ten minutes.', disk: 'the disk is nearly full. It needs 3 GB of room.', download: 'the download stopped. It tries again by itself.', net: 'the video did not load. It tries again by itself.', turn: 'another video goes first.' }[w.why] || 'it goes on by itself.');
   }
   function link(id, ms) { return 'https://www.youtube.com/watch?v=' + id + (ms ? '&t=' + Math.floor(ms / 1000) + 's' : ''); }
   function copyText(doc, times) {
