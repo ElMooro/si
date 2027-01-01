@@ -268,5 +268,64 @@ class Maps(unittest.TestCase):
         self.assertEqual(sum(k[1] for k in f["kinds"]), sum(x["f5"] for x in l))
 
 
+class Markets(unittest.TestCase):
+    """The Markets screen of the phone app (mv_assets, mv_world, mv_credit, mv_inflows)."""
+    def days(self, n, step=lambda i: 0.0, start=100.0):
+        from datetime import date, timedelta
+        d, out, v = date(2025, 1, 1), [], start
+        while len(out) < n:
+            if d.weekday() < 5:
+                v *= 1 + step(len(out))
+                out.append([d.isoformat(), v])
+            d += timedelta(days=1)
+        return out
+
+    def test_the_fall_is_counted_from_the_highest_close(self):
+        import mv_assets as A
+        spx = [tuple(r) for r in self.days(300, lambda i: 0.001 if i < 250 else -0.01 if i < 265 else 0.002)]
+        f = A.fall(spx)
+        self.assertEqual(f["high"][0], spx[249][0])
+        self.assertEqual(f["low"][0], spx[264][0])
+        self.assertTrue(f["on"] and f["low"][2] < -13 and f["now"][2] > f["low"][2] and len(f["worst"]) == 15)
+        up = [(d, 50 + i * 0.1) for i, (d, _) in enumerate(spx)]
+        x = A.during(up, f)
+        self.assertTrue(x["now"] > x["low"] > 0 and x["dip"] == 0 and x["rose"] == x["of"] == 15)
+        self.assertIsNone(A.during(up[260:], f))                                   # did not trade at the high: no figure, not a wrong one
+        self.assertFalse(A.fall([(d, 100 + i) for i, (d, _) in enumerate(spx)])["on"])
+
+    def test_a_currency_is_its_own_value_in_dollars(self):
+        import mv_assets as A
+        self.assertEqual(A.turned("USDJPY", [["2026-01-01", 200.0], ["2026-01-02", 100.0]]), [("2026-01-01", 0.005), ("2026-01-02", 0.01)])
+        self.assertEqual([A.chart(s) for s in ("USDJPY", "EURUSD", "BTCUSD", "GCUSD", "SPY", "TLT")], ["JPYUSD=X", "EURUSD=X", "BTC-USD", "GC=F", "^GSPC", "TLT"])
+
+    def test_years_leave_gaps_out(self):
+        import mv_assets as A
+        self.assertEqual(A.years([["1995-12", 100], ["1996-06", 90], ["1996-12", 110], ["1997-12", 121], ["1998-03", 60.5]]), [1996, [10.0, 10.0, -50.0]])
+        self.assertIsNone(A.years([["2026-12", 1]]))
+        self.assertEqual(A.yearly([("2016-12-30", 100.0), ("2026-12-31", 200.0)], 10), 7.18)
+
+    def test_names_of_the_bond_indexes(self):
+        import mv_credit as K
+        self.assertEqual([K.name(n) for n in ("US Corporate", "BBB US Corporate", "1-3 Year US Corporate", "CCC & Lower US High Yield", "High Yield US EM Liquid Corporate Plus", "AAA-A EM Corporate Plus", "US EM Corporate Plus")], ["US investment grade", "BBB", "1 to 3 years", "CCC and lower", "Junk", "AAA to A", "In dollars"])
+        self.assertEqual(K.line([["2026-10", 1], ["2026-12", 3]]), ["2026-10", [1, None, 3]])
+
+    def test_purchases_filed_one_by_one_are_one(self):
+        import mv_inflows as I
+        x = I.added([{"t": "DAL", "insider": "B", "usd": 10, "txn_date": "2026-12-01"}, {"t": "KO", "insider": "C", "usd": 15, "txn_date": "2026-12-02"}, {"t": "DAL", "insider": "B", "usd": 20, "txn_date": "2026-12-05"}])
+        self.assertEqual([(r["t"], r["usd"], r["txn_date"]) for r in x], [("DAL", 30, "2026-12-05"), ("KO", 15, "2026-12-02")])
+        self.assertEqual(I.who("BERKSHIRE HATHAWAY INC"), "Berkshire Hathaway Inc")
+        self.assertEqual(I.m(12_340_000), 12)
+        self.assertEqual(I.build({})[1], None)
+
+    def test_a_missing_document_leaves_its_part_out(self):
+        import mv_assets as A
+        import mv_credit as K
+        import mv_world as W
+        self.assertIsNone(W.build(None))
+        self.assertEqual(K.build(None), (None, {}))
+        self.assertIsNone(A.hide({}))
+        self.assertIsNone(A.assets({}, {}))
+
+
 if __name__ == "__main__":
     unittest.main()

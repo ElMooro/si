@@ -23,7 +23,7 @@ def test_engine_tests_pass():
 def test_known_hosts_and_pure_parts():
     code = text(SRC, 'source', 'lambda_function.py').split('"""', 2)[2]
     assert set(re.findall(r'https?://([^/"\'{?%]+)', code)) == {'api.fiscaldata.treasury.gov', 'justhodl-data-proxy.raafouis.workers.dev'}
-    for f in ('mv_core.py', 'mv_list.py', 'mv_money.py', 'mv_board.py', 'mv_maps.py'):
+    for f in ('mv_core.py', 'mv_list.py', 'mv_money.py', 'mv_board.py', 'mv_maps.py', 'mv_assets.py', 'mv_world.py', 'mv_credit.py', 'mv_inflows.py'):
         for word in ('urllib', 'boto3', 'os.environ', 'requests', 'random'):
             assert word not in text(SRC, 'source', f), (f, word)
     for word in ('lambda_client', '.invoke(', 'put_events', 'sqs', 'sns', 'anthropic', 'openai', 'log_signal'):
@@ -33,4 +33,4 @@ def test_known_hosts_and_pure_parts():
 def test_once_a_day_and_in_the_manifest():
     sch = json.loads(text(SRC, 'config.json'))['eventbridge_scheduler']
     row = [r for r in json.loads(text('config', 'schedule-manifest.json'))['schedules'] if r['name'] == sch['schedule_name']]
-    assert len(row) == 1 and row[0]['expr'] == sch['cron'] == 'cron(40 23 * * ? *)'
+    assert len(row) == 1 and row[0]['expr'] == sch['cron'] == 'cron(52 23 * * ? *)'

@@ -21,6 +21,7 @@ import { Soon } from './calendar.jsx';
 import { Lead } from './calls.jsx';
 import { NumTile } from './numbers.jsx';
 import { Tile } from './maps.jsx';
+import * as K from './lib/marks.js';
 import { DOC as MAPS, close, first, tiles } from './lib/maps.js';
 import { DOC as BOARD } from './lib/board.js';
 import { Head, Rare, openMoves, useMain } from './moves.jsx';
@@ -54,6 +55,12 @@ function Heat() {
   const [d] = useDoc(MAPS), m = d && d.maps.sectors, go = () => { buzz(); keep('mapKind', 'stocks'); window.__go('maps'); }; if (d && !m) return null;
   return <Sec title="Sectors" more="All heat maps" on={go}>{m ? <><div class="heatg four">{[first(m), ...tiles(m).filter((t) => t.g === 'Sectors')].filter(Boolean).slice(0, 12).map((t) => <Tile key={t.sym} t={t} m={m} span="1D" tiny />)}</div><p class="note" style="padding:10px 4px 0">Close of {close(m.d)}.</p></> : <Skel h={210} />}</Sec>;
 }
+// What holds up while stocks fall and what falls harder (Khalid, 2027-01-01); in calmer times the best and the worst class of the month.
+function Hold() {
+  const [d] = useDoc(K.ASSETS), sp = d && K.spx(d.rows); if (!d || !sp) return null;
+  const on = d.fall && d.fall.on, v = on ? (r) => r.f && r.f.now : (r) => r.r[2], l = K.ranked(d.rows.filter((r) => r.c != null && r !== sp && v(r) != null), v), go = () => { buzz(); keep('mktPane', on ? 'fall' : 'assets'); window.__go('mkt'); }, cell = (r) => <button key={r.s} onClick={go}><span>{r.n}</span><b class={'n ' + tone(v(r))}>{pct(v(r), 1)}</b></button>; if (l.length < 8) return null;
+  return <Sec title={on ? 'Holding up, falling hardest' : 'Best and worst this month'} more="All classes" on={go}><div class="now">{l.slice(0, 3).map(cell)}{l.slice(-3).reverse().map(cell)}</div><p class="note" style="padding:10px 4px 0">{on ? `Since the S&P 500’s high of ${K.dated(d.fall.high[0])}. The index itself: ${pct(v(sp), 1)}.` : `The S&P 500: ${pct(v(sp), 1)}.`}</p></Sec>;
+}
 const LEAD = ['cpi', 'un', 'hy', 'netliq', 'pe', 'a200'], SHORT = { cpi: 'Inflation', un: 'Jobless rate', hy: 'Junk spread', netliq: 'Net liquidity', pe: 'S&P 500 P/E', a200: 'Over 200-day' };
 function Key() {
   const [d] = useDoc(BOARD), l = d ? LEAD.map((k) => d.rows.find((r) => r.id === k)).filter(Boolean) : null, go = () => { buzz(); keep('numPane', 'key'); window.__go('num'); }; if (l && !l.length) return null;
@@ -75,6 +82,7 @@ export function TodayTab({ on, account }) {
     <Sec title="What the system says" more="All calls" on={() => { buzz(); keep('numPane', 'calls'); window.__go('num'); }}><Lead on={on} /></Sec>
     <Now live={live} />
     <Heat />
+    <Hold />
     <Key />
     <div class="sec"><MinuteCard on={on} band={band} /></div>
     {n ? <Sec title="Rare moves" more={n > 2 ? `All ${n}` : ''} on={openMoves}><Rare d={d} most={2} /></Sec> : null}

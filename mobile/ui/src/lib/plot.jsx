@@ -1,9 +1,10 @@
 // One chart for the Money screen: lines, a band or bars over dates, read with a finger. Values are [["2026-12-24", 4.17], ...].
 import { useEffect, useRef, useState } from 'preact/hooks';
 
-const day = (d, long) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', ...(long ? { day: 'numeric', year: 'numeric' } : { year: 'numeric' }) });
+const date = (d, long) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', ...(long ? { day: 'numeric', year: 'numeric' } : { year: 'numeric' }) });
 const T = (d) => Date.parse(d + 'T12:00:00Z');
-export function Plot({ v, h = 190, color = 'var(--blue)', bars, band, mid, say, zero, words, months }) {
+export function Plot({ v, h = 190, color = 'var(--blue)', bars, band, mid, say, zero, words, months, year }) {
+  const day = year ? (d) => d.slice(0, 4) : date;
   const box = useRef(null), [w, setW] = useState(0), [at, setAt] = useState(null), p = (v || []).filter((x) => x[1] != null);
   useEffect(() => { const f = () => box.current && setW(box.current.clientWidth), ro = new ResizeObserver(f); f(); ro.observe(box.current); return () => ro.disconnect(); }, []);
   if (p.length < 2) return <div ref={box} class="plt" style={{ height: h }} />;

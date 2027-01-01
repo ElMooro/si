@@ -115,7 +115,7 @@ def phase(k, name, f):
         k.clear()
 
 
-PARTS = {"first": "today calendar small", "data": "maps numbers news ready", "chart": "chart rough", "": "today calendar maps numbers news ready chart share small rough", "owner": "today calendar maps numbers news ready chart share small rough", "people": "share"}
+PARTS = {"first": "today calendar small", "data": "markets maps numbers news ready", "chart": "chart rough", "": "today calendar markets maps numbers news ready chart share small rough", "owner": "today calendar markets maps numbers news ready chart share small rough", "people": "share"}
 
 
 def owner(b, size=(412, 892), who="owner", parts=PARTS.get(only, only), zone="America/Chicago"):
@@ -123,7 +123,7 @@ def owner(b, size=(412, 892), who="owner", parts=PARTS.get(only, only), zone="Am
     k.shot("welcome", 1.6)
     k.sign_in("owner@example.com")
     price(k)
-    for n, f in (("today", today), ("calendar", calendar), ("maps", maps), ("numbers", numbers), ("news", news), ("ready", ready), ("chart", chart), ("share", share), ("small", small), ("rough", rough)):
+    for n, f in (("today", today), ("calendar", calendar), ("markets", markets), ("maps", maps), ("numbers", numbers), ("news", news), ("ready", ready), ("chart", chart), ("share", share), ("small", small), ("rough", rough)):
         if n in parts.split():
             phase(k, n, f)
     k.tab("Today")
@@ -159,7 +159,7 @@ def clean(k, name, box=".tab.on"):
 def today(k):
     got = price(k)
     check(re.match(r"^\d,\d{3}\.\d\d$", got) is not None, "today: the S&P 500 " + got)
-    check(k.p.locator("nav.bar button").all_inner_texts() == ["Today", "Calendar", "Maps", "Numbers", "News"], "five tabs: " + ", ".join(k.p.locator("nav.bar button").all_inner_texts()))
+    check(k.p.locator("nav.bar button").all_inner_texts() == ["Today", "Calendar", "Markets", "Maps", "Numbers", "News"], "six tabs: " + ", ".join(k.p.locator("nav.bar button").all_inner_texts()))
     k.p.locator(".next.lead").wait_for()
     k.p.locator(".heatg .ht").nth(11).wait_for()
     k.p.locator(".gauge.call").nth(3).wait_for()
@@ -271,6 +271,128 @@ def maps(k):
     k.back()
 
 
+def chip(k, name, row=0):
+    k.p.evaluate("()=>document.querySelector('.tab.on').scrollTo(0,0)")
+    k.p.locator(".tab.on .hs").nth(row).locator(".chip", has_text=re.compile("^" + re.escape(name) + "$")).tap()
+    k.p.wait_for_timeout(350)
+
+
+def first(k, name):
+    """His rule: the S&P 500 stands at the top of every list."""
+    t = k.p.locator(".tab.on .row").first.inner_text().split("\n")[0]
+    check(t == "S&P 500", f"{name}: the S&P 500 first ({t})")
+
+
+def markets(k):
+    """His words, 2027-01-01: "Global stock market performance. All different ice boa metrics to it. All different asset class performance.
+    Asset classes that are holding against dumps. Which are dumping even harder", "institutional data such as inflows and outflows"."""
+    k.tab("Markets")
+    k.p.locator(".tab.on .globe path").first.wait_for()
+    k.p.locator(".tab.on .io").nth(40).wait_for()
+    k.shot("world", 0.9)
+    first(k, "markets: world")
+    n = k.p.locator(".tab.on .io").count()
+    check(n >= 48, f"markets: {n} lines of countries and regions")
+    clean(k, "markets: world")
+    k.p.locator(".tab.on .hs").nth(1).locator(".chip", has_text="Europe").tap()
+    k.tap("In dollars", exact=True)
+    k.shot("world-europe", 0.7)
+    k.p.locator(".tab.on .io").nth(2).tap()
+    k.p.locator(".sheet .spans").first.wait_for()
+    k.shot("country", 0.8)
+    clean(k, "markets: a country", ".sheet")
+    scrolled(k, "country-2", 800, 0.5, ".sheet .scroll")
+    k.back()
+    k.p.locator(".tab.on .hs").nth(1).locator(".chip", has_text="Everywhere").tap()
+    k.tap("In its own money", exact=True)
+    chip(k, "Asset classes")
+    k.p.locator(".tab.on .io").nth(15).wait_for()
+    k.shot("assets", 0.8)
+    first(k, "markets: assets")
+    clean(k, "markets: assets")
+    scrolled(k, "assets-years", 1500, 0.6)
+    k.tap("10Y", exact=True)
+    k.shot("assets-10y", 0.6)
+    k.tap("1M", exact=True)
+    chip(k, "Bonds", 1)
+    k.shot("assets-bonds", 0.6)
+    k.p.locator(".tab.on .io").nth(1).tap()
+    k.p.locator(".sheet .plt svg").first.wait_for()
+    k.shot("asset", 0.8)
+    clean(k, "markets: an asset", ".sheet")
+    k.back()
+    chip(k, "One of each", 1)
+    chip(k, "In a fall")
+    k.p.locator(".tab.on .io").nth(12).wait_for()
+    k.shot("fall", 0.9)
+    for i, y in enumerate((620, 1240)):
+        scrolled(k, f"fall-{i + 2}", y, 0.5)
+    first(k, "markets: the fall")
+    clean(k, "markets: the fall")
+    t = k.p.locator(".tab.on").inner_text()
+    check("Up while stocks fell" in t and "Falling harder than the S&P 500" in t, "markets: what holds up and what falls harder stand apart")
+    k.p.get_by_text("Hit hardest", exact=True).scroll_into_view_if_needed()
+    k.shot("fall-names", 0.6)
+    k.p.evaluate("()=>document.querySelector('.tab.on').scrollTo(0,0)")
+    k.tap("Worst days", exact=True)
+    k.shot("fall-worst", 0.7)
+    clean(k, "markets: the worst days")
+    k.tap("Past falls", exact=True)
+    k.p.locator(".tab.on .held").nth(10).wait_for()
+    k.shot("fall-past", 0.7)
+    k.p.locator(".tab.on .chip", has_text="Covid").tap()
+    k.shot("fall-covid", 0.7)
+    first(k, "markets: Covid")
+    clean(k, "markets: past falls")
+    k.p.evaluate("()=>document.querySelector('.tab.on').scrollTo(0,0)")
+    k.tap("This fall", exact=True)
+    chip(k, "Money in and out")
+    k.p.locator(".tab.on .io").nth(12).wait_for()
+    k.shot("flows", 0.8)
+    scrolled(k, "flows-2", 760, 0.5)
+    scrolled(k, "flows-3", 1900, 0.5)
+    clean(k, "markets: funds")
+    for name, sel in (("Big managers", ".io"), ("Insiders", ".row"), ("Cash", ".io"), ("From abroad", ".io"), ("Futures traders", ".nr"), ("Borrowed money", ".plt")):
+        chip(k, name, 1)
+        k.p.locator(".tab.on " + sel).first.wait_for()
+        k.shot("flows-" + name.split()[-1].lower(), 0.8)
+        scrolled(k, "flows-" + name.split()[-1].lower() + "-2", 760, 0.5)
+        clean(k, "markets: " + name)
+        if name == "Big managers":
+            k.p.locator(".tab.on .row", has_text="Berkshire").first.scroll_into_view_if_needed()
+            k.p.locator(".tab.on .row", has_text="Berkshire").first.tap()
+            k.p.locator(".sheet .row").nth(5).wait_for()
+            k.shot("manager", 0.7)
+            clean(k, "markets: one manager", ".sheet")
+            k.back()
+    chip(k, "Funds", 1)
+    chip(k, "ICE BofA bonds")
+    k.p.locator(".tab.on .nr").nth(8).wait_for()
+    k.shot("credit", 0.8)
+    clean(k, "markets: ICE BofA")
+    n = 0
+    for g in k.p.locator(".tab.on .hs").nth(1).locator(".chip").all_inner_texts():
+        chip(k, g, 1)
+        n += k.p.locator(".tab.on button.nr").count()
+    check(n == 53, f"markets: {n} ICE BofA indexes and gaps")
+    chip(k, "US and euro", 1)
+    for m in ("Yield", "To worst", "Return"):
+        k.tap(m, exact=True)
+        k.shot("credit-" + m.split()[-1].lower(), 0.6)
+        clean(k, "markets: ICE BofA " + m)
+    first(k, "markets: bond returns")
+    k.tap("Spread", exact=True)
+    k.p.locator(".tab.on button.nr", has_text="US junk bonds").tap()
+    k.p.locator(".sheet .plt svg").wait_for()
+    k.shot("index", 0.8)
+    for m in ("Change on a year", "Yield", "Return"):
+        k.p.locator(".sheet .seg button", has_text=re.compile("^" + m + "$")).first.tap()
+        k.p.locator(".sheet .plt svg").wait_for()
+        k.shot("index-" + m.split()[-1].lower(), 0.6)
+        clean(k, "markets: one index, " + m, ".sheet")
+    k.back()
+
+
 def numbers(k):
     k.tab("Numbers")
     k.p.locator(".tab.on .gauge.call").nth(9).wait_for()
@@ -311,11 +433,6 @@ def numbers(k):
         k.shot(f"number-{i}-year", 0.6)
         clean(k, "numbers: " + k.p.locator(".sheet h1").inner_text().split("\n")[0], ".sheet")
         k.back()
-    k.p.locator(".tab.on .chip", has_text="Money in and out").tap()
-    k.p.locator(".tab.on .io").nth(8).wait_for()
-    k.shot("flows", 0.8)
-    scrolled(k, "flows-2", 900)
-    clean(k, "numbers: money in and out")
     k.p.locator(".tab.on .hs .chip", has_text="Auctions").tap()
     k.p.locator(".sale").first.wait_for()
     k.shot("auctions", 0.9)

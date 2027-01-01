@@ -1,5 +1,5 @@
-// JustHodl on the phone: five tabs of data (Khalid, 2026-12-25: "about displaying data and moves more than tools"; 2026-12-31: the
-// calendar, heat maps and key numbers) and whatever is open on top of them. The chart is a screen of its own behind them: every market in the app opens it, back returns.
+// JustHodl on the phone: six tabs of data (Khalid, 2026-12-25: "about displaying data and moves more than tools"; 2026-12-31: the
+// calendar, heat maps and key numbers; 2027-01-01: world markets, asset classes, money in and out, the bond indexes) and whatever is open on top of them. The chart is a screen of its own behind them: every market in the app opens it, back returns.
 import { Component, render } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import './style.css';
@@ -15,6 +15,7 @@ import { again, start } from './lib/renew.js';
 import { TodayTab, openVideos } from './today.jsx';
 import { shared, start as readVideos } from './lib/reader.js';
 import { MapsTab } from './maps.jsx';
+import { MarketsTab } from './markets.jsx';
 import { NumbersTab } from './numbers.jsx';
 import { NewsTab } from './news.jsx';
 import { ShareTab } from './share.jsx';
@@ -23,8 +24,8 @@ import { ChartTab, onTab, openChart, symbol } from './chart.jsx';
 import { useComputer } from './computer.jsx';
 import { You, YouTab, Welcome, saveAlerts, alertsList, checkAlerts } from './you.jsx';
 
-const TABS = [['today', 'moves', 'Today', TodayTab], ['cal', 'cal', 'Calendar', CalendarTab], ['maps', 'heat', 'Maps', MapsTab], ['num', 'num', 'Numbers', NumbersTab], ['news', 'news', 'News', NewsTab], ['share', 'share', 'Share', ShareTab], ['chart', 'chart', 'Chart', ChartTab], ['you', 'you', 'You', YouTab]];
-const MINE = ['today', 'cal', 'maps', 'num', 'news'], THEIRS = ['share', 'chart', 'you'];   // the buttons of the owner, of a member
+const TABS = [['today', 'moves', 'Today', TodayTab], ['cal', 'cal', 'Calendar', CalendarTab], ['mkt', 'globe', 'Markets', MarketsTab], ['maps', 'heat', 'Maps', MapsTab], ['num', 'num', 'Numbers', NumbersTab], ['news', 'news', 'News', NewsTab], ['share', 'share', 'Share', ShareTab], ['chart', 'chart', 'Chart', ChartTab], ['you', 'you', 'You', YouTab]];
+const MINE = ['today', 'cal', 'mkt', 'maps', 'num', 'news'], THEIRS = ['share', 'chart', 'you'];   // the buttons of the owner, of a member
 const BEHIND = ['chart', 'share'];                                                          // screens without a button of their own for the owner
 const OLD = { moves: 'today', more: 'today', tools: 'today', feed: 'share', money: 'num' };  // names a notice or an older link may still use
 const PANE = { chart: ' fixed', cal: ' pane' };

@@ -84,12 +84,19 @@ check(await p.evaluate(() => document.querySelector('.next.lead').getBoundingCli
 await p.evaluate(() => document.querySelector('.tab.on').scrollTo(0, 700)); await wait(1200); shot('today-2'); await p.evaluate(() => document.querySelector('.tab.on').scrollTo(0, 1400)); await wait(1200); shot('today-3'); await p.evaluate(() => document.querySelector('.tab.on').scrollTo(0, 0));
 // The chart and the feed are reached from inside the five tabs.
 check(await p.evaluate(() => [...document.querySelectorAll('.gauge.call .bar')].length >= 3 && [...document.querySelectorAll('.gauge.call .bar')].every((x) => x.offsetWidth > 100)), 'the calls show their bars');
-const tab = (t) => p.evaluate((x) => (x === 'Chart' || x === 'Feed' ? window.__go(x.toLowerCase()) : window.__go({ Calendar: 'cal', Numbers: 'num' }[x] || x.toLowerCase())), t);
+const tab = (t) => p.evaluate((x) => (x === 'Chart' || x === 'Feed' ? window.__go(x.toLowerCase()) : window.__go({ Calendar: 'cal', Numbers: 'num', Markets: 'mkt' }[x] || x.toLowerCase())), t);
 await tab('Calendar'); await until(() => p.evaluate(() => document.querySelectorAll('.rel').length > 5), 25000, 'the calendar'); await wait(1200); shot('calendar');
 check(await p.evaluate(() => /7:30 AM/.test(document.querySelector('.scroller').innerText)), 'the calendar speaks Chicago time');
 await p.evaluate(() => document.querySelector('.rel').click()); await wait(3500); shot('release');
 back(); await wait(900);
 check(await p.evaluate(() => !document.querySelector('.sheet') && document.querySelector('nav.bar .on').innerText.trim() === 'Calendar'), 'back closes the release and stays on the calendar');
+const chip = (x, n = 0) => p.evaluate(([t, i]) => { document.querySelector('.tab.on').scrollTo(0, 0); [...document.querySelectorAll('.tab.on .hs')[i].querySelectorAll('.chip')].find((c) => c.innerText === t).click(); }, [x, n]);
+await tab('Markets'); await until(() => p.evaluate(() => document.querySelectorAll('.tab.on .io').length > 40), 25000, 'the world markets'); await wait(1500); shot('world');
+await chip('Asset classes'); await until(() => p.evaluate(() => document.querySelectorAll('.tab.on .io').length > 15), 20000, 'the asset classes'); await wait(1200); shot('assets');
+await chip('In a fall'); await until(() => p.evaluate(() => document.querySelectorAll('.tab.on .io').length > 12), 20000, 'the fall'); await wait(1200); shot('fall'); await p.evaluate(() => document.querySelector('.tab.on').scrollTo(0, 640)); await wait(900); shot('fall-2');
+await chip('Money in and out'); await until(() => p.evaluate(() => document.querySelectorAll('.tab.on .io').length > 12), 20000, 'money in and out'); await wait(1200); shot('flows'); await chip('Big managers', 1); await wait(2500); shot('flows-managers'); await chip('Insiders', 1); await wait(1500); shot('flows-insiders'); await chip('Futures traders', 1); await wait(1200); shot('flows-futures'); await chip('Funds', 1);
+await chip('ICE BofA bonds'); await until(() => p.evaluate(() => document.querySelectorAll('.tab.on .nr').length > 8), 20000, 'the bond indexes'); await wait(1200); shot('credit');
+await p.evaluate(() => document.querySelectorAll('.tab.on button.nr')[5].click()); await until(() => p.evaluate(() => !!document.querySelector('.sheet .plt svg')), 20000, 'one bond index'); await wait(1200); shot('index'); back(); await wait(800);
 await tab('Maps'); await until(() => p.evaluate(() => !!document.querySelector('.tab.on canvas')), 25000, 'the heat map'); await wait(1500); shot('maps');
 await p.evaluate(() => [...document.querySelectorAll('.tab.on .chip')].find((c) => c.innerText === 'All markets').click()); await wait(900); shot('maps-all');
 await tab('Numbers'); await until(() => p.evaluate(() => document.querySelectorAll('.tab.on .gauge.call').length === 10), 25000, 'the daily calls'); await wait(1200); shot('numbers');
@@ -164,7 +171,7 @@ check(top().includes('.Main'), 'the way back from the sign-in reaches the app');
 sh('settings put system font_scale 1.3'); await wait(1500); sh(`am force-stop ${APP}`); await wait(800); start(); await wait(6000); p = await page();
 await until(() => p.evaluate(() => /^\d,\d{3}\./.test((document.querySelector('.hero .v') || {}).innerText || '')), 45000, 'Today in large words');
 const cut = () => p.evaluate(() => { const o = []; for (const e of document.querySelectorAll('.tab.on *, nav.bar *')) { const r = e.getBoundingClientRect(); if (r.width && r.right > innerWidth + 2 && !e.closest('.hs,.strip,.pens,svg,canvas,.lw')) o.push(e.className + ' ' + Math.round(r.right)); } for (const e of document.querySelectorAll('.tab.on button b, nav.bar span, .rng button, .pills button, .kit span, .fig b')) if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).textOverflow !== 'ellipsis' && getComputedStyle(e).display !== 'inline') o.push('cut: ' + e.innerText.slice(0, 20)); return o.slice(0, 6); });
-for (const t of ['Today', 'Calendar', 'Maps', 'Numbers', 'Money', 'News', 'Share', 'Chart']) { await tab(t); await wait(t === 'Chart' ? 5000 : 2500); shot('large-' + t.toLowerCase()); const c = await cut(); check(!c.length, `large words: ${t} fits ${c.join(' | ')}`); }
+for (const t of ['Today', 'Calendar', 'Markets', 'Maps', 'Numbers', 'Money', 'News', 'Share', 'Chart']) { await tab(t); await wait(t === 'Chart' ? 5000 : 2500); shot('large-' + t.toLowerCase()); const c = await cut(); check(!c.length, `large words: ${t} fits ${c.join(' | ')}`); }
 sh('settings put system font_scale 1.0'); await wait(1500); sh(`am force-stop ${APP}`); await wait(800); start(); await wait(6000); p = await page();
 
 // 5c. a page of YouTube behind the screens (Khalid, 2026-12-28: "Yes add it to my phone"): made-up pages stand in for it, nothing here opens YouTube
