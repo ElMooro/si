@@ -53,6 +53,7 @@ function Doors({ on, band }) {
     <button aria-label="Pictures" onClick={() => { buzz(); window.__open('maps', { mapKind: 'pics' }); }}><i><Icon n="heat" style="color:#5fd6c3" /></i><span>Pictures</span></button>
     <MinuteDoor on={on} band={band} />
     {me.value && !owns() ? null : <button aria-label="Trading journal" onClick={() => (me.value ? openJournal() : signInFirst(() => owns() && openJournal()))}><i><Icon n="pen" style="color:#ffb13d" /></i><span>Journal</span></button>}
+ <button aria-label="Money markets" onClick={goFed('cash')}><i><Icon n="cash" style="color:var(--up)" /></i><span>Money</span></button>
     <button aria-label="Fed lending" onClick={goFed('lend')}><i><Icon n="lend" style="color:#4db6ff" /></i><span>Fed lending</span></button>
     <button aria-label="Repo market" onClick={goFed('repo')}><i><Icon n="repo" style="color:#b69cff" /></i><span>Repo</span></button>
     <button aria-label="Fed buying" onClick={goFed('buy')}><i><Icon n="bank" style="color:var(--up)" /></i><span>Fed buying</span></button>

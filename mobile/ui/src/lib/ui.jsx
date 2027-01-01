@@ -4,6 +4,7 @@ import { signal, useSignal } from './store.js';
 import { buzz, on } from './native.js';
 
 const I = {
+  cash: '<rect x="3" y="6.500" width="18" height="11" rx="2"/><circle cx="12" cy="12" r="2.500"/><path d="M6.500 12h.01M17.500 12h.01"/>',
   hot: '<path d="M12 3.5c.6 3.2 5.500 5 5.500 10.200a5.500 5.500 0 0 1-11 0c0-2.200 1.100-3.600 2.300-4.700.2 1.400.8 2.200 1.600 2.600C10.200 8.600 10.800 5.600 12 3.500z"/>',
   moves: '<path d="M3 12.5h4l2.5-7 4.5 13 2.5-6H21"/>', money: '<path d="M4 9.500L12 4.500l8 5M5.5 9.500h13M7 12.500v4.500M12 12.500v4.500M17 12.500v4.500M4.500 20h15"/>',
   num: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5.500"/><circle cx="12" cy="17" r="1.300"/><path d="M4 20.500h16"/>',
