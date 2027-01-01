@@ -8,7 +8,9 @@ sys.path[:0] = [R + "/scripts/explosive", R + "/aws/lambdas/justhodl-explosive/s
 ROOT = "khalid-tape-bank/v1/"
 HZ = (21, 63, 126)
 def raw(k):
-    import bank; return bank.raw(k)
+    p = "/tmp/labc/" + k.replace("/", "_")
+    if os.path.exists(p): return open(p, "rb").read()
+    import bank; b = bank.raw(k); os.makedirs("/tmp/labc", exist_ok=True); q = p + str(os.getpid()); open(q, "wb").write(b); os.replace(q, p); return b
 def meta():
     return json.loads(raw(ROOT + "meta.json"))
 def who():

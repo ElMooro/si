@@ -90,7 +90,10 @@ def finish(a):
             for x in RD:
                 o_ = np.nonzero((traded[1:] >= x) & (np.maximum.accumulate(traded)[:-1] < x))[0]
                 if len(o_) and len(d) > 300 and o_[0] > 250: RD[x][t] = [int(d[o_[0] + 1])]
-        if len(d) < 300 or np.percentile(dl, 85) < 3e6:
+        if len(d) < 300:
+            continue
+        av = np.convolve(dl, np.ones(63) / 63)[62:len(dl)]                    # Jan 1, second pass: kept when it was ever traded enough on a day, by that day's own floor (the first bank picked names by their whole life, which looks ahead)
+        if (av >= np.array([5e6 * 1.06 ** (int(days[q][:4]) - 2026) for q in d[62:]])).sum() < 20:
             continue
         c = one_share_count(d, was, traded, seam, splits.get(t, ()), days)
         o, hi, lo = o * (c / was), hi * (c / was), lo * (c / was)
