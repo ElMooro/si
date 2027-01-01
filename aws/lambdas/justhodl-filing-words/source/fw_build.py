@@ -212,6 +212,6 @@ def build(counts, extra, shiller, closes, today):
     read = ("%d of %d warning words are used at least %d%% more than a year ago%s. %s" % (
         len(rising), sum(1 for r in rows if r["kind"] == "warn"), int(RISE),
         (" (" + ", ".join(r["name"].lower() for r in sorted(rising, key=lambda r: -r["yoy"])[:4]) + ")") if rising else "",
-        ("Held up as a signal in both periods: " + ", ".join(held) + ".") if held else "No word's rise held up as a signal for the S&P 500 in both periods."))
+        ("Held up as a signal in both periods: " + ", ".join(held) + ". With %d words tried, one or two would pass by luck alone, so read them as leads." % len(rows)) if held else "No word's rise held up as a signal for the S&P 500 in both periods."))
     return {"read": read, "through": end, "months": ms, "base": [base.get(m) for m in ms], "series": series, "spx": spx_m, "rows": rows,
             "groups": GROUPS, "rule": {"rise": RISE, "fall": FALL, "split": SPLIT, "first": FIRST}}

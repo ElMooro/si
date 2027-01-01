@@ -29,7 +29,7 @@ import fw_build as B
 from edgar import USER_AGENT
 
 ENGINE = "justhodl-filing-words"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/filing-words.json"
 STATE = "data/filing-words/_state.json"
