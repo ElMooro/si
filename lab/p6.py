@@ -10,10 +10,9 @@ size=[0]
 def one(t):
     v=D_.get(t) or D_.get(t.replace(".","-")); 
     if not v: return t,None
-    L=v.get("list") if isinstance(v,dict) else v
+    L=v["l"]
     try:
-        x=sorted([y for y in L if isinstance(y,(list,dict))],key=lambda y:str(y.get("date") if isinstance(y,dict) else [z for z in y if isinstance(z,str)][0]))[-1]
-        y,q=(x["fiscalYear"],x["quarter"]) if isinstance(x,dict) else [z for z in x if isinstance(z,int)][:2]
+        y,q,_=max(L,key=lambda x:x[2])
         r=urllib.request.Request("https://financialmodelingprep.com/stable/earning-call-transcript?symbol=%s&year=%s&quarter=%s&apikey=%s"%(t,y,q,key),headers={"Accept-Encoding":"gzip"})
         d=urllib.request.urlopen(r,timeout=40).read(); size[0]+=len(d); d=json.loads(gzip.decompress(d) if d[:2]==b"\x1f\x8b" else d)[0]
         s=re.split(r"(?<=[.?!])\s+",d["content"]); hit=[(i,z) for i,z in enumerate(s) if W.search(z) and N.search(z)]
