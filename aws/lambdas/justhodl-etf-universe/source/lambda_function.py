@@ -519,7 +519,7 @@ def run(event, context):
         return {"ok": False, "reason": res["error"], "notes": log}
     writes = dict(res["blobs"])
     fcols = ["t", "name", "issuer", "cls", "cat", "focus", "region", "lev", "active", "aum", "nav", "shares", "as_of", "src", "current", "w1", "w5", "w20", "w60", "p5", "p20", "run", "days",
-             "n_hold", "inception", "fee", "note"]
+             "n_hold", "inception", "fee", "note", "w126", "w252"]                # the six-month and one-year flows for the fund screener (2027-01-01)
     scols = ["t", "n", "sec", "ind", "etf", "funds", "sh", "val", "out", "lt1", "lt5", "lt20", "lt5_bp", "cap"]
     writes[FUNDS_KEY] = pack({"schema": "etf-universe-funds.v1", "generated_at": generated, "as_of": res["market_day"],
                                         **columnar(sorted(res["funds"], key=lambda f: -(f["aum"] or 0)), fcols)})
