@@ -271,6 +271,7 @@
     folio: "jh-portfolio-mix" /* Khalid 2026-12-22: his own portfolios (portfolio-engine.html), private to his account */,
     shares: "jh-my-shares" /* Khalid 2026-12-28: the shares he holds (jh-my-shares.js, portfolio-engine.html), private to his account */,
     xdesk: "jh_xdesk" /* Khalid 2026-12-24: the X accounts, lists and searches he picked (x-desk.html), private to his account */,
+    fundscreens: "jh-fund-screens", indscreens: "jh-indicator-screens" /* 2027-01-01: the screens he saved (fund-screener.html, indicator-screener.html) */,
     compare: "jh-compare-graphs" /* Khalid 2027-01-01: the comparisons he saved (compare-graphs.html), private to his account */,
     xposts: "jh_xposts" /* Khalid 2026-12-31: the posts he sent to X, to come back to their replies, private to his account */ };
   function getExtras(){

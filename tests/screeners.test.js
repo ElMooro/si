@@ -22,3 +22,10 @@ test('indicators: who passes on the last bar, over packed bars of different leng
   const up = pack((i) => 50 + i), dn = pack((i) => 200 - i), P = [{ set: 'x', days: Array.from({ length: n }, (_, i) => 'd' + String(i).padStart(3, '0')), names: { SPY: ['S', null, null], UP: ['Up', 'T', 2], DN: ['Dn', 'T', 1], YOUNG: ['Y', 'T', 3] }, bars: { SPY: pack(() => 100), UP: up, DN: dn, YOUNG: tail(up, 80) } }];
   const c = [{ a: { k: 'px', p: [], o: 'c' }, op: 'gt', b: { k: 'ma', p: [20, 'sma'], o: 'x' } }], r = I.run(P, c, false, null, 20, 20); assert.deepStrictEqual(r.hit.map((x) => x.t).sort(), ['UP', 'YOUNG']); assert.strictEqual(r.n, 3); assert.strictEqual(r.past.n, 2); assert.strictEqual(r.past.win, 100); assert.ok(r.past.over > 0); assert.deepStrictEqual(I.run(P, c, false, (t) => t === 'DN', 20, 20).hit, []);
 });
+
+test('the screens he saves follow his account', () => {
+  const fs = require('node:fs'), path = require('node:path'), read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), nav = read('jh-nav-drawer.js');
+  for (const [k, key, file] of [['fundscreens', 'jh-fund-screens', 'jh-fund-screener.js'], ['indscreens', 'jh-indicator-screens', 'jh-ind-screener.js']]) {
+    assert.ok(nav.includes(`${k}: "${key}"`)); const src = read(file); assert.ok(src.includes(`KEY = '${key}'`)); assert.match(src, /ts: Date\.now\(\), list:/); assert.match(src, /__jhUserSync\.push/);
+  }
+});
