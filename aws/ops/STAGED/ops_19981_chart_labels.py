@@ -60,7 +60,7 @@ EDGE = """() => { const out = [], L = window.JHLabels, seen = new Set(); const p
     [...scope.querySelectorAll('*')].forEach(e => { if (e.closest('style,script') || ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return; const q = e.getBoundingClientRect(), c = getComputedStyle(e); if (!q.width || c.visibility === 'hidden' || c.display === 'none' || +c.opacity < .05) return;
       if (q.right > x0 && q.left < x1 - 2 && q.bottom > b.top + 2 && q.top < b.bottom - 2) words.push((e.id || e.className && e.className.baseVal || e.className || e.tagName) + ': ' + e.textContent.trim().slice(0, 40)); });
     const key = (id === 'price' ? document.querySelector('#chart-readouts .jhkey') : h.closest('.osc').querySelector('.jhkey')), k = key && key.getBoundingClientRect();
-    out.push({id, names, inLib, words: words.slice(0, 6), key: key ? key.innerText.replace(/\\s+/g, ' ').slice(0, 200) : '', above: k && id !== 'price' ? k.bottom <= b.top + 1 : null, plot: Math.round(b.height)}); });
+    out.push({id, cut: key && innerWidth > 760 ? key.scrollWidth > key.clientWidth + 1 : false, names, inLib, words: words.slice(0, 6), key: key ? key.innerText.replace(/\\s+/g, ' ').slice(0, 200) : '', above: k && id !== 'price' ? k.bottom <= b.top + 1 : null, plot: Math.round(b.height)}); });
   return out; }"""
 
 with report("ops_19981_chart_labels") as r:
@@ -140,9 +140,18 @@ with report("ops_19981_chart_labels") as r:
                     shot("top" + ("-yoy" if mode else ""))
                     shot("xrgm" + ("-yoy" if mode else ""), ".osc[data-oid='xrgm']")
                     if new:
-                        bad = [q["id"] for q in e if q["names"] is None or q["inLib"] or (q["above"] is False)]
+                        bad = [q["id"] for q in e if q["names"] is None or q["inLib"] or (q["above"] is False) or q["cut"]]
                         check(not bad, "%s %s: no name is left inside a plot %s" % (name, mode or "plain", bad))
                         check("growth score" in " ".join(q["key"] for q in e), "%s %s: the key names the lines above the plot" % (name, mode or "plain"))
+                if name.startswith("laptop"):
+                    page.evaluate("() => localStorage.setItem('jh-ind-yoy', '{}')")
+                    page.evaluate(ONLY, [])
+                    for k, on in (("pats", ["pats", "pat"]), ("levels", ["resarea", "sweep", "eqh", "oblock"]), ("ranges", ["xrng", "sr", "fvg"])):
+                        page.evaluate("(on) => { INDS.forEach(x => { x.on = on.includes(x.id) ? 1 : 0; }); window.paint(window.lastBars); }", on)
+                        page.wait_for_timeout(2500)
+                        r.log("%s %s: %s" % (name, k, json.dumps(page.evaluate(EDGE)[0]["words"], ensure_ascii=False)[:900]))
+                        shot("ov-" + k)
+                    page.evaluate("() => { INDS.forEach(x => { x.on = 0; }); window.paint(window.lastBars); }")
                 if new and name in ("desktop", "phone-390"):
                     page.evaluate("() => localStorage.setItem('jh-ind-yoy', '{}')")
                     ids = page.evaluate("() => OSC.filter(o => o.externalPane !== true).map(o => o.id)")
