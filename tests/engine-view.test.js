@@ -49,7 +49,8 @@ test('each chart form draws real numbers and offers them as a table', () => {
     water: { type: 'water', legs: [{ n: 'Up', v: 5 }, { n: 'Down', v: -2 }] },
     split: { type: 'split', parts: [{ n: 'A', v: 3 }, { n: 'B', v: 7 }] },
     cols: { type: 'cols', cats: ['2026-01', '2026-02'], series: [{ n: 'In', v: [3, 1] }, { n: 'Out', v: [-1, -2] }] },
-    funnel: { type: 'funnel', steps: [{ n: 'All', v: 500 }, { n: 'Pass', v: 12 }] }
+    funnel: { type: 'funnel', steps: [{ n: 'All', v: 500 }, { n: 'Pass', v: 12 }] },
+    map: { type: 'map', label: 'X', f: E.F.pct(0), mid: 0, span: 5, geo: { w: 200, h: 100, paths: { USA: 'M10,10 80,10 80,60 10,60Z', FRA: 'M100,20 150,20 150,60 100,60Z' } }, codes: { i2: { US: 'USA', FR: 'FRA' }, nm: { france: 'FRA' }, names: { USA: 'United States', FRA: 'France' }, dot: {} }, rows: [{ id: 'US', n: 'United States', v: 2 }, { n: 'France', v: -3 }] }
   };
   assert.deepEqual(Object.keys(S).sort(), Object.keys(E.D).sort());
   for (const [k, sp] of Object.entries(S)) {

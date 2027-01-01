@@ -221,7 +221,7 @@ function renderBreaks(){
     <div class="section-header"><h3>⚠ Correlation breaks</h3><span class="sub">${breaks.length} alerts</span></div>
     <div class="section-body"><div class="breaks">
       ${breaks.map(b=>`<div class="break-card">
-        <strong>${b.pair||b.symbol||"?"}</strong>: ${b.message||b.description||JSON.stringify(b)}
+        <strong>${Array.isArray(b.pair)?b.pair.join(" and "):b.pair||b.symbol||"?"}</strong>: ${b.message||b.description||(b.c30d!=null&&b.c90d!=null?`${Math.abs(b.c30d)<0.2?"barely linked":b.c30d>0?"moving together":"moving opposite ways"} over 30 days (${b.c30d.toFixed(2)}), ${b.c90d.toFixed(2)} over 90`:b.interpretation||"")}
       </div>`).join("")}
     </div></div>
   </div>`;

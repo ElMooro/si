@@ -55,3 +55,9 @@ test('the page, the GO commands and the twice-a-month build are wired', () => {
   assert.match(WF, /cron: '17 6 1,15 \* \*'/);
   assert.match(WF, /scripts\/market_hours\/build\.py --upload/);
 });
+
+test('over a holiday the strip looks as many days ahead as it takes until half of the exchanges trade', () => {
+  const t = Date.UTC(2027, 0, 1, 12), day = 864e5, at = (d) => ['x', t + d * day, t + d * day + 6 * 36e5, null, null, 0], doc = (a) => ({ exchanges: a.map((d, i) => ({ code: 'X' + i, name: 'X', city: 'C' + i, tz: 'UTC', sessions: [at(d)] })) });
+  assert.equal(M.ahead(doc([0.2, 0.5, 3]), t), 1); assert.equal(M.ahead(doc([0.5, 2.2, 2.9]), t), 3); assert.equal(M.ahead(doc([9, 9]), t), 5);
+  const s = M.stripSvg(doc([2.2, 2.9]), t, 1000); assert.equal((s.match(/data-mh-bar/g) || []).length, 2); assert.match(s, />\+72h</);
+});

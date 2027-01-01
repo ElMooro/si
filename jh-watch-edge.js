@@ -1,4 +1,4 @@
-/* jh-watch-edge.js 2.4.0 (2026-12-27) jh-reskin-skip - on an engine's own page: what his watchlists say about the same subject.
+/* jh-watch-edge.js 2.5.0 (2027-01-01) jh-reskin-skip - on an engine's own page: what his watchlists say about the same subject.
  * Khalid, 2026-12-26: "make sure you implement those finding into all my different engines where needed to enehance them"; 21:02 UTC: "enrich all
  * my different engines from there. I have spent years in these watchlists so i trust them a lot".
  * topics.json (scripts/watch_barometers/topics.py) holds one reading for each subject, made of all his lists about it, with what followed
@@ -7,6 +7,8 @@
  * smarter") plug/<page>.json (plug.py) puts the reading without his lists and with them side by side, with the test and the lists that did it;
  * where they made an engine's own warning better they are in its score. Since 2.4.0 (his "your interpretation
  * should be much much much deeper") the reason behind the reading, what usually breaks next and what speaks against it (depth.py) stand with it.
+ * Since 2.5.0 (Khalid, 2027-01-01: "add through out my system all the visuals that would improve its different engines and pages") one line stands
+ * under the title and the whole panel right after the engine's own first picture, so a page opens on what its engine says; nothing was taken out.
  * jh-nav-drawer.js loads this file on the pages topics.py names. */
 (function (root) {
   "use strict";
@@ -163,7 +165,7 @@
     return "<section class='jh-we' id='jh-we' data-jh-chrome='1' style='margin:14px 0;padding:14px 18px;border:1px solid rgba(127,140,165,.28);border-left:3px solid " + color(T[first]) + ";border-radius:10px;background:#0f1218;font:14px/1.5 Inter,system-ui,sans-serif;color:#e8ebf1;text-align:left'><div style='font-size:12px;color:#a7adba;margin-bottom:6px'>What your watchlists say here <span style='color:" + GREY + "'>· " + T[first].n + " lists read as one</span></div>" + why(doc.why && doc.why[at] || T[first].why, doc.why && doc.why[at]) + plugs(plug) + brief(T[first], plug ? null : e, T) +
       (rest.length ? all ? "<details style='margin-top:12px'><summary style='cursor:pointer;color:" + BLUE + "'>The other " + rest.length + " subjects of your lists</summary>" + grid + rest.map(function (k) { return small(T[k]); }).join("") + "</div></details>" : grid + rest.map(function (k) { return small(T[k]); }).join("") + "</div>" : "") + "</section>";
   }
-  var api = { version: "2.4.0", why: why, html: html, page: page, say: say, proof: proof, small: small, full: full, brief: brief, strip: strip, crash: crash, color: color, side: side, rank: rank, plugs: plugs };
+  var api = { version: "2.5.0", why: why, html: html, page: page, say: say, proof: proof, small: small, full: full, brief: brief, strip: strip, crash: crash, color: color, side: side, rank: rank, plugs: plugs };
   root.JHWatchEdge = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (!root.document) return;
@@ -191,6 +193,33 @@
     }
     p.parentNode.insertBefore(d, p.nextSibling); return true;
   }
+  /* pictures stand above the title itself: the line goes over the first of them */
+  function over(up) {
+    if (up.getBoundingClientRect().top + scrollY <= 900) return;
+    var big = [].filter.call(document.querySelectorAll("section,[class*=jev],[class*=glance],[class*=map]"), function (x) { var r = x.getBoundingClientRect(); return r.height > 200 && r.width > 280 && !x.contains(up) && !x.closest("nav,.jh-we"); }).sort(function (x, y) { return x.getBoundingClientRect().top - y.getBoundingClientRect().top; })[0];
+    if (big) { while (big.parentElement !== document.body && !big.parentElement.contains(up) && Math.abs(big.parentElement.getBoundingClientRect().top - big.getBoundingClientRect().top) < 40) big = big.parentElement; big.parentNode.insertBefore(up, big); if (big.parentElement === document.body) { up.style.margin = "12px auto"; up.style.maxWidth = Math.round(big.getBoundingClientRect().width) - 32 + "px"; } }
+  }
+  /* the block that holds the engine's own first picture: the largest piece of the page around it that is still one block, no taller than a screen and a
+   * half, with the page's other blocks above and below it. The panel goes right after it. */
+  var PIC = "svg,canvas,.jev,[class*=heatmap],[class*=treemap],[class*=hmap],[class*=heat-],[class*=tmap],[id*=heatmap],[id*=treemap],#map,#s-map,#s-bars,#s-rank", NOT = "nav,footer,header,dialog,aside,button,a,.jh-we,.jh-we-top,.jhnav-drawer,.jlh,[id*=long-view],[data-jh-rail],table";
+  function own(up) {
+    var h1 = [].filter.call(document.querySelectorAll("h1"), function (x) { return x.offsetHeight; })[0], top = h1 ? h1.getBoundingClientRect().top - 40 : -1e9, W = document.documentElement.clientWidth;
+    var pics = [].map.call(document.querySelectorAll(PIC), function (x) { return [x, x.getBoundingClientRect()]; }).filter(function (p) { var r = p[1]; return r.width >= Math.min(260, W * .6) && r.height >= 110 && r.top >= top && !p[0].closest(NOT) && !(p[0].parentElement && p[0].parentElement.closest("svg")); }).sort(function (x, y) { return x[1].top - y[1].top; });
+    if (!pics.length) return null;
+    var p = pics[0][0].closest(".jev") || pics[0][0], from = (up && up.parentNode ? up : h1 || p).getBoundingClientRect().top; if (pics[0][1].top - from > 2600) return null;
+    if (p.matches(".jev")) return p;
+    for (var best = null, q = p; q && q !== document.body && !(up && q.contains(up)) && !(h1 && q.contains(h1)); q = q.parentElement) {
+      var room = q.parentElement, cs = room && getComputedStyle(room), r = q.getBoundingClientRect(); if (!room || r.height > 1350) break;
+      var flow = /^(block|flow-root|inline-block)$/.test(cs.display) || /flex/.test(cs.display) && /^column/.test(cs.flexDirection) || /grid/.test(cs.display) && cs.gridTemplateColumns.split(" ").length < 2;
+      if (flow && r.width >= room.clientWidth * .8 && r.width >= W * .5) best = q;
+    }
+    return best;
+  }
+  /* no picture of the page's own: what the page says first (its figures, its short lists) keeps the first screen, and the panel follows it */
+  function below(up) {
+    for (var q = up, end = up.getBoundingClientRect().bottom + 950, n; (n = q.nextElementSibling) && !n.matches("footer,script") && n.getBoundingClientRect().bottom <= end;) q = n;
+    return q;
+  }
   function mount() {
     var at = page(location.pathname); if (at === "barometers" || root.JHWatchEdgeOn) return;
     root.JHWatchEdgeOn = 1;                                                          // a page that loads this file twice still gets one panel
@@ -199,14 +228,16 @@
       var h = html(a[0], a[1], at, a[2]); if (!h || document.querySelector(".jh-we")) return;
       var d = document.createElement("div"), n = 0; d.innerHTML = h; d = d.firstChild; d.jhFirst = first(a[0], a[1], at);
       (function put() {                                                             // a page that draws itself late, or draws itself again, gets it back
-        if (!document.contains(d) && seat(d)) document.body.setAttribute("data-jh-we", at);
-        var up = document.querySelector(".jh-we-top"), t = d.jhFirst, h1 = document.querySelector("h1");
-        if (n > 1 && !up && t && document.contains(d) && (d.getBoundingClientRect().top + scrollY > 900 || d.getBoundingClientRect().top - (h1 && h1.offsetHeight ? h1.getBoundingClientRect().bottom : 0) > 420)) { up = document.createElement("div"); up.innerHTML = strip(t); up = up.firstChild; up.onclick = function (e) { e.preventDefault(); d.scrollIntoView({ behavior: "smooth", block: "start" }); }; seat(up); 
-          if (up.getBoundingClientRect().top + scrollY > 900) {                      // pictures stand above the title itself: over the first of them
-            var big = [].filter.call(document.querySelectorAll("section,[class*=jev],[class*=glance],[class*=map]"), function (x) { var r = x.getBoundingClientRect(); return r.height > 200 && r.width > 280 && !x.contains(up) && !x.closest("nav,.jh-we"); }).sort(function (x, y) { return x.getBoundingClientRect().top - y.getBoundingClientRect().top; })[0];
-            if (big) { while (big.parentElement !== document.body && !big.parentElement.contains(up) && Math.abs(big.parentElement.getBoundingClientRect().top - big.getBoundingClientRect().top) < 40) big = big.parentElement; big.parentNode.insertBefore(up, big); if (big.parentElement === document.body) { up.style.margin = "12px auto"; up.style.maxWidth = Math.round(big.getBoundingClientRect().width) - 32 + "px"; } }
-          } }
-        if (n++ < 9) setTimeout(put, n < 5 ? 900 : 3000);
+        var up = document.querySelector(".jh-we-top"), t = d.jhFirst;
+        if (!up && t) { up = document.createElement("div"); up.innerHTML = strip(t); up = up.firstChild; up.onclick = function (e) { e.preventDefault(); d.scrollIntoView({ behavior: "smooth", block: "start" }); }; if (seat(up)) over(up); else up = null; }
+        if (!document.contains(d)) {
+          var b = own(up), same = b && b === d.jhAt && Math.abs(b.offsetHeight - d.jhTall) < 40; d.jhAt = b; d.jhTall = b ? b.offsetHeight : 0;
+          if (b && (same || n > 3)) { b.parentNode.insertBefore(d, b.nextSibling); if (b.parentElement === document.body) { d.style.margin = "14px auto"; d.style.maxWidth = "min(1400px, calc(100% - 32px))"; } }
+          else if (n > 5) { if (up && up.parentNode) { b = below(up); b.parentNode.insertBefore(d, b.nextSibling); } else seat(d); }
+          if (up && document.contains(up) && document.contains(d) && d.compareDocumentPosition(up) & 4) { b = b && b.parentNode ? b : d; b.parentNode.insertBefore(up, b); }          // the line never stands under the panel it points to
+          if (document.contains(d)) document.body.setAttribute("data-jh-we", at);
+        }
+        if (n++ < 12) setTimeout(put, n < 8 ? 900 : 3000);
       })();
     }).catch(function (x) { if (root.console) root.console.warn("watchlist lines:", x && x.message || x); });
   }

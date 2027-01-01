@@ -1,5 +1,5 @@
 /* jh-market-hours.js 1.0.0 - Market hours page (market-hours.html): a world clock of 26 exchanges with open or closed now and the
-   time to the next open or close, today's sessions on one 24-hour strip, coming holidays and early closes, and each exchange's
+   time to the next open or close, the sessions ahead on one strip (24 hours, longer over a holiday or a weekend), coming holidays and early closes, and each exchange's
    holiday list. Reads /data/market-hours.json (built twice a month from the open-source exchange_calendars rules).
    Bloomberg EXCH / CDR / TZ for JustHodl, 2026-12-30. */
 (function (root) {
@@ -44,12 +44,18 @@
     return h + "</tbody></table>";
   }
 
-  /* the next 24 hours from now, one line per exchange, sessions as bars */
+  /* how far ahead the strip looks: a day, or as many days as it takes until half of the exchanges trade again (New Year, a weekend) */
+  function ahead(doc, now) {
+    var rows = doc.exchanges || [], d;
+    for (d = 1; d < 5; d++) if (rows.filter(function (ex) { return (ex.sessions || []).some(function (x) { return x[2] > now && x[1] < now + d * 864e5; }); }).length * 2 >= rows.length) break;
+    return d;
+  }
+  /* the next hours from now, one line per exchange, sessions as bars */
   function stripSvg(doc, now, w) {
     w = w || 1000;
-    var rows = doc.exchanges || [], L = 170, R = 12, T = 22, RH = 16, H = T + rows.length * RH + 10, span = 24 * 3600 * 1000, X = function (t) { return L + (w - L - R) * (t - now) / span; };
-    var s = "<svg class='mh-svg' viewBox='0 0 " + w + " " + H + "' role='img' aria-label='sessions over the next 24 hours'>";
-    for (var hh = 0; hh <= 24; hh += 3) {
+    var rows = doc.exchanges || [], L = 170, R = 12, T = 22, RH = 16, H = T + rows.length * RH + 10, days = ahead(doc, now), span = days * 864e5, X = function (t) { return L + (w - L - R) * (t - now) / span; };
+    var s = "<svg class='mh-svg' viewBox='0 0 " + w + " " + H + "' role='img' aria-label='sessions over the next " + days * 24 + " hours'>";
+    for (var hh = 0; hh <= days * 24; hh += days * 3) {
       var x = X(now + hh * 3600000);
       s += "<line x1='" + x.toFixed(1) + "' x2='" + x.toFixed(1) + "' y1='" + (T - 4) + "' y2='" + (H - 6) + "' stroke='#1f232c'/><text x='" + x.toFixed(1) + "' y='" + (T - 8) + "' text-anchor='middle' class='ax'>" + (hh ? "+" + hh + "h" : "now") + "</text>";
     }
@@ -113,6 +119,7 @@
       var now = Date.now();
       $("mh-read").textContent = readLine(doc, now);
       $("mh-clock").innerHTML = clockHtml(doc, now);
+      if ($("mh-ahead")) $("mh-ahead").textContent = "The next " + (ahead(doc, now) > 1 ? ahead(doc, now) + " days" : "24 hours");
       $("mh-strip").innerHTML = stripSvg(doc, now, Math.max(520, Math.min(1200, $("mh-strip").clientWidth || 1000)));
     }
     win.fetch("/data/market-hours.json", { credentials: "same-origin" }).then(function (r) { if (!r.ok) throw new Error("market hours " + r.status); return r.json(); }).then(function (j) {
@@ -137,7 +144,7 @@
     });
   }
 
-  var api = { mount: mount, status: status, clockHtml: clockHtml, stripSvg: stripSvg, comingHtml: comingHtml, yearHtml: yearHtml, readLine: readLine, dur: dur, dayIn: dayIn };
+  var api = { mount: mount, status: status, clockHtml: clockHtml, stripSvg: stripSvg, ahead: ahead, comingHtml: comingHtml, yearHtml: yearHtml, readLine: readLine, dur: dur, dayIn: dayIn };
   if (typeof module === "object" && module.exports) module.exports = api;
   root.JHMarketHours = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -22,6 +22,7 @@ Kit `jh-engine-view.js` (`window.JHEngineView`), views in `jh-ev-<bundle>.js`, t
 | Parts that add to a total | `water` |
 | Flows or counts by period | `cols` |
 | How many pass each test | `funnel` |
+| The same measure for many countries or US states | `map` |
 | Only a handful of figures | `kpi`, with sparks where there is history |
 
 3. If nearly every bar has the same length, the form is wrong: show what separates the names instead.
@@ -58,6 +59,7 @@ read, note, legend: [[name, tone]], f (formatter)`. Tones: `up dn warn acc spx m
 - `states` `{lanes:[{n, s:E.runs(points, fn(v)->[name,tone])}]}`.
 - `events` `{events:[{d,lane,n,l,s,t,c}], lanes, now, from, to}`.
 - `tree` `{items:[{n,s,v}], span, label, sizeLabel, sf}`; `split` `{parts:[{n,v}]}` up to 6; `water` `{legs:[{n,v}]}`.
+- `map` `{geo, codes, rows:[{id|n,v,t}], mid, span, bad, scale:'seq', lo, hi, f, label, ends}`: the world (`geo` = document `assets/cds-world.json`, `codes` = `assets/world-codes.json`) or the US states (`geo` = `assets/us-states.json`). Without its outlines the panel is left out. A country's mark that isn't the S&P 500 takes `spx: true, us: true`, so the label is its own name.
 - `cols` `{cats:[date], series:[{n,v:[..],sign,c}], group, line}`; `funnel` `{steps:[{n,v}], log}`; `kpi` `{items:[{n,v (text),sub,c,spark}]}`.
 
 Helpers on `E`: `F.n F.s F.pct F.spct F.x F.usd F.susd F.bp F.sbp F.big` (each called with decimals), `num fmt sgn money big nice words cap

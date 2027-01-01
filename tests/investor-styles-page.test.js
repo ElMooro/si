@@ -32,7 +32,7 @@ test('the page holds every element the script fills, stays black and keeps its o
   assert.match(PAGE, /<html[^>]*data-jh-no-design/);
   assert.match(PAGE, /html,body\{background:#000!important\}/);
   assert.match(PAGE, /data-jh-own-order/);
-  assert.match(PAGE, /<body[^>]*data-jh-no-view/);
+  assert.ok(!/<body[^>]*data-jh-no-view/.test(PAGE));  // since Jan 1, 2027 the page opens on gain against fall (jh-ev-tools.js)
   assert.match(PAGE, /none of them has any part in this page/);
 });
 

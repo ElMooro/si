@@ -32,7 +32,7 @@
   else if (root) { root.JHEngineView = api; api.boot(root); }
 })(typeof window !== 'undefined' ? window : this, function () {
   'use strict';
-  var VERSION = '1.3.0';
+  var VERSION = '1.4.0';
   var S3 = 'https://justhodl-dashboard-live.s3.amazonaws.com/';
   var PROXY = 'https://justhodl-data-proxy.raafouis.workers.dev';
   var C = { bg: '#0b0c0e', s1: '#101217', s2: '#171a21', line: '#23262f', grid: '#1d2028', ax: '#7d828f', tx: '#dfe2e8', tx2: '#a9adb7', mute: '#565c6b', acc: '#5b8cff', up: '#26a69a', dn: '#ef5350', warn: '#c98a1c', spx: '#f0a92c', violet: '#9277e6', cyan: '#1f9fb8' };
@@ -57,7 +57,10 @@
     system: "/jh-ev-system.js?v=1",
     again: "/jh-ev-again.js?v=1",
     official: "/jh-ev-official.js?v=1",
-    folded: "/jh-ev-folded.js?v=1"
+    folded: "/jh-ev-folded.js?v=1",
+    world: "/jh-ev-world.js?v=1",
+    coins: "/jh-ev-coins.js?v=1",
+    tools: "/jh-ev-tools.js?v=1"
   };
   var PAGES = {};
   function pages(file, names) { names.split(' ').forEach(function (n) { PAGES[n + '.html'] = file; }); }
@@ -80,6 +83,9 @@
   pages('again', 'bottleneck-boom resilience compounders stock-buying tape-reader theme-tiers trend-reversal dividend-growth industry-rotation patterns lobbying rv-iv-scanner news-velocity/index alerts global/index crypto/index stablecoin-flow composite/index');
   pages('official', 'eu-dump-radar fdic-bankfind esma-ratings worldbank-wgi eba-risk-dashboard treasury-rehypo macro-nowcast cycle-clock leverage global-cycle/index global-macro epu world-uncertainty-index fao-food-price-index fhfa-hpi nyfed-cmdi nyfed-hhdc systematic-flows');
   pages('folded', 'blackout bis-crossborder dix/index us-cycle sovereign risk funding/index strategy-portfolio paper-book firm-book pnl-attribution part-pegs'); /* part-…: a part of a page with no address of its own */
+  pages('world', 'tariffs jobs inflation gdp world-growth world-inflation world-confidence forwards fx-value credit-cycle cb-tone central-banks econ-forecasts munis crops');
+  pages('coins', 'crypto-desk crypto-chains crypto-yields crypto-buzz crypto-stocks crypto-strategies crypto-cycle crypto-fees crypto-screener');
+  pages('tools', 'dividend-book debt-due value-bands futures-curves hf-crowding lobbying-spend bankruptcy pick-models investor-styles stock-volatility ark event-desk buybacks proven-tools asset-picker leaders strong eurodollar');
 
   /* ---------- numbers and words ---------- */
   function num(v) { if (typeof v === 'string' && v !== '' && /^[-+]?[\d.]+(e[-+]?\d+)?$/i.test(v)) v = +v; return typeof v === 'number' && isFinite(v) ? v : null; }
@@ -180,7 +186,7 @@
     });
     var lim = sp.labels || Math.round(W / 34), nl = 0;
     dots.filter(function (d) { return d.p.l || d.p.spx; }).sort(function (a, b) { return (b.p.spx ? 1e9 : b.p.l) - (a.p.spx ? 1e9 : a.p.l); }).forEach(function (d) {
-      if (nl >= lim) return; var s = d.p.spx ? 'S&P 500' : clipT(d.p.n, 130, 10.5), w = tw(s, 10.5) + 6, tries = [[d.x + d.r + 3, d.y + 3.5, 'start'], [d.x - d.r - 3, d.y + 3.5, 'end'], [d.x, d.y - d.r - 4, 'middle'], [d.x, d.y + d.r + 11, 'middle']], i, t, b;
+      if (nl >= lim) return; var s = d.p.spx && !d.p.us ? 'S&P 500' : clipT(d.p.n, 130, 10.5), w = tw(s, 10.5) + 6, tries = [[d.x + d.r + 3, d.y + 3.5, 'start'], [d.x - d.r - 3, d.y + 3.5, 'end'], [d.x, d.y - d.r - 4, 'middle'], [d.x, d.y + d.r + 11, 'middle']], i, t, b;
       for (i = 0; i < 4; i++) {
         t = tries[i]; b = [t[2] === 'start' ? t[0] : t[2] === 'end' ? t[0] - w : t[0] - w / 2, t[1] - 9, w, 12]; if (b[0] < L || b[0] + b[2] > W - 2 || b[1] < top - 4 || b[1] + b[3] > H - bot + 2) continue;
         if (box.some(function (z) { return b[0] < z[0] + z[2] && b[0] + b[2] > z[0] && b[1] < z[1] + z[3] && b[1] + b[3] > z[1]; })) continue;
@@ -260,7 +266,7 @@
     if (yrs > 3) { var ev = Math.max(1, Math.ceil((y1 - y0 + 1) / Math.max(3, Math.floor((W - Lft - Rt) / 54)))); for (var yy = y0 + 1; yy <= y1; yy++) if ((yy - y1) % ev === 0) lab.push([Date.UTC(yy, 0, 1), yy]); }
     else { var mo = new Date(t0), stp = Math.max(1, Math.ceil(yrs * 12 / Math.max(3, Math.floor((W - Lft - Rt) / 62)))); mo = new Date(Date.UTC(mo.getUTCFullYear(), mo.getUTCMonth() + 1, 1)); if (yrs < 0.3) for (var dd = 0; dd < 5; dd++) { var tt = t0 + (tEnd - t0) * dd / 4; lab.push([tt, MON[new Date(tt).getUTCMonth()] + ' ' + new Date(tt).getUTCDate()]); } else for (; +mo <= tEnd; mo = new Date(Date.UTC(mo.getUTCFullYear(), mo.getUTCMonth() + stp, 1))) lab.push([+mo, MON[mo.getUTCMonth()] + (mo.getUTCMonth() === 0 || !lab.length ? " '" + String(mo.getUTCFullYear()).slice(2) : '')]); }
     lab.forEach(function (l) { var x = X(l[0]); if (x < Lft - 1 || x > W - Rt + 1) return; o.push(T(x, H - 5, l[1], 'ev-ax', 'middle')); });
-    var lateNames = []; (sp.lines || []).forEach(function (l) { if (l.v < lo || l.v > hi) return; o.push(Ln(Lft, Y(l.v), W - Rt, Y(l.v), toneCol(l.c || 'warn'), ' stroke-dasharray="5 4" opacity=".8"')); lateNames.push(T(W - Rt - 4, Y(l.v) - 4, l.n, 'ev-axn ev-halo', 'end')); });
+    var lateNames = []; /* a line's name stands over the oldest readings, never over the newest (Khalid, 2027-01-01) */ (sp.lines || []).forEach(function (l) { if (l.v < lo || l.v > hi) return; o.push(Ln(Lft, Y(l.v), W - Rt, Y(l.v), toneCol(l.c || 'warn'), ' stroke-dasharray="5 4" opacity=".8"')); lateNames.push(T(Lft + 4, Y(l.v) - 4, l.n, 'ev-axn ev-halo')); });
     var ends = [];
     vis.forEach(function (p, i) {
       var s = S[i], col = s.spx ? C.spx : s.c ? toneCol(s.c) : SERIES[i % 6], d = '', st = Math.max(1, Math.floor(p.length / (W * 1.5))), k, y, hole; if (!p.length) return; hole = Math.max(200 * 864e5, 8 * median(p.slice(1).map(function (r, j) { return ms(r[0]) - ms(p[j][0]); })) || 0);
@@ -294,7 +300,7 @@
     bins.forEach(function (c, i) { var a = lo + i * w; o.push('<g' + tip(plural(c, sp.noun || 'name', sp.nouns) + '\n' + f(a) + ' to ' + f(a + w)) + '>' + R(X(a), top, X(a + w) - X(a), H - bot - top, 'transparent') + R(X(a) + 1, Y(c), X(a + w) - X(a) - 2, H - bot - Y(c), zone(a + w / 2), ' rx="1.5" opacity=".85"') + '</g>'); });
     o.push(Ln(L, H - bot, W - Rr, H - bot, C.mute)); ticks(lo, hi, Math.round(W / 110)).forEach(function (t) { o.push(T(X(t), H - bot + 14, f(t), 'ev-ax', 'middle')); }); if (sp.label) o.push(T((L + W - Rr) / 2, H - 4, sp.label, 'ev-axn', 'middle'));
     cuts.forEach(function (c) { var x = X(c.v); o.push(Ln(x, top - 6, x, H - bot, C.tx2, ' stroke-dasharray="4 3"')); o.push(T(x + (c.left ? -5 : 5), top + 8, c.n, 'ev-lab', c.left ? 'end' : 'start')); });
-    var rowsX = [-99, -99, -99, -99]; marks.forEach(function (m) { var x = X(Math.max(lo, Math.min(hi, m.v))), s = m.spx ? 'S&P 500' : m.n, ww = tw(s, 10.5) + 8, r, k = -1, sx = Math.min(W - ww, Math.max(0, x - ww / 2)); for (r = 0; r < 4; r++) if (sx > rowsX[r]) { k = r; break; } if (k < 0) return; rowsX[k] = sx + ww; var y = 12 + k * 14; o.push('<g' + tip(m.n + '\n' + (sp.label || 'Value') + ': ' + f(m.v) + (m.t ? '\n' + m.t : '')) + act(m) + '>' + Ln(x, y + 3, x, H - bot, m.spx ? C.spx : C.mute, ' opacity=".55"') + T(sx + ww / 2, y, s, 'ev-lab' + (m.spx ? ' ev-spx' : ''), 'middle') + '</g>'); });
+    var rowsX = [-99, -99, -99, -99]; marks.forEach(function (m) { var x = X(Math.max(lo, Math.min(hi, m.v))), s = m.spx && !m.us ? 'S&P 500' : m.n, ww = tw(s, 10.5) + 8, r, k = -1, sx = Math.min(W - ww, Math.max(0, x - ww / 2)); for (r = 0; r < 4; r++) if (sx > rowsX[r]) { k = r; break; } if (k < 0) return; rowsX[k] = sx + ww; var y = 12 + k * 14; o.push('<g' + tip(m.n + '\n' + (sp.label || 'Value') + ': ' + f(m.v) + (m.t ? '\n' + m.t : '')) + act(m) + '>' + Ln(x, y + 3, x, H - bot, m.spx ? C.spx : C.mute, ' opacity=".55"') + T(sx + ww / 2, y, s, 'ev-lab' + (m.spx ? ' ev-spx' : ''), 'middle') + '</g>'); });
     sp._note = below + above > 0 ? 'The end bars also hold ' + plural(below + above, sp.noun || 'name', sp.nouns) + ' beyond the scale.' : '';
     return o.join('') + '</svg>';
   };
@@ -352,6 +358,27 @@
     return o.join('') + '</svg>';
   };
   D.tree.rows = function (sp) { return [['Name', sp.sizeLabel || 'Size', sp.label || 'Change']].concat(sp.items.slice().sort(byDesc('s')).map(function (z) { return [z.n, (sp.sf || big)(z.s), num(z.v) == null ? '' : (sp.f || fmt)(z.v)]; })); };
+
+  /* ---------- map: the world or the US states, colored by one measure ---------- */
+  function plain(s) { return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]+/g, '').toLowerCase().replace(/[.']/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function placeId(x, sp) { var c = sp.codes || {}, s = String(x == null ? '' : x).trim(), u = s.toUpperCase(), g = sp.geo.states || sp.geo.paths; if (g[u] || (c.dot || {})[u]) return u; if ((c.i2 || {})[u]) return c.i2[u]; var p = plain(s).replace(/^the /, ''); if ((c.nm || {})[p]) return c.nm[p]; if (sp.geo.states) for (var k in g) if (plain(g[k].name) === p) return k; return null; }
+  function bboxOf(d) { var n = String(d).match(/-?\d+(?:\.\d+)?/g) || [], b = null, subs = String(d).split(/(?=M)/); subs.forEach(function (q) { var m = q.match(/-?\d+(?:\.\d+)?/g) || [], x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, i; for (i = 0; i + 1 < m.length; i += 2) { x0 = Math.min(x0, +m[i]); x1 = Math.max(x1, +m[i]); y0 = Math.min(y0, +m[i + 1]); y1 = Math.max(y1, +m[i + 1]); } if (!b || (x1 - x0) * (y1 - y0) > (b[1] - b[0]) * (b[3] - b[2])) b = [x0, x1, y0, y1]; }); return n.length ? b : null; }   // the largest piece of a place carries its figure
+  function mapTone(sp) { var V = sp.rows.map(function (r) { return num(r.v); }).filter(function (v) { return v != null; }), mid = sp.mid == null ? 0 : sp.mid, seq = sp.scale === 'seq', lo = sp.lo != null ? sp.lo : q(V, 0.04), hi = sp.hi != null ? sp.hi : q(V, 0.96), span = sp.span || Math.max(Math.abs(hi - mid), Math.abs(lo - mid)) || 1; return { lo: seq ? lo : mid - span, hi: seq ? hi : mid + span, mid: mid, seq: seq, of: function (v) { return seq ? ramp(SEQ, Math.max(0.04, Math.min(1, (v - lo) / ((hi - lo) || 1)))) : heat((sp.bad ? -1 : 1) * (v - mid), span); } }; }
+  D.map = function (sp, W) {
+    var us = !!sp.geo.states, gw = us ? 975 : sp.geo.w, gh = us ? 610 : sp.geo.h, k = W / gw, mh = gh * k, H = Math.round(mh + 30), f = sp.f || fmt, M = mapTone(sp), g = us ? sp.geo.states : sp.geo.paths, by = {}, o = [svgOpen(W, H, sp)], lab = [], box = [];
+    sp.rows.forEach(function (r) { var id = placeId(r.id == null ? r.n : r.id, sp); if (id && num(r.v) != null) by[id] = r; });
+    o.push('<g transform="scale(' + k.toFixed(4) + ')" stroke="' + C.s1 + '" stroke-width="' + (0.7 / k).toFixed(2) + '" stroke-linejoin="round">');
+    Object.keys(g).forEach(function (id) { var d = us ? g[id].d : g[id], r = by[id], fill = r ? (r.c ? toneCol(r.c) : M.of(r.v)) : C.s2, b; o.push('<path d="' + d + '" fill="' + fill + '"' + (r ? tip(r.n + '\n' + (sp.label ? sp.label + ': ' : '') + f(r.v) + (r.t ? '\n' + r.t : '')) + act(r) : tip((us ? g[id].name : ((sp.codes || {}).names || {})[id] || id) + '\nno reading')) + '/>'); if (r && (b = bboxOf(d))) lab.push([(b[1] - b[0]) * k, (b[3] - b[2]) * k, (b[0] + b[1]) / 2 * k, (b[2] + b[3]) / 2 * k, f(r.v), fill, id]); });
+    o.push('</g>');
+    if (!us) Object.keys((sp.codes || {}).dot || {}).forEach(function (id) { var r = by[id], d = sp.codes.dot[id]; if (r && !g[id]) o.push('<circle cx="' + (d[0] * k).toFixed(1) + '" cy="' + (d[1] * k).toFixed(1) + '" r="' + (W > 600 ? 4 : 2.6) + '" fill="' + (r.c ? toneCol(r.c) : M.of(r.v)) + '" stroke="' + C.s1 + '"' + tip(r.n + '\n' + (sp.label ? sp.label + ': ' : '') + f(r.v) + (r.t ? '\n' + r.t : '')) + act(r) + '/>'); });
+    var NUDGE = us ? { FL: [14, 6], LA: [-7, -4], MI: [9, 12], ID: [0, 16], CA: [-4, 2], MD: [0, -2] } : { USA: [6, 2], CAN: [-14, 24], RUS: [0, 10], NOR: [-10, 16], FRA: [0, 0], CHL: [0, 0] };
+    lab.sort(function (a, b) { return b[0] * b[1] - a[0] * a[1]; }).forEach(function (l) { var fs = W > 620 ? 10.5 : 9.5, w = tw(l[4], fs), n = NUDGE[l[6]] || [0, 0], x = l[2] + n[0] * k, y = l[3] + n[1] * k, b = [x - w / 2 - 1, y - 6, w + 2, 12]; if (l[0] < w + 2 || l[1] < 11 || box.some(function (z) { return b[0] < z[0] + z[2] && z[0] < b[0] + b[2] && b[1] < z[1] + z[3] && z[1] < b[1] + b[3]; })) return; box.push(b); o.push('<text x="' + x.toFixed(1) + '" y="' + (y + 3.6).toFixed(1) + '" text-anchor="middle" class="ev-cell" pointer-events="none" style="font-size:' + fs + 'px;fill:' + ink(l[5]) + '">' + esc(l[4]) + '</text>'); });
+    var lw = Math.min(220, W * 0.45), n = 22, i, ly = H - 16; for (i = 0; i < n; i++) o.push(R(lw / n * i, ly - 8, lw / n + 0.6, 8, M.of(M.lo + (M.hi - M.lo) * (i + 0.5) / n)));
+    o.push(T(0, ly + 12, f(M.lo) + (sp.ends ? ' ' + sp.ends[0] : ''), 'ev-ax')); o.push(T(lw, ly + 12, f(M.hi) + (sp.ends ? ' ' + sp.ends[1] : ''), 'ev-ax', 'end')); if (!M.seq && W > 420) o.push(T(lw / 2, ly + 12, f(M.mid), 'ev-ax', 'middle'));
+    o.push(R(lw + 18, ly - 8, 12, 8, C.s2)); o.push(T(lw + 35, ly, 'no reading', 'ev-ax'));
+    return o.join('') + '</svg>';
+  };
+  D.map.rows = function (sp) { return [[sp.geo.states ? 'State' : 'Country', sp.label || 'Reading']].concat(sp.rows.filter(function (r) { return num(r.v) != null; }).sort(byDesc('v')).map(function (r) { return [r.n, (sp.f || fmt)(r.v)]; })); };
 
   /* ---------- water: parts that add up ---------- */
   D.water = function (sp, W) {
@@ -463,7 +490,7 @@
       var k = e.target.closest && e.target.closest('[data-k],[data-h]'); if (k) { if (k.getAttribute('data-h')) win.location.href = k.getAttribute('data-h'); else openSymbol(win, k.getAttribute('data-k')); }
     });
   }
-  function clean(v) { if (!v) return null; v.panels = (v.panels || []).filter(function (p) { if (!p) return false; if (p.type === 'kpi') { p.items = p.items.filter(Boolean); return p.items.length > 0; } var a = p.type === 'hist' ? p.series.filter(function (s) { return s.p && s.p.length > 2; }) : p.type === 'events' ? p.events : p.pts || p.rows || p.values || p.lanes || p.events || p.items || p.legs || p.parts || p.cats || p.steps; if (p.type === 'hist') p.series = a; if (p.type === 'rank') a = a.filter(function (r) { return num(r.v) != null; }); if (p.type === 'strips') a = a.filter(function (r) { return num(r.pos) != null; }); return a && a.length > (p.type === 'dist' ? 7 : p.type === 'states' || p.type === 'hist' ? 0 : 1); }); return v.panels.length && v.read ? v : null; }
+  function clean(v) { if (!v) return null; v.panels = (v.panels || []).filter(function (p) { if (!p || p.type === 'map' && !(p.geo && (p.geo.states || p.geo.paths))) return false; if (p.type === 'kpi') { p.items = p.items.filter(Boolean); return p.items.length > 0; } var a = p.type === 'hist' ? p.series.filter(function (s) { return s.p && s.p.length > 2; }) : p.type === 'events' ? p.events : p.pts || p.rows || p.values || p.lanes || p.events || p.items || p.legs || p.parts || p.cats || p.steps; if (p.type === 'hist') p.series = a; if (p.type === 'rank') a = a.filter(function (r) { return num(r.v) != null; }); if (p.type === 'strips') a = a.filter(function (r) { return num(r.pos) != null; }); return a && a.length > (p.type === 'dist' ? 7 : p.type === 'states' || p.type === 'hist' ? 0 : 1); }); return v.panels.length && v.read ? v : null; }
 
   var VIEWS = {};
   function add(page, spec) { VIEWS[page] = spec; }
