@@ -89,7 +89,7 @@ def signals(days, p, older=None):
         top = max(top, x)
         high.append(top)
     under = [x / h - 1 for x, h in zip(c, high)]
-    F = C.fall_marks(c)
+    F = C.fall_marks(c, start=26)
     for v, n in ((.3, "fall30"), (.4, "fall40"), (.5, "fall50"), (.6, "fall60")):
         put(n, F[v])
     put("low5", C.new_lows(c))
@@ -171,7 +171,7 @@ def line(ev, F, MKT, AVG, LOW, months):
             by.setdefault(months[i], []).append(d)
         g = np.array([np.mean(x) for x in by.values()])
         t = float(g.mean() / (g.std(ddof=1) / math.sqrt(len(g)))) if len(g) > 7 and g.std() > 0 else None
-        out[h] = {"n": len(v), "ret": rnd(r.mean()), "mid": rnd(np.median(r)), "sp": rnd(mk.mean()), "avg": rnd(av.mean()), "vs_sp": rnd((r - mk).mean()), "vs_avg": rnd((r - av).mean()),
+        out[h] = {"n": len(v), "edge": rnd(g.mean()), "ret": rnd(r.mean()), "mid": rnd(np.median(r)), "sp": rnd(mk.mean()), "avg": rnd(av.mean()), "vs_sp": rnd((r - mk).mean()), "vs_avg": rnd((r - av).mean()),
                   "beat": round(100 * float((r > mk).mean())), "up": round(100 * float((r > 0).mean())), "t": None if t is None else round(t, 1), "months": len(g)}
     w = [LOW[i, j] for i, j in ev if np.isfinite(LOW[i, j])]
     if len(w) >= 5:
@@ -179,13 +179,57 @@ def line(ev, F, MKT, AVG, LOW, months):
     return out
 
 
+TRAITS = (("sales", "Sales growing against sales shrinking", "growth of the last quarter's sales on a year"), ("ps", "High against low price to sales", "market value over a year's sales"),
+          ("pe", "High against low P/E (profitable companies)", "market value over a year's profit"), ("fcf", "High against low free cash flow yield", "a year's free cash flow over market value"),
+          ("debt", "More against less debt", "debt less cash over a year's EBITDA"), ("margin", "Rising against falling operating margin", "operating margin of the last quarter less a year before"),
+          ("shares", "Issuing against buying back shares", "growth of the share count on a year"), ("size", "Larger against smaller", "market value"),
+          ("down", "Less against more fallen", "distance under the highest price"), ("ma", "Nearer against further under the 250-week average", "price over its 250-week average"),
+          ("mom", "Recovering against still falling", "the last six months' price move"))
+
+
+def known(doc):
+    """the quarters as first filed, by the day they became public"""
+    return sorted((r["datekey"][:10], cd, r) for cd, r in ((doc or {}).get("quarters") or {}).items() if r and r.get("datekey"))
+
+
+def traits(qs, day, cap):
+    """the figures a buyer could have read on that day; cap in dollars"""
+    have = [x for x in qs if x[0] <= day]
+    if len(have) < 5 or date.fromisoformat(day).toordinal() - date.fromisoformat(have[-1][1]).toordinal() > 270:
+        return {}
+    by = {cd: r for _, cd, r in have}
+    cds = sorted(by)
+    now, year = by[cds[-1]], next((by[x] for x in reversed(cds) if 350 <= date.fromisoformat(cds[-1]).toordinal() - date.fromisoformat(x).toordinal() <= 380), None)
+    four = [by[x] for x in cds[-4:]]
+    tot = lambda k: sum(x[k] for x in four) if all(x.get(k) is not None for x in four) else None   # noqa: E731
+    rev, ni, fcf, eb = tot("revenue"), tot("netinccmn"), tot("fcf"), tot("ebitda")
+    o = {}
+    if year and year.get("revenue") and now.get("revenue") is not None and year["revenue"] > 0:
+        o["sales"] = now["revenue"] / year["revenue"] - 1
+        if now["revenue"] > 0 and now.get("opinc") is not None and year.get("opinc") is not None:
+            o["margin"] = now["opinc"] / now["revenue"] - year["opinc"] / year["revenue"]
+    if year and year.get("shareswa") and now.get("shareswa") and .55 < now["shareswa"] / year["shareswa"] < 1.8:
+        o["shares"] = now["shareswa"] / year["shareswa"] - 1
+    if cap:
+        o["size"] = cap
+        if rev and rev > 0:
+            o["ps"] = cap / rev
+        if ni and ni > 0:
+            o["pe"] = cap / ni
+        if fcf is not None:
+            o["fcf"] = fcf / cap
+    if eb and eb > 0 and now.get("debt") is not None:
+        o["debt"] = (now["debt"] - (now.get("cashneq") or 0)) / eb
+    return o
+
+
 def verdict(e, l):
     """a signal counts only when it did better (or worse) than the average member bought the same day in both halves, on six months and on a year"""
-    a = [x.get(h, {}).get("vs_avg") for x in (e, l) for h in ("m6", "y1")]
+    a = [x.get(h, {}).get("edge") for x in (e, l) for h in ("m6", "y1")]
     t = [x.get(h, {}).get("t") for x in (e, l) for h in ("m6", "y1")]
     if any(x is None for x in a):
         return "thin"
-    if all(x > 0 for x in a) and max(t[:2], key=lambda x: x or 0) and (t[0] or 0) + (t[1] or 0) > 3 and (t[2] or 0) + (t[3] or 0) > 3:
+    if all(x > 0 for x in a) and (t[0] or 0) + (t[1] or 0) > 3 and (t[2] or 0) + (t[3] or 0) > 3:
         return "better"
     if all(x < 0 for x in a) and (t[0] or 0) + (t[1] or 0) < -3 and (t[2] or 0) + (t[3] or 0) < -3:
         return "worse"
@@ -305,6 +349,58 @@ def main():
         r["beat5"] = round(100 * sum(1 for i, j in f if A[i + 1260, j] / A[i, j] > S[i + 1260] / S[i]) / len(f)) if f else None
         r["mid5"], r["sp5"] = (rnd(np.median([A[i + 1260, j] / A[i, j] - 1 for i, j in f])), rnd(np.mean([S[i + 1260] / S[i] - 1 for i, j in f]))) if f else (None, None)
         doc["recovery"].append(r)
+    # among the members 30% or more under their highest price: did anything a buyer could have read separate the winners?
+    def sf1(t):
+        try:
+            return t, known(json.loads(raw(c, "sharadar-bank/sf1/t/%s.json.gz" % t.replace("/", "_"))))
+        except Exception:  # noqa: BLE001 no filings kept for this name
+            return t, []
+    with ThreadPoolExecutor(24) as ex:
+        books = dict(ex.map(sf1, names))
+    highs, avg = {}, {}
+    for t in names:
+        p_ = got[t][4]
+        highs[t] = np.maximum.accumulate(p_)
+        x = np.cumsum(np.concatenate([[0], p_]))
+        avg[t] = x
+    res = {k: [] for k, *_ in TRAITS}
+    for i in range(252, n - 252, 63):
+        rows_ = []
+        for j in np.nonzero(M[i])[0]:
+            t = names[j]
+            q = i - got[t][0]
+            p_ = got[t][4]
+            if q < 126 or p_[q] > .7 * highs[t][q] or i + 1 > last[j]:
+                continue
+            m = months[i]
+            y, mm = int(m[:4]), int(m[5:])
+            cp = cap[t].get(max("1998-12", "%d-%02d" % ((y - 1, 12) if mm == 1 else (y, mm - 1))))
+            o = traits(books[t], days[i], cp * 1e6 if cp else None)
+            o["down"], o["mom"] = p_[q] / highs[t][q], p_[q] / p_[q - 126] - 1
+            if q >= 1250:
+                o["ma"] = p_[q] / ((avg[t][q + 1] - avg[t][q - 1249]) / 1250)
+            rows_.append((o, A[i + 252, j] / A[i + 1, j] - 1))
+        for k in res:
+            v = sorted((o[k], r) for o, r in rows_ if k in o)
+            if len(v) >= 24:
+                w = len(v) // 3
+                res[k].append((days[i], len(v), float(np.mean([r for _, r in v[-w:]])), float(np.mean([r for _, r in v[:w]])), float(np.mean([r for _, r in v])), MKT["y1"][i]))
+    doc["traits"] = []
+    for k, label, what in TRAITS:
+        r = {"id": k, "label": label, "what": what}
+        for e, a_, b_ in ERAS + (("all", "1998-01-01", "2099-01-01"),):
+            v = [x for x in res[k] if a_ <= x[0] <= b_]
+            if len(v) < 12:
+                continue
+            g = np.array([x[2] - x[3] for x in v])
+            # a year's returns measured every quarter overlap: four of them count as one
+            tt = float(g.mean() / (g.std(ddof=1) / math.sqrt(len(g) / 4)))
+            r[e] = {"dates": len(v), "n": round(mean([x[1] for x in v])), "top": rnd(mean([x[2] for x in v])), "low": rnd(mean([x[3] for x in v])), "gap": rnd(g.mean()), "t": round(tt, 1), "won": round(100 * float((g > 0).mean())),
+                      "group": rnd(mean([x[4] for x in v])), "sp": rnd(mean([x[5] for x in v]))}
+        a_ = [r.get(e, {}).get("gap") for e in ("early", "late")]
+        t_ = [r.get(e, {}).get("t") or 0 for e in ("early", "late")]
+        r["verdict"] = "thin" if None in a_ else "held" if a_[0] * a_[1] > 0 and min(abs(x) for x in t_) >= 1 and abs(sum(t_)) >= 3 else "none"
+        doc["traits"].append(r)
     doc["seconds"] = round(time.time() - t0)
     body = json.dumps(doc, separators=(",", ":"), allow_nan=False).encode()
     if os.environ.get("FG_KEEP"):
