@@ -64,3 +64,6 @@ read, note, legend: [[name, tone]], f (formatter)`. Tones: `up dn warn acc spx m
 
 Helpers on `E`: `F.n F.s F.pct F.spct F.x F.usd F.susd F.bp F.sbp F.big` (each called with decimals), `num fmt sgn money big nice words cap
 engine(name) list plural rowsOf get(o,'a.b') q median pctile byDesc byAsc count uniq pts(rows,dateKey,valueKey) runs spxFirst isSpx leadRank`.
+
+## The site's small buttons
+Post to X, Page explanation, All engine data and the research notes stand in the view's head (`.jev-tools`), or in one row under the title on a page without a view (`jh-tool-row.js`). They never float over a chart: Khalid, Jan 1, 2027, "it blocks the most current data". A page that wants them elsewhere gives its own spot `data-jhpx-home`.

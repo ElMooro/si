@@ -65,6 +65,15 @@ document.getElementById("sb_x").onclick=function(){toggle(false);};
   document.head.appendChild(s);
 })();
 (function(){
+  /* 2027-01-01 (Khalid: "it blocks the most current data"): the small floating buttons stand in one row under the title. */
+  if(window.__jhToolRowHook)return;
+  window.__jhToolRowHook=true;
+  var s=document.createElement("script");
+  s.src="/jh-tool-row.js?v=20270101a";
+  s.defer=true;
+  document.head.appendChild(s);
+})();
+(function(){
   /* 2026-12-22: on a phone, a table or row wider than the screen slides in its own box, not the whole page; on any
      screen the corner buttons do not lie on each other. */
   if(window.__jhPhoneFitHook)return;

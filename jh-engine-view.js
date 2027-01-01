@@ -348,11 +348,25 @@
   D.tree = function (sp, W) {
     var H = sp.h || Math.max(260, Math.min(420, W * 0.48)), items = sp.items.filter(function (i) { return num(i.s) > 0; }).sort(byDesc('s')), tot = items.reduce(function (s, i) { return s + i.s; }, 0), o = [svgOpen(W, H, sp)], x = 0, y = 0, w = W, h = H, i = 0, f = sp.f || fmt, k = W * H / (tot || 1);
     function worst(r, side) { var s = 0, mx = 0, mn = Infinity; r.forEach(function (z) { var a = z.s * k; s += a; mx = Math.max(mx, a); mn = Math.min(mn, a); }); return Math.max(side * side * mx / (s * s), s * s / (side * side * mn)); }
+    function label(z, bx, by, bw, bh, bg, most) {
+      var val = bh > 36 && num(z.v) != null, L = fit(z.n, bw, bh - (val ? 15 : 0), most), lh = L.fs * 1.15, mid = by + bh / 2 - (val ? 7 : 0), y0 = mid - (L.lines.length - 1) * lh / 2 + L.fs * 0.35, cx = (bx + bw / 2).toFixed(1);
+      return L.lines.map(function (l, n) { return '<text x="' + cx + '" y="' + (y0 + n * lh).toFixed(1) + '" text-anchor="middle" style="font:600 ' + L.fs.toFixed(1) + 'px var(--evs);fill:' + ink(bg) + '">' + esc(l) + '</text>'; }).join('') + (val ? '<text x="' + cx + '" y="' + (y0 + (L.lines.length - 1) * lh + 15).toFixed(1) + '" text-anchor="middle" class="ev-cell" style="fill:' + ink(bg) + '">' + esc((sp.f || fmt)(z.v)) + '</text>' : '');
+    }
+    /* the whole name in its tile: as large as fits, over two or three lines where there is room, cut only when nothing else works */
+    function fit(n, bw, bh, most) {
+      var ws = String(n).split(' '), best = null, room = bw - 8;
+      [1, 2, 3].forEach(function (k) {
+        if (k > ws.length) return; var lines = [''], per = String(n).length / k;
+        ws.forEach(function (x) { var l = lines[lines.length - 1]; if (l && lines.length < k && l.length + x.length / 2 >= per) lines.push(x); else lines[lines.length - 1] = l ? l + ' ' + x : x; });
+        var wide = Math.max.apply(null, lines.map(function (l) { return tw(l, 1); })), fs = Math.min(most, room / wide, (bh - 6) / (lines.length * 1.18)); if (!best || fs > best.fs + 1.2) best = { fs: fs, lines: lines };
+      });
+      return best.fs >= 8.5 ? best : { fs: 9.5, lines: [clipT(n, room, 9.5)] };
+    }
     while (i < items.length) {
       var side = Math.min(w, h), r = [items[i]], j = i + 1; while (j < items.length && worst(r.concat([items[j]]), side) <= worst(r, side)) r.push(items[j++]);
       var sum = r.reduce(function (s, z) { return s + z.s * k; }, 0), th = sum / side, at = 0;
       r.forEach(function (z) { var len = z.s * k / th, bx = w < h ? x + at : x, by = w < h ? y : y + at, bw = w < h ? len : th, bh = w < h ? th : len, bg = z.c ? toneCol(z.c) : sp.seq ? ramp(SEQ, z.v / sp.seq) : heat(z.v, sp.span || 1), big1 = bw > 46 && bh > 22, fs = Math.max(10, Math.min(17, bw / 6.5)); at += len;
-        o.push('<g' + tip(z.n + '\n' + (sp.sizeLabel || 'Size') + ': ' + (sp.sf || big)(z.s) + (num(z.v) != null ? '\n' + (sp.label || 'Change') + ': ' + f(z.v) : '') + (z.t ? '\n' + z.t : '')) + act(z) + '>' + R(bx + 1, by + 1, bw - 2, bh - 2, bg, ' rx="2"') + (big1 ? '<text x="' + (bx + bw / 2).toFixed(1) + '" y="' + (by + bh / 2 + (bh > 36 && num(z.v) != null ? -1 : 4)).toFixed(1) + '" text-anchor="middle" style="font:600 ' + fs.toFixed(1) + 'px var(--evs);fill:' + ink(bg) + '">' + esc(clipT(z.n, bw - 8, fs)) + '</text>' + (bh > 36 && num(z.v) != null ? '<text x="' + (bx + bw / 2).toFixed(1) + '" y="' + (by + bh / 2 + 14).toFixed(1) + '" text-anchor="middle" class="ev-cell" style="fill:' + ink(bg) + '">' + esc(f(z.v)) + '</text>' : '') : '') + '</g>'); });
+        o.push('<g' + tip(z.n + '\n' + (sp.sizeLabel || 'Size') + ': ' + (sp.sf || big)(z.s) + (num(z.v) != null ? '\n' + (sp.label || 'Change') + ': ' + f(z.v) : '') + (z.t ? '\n' + z.t : '')) + act(z) + '>' + R(bx + 1, by + 1, bw - 2, bh - 2, bg, ' rx="2"') + (big1 ? label(z, bx, by, bw, bh, bg, fs) : '') + '</g>'); });
       if (w < h) { y += th; h -= th; } else { x += th; w -= th; } i = j;
     }
     return o.join('') + '</svg>';
@@ -422,6 +436,7 @@
   /* ---------- the section ---------- */
   var CSS = '@media(max-width:560px){.jev .jev-h{flex-wrap:wrap}.jev .jev-h h3{flex:1 1 100%}}.jev{--evs:"IBM Plex Sans",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--evm:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;all:initial;display:block;box-sizing:border-box;width:100%;max-width:1400px;margin:14px auto 22px;padding:0 16px;color:' + C.tx + ';font:13px/1.45 var(--evs);text-align:left;clear:both;grid-column:1/-1;flex:1 1 100%;position:relative}.jev *{box-sizing:border-box}'
     + '.jev-top{display:flex;gap:6px 18px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;margin:0 0 10px}.jev-read{flex:1 1 420px;margin:0;padding:0;border:0;background:none;text-shadow:none;font:600 17px/1.38 var(--evs);color:' + C.tx + ';letter-spacing:0;text-transform:none;max-width:920px}.jev-sub{margin:-4px 0 10px;font:400 13px/1.5 var(--evs);color:' + C.tx2 + ';max-width:920px}.jev-age{font:11.5px var(--evm);color:' + C.ax + ';white-space:nowrap}.jev-age.old{color:' + C.spx + '}'
+    + '.jev-tools{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}.jev-tools:empty{display:none}.jev-tools>button{position:static!important;box-sizing:border-box!important;display:inline-flex!important;align-items:center;height:24px!important;padding:0 9px!important;margin:0!important;border-radius:5px!important;border:1px solid ' + C.line + '!important;background:none!important;box-shadow:none!important;font:500 11.5px/22px var(--evs)!important;color:' + C.tx2 + '!important;cursor:pointer}.jev-tools>button:hover{color:' + C.tx + '!important;border-color:' + C.ax + '!important}'
     + '.jev-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}.jev-card{grid-column:span 6;min-width:0;background:' + C.s1 + ';border:1px solid ' + C.line + ';border-radius:8px;padding:12px 14px 10px;position:relative}.jev-card.w12{grid-column:span 12}.jev-card.w8{grid-column:span 8}.jev-card.w7{grid-column:span 7}.jev-card.w5{grid-column:span 5}.jev-card.w4{grid-column:span 4}.jev-card.w3{grid-column:span 3}@media(max-width:900px){.jev-card,.jev-card.w12,.jev-card.w8,.jev-card.w7,.jev-card.w5,.jev-card.w4,.jev-card.w3{grid-column:span 12}}'
     + '.jev-h{display:flex;gap:10px;align-items:baseline;justify-content:space-between;margin:0 0 2px}.jev-h h3{margin:0;padding:0;border:0;font:600 13.5px/1.35 var(--evs);color:' + C.tx + ';letter-spacing:0;text-transform:none}.jev-h span.b{display:flex;gap:4px;flex:none}.jev button{all:unset;cursor:pointer;font:11px var(--evs);color:' + C.ax + ';padding:1px 6px;border-radius:4px}.jev button:hover,.jev button.on{color:' + C.tx + ';background:' + C.s2 + '}.jev button:focus-visible{outline:2px solid ' + C.acc + '}'
     + '.jev-p{margin:0 0 6px;font:12px/1.45 var(--evs);color:' + C.tx2 + '}.jev-n{margin:5px 0 0;font:11px/1.4 var(--evs);color:' + C.ax + '}.jev-leg{display:flex;gap:4px 14px;flex-wrap:wrap;font:11px var(--evs);color:' + C.tx2 + ';margin:2px 0 4px}.jev-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}.jev-leg i.o{border-radius:50%;border:1.6px solid ' + C.tx + ';width:9px;height:9px;background:none}.jev-leg i.l{height:3px;width:14px;vertical-align:3px}'
@@ -444,7 +459,7 @@
   function ageOf(asOf, now) { var t = ms(asOf); if (!isFinite(t)) return null; return Math.floor((now - t) / 864e5); }
   function headHtml(v, now) {
     var a = ageOf(v.asOf, now), old = a != null && a > (v.sla || 5);
-    return '<div class="jev-top"><h2 class="jev-read" data-jh-no-badge="1">' + esc(v.read || '') + '</h2>' + (v.asOf && a != null ? '<span class="jev-age' + (old ? ' old' : '') + '">Data from ' + esc(nice(v.asOf)) + (old ? ', ' + a + ' days old' : '') + '</span>' : '') + '</div>' + (v.sub ? '<p class="jev-sub">' + esc(v.sub) + '</p>' : '');
+    return '<div class="jev-top"><h2 class="jev-read" data-jh-no-badge="1">' + esc(v.read || '') + '</h2>' + (v.asOf && a != null ? '<span class="jev-age' + (old ? ' old' : '') + '">Data from ' + esc(nice(v.asOf)) + (old ? ', ' + a + ' days old' : '') + '</span>' : '') + '<span class="jev-tools"></span></div>' + (v.sub ? '<p class="jev-sub">' + esc(v.sub) + '</p>' : '');
   }
 
   function pageName(win) { var p = String((win.location && win.location.pathname) || '').replace(/^\/+/, ''); if (!p || /\/$/.test(p)) p += 'index.html'; if (!/\.html$/.test(p)) p = PAGES[p + '.html'] ? p + '.html' : p; return p; }
@@ -472,6 +487,12 @@
     /* charts that can grow fill the row beside a taller card */
     var row = {}; P.forEach(function (sp, i) { var el = grid.children[i], t = Math.round(el.offsetTop); (row[t] = row[t] || []).push([sp, i, el, el.offsetHeight]); });
     Object.keys(row).forEach(function (t) { var mx = Math.max.apply(null, row[t].map(function (r) { return r[3]; })); row[t].forEach(function (r) { var sv = r[2].querySelector('.jev-plot svg'), gap = mx - r[3]; if (gap > 14 && sv && /^(quad|dist|cols|hist)$/.test(r[0].type)) { r[0]._h = Math.min(640, sv.getBoundingClientRect().height + gap); r[2].innerHTML = card(r[0], r[1], r[2].clientWidth - 30); } r[2].style.alignSelf = ''; }); });
+  }
+  /* the site's own buttons (Post to X, the written explanation, the list of every figure) stand in the picture's head, never over its newest data
+     (Khalid, 2027-01-01: "it blocks the most current data . Like i cant see it"; 2026-12-31: "i need all the space i can get there") */
+  function tools(doc, host) {
+    var at = host.querySelector('.jev-tools'); if (!at || !host.offsetHeight) return;
+    ['jhpx-btn', 'jhpai-fab'].map(function (id) { return doc.getElementById(id); }).concat([doc.querySelector('.jed-jump')]).forEach(function (b) { if (b && b.parentNode === doc.body) at.appendChild(b); });
   }
   function wire(win, host, v) {
     var doc = win.document, tipEl = doc.createElement('div'); tipEl.className = 'jev-tip'; host.appendChild(tipEl);
@@ -509,7 +530,7 @@
         var host = doc.createElement('section'); host.className = 'jev'; host.id = 'engine-view'; host.setAttribute('data-jh-own-order', '1'); host.setAttribute('data-jh-chrome', '1'); host.setAttribute('data-jh-no-modes', '1'); host.innerHTML = headHtml(v, win.__jhNow || Date.now()) + '<div class="jev-grid"></div>'; var seated = place(doc, host);
         try { draw(win, host, v); st.status = 'drawn'; st.panels = v.panels.map(function (p) { return p.type; }); st.read = v.read; } catch (e) { st.status = 'draw failed'; st.error = String(e && e.stack || e).slice(0, 300); host.parentNode.removeChild(host); return; }
         wire(win, host, v); var w0 = host.clientWidth, rt; win.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (host.clientWidth !== w0) { w0 = host.clientWidth; draw(win, host, v); } }, 180); });
-        var n = 0, iv = win.setInterval(function () { if (++n > 16) win.clearInterval(iv); if (!seated && doc.contains(host) && doc.querySelector('h1')) seated = place(doc, host); if (!doc.contains(host)) { seated = place(doc, host); st.replaced = (st.replaced || 0) + 1; } if (host.clientWidth !== w0) { w0 = host.clientWidth; draw(win, host, v); } }, 1500);
+        var n = 0, iv = win.setInterval(function () { if (++n > 40) win.clearInterval(iv); tools(doc, host); if (!seated && doc.contains(host) && doc.querySelector('h1')) seated = place(doc, host); if (!doc.contains(host)) { seated = place(doc, host); st.replaced = (st.replaced || 0) + 1; } if (host.clientWidth !== w0) { w0 = host.clientWidth; draw(win, host, v); } }, 1500);
       });
     }
     var s = doc.createElement('script'); s.src = FILES[PAGES[page]]; s.async = true; s.onload = function () { if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', function () { win.setTimeout(go, 60); }); else win.setTimeout(go, 60); }; s.onerror = function () { st.status = 'bundle not read'; }; doc.head.appendChild(s);

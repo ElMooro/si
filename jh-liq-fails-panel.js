@@ -28,7 +28,9 @@
       host.id = "jh-liq-fails-panel";
       host.style.cssText = "margin:16px 0;padding:12px 14px;background:#12121a;border:1px solid #2a2a36;border-radius:10px;color:#e6ecf5;font:13px/1.45 IBM Plex Mono,ui-monospace,monospace";
       var anchor = document.querySelector("main, #app, .wrap, body");
-      (anchor || document.body).insertBefore(host, (anchor && anchor.firstChild) || null);
+      var drawn = document.getElementById && document.getElementById("liquidity-visuals");   // under the page's pictures, not above its top bar
+      if (drawn && drawn.parentNode && drawn.parentNode.insertBefore) { host.style.maxWidth = "1208px"; host.style.margin = "16px auto"; drawn.parentNode.insertBefore(host, drawn.nextSibling); }
+      else (anchor || document.body).insertBefore(host, (anchor && anchor.firstChild) || null);
     }
     // Preserve the two overlapping populations. A missing ex-TIPS value is never
     // replaced with an including-TIPS amount, even if that value is available.
