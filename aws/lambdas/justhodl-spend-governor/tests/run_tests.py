@@ -140,6 +140,7 @@ class FakeCW:
         self.durations = durations or {}
         self.timeline = []       # [(datetime, durations)] rate changes over time (v1.4.0 tests); earlier = self.durations
         self.errors = {}         # {fn: errors per hour}
+        self.runs = []           # [(datetime, {fn: runs per hour})] over time; an engine not named here runs 10 times an hour
         self.ended = set(ended)  # burned in the past hour but no invocations in the last minutes
         self.burst = set(burst)  # the whole window's burn landed in its first bucket (a burst that ended)
         self.deleted = set()     # alarms someone removed
@@ -211,7 +212,7 @@ class FakeCW:
                 elif m["MetricName"] == "Errors":
                     v = self.errors.get(fn, 0.0) * bh if per_h else 0.0
                 else:
-                    v = 10.0 * bh if per_h else 0.0
+                    v = next((d[fn] for when, d in reversed(self.runs) if t >= when and fn in d), 10.0) * bh if per_h else 0.0
                 vals.append(v)
             if m["MetricName"] == "Invocations" and hours < 0.5 and fn in self.ended:
                 vals = [0.0] * n
@@ -1242,6 +1243,78 @@ def test_anomaly_baselines_survive_the_month_rollover():
     st = state_of(w)
     check(not (st.get("anomalies") or {}).get("suspects") and w["lambda"].fns["justhodl-alpha"].get("reserved") is None,
           "an ordinary engine on the 1st of the month is not a suspect")
+
+
+def wiped_world():
+    """January 1 2027 as it was after the month change: an engine with 1,000 runs an hour every day, and a guard that forgot every day before this morning."""
+    w = world(FLEET, actual=10, durations={"justhodl-alpha": 200000.0, "justhodl-gamma": 50000.0})
+    set_control(w)
+    w["cloudwatch"].runs.append((datetime(2026, 1, 1, tzinfo=timezone.utc), {"justhodl-alpha": 1000.0}))
+    ticks(w, "2026-11-01T14:07:00", 1)
+    st = state_of(w)
+    st["meter"]["daily"] = {"2026-11-01": {"justhodl-alpha": [1000.0, 0.01]}}
+    st["meter"].pop("read_back_day", None)
+    w["s3"].objects["spend-governor/state.json"] = json.dumps(st).encode()
+    return w
+
+
+def test_a_lost_record_of_normal_days_is_read_back_and_a_busy_hour_is_not_a_storm():
+    """2027-01-01 16:07 UTC: 654 runs for 3 cents held the symbol engine a second time, "0 days of history": v1.9.2 kept the record from then on, but December's was gone."""
+    w = wiped_world()
+    out = ticks(w, "2026-11-01T15:07:00", 3)
+    st = state_of(w)
+    days = sorted(d for d in st["meter"]["daily"] if d < "2026-11-01")
+    check(len(days) == 14 and days[0] == "2026-10-18" and days[-1] == "2026-10-31", "fourteen whole days read back: %s" % days)
+    check(st["meter"]["daily"]["2026-10-31"]["justhodl-alpha"][0] == 24000.0 and st["meter"]["daily"]["2026-10-31"]["justhodl-gamma"][0] == 240.0, "every engine's own runs of each day, not only one engine's")
+    check(st["meter"]["daily"]["2026-11-01"]["justhodl-alpha"][0] >= 1000.0, "today's record is left alone")
+    check(not st["ledger"] and not (st.get("anomalies") or {}).get("suspects") and out["anomalies"]["found"] == 0, "1,000 runs an hour, three looks in a row: a normal day, nothing held")
+    a = len([k for k in w["s3"].objects if "normal-days-read-back" in k])
+    ticks(w, "2026-11-01T18:07:00", 2)
+    check(a == 2 and len([k for k in w["s3"].objects if "normal-days-read-back" in k]) == a, "read back once after the loss (and once by the first look ever), not every hour")
+
+
+def test_a_real_runaway_is_still_held_after_the_read_back():
+    w = wiped_world()
+    ticks(w, "2026-11-01T15:07:00", 1)
+    w["cloudwatch"].runs.append((datetime(2026, 11, 1, 15, 0, tzinfo=timezone.utc), {"justhodl-alpha": 90000.0}))
+    out = ticks(w, "2026-11-01T16:07:00", 1)
+    check(out["anomalies"]["suspects"] == ["justhodl-alpha"], "90,000 runs in an hour against 24,000 a day: suspected at the first look")
+    out = ticks(w, "2026-11-01T17:07:00", 1)
+    check(out["anomalies"]["held"] == ["justhodl-alpha"] and w["lambda"].fns["justhodl-alpha"]["reserved"] == 0, "and held at the second, by its number of runs alone")
+    w = wiped_world()
+    ticks(w, "2026-11-01T15:07:00", 1)
+    w["cloudwatch"].timeline.append((datetime(2026, 11, 1, 15, 0, tzinfo=timezone.utc), {"justhodl-alpha": 400000000.0, "justhodl-gamma": 50000.0}))
+    out = ticks(w, "2026-11-01T16:07:00", 1)
+    check("justhodl-alpha" in out["anomalies"]["held"] + out["anomalies"]["capped"], "a dear hour is held at the first look, as before")
+
+
+def test_when_the_days_cannot_be_read_back_the_guard_goes_on_with_its_floor():
+    w = wiped_world()
+    real = gov.days_read_back
+    try:
+        gov.days_read_back = lambda *a: (_ for _ in ()).throw(cerr("Throttling"))
+        ticks(w, "2026-11-01T15:07:00", 1)
+        out = ticks(w, "2026-11-01T16:07:00", 1)
+    finally:
+        gov.days_read_back = real
+    check(out["anomalies"]["held"] == ["justhodl-alpha"], "no record and no CloudWatch: the floor of 600 still guards, as for an unknown engine")
+
+
+def test_a_false_alarm_is_taken_off_the_months_count_and_nothing_else_is():
+    w = wiped_world()
+    gov.lambda_handler({"action": "anomaly_selftest"}, Context())
+    st = state_of(w)
+    st["anomalies"] = {"month": "2026-11", "holds": {"justhodl-alpha": 2, "justhodl-gamma": 1}, "suspects": {}}
+    w["s3"].objects["spend-governor/state.json"] = json.dumps(st).encode()
+    check("error" in gov.lambda_handler({"action": "release_anomaly", "function": "justhodl-alpha"}, Context()), "without a reason nothing is taken off")
+    r = gov.lambda_handler({"action": "release_anomaly", "function": "justhodl-alpha", "false_alarm": "no record of normal days", "holds": 5}, Context())
+    st = state_of(w)
+    check(r.get("taken_off") == 2 and r.get("holds_left") == 0 and st["anomalies"]["holds"] == {"justhodl-gamma": 1}, "both false holds are off, the other engine's stays: %s" % r)
+    check(any("anomaly-false-alarm" in k for k in w["s3"].objects), "written down with its reason")
+    check("error" in gov.lambda_handler({"action": "release_anomaly", "function": "justhodl-alpha", "false_alarm": "again"}, Context()), "nothing left to take off")
+    gov.lambda_handler({"action": "hold", "function": "justhodl-gamma", "confirm": "justhodl-gamma", "reason": "test"}, Context())
+    r = gov.lambda_handler({"action": "release_anomaly", "function": "justhodl-gamma", "false_alarm": "no"}, Context())
+    check("error" in r and w["lambda"].fns["justhodl-gamma"]["reserved"] == 0 and state_of(w)["anomalies"]["holds"] == {"justhodl-gamma": 1}, "an engine under CAP is out of its reach")
 
 
 def test_anomaly_sentinel_holds_a_storm_for_a_cooldown_then_releases_and_the_third_time_is_permanent():

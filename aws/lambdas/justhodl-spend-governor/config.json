@@ -9,7 +9,7 @@
     "x86_64"
   ],
   "role": "arn:aws:iam::857687956942:role/justhodl-spend-governor-role",
-  "description": "v1.9.2 - $600 cap (budget JustHodl-Monthly-Hard-Cap-600): three pause steps, charts and picks last; runaway + diffuse fuses, $50/month per-engine kill switch, sentinels (baselines survive the rollover), storage fuse, bucket watch, log fuse",
+  "description": "v1.9.3 - $600 cap (budget JustHodl-Monthly-Hard-Cap-600): three pause steps, charts and picks last; runaway + diffuse fuses, $50/month per-engine kill switch, sentinels (a lost day of the normal record is read back), storage fuse, bucket watch, log fuse",
   "env": {
     "BUDGET_NAME": "JustHodl-Monthly-Hard-Cap-600",
     "STATE_BUCKET": "justhodl-ops-private-857687956942",

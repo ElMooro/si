@@ -682,6 +682,46 @@ def _metric_sums(fns, metric, start, end, period):
     return out
 
 
+def days_read_back(ctx, m, fns, cfg, now):
+    """v1.9.3: the record of normal days is the anomaly sentinel's only measure, so a day missing from it is read again from CloudWatch, which keeps it.
+    Asked at most once a day, and only while a day is missing (about two cents for all fourteen).  A day that is there is never touched."""
+    daily, today = m.setdefault("daily", {}), now.date()
+    want = [(today - timedelta(days=i)).isoformat() for i in range(1, int(cfg["anom_baseline_days"]) + 1)]
+    missing = sorted(d for d in want if d not in daily)
+    if not missing or m.get("read_back_day") == today.isoformat():
+        return []
+    m["read_back_day"] = today.isoformat()
+    start = datetime.fromisoformat(missing[0]).replace(tzinfo=timezone.utc)
+    end = datetime.fromisoformat(missing[-1]).replace(tzinfo=timezone.utc) + timedelta(days=1)
+
+    def by_day(metric, names):
+        out = {}
+        for i in range(0, len(names), 400):
+            chunk, token = names[i:i + 400], None
+            q = [{"Id": "m%d" % j, "ReturnData": True, "MetricStat": {"Period": 86400, "Stat": "Sum", "Metric": {
+                "Namespace": "AWS/Lambda", "MetricName": metric, "Dimensions": [{"Name": "FunctionName", "Value": fn}]}}} for j, fn in enumerate(chunk)]
+            while True:
+                r = client("cloudwatch").get_metric_data(MetricDataQueries=q, StartTime=start, EndTime=end, **({"NextToken": token} if token else {}))
+                for res in r["MetricDataResults"]:
+                    for t, v in zip(res.get("Timestamps") or [], res.get("Values") or []):
+                        k = (chunk[int(res["Id"][1:])], core.as_utc(t).date().isoformat())
+                        out[k] = out.get(k, 0.0) + v
+                token = r.get("NextToken")
+                if not token:
+                    break
+        return out
+    inv = by_day("Invocations", sorted(fns))
+    if not inv:
+        ctx.log("normal days: CloudWatch gave nothing for %s..%s" % (missing[0], missing[-1]))
+        return []
+    dur = by_day("Duration", sorted({fn for (fn, _), v in inv.items() if v > 0}))
+    for d in missing:
+        daily[d] = {fn: [round(v, 1), round(core.lambda_cost_usd(dur.get((fn, d), 0.0), v, fns[fn]["mem"], fns[fn]["arch"]), 6)] for (fn, day), v in inv.items() if day == d and v > 0}
+    record_event("normal-days-read-back", {"days": {d: [len(daily[d]), round(sum(x[1] for x in daily[d].values()), 2)] for d in missing}}, now)
+    ctx.log("normal days read back from CloudWatch: %d (%s..%s)" % (len(missing), missing[0], missing[-1]))
+    return missing
+
+
 def ran_lately(ctx, names, state):
     """v1.8.0: the engines worth asking about this hour - CloudWatch's own list of what reported in the last 3 hours, plus whatever
     the last two reads saw running.  None when the list cannot be read (then every engine is asked, as until v1.7.2)."""
@@ -730,6 +770,10 @@ def meter(ctx, state, cfg, now, force=False):
     fns = {f["name"]: f for f in lv.list_functions(ctx)}
     names = sorted(fns)
     today = now.date().isoformat()
+    try:
+        days_read_back(ctx, m, fns, cfg, now)
+    except Exception as e:  # noqa: BLE001 - without them the sentinel measures against its floor, as for a new engine
+        ctx.log("normal days could not be read back: %s" % lv.err_code(e))
 
     def read(start, end_r, period, some=None):
         inv = _metric_sums(some or names, "Invocations", start, end_r, period)
@@ -953,18 +997,31 @@ def action_storm_selftest(event, context):
 
 
 def action_release_anomaly(event, context):
-    fn = event.get("function")
+    """{"action":"release_anomaly","function":F}: the hold ends now instead of after its cooldown; it still counts toward the third.
+    v1.9.3: with "false_alarm": "<why>" the hold was the guard's own mistake and is taken off the month's count too ("holds": how many, one if not said).
+    That works for a hold that already ended.  Nothing else changes, and it never touches an engine under CAP."""
+    fn, why = event.get("function"), str(event.get("false_alarm") or "").strip()
     now = now_utc()
     control = load_control()
     state = s3_get_json("state.json", None) or new_state(now)
     ctx = Ctx(control, state.setdefault("ledger", {}), context)
     e = ctx.ledger.get("lambda:" + (fn or ""))
-    if not e or e.get("stage") != "ANOM":
+    counted = (state.get("anomalies") or {}).get("holds") or {}
+    off = min(int(counted.get(fn) or 0), max(1, int(event.get("holds") or 1))) if why and (not e or e.get("stage") == "ANOM") else 0
+    if not off and (not e or e.get("stage") != "ANOM"):
         return {"error": "%s is not held by the anomaly sentinel" % fn, "stage": (e or {}).get("stage")}
-    e["release_after"] = now.isoformat()
-    done = anomaly_releases(ctx, state, now)
+    out = {"released": []}
+    if e:
+        e["release_after"] = now.isoformat()
+        out["released"] = anomaly_releases(ctx, state, now)
+    if off:
+        counted[fn] = int(counted[fn]) - off
+        if not counted[fn]:
+            counted.pop(fn)
+        out.update({"taken_off": off, "holds_left": int(counted.get(fn) or 0)})
+        record_event("anomaly-false-alarm", {"function": fn, "why": why[:300], "taken_off": off, "holds_left": out["holds_left"]}, now)
     s3_put_json("state.json", state)
-    return {"released": done}
+    return out
 
 
 def engine_caps(ctx, state, cfg, now, enforce):

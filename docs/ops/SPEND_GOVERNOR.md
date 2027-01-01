@@ -394,6 +394,18 @@ the floor instead of 3x its own median day. symdir does a few thousand lookups a
 * Proof: `tests/run_tests.py::test_anomaly_baselines_survive_the_month_rollover` (three days of record, a rollover, the baseline still has its days, an ordinary
   engine on the 1st is not a suspect). Nothing else moved; no control.json, cap or threshold changed.
 
+## v1.9.3 (2027-01-01) - a lost record of normal days is read back
+
+v1.9.2 kept the record of normal days from its own start on, but the month change of that night had already erased December's, and nothing put it back. So every engine was still measured
+against the floor for an unknown engine (600 runs, $3 a look) for the rest of Jan 1, and `justhodl-symdir` was held a second time at 16:07 UTC for 654 runs that cost 3 cents ("0 days of history").
+
+* **Every hourly look checks that the last 14 whole days are on record.** A missing one is read again from CloudWatch for every engine (runs and seconds by day), at most once a day, about two
+  cents for all fourteen; a day that is there is never touched. Event `normal-days-read-back`. If CloudWatch can't be read, the floor still guards, as before.
+* **A hold that was the guard's own mistake can be taken off the month's count**: `{"action":"release_anomaly","function":F,"false_alarm":"<why>","holds":n}`. It ends the hold if it still
+  stands, lowers the count that makes the third hold permanent, and writes `anomaly-false-alarm` with the reason. By hand only; never for an engine under CAP.
+* **No line moved**: three normal days of runs or one look over $2.50 still holds, $5 in a look still stays off, $50 a month still ends it.
+* Proof in `tests/run_tests.py`: January 1 as it was (1,000 runs an hour and an empty record) holds nothing for five hours; 90,000 runs in an hour and a dear hour are held as before.
+
 ## A high download figure is read twice (2026-12-31)
 
 At 04:37 UTC on Dec 31 the backstop mailed "81 GB left AWS in 1.0 hours". All 49,139 log files of that hour were read afterwards (ops 18613): it was 2.1 GB. The hourly look reads 400 log
