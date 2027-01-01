@@ -58,7 +58,7 @@ CLEAR = """(i) => { const o = document.querySelector(".osc[data-oid='" + i + "']
   if (window.JHIndYoY.modes()[i]) { const t = ch.timeScale(), w = t.width(), B = window.lastBars, end = t.timeToCoordinate(B[B.length - 1].time);
     h.querySelectorAll('canvas').forEach(k => { const q = k.getBoundingClientRect(), r = k.width / q.width, x1 = Math.min(w, end === null ? w : end - 6); if (q.left - b.left > 5 || q.height < 40) return;
       const d = k.getContext('2d').getImageData(0, 0, Math.max(1, Math.floor(x1 * r)), k.height).data; for (let j = 0; j < d.length; j += 4) if (d[j] > 245 && Math.abs(d[j + 1] - 179) < 6 && d[j + 2] < 12 && d[j + 3] > 200) amber++; }); }
-  return {marks: L.marks.length, first: L.marks.slice(-3), above: c.bottom <= b.top + 0.5, words: kids, amber, strip: L.words}; }"""
+  return {marks: L.marks.length, first: L.marks.slice(-3), above: c.bottom <= b.top + 0.5, words: kids, logo: [...document.querySelectorAll('#tv-attr-logo')].filter(e => getComputedStyle(e).display !== 'none').map(e => !!e.closest('.osc')).join(), amber, strip: L.words}; }"""
 SEE = """(i) => { const o = document.querySelector(".osc[data-oid='" + i + "']"), q = (s) => { const x = o && o.querySelector(s); return x && getComputedStyle(x).display !== 'none' ? x : null; }; if (!o) return null;
   const c = q('.jhit-c'), t = q('.jhiy-t'), v = q('.osc-v'), y = q('.jhiy-v'), h = o.querySelector('.osc-head').getBoundingClientRect(), x = o.querySelector('[data-act=x]'), xr = x && x.getBoundingClientRect();
   return {chip: c ? c.textContent : '', tip: c ? c.title : '', color: c ? getComputedStyle(c).color : '', turns: t ? t.classList.contains('on') : null, v: v ? v.textContent.slice(0, 120) : '', yoy: y ? y.textContent : '', close: xr ? xr.right <= innerWidth + 1 && xr.width > 0 : false, tall: Math.round(h.height), seen: window.JHIndTurn ? window.JHIndTurn.seen(i) : null}; }"""
@@ -142,7 +142,7 @@ with report("ops_19307_ind_lane") as r:
             def clear(i):                                                                            # marks in the strip, and none of their colors on the plot before the last reading
                 z = js(CLEAR, i) or {}
                 notes.append([name, i, "clear", z])
-                check(z.get("marks", 0) >= 1 and z.get("above") is True and z.get("words") == 0 and z.get("amber", 1) == 0, "%s: %s has %s marks above its plot and nothing on its line (%s)" % (name, i, z.get("marks"), {k: z.get(k) for k in ("above", "words", "amber", "raw")}))
+                check(z.get("marks", 0) >= 1 and z.get("above") is True and z.get("words") == 0 and z.get("amber", 1) == 0 and z.get("logo") == "false", "%s: %s has %s marks above its plot and nothing on its line (%s)" % (name, i, z.get("marks"), {k: z.get(k) for k in ("above", "words", "amber", "logo")}))
                 return z
 
             def zoom(tf):
