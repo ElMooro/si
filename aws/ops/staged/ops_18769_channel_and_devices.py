@@ -45,9 +45,6 @@ def main():
     tok = boto3.client("ssm", region_name="us-east-1").get_parameter(Name="/justhodl/api-admin/token", WithDecryption=True)["Parameter"]["Value"]
     print("::add-mask::" + tok)
     with report("ops_18769_channel_and_devices") as rep:
-        # every saved video: in English, and without the row times? The store mends it or gives it back to be written out again. Only counts are printed.
-        looked = [put({"redo": v["id"]}, tok) for v in ask(R, tok).get("videos", [])]
-        rep.log("saved videos looked at: %s, row times taken out: %d" % (dict(Counter(str(r.get("state") or r.get("code")) for r in looked)), sum(r.get("labels", 0) for r in looked)))
         d, q = ask(R + "?lists=1", tok), ask(R, tok)
         now = time.time() * 1000
         rep.log("lists: %d, one video every %s s, rest until: %s, devices seen: %s" % (len(d.get("lists", [])), (d.get("every") or 0) // 1000, "%d min from now" % ((d["pause"] - now) / 60000) if d.get("pause") else "none", {k: (ago(v["at"]), v["v"], v.get("did", "")) for k, v in (d.get("seen") or {}).items()}))
