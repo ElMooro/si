@@ -51,7 +51,7 @@ exec(compile(_src, _s.origin, "exec"), p8040.__dict__)
 safe_eval = p8040.safe_eval
 URL = "https://justhodl.ai/chart.html?s=%5EGSPC"
 READY = "() => !!((window.lastBars||[]).length > 100 && window.jhToggleIndicator && window.JHKhalidTags && window.JHSpx && window.JHIndYoY && window.JHIndYoY.patched() && document.getElementById('btn-spx'))"
-LAB = "claude/spx-turns-lab"
+LAB = "claude/spx-turns-lab2"
 FILES = ["jh-chart-ai-desk.js", "jh-fred-ui.js", "jh-chart-indyoy.js", "jh-chart-indturn.js", "jh-chart-spx.js"]
 SEE = """(i) => { const o = document.querySelector(".osc[data-oid='" + i + "']"), q = (s) => { const x = o && o.querySelector(s); return x && getComputedStyle(x).display !== 'none' ? x : null; }; if (!o) return null;
   const c = q('.jhit-c'), t = q('.jhiy-t'), v = q('.osc-v'), y = q('.jhiy-v'), h = o.querySelector('.osc-head').getBoundingClientRect(), x = o.querySelector('[data-act=x]'), xr = x && x.getBoundingClientRect();
@@ -148,7 +148,7 @@ with report("ops_19306_spx_turns") as r:
                     shot("failed")
                     continue
                 page.wait_for_timeout(3000)
-                check(js("() => window.JHIndYoY.version + ' ' + (window.JHIndTurn || {}).version + ' ' + window.JHSpx.version") == "1.6.0 1.0.0 2.1.0", name + ": the new versions run")
+                check(js("() => window.JHIndYoY.version + ' ' + (window.JHIndTurn || {}).version + ' ' + window.JHSpx.version") == "1.6.0 1.1.0 2.1.1", name + ": the new versions run")
                 zoom("W")                                                                            # the weekly chart of his photo
                 x = show("spccc", "pct", False)
                 check(x.get("turns") is False and not x.get("chip"), name + ": with Turns off the window is as it was: %s" % x.get("yoy"))
@@ -156,6 +156,12 @@ with report("ops_19306_spx_turns") as r:
                 x = show("spccc", "pct")
                 s = x.get("seen") or {}
                 check(x.get("turns") is True and bool(x.get("chip")) and s.get("marks", 0) >= 10, "%s: CCC on %%YoY: %s, %s marks, in three months %s" % (name, x.get("chip"), s.get("marks"), s.get("in3")))
+                own_ = js("() => { const q = document.querySelector(\".osc[data-oid='spccc'] .jhit-r\"), b = q && q.getBoundingClientRect(); return q ? {t: q.textContent, l: b.left, r: b.right, w: innerWidth, cut: q.scrollWidth - q.clientWidth} : null; }") or {}
+                check(bool(re.search(r"color .+ \d+ of \d+ false", own_.get("t", ""))) and own_.get("cut", 9) <= 1 and own_.get("r", 9999) <= own_.get("w", 0), name + ": its own record stands in the window, whole: %s" % own_)
+                if not touch:
+                    lg = js("() => { const d = window.JHSpx.data('spccc'), T = window.JHIndTurn, now = Date.now() / 1000, a = performance.now(); let r; for (let i = 0; i < 10; i++) r = T.calc(d.t, d.v, 'pct', now); const ms = (performance.now() - a) / 10; const day = w => new Date(T.friday(r.from + w) * 1000).toISOString().slice(0, 10), late = s => s.filter(f => day(f.w) >= '2024-10-01').map(f => day(f.e) + (f.d > 0 ? ' bottom ' : ' top ') + (f.w - f.e)); return {ms, color: late(r.flips), arrow: late(r.turns)}; }") or {}
+                    check(lg.get("ms", 99) < 25, "desktop: one window's turns take %.1f ms to work out" % lg.get("ms", -1))
+                    check(any(z.startswith("2025-04") and " top " in z for z in lg.get("color", [])) and any(z.startswith("2025-04") and " top " in z for z in lg.get("arrow", [])), "desktop: the April 2025 top of CCC has its color and its arrow; weeks after each turn: color %s, arrow %s" % (lg.get("color"), lg.get("arrow")))
                 check("Its own record since" in x.get("tip", "") and "did not call the S&P 500" in x.get("tip", ""), name + ": the hover holds its own record")
                 check(x.get("close") is True, name + ": the window's own buttons stay on the screen (head %s px)" % x.get("tall"))
                 window_("spccc", "ccc-after")
