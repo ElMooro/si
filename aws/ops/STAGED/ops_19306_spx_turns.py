@@ -81,6 +81,11 @@ with report("ops_19306_spx_turns") as r:
     late = [f for f in FILES if live(f) != plain(ours[f])]
     r.kv(mode="early" if late else "live", not_live_yet=", ".join(late))
 
+    for f in late:
+        x, y = live(f), plain(ours[f])
+        at = next((i for i, (p, q) in enumerate(zip(x, y)) if p != q), min(len(x), len(y)))
+        r.log("%s differs at %d (%d live, %d here): live %r, here %r" % (f, at, len(x), len(y), x[at - 20:at + 60], y[at - 20:at + 60]))
+
     def own(route):
         f = route.request.url.split("?")[0].rsplit("/", 1)[-1]
         return route.fulfill(status=200, content_type="application/javascript", body=ours[f]) if f in late else route.fallback()
