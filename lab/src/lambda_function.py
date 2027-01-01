@@ -133,7 +133,7 @@ def closes(bank, names, today):
 
 
 def facts(s3, cik):
-    """signed work and money paid ahead, from the filer's own document"""
+    """signed work, money paid ahead and the newest share count on a cover page, from the filer's own document"""
     try:
         f = json.loads(raw(s3, "data/xbrl-raw/CIK%010d.json" % cik)).get("facts") or {}
     except Exception:  # noqa: BLE001
@@ -141,7 +141,9 @@ def facts(s3, cik):
     today = date.today().isoformat()
     a = O.backlog(f, today)
     b = O.ahead(f, today)
-    return {"log": a, "adv": b}
+    c = (((f.get("dei") or {}).get("EntityCommonStockSharesOutstanding") or {}).get("units") or {}).get("shares") or []
+    c = max(((x.get("filed") or "", x.get("end") or "", x.get("val") or 0) for x in c), default=None)
+    return {"log": a, "adv": b, "sh": [c[0], c[2]] if c and c[0] > (date.today() - timedelta(days=200)).isoformat() and c[2] > 1e6 else None}
 
 
 def fmp(path, key=[]):   # noqa: B006 the key is asked once a run
@@ -238,7 +240,7 @@ def run(s3, dry=False):
     with ThreadPoolExecutor(24) as ex:
         sc = dict(ex.map(lambda t: (t, (get(s3, "data/stock-compare/t/%s.json" % t) or {})), T))
     od.setdefault("calls", {}), od.setdefault("facts", {})
-    stale = [t for t in T if (od["facts"].get(t) or {}).get("filed", 0) != ((sc[t].get("metrics") or {}).get("filed")) or not od["facts"].get(t)]
+    stale = [t for t in T if (od["facts"].get(t) or {}).get("filed", 0) != ((sc[t].get("metrics") or {}).get("filed")) or "sh" not in (od["facts"].get(t) or {})]
     with ThreadPoolExecutor(6) as ex:                                             # four megabytes a filer: only those with a new filing
         for t, f in ex.map(lambda t: (t, facts(s3, spell(idx, t)["cik"]) if spell(idx, t) else None), stale):
             if f is not None:
@@ -264,7 +266,8 @@ def run(s3, dry=False):
         d = B.prices(h["w"], h["d"], today, closed, h["hi"], h["lo"])
         M = {k: col[k][i] for k in col}
         a, n_ = spell(caps, t), M.get("revenue_ttm") / M["revenue_ps_ttm"] if M.get("revenue_ttm") and M.get("revenue_ps_ttm") else None      # the table's share count
-        b = n_ * d["px"] if n_ and n_ > 0 and t != "BRK-B" else None
+        n_ = max(n_ or 0, ((od["facts"].get(t) or {}).get("sh") or [0, 0])[1])      # and the count on its newest filing, which has the shares of a merger first
+        b = n_ * d["px"] if n_ and t != "BRK-B" else None
         cap = a * 1e6 if a else None
         if b and (not cap or b / cap > 1.3 and t not in B.MULTI):                  # newly issued shares (a merger) or a second class the first source misses
             cap = b
