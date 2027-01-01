@@ -46,6 +46,9 @@ def own(what):
         if what == "fails":
             return [(a + 9, max(v, .1)) for a, v in z]
         return [(z[k][0] + 1, float(np.mean([v for _, v in z[k - 4:k + 1]]))) for k in range(4, len(z))]
+    if what in ("lead", "fail", "sell"):                          # the crowd of all US stocks, counted each evening by crowd.py
+        import crowd as W
+        return [(Q.dn(d), v) for d, v in W.series(private(PRIV + "crowd.json"), what)]
     d = S.get("data/auction-lab/history.json")                    # every Treasury auction since 1979, each scored against the twelve before it
     c, bill = d["cols"], {i for i, b in enumerate(d["buckets"]) if "Week" in b or "Day" in b or b == "Other"}
     k, w = ("s", 91) if what == "auction" else ("zs", 63)

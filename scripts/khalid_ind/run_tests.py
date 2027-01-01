@@ -31,7 +31,7 @@ def test_formulas():
     for g in G.ALL:
         assert g["id"] not in ids and g["kind"] in G.ASK and all(A.good(p) for p in g["parts"]), g["id"]
         ids.add(g["id"])
-        assert all(A.words(p) for p in g["parts"]) and 2 <= len(g["parts"]) + (g["id"] == "pastop") <= 5
+        assert all(A.words(p) for p in g["parts"]) and 2 <= len(g["parts"]) + (g["id"] in ("pastop", "leadersbreak", "outfail", "sellingside")) <= 5
     assert not A.good({"x": "spx-y2", "op": "level", "want": 1}) and not A.good({"x": "spx", "op": "level", "want": 1}) and not A.good({"x": "os", "op": "level", "want": 1})
     assert set(B.SHORT) == set(A.ATOMS)
     assert A.words({"x": "copper/gold", "op": "pct", "n": 126, "want": -1}) == "copper against gold, falling over 6 months"
@@ -47,6 +47,61 @@ def test_no_look_ahead():
         assert np.array_equal(np.isfinite(a), np.isfinite(b)) and np.allclose(a[np.isfinite(a)], b[np.isfinite(b)]), g["id"] + " saw the future"
         v = a[np.isfinite(a)]
         assert v.min() >= 0 and v.max() <= 100
+
+
+def bars(n=3200, seed=3):
+    """one made-up stock with trends, quiet and loud days, and the index beside it"""
+    r = np.random.default_rng(seed)
+    shock = np.zeros(n)
+    for i in range(700, n, 420):                 # a fast rise and a fall that takes most of it back in three days
+        shock[i:i + 60], shock[i + 62:i + 65] = .007, -.11
+    wave = shock + np.sin(np.arange(n) / r.uniform(60, 220) + r.uniform(0, 6)) * .004
+    c = 40 * np.exp(np.cumsum(r.normal(.0002, .018, n) + wave))
+    o = np.append(c[0], c[:-1]) * np.exp(r.normal(0, .004, n))
+    P = {"o": o, "c": c, "a": c, "h": np.maximum(o, c) * (1 + r.exponential(.004, n)), "l": np.minimum(o, c) * (1 - r.exponential(.004, n))}
+    P["d"] = c * np.round(1e6 * np.exp(r.normal(0, .55, n)))
+    return P, 100 * np.exp(np.cumsum(r.normal(.0003, .009, n) + wave * .5))
+
+
+def test_lessons():
+    """the signs of the videos: nothing later is used, the chart's own code finds the same ones, and a made-up case of each kind fires"""
+    import json
+    import shutil
+    import subprocess
+    import lessons as LS
+    import tape as TP
+    seen, packs = {k: 0 for k in LS.SIGNS}, []
+    for q in range(14):
+        P, px = bars(seed=q)
+        M, B = LS.market(px), TP.base(P)
+        S, n = LS.signs(B, M), len(px)
+        cut = 2000 + 50 * q
+        T2 = LS.signs(TP.base({k: v[:cut] for k, v in P.items()}), LS.market(px[:cut]))
+        ok = (np.arange(n) >= 260) & ~B["bad"]
+        for k, v in S.items():
+            assert list(v[v < cut]) == list(T2[k]), k + " saw the future"
+            seen[k] += len(v)
+        full, part = LS.crowd(B, ok), LS.crowd(TP.base({k: v[:cut] for k, v in P.items()}), ok[:cut])
+        for k in LS.CROWD:
+            assert np.array_equal(full[k][0][:cut], part[k][0]) and np.array_equal(full[k][1][:cut], part[k][1]), k
+        flag = [int(a) + 2 * int(b) + 4 * int(c) for a, b, c in zip(M["up"], M["high"], M["low"])]
+        packs.append({"bars": [[float(P[k][i]) for k in "ohlc"] + [float(P["d"][i] / P["c"][i])] for i in range(n)], "flag": flag, "want": {k: [int(i) for i in v if ok[i]] for k, v in S.items()}})
+    assert all(seen[k] for k in LS.SIGNS ), seen
+    assert set(LS.SIGNS) == set(S) and {b for _, b in LS.FAILED} == {"accumulation", "start", "distribution", "top", "end"}
+    if shutil.which("node"):                     # the chart draws these by itself: both must say the same
+        js = os.path.join(os.path.dirname(os.path.dirname(HERE)), "jh-chart-khalid-lessons.js")
+        code = "const T=require(process.argv[1]);let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{console.log(JSON.stringify(JSON.parse(s).map(p=>T.signs(p.bars.map((b,i)=>({time:i*86400,open:b[0],high:b[1],low:b[2],close:b[3],volume:b[4]})),d=>p.flag[d],()=>2026))))})"
+        got = json.loads(subprocess.run(["node", "-e", code, js], input=json.dumps(packs), capture_output=True, text=True, check=True).stdout)
+        for g, p in zip(got, packs):
+            assert g == p["want"], [k for k in g if g[k] != p["want"][k]]
+
+
+def test_share_count():
+    import tape as TP
+    d = np.arange(6)
+    c = TP.one_share_count(d, np.array([10., 10, 10, 10, 5, 5]), np.array([10., 10, 10, 10, 5, 5]), 3, [("d4", 2.0)], ["d%d" % i for i in range(6)])
+    assert list(c) == [5.0] * 6                                  # two for one on the fifth day: the days before it halve
+    assert TP.faults(np.array([10., 10, 30, 10, 10, 10, 10, 10, 10, 10, 10, 10]))[:8].all()
 
 
 def test_past_tops():

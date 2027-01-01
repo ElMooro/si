@@ -58,6 +58,8 @@ ATOMS = {
     "deposits": (("fred:DPSACBW027SBOG",), "bank deposits", "price", 30), "mxn": (("fred:DEXMXUS",), "pesos per dollar", "price", 16), "brl": (("fred:DEXBZUS",), "Brazilian real per dollar", "price", 16),
     "zar": (("fred:DEXSFUS",), "South African rand per dollar", "price", 16), "inr": (("fred:DEXINUS",), "rupees per dollar", "price", 16), "y1": (("fred:DGS1",), "the 1-year Treasury yield", "rate", 8), "eth": (("px:ETH",), "Ether", "price", 8),
     "profits": (("fred:CP",), "company profits", "price", 330),
+    # added on Jan 1 2027 from the chart lessons of his videos: all US stocks read at once (crowd.py)
+    "crowdlead": (("jh:lead",), "last quarter's leaders now 15 percent or more under their high", "rate", 10), "crowdfail": (("jh:fail",), "fresh breakouts back under where they started", "rate", 10), "crowdsell": (("jh:sell",), "stocks whose volume goes to down days", "rate", 10),
     # added on Dec 31 2026: things his notes name that had no reading here yet
     "unpaid": (("fred:DRALACBS",), "loans behind on their payments", "rate", 260), "homeprice": (("fred:CSUSHPINSA",), "US home prices", "price", 150), "factoryprice": (("fred:PPIACO:12m",), "factory prices on a year", "rate", 60),
     "toplike": (("calc:toplike",), "how closely the S&P 500's last year matches a past top", "rate", 8), "bondlink": (("calc:bondlink",), "stocks and Treasuries moving together, 6 months", "rate", 10), "dollarlink": (("calc:dollarlink",), "stocks and the dollar moving together, 6 months", "rate", 10)}

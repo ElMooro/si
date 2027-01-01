@@ -8,13 +8,16 @@ from __future__ import annotations
 import json
 import math
 import multiprocessing as mp
+import os
 import sys
 import time
 
 import numpy as np
 
-import lessons as LS
-import tape as TP
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.join(os.path.dirname(HERE), "market_ai")]
+import lessons as LS  # noqa: E402
+import tape as TP  # noqa: E402
 
 SPANS, CUT, HOLD, COST = {"m1": 21, "m3": 63, "m6": 126}, "2011-01-01", 63, .0015
 _G = {}
@@ -29,9 +32,7 @@ def who():
 
 def index(days):
     """the S&P 500 as the fund SPY with dividends, on the tape's days"""
-    import store as S  # noqa: F401 - scripts/market_ai, read only
-    import load as L   # noqa: F401
-    import sources as Z
+    import sources as Z                                                  # scripts/market_ai, read only
     import series as Q
     row = {a[0]: a for a in Z.ASSETS}["SPY"]
     p = {Q.ds(d) if not isinstance(d, str) else d: v for d, v in Z.clean(Z.bank(*row[3:5]))}
@@ -154,11 +155,12 @@ def main():
         print("%-7s" % s, {h: {k: v[:2] for k, v in out[s][h].items()} for h in ("early", "late")}, out[s]["money"], flush=True)
     cr = {k: [sum(c[k][j] for _, c, _ in res) for j in (0, 1)] for k in LS.CROWD}
     hist = {"days": days, **{k: [[int(x) for x in a], [int(x) for x in b]] for k, (a, b) in cr.items()}}
-    rec = {"as_of": days[-1], "from": days[0], "stocks": len(R), "cut": CUT, "signs": out}
+    rec = {"as_of": days[-1], "from": days[0], "stocks": sum(len(r[1]) > 0 for r in R), "cut": CUT, "signs": out}
     if "dry" not in sys.argv:
         import load as L
         L.put(L.PRIV + "crowd.json", hist, private=True)
         L.put(L.PRIV + "signs-record.json", rec, private=True)
+        L.put(L.PRIV + "crowd-state.json", {}, private=True)              # so that crowd.py writes the page's file again tonight
     print("RECORD", json.dumps(rec, separators=(",", ":")))
     print("crowd", {k: (sum(v[0]), sum(v[1])) for k, v in hist.items() if k != "days"}, "seconds", round(time.time() - t0))
 

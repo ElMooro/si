@@ -3,9 +3,9 @@ we have the transcripts from my youtube videos. Analyze them ... the beginning o
 identify tops. Identify when a trend is about to end").
 
 430 videos were read by a free open model on GitHub's machine: 222 of them teach rules for reading a chart, 2,218 in all, mostly Wyckoff's
-and Livermore's. About 110 ways of writing them down were asked of 7,953 US stocks since 1998, the ones that are gone included. Each sign is
+and Livermore's. About 150 ways of writing them down were asked of every US stock traded enough since 1998, the ones that are gone included. Each sign is
 known at the close it fires on and is held against the stocks of the same day with the same swings and the same 12-month rise; it counts as
-held when it points the same way, clear of chance, on 1998 to 2010 and on 2011 to today. The eight here did. What failed is named in FAILED.
+held when it points the same way, clear of chance, on 1998 to 2010 and on 2011 to today. The nine here did. What failed is named in FAILED.
 No sentence of a video is in this file: the words are our own."""
 from __future__ import annotations
 
@@ -23,11 +23,13 @@ SIGNS = {
     "spring": ("Spring under a long base", "bad", "After a big fall and a base of about five months, price dips under the base and closes back inside. The videos call it the best place to buy. While the S&P 500 is rising it has been one of the worst.", "m3"),
     "sinks": ("New low with the market", "bad", "The S&P 500 pulls back to a two-month low inside its own uptrend, and this stock falls to a new one-year low with it. Weak hands all around.", "m6"),
     "turned": ("Lower high, lower low", "bad", "An uptrend makes a lower high and a lower low while the S&P 500 is under its 200-day average. The trend has most likely ended.", "m3"),
+    "halfback": ("Half the rise gone in three days", "bad", "A stock up a fifth or more in six months gives back half of that rise within three sessions. Livermore sold on this. The first month after it is the weak part, also while the S&P 500 is above its 200-day average.", "m1"),
     "worst": ("Biggest drop of the uptrend", "bad", "The largest one-day fall in six months, on at least double volume, inside an uptrend. Livermore's abnormal reaction: the first month after it is the weak part.", "m1"),
 }
+TRIED = 150          # ways of writing the rules down that were asked of history, these nine among them
 FAILED = [
     ("Spring in a 40-day base", "accumulation"), ("Quiet spring, loud spring", "accumulation"), ("Sign of strength: a wide bar out of the base on heavy volume", "accumulation"), ("Quiet second visit to a panic low", "accumulation"),
-    ("Volume going to up days inside a base", "accumulation"), ("Higher floors inside a base", "accumulation"), ("Holding up while the market drops", "accumulation"),
+    ("Volume going to up days inside a base", "accumulation"), ("Higher floors inside a base", "accumulation"), ("First higher high and higher low after a big fall", "accumulation"), ("Holding up while the market drops", "accumulation"),
     ("Breakout from a base, on any volume", "start"), ("Breakout by 3 percent that holds three days", "start"), ("First time over $100", "start"), ("Four-candle reversal", "start"),
     ("Upthrust: a false break over the range", "distribution"), ("Heavy volume without progress near the high", "distribution"), ("Volume going to down days near the high", "distribution"), ("Range lost on heavy volume", "distribution"),
     ("Buying climax: record volume and a close off the high", "top"), ("Reversal bar at a new high", "top"), ("Shorter and shorter pushes to new highs", "top"), ("A rally that stops at the old high", "top"),
@@ -68,7 +70,8 @@ def signs(B, M):
         lit = {"run": first(new & (run >= 6 * vol) & (run >= .25) & (c / lo >= 1.6) & (top((rv >= 2).astype(float), 5) > 0)), "fresh": first(new, 120),
                "rest": first(trend & (back <= -.05) & (back >= -.12) & (calm < .8) & rise & (c > a50), 10), "left": first(M["high"] & (c <= 1.03 * lo)),
                "spring": first(base & dipped & (c > RL * 1.005) & rise), "sinks": first(M["low"] & (c <= lo)),
-               "turned": first(trend & (ph < pl * .99) & (low(l, 20) < lag(low(l, 20), 20))), "worst": first(trend & (r <= lag(low(r, 126), 1)) & (r < -2.5 * vol) & (rv >= 2))}
+               "turned": first(trend & (ph < pl * .99) & (low(l, 20) < lag(low(l, 20), 20))), "halfback": first((lag(c, 3) / lag(c, 129) >= 1.2) & (c <= lag(c, 3) - .5 * (lag(c, 3) - lag(c, 129))) & (lag(c, 3) >= .9 * lag(hi, 3))),
+               "worst": first(trend & (r <= lag(low(r, 126), 1)) & (r < -2.5 * vol) & (rv >= 2))}
     return {k: i[M["down" if k == "turned" else "up"][i]] for k, i in lit.items()}
 
 
