@@ -1095,6 +1095,8 @@ app.whenReady().then(async () => {
     videos, log, version: app.getVersion(), freeGb: () => require('node:os').freemem() / 1073741824, away: () => powerMonitor.getSystemIdleTime() > 600,
     diskGb: () => { try { const d = require('node:fs').statfsSync(app.getPath('userData')); return d.bavail * d.bsize / 1073741824; } catch (e) { return 99; } },
     exec: (js) => { const t = chartPage(); return t ? t.view.webContents.executeJavaScript(js, true) : null; },
+    // when no page answers: through the door, by Node's own client, which does not wait behind the pages
+    direct: async (method, body, token, query) => { const r = await limitedFetch(PROXY + '/owner-api/brain-videos' + query, { method, headers: { Authorization: 'Bearer ' + token, ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) }, 40000, nodeFetchAll || undefined); return { ok: r.ok, status: r.status, doc: await r.json().catch(() => null) }; },
     // the chart holds no sign-in, or an old one: this allowed computer gets one from the door, for this list alone
     session: doorSession,
     // only while a list is at work, the charger is in and he said so on the Brain page; a shut lid sleeps all the same

@@ -27,7 +27,7 @@ const id = (n) => 'v' + String(n).padStart(10, '0');
 const queue = (o = {}) => {
   const put = [], read = [], gone = new Set(), V = { better: false, claim() {}, room: () => o.room || '', state: () => [], find: async () => o.find, list: async (x, known) => { read.push(['list', x, known]); return o.list || { stage: 'done', title: 'T', items: [[id(1), 'a', 'b', 5]] }; }, read: async (x, q) => { read.push([x, q.listen]); const k = (o.kinds || {})[x]; return k ? { stage: 'refused', kind: k, why: k } : { stage: 'done', meta: { id: x, title: 't' }, segs: [[0, 1, 'x']], lang: 'en' }; } };
   const q = new VideoQueue({ videos: V, log: () => {}, exec: () => null, restMs: 0, freeGb: () => .5, version: '9' }); let asked = 0;
-  q.call = async (m, b, query) => { if (m === 'PUT') { if (b.reading) return { ok: true, status: 200 }; put.push(b); if (b.save) gone.add(b.save.id); if (b.failed) gone.add(b.failed); return { ok: true, status: 200 }; } assert.match(query, /^\?app=[a-z0-9]{8}&kind=laptop&en=1&v=9(&did=(list|video|read)%20\w+(%20of%20\d)?)?$/); asked++; if (o.off && read.length >= o.off) return { ok: true, doc: { queue: [], videos: [], next: null } }; const items = Array.from({ length: 9 }, (_, i) => ({ id: id(i), listen: o.listen === i })).filter((x) => !gone.has(x.id)); return { ok: true, doc: { queue: [], videos: [], next: { n: items.length, items, read: o.read || [], ...(o.look && asked === 1 ? { look: o.look } : {}), ...(o.find && asked === 1 ? { find: ['fed guy'] } : {}), pause: o.pause || 0 } } }; };
+  q.call = async (m, b, query) => { if (m === 'PUT') { if (b.reading) return { ok: true, status: 200 }; put.push(b); if (b.save) gone.add(b.save.id); if (b.failed) gone.add(b.failed); return { ok: true, status: 200 }; } assert.match(query, /^\?app=[a-z0-9]{8}&kind=laptop&en=1&v=9(&did=(list|video|read|save)%20\w+(%20of%20\d)?)?$/); asked++; if (o.off && read.length >= o.off) return { ok: true, doc: { queue: [], videos: [], next: null } }; const items = Array.from({ length: 9 }, (_, i) => ({ id: id(i), listen: o.listen === i })).filter((x) => !gone.has(x.id)); return { ok: true, doc: { queue: [], videos: [], next: { n: items.length, items, read: o.read || [], ...(o.look && asked === 1 ? { look: o.look } : {}), ...(o.find && asked === 1 ? { find: ['fed guy'] } : {}), pause: o.pause || 0 } } }; };
   return { q, put, read };
 };
 test('five at a look, saved as a playlist\'s; a break is a break; a robot question or two that do not open stop it for hours', async () => {
@@ -93,4 +93,12 @@ test('what he adds goes before a check that is under way, from here at once and 
 test('a list he adds on the phone goes before the rest of the one being read', async () => {
   const a = queue(), call = a.q.call; let n = 0; a.q.call = async (...x) => { const r = await call(...x); if (r.doc && r.doc.next && ++n === 3) r.doc.next.look = [{ id: 'PLabcdefghij1', known: [], fresh: true }]; return r; };
   await a.q.look(); assert.ok(a.read.length < 5, String(a.read.length)); for (let i = 0; i < 40 && a.read.length < 5; i++) await new Promise((r) => setTimeout(r, 50)); assert.ok(a.read.length >= 5, 'it goes on by itself');
+});
+
+test('the chart tab does not answer: what was read is sent past it, and what does not arrive is told', async () => {
+  const { VideoQueue } = require('../src/main/videos'), sent = [], q = new VideoQueue({ videos: {}, log: () => {}, exec: () => null, session: async () => ({ access_token: 'tok', expires_at: Date.now() / 1000 + 3600 }), direct: async (...x) => { sent.push(x); return { ok: true, status: 200, doc: { a: 1 } }; } });
+  assert.deepEqual((await q.call('PUT', { b: 1 })).doc, { a: 1 }); assert.deepEqual(sent, [['PUT', { b: 1 }, 'tok', '']]);
+  const none = new VideoQueue({ videos: {}, log: () => {}, exec: () => null, direct: async () => { throw new Error('no'); } }); assert.equal(await none.call('GET'), null);
+  const a = queue({ look: [{ id: 'PLabcdefghij1', known: [] }] }), call = a.q.call; a.q.call = (m, b, u) => (m === 'PUT' && b.page ? Promise.resolve(null) : call(m, b, u)); await a.q.look(); assert.equal(a.q.lost.id, 'PLabcdefghij1');
+  const b = queue(), cb = b.q.call; b.q.call = (m, x, u) => (m === 'PUT' && x.save ? Promise.resolve({ ok: false, status: 503 }) : cb(m, x, u)); await b.q.look(); assert.equal(b.q.did, 'save 503'); assert.equal(b.q.took.size, 0, 'it comes again');
 });

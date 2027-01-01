@@ -258,7 +258,7 @@ function keep(k, r) { if (r.segs) { k.segs.push(...r.segs); k.second.push(...(r.
 // The list a phone (or a page closed too early) left behind: looked at every few minutes through one of the site's own open pages,
 // which is where the owner's sign-in lives. exec(js) runs in such a page.
 class VideoQueue {
-  constructor({ videos, exec, log, session = async () => null, everyMs = 5 * 60 * 1000, freeGb = () => 99, away = () => false, diskGb = () => 99, settleMs = 8000, restMs = 90 * 1000, awake = () => {}, version = '' }) { this.awake = awake; this.paced = null; this.sinceEar = 0; this.restMs = restMs; this.version = version; this.took = new Set(); Object.assign(this, { videos, exec, log, session, everyMs, freeGb, away, diskGb, settleMs }); this.busy = false; this.own = null; this.pc = require('crypto').randomBytes(4).toString('hex'); this.told = ''; this.toldAt = 0; }
+  constructor({ videos, exec, log, session = async () => null, everyMs = 5 * 60 * 1000, freeGb = () => 99, away = () => false, diskGb = () => 99, settleMs = 8000, restMs = 90 * 1000, awake = () => {}, version = '', direct = null }) { this.awake = awake; this.direct = direct; this.paced = null; this.sinceEar = 0; this.restMs = restMs; this.version = version; this.took = new Set(); Object.assign(this, { videos, exec, log, session, everyMs, freeGb, away, diskGb, settleMs }); this.busy = false; this.own = null; this.pc = require('crypto').randomBytes(4).toString('hex'); this.told = ''; this.toldAt = 0; }
   start() { this.first = setTimeout(() => this.look(), 25 * 1000); this.timer = setInterval(() => this.look(), this.everyMs); this.guard = setInterval(() => this.still(), 60 * 1000); }
   stop() { clearTimeout(this.first); clearInterval(this.timer); clearInterval(this.guard); }
   // Nothing gave a sign for twelve minutes while there was work: it hangs, and is begun again by itself. Asked twice, a minute apart, because a laptop that
@@ -271,10 +271,13 @@ class VideoQueue {
   async call(method, body, query = '') {
     const now = Date.now() / 1000, own = () => (this.own && this.own.expires_at > now + 60 ? this.own.access_token : '');
     const ask = (token) => this.exec(`(${api.toString()})(${JSON.stringify(method)},${JSON.stringify(body === undefined ? null : body)},${JSON.stringify(token)},${JSON.stringify(query)})`); this.beat = Date.now();
-    const r = await within(ask(own()), 45000).catch(() => null);                                // a page that never answers must not stop the lists for good
-    if (!r || r.ok || (r.status !== 0 && r.status !== 401)) return r;
+    // A page that never answers must not stop the lists for good, nor lose what was just read: this process then asks by itself, past the pages
+    // (his laptop, 2027-01-01: the app was slow, and from 7:49 PM on the reader read and nothing of it arrived).
+    const straight = async () => { if (!this.direct) return null; if (!own()) this.own = await this.session().catch(() => null); const r = own() ? await within(this.direct(method, body, own(), query), 45000).catch(() => null) : null; this.beat = Date.now(); return r; };
+    const r = await within(ask(own()), this.direct ? 20000 : 45000).catch(() => null);
+    if (!r) return straight(); if (r.ok || (r.status !== 0 && r.status !== 401)) return r;
     this.own = await this.session();
-    return own() ? within(ask(own()), 45000).catch(() => null) : r;
+    return own() ? (await within(ask(own()), 45000).catch(() => null)) || straight() : r;
   }
   // the list as his devices ask for it: the store then knows this computer is awake, and gives two of them different videos
   mine() { return this.call('GET', undefined, `?app=${this.pc}&kind=laptop&en=1&v=${encodeURIComponent(this.version)}${this.did || this.last ? '&did=' + encodeURIComponent(this.did || `read ${Math.round(this.last.ms / 1e4) * 10}s of ${this.last.many}`) : ''}`); }

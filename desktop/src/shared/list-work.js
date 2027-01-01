@@ -23,6 +23,8 @@ function pace(had, now = Date.now(), every = 0) {
 
 // the names he typed and the lists he just added: he is waiting for these
 async function names(q, next) {
+  // what did not arrive in the store is told at the next look, and read again then
+  const sent = async (p) => { const r = await p; if (!r || !r.ok) { q.did = 'save ' + (r ? r.status : 'none'); return false; } return true; };
   const bot = async (r) => { if (r.kind !== 'bot') return false; await q.call('PUT', { hold: { why: r.why, ms: 6 * HOUR } }); next.pause = 1; return true; };
   for (const w of (next.find || []).slice(0, 1)) { const f = await q.videos.find(w); if (f.kind === 'net' || f.kind === 'stopped') return; await q.call('PUT', { found: { q: w, matches: f.matches || [], why: f.why || '' } }); if (await bot(f)) return; }
   for (const l of (next.look || next.read.map((id) => ({ id, known: [] }))).slice(0, 3)) {
@@ -30,7 +32,7 @@ async function names(q, next) {
     // a phone is often put away before a long list is through: its first rows are kept at once, so that the next visit has something to do
     const p = await q.videos.list(l.id, l.known, q.early && !(l.known || []).length ? async (x) => { await put(x, { more: true }); if (x.as) l.id = x.as; next.fresh = true; } : null); q.did = p.stage === 'done' ? '' : 'list ' + p.kind; if (p.kind === 'net' || p.kind === 'stopped') { q.lost = { id: l.id, at: Date.now() }; return; }
     // a channel's list is called "Uploads from …"; its own name is known already
-    if (p.stage === 'done') await put(p, { ...(p.part ? { part: true } : {}), ...(p.all > 0 ? { all: p.all } : {}) }); else await q.call('PUT', { page: { id: l.id, why: p.why, kind: p.kind } });
+    if (p.stage === 'done') { if (!await sent(put(p, { ...(p.part ? { part: true } : {}), ...(p.all > 0 ? { all: p.all } : {}) }))) { q.lost = { id: l.id, at: Date.now() }; return; } } else if (!await sent(q.call('PUT', { page: { id: l.id, why: p.why, kind: p.kind } }))) return;
     if (await bot(p)) return;
     if (p.stage === 'done') next.fresh = true;
   }
@@ -65,7 +67,7 @@ async function lists(q, next) {
     if (v.kind === 'bot') { q.took.delete(x.id); return hold(v.why, 6 * HOUR); }
     if (v.stage === 'done') {
       const s = await put({ save: { ...saveOf(v), from: 'playlist' } }); bad = 0;
-      if (s && s.ok) n++; else { q.log(`playlist video not saved: ${s && s.status}`); if (!s || s.status !== 422) { q.took.delete(x.id); return over(); } await put({ failed: x.id, why: 'There are no words in this video.', kind: 'words' }); }
+      if (s && s.ok) n++; else { q.did = 'save ' + (s ? s.status : 'none'); q.log(`playlist video not saved: ${s && s.status}`); if (!s || s.status !== 422) { q.took.delete(x.id); return over(); } await put({ failed: x.id, why: 'There are no words in this video.', kind: 'words' }); }
     } else {
       await put({ failed: x.id, why: v.why, kind: v.kind });
       if (['load', 'captions', 'stuck', 'step', 'advert'].includes(v.kind) && ++bad >= 2) return hold('Two videos in a row did not open.', 3 * HOUR);
