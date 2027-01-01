@@ -113,7 +113,7 @@ export async function season(sym) {
 // The big line on Today: as much as the span needs and no more. [{ t, v }] and the close it is measured from.
 export async function lineOf(sym, r) {
   const y = (range, interval = '1d') => proxy(`yf-ohlc?symbol=${enc(sym)}&range=${range}&interval=${interval}&nowarehouse=1`, { ttl: 300000 }).then((d) => toBars(d));
-  if (r === '1D') { const [b, d] = await Promise.all([insideDay(sym, 5, 'minute', 6), y('1mo')]), day = Math.floor(b[b.length - 1].time / DAY) * DAY, l = b.filter((x) => x.time >= day), before = d.filter((x) => x.time < day).pop(); return { l: l.map((x) => ({ t: x.time, v: x.close })), base: before ? before.close : l[0].open, day, inside: true, whole: (endOf(day) / 60 - 570) / 5 }; }
+  if (r === '1D') { const [all, d] = await Promise.all([insideDay(sym, 5, 'minute', 6), y('1mo')]), own = kindOf(sym) === 'stock' ? regular(all, 300) : all, b = own.length ? own : all, day = Math.floor(b[b.length - 1].time / DAY) * DAY, l = b.filter((x) => x.time >= day), before = d.filter((x) => x.time < day).pop(); return { l: l.map((x) => ({ t: x.time, v: x.close })), base: before ? before.close : l[0].open, day, inside: true, whole: (endOf(day) / 60 - 570) / 5 }; }
   const b = r === 'All' ? await y('max', '1mo') : r === '5Y' ? await y('5y', '1wk') : await y('1y'), end = b[b.length - 1].time, n = { '1M': 31, '6M': 184 }[r], l = n ? b.filter((x) => x.time >= end - n * DAY) : b;
   return { l: l.map((x) => ({ t: x.time, v: x.close })), base: l[0].close };
 }

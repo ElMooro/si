@@ -32,6 +32,6 @@ export const tradingDay = (ms) => { const p = nyParts(ms); return !kind(U(p.year
 // Where each five-minute price stands on a day's line. A stock that trades little has no price in some of them: the line keeps the clock.
 export function slots(d) {
   const l = d.l; if (!d.inside || l.length < 2) return l.map((_, j) => j);
-  const open = d.day + 570 * 60, from = l[0].t >= open && l[0].t < open + 3600 ? open : l[0].t;
+  const open = d.day + 570 * 60, from = l[0].t >= open && l[l.length - 1].t < d.day + endOf(d.day) ? open : l[0].t;
   return l.map((p) => Math.floor((p.t - from) / 300));
 }

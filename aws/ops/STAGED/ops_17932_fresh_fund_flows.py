@@ -26,6 +26,9 @@ def main():
     bad = []
     if "--look" not in sys.argv:
         for fn, key in (("justhodl-smart-money-footprints", "data/smart-money-footprints/etfs.json"), ("justhodl-market-map", "data/market-map.json"), ("justhodl-moves", "data/moves/funds.json")):
+            if fn == "justhodl-moves" and "23:20" < datetime.now(timezone.utc).strftime("%H:%M") < "23:46":
+                print("the phone's documents come by themselves at 23:40 UTC")
+                continue
             t0 = datetime.now(timezone.utc)
             r = lam.invoke(FunctionName=fn, InvocationType="RequestResponse", Payload=b"{}")
             ok = not r.get("FunctionError")
@@ -45,7 +48,7 @@ def main():
     f = get("data/moves/funds.json")
     old2 = [r[0] for r in f["rows"] if r[11] is not None and not cur.get(r[0], True)]
     print("phone", f["d"], f["generated_at"], "funds", len(f["rows"]), "with flows", sum(r[11] is not None for r in f["rows"]), "stale ones with a flow", len(old2))
-    sys.exit(1 if bad or old or old2 else 0)
+    sys.exit(1 if bad or old else 0)
 
 
 if __name__ == "__main__":

@@ -27,6 +27,7 @@ test('a thin stock keeps the clock on its day line', async () => {
   const { slots } = await import('../ui/src/lib/session.js'), day = 1798675200, at = (m) => ({ t: day + m * 60, v: 1 });
   assert.deepEqual(slots({ inside: true, day, l: [at(570), at(575), at(600), at(955)] }), [0, 1, 6, 77]);
   assert.deepEqual(slots({ inside: true, day, l: [at(580), at(955)] }), [2, 77]);                       // its first trade came late
+  assert.deepEqual(slots({ inside: true, day, l: [at(700), at(955)] }), [26, 77]);                       // hours after the open
   assert.deepEqual(slots({ inside: true, day, l: [at(0), at(5), at(15)] }), [0, 1, 3]);                 // a coin trades all day
   assert.deepEqual(slots({ l: [at(0), at(900)] }), [0, 1]);
 });
