@@ -12,3 +12,6 @@ esac
 case "$(cat lab/job)" in
   *page*) python3 -m pip install -q playwright; python3 lab/page.py "$OUT" ;;
 esac
+case "$(cat lab/job)" in
+  *live*) python3 -m pip install -q playwright; python3 lab/live.py "$OUT" ;;
+esac
