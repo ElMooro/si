@@ -34,5 +34,6 @@ with sync_playwright() as p:
         print('wide', pg.evaluate("[document.documentElement.scrollWidth, innerWidth]"), pg.evaluate("(document.body.innerText.match(/undefined|NaN|null|\\[object/g)||[]).length"))
         if not ph:
             pg = c.new_page(); pg.on('pageerror', lambda e: errs.append('home ' + str(e)[:200])); pg.goto('https://justhodl.ai/', wait_until='domcontentloaded'); print('home', ready(pg, "document.getElementById('hd-hot')&&document.getElementById('hd-hot').dataset.whReady==='1'")); pg.wait_for_timeout(6000); pg.screenshot(path=str(OUT / 'home.png'))
+            pg.evaluate("window.JHBBGO&&0"); print('icon', pg.evaluate("fetch('/jh-tool-cats.js',{cache:'no-store'}).then(r=>r.text()).then(t=>t.includes('t-hot'))"), 'go', pg.evaluate("fetch('/jh-chart-bbgo.js',{cache:'no-store'}).then(r=>r.text()).then(t=>t.includes('HOTSAY'))"))
             print(pg.evaluate("(()=>{const r=document.getElementById('hd-hot').getBoundingClientRect();return [r.top,r.bottom,innerHeight]})()"))
     print('errors', errs[:8]); b.close()
