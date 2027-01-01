@@ -228,6 +228,30 @@ with report("ops_19982_ind_review") as r:
             shot(page, "five-minutes")
             check(not errs, "5 minutes: no script errors %s" % errs[:3])
             ctx.close()
+            for f in ("chart-pro.html", "chart-macro.html"):
+                bare = "jh-chart-labels.js" not in live(f)
+                ctx = br.new_context(**dk)
+                ctx.add_cookies([DOOR.cookie()])
+                ctx.route("**/*", DOOR.as_the_app())
+                if bare or late:
+                    ctx.route("**/*.js*", own)
+                if bare:
+                    r.log("%s: trial, the tag is put in here" % f)
+                    txt = p8040.get("/" + f)
+                    txt = txt if isinstance(txt, str) else txt.decode()
+                    k = txt.find("lightweight-charts.standalone.production.js")
+                    k = txt.find("</script>", k) + 9
+                    txt = txt[:k] + '<script src="/jh-chart-labels.js"></script>' + txt[k:]
+                    ctx.route(re.compile(r"justhodl\.ai/" + f), lambda route, _t=txt: route.fulfill(status=200, content_type="text/html", body=_t))
+                page = ctx.new_page()
+                errs = []
+                page.on("pageerror", lambda e: errs.append(str(e)[:160]))
+                page.goto("https://justhodl.ai/%s?s=SPY" % f, wait_until="domcontentloaded", timeout=90000)
+                page.wait_for_timeout(16000)
+                q = page.evaluate("() => { const L = window.JHLabels; if (!L) return null; let inside = 0, n = 0; L.charts().forEach(R => R.series.forEach(E => { n++; if ((E.raw.options.call(E.s) || {}).title) inside++; })); return {charts: L.charts().length, series: n, inside, keys: [...document.querySelectorAll('.jhkey')].map(e => e.innerText.slice(0, 120))}; }")
+                check(bool(q) and q["charts"] >= 1 and q["inside"] == 0, "%s: no name inside a plot: %s %s" % (f, q, errs[:2]))
+                shot(page, f.split(".")[0])
+                ctx.close()
         except Exception as e:  # noqa: BLE001
             check(False, "stopped: %s" % str(e)[:500])
         br.close()
