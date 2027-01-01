@@ -40,6 +40,9 @@ export function doc(path, { ttl = 180000, kept = false } = {}) {
 }
 export const docOrNull = (path, o) => doc(path, o).catch(() => null);
 
+// A script of the site as text (the picture kit).
+export const text = (path) => fetch('/_jh/s/' + path).then((r) => { if (!r.ok) throw new Error('status ' + r.status); return r.text(); });
+
 // The data proxy: quotes, bars, series.
 export function proxy(path, { ttl = 60000, ms } = {}) {
   const key = 'p:' + path, hit = mem.get(key), now = Date.now();

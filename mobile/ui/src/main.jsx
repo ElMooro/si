@@ -18,6 +18,7 @@ import { MapsTab } from './maps.jsx';
 import { MarketsTab } from './markets.jsx';
 import { NumbersTab } from './numbers.jsx';
 import { toAuctions } from './treasuries.jsx';
+import { openMoves } from './moves.jsx';
 import { NewsTab } from './news.jsx';
 import { ShareTab } from './share.jsx';
 import { CalendarTab } from './calendar.jsx';
@@ -52,7 +53,8 @@ function App() {
   const clear = () => { const l = stack.value; stack.set([]); for (const s of l) if (s.onClose) s.onClose(); trail = []; };
   const go = (t) => { const from = tab; clear(); if (t === 'money') toAuctions(); if (t === 'chart' && from !== 'chart') trail.push({ tab: from, up: [] }); show(OLD[t] || t); };
   const toChart = (_, was) => { const up = stack.value.filter((s) => !s.away).map((s) => s.id); if (tab !== 'chart' || up.length) { trail.push({ tab, up, sym: was }); trail = trail.slice(-12); stack.set((l) => l.map((s) => (up.includes(s.id) ? { ...s, away: true } : s))); } show('chart'); };
-  window.__go = go; window.__tab = () => tab; onTab(toChart); place.tab = tab;
+  const openAt = (t, k) => { for (const [a, b] of Object.entries(k)) keep(a, b); if (t === 'moves') { clear(); openMoves(); } else go(t); };
+  window.__go = go; window.__open = openAt; window.__tab = () => tab; onTab(toChart); place.tab = tab;
   window.__home = () => {
     const t = tab === 'chart' && trail.pop();
     if (t) { if (t.sym) symbol.set(t.sym); stack.set((l) => l.map((s) => (t.up.includes(s.id) ? { ...s, away: false } : s))); show(t.tab); } else if (who && tab !== home) go(home); else native('leave').catch(() => {});

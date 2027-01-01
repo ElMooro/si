@@ -28,3 +28,8 @@ export const movers = (band, most = 6) => ((band && band.items) || []).filter((i
 const WORDS = [[/\b(oil|crude|opec|brent|gasoline|diesel)\b/i, 3], [/\b(gold|silver|bullion)\b/i, 4], [/\b(bitcoin|crypto|ether(eum)?|stablecoins?)\b/i, 5], [/\b(dollar|euro|yen|sterling|yuan|currenc(y|ies))\b/i, 2], [/\b(fed|fomc|treasur(y|ies)|yields?|bonds?|inflation|cpi|payrolls|jobless|rate (cut|hike)s?|interest rates?)\b/i, 1], [/\b(s&p|stock market|stocks|wall street|nasdaq|dow|tariffs?|economy|gdp|recession)\b/i, 0]];
 export const general = (d) => ((d && d.news) || []).filter((n) => !n.ticker).map((n) => { const w = WORDS.find(([r]) => r.test(n.title)); return w && { i: w[1], n: { title: n.title, site: n.source, url: n.url, date: n.date } }; }).filter(Boolean).map(({ i, n }) => ({ sym: MARKETS[i][1], name: MARKETS[i][2], news: [n] }));
 export const since = (at, now = Date.now()) => { const m = Math.max(1, Math.round((now - at) / 60000)); return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : new Date(at).toLocaleDateString('en-US', { timeZone: 'America/Chicago', weekday: 'short', month: 'short', day: 'numeric' }); };
+// A company's own feed also brings stories on others: the ones that name it (or its ticker) stand alone when there are enough of them.
+export function about(l, sym, name) {
+  const w = String(name || '').replace(/^the /i, '').split(/[\s,.]+/)[0].toLowerCase(), own = l.filter((x) => new RegExp(`\\b${String(sym).replace(/[^A-Z0-9]/g, '.')}\\b`).test(x.title) || (w.length > 2 && x.title.toLowerCase().includes(w)));
+  return own.length >= 3 ? own : l;
+}

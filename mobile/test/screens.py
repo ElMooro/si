@@ -115,7 +115,7 @@ def phase(k, name, f):
         k.clear()
 
 
-PARTS = {"first": "today calendar small", "data": "markets treasuries maps numbers fed news ready", "fed": "fed", "chart": "chart rough", "": "today calendar markets treasuries maps numbers fed news ready chart share small rough", "owner": "today calendar markets treasuries maps numbers news ready chart share small rough", "people": "share"}
+PARTS = {"first": "today calendar small", "data": "markets treasuries maps numbers signs fed news ready", "fed": "fed", "signs": "signs markets", "pics": "pics", "chart": "chart rough", "": "today calendar markets treasuries maps numbers fed news ready chart share small rough", "owner": "today calendar markets treasuries maps numbers news ready chart share small rough", "people": "share"}
 
 
 def owner(b, size=(412, 892), who="owner", parts=PARTS.get(only, only), zone="America/Chicago"):
@@ -123,7 +123,7 @@ def owner(b, size=(412, 892), who="owner", parts=PARTS.get(only, only), zone="Am
     k.shot("welcome", 1.6)
     k.sign_in("owner@example.com")
     price(k)
-    for n, f in (("today", today), ("calendar", calendar), ("markets", markets), ("treasuries", treasuries), ("maps", maps), ("numbers", numbers), ("fed", fed), ("news", news), ("ready", ready), ("chart", chart), ("share", share), ("small", small), ("rough", rough)):
+    for n, f in (("today", today), ("calendar", calendar), ("markets", markets), ("treasuries", treasuries), ("maps", maps), ("numbers", numbers), ("fed", fed), ("signs", signs), ("pics", pics), ("news", news), ("ready", ready), ("chart", chart), ("share", share), ("small", small), ("rough", rough)):
         if n in parts.split():
             phase(k, n, f)
     k.tab("Today")
@@ -170,8 +170,8 @@ def today(k):
     check(k.p.locator(".row.cl").count() >= 2 and re.search(r"in \d|now", k.p.locator(".next .left").inner_text()) is not None, f"today: with the time left ({k.p.locator('.next .left').inner_text()}) and {k.p.locator('.row.cl').count()} more dates")
     # his AI, transcripts and seven colors, right underneath the chart (2026-12-27 and 28)
     d = k.p.locator(".tab.on .doors button")
-    d.nth(10).wait_for()
-    check([x.split("\n")[-1] for x in d.all_inner_texts()] == ["Fed lending", "Repo", "Fed buying", "My AI", "Coding AI", "YouTube", "All lists", "Red", "Blue", "Green", "Orange", "Purple", "Cyan", "Pink"] and d.first.bounding_box()["y"] < b["y"], "today: his AI, transcripts, lists and seven colors stand right under the chart")
+    d.nth(16).wait_for()
+    check([x.split("\n")[-1] for x in d.all_inner_texts()] == ["All", "Compare", "Brief", "Fed lending", "Repo", "Fed buying", "My AI", "Coding AI", "YouTube", "All lists", "Red", "Blue", "Green", "Orange", "Purple", "Cyan", "Pink"] and d.first.bounding_box()["y"] < b["y"], "today: his AI, transcripts, lists and seven colors stand right under the chart")
     for _ in range(40):                                                  # the last price can take a few seconds to arrive
         if not any("–" in x for x in k.p.locator(".now b").all_inner_texts()):
             break
@@ -180,10 +180,35 @@ def today(k):
         print("     " + s, k.p.evaluate("async(s)=>{const r=await fetch('/_jh/p/yf-ohlc?symbol='+encodeURIComponent(s)+'&range=1mo&nowarehouse=1'),t=await r.text();let n=0;try{const d=JSON.parse(t);n=(d.bars||d.candles||d.data||d.rows||[]).length+' bars '+Object.keys(d).join()}catch(e){n='no json'}return r.status+' '+t.length+' '+n}", s))
     check(k.p.locator(".now button").first.is_visible() and sum("–" in x for x in k.p.locator(".now b").all_inner_texts()) == 0, "today: every market has its price: " + ", ".join(x.replace("\n", " ") for x in k.p.locator(".now button").all_inner_texts()[:9]))
     whole = k.p.evaluate("()=>document.querySelector('.tab.on').scrollHeight")
-    for i, y in enumerate((640, 1280, 1920, 2560)):
+    for i, y in enumerate((640, 1280, 1920)):
         scrolled(k, f"today-{i + 2}", y)
-    print("     today is", whole, "tall")
+    check(whole < 3000, f"today: a short first screen ({whole} tall)")
     clean(k, "today")
+    mv = k.p.locator(".tab.on .now.mv button")
+    check(mv.count() == 6 and all("%" in x for x in mv.all_inner_texts()), "today: the three largest rises and falls: " + ", ".join(x.replace("\n", " ") for x in mv.all_inner_texts()))
+    for v in ("Yields", "The Fed", "Holding up", "Key numbers", "Sectors"):
+        k.p.locator(".tab.on .wide .chip", has_text=re.compile("^" + v + "$")).tap()
+        k.p.locator(".tab.on .sec:has(.wide) " + (".ht" if v == "Sectors" else ".now button")).nth(5).wait_for()
+        k.p.locator(".tab.on .wide").scroll_into_view_if_needed()
+        k.shot("glance-" + v.split()[-1].lower(), 0.5)
+        clean(k, "today: at a glance, " + v)
+    k.p.locator(".tab.on .doors button").first.tap()
+    k.p.locator(".sheet .all button").nth(30).wait_for()
+    k.shot("all-screens", 0.6)
+    scrolled(k, "all-screens-2", 700, 0.5, ".sheet .scroll")
+    k.p.locator(".sheet .all button", has_text="Auctions").tap()
+    k.p.locator(".tab.on .sale").first.wait_for()
+    check(k.p.locator(".sheet").count() == 0 and k.p.locator("nav.bar .on").inner_text().strip() == "Markets", "all screens: a picture opens its screen")
+    k.tab("Today")
+    k.p.evaluate("()=>document.querySelector('.tab.on').scrollTo(0,0)")
+    k.p.get_by_label("Search", exact=True).first.tap()
+    k.p.locator(".find input").fill("discount")
+    k.p.locator(".sheet .row", has_text="Fed lending").wait_for()
+    k.shot("search-screen", 0.6)
+    k.p.locator(".sheet .row", has_text="Fed lending").tap()
+    k.p.wait_for_timeout(600)
+    check(k.p.locator("nav.bar .on").inner_text().strip() == "Numbers", "search: a screen of the app is found by what stands on it")
+    k.tab("Today")
     for i in range(4):
         k.p.locator(".gauge.call").nth(i).tap()
         k.p.wait_for_timeout(900)
@@ -198,7 +223,7 @@ def today(k):
     k.p.wait_for_timeout(700)
     check(k.p.locator(".sheet").count() == 1, "today: the next release opens")
     k.back()
-    k.p.locator(".mnt").tap()
+    k.p.locator(".tab.on .doors button", has_text="Brief").tap()
     n, seen = 0, []
     while k.p.locator(".story").count() and n < 12:
         seen.append(k.p.locator(".story .body").inner_text())
@@ -207,7 +232,7 @@ def today(k):
         k.p.wait_for_timeout(250)
         n += 1
     check(n >= 4 and not k.p.locator(".story").count() and not BLANK.search(" ".join(seen)), f"the day in a minute: {n} cards, and it closes after the last")
-    k.tap("All moves")
+    k.p.locator("button.mood").tap()
     k.p.locator(".sheet .mvc").first.wait_for()
     k.shot("moves", 0.8)
     n = k.p.locator(".sheet .mvc").count()
@@ -277,6 +302,20 @@ def chip(k, name, row=0):
     k.p.wait_for_timeout(350)
 
 
+def choices(k, label):
+    """What a button of choices holds; the list stays open."""
+    k.p.evaluate("()=>document.querySelector('.tab.on').scrollTo(0,0)")
+    k.p.locator(".tab.on .chip.pick[aria-label^='" + label + "']").tap()
+    k.p.locator(".low .row.pk").first.wait_for()
+    return k.p.locator(".low .row.pk").all_inner_texts()
+
+
+def choose(k, label, name):
+    choices(k, label)
+    k.p.locator(".low .row.pk", has_text=re.compile("^" + re.escape(name) + "$")).tap()
+    k.p.wait_for_timeout(350)
+
+
 def first(k, name):
     """His rule: the S&P 500 stands at the top of every list."""
     t = k.p.locator(".tab.on .row").first.inner_text().split("\n")[0]
@@ -286,6 +325,7 @@ def first(k, name):
 def treasuries(k):
     """His words, 2027-01-01: "Also add us treasury auctions and us treasury yields to my app"."""
     k.tab("Today")
+    k.p.locator(".tab.on .wide .chip", has_text="Yields").tap()
     k.p.locator(".tab.on .now", has_text="10Y less 2Y").wait_for()
     k.p.locator(".tab.on .now", has_text="10Y less 2Y").scroll_into_view_if_needed()
     k.shot("tsy-today", 0.8)
@@ -328,6 +368,16 @@ def markets(k):
     """His words, 2027-01-01: "Global stock market performance. All different ice boa metrics to it. All different asset class performance.
     Asset classes that are holding against dumps. Which are dumping even harder", "institutional data such as inflows and outflows"."""
     k.tab("Markets")
+    k.p.locator(".tab.on .io").nth(20).wait_for()
+    k.shot("movers", 0.9)
+    first(k, "markets: movers")
+    for m in ("Down", "Most traded", "Unusual", "Up"):
+        k.tap(m, exact=True)
+        k.p.wait_for_timeout(300)
+        k.shot("movers-" + m.split()[-1].lower() + m[0].lower(), 0.4)
+        t = clean(k, "markets: movers, " + m)
+        check(k.p.locator(".tab.on .io").count() > 12 and "US stocks" in t, f"markets: {m}, {k.p.locator('.tab.on .io').count() - 1} stocks")
+    chip(k, "World")
     k.p.locator(".tab.on .globe path").first.wait_for()
     k.p.locator(".tab.on .io").nth(40).wait_for()
     k.shot("world", 0.9)
@@ -392,34 +442,46 @@ def markets(k):
     k.shot("stocks", 0.8)
     first(k, "markets: stocks")
     clean(k, "markets: stocks")
-    marks = k.p.locator(".tab.on .hs").nth(1).locator(".chip").all_inner_texts()
+    marks = choices(k, "Rank by")
+    k.shot("stocks-rank-by", 0.5)
+    k.back()
     check(len(marks) == 19, f"markets: {len(marks)} measures of a stock")
     for m in marks[1:]:
-        chip(k, m, 1)
+        choose(k, "Rank by", m)
         k.p.wait_for_timeout(250)
         if m in ("Forward P/E", "Dividends", "Sold short", "Price targets", "Insiders", "Earnings growth"):
             k.shot("stocks-" + m.split()[-1].lower().replace("/", ""), 0.5)
         clean(k, "markets: stocks by " + m)
-    chip(k, "Returns", 1)
-    k.p.locator(".tab.on .hs").nth(2).locator(".chip", has_text="Energy").tap()
+    choose(k, "Rank by", "Returns")
+    choose(k, "Sector", "Energy")
     k.shot("stocks-energy", 0.5)
     k.p.locator(".tab.on .io").nth(1).tap()
     k.p.locator(".sheet .row").nth(12).wait_for()
-    k.shot("stock", 0.8)
+    k.see("What your system says")
+    k.p.locator(".sheet .line canvas").wait_for()
+    k.shot("stock", 1.2)
     clean(k, "markets: one stock", ".sheet")
     scrolled(k, "stock-2", 620, 0.5, ".sheet .scroll")
-    scrolled(k, "stock-3", 1400, 0.5, ".sheet .scroll")
+    scrolled(k, "stock-3", 1300, 0.5, ".sheet .scroll")
+    scrolled(k, "stock-4", 2000, 0.5, ".sheet .scroll")
     k.back()
     chip(k, "ETFs")
     k.p.locator(".tab.on .card .row").nth(30).wait_for()
     k.shot("etfs", 0.8)
     first(k, "markets: ETFs")
     for m in ("Returns", "Money in and out"):
-        chip(k, m, 1)
+        choose(k, "Rank by", m)
         k.shot("etfs-" + m.split()[0].lower(), 0.6)
         clean(k, "markets: ETFs by " + m)
-    k.p.locator(".tab.on .hs").nth(2).locator(".chip", has_text="Bonds").tap()
+    choose(k, "Kind of fund", "Bonds")
     k.shot("etfs-bonds", 0.5)
+    chip(k, "Crypto")
+    k.p.locator(".tab.on .io").nth(18).wait_for()
+    k.shot("coins", 1)
+    first(k, "markets: crypto")
+    for i, y in enumerate((700, 1400, 2100)):
+        scrolled(k, f"coins-{i + 2}", y, 0.4)
+    clean(k, "markets: crypto")
     chip(k, "Economies")
     k.p.locator(".tab.on .io").nth(20).wait_for()
     k.shot("econ", 0.8)
@@ -543,11 +605,69 @@ def numbers(k):
     check(k.p.locator(".tab.on .chip.on").first.inner_text() == "Fed holdings", "numbers: a swipe turns to the page before")
 
 
+def pics(k):
+    """The system's best pictures: every one of every shelf is drawn by the site's own kit, and none is cut off at the side."""
+    k.tab("Maps")
+    k.p.locator(".tab.on .hs .chip", has_text="Pictures").first.tap()
+    k.p.locator(".pic").first.wait_for()
+    chips = k.p.locator(".tab.on .jev").locator("xpath=preceding-sibling::*").locator(".chip")
+    for n in range(chips.count()):
+        name = chips.nth(n).inner_text()
+        chips.nth(n).evaluate("(e)=>e.click()")
+        time.sleep(0.3)
+        for i in range(k.p.locator(".pic").count()):
+            x = k.p.locator(".pic").nth(i)
+            x.evaluate("(e)=>e.scrollIntoView({block:'start'})")
+            for _ in range(60):
+                if x.get_attribute("data-state") != "waiting":
+                    break
+                time.sleep(0.25)
+            state, page = x.get_attribute("data-state"), x.get_attribute("data-pic")
+            wide = x.evaluate("(e)=>[...e.querySelectorAll('.jev-plot')].filter(p=>p.scrollWidth>p.clientWidth+2).map(p=>p.scrollWidth-p.clientWidth).join()")
+            big = k.p.evaluate("()=>performance.getEntriesByType('resource').filter(r=>r.decodedBodySize>4e5).map(r=>r.name.split('/').slice(-2).join('/').split('?')[0]+' '+Math.round(r.decodedBodySize/1024)+' KB in '+Math.round(r.duration)+' ms').join(', ')")
+            kb = k.p.evaluate("()=>Math.round(performance.getEntriesByType('resource').splice(0).reduce((a,r)=>a+(r.encodedBodySize||0),0)/1024)")
+            k.p.evaluate("()=>performance.clearResourceTimings()")
+            print(f"     picture {name} / {page}: {state}, {x.locator('.jev-card').count()} cards, {kb} KB read" + (f", wider by {wide}" if wide else "") + (f"; large: {big}" if big else ""))
+            x.evaluate("(e)=>e.scrollIntoView({block:'start'})")
+            k.shot(f"pic-{page.replace('/', '-')}", 0.3)
+            h = x.evaluate("(e)=>e.offsetHeight")
+            for m in range(1, min(4, int(h // 560) + 1)):
+                k.p.evaluate("()=>document.querySelector('.tab.on').scrollBy(0,560)")
+                k.shot(f"pic-{page.replace('/', '-')}-{m + 1}", 0.2)
+    clean(k, "pictures")
+    chips.first.evaluate("(e)=>e.click()")
+    k.p.locator('.pic[data-state="drawn"]').first.wait_for()
+    b = k.p.locator('.pic[data-state="drawn"] [data-ev-tbl]').first
+    b.evaluate("(e)=>e.click()")
+    check(k.p.locator(".jev-tb").count() == 1, "pictures: Numbers shows the table behind a picture")
+    k.shot("pic-table", 0.4)
+
+
+def signs(k):
+    """The gauges of his S&P 500 box: each with where it stands in its own past."""
+    k.tab("Numbers")
+    k.p.locator(".tab.on .hs .chip", has_text="S&P 500 signs").tap()
+    k.p.locator(".tab.on .nr").nth(40).wait_for()
+    k.shot("signs", 0.8)
+    for i, y in enumerate((700, 1500)):
+        scrolled(k, f"signs-{i + 2}", y, 0.4)
+    clean(k, "signs")
+    k.p.evaluate("()=>document.querySelector('.tab.on').scrollTo(0,0)")
+    k.p.locator(".tab.on .nr").first.tap()
+    k.p.locator(".sheet .plt svg").first.wait_for()
+    k.shot("sign", 0.9)
+    k.tap("Change on a year", exact=True)
+    k.shot("sign-year", 0.6)
+    clean(k, "signs: one", ".sheet")
+    k.back()
+
+
 def fed(k):
     """The repo market, the Fed's loans, its buying and what it owns; each page opened from its icon or its name."""
     k.tab("Today")
+    k.p.locator(".tab.on .wide .chip", has_text="The Fed").tap()
     k.p.locator(".tab.on .now button", has_text="Disc. window").wait_for()
-    k.p.evaluate("()=>[...document.querySelectorAll('.tab.on h2')].find((h)=>h.textContent==='Repo and the Fed').scrollIntoView()")
+    k.p.locator(".tab.on .wide").scroll_into_view_if_needed()
     k.shot("fed-today", 0.6)
     k.p.evaluate("()=>document.querySelector('.tab.on').scrollTo(0,0)")
     k.p.locator(".tab.on .doors button", has_text="Fed lending").tap()
@@ -711,11 +831,12 @@ def calendar(k):
     k.back()
     k.p.locator(".strip button").first.tap()
     k.shot("calendar-back", 1.2)
-    for f in ("All US", "World", "Earnings"):
+    for f in ("All US", "World", "Earnings", "Dividends", "Splits", "New listings"):
         k.p.locator(".calhead .chip", has_text=f).tap()
-        k.p.wait_for_timeout(2500 if f == "Earnings" else 500)
+        k.p.wait_for_timeout(2500 if f in ("Earnings", "Dividends") else 500)
         k.shot("calendar-" + f.split()[0].lower(), 0.8)
         check(k.p.locator(".day").count() >= 1, f"calendar: {f}, {k.p.locator('.day').count()} days")
+        clean(k, "calendar: " + f)
     k.p.locator(".calhead .chip", has_text="Big ones").tap()
     k.p.wait_for_timeout(600)
     k.p.locator(".rel", has_text="Weekly jobless claims").tap()

@@ -51,9 +51,9 @@ export function Treasuries() {
 }
 /* ---------- on the first screen ---------- */
 const go = (k) => () => { buzz(); keep('mktPane', 'tsy'); keep('tsyPane', k); window.__go('mkt'); };
-export function TreasuryCard() {
+export function TreasuryCard({ Box = Sec }) {
   const [d] = useDoc(Y.YIELDS), [m] = useDoc(MONEYDOC), nx = m && nextSales(m)[0], l = d && ['3M', '2Y', '5Y', '10Y', '30Y', '10Y2Y'].map((k) => Y.find(d, k)).filter(Boolean); if (d && l.length < 4) return null;
-  return <Sec title="US Treasuries" more="All yields" on={go('yields')}>{l ? <div class="now">{l.map((r) => <button key={r.k} onClick={() => open(d, r)}><span>{r.k === '10Y2Y' ? '10Y less 2Y' : r.n}</span><b class="n">{r.k === '10Y2Y' ? Y.gap(r.v) : Y.rate(r.v)}</b><small class={'n ' + (r.k === '10Y2Y' ? 'mut' : K.tone(r.ch[0]) || 'mut')}>{K.bp(r.ch[0])}</small></button>)}</div> : <Skel h={180} />}
-    {nx ? <div class="card" style="margin-top:10px"><button class="row wr" onClick={go('auctions')}><span class="m"><b>Next auction: {nx.what}</b><small>{nx.when}</small></span><span class="r n">{nx.size ? <b>{nx.size}</b> : null}</span></button></div> : null}</Sec>;
+  return <Box title="US Treasuries" more="All yields" on={go('yields')}>{l ? <div class="now">{l.map((r) => <button key={r.k} onClick={() => open(d, r)}><span>{r.k === '10Y2Y' ? '10Y less 2Y' : r.n}</span><b class="n">{r.k === '10Y2Y' ? Y.gap(r.v) : Y.rate(r.v)}</b><small class={'n ' + (r.k === '10Y2Y' ? 'mut' : K.tone(r.ch[0]) || 'mut')}>{K.bp(r.ch[0])}</small></button>)}</div> : <Skel h={180} />}
+    {nx ? <div class="card" style="margin-top:10px"><button class="row wr" onClick={go('auctions')}><span class="m"><b>Next auction: {nx.what}</b><small>{nx.when}</small></span><span class="r n">{nx.size ? <b>{nx.size}</b> : null}</span></button></div> : null}</Box>;
 }
 export const toAuctions = () => { keep('mktPane', 'tsy'); keep('tsyPane', 'auctions'); };

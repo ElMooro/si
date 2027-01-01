@@ -337,6 +337,7 @@ def lambda_handler(event=None, context=None):
             tile["rs"] = round(tile["m3"] - spy63, 2)
         if "c" in tile:
             tiles.append(tile)
+    as_of_rings = as_of
     if live_session:
         as_of = live_session
     DIAG.append(f"tiles: {len(tiles)}, FMP market caps {n_fmp_mc}, live prices {n_live}")
@@ -584,6 +585,12 @@ def lambda_handler(event=None, context=None):
         print(f"[asset-maps] {asset_maps.build_all(S3, rings, live_px, live_session, as_of, jget, FMP_KEY)}")
     except Exception as e:
         print(f"[asset-maps] skipped: {str(e)[:160]}")
+    try:
+        # the phone app's small file of the running session (Khalid 2027-01-01); last, and never allowed to stop the maps.
+        import phone_live
+        print(f"[phone-live] {phone_live.build(S3, rings, (up.get('dv') or {}) if rings else {}, as_of_rings, [x['t'] for x in tiles], SPLITS['recorded'], up.get('etf') if rings else ())}")
+    except Exception as e:
+        print(f"[phone-live] skipped: {str(e)[:160]}")
     dur = round(time.time() - t0, 1)
     print(f"[map] tiles={len(tiles)} size={size_mode} breadth {adv}/{dec} "
           f"groups={len(groups)} {dur}s")

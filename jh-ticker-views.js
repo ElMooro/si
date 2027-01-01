@@ -21,7 +21,7 @@
       case "boom": return "Its industry, " + esc(x.industry) + ", ranks " + x.place + " of " + x.of;
       case "best": return "On today's list";
       case "rb": return "On the regime board's picks";
-      case "finder": return "A current setup" + (x.p_target != null ? ", chance of reaching its target " + f(100 * x.p_target, 0, "%") : "");
+      case "finder": return "A current setup" + (x.p_target != null ? ", chance of reaching its target " + f(x.p_target, 0, "%") : "");
       case "ideas": return "Among the asset picker's ideas";
       case "explosive": return "Explosiveness " + f(x.score, 0) + " of 100" + (x.now ? "; now " + esc(x.now) : "");
       case "hide": return "Crisis score " + f(x.score, 0) + " (100 = fell like the S&P 500; lower fell less)";

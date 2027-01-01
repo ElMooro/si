@@ -38,7 +38,7 @@ export function Head({ on, band, live }) {
   const line = d || kept, end = line && line.l && line.l.length ? line.l[line.l.length - 1].v : null, p = q ? q.px : end, c = q ? q.pct : end && line.base ? (end / line.base - 1) * 100 : null;
   return <><button class="hero" style="width:100%;text-align:left;display:block" onClick={() => openChart(SPX)}><span class="k">S&P 500 <Icon n="next" s={15} /></span><div class="v n">{p ? px(p) : '–'}</div><div class={'c n ' + tone(c)}>{c != null ? pct(c) : ''} <span>{s.open ? 'today' : 'last session'}</span></div></button>
     {line && line.l && line.l.length > 1 ? <Line d={line} h={88} up={(c || 0) >= 0} /> : <div style="height:88px" />}
-    {band ? <p class="mood">{M.mood(M.against(band))}.</p> : null}</>;
+    {band ? <button class="mood" onClick={openMoves}>{M.mood(M.against(band))}. <Icon n="next" s={14} /></button> : null}</>;
 }
 function Against({ band }) {
   const [all, setAll] = useState(false), l = M.against(band); if (!band) return <div class="sec"><Skel h={260} /></div>; if (!l.length) return null;

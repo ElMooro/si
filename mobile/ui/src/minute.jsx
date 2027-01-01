@@ -17,9 +17,9 @@ function useMinute(on, band) {
   const [moves] = useDoc('data/moves.json'), [money] = useDoc('data/moves/money.json'), { list, now } = useCal(on);
   return band && band.items.length && moves ? minute({ band, moves, money, list, now, today: today(), open: session().open }) : null;
 }
-export function MinuteCard({ on, band }) {
+export function MinuteDoor({ on, band }) {
   const d = useMinute(on, band); if (!d || d.cards.length < 3) return null;
-  return <button class="card mnt" onClick={() => { buzz(); open(() => <Story d={d} />, { key: 'minute' }); }}><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z" /></svg></span><span class="m"><b>{d.title}</b><small>{d.cards.length} cards, one thing on each</small></span></button>;
+  return <button aria-label={`${d.title}, ${d.cards.length} cards`} onClick={() => { buzz(); open(() => <Story d={d} />, { key: 'minute' }); }}><i><svg viewBox="0 0 24 24" style="width:22px;height:22px;color:var(--gold)" aria-hidden="true"><path fill="currentColor" d="M8 5.500v13l11-6.500z" /></svg></i><span>Brief</span></button>;
 }
 function Story({ d }) {
   const [i, set] = useState(0), [held, hold] = useState(false), left = useRef(EACH), t0 = useRef(0), n = d.cards.length, c = d.cards[i];

@@ -7,14 +7,17 @@ import { buzz } from './lib/native.js';
 import { Panes } from './lib/panes.jsx';
 import { Plot } from './lib/plot.jsx';
 import { openChart } from './chart.jsx';
-import { learn } from './lib/market.js';
+import { SPX, learn } from './lib/market.js';
+import { openPage } from './lib/go.js';
+import { together } from './lib/views.js';
 import { pct } from './lib/fmt.js';
 import * as B from './lib/board.js';
 import { MONEY, MONEYDOC } from './money.jsx';
 import { Calls } from './calls.jsx';
+import { Signs } from './signs.jsx';
 import { Buying, Holdings, Lending, Repo } from './fed.jsx';
 
-const PANES = [['calls', 'Daily calls'], ['key', 'Key numbers'], ['repo', 'Repo and SOFR'], ['lend', 'Fed lending'], ['buy', 'Fed buying'], ['held', 'Fed holdings'], ['fed', 'Balance sheet']];
+const PANES = [['calls', 'Daily calls'], ['key', 'Key numbers'], ['signs', 'S&P 500 signs'], ['repo', 'Repo and SOFR'], ['lend', 'Fed lending'], ['buy', 'Fed buying'], ['held', 'Fed holdings'], ['fed', 'Balance sheet']];
 const hue = (t) => (t === 'up' ? 'var(--up)' : t === 'dn' ? 'var(--dn)' : 'var(--blue)');
 // Where the reading stands among all of its own: left end the lowest ever, right end the highest.
 const Place = ({ r }) => (r.rank == null ? null : <span class="plc" aria-hidden="true"><i style={{ left: `${Math.max(2, Math.min(98, r.rank))}%` }} /></span>);
@@ -26,7 +29,7 @@ function Number({ r }) {
   return <><div class="sec" style="padding-top:6px"><div class="big2"><strong class="n">{B.show(r.v, r)}{r.u && r.u.startsWith(' of') ? <small style="font-size:22px;color:var(--mut)">{r.u}</small> : null}</strong><span><b class={'n ' + t} style="font-weight:600">{B.moved(r.chg, r)}</b> {B.span(r)}{y ? <>, <b class={'n ' + B.tone(r.yr, r)} style="font-weight:600">{y}</b> on a year</> : null}</span></div><p class="why" style="margin-top:14px">{r.say}</p></div>
     <Sec title="Since the record began">{r.yk ? <div style="margin-bottom:12px"><Seg of={[['level', 'Level'], ['year', 'Change on a year']]} v={k} set={set} /></div> : null}{v && v.length > 2 ? <div class="card pad"><Plot key={k} v={v} h={220} months zero={k === 'year'} mid={k === 'year' ? 0 : undefined} color={k === 'year' ? 'var(--gold)' : 'var(--blue)'} say={(x) => (k === 'year' ? (r.yk === 'pct' ? pct(x, 1) : B.moved(x, r)) : B.show(x, r))} words={`${r.n} since ${v[0][0].slice(0, 4)}`} /></div> : <Wait s={s} h={240} n={1} />}<p class="note" style="padding:10px 4px 0">One reading a month. Move a finger over the line.</p></Sec>
     {r.rank != null ? <Sec title="How unusual"><div class="card pad"><p class="say" style="font-size:18px">{B.place(r)}.</p><div style="margin-top:16px"><Place r={r} /></div><div class="ends"><span>Lowest</span><span>Highest</span></div></div></Sec> : null}
-    {r.sym ? <div class="acts"><button class="btn gold" onClick={() => { learn(r.sym, r.n); openChart(r.sym, r.n); }}><Icon n="chart" /> Open the chart</button></div> : null}<div style="height:26px" /></>;
+    {r.sym ? <div class="acts"><button class="btn gold" onClick={() => { learn(r.sym, r.n); openChart(r.sym, r.n); }}><Icon n="chart" /> Open the chart</button>{r.sym === SPX ? null : <button class="btn line" style="margin-top:10px" onClick={() => { buzz(); openPage(together([SPX, r.sym], 'max', true), 'Compare graphs'); }}><Icon n="vs" /> Beside the S&P 500</button>}</div> : null}<div style="height:26px" /></>;
 }
 export function NumRow({ r }) {
   const y = B.year(r);
@@ -43,5 +46,5 @@ function Key() {
 const FED = { repo: () => <Repo />, lend: () => <Lending />, buy: () => <Buying />, held: () => <Holdings /> };
 function Money({ k }) { const [d, s] = useDoc(MONEYDOC), P = MONEY[k]; return d ? <P d={d} /> : <Wait s={s} h={170} n={3} />; }
 export function NumbersTab({ on }) {
-  return <Panes title="Numbers" of={PANES} name="numPane">{(k) => (k === 'calls' ? <Calls on={on} /> : k === 'key' ? <Key /> : FED[k] ? FED[k]() : <Money k={k} />)}</Panes>;
+  return <Panes title="Numbers" of={PANES} name="numPane">{(k) => (k === 'calls' ? <Calls on={on} /> : k === 'key' ? <Key /> : k === 'signs' ? <Signs /> : FED[k] ? FED[k]() : <Money k={k} />)}</Panes>;
 }

@@ -2,6 +2,7 @@
 import { build } from 'esbuild';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(HERE, '..'), REPO = path.join(ROOT, '..');
@@ -17,9 +18,16 @@ const searchLib = {
     b.onLoad({ filter: /^search-lib$/, namespace: 'site' }, async () => ({ contents: `export function searchLib(window){\n${await read('jh-search-lib.js')}\n;return window.JHSearchLib;}`, loader: 'js' }));
     // the names he gave his tickers and lists: the pure part of jh-names.js, given no window of its own
     b.onLoad({ filter: /^names$/, namespace: 'site' }, async () => ({ contents: `const module={exports:{}},window={};\n${await read('jh-names.js')}\n;export const names=module.exports;`, loader: 'js' }));
+    // the S&P 500 box of the chart: what each gauge is called and means, taken from its own file, so both say the same
+    b.onLoad({ filter: /^spx-gauges$/, namespace: 'site' }, async () => ({ contents: `export const gauges=${JSON.stringify(spxGauges())};`, loader: 'js' }));
     b.onLoad({ filter: /^rights$/, namespace: 'site' }, async () => ({ contents: `const window={document:{readyState:'loading',addEventListener(){}},location:{pathname:'/'}};\n${await read('jh-post-x-rules.js')}\n;${await read('jh-post-x.js')}\n;export const judge=window.JHPostX.pure,rules=window.JHPostXRules;`, loader: 'js' }));
   },
 };
+export function spxGauges() {
+  const x = createRequire(import.meta.url)(path.join(REPO, 'jh-chart-spx.js')), out = {};
+  for (const [g, ids] of x.groups) for (const id of ids) { const f = x.def(id); if (f && f.lite && !out[id]) out[id] = { n: f.n, g, u: f.u || '', d: f.d || 0, pre: f.pre || '', post: f.post || '', bad: f.bad, what: f.what || '', every: f.every || '', src: f.src || '' }; }
+  return out;
+}
 // the reading scripts that the Windows app runs in a page of YouTube, carried as text: the phone runs the same ones
 const asText = { name: 'as-text', setup(b) { b.onResolve({ filter: /^text:/ }, (a) => ({ path: a.path.slice(5), namespace: 'text' })); b.onLoad({ filter: /.*/, namespace: 'text' }, async (a) => ({ contents: await read(a.path), loader: 'text' })); } };
 const alias = { name: 'desk', setup(b) { b.onResolve({ filter: /^desk\// }, (a) => ({ path: path.join(REPO, 'desktop/src', a.path.slice(5) + '.js') })); } };

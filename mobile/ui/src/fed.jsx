@@ -167,10 +167,10 @@ export function Holdings() {
 
 /* ---------- on Today ---------- */
 export const goFed = (k) => () => { buzz(); keep('numPane', k); window.__go('num'); };
-export function FedCard() {
+export function FedCard({ Box = Sec }) {
   const [r, e] = useDoc(F.REPO), [l] = useDoc(F.LEND), [b] = useDoc(F.BUY); if (!r && e.err) return null;
-  if (!r || !l || !b) return <Sec title="Repo and the Fed"><Skel h={180} /></Sec>;
+  if (!r || !l || !b) return <Box title="Repo and the Fed"><Skel h={180} /></Box>;
   const t = [[`SOFR`, r.rate.toFixed(2) + '%', r.spike ? 'Spike' : F.points((r.rate - r.prev) * 100), r.spike ? 'dn' : 'mut', 'repo'], ['Fed repo loans', F.tiny(l.repo.now), F.short(l.repo.day.d), 'mut', 'lend'], ['Reverse repo', F.tiny(l.rrp.last[1]), F.short(l.rrp.last[0]), 'mut', 'repo'],
     ['Disc. window', F.tiny(l.window.bn), F.moved(l.window.w1), l.window.w1 > 0.5 ? 'dn' : 'mut', 'lend'], ['Dollar swaps', F.tiny(l.swaps.now), F.short(l.swaps.d), 'mut', 'lend'], ['Fed bought', F.tiny(b.last.bought), F.short(b.last.d), 'mut', 'buy']];
-  return <Sec title="Repo and the Fed" more="Fed lending" on={goFed('lend')}><div class="now">{t.map((x) => <button key={x[0]} onClick={goFed(x[4])}><span>{x[0]}</span><b class="n">{x[1]}</b><small class={'n ' + x[3]}>{x[2]}</small></button>)}</div></Sec>;
+  return <Box title="Repo and the Fed" more="All Fed lending" on={goFed('lend')}><div class="now">{t.map((x) => <button key={x[0]} onClick={goFed(x[4])}><span>{x[0]}</span><b class="n">{x[1]}</b><small class={'n ' + x[3]}>{x[2]}</small></button>)}</div></Box>;
 }

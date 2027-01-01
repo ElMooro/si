@@ -8,13 +8,15 @@ import { canon, learn, NAMES, nameOf, shortOf, SPX } from './lib/market.js';
 import { openChart } from './chart.jsx';
 import { FED } from './rules.jsx';
 import { mine, findMine, useNames } from './lib/names.js';
+import { findPlace } from './lib/places.js';
+import { openPlace } from './all.jsx';
 
 const BUCKET = 'https://justhodl-dashboard-live.s3.amazonaws.com/', PROXY = 'https://justhodl-data-proxy.raafouis.workers.dev/';
 const lib = searchLib({ fetch: (u) => fetch(u.startsWith(BUCKET) ? '/_jh/b/' + u.slice(BUCKET.length) : '/_jh/p/' + u.slice(PROXY.length)) });
 const CATS = [['', 'All'], ['s', 'Stocks'], ['f', 'Funds'], ['c', 'Crypto'], ['i', 'Indices'], ['u', 'Futures'], ['x', 'Currencies'], ['e', 'Economy'], ['b', 'Bonds']];
 const FIRST = [SPX, 'NVDA', 'AAPL', 'BTC-USD', 'GC=F', '^TNX', 'DX-Y.NYB', '^VIX', 'CL=F', '^NDX'];
 
-export function SearchSheet({ pick, title = 'Search', extra }) {
+export function SearchSheet({ pick, title = 'Search', extra, places }) {
   const [q, setQ] = useState(''), [cat, setCat] = useState(''), [r, setR] = useState({ rows: [], busy: false }), box = useRef(null), run = useRef(0); useNames();
   useEffect(() => { setTimeout(() => box.current && box.current.focus(), 320); }, []);
   useEffect(() => {
@@ -35,6 +37,7 @@ export function SearchSheet({ pick, title = 'Search', extra }) {
     <div class="top" style="padding-right:12px"><button class="ib" aria-label="Back" onClick={() => close()}><Icon n="back" /></button><div class="find" style="margin:0;flex:1;width:auto"><Icon n="search" s={19} /><input ref={box} value={q} placeholder={title} aria-label={title} autocapitalize="characters" autocomplete="off" spellcheck={false} onInput={(e) => setQ(e.target.value)} />{q ? <button aria-label="Clear" onClick={() => { setQ(''); box.current.focus(); }}><Icon n="close" s={18} /></button> : null}</div></div>
     <div style="padding:4px 0 10px"><Chips of={CATS} v={cat} set={setCat} /></div>{extra}
     <div class="scroll">
+      {places && s && !cat ? findPlace(s, 3).map((x) => <button class="row" key={'p' + x.n} onClick={() => openPlace(x)}><Icon n={x.i} style="color:var(--gold);flex:none" /><div class="m"><b>{x.n}</b><small>{x.page ? 'A page of your system' : 'A screen of this app'}</small></div></button>) : null}
       {!s && !cat ? own.map((x) => <Row key={x} id={x} sym={shortOf(x)} name={nameOf(x)} />) : <>
         {typed && !known && !near.length && !r.busy ? <Row id={typed} sym={typed} name="Open this ticker" /> : null}
         {near.map((x) => <Row key={'n' + x} id={x} sym={shortOf(x)} name={nameOf(x) || (r.rows.find((y) => canon(y.id) === x) || {}).name || ''} />)}
@@ -51,4 +54,4 @@ export function OpenList({ pick, title = 'Charts', extra }) {
   const groups = l ? ['Coins', 'Interest rates', 'US economy'].map((g) => [g, l.filter((x) => x.group === g)]).filter((g) => g[1].length) : [];
   return <><Top title={title} />{extra}<div class="scroll">{err ? <Empty title="No answer right now">{err}</Empty> : !l ? <div class="sec"><Skel n={8} /></div> : groups.map(([g, a]) => <Sec title={g} key={g}><div class="card">{a.map((x) => <button class="row" key={x.id} onClick={() => pick(x.id, x.name)}><div class="m"><b>{x.name}</b><small>{x.src}</small></div><Icon n="next" style="width:16px;color:var(--dim)" /></button>)}</div></Sec>)}{l ? <p class="note">{FED}</p> : null}</div></>;
 }
-export const Lens = () => <button class="ib" aria-label="Search" onClick={() => open(() => <SearchSheet title="Any market or series" pick={(s, n) => openChart(s, n)} />, { key: 'search' })}><Icon n="search" /></button>;
+export const Lens = () => <button class="ib" aria-label="Search" onClick={() => open(() => <SearchSheet places title="Any market, series or screen" pick={(s, n) => openChart(s, n)} />, { key: 'search' })}><Icon n="search" /></button>;
