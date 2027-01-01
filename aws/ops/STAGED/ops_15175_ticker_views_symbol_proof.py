@@ -17,7 +17,7 @@ from ops_report import report  # noqa: E402
 import door_browser as DOOR  # noqa: E402
 
 FN = "justhodl-ticker-views"
-SINCE = datetime(2027, 1, 1, 18, 50, tzinfo=timezone.utc)
+SINCE = datetime(2027, 1, 1, 18, 29, tzinfo=timezone.utc)
 BASE = "https://justhodl.ai"
 TAB = ("() => { const b = document.body.getAttribute('data-tv-ready'); if (b === 'error') return JSON.stringify({error: (document.getElementById('tv-one') || {}).textContent});"
        " if (!document.querySelector('#sp-tabs [data-t=views]')) return JSON.stringify({wait: 'no tab yet'}); if (b !== '1') return null;"
