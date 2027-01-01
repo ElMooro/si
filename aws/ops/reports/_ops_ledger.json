@@ -492,10 +492,10 @@
    "status": "success"
   },
   "aws/ops/STAGED/ops_19981_chart_labels.py": {
-   "commit": "8e1af872a14f8329166d35d761f99222e7d88581",
-   "recorded_at": "2027-01-01T17:49:15Z",
-   "run_id": "53174718064",
-   "sha256": "821bd489358f2a6e5bb77993cdcf97be225915540d4315c6742782ecc7e591f6",
+   "commit": "72d1dea7fa671c4c939623c038af622db2ba1817",
+   "recorded_at": "2027-01-01T18:13:17Z",
+   "run_id": "53177488712",
+   "sha256": "1131fd14c88afa9c389cf25b5c55e77fe055d1659cceded6b68f8eef61736d68",
    "status": "success"
   },
   "aws/ops/STAGED/ops_19982_ind_review.py": {
