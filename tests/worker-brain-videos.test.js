@@ -318,6 +318,9 @@ test('once a day every list is read again: only what is new is saved, a new publ
   await page(x, rows('4', 1, 1)); await put(env, { save: { ...V, id: vid('1', 4), segs: segs(5), from: 'playlist' } }, at(t)); d = await lists(); assert.deepEqual(d.daily.news.map((v) => [v.list, v.done]), [['List 4', false], ['List 1', true]]);
   // the private one is tried every day for as long as it stands there, and is fine again when he opens it
   for (let i = 0; i < 6; i++) { t += 25 * H; assert.ok((await next()).look.some((l) => l.id === c), 'day ' + i); await put(env, { page: { id: c, why: 'This playlist is private.', kind: 'shut' } }, at(t)); } t += 25 * H; await page(c, rows('3', 1, 3)); assert.equal((await lists()).daily.shut, 0);
+  // Check now: all of them, his channel too, though they were read today
+  for (const l of (await next()).look) await page(l.id, l.id === a ? [...rows('1', 1, 3), ...rows('1', 4, 1)] : l.id === b ? rows('2', 1, 3) : rows('4', 1, 1)); if ((await next()).find.length) await found([a, b, c, x]); assert.deepEqual([(await next()).look, (await next()).find], [[], []]); t += 6e4;
+  assert.equal((await put(env, { scan: true }, at(t))).doc.daily.waiting, 4); assert.deepEqual([(await next()).look.length, (await next()).find.length], [4, 1]); await page(a, rows('1', 1, 4)); assert.equal((await next()).look.length, 3);
   // what he took off the list does not come back by itself; added by hand it does
   await put(env, { droplist: x }, at(t)); await found([a, b, x]); assert.equal((await lists()).lists.length, 3); await put(env, { addlist: x }, at(t)); assert.equal((await lists()).lists.length, 4);
 });

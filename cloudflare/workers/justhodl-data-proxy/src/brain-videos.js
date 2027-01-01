@@ -27,6 +27,7 @@
 // 2027-01-01 (Khalid: "you should scan my playlists daily and add anything new that isnt on my brain yet bcs i add stuff all the time"): every ticked
 // list is read again from top to bottom once a day, and the page with all public playlists of his own channel is looked through for new ones. What was new
 // stands in `news`; a list that can't be read any more says so and is tried every day.
+//   PUT  {scan:true}              look through all of them now
 //   PUT  {home:"channel/UC…"}     his own channel                          GET ?lists=1 -> also daily: {n, at, next, waiting, home, news:[{id, title, list, at, done}]}
 //   GET  ?app=<device>&kind=laptop|phone&v=<version>   the plain list as a device asks for it: also todo, next.look, next.find
 //   GET  ?videos=<from>           -> older rows of the list, 300 at a time     GET ?notes=<cursor>&since=<ms>  -> every video's notes, a page at a time
@@ -179,11 +180,11 @@ const NEVER = new Set(["private", "members", "age", "words", "refused", "removed
 // A list that was read before is never given up: he may open it again on YouTube any day.
 const again_ = (l) => { if (!l.tried) return 1; const n = l.tries || 1, no = l.kind === "gone" || l.kind === "shut", at = no ? [1, 6, 24] : [1 / 6, 1, 3, 6, 12]; return n > at.length && !l.at ? 0 : l.tried + at[Math.min(n, at.length) - 1] * 3600e3; };
 const listsOf = async (env, k) => { const d = await read(env, k.lists, {}); return { ...d, at: +d.at || 0, lists: Array.isArray(d.lists) ? d.lists : [] }; };
-const DAILY = 20 * 3600e3, shelfAt = (L) => (L.home ? L.home + "/playlists" : "");
+const DAILY = 20 * 3600e3, shelfAt = (L) => (L.home ? L.home + "/playlists" : ""), stale = (at, L, now) => !at || now - at > DAILY || at < (L.check || 0);
 // the daily look through his lists, for the page
 function dailyOf(L, has, now) {
   const on = L.lists.filter((l) => l.on && l.src === "link"), read = on.filter((l) => l.at), names = new Map(L.lists.map((l) => [l.id, l.title]));
-  return !on.length ? null : { n: on.length, at: Math.max(0, ...read.map((l) => l.at)), next: read.length ? Math.min(...read.map((l) => l.at)) + DAILY : 0, waiting: on.filter((l) => (!l.at || now - l.at > DAILY) && !(l.why && l.tried && now - l.tried < DAILY)).length, shut: on.filter((l) => l.at && l.why && l.tried > l.at).length,
+  return !on.length ? null : { n: on.length, at: Math.max(0, ...read.map((l) => l.at)), next: read.length ? Math.min(...read.map((l) => l.at)) + DAILY : 0, waiting: on.filter((l) => stale(l.at, L, now) && !(l.why && !stale(l.tried, L, now))).length, shut: on.filter((l) => l.at && l.why && l.tried > l.at).length,
     ...(L.home ? { home: L.homeAt || 0 } : {}), news: (L.news || []).filter((x) => now - x.at < 7 * 86400e3).slice(0, 60).map((x) => ({ ...x, list: names.get(x.list) || "", done: has.has(x.id) })) };
 }
 const failsOf = async (env, k) => { const d = await read(env, k.fails, {}); return { by: d.by || {}, pause: +d.pause || 0, why: d.why || "" }; };
@@ -214,7 +215,7 @@ async function countLists(env, k, ix, now, by = {}) {
 async function nextOf(env, k, ix, now, me = null, seen = {}) {
   const L = await listsOf(env, k), on = L.lists.filter((l) => l.on), find = await read(env, k.find, null), asks = find && !find.at && now - find.asked < 86400e3 ? [find.q] : [];
   // once a day: did he make a new playlist?
-  if (me && L.home && !asks.length && now - (L.homeAt || 0) > DAILY && now - (L.homeTried || 0) > 3 * 3600e3) asks.push(shelfAt(L));
+  if (me && L.home && !asks.length && stale(L.homeAt, L, now) && now - (L.homeTried || 0) > 3 * 3600e3) asks.push(shelfAt(L));
   if (!on.length && !asks.length) return null;
   const fails = await failsOf(env, k), has = new Set(ix.videos.map((v) => v.id)), all = new Set(), wait = new Set(ix.queue.map((q) => q.id)), own = [], turns = [], known = {};
   const docs = await Promise.all(on.map((l) => (l.kept ? read(env, k.list(l.id), null) : null)));
@@ -227,7 +228,7 @@ async function nextOf(env, k, ix, now, me = null, seen = {}) {
   for (let i = 0; turns.some((t) => i < t.length); i++) for (const t of turns) if (i < t.length) own.push(t[i]);
   const items = [...own.filter((x) => !x.listen), ...(me && me.kind === "phone" ? [] : own.filter((x) => x.listen))];
   const awake = me ? Object.keys(seen).filter((p) => p !== me.pc && now - seen[p].at < AWAKE).concat(me.pc).sort() : [], from = me ? awake.indexOf(me.pc) * 12 : 0;
-  const due = on.filter((l) => l.src === "link" && (!l.at || now - l.at > DAILY) && again_(l) && now >= again_(l));
+  const due = on.filter((l) => l.src === "link" && stale(l.at, L, now) && again_(l) && now >= again_(l));
   return { n: items.length, items: items.slice(from < items.length ? from : 0).slice(0, 12).map(({ id, title, listen }) => ({ id, title, listen })), pause: fails.pause > now ? fails.pause : 0, every: speedOf(ix.pace, now).every * Math.max(1, awake.length),
     // a channel's newest video stands first, so it is read down to what is known; into a playlist he may put one anywhere, often at the end: always the whole of it
     read: due.filter((l) => LIST.test(l.id)).map((l) => l.id), ...(me ? { look: due.map((l) => ({ id: l.id, channel: !!l.channel, ...(l.at || l.tried ? {} : { fresh: true }), known: (l.channel && l.at && !(l.said > l.kept && l.shorts < 3) && known[l.id]) || [] })), find: asks } : {}) };
@@ -343,6 +344,7 @@ async function playlists(b, env, k, ix, say, now, ask) {
     const q = str(b.find, 100); if (q.length < 2) return say(400, { error: "Type a channel’s name." });
     const f = { q, asked: now, at: 0, matches: [], why: "" }; await env.USER_DATA.put(k.find, JSON.stringify(f)); return say(200, f);
   }
+  if (b.scan === true) { L.check = now; if (L.homeAt) L.homeTried = 0; for (const l of L.lists) if (l.at && l.why) Object.assign(l, { tried: Math.min(l.tried || 0, l.at + 1), tries: 0 }); await save(); return say(200, await all()); }   // he presses Check now
   if ("home" in b) { const h = String(b.home || ""); if (h && !/^channel\/UC[A-Za-z0-9_-]{22}$/.test(h)) return say(400, { error: "that is no channel" }); Object.assign(L, { home: h, homeAt: 0, homeTried: 0 }); await save(); return say(200, await all()); }
   if (b.found && L.home && str(b.found.q, 100) === shelfAt(L)) {                               // the public playlists of his own channel: a new one goes on the list by itself
     const m = (Array.isArray(b.found.matches) ? b.found.matches : []).filter((x) => x && /^PL/.test(x.id) && LIST.test(x.id) && x.id.length > 12).slice(0, 200), had = new Map(L.lists.map((l) => [l.id, l])), no = new Set(L.no || []);
