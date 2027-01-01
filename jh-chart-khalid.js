@@ -274,7 +274,7 @@
   }
   root.jhKhalid = { list: items, toggle: toggle, has: has, open: openMenu, paint: function () { paintMenu(); place(); } };
   /* bump the number with each change of the file it names */
-  [["jh-chart-khalid-tags.js", 3], ["jh-chart-khalid-ind.js", 7], ["jh-chart-khalid-tools.js", 6], ["jh-chart-khalid-lessons.js", 1]].forEach(function (f) {
+  [["jh-chart-khalid-tags.js", 3], ["jh-chart-khalid-ind.js", 7], ["jh-chart-khalid-tools.js", 6], ["jh-chart-khalid-lessons.js", 2]].forEach(function (f) {
     var at = doc.head || doc.documentElement;
     if (!at || !at.appendChild || doc.querySelector && doc.querySelector('script[src*="' + f[0] + '"]')) return;
     var s = doc.createElement("script");

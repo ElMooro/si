@@ -134,6 +134,9 @@ with report("ops_19215_khalid_video_lessons_live") as r:
                         press("#jhkt-then .khi-x")
                         page.wait_for_timeout(700)
                         shot("marked-" + want)
+                        safe_eval(page, "() => { const t = window.jhDeskChart.timeScale(), r = t.getVisibleLogicalRange(); t.setVisibleLogicalRange({from: r.to - 1500, to: r.to}); return 1; }")
+                        page.wait_for_timeout(1500)
+                        shot("marked-wide-" + want)
                         check(d.get("drawn") and d.get("n", 0) >= 10, "%s: %s, the signs are marked over the price (%s)" % (name, want, d.get("n")))
                         safe_eval(page, "() => { window.JHKhalidLessons.mark(false); return 1; }")
                         page.wait_for_timeout(900)
@@ -157,13 +160,27 @@ with report("ops_19215_khalid_video_lessons_live") as r:
                     page.wait_for_timeout(1500)
                     c = safe_eval(page, BOX, "#khi-card") or {}
                     notes.append([name, i, c])
-                    check(fits(c) and any(w in str(c.get("t")).lower() for w in ("looks promising", "held up in both")), "%s: %s's card shows its record" % (name, i))
+                    check(fits(c) and any(w in str(c.get("t")).lower() for w in ("promising, not proven", "held up in both")), "%s: %s's card shows its record" % (name, i))
                     shot(i)
                     press("#khi-card .khi-x")
                     safe_eval(page, "(i) => { window.jhToggleIndicator('kh-' + i, false); return 1; }", i)
             except Exception as e:  # noqa: BLE001
                 check(False, "%s: a real press failed (%s)" % (name, str(e)[:300]))
                 shot("error")
+            for tab in ("accum", "bottom", "dist"):
+                try:
+                    page.goto(BASE + "/wyckoff-desk.html?tab=" + tab, wait_until="domcontentloaded", timeout=90000)
+                    w = {}
+                    for _ in range(30):
+                        page.wait_for_timeout(700)
+                        w = safe_eval(page, "() => { const p = document.querySelector('[data-sc-record]'); return p ? {t: p.innerText, over: document.documentElement.scrollWidth - innerWidth} : null; }") or {}
+                        if w.get("t"):
+                            break
+                    check("no edge" in str(w.get("t")) and w.get("over", 9) <= 1, "%s: the Wyckoff desk's %s board states its record" % (name, tab))
+                    if tab == "accum":
+                        shot("wyckoff")
+                except Exception as e:  # noqa: BLE001
+                    check(False, "%s: Wyckoff %s (%s)" % (name, tab, str(e)[:200]))
             check(not errs, "%s: no script errors %s" % (name, errs[:3]))
             ctx.close()
         br.close()

@@ -68,7 +68,7 @@ def main():
         raise SystemExit("the long record has to be made first: lessons_record.py")
     newest = TP.day_keys("sep", time.gmtime().tm_year - 1)[-1][-18:-8]
     was = L.private(L.PRIV + "crowd-state.json")
-    if was.get("as_of") == newest and was.get("v") == 1 and not dry and "force" not in sys.argv:
+    if was.get("as_of") == newest and was.get("v") == 2 and not dry and "force" not in sys.argv:
         print("nothing new since", newest)
         return
     days, T = TP.load(BACK)
@@ -102,12 +102,12 @@ def main():
     doc = {"version": 1, "as_of": days[-1], "from": rec["from"], "stocks": rec["stocks"], "tried": LS.TRIED, "signs": {s: dict(name=LS.SIGNS[s][0], side=LS.SIGNS[s][1], what=LS.SIGNS[s][2], span=LS.SIGNS[s][3], **rec["signs"][s]) for s in LS.SIGNS},
            "failed": [{"name": a, "of": b} for a, b in LS.FAILED], "count": {s: len(v) for s, v in now.items()}, "now": {s: v[:MOST] for s, v in now.items()},
            "names": " ".join(t for t in ts if T[t][0] + len(T[t][1]["c"]) == len(days)),
-           "market": {"up": bool(_G["M"]["up"][-1]), "d0": d0[0], "gap": [0] + [int(x) for x in np.diff(d0)], "is": flags(np.array([v for _, v in bars]))}}
+           "market": {"up": bool(_G["M"]["up"][-1]), "ten": [Q.dn(days[-RECENT]), round(float(px[-1] / px[-RECENT] - 1) * 100, 1)], "d0": d0[0], "gap": [0] + [int(x) for x in np.diff(d0)], "is": flags(np.array([v for _, v in bars]))}}
     print("showing now", doc["count"], "the S&P 500 above its average:", doc["market"]["up"], {k: round(series(hist, k)[-1][1], 1) for k in LS.CROWD}, "seconds", round(time.time() - t0))
     if not dry:
         L.put(L.PRIV + "crowd.json", hist, private=True)
         L.put(L.PUB[1] + "lessons.json", doc)
-        L.put(L.PRIV + "crowd-state.json", {"as_of": days[-1], "v": 1}, private=True)
+        L.put(L.PRIV + "crowd-state.json", {"as_of": days[-1], "v": 2}, private=True)
 
 
 if __name__ == "__main__":

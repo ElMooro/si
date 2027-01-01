@@ -1,4 +1,4 @@
-/* jh-chart-khalid-lessons.js 1.0.0 (2027-01-01) - "What your videos teach", a tool in the Khalid menu on chart.html.
+/* jh-chart-khalid-lessons.js 1.0.1 (2027-01-01) - "What your videos teach", a tool in the Khalid menu on chart.html.
    Khalid, Jan 1 2027 06:04 UTC: "Now that we have the transcripts from my youtube videos. Analyze them ... improve my existing indicators or
    create new ones: it should help you indentify the beginning of an explosive bull market trend, accumulation, distribution, identify tops.
    Identify when a trend is about to end."
@@ -9,7 +9,7 @@
    jh-reskin-skip: its colours carry meaning. */
 (function () {
   "use strict";
-  var VERSION = "1.0.0", KEY = "jh-khalid-lessons", W = typeof window !== "undefined" ? window : null, D = W ? W.document : null, N = NaN;
+  var VERSION = "1.0.1", KEY = "jh-khalid-lessons", W = typeof window !== "undefined" ? window : null, D = W ? W.document : null, N = NaN;
   function num(x) { return typeof x === "number" && isFinite(x); }
 
   /* ---- arithmetic, nothing later than the day it is for (scripts/khalid_ind/tape.py) */
@@ -86,7 +86,7 @@
   function paint() {
     var ch = W.jhDeskChart, B = W.lastBars || [];
     if (!on || !ch || B.length < 2) { if (S.series) wipe(); return; }
-    if (S.chart === ch && S.bars === B) return;
+    if (S.chart === ch && S.bars === B) { words(); return; }
     wipe(); S = { chart: ch, bars: B, series: null, n: 0 };
     get().then(function () {
       if (S.bars !== B || W.jhDeskChart !== ch) return;
@@ -96,9 +96,16 @@
       try {
         var s = ch.addLineSeries({ priceScaleId: "jhkl", color: "rgba(0,0,0,0)", lineWidth: 1, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: function () { return { priceRange: { minValue: 0, maxValue: 1 } }; } });
         s.priceScale().applyOptions({ visible: false, scaleMargins: { top: .01, bottom: .95 } });
-        s.setData(f.used.map(function (b) { return { time: b.time, value: .5 }; })); s.setMarkers(m); S.series = s; S.n = m.length;
+        s.setData(f.used.map(function (b) { return { time: b.time, value: .5 }; })); S.marks = m; S.series = s; S.n = m.length; S.words = null; words();
       } catch (e) {}
     }, function () { S = { chart: null, bars: null, series: null, n: 0 }; });
+  }
+  function words() {                                 // a name stands beside its mark as long as it has room, about a tenth of the chart
+    if (!S.series || !S.marks) return;
+    var v = null; try { v = S.chart.timeScale().getVisibleRange(); } catch (e) {} if (!v) return;
+    var k = v.from + "|" + v.to; if (k === S.words) return; S.words = k;
+    var room = (v.to - v.from) * (W.innerWidth < 700 ? .3 : .12), M = S.marks;
+    try { S.series.setMarkers(M.map(function (q, i) { var far = (i ? q.time - M[i - 1].time : 1e12) > room && (i + 1 < M.length ? M[i + 1].time - q.time : 1e12) > room; return { time: q.time, position: q.position, shape: q.shape, color: q.color, size: q.size, text: far && q.time >= v.from && q.time <= v.to ? SHORT[q.id] : "" }; })); } catch (e) {}
   }
   function mark(x) { on = x; try { W.localStorage.setItem(KEY, x ? "1" : ""); } catch (e) {} paint(); if (W.jhKhalid && W.jhKhalid.paint) W.jhKhalid.paint(); }
 
@@ -126,24 +133,24 @@
   function draw(p) {
     var v = view(), nm = esc(v.symbol || "this symbol"), f = found(), ids = Object.keys(DOC.signs), body = p.querySelector(".jhkt-body"), keep = body.scrollTop, last = null, up = DOC.market.up;
     if (f) ids.forEach(function (id) { var z = f.lit[id]; if (z.length && (!last || z[z.length - 1] > last.i)) last = { id: id, i: z[z.length - 1] }; });
-    var ago = last ? f.used.length - 1 - last.i : 0, live = last && ago <= DAYS[DOC.signs[last.id].span], s = last && DOC.signs[last.id], say;
+    var ago = last ? f.used.length - 1 - last.i : 0, s = last && DOC.signs[last.id], live = last && ago <= 21 && (s.side === "bad" || up), moved = last ? (f.used[f.used.length - 1].close / f.used[last.i].close - 1) * 100 : 0, say;
     if (v.tf !== "1d") say = "Switch the chart to daily bars to see these signs on " + nm + ".";
     else if (!stock()) say = "These signs are for US stocks. On funds, indexes and coins they have no record worth using, so " + nm + " gets no marks.";
     else if (!f) say = nm + " needs more than a year of daily prices first.";
     else if (!last) say = nm + " has shown none of these signs yet.";
-    else if (live) say = nm + (s.side === "good" ? " shows a good sign: " : " shows a warning: ") + "<b class=" + (s.side === "good" ? "v-held" : "kl-bad") + ">" + esc(s.name.toLowerCase()) + "</b>, " + (ago ? ago + (ago > 1 ? " sessions" : " session") + " ago" : "today") + ".";
-    else say = nm + " shows none of them now. The last was " + esc(s.name.toLowerCase()) + " on " + when(Math.floor(f.used[last.i].time / 86400)) + ".";
+    else if (live) say = nm + (s.side === "good" ? " shows a good sign: " : " shows a warning: ") + "<b class=" + (s.side === "good" ? "v-held" : "kl-bad") + ">" + esc(s.name.toLowerCase()) + "</b>, " + (ago ? ago + (ago > 1 ? " sessions" : " session") + " ago" : "at the last close") + ". It is " + pts(moved) + "% since.";
+    else say = nm + " shows none of them now. The last was " + esc(s.name.toLowerCase()) + " on " + when(Math.floor(f.used[last.i].time / 86400)) + ", and it is " + pts(moved) + "% since.";
     if (!pick || !DOC.now[pick]) pick = last && live ? last.id : ids.filter(function (id) { return DOC.now[id].length; })[0] || ids[0];
     var L = DOC.now[pick], by = {}, NAME = { accumulation: "Accumulation", start: "The start of a big rise", distribution: "Distribution", top: "Tops", end: "The end of a trend" }, m = DOC.signs.run.money;
     DOC.failed.forEach(function (x) { (by[x.of] = by[x.of] || []).push(x.name); });
-    body.innerHTML = "<p data-say>" + say + "</p><p>The S&P 500 is " + (up ? "above its 200-day average, so the good signs count." : "under its 200-day average. None of the good signs worked then, so they are not marked.") + "</p>" +
+    body.innerHTML = "<p data-say>" + say + "</p><p>The S&P 500 is " + (up ? "above its 200-day average, so the good signs count." : "under its 200-day average now. None of the good signs worked at such times, so no new ones are marked until it is back above.") + "</p>" +
       "<button type=button class=jhkt-b data-mark>" + (on ? "Stop marking them on the chart" : "Mark them on the chart") + "</button>" +
-      "<div class=jhkt-t><table><tr><th>The sign</th><th>Against similar stocks, in points</th><th>On " + nm + "</th></tr>" + ids.map(function (id) {
+      "<div class=jhkt-t><table><tr><th>The sign</th><th>Against similar stocks, in points</th><th>On " + nm + "</th></tr><tr data-sp><td><b>S&P 500, simply held</b><div><i>What every sign has to beat as money.</i></div></td><td><div><i>" + pts(m.spx_early) + "% a year before 2011</i></div><div>" + pts(m.spx_late) + "% a year since</div></td><td>–</td></tr>" + ids.map(function (id) {
         var q = DOC.signs[id], z = f ? f.lit[id] : [];
         return "<tr data-kl='" + id + "'><td><b class=" + (q.side === "good" ? "v-held" : "kl-bad") + ">" + esc(q.name) + "</b><div><i>" + esc(q.what) + "</i></div></td><td>" + bars2(q) + "<div><i>as money since 2011: " + pts(q.money.late) + "% a year</i></div></td><td>" + (z.length ? z.length + (z.length > 1 ? " times" : " time") + "<div><i>last " + when(Math.floor(f.used[z[z.length - 1]].time / 86400)) + "</i></div>" : "–") + "</td></tr>";
       }).join("") + "</table></div><div class=khi-note>Tested on " + DOC.stocks.toLocaleString("en-US") + " US stocks since 1998, companies that are gone included, against stocks with the same swings and the same last year. As money: bought at the next open, held three months, after costs. The average stock made " + pts(m.all_late) + "% a year that way since 2011 and the S&P 500 " + pts(m.spx_late) + "%, so no sign alone beats holding the index. They help choose between stocks.</div>" +
       "<h5>Where they show today</h5><div class=jhkt-l>" + ids.map(function (id) { return "<button type=button data-now='" + id + "' class='" + (id === pick ? "kl-on" : "") + "'><i style='background:" + (DOC.signs[id].side === "good" ? GREEN : RED) + "'></i>" + esc(SHORT[id]) + "<em>" + DOC.count[id] + "</em></button>"; }).join("") + "</div>" +
-      (L.length ? "<div class=jhkt-t><table data-list='" + pick + "'><tr><th>Stock</th><th>Shown on</th><th>Since then</th></tr>" + L.slice(0, 15).map(function (r) { return "<tr><td><button type=button data-go='" + esc(r[0]) + "' title='Open its chart'>" + esc(r[0]) + "</button><div><i>" + esc(r[1]) + "</i></div></td><td>" + when(r[3]) + "</td><td class=" + (r[4] >= 0 ? "v-held" : "kl-bad") + ">" + pts(r[4]) + "%</td></tr>"; }).join("") + "</table></div><div class=khi-note>" + (DOC.count[pick] > 15 ? "The 15 most traded of " + DOC.count[pick] + ", from" : "From") + " the last ten sessions up to " + esc(DOC.as_of) + ".</div>" : "<div class=khi-note>No stock showed this one in the last ten sessions up to " + esc(DOC.as_of) + ".</div>") +
+      (L.length ? "<div class=jhkt-t><table data-list='" + pick + "'><tr><th>Stock</th><th>Shown on</th><th>Since then</th></tr>" + (DOC.market.ten ? "<tr data-sp><td><b>S&P 500</b><div><i>for comparison</i></div></td><td>" + when(DOC.market.ten[0]) + "</td><td class=" + (DOC.market.ten[1] >= 0 ? "v-held" : "kl-bad") + ">" + pts(DOC.market.ten[1]) + "%</td></tr>" : "") + L.slice(0, 15).map(function (r) { return "<tr><td><button type=button data-go='" + esc(r[0]) + "' title='Open its chart'>" + esc(r[0]) + "</button><div><i>" + esc(r[1]) + "</i></div></td><td>" + when(r[3]) + "</td><td class=" + (r[4] >= 0 ? "v-held" : "kl-bad") + ">" + pts(r[4]) + "%</td></tr>"; }).join("") + "</table></div><div class=khi-note>" + (DOC.count[pick] > 15 ? "The 15 most traded of " + DOC.count[pick] + ", from" : "From") + " the last ten sessions up to " + esc(DOC.as_of) + "." + (!up && DOC.signs[pick].side === "good" ? " They came while the S&P 500 was still above its 200-day average; now that it is under, they have no record to lean on." : "") + "</div>" : "<div class=khi-note>No stock showed this one in the last ten sessions up to " + esc(DOC.as_of) + ".</div>") +
       "<h5>What they say about the whole market</h5><p>" + ["leadersbreak", "outfail", "sellingside"].map(function (id) { var g = W.JHKhalidInd && W.JHKhalidInd.item ? W.JHKhalidInd.item(id) : null; return g ? "<button type=button class=jhkt-b data-card='" + id + "'>" + esc(g.name) + ": " + Math.round(g.today.v) + " of 100</button> " : ""; }).join("") + "</p>" +
       "<h5>Taught often, but it didn't hold up</h5><ul class=kl-no>" + Object.keys(NAME).filter(function (k) { return by[k]; }).map(function (k) { return "<li><b>" + NAME[k] + ":</b> " + by[k].map(function (x) { return esc(x.charAt(0).toLowerCase() + x.slice(1)); }).join("; ") + ".</li>"; }).join("") + "</ul><div class=khi-note>" + DOC.tried + " ways of writing the videos' rules were asked of history. Some of what passed may still be luck.</div>";
     body.scrollTop = keep; p.setAttribute("data-rows", String(ids.length)); p.setAttribute("data-marks", String(f ? ids.reduce(function (t, id) { return t + f.lit[id].length; }, 0) : 0));
