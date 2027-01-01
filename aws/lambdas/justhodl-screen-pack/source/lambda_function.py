@@ -7,6 +7,7 @@ Reads   data/warm/polygon-full/eod/<T>.json.gz  daily bars of every US listing s
         data/strength-wide.json                 names, sectors, sizes and S&P 500 membership of stocks (its returns are not used)
         sharadar-bank/actions.json.gz           payouts (private; only each fund's own yield and returns with dividends come out)
 Writes  data/screen/funds.json                  one row per fund
+        data/screen/names.json                  company names by ticker, largest first, for News flow (which company a headline is about)
         data/screen/bars/{sp,us,etf}-{d,w}.json packed bars: the S&P 500, the next 1,000 stocks, the 500 largest funds
 No provider is called and nothing is started."""
 import gzip
@@ -20,11 +21,11 @@ from zoneinfo import ZoneInfo
 
 import sk_core as C
 
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 EOD = "data/warm/polygon-full/eod/"
 DAYS, WEEKS = 520, 280
-NEXT_STOCKS, TOP_FUNDS = 1000, 500
+NEXT_STOCKS, TOP_FUNDS, NEWS_NAMES = 1000, 500, 2000
 ET = ZoneInfo("America/New_York")
 
 
@@ -52,7 +53,7 @@ def firm(r):
     return " ".join(n.split()) or re.sub(r"[.\-][A-Z]$", "", r["t"])
 
 
-def stock_list(wide):
+def stock_list(wide, n=NEXT_STOCKS):
     """(S&P 500 members, the next largest stocks), largest first; one class of each company"""
     rows, main, out = sorted((r for r in table(wide) if r.get("kind") != "etf" and r.get("mcap")), key=lambda r: -r["mcap"]), {}, []
     for r in rows:                                                                # a member first, else the listing that trades most: notes and preferred shares carry the company's name and size
@@ -62,7 +63,7 @@ def stock_list(wide):
     for r in rows:
         if r.get("sp") or main[firm(r)][1] == r["t"]:
             out.append(r)
-    return [r for r in out if r.get("sp")], [r for r in out if not r.get("sp")][:NEXT_STOCKS]
+    return [r for r in out if r.get("sp")], [r for r in out if not r.get("sp")][:n]
 
 
 def inverse(name):
@@ -76,6 +77,7 @@ def run(s3, now=None):
         funds, wide, acts, marks, spy = (json.loads(x.result()) for x in (funds, wide, acts, marks, spy))
     table_ = [f for f in table(funds) if f.get("t")]
     members, others = stock_list(wide)
+    named = [[r["t"], r.get("name") or ""] for r in members + stock_list(wide, NEWS_NAMES)[1] if r.get("name")]
     loaded = str((((marks.get("history") or {}).get("actions")) or {}).get("at") or "")[:10] or stamp[:10]
     want, pay, cut = {f["t"] for f in table_}, {}, {}
     for x in acts["rows"]:
@@ -145,6 +147,7 @@ def run(s3, now=None):
     size = {"funds": put("data/screen/funds.json", {"engine": "justhodl-screen-pack", "version": VERSION, "generated_at": stamp, "as_of": day, "columns": fcols + list(C.COLS), "rows": rows, "quiet": len(got) - live,
                                                    "sources": [{"name": "Massive (Polygon)", "note": "daily prices and volume of every US listing since August 2021"}, {"name": "Fund issuers and ETF Global", "note": "kind, size, fee, net asset value, shares created and redeemed"},
                                                                {"name": "Sharadar", "note": "payouts, for the yield and the returns with dividends"}]})}
+    size["names"] = put("data/screen/names.json", {"engine": "justhodl-screen-pack", "generated_at": stamp, "names": named})
     for (s, p), x in packs.items():
         order = sorted(x, key=lambda t: (t != "SPY", -((label.get(t) or [0, 0, 0])[2] or 0)))
         size[s + "-" + p] = put("data/screen/bars/%s-%s.json" % (s, p), {"engine": "justhodl-screen-pack", "generated_at": stamp, "as_of": day, "set": s, "bar": p, "days": days if p == "d" else wks,

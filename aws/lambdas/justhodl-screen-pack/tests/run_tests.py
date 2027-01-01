@@ -147,6 +147,7 @@ class Engine(unittest.TestCase):
         w = {"cols": ["t", "name", "kind", "mcap", "sp", "adv"], "rows": [["SO", "The Southern Company", "stock", 107e9, 1, 5e8], ["SOJE", "Southern Company (The) Series 2", "stock", 109e9, 0, 2e6], ["STRC", "Strategy Inc", "stock", 33e9, 0, 2e8],
                                                                       ["MSTR", "Strategy Inc", "stock", 26e9, 0, 2e9], ["GOOG", "Alphabet Inc.", "stock", 3e12, 1, 9e9], ["GOOGL", "Alphabet Inc.", "stock", 3e12, 1, 8e9]]}
         self.assertEqual([sorted(r["t"] for r in x) for x in L.stock_list(w)], [["GOOG", "GOOGL", "SO"], ["MSTR"]])
+        self.assertEqual(len(L.stock_list(w, 0)[1]), 0)
 
 
 if __name__ == "__main__":
