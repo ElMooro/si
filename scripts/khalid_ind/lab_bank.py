@@ -83,8 +83,13 @@ def finish(a):
     """one shard: every name's columns on every session between its first and its last (a missing session repeats the close, no dollars)"""
     kind, k, rows, seam, splits, divs, days = a
     names, i0, n, cols = [], [], [], [[] for _ in range(6)]
+    RD = {x: {} for x in (50, 100, 200, 300)}
     for t in sorted(rows):
         d, o, was, ad, dl, traded, hi, lo = (np.concatenate([p[j] for p in rows[t]]) for j in range(8))
+        if kind == 'sep':
+            for x in RD:
+                o_ = np.nonzero((traded[1:] >= x) & (np.maximum.accumulate(traded)[:-1] < x))[0]
+                if len(o_) and len(d) > 300 and o_[0] > 250: RD[x][t] = [int(d[o_[0] + 1])]
         if len(d) < 300 or np.percentile(dl, 85) < 3e6:
             continue
         c = one_share_count(d, was, traded, seam, splits.get(t, ()), days)
@@ -114,7 +119,7 @@ def finish(a):
     b = io.BytesIO()
     np.savez_compressed(b, names=np.array(names), i0=np.array(i0), n=np.array(n), **{q: np.concatenate(v) for q, v in zip("ocadhl", cols)})
     put(ROOT + "px-%s-%02d.npz" % (kind, k), b.getvalue(), kind="application/octet-stream")
-    return len(names), len(b.getvalue())
+    return len(names), len(b.getvalue()), RD
 
 
 def main():
@@ -145,6 +150,8 @@ def main():
                     rows[zlib.crc32(t.encode()) % count].setdefault(t, []).append(r)
         with ThreadPoolExecutor(4) as ex:
             res = list(ex.map(finish, [(kind, i, rows[i], seam, splits, divs, days) for i in range(count)]))
+        if kind == "sep":
+            put(ROOT + "round.json", json.dumps({str(x): {t: v for r in res for t, v in r[2][x].items()} for x in (50, 100, 200, 300)}).encode())
         print(kind, "names", sum(r[0] for r in res), "MB", round(sum(r[1] for r in res) / 1e6), "seconds", round(time.time() - t0), flush=True)
     put(ROOT + "meta.json", json.dumps({"days": days, "shards": SHARDS, "reload": reload_day}).encode())
 
