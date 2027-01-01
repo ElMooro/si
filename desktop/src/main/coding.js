@@ -88,6 +88,7 @@ class Coding {
     if (this.lowBattery()) return 'battery';
     if (this.power.asleep && this.power.asleep()) return 'asleep';
     const to = this.power.giving && this.power.giving(); if (to) return typeof to === 'string' ? to : 'assistant';                         // his assistant is answering: it needs this computer now
+    if (this.power.opening && this.power.opening()) return 'busy';                  // the page he just opened comes first (Khalid 2027-01-01: "very slow")
     if (this.now() < this.breakUntil) return 'hot';
     if (this.now() < this.fullUntil && !(this.now() - this.fullAt > 120000 && this.os.freemem() > this.R.plentyGb * GB)) return 'memory';      // he closed something big: no need to wait
     if (this.full()) return 'memory';
@@ -233,7 +234,7 @@ class Coding {
         if (S && S.tight && this.now() - S.born > this.R.tightMs) { if (this.os.freemem() > this.R.roomFreeGb * GB) { this.unload(); continue; } }   // room again: back to several questions at a time
         if (S && (S.lay ? S.lay.sha256 : '') !== (lay ? lay.sha256 : '')) { this.unload(); continue; }                 // a newer version of itself: from here on that one answers
         if (!S) { this.say({ stage: 'starting' }); if (!await this.open(file, lay)) continue; }
-        await this.stretch(this.server); faults = 0;
+        this.nice(this.server); await this.stretch(this.server); faults = 0;
       } catch (e) {
         this.log(`coding practice: ${e && e.message}`); this.unload();
         if (++faults === 2 && this.card) { this.noCard = true; this.card = null; faults = 0; this.keep(); }      // a graphics card that fails is left alone from then on
@@ -245,11 +246,17 @@ class Coding {
   waitFull(why = 'the memory is full') { this.fulls = this.sinceFull >= 5 ? 1 : Math.min(3, (this.fulls || 0) + 1); this.sinceFull = 0; this.late = []; this.lowAt = 0; this.fullAt = this.now(); this.fullUntil = this.now() + this.R.fullMs * 2 ** (this.fulls - 1); this.log(`coding practice: ${why}, it waits (${(this.os.freemem() / GB).toFixed(1)} GB free)`); }
   // gentle only: other programs need the processor
   async inHisWay() { this.load = await this.others(this.R.lookMs); return this.load > (this.atIt() ? this.R.busyAt : this.R.busyAway) ? 'busy' : ''; }
+  // while he is using JustHodl (or gentle) the practice runs at the lowest priority: his pages get the processor first, the model stays loaded
+  nice(S) {
+    const lo = this.careful() || !!(this.power.front && this.power.front());
+    if (!S || !S.p || !S.p.pid || S.lo === lo) return;
+    try { this.os.setPriority(S.p.pid, lo ? 19 : 10); S.lo = lo; } catch (e) { /* gone, or not allowed */ }
+  }
   // a few minutes of work, as many questions at a time as the model takes, then the loop looks around again
   async stretch(S) {
     const until = this.now() + (S.careful ? 1 : this.R.stretchMs || 120000), one = async () => {
       do {
-        const u = this.left()[0]; if (!u || S.dead) return;
+        const u = this.left()[0]; if (!u || S.dead) return; this.nice(S);
         this.busy.add(u.u); this.say({ stage: 'working', kind: u.kind || '', what: u.what || 'practice' });
         try {
           const a = await this.answer(S, u); if (!a) return;

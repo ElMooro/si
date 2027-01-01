@@ -245,6 +245,23 @@ class Tabs {
       this.emit();
     };
     wc.on('page-title-updated', (e, title) => { tab.title = tab.x ? String(title || 'X').slice(0, 120) : cleanPageTitle(title); this.emit(); });
+    // Khalid 2027-01-01 ("My system is very slow and isnt loading", a tab stuck on Loading over a black page): a page whose first screen has not come
+    // after 45 seconds is stopped and says so, with Try again, instead of staying black.
+    wc.on('did-start-navigation', (e, u0, inPlace, isMain) => {
+      const url = (e && e.url) || u0, main = e && typeof e.isMainFrame === 'boolean' ? e.isMainFrame : isMain, same = e && typeof e.isSameDocument === 'boolean' ? e.isSameDocument : inPlace;
+      if (!main || same) return;
+      tab.dom = false; clearTimeout(tab.slowT);
+      if (!url || String(url).startsWith('file:')) return;
+      tab.slowT = setTimeout(() => {
+        if (tab.dom || !tab.loading || wc.isDestroyed()) return;
+        tab.failed = true; tab.title = 'Taking too long';
+        try { wc.stop(); } catch (x) { /* gone */ }
+        wc.loadFile(this.offlineFile, { query: { url: String(url), code: 'slow', desc: '' } }).catch(() => {});
+        this.emit();
+      }, this.slowMs || 45000);
+      if (tab.slowT.unref) tab.slowT.unref();
+    });
+    wc.on('dom-ready', () => { tab.dom = true; clearTimeout(tab.slowT); });
     wc.on('did-start-loading', () => { tab.loading = true; this.emit(); });
     wc.on('did-stop-loading', () => { tab.loading = false; this.emit(); });
     wc.on('did-navigate', (e, url) => { if (!url.startsWith('file:')) tab.failed = false; onNav(url); });

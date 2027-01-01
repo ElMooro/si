@@ -136,6 +136,19 @@ function pageBounds() {
   return { x, y: LAYOUT.topbar, width: Math.max(100, w - x - rightWidth()), height: Math.max(100, h - LAYOUT.topbar - LAYOUT.statusbar) };
 }
 
+// Khalid 2027-01-01 ("My system is very slow and isnt loading"): the page he opens comes first. pageOpening: the tab he is on is still loading
+// (and for 3 seconds after); usingApp: JustHodl is the window in front and he touched mouse or keys in the last minute. Background work (video lists,
+// the sound check, the coding practice) steps back while either holds and carries on by itself afterwards.
+let openedAt = 0;
+function pageOpening() {
+  const a = tabs && tabs.active;
+  if (a && a.loading) { openedAt = Date.now(); return true; }
+  return Date.now() - openedAt < 3000;
+}
+function usingApp() {
+  try { return !!(win && !win.isDestroyed() && win.isFocused() && !win.isMinimized() && powerMonitor.getSystemIdleTime() < 60); } catch (e) { return false; }
+}
+
 function layout() {
   if (!win || win.isDestroyed()) return;
   tabs.layout();
@@ -897,7 +910,7 @@ function startCoding(session) {
     fetch: (u, o) => net.fetch(u, { ...o, credentials: 'omit' }),
     mail: ((line) => (b) => line.ask('PUT', b))(new OwnerLine({ path: '/owner-api/ai-practice', session, exec: (js) => { const t = chartPage(); return t ? t.view.webContents.executeJavaScript(js, true) : null; } })),
     prefs: { get: () => ({ on: store.get('codingOn'), gentle: store.get('codingGentle') }), set: (x) => { if ('on' in x) store.set('codingOn', x.on); if ('gentle' in x) store.set('codingGentle', x.gentle); store.flush(); } },
-    power: { battery: () => battery, idleSeconds: () => powerMonitor.getSystemIdleTime(), asleep: () => asleep, giving: () => (assistantOn() || assistant && assistant.model.server && require('node:os').totalmem() < 24 * 1024 ** 3 ? 'assistant' : videos && videos.heavy ? 'video' : ''), own: () => app.getAppMetrics().reduce((n, x) => n + (x.memory ? x.memory.workingSetSize : 0), 0) / 1048576 },
+    power: { battery: () => battery, idleSeconds: () => powerMonitor.getSystemIdleTime(), asleep: () => asleep, opening: pageOpening, front: usingApp, giving: () => (assistantOn() || assistant && assistant.model.server && require('node:os').totalmem() < 24 * 1024 ** 3 ? 'assistant' : videos && videos.heavy ? 'video' : ''), own: () => app.getAppMetrics().reduce((n, x) => n + (x.memory ? x.memory.workingSetSize : 0), 0) / 1048576 },
     onChange: (s) => { if (tabs) for (const t of tabs.tabs) if (/\/ai-progress/.test(t.view.webContents.getURL() || '')) t.view.webContents.send('page:coding:at', s); },
   });
   powerMonitor.on('suspend', () => { asleep = true; coding.unload(); }); powerMonitor.on('resume', () => { asleep = false; coding.poke(); });
