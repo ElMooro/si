@@ -122,7 +122,7 @@ def main(args):
         hold = R.cash(None, days, total, bills)
         for i, z in score.items():
             z["c"] = R.cash(R.hopeful(made[i], days), days, total, bills) if i in made else E["cash"].get(i)
-        beat = [i for i, z in score.items() if z.get("c") and None not in z["c"] and all(a > b for a, b in zip(z["c"], hold))]
+        beat = [i for i, z in score.items() if z.get("c") and None not in z["c"] and all(a > b for a, b in zip(z["c"], hold if i in made else E["hold"]))]      # the earlier ones were worked out to Dec 30 2026, so against holding to that day
         print("holding", hold, "beaten in both periods by", {i: score[i]["c"] for i in beat})
         for i in beat:
             if i not in best:
