@@ -74,6 +74,15 @@ test('a video that stands still after the computer slept is taken again later; o
     const r = await v.read('aaaaaaaaaaa', { listen: 'only' }); Date.now = real; assert.equal(r.kind, kind, JSON.stringify(r));
   }
 });
+test('an advert that plays on is waited out, up to half an hour; one that stands still is not', async (t) => {
+  const { Videos } = require('../src/main/videos'), real = Date.now;
+  for (const [moves, least, most] of [[true, 1800, 2400], [false, 300, 500]]) {
+    let off = 0, looks = 0; Date.now = () => real() + off; t.after(() => { Date.now = real; });
+    class Win { constructor() { this.webContents = { setAudioMuted() {}, setWindowOpenHandler() {}, on() {}, executeJavaScript: async (s) => { if (/look\(\)/.test(s)) { off += looks++ ? 80e3 : 0; return JSON.stringify({ stage: 'advert', heard: 0, length: 900, ad: moves ? looks * 80 : 7, meta: { id: 'aaaaaaaaaaa' } }); } return true; } }; } on() {} loadURL() { return Promise.resolve(); } isDestroyed() { return false; } destroy() {} }
+    const v = new Videos({ BrowserWindow: Win, session: { fromPartition: () => ({ setPermissionRequestHandler() {}, on() {}, protocol: { handle() {} } }) }, log: () => {}, standIn: '/nowhere' });
+    const r = await v.read('aaaaaaaaaaa', { listen: 'only' }); Date.now = real; assert.equal(r.kind, 'stuck', JSON.stringify(r)); assert.match(r.why, /in an advert/); assert.ok(off / 1000 >= least && off / 1000 <= most, String(off));
+  }
+});
 test('how many stand open at once goes by the memory that is free, and by whether he sits at the computer', () => {
   const at = (g, a) => new VideoQueue({ videos: {}, log: () => {}, exec: () => null, freeGb: () => g, away: () => a }).lanes();
   assert.deepEqual([at(.3, true), at(.4, true), at(1.5, true), at(.4, false), at(1, false), at(4, false)], [1, 2, 3, 1, 1, 1], 'one at a time while he works (Khalid, 2027-01-01: "My system is very slow and isnt loading")');

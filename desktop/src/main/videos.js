@@ -171,7 +171,7 @@ class Videos {
     w.webContents.on('will-navigate', (e, url) => { try { if (!YT.test(new URL(url).hostname)) e.preventDefault(); } catch (x) { e.preventDefault(); } });
     const url = 'https://www.youtube.com/watch?v=' + job.id + '&hl=en';
     let writer = null, last = null, held = false; const kept = { segs: [], second: [], by: '', lang: '', note: '' };
-    let seen = '', since = Date.now(), tick = Date.now(), slept = false;
+    let seen = '', since = Date.now(), tick = Date.now(), slept = false, ads = 0;
     const over = (r) => ({ ...r, meta: r.meta || (last && last.meta) || null });
     try {
       let failed = null;
@@ -211,7 +211,9 @@ class Videos {
           say({ stage: 'held', why: wait, meta: last.meta, heard: last.heard, length: last.length }); since = Date.now(); await sleep(this.standIn ? 100 : 3000); tick = Date.now(); continue;
         }
         if (held) { held = false; await js('__jhVideo.hold(false)'); since = Date.now(); continue; }
-        const mark = last.stage + last.heard;
+        // an advert that plays is waited out, it is not skipped: up to half an hour of it (his laptop's first night of checks, 2027-01-01: a third ended in one)
+        if (!last.ad) ads = 0; else if (!ads) ads = Date.now();
+        const mark = last.stage + last.heard + (last.ad && Date.now() - ads < 1800e3 ? ':' + last.ad : '');
         if (mark !== seen) { seen = mark; since = Date.now(); } else if (Date.now() - since > 300000) return over(slept ? { stage: 'refused', kind: 'net', why: 'This computer slept while the video played.' } : { stage: 'refused', kind: 'stuck', why: 'The video stopped playing on this computer.' + (last.length ? ` It stood at ${Math.round(last.heard)} of ${Math.round(last.length)} seconds${last.stage === 'advert' ? ', in an advert' : ''}${last.play ? ' (' + last.play + ')' : ''}.` : '') });
         if (last.stage === 'listening' || last.stage === 'heard' || writer) {
           if (!writer) { writer = await this.openWriter(); await writer.call('warm'); tick = Date.now(); }

@@ -41,6 +41,7 @@ app.whenReady().then(async () => {
   if (!real) check('it stood still for the assistant, gave the memory back, and went on from there', steps.includes('held') && heavy.length === 4 && (r.segs || []).length >= 2, { steps, heavy, segs: r.segs });
   if (real && process.env.JH_SPEECH_SAYS) { const want = process.env.JH_SPEECH_SAYS.split(','); check('the words are right', want.every((w) => text.toLowerCase().includes(w)), text); }
   if (v.better) check('the larger model wrote it and the small one is the second reading', r.by === 'parakeet' && r.second.length > 0, { by: r.by, note: r.note, second: (r.second || []).map((s) => s[2]).join(' ') });
+  if (!real && SECONDS > 20) { hold = 0; const t1 = Date.now(); r = await v.read('tail0000001', { listen: 'only' }); check('an advert after the last word ends the listening, all of it kept', r.stage === 'done' && r.how === 'listened' && Date.now() - t1 < (SECONDS + 30) * 1000, { kind: r.kind, why: r.why, s: Math.round((Date.now() - t1) / 1000) }); }
   check('one window at a time, none left open', BrowserWindow.getAllWindows().length === 0, BrowserWindow.getAllWindows().length);
   app.exit(bad ? 1 : 0);
 });

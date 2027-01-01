@@ -329,3 +329,11 @@ test('the second listening is asked only of a Windows app that leaves the comput
   const env = { USER_DATA: kvList() }, of = async (v, kind = 'laptop') => (await ask(env, 'GET', '', { q: '?app=' + v.replace(/\D/g, '') + 'abcd&kind=' + kind + '&en=1&v=' + v })).doc.better; await put(env, { better: true });
   assert.deepEqual([await of('2.0.484'), await of('2.0.485'), await of('2.0.512'), (await ask(env, 'GET')).doc.better], [false, true, true, true]);
 });
+
+test('a second listening that ended in an advert is tried up to nine times, any other three', async () => {
+  const H = 3600e3, ad = 'The video stopped playing on this computer. It stood at 0 of 900 seconds, in an advert (playing, ready 4).';
+  for (const [why, most] of [[ad, 9], ['The video stopped playing on this computer.', 3]]) {
+    const env = { USER_DATA: kvList() }; let t = 1e12, n = 0; const at = () => ({ now: () => t }); await put(env, { save: { ...V, id: vid('e', 1), segs: segs(5) } }, at());
+    while (n < 20 && (await ask(env, 'GET', '', { q: '?app=abcd1234&kind=laptop&en=1&v=2.0.999', ...at() })).doc.todo.ear.length) { n++; await put(env, { check: { id: vid('e', 1), tried: true, why, doubts: [] } }, at()); t += 7 * H; } assert.equal(n, most);
+  }
+});

@@ -261,12 +261,12 @@ async function device(env, k, url, ix, now, keep) {
 }
 // the Windows app listens a second time only while nobody uses the computer since 2.0.485: an earlier one slowed his laptop with it, so it isn't asked to
 const older = (v, n) => { const m = /^2\.0\.(\d+)$/.exec(v || ""); return !!m && +m[1] < n; };
-const rowOf = (v) => { const c = v.check; return c ? { ...v, check: { at: c.at, level: c.level, tries: c.tries, doubts: c.doubts, agree: c.agree, share: c.share } } : v; };
+const rowOf = (v) => { const c = v.check; return c ? { ...v, check: { at: c.at, level: c.level, tries: c.tries, doubts: c.doubts, agree: c.agree, share: c.share, ...(c.ad || /in an advert/.test(c.why || "") ? { ad: true } : {}) } } : v; };
 // the videos his devices have open right now, as each of them says when it begins one
 const READS = 10 * 60e3, readingNow = (by, now) => new Set(Object.values(by || {}).flatMap((x) => (x.on && now - x.onAt < READS ? x.on : [])));
 const lastSeen = (by) => { const o = {}; for (const x of Object.values(by || {})) if (!o[x.kind] || x.at > o[x.kind].at) o[x.kind] = { at: x.at, v: x.v, ...(x.did ? { did: x.did } : {}) }; return o; };
-// which videos still want a check: the ones never looked at, and the next to be listened to (pasted ones first; three tries, hours apart)
-const todoOf = (ix, now) => ({ check: ix.videos.filter((v) => !v.check).slice(0, 40).map((v) => v.id), ear: ix.videos.filter((v) => !v.translated && !(v.check && v.check.level === 2) && (!v.check || !v.check.tries || (v.check.tries < 3 && now - v.check.at > 6 * 3600e3)) && /^en|^$/.test(String(v.lang || "").toLowerCase())).sort((a, b) => !!a.from - !!b.from).slice(0, 3).map(({ id, from, lang, check }) => ({ id, from, lang, check })) });
+// which videos still want a check: the ones never looked at, and the next to be listened to (pasted ones first; three tries, hours apart; nine when an advert stood in the way)
+const todoOf = (ix, now) => ({ check: ix.videos.filter((v) => !v.check).slice(0, 40).map((v) => v.id), ear: ix.videos.filter((v) => !v.translated && !(v.check && v.check.level === 2) && (!v.check || !v.check.tries || (v.check.tries < (v.check.ad ? 9 : 3) && now - v.check.at > 6 * 3600e3)) && /^en|^$/.test(String(v.lang || "").toLowerCase())).sort((a, b) => !!a.from - !!b.from).slice(0, 3).map(({ id, from, lang, check }) => ({ id, from, lang, check })) });
 // Google's own service, with the key his sign-in just gave. A key of an hour, never written down, and never in an answer or a log.
 class Said extends Error { constructor(kind, words) { super(words); this.kind = kind; } }
 async function google(ask, token, path, query) {
@@ -496,7 +496,7 @@ export async function brainVideos(request, env, url, { resolveIdentity, storeFor
     const doubts = doubtsOf(doc.lines, c.doubts), check = checkOf(c, doubts, now(), doc.video.check);
     const lines0 = JSON.stringify(notesFrom(doc).map((n) => n.doubt || []));
     doc.video.check = check; doc.doubts = doubts; if (JSON.stringify(notesFrom(doc).map((n) => n.doubt || [])) !== lines0) was.noted = doc.video.noted = check.at;
-    was.check = { at: check.at, level: check.level, tries: check.tries, doubts: check.doubts, agree: check.agree, share: check.share };
+    was.check = { at: check.at, level: check.level, tries: check.tries, doubts: check.doubts, agree: check.agree, share: check.share, ...(/in an advert/.test(check.why) ? { ad: true } : {}) };
     await env.USER_DATA.put(k.one(id), JSON.stringify(doc));
     await shelve(env, k, (all) => all.map((x) => {
       if (x.video !== id) return x;
