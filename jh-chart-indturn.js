@@ -124,7 +124,7 @@
     var n = r.n, c = r.dir[n], s = r.sure[n], f = r.flips[r.flips.length - 1], u = r.turns[r.turns.length - 1], l = r.likely[r.likely.length - 1];
     var z = { y: r.y[n], f: num(r.F[n]) ? r.F[n] : null, k: "none", d: 0, since: null };
     if (!c) return z;
-    if (l && l.w >= f.w && l.d === -c && r.F[n] !== null && (r.F[n] - r.y[n]) * c < 0) { z.k = "likely"; z.d = -c; z.since = l.w; }
+    if (l && l.w >= f.w && l.d === -c && (r.F[n] - r.y[n]) * c < -AHEAD / 2 * r.S[n]) { z.k = "likely"; z.d = -c; z.since = l.w; }
     else if (c !== s) { z.k = "turning"; z.d = c; z.since = f.w; }                                // the early sign, not yet sure
     else { z.k = "turned"; z.d = s; z.since = u.w; }
     z.day = friday(r.from + z.since); z.weeks = n - z.since;

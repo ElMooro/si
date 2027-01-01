@@ -468,7 +468,7 @@
       setRaw(tn ? tn.pts : res.pts);
       if (tn) { turnMk = tn.marks; marks(); }
       var tm = topMarks(res);
-      note(pane, mode, res, origAdd, api, tm);
+      if (!s.jhTurnSkip) note(pane, mode, res, origAdd, api, tm);      /* the header's number belongs to the window's main line, not its second one */
     }
     s.setData = function (data) { raw = Array.isArray(data) ? data.slice() : []; if (REBASE[id] && raw.length && !isConstant(raw)) raw = rebase(raw).pts; return draw(); };
     if (updRaw) s.update = function (pt) {
