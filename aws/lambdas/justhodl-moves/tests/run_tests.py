@@ -386,5 +386,31 @@ class Yields(unittest.TestCase):
         self.assertEqual(q, [["2000-Q1", 2.5, 40.0, 6.5], ["2000-Q2", 1.0, None, None]])
 
 
+class Rolled(unittest.TestCase):
+    """What the Fed takes at auctions and what the Treasury buys back, and the gaps between bond indexes (Khalid, 2027-01-01)."""
+
+    def test_taken_at_auctions_by_day_and_never_twice(self):
+        import mv_rolled as O
+        days = [(date(2024, 1, 1) + timedelta(days=i)).isoformat() for i in range(600)]
+        rows = [{"auction_date": d, "security_type": "Bill", "security_term": "4-Week", "soma_accepted": "2000000000"} for d in days]
+        desk = [{"auction_date": days[-1], "security_type": "Bill", "security_term": "4-Week", "soma_accepted": 3e9}, {"auction_date": days[-1], "security_type": "Note", "security_term": "10-Year", "inflation_index_security": "Yes", "soma_accepted": 1e9},
+                {"auction_date": "2030-01-01", "security_type": "Bill", "security_term": "4-Week", "soma_accepted": 9e9}, {"auction_date": days[5], "security_type": "Bill", "security_term": "8-Week", "soma_accepted": None}]
+        ops = [{"operation_date": "2025-01-07", "accepted": 2e9, "offered": 9e9, "maturity_bucket": "1Y to 3Y"}, {"operation_date": "2025-02-04", "accepted": 1e9}, {"operation_date": "2030-01-01", "accepted": None}]
+        d = O.build(rows + desk, ops, "2026-01-01")
+        self.assertEqual((d["days"][0][:2], d["days"][0][2]), ([days[-1], 4.0], [("4-Week", 3.0), ("10-Year TIPS", 1.0)]))
+        self.assertEqual(sum(y[1] for y in d["years"]), 2.0 * 599 + 4.0)
+        self.assertEqual((d["buyback"]["total"], d["buyback"]["n"], d["buyback"]["days"][0][:2], d["buyback"]["years"]), (3.0, 2, ["2025-02-04", 1.0], [["2025", 3.0, 2]]))
+        self.assertIsNone(O.build(desk, ops))
+
+    def test_a_gap_between_two_indexes(self):
+        import mv_credit as K
+        h = [[f"{y}-{m:02d}", 10 * (y - 2000) + m] for y in range(2001, 2008) for m in range(1, 13)]
+        a, b = {"oas": {"date": "2007-12-28", "lvl": 200, "chg": {"m1": 10, "y1": None}}, "h": [[d, v + 100] for d, v in h]}, {"oas": {"date": "2007-12-27", "lvl": 80, "chg": {"m1": 4, "y1": 3}}, "h": h[:-1]}
+        g, m = K.gap(a, b)
+        self.assertEqual((g["oas"][:2], g["oas"][2 + K.SPANS.index("m1")], g["oas"][2 + K.SPANS.index("y1")], g["hi"][1], g["lo"][1], g["rank"], g["from"], len(m)), (["2007-12-27", 120], 6, None, 120, 100, 100.0, "2001", 83))
+        self.assertIsNone(K.gap(a, None))
+        self.assertIsNone(K.gap(a, {**b, "h": h[:20]}))
+
+
 if __name__ == "__main__":
     unittest.main()

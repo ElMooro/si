@@ -11,6 +11,26 @@ SHORT = {"US Corporate": "US investment grade", "US High Yield": "US junk bonds"
          "US EM Corporate Plus": "In dollars", "Euro EM Corporate Plus": "In euros"}
 
 
+# gaps the desk does not work out itself: the step from each rating to the next, long against short, and the poorer world against America
+MORE = [("AA over AAA", "BAMLC0A2CAA", "BAMLC0A1CAAA"), ("Single-A over AA", "BAMLC0A3CA", "BAMLC0A2CAA"), ("BB over BBB", "BAMLH0A1HYBB", "BAMLC0A4CBBB"), ("Single-B over BB", "BAMLH0A2HYB", "BAMLH0A1HYBB"), ("CCC over single-B", "BAMLH0A3HYC", "BAMLH0A2HYB"),
+        ("Over 15 years against 1 to 3 years", "BAMLC8A0C15PY", "BAMLC1A0C13Y"), ("Emerging junk over US junk", "BAMLEMHBHYCRPIOAS", "BAMLH0A0HYM2"), ("Emerging junk over emerging investment grade", "BAMLEMHBHYCRPIOAS", "BAMLEMIBHGCRPIOAS")]
+
+
+def gap(a, b):
+    """(how far one spread stands over another, its changes and its place among its own months), month ends"""
+    if not a or not b or a["oas"].get("lvl") is None or b["oas"].get("lvl") is None:
+        return None
+    less = lambda x, y: None if x is None or y is None else round(x - y, 1)       # noqa: E731
+    g, h, o = dict(map(tuple, a["h"])), dict(map(tuple, b["h"])), b["oas"].get("chg") or {}
+    m = [[d, round(g[d] - h[d], 1)] for d in sorted(g) if g[d] is not None and h.get(d) is not None]
+    if len(m) < 60:
+        return None
+    now, v = less(a["oas"]["lvl"], b["oas"]["lvl"]), sorted(x[1] for x in m)
+    lo, hi, last = min(m, key=lambda x: x[1]), max(m, key=lambda x: x[1]), [x[1] for x in m[-60:]]
+    return {"oas": [min(a["oas"]["date"], b["oas"]["date"]), now, *[less((a["oas"].get("chg") or {}).get(k), o.get(k)) for k in SPANS]], "rank": round(100 * sum(x <= now for x in v) / len(v), 1), "rank5": round(100 * sum(x <= now for x in last) / len(last), 1),
+            "lo": [lo[0], min(lo[1], now)], "hi": [hi[0], max(hi[1], now)], "mid": v[len(v) // 2], "from": m[0][0][:4], "sp": [x[1] for x in m[-24:]]}, m
+
+
 def name(n):
     if n in SHORT:
         return SHORT[n]
@@ -44,7 +64,9 @@ def build(doc):
         rec, t, h = r.get("rec") or {}, r.get("tr") or {}, r.get("hist") or {}
         rows.append({"id": i, "n": name(r["n"]), "f": r["n"], "g": GROUP.get(r.get("g"), "Other"), "oas": o, "ey": reading(r.get("ey")), "ytw": reading(r.get("ytw")), "tr": [t["date"], *[(t.get("r") or {}).get(k) for k in TR]] if t.get("date") else None, "dd": t.get("dd"),
                      "rank": rec.get("pct_all"), "rank5": rec.get("pct_5y"), "lo": rec.get("lo"), "hi": rec.get("hi"), "mid": rec.get("median"), "from": (rec.get("start") or "")[:4], "sp": [x[1] for x in (h.get("oas") or [])[-24:]], **({"late": True} if r.get("stale") else {})})
-        each[i] = {"id": i, "f": r["n"], **{k: line(h.get(k)) for k in ("oas", "ey", "tr")}}
+        if t.get("dd") is not None:
+            rows[-1]["dd"] = t["dd"]                       # how far its return index stands under its best day
+        each[i] = {"id": i, "f": r["n"], **{k: line(h.get(k)) for k in ("oas", "ey", "tr")}, "y": [[y, v.get("tr"), v.get("oas"), v.get("ey")] for y, v in sorted((r.get("years") or {}).items())]}
     if len(rows) < 40:
         return None, {}
     gaps = []
@@ -54,4 +76,11 @@ def build(doc):
             k = "gap-" + p["k"].replace("_", "-")
             gaps.append({"id": k, "n": p["n"], "f": p["n"], "g": "Gaps", "oas": o, "rank": rec.get("pct_all"), "rank5": rec.get("pct_5y"), "lo": rec.get("lo"), "hi": rec.get("hi"), "mid": rec.get("median"), "from": (rec.get("start") or "")[:4], "sp": [x[1] for x in (p.get("hist") or [])[-24:]]})
             each[k] = {"id": k, "f": p["n"], "oas": line(p.get("hist"))}
+    by = {x["id"]: x for x in doc["rows"] for x in [{"id": (x.get("ids") or {}).get("oas"), "oas": x.get("oas"), "h": (x.get("hist") or {}).get("oas") or []}] if x["id"] and x["oas"]}
+    for n, a, b in MORE:
+        got = gap(by.get(a), by.get(b))
+        if got:
+            k = "gap-" + "-".join(w for w in re.sub(r"[^a-z ]", "", n.lower()).split())
+            gaps.append({"id": k, "n": n, "f": n, "g": "Gaps", **got[0]})
+            each[k] = {"id": k, "f": n, "oas": line(got[1])}
     return {"d": max(r["oas"][0] for r in rows), "spans": SPANS, "trs": TR, "groups": [g for g in GROUP.values() if any(r["g"] == g for r in rows)], "rows": rows, "gaps": gaps, "tight": sum((r["rank"] or 50) <= 25 for r in rows), "wide": sum((r["rank"] or 50) >= 75 for r in rows)}, each

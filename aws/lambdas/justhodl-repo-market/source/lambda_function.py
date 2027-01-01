@@ -696,6 +696,13 @@ def lambda_handler(event, context):
         lab = {"ok": False, "err": "%s: %s" % (type(e).__name__, str(e)[:200])}
     print("[repo-lab] %s" % json.dumps(lab, default=str)[:1500])
 
+    # The phone app's small copies, with the afternoon's reverse repo in them (aws/shared/phone_fed.py). Without them it keeps the last ones.
+    try:
+        import phone_fed
+        print("[phone] %s files" % phone_fed.write(s3, S3_BUCKET, "justhodl-repo-market", "1.0"))
+    except Exception as e:
+        print("[phone] %s" % type(e).__name__)
+
     print(json.dumps({"score": score, "regime": regime,
                       "components": len(comps), "tail_bps":
                       distribution.get("tail_bps"),

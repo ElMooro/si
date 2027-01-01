@@ -1,4 +1,4 @@
-// Treasury auctions (under Treasuries on the Markets screen, treasuries.jsx), the repo market and the Fed (numbers.jsx). Figures: data/moves/money.json, worked out
+// Treasury auctions (under Treasuries on the Markets screen, treasuries.jsx) and the Fed's balance sheet (numbers.jsx); repo and the Fed's lending and buying are in fed.jsx. Figures: data/moves/money.json, worked out
 // after each close by aws/lambdas/justhodl-moves (Treasury, the New York Fed and FRED; official figures, all of them free to show).
 import { useState } from 'preact/hooks';
 import { Sec, Seg, Chips, page } from './lib/ui.jsx';
@@ -9,11 +9,11 @@ import { dayName } from './lib/moves.js';
 import { posts } from './lib/posts.js';
 import { postIt } from './share.jsx';
 import * as Y from './lib/yields.js';
-import { auctionWord, billions, lastWeek, repoWord } from './lib/cash.js';
+import { auctionWord, billions, lastWeek } from './lib/cash.js';
 
 const DOC = 'data/moves/money.json';
 // Every chart here rests on official figures, so each can go out as a picture.
-const send = (d, id) => { const p = posts(d).find((x) => x.id === id); return p ? { more: 'Post', on: () => { buzz(); postIt(p); } } : {}; };
+export const send = (d, id) => { const p = posts(d).find((x) => x.id === id); return p ? { more: 'Post', on: () => { buzz(); postIt(p); } } : {}; };
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
 const ahead = (d) => { const n = Math.round((Date.parse(d) - Date.parse(today())) / 864e5); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'short', day: 'numeric' }); };
 const tl = (t) => t.replace(/-([WYD])/, (m) => m.toLowerCase());        // "10-Year" in the source, "10-year" on the screen
@@ -53,15 +53,6 @@ function Auctions({ d }) {
     <Long d={d} />
     {d.buybacks.length ? <Sec title="Treasury buying back its bonds" {...send(d, 'buybacks')}><div class="card pad"><Plot v={[...d.buybacks].reverse().map((b) => [b.d, b.bn])} bars color="var(--violet)" say={(v) => billions(v)} words="Bonds the Treasury bought back at each operation" /></div></Sec> : null}</>;
 }
-function Repo({ d }) {
-  const r = d.repo, w = repoWord(r);
-  return <>
-    <div class="sec"><p class="say">{w.text}</p></div>
-    <Sec title="Overnight repo rate" {...send(d, 'repo')}><div class="card pad"><Plot v={r.sofr} band={[r.low, r.high]} say={(v) => v.toFixed(2) + '%'} words="SOFR with the Fed's target range" /></div><p class="note" style="padding:10px 4px 0">SOFR, what it costs to borrow cash overnight against Treasuries. The shaded band is the Fed's target range. Above it, cash is short.</p></Sec>
-    <Sec title="Borrowed each night"><div class="card pad"><Plot v={r.vol} color="var(--violet)" say={(v) => billions(v)} words="Overnight repo volume" /></div></Sec>
-    <Sec title="Deliveries that failed" {...send(d, 'fails')}><div class="card pad"><Plot v={r.fails} color="var(--dn)" zero say={(v) => billions(v)} words="Treasuries dealers did not deliver on time" /></div><p class="note" style="padding:10px 4px 0">Treasuries that dealers did not hand over on time, week by week. Jumps mean a bond is hard to find.</p></Sec>
-    <Sec title="Cash parked at the Fed" {...send(d, 'rrp')}><div class="card pad"><Plot v={r.rrp} color="var(--gold)" zero say={(v) => billions(v)} words="The Fed's reverse repo" /></div><p class="note" style="padding:10px 4px 0">The reverse repo facility. When it is empty, there is no spare cash left to draw on before bank reserves shrink.</p></Sec></>;
-}
 function Fed({ d }) {
   const f = d.fed, t = (v) => `$${v.toFixed(2)} trillion`;
   return <>
@@ -71,4 +62,4 @@ function Fed({ d }) {
     <Sec title="Bank reserves" {...send(d, 'reserves')}><div class="card pad"><Plot v={f.reserves} color="var(--violet)" zero say={t} words="Cash banks hold at the Fed" /></div><p class="note" style="padding:10px 4px 0">Cash that banks keep at the Fed. Repo trouble in 2019 began when it had shrunk for two years.</p></Sec>
     <Sec title="The Treasury's cash" {...send(d, 'cash')}><div class="card pad"><Plot v={f.cash} color="var(--gold)" zero say={(v) => billions(v)} words="The Treasury's account at the Fed" /></div><p class="note" style="padding:10px 4px 0">When this account fills up it takes cash out of the markets. When it is spent the cash comes back.</p></Sec></>;
 }
-export const MONEY = { auctions: Auctions, repo: Repo, fed: Fed }, MONEYDOC = DOC;
+export const MONEY = { auctions: Auctions, fed: Fed }, MONEYDOC = DOC;

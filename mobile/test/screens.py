@@ -115,7 +115,7 @@ def phase(k, name, f):
         k.clear()
 
 
-PARTS = {"first": "today calendar small", "data": "markets treasuries maps numbers news ready", "chart": "chart rough", "": "today calendar markets treasuries maps numbers news ready chart share small rough", "owner": "today calendar markets treasuries maps numbers news ready chart share small rough", "people": "share"}
+PARTS = {"first": "today calendar small", "data": "markets treasuries maps numbers fed news ready", "fed": "fed", "chart": "chart rough", "": "today calendar markets treasuries maps numbers fed news ready chart share small rough", "owner": "today calendar markets treasuries maps numbers news ready chart share small rough", "people": "share"}
 
 
 def owner(b, size=(412, 892), who="owner", parts=PARTS.get(only, only), zone="America/Chicago"):
@@ -123,7 +123,7 @@ def owner(b, size=(412, 892), who="owner", parts=PARTS.get(only, only), zone="Am
     k.shot("welcome", 1.6)
     k.sign_in("owner@example.com")
     price(k)
-    for n, f in (("today", today), ("calendar", calendar), ("markets", markets), ("treasuries", treasuries), ("maps", maps), ("numbers", numbers), ("news", news), ("ready", ready), ("chart", chart), ("share", share), ("small", small), ("rough", rough)):
+    for n, f in (("today", today), ("calendar", calendar), ("markets", markets), ("treasuries", treasuries), ("maps", maps), ("numbers", numbers), ("fed", fed), ("news", news), ("ready", ready), ("chart", chart), ("share", share), ("small", small), ("rough", rough)):
         if n in parts.split():
             phase(k, n, f)
     k.tab("Today")
@@ -171,7 +171,7 @@ def today(k):
     # his AI, transcripts and seven colors, right underneath the chart (2026-12-27 and 28)
     d = k.p.locator(".tab.on .doors button")
     d.nth(10).wait_for()
-    check([x.split("\n")[-1] for x in d.all_inner_texts()] == ["My AI", "Coding AI", "YouTube", "All lists", "Red", "Blue", "Green", "Orange", "Purple", "Cyan", "Pink"] and d.first.bounding_box()["y"] < b["y"], "today: his AI, transcripts, lists and seven colors stand right under the chart")
+    check([x.split("\n")[-1] for x in d.all_inner_texts()] == ["Fed lending", "Repo", "Fed buying", "My AI", "Coding AI", "YouTube", "All lists", "Red", "Blue", "Green", "Orange", "Purple", "Cyan", "Pink"] and d.first.bounding_box()["y"] < b["y"], "today: his AI, transcripts, lists and seven colors stand right under the chart")
     for _ in range(40):                                                  # the last price can take a few seconds to arrive
         if not any("–" in x for x in k.p.locator(".now b").all_inner_texts()):
             break
@@ -468,7 +468,7 @@ def markets(k):
     for g in k.p.locator(".tab.on .hs").nth(1).locator(".chip").all_inner_texts():
         chip(k, g, 1)
         n += k.p.locator(".tab.on button.nr").count()
-    check(n == 53, f"markets: {n} ICE BofA indexes and gaps")
+    check(n == 61, f"markets: {n} ICE BofA indexes and gaps")
     chip(k, "US and euro", 1)
     for m in ("Yield", "To worst", "Return"):
         k.tap(m, exact=True)
@@ -527,7 +527,7 @@ def numbers(k):
         k.shot(f"number-{i}-year", 0.6)
         clean(k, "numbers: " + k.p.locator(".sheet h1").inner_text().split("\n")[0], ".sheet")
         k.back()
-    for name, least in (("Repo", 4), ("The Fed", 4)):
+    for name, least in (("Balance sheet", 4),):
         k.p.locator(".tab.on .hs .chip", has_text=name).tap()
         k.p.wait_for_timeout(700)
         k.shot("money-" + name.split()[-1].lower(), 0.6)
@@ -540,7 +540,96 @@ def numbers(k):
         t.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [{"x": x, "y": b["y"] + 190}]})
     t.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
     k.p.wait_for_timeout(500)
-    check(k.p.locator(".tab.on .chip.on").first.inner_text() == "Repo", "numbers: a swipe turns to the page before")
+    check(k.p.locator(".tab.on .chip.on").first.inner_text() == "Fed holdings", "numbers: a swipe turns to the page before")
+
+
+def fed(k):
+    """The repo market, the Fed's loans, its buying and what it owns; each page opened from its icon or its name."""
+    k.tab("Today")
+    k.p.locator(".tab.on .now button", has_text="Disc. window").wait_for()
+    k.p.evaluate("()=>[...document.querySelectorAll('.tab.on h2')].find((h)=>h.textContent==='Repo and the Fed').scrollIntoView()")
+    k.shot("fed-today", 0.6)
+    k.p.evaluate("()=>document.querySelector('.tab.on').scrollTo(0,0)")
+    k.p.locator(".tab.on .doors button", has_text="Fed lending").tap()
+    k.p.locator(".tab.on .io").nth(3).wait_for()
+    k.shot("fed-lending", 0.9)
+    t = k.p.locator(".tab.on .say").first.inner_text()
+    check("lent out now" in t and k.p.locator("nav.bar .on").inner_text().strip() == "Numbers", "fed: the icon opens the lending: " + t)
+    clean(k, "fed: lending")
+    for i, y in enumerate((700, 1400, 2200)):
+        scrolled(k, f"fed-lending-{i + 2}", y, 0.5)
+    k.p.evaluate("()=>document.querySelector('.tab.on').scrollTo(0,0)")
+    for n, least in (("Repo loans", 3), ("Discount window", 2), ("Dollar swaps", 1), ("Emergency programs", 1)):
+        k.p.locator(".tab.on .io", has_text=n).first.tap()
+        k.p.locator(".sheet .plt svg").nth(least - 1).wait_for()
+        tag = n.split()[0].lower()
+        k.shot("fed-" + tag, 0.9)
+        clean(k, "fed: " + n, ".sheet")
+        for i, y in enumerate((700, 1400)):
+            k.p.evaluate(f"()=>document.querySelector('.sheet .scroll').scrollTo(0,{y})")
+            k.shot(f"fed-{tag}-{i + 2}", 0.5)
+        k.tap("Change on a year", exact=True)
+        k.p.wait_for_timeout(400)
+        check(k.p.locator(".sheet .plt svg").count() >= least, f"fed: {n}, {k.p.locator('.sheet .plt svg').count()} charts")
+        if n == "Emergency programs":
+            k.p.locator(".sheet .io", has_text="Bank Term Funding").tap()
+            k.p.locator(".sheet").nth(1).locator(".plt svg").first.wait_for()
+            k.shot("fed-program", 0.7)
+            k.back()
+        k.back()
+    chip(k, "Repo and SOFR")
+    k.p.locator(".tab.on .plt svg").nth(6).wait_for()
+    k.shot("fed-repo", 0.9)
+    check(k.p.locator(".tab.on .io").count() == 8, "fed: eight jumps of the last year, " + k.p.locator(".tab.on .io").first.inner_text().replace("\n", " "))
+    clean(k, "fed: repo")
+    for i, y in enumerate((600, 1300, 2000, 2700, 3400)):
+        scrolled(k, f"fed-repo-{i + 2}", y, 0.5)
+    chip(k, "Fed buying")
+    k.p.locator(".tab.on .plt svg").nth(1).wait_for()
+    for n in ("Bought", "At auctions", "By the Treasury"):
+        k.p.evaluate("()=>document.querySelector('.tab.on').scrollTo(0,0)")
+        k.tap(n, exact=True)
+        k.p.locator(".tab.on .plt svg").first.wait_for()
+        tag = "fed-buy-" + n.split()[-1].lower()
+        k.shot(tag, 1.0)
+        clean(k, "fed: buying, " + n)
+        check(k.p.locator(".tab.on .say").count() == 1 and k.p.locator(".tab.on .row").count() > 5, f"fed: {n}: " + k.p.locator(".tab.on .say").inner_text())
+        scrolled(k, tag + "-2", 700, 0.5)
+    chip(k, "Fed holdings")
+    k.p.locator(".tab.on .nr").nth(3).wait_for()
+    k.shot("fed-held", 0.9)
+    clean(k, "fed: holdings")
+    for g in ("Treasuries by kind", "Treasuries by time left", "Mortgage bonds"):
+        chip(k, g, 1)
+        check(k.p.locator(".tab.on .nr").count() >= 4, f"fed: {g}, {k.p.locator('.tab.on .nr').count()} lines")
+    chip(k, "Treasuries by kind", 1)
+    k.p.locator(".tab.on .nr").nth(1).tap()
+    k.p.locator(".sheet .plt svg").nth(1).wait_for()
+    k.shot("fed-held-one", 0.8)
+    clean(k, "fed: one holding", ".sheet")
+    k.back()
+    k.tab("Markets")
+    chip(k, "ICE BofA bonds")
+    k.p.locator(".tab.on .lad button").nth(6).wait_for()
+    k.shot("ice-rating", 0.7)
+    scrolled(k, "ice-rating-2", 420, 0.5)
+    k.tap("Maturity", exact=True)
+    k.p.wait_for_timeout(300)
+    check(k.p.locator(".tab.on .lad button").count() == 6, "ice: six maturities on the ladder")
+    chip(k, "Gaps between them", 1)
+    check(k.p.locator(".tab.on .nr").count() == 13, f"ice: {k.p.locator('.tab.on .nr').count()} gaps")
+    scrolled(k, "ice-gaps", 760, 0.5)
+    k.p.locator(".tab.on .nr").nth(7).tap()
+    k.p.locator(".sheet .plt svg").first.wait_for()
+    k.shot("ice-gap", 0.6)
+    clean(k, "ice: a gap", ".sheet")
+    k.back()
+    k.p.evaluate("()=>document.querySelector('.tab.on').scrollTo(0,420)")
+    k.p.locator(".tab.on .lad button").first.tap()
+    k.p.locator(".sheet .row.cl.mut").wait_for()
+    k.p.evaluate("()=>document.querySelector('.sheet .row.cl.mut').scrollIntoView()")
+    k.shot("ice-years", 0.6)
+    k.back()
 
 
 def news(k):

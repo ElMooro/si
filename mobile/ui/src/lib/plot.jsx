@@ -1,9 +1,9 @@
-// One chart for the Money screen: lines, a band or bars over dates, read with a finger. Values are [["2026-12-24", 4.17], ...].
+// One chart for the Money screen: lines, a band or bars over dates (bars that `hot` names are red), read with a finger. Values are [["2026-12-24", 4.17], ...].
 import { useEffect, useRef, useState } from 'preact/hooks';
 
 const date = (d, long) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', ...(long ? { day: 'numeric', year: 'numeric' } : { year: 'numeric' }) });
 const T = (d) => Date.parse(d + 'T12:00:00Z');
-export function Plot({ v, h = 190, color = 'var(--blue)', bars, band, mid, say, zero, words, months, year }) {
+export function Plot({ v, h = 190, color = 'var(--blue)', bars, band, mid, say, zero, words, months, year, hot }) {
   const day = year ? (d) => d.slice(0, 4) : date;
   const box = useRef(null), [w, setW] = useState(0), [at, setAt] = useState(null), p = (v || []).filter((x) => x[1] != null);
   useEffect(() => { const f = () => box.current && setW(box.current.clientWidth), ro = new ResizeObserver(f); f(); ro.observe(box.current); return () => ro.disconnect(); }, []);
@@ -18,6 +18,6 @@ export function Plot({ v, h = 190, color = 'var(--blue)', bars, band, mid, say, 
     <div class="rd n"><b style={{ color: at == null ? undefined : color }}>{say(p[i][1])}</b><span>{day(p[i][0], !months)}</span></div>
     {w ? <svg width={w} height={h} style="display:block"><line x1="0" x2={w} y1={Y(bars || zero ? 0 : lo + pad)} y2={Y(bars || zero ? 0 : lo + pad)} stroke="var(--line)" />
       {edge ? <path d={edge} fill="var(--s3)" /> : null}{mid != null ? <line x1="0" x2={w} y1={Y(mid)} y2={Y(mid)} stroke="var(--mut)" stroke-dasharray="3 4" /> : null}
-      {bars ? p.map((x, k) => <rect key={k} x={X(k) - bw * 0.36} width={Math.max(1.5, bw * 0.72)} y={Math.min(Y(x[1]), Y(0))} height={Math.max(1.5, Math.abs(Y(x[1]) - Y(0)))} rx={Math.min(3, bw * 0.3)} fill={k === i ? color : 'var(--s3)'} style={k === i ? null : { filter: 'brightness(1.5)' }} />) : <><path d={line} fill="none" stroke={color} stroke-width="2" stroke-linejoin="round" /><circle cx={X(i)} cy={Y(p[i][1])} r="4.5" fill={color} />{at != null ? <line x1={X(i)} x2={X(i)} y1="4" y2={H} stroke="var(--mut)" stroke-width="1" /> : null}</>}
+      {bars ? p.map((x, k) => <rect key={k} x={X(k) - bw * 0.36} width={Math.max(1.5, bw * 0.72)} y={Math.min(Y(x[1]), Y(0))} height={Math.max(1.5, Math.abs(Y(x[1]) - Y(0)))} rx={Math.min(3, bw * 0.3)} fill={hot && hot(x) ? 'var(--dn)' : k === i ? color : 'var(--s3)'} style={k === i || (hot && hot(x)) ? null : { filter: 'brightness(1.5)' }} />) : <><path d={line} fill="none" stroke={color} stroke-width="2" stroke-linejoin="round" /><circle cx={X(i)} cy={Y(p[i][1])} r="4.5" fill={color} />{at != null ? <line x1={X(i)} x2={X(i)} y1="4" y2={H} stroke="var(--mut)" stroke-width="1" /> : null}</>}
       <text x="0" y={h - 5} class="ax">{day(p[0][0])}</text><text x={w - R} y={h - 5} class="ax" text-anchor="end">{day(p[n - 1][0])}</text></svg> : null}</div>;
 }

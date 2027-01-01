@@ -42,7 +42,7 @@ export function winners(rows) {
 }
 /* ICE BofA */
 export const MEASURES = [['oas', 'Spread'], ['ey', 'Yield'], ['ytw', 'To worst'], ['tr', 'Return']];
-export const spread = (v) => (num(v) == null ? '–' : (v / 100).toFixed(2));
+export const spread = (v) => (num(v) == null ? '–' : (v / 100).toFixed(2).replace('-', '−'));
 export const level = (k, v) => (num(v) == null ? '–' : k === 'oas' ? spread(v) + '%' : k === 'tr' ? `${v < 0 ? '−' : v > 0 ? '+' : ''}${Math.abs(v).toFixed(1)}%` : v.toFixed(2) + '%');
 // A change of a yield or a spread, given in hundredths of a point.
 export const bp = (v) => (num(v) == null ? '–' : Math.round(v) === 0 ? 'no change' : `${v < 0 ? '−' : '+'}${Math.abs(v / 100).toFixed(2)}`);

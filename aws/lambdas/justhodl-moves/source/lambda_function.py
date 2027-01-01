@@ -40,10 +40,11 @@ import mv_stocks as S
 import mv_list as L
 import mv_maps as H
 import mv_money as Y
+import mv_rolled as O
 import mv_world as W
 import mv_yields as T
 
-ENGINE, VERSION = "justhodl-moves", "1.4.0"
+ENGINE, VERSION = "justhodl-moves", "1.5.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT, MONEY = "data/moves.json", "data/moves/money.json"
 BOARD, LONG, MAPS = "data/moves/board.json", "data/moves/board-history.json", "data/moves/maps.json"
@@ -134,7 +135,7 @@ def passing(week, daily):
 
 
 def auctions():
-    q = urllib.parse.urlencode({"fields": "auction_date,security_type,security_term,original_security_term,reopening,inflation_index_security,floating_rate,bid_to_cover_ratio,primary_dealer_accepted,indirect_bidder_accepted,comp_accepted,total_accepted,total_tendered,offering_amt,high_yield,high_investment_rate",
+    q = urllib.parse.urlencode({"fields": "auction_date,security_type,security_term,original_security_term,reopening,inflation_index_security,floating_rate,bid_to_cover_ratio,primary_dealer_accepted,indirect_bidder_accepted,comp_accepted,total_accepted,total_tendered,offering_amt,soma_accepted,high_yield,high_investment_rate",
                                 "filter": "auction_date:gte:1996-01-01", "sort": "auction_date", "page[size]": 10000, "page[number]": 1})
     d = http_json(TREASURY + "?" + q, timeout=90)
     more = [] if int((d.get("meta") or {}).get("total-pages") or 1) < 2 else http_json(TREASURY + "?" + q.replace("page%5Bnumber%5D=1", "page%5Bnumber%5D=2"), timeout=90)["data"]
@@ -196,7 +197,7 @@ def desk_rows(desk):
     yn = {True: "Yes"}
     return [{"auction_date": a.get("auction_date"), "security_type": a.get("type"), "security_term": a.get("term"), "original_security_term": a.get("original_term"), "inflation_index_security": yn.get(a.get("tips"), "No"),
              "floating_rate": yn.get(a.get("floating_rate"), "No"), "bid_to_cover_ratio": a.get("btc"), "primary_dealer_accepted": a.get("pd"), "indirect_bidder_accepted": a.get("indirect"), "comp_accepted": a.get("competitive_accepted"),
-             "total_accepted": a.get("total_accepted"), "high_yield": a.get("high_yield")} for a in (desk or {}).get("auctions") or [] if a.get("auction_date")]
+             "total_accepted": a.get("total_accepted"), "soma_accepted": a.get("soma"), "high_yield": a.get("high_yield")} for a in (desk or {}).get("auctions") or [] if a.get("auction_date")]
 
 
 def stale(rows, today):
@@ -330,6 +331,7 @@ def collect(s3, log=print):
         fr = dict(zip(ids, ex.map(lambda x: safe("fred:" + x, lambda: fred(x), []), ids)))
     dk, fa = desk.result() or {}, fails.result() or {}
     by = safe("Treasury sales", lambda: sales(au.result() + desk_rows(dk)), {})
+    rolled = safe("what the Fed took at auctions", lambda: O.build(au.result() + desk_rows(dk), (dk.get("buybacks") or {}).get("operations")), None)
     up = [{"d": a["auction_date"], "t": a["term"], "size": round((a.get("offering") or 0) / 1e9), "kind": a.get("instrument_kind")} for a in (dk.get("calendar") or {}).get("auctions") or []]
     bb = [{"d": o["operation_date"], "bn": round((o.get("accepted") or 0) / 1e9, 2), "offered": round((o.get("offered") or 0) / 1e9, 1), "what": o.get("maturity_bucket"), "kind": o.get("security_type")} for o in ((dk.get("buybacks") or {}).get("operations") or [])[:16]]
     fd = sorted(zip(fa.get("dates") or fa.get("d") or [], fa.get("values") or fa.get("v") or []))
@@ -342,7 +344,7 @@ def collect(s3, log=print):
     now = markets["^GSPC"][-1][0] if markets.get("^GSPC") else date.today().isoformat()
     late = [k for k, v in [*markets.items(), *fr.items(), *((f["t"], f["rows"]) for f in fl), ("deliveries that failed", fd), ("Treasury auctions", [(d,) for d in sorted({d for t in by.values() for d in t})])] if v and stale(v, now)]
     miss += [f"{k} is late" for k in late] + [k for k, v in markets.items() if not v] + ([f"{sum(not v for v in stocks.values())} stocks without a record"] if any(not v for v in stocks.values()) else [])
-    return {"markets": markets, "stocks": {k: v for k, v in stocks.items() if v}, "fred": fr, "auctions": auction_measures(by), "sales": by, "upcoming": up, "buybacks": bb, "buyers": buyers.result(), "fails": [(d, v) for d, v in fd if v is not None], "releases": release_measures(pa.result()), "funds": fl, "missing": miss}
+    return {"markets": markets, "stocks": {k: v for k, v in stocks.items() if v}, "fred": fr, "auctions": auction_measures(by), "sales": by, "upcoming": up, "buybacks": bb, "buyers": buyers.result(), "fails": [(d, v) for d, v in fd if v is not None], "releases": release_measures(pa.result()), "funds": fl, "rolled": rolled, "missing": miss}
 
 
 def screens(s3, fred_series, log=print):
@@ -430,6 +432,8 @@ def lambda_handler(event=None, context=None):
     except Exception as e:  # noqa: BLE001
         print(f"markets: {type(e).__name__} {str(e)[:200]}")
         more, miss = {}, ["the Markets screen"]
+    if src.get("rolled"):
+        more["rolled"] = {"engine": ENGINE, "version": VERSION, "generated_at": money["generated_at"], **src["rolled"]}
     doc["missing"] += [f"markets: {x}" for x in miss]
     doc["took_s"] = round(time.time() - t, 1)
     if not (event or {}).get("dry"):
@@ -440,5 +444,10 @@ def lambda_handler(event=None, context=None):
                 s3.put_object(Bucket=BUCKET, Key=key, Body=json.dumps(d, separators=(",", ":"), allow_nan=False).encode(), ContentType="application/json", CacheControl="max-age=300")
         with ThreadPoolExecutor(8) as ex:
             list(ex.map(lambda k: s3.put_object(Bucket=BUCKET, Key=f"data/moves/{k}.json", Body=json.dumps(more[k], separators=(",", ":"), allow_nan=False).encode(), ContentType="application/json", CacheControl="max-age=300"), more))
+        try:                                               # the repo market and the Fed: small copies of other engines' documents, made once more in the evening
+            import phone_fed
+            print("the Fed's files:", phone_fed.write(s3, BUCKET, ENGINE, VERSION))
+        except Exception as e:  # noqa: BLE001
+            print(f"the Fed's files: {type(e).__name__}")
     print(json.dumps({"as_of": doc["as_of"], "watched": doc["watched"], "cards": len(doc["moves"]), "missing": doc["missing"], "took_s": doc["took_s"]}))
     return {"ok": True, "cards": len(doc["moves"]), "doc": doc if (event or {}).get("dry") else None, "money": money if (event or {}).get("dry") else None, **({"board": board, "long": long, "maps": maps, "more": more} if (event or {}).get("dry") else {})}

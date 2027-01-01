@@ -1,4 +1,4 @@
-// Numbers: what the system says today and the figures that matter most, then repo and the Fed (Khalid,
+// Numbers: what the system says today and the figures that matter most, then repo and the Fed (fed.jsx) (Khalid,
 // 2026-12-31: "most important metrics and data from my system"). Money in and out of funds and the Treasury auctions moved to the Markets screen on 2027-01-01.
 import { useState } from 'preact/hooks';
 import { Icon, Sec, Seg, Wait, Chips, Spark, page } from './lib/ui.jsx';
@@ -12,8 +12,9 @@ import { pct } from './lib/fmt.js';
 import * as B from './lib/board.js';
 import { MONEY, MONEYDOC } from './money.jsx';
 import { Calls } from './calls.jsx';
+import { Buying, Holdings, Lending, Repo } from './fed.jsx';
 
-const PANES = [['calls', 'Daily calls'], ['key', 'Key numbers'], ['repo', 'Repo'], ['fed', 'The Fed']];
+const PANES = [['calls', 'Daily calls'], ['key', 'Key numbers'], ['repo', 'Repo and SOFR'], ['lend', 'Fed lending'], ['buy', 'Fed buying'], ['held', 'Fed holdings'], ['fed', 'Balance sheet']];
 const hue = (t) => (t === 'up' ? 'var(--up)' : t === 'dn' ? 'var(--dn)' : 'var(--blue)');
 // Where the reading stands among all of its own: left end the lowest ever, right end the highest.
 const Place = ({ r }) => (r.rank == null ? null : <span class="plc" aria-hidden="true"><i style={{ left: `${Math.max(2, Math.min(98, r.rank))}%` }} /></span>);
@@ -39,7 +40,8 @@ function Key() {
     <p class="note" style="padding-top:18px">Green is good for stocks and the economy, red is bad, blue is neither. The dot shows where today stands between the lowest and the highest since the record began.</p></>;
 }
 
+const FED = { repo: () => <Repo />, lend: () => <Lending />, buy: () => <Buying />, held: () => <Holdings /> };
 function Money({ k }) { const [d, s] = useDoc(MONEYDOC), P = MONEY[k]; return d ? <P d={d} /> : <Wait s={s} h={170} n={3} />; }
 export function NumbersTab({ on }) {
-  return <Panes title="Numbers" of={PANES} name="numPane">{(k) => (k === 'calls' ? <Calls on={on} /> : k === 'key' ? <Key /> : <Money k={k} />)}</Panes>;
+  return <Panes title="Numbers" of={PANES} name="numPane">{(k) => (k === 'calls' ? <Calls on={on} /> : k === 'key' ? <Key /> : FED[k] ? FED[k]() : <Money k={k} />)}</Panes>;
 }

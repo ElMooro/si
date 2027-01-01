@@ -9,9 +9,11 @@ from datetime import date, datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "source"))
+sys.path.append(os.path.join(HERE, "..", "..", "..", "shared"))
 import fb_build as B  # noqa: E402
 import fb_read as R  # noqa: E402
 import fm_build as M  # noqa: E402
+import fm_loans as L  # noqa: E402
 import lambda_function as F  # noqa: E402
 
 TESTS, TODAY = [], "2026-12-24"
@@ -407,6 +409,81 @@ def a_fault_in_the_three_tools_never_holds_the_purchases_back():
     go(b, world(fail=("/rp/all/", "/fxs/")))                                  # the newest answers are missing: the kept ones carry the page
     m = json.loads(gzip.decompress(b.o[F.MONEY]))
     assert m["rrp"]["day"]["d"] == "2026-12-23" and "newest repo operations" in m["notes"]
+
+
+def wednesdays(a, z):
+    out = []
+    while a <= z:
+        out.append(a)
+        a = M.add(a, 7)
+    return out
+
+
+def owed(**more):
+    """weekly lines in millions: a quiet window, a jump in March 2023, one old and one new programme"""
+    w = wednesdays("2002-12-18", "2026-12-23")
+    f = {i: [[d, 0.0] for d in w] for i in L.IDS}
+    f["WLCFLPCL"] = [[d, 150000.0 if "2023-03-10" < d < "2023-04-10" else 2000.0] for d in w]
+    f["RESPPALTNWW"] = [[d, 400000.0 if "2008-06" < d < "2009-06" else 0.0] for d in w]
+    f["H41RESPPALDKNWW"] = [[d, 60000.0 if "2023-03-10" < d < "2025-03-01" else 0.0] for d in w]
+    f["WLCFTALFL"] = [[d, 40000.0 if "2009-06" < d < "2012-01" else 3000.0 if "2020-07" < d < "2023-12" else 0.0] for d in w]
+    f["WLCFLL"] = [[d, sum(dict(map(tuple, f[i]))[d] for i in ("WLCFLPCL", "H41RESPPALDKNWW")) + (40000.0 if "2009-06" < d < "2012-01" else 0.0)] for d in w]
+    f["BORROWW"] = [[d, 300.0] for d in wednesdays("1975-01-08", "2020-09-09")]
+    f["DPCREDIT"] = [["2003-01-09", 2.25], ["2026-12-10", 4.25], ["2026-12-23", 4.25]]
+    return {**f, **more}
+
+
+@test
+def the_discount_window_and_the_emergency_programmes_add_up_to_the_feds_own_total():
+    d = L.build(owed(), "now", {}, {})
+    assert d["checks"] == {"weeks": 1254, "same": 1254, "off": []}                       # the second facility's loans in the first one's line are left out
+    w, p = d["window"], {x["id"]: x for x in d["programmes"]}
+    assert w["bn"] == 2.0 and w["peak"] == [152.0 - 2.0, "2023-03-15"] and w["waves"][0]["d"] == "2023-03-15" and w["waves"][0]["weeks"] == 4 and w["rate"] == [4.25, "2026-12-23", "2026-12-10"]
+    assert d["history"]["window"][0] == 0.3 and d["history"]["d"][0] == "1996-01-03" and d["history"]["rescue"][0] is None and len(d["history"]["d"]) == len(d["history"]["window"]) == len(d["history"]["rescue"])
+    assert set(p) == {"taf", "talf09", "btfp"} and p["taf"]["peak"] == [400.0, "2008-06-04"] and p["talf09"]["last"] < "2012" and p["btfp"]["now"] == 0.0
+    assert d["rescue"]["years"][0][0] == 2002 and [y for y in w["years"] if y[0] == 2023][0][1] == 150.0
+    n = {}
+    q = owed(H0RESPPALDGNWW=[])
+    assert "aig" not in {x["id"] for x in L.build(q, "now", n, {})["programmes"]} and n == {"programme aig": "not read"}
+    try:
+        L.build(owed(WLCFLPCL=[]), "now", {}, {})
+        assert False, "a window without its largest line must not be shown"
+    except RuntimeError:
+        pass
+
+
+@test
+def every_loan_is_listed_once_and_added_up_once():
+    a = [M.operation(loan("RP 1", "2026-12-18", "2026-12-21", 1.0)), M.operation(loan("RP 2", "2026-12-21", "2026-12-22", 0.001)), M.operation(loan("RP 3", "2026-12-23", "2026-12-28", 20.0))]
+    assert [(x["d"], x["bn"], x["due"], x["by"]) for x in M.singles(a)] == [("2026-12-23", 20.0, "2026-12-28", {"T": 20.0}), ("2026-12-18", 1.0, "2026-12-21", {"T": 1.0})]
+    t = {x[0]: x for x in M.lent(a, "2026-12-24")}
+    assert t["week"][2:] == [20.0, 2, 1] and t["year"][2] == 21.0 and t["all"][1] == "2026-12-18" and t["y1"][1] == "2025-12-25"
+
+
+@test
+def the_phones_spikes_are_days_far_above_the_usual():
+    import phone_fed as P
+    days = [d for d, _v in market(lambda k: 0, "2026-01-02", "2026-12-23")]
+    g = [[d, 3.0 + (k % 3)] for k, d in enumerate(days)]
+    g[150][1], g[200][1] = 30.0, 11.0                                                   # 26 above the usual, and 7: too small to count
+    s = P.spikes(g)
+    assert s == [(days[150], 26.0)]
+    assert P.turn("2026-03-31", days) == "quarter end" and P.turn("2026-04-01", days) == "start of the quarter" and P.turn("2026-05-29", days) == "month end" and P.turn("2026-09-15", days) == "middle of the month" and P.turn("2026-09-23", days) == ""
+    l = P.line("x", g, days[-1], "", max)
+    assert l["from"] == "2026-01-07" and l["last"] == "2026-12-23" and max(l["v"]) == 30.0 and len(l["v"]) == 51
+    assert P.unpack({"d0": 10277, "gap": [3, 1], "v": [1, None, 2]}) == [("1998-02-20", 1), ("1998-02-24", 2)]
+
+
+@test
+def the_phone_gets_its_copies_from_the_same_run():
+    b = Bucket(markets())
+    r = go(b, world())
+    got = {k: json.loads(v) for k, v in b.o.items() if k.startswith("data/moves/")}
+    assert F.LOANS in b.o and r["window"][0] == "2026-12-16" and r["bytes"]["phone"] == len(got)
+    d = got["data/moves/fedlend.json"]
+    assert d["repo"]["recent"][0]["bn"] == 5.0 and d["rrp"]["last"] == ["2026-12-24", 0.85] and d["swaps"]["out"][0][0] == "European Central Bank" and d["repo"]["years"][0][0] == "1996"
+    assert got["data/moves/fedbuy.json"]["last"]["bought"] == 2.0 and "data/moves/fedrepo.json" not in got             # the repo desk's document is not there: that part keeps its last file
+    assert got["data/moves/fed/repo.json"]["from"] == "1996-06-26" and max(got["data/moves/fed/repo.json"]["v"]) >= 5.0
 
 
 if __name__ == "__main__":

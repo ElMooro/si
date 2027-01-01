@@ -16,7 +16,10 @@ Writes data/fed-buying.json and data/fed-buying/history.json.  Starts nothing, l
 Khalid, 2026-12-27: "Also in Fed Treasury buying: make sure you include Repo, Reverse Repo, swaps and all their historical chart
 and numbers".  Those are built in fm_build from the operations that justhodl-nyfed-markets-full keeps, the newest ones asked here,
 and the weekly balances; they go to data/fed-buying/money.json and money-history.json, and a fault there never holds the purchases
-back."""
+back.
+
+Khalid, 2027-01-01: "Also add Discount Window borrowing and emergency liquidity facility loans".  Built in fm_loans from the weekly
+release into data/fed-buying/loans.json.  The phone app's small copies of all of it are written last (aws/shared/phone_fed.py)."""
 try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
     import direct_stand_in  # noqa: F401
 except Exception:  # noqa: BLE001 - it never blocks the engine
@@ -34,8 +37,9 @@ from zoneinfo import ZoneInfo
 import fb_build as B
 import fb_read as R
 import fm_build as M
+import fm_loans as L
 
-ENGINE, VERSION = "justhodl-fed-buying", "1.1.0"
+ENGINE, VERSION = "justhodl-fed-buying", "1.2.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC, HIST, BANK = "data/fed-buying.json", "data/fed-buying/history.json", "fed-buying-bank/v1/"
 BUYERS, SPX = "data/treasury-buyers.json", "data/quant-tools/spx.json"
@@ -49,6 +53,7 @@ OWN_IDS = ("RAGSOTBO", "TREAST")                                   # the same we
 LEFT = {"0-1": ("TREAS15", "TREAS1590", "TREAS911Y"), "1-5": ("TREAS1T5",), "5-10": ("TREAS5T10",), "10+": ("TREAS10Y",)}
 OTHER = ("FYGFDPUN", "WRESBAL", "DGS10")
 MONEY, MONEYH, DESK = "data/fed-buying/money.json", "data/fed-buying/money-history.json", "data/warm/nyfed-markets/hist/%s.json.gz"
+LOANS = "data/fed-buying/loans.json"                                # the discount window and the emergency programmes (fm_loans)
 WEEKLY = ("WORAL", "H41RESPPALGTRFNWW", "WLRRAL", "WLRRAFOIAL", "SWPT")             # repo, of it foreign; reverse repo, of it foreign; swaps
 
 
@@ -154,7 +159,12 @@ class Inputs:
 
     def fred(self):
         key, out = {}, {}
-        for i in OWN_IDS + tuple(x for q in LEFT.values() for x in q) + OTHER + WEEKLY:         # one at a time: the free lane has a pace
+        for i in OWN_IDS + tuple(x for q in LEFT.values() for x in q) + OTHER + WEEKLY + L.IDS:         # one at a time: the free lane has a pace
+            if i in L.IDS:                                         # a programme that ended long ago has nothing new: its kept line is enough
+                old = (get_json(self.s3, BANK + "fred_" + i + ".json.gz") or {}).get("v")
+                if old and (self.now.date() - datetime.fromisoformat(old[-1][0]).date()).days > 400:
+                    out[i], self.read["fred_" + i] = old, old[-1][0]
+                    continue
             def make(i=i):
                 key.setdefault("k", None) or key.update(k=fred_key())
                 return [[o["date"], float(o["value"])] for o in json.loads(http(FRED % (i, key["k"]))).get("observations") or [] if o.get("value") not in (None, "", ".")]
@@ -185,6 +195,26 @@ def money(s3, q, fred, spx, now, today):
         return dict(doc, engine=ENGINE, version=VERSION), hist
     except Exception as ex:  # noqa: BLE001
         q.notes["repo, reverse repo and swaps"] = "not renewed today (%s)" % str(ex)[:120]
+        return None
+
+
+def loans(s3, q, fred, now):
+    """the discount window and the emergency programmes, or None with a note when a line is missing"""
+    try:
+        notes = {k: v for k, v in q.notes.items() if k[5:] in L.IDS}
+        return dict(L.build(fred, now.isoformat(timespec="seconds"), notes, {i: q.read.get("fred_" + i) for i in L.IDS}), engine=ENGINE, version=VERSION)
+    except Exception as ex:  # noqa: BLE001
+        q.notes["discount window and emergency programmes"] = "not renewed today (%s)" % str(ex)[:120]
+        return None
+
+
+def phone(s3, log=print):
+    """the phone app's small copies; without them the phone keeps the last ones"""
+    try:
+        import phone_fed
+        return phone_fed.write(s3, BUCKET, ENGINE, VERSION, log)
+    except Exception as ex:  # noqa: BLE001
+        log("phone copies not written: %s %s" % (type(ex).__name__, str(ex)[:120]))
         return None
 
 
@@ -233,15 +263,18 @@ def run(event, now, log=print):
            "programmes": B.programmes(ops, long, spx, fred["DGS10"], today) if spx else [], "tests": B.tests(long, spx, fred["DGS10"], ops) if spx else [],
            "recent": [{"d": o["d"], "k": o["k"], "side": o["side"], "bn": B.bn(o["a"], 3), "cover": round(o["b"] / o["a"], 1) if o["b"] and o["a"] else None, "lo": o["lo"], "hi": o["hi"], "id": o["id"], "test": B.small(o)} for o in reversed(ops[-60:])],
            "runoffs": B.RUNOFFS, "count": {"ops": len(ops), "first": ops[0]["d"]}, "read": q.read, "notes": q.notes, "sources": SOURCES}
-    cash = money(s3, q, fred, spx, now, today)
+    cash, owed = money(s3, q, fred, spx, now, today), loans(s3, q, fred, now)
     out = {"ok": True, "today": today, "money": cash and {"as_of": cash[0]["as_of"], "checks": cash[0]["checks"], "open": [cash[0]["repo"]["open"], cash[0]["rrp"]["open"], cash[0]["swaps"]["open"]]}, "last": [doc["last_day"]["d"], doc["last_day"]["bought"]], "plan": doc["plan"] and [doc["plan"]["from"], doc["plan"]["to"], doc["plan"]["total"], doc["plan"]["done"], doc["plan"]["left"]],
-           "owns": [doc["owns"]["d"], doc["owns"]["kinds"][0]["bn"]], "count": doc["count"], "notes": q.notes}
+           "owns": [doc["owns"]["d"], doc["owns"]["kinds"][0]["bn"]], "count": doc["count"], "window": owed and [owed["as_of"], owed["window"]["bn"], owed["rescue"]["bn"], owed["checks"]], "notes": q.notes}
     if (event or {}).get("dry"):
         return dict(out, dry=True, seconds=round(time.time() - t0, 1))
     hist = B.history(ops, weeks, long, mature, spx, fred["DGS10"], m(fred["FYGFDPUN"]), m(fred["WRESBAL"]))
     size = {"history": put_json(s3, HIST, hist, age=900), "doc": put_json(s3, DOC, doc)}
     if cash:
         size.update(money_history=put_json(s3, MONEYH, cash[1], age=900), money=put_json(s3, MONEY, cash[0]))
+    if owed:
+        size.update(loans=put_json(s3, LOANS, owed, age=900))
+    size.update(phone=phone(s3, log))
     log("wrote %s in %.0f s" % (size, time.time() - t0))
     return dict(out, bytes=size, seconds=round(time.time() - t0, 1))
 

@@ -144,6 +144,21 @@ def desk(ops, today):
     return out
 
 
+def singles(ops, most=40, least=0.05):
+    """the newest single operations that moved money, each with its amount, rate, day due and what stood behind it; small tests are left out"""
+    return [{"d": o["d"], "t": o["t"], "bn": r3(o["a"]), "due": o["m"], "rate": o["r"], "n": o["n"], "by": o["by"]} for o in [o for o in ops if o["a"] >= least][-most:][::-1]]
+
+
+def lent(ops, today):
+    """what was lent in all: each loan counted once, whatever its length; [span, from, billions, loans, days]"""
+    y, out = today[:4], []
+    monday = add(today, -date.fromisoformat(today).weekday())
+    for k, a in (("week", monday), ("month", today[:8] + "01"), ("year", y + "-01-01"), ("y1", add(today, -364)), ("all", ops[0]["d"] if ops else today)):
+        q = [o for o in ops if a <= o["d"] <= today and o["a"] > 0]
+        out.append([k, a, r3(sum(o["a"] for o in q), 2), len(q), len({o["d"] for o in q if o["a"] >= 1.0})])
+    return out
+
+
 def banks(rows, today):
     """one line for each foreign central bank that ever drew dollars; its small tests are left out"""
     out = []
@@ -250,11 +265,12 @@ def build(ops, swaps, fred, old, bonds, spx, now, today, notes, read):
     last_sw = [s for s in usd if not s["test"]][-1]
     foreign = [s for s in swaps if s["u"] != "USD"]
     doc = {"today": today, "generated_at": now, "as_of": {"weekly": repo[-1][0], "repo": rep[-1]["d"], "rrp": rev[-1]["d"], "swaps": last_sw["d"]},
-           "repo": {"day": desk(rep, today), "open": r3(o_rep.get(today, 0.0)), "total": level(repo, more["repo"]), "foreign": level(repo_f), "sum": [len(rep), rep[0]["d"]]},
-           "rrp": {"day": desk(rev, today), "open": r3(o_rev.get(today, 0.0)), "total": level(rrp), "foreign": level(rrp_f), "others": level(rrp_o, more["rrp_o"]), "sum": [len(rev), rev[0]["d"]]},
+           "repo": {"day": desk(rep, today), "open": r3(o_rep.get(today, 0.0)), "total": level(repo, more["repo"]), "foreign": level(repo_f), "sum": [len(rep), rep[0]["d"]], "recent": singles(rep), "lent": lent(rep, today)},
+           "rrp": {"day": desk(rev, today), "open": r3(o_rev.get(today, 0.0)), "total": level(rrp), "foreign": level(rrp_f), "others": level(rrp_o, more["rrp_o"]), "sum": [len(rev), rev[0]["d"]], "recent": singles(rev, 30)},
            "swaps": {"open": r3(o_sw.get(today, 0.0), 4), "now": [[s["c"], s["a"], s["s"], s["m"], s["r"]] for s in sorted(out_now, key=lambda s: -s["a"])], "last": [last_sw["c"], last_sw["a"], last_sw["d"], last_sw["s"], last_sw["m"], last_sw["r"]],
                      "total": level(sw, more["swaps"]), "banks": banks(usd, today), "foreign": {"n": len(foreign), "last": [foreign[-1]["c"], foreign[-1]["d"], foreign[-1]["a"], foreign[-1]["u"]] if foreign else None, "biggest": max([s["a"] for s in foreign] or [0])},
-                     "bonds": bond_swaps(bonds), "sept2001": s01, "sum": [sum(1 for s in usd if not s["test"]), usd[0]["d"]]},
+                     "bonds": bond_swaps(bonds), "sept2001": s01, "sum": [sum(1 for s in usd if not s["test"]), usd[0]["d"]],
+                     "recent": [[s["d"], s["c"], r3(s["a"], 4), s["s"], s["m"], s["r"]] for s in [s for s in usd if not s["test"]][-40:][::-1]], "lent": lent([dict(s, a=s["a"]) for s in usd if not s["test"]], today)},
            "episodes": episodes(mark, spx, today), "years": years({"repo": repo, "rrp": rrp, "rrp_o": rrp_o, "swaps": sw}, more, today),
            "checks": {"repo": agree([[d, v - f_wed.get(d, 0.0)] for d, v in repo], o_rep, "2000-08-09", 0.06), "rrp": agree([r for r in rrp_o if r[0] >= "2002-12-18"], o_rev, "2002-12-18", 0.06), "swaps": agree(sw, o_sw, "2002-12-18", 0.02)},
            "read": read, "notes": notes}

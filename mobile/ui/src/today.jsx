@@ -19,6 +19,7 @@ import { Videos } from './videos.jsx';
 import { Newer } from './newer.jsx';
 import { Soon } from './calendar.jsx';
 import { Lead } from './calls.jsx';
+import { FedCard, goFed } from './fed.jsx';
 import { TreasuryCard } from './treasuries.jsx';
 import { NumTile } from './numbers.jsx';
 import { Tile } from './maps.jsx';
@@ -41,6 +42,9 @@ function Doors({ on }) {
   const [d] = useDoc('data/watch-barometers/menu.json', { every: on ? 3600000 : 0 }), c = ((d && d.colors) || []).filter((x) => FLAGS[x[0]]); useNames();
   const said = (k) => mineList('c:' + k) || k[0].toUpperCase() + k.slice(1), go = (h, t) => { buzz(); openPage(h, t); };
   return <div class="doors hs">
+    <button aria-label="Fed lending" onClick={goFed('lend')}><i><Icon n="lend" style="color:#4db6ff" /></i><span>Fed lending</span></button>
+    <button aria-label="Repo market" onClick={goFed('repo')}><i><Icon n="repo" style="color:#b69cff" /></i><span>Repo</span></button>
+    <button aria-label="Fed buying" onClick={goFed('buy')}><i><Icon n="bank" style="color:var(--up)" /></i><span>Fed buying</span></button>
     <button aria-label="My AI model" onClick={() => go('/ai-progress.html', 'My AI model')}><i><Icon n="model" style="color:var(--gold)" /></i><span>My AI</span></button>
     <button aria-label="My coding AI" onClick={() => go('/ai-progress.html#code', 'My coding AI')}><i><Icon n="code" style="color:var(--gold)" /></i><span>Coding AI</span></button>
     {me.value && !owns() ? null : <button aria-label="YouTube transcripts" onClick={() => { buzz(); videos(); }}><i><Icon n="video" style="color:#ff5a3c" /></i><span>YouTube</span></button>}
@@ -83,6 +87,7 @@ export function TodayTab({ on, account }) {
     <Sec title="What the system says" more="All calls" on={() => { buzz(); keep('numPane', 'calls'); window.__go('num'); }}><Lead on={on} /></Sec>
     <Now live={live} />
     <TreasuryCard />
+    <FedCard />
     <Heat />
     <Hold />
     <Key />
