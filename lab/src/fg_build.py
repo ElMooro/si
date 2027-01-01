@@ -159,7 +159,9 @@ def worth(t, px, cap, M, sc, money, est=None, day=None):
             why["peg"] = "Almost no profit growth is expected"
         else:
             o["peg"] = o["fpe"] / e["eg"]
-    rev = sc.get("rev_ttm") or g("revenue_ttm")
+    rev, rev2 = sc.get("rev_ttm") or g("revenue_ttm"), g("revenue_ttm")
+    odd = bool(rev and rev2 and not .85 < rev / rev2 < 1.18)                      # a quarter read wrongly in one of the two: the table's own four quarters are used
+    rev = rev2 if odd else rev
     if cap and rev and rev > 0:
         o["ps"] = cap / rev
     bv = g("book_value_per_share")
@@ -184,13 +186,20 @@ def worth(t, px, cap, M, sc, money, est=None, day=None):
         if g("ev") is not None and g("mcap") and (g("ebitda_ttm") or 0) > 0:
             o["eve"] = (g("ev") - g("mcap") + cap) / g("ebitda_ttm")
     o["sq_y"], o["eq_y"] = sc.get("rev_q_yoy"), sc.get("eps_q_yoy")
-    o["sy"] = sc.get("rev_ttm_yoy") if sc.get("rev_ttm_yoy") is not None else g("revenue_yoy_pct")
+    o["sy"] = sc.get("rev_ttm_yoy") if sc.get("rev_ttm_yoy") is not None and not odd else g("revenue_yoy_pct")
     o["s3"], o["ey"], o["fy"] = g("revenue_cagr_3y_pct"), g("eps_yoy_pct"), g("fcf_yoy_pct")
     o["om"], o["nm"], o["roe"], o["roic"] = g("operating_margin_pct"), g("net_margin_pct"), g("roe_pct"), g("roic_pct")
     if not money:
         o["gm"], o["nde"], o["icov"], o["cr"], o["z"] = g("gross_margin_pct"), g("netdebt_to_ebitda_ttm"), g("interest_coverage_ttm"), g("current_ratio"), g("altman_z")
     o["f"], o["sh"], o["short"] = g("piotroski_f"), g("share_count_yoy_pct"), g("short_float_pct")
     o["q_end"], o["filed"] = sc.get("quarter_end"), sc.get("filed")
+    for x, now in (("ey", g("eps_ttm")), ("fy", fcf)):                            # a change in percent needs a profit on both sides
+        what = "lost money" if x == "ey" else "spent more cash than it took in"
+        if o.get(x) is not None and now is not None and (now <= 0 or o[x] < -100):
+            why[x] = ("It %s over the last year" if now <= 0 else "It %s the year before") % what
+            o[x] = None
+    if o["eq_y"] is not None and o["eq_y"] <= -100:
+        o["eq_y"], why["eq_y"] = None, "It went from a profit to a loss"
     for x in ("ey", "eq_y", "fy", "sq_y", "sy"):
         if o.get(x) is not None and abs(o[x]) > 1000:
             why[x] = "Growth from almost nothing (%+.0f%%)" % o[x]
