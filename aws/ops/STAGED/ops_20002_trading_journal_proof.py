@@ -160,6 +160,11 @@ def main():
                     for s in ("now", "cal", "list", "spx", "said", "habits", "where", "time", "risk", "score"):
                         page.evaluate("(s) => { const e = document.getElementById('s-' + s); if (e) window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 100); }", s)
                         shot(page, "%s-%s" % (label, s))
+                    page.set_viewport_size({"width": w, "height": 1250 if w > 700 else 1400})
+                    page.evaluate("() => window.scrollTo(0, 0)")
+                    page.wait_for_timeout(800)
+                    shot(page, label + "-top")
+                    page.set_viewport_size({"width": w, "height": h})
                     page.evaluate("() => { const J = window.JHTradeJournal; J.openTrade(J.state.Z[3].t.id); }")
                     page.wait_for_timeout(900)
                     shot(page, label + "-trade")
