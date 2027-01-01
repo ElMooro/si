@@ -30,7 +30,7 @@ def main():
     key = boto3.client("ssm", region_name="us-east-1").get_parameter(Name="/justhodl/fmp/api-key", WithDecryption=True)["Parameter"]["Value"]
     print("::add-mask::" + key)
     with report("ops_18766_quotes_and_news") as rep:
-        for name, path in (("quotes", "/quotes?tickers=MSFT,AAPL"), ("news", "/news?ticker=SPY"), ("5-minute bars", "/yf-ohlc?ticker=SPY&range=5d&interval=5m"), ("daily bars", "/yf-ohlc?ticker=SPY&range=1mo&interval=1d")):
+        for name, path in (("quotes", "/quotes?tickers=MSFT,AAPL"), ("news", "/news?ticker=SPY"), ("5-minute bars", "/yf-ohlc?symbol=SPY&range=5d&interval=5m"), ("daily bars", "/yf-ohlc?symbol=SPY&range=1mo&interval=1d")):
             code, body, s = get(P + path)
             try:
                 d = json.loads(body)
@@ -38,6 +38,9 @@ def main():
             except ValueError:
                 n = body[:120].replace(key, "***")
             rep.log("%s: %s in %s s, %s" % (name, code, s, str(n)[:400]))
+        for name, u in (("spark v8", "https://query1.finance.yahoo.com/v8/finance/spark?symbols=MSFT,AAPL,BRK-B&range=1d&interval=1d"), ("spark v8 5 days", "https://query1.finance.yahoo.com/v8/finance/spark?symbols=MSFT,AAPL&range=5d&interval=1d"), ("spark v7", "https://query1.finance.yahoo.com/v7/finance/spark?symbols=MSFT,AAPL&range=1d&interval=5m"), ("headlines", "https://feeds.finance.yahoo.com/rss/2.0/headline?s=SPY&region=US&lang=en-US")):
+            code, body, s = get(u, False)
+            rep.log("%s: %s in %s s, %d letters, %s" % (name, code, s, len(body), body[:700].replace("\n", " ") if name != "headlines" else "items %d, tags %s" % (body.count("<item>"), sorted(set(__import__("re").findall(r"<([a-zA-Z:]+)[ >]", body))))))
         code, body, s = get("https://financialmodelingprep.com/stable/quote?symbol=MSFT&apikey=" + key, False)
         rep.log("FMP itself: %s in %s s, %s" % (code, s, body[:160].replace(key, "***") if code != 200 else "answers"))
 
