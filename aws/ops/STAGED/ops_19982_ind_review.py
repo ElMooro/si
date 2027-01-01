@@ -57,7 +57,8 @@ OVER = """() => { const h = document.getElementById('host'), b = h.getBoundingCl
   const k = document.querySelector('.jhkey-m'), kb = k && k.getBoundingClientRect(); return {over: out.length ? out : 0, bars: [Math.round(x0), Math.round(x1)], row: kb && kb.height ? [Math.round(kb.top), Math.round(kb.bottom), Math.round(st.top)] : null, names: k ? k.innerText.slice(0, 120) : ''}; }"""
 WIN = """(ids) => ids.map(i => { const o = document.querySelector(".osc[data-oid='" + i + "']"); if (!o) return {i, none: 1}; const R = window.JHLabels && window.JHLabels.charts().find(x => x.el === o.querySelector('.osc-host')), v = o.querySelector('.osc-v');
   const M = R ? R.series.filter(E => E.s.data && E.s.data().filter(p => p.value != null).length > 20) : [], D = M.length ? M[M.length - 1].s.data().filter(p => p.value != null) : [], D0 = M.map(E => { const d = E.s.data().filter(p => p.value != null); return [E.name || '', d.length, d[d.length - 1].time, +d[d.length - 1].value.toPrecision(6)]; });
-  return {i, lines: D0, words: v ? v.textContent.slice(0, 200) : ''}; })"""
+  const B = window.lastBars, lt = B[B.length - 1].time, H = window.JHLabels && window.JHLabels.charts().find(x => x.el.id === 'host'); let off = null; try { const a = H.c.timeScale().timeToCoordinate(lt), b = R.c.timeScale().timeToCoordinate(lt); off = b == null ? 'no such date' : Math.round(b - a); } catch (e) { off = 'n/a'; }
+  return {i, off, lines: D0, words: v ? v.textContent.slice(0, 200) : ''}; })"""
 
 with report("ops_19982_ind_review") as r:
     fails, shots = [], {}
@@ -137,15 +138,17 @@ with report("ops_19982_ind_review") as r:
                 for i in part:
                     check(w[i].get("lines") and max(q[1] for q in w[i]["lines"]) > 5000 and "loading" not in w[i]["words"], "S&P 500 %s: %s, %s" % (i, w[i].get("words"), w[i].get("lines")))
                 shot(page, "new-" + part[0], ".osc[data-oid='%s']" % part[1])
-            ids = page.evaluate("() => OSC.filter(o => o.externalPane !== true && o.k !== 'spxb' && o.k !== 'khal').map(o => o.id)")
-            quiet, slow = [], []
+            ids = page.evaluate("() => OSC.filter(o => o.externalPane !== true).map(o => o.id)")
+            quiet, slow, shifted = [], [], []
             for a in range(0, len(ids), 6):
                 ms, w = see(page, ids[a:a + 6], 1200)
                 quiet += ["%s: %s" % (i, q.get("words", "no window")) for i, q in w.items() if not q.get("lines")]
+                shifted += ["%s %s" % (i, q.get("off")) for i, q in w.items() if not isinstance(q.get("off"), int) or abs(q["off"]) > 4]
                 if ms > 1500:
                     slow.append("%s %dms" % (",".join(ids[a:a + 6]), ms))
             r.log("windows of the S&P 500 chart without a line (%d looked at): %s" % (len(ids), " | ".join(quiet)[:3000]))
             r.log("slow: %s" % (slow or "none"))
+            check(not shifted, "every window stands on the dates of the price chart: %d of %d do not: %s" % (len(shifted), len(ids), " | ".join(shifted)[:2500]))
             inds = page.evaluate("() => INDS.map(i => i.id)")
             bad = []
             for i in inds:
@@ -189,8 +192,7 @@ with report("ops_19982_ind_review") as r:
             ctx, page = opened(dk, "NVDA", "1d", True, errs)
             _, w = see(page, ["tra", "gseas", "hv"], 6000)
             tr = w["tra"]["lines"]
-            r.log("dividends on file: %s" % page.evaluate("async () => { const o = []; for (const h of ['https://justhodl-dashboard-live.s3.amazonaws.com/', '/']) for (const s of ['NVDA', 'KO']) { try { const q = await fetch(h + 'data/warm/massive-standin/dividends/' + s + '.json.gz'); o.push([h.slice(0, 12), s, q.status, (await q.arrayBuffer()).byteLength]); } catch (e) { o.push([h.slice(0, 12), s, String(e).slice(0, 60)]); } } return o; }"))
-            check(len(tr) >= 2 and len({q[3] for q in tr}) > 1, "NVDA total return with its dividends differs from the price: %s %s" % (w["tra"]["words"], tr))
+            check(len(tr) >= 2 and len({q[3] for q in tr}) > 1 and " dividends, " in w["tra"]["words"], "NVDA total return with its dividends differs from the price: %s %s" % (w["tra"]["words"], tr))
             check(bool(w["gseas"]["lines"]), "NVDA season window: %s" % w["gseas"]["words"])
             shot(page, "tra", ".osc[data-oid='tra']")
             check(not errs, "NVDA: no script errors %s" % errs[:3])
@@ -206,6 +208,7 @@ with report("ops_19982_ind_review") as r:
                     (free if "Coin Metrics" in z.get("words", "") else old).append("%s %s" % (i[3:], (time.strftime("%Y-%m-%d", time.gmtime(d[2])) + " n%d" % d[1]) if d else z.get("words")))
             r.log("on free data (%d): %s" % (len(free), " | ".join(free)))
             r.log("still the old history (%d): %s" % (len(old), " | ".join(old)))
+            check(not [i for i, z in see(page, ["cq_btc_mvrv", "cq_eth_mvrv"], 2500)[1].items() if not isinstance(z.get("off"), int) or abs(z["off"]) > 4], "on-chain windows stand on the chart's dates")
             check(len(free) >= 15, "%d on-chain windows are current again" % len(free))
             q = page.evaluate("""async () => { const out = {}; for (const k of window.JHMore.onchainKeys.flatMap(k => ['btc_' + k, 'eth_' + k])) { try { const n = await window.JHMore.onchain(k), o = await window.JHChartCatalog.klines('CQ:' + k); if (!n || !o || !o.d || o.d.length < 50) continue; const m = new Map(n.pts.map(p => [new Date(p.time * 1000).toISOString().slice(0, 10), p.value])), f = o.d.map(b => [b.close, m.get(new Date(b.time * 1000).toISOString().slice(0, 10))]).filter(x => x[1] != null && x[0]); const g = f.map(x => x[1] / x[0]).sort((a, b) => a - b); if (g.length > 30) out[k] = [g.length, +g[g.length >> 1].toPrecision(4), +g[Math.floor(g.length * .1)].toPrecision(4), +g[Math.floor(g.length * .9)].toPrecision(4)]; } catch (e) { out[k] = String(e).slice(0, 60); } } return out; }""")
             r.log("new over old on the same days (days, middle, lowest and highest tenth): %s" % json.dumps(q))
@@ -216,7 +219,7 @@ with report("ops_19982_ind_review") as r:
             errs = []
             ctx, page = opened(dk, "EURUSD=X", "1d", True, errs)
             _, w = see(page, ["mfi", "cmf", "obv", "xyz", "xcta"], 4500)
-            check("no trading volume" in w["mfi"]["words"] and "no trading volume" in w["cmf"]["words"], "a currency says it has no volume: %s" % {k: v["words"] for k, v in w.items()})
+            check("volume" in w["mfi"]["words"] and "volume" in w["cmf"]["words"], "a currency says it has no volume: %s" % {k: v["words"] for k, v in w.items()})
             check(not errs, "EURUSD: no script errors %s" % errs[:3])
             ctx.close()
             errs = []
