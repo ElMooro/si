@@ -1057,6 +1057,7 @@ const STRATEGY_PAGES = [
   ['page', '/new-orders.html', 'New orders: US industries, 43 countries and your own list'],
   ['page', '/crypto-strategies.html', 'Crypto strategies: rules, picking coins and how much Bitcoin, tested'],
   ['page', '/whats-hot.html', 'What\'s hot: themes, ETFs and stocks, money in and out, most mentioned'],
+  ['page', '/fallen-giants.html', 'Fallen giants: how far the biggest names fell, and their signals'],
   ['page', '/explosive.html', 'Most explosive: stocks and ETFs that pump big and dump big'],
   ['page', '/ways-in.html', 'Ways to invest: type anything, see every way in and the best one'],
   ['page', '/risk-reward.html', 'Risk versus reward meter'],

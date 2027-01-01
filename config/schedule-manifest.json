@@ -16697,6 +16697,21 @@
    ]
   },
   {
+   "expr": "cron(5 13 ? * TUE-SAT *)",
+   "group": "default",
+   "kind": "scheduler",
+   "name": "justhodl-fallen-giants-daily",
+   "state": "ENABLED",
+   "timezone": "UTC",
+   "targets": [
+    {
+     "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-fallen-giants",
+     "input": "{}",
+     "path": null
+    }
+   ]
+  },
+  {
    "expr": "cron(10 13 * * ? *)",
    "group": "default",
    "kind": "scheduler",

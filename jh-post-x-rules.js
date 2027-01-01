@@ -525,6 +525,7 @@
       "factor-risk.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
       "fails-to-deliver.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
       "fails.html": ["stop","Yahoo Finance"],
+      "fallen-giants.html": ["stop","Financial Modeling Prep, Yahoo Finance"],
       "fed-buying.html": ["ok","Federal Reserve Bank of New York"],
       "fedwatch.html": ["stop","Financial Modeling Prep, Yahoo Finance"],
       "filing-activity.html": ["ok","SEC EDGAR"],
