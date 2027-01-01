@@ -1,15 +1,24 @@
-"""Which free counts of mentions answer, and what they hold."""
-import urllib.request, time, boto3
-UA = {'User-Agent': 'Mozilla/5.0 (compatible; personal research)'}
-def get(u, n=2_000_000):
+import boto3, json, zipfile, io, urllib.request, time, re, collections, sys
+s3 = boto3.client('s3', 'us-east-1'); B = 'justhodl-dashboard-live'
+OUT = sys.argv[1]
+def pages(p, most=6):
+    tok = None; n = 0; out = []
+    for _ in range(most):
+        r = s3.list_objects_v2(Bucket=B, Prefix=p, **({'ContinuationToken': tok} if tok else {})); out += r.get('Contents', []); tok = r.get('NextContinuationToken')
+        if not tok: break
+    return out, bool(tok)
+r = s3.list_objects_v2(Bucket=B, Prefix='data/retail-research', Delimiter='/'); print(r.get('CommonPrefixes'), len(r.get('Contents', [])))
+for p in ['data/retail-research/', 'data/retail-sentiment-research/', 'data/evidence/retail']:
+    l, more = pages(p); by = collections.Counter(o['Key'].rsplit('/', 1)[0] for o in l); print(p, len(l), more, by.most_common(8), min([str(o['LastModified']) for o in l] or ['-']), max([str(o['LastModified']) for o in l] or ['-']))
+h = json.loads(s3.get_object(Bucket=B, Key='data/retail-attention-history.json')['Body'].read()); open(OUT + '/rah.json', 'w').write(json.dumps(h))
+v = s3.list_object_versions(Bucket=B, Prefix='data/retail-sentiment.json', MaxKeys=60); print('versions', len(v.get('Versions', [])), [str(x['LastModified'])[:16] for x in v.get('Versions', [])][-1:])
+t = time.time(); us = [l.split()[2] for l in urllib.request.urlopen('http://data.gdeltproject.org/gdeltv2/lastupdate.txt').read().decode().splitlines()]
+raw = urllib.request.urlopen(us[2]).read(); z = zipfile.ZipFile(io.BytesIO(raw)); txt = z.read(z.namelist()[0]).decode('utf8', 'replace'); ls = txt.splitlines(); print(us[2], len(raw), len(txt), len(ls), round(time.time() - t, 1))
+T = []
+for l in ls:
+    f = l.split('\t'); m = re.search(r'<PAGE_TITLE>(.*?)</PAGE_TITLE>', f[-1]); T.append([f[3], m.group(1) if m else None])
+print(sum(1 for x in T if x[1]), collections.Counter(x[0] for x in T).most_common(30)); json.dump(T, open(OUT + '/gkg.json', 'w'))
+for d in ['20261230150000', '20261229180000', '20261103150000']:
     t = time.time()
-    try:
-        r = urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=25); b = r.read(n); return r.status, len(b), round(time.time() - t, 1), b
-    except Exception as e: return 'ERR', type(e).__name__ + ' ' + str(e)[:120], round(time.time() - t, 1), b''
-for u in ['https://apewisdom.io/api/v1.0/filter/all-stocks/page/1', 'https://apewisdom.io/api/v1.0/filter/all-crypto/page/1', 'https://api.stocktwits.com/api/2/trending/symbols.json',
-          'https://api.stocktwits.com/api/2/streams/symbol/NVDA.json', 'http://data.gdeltproject.org/gdeltv2/lastupdate.txt']:
-    a = get(u); print(u, a[:3], a[3][:900].decode('utf8', 'replace')); print()
-s3 = boto3.client('s3', 'us-east-1')
-def ls(p, n=40):
-    r = s3.list_objects_v2(Bucket='justhodl-dashboard-live', Prefix=p, MaxKeys=n); print(p, [(o['Key'], o['Size'], str(o['LastModified'])[:16]) for o in r.get('Contents', [])])
-for p in ['data/warm/apewisdom', 'data/retail', 'data/news', 'data/hot', 'data/stocktwits', 'data/attention', 'data/buzz', 'data/gdelt', 'data/theme', 'data/etf-universe', 'data/screen', 'data/moves', 'data/movers', 'data/whats']: ls(p)
+    try: raw = urllib.request.urlopen(f'http://data.gdeltproject.org/gdeltv2/{d}.gkg.csv.zip').read(); z = zipfile.ZipFile(io.BytesIO(raw)); txt = z.read(z.namelist()[0]).decode('utf8', 'replace'); T = [[l.split('\t')[3], (re.search(r'<PAGE_TITLE>(.*?)</PAGE_TITLE>', l) or [0, None])[1]] for l in txt.splitlines()]; print(d, len(raw), len(T), round(time.time() - t, 1)); json.dump(T, open(f'{OUT}/gkg-{d}.json', 'w'))
+    except Exception as e: print(d, e)
