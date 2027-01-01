@@ -19,6 +19,12 @@ for p in ("aws/ops", "aws/ops/checks", "aws/shared"):
 NAME, BASE, PROXY = "ops_20002_trading_journal_proof", "https://justhodl.ai", "https://justhodl-data-proxy.raafouis.workers.dev"
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 jh-ops"
 OUT, LOCAL, T0 = os.environ.get("TJ_SHOTS"), os.environ.get("TJ_LOCAL"), time.time()
+CSV = """"Activity Date","Process Date","Settle Date","Instrument","Description","Trans Code","Quantity","Price","Amount"
+"11/20/2026","11/20/2026","11/23/2026","NVDA","NVIDIA","Sell","4","$150.00","$600.00"
+"11/5/2026","11/5/2026","11/6/2026","NVDA","NVIDIA","Buy","4","$140.00","($560.00)"
+"10/6/2026","10/6/2026","10/7/2026","AAPL","Apple","Buy","2","$330.00","($660.00)"
+"10/1/2026","10/1/2026","10/1/2026","AAPL","Cash Div","CDIV","","","$0.52"
+"""
 STUB = """(() => { const a = { init: async () => {}, getUser: () => ({id: 'proof'}), getAccessToken: async () => 'proof', onChange: () => {}, openSignIn: () => {}, isSignedIn: () => true };
   Object.defineProperty(window, 'JustHodlAuth', { get: () => a, set: () => {}, configurable: false }); })();"""
 STATE = """() => { const n = s => document.querySelectorAll(s).length, t = s => ((document.querySelector(s) || {}).innerText || '').slice(0, 700), H = document.documentElement;
@@ -146,6 +152,12 @@ def main():
                         page.evaluate("(k) => { const b = document.querySelector('[data-do=' + k + ']'); if (b) b.click(); }", k)
                         page.wait_for_timeout(700)
                         shot(page, "%s-%s" % (label, k))
+                    page.evaluate("(t) => window.JHTradeJournal.text(t, 'robinhood-made-up.csv')", CSV)
+                    page.wait_for_timeout(900)
+                    got = page.evaluate("() => (document.querySelector('#tj-prev') || {}).innerText || ''")
+                    check("2 trades to save" in got and "NVDA" in got and not sent, "%s: a made-up broker file is read and shown before anything is saved: %s" % (label, got[:160].replace("\n", " ")))
+                    page.evaluate("() => document.querySelector('#tj-prev').scrollIntoView()")
+                    shot(page, label + "-preview")
                     ctx.close()
                     ctx, page, errs, sent = open_page(w, h, "/trade-journal.html?n=%d" % time.time(), full, "() => document.documentElement.getAttribute('data-tj-priced') === '1'", 60)
                     page.wait_for_timeout(2500)
