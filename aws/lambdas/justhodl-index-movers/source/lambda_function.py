@@ -21,10 +21,10 @@ import urllib.parse
 import urllib.request
 
 import im_core as M
-import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
+import fmp_bankfirst; fmp_bankfirst.install()           # index levels and the Dow's members come from the stored histories; FMP is asked only for what they lack (aws/shared/fmp_bankfirst.py)
 
 ENGINE = "justhodl-index-movers"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/index-movers.json"
 HIST = "data/index-movers/history.json"
