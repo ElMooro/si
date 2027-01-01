@@ -389,6 +389,7 @@ def words(doc, L, R):
     p = next(x for x in doc["rows"] if x["id"] == "repo")
     where = "above the top of the Fed's range" if rp > top else "inside the Fed's range of %.2f%% to %.2f%%" % (bot, top)
     out.append(["Overnight cash", "Borrowing overnight against Treasuries cost %.2f%% on %s, %s. Banks lent to each other at %.2f%%." % (rp, said(p["d"], False), where, v("ff"))])
+    out.append(["What moved", moved(doc)])
     b, y = doc["rows_by"]["b13"], doc["rows_by"]["b13"]["y1"]
     out.append(["Treasury bills", "Three months pays %.2f%% and a year %.2f%%. Three-month bills pay %.2f points %s than a year ago." % (b["v"], v("b52"), abs(y), "more" if y > 0 else "less")])
     c = doc["rows_by"]["cpout"]
@@ -410,6 +411,17 @@ def words(doc, L, R):
     o = doc["test"]["whole"]
     out.append(["For stocks", teach(o)])
     return {"head": head, "tone": ("good", "mixed", "bad")[int(st)], "say": out}
+
+
+def moved(doc):
+    """the lines that moved far more than they usually do on their newest day, biggest first, in one sentence each"""
+    out = []
+    for i in doc["moved"][:3]:
+        x = doc["rows_by"][i]
+        to = "%.2f%%" % x["v"] if x["u"] == "%" else "$%.1f billion" % x["v"] if x["v"] < 1000 else "$%.2f trillion" % (x["v"] / 1000)
+        by = "%.1f%%" % abs(x["p"]) if x["c"] == "%" else "$%.1f billion" % abs(x["p"]) if x["c"] == "$bn" else "%.2f points" % abs(x["p"])
+        out.append("%s %s %s to %s on %s." % (x["n"][0].upper() + x["n"][1:], "rose" if x["p"] > 0 else "fell", by, to, said(x["d"], False)))
+    return " ".join(out) or "Nothing moved far more than it usually does in a day."
 
 
 def teach(o):

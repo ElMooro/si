@@ -99,6 +99,8 @@ def test_build():
     n = {len(v) for v in doc["months"]["signs"].values()} | {len(doc["months"]["m"]), len(doc["months"]["sp"])}
     assert len(n) == 1 and doc["months"]["m"][0] == "1998-01"
     assert abs(sum(x[2] for x in doc["funds"]["hold"]) - 100) < .2 and len(doc["funds"]["lent"]) == 10
+    x = {"n": "4-week Treasury bill", "u": "%", "c": "pt", "v": 4.18, "p": -.07, "d": "2026-12-31"}
+    assert R.moved({"moved": ["a"], "rows_by": {"a": x}}) == "4-week Treasury bill fell 0.07 points to 4.18% on Dec 31." and "What moved" in say
     p = R.phone(doc)
     assert len(json.dumps(p)) < 60000 and p["tiles"] and len(p["signs"]) == 14
     assert R.teach({"crises": {"2008": {"say": "before", "lead": 73}, "1998": {"say": "after", "lead": -34}}, "early": {"hit": 82.4, "base": 32.0}, "late": {"hit": 8.5, "base": 21.6}}).endswith("Since 2011 it is 9 against 22, so stress alone is no reason to sell.")
