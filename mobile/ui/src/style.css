@@ -16,7 +16,7 @@ button:active{opacity:.7}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
 /* frame */
-.tab{position:absolute;inset:0 0 calc(var(--nav) + var(--sb)) 0;overflow-y:auto;overflow-x:hidden;padding-top:var(--st);display:none;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tab{position:absolute;inset:var(--st) 0 calc(var(--nav) + var(--sb)) 0;overflow-y:auto;overflow-x:hidden;display:none;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .tab::-webkit-scrollbar,.scroll::-webkit-scrollbar,.hs::-webkit-scrollbar{display:none}
 .tab.on{display:block}
 .tab.fixed{overflow:hidden}

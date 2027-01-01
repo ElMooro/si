@@ -115,7 +115,7 @@ def phase(k, name, f):
         k.clear()
 
 
-PARTS = {"first": "today calendar small", "data": "markets treasuries maps numbers signs lists journal hot cash fed news ready", "fed": "fed", "signs": "signs markets", "lists": "lists journal", "hot": "hot", "cash": "cash", "pics": "pics", "chart": "chart rough", "": "today calendar markets treasuries maps numbers fed news ready chart share small rough", "owner": "today calendar markets treasuries maps numbers news ready chart share small rough", "people": "share"}
+PARTS = {"first": "today calendar small", "data": "markets treasuries maps numbers signs lists journal hot cash giants fed news ready", "fed": "fed", "signs": "signs markets", "lists": "lists journal", "hot": "hot", "cash": "cash", "giants": "giants", "pics": "pics", "chart": "chart rough", "": "today calendar markets treasuries maps numbers fed news ready chart share small rough", "owner": "today calendar markets treasuries maps numbers news ready chart share small rough", "people": "share"}
 
 
 def owner(b, size=(412, 892), who="owner", parts=PARTS.get(only, only), zone="America/Chicago"):
@@ -123,7 +123,7 @@ def owner(b, size=(412, 892), who="owner", parts=PARTS.get(only, only), zone="Am
     k.shot("welcome", 1.6)
     k.sign_in("owner@example.com")
     price(k)
-    for n, f in (("today", today), ("calendar", calendar), ("markets", markets), ("treasuries", treasuries), ("maps", maps), ("numbers", numbers), ("fed", fed), ("signs", signs), ("lists", lists), ("journal", journal), ("hot", hot), ("cash", cash), ("pics", pics), ("news", news), ("ready", ready), ("chart", chart), ("share", share), ("small", small), ("rough", rough)):
+    for n, f in (("today", today), ("calendar", calendar), ("markets", markets), ("treasuries", treasuries), ("maps", maps), ("numbers", numbers), ("fed", fed), ("signs", signs), ("lists", lists), ("journal", journal), ("hot", hot), ("cash", cash), ("giants", giants), ("pics", pics), ("news", news), ("ready", ready), ("chart", chart), ("share", share), ("small", small), ("rough", rough)):
         if n in parts.split():
             phase(k, n, f)
     k.tab("Today")
@@ -755,6 +755,35 @@ def cash(k):
     k.p.locator(".sheet .plt svg").wait_for()
     k.shot("cash-sign", 0.8)
     clean(k, "money markets: one sign", ".sheet")
+    k.back()
+
+
+def giants(k):
+    """Fallen giants (2027-01-01: "the biggest names in sp500 with the biggest declines and also how far are they from their all time low")."""
+    k.tab("Markets")
+    k.p.locator(".tab.on .chip", has_text="Fallen giants").first.evaluate("(e)=>e.click()")
+    k.p.locator(".tab.on .row").nth(20).wait_for()
+    k.shot("giants", 0.9)
+    check("S&P 500" in k.p.locator(".tab.on .card .row").first.inner_text(), "fallen giants: the S&P 500 stands on top")
+    falls = [float(re.search(r"[−-]([\d.]+)%", x).group(1)) for x in k.p.locator(".tab.on .card .row.io .r b").all_inner_texts()[1:12]]
+    check(falls == sorted(falls, reverse=True) and falls[0] > 30, f"fallen giants: the deepest fall first {falls[:3]}")
+    scrolled(k, "giants-2", 700, 0.3)
+    scrolled(k, "giants-3", 2300, 0.3)
+    clean(k, "fallen giants")
+    k.p.evaluate("()=>document.querySelector('.tab.on').scrollTo(0,0)")
+    k.p.get_by_role("button", name=re.compile("^Rank by")).first.evaluate("(e)=>e.click()")
+    k.p.locator(".sheet .row, .low .row, .pk", has_text="P/S").first.evaluate("(e)=>e.click()")
+    k.shot("giants-ps", 0.7)
+    k.p.locator(".tab.on .card .row").nth(1).evaluate("(e)=>e.click()")
+    k.p.locator(".sheet .plt svg").wait_for()
+    k.shot("giants-one", 0.8)
+    k.p.locator(".sheet .seg button", has_text="Under its high").evaluate("(e)=>e.click()")
+    k.shot("giants-one-high", 0.6)
+    k.p.evaluate("()=>document.querySelector('.sheet .scroll').scrollTo(0,800)")
+    k.shot("giants-one-2", 0.5)
+    k.p.evaluate("()=>document.querySelector('.sheet .scroll').scrollTo(0,1600)")
+    k.shot("giants-one-3", 0.5)
+    clean(k, "fallen giants: one company", ".sheet")
     k.back()
 
 
