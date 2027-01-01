@@ -123,21 +123,15 @@ body.side-collapsed .go-item .go-k { display: inline-block; }
 #quick-items .home-item { margin-bottom: 0; user-select: none; -webkit-user-select: none; }
 #quick-items .go-item { height: 36px; }
 #quick-items .q-tool span { font-weight: 600; }
-/* A small laptop's window: slimmer rows, so Chart, his AI icons and his YouTube transcripts stay in sight without scrolling
-   (Khalid 2026-12-27: "right underneath the chart icon for easy access") now that more engines have an icon above them. */
-@media (max-height: 766px) {
-  .quick { gap: 3px; }
-  #quick-items .home-item, #quick-items .go-item, #quick-items .q-item { height: 25px; }
-  #quick-items .home-item svg { width: 16px; height: 16px; }
-}
-/* 25 rows now end with his YouTube transcripts (the trading journal came on Jan 1 2027): a lower window takes slimmer rows still. */
-@media (max-height: 752px) {
-  .quick { gap: 2px; }
-  #quick-items .home-item, #quick-items .go-item, #quick-items .q-item { height: 23px; }
-}
-@media (max-height: 705px) {
+/* Chart, his AI icons and his YouTube transcripts stay in sight without scrolling (Khalid 2026-12-27: "right underneath the
+   chart icon for easy access"): in a window too low for full rows they share the height there is, so a new icon above them never
+   needs new numbers here. --qn = rows down to the last of those five (shell.js), 112px = the bar's top, its foot and the margins. */
+@media (max-height: 1120px) {
   .quick { gap: 1px; }
-  #quick-items .home-item, #quick-items .go-item, #quick-items .q-item { height: 21px; }
+  #quick-items .home-item, #quick-items .go-item, #quick-items .q-item { height: clamp(18px, round(down, calc((100vh - 112px) / var(--qn, 28) - 1px), 1px), 34px); }
+}
+@media (max-height: 900px) {
+  #quick-items .home-item svg { width: 16px; height: 16px; }
 }
 .q-drag { touch-action: manipulation; }
 .jh-drag-src { opacity: .3; outline: 1px dashed rgba(var(--qc, 34,197,94),.9); outline-offset: -1px; }

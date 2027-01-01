@@ -882,7 +882,9 @@ function quickItemsHtml(ix) {
     html[x.q] = `<button class="home-item q-item q-drag q-${esc(x.q.replace(/^_/, ''))}${x.tool ? ' q-tool' : ''}${x.q === S.qpanel ? ' on' : ''}" data-quick="${esc(x.q)}" data-icon="${esc(x.q)}"${x.lib ? ' data-qlib="1"' : ''}${x.rgb ? ` style="--qc:${esc(x.rgb)}"` : ''} title="${esc(x.tip + DRAG_TIP)}">${qIcon(x)}<span>${esc(x.label)}</span>${x.lib && n[x.q] ? `<span class="qn">${n[x.q]}</span>` : ''}</button>`;
   });
   const reset = savedIconOrder().length ? `<button class="q-reset" id="q-reset" title="Put every icon back in its first place">&#8634; Default icon order</button>` : '';
-  return `<div class="quick" id="quick-items">` + iconOrder().map(id => html[id] || '').join('') + `</div>` + reset;
+  // --qn: rows down to the last of Chart, his AI icons and his YouTube transcripts; in a low window the rows share the height (shell.css)
+  const ids = iconOrder().filter(id => html[id]), qn = Math.max(...['home', 't-assist', 't-model', 't-code', 't-yt'].map(id => ids.indexOf(id))) + 1;
+  return `<div class="quick" id="quick-items" style="--qn:${qn || ids.length}">` + ids.map(id => html[id]).join('') + `</div>` + reset;
 }
 // The tools category panels: a line on how the tools were tested, then that category's pages and sections.
 function qToolHtml(q) {
