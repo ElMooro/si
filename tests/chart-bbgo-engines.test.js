@@ -49,6 +49,8 @@ const NAMED = {
   COPT: '/crypto-options.html', CETF: '/crypto-funds.html', CTREAS: '/crypto-funds.html#s-comp', CFUND: '/crypto-funding.html', ETHER: '/ether-desk.html', CMOOD: '/crypto-mood.html', CODDS: '/crypto-mood.html#s-odds', CYIELD: '/crypto-yields.html', CHACK: '/crypto-yields.html#s-hacks',
   CCYC: '/crypto-cycle.html', CHOLD: '/crypto-holders.html', CWAVE: '/crypto-holders.html#s-waves', CCOST: '/crypto-holders.html#s-map', CNET: '/crypto-network.html',
   CWHALE: '/crypto-traders.html', CWIPE: '/crypto-traders.html#s-liq', CEXCH: '/crypto-exchanges.html', CRES: '/crypto-exchanges.html#s-hold', CCHAIN: '/crypto-chains.html', CTVL: '/crypto-chains.html#s-all', CSTOCK: '/crypto-stocks.html', CDCA: '/crypto-tools.html', CGAP: '/crypto-tools.html#s-gaps', CBUZZ: '/crypto-buzz.html', CDEV: '/crypto-buzz.html#s-dev',
+  CGRAPH: '/compare-graphs.html', YCCOMP: '/compare-graphs.html#r-curves',
+  NOWTHEN: '/compare-graphs.html#r-bulls',
   NEWORD: '/new-orders.html', ORDIND: '/new-orders.html#s-ind', ORDMAP: '/new-orders.html#s-world', ORDTIK: '/new-orders.html#s-his', ORDTST: '/new-orders.html#s-test',
   BSIGN: '/boom-signs.html', BSALL: '/boom-signs.html#s-all', METDEM: '/boom-signs.html#s-metals', ORDFR: '/boom-signs.html#s-series', BSTEST: '/boom-signs.html#s-test',
   LEADI: '/leading-indicators.html', LEADC: '/leading-indicators.html#s-clock', USLEI: '/leading-indicators.html#s-us', LEADT: '/leading-indicators.html#s-score',

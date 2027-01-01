@@ -1045,6 +1045,7 @@ const STRATEGY_PAGES = [
   ['page', '/where-to-hide.html', 'Where to hide: what falls least when the market breaks'],
   ['page', '/boom-signs.html', 'Booms and busts ahead: industries and stocks, from orders, metals and freight'],
   ['page', '/leading-indicators.html', 'Leading indicators: what turns before the economy, country by country'],
+  ['page', '/compare-graphs.html', 'Compare graphs: prices, company numbers, economies and yield curves'],
   ['page', '/new-orders.html', 'New orders: US industries, 43 countries and your own list'],
   ['page', '/crypto-strategies.html', 'Crypto strategies: rules, picking coins and how much Bitcoin, tested'],
   ['page', '/explosive.html', 'Most explosive: stocks and ETFs that pump big and dump big'],
