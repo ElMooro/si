@@ -174,6 +174,76 @@ def fmp_calendar(d_from, d_to):
 
 
 # --------------------------------------------------------------------------
+# Every country and every release of the same answer, one file a week (Khalid, 2027-01-01, a photo of TradingView's calendar: a week at a time,
+# any country, any importance).  No further call is made.  A week's file is written again each day while it is inside the window, so the actual
+# figures come in, and stays as it stood afterwards: the history grows by itself.
+WEEKS = "data/econ-calendar/weeks/"
+INDEX = "data/econ-calendar/index.json"
+IMPACT = {"HIGH": 3, "MEDIUM": 2, "LOW": 1, "NONE": 0}
+COUNTRY = {"EMU": "EU", "EA": "EU", "EUR": "EU", "UK": "GB", "USA": "US"}
+COLS = ["date", "time_utc", "country", "event", "importance", "family", "previous", "forecast", "actual", "unit"]
+
+
+def monday(day):
+    d = datetime.fromisoformat(day).date()
+    return (d - timedelta(days=d.weekday())).isoformat()
+
+
+def world_weeks(raw):
+    """{Monday: [row, ...]}: as the provider prints it, in time order; a rate vote reads '4 of 9' and ADP's weekly figure carries no forecast"""
+    out = {}
+    for row in raw:
+        if not isinstance(row, dict):
+            continue
+        name, when = str(row.get("event") or "").strip(), str(row.get("date") or "")
+        cc = str(row.get("country") or "").strip().upper()
+        if not name or len(when) < 10 or not cc:
+            continue
+        cc, day = COUNTRY.get(cc, cc), when[:10]
+        v = [row.get("previous"), row.get("estimate"), row.get("actual")]
+        if " vote " in " %s " % name.lower():
+            v = ["%d of %d" % x if x else None for x in map(vote_split, v)]
+        else:
+            v = [num(x) for x in v]
+            if is_weekly_adp(name, cc, day):
+                v[1] = None
+        out.setdefault(monday(day), []).append([day, when[11:16] or None, cc, name, IMPACT[norm_impact(row.get("impact"))], family_of(name), *v, row.get("unit") or None])
+    for rows in out.values():
+        rows.sort(key=lambda x: (x[0], x[1] or "", -x[4], x[2], x[3]))
+    return out
+
+
+def read_doc(key):
+    try:
+        return json.loads(s3.get_object(Bucket=BUCKET, Key=key)["Body"].read())
+    except Exception:  # noqa: BLE001 - not written yet
+        return None
+
+
+def keep_weeks(raw, d_from, now):
+    """Write the weeks of the window and the small index the page opens with.  The days of the first week that lie before the window stay as kept."""
+    weeks, wrote = world_weeks(raw), {}
+    for mon, rows in weeks.items():
+        if mon < d_from:
+            old = read_doc(WEEKS + mon + ".json") or {}
+            rows = [x for x in old.get("rows") or [] if x[0] < d_from] + [x for x in rows if x[0] >= d_from]
+        wrote[mon] = len(rows)
+        s3.put_object(Bucket=BUCKET, Key=WEEKS + mon + ".json", ContentType="application/json",
+                      Body=json.dumps({"week": mon, "generated_at": now.isoformat(), "cols": COLS, "rows": rows}, separators=(",", ":")).encode("utf-8"))
+    idx = read_doc(INDEX) or {}
+    have = dict(idx.get("weeks") or {})
+    have.update(wrote)
+    lands = {}
+    for rows in weeks.values():
+        for x in rows:
+            lands[x[2]] = lands.get(x[2], 0) + 1
+    s3.put_object(Bucket=BUCKET, Key=INDEX, ContentType="application/json", Body=json.dumps({
+        "engine": "justhodl-econ-calendar", "generated_at": now.isoformat(), "weeks": dict(sorted(have.items())), "countries": lands,
+        "source": "FMP economic calendar"}, separators=(",", ":")).encode("utf-8"))
+    return len(weeks), sum(len(r) for r in weeks.values()), lands
+
+
+# --------------------------------------------------------------------------
 def lambda_handler(event, context):
     t0 = time.time()
     now = datetime.now(timezone.utc)
@@ -182,6 +252,12 @@ def lambda_handler(event, context):
     d_to = (today + timedelta(days=LOOKAHEAD_DAYS)).isoformat()
 
     raw, src_status = fmp_calendar(d_from, d_to)
+    kept = None
+    if raw:
+        try:
+            kept = keep_weeks(raw, d_from, now)
+        except Exception as e:  # noqa: BLE001 - the desk's own document goes out all the same
+            print("weeks not written: %s: %s" % (type(e).__name__, str(e)[:200]))
 
     events = []
     for row in raw:
@@ -368,4 +444,4 @@ def lambda_handler(event, context):
         "upcoming": len(upcoming), "recent": len(recent),
         "this_week": n_week,
         "next_major": next_major["event"] if next_major else None,
-        "surprise_tally": tally})}
+        "surprise_tally": tally, "weeks": kept})}
