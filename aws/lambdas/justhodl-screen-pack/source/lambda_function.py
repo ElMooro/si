@@ -20,7 +20,7 @@ from zoneinfo import ZoneInfo
 
 import sk_core as C
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 EOD = "data/warm/polygon-full/eod/"
 DAYS, WEEKS = 520, 280
@@ -46,16 +46,22 @@ def table(doc):
     return [dict(zip(cols, r)) if isinstance(r, list) else r for r in doc["rows"]]
 
 
+def firm(r):
+    """one key for all listings of a company: SO, SOMN and SOJE "Southern Company (The) Series 2" are one"""
+    n = re.sub(r"\(the\)|\bseries \w+|\bthe\b|[^a-z0-9 ]", " ", (r.get("name") or "").lower())
+    return " ".join(n.split()) or re.sub(r"[.\-][A-Z]$", "", r["t"])
+
+
 def stock_list(wide):
     """(S&P 500 members, the next largest stocks), largest first; one class of each company"""
-    rows, seen, out = sorted((r for r in table(wide) if r.get("kind") != "etf" and r.get("mcap")), key=lambda r: -r["mcap"]), set(), []
+    rows, main, out = sorted((r for r in table(wide) if r.get("kind") != "etf" and r.get("mcap")), key=lambda r: -r["mcap"]), {}, []
+    for r in rows:                                                                # a member first, else the listing that trades most: notes and preferred shares carry the company's name and size
+        k, v = firm(r), (1 if r.get("sp") else 0, r.get("adv") or 0, r["mcap"])
+        if k not in main or v > main[k][0]:
+            main[k] = (v, r["t"])
     for r in rows:
-        base = re.sub(r"[.\-][A-Z]$", "", r["t"])
-        firm = (base, round(r["mcap"] / 1e6))
-        if firm in seen and not r.get("sp"):
-            continue
-        seen.add(firm)
-        out.append(r)
+        if r.get("sp") or main[firm(r)][1] == r["t"]:
+            out.append(r)
     return [r for r in out if r.get("sp")], [r for r in out if not r.get("sp")][:NEXT_STOCKS]
 
 

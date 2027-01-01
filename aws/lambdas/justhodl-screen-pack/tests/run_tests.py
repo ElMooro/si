@@ -143,7 +143,10 @@ class Engine(unittest.TestCase):
 
     def test_stocks_members_first_and_one_class_a_company(self):
         w = {"cols": ["t", "kind", "mcap", "sp"], "rows": [["AA", "stock", 5e9, 0], ["BRK.A", "stock", 9e9, 0], ["BRK.B", "stock", 9e9, 1], ["SPY", "etf", 9e9, 0], ["NO", "stock", None, 0]]}
-        self.assertEqual([[r["t"] for r in x] for x in L.stock_list(w)], [["BRK.B"], ["BRK.A", "AA"]])
+        self.assertEqual([[r["t"] for r in x] for x in L.stock_list(w)], [["BRK.B"], ["AA"]])
+        w = {"cols": ["t", "name", "kind", "mcap", "sp", "adv"], "rows": [["SO", "The Southern Company", "stock", 107e9, 1, 5e8], ["SOJE", "Southern Company (The) Series 2", "stock", 109e9, 0, 2e6], ["STRC", "Strategy Inc", "stock", 33e9, 0, 2e8],
+                                                                      ["MSTR", "Strategy Inc", "stock", 26e9, 0, 2e9], ["GOOG", "Alphabet Inc.", "stock", 3e12, 1, 9e9], ["GOOGL", "Alphabet Inc.", "stock", 3e12, 1, 8e9]]}
+        self.assertEqual([sorted(r["t"] for r in x) for x in L.stock_list(w)], [["GOOG", "GOOGL", "SO"], ["MSTR"]])
 
 
 if __name__ == "__main__":
