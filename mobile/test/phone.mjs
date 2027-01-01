@@ -186,7 +186,8 @@ const told = (re) => re.test(sh('dumpsys notification --noredact'));
 await until(() => told(/Bitcoin is above/), 40000, 'the price notification'); await wait(4000);
 check(!told(/Ether is above/), 'an alert that was not reached stays quiet');
 const both = () => told(/Gold is above/) && told(/Oil is below/);
-if (!await until(both, 30000, 'the alerts on gold and oil')) { sh(`cmd jobscheduler run -f ${APP} 7`); }     // a price source can be silent once: the phone asks again every 15 minutes
+for (let i = 0; i < 12 && !both(); i++) await wait(2500);
+if (!both()) { sh(`cmd jobscheduler run -f ${APP} 7`); }     // a price source can be silent once: the phone asks again every 15 minutes
 check(!!await until(both, 30000, 'the alerts on gold and oil, asked again'), 'alerts on gold and oil go off too: a few days of a future have bars');
 if (process.env.FRIEND) check(told(/A friend was here/), 'a message on a shared chart is told while the app is closed');
 sh('cmd statusbar expand-notifications'); await wait(1800); shot('notifications'); sh('cmd statusbar collapse');
