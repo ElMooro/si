@@ -1,7 +1,7 @@
 // Markets (Khalid, 2027-01-01: "Global stock market performance. All different ice boa metrics to it. All different asset class
 // performance. Asset classes that are holding against dumps. Which are dumping even harder", "institutional data such as inflows and
 // outflows"). The S&P 500 stands first in every list, leaders follow. Figures: data/moves/*.json, made once a day after the close.
-import { useState } from 'preact/hooks';
+import { useMemo, useState } from 'preact/hooks';
 import { Chips, Icon, Sec, Seg, Spark, Wait, heat, page } from './lib/ui.jsx';
 import { useDoc } from './lib/net.js';
 import { useStore } from './lib/store.js';
@@ -11,6 +11,7 @@ import { Panes } from './lib/panes.jsx';
 import { Plot } from './lib/plot.jsx';
 import { Bar, Spans, chartOf } from './bars.jsx';
 import * as K from './lib/marks.js';
+import * as W from './lib/world.js';
 import { Globe } from './lib/globe.jsx';
 import { Flows } from './inflows.jsx';
 import { Credit } from './credit.jsx';
@@ -32,8 +33,13 @@ function Country({ r, win }) {
     {l && l[0].length ? <Sec title="Lifted it most this month"><div class="card">{l[0].map(row)}</div></Sec> : null}{l && l[1].length ? <Sec title="Weighed on it most"><div class="card">{l[1].map(row)}</div></Sec> : null}
     {r.s ? <div class="acts"><button class="btn gold" onClick={chartOf(r.s, r.x)}><Icon n="chart" /> Open the chart</button></div> : null}<div style="height:26px" /></>;
 }
+// The desk's own document, so its closes are here the evening it writes them; the small copy of the evening before stands in until then.
+function useWorld() {
+  const [big, s] = useDoc(W.DESK), d = useMemo(() => W.build(big), [big]), [small, t] = useDoc(!d && s.err ? K.WORLD : null);
+  return d ? [d, s] : [small, s.err ? t : s];
+}
 function World() {
-  const [d, s] = useDoc(K.WORLD), [span0, setSpan] = useStore('wSpan', '1M'), [own, setOwn] = useStore('wOwn', 'l'), [g, setG] = useState(''); if (!d) return <Wait s={s} h={230} n={3} />;
+  const [d, s] = useWorld(), [span0, setSpan] = useStore('wSpan', '1M'), [own, setOwn] = useStore('wOwn', 'l'), [g, setG] = useState(''); if (!d) return <Wait s={s} h={230} n={3} />;
   const span = d.win.includes(span0) ? span0 : '1M', i = d.win.indexOf(span), v = (r) => r[own][i], l = K.ranked(d.rows.filter((r) => r.i !== 'USA' && (!g || r.g === g)), v), us = d.rows.find((r) => r.i === 'USA'), all = [us, ...l], max = K.full(all.map(v)), up = all.filter((r) => v(r) > 0).length, dn = all.filter((r) => v(r) < 0).length;
   const open = (r) => { buzz(); page(r.n, <Country r={r} win={d.win} />, { sub: `${K.gauge(r.x)}, close of ${K.short(r.d)}`, key: 'country' }); };
   return <><div style="padding:12px 0 8px"><Spans of={d.win} v={span} set={setSpan} /></div>

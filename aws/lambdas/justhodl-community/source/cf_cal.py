@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 
 SRC = "https://financialmodelingprep.com/stable/economic-calendar"
 WHERE = {"US": "US", "USA": "US", "EA": "EA", "EMU": "EA", "EU": "EA", "EUR": "EA", "DE": "DE", "CN": "CN", "GB": "GB", "UK": "GB", "JP": "JP", "CA": "CA"}
-BACK, AHEAD = 8, 24
+BACK, AHEAD = 8, 36          # the provider knows about five weeks; one answer holds them all, so looking further asks nothing more
 FRESH = 90                 # seconds one answer is good for: a release lands within two minutes, and the provider is asked rarely
 
 
