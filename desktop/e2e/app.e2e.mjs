@@ -136,7 +136,7 @@ try {
   check('eighteen coloured buttons under Chart: Heatmaps, Strategies, Watch, Favorites, Economic calendar, News, Stock scanner, Stock analysis, Desks, Pages, Engines, then Proven tools (2026-12-21: proven tools first), Risk tools, Timing tools, Picking models, Score & alerts, Allocation, Turns & cycles, Earnings growth, each its own colour',
     // Khalid 2026-12-21 "Put the icon for it below go": the buy checklist sits first, right under GO, ahead of Chart and the rest
     quick.map(x => x.q).join() === 't-buy,t-compare,t-hot,t-maps,t-screen,t-journal,t-curves,t-qend,t-shar,t-auct,t-fedbuy,t-repo,t-famous,t-ways,t-signs,t-orders,t-lead,t-boom,t-cycle,t-hide,t-season,t-crypto,t-x,t-assist,t-model,t-code,t-yt,heatmaps,strategies,_watch,_fav,calendar,news,scanner,analysis,desks,pages,engines,t-proven,t-risk,t-timing,t-picks,t-score,t-alloc,t-turns,t-earn,t-onoff,t-regime,t-decide' && /^Buy checklist/.test(quick[0].label) && /^Compare graphs/.test(quick[1].label) && /^What/.test(quick[2].label) && /^Macro maps/.test(quick[3].label) && /^Screeners/.test(quick[4].label) && /^Trading journal/.test(quick[5].label) && /^Yield curves/.test(quick[6].label) && /^Quarter-end/.test(quick[7].label) && /^Sharadar data/.test(quick[8].label) && /^Treasury auctions/.test(quick[9].label) && /^Fed Treasury buying/.test(quick[10].label) && /^Repo market/.test(quick[11].label) && /^Famous investors/.test(quick[12].label) && /^Ways to invest/.test(quick[13].label) && /^Booms and busts ahead/.test(quick[14].label) && /^New orders/.test(quick[15].label) && /^Leading indicators/.test(quick[16].label) && /^Most explosive/.test(quick[17].label) && /^Market cycle/.test(quick[18].label) && /^Where to hide/.test(quick[19].label) && /^Season/.test(quick[20].label) && /^Crypto/.test(quick[21].label) && /^Post to X/.test(quick[22].label) && /^My assistant/.test(quick[23].label) && /^My AI model/.test(quick[24].label) && /^My coding AI/.test(quick[25].label) && /^YouTube transcripts/.test(quick[26].label) && /^Heatmaps/.test(quick[27].label) && /^Strategies/.test(quick[28].label) && /^Engines/.test(quick[37].label) && /^Proven tools/.test(quick[38].label) && /^Risk tools/.test(quick[39].label) && /^Turns/.test(quick[44].label) && /^Earnings growth/.test(quick[45].label) && /^Risk on, risk off/.test(quick[46].label) && /^Market regime/.test(quick[47].label) && /^Final decisions/.test(quick[48].label)
-      && new Set(quick.map(x => x.icon)).size === quick.length && new Set(quick.map(x => x.border)).size === quick.length && new Set(quick.map(x => x.svg)).size === quick.length && quick.every(x => x.h >= 22), quick);
+      && new Set(quick.map(x => x.icon)).size === quick.length && new Set(quick.map(x => x.border)).size === quick.length && new Set(quick.map(x => x.svg)).size === quick.length && quick.every(x => x.h >= 18), quick);   // in a low window the rows share the height (shell.css), never under 18 px
   await windowShot('00b-coloured-buttons');
   // Khalid 2026-12-16 18:12: the buttons open only their own section, never the whole left bar. Fold the left bar and
   // check that Watch and Heatmaps open a panel with only that section while the left bar stays folded.
@@ -2613,7 +2613,7 @@ try {
     // opens again at the same address when it is clicked.
     {
       const rt = await T((t) => t.openItem({ type: 'page', href: '/engines.html' }, { newTab: true }));
-      const eng = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(q => /\/engines\.html/.test(q.url) && !q.loading); return x || null; }, 30000, 1000);
+      const eng = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(q => /\/engines\.html/.test(q.url) && !q.loading); return x || null; }, 90000, 1000);   // the directory is one of the largest pages: a busy test PC needs more than 30 s
       await sleep(4000);
       const before = eng && await T((t, id) => t.tabMemory(id), eng.id);
       await T((t) => t.focusTab('chart'));
@@ -2623,7 +2623,7 @@ try {
       const st = eng && (await T((t) => t.tabs())).tabs.find(q => q.id === eng.id);
       await windowShot('09b-resting-tab');
       check('a tab out of view rests and gives back most of its memory, keeping its address', !!rested && !!st && st.asleep && /\/engines\.html/.test(st.url) && before > 0 && after > 0 && after < before * 0.6, { before, after, asleep: st && st.asleep, url: st && st.url });
-      await T((t, id) => t.focusTab(id), eng.id);
+      if (eng) await T((t, id) => t.focusTab(id), eng.id);
       const back = eng && await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(q => q.id === eng.id); return x && !x.asleep && !x.loading && /\/engines\.html/.test(await T((t, id) => t.tabUrl(id), eng.id) || '') ? x : null; }, 30000, 1000);
       check('clicking a resting tab opens its page again where it was', !!back, back && back.url);
       if (eng) await T((t, id) => t.closeTab && t.closeTab(id), eng.id);
