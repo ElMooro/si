@@ -43,14 +43,14 @@ ALSO = {"AAPL": "Apple|iPhone|iPad|MacBook|Tim Cook", "GOOGL": "Google|Alphabet|
         "C": "Citigroup|Citi", "MS": "Morgan Stanley", "BLK": "BlackRock", "DE": "John Deere|Deere", "PSKY": "Paramount Skydance", "PARA": "Paramount Global", "DJT": "Trump Media", "SNAP": "Snapchat|Snap Inc", "GME": "GameStop", "AMC": "AMC Entertainment|AMC Theatres", "AMCX": "AMC Networks", "SMCI": "Super Micro|Supermicro",
         "RIVN": "Rivian", "LCID": "Lucid Motors|Lucid Group|Lucid stock", "SOFI": "SoFi", "AFRM": "Affirm Holdings|Affirm stock", "IONQ": "IonQ", "QBTS": "D-Wave", "RGTI": "Rigetti", "QMCO": "Quantum Corp", "CRWV": "CoreWeave", "EA": "Electronic Arts", "TTWO": "Take-Two", "SONY": "Sony", "TM": "Toyota", "HMC": "Honda", "STLA": "Stellantis"}
 # a bare ticker in capitals counts unless it is also a word or a common abbreviation
-CAPS = set("""SNAP UFO WTI NGL DART BART ALL ARE NOW CAR LOW HAS NEW ONE OUT ANY KEY BIG FDA DNA EVER OPEN REAL WELL FAST COST CASH LIFE LOVE MAIN NICE PLAY SAFE TRUE TECH CHIP WEST EAST SOLO HUGE CEO CFO ETF IPO GDP CPI USA SEC FTC DOJ EPS EVS LNG ESG LLC PLC INC API FAA REIT PCE PPI PMI ISM NATO OPEC BEAT HOPE
+CAPS = set("""SMBC CPA SNAP UFO WTI NGL DART BART ALL ARE NOW CAR LOW HAS NEW ONE OUT ANY KEY BIG FDA DNA EVER OPEN REAL WELL FAST COST CASH LIFE LOVE MAIN NICE PLAY SAFE TRUE TECH CHIP WEST EAST SOLO HUGE CEO CFO ETF IPO GDP CPI USA SEC FTC DOJ EPS EVS LNG ESG LLC PLC INC API FAA REIT PCE PPI PMI ISM NATO OPEC BEAT HOPE
 FUN SUN SKY AIR EAT GAS OIL RUN SEE SAY TWO TEN TOP BUY SELL HOLD RISE FALL STAY TELL TALK PAY TAX WIN WAR CUT HIT MAX MIN NET PER THE AND FOR YOU WHY HOW WHO CAN MAY GPU CPU RAM IRA IRS FED ECB BOJ IMF WTO UFC NFL NBA NHL MLB PGA NASA VR AR CES COIN GOLD RARE PEAK PLUS SPOT WISH ROOT ICE ASX LPG GLP
 NOV DEC OCT SEP AUG DEI CNL SSD OLED MSCI NYT FET AMC DB BYD EU UK MBA PHD CIA FBI NSA NHS BBC CNN ABC CBS NBC FOX PBS NPR HBO EGO HIV AIDS EVE ICU ATM LED LCD USB GPS SUV RBI SBI UPI PMO SIM CEO MMS DVD PDF TIM TED TV PC UN EV AI ML IT HR PR PA MS MD VA DC LA NY NJ TX FL GA CO ON OR IN SO AN AS AT BE BY GO HE IF IS ME MY NO OF OK SHE TO UP US WE GEO SAFE JOB JOY KID LAW LAB MAN MAP MEN MOM ODD OLD OWN PIT POP PRO RAW RED SAD SEA SET SIT SIX TAP TEA TIE TIP TOY TRY USE VAN VIA WAY WEB WET YES YET ZOO CRC NCAA NASCAR MMA WWE NYC LIVE BEST JUST MORE MOST NEXT ONLY OVER THAN THAT THEM THEY THIS WHAT WHEN WILL WITH YEAR YOUR EARN SAVE STEM TEAM VETO VOTE CDC EPA FCC ACA ACLU GOP DNC RNC LGBT COP COPS PTA SAT ACT NGO PLC RNS ISIN UCITS NAV IFRS GAAP AGM EGM ESOP WHO DIY FAQ ETA MIA NEO CDL PSA IDF IRGC UAE KSA PRC DPRK ROK USD EUR GBP INR JPY CAD AUD CHF TSA DHS DOE DOD VP PM CRM COO RBC RCI GRC RBA AMP HAL STT AIRO ARM FLNG ASIC ACI REI RMD CBD PDUFA""".split())
 # short names that say nothing even beside a stock word ("3 top stocks to buy", "critical minerals shares")
 NEVER = set("top|best|minerals|quantum computing|new|first|old|big|next|growth|select|ring|news|all|public|american|national|global|general|royal|united|premier|superior|us|republic|university|solar|main|good|great".split("|"))
 # a bank heard as an analyst ("Goldman sees ...") is speaking about somebody else
 BROKERS = frozenset("GS MS JPM BAC C WFC BCS UBS DB HSBC JEF NMR PIPR RY TD BMO BNS CM EVR LAZ SF RJF OPY BLK STT AMP MCO SPGI MORN SCHW MFG MUFG SMFG ING BBVA SAN".split())
-VOICE = re.compile(r"^(?:'s\s+)?(?:\w+\s+){0,2}?(?:sees?|says?|said|expects?|forecasts?|predicts?|upgrades?|downgrades?|raises?|lifts?|hikes?|cuts?|lowers?|slashes|keeps?|retains?|maintains?|reiterates?|initiates?|starts?|backs?|warns?|flags?|picks?|names?|stays?|remains?|recommends?|analysts?|strategists?|economists?|survey|desk|research|outlook|targets?|call)\b", re.I)
+VOICE = re.compile(r"^(?:'s\s+)?(?:(?!to\b|will\b|may\b|could\b)\w+\s+){0,2}?(?:sees?|says?|said|expects?|forecasts?|predicts?|upgrades?|downgrades?|keeps?|retains?|maintains?|reiterates?|initiates?|starts?|backs?|warns?|flags?|picks?|recommends?|analysts?|strategists?|economists?|survey|desk|research|outlook|targets?|call|(?:raises?|lifts?|hikes?|cuts?|lowers?|slashes)\b(?=.*\b(?:target|forecasts?|ratings?|views?|estimates?|outlook|odds)\b))\b", re.I)
 PMI = re.compile(r"\bPMI\b|\bcase-shiller\b|\bS&P Global (?:mobility|ratings|market intelligence)\b", re.I)
 LINK = re.compile(r"\((?:[A-Za-z ]+:\s?)?([A-Z]{1,5}(?:[.\-][A-Z])?)\)|\$([A-Z]{1,5})\b|\b(?:NYSE|NASDAQ|Nasdaq|AMEX|NYSEARCA|NYSE ?Arca|BATS|CBOE|NYSEAMERICAN):\s?([A-Z]{1,5}(?:\.[A-Z])?)")
 STOCK = re.compile(r"^(?:'s\s+)?(?:stock|stocks|shares|share|corp|inc|corporation|earnings|ceo|investors|q[1-4])\b", re.I)
@@ -113,6 +113,11 @@ def _norm(s):
     return re.sub(r"[.,]", "", s.lower()).replace("'s", "").strip()
 
 
+# the same word, somebody else
+NOT = {"INTC": re.compile(r"\b(canadian|u\.?s\.?|ex-?|former|russian|ukrainian|military|israeli|iranian|defen[cs]e|foreign|new) intel\b|\bintel (chiefs?(?! exec)|officials?|officers?|reports?|agenc|assess|shar|brief|source|community|leak)", re.I), "AAPL": re.compile(r"\b(big apple|apple (?:cider|picking|orchards?|growers?|farm|harvest))\b", re.I),
+       "AMZN": re.compile(r"\bamazon (?:river|rain ?forest|basin|jungle|tribe|deforestation|fund|forest)", re.I), "SONY": re.compile(r"\bsony open\b", re.I), "ORCL": re.compile(r"\boracle of omaha\b", re.I)}
+
+
 class Finder:
     """names: {ticker: name}, largest company first"""
 
@@ -149,6 +154,8 @@ class Finder:
         def add(t):
             if t == "GOOG":
                 t = "GOOGL"
+            if t in NOT and NOT[t].search(s):
+                return
             if t and t not in out:
                 out.append(t)
         for m in LINK.finditer(s):

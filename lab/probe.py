@@ -1,22 +1,24 @@
-import io, json, re, sys, time, zipfile, urllib.request, collections
-from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
-OUT = sys.argv[1]
-R = re.compile(r'<PAGE_TITLE>(.*?)</PAGE_TITLE>')
-def one(d):
-    for k in range(3):
-        try:
-            raw = urllib.request.urlopen(f'http://data.gdeltproject.org/gdeltv2/{d}.gkg.csv.zip', timeout=40).read(); z = zipfile.ZipFile(io.BytesIO(raw)); o = []
-            for l in z.read(z.namelist()[0]).decode('utf8', 'replace').splitlines():
-                f = l.split('\t', 5); m = R.search(l)
-                if m and len(f) > 4: o.append([f[3], m.group(1), f[4]])
-            return d, len(raw), o
-        except Exception as e: err = str(e)
-    return d, 0, err
-if __name__ == '__main__':
-    t = time.time()
-    for day in ['20261216', '20261230']:
-        ds = [f'{day}{h:02d}{m:02d}00' for h in range(24) for m in (0, 15, 30, 45)]
-        with ProcessPoolExecutor(8) as p: res = list(p.map(one, ds))
-        bad = [r[0] + ' ' + str(r[2])[:60] for r in res if isinstance(r[2], str)]; rows = [x for r in res if not isinstance(r[2], str) for x in r[2]]
-        print(day, sum(r[1] for r in res) / 1e6, 'MB', len(rows), 'titles', 'bad', bad[:5], len(bad), round(time.time() - t))
-        json.dump(rows, open(f'{OUT}/day-{day}.json', 'w'))
+import sys, json, collections
+sys.path.insert(0, 'lab/src')
+from concurrent.futures import ThreadPoolExecutor
+import lambda_function as L
+c = L.s3(); u = L.read(c, 'data/etf-universe/funds.json'); F = [dict(zip(u['columns'], r)) for r in u['rows']]
+F = [f for f in F if f['current'] and not f['lev'] and f['w5']]
+pre = None
+for p in ('data/warm/etf-universe/', 'data/warm/etfs/', 'data/etf-universe/'):
+    r = c.list_objects_v2(Bucket=L.BUCKET, Prefix=p + 'holdings/', MaxKeys=2).get('Contents')
+    if r: pre = p + 'holdings/'; break
+print(pre, len(F)); W = {'AZO', 'PH', 'CASY', 'MSCI', 'HCA'}; out = collections.defaultdict(list); odd = []
+def one(f):
+    try: return f, L.read(c, pre + f['t'] + '.json.gz')
+    except Exception as e: return f, None
+with ThreadPoolExecutor(32) as pool:
+    for f, d in pool.map(one, F):
+        if not d: continue
+        tot = 0
+        for r in d['rows']:
+            tot += abs(r[2] or 0)
+            if r[0] in W and r[2]: out[r[0]].append((round(f['w5'] * r[2] / 1e8, 1), f['t'], r[1], r[2], r[3], r[4], f['w5'], f['aum'], d['source'], d['as_of']))
+        if tot > 400: odd.append((f['t'], round(tot), d['source'], f['w5']))
+for k, v in out.items(): print(k, round(sum(x[0] for x in v)), sorted(v, key=lambda x: -abs(x[0]))[:3])
+print('weights over 400%', len(odd), odd[:40])

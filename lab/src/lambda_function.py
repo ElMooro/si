@@ -26,7 +26,7 @@ OUT, HIST = "data/whats-hot.json", "data/whats-hot/history.json"
 BANK = "whats-hot-bank/v1/"
 EOD_ROOT = "data/warm/polygon-full/eod/"
 SPAN = 7 * B.WEEKS               # days of talk read
-RULES = "2027-01-01a"            # change it and every kept day is counted again
+RULES = "2027-01-01b"            # change it and every kept day is counted again
 CATCH_UP = 3                     # days of headlines one run may fetch
 
 
@@ -113,13 +113,15 @@ def dollars(c, tickers):
 
 
 def examples(counts, days, key, n=3):
-    """the newest headlines that named it, one a site"""
-    out, sites = [], set()
-    for d in reversed(days):
-        for site, title, url in (counts.get(d) or {}).get("x", {}).get(key, []):
-            if site not in sites and len(out) < n:
-                sites.add(site)
-                out.append({"d": d, "site": site, "t": title, "u": url})
+    """headlines about it: those that name few others first, then the newest, one a site"""
+    pool, out, sites = [], [], set()
+    for i, d in enumerate(reversed(days)):
+        for site, title, url, many in (counts.get(d) or {}).get("x", {}).get(key, []):
+            pool.append((min(many, 4), i, site, title, url, d))
+    for _, _, site, title, url, d in sorted(pool, key=lambda z: z[:2]):
+        if site not in sites and len(out) < n:
+            sites.add(site)
+            out.append({"d": d, "site": site, "t": title, "u": url})
     return out
 
 
@@ -166,7 +168,7 @@ def run(event=None):
     fund_money, left = B.fund_flows(universe, by_screen)
     stock_money = B.stock_flows(moves)
     cur = [f for f in universe if f["current"]]
-    cover = {"current": len(cur), "of": len(universe), "assets_share": round(100.0 * sum(f["aum"] or 0 for f in cur) / max(1.0, sum(f["aum"] or 0 for f in universe)), 1), "left_out": left[:20]}
+    cover = {"current": len(cur), "of": len(universe), "assets_share": round(100.0 * sum(f["aum"] or 0 for f in cur) / max(1.0, sum(f["aum"] or 0 for f in universe)), 1), "left_out": len(left)}
 
     # talk
     last = (now.date() - timedelta(days=1)).isoformat()

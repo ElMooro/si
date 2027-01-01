@@ -73,16 +73,23 @@ def count(rows, stocks, funds):
     """rows of one day, a name finder for companies, one for funds -> {n, s, f, t, x}: how many headlines name each, and a few of them"""
     s, f, t, x = {}, {}, {}, {}
 
-    def put(d, kind, k, row):
+    def put(d, kind, k, row, many):
         d[k] = d.get(k, 0) + 1
-        e = x.setdefault(kind + k, [])
-        if len(e) < SHOW and row[0] not in [q[0] for q in e]:
-            e.append([row[0], row[1], row[2]])
+        x.setdefault(kind + k, []).append((many, len(x.get(kind + k, ())), row))
     for row in rows:
-        for k in stocks.find(row[1]):
-            put(s, "s:", k, row)
-        for k in funds.find(row[1]):
-            put(f, "f:", k, row)
+        named, held = stocks.find(row[1]), funds.find(row[1])
+        for k in named:
+            put(s, "s:", k, row, len(named))
+        for k in held:
+            put(f, "f:", k, row, len(held))
         for k in N.themes_of(row[1]):
-            put(t, "t:", k, row)
+            put(t, "t:", k, row, 1)
+    # the headlines kept are the ones about this name before the ones that list ten, one a site
+    for k, l in x.items():
+        out, sites = [], set()
+        for many, _, row in sorted(l, key=lambda z: z[:2]):
+            if row[0] not in sites and len(out) < SHOW:
+                sites.add(row[0])
+                out.append([row[0], row[1], row[2], many])
+        x[k] = out
     return {"n": len(rows), "s": s, "f": f, "t": t, "x": x}

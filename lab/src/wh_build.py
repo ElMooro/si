@@ -10,10 +10,10 @@ import math
 import re
 from statistics import mean
 
-FUND_MIN_AUM = 1e8               # a fund is ranked when it holds $100M and trades $2M a day, like the stocks of theme heat trade
-FUND_MIN_DOLLARS = 2e6
+FUND_MIN_AUM = 2.5e8             # a fund is ranked when it holds $250M and trades $5M a day
+FUND_MIN_DOLLARS = 5e6
 SINGLE = re.compile(r"\b(yieldmax|daily (bull|bear|target)|2x|3x|-1x|ultra(pro|short)?|leveraged|inverse|option income|weekly ?pay|single stock|covered call etn)\b", re.I)
-SWING = 50.0                     # a fund whose flow is over half its own assets in the window: a merger or a share count, not buyers
+SWING = 50.0                     # a flow over half the fund's own assets in the window: in a copied series that is a share count, not buyers
 WEEKS = 9                        # this week and the eight before it
 MIN_JUMP, JUMP = 15, 1.5
 SP = "SPY"
@@ -21,7 +21,8 @@ SP = "SPY"
 REDDIT_WORDS = frozenset("""DTE EU ICE ON IT TP JUST ES RR DOW IQ OC DEI AM PUMP ALL NOW BE WEN UP DTC PS OR ET ATR MAGA KW FOR OG CD PR MA HAS LOW SO NI CB CI ED GL IP PSA EW FAST A AI ANY ARE AS AT BIG BY CAN CAR CASH CEO COST DD DO EDIT ELON EPS EV
 EVER EYE FL FUN GAIN GO GOOD GPT GROW HE HOPE HR IRS JOB KEY LIFE LINE LIVE LOVE LUV MAIN MAN MAX ME MOD MOVE MY NEW NEXT NICE NO OI ONE OPEN OUT PAY PC PLAY PM PT RE REAL RH ROAD RSI RUN SAFE SEE SELF SHOP STAY SUB TA TECH TELL TL TOP TRUE TV TWO UK US USA
 VERY WAY WELL WIN WORK YOU YOLO CC TD CAT FIX MIND BRO PE BOIL HOOD LEAP LEAPS ITM OTM ATH IPO ETF GDP CPI FED SEC FDA NATO MS DC LA NY TX CA AH EOD EOW EOY IMO LMAO LOL WSB CALL PUT BUY SELL HOLD CALLS PUTS GAS OIL GOLD RENT SALE SPOT SNAP TEAM UAE VS IRA HSA ROTH TAX
-TACO PLUS STEP DAY DAYS WEEK HIGH MIN KIDS PATH""".split()) - frozenset("SHOP HOOD CAT COST CASH TD MS GOLD SPOT SNAP LUV CAR ELON BOIL".split())
+TACO PLUS STEP DAY DAYS WEEK HIGH MIN KIDS PATH AGI API FCF CIA LINK VC LOT ARR GOAT SMA NYT UI WH GLP PWC IG AAA SF CPA NP TE RNA DNA GP MSS ASIC MSCI DON HERE CFA MD MC SA GT RL NB III BIS MH CSV CO CN DS SD AN RS CL WS RC VPN AKA IR FE PB FR LB REV SHE VG
+SN GEO ESG MET DT IE IA PD BBC FTC DAX WANT DRIP DHS VRP BDC CE RF BC BR TS MT TH SMB CMBS SAVE SEAT VALU HELP MEDS SOL WAVE LOOP MOAT BABY AIR BEAT RMD COO BULL BYD HBM PEG TM PAC NGL WTI FLY NOV ACA LEE UA PST SG EL FA HP IMF IRA IMAX FAA KEEL CMC CMS CCI CORN""".split()) - frozenset("SHOP HOOD CAT COST TD SPOT SNAP LUV CAR ELON BOIL".split())
 
 
 def canon(t):
@@ -151,7 +152,7 @@ def fund_flows(funds, prices, n=15):
             if not f["current"] or not ok(v) or not ok(f["aum"]) or f["aum"] <= 0:
                 continue
             p = 100.0 * v / f["aum"]
-            if abs(p) > SWING:
+            if abs(p) > SWING and f.get("src") != "issuer":              # the issuer's own count is believed, a copied one that swings this far is not
                 left.add(f["t"])
                 continue
             rows.append({"t": f["t"], "name": f["name"], "flow": v, "share": round(p, 2), "aum": f["aum"], "as_of": f["as_of"], "lev": bool(f["lev"]), "cls": f["cls"], "chg": (prices.get(f["t"]) or {}).get({"d": "d1", "w": "w1", "m": "m1"}[k])})
