@@ -48,9 +48,13 @@ _s = importlib.util.spec_from_file_location("p8040", str(ROOT / "aws/ops/STAGED/
 p8040 = importlib.util.module_from_spec(_s)
 exec(compile(open(_s.origin).read().split("\nwith report(")[0].split("\nif __name__")[0], _s.origin, "exec"), p8040.__dict__)
 LAB = "claude/ind-review-lab"
-FILES = ["jh-chart-labels.js", "jh-chart-engine.js", "jh-chart-more.js", "jh-chart-ind-record.js", "jh-fred-ui.js", "jh-chart-dock-plus.js", "jh-chart-ai-desk.js"]
+FILES = ["jh-chart-labels.js", "jh-chart-engine.js", "jh-chart-more.js", "jh-chart-ind-record.js", "jh-fred-ui.js", "jh-chart-dock-plus.js", "jh-chart-ai-desk.js", "jh-chart-structure.js", "jh-chart-distribution.js"]
 READY = "() => !!((window.lastBars||[]).length > 60 && window.jhToggleIndicator && window.INDS && window.OSC && window.JHIndYoY && window.JHIndYoY.patched())"
 ONLY = "(p) => { OSC.forEach(o => { if (o.externalPane !== true) o.on = 0; }); p.forEach(i => { const o = OSC.find(x => x.id === i); if (o) { o.on = 1; o.hide = false; } }); const t = performance.now(); window.paint(window.lastBars); return Math.round(performance.now() - t); }"
+OVER = """() => { const h = document.getElementById('host'), b = h.getBoundingClientRect(), st = document.getElementById('stage').getBoundingClientRect(), R = window.JHLabels.charts().find(x => x.el === h), ts = R.c.timeScale(), n = window.lastBars.length, xs = [];
+  for (let i = 1; i <= 12; i++) { const x = ts.timeToCoordinate(window.lastBars[n - i].time); if (x != null) xs.push(x); } const x0 = Math.min(...xs) + b.left, x1 = Math.max(...xs) + b.left, out = [];
+  for (let x = x0; x <= x1; x += 6) for (let y = b.top + 4; y < b.bottom - 30; y += 6) { const e = document.elementsFromPoint(x, y).find(e => e.matches('button,.leg-row,.leg-sym,.jhkey,.jhkey *,#ohlc')); if (e && !out.includes(e.id || e.className || e.textContent)) out.push(String(e.id || e.className || e.textContent).slice(0, 40)); }
+  const k = document.querySelector('.jhkey-m'), kb = k && k.getBoundingClientRect(); return {over: out.length ? out : 0, bars: [Math.round(x0), Math.round(x1)], row: kb && kb.height ? [Math.round(kb.top), Math.round(kb.bottom), Math.round(st.top)] : null, names: k ? k.innerText.slice(0, 120) : ''}; }"""
 WIN = """(ids) => ids.map(i => { const o = document.querySelector(".osc[data-oid='" + i + "']"); if (!o) return {i, none: 1}; const R = window.JHLabels && window.JHLabels.charts().find(x => x.el === o.querySelector('.osc-host')), v = o.querySelector('.osc-v');
   const M = R ? R.series.filter(E => E.s.data && E.s.data().filter(p => p.value != null).length > 20) : [], D = M.length ? M[M.length - 1].s.data().filter(p => p.value != null) : [], D0 = M.map(E => { const d = E.s.data().filter(p => p.value != null); return [E.name || '', d.length, d[d.length - 1].time, +d[d.length - 1].value.toPrecision(6)]; });
   return {i, lines: D0, words: v ? v.textContent.slice(0, 200) : ''}; })"""
@@ -152,6 +156,8 @@ with report("ops_19982_ind_review") as r:
             check(not bad, "%d studies on the price chart paint without an error %s" % (len(inds), bad[:5]))
             page.evaluate("() => { INDS.forEach(x => { x.on = ['ich', 'sar', 'st', 'vwapb'].includes(x.id) ? 1 : 0; }); window.paint(window.lastBars); }")
             see(page, [])
+            over = page.evaluate(OVER)
+            check(over and not over["over"] and over["row"] and over["row"][1] <= over["row"][2] + 1, "price chart: nothing over the newest 12 bars, its names stand over the chart: %s" % over)
             shot(page, "price-chart")
             page.set_viewport_size({"width": 1366, "height": 768})
             for k, on in (("pats", ["pats", "pat"]), ("levels", ["resarea", "sweep", "eqh", "oblock"]), ("ranges", ["xrng", "sr", "fvg"])):
@@ -183,6 +189,7 @@ with report("ops_19982_ind_review") as r:
             ctx, page = opened(dk, "NVDA", "1d", True, errs)
             _, w = see(page, ["tra", "gseas", "hv"], 6000)
             tr = w["tra"]["lines"]
+            r.log("dividends on file: %s" % page.evaluate("async () => { const o = []; for (const h of ['https://justhodl-dashboard-live.s3.amazonaws.com/', '/']) for (const s of ['NVDA', 'KO']) { try { const q = await fetch(h + 'data/warm/massive-standin/dividends/' + s + '.json.gz'); o.push([h.slice(0, 12), s, q.status, (await q.arrayBuffer()).byteLength]); } catch (e) { o.push([h.slice(0, 12), s, String(e).slice(0, 60)]); } } return o; }"))
             check(len(tr) >= 2 and len({q[3] for q in tr}) > 1, "NVDA total return with its dividends differs from the price: %s %s" % (w["tra"]["words"], tr))
             check(bool(w["gseas"]["lines"]), "NVDA season window: %s" % w["gseas"]["words"])
             shot(page, "tra", ".osc[data-oid='tra']")
@@ -216,6 +223,11 @@ with report("ops_19982_ind_review") as r:
             ctx, page = opened(ph, "NVDA", "1d", True, errs)
             _, w = see(page, ["xstr", "uo"], 5000)
             check(bool(w["xstr"]["lines"]) and bool(w["uo"]["lines"]), "phone: %s" % {k: v["words"] for k, v in w.items()})
+            page.evaluate("document.documentElement.scrollTop = 0")
+            page.wait_for_timeout(600)
+            over = page.evaluate(OVER)
+            check(over and not over["over"], "phone: nothing of the page lies over the newest 12 bars of the price chart: %s" % over)
+            shot(page, "phone-top")
             shot(page, "phone", ".osc[data-oid='xstr']")
             check(not errs, "phone: no script errors %s" % errs[:3])
             ctx.close()
@@ -242,7 +254,7 @@ with report("ops_19982_ind_review") as r:
                     k = txt.find("lightweight-charts.standalone.production.js")
                     k = txt.find("</script>", k) + 9
                     txt = txt[:k] + '<script src="/jh-chart-labels.js"></script>' + txt[k:]
-                    ctx.route(re.compile(r"justhodl\.ai/" + f), lambda route, _t=txt: route.fulfill(status=200, content_type="text/html", body=_t))
+                    ctx.route(re.compile(r"justhodl\.ai/" + f), (lambda body: lambda route: route.fulfill(status=200, content_type="text/html", body=body))(txt))
                 page = ctx.new_page()
                 errs = []
                 page.on("pageerror", lambda e: errs.append(str(e)[:160]))
@@ -254,7 +266,10 @@ with report("ops_19982_ind_review") as r:
                 ctx.close()
         except Exception as e:  # noqa: BLE001
             check(False, "stopped: %s" % str(e)[:500])
-        br.close()
+        try:
+            br.close()
+        except Exception as e:  # noqa: BLE001
+            r.log("closing: %s" % str(e)[:100])
     sealed = seal(json.dumps({"shots": {k: base64.b64encode(v).decode() for k, v in shots.items()}}), CERT)
     r.lines.append("<!-- SEALED")
     r.lines.append(sealed if isinstance(sealed, str) else sealed.decode())
