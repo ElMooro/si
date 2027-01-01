@@ -39,7 +39,7 @@
   "use strict";
   var W = typeof window !== "undefined" ? window : this;
   if (W.JHIndYoY && W.JHIndYoY.version) return;
-  var VERSION = "1.6.0", KEY = "jh-ind-yoy", DAY = 86400, GAP_DAYS = 31;
+  var VERSION = "1.7.0", KEY = "jh-ind-yoy", DAY = 86400, GAP_DAYS = 31;
 
   /* ---------- pure math (tested in tests/chart-ind-yoy.test.js) ---------- */
   function tsec(t) {
@@ -263,7 +263,7 @@
     if (anchor) head.insertBefore(rb, anchor); else head.appendChild(rb);
     if (!REBASE[id]) {
       var tb = document.createElement("button"); tb.type = "button"; tb.className = "jhiy-b jhiy-t"; tb.setAttribute("data-jhiy", "turns"); tb.textContent = "Turns";
-      tb.title = "Early turns: colors the year-ago line by where it is heading, and marks when a turn is likely (amber arrow) and when it has turned (red or green arrow). Click again to hide it.";
+      tb.title = "Early turns: colors the year-ago line by where it is heading, and marks above the plot, over its date, when a turn is likely (amber) and when it has turned (red or green). Click again to hide it.";
       tb.addEventListener("mousedown", function (ev) { ev.stopPropagation(); });
       tb.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); var T = W.JHIndTurn; if (!T) return; T.want(id, !T.wanted(id)); repaint(id); });
       tb.__light = function () { var T = W.JHIndTurn; tb.style.display = T ? "" : "none"; tb.classList.toggle("on", !!(T && T.wanted(id))); };
@@ -388,10 +388,99 @@
   function turnsOn(id) { try { return !!(W.JHIndTurn && W.JHIndTurn.wanted(id)); } catch (e) { return false; } }
   function turns(api, pane, id, s, pts, raw, mode, add) {
     if (REBASE[id] || !turnsOn(id)) return null;
-    try { return W.JHIndTurn.apply({ api: api, pane: pane, id: id, series: s, pts: pts, raw: raw, mode: mode, add: add ? function (o) { var l = add.call(api, o); try { paneScale(api, pane, l); } catch (e) {} return l; } : null }); } catch (e) { return null; }
+    try { return W.JHIndTurn.apply({ api: api, pane: pane, id: id, series: s, pts: pts, raw: raw, mode: mode, info: function (k, p) { return info(api, k, p); }, add: add ? function (o) { var l = add.call(api, o); try { paneScale(api, pane, l); } catch (e) {} return l; } : null }); } catch (e) { return null; }
+  }
+  /* 2027-01-01, Khalid: "All the arrow you put in the indicators are inconvenient bcs they hide the indicator". Nothing is drawn on an
+     indicator's line any more: every arrow and dot an indicator window gets, from whichever file, stands in a thin strip between the
+     window's title and its plot, over its own date; the pointer or a tap says what it is. The strip also holds the few words that used
+     to lie on the plot (a window's own record, the names of two lines). Only the squeeze dots of TTM Squeeze stay on their zero line. */
+  var LANE = 12, TONE = "#868b99";
+  function laneFor(api, pane) {
+    var L = pane.__jhlane; if (L && L.api === api) return L;
+    L = pane.__jhlane = { api: api, sets: [], info: {}, el: null, cv: null, row: null, tip: null, raf: 0, seen: [] };
+    return L;
+  }
+  function laneEl(L, pane) {
+    if (L.el) return L.el;
+    var host = pane.querySelector(".osc-host"); if (!host) return null;
+    if (!document.getElementById("jhlane-css")) {
+      var st = document.createElement("style"); st.id = "jhlane-css";
+      st.textContent = "#oscwrap .jhlane{flex:none;position:relative;overflow:hidden}#oscwrap .jhlane-i{display:flex;gap:10px;height:15px;padding:0 10px;font:11px/15px ui-monospace,SFMono-Regular,Menlo,monospace;color:" + TONE + ";white-space:nowrap;overflow:hidden}" +
+        "#oscwrap .jhlane-i span{flex:none}#oscwrap .jhlane-i span:last-child{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}#oscwrap .jhlane canvas{display:block;height:" + LANE + "px;cursor:help}" +
+        "#oscwrap .jhlane-t{position:absolute;top:2px;z-index:8;display:none;padding:2px 7px;border-radius:3px;background:#2a2e39;color:#fff;font:600 11px/16px ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap;pointer-events:none}" +
+        "#oscwrap .osc.osc-hid .jhlane{display:none}@media(max-width:760px){#oscwrap .jhlane-i{font-size:10px;padding:0 6px;gap:7px}}";
+      (document.head || document.documentElement).appendChild(st);
+    }
+    var el = document.createElement("div"), row = document.createElement("div"), cv = document.createElement("canvas"), tip = document.createElement("div"), off = 0;
+    el.className = "jhlane"; row.className = "jhlane-i"; tip.className = "jhlane-t"; row.style.display = cv.style.display = "none";
+    el.appendChild(row); el.appendChild(cv); pane.insertBefore(el, host); pane.appendChild(tip);
+    L.el = el; L.row = row; L.cv = cv; L.tip = tip;
+    function at(ev, keep) {
+      var x = ev.clientX - cv.getBoundingClientRect().left, best = null;
+      L.seen.forEach(function (m) { if (!best || Math.abs(m.x - x) < Math.abs(best.x - x)) best = m; });
+      clearTimeout(off);
+      if (!best || Math.abs(best.x - x) > (keep ? 16 : 9)) { tip.style.display = "none"; return; }
+      tip.textContent = best.say; tip.style.display = "block";
+      tip.style.left = Math.max(2, Math.min(best.x - tip.offsetWidth / 2, pane.clientWidth - tip.offsetWidth - 4)) + "px";
+      if (keep) off = setTimeout(function () { tip.style.display = "none"; }, 3500);
+    }
+    cv.addEventListener("mousemove", function (ev) { at(ev, false); });
+    cv.addEventListener("mouseleave", function () { off = setTimeout(function () { tip.style.display = "none"; }, 50); });
+    cv.addEventListener("click", function (ev) { ev.stopPropagation(); at(ev, true); });
+    try { L.api.timeScale().subscribeVisibleLogicalRangeChange(function () { laneSoon(L); }); } catch (e) {}
+    try { L.api.timeScale().subscribeSizeChange(function () { laneSoon(L); }); } catch (e) {}
+    return el;
+  }
+  function laneSoon(L) { if (L.raf || !L.cv) return; L.raf = requestAnimationFrame(function () { L.raf = 0; laneDraw(L); }); }
+  function laneSay(m) {
+    if (m.tip) return m.tip;
+    var d = ""; try { d = new Date(tsec(m.time) * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }); } catch (e) {}
+    return (m.text ? m.text + ", " : m.shape === "arrowUp" ? "Up, " : m.shape === "arrowDown" ? "Down, " : "") + d;
+  }
+  function laneDraw(L) {
+    var cv = L.cv, all = [], ts = null, w = 0; if (!cv || !cv.isConnected) return;
+    L.sets.forEach(function (q) { all = all.concat(q.m); });
+    cv.style.display = all.length ? "" : "none"; L.seen = []; if (!all.length) return;
+    try { ts = L.api.timeScale(); w = ts.width(); } catch (e) { return; }
+    if (!(w > 0)) return;
+    var r = W.devicePixelRatio || 1, g = cv.getContext("2d"); if (!g) return;
+    cv.style.width = w + "px"; cv.width = Math.round(w * r); cv.height = Math.round(LANE * r); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, LANE);
+    all.forEach(function (m) { var x = null; try { x = ts.timeToCoordinate(m.time); } catch (e) {} if (num(x) && x >= 0 && x <= w) L.seen.push({ x: x, m: m, say: laneSay(m) }); });
+    L.seen.sort(function (a, b) { return a.x - b.x; });
+    g.font = "600 9px ui-monospace,SFMono-Regular,Menlo,monospace"; g.textBaseline = "middle";
+    L.seen.forEach(function (q, i) {
+      var m = q.m, h = (m.size || 1) > 1 ? 4.5 : 3.5, y = LANE / 2, nx = L.seen[i + 1]; g.fillStyle = m.color || TONE; g.beginPath();
+      if (m.shape === "arrowUp") { g.moveTo(q.x - h, y + h); g.lineTo(q.x + h, y + h); g.lineTo(q.x, y - h); }
+      else if (m.shape === "arrowDown") { g.moveTo(q.x - h, y - h); g.lineTo(q.x + h, y - h); g.lineTo(q.x, y + h); }
+      else if (m.shape === "square") g.rect(q.x - h + 1, y - h + 1, 2 * h - 2, 2 * h - 2);
+      else g.arc(q.x, y, h - 0.5, 0, 2 * Math.PI);
+      g.fill();
+      if (m.text) { var tw = g.measureText(m.text).width; if (q.x + h + 3 + tw < (nx ? nx.x - 7 : w)) g.fillText(m.text, q.x + h + 3, y + 0.5); }      // a word only where it has room
+    });
+  }
+  function toLane(api, pane, s) {
+    if (!s.setMarkers || s.__jhlane) return;
+    s.__jhlane = true;
+    var raw = s.setMarkers.bind(s), L = laneFor(api, pane), q = null;
+    s.setMarkers = function (list) {
+      var on = [], off = []; (Array.isArray(list) ? list : []).forEach(function (m) { if (m) (m.position === "inBar" ? on : off).push(m); });
+      if (on.length || s.__jhon) { s.__jhon = true; raw(on); }
+      if (!q) { if (!off.length) return; q = { m: [] }; L.sets.push(q); }
+      q.m = off; if (off.length) laneEl(L, pane); laneDraw(L); laneSoon(L);
+    };
+  }
+  /* a few words in a window's strip: parts = [[text, color], ...]; an empty list takes them away */
+  function info(api, key, parts) {
+    var pane = paneOf(api); if (!pane) return false;
+    var L = laneFor(api, pane); L.info[key] = parts || []; if (!laneEl(L, pane)) return false;
+    L.row.textContent = "";
+    ["names", "ahead", "record"].forEach(function (k) { (L.info[k] || []).forEach(function (p) { if (!p[0]) return; var e = document.createElement("span"); e.textContent = p[0]; if (p[1]) e.style.color = p[1]; L.row.appendChild(e); }); });
+    L.row.style.display = L.row.childNodes.length ? "" : "none";
+    return true;
   }
   function wrapSeries(api, s, origAdd) {
     var pane = paneOf(api); if (!pane || !s || s.__jhiy) return s;
+    try { toLane(api, pane, s); } catch (e) {}
     try { paneScale(api, pane, s); } catch (e) {}
     oscApis.add(api); bindAlign(); alignSoon();
     var id = pane.getAttribute("data-oid"), mode = modeOf(id);
@@ -663,7 +752,7 @@
     if (on.length) repaint(on[0]);
   }
 
-  W.JHIndYoY = { version: VERSION, turnsReady: turnsReady, fixReadout: fixReadout, yoy: yoy, yearBack: yearBack, isConstant: isConstant, tops: tops, prep: prep, TOPS: TOPS, divergence: divergence, DIV: DIV, align: function () { alignPanes(); return alignState; },
+  W.JHIndYoY = { version: VERSION, info: info, lane: function (id) { var p = document.querySelector('#oscwrap .osc[data-oid="' + id + '"]'), L = p && p.__jhlane; return L && L.el ? { marks: L.seen.map(function (q) { return { x: Math.round(q.x), say: q.say, color: q.m.color }; }), words: L.row.textContent } : null; }, turnsReady: turnsReady, fixReadout: fixReadout, yoy: yoy, yearBack: yearBack, isConstant: isConstant, tops: tops, prep: prep, TOPS: TOPS, divergence: divergence, DIV: DIV, align: function () { alignPanes(); return alignState; },
     paneRange: function (id) {
       var out = null;
       oscApis.forEach(function (a) { var el = null; try { el = a.chartElement(); } catch (e) {} var p = el && el.closest && el.closest("#oscwrap .osc[data-oid]");

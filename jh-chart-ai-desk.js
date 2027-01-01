@@ -177,7 +177,7 @@
     if (root.JHSpx) return;
     if (document.querySelector('script[src*="jh-chart-spx.js"]')) return;
     var s = document.createElement("script");
-    s.src = "/jh-chart-spx.js?v=8"; /* bump with each change of jh-chart-spx.js */
+    s.src = "/jh-chart-spx.js?v=9"; /* bump with each change of jh-chart-spx.js */
     s.async = true;
     (document.head || document.documentElement).appendChild(s);
   }
