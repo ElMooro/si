@@ -16,7 +16,14 @@ TOPIC = {k: re.compile(v, re.I) for k, v in TOPIC.items()}
 def videos():
     import boto3, shelf, brain as B
     tok = boto3.client("ssm", region_name="us-east-1").get_parameter(Name="/justhodl/api-admin/token", WithDecryption=True)["Parameter"]["Value"]
-    notes, total, whole = shelf.pages(lambda at: B.ask("%s/owner-api/brain-videos?notes=%s&since=0&uid=%s" % (B.PROXY, at, B.STORE), {"X-JH-Service-Token": tok}, 90))
+    import time
+    def ask(*a):
+        for w in (3, 8, 20, 45, None):
+            try: return B.ask(*a)
+            except Exception:
+                if w is None: raise
+                time.sleep(w)
+    notes, total, whole = shelf.pages(lambda at: ask("%s/owner-api/brain-videos?notes=%s&since=0&uid=%s" % (B.PROXY, at, B.STORE), {"X-JH-Service-Token": tok}, 90))
     V = {}
     for i, n in sorted(notes.items(), key=lambda kv: int((kv[1].get("about") or {}).get("part") or 0)):
         v = V.setdefault(str(n.get("video")), {"about": {k: x for k, x in (n.get("about") or {}).items() if k != "part"}, "keys": sorted(n), "checked": True, "created": n.get("created"), "text": []})
@@ -31,4 +38,10 @@ def survey():
     any_ = next(iter(V.values()))
     return json.dumps({"total": total, "whole": whole, "n": len(V), "keys": any_["keys"], "about": sorted(any_["about"]), "rows": rows})
 if __name__ == "__main__":
-    print("SEALED"); print(SR.seal(survey(), CERT)); print("END")
+    try:
+        out = {"survey": survey}[sys.argv[1]]()
+    except Exception as ex:
+        tb = ex.__traceback__; at = []
+        while tb: at.append("%s:%d" % (os.path.basename(tb.tb_frame.f_code.co_filename), tb.tb_lineno)); tb = tb.tb_next
+        print("FAILED", type(ex).__name__, " < ".join(at[::-1][:5])); raise SystemExit(1)
+    print(SR.seal(out, CERT))
