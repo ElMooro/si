@@ -35,14 +35,12 @@ def main():
         have = {v for x in L.ask(L.R + "?lists=1", tok).get("lists", []) for v in [x["id"]]}
         good = 0
         for x in lists:
-            a = L.put({"addlist": x["id"], "title": x["title"]}, tok)
-            p = L.put({"page": {"id": x["id"], "title": x["title"], "items": x["items"]}}, tok)
-            good += p.get("kept") == len(x["items"]) and "lists" in a
+            if x["id"] in have:                                                                 # it was tried while it was private: fresh again
+                L.put({"droplist": x["id"]}, tok)
+            good += "lists" in L.put({"addlist": x["id"], "title": x["title"]}, tok)
         doc = L.ask(L.R + "?lists=1", tok)
         new = [x for x in doc["lists"] if x["id"] in {y["id"] for y in lists}]
-        ids = {v[0] for x in lists for v in x["items"]}
         rep.log("playlists sent %d, put on the list %d, on it before %d, ticked %d" % (len(lists), good, sum(x["id"] in have for x in lists), sum(bool(x["on"]) for x in new)))
-        rep.log("videos in them %d, each counted once %d, rows saved already %d, rows waiting %d" % (sum(len(x["items"]) for x in lists), len(ids), sum(x["done"] for x in new), sum(x["left"] for x in new)))
         if good == len(lists):
             ssm.delete_parameter(Name=NAME)
             rep.log("the key is gone again")
