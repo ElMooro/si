@@ -271,13 +271,15 @@ class VideoQueue {
   async call(method, body, query = '') {
     const now = Date.now() / 1000, own = () => (this.own && this.own.expires_at > now + 60 ? this.own.access_token : '');
     const ask = (token) => this.exec(`(${api.toString()})(${JSON.stringify(method)},${JSON.stringify(body === undefined ? null : body)},${JSON.stringify(token)},${JSON.stringify(query)})`); this.beat = Date.now();
-    // A page that never answers must not stop the lists for good, nor lose what was just read: this process then asks by itself, past the pages
-    // (his laptop, 2027-01-01: the app was slow, and from 7:49 PM on the reader read and nothing of it arrived).
+    // This process asks by itself, past the pages: a page that hangs or is still opening must not stop the lists, nor lose what was just read
+    // (his laptop, 2027-01-01: from 7:49 PM on the reader read and nothing of it arrived, and after a restart it did not get the list). The
+    // chart's page is asked when that does not work.
     const straight = async () => { if (!this.direct) return null; if (!own()) this.own = await this.session().catch(() => null); const r = own() ? await within(this.direct(method, body, own(), query), 45000).catch(() => null) : null; this.beat = Date.now(); return r; };
-    const r = await within(ask(own()), this.direct ? 20000 : 45000).catch(() => null);
-    if (!r) return straight(); if (r.ok || (r.status !== 0 && r.status !== 401)) return r;
+    const fine = (x) => x && (x.ok || (x.status !== 0 && x.status !== 401 && x.status < 500)), d = await straight(); if (fine(d)) return d; if (d && d.status === 401) this.own = null;
+    const r = await within(ask(own()), 45000).catch(() => null);
+    if (!r) return d; if (r.ok || (r.status !== 0 && r.status !== 401)) return r;
     this.own = await this.session();
-    return own() ? (await within(ask(own()), 45000).catch(() => null)) || straight() : r;
+    return own() ? within(ask(own()), 45000).catch(() => null) : r;
   }
   // the list as his devices ask for it: the store then knows this computer is awake, and gives two of them different videos
   mine() { return this.call('GET', undefined, `?app=${this.pc}&kind=laptop&en=1&v=${encodeURIComponent(this.version)}${this.did || this.last ? '&did=' + encodeURIComponent(this.did || `read ${Math.round(this.last.ms / 1e4) * 10}s of ${this.last.many}`) : ''}`); }
@@ -372,7 +374,7 @@ async function api(method, body, own, query) {
   if (!t) try { if (window.JustHodlAuth && JustHodlAuth.getAccessToken) t = await JustHodlAuth.getAccessToken(); } catch (e) { t = ''; }
   if (!t) for (const k of Object.keys(localStorage)) if (/^sb-.*-auth-token$/.test(k)) { try { const v = JSON.parse(localStorage.getItem(k)); if (v && (!v.expires_at || v.expires_at * 1000 > Date.now() + 5000)) t = v.access_token || ''; } catch (e) { /* unreadable */ } }
   if (!t) return { ok: false, status: 0 };
-  const r = await fetch('https://api.justhodl.ai/owner-api/brain-videos' + (query || ''), { method, headers: { Authorization: 'Bearer ' + t, ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}), cache: 'no-store' });
+  const r = await fetch('https://api.justhodl.ai/owner-api/brain-videos' + (query || ''), { signal: AbortSignal.timeout(30000), method, headers: { Authorization: 'Bearer ' + t, ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}), cache: 'no-store' });
   return { ok: r.ok, status: r.status, doc: await r.json().catch(() => null) };
 }
 

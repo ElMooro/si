@@ -95,10 +95,14 @@ test('a list he adds on the phone goes before the rest of the one being read', a
   await a.q.look(); assert.ok(a.read.length < 5, String(a.read.length)); for (let i = 0; i < 40 && a.read.length < 5; i++) await new Promise((r) => setTimeout(r, 50)); assert.ok(a.read.length >= 5, 'it goes on by itself');
 });
 
-test('the chart tab does not answer: what was read is sent past it, and what does not arrive is told', async () => {
-  const { VideoQueue } = require('../src/main/videos'), sent = [], q = new VideoQueue({ videos: {}, log: () => {}, exec: () => null, session: async () => ({ access_token: 'tok', expires_at: Date.now() / 1000 + 3600 }), direct: async (...x) => { sent.push(x); return { ok: true, status: 200, doc: { a: 1 } }; } });
-  assert.deepEqual((await q.call('PUT', { b: 1 })).doc, { a: 1 }); assert.deepEqual(sent, [['PUT', { b: 1 }, 'tok', '']]);
-  const none = new VideoQueue({ videos: {}, log: () => {}, exec: () => null, direct: async () => { throw new Error('no'); } }); assert.equal(await none.call('GET'), null);
+test('the lists are asked for past the pages first, by the chart tab when that fails, and what does not arrive is told', async () => {
+  const { VideoQueue } = require('../src/main/videos'), tok = async () => ({ access_token: 'tok', expires_at: Date.now() / 1000 + 3600 }), sent = [], pages = [];
+  const made = (direct, page, session = tok) => new VideoQueue({ videos: {}, log: () => {}, exec: () => { pages.push(1); return page; }, session, direct });
+  assert.deepEqual((await made(async (...x) => { sent.push(x); return { ok: true, status: 200, doc: { a: 1 } }; }, null).call('PUT', { b: 1 })).doc, { a: 1 }); assert.deepEqual(sent, [['PUT', { b: 1 }, 'tok', '']]); assert.equal(pages.length, 0, 'no page is needed');
+  const page = { ok: true, status: 200, doc: { p: 1 } };
+  for (const bad of [async () => { throw new Error('no'); }, async () => ({ ok: false, status: 503 }), async () => ({ ok: false, status: 401 })]) assert.deepEqual(await made(bad, page).call('GET'), page);
+  assert.deepEqual(await made(async () => assert.fail('no sign-in'), page, async () => null).call('GET'), page); assert.equal((await made(async () => ({ ok: false, status: 409 }), page).call('GET')).status, 409);
+  assert.equal(await made(async () => { throw new Error('no'); }, null).call('GET'), null);
   const a = queue({ look: [{ id: 'PLabcdefghij1', known: [] }] }), call = a.q.call; a.q.call = (m, b, u) => (m === 'PUT' && b.page ? Promise.resolve(null) : call(m, b, u)); await a.q.look(); assert.equal(a.q.lost.id, 'PLabcdefghij1');
   const b = queue(), cb = b.q.call; b.q.call = (m, x, u) => (m === 'PUT' && x.save ? Promise.resolve({ ok: false, status: 503 }) : cb(m, x, u)); await b.q.look(); assert.equal(b.q.did, 'save 503'); assert.equal(b.q.took.size, 0, 'it comes again');
 });
