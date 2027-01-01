@@ -4,7 +4,7 @@
 import VIDEO from 'text:desktop/src/shared/video-reader.js';
 import LISTS from 'text:desktop/src/shared/playlist-reader.js';
 import inPage from 'desk/shared/in-page';
-import { LIST, NAMED, due, lists, names, pace, saveOf, words, work } from 'desk/shared/list-work';
+import { LIST, NAMED, SHELF, due, lists, names, pace, saveOf, words, work } from 'desk/shared/list-work';
 import { get, set, signal } from './store.js';
 import { native } from './native.js';
 import { token } from './auth.js';
@@ -39,6 +39,7 @@ async function page(path, known = [], early = null) {
 const videos = {
   room: () => 'phone', state: () => [], busy: () => !!at.value,
   find: (name) => inTurn(async () => {
+    if (SHELF.test(name)) return page(name.split('/').map(encodeURIComponent).join('/').replace(/^%40/, '@') + '?hl=en');
     const ask = (sp) => page('results?search_query=' + encodeURIComponent(name.slice(0, 100)) + '&sp=' + sp + '&hl=en'), a = await ask('EgIQAg%3D%3D'); if (a.stage !== 'found') return a;
     const b = await ask('EgIQAw%3D%3D'); return { stage: 'found', matches: [...a.matches.filter((m) => /^UC/.test(m.id)).slice(0, 6), ...(b.matches || []).filter((m) => /^PL/.test(m.id)).slice(0, 6)] };
   }),
@@ -84,13 +85,13 @@ export async function start() {
   const away = !!window.__behind, till = Date.now() + STAY; if (!away) plan();
   if (!(await able())) return; const b = get('tubeBegan'); if (b && !at.value) { set('tubeDid', b.what + ' closed'); set('tubeCut', { what: b.what, id: b.id }); set('tubeBegan', undefined); }
   const mine = ++turn, info = await native('info').catch(() => ({}));
-  const job = { videos, early: true, took: new Set(), log: () => {}, call: async (m, body, query) => { const r = await ask(m, query, body); return { ok: r.status === 200, status: r.status, doc: r.doc }; },
+  const job = { videos, pc: me(), early: true, took: new Set(), log: () => {}, call: async (m, body, query) => { const r = await ask(m, query, body); return { ok: r.status === 200, status: r.status, doc: r.doc }; },
     mine: () => (away && Date.now() > till ? null : job.call('GET', undefined, `?app=${me()}&kind=phone&en=1&v=${encodeURIComponent(info.version || '')}&did=${encodeURIComponent(get('tubeDid', '') || (away ? 'behind' : ''))}`)),
     // how fast is kept over a closed app: up to five in a row after a pause, and no faster by opening it again and again
     rest: async () => { const p = pace(get('tubePace'), Date.now(), job.every), till = Date.now() + p.wait; while (mine === turn && !document.hidden && Date.now() < till) await sleep(Math.min(2000, Math.max(50, till - Date.now()))); if (mine === turn && !document.hidden) set('tubePace', p.keep); } };
   const missed = new Set();
   while (mine === turn) {
-    let soon = false, again = 10 * MIN;
+    let soon = false, again = 10 * MIN; wanted = job.again = false;
     try {
       if (!document.hidden && settings().on) {
         q({ do: 'awake', on: settings().awake }).catch(() => {});
@@ -115,9 +116,10 @@ export async function start() {
     } catch (e) { console.warn('videos: ' + (e && e.message)); }
     // out of sight: the next few minutes at once while there is work, else later
     if (away && (!soon || Date.now() > till) && !get('tubeStay')) { await native('behind', { again: soon ? 20000 : again }).catch(() => {}); return; }
+    if (wanted || job.again) soon = true;                                                       // added while it was at work
     // the next look: right on while there is work, else every few minutes, and as soon as he comes back or adds something
     await new Promise((ok) => { const t = setTimeout(end, soon ? 5000 : 3 * MIN); function end() { clearTimeout(t); document.removeEventListener('visibilitychange', back); poke = null; ok(); } function back() { if (!document.hidden) setTimeout(end, 1500); } document.addEventListener('visibilitychange', back); poke = end; });
   }
 }
-let poke = null;
-export const look = () => { if (poke) poke(); };
+let poke = null, wanted = false;
+export const look = () => { if (poke) poke(); else wanted = true; };

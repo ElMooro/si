@@ -874,7 +874,7 @@ function wireVideos() {
   ipcMain.handle('page:videos', (e) => (fromSitePage(e) ? videos.state() : null));
   ipcMain.handle('page:youtube', (e) => { if (!fromSitePage(e)) return null; const wc = e.sender; return youtube.connect((text) => { if (!wc.isDestroyed()) wc.send('page:youtube:at', text); }); });
   ipcMain.handle('page:videos:find', (e, q) => (fromSitePage(e) && String(q || '').trim().length > 1 ? videos.find(String(q).trim()) : null));
-  ipcMain.on('page:videos:look', (e) => { if (fromSitePage(e)) videoQueue.look(); });              // a playlist was just ticked
+  ipcMain.on('page:videos:look', (e) => { if (fromSitePage(e)) videoQueue.look(true); });              // a playlist was just ticked
 }
 
 // ---------- the coding AI's practice on this computer (coding.js); its switch is on the My AI model page and in the app's menu ----------

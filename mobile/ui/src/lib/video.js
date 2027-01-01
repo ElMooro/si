@@ -50,7 +50,9 @@ export function listIdOf(text) {
   } catch (e) { return ''; }
 }
 // a video opened out of a playlist: the video is taken, and the playlist it stands in is offered
-export function aroundOf(text) { const m = /[?&]list=((?:PL|FL|OL)[A-Za-z0-9_-]{10,60})(?=&|#|\s|$)/.exec(String(text || '')); return m && !listIdOf(text) ? m[1] : ''; }
+export function aroundOf(text) { const m = /[?&]list=((?:PL|FL|OL)[A-Za-z0-9_-]{11,60})(?=&|#|\s|$)/.exec(String(text || '')); return m && !listIdOf(text) ? m[1] : ''; }
+// the page with all playlists of a channel: each of them can be taken, or all at once
+export const shelfOf = (text) => { const m = /youtube\.com\/(@[^\s/?#&<>"]{2,60}|channel\/UC[A-Za-z0-9_-]{22}|(?:c|user)\/[^\s/?#&<>"]{1,60})\/playlists\b/i.exec(String(text || '')); if (!m) return ''; try { return decodeURIComponent(m[1]) + '/playlists'; } catch (e) { return ''; } };
 // words that are no address: the name of a channel or a playlist, to be looked up
 export const nameOf = (text) => { const t = String(text || '').replace(/\s+/g, ' ').trim(); return t.length < 2 || t.length > 100 || /:\/\/|youtu\.?be|^www\.|\.[a-z]{2,}\//i.test(t) && !/\s/.test(t) ? '' : t; };
 export function listLine(l) {
@@ -62,7 +64,7 @@ export function listLine(l) {
   if (!l.on && l.left && l.done) a.push('stopped with ' + l.left.toLocaleString('en-US') + ' left');
   if (l.on && l.kept && !l.left) a.push('all done');
   if (l.failed) a.push(l.failed.toLocaleString('en-US') + ' can’t be read');
-  return a.join(' · ') + (l.why && !l.kept ? '. ' + l.why : '');
+  return a.join(' · ');
 }
 // a single link that waits: why, and when it is tried again (0: not again)
 export function waits(q, now, next) {
@@ -71,12 +73,32 @@ export function waits(q, now, next) {
 }
 // how long the ticked ones take: as fast as his devices go now (the store says so: every), with a little for what goes wrong; and which of his devices is at it
 export function toGo(d, now) {
-    const left = d.lists.filter((l) => l.on).reduce((n, l) => n + (l.left || 0), 0), by = d.seen || {}, on = Object.keys(by).filter((k) => now - by[k].at < 10 * 60000), when = (t) => new Date(t).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' Central';
-    if (!left) return !d.lists.some((l) => l.on && !l.kept && !l.tried) ? '' : on.length ? `Your ${on[0]} reads the list now. That can take a few minutes for a big channel.` : by.phone ? `${/^\w+ net/.test(by.phone.did || '') ? 'Your phone could not reach YouTube' : /^wifi/.test(by.phone.did || '') ? 'Your phone waits for Wi-Fi' : /^behind/.test(by.phone.did || '') ? 'Your phone was at it on the charger' : /^\w/.test(by.phone.did || '') ? 'Your phone began, but JustHodl was closed before it was done' : 'JustHodl was last open on your phone'}, ${when(by.phone.at)}. Leave it open on the screen for about two minutes, or open the newest version on your computer.` : 'The list is read as soon as JustHodl 2.0.49 or newer is open on your phone, or the newest one on your computer.';
+    const left = d.lists.filter((l) => l.on).reduce((n, l) => n + (l.left || 0), 0), by = d.seen || {};
+    if (!left) return '';
     if (d.pause > now) return `YouTube asked for a break. JustHodl goes on by itself in ${Math.max(1, Math.round((d.pause - now) / 3600000))} h.`;
-    const h = Math.ceil(left / (d.every > 0 ? 3.3e6 / d.every : 35)), last = [['laptop', by.laptop], ['phone', by.phone]].filter((x) => x[1]).sort((a, b) => b[1].at - a[1].at)[0];
-    return `${left.toLocaleString('en-US')} ${left === 1 ? 'video' : 'videos'} to go, about ${h === 1 ? 'an hour' : h < 48 ? h + ' hours' : Math.ceil(h / 24) + ' days'} with JustHodl open on your ${by.phone ? 'computer or phone' : 'computer'}. Untick one to stop it.` +
-      (!last ? '' : now - last[1].at < 10 * 60000 ? (/^wifi/.test(last[1].did || '') ? ' Your phone waits for Wi-Fi.' : ` Your ${last[0]} is at it now.`) : ` Nothing moves right now: it was last open on your ${last[0]} ${when(last[1].at)}. It goes on where it stopped as soon as you open it.`);
+    const h = Math.ceil(left / (d.every > 0 ? 3.3e6 / d.every : 35));
+    return `${left.toLocaleString('en-US')} ${left === 1 ? 'video' : 'videos'} to go, about ${h === 1 ? 'an hour' : h < 48 ? h + ' hours' : Math.ceil(h / 24) + ' days'} with JustHodl open on your ${by.phone ? 'computer or phone' : 'computer'}. Untick one to stop it.`;
+}
+// a link to a list that can never be read, and what to do about it; '' for every other text
+export function odd(text) {
+    const m = /youtu\.?be\S*?[?&]list=([A-Za-z0-9_-]+)/i.exec(String(text || '')), l = m ? m[1] : '', alone = /\/playlist\?/i.test(String(text || ''));
+    if (/youtube\.com\/feed\/(?:playlists|library|you)/i.test(String(text || ''))) return 'This page is private: YouTube shows it only to you. Set the playlists you want to Public or Unlisted, then paste each one’s link, or the Playlists page of your own channel (youtube.com/@yourname/playlists) to take them all at once.'; if (!l) return '';
+    if (/^(?:PL|UU|FL|OL)/.test(l) && l.length < 13) return 'This link is cut short. On YouTube press Share, then Copy link, and paste it again.';
+    if (!alone) return ''; if (/^(?:WL|LL)$/.test(l)) return 'YouTube shows this list only to you. Put its videos in a playlist of your own, set it to Unlisted, and paste that link.';
+    return /^RD/.test(l) ? 'This is a mix YouTube makes up as you watch, not a playlist. Paste the link of a playlist or a channel.' : '';
+}
+// where one of his lists stands right now, in a sentence, and whether it waits for him -> [words, needs him]
+export function stand(l, d, now) {
+    const by = d.seen || {}, when = (t) => new Date(t).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' Central', last = [['laptop', by.laptop], ['phone', by.phone]].filter((x) => x[1]).sort((a, b) => b[1].at - a[1].at)[0], up = last && now - last[1].at < 10 * 60000, did = (last && last[1].did) || '';
+    if (!l.on) return ['', false];
+    const shut = !last ? 'Waits for you: open JustHodl on your computer or phone.' : last[0] === 'phone' && /^\w+ net/.test(did) ? `Waits for you: your phone could not reach YouTube, ${when(last[1].at)}. Open JustHodl there again or on your computer.` : `Waits for you: JustHodl is closed or your ${last[0]} sleeps, last open ${when(last[1].at)}. It goes on by itself as soon as you open it.`;
+    if (!l.kept) {
+      if (l.why) return l.next ? [`${l.why} It is tried again by itself ${l.next <= now ? 'now' : 'at ' + when(l.next)}.`, false] : [`${l.why} It is not tried again by itself.`, true];
+      return l.kept === 0 ? ['', false] : up ? [`Your ${last[0]} reads the list now. Its name and number of videos show here in a moment.`, false] : [shut, true];
+    }
+    if (!l.left || d.pause > now) return ['', false]; if (!up) return [shut, true]; if (last[0] === 'phone' && /^wifi/.test(did)) return ['Waits for you: your phone saves lists on Wi-Fi only.', true];
+    if ((l.reading || []).length) return [`Reading now: ${l.reading.map((t) => '“' + t + '”').join(', ')}.`, false];
+    const m = Math.round((now - Math.max((l.last && l.last.at) || 0, l.at || 0)) / 60000); return m > 25 ? [`Nothing was saved for ${m < 120 ? m + ' minutes' : Math.round(m / 60) + ' hours'}. JustHodl looks again every few minutes by itself.`, false] : ['The next video opens in a moment.', false];
 }
 // what did not work, in a few words: "7 tried, again later: It came in another language."
 export function trouble(l) {
@@ -87,7 +109,7 @@ export function trouble(l) {
 }
 // the newest one that is in, so that he sees it move
 export function newest(l, now) { const m = l.last ? Math.round((now - l.last.at) / 60000) : 0; return !l.last ? '' : `Last saved ${m < 2 ? 'just now' : m < 60 ? m + ' minutes ago' : m < 120 ? 'an hour ago' : m < 2880 ? Math.round(m / 60) + ' hours ago' : Math.round(m / 1440) + ' days ago'}: “${l.last.title}”${l.day ? `. ${l.day} in the last 24 hours` : ''}`; }
-export const SAYS = { done: 'In your brain', waiting: 'Waiting', later: 'Tried, again later', listen: 'No captions: listened to at the end', failed: 'Can’t be read', gone: 'Private or deleted on YouTube' };
+export const SAYS = { reading: 'Reading now', done: 'In your brain', waiting: 'Waiting', later: 'Tried, again later', listen: 'No captions: listened to at the end', failed: 'Can’t be read', gone: 'Private or deleted on YouTube' };
 // Google's own page is a dead end when his address is not on the list of testers: nothing comes back to the app, so it says this after a press
 export const BLOCKED = 'Did Google say access is blocked? Your own Google project only lets in the Gmail addresses on its list of test users. Add yours there once, then press Connect YouTube again.';
 export const TESTERS = 'https://console.cloud.google.com/auth/audience?project=grok-458714';

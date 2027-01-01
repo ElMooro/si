@@ -11,7 +11,7 @@ const fs = require('fs');
 const { Readable } = require('stream');
 const { ModelFiles } = require('./modelfiles');
 const Check = require('../shared/transcript-check.js');
-const { ID, LIST, NAMED, due, saveOf, words, pace, work, names, lists } = require('../shared/list-work.js');
+const { ID, LIST, NAMED, SHELF, due, saveOf, words, pace, work, names, lists } = require('../shared/list-work.js');
 const inPage = require('../shared/in-page.js');
 
 const YT = /(^|\.)(youtube\.com|youtube-nocookie\.com|ytimg\.com|googlevideo\.com|google\.com|gstatic\.com|ggpht\.com|googleapis\.com|doubleclick\.net)$/;
@@ -54,6 +54,10 @@ class Videos {
     if (!opt.beside) this.chain = job.promise.then(() => {});
     return job.promise;
   }
+  // what listens to a video that is saved already makes room for what he waits for
+  rush() { for (const j of this.jobs.values()) if (j.ear && !j.over) j.stopped = true; }
+  // everything at once, when something hangs that never comes back: the next look begins with empty hands
+  afresh() { for (const j of this.jobs.values()) j.stopped = true; for (const w of this.wins) if (!w.isDestroyed()) w.destroy(); this.wins.clear(); this.jobs.clear(); this.chain = Promise.resolve(); this.writing = null; this.claimed = false; this.weigh(); }
   stop(id) { const j = this.jobs.get(id) || this.jobs.get(id + '/ear'); if (j && !j.over) j.stopped = true; }
   state() { return [...this.jobs.values()].map((j) => ({ ...j.at, checking: j.ear, low: j.low, over: !!j.over, stage: j.over ? j.result.stage : j.at.stage })); }
   dispose() { for (const j of this.jobs.values()) j.stopped = true; for (const w of this.wins) if (!w.isDestroyed()) w.destroy(); this.wins.clear(); }
@@ -86,7 +90,7 @@ class Videos {
     return (this.ytSes = s);
   }
   stand(rq) {
-    const u = new URL(rq.url), f = u.pathname === '/watch' ? 'watch.html' : u.pathname === '/playlist' ? 'playlist.html' : u.pathname === '/results' ? 'results.html' : /^\/@/.test(u.pathname) ? 'channel.html' : path.basename(u.pathname) === 'timedtext' ? 'timedtext.json' : path.basename(u.pathname);
+    const u = new URL(rq.url), f = u.pathname === '/watch' ? 'watch.html' : u.pathname === '/playlist' ? 'playlist.html' : u.pathname === '/results' ? 'results.html' : /\/playlists$/.test(u.pathname) ? 'playlists.html' : /^\/@/.test(u.pathname) ? 'channel.html' : path.basename(u.pathname) === 'timedtext' ? 'timedtext.json' : path.basename(u.pathname);
     try { return new Response(fs.readFileSync(path.join(this.standIn, f)), { headers: { 'content-type': f.endsWith('.html') ? 'text/html' : f.endsWith('.wav') ? 'audio/wav' : 'application/json' } }); } catch (e) { return new Response('', { status: 404 }); }
   }
   // the writing page: its files come from the app, the speech model from this computer's disk (modelfiles.js), and nothing else is reachable
@@ -130,6 +134,7 @@ class Videos {
   // the channels and playlists with a name, as YouTube's own search shows them, for him to pick from
   find(q) {
     return this.turn(async () => {
+      if (SHELF.test(q)) return this.page(q.split('/').map(encodeURIComponent).join('/').replace(/^%40/, '@') + '?hl=en');
       const at = (sp) => this.page('results?search_query=' + encodeURIComponent(String(q).slice(0, 100)) + '&sp=' + sp + '&hl=en'), a = await at('EgIQAg%3D%3D'); if (a.stage !== 'found') return a;
       const b = await at('EgIQAw%3D%3D'); return { stage: 'found', matches: [...a.matches.filter((m) => /^UC/.test(m.id)).slice(0, 6), ...(b.matches || []).filter((m) => /^PL/.test(m.id)).slice(0, 6)] };
     }, (r) => `name looked up: ${r.kind || (r.matches || []).length}`);
@@ -147,7 +152,7 @@ class Videos {
       w.loadURL('https://www.youtube.com/' + at).catch(() => {});
       // a channel of thousands takes as long as it takes; only a list that stands still is given up
       while (Date.now() - grew < 90000 && Date.now() - start < 3600000) {
-        await sleep(this.standIn ? 200 : 1200);
+        await sleep(this.standIn ? 200 : 1200); this.beat = Date.now();
         if (failed) return { stage: 'refused', kind: 'net', why: 'This computer could not reach YouTube (' + failed + ').' };
         const raw = await js(inPage({ when: `/(^|\\.)youtube\\.com$/.test(location.hostname)&&document.body&&document.readyState!=='loading'`, name: '__jhList', script: this.lister, each: `${this.standIn ? 'window.__jhListQuick=800;' : ''}window.__jhListKnown=${JSON.stringify(known)};` })).catch(() => '');
         const r = raw ? JSON.parse(raw) : null, there = r && r.stage !== 'fault'; if (there && r.stage !== 'reading') return r;
@@ -173,7 +178,7 @@ class Videos {
       const start = Date.now();
       let begun = false;
       for (;;) {
-        await sleep(this.standIn ? 200 : 700);
+        await sleep(this.standIn ? 200 : 700); this.beat = Date.now();
         // the laptop was shut meanwhile: that time doesn't count, and a video that stays still after it is taken again later, not held against the video
         if (Date.now() - tick > SLEPT) { slept = true; since = Date.now(); this.log('the computer slept while a video played'); } tick = Date.now();
         if (job.stopped) return over({ stage: 'refused', kind: 'stopped', why: 'Stopped.' });
@@ -225,7 +230,7 @@ class Videos {
   async finish(job, writer, last, say) {
     await writer.call('end');
     for (let seen = '', since = Date.now(), tick = Date.now(); ;) {
-      if (Date.now() - tick > SLEPT) since = Date.now(); tick = Date.now();
+      if (Date.now() - tick > SLEPT) since = Date.now(); tick = this.beat = Date.now();
       if (job.stopped) return { stage: 'refused', kind: 'stopped', why: 'Stopped.' };
       const wr = await writer.look();
       if (wr.stage === 'failed') return { stage: 'refused', kind: 'writer', why: 'The free speech model stopped on this computer: ' + wr.why };
@@ -242,6 +247,9 @@ class Videos {
   }
 }
 
+const HANGS = 12 * 60 * 1000;
+// what he waits for: links, names, lists not read yet, and how many videos of his lists
+const waiting = (d) => { const n = (d && d.next) || {}; return { n: n.pause ? 0 : n.n || 0, ids: new Set([...due(d && d.queue).map((q) => q.id), ...(n.pause ? [] : [...(n.look || []).map((l) => l.id), ...(n.find || [])])]) }; };
 const within = (p, ms) => new Promise((ok, no) => { const t = setTimeout(() => no(new Error('no answer')), ms); Promise.resolve(p).then((r) => { clearTimeout(t); ok(r); }, (e) => { clearTimeout(t); no(e); }); });
 function keep(k, r) { if (r.segs) { k.segs.push(...r.segs); k.second.push(...(r.second || [])); k.by = k.by === 'whisper' ? k.by : r.by || k.by; k.lang = k.lang || r.lang || ''; if (r.translated) k.translated = r.translated; k.note = k.note || r.note || ''; } return k; }
 
@@ -249,11 +257,18 @@ function keep(k, r) { if (r.segs) { k.segs.push(...r.segs); k.second.push(...(r.
 // which is where the owner's sign-in lives. exec(js) runs in such a page.
 class VideoQueue {
   constructor({ videos, exec, log, session = async () => null, everyMs = 5 * 60 * 1000, freeGb = () => 99, away = () => false, diskGb = () => 99, settleMs = 8000, restMs = 90 * 1000, awake = () => {}, version = '' }) { this.awake = awake; this.paced = null; this.sinceEar = 0; this.restMs = restMs; this.version = version; this.took = new Set(); Object.assign(this, { videos, exec, log, session, everyMs, freeGb, away, diskGb, settleMs }); this.busy = false; this.own = null; this.pc = require('crypto').randomBytes(4).toString('hex'); this.told = ''; this.toldAt = 0; }
-  start() { this.first = setTimeout(() => this.look(), 25 * 1000); this.timer = setInterval(() => this.look(), this.everyMs); }
-  stop() { clearTimeout(this.first); clearInterval(this.timer); }
+  start() { this.first = setTimeout(() => this.look(), 25 * 1000); this.timer = setInterval(() => this.look(), this.everyMs); this.guard = setInterval(() => this.still(), 60 * 1000); }
+  stop() { clearTimeout(this.first); clearInterval(this.timer); clearInterval(this.guard); }
+  // Nothing gave a sign for twelve minutes while there was work: it hangs, and is begun again by itself. Asked twice, a minute apart, because a laptop that
+  // just woke up has not given one yet either.
+  still(now = Date.now()) {
+    const quiet = this.busy && now - Math.max(this.beat || 0, this.videos.beat || 0) > HANGS; if (!quiet) { this.quiet = 0; return false; }
+    if (!this.quiet) { this.quiet = 1; return false; }
+    this.quiet = 0; this.log('the video list hung and is begun again'); this.turn = (this.turn || 0) + 1; this.busy = false; this.again = false; this.did = 'restarted'; this.beat = now; if (this.videos.afresh) this.videos.afresh(); this.look(); return true;
+  }
   async call(method, body, query = '') {
     const now = Date.now() / 1000, own = () => (this.own && this.own.expires_at > now + 60 ? this.own.access_token : '');
-    const ask = (token) => this.exec(`(${api.toString()})(${JSON.stringify(method)},${JSON.stringify(body === undefined ? null : body)},${JSON.stringify(token)},${JSON.stringify(query)})`);
+    const ask = (token) => this.exec(`(${api.toString()})(${JSON.stringify(method)},${JSON.stringify(body === undefined ? null : body)},${JSON.stringify(token)},${JSON.stringify(query)})`); this.beat = Date.now();
     const r = await within(ask(own()), 45000).catch(() => null);                                // a page that never answers must not stop the lists for good
     if (!r || r.ok || (r.status !== 0 && r.status !== 401)) return r;
     this.own = await this.session();
@@ -261,8 +276,9 @@ class VideoQueue {
   }
   // the list as his devices ask for it: the store then knows this computer is awake, and gives two of them different videos
   mine() { return this.call('GET', undefined, `?app=${this.pc}&kind=laptop&en=1&v=${encodeURIComponent(this.version)}${this.did || this.last ? '&did=' + encodeURIComponent(this.did || `read ${Math.round(this.last.ms / 1e4) * 10}s of ${this.last.many}`) : ''}`); }
-  async look() {
-    if (this.busy) { this.again = true; return 0; } this.busy = true; clearTimeout(this.on); let n = 0, more = false;
+  // now: he just added something and waits for it, so a video that is only being checked is put off
+  async look(now = false) {
+    if (this.busy) { this.again = true; if (now && this.videos.rush) this.videos.rush(); return 0; } this.busy = true; this.beat = Date.now(); const turn = this.turn; clearTimeout(this.on); let n = 0, more = false;
     try {
       const r = await this.mine();
       if (r && r.ok) this.videos.better = r.doc.better === true;
@@ -281,6 +297,7 @@ class VideoQueue {
       if (doc && (!m || this.sinceEar >= 15)) { this.sinceEar = 0; await this.checks(doc, !!m); } else if (doc) await this.checks(doc, true, false);
       more = m > 0;
     } catch (e) { this.log(`video list ${e && e.message}`); }
+    if (turn !== this.turn) return n;                                                           // it hung, and another one took over
     this.busy = false; if (this.again) { this.again = false; setTimeout(() => this.look(), 500); } else if (more && this.restMs) this.on = setTimeout(() => this.look(), 5000); return n;
   }
   // Is it written down right? First what needs no listening (does the text reach over the whole video, terms with a known spelling),
@@ -303,12 +320,17 @@ class VideoQueue {
     try {
       for (let i = 0; i < 5 && this.freeGb() < (this.away() ? AWAY_GB : FREE_GB); i++) await sleep(this.settleMs);
       if (this.freeGb() < (this.away() ? AWAY_GB : FREE_GB)) { this.log(`video check waits: ${this.freeGb().toFixed(1)} GB of memory free`); return await wait('memory'); }
-      await this.hear(v);
+      await this.hear(v, doc);
     } finally { this.videos.claim(false); }
   }
   // where the work stands, for the Brain page and the phone: when it changes, and every few minutes
   async tell(x) { const k = x.stage + (x.why || ''); if (k === this.told && Date.now() - this.toldAt < 170000) return; this.told = k; this.toldAt = Date.now(); await this.call('PUT', { at: { ...x, pc: this.pc } }); }
-  async hear(v) {
+  async hear(v, doc) {
+    // it takes as long as the video: every two minutes the list is asked whether he added something meanwhile, on the phone for instance
+    const had = waiting(doc), t = setInterval(async () => { const r = await this.mine().catch(() => null), w = r && r.ok ? waiting(r.doc) : null; if (w && (w.n > had.n || [...w.ids].some((x) => !had.ids.has(x)))) { this.again = true; this.videos.rush(); } }, this.askMs || 120 * 1000);
+    try { return await this.ear(v); } finally { clearInterval(t); }
+  }
+  async ear(v) {
     const d = await this.call('GET', undefined, '?id=' + v.id); if (!d || !d.ok) return;
     const ear = await this.videos.read(v.id, { listen: 'only' }, (s) => { if (['listening', 'writing', 'held', 'advert'].includes(s.stage)) this.tell({ id: v.id, stage: s.stage === 'held' ? 'waiting' : 'listening', why: s.why, heard: s.heard, length: s.length }).catch(() => {}); });
     if (ear.kind === 'stopped' || ear.kind === 'net') return this.tell({ id: v.id, stage: 'waiting', why: ear.kind === 'net' ? 'net' : 'turn' });                                   // he asked for another video, or the line is down: again at the next look

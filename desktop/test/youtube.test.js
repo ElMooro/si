@@ -27,7 +27,7 @@ const id = (n) => 'v' + String(n).padStart(10, '0');
 const queue = (o = {}) => {
   const put = [], read = [], gone = new Set(), V = { better: false, claim() {}, room: () => o.room || '', state: () => [], find: async () => o.find, list: async (x, known) => { read.push(['list', x, known]); return o.list || { stage: 'done', title: 'T', items: [[id(1), 'a', 'b', 5]] }; }, read: async (x, q) => { read.push([x, q.listen]); const k = (o.kinds || {})[x]; return k ? { stage: 'refused', kind: k, why: k } : { stage: 'done', meta: { id: x, title: 't' }, segs: [[0, 1, 'x']], lang: 'en' }; } };
   const q = new VideoQueue({ videos: V, log: () => {}, exec: () => null, restMs: 0, freeGb: () => .5, version: '9' }); let asked = 0;
-  q.call = async (m, b, query) => { if (m === 'PUT') { put.push(b); if (b.save) gone.add(b.save.id); if (b.failed) gone.add(b.failed); return { ok: true, status: 200 }; } assert.match(query, /^\?app=[a-z0-9]{8}&kind=laptop&en=1&v=9(&did=(list|video|read)%20\w+(%20of%20\d)?)?$/); asked++; if (o.off && read.length >= o.off) return { ok: true, doc: { queue: [], videos: [], next: null } }; const items = Array.from({ length: 9 }, (_, i) => ({ id: id(i), listen: o.listen === i })).filter((x) => !gone.has(x.id)); return { ok: true, doc: { queue: [], videos: [], next: { n: items.length, items, read: o.read || [], ...(o.look && asked === 1 ? { look: o.look } : {}), ...(o.find && asked === 1 ? { find: ['fed guy'] } : {}), pause: o.pause || 0 } } }; };
+  q.call = async (m, b, query) => { if (m === 'PUT') { if (b.reading) return { ok: true, status: 200 }; put.push(b); if (b.save) gone.add(b.save.id); if (b.failed) gone.add(b.failed); return { ok: true, status: 200 }; } assert.match(query, /^\?app=[a-z0-9]{8}&kind=laptop&en=1&v=9(&did=(list|video|read)%20\w+(%20of%20\d)?)?$/); asked++; if (o.off && read.length >= o.off) return { ok: true, doc: { queue: [], videos: [], next: null } }; const items = Array.from({ length: 9 }, (_, i) => ({ id: id(i), listen: o.listen === i })).filter((x) => !gone.has(x.id)); return { ok: true, doc: { queue: [], videos: [], next: { n: items.length, items, read: o.read || [], ...(o.look && asked === 1 ? { look: o.look } : {}), ...(o.find && asked === 1 ? { find: ['fed guy'] } : {}), pause: o.pause || 0 } } }; };
   return { q, put, read };
 };
 test('five at a look, saved as a playlist\'s; a break is a break; a robot question or two that do not open stop it for hours', async () => {
@@ -56,8 +56,8 @@ test('a page that never answers does not stop the lists for good, and the laptop
 });
 test('a list he stops in the middle stops before the next video', async () => { const a = queue({ off: 2 }); await a.q.look(); assert.equal(a.read.length, 2); });
 test('a list\'s own page is read first, down to what he has; a shut one says why', async () => {
-  const a = queue({ read: ['PLabcdefghij123'] }); await a.q.look(); assert.deepEqual(a.put[0], { page: { id: 'PLabcdefghij123', title: 'T', items: [[id(1), 'a', 'b', 5]] } });
-  const b = queue({ look: [{ id: 'PLabcdefghij123', known: [] }], list: { stage: 'refused', kind: 'shut', why: 'shut' } }); await b.q.look(); assert.deepEqual(b.put[0], { page: { id: 'PLabcdefghij123', why: 'shut' } });
+  const a = queue({ read: ['PLabcdefghij123wxyz'] }); await a.q.look(); assert.deepEqual(a.put[0], { page: { id: 'PLabcdefghij123wxyz', title: 'T', items: [[id(1), 'a', 'b', 5]] } });
+  const b = queue({ look: [{ id: 'PLabcdefghij123wxyz', known: [] }], list: { stage: 'refused', kind: 'shut', why: 'shut' } }); await b.q.look(); assert.deepEqual(b.put[0], { page: { id: 'PLabcdefghij123wxyz', why: 'shut', kind: 'shut' } });
   const c = queue({ look: [{ id: '@fedguy', channel: true, known: [] }], list: { stage: 'done', as: 'UU' + 'x'.repeat(22), title: 'Fed Guy', items: [[id(3), 'a', 'z', 5]] } }); await c.q.look(); assert.deepEqual(c.put[0], { page: { id: '@fedguy', as: 'UU' + 'x'.repeat(22), title: 'Fed Guy', items: [[id(3), 'a', '', 5]] } });
   const d = queue({ look: [{ id: 'UU' + 'x'.repeat(22), channel: true, known: [id(1)] }], list: { stage: 'done', title: 'Uploads from Fed Guy', part: true, items: [[id(1), 'a', 'z', 5]] } }); await d.q.look(); assert.deepEqual(d.read[0], ['list', 'UU' + 'x'.repeat(22), [id(1)]]); assert.deepEqual(d.put[0].page, { id: 'UU' + 'x'.repeat(22), items: [[id(1), 'a', '', 5]], part: true });
 });
@@ -80,4 +80,17 @@ test('how many stand open at once goes by the memory that is free, and by whethe
 });
 test('his coding practice goes on beside a list: on his laptop 52 videos came in in 26 minutes with it at work (2026-12-30)', async () => {
   const a = queue(), says = []; a.q.videos.claim = (on) => says.push(on); for (let i = 0; i < 4; i++) await a.q.look(); assert.deepEqual(says, []); assert.ok(a.q.last && a.q.last.many === 1);
+});
+
+// Khalid, 2027-01-01: "it hasnt extracted nor stored anything into my brain yet": a new list waited behind a video of an hour that was only being checked
+test('what he adds goes before a check that is under way, from here at once and from the phone within two minutes; what hangs is begun again', async () => {
+  const a = queue(); let rushed = 0, end; a.q.videos.rush = () => { rushed++; end(); }; a.q.checks = () => new Promise((ok) => { end = ok; }); a.q.call = async () => ({ ok: true, doc: { queue: [], videos: [], next: null } });
+  const going = a.q.look(); await new Promise((r) => setTimeout(r, 5)); await a.q.look(); assert.equal(rushed, 0, 'an ordinary look waits'); await a.q.look(true); assert.equal(rushed, 1); a.q.checks = async () => {}; await going; clearTimeout(a.q.on);
+  const b = queue(); let doc = { queue: [], next: { n: 0, look: [] } }, done; b.q.askMs = 5; b.q.mine = async () => ({ ok: true, doc }); b.q.videos.rush = () => done(); b.q.ear = () => new Promise((ok) => { done = ok; }); let over = false; const p = b.q.hear({ id: id(1) }, doc).then(() => { over = true; });
+  await new Promise((r) => setTimeout(r, 30)); assert.equal(over, false); doc = { queue: [], next: { n: 0, look: [{ id: 'PLabcdefghij1' }] } }; await p; assert.equal(over, true); assert.equal(b.q.again, true);
+  const c = queue(); let fresh = 0; c.q.videos.afresh = () => { fresh++; }; c.q.call = () => new Promise(() => {}); c.q.look(); const now = Date.now(); assert.equal(c.q.still(now + 6e5), false); assert.equal(c.q.still(now + 13 * 6e4), false, 'asked twice'); c.q.call = async () => ({ ok: true, doc: { queue: [], videos: [], next: null } }); assert.equal(c.q.still(now + 14 * 6e4), true); assert.equal(fresh, 1); await new Promise((r) => setTimeout(r, 20)); assert.equal(c.q.busy, false); assert.equal(c.q.did, 'restarted');
+});
+test('a list he adds on the phone goes before the rest of the one being read', async () => {
+  const a = queue(), call = a.q.call; let n = 0; a.q.call = async (...x) => { const r = await call(...x); if (r.doc && r.doc.next && ++n === 3) r.doc.next.look = [{ id: 'PLabcdefghij1', known: [], fresh: true }]; return r; };
+  await a.q.look(); assert.ok(a.read.length < 5, String(a.read.length)); for (let i = 0; i < 40 && a.read.length < 5; i++) await new Promise((r) => setTimeout(r, 50)); assert.ok(a.read.length >= 5, 'it goes on by itself');
 });
