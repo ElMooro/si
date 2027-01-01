@@ -79,8 +79,8 @@
   function over(a,b){ return a.map(function(v,i){ return num(v)&&num(b[i])&&b[i]!==0?v/b[i]:NaN; }); }
   function mean(a,n){ return sma(a,n); }
   var FREE={
-    exchange_netflow:[["FlowInExNtv","FlowOutExNtv"],minus,"coins into less out of exchanges"], exchange_inflow:[["FlowInExNtv"],null,"coins sent to exchanges"], exchange_outflow:[["FlowOutExNtv"],null,"coins taken from exchanges"],
-    exchange_reserve:[["SplyExNtv"],null,"coins held on exchanges"], exchange_supply_ratio:[["SplyExNtv","SplyCur"],over,"share of all coins held on exchanges"], mvrv:[["CapMVRVCur"],null,"market value over what was paid"],
+    exchange_netflow:[["FlowInExNtv","FlowOutExNtv"],minus,"coins into less out of exchanges; a one-day jump is often an exchange moving its own coins"], exchange_inflow:[["FlowInExNtv"],null,"coins sent to exchanges"], exchange_outflow:[["FlowOutExNtv"],null,"coins taken from exchanges; a one-day jump is often an exchange moving its own coins"],
+    exchange_reserve:[["SplyExNtv"],null,"coins held on exchanges; a jump and its return is an exchange changing addresses"], exchange_supply_ratio:[["SplyExNtv","SplyCur"],over,"share of all coins held on exchanges"], mvrv:[["CapMVRVCur"],null,"market value over what was paid"],
     nupl:[["CapMVRVCur"],function(m){ return m.map(function(v){ return v>0?1-1/v:NaN; }); },"unrealized profit as a share of value"], realized_price:[["PriceUSD","CapMVRVCur"],over,"average price paid, in dollars"],
     puell:[["IssTotUSD"],function(a){ return over(a,mean(a,365)); },"miners' new coins in dollars against their year"], stock_to_flow:[["SplyCur","IssTotNtv"],function(a,b){ return over(a,mean(b,30).map(function(v){ return v*365; })); },"all coins over a year of new ones"],
     tx_count:[["TxCnt"],null,"transactions a day"], addresses_active:[["AdrActCnt"],null,"active addresses"], fees_total:[["FeeTotNtv"],null,"fees paid, in coins"], fees_tx_mean:[["FeeTotNtv","TxCnt"],over,"average fee, in coins"],
