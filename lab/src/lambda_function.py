@@ -6,7 +6,7 @@ they form double bottom on weeekly and whn they are below their 250 moving avera
 each meteics. Make sure you show their market cap, p/e , peg, p/s , their orders yoy, growth , sales yoy etc and all the important metrics".
 
 Reads   data/fundamental-census-matrix.json     the 503 members and 280 figures each
-        data/stock-order.json, data/warm/sec-ratios/latest.json.gz   market values today (two sources)
+        data/stock-order.json                   market values today; the members' table is the second source
         data/stock-compare/t/<T>.json           each company's newest filed quarter
         data/screen/bars/sp-d.json              the system's own daily closes: full names, and a second look at every last close
         data/sp500.json                         the S&P 500 as one company
@@ -224,8 +224,8 @@ def run(s3, dry=False):
     now = datetime.now(ET)
     today, closed = now.date().isoformat(), now.hour * 60 + now.minute >= 16 * 60 + 20
     with ThreadPoolExecutor(8) as ex:
-        keys = ("data/fundamental-census-matrix.json", "data/stock-order.json", "data/warm/sec-ratios/latest.json.gz", "data/screen/bars/sp-d.json", "data/sp500.json", "data/xbrl-fundamentals-index.json", BANK + "px.json.gz", BANK + "orders.json.gz", "data/fallen-giants/record.json")
-        mx, so, sec, bars, spx, idx, px, od, rec = ex.map(lambda k: get(s3, k, {}), keys)
+        keys = ("data/fundamental-census-matrix.json", "data/stock-order.json", "data/screen/bars/sp-d.json", "data/sp500.json", "data/xbrl-fundamentals-index.json", BANK + "px.json.gz", BANK + "orders.json.gz", "data/fallen-giants/record.json")
+        mx, so, bars, spx, idx, px, od, rec = ex.map(lambda k: get(s3, k, {}), keys)
     T = mx.get("tickers") or []
     if len(T) < 480:
         raise RuntimeError("only %s members in the fundamentals table: the page keeps yesterday's" % len(T))
@@ -253,7 +253,7 @@ def run(s3, dry=False):
     except Exception as e:  # noqa: BLE001 without FMP the last estimates stay
         print("estimates not read:", type(e).__name__)
         est = 0, -1
-    caps, secs, names = so.get("caps_musd") or {}, sec.get("tickers") or {}, bars.get("names") or {}
+    caps, names = so.get("caps_musd") or {}, bars.get("names") or {}
     col, secn, ind = mx["cols"], mx.get("sectors") or [], mx.get("industries") or []
     rows, why, events, close2, docs = [], {}, [], [], {}
     for i, t in enumerate(T):
@@ -263,11 +263,11 @@ def run(s3, dry=False):
             continue
         d = B.prices(h["w"], h["d"], today, closed, h["hi"], h["lo"])
         M = {k: col[k][i] for k in col}
-        a, b = spell(caps, t), (spell(secs, t) or {}).get("marketCap")
+        was = (M.get("pe_ttm") or 0) * (M.get("eps_ttm") or 0)                     # the price the table was worked out at
+        a, b = spell(caps, t), M["mcap"] * d["px"] / was if M.get("mcap") and was > 0 and .3 < d["px"] / was < 3 else M.get("mcap")
         cap = a * 1e6 if a else None
         if b and (not cap or b / cap > 1.3 and t not in B.MULTI):                  # newly issued shares (a merger) or a second class the first source misses
             cap = b
-        cap = cap or M.get("mcap")
         d.update(t=t, name=NAMES.get(t) or (spell(names, t) or [None])[0] or sc[t].get("name") or t, sector=secn[i] if i < len(secn) else None, industry=ind[i] if i < len(ind) else None, cap=cap)
         d["lost"] = cap * (d["hi"] / d["px"] - 1) if cap else None
         money = (d["sector"] or "").startswith("Financ") and bool(B.MONEY.search(d["industry"] or "")) and not (d["industry"] or "").startswith("Financial - Data")

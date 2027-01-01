@@ -41,7 +41,8 @@ select#fg-by{background:var(--bg1);border:1px solid #2b3140;color:var(--tx);bord
 .fg-t td[data-w]{cursor:help}.tst th.n{max-width:330px;white-space:normal}.tst th.n b,#fg-traits th.n b{font:600 12.8px Inter,system-ui,sans-serif}#fg-traits th.n{max-width:360px}#fg-table{max-height:82vh}#fg-table thead th{position:sticky;top:0;z-index:4}#fg-table thead th.n{z-index:5}
 #fg-tip{position:fixed;z-index:80;pointer-events:none;background:#14161c;border:1px solid #2a2f3a;border-radius:8px;padding:7px 10px;font-size:12.4px;color:var(--tx);max-width:300px;line-height:1.5}#fg-tip[hidden]{display:none}
 #fg-method{color:var(--tx2);font-size:13px;line-height:1.6;max-width:1100px}#fg-method ul{padding-left:18px;margin:6px 0}#fg-method li{margin:3px 0}
-@media (max-width:980px){.fg-two{grid-template-columns:minmax(0,1fr)}@media (max-width:760px){.wrap{padding:10px 10px 34px}h1{font-size:19px}section{scroll-margin-top:8px}.fg-card{padding:11px 10px}.fg-t th,.fg-t td{padding:7px 8px}.fg-t th.n{max-width:118px}.fg-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tst th.n,#fg-traits th.n{max-width:150px;white-space:normal}#fg-traits th.n small{white-space:normal}#fg-q,#fg-t{width:100%}}
+@media (max-width:980px){.fg-two,.fg-news{grid-template-columns:minmax(0,1fr)}.fg-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){.wrap{padding:10px 10px 34px}h1{font-size:19px}section{scroll-margin-top:8px}.fg-card{padding:11px 10px}.fg-t th,.fg-t td{padding:7px 8px}.fg-t th.n{max-width:118px}.fg-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tst th.n,#fg-traits th.n{max-width:150px;white-space:normal}#fg-traits th.n small{white-space:normal}#fg-q,#fg-t{width:100%}}
 .wrap .jh-secbadge.float,.jhr-wrap{display:none!important}
 </style></head><body data-jh-no-view="1">
 <div class="wrap" data-jh-own-order="1">
@@ -64,6 +65,7 @@ select#fg-by{background:var(--bg1);border:1px solid #2b3140;color:var(--tx);bord
 
 <section id="s-list" data-jh-sec="3">
   <h2>Every company, every figure <span id="fg-count"></span></h2>
+  <span id="only=sq" hidden></span><span id="only=db1" hidden></span><span id="only=db2" hidden></span><span id="only=ma" hidden></span>
   <div class="fg-chips" id="fg-groups"></div>
   <div class="fg-chips" id="fg-filter"></div>
   <div class="fg-chips"><i>Sort by</i><select id="fg-by" aria-label="Sort by"></select><button type="button" class="fg-chip" id="fg-dir"></button><input id="fg-q" placeholder="Find a company or industry" aria-label="Find a company or industry" spellcheck="false" style="width:250px;font-size:14px;padding:7px 12px"></div>
