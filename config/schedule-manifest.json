@@ -11282,7 +11282,7 @@
    ]
   },
   {
-   "expr": "cron(13 23 * * ? *)",
+   "expr": "cron(13 23 ? * MON,WED,FRI *)",
    "group": "default",
    "kind": "scheduler",
    "name": "justhodl-fmp-bank-daily",

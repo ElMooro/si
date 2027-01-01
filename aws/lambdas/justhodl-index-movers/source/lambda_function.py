@@ -21,6 +21,7 @@ import urllib.parse
 import urllib.request
 
 import im_core as M
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 
 ENGINE = "justhodl-index-movers"
 VERSION = "1.0.0"

@@ -45,6 +45,7 @@ BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/industry-rotation.json"
 
 import os
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 POLY = (os.environ.get("POLYGON_API_KEY")
         or os.environ.get("POLYGON_KEY") or "")
 FMP = (os.environ.get("FMP_API_KEY")

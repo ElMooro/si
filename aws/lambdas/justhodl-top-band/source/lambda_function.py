@@ -32,6 +32,7 @@ import urllib.request
 from zoneinfo import ZoneInfo
 
 import chain_guard          # the fleet-wide trigger cap: every engine start is admitted, counted and stamped
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 import tb_build as B
 
 ENGINE = "justhodl-top-band"

@@ -27,6 +27,7 @@ import urllib.request
 import flow_calendar as CAL
 import sn_build as B
 import sn_core as C
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 
 ENGINE, VERSION = "justhodl-season", "1.0.2"
 RULES = 1                                     # raise it when what is kept of a history changes: every history is read again

@@ -44,6 +44,7 @@ import urllib.request
 
 import bl_build as B
 import bg_build as G
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 
 ENGINE = "justhodl-beta-leaders"
 VERSION = "2.0.1"

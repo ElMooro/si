@@ -28,6 +28,9 @@ minutes behind; 95.7% of Massive's names and 99.85% of the dollars traded, 12,29
 warehouse's spelling (Nasdaq Trader's directory, kept by justhodl-us-eod).  Same key, same rows (no VWAP: FMP carries
 none), a `stand_in` block that says so, and the delay measured from the quotes' own stamps.  Massive is still asked
 first on every run, so the day it answers again it is the source again.
+
+1.2.0 (2027-01-01): FMP's four files are about 5 MB, 78 times a session, out of a plan of 150 GB a month that ran out. The
+stand-in is read every STAND_IN_EVERY_MIN minutes (the delay Massive's own tape always had), the last time after the close.
 """
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
@@ -42,9 +45,10 @@ import urllib.request
 import boto3
 
 import chain_guard          # the fleet-wide trigger cap: every engine start is admitted, counted and stamped
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 from managed_secret import managed_secret   # keys live in SSM, never in code or logs
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT_KEY = os.environ.get("OUT_KEY", "data/warm/polygon-full/today.json.gz")
 MANIFEST_KEY = os.environ.get("MANIFEST_KEY", "data/warm/polygon-full/today-manifest.json")
@@ -55,6 +59,7 @@ SESSION_OPEN = (9, 30)
 FMP_QUOTES = "https://financialmodelingprep.com/stable/batch-exchange-quote?exchange=%s&short=false&apikey=%s"
 FMP_EXCHANGES = ("NASDAQ", "NYSE", "AMEX", "CBOE")     # the fourth carries the Cboe-listed funds (1,644 US names: IEFA, IGV, GOVT, ARKK...)
 UNIVERSE_KEY = os.environ.get("UNIVERSE_KEY", "data/warm/us-eod/universe/latest.txt.gz")
+STAND_IN_EVERY_MIN = 15     # minutes between two readings of FMP's whole-exchange files
 STAND_IN_MIN = 3000         # a session's forming bars are 9,000 names and more; fewer than this is not written
 _PREF = re.compile(r"^([A-Z]+)p([A-Z]*)$")
 S3 = boto3.client("s3", region_name="us-east-1")
@@ -200,6 +205,17 @@ def forming_rows(tickers, now_utc):
     return rows, newest, n_stale
 
 
+def last_reading(now):
+    """Minutes since the last stand-in reading of today's session was stored, or None."""
+    try:
+        man = json.loads(S3.get_object(Bucket=BUCKET, Key=MANIFEST_KEY)["Body"].read())
+        if not man.get("stand_in") or man.get("session") != now.astimezone(NY).date().isoformat():
+            return None
+        return (now - datetime.fromisoformat(man["generated_at"])).total_seconds() / 60.0
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def lambda_handler(event, context=None, now=None):
     chain_guard.begin(event, context)
     t0 = time.time()
@@ -221,6 +237,11 @@ def lambda_handler(event, context=None, now=None):
         out.update({"host": host, "snapshot_status": doc.get("status"), "n_tickers": len(tickers), "n_forming": len(rows), "n_stale": n_stale})
     except Exception as e:  # noqa: BLE001 - Massive refused or is gone: FMP's whole-exchange quotes stand in (the error's name only, never its text)
         why = type(e).__name__
+        ago = last_reading(now)
+        if ago is not None and 0 <= ago < STAND_IN_EVERY_MIN - 1 and not (event or {}).get("force"):
+            out.update({"wrote": False, "massive": why, "why": "FMP's whole-exchange files were read %.0f minutes ago (every %d minutes)" % (ago, STAND_IN_EVERY_MIN), "seconds": round(time.time() - t0, 2)})
+            print(json.dumps(out))
+            return out
         try:
             fmp_key = managed_secret(("FMP_KEY", "FMP_API_KEY"), ("/justhodl/fmp/api-key",))
         except Exception:  # noqa: BLE001

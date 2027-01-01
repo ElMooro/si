@@ -17,6 +17,7 @@ import cf_cal
 import cf_open
 from cf_core import Floor, No
 from cf_store import Dynamo
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 
 VERSION = "1.1.0"
 SUPA = "https://bdmjenqcyvzouusfcgow.supabase.co/auth/v1/user"

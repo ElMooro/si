@@ -52,6 +52,7 @@ import cs_stocks as S
 import cs_trend as TR
 import cs_universe as U
 from short_rates import monthly_rates
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 
 ENGINE = "justhodl-combined-score"
 VERSION = "1.1.0"

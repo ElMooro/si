@@ -33,6 +33,7 @@ import urllib.request
 
 import dd_build as B
 import strict_test as S
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 
 ENGINE = "justhodl-debt-due"
 VERSION = "1.2.0"

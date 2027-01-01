@@ -176,9 +176,12 @@ def test_bankfirst_bulk_statements_indexed_and_bounded():
         # no limit, or a deep limit -> the provider defines the depth
         assert _get("https://financialmodelingprep.com/stable/income-statement?symbol=S00001&apikey=S") == {"live": True}
         assert _get("https://financialmodelingprep.com/stable/income-statement?symbol=S00001&limit=40&apikey=S") == {"live": True}
-        # bulk freshness is the bank manifest's clock: 3 days old -> live
+        # bulk freshness is the bank manifest's clock (a Monday, Wednesday, Friday bank): 3 days old still answers, 4 days old -> live
         fmp_bank._cache.clear()
         s3.store[R + "manifest.json"] = json.dumps({"updated_at": "2026-10-19T23:13:00+00:00"}).encode()
+        assert isinstance(_get("https://financialmodelingprep.com/stable/profile?symbol=S00007&apikey=S"), list)
+        fmp_bank._cache.clear()
+        s3.store[R + "manifest.json"] = json.dumps({"updated_at": "2026-10-18T23:13:00+00:00"}).encode()
         assert _get("https://financialmodelingprep.com/stable/profile?symbol=S00007&apikey=S") == {"live": True}
         assert fmp_bankfirst.STATS["stale"] == 1
     finally:

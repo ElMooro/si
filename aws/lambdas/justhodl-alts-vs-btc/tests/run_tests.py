@@ -3,6 +3,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "source"))
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "shared"))
 import avb_build as B  # noqa: E402
 import lambda_function as L  # noqa: E402
 

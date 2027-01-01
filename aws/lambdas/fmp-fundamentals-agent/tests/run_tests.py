@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 source=Path(__file__).resolve().parents[1]/'source/lambda_function.py'
 sys.modules['managed_secret']=types.SimpleNamespace(managed_secret=lambda *args:'SYNTHETIC_SECRET')
+sys.modules["fmp_guard"] = types.SimpleNamespace(install=lambda: None)      # the shared door to FMP has its own tests (tests/deployment/test_fmp_guard.py)
 spec=importlib.util.spec_from_file_location('fmp_under_test',source);fmp=importlib.util.module_from_spec(spec);spec.loader.exec_module(fmp)
 
 

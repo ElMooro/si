@@ -22,7 +22,8 @@ Freshness guards (a bank must never masquerade as today's print):
     ETF holdings...): the banked object's pulled_at (a date; the walker runs 23:27 UTC) is today or yesterday
     (FAST_MAX_AGE_DAYS 2 against midnight = pulled within ~24 h) - older is live.
   * slow families from the walker (as-reported, segmentation, executives, employees, ESG...): within SLOW_MAX_AGE_DAYS (30).
-  * bulk-bank answers (profile-class snapshots, statements): the bank manifest's updated_at within BULK_MAX_AGE_DAYS (2).
+  * bulk-bank answers (profile-class snapshots, statements): the bank manifest's updated_at within BULK_MAX_AGE_DAYS
+    (3.2: the bulk bank runs Monday, Wednesday and Friday night since 2027-01-01, so no session is ever two behind).
   * the three statements from the system's OWN bank of SEC filings (fmp_bank.own_statements, 2026-12-07): the bank's
     heartbeat within two days; it answers at any depth, in the paid source's shape, and is counted as `own`.
   * never: quotes, searches, screeners, calendars, snapshots, treasury/market-risk - always live.
@@ -31,6 +32,11 @@ Cost guards (the bank must be cheaper than the provider or it steps aside for th
   * fmp_bank.thrashing() (tables evicted and re-read), the last 10 attempts averaging > 0.5 s with no hit among them
     (slow AND useless - a warm-up that pays off is not penalised), or 90 s of bank time in total -> everything goes live
     for the rest of the 15-minute window (one log line); a running-stats line every 50 attempts and on the first hit.
+The plan's data is finite (150 GB per 30 days for the whole account, spent on 2027-01-01), so since that day:
+  * a price history the bank holds up to an earlier session is not downloaded again: only the days since (a week of
+    overlap) are asked for and put on the banked rows (`tail`). Every shared close must agree, else the whole history is;
+  * while FMP refuses the account (fmp_guard.held) the banks answer with the last rows they hold, whatever their age
+    (`last_good`, header X-JH-As-Of), quotes with the last close and its own stamp. What they do not hold is the 429.
 Counters: STATS = {"hits", "misses", "stale", "unshaped", "passthrough", "errors", "bypassed"}; print_stats() logs one line.
 """
 from __future__ import annotations
@@ -39,19 +45,22 @@ import io
 import json
 import os
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from http.client import HTTPMessage
 
+import fmp_guard
+
 FAST_MAX_AGE_DAYS = 2.0            # the walker stamps pulled_at as a DATE (its run is 23:27 UTC): "today or yesterday" = pulled within ~24 h
 SLOW_MAX_AGE_DAYS = 30.0
-BULK_MAX_AGE_DAYS = 2.0
+BULK_MAX_AGE_DAYS = 3.2
 MISS_STORM = 25
 BANK_TIME_CAP_S = float(os.environ.get("FMP_BANKFIRST_TIME_CAP_S") or 90)
 BANK_TIME_SHARE = float(os.environ.get("FMP_BANKFIRST_TIME_SHARE") or 0.35)    # of the control window's wall time (15 min -> up to 315 s)
 STATEMENT_LIMIT_MAX = {"annual": 12, "quarter": 16}
-STATS = {"hits": 0, "misses": 0, "stale": 0, "unshaped": 0, "passthrough": 0, "errors": 0, "bypassed": 0, "own": 0}     # own = hits answered by the system's own bank of SEC filings
+STATS = {"hits": 0, "misses": 0, "stale": 0, "unshaped": 0, "passthrough": 0, "errors": 0, "bypassed": 0, "own": 0, "tail": 0, "last_good": 0}     # own = hits answered by the system's own bank of SEC filings
 _installed = {"done": False, "real": None}
 _ctl = {"bank_time": 0.0, "attempts": 0, "off": None, "miss_run": {}, "off_heads": set(), "since": 0.0, "recent": [], "hits": 0}
 CTL_WINDOW_S = 900.0                   # a warm container serves many invocations: the cost guards reset every 15 minutes
@@ -61,7 +70,7 @@ STATS_EVERY = 50                       # one running-stats line every STATS_EVER
 
 
 def _reset_ctl(now=None):
-    _ctl.update(bank_time=0.0, attempts=0, off=None, miss_run={}, off_heads=set(), since=(now if now is not None else time.time()), recent=[], hits=0)
+    _ctl.update(bank_time=0.0, attempts=0, off=None, miss_run={}, off_heads=set(), since=(now if now is not None else time.time()), recent=[], hits=0, last_good_s=0.0)
 STATEMENT_HEADS = {"income-statement", "balance-sheet-statement", "cash-flow-statement", "income-statement-growth", "balance-sheet-statement-growth",
                    "cash-flow-statement-growth", "key-metrics", "ratios", "financial-growth"}
 COMMON_PARAMS = {"symbol", "limit", "period", "from", "to"}
@@ -266,6 +275,11 @@ def answer(url):
         _ctl["miss_run"][head] = 0
         if not _fresh_enough(head, rows, q):
             STATS["stale"] += 1
+            longer = _tail(url, head, q, rows) if head in PRICE_HEADS else None
+            if longer is not None:
+                STATS["tail"] += 1
+                _ctl["hits"] += 1
+                served = json.dumps(longer, separators=(",", ":"), default=str).encode("utf-8")
         else:
             win = _window(rows, q)
             if win is None:
@@ -298,6 +312,170 @@ def answer(url):
     if _ctl["attempts"] % STATS_EVERY == 0:
         print_stats()
     return served
+
+
+# ---------------------------------------------------------------- the days since, and the last good rows -----------------
+TAIL_OVERLAP_DAYS = 7
+TAIL_MIN_ROWS = 60                     # a shorter history costs nothing to ask for whole
+LAST_GOOD_CAP_S = 240.0
+LAST_GOOD_BATCH = 600
+CALENDARS = {"earnings-calendar", "dividends-calendar", "splits-calendar", "ipos-calendar", "economic-calendar"}
+TODAY_LISTS = {"biggest-gainers", "biggest-losers", "most-actives", "batch-index-quotes", "batch-etf-quotes", "treasury-rates", "market-risk-premium"}
+DAY_FILES = {"sector-performance-snapshot", "industry-performance-snapshot", "sector-pe-snapshot", "industry-pe-snapshot"}
+QUOTES = {"quote", "quote-short", "batch-quote", "batch-quote-short"}
+
+
+def _close(row):
+    for k in ("close", "adjClose", "price", "marketCap"):
+        if isinstance(row.get(k), (int, float)):
+            return float(row[k])
+    return None
+
+
+def _tail(url, head, q, rows):
+    """Banked history + the days since, asked live. None: ask for the whole history as before."""
+    newest = _newest_date(rows)
+    if not newest or len(rows) < TAIL_MIN_ROWS or fmp_guard.held():
+        return None
+    start = (datetime.fromisoformat(newest) - timedelta(days=TAIL_OVERLAP_DAYS)).date().isoformat()
+    if str(q.get("from") or "")[:10] >= start:
+        return None                                      # a short question already
+    u = urllib.parse.urlsplit(url)
+    ask = [(k, v) for k, v in urllib.parse.parse_qsl(u.query) if k not in ("from", "limit")] + [("from", start)]
+    try:
+        with _installed["real"](urllib.parse.urlunsplit(u._replace(query=urllib.parse.urlencode(ask))), timeout=20) as r:
+            new = json.loads(r.read())
+    except Exception:  # noqa: BLE001
+        return None
+    if not isinstance(new, list) or not new or not all(isinstance(r, dict) and r.get("date") for r in new):
+        return None
+    had, shared = {str(r["date"])[:10]: r for r in rows if isinstance(r, dict) and r.get("date")}, 0
+    for r in new:
+        a, b = _close(had.get(str(r["date"])[:10]) or {}), _close(r)
+        if a is not None and b is not None:
+            shared += 1
+            if abs(a - b) > 0.0005 * max(abs(a), abs(b)):
+                return None                              # a split or a restatement: every row has moved
+    if not shared:
+        return None
+    first = min(str(r["date"])[:10] for r in new)
+    out = sorted(new, key=lambda r: str(r["date"]), reverse=True) + [r for r in rows if str(r.get("date") or "")[:10] < first]
+    lim = str(q.get("limit") or "")
+    return _window(out[: int(lim)] if lim.isdigit() else out, q)
+
+
+def _last_quote(symbol):
+    """FMP's quote row made of the banked daily history: the last close, stamped with its own session's end."""
+    import fmp_bank
+    rows = fmp_bank.walker("historical-price-eod-full", symbol)
+    rows = [r for r in rows or [] if isinstance(r, dict) and r.get("date") and _close(r)] if isinstance(rows, list) else []
+    if not rows:
+        return None
+    a, year, c = rows[0], rows[:252], _close(rows[0])
+    before = _close(rows[1]) if len(rows) > 1 else None
+    mean = lambda n: round(sum(_close(r) for r in rows[:n]) / n, 4) if len(rows) >= n else None      # noqa: E731
+    day = datetime.fromisoformat(str(a["date"])[:10]).replace(hour=21, tzinfo=timezone.utc)
+    return {"symbol": symbol, "name": None, "price": c, "changePercentage": round(100 * (c / before - 1), 4) if before else None, "change": round(c - before, 4) if before else None,
+            "volume": a.get("volume"), "dayLow": a.get("low"), "dayHigh": a.get("high"), "yearHigh": max(r.get("high") or _close(r) for r in year), "yearLow": min(r.get("low") or _close(r) for r in year),
+            "marketCap": None, "priceAvg50": mean(50), "priceAvg200": mean(200), "exchange": None, "open": a.get("open"), "previousClose": before, "timestamp": int(day.timestamp()), "asOf": str(a["date"])[:10]}
+
+
+def _named(rows):
+    """Name, exchange and market value of a short list of quotes, from the bulk bank's profiles (a long list would load the whole table)."""
+    import fmp_bank
+    for r in rows if len(rows) <= 60 else []:
+        try:
+            x = (fmp_bank.try_bank("profile", "symbol=" + urllib.parse.quote(r["symbol"])) or [{}])[0]
+        except Exception:  # noqa: BLE001
+            return rows
+        r["name"], r["exchange"] = x.get("companyName"), x.get("exchange")
+        cap, price = x.get("marketCap"), x.get("price")
+        if isinstance(cap, (int, float)) and isinstance(price, (int, float)) and price > 0:
+            r["marketCap"] = round(cap * r["price"] / price)
+    return rows
+
+
+def _price_change(symbol):
+    """FMP's stock-price-change row made of the banked daily history."""
+    import fmp_bank
+    rows = [r for r in fmp_bank.walker("historical-price-eod-full", symbol) or [] if isinstance(r, dict) and r.get("date") and _close(r)]
+    if len(rows) < 2:
+        return None
+    last, c = datetime.fromisoformat(str(rows[0]["date"])[:10]), _close(rows[0])
+
+    def back(**k):
+        want = (last - timedelta(**k)).date().isoformat()
+        return next((r for r in rows if str(r["date"])[:10] <= want), None)
+    at = {"1D": rows[1], "5D": rows[5] if len(rows) > 5 else None, "1M": back(days=30), "3M": back(days=91), "6M": back(days=182), "1Y": back(days=365), "3Y": back(days=1096),
+          "5Y": back(days=1826), "10Y": back(days=3652), "ytd": next((r for r in rows if str(r["date"])[:4] < str(last.year)), None), "max": rows[-1]}
+    return {"symbol": symbol, **{k: round(100 * (c / _close(r) - 1), 5) if r else None for k, r in at.items()}}, str(rows[0]["date"])[:10]
+
+
+def last_good(url):
+    """(bytes, as_of) from the banks whatever their age, for a request FMP refuses; None when they hold nothing for it."""
+    import fmp_bank
+    if _ctl.get("last_good_s", 0.0) > LAST_GOOD_CAP_S:
+        return None
+    u = urllib.parse.urlparse(url)
+    if not u.path.startswith("/stable/"):
+        return None
+    path, t0 = u.path[len("/stable/"):].strip("/"), time.time()
+    q = {k: v[0] for k, v in urllib.parse.parse_qs(u.query).items()}
+    q.pop("apikey", None)
+    head, rows = _head(path), None
+    as_of = None
+    try:
+        if str(q.pop("page", "0")) not in ("0", ""):
+            rows = []                                    # the first page already carried everything the bank holds
+        elif head in QUOTES:
+            names = [s.strip() for s in str(q.get("symbols") or q.get("symbol") or "").split(",") if s.strip()][:LAST_GOOD_BATCH]
+            from concurrent.futures import ThreadPoolExecutor
+            with ThreadPoolExecutor(12) as ex:
+                rows = _named([r for r in ex.map(_last_quote, names) if r])
+            as_of = max((r["asOf"] for r in rows), default=None)
+            if head.endswith("short"):
+                rows = [{k: r[k] for k in ("symbol", "price", "change", "volume")} for r in rows]
+        elif head == "stock-price-change" and q.get("symbol"):
+            got = _price_change(q["symbol"])
+            rows, as_of = ([got[0]], got[1]) if got else (None, None)
+        elif head in DAY_FILES:
+            day = datetime.fromisoformat(str(q.get("date") or datetime.now(timezone.utc).date().isoformat())[:10])
+            for i in range(6):
+                as_of = (day - timedelta(days=i)).date().isoformat()
+                rows = fmp_bank.walker(head, day=as_of)
+                if rows:
+                    break
+        elif head in CALENDARS:
+            lo, hi = str(q.get("from") or "")[:10], str(q.get("to") or "")[:10]
+            if lo and hi and lo <= hi:
+                y, m, rows = int(lo[:4]), int(lo[5:7]), []
+                while "%04d-%02d" % (y, m) <= hi[:7]:
+                    rows += fmp_bank.walker(head, day="%04d-%02d" % (y, m)) or []
+                    y, m = (y, m + 1) if m < 12 else (y + 1, 1)
+                rows = _window(rows, q)
+        elif head in TODAY_LISTS:
+            rows = fmp_bank.walker(head)
+            if isinstance(rows, list) and (q.get("from") or q.get("to")):
+                rows = _window(rows, q)
+        else:
+            if head in STATEMENT_HEADS and not str(q.get("limit") or "").isdigit():
+                q["limit"] = "12"
+            fmp_bank.reset_last_answer()
+            rows = fmp_bank.try_bank(path, urllib.parse.urlencode({k: v for k, v in q.items() if k not in ("from", "to")}))
+            if rows is not None:
+                meta = fmp_bank._LAST.get("meta") or {}
+                as_of = (_newest_date(rows) if head in PRICE_HEADS else None) or meta.get("pulled_at") or meta.get("as_of") or fmp_bank.as_of()
+                rows = _window(rows, q)
+    except Exception:  # noqa: BLE001
+        STATS["errors"] += 1
+        rows = None
+    _ctl["last_good_s"] = _ctl.get("last_good_s", 0.0) + time.time() - t0
+    if not rows:
+        return None
+    STATS["last_good"] += 1
+    if STATS["last_good"] == 1:
+        print("[fmp-bankfirst] FMP refuses the account: the banks answer with the last rows they hold (first: %s, as of %s)" % (head, as_of))
+    return json.dumps(rows, separators=(",", ":"), default=str).encode("utf-8"), str(as_of or "")[:10]
 
 
 def _headers(n, source="fmp-bank"):
@@ -357,22 +535,46 @@ class _Resp(io.BytesIO):
         return False
 
 
+def _last_good_answer(target):
+    """The banks' last rows as a response, when FMP refuses the account; None when they hold nothing for the request."""
+    try:
+        old = last_good(target)
+    except Exception:  # noqa: BLE001
+        STATS["errors"] += 1
+        return None
+    if old is None:
+        return None
+    resp = _Resp(old[0], target, "fmp-bank-last-good")
+    resp.headers["X-JH-As-Of"] = old[1]
+    return resp
+
+
 def _urlopen(url, data=None, timeout=None, *args, **kwargs):
-    real = _installed["real"]
+    real, ours, target = _installed["real"], False, ""
     try:
         target = url.full_url if isinstance(url, urllib.request.Request) else str(url)
         if data is None and "financialmodelingprep.com/stable/" in target:
+            ours = True
             body = answer(target)
             if body is not None:
                 import fmp_bank
                 return _Resp(body, target, "sec-fundamentals" if _own(fmp_bank._LAST.get("key")) else "fmp-bank")
+            old = _last_good_answer(target) if fmp_guard.held() else None
+            if old is not None:
+                return old
         else:
             STATS["passthrough"] += 1
     except Exception:  # noqa: BLE001
         STATS["errors"] += 1
-    if timeout is None:
+    if timeout is not None:
+        args = (timeout,) + args
+    try:
         return real(url, data, *args, **kwargs)
-    return real(url, data, timeout, *args, **kwargs)
+    except urllib.error.HTTPError as e:
+        old = _last_good_answer(target) if ours and e.code == 429 and fmp_guard.held() else None      # the request that found out
+        if old is None:
+            raise
+        return old
 
 
 def install():
@@ -380,6 +582,7 @@ def install():
         return
     if os.environ.get("AWS_LAMBDA_FUNCTION_NAME", "") in NEVER_INSTALL_IN or os.environ.get("FMP_BANKFIRST_DISABLE") == "1":
         return
+    fmp_guard.install()
     _installed["real"] = urllib.request.urlopen
     urllib.request.urlopen = _urlopen
     _installed["done"] = True
@@ -392,6 +595,6 @@ def uninstall():
 
 
 def print_stats(prefix="[fmp-bankfirst]"):
-    print("%s hits=%d own=%d stale=%d misses=%d unshaped=%d passthrough=%d bypassed=%d errors=%d bank_time=%.1fs%s" % (
-        prefix, STATS["hits"], STATS.get("own", 0), STATS["stale"], STATS["misses"], STATS["unshaped"], STATS["passthrough"], STATS["bypassed"], STATS["errors"],
+    print("%s hits=%d own=%d tail=%d last_good=%d stale=%d misses=%d unshaped=%d passthrough=%d bypassed=%d errors=%d bank_time=%.1fs%s" % (
+        prefix, STATS["hits"], STATS.get("own", 0), STATS["tail"], STATS["last_good"], STATS["stale"], STATS["misses"], STATS["unshaped"], STATS["passthrough"], STATS["bypassed"], STATS["errors"],
         _ctl["bank_time"], (" off=%s" % _ctl["off"]) if _ctl["off"] else ""))

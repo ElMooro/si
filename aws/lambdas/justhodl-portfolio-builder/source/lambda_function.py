@@ -25,6 +25,7 @@ import urllib.parse
 import urllib.request
 
 import chain_guard          # the fleet-wide trigger cap: every engine start is admitted, counted and stamped
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 import pb_build as B
 import pb_math as M
 import pb_universe as U

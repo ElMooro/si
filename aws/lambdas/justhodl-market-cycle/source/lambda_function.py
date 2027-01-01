@@ -31,6 +31,7 @@ from datetime import datetime, timedelta, timezone
 import mc_build as B
 import mc_catalog as K
 import mc_core as C
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 
 ENGINE, VERSION = "justhodl-market-cycle", "1.0.2"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")

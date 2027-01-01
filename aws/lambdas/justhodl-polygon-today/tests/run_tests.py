@@ -15,6 +15,7 @@ sys.path[:0] = [SRC]
 BEGUN = []
 sys.modules["chain_guard"] = SimpleNamespace(begin=lambda event, context=None: BEGUN.append(event) or 0)
 sys.modules["managed_secret"] = SimpleNamespace(managed_secret=lambda env_names, ssm_names=(), region="us-east-1": "fixture-key")
+sys.modules["fmp_guard"] = SimpleNamespace(install=lambda: None)      # the shared door to FMP has its own tests (tests/deployment/test_fmp_guard.py)
 
 
 class S3Stub:
@@ -135,12 +136,22 @@ def test_when_massive_refuses_the_forming_bars_come_from_fmp_quotes_in_the_wareh
     assert out["wrote"] is True and out["stand_in"] is True and out["massive"] == "RuntimeError" and out["n"] == 3103 and asked == ["fixture-key"], out
     assert "fixture-key" not in json.dumps(out) and "apiKey" not in json.dumps(out)
     body = lf.S3.doc(lf.OUT_KEY)
-    assert body["version"] == "1.1.0" and body["session"] == "2026-12-01" and body["stand_in"]["source"] == "fmp-batch-exchange-quote" and body["stand_in"]["why"] == "RuntimeError"
+    assert body["version"] == lf.VERSION and body["session"] == "2026-12-01" and body["stand_in"]["source"] == "fmp-batch-exchange-quote" and body["stand_in"]["why"] == "RuntimeError"
     assert body["rows"]["SPY"] == [747.94, 749.1, 747.05, 749.1, 3594789.0, None, (int(now_ny.timestamp()) - 60) * 1000]      # the high is never under the last price
     assert "BRK.B" in body["rows"] and "BRK-B" not in body["rows"] and "STALE" not in body["rows"] and "NOTUS.L" not in body["rows"] and "ZTEST" not in body["rows"]
     assert body["delay_minutes"] == 1 and body["as_of"].startswith("2026-12-01T16:29") and body["fields"][5] == "vw"
     man = lf.S3.doc(lf.MANIFEST_KEY)
     assert man["stand_in"]["exchanges"] == ["NASDAQ", "NYSE", "AMEX"] and man["host"] == "fmp:batch-exchange-quote" and man["n"] == 3103
+    # five minutes later the files are not downloaded again; at fifteen they are
+    from datetime import timedelta
+    lf.snapshot, lf.fmp_quotes = refused, lambda key: ([], [])
+    try:
+        soon = lf.lambda_handler({}, None, now=now_ny.astimezone(timezone.utc) + timedelta(minutes=5))
+        later = lf.lambda_handler({}, None, now=now_ny.astimezone(timezone.utc) + timedelta(minutes=15))
+    finally:
+        lf.snapshot, lf.fmp_quotes = real_snapshot, real_quotes
+    assert soon["wrote"] is False and "every 15 minutes" in soon["why"] and soon["massive"] == "RuntimeError", soon
+    assert "every 15 minutes" not in later["why"], later
 
 
 def test_quotes_that_do_not_make_a_session_are_not_written_and_massive_stays_first():

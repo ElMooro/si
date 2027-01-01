@@ -22,6 +22,7 @@ from datetime import datetime, timezone
 import boto3
 
 import ef_build as B
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 
 VERSION = "2.0.0"
 s3 = boto3.client("s3", region_name="us-east-1")

@@ -9,6 +9,7 @@ import urllib.parse
 import urllib.request
 
 from managed_secret import managed_secret
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 
 BASE = 'https://financialmodelingprep.com/stable/'
 WATCH = ['AAPL','MSFT','GOOGL','AMZN','NVDA','META','TSLA','JPM','V','XOM','JNJ','WMT',

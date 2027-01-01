@@ -1,5 +1,5 @@
 {
-  "version": "1.2.1",
+  "version": "1.3.0",
   "root": "data/warm/fmp/",
   "doctrine": [
     "Every FMP /stable family that is NOT a bulk file (justhodl-fmp-bank owns bulk + eod-bulk) is banked here, verbatim JSON (gz), under data/warm/fmp/<dataset>/...",
@@ -159,25 +159,29 @@
       "id": "stock-list",
       "kind": "list",
       "endpoint": "stock-list",
-      "priority": 0
+      "priority": 0,
+      "every_days": 7
     },
     {
       "id": "etf-list",
       "kind": "list",
       "endpoint": "etf-list",
-      "priority": 0
+      "priority": 0,
+      "every_days": 7
     },
     {
       "id": "actively-trading-list",
       "kind": "list",
       "endpoint": "actively-trading-list",
-      "priority": 0
+      "priority": 0,
+      "every_days": 7
     },
     {
       "id": "financial-statement-symbol-list",
       "kind": "list",
       "endpoint": "financial-statement-symbol-list",
-      "priority": 0
+      "priority": 0,
+      "every_days": 7
     },
     {
       "id": "tradable-list",
@@ -225,19 +229,22 @@
       "id": "forex-list",
       "kind": "list",
       "endpoint": "forex-list",
-      "priority": 0
+      "priority": 0,
+      "every_days": 7
     },
     {
       "id": "cryptocurrency-list",
       "kind": "list",
       "endpoint": "cryptocurrency-list",
-      "priority": 0
+      "priority": 0,
+      "every_days": 7
     },
     {
       "id": "earnings-transcript-list",
       "kind": "list",
       "endpoint": "earnings-transcript-list",
-      "priority": 0
+      "priority": 0,
+      "every_days": 7
     },
     {
       "id": "commitment-of-traders-list",
@@ -280,7 +287,7 @@
       "kind": "list",
       "endpoint": "treasury-rates",
       "params": {
-        "from": "1990-01-01"
+        "from": "@back60"
       },
       "priority": 0
     },
@@ -594,7 +601,8 @@
       "limit": 100,
       "max_pages": 400,
       "priority": 1,
-      "per_page_files": true
+      "per_page_files": true,
+      "every_days": 7
     },
     {
       "id": "cik-list",
@@ -604,7 +612,8 @@
       "max_pages": 20,
       "page_required": true,
       "priority": 1,
-      "per_page_files": true
+      "per_page_files": true,
+      "every_days": 7
     },
     {
       "id": "shares-float-all",
@@ -613,7 +622,8 @@
       "limit": 5000,
       "max_pages": 40,
       "priority": 1,
-      "per_page_files": true
+      "per_page_files": true,
+      "every_days": 7
     },
     {
       "id": "all-industry-classification",
@@ -622,7 +632,8 @@
       "limit": 1000,
       "max_pages": 200,
       "priority": 2,
-      "per_page_files": true
+      "per_page_files": true,
+      "every_days": 7
     },
     {
       "id": "senate-profile",
@@ -630,7 +641,8 @@
       "endpoint": "senate-profile",
       "limit": 500,
       "max_pages": 10,
-      "priority": 1
+      "priority": 1,
+      "every_days": 7
     },
     {
       "id": "senate-positions",
@@ -638,7 +650,8 @@
       "endpoint": "senate-positions",
       "limit": 300,
       "max_pages": 40,
-      "priority": 2
+      "priority": 2,
+      "every_days": 7
     },
     {
       "id": "earnings-calendar",
@@ -765,7 +778,8 @@
         "from": "2000-01-01",
         "to": "@today"
       },
-      "priority": 1
+      "priority": 1,
+      "increment_days": 45
     },
     {
       "id": "commitment-of-traders-analysis",
@@ -789,7 +803,8 @@
         "from": "2000-01-01"
       },
       "per_exchange": true,
-      "priority": 1
+      "priority": 1,
+      "increment_days": 10
     },
     {
       "id": "historical-sector-pe",
@@ -801,7 +816,8 @@
         "from": "2000-01-01"
       },
       "per_exchange": true,
-      "priority": 1
+      "priority": 1,
+      "increment_days": 10
     },
     {
       "id": "historical-industry-performance",
@@ -813,7 +829,8 @@
         "from": "2000-01-01"
       },
       "per_exchange": true,
-      "priority": 1
+      "priority": 1,
+      "increment_days": 10
     },
     {
       "id": "historical-industry-pe",
@@ -825,7 +842,8 @@
         "from": "2000-01-01"
       },
       "per_exchange": true,
-      "priority": 1
+      "priority": 1,
+      "increment_days": 10
     },
     {
       "id": "exchange-market-hours",
@@ -1491,7 +1509,8 @@
       "paged": true,
       "limit": 1000,
       "max_pages": 20,
-      "priority": 1
+      "priority": 1,
+      "until_seen": true
     },
     {
       "id": "insider-trading-statistics",

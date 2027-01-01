@@ -22,6 +22,7 @@ import urllib.parse
 import urllib.request
 
 import dv_build as B
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 
 try:
     import fmp_bank as _bank

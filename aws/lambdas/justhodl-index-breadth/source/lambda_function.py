@@ -35,6 +35,7 @@ from botocore.config import Config
 
 import breadth_model as M
 import polygon_bankfirst    # aws/shared: the Polygon EOD bank's layout and its New York session date
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 BANK = polygon_bankfirst.ROOT

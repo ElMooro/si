@@ -36,6 +36,7 @@ from typing import Optional
 from concurrent.futures import ThreadPoolExecutor
 
 import boto3
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 
 S3_BUCKET = "justhodl-dashboard-live"
 RESEARCH_PREFIX = "equity-research/"

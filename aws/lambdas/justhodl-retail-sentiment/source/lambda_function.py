@@ -4,6 +4,7 @@ import boto3
 from botocore.config import Config
 from retail_research_model import CONTRACT
 from retail_research_store import CURRENT,reader,run
+import fmp_guard; fmp_guard.install()                   # every FMP request of this engine: one refusal is enough, the last good documents stay (aws/shared/fmp_guard.py)
 
 
 def lambda_handler(event=None,context=None):
