@@ -50,6 +50,8 @@ def main():
         rep.log("lists: %d, one video every %s s, rest until: %s, devices seen: %s" % (len(d.get("lists", [])), (d.get("every") or 0) // 1000, "%d min from now" % ((d["pause"] - now) / 60000) if d.get("pause") else "none", {k: (ago(v["at"]), v["v"], v.get("did", "")) for k, v in (d.get("seen") or {}).items()}))
         for c in ask(P + "/owner-api/ai-practice", tok).get("computers", []):
             rep.log("a computer of his: JustHodl %s, last heard %s, practice %s %s %s" % (c.get("app"), ago(c.get("seen")), c.get("on"), c.get("stage"), str(c.get("why") or "")[:60]))
+        y = d.get("daily") or {}
+        rep.log("daily look: %s lists, last %s, %s still due, %s shut, own channel looked through %s, new in 7 days %d, of them in his brain %d, lists that joined by themselves %d" % (y.get("n"), ago(y.get("at")), y.get("waiting"), y.get("shut"), ago(y.get("home")) if "home" in y else "not known", len(y.get("news", [])), sum(bool(v["done"]) for v in y.get("news", [])), sum(bool(x.get("auto")) for x in d.get("lists", []))))
         for i, x in enumerate(d.get("lists", []), 1):
             rep.log("list %d: %s from %s, ticked %s, %s videos, %s in his brain, %s to go, %s not readable, read %s, last try %s, %s" % (i, "channel" if x.get("channel") or x["id"].startswith("UU") else "playlist", x.get("src"), x.get("on"), x.get("kept"), x.get("done"), x.get("left"), x.get("failed"), ago(x.get("at")), ago(x.get("tried")), "with a reason: " + (re.search(KNOWN + "|show this playlist", x["why"]) or ["other"])[0] if x.get("why") else "no trouble"))
             i_d = x["id"]
