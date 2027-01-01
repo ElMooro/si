@@ -55,6 +55,12 @@
     { id: "CGRAPH", n: "Compare graphs · two, three or more on one chart, stacked or side by side: prices, company numbers, economies, on the same dates", g: "Chart", href: "/compare-graphs.html" },
     { id: "NOWTHEN", n: "Compare graphs · now against then: the S&P 500 lined up at the starts of its bull markets", g: "Chart", href: "/compare-graphs.html#r-bulls" },
     { id: "YCCOMP", n: "Compare yield curves · any countries, each on its own date, with the table", g: "Chart", href: "/compare-graphs.html#r-curves" },
+    { id: "MMAP", n: "Macro maps · the world by inflation, interest rates, growth, unemployment, yields or debt, with a slider through time", g: "Global macro", href: "/macro-maps.html" },
+    { id: "MMRATE", n: "Macro maps · central bank interest rates around the world since the 1940s", g: "Global macro", href: "/macro-maps.html#rate" },
+    { id: "CALW", n: "Calendar · economic releases of every country, a week at a time", g: "Global macro", href: "/market-calendar.html" },
+    { id: "CALE", n: "Calendar · earnings a week at a time, S&P 500 or your watchlists", g: "Equity", href: "/market-calendar.html#earnings" },
+    { id: "CALD", n: "Calendar · dividends a week at a time", g: "Equity", href: "/market-calendar.html#dividends" },
+    { id: "CALI", n: "Calendar · new listings and splits a week at a time", g: "Equity", href: "/market-calendar.html#listings" },
     { id: "MAGS", n: "Magnificent 7 vs this name", g: "Chart" },
     { id: "GF", n: "Fundamentals / valuation", g: "Equity", tab: "val" },
     { id: "GE", n: "Estimates graph", g: "Equity", tab: "est" },
@@ -1113,7 +1119,7 @@
   try {
     if (!window.JHChartTools && document.getElementById("rrail") && !document.querySelector("script[src*='jh-chart-tools.js']")) {
       var ct = document.createElement("script");
-      ct.src = "/jh-chart-tools.js?v=20270101a"; ct.defer = true;
+      ct.src = "/jh-chart-tools.js?v=20270101b"; ct.defer = true;
       (document.head || document.documentElement).appendChild(ct);
     }
   } catch (e) {}

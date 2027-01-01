@@ -983,6 +983,7 @@ function qCalendarHtml() {
   const earn = erows ? sectionHtml('_qearn', 'Earnings this week', 'candles', [], { keepEmpty: true, open: true, count: ER.length,
     top: '<div class="wsub quiet">S&amp;P 500 companies first each day, then the largest. Click one for its chart.</div>' + erows + '<div class="wfoot"><button data-href="/earnings.html" class="evl">Earnings calls, listen live</button></div>' }) : '';
   const links = qLinks('_qcal-links', 'Calendar pages', 'calendar', [
+    ['page', '/market-calendar.html', 'Week calendar: economy, earnings, dividends, listings, splits'],
     ['page', '/econ-calendar.html', 'Economic calendar'], ['page', '/economic-surprise.html', 'Economic surprise index'],
     ['page', '/catalyst-calendar.html', 'Catalyst calendar'], ['page', '/earnings.html', 'Earnings calls and the earnings desk'],
     ['page', '/earnings-season.html', 'S&P 500 earnings season'], ['page', '/corp-calendar.html', 'Dividends, splits and IPOs'],
@@ -1045,6 +1046,7 @@ const STRATEGY_PAGES = [
   ['page', '/where-to-hide.html', 'Where to hide: what falls least when the market breaks'],
   ['page', '/boom-signs.html', 'Booms and busts ahead: industries and stocks, from orders, metals and freight'],
   ['page', '/leading-indicators.html', 'Leading indicators: what turns before the economy, country by country'],
+  ['page', '/macro-maps.html', 'Macro maps: the world by inflation, rates, growth, jobs and yields, with a time slider'],
   ['page', '/compare-graphs.html', 'Compare graphs: prices, company numbers, economies and yield curves'],
   ['page', '/new-orders.html', 'New orders: US industries, 43 countries and your own list'],
   ['page', '/crypto-strategies.html', 'Crypto strategies: rules, picking coins and how much Bitcoin, tested'],

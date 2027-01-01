@@ -209,7 +209,7 @@
     if (root.JHPostX) return;
     if (document.querySelector('script[src*="jh-post-x.js"]')) return;
     var s = document.createElement("script");
-    s.src = "/jh-post-x.js?v=4"; /* bump with each change of jh-post-x.js */
+    s.src = "/jh-post-x.js?v=5"; /* bump with each change of jh-post-x.js */
     s.async = true;
     (document.head || document.documentElement).appendChild(s);
   }

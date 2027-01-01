@@ -493,7 +493,7 @@
       "ecb-detail.html": ["stop","Financial Modeling Prep"],
       "ecb-history.html": ["ok","ECB statistics; Eurostat"],
       "ecb.html": ["stop","Financial Modeling Prep"],
-      "econ-calendar.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
+      "econ-calendar.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
       "economic-surprise.html": ["stop","Financial Modeling Prep, TradingView"],
       "edge-discovery.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
       "edge.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],

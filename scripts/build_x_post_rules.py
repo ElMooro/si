@@ -60,7 +60,7 @@ OK = {
     "wsts-chip-sales.html": "WSTS, www.wsts.org",
 }
 # ---- official figures with some fund or metal prices among them: he looks before he goes on ----
-CHECK = {"manufacturing.html", "industry-cycle.html", "unemployment.html", "econ-forecasts.html", "compare-graphs.html"}
+CHECK = {"manufacturing.html", "industry-cycle.html", "unemployment.html", "econ-forecasts.html", "compare-graphs.html", "macro-maps.html"}
 # ---- pages written by a GitHub workflow, with no engine of their own to read ----
 STOP = {"boom-signs.html": "Sharadar, Cass", "new-orders.html": "CBI, OECD; ISM stand-ins",
         "crypto-strategies.html": "Binance, Coin Metrics", "crypto-dominance.html": "CoinMarketCap, Coin Metrics", "crypto-miners.html": "Coin Metrics", "crypto-seasons.html": "Coin Metrics", "crypto-together.html": "Binance, Sharadar",
