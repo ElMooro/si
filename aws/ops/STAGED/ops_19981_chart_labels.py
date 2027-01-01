@@ -80,6 +80,7 @@ with report("ops_19981_chart_labels") as r:
             return plain(p8040.get("/%s?n=%d" % (f, time.time())))
         except Exception:  # noqa: BLE001
             return ""
+    subprocess.run(["git", "fetch", "-q", "--depth=1", "origin", "+refs/heads/%s:refs/remotes/origin/%s" % (LAB, LAB)], cwd=ROOT, capture_output=True)
     lab = subprocess.run(["git", "rev-parse", "-q", "--verify", "origin/" + LAB], cwd=ROOT, capture_output=True).returncode == 0
     ours = {f: subprocess.run(["git", "show", "origin/%s:%s" % (LAB, f)], cwd=ROOT, capture_output=True, check=True).stdout.decode() if lab else (ROOT / f).read_text() for f in FILES}
     page_has = "jh-chart-labels.js" in live("chart.html")
