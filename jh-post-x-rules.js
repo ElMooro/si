@@ -849,7 +849,7 @@
       "wealth-plan.html": ["private","your plan"],
       "weather.html": ["stop","Financial Modeling Prep"],
       "web/intel/index.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
-      "whats-hot.html": ["stop","Massive (Polygon), Yahoo Finance, StockTwits"],
+      "whats-hot.html": ["stop","Financial Modeling Prep, Massive (Polygon), Yahoo Finance"],
       "where-to-hide.html": ["stop","Financial Modeling Prep, Sharadar"],
       "who-buys.html": ["private","data licensed to you alone"],
       "why-cross-signal.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
