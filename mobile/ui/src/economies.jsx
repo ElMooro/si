@@ -14,7 +14,7 @@ import * as K from './lib/marks.js';
 import * as S from './lib/shares.js';
 
 const KEYS = Object.keys(S.LAND);
-const Line = ({ n, sub, v, t }) => <div class="row"><span class="m"><b>{n}</b>{sub ? <small class="wrap">{sub}</small> : null}</span><span class={'r n ' + (t || '')} style="font-weight:620">{v}</span></div>;
+const Line = ({ n, sub, v, t }) => <div class="row wr"><span class="m"><b>{n}</b>{sub ? <small class="wrap">{sub}</small> : null}</span><span class={'r n ' + (t || '')} style="font-weight:620">{v}</span></div>;
 function Economy({ r }) {
   const has = (k) => typeof r[k] === 'number';
   return <><div class="sec" style="padding-top:6px"><div class="card">
@@ -37,12 +37,12 @@ function Mood({ m }) {
 }
 export function Economies() {
   const [d, s] = useDoc(S.ECON), [k0, setK] = useStore('lMetric', 'gdp'), [up, setUp] = useState(null); if (!d) return <Wait s={s} h={230} n={3} />;
-  const k = S.LAND[k0] ? k0 : 'gdp', M = S.LAND[k], hi = up == null ? !M.low : up, us = d.rows.find((r) => r.n === 'United States'), l = d.rows.filter((r) => r !== us && typeof r[k] === 'number').sort((a, b) => (hi ? b[k] - a[k] : a[k] - b[k])), two = k === 'gdp' || k === 'real', max = K.full(l.map((r) => r[k])), of = d.rows.filter((r) => typeof r[k] === 'number').map((r) => r[k]).sort((a, b) => a - b);
+  const k = S.LAND[k0] ? k0 : 'gdp', M = S.LAND[k], hi = up == null ? !M.low : up, us = d.rows.find((r) => r.n === 'United States'), l = d.rows.filter((r) => r !== us && typeof r[k] === 'number').sort((a, b) => (hi ? b[k] - a[k] : a[k] - b[k])), two = k === 'gdp' || k === 'real', max = Math.max(...l.map((r) => Math.abs(r[k])), 0.1), of = d.rows.filter((r) => typeof r[k] === 'number').map((r) => r[k]).sort((a, b) => a - b);
   const open = (r) => { buzz(); page(r.n, <Economy r={r} />, { key: 'economy' }); };
   const row = (r, lead) => (two ? <Bar key={r.n} n={r.n} sub={r.rec && k === 'gdp' ? 'Shrinking two quarters in a row' : ''} v={r[k]} max={max} say={S.land(k, r[k])} go={() => open(r)} lead={lead} /> : <button class={'row' + (lead ? ' lead' : '')} key={r.n} onClick={() => open(r)}><span class="m"><b>{r.n}</b>{S.beside(k, r) ? <small>{S.beside(k, r)}</small> : null}</span><span class="r n"><b>{S.land(k, r[k])}</b></span></button>);
   return <><div style="padding-top:12px"><Chips of={KEYS.map((x) => [x, S.LAND[x].c])} v={k} set={(x) => { setK(x); setUp(null); }} gold /></div>
     <div style="padding:12px 10px 0"><Globe rows={d.rows} color={(r) => S.shade(k, r[k], of)} words={`Map of the world, ${M.n}`} open={open} /></div>
-    <p class="count"><button class="lnk turn" onClick={() => { buzz(); setUp(!hi); }}><Icon n="turn" s={17} /> {hi ? 'Highest first' : 'Lowest first'}</button><span>{l.length + 1} economies</span></p>
+    <p class="count"><button class="lnk turn" onClick={() => { buzz(); setUp(!hi); }}><Icon n="sort" s={17} /> {hi ? 'Highest first' : 'Lowest first'}</button><span>{l.length + 1} economies</span></p>
     <div style="padding:0 var(--pad)"><div class="card">{row(us, true)}{l.map((r) => row(r, false))}</div></div><p class="note" style="padding-top:12px">{M.say}. Each country’s newest figure; tap one for its date and the rest.</p>
     {d.lead ? <Sec title="Where the world economy is heading"><div class="card pad"><p class="say">The leading index is rising in {d.lead[0]} of {d.lead[1]} large economies.</p><p class="why" style="margin-top:8px">{K.month(d.lead[2])}, from the OECD. It tends to turn a few months before the economy does.</p></div></Sec> : null}
     {d.surprise && d.surprise.length ? <Sec title="Better or worse than expected"><div class="card">{d.surprise.slice(0, 12).map((x, i) => <Bar key={x[0]} n={x[0] === 'World (weighted by size)' ? 'World' : x[0]} sub={x[2] == null ? '' : `${S.land('real', x[2]).replace(/\.0%$/, '')} three months ago`} v={x[1]} max={60} say={S.land('real', x[1]).replace(/\.0%$/, '')} lead={i === 0} />)}</div><p class="note" style="padding:10px 4px 0">Economic releases against forecasts, from −100 to +100, as of {K.dated(d.surprise_d)}. Above zero, the news has been better than economists expected.</p></Sec> : null}

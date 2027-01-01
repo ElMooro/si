@@ -85,6 +85,9 @@ def short(n):
 SAME = {"korea": "south korea", "korea, rep.": "south korea", "türkiye": "turkey", "turkiye": "turkey", "czechia": "czech republic", "slovak republic": "slovakia", "russian federation": "russia", "china, mainland": "china", "united states of america": "united states", "hong kong sar": "hong kong", "euro area": "euro area"}
 
 
+SAID = {"Korea": "South Korea", "Türkiye": "Turkey", "Hong Kong SAR": "Hong Kong", "Czech Republic": "Czechia"}                          # the names of the world's stock markets beside them
+
+
 def key(n):
     n = str(n or "").strip().lower()
     return SAME.get(n, n)
@@ -133,6 +136,8 @@ def economies(docs):
     rows = [r for r in by.values() if sum(k in r for k in ("gdp", "cpi", "rate", "y10", "cli", "un")) >= 2]
     if len(rows) < 25 or "united states" not in by:
         return None
+    for r in rows:
+        r["n"] = SAID.get(r["n"], r["n"])
     b, o, su, aa = ld.get("breadth") or {}, docs.get("orders") or {}, docs.get("surprise") or {}, docs.get("aaii") or {}
     out = {"rows": rows, "lead": [b.get("up"), b.get("of"), b.get("m")] if b.get("of") else None,
            "orders": [[g["n"].replace("US ", "", 1) if g["n"].startswith("US ") else g["n"], g["group"], g["m"], g["u"], g["v"], g["r"], g.get("r3"), g.get("pct")] for g in o.get("gauges") or []],
