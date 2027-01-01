@@ -34,7 +34,7 @@ test('the state of the S&P 500 is the one of the last session at or before the d
 });
 
 test('it is loaded, listed in the Khalid menu and keeps its marks off the bars', () => {
-  assert.match(read('jh-chart-khalid.js'), /"jh-chart-khalid-lessons\.js", 2/);
+  assert.match(read('jh-chart-khalid.js'), /"jh-chart-khalid-lessons\.js", 3/);
   assert.match(read('jh-chart-khalid-tools.js'), /data-ktool=lessons/);
   const s = read('jh-chart-khalid-lessons.js');
   assert.match(s, /scaleMargins: \{ top: \.01, bottom: \.95 \}/);

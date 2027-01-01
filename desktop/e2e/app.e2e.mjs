@@ -631,6 +631,8 @@ try {
     check('How it takes a fall lists the S&P 500 falls the symbol on the chart lived through', Number(takes) >= 5, takes);
     const teach = await until(() => chartJs("(function(){var T=window.JHKhalidLessons;if(!T)return '';if(!document.querySelector('#jhkt-then.kl')){window.JHKhalidTools.close();T.open()}return (document.querySelector('#jhkt-then.kl')||{getAttribute:function(){}}).getAttribute('data-rows')||''})()"), 60000, 1500);
     check('What your videos teach lists the signs that held up', Number(teach) === 9, teach);
+    const group = await until(() => chartJs("(function(){var T=window.JHKhalidGroup;if(!T)return '';if(!document.querySelector('#jhkt-then.gf')){window.JHKhalidTools.close();T.open()}return (document.querySelector('#jhkt-then.gf')||{getAttribute:function(){}}).getAttribute('data-rows')||''})()"), 60000, 1500);
+    check('The group first lists the strongest and the weakest groups', Number(group) === 20, group);
     await chartJs("(function(){window.JHKhalidTools.close();return 1})()");
     await windowShot('01k6-khalid-then');
     const levels = await until(() => chartJs("(function(){var T=window.JHKhalidTools;if(!document.querySelector('#jhkt-then.lv'))T.levels();var n=document.querySelectorAll('#jhkt-then [data-lv]').length;return n?String(n):''})()"), 60000, 1500);

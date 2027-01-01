@@ -18,6 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(os.path.dirname(HERE), "market_ai")]
 import lessons as LS  # noqa: E402
 import tape as TP  # noqa: E402
+import groups as GR  # noqa: E402
 
 SPANS, CUT, HOLD, COST = {"m1": 21, "m3": 63, "m6": 126}, "2011-01-01", 63, .0015
 _G = {}
@@ -72,7 +73,8 @@ def prep(items):
             y[:n - 1] = c[np.minimum(np.arange(n - 1) + h, n - 1)] / o[1:] - 1      # a stock that stops trading ends at its last price
             y[day + h >= nd] = np.nan
             F.append(y[ix])
-        rows.append((t, ix + g, B["vol"][ix].astype(np.float32), mom[ix].astype(np.float32), np.array(F, np.float32), {k: np.nonzero(np.isin(ix, v))[0] for k, v in S.items()}))
+        rows.append((t, ix + g, B["vol"][ix].astype(np.float32), mom[ix].astype(np.float32), np.array(F, np.float32), {k: np.nonzero(np.isin(ix, v))[0] for k, v in S.items()},
+                     (c / TP.lag(c, GR.BACK) - 1)[ix].astype(np.float32), np.where(day[ix] + 22 < nd, c[np.minimum(ix + 22, n - 1)] / c[np.minimum(ix + 1, n - 1)] - 1, np.nan).astype(np.float32)))
         r = np.zeros(n)
         r[1:] = np.clip(c[1:] / c[:-1] - 1, -.95, 1.5)
         was = np.append(False, ok[:-1])
@@ -128,12 +130,12 @@ def main():
     key = D.astype(np.int64) * 15 + np.minimum(rank(V) * 5, 4).astype(int) * 3 + np.minimum(rank(O) * 3, 2).astype(int)
     mon = np.array([int(d[:4]) * 12 + int(d[5:7]) for d in days])
     cut = next(i for i, d in enumerate(days) if d >= CUT)
-    out = {}
+    out, edge = {}, {}
     for q, (sp, h) in enumerate(SPANS.items()):
         y = np.clip(F[q], -1, 3)
         g = np.isfinite(y)
         avg = np.bincount(key[g], y[g], len(days) * 15) / np.maximum(np.bincount(key[g], minlength=len(days) * 15), 1)
-        x = y - avg[key]
+        x = edge[sp] = y - avg[key]
         for s in LS.SIGNS:
             i = np.concatenate([at[k] + r[5][s] for k, r in enumerate(R)])
             i = i[np.isfinite(x[i])]
@@ -155,11 +157,18 @@ def main():
         print("%-7s" % s, {h: {k: v[:2] for k, v in out[s][h].items()} for h in ("early", "late")}, out[s]["money"], flush=True)
     cr = {k: [sum(c[k][j] for _, c, _ in res) for j in (0, 1)] for k in LS.CROWD}
     hist = {"days": days, **{k: [[int(x) for x in a], [int(x) for x in b]] for k, (a, b) in cr.items()}}
+    kinds = sorted({v[1] for v in names.values()} - GR.SKIP)
+    gi = np.array([kinds.index(names[r[0]][1]) if names[r[0]][1] in kinds else -1 for r in R])
+    N = np.repeat(np.arange(len(R)), np.diff(at))
+    grp = GR.record({"D": D, "N": N, "r6": np.concatenate([r[6] for r in R]), "nxt": np.concatenate([r[7] for r in R]), "g": gi[N], "x": edge, "up": _G["M"]["up"], "days": days, "cut": cut, "mon": mon, "clustered": clustered, "groups": kinds, "spx": px})
+    print("GROUPS", json.dumps(grp, separators=(",", ":")), flush=True)
     rec = {"as_of": days[-1], "from": days[0], "stocks": sum(len(r[1]) > 0 for r in R), "cut": CUT, "signs": out}
     if "dry" not in sys.argv:
         import load as L
         L.put(L.PRIV + "crowd.json", hist, private=True)
         L.put(L.PRIV + "signs-record.json", rec, private=True)
+        L.put(L.PRIV + "groups-record.json", grp, private=True)
+        L.put(L.PRIV + "groups-history.json", GR.history(D, np.concatenate([r[6] for r in R]), gi[N], kinds, days), private=True)
         L.put(L.PRIV + "crowd-state.json", {}, private=True)              # so that crowd.py writes the page's file again tonight
     print("RECORD", json.dumps(rec, separators=(",", ":")))
     print("crowd", {k: (sum(v[0]), sum(v[1])) for k, v in hist.items() if k != "days"}, "seconds", round(time.time() - t0))

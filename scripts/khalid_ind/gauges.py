@@ -21,7 +21,7 @@ WHOLE = [
     {"id": "brainchance", "name": "Brain chance gauge", "kind": "chance", "of": "rise",
      "idea": "Every condition your notes call good for stocks, read at once. The more often you come back to an idea, the more it counts."}]
 # readings of the later years looked at while these were being written (questions and variants), counted as tries that failed
-SEEN_WHILE_WRITING = 110           # 22 on Jan 1 2027: eleven more ways to read the videos' lessons across all US stocks, no edge. Before that 88: 84 up to Dec 29 2026, and four on Dec 31: the index rising on thin or heavy volume, an idea of his video notes, no edge
+SEEN_WHILE_WRITING = 124           # 14 more in the daily pass of Jan 1 2027: seven breadth readings on all US stocks. 22 before that on Jan 1 2027: eleven more ways to read the videos' lessons across all US stocks, no edge. Before that 88: 84 up to Dec 29 2026, and four on Dec 31: the index rising on thin or heavy volume, an idea of his video notes, no edge
 G = [
     {"id": "crisis", "name": "Crisis signature", "kind": "danger", "how": "avg", "from": ["g5_001", "g5_002", "g5_003", "g2_003", "g3_080"],
      "idea": "A real crisis has a signature: the dollar jumps while oil and copper are dumped, short Treasury yields fall and company bonds are sold, all at the same time.",
@@ -323,7 +323,14 @@ G6 = [
      "parts": [P("crowdsell", "level", 1)]},
 ]
 ROUND6_BORN = "2027-01-01"
-ALL = G + G2 + G3 + G4 + G5 + G6
+# the seventh, Jan 1 2027 (daily pass): eight of his ideas about breadth, leaders and panics read on every US stock instead of the S&P 500's members. Seven showed no edge and are only counted
+G7 = [
+    {"id": "splitmarket", "name": "Market splits in two", "kind": "danger", "how": "avg", "from": ["breadth down & sp500 up = warning", "new_highs down & sp500 up = warning"],
+     "idea": "Your notes distrust a rise that not every stock takes part in. This is high when many stocks stand at a one-year high and many others at a one-year low at the same time: the market no longer agrees with itself.",
+     "parts": [P("crowdsplit", "level", 1)]},
+]
+ROUND7_BORN = "2027-01-01"
+ALL = G + G2 + G3 + G4 + G5 + G6 + G7
 # tested on Dec 29 2026, once each, and left off the chart: no edge in one or both periods. Their questions stay in the count.
 LEFT_OUT = {"repoalarm", "orders", "mainstreet", "jobtrend", "heavy", "flush", "leading", "slowsqueeze", "goldbeats", "doorshut", "shrinking", "growthup", "laterush", "oiltide", "bondfuel", "bankwind", "energywind",
             "hawk", "coolstrong", "yenpull",

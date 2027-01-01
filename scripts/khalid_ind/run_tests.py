@@ -31,7 +31,7 @@ def test_formulas():
     for g in G.ALL:
         assert g["id"] not in ids and g["kind"] in G.ASK and all(A.good(p) for p in g["parts"]), g["id"]
         ids.add(g["id"])
-        assert all(A.words(p) for p in g["parts"]) and 2 <= len(g["parts"]) + (g["id"] in ("pastop", "leadersbreak", "outfail", "sellingside")) <= 5
+        assert all(A.words(p) for p in g["parts"]) and 2 <= len(g["parts"]) + (g["id"] in ("pastop", "leadersbreak", "outfail", "sellingside", "splitmarket")) <= 5
     assert not A.good({"x": "spx-y2", "op": "level", "want": 1}) and not A.good({"x": "spx", "op": "level", "want": 1}) and not A.good({"x": "os", "op": "level", "want": 1})
     assert set(B.SHORT) == set(A.ATOMS)
     assert A.words({"x": "copper/gold", "op": "pct", "n": 126, "want": -1}) == "copper against gold, falling over 6 months"
@@ -94,6 +94,31 @@ def test_lessons():
         got = json.loads(subprocess.run(["node", "-e", code, js], input=json.dumps(packs), capture_output=True, text=True, check=True).stdout)
         for g, p in zip(got, packs):
             assert g == p["want"], [k for k in g if g[k] != p["want"][k]]
+
+
+def test_groups():
+    import groups as GR
+    import crowd as W
+    r = np.random.default_rng(4)
+    g, v = r.integers(-1, 24, 500), r.normal(0, .3, 500)
+    v[:9] = np.nan
+    a, (gs, pl) = GR.grade(g, v, 24)
+    for q in range(24):
+        m = (g == q) & np.isfinite(v)
+        assert (m.sum() >= GR.LEAST) == np.isfinite(a[2][q])
+        if m.sum() >= GR.LEAST:                      # the two lines the chart draws by must give the same answer as the places here
+            assert ((v[m] >= a[3][q]) == (pl[m] >= .7)).all() and ((v[m] <= a[4][q]) == (pl[m] <= .3)).all() and (gs[m] == a[2][q]).all()
+    assert GR.leads(gs, pl).any() and GR.trails(gs, pl).any() and not (GR.leads(gs, pl) & GR.trails(gs, pl)).any() and not np.isfinite(gs[g < 0]).any()
+    six = [("T%d" % i, float(v[i]) if np.isfinite(v[i]) else 0.1, 1e7) for i in range(500)]
+    nm = {"T%d" % i: (True, "Group %d" % g[i] if g[i] >= 0 else "", "Name %d" % i) for i in range(500)}
+    held = {"groups": ["Group %d" % i for i in range(23)], "days": ["2026-12-24", "2026-12-29"], "rows": [[[9, 1.0, 50, 2.0, -2.0]] * 23] * 2}
+    doc, per = W.groups(held, six, nm, ["2026-12-29", "2026-12-30"], np.linspace(100, 110, 300), {"x": 1}, True)
+    assert held["days"] == ["2026-12-24", "2026-12-30"] and "Group 23" in held["groups"] and [z["rank"] for z in doc["groups"]] == list(range(1, len(doc["groups"]) + 1)) and doc["groups"][0]["s"] == 100
+    f = per[doc["groups"][0]["id"]]
+    assert len(f["d"]) == len(f["s"]) == len(f["hi"]) and f["s"][-1] == 100 and set(doc["by"]["T20"]) and len(doc["of"].split()) == len(doc["by"])
+    h = {"days": ["d%d" % i for i in range(40)], "hi": [[30] * 40, [1000] * 40], "lo": [[10] * 40, [1000] * 40]}
+    z = W.series(h, "split")
+    assert len(z) == 31 and abs(z[-1][1] - 1) < 1e-9
 
 
 def test_share_count():
