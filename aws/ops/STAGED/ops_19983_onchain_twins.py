@@ -56,12 +56,13 @@ with report("ops_19983_onchain_twins") as r:
     def load(k):
         b = s3.get_object(Bucket=B, Key=k)["Body"].read()
         return json.loads(gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b)
-    old = find(load("data/cryptoquant-series.json"))
+    old = {k: rows(list(zip(n.get("d") or [], n.get("v") or []))) for k, n in (load("data/cryptoquant-series.json").get("series") or {}).items() if isinstance(n, dict)}
+    old = {k: v for k, v in old.items() if len(v) > 60}
     r.log("old series %d: %s" % (len(old), ", ".join("%s to %s" % (k, max(v)) for k, v in list(old.items())[:70]))[:3500])
     new = {}
     for slug in ("bitview", "cryptodesk", "defillama"):
         try:
-            idx = load("data/warm/%s/series.json.gz" % slug)
+            idx = load("data/warm/%s/series.json.gz" % slug.replace("cryptodesk", "crypto-desk"))
             docs = [idx] if idx.get("series") else [load(p) for p in idx.get("parts") or []]
             n = 0
             for d in docs:
@@ -77,6 +78,14 @@ with report("ops_19983_onchain_twins") as r:
         d = load("data/warm/coinmetrics/a/%s.json.gz" % c)
         for k, v in (d.get("m") or {}).items():
             new["cm-%s/%s" % (c, k)] = (rows(v), k, "")
+    def over(a, b, label):
+        x, y = new.get(a, ({},))[0], new.get(b, ({},))[0]
+        new[a + " over " + b] = ({d: x[d] / y[d] for d in x if y.get(d)}, label, "")
+    over("bitview/lth_sopr_24h", "bitview/sth_sopr_24h", "long over short holders' SOPR")
+    over("cm-btc/CapMrktCurUSD", "defillama/stablecoins.total", "bitcoin's value over all stablecoins")
+    over("cm-btc/CapMrktCurUSD", "bitview/transfer_volume_sum_24h_usd", "value over a day of transfers")
+    over("defillama/stablecoins.total", "cm-btc/CapMrktCurUSD", "stablecoins over bitcoin's value")
+    r.log("cryptodesk: %s" % ", ".join(k for k in new if k.startswith("cryptodesk/"))[:2500])
     r.log("Coin Metrics: %s" % ", ".join(k for k in new if k.startswith("cm-btc")))
     r.log("names with sopr, nvt, velocity, difficulty, subsidy, utxo, transfer, miner: %s" % ", ".join(k for k in new if k.startswith("bitview/") and any(w in k for w in ("sopr", "nvt", "velocity", "difficulty", "subsidy", "utxo", "transfer_volume", "miner", "payment"))and "balance" not in k and "age_" not in k)[:3000])
     for k in sorted(old):
