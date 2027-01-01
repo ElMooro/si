@@ -60,17 +60,19 @@ a{color:var(--acc)}
   <section id="s-house" data-jh-sec="1"><h2>The house view today <span class="sub">one graded final decision per topic</span></h2><div id="sd-house"></div></section>
   <section id="s-asks" data-jh-sec="2"><h2>Needs you today <span class="sub">from your holdings, most pressing first</span></h2><div id="sd-asks"></div></section>
   <section id="s-hold" data-jh-sec="3"><h2>Your book <span class="sub">S&amp;P 500 first, then largest weight</span></h2><div id="sd-hold"></div></section>
-  <section id="s-check" data-jh-sec="4"><h2>Pre-trade check <span class="sub">how a buy or a cut changes the book, on the portfolio engine's own paths, worked out in this browser</span></h2>
+  <section id="s-check" data-jh-sec="5"><h2>Pre-trade check <span class="sub">how a buy or a cut changes the book, on the portfolio engine's own paths, worked out in this browser</span></h2>
     <div class="sd-form"><input id="sd-sym" placeholder="NVDA" aria-label="Symbol" autocomplete="off"><input id="sd-add" type="number" value="5" step="1" min="-100" max="100" aria-label="Share of the book in percent"><span class="sd-dim">% of the book, taken from</span>
       <select id="sd-from" aria-label="Taken from"><option value="all">everything else evenly</option><option value="bill">T-bills</option></select><button type="button" id="sd-run" disabled>Check</button></div>
     <div id="sd-ckmsg" class="sd-dim">Loading the portfolio engine&hellip;</div><div id="sd-ckout"></div></section>
-  <section id="s-changes" data-jh-sec="5"><h2>Since your last visit</h2><div id="sd-changes"></div></section>
-  <section id="s-events" data-jh-sec="6"><h2>Coming up</h2><div id="sd-events"></div></section>
-  <section id="s-trust" data-jh-sec="7"><h2>Tools you can lean on <span class="sub">the ones still standing after trading costs, survivors and the luck bar</span></h2><div id="sd-trust"></div></section>
+  <section id="s-book-views" data-jh-sec="4"><h2>Every engine on each holding <span class="sub">what every engine says about each name in your book, tested engines first</span></h2><div id="tv-book"><div class="load">…</div></div></section>
+  <section id="s-changes" data-jh-sec="6"><h2>Since your last visit</h2><div id="sd-changes"></div></section>
+  <section id="s-events" data-jh-sec="7"><h2>Coming up</h2><div id="sd-events"></div></section>
+  <section id="s-trust" data-jh-sec="8"><h2>Tools you can lean on <span class="sub">the ones still standing after trading costs, survivors and the luck bar</span></h2><div id="sd-trust"></div></section>
 </div>
 <script src="/jh-portfolio-core.js?v=20261222"></script>
 <script src="/jh-portfolio-engine.js?v=20261222"></script>
 <script src="/jh-start-of-day.js?v=20261224a"></script>
+<script src="/jh-ticker-views.js?v=20270101b" defer></script>
 <script>
   (function () { if (window.JHStartOfDay) window.JHStartOfDay.mount(window); })();
 </script>

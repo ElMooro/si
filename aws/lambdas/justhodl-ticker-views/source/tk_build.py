@@ -43,7 +43,7 @@ VIEWS = {
     "style": ("Fund style and performance against the S&P 500", None, "/fund-style.html#s-perf"),
     "rr": ("Risk and reward over 3 months", None, "/risk-reward.html"),
     "etf": ("Held by ETFs", None, "/institutional-money.html"),
-    "comps": ("Compared with its peers (SEC filings)", None, "/dossier.html#s-comps"),
+    "comps": ("Compared with its peers (SEC filings)", None, "/symbol.html?tab=peers"),
 }
 ORDER = ["pick", "score", "drift", "sell", "boom", "best", "rb", "finder", "ideas", "explosive", "hide", "style", "rr", "etf", "comps"]
 

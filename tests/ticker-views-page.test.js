@@ -3,7 +3,9 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const W = require('../jh-ticker-views.js');
-const PAGE = fs.readFileSync(path.join(__dirname, '..', 'dossier.html'), 'utf8');
+const PAGE = fs.readFileSync(path.join(__dirname, '..', 'symbol.html'), 'utf8');
+const SOD = fs.readFileSync(path.join(__dirname, '..', 'start-of-day.html'), 'utf8');
+const SP = fs.readFileSync(path.join(__dirname, '..', 'jh-symbol-page.js'), 'utf8');
 const IDX = { order: ['pick', 'sell', 'boom', 'hide'], tools: { pick: { title: 'Picking models', href: '/pick-models.html', verdict: 'edge' }, sell: { title: 'Sell rules', verdict: 'risk' }, boom: { title: 'Booms', verdict: 'none' }, hide: { title: 'Hide' } } };
 const V = { pick: { rank: 3, of: 501, traps: [], lean: 1 }, sell: { v: 'Hold', why: 'no rule fired', lean: 1 }, boom: { industry: 'Semis', place: 1, of: 141, lean: 1 }, hide: { score: 180 }, _sum: { views: 4, leaning: 3, up_all: 3, down_all: 0, proven: 2, up: 2, down: 0 } };
 
@@ -33,6 +35,9 @@ test('peer table', () => {
   assert.match(W.compsHtml('X', null), /No peer table/);
 });
 
-test('the page holds both sections and loads the script', () => {
-  assert.ok(PAGE.includes('id="s-views"') && PAGE.includes('id="tv-host"') && PAGE.includes('id="tv-book"') && PAGE.includes('id="tv-comps"') && PAGE.includes('/jh-ticker-views.js'));
+test('the symbol page has both tabs and Start of day the book section, each loads the script', () => {
+  assert.ok(PAGE.includes('/jh-ticker-views.js') && SOD.includes('/jh-ticker-views.js'));
+  assert.ok(SOD.includes('id="s-book-views"') && SOD.includes('id="tv-book"'));
+  assert.ok(SP.includes('["views", "Every engine"') && SP.includes('["peers", "Peers"') && SP.includes('JHTickerViews.into'));
+  assert.equal(typeof W.into, 'function');
 });

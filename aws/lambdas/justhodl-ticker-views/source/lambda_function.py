@@ -1,7 +1,7 @@
 """justhodl-ticker-views - everything JustHodl says about one ticker, in one place: for every stock and fund, each engine's current word
 (picking models, combined score, earnings drift, sell rules, booms and busts ahead, best trades, regime board, opportunity finder, asset
 picker, most explosive, where to hide, fund style and performance, risk and reward, ETF ownership), each beside that engine's own test
-record from the tool verdicts engine. Shown on the Stock X-Ray page (dossier.html) and for each holding of his saved book.
+record from the tool verdicts engine. Shown on the symbol page (symbol.html?tab=views, tab=peers) and for each holding of his saved book.
 
 Khalid, 2027-01-01 17:00 UTC: "add any features that would enhance my system", and 17:03 UTC: "Also all the important and popular
 fetaures from these platforms to my system" (research platforms' company tearsheets). Reads only documents other engines publish in the
@@ -19,7 +19,7 @@ import time
 import tk_build as B
 
 ENGINE = "justhodl-ticker-views"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 PREFIX = "data/ticker-views/"
 STATE = "data/ticker-views/_state.json"

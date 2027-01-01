@@ -1,4 +1,4 @@
-/* jh-ticker-views.js 1.1.0 - "What every JustHodl engine says" on the Stock X-Ray page (dossier.html, #s-views) and, for each holding of
+/* jh-ticker-views.js 1.2.0 - "What every JustHodl engine says" on the symbol page's "Every engine" and "Peers" tabs (symbol.html?tab=views / peers) and, on Start of day (#s-book-views), for each holding of
    the saved book (localStorage jh-portfolio-mix), on the same page (#s-book-views). Reads /data/ticker-views/index.json and
    /data/ticker-views/<letter>.json from justhodl-ticker-views. Each engine's reading sits beside that engine's own test record.
    2027-01-01. jh-reskin-skip */
@@ -94,7 +94,7 @@
 
   function mount(win) {
     var d = win.document, host = d.getElementById("tv-host"), bhost = d.getElementById("tv-book");
-    if (!host) return;
+    if (!host && !bhost) return;
     var idx = null, cache = {};
     function load(letter) {
       if (cache[letter]) return cache[letter];
@@ -103,7 +103,7 @@
     }
     function show(t) {
       t = String(t || "").trim().toUpperCase();
-      if (!t || !idx) return;
+      if (!t || !idx || !host) return;
       load(shard(t)).then(function (m) { host.innerHTML = viewsHtml(idx, t, m[t]); var ch = d.getElementById("tv-comps"); if (ch) ch.innerHTML = compsHtml(t, m[t] && m[t].comps); d.body.setAttribute("data-tv-ticker", t); }).catch(function (e) { host.innerHTML = "<p>Could not read the views (" + esc(e.message) + ").</p>"; });
     }
     root.JHTickerViews.show = show;
@@ -111,7 +111,7 @@
       idx = j;
       var tk = d.getElementById("tk"), q = (win.location.search.match(/[?&](?:t|symbol)=([^&]+)/) || [])[1];
       if (q && tk) tk.value = decodeURIComponent(q).toUpperCase();
-      show(tk ? tk.value : q || "SPY");
+      if (host) show(tk ? tk.value : q || "SPY");
       if (typeof win.show === "function" && !win.show.__tv) { var old = win.show; win.show = function () { var r = old.apply(this, arguments); show(tk ? tk.value : ""); return r; }; win.show.__tv = true; }
       if (tk) tk.addEventListener("keydown", function (e) { if (e.key === "Enter") setTimeout(function () { show(tk.value); }, 0); });
       var ch0 = d.getElementById("tv-comps");
@@ -127,13 +127,32 @@
             bhost.innerHTML = bookHtml(j, book, got);
           });
         }
-        bhost.addEventListener("click", function (e) { var tr = e.target.closest && e.target.closest("tr[data-tv-b]"); if (!tr) return; var t = tr.getAttribute("data-tv-b"); if (tk) tk.value = t; if (typeof win.show === "function") win.show(); else show(t); var sec = d.getElementById("s-views"); if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: "smooth" }); });
+        bhost.addEventListener("click", function (e) { var tr = e.target.closest && e.target.closest("tr[data-tv-b]"); if (!tr) return; var t = tr.getAttribute("data-tv-b"); if (!host) { win.location.href = "/symbol.html?s=" + encodeURIComponent(t) + "&tab=views"; return; } if (tk) tk.value = t; if (typeof win.show === "function") win.show(); else show(t); var sec = d.getElementById("s-views"); if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: "smooth" }); });
       }
       d.body.setAttribute("data-tv-ready", "1");
-    }).catch(function (e) { host.innerHTML = "<p>Could not read the ticker views (" + esc(e && e.message || e) + ").</p>"; d.body.setAttribute("data-tv-ready", "error"); });
+    }).catch(function (e) { (host || bhost).innerHTML = "<p>Could not read the ticker views (" + esc(e && e.message || e) + ").</p>"; d.body.setAttribute("data-tv-ready", "error"); });
   }
 
-  var api = { mount: mount, viewsHtml: viewsHtml, compsHtml: compsHtml, bookHtml: bookHtml, bookOf: bookOf, shard: shard, line: line };
+  // one ticker's view into any element (the symbol page's "Every engine" and "Peers" tabs); kind "views" or "comps"
+  var idxP = null, shardP = {};
+  function into(el, t, kind) {
+    var win = root, d = win.document;
+    t = String(t || "").trim().toUpperCase();
+    var get = function (u) { return win.fetch(u, { credentials: "same-origin" }).then(function (r) { if (!r.ok) throw new Error(u.split("/").pop() + " " + r.status); return r.json(); }); };
+    idxP = idxP || get("/data/ticker-views/index.json");
+    var L = shard(t);
+    shardP[L] = shardP[L] || get("/data/ticker-views/" + L + ".json").then(function (j) { return j.t || {}; });
+    return Promise.all([idxP, shardP[L]]).then(function (a) {
+      var v = a[1][t];
+      if (kind === "comps") el.innerHTML = "<h2>Compared with its peers <span>valuation, margins and returns against the other companies in its industry</span></h2>" + compsHtml(t, v && v.comps);
+      else el.innerHTML = "<h2>Every engine <span>what each JustHodl engine says about " + esc(t) + ", tested engines first</span></h2>" + viewsHtml(a[0], t, v);
+      el.addEventListener("click", function (e) { var tr = e.target.closest && e.target.closest("tr[data-tv-peer]"); if (tr) win.location.href = "?s=" + encodeURIComponent(tr.getAttribute("data-tv-peer")) + "&tab=peers"; });
+      d.body.setAttribute("data-tv-ticker", t);
+      d.body.setAttribute("data-tv-ready", "1");
+    }).catch(function (e) { idxP = null; shardP[L] = null; el.innerHTML = "<p>Could not read the engines' views (" + esc(e && e.message || e) + ").</p>"; d.body.setAttribute("data-tv-ready", "error"); });
+  }
+
+  var api = { mount: mount, into: into, viewsHtml: viewsHtml, compsHtml: compsHtml, bookHtml: bookHtml, bookOf: bookOf, shard: shard, line: line };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.JHTickerViews = api;
   if (typeof window !== "undefined" && window.document) {

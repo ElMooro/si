@@ -41,6 +41,7 @@ def test_schedule_matches_the_manifest():
 
 
 def test_page_reads_the_engine():
-    page = text('dossier.html')
+    page, sod, sp = text('symbol.html'), text('start-of-day.html'), text('jh-symbol-page.js')
     js = text('jh-ticker-views.js')
-    assert 'jh-ticker-views.js' in page and '/data/ticker-views/' in js and 'justhodl-ticker-views' in js and 's-views' in page and 's-book-views' in page
+    assert 'jh-ticker-views.js' in page and 'jh-ticker-views.js' in sod and 's-book-views' in sod and 'JHTickerViews.into' in sp
+    assert '/data/ticker-views/' in js and 'justhodl-ticker-views' in js

@@ -422,6 +422,16 @@
     });
   }
 
+  function more(kind) {
+    body.innerHTML = '<div id="tv-one" class="sp-tw"><p class="mu">Loading…</p></div>';
+    var host = body.firstChild, tries = 0;
+    (function go() {
+      if (window.JHTickerViews && window.JHTickerViews.into) return window.JHTickerViews.into(host, T, kind);
+      if (++tries > 100) { host.innerHTML = '<p class="sp-err">Could not load this view.</p>'; return; }
+      setTimeout(go, 100);
+    })();
+  }
+
   function setTab(id, c) {
     tabsEl.querySelectorAll("button").forEach(function (b) { var on = b.getAttribute("data-t") === id; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); });
     var t = TABS.filter(function (x) { return x[0] === id; })[0] || TABS[0];
@@ -440,6 +450,8 @@
     TABS.push(["dividends", "Dividends", dividends]);
     if (!c.isEtf) TABS.push(["earnings", "Earnings", earnings]);
     if (!c.isEtf) TABS.push(["segments", "Segments", segments]);
+    TABS.push(["views", "Every engine", function () { more("views"); }]);                 // every engine's word on this ticker (jh-ticker-views.js)
+    if (!c.isEtf) TABS.push(["peers", "Peers", function () { more("comps"); }]);          // against its industry, from SEC filings
     tabsEl.innerHTML = TABS.map(function (t) { return '<button type="button" role="tab" data-t="' + t[0] + '">' + t[1] + "</button>"; }).join("");
     tabsEl.onclick = function (e) { var b = e.target.closest("[data-t]"); if (b) setTab(b.getAttribute("data-t"), c); };
     setTab(qs.get("tab") || "overview", c);
