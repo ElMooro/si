@@ -18,7 +18,7 @@ test("the icon stands first under GO and one press opens the page; the page has 
   const c = T.byId("t-launch"); assert.strictEqual(c.open, "/launcher.html");
   const order = T.firstOrder(["go", "home"].concat(T.cats.map((x) => x.id))); assert.deepStrictEqual(order.slice(0, 3), ["go", "t-launch", "t-buy"]);
   assert.deepStrictEqual(c.links.slice(1).map((l) => l[0]), L.cards.map((k) => k.href.split("?")[0]), "the icon's list names the same tools");
-  const html = read("launcher.html"); assert.match(html, /id="lz-grid"/); assert.match(html, /\/jh-tool-cats\.js"><\/script>\s*<script src="\/jh-launcher\.js"/); assert.match(html, /jh-reskin-skip/); assert.match(read("jh-launcher.js"), /jh-reskin-skip/);
+  const html = read("launcher.html"); assert.match(html, /id="lz-grid"/); assert.match(html, /\/jh-tool-cats\.js"><\/script>\s*<script src="\/jh-launcher\.js"/); assert.match(html, /jh-reskin-skip/); assert.doesNotMatch(html, /\.lz time\{[^}]*position/, "the date stays in the text, off the peek"); assert.match(read("jh-launcher.js"), /jh-reskin-skip/);
 });
 
 test("the next big release: US, important, still to come, soonest first; traders' positions are left out", () => {
