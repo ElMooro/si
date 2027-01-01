@@ -1,4 +1,4 @@
-/* jh-chart-spx.js 2.1.0 (2027-01-01) - the "S&P 500" drop box on chart.html's top bar, and the windows it opens.
+/* jh-chart-spx.js 2.1.1 (2027-01-01) - the "S&P 500" drop box on chart.html's top bar, and the windows it opens.
    Khalid, Dec 30 2026 15:23 UTC: "I like the sp500 earnings breadth and growth indictator on my chart add more sp 500 indicator to my
    chart under a drop box sp500 also add ccc semi worst indicator there and financial conditions indicator and us treasuries total fails
    to deliver and fails to receive and any n plumbing and risk indicator there".
@@ -37,7 +37,7 @@
    jh-reskin-skip: red means stressed here and the colors follow the page's own variables otherwise. */
 (function () {
   "use strict";
-  var VERSION = "2.1.0", PROXY = "https://justhodl-data-proxy.raafouis.workers.dev", DAY = 86400;
+  var VERSION = "2.1.1", PROXY = "https://justhodl-data-proxy.raafouis.workers.dev", DAY = 86400;
   var RED = "#ef5350", GREEN = "#26a69a", AMBER = "#f0b429", BLUE = "#42a5f5", CYAN = "#4fc3f7", GREY = "#868b99", GUIDE = "rgba(150,150,150,.5)";
   var W = typeof window !== "undefined" ? window : null, D = W ? W.document : null;
   /* [share of days followed by a 10% fall, the usual share, separate times, first year tested, right order of 100] */
@@ -513,7 +513,7 @@
   }
   function turnFoot() {
     var p = ((DOC.tn || {}).pooled || {}).since, q = ((DOC.tn || {}).pooled || {}).before; if (!p || !q) return "";
-    return "The change from a year ago, judged every Friday. Likely: the numbers of a year ago already point the other way; the line then went that way over three months " + p.likely + " of 100 times since 2011 (" + q.likely + " before), about when it turned. Turning: it came back by a usual three-month move, " + p.early_lag + " weeks late, " + p.early_false + " of 100 false. Turned: by two, " + p.sure_lag + " weeks late, " + p.sure_false + " of 100 false. Waiting for it to cross zero was " + p.zero_lag + " weeks late and missed " + (100 - p.zero_caught) + " of 100 turns. None of this called the S&amp;P 500 itself better than luck.";
+    return "The change from a year ago, judged every Friday, on all of these together since 2011. Turning (the line changes color): " + p.early_lag + " weeks after the turn in the middle case, " + p.early_false + " of 100 false. Turned (the arrow): " + p.sure_lag + " weeks after, " + p.sure_false + " of 100 false. Likely (amber): the numbers of a year ago point the other way; the line then went that way over three months " + p.likely + " of 100 times (" + q.likely + " before 2011), but only " + p.likely_caught + " of 100 turns get one. Waiting for it to cross zero was " + p.zero_lag + " weeks late and missed " + (100 - p.zero_caught) + " of 100 turns. Each window shows its own record. None of this called the S&amp;P 500 itself better than luck.";
   }
   function foot() {
     var d = DOC.dr, k = d && d.score ? Object.keys(d.score) : [], n = k.filter(function (id) { return d.score[id].v === "held" || d.score[id].v === "edge"; }).length;

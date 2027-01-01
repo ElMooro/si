@@ -30,8 +30,25 @@ test('a Friday is judged only once its day is over', () => {
 test('on a swinging line the three signs come in order, far ahead of the zero line, and the forecast is right most of the time', () => {
   const r = T.calc(t, v, 'pct', now).record;
   assert.ok(r.turns > 8);
-  assert.ok(r.lag.likely <= r.lag.early && r.lag.early < r.lag.zero, JSON.stringify(r));
+  assert.ok(r.early.lag <= r.sure.lag && r.sure.lag < r.zero.lag && r.early.missed === 0, JSON.stringify(r));
   assert.ok(r.likely[1] / r.likely[0] > 0.75, JSON.stringify(r.likely));
+});
+
+// the coordinator's look at his CCC window, Jan 1 2027 02:03 UTC: after wild years the smaller turns of calm ones were slept through
+test('small turns after wild years still change the color within weeks, and each gets its arrow', () => {
+  const x = []; for (let i = 0; i < 700; i++) { const a = i < 400 ? 40 : 6; x.push(a * Math.sin(i / 13)); }      // tops and bottoms about every 41 weeks
+  const f = T.legs(x, T.usual(x), 1.5).flips, a = T.legs(x, T.usual(x), 2.5).flips, H = T.legs(x, x.map((_, i) => (i < 400 ? 40 : 6)), 1).flips.filter((h) => h.e > 470 && h.e < 650);
+  assert.ok(H.length >= 4);
+  for (const h of H) for (const [l, late] of [[f, 12], [a, 16]]) { const q = l.find((m) => m.d === h.d && m.w > h.e); assert.ok(q && q.w - h.e <= late, JSON.stringify([h, q])); }
+  const flat = Array.from({ length: 700 }, (_, i) => Math.floor(i / 13) % 8 * (Math.floor(i / 104) % 2 ? 1 : -1));                     // a quarterly line stands still most weeks
+  assert.ok(T.usual(flat).slice(200).every((v) => v > 0));
+});
+
+test('a window says its own record in plain sight, short on a phone', () => {
+  const r = T.calc(t, v, 'pct', now), g = T.grade(r);
+  assert.match(T.own(r), /own record, \d+ turns: color .*of \d+ false · arrow .*amber right \d+ of \d+ · old color/);
+  assert.match(T.own(r, true), /^Here: color .+ of \d+ false$/); assert.ok(T.own(r, true).length < 40);
+  assert.equal(r.record.early.bad, g.early.bad); assert.ok(g.turns === r.record.turns);
 });
 
 test('a year-ago value at or below zero gives a change, not a percent, and short histories give no call', () => {
