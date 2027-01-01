@@ -715,6 +715,19 @@ def hot(k):
     k.p.evaluate("()=>document.querySelector('.sheet .scroll').scrollTo(0,560)")
     k.shot("hot-theme-2", 0.4)
     k.back()
+    time.sleep(0.4)
+    k.p.locator(".tab.on .seg button", has_text=re.compile("^Stocks$")).first.evaluate("(e)=>e.click()")
+    k.p.locator(".tab.on .chip", has_text=re.compile("^Most mentioned$")).first.evaluate("(e)=>e.click()")
+    k.p.locator(".tab.on .row.io").nth(1).evaluate("(e)=>e.click()")
+    k.p.locator(".sheet .acts .btn").first.evaluate("(e)=>e.click()")
+    t = k.p.locator(".sheet .sec", has_text="Talk and heat").last
+    t.locator(".plt svg").wait_for()
+    t.scroll_into_view_if_needed()
+    k.shot("hot-stock", 0.8)
+    clean(k, "what's hot: a stock's own page", ".sheet")
+    k.back()
+    time.sleep(0.4)
+    k.back()
 
 
 def journal(k):
@@ -1324,7 +1337,7 @@ def together(o, a, b_, c):
     check("Cy" not in order(a), "a deleted account takes its charts with it")
 
 
-SITE = ["compare-graphs.html#r=1y&g=px%3A%5EGSPC&g=sr%3AFRED%3AWALCL", "compare-graphs.html", "macro-maps.html", "market-calendar.html", "trade-journal.html", "fund-screener.html", "indicator-screener.html", "news-flow.html", "ai-progress.html", "barometers.html"]
+SITE = ["compare-graphs.html#r=1y&g=px%3A%5EGSPC&g=sr%3AFRED%3AWALCL", "compare-graphs.html", "macro-maps.html", "market-calendar.html", "trade-journal.html", "fund-screener.html", "indicator-screener.html", "news-flow.html", "filing-words.html", "ai-progress.html", "barometers.html"]
 
 
 def site(b):

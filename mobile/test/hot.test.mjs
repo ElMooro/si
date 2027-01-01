@@ -23,5 +23,5 @@ test('figures and words', () => {
 });
 test('one theme: its heat, what was written, its stocks and its weeks', () => {
   const x = H.one(d, H.list(d, 'themes', 'said')[0]); assert.equal(Math.round(x.heat), 96); assert.equal(x.fund, 'SMH'); assert.deepEqual(x.stocks.map((s) => s.id), ['MU']); assert.equal(x.ex.length, 1); assert.deepEqual(x.weeks.map((w) => w[0]), ['2026-12-17', '2026-12-24', '2026-12-31']);
-  assert.ok(x.facts.some((f) => f[0] === 'Money in or out this week' && f[1] === '+$400M')); assert.equal(H.one(d, H.list(d, 'stocks', 'said')[0]).heat, null);
+  assert.ok(x.facts.some((f) => f[0] === 'Money in or out this week' && f[1] === '+$400M')); assert.equal(H.one(d, H.list(d, 'stocks', 'said')[0]).heat, null); assert.equal(H.find(d, 'NVDA').n, 4000); assert.equal(H.find(d, 'GDX').kind, 'etfs'); assert.equal(H.find(d, 'KO'), null);
 });

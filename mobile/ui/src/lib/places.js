@@ -18,7 +18,7 @@ export const GROUPS = [
     { n: 'Key numbers', i: 'num', k: 'inflation jobs net liquidity', ...num('key') }, { n: 'S&P 500 signs', i: 'scale', k: 'direction predict positioning dealers gamma', ...num('signs') }, { n: 'Daily calls', i: 'read', k: 'what the system says crisis score risk', ...num('calls') }, { n: 'News', i: 'news', k: 'headlines', tab: 'news', keep: {} }]],
   ['Yours', 'gold', [
     { n: 'Watchlists', i: 'star', k: 'lists colors red tags', own: 'lists' }, { n: 'Journal', i: 'pen', k: 'trading journal trades log', own: 'journal' }, { n: 'Post to X', i: 'xpost', k: 'share chart tweet', tab: 'share', keep: { sharePane: 'ready' } },
-    { n: 'Fund screener', i: 'filter', k: 'etf screener', page: '/fund-screener.html' }, { n: 'Signal screener', i: 'ind', k: 'indicator screener rsi', page: '/indicator-screener.html' }, { n: 'News flow', i: 'news', k: 'news by ticker', page: '/news-flow.html' },
+    { n: 'Fund screener', i: 'filter', k: 'etf screener', page: '/fund-screener.html' }, { n: 'Signal screener', i: 'ind', k: 'indicator screener rsi', page: '/indicator-screener.html' }, { n: 'News flow', i: 'news', k: 'news by ticker', page: '/news-flow.html' }, { n: 'Filing words', i: 'news', k: 'sec filings earnings calls recession layoffs tariffs ai word trends', page: '/filing-words.html' },
     { n: 'My AI', i: 'model', k: 'ai model', page: '/ai-progress.html' }, { n: 'Coding AI', i: 'code', k: 'ai coding', page: '/ai-progress.html#code' }]],
 ];
 export const PLACES = GROUPS.flatMap((g) => g[2]);
