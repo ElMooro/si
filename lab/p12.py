@@ -1,6 +1,6 @@
 import os, sys, subprocess, json, time
-if len(sys.argv) > 1:
-    mode = sys.argv[1]
+if sys.argv[1:2] == ["--mode"]:
+    mode = sys.argv[2]
     sys.path[:0] = ["scripts/boom_signs", "aws/shared"]
     os.environ["BOOM_CACHE"] = "/tmp/boom-cache-" + mode
     import numpy as np
@@ -33,7 +33,7 @@ P = {}
 for m in ("full", "off", "round", "roundoff"):
     e = dict(os.environ, OPENBLAS_NUM_THREADS="1")
     if m.endswith("off"): e["NPY_DISABLE_CPU_FEATURES"] = " ".join(have)
-    P[m] = subprocess.Popen([sys.executable, __file__, m], env=e, stderr=open("/tmp/err-" + m, "w"))
+    P[m] = subprocess.Popen([sys.executable, __file__, "--mode", m], env=e, stderr=open("/tmp/err-" + m, "w"))
 for m, p in P.items():
     if p.wait(): print(m, open("/tmp/err-" + m).read()[-900:])
 print("%.0f s" % (time.time() - t))
