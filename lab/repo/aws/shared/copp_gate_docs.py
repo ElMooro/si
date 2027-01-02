@@ -152,6 +152,22 @@ DOCS = {k: tuple(x.strip() for x in v.split("|")) for k, v in {
     "data/vvix-vov-regime.json": "vvix-vov-regime | auto | -",
     "data/vol-target-unwind.json": "vol-target-unwind | auto | -",
     "data/debate.json": "debate-engine | auto | -",
+    "data/canary-warroom.json": "canary-warroom | auto | -",
+    "data/supply-chain-graph.json": "supply-chain-graph | top_picks[] | -",
+    "data/analyst-actions.json": "analyst-actions | top_picks[] | -",
+    "data/industry-rotation.json": "industry-rotation | leaders[] | - | t:etf",
+    "data/event-desk.json": "event-desk | spinoffs.top[] index_candidates[] | -",
+    "data/spx-beaters.json": "spx-beaters | buckets.*[] | -",
+    "data/earnings-confluence.json": "earnings-confluence | confluence_book[] multi_dimension_bullish[] | -",
+    "data/attention-signals.json": "attention-signals | top_attention[] | -",
+    "data/options-confluence.json": "options-confluence | by_posture.BULLISH_FLOW[] by_posture.BULLISH_LEAN[] by_posture.SQUEEZE_FUEL[] multi_engine_confluence[] | -",
+    "data/options-analytics.json": "options-analytics | top_picks[] | -",
+    "data/trade-tickets.json": "trade-tickets | auto | -",
+    "data/opex-calendar.json": "opex-calendar | auto | -",
+    "data/rv-iv-scanner.json": "rv-iv-scanner | auto | -",
+    "data/pump-mechanics.json": "pump-mechanics | auto | -",
+    "data/lockup-expiration.json": "lockup-expiration | auto | -",
+    "data/correlation-break-trades.json": "correlation-break-trade-router | auto | - | move:primary_recipe.long>primary_recipe.long_watch move:secondary_recipe.long>secondary_recipe.long_watch",
     "data/strategist.json": "strategist | most_backed_names[] | -",
     "data/equity-confluence.json": "equity-confluence | confluence_book[] | -",
 }.items()}
@@ -459,6 +475,54 @@ def slipped(key, doc, gate):
             if d is not None and (d[last] is True and f in YES or isinstance(d[last], str) and BUY.match(d[last])):
                 out.append((t, f, str(d[last])))
     return out
+
+
+def refresh(s3, gate, bucket=copp_gate.BUCKET, write=True, keys=None, workers=4):
+    """every listed live document held against today's switch: a list written before the switch turned is put right the same morning, and what
+    still says buy is reported. Only documents whose answer changed are written, and never over a version written in between (If-Match)."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    def answer(d):
+        return json.dumps({k: v for k, v in d.items() if k != "copp"}, sort_keys=True, default=str), {k: v for k, v in (d.get("copp") or {}).items() if k != "week"}
+
+    def one(key):
+        try:
+            got = s3.get_object(Bucket=bucket, Key=key)
+            b = got["Body"].read()
+            packed = b[:2] == b"\x1f\x8b"
+            raw = gzip.decompress(b) if packed else b
+            doc = json.loads(raw)
+            if not isinstance(doc, dict):
+                return key, "not a list of names", []
+            old = answer(doc)
+            close(key, _bare(before(doc)), gate)
+            left = slipped(key, doc, gate)
+            if answer(doc) == old:
+                return key, "as it was", left
+            if write:
+                new = json.dumps(doc, separators=(",", ":"), default=str).encode()
+                keep = {k: got[k] for k in ("ContentType", "CacheControl", "ContentEncoding", "Metadata") if got.get(k)}
+                s3.put_object(Bucket=bucket, Key=key, Body=gzip.compress(new, 6) if packed else new, IfMatch=got["ETag"], **keep)
+            return key, "put right", left
+        except Exception as exc:  # noqa: BLE001
+            code = getattr(exc, "response", {}).get("Error", {}).get("Code") or type(exc).__name__
+            return key, {"NoSuchKey": "no such document", "PreconditionFailed": "written in between"}.get(code, "not read (%s)" % code), []
+    with ThreadPoolExecutor(workers) as ex:
+        return list(ex.map(one, keys or list(DOCS)))
+
+
+def _bare(x):
+    """the document without the switch's own marks"""
+    if isinstance(x, list):
+        for v in x:
+            _bare(v)
+    elif isinstance(x, dict):
+        c = x.get("copp")
+        if isinstance(c, dict) and "open" in c:
+            del x["copp"]
+        for v in x.values():
+            _bare(v)
+    return x
 
 
 # ---------------------------------------------------------------- the door -------------------------------------------------
