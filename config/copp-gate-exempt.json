@@ -133,9 +133,6 @@
    "stat-arb",
    "trend-reversal",
    "ways-in"
-  ],
-  "the Khalid engine's own files belong to its own work: its list (data/khalid.json) is held by justhodl-copp-gate every day (copp_gate_docs.FIX)": [
-   "khalid"
   ]
  }
 }

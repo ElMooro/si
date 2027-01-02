@@ -38,7 +38,7 @@ DOCS = {k: tuple(x.strip() for x in v.split("|")) for k, v in {
     "data/best-trades.json": "best-trades | picks[] lists.*[] | side",
     "data/market-ai.json": "scripts/market_ai | stocks.groups.*.up[] funds.groups.*.up[] funds.up[] | -",
     "data/decision-desk.json": "decision-desk | | -",
-    "data/khalid.json": "held/khalid | selected[] | -",       # held by the daily refresh: its own files belong to its own work
+    "data/khalid.json": "khalid | selected[] | -",
     "data/best-setups.json": "best-setups | top_setups[] triple_threats[] buildout_threats[] structural_chokepoints[] meta_confluence_book[] resilient_setups[] structural_at_trough[] | verdict | text:why move:by_verdict.STRONG~BUY>by_verdict.WATCH move:by_verdict.BUY>by_verdict.WATCH",
     "data/buy-check/screener.json": "buy-check | rows[] | lean",
     "data/combined-score.json": "combined-score | board[] stocks.top[] | read",

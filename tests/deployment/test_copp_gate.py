@@ -145,7 +145,7 @@ def test_no_engine_can_suggest_a_buy_outside_the_rule():
     assert not loose, 'these say buy outside the Copp rule: %s' % loose
     assert not unwired, 'these publish a listed document without the install line: %s' % unwired
     for fn in listed - seen:
-        if not fn.startswith(('scripts/', 'held/')):
+        if not fn.startswith('scripts/'):
             assert 'copp_gate_docs.install()' in text('aws', 'lambdas', 'justhodl-' + fn, 'source', 'lambda_function.py'), fn
     for path in ('scripts/market_ai/store.py', 'scripts/boom_signs/run.py'):
         assert 'copp_gate_docs.body(' in text(*path.split('/')), path

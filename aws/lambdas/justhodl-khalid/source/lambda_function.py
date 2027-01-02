@@ -23,6 +23,11 @@ from provider_flow_evidence import project as project_provider_flow_evidence
 from breadth import apply_breadth_confirmation
 from scoring import contract_error, number, rank_candidates, score_candidate
 from qualification import publish_qualification
+try:  # no stock or fund goes out as a buy while Copp says no (Khalid, 2027-01-02; aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 
 
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")

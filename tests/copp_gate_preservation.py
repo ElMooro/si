@@ -7,10 +7,11 @@ REST = "    import copp_gate_docs\n    copp_gate_docs.install()\nexcept ImportEr
 
 
 CLOSURE = "        closure-={'copp_gate.py','copp_gate_docs.py'}  # 2027-01-02: the Copp switch, every engine that suggests buying carries it\n"
+KHALID = "    from network_preservation import without_copp_gate; text = without_copp_gate(text)  # 2027-01-02: the Copp switch\n"
 
 
 def without(text):
-    text = text.replace(CLOSURE, "", 1)
+    text = text.replace(CLOSURE, "", 1).replace(KHALID, "", 1)
     m = BLOCK.search(text)
     if not m:
         return text
