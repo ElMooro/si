@@ -1,0 +1,2 @@
+from common import *
+d=json.loads(raw("data/decision-desk.json")); c=d["conclusion"]; print(d.get("copp")); print(c.get("text")); print("favor",c.get("favor")); print("watch",[x.get("id") for x in c.get("favor_watch") or []]); print("trim",[x.get("id") for x in c.get("reduce") or []]); print([(k,type(v).__name__) for k,v in c.items()]); print([(t.get("id"),t.get("label"),t.get("call"),t.get("stance")) for t in d["topics"]])
