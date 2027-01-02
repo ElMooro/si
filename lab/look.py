@@ -7,10 +7,10 @@ sys.path.insert(0, "lab/src")
 import boto3, lambda_function as L, qq_build as B
 t = time.time(); s3 = boto3.client("s3"); today = time.strftime("%Y-%m-%d", time.gmtime())
 got, kept = L.gather(s3, today)
-doc, hist, phone = B.build(today, time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), got, kept)
+doc, hist = B.build(today, time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), got, kept)
 print("built", round(time.time() - t, 1), "kept", kept, doc["now"]["line"], doc["next"]["name"])
 os.makedirs(SITE + "/data/qe-qt", exist_ok=True)
-for k, x in (("qe-qt", doc), ("qe-qt/history", hist), ("qe-qt/phone", phone)): json.dump(x, open("%s/data/%s.json" % (SITE, k), "w")); json.dump(x, open("%s/%s.json" % (OUT, k.replace("/", "-")), "w"))
+for k, x in (("qe-qt", doc), ("qe-qt/history", hist)): json.dump(x, open("%s/data/%s.json" % (SITE, k), "w")); json.dump(x, open("%s/%s.json" % (OUT, k.replace("/", "-")), "w"))
 for f in os.listdir("lab/site"): shutil.copy("lab/site/" + f, SITE)
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
