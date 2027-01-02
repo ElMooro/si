@@ -210,7 +210,7 @@
     w.addEventListener("hashchange", function () { if (w.location.hash === "#liquidity-turn") { hold = true; if (n > 50) { n = 30; tick(); } } });
     function tick() {
       var we = d.getElementById("jh-we");
-      if (we && we.parentNode === el.parentNode && el.compareDocumentPosition(we) & 2) el.parentNode.insertBefore(el, we);
+      if (we && el.compareDocumentPosition(we) & 2 && !we.contains(el)) { el.parentNode.insertBefore(we, el.nextSibling); we.style.margin = "14px auto"; we.style.maxWidth = "min(1400px, calc(100% - 32px))"; }
       var nav = d.querySelector("nav.nav,body>nav,.topnav"), box = nav && nav.getBoundingClientRect();
       if (box && /sticky|fixed/.test(w.getComputedStyle(nav).position) && box.width > w.innerWidth * 0.8 && box.height < 200) el.style.scrollMarginTop = Math.round(box.height + 4) + "px";   // the menu takes three rows on a phone
       if (hold) { var gap = parseFloat(w.getComputedStyle(el).scrollMarginTop) || 0; if (Math.abs(el.getBoundingClientRect().top - gap) > 3) el.scrollIntoView({ behavior: "instant", block: "start" }); }
