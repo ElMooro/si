@@ -1,3 +1,4 @@
+# Since Jan 2 2027 its AWS engine justhodl-chart-closes starts it on time; this timer is only the spare and does nothing when that engine has finished.
 name: Market bank refresh
 
 # Keeps the chart/watchlist US stock & ETF banks (data/warm/tv-bars/universe/) current after every session.
@@ -6,7 +7,7 @@ name: Market bank refresh
 # custody rule (no fallback after a TradingView refusal) is unchanged. See scripts/refresh_market_banks.py.
 on:
   schedule:
-    - cron: '45 21 * * 1-5'   # one pass a day (Khalid 2026-10-20): 16:45 New York in EST, 17:45 in EDT -- after the close
+    - cron: '20 5 * * 2-6'   # the spare, four hours after the AWS start at 01:20 UTC
   push:
     branches: [main]
     paths:
@@ -42,6 +43,7 @@ jobs:
       - name: Refresh banks
         run: |
           pip install -q boto3
+          if [ "${{ github.event_name }}" = schedule ] && python3 scripts/daily_parcel/fresh.py chart-closes; then exit 0; fi
           python3 scripts/refresh_market_banks.py --days ${{ github.event.inputs.days || '30' }} --report market-bank-refresh.json
           python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import json

@@ -2,10 +2,10 @@
 # that  hedge funds and institutions use to predict direction of future sp500 moves"). Once a day: today's readings from free public
 # files and documents JustHodl already writes; once a month: every gauge's tested record again. It runs on GitHub's own machine, which
 # costs nothing; on AWS it only reads and writes files. It starts no engine and asks no paid service. A failed run changes nothing.
+# Since Jan 2 2027 its AWS engine justhodl-spx-direction starts it on time; this timer is only the spare and does nothing when that engine has finished.
 name: S&P 500 direction gauges
 on:
-  schedule:            # after the night's engines; GitHub starts these late or skips some, so two chances: the second stops at once if the day is done
-    - cron: '47 7 * * *'
+  schedule:
     - cron: '18 11 * * *'
   workflow_dispatch:
     inputs:
@@ -48,4 +48,5 @@ jobs:
           PYTHONUNBUFFERED: '1'
         run: |
           set -euo pipefail
+          if [ "${{ github.event_name }}" = schedule ] && python3 scripts/daily_parcel/fresh.py spx-direction; then exit 0; fi
           python3 scripts/spx_direction/build.py $ARGS || { echo "once more"; sleep 60; python3 scripts/spx_direction/build.py $ARGS; }

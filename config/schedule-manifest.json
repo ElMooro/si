@@ -16727,6 +16727,81 @@
    ]
   },
   {
+   "expr": "cron(20 15 * * ? *)",
+   "group": "default",
+   "kind": "scheduler",
+   "name": "justhodl-new-orders-daily",
+   "state": "ENABLED",
+   "timezone": "UTC",
+   "targets": [
+    {
+     "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-new-orders",
+     "input": "{}",
+     "path": null
+    }
+   ]
+  },
+  {
+   "expr": "cron(26 13 * * ? *)",
+   "group": "default",
+   "kind": "scheduler",
+   "name": "justhodl-leading-indicators-daily",
+   "state": "ENABLED",
+   "timezone": "UTC",
+   "targets": [
+    {
+     "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-leading-indicators",
+     "input": "{}",
+     "path": null
+    }
+   ]
+  },
+  {
+   "expr": "cron(45 11 ? * TUE-SAT *)",
+   "group": "default",
+   "kind": "scheduler",
+   "name": "justhodl-boom-signs-daily",
+   "state": "ENABLED",
+   "timezone": "UTC",
+   "targets": [
+    {
+     "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-boom-signs",
+     "input": "{}",
+     "path": null
+    }
+   ]
+  },
+  {
+   "expr": "cron(47 7 * * ? *)",
+   "group": "default",
+   "kind": "scheduler",
+   "name": "justhodl-spx-direction-daily",
+   "state": "ENABLED",
+   "timezone": "UTC",
+   "targets": [
+    {
+     "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-spx-direction",
+     "input": "{}",
+     "path": null
+    }
+   ]
+  },
+  {
+   "expr": "cron(20 1 ? * TUE-SAT *)",
+   "group": "default",
+   "kind": "scheduler",
+   "name": "justhodl-chart-closes-daily",
+   "state": "ENABLED",
+   "timezone": "UTC",
+   "targets": [
+    {
+     "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-chart-closes",
+     "input": "{}",
+     "path": null
+    }
+   ]
+  },
+  {
    "expr": "cron(10 13 * * ? *)",
    "group": "default",
    "kind": "scheduler",

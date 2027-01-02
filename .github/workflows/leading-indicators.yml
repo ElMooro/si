@@ -3,10 +3,11 @@
 # share of countries whose leading index is rising. It writes data/leading-indicators.json, which leading-indicators.html reads. It runs on
 # GitHub's own machine, which costs nothing; on AWS it only reads and writes files. It starts no engine and asks no paid service. A failed run
 # changes nothing: yesterday's page stays.
+# Since Jan 2 2027 its AWS engine justhodl-leading-indicators starts it on time; this timer is only the spare and does nothing when that engine has finished.
 name: Leading indicators
 on:
   schedule:            # once a day, as every engine; GitHub now and then skips a day, which figures that come out once a month can stand
-    - cron: '26 13 * * *'
+    - cron: '26 17 * * *'
   workflow_dispatch:
     inputs:
       args:
@@ -64,4 +65,6 @@ jobs:
         env:
           ARGS: ${{ github.event.inputs.args }}
           PYTHONUNBUFFERED: '1'
-        run: python3 scripts/leading_indicators/build.py $ARGS
+        run: |
+          if [ "${{ github.event_name }}" = schedule ] && python3 scripts/daily_parcel/fresh.py leading-indicators; then exit 0; fi
+          python3 scripts/leading_indicators/build.py $ARGS

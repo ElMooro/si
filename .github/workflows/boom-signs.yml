@@ -3,10 +3,11 @@
 # known that day, holds the whole way of scoring against history again (failed companies included) and writes data/boom-signs*.json, which
 # boom-signs.html reads. It runs on GitHub's own machine, about five minutes, starts no engine; on AWS it only reads and writes files (under $1 a
 # month). Prints counts only: prices, market values and statements stay in the private bank. A failed run changes nothing: yesterday's page stays.
+# Since Jan 2 2027 its AWS engine justhodl-boom-signs starts it on time; this timer is only the spare and does nothing when that engine has finished.
 name: Industry booms and busts
 on:
   schedule:
-    - cron: '45 11 * * 2-6'
+    - cron: '45 15 * * 2-6'
   workflow_dispatch:
     inputs:
       look:
@@ -51,4 +52,6 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
-      - run: python3 scripts/boom_signs/run.py
+      - run: |
+          if [ "${{ github.event_name }}" = schedule ] && python3 scripts/daily_parcel/fresh.py boom-signs; then exit 0; fi
+          python3 scripts/boom_signs/run.py
