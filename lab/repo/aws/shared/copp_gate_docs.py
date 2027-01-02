@@ -6,13 +6,15 @@ From then on, whenever this process writes a document listed in DOCS, every name
   open    the row goes out as the engine wrote it, with  copp: {"open": true}
   closed  its buy word becomes WATCH, a trade ticket says "watch only", and the row carries  copp: {"open": false, "by": [what closed it]}
           the engine's own word stays beside it in copp.was, for the graders: before(doc) gives the document as the engine's method wrote it,
-          so every test record goes on unbroken
+          so every test record goes on unbroken. Engines with the line above also read listed documents that way: one engine's
+          score never changes because another one's list is closed
 The document itself gets  copp: {open, why, week, closed, of}. Scores, ranks and everything that isn't a buy word stay as they are.
 Facts are not suggestions and are left alone: what insiders, funds and Congress bought, analysts' ratings, patterns on the tape.
 A new engine that suggests stocks or funds: add its document to DOCS and the line above to its lambda_function.py; the deploy test
 tests/deployment/test_copp_gate.py lists what is missing, and justhodl-copp-gate reads the live documents every day for what slipped through."""
 import fnmatch
 import gzip
+import io
 import json
 import re
 
@@ -21,15 +23,18 @@ import copp_gate
 BUY = re.compile(r"^\s*(?:(?:strong|lean|leaning|conviction|speculative)[ _]+)?(?:buy|long|accumulate|overweight|ready|actionable|enter|go long|buy now)\s*$", re.I)
 OUTSIDE = re.compile(r"crypto|coin|token|currenc|forex|\bfx\b|future|commodity_fut", re.I)
 TICKER = re.compile(r"^\$?[A-Z][A-Z0-9]{0,5}([.\-][A-Z]{1,3})?$")
+SHORT = re.compile(r"^\s*(?:(?:strong|lean|leaning)[ _]+)?(?:short|sell|down|bearish|avoid|reduce|exit|trim)\b", re.I)          # a bet on a fall is no buy
 PAIR = re.compile(r"\bLONG ([A-Z.\-]{1,6})(\s*/\s*)SHORT ([A-Z.\-]{1,6})")
 TICKETS = ("trade_ticket", "recommended_trade", "trade_plan")
 SAY = ("strategy", "instrument", "action", "side", "entry", "entry_timing", "note", "rationale")
+YES = ("actionable",)                                     # fields that say it with true
+MARKET_ETF = {"spy": "SPY", "qqq": "QQQ", "efa": "EFA", "eem": "EEM", "bonds": "TLT", "gold": "GLD", "oil": "USO", "copper": "CPER"}
 ONLY = "Watch only, no buy now. "
 # document: engine | lists of names it suggests (a.b[] ; * = every key) | fields that hold its word | more
 DOCS = {k: tuple(x.strip() for x in v.split("|")) for k, v in {
     "data/best-trades.json": "best-trades | picks[] lists.*[] | side",
-    "data/best-setups.json": "best-setups | top_setups[] triple_threats[] buildout_threats[] structural_chokepoints[] meta_confluence_book[] resilient_setups[] structural_at_trough[] | verdict | text:why",
-    "data/buy-check.json": "buy-check | assets[] stocks[] top[] | lean verdict",
+    "data/decision-desk.json": "decision-desk | | -",
+    "data/best-setups.json": "best-setups | top_setups[] triple_threats[] buildout_threats[] structural_chokepoints[] meta_confluence_book[] resilient_setups[] structural_at_trough[] | verdict | text:why move:by_verdict.STRONG_BUY>by_verdict.WATCH move:by_verdict.BUY>by_verdict.WATCH",
     "data/buy-check/screener.json": "buy-check | rows[] | lean",
     "data/combined-score.json": "combined-score | board[] stocks.top[] | read",
     "data/combined-score/stocks.json": "combined-score | rows[] | read",
@@ -49,9 +54,9 @@ DOCS = {k: tuple(x.strip() for x in v.split("|")) for k, v in {
     "data/pick-models.json": "pick-models | stocks[] top_def[] | -",
     "data/fortress.json": "fortress | top_picks[] board[] | -",
     "data/opportunities.json": "opportunity-engine | top_opportunities[] | -",
-    "data/opportunity-finder.json": "opportunity-finder | rows[] | -",
+    "data/opportunity-finder.json": "opportunity-finder | rows[] | - | t:s",
     "data/boom-radar.json": "boom-radar | boom_candidates[] top_picks[] high_conviction[] | -",
-    "data/boom-signs.json": "- | stocks.best[] | -",
+    "data/boom-signs.json": "scripts/boom_signs | stocks.best[] | -",
     "data/chokepoint.json": "chokepoint | top_picks[] highest_conviction_book[] confirmed_chokepoint_book[] cheap_chokepoint_book[] | -",
     "data/cyclical-bagger.json": "cyclical-bagger | top_picks[] full_20x_book[] | -",
     "data/52wk-quality-breakout.json": "52wk-quality-breakout | picks[] | -",
@@ -68,7 +73,6 @@ DOCS = {k: tuple(x.strip() for x in v.split("|")) for k, v in {
     "data/deep-value-overlap.json": "deep-value-overlap | prime_setups[] elite_setups[] | -",
     "data/deep-value.json": "deep-value-screener | summary.top_25_overall[] summary.tier_a[] summary.contrarian_top[] | -",
     "data/nobrainers.json": "asymmetric-hunter | summary.top_25_overall[] summary.top_15_tier2[] summary.top_10_tier3[] summary.mu_grade_top_15[] | -",
-    "data/precatalyst-vol-expansion.json": "precatalyst-vol-expansion | picks[] | -",
     "data/pre-pump-signals.json": "pre-pump-detector | summary.top_25_overall[] | -",
     "data/pead-signals.json": "pead-detector | summary.top_30_overall[] summary.best_smallcap[] | -",
     "data/quality-on-sale.json": "quality-on-sale | near_qualified_4_of_5[] qualified_5_of_5[] book_screen.candidates[] | -",
@@ -79,20 +83,20 @@ DOCS = {k: tuple(x.strip() for x in v.split("|")) for k, v in {
     "data/rotation-chains.json": "rotation-chain | top_next_up[] | -",
     "data/starmine.json": "starmine | top_25_conviction[] | -",
     "data/magic-formula.json": "magic-formula | top_30[] | -",
-    "data/pairs-arb.json": "pairs-arb | pairs[] | - | pair:trade",
-    "data/floor-audit.json": "floor-audit | tickers.* | recommendation.action why_block.action | text:recommendation.plain key",
+    "data/pairs-arb.json": "pairs-arb | pairs[] | - | pair:trade t:long_leg.symbol",
+    "data/floor-audit.json": "floor-audit | tickers.* | recommendation.action why_block.action | key move:actions.BUY>actions.WATCH move:actions.ACCUMULATE>actions.WATCH",
     "data/trend-engine.json": "trend-engine | positions[] strongest_long | direction",
     "data/fast-filings.json": "fast-filings | picks[] | -",
     "data/ma-reversion.json": "ma-reversion | stock_setups[] | -",
     "data/insider-buys-enriched.json": "insider-buys-enriched | top_setups[] | -",
     "data/market-map.json": "market-map | cheap_candidates[] | -",
     "data/stock-valuations.json": "stock-valuations | underlooked_top[] | -",
-    "data/regime-board.json": "regime-board | tables.sectors[] tables.industries[] tables.etfs[] tables.stocks[] tables.assets[] | -",
+    "data/regime-board.json": "regime-board | tables.sectors[] tables.industries[] tables.etfs[] tables.stocks[] tables.assets[] | - | t:s",
     "data/smart-beta.json": "smart-beta | top_25_diversified[] market.top_25[] | -",
     "data/beta-laggards.json": "beta-laggard | top_candidates[] groups[].laggards[] | -",
     "data/bagger-engine.json": "bagger-engine | top_100[] | -",
     "data/upside-radar.json": "upside-radar | scans.*[] | -",
-    "data/upside-theses.json": "upside-thesis | theses[] | -",
+    "data/upside-theses.json": "upside-thesis | theses.* | -",
     "data/buzz-velocity.json": "buzz-velocity | stealth_picks[] | -",
     "data/conviction.json": "conviction-engine | single_names[] | -",
     "data/alpha-council.json": "alpha-council | consensus_calls[] council[].top_call | -",
@@ -105,7 +109,6 @@ DOCS = {k: tuple(x.strip() for x in v.split("|")) for k, v in {
     "data/bottleneck-boom.json": "bottleneck-boom | ranks[] | -",
     "data/strategist.json": "strategist | most_backed_names[] | -",
     "data/equity-confluence.json": "equity-confluence | confluence_book[] | -",
-    "data/sell-signals.json": "- | | -",
 }.items()}
 
 
@@ -152,7 +155,11 @@ def _hold(row, field):
     return (row, last) if last in row else (None, None)
 
 
-def ticker(row, key=None):
+def ticker(row, key=None, field=None):
+    if field:
+        d, last = _hold(row, field)
+        v = d[last] if d else None
+        return "SPY" if v in ("^GSPC", "SPX") else v if isinstance(v, str) and TICKER.match(v) else None
     for k in copp_gate.TICKER_KEYS[:5] + ("asset", "long_leg", "id"):
         v = row.get(k)
         if isinstance(v, str) and TICKER.match(v):
@@ -175,15 +182,74 @@ def soft(v):
 
 
 # ---------------------------------------------------------------- closing --------------------------------------------------
-def _ticket(t):
+def _ticket(t, at, was):
+    """a trade ticket of a closed name: its words say so, its size is nothing"""
     for k, v in list(t.items()):
         if isinstance(v, dict):
-            _ticket(v)
+            _ticket(v, at + "." + k, was)
         elif k in SAY and isinstance(v, str) and v and not v.startswith(ONLY):
-            t[k] = soft(v) if BUY.match(v) else ONLY + v
-        elif k in ("position_size_pct", "size_pct_portfolio", "size_pct") and isinstance(v, (int, float)):
-            t[k] = 0
-    return t
+            was[at + "." + k], t[k] = v, soft(v) if BUY.match(v) else ONLY + v
+        elif k in ("position_size_pct", "size_pct_portfolio", "size_pct") and isinstance(v, (int, float)) and v:
+            was[at + "." + k], t[k] = v, 0
+
+
+def _put(doc, path, new, was):
+    d, last = _hold(doc, path)
+    if d is not None and d[last] != new:
+        was[path], d[last] = d[last], new
+
+
+def _best_trades(doc, g, was):
+    if not g.market()["open"]:
+        _put(doc, "market.action", "wait", was)
+        for d in (doc.get("recent_days") or [])[-1:]:
+            if d.get("action") == "buy":
+                d["action"], d["copp"] = "wait", {"open": False, "was": {"action": "buy"}}
+
+
+def _screener(doc, g, was):
+    _put(doc, "head.lean.lean_buy", sum(1 for r in doc.get("rows") or [] if r.get("lean") == "lean buy"), was)
+    if (doc.get("head") or {}).get("buy_now"):
+        _put(doc, "head.buy_now", sum(1 for r in doc["rows"] if r.get("fits") and (r.get("copp") or {}).get("open")), was)
+
+
+def _setups(doc, g, was):
+    v = doc.get("by_verdict") or {}
+    for f, k in (("strong_buy", "STRONG BUY"), ("buy", "BUY"), ("watch", "WATCH")):
+        if k in v:
+            _put(doc, "stats." + f, (doc.get("stats") or {}).get("watch", 0) + len(was.get("by_verdict.STRONG BUY", [])) + len(was.get("by_verdict.BUY", []))
+                 - len(v.get("STRONG BUY", [])) - len(v.get("BUY", [])) if f == "watch" else len(v[k]), was)
+
+
+def _decision(doc, g, was):
+    """Final decisions: a market it favors whose fund is closed goes to `favor_watch`, and its sentence says so"""
+    c = doc.get("conclusion") or {}
+    shut = [x for x in c.get("favor") or [] if x.get("id") in MARKET_ETF and not g.open(MARKET_ETF[x["id"]])]
+    if not shut:
+        return
+    keep = [x for x in c["favor"] if x not in shut]
+    names = lambda l: ", ".join(x.get("short") or x.get("name") or "" for x in l)      # noqa: E731
+    text = str(c.get("text") or "")
+    new = text.replace("Favor %s." % names(c["favor"]), ("Favor %s. " % names(keep) if keep else "") + "%s scored best, but Copp keeps it a watch, not a buy." % names(shut))
+    _put(doc, "conclusion.favor", keep, was)
+    _put(doc, "conclusion.text", new, was)
+    c["favor_watch"] = [{**x, "copp": {"open": False, "by": g.of(MARKET_ETF[x["id"]])["by"], "fund": MARKET_ETF[x["id"]]}} for x in shut]
+    ids = {x["id"] for x in shut}
+    for r in [*(doc.get("topics") or []), *(c.get("trusted") or []), *(c.get("reward_risk") or [])]:
+        if isinstance(r, dict) and r.get("id") in ids and str(r.get("label")).lower().startswith("favor"):
+            r["copp"] = {"open": False, "was": {"label": r["label"]}}
+            r["label"] = "Scores best, on watch"
+
+
+FIX = {"data/best-trades.json": _best_trades, "data/buy-check/screener.json": _screener, "data/best-setups.json": _setups, "data/decision-desk.json": _decision}
+
+
+def _falls(r, fields):
+    for f in (*fields, "direction", "side"):
+        d, last = _hold(r, f)
+        if d is not None and isinstance(d[last], str) and SHORT.match(d[last]):
+            return True
+    return False
 
 
 def close(key, doc, gate=None):
@@ -194,11 +260,13 @@ def close(key, doc, gate=None):
     g = gate or copp_gate.load()
     fields = [f for f in spec[2].split() if f != "-"]
     more = [m.split(":", 1) for m in (spec[3].split() if len(spec) > 3 else []) if ":" in m]
-    bykey = len(spec) > 3 and "key" in spec[3].split()
+    bykey, tf = len(spec) > 3 and "key" in spec[3].split(), dict(more).get("t")
+    more = [m for m in more if m[0] not in ("t", "move")]
+    moves = [m.split(":", 1)[1].replace("_", " ").split(">") for m in (spec[3].split() if len(spec) > 3 else []) if m.startswith("move:")]
     n = shut = 0
     for r, k in rows(doc, spec):
-        t = ticker(r, k if bykey else None)
-        if t is None or "copp" in r:
+        t = ticker(r, k if bykey else None, tf)
+        if t is None or "copp" in r or _falls(r, fields):
             continue
         v = g.of(t, kind(r, t))
         if v["k"] in ("outside", "cash"):
@@ -216,7 +284,7 @@ def close(key, doc, gate=None):
                 continue
             if isinstance(d[last], str) and BUY.match(d[last]):
                 was[f], d[last] = d[last], soft(d[last])
-            elif d[last] is True:
+            elif d[last] is True and f in YES:
                 was[f], d[last] = True, False
         for how, f in more:
             d, last = _hold(r, f)
@@ -234,12 +302,26 @@ def close(key, doc, gate=None):
                 was[f], d[last] = d[last], new
         for f in TICKETS:
             if isinstance(r.get(f), dict):
-                was[f] = json.loads(json.dumps(r[f]))
-                _ticket(r[f])
+                _ticket(r[f], f, was)
         if was:
             c["was"] = was
+    was = {}
+    for src, dst in moves:                                   # lists of bare tickers: the closed ones go to the watch list
+        src, dst = (next((p for p in (q.replace(" ", "_"), q) if _hold(doc, p)[0] is not None), q) for q in (src, dst))
+        d, last = _hold(doc, src)
+        if d is None or not isinstance(d[last], list):
+            continue
+        out = [t for t in d[last] if isinstance(t, str) and not g.open(t)]
+        if out:
+            e, l2 = _hold(doc, dst)
+            if e is not None:
+                was.setdefault(dst, list(e[l2]))
+                e[l2] = e[l2] + [t for t in out if t not in e[l2]]
+            was[src], d[last] = d[last], [t for t in d[last] if t not in out]
+    if key in FIX:
+        FIX[key](doc, g, was)
     m = g.market()
-    doc["copp"] = {"open": m["open"], "why": m["why"], "week": g.head.get("week"), "closed": shut, "of": n}
+    doc["copp"] = {"open": m["open"], "why": m["why"], "week": g.head.get("week"), "closed": shut, "of": n, **({"was": was} if was else {})}
     return doc
 
 
@@ -259,6 +341,8 @@ def before(doc):
                 if k != "copp":
                     back(v)
     back(doc)
+    if isinstance(doc, dict) and isinstance(doc.get("conclusion"), dict):
+        doc["conclusion"].pop("favor_watch", None)
     return doc
 
 
@@ -266,9 +350,10 @@ def slipped(key, doc, gate):
     """what a published document still suggests although its name is closed: [(ticker, field, word)]. Empty = the rule holds."""
     out, spec = [], DOCS.get(key)
     fields = [f for f in (spec[2].split() if spec else []) if f != "-"]
+    tf = next((m[2:] for m in (spec[3].split() if spec and len(spec) > 3 else []) if m.startswith("t:")), None)
     for r, k in rows(doc, spec) if spec else ():
-        t = ticker(r, k)
-        if t is None:
+        t = ticker(r, k, tf)
+        if t is None or _falls(r, fields):
             continue
         v = gate.of(t, kind(r, t))
         if v["open"]:
@@ -278,7 +363,7 @@ def slipped(key, doc, gate):
             out.append((t, "list", "no mark"))
         for f in fields:
             d, last = _hold(r, f)
-            if d is not None and (d[last] is True or isinstance(d[last], str) and BUY.match(d[last])):
+            if d is not None and (d[last] is True and f in YES or isinstance(d[last], str) and BUY.match(d[last])):
                 out.append((t, f, str(d[last])))
     return out
 
@@ -307,6 +392,20 @@ def body(key, raw, gate=None):
         return raw
 
 
+def _as_written(got):
+    """a listed document read by an engine with install(): the engine's own words, as before the switch"""
+    from botocore.response import StreamingBody
+    b = new = got["Body"].read()
+    try:
+        raw = gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b
+        if b'"was":' in raw:
+            new = json.dumps(before(json.loads(raw)), separators=(",", ":")).encode()
+            new = gzip.compress(new, 1) if b[:2] == b"\x1f\x8b" else new
+    except Exception as exc:  # noqa: BLE001
+        print("[copp-gate] read as stored (%s)" % type(exc).__name__)
+    got["Body"], got["ContentLength"] = StreamingBody(io.BytesIO(new), len(new)), len(new)
+
+
 def install():
     """every put_object of this process to a listed document goes through close(); nothing else is touched"""
     if _on["done"]:
@@ -318,8 +417,12 @@ def install():
     plain = BaseClient._make_api_call
 
     def call(self, operation, params):
-        if operation == "PutObject" and params.get("Key") in DOCS and params.get("Body") is not None and "ContentMD5" not in params:
+        mine = operation in ("PutObject", "GetObject") and params.get("Key") in DOCS
+        if mine and operation == "PutObject" and params.get("Body") is not None and "ContentMD5" not in params:
             params = {**params, "Body": body(params["Key"], params["Body"])}
-        return plain(self, operation, params)
+        got = plain(self, operation, params)
+        if mine and operation == "GetObject" and "Range" not in params:
+            _as_written(got)
+        return got
     BaseClient._make_api_call = call
     _on["done"] = True
