@@ -418,8 +418,6 @@ th { position: sticky; top: 0; background: var(--k-panel-2); color: var(--k-mute
 #kb-test h3 { margin: 28px 0 10px; font: 650 16px var(--jh-mono); }
 #kb-test .k-note { margin: 8px 0 0; }
 @media (max-width: 1180px) {
-  .kb-seg { flex-wrap: nowrap; overflow-x: auto; }
-  .kb-seg button { flex: none; }
   .k-bases .k-section-head h2 { font-size: 19px; }
 }
 @media (max-width: 760px) {
