@@ -356,6 +356,7 @@ th { position: sticky; top: 0; background: var(--k-panel-2); color: var(--k-mute
 .kb-gate.shut b { color: var(--k-red); }
 .kb-gate.open b { color: var(--k-green); }
 .kb-gate span { color: #c8c1b1; font-size: 13px; }
+.k-alarm:has([data-level="1"], [data-level="2"], [data-level="3"]) + .k-bases .kb-gate.shut span { display: none; }   /* the alarm strip right above gives the same dates */
 .kb-seg b { margin-left: 5px; opacity: .75; }
 .kb-seg button { white-space: nowrap; }
 .kb-small button { padding: 6px 9px; }
