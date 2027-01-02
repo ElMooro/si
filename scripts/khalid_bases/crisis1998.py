@@ -1,7 +1,8 @@
 """The 1998 crisis, once: the long record starts on December 31, 1997, and a base needs three years before it.  So for 1998 the setup is held against
-older monthly prices of the stocks that are still listed today (Yahoo).  Companies that are gone are NOT in it, which flatters every figure, for the
-setup and for similar stocks alike; the page says so.  Writes the private khalid-base-bank/v1/crisis-1998.json.gz, which record.py adds to its table.
-    python3 scripts/khalid_bases/crisis1998.py [file with the prices already fetched]"""
+the older monthly returns of the stocks still listed today that the Season engine already keeps (from 1988, closes with dividends, no volume and no
+highs or lows).  Companies that are gone are NOT in it, which flatters every figure, for the setup and for similar stocks alike, and the breakout's
+volume is unknown; the page says both.  Writes the private khalid-base-bank/v1/crisis-1998.json.gz, which record.py adds to its table.  No outside call.
+    python3 scripts/khalid_bases/crisis1998.py"""
 import json
 import os
 import sys
@@ -17,62 +18,50 @@ import kb_double as W2  # noqa: E402
 import record as R  # noqa: E402
 from kb_store import BANK, Store  # noqa: E402
 
-FIRST, LAST, FROM, TO = 1980, 2003, "1998-01", "1998-12"
+FIRST, LAST, FROM, TO = 1987, 2003, "1998-01", "1998-12"
 
 
-def fetch(s):
-    import urllib.error
-    import urllib.request
-    from concurrent.futures import ThreadPoolExecutor
-    tk = s.js("sharadar-bank/tickers.json.gz")
-    i = {n: k for k, n in enumerate(tk["columns"])}
-    names = sorted({r[i["ticker"]] for r in tk["rows"] if r[i["table"]] == "SEP" and (r[i["firstpricedate"]] or "9") < "1998-01-10" and r[i["isdelisted"]] == "N" and "Common Stock" in (r[i["category"]] or "")})
-
-    def one(t):
-        u = "https://query1.finance.yahoo.com/v8/finance/chart/%s?period1=0&period2=1104537600&interval=1mo&events=split" % t.replace(".", "-")
-        for k in range(3):
-            try:
-                q = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36"})
-                d = json.loads(urllib.request.urlopen(q, timeout=20).read())["chart"]["result"][0]
-                p, a = d["indicators"]["quote"][0], d["indicators"]["adjclose"][0]["adjclose"]
-                return t, [[time.strftime("%Y-%m", time.gmtime(x + 43200)), p["open"][j], p["high"][j], p["low"][j], p["close"][j], a[j], p["volume"][j]] for j, x in enumerate(d["timestamp"])]
-            except urllib.error.HTTPError as e:
-                if e.code in (400, 404):
-                    break
-                time.sleep(3 * (k + 1))
-            except Exception:  # noqa: BLE001
-                time.sleep(1)
-        return t, None
-    with ThreadPoolExecutor(6) as ex:
-        return {t: v for t, v in ex.map(one, names) if v}
+def months_of(s):
+    """{ticker: (first month as year * 12 + month - 1, its monthly returns in percent)} of the Season bank"""
+    out = {}
+    for n in range(48):
+        for t, b in s.js("season-bank/v1/b/%02d.json.gz" % n)["t"].items():
+            if b.get("k0") and b.get("r"):
+                out[t] = (b["k0"], b["r"])
+    return out
 
 
 def dense(old):
     months = ["%d-%02d" % (y, m) for y in range(FIRST, LAST + 1) for m in range(1, 13)]
-    ix = {m: j for j, m in enumerate(months)}
-    names = sorted(t for t, v in old.items() if sum(1 for r in v if r[0] < "1995-01" and r[4] and r[6]) >= 24)
+    names = sorted(t for t, (k, r) in old.items() if k < 1995 * 12)
     D = {"names": np.array(names), "months": months}
     for k in "o h l c a ao v d n z b".split():
         D[k] = np.full((len(names), len(months)), np.nan, np.float32)
     for i, t in enumerate(names):
-        for m, o, h, lo, c, a, v in old[t]:
-            j = ix.get(m)
-            if j is None or not c or not a or not lo or not h:
-                continue
-            for k, x in zip("o h l c a ao v d n z b".split(), (o or c, h, lo, c, a, (o or c) * a / c, v or 0, (v or 0) * c, 21, 21 if v else 0, 0)):
-                D[k][i, j] = x
+        k0, r = old[t]
+        j0, p = k0 - FIRST * 12, 100.0
+        line = [(j0 - 1, p)]
+        for q, x in enumerate(r):
+            if x is None or not np.isfinite(x):
+                break
+            p *= 1 + x / 100
+            line.append((j0 + q, p))
+        for j, x in line:
+            if 0 <= j < len(months):
+                for k in "ohlca":
+                    D[k][i, j] = x
+                D["ao"][i, j], D["v"][i, j], D["d"][i, j], D["n"][i, j], D["z"][i, j], D["b"][i, j] = x, 0, 1e9, 21, 21, 0
     good = np.isfinite(D["c"])
     D["i0"], D["cnt"] = good.argmax(1), np.array([len(months) - g[::-1].argmax() - g.argmax() for g in good])
     return D
 
 
-def main(file=None):
-    import gzip
+def main():
     s = Store()
-    old = json.load(gzip.open(file)) if file else fetch(s)
+    old = months_of(s)
     D = K.prep(dense(old))
     M, T = D["months"], len(D["months"])
-    print(len(old), "answered,", len(D["names"]), "old enough")
+    print(len(old), "names,", len(D["names"]), "old enough")
     F = R.forward(D, {})
     key = R.groups(D, np.ones(len(D["names"]), bool), np.zeros(D["c"].shape, bool))
     P = R.peers(F, key)
@@ -108,7 +97,10 @@ def main(file=None):
     i, j, rows = M.index(FROM), M.index(TO), []
     for lab, ev in (("breakout", [(e["a"], e["b"], e) for e in E]), ("held", [(e["a"], h, e) for e in E for h in e["held"]])):
         v = [x for x in ev if i <= x[1] <= j]
-        rows.append(dict(crisis="1998", stage=lab, note="only stocks still listed today", all=t.stat(v, 5), open=t.stat([x for x in v if four(x)], 5), double=t.stat([x for x in v if two(x)], 5), single=t.stat([x for x in v if not two(x)], 5)))
+        rows.append(dict(crisis="1998", stage=lab, note="only stocks still listed today, breakout volume not known", all=t.stat(v, 5), open=t.stat([x for x in v if four(x)], 5), double=t.stat([x for x in v if two(x)], 5), single=t.stat([x for x in v if not two(x)], 5)))
+    for r in rows:                                                 # a handful of months: no measure of certainty
+        for k in ("all", "open", "double", "single"):
+            r[k] = {a: b for a, b in r[k].items() if a not in ("t12", "t24")}
     doc = {"rows": rows, "names": len(D["names"]), "made": time.strftime("%Y-%m-%d")}
     print(json.dumps(doc))
     s.put(BANK + "crisis-1998.json.gz", doc, private=True)
@@ -116,4 +108,4 @@ def main(file=None):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:2])
+    main()

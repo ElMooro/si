@@ -32,5 +32,6 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
       - run: python3 scripts/khalid_bases/bank.py
+      - run: python3 scripts/khalid_bases/crisis1998.py | tail -c 120
       - run: python3 scripts/khalid_bases/record.py
       - run: python3 scripts/khalid_bases/run.py

@@ -253,6 +253,10 @@ def verdict(doc):
     c = [x for x in doc["crises"] if x["crisis"] == "2008"]
     if c and not any((x["open"] or {}).get("n") for x in c):
         out.append("In the 2008 crisis every one of its %d signals came while your rules were shut." % sum(x["all"]["n"] for x in c))
+    c = [x for x in doc["crises"] if x["crisis"] == "1998" and x["stage"] == "held" and (x["all"] or {}).get("avg12") is not None]
+    if c:
+        a = c[0]["all"]
+        out.append("In 1998 %d retests that held made %.0f%% in a year against %.0f%% for similar stocks and %.0f%% for the S&P 500; that year can only be read on stocks still listed today, without their volume." % (a["n"], a["avg12"], a["peer12"], a["spx12"]))
     return out
 
 
