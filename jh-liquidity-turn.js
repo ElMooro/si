@@ -17,7 +17,7 @@
   else root.JHLiqTurn = api;
 }(typeof self !== "undefined" ? self : this, function () {
   "use strict";
-  var VERSION = "1.0.0", DOC = "/data/liquidity-turn.json";
+  var VERSION = "1.0.1", DOC = "/data/liquidity-turn.json";
   var GREEN = "#39ff14", RED = "#ff1744", AMBER = "#ffb300", BLUE = "#4fc3f7", GREY = "#8a94a6", WHITE = "#e6edf3";
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var UNDER = [["liq", "US liquidity"], ["fed", "Fed money"], ["spx", "S&P 500"]];
@@ -87,7 +87,7 @@
     var left = compact ? 44 : 56, right = compact ? 10 : 18;
     return {
       backgroundColor: "transparent", animation: false, textStyle: { color: WHITE, fontFamily: "system-ui, sans-serif" },
-      grid: [{ left: left, right: right, top: 26, height: "46%" }, { left: left, right: right, top: "63%", bottom: 26 }],
+      grid: [{ left: left, right: right, top: 42, height: "43%" }, { left: left, right: right, top: "63%", bottom: 26 }],
       title: [{ text: "Your line" + (yoy ? ", change on a year" : ""), left: 0, top: 0, textStyle: { color: GREY, fontSize: 11, fontWeight: 600 } },
         { text: name + (yoy ? (st.under === "spx" ? ", % change on a year" : ", change on a year") : st.under === "spx" ? "" : ", rank in its own record (0 to 100)"), left: 0, top: "56.5%", textStyle: { color: GREY, fontSize: 11, fontWeight: 600 } }],
       axisPointer: { link: [{ xAxisIndex: "all" }], lineStyle: { color: "#556" } },
@@ -199,7 +199,22 @@
     });
     var t = null;
     w.addEventListener("resize", function () { w.clearTimeout(t); t = w.setTimeout(function () { if (chart) { chart.resize(); draw(); } }, 150); });
-    if (w.location.hash === "#liquidity-turn") w.setTimeout(function () { el.scrollIntoView(); }, 60);
+    settle(el, d, w);
+  }
+
+  // The blocks above it fill in late. It stands right after the page's own net liquidity, before the watchlists' long panel, and a link to
+  // it (GO LIQTURN) keeps it in view until the page has settled or he scrolls himself.
+  function settle(el, d, w) {
+    var hold = w.location.hash === "#liquidity-turn", n = 0, off = function () { hold = false; };
+    ["wheel", "touchstart", "pointerdown", "keydown"].forEach(function (k) { w.addEventListener(k, off, { passive: true, once: true }); });
+    w.addEventListener("hashchange", function () { if (w.location.hash === "#liquidity-turn") { hold = true; if (n > 50) { n = 30; tick(); } } });
+    function tick() {
+      var we = d.getElementById("jh-we");
+      if (we && we.parentNode === el.parentNode && el.compareDocumentPosition(we) & 2) el.parentNode.insertBefore(el, we);
+      if (hold) { var gap = parseFloat(w.getComputedStyle(el).scrollMarginTop) || 0; if (Math.abs(el.getBoundingClientRect().top - gap) > 3) el.scrollIntoView({ behavior: "instant", block: "start" }); }
+      if (++n < 50) w.setTimeout(tick, 300);
+    }
+    tick();
   }
 
   function boot() {
