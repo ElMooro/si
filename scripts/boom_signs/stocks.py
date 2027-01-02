@@ -111,7 +111,7 @@ def by_industry(z, inds):
     hi = np.stack([np.nanmax(px[:, max(0, t - 11):t + 1], 1) if t else px[:, 0] for t in range(px.shape[1])], 1)
     avg = np.stack([np.nanmean(px[:, max(0, t - 9):t + 1], 1) for t in range(px.shape[1])], 1)
     age = np.cumsum(~np.isnan(R), 1)
-    near, up = np.where(ok & (age >= 12), px >= .95 * hi, np.nan), np.where(ok & (age >= 12), px >= avg, np.nan)
+    near, up = np.where(ok & (age >= 12), px >= .95 * hi, np.nan), np.where(ok & (age >= 12), px >= avg * (1 - 1e-9), np.nan)          # a price that stands still equals its average on every machine, whatever the rounding
     roll = lambda A, n: np.stack([A[:, max(0, t - n + 1):t + 1].sum(1) for t in range(A.shape[1])], 1)  # noqa: E731
     B, L = roll(z["buyers"].astype(float), 3), roll(z["sellers"].astype(float), 3)
     old = [str(x) for x in z["inds"]]

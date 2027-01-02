@@ -62,15 +62,10 @@ J_ = {m: dict(leaves(json.load(open("/tmp/p12-%s.json" % m)))) for m in P}
 for a, b in (("full", "off"),):
     o = [(k, J_[a][k], J_[b][k]) for k in J_[a] if J_[a][k] != J_[b].get(k)]
     print(a, "against", b, len(o), "differ", o[:14])
-A, B = np.load("/tmp/p12-full.npz"), np.load("/tmp/p12-off.npz")
-for k in A.files:
-    x, y = A[k], B[k]
-    if x.dtype == bool: n = int((x != y).sum())
-    else: n = int((~((x == y) | (np.isnan(x) & np.isnan(y)))).sum())
-    if n: print(k, x.dtype, n, "values differ", "" if x.dtype == bool else "at most %.2e" % np.nanmax(np.abs(x - y)), "blank in one only:", "" if x.dtype == bool else int((np.isnan(x) != np.isnan(y)).sum()))
-
-    if n and k[0] == "x":
-        m = [t for t in range(len(x)) if (~((x[t] == y[t]) | (np.isnan(x[t]) & np.isnan(y[t])))).any()]
-        print("   months", m[:12], len(m), "of", len(x))
-        for t in range(max(0, min(m, default=0) - 2), min(m, default=0) + 5): print("   ", t, x[t][:5], y[t][:5], "spread", np.nanstd(x[t]))
-# 1
+import boto3
+s3 = boto3.client("s3", region_name="us-east-1")
+k = "data/boom-signs/record.json"
+for v in [x for x in s3.list_object_versions(Bucket="justhodl-dashboard-live", Prefix=k)["Versions"] if x["Key"] == k][:4]:
+    q = dict(leaves(json.loads(s3.get_object(Bucket="justhodl-dashboard-live", Key=k, VersionId=v["VersionId"])["Body"].read())))
+    for m in J_: print(m, "against the file of", str(v["LastModified"])[:16], sum(q.get(x) != J_[m][x] for x in J_[m]), "differ", [(x, q.get(x), J_[m][x]) for x in J_[m] if q.get(x) != J_[m][x]][:9])
+#1
