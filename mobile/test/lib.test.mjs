@@ -40,3 +40,14 @@ test('a post he sent is found again on X by its first words under his name', () 
   assert.equal(findUrl({ x: 'Jobs are slowing' }, 'someone'), 'https://x.com/search?q=from%3Asomeone%20%22Jobs%20are%20slowing%22&f=live');
   assert.equal(nameOf('https://x.com/SomeOne'), 'SomeOne'); assert.equal(nameOf('@a_b'), 'a_b'); assert.equal(nameOf('not a name'), '');
 });
+
+test('launchFit leaves a coin launch spike off the scale and names its years; ordinary lines untouched', async () => {
+  const { launchFit } = await import('../ui/src/lib/maths.js');
+  const m = (n) => Date.UTC(2010, 6 + n, 1) / 1000, spike = [], calm = [];
+  for (let n = 0; n < 200; n++) { spike.push({ time: m(n), value: n < 14 ? 206587 * Math.exp(-n / 3) : 80 * Math.sin(n / 9) }); calm.push({ time: m(n), value: 20 * Math.sin(n / 7) }); }
+  const f = launchFit(spike);
+  assert.ok(f && f.hi < 200 && f.lo < -70, JSON.stringify(f));
+  assert.equal(f.years, '2010-2011');
+  assert.equal(launchFit(calm), null);
+  assert.equal(launchFit(spike, m(120)), null);
+});

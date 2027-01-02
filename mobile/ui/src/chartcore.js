@@ -1,7 +1,7 @@
 // The chart itself: lightweight-charts underneath, our own ink (drawings, zones, pattern lines) on top.
 import { createChart, CandlestickSeries, BarSeries, LineSeries, AreaSeries, BaselineSeries, HistogramSeries, createSeriesMarkers, CrosshairMode, LineStyle } from 'lightweight-charts';
 import patterns from 'desk/shared/chart-patterns';
-import { sma, ema, boll, rsi, macd, vwap, yoy, copp, zToDate, yoyZ, heikin, against } from './lib/maths.js';
+import { sma, ema, boll, rsi, macd, vwap, yoy, copp, zToDate, yoyZ, heikin, against, launchFit } from './lib/maths.js';
 
 export const C = { up: '#2fdb93', dn: '#ff6076', gold: '#ffc145', tx: '#a7aec2', line: '#1c2130', blue: '#5aa2ff', violet: '#b08cff', cyan: '#4fd3e8' };
 export const STYLES = [['candle', 'Candles'], ['hollow', 'Hollow candles'], ['heikin', 'Heikin-Ashi'], ['bars', 'Bars'], ['line', 'Line'], ['area', 'Area']];
@@ -71,7 +71,7 @@ export class Chart {
     for (const s of this.series) this.c.removeSeries(s);
     this.series = []; this.pat = null; this.c.clearCrosshairPosition();
     while (this.c.panes().length > 1) this.c.removePane(this.c.panes().length - 1);
-    this.bars = bars; this.kind = view;
+    this.bars = bars; this.kind = view; this.off = null;
     const add = (T, o, pane = 0) => { const s = this.c.addSeries(T, o, pane); this.series.push(s); return s; };
     const cl = bars.map((b) => b.close), big = Math.max(...cl.slice(-300).map(Math.abs), 0), prec = big >= 1 || !big ? 2 : big >= 0.01 ? 4 : 6;
     const fmt = { type: 'custom', minMove: 10 ** -prec, formatter: (v) => (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toFixed(prec)) };
@@ -82,6 +82,11 @@ export class Chart {
     if (TURN(view)) {
       this.main = add(BaselineSeries, { baseValue: { type: 'price', price: 0 }, topLineColor: C.up, bottomLineColor: C.dn, topFillColor1: 'rgba(47,219,147,.28)', topFillColor2: 'rgba(47,219,147,.02)', bottomFillColor1: 'rgba(255,96,118,.02)', bottomFillColor2: 'rgba(255,96,118,.28)', lineWidth: 2, priceFormat: { type: 'custom', formatter: (x) => (x > 0 ? '+' : '') + (view === 'zs' || view === 'yzs' ? x.toFixed(2) : x.toFixed(1)) + (view === 'yoy' ? '%' : ''), minMove: view === 'zs' || view === 'yzs' ? 0.01 : 0.1 } });
       this.main.setData(v.map((b) => ({ time: b.time, value: b.close })));
+      // launch years that dwarf the rest stay off the scale, and the legend names them (launchFit in maths.js)
+      const pts = v.map((b) => ({ time: b.time, value: b.close }));
+      this.main.applyOptions({ autoscaleInfoProvider: (base) => { const r = base(); let vr = null; try { vr = this.c.timeScale().getVisibleRange(); } catch (e) { /* not drawn yet */ }
+        const f = launchFit(pts, vr ? vr.from : -Infinity, vr ? vr.to : Infinity); return f && r ? { priceRange: { minValue: f.lo, maxValue: f.hi }, margins: r.margins } : r; } });
+      this.off = launchFit(pts, span || -Infinity);
       if (view === 'zs' || view === 'yzs') for (const lv of [-2, 2]) this.main.createPriceLine({ price: lv, color: 'rgba(255,193,69,.6)', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '' });
     } else if (style === 'line' || style === 'area' || compare.length) {
       this.main = style === 'area' && !compare.length ? add(AreaSeries, { lineColor: C.gold, topColor: 'rgba(255,193,69,.32)', bottomColor: 'rgba(255,193,69,0)', lineWidth: 2, priceFormat: fmt }) : add(LineSeries, { color: C.gold, lineWidth: 2, priceFormat: fmt });

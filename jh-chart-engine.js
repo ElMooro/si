@@ -3347,6 +3347,7 @@
       var cfmt={type:"custom",formatter:rightPriceFormatter,minMove:0.0001}, clab=typeof chgLabel==="function"?chgLabel(mode):(CHG.filter(function(t){return t[0]===mode;})[0]||[0,mode])[1];
       mainSeries=kind==="columns"?chart.addHistogramSeries({priceFormat:cfmt,lastValueVisible:true,priceLineVisible:false}):chart.addLineSeries({color:ACC,lineWidth:2,pointMarkersVisible:cpts.length<=120,pointMarkersRadius:2.5,title:"",priceFormat:cfmt,lastValueVisible:true,priceLineVisible:false});
       mainSeries.setData(cpts.map(function(q){return kind==="columns"?{time:q.time,value:q.value,color:q.value>=0?UP:DN}:{time:q.time,value:q.value};}));series.push(mainSeries);
+      try{ clipFit(mainSeries, cpts); }catch(eCl){}
       var fdO=(typeof fredDef==="function"?fredDef(mode):null); try{if(!fdO||fdO.zero!=null)mainSeries.createPriceLine({price:fdO?fdO.zero:0,color:"rgba(128,128,128,.55)",lineWidth:1,lineStyle:2,axisLabelVisible:false});}catch(eZ){} try{if(fdO&&fdO.lines)fdO.lines.forEach(function(lv){mainSeries.createPriceLine({price:lv,color:"rgba(240,180,41,.6)",lineWidth:1,lineStyle:2,axisLabelVisible:true,title:""});});}catch(eZl){}
       chart.applyOptions({localization:{priceFormatter:rightPriceFormatter}});
       obsDisplay=clab+" · computed from the plotted source observations · "+cpts.length+" points · periods without an exact comparison base are omitted";
@@ -3438,7 +3439,50 @@
     try{ if(mode==="rsi"){ s.createPriceLine({price:70,color:"rgba(242,54,69,.5)",lineWidth:1,lineStyle:2,axisLabelVisible:true}); s.createPriceLine({price:30,color:"rgba(8,153,129,.5)",lineWidth:1,lineStyle:2,axisLabelVisible:true}); } else if(mode==="stretch"){ s.createPriceLine({price:2,color:"rgba(242,54,69,.5)",lineWidth:1,lineStyle:2,axisLabelVisible:true}); s.createPriceLine({price:-2,color:"rgba(8,153,129,.5)",lineWidth:1,lineStyle:2,axisLabelVisible:true}); } }catch(eRb){}
     if(!lastChgBars.length) lastChgBars=pct.filter(function(q){ return isFinite(q.value); }).map(function(q){ return {time:q.time,high:q.value,low:q.value}; });
     try{ window.jhChangeKind=k; }catch(eW){}
+    try{ clipFit(s, pct); }catch(eCl){}
     return s;
+  }
+  /* 2027-01-01 (Khalid: "Why doesn't coppock work on btc and eth"): a coin's first years can move by thousands of percent (Bitcoin's
+     Coppock +206,587 in 2011), and the scale fitted to them left the rest of the line flat at zero. When the first three years on file
+     reach more than four times as far as anything after them in view, the scale fits everything after them (zero kept in view), and the
+     words under the chart say which years run off it and how far. Values, readouts and the maths are unchanged; dragging the numbers
+     still stretches the scale, and a double-click on them comes back to this fit. Any other line fits as before. */
+  var clipPts=null, clipKey="", clipOut=null;
+  function clipNote(txt){
+    var rb=document.getElementById("rngbar"); if(!rb||!rb.parentNode) return;
+    var n=document.getElementById("jh-clipnote");
+    if(!txt){ if(n) n.remove(); return; }
+    if(!n){ n=document.createElement("span"); n.id="jh-clipnote"; n.style.cssText="font:600 10.5px ui-monospace,Menlo,monospace;color:#f0b429;margin-left:8px;white-space:nowrap;align-self:center"; rb.parentNode.insertBefore(n, rb.nextSibling); }
+    n.textContent=txt; n.title="The scale leaves out the points named here so the rest of the line can be read. Drag the numbers on the right to see all of it.";
+  }
+  function clipRange(base){
+    var b=base(); if(!clipPts||!b||!b.priceRange) return b;
+    var vr=null; try{ vr=chart.timeScale().getVisibleRange(); }catch(e){}
+    var f=vr&&typeof vr.from==="number"?vr.from:-1e12, t=vr&&typeof vr.to==="number"?vr.to:1e12, key=f+"|"+t+"|"+clipPts.length;
+    if(key===clipKey) return clipOut?{priceRange:clipOut.range,margins:b.margins}:b;
+    clipKey=key; clipOut=null;
+    /* the launch years: the first three years on file */
+    var edge=clipPts[0].t+3*365.25*86400, early=[], rest=[];
+    clipPts.forEach(function(q){ if(q.t>=f&&q.t<=t) (q.t<edge?early:rest).push(q); });
+    if(!early.length||rest.length<12){ clipNote(""); return b; }
+    var rmin=Infinity, rmax=-Infinity, emax=0;
+    rest.forEach(function(q){ if(q.v<rmin) rmin=q.v; if(q.v>rmax) rmax=q.v; });
+    early.forEach(function(q){ if(Math.abs(q.v)>Math.abs(emax)) emax=q.v; });
+    var rabs=Math.max(Math.abs(rmin), Math.abs(rmax), 1e-9);
+    if(!(Math.abs(emax)>4*rabs)){ clipNote(""); return b; }
+    var pad=(rmax-rmin)*0.08||rabs*0.1, lo=Math.min(rmin-pad, 0), hi=Math.max(rmax+pad, 0);
+    var off=early.filter(function(q){ return q.v>hi||q.v<lo; });
+    if(!off.length){ clipNote(""); return b; }
+    var y0=new Date(off[0].t*1000).getUTCFullYear(), y1=new Date(off[off.length-1].t*1000).getUTCFullYear();
+    clipOut={range:{minValue:lo,maxValue:hi}};
+    clipNote("Off the scale: "+(y0===y1?y0:y0+"-"+y1)+" (as far as "+(emax>0?"+":"")+Math.round(emax).toLocaleString("en-US")+")");
+    return {priceRange:clipOut.range,margins:b.margins};
+  }
+  function clipFit(s, pts){
+    clipKey=""; clipOut=null;
+    clipPts=(pts||[]).filter(function(q){ return q&&typeof q.time==="number"&&isFinite(q.value); }).map(function(q){ return {t:q.time,v:q.value}; });
+    try{ s.applyOptions({autoscaleInfoProvider:clipRange}); }catch(e){}
+    if(clipPts.length<12){ clipPts=null; clipNote(""); }
   }
   function paintChangeExtras(d, s, volShow, pct){
     /* 2026-12-11: change modes keep the volume pane and the reversal marks the price view has (Khalid: "make sure the volume ... is also there"). */
@@ -3458,6 +3502,7 @@
   }
   async function paint(d){
     var seq=++paintSeq,paintSymbol=active,paintTf=tf,paintLoad=loadGen;
+    try{ clipPts=null; clipNote(""); }catch(eCl){}
     function current(){return seq===paintSeq&&paintSymbol===active&&paintTf===tf&&paintLoad===loadGen;}
     var identified=barEvidence.get(d);
     if(observationId(active) && (!identified || !identified.observations || identified.symbol!==active || identified.interval!==tf)){
@@ -7293,14 +7338,21 @@ else if(o.id==="rvol"){
     {q:["spx","sp500","s&p 500","s&p"], s:"^GSPC", n:"S&P 500 (cash)", type:"index"},
     {q:["ndx","nasdaq 100"], s:"QQQ", n:"Nasdaq 100 (QQQ)", type:"etf"},
     {q:["fed funds","dff","fedfunds"], s:"FRED:DFF", n:"Effective Federal Funds Rate", type:"economy"},
-    {q:["cpi","inflation"], s:"FRED:CPIAUCSL", n:"US CPI", type:"economy"}
+    {q:["cpi","inflation"], s:"FRED:CPIAUCSL", n:"US CPI", type:"economy"},
+    /* 2027-01-01: typing ETH put Ethereum Classic first (Khalid charted ETC-USD meaning Ethereum). The big coins now lead their own names;
+       these match the whole word or its start only, so "solar" or "ethanol" don't bring up a coin. */
+    {q:["btc","bitcoin","xbt","btcusd","btc-usd"], s:"BTC-USD", n:"Bitcoin", type:"crypto", exact:1},
+    {q:["eth","ethereum","ether","ethusd","eth-usd"], s:"ETH-USD", n:"Ethereum", type:"crypto", exact:1},
+    {q:["sol","solana","solusd","sol-usd"], s:"SOL-USD", n:"Solana", type:"crypto", exact:1},
+    {q:["doge","dogecoin","dogeusd","doge-usd"], s:"DOGE-USD", n:"Dogecoin", type:"crypto", exact:1},
+    {q:["xrp","ripple","xrpusd","xrp-usd"], s:"XRP-USD", n:"XRP", type:"crypto", exact:1}
   ];
   function normQ(q){ return String(q||"").toLowerCase().replace(/[^a-z0-9:+.\- ]+/g," ").replace(/\s+/g," ").trim(); }
   function aliasHits(q){
     var n=normQ(q); if(!n) return [];
     var out=[], seen={};
     SEARCH_ALIASES.forEach(function(a){
-      var hit=a.q.some(function(k){ return k===n || n.indexOf(k)>=0 || k.indexOf(n)>=0; });
+      var hit=a.q.some(function(k){ return a.exact ? (k===n || (n.length>=3 && k.indexOf(n)===0)) : (k===n || n.indexOf(k)>=0 || k.indexOf(n)>=0); });
       if(hit && !seen[a.s]){ seen[a.s]=1; out.push({s:a.s, name:a.n, extra:"best match", type:a.type, q:a.q}); }
     });
     if(window.JHChartCatalog && window.JHChartCatalog.aliasHits){

@@ -78,7 +78,8 @@ test('a window of big numbers keeps a narrow axis, and a daily measure stands on
 
 test('the ledger takes the review off first', () => {
   const L = require('./fixtures/chart-ind-review/pairs.json')['jh-chart-engine.js'], eng = read('jh-chart-engine.js');
-  assert.equal(sha(eng), L.after); assert.equal(sha(ledger.peelIndReview(eng, 'jh-chart-engine.js')), L.before);
+  assert.equal(sha(ledger.peelClipScale(eng, 'jh-chart-engine.js')), L.after);   // newer layers peel first
+  assert.equal(sha(ledger.peelIndReview(eng, 'jh-chart-engine.js')), L.before);
 });
 
 test('the chart and the indicator screener, written apart from each other, give the same numbers', () => {
