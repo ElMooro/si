@@ -2,7 +2,8 @@ from pathlib import Path
 from datetime import datetime,timezone
 from unittest.mock import patch
 import contextlib,copy,hashlib,importlib.util,io,json,sys,types,unittest
-R=Path(__file__).resolve().parents[1];ARCHIVE=R/'tests/fixtures/ticker-coverage';sys.path[:0]=[str(R/'aws/shared'),str(R/'aws/shared/tests')]
+R=Path(__file__).resolve().parents[1];ARCHIVE=R/'tests/fixtures/ticker-coverage';sys.path[:0]=[str(R/'tests'),str(R/'aws/shared'),str(R/'aws/shared/tests')]
+from copp_gate_preservation import without
 s=importlib.util.spec_from_file_location('ticker_coverage_context',R/'aws/shared/ticker_coverage_context.py');helper=importlib.util.module_from_spec(s);s.loader.exec_module(helper)
 
 class Clock(datetime):
@@ -61,7 +62,9 @@ class Whole(unittest.TestCase):
     for before,after in plan['edits']:
      self.assertEqual(expected.count(before),1,path);expected=expected.replace(before,after)
     self.assertEqual(hashlib.sha256(expected.encode()).hexdigest(),plan['candidate_sha256'])
-   self.assertEqual(expected.encode(),(R/path).read_bytes(),path)
+   live=without((R/path).read_text(encoding='utf-8'))
+   if path=='tests/deployment/test_options_complete_closure.py':live=live.replace("        closure-={'copp_gate.py','copp_gate_docs.py'}  # 2027-01-02: the Copp switch, every engine that suggests buying carries it\n",'',1)
+   self.assertEqual(expected,live,path)
 
  def test_whole_healthy_output_only_changes_diagnostic_context_and_cross_validation(self):
   def clean(v):

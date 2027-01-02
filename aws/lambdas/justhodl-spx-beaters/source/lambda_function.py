@@ -25,6 +25,11 @@ score multiplier. Score = weighted average of AVAILABLE legs (weights
 renormalize; >=2 legs required to list). Honest partials: first runs
 carry a short ledger -> 12-1 flagged partial until 53 weeks accrue.
 """
+try:  # no stock or fund goes out as a buy while Copp says no (Khalid, 2027-01-02; aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 try:  # the day Massive refuses, the warehouse answers in its place (aws/shared/polygon_bankfirst + massive_standin)
     from polygon_bankfirst import install as _polygon_bankfirst_install
     _polygon_bankfirst_install()

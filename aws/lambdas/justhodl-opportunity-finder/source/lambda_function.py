@@ -18,6 +18,11 @@ spreads, the smart money mood history, Damodaran's implied equity premium. Write
   data/opportunity-finder/a/<sym>.json      one asset's monthly record since 1996
   opportunity-finder-bank/cache.json.gz     private: side series and fitted models
 """
+try:  # no stock or fund goes out as a buy while Copp says no (Khalid, 2027-01-02; aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
     import direct_stand_in  # noqa: F401
 except Exception:  # noqa: BLE001 - it never blocks the engine

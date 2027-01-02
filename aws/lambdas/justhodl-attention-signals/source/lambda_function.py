@@ -28,6 +28,11 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import boto3
 from managed_secret import managed_secret
 
+try:  # no stock or fund goes out as a buy while Copp says no (Khalid, 2027-01-02; aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 VERSION = "1.0.0"
 S3_BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/attention-signals.json"

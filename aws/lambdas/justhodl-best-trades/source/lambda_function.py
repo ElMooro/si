@@ -24,6 +24,11 @@ once and never rewritten), data/best-trades/picks/index.json and data/best-trade
 Events: {} | {"dry": true} | {"rewrite": true} (replace today's own dated picks after a fix)
 """
 from __future__ import annotations
+try:  # no stock or fund goes out as a buy while Copp says no (Khalid, 2027-01-02; aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
     import direct_stand_in  # noqa: F401
 except Exception:  # noqa: BLE001 - it never blocks the engine

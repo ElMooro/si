@@ -9,6 +9,11 @@ names and sectors, the fund and coin banks and FRED; moves each book forward by 
 ledger that is never rewritten.  The test on the past (scripts/investor_styles_test.py) runs the same is_sim and is_styles.
 Writes data/investor-styles.json and data/investor-styles/trades.json.  The books stay private under investor-styles-bank/v1/.
 Starts nothing, asks no paid source, logs no signal."""
+try:  # no stock or fund goes out as a buy while Copp says no (Khalid, 2027-01-02; aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
     import direct_stand_in  # noqa: F401
 except Exception:  # noqa: BLE001 - it never blocks the engine

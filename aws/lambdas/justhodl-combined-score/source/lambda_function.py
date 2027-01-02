@@ -29,6 +29,11 @@ market, read by the chart pane and the portfolio builder), data/combined-score/t
 data/combined-score/stocks.json, data/signal-alerts.json, data/combined-score/_state.json. Starts nothing; the only thing
 it sends is the notice e-mail, and only when a tested signal flipped."""
 from __future__ import annotations
+try:  # no stock or fund goes out as a buy while Copp says no (Khalid, 2027-01-02; aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
     import direct_stand_in  # noqa: F401
 except Exception:  # noqa: BLE001 - it never blocks the engine

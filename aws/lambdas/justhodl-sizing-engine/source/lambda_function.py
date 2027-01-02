@@ -19,6 +19,11 @@ Gates: n≥15 resolved or the engine sizes at starter-only; negative Kelly
 publishes as NO-EDGE (fade list), never sized long.
 """
 
+try:  # no stock or fund goes out as a buy while Copp says no (Khalid, 2027-01-02; aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 try:  # bank-first Polygon (aws/shared/polygon_bankfirst): /v2/aggs daily bars answered from the warehouse when complete, else live
     from polygon_bankfirst import install as _polygon_bankfirst_install
     _polygon_bankfirst_install()

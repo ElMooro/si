@@ -16,6 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "aws" / "shared"))
+import copp_gate_docs  # noqa: E402
 try:
     import jh_pass  # noqa: F401,E402  (from here on every request to the site carries its pass, whoever imports this first)
 except Exception:  # noqa: BLE001
@@ -70,6 +71,8 @@ def put(key, doc, bucket=BUCKET, max_age=300, once=False):
     assert allowed(key, bucket), "the market AI may not write " + key
     body = doc if isinstance(doc, bytes) else json.dumps(doc, separators=(",", ":"), allow_nan=False, default=str).encode()
     kw = {"ContentType": "application/json", "CacheControl": "max-age=%d" % max_age}
+    if key in copp_gate_docs.DOCS:                                     # no stock as a buy while Copp says no (Khalid, 2027-01-02)
+        body = copp_gate_docs.body(key, body)
     if not isinstance(doc, bytes):
         body, kw["ContentEncoding"] = gzip.compress(body, 6), "gzip"
     if once:

@@ -15,6 +15,8 @@ os.environ.setdefault("BOOM_CACHE", "/tmp/boom-cache")
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "aws", "shared")]
 import numpy as np  # noqa: E402
 
+import copp_gate_docs  # noqa: E402
+
 import inputs as I  # noqa: E402
 import join as J  # noqa: E402
 import metals as Q  # noqa: E402
@@ -49,6 +51,7 @@ def lst(a, d=3):
 def publish(key, doc):
     """the site's own document: refuses anything that isn't plain numbers and words"""
     b = json.dumps(doc, separators=(",", ":"), allow_nan=False, ensure_ascii=False).encode()
+    b = copp_gate_docs.body(key, b) if key in copp_gate_docs.DOCS else b      # no stock as a buy while Copp says no (Khalid, 2027-01-02)
     S.s3().put_object(Bucket=S.BUCKET, Key=key, Body=b, ContentType="application/json", CacheControl="public, max-age=300")
     return len(b)
 

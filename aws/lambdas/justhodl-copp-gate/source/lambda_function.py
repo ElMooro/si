@@ -6,7 +6,8 @@ while the dollar index is rising in Copp.
 Reads   the S&P 500, the dollar index and the eleven sector funds as his chart reads them (data proxy /yf-ohlc, Yahoo), held against our own bank
         (asset-returns-bank/); sharadar-bank/{sep,sfp}/d/ the day files since the last run, sharadar-bank/actions.json.gz, tickers.json.gz (private)
         data/screen/funds.json what each fund holds; copp-gate-bank/v1/weekly.json.gz five years of weekly closes (private)
-Writes  data/copp-gate.json, data/copp-gate/names.json, the private bank
+Writes  data/copp-gate.json, data/copp-gate/names.json, the private bank; then holds every live list that suggests buying (copp_gate_docs.DOCS)
+        against the new reading, so a list written before the switch turned is put right the same morning: data/copp-gate/audit.json
 Once a day, 12:05 UTC, after the closes bank; a reading only changes once a week is over, so on Saturdays. Starts nothing."""
 import gzip
 import json
@@ -18,6 +19,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import cg_build as B
 import copp_gate as G
+import copp_gate_docs as D
 import jh_pass  # noqa: F401  (the site's sign-in door)
 
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
@@ -121,10 +123,24 @@ def run(s3, now=None, write=True):
     return doc, names
 
 
+def audit(s3, doc, names, write=True):
+    t0 = time.time()
+    did = D.refresh(s3, G.Gate(doc, names), BUCKET, write)
+    left = {k: [list(x) for x in v[:20]] for k, _, v in did if v}
+    out = {"engine": "justhodl-copp-gate", "made": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "documents": len(did), "put_right": [k for k, w, _ in did if w == "put right"],
+           "not_read": {k: w for k, w, _ in did if w not in ("put right", "as it was")}, "still_say_buy": left, "ok": not left, "seconds": round(time.time() - t0, 1)}
+    if write:
+        s3.put_object(Bucket=BUCKET, Key="data/copp-gate/audit.json", Body=json.dumps(out).encode(), ContentType="application/json", CacheControl="public, max-age=300")
+    return out
+
+
 def lambda_handler(event=None, context=None):
     import boto3
-    doc, _ = run(boto3.client("s3", region_name="us-east-1"))
+    s3 = boto3.client("s3", region_name="us-east-1")
+    doc, names = run(s3)
+    held = audit(s3, doc, names)
+    print("[copp-gate] lists: " + json.dumps(held))
     out = {"week": doc["week"], "spx": doc["market"]["spx"]["s"], "dxy": doc["market"]["dxy"]["s"], "sectors_rising": [x["t"] for x in doc["sectors"] if x["s"] == "r"],
-           "open": doc["counts"]["stocks"]["open"], "counts": doc["counts"], "seconds": doc["seconds"]}
+           "open": doc["counts"]["stocks"]["open"], "counts": doc["counts"], "seconds": doc["seconds"], "lists": {"held": held["documents"], "put_right": len(held["put_right"]), "ok": held["ok"]}}
     print(json.dumps(out))
     return out

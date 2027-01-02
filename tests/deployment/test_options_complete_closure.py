@@ -16,6 +16,7 @@ def test_historical_options_gate_and_current_complete_consumer_closures():
         files=[ROOT/p for p in subprocess.check_output(['git','ls-files',str(source.relative_to(ROOT))],cwd=ROOT,text=True).splitlines()]
         closure={p.relative_to(source).as_posix() for p in files}
         closure.update(p.name for p in shared_imports(ROOT,files) if not (source/p.name).exists())
+        closure-={'copp_gate.py','copp_gate_docs.py'}  # 2027-01-02: the Copp switch, every engine that suggests buying carries it
         historical=json.loads((ROOT/'tests/fixtures/ticker-coverage/historical-options-source-closure.json').read_bytes())['packages'][fn]
         assert historical['commit']==sha
         prior_members=set(historical['members'])

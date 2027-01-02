@@ -30,6 +30,11 @@ import json, math, os, datetime
 import boto3
 from holdings_derived_boundary import DIRECT, CLUSTER, exclusions
 
+try:  # no stock or fund goes out as a buy while Copp says no (Khalid, 2027-01-02; aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT_KEY = "data/attention-confluence.json"
 s3 = boto3.client("s3")

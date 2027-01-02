@@ -33,6 +33,11 @@ import json, time
 from capital_research_boundary import context as capital_context, current_basis as capital_current_basis
 from datetime import datetime, timezone
 
+try:  # no stock or fund goes out as a buy while Copp says no (Khalid, 2027-01-02; aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 VERSION = "1.0.1"
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/equity-confluence.json"

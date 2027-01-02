@@ -75,6 +75,11 @@ import os
 import time
 from datetime import datetime, timezone
 
+try:  # no stock or fund goes out as a buy while Copp says no (Khalid, 2027-01-02; aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 try:
     import boto3
 except ImportError:      # fixture-mode unit tests run without the SDK

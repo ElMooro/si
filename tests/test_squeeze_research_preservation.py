@@ -1,6 +1,7 @@
 from pathlib import Path
-import hashlib,json,unittest
-R=Path(__file__).resolve().parents[1]
+import hashlib,json,sys,unittest
+R=Path(__file__).resolve().parents[1];sys.path.insert(0,str(R/'tests'))
+from copp_gate_preservation import without
 class Preservation(unittest.TestCase):
  def test_whole_predecessors_and_exact_changes_preserved(self):
   spec=json.loads((R/'tests/fixtures/squeeze-research/preservation.json').read_bytes())
@@ -12,7 +13,7 @@ class Preservation(unittest.TestCase):
    # `edits` stays the reviewed research change alone: the site's own preservation chain reads it after taking its later layers off.
    reviewed=text
    for a,b in item.get('later_edits',[]):self.assertEqual(text.count(a),1,path);text=text.replace(a,b)
-   self.assertEqual(item['prefix']+text+item['suffix'],(R/path).read_text(encoding='utf-8'),path)
+   self.assertEqual(item['prefix']+text+item['suffix'],without((R/path).read_text(encoding='utf-8')),path)
    if path.endswith('/config.json'):
     old=json.loads(raw);current=json.loads(text);old.pop('description');current.pop('description')
     # a move of the schedule's minute is a recorded change (the live schedule runs at minute 32): found exactly once; nothing else may differ

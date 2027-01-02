@@ -26,6 +26,11 @@ held against the private Sharadar bank, whose figures are never written out. The
 Events: {} | {"dry": true} | {"only": "moves"} (those two files alone, from the bars and heat of the last full run)
 """
 from __future__ import annotations
+try:  # no stock or fund goes out as a buy while Copp says no (Khalid, 2027-01-02; aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
     import jh_pass  # noqa: F401
 except Exception:  # noqa: BLE001 - never blocks the engine

@@ -1,4 +1,9 @@
 from equity_donor_inputs import load_inputs, conviction_members, annotate_book
+try:  # no stock or fund goes out as a buy while Copp says no (Khalid, 2027-01-02; aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 """
 justhodl-conviction-engine — Full-System Conviction Layer.
 

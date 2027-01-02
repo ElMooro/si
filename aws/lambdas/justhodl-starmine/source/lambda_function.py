@@ -42,6 +42,11 @@ S&P top-50 plus the book's analyst-covered US common stocks (>= 5 targets last q
 `n_book_candidates`).  Top / bottom rows carry `bank_context`.  Factor weights, z-scoring and regime bands unchanged.
 """
 
+try:  # no stock or fund goes out as a buy while Copp says no (Khalid, 2027-01-02; aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 try:  # bank-first FMP (aws/shared/fmp_bankfirst): /stable answered from the warehouse banks when fresh, else live
     from fmp_bankfirst import install as _fmp_bankfirst_install
     _fmp_bankfirst_install()

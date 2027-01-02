@@ -16,6 +16,11 @@ warehouse copy of the ICE BofA high yield spread through the site's resolver. No
 data/decision-desk.json, data/decision-desk/history.json and data/decision-desk/_state.json. Starts nothing, sends nothing.
 """
 from __future__ import annotations
+try:  # no stock or fund goes out as a buy while Copp says no (Khalid, 2027-01-02; aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
     import direct_stand_in  # noqa: F401
 except Exception:  # noqa: BLE001 - it never blocks the engine

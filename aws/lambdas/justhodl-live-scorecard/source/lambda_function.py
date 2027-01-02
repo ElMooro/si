@@ -13,6 +13,11 @@ the few things the bank does not hold (crypto, four futures, some currencies) an
 has. Writes data/live-scorecard.json, data/live-scorecard/calls.json and its own private bank. Starts nothing, sends nothing.
 """
 from __future__ import annotations
+try:  # graded on the engines' own words, also while Copp keeps their buys closed (aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
     import direct_stand_in  # noqa: F401
 except Exception:  # noqa: BLE001 - it never blocks the engine

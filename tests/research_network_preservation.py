@@ -14,6 +14,8 @@ def preceding_source(path, text=None):
     if not path.is_absolute(): path = ROOT / path
     relative = path.relative_to(ROOT).as_posix()
     text = path.read_text(encoding='utf-8') if text is None else text
+    from copp_gate_preservation import without as before_copp_gate
+    text = before_copp_gate(text)
     from stopped_feed_age_preservation import preceding_source as before_stopped_feed_age
     text = before_stopped_feed_age(path, text)
     from picks_audit_preservation import preceding_source as before_picks_audit

@@ -67,6 +67,11 @@ from datetime import datetime, timedelta, timezone
 import boto3
 from _sentry_lite import track_errors
 
+try:  # no stock or fund goes out as a buy while Copp says no (Khalid, 2027-01-02; aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 REGION = "us-east-1"
 BUCKET = "justhodl-dashboard-live"
 OUTPUT_KEY = "data/patent-velocity.json"

@@ -22,6 +22,11 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from collections import defaultdict
 from html import escape
 
+try:  # no stock or fund goes out as a buy while Copp says no (Khalid, 2027-01-02; aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 FRED_KEY = os.environ.get("FRED_API_KEY", "")
 POLY_KEY = os.environ.get("POLYGON_API_KEY", "")
 AV_KEY   = os.environ.get("ALPHAVANTAGE_KEY", "")

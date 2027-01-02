@@ -90,6 +90,11 @@ from datetime import datetime, timedelta, timezone
 
 import boto3
 
+try:  # no stock or fund goes out as a buy while Copp says no (Khalid, 2027-01-02; aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 VERSION = "2.2.4"
 ENGINE = "justhodl-fortress"
 BUCKET = "justhodl-dashboard-live"

@@ -1,5 +1,10 @@
 """Harvest explicit forecasts and ranked observations with separate instrument identities. A ranking is not a directional call. Current quote context is not a verified execution mark; the outcome lineage and prospective evaluation pipeline determine scoring eligibility."""
 
+try:  # graded on the engines' own words, also while Copp keeps their buys closed (aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 try:  # bank-first Polygon (aws/shared/polygon_bankfirst): /v2/aggs daily bars answered from the warehouse when complete, else live
     from polygon_bankfirst import install as _polygon_bankfirst_install
     _polygon_bankfirst_install()

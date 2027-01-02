@@ -7,6 +7,11 @@ otherwise) and FRED (Treasury yields, ICE BofA corporate indexes, bills, dollar,
 data/portfolio-builder.json and data/portfolio-builder/_state.json. The page portfolio-builder.html re-optimises
 in the browser with the person's own limits and holdings."""
 from __future__ import annotations
+try:  # graded on the engines' own words, also while Copp keeps their buys closed (aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
     import direct_stand_in  # noqa: F401
 except Exception:  # noqa: BLE001 - it never blocks the engine
