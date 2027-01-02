@@ -1,4 +1,4 @@
-/* jh-crisis-alarm.js 1.0.0 jh-reskin-skip - the crisis alarm, one strip at the top of the home page and of every page that suggests buys.
+/* jh-crisis-alarm.js 1.0.1 jh-reskin-skip - the crisis alarm, one strip at the top of the home page and of every page that suggests buys.
  * Reads data/crisis-alarm.json (justhodl-crisis-alarm, every morning) and data/copp-gate.json (the S&P 500's half of the same switch).
  * Khalid, 2027-01-02: "never suggest buying a stock or etf whdn Dxy rising in Coppock ... Dxy and ice boa ccc semiworst rising on copp is a major major
  * warning sign ... sofr repo rate starting to spike overnight is your final straw to flash red crisis and to suggest to go all inncash immediately".
@@ -52,6 +52,7 @@
   }
   /* a place in the page's own flow: above the title, outside any bar or row that lays its children side by side */
   function place(doc) {
+    var own = doc.querySelector("[data-ca-here]"); if (own) return { in: own, before: null };            // a page that keeps a place for it (khalid.html: its first view has no title)
     var hot = doc.getElementById("hd-hot"); if (hot) { var cap = hot.parentNode.querySelector(":scope > .hd-authority"); return { in: hot.parentNode, before: cap || hot }; }
     var h = doc.querySelector("main h1,.wrap h1,h1"), e = h, bar = null, css; if (!h || !h.getBoundingClientRect().height) return null;
     for (var p = h; p && p !== doc.body; p = p.parentElement) { if (/^(HEADER|NAV)$/.test(p.tagName)) bar = p; }
@@ -73,7 +74,7 @@
         if (!el) { var at = place(doc) || (++tries > 12 ? top(doc) : null); if (!at) { root.setTimeout(go, 800); return; } style(doc); el = doc.createElement("section"); el.id = "jh-crisis-alarm"; el.setAttribute("aria-label", "Crisis alarm"); el.setAttribute("data-jh-chrome", ""); el.setAttribute("data-jh-own-order", ""); at.in.insertBefore(el, at.before); }
         paint(el, x[0], x[1]);
         /* drawings that came in above it later push it down: then it takes the top of the page's main part */
-        [2500, 7000].forEach(function (ms) { root.setTimeout(function () { if (el.getBoundingClientRect().top + root.scrollY > 560 && root.scrollY < 200) { var at = top(doc); if (at.before !== el) at.in.insertBefore(el, at.before); } }, ms); });
+        [2500, 7000].forEach(function (ms) { root.setTimeout(function () { if (!el.closest("[data-ca-here]") && el.getBoundingClientRect().top + root.scrollY > 560 && root.scrollY < 200) { var at = top(doc); if (at.before !== el) at.in.insertBefore(el, at.before); } }, ms); });
       });
     };
     go(); root.setInterval(go, 15 * 6e4);

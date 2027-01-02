@@ -40,7 +40,7 @@ def main():
         want, live = (ROOT / "jh-khalid-bases.js").read_text(encoding="utf-8").split("*/", 1)[1].strip(), False
         for _ in range(90):
             try:
-                live = want in text("jh-khalid-bases.js")
+                live = want in text("jh-khalid-bases.js") and "data-ca-here" in text("khalid.html")
             except Exception:  # noqa: BLE001
                 live = False
             if live:
@@ -70,6 +70,7 @@ def main():
                 r.log(label + " " + json.dumps(v, ensure_ascii=False))
                 check(v["ready"] == "1" and v["first"] == "S&P 500" and v["rows"] >= 2 and v["charts"] == v["rows"] - 1 and v["stages"] == 6 and v["test"] > 300 and v["side"] <= 1 and not v["bad"] and not errs,
                       "%s: the S&P 500 and %s names with their charts, the test under them, nothing broken %s" % (label, v["rows"] - 1, errs[:2]))
+                check(len(v["alarm"]) > 20, "%s: the crisis alarm stands on top, %s" % (label, v["alarm"][:30]))
                 n = page.evaluate("""async () => { const nap = q => new Promise(z => setTimeout(z, q)), out = []; for (let i = 0; i < document.querySelectorAll('#kb-stages button').length; i++) { document.querySelectorAll('#kb-stages button')[i].click(); await nap(500);
                     const t = document.querySelector('#kb-table table'), b = document.getElementById('bases'); out.push([t.tBodies[0].rows.length, t.tBodies[0].rows[0].cells[0].textContent.slice(0, 7) === 'S&P 500', /undefined|NaN/.test(b.innerText), document.documentElement.scrollWidth - innerWidth]); }
                     document.querySelectorAll('#kb-stages button')[0].click(); await nap(400); return out; }""")

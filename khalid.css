@@ -374,6 +374,9 @@ th { position: sticky; top: 0; background: var(--k-panel-2); color: var(--k-mute
 .kb-scroll thead th[aria-sort="ascending"] button::after { content: " ↑"; }
 .kb-scroll thead th[aria-sort="descending"] button::after { content: " ↓"; }
 .kb-scroll th, .kb-scroll td, .kb-scroll small { letter-spacing: 0; text-transform: none; }
+.k-alarm:not(:empty) { max-width: 1900px; margin: 0 auto; padding: 16px clamp(20px, 3vw, 52px) 0; }
+.k-alarm .jh-ca, .k-alarm #jh-crisis-alarm { margin: 0; max-width: none; }
+.k-alarm:not(:empty) + .k-bases { padding-top: 22px; }
 .k-bases .k-section-head h2 { font-size: clamp(20px, 1.9vw, 27px); }
 .kb-scroll small { display: block; margin-top: 2px; color: var(--k-muted); font-size: 12px; line-height: 1.3; }
 .kb-scroll .kb-n { position: sticky; left: 0; z-index: 2; max-width: 210px; background: var(--k-panel); white-space: normal; color: var(--k-ink); }
@@ -412,6 +415,7 @@ th { position: sticky; top: 0; background: var(--k-panel-2); color: var(--k-mute
 .kb-how .k-note { margin: 0; }
 .kb-say { max-width: 980px; margin: 0 0 16px; font-size: 15px; }
 #kb-test h3 { margin: 28px 0 10px; font: 650 16px var(--jh-mono); }
+  .k-alarm:not(:empty) { padding: 12px 12px 0; }
 #kb-test .k-note { margin: 8px 0 0; }
 @media (max-width: 760px) {
   .k-bases { padding: 16px 12px; }
