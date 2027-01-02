@@ -38,6 +38,7 @@ DOCS = {k: tuple(x.strip() for x in v.split("|")) for k, v in {
     "data/best-trades.json": "best-trades | picks[] lists.*[] | side",
     "data/market-ai.json": "scripts/market_ai | stocks.groups.*.up[] funds.groups.*.up[] funds.up[] | -",
     "data/decision-desk.json": "decision-desk | | -",
+    "data/khalid.json": "held/khalid | selected[] | -",       # held by the daily refresh: its own files belong to its own work
     "data/best-setups.json": "best-setups | top_setups[] triple_threats[] buildout_threats[] structural_chokepoints[] meta_confluence_book[] resilient_setups[] structural_at_trough[] | verdict | text:why move:by_verdict.STRONG~BUY>by_verdict.WATCH move:by_verdict.BUY>by_verdict.WATCH",
     "data/buy-check/screener.json": "buy-check | rows[] | lean",
     "data/combined-score.json": "combined-score | board[] stocks.top[] | read",
@@ -353,7 +354,63 @@ def _bottom(doc, g, was):
             was["counts.actionable"], c["actionable"] = c["actionable"], left
 
 
-FIX = {"data/bottom.json": _bottom, "data/best-trades.json": _best_trades, "data/buy-check/screener.json": _screener, "data/best-setups.json": _setups, "data/decision-desk.json": _decision}
+def _khalid(doc, g, was):
+    """the Khalid engine's shortlist: a stock or fund that cleared its own gates but not Copp goes back to tracking, and its headline says so"""
+    shut, todo = set(), [doc]
+    while todo:
+        x = todo.pop()
+        if isinstance(x, list):
+            todo += x
+            continue
+        if not isinstance(x, dict):
+            continue
+        todo += [v for k, v in x.items() if k != "copp" and isinstance(v, (dict, list))]
+        if x.get("action") != "READY_TO_SNIPE" or not isinstance(x.get("asset_class"), str):
+            continue
+        t, cls = ticker(x), x["asset_class"].upper()
+        v = g.of(t, kind(x, t)) if t else None
+        if not v or v["open"] or not (cls in ("STOCK", "ETF") or g.rows.get(t)):
+            continue
+        shut.add(t)
+        c = x["copp"] = {"open": False, "by": v["by"], "was": {}}
+        for f, w in (("action", "TRACKING"), ("discovery_stage", "HIGH_CONVICTION"), ("entry_trigger.state", "WAIT")):
+            d, last = _hold(x, f)
+            if d is not None and d[last] in ("READY_TO_SNIPE", "ENTRY_READY", "TRIGGERED"):
+                c["was"][f], d[last] = d[last], w
+    if not shut:
+        return
+    sel = doc.get("selected") or []
+    left = [r for r in sel if (r.get("copp") or {}).get("open") is not False]
+    _put(doc, "building_bases", [r for r in sel if r not in left] + (doc.get("building_bases") or []), was)
+    _put(doc, "selected", left, was)
+    _put(doc, "decision.selected_count", len(left), was)
+    if not left:
+        say = "%d setup%s cleared Khalid's own gates and stay%s on watch, no buys now" % (len(shut), "" if len(shut) == 1 else "s", "s" if len(shut) == 1 else "")
+        _put(doc, "stance", "WAIT_FOR_CONFIRMATION" if doc.get("stance") == "SELECTIVE_BUY" else doc.get("stance"), was)
+        _put(doc, "decision.headline", say, was)
+        _put(doc, "decision.plain_english", "Copp keeps every stock and fund here a watch, not a buy. " + g.market()["why"], was)
+        if (doc.get("signal") or {}).get("state") == "green":
+            _put(doc, "signal.state", "amber", was)
+            _put(doc, "signal.why", say, was)
+    n = {}
+    for r in doc.get("opportunity_radar") or []:
+        if r.get("action") == "READY_TO_SNIPE":
+            n[r.get("asset_class")] = n.get(r.get("asset_class"), 0) + 1
+    for lst in (doc.get("asset_views"), (doc.get("panels") or {}).get("assets")):
+        for a in lst or []:
+            k = {"Stocks": "STOCK", "ETFs / Sectors": "ETF"}.get(a.get("asset_class"))
+            if k and a.get("ready") and a["ready"] != n.get(k, 0):
+                a["copp"] = {"open": False, "was": {"ready": a["ready"], **({"stance": a["stance"]} if k == "STOCK" and not n.get(k) else {})}}
+                a["ready"] = n.get(k, 0)
+                if k == "STOCK" and not a["ready"]:
+                    a["stance"] = "TRACKING"
+    for a in (doc.get("panels") or {}).get("overview") or []:
+        if a.get("ready") and a["ready"] != len(left):
+            a["copp"] = {"open": False, "was": {"ready": a["ready"], "stance": a.get("stance")}}
+            a["ready"], a["stance"] = len(left), doc.get("stance")
+
+
+FIX = {"data/khalid.json": _khalid, "data/bottom.json": _bottom, "data/best-trades.json": _best_trades, "data/buy-check/screener.json": _screener, "data/best-setups.json": _setups, "data/decision-desk.json": _decision}
 
 
 def _falls(r, fields):
