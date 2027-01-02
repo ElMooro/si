@@ -60,6 +60,7 @@ const NAMED = {
   NOWTHEN: '/compare-graphs.html#r-bulls',
   HOT: '/whats-hot.html', HOTIO: '/whats-hot.html#s-money', HOTSAY: '/whats-hot.html#s-talk',
   ALARM: '/crisis-alarm.html', ALARMT: '/crisis-alarm.html#s-test', ALARMR: '/crisis-alarm.html#r2008',
+  QEQT: '/qe-qt.html', QENEXT: '/qe-qt.html#s-next', QEPROG: '/qe-qt.html#s-prog', QTNEXT: '/qe-qt.html#s-qt',
   MONEY: '/money-markets.html', MONEYS: '/money-markets.html#s-spike', MONEYF: '/money-markets.html#s-funds', MONEYC: '/money-markets.html#s-cp', MONEYW: '/money-markets.html#s-world', MONEYT: '/money-markets.html#s-test',
   NEWORD: '/new-orders.html', ORDIND: '/new-orders.html#s-ind', ORDMAP: '/new-orders.html#s-world', ORDTIK: '/new-orders.html#s-his', ORDTST: '/new-orders.html#s-test',
   BSIGN: '/boom-signs.html', BSALL: '/boom-signs.html#s-all', METDEM: '/boom-signs.html#s-metals', ORDFR: '/boom-signs.html#s-series', BSTEST: '/boom-signs.html#s-test',

@@ -1054,6 +1054,7 @@ const STRATEGY_PAGES = [
   ['page', '/macro-maps.html', 'Macro maps: the world by inflation, rates, growth, jobs and yields, with a time slider'],
   ['page', '/compare-graphs.html', 'Compare graphs: prices, company numbers, economies and yield curves'],
   ['page', '/crisis-alarm.html', 'Crisis alarm: no buys, major warning, or red and all in cash'],
+  ['page', '/qe-qt.html', 'QE and QT: what the Fed is doing and how near the next QE is'],
   ['page', '/money-markets.html', 'Money markets: what cash costs and who is short of it'],
   ['page', '/new-orders.html', 'New orders: US industries, 43 countries and your own list'],
   ['page', '/crypto-strategies.html', 'Crypto strategies: rules, picking coins and how much Bitcoin, tested'],

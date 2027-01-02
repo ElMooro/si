@@ -1,0 +1,22 @@
+{
+ "runtime": "python3.12",
+ "architectures": [
+  "arm64"
+ ],
+ "update_architecture": true,
+ "memory": 1536,
+ "timeout": 300,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "QE and QT only (data/qe-qt.json): what the Fed is doing with its bonds, every program since 2008, and how near the next QE is, led by the 30-year yield",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-qe-qt-daily",
+  "cron": "cron(10 14 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "QE and QT, daily 14:10 UTC: after FRED has the day before's yields and our record of the Fed's own purchases is in"
+ }
+}

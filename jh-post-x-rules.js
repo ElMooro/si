@@ -735,6 +735,7 @@
       "proven-tools.html": ["stop","Finviz, Sharadar"],
       "provider.html": ["stop","Financial Modeling Prep, Massive (Polygon), Yahoo Finance"],
       "purchase-obligations.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
+      "qe-qt.html": ["stop","Yahoo Finance, ICE BofA"],
       "quality-cycle.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
       "quality-on-sale.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],
       "quality-sector.html": ["stop","Financial Modeling Prep, Massive (Polygon)"],

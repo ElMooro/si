@@ -217,6 +217,16 @@ def his_liquidity_turn_line_equals_the_chart_and_stands_as_information():
     assert C.tally(rs)["liquidity"]["down"] == 1
 
 
+@test
+def qe_and_qt_stand_as_information():
+    d = {"generated_at": "2027-01-02T14:10:00Z", "now": {"state": "RES", "name": "Reserve purchases", "since": "2026-12-14"}, "next": {"name": "Not in sight"}}
+    rs = C.rows({"data/qe-qt.json": d})
+    assert len(rs) == 1 and "the next QE: not in sight" in str(rs[0]), rs
+    for k, want in (("QT", "down"), ("QE", "up")):
+        d["now"]["state"] = k
+        assert C.tally(C.rows({"data/qe-qt.json": d}))["liquidity"][want] == 1
+
+
 if __name__ == "__main__":
     ok = 0
     for fn in TESTS:

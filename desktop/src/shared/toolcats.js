@@ -61,6 +61,7 @@
     star: '<path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.5l6-.8z"/>',
     fedbuy: '<path d="M3 9l9-5.5L21 9z"/><path d="M5.5 9v6M9.5 9v3M14.5 9v3M18.5 9v6"/><path d="M12 14v7M8.8 17.9l3.2 3.2 3.2-3.2"/>',
     money: '<rect x="2.400" y="7" width="19.200" height="10.800" rx="1.600"/><circle cx="12" cy="12.400" r="2.700"/><path d="M5.600 10v.02M18.400 14.800v.02M5 4.200h14M5 20.600h14"/>',
+    qe: '<path d="M3 20.600h18M6 17v-3.600M10 17V8M14 17V4M18 17v-6"/><path d="M3.200 9.400 6.400 5l2.600 1.600"/>',
     alarm: '<path d="M6.500 17.500v-5.200a5.500 5.500 0 0 1 11 0v5.200"/><path d="M4.500 17.500h15v3h-15z"/><path d="M12 3.200V1.800M5.600 5.800l-1-1M18.400 5.800l1-1M12 10.200v3.600M12 15.600v.02"/>',
     repo: '<path d="M4 9a8.5 8.5 0 0 1 15-1.5M20 15a8.5 8.5 0 0 1-15 1.5"/><path d="M19.5 3.5v4.2h-4.2M4.5 20.5v-4.2h4.2"/><path d="M14.2 10c-.4-.8-1.2-1.2-2.2-1.2-1.3 0-2.2.6-2.2 1.6 0 2.2 4.4 1 4.4 3.2 0 1-.9 1.6-2.2 1.6-1 0-1.8-.4-2.2-1.2M12 7.4v9.2"/>',
   };
@@ -110,6 +111,7 @@
         ["/sell.html", "When to sell: 19 sell rules tested since 1996"],
         ["/liquidity.html", "Liquidity"],
         ["/liquidity.html#liquidity-turn", "Liquidity turn signal"],
+        ["/qe-qt.html#s-next", "Is QE next? The 30-year yield and every sign"],
         ["/news-tape.html?part=sentiment", "Sentiment"],
         ["/economic-surprise.html", "Economic surprise index"],
         ["/canaries.html", "Canaries: early warning"]] },
@@ -455,6 +457,24 @@
         ["/fed-buying.html#s-prog", "Past buying programmes and what markets did"],
         ["/treasury-buyers.html", "Who buys Treasuries"],
         ["/securities-held-outright.html", "All Fed holdings"]] },
+    /* Khalid, 2027-01-02 02:56 UTC: "I want you to build an engine and page that tracks only QE and QT", and 02:53 "Us treasury 30 yesy yield dumping hard
+       always suggest fed is about to start qe. Also add any metric that precede and force fed to restart QE". */
+    { id: "t-qe", label: "QE and QT", icon: "qe", rgb: "57,135,229", top: true,
+      tip: "Only QE and QT: what the Fed is doing with its bonds now, every program since 2008, and how near the next one is",
+      note: "The 30-year yield dumped hard before every QE, and four times for nothing. There have been only four QE programs.",
+      links: [
+        ["/qe-qt.html", "Today: QE, QT or neither"],
+        ["/qe-qt.html#s-hist", "The Fed's balance sheet since 1996, QE and QT shaded"],
+        ["/qe-qt.html#s-kinds", "Pace: long Treasuries, mortgage bonds, bills"],
+        ["/qe-qt.html#s-prog", "Every QE and QT program and what markets did"],
+        ["/qe-qt.html#s-next", "Is QE next? The 30-year yield and every sign"],
+        ["/qe-qt.html#s-dump", "Your sign: every hard dump and what followed"],
+        ["/qe-qt.html#s-signs", "Every sign and its record"],
+        ["/qe-qt.html#s-crises", "The signs in 1998, 2008, 2019 and 2020"],
+        ["/qe-qt.html#s-forced", "Forced by a cash shortage, or by choice"],
+        ["/qe-qt.html#s-qt", "Is QT next?"],
+        ["/qe-qt.html#s-world", "Other central banks"],
+        ["/liquidity.html", "Liquidity"]] },
     /* Khalid, 2026-12-24 14:44 UTC, on the repo engine: "enhance it and add as many visuals as needed", like the auctions one. */
     { id: "t-repo", label: "Repo market", icon: "repo", rgb: "223,255,0", top: true,
       tip: "What overnight cash costs today, who lends and borrows it, beside market tops, crashes and money squeezes",
