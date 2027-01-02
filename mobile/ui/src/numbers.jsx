@@ -2,6 +2,7 @@
 // 2026-12-31: "most important metrics and data from my system"). Money in and out of funds and the Treasury auctions moved to the Markets screen on 2027-01-01.
 import { useState } from 'preact/hooks';
 import { Icon, Sec, Seg, Wait, Chips, Spark, page } from './lib/ui.jsx';
+import { Alarm } from './alarm.jsx';
 import { useDoc } from './lib/net.js';
 import { buzz } from './lib/native.js';
 import { Panes } from './lib/panes.jsx';
@@ -47,5 +48,5 @@ function Key() {
 const FED = { cash: () => <MoneyMarkets />, repo: () => <Repo />, lend: () => <Lending />, buy: () => <Buying />, held: () => <Holdings /> };
 function Money({ k }) { const [d, s] = useDoc(MONEYDOC), P = MONEY[k]; return d ? <P d={d} /> : <Wait s={s} h={170} n={3} />; }
 export function NumbersTab({ on }) {
-  return <Panes title="Numbers" of={PANES} name="numPane">{(k) => (k === 'calls' ? <Calls on={on} /> : k === 'key' ? <Key /> : k === 'signs' ? <Signs /> : FED[k] ? FED[k]() : <Money k={k} />)}</Panes>;
+  return <Panes title="Numbers" of={PANES} name="numPane">{(k) => (k === 'calls' ? <><div style="padding-top:10px"><Alarm on={on} /></div><Calls on={on} /></> : k === 'key' ? <Key /> : k === 'signs' ? <Signs /> : FED[k] ? FED[k]() : <Money k={k} />)}</Panes>;
 }

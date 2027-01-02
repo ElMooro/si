@@ -16,6 +16,7 @@ import { openPage } from './lib/go.js';
 import { MinuteDoor } from './minute.jsx';
 import { useSession } from './movers.jsx';
 import { HotCard } from './hot.jsx';
+import { Alarm } from './alarm.jsx';
 import { openAll } from './all.jsx';
 import { openJournal } from './journal.jsx';
 import { openList, openLists } from './lists.jsx';
@@ -100,6 +101,7 @@ export function TodayTab({ on, account }) {
   return <>
     <div class="top"><h1>Today<small>{s.open ? <span class="live" style="margin-right:7px" /> : null}{s.text}</small></h1><Lens /><button class="xpill" aria-label="Post a chart to X" onClick={() => { buzz(); keep('sharePane', 'ready'); window.__go('share'); }}><Icon n="xpost" s={13} />Post</button>{account ? <button class="ib" aria-label="Account and settings" onClick={account}><Icon n="you" /></button> : null}</div>
     <Newer />
+    <Alarm on={on} />
     <Head on={on} band={band} live={live} />
     <Doors on={on} band={band} />
     <Soon on={on} few />

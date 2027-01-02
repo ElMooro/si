@@ -18,6 +18,7 @@ import { Funds, Stocks } from './stocks.jsx';
 import { Movers } from './movers.jsx';
 import { Hot } from './hot.jsx';
 import { Giants } from './giants.jsx';
+import { Alarm } from './alarm.jsx';
 import { Crypto } from './crypto.jsx';
 import { Treasuries } from './treasuries.jsx';
 import { Economies } from './economies.jsx';
@@ -104,6 +105,8 @@ function Fall() {
       <Split rows={l.filter((r) => v(r) != null)} f={v} sp={v(sp)} d={d} sub={k === 'worst' ? (r) => `Rose on ${r.f.rose} of ${r.f.of}` : g0 === '' || g0 === '*' ? null : () => ''} />
       {k === 'now' && h && h.stocks ? <Names h={h} /> : null}</>}</>;
 }
+// the lists a buy could come from carry the crisis alarm (Khalid, 2027-01-02)
+const BUYS = ['hot', 'movers', 'giants', 'stocks', 'etfs', 'flows'];
 export function MarketsTab({ on }) {
-  return <Panes title="Markets" of={PANES} name="mktPane">{(k) => (k === 'hot' ? <Hot on={on} /> : k === 'movers' ? <Movers on={on} /> : k === 'world' ? <World on={on} /> : k === 'assets' ? <Assets /> : k === 'fall' ? <Fall /> : k === 'giants' ? <Giants /> : k === 'tsy' ? <Treasuries /> : k === 'stocks' ? <Stocks on={on} /> : k === 'etfs' ? <Funds on={on} /> : k === 'coins' ? <Crypto on={on} /> : k === 'econ' ? <Economies /> : k === 'flows' ? <Flows /> : <Credit />)}</Panes>;
+  return <Panes title="Markets" of={PANES} name="mktPane">{(k) => <>{BUYS.includes(k) ? <div style="padding-top:10px"><Alarm on={on} /></div> : null}{k === 'hot' ? <Hot on={on} /> : k === 'movers' ? <Movers on={on} /> : k === 'world' ? <World on={on} /> : k === 'assets' ? <Assets /> : k === 'fall' ? <Fall /> : k === 'giants' ? <Giants /> : k === 'tsy' ? <Treasuries /> : k === 'stocks' ? <Stocks on={on} /> : k === 'etfs' ? <Funds on={on} /> : k === 'coins' ? <Crypto on={on} /> : k === 'econ' ? <Economies /> : k === 'flows' ? <Flows /> : <Credit />}</>}</Panes>;
 }

@@ -13,6 +13,11 @@ ENDS = ["", "It ends when the dollar's Copp turns down.", "It drops back when th
         "Red ends when the dollar's Copp or the CCC bonds' Copp turns down. Repo calming down alone doesn't end it."]
 
 
+def pts(bp):
+    """hundredths of a percent, said in percentage points"""
+    return "%.2f" % (abs(bp or 0) / 100)
+
+
 def _word(s):
     return {"r": "rising", "f": "falling"}.get(s, "missing")
 
@@ -45,12 +50,12 @@ def reading_rows(today, dollar, ccc, oas, repo, iorb, last):
     r = {"id": "repo", "name": "Overnight repo (SOFR)", "state": s, "bad": s == "spike", "ok": ok, "since": None, "value": x["v"] if x else None, "unit": "%", "date": C.ISO(x["d"]) if x else None}
     if x:
         sp = C.spikes(repo)
-        over = "%.0f bp %s the top of the Fed's range" % (abs(x["over"]), "above" if x["over"] > 0 else "under") if round(x["over"]) else "right at the top of the Fed's range"
+        over = "%s points %s the top of the Fed's range" % (pts(x["over"]), "above" if x["over"] > 0 else "under") if round(x["over"]) else "right at the top of the Fed's range"
         r.update(jump=x["jump"], normal=x["normal"], over=x["over"], top=x["top"], low=x["low"], cal=x["cal"], iorb=iorb[1] if iorb else None, needs=C.SPIKE_BP,
                  last_spike=sp[-1] if sp else None, since=sp[-1]["from"] if s == "spike" else None)
-        r["words"] = {"missing": "No fresh rate: the last one is from %s." % G._day(C.ISO(x["d"])), "spike": "Spiking: %.0f bp above its normal, %s." % (x["jump"] or 0, over),
-                      "calendar": "%.0f bp above its normal, but it is a %s, when repo always jumps. It counts only if it lasts." % (x["jump"] or 0, x["cal"]),
-                      "calm": "No spike: %s, %s." % ("%.0f bp %s its normal" % (abs(x["jump"]), "above" if x["jump"] >= 0 else "below") if x["jump"] is not None else "no normal yet", over)}[s]
+        r["words"] = {"missing": "No fresh rate: the last one is from %s." % G._day(C.ISO(x["d"])), "spike": "Spiking: %s points above its normal, %s." % (pts(x["jump"]), over),
+                      "calendar": "%s points above its normal, but it is a %s, when repo always jumps. It counts only if it lasts." % (pts(x["jump"]), x["cal"]),
+                      "calm": "No spike: %s, %s." % ("%s points %s its normal" % (pts(x["jump"]), "above" if x["jump"] >= 0 else "below") if x["jump"] is not None else "no normal yet", over)}[s]
     else:
         r["words"] = "No rate read."
     out.append(r)
@@ -105,6 +110,11 @@ def weekly_line(rows, today):
     return [G.iso(c[0][0] + 4), [round(v, 1) for _, v in c]] if c else None
 
 
+def weekly_level(rows, since, n=2):
+    w = [(a, v) for a, v in G.weekly(rows, None) if a >= since]
+    return [G.iso(w[0][0] + 4), [round(v, n) for _, v in w]] if w and all(b[0] - a[0] == 7 for a, b in zip(w, w[1:])) else [[G.iso(a + 4) for a, _ in w], [round(v, n) for _, v in w]]
+
+
 def build(today, made, D, gate=None, others=None, luck=300):
     """D = {dxy, ccc, oas, spx, total, bills: [(day, v)], rate, top, low: {day: v}, iorb: [(day, v)]}; gate = data/copp-gate.json"""
     m = (gate or {}).get("market") or {}
@@ -127,14 +137,13 @@ def build(today, made, D, gate=None, others=None, luck=300):
     red = test["levels"][2]
     doc["record"] = {"red": len(red["starts"]), "red_right": red["right12"], "red_of": red["n12"], "missed": [c["id"] for c in test["crises"] if c["his"] and not c["most"]]}
     doc["spells"] = [[C.ISO(a), C.ISO(b) if b else None, v] for a, b, v in sp if (b or now) > now - 800]
-    spx_w = G.weekly(D["spx"], None)
     hist = {"engine": "justhodl-crisis-alarm", "version": C.VERSION, "generated_at": made, "as_of": today, "spells": [[C.ISO(a), C.ISO(b) if b else None, v] for a, b, v in sp], "turns": {k: [[w, s, v] for w, s, v in x] for k, x in turns.items()},
-            "dollar": weekly_line(D["dxy"], today), "ccc": weekly_line(D["ccc"], today), "oas": weekly_line(D["oas"], today), "spx": [G.iso(next(a for a, _ in spx_w if a >= days[0] - 7)), [round(v, 1) for a, v in spx_w if a >= days[0] - 7]],
+            "dollar": weekly_line(D["dxy"], today), "ccc": weekly_line(D["ccc"], today), "oas": weekly_line(D["oas"], today), "spx": weekly_level(D["spx"], days[0] - 400, 1), "dollar_px": weekly_level(D["dxy"], days[0] - 400), "ccc_y": weekly_level(D["ccc"], 0),
             "repo": {"d": [C.ISO(x["d"]) for x in repo], "v": [x["v"] for x in repo], "jump": [x["jump"] for x in repo], "over": [x["over"] for x in repo], "cal": [1 if x["cal"] else 0 for x in repo]},
             "spikes": C.spikes(repo), "test": test,
             "rule": {"levels": ["The dollar isn't rising in Copp.", "The dollar index is rising in Copp.", "The dollar index and the CCC bonds' yield to worst are both rising in Copp.", "Overnight repo spikes while both rise."],
                      "copp": (gate or {}).get("rule") or "Copp is rising once it stood higher than four weeks earlier on three Fridays in a row, and falling once it stood lower on three Fridays in a row.",
-                     "spike": "An ordinary day %.0f bp or more above repo's own normal (the middle of the last %d ordinary days) and above the top of the Fed's range." % (C.SPIKE_BP, C.NORMAL_DAYS),
+                     "spike": "An ordinary day %.2f points or more above repo's own normal (the middle of the last %d ordinary days) and above the top of the Fed's range." % (C.SPIKE_BP / 100, C.NORMAL_DAYS),
                      "calendar": "The last and first trading day of a month, two before and three after a quarter's end, and the mid-month Treasury settlement day are shown but never count.", "ends": ENDS[1:]},
             "replays": list(REPLAYS)}
     return doc, hist, {d: replay(d, made, D) for d in REPLAYS}

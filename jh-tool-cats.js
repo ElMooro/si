@@ -61,6 +61,7 @@
     star: '<path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.5l6-.8z"/>',
     fedbuy: '<path d="M3 9l9-5.5L21 9z"/><path d="M5.5 9v6M9.5 9v3M14.5 9v3M18.5 9v6"/><path d="M12 14v7M8.8 17.9l3.2 3.2 3.2-3.2"/>',
     money: '<rect x="2.400" y="7" width="19.200" height="10.800" rx="1.600"/><circle cx="12" cy="12.400" r="2.700"/><path d="M5.600 10v.02M18.400 14.800v.02M5 4.200h14M5 20.600h14"/>',
+    alarm: '<path d="M6.500 17.500v-5.200a5.500 5.500 0 0 1 11 0v5.200"/><path d="M4.500 17.500h15v3h-15z"/><path d="M12 3.200V1.800M5.600 5.800l-1-1M18.400 5.800l1-1M12 10.200v3.600M12 15.600v.02"/>',
     repo: '<path d="M4 9a8.5 8.5 0 0 1 15-1.5M20 15a8.5 8.5 0 0 1-15 1.5"/><path d="M19.5 3.5v4.2h-4.2M4.5 20.5v-4.2h4.2"/><path d="M14.2 10c-.4-.8-1.2-1.2-2.2-1.2-1.3 0-2.2.6-2.2 1.6 0 2.2 4.4 1 4.4 3.2 0 1-.9 1.6-2.2 1.6-1 0-1.8-.4-2.2-1.2M12 7.4v9.2"/>',
   };
   var CATS = [
@@ -278,6 +279,22 @@
         ["/buy-screener.html#s-head", "Screener today: what fits and what is one rule away"],
         ["/decisions.html", "Final decisions"],
         ["/crisis-score.html", "Crisis score"]] },
+    /* Khalid, 2027-01-02 02:17 UTC: "never suggest buying a stock or etf whdn Dxy rising in Coppock ... Dxy and ice boa ccc semiworst rising on copp is a
+       major major warning sign ... sofr repo rate starting to spike overnight is your final straw to flash red crisis" (justhodl-crisis-alarm). */
+    { id: "t-alarm", label: "Crisis alarm", icon: "alarm", rgb: "255,23,23", top: true,
+      tip: "The dollar's Copp, the CCC bonds' Copp and overnight repo, as one alarm: no buys, major warning, or red and all in cash",
+      note: "Red came the morning Lehman failed in 2008. In 1998, September 2019 and March 2020 the dollar's Copp was falling and no alarm came.",
+      links: [
+        ["/crisis-alarm.html", "Today's level and the three readings"],
+        ["/crisis-alarm.html#s-hist", "Every level since 1996, against the S&P 500"],
+        ["/crisis-alarm.html#s-test", "What obeying it cost and saved"],
+        ["/crisis-alarm.html#s-crises", "1998, 2008, 2019 and 2020, and six other falls"],
+        ["/crisis-alarm.html#s-red", "Every start of an alarm, false ones too"],
+        ["/crisis-alarm.html#r2008", "Replay: the red alarm of September 15, 2008"],
+        ["/crisis-alarm.html#s-others", "What your other stress engines say today"],
+        ["/crisis-alarm.html#s-rules", "The exact rules, and what cash means"],
+        ["/crisis-score.html", "Crisis score"],
+        ["/repo.html", "Repo market"]] },
     /* Khalid, 2027-01-01 17:15 UTC: "Im going to add pictures of cool features and easy icons to find them . Comparing two or 3 graphs is
        extremely important to me". */
     { id: "t-compare", label: "Compare graphs", icon: "compare", rgb: "92,160,255", top: true,
