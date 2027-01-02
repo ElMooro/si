@@ -4,7 +4,7 @@ His words, Jan 2 2027: "how the stock was in accumulation with very tight bollin
 range with force and heavy volume. Came back to test the upper band of that channel and held then just took off."
 
 base       the longest of 120 ... 36 months in which the closes went nowhere: top over bottom no wider than the name's own monthly swings would
-           have carried a walk at random (q), never over 3 to 1, and no data fault inside
+           have carried it by chance (q), never over 3 to 1, and no data fault inside
 tight      the width of the monthly Bollinger bands (20, 2) among the narrowest quarter of its own last ten years
 breakout   a month that moved two of the base's own monthly swings or more, on twice the usual volume or more; dated by the first close over the
            base's top, that month or one of the next two

@@ -373,10 +373,14 @@ th { position: sticky; top: 0; background: var(--k-panel-2); color: var(--k-mute
 .kb-scroll thead th.on { color: var(--k-amber); }
 .kb-scroll thead th[aria-sort="ascending"] button::after { content: " ↑"; }
 .kb-scroll thead th[aria-sort="descending"] button::after { content: " ↓"; }
+.kb-scroll th, .kb-scroll td, .kb-scroll small { letter-spacing: 0; text-transform: none; }
+.k-bases .k-section-head h2 { font-size: clamp(20px, 1.9vw, 27px); }
 .kb-scroll small { display: block; margin-top: 2px; color: var(--k-muted); font-size: 12px; line-height: 1.3; }
 .kb-scroll .kb-n { position: sticky; left: 0; z-index: 2; max-width: 210px; background: var(--k-panel); white-space: normal; color: var(--k-ink); }
 .kb-scroll thead .kb-n { background: var(--k-panel-2); color: var(--k-muted); }
-.kb-main tbody .kb-n { width: 190px; min-width: 150px; }
+.kb-main tbody .kb-n { width: 180px; min-width: 180px; max-width: 180px; }
+.kb-main tbody .kb-n small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kb-main td[data-c="act"] { min-width: 128px; max-width: 150px; white-space: normal; }
 .kb-n a { font: 700 14px var(--jh-mono); }
 .kb-n em { margin-left: 7px; color: var(--k-green); font: 600 11px var(--jh-mono); }
 .kb-main tbody tr { cursor: pointer; }
@@ -384,6 +388,7 @@ th { position: sticky; top: 0; background: var(--k-panel-2); color: var(--k-mute
 .kb-main .kb-sp th, .kb-main .kb-sp td { background: var(--k-panel-2); border-bottom: 2px solid var(--k-line); }
 .kb-tag { display: inline-block; padding: 2px 7px; border: 1px solid var(--k-line); color: var(--k-muted); font: 650 12px var(--jh-mono); }
 .kb-tag.buy { border-color: var(--k-green); color: var(--k-green); }
+.kb-tag.fit { border-color: #8f8a78; color: var(--k-ink); }
 .kb-tag.watch { border-color: var(--k-amber); color: var(--k-amber); }
 .kb-up { color: var(--k-green); }
 .kb-dn { color: var(--k-red); }
@@ -415,5 +420,6 @@ th { position: sticky; top: 0; background: var(--k-panel-2); color: var(--k-mute
   .kb-tools .k-search { width: 100%; }
   .kb-main tbody .kb-n { width: 112px; min-width: 112px; max-width: 112px; }
   .kb-n small + small { display: none; }
+  .kb-main tbody .kb-n small { white-space: normal; }
   .kb-n em { display: block; margin: 2px 0 0; }
 }

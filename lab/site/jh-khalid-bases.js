@@ -13,18 +13,20 @@
   /* key: [heading, first press sorts from the low end?, what it is] */
   var COLS = {
     act: ["Buy or watch", 1, "A buy setup only while the S&P 500, its sector's fund and the stock itself rise in Copp and the dollar doesn't"],
+    signs: ["Conviction,<br>your extras", 0, "How many of your seven extras say yes: a finished double bottom, a base of 5 years or more, 3 times the volume, firm in falls, back first, ETF money in, sales growing 10%"],
     far: ["Against the<br>range top", 1, "Last close against the top of the old range. The entry of your setup is close to it"],
     yrs: ["Base", 0, "How long the closes went nowhere before the breakout, or until now"],
-    bw: ["Band<br>width", 1, "Width of the monthly Bollinger bands at their tightest, as a share of the price, and its rank in the name's own last ten years: 0 = the tightest"],
     bo: ["Breakout", 0, "Month of the first close over the range, how many of its usual monthly swings it moved, and volume against the year before"],
     held: ["Retests<br>held", 0, "Last month a retest of the old top held, and how many so far"],
     dbl: ["Double<br>bottom", 0, "Two lows within 5% of each other after a fall of 20%, with a rise of 12% between them. Done once it closes over the high between them, and it counts for 26 bars. It raises conviction and never opens a buy the Copp switch keeps shut"],
+    bw: ["Band<br>width", 1, "Width of the monthly Bollinger bands at their tightest, as a share of the price, and its rank in the name's own last ten years: 0 = the tightest"],
     firm: ["Share of the<br>market's falls", 1, "Median share of the S&P 500's falls of 7% or more it took in the last six years: 0.5 = half, under 0 = it rose"],
     fast: ["Back before<br>the S&P 500", 0, "In how many of those falls it was back at its old level sooner than the S&P 500"],
     mon: ["ETF money,<br>3 months", 0, "New money into its industry's funds over three months, as a share of what they held, and its rank in the last three years"],
     sales: ["Sales on<br>a year", 0, "Sales of the last four quarters against the four before, as filed"],
-    cap: ["Market<br>value", 0, "What the whole company is worth"], adv: ["Traded<br>a day", 0, "Dollars traded a day, average of three months. Under $250,000 it is hard to get in and out"],
-    copp: ["Copp: S&P 500, sector,<br>itself, dollar", 0, "The four readings of the buy switch. Green helps, red shuts"], signs: ["Conviction,<br>your extras", 0, "How many of your seven extras say yes: a finished double bottom, a base of 5 years or more, 3 times the volume, firm in falls, back first, ETF money in, sales growing 10%"]
+    cap: ["Market<br>value", 0, "What the whole company is worth"],
+    adv: ["Traded<br>a day", 0, "Dollars traded a day, average of three months. Under $250,000 it is hard to get in and out"],
+    copp: ["Copp: S&P 500, sector,<br>itself, dollar", 0, "The four readings of the buy switch. Green helps, red shuts"]
   };
   var S = { doc: null, rec: null, ch: null, st: "held", k: "all", sort: null, low: false, n: 25, q: "" };
 
@@ -43,6 +45,7 @@
     if (r.sp) return "";
     if (r.st === "off") return "<span class='kb-tag'>Not a fresh entry</span>";
     if (r.st === "failed") return "<span class='kb-tag'>Failed " + esc(month(r.fail)) + "</span>";
+    if (fresh(r) && r.k !== "stock" && r.k !== "etf") return "<span class='kb-tag fit'>" + (r.st === "held" ? "Retest held" : "Just broke out") + "</span><small>" + (r.k === "coin" ? "a coin: the Copp rules don't cover it" : "a market, not a fund you can buy") + "</small>";
     if (fresh(r) && r.open) return "<span class='kb-tag buy'>" + (r.st === "held" ? "Buy setup: retest held" : "Breakout, retest to come") + "</span>";
     var w = { spx: "S&P 500", sector: "sector", own: "itself", dxy: "dollar", stale: "no reading" };
     var by = (r.by || []).map(function (k) { return w[k] || k; });

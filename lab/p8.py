@@ -7,7 +7,7 @@ OUT=os.environ["OUT"]; W=open("lab/what").read().split()
 shim='''import sys; sys.path.insert(0,%r)
 import kb_store, os, json
 def put(self,key,doc,private=False):
-    b=json.dumps(doc,separators=(",",":"),allow_nan=False,ensure_ascii=False).encode(); f=%r+"/site/"+key; os.makedirs(os.path.dirname(f),exist_ok=True); open(f,"wb").write(b); self.c.put_object(Bucket=kb_store.BUCKET,Key="khalid-base-bank/v1/lab/"+key,Body=b,CacheControl="no-store"); return len(b)
+    b=json.dumps(doc,separators=(",",":"),allow_nan=False,ensure_ascii=False,default=lambda o:o.item()).encode(); f=%r+"/site/"+key; os.makedirs(os.path.dirname(f),exist_ok=True); open(f,"wb").write(b); self.c.put_object(Bucket=kb_store.BUCKET,Key="khalid-base-bank/v1/lab/"+key,Body=b,CacheControl="no-store"); return len(b)
 kb_store.Store.put=put
 '''%(R+"/scripts/khalid_bases",OUT)
 def go(m): return subprocess.Popen([sys.executable,"-W","ignore","-u","-c",shim+"import %s as m; m.main()"%m])

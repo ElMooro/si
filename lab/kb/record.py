@@ -262,7 +262,7 @@ def main():
     first = [(e["a"], e["held"][0], e) for e in E if e["held"]]
     held = [(e["a"], h, e) for e in E for h in e["held"]]
     use = {"inside": inside, "breakout": out, "first": first, "held": held}
-    doc = {"stages": {k: T.halves(v) for k, v in use.items()}, "counts": {"breakouts": sum(T.key[x[0], x[1]] >= 0 for x in out), "back": sum(1 for e in E if e["first"] and T.key[e["a"], e["b"]] >= 0), "first": sum(T.key[x[0], x[1]] >= 0 for x in first),
+    doc = {"stages": {k: T.halves(v) for k, v in use.items()}, "counts": {"breakouts": int(sum(T.key[x[0], x[1]] >= 0 for x in out)), "back": sum(1 for e in E if e["first"] and T.key[e["a"], e["b"]] >= 0), "first": int(sum(T.key[x[0], x[1]] >= 0 for x in first)),
            "failed": sum(1 for e in E if e["fail"] is not None and T.key[e["a"], e["b"]] >= 0), "pinned": sum(bool(T.pin[x[0], x[1]]) for x in out)}}
     # ---- his extras and his hard rules
     names = [str(x) for x in D["names"]]

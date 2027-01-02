@@ -118,7 +118,7 @@ def extend(D, days, tail, splits, pays, renames):
     first_new = len(D["months"])
     for m in sorted({d[:7] for d in days} - set(D["months"])):
         D["months"].append(m)
-        for k in K.COLS:
+        for k in (k for k in K.COLS if k in D):
             D[k] = np.concatenate([D[k], np.full((len(D["names"]), 1), np.nan, np.float32)], 1)
     col = {m: j for j, m in enumerate(D["months"])}
     for t, i in at.items():
