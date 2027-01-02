@@ -73,3 +73,4 @@ for k in A.files:
         m = [t for t in range(len(x)) if (~((x[t] == y[t]) | (np.isnan(x[t]) & np.isnan(y[t])))).any()]
         print("   months", m[:12], len(m), "of", len(x))
         for t in range(max(0, min(m, default=0) - 2), min(m, default=0) + 5): print("   ", t, x[t][:5], y[t][:5], "spread", np.nanstd(x[t]))
+# 1
