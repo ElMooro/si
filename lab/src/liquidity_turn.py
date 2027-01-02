@@ -337,7 +337,7 @@ def build(fred, spx_rows, today, made=None, old=None):
     lt = [{"month": ym(t), "way": "up" if w == "r" else "down", "early": v} for t, w, v in timing([t for t in swings(allx) if t[0] >= M0], sw)]
     a = test["line"]
     doc = {"contract": CONTRACT, "engine": ENGINE, "version": VERSION, "generated_at": made or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "as_of": ym(last),
-           "line": {"symbol": LINE, "name": "10-year top-quality corporate bond yield, turned upside down, monthly, Coppock", "fred": SID, "chart": "/chart.html?s=" + LINE.replace("/", "%2F").replace(":", "%3A")},
+           "line": {"symbol": LINE, "name": "10-year top-quality corporate bond yield, turned upside down, monthly, Coppock", "fred": SID, "chart": "/chart.html?s=" + LINE.replace("/", "%2F").replace(":", "%3A") + "&tf=1M"},
            "state": R["state"], "way": R["way"], "since": R["since"], "known": R["known"], "end": R["end"], "end_value": R["end_value"], "months": R["months"],
            "copp": round(c[last], 2), "copp_before": round(c[last - 1], 2), "yield": hq[last], "yield_year_ago": hq.get(last - 12), "inverse": round(inv[last], 4), "copp_year_ago": round(c[last - 12], 2),
            "estimate": ahead, "estimate_off_by": miss,

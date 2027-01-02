@@ -45,7 +45,7 @@
       [d.way === "down" ? "Falling since" : "Rising since", mon(d.since), "from a " + (d.way === "down" ? "high" : "low") + " of " + d.end_value.toFixed(1) + " in " + mon(d.end), tone(d.state)],
       ["Yield of top companies' 10-year bonds", d["yield"].toFixed(2) + "%", num(d.yield_year_ago) ? d.yield_year_ago.toFixed(2) + "% a year before" : "", WHITE]
     ];
-    if (e) tiles.push([mon(e.month) + ", my estimate", (e.copp > 0 ? "+" : "") + e.copp.toFixed(1), "from daily yields; the Treasury's figure isn't out yet", e.way === "down" ? RED : GREEN]);
+    if (e) tiles.push([mon(e.month) + ", estimate", (e.copp > 0 ? "+" : "") + e.copp.toFixed(1), "from daily yields; the Treasury's figure isn't out yet", e.way === "down" ? RED : GREEN]);
     tiles.push(["US liquidity", num(liq.now) ? liq.now + " of 100" : "n/a", num(liq.six_months_ago) ? liq.six_months_ago + " six months before" : "", WHITE]);
     return '<div class="lt-read" style="border-left:4px solid ' + tone(d.state) + '"><div class="lt-word" style="color:' + tone(d.state) + '">' + esc(d.state.toUpperCase()) + '</div><div class="lt-lines">' +
       (d.say || []).map(function (l) { return "<p>" + esc(l) + "</p>"; }).join("") + '</div></div><div class="lt-tiles">' +
@@ -56,11 +56,12 @@
   function yearChange(v, pct) {
     return v.map(function (x, i) { var b = i >= 12 ? v[i - 12] : null; return !num(x) || !num(b) || (pct && !b) ? null : pct ? (x / b - 1) * 100 : x - b; });
   }
-  /* the line in two colors: each month belongs to the way the rule had it that month */
+  /* the line in two colors: each month belongs to the way the rule had it with that month's figure, which came out a month later */
+  function before(m) { var y = +m.slice(0, 4), n = +m.slice(5) - 1; if (!n) { n = 12; y--; } return y + "-" + (n < 10 ? "0" : "") + n; }
   function ways(doc, list) {
     var t = doc.turns || [], out = [], k = 0, now = t.length ? (t[0].way === "up" ? "down" : "up") : doc.way;
     for (var i = 0; i < list.length; i++) {
-      while (k < t.length && t[k].known <= list[i]) now = t[k++].way;
+      while (k < t.length && before(t[k].known) <= list[i]) now = t[k++].way;
       out.push(now);
     }
     return out;
@@ -93,13 +94,13 @@
       tooltip: { trigger: "axis", backgroundColor: "#0b0f14", borderColor: "#2a3442", textStyle: { color: WHITE, fontSize: 12 }, confine: true,
         formatter: function (ps) {
           var d = ps[0].axisValue, k = typeof d === "number" ? new Date(d).toISOString().slice(0, 7) : String(d).slice(0, 7), i = L.indexOf(k), e = (doc.estimate || []).filter(function (q) { return q.month === k; })[0];
-          if (e) return "<b>" + esc(mon(k)) + "</b><br>Your line, my estimate: " + e.copp.toFixed(1) + "<br>Yield, my estimate: " + e["yield"].toFixed(2) + "%";
+          if (e) return "<b>" + esc(mon(k)) + "</b><br>Your line, estimate: " + e.copp.toFixed(1) + "<br>Yield, estimate: " + e["yield"].toFixed(2) + "%";
           if (i < 0) return "";
           return "<b>" + esc(mon(k)) + "</b><br>Your line: " + (num(line[i]) ? line[i].toFixed(2) : "n/a") + " (" + (w[i] === "up" ? "rising" : "falling") + ")<br>Yield: " + (num(doc.yield_line[i]) ? doc.yield_line[i].toFixed(2) + "%" : "n/a") + "<br>" + esc(name) + ": " + (num(under[i]) ? under[i].toFixed(st.under === "spx" && !yoy ? 0 : 1) + (yoy && st.under === "spx" ? "%" : "") : "n/a");
         } },
       xAxis: [Object.assign({ gridIndex: 0, axisLabel: { show: false }, axisTick: { show: false } }, ax), Object.assign({ gridIndex: 1, axisLabel: { color: GREY, hideOverlap: true } }, ax)],
       yAxis: [{ gridIndex: 0, type: "value", scale: true, axisLabel: { color: GREY }, splitLine: { lineStyle: { color: "#151a22" } } },
-        { gridIndex: 1, type: st.under === "spx" && !yoy ? "log" : "value", scale: true, min: st.under !== "spx" && !yoy ? 0 : st.under === "spx" && !yoy ? "dataMin" : null, max: st.under !== "spx" && !yoy ? 100 : null, splitNumber: 3, axisLabel: { color: GREY, formatter: function (v) { return Math.abs(v) >= 1000 ? Math.round(v / 100) / 10 + "k" : Math.round(v); } }, splitLine: { lineStyle: { color: "#151a22" } } }],
+        { gridIndex: 1, type: st.under === "spx" && !yoy ? "log" : "value", scale: true, min: st.under !== "spx" && !yoy ? 0 : st.under === "spx" && !yoy ? "dataMin" : null, max: st.under !== "spx" && !yoy ? 100 : null, interval: st.under !== "spx" && !yoy ? 50 : null, splitNumber: 3, axisLabel: { color: GREY, formatter: function (v) { return Math.abs(v) >= 1000 ? Math.round(v / 100) / 10 + "k" : Math.round(v); } }, splitLine: { lineStyle: { color: "#151a22" } } }],
       series: [
         ser({ name: "rising", data: up, lineStyle: { width: 2.2, color: GREEN }, itemStyle: { color: GREEN }, markArea: band, markLine: zero, z: 5 }),
         ser({ name: "falling", data: dn, lineStyle: { width: 2.2, color: RED }, itemStyle: { color: RED }, z: 5 }),
@@ -110,7 +111,7 @@
   }
 
   // ---------- lists ----------
-  function cell(v, d, tail) { return '<td style="color:' + (!num(v) ? GREY : v > 0 ? GREEN : v < 0 ? RED : WHITE) + '">' + sg(v, d, tail) + "</td>"; }
+  function cell(v, d, tail) { return '<td style="color:' + (!num(v) || (tail === " points" && Math.abs(v) < 2) ? GREY : v > 0 ? GREEN : v < 0 ? RED : WHITE) + '">' + sg(v, d, tail === " points" && Math.abs(v) === 1 ? " point" : tail) + "</td>"; }
   function turnsHTML(doc) {
     return '<table class="lt-t" data-jh-own-order data-jh-nosort data-jhx-off><thead><tr><th>Turned</th><th>US liquidity, next 12 months</th><th>S&amp;P 500, next 12 months</th></tr></thead><tbody>' +
       (doc.turns || []).slice().reverse().map(function (t) {
@@ -118,7 +119,7 @@
       }).join("") + "</tbody></table>";
   }
   function crisesHTML(doc) {
-    return '<table class="lt-t" data-jh-own-order data-jh-nosort data-jhx-off><thead><tr><th>Crisis</th><th>Your line said, as it began</th><th>US liquidity, next 6 months</th><th>Nearest turn of US liquidity</th></tr></thead><tbody>' +
+    return '<table class="lt-t lt-crs" data-jh-own-order data-jh-nosort data-jhx-off><thead><tr><th>Crisis</th><th>Your line said, as it began</th><th>US liquidity, next 6 months</th><th>Nearest turn of US liquidity</th></tr></thead><tbody>' +
       ((doc.test || {}).crises || []).map(function (c) {
         var t = c.liquidity_turn;
         return "<tr><td><b>" + esc(c.name) + '</b><div class="lt-ts">from ' + esc(c.what) + '</div></td><td><b style="color:' + tone(c.said) + '">' + esc(c.said === "rising" ? "Rising: easier" : "Falling: tighter") + '</b><div class="lt-ts">since ' + esc(mon(c.since)) + "</div></td>" +
@@ -137,7 +138,7 @@
     var T = doc.test || {}, l = T.line, a = l.all_all, f = l.fed_all, fb = l.fed_before, fs = l.fed_since, s = T.stocks || {}, q = (T.rivals || []).filter(function (r) { return r.id === "quarter"; })[0];
     var p = ["US liquidity turned " + a.n + " times since 1986. Your line turned first " + a.early + " times, in the same month " + a.same + ", late " + a.late + ", and missed " + a.missed + ".",
       "Against Fed money alone it did better: " + f.in_time + " of " + f.n + " in time, where luck gets " + Math.round(f.luck) + ". Most of that is before 2011 (" + fb.in_time + " of " + fb.n + "); since then " + fs.in_time + " of " + fs.n + ", no better than luck."];
-    if (q) p.push("The same line by quarters did best: " + q.all_all.in_time + " of " + q.all_all.n + " in time. I tried " + (T.rivals.length + 1) + " ways, so the best one looks better than it is. It is worth watching, not proven.");
+    if (q) p.push("The same line by quarters did best: " + q.all_all.in_time + " of " + q.all_all.n + " in time. It is the best of " + (T.rivals.length + 1) + " ways tried, and the best of many always looks better than it is: worth watching, not proven.");
     if (s.before && s.since) p.push("S&P 500 over the next 12 months, before dividends: " + s.before["12"].r + "% after months when your line was rising and " + s.before["12"].f + "% when falling, up to 2010; " + s.since["12"].r + "% and " + s.since["12"].f + "% since 2011. Luck gives a gap that wide " + s.all.luck_as_good + " times in 100.");
     p.push("That's why it stands here as information and carries no weight in Market regime or Final decisions. It never opens a buy that your Copp, dollar or crisis rules close.");
     return p.map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("");
@@ -155,8 +156,9 @@
     ".lt-card{background:#05070a;border:1px solid #1b2028;border-radius:10px;padding:12px;min-width:0}.lt-chart{width:100%;height:480px}.lt-list{height:490px;overflow:auto}.lt-wide{overflow-x:auto}",
     ".lt-bar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;align-items:center}.lt-bar button{background:#0b0f14;color:#c9d1d9;border:1px solid #263040;border-radius:6px;padding:4px 9px;font:12px system-ui,sans-serif;cursor:pointer}",
     ".lt-bar button.on{background:#e6edf3;color:#000;border-color:#e6edf3;font-weight:700}.lt-bar i{width:1px;height:18px;background:#263040;margin:0 4px}",
-    ".lt-t{border-collapse:collapse;width:100%;font-size:12px}.lt-t th{color:#8a94a6;font-weight:600;text-align:left;padding:4px 8px 6px 0;vertical-align:bottom;position:sticky;top:0;background:#05070a}.lt-t td{padding:6px 8px 6px 0;border-top:1px solid #141a22;vertical-align:top}",
-    ".lt-rec{min-width:560px}.lt-me td{color:#fff;font-weight:600}.lt-plain p{margin:0 0 8px;color:#d0d7de}.lt-key{color:#8a94a6;font-size:12px;margin:6px 0 0}.lt-key b{font-weight:700}",
+    "#liquidity-turn .lt-t{border-collapse:collapse;width:100%;min-width:0;font:13px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif}#liquidity-turn .lt-t th{color:#8a94a6;font:600 11px/1.35 system-ui,sans-serif;text-align:left;text-transform:none!important;letter-spacing:0;white-space:normal!important;padding:4px 10px 6px 0;vertical-align:bottom;position:sticky;top:0;background:#05070a}",
+    "#liquidity-turn .lt-t td{padding:7px 10px 7px 0;border-top:1px solid #141a22;vertical-align:top;font-family:inherit;white-space:normal!important}#liquidity-turn details{margin:0 0 14px}#liquidity-turn summary{cursor:pointer;font-size:15px;font-weight:600;color:#fff}#liquidity-turn details[open] summary{margin:0 0 8px}",
+    ".lt-crs td:first-child{min-width:112px}.lt-crs td:nth-child(2){min-width:96px}.lt-crs td:last-child{min-width:126px}#liquidity-turn .lt-rec{min-width:560px}.lt-me td{color:#fff;font-weight:600}.lt-plain p{margin:0 0 8px;color:#d0d7de}.lt-key{color:#8a94a6;font-size:12px;margin:6px 0 0}.lt-key b{font-weight:700}",
     "@media (max-width:1000px){.lt-two,.lt-half{grid-template-columns:minmax(0,1fr)}.lt-list{height:auto;max-height:340px}}",
     "@media (max-width:560px){#liquidity-turn{padding:14px 10px 6px}.lt-read{flex-direction:column;gap:6px}.lt-word{font-size:26px}.lt-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.lt-chart{height:420px}.lt-tv{font-size:17px}}"
   ].join("\n");
@@ -166,11 +168,11 @@
     return '<h2>Liquidity turn signal</h2><p class="lt-sub">Your line: one divided by the 10-year yield of top-quality US company bonds (FRED HQMCB10YRP), monthly, in Coppock. Up says easier money ahead, down says tighter. Newest month ' + esc(mon(doc.as_of)) + '. <a href="' + esc((doc.line || {}).chart) + '">Open it on the chart</a></p>' +
       '<div id="lt-read" data-jh-key="liquidity-turn/read">' + readHTML(doc) + "</div>" +
       '<div class="lt-two"><div class="lt-card" data-jh-key="liquidity-turn/chart"><h3>Your line, and US liquidity under it</h3><div class="lt-bar" id="lt-bar">' + buttons("view", [["Value", "value"], ["Year change", "yoy"]], st.view) + "<i></i>" + buttons("under", UNDER.map(function (u) { return [u[1], u[0]]; }), st.under) + "<i></i>" + buttons("range", RANGES, st.range) +
-      '</div><div class="lt-chart" id="lt-chart"></div><p class="lt-key"><b style="color:' + GREEN + '">Green</b> while rising, <b style="color:' + RED + '">red</b> while falling, <b style="color:' + AMBER + '">dotted</b> for my estimate of a month not out yet. Grey bands: 1998, 2008 and 2019 to 2020.</p></div>' +
+      '</div><div class="lt-chart" id="lt-chart"></div><p class="lt-key"><b style="color:' + GREEN + '">Green</b> while rising, <b style="color:' + RED + '">red</b> while falling, <b style="color:' + AMBER + '">dotted</b> for the estimate of a month not out yet. Grey bands: 1998, 2008 and 2019 to 2020.</p></div>' +
       '<div class="lt-card" data-jh-key="liquidity-turn/turns"><h3>Every turn, newest first</h3><div class="lt-list" id="lt-turns">' + turnsHTML(doc) + "</div></div></div>" +
       '<div class="lt-half"><div class="lt-card" data-jh-key="liquidity-turn/crises"><h3>In the three crises</h3><div class="lt-wide" id="lt-crises">' + crisesHTML(doc) + "</div></div>" +
       '<div class="lt-card" data-jh-key="liquidity-turn/record"><h3>Does it lead US liquidity?</h3><div class="lt-plain" id="lt-plain">' + plainHTML(doc) + "</div></div></div>" +
-      '<div class="lt-card" style="margin:0 0 14px" data-jh-key="liquidity-turn/rivals"><h3>Against other ways to read the same yields</h3><div class="lt-wide" id="lt-record">' + recordHTML(doc) + '</div><p class="lt-key">' + esc([doc.rule.turn, doc.rule.liquidity, doc.rule.early, doc.rule.luck].join(" ")) + "</p></div>";
+      '<details class="lt-card" data-jh-key="liquidity-turn/rivals"><summary>Against other ways to read the same yields, and the rules</summary><div class="lt-wide" id="lt-record">' + recordHTML(doc) + '</div><p class="lt-key">' + esc([doc.rule.turn, doc.rule.liquidity, doc.rule.early, doc.rule.luck].join(" ")) + "</p></details>";
   }
 
   function mount(el, doc) {
