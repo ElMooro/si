@@ -1,0 +1,21 @@
+{
+ "$comment": "2027-01-02 Khalid: \"Add whatever other metrics that my system dont have that measure percentage change as cappock\" and \"Also add any trend reversal tools that my system dont have\": 13 windows drawn by jh-chart-turnx.js. [after, before] pairs.",
+ "jh-chart-engine.js": {
+  "after": "d0ed7ff9a821bb2f521e5c425c2cec1fbb8c1ea22507fcb6ba427cad6a82ff0c",
+  "before": "06ad2f1589b569eefc044d7da91a8c9ed40758876d3181eb93d57c7aa9be036e",
+  "pairs": [
+   [
+    "    {id:\"xcta\",n:\"Trend funds' signal (CTA)\",on:0,cat:\"Trend\",k:\"more\",c:\"#26a69a\"},\n    /* 2027-01-02 percent-change tools like Copp and trend reversal tools the chart lacked (jh-chart-turnx.js, loaded on first use); 13 tried since 1996, none beat chance after its turns, kept as reference */\n    {id:\"xpmo\",n:\"PMO (DecisionPoint)\",on:0,cat:\"Momentum\",k:\"turnx\",c:\"#4fc3f7\"},\n    {id:\"xrocs\",n:\"ROC set (1, 3, 6, 12 months)\",on:0,cat:\"Momentum\",k:\"turnx\",c:\"#ffb300\"},\n    {id:\"xsroc\",n:\"Smoothed ROC (Schutzman)\",on:0,cat:\"Momentum\",k:\"turnx\",c:\"#26a69a\"},\n    {id:\"xram\",n:\"Risk-adjusted momentum (6 months)\",on:0,cat:\"Momentum\",k:\"turnx\",c:\"#ab47bc\"},\n    {id:\"xrmi\",n:\"RMI (Altman)\",on:0,cat:\"Momentum\",k:\"turnx\",c:\"#ff7043\"},\n    {id:\"xha\",n:\"Heikin Ashi turns\",on:0,cat:\"Reversal\",k:\"turnx\",c:\"#26a69a\"},\n    {id:\"xrenko\",n:\"Renko turns\",on:0,cat:\"Reversal\",k:\"turnx\",c:\"#4fc3f7\"},\n    {id:\"xmasl\",n:\"200-day slope turns\",on:0,cat:\"Reversal\",k:\"turnx\",c:\"#ffb300\"},\n    {id:\"xfail\",n:\"Failed breakouts\",on:0,cat:\"Reversal\",k:\"turnx\",c:\"#ef5350\"},\n    {id:\"xtline\",n:\"Trendline breaks\",on:0,cat:\"Reversal\",k:\"turnx\",c:\"#42a5f5\"},\n    {id:\"xitl\",n:\"Ehlers instantaneous trendline\",on:0,cat:\"Reversal\",k:\"turnx\",c:\"#ab47bc\"},\n    {id:\"xroof\",n:\"Ehlers roofing filter\",on:0,cat:\"Reversal\",k:\"turnx\",c:\"#26c6da\"},\n    {id:\"xadxpk\",n:\"ADX peak (trend tiring)\",on:0,cat:\"Reversal\",k:\"turnx\",c:\"#ff7043\"},\n",
+    "    {id:\"xcta\",n:\"Trend funds' signal (CTA)\",on:0,cat:\"Trend\",k:\"more\",c:\"#26a69a\"},\n"
+   ],
+   [
+    "  var turnxPromise=null;\n  function needTurnX(){ if(window.JHTurnX) return Promise.resolve(window.JHTurnX); if(!turnxPromise) turnxPromise=new Promise(function(ok){ var s=document.createElement(\"script\"); s.src=\"/jh-chart-turnx.js?v=1\"; s.onload=function(){ ok(window.JHTurnX||null); }; s.onerror=function(){ turnxPromise=null; ok(null); }; document.head.appendChild(s); }); return turnxPromise; }\n  var morePromise=null;",
+    "  var morePromise=null;"
+   ],
+   [
+    "      else if(o.k===\"turnx\"){ /* 2027-01-02 percent-change and trend reversal tools, drawn by jh-chart-turnx.js (loaded the first time one is on) */\n        var TX2=(typeof window!==\"undefined\")&&window.JHTurnX;\n        if(TX2&&typeof TX2.draw===\"function\"){ try{ var txPts=TX2.draw({c:c,d:d,o:o,head:head,out:oscSeries,sym:active,tf:tf,ann:barsPerYear(d)}); if(txPts&&txPts.length) railPts=txPts; }catch(eTx){ say(\"could not draw\"); } }\n        else { say(\"loading\u2026\"); needTurnX().then(function(M){ if(M&&lastBars.length) paintOsc(lastBars); }); }\n      }\n      else if(o.k===\"revx\"){ /* 2026-12-28 trend reversal tools",
+    "      else if(o.k===\"revx\"){ /* 2026-12-28 trend reversal tools"
+   ]
+  ]
+ }
+}

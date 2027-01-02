@@ -25,7 +25,7 @@
 (function () {
   "use strict";
   if (typeof window === "undefined" || window.__jhFredUi) return;
-  window.__jhFredUi = "1.10.0";
+  window.__jhFredUi = "1.11.0";
   var W = window, D = document;
   var PRO = /chart-pro\.html/i.test(location.pathname || "");
 
@@ -50,6 +50,44 @@
       "Tested since 1996 as a risk gauge (78 markets): below \u22121.5 a dip of more than 10% within 3 months came 51% (1996-2010) and 46% (2011-2026) of the time, vs 37% and 31% in any month; " +
       "above +2 it came 45% and 35%. It did not forecast direction.\n" +
       "Verdict: a risk gauge, not a timing signal."]];
+  /* 2027-01-02 (Khalid: "Add whatever other metrics that my system dont have that measure percentage change as cappock" and "Also add any
+     trend reversal tools that my system dont have"): one small menu right after YoY Z with the 13 new windows (jh-chart-turnx.js), best record
+     first. Each opens in its own window under the chart; its turns show in a strip at the foot of that window, never on the price line. */
+  var LIKE_COPP = [["Change, like Copp", [["xrocs", "ROC set (1, 3, 6, 12 months)", "leans right both ways, not proven"], ["xram", "Risk-adjusted momentum", "reference"],
+      ["xsroc", "Smoothed ROC", "reference"], ["xpmo", "PMO (DecisionPoint)", "reference"], ["xrmi", "RMI (Altman)", "reference"]]],
+    ["Trend reversal", [["xitl", "Ehlers trendline", "reference"], ["xrenko", "Renko turns", "reference"], ["xmasl", "200-day slope turns", "reference"],
+      ["xha", "Heikin Ashi turns", "reference"], ["xfail", "Failed breakouts", "reference"], ["xadxpk", "ADX peak (trend tiring)", "reference"],
+      ["xroof", "Ehlers roofing filter", "reference"], ["xtline", "Trendline breaks", "reference"]]]];
+  var LIKE_COPP_NOTE = "13 tried on daily bars since 1996, the S&P 500 and 82 other markets, 1998, 2008 and 2020 on their own. None did better than chance after its turns; Copp's own turns up did better than any of them. Several turn near the big turns more often than random dates, mostly just after. They add information; Copp stays the rule for buys.";
+  var likeOpen = null;
+  function likeCoppButton() {
+    var b = D.createElement("button"); b.type = "button"; b.className = "jhfu-b jhfu-like"; b.setAttribute("data-jhfu", "1"); b.setAttribute("data-like", "1");
+    b.title = "More tools like Copp: percent change and trend reversal (13, each tested since 1996)"; b.textContent = "More \u25be";
+    b.addEventListener("click", function (e) {
+      e.preventDefault(); e.stopPropagation();
+      if (likeOpen) { likeOpen.remove(); likeOpen = null; return; }
+      var r = b.getBoundingClientRect(), m = D.createElement("div"); m.className = "jhfu-likem"; m.setAttribute("data-jhfu", "1");
+      m.style.cssText = "position:fixed;z-index:2147483000;left:" + Math.max(4, Math.min(r.left, (W.innerWidth || 800) - 290)) + "px;top:" + (r.bottom + 4) + "px;width:280px;max-height:70vh;overflow:auto;background:#0b0b0b;border:1px solid #2c2c2c;border-radius:6px;padding:6px 0;font:500 11.5px/1.45 'IBM Plex Mono',ui-monospace,monospace;color:#e8e8e8;box-shadow:0 6px 24px rgba(0,0,0,.6)";
+      var on = {}; try { LIKE_COPP.forEach(function (g) { g[1].forEach(function (t) { if (W.jhIndicatorOn && W.jhIndicatorOn(t[0])) on[t[0]] = 1; }); }); } catch (e2) {}
+      var ev = W.jhChartEvidence; if (ev && ev.observations) { var nx = D.createElement("div"); nx.textContent = "These read price bars; on an economic series use Copp, YoY and the Turns line."; nx.style.cssText = "padding:4px 10px;color:#f0b429;font-size:10.5px"; m.appendChild(nx); }
+      LIKE_COPP.forEach(function (g) {
+        var h = D.createElement("div"); h.textContent = g[0]; h.style.cssText = "padding:4px 10px 2px;color:#8a8a8a;font-size:10px;text-transform:uppercase;letter-spacing:.04em"; m.appendChild(h);
+        g[1].forEach(function (t) {
+          var it = D.createElement("button"); it.type = "button"; it.setAttribute("data-like-id", t[0]);
+          it.style.cssText = "all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:8px;width:100%;padding:3px 10px;cursor:pointer" + (on[t[0]] ? ";color:#22d3ee" : "");
+          it.innerHTML = "<span>" + t[1] + "</span><span style='color:" + (t[2] === "reference" ? "#6b6b6b" : "#f0b429") + ";font-size:10px;white-space:nowrap'>" + t[2] + "</span>";
+          it.addEventListener("mouseenter", function () { it.style.background = "#161616"; }); it.addEventListener("mouseleave", function () { it.style.background = ""; });
+          it.addEventListener("click", function (e3) { e3.preventDefault(); e3.stopPropagation(); if (typeof W.jhToggleIndicator === "function") W.jhToggleIndicator(t[0]); if (likeOpen) { likeOpen.remove(); likeOpen = null; } });
+          m.appendChild(it);
+        });
+      });
+      var f = D.createElement("div"); f.textContent = LIKE_COPP_NOTE; f.style.cssText = "padding:6px 10px 2px;color:#8a8a8a;font-size:10px;line-height:1.4;border-top:1px solid #1f1f1f;margin-top:4px"; m.appendChild(f);
+      D.body.appendChild(m); likeOpen = m;
+      var close = function (e4) { if (likeOpen && !likeOpen.contains(e4.target) && e4.target !== b) { likeOpen.remove(); likeOpen = null; D.removeEventListener("mousedown", close, true); D.removeEventListener("touchstart", close, true); } };
+      setTimeout(function () { D.addEventListener("mousedown", close, true); D.addEventListener("touchstart", close, true); }, 0);
+    });
+    return b;
+  }
   var QUICK_FREQS = [["wem", "W", "Weekly, ending Monday"], ["bwem", "B", "Biweekly, ending Monday"], ["m", "M", "Monthly"], ["q", "Q", "Quarterly"],
     ["sa", "S", "Semiannual"], ["a", "A", "Annual"]];
   /* one-click pro views on the main chart's frequency row (2026-12-17) */
@@ -380,6 +418,7 @@
         var b = D.createElement("button"); b.type = "button"; b.className = "jhfu-b"; b.title = q[2]; b.textContent = q[1];
         b.setAttribute("data-q", "unit:" + q[0]); b.__q = { kind: "unit", id: q[0] }; pin.appendChild(b); qb.push(b);
       });
+      pin.appendChild(likeCoppButton());
       wrap.appendChild(pin);
       /* 2026-12-28: while the scale is inverted a lit badge says so on every screen size; a tap turns it back. On a folded phone the
          five pinned icons and this badge sit on their own line under the ticker */
@@ -397,6 +436,7 @@
         qs.appendChild(b); qb.push(b); return b;
       };
       QUICK_UNITS.forEach(function (q) { mk("unit", q); });
+      qs.appendChild(likeCoppButton());
       var sep = D.createElement("span"); sep.className = "jhfu-sep"; qs.appendChild(sep);
       QUICK_FREQS.forEach(function (q) { mk("freq", q); });
       if (xtra && xtra.reset) {

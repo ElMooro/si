@@ -303,6 +303,20 @@
     {id:"xrvix",n:"Relative Volatility Index (Dorsey)",on:0,cat:"Volatility",k:"more",c:"#26c6da"},
     {id:"xyz",n:"Yang-Zhang volatility (nights, days, ranges)",on:0,cat:"Volatility",k:"more",c:"#ffb300"},
     {id:"xcta",n:"Trend funds' signal (CTA)",on:0,cat:"Trend",k:"more",c:"#26a69a"},
+    /* 2027-01-02 percent-change tools like Copp and trend reversal tools the chart lacked (jh-chart-turnx.js, loaded on first use); 13 tried since 1996, none beat chance after its turns, kept as reference */
+    {id:"xpmo",n:"PMO (DecisionPoint)",on:0,cat:"Momentum",k:"turnx",c:"#4fc3f7"},
+    {id:"xrocs",n:"ROC set (1, 3, 6, 12 months)",on:0,cat:"Momentum",k:"turnx",c:"#ffb300"},
+    {id:"xsroc",n:"Smoothed ROC (Schutzman)",on:0,cat:"Momentum",k:"turnx",c:"#26a69a"},
+    {id:"xram",n:"Risk-adjusted momentum (6 months)",on:0,cat:"Momentum",k:"turnx",c:"#ab47bc"},
+    {id:"xrmi",n:"RMI (Altman)",on:0,cat:"Momentum",k:"turnx",c:"#ff7043"},
+    {id:"xha",n:"Heikin Ashi turns",on:0,cat:"Reversal",k:"turnx",c:"#26a69a"},
+    {id:"xrenko",n:"Renko turns",on:0,cat:"Reversal",k:"turnx",c:"#4fc3f7"},
+    {id:"xmasl",n:"200-day slope turns",on:0,cat:"Reversal",k:"turnx",c:"#ffb300"},
+    {id:"xfail",n:"Failed breakouts",on:0,cat:"Reversal",k:"turnx",c:"#ef5350"},
+    {id:"xtline",n:"Trendline breaks",on:0,cat:"Reversal",k:"turnx",c:"#42a5f5"},
+    {id:"xitl",n:"Ehlers instantaneous trendline",on:0,cat:"Reversal",k:"turnx",c:"#ab47bc"},
+    {id:"xroof",n:"Ehlers roofing filter",on:0,cat:"Reversal",k:"turnx",c:"#26c6da"},
+    {id:"xadxpk",n:"ADX peak (trend tiring)",on:0,cat:"Reversal",k:"turnx",c:"#ff7043"},
     {id:"xbmco",n:"McClellan oscillator (S&P 500 breadth)",on:0,cat:"Breadth",k:"brd",c:"#26a69a"},
     {id:"xbp200",n:"% of S&P 500 above 200-day",on:0,cat:"Breadth",k:"brd",c:"#4fc3f7"},
     {id:"xbp50",n:"% of S&P 500 above 50-day",on:0,cat:"Breadth",k:"brd",c:"#ab47bc"},
@@ -465,6 +479,8 @@
     /* 2027-01-01: CryptoQuant stopped answering in November. The same measure comes from Coin Metrics' free data where there is one (jh-chart-more.js); the old history stays for the rest */
     needMore().then(function(M){ return M&&M.onchain?M.onchain(key):null; }).catch(function(){ return null; }).then(function(r){ if(!r||!r.pts||!r.pts.length) return loadCqOld(key); cqOscCache[key]=r.pts; cqOscCache[key].what=r.what; cqOscCache[key].from=r.from; if(lastBars.length) paint(lastBars); });
   }
+  var turnxPromise=null;
+  function needTurnX(){ if(window.JHTurnX) return Promise.resolve(window.JHTurnX); if(!turnxPromise) turnxPromise=new Promise(function(ok){ var s=document.createElement("script"); s.src="/jh-chart-turnx.js?v=1"; s.onload=function(){ ok(window.JHTurnX||null); }; s.onerror=function(){ turnxPromise=null; ok(null); }; document.head.appendChild(s); }); return turnxPromise; }
   var morePromise=null;
   function needMore(){ if(window.JHMore) return Promise.resolve(window.JHMore); if(!morePromise) morePromise=new Promise(function(ok){ var s=document.createElement("script"); s.src="/jh-chart-more.js?v=1"; s.onload=function(){ ok(window.JHMore||null); }; s.onerror=function(){ morePromise=null; ok(null); }; document.head.appendChild(s); }); return morePromise; }
   function loadCqOld(key){
@@ -4947,6 +4963,11 @@ else if(o.id==="rvol"){
         var MR=(typeof window!=="undefined")&&window.JHMore;
         if(MR&&typeof MR.draw==="function"){ try{ var mrPts=MR.draw({c:c,d:d,o:o,head:head,out:oscSeries,sym:active,tf:tf,ann:barsPerYear(d)}); if(mrPts&&mrPts.length) railPts=mrPts; }catch(eMr){ say("could not draw"); } }
         else { say("loading…"); needMore().then(function(M){ if(M&&lastBars.length) paintOsc(lastBars); }); }
+      }
+      else if(o.k==="turnx"){ /* 2027-01-02 percent-change and trend reversal tools, drawn by jh-chart-turnx.js (loaded the first time one is on) */
+        var TX2=(typeof window!=="undefined")&&window.JHTurnX;
+        if(TX2&&typeof TX2.draw==="function"){ try{ var txPts=TX2.draw({c:c,d:d,o:o,head:head,out:oscSeries,sym:active,tf:tf,ann:barsPerYear(d)}); if(txPts&&txPts.length) railPts=txPts; }catch(eTx){ say("could not draw"); } }
+        else { say("loading…"); needTurnX().then(function(M){ if(M&&lastBars.length) paintOsc(lastBars); }); }
       }
       else if(o.k==="revx"){ /* 2026-12-28 trend reversal tools, drawn by jh-chart-revx.js (loaded the first time one is on) */
         var RX=(typeof window!=="undefined")&&window.JHRevX, veRx=head.querySelector(".osc-v");

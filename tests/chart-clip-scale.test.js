@@ -54,7 +54,7 @@ test('a shorter range that leaves the launch years out fits as usual', () => {
 });
 
 test('the edit is the newest engine ledger layer, peeled first', () => {
-  assert.strictEqual(sha(eng), L.after);
+  assert.strictEqual(sha(ledger.peelTurnX(eng, 'jh-chart-engine.js')), L.after);   // newer layers peel first
   assert.strictEqual(sha(ledger.peelClipScale(eng, 'jh-chart-engine.js')), L.before);
 });
 
