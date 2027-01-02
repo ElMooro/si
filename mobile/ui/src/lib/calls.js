@@ -28,8 +28,8 @@ export function crisis(d) {
   return { id: 'crisis', name: 'Crisis score', big: `${s} of 100`, tone: s >= d.alarm_at ? -1 : s >= 60 ? -1 : s < 40 ? 1 : 0, bar: s, mark: d.alarm_at, say: `${up(String(d.band || '').toLowerCase())}. The alarm is at ${d.alarm_at}` };
 }
 export function trades(d) {
-  const m = d && d.market; if (!m) return null; const buy = m.action === 'buy', l = (d.picks || []).map((p) => p.t);
-  return { id: 'trades', name: 'Best trades', big: buy ? 'Buy' : m.action === 'wait' ? 'Wait' : up(m.action), tone: buy ? 1 : 0, say: l.length ? `${buy ? 'Today' : 'Next in line'}: ${l.slice(0, 4).join(', ')}` : 'No pick today' };
+  const m = d && d.market; if (!m) return null; const shut = !!(d.copp && d.copp.open === false), buy = m.action === 'buy' && !shut, l = (d.picks || []).map((p) => p.t);
+  return { id: 'trades', name: 'Best trades', big: buy ? 'Buy' : shut || m.action === 'wait' ? 'Wait' : up(m.action), tone: buy ? 1 : 0, shut, say: l.length ? `${buy ? 'Today' : shut ? 'To watch' : 'Next in line'}: ${l.slice(0, 4).join(', ')}` : 'No pick today' };
 }
 const years = (n) => (n >= 730 ? `${(n / 365.25).toFixed(1)} years` : n >= 60 ? `${Math.round(n / 30.4)} months` : `${n} days`);
 export { years };

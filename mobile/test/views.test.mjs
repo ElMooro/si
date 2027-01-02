@@ -9,7 +9,7 @@ test('each engine in a plain sentence, what passed its test first', () => {
   const l = V.rows(index, v);
   assert.deepEqual(l.map((x) => x.k), ['sell', 'pick', 'hide']); assert.equal(l[1].text, 'Ranked 464 of 501 in the S&P 500. Warnings: a weak balance sheet, a thin cushion against default'); assert.equal(l[0].text, 'Watch. 4 of its rules fired: Two closes under, month end under, trails'); assert.equal(l[2].text, 'Fell 2.4 times as hard as the S&P 500');
   assert.deepEqual(l[0].test, ['Passed its test', 'up']); assert.equal(l[2].test, null); assert.deepEqual(V.rows(index, null), []);
-  assert.equal(V.say('hide', { score: 40 }), 'Fell 60% less than the S&P 500'); assert.equal(V.say('finder', { p_target: 7.1 }), 'A setup now, reaches its target 7 times in 100'); assert.equal(V.say('drift', { sue: 5 }), 'Earnings came in far above forecasts');
+  assert.equal(V.say('hide', { score: 40 }), 'Fell 60% less than the S&P 500'); assert.equal(V.say('finder', { p_target: 7.1 }), 'Fits one of its setups, reaches its target 7 times in 100'); assert.equal(V.say('drift', { sue: 5 }), 'Earnings came in far above forecasts');
   for (const k of ['pick', 'score', 'drift', 'sell', 'boom', 'finder', 'explosive', 'hide', 'style', 'rr', 'etf']) assert.ok(!/NaN|undefined|null/.test(V.say(k, k === 'boom' ? { industry: 'x', place: 1, of: 2 } : k === 'pick' ? { rank: 1, of: 2 } : {})), k);
 });
 test('the sum says how much it is worth', () => {

@@ -13,10 +13,10 @@ export function say(k, x) {
     case 'drift': return x.sue == null ? '' : `Earnings came in ${Math.abs(x.sue) < 0.5 ? 'about as expected' : x.sue > 0 ? (x.sue > 2 ? 'far above forecasts' : 'above forecasts') : x.sue < -2 ? 'far below forecasts' : 'below forecasts'}`;
     case 'sell': return `${x.v || 'No verdict'}${x.fire && x.fire.length ? `. ${x.fire.length} of its rules fired: ${x.fire.slice(0, 3).map((s) => s.replace(/^Chandelier stop.*$/, 'Three usual days’ swing under its high')).map((s, i) => (i ? s.charAt(0).toLowerCase() + s.slice(1) : s)).join(', ')}` : '. No rule fired'}`;
     case 'boom': return `${x.industry} ranks ${x.place} of ${x.of} industries`;
-    case 'best': return 'On today’s list';
+    case 'best': return 'On its list now';
     case 'rb': return 'On its list for this market';
-    case 'finder': return `A setup now${x.p_target != null ? `, reaches its target ${n(x.p_target)} times in 100` : ''}`;
-    case 'ideas': return 'Among its ideas';
+    case 'finder': return `Fits one of its setups${x.p_target != null ? `, reaches its target ${n(x.p_target)} times in 100` : ''}`;
+    case 'ideas': return 'Among its names';
     case 'explosive': return `${n(x.score)} of 100${x.now ? `, now in a ${String(x.now).replace(/ing$/, '')}` : ''}`;
     case 'hide': return x.score == null ? '' : x.score >= 100 ? `Fell ${n(x.score / 100, 1)} times as hard as the S&P 500` : `Fell ${n(100 - x.score)}% less than the S&P 500`;
     case 'style': return `${x.beta == null ? '' : `Swings ${n(x.beta, 1)} times the S&P 500. `}Deepest fall ${n(x.maxdd)}%`;

@@ -24,6 +24,8 @@ const searchLib = {
     b.onLoad({ filter: /^trade-core$/, namespace: 'site' }, async () => ({ contents: `const module={exports:{}},window={};\n${await read('jh-trade-core.js')}\n;export const core=module.exports;`, loader: 'js' }));
     // the crisis alarm's own rules on what may be shown, one copy for the site and the phone
     b.onLoad({ filter: /^crisis-alarm$/, namespace: 'site' }, async () => ({ contents: `const module={exports:{}},window={};\n${await read('jh-crisis-alarm.js')}\n;export const alarm=module.exports;`, loader: 'js' }));
+    // his buy rule (Copp of the S&P 500, the sector, the name itself and the dollar), one copy for the site and the phone
+    b.onLoad({ filter: /^copp-gate$/, namespace: 'site' }, async () => ({ contents: `const module={exports:{}},window={};\n${await read('jh-copp-gate.js')}\n;export const gate=module.exports;`, loader: 'js' }));
     b.onLoad({ filter: /^rights$/, namespace: 'site' }, async () => ({ contents: `const window={document:{readyState:'loading',addEventListener(){}},location:{pathname:'/'}};\n${await read('jh-post-x-rules.js')}\n;${await read('jh-post-x.js')}\n;export const judge=window.JHPostX.pure,rules=window.JHPostXRules;`, loader: 'js' }));
   },
 };
