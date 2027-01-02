@@ -78,3 +78,19 @@ export function launchFit(pts, from = -Infinity, to = Infinity) {
   const y0 = new Date(off[0].time * 1000).getUTCFullYear(), y1 = new Date(off[off.length - 1].time * 1000).getUTCFullYear();
   return { lo, hi, years: y0 === y1 ? String(y0) : `${y0}-${y1}`, big };
 }
+
+// Two of the percent-change tools added beside Copp on chart.html on 2027-01-02 (jh-chart-turnx.js), the two with the best record there,
+// though neither beat chance after its turns: they add information, Copp stays the rule for buys. Each returns, per bar, the value (or null),
+// and the state (+1 up, -1 down, 0 none) built only from bars up to that bar.
+const perYear = (bars) => { const n = bars.length; return n > 30 ? Math.max(1, Math.round(31557600 / ((bars[n - 1].time - bars[n - 31].time) / 30) * 252 / 365.25)) : 252; };
+// ROC set: the % change over about 1, 3, 6 and 12 months; up when all four are above zero, down when all four are below
+export function rocSet(bars) {
+  const c = bars.map((b) => b.close), a = perYear(bars), L = [21, 63, 126, 252].map((x) => Math.max(1, Math.round(a * x / 252))); let s = 0;
+  return c.map((v, i) => { if (i < L[3]) return { v: null, st: 0 }; const r = L.map((l) => 100 * (v / c[i - l] - 1)); if (r.every((x) => x > 0)) s = 1; else if (r.every((x) => x < 0)) s = -1; return { v: r.reduce((x, y) => x + y, 0) / 4, st: s }; });
+}
+// risk-adjusted momentum: six months' log change over the swings of those six months; up through +0.5, down through -0.5
+export function riskMom(bars) {
+  const c = bars.map((b) => b.close), L = Math.max(5, Math.round(perYear(bars) * 126 / 252)), r = c.map((v, i) => (i ? Math.log(v / c[i - 1]) : null)); let s = 0, prev = null;
+  return c.map((v, i) => { if (i < L + 1) return { v: null, st: 0 }; let m = 0, q = 0; for (let j = i - L + 1; j <= i; j++) { m += r[j]; q += r[j] * r[j]; } const sd = Math.sqrt(Math.max(0, (q - m * m / L) / (L - 1)));
+    const x = sd > 0 ? Math.log(v / c[i - L]) / (sd * Math.sqrt(L)) : null; if (x != null && prev != null) { if (prev <= 0.5 && x > 0.5) s = 1; else if (prev >= -0.5 && x < -0.5) s = -1; } prev = x; return { v: x, st: s }; });
+}

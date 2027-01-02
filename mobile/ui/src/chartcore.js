@@ -1,7 +1,7 @@
 // The chart itself: lightweight-charts underneath, our own ink (drawings, zones, pattern lines) on top.
 import { createChart, CandlestickSeries, BarSeries, LineSeries, AreaSeries, BaselineSeries, HistogramSeries, createSeriesMarkers, CrosshairMode, LineStyle } from 'lightweight-charts';
 import patterns from 'desk/shared/chart-patterns';
-import { sma, ema, boll, rsi, macd, vwap, yoy, copp, zToDate, yoyZ, heikin, against, launchFit } from './lib/maths.js';
+import { sma, ema, boll, rsi, macd, vwap, yoy, copp, zToDate, yoyZ, heikin, against, launchFit, rocSet, riskMom } from './lib/maths.js';
 
 export const C = { up: '#2fdb93', dn: '#ff6076', gold: '#ffc145', tx: '#a7aec2', line: '#1c2130', blue: '#5aa2ff', violet: '#b08cff', cyan: '#4fd3e8' };
 export const STYLES = [['candle', 'Candles'], ['hollow', 'Hollow candles'], ['heikin', 'Heikin-Ashi'], ['bars', 'Bars'], ['line', 'Line'], ['area', 'Area']];
@@ -13,9 +13,11 @@ const TURN_OF = { yoy, cop: copp, zs: zToDate, yzs: yoyZ };
 export const INDS = [
   ['vol', 'Volume'], ['ma', 'Averages 20, 50, 200'], ['ema', 'Fast averages 9, 21'], ['bb', 'Bollinger bands'], ['vwap', 'VWAP'], ['pat', 'Chart patterns'],
   ['rsi', 'RSI'], ['macd', 'MACD'], ['rs', 'Strength vs S&P 500'],
+  // 2027-01-02: the two best-ranked of the percent-change tools added beside Copp on chart.html
+  ['rocs', 'ROC set (1, 3, 6, 12 months)'], ['ram', 'Risk-adjusted momentum'],
 ];
 const hour = (t) => new Date(t * 1000).toLocaleTimeString('en-US', { timeZone: 'UTC', hour: 'numeric', ...(t % 3600 ? { minute: '2-digit' } : {}) });
-const LOWER = ['rsi', 'macd', 'rs'];
+const LOWER = ['rsi', 'macd', 'rs', 'rocs', 'ram'];
 const off = { priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false };
 
 export class Chart {
@@ -118,6 +120,13 @@ export class Chart {
       if (k === 'rsi' && bars.length > 15) { const s = line(from(rsi(cl)), C.violet, 1.5, pane, { ...sc, lastValueVisible: true }); for (const p of [30, 70]) s.createPriceLine({ price: p, color: '#3a4159', lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: p === 70 ? 'RSI' : '' }); }
       else if (k === 'macd' && bars.length > 35) { const m = macd(cl), pf = { priceFormat: fmt }; const h = add(HistogramSeries, { ...off, ...pf }, pane); h.setData(m.map((x, i) => (x ? { time: bars[i].time, value: x[2], color: x[2] >= 0 ? 'rgba(47,219,147,.55)' : 'rgba(255,96,118,.55)' } : null)).filter(Boolean)); line(from(m.map((x) => x && x[0])), C.blue, 1, pane, pf); line(from(m.map((x) => x && x[1])), C.gold, 1, pane, pf); }
       else if (k === 'rs' && bench.length) { const s = line(against(bars, bench, span), C.gold, 1.5, pane, { ...sc, lastValueVisible: true }); s.createPriceLine({ price: 100, color: '#3a4159', lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: 'vs S&P 500' }); }
+      else if ((k === 'rocs' || k === 'ram') && bars.length > 140) {
+        // the line, and at the foot of its window a strip that is green while the state is up and red while it is down (never on the price)
+        const r = (k === 'rocs' ? rocSet : riskMom)(bars), s = line(r.map((x, i) => (x.v == null ? null : { time: bars[i].time, value: x.v })).filter(Boolean), k === 'rocs' ? C.gold : C.violet, 1.5, pane, { priceFormat: { type: 'price', precision: 2, minMove: 0.01 }, lastValueVisible: true });
+        for (const p of k === 'rocs' ? [0] : [0.5, -0.5]) s.createPriceLine({ price: p, color: '#3a4159', lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: '' });
+        const h = add(HistogramSeries, { ...off, priceScaleId: 'strip' + k }, pane); this.c.priceScale('strip' + k, pane).applyOptions({ scaleMargins: { top: 0.9, bottom: 0 }, visible: false });
+        h.setData(r.map((x, i) => ({ time: bars[i].time, value: x.st ? 1 : 0, color: x.st > 0 ? 'rgba(47,219,147,.45)' : x.st < 0 ? 'rgba(255,96,118,.45)' : 'rgba(0,0,0,0)' })));
+      }
       else continue;
       pane++;
     }

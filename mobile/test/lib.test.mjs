@@ -51,3 +51,9 @@ test('launchFit leaves a coin launch spike off the scale and names its years; or
   assert.equal(launchFit(calm), null);
   assert.equal(launchFit(spike, m(120)), null);
 });
+
+test('ROC set and risk-adjusted momentum use only bars up to each bar', async () => {
+  const { rocSet, riskMom } = await import('../ui/src/lib/maths.js');
+  const bars = []; let p = 100; for (let i = 0; i < 900; i++) { p *= 1 + 0.01 * Math.sin(i / 23) + 0.002 * Math.cos(i / 5); bars.push({ time: 86400 * (10000 + i * 1.45 | 0), close: p }); }
+  for (const f of [rocSet, riskMom]) { const a = f(bars), b = f(bars.slice(0, 600)); for (let i = 300; i < 600; i += 11) { assert.deepEqual(a[i], b[i]); } assert.ok(a.some((x) => x.st === 1) && a.some((x) => x.st === -1)); }
+});
