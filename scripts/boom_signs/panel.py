@@ -152,6 +152,7 @@ def main(log=print):
         for m, v in cap[t].items():
             if m in at and v and v[1]:
                 M[i, at[m]] = v[1]
+    del sep, cap                                       # two gigabytes nothing below reads
     R = np.full_like(P, np.nan)
     R[:, 1:] = np.clip(P[:, 1:] / P[:, :-1] - 1, -0.98, 3.0)
     g = np.array([ix[who[t]] for t in names])

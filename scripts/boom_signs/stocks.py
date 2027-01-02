@@ -49,6 +49,7 @@ def main(log=print):
         for m, v in cap[t].items():
             if m in at and v and v[1]:
                 M[i, at[m]] = v[1]
+    del sep, cap
     use = np.nanmax(np.where(np.isnan(M), 0, M), 1) >= 150
     names, px, M, V = [n for n, u in zip(names, use) if u], px[use], M[use], V[use]
     R = np.full_like(px, np.nan)
