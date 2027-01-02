@@ -123,6 +123,7 @@
     chips('ca-view', [['copp', 'Copp'], ['level', 'Value'], ['year', 'Change on a year']], S.view, function (k) { S.view = k; draw(); });
     charts();
   }
+  window.addEventListener('hashchange', function () { if (A.asked()) pick(A.asked()); });
   var first = A.asked() || 'today';
   Promise.all([pick(first), get('/data/crisis-alarm/history.json'), first === 'today' ? null : get('/data/crisis-alarm.json')]).then(function (x) {
     S.h = x[1]; S.d = S.d || x[2];

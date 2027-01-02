@@ -63,7 +63,7 @@
   function top(doc) { var m = doc.querySelector("main,.wrap,.container,#app,#root"); return m ? { in: m, before: m.firstChild } : { in: doc.body, before: doc.body.firstChild }; }
   function style(doc) { if (!doc.getElementById("jh-ca-css")) { var st = doc.createElement("style"); st.id = "jh-ca-css"; st.textContent = CSS; doc.head.appendChild(st); } }
   function json(u) { return root.fetch(u + "?t=" + Math.floor(Date.now() / 3e5)).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
-  function asked() { var m = /[?&#]alarm=(\d{4}-\d\d-\d\d)/.exec(root.location.search + root.location.hash); return m && DAYS.indexOf(m[1]) >= 0 ? m[1] : null; }
+  function asked() { if (root.location.hash === "#r2008") return DAYS[0]; var m = /[?&#]alarm=(\d{4}-\d\d-\d\d)/.exec(root.location.search + root.location.hash); return m && DAYS.indexOf(m[1]) >= 0 ? m[1] : null; }
   function load(past) { return Promise.all([json(past ? "/data/crisis-alarm/day/" + past + ".json" : "/data/crisis-alarm.json").catch(function () { return null; }), json("/data/copp-gate.json").catch(function () { return null; })]); }
   function start() {
     if (!PAGES.test(root.location.pathname)) return;
