@@ -6,7 +6,7 @@
  * for a closed name into "Watch". The marks are painted in the ticker's own cell, never over a chart. No reading, or an old one = closed. */
 (function (root) {
   "use strict";
-  var PAGES = /^\/(pick-models|asset-picker|best-trades|best-ideas|best-setups|katlin|fortress|buy-check|buy-screener|opportunity-finder|opportunities|investor-styles|leaders|theme-heat|whats-hot|ways-in|portfolio-builder|strategist|decisions|regime-board|regime|risk-reward|risk-sizer|fallen-giants|boom-signs|boom-board|boom-radar|bottom|bottom-signals|capitulation-desk|wyckoff-desk|wyckoff|momentum|deep-value|compounders|compound-signals|conviction|panels|theses|allocator|master-allocator|desk-allocator|sizing|alpha-atlas|early-signals|top-signals|trading-signals|signals|signal-board|pead-signals|squeeze|squeeze-fuel|microcap-float-squeeze|insider-buys|buyback-scanner|stock-buying|finviz-signals|alerts|calls|brief|ai|ai-interpret|ai-rerating|asset-compass|compass|combined-score|nobrainers|baggers|bottleneck|bottleneck-boom|scarcity-radar|supply-inflection|capture-gap|event-desk|merger-arb|spinoff-desk|index-recon|floor|industry-rotation|rotation-chains|rotation-dashboard|sector-emergence|pairs-arb|stat-arb|sell|start-of-day|today|attention|season|explosive|smart-money-footprints|accumulation|accum-composite|strong|value-bands|gf-value|dividend-growth|earnings-growth|ticker|why|master-ranker|convergence|sequence-alpha|quantum-desk|activist|options-confluence|spx-beaters)(\.html)?$/;
+  var PAGES = /^\/(pick-models|asset-picker|best-trades|best-ideas|katlin|fortress|buy-check|buy-screener|opportunity-finder|opportunities|investor-styles|leaders|theme-heat|whats-hot|ways-in|portfolio-builder|strategist|decisions|regime-board|regime|risk-reward|risk-sizer|fallen-giants|boom-signs|boom-board|boom-radar|bottom|bottom-signals|capitulation-desk|wyckoff-desk|wyckoff|momentum|deep-value|compounders|compound-signals|conviction|panels|theses|allocator|master-allocator|desk-allocator|sizing|alpha-atlas|early-signals|top-signals|trading-signals|signals|signal-board|pead-signals|squeeze|squeeze-fuel|microcap-float-squeeze|insider-buys|buyback-scanner|stock-buying|finviz-signals|alerts|calls|brief|ai|ai-interpret|ai-rerating|asset-compass|compass|combined-score|nobrainers|baggers|bottleneck|bottleneck-boom|scarcity-radar|supply-inflection|capture-gap|event-desk|merger-arb|spinoff-desk|index-recon|floor|industry-rotation|rotation-chains|rotation-dashboard|sector-emergence|pairs-arb|stat-arb|sell|start-of-day|today|attention|season|explosive|smart-money-footprints|accumulation|accum-composite|strong|value-bands|gf-value|dividend-growth|earnings-growth|ticker|why|quantum-desk|options-confluence|spx-beaters)(\.html)?$/;
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], UP = "#6fb1ff", DOWN = "#ff7a3d", NONE = "#7d8592";
   var WORDS = /^(ALL|NOW|ON|LOW|IT|KEY|SO|ARE|CAN|HAS|BE|A|C|D|F|V|T|MA|BILL|CASH|OPEN|FAST|REAL|GOOD|COST|PE|EPS|ETF|ROE|FCF|PEG|USD|EUR|GDP|CPI|AI|YES|NO|BUY|SELL|HOLD|WATCH|TOP|NEW|HIGH|DAY|DATE|RANK|NAME|SIZE|RISK|FLOW|BEST|PLAY|NEXT|GO|UP|OUT|ONE|TWO|SEE|FOR|YOU|ANY|MAIN|TECH|CARE|LIFE|FUND|GAIN|LOSS|STEP|PAY|HE|WELL|FREE|OPEN|TRUE|LOVE|LINK|CORE|BOOM|BUST|PUMP|DUMP|EDGE|SAFE|FULL|FIVE|BOND|GOLD|OIL|GAS)$/;
   var BUYS = /^[^A-Za-z]*(strong buy|buy now|buy|lean buy|leaning buy|ready to buy|accumulate|actionable|go long)[^A-Za-z]*$/i, FACT = /analyst|street|consensus|insider|congress|rating|wall|retail|13f|filing|bought|who|trade type|transaction/i;
@@ -20,8 +20,10 @@
   }
   Gate.prototype.find = function (t) { var k = key(t); return this.rows[k] || this.rows[k.replace(".", "-")] || this.rows[k.replace(".", "")] || null; };
   /* the same answer as copp_gate.Gate.of */
-  Gate.prototype.of = function (t) {
-    var r = this.find(t), k = r ? { s: "stock", f: "fund", o: "other", c: "cash" }[r[0]] : "stock", by = [], say = [], s = r && r[1] ? this.sec[r[1]] || {} : null;
+  Gate.prototype.of = function (t, kind) {
+    var idx = /^\^(GSPC|SPX|NDX|DJI|IXIC|RUT)$/.test(key(t)) || key(t) === "SPX", r = idx ? ["f", null, this.spx.s, this.spx.since] : this.find(t);
+    if (!r && (kind === "outside" || /(-USDT?|=[FX])$|^\^/.test(key(t)) || /^(BTC|ETH|SOL|XRP|DOGE|ADA)(USDT?)?$/.test(key(t)))) return { t: t, k: "outside", open: true, by: [], why: "" };
+    var k = r ? { s: "stock", f: "fund", o: "other", c: "cash" }[r[0]] : "stock", by = [], say = [], s = r && r[1] ? this.sec[r[1]] || {} : null;
     if (k === "cash") return { t: t, k: k, open: true, by: [], why: "" };
     if (this.stale) { by.push("stale"); say.push("the Copp reading is missing or too old"); } else {
       if (k !== "other" && this.spx.s !== "r") { by.push("spx"); say.push(this.spx.s ? "the S&P 500's Copp is falling since " + day(this.spx.since) : "the S&P 500 has no Copp reading"); }
@@ -53,13 +55,14 @@
     var up = (g.head.sectors || []).filter(function (x) { return x.s === "r"; }).map(function (x) { return x.name; });
     return up.length ? "Sectors with a rising Copp: " + up.join(", ") + "." : "No sector's Copp is rising.";
   }
-  function bar(g, seen) {
+  function bar(g, seen, under) {
     var m = g.market(), tri = function (up, good, t) { return "<span class='cb-" + (good ? "up" : "dn") + "'>" + (up ? "▲" : "▼") + "</span> " + t; }, n = seen || [];
     var near = n.filter(function (t) { var v = g.of(t); return v.k === "stock" && v.sector === "r" && v.own === "r" || v.k !== "stock" && v.k !== "cash" && v.own === "r"; }).length;
     if (m.by[0] === "stale") return "<b>No stock or fund buys now.</b> The Copp reading is missing or too old, so nothing here is a buy until it is back.";
     var s = tri(g.spx.s === "r", g.spx.s === "r", "S&amp;P 500 Copp " + (WORD[g.spx.s] || "no reading") + (g.spx.since ? " since " + day(g.spx.since) : "")) + " · " + tri(g.dxy.s === "r", g.dxy.s === "f", "dollar Copp " + (WORD[g.dxy.s] || "no reading") + (g.dxy.since ? " since " + day(g.dxy.since) : ""));
+    if (under && !m.open) s = "Both wait for " + (m.by.length > 1 ? "the S&amp;P 500's Copp to rise and the dollar's to fall" : m.by[0] === "spx" ? "the S&amp;P 500's Copp to rise" : "the dollar's Copp to fall");      /* the crisis strip above says since when */
     return (m.open ? "<b>Stock and fund buys are open.</b> " + s + ". A name also needs its sector's and its own Copp rising." : m.by.indexOf("dxy") >= 0 ? "<b>No stock or fund buys now.</b> " + s + ". Names here are to watch." : "<b>No stock buys now.</b> " + s + ". Names here are to watch.") +
-      (n.length > 2 ? " Of the " + n.length + " names here, " + near + (near === 1 ? " has its" : " have their") + " own and sector Copp rising." : "") + " <span class='cb-key'>Marks beside a ticker: S&amp;P 500, sector, the name itself.</span> <a href='/copp-rule.html'>The rule and its record</a>";
+      (n.length > 2 ? " Of the " + n.length + " names here, " + near + (near === 1 ? " has its" : " have their") + " own and sector Copp rising." : "") + " <span class='cb-key'>Marks beside a ticker: S&amp;P 500, sector, the name itself.</span>";
   }
   /* ---- the page ---- */
   function row(e) { return e.closest("tr,li,article,[class*='card'],[class*='row'],[class*='tile'],[class*='pick'],[class*='idea']"); }
@@ -79,6 +82,11 @@
   }
   function head(e) { var td = e.closest("td"), tb = td && td.closest("table"), th = tb && tb.querySelectorAll("thead tr:last-child th,tr:first-child th"); return th && th[td.cellIndex] ? th[td.cellIndex].textContent : ""; }
   function near(e) { var s = e.closest("section,article,[class*='panel'],[class*='card']"), h = s && s.querySelector("h2,h3,h4"); return h ? h.textContent : ""; }
+  /* a buy written into a longer line: "sell GILD · buy PFE" */
+  function soften(x, g) {
+    return x.replace(/\b([Bb]uy|BUY) ([A-Z][A-Z.\-]{0,5})\b(?! ?%)/g, function (all, w, t) { var v = g.find(t) && g.of(t); return v && !v.open ? (w === "BUY" ? "WATCH " : w === "Buy" ? "Watch " : "watch ") + t : all; })
+      .replace(/^Inverse S&P 500 fund to buy$/, function (all) { return g.dxy.s === "f" ? all : "Inverse S&P 500 fund, closed to buy while the dollar's Copp rises"; });
+  }
   function pass(doc, g, seen) {
     var n = 0;
     candidates(doc).some(function (p) {
@@ -91,8 +99,8 @@
       return ++n > 900;
     });
     [].forEach.call(doc.querySelectorAll("td,span,b,strong,div,em,i,h3,h4,p"), function (e) {
-      if (e.children.length || e.__jhcw || !e.firstChild) return; var x = e.textContent; if (!x || x.length > 24 || !BUYS.test(x) || e.closest("nav,header,button,select,svg,#jh-crisis-alarm,[data-copp-skip]")) return;
-      e.__jhcw = 1; if (FACT.test(head(e)) || FACT.test(near(e))) return;
+      if (e.children.length || e.__jhcw || !e.firstChild) return; var x = e.textContent; if (!x || x.length > 90 || !/buy|accumulate|actionable|go long/i.test(x) || e.closest("nav,header,button,select,svg,#jh-crisis-alarm,[data-copp-skip]")) return;
+      e.__jhcw = 1; var y = soften(x, g); if (y !== x) { e.firstChild.nodeValue = y; return; } if (!BUYS.test(x)) return; if (FACT.test(head(e)) || FACT.test(near(e))) return;
       var r = row(e), q = r && (r.querySelector("[data-cm]") || (r.parentElement && r.parentElement.closest("tr,article,[class*='card']") || r).querySelector("[data-cm]")), v = q && q.__jhcm; if (!v || v.open) return;
       e.firstChild.nodeValue = x.replace(/[A-Za-z][A-Za-z ]*[A-Za-z]/, x === x.toUpperCase() ? "WATCH" : "Watch"); e.title = "The page's own word was “" + x.trim() + "”. " + v.why;
     });
@@ -102,7 +110,7 @@
     "[data-cm]::after{content:'';display:inline-block;width:var(--cmw);height:8px;margin-left:5px;background:var(--cm) no-repeat 0 0/var(--cmw) 8px;vertical-align:.06em}@media (max-width:600px){#jh-copp-bar{font-size:12.5px;padding:8px 10px}}";
   function place(doc, el) {
     var a = doc.getElementById("jh-crisis-alarm"); if (a && a.parentNode) { if (a.nextSibling !== el) a.parentNode.insertBefore(el, a.nextSibling); return true; }
-    if (el.parentNode) return true;
+    if (el.parentNode) { if (el.getBoundingClientRect().top + root.scrollY > 560 && root.scrollY < 200) { var m = doc.querySelector("main,.wrap,.container,#app,#root"); if (m && m.firstChild !== el && !m.contains(el) || m && m.firstChild !== el && el.getBoundingClientRect().top - m.getBoundingClientRect().top > 300) m.insertBefore(el, m.firstChild); } return true; }
     var h = doc.querySelector("main .subtitle,.wrap .subtitle,.subtitle") || doc.querySelector("main h1,.wrap h1,h1"); if (!h || !h.parentNode) return false;
     while (h.parentElement && h.parentElement !== doc.body) { var c = root.getComputedStyle(h.parentElement); if (/flex|grid/.test(c.display) || /sticky|fixed/.test(c.position) || /^(HEADER|NAV)$/.test(h.parentElement.tagName)) h = h.parentElement; else break; }
     h.parentNode.insertBefore(el, h.nextSibling); return true;
@@ -112,16 +120,16 @@
     if (!PAGES.test(root.location.pathname)) return;
     Promise.all([json("/data/copp-gate.json"), json("/data/copp-gate/names.json")]).then(function (x) {
       var doc = root.document, g = new Gate(x[0], x[1]), seen = {}, el = doc.createElement("div"), st = doc.createElement("style"), timer = 0, last = 0;
-      api.gate = g; st.textContent = CSS; doc.head.appendChild(st); el.id = "jh-copp-bar"; el.setAttribute("data-open", g.market().open ? "1" : "0"); el.style.setProperty("--cb", g.market().open ? UP : DOWN);
+      api.gate = g; doc.dispatchEvent(new root.CustomEvent("jh-copp-gate")); st.textContent = CSS; doc.head.appendChild(st); el.id = "jh-copp-bar"; el.setAttribute("data-open", g.market().open ? "1" : "0"); el.style.setProperty("--cb", g.market().open ? UP : DOWN);
       var go = function () {
-        timer = 0; last = Date.now(); var l = pass(doc, g, seen), h = bar(g, l); place(doc, el);
+        timer = 0; last = Date.now(); var l = pass(doc, g, seen), h = (place(doc, el), bar(g, l, doc.getElementById("jh-crisis-alarm")));
         if (el.getAttribute("data-k") !== h) { el.innerHTML = h; el.setAttribute("data-k", h); } el.setAttribute("data-names", l.length);
       };
       go(); [1500, 4000, 9000].forEach(function (ms) { root.setTimeout(go, ms); });
       new root.MutationObserver(function () { if (!timer) timer = root.setTimeout(go, Math.max(700, 2500 - (Date.now() - last))); }).observe(doc.body, { childList: true, subtree: true });
     });
   }
-  var api = { version: "1.0.0", Gate: Gate, tip: tip, marks: marks, bar: bar, sectors: sectors, pages: PAGES, pass: pass, candidates: candidates };
+  var api = { version: "1.0.0", Gate: Gate, tip: tip, marks: marks, bar: bar, soften: soften, sectors: sectors, pages: PAGES, pass: pass, candidates: candidates };
   root.JHCoppGate = api;
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
   if (root.document.readyState === "loading") root.document.addEventListener("DOMContentLoaded", start); else start();

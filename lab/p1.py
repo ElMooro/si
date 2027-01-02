@@ -17,7 +17,7 @@ while(t=w.nextNode()){const s=t.nodeValue.replace(/\s+/g,' ').trim();if(!s||s.le
 const r=e.getBoundingClientRect();if(r.width<2||r.height<2)continue;if(e.closest('nav,aside,#jh-nav,.jh-drawer,[id^=jh-side],#jh-crisis-alarm,#jh-copp-bar'))continue;
 const k=e.tagName+'|'+s.slice(0,60);if(seen.has(k))continue;seen.add(k);const row=e.closest('tr,li,.card,.row');out.push([e.tagName.toLowerCase(),s.slice(0,110),row&&row!==e?row.innerText.replace(/\s+/g,' ').slice(0,70):'']);if(out.length>=40)break;}
 const b=document.getElementById('jh-copp-bar'),a=document.getElementById('jh-crisis-alarm');const q=x=>{if(!x)return null;const r=x.getBoundingClientRect();return [Math.round(r.left),Math.round(r.top+scrollY),Math.round(r.width),Math.round(r.height)]};
-return {bar:q(b),alarm:q(a),txt:b&&b.innerText,marks:document.querySelectorAll('[data-cm]').length,names:b&&b.getAttribute('data-names'),over:document.documentElement.scrollWidth-innerWidth,watch:[...document.querySelectorAll('*')].filter(e=>e.__jhcw&&/watch/i.test(e.textContent)).length,out}}"""
+return {bar:q(b),alarm:q(a),txt:b&&b.innerText,marks:document.querySelectorAll('[data-cm]').length,names:b&&b.getAttribute('data-names'),over:document.documentElement.scrollWidth-innerWidth,watched:[...document.querySelectorAll("*")].filter(e=>e.__jhcw&&/watch/i.test(e.textContent)).slice(0,6).map(e=>[e.textContent.slice(0,60),e.title.slice(0,50)]),watch:[...document.querySelectorAll('*')].filter(e=>e.__jhcw&&/watch/i.test(e.textContent)).length,out}}"""
 async def main():
     res={}
     async with async_playwright() as p:
@@ -52,5 +52,5 @@ async def main():
     for k,v in res.items():
         if "err" in v: print("!!",k,v["err"]); continue
         if "@" in k: print("  ",k,"bar",v["bar"],"over",v["over"]) if not v["bar"] or v["over"]>2 or v["bar"][1]>700 else None; continue
-        print("#",k,"bar",v["bar"],"alarm",v["alarm"],"marks",v["marks"],"names",v["names"],"watch",v["watch"],"over",v["over"],v["errs"] or ""); [print("     ",x) for x in v["out"][:9]]
+        print("#",k,"bar",v["bar"],"alarm",v["alarm"],"marks",v["marks"],"names",v["names"],"watch",v["watch"],"over",v["over"],v["errs"] or "",v["watched"]); [print("     ",x) for x in v["out"][:9]]
 t=time.time(); asyncio.run(main()); print(round(time.time()-t))

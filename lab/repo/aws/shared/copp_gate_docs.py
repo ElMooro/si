@@ -345,7 +345,15 @@ def _decision(doc, g, was):
             r["label"] = "Scores best, on watch"
 
 
-FIX = {"data/best-trades.json": _best_trades, "data/buy-check/screener.json": _screener, "data/best-setups.json": _setups, "data/decision-desk.json": _decision}
+def _bottom(doc, g, was):
+    c = doc.get("counts")
+    if isinstance(c, dict) and isinstance(c.get("actionable"), int):
+        left = sum(1 for r in doc.get("board") or [] if isinstance(r, dict) and r.get("actionable") is True)
+        if left != c["actionable"]:
+            was["counts.actionable"], c["actionable"] = c["actionable"], left
+
+
+FIX = {"data/bottom.json": _bottom, "data/best-trades.json": _best_trades, "data/buy-check/screener.json": _screener, "data/best-setups.json": _setups, "data/decision-desk.json": _decision}
 
 
 def _falls(r, fields):
