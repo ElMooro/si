@@ -1,4 +1,4 @@
-/* jh-money-markets.js 1.0.0 — money-markets.html. Reads data/money-markets.json (scripts/money_markets/run.py, every day) and one small file of
+/* jh-money-markets.js 1.0.0 — money-markets.html. Reads data/money-markets.json (justhodl-money-markets, every day) and one small file of
    history per line, data/money-markets/h/<id>.json (dates as steps of days since 1970).
    Khalid, 2027-01-01: "build an engine and page that track money markets. And have that in my desktop app and phone app".
    Names and newest figures stand in a strip above each chart, never over a line.

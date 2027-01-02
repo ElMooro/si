@@ -16,8 +16,8 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [HERE, os.path.join(HERE, "..", "boom_signs"), os.path.join(HERE, "..", "..", "aws", "shared")]
-import store as S  # noqa: E402
+sys.path[:0] = [HERE, os.path.join(HERE, "..", "..", "..", "shared")]
+import mk_store as S  # noqa: E402
 
 BANK = "money-markets-bank/v1/"
 WEB = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"}

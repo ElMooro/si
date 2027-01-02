@@ -1,5 +1,5 @@
 'use strict';
-// money-markets.html + jh-money-markets.js in a small fake page, on a whole build from made-up figures (scripts/money_markets/run_tests.py fixture <path>).
+// money-markets.html + jh-money-markets.js in a small fake page, on a whole build from made-up figures (aws/lambdas/justhodl-money-markets/tests/run_tests.py fixture <path>).
 // Khalid, 2027-01-01: "build an engine and page that track money markets. And have that in my desktop app and phone app".
 const test = require('node:test');
 const assert = require('node:assert/strict');

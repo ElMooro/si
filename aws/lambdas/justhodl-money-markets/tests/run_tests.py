@@ -1,16 +1,16 @@
-"""The readers, the signs and one whole build of the Money markets engine on made-up figures: python3 scripts/money_markets/run_tests.py (no key, no network)"""
+"""The readers, the signs and one whole build of the Money markets engine on made-up figures: python3 aws/lambdas/justhodl-money-markets/tests/run_tests.py (no key, no network)"""
 import datetime as dt
 import json
 import os
 import sys
 
-sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "source")]
 import numpy as np  # noqa: E402
 
-import lands as A  # noqa: E402
-import run as R  # noqa: E402
-import signs as G  # noqa: E402
-import sources as X  # noqa: E402
+import mk_lands as A  # noqa: E402
+import mk_run as R  # noqa: E402
+import mk_signs as G  # noqa: E402
+import mk_sources as X  # noqa: E402
 
 
 def test_readers():
@@ -105,6 +105,43 @@ def test_build():
     assert len(json.dumps(p)) < 60000 and p["tiles"] and len(p["signs"]) == 14
     assert R.teach({"crises": {"2008": {"say": "before", "lead": 73}, "1998": {"say": "after", "lead": -34}}, "early": {"hit": 82.4, "base": 32.0}, "late": {"hit": 8.5, "base": 21.6}}).endswith("Since 2011 it is 9 against 22, so stress alone is no reason to sell.")
     return doc, L, p
+
+
+def test_numpy_is_the_one_pinned():
+    """the engine brings its own numpy: a wrong file is never opened, a good one from the bank is used without asking the internet"""
+    import hashlib
+    import io
+    import tempfile
+    import zipfile
+    import lambda_function as F
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w") as z:
+        z.writestr("numpy/__init__.py", "x = 1")
+    good, asked = b.getvalue(), []
+
+    class S3:
+        def __init__(self, held):
+            self.held, self.put = held, None
+
+        def get_object(self, **k):
+            if self.held is None:
+                raise KeyError("none")
+            return {"Body": io.BytesIO(self.held)}
+
+        def put_object(self, **k):
+            self.put = k["Body"]
+    sha, web = hashlib.sha256(good).hexdigest(), lambda u: asked.append(u) or good
+    for held, n in ((good, 0), (b"spoilt", 1), (None, 1)):
+        s, asked[:] = S3(held), []
+        with tempfile.TemporaryDirectory() as d:
+            assert F.numbers(s, os.path.join(d, "np"), sha, web) and os.path.exists(os.path.join(d, "np", "numpy", "__init__.py"))
+            assert len(asked) == n and s.put == (good if n else None)
+    with tempfile.TemporaryDirectory() as d:
+        try:
+            F.numbers(S3(None), os.path.join(d, "np"), "0" * 64, web)
+            raise AssertionError("a wrong file was opened")
+        except RuntimeError:
+            assert not os.path.exists(os.path.join(d, "np"))
 
 
 def fixture(path):

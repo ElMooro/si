@@ -16,8 +16,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE]
 import numpy as np  # noqa: E402
 
-import signs as G  # noqa: E402
-from lands import EURO, LANDS  # noqa: E402
+import mk_signs as G  # noqa: E402
+from mk_lands import EURO, LANDS  # noqa: E402
 
 VERSION = "1.0.0"
 OUT = os.environ.get("MONEY_MARKETS_OUT", "data/money-markets")
@@ -129,7 +129,7 @@ def catalogue(D, docs, X, repo):
     add("ffvol", "Federal funds loans made in a day", "$bn", F["EFFRVOL"], ON, src=ny)
     for k, n, a, b in (("b4", "4-week Treasury bill", "DTB4WK", "4"), ("b6", "6-week Treasury bill", None, "6"), ("b8", "8-week Treasury bill", None, "8"), ("b13", "3-month Treasury bill", "DTB3", "13"), ("b17", "17-week Treasury bill", None, "17"), ("b26", "6-month Treasury bill", "DTB6", "26"), ("b52", "1-year Treasury bill", "DTB1YR", "52")):
         add(k, n, "%", dict(F.get(a) or {}, **(D["bills"].get("b:" + b) or {})), TB, "Discount rate at the close.", src=tr)
-    import sources as Q
+    import mk_sources as Q
     for k, w in KIND.items():
         for t, (said_t, _) in TENOR.items():
             add("%s%s" % (k, t), "%s, %s" % (w, said_t), "%", F[Q.CP[k] % t], CP, "Average rate on new commercial paper, discount basis.")
@@ -527,15 +527,15 @@ def publish(S, key, doc):
 
 
 def main(log=print):
-    import sources as Q
-    import store as S
+    import mk_sources as Q
+    import mk_store as S
     warnings.filterwarnings("ignore")
     t0 = time.time()
     D, docs, state = Q.everything(log)
     log("figures in, %.0f s" % (time.time() - t0))
     doc, L = build(D, docs, state)
     if len(doc["rows"]) < 35 or len(L) < 120 or len(doc["abroad"]) < 20:
-        raise SystemExit("too little came in: %d rows, %d lines, %d countries; yesterday's page stays" % (len(doc["rows"]), len(L), len(doc["abroad"])))
+        raise RuntimeError("too little came in: %d rows, %d lines, %d countries; yesterday's page stays" % (len(doc["rows"]), len(L), len(doc["abroad"])))
     with ThreadPoolExecutor(12) as ex:
         n = sum(ex.map(lambda s: publish(S, OUT + "/h/" + s.k + ".json", pack(s)), L.values()))
     log("%d lines of history, %.1f MB" % (len(L), n / 1e6))
@@ -545,5 +545,19 @@ def main(log=print):
     return doc
 
 
-if __name__ == "__main__":
-    main()
+def age(now=None):
+    """hours since the last whole run, None before the first"""
+    import mk_store as S
+    try:
+        at = S.s3().head_object(Bucket=S.BUCKET, Key=OUT + ".json")["LastModified"]
+    except Exception:  # noqa: BLE001
+        return None
+    return ((now or dt.datetime.now(dt.timezone.utc)) - at).total_seconds() / 3600
+
+
+if __name__ == "__main__":                                                  # GitHub's spare start: "spare" does nothing when the day's run is in
+    old = age() if sys.argv[1:2] == ["spare"] else None
+    if old is not None and old < 20:
+        print("the day's figures are in, %.1f hours old: nothing to do" % old)
+    else:
+        main()

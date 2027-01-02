@@ -275,7 +275,7 @@ def whole(X):
     return R, {"n": n, "lit": lit, "share": share, "state": state}
 
 
-if __name__ == "__main__":                                                  # a look at the record: python3 signs.py <D.json> <docs.json>
+if __name__ == "__main__":                                                  # a look at the record: python3 mk_signs.py <D.json> <docs.json>
     import json
     import sys
     D, docs = json.load(open(sys.argv[1])), json.load(open(sys.argv[2]))

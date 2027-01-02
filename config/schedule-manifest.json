@@ -16712,6 +16712,21 @@
    ]
   },
   {
+   "expr": "cron(50 23 * * ? *)",
+   "group": "default",
+   "kind": "scheduler",
+   "name": "justhodl-money-markets-daily",
+   "state": "ENABLED",
+   "timezone": "UTC",
+   "targets": [
+    {
+     "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-money-markets",
+     "input": "{}",
+     "path": null
+    }
+   ]
+  },
+  {
    "expr": "cron(10 13 * * ? *)",
    "group": "default",
    "kind": "scheduler",
