@@ -12,14 +12,24 @@ if sys.argv[1:2] == ["--mode"]:
             return lambda *a, **q: {}
     S._S["c"] = RO()
     for m in (R.P, R.Z, R.I): m.main = lambda *a, **q: None
-    if mode == "round" or mode == "roundoff":
-        plain = J.plain
-        J.plain = lambda *a, **q: np.round(plain(*a, **q), 9)
+    if mode.startswith("tie"):
+        import study as Y
+        rank = Y.rank
+        def same(x):
+            with np.errstate(all="ignore"):
+                m = 10. ** (9 - np.floor(np.log10(np.abs(x))))
+                return rank(np.where(np.isfinite(m), np.round(x * m) / m, x))
+        Y.rank = same
+        for q in (J, R, R.K):
+            if getattr(q, "rank", None) is rank: q.rank = same
     out = {}
     pl = J.plain
     J.plain = lambda *a, **q: out.setdefault("s%d" % len(out), pl(*a, **q))
     rs = J.record_so_far
     J.record_so_far = lambda *a, **q: out.setdefault("k%d" % len(out), rs(*a, **q))
+    import atexit
+    rk = J.ranks
+    J.ranks = lambda *a, **q: out.setdefault("r%d" % len(out), rk(*a, **q)) if True else 0
     d, r = R.main(lambda *a: None)
     np.savez("/tmp/p12-%s.npz" % mode, **out)
     json.dump(r, open("/tmp/p12-%s.json" % mode, "w"))
@@ -30,7 +40,7 @@ have = [f for f in u.__cpu_dispatch__ if u.__cpu_features__.get(f)]
 print(np.__version__, "dispatch on here:", have)
 t = time.time()
 P = {}
-for m in ("full", "off", "round", "roundoff"):
+for m in ("full", "off", "tie", "tieoff"):
     e = dict(os.environ, OPENBLAS_NUM_THREADS="1")
     if m.endswith("off"): e["NPY_DISABLE_CPU_FEATURES"] = " ".join(have)
     P[m] = subprocess.Popen([sys.executable, __file__, "--mode", m], env=e, stderr=open("/tmp/err-" + m, "w"))
@@ -44,7 +54,7 @@ def leaves(x, at=""):
         for i, v in enumerate(x): yield from leaves(v, at + "/" + str(i))
     else: yield at, x
 J_ = {m: dict(leaves(json.load(open("/tmp/p12-%s.json" % m)))) for m in P}
-for a, b in (("full", "off"), ("full", "round"), ("round", "roundoff"), ("off", "roundoff")):
+for a, b in (("full", "off"), ("tie", "tieoff"), ("full", "tie"), ("off", "tie")):
     o = [(k, J_[a][k], J_[b][k]) for k in J_[a] if J_[a][k] != J_[b].get(k)]
     print(a, "against", b, len(o), "differ", o[:14])
 A, B = np.load("/tmp/p12-full.npz"), np.load("/tmp/p12-off.npz")
