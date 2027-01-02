@@ -17400,6 +17400,21 @@
      "path": null
     }
    ]
+  },
+  {
+   "expr": "cron(5 12 * * ? *)",
+   "group": "default",
+   "kind": "scheduler",
+   "name": "justhodl-copp-gate-daily",
+   "state": "ENABLED",
+   "timezone": "UTC",
+   "targets": [
+    {
+     "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-copp-gate",
+     "input": "{}",
+     "path": null
+    }
+   ]
   }
  ]
 }
