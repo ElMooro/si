@@ -142,7 +142,7 @@ json.dump({"wisdom": W}, sys.stdout)
 
 // the softer score (Khalid 2026-12-21 "Add the score") sits beside the strict verdict: market score vs its line, the asset's tested rules
 test('softer score: lean buy needs the market line and half of the tested asset rules', () => {
-  const ctxJ = { console, setTimeout }; ctxJ.window = ctxJ;
+  const ctxJ = { console, setTimeout, JHCoppGate: { gate: { of: () => ({ open: true, why: '' }) } } }; ctxJ.window = ctxJ;
   vm.runInNewContext(fs.readFileSync(path.join(root, 'jh-chart-dock-tech.js'), 'utf8'), ctxJ);
   vm.runInNewContext(fs.readFileSync(path.join(root, 'jh-buy-check.js'), 'utf8'), ctxJ);
   const c = cases().find((x) => x.id === 'XOM@410');
@@ -151,6 +151,11 @@ test('softer score: lean buy needs the market line and half of the tested asset 
   const doc = (on, lr) => ({ macro: { rules: [], lean: { score: on ? 70 : 30, threshold: 50, on } }, record: { asset: { lean_rules: lr } } });
   const yes = ctxJ.JHBuyCheck._lean(doc(true, passed.slice(0, 2)), 'XOM', rules);
   assert.match(yes, /LEAN BUY/);
+  // Khalid's Copp rule, 2027-01-02: closed or not read yet = no buy, whatever the score says
+  ctxJ.JHCoppGate.gate.of = () => ({ open: false, why: 'Watch, not a buy: x.' });
+  assert.match(ctxJ.JHBuyCheck._lean(doc(true, passed.slice(0, 2)), 'XOM', rules), /LEAN WAIT/);
+  delete ctxJ.JHCoppGate.gate;
+  assert.match(ctxJ.JHBuyCheck._lean(doc(true, passed.slice(0, 2)), 'XOM', rules), /LEAN WAIT/);
   assert.match(ctxJ.JHBuyCheck._lean(doc(false, passed.slice(0, 2)), 'XOM', rules), /LEAN WAIT/);
   const failed = rules.filter((r) => r.ok === false).map((r) => r.id);
   assert.match(ctxJ.JHBuyCheck._lean(doc(true, failed.slice(0, 2)), 'XOM', rules), /LEAN WAIT/);

@@ -414,11 +414,16 @@
   function assetRecBase(A_) {
     return "<div class=bc-rec><span class='pm-v " + vCls(A_.verdict) + "'>" + esc(A_.verdict) + "</span> <span class=bc-dim>since 2011: " + A_.late.picks + " picks, " + pc(A_.late.excess_3m) + " vs the test stocks over 3 months, beat " + pc(A_.late.beat, 0).replace("+", "") + " of the time</span></div>";
   }
+  /* Khalid's buy rule (jh-copp-gate.js). Until its reading is in, nothing is a buy. */
+  function coppOf(sym) {
+    var g = root && root.JHCoppGate && root.JHCoppGate.gate;
+    return g ? g.of(sym) : { open: false, why: "the Copp reading is still being read." };
+  }
   function verdictHtml(sym, d, rules) {
     var g = (DOC.macro || {}).gate || {}, v = verdict(rules), macroRows = (DOC.macro || {}).rules || [];
-    var buy = g.open && v.ok && !v.unknown;
+    var cg = coppOf(sym), buy = g.open && v.ok && !v.unknown && cg.open;
     var head = buy ? "BUY" : "DON'T BUY";
-    var why = [];
+    var why = cg.open ? [] : ["<li><b>Your Copp rule:</b> " + esc(cg.why.replace(/^Watch, not a buy: /, "")) + "</li>"];
     macroRows.filter(function (r) { return r.ok === false; }).forEach(function (r) { why.push("<li><b>Market:</b> " + esc(r.label) + " \u2014 " + esc(r.why) + "</li>"); });
     rules.filter(function (r) { return r.required && r.ok === false; }).forEach(function (r) { why.push("<li><b>" + esc(sym) + ":</b> " + esc(r.label) + " \u2014 " + esc(r.why) + "</li>"); });
     var unk = rules.filter(function (r) { return r.required && r.ok == null; });
@@ -441,6 +446,7 @@
     var L = (DOC.macro || {}).lean, R = (DOC.record || {}).lean;
     if (!L || L.score == null) return "";
     var a = assetLean(rules), on = !!L.on, buy = on && a.good;
+    buy = buy && coppOf(sym).open;
     var word = buy ? "LEAN BUY" : "LEAN WAIT";
     var sw = (R && R.switch && R.switch.late) || null;
     return "<div class='bc-lean " + (buy ? "buy" : "no") + "'><b>" + word + "</b> <span class=bc-dim>softer score</span> \u00b7 market " + L.score.toFixed(0) + " of 100 (" + (on ? "at or over" : "under") + " its line of " + L.threshold + ")" +
@@ -626,7 +632,8 @@
       return contextFor(sym, d).then(function (ctx) {
         if (my !== seq) return;
         var rules = assetRules(d, ctx, root.JHDockTech);
-        $("bc-verdict").innerHTML = verdictHtml(sym, d, rules);
+        var say = function () { if (my === seq) $("bc-verdict").innerHTML = verdictHtml(sym, d, rules); };
+        say(); if (!(root.JHCoppGate && root.JHCoppGate.gate)) doc.addEventListener("jh-copp-gate", say, { once: true });
         $("bc-asset").innerHTML = assetCards(rules) + "<p class=pm-note>Read in your browser from " + esc(sym) + "'s full daily history (" + esc(ymd(d[0].time)) + " to " + esc(ymd(d[d.length - 1].time)) + ") with the chart's own technical math; the screener reads every stock with the same rules.</p>";
         $("bc-coname").textContent = sym;
         drawTabBar(); drawTab(curTab);

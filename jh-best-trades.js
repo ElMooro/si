@@ -29,9 +29,11 @@
     var say = wait
       ? "<b>The tested rule holds Treasury bills, not these trades</b>" + (h.position === "cash" && h.since ? ", as it has since the end of " + monthName(h.since) : "") + (by ? ". It buys the list at a month end once the market reads risk on. Today " + by.on + " of " + by.of + " metrics say so, and " + by.more + " more " + (by.more === 1 ? "has" : "have") + " to join them." : ". It buys the list at a month end once the market risk score is above " + f2(m.flips_at) + ". Today it is " + f2(m.risk_score) + ".")
       : "<b>The tested rule holds its list.</b> " + (by ? by.on + " of " + by.of + " metrics say risk on. It moves to Treasury bills at a month end that reads risk off." : "The market risk score is " + f2(m.risk_score) + ". At " + f2(m.flips_at) + " or lower it moves to Treasury bills.");
-    return "<div><div class='bt-act'>" + (wait ? "Don't buy yet" : "Buy") + "</div><div class='bt-say'>" + say + "</div><div class='bt-say'>" + (m.wait_count || 0) + " of " + (m.of || 0) + " market reads say wait.</div></div>" +
+    var shut = doc.copp && doc.copp.open === false;
+    if (shut) say = "<b>Your Copp rule closes every stock and fund buy.</b> The names below are to watch. " + say;
+    return "<div><div class='bt-act'>" + (wait || shut ? "Don't buy yet" : "Buy") + "</div><div class='bt-say'>" + say + "</div><div class='bt-say'>" + (m.wait_count || 0) + " of " + (m.of || 0) + " market reads say wait.</div></div>" +
       "<div class='bt-reads'>" + (m.reads || []).map(function (r) {
-        return "<a class='bt-read " + esc(r.lean) + "' href='" + esc(r.page) + "'><div class='l'>" + esc(r.name) + "</div><div class='r'>" + esc(r.read) + "</div><div class='n'>" + esc(r.note) + "</div></a>";
+        return "<a class='bt-read " + esc(r.lean) + "' href='" + esc(r.page) + "'><div class='l'>" + esc(r.name) + "</div><div class='r'>" + esc(shut && /^(lean |strong )?buy$/i.test(r.read) ? "Watch" : r.read) + "</div><div class='n'>" + esc(r.note) + (shut && /^(lean |strong )?buy$/i.test(r.read) ? " Closed by your Copp rule." : "") + "</div></a>";
       }).join("") + "</div>";
   }
 
