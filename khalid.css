@@ -415,10 +415,10 @@ th { position: sticky; top: 0; background: var(--k-panel-2); color: var(--k-mute
 .kb-how .k-note { margin: 0; }
 .kb-say { max-width: 980px; margin: 0 0 16px; font-size: 15px; }
 #kb-test h3 { margin: 28px 0 10px; font: 650 16px var(--jh-mono); }
-  .k-alarm:not(:empty) { padding: 12px 12px 0; }
 #kb-test .k-note { margin: 8px 0 0; }
 @media (max-width: 760px) {
   .k-bases { padding: 16px 12px; }
+  .k-alarm:not(:empty) { padding: 12px 12px 0; }
   .kb-seg { flex-wrap: nowrap; overflow-x: auto; }
   .kb-seg button { flex: none; }
   .kb-tools .k-search { width: 100%; }
