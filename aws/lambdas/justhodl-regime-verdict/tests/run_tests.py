@@ -201,6 +201,22 @@ def context_rows_read_each_engine_and_tolerate_gaps():
     assert C.rows({}) == []
 
 
+@test
+def his_liquidity_turn_line_equals_the_chart_and_stands_as_information():
+    import gzip
+    import json
+    fx = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "justhodl-liquidity-history", "tests", "fixtures", "liquidity-turn.json.gz")
+    f = json.loads(gzip.decompress(open(fx, "rb").read()))
+    y = {k[:7]: v for k, v in (f["fred"]["HQMCB10YRP"].items() if isinstance(f["fred"]["HQMCB10YRP"], dict) else f["fred"]["HQMCB10YRP"])}
+    got, chart = B.turn_line(y), f["chart"]
+    assert len(got) > 450
+    for m, v in got.items():
+        assert abs(v - (chart[m] - chart[B.shift(m, -2)])) < 1e-9, m
+    rs = C.rows({"data/liquidity-turn.json": {"state": "falling", "since": "2026-06", "copp": -18.3, "generated_at": "2027-01-02T14:36:00Z"}})
+    assert len(rs) == 1 and "falling since 2026-06" in str(rs[0]), rs
+    assert C.tally(rs)["liquidity"]["down"] == 1
+
+
 if __name__ == "__main__":
     ok = 0
     for fn in TESTS:

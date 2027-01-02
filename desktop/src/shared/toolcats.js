@@ -109,6 +109,7 @@
         ["/quant-tools.html#s-timing-hist", "Timing gauges since 1996"],
         ["/sell.html", "When to sell: 19 sell rules tested since 1996"],
         ["/liquidity.html", "Liquidity"],
+        ["/liquidity.html#liquidity-turn", "Liquidity turn signal"],
         ["/news-tape.html?part=sentiment", "Sentiment"],
         ["/economic-surprise.html", "Economic surprise index"],
         ["/canaries.html", "Canaries: early warning"]] },

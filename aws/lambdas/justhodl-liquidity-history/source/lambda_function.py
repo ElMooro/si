@@ -7,6 +7,10 @@ Reads only what the system already keeps: FRED series through the site's resolve
 S&P 500 and Bitcoin through the resolver's /yf-ohlc, and the fails desk's dealers document from the bucket. Writes
 data/liquidity-history.json once a day. The document is not written when a required input (Fed balance sheet, Treasury
 account, reverse repo, S&P 500) cannot be read. {"dry_run": true} builds and writes nothing.
+
+The same run then writes data/liquidity-turn.json (liquidity_turn.py): Khalid's own line for turns in US liquidity, the 10-year
+top-quality corporate bond yield turned upside down, monthly, in Coppock, with its tested record. If that one can't be made, the
+first document still stands and yesterday's liquidity-turn.json stays.
 """
 try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
     import jh_pass  # noqa: F401
@@ -21,6 +25,7 @@ import urllib.parse
 import urllib.request
 
 import liquidity_history as H
+import liquidity_turn as T
 
 ENGINE = "justhodl-liquidity-history"
 VERSION = H.VERSION
@@ -35,6 +40,9 @@ FRED = {"WALCL": 1000, "WTREGEN": 1000, "RRPONTSYD": 3000, "WRESBAL": 1000, "WLC
         "SOFR": 1000, "IORB": 500, "IOER": 1000, "M2SL": 600, "BOGMBASE": 600, "TOTRESNS": 600}
 REQUIRED = ("WALCL", "WTREGEN", "RRPONTSYD", "^GSPC")
 MARKETS = ("^GSPC", "BTC-USD")
+TURN_OUT = "data/liquidity-turn.json"
+TURN_FRED = {T.SID: 500, "NFCI": 2000, "GS10": 600, T.HELP[0]: 3000, T.HELP[1]: 3000}
+TURN_NEEDS = (T.SID, "NFCI", "BOGMBASE", "M2SL", "WALCL", "WTREGEN", "RRPONTSYD")
 
 
 def _get(url, timeout):
@@ -50,7 +58,7 @@ def series(sid, timeout=60):
         try:
             doc = _get(url, timeout)
             rows = H.clean(doc.get("obs") or [])
-            if len(rows) < FRED.get(sid, 100):
+            if len(rows) < FRED.get(sid, TURN_FRED.get(sid, 100)):
                 raise ValueError("%s: only %d observations served" % (sid, len(rows)))
             return [list(r) for r in rows]
         except Exception as e:  # noqa: BLE001
@@ -106,6 +114,34 @@ def gather(s3, serve=series, market=closes, pause=0.25):
     return inputs, missing
 
 
+def turn(s3, inputs, serve, dry, pause, now):
+    """Khalid's liquidity turn line -> data/liquidity-turn.json; {ok: False, reason} and nothing written when it can't be made"""
+    try:
+        fred = {k: inputs["fred"].get(k) for k in TURN_NEEDS if inputs["fred"].get(k)}
+        gone = []
+        for sid in TURN_FRED:
+            try:
+                fred[sid] = serve(sid)
+            except Exception as e:  # noqa: BLE001
+                gone.append("%s (%s)" % (sid, type(e).__name__))
+            time.sleep(pause)
+        lacking = [k for k in TURN_NEEDS if not fred.get(k)]
+        if lacking:
+            return {"ok": False, "reason": "not read: " + ", ".join(lacking)}
+        try:
+            old = read_bucket(s3, TURN_OUT)
+        except Exception:  # noqa: BLE001 - the first run, or a file that can't be read: the test is simply made again
+            old = None
+        doc = T.build(fred, H.from_unix(inputs["yf"]["^GSPC"]), now.date().isoformat(), now.strftime("%Y-%m-%dT%H:%M:%SZ"), old)
+        doc["inputs_missing"] = gone
+        body = json.dumps(doc, separators=(",", ":"), allow_nan=False).encode()
+        if not dry:
+            s3.put_object(Bucket=BUCKET, Key=TURN_OUT, Body=body, ContentType="application/json", CacheControl="public, max-age=300")
+        return {"ok": True, "as_of": doc["as_of"], "state": doc["state"], "since": doc["since"], "copp": doc["copp"], "bytes": len(body), "inputs_missing": gone}
+    except Exception as e:  # noqa: BLE001 - it never takes the first document down with it
+        return {"ok": False, "reason": "%s: %s" % (type(e).__name__, str(e)[:160])}
+
+
 def summary(doc):
     n = doc.get("now") or {}
     return {"as_of": doc.get("as_of"), "net_bn": n.get("net_bn"), "word": n.get("word"), "weeks": len((doc.get("weekly") or {}).get("weeks") or []),
@@ -128,6 +164,7 @@ def run(s3, serve=series, market=closes, dry=False, log=print, pause=0.25, now=N
     if not dry:
         s3.put_object(Bucket=BUCKET, Key=OUT, Body=body, ContentType="application/json", CacheControl="public, max-age=300")
     out = dict(summary(doc), ok=True, engine=ENGINE, version=VERSION, dry_run=bool(dry), written=not dry, bytes=len(body), inputs_missing=missing)
+    out["turn"] = turn(s3, inputs, serve, dry, pause, now or datetime.now(timezone.utc))
     log("[liquidity-history] " + json.dumps(out, separators=(",", ":")))
     return out, doc
 

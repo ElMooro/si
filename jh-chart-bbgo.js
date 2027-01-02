@@ -477,6 +477,7 @@
     { id: "PLMB", n: "Plumbing and stress", g: "Rates, credit & plumbing", href: "/plumbing.html" },
     { id: "FPLB", n: "Funding plumbing", g: "Rates, credit & plumbing", href: "/funding-plumbing.html" },
     { id: "LIQD", n: "Liquidity intelligence", g: "Rates, credit & plumbing", href: "/liquidity.html" },
+    { id: "LIQTURN", n: "Liquidity turn signal · corporate yields turned upside down, in Copp, with every turn and its record", g: "Rates, credit & plumbing", href: "/liquidity.html#liquidity-turn" },
     { id: "LQRV", n: "Liquidity reversal", g: "Rates, credit & plumbing", href: "/liquidity-reversal.html" },
     { id: "LQIN", n: "Liquidity inflection research", g: "Rates, credit & plumbing", href: "/inflection.html" },
     { id: "LCRD", n: "Liquidity and credit research", g: "Rates, credit & plumbing", href: "/lce.html" },

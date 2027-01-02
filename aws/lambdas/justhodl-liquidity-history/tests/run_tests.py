@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "source"))
 import liquidity_history as H  # noqa: E402
+from test_liquidity_turn import Line as TurnLine, Test as TurnTest  # noqa: E402,F401  (the deploy runs this file only)
 import lambda_function as L  # noqa: E402
 
 with gzip.open(os.path.join(HERE, "fixtures", "liquidity-inputs.json.gz"), "rb") as fh:
@@ -121,6 +122,19 @@ class Handler(unittest.TestCase):
         self.assertTrue(out["ok"])
         self.assertIn(L.OUT, s3.put)
         self.assertEqual(json.loads(s3.put[L.OUT])["contract"], "liquidity-history.v1")
+
+    def test_a_turn_line_that_fails_leaves_the_first_document_alone(self):
+        s3 = FakeS3()
+
+        def no_hqm(sid):
+            if sid == "HQMCB10YRP":
+                raise ValueError("down")
+            return self.serve(sid)
+        out, _ = L.run(s3, serve=no_hqm, market=self.market, pause=0, log=lambda *_: None, now=NOW)
+        self.assertTrue(out["ok"])
+        self.assertFalse(out["turn"]["ok"])
+        self.assertIn(L.OUT, s3.put)
+        self.assertNotIn(L.TURN_OUT, s3.put)
 
     def test_dry_run_writes_nothing(self):
         s3 = FakeS3()

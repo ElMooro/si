@@ -27,7 +27,7 @@ import math
 from rv_math import (mi, ym, shift, month_range, last_in_month, monthly_known, ffill, pct_chg, diff, mean_back, vs_mean,
                      ratio_to_mean, neg, combine, expanding_z, pearson, ic_t, logistic_fit, logistic_p, curve_stats)
 
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 TRAIN = ("1996-01", "2010-12")
 TEST_FROM = "2011-01"
 START = "1985-01"
@@ -56,7 +56,7 @@ AXIS = {a["id"]: a for a in AXES}
 FRED_MONTHLY_LAG = {"CPIAUCSL": 1, "CPILFESL": 1, "PCEPILFE": 2, "PPIACO": 1, "MICH": 1, "PCOPPUSDM": 1, "AHETPI": 1,
                     "CUSR0000SAH1": 1, "INDPRO": 1, "PAYEMS": 1, "UNRATE": 1, "PERMIT": 1, "HOUST": 1, "CFNAI": 1, "RSAFS": 1,
                     "UMCSENT": 1, "NEWORDER": 2, "SAHMREALTIME": 1, "IPMAN": 1, "TCU": 1, "TB3MS": 1, "M2SL": 2,
-                    "TOTRESNS": 2, "BOGMBASE": 2, "DRTSCILM": 2}
+                    "TOTRESNS": 2, "BOGMBASE": 2, "DRTSCILM": 2, "HQMCB10YRP": 1}
 FRED_DAILY = ["DCOILWTICO", "T10YIE", "T5YIFR", "GASREGW", "ICSA", "T10Y3M", "T10Y2Y", "DGS10", "DGS2", "DGS3MO", "DFF", "NFCI",
               "ANFCI", "STLFSI4", "WALCL", "WTREGEN", "RRPONTSYD", "BAA10Y", "AAA10Y", "DTWEXBGS", "DTWEXB", "VIXCLS", "VXVCLS"]
 
@@ -246,6 +246,7 @@ def legs(P):
     add("liquidity", "dxy_l", "Dollar index falling over 12 months", "earnings growth (DXY)", neg(pct_chg(dxy, 12)))
     add("liquidity", "rb_liq", "Regime board liquidity pillar", "regime board", P.get("RB_liquidity"))
     add("liquidity", "spx_l", "S&P 500, 3-month return", "quant tools (S&P closes)", pct_chg(spx, 3))
+    add("liquidity", "hqm_turn", "Top-quality corporate yields upside down, Coppock, 2-month change (your turn line)", "FRED HQMCB10YRP", turn_line(P.get("HQMCB10YRP")))
     # --- credit (plus = spreads narrower ahead)
     add("credit", "hy_trend", "High yield spread vs its 1-year average (narrowing = easing)", "quant tools (credit trend)", neg(vs_mean(hy, 12)))
     add("credit", "hy_lvl", "High yield spread level (wide = mean reversion)", "FRED / warehouse", hy)
@@ -278,6 +279,15 @@ def legs(P):
     add("dollar", "d_cs", "Combined score, dollar index", "combined score", P.get("CS_DXY"))
     add("dollar", "d_carry", "Regime board carry pillar (carry trades on = dollar falling)", "regime board", neg(P.get("RB_carry") or {}))
     return L
+
+
+def turn_line(y):
+    """Khalid's liquidity turn line (2027-01-02), 1/FRED:HQMCB10YRP monthly in Coppock as his chart draws it: its change over two months.
+    Its full record against US liquidity is data/liquidity-turn.json (justhodl-liquidity-history)."""
+    x = {m: 1 / v for m, v in (y or {}).items() if v}
+    s = {m: (x[m] / x[shift(m, -14)] - 1) * 100 + (x[m] / x[shift(m, -11)] - 1) * 100 for m in x if shift(m, -14) in x and shift(m, -11) in x}
+    c = {m: sum((10 - j) * s[shift(m, -j)] for j in range(10)) / 55 for m in s if all(shift(m, -j) in s for j in range(10))}
+    return diff(c, 2)
 
 
 def outcomes(P, months):

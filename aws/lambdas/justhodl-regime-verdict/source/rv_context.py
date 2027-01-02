@@ -7,7 +7,7 @@ CONTEXT_KEYS = ["data/crisis-score.json", "data/alarm-board.json", "data/regime.
                 "data/combined-score.json", "data/beta-leaders.json", "data/earnings-growth.json", "data/cross-asset-regime.json",
                 "data/vol-regime.json", "data/canary-warroom.json", "data/systemic-stress.json", "data/verdict.json",
                 "data/global-business-cycle.json", "data/us-cycle.json", "data/plumbing-gauges.json", "data/liquidity-flow.json",
-                "data/credit-stress.json", "data/regime-composite.json", "data/regime-board.json", "data/quant-tools.json"]
+                "data/credit-stress.json", "data/regime-composite.json", "data/regime-board.json", "data/quant-tools.json", "data/liquidity-turn.json"]
 
 
 def _g(d, *path):
@@ -139,6 +139,10 @@ def rows(docs):
     if nl is not None:
         add("Fed net liquidity", "/liquidity.html", "$%.0fbn%s" % (nl, ", %+.0fbn in a month" % m1 if m1 is not None else ""),
             {"liquidity": "up" if (m1 or 0) > 0 else ("down" if (m1 or 0) < 0 else "flat")}, d.get("generated_at"))
+    d = docs.get("data/liquidity-turn.json") or {}
+    if d.get("state") and _num(d.get("copp")) is not None:
+        add("Liquidity turn line (corporate yields upside down)", "/liquidity.html#liquidity-turn", "%s since %s, Coppock %.1f; no dependable lead in tests" % (d["state"], d.get("since"), d["copp"]),
+            {"liquidity": {"rising": "up", "falling": "down"}.get(d["state"], "flat")}, d.get("generated_at"))
     d = docs.get("data/credit-stress.json") or {}
     hy = _num(_g(d, "current_pct", "BAMLH0A0HYM2"))
     ccc = _num(_g(d, "current_pct", "BAMLH0A3HYC"))
