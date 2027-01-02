@@ -82,6 +82,14 @@ class Study(unittest.TestCase):
         self.assertGreater(o["year"], .5)
         self.assertLess(J.owned(np.vstack([ret[1:], ret[-1:]]), ret, sp, ms, "2003-01", "2019-12", low=True)["year"], 0)
 
+    def test_a_price_that_stands_still_is_not_under_its_average(self):
+        import stocks as Z
+        R = np.zeros((5, 140))
+        R[:, 1:30] = np.array([.1, .07, .03, .013, .0007])[:, None]                      # then a hundred months without a move
+        z = {"R": R, "M": np.full(R.shape, 1e6), "buyers": np.zeros(R.shape), "sellers": np.zeros(R.shape), "inds": np.array(["A"]), "g": np.zeros(5, int),
+             "months": np.array(["%d-%02d" % (1998 + m // 12, m % 12 + 1) for m in range(140)])}
+        self.assertTrue((Z.by_industry(z, ["A"])["above_average"][45:, 0] == 1).all())
+
     def test_a_stock_that_dies_keeps_its_loss(self):
         R = np.array([[.1, -.5, np.nan, np.nan, np.nan]])
         self.assertAlmostEqual(K.after(R, 3)[0, 0], -.5)
