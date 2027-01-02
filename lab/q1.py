@@ -17,8 +17,9 @@ async def main():
             await ctx.route("**/*",lambda r:go(r))
             pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)[:200]))
             await pg.goto("https://justhodl.ai/copp-rule.html#t=NVDA",wait_until="domcontentloaded",timeout=30000)
-            for _ in range(40):
-                r=await pg.evaluate("document.documentElement.getAttribute('data-cr-ready')")
+            for _ in range(60):
+                try: r=await pg.evaluate("document.documentElement.getAttribute('data-cr-ready')")
+                except Exception as e: r=None; print("moved to",pg.url.split("?")[0])
                 if r: break
                 await pg.wait_for_timeout(500)
             await pg.wait_for_timeout(3500)
