@@ -33,8 +33,9 @@ ONLY = "Watch only, no buy now. "
 # document: engine | lists of names it suggests (a.b[] ; * = every key) | fields that hold its word | more
 DOCS = {k: tuple(x.strip() for x in v.split("|")) for k, v in {
     "data/best-trades.json": "best-trades | picks[] lists.*[] | side",
+    "data/market-ai.json": "scripts/market_ai | stocks.groups.*.up[] funds.groups.*.up[] funds.up[] | -",
     "data/decision-desk.json": "decision-desk | | -",
-    "data/best-setups.json": "best-setups | top_setups[] triple_threats[] buildout_threats[] structural_chokepoints[] meta_confluence_book[] resilient_setups[] structural_at_trough[] | verdict | text:why move:by_verdict.STRONG_BUY>by_verdict.WATCH move:by_verdict.BUY>by_verdict.WATCH",
+    "data/best-setups.json": "best-setups | top_setups[] triple_threats[] buildout_threats[] structural_chokepoints[] meta_confluence_book[] resilient_setups[] structural_at_trough[] | verdict | text:why move:by_verdict.STRONG~BUY>by_verdict.WATCH move:by_verdict.BUY>by_verdict.WATCH",
     "data/buy-check/screener.json": "buy-check | rows[] | lean",
     "data/combined-score.json": "combined-score | board[] stocks.top[] | read",
     "data/combined-score/stocks.json": "combined-score | rows[] | read",
@@ -262,7 +263,7 @@ def close(key, doc, gate=None):
     more = [m.split(":", 1) for m in (spec[3].split() if len(spec) > 3 else []) if ":" in m]
     bykey, tf = len(spec) > 3 and "key" in spec[3].split(), dict(more).get("t")
     more = [m for m in more if m[0] not in ("t", "move")]
-    moves = [m.split(":", 1)[1].replace("_", " ").split(">") for m in (spec[3].split() if len(spec) > 3 else []) if m.startswith("move:")]
+    moves = [m.split(":", 1)[1].replace("~", " ").split(">") for m in (spec[3].split() if len(spec) > 3 else []) if m.startswith("move:")]
     n = shut = 0
     for r, k in rows(doc, spec):
         t = ticker(r, k if bykey else None, tf)
@@ -307,7 +308,6 @@ def close(key, doc, gate=None):
             c["was"] = was
     was = {}
     for src, dst in moves:                                   # lists of bare tickers: the closed ones go to the watch list
-        src, dst = (next((p for p in (q.replace(" ", "_"), q) if _hold(doc, p)[0] is not None), q) for q in (src, dst))
         d, last = _hold(doc, src)
         if d is None or not isinstance(d[last], list):
             continue
