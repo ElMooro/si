@@ -69,6 +69,11 @@ from holdings_derived_boundary import DIRECT, CLUSTER, exclusions, compound_rows
 from capital_research_boundary import current_basis as capital_current_basis
 from private_artifact import public_source_allowed
 
+try:  # no stock or fund goes out as a buy while Copp says no (Khalid, 2027-01-02; aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 try:
     import engine_trust
 except Exception:

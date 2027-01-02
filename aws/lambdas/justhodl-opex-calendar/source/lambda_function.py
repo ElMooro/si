@@ -11,6 +11,11 @@ STATES: PRE_OPEX (T-5 to T-2), OPEX_WEEK (T-1), OPEX_DAY, POST_OPEX (T+1 to T+5)
 June, September and December.
 OUTPUT: data/opex-calendar.json, once a day.
 """
+try:  # no stock or fund goes out as a buy while Copp says no (Khalid, 2027-01-02; aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 try:  # the day Massive refuses, the warehouse answers in its place (aws/shared/polygon_bankfirst + massive_standin)
     from polygon_bankfirst import install as _polygon_bankfirst_install
     _polygon_bankfirst_install()

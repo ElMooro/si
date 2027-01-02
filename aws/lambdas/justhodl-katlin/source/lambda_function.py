@@ -86,6 +86,11 @@ from capital_contract import authority_view, fresh_timestamp, age_hours as contr
 
 from bottom_context import context_rows
 
+try:  # no stock or fund goes out as a buy while Copp says no (Khalid, 2027-01-02; aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 VALIDATION_ONLY = False
 
 VERSION = "2.5.3"   # Required funding hold and optional research-vote qualification; schema unchanged.

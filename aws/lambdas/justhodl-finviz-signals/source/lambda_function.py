@@ -38,6 +38,11 @@ from datetime import date, datetime, timezone
 import finviz as FV
 from factory_core import session   # the exchange calendar: weekends and full holidays
 
+try:  # no stock or fund goes out as a buy while Copp says no (Khalid, 2027-01-02; aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/finviz-signals.json"
 s3 = boto3.client("s3", region_name="us-east-1")

@@ -18,6 +18,11 @@ import json, time
 from datetime import datetime, timezone
 import boto3
 
+try:  # graded on the engines' own words, also while Copp keeps their buys closed (aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 REGION = "us-east-1"; BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/engine-conflicts.json"
 s3 = boto3.client("s3", region_name=REGION)

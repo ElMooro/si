@@ -22,6 +22,11 @@ from datetime import datetime, timezone
 import boto3
 from capital_research_boundary import context as capital_context
 
+try:  # no stock or fund goes out as a buy while Copp says no (Khalid, 2027-01-02; aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 REGION = "us-east-1"; BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/deep-value-overlap.json"
 s3 = boto3.client("s3", region_name=REGION)

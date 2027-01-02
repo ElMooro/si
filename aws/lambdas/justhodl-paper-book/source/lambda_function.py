@@ -24,6 +24,7 @@ import urllib.request
 from datetime import datetime, timezone
 
 import boto3
+import copp_gate
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
 
 REGION = "us-east-1"
@@ -120,6 +121,7 @@ def lambda_handler(event=None, context=None):
 
     # rebalance weekly (Mon) OR on regime change OR first run
     regime_changed = bool(rmap.get("regime_changed"))
+    gate, held_back = copp_gate.load(S3), []
     do_rebal = (book["last_rebalance"] is None) or (dow == 0) or regime_changed
     if do_rebal and rmap.get("sleeves"):
         tgt = target_weights(rmap)
@@ -131,6 +133,9 @@ def lambda_handler(event=None, context=None):
             cur_dollar = cur_val.get(t, 0.0)
             delta = tgt_dollar - cur_dollar
             if abs(delta) < nav * 0.01:   # ignore <1% nudges
+                continue
+            if delta > 0 and not gate.open(t):   # Khalid's rule (copp_gate): no stock or fund is bought while Copp says no; sales go on
+                held_back.append({"ticker": t, "wanted": round(delta), "by": gate.of(t).get("by")})
                 continue
             cost = abs(delta) * SLIPPAGE
             shares_delta = delta / px[t]
@@ -191,6 +196,7 @@ def lambda_handler(event=None, context=None):
         "positions": [{"ticker": t, "weight_pct": round(weights[t] * 100, 1),
                        "shares": book["positions"][t]["shares"], "px": book["positions"][t].get("last")}
                       for t in sorted(weights, key=lambda x: -weights[x])],
+        "copp": {"open": not held_back and bool(gate.market().get("open")), "why": gate.market().get("why"), "held_back": held_back},
         "history": book["history"], "recent_trades": list(reversed(book["trades"][-20:])),
         "regime_at_last_rebalance": (rmap.get("regime") or {}).get("label"),
         "note": "Paper capital $100k, long-only, no leverage, 25% single-name cap, 5bps slippage, weekly + "

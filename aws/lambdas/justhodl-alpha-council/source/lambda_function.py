@@ -13,6 +13,11 @@ from decimal import Decimal
 
 import boto3
 
+try:  # no stock or fund goes out as a buy while Copp says no (Khalid, 2027-01-02; aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 ddb = boto3.resource("dynamodb", region_name="us-east-1")
 s3 = boto3.client("s3", region_name="us-east-1")
 B = "justhodl-dashboard-live"

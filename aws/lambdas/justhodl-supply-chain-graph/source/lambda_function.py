@@ -13,6 +13,11 @@ supply_chain_laggards → harvester (eng:supply-chain-graph), measure-before-tru
 Powers supply-chain.html (d3 SPLC-style visual). Perf via Polygon grouped-daily (scales).
 Honest scope: curated hubs, not paid full-universe.
 """
+try:  # no stock or fund goes out as a buy while Copp says no (Khalid, 2027-01-02; aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 try:  # the day Massive refuses, the warehouse answers in its place (aws/shared/polygon_bankfirst + massive_standin)
     from polygon_bankfirst import install as _polygon_bankfirst_install
     _polygon_bankfirst_install()

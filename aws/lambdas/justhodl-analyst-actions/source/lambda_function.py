@@ -24,6 +24,11 @@ import boto3
 
 from fmp_analyst import fetch_ratings, fetch_guidance, fetch_analyst_insights
 
+try:  # no stock or fund goes out as a buy while Copp says no (Khalid, 2027-01-02; aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 S3 = boto3.client("s3", region_name="us-east-1")
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/analyst-actions.json"

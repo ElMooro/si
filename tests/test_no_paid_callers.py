@@ -4,6 +4,7 @@ from datetime import datetime,timezone
 import ast,contextlib,hashlib,io,json,sys,types,unittest,urllib.request
 R=Path(__file__).resolve().parents[1];D=R/'tests/fixtures/no-paid-adapters'
 
+sys.path.insert(0,str(R/'tests'));from copp_gate_preservation import without
 def outcome_followup(path,text):
  """Replay later reviewed changes without replacing the no-paid predecessor."""
  followups=json.loads((D/'ai-outcome-followups.json').read_bytes())
@@ -98,6 +99,6 @@ class CallerBoundaries(unittest.TestCase):
   for path,p in json.loads((D/'caller-edits.json').read_bytes()).items():
    raw=(D/(p['function']+'.before.py.txt')).read_bytes();self.assertEqual(hashlib.sha256(raw).hexdigest(),p['predecessor_sha256']);text=raw.decode('utf-8')
    for a,b in p['edits']:self.assertEqual(text.count(a),1);text=text.replace(a,b)
-   self.assertEqual(hashlib.sha256(text.encode()).hexdigest(),p['candidate_sha256']);self.assertEqual(outcome_followup(path,text),(R/path).read_text(encoding='utf-8'))
+   self.assertEqual(hashlib.sha256(text.encode()).hexdigest(),p['candidate_sha256']);self.assertEqual(outcome_followup(path,text),without((R/path).read_text(encoding='utf-8')))
 
 if __name__=='__main__':unittest.main(verbosity=2)

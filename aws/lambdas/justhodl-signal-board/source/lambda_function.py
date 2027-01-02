@@ -1,4 +1,9 @@
 """Scheduled complete research inventory; public HTTP never runs acquisition."""
+try:  # graded on the engines' own words, also while Copp keeps their buys closed (aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
     import jh_pass  # noqa: F401
 except Exception:  # noqa: BLE001 - never blocks the engine

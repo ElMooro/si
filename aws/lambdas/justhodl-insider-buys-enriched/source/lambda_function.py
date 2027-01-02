@@ -52,6 +52,11 @@ from datetime import datetime, timezone, timedelta
 import boto3
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
 
+try:  # no stock or fund goes out as a buy while Copp says no (Khalid, 2027-01-02; aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 S3_BUCKET = "justhodl-dashboard-live"
 SOURCE_KEY = "data/insider-clusters.json"
 REPORT_KEY = "data/insider-buys-enriched.json"

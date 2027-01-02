@@ -6,6 +6,11 @@ credential resolution, state writes and notifications are disabled. The active
 handler preserves the three existing feed bodies and compiler bytes before a
 conditional research publication. Observation/forecast qualification stays open.
 """
+try:  # no stock or fund goes out as a buy while Copp says no (Khalid, 2027-01-02; aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 """
 justhodl-squeeze-pretrigger -- Mid/Large Cap Short Squeeze Pre-Trigger
 ========================================================================

@@ -16,6 +16,11 @@ Output: data/interpretation-scorecard.json (+ ledger). Builds the system's only 
 proprietary record of whether its own thinking comes true.
 """
 
+try:  # graded on the engines' own words, also while Copp keeps their buys closed (aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 try:  # bank-first Polygon (aws/shared/polygon_bankfirst): /v2/aggs daily bars answered from the warehouse when complete, else live
     from polygon_bankfirst import install as _polygon_bankfirst_install
     _polygon_bankfirst_install()

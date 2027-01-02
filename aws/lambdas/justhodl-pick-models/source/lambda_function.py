@@ -34,6 +34,11 @@ members included, with what they returned next; read by justhodl-best-trades), d
 data/pick-models/_state.json. Descriptive only: starts nothing, logs no signal.
 """
 from __future__ import annotations
+try:  # no stock or fund goes out as a buy while Copp says no (Khalid, 2027-01-02; aws/shared/copp_gate_docs.py)
+    import copp_gate_docs
+    copp_gate_docs.install()
+except ImportError:
+    pass
 try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
     import direct_stand_in  # noqa: F401
 except Exception:  # noqa: BLE001 - it never blocks the engine
