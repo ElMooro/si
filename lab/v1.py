@@ -12,7 +12,8 @@ with sync_playwright() as p:
         page.goto("https://justhodl.ai/liquidity.html?n=%d#liquidity-turn"%time.time(),wait_until="domcontentloaded",timeout=60000)
         page.wait_for_selector("#liquidity-turn[data-lt-ready]",timeout=40000,state="attached"); page.wait_for_timeout(5000)
         print(lab,"opens at y",page.evaluate("Math.round(document.getElementById('liquidity-turn').getBoundingClientRect().top)"))
-        page.screenshot(path=OUT+"/live-%s-open.png"%lab)
+        page.mouse.move(vp["width"]*.55,vp["height"]-200); page.wait_for_timeout(300); page.screenshot(path=OUT+"/live-%s-open.png"%lab)
+        print(lab,"panel after it",page.evaluate("()=>{const a=document.getElementById('liquidity-turn'),b=document.getElementById('jh-we');return b?!!(a.compareDocumentPosition(b)&4):null}"))
         page.evaluate("document.getElementById('lt-chart').scrollIntoView({block:'center'})"); page.wait_for_timeout(300)
         print(lab,page.get_attribute("#liquidity-turn","data-lt-ready"),page.evaluate(FIT),errs)
         n=0
@@ -25,7 +26,7 @@ with sync_playwright() as p:
         page.evaluate("document.getElementById('liquidity-turn').scrollIntoView()"); page.wait_for_timeout(400)
         page.locator("#liquidity-turn").screenshot(path=OUT+"/live-%s.png"%lab)
         if lab=="desktop":
-            a=page.get_attribute("#liquidity-turn a","href"); print("chart link",a)
+            a=page.get_attribute("#liquidity-turn a[href*=chart]","href"); print("chart link",a)
             q=c.new_page(); q.goto("https://justhodl.ai"+a,wait_until="domcontentloaded",timeout=60000); q.wait_for_timeout(15000); q.screenshot(path=OUT+"/live-chart.png"); q.close()
             go=page.evaluate("async()=>{const t=await (await fetch('/jh-chart-bbgo.js?n='+Date.now())).text(),u=await (await fetch('/jh-tool-cats.js?n='+Date.now())).text();return [t.includes('LIQTURN'),u.includes('#liquidity-turn')]}"); print("GO and icon live",go)
         c.close()
