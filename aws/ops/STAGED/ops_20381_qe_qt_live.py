@@ -76,7 +76,7 @@ def main():
                         page.goto("%s/%s?n=%d" % (BASE, path, time.time()), wait_until="domcontentloaded", timeout=60000)
                         for _ in range(40):
                             page.wait_for_timeout(1000)
-                            if page.evaluate("() => !!document.documentElement.getAttribute('data-qq-ready')" if mine else "() => !!document.querySelector('[data-qe-note] a')"):
+                            if page.evaluate("() => !!document.documentElement.getAttribute('data-qq-ready')" if mine else "() => !!document.querySelector('[data-qe-note] a[href^=\"/qe-qt\"]')"):
                                 break
                         page.wait_for_timeout(1500)
                         if mine:
@@ -91,7 +91,7 @@ def main():
                                 if (document.querySelectorAll('#qq-own path, #qq-y path, #qq-w path').length !== 3) return -n; } return n; }""")
                             x["after"] = page.evaluate(STATE)
                         else:
-                            x["note"] = page.evaluate("() => { const e = document.querySelector('[data-qe-note] a'); if (!e) return null; e.scrollIntoView({block: 'center'}); const b = e.getBoundingClientRect(), t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return {text: e.textContent, seen: !!t && e.contains(t), side: document.documentElement.scrollWidth - document.documentElement.clientWidth, w: Math.round(b.width)}; }")
+                            x["note"] = page.evaluate("() => { const e = document.querySelector('[data-qe-note] a[href^=\"/qe-qt\"]'); if (!e) return null; e.scrollIntoView({block: 'center'}); const b = e.getBoundingClientRect(), t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return {text: e.textContent, seen: !!t && e.contains(t), side: document.documentElement.scrollWidth - document.documentElement.clientWidth, w: Math.round(b.width)}; }")
                             page.screenshot(path=str(pics / ("%s-%s.jpg" % (path.split(".")[0], label))), type="jpeg", quality=80)
                     except Exception as e:  # noqa: BLE001
                         x["err"] = repr(e)[:200]

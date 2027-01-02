@@ -1,4 +1,4 @@
-/* jh-qe-note.js 1.0.0: one line on the liquidity pages: what the Fed is doing with its bonds and whether the next QE is near. Reads data/qe-qt.json
+/* jh-qe-note.js 1.0.1, jh-reskin-skip (the same colours as qe-qt.html): one line on the liquidity pages: what the Fed is doing with its bonds and whether the next QE is near. Reads data/qe-qt.json
    (justhodl-qe-qt). Khalid, 2027-01-02: "I want you to build an engine and page that tracks only QE and QT". Fills every [data-qe-note]; empty when there is no file. */
 (function () {
   'use strict';
