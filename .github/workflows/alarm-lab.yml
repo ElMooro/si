@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
-        with: { ref: main, path: main, sparse-checkout: "aws/shared\naws/lambdas\naws/ops\nscripts\nconfig\ntests/deployment" }
+        with: { ref: main, path: main, sparse-checkout: "aws/shared\naws/lambdas/justhodl-crisis-alarm\nassets\nconfig\ndata", sparse-checkout-cone-mode: true }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - uses: aws-actions/configure-aws-credentials@v4
