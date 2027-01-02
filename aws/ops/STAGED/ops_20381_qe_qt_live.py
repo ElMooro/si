@@ -66,7 +66,7 @@ def main():
             with A.ensure_playwright(lambda *a: None)() as p:
                 browser = A.launch(p, lambda *a: None)
                 for path in paths:
-                    ctx = browser.new_context(viewport=vp, user_agent=UA)
+                    ctx = browser.new_context(viewport=vp, user_agent=UA, is_mobile=vp["width"] < 500, has_touch=vp["width"] < 500, device_scale_factor=2 if vp["width"] < 500 else 1)
                     ctx.add_cookies([D.cookie()])
                     ctx.route("**/*", D.as_the_app())
                     page, errs, mine = ctx.new_page(), [], path == "qe-qt.html"
@@ -81,11 +81,11 @@ def main():
                         page.wait_for_timeout(1500)
                         if mine:
                             x["page"] = page.evaluate(STATE)
-                            page.screenshot(path=str(pics / ("page-%s.jpg" % label)), type="jpeg", quality=82, full_page=True)
+                            page.screenshot(path=str(pics / ("page-%s.jpg" % label.replace(" ", "-"))), type="jpeg", quality=82, full_page=True)
                             for s in ("s-now", "s-hist", "s-next"):
                                 page.evaluate("i => document.getElementById(i).scrollIntoView()", s)
                                 page.wait_for_timeout(250)
-                                page.screenshot(path=str(pics / ("%s-%s.png" % (s, label))))
+                                page.screenshot(path=str(pics / ("%s-%s.png" % (s, label.replace(" ", "-")))))
                             x["pressed"] = page.evaluate("""async () => { let n = 0; const nap = q => new Promise(z => setTimeout(z, q));
                               for (const id of ['qq-kind', 'qq-view', 'qq-span', 'qq-span2', 'qq-groups', 'qq-w-view']) for (let i = 0; i < document.querySelectorAll('#' + id + ' button').length; i++) { document.querySelectorAll('#' + id + ' button')[i].click(); n++; await nap(60);
                                 if (document.querySelectorAll('#qq-own path, #qq-y path, #qq-w path').length !== 3) return -n; } return n; }""")
@@ -101,7 +101,7 @@ def main():
             return out
         d, ph = {"width": 1440, "height": 900}, {"width": 390, "height": 844}
         with ThreadPoolExecutor(4) as ex:
-            rows = [x for g in ex.map(look, [("desktop", d, ["qe-qt.html"]), ("phone", ph, ["qe-qt.html"]), ("desktop", d, ["liquidity.html", "fed-buying.html"]), ("phone", ph, ["liquidity.html", "fed-buying.html"])]) for x in g]
+            rows = [x for g in ex.map(look, [("desktop", d, ["qe-qt.html"]), ("phone", ph, ["qe-qt.html"]), ("phone app", {"width": 384, "height": 720}, ["qe-qt.html"]), ("desktop", d, ["liquidity.html", "fed-buying.html"]), ("phone", ph, ["liquidity.html", "fed-buying.html"])]) for x in g]
         for x in rows:
             r.log(json.dumps(x, ensure_ascii=False)[:1100])
             z, a, n = x.get("page"), x.get("after"), x.get("note")
