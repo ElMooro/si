@@ -94,7 +94,7 @@
     var row = function (n, s, x, sv, w) { return '<tr><th>' + n + '<small>' + s + '</small></th><td>' + x.away + '%</td><td>' + x.ret + '%</td><td>' + fx(x.worst, 0) + '%</td><td>' + w[0] + '</td><td>' + w[1] + '</td><td>' + (sv ? usd(sv[1]) : '–') + '</td></tr>'; };
     $('ca-levels').innerHTML = '<thead><tr><th class="l">Since January 1996</th><th>Time out<br>of the market</th><th>Return<br>a year</th><th>Worst<br>fall</th><th>1996<br>to 2010</th><th>2011<br>to now</th><th>$100 a month,<br>new money waits</th></tr></thead><tbody><tr class="bench"><th>S&amp;P 500, held<small>with dividends</small></th><td>0%</td><td>' + h.hold + '%</td><td>' + fx(h.hold_worst, 0) + '%</td><td>' + l[0].early.hold + '%</td><td>' + l[0].late.hold + '%</td><td>' + usd(l[0].saver[2]) + '</td></tr>' +
       row('Out on red', 'back when red ends', red.all, red.saver, [red.early.ret + '%', red.late.ret + '%']) +
-      row('Out on red, your buy rule to return', 'back when the S&amp;P 500\u2019s Copp rises', r, null, ['–', '–']) +
+      row('Out on red, your buy rule to return', 'back when the S&amp;P 500\u2019s Copp rises', r, null, [r.early == null ? '–' : r.early + '%', r.late == null ? '–' : r.late + '%']) +
       row('Out at level 2 and up', 'the dollar and CCC bonds rising', l[1].all, l[1].saver, [l[1].early.ret + '%', l[1].late.ret + '%']) +
       row('Out at level 1 and up', 'the dollar rising', l[0].all, l[0].saver, [l[0].early.ret + '%', l[0].late.ret + '%']) + '</tbody>';
     var his = T.crises.filter(function (c) { return c.his; }), miss = his.filter(function (c) { return !c.most; }).map(function (c) { return c.id; });

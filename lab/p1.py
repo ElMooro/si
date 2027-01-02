@@ -10,7 +10,8 @@ class H(http.server.SimpleHTTPRequestHandler):
     def __init__(self,*a,**k): super().__init__(*a,directory=str(MAIN),**k)
     def do_GET(self):
         p=self.path.split("?")[0]
-        if p in OWN: b=json.dumps(OWN[p]).encode(); ct="application/json"
+        if p=="/jh-landing.js": b=b""; ct="text/javascript"
+        elif p in OWN: b=json.dumps(OWN[p]).encode(); ct="application/json"
         elif p.startswith("/data/"):
             try: b=raw(p[1:]); ct="application/json"
             except Exception: self.send_error(404); return
@@ -18,6 +19,7 @@ class H(http.server.SimpleHTTPRequestHandler):
         else: return super().do_GET()
         self.send_response(200); self.send_header("Content-Type",ct); self.send_header("Content-Length",str(len(b))); self.end_headers(); self.wfile.write(b)
     def log_message(self,*a): pass
+http.server.ThreadingHTTPServer.handle_error=lambda *a:None
 srv=http.server.ThreadingHTTPServer(("127.0.0.1",8765),H); threading.Thread(target=srv.serve_forever,daemon=True).start()
 pages=[x for x in sys.argv[1:]] or ["crisis-alarm.html"]
 FIT="()=>({wide:document.documentElement.scrollWidth-document.documentElement.clientWidth,clip:[...document.querySelectorAll('svg.ch')].map(s=>{const b=s.getBoundingClientRect();return [...s.querySelectorAll('text')].filter(x=>{const c=x.getBoundingClientRect();return c.right>b.right+1||c.left<b.left-1||c.bottom>b.bottom+1}).map(x=>x.textContent)}).flat()})"
@@ -37,14 +39,14 @@ def part(pp):
                         page.wait_for_selector("html[data-ca-ready]",timeout=30000,state="attached"); page.wait_for_timeout(1800)
                         out.append((pg,lab,page.get_attribute("html","data-ca-ready"),page.evaluate(FIT),errs)); page.screenshot(path=OUT+"/%s-%s.jpg"%(nm,lab),type="jpeg",quality=72,full_page=True)
                     else:
-                        try: page.wait_for_selector("#jh-crisis-alarm",timeout=15000)
+                        try: page.wait_for_selector("#jh-crisis-alarm",timeout=16000)
                         except Exception: pass
                         page.wait_for_timeout(2500); out.append((pg,lab,page.evaluate(BOX),[e for e in errs][:2])); page.screenshot(path=OUT+"/%s-%s.jpg"%(nm,lab),type="jpeg",quality=60)
                 except Exception as e: out.append((pg,lab,"FAIL",repr(e)[:200]))
                 c.close()
         br.close()
     return out
-n=4; chunks=[pages[i::n] for i in range(n) if pages[i::n]]
+n=6; chunks=[pages[i::n] for i in range(n) if pages[i::n]]
 with ThreadPoolExecutor(n) as ex:
     for r in ex.map(part,chunks):
         for x in r: print(json.dumps(x))
