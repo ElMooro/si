@@ -2,7 +2,7 @@
 """ops 20182 - the daily page jobs that hung on GitHub's late timers start by themselves (Khalid: everything updates by itself and smoothly): New orders,
 Leading indicators, Booms and busts, the S&P 500 direction gauges and the chart's closes. Reads each daily schedule, lets the same scheduler with the
 same role start each engine once (one-time schedules that remove themselves), waits for its word and holds the new files against the ones before.
-Starts nothing by hand. Arguments: names of jobs, all by default."""
+Starts nothing by hand. Arguments: names of jobs; by default all but the chart's closes, whose own first regular start is at 01:20 UTC."""
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import gzip
@@ -33,7 +33,7 @@ def main():
     from ops_report import report
     import boto3
     s3, sc, la, logs = (boto3.client(x, region_name="us-east-1") for x in ("s3", "scheduler", "lambda", "logs"))
-    jobs, fails = [a for a in sys.argv[1:] if a in DOCS] or list(DOCS), []
+    jobs, fails = [a for a in sys.argv[1:] if a in DOCS] or [j for j in DOCS if j != "chart-closes"], []
 
     def js(key):
         try:
