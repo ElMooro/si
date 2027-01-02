@@ -100,7 +100,7 @@
         } },
       xAxis: [Object.assign({ gridIndex: 0, axisLabel: { show: false }, axisTick: { show: false } }, ax), Object.assign({ gridIndex: 1, axisLabel: { color: GREY, hideOverlap: true } }, ax)],
       yAxis: [{ gridIndex: 0, type: "value", scale: true, axisLabel: { color: GREY }, splitLine: { lineStyle: { color: "#151a22" } } },
-        { gridIndex: 1, type: st.under === "spx" && !yoy ? "log" : "value", scale: true, min: st.under !== "spx" && !yoy ? 0 : st.under === "spx" && !yoy ? "dataMin" : null, max: st.under !== "spx" && !yoy ? 100 : null, interval: st.under !== "spx" && !yoy ? 50 : null, splitNumber: 3, axisLabel: { color: GREY, formatter: function (v) { return Math.abs(v) >= 1000 ? Math.round(v / 100) / 10 + "k" : Math.round(v); } }, splitLine: { lineStyle: { color: "#151a22" } } }],
+        { gridIndex: 1, type: st.under === "spx" && !yoy && (!st.range || st.range > 10) ? "log" : "value", scale: true, min: st.under !== "spx" && !yoy ? 0 : st.under === "spx" && !yoy ? "dataMin" : null, max: st.under !== "spx" && !yoy ? 100 : null, interval: st.under !== "spx" && !yoy ? 50 : null, splitNumber: 3, axisLabel: { color: GREY, formatter: function (v) { return Math.abs(v) >= 1000 ? Math.round(v / 100) / 10 + "k" : Math.round(v); } }, splitLine: { lineStyle: { color: "#151a22" } } }],
       series: [
         ser({ name: "rising", data: up, lineStyle: { width: 2.2, color: GREEN }, itemStyle: { color: GREEN }, markArea: band, markLine: zero, z: 5 }),
         ser({ name: "falling", data: dn, lineStyle: { width: 2.2, color: RED }, itemStyle: { color: RED }, z: 5 }),
@@ -113,17 +113,17 @@
   // ---------- lists ----------
   function cell(v, d, tail) { return '<td style="color:' + (!num(v) || (tail === " points" && Math.abs(v) < 2) ? GREY : v > 0 ? GREEN : v < 0 ? RED : WHITE) + '">' + sg(v, d, tail === " points" && Math.abs(v) === 1 ? " point" : tail) + "</td>"; }
   function turnsHTML(doc) {
-    return '<table class="lt-t" data-jh-own-order data-jh-nosort data-jhx-off><thead><tr><th>Turned</th><th>US liquidity, next 12 months</th><th>S&amp;P 500, next 12 months</th></tr></thead><tbody>' +
+    return '<table class="lt-t" data-jh-own-order data-jh-nosort data-jhx-off><thead><tr><th>Turn seen in</th><th>US liquidity, next 12 months</th><th>S&amp;P 500, next 12 months</th></tr></thead><tbody>' +
       (doc.turns || []).slice().reverse().map(function (t) {
-        return '<tr><td><b style="color:' + (t.way === "up" ? GREEN : RED) + '">' + (t.way === "up" ? "Up" : "Down") + "</b> " + esc(mon(t.known)) + '<div class="lt-ts">' + (t.way === "up" ? "low " : "high ") + t.end_value.toFixed(1) + " in " + esc(mon(t.end)) + "</div></td>" + cell(t.liq12, 0, " points") + cell((t.spx || [])[2], 1, "%") + "</tr>";
+        return '<tr><td><b style="color:' + (t.way === "up" ? GREEN : RED) + '">' + (t.way === "up" ? "Up" : "Down") + "</b> " + '<span class="lt-nw">' + esc(mon(t.known)) + "</span>" + '<div class="lt-ts">' + (t.way === "up" ? "low " : "high ") + t.end_value.toFixed(1) + " in " + esc(mon(t.end)) + "</div></td>" + cell(t.liq12, 0, " points") + cell((t.spx || [])[2], 1, "%") + "</tr>";
       }).join("") + "</tbody></table>";
   }
   function crisesHTML(doc) {
     return '<table class="lt-t lt-crs" data-jh-own-order data-jh-nosort data-jhx-off><thead><tr><th>Crisis</th><th>Your line said, as it began</th><th>US liquidity, next 6 months</th><th>Nearest turn of US liquidity</th></tr></thead><tbody>' +
       ((doc.test || {}).crises || []).map(function (c) {
         var t = c.liquidity_turn;
-        return "<tr><td><b>" + esc(c.name) + '</b><div class="lt-ts">from ' + esc(c.what) + '</div></td><td><b style="color:' + tone(c.said) + '">' + esc(c.said === "rising" ? "Rising: easier" : "Falling: tighter") + '</b><div class="lt-ts">since ' + esc(mon(c.since)) + "</div></td>" +
-          cell(c.liquidity_after, 0, " points") + "<td>" + (t ? "Turned " + t.way + " in " + esc(mon(t.month)) + '<div class="lt-ts">your line: ' + esc(earlyWords(t.early)) + "</div>" : "none within a year") + "</td></tr>";
+        return "<tr><td><b>" + esc(c.name) + '</b><div class="lt-ts">from ' + esc(c.what) + '</div></td><td data-l="Your line said"><b style="color:' + tone(c.said) + '">' + esc(c.said === "rising" ? "Rising: easier" : "Falling: tighter") + '</b><div class="lt-ts">since ' + esc(mon(c.since)) + "</div></td>" +
+          cell(c.liquidity_after, 0, " points").replace("<td ", '<td data-l="US liquidity, next 6 months" ') + '<td data-l="Nearest turn of US liquidity">' + (t ? "Turned " + t.way + " in " + '<span class="lt-nw">' + esc(mon(t.month)) + "</span>" + '<div class="lt-ts">your line: ' + esc(earlyWords(t.early)) + "</div>" : "none within a year") + "</td></tr>";
       }).join("") + "</tbody></table>";
   }
   function recordHTML(doc) {
@@ -157,10 +157,10 @@
     ".lt-bar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;align-items:center}.lt-bar button{background:#0b0f14;color:#c9d1d9;border:1px solid #263040;border-radius:6px;padding:4px 9px;font:12px system-ui,sans-serif;cursor:pointer}",
     ".lt-bar button.on{background:#e6edf3;color:#000;border-color:#e6edf3;font-weight:700}.lt-bar i{width:1px;height:18px;background:#263040;margin:0 4px}",
     "#liquidity-turn .lt-t{border-collapse:collapse;width:100%;min-width:0;font:13px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif}#liquidity-turn .lt-t th{color:#8a94a6;font:600 11px/1.35 system-ui,sans-serif;text-align:left;text-transform:none!important;letter-spacing:0;white-space:normal!important;padding:4px 10px 6px 0;vertical-align:bottom;position:sticky;top:0;background:#05070a}",
-    "#liquidity-turn .lt-t td{padding:7px 10px 7px 0;border-top:1px solid #141a22;vertical-align:top;font-family:inherit;white-space:normal!important}#liquidity-turn details{margin:0 0 14px}#liquidity-turn summary{cursor:pointer;font-size:15px;font-weight:600;color:#fff}#liquidity-turn details[open] summary{margin:0 0 8px}",
+    ".lt-nw{white-space:nowrap}#liquidity-turn .lt-t td{padding:7px 10px 7px 0;border-top:1px solid #141a22;vertical-align:top;font-family:inherit;white-space:normal!important}#liquidity-turn details{margin:0 0 14px}#liquidity-turn summary{cursor:pointer;font-size:15px;font-weight:600;color:#fff}#liquidity-turn details[open] summary{margin:0 0 8px}",
     ".lt-crs td:first-child{min-width:112px}.lt-crs td:nth-child(2){min-width:96px}.lt-crs td:last-child{min-width:126px}#liquidity-turn .lt-rec{min-width:560px}.lt-me td{color:#fff;font-weight:600}.lt-plain p{margin:0 0 8px;color:#d0d7de}.lt-key{color:#8a94a6;font-size:12px;margin:6px 0 0}.lt-key b{font-weight:700}",
     "@media (max-width:1000px){.lt-two,.lt-half{grid-template-columns:minmax(0,1fr)}.lt-list{height:auto;max-height:340px}}",
-    "@media (max-width:560px){#liquidity-turn{padding:14px 10px 6px}.lt-read{flex-direction:column;gap:6px}.lt-word{font-size:26px}.lt-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.lt-chart{height:420px}.lt-tv{font-size:17px}}"
+    "@media (max-width:560px){#liquidity-turn{padding:14px 10px 6px}.lt-read{flex-direction:column;gap:6px}.lt-word{font-size:26px}.lt-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.lt-chart{height:420px}.lt-tv{font-size:17px}#liquidity-turn .lt-crs,#liquidity-turn .lt-crs tbody,#liquidity-turn .lt-crs tr,#liquidity-turn .lt-crs td{display:block;width:auto}#liquidity-turn .lt-crs thead{display:none}#liquidity-turn .lt-crs td{border:0;padding:2px 0}#liquidity-turn .lt-crs tr{border-top:1px solid #141a22;padding:8px 0}.lt-crs td[data-l]:before{content:attr(data-l) ': ';color:#8a94a6;font-size:12px}}"
   ].join("\n");
 
   function buttons(g, items, on) { return items.map(function (it) { return '<button type="button" data-' + g + '="' + it[1] + '"' + (String(it[1]) === String(on) ? ' class="on"' : "") + ">" + esc(it[0]) + "</button>"; }).join(""); }
