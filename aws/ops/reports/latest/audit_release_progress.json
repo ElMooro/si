@@ -1,5 +1,5 @@
 {
-  "observed_at": "2027-01-02T05:33:38.849099+00:00",
+  "observed_at": "2027-01-02T05:33:54.691539+00:00",
   "runs": [
     {
       "id": 53254754790,
@@ -21,17 +21,17 @@
             {
               "number": 1,
               "name": "Set up job",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2027-01-02T05:33:35Z",
-              "completed_at": null
+              "completed_at": "2027-01-02T05:33:36Z"
             },
             {
               "number": 2,
               "name": "Run actions/checkout@v4",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2027-01-02T05:33:36Z",
               "completed_at": null
             },
             {
@@ -229,6 +229,54 @@
             {
               "number": 27,
               "name": "Bake SEO layer (canonical/OG/description + sitemap)",
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "number": 28,
+              "name": "Build complete producer-to-page data contracts",
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "number": 29,
+              "name": "Final built page syntax gate",
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "number": 30,
+              "name": "Block repository-only directories in public artifact",
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "number": 31,
+              "name": "Stamp every page and asset in commit-bound build manifest",
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "number": 32,
+              "name": "Run actions/upload-pages-artifact@v3",
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "number": 64,
+              "name": "Post Run actions/checkout@v4",
               "status": "pending",
               "conclusion": null,
               "started_at": null,
