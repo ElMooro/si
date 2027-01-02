@@ -34,7 +34,7 @@ test('the page holds every element the script fills, and only QE and QT', () => 
   assert.match(PAGE, /html,body\{background:#000!important\}/); assert.match(PAGE, /data-jh-own-order/); assert.match(PAGE, /jh-reskin-skip/); assert.match(JS, /jh-reskin-skip/);
   assert.doesNotMatch(PAGE + JS, /qe-qt-bank|[\u2013\u2014]/);
   assert.deepEqual([...PAGE.matchAll(/data-jh-sec="(\d+)"/g)].map((x) => +x[1]), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
-  assert.match(PAGE, /own buybacks are not QE/);
+  assert.match(PAGE, /own buybacks are not QE/); assert.match(PAGE, /data-jhpx-home/, 'the post button stands under the title, never over a chart’s newest days');
 });
 
 test('it draws whole at desktop and phone width', async () => {

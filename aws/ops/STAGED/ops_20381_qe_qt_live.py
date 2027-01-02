@@ -18,8 +18,9 @@ NAME, BASE = "ops_20381_qe_qt_live", "https://justhodl.ai"
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 jh-ops"
 STATE = """() => { const w = document.querySelector('.wrap'), n = s => document.querySelectorAll(s).length, clip = [];
   document.querySelectorAll('svg.qq-svg').forEach(s => { const b = s.getBoundingClientRect(); s.querySelectorAll('text').forEach(x => { const c = x.getBoundingClientRect(); if (c.right > b.right + 1 || c.left < b.left - 1) clip.push(s.id + ':' + x.textContent); }); });
-  const e = document.getElementById('qq-own').getBoundingClientRect(), over = []; scrollTo(0, 0);
-  return {ready: document.documentElement.getAttribute('data-qq-ready'), head: document.getElementById('qq-head').textContent, side: document.documentElement.scrollWidth - document.documentElement.clientWidth, clip: clip.slice(0, 5),
+  const over = []; for (const i of ['qq-own', 'qq-step', 'qq-y', 'qq-w']) { const s = document.getElementById(i); s.scrollIntoView({block: 'end'}); const b = s.getBoundingClientRect();
+    for (const fx of [.9, .96, .985]) for (const fy of [.35, .6, .85]) { const t = document.elementFromPoint(b.left + b.width * fx, b.top + b.height * fy); if (t && !s.contains(t)) over.push(i + ':' + String(t.id || t.className || t.tagName).slice(0, 30)); } } scrollTo(0, 0);
+  return {ready: document.documentElement.getAttribute('data-qq-ready'), head: document.getElementById('qq-head').textContent, side: document.documentElement.scrollWidth - document.documentElement.clientWidth, clip: clip.slice(0, 5), over: over.slice(0, 5),
     bad: w.innerText.match(/undefined|NaN|\\bnull\\b|\\[object|Infinity/g), lines: ['qq-own', 'qq-y', 'qq-w'].map(i => n('#' + i + ' path')), bars: n('#qq-step rect'), lit: n('#qq-y rect'), prog: n('#qq-prog tbody tr'), signs: n('#qq-signs tbody tr'),
     dumps: n('#qq-dumps tbody tr'), crises: n('#qq-crises tbody tr'), world: n('#qq-world tbody tr'), step: (document.querySelector('.qq-step.on b') || {}).textContent, first: (document.querySelector('#qq-signs tbody th') || {}).textContent}; }"""
 
@@ -106,7 +107,7 @@ def main():
             r.log(json.dumps(x, ensure_ascii=False)[:1100])
             z, a, n = x.get("page"), x.get("after"), x.get("note")
             if x["path"] == "qe-qt.html":
-                check(bool(z) and z["ready"] == "1" and doc["now"]["line"] in z["head"] and not z["bad"] and not z["clip"] and z["side"] <= 1 and not x["errs"] and z["lines"] == [1, 1, 1] and z["bars"] > 40 and z["lit"] > 200 and z["prog"] >= 10 and z["signs"] == 24
+                check(bool(z) and z["ready"] == "1" and doc["now"]["line"] in z["head"] and not z["bad"] and not z["clip"] and not z["over"] and z["side"] <= 1 and not x["errs"] and z["lines"] == [1, 1, 1] and z["bars"] > 40 and z["lit"] > 200 and z["prog"] >= 10 and z["signs"] == 24
                       and z["dumps"] >= 11 and z["crises"] >= 20 and z["world"] == 12 and (z["step"] or "").startswith(doc["next"]["name"]) and (z["first"] or "").startswith("30-year yield dumping hard"), "%s: the page is whole and says what the engine says" % x["label"])
                 check((x.get("pressed") or 0) >= 26 and bool(a) and not a["bad"] and not a["clip"] and a["side"] <= 1 and not x["errs"], "%s: %s chips pressed, all still whole" % (x["label"], x.get("pressed")))
             else:
