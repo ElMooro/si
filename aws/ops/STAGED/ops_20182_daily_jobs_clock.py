@@ -2,8 +2,8 @@
 """ops 20182 - the daily page jobs that hung on GitHub's late timers start by themselves (Khalid: everything updates by itself and smoothly): New orders,
 Leading indicators, Booms and busts, the S&P 500 direction gauges and the chart's closes. Reads each daily schedule, lets the same scheduler with the
 same role start each engine once (one-time schedules that remove themselves), waits for its word and holds the new files against the ones before.
-Starts nothing by hand. Arguments: names of jobs; by default the two whose first start (Jan 2, 01:06 UTC) had something to mend;
-Leading indicators and the direction gauges were right at once, the chart's closes have their own regular start at 01:20 UTC."""
+Starts nothing by hand. Arguments: names of jobs; by default Booms and busts, the last one with something to mend
+(the others were right by 01:30 UTC on Jan 2, the chart's closes at their own regular start)."""
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import gzip
@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[3]
 for p in ("aws/ops", "aws/shared"):
     sys.path.insert(0, str(ROOT / p))
 NAME, BUCKET = "ops_20182_daily_jobs_clock", "justhodl-dashboard-live"
-DOCS = {"new-orders": ["data/new-orders.json", "data/new-orders/history.json"], "leading-indicators": ["data/leading-indicators.json"], "boom-signs": ["data/boom-signs.json"],
+DOCS = {"new-orders": ["data/new-orders.json", "data/new-orders/history.json"], "leading-indicators": ["data/leading-indicators.json"], "boom-signs": ["data/boom-signs.json", "data/boom-signs/record.json"],
         "spx-direction": ["data/sp500-direction.json"], "chart-closes": ["data/warm/tv-bars/universe/_index.json"]}
 
 
@@ -34,7 +34,7 @@ def main():
     from ops_report import report
     import boto3
     s3, sc, la, logs = (boto3.client(x, region_name="us-east-1") for x in ("s3", "scheduler", "lambda", "logs"))
-    jobs, fails = [a for a in sys.argv[1:] if a in DOCS] or ["boom-signs", "new-orders"], []
+    jobs, fails = [a for a in sys.argv[1:] if a in DOCS] or ["boom-signs"], []
 
     def js(key):
         try:

@@ -4,7 +4,7 @@
   "arm64"
  ],
  "update_architecture": true,
- "memory": 1024,
+ "memory": 2048,
  "timeout": 900,
  "ephemeral_storage": 1024,
  "handler": "lambda_function.lambda_handler",

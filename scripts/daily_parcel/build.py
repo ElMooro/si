@@ -27,10 +27,11 @@ def files(job):
     return sorted(f for f in got if f.endswith(KEEP) and "/tests/" not in f and not (f.startswith("aws/shared/") and (f.count("/") > 2 or not f.endswith(".py"))))
 
 
-def libs(where):
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--require-hashes", "--no-deps", "--only-binary=:all:", "--python-version", "3.12", "--platform", "manylinux_2_28_aarch64",
-                    "--platform", "manylinux_2_27_aarch64", "--platform", "manylinux2014_aarch64", "--target", str(where), "-r", str(ROOT / "scripts/daily_parcel/libs.txt")], check=True)
-    return [p for p in sorted(Path(where).rglob("*")) if p.is_file() and not {"tests", "__pycache__", "bin"} & set(p.relative_to(where).parts)]
+def libs(where, arch):
+    """the same numpy for the processor the job runs on: Booms and busts stays on the kind GitHub has, so its tested record doesn't move in the last digit"""
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--require-hashes", "--no-deps", "--only-binary=:all:", "--python-version", "3.12", "--platform", "manylinux_2_28_" + arch,
+                    "--platform", "manylinux_2_27_" + arch, "--platform", "manylinux2014_" + arch, "--target", str(where), "-r", str(ROOT / "scripts/daily_parcel/libs.txt")], check=True)
+    return [(where, p) for p in sorted(Path(where).rglob("*")) if p.is_file() and not {"tests", "__pycache__", "bin"} & set(p.relative_to(where).parts)]
 
 
 def node():
@@ -62,11 +63,11 @@ def pack(job, lib, tool):
 def main(args):
     where, put = Path(args[0]), "--put" in args
     jobs = [a for a in args[1:] if a != "--put"] or list(JOBS)
-    lib = [(where / "lib", p) for p in libs(where / "lib")]
+    lib = {a: libs(where / ("lib-" + a), a) for a in {JOBS[j].get("arch", "aarch64") for j in jobs}}
     tool = node() if any(JOBS[j].get("node") for j in jobs) else None
     at = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
     for j in jobs:
-        b = pack(j, lib, tool)
+        b = pack(j, lib[JOBS[j].get("arch", "aarch64")], tool)
         sha = hashlib.sha256(b).hexdigest()
         (where / (j + ".zip")).write_bytes(b)
         print("%s: %.1f MB, %s" % (j, len(b) / 1e6, sha[:12]))

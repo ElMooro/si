@@ -8,7 +8,7 @@
   "paths": ["scripts/leading_indicators", "scripts/market_ai"]
  },
  "boom-signs": {
-  "run": ["scripts/boom_signs/run.py"], "test": "scripts/boom_signs/run_tests.py", "libs": true,
+  "run": ["scripts/boom_signs/run.py"], "test": "scripts/boom_signs/run_tests.py", "libs": true, "arch": "x86_64",
   "paths": ["scripts/boom_signs"]
  },
  "spx-direction": {

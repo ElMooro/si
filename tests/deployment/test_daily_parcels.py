@@ -52,7 +52,7 @@ def test_every_job_has_its_engine_schedule_and_spare():
         fn = 'justhodl-' + job
         cfg, src = json.loads(text('aws', 'lambdas', fn, 'config.json')), text('aws', 'lambdas', fn, 'source', 'lambda_function.py')
         sch = cfg['eventbridge_scheduler']
-        assert 'daily_parcel.start("%s", context)' % job in src and cfg['architectures'] == ['arm64'] and len(cfg['description']) <= 256
+        assert 'daily_parcel.start("%s", context)' % job in src and cfg['architectures'] == ['x86_64' if j.get('arch') == 'x86_64' else 'arm64'] and len(cfg['description']) <= 256
         assert rows[sch['schedule_name']]['expr'] == sch['cron'] and rows[sch['schedule_name']]['targets'][0]['arn'].endswith(':function:' + fn)
         flow = text('.github', 'workflows', FLOW.get(job, job + '.yml'))
         assert 'fresh.py %s; then exit 0; fi' % job in flow and len(re.findall(r'- cron:', flow)) == 1
@@ -95,4 +95,4 @@ def test_an_engine_file_a_job_opens_is_in_its_parcel():
 
 def test_libraries_are_pinned():
     lines = [x for x in text('scripts', 'daily_parcel', 'libs.txt').splitlines() if x and x[0] != '#']
-    assert len(lines) == 3 and all(re.fullmatch(r'[a-z_]+==[\d.]+ --hash=sha256:[0-9a-f]{64}', x) for x in lines)
+    assert len(lines) == 3 and all(re.fullmatch(r'[a-z_]+==[\d.]+ --hash=sha256:[0-9a-f]{64}( --hash=sha256:[0-9a-f]{64})?', x) for x in lines)
