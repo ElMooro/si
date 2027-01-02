@@ -325,8 +325,13 @@
   // tests/chart-search-bench-pins.test.js holds these two tables to the directory's SEARCH_POLICY: they cannot drift.
   var BENCH = { "I:SPX": "Standard & Poor's 500", "I:NDX": "NASDAQ-100", "I:DJI": "Dow Jones Industrial Average", "I:RUT": "Russell 2000 Index" };
   var BENCH_WORDS = { "sp500": "I:SPX", "spx": "I:SPX", "s&p 500": "I:SPX", "s&p": "I:SPX", "nasdaq": "I:NDX", "ndx": "I:NDX", "dow": "I:DJI", "dow jones": "I:DJI", "russell": "I:RUT" };
+  /* 2027-01-02 (Khalid charted Ethereum Classic when he typed ETH): the directory pins the big coins too (SEARCH_POLICY), so their first
+     pin leads at once here as well, before the directory answers */
+  var COIN = { "X:BTCUSD": "Bitcoin", "X:ETHUSD": "Ethereum", "X:SOLUSD": "Solana", "X:XRPUSD": "XRP", "X:DOGEUSD": "Dogecoin" };
+  var COIN_WORDS = { "btc": "X:BTCUSD", "bitcoin": "X:BTCUSD", "btcusd": "X:BTCUSD", "eth": "X:ETHUSD", "ethereum": "X:ETHUSD", "ethusd": "X:ETHUSD", "sol": "X:SOLUSD", "solana": "X:SOLUSD", "xrp": "X:XRPUSD", "doge": "X:DOGEUSD" };
   function benchRows(q) {
-    var id = BENCH_WORDS[String(q || "").trim().toLowerCase()];
+    var w = String(q || "").trim().toLowerCase(), id = BENCH_WORDS[w], c = COIN_WORDS[w];
+    if (c) return [{ id: c, sym: c, name: COIN[c], kind: "instrument", type: "crypto", asset_class: "crypto", provider: "instrument", src: "CRYPTO", pinned: true, chartable: true, bench: true }];
     return id ? [{ id: id, sym: id, name: BENCH[id], kind: "instrument", type: "index", asset_class: "index", provider: "instrument", src: "INDICES", pinned: true, chartable: true, bench: true }] : [];
   }
 

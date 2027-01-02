@@ -29,13 +29,13 @@ const ANSWER = [server('I:SPX', "Standard & Poor's 500", 'instrument', true), se
 const ids = rows => Array.from(rows, r => r.id);
 const group = (q, extra) => Object.assign({ q, local: [], server: [], alt: [], tv: [], catalog: [], wl: [], done: false }, extra || {});
 
-test('the dialog knows the first pin of every index word the directory pins, and of no other word', () => {
+test('the dialog knows the first pin of every index and coin word the directory pins (coins added 2027-01-02: ETH must not lead with Ethereum Classic), and of no other word', () => {
   const U = dialog(), P = policy();
-  const indexWords = Object.keys(P).filter(w => /^I:/.test(P[w][0]));
+  const indexWords = Object.keys(P).filter(w => /^I:/.test(P[w][0])), coinWords = Object.keys(P).filter(w => /^X:/.test(P[w][0]));
   assert.deepEqual(indexWords.sort(), ['dow', 'dow jones', 'nasdaq', 'ndx', 'russell', 's&p', 's&p 500', 'sp500', 'spx'], 'the index words of the directory policy');
   for (const w of Object.keys(P)) {
     const rows = U.benchRows(w);
-    if (indexWords.includes(w)) { assert.equal(rows.length, 1, w); assert.equal(rows[0].id, P[w][0], w + ' leads with the directory\'s first pin'); }
+    if (indexWords.includes(w) || coinWords.includes(w)) { assert.equal(rows.length, 1, w); assert.equal(rows[0].id, P[w][0], w + ' leads with the directory\'s first pin'); }
     else assert.equal(rows.length, 0, w + ' is not an index word: nothing is known here');
   }
   for (const w of ['aapl', 'sp', 'sp5000', 'spy', 'vix', 'gold', '', 'nasdaq 100', 'dow inc']) assert.equal(U.benchRows(w).length, 0, JSON.stringify(w));

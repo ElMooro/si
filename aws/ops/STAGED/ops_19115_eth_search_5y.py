@@ -58,6 +58,13 @@ def state(page):
 
 with report(NAME) as r:
     fails, shots = [], {}
+    for _ in range(60):
+        try:
+            if 'COIN_WORDS' in p8040.get('/jh-uni-search.js'):
+                break
+        except Exception:  # noqa: BLE001
+            pass
+        time.sleep(30)
 
     def check(ok, text):
         (r.ok if ok else r.fail)(str(text)[:1500])
@@ -85,13 +92,17 @@ with report(NAME) as r:
             b = state(page)
             check(bool(a.get("fit")) and not b.get("fit") and not b.get("note"), "%s BTC Copp: all history leaves 2011-2018 off (%s); 5Y fits its own five years with no note (%s)" % (name, a.get("note"), b))
             shots["%s-btc-copp-5y" % name] = page.screenshot(type="jpeg", quality=70)
-            rows = safe_eval(page, """() => { const si = document.getElementById('symin'); if (si) { si.value = 'ETH'; si.dispatchEvent(new Event('input', {bubbles: true})); }
-              else if (window.jhOpenSearch) window.jhOpenSearch();
-              const inp = document.getElementById('ssin'); if (!si && inp) { inp.value = 'ETH'; inp.dispatchEvent(new Event('input', {bubbles: true})); }
-              return [...document.querySelectorAll('#ssres .ss-hit')].slice(0, 4).map(e => e.textContent.replace(/\\s+/g, ' ').trim().slice(0, 70)); }""") or []
-            page.wait_for_timeout(600)
+            rows = []
+            for ms in (1200, 9000):
+                r0 = safe_eval(page, """async () => { if (!window.JHUniSearch) return null; window.JHUniSearch.search('ETH'); await new Promise(r => setTimeout(r, %d));
+                  return [...document.querySelectorAll('.us-row')].slice(0, 4).map(e => (e.getAttribute('title') || '') + ' | ' + e.textContent.trim().slice(0, 50)); }""" % ms) or []
+                r.log("%s search ETH after %d ms: %s" % (name, ms, json.dumps(r0)))
+                rows.append(r0)
+            page.wait_for_timeout(300)
             shots["%s-search-eth" % name] = page.screenshot(type="jpeg", quality=70)
-            check(bool(rows) and "ETH-USD" in rows[0] and "ETC" not in rows[0], "%s: typing ETH lists Ethereum first (%s)" % (name, rows))
+            for r0 in rows:
+                check(bool(r0) and "ETHUSD" in r0[0] and "ETC" not in r0[0], "%s: typing ETH lists Ethereum first (%s)" % (name, r0[:2]))
+            safe_eval(page, "() => { if (window.JHUniSearch) window.JHUniSearch.close(); return 1; }")
             ctx.close()
         br.close()
     for nm, img in shots.items():
