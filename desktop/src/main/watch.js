@@ -12,6 +12,7 @@ const LV = require('./leverage');
 const SX = require('./spxwatch');
 const MW = require('./momwatch');
 const QF = require('./quickfeeds');
+const CA = require('./crisisalarm');
 const WATCH_DOCS = {
   canary: 'data/canary-warroom.json',
   crisis: 'data/crisis-score.json',
@@ -363,6 +364,7 @@ class Watcher {
   }
   async refreshWatch() {
     const docs = {};
+    await this.refreshCrisis();
     await Promise.all(READING_IDS.map(async id => { docs[id] = await this.fetchDoc(WATCH_DOCS[id]); }));
     const list = readings(docs);
     if (!list.length) {
@@ -424,6 +426,14 @@ class Watcher {
     const lv = LV.leverageFrom(doc);
     if (lv) this.watch.leverage = lv;
     return lv;
+  }
+  // The crisis alarm's chip in the bottom bar: his rule on the dollar, CCC bonds and overnight repo.
+  async refreshCrisis() {
+    let doc = null;
+    try { doc = await this.fetchDoc(CA.CRISIS_DOC); } catch (e) { doc = null; }
+    if (doc) this.crisisDoc = doc; // one failed read keeps the last one until it is too old
+    this.watch.crisis = CA.crisisFrom(doc || this.crisisDoc, this.now());
+    return this.watch.crisis;
   }
   // S&P 500 screens inside Watch: the largest members dumping, at lows and highs, near a ceiling, with a floor, candles,
   // Bollinger bands and double bottoms and tops, from the S&P 500 Watch engine.

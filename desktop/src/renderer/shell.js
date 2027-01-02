@@ -1053,6 +1053,7 @@ const STRATEGY_PAGES = [
   ['page', '/indicator-screener.html', 'Indicator screener: any indicator with your own settings'],
   ['page', '/macro-maps.html', 'Macro maps: the world by inflation, rates, growth, jobs and yields, with a time slider'],
   ['page', '/compare-graphs.html', 'Compare graphs: prices, company numbers, economies and yield curves'],
+  ['page', '/crisis-alarm.html', 'Crisis alarm: no buys, major warning, or red and all in cash'],
   ['page', '/money-markets.html', 'Money markets: what cash costs and who is short of it'],
   ['page', '/new-orders.html', 'New orders: US industries, 43 countries and your own list'],
   ['page', '/crypto-strategies.html', 'Crypto strategies: rules, picking coins and how much Bitcoin, tested'],
@@ -1335,7 +1336,15 @@ function tpHtml(it) {
   const tip = [it.tip, it.chart ? 'Click to chart ' + it.chart + ' in a new tab' : it.href ? 'Click to open its page' : ''].filter(Boolean).join('\n');
   return `<button class="tp${go ? ' go' : ''}${tw}${it.flash ? ' wflash wf' + it.flash + ' tpfl' : ''}"${go} title="${esc(tip)}"><span>${esc(it.label)}</span><b>${esc(String(it.value))}</b>${it.chg ? `<i class="${it.tone || ''}">${esc(it.chg)}</i>` : ''}</button>`;
 }
+/* The crisis alarm stands first in the bottom bar, in every tab, the chart's too; only the red level flashes (Khalid, 2027-01-02: "flash red crisis"). */
+function renderCrisis() {
+  const el = $('#st-crisis'), c = S.watch && S.watch.crisis;
+  if (!el) return;
+  const h = c ? `<button class="tp go cachip ca${c.level == null ? 'x' : c.level}" data-href="${esc(c.href)}" title="${esc(c.tip)}"><span>Crisis alarm</span><b>${esc(c.word)}</b></button>` : '';
+  if (el.innerHTML !== h && S.crisisHtml !== h) { S.crisisHtml = h; el.innerHTML = h; }
+}
 function renderPinned() {
+  renderCrisis();
   const el = $('#st-index');
   if (!el) return;
   const h = pinnedItems().map(tpHtml).join('');

@@ -68,6 +68,11 @@
       _jds.src = "/jh-design.js?v=20261214d"; _jds.defer = true;
       (document.head || document.documentElement).appendChild(_jds);
     }
+    /* The crisis alarm on the home page and every page that suggests buys (Khalid 2027-01-02: "flash red crisis"): jh-crisis-alarm.js holds the list of pages */
+    if (!window.JHCrisisAlarm && !/^\/chart(-pro|-macro)?(\.html)?$/.test(location.pathname)) {
+      var _ca = document.createElement("script"); _ca.src = "/jh-crisis-alarm.js?v=20270102a"; _ca.defer = true;
+      (document.head || document.documentElement).appendChild(_ca);
+    }
     /* Industry signs on the pages that pick stocks (Khalid 2026-12-30: "give us and edge and intel to predict which stocks would.boom"): jh-boom-note.js */
     if (!window.JHBoomNote && /^\/(pick-models|asset-picker|best-trades|katlin|fortress|buy-check|buy-screener|opportunity-finder|investor-styles|leaders|explosive|theme-heat|who-buys|industry-cycle|port-cargo|manufacturing|commodity-monitor|import-canary|korea-trade|grid-queue)(\.html)?$/.test(location.pathname)) {
       var _bn = document.createElement("script"); _bn.src = "/jh-boom-note.js?v=20261230d"; _bn.defer = true;

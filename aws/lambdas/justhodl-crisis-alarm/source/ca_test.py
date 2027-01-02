@@ -137,7 +137,8 @@ def sell_and_wait(mk, p, spx_turns):
         elif o and C.known(spx_turns, d) == "r":
             o = False
         out[d] = o
-    return mk.obey(out, p[0][0])
+    a, cut = p[0][0], C.DN("2010-12-31")
+    return {**mk.obey(out, a), "early": mk.obey(out, a, cut)["ret"], "late": mk.obey(out, cut + 1)["ret"]}
 
 
 def crises(mk, p, repo, turns):
