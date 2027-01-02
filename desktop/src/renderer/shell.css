@@ -128,10 +128,14 @@ body.side-collapsed .go-item .go-k { display: inline-block; }
    needs new numbers here. --qn = rows down to the last of those five (shell.js), 112px = the bar's top, its foot and the margins. */
 @media (max-height: 1120px) {
   .quick { gap: 1px; }
-  #quick-items .home-item, #quick-items .go-item, #quick-items .q-item { height: clamp(16px, round(down, calc((100vh - 112px) / var(--qn, 28) - 1px), 1px), 34px); }
+  #quick-items .home-item, #quick-items .go-item, #quick-items .q-item { height: clamp(13px, round(down, calc((100vh - 112px) / var(--qn, 28) - 1px), 1px), 34px); }
 }
 @media (max-height: 900px) {
   #quick-items .home-item svg { width: 16px; height: 16px; }
+}
+@media (max-height: 740px) {
+  #quick-items .home-item svg { width: 14px; height: 14px; }   /* 36 rows of 15 px (Jan 2, 2027: the crisis alarm, the Khalid engine, QE and QT came in) */
+  #quick-items .go-item .go-k { padding: 1px 4px; }
 }
 .q-drag { touch-action: manipulation; }
 .jh-drag-src { opacity: .3; outline: 1px dashed rgba(var(--qc, 34,197,94),.9); outline-offset: -1px; }
