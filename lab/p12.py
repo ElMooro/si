@@ -29,7 +29,11 @@ if sys.argv[1:2] == ["--mode"]:
     J.record_so_far = lambda *a, **q: out.setdefault("k%d" % len(out), rs(*a, **q))
     import atexit
     rk = J.ranks
-    J.ranks = lambda *a, **q: out.setdefault("r%d" % len(out), rk(*a, **q)) if True else 0
+    names = [k for q in J.ALL.values() for k in q]
+    def see(a):
+        out["x%03d %s" % (len(out), names[len(out)] if len(out) < len(names) else "")] = np.array(a)
+        return rk(a)
+    J.ranks = see
     d, r = R.main(lambda *a: None)
     np.savez("/tmp/p12-%s.npz" % mode, **out)
     json.dump(r, open("/tmp/p12-%s.json" % mode, "w"))
@@ -40,7 +44,7 @@ have = [f for f in u.__cpu_dispatch__ if u.__cpu_features__.get(f)]
 print(np.__version__, "dispatch on here:", have)
 t = time.time()
 P = {}
-for m in ("full", "off", "tie", "tieoff"):
+for m in ("full", "off"):
     e = dict(os.environ, OPENBLAS_NUM_THREADS="1")
     if m.endswith("off"): e["NPY_DISABLE_CPU_FEATURES"] = " ".join(have)
     P[m] = subprocess.Popen([sys.executable, __file__, "--mode", m], env=e, stderr=open("/tmp/err-" + m, "w"))
@@ -54,7 +58,7 @@ def leaves(x, at=""):
         for i, v in enumerate(x): yield from leaves(v, at + "/" + str(i))
     else: yield at, x
 J_ = {m: dict(leaves(json.load(open("/tmp/p12-%s.json" % m)))) for m in P}
-for a, b in (("full", "off"), ("tie", "tieoff"), ("full", "tie"), ("off", "tie")):
+for a, b in (("full", "off"),):
     o = [(k, J_[a][k], J_[b][k]) for k in J_[a] if J_[a][k] != J_[b].get(k)]
     print(a, "against", b, len(o), "differ", o[:14])
 A, B = np.load("/tmp/p12-full.npz"), np.load("/tmp/p12-off.npz")
@@ -63,3 +67,8 @@ for k in A.files:
     if x.dtype == bool: n = int((x != y).sum())
     else: n = int((~((x == y) | (np.isnan(x) & np.isnan(y)))).sum())
     if n: print(k, x.dtype, n, "values differ", "" if x.dtype == bool else "at most %.2e" % np.nanmax(np.abs(x - y)), "blank in one only:", "" if x.dtype == bool else int((np.isnan(x) != np.isnan(y)).sum()))
+
+    if n and k[0] == "x":
+        m = [t for t in range(len(x)) if (~((x[t] == y[t]) | (np.isnan(x[t]) & np.isnan(y[t])))).any()]
+        print("   months", m[:12], len(m), "of", len(x))
+        for t in range(max(0, min(m, default=0) - 2), min(m, default=0) + 5): print("   ", t, x[t][:5], y[t][:5], "spread", np.nanstd(x[t]))
