@@ -115,6 +115,8 @@ def document(M, closes, made, state_on):
         kinds.append({"id": k, "name": name, "direction": v, "n": full[k]["n"]})
     t = M[-1]
     huge = [m for m in M if m["huge"]]
+    say = ("No kind of huge day has told which way the S&P 500 goes next: none beat chance in both halves of the test since 2003." if all(x["direction"] in ("no", "few") for x in kinds) else
+           "Held up in both halves of the test since 2003: " + ", ".join("%s (%s)" % (x["name"], x["direction"]) for x in kinds if x["direction"] in ("up", "down")) + ".")
     tw = O.matched(M, closes)
     if tw and tw["after"] >= full["any"]["fell10"] + 5:
         say += " After a day with the S&P 500 down and heavy puts, a further fall of 10%% within three months came %d times in 100, against %d after any day. " % (tw["after"], full["any"]["fell10"])

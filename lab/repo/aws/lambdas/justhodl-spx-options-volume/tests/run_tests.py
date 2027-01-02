@@ -68,6 +68,18 @@ def test_events_close_together_count_once_and_the_verdict_needs_both_halves():
     assert O.verdict({"t63": 2.5}, {"t63": 2.1}) == "up" and O.verdict({"t63": 2.5}, {"t63": 1.1}) == "no" and O.verdict({}, {"t63": 9}) == "few" and O.verdict({"t63": -3}, {"t63": -2}) == "down"
 
 
+def test_a_huge_day_is_held_against_days_with_the_same_fall():
+    """the spikes here fall 3% like other days without volume do; what follows both is the same, so the volume adds nothing"""
+    spikes = tuple(range(620, 1420, 40))
+    rows, closes = world(spikes=spikes)
+    px, D = 100.0, sorted(closes)
+    for i, d in enumerate(D):
+        px *= 0.97 if i % 40 == 20 and i % 80 == 20 or i in spikes else 1.004 if i % 2 else 0.998
+        closes[d] = px
+    t = O.matched(O.measure(rows, closes), closes)
+    assert t and t["n"] >= 15 and abs(t["after"] - t["twins"]) <= 15 and O.matched(O.measure(*world()), world()[1]) is None
+
+
 def test_the_document_says_what_it_found_and_has_no_gaps():
     rows, closes = world(spikes=(900, 1200))
     M = O.measure(rows, closes)
