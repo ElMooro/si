@@ -52,7 +52,7 @@
   }
   /* a place in the page's own flow: above the title, outside any bar or row that lays its children side by side */
   function place(doc) {
-    var hot = doc.getElementById("hd-hot"); if (hot) return { in: hot.parentNode, before: hot };
+    var hot = doc.getElementById("hd-hot"); if (hot) { var cap = hot.parentNode.querySelector(":scope > .hd-authority"); return { in: hot.parentNode, before: cap || hot }; }
     var h = doc.querySelector("main h1,.wrap h1,h1"), e = h, bar = null, css; if (!h || !h.getBoundingClientRect().height) return null;
     for (var p = h; p && p !== doc.body; p = p.parentElement) { if (/^(HEADER|NAV)$/.test(p.tagName)) bar = p; }
     if (bar) { css = root.getComputedStyle(bar); return { in: bar.parentNode, before: /sticky|fixed/.test(css.position) || bar.getBoundingClientRect().height < 76 ? bar.nextSibling : bar }; }
@@ -72,6 +72,8 @@
         var el = doc.getElementById("jh-crisis-alarm");
         if (!el) { var at = place(doc) || (++tries > 12 ? top(doc) : null); if (!at) { root.setTimeout(go, 800); return; } style(doc); el = doc.createElement("section"); el.id = "jh-crisis-alarm"; el.setAttribute("aria-label", "Crisis alarm"); el.setAttribute("data-jh-chrome", ""); el.setAttribute("data-jh-own-order", ""); at.in.insertBefore(el, at.before); }
         paint(el, x[0], x[1]);
+        /* drawings that came in above it later push it down: then it takes the top of the page's main part */
+        [2500, 7000].forEach(function (ms) { root.setTimeout(function () { if (el.getBoundingClientRect().top + root.scrollY > 560 && root.scrollY < 200) { var at = top(doc); if (at.before !== el) at.in.insertBefore(el, at.before); } }, ms); });
       });
     };
     go(); root.setInterval(go, 15 * 6e4);

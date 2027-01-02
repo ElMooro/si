@@ -16,6 +16,9 @@ class H(http.server.SimpleHTTPRequestHandler):
             try: b=raw(p[1:]); ct="application/json"
             except Exception: self.send_error(404); return
         elif (SITE/p.lstrip("/")).is_file(): b=(SITE/p.lstrip("/")).read_bytes(); ct=self.guess_type(p)
+        elif p.endswith(".html") and (MAIN/p.lstrip("/")).is_file():
+            b=(MAIN/p.lstrip("/")).read_bytes(); ct="text/html; charset=utf-8"
+            if b"/jh-nav-drawer.js" not in b: b=b.replace(b"</head>",b'<script src="/jh-nav-drawer.js" defer></script></head>',1)
         else: return super().do_GET()
         self.send_response(200); self.send_header("Content-Type",ct); self.send_header("Content-Length",str(len(b))); self.end_headers(); self.wfile.write(b)
     def log_message(self,*a): pass
