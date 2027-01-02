@@ -119,7 +119,7 @@ DOCS = {k: tuple(x.strip() for x in v.split("|")) for k, v in {
     "data/readthrough.json": "readthrough | beneficiaries[] by_beneficiary[] top_picks[] | -",
     "data/rotation-dashboard.json": "rotation-dashboard | overweight[] | -",
     "data/allocator.json": "allocator | asset_scores[] | call | move:overweights>overweights_watch",
-    "data/early-movers.json": "pump-early-movers | top_early_movers[] | -",
+    "data/early-movers.json": "early-movers | top_early_movers[] | -",
     "data/smart-money-13f.json": "smart-money-13f | confluence_cheap_and_backed[] | -",
     "data/regime-conditional-router.json": "regime-conditional-router | auto | - | move:primary_sleeve.long>primary_sleeve.long_watch move:secondary_sleeve.long>secondary_sleeve.long_watch",
     "data/fed-pivot-factor-trades.json": "fed-pivot-factor-router | auto | - | move:current_recipe.long>current_recipe.long_watch",
