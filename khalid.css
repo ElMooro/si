@@ -390,7 +390,7 @@ th { position: sticky; top: 0; background: var(--k-panel-2); color: var(--k-mute
 .kb-tag.buy { border-color: var(--k-green); color: var(--k-green); }
 .kb-tag.fit { border-color: #8f8a78; color: var(--k-ink); }
 .kb-tag.watch { border-color: var(--k-amber); color: var(--k-amber); }
-.kb-up { color: var(--k-green); }
+.kb-up, .kb-scroll small.kb-up { color: var(--k-green); }
 .kb-dn { color: var(--k-red); }
 .kb-no { color: #6d6757; }
 .kb-ls { display: inline-flex; gap: 6px; }

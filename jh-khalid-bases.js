@@ -59,6 +59,7 @@
     return r[k];
   }
   /* the double bottom worth showing: a finished one before a forming one, weeks before months */
+  function twoMark(r) { var d = twin(r); if (!d) return ""; return "<small class='" + (d.s === "done" ? "kb-up" : "") + "' title='Two lows, " + esc(low(d.a, d.bar) + " and " + low(d.b, d.bar)) + "'>" + (d.s === "done" ? "double bottom" : "double bottom forming") + "</small>"; }
   function twin(r) { var w = r.dbw, m = r.dbm; if (w) w.bar = "weekly"; if (m) m.bar = "monthly"; return w && w.s === "done" ? w : m && m.s === "done" ? m : w || m || null; }
   function low(x, bar) { return month(x[0]).replace(" ", bar === "weekly" ? " " + (+x[0].slice(8, 10)) + ", " : " ") + " at " + (x[1] >= 1000 ? x[1].toLocaleString("en-US") : x[1]); }
   function light(s, good, what) { return "<i class='kb-l " + (s == null || s === "unknown" || s === "no reading" || s === "too new" ? "" : s === good ? "g" : "r") + "' title='" + esc(what + ": " + (s || "no reading")) + "'></i>"; }
@@ -79,7 +80,7 @@
       case "cap": return r.cap == null ? blank(W.cap) : usd(r.cap * 1e6);
       case "adv": return r.adv == null ? blank(W.vol) : (r.adv < 250000 ? "<span class='kb-dn'>" + usd(r.adv) + "</span>" : usd(r.adv));
       case "copp": return r.k === "stock" || r.k === "etf" ? "<span class='kb-ls'>" + light(r.spx, "rising", "S&P 500") + (r.k === "stock" ? light(r.sector, "rising", "Sector fund" + (r.sf ? " " + r.sf : "")) : "") + light(r.own, "rising", r.sp ? "S&P 500" : "The name itself") + light(r.dxy, "falling", "Dollar") + "</span>" : blank("The Copp rules are for stocks and funds");
-      case "signs": return !r.of ? blank() : "<b>" + r.signs + "</b> of " + r.of;
+      case "signs": return !r.of ? blank() : "<b>" + r.signs + "</b> of " + r.of + twoMark(r);
     }
     return blank();
   }

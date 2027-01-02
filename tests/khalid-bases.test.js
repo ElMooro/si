@@ -19,6 +19,7 @@ test("a double bottom shows its two lows, a finished one before a forming one, a
   assert.match(both, /Done Feb 2026/); assert.match(both, /monthly: Apr 2025 at 32\.1<br>and Dec 2025 at 33\.32/);
   const f = K.cell(row({ dbw: Object.assign({}, form) }), "dbl"); assert.match(f, /Forming/); assert.match(f, /Aug 14, 2026 at 9\.1/); assert.match(f, /needs a close over 11\.2/);
   assert.match(K.cell(row({}), "dbl"), /none/);
+  assert.match(K.cell(row({ signs: 4, of: 7, dbm: Object.assign({}, done) }), "signs"), /4<\/b> of 7<small class=.kb-up.[^>]*Two lows[^>]*>double bottom</); assert.match(K.cell(row({ signs: 4, of: 7, dbw: Object.assign({}, form) }), "signs"), /double bottom forming/);
   assert.match(K.cell(row({ cap: null }), "cap"), /\u2013/); assert.match(K.cell(row({ k: "currency", bo: "2026-03", force: 2.7, vol: null }), "bo"), /no volume figure/);
 });
 
