@@ -60,7 +60,7 @@ with report(NAME) as r:
     shots, read = {}, {}
     for _ in range(60):
         try:
-            if 'a line of its own and may wrap' in p8040.get('/jh-chart-engine.js'):
+            if 'room for a few letters only' in p8040.get('/jh-chart-engine.js'):
                 break
         except Exception:  # noqa: BLE001
             pass
