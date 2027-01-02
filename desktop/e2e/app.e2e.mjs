@@ -627,6 +627,18 @@ try {
     await chartJs("(function(){window.jhToggleIndicator('rsi',false);return 1})()");
   }
 
+  // ---- More tools like Copp (Khalid, 2027-01-02: percent change "as cappock" and "any trend reversal tools that my system dont have") ----
+  {
+    const mm = await until(() => chartJs("(function(){var b=[].slice.call(document.querySelectorAll('[data-like]')).filter(function(x){return x.offsetParent!==null})[0];if(!b)return '';if(!document.querySelector('.jhfu-likem'))b.click();var m=document.querySelector('.jhfu-likem');if(!m)return '';var ids=[].slice.call(m.querySelectorAll('[data-like-id]')).map(function(x){return x.getAttribute('data-like-id')});return JSON.stringify({n:ids.length,first:ids[0],clip:typeof window.jhClipState})})()"), 60000, 1000);
+    const mj = mm ? JSON.parse(mm) : null;
+    check('the More menu beside Copp lists 13 percent-change and reversal tools, best record first', !!mj && mj.n === 13 && mj.first === 'xrocs' && mj.clip === 'function', mj);
+    await windowShot('01k5c-more-like-copp');
+    await chartJs("(function(){var x=document.querySelector('.jhfu-likem [data-like-id=\"xrocs\"]');if(x)x.click();return 1})()");
+    const rv = await until(() => chartJs("(function(){var v=document.querySelector(\".osc[data-oid='xrocs'] .osc-v\");return v&&/up|down|no turn/.test(v.textContent)?v.textContent:''})()"), 60000, 1000);
+    check('ROC set draws in its own window with its state', !!rv, rv);
+    await chartJs("(function(){window.jhToggleIndicator('xrocs',false);return 1})()");
+  }
+
   // ---- Names never cover the newest bars (Khalid, 2027-01-01: "it blocks the most current data . Like i cant see it it hide it") ----
   {
     const nm = await until(() => chartJs("(function(){var L=window.JHLabels;if(!L||!window.jhToggleIndicator)return '';if(!window.jhIndicatorOn('xrgm'))window.jhToggleIndicator('xrgm',true);var o=document.querySelector(\".osc[data-oid='xrgm']\"),k=o&&o.querySelector('.jhkey'),h=o&&o.querySelector('.osc-host');if(!k||!h||!/growth score/.test(k.textContent))return '';var inside=0;L.charts().forEach(function(R){R.series.forEach(function(E){if((E.raw.options.call(E.s)||{}).title)inside++;E.lines.forEach(function(q){if((q.options.call(q.pl)||{}).title)inside++})})});return JSON.stringify({key:k.textContent,charts:L.charts().length,inside:inside,above:k.getBoundingClientRect().bottom<=h.getBoundingClientRect().top+1})})()"), 90000, 1500);
