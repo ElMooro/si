@@ -411,6 +411,8 @@
     { id: "TRREC", n: "Best trades record · the list since 1996 against holding the S&P 500, change on a year, every past list", g: "Ideas & discovery", href: "/best-trades.html#s-record" },
     { id: "BUY", n: "Buy checklist · should I buy it? Your market rules and the asset's own rules for any stock, ETF or asset, and if not why", g: "Ideas & discovery", href: "/buy-check.html" },
     { id: "BUYSCR", n: "Buy screener · every stock, ETF and asset class that fits the buy checklist, S&P 500 and leaders first", g: "Ideas & discovery", href: "/buy-screener.html" },
+    { id: "COPPR", n: "Copp buy rule · may stocks be bought today? The S&P 500, the sector, the stock and the dollar in Copp, and its record through 1998, 2008 and 2019 to 2020", g: "Ideas & discovery", href: "/copp-rule.html" },
+    { id: "SPXOV", n: "S&P 500 options volume · each day against a normal day, calls against puts, and what followed huge days since 2003", g: "Ideas & discovery", href: "/copp-rule.html#s-options" },
     { id: "BUYMAC", n: "Buy checklist market rules · S&P 500 trend, DXY, credit, 10Y and auctions, Fed liquidity, repo, inflation, CISS, world, jobs, crisis", g: "Ideas & discovery", href: "/buy-check.html#s-macro" },
     { id: "BUYREC", n: "Buy checklist tested record · every rule since 1996, judged on 2011 on", g: "Ideas & discovery", href: "/buy-check.html#s-record" },
     { id: "DECGLN", n: "Final decisions at a glance · every call on one scale, reward vs risk map, engine agreement, grade mix", g: "Ideas & discovery", href: "/decisions.html#s-glance" },

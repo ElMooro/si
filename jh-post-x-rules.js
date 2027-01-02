@@ -416,6 +416,7 @@
       "consumer-pulse.html": ["stop","Financial Modeling Prep"],
       "convergence-desk.html": ["stop","Finviz"],
       "conviction.html": ["stop","Finviz"],
+      "copp-rule.html": ["stop","Yahoo Finance, Finviz, Sharadar"],
       "corp-calendar.html": ["stop","Financial Modeling Prep, Massive (Polygon), TradingView"],
       "correlation.html": ["stop","Financial Modeling Prep, Massive (Polygon), Yahoo Finance"],
       "cot-extremes.html": ["stop","Financial Modeling Prep"],

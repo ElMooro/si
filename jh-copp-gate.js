@@ -62,7 +62,7 @@
     var s = tri(g.spx.s === "r", g.spx.s === "r", "S&amp;P 500 Copp " + (WORD[g.spx.s] || "no reading") + (g.spx.since ? " since " + day(g.spx.since) : "")) + " · " + tri(g.dxy.s === "r", g.dxy.s === "f", "dollar Copp " + (WORD[g.dxy.s] || "no reading") + (g.dxy.since ? " since " + day(g.dxy.since) : ""));
     if (under && !m.open) s = "Both wait for " + (m.by.length > 1 ? "the S&amp;P 500's Copp to rise and the dollar's to fall" : m.by[0] === "spx" ? "the S&amp;P 500's Copp to rise" : "the dollar's Copp to fall");      /* the crisis strip above says since when */
     return (m.open ? "<b>Stock and fund buys are open.</b> " + s + ". A name also needs its sector's and its own Copp rising." : m.by.indexOf("dxy") >= 0 ? "<b>No stock or fund buys now.</b> " + s + ". Names here are to watch." : "<b>No stock buys now.</b> " + s + ". Names here are to watch.") +
-      (n.length > 2 ? " Of the " + n.length + " names here, " + near + (near === 1 ? " has its" : " have their") + " own and sector Copp rising." : "") + " <span class='cb-key'>Marks beside a ticker: S&amp;P 500, sector, the name itself.</span>";
+      (n.length > 2 ? " Of the " + n.length + " names here, " + near + (near === 1 ? " has its" : " have their") + " own and sector Copp rising." : "") + " <span class='cb-key'>Marks beside a ticker: S&amp;P 500, sector, the name itself.</span> <a href='/copp-rule.html' data-copp-skip>The rule and its record</a>";
   }
   /* ---- the page ---- */
   function row(e) { return e.closest("tr,li,article,[class*='card'],[class*='row'],[class*='tile'],[class*='pick'],[class*='idea']"); }

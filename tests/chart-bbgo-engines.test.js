@@ -59,6 +59,7 @@ const NAMED = {
   CGRAPH: '/compare-graphs.html', YCCOMP: '/compare-graphs.html#r-curves',
   NOWTHEN: '/compare-graphs.html#r-bulls',
   HOT: '/whats-hot.html', HOTIO: '/whats-hot.html#s-money', HOTSAY: '/whats-hot.html#s-talk',
+  COPPR: '/copp-rule.html', SPXOV: '/copp-rule.html#s-options',
   ALARM: '/crisis-alarm.html', ALARMT: '/crisis-alarm.html#s-test', ALARMR: '/crisis-alarm.html#r2008',
   QEQT: '/qe-qt.html', QENEXT: '/qe-qt.html#s-next', QEPROG: '/qe-qt.html#s-prog', QTNEXT: '/qe-qt.html#s-qt',
   MONEY: '/money-markets.html', MONEYS: '/money-markets.html#s-spike', MONEYF: '/money-markets.html#s-funds', MONEYC: '/money-markets.html#s-cp', MONEYW: '/money-markets.html#s-world', MONEYT: '/money-markets.html#s-test',
