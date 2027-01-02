@@ -16697,6 +16697,21 @@
    ]
   },
   {
+   "expr": "cron(25 12 ? * TUE-SAT *)",
+   "group": "default",
+   "kind": "scheduler",
+   "name": "justhodl-khalid-bases-daily",
+   "state": "ENABLED",
+   "timezone": "UTC",
+   "targets": [
+    {
+     "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-khalid-bases",
+     "input": "{}",
+     "path": null
+    }
+   ]
+  },
+  {
    "expr": "cron(5 13 ? * TUE-SAT *)",
    "group": "default",
    "kind": "scheduler",

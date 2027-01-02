@@ -1,0 +1,36 @@
+# The long record behind Khalid's best setup, once a month, after the private bank's monthly reload (sharadar-history.yml, the 2nd): every US
+# stock and fund since 1997 from days into months, the ones that no longer trade included, and the whole test against history again.
+# Packed months stay private (khalid-base-bank/); data/khalid-bases/record.json holds counts and averages only. Prints counts only.
+name: Khalid best setup record
+on:
+  schedule:
+    - cron: '10 14 3 * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: khalid-bases-record
+  cancel-in-progress: false
+jobs:
+  record:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q boto3 numpy==2.6.0 openpyxl==3.1.5
+      - run: python3 scripts/khalid_bases/run_tests.py
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - run: python3 scripts/khalid_bases/bank.py
+      - run: python3 scripts/khalid_bases/record.py
+      - run: python3 scripts/khalid_bases/run.py

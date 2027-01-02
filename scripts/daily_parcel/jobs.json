@@ -15,6 +15,10 @@
   "run": ["scripts/spx_direction/build.py"], "test": "scripts/spx_direction/run_tests.py", "libs": "libs-market-ai.txt", "node": true,
   "paths": ["scripts/spx_direction", "scripts/market_ai", "scripts/khalid_ind", "jh-chart-spx.js", "jh-chart-indturn.js"]
  },
+ "khalid-bases": {
+  "run": ["scripts/khalid_bases/run.py"], "test": "scripts/khalid_bases/run_tests.py", "libs": "libs.txt",
+  "paths": ["scripts/khalid_bases", "aws/lambdas/justhodl-fallen-giants/source", "aws/lambdas/justhodl-where-to-hide/source", "aws/lambdas/justhodl-etf-bank/source"]
+ },
  "chart-closes": {
   "run": ["scripts/refresh_market_banks.py", "--days", "30", "--report", "/tmp/market-bank-refresh.json"], "test": "tests/deployment/test_market_bank_refresh.py",
   "paths": ["scripts/refresh_market_banks.py", "aws/lambdas/justhodl-tv-bars/source"]

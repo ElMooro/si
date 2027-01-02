@@ -14,10 +14,10 @@ test("the site and the Windows app carry the same tools category file", () => {
 });
 
 const FOLDED = { pages: JSON.parse(read("config/folded-pages.json")).pages, parts: JSON.parse(read("config/folded-parts.json")).parts };
-test("forty-one tools categories, each with its own colour and icon, and every link is a real page and section", () => {
-  assert.deepStrictEqual(T.cats.map((c) => c.id), ["t-proven", "t-risk", "t-timing", "t-picks", "t-score", "t-alloc", "t-turns", "t-earn", "t-onoff", "t-regime", "t-decide", "t-launch", "t-buy", "t-compare", "t-hot", "t-maps", "t-screen", "t-journal", "t-curves", "t-qend", "t-shar", "t-auct", "t-fedbuy", "t-repo", "t-money", "t-famous", "t-ways", "t-signs", "t-orders", "t-lead", "t-boom", "t-fallen", "t-cycle", "t-hide", "t-season", "t-crypto", "t-x", "t-assist", "t-model", "t-code", "t-yt"]);
-  assert.strictEqual(new Set(T.cats.map((c) => c.rgb)).size, 41);
-  assert.strictEqual(new Set(T.cats.map((c) => c.icon)).size, 41);
+test("forty-two tools categories, each with its own colour and icon, and every link is a real page and section", () => {
+  assert.deepStrictEqual(T.cats.map((c) => c.id), ["t-proven", "t-risk", "t-timing", "t-picks", "t-score", "t-alloc", "t-turns", "t-earn", "t-onoff", "t-regime", "t-decide", "t-launch", "t-buy", "t-compare", "t-hot", "t-maps", "t-screen", "t-journal", "t-curves", "t-qend", "t-shar", "t-auct", "t-fedbuy", "t-repo", "t-money", "t-famous", "t-ways", "t-signs", "t-orders", "t-lead", "t-boom", "t-fallen", "t-cycle", "t-hide", "t-season", "t-crypto", "t-x", "t-khalid", "t-assist", "t-model", "t-code", "t-yt"]);
+  assert.strictEqual(new Set(T.cats.map((c) => c.rgb)).size, 42);
+  assert.strictEqual(new Set(T.cats.map((c) => c.icon)).size, 42);
   for (const c of T.cats) {
     assert.ok(c.links.length >= (c.id === "t-assist" ? 4 : c.id === "t-yt" ? 3 : 6), c.id + " has its pages");
     assert.match(T.svg(c.icon), /^<svg class="ic /);
@@ -41,10 +41,18 @@ test("his order wins, icons he never moved keep their default neighbour, junk is
 
 test("his AI icons sit right underneath Chart (2026-12-27), also over an order he made before that day; one he drags later stays", () => {
   const ids = ["go", "home", "heatmaps"].concat(T.cats.map((c) => c.id)), d = T.firstOrder(ids), at = d.indexOf("home");
-  assert.deepStrictEqual(d.slice(at, at + 6), ["home", "t-assist", "t-model", "t-code", "t-yt", "heatmaps"]); assert.strictEqual(d[0], "go"); assert.strictEqual(d[1], "t-launch"); assert.strictEqual(d[2], "t-buy"); assert.strictEqual(d.length, ids.length); assert.strictEqual(new Set(d).size, ids.length);
+  assert.deepStrictEqual(d.slice(at, at + 7), ["home", "t-khalid", "t-assist", "t-model", "t-code", "t-yt", "heatmaps"]); assert.strictEqual(d[0], "go"); assert.strictEqual(d[1], "t-launch"); assert.strictEqual(d[2], "t-buy"); assert.strictEqual(d.length, ids.length); assert.strictEqual(new Set(d).size, ids.length);
   const mine = ["go", "heatmaps", "home", "t-risk", "t-buy", "t-famous", "t-model", "t-assist"], old = T.clean({ order: mine, ts: Date.UTC(2026, 11, 26) });
-  const now = T.order(d, old.order), i = now.indexOf("home"); assert.deepStrictEqual(now.slice(i, i + 5), ["home", "t-assist", "t-model", "t-code", "t-yt"]); assert.deepStrictEqual(now.slice(0, 3), ["go", "t-launch", "heatmaps"]); assert.ok(now.indexOf("t-risk") > i && now.indexOf("t-buy") > now.indexOf("t-risk"), "the rest of his order stays");
+  const now = T.order(d, old.order), i = now.indexOf("home"); assert.deepStrictEqual(now.slice(i, i + 6), ["home", "t-khalid", "t-assist", "t-model", "t-code", "t-yt"]); assert.deepStrictEqual(now.slice(0, 3), ["go", "t-launch", "heatmaps"]); assert.ok(now.indexOf("t-risk") > i && now.indexOf("t-buy") > now.indexOf("t-risk"), "the rest of his order stays");
   const later = T.clean({ order: ["t-model", "go", "home"], ts: Date.UTC(2026, 11, 28) }); assert.strictEqual(T.order(d, later.order)[0], "t-model");
+});
+
+test("the Khalid engine (2027-01-02: \"put its icon below the chart icon\") sits right under Chart, also in an order he saved before it existed, and opens his best setup at once", () => {
+  const d = T.firstOrder(["go", "home", "heatmaps"].concat(T.cats.map((c) => c.id))), ts = Date.UTC(2027, 0, 1);
+  const now = T.order(d, T.clean({ order: d.filter((x) => x !== "t-khalid"), ts }).order); assert.strictEqual(now[now.indexOf("home") + 1], "t-khalid");
+  const mine = T.order(d, T.clean({ order: ["home", "go", "t-risk"], ts }).order); assert.strictEqual(mine[1], "t-khalid");
+  assert.strictEqual(T.byId("t-khalid").open, "/khalid.html#bases"); assert.match(read("khalid.html"), /id="bases"/);
+  assert.notStrictEqual(T.svg("khalid"), T.svg("turn"));
 });
 
 test("the YouTube transcripts icon (2026-12-28: \"right below the ai icon\") follows the AI icons in an order saved before it was there, stays where he drags it, and opens its place at once", () => {

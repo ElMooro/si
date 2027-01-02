@@ -82,7 +82,7 @@
     document.querySelectorAll(".k-section").forEach(function (section) {
       if (section.id === id) known = true;
     });
-    if (!known) id = "command";
+    if (!known) id = "bases";
     document.querySelectorAll(".k-section").forEach(function (section) {
       section.hidden = section.id !== id;
     });
@@ -489,8 +489,8 @@
   function render(data) {
     state.data = data;
     $("loading").hidden = true; $("error").hidden = true; $("dashboard").hidden = false;
-    var hash = (location.hash || "").replace("#", "");
-    showView(hash || "command");
+    var hash = (location.hash || "").replace("#", "").split("/")[0];   // #bases/held opens the best setup at a stage
+    showView(hash || "bases");
     var live = document.querySelector(".k-live");
     live.className = "k-live " + (data.status === "OK" ? "" : data.status === "DEGRADED" ? "stale" : "bad");
     set("feed-status", data.status || "UNKNOWN");

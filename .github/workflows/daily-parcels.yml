@@ -11,6 +11,7 @@ on:
       - 'scripts/leading_indicators/**'
       - 'scripts/boom_signs/**'
       - 'scripts/spx_direction/**'
+      - 'scripts/khalid_bases/**'
       - 'scripts/market_ai/**'
       - 'scripts/khalid_ind/**'
       - 'scripts/refresh_market_banks.py'
@@ -19,6 +20,9 @@ on:
       - 'jh-chart-indturn.js'
       - 'aws/shared/*.py'
       - 'aws/lambdas/justhodl-tv-bars/source/**'
+      - 'aws/lambdas/justhodl-fallen-giants/source/**'
+      - 'aws/lambdas/justhodl-where-to-hide/source/**'
+      - 'aws/lambdas/justhodl-etf-bank/source/**'
       - 'aws/lambdas/justhodl-taiwan-moea/source/**'
       - '.github/workflows/daily-parcels.yml'
   workflow_dispatch:

@@ -883,7 +883,7 @@ function quickItemsHtml(ix) {
   });
   const reset = savedIconOrder().length ? `<button class="q-reset" id="q-reset" title="Put every icon back in its first place">&#8634; Default icon order</button>` : '';
   // --qn: rows down to the last of Chart, his AI icons and his YouTube transcripts; in a low window the rows share the height (shell.css)
-  const ids = iconOrder().filter(id => html[id]), qn = Math.max(...['home', 't-assist', 't-model', 't-code', 't-yt'].map(id => ids.indexOf(id))) + 1;
+  const ids = iconOrder().filter(id => html[id]), qn = Math.max(...['home', 't-khalid', 't-assist', 't-model', 't-code', 't-yt'].map(id => ids.indexOf(id))) + 1;
   return `<div class="quick" id="quick-items" style="--qn:${qn || ids.length}">` + ids.map(id => html[id]).join('') + `</div>` + reset;
 }
 // The tools category panels: a line on how the tools were tested, then that category's pages and sections.

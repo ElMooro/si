@@ -1,0 +1,23 @@
+{
+ "runtime": "python3.12",
+ "architectures": [
+  "arm64"
+ ],
+ "update_architecture": true,
+ "memory": 4096,
+ "timeout": 900,
+ "ephemeral_storage": 1024,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Khalid's best setup (data/khalid-bases.json): long tight bases, strong breakouts on volume and retests that hold, in stocks, funds, indexes, commodities, currencies and coins, by stage",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-khalid-bases-daily",
+  "cron": "cron(25 12 ? * TUE-SAT *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Khalid's best setup, 12:25 UTC on the morning after each trading day: after the closes (11:40) and the Copp switch (12:05)"
+ }
+}
