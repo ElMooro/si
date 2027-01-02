@@ -68,7 +68,7 @@ with report(NAME) as r:
     live = False
     for _ in range(60):
         try:
-            if "fifth of the height" in p8040.get("/jh-chart-engine.js") and "likeCoppButton" in p8040.get("/jh-fred-ui.js"):
+            if "never on the chart */" in p8040.get("/jh-chart-engine.js") and "likeCoppButton" in p8040.get("/jh-fred-ui.js"):
                 live = True
                 break
         except Exception:  # noqa: BLE001
@@ -128,6 +128,8 @@ with report(NAME) as r:
                               % (name, sym, round(f.get("minValue") or 0, 1), round(f.get("maxValue") or 0, 1), st.get("note"), st.get("last")))
                     if name == "desktop":
                         read[sym] = {"now": st.get("last"), "prev": st.get("prev"), "rising": (st.get("last") or 0) > (st.get("prev") or 0), "note": st.get("note")}
+                    vis = safe_eval(page, "() => { const n = document.getElementById('jh-clipnote'); return n && n.offsetParent !== null ? n.textContent : ''; }")
+                    check(sym == "ETC-USD" and not f or bool(vis), "%s %s: the note is on screen, off the chart (%s)" % (name, sym, vis))
                     if sym in ("BTC-USD", "ETH-USD"):
                         shots["%s-%s-copp-monthly" % (name, sym.split("-")[0].lower())] = page.screenshot(type="jpeg", quality=70)
                 if sym == "BTC-USD" and not phone:
@@ -140,7 +142,7 @@ with report(NAME) as r:
                         check(ok_m is not False and s2.get("n", 0) > 30 and (not f2 or (f2.get("minValue") or 0) <= (s2.get("last") or 0) <= (f2.get("maxValue") or 0)),
                               "desktop BTC %s: drawn, newest in view (fit %s, note '%s')" % (m, f2 or "none needed", s2.get("note")))
                     unit(page, "cop")
-                    safe_eval(page, "() => { const b = document.querySelector(\"#rngbar [data-view='5y']\"); if (b) b.click(); return 1; }")
+                    safe_eval(page, "() => { const b = [...document.querySelectorAll(\"[data-view='5y']\")].find(x => x.offsetParent !== null) || document.querySelector(\"[data-view='5y']\"); if (b) b.click(); return !!b; }")
                     page.wait_for_timeout(3500)
                     s5 = state(page)
                     check(not s5.get("fit") and not s5.get("note"), "desktop BTC Copp 5Y: launch years out of view, plain fit, no note (%s)" % s5)
@@ -182,8 +184,8 @@ with report(NAME) as r:
             if not phone:
                 hits = safe_eval(page, """async () => { window.jhOpenSearch(); await new Promise(r => setTimeout(r, 800));
                   const inp = document.getElementById('ssin'); if (!inp) return null; inp.value = 'ETH'; inp.dispatchEvent(new Event('input'));
-                  await new Promise(r => setTimeout(r, 1500));
-                  const rows = [...document.querySelectorAll('#symsearch .ss-hit')].slice(0, 4).map(e => e.textContent.replace(/\\s+/g, ' ').trim().slice(0, 60));
+                  await new Promise(r => setTimeout(r, 2500));
+                  const rows = [...document.querySelectorAll('#ssres .ss-hit, #symsearch .ss-hit')].slice(0, 4).map(e => e.textContent.replace(/\\s+/g, ' ').trim().slice(0, 60));
                   document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'})); return rows; }""")
                 check(bool(hits) and "ETH-USD" in (hits[0] or "") and "ETC" not in (hits[0] or ""), "desktop: typing ETH lists Ethereum first (%s)" % hits)
             r.kv(**{"%s_page_errors" % name: errs[:6]})

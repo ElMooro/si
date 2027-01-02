@@ -12,8 +12,8 @@ const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 function kit(range) {
   const M = 'if(clipPts.length<12){ clipPts=null; clipNote(""); }\n  }', i = eng.indexOf('  var clipPts=null'), j = eng.indexOf(M, i) + M.length;
   const notes = [];
-  const doc = { getElementById: (id) => id === 'rngbar' ? { parentNode: { insertBefore: () => {} }, nextSibling: null } : id === 'jh-clipnote' ? (notes.el || null) : null,
-    createElement: () => (notes.el = { style: {}, remove() { notes.el = null; } }) };
+  const doc = { querySelectorAll: (q) => (q === '.jhfu-f .jhfu-v' ? [{ offsetParent: {}, nextSibling: null, parentNode: { insertBefore: (n) => { n.parentNode = 'row'; } } }] : []), getElementById: (id) => id === 'rngbar' ? { parentNode: { insertBefore: () => {} }, nextSibling: null } : id === 'jh-clipnote' ? (notes.el || null) : null,
+    createElement: () => (notes.el = { style: {}, setAttribute() {}, remove() { notes.el = null; } }) };
   const chart = { timeScale: () => ({ getVisibleRange: () => range }) };
   const win = {}, f = new Function('chart', 'document', 'window', eng.slice(i, j) + '\n return { clipFit, clipRange };');
   return { api: f(chart, doc, win), notes, win };

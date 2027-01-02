@@ -3464,18 +3464,22 @@
      and the words under the chart say which years run off it and how far. Values, readouts and the maths are unchanged; dragging the numbers
      still stretches the scale, and a double-click on them comes back to this fit. Any other line fits as before. */
   var clipPts=null, clipKey="", clipOut=null;
+  /* the note sits beside the value in the Frequency row on a wide screen, on the icon line under the ticker on a phone: never on the chart */
   function clipNote(txt){
-    var rb=document.getElementById("rngbar"); if(!rb||!rb.parentNode) return;
     var n=document.getElementById("jh-clipnote");
     if(!txt){ if(n) n.remove(); return; }
-    if(!n){ n=document.createElement("span"); n.id="jh-clipnote"; n.style.cssText="font:600 10.5px ui-monospace,Menlo,monospace;color:#f0b429;margin-left:8px;white-space:nowrap;align-self:center"; rb.parentNode.insertBefore(n, rb.nextSibling); }
-    n.textContent=txt; n.title="The scale leaves out the points named here so the rest of the line can be read. Drag the numbers on the right to see all of it.";
+    function shown(e){ return e&&e.offsetParent!==null; }
+    var v=[].slice.call(document.querySelectorAll(".jhfu-f .jhfu-v")).filter(shown)[0], pin=[].slice.call(document.querySelectorAll(".jhfu-pin")).filter(shown)[0], rb=document.getElementById("rngbar");
+    var host=v?v.parentNode:pin||(rb&&rb.parentNode); if(!host) return;
+    if(!n){ n=document.createElement("span"); n.id="jh-clipnote"; n.setAttribute("data-jhfu","1"); n.style.cssText="font:600 10.5px ui-monospace,Menlo,monospace;color:#f0b429;margin-left:8px;white-space:nowrap;align-self:center;pointer-events:auto"; }
+    if(n.parentNode!==host){ if(v) host.insertBefore(n, v.nextSibling); else if(pin) host.appendChild(n); else host.insertBefore(n, rb.nextSibling); }
+    if(n.textContent!==txt) n.textContent=txt; n.title="The scale leaves out the years named here so the rest of the line can be read; the values are unchanged. Drag the numbers on the right to see all of it.";
   }
   function clipRange(base){
     var b=base(); if(!clipPts||!b||!b.priceRange) return b;
     var vr=null; try{ vr=chart.timeScale().getVisibleRange(); }catch(e){}
     var f=vr&&typeof vr.from==="number"?vr.from:-1e12, t=vr&&typeof vr.to==="number"?vr.to:1e12, key=f+"|"+t+"|"+clipPts.length;
-    if(key===clipKey) return clipOut?{priceRange:clipOut.range,margins:b.margins}:b;
+    if(key===clipKey){ if(clipOut) clipNote(clipOut.note); return clipOut?{priceRange:clipOut.range,margins:b.margins}:b; }
     clipKey=key; clipOut=null;
     /* the early years that dwarf the rest: from the left, drop everything before the point after which the line never again reaches a
        fifth of the height before it, as long as at least 40% of the points in view and four years stay; repeat while that holds (a coin's launch, then
@@ -3491,8 +3495,8 @@
     var off=vis.slice(0,from).filter(function(q){ return q.v>hi||q.v<lo; });
     if(!off.length){ clipNote(""); return b; }
     var y0=new Date(off[0].t*1000).getUTCFullYear(), y1=new Date(off[off.length-1].t*1000).getUTCFullYear();
-    clipOut={range:{minValue:lo,maxValue:hi}};
-    clipNote("Off the scale: "+(y0===y1?y0:y0+"-"+y1)+" (as far as "+(big>0?"+":"")+Math.round(big).toLocaleString("en-US")+")");
+    clipOut={range:{minValue:lo,maxValue:hi},note:"Off the scale: "+(y0===y1?y0:y0+"-"+y1)+" (as far as "+(big>0?"+":"")+Math.round(big).toLocaleString("en-US")+")"};
+    clipNote(clipOut.note);
     return {priceRange:clipOut.range,margins:b.margins};
   }
   window.jhClipState=function(){ var n=document.getElementById("jh-clipnote"), P=clipPts||[];
