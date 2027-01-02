@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Copp buy rule: when stocks may be bought, and its record | JustHodl AI</title>
+<meta name="description" content="No stock buys while the S&amp;P 500, the sector or the stock falls in Copp, and none while the dollar rises in Copp. Today's reading, every turn since 1971, the test through 1998, 2008 and 2019 to 2020, and S&amp;P 500 options volume beside it.">
+<meta name="jh-primary-engine" content="justhodl-copp-gate">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><path d='M16 66C34 66 34 30 50 30S68 70 84 70' fill='none' stroke='%236fb1ff' stroke-width='9' stroke-linecap='round'/></svg>">
+<style>
+/* jh-reskin-skip */
+:root{--bg:#000;--bg1:#0b0c0f;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#8a91a0;--acc:#4da3ff;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+header.cr-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(0,0,0,.94);z-index:50}
+.brand{font-family:var(--mono);font-weight:800}.brand i{display:inline-block;width:8px;height:8px;background:var(--acc);border-radius:50%;margin-right:7px}
+header nav a{color:var(--tx2);text-decoration:none;font-size:12.5px;margin-left:14px}header nav a:hover{color:var(--acc)}
+.wrap{max-width:1400px;margin:0 auto;padding:16px 20px 50px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13.5px;margin:0 0 10px;max-width:980px;line-height:1.55}
+h2{font-size:16.5px;margin:36px 0 4px}section{scroll-margin-top:64px}a{color:var(--acc)}.mut{color:var(--tx3)}
+.note{font-size:13px;color:var(--tx2);margin:6px 0 10px;line-height:1.55;max-width:980px}.note b{color:var(--tx)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:10px}.card{background:var(--bg1);border:1px solid var(--line);border-top:3px solid #3a414f;border-radius:10px;padding:13px 15px}.card.bad{border-top-color:#ff6a4d}.card h3{margin:0;font-size:13.5px;font-weight:600;color:var(--tx2)}.card strong{display:block;font-size:20px;margin:5px 0 2px}.card.bad strong{color:#ff8a6d}.card p{margin:5px 0 0;font-size:12.5px;line-height:1.5;color:var(--tx2)}.card .n{font-family:var(--mono);color:var(--tx);font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}.chip{font-family:var(--mono);font-size:12px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--tx2);background:var(--bg1)}.chip.on{color:#000;background:var(--acc);font-weight:800;border-color:transparent}.ctl{display:flex;flex-wrap:wrap;gap:0 22px}
+.pn{margin:12px 0 2px;font-size:12.5px;color:var(--tx2);display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}.pn b{color:var(--tx);font-size:13.5px}.pn span.v{font-family:var(--mono);color:var(--tx)}
+svg.ch{width:100%;display:block;background:var(--bg1);border:1px solid var(--line);border-radius:10px;touch-action:pan-y}svg.ch text{fill:var(--tx3);font-size:11px;font-family:var(--mono)}svg.ch .g{stroke:#1a1d24}svg.ch .z{stroke:#6b7282}
+.keys{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0;font-size:12.5px;color:var(--tx2)}.keys i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.scroll{overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:8px}table{border-collapse:separate;border-spacing:0;font-size:13px;min-width:100%}th,td{padding:9px 11px;text-align:right;border-bottom:1px solid #14161c;font-variant-numeric:tabular-nums;white-space:nowrap}thead th{font-size:11.5px;color:var(--tx3);font-weight:600;background:#000;text-transform:none!important;letter-spacing:0!important;vertical-align:bottom}tbody th{text-align:left;font-weight:600;background:#000;position:sticky;left:0}th.l,td.l{text-align:left}td.w{white-space:normal;min-width:230px;text-align:left;line-height:1.45}tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}tr.bench th{color:var(--acc)}td small,th small{display:block;color:var(--tx3);font-weight:400;font-size:11.5px;margin-top:1px}tr.his th::after{content:" \2605";color:#ffc14d}
+.lv{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12px;border:1px solid #333a47;color:#c6ccd7}.lv1{border-color:#a8791c;color:#ffc14d}.lv2{border-color:#b04a1e;color:#ff9a6b}.lv3{border-color:#ff2d45;background:#5c0010;color:#fff;font-weight:700}
+.pg{color:#6fb2ff}.ng{color:#ff9458}#tip{position:fixed;z-index:80;pointer-events:none;background:#14161c;border:1px solid #2a2f3a;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.6;max-width:300px}#tip[hidden]{display:none}
+ul.r{color:var(--tx2);font-size:13px;line-height:1.65;padding-left:18px;max-width:1000px}ul.r b{color:var(--tx)}
+.say{border:1px solid var(--line);border-left:4px solid #ff7a3d;border-radius:8px;background:var(--bg1);padding:13px 16px;font-size:14px;line-height:1.55;color:var(--tx2);max-width:1100px}.say b{color:var(--tx);font-size:17px;display:block;margin-bottom:2px}.say.open{border-left-color:#6fb1ff}
+.ask{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:16px 0 0}.ask input{font-family:var(--mono);font-size:16px;background:var(--bg1);color:var(--tx);border:1px solid #333a47;border-radius:8px;padding:9px 12px;width:130px;text-transform:uppercase}.ask output{font-size:13.5px;color:var(--tx2);line-height:1.5;flex:1 1 300px}.ask output b{color:var(--tx)}
+.card.good{border-top-color:#6fb1ff}.card.good strong{color:#8cc2ff}td.l,th.l{text-align:left!important}td.w{white-space:normal;min-width:220px;text-align:left}
+@media(max-width:1000px){.cards{grid-template-columns:1fr 1fr}}@media(max-width:800px){.cards{grid-template-columns:1fr}.wrap{padding:12px 12px 50px}header nav a:nth-child(n+3){display:none}h1{font-size:20px}}
+</style></head><body>
+<header class="cr-bar"><span class="brand"><i></i>JUSTHODL.AI</span><nav><a href="/">Home</a><a href="/best-trades.html">Best trades</a><a href="/crisis-alarm.html">Crisis alarm</a><a href="/buy-check.html">Buy checklist</a></nav></header>
+<main class="wrap">
+<h1>Copp buy rule</h1>
+<p class="sub">A stock may be called a buy only while the S&amp;P 500, its sector and the stock itself are all rising in Copp and the dollar is not. Every engine, page and app screen asks this one reading first.</p>
+<div data-jhpx-home style="margin:0 0 10px"></div>
+<section id="s-now" data-jh-sec="1"><div class="say" id="cr-say" style="min-height:70px"></div><div class="cards" id="cr-cards"></div>
+<div class="ask"><label for="cr-q" class="mut">Ask for one name</label><input id="cr-q" maxlength="8" autocomplete="off" spellcheck="false" placeholder="NVDA"><output id="cr-a" for="cr-q"></output></div></section>
+<section id="s-hist" data-jh-sec="2"><h2>Copp through time</h2><p class="note">The coloured bar above each line is the rule: blue allows buys, orange closes them. Each line has its own chart, so nothing covers the newest weeks.</p><div class="chips" id="cr-span"></div><div id="cr-charts"></div></section>
+<section id="s-sectors" data-jh-sec="3"><h2>The S&amp;P 500 and its eleven sectors</h2><p class="note" id="cr-sec-say"></p><div class="scroll"><table id="cr-sectors"></table></div></section>
+<section id="s-test" data-jh-sec="4"><h2>What obeying it cost and saved</h2><p class="note" id="cr-test-say"></p><div class="ctl"><div class="chips" id="cr-who"></div><div class="chips" id="cr-view"></div></div><div class="scroll"><table id="cr-test"></table></div><div id="cr-grow"></div><p class="note" id="cr-buys"></p></section>
+<section id="s-crises" data-jh-sec="5"><h2>1998, 2008 and 2019 to 2020, and two other falls</h2><p class="note" id="cr-cr-say"></p><div class="scroll"><table id="cr-crises"></table></div></section>
+<section id="s-late" data-jh-sec="6"><h2>How late it turns</h2><p class="note" id="cr-late-say"></p><div class="scroll"><table id="cr-late"></table></div></section>
+<section id="s-options" data-jh-sec="7"><h2>S&amp;P 500 options volume, beside Copp</h2><p class="note" id="cr-op-say"></p><div id="cr-op-chart"></div><div class="scroll"><table id="cr-op-kinds"></table></div><p class="note" id="cr-op-last"></p></section>
+<section id="s-rules" data-jh-sec="8"><h2>The exact rules</h2><ul class="r" id="cr-rules"></ul><p class="note" id="cr-src"></p></section>
+</main><div id="tip" hidden></div>
+<script src="/jh-copp-gate.js?v=20270102a"></script><script src="/jh-copp-rule.js?v=20270102a" defer></script><script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>
