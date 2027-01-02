@@ -1,9 +1,0 @@
-{
-  "FunctionName": "justhodl-tape-truth",
-  "Description": "Tape research: dated minute-bar CVD proxies, FINRA short-sale volume and assumed CBOE dealer gamma. Calls and conviction withheld; observation freshness UNKNOWN. Existing cadence unchanged.",
-  "Handler": "lambda_function.lambda_handler",
-  "Runtime": "python3.12",
-  "Timeout": 600,
-  "MemorySize": 1536,
-  "Schedule": "cron(10 21 ? * MON-FRI *)"
-}

@@ -1,6 +1,0 @@
-{
-  "timeout": 300,
-  "schedule": "cron(10 22 ? * MON-FRI *)",
-  "description": "Native FRED credit research with original replay, typed measurements and explicit abstention",
-  "memory": 512
-}

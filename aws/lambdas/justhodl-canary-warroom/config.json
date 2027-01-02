@@ -1,6 +1,0 @@
-{
-  "description": "Early-Warning War Room 2.0: every canary mechanism on one board, read on the scale of the canaries' own record (level and three-month turn).",
-  "timeout": 120,
-  "memory": 512,
-  "schedule": {"rule_name": "justhodl-canary-warroom-hourly", "cron": "cron(50 20 * * ? *)", "description": "Daily canary war-room aggregation"}
-}

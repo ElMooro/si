@@ -1,6 +1,0 @@
-{
-  "description": "What 29 followed managers and four banks bought and sold in each stock last quarter, read from the SEC 13F filings through justhodl-institutions. Banks stay out of the conviction figures. Weekly.",
-  "timeout": 600,
-  "memory": 1024,
-  "env_donor": "justhodl-confluence-meta"
-}

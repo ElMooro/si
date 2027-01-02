@@ -1,6 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /archive/
-Disallow: /data/_
-
-Sitemap: https://justhodl.ai/sitemap.xml

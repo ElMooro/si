@@ -1,3 +1,0 @@
-Add a sweep to backtest.py. Everything that works now has to go on working.
-python3 backtest.py prices.csv --sweep 2-4,3-6 --cost 0.001
-tries every pair with fast from 2 to 4 and slow from 3 to 6 (both ends included) where fast is smaller than slow. It prints a JSON list, best total_return first, ties by smaller fast and then by smaller slow: {"fast": 2, "slow": 5, "total_return": 0.0, "max_drawdown": 0.0, "trades": 0}. With --top 3 it prints only the first 3.

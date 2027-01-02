@@ -1,3 +1,0 @@
-Add a history and undo to stock.py. Everything that works now has to go on working, and a room.db made by the old version has to keep its stock.
-python3 stock.py --db room.db history [NAME]   prints a JSON list, oldest first, of the changes that stand: {"do": "add", "name": "bolt", "qty": 5, "from": null, "to": "A1"}. take has "to": null; move has both.
-python3 stock.py --db room.db undo             takes back the newest change that still stands and removes it from the history; it can be repeated. If there is none, or the pieces are not there any more, nothing changes, a message goes to stderr and the exit code is 1.

@@ -1,6 +1,0 @@
-{
-  "timeout": 90,
-  "schedule": "cron(0 16 ? * MON-FRI *)",
-  "description": "Leverage stress \u2014 margin debt, tri-party repo, securities lending utilization",
-  "memory": 256
-}

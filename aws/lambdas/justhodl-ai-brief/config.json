@@ -1,8 +1,0 @@
-{
-  "schedule": {
-    "rule_name": "justhodl-ai-brief-4h",
-    "cron": "cron(5 20 * * ? *)"
-  },
-  "memory": 1536,
-  "timeout": 300
-}

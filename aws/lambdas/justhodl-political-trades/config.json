@@ -1,6 +1,0 @@
-{
-  "timeout": 120,
-  "schedule": "cron(45 13 ? * MON-FRI *)",
-  "description": "Political trades tracker \u2014 Senate + House STOCK Act filings via FMP",
-  "memory": 256
-}

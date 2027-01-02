@@ -1,1 +1,0 @@
-{ "name": "jh-transcript-measure", "private": true, "version": "1.0.0", "description": "Measures how right the app's written-out videos are, on speech with a known text", "dependencies": { "@huggingface/transformers": "4.3.2" } }

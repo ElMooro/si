@@ -1,8 +1,0 @@
-{
-  "FunctionName": "justhodl-etf-flows",
-  "Runtime": "python3.12",
-  "Handler": "lambda_function.lambda_handler",
-  "MemorySize": 512,
-  "Timeout": 600,
-  "Description": "ETF desk engine — D/W/M/3M vs SPY, Polygon $vol z, Chaikin A/D, pattern"
-}

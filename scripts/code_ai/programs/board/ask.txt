@@ -1,9 +1,0 @@
-Build a task board as one web page, index.html, with everything in it (no outside files, no libraries). It has three columns: To do, Doing, Done.
-
-These names let it be checked; the look is yours, but it should be tidy and work on a phone (at 375 px wide nothing may stick out sideways):
-- a text field #new and a button #add: puts a card at the bottom of To do and empties the field; Enter in the field does the same; blank texts are ignored
-- columns are elements with data-col="todo", "doing" and "done"; in each a card is an element with class card whose text is in an element with class text; #count-todo, #count-doing and #count-done show how many cards a column has
-- each card has buttons with class left and right that move it one column (to the bottom there; at the edge the button is disabled), and a button with class del that removes it
-- double-click on .text turns it into an input with class edit; Enter keeps the new text, Escape the old one; a blank text keeps the old one
-- everything is kept in localStorage and is there again after the page is loaded again
-- texts are shown as typed, even <b>x</b>

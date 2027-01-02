@@ -1,9 +1,0 @@
-{
-  "function_name": "justhodl-regime-anomaly",
-  "runtime": "python3.12",
-  "timeout": 240,
-  "handler": "lambda_function.lambda_handler",
-  "schedule": "rate(1 day)",
-  "description": "Phase 9.2 \u2014 HMM regime detector + Mahalanobis anomaly detection",
-  "memory": 1024
-}

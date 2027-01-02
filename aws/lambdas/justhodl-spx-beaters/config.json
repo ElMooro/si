@@ -1,8 +1,0 @@
-{
-  "function_name": "justhodl-spx-beaters",
-  "runtime": "python3.12",
-  "timeout": 900,
-  "memory": 1536,
-  "description": "Descriptive SPX-relative screen. Capital-structure votes and unqualified AI forecasts withheld; no paid AI calls. Existing runtime environment preserved.",
-  "inherit_env": false
-}
